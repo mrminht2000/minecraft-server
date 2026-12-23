@@ -36,9 +36,9 @@ compression-level = -1
 login-ratelimit = 3000
 connection-timeout = 5000
 read-timeout = 30000
-# CRITICAL: Enables TCPShield Proxy Protocol v2 (host iptables restricts port 25565 to TCPShield IPs!)
-haproxy-protocol = true
-tcp-fast-open = true
+# Direct Singapore mode (hidden port + DNS SRV, no TCPShield proxy header)
+haproxy-protocol = false
+tcp-fast-open = false
 bungee-plugin-message-channel = false
 show-ping-requests = false
 failover-on-unexpected-server-disconnect = true

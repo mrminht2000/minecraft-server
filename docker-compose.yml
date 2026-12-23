@@ -14,13 +14,14 @@ services:
         limits:
           memory: 512M
     ports:
-      # ONLY Velocity is published on host port 25565/tcp, and VPS iptables
-      # DOCKER-USER strictly drops every source IP except TCPShield edge nodes!
-      - "${MC_PORT:-25565}:25577/tcp"
+      # Hidden non-standard port exposed directly on Singapore VPS (discovered via DNS SRV
+      # `_minecraft._tcp.mc1.nguyenngocminh.dev`). Port 25565 is completely closed.
+      - "${MC_PORT:-35421}:25577/tcp"
     environment:
       TYPE: "VELOCITY"
       MEMORY: "${PROXY_MEMORY:-256M}"
       TZ: "${TZ:-Asia/Ho_Chi_Minh}"
+      PROXY_CONFIG_REV: "2026-12-23-direct-srv-35421"
       REPLACE_ENV_VARIABLES: "TRUE"
       ENV_VARIABLE_PREFIX: "CFG_"
       SYNC_SKIP_NEWER_IN_DESTINATION: "false"
