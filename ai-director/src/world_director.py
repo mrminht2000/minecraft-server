@@ -520,6 +520,39 @@ class WorldDirector:
     # =========================================================================
     async def handle_log_event(self, ev: LogEvent) -> None:
         # Handle instant server-side mod events from mc1-human-ai (<150ms latency!)
+        if ev.kind == "merchant_assault":
+            bot_name = ev.text.strip()
+            offender = ev.player.strip()
+            if offender and offender.lower() not in self._managed_bot_names:
+                matched_id: str | None = None
+                for rid, rcfg in self.role_cfgs.items():
+                    if str(rcfg.get("mc_name", rid)).lower() == bot_name.lower():
+                        matched_id = rid
+                        break
+                if matched_id:
+                    now_ts = time.time()
+                    if (now_ts - self.role_retaliation_cd.get(matched_id, 0.0)) >= 18.0:
+                        self.role_retaliation_cd[matched_id] = now_ts
+                        rcfg = self.role_cfgs[matched_id]
+                        epos = await self.get_role_pos(matched_id)
+                        new_rep = await self.memory.adjust_reputation(offender, -20)
+                        await self.memory.touch_relationship(matched_id, offender, trust_delta=-25)
+                        await self.memory.set_kv(f"vip_{matched_id}:{offender.lower()}", False)
+                        await self.memory.log_world_event(
+                            "guild_assault",
+                            f"{offender} treacherously assaulted {rcfg['display_name']} (-20 Reputation)!",
+                            offender,
+                        )
+                        if epos:
+                            await trigger_merchant_retaliation(self.rcon, matched_id, rcfg, epos, offender)
+                            self.guards_despawn_at = now_ts + 90.0
+                        await self.rcon.system_notice(
+                            offender,
+                            f"Assaulting {rcfg['display_name']} cost you -20 Valoria Reputation (now {new_rep}) and revoked VIP privileges!",
+                            "red",
+                        )
+            return
+
         if ev.kind == "npc_provoked":
             parts = ev.text.split("|", 1)
             bot_name = parts[0]
@@ -1926,18 +1959,27 @@ class WorldDirector:
                     "green",
                 )
             else:
-                new_rep = await self.memory.adjust_reputation(killer, -15)
-                await self.memory.adjust_reputation(killer, -20, faction="wild_rangers")
-                await self.memory.log_world_event(
-                    "innocent_slain",
-                    f"{killer} slew the friendly wayfarer {cfg['display_name']} (-15 Reputation).",
-                    killer,
-                )
-                await self.rcon.system_notice(
-                    killer,
-                    f"You slew {cfg['display_name']} (-15 Guild Rep, -20 Wild Rangers Rep). The realm will remember this.",
-                    "red",
-                )
+                # Non-hostile NPC died: ONLY penalize Reputation/Trust if directly killed by player (MODE=FULL)!
+                # Deaths caused by mobs, fall damage, lava, or other NPCs NEVER deduct player reputation or affinity.
+                if not basic_only:
+                    new_rep = await self.memory.adjust_reputation(killer, -15)
+                    await self.memory.adjust_reputation(killer, -20, faction="wild_rangers")
+                    await self.memory.touch_relationship(active.npc_id, killer, trust_delta=-25)
+                    await self.memory.log_world_event(
+                        "innocent_slain",
+                        f"{killer} slew the friendly wayfarer {cfg['display_name']} (-15 Reputation).",
+                        killer,
+                    )
+                    await self.rcon.system_notice(
+                        killer,
+                        f"You slew {cfg['display_name']} (-15 Guild Rep, -20 Wild Rangers Rep). The realm will remember this.",
+                        "red",
+                    )
+                else:
+                    log.info(
+                        "Non-hostile NPC %s died to non-player cause (MODE=BASIC_ONLY) — zero reputation/trust penalty for %s.",
+                        cfg["display_name"], killer,
+                    )
 
     async def _talk_to_roaming_npc(self, player: str, active: ActiveRoamingNpc, message: str) -> None:
         cfg = self.roaming_cfgs[active.npc_id]
@@ -2032,6 +2074,15 @@ class WorldDirector:
             pinned=decision.pin_memory,
             trust_delta=decision.reputation_delta,
         )
+
+        # Natural "come here" movement for friendly Roaming NPCs & Companions using 3D A* Pathfinding!
+        low_roam_msg = message.lower()
+        wants_roam_come = (
+            decision.tool == "come_here"
+            or any(k in low_roam_msg for k in ("come here", "come over", "step closer", "walk over", "lại đây", "lai day", "qua đây", "qua day", "đến đây", "den day"))
+        )
+        if wants_roam_come and (not active.is_bandit or active.is_companion) and active.stance != "hostile":
+            await self.rcon.command(f"humanai walkto {active.mc_name} {sanitize_player(player)}")
 
         # Companion natural chat orders!
         if active.is_companion:
@@ -2697,7 +2748,7 @@ class WorldDirector:
             or any(k in low_msg for k in ("come here", "come over", "step closer", "walk over", "lại đây", "lai day", "qua đây", "qua day", "đến đây", "den day"))
         )
         if wants_come and role_mc:
-            await self.rcon.command(f"humanai merchantwalk {role_mc} {sanitize_player(player)}")
+            await self.rcon.command(f"humanai walkto {role_mc} {sanitize_player(player)}")
 
         if decision.tool == "execute_trade":
             tid = str(decision.args.get("trade_id", "")).strip().lower()
@@ -3348,32 +3399,8 @@ class WorldDirector:
                             log.info("Visiting Guild NPC %s departed gracefully.", npc_id)
                             continue
 
-                    nearest_player, nearest_dist = self._nearest_player_in_dim(epos, npc_dim)
-                    if not nearest_player or nearest_dist > 14.0:
-                        continue
-                    hp = await get_entity_health(self.rcon, mc_name)
-                    if hp is None:
-                        continue
-                    prev_hp = self.role_last_health.get(npc_id, hp)
-                    if hp < prev_hp - 0.5 and (now - self.role_retaliation_cd.get(npc_id, 0.0)) >= 20.0:
-                        self.role_retaliation_cd[npc_id] = now
-                        new_rep = await self.memory.adjust_reputation(nearest_player, -20)
-                        await self.memory.set_kv(f"vip_{npc_id}:{nearest_player.lower()}", False)
-                        await self.memory.log_world_event(
-                            "guild_assault",
-                            f"{nearest_player} treacherously assaulted {cfg['display_name']} (-20 Reputation)!",
-                            nearest_player,
-                        )
-                        await trigger_merchant_retaliation(self.rcon, npc_id, cfg, epos, nearest_player)
-                        self.guards_despawn_at = now + 90.0
-                        await self.rcon.system_notice(
-                            nearest_player,
-                            f"Assaulting {cfg['display_name']} cost you -20 Valoria Reputation (now {new_rep}) and revoked VIP privileges!",
-                            "red",
-                        )
-                        self.role_last_health[npc_id] = 120.0
-                    else:
-                        self.role_last_health[npc_id] = hp
+                    # Note: Merchant assault penalties are handled strictly via `MERCHANT_ASSAULT` events
+                    # from mc1-human-ai (fires ONLY when a REAL player strikes a Merchant — NEVER on mob/env/NPC damage!).
 
                 # 3. Natural visiting schedule for Special Guild NPCs (Overworld + Nether)
                 await self._maybe_spawn_natural_role_npc(now)

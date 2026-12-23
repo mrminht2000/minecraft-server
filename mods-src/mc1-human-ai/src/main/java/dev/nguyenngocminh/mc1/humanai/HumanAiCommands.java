@@ -275,6 +275,22 @@ public final class HumanAiCommands {
                                         )
                                 )
                         )
+                        .then(Commands.literal("walkto")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .then(Commands.argument("target", StringArgument.word())
+                                                .executes(ctx -> {
+                                                    String botName = StringArgument.getString(ctx, "player");
+                                                    String target = StringArgument.getString(ctx, "target");
+                                                    boolean ok = manager.walkNpcTo(ctx.getSource().getServer(), botName, target);
+                                                    ctx.getSource().sendSuccess(
+                                                            () -> Component.literal(ok ? "NPC " + botName + " pathfinding to " + target : "Could not pathfind " + botName),
+                                                            false
+                                                    );
+                                                    return ok ? 1 : 0;
+                                                })
+                                        )
+                                )
+                        )
                         .then(Commands.literal("godhover")
                                 .then(Commands.argument("player", StringArgument.word())
                                         .then(Commands.argument("target", StringArgument.word())

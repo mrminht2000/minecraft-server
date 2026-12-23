@@ -1,8 +1,10 @@
 package dev.nguyenngocminh.mc1.humanai;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
@@ -59,10 +61,17 @@ public final class HumanAiState {
     public float idleLookPitch;
     public int idleLookTimer;
 
-    // Patrol navigation & human emotes
+    // Patrol navigation, A* path cache, walk requests & human emotes
     public Vec3 waypoint;
     public int pauseTicks;
     public int waypointTimeoutTicks;
+    public List<BlockPos> navPath = List.of();
+    public int navIndex;
+    public long lastPathTick = -100L;
+    public BlockPos lastPathGoal;
+    public int unstuckCooldownTicks;
+    public UUID walkRequestTargetUuid;
+    public int walkRequestTicks;
     public final Set<UUID> greetedPlayers = new HashSet<>();
     public int greetWaveTicks;
 

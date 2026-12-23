@@ -81,6 +81,8 @@ public final class HumanAiController {
         if (state.crossbowCooldownTicks > 0) state.crossbowCooldownTicks--;
         if (state.baitTicks > 0) state.baitTicks--;
         if (state.doorCooldownTicks > 0) state.doorCooldownTicks--;
+        if (state.unstuckCooldownTicks > 0) state.unstuckCooldownTicks--;
+        if (state.walkRequestTicks > 0) state.walkRequestTicks--;
         if (state.greetWaveTicks > 0) state.greetWaveTicks--;
         if (state.wTapTicks > 0) state.wTapTicks--;
         if (state.crouchEmoteTicks > 0) state.crouchEmoteTicks--;
@@ -144,6 +146,10 @@ public final class HumanAiController {
 
         selectPrimarySlot(bot, state.style.prefersBow);
 
+        if (tickWalkRequestIfActive(bot, pack, state, manager)) {
+            return;
+        }
+
         ServerPlayer nearby = findNearestRealPlayer(bot, PATROL_EYE_CONTACT_RANGE, manager);
         if (nearby != null && bot.distanceTo(nearby) <= 6.0f) {
             // Iconic Minecraft double-crouch friendly greeting on first encounter!
@@ -202,10 +208,13 @@ public final class HumanAiController {
         pack.setSneaking(false);
 
         if (guardMode || owner == null) {
+            if (tickWalkRequestIfActive(bot, pack, state, manager)) {
+                return;
+            }
             // Guard home position within 6 blocks
             double homeDist = bot.position().distanceTo(state.homePos);
             if (homeDist > 7.5) {
-                moveTowardPoint(bot, pack, state, state.homePos, homeDist > 12.0);
+                moveTowardPoint(bot, pack, state, manager, state.homePos, homeDist > 12.0);
             } else {
                 runNaturalWander(bot, pack, state, owner);
             }
@@ -215,12 +224,17 @@ public final class HumanAiController {
         // Follow owner smoothly; warp safely if > 32 blocks away in same dimension
         double distOwner = bot.distanceTo(owner);
         if (distOwner > 32.0 && owner.onGround()) {
-            bot.teleportTo(owner.getX() + 1.5, owner.getY() + 0.1, owner.getZ() + 1.5);
+            Vec3 safe = HumanPathfinder.findSafeStandNear(bot.level(), owner.position(), owner.position(), 3.0);
+            if (safe != null) {
+                bot.setPos(safe.x, safe.y, safe.z);
+            } else {
+                bot.teleportTo(owner.getX() + 1.5, owner.getY() + 0.1, owner.getZ() + 1.5);
+            }
             state.homePos = owner.position();
             return;
         }
         if (distOwner > 4.2) {
-            moveTowardPoint(bot, pack, state, owner.position(), distOwner > 8.5);
+            moveTowardPoint(bot, pack, state, manager, owner.position(), distOwner > 6.5);
         } else {
             pack.setForward(0.0f);
             pack.setStrafing(0.0f);
@@ -361,19 +375,114 @@ public final class HumanAiController {
         }
     }
 
-    private static void moveTowardPoint(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, Vec3 dest, boolean sprint) {
-        double dx = dest.x - bot.getX();
-        double dz = dest.z - bot.getZ();
+    private static boolean tickWalkRequestIfActive(
+            ServerPlayer bot,
+            EntityPlayerActionPack pack,
+            HumanAiState state,
+            HumanAiManager manager
+    ) {
+        if (state.walkRequestTicks <= 0 || state.walkRequestTargetUuid == null) {
+            return false;
+        }
+        ServerPlayer reqTarget = findPlayerByUuid(bot, state.walkRequestTargetUuid);
+        if (reqTarget == null || bot.distanceTo(reqTarget) > 48.0f) {
+            state.walkRequestTicks = 0;
+            state.walkRequestTargetUuid = null;
+            return false;
+        }
+        double dist = bot.distanceTo(reqTarget);
+        if (dist <= 2.7) {
+            state.walkRequestTicks = 0;
+            state.walkRequestTargetUuid = null;
+            state.homePos = bot.position();
+            pack.setForward(0.0f);
+            pack.setStrafing(0.0f);
+            pack.setSprinting(false);
+            smoothLookAt(bot, pack, state, reqTarget.getEyePosition(), 14.0f);
+            return true;
+        }
+        pack.setSneaking(false);
+        moveTowardPoint(bot, pack, state, manager, reqTarget.position(), dist > 4.5);
+        return true;
+    }
+
+    private static void moveTowardPoint(
+            ServerPlayer bot,
+            EntityPlayerActionPack pack,
+            HumanAiState state,
+            HumanAiManager manager,
+            Vec3 dest,
+            boolean sprint
+    ) {
+        ServerLevel level = bot.level();
+        BlockPos goalBlock = BlockPos.containing(dest.x, dest.y, dest.z);
+        boolean needRepath = state.navPath.isEmpty()
+                || state.navIndex >= state.navPath.size()
+                || (state.tickAge - state.lastPathTick) >= 12L
+                || state.lastPathGoal == null
+                || state.lastPathGoal.distSqr(goalBlock) > 6.25;
+        if (needRepath) {
+            state.navPath = HumanPathfinder.findPath(level, bot.blockPosition(), goalBlock, 260);
+            state.navIndex = 0;
+            state.lastPathTick = state.tickAge;
+            state.lastPathGoal = goalBlock;
+        }
+
+        while (state.navIndex < state.navPath.size()) {
+            BlockPos wp = state.navPath.get(state.navIndex);
+            double hDist = Math.hypot((wp.getX() + 0.5) - bot.getX(), (wp.getZ() + 0.5) - bot.getZ());
+            if (hDist < 0.72 && Math.abs(wp.getY() - bot.getY()) <= 1.25) {
+                state.navIndex++;
+            } else {
+                break;
+            }
+        }
+
+        // Capability-based Unstuck when blocked by walls, fences, pits, or cliffs!
+        if (state.stuckTicks >= 16 && state.unstuckCooldownTicks == 0) {
+            HumanPathfinder.UnstuckAbility ability = HumanPathfinder.resolveAbility(bot.getScoreboardName(), state.style);
+            boolean ok = HumanPathfinder.executeUnstuck(bot, dest, ability, manager, state.stuckTicks >= 40);
+            if (ok) {
+                state.stuckTicks = 0;
+                state.unstuckCooldownTicks = (ability == HumanPathfinder.UnstuckAbility.CLIMB_PILLAR) ? 26 : 85;
+                state.navPath = List.of();
+                state.navIndex = 0;
+                state.lastPathTick = -100L;
+                return;
+            }
+        }
+
+        Vec3 steer = (state.navIndex < state.navPath.size())
+                ? new Vec3(state.navPath.get(state.navIndex).getX() + 0.5, state.navPath.get(state.navIndex).getY() + 0.5, state.navPath.get(state.navIndex).getZ() + 0.5)
+                : dest;
+
+        double dx = steer.x - bot.getX();
+        double dz = steer.z - bot.getZ();
         float yaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0);
-        smoothLookYawPitch(bot, pack, state, yaw, 0.0f, 14.0f);
-        if (!isHazardAhead(bot, state.currentYaw)) {
-            pack.setForward(0.95f);
+        smoothLookYawPitch(bot, pack, state, yaw, 0.0f, 18.0f);
+
+        if (state.doorCooldownTicks == 0) {
+            if (HumanPathfinder.tryOpenDoorOrGate(level, bot, state.currentYaw)) {
+                state.doorCooldownTicks = 12;
+            }
+        }
+
+        boolean usingPath = state.navIndex < state.navPath.size();
+        if (usingPath || !isHazardAhead(bot, state.currentYaw)) {
+            pack.setForward(1.0f);
             pack.setStrafing(0.0f);
             pack.setSprinting(sprint);
-            tryObstacleJump(bot, pack, state, state.currentYaw);
+            boolean stepUp = usingPath && (state.navPath.get(state.navIndex).getY() > bot.getY() + 0.35);
+            if (bot.isInWater()) {
+                triggerJump(pack, state, 4);
+            } else if (bot.onGround() && state.jumpCooldownTicks == 0 && (stepUp || bot.horizontalCollision)) {
+                triggerJump(pack, state, 7);
+            } else {
+                tryObstacleJump(bot, pack, state, state.currentYaw);
+            }
         } else {
-            pack.setForward(0.2f);
-            pack.setStrafing(state.strafeDir * 0.8f);
+            pack.setForward(0.25f);
+            pack.setStrafing(state.strafeDir * 0.85f);
             pack.setSprinting(false);
         }
     }
@@ -699,7 +808,7 @@ public final class HumanAiController {
 
         // --- Priority F: Human Melee PvP (Sprint + Circle-Strafe + Squad Flank + Jump-Crits + Axe Shield-Break + W-Tap) ---
         boolean shouldFlank = state.policy.flankAggression >= 0.50f && manager.hasAliveSquadmate(bot, state.policy.squadId);
-        tickMeleeCombat(bot, pack, state, target, dist, shouldFlank);
+        tickMeleeCombat(bot, pack, state, manager, target, dist, shouldFlank);
     }
 
     private static boolean tryUseWindCharge(
@@ -997,6 +1106,7 @@ public final class HumanAiController {
             ServerPlayer bot,
             EntityPlayerActionPack pack,
             HumanAiState state,
+            HumanAiManager manager,
             ServerPlayer target,
             double dist,
             boolean shouldFlank
@@ -1027,7 +1137,10 @@ public final class HumanAiController {
             pack.setForward(0.0f);
             pack.setStrafing(state.strafeDir * 0.75f);
         } else if (dist > 4.2) {
-            if (!isHazardAhead(bot, state.currentYaw)) {
+            if (!bot.hasLineOfSight(target) || isHazardAhead(bot, state.currentYaw) || state.stuckTicks >= 12) {
+                // Obstacles/walls/cliffs between bot & target -> engage full 3D A* pathfinding + Climb/Blink/Shadowstep!
+                moveTowardPoint(bot, pack, state, manager, target.position(), true);
+            } else {
                 pack.setForward(1.0f);
                 // Higher adaptation & Squad flanking add wider weave to circle behind enemy!
                 float weave = shouldFlank ? 0.78f : (state.policy.adaptationLevel >= 2 ? 0.45f : 0.30f);
@@ -1037,11 +1150,6 @@ public final class HumanAiController {
                 if (dist > 6.5 && bot.onGround() && state.jumpCooldownTicks == 0 && ThreadLocalRandom.current().nextInt(12) == 0) {
                     triggerJump(pack, state, 14);
                 }
-            } else {
-                pack.setForward(0.15f);
-                pack.setStrafing(state.strafeDir * 1.0f);
-                pack.setSprinting(false);
-                state.strafeFlipTicks = Math.max(state.strafeFlipTicks, 15);
             }
         } else if (dist >= 2.0) {
             pack.setForward(0.75f);
@@ -1063,10 +1171,19 @@ public final class HumanAiController {
             pack.setSprinting(false);
         }
 
-        if (state.stuckTicks >= 16 && bot.onGround() && state.jumpCooldownTicks == 0) {
-            triggerJump(pack, state, 12);
-            state.strafeDir = -state.strafeDir;
-            state.stuckTicks = 0;
+        if (state.stuckTicks >= 16 && state.unstuckCooldownTicks == 0) {
+            HumanPathfinder.UnstuckAbility ability = HumanPathfinder.resolveAbility(bot.getScoreboardName(), state.style);
+            boolean ok = HumanPathfinder.executeUnstuck(bot, target.position(), ability, manager, state.stuckTicks >= 36);
+            if (ok) {
+                state.stuckTicks = 0;
+                state.unstuckCooldownTicks = (ability == HumanPathfinder.UnstuckAbility.CLIMB_PILLAR) ? 28 : 90;
+                state.navPath = List.of();
+                state.navIndex = 0;
+            } else if (bot.onGround() && state.jumpCooldownTicks == 0) {
+                triggerJump(pack, state, 12);
+                state.strafeDir = -state.strafeDir;
+                state.stuckTicks = 0;
+            }
         }
 
         if (dist <= MELEE_REACH && bot.hasLineOfSight(target)) {

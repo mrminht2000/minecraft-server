@@ -92,14 +92,33 @@ public final class HumanAiManager {
         }
     }
 
+    private static final class MerchantWalkState {
+        UUID targetUuid;
+        int remainingTicks;
+        List<BlockPos> navPath = List.of();
+        int navIndex;
+        long lastPathTick = -100L;
+        BlockPos lastPathGoal;
+        Vec3 lastPos;
+        int stuckTicks;
+        int unstuckCooldownTicks;
+        int jumpCooldownTicks;
+
+        MerchantWalkState(UUID targetUuid, int remainingTicks, Vec3 startPos) {
+            this.targetUuid = targetUuid;
+            this.remainingTicks = remainingTicks;
+            this.lastPos = startPos;
+        }
+    }
+
     private final Map<String, HumanAiState> active = new ConcurrentHashMap<>();
     private final Map<String, TrackedBubble> bubbles = new ConcurrentHashMap<>();
     private final Map<String, TrackedGodHover> godHovers = new ConcurrentHashMap<>();
     private final Map<String, String> merchantBindings = new ConcurrentHashMap<>();
     private final Map<String, UUID> merchantMobThreats = new ConcurrentHashMap<>();
     private final Map<String, Long> merchantLastPlayerHitTick = new ConcurrentHashMap<>();
-    private final Map<String, UUID> merchantWalkTarget = new ConcurrentHashMap<>();
-    private final Map<String, Integer> merchantWalkTicks = new ConcurrentHashMap<>();
+    private final Map<String, Long> merchantLastAssaultEmitTick = new ConcurrentHashMap<>();
+    private final Map<String, MerchantWalkState> merchantWalks = new ConcurrentHashMap<>();
     private final List<TrackedTempBlock> tempBlocks = new CopyOnWriteArrayList<>();
     private long serverTick = 0L;
 
@@ -115,8 +134,8 @@ public final class HumanAiManager {
         merchantBindings.remove(key);
         merchantMobThreats.remove(key);
         merchantLastPlayerHitTick.remove(key);
-        merchantWalkTarget.remove(key);
-        merchantWalkTicks.remove(key);
+        merchantLastAssaultEmitTick.remove(key);
+        merchantWalks.remove(key);
     }
 
     public boolean bindGodHover(MinecraftServer server, String botName, String summonerName) {
@@ -346,68 +365,169 @@ public final class HumanAiManager {
     }
 
     public boolean walkMerchantTo(MinecraftServer server, String botName, String targetPlayerName) {
+        return walkNpcTo(server, botName, targetPlayerName);
+    }
+
+    /** Unified A* pathfinding walk request for BOTH Merchants AND Friendly/Companion Roaming NPCs! */
+    public boolean walkNpcTo(MinecraftServer server, String botName, String targetPlayerName) {
         if (botName == null || targetPlayerName == null) return false;
         String key = botName.toLowerCase(Locale.ROOT);
-        if (!merchantBindings.containsKey(key)) return false;
         ServerPlayer bot = findOnlinePlayer(server, botName);
         ServerPlayer target = findOnlinePlayer(server, targetPlayerName);
         if (bot == null || target == null || bot.level() != target.level()) return false;
-        if (bot.distanceTo(target) > 36.0f) return false;
-        merchantWalkTarget.put(key, target.getUUID());
-        merchantWalkTicks.put(key, 160);
-        return true;
+        if (bot.distanceTo(target) > 48.0f) return false;
+
+        if (merchantBindings.containsKey(key)) {
+            merchantWalks.put(key, new MerchantWalkState(target.getUUID(), 300, bot.position()));
+            return true;
+        }
+        HumanAiState state = active.get(key);
+        if (state != null) {
+            state.walkRequestTargetUuid = target.getUUID();
+            state.walkRequestTicks = 300;
+            state.navPath = List.of();
+            state.navIndex = 0;
+            state.lastPathTick = -100L;
+            return true;
+        }
+        return false;
+    }
+
+    private static void facePoint(ServerPlayer bot, double x, double y, double z) {
+        double dx = x - bot.getX();
+        double dy = y - bot.getEyeY();
+        double dz = z - bot.getZ();
+        double horiz = Math.sqrt(dx * dx + dz * dz);
+        float yaw = (float) (Math.toDegrees(Math.atan2(-dx, dz)));
+        float pitch = (float) Math.clamp(-Math.toDegrees(Math.atan2(dy, Math.max(0.01, horiz))), -35.0, 35.0);
+        bot.setYRot(yaw);
+        bot.setYHeadRot(yaw);
+        bot.setXRot(pitch);
     }
 
     private void tickMerchantWalk(MinecraftServer server) {
-        if (merchantWalkTarget.isEmpty()) {
+        if (merchantWalks.isEmpty()) {
             return;
         }
-        for (String key : new ArrayList<>(merchantWalkTarget.keySet())) {
-            int rem = merchantWalkTicks.getOrDefault(key, 0) - 1;
+        for (String key : new ArrayList<>(merchantWalks.keySet())) {
+            MerchantWalkState ws = merchantWalks.get(key);
+            if (ws == null) continue;
+            ws.remainingTicks--;
+            if (ws.unstuckCooldownTicks > 0) ws.unstuckCooldownTicks--;
+            if (ws.jumpCooldownTicks > 0) ws.jumpCooldownTicks--;
+
             ServerPlayer bot = findOnlinePlayer(server, key);
-            UUID targetId = merchantWalkTarget.get(key);
             if (bot == null || bot.isRemoved() || !bot.isAlive() || !(bot instanceof ServerPlayerInterface spi)) {
-                merchantWalkTarget.remove(key);
-                merchantWalkTicks.remove(key);
+                merchantWalks.remove(key);
                 continue;
             }
             EntityPlayerActionPack pack = spi.getActionPack();
+            ServerLevel level = bot.level();
             ServerPlayer target = null;
-            if (targetId != null) {
-                for (ServerPlayer p : bot.level().players()) {
-                    if (p.getUUID().equals(targetId) && p.isAlive() && !p.isRemoved()) {
+            if (ws.targetUuid != null) {
+                for (ServerPlayer p : level.players()) {
+                    if (p.getUUID().equals(ws.targetUuid) && p.isAlive() && !p.isRemoved()) {
                         target = p;
                         break;
                     }
                 }
             }
             double dist = (target != null) ? bot.distanceTo(target) : 999.0;
-            if (rem <= 0 || target == null || dist <= 2.6 || dist > 36.0) {
+            if (ws.remainingTicks <= 0 || target == null || dist <= 2.6 || dist > 48.0) {
                 pack.setForward(0.0f);
                 pack.setStrafing(0.0f);
                 pack.setSprinting(false);
-                merchantWalkTarget.remove(key);
-                merchantWalkTicks.remove(key);
+                merchantWalks.remove(key);
                 if (target != null) {
                     faceTarget(bot, target);
                 }
                 String vTag = merchantBindings.get(key);
                 if (vTag != null) {
-                    Villager backing = findBackingVillager(bot.level(), vTag, bot);
+                    Villager backing = findBackingVillager(level, vTag, bot);
                     if (backing != null) {
                         backing.setPos(bot.getX(), bot.getY() - 2.2, bot.getZ());
                     }
                 }
                 continue;
             }
-            merchantWalkTicks.put(key, rem);
-            faceTarget(bot, target);
+
+            // Keep food at 17 so Merchants can briskly sprint over when summoned
+            if (bot.getFoodData().getFoodLevel() < 17) {
+                bot.getFoodData().setFoodLevel(17);
+            }
+
+            Vec3 curPos = bot.position();
+            if (ws.lastPos != null && curPos.distanceToSqr(ws.lastPos) < 0.004) {
+                ws.stuckTicks++;
+            } else {
+                ws.stuckTicks = 0;
+            }
+            ws.lastPos = curPos;
+
+            // Compute / refresh 3D A* path around walls, fences, trees, cliffs & water
+            BlockPos goalBlock = target.blockPosition();
+            boolean needRepath = ws.navPath.isEmpty()
+                    || ws.navIndex >= ws.navPath.size()
+                    || (serverTick - ws.lastPathTick) >= 12L
+                    || ws.lastPathGoal == null
+                    || ws.lastPathGoal.distSqr(goalBlock) > 6.25;
+            if (needRepath) {
+                ws.navPath = HumanPathfinder.findPath(level, bot.blockPosition(), goalBlock, 260);
+                ws.navIndex = 0;
+                ws.lastPathTick = serverTick;
+                ws.lastPathGoal = goalBlock;
+            }
+
+            // Advance reached waypoints
+            while (ws.navIndex < ws.navPath.size()) {
+                BlockPos wp = ws.navPath.get(ws.navIndex);
+                double hDist = Math.hypot((wp.getX() + 0.5) - bot.getX(), (wp.getZ() + 0.5) - bot.getZ());
+                if (hDist < 0.72 && Math.abs(wp.getY() - bot.getY()) <= 1.25) {
+                    ws.navIndex++;
+                } else {
+                    break;
+                }
+            }
+
+            // Capability-based Unstuck (Arcane Blink for Mages/Alchemists, Climb/Pillar/Vault for Craftsmen/Warriors!)
+            if (ws.stuckTicks >= 16 && ws.unstuckCooldownTicks == 0) {
+                HumanPathfinder.UnstuckAbility ability = HumanPathfinder.resolveAbility(bot.getScoreboardName(), null);
+                boolean ok = HumanPathfinder.executeUnstuck(bot, target.position(), ability, this, ws.stuckTicks >= 40);
+                if (ok) {
+                    ws.stuckTicks = 0;
+                    ws.unstuckCooldownTicks = (ability == HumanPathfinder.UnstuckAbility.CLIMB_PILLAR) ? 26 : 85;
+                    ws.navPath = List.of();
+                    ws.navIndex = 0;
+                    ws.lastPathTick = -100L;
+                    String vTag = merchantBindings.get(key);
+                    if (vTag != null) {
+                        Villager backing = findBackingVillager(level, vTag, bot);
+                        if (backing != null) {
+                            backing.setPos(bot.getX(), bot.getY() - 2.2, bot.getZ());
+                        }
+                    }
+                    continue;
+                }
+            }
+
+            Vec3 steerTarget = (ws.navIndex < ws.navPath.size())
+                    ? new Vec3(ws.navPath.get(ws.navIndex).getX() + 0.5, ws.navPath.get(ws.navIndex).getY() + 1.1, ws.navPath.get(ws.navIndex).getZ() + 0.5)
+                    : target.getEyePosition();
+
+            facePoint(bot, steerTarget.x, steerTarget.y, steerTarget.z);
+            if ((serverTick % 4L) == 0L) {
+                HumanPathfinder.tryOpenDoorOrGate(level, bot, bot.getYRot());
+            }
+
             pack.setSneaking(false);
-            pack.setForward(0.95f);
+            pack.setForward(1.0f);
             pack.setStrafing(0.0f);
-            pack.setSprinting(dist > 8.5);
-            if (bot.isInWater() || (bot.onGround() && bot.horizontalCollision)) {
+            pack.setSprinting(dist > 4.5);
+
+            boolean stepUp = (ws.navIndex < ws.navPath.size()) && (ws.navPath.get(ws.navIndex).getY() > bot.getY() + 0.35);
+            if (bot.isInWater() || (bot.onGround() && ws.jumpCooldownTicks == 0 && (stepUp || bot.horizontalCollision))) {
                 pack.start(EntityPlayerActionPack.ActionType.JUMP, EntityPlayerActionPack.Action.once());
+                ws.jumpCooldownTicks = 7;
             }
         }
     }
@@ -925,12 +1045,20 @@ public final class HumanAiManager {
             return;
         }
 
-        // Case 1B: Victim is a Custom-Skinned Merchant Fake Player -> track mob threats vs player assaults!
+        // Case 1B: Victim is a Custom-Skinned Merchant Fake Player -> track mob threats vs REAL player assaults ONLY!
         String victimKey = victim.getScoreboardName().toLowerCase(Locale.ROOT);
         if (merchantBindings.containsKey(victimKey)) {
             Entity attacker = source.getEntity();
             if (attacker instanceof ServerPlayer playerAttacker && !isFakeOrManagedPlayer(playerAttacker)) {
                 merchantLastPlayerHitTick.put(victimKey, serverTick);
+                if (!playerAttacker.isCreative() && !playerAttacker.isSpectator()) {
+                    long lastEmit = merchantLastAssaultEmitTick.getOrDefault(victimKey, -1000L);
+                    if ((serverTick - lastEmit) >= 400L) {
+                        merchantLastAssaultEmitTick.put(victimKey, serverTick);
+                        LOGGER.info("[MC1-HUMAN-AI] MERCHANT_ASSAULT {} BY {}",
+                                victim.getScoreboardName(), playerAttacker.getScoreboardName());
+                    }
+                }
             } else if (attacker instanceof LivingEntity mobAttacker && attacker != victim) {
                 merchantMobThreats.put(victimKey, mobAttacker.getUUID());
             }
