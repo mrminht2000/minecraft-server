@@ -3,6 +3,7 @@ package dev.nguyenngocminh.mc1.humanai;
 import carpet.fakes.ServerPlayerInterface;
 import carpet.patches.EntityPlayerMPFake;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -11,9 +12,12 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -72,6 +76,8 @@ public final class HumanAiManager {
     private final Map<String, HumanAiState> active = new ConcurrentHashMap<>();
     private final Map<String, TrackedBubble> bubbles = new ConcurrentHashMap<>();
     private final Map<String, String> merchantBindings = new ConcurrentHashMap<>();
+    private final Map<String, UUID> merchantMobThreats = new ConcurrentHashMap<>();
+    private final Map<String, Long> merchantLastPlayerHitTick = new ConcurrentHashMap<>();
     private final List<TrackedTempBlock> tempBlocks = new CopyOnWriteArrayList<>();
     private long serverTick = 0L;
 
@@ -83,7 +89,10 @@ public final class HumanAiManager {
 
     public void unbindMerchant(String botName) {
         if (botName == null) return;
-        merchantBindings.remove(botName.toLowerCase(Locale.ROOT));
+        String key = botName.toLowerCase(Locale.ROOT);
+        merchantBindings.remove(key);
+        merchantMobThreats.remove(key);
+        merchantLastPlayerHitTick.remove(key);
     }
 
     public InteractionResult onUseEntity(
@@ -149,25 +158,75 @@ public final class HumanAiManager {
             return;
         }
         for (Map.Entry<String, String> entry : new ArrayList<>(merchantBindings.entrySet())) {
-            ServerPlayer bot = findOnlinePlayer(server, entry.getKey());
-            if (bot == null || bot.isRemoved()) {
+            String key = entry.getKey();
+            ServerPlayer bot = findOnlinePlayer(server, key);
+            if (bot == null || bot.isRemoved() || !bot.isAlive()) {
                 continue;
             }
             ServerLevel level = bot.level();
-            // Gently look toward nearest real player within 10 blocks so merchants feel alive
-            ServerPlayer nearest = null;
-            double bestSq = 100.0;
-            for (ServerPlayer p : level.players()) {
-                if (p == bot || isFakeOrManagedPlayer(p) || p.isSpectator()) continue;
-                double dSq = bot.distanceToSqr(p);
-                if (dSq < bestSq) {
-                    bestSq = dSq;
-                    nearest = p;
+
+            // 1. Self-Defense against hostile Mobs / Creepers (prevents players cheesing Merchants with mobs!)
+            LivingEntity mobThreat = null;
+            UUID threatId = merchantMobThreats.get(key);
+            if (threatId != null) {
+                Entity te = level.getEntity(threatId);
+                if (te instanceof LivingEntity le && le.isAlive() && !le.isRemoved() && bot.distanceTo(le) <= 8.5) {
+                    mobThreat = le;
+                } else {
+                    merchantMobThreats.remove(key);
                 }
             }
-            if (nearest != null) {
-                faceTarget(bot, nearest);
+            if (mobThreat == null) {
+                List<Monster> nearMobs = level.getEntitiesOfClass(
+                        Monster.class,
+                        bot.getBoundingBox().inflate(6.0),
+                        m -> m.isAlive() && !m.isRemoved() && bot.hasLineOfSight(m)
+                );
+                double bestMobDist = Double.MAX_VALUE;
+                for (Monster m : nearMobs) {
+                    double d = bot.distanceTo(m);
+                    if (d < bestMobDist) {
+                        bestMobDist = d;
+                        mobThreat = m;
+                    }
+                }
             }
+            if (mobThreat != null) {
+                faceTarget(bot, mobThreat);
+                bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+                double dx = mobThreat.getX() - bot.getX();
+                double dz = mobThreat.getZ() - bot.getZ();
+                double norm = Math.max(0.01, Math.hypot(dx, dz));
+                float wardDmg = (mobThreat instanceof Creeper) ? 12.0f : 8.5f;
+                mobThreat.hurtServer(level, level.damageSources().playerAttack(bot), wardDmg);
+                mobThreat.push((dx / norm) * 1.15, 0.42, (dz / norm) * 1.15);
+                level.sendParticles(ParticleTypes.SWEEP_ATTACK, mobThreat.getX(), mobThreat.getY() + 1.0, mobThreat.getZ(), 1, 0, 0, 0, 0);
+                level.sendParticles(ParticleTypes.ENCHANT, bot.getX(), bot.getY() + 1.2, bot.getZ(), 8, 0.4, 0.4, 0.4, 0.1);
+                if (!mobThreat.isAlive()) {
+                    merchantMobThreats.remove(key);
+                }
+            } else {
+                // Recover HP from stray mob hits if no player recently assaulted this merchant
+                long lastPlayerHit = merchantLastPlayerHitTick.getOrDefault(key, -1000L);
+                if ((serverTick - lastPlayerHit) > 200L && bot.getHealth() < bot.getMaxHealth() && (serverTick % 40L) == 0L) {
+                    bot.setHealth(Math.min(bot.getMaxHealth(), bot.getHealth() + 4.0f));
+                }
+                // Gently look toward nearest real player within 10 blocks so merchants feel alive
+                ServerPlayer nearest = null;
+                double bestSq = 100.0;
+                for (ServerPlayer p : level.players()) {
+                    if (p == bot || isFakeOrManagedPlayer(p) || p.isSpectator()) continue;
+                    double dSq = bot.distanceToSqr(p);
+                    if (dSq < bestSq) {
+                        bestSq = dSq;
+                        nearest = p;
+                    }
+                }
+                if (nearest != null) {
+                    faceTarget(bot, nearest);
+                }
+            }
+
             Villager backing = findBackingVillager(level, entry.getValue(), bot);
             if (backing != null && backing.distanceToSqr(bot.getX(), bot.getY() - 2.2, bot.getZ()) > 1.0) {
                 backing.setPos(bot.getX(), bot.getY() - 2.2, bot.getZ());
@@ -547,8 +606,20 @@ public final class HumanAiManager {
             return;
         }
 
-        // Case 1: Victim is one of our AI Fake Players -> record player's damage style + instant aggro
-        HumanAiState botState = active.get(victim.getScoreboardName().toLowerCase(Locale.ROOT));
+        // Case 1B: Victim is a Custom-Skinned Merchant Fake Player -> track mob threats vs player assaults!
+        String victimKey = victim.getScoreboardName().toLowerCase(Locale.ROOT);
+        if (merchantBindings.containsKey(victimKey)) {
+            Entity attacker = source.getEntity();
+            if (attacker instanceof ServerPlayer playerAttacker && !isFakeOrManagedPlayer(playerAttacker)) {
+                merchantLastPlayerHitTick.put(victimKey, serverTick);
+            } else if (attacker instanceof LivingEntity mobAttacker && attacker != victim) {
+                merchantMobThreats.put(victimKey, mobAttacker.getUUID());
+            }
+            return;
+        }
+
+        // Case 1: Victim is one of our AI Fake Players -> record player's damage style + instant aggro (Players AND Mobs!)
+        HumanAiState botState = active.get(victimKey);
         if (botState != null) {
             if (victim.isOnFire()) {
                 botState.telemetry.usedFire = true;
@@ -577,9 +648,10 @@ public final class HumanAiManager {
                     }
                     alertSquadmates(botState.policy.squadId, playerAttacker);
                 }
-            } else if (attacker instanceof LivingEntity mobAttacker) {
+            } else if (attacker instanceof LivingEntity mobAttacker && attacker != victim) {
+                // ALL Roaming NPCs (PATROL, WARNING, HOSTILE, COMPANION) fight back when attacked by ANY mob!
                 botState.telemetry.playerOtherDmg += damageTaken;
-                if (botState.isCompanion || botState.stance == HumanAiState.Stance.PATROL) {
+                if (!(mobAttacker instanceof ServerPlayer spOther && isFakeOrManagedPlayer(spOther))) {
                     botState.mobTargetUuid = mobAttacker.getUUID();
                 }
             } else {
@@ -621,10 +693,14 @@ public final class HumanAiManager {
         if (state != null) {
             String killer = "unknown";
             Entity src = source.getEntity();
+            double directPlayerDmg = state.telemetry.playerMeleeDmg + state.telemetry.playerRangedDmg;
             if (src instanceof ServerPlayer kp && !isFakeOrManagedPlayer(kp)) {
                 killer = kp.getScoreboardName();
-            } else if (state.targetName != null && !state.targetName.isBlank()) {
+            } else if (directPlayerDmg > 1.0 && state.targetName != null && !state.targetName.isBlank()) {
                 killer = state.targetName;
+            } else if (src instanceof LivingEntity) {
+                // Pure mob/environment kill with zero player combat -> anti-cheese (no rare gear farm!)
+                killer = "mob";
             }
 
             int unusedGapples = HumanAiController.countHotbarItem(dying, Items.GOLDEN_APPLE);

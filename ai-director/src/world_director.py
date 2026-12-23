@@ -477,6 +477,9 @@ class WorldDirector:
             active = self._find_active_roaming_by_bot(bot_name)
             if active:
                 self.active_roaming.pop(active.npc_id, None)
+                if ev.player == "mob":
+                    log.info("Roaming NPC %s fell to wild mobs (anti-cheese: no rare gear dropped).", bot_name)
+                    return
                 killer = ev.player if (ev.player and ev.player != "unknown") else None
                 await self._drop_roaming_loot(active, killer)
             return

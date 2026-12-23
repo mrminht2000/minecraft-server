@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -131,8 +132,8 @@ public final class HumanAiController {
         stopActiveCombatItems(bot, pack, state);
         syncNightTorch(bot, state);
 
-        // Friendly patrollers (e.g. Rowan) defend themselves & nearby players from vanilla hostile Monsters!
-        LivingEntity nearbyMob = findNearestHostileMob(bot, 12.0, null);
+        // Friendly patrollers (e.g. Rowan) defend themselves & nearby players from ANY attacking mob or Monster!
+        LivingEntity nearbyMob = resolveMobThreat(bot, state, 12.0, null);
         if (nearbyMob != null) {
             pack.setSneaking(false);
             tickFightMob(bot, pack, state, nearbyMob);
@@ -248,6 +249,17 @@ public final class HumanAiController {
         return findNearestHostileMob(bot, 15.0, owner);
     }
 
+    private static LivingEntity resolveMobThreat(ServerPlayer bot, HumanAiState state, double scanRange, ServerPlayer owner) {
+        if (state.mobTargetUuid != null) {
+            Entity e = bot.level().getEntity(state.mobTargetUuid);
+            if (e instanceof LivingEntity le && le.isAlive() && !le.isRemoved() && bot.distanceTo(le) <= 20.0) {
+                return le;
+            }
+            state.mobTargetUuid = null;
+        }
+        return findNearestHostileMob(bot, scanRange, owner);
+    }
+
     private static LivingEntity findNearestHostileMob(ServerPlayer bot, double range, ServerPlayer owner) {
         List<Monster> mobs = bot.level().getEntitiesOfClass(
                 Monster.class,
@@ -271,14 +283,29 @@ public final class HumanAiController {
 
     private static void tickFightMob(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, LivingEntity mob) {
         double dist = bot.distanceTo(mob);
+        float hpRatio = bot.getHealth() / Math.max(1.0f, bot.getMaxHealth());
+
+        // Self-heal with Golden Apple if mobs chunked this NPC!
+        if (state.isEatingGapple) {
+            tickEatConsumable(bot, pack, state, mob, dist);
+            return;
+        }
+        if (hpRatio < 0.45f) {
+            int appleSlot = findHotbarItem(bot, Items.GOLDEN_APPLE);
+            if (appleSlot >= 0) {
+                startEatConsumable(bot, pack, state, appleSlot, false);
+                tickEatConsumable(bot, pack, state, mob, dist);
+                return;
+            }
+        }
+
         int bowSlot = findHotbarItem(bot, Items.BOW);
-        if (state.style.prefersBow && bowSlot >= 0 && hasArrowInInventory(bot) && dist >= 4.0) {
-            // Simple ranged mob engagement
+        if ((state.style.prefersBow || mob instanceof Creeper) && bowSlot >= 0 && hasArrowInInventory(bot) && dist >= 4.2) {
             if (bot.getInventory().getSelectedSlot() != bowSlot) {
                 bot.getInventory().setSelectedSlot(bowSlot);
             }
             smoothLookAt(bot, pack, state, mob.getEyePosition(), 22.0f);
-            pack.setForward(dist < 7.0 ? -0.8f : (dist > 15.0 ? 0.9f : 0.0f));
+            pack.setForward(dist < 7.5 ? -0.85f : (dist > 15.0 ? 0.9f : 0.0f));
             pack.setStrafing(state.strafeDir * 0.65f);
             pack.setSprinting(false);
             if (!bot.isUsingItem()) {
@@ -296,15 +323,22 @@ public final class HumanAiController {
             }
             return;
         }
+
         selectPrimarySlot(bot, false);
         smoothLookAt(bot, pack, state, mob.getEyePosition(), 24.0f);
-        if (dist > 2.8) {
+        boolean isCreeper = mob instanceof Creeper;
+        if (isCreeper && dist < 3.6 && bot.getAttackStrengthScale(0.5f) < 0.85f) {
+            // Kite Creepers back immediately after hitting so they never detonate on the NPC!
+            pack.setForward(-1.0f);
+            pack.setStrafing(state.strafeDir * 0.5f);
+            pack.setSprinting(false);
+        } else if (dist > 2.8) {
             pack.setForward(1.0f);
             pack.setStrafing(state.strafeDir * 0.3f);
             pack.setSprinting(dist > 4.5);
             tryObstacleJump(bot, pack, state, state.currentYaw);
         } else {
-            pack.setForward(0.3f);
+            pack.setForward(isCreeper ? -0.45f : 0.3f);
             pack.setStrafing(state.strafeDir * 0.75f);
             pack.setSprinting(false);
         }
@@ -313,6 +347,15 @@ public final class HumanAiController {
             bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
             bot.resetAttackStrengthTicker();
             bot.resetLastActionTime();
+            if (isCreeper) {
+                double dx = mob.getX() - bot.getX();
+                double dz = mob.getZ() - bot.getZ();
+                double norm = Math.max(0.01, Math.hypot(dx, dz));
+                mob.push((dx / norm) * 0.85, 0.25, (dz / norm) * 0.85);
+            }
+            if (!mob.isAlive()) {
+                state.mobTargetUuid = null;
+            }
         }
     }
 
@@ -378,6 +421,19 @@ public final class HumanAiController {
     // 2. WARNING STANCE
     // =========================================================================
     private static void tickWarning(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, HumanAiManager manager) {
+        // Defend immediately against ANY mob/monster attacking or creeping up (prevents mob-luring cheese!)
+        LivingEntity mobThreat = resolveMobThreat(bot, state, 7.5, null);
+        if (mobThreat != null) {
+            pack.setSneaking(false);
+            tickFightMob(bot, pack, state, mobThreat);
+            return;
+        }
+
+        // Slowly recover out-of-combat health chipped by wild mobs so players can't soften NPCs via mobs
+        if (state.tickAge % 40 == 0 && bot.getHealth() < bot.getMaxHealth()) {
+            bot.setHealth(Math.min(bot.getMaxHealth(), bot.getHealth() + 2.0f));
+        }
+
         stopActiveCombatItems(bot, pack, state);
         selectPrimarySlot(bot, state.style.prefersBow);
 
@@ -461,6 +517,18 @@ public final class HumanAiController {
         double dist = bot.distanceTo(target);
         double heightDiff = target.getY() - bot.getY();
         float hpRatio = bot.getHealth() / Math.max(1.0f, bot.getMaxHealth());
+
+        // If a hostile mob is hitting this NPC right in their face while the player hangs back, fend off the mob!
+        if (state.mobTargetUuid != null && dist > 6.5) {
+            Entity me = bot.level().getEntity(state.mobTargetUuid);
+            if (me instanceof LivingEntity mle && mle.isAlive() && !mle.isRemoved() && bot.distanceTo(mle) <= 4.0) {
+                tickFightMob(bot, pack, state, mle);
+                return;
+            }
+            if (me == null || !me.isAlive() || me.isRemoved()) {
+                state.mobTargetUuid = null;
+            }
+        }
 
         // Sample telemetry every 5 ticks (4 Hz) for Collective Self-Learning Harness v3
         if (state.tickAge % 5 == 0) {
@@ -766,7 +834,7 @@ public final class HumanAiController {
         pack.setSprinting(false);
     }
 
-    private static void tickEatConsumable(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, ServerPlayer target, double dist) {
+    private static void tickEatConsumable(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, LivingEntity target, double dist) {
         state.eatingTicks++;
 
         Vec3 away = bot.position().subtract(target.position());
