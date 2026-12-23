@@ -9,6 +9,7 @@ on:
       - "modpack/**"
       - "config/**"
       - "proxy/**"
+      - "ai-director/**"
       - "docker-compose.yml"
       - "scripts/**"
       - ".github/workflows/ci-modpack.yml"
@@ -51,10 +52,12 @@ jobs:
             bash -n "$f"
           done
 
-      - name: Validate JSON & TOML Configs
+      - name: Validate JSON, TOML & AI Director Python/YAML
         run: |
+          python3 -m pip install --quiet pyyaml
+          python3 -m py_compile ai-director/src/*.py
           python3 -c '
-          import json, pathlib, tomllib
+          import json, pathlib, tomllib, yaml
           for root in ("config", "proxy"):
               for p in pathlib.Path(root).rglob("*.json"):
                   json.loads(p.read_text(encoding="utf-8"))
@@ -62,6 +65,9 @@ jobs:
               for p in pathlib.Path(root).rglob("*.toml"):
                   tomllib.loads(p.read_text(encoding="utf-8"))
                   print("[OK] TOML:", p)
+          for p in pathlib.Path("ai-director/personas").glob("*.yaml"):
+              yaml.safe_load(p.read_text(encoding="utf-8"))
+              print("[OK] Persona YAML:", p)
           '
 
       - name: Resolve Target MC Version

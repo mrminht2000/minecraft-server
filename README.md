@@ -135,8 +135,27 @@ EOF
 
 ### Bước 5: Xuất gói Client Modpack cho 4 người chơi
 ```bash
-git tag v1.0.0 && git push origin v1.0.0
+git tag v1.1.0 && git push origin v1.1.0
 ```
 GitHub Actions ([ci-modpack.yml](.github/workflows/ci-modpack.yml)) sẽ tự động phát hành lên **GitHub Releases**:
 1. **`mc1-vanilla-qol-26.4.1.mrpack`** → Import 1 chạm trên **Prism Launcher / Modrinth App**.
 2. **`mc1-vanilla-qol-26.4.1-mods.zip`** → Giải nén vào `.minecraft/mods/` cho **SKlauncher / TLauncher** (profile Fabric `26.4.1`).
+
+---
+
+## 4. Hệ thống AI NPC "Valoria Living World" (`qwen4-35B-A3B`)
+
+Service `ai-director` (chạy song song trong Docker Compose, ~150 MB RAM, không ảnh hưởng TPS) kết nối trực tiếp vào `http://mllm-gateway:8090/v1` qua `dokploy-network` để điều khiển **10 nhân vật High Fantasy phương Tây**:
+
+- **NPC God (`Seraph Aetherion` — Creative có Guardrails cứng)**: Gọi bằng `@god <câu hỏi>` hoặc `thần ơi ...`. Tự bay đến cạnh người chơi, giải đáp kiến thức game/mod, đổi sáng/tạnh mưa có cooldown, hồi máu/buff nhẹ, chỉ hướng biome, ban vật phẩm sinh tồn cơ bản (cấm tuyệt đối đồ hiếm) và tự biến mất sau 2 phút.
+- **5 Roaming NPC (Tier 1 → Tier 4 Mini-Boss)**: `Garrett the Cutpurse`, `Riven Nightstalker`, `Vexia Duskbow`, `Sir Kaelen the Fallen`, `Rowan the Ranger` — tự spawn cách 45–80 block, cảnh báo/đòi lộ phí trước khi rút vũ khí đánh, rơi trang bị phù phép + Emerald và tính thưởng săn cướp!
+- **4 Special Role NPC (Thương nhân / Thợ rèn / Giả kim / Sử gia)**: `Barnaby the Peddler` (mặc cả mở khóa hàng VIP), `Orin Ironforge` (trả thưởng săn cướp `!bounty`), `Lyra Starweaver` (giả kim), `Aldric the Chronicler` (kể biên niên sử thật của server từ SQLite).
+
+### Lệnh nhanh trong game
+- `!npc help` — Xem danh sách lệnh AI NPC
+- `!npc spawn_traders` — Triệu hồi 4 NPC Hội Valoria tại vị trí căn cứ
+- `!npc spawn_roaming [garrett|riven|vexia|kaelen|rowan]` — Gọi thử 1 Roaming NPC gần đây
+- `@god ...` / `@barnaby ...` / `@orin ...` / `@lyra ...` / `@aldric ...` — Trò chuyện trực tiếp
+- `!trades barnaby` / `!trade barnaby saddle` / `!pay garrett` / `!bounty` / `!rep`
+
+> Chỉ cần điền `MLLM_API_KEY` và `MLLM_MODEL` (theo cấu hình từ `mllm-gateway`) vào tab **Environment** trên Dokploy là toàn bộ AI NPC hoạt động ngay!

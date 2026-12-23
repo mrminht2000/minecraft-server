@@ -174,6 +174,48 @@ services:
     networks:
       - mc-net
 
+  # ===========================================================================
+  # 4. MC1 Living World AI Director (qwen4-35B-A3B via mllm-gateway)
+  #    Controls NPC God (Carpet), 5 Roaming Fantasy NPCs, and 4 Role Traders
+  # ===========================================================================
+  ai-director:
+    build:
+      context: ./ai-director
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      mc:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 384M
+    environment:
+      TZ: "${TZ:-Asia/Ho_Chi_Minh}"
+      AI_DIRECTOR_ENABLED: "${AI_DIRECTOR_ENABLED:-true}"
+      RCON_HOST: "mc"
+      RCON_PORT: "25575"
+      RCON_PASSWORD: "${RCON_PASSWORD}"
+      MC_LOG_PATH: "/mc-data/logs/latest.log"
+      AI_DB_PATH: "/data/ai-director/memory.db"
+      # mllm-gateway (OpenAI-compatible qwen4-35B-A3B over internal dokploy-network)
+      MLLM_BASE_URL: "${MLLM_BASE_URL:-http://mllm-gateway:8090/v1}"
+      MLLM_API_KEY: "${MLLM_API_KEY:-}"
+      MLLM_MODEL: "${MLLM_MODEL:-qwen4-35B-A3B}"
+      MLLM_DISABLE_THINKING_MODE: "${MLLM_DISABLE_THINKING_MODE:-chat_template_kwargs}"
+      MLLM_RESPONSE_FORMAT: "${MLLM_RESPONSE_FORMAT:-json_object}"
+      MLLM_TIMEOUT_SEC: "${MLLM_TIMEOUT_SEC:-25}"
+      # Gameplay pacing (Balanced Survival for ~4 players)
+      AI_ROAMING_MAX_ACTIVE: "${AI_ROAMING_MAX_ACTIVE:-2}"
+      AI_ROAMING_SPAWN_INTERVAL_SEC: "${AI_ROAMING_SPAWN_INTERVAL_SEC:-900}"
+      AI_GOD_IDLE_TIMEOUT_SEC: "${AI_GOD_IDLE_TIMEOUT_SEC:-120}"
+    volumes:
+      - mc-data:/mc-data:ro
+      - ai-director-data:/data/ai-director
+    networks:
+      - mc-net
+      - dokploy-network
+
   # NOTE: BlueMap (`mc1-map.nguyenngocminh.dev`) is exposed via the VPS's shared
   # `oci-cloudflared` tunnel on `dokploy-network` pointing to `http://mc:8100`.
   # Do NOT run a duplicate `cloudflared` container with the same tunnel token!
@@ -182,6 +224,7 @@ volumes:
   mc-data:
   proxy-data:
   mc-backups:
+  ai-director-data:
 
 networks:
   mc-net:

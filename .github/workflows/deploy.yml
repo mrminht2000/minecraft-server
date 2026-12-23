@@ -8,6 +8,7 @@ on:
       - "mods/server-mods.txt"
       - "config/**"
       - "proxy/**"
+      - "ai-director/**"
       - "scripts/**"
       - ".github/workflows/deploy.yml"
   workflow_dispatch:

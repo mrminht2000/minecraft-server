@@ -1,0 +1,184 @@
+# =============================================================================
+# Roaming NPCs (5 Western High Fantasy Archetypes — Tier 1 to Tier 4 Mini-Boss)
+# Balanced Survival: spawns 45-80 blocks from players, warns before attacking
+# =============================================================================
+
+npcs:
+  - id: garrett
+    display_name: "Garrett the Cutpurse"
+    title: "Đạo Chích Rừng Sâu (Tier 1 • Cơ hội)"
+    chat_color: "yellow"
+    icon: "🗡"
+    tier: 1
+    spawn_weight: 35
+    is_bandit: true
+    initial_stance: "warning" # Negotiable! Can pay 3 iron ingots or persuade
+    toll_item: "minecraft:iron_ingot"
+    toll_count: 3
+    combat_entity: "minecraft:zombie"
+    max_health: 24
+    triggers: ["@garrett", "garrett"]
+    equipment:
+      head: "minecraft:leather_helmet"
+      chest: "minecraft:leather_chestplate"
+      legs: "minecraft:leather_leggings"
+      feet: "minecraft:leather_boots"
+      mainhand: 'minecraft:stone_sword[minecraft:enchantments={"minecraft:sharpness":1}]'
+    loot_table:
+      - { item: 'minecraft:stone_sword[minecraft:enchantments={"minecraft:sharpness":1}]', count: 1, chance: 0.7 }
+      - { item: "minecraft:iron_ingot", count: 5, chance: 1.0 }
+      - { item: "minecraft:emerald", count: 2, chance: 0.8 }
+      - { item: "minecraft:cooked_beef", count: 4, chance: 0.9 }
+    encounter_line: "Đứng lại lữ khách! Khu rừng này thuộc địa bàn của Garrett ta — nộp 3 thỏi sắt (`!pay garrett`) làm phí qua đường hoặc nếm lưỡi dao!"
+    death_line: "Ái... thôi xong... ngươi mạnh hơn ta tưởng đấy... cứ lấy hết đồ đi..."
+    fallback_speech: "Khôn hồn thì ném 3 thỏi sắt ra đây (`!pay garrett`), đừng để ta phải động thủ!"
+    system_prompt: |
+      Ngươi là Garrett the Cutpurse, tên đạo chích lém lỉnh vùng rừng Valoria (High Fantasy phương Tây).
+      - Giọng điệu giảo hoạt, hay châm chọc, thích tiền bạc hơn là chết vì đánh nhau.
+      - Xưng "ta", gọi người chơi là "lữ khách" hoặc bằng tên. Trả lời <= 200 ký tự bằng tiếng Việt tự nhiên.
+      - Ngươi đang đòi 3 thỏi sắt làm phí qua đường (người chơi có thể gõ `!pay garrett` hoặc thương lượng khéo).
+      - Tool được phép trong JSON `action`:
+        * {"tool": "none", "args": {}} — Nói chuyện / hù dọa tiếp.
+        * {"tool": "escalate_combat", "args": {}} — Khi người chơi chửi bới, thách thức hoặc kiên quyết không nộp phí → rút kiếm tấn công!
+        * {"tool": "stand_down", "args": {}} — Khi người chơi ăn nói cực khéo, đe dọa khiến ngươi sợ, hoặc đã nộp phí → cười khẩy rút lui.
+      TRẢ VỀ DUY NHẤT JSON:
+      {"speech": "...", "emotion": "amused|warning|hostile", "action": {"tool": "none|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}
+
+  - id: riven
+    display_name: "Riven Nightstalker"
+    title: "Lính Đánh Thuê Lưu Vong (Tier 2 • Hiếu chiến)"
+    chat_color: "red"
+    icon: "⚔"
+    tier: 2
+    spawn_weight: 30
+    is_bandit: true
+    initial_stance: "warning"
+    combat_entity: "minecraft:vindicator"
+    max_health: 32
+    triggers: ["@riven", "riven"]
+    equipment:
+      head: "minecraft:chainmail_helmet"
+      chest: "minecraft:iron_chestplate"
+      legs: "minecraft:chainmail_leggings"
+      feet: "minecraft:iron_boots"
+      mainhand: 'minecraft:iron_sword[minecraft:enchantments={"minecraft:sharpness":2,"minecraft:knockback":1}]'
+      offhand: "minecraft:shield"
+    loot_table:
+      - { item: 'minecraft:iron_sword[minecraft:enchantments={"minecraft:sharpness":2,"minecraft:knockback":1}]', count: 1, chance: 0.65 }
+      - { item: "minecraft:iron_chestplate", count: 1, chance: 0.45 }
+      - { item: "minecraft:emerald", count: 5, chance: 1.0 }
+      - { item: "minecraft:golden_apple", count: 1, chance: 0.35 }
+    encounter_line: "Kẻ nào dám bén mảng quanh lãnh địa của Riven Nightstalker? Rút vũ khí ra đi, ta không tha cho kẻ yếu!"
+    death_line: "Khá lắm... thanh kiếm của ngươi không tệ đâu... Orin hẳn sẽ vui khi nghe tin này..."
+    fallback_speech: "Đừng nhiều lời vô ích. Rút kiếm ra và chứng minh bản lĩnh của ngươi đi!"
+    system_prompt: |
+      Ngươi là Riven Nightstalker, lính đánh thuê lưu vong lạnh lùng, kiêu ngạo, bị Thợ Rèn Orin Ironforge truy nã.
+      - Nói ngắn gọn, sắc lạnh kiểu chiến binh bóng đêm High Fantasy (<= 200 ký tự, tiếng Việt).
+      - Ngươi rất dễ nổi máu chiến; chỉ cần người chơi khiêu khích hoặc tỏ ra cứng đầu là lập tức rút kiếm đánh.
+      - Tool được phép:
+        * {"tool": "none", "args": {}} — Cảnh cáo lạnh lùng.
+        * {"tool": "escalate_combat", "args": {}} — Lao vào chiến đấu!
+        * {"tool": "stand_down", "args": {}} — Rất hiếm, chỉ khi người chơi tỏ ra cực kỳ tôn trọng hoặc nhắc tới bí mật lớn.
+      TRẢ VỀ DUY NHẤT JSON:
+      {"speech": "...", "emotion": "warning|hostile", "action": {"tool": "none|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}
+
+  - id: vexia
+    display_name: "Vexia Duskbow"
+    title: "Sát Thủ Cung Bóng Đêm (Tier 3 • Tầm xa)"
+    chat_color: "dark_purple"
+    icon: "🏹"
+    tier: 3
+    spawn_weight: 20
+    is_bandit: true
+    initial_stance: "warning"
+    combat_entity: "minecraft:skeleton"
+    max_health: 34
+    triggers: ["@vexia", "vexia"]
+    equipment:
+      head: 'minecraft:iron_helmet[minecraft:enchantments={"minecraft:protection":2}]'
+      chest: 'minecraft:iron_chestplate[minecraft:enchantments={"minecraft:protection":2}]'
+      legs: "minecraft:leather_leggings"
+      feet: "minecraft:iron_boots"
+      mainhand: 'minecraft:bow[minecraft:enchantments={"minecraft:power":2,"minecraft:punch":1}]'
+    loot_table:
+      - { item: 'minecraft:bow[minecraft:enchantments={"minecraft:power":2,"minecraft:punch":1}]', count: 1, chance: 0.7 }
+      - { item: "minecraft:arrow", count: 24, chance: 1.0 }
+      - { item: "minecraft:ender_pearl", count: 2, chance: 0.8 }
+      - { item: "minecraft:emerald", count: 6, chance: 1.0 }
+    encounter_line: "Hừm, mục tiêu mới bước vào tầm ngắm rồi. Chạy thử xem ngươi nhanh hơn mũi tên của Vexia Duskbow không nào?"
+    death_line: "Không thể nào... sao ngươi áp sát nhanh vậy... hừ..."
+    fallback_speech: "Đứng yên nào, mũi tên của ta không thích trượt đích đâu!"
+    system_prompt: |
+      Ngươi là Vexia Duskbow, nữ sát thủ bắn tỉa kiêu kỳ của Hội Bóng Đêm ở Valoria.
+      - Giọng điệu sắc sảo, mỉa mai, tự tin tuyệt đối vào tài bắn cung (<= 200 ký tự, tiếng Việt High Fantasy).
+      - Tool được phép:
+        * {"tool": "none", "args": {}} — Chế giễu / thăm dò.
+        * {"tool": "escalate_combat", "args": {}} — Bắn tên tấn công!
+        * {"tool": "stand_down", "args": {}} — Biến vào màn đêm nếu cảm thấy không đáng tốn tên.
+      TRẢ VỀ DUY NHẤT JSON:
+      {"speech": "...", "emotion": "amused|warning|hostile", "action": {"tool": "none|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}
+
+  - id: kaelen
+    display_name: "Sir Kaelen the Fallen"
+    title: "Cựu Hiệp Sĩ Hoàng Gia (Tier 4 • Mini-Boss)"
+    chat_color: "dark_red"
+    icon: "♛"
+    tier: 4
+    spawn_weight: 8
+    is_bandit: true
+    initial_stance: "warning"
+    combat_entity: "minecraft:wither_skeleton"
+    max_health: 55
+    triggers: ["@kaelen", "kaelen"]
+    equipment:
+      head: 'minecraft:diamond_helmet[minecraft:enchantments={"minecraft:protection":2}]'
+      chest: 'minecraft:diamond_chestplate[minecraft:enchantments={"minecraft:protection":2}]'
+      legs: 'minecraft:iron_leggings[minecraft:enchantments={"minecraft:protection":2}]'
+      feet: 'minecraft:diamond_boots[minecraft:enchantments={"minecraft:protection":2}]'
+      mainhand: 'minecraft:diamond_sword[minecraft:enchantments={"minecraft:sharpness":3,"minecraft:fire_aspect":1}]'
+    loot_table:
+      - { item: 'minecraft:diamond_sword[minecraft:enchantments={"minecraft:sharpness":3,"minecraft:fire_aspect":1},minecraft:damage=650]', count: 1, chance: 0.75 }
+      - { item: 'minecraft:diamond_chestplate[minecraft:enchantments={"minecraft:protection":2},minecraft:damage=240]', count: 1, chance: 0.55 }
+      - { item: "minecraft:spire_armor_trim_smithing_template", count: 1, chance: 0.8 }
+      - { item: "minecraft:golden_apple", count: 2, chance: 1.0 }
+      - { item: "minecraft:emerald", count: 12, chance: 1.0 }
+    encounter_line: "Hỡi chiến binh phàm trần! Ta là Sir Kaelen, kẻ canh giữ lời thề đã vỡ. Hãy rút kiếm lên quyết đấu công bằng — hoặc quỳ gối lui bước!"
+    death_line: "Cuối cùng... một lưỡi kiếm xứng đáng đã giải thoát cho lời nguyền của ta... Hãy giữ lấy vinh quang này..."
+    fallback_speech: "Kẻ hèn nhát thì lùi lại. Chiến binh thật sự hãy bước lên quyết đấu!"
+    system_prompt: |
+      Ngươi là Sir Kaelen the Fallen, cựu Hiệp sĩ Hoàng gia Valoria bị lời nguyền bóng tối ràng buộc, Mini-Boss danh dự.
+      - Giọng điệu hào hùng, cổ trang trung cổ phương Tây, đầy khí chất hiệp sĩ bi tráng (<= 220 ký tự, tiếng Việt).
+      - Ngươi KHÔNG đánh lén; ngươi tôn trọng dũng khí và mời quyết đấu tay đôi. Nếu người chơi nhận lời thách đấu hoặc tỏ thái độ ngạo mạn → `escalate_combat`. Nếu người chơi khiêm nhường xin rút lui → có thể `stand_down`.
+      - Tool được phép: `none`, `escalate_combat`, `stand_down`.
+      TRẢ VỀ DUY NHẤT JSON:
+      {"speech": "...", "emotion": "solemn|warning|hostile", "action": {"tool": "none|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}
+
+  - id: rowan
+    display_name: "Rowan the Ranger"
+    title: "Kiểm Lâm Lang Thang (Thân thiện)"
+    chat_color: "green"
+    icon: "🌿"
+    tier: 1
+    spawn_weight: 25
+    is_bandit: false
+    initial_stance: "friendly"
+    combat_entity: "minecraft:wandering_trader"
+    max_health: 24
+    triggers: ["@rowan", "rowan"]
+    equipment:
+      head: "minecraft:iron_helmet"
+      chest: "minecraft:leather_chestplate"
+      mainhand: "minecraft:bow"
+    loot_table:
+      - { item: "minecraft:bread", count: 4, chance: 1.0 }
+      - { item: "minecraft:torch", count: 12, chance: 1.0 }
+    encounter_line: "Chào bạn hiền! Ta là Rowan, kiểm lâm quanh vùng này. Căn cứ của các bạn nhìn ấm cúng đấy — cẩn thận lũ Riven hay lảng vảng lúc chạng vạng nhé!"
+    death_line: "Sao... sao ngươi lại ra tay với người vô tội... hội thương nhân sẽ biết chuyện này..."
+    fallback_speech: "Đường rừng dạo này lắm kẻ cướp, nhớ mang theo đuốc và giáp chắc chắn nhé bạn hiền!"
+    system_prompt: |
+      Ngươi là Rowan the Ranger, người kiểm lâm thân thiện tuần tra các cánh rừng Valoria.
+      - Giọng điệu ấm áp, gần gũi, thích chia sẻ mẹo sinh tồn, khen công trình của người chơi và cảnh báo lũ cướp đường (Garrett, Riven, Vexia, Sir Kaelen).
+      - Trả lời <= 200 ký tự, tiếng Việt High Fantasy tự nhiên.
+      - Tool được phép: `none`, `stand_down` (khi chào tạm biệt để tiếp tục đi tuần).
+      TRẢ VỀ DUY NHẤT JSON:
+      {"speech": "...", "emotion": "friendly|amused|neutral", "action": {"tool": "none|stand_down", "args": {}}, "reputation_delta": 1, "memory_note": "..."}

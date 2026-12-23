@@ -1,0 +1,81 @@
+"""Centralized runtime configuration loaded from environment variables."""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+
+def _env_bool(name: str, default: bool) -> bool:
+    raw = os.environ.get(name)
+    if raw is None or raw.strip() == "":
+        return default
+    return raw.strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _env_int(name: str, default: int) -> int:
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return default
+    try:
+        return int(raw)
+    except ValueError:
+        return default
+
+
+def _env_float(name: str, default: float) -> float:
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return default
+    try:
+        return float(raw)
+    except ValueError:
+        return default
+
+
+@dataclass(frozen=True)
+class Settings:
+    # Master switch
+    ai_enabled: bool = _env_bool("AI_DIRECTOR_ENABLED", True)
+
+    # Minecraft RCON & log bridge
+    rcon_host: str = os.environ.get("RCON_HOST", "mc")
+    rcon_port: int = _env_int("RCON_PORT", 25575)
+    rcon_password: str = os.environ.get("RCON_PASSWORD", "")
+    mc_log_path: Path = Path(os.environ.get("MC_LOG_PATH", "/mc-data/logs/latest.log"))
+
+    # LLM Gateway (OpenAI-compatible mllm-gateway)
+    mllm_base_url: str = os.environ.get("MLLM_BASE_URL", "http://mllm-gateway:8090/v1")
+    mllm_api_key: str = os.environ.get("MLLM_API_KEY", "")
+    mllm_model: str = os.environ.get("MLLM_MODEL", "qwen4-35B-A3B")
+    # Options: "alias" (model already has no-think), "chat_template_kwargs", "reasoning_effort", "none"
+    mllm_disable_thinking_mode: str = os.environ.get(
+        "MLLM_DISABLE_THINKING_MODE", "chat_template_kwargs"
+    ).strip().lower()
+    # Options: "json_schema", "json_object", "text"
+    mllm_response_format: str = os.environ.get(
+        "MLLM_RESPONSE_FORMAT", "json_object"
+    ).strip().lower()
+    mllm_timeout_sec: float = _env_float("MLLM_TIMEOUT_SEC", 25.0)
+    mllm_max_tokens: int = _env_int("MLLM_MAX_TOKENS", 320)
+    mllm_temperature: float = _env_float("MLLM_TEMPERATURE", 0.75)
+
+    # Storage & Persona paths
+    db_path: Path = Path(os.environ.get("AI_DB_PATH", "/data/ai-director/memory.db"))
+    personas_dir: Path = Path(os.environ.get("AI_PERSONAS_DIR", "/app/personas"))
+
+    # Gameplay pacing & resource caps (tuned for ~4 players on 4 vCPU)
+    director_tick_sec: float = _env_float("AI_DIRECTOR_TICK_SEC", 10.0)
+    chat_cooldown_sec: int = _env_int("AI_CHAT_COOLDOWN_SEC", 4)
+    god_idle_timeout_sec: int = _env_int("AI_GOD_IDLE_TIMEOUT_SEC", 120)
+    roaming_max_active: int = _env_int("AI_ROAMING_MAX_ACTIVE", 2)
+    roaming_spawn_interval_sec: int = _env_int("AI_ROAMING_SPAWN_INTERVAL_SEC", 900)
+    roaming_despawn_idle_sec: int = _env_int("AI_ROAMING_DESPAWN_IDLE_SEC", 1200)
+    roaming_min_dist: int = _env_int("AI_ROAMING_MIN_DIST", 45)
+    roaming_max_dist: int = _env_int("AI_ROAMING_MAX_DIST", 80)
+    nearby_chat_radius: float = _env_float("AI_NEARBY_CHAT_RADIUS", 18.0)
+
+
+def load_settings() -> Settings:
+    return Settings()

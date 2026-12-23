@@ -1,0 +1,120 @@
+"""Real-time async tailer for Minecraft latest.log (handles log rotation cleanly)."""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import re
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Awaitable, Callable
+
+log = logging.getLogger("mc1.logwatch")
+
+# Standard Fabric/Vanilla log line formats:
+# [14:05:12] [Server thread/INFO]: <zygardoge> @god troi mua qua
+CHAT_RE = re.compile(r":\s+<([A-Za-z0-9_]{2,20})>\s+(.+)$")
+JOIN_RE = re.compile(r":\s+([A-Za-z0-9_]{2,20}) joined the game\s*$")
+LEAVE_RE = re.compile(r":\s+([A-Za-z0-9_]{2,20}) left the game\s*$")
+
+# Common death keywords in English/Vanilla death logs
+DEATH_PHRASES = (
+    " was slain by ",
+    " was shot by ",
+    " was blown up by ",
+    " fell from a high place",
+    " hit the ground too hard",
+    " tried to swim in lava",
+    " burned to death",
+    " drowned",
+    " suffocated in a wall",
+    " went up in flames",
+    " was killed by ",
+    " starved to death",
+    " fell out of the world",
+    " withered away",
+    " froze to death",
+    " was impaled by ",
+    " was fireballed by ",
+    " experienced kinetic energy",
+)
+
+
+@dataclass
+class LogEvent:
+    kind: str  # "chat" | "join" | "leave" | "death"
+    player: str
+    text: str
+
+
+class MinecraftLogWatcher:
+    def __init__(self, log_path: Path, on_event: Callable[[LogEvent], Awaitable[None]]) -> None:
+        self.log_path = log_path
+        self.on_event = on_event
+        self._stop = asyncio.Event()
+
+    def stop(self) -> None:
+        self._stop.set()
+
+    async def run(self) -> None:
+        log.info("Starting real-time log watcher on %s", self.log_path)
+        while not self._stop.is_set():
+            if not self.log_path.exists():
+                await asyncio.sleep(2.0)
+                continue
+
+            try:
+                stat = self.log_path.stat()
+                inode = stat.st_ino
+                with self.log_path.open("r", encoding="utf-8", errors="replace") as fh:
+                    # Jump to end of file so we don't replay historical chat on container restart
+                    fh.seek(0, 2)
+                    while not self._stop.is_set():
+                        line = fh.readline()
+                        if line:
+                            await self._handle_line(line.rstrip("\r\n"))
+                            continue
+
+                        await asyncio.sleep(0.15)
+                        # Check for log rotation or truncation
+                        try:
+                            cur = self.log_path.stat()
+                            if cur.st_ino != inode or cur.st_size < fh.tell():
+                                log.info("Detected latest.log rotation/truncation; reopening.")
+                                break
+                        except FileNotFoundError:
+                            break
+            except Exception as exc:  # noqa: BLE001
+                log.warning("Log watcher error (%s); retrying in 2s", exc)
+                await asyncio.sleep(2.0)
+
+    async def _handle_line(self, line: str) -> None:
+        # Ignore our own RCON/system noise
+        if "[RCON " in line or "[Chunky]" in line or "System chat:" in line:
+            return
+
+        m_chat = CHAT_RE.search(line)
+        if m_chat:
+            player, msg = m_chat.group(1), m_chat.group(2).strip()
+            if msg:
+                await self.on_event(LogEvent("chat", player, msg))
+            return
+
+        m_join = JOIN_RE.search(line)
+        if m_join:
+            await self.on_event(LogEvent("join", m_join.group(1), "joined"))
+            return
+
+        m_leave = LEAVE_RE.search(line)
+        if m_leave:
+            await self.on_event(LogEvent("leave", m_leave.group(1), "left"))
+            return
+
+        # Detect player or named NPC death lines
+        if "[Server thread/INFO]: " in line:
+            body = line.split("[Server thread/INFO]: ", 1)[1].strip()
+            for phrase in DEATH_PHRASES:
+                if phrase in body:
+                    victim = body.split(" ", 1)[0]
+                    await self.on_event(LogEvent("death", victim, body))
+                    return

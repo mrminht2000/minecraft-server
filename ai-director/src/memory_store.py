@@ -1,0 +1,318 @@
+"""Async SQLite store for NPC conversations, long-term memory, reputation, bounties & world chronicle."""
+
+from __future__ import annotations
+
+import json
+import time
+from pathlib import Path
+from typing import Any
+
+import aiosqlite
+
+
+class MemoryStore:
+    def __init__(self, db_path: Path) -> None:
+        self.db_path = db_path
+        self._db: aiosqlite.Connection | None = None
+
+    async def init(self) -> None:
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self._db = await aiosqlite.connect(str(self.db_path))
+        self._db.row_factory = aiosqlite.Row
+        await self._db.executescript(
+            """
+            PRAGMA journal_mode=WAL;
+            PRAGMA synchronous=NORMAL;
+
+            CREATE TABLE IF NOT EXISTS conversations (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                npc_id TEXT NOT NULL,
+                player TEXT NOT NULL,
+                role TEXT NOT NULL,
+                content TEXT NOT NULL,
+                created_at REAL NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_conv_npc_player
+                ON conversations(npc_id, player, id DESC);
+
+            CREATE TABLE IF NOT EXISTS memories (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                npc_id TEXT NOT NULL,
+                player TEXT,
+                note TEXT NOT NULL,
+                importance INTEGER NOT NULL DEFAULT 5,
+                created_at REAL NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_mem_npc ON memories(npc_id, id DESC);
+
+            CREATE TABLE IF NOT EXISTS reputation (
+                player TEXT NOT NULL,
+                faction TEXT NOT NULL,
+                score INTEGER NOT NULL DEFAULT 0,
+                updated_at REAL NOT NULL,
+                PRIMARY KEY (player, faction)
+            );
+
+            CREATE TABLE IF NOT EXISTS world_events (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                event_type TEXT NOT NULL,
+                actor TEXT,
+                summary TEXT NOT NULL,
+                meta_json TEXT,
+                created_at REAL NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_events_time ON world_events(id DESC);
+
+            CREATE TABLE IF NOT EXISTS bounties (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                player TEXT NOT NULL,
+                bandit_id TEXT NOT NULL,
+                bandit_name TEXT NOT NULL,
+                tier INTEGER NOT NULL,
+                claimed INTEGER NOT NULL DEFAULT 0,
+                created_at REAL NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS cooldowns (
+                key TEXT PRIMARY KEY,
+                expires_at REAL NOT NULL,
+                count_today INTEGER NOT NULL DEFAULT 0,
+                day_key TEXT NOT NULL DEFAULT ''
+            );
+
+            CREATE TABLE IF NOT EXISTS kv_state (
+                key TEXT PRIMARY KEY,
+                value_json TEXT NOT NULL,
+                updated_at REAL NOT NULL
+            );
+            """
+        )
+        await self._db.commit()
+
+    async def close(self) -> None:
+        if self._db is not None:
+            await self._db.close()
+            self._db = None
+
+    # --- Conversations ---
+    async def add_turn(self, npc_id: str, player: str, role: str, content: str) -> None:
+        assert self._db is not None
+        await self._db.execute(
+            "INSERT INTO conversations(npc_id, player, role, content, created_at) VALUES (?, ?, ?, ?, ?)",
+            (npc_id, player.lower(), role, content, time.time()),
+        )
+        # Keep only the latest 30 turns per (npc, player)
+        await self._db.execute(
+            """
+            DELETE FROM conversations
+            WHERE npc_id = ? AND player = ?
+              AND id NOT IN (
+                SELECT id FROM conversations
+                WHERE npc_id = ? AND player = ?
+                ORDER BY id DESC LIMIT 30
+              )
+            """,
+            (npc_id, player.lower(), npc_id, player.lower()),
+        )
+        await self._db.commit()
+
+    async def get_recent_turns(self, npc_id: str, player: str, limit: int = 8) -> list[dict[str, str]]:
+        assert self._db is not None
+        async with self._db.execute(
+            """
+            SELECT role, content FROM conversations
+            WHERE npc_id = ? AND player = ?
+            ORDER BY id DESC LIMIT ?
+            """,
+            (npc_id, player.lower(), limit),
+        ) as cur:
+            rows = await cur.fetchall()
+        return [{"role": r["role"], "content": r["content"]} for r in reversed(rows)]
+
+    # --- Long-Term Memories ---
+    async def add_memory(self, npc_id: str, player: str | None, note: str, importance: int = 5) -> None:
+        assert self._db is not None
+        note_clean = note.strip()
+        if not note_clean or len(note_clean) < 4:
+            return
+        await self._db.execute(
+            "INSERT INTO memories(npc_id, player, note, importance, created_at) VALUES (?, ?, ?, ?, ?)",
+            (npc_id, player.lower() if player else None, note_clean[:300], importance, time.time()),
+        )
+        await self._db.commit()
+
+    async def get_memories(self, npc_id: str, player: str | None = None, limit: int = 6) -> list[str]:
+        assert self._db is not None
+        if player:
+            sql = """
+                SELECT note FROM memories
+                WHERE npc_id = ? AND (player = ? OR player IS NULL)
+                ORDER BY importance DESC, id DESC LIMIT ?
+            """
+            args: tuple[Any, ...] = (npc_id, player.lower(), limit)
+        else:
+            sql = "SELECT note FROM memories WHERE npc_id = ? ORDER BY id DESC LIMIT ?"
+            args = (npc_id, limit)
+        async with self._db.execute(sql, args) as cur:
+            rows = await cur.fetchall()
+        return [r["note"] for r in rows]
+
+    # --- Reputation ---
+    async def get_reputation(self, player: str, faction: str = "valoria") -> int:
+        assert self._db is not None
+        async with self._db.execute(
+            "SELECT score FROM reputation WHERE player = ? AND faction = ?",
+            (player.lower(), faction),
+        ) as cur:
+            row = await cur.fetchone()
+        return int(row["score"]) if row else 0
+
+    async def adjust_reputation(self, player: str, delta: int, faction: str = "valoria") -> int:
+        assert self._db is not None
+        current = await self.get_reputation(player, faction)
+        new_score = max(-100, min(100, current + delta))
+        await self._db.execute(
+            """
+            INSERT INTO reputation(player, faction, score, updated_at)
+            VALUES (?, ?, ?, ?)
+            ON CONFLICT(player, faction) DO UPDATE SET score = excluded.score, updated_at = excluded.updated_at
+            """,
+            (player.lower(), faction, new_score, time.time()),
+        )
+        await self._db.commit()
+        return new_score
+
+    @staticmethod
+    def reputation_rank(score: int) -> str:
+        if score <= -30:
+            return "Bị Ghét Bỏ (Hostile)"
+        if score <= -10:
+            return "Bị Nghi Ngờ (Wary)"
+        if score < 15:
+            return "Trung Lập (Neutral)"
+        if score < 40:
+            return "Thân Thiện (Friendly)"
+        return "Anh Hùng Valoria (Honored)"
+
+    # --- World Chronicle Events ---
+    async def log_world_event(
+        self, event_type: str, summary: str, actor: str | None = None, meta: dict[str, Any] | None = None
+    ) -> None:
+        assert self._db is not None
+        await self._db.execute(
+            "INSERT INTO world_events(event_type, actor, summary, meta_json, created_at) VALUES (?, ?, ?, ?, ?)",
+            (event_type, actor, summary[:300], json.dumps(meta or {}, ensure_ascii=False), time.time()),
+        )
+        await self._db.commit()
+
+    async def get_recent_events(self, limit: int = 8) -> list[dict[str, Any]]:
+        assert self._db is not None
+        async with self._db.execute(
+            "SELECT event_type, actor, summary, created_at FROM world_events ORDER BY id DESC LIMIT ?",
+            (limit,),
+        ) as cur:
+            rows = await cur.fetchall()
+        return [dict(r) for r in rows]
+
+    async def get_death_leaderboard(self, limit: int = 5) -> list[tuple[str, int]]:
+        assert self._db is not None
+        async with self._db.execute(
+            """
+            SELECT actor, COUNT(*) AS cnt FROM world_events
+            WHERE event_type = 'player_death' AND actor IS NOT NULL
+            GROUP BY actor ORDER BY cnt DESC LIMIT ?
+            """,
+            (limit,),
+        ) as cur:
+            rows = await cur.fetchall()
+        return [(r["actor"], int(r["cnt"])) for r in rows]
+
+    # --- Bandit Bounties (for Orin Ironforge) ---
+    async def record_bandit_kill(self, player: str, bandit_id: str, bandit_name: str, tier: int) -> None:
+        assert self._db is not None
+        await self._db.execute(
+            "INSERT INTO bounties(player, bandit_id, bandit_name, tier, claimed, created_at) VALUES (?, ?, ?, ?, 0, ?)",
+            (player.lower(), bandit_id, bandit_name, tier, time.time()),
+        )
+        await self._db.commit()
+
+    async def pop_unclaimed_bounties(self, player: str) -> list[dict[str, Any]]:
+        assert self._db is not None
+        async with self._db.execute(
+            "SELECT id, bandit_id, bandit_name, tier FROM bounties WHERE player = ? AND claimed = 0",
+            (player.lower(),),
+        ) as cur:
+            rows = [dict(r) for r in await cur.fetchall()]
+        if rows:
+            ids = [r["id"] for r in rows]
+            placeholders = ",".join("?" for _ in ids)
+            await self._db.execute(f"UPDATE bounties SET claimed = 1 WHERE id IN ({placeholders})", ids)
+            await self._db.commit()
+        return rows
+
+    async def count_unclaimed_bounties(self, player: str) -> int:
+        assert self._db is not None
+        async with self._db.execute(
+            "SELECT COUNT(*) AS cnt FROM bounties WHERE player = ? AND claimed = 0",
+            (player.lower(),),
+        ) as cur:
+            row = await cur.fetchone()
+        return int(row["cnt"]) if row else 0
+
+    # --- Cooldowns & Daily Caps ---
+    async def check_cooldown(self, key: str, daily_limit: int | None = None) -> tuple[bool, int]:
+        """Returns (is_allowed, remaining_seconds_if_blocked)."""
+        assert self._db is not None
+        now = time.time()
+        today = time.strftime("%Y-%m-%d", time.gmtime(now))
+        async with self._db.execute(
+            "SELECT expires_at, count_today, day_key FROM cooldowns WHERE key = ?",
+            (key,),
+        ) as cur:
+            row = await cur.fetchone()
+        if not row:
+            return True, 0
+        if row["expires_at"] > now:
+            return False, int(row["expires_at"] - now)
+        if daily_limit is not None and row["day_key"] == today and row["count_today"] >= daily_limit:
+            return False, -1  # -1 indicates daily cap reached
+        return True, 0
+
+    async def set_cooldown(self, key: str, duration_sec: int) -> None:
+        assert self._db is not None
+        now = time.time()
+        today = time.strftime("%Y-%m-%d", time.gmtime(now))
+        async with self._db.execute("SELECT count_today, day_key FROM cooldowns WHERE key = ?", (key,)) as cur:
+            row = await cur.fetchone()
+        count = (int(row["count_today"]) + 1) if (row and row["day_key"] == today) else 1
+        await self._db.execute(
+            """
+            INSERT INTO cooldowns(key, expires_at, count_today, day_key)
+            VALUES (?, ?, ?, ?)
+            ON CONFLICT(key) DO UPDATE SET
+                expires_at = excluded.expires_at,
+                count_today = excluded.count_today,
+                day_key = excluded.day_key
+            """,
+            (key, now + duration_sec, count, today),
+        )
+        await self._db.commit()
+
+    # --- Generic KV state (e.g. saved base coords / trader spawn coords / VIP discounts) ---
+    async def get_kv(self, key: str) -> Any:
+        assert self._db is not None
+        async with self._db.execute("SELECT value_json FROM kv_state WHERE key = ?", (key,)) as cur:
+            row = await cur.fetchone()
+        return json.loads(row["value_json"]) if row else None
+
+    async def set_kv(self, key: str, value: Any) -> None:
+        assert self._db is not None
+        await self._db.execute(
+            """
+            INSERT INTO kv_state(key, value_json, updated_at)
+            VALUES (?, ?, ?)
+            ON CONFLICT(key) DO UPDATE SET value_json = excluded.value_json, updated_at = excluded.updated_at
+            """,
+            (key, json.dumps(value, ensure_ascii=False), time.time()),
+        )
+        await self._db.commit()
