@@ -89,32 +89,39 @@ class MinecraftLogWatcher:
                 await asyncio.sleep(2.0)
 
     async def _handle_line(self, line: str) -> None:
-        # Ignore our own RCON/system noise
-        if "[RCON " in line or "[Chunky]" in line or "System chat:" in line:
+        # Ignore our own RCON command echoes & Chunky logs (do NOT skip all "System chat:" because
+        # Minecraft 26.4.1 logs player joins, leaves & deaths under "System chat: <Player> ..."!)
+        if "[RCON " in line or "[Rcon:" in line or "[Chunky]" in line:
             return
 
-        m_chat = CHAT_RE.search(line)
+        if "[Server thread/INFO]: " not in line:
+            return
+
+        body = line.split("[Server thread/INFO]: ", 1)[1].strip()
+        if body.startswith("System chat: "):
+            body = body[len("System chat: ") :].strip()
+        if not body or body.startswith("[✦") or body.startswith("[Valoria]"):
+            return
+
+        m_chat = re.match(r"^<([A-Za-z0-9_]{2,20})>\s+(.+)$", body)
         if m_chat:
             player, msg = m_chat.group(1), m_chat.group(2).strip()
             if msg:
                 await self.on_event(LogEvent("chat", player, msg))
             return
 
-        m_join = JOIN_RE.search(line)
+        m_join = re.match(r"^([A-Za-z0-9_]{2,20}) joined the game$", body)
         if m_join:
             await self.on_event(LogEvent("join", m_join.group(1), "joined"))
             return
 
-        m_leave = LEAVE_RE.search(line)
+        m_leave = re.match(r"^([A-Za-z0-9_]{2,20}) left the game$", body)
         if m_leave:
             await self.on_event(LogEvent("leave", m_leave.group(1), "left"))
             return
 
-        # Detect player or named NPC death lines
-        if "[Server thread/INFO]: " in line:
-            body = line.split("[Server thread/INFO]: ", 1)[1].strip()
-            for phrase in DEATH_PHRASES:
-                if phrase in body:
-                    victim = body.split(" ", 1)[0]
-                    await self.on_event(LogEvent("death", victim, body))
-                    return
+        for phrase in DEATH_PHRASES:
+            if phrase in body:
+                victim = body.split(" ", 1)[0]
+                await self.on_event(LogEvent("death", victim, body))
+                return

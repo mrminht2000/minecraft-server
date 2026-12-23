@@ -16,6 +16,13 @@ PACKET_EXEC = 2
 PACKET_RESPONSE = 0
 
 
+def snbt_text(text: str, color: str = "white", bold: bool = True) -> str:
+    """Format a Minecraft 1.21.5+ / 26.4.1 SNBT text component (for CustomName)."""
+    escaped = text.replace("\\", "\\\\").replace('"', '\\"')
+    bold_part = ",bold:true" if bold else ""
+    return f'{{text:"{escaped}",color:"{color}"{bold_part}}}'
+
+
 class RconError(RuntimeError):
     """Raised when RCON authentication or execution fails."""
 
@@ -123,9 +130,12 @@ class AsyncRconClient:
                 "text": npc_name,
                 "color": color,
                 "bold": True,
-                "hoverEvent": {
+                "hover_event": {
                     "action": "show_text",
-                    "contents": [{"text": f"{npc_name}\n", "color": color, "bold": True}, {"text": title, "color": "gray"}],
+                    "value": [
+                        {"text": f"{npc_name}\n", "color": color, "bold": True},
+                        {"text": title, "color": "gray"},
+                    ],
                 },
             },
             {"text": "] ", "color": "dark_gray"},

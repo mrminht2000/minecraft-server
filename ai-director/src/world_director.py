@@ -35,7 +35,7 @@ from .loot_and_combat import (
     trigger_merchant_retaliation,
 )
 from .memory_store import MemoryStore
-from .rcon_client import AsyncRconClient
+from .rcon_client import AsyncRconClient, snbt_text
 
 log = logging.getLogger("mc1.director")
 
@@ -124,6 +124,17 @@ class WorldDirector:
 
     def stop(self) -> None:
         self._stop.set()
+
+    async def startup_cleanup(self) -> None:
+        """Clear any orphaned dynamic NPCs/minions left over from a previous container lifecycle."""
+        try:
+            await self.rcon.command(f"player {self.god_cfg['mc_name']} kill")
+            for tag in ("mc1_roaming", "mc1_role", "mc1_guard", "mc1_minion"):
+                await self.rcon.command(f"tp @e[tag={tag}] 0 -200 0")
+                await self.rcon.command(f"kill @e[tag={tag}]")
+            log.info("Startup cleanup completed (no orphaned NPC entities).")
+        except Exception as exc:  # noqa: BLE001
+            log.debug("startup_cleanup note: %s", exc)
 
     # =========================================================================
     # Helpers: Query live Minecraft state via RCON
@@ -443,7 +454,7 @@ class WorldDirector:
         if not pos:
             return
         x, y, z, dim = pos
-        gx, gy, gz = x + 3.0, y + 2.2, z + 3.0
+        gx, gy, gz = x + 1.8, y + 0.8, z + 1.8
         mc_name = self.god_cfg["mc_name"]
 
         if not self.god_active:
@@ -451,7 +462,7 @@ class WorldDirector:
                 f"player {mc_name} spawn at {gx:.1f} {gy:.1f} {gz:.1f} facing 0 0 in {dim} in creative"
             )
             await asyncio.sleep(0.4)
-            await self.rcon.command(f"skin set {self.god_cfg.get('skin_source', mc_name)} {mc_name}")
+            await self.rcon.command(f"skin set mojang {self.god_cfg.get('skin_source', mc_name)} {mc_name}")
             await self.rcon.command(f"effect give {mc_name} minecraft:glowing 300 0 true")
             await self.rcon.command(f"effect give {mc_name} minecraft:levitation 2 0 true")
             await self.rcon.command(
@@ -580,13 +591,13 @@ class WorldDirector:
 
         npc_id = cfg["id"]
         tag = f"mc1_npc_{npc_id}"
-        name_json = json.dumps({"text": cfg["display_name"], "color": cfg["chat_color"], "bold": True}, ensure_ascii=False)
+        name_snbt = snbt_text(cfg["display_name"], cfg["chat_color"], bold=True)
         extra_nbt = f",{cfg['extra_nbt']}" if cfg.get("extra_nbt") else ""
 
         await self.rcon.command(f"kill @e[tag={tag}]")
 
         nbt = (
-            f'{{CustomName:\'{name_json}\',CustomNameVisible:1b,PersistenceRequired:1b{extra_nbt},'
+            f'{{CustomName:{name_snbt},CustomNameVisible:1b,PersistenceRequired:1b{extra_nbt},'
             f'drop_chances:{{head:0.0f,chest:0.0f,legs:0.0f,feet:0.0f,mainhand:0.0f,offhand:0.0f}},'
             f'Tags:["mc1_npc","mc1_roaming","{tag}"]}}'
         )
@@ -655,14 +666,14 @@ class WorldDirector:
         cfg = self.roaming_cfgs[active.npc_id]
         epos = await self.get_entity_pos(active.tag) or (active.x, active.y, active.z)
         x, y, z = epos
-        name_json = json.dumps({"text": cfg["display_name"], "color": cfg["chat_color"], "bold": True}, ensure_ascii=False)
+        name_snbt = snbt_text(cfg["display_name"], cfg["chat_color"], bold=True)
 
         await self.rcon.command(f"tp @e[tag={active.tag}] 0 -200 0")
         await self.rcon.command(f"kill @e[tag={active.tag}]")
 
         extra_nbt = f",{cfg['extra_nbt']}" if cfg.get("extra_nbt") else ""
         nbt = (
-            f'{{CustomName:\'{name_json}\',CustomNameVisible:1b,PersistenceRequired:1b{extra_nbt},'
+            f'{{CustomName:{name_snbt},CustomNameVisible:1b,PersistenceRequired:1b{extra_nbt},'
             f'drop_chances:{{head:0.0f,chest:0.0f,legs:0.0f,feet:0.0f,mainhand:0.0f,offhand:0.0f}},'
             f'Tags:["mc1_npc","mc1_roaming","{active.tag}"]}}'
         )
@@ -904,7 +915,7 @@ class WorldDirector:
         tx, tz = int(px), int(pz)
         ty = int(min(114, max(36, py + 1))) if dim == "minecraft:the_nether" else int(max(64, py + 2))
 
-        name_json = json.dumps({"text": cfg["display_name"], "color": cfg["chat_color"], "bold": True}, ensure_ascii=False)
+        name_snbt = snbt_text(cfg["display_name"], cfg["chat_color"], bold=True)
         trades = list(cfg.get("trades", []))
         if cfg.get("vip_trades"):
             for op in self.online_players:
@@ -916,7 +927,7 @@ class WorldDirector:
 
         await self.rcon.command(f"kill @e[tag={tag}]")
         nbt = (
-            f'{{CustomName:\'{name_json}\',CustomNameVisible:1b,PersistenceRequired:1b,'
+            f'{{CustomName:{name_snbt},CustomNameVisible:1b,PersistenceRequired:1b,'
             f'VillagerData:{{level:5,profession:"{cfg["profession"]}",type:"{vtype}"}},'
             f'Offers:{{Recipes:{recipes}}},Tags:["mc1_npc","mc1_role","{tag}"]}}'
         )
@@ -1043,12 +1054,12 @@ class WorldDirector:
             tag = f"mc1_role_{npc_id}"
             ox, oy, oz = cfg.get("offset", [0, 0, 0])
             tx, ty, tz = px + ox, py + oy, pz + oz
-            name_json = json.dumps({"text": cfg["display_name"], "color": cfg["chat_color"], "bold": True}, ensure_ascii=False)
+            name_snbt = snbt_text(cfg["display_name"], cfg["chat_color"], bold=True)
             recipes = self._build_villager_recipes_nbt(cfg.get("trades", []))
 
             await self.rcon.command(f"kill @e[tag={tag}]")
             nbt = (
-                f'{{CustomName:\'{name_json}\',CustomNameVisible:1b,PersistenceRequired:1b,'
+                f'{{CustomName:{name_snbt},CustomNameVisible:1b,PersistenceRequired:1b,'
                 f'VillagerData:{{level:5,profession:"{cfg["profession"]}",type:"{cfg.get("villager_type", "minecraft:plains")}"}},'
                 f'Offers:{{Recipes:{recipes}}},Tags:["mc1_npc","mc1_role","{tag}"]}}'
             )
@@ -1289,6 +1300,12 @@ class WorldDirector:
                                 provoked_innocent=(not active.is_bandit),
                             )
                         active.last_health = hp
+
+                    # Make peaceful/warning NPC make eye contact when a player walks up close!
+                    if active.stance != "hostile" and nearest_player and nearest_dist <= 10.0:
+                        await self.rcon.command(
+                            f"rotate @e[tag={active.tag},limit=1] facing entity {nearest_player} eyes"
+                        )
 
                     if active.stance == "hostile" and nearest_player and nearest_dist <= 28.0:
                         await run_tactical_combat_tick(

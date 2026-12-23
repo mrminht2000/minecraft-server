@@ -19,7 +19,7 @@ import re
 import time
 from typing import Any
 
-from .rcon_client import AsyncRconClient
+from .rcon_client import AsyncRconClient, snbt_text
 
 log = logging.getLogger("mc1.combat")
 
@@ -237,11 +237,11 @@ async def run_tactical_combat_tick(
             await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:speed 20 1 true")
             await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:regeneration 6 1 true")
             # Summon 2 Oathbound Wraiths (skeletons with iron swords)
-            wraith_name = json.dumps({"text": "Oathbound Wraith", "color": "dark_gray"}, ensure_ascii=False)
+            wraith_name = snbt_text("Oathbound Wraith", "dark_gray", bold=False)
             for dx in (-3, 3):
                 await rcon.command(
                     f'summon minecraft:skeleton {x + dx:.1f} {y + 0.5:.1f} {z:.1f} '
-                    f'{{CustomName:\'{wraith_name}\',Tags:["mc1_minion","mc1_kaelen_minion"]}}'
+                    f'{{CustomName:{wraith_name},CustomNameVisible:1b,Tags:["mc1_minion","mc1_kaelen_minion"]}}'
                 )
             await rcon.command('item replace entity @e[tag=mc1_kaelen_minion] armor.head with minecraft:chainmail_helmet')
             await rcon.command('item replace entity @e[tag=mc1_kaelen_minion] weapon.mainhand with minecraft:iron_sword')
@@ -286,11 +286,11 @@ async def run_tactical_combat_tick(
             await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:resistance 25 0 true")
             await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:speed 25 1 true")
             await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:regeneration 7 1 true")
-            cname = json.dumps({"text": "Cinder Sentinel", "color": "gold"}, ensure_ascii=False)
+            cname = snbt_text("Cinder Sentinel", "gold", bold=False)
             for dx in (-3, 3):
                 await rcon.command(
                     f'execute in minecraft:the_nether run summon minecraft:blaze {x + dx:.1f} {y + 1.5:.1f} {z:.1f} '
-                    f'{{CustomName:\'{cname}\',Tags:["mc1_minion","mc1_ignis_minion"]}}'
+                    f'{{CustomName:{cname},CustomNameVisible:1b,Tags:["mc1_minion","mc1_ignis_minion"]}}'
                 )
             await rcon.npc_say(
                 "@a",
@@ -326,11 +326,11 @@ async def trigger_merchant_retaliation(
             f"You dare strike a Master Smith in his own forge, {attacker}?! Steel answers steel — Forge Guards, seize this traitor!",
             cfg["icon"],
         )
-        g_name = json.dumps({"text": "Ironforge Enforcer", "color": "gray", "bold": True}, ensure_ascii=False)
+        g_name = snbt_text("Ironforge Enforcer", "gray", bold=True)
         for dx in (-2, 2):
             await rcon.command(
                 f'summon minecraft:vindicator {x + dx:.1f} {y + 0.5:.1f} {z:.1f} '
-                f'{{CustomName:\'{g_name}\',CustomNameVisible:1b,Tags:["mc1_guard"]}}'
+                f'{{CustomName:{g_name},CustomNameVisible:1b,Tags:["mc1_guard"]}}'
             )
         await rcon.command('item replace entity @e[tag=mc1_guard] armor.chest with minecraft:iron_chestplate')
         await rcon.command('item replace entity @e[tag=mc1_guard] armor.head with minecraft:iron_helmet')
@@ -351,10 +351,10 @@ async def trigger_merchant_retaliation(
         await rcon.command(f"effect give {attacker} minecraft:blindness 5 0 false")
         await rcon.command(f"effect give {attacker} minecraft:weakness 12 1 false")
         await rcon.command(f"effect give {attacker} minecraft:poison 6 0 false")
-        g_name = json.dumps({"text": "Starweaver Sentinel", "color": "light_purple", "bold": True}, ensure_ascii=False)
+        g_name = snbt_text("Starweaver Sentinel", "light_purple", bold=True)
         await rcon.command(
             f'summon minecraft:evoker {x + 2:.1f} {y + 0.5:.1f} {z:.1f} '
-            f'{{CustomName:\'{g_name}\',CustomNameVisible:1b,Tags:["mc1_guard"]}}'
+            f'{{CustomName:{g_name},CustomNameVisible:1b,Tags:["mc1_guard"]}}'
         )
 
     elif npc_id == "vesper":
@@ -368,11 +368,11 @@ async def trigger_merchant_retaliation(
             cfg["icon"],
         )
         await rcon.command(f"effect give {attacker} minecraft:wither 5 0 false")
-        g_name = json.dumps({"text": "Ember Syndicate Brute", "color": "dark_purple", "bold": True}, ensure_ascii=False)
+        g_name = snbt_text("Ember Syndicate Brute", "dark_purple", bold=True)
         for dx in (-2, 2):
             await rcon.command(
                 f'execute in minecraft:the_nether run summon minecraft:piglin_brute {x + dx:.1f} {y + 0.5:.1f} {z:.1f} '
-                f'{{CustomName:\'{g_name}\',CustomNameVisible:1b,IsImmuneToZombification:1b,Tags:["mc1_guard"]}}'
+                f'{{CustomName:{g_name},CustomNameVisible:1b,IsImmuneToZombification:1b,Tags:["mc1_guard"]}}'
             )
         await rcon.command('effect give @e[tag=mc1_guard] minecraft:fire_resistance infinite 0 true')
 
@@ -384,11 +384,11 @@ async def trigger_merchant_retaliation(
             else f"Barbarian {attacker}! To strike a Royal Chronicler is treason — Valoria Wardens, defend the archives!"
         )
         await rcon.npc_say("@a", cfg["display_name"], cfg["title"], cfg["chat_color"], line, cfg["icon"])
-        g_name = json.dumps({"text": "Valoria Guild Guard", "color": "gold", "bold": True}, ensure_ascii=False)
+        g_name = snbt_text("Valoria Guild Guard", "gold", bold=True)
         for dx in (-2, 2):
             await rcon.command(
                 f'summon minecraft:vindicator {x + dx:.1f} {y + 0.5:.1f} {z:.1f} '
-                f'{{CustomName:\'{g_name}\',CustomNameVisible:1b,Tags:["mc1_guard"]}}'
+                f'{{CustomName:{g_name},CustomNameVisible:1b,Tags:["mc1_guard"]}}'
             )
         await rcon.command('item replace entity @e[tag=mc1_guard] armor.head with minecraft:iron_helmet')
         await rcon.command('item replace entity @e[tag=mc1_guard] armor.chest with minecraft:chainmail_chestplate')

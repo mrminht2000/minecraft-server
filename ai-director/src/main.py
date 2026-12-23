@@ -65,6 +65,8 @@ async def run() -> None:
         1 + len(director.roaming_cfgs) + len(director.role_cfgs),
     )
 
+    await director.startup_cleanup()
+
     try:
         await asyncio.gather(
             watcher.run(),
