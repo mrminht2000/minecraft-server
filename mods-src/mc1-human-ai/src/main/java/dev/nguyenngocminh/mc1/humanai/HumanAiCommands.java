@@ -1,10 +1,10 @@
 package dev.nguyenngocminh.mc1.humanai;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.DoubleArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.DoubleArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionCheck;
@@ -32,28 +32,28 @@ public final class HumanAiCommands {
                 Commands.literal("humanai")
                         .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                         .then(Commands.literal("attach")
-                                .then(Commands.argument("player", StringArgumentType.word())
-                                        .then(Commands.argument("style", StringArgumentType.word())
-                                                .then(Commands.argument("stance", StringArgumentType.word())
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .then(Commands.argument("style", StringArgument.word())
+                                                .then(Commands.argument("stance", StringArgument.word())
                                                         .executes(ctx -> doAttach(
                                                                 ctx.getSource(), manager,
-                                                                StringArgumentType.getString(ctx, "player"),
-                                                                StringArgumentType.getString(ctx, "style"),
-                                                                StringArgumentType.getString(ctx, "stance"),
+                                                                StringArgument.getString(ctx, "player"),
+                                                                StringArgument.getString(ctx, "style"),
+                                                                StringArgument.getString(ctx, "stance"),
                                                                 null
                                                         ))
-                                                        .then(Commands.argument("homeX", DoubleArgumentType.doubleArg())
-                                                                .then(Commands.argument("homeY", DoubleArgumentType.doubleArg())
-                                                                        .then(Commands.argument("homeZ", DoubleArgumentType.doubleArg())
+                                                        .then(Commands.argument("homeX", DoubleArgument.doubleArg())
+                                                                .then(Commands.argument("homeY", DoubleArgument.doubleArg())
+                                                                        .then(Commands.argument("homeZ", DoubleArgument.doubleArg())
                                                                                 .executes(ctx -> doAttach(
                                                                                         ctx.getSource(), manager,
-                                                                                        StringArgumentType.getString(ctx, "player"),
-                                                                                        StringArgumentType.getString(ctx, "style"),
-                                                                                        StringArgumentType.getString(ctx, "stance"),
+                                                                                        StringArgument.getString(ctx, "player"),
+                                                                                        StringArgument.getString(ctx, "style"),
+                                                                                        StringArgument.getString(ctx, "stance"),
                                                                                         new Vec3(
-                                                                                                DoubleArgumentType.getDouble(ctx, "homeX"),
-                                                                                                DoubleArgumentType.getDouble(ctx, "homeY"),
-                                                                                                DoubleArgumentType.getDouble(ctx, "homeZ")
+                                                                                                DoubleArgument.getDouble(ctx, "homeX"),
+                                                                                                DoubleArgument.getDouble(ctx, "homeY"),
+                                                                                                DoubleArgument.getDouble(ctx, "homeZ")
                                                                                         )
                                                                                 ))
                                                                         )
@@ -64,29 +64,29 @@ public final class HumanAiCommands {
                                 )
                         )
                         .then(Commands.literal("stance")
-                                .then(Commands.argument("player", StringArgumentType.word())
-                                        .then(Commands.argument("stance", StringArgumentType.word())
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .then(Commands.argument("stance", StringArgument.word())
                                                 .executes(ctx -> doStance(
                                                         ctx.getSource(), manager,
-                                                        StringArgumentType.getString(ctx, "player"),
-                                                        StringArgumentType.getString(ctx, "stance"),
+                                                        StringArgument.getString(ctx, "player"),
+                                                        StringArgument.getString(ctx, "stance"),
                                                         null
                                                 ))
-                                                .then(Commands.argument("target", StringArgumentType.word())
+                                                .then(Commands.argument("target", StringArgument.word())
                                                         .executes(ctx -> doStance(
                                                                 ctx.getSource(), manager,
-                                                                StringArgumentType.getString(ctx, "player"),
-                                                                StringArgumentType.getString(ctx, "stance"),
-                                                                StringArgumentType.getString(ctx, "target")
+                                                                StringArgument.getString(ctx, "player"),
+                                                                StringArgument.getString(ctx, "stance"),
+                                                                StringArgument.getString(ctx, "target")
                                                         ))
                                                 )
                                         )
                                 )
                         )
                         .then(Commands.literal("detach")
-                                .then(Commands.argument("player", StringArgumentType.word())
+                                .then(Commands.argument("player", StringArgument.word())
                                         .executes(ctx -> {
-                                            String name = StringArgumentType.getString(ctx, "player");
+                                            String name = StringArgument.getString(ctx, "player");
                                             boolean ok = manager.detach(ctx.getSource().getServer(), name);
                                             ctx.getSource().sendSuccess(
                                                     () -> Component.literal(ok ? "Detached humanai from " + name : "No humanai attached to " + name),
@@ -97,9 +97,9 @@ public final class HumanAiCommands {
                                 )
                         )
                         .then(Commands.literal("status")
-                                .then(Commands.argument("player", StringArgumentType.word())
+                                .then(Commands.argument("player", StringArgument.word())
                                         .executes(ctx -> {
-                                            String name = StringArgumentType.getString(ctx, "player");
+                                            String name = StringArgument.getString(ctx, "player");
                                             HumanAiState st = manager.getState(name);
                                             if (st == null) {
                                                 ctx.getSource().sendFailure(Component.literal("No humanai attached to " + name));
