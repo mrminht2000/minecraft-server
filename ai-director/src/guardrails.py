@@ -198,7 +198,7 @@ class GuardedActionExecutor:
                 return GuardedResult(False, f"Banishing ward on cooldown ({wait // 60 + 1}m remaining).")
             for mob in ("zombie", "skeleton", "creeper", "spider", "phantom"):
                 await self.rcon.command(
-                    f"execute at {player} run tp @e[type=minecraft:{mob},distance=..14,tag=!mc1_npc] ~ -200 ~"
+                    f"execute at {player} run tp @e[type=minecraft:{mob},distance=..14,tag=!mc1_npc,tag=!mc1_minion,tag=!mc1_guard] ~ -200 ~"
                 )
             await self.rcon.command(
                 f"execute at {player} run particle minecraft:flash ~ ~1 ~ 0 0 0 0 1 force"

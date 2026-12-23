@@ -410,16 +410,16 @@ class WorldDirector:
             return
         px, py, pz, dim = pos
 
-        # If God is currently summoned right next to the summoner and they keep talking naturally
+        # If God is currently summoned right next to the summoner (<= 14 blocks) and they keep talking naturally
         if self.god_active and self.god_summoner == player and not lower.startswith("@") and not lower.startswith("!"):
-            god_pos = await self.get_entity_pos(self.god_cfg["mc_name"])
-            # Carpet fake player has player name selector, check distance via god_last_active / dismiss words
-            if any(d in lower for d in self.god_cfg["dismiss_triggers"]) or (now - self.god_last_active) <= 45.0:
-                # Only hijack plain chat if no other NPC is closer
-                if not await self._find_closest_local_npc((px, py, pz), dim, max_dist=10.0):
-                    self.chat_rate_limit[player.lower()] = now
-                    await self._talk_to_god(player, message)
-                    return
+            god_pos = await self.get_player_pos(self.god_cfg["mc_name"])
+            if god_pos and god_pos[3] == dim and self._dist((px, py, pz), (god_pos[0], god_pos[1], god_pos[2])) <= 14.0:
+                if any(d in lower for d in self.god_cfg["dismiss_triggers"]) or (now - self.god_last_active) <= 45.0:
+                    # Only hijack plain chat if no other NPC is closer
+                    if not await self._find_closest_local_npc((px, py, pz), dim, max_dist=10.0):
+                        self.chat_rate_limit[player.lower()] = now
+                        await self._talk_to_god(player, message)
+                        return
 
         earshot = self.settings.nearby_chat_radius  # default 18 blocks
 
@@ -469,6 +469,14 @@ class WorldDirector:
                 if epos and self._dist((px, py, pz), epos) <= earshot:
                     self.chat_rate_limit[player.lower()] = now
                     await self._talk_to_role_npc(player, npc_id, message)
+                    return
+
+        for npc_id, active in list(self.active_roaming.items()):
+            if npc_id in lower and dim == active.dimension:
+                epos = await self.get_roaming_pos(active)
+                if epos and self._dist((px, py, pz), epos) <= earshot:
+                    self.chat_rate_limit[player.lower()] = now
+                    await self._talk_to_roaming_npc(player, active, message)
                     return
 
         closest = await self._find_closest_local_npc((px, py, pz), dim, max_dist=12.0)
@@ -1400,7 +1408,13 @@ class WorldDirector:
                                 cfg["encounter_line"],
                                 cfg["icon"],
                             )
-                        if active.is_bandit and active.stance == "warning" and d <= 4.5 and p in active.warned_players:
+                        if (
+                            active.is_bandit
+                            and active.stance == "warning"
+                            and d <= 3.5
+                            and p in active.warned_players
+                            and (now - active.spawned_at) >= 10.0
+                        ):
                             await self._escalate_roaming_to_combat(active, p)
 
                     if (now - active.last_interaction) >= self.settings.roaming_despawn_idle_sec:

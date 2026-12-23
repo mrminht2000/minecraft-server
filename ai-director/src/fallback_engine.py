@@ -276,7 +276,7 @@ def _roaming_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
         )
 
     if npc == "riven":
-        if _has_any(msg, hostile_words) or len(msg) > 2:
+        if _has_any(msg, hostile_words):
             return NpcDecision(
                 speech=f"Talk is for tavern drunks, {p}. Draw your blade — Riven Nightstalker leaves no witnesses!",
                 emotion="hostile",
@@ -285,8 +285,17 @@ def _roaming_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
                 reputation_delta=0,
                 memory_note="",
             )
+        if _has_any(msg, peaceful_words):
+            return NpcDecision(
+                speech=f"Smart enough to keep your head, {p}. Back away slowly before I change my mind.",
+                emotion="warning",
+                tool="none",
+                args={},
+                reputation_delta=0,
+                memory_note="",
+            )
         return NpcDecision(
-            speech=f"Step out of my woods, {p}, before my steel drinks crimson.",
+            speech=f"Step out of my woods, {p}, before my steel drinks crimson. One more step and we fight.",
             emotion="warning",
             tool="none",
             args={},
@@ -295,7 +304,7 @@ def _roaming_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
         )
 
     if npc == "vexia":
-        if _has_any(msg, hostile_words) or len(msg) > 2:
+        if _has_any(msg, hostile_words):
             return NpcDecision(
                 speech=f"Bold little prey, aren't you, {p}? Let's see how gracefully you dance around my arrows!",
                 emotion="hostile",
@@ -304,8 +313,17 @@ def _roaming_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
                 reputation_delta=0,
                 memory_note="",
             )
+        if _has_any(msg, peaceful_words):
+            return NpcDecision(
+                speech=f"Hmph, no sport in shooting a rabbit that begs, {p}. Leave my treeline before dusk.",
+                emotion="amused",
+                tool="none",
+                args={},
+                reputation_delta=0,
+                memory_note="",
+            )
         return NpcDecision(
-            speech=f"Don't blink, {p} — you're standing squarely at the tip of my bow.",
+            speech=f"Don't blink, {p} — you're standing squarely at the tip of my bow. Yield the trail or draw steel!",
             emotion="warning",
             tool="none",
             args={},
