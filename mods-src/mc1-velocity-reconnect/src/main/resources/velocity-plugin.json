@@ -1,0 +1,9 @@
+{
+  "id": "mc1-velocity-reconnect",
+  "name": "MC1 Velocity Auto-Reconnect",
+  "version": "1.0.0",
+  "description": "Seamless Limbo fallback and automatic reconnect for MC1 Valoria",
+  "authors": ["mrminht2000"],
+  "dependencies": [],
+  "main": "dev.nguyenngocminh.mc1.reconnect.Mc1ReconnectPlugin"
+}

@@ -303,10 +303,97 @@ class WorldDirector:
         return "minecraft:smoke ~ ~1.0 ~ 0.35 0.45 0.35 0.01 4"
 
     async def startup_cleanup(self) -> None:
-        """Sync offline whitelist/ops, RPG nameplate teams & clear any orphaned dynamic NPCs/Fake Players."""
+        """Sync offline whitelist/ops, RPG nameplate teams & soft-adopt live NPCs on zero-downtime AI reload!"""
         await self.sync_offline_whitelist_and_ops()
         await self._setup_npc_visual_teams()
         try:
+            # Check who is currently online in MC: if real players + live NPCs exist,
+            # soft-adopt active NPCs instead of killing them in front of players during AI rolling updates!
+            raw_list = await self.rcon.command("list")
+            live_names: set[str] = set()
+            m_list = LIST_PLAYERS_RE.search(raw_list)
+            if m_list:
+                for token in m_list.group(1).split(","):
+                    name = token.strip()
+                    if name:
+                        live_names.add(name)
+            live_lower = {n.lower() for n in live_names}
+            live_real = {n for n in live_names if n.lower() not in self._managed_bot_names}
+            live_bots = live_lower & self._managed_bot_names
+
+            if live_real and live_bots:
+                now = time.time()
+                self.online_players = set(live_real)
+                self.first_player_seen_at = now - 300.0
+                adopted_roles = 0
+                adopted_roaming = 0
+
+                god_mc = str(self.god_cfg["mc_name"])
+                if god_mc.lower() in live_bots:
+                    gpos = await self.get_player_pos(god_mc)
+                    self.god_active = True
+                    self.god_last_active = now
+                    self.god_dimension = gpos[3] if gpos else "minecraft:overworld"
+                    self.god_summoner = next(iter(live_real), None)
+                    if self.god_summoner:
+                        await self.rcon.command(f"humanai godhover {god_mc} {self.god_summoner}")
+
+                for nid, cfg in self.role_cfgs.items():
+                    mc_name = str(cfg.get("mc_name", nid.capitalize()))
+                    if mc_name.lower() in live_bots:
+                        rpos = await self.get_player_pos(mc_name)
+                        if rpos:
+                            rx, ry, rz, rdim = rpos
+                            self.active_roles[nid] = ActiveRoleNpc(
+                                npc_id=nid,
+                                display_name=str(cfg["display_name"]),
+                                tag=f"mc1_role_{nid}",
+                                dimension=rdim,
+                                spawned_at=now,
+                                depart_at=now + 1200.0,
+                                x=rx,
+                                y=ry,
+                                z=rz,
+                                permanent=bool(cfg.get("permanent", False)),
+                                mc_name=mc_name,
+                            )
+                            await self.rcon.command(f"humanai merchant {mc_name} mc1_role_{nid}")
+                            adopted_roles += 1
+
+                for nid, cfg in self.roaming_cfgs.items():
+                    mc_name = str(cfg.get("mc_name", nid.capitalize()))
+                    if mc_name.lower() in live_bots:
+                        epos = await self.get_player_pos(mc_name)
+                        if epos:
+                            ex, ey, ez, edim = epos
+                            is_bandit = bool(cfg.get("is_bandit", True))
+                            self.active_roaming[nid] = ActiveRoamingNpc(
+                                npc_id=nid,
+                                mc_name=mc_name,
+                                display_name=str(cfg["display_name"]),
+                                tag=f"mc1_roam_{nid}",
+                                dimension=edim,
+                                tier=int(cfg.get("tier", 1)),
+                                is_bandit=is_bandit,
+                                stance="warning" if is_bandit else "friendly",
+                                spawned_at=now,
+                                last_interaction=now,
+                                x=ex,
+                                y=ey,
+                                z=ez,
+                                is_fake_player=True,
+                            )
+                            adopted_roaming += 1
+
+                for tag in ("mc1_probe", "mc1_bubble"):
+                    await self.rcon.command(f"tp @e[tag={tag}] 0 -200 0")
+                    await self.rcon.command(f"kill @e[tag={tag}]")
+                log.info(
+                    "Zero-downtime AI soft-reload: adopted live NPCs seamlessly (god=%s, merchants=%d, roaming=%d, players=%d).",
+                    self.god_active, adopted_roles, adopted_roaming, len(live_real),
+                )
+                return
+
             await self.rcon.command(f"humanai ungod {self.god_cfg['mc_name']}")
             await self.rcon.command(f"player {self.god_cfg['mc_name']} kill")
             for nid, cfg in self.roaming_cfgs.items():

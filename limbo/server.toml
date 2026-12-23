@@ -1,0 +1,84 @@
+# =============================================================================
+# PicoLimbo v1.16.1 (MC 26.4.1 Native) — Valoria Update Waiting Room
+# Runs in <10 MB RAM, 0% CPU. Holds players seamlessly when MC1 restarts!
+# =============================================================================
+
+bind = "0.0.0.0:25565"
+welcome_message = "<aqua>✦</aqua> <gold>The Realm of Valoria is updating — stay right here, you will return automatically!</gold>"
+action_bar = "<aqua>✦ Valoria Updating — Auto-Reconnecting... ✦</aqua>"
+default_game_mode = "spectator"
+hardcore = false
+fetch_player_skins = false
+reduced_debug_info = true
+accept_transfers = false
+
+[forwarding]
+method = "MODERN"
+secret = "${VELOCITY_SECRET}"
+
+[floodgate]
+enabled = false
+
+[world]
+spawn_position = [
+    0.0,
+    220.0,
+    0.0,
+]
+spawn_rotation = [
+    0.0,
+    0.0,
+]
+dimension = "end"
+time = "night"
+
+[world.experimental]
+view_distance = 2
+schematic_file = ""
+lock_time = false
+
+[world.boundaries]
+enabled = true
+min_y = 0
+teleport_message = ""
+
+[server_list]
+reply_to_status = true
+max_players = 20
+message_of_the_day = "Valoria Limbo"
+show_online_player_count = false
+server_icon = ""
+
+[connection]
+keep_alive_interval_seconds = 10
+allow_unsupported_versions = false
+
+[compression]
+threshold = -1
+level = 6
+
+[tab_list]
+enabled = true
+header = "<aqua><bold>✦ VALORIA SANCTUARY ✦</bold></aqua>"
+footer = "<gray>Server updating — returning to the world automatically...</gray>"
+player_listed = true
+
+[fly]
+allow_flight = true
+flying = true
+flying_speed = 0.05
+
+[boss_bar]
+enabled = true
+title = "<aqua>✦ Valoria is updating — Reconnecting automatically... ✦</aqua>"
+health = 1.0
+color = "blue"
+division = 0
+
+[title]
+enabled = true
+title = "<aqua><bold>✦ Valoria Updating ✦</bold></aqua>"
+subtitle = "<gray>Hold tight — returning you to the realm automatically</gray>"
+fade_in = 10
+stay = 200
+fade_out = 20

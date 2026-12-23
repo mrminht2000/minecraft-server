@@ -26,7 +26,8 @@ enable-player-address-logging = true
 
 [servers]
 mc1 = "mc:25565"
-try = ["mc1"]
+limbo = "limbo:25565"
+try = ["mc1", "limbo"]
 
 [forced-hosts]
 

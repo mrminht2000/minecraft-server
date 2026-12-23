@@ -1,14 +1,31 @@
 services:
   # ===========================================================================
-  # 1. Velocity Edge Proxy (Terminates TCPShield Proxy Protocol v2 + Anti-Scan)
-  #    Dokploy-compatible: uses named volume & no hardcoded container_name
+  # 0. PicoLimbo Sanctuary (Ultra-lightweight Rust MC 26.4.1 Waiting Room)
+  #    Holds players seamlessly when `mc` restarts (<10 MB RAM, 0% CPU)
+  # ===========================================================================
+  limbo:
+    image: ghcr.io/quozul/picolimbo:latest
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 64M
+    environment:
+      VELOCITY_SECRET: "${VELOCITY_SECRET}"
+    volumes:
+      - ./limbo/server.toml:/usr/src/app/server.toml:ro
+    networks:
+      - mc-net
+
+  # ===========================================================================
+  # 1. Velocity Edge Proxy (Direct Singapore Hidden Port + Limbo Auto-Reconnect)
+  #    Stays UP 24/7 even while `mc` restarts for updates!
   # ===========================================================================
   proxy:
     image: itzg/mc-proxy:java25
     restart: unless-stopped
     depends_on:
-      mc:
-        condition: service_healthy
+      - limbo
     deploy:
       resources:
         limits:
@@ -21,13 +38,14 @@ services:
       TYPE: "VELOCITY"
       MEMORY: "${PROXY_MEMORY:-256M}"
       TZ: "${TZ:-Asia/Ho_Chi_Minh}"
-      PROXY_CONFIG_REV: "2026-12-23-direct-srv-35421-v2"
+      PROXY_CONFIG_REV: "2026-12-23-limbo-reconnect-v1"
       REPLACE_ENV_VARIABLES: "TRUE"
       ENV_VARIABLE_PREFIX: "CFG_"
       SYNC_SKIP_NEWER_IN_DESTINATION: "false"
       CFG_VELOCITY_SECRET: "${VELOCITY_SECRET}"
     volumes:
       - ./proxy:/config:ro
+      - ./proxy-plugins:/plugins:ro
       - proxy-data:/server
     networks:
       - mc-net
