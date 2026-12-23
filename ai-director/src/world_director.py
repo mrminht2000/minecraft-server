@@ -477,10 +477,7 @@ class WorldDirector:
             active = self._find_active_roaming_by_bot(bot_name)
             if active:
                 self.active_roaming.pop(active.npc_id, None)
-                if ev.player == "mob":
-                    log.info("Roaming NPC %s fell to wild mobs (anti-cheese: no rare gear dropped).", bot_name)
-                    return
-                killer = ev.player if (ev.player and ev.player != "unknown") else None
+                killer = ev.player if (ev.player and ev.player not in {"unknown", "mob"}) else None
                 await self._drop_roaming_loot(active, killer)
             return
 
@@ -1616,6 +1613,44 @@ class WorldDirector:
             )
         log.info("Escalated human-AI roaming NPC %s to HOSTILE combat against %s", active.npc_id, target_player)
 
+    @staticmethod
+    def _item_spec_to_snbt(spec: str, count: int) -> str:
+        """Convert MC 26.4.1 item argument `id[comp1=val1,comp2={a:1,b:2}]` to Item SNBT."""
+        if "[" in spec and spec.endswith("]"):
+            item_id, comp = spec.split("[", 1)
+            body = comp[:-1]
+            # Split top-level commas only (respecting nested `{...}` / `[...]`)
+            tokens: list[str] = []
+            buf: list[str] = []
+            depth = 0
+            in_str = False
+            for ch in body:
+                if ch == '"':
+                    in_str = not in_str
+                elif not in_str:
+                    if ch in "{[":
+                        depth += 1
+                    elif ch in "}]":
+                        depth = max(0, depth - 1)
+                    elif ch == "," and depth == 0:
+                        tokens.append("".join(buf))
+                        buf = []
+                        continue
+                buf.append(ch)
+            if buf:
+                tokens.append("".join(buf))
+            parts: list[str] = []
+            for kv in tokens:
+                if "=" in kv:
+                    k, v = kv.split("=", 1)
+                    k_clean = k.strip()
+                    if not k_clean.startswith('"'):
+                        k_clean = f'"{k_clean}"'
+                    parts.append(f"{k_clean}:{v.strip()}")
+            comp_snbt = "{" + ",".join(parts) + "}"
+            return f'{{id:"{item_id}",count:{count},components:{comp_snbt}}}'
+        return f'{{id:"{spec}",count:{count}}}'
+
     async def _drop_roaming_loot(self, active: ActiveRoamingNpc, killer: str | None) -> None:
         cfg = self.roaming_cfgs[active.npc_id]
 
@@ -1633,7 +1668,20 @@ class WorldDirector:
         for item_spec, count, label in drops:
             if killer:
                 await self.rcon.command(f"give {killer} {item_spec} {count}")
+            else:
+                # Died to mob / fall / environment -> drop physical loot entities right at death spot!
+                item_snbt = self._item_spec_to_snbt(item_spec, max(1, min(64, int(count))))
+                await self.rcon.command(
+                    f"execute in {active.dimension} run summon minecraft:item "
+                    f"{active.x:.2f} {active.y + 0.5:.2f} {active.z:.2f} {{Item:{item_snbt}}}"
+                )
             dropped_labels.append(label)
+
+        if not killer and dropped_labels:
+            log.info(
+                "Dropped physical spoils for %s at (%.1f, %.1f, %.1f, %s): %s",
+                cfg["display_name"], active.x, active.y, active.z, active.dimension, ", ".join(dropped_labels),
+            )
 
         await self.rcon.npc_say(
             killer or "@a",
