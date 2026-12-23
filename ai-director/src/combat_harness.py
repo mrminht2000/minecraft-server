@@ -457,10 +457,14 @@ async def drain_one_reflection(memory: MemoryStore, brain: LLMBrain) -> bool:
         return False
 
     job_id = int(job["id"])
+    job_type = str(job.get("job_type", "combat"))
     npc_id = job["npc_id"]
     npc_name = job["npc_name"]
     player = job["player"]
     data = job["match"]
+
+    if job_type == "memory":
+        return await _run_memory_consolidation(memory, brain, job_id, npc_id, npc_name, player)
 
     history = await memory.get_recent_match_history(npc_id, player, limit=5)
     tactics = await memory.get_npc_tactics(npc_id, player)
@@ -536,4 +540,80 @@ async def drain_one_reflection(memory: MemoryStore, brain: LLMBrain) -> bool:
             return True
     except Exception as exc:  # noqa: BLE001
         log.debug("Strategic LLM analysis skipped for job %d: %s", job_id, exc)
+    return False
+
+
+MEMORY_CONSOLIDATION_SCHEMA: dict[str, Any] = {
+    "name": "npc_memory_consolidation",
+    "strict": False,
+    "schema": {
+        "type": "object",
+        "properties": {
+            "mood": {"type": "string", "enum": ["warm", "respectful", "amused", "neutral", "wary", "hostile", "grateful"]},
+            "impression": {"type": "string"},
+            "facts": {"type": "array", "items": {"type": "string"}},
+        },
+        "required": ["mood", "impression", "facts"],
+    },
+}
+
+
+async def _run_memory_consolidation(
+    memory: MemoryStore,
+    brain: LLMBrain,
+    job_id: int,
+    npc_id: str,
+    npc_name: str,
+    player: str,
+) -> bool:
+    """Distill recent raw conversations into a human-like personal impression + FTS5 long-term facts
+    using `reasoning_combo` (strongest reasoning models first!).
+    """
+    turns = await memory.get_recent_turns(npc_id, player, limit=10)
+    rel = await memory.get_relationship(npc_id, player)
+    old_mems = await memory.recall_memories(npc_id, player, limit=5)
+    if not turns:
+        await memory.mark_reflection_done(job_id)
+        return False
+
+    system_prompt = (
+        f"You are consolidating human-like long-term memory for {npc_name} (Western High Fantasy NPC in Valoria) "
+        f"about the player {player}.\n"
+        "From their recent dialogue and prior impression, return STRICT JSON:\n"
+        '  {"mood": "warm|respectful|amused|neutral|wary|hostile|grateful",\n'
+        '   "impression": "1-2 vivid sentences describing how this NPC personally views this player (<= 220 chars)",\n'
+        '   "facts": ["1-2 crisp durable facts worth recalling later (promises, goals, base landmarks, playstyle)"]}'
+    )
+    user_ctx = (
+        f"Prior impression ({rel['familiarity']}, mood={rel['mood']}): {rel['impression_summary'] or 'None yet'}\n"
+        f"Prior memories: {old_mems}\n"
+        f"Recent dialogue: {json.dumps(turns, ensure_ascii=False)}"
+    )
+
+    await memory.mark_reflection_attempt(job_id)
+    try:
+        parsed, provider = await brain.reason_json(
+            system_prompt=system_prompt,
+            user_context=user_ctx,
+            max_tokens=320,
+            temperature=0.35,
+            json_schema=MEMORY_CONSOLIDATION_SCHEMA,
+        )
+        if not parsed:
+            return False
+        mood = str(parsed.get("mood", rel["mood"])).strip().lower() or "neutral"
+        impression = str(parsed.get("impression", "")).strip()
+        facts = parsed.get("facts") or []
+        if impression:
+            await memory.update_relationship_impression(npc_id, player, mood, impression)
+        if isinstance(facts, list):
+            for f in facts[:2]:
+                fact_str = str(f).strip()
+                if len(fact_str) >= 6:
+                    await memory.add_memory(npc_id, player, fact_str, importance=7)
+        await memory.mark_reflection_done(job_id)
+        log.info("Memory consolidated [%s] for %s <-> %s (mood=%s): %s", provider, npc_id, player, mood, impression[:80])
+        return True
+    except Exception as exc:  # noqa: BLE001
+        log.debug("Memory consolidation skipped for job %d: %s", job_id, exc)
     return False

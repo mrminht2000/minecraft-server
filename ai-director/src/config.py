@@ -45,18 +45,34 @@ class Settings:
     rcon_password: str = os.environ.get("RCON_PASSWORD", "")
     mc_log_path: Path = Path(os.environ.get("MC_LOG_PATH", "/mc-data/logs/latest.log"))
 
-    # Multi-LLM Failover Routing Order: 1=Qwen4 (local) -> 2=Claude -> 3=ChatGPT (OpenAI) -> 4=Gemini
-    llm_routing_order: tuple[str, ...] = tuple(
+    # 9Router-Style Dual-Combo Failover Routing:
+    #   - chat_combo:      Fast low-latency models for real-time in-game NPC dialogue (~1-2s)
+    #   - reasoning_combo: Strongest reasoning models for Combat Harness & Memory Consolidation
+    # Any *_API_KEY accepts comma-separated multi-account keys for automatic round-robin + per-key 429 cooldown!
+    llm_chat_combo: tuple[str, ...] = tuple(
         p.strip().lower()
-        for p in os.environ.get("LLM_ROUTING_ORDER", "qwen4,claude,openai,gemini").split(",")
+        for p in os.environ.get(
+            "LLM_CHAT_COMBO",
+            os.environ.get("LLM_ROUTING_ORDER", "qwen4,9router_chat,gemini,openai,claude"),
+        ).split(",")
         if p.strip()
     )
-    llm_failover_timeout_sec: float = _env_float("LLM_FAILOVER_TIMEOUT_SEC", 25.0)
+    llm_reasoning_combo: tuple[str, ...] = tuple(
+        p.strip().lower()
+        for p in os.environ.get(
+            "LLM_REASONING_COMBO",
+            "claude_reason,openai_reason,gemini_reason,9router_reason,qwen4_reason,qwen4",
+        ).split(",")
+        if p.strip()
+    )
+    llm_failover_timeout_sec: float = _env_float("LLM_FAILOVER_TIMEOUT_SEC", 28.0)
+    llm_reasoning_timeout_sec: float = _env_float("LLM_REASONING_TIMEOUT_SEC", 55.0)
 
-    # [1] Primary Local GPU: Qwen4 via mllm-gateway
+    # [Local GPU] Qwen4 via mllm-gateway (fast no-think alias + deep thinking reasoning model)
     mllm_base_url: str = os.environ.get("MLLM_BASE_URL", "http://mllm-gateway:8090/v1")
     mllm_api_key: str = os.environ.get("MLLM_API_KEY", "")
     mllm_model: str = os.environ.get("MLLM_MODEL", "qwen4-35b-npc")
+    mllm_reasoning_model: str = os.environ.get("MLLM_REASONING_MODEL", "qwen4-35B-A3B")
     # Options: "alias" (recommended for qwen4-35b-npc), "chat_template_kwargs", "reasoning_effort", "none"
     mllm_disable_thinking_mode: str = os.environ.get(
         "MLLM_DISABLE_THINKING_MODE", "alias"
@@ -71,21 +87,30 @@ class Settings:
     mllm_max_tokens: int = _env_int("MLLM_MAX_TOKENS", 220)
     mllm_temperature: float = _env_float("MLLM_TEMPERATURE", 0.72)
 
-    # [2] Failover #1: Claude (native Anthropic API OR custom OpenAI-compatible proxy)
+    # [Optional External 9Router Gateway] (https://github.com/decolua/9router)
+    ninerouter_base_url: str = os.environ.get("NINEROUTER_BASE_URL", "")
+    ninerouter_api_key: str = os.environ.get("NINEROUTER_API_KEY", "")
+    ninerouter_chat_model: str = os.environ.get("NINEROUTER_CHAT_MODEL", "combo-chat")
+    ninerouter_reasoning_model: str = os.environ.get("NINEROUTER_REASONING_MODEL", "combo-reasoning")
+
+    # [Claude] Native Anthropic API OR custom OpenAI-compatible proxy (supports comma-separated keys)
     claude_api_key: str = os.environ.get("CLAUDE_API_KEY", "")
     claude_base_url: str = os.environ.get("CLAUDE_BASE_URL", "https://api.anthropic.com/v1")
     claude_model: str = os.environ.get("CLAUDE_MODEL", "claude-sonnet-4-5")
+    claude_reasoning_model: str = os.environ.get("CLAUDE_REASONING_MODEL", "claude-sonnet-4-5")
     claude_api_style: str = os.environ.get("CLAUDE_API_STYLE", "auto").strip().lower()  # auto|anthropic|openai
 
-    # [3] Failover #2: ChatGPT / OpenAI (or custom OpenAI-compatible proxy)
+    # [ChatGPT / OpenAI] Official API OR custom OpenAI-compatible proxy (supports comma-separated keys)
     openai_api_key: str = os.environ.get("OPENAI_API_KEY", "")
     openai_base_url: str = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1")
     openai_model: str = os.environ.get("OPENAI_MODEL", "gpt-4o-mini")
+    openai_reasoning_model: str = os.environ.get("OPENAI_REASONING_MODEL", "o4-mini")
 
-    # [4] Failover #3: Gemini (Google official OpenAI-compatible endpoint or custom proxy)
+    # [Gemini] Google OpenAI-compatible endpoint OR custom proxy (supports comma-separated keys)
     gemini_api_key: str = os.environ.get("GEMINI_API_KEY", "")
     gemini_base_url: str = os.environ.get("GEMINI_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai")
     gemini_model: str = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+    gemini_reasoning_model: str = os.environ.get("GEMINI_REASONING_MODEL", "gemini-2.5-pro")
 
     # Storage & Persona paths
     db_path: Path = Path(os.environ.get("AI_DB_PATH", "/data/ai-director/memory.db"))

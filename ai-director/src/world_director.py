@@ -697,16 +697,41 @@ class WorldDirector:
             self.god_active = False
             self.god_summoner = None
 
+    async def _build_human_memory_block(self, npc_id: str, player: str, message: str) -> str:
+        """Assemble Layer 2 (FTS5 associative recall) + Layer 3 (Social Relationship + Cross-NPC Gossip)."""
+        rel = await self.memory.get_relationship(npc_id, player)
+        recalled = await self.memory.recall_memories(npc_id, player, query_text=message, limit=5)
+        gossip = await self.memory.get_realm_gossip(player, exclude_npc_id=npc_id, limit=2)
+        imp_line = rel["impression_summary"] or "First impressions still forming."
+        lines = [
+            f"Relationship with {player}: {rel['familiarity']} ({rel['interactions']} talks, mood={rel['mood']}) — {imp_line}",
+            f"Relevant memories of {player}: {recalled or ['None yet']}",
+        ]
+        if gossip:
+            lines.append(f"Realm rumors heard from other NPCs: {gossip}")
+        return "\n".join(lines)
+
+    async def _post_chat_memory_update(self, npc_id: str, npc_name: str, player: str, user_msg: str, reply: str, note: str, importance: int = 5) -> None:
+        await self.memory.add_turn(npc_id, player, "user", user_msg)
+        await self.memory.add_turn(npc_id, player, "assistant", reply)
+        if note:
+            await self.memory.add_memory(npc_id, player, note, importance=importance)
+        _, needs_consolidation = await self.memory.touch_relationship(npc_id, player)
+        if needs_consolidation:
+            await self.memory.enqueue_reflection(npc_id, npc_name, player, {"trigger": "dialogue"}, job_type="memory")
+            if self.brain.is_ready:
+                asyncio.create_task(drain_one_reflection(self.memory, self.brain))
+
     async def _talk_to_god(self, player: str, message: str) -> None:
         await self._summon_god_near(player)
         history = await self.memory.get_recent_turns("god_aetherion", player, limit=6)
-        memories = await self.memory.get_memories("god_aetherion", player, limit=4)
         rep = await self.memory.get_reputation(player)
         events = await self.memory.get_recent_events(limit=4)
+        mem_block = await self._build_human_memory_block("god_aetherion", player, message)
 
         user_ctx = (
             f"Player: {player} (Valoria Reputation: {rep} - {self.memory.reputation_rank(rep)})\n"
-            f"Memories: {memories or ['None yet']}\n"
+            f"{mem_block}\n"
             f"Recent realm events: {[e['summary'] for e in events]}\n"
             f"{player} says: {message}"
         )
@@ -748,10 +773,9 @@ class WorldDirector:
             bubble_ticks=160,
         )
 
-        await self.memory.add_turn("god_aetherion", player, "user", message)
-        await self.memory.add_turn("god_aetherion", player, "assistant", decision.speech)
-        if decision.memory_note:
-            await self.memory.add_memory("god_aetherion", player, decision.memory_note, importance=6)
+        await self._post_chat_memory_update(
+            "god_aetherion", self.god_cfg["display_name"], player, message, decision.speech, decision.memory_note, importance=6
+        )
 
         if result.note == "DISMISS_GOD":
             await asyncio.sleep(1.5)
@@ -1323,10 +1347,12 @@ class WorldDirector:
         active.last_interaction = time.time()
         history = await self.memory.get_recent_turns(active.npc_id, player, limit=6)
         rep = await self.memory.get_reputation(player)
+        mem_block = await self._build_human_memory_block(active.npc_id, player, message)
 
         user_ctx = (
             f"Player: {player} (Valoria Reputation: {rep})\n"
-            f"Your current stance: {active.stance}\n"
+            f"{mem_block}\n"
+            f"Your current stance: {active.stance} | Adaptation: Lv.{active.adaptation_level} | Nemesis Rank: {active.nemesis_rank}\n"
             f"{player} says: {message}"
         )
         decision = await self.brain.decide(
@@ -1366,10 +1392,9 @@ class WorldDirector:
             radius=28,
             bubble_host=active.mc_name,
         )
-        await self.memory.add_turn(active.npc_id, player, "user", message)
-        await self.memory.add_turn(active.npc_id, player, "assistant", decision.speech)
-        if decision.memory_note:
-            await self.memory.add_memory(active.npc_id, player, decision.memory_note)
+        await self._post_chat_memory_update(
+            active.npc_id, cfg["display_name"], player, message, decision.speech, decision.memory_note, importance=6
+        )
 
         if decision.tool == "escalate_combat" and active.is_bandit:
             await self._escalate_roaming_to_combat(active, player)
@@ -1666,11 +1691,11 @@ class WorldDirector:
             active_role.depart_at = max(active_role.depart_at, time.time() + 300.0)
 
         history = await self.memory.get_recent_turns(npc_id, player, limit=6)
-        memories = await self.memory.get_memories(npc_id, player, limit=5)
         events = await self.memory.get_recent_events(limit=6)
         unclaimed_bounties = await self.memory.count_unclaimed_bounties(player)
         death_board = await self.memory.get_death_leaderboard(limit=4) if npc_id == "aldric" else []
         vip_unlocked = bool(await self.memory.get_kv(f"vip_{npc_id}:{player.lower()}")) if cfg.get("vip_trades") else False
+        mem_block = await self._build_human_memory_block(npc_id, player, message)
 
         extra = ""
         if npc_id == "orin":
@@ -1683,7 +1708,7 @@ class WorldDirector:
         user_ctx = (
             f"Player: {player} (Valoria Reputation: {rep} - {self.memory.reputation_rank(rep)})\n"
             f"{extra}"
-            f"Memories of {player}: {memories or ['First meeting']}\n"
+            f"{mem_block}\n"
             f"Recent Valoria events: {[e['summary'] for e in events]}\n"
             f"{player} says: {message}"
         )
@@ -1730,12 +1755,11 @@ class WorldDirector:
             radius=28,
             bubble_host=role_tag,
         )
-        await self.memory.add_turn(npc_id, player, "user", message)
-        await self.memory.add_turn(npc_id, player, "assistant", decision.speech)
+        await self._post_chat_memory_update(
+            npc_id, cfg["display_name"], player, message, decision.speech, decision.memory_note, importance=6
+        )
         if decision.reputation_delta:
             await self.memory.adjust_reputation(player, decision.reputation_delta)
-        if decision.memory_note:
-            await self.memory.add_memory(npc_id, player, decision.memory_note)
 
         if cfg.get("vip_trades") and decision.tool == "unlock_vip_discount":
             await self.memory.set_kv(f"vip_{npc_id}:{player.lower()}", True)
