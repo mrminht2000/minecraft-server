@@ -140,7 +140,7 @@ class WorldDirector:
                 mc_name = str(cfg.get("mc_name", nid.capitalize()))
                 await self.rcon.command(f"humanai detach {mc_name}")
                 await self.rcon.command(f"player {mc_name} kill")
-            for tag in ("mc1_roaming", "mc1_role", "mc1_guard", "mc1_minion", "mc1_probe"):
+            for tag in ("mc1_roaming", "mc1_role", "mc1_guard", "mc1_minion", "mc1_probe", "mc1_bubble"):
                 await self.rcon.command(f"tp @e[tag={tag}] 0 -200 0")
                 await self.rcon.command(f"kill @e[tag={tag}]")
             log.info("Startup cleanup completed (no orphaned NPC entities or Fake Players).")
@@ -347,6 +347,7 @@ class WorldDirector:
         if ev.kind == "join":
             self.online_players.add(ev.player)
             await self.memory.log_world_event("player_join", f"{ev.player} entered the realm of Valoria.", ev.player)
+            asyncio.create_task(self._send_welcome_guide_delayed(ev.player))
             return
 
         if ev.kind == "leave":
@@ -560,9 +561,12 @@ class WorldDirector:
             await self.rcon.command(
                 f"execute at {mc_name} run playsound minecraft:block.beacon.deactivate master @a[distance=..40] ~ ~ ~ 0.7 1.3"
             )
-            await self.rcon.command(f"player {mc_name} kill")
             if not silent:
-                await self.rcon.system_notice("@a", "Seraph Aetherion's radiance fades back into the skies of Valoria.")
+                await self.rcon.system_notice_near(
+                    mc_name, 36, "Seraph Aetherion's radiance fades back into the skies of Valoria."
+                )
+            await self.rcon.command(f"kill @e[tag=mc1_bubble_{mc_name.lower()}]")
+            await self.rcon.command(f"player {mc_name} kill")
         except Exception as exc:  # noqa: BLE001
             log.debug("dismiss_god cleanup note: %s", exc)
         finally:
@@ -605,13 +609,19 @@ class WorldDirector:
         if decision.tool not in {"none", "", "dismiss"} and result.note:
             speech = f"{speech} ({result.note})"
 
+        god_mc = self.god_cfg["mc_name"]
         await self.rcon.npc_say(
-            "@a",
+            player,
             self.god_cfg["display_name"],
             self.god_cfg["title"],
             self.god_cfg["chat_color"],
             speech,
             self.god_cfg["icon"],
+            to_player=player,
+            origin=god_mc,
+            radius=32,
+            bubble_host=god_mc,
+            bubble_ticks=160,
         )
 
         await self.memory.add_turn("god_aetherion", player, "user", message)
@@ -779,12 +789,16 @@ class WorldDirector:
                 target_player,
             )
             await self.rcon.npc_say(
-                "@a",
+                target_player,
                 cfg["display_name"],
                 cfg["title"],
                 cfg["chat_color"],
                 f"Treachery! You raise a blade against an ally, {target_player}?! Then taste a ranger's arrows!",
                 cfg["icon"],
+                to_player=target_player,
+                origin=target,
+                radius=28,
+                bubble_host=active.mc_name,
             )
             await self.rcon.system_notice(
                 target_player,
@@ -792,9 +806,10 @@ class WorldDirector:
                 "red",
             )
         else:
-            await self.rcon.system_notice(
-                "@a",
-                f"{cfg['display_name']} (Tier {cfg['tier']}) drew steel against {target_player}!",
+            await self.rcon.system_notice_near(
+                target,
+                32,
+                f"{cfg['display_name']} (Tier {cfg['tier']}) drew steel against @{target_player}!",
                 "red",
             )
         log.info("Escalated human-AI roaming NPC %s to HOSTILE combat against %s", active.npc_id, target_player)
@@ -819,12 +834,15 @@ class WorldDirector:
             dropped_labels.append(label)
 
         await self.rcon.npc_say(
-            "@a",
+            killer or "@a",
             cfg["display_name"],
             cfg["title"],
             cfg["chat_color"],
             cfg["death_line"],
             cfg["icon"],
+            to_player=killer,
+            origin=killer if killer else None,
+            radius=32,
         )
 
         # Clean up any leftover boss minions on defeat
@@ -904,12 +922,16 @@ class WorldDirector:
             decision.speech = f"Empty pockets, {player}? You don't have {cfg.get('toll_count', 3)} {toll_label}s on you — stop wasting my time!"
 
         await self.rcon.npc_say(
-            "@a",
+            player,
             cfg["display_name"],
             cfg["title"],
             cfg["chat_color"],
             decision.speech,
             cfg["icon"],
+            to_player=player,
+            origin=active.mc_name,
+            radius=28,
+            bubble_host=active.mc_name,
         )
         await self.memory.add_turn(active.npc_id, player, "user", message)
         await self.memory.add_turn(active.npc_id, player, "assistant", decision.speech)
@@ -919,9 +941,11 @@ class WorldDirector:
         if decision.tool == "escalate_combat" and active.is_bandit:
             await self._escalate_roaming_to_combat(active, player)
         elif decision.tool == "stand_down":
+            await self.rcon.system_notice_near(
+                active.mc_name, 28, f"{cfg['display_name']} slipped back into the forest mist."
+            )
             await self._despawn_roaming(active)
             self.active_roaming.pop(active.npc_id, None)
-            await self.rcon.system_notice("@a", f"{cfg['display_name']} slipped back into the forest mist.")
 
     async def _try_pay_toll(self, player: str, active: ActiveRoamingNpc) -> bool:
         cfg = self.roaming_cfgs[active.npc_id]
@@ -939,12 +963,15 @@ class WorldDirector:
 
         await self.rcon.command(f"clear {p} {toll_item} {toll_count}")
         await self.rcon.npc_say(
-            "@a",
+            player,
             cfg["display_name"],
             cfg["title"],
             cfg["chat_color"],
             f"Haha, smart choice, {player}! Take your safe passage — until we cross paths again!",
             cfg["icon"],
+            to_player=player,
+            origin=active.mc_name,
+            radius=28,
         )
         await self._despawn_roaming(active)
         self.active_roaming.pop(active.npc_id, None)
@@ -1051,12 +1078,17 @@ class WorldDirector:
 
         arrival = cfg.get("arrival_line", f"{cfg['display_name']} has arrived nearby!")
         await self.rcon.npc_say(
-            "@a",
+            player,
             cfg["display_name"],
             cfg["title"],
             cfg["chat_color"],
             f"{arrival} (near X={int(epos[0])}, Z={int(epos[2])})",
             cfg["icon"],
+            to_player=player,
+            origin=f"@e[tag={tag},limit=1]",
+            radius=48,
+            bubble_host=tag,
+            bubble_ticks=160,
         )
         log.info("Natural visit: spawned %s (%s) at %.0f, %.0f, %.0f near %s", cfg["display_name"], dim, epos[0], epos[1], epos[2], player)
         return True
@@ -1176,15 +1208,22 @@ class WorldDirector:
         cfg = self.role_cfgs[npc_id]
         rep = await self.memory.get_reputation(player)
 
+        role_tag = f"mc1_role_{npc_id}"
+        role_sel = f"@e[tag={role_tag},limit=1]"
+
         # Traitors with very low reputation are refused until they redeem themselves!
         if rep <= -20:
             await self.rcon.npc_say(
-                "@a",
+                player,
                 cfg["display_name"],
                 cfg["title"],
                 cfg["chat_color"],
                 f"Step away, traitor {player}. The Guild refuses your coin until you redeem your honor by slaying Valoria's brigands!",
                 cfg["icon"],
+                to_player=player,
+                origin=role_sel,
+                radius=28,
+                bubble_host=role_tag,
             )
             return
 
@@ -1247,12 +1286,16 @@ class WorldDirector:
                 trade_note = ""
 
         await self.rcon.npc_say(
-            "@a",
+            player,
             cfg["display_name"],
             cfg["title"],
             cfg["chat_color"],
             f"{decision.speech}{trade_note}",
             cfg["icon"],
+            to_player=player,
+            origin=role_sel,
+            radius=28,
+            bubble_host=role_tag,
         )
         await self.memory.add_turn(npc_id, player, "user", message)
         await self.memory.add_turn(npc_id, player, "assistant", decision.speech)
@@ -1281,9 +1324,10 @@ class WorldDirector:
             f"execute at {p} run playsound minecraft:entity.player.levelup master {p} ~ ~ ~ 0.8 1.2"
         )
         names = ", ".join(b["bandit_name"] for b in bounties)
-        await self.rcon.system_notice(
-            "@a",
-            f"Orin Ironforge awarded {total_emeralds} Emeralds to {player} for slaying: {names}!",
+        await self.rcon.system_notice_near(
+            p,
+            32,
+            f"Orin Ironforge awarded {total_emeralds} Emeralds to @{player} for slaying: {names}!",
             "gold",
         )
 
@@ -1311,16 +1355,20 @@ class WorldDirector:
         await self.memory.adjust_reputation(player, 1)
         return True, f"Received {chosen['label']} • +1 Reputation"
 
+    async def _send_welcome_guide_delayed(self, player: str) -> None:
+        try:
+            await asyncio.sleep(1.8)
+            if player not in self.online_players:
+                return
+            await self._send_help(player)
+        except Exception as exc:  # noqa: BLE001
+            log.debug("welcome_guide note for %s: %s", player, exc)
+
     async def _send_help(self, player: str) -> None:
-        lines = [
-            "=== Valoria Living World AI NPCs (100% Natural World) ===",
-            "• Call Guardian God from ANYWHERE: `@god <your request>` or `@aetherion ...`",
-            "• Speak naturally to nearby NPCs (within 18 blocks, no commands needed!): `@barnaby`, `@orin`, `@lyra`, `@aldric`, `@garrett`, `@kaelen`...",
-            "• Traveling Guild NPCs (Barnaby, Orin, Lyra, Aldric) visit naturally by day/night & after realm events!",
-            "• Just talk naturally: 'sell me a saddle', 'take the 3 iron', 'I slew Riven!', 'who died the most?'",
-        ]
-        for line in lines:
-            await self.rcon.system_notice(player, line, "aqua")
+        p = sanitize_player(player)
+        rep = await self.memory.get_reputation(p)
+        rank = self.memory.reputation_rank(rep)
+        await self.rcon.send_welcome_guide(p, rep, rank)
 
     # =========================================================================
     # Periodic World Director + Fast Tactical Combat & Retaliation Loop (3s)
@@ -1401,12 +1449,16 @@ class WorldDirector:
                             active.warned_players.add(p)
                             active.last_interaction = now
                             await self.rcon.npc_say(
-                                "@a",
+                                p,
                                 cfg["display_name"],
                                 cfg["title"],
                                 cfg["chat_color"],
                                 cfg["encounter_line"],
                                 cfg["icon"],
+                                to_player=p,
+                                origin=target_sel,
+                                radius=28,
+                                bubble_host=active.mc_name,
                             )
                         if (
                             active.is_bandit
@@ -1439,7 +1491,16 @@ class WorldDirector:
                                 active_role.depart_at = now + 90.0
                             else:
                                 dep_line = cfg.get("departure_line", f"{cfg['display_name']} departs for distant lands.")
-                                await self.rcon.npc_say("@a", cfg["display_name"], cfg["title"], cfg["chat_color"], dep_line, cfg["icon"])
+                                await self.rcon.npc_say(
+                                    "@a",
+                                    cfg["display_name"],
+                                    cfg["title"],
+                                    cfg["chat_color"],
+                                    dep_line,
+                                    cfg["icon"],
+                                    origin=f"@e[tag={tag},limit=1]",
+                                    radius=48,
+                                )
                                 await self.rcon.command(f"tp @e[tag={tag}] 0 -200 0")
                                 await self.rcon.command(f"kill @e[tag={tag}]")
                                 self.active_roles.pop(npc_id, None)

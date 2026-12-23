@@ -3,6 +3,7 @@ package dev.nguyenngocminh.mc1.humanai;
 import carpet.fakes.ServerPlayerInterface;
 import carpet.patches.EntityPlayerMPFake;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -15,6 +16,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -25,7 +27,22 @@ public final class HumanAiManager {
 
     public static final Logger LOGGER = LoggerFactory.getLogger("mc1-human-ai");
 
+    private static final class TrackedBubble {
+        final String hostKey;
+        final String bubbleTag;
+        UUID bubbleUuid;
+        int remainingTicks;
+
+        TrackedBubble(String hostKey, String bubbleTag, UUID bubbleUuid, int remainingTicks) {
+            this.hostKey = hostKey;
+            this.bubbleTag = bubbleTag;
+            this.bubbleUuid = bubbleUuid;
+            this.remainingTicks = remainingTicks;
+        }
+    }
+
     private final Map<String, HumanAiState> active = new ConcurrentHashMap<>();
+    private final Map<String, TrackedBubble> bubbles = new ConcurrentHashMap<>();
 
     public HumanAiState attach(ServerPlayer bot, CombatStyle style, HumanAiState.Stance stance, Vec3 homePos) {
         String key = bot.getScoreboardName().toLowerCase(Locale.ROOT);
@@ -114,9 +131,105 @@ public final class HumanAiManager {
     }
 
     /**
+     * Track a floating minecraft:text_display chat bubble at 20 TPS above a Fake Player
+     * or tagged Villager NPC, automatically discarding it on expiry or host death.
+     */
+    public boolean trackBubble(MinecraftServer server, String hostKey, String bubbleTag, int durationTicks) {
+        String key = hostKey.toLowerCase(Locale.ROOT);
+        // Discard any previous bubble attached to the same NPC so bubbles never overlap
+        TrackedBubble prev = bubbles.remove(key);
+        if (prev != null) {
+            discardBubbleEntity(server, prev.bubbleUuid, prev.bubbleTag);
+        }
+        Entity bubble = findEntityByTag(server, bubbleTag);
+        if (bubble == null) {
+            return false;
+        }
+        int clampedTicks = Math.clamp(durationTicks, 20, 400);
+        TrackedBubble tb = new TrackedBubble(hostKey, bubbleTag, bubble.getUUID(), clampedTicks);
+        bubbles.put(key, tb);
+        // Immediately position above host on tick 0
+        Entity host = findHostEntity(server, hostKey);
+        if (host != null && host.level() == bubble.level()) {
+            bubble.setPos(host.getX(), host.getY() + host.getBbHeight() + 0.52, host.getZ());
+        }
+        return true;
+    }
+
+    private Entity findHostEntity(MinecraftServer server, String hostKey) {
+        ServerPlayer player = findOnlinePlayer(server, hostKey);
+        if (player != null) {
+            return player;
+        }
+        return findEntityByTag(server, hostKey);
+    }
+
+    private Entity findEntityByTag(MinecraftServer server, String tag) {
+        for (ServerLevel level : server.getAllLevels()) {
+            for (Entity e : level.getAllEntities()) {
+                if (!e.isRemoved() && e.entityTags().contains(tag)) {
+                    return e;
+                }
+            }
+        }
+        return null;
+    }
+
+    private Entity findEntityByUuid(MinecraftServer server, UUID uuid) {
+        if (uuid == null) return null;
+        for (ServerLevel level : server.getAllLevels()) {
+            Entity e = level.getEntity(uuid);
+            if (e != null && !e.isRemoved()) {
+                return e;
+            }
+        }
+        return null;
+    }
+
+    private void discardBubbleEntity(MinecraftServer server, UUID uuid, String tag) {
+        Entity byUuid = findEntityByUuid(server, uuid);
+        if (byUuid != null) {
+            byUuid.discard();
+        }
+        if (tag != null && !tag.isBlank()) {
+            for (ServerLevel level : server.getAllLevels()) {
+                for (Entity e : level.getAllEntities()) {
+                    if (!e.isRemoved() && e.entityTags().contains(tag)) {
+                        e.discard();
+                    }
+                }
+            }
+        }
+    }
+
+    private void tickBubbles(MinecraftServer server) {
+        if (bubbles.isEmpty()) {
+            return;
+        }
+        for (String key : new ArrayList<>(bubbles.keySet())) {
+            TrackedBubble tb = bubbles.get(key);
+            if (tb == null) continue;
+            tb.remainingTicks--;
+            Entity bubble = findEntityByUuid(server, tb.bubbleUuid);
+            if (bubble == null || bubble.isRemoved()) {
+                bubbles.remove(key);
+                continue;
+            }
+            Entity host = findHostEntity(server, tb.hostKey);
+            if (tb.remainingTicks <= 0 || host == null || host.isRemoved() || !host.isAlive() || host.level() != bubble.level()) {
+                bubble.discard();
+                bubbles.remove(key);
+                continue;
+            }
+            bubble.setPos(host.getX(), host.getY() + host.getBbHeight() + 0.52, host.getZ());
+        }
+    }
+
+    /**
      * Called at 20 TPS from ServerTickEvents.END_SERVER_TICK.
      */
     public void tick(MinecraftServer server) {
+        tickBubbles(server);
         if (active.isEmpty()) {
             return;
         }

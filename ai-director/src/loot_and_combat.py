@@ -206,7 +206,18 @@ async def run_tactical_combat_tick(
             await rcon.command(f"effect give {target} minecraft:invisibility 4 0 true")
             await rcon.command(f"effect give {target} minecraft:speed 6 1 true")
             await rcon.command(f"effect give {nearest_player} minecraft:blindness 3 0 false")
-            await rcon.npc_say("@a", cfg["display_name"], cfg["title"], cfg["chat_color"], "Smoke bomb! Try hitting what you can't see!", cfg["icon"])
+            await rcon.npc_say(
+                nearest_player,
+                cfg["display_name"],
+                cfg["title"],
+                cfg["chat_color"],
+                "Smoke bomb! Try hitting what you can't see!",
+                cfg["icon"],
+                to_player=nearest_player,
+                origin=target,
+                radius=28,
+                bubble_host=target,
+            )
 
     # --- 2. Riven Nightstalker: Shadow Dash & Battle Surge ---
     elif npc_id == "riven":
@@ -216,7 +227,18 @@ async def run_tactical_combat_tick(
             await rcon.command(f"effect give {target} minecraft:strength 12 0 true")
             await rcon.command(f"effect give {target} minecraft:speed 10 0 true")
             await rcon.command(f"execute at {target} run particle minecraft:sweep_attack ~ ~1.2 ~ 0.8 0.5 0.8 0.1 6 force")
-            await rcon.npc_say("@a", cfg["display_name"], cfg["title"], cfg["chat_color"], "Enough warm-up! Feel the true edge of dusk!", cfg["icon"])
+            await rcon.npc_say(
+                nearest_player,
+                cfg["display_name"],
+                cfg["title"],
+                cfg["chat_color"],
+                "Enough warm-up! Feel the true edge of dusk!",
+                cfg["icon"],
+                to_player=nearest_player,
+                origin=target,
+                radius=28,
+                bubble_host=target,
+            )
         elif 6.0 <= nearest_dist <= 15.0 and (now - last_ability) >= 12.0:
             state["last_ability_at"] = now
             await rcon.command(f"effect give {target} minecraft:speed 4 1 true")
@@ -231,7 +253,18 @@ async def run_tactical_combat_tick(
             await rcon.command(f"execute at {target} run playsound minecraft:entity.enderman.teleport master @a[distance=..32] ~ ~ ~ 0.8 1.2")
             await rcon.command(f"execute in {dim} run spreadplayers {int(x)} {int(z)} 6 12 false {target}")
             await rcon.command(f"effect give {nearest_player} minecraft:slowness 4 1 false")
-            await rcon.npc_say("@a", cfg["display_name"], cfg["title"], cfg["chat_color"], "Too slow, darling! Shadows don't stand still for your sword!", cfg["icon"])
+            await rcon.npc_say(
+                nearest_player,
+                cfg["display_name"],
+                cfg["title"],
+                cfg["chat_color"],
+                "Too slow, darling! Shadows don't stand still for your sword!",
+                cfg["icon"],
+                to_player=nearest_player,
+                origin=target,
+                radius=28,
+                bubble_host=target,
+            )
 
     # --- 4. Sir Kaelen the Fallen (Tier 4 Mini-Boss): Phase 2 Enrage + Oathbound Wraiths ---
     elif npc_id == "kaelen":
@@ -253,12 +286,16 @@ async def run_tactical_combat_tick(
             await rcon.command('item replace entity @e[tag=mc1_kaelen_minion] armor.head with minecraft:chainmail_helmet')
             await rcon.command('item replace entity @e[tag=mc1_kaelen_minion] weapon.mainhand with minecraft:iron_sword')
             await rcon.npc_say(
-                "@a",
+                nearest_player,
                 cfg["display_name"],
                 cfg["title"],
                 cfg["chat_color"],
                 "Thou hast earned the full fury of my broken oath! Rise, Oathbound Wraiths — test this warrior's mettle!",
                 cfg["icon"],
+                to_player=nearest_player,
+                origin=target,
+                radius=34,
+                bubble_host=target,
             )
         elif (now - last_ability) >= 14.0 and nearest_dist <= 10.0:
             state["last_ability_at"] = now
@@ -274,7 +311,18 @@ async def run_tactical_combat_tick(
             await rcon.command(f"execute at {target} run playsound minecraft:entity.piglin_brute.angry master @a[distance=..32] ~ ~ ~ 0.9 0.8")
             await rcon.command(f"effect give {target} minecraft:strength 16 0 true")
             await rcon.command(f"effect give {target} minecraft:speed 12 0 true")
-            await rcon.npc_say("@a", cfg["display_name"], cfg["title"], cfg["chat_color"], "Blood and brimstone! Malakor's ashblade thirsts!", cfg["icon"])
+            await rcon.npc_say(
+                nearest_player,
+                cfg["display_name"],
+                cfg["title"],
+                cfg["chat_color"],
+                "Blood and brimstone! Malakor's ashblade thirsts!",
+                cfg["icon"],
+                to_player=nearest_player,
+                origin=target,
+                radius=28,
+                bubble_host=target,
+            )
         elif nearest_dist <= 6.0 and (now - last_ability) >= 13.0:
             state["last_ability_at"] = now
             await rcon.command(f"execute at {target} run particle minecraft:flame ~ ~0.8 ~ 1.5 0.4 1.5 0.08 28 force")
@@ -298,12 +346,16 @@ async def run_tactical_combat_tick(
                     f'{{CustomName:{cname},CustomNameVisible:1b,Tags:["mc1_minion","mc1_ignis_minion"]}}'
                 )
             await rcon.npc_say(
-                "@a",
+                nearest_player,
                 cfg["display_name"],
                 cfg["title"],
                 cfg["chat_color"],
                 "The Throne of Embers awakens! Rise, Cinder Sentinels — reduce this intruder to ash!",
                 cfg["icon"],
+                to_player=nearest_player,
+                origin=target,
+                radius=34,
+                bubble_host=target,
             )
         elif (now - last_ability) >= 12.0 and nearest_dist <= 12.0:
             state["last_ability_at"] = now
@@ -321,15 +373,22 @@ async def trigger_merchant_retaliation(
     """When a player strikes a friendly Guild NPC, they fight back with guards or magic!"""
     x, y, z = npc_pos
 
+    role_tag = f"mc1_role_{npc_id}"
+    role_sel = f"@e[tag={role_tag},limit=1]"
+
     if npc_id == "orin":
         # Orin Ironforge unleashes forged fury + 2 Forge Champions
         await rcon.npc_say(
-            "@a",
+            attacker,
             cfg["display_name"],
             cfg["title"],
             cfg["chat_color"],
             f"You dare strike a Master Smith in his own forge, {attacker}?! Steel answers steel — Forge Guards, seize this traitor!",
             cfg["icon"],
+            to_player=attacker,
+            origin=role_sel,
+            radius=32,
+            bubble_host=role_tag,
         )
         g_name = snbt_text("Ironforge Enforcer", "gray", bold=True)
         for dx in (-2, 2):
@@ -344,12 +403,16 @@ async def trigger_merchant_retaliation(
     elif npc_id == "lyra":
         # Lyra Starweaver casts arcane curses & summons an Arcane Sentinel
         await rcon.npc_say(
-            "@a",
+            attacker,
             cfg["display_name"],
             cfg["title"],
             cfg["chat_color"],
             f"Foolish mortal {attacker}! Feel the sting of starfire and withered stars!",
             cfg["icon"],
+            to_player=attacker,
+            origin=role_sel,
+            radius=32,
+            bubble_host=role_tag,
         )
         await rcon.command(f"execute at {attacker} run particle minecraft:witch ~ ~1 ~ 1.0 1.2 1.0 0.2 40 force")
         await rcon.command(f"execute at {attacker} run playsound minecraft:entity.witch.throw master @a[distance=..32] ~ ~ ~ 0.9 0.9")
@@ -365,12 +428,16 @@ async def trigger_merchant_retaliation(
     elif npc_id == "vesper":
         # Vesper the Ember Broker unleashes 2 Nether Brute Enforcers + Wither curse!
         await rcon.npc_say(
-            "@a",
+            attacker,
             cfg["display_name"],
             cfg["title"],
             cfg["chat_color"],
             f"Foolish mortal {attacker}! Nobody spills blood in Vesper's market — Ember Brutes, drag them to the lava!",
             cfg["icon"],
+            to_player=attacker,
+            origin=role_sel,
+            radius=32,
+            bubble_host=role_tag,
         )
         await rcon.command(f"effect give {attacker} minecraft:wither 5 0 false")
         g_name = snbt_text("Ember Syndicate Brute", "dark_purple", bold=True)
@@ -388,7 +455,18 @@ async def trigger_merchant_retaliation(
             if npc_id == "barnaby"
             else f"Barbarian {attacker}! To strike a Royal Chronicler is treason — Valoria Wardens, defend the archives!"
         )
-        await rcon.npc_say("@a", cfg["display_name"], cfg["title"], cfg["chat_color"], line, cfg["icon"])
+        await rcon.npc_say(
+            attacker,
+            cfg["display_name"],
+            cfg["title"],
+            cfg["chat_color"],
+            line,
+            cfg["icon"],
+            to_player=attacker,
+            origin=role_sel,
+            radius=32,
+            bubble_host=role_tag,
+        )
         g_name = snbt_text("Valoria Guild Guard", "gold", bold=True)
         for dx in (-2, 2):
             await rcon.command(

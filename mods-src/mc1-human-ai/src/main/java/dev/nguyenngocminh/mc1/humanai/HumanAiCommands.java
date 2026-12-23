@@ -4,6 +4,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.DoubleArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -116,6 +117,25 @@ public final class HumanAiCommands {
                                             );
                                             return 1;
                                         })
+                                )
+                        )
+                        .then(Commands.literal("trackbubble")
+                                .then(Commands.argument("host", StringArgument.word())
+                                        .then(Commands.argument("bubbleTag", StringArgument.word())
+                                                .then(Commands.argument("durationTicks", IntegerArgument.integer(20, 400))
+                                                        .executes(ctx -> {
+                                                            String host = StringArgument.getString(ctx, "host");
+                                                            String bubbleTag = StringArgument.getString(ctx, "bubbleTag");
+                                                            int ticks = IntegerArgument.getInteger(ctx, "durationTicks");
+                                                            boolean ok = manager.trackBubble(ctx.getSource().getServer(), host, bubbleTag, ticks);
+                                                            ctx.getSource().sendSuccess(
+                                                                    () -> Component.literal(ok ? "Tracking bubble " + bubbleTag + " on " + host : "Bubble not found: " + bubbleTag),
+                                                                    false
+                                                            );
+                                                            return ok ? 1 : 0;
+                                                        })
+                                                )
+                                        )
                                 )
                         )
                         .then(Commands.literal("list")

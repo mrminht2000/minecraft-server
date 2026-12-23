@@ -18,9 +18,13 @@ PACKET_RESPONSE = 0
 
 def snbt_text(text: str, color: str = "white", bold: bool = True) -> str:
     """Format a Minecraft 1.21.5+ / 26.4.1 SNBT text component (for CustomName)."""
-    escaped = text.replace("\\", "\\\\").replace('"', '\\"')
+    escaped = text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
     bold_part = ",bold:true" if bold else ""
     return f'{{text:"{escaped}",color:"{color}"{bold_part}}}'
+
+
+def _snbt_esc(text: str) -> str:
+    return text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
 
 
 class RconError(RuntimeError):
@@ -121,8 +125,16 @@ class AsyncRconClient:
         color: str,
         message: str,
         icon: str = "✦",
+        *,
+        to_player: str | None = None,
+        origin: str | None = None,
+        radius: int = 28,
+        bubble_host: str | None = None,
+        bubble_ticks: int = 140,
     ) -> None:
-        """Broadcast a styled, immersive Fantasy NPC line to target (`@a` or player name)."""
+        """Send a localized, styled Fantasy NPC chat line (tagging `@to_player`)
+        and optionally float a 3D chat bubble (`minecraft:text_display`) above the NPC's head!
+        """
         clean_msg = " ".join(message.replace("\n", " ").split())[:280]
         components: list[dict[str, Any]] = [
             {"text": f"[{icon} ", "color": "dark_gray"},
@@ -138,10 +150,66 @@ class AsyncRconClient:
                     ],
                 },
             },
-            {"text": "] ", "color": "dark_gray"},
-            {"text": clean_msg, "color": "white"},
         ]
-        await self.tellraw(target, components)
+        if to_player:
+            components.append({"text": " → ", "color": "dark_gray"})
+            components.append({"text": f"@{to_player}", "color": "gold", "bold": True})
+        components.append({"text": "] ", "color": "dark_gray"})
+        components.append({"text": clean_msg, "color": "white"})
+
+        payload = json.dumps(components, ensure_ascii=False)
+        if origin:
+            await self.command(f"execute at {origin} run tellraw @a[distance=..{int(radius)}] {payload}")
+        else:
+            await self.command(f"tellraw {target} {payload}")
+
+        if bubble_host:
+            await self.spawn_chat_bubble(
+                host_key=bubble_host,
+                npc_name=npc_name,
+                color=color,
+                icon=icon,
+                message=clean_msg,
+                to_player=to_player,
+                duration_ticks=bubble_ticks,
+            )
+
+    async def spawn_chat_bubble(
+        self,
+        host_key: str,
+        npc_name: str,
+        color: str,
+        icon: str,
+        message: str,
+        *,
+        to_player: str | None = None,
+        duration_ticks: int = 140,
+    ) -> None:
+        """Spawn a sleek 3D floating chat bubble (`minecraft:text_display`) above an NPC
+        and attach it to mc1-human-ai's 20 TPS tracker so it smoothly follows the NPC's head.
+        """
+        host_sel = f"@e[tag={host_key},limit=1]" if host_key.startswith("mc1_") else host_key
+        bubble_tag = f"mc1_bubble_{host_key.lower()}"
+        bubble_msg = message if len(message) <= 155 else (message[:152] + "...")
+
+        header_parts = [f'{{text:"{_snbt_esc(icon + " " + npc_name)}",color:"{color}",bold:true}}']
+        if to_player:
+            header_parts.append('{text:" → ",color:"gray"}')
+            header_parts.append(f'{{text:"@{_snbt_esc(to_player)}",color:"gold",bold:true}}')
+        header_parts.append(f'{{text:"\\n{_snbt_esc(bubble_msg)}",color:"white"}}')
+        text_snbt = f'{{text:"",extra:[{",".join(header_parts)}]}}'
+
+        try:
+            await self.command(f"kill @e[tag={bubble_tag}]")
+            await self.command(
+                f'execute at {host_sel} run summon minecraft:text_display ~ ~2.35 ~ '
+                f'{{billboard:"center",line_width:210,background:-1341123556,shadow:1b,'
+                f'see_through:0b,view_range:0.55f,teleport_duration:2,'
+                f'Tags:["mc1_bubble","{bubble_tag}"],text:{text_snbt}}}'
+            )
+            await self.command(f"humanai trackbubble {host_key} {bubble_tag} {int(duration_ticks)}")
+        except Exception as exc:  # noqa: BLE001
+            log.debug("spawn_chat_bubble note for %s: %s", host_key, exc)
 
     async def system_notice(self, target: str, text: str, color: str = "gray") -> None:
         await self.tellraw(
@@ -151,3 +219,56 @@ class AsyncRconClient:
                 {"text": text, "color": color, "italic": True},
             ],
         )
+
+    async def system_notice_near(self, origin: str, radius: int, text: str, color: str = "gray") -> None:
+        payload = json.dumps(
+            [
+                {"text": "[Valoria] ", "color": "gold", "bold": True},
+                {"text": text, "color": color, "italic": True},
+            ],
+            ensure_ascii=False,
+        )
+        await self.command(f"execute at {origin} run tellraw @a[distance=..{int(radius)}] {payload}")
+
+    async def send_welcome_guide(self, player: str, reputation: int, rank: str) -> None:
+        """Private welcome banner & NPC quick-start guide (visible ONLY to the joining player)."""
+        lines: list[list[dict[str, Any]]] = [
+            [
+                {"text": "══════════ ", "color": "dark_gray"},
+                {"text": "✦ Welcome to Valoria (MC1) ✦", "color": "gold", "bold": True},
+                {"text": " ══════════", "color": "dark_gray"},
+            ],
+            [
+                {"text": f"Greetings, ", "color": "gray"},
+                {"text": player, "color": "aqua", "bold": True},
+                {"text": "! Your Valoria Reputation: ", "color": "gray"},
+                {"text": f"{reputation} ({rank})", "color": "green", "bold": True},
+            ],
+            [
+                {"text": "✦ Summon NPC God (Anywhere): ", "color": "aqua", "bold": True},
+                {"text": "Type ", "color": "gray"},
+                {"text": "@god <your request>", "color": "yellow"},
+                {"text": " — clear rain, dawn, heal, minor buffs, biome hints, or mod help.", "color": "white"},
+            ],
+            [
+                {"text": "⚔ Living World NPCs (Natural Chat): ", "color": "gold", "bold": True},
+                {"text": "Tag ", "color": "gray"},
+                {"text": "@name", "color": "yellow"},
+                {"text": " within 18 blocks or simply chat within 12 blocks — no commands needed! Watch the ", "color": "white"},
+                {"text": "3D chat bubble", "color": "aqua"},
+                {"text": " above their head to see who they speak to.", "color": "white"},
+            ],
+            [
+                {"text": "⚖ Traveling Guild Traders & Bounties: ", "color": "green", "bold": True},
+                {"text": "Right-click merchants to browse, or buy/haggle/claim bandit bounties naturally in chat. Harming allies costs Reputation!", "color": "white"},
+            ],
+            [
+                {"text": "Tip: ", "color": "dark_gray"},
+                {"text": "!rep", "color": "yellow"},
+                {"text": " (check Reputation)  •  ", "color": "dark_gray"},
+                {"text": "!npc help", "color": "yellow"},
+                {"text": " (view guide anytime)", "color": "dark_gray"},
+            ],
+        ]
+        for line in lines:
+            await self.tellraw(player, line)
