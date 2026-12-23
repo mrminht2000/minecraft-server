@@ -58,6 +58,8 @@ class Settings:
         "MLLM_RESPONSE_FORMAT", "json_object"
     ).strip().lower()
     mllm_timeout_sec: float = _env_float("MLLM_TIMEOUT_SEC", 25.0)
+    mllm_circuit_fail_threshold: int = _env_int("MLLM_CIRCUIT_FAIL_THRESHOLD", 2)
+    mllm_circuit_open_sec: int = _env_int("MLLM_CIRCUIT_OPEN_SEC", 90)
     mllm_max_tokens: int = _env_int("MLLM_MAX_TOKENS", 320)
     mllm_temperature: float = _env_float("MLLM_TEMPERATURE", 0.75)
 

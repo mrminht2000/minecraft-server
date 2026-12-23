@@ -16,6 +16,7 @@ from typing import Any
 import yaml
 
 from .config import Settings
+from .fallback_engine import FallbackContext, fallback_decide
 from .guardrails import GuardedActionExecutor, sanitize_player
 from .llm_brain import LLMBrain
 from .log_watcher import LogEvent
@@ -340,6 +341,16 @@ class WorldDirector:
             history=history,
             user_context=user_ctx,
             fallback_speech=self.god_cfg["fallback_speech"],
+            fallback_fn=lambda: fallback_decide(
+                FallbackContext(
+                    npc_id="god_aetherion",
+                    player=player,
+                    message=message,
+                    reputation=rep,
+                    recent_events=events,
+                ),
+                self.god_cfg["fallback_speech"],
+            ),
         )
 
         # Execute strictly whitelisted tool if requested
@@ -566,6 +577,16 @@ class WorldDirector:
             history=history,
             user_context=user_ctx,
             fallback_speech=cfg["fallback_speech"],
+            fallback_fn=lambda: fallback_decide(
+                FallbackContext(
+                    npc_id=active.npc_id,
+                    player=player,
+                    message=message,
+                    reputation=rep,
+                    stance=active.stance,
+                ),
+                cfg["fallback_speech"],
+            ),
         )
 
         await self.rcon.npc_say(
@@ -676,13 +697,13 @@ class WorldDirector:
         unclaimed_bounties = await self.memory.count_unclaimed_bounties(player)
         death_board = await self.memory.get_death_leaderboard(limit=4) if npc_id == "aldric" else []
 
+        vip_unlocked = bool(await self.memory.get_kv(f"vip_barnaby:{player.lower()}")) if npc_id == "barnaby" else False
         extra = ""
         if npc_id == "orin":
             extra = f"Chiến tích cướp đường chưa nhận thưởng của {player}: {unclaimed_bounties}\n"
         elif npc_id == "aldric":
             extra = f"Bảng thống kê tử nạn thật của server: {death_board}\n"
         elif npc_id == "barnaby":
-            vip_unlocked = bool(await self.memory.get_kv(f"vip_barnaby:{player.lower()}"))
             extra = f"Đã mở khóa gói VIP cho {player} chưa: {vip_unlocked}\n"
 
         user_ctx = (
@@ -698,6 +719,19 @@ class WorldDirector:
             history=history,
             user_context=user_ctx,
             fallback_speech=cfg["fallback_speech"],
+            fallback_fn=lambda: fallback_decide(
+                FallbackContext(
+                    npc_id=npc_id,
+                    player=player,
+                    message=message,
+                    reputation=rep,
+                    unclaimed_bounties=unclaimed_bounties,
+                    vip_unlocked=vip_unlocked,
+                    recent_events=events,
+                    death_leaderboard=death_board,
+                ),
+                cfg["fallback_speech"],
+            ),
         )
 
         await self.rcon.npc_say(

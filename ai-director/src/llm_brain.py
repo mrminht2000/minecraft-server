@@ -11,8 +11,9 @@ from __future__ import annotations
 import json
 import logging
 import re
+import time
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Callable
 
 from openai import AsyncOpenAI
 
@@ -64,6 +65,8 @@ class LLMBrain:
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
         self._client: AsyncOpenAI | None = None
+        self._consecutive_failures: int = 0
+        self._circuit_open_until: float = 0.0
         if settings.mllm_api_key:
             self._client = AsyncOpenAI(
                 base_url=settings.mllm_base_url,
@@ -84,7 +87,7 @@ class LLMBrain:
 
     @property
     def is_ready(self) -> bool:
-        return self._client is not None
+        return self._client is not None and time.time() >= self._circuit_open_until
 
     async def decide(
         self,
@@ -92,8 +95,11 @@ class LLMBrain:
         history: list[dict[str, str]],
         user_context: str,
         fallback_speech: str,
+        fallback_fn: Callable[[], NpcDecision] | None = None,
     ) -> NpcDecision:
-        if self._client is None:
+        def _use_fallback() -> NpcDecision:
+            if fallback_fn is not None:
+                return fallback_fn()
             return NpcDecision(
                 speech=fallback_speech,
                 emotion="neutral",
@@ -102,6 +108,17 @@ class LLMBrain:
                 reputation_delta=0,
                 memory_note="",
             )
+
+        if self._client is None:
+            return _use_fallback()
+
+        now = time.time()
+        if now < self._circuit_open_until:
+            log.debug(
+                "LLM circuit breaker OPEN (%.0fs remaining) -> using instant rule-based fallback",
+                self._circuit_open_until - now,
+            )
+            return _use_fallback()
 
         messages: list[dict[str, str]] = [{"role": "system", "content": system_prompt}]
         messages.extend(history)
@@ -136,6 +153,10 @@ class LLMBrain:
         try:
             resp = await self._client.chat.completions.create(**kwargs)
             raw = (resp.choices[0].message.content or "").strip()
+            if self._consecutive_failures > 0:
+                log.info("mllm-gateway recovered! Circuit breaker reset to CLOSED.")
+            self._consecutive_failures = 0
+            self._circuit_open_until = 0.0
             if resp.usage:
                 log.debug(
                     "LLM usage: prompt=%s completion=%s",
@@ -144,15 +165,18 @@ class LLMBrain:
                 )
             return self._parse_decision(raw, fallback_speech)
         except Exception as exc:  # noqa: BLE001
-            log.warning("LLM call failed (%s); using fallback response", exc)
-            return NpcDecision(
-                speech=fallback_speech,
-                emotion="neutral",
-                tool="none",
-                args={},
-                reputation_delta=0,
-                memory_note="",
-            )
+            self._consecutive_failures += 1
+            if self._consecutive_failures >= self.settings.mllm_circuit_fail_threshold:
+                self._circuit_open_until = time.time() + self.settings.mllm_circuit_open_sec
+                log.warning(
+                    "mllm-gateway unavailable (%d failures: %s). Circuit breaker OPEN for %ds — using full rule-based NPC scripts!",
+                    self._consecutive_failures,
+                    exc,
+                    self.settings.mllm_circuit_open_sec,
+                )
+            else:
+                log.warning("LLM call failed (%s); using rule-based NPC fallback", exc)
+            return _use_fallback()
 
     @staticmethod
     def _parse_decision(raw: str, fallback_speech: str) -> NpcDecision:
