@@ -214,9 +214,10 @@ services:
       MLLM_RESPONSE_FORMAT: "${MLLM_RESPONSE_FORMAT:-json_schema}"
       MLLM_TIMEOUT_SEC: "${MLLM_TIMEOUT_SEC:-35}"
       MLLM_MAX_TOKENS: "${MLLM_MAX_TOKENS:-220}"
-      # [Optional External 9Router Gateway] (e.g. http://9router:20128/v1)
-      NINEROUTER_BASE_URL: "${NINEROUTER_BASE_URL:-}"
-      NINEROUTER_API_KEY: "${NINEROUTER_API_KEY:-}"
+      # [Integrated 9Router Gateway] (https://github.com/decolua/9router)
+      # Connects automatically to the `ninerouter` container on mc-net!
+      NINEROUTER_BASE_URL: "${NINEROUTER_BASE_URL:-http://ninerouter:20128/v1}"
+      NINEROUTER_API_KEY: "${NINEROUTER_API_KEY:-sk-9router-internal}"
       NINEROUTER_CHAT_MODEL: "${NINEROUTER_CHAT_MODEL:-combo-chat}"
       NINEROUTER_REASONING_MODEL: "${NINEROUTER_REASONING_MODEL:-combo-reasoning}"
       # [Claude] Native Anthropic API or OpenAI-compatible proxy (supports comma-separated multi-account keys)
@@ -249,6 +250,52 @@ services:
       - mc-net
       - dokploy-network
 
+  # ===========================================================================
+  # 5. 9Router Multi-Provider AI Gateway (https://github.com/decolua/9router)
+  #    Routes Free Tiers, OAuth Subscriptions (Claude/ChatGPT/Gemini/Kiro/Qwen),
+  #    and API Keys with Auto-Fallback Combos (`combo-chat`, `combo-reasoning`).
+  #    Dashboard bound to 127.0.0.1:20128 ONLY (access via Cloudflare Tunnel or SSH).
+  # ===========================================================================
+  ninerouter:
+    image: decolua/9router:latest
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    ports:
+      - "127.0.0.1:${NINEROUTER_LOCAL_PORT:-20128}:20128/tcp"
+    environment:
+      TZ: "${TZ:-Asia/Ho_Chi_Minh}"
+      PORT: "20128"
+      HOSTNAME: "0.0.0.0"
+      NODE_ENV: "production"
+      DATA_DIR: "/app/data"
+      INITIAL_PASSWORD: "${NINEROUTER_DASHBOARD_PASSWORD:-mc1-9router-admin}"
+      JWT_SECRET: "${NINEROUTER_JWT_SECRET:-mc1-9router-jwt-secret-change-me}"
+      REQUIRE_API_KEY: "${NINEROUTER_REQUIRE_API_KEY:-false}"
+      AUTH_COOKIE_SECURE: "${NINEROUTER_COOKIE_SECURE:-false}"
+      OBSERVABILITY_ENABLED: "true"
+      BASE_URL: "${NINEROUTER_PUBLIC_URL:-http://localhost:20128}"
+      NEXT_PUBLIC_BASE_URL: "${NINEROUTER_PUBLIC_URL:-http://localhost:20128}"
+    volumes:
+      - ninerouter-data:/app/data
+    networks:
+      mc-net:
+        aliases:
+          - 9router
+          - ninerouter
+      dokploy-network:
+        aliases:
+          - 9router
+          - ninerouter
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:20128/api/health >/dev/null 2>&1 || exit 1"]
+      start_period: 30s
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
   # NOTE: BlueMap (`mc1-map.nguyenngocminh.dev`) is exposed via the VPS's shared
   # `oci-cloudflared` tunnel on `dokploy-network` pointing to `http://mc:8100`.
   # Do NOT run a duplicate `cloudflared` container with the same tunnel token!
@@ -258,6 +305,7 @@ volumes:
   proxy-data:
   mc-backups:
   ai-director-data:
+  ninerouter-data:
 
 networks:
   mc-net:
