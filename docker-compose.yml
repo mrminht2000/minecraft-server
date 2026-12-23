@@ -110,6 +110,7 @@ services:
       RCON_PORT: "25575"
       RCON_PASSWORD: "${RCON_PASSWORD}"
       BROADCAST_CONSOLE_TO_OPS: "FALSE"
+      BROADCAST_RCON_TO_OPS: "FALSE"
 
       # --- Gameplay & Performance Tuning for ~4 Players ---
       MOTD: "${SERVER_MOTD:-MC1 Vanilla+ QoL}"
