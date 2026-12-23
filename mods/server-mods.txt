@@ -41,6 +41,5 @@ essential-commands:PGq3pHyP
 rightclickharvest
 quickleafdecay
 
-# --- Companion Features (Client-Optional Voice Chat & 3D Web Map) ---
+# --- Companion Features (Client-Optional Voice Chat) ---
 simple-voice-chat
-bluemap
