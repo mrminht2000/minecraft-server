@@ -178,6 +178,7 @@ class WorldDirector:
         self.god_active: bool = False
         self.god_last_active: float = 0.0
         self.god_summoner: str | None = None
+        self.god_dimension: str = "minecraft:overworld"
         self.active_roaming: dict[str, ActiveRoamingNpc] = {}
         self.active_roles: dict[str, ActiveRoleNpc] = {}
         self.active_trials: dict[str, ActiveAscensionTrial] = {}
@@ -193,6 +194,7 @@ class WorldDirector:
         self._sit_cache: dict[str, tuple[float, str]] = {}
         self._skin_cache: dict[str, tuple[float, dict[str, Any]]] = {}
         self._mojang_uuid_cache: dict[str, str | None] = {}
+        self._last_sleep_pct: int | None = None
         self._stop = asyncio.Event()
 
     def _load_yaml(self, filename: str) -> dict[str, Any]:
@@ -812,6 +814,7 @@ class WorldDirector:
         await self.rcon.command(f"player {mc_name} look at {x:.1f} {y + 1.6:.1f} {z:.1f}")
         self.god_last_active = time.time()
         self.god_summoner = player
+        self.god_dimension = dim
 
     async def dismiss_god(self, silent: bool = False) -> None:
         if not self.god_active:
@@ -3098,9 +3101,10 @@ class WorldDirector:
                 if self.first_player_seen_at == 0.0:
                     self.first_player_seen_at = now
 
-                # Refresh online player coordinates
+                # Refresh online player coordinates & keep Overworld sleep percentage real-player-only
                 for p in list(self.online_players):
                     await self.get_player_pos(p)
+                await self._sync_real_player_sleep_percentage()
 
                 # 1. Monitor Roaming NPCs across Overworld & Nether (Fake Players driven by mc1-human-ai)
                 for npc_id, active in list(self.active_roaming.items()):
@@ -3289,6 +3293,44 @@ class WorldDirector:
                 log.warning("World Director tick error: %s", exc)
 
             await asyncio.sleep(3.0)
+
+    async def _sync_real_player_sleep_percentage(self) -> None:
+        """Dynamically tune MC 26.4.1 `players_sleeping_percentage` so sleeping to skip night
+        counts ONLY real online Overworld players and NEVER blocks on Fake Player NPCs!
+        """
+        try:
+            real_ow = sum(
+                1 for p, (_, _, _, dim) in self.player_positions.items()
+                if p in self.online_players and dim == "minecraft:overworld"
+            )
+            if real_ow <= 0:
+                target_pct = 100
+            else:
+                fake_ow = 0
+                if self.god_active and self.god_dimension == "minecraft:overworld":
+                    fake_ow += 1
+                fake_ow += sum(
+                    1 for a in self.active_roaming.values()
+                    if a.is_fake_player and a.dimension == "minecraft:overworld"
+                )
+                fake_ow += sum(
+                    1 for r in self.active_roles.values()
+                    if r.mc_name and r.dimension == "minecraft:overworld"
+                )
+                total = real_ow + fake_ow
+                pct = max(1, min(100, (real_ow * 100) // total))
+                while pct > 1 and math.ceil(total * pct / 100.0) > real_ow:
+                    pct -= 1
+                while pct < 100 and math.ceil(total * pct / 100.0) < real_ow:
+                    pct += 1
+                target_pct = pct
+
+            if target_pct != self._last_sleep_pct:
+                await self.rcon.command(f"gamerule players_sleeping_percentage {target_pct}")
+                self._last_sleep_pct = target_pct
+                log.info("Synced players_sleeping_percentage=%d%% (real Overworld players=%d)", target_pct, real_ow)
+        except Exception as exc:  # noqa: BLE001
+            log.debug("_sync_real_player_sleep_percentage note: %s", exc)
 
     async def _maybe_ambient_npc_banter(self, now: float) -> None:
         roles = list(self.active_roles.values())
