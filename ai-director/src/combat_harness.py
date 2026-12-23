@@ -292,6 +292,10 @@ async def process_match_report(
         wins += 1
         # Keep winning policy as champion baseline!
         best_fit = max(best_fit, fitness)
+        # Gentle anti-stomp equilibrium: if NPC dominates >= 2 more wins than losses, ease adapt by 1 (never below 1)
+        if wins >= losses + 2 and adapt > 1:
+            adapt -= 1
+            cur_policy["gapple_hp"] = round(max(0.45, float(cur_policy["gapple_hp"]) - 0.04), 2)
         lessons.append(f"Triumphed over {player} in {duration:.0f}s (fitness {fitness:.1f}); locking in winning tactics.")
         taunt = f"Back for another lesson, {player}? You fell to my blade once — and I still remember every flaw in your guard!"
     else:
@@ -305,22 +309,26 @@ async def process_match_report(
 
         adapt = min(5, adapt + 1)
 
-        # Targeted Counter-Mutations from real telemetry
-        if ranged_dmg >= max(6.0, melee_dmg * 0.65) or avg_dist >= 9.5:
+        # Progressive Counter-Mutations (cap at 2 new major counter unlocks per defeat for an exciting evolution curve)
+        major_unlocks = 0
+        if (ranged_dmg >= max(6.0, melee_dmg * 0.65) or avg_dist >= 9.5) and not cur_policy.get("use_ender_pearl"):
             cur_policy["use_ender_pearl"] = True
             cur_policy["strafe_flip"] = max(12, int(cur_policy["strafe_flip"]) - 3)
+            major_unlocks += 1
             lessons.append(f"{player} leaned on ranged archery (avg dist {avg_dist:.1f}m) -> equipped Ender Pearls & tighter weave.")
             taunt = f"Your arrows won't keep me at bay twice, {player}! Watch the shadows close in!"
 
-        if blocks >= 3:
+        if blocks >= 3 and not cur_policy.get("axe_shield_break") and major_unlocks < 2:
             cur_policy["axe_shield_break"] = True
+            major_unlocks += 1
             lessons.append(f"{player} blocked heavily ({blocks}x) -> armed with Shield-Breaking Axe swap.")
             if not taunt:
                 taunt = f"Hide behind your wooden shield again, {player} — I brought an axe just to splinter it!"
 
-        if height_diff >= 1.6:
+        if height_diff >= 1.6 and not cur_policy.get("anti_pillar_bow") and major_unlocks < 2:
             cur_policy["anti_pillar_bow"] = True
             cur_policy["use_ender_pearl"] = True
+            major_unlocks += 1
             lessons.append(f"{player} fought from high pillar (+{height_diff:.1f}m) -> carrying Anti-Pillar Bow & Ender Pearls.")
             if not taunt:
                 taunt = f"No high tower will save you this time, {player} — my bow and pearls reach the sky!"
