@@ -6,54 +6,17 @@ import java.util.Locale;
  * Distinct human-like movement and PvP combat styles for Carpet Fake Players.
  */
 public enum CombatStyle {
-    ROGUE(
-            false, // prefersBow
-            false, // usesShield
-            1,     // maxGapples
-            0.35f, // critJumpChance
-            16,    // minStrafeFlipTicks
-            30,    // maxStrafeFlipTicks
-            24.0f  // combatTurnSpeedDeg
-    ),
-    SWORDSMAN(
-            false,
-            true,
-            1,
-            0.32f,
-            20,
-            38,
-            24.0f
-    ),
-    ARCHER(
-            true,
-            false,
-            1,
-            0.18f,
-            18,
-            34,
-            22.0f
-    ),
-    KNIGHT(
-            false,
-            true,
-            2,
-            0.38f,
-            24,
-            42,
-            22.0f
-    ),
-    REAVER(
-            false,
-            false,
-            2,
-            0.40f,
-            18,
-            34,
-            25.0f
-    );
+    ROGUE(false, false, false, 1, 0.35f, 16, 30, 24.0f),
+    SWORDSMAN(false, true, false, 1, 0.32f, 20, 38, 24.0f),
+    ARCHER(true, false, false, 1, 0.18f, 18, 34, 22.0f),
+    KNIGHT(false, true, false, 2, 0.38f, 24, 42, 22.0f),
+    REAVER(false, false, false, 2, 0.40f, 18, 34, 25.0f),
+    VOIDWALKER(false, false, false, 2, 0.42f, 14, 26, 26.0f),
+    CLERIC(false, false, true, 2, 0.20f, 22, 36, 22.0f);
 
     public final boolean prefersBow;
     public final boolean usesShield;
+    public final boolean isCleric;
     public final int maxGapples;
     public final float critJumpChance;
     public final int minStrafeFlipTicks;
@@ -63,6 +26,7 @@ public enum CombatStyle {
     CombatStyle(
             boolean prefersBow,
             boolean usesShield,
+            boolean isCleric,
             int maxGapples,
             float critJumpChance,
             int minStrafeFlipTicks,
@@ -71,6 +35,7 @@ public enum CombatStyle {
     ) {
         this.prefersBow = prefersBow;
         this.usesShield = usesShield;
+        this.isCleric = isCleric;
         this.maxGapples = maxGapples;
         this.critJumpChance = critJumpChance;
         this.minStrafeFlipTicks = minStrafeFlipTicks;
@@ -85,8 +50,10 @@ public enum CombatStyle {
         return switch (raw.trim().toLowerCase(Locale.ROOT)) {
             case "rogue", "cutpurse", "assassin" -> ROGUE;
             case "archer", "ranger", "bow", "marksman" -> ARCHER;
-            case "knight", "boss", "paladin", "lord" -> KNIGHT;
+            case "knight", "boss", "paladin", "lord", "vanguard" -> KNIGHT;
             case "reaver", "berserker", "axe", "brute" -> REAVER;
+            case "voidwalker", "ender", "void" -> VOIDWALKER;
+            case "cleric", "healer", "acolyte", "support" -> CLERIC;
             default -> SWORDSMAN;
         };
     }

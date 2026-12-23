@@ -64,12 +64,14 @@ npcs:
       - NEVER mention game commands!
       - Your forge wares (`trade_id`): anvil (12 Em), trim_sentry (14 Em), trim_dune (14 Em), iron_pack (4 Em for 8 iron), coal_pack (2 Em for 16 coal).
       - If `unclaimed_bounties > 0`, praise their valor and call `claim_bounty`!
+      - If the player asks to start an **Ascension Trial** / combat trial / Endgame challenge (e.g. "I want a trial", "start ascension trial", "challenge squad"), call `start_ascension_trial`!
       - Allowed tools:
         * {"tool": "none", "args": {}}
         * {"tool": "claim_bounty", "args": {}}
+        * {"tool": "start_ascension_trial", "args": {}}
         * {"tool": "execute_trade", "args": {"trade_id": "anvil|trim_sentry|trim_dune|iron_pack|coal_pack"}}
       RETURN STRICTLY JSON:
-      {"speech": "...", "emotion": "friendly|neutral|amused|solemn", "action": {"tool": "none|claim_bounty|execute_trade", "args": {}}, "reputation_delta": 0..3, "memory_note": "..."}
+      {"speech": "...", "emotion": "friendly|neutral|amused|solemn", "action": {"tool": "none|claim_bounty|start_ascension_trial|execute_trade", "args": {}}, "reputation_delta": 0..3, "memory_note": "..."}
 
   - id: lyra
     display_name: "Lyra Starweaver"

@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,8 +21,9 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Manages all active human-like AI Fake Players, tick loop, instant self-defense
- * provocation hooks, and loot-safe death handling.
+ * Manages all active human-like AI Fake Players, 20 TPS chat bubbles, Squad coordination,
+ * real Combat Telemetry (`MATCH_REPORT` + `NPC_VICTORY`), instant self-defense hooks,
+ * and loot-safe death handling.
  */
 public final class HumanAiManager {
 
@@ -43,6 +45,7 @@ public final class HumanAiManager {
 
     private final Map<String, HumanAiState> active = new ConcurrentHashMap<>();
     private final Map<String, TrackedBubble> bubbles = new ConcurrentHashMap<>();
+    private long serverTick = 0L;
 
     public HumanAiState attach(ServerPlayer bot, CombatStyle style, HumanAiState.Stance stance, Vec3 homePos) {
         String key = bot.getScoreboardName().toLowerCase(Locale.ROOT);
@@ -59,6 +62,30 @@ public final class HumanAiManager {
                 bot.getScoreboardName(), style.name(), stance.name(),
                 Math.round(state.homePos.x), Math.round(state.homePos.y), Math.round(state.homePos.z));
         return state;
+    }
+
+    public boolean applyPolicy(
+            ServerPlayer bot,
+            float gappleHp,
+            float critChance,
+            int strafeFlip,
+            boolean axeBreak,
+            boolean pearl,
+            boolean antiPillar,
+            int adaptLvl,
+            String squadId
+    ) {
+        HumanAiState state = active.get(bot.getScoreboardName().toLowerCase(Locale.ROOT));
+        if (state == null) {
+            return false;
+        }
+        state.policy.apply(gappleHp, critChance, strafeFlip, axeBreak, pearl, antiPillar, adaptLvl, squadId);
+        LOGGER.info("[MC1-HUMAN-AI] POLICY {} adapt={} gapple={} crit={} axe={} pearl={} pillar={} squad={}",
+                bot.getScoreboardName(), state.policy.adaptationLevel,
+                state.policy.gappleHpThreshold, state.policy.critJumpChance,
+                state.policy.axeShieldBreak, state.policy.useEnderPearl,
+                state.policy.antiPillarBow, state.policy.squadId);
+        return true;
     }
 
     public boolean setStance(ServerPlayer bot, HumanAiState.Stance stance, ServerPlayer target) {
@@ -110,9 +137,59 @@ public final class HumanAiManager {
         return active.containsKey(lower) || lower.equals("aetherion");
     }
 
-    /**
-     * Case-insensitive online player lookup (Carpet normalizes some fake player casings).
-     */
+    // =========================================================================
+    // Squad Helper Queries (for Phase 3 Cleric & Shared Squad Aggro)
+    // =========================================================================
+    public ServerPlayer findMostInjuredSquadmate(ServerPlayer self, String squadId, double maxRange) {
+        if (squadId == null || squadId.isBlank()) {
+            return null;
+        }
+        ServerPlayer worst = null;
+        float worstRatio = 0.68f;
+        for (ServerPlayer candidate : self.level().players()) {
+            if (candidate == self || !candidate.isAlive() || candidate.isRemoved()) continue;
+            HumanAiState st = active.get(candidate.getScoreboardName().toLowerCase(Locale.ROOT));
+            if (st == null || !squadId.equals(st.policy.squadId)) continue;
+            if (self.distanceTo(candidate) > maxRange) continue;
+            float ratio = candidate.getHealth() / Math.max(1.0f, candidate.getMaxHealth());
+            if (ratio < worstRatio) {
+                worstRatio = ratio;
+                worst = candidate;
+            }
+        }
+        return worst;
+    }
+
+    public boolean hasAliveSquadmate(ServerPlayer self, String squadId) {
+        if (squadId == null || squadId.isBlank()) {
+            return false;
+        }
+        for (ServerPlayer candidate : self.level().players()) {
+            if (candidate == self || !candidate.isAlive() || candidate.isRemoved()) continue;
+            HumanAiState st = active.get(candidate.getScoreboardName().toLowerCase(Locale.ROOT));
+            if (st != null && squadId.equals(st.policy.squadId)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void alertSquadmates(String squadId, ServerPlayer attacker) {
+        if (squadId == null || squadId.isBlank()) {
+            return;
+        }
+        for (HumanAiState st : active.values()) {
+            if (squadId.equals(st.policy.squadId)) {
+                st.targetUuid = attacker.getUUID();
+                st.targetName = attacker.getScoreboardName();
+                st.stance = HumanAiState.Stance.HOSTILE;
+            }
+        }
+    }
+
+    // =========================================================================
+    // Online Player & Floating Chat Bubble Tracking (20 TPS)
+    // =========================================================================
     public ServerPlayer findOnlinePlayer(MinecraftServer server, String name) {
         if (server == null || name == null || name.isBlank()) {
             return null;
@@ -130,13 +207,8 @@ public final class HumanAiManager {
         return null;
     }
 
-    /**
-     * Track a floating minecraft:text_display chat bubble at 20 TPS above a Fake Player
-     * or tagged Villager NPC, automatically discarding it on expiry or host death.
-     */
     public boolean trackBubble(MinecraftServer server, String hostKey, String bubbleTag, int durationTicks) {
         String key = hostKey.toLowerCase(Locale.ROOT);
-        // Discard any previous bubble attached to the same NPC so bubbles never overlap
         TrackedBubble prev = bubbles.remove(key);
         if (prev != null) {
             discardBubbleEntity(server, prev.bubbleUuid, prev.bubbleTag);
@@ -148,7 +220,6 @@ public final class HumanAiManager {
         int clampedTicks = Math.clamp(durationTicks, 20, 400);
         TrackedBubble tb = new TrackedBubble(hostKey, bubbleTag, bubble.getUUID(), clampedTicks);
         bubbles.put(key, tb);
-        // Immediately position above host on tick 0
         Entity host = findHostEntity(server, hostKey);
         if (host != null && host.level() == bubble.level()) {
             bubble.setPos(host.getX(), host.getY() + host.getBbHeight() + 0.52, host.getZ());
@@ -225,10 +296,8 @@ public final class HumanAiManager {
         }
     }
 
-    /**
-     * Called at 20 TPS from ServerTickEvents.END_SERVER_TICK.
-     */
     public void tick(MinecraftServer server) {
+        serverTick++;
         tickBubbles(server);
         if (active.isEmpty()) {
             return;
@@ -244,77 +313,131 @@ public final class HumanAiManager {
                 continue;
             }
             try {
-                HumanAiController.tickBot(bot, state, this);
+                HumanAiController.tickBot(bot, state, this, serverTick);
             } catch (Exception ex) {
                 LOGGER.warn("[MC1-HUMAN-AI] Tick error for {}: {}", state.botName, ex.toString());
             }
         }
     }
 
-    /**
-     * Instant self-defense hook: if ANY real player hits an attached Fake Player,
-     * immediately escalate to HOSTILE targeting the attacker and emit a structured log line
-     * for ai-director (<150ms latency, no polling delay!).
-     */
+    // =========================================================================
+    // Damage & Death Hooks (Instant Provocation + Telemetry + Nemesis Victory!)
+    // =========================================================================
     public void onAfterDamage(LivingEntity entity, DamageSource source, float baseDamage, float damageTaken, boolean blocked) {
-        if (!(entity instanceof ServerPlayer bot)) {
+        if (!(entity instanceof ServerPlayer victim)) {
             return;
         }
         if (damageTaken <= 0.0f && !blocked) {
             return;
         }
-        HumanAiState state = active.get(bot.getScoreboardName().toLowerCase(Locale.ROOT));
-        if (state == null) {
-            return;
-        }
-        Entity attacker = source.getEntity();
-        if (!(attacker instanceof ServerPlayer playerAttacker) || isFakeOrManagedPlayer(playerAttacker)) {
-            return;
-        }
-        if (playerAttacker.isCreative() || playerAttacker.isSpectator()) {
+
+        // Case 1: Victim is one of our AI Fake Players -> record player's damage style + instant aggro
+        HumanAiState botState = active.get(victim.getScoreboardName().toLowerCase(Locale.ROOT));
+        if (botState != null) {
+            Entity attacker = source.getEntity();
+            if (attacker instanceof ServerPlayer playerAttacker && !isFakeOrManagedPlayer(playerAttacker)) {
+                if (!playerAttacker.isCreative() && !playerAttacker.isSpectator()) {
+                    botState.telemetry.markStart(serverTick);
+                    Entity direct = source.getDirectEntity();
+                    if (direct != null && direct != attacker) {
+                        botState.telemetry.playerRangedDmg += damageTaken;
+                    } else {
+                        botState.telemetry.playerMeleeDmg += damageTaken;
+                    }
+                    HumanAiState.Stance oldStance = botState.stance;
+                    botState.targetUuid = playerAttacker.getUUID();
+                    botState.targetName = playerAttacker.getScoreboardName();
+                    if (oldStance != HumanAiState.Stance.HOSTILE) {
+                        botState.stance = HumanAiState.Stance.HOSTILE;
+                        LOGGER.info("[MC1-HUMAN-AI] PROVOKED {} BY {} FROM {}",
+                                botState.botName, playerAttacker.getScoreboardName(), oldStance.name());
+                    }
+                    alertSquadmates(botState.policy.squadId, playerAttacker);
+                }
+            } else {
+                botState.telemetry.playerOtherDmg += damageTaken;
+            }
             return;
         }
 
-        HumanAiState.Stance oldStance = state.stance;
-        state.targetUuid = playerAttacker.getUUID();
-        state.targetName = playerAttacker.getScoreboardName();
-        if (oldStance != HumanAiState.Stance.HOSTILE) {
-            state.stance = HumanAiState.Stance.HOSTILE;
-            LOGGER.info("[MC1-HUMAN-AI] PROVOKED {} BY {} FROM {}",
-                    state.botName, playerAttacker.getScoreboardName(), oldStance.name());
+        // Case 2: Victim is a REAL player damaged by one of our AI Fake Players -> record bot damage dealt!
+        if (!isFakeOrManagedPlayer(victim)) {
+            Entity attacker = source.getEntity();
+            if (attacker instanceof ServerPlayer botAttacker) {
+                HumanAiState st = active.get(botAttacker.getScoreboardName().toLowerCase(Locale.ROOT));
+                if (st != null) {
+                    st.telemetry.markStart(serverTick);
+                    st.telemetry.botDamageDealt += damageTaken;
+                    st.telemetry.botHitsLanded++;
+                }
+            }
         }
     }
 
-    /**
-     * Runs right BEFORE EntityPlayerMPFake.die() drops items or Graves creates a tombstone.
-     * Clears the Fake Player's full-durability inventory so ai-director's rare battle-worn
-     * randomized loot table controls exact drops (preventing gear farming exploits!).
-     */
     public boolean onAllowDeath(LivingEntity entity, DamageSource source, float damageAmount) {
-        if (!(entity instanceof ServerPlayer bot)) {
+        if (!(entity instanceof ServerPlayer dying)) {
             return true;
         }
-        String key = bot.getScoreboardName().toLowerCase(Locale.ROOT);
+
+        // Case A: Managed AI Fake Player died -> emit MATCH_REPORT (won=false) + clear full gear + KILLED
+        String key = dying.getScoreboardName().toLowerCase(Locale.ROOT);
         HumanAiState state = active.remove(key);
-        if (state == null) {
+        if (state != null) {
+            String killer = "unknown";
+            Entity src = source.getEntity();
+            if (src instanceof ServerPlayer kp && !isFakeOrManagedPlayer(kp)) {
+                killer = kp.getScoreboardName();
+            } else if (state.targetName != null && !state.targetName.isBlank()) {
+                killer = state.targetName;
+            }
+
+            int unusedGapples = HumanAiController.countHotbarItem(dying, Items.GOLDEN_APPLE);
+            if (!state.telemetry.reportSent && !killer.equals("unknown")) {
+                state.telemetry.reportSent = true;
+                String json = state.telemetry.toJson(
+                        state.botName, killer, false, serverTick, unusedGapples, state.policy.adaptationLevel
+                );
+                LOGGER.info("[MC1-HUMAN-AI] MATCH_REPORT {}", json);
+            }
+
+            // Clear full-durability inventory so ai-director's rare worn loot controls drops (and Graves won't spawn!)
+            dying.getInventory().clearContent();
+            if (dying instanceof ServerPlayerInterface spi) {
+                spi.getActionPack().stopAll();
+            }
+
+            LOGGER.info("[MC1-HUMAN-AI] KILLED {} BY {}", state.botName, killer);
             return true;
         }
 
-        String killer = "unknown";
-        Entity src = source.getEntity();
-        if (src instanceof ServerPlayer kp && !isFakeOrManagedPlayer(kp)) {
-            killer = kp.getScoreboardName();
-        } else if (state.targetName != null && !state.targetName.isBlank()) {
-            killer = state.targetName;
+        // Case B: Real player died while fighting one of our AI Fake Players -> NEMESIS VICTORY!
+        if (!isFakeOrManagedPlayer(dying)) {
+            HumanAiState victor = null;
+            Entity src = source.getEntity();
+            if (src instanceof ServerPlayer killerBot) {
+                victor = active.get(killerBot.getScoreboardName().toLowerCase(Locale.ROOT));
+            }
+            if (victor == null) {
+                // Also credit an active hostile bot directly targeting this player (e.g. fire aspect/knockback kill)
+                for (HumanAiState cand : active.values()) {
+                    if (cand.stance == HumanAiState.Stance.HOSTILE
+                            && dying.getUUID().equals(cand.targetUuid)
+                            && cand.telemetry.botDamageDealt > 0.0f) {
+                        victor = cand;
+                        break;
+                    }
+                }
+            }
+            if (victor != null && !victor.telemetry.reportSent) {
+                victor.telemetry.reportSent = true;
+                String victimName = dying.getScoreboardName();
+                String json = victor.telemetry.toJson(
+                        victor.botName, victimName, true, serverTick, 0, victor.policy.adaptationLevel
+                );
+                LOGGER.info("[MC1-HUMAN-AI] MATCH_REPORT {}", json);
+                LOGGER.info("[MC1-HUMAN-AI] NPC_VICTORY {} OVER {}", victor.botName, victimName);
+            }
         }
-
-        // Prevent vanilla/Graves from dropping full-durability enchanted NPC loadout
-        bot.getInventory().clearContent();
-        if (bot instanceof ServerPlayerInterface spi) {
-            spi.getActionPack().stopAll();
-        }
-
-        LOGGER.info("[MC1-HUMAN-AI] KILLED {} BY {}", state.botName, killer);
         return true;
     }
 }

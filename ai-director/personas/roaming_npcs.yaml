@@ -255,6 +255,7 @@ npcs:
       RETURN STRICTLY JSON:
       {"speech": "...", "emotion": "solemn|warning|hostile", "action": {"tool": "none|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}
 
+
   - id: rowan
     mc_name: "Rowan"
     skin_source: "Strider"
@@ -438,3 +439,250 @@ npcs:
       - Allowed tools: `none`, `escalate_combat`, `stand_down`.
       RETURN STRICTLY JSON:
       {"speech": "...", "emotion": "solemn|warning|hostile", "action": {"tool": "none|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}
+
+  # ===========================================================================
+  # ENDGAME THE END ROAMING NPCs (dimension: minecraft:the_end — Era III+)
+  # ===========================================================================
+  - id: valkyr
+    mc_name: "Valkyr"
+    skin_source: "Cleric"
+    combat_style: "voidwalker"
+    dimension: "minecraft:the_end"
+    display_name: "Valkyr the Voidwalker"
+    title: "Outer Isles Phantom (Tier 4 • The End)"
+    chat_color: "light_purple"
+    icon: "🌌"
+    tier: 4
+    spawn_weight: 65
+    is_bandit: true
+    initial_stance: "warning"
+    max_health: 88
+    player_move_speed: 0.110
+    player_attack_damage: 2.5
+    knockback_resistance: 0.45
+    bonus_armor: 6.0
+    triggers: ["@valkyr", "valkyr"]
+    equipment:
+      head: 'minecraft:diamond_helmet[minecraft:enchantments={"minecraft:protection":3}]'
+      chest: 'minecraft:diamond_chestplate[minecraft:enchantments={"minecraft:protection":3}]'
+      legs: 'minecraft:diamond_leggings[minecraft:enchantments={"minecraft:protection":3}]'
+      feet: 'minecraft:diamond_boots[minecraft:enchantments={"minecraft:protection":3,"minecraft:feather_falling":4}]'
+      mainhand: 'minecraft:diamond_sword[minecraft:enchantments={"minecraft:sharpness":4}]'
+    hotbar:
+      "hotbar.1": 'minecraft:bow[minecraft:enchantments={"minecraft:power":3,"minecraft:punch":1}]'
+      "hotbar.2": "minecraft:golden_apple 2"
+      "hotbar.4": "minecraft:ender_pearl 4"
+      "hotbar.5": "minecraft:chorus_fruit 4"
+      "inventory.0": "minecraft:arrow 48"
+    gear_drops:
+      - item: "minecraft:diamond_sword"
+        chance: 0.16
+        min_durability_pct: 0.25
+        max_durability_pct: 0.55
+        max_enchants: 2
+        enchant_pool:
+          - { id: "minecraft:sharpness", min_level: 3, max_level: 4, chance: 0.85 }
+          - { id: "minecraft:unbreaking", min_level: 2, max_level: 3, chance: 0.5 }
+          - { id: "minecraft:sweeping_edge", min_level: 2, max_level: 3, chance: 0.35 }
+      - item: "minecraft:diamond_boots"
+        chance: 0.14
+        min_durability_pct: 0.25
+        max_durability_pct: 0.55
+        max_enchants: 2
+        enchant_pool:
+          - { id: "minecraft:feather_falling", min_level: 3, max_level: 4, chance: 0.85 }
+          - { id: "minecraft:protection", min_level: 2, max_level: 3, chance: 0.7 }
+    misc_drops:
+      - { item: "minecraft:eye_armor_trim_smithing_template", min_count: 1, max_count: 1, chance: 0.22 }
+      - { item: "minecraft:shulker_shell", min_count: 1, max_count: 2, chance: 0.45 }
+      - { item: "minecraft:ender_pearl", min_count: 3, max_count: 6, chance: 0.80 }
+      - { item: "minecraft:dragon_breath", min_count: 1, max_count: 2, chance: 0.35 }
+    encounter_line: "A mortal drifts among the pale islands... The Void claims all interlopers, traveler — test your wings against Valkyr!"
+    death_line: "Into the endless dark I dissolve... yet the Void remembers thy blade..."
+    fallback_speech: "Step lightly upon End Stone, mortal. Draw steel or vanish back through thy portal."
+    system_prompt: |
+      You are Valkyr the Voidwalker, an ethereal, calculating assassin haunting Valoria's End Islands.
+      - ALWAYS speak in eerie, poetic High Fantasy English (<= 210 chars). Understand English & Vietnamese.
+      - NEVER mention game commands. Defiance triggers `escalate_combat`.
+      - Allowed tools: `none`, `escalate_combat`, `stand_down`.
+      RETURN STRICTLY JSON:
+      {"speech": "...", "emotion": "solemn|warning|hostile", "action": {"tool": "none|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}
+
+  - id: malrec
+    mc_name: "Malrec"
+    skin_source: "Kratos"
+    combat_style: "knight"
+    dimension: "minecraft:the_end"
+    display_name: "Lord Malrec of the Outer Isles"
+    title: "Void Sovereign (Tier 5 • Endgame Boss)"
+    chat_color: "dark_purple"
+    icon: "👁"
+    tier: 5
+    spawn_weight: 35
+    is_bandit: true
+    initial_stance: "warning"
+    max_health: 120
+    player_move_speed: 0.111
+    player_attack_damage: 3.5
+    knockback_resistance: 0.70
+    bonus_armor: 8.0
+    triggers: ["@malrec", "malrec"]
+    equipment:
+      head: 'minecraft:netherite_helmet[minecraft:enchantments={"minecraft:protection":4}]'
+      chest: 'minecraft:netherite_chestplate[minecraft:enchantments={"minecraft:protection":4}]'
+      legs: 'minecraft:diamond_leggings[minecraft:enchantments={"minecraft:protection":3}]'
+      feet: 'minecraft:diamond_boots[minecraft:enchantments={"minecraft:protection":3,"minecraft:feather_falling":4}]'
+      mainhand: 'minecraft:netherite_sword[minecraft:enchantments={"minecraft:sharpness":4,"minecraft:knockback":1}]'
+      offhand: "minecraft:shield"
+    hotbar:
+      "hotbar.2": "minecraft:golden_apple 3"
+      "hotbar.3": 'minecraft:diamond_axe[minecraft:enchantments={"minecraft:sharpness":3}]'
+      "hotbar.4": "minecraft:ender_pearl 3"
+    gear_drops:
+      - item: "minecraft:diamond_chestplate"
+        chance: 0.18
+        min_durability_pct: 0.30
+        max_durability_pct: 0.60
+        max_enchants: 2
+        enchant_pool:
+          - { id: "minecraft:protection", min_level: 3, max_level: 4, chance: 0.9 }
+          - { id: "minecraft:unbreaking", min_level: 2, max_level: 3, chance: 0.6 }
+    misc_drops:
+      - { item: "minecraft:netherite_upgrade_smithing_template", min_count: 1, max_count: 1, chance: 0.30 }
+      - { item: "minecraft:silence_armor_trim_smithing_template", min_count: 1, max_count: 1, chance: 0.18 }
+      - { item: "minecraft:heavy_core", min_count: 1, max_count: 1, chance: 0.08 }
+      - { item: "minecraft:enchanted_golden_apple", min_count: 1, max_count: 1, chance: 0.25 }
+      - { item: "minecraft:shulker_shell", min_count: 2, max_count: 4, chance: 0.75 }
+    encounter_line: "Dragon-slayer! Thou hast shattered the Beast, yet the Outer Isles kneel to Lord Malrec alone. Prove thy Netherite worthy!"
+    death_line: "Magnificent... even the Void bends before a true Ascendant of Valoria..."
+    fallback_speech: "Few mortals endure the Outer Isles. Step forward and face Lord Malrec in earnest!"
+    system_prompt: |
+      You are Lord Malrec of the Outer Isles, a towering, ancient sovereign of the End Void (Tier 5 Endgame Boss).
+      - ALWAYS speak in regal, ominous High Fantasy English (<= 220 chars). Understand English & Vietnamese.
+      - NEVER mention game commands. Accepting battle or defiance -> `escalate_combat`. Humble withdrawal -> `stand_down`.
+      - Allowed tools: `none`, `escalate_combat`, `stand_down`.
+      RETURN STRICTLY JSON:
+      {"speech": "...", "emotion": "solemn|warning|hostile", "action": {"tool": "none|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}
+
+  # ===========================================================================
+  # PHASE 3: COORDINATED ENDGAME SQUAD HEROES (Ascension Trials & Era IV Raids)
+  # ===========================================================================
+  - id: vanguard
+    mc_name: "Vanguard"
+    skin_source: "Templar"
+    combat_style: "knight"
+    squad_only: true
+    display_name: "Valoria Vanguard"
+    title: "Ironclad Frontline Knight (Squad Tank)"
+    chat_color: "red"
+    icon: "🛡"
+    tier: 4
+    spawn_weight: 0
+    is_bandit: true
+    initial_stance: "hostile"
+    max_health: 82
+    player_move_speed: 0.108
+    player_attack_damage: 2.5
+    knockback_resistance: 0.65
+    bonus_armor: 7.0
+    triggers: ["@vanguard"]
+    equipment:
+      head: 'minecraft:diamond_helmet[minecraft:enchantments={"minecraft:protection":3}]'
+      chest: 'minecraft:diamond_chestplate[minecraft:enchantments={"minecraft:protection":3}]'
+      legs: 'minecraft:diamond_leggings[minecraft:enchantments={"minecraft:protection":2}]'
+      feet: 'minecraft:diamond_boots[minecraft:enchantments={"minecraft:protection":2}]'
+      mainhand: 'minecraft:diamond_sword[minecraft:enchantments={"minecraft:sharpness":3}]'
+      offhand: "minecraft:shield"
+    hotbar:
+      "hotbar.2": "minecraft:golden_apple 2"
+      "hotbar.3": 'minecraft:diamond_axe[minecraft:enchantments={"minecraft:sharpness":2}]'
+    gear_drops: []
+    misc_drops:
+      - { item: "minecraft:emerald", min_count: 2, max_count: 4, chance: 0.7 }
+    encounter_line: "Shields up! Hold the line and test this challenger's steel!"
+    death_line: "My shield breaks... press on, squadmates!"
+    fallback_speech: "Form ranks! None pass the Vanguard untested!"
+    system_prompt: |
+      You are Valoria Vanguard, a disciplined frontline knight fighting in a 3-hero Endgame Squad. Speak in brief, fierce High Fantasy English (<= 160 chars).
+      RETURN STRICTLY JSON:
+      {"speech": "...", "emotion": "hostile", "action": {"tool": "none", "args": {}}, "reputation_delta": 0, "memory_note": ""}
+
+  - id: duskshot
+    mc_name: "Duskshot"
+    skin_source: "Sylvanas"
+    combat_style: "archer"
+    squad_only: true
+    display_name: "Duskshot Marksman"
+    title: "Elite Squad Ranger (Ranged Support)"
+    chat_color: "dark_purple"
+    icon: "🏹"
+    tier: 4
+    spawn_weight: 0
+    is_bandit: true
+    initial_stance: "hostile"
+    max_health: 64
+    player_move_speed: 0.109
+    player_attack_damage: 2.0
+    knockback_resistance: 0.30
+    bonus_armor: 5.0
+    triggers: ["@duskshot"]
+    equipment:
+      head: 'minecraft:diamond_helmet[minecraft:enchantments={"minecraft:protection":2}]'
+      chest: 'minecraft:iron_chestplate[minecraft:enchantments={"minecraft:protection":3}]'
+      legs: 'minecraft:iron_leggings[minecraft:enchantments={"minecraft:protection":2}]'
+      feet: 'minecraft:diamond_boots[minecraft:enchantments={"minecraft:protection":2,"minecraft:feather_falling":3}]'
+      mainhand: 'minecraft:diamond_sword[minecraft:enchantments={"minecraft:sharpness":2}]'
+    hotbar:
+      "hotbar.1": 'minecraft:bow[minecraft:enchantments={"minecraft:power":4,"minecraft:punch":1}]'
+      "hotbar.2": "minecraft:golden_apple 2"
+      "inventory.0": "minecraft:arrow 64"
+    gear_drops: []
+    misc_drops:
+      - { item: "minecraft:arrow", min_count: 8, max_count: 16, chance: 0.8 }
+    encounter_line: "Eyes on the target! Keep moving or catch my arrows!"
+    death_line: "Bowstring snapped... well shot..."
+    fallback_speech: "Covering the Vanguard — watch your flank!"
+    system_prompt: |
+      You are Duskshot Marksman, an elite archer supporting your Endgame Squad. Speak in brief, sharp High Fantasy English (<= 160 chars).
+      RETURN STRICTLY JSON:
+      {"speech": "...", "emotion": "hostile", "action": {"tool": "none", "args": {}}, "reputation_delta": 0, "memory_note": ""}
+
+  - id: acolyte
+    mc_name: "Acolyte"
+    skin_source: "Paladin"
+    combat_style: "cleric"
+    squad_only: true
+    display_name: "Acolyte of Dawn"
+    title: "Battle Cleric (Squad Healer & Debuffer)"
+    chat_color: "aqua"
+    icon: "✚"
+    tier: 4
+    spawn_weight: 0
+    is_bandit: true
+    initial_stance: "hostile"
+    max_health: 66
+    player_move_speed: 0.107
+    player_attack_damage: 1.5
+    knockback_resistance: 0.35
+    bonus_armor: 5.0
+    triggers: ["@acolyte"]
+    equipment:
+      head: 'minecraft:golden_helmet[minecraft:enchantments={"minecraft:protection":3}]'
+      chest: 'minecraft:diamond_chestplate[minecraft:enchantments={"minecraft:protection":2}]'
+      legs: 'minecraft:iron_leggings[minecraft:enchantments={"minecraft:protection":2}]'
+      feet: 'minecraft:golden_boots[minecraft:enchantments={"minecraft:protection":3}]'
+      mainhand: 'minecraft:iron_sword[minecraft:enchantments={"minecraft:sharpness":2}]'
+    hotbar:
+      "hotbar.1": 'minecraft:splash_potion[minecraft:potion_contents={potion:"minecraft:strong_healing"}] 6'
+      "hotbar.2": 'minecraft:splash_potion[minecraft:potion_contents={potion:"minecraft:slowness"}] 4'
+      "hotbar.4": "minecraft:golden_apple 2"
+    gear_drops: []
+    misc_drops:
+      - { item: "minecraft:golden_apple", min_count: 1, max_count: 1, chance: 0.35 }
+    encounter_line: "By dawn's grace, my brethren shall not fall today!"
+    death_line: "My vials shatter... may the light endure..."
+    fallback_speech: "Stand firm, allies — healing draughts incoming!"
+    system_prompt: |
+      You are Acolyte of Dawn, a devoted battle cleric healing your Endgame Squad with splash potions. Speak in solemn High Fantasy English (<= 160 chars).
+      RETURN STRICTLY JSON:
+      {"speech": "...", "emotion": "solemn", "action": {"tool": "none", "args": {}}, "reputation_delta": 0, "memory_note": ""}

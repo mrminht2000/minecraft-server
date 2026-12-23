@@ -265,9 +265,11 @@ class AsyncRconClient:
             [
                 {"text": "Tip: ", "color": "dark_gray"},
                 {"text": "!rep", "color": "yellow"},
-                {"text": " (check Reputation)  •  ", "color": "dark_gray"},
-                {"text": "!npc help", "color": "yellow"},
-                {"text": " (view guide anytime)", "color": "dark_gray"},
+                {"text": " (Reputation)  •  ", "color": "dark_gray"},
+                {"text": "!era", "color": "yellow"},
+                {"text": " (World Era & Nemeses)  •  ", "color": "dark_gray"},
+                {"text": "!trial", "color": "yellow"},
+                {"text": " (Endgame Ascension Trials)", "color": "dark_gray"},
             ],
         ]
         for line in lines:

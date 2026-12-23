@@ -85,6 +85,51 @@ class MemoryStore:
                 value_json TEXT NOT NULL,
                 updated_at REAL NOT NULL
             );
+
+            CREATE TABLE IF NOT EXISTS npc_tactics (
+                npc_id TEXT NOT NULL,
+                player TEXT NOT NULL,
+                adaptation_level INTEGER NOT NULL DEFAULT 0,
+                wins INTEGER NOT NULL DEFAULT 0,
+                losses INTEGER NOT NULL DEFAULT 0,
+                best_fitness REAL NOT NULL DEFAULT 0.0,
+                last_fitness REAL NOT NULL DEFAULT 0.0,
+                policy_json TEXT NOT NULL,
+                prev_policy_json TEXT,
+                lesson_note TEXT NOT NULL DEFAULT '',
+                custom_taunt TEXT NOT NULL DEFAULT '',
+                updated_at REAL NOT NULL,
+                PRIMARY KEY (npc_id, player)
+            );
+
+            CREATE TABLE IF NOT EXISTS nemesis_records (
+                npc_id TEXT NOT NULL,
+                player TEXT NOT NULL,
+                rank INTEGER NOT NULL DEFAULT 1,
+                kills_on_player INTEGER NOT NULL DEFAULT 1,
+                title_suffix TEXT NOT NULL,
+                active INTEGER NOT NULL DEFAULT 1,
+                updated_at REAL NOT NULL,
+                PRIMARY KEY (npc_id, player)
+            );
+
+            CREATE TABLE IF NOT EXISTS reflection_queue (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                npc_id TEXT NOT NULL,
+                npc_name TEXT NOT NULL,
+                player TEXT NOT NULL,
+                match_json TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'pending',
+                attempts INTEGER NOT NULL DEFAULT 0,
+                created_at REAL NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS ascension_records (
+                player TEXT PRIMARY KEY,
+                highest_tier INTEGER NOT NULL DEFAULT 0,
+                total_clears INTEGER NOT NULL DEFAULT 0,
+                last_clear_at REAL NOT NULL DEFAULT 0.0
+            );
             """
         )
         await self._db.commit()
@@ -316,3 +361,214 @@ class MemoryStore:
             (key, json.dumps(value, ensure_ascii=False), time.time()),
         )
         await self._db.commit()
+
+    # =========================================================================
+    # Self-Learning Combat Harness Tactics, Nemesis & Ascension Persistence
+    # =========================================================================
+    async def get_npc_tactics(self, npc_id: str, player: str) -> dict[str, Any] | None:
+        assert self._db is not None
+        async with self._db.execute(
+            "SELECT * FROM npc_tactics WHERE npc_id = ? AND player = ?",
+            (npc_id.lower(), player.lower()),
+        ) as cur:
+            row = await cur.fetchone()
+        if not row:
+            return None
+        d = dict(row)
+        d["policy"] = json.loads(d["policy_json"])
+        d["prev_policy"] = json.loads(d["prev_policy_json"]) if d.get("prev_policy_json") else None
+        return d
+
+    async def upsert_npc_tactics(
+        self,
+        npc_id: str,
+        player: str,
+        *,
+        adaptation_level: int,
+        wins: int,
+        losses: int,
+        best_fitness: float,
+        last_fitness: float,
+        policy: dict[str, Any],
+        prev_policy: dict[str, Any] | None,
+        lesson_note: str,
+        custom_taunt: str,
+    ) -> None:
+        assert self._db is not None
+        await self._db.execute(
+            """
+            INSERT INTO npc_tactics(
+                npc_id, player, adaptation_level, wins, losses,
+                best_fitness, last_fitness, policy_json, prev_policy_json,
+                lesson_note, custom_taunt, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(npc_id, player) DO UPDATE SET
+                adaptation_level = excluded.adaptation_level,
+                wins = excluded.wins,
+                losses = excluded.losses,
+                best_fitness = excluded.best_fitness,
+                last_fitness = excluded.last_fitness,
+                policy_json = excluded.policy_json,
+                prev_policy_json = excluded.prev_policy_json,
+                lesson_note = excluded.lesson_note,
+                custom_taunt = excluded.custom_taunt,
+                updated_at = excluded.updated_at
+            """,
+            (
+                npc_id.lower(),
+                player.lower(),
+                int(adaptation_level),
+                int(wins),
+                int(losses),
+                float(best_fitness),
+                float(last_fitness),
+                json.dumps(policy, ensure_ascii=False),
+                json.dumps(prev_policy, ensure_ascii=False) if prev_policy else None,
+                lesson_note[:280],
+                custom_taunt[:220],
+                time.time(),
+            ),
+        )
+        await self._db.commit()
+
+    async def update_tactics_reflection(self, npc_id: str, player: str, lesson_note: str, custom_taunt: str) -> None:
+        assert self._db is not None
+        await self._db.execute(
+            """
+            UPDATE npc_tactics
+            SET lesson_note = ?, custom_taunt = ?, updated_at = ?
+            WHERE npc_id = ? AND player = ?
+            """,
+            (lesson_note[:280], custom_taunt[:220], time.time(), npc_id.lower(), player.lower()),
+        )
+        await self._db.commit()
+
+    # --- Nemesis Records ---
+    async def promote_nemesis(self, npc_id: str, player: str) -> dict[str, Any]:
+        assert self._db is not None
+        existing = await self.get_nemesis(npc_id, player)
+        kills = (existing["kills_on_player"] + 1) if existing else 1
+        rank = min(3, kills)
+        titles = {
+            1: f"Bane of {player}",
+            2: f"Slayer of {player}",
+            3: f"Dread Nemesis of {player}",
+        }
+        suffix = titles[rank]
+        await self._db.execute(
+            """
+            INSERT INTO nemesis_records(npc_id, player, rank, kills_on_player, title_suffix, active, updated_at)
+            VALUES (?, ?, ?, ?, ?, 1, ?)
+            ON CONFLICT(npc_id, player) DO UPDATE SET
+                rank = excluded.rank,
+                kills_on_player = excluded.kills_on_player,
+                title_suffix = excluded.title_suffix,
+                active = 1,
+                updated_at = excluded.updated_at
+            """,
+            (npc_id.lower(), player.lower(), rank, kills, suffix, time.time()),
+        )
+        await self._db.commit()
+        return {"npc_id": npc_id.lower(), "player": player.lower(), "rank": rank, "kills_on_player": kills, "title_suffix": suffix, "active": 1}
+
+    async def get_nemesis(self, npc_id: str, player: str) -> dict[str, Any] | None:
+        assert self._db is not None
+        async with self._db.execute(
+            "SELECT * FROM nemesis_records WHERE npc_id = ? AND player = ? AND active = 1",
+            (npc_id.lower(), player.lower()),
+        ) as cur:
+            row = await cur.fetchone()
+        return dict(row) if row else None
+
+    async def get_active_nemeses_for_player(self, player: str) -> list[dict[str, Any]]:
+        assert self._db is not None
+        async with self._db.execute(
+            "SELECT * FROM nemesis_records WHERE player = ? AND active = 1 ORDER BY rank DESC, updated_at DESC",
+            (player.lower(),),
+        ) as cur:
+            rows = await cur.fetchall()
+        return [dict(r) for r in rows]
+
+    async def clear_nemesis(self, npc_id: str, player: str) -> dict[str, Any] | None:
+        assert self._db is not None
+        rec = await self.get_nemesis(npc_id, player)
+        if not rec:
+            return None
+        await self._db.execute(
+            "UPDATE nemesis_records SET active = 0, updated_at = ? WHERE npc_id = ? AND player = ?",
+            (time.time(), npc_id.lower(), player.lower()),
+        )
+        await self._db.commit()
+        return rec
+
+    # --- Deferred LLM Reflection Queue ---
+    async def enqueue_reflection(self, npc_id: str, npc_name: str, player: str, match_data: dict[str, Any]) -> None:
+        assert self._db is not None
+        await self._db.execute(
+            "INSERT INTO reflection_queue(npc_id, npc_name, player, match_json, status, attempts, created_at) VALUES (?, ?, ?, ?, 'pending', 0, ?)",
+            (npc_id.lower(), npc_name, player, json.dumps(match_data, ensure_ascii=False), time.time()),
+        )
+        # Keep queue bounded (max 20 latest pending jobs)
+        await self._db.execute(
+            """
+            DELETE FROM reflection_queue
+            WHERE status = 'pending' AND id NOT IN (
+                SELECT id FROM reflection_queue WHERE status = 'pending' ORDER BY id DESC LIMIT 20
+            )
+            """
+        )
+        await self._db.commit()
+
+    async def pop_next_reflection(self) -> dict[str, Any] | None:
+        assert self._db is not None
+        async with self._db.execute(
+            "SELECT * FROM reflection_queue WHERE status = 'pending' AND attempts < 3 ORDER BY id ASC LIMIT 1"
+        ) as cur:
+            row = await cur.fetchone()
+        if not row:
+            return None
+        d = dict(row)
+        d["match"] = json.loads(d["match_json"])
+        return d
+
+    async def mark_reflection_done(self, job_id: int) -> None:
+        assert self._db is not None
+        await self._db.execute("UPDATE reflection_queue SET status = 'done' WHERE id = ?", (job_id,))
+        await self._db.commit()
+
+    async def mark_reflection_attempt(self, job_id: int) -> None:
+        assert self._db is not None
+        await self._db.execute("UPDATE reflection_queue SET attempts = attempts + 1 WHERE id = ?", (job_id,))
+        await self._db.commit()
+
+    # --- Ascension Trial Records ---
+    async def get_ascension(self, player: str) -> dict[str, Any]:
+        assert self._db is not None
+        async with self._db.execute(
+            "SELECT * FROM ascension_records WHERE player = ?",
+            (player.lower(),),
+        ) as cur:
+            row = await cur.fetchone()
+        if not row:
+            return {"player": player.lower(), "highest_tier": 0, "total_clears": 0, "last_clear_at": 0.0}
+        return dict(row)
+
+    async def record_ascension_clear(self, player: str, tier: int) -> dict[str, Any]:
+        assert self._db is not None
+        cur_rec = await self.get_ascension(player)
+        new_high = max(int(cur_rec["highest_tier"]), int(tier))
+        new_total = int(cur_rec["total_clears"]) + 1
+        now = time.time()
+        await self._db.execute(
+            """
+            INSERT INTO ascension_records(player, highest_tier, total_clears, last_clear_at)
+            VALUES (?, ?, ?, ?)
+            ON CONFLICT(player) DO UPDATE SET
+                highest_tier = excluded.highest_tier,
+                total_clears = excluded.total_clears,
+                last_clear_at = excluded.last_clear_at
+            """,
+            (player.lower(), new_high, new_total, now),
+        )
+        await self._db.commit()
+        return {"player": player.lower(), "highest_tier": new_high, "total_clears": new_total, "last_clear_at": now}

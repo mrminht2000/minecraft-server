@@ -19,14 +19,20 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * 20 TPS human-like movement, scouting, and PvP combat controller for Carpet Fake Players.
- * Uses Carpet's EntityPlayerActionPack + native ServerPlayer actions so every animation
- * (walking, sprinting, strafing, jump-crits, shield raise, bow draw, golden apple eating)
- * renders identically to a real human player with ZERO client mods required.
+ * 20 TPS human-like movement, scouting, Squad Support, and Adaptive PvP Combat controller.
+ * Features:
+ * - Natural patrol & eye contact
+ * - Sprint + dynamic circle-strafe + Jump-Crits + W-Tap sprint reset
+ * - Active Shield blocking + real PvP Axe Shield-Break swap
+ * - Retreat & visible Golden Apple eating (adaptive HP threshold)
+ * - Predictive Bow archery + Anti-Pillar Bow switch
+ * - Predictive Ender Pearl gap-close / anti-pillar & Chorus Fruit dodge
+ * - Squad Battle Cleric throwing real Splash Potions to heal allies & debuff enemies
+ * - Live Combat Telemetry sampling for Self-Learning Harness
  */
 public final class HumanAiController {
 
-    private static final double MAX_AGGRO_RANGE = 38.0;
+    private static final double MAX_AGGRO_RANGE = 42.0;
     private static final double WARNING_RANGE = 22.0;
     private static final double PATROL_EYE_CONTACT_RANGE = 14.0;
     private static final double MELEE_REACH = 3.35;
@@ -34,7 +40,7 @@ public final class HumanAiController {
     private HumanAiController() {
     }
 
-    public static void tickBot(ServerPlayer bot, HumanAiState state, HumanAiManager manager) {
+    public static void tickBot(ServerPlayer bot, HumanAiState state, HumanAiManager manager, long serverTick) {
         if (!bot.isAlive() || bot.isRemoved() || bot.isSpectator()) {
             return;
         }
@@ -45,8 +51,6 @@ public final class HumanAiController {
         EntityPlayerActionPack pack = spi.getActionPack();
         state.tickAge++;
 
-        // Maintain healthy food level so sprint & natural movement never stall,
-        // without granting overpowered constant saturation regeneration.
         if (state.tickAge % 20 == 0) {
             if (bot.getFoodData().getFoodLevel() < 18) {
                 bot.getFoodData().setFoodLevel(18);
@@ -56,19 +60,20 @@ public final class HumanAiController {
             }
         }
 
-        // Decrement internal timers
+        // Decrement timers
         if (state.jumpCooldownTicks > 0) state.jumpCooldownTicks--;
         if (state.shieldCooldownTicks > 0) state.shieldCooldownTicks--;
         if (state.bowCooldownTicks > 0) state.bowCooldownTicks--;
+        if (state.pearlCooldownTicks > 0) state.pearlCooldownTicks--;
+        if (state.chorusCooldownTicks > 0) state.chorusCooldownTicks--;
+        if (state.potionCooldownTicks > 0) state.potionCooldownTicks--;
         if (state.wTapTicks > 0) state.wTapTicks--;
         if (state.crouchEmoteTicks > 0) state.crouchEmoteTicks--;
 
-        // Always swim upward when in water
         if (bot.isInWater()) {
             triggerJump(pack, state, 2);
         }
 
-        // Stuck detection
         Vec3 curPos = bot.position();
         if (curPos.distanceToSqr(state.lastPos) < 0.004) {
             state.stuckTicks++;
@@ -78,14 +83,14 @@ public final class HumanAiController {
         state.lastPos = curPos;
 
         switch (state.stance) {
-            case HOSTILE -> tickHostile(bot, pack, state, manager);
+            case HOSTILE -> tickHostile(bot, pack, state, manager, serverTick);
             case WARNING -> tickWarning(bot, pack, state, manager);
             case PATROL -> tickPatrol(bot, pack, state, manager);
         }
     }
 
     // =========================================================================
-    // 1. PATROL STANCE (Natural wandering, scouting pauses, polite eye contact)
+    // 1. PATROL STANCE
     // =========================================================================
     private static void tickPatrol(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, HumanAiManager manager) {
         stopActiveCombatItems(bot, pack, state);
@@ -94,19 +99,17 @@ public final class HumanAiController {
 
         ServerPlayer nearby = findNearestRealPlayer(bot, PATROL_EYE_CONTACT_RANGE, manager);
         if (nearby != null && bot.distanceTo(nearby) <= 5.0f) {
-            // Stand still and naturally look at the approaching player
             pack.setForward(0.0f);
             pack.setStrafing(0.0f);
             pack.setSprinting(false);
             smoothLookAt(bot, pack, state, nearby.getEyePosition(), 10.0f);
             return;
         }
-
         runNaturalWander(bot, pack, state, nearby);
     }
 
     // =========================================================================
-    // 2. WARNING STANCE (Bandit standoff: watches player, paces menacingly)
+    // 2. WARNING STANCE
     // =========================================================================
     private static void tickWarning(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, HumanAiManager manager) {
         stopActiveCombatItems(bot, pack, state);
@@ -122,7 +125,6 @@ public final class HumanAiController {
         double dist = bot.distanceTo(nearby);
         smoothLookAt(bot, pack, state, nearby.getEyePosition(), 14.0f);
 
-        // Occasional brief crouch/taunt while eyeing the traveler
         if (state.crouchEmoteTicks > 0) {
             pack.setSneaking(true);
         } else {
@@ -132,7 +134,6 @@ public final class HumanAiController {
             }
         }
 
-        // Maintain tense standoff distance (~6-8 blocks)
         if (dist > 8.5) {
             if (!isHazardAhead(bot, state.currentYaw)) {
                 pack.setForward(0.85f);
@@ -149,7 +150,6 @@ public final class HumanAiController {
             pack.setStrafing(state.strafeDir * 0.45f);
             pack.setSprinting(false);
         } else {
-            // Slow intimidating sidestep
             if (--state.strafeFlipTicks <= 0) {
                 state.strafeDir = -state.strafeDir;
                 state.strafeFlipTicks = 35 + ThreadLocalRandom.current().nextInt(45);
@@ -161,14 +161,19 @@ public final class HumanAiController {
     }
 
     // =========================================================================
-    // 3. HOSTILE STANCE (Human-like PvP: strafe, jump-crits, shield, gapple, bow)
+    // 3. HOSTILE STANCE (Adaptive PvP + Telemetry + Squad Support)
     // =========================================================================
-    private static void tickHostile(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, HumanAiManager manager) {
+    private static void tickHostile(
+            ServerPlayer bot,
+            EntityPlayerActionPack pack,
+            HumanAiState state,
+            HumanAiManager manager,
+            long serverTick
+    ) {
         pack.setSneaking(false);
 
         ServerPlayer target = resolveCombatTarget(bot, state, manager);
         if (target == null) {
-            // Target escaped or left dimension -> return to warning/patrol near current area
             stopActiveCombatItems(bot, pack, state);
             pack.setForward(0.0f);
             pack.setStrafing(0.0f);
@@ -179,7 +184,8 @@ public final class HumanAiController {
             return;
         }
 
-        // Estimate target velocity from tick-to-tick position delta (more reliable for real players than getDeltaMovement)
+        state.telemetry.markStart(serverTick);
+
         Vec3 targetPos = target.position();
         Vec3 targetVel = (state.lastTargetPos != null)
                 ? targetPos.subtract(state.lastTargetPos)
@@ -187,84 +193,227 @@ public final class HumanAiController {
         state.lastTargetPos = targetPos;
 
         double dist = bot.distanceTo(target);
+        double heightDiff = target.getY() - bot.getY();
         float hpRatio = bot.getHealth() / Math.max(1.0f, bot.getMaxHealth());
 
-        // --- Priority A: Retreat & visibly eat Golden Apple when low HP ---
-        if (state.isEatingGapple) {
-            tickEatGapple(bot, pack, state, target, dist);
+        // Sample telemetry every 5 ticks (4 Hz) for Self-Learning Harness
+        if (state.tickAge % 5 == 0) {
+            state.telemetry.sample(dist, heightDiff, target.isBlocking());
+        }
+
+        // --- Priority A: Continue or start eating Golden Apple / Chorus Fruit ---
+        if (state.isEatingGapple || state.isEatingChorus) {
+            tickEatConsumable(bot, pack, state, target, dist);
             return;
         }
-        if (hpRatio < 0.44f && state.gapplesUsed < state.style.maxGapples) {
+        int maxAllowedGapples = state.style.maxGapples + (state.policy.adaptationLevel >= 3 ? 1 : 0);
+        if (hpRatio < state.policy.gappleHpThreshold && state.gapplesUsed < maxAllowedGapples) {
             int appleSlot = findHotbarItem(bot, Items.GOLDEN_APPLE);
             if (appleSlot >= 0) {
-                startEatGapple(bot, pack, state, appleSlot);
-                tickEatGapple(bot, pack, state, target, dist);
+                startEatConsumable(bot, pack, state, appleSlot, false);
+                tickEatConsumable(bot, pack, state, target, dist);
+                return;
+            }
+        }
+        if (state.policy.useChorusDodge && hpRatio < 0.52f && dist < 4.2 && state.chorusCooldownTicks == 0) {
+            int chorusSlot = findHotbarItem(bot, Items.CHORUS_FRUIT);
+            if (chorusSlot >= 0) {
+                startEatConsumable(bot, pack, state, chorusSlot, true);
+                tickEatConsumable(bot, pack, state, target, dist);
                 return;
             }
         }
 
-        // --- Priority B: Active Shield Blocking ---
+        // --- Priority B: Squad Battle Cleric Support (Splash Potions!) ---
+        if (state.style.isCleric) {
+            if (tickClericSupport(bot, pack, state, target, dist, manager)) {
+                return;
+            }
+        }
+
+        // --- Priority C: Active Shield Blocking ---
         if (state.shieldTicks > 0) {
             tickShieldBlock(bot, pack, state, target, dist);
             return;
         }
-        if (state.style.usesShield
+        if ((state.style.usesShield || state.policy.adaptationLevel >= 2)
                 && state.shieldCooldownTicks == 0
                 && bot.getOffhandItem().is(Items.SHIELD)
                 && !bot.isUsingItem()) {
             boolean targetDrawingBow = target.isUsingItem()
                     && (target.getUseItem().is(Items.BOW) || target.getUseItem().is(Items.CROSSBOW))
-                    && dist <= 22.0;
+                    && dist <= 24.0;
             boolean meleeRecoveryBlock = dist <= 4.5
                     && bot.getAttackStrengthScale(0.5f) < 0.60f
-                    && ThreadLocalRandom.current().nextInt(14) == 0;
+                    && ThreadLocalRandom.current().nextInt(12) == 0;
             if (targetDrawingBow || meleeRecoveryBlock) {
-                startShieldBlock(bot, pack, state, targetDrawingBow ? 22 : 14);
+                startShieldBlock(bot, pack, state, targetDrawingBow ? 24 : 14);
                 tickShieldBlock(bot, pack, state, target, dist);
                 return;
             }
         }
 
-        // --- Priority C: Predictive Bow Archery (for Archers, or hybrid ranged if target kites far) ---
+        // --- Priority D: Predictive Ender Pearl Gap-Close / Anti-Pillar ---
+        if (state.policy.useEnderPearl
+                && state.pearlCooldownTicks == 0
+                && !bot.isUsingItem()
+                && ((dist >= 12.5 && dist <= 32.0) || (heightDiff >= 2.0 && dist <= 22.0))) {
+            int pearlSlot = findHotbarItem(bot, Items.ENDER_PEARL);
+            if (pearlSlot >= 0 && tryThrowEnderPearl(bot, pack, state, target, dist, heightDiff, pearlSlot)) {
+                return;
+            }
+        }
+
+        // --- Priority E: Predictive Bow Archery (Archers, Anti-Pillar Counter, or Hybrid Range) ---
         int bowSlot = findHotbarItem(bot, Items.BOW);
         boolean hasArrows = hasArrowInInventory(bot);
+        boolean enemyPillaring = state.policy.antiPillarBow && heightDiff >= 1.8 && dist <= 26.0;
         boolean useBowNow = bowSlot >= 0 && hasArrows && (
-                (state.style.prefersBow && dist >= 3.4)
-                        || (!state.style.prefersBow && dist >= 11.5 && dist <= 28.0)
+                enemyPillaring
+                        || (state.style.prefersBow && dist >= 3.4)
+                        || (!state.style.prefersBow && dist >= 12.0 && dist <= 28.0)
         );
         if (useBowNow) {
             tickBowCombat(bot, pack, state, target, targetVel, dist, bowSlot);
             return;
         } else if (state.bowDrawTicks > 0) {
-            // Cancel partial draw when switching back to melee
             if (bot.isUsingItem()) {
                 bot.stopUsingItem();
             }
             state.bowDrawTicks = 0;
         }
 
-        // --- Priority D: Human Melee PvP (Sprint + Circle-Strafe + Jump-Crits + W-Tap) ---
+        // --- Priority F: Human Melee PvP (Sprint + Circle-Strafe + Jump-Crits + Axe Shield-Break + W-Tap) ---
         tickMeleeCombat(bot, pack, state, target, dist);
     }
 
-    private static void startEatGapple(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, int appleSlot) {
+    // =========================================================================
+    // Squad Cleric Support (Throws Real Splash Potions at Allies & Enemies!)
+    // =========================================================================
+    private static boolean tickClericSupport(
+            ServerPlayer bot,
+            EntityPlayerActionPack pack,
+            HumanAiState state,
+            ServerPlayer enemy,
+            double enemyDist,
+            HumanAiManager manager
+    ) {
+        // 1. Check if any allied Fake Player in the same squad needs healing!
+        if (state.potionCooldownTicks == 0) {
+            int healPotSlot = findHotbarSplashPotion(bot, 1); // hotbar.1 = ally heal/regen splash potion
+            ServerPlayer injuredAlly = manager.findMostInjuredSquadmate(bot, state.policy.squadId, 16.0);
+            if (healPotSlot >= 0 && injuredAlly != null) {
+                Vec3 allyFeet = injuredAlly.position().add(0, 0.3, 0);
+                smoothLookAt(bot, pack, state, allyFeet, 30.0f);
+                bot.getInventory().setSelectedSlot(healPotSlot);
+                ItemStack pot = bot.getMainHandItem();
+                bot.gameMode.useItem(bot, bot.level(), pot, InteractionHand.MAIN_HAND);
+                bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+                state.potionCooldownTicks = 110; // 5.5s cooldown
+                return true;
+            }
+            // 2. Otherwise throw debuff splash potion (hotbar.2) at enemy if within 4.5-11 blocks
+            int debuffSlot = findHotbarSplashPotion(bot, 2);
+            if (debuffSlot >= 0 && enemyDist >= 4.0 && enemyDist <= 11.5 && bot.hasLineOfSight(enemy)) {
+                Vec3 aim = enemy.position().add(0, 0.9 + enemyDist * 0.08, 0);
+                smoothLookAt(bot, pack, state, aim, 30.0f);
+                bot.getInventory().setSelectedSlot(debuffSlot);
+                ItemStack pot = bot.getMainHandItem();
+                bot.gameMode.useItem(bot, bot.level(), pot, InteractionHand.MAIN_HAND);
+                bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+                state.potionCooldownTicks = 140; // 7s cooldown
+                return true;
+            }
+        }
+
+        // Position at mid-range support distance (8-13 blocks) if squadmates are alive
+        if (manager.hasAliveSquadmate(bot, state.policy.squadId)) {
+            smoothLookAt(bot, pack, state, enemy.getEyePosition(), 18.0f);
+            if (enemyDist < 7.5) {
+                pack.setForward(-0.85f);
+                pack.setStrafing(state.strafeDir * 0.75f);
+                pack.setSprinting(false);
+                return true;
+            } else if (enemyDist > 14.0) {
+                pack.setForward(0.9f);
+                pack.setStrafing(state.strafeDir * 0.3f);
+                pack.setSprinting(true);
+                tryObstacleJump(bot, pack, state, state.currentYaw);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static int findHotbarSplashPotion(ServerPlayer bot, int preferredSlot) {
+        ItemStack pref = bot.getInventory().getItem(preferredSlot);
+        if (!pref.isEmpty() && pref.is(Items.SPLASH_POTION)) {
+            return preferredSlot;
+        }
+        return -1;
+    }
+
+    // =========================================================================
+    // Predictive Ender Pearl Throw
+    // =========================================================================
+    private static boolean tryThrowEnderPearl(
+            ServerPlayer bot,
+            EntityPlayerActionPack pack,
+            HumanAiState state,
+            ServerPlayer target,
+            double dist,
+            double heightDiff,
+            int pearlSlot
+    ) {
+        ItemStack stack = bot.getInventory().getItem(pearlSlot);
+        if (stack.isEmpty() || bot.getCooldowns().isOnCooldown(stack)) {
+            return false;
+        }
+        // Ballistic elevation so pearl lands right at/above target
+        double arcBoost = Math.min(6.5, dist * 0.22 + Math.max(0.0, heightDiff) * 0.85);
+        Vec3 aimPoint = new Vec3(target.getX(), target.getY() + 1.2 + arcBoost, target.getZ());
+        Vec3 eyes = bot.getEyePosition();
+        double dx = aimPoint.x - eyes.x;
+        double dy = aimPoint.y - eyes.y;
+        double dz = aimPoint.z - eyes.z;
+        double horiz = Math.sqrt(dx * dx + dz * dz);
+        float yaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0);
+        float pitch = Math.clamp((float) (-Math.toDegrees(Math.atan2(dy, Math.max(0.001, horiz)))), -65.0f, 35.0f);
+
+        state.currentYaw = wrapDegrees(yaw);
+        state.currentPitch = pitch;
+        pack.look(state.currentYaw, state.currentPitch);
+        bot.setYHeadRot(state.currentYaw);
+
+        bot.getInventory().setSelectedSlot(pearlSlot);
+        bot.gameMode.useItem(bot, bot.level(), bot.getMainHandItem(), InteractionHand.MAIN_HAND);
+        bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+        state.pearlCooldownTicks = 240; // 12 seconds between pearls
+        selectPrimarySlot(bot, state.style.prefersBow);
+        return true;
+    }
+
+    // =========================================================================
+    // Consumables (Golden Apple & Chorus Fruit)
+    // =========================================================================
+    private static void startEatConsumable(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, int slot, boolean chorus) {
         if (bot.isUsingItem()) {
             bot.stopUsingItem();
         }
-        bot.getInventory().setSelectedSlot(appleSlot);
+        bot.getInventory().setSelectedSlot(slot);
         ItemStack stack = bot.getMainHandItem();
         bot.gameMode.useItem(bot, bot.level(), stack, InteractionHand.MAIN_HAND);
-        state.isEatingGapple = true;
+        state.isEatingGapple = !chorus;
+        state.isEatingChorus = chorus;
         state.eatingTicks = 0;
         state.bowDrawTicks = 0;
         state.shieldTicks = 0;
         pack.setSprinting(false);
     }
 
-    private static void tickEatGapple(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, ServerPlayer target, double dist) {
+    private static void tickEatConsumable(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, ServerPlayer target, double dist) {
         state.eatingTicks++;
 
-        // Turn ~135 degrees away from enemy and strafe-retreat while crunching the apple
         Vec3 away = bot.position().subtract(target.position());
         double awayYaw = Math.toDegrees(Math.atan2(away.z, away.x)) - 90.0 + (state.strafeDir * 28.0);
         smoothLookYawPitch(bot, pack, state, (float) awayYaw, 6.0f, 22.0f);
@@ -282,14 +431,18 @@ public final class HumanAiController {
         }
         pack.setSprinting(false);
 
-        // Vanilla eating finishes at ~32 ticks and clears isUsingItem()
         if (state.eatingTicks >= 36 || (state.eatingTicks >= 8 && !bot.isUsingItem())) {
             if (bot.isUsingItem()) {
                 bot.stopUsingItem();
             }
+            if (state.isEatingGapple) {
+                state.gapplesUsed++;
+            } else if (state.isEatingChorus) {
+                state.chorusCooldownTicks = 220;
+            }
             state.isEatingGapple = false;
+            state.isEatingChorus = false;
             state.eatingTicks = 0;
-            state.gapplesUsed++;
             selectPrimarySlot(bot, state.style.prefersBow);
         }
     }
@@ -316,7 +469,7 @@ public final class HumanAiController {
                 bot.stopUsingItem();
             }
             state.shieldTicks = 0;
-            state.shieldCooldownTicks = 45 + ThreadLocalRandom.current().nextInt(30);
+            state.shieldCooldownTicks = 42 + ThreadLocalRandom.current().nextInt(28);
         }
     }
 
@@ -333,14 +486,12 @@ public final class HumanAiController {
             bot.getInventory().setSelectedSlot(bowSlot);
         }
 
-        // Flip strafe direction organically so archer isn't predictable
         if (--state.strafeFlipTicks <= 0) {
             state.strafeDir = -state.strafeDir;
-            state.strafeFlipTicks = state.style.minStrafeFlipTicks
-                    + ThreadLocalRandom.current().nextInt(state.style.maxStrafeFlipTicks - state.style.minStrafeFlipTicks + 1);
+            state.strafeFlipTicks = Math.max(10, state.policy.strafeFlipTicks - 4)
+                    + ThreadLocalRandom.current().nextInt(12);
         }
 
-        // Predictive aim: lead moving target + compensate for vanilla arrow gravity (0.05 b/tick^2)
         double flightTicks = Math.min(28.0, dist / 2.85);
         double gravityDrop = 0.024 * flightTicks * flightTicks;
         Vec3 aimPoint = new Vec3(
@@ -350,16 +501,10 @@ public final class HumanAiController {
         );
         smoothLookAt(bot, pack, state, aimPoint, state.style.combatTurnSpeedDeg);
 
-        // Kiting footwork while drawing/firing
         boolean drawing = bot.isUsingItem();
         if (dist < 7.5) {
-            // Backpedal & strafe to keep optimal range
             float retreatYaw = wrapDegrees(state.currentYaw + 180.0f);
-            if (!isHazardAhead(bot, retreatYaw)) {
-                pack.setForward(-0.95f);
-            } else {
-                pack.setForward(0.0f);
-            }
+            pack.setForward(!isHazardAhead(bot, retreatYaw) ? -0.95f : 0.0f);
             pack.setStrafing(state.strafeDir * 0.85f);
             pack.setSprinting(false);
             if (!drawing && dist < 5.0 && bot.onGround() && state.jumpCooldownTicks == 0) {
@@ -376,20 +521,18 @@ public final class HumanAiController {
             }
             pack.setStrafing(state.strafeDir * 0.35f);
         } else {
-            // Ideal archer sweet spot (7.5 - 18 blocks): pure lateral strafing!
             pack.setForward(0.0f);
             pack.setStrafing(state.strafeDir * 0.85f);
             pack.setSprinting(false);
         }
 
-        // Draw & release bow
         if (!drawing) {
             if (state.bowCooldownTicks == 0 && bot.hasLineOfSight(target)) {
                 ItemStack bow = bot.getMainHandItem();
                 if (bow.is(Items.BOW)) {
                     bot.gameMode.useItem(bot, bot.level(), bow, InteractionHand.MAIN_HAND);
                     state.bowDrawTicks = 1;
-                    state.bowTargetDrawTicks = 18 + ThreadLocalRandom.current().nextInt(6);
+                    state.bowTargetDrawTicks = 18 + ThreadLocalRandom.current().nextInt(5);
                 }
             }
         } else {
@@ -398,7 +541,7 @@ public final class HumanAiController {
                 if (bot.hasLineOfSight(target)) {
                     bot.releaseUsingItem();
                     state.bowDrawTicks = 0;
-                    state.bowCooldownTicks = 6 + ThreadLocalRandom.current().nextInt(7);
+                    state.bowCooldownTicks = 6 + ThreadLocalRandom.current().nextInt(6);
                 } else if (state.bowDrawTicks > 45) {
                     bot.stopUsingItem();
                     state.bowDrawTicks = 0;
@@ -414,79 +557,81 @@ public final class HumanAiController {
             ServerPlayer target,
             double dist
     ) {
-        selectPrimarySlot(bot, false);
-
-        // Periodic strafe direction flip
-        if (--state.strafeFlipTicks <= 0) {
-            state.strafeDir = -state.strafeDir;
-            state.strafeFlipTicks = state.style.minStrafeFlipTicks
-                    + ThreadLocalRandom.current().nextInt(state.style.maxStrafeFlipTicks - state.style.minStrafeFlipTicks + 1);
+        // Real PvP Axe Shield-Break counter!
+        int axeSlot = (state.policy.axeShieldBreak && target.isBlocking() && dist <= 4.6)
+                ? findHotbarAxe(bot)
+                : -1;
+        if (axeSlot >= 0) {
+            if (bot.getInventory().getSelectedSlot() != axeSlot) {
+                bot.getInventory().setSelectedSlot(axeSlot);
+            }
+        } else {
+            selectPrimarySlot(bot, false);
         }
 
-        // Aim at target's upper chest/head
+        if (--state.strafeFlipTicks <= 0) {
+            state.strafeDir = -state.strafeDir;
+            state.strafeFlipTicks = Math.max(10, state.policy.strafeFlipTicks - 5)
+                    + ThreadLocalRandom.current().nextInt(12);
+        }
+
         Vec3 aimPoint = new Vec3(target.getX(), target.getY() + target.getBbHeight() * 0.72, target.getZ());
         smoothLookAt(bot, pack, state, aimPoint, state.style.combatTurnSpeedDeg);
 
-        // W-Tap sprint reset right after a melee hit for authentic PvP knockback
         if (state.wTapTicks > 0) {
             pack.setSprinting(false);
             pack.setForward(0.0f);
             pack.setStrafing(state.strafeDir * 0.75f);
         } else if (dist > 4.2) {
-            // Aggressive sprint chase with slight organic weave
             if (!isHazardAhead(bot, state.currentYaw)) {
                 pack.setForward(1.0f);
-                pack.setStrafing(state.strafeDir * 0.30f);
+                // Higher adaptation adds tighter zig-zag weave when closing on archers!
+                float weave = state.policy.adaptationLevel >= 2 ? 0.45f : 0.30f;
+                pack.setStrafing(state.strafeDir * weave);
                 pack.setSprinting(true);
                 tryObstacleJump(bot, pack, state, state.currentYaw);
-                // Sprint-jump on flat terrain to close gaps faster like a real PvP player
                 if (dist > 6.5 && bot.onGround() && state.jumpCooldownTicks == 0 && ThreadLocalRandom.current().nextInt(12) == 0) {
                     triggerJump(pack, state, 14);
                 }
             } else {
-                // Sidestep around lava/cliff/wall
                 pack.setForward(0.15f);
                 pack.setStrafing(state.strafeDir * 1.0f);
                 pack.setSprinting(false);
                 state.strafeFlipTicks = Math.max(state.strafeFlipTicks, 15);
             }
         } else if (dist >= 2.0) {
-            // Classic Minecraft PvP circle-strafe range!
             pack.setForward(0.75f);
             pack.setStrafing(state.strafeDir * 0.95f);
             pack.setSprinting(true);
             tryObstacleJump(bot, pack, state, state.currentYaw);
 
-            // Jump-Crit setup!
             float cd = bot.getAttackStrengthScale(0.5f);
             if (bot.onGround()
                     && state.jumpCooldownTicks == 0
                     && cd >= 0.72f
                     && dist <= 4.0
-                    && ThreadLocalRandom.current().nextFloat() < state.style.critJumpChance) {
-                triggerJump(pack, state, 16);
+                    && ThreadLocalRandom.current().nextFloat() < state.policy.critJumpChance) {
+                triggerJump(pack, state, 15);
             }
         } else {
-            // Too close (< 2.0 blocks): backstep slightly while strafing so hitboxes stay clean
             pack.setForward(-0.35f);
             pack.setStrafing(state.strafeDir * 1.0f);
             pack.setSprinting(false);
         }
 
-        // Anti-stuck hop during chase
         if (state.stuckTicks >= 16 && bot.onGround() && state.jumpCooldownTicks == 0) {
             triggerJump(pack, state, 12);
             state.strafeDir = -state.strafeDir;
             state.stuckTicks = 0;
         }
 
-        // Execute melee strike with real cooldown & falling-crit timing
         if (dist <= MELEE_REACH && bot.hasLineOfSight(target)) {
             float cd = bot.getAttackStrengthScale(0.5f);
             boolean fallingCrit = !bot.onGround() && bot.getDeltaMovement().y < -0.04;
-            // If we just jumped upward for a crit, wait a few ticks until descending unless cooldown is maxed and we're close to landing
             boolean risingForCrit = !bot.onGround() && bot.getDeltaMovement().y > 0.08 && dist < 3.0;
-            if (cd >= 0.92f && (fallingCrit || !risingForCrit)) {
+            // For Axe Shield-Break, swing immediately as soon as cooldown >= 0.75!
+            float minCd = (axeSlot >= 0) ? 0.75f : 0.92f;
+            if (cd >= minCd && (axeSlot >= 0 || fallingCrit || !risingForCrit)) {
                 bot.attack(target);
                 bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
                 bot.resetAttackStrengthTicker();
@@ -497,7 +642,7 @@ public final class HumanAiController {
     }
 
     // =========================================================================
-    // Natural Patrol / Wander Sub-Routine
+    // Natural Patrol / Wander
     // =========================================================================
     private static void runNaturalWander(
             ServerPlayer bot,
@@ -514,7 +659,6 @@ public final class HumanAiController {
             if (glanceTarget != null) {
                 smoothLookAt(bot, pack, state, glanceTarget.getEyePosition(), 8.0f);
             } else {
-                // Organic scouting head glances left/right while pausing
                 if (--state.idleLookTimer <= 0) {
                     state.idleLookYawOffset = (ThreadLocalRandom.current().nextFloat() - 0.5f) * 110.0f;
                     state.idleLookPitch = (ThreadLocalRandom.current().nextFloat() - 0.5f) * 18.0f;
@@ -526,7 +670,6 @@ public final class HumanAiController {
             return;
         }
 
-        // Pick a fresh waypoint around homePos
         if (state.waypoint == null || state.waypointTimeoutTicks <= 0 || state.stuckTicks >= 24) {
             state.waypoint = pickSafeWaypoint(bot, state.homePos);
             state.waypointTimeoutTicks = 180 + ThreadLocalRandom.current().nextInt(140);
@@ -541,7 +684,7 @@ public final class HumanAiController {
 
         if (horizDist < 1.8) {
             state.waypoint = null;
-            state.pauseTicks = 40 + ThreadLocalRandom.current().nextInt(70); // 2.0 - 5.5s natural pause
+            state.pauseTicks = 40 + ThreadLocalRandom.current().nextInt(70);
             pack.setForward(0.0f);
             pack.setStrafing(0.0f);
             pack.setSprinting(false);
@@ -561,7 +704,6 @@ public final class HumanAiController {
         smoothLookYawPitch(bot, pack, state, desiredYaw, 0.0f, 11.0f);
         pack.setForward(0.88f);
         pack.setStrafing(0.0f);
-        // Occasional short natural jog if far from waypoint
         pack.setSprinting(horizDist > 12.0 && state.tickAge % 120 < 45);
         tryObstacleJump(bot, pack, state, state.currentYaw);
     }
@@ -583,7 +725,7 @@ public final class HumanAiController {
     }
 
     // =========================================================================
-    // Terrain & Hazard Awareness (1-block auto-jump, cliff/lava/wall avoidance)
+    // Terrain & Hazard Awareness
     // =========================================================================
     private static void tryObstacleJump(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, float yawDeg) {
         if (!bot.onGround() || state.jumpCooldownTicks > 0) {
@@ -613,18 +755,13 @@ public final class HumanAiController {
         double tz = bot.getZ() + fz * 1.25;
         BlockPos aheadFeet = BlockPos.containing(tx, bot.getY() + 0.1, tz);
 
-        // Dangerous block at feet or directly below
         if (isDangerousBlock(level.getBlockState(aheadFeet))
                 || isDangerousBlock(level.getBlockState(aheadFeet.below()))) {
             return true;
         }
-
-        // Solid 2-block wall right in front
         if (blocksMovement(level, aheadFeet) && blocksMovement(level, aheadFeet.above())) {
             return true;
         }
-
-        // Steep cliff drop (> 3 blocks of pure air/lava below)
         boolean foundFloor = false;
         for (int dy = 1; dy <= 4; dy++) {
             BlockPos checkPos = aheadFeet.below(dy);
@@ -663,7 +800,7 @@ public final class HumanAiController {
     }
 
     // =========================================================================
-    // Smooth Human Rotation & Inventory Helpers
+    // Rotation & Inventory Helpers
     // =========================================================================
     private static void smoothLookAt(
             ServerPlayer bot,
@@ -712,6 +849,7 @@ public final class HumanAiController {
             bot.stopUsingItem();
         }
         state.isEatingGapple = false;
+        state.isEatingChorus = false;
         state.eatingTicks = 0;
         state.shieldTicks = 0;
         state.bowDrawTicks = 0;
@@ -730,10 +868,32 @@ public final class HumanAiController {
         }
     }
 
+    public static int countHotbarItem(ServerPlayer bot, Item item) {
+        int total = 0;
+        for (int i = 0; i < 9; i++) {
+            ItemStack st = bot.getInventory().getItem(i);
+            if (!st.isEmpty() && st.is(item)) {
+                total += st.getCount();
+            }
+        }
+        return total;
+    }
+
     private static int findHotbarItem(ServerPlayer bot, Item item) {
         for (int i = 0; i < 9; i++) {
             ItemStack st = bot.getInventory().getItem(i);
             if (!st.isEmpty() && st.is(item)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private static int findHotbarAxe(ServerPlayer bot) {
+        for (int i = 0; i < 9; i++) {
+            ItemStack st = bot.getInventory().getItem(i);
+            if (!st.isEmpty() && (st.is(Items.NETHERITE_AXE) || st.is(Items.DIAMOND_AXE)
+                    || st.is(Items.IRON_AXE) || st.is(Items.GOLDEN_AXE) || st.is(Items.STONE_AXE))) {
                 return i;
             }
         }
@@ -750,9 +910,6 @@ public final class HumanAiController {
         return false;
     }
 
-    // =========================================================================
-    // Target Resolution (Always ignores other Fake Players & Creative/Spectator)
-    // =========================================================================
     private static ServerPlayer resolveCombatTarget(ServerPlayer bot, HumanAiState state, HumanAiManager manager) {
         ServerLevel level = bot.level();
         if (state.targetUuid != null) {

@@ -22,6 +22,15 @@ from typing import Any
 
 import yaml
 
+from .combat_harness import (
+    ERA_LABELS,
+    advance_world_era,
+    build_adaptive_loadout,
+    default_policy_for_style,
+    drain_one_reflection,
+    inspect_player_gear,
+    process_match_report,
+)
 from .config import Settings
 from .fallback_engine import FallbackContext, fallback_decide
 from .guardrails import GuardedActionExecutor, sanitize_player
@@ -30,6 +39,8 @@ from .log_watcher import LogEvent
 from .loot_and_combat import (
     apply_combat_stats,
     get_entity_health,
+    grant_ascension_rewards,
+    grant_nemesis_revenge_bonus,
     roll_loot_drops,
     run_tactical_combat_tick,
     trigger_merchant_retaliation,
@@ -61,8 +72,24 @@ class ActiveRoamingNpc:
     z: float
     last_health: float = 40.0
     is_fake_player: bool = True
+    adaptation_level: int = 0
+    nemesis_rank: int = 0
+    nemesis_suffix: str = ""
+    custom_taunt: str = ""
+    squad_id: str = ""
+    trial_id: str = ""
     warned_players: set[str] = field(default_factory=set)
     combat_state: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class ActiveAscensionTrial:
+    trial_id: str
+    player: str
+    tier: int
+    dimension: str
+    remaining_npc_ids: set[str]
+    started_at: float
 
 
 @dataclass
@@ -115,6 +142,7 @@ class WorldDirector:
         self.god_summoner: str | None = None
         self.active_roaming: dict[str, ActiveRoamingNpc] = {}
         self.active_roles: dict[str, ActiveRoleNpc] = {}
+        self.active_trials: dict[str, ActiveAscensionTrial] = {}
         self.last_roaming_spawn: float = 0.0
         self.last_special_spawn: float = 0.0
         self.first_player_seen_at: float = 0.0
@@ -156,6 +184,13 @@ class WorldDirector:
             if active.mc_name.lower() == low:
                 return active
         return None
+
+    def _find_roaming_cfg_by_bot(self, bot_name: str) -> tuple[str | None, dict[str, Any] | None]:
+        low = bot_name.lower()
+        for nid, cfg in self.roaming_cfgs.items():
+            if str(cfg.get("mc_name", nid)).lower() == low:
+                return nid, cfg
+        return None, None
 
     async def _despawn_roaming(self, active: ActiveRoamingNpc) -> None:
         if active.is_fake_player:
@@ -257,7 +292,22 @@ class WorldDirector:
             sx = int(px + math.cos(angle) * dist)
             sz = int(pz + math.sin(angle) * dist)
 
-            if dim == "minecraft:the_nether":
+            if dim == "minecraft:the_end":
+                await self.rcon.command(
+                    f"execute in {dim} run spreadplayers {sx} {sz} 2 6 false @e[tag={tag},limit=1]"
+                )
+                check_cmd = (
+                    f"execute in {dim} at @e[tag={tag},limit=1] "
+                    f"if block ~ ~-1 ~ minecraft:end_stone "
+                    f"if block ~ ~1 ~ minecraft:air "
+                    f"if block ~ ~2 ~ minecraft:air "
+                    f"if block ~1 ~1 ~ minecraft:air "
+                    f"if block ~-1 ~1 ~ minecraft:air "
+                    f"if block ~ ~1 ~1 minecraft:air "
+                    f"if block ~ ~1 ~-1 minecraft:air "
+                    f"run data get entity @e[tag={tag},limit=1] Pos"
+                )
+            elif dim == "minecraft:the_nether":
                 ceiling = min(116, max(36, int(py) + 10))
                 await self.rcon.command(
                     f"execute in {dim} run spreadplayers {sx} {sz} 2 6 under {ceiling} false @e[tag={tag},limit=1]"
@@ -310,6 +360,8 @@ class WorldDirector:
                 continue
             if dim == "minecraft:the_nether" and not (32.0 <= y <= 116.0):
                 continue
+            if dim == "minecraft:the_end" and y < 45.0:
+                continue
             return (x, y, z)
 
         return None
@@ -339,6 +391,57 @@ class WorldDirector:
                 self.active_roaming.pop(active.npc_id, None)
                 killer = ev.player if (ev.player and ev.player != "unknown") else None
                 await self._drop_roaming_loot(active, killer)
+            return
+
+        if ev.kind == "match_report":
+            try:
+                report = json.loads(ev.text)
+                bot_name = str(report.get("bot", ""))
+                npc_id, cfg = self._find_roaming_cfg_by_bot(bot_name)
+                if npc_id and cfg and cfg.get("is_bandit", True):
+                    res = await process_match_report(
+                        self.memory, npc_id, cfg["display_name"], str(cfg.get("combat_style", "swordsman")), report
+                    )
+                    player = str(report.get("player", ""))
+                    if player and player != "unknown" and not report.get("won"):
+                        await self.rcon.system_notice(
+                            player,
+                            f"{cfg['display_name']} studied your fighting style (Adaptation Lv.{res['adaptation_level']}) — expect counter-tactics next time!",
+                            "yellow",
+                        )
+            except Exception as exc:  # noqa: BLE001
+                log.debug("match_report parse error: %s", exc)
+            return
+
+        if ev.kind == "npc_victory":
+            bot_name = ev.text
+            victim = ev.player
+            npc_id, cfg = self._find_roaming_cfg_by_bot(bot_name)
+            if npc_id and cfg and victim and victim != "unknown":
+                nem = await self.memory.promote_nemesis(npc_id, victim)
+                await self.memory.log_world_event(
+                    "nemesis_promoted",
+                    f"{cfg['display_name']} slew {victim} and rose as '{nem['title_suffix']}' (Nemesis Rank {nem['rank']})!",
+                    victim,
+                )
+                active = self._find_active_roaming_by_bot(bot_name)
+                origin = active.mc_name if active else victim
+                await self.rcon.npc_say(
+                    victim,
+                    f"{cfg['display_name']}, {nem['title_suffix']}",
+                    f"Nemesis Rank {nem['rank']}",
+                    cfg["chat_color"],
+                    f"Fall before me, {victim}! I claim the title '{nem['title_suffix']}' — come find me when your blade grows sharper!",
+                    cfg["icon"],
+                    to_player=victim,
+                    origin=origin,
+                    radius=36,
+                    bubble_host=active.mc_name if active else None,
+                )
+                # If victim died during an active Ascension Trial, end the trial cleanly
+                for tid, tr in list(self.active_trials.items()):
+                    if tr.player.lower() == victim.lower():
+                        await self._cancel_trial(tid, f"Ascension Trial {tr.tier} failed — {victim} fell in battle!")
             return
 
         if ev.player.lower() in self._managed_bot_names:
@@ -390,6 +493,16 @@ class WorldDirector:
                 f"Valoria Reputation for {player}: {score} ({rank}) | Unclaimed bounties: {bounties}",
                 "aqua",
             )
+            return
+        if lower in {"!era", "!nemesis", "!status"}:
+            await self._send_progression_status(player)
+            return
+        if lower == "!trial" or lower.startswith("!trial "):
+            parts = lower.split()
+            req_tier: int | None = None
+            if len(parts) >= 2 and parts[1].isdigit():
+                req_tier = max(1, min(5, int(parts[1])))
+            await self.start_ascension_trial(player, requested_tier=req_tier)
             return
 
         # Per-player chat cooldown for LLM calls
@@ -461,7 +574,7 @@ class WorldDirector:
         # ---------------------------------------------------------------------
         # 4. Natural Proximity Chat (NO `@` or `!` needed when standing <= 12 blocks!)
         # ---------------------------------------------------------------------
-        if lower.startswith("!") or dim not in {"minecraft:overworld", "minecraft:the_nether"}:
+        if lower.startswith("!") or dim not in {"minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"}:
             return
 
         for npc_id, cfg in self.role_cfgs.items():
@@ -492,7 +605,7 @@ class WorldDirector:
     async def _find_closest_local_npc(
         self, player_pos: tuple[float, float, float], dim: str, max_dist: float
     ) -> tuple[str, str] | None:
-        if dim not in {"minecraft:overworld", "minecraft:the_nether"}:
+        if dim not in {"minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"}:
             return None
         best: tuple[str, str] | None = None
         best_dist = max_dist
@@ -634,20 +747,44 @@ class WorldDirector:
             await self.dismiss_god(silent=False)
 
     # =========================================================================
-    # 2. ROAMING NPCs: Human-Body Carpet Fake Players + 20 TPS mc1-human-ai PvP
+    # 2. ROAMING NPCs: Adaptive Gear Scaling, Self-Learning Harness, Nemesis & The End
     # =========================================================================
     async def spawn_roaming_near_player(self, player: str, forced_id: str | None = None) -> None:
         pos = await self.get_player_pos(player)
         if not pos:
             return
         px, py, pz, dim = pos
-        if dim not in {"minecraft:overworld", "minecraft:the_nether"}:
+        if dim not in {"minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"}:
+            return
+
+        # Inspect player's live gear & advance World Era cleanly
+        gear = await inspect_player_gear(self.rcon, player)
+        asc_rec = await self.memory.get_ascension(player)
+        era, newly_unlocked = await advance_world_era(self.memory, gear, dim, int(asc_rec["total_clears"]))
+        if newly_unlocked:
+            era_label = ERA_LABELS.get(era, era)
+            await self.memory.log_world_event("era_unlocked", f"{player} ushered Valoria into {era_label}!", player)
+            await self.rcon.system_notice("@a", f"Valoria has entered {era_label}! Stronger foes and trials await.", "gold")
+
+        # Natural Era IV Endgame Raiding Party (when >= 2 players are online in Overworld)
+        if (
+            not forced_id
+            and era == "ascendant"
+            and dim == "minecraft:overworld"
+            and len(self.online_players) >= 2
+            and not self.active_roaming
+            and py >= 52.0
+            and random.random() < 0.25
+        ):
+            await self._spawn_endgame_raiding_squad(player, dim, (px, py, pz), gear)
             return
 
         candidates = [
             cfg
             for nid, cfg in self.roaming_cfgs.items()
-            if nid not in self.active_roaming and cfg.get("dimension", "minecraft:overworld") == dim
+            if nid not in self.active_roaming
+            and not cfg.get("squad_only", False)
+            and cfg.get("dimension", "minecraft:overworld") == dim
         ]
         if not candidates:
             return
@@ -656,24 +793,64 @@ class WorldDirector:
             cfg = self.roaming_cfgs[forced_id]
             dim = cfg.get("dimension", dim)
         else:
-            weights = [c["spawn_weight"] for c in candidates]
-            cfg = random.choices(candidates, weights=weights, k=1)[0]
+            # Nemesis Hunt Priority: 60% chance an active Nemesis in this dimension hunts the player!
+            nemeses = await self.memory.get_active_nemeses_for_player(player)
+            nem_match = next(
+                (c for c in candidates if any(n["npc_id"] == c["id"] for n in nemeses)),
+                None,
+            )
+            if nem_match and random.random() < 0.60:
+                cfg = nem_match
+            else:
+                weights = [c["spawn_weight"] for c in candidates]
+                cfg = random.choices(candidates, weights=weights, k=1)[0]
 
-        # Skip Overworld surface spawning if player is deep underground mining (y < 52)
         if dim == "minecraft:overworld" and py < 52.0 and not forced_id:
             return
 
-        min_d = 26 if dim == "minecraft:the_nether" else self.settings.roaming_min_dist
-        max_d = 48 if dim == "minecraft:the_nether" else self.settings.roaming_max_dist
+        min_d = 22 if dim in {"minecraft:the_nether", "minecraft:the_end"} else self.settings.roaming_min_dist
+        max_d = 44 if dim in {"minecraft:the_nether", "minecraft:the_end"} else self.settings.roaming_max_dist
+        await self._spawn_adaptive_fake_player(
+            player=player,
+            cfg=cfg,
+            dim=dim,
+            anchor=(px, py, pz),
+            min_d=min_d,
+            max_d=max_d,
+            gear=gear,
+            forced_stance=None,
+            squad_id="",
+            trial_id="",
+            ascension_tier=0,
+        )
+
+    async def _spawn_adaptive_fake_player(
+        self,
+        *,
+        player: str,
+        cfg: dict[str, Any],
+        dim: str,
+        anchor: tuple[float, float, float],
+        min_d: float,
+        max_d: float,
+        gear: Any,
+        forced_stance: str | None = None,
+        squad_id: str = "",
+        trial_id: str = "",
+        ascension_tier: int = 0,
+    ) -> ActiveRoamingNpc | None:
+        px, py, pz = anchor
         sx, sz = int(px), int(pz)
         sy = int(min(114, max(36, py + 1))) if dim == "minecraft:the_nether" else int(max(64, py + 2))
+        if dim == "minecraft:the_end":
+            sy = int(max(50, py + 2))
 
         npc_id = cfg["id"]
         mc_name = str(cfg.get("mc_name", npc_id.capitalize()))
         tag = f"mc1_npc_{npc_id}"
         probe_tag = "mc1_probe"
 
-        # Step 1: Use an invisible minecraft:marker probe to locate guaranteed clean open ground
+        # Step 1: Invisible marker probe finds guaranteed clean open ground (never void/trees/lava/caves)
         await self.rcon.command(f"kill @e[tag={probe_tag}]")
         await self.rcon.command(
             f'execute in {dim} run summon minecraft:marker {sx} {sy} {sz} {{Tags:["{probe_tag}"]}}'
@@ -682,11 +859,34 @@ class WorldDirector:
         await self.rcon.command(f"kill @e[tag={probe_tag}]")
         if not epos:
             log.info("Skipped spawning roaming NPC '%s' (no clean open ground near %s)", npc_id, player)
-            return
+            return None
 
         ex, ey, ez = epos
 
-        # Step 2: Spawn real human-body Carpet Fake Player directly on open ground
+        # Step 2: Load learned Combat Harness policy + Nemesis rank for (npc_id, player)
+        tactics_rec = await self.memory.get_npc_tactics(npc_id, player)
+        nem_rec = await self.memory.get_nemesis(npc_id, player)
+        combat_style = str(cfg.get("combat_style", "swordsman"))
+        policy = tactics_rec["policy"] if tactics_rec else default_policy_for_style(combat_style)
+        adapt_lvl = int(tactics_rec["adaptation_level"]) if tactics_rec else 0
+        if ascension_tier > 0:
+            adapt_lvl = max(adapt_lvl, min(5, ascension_tier))
+            if ascension_tier >= 2:
+                policy = dict(policy)
+                policy["axe_shield_break"] = True
+            if ascension_tier >= 3:
+                policy = dict(policy)
+                policy["use_ender_pearl"] = True
+                policy["anti_pillar_bow"] = True
+        nem_rank = int(nem_rec["rank"]) if nem_rec else 0
+        nem_suffix = str(nem_rec["title_suffix"]) if nem_rec else ""
+        custom_taunt = str(tactics_rec["custom_taunt"]) if (tactics_rec and tactics_rec.get("custom_taunt")) else ""
+
+        eq, hotbar, scaled_stats = build_adaptive_loadout(
+            cfg, gear, policy, adaptation_level=adapt_lvl, nemesis_rank=nem_rank, ascension_tier=ascension_tier
+        )
+
+        # Step 3: Spawn Carpet Fake Player in Survival mode + Skin + Adaptive Loadout
         await self.rcon.command(f"humanai detach {mc_name}")
         await self.rcon.command(f"player {mc_name} kill")
         await asyncio.sleep(0.15)
@@ -695,28 +895,41 @@ class WorldDirector:
         )
         await asyncio.sleep(0.35)
 
-        # Apply fantasy skin, equipment, hotbar items (bow/golden apples/arrows), and tier stats
         skin_source = cfg.get("skin_source", mc_name)
         await self.rcon.command(f"skin set mojang {skin_source} {mc_name}")
-        await self._equip_roaming_fake_player(mc_name, cfg)
+        await self._equip_roaming_fake_player(mc_name, eq, hotbar, scaled_stats)
 
-        # Step 3: Attach our 20 TPS server-side mc1-human-ai brain!
-        combat_style = str(cfg.get("combat_style", "swordsman"))
-        ai_stance = "patrol" if cfg["initial_stance"] == "friendly" else cfg["initial_stance"]
+        # Step 4: Attach 20 TPS mc1-human-ai brain + apply Learned Tactical Policy + Squad ID
+        init_stance = forced_stance or cfg["initial_stance"]
+        ai_stance = "patrol" if init_stance == "friendly" else init_stance
         await self.rcon.command(
             f"humanai attach {mc_name} {combat_style} {ai_stance} {ex:.2f} {ey:.2f} {ez:.2f}"
         )
+        squad_arg = squad_id if squad_id else "none"
+        await self.rcon.command(
+            f"humanai policy {mc_name} "
+            f"{float(policy.get('gapple_hp', 0.45)):.2f} "
+            f"{float(policy.get('crit_chance', 0.34)):.2f} "
+            f"{int(policy.get('strafe_flip', 22))} "
+            f"{str(bool(policy.get('axe_shield_break', False))).lower()} "
+            f"{str(bool(policy.get('use_ender_pearl', False))).lower()} "
+            f"{str(bool(policy.get('anti_pillar_bow', False))).lower()} "
+            f"{adapt_lvl} {squad_arg}"
+        )
+        if ai_stance == "hostile":
+            await self.rcon.command(f"humanai stance {mc_name} hostile {sanitize_player(player)}")
 
-        hp = await get_entity_health(self.rcon, mc_name) or float(cfg.get("max_health", 34))
-        self.active_roaming[npc_id] = ActiveRoamingNpc(
+        display_full = f"{cfg['display_name']}, {nem_suffix}" if nem_suffix else cfg["display_name"]
+        hp = await get_entity_health(self.rcon, mc_name) or float(scaled_stats.get("max_health", 40))
+        active = ActiveRoamingNpc(
             npc_id=npc_id,
             mc_name=mc_name,
-            display_name=cfg["display_name"],
+            display_name=display_full,
             tag=tag,
             dimension=dim,
             tier=cfg["tier"],
             is_bandit=cfg["is_bandit"],
-            stance=cfg["initial_stance"],
+            stance=init_stance,
             spawned_at=time.time(),
             last_interaction=time.time(),
             x=ex,
@@ -724,22 +937,38 @@ class WorldDirector:
             z=ez,
             last_health=hp,
             is_fake_player=True,
+            adaptation_level=adapt_lvl,
+            nemesis_rank=nem_rank,
+            nemesis_suffix=nem_suffix,
+            custom_taunt=custom_taunt,
+            squad_id=squad_id,
+            trial_id=trial_id,
         )
+        self.active_roaming[npc_id] = active
         self.last_roaming_spawn = time.time()
         log.info(
-            "Spawned human-AI roaming NPC '%s' (FakePlayer=%s, style=%s, %s, tier %d) at %.0f, %.0f, %.0f near %s",
-            cfg["display_name"],
+            "Spawned adaptive NPC '%s' (FakePlayer=%s, style=%s, %s, gearTier=%d, adapt=Lv.%d, nemesis=%d, squad=%s) at %.0f, %.0f, %.0f",
+            display_full,
             mc_name,
             combat_style,
             dim,
-            cfg["tier"],
+            gear.gear_tier,
+            adapt_lvl,
+            nem_rank,
+            squad_arg,
             ex,
             ey,
             ez,
-            player,
         )
+        return active
 
-    async def _equip_roaming_fake_player(self, mc_name: str, cfg: dict[str, Any]) -> None:
+    async def _equip_roaming_fake_player(
+        self,
+        mc_name: str,
+        equipment: dict[str, str],
+        hotbar: dict[str, str],
+        stats_cfg: dict[str, Any],
+    ) -> None:
         slot_map = {
             "head": "armor.head",
             "chest": "armor.chest",
@@ -749,13 +978,161 @@ class WorldDirector:
             "offhand": "weapon.offhand",
         }
         await self.rcon.command(f"clear {mc_name}")
-        for key, item_spec in cfg.get("equipment", {}).items():
+        for key, item_spec in equipment.items():
             slot = slot_map.get(key)
             if slot:
                 await self.rcon.command(f"item replace entity {mc_name} {slot} with {item_spec}")
-        for slot, item_spec in cfg.get("hotbar", {}).items():
+        for slot, item_spec in hotbar.items():
             await self.rcon.command(f"item replace entity {mc_name} {slot} with {item_spec}")
-        await apply_combat_stats(self.rcon, mc_name, cfg, is_fake_player=True)
+        await apply_combat_stats(self.rcon, mc_name, stats_cfg, is_fake_player=True)
+
+    # =========================================================================
+    # Phase 3: Endgame Ascension Trials (I..V) & Coordinated Raiding Squads
+    # =========================================================================
+    async def _spawn_endgame_raiding_squad(
+        self, player: str, dim: str, anchor: tuple[float, float, float], gear: Any
+    ) -> None:
+        squad_id = f"raid_{int(time.time()) % 10000}"
+        spawned: list[ActiveRoamingNpc] = []
+        for nid in ("vanguard", "duskshot", "acolyte"):
+            cfg = self.roaming_cfgs.get(nid)
+            if cfg and nid not in self.active_roaming:
+                act = await self._spawn_adaptive_fake_player(
+                    player=player,
+                    cfg=cfg,
+                    dim=dim,
+                    anchor=anchor,
+                    min_d=24,
+                    max_d=38,
+                    gear=gear,
+                    forced_stance="warning",
+                    squad_id=squad_id,
+                    ascension_tier=3,
+                )
+                if act:
+                    spawned.append(act)
+        if spawned:
+            await self.rcon.system_notice_near(
+                player,
+                48,
+                f"An Endgame Valoria Raiding Squad ({len(spawned)} heroes: Vanguard, Duskshot & Acolyte) has arrived near @{player}!",
+                "red",
+            )
+
+    async def start_ascension_trial(self, player: str, requested_tier: int | None = None) -> None:
+        p = sanitize_player(player)
+        for tr in self.active_trials.values():
+            if tr.player.lower() == p.lower():
+                await self.rcon.system_notice(p, f"You already have an active Ascension Trial (Tier {tr.tier}) underway!", "yellow")
+                return
+
+        pos = await self.get_player_pos(p)
+        if not pos:
+            return
+        px, py, pz, dim = pos
+        if dim not in {"minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"}:
+            return
+
+        asc_rec = await self.memory.get_ascension(p)
+        highest = int(asc_rec["highest_tier"])
+        tier = requested_tier if requested_tier is not None else min(5, highest + 1)
+        if tier > highest + 1:
+            await self.rcon.system_notice(
+                p,
+                f"Clear Ascension Trial {highest + 1} first before challenging Tier {tier}!",
+                "yellow",
+            )
+            return
+
+        rosters: dict[int, tuple[str, list[str]]] = {
+            1: ("Ascension I: Oathbreaker's Reckoning", ["kaelen"]),
+            2: ("Ascension II: Steel & Shadow Duo", ["vanguard", "duskshot"]),
+            3: ("Ascension III: The Valoria Vanguard Squad", ["vanguard", "duskshot", "acolyte"]),
+            4: ("Ascension IV: Embers & Void Dual Bosses", ["ignis", "valkyr"]),
+            5: ("Ascension V (Mythic): Lord Malrec & Sovereign Guard", ["malrec", "vanguard", "acolyte"]),
+        }
+        trial_title, member_ids = rosters[tier]
+        gear = await inspect_player_gear(self.rcon, p)
+        trial_id = f"trial_{p.lower()}_{tier}"
+        squad_id = f"sq_{p.lower()}_{tier}"
+
+        spawned_ids: set[str] = set()
+        for nid in member_ids:
+            cfg = self.roaming_cfgs.get(nid)
+            if not cfg:
+                continue
+            # Cleanly replace if already roaming elsewhere
+            if nid in self.active_roaming:
+                await self._despawn_roaming(self.active_roaming.pop(nid))
+            act = await self._spawn_adaptive_fake_player(
+                player=p,
+                cfg=cfg,
+                dim=dim,
+                anchor=(px, py, pz),
+                min_d=14,
+                max_d=24,
+                gear=gear,
+                forced_stance="hostile",
+                squad_id=squad_id,
+                trial_id=trial_id,
+                ascension_tier=tier,
+            )
+            if act:
+                spawned_ids.add(nid)
+
+        if not spawned_ids:
+            await self.rcon.system_notice(
+                p,
+                "Could not find clean open ground around you for the Ascension Trial — move to an open clearing and try again!",
+                "yellow",
+            )
+            return
+
+        self.active_trials[trial_id] = ActiveAscensionTrial(
+            trial_id=trial_id,
+            player=p,
+            tier=tier,
+            dimension=dim,
+            remaining_npc_ids=spawned_ids,
+            started_at=time.time(),
+        )
+        await self.rcon.command(
+            f"execute at {p} run playsound minecraft:event.raid.horn master @a[distance=..48] ~ ~ ~ 0.9 0.9"
+        )
+        await self.rcon.system_notice_near(
+            p,
+            48,
+            f"⚔ {trial_title} has begun for @{p}! Defeat all {len(spawned_ids)} challenger(s) to claim Endgame spoils!",
+            "gold",
+        )
+
+    async def _cancel_trial(self, trial_id: str, reason: str) -> None:
+        tr = self.active_trials.pop(trial_id, None)
+        if not tr:
+            return
+        await self.rcon.system_notice_near(tr.player, 48, reason, "red")
+        for nid in list(tr.remaining_npc_ids):
+            act = self.active_roaming.pop(nid, None)
+            if act:
+                await self._despawn_roaming(act)
+
+    async def _send_progression_status(self, player: str) -> None:
+        p = sanitize_player(player)
+        gear = await inspect_player_gear(self.rcon, p)
+        era = (await self.memory.get_kv("world_era")) or "iron"
+        asc = await self.memory.get_ascension(p)
+        nems = await self.memory.get_active_nemeses_for_player(p)
+        nem_text = (
+            ", ".join(f"{self.roaming_cfgs[n['npc_id']]['display_name']} ({n['title_suffix']}, Rank {n['rank']})" for n in nems if n["npc_id"] in self.roaming_cfgs)
+            if nems
+            else "None (unbeaten!)"
+        )
+        await self.rcon.system_notice(
+            p,
+            f"World Era: {ERA_LABELS.get(era, era)} | Your Gear Tier: {gear.gear_tier}/5 | Highest Ascension: Tier {asc['highest_tier']}/5 ({asc['total_clears']} clears)",
+            "aqua",
+        )
+        await self.rcon.system_notice(p, f"Active Nemeses hunting you: {nem_text}", "gold")
 
     async def _escalate_roaming_to_combat(
         self,
@@ -850,6 +1227,51 @@ class WorldDirector:
             await self.rcon.command("kill @e[tag=mc1_kaelen_minion]")
         elif active.npc_id == "ignis":
             await self.rcon.command("kill @e[tag=mc1_ignis_minion]")
+        elif active.npc_id == "malrec":
+            await self.rcon.command("kill @e[tag=mc1_malrec_minion]")
+
+        # Check Nemesis Revenge victory!
+        if killer and active.is_bandit:
+            cleared_nem = await self.memory.clear_nemesis(active.npc_id, killer)
+            if cleared_nem:
+                nrank = int(cleared_nem["rank"])
+                bonus_text = await grant_nemesis_revenge_bonus(self.rcon, killer, nrank)
+                rep_nem = 10 * nrank
+                await self.memory.adjust_reputation(killer, rep_nem)
+                await self.memory.log_world_event(
+                    "nemesis_vanquished",
+                    f"{killer} avenged their defeat and slew Nemesis {cfg['display_name']} ({cleared_nem['title_suffix']})!",
+                    killer,
+                )
+                await self.rcon.system_notice_near(
+                    killer,
+                    48,
+                    f"NEMESIS AVENGED! @{killer} slew {cfg['display_name']} ({cleared_nem['title_suffix']})! Bonus: {bonus_text} (+{rep_nem} Reputation)",
+                    "gold",
+                )
+
+        # Check Endgame Ascension Trial progress!
+        if active.trial_id and active.trial_id in self.active_trials:
+            tr = self.active_trials[active.trial_id]
+            tr.remaining_npc_ids.discard(active.npc_id)
+            if not tr.remaining_npc_ids:
+                self.active_trials.pop(active.trial_id, None)
+                winner = killer or tr.player
+                await self.memory.record_ascension_clear(winner, tr.tier)
+                rewards_txt = await grant_ascension_rewards(self.rcon, winner, tr.tier)
+                rep_bonus = 12 * tr.tier
+                await self.memory.adjust_reputation(winner, rep_bonus)
+                await self.memory.log_world_event(
+                    "ascension_cleared",
+                    f"{winner} conquered Valoria Ascension Trial Tier {tr.tier}!",
+                    winner,
+                )
+                await self.rcon.system_notice_near(
+                    winner,
+                    64,
+                    f"✦ ASCENSION TRIAL TIER {tr.tier} CONQUERED by @{winner}! Rewards: {rewards_txt} (+{rep_bonus} Reputation)",
+                    "gold",
+                )
 
         if killer:
             if active.is_bandit:
@@ -1312,6 +1734,8 @@ class WorldDirector:
             await self.rcon.system_notice(player, f"{cfg['display_name']} unlocked secret VIP stock for you!", "gold")
         elif npc_id == "orin" and decision.tool == "claim_bounty":
             await self._handle_bounty_claim(player)
+        elif npc_id == "orin" and decision.tool == "start_ascension_trial":
+            await self.start_ascension_trial(player)
 
     async def _handle_bounty_claim(self, player: str) -> None:
         bounties = await self.memory.pop_unclaimed_bounties(player)
@@ -1448,12 +1872,15 @@ class WorldDirector:
                         if d <= 20.0 and p not in active.warned_players:
                             active.warned_players.add(p)
                             active.last_interaction = now
+                            enc_line = active.custom_taunt or cfg["encounter_line"]
+                            if active.adaptation_level > 0 and not active.custom_taunt:
+                                enc_line = f"{enc_line} [Adapted Lv.{active.adaptation_level}]"
                             await self.rcon.npc_say(
                                 p,
-                                cfg["display_name"],
+                                active.display_name,
                                 cfg["title"],
                                 cfg["chat_color"],
-                                cfg["encounter_line"],
+                                enc_line,
                                 cfg["icon"],
                                 to_player=p,
                                 origin=target_sel,
@@ -1537,7 +1964,7 @@ class WorldDirector:
                 # 3. Natural visiting schedule for Special Guild NPCs (Overworld + Nether)
                 await self._maybe_spawn_natural_role_npc(now)
 
-                # 4. Spawn new Roaming NPC periodically in player's dimension (Overworld + Nether)
+                # 4. Spawn new Roaming NPC periodically in player's dimension (Overworld + Nether + The End)
                 if (
                     len(self.active_roaming) < self.settings.roaming_max_active
                     and (now - self.last_roaming_spawn) >= self.settings.roaming_spawn_interval_sec
@@ -1545,10 +1972,14 @@ class WorldDirector:
                     eligible_roam = [
                         p
                         for p, (_, _, _, pdim) in self.player_positions.items()
-                        if pdim in {"minecraft:overworld", "minecraft:the_nether"}
+                        if pdim in {"minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"}
                     ]
                     if eligible_roam:
                         await self.spawn_roaming_near_player(random.choice(eligible_roam))
+
+                # 5. Deferred low-priority LLM Strategic Reflection drain (every ~30s when GPU is free)
+                if tick_counter % 10 == 0 and self.brain.is_ready:
+                    await drain_one_reflection(self.memory, self.brain)
 
             except Exception as exc:  # noqa: BLE001
                 log.warning("World Director tick error: %s", exc)

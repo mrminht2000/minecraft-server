@@ -42,7 +42,7 @@ DEATH_PHRASES = (
 
 @dataclass
 class LogEvent:
-    kind: str  # "chat" | "join" | "leave" | "death" | "npc_provoked" | "npc_killed"
+    kind: str  # "chat" | "join" | "leave" | "death" | "npc_provoked" | "npc_killed" | "match_report" | "npc_victory"
     player: str
     text: str
 
@@ -106,6 +106,15 @@ class MinecraftLogWatcher:
             if m_kill:
                 bot_name, killer = m_kill.group(1), m_kill.group(2)
                 await self.on_event(LogEvent("npc_killed", killer, bot_name))
+                return
+            m_vic = re.match(r"^NPC_VICTORY\s+([A-Za-z0-9_]+)\s+OVER\s+([A-Za-z0-9_]+)$", payload)
+            if m_vic:
+                bot_name, victim = m_vic.group(1), m_vic.group(2)
+                await self.on_event(LogEvent("npc_victory", victim, bot_name))
+                return
+            if payload.startswith("MATCH_REPORT "):
+                raw_json = payload[len("MATCH_REPORT ") :].strip()
+                await self.on_event(LogEvent("match_report", "system", raw_json))
                 return
             return
 

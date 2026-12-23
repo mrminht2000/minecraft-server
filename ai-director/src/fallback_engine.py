@@ -46,7 +46,7 @@ def fallback_decide(ctx: FallbackContext, default_speech: str) -> NpcDecision:
 
     if npc == "god_aetherion":
         return _god_fallback(ctx.player, msg)
-    if npc in {"garrett", "riven", "vexia", "kaelen", "rowan", "malakor", "ignis"}:
+    if npc in {"garrett", "riven", "vexia", "kaelen", "rowan", "malakor", "ignis", "valkyr", "malrec", "vanguard", "duskshot", "acolyte"}:
         return _roaming_fallback(ctx, msg)
     if npc in {"barnaby", "orin", "lyra", "aldric", "vesper"}:
         return _role_fallback(ctx, msg)
@@ -424,6 +424,44 @@ def _roaming_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
             memory_note="",
         )
 
+    if npc in {"valkyr", "malrec"}:
+        if _has_any(msg, peaceful_words):
+            return NpcDecision(
+                speech=f"The Void spares the humble for now, {p}. Depart these outer isles while your portal still hums.",
+                emotion="solemn",
+                tool="stand_down",
+                args={},
+                reputation_delta=0,
+                memory_note="",
+            )
+        if _has_any(msg, hostile_words + ("yes", "accept", "ok", "ready", "duel", "đồng ý")):
+            return NpcDecision(
+                speech=f"Then let the Outer Void witness thy mettle, {p}! Draw steel!",
+                emotion="hostile",
+                tool="escalate_combat",
+                args={},
+                reputation_delta=0,
+                memory_note="",
+            )
+        return NpcDecision(
+            speech=f"Few mortals tread the End unbroken, {p}. Will you test your blade against the Void, or retreat?",
+            emotion="warning",
+            tool="none",
+            args={},
+            reputation_delta=0,
+            memory_note="",
+        )
+
+    if npc in {"vanguard", "duskshot", "acolyte"}:
+        return NpcDecision(
+            speech=f"Hold the line! Valoria's Trial Squad yields to no one, {p}!",
+            emotion="hostile",
+            tool="escalate_combat",
+            args={},
+            reputation_delta=0,
+            memory_note="",
+        )
+
     if _has_any(msg, ("farewell", "bye", "goodbye", "tạm biệt")):
         return NpcDecision(
             speech=f"Safe trails to you, {p}! May your hearths burn bright through the night!",
@@ -581,6 +619,15 @@ def _role_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
         )
 
     if npc == "orin":
+        if _has_any(msg, ("trial", "ascension", "arena", "squad", "challenge", "thử thách", "đấu trường", "tổ đội")):
+            return NpcDecision(
+                speech=f"Hah! Now that's the fire of a true champion, {p}! Sound the iron bell — thy Ascension Trial begins!",
+                emotion="amused",
+                tool="start_ascension_trial",
+                args={},
+                reputation_delta=1,
+                memory_note="",
+            )
         if ctx.unclaimed_bounties > 0:
             return NpcDecision(
                 speech=f"Hah! Fine steelwork, {p}! Word reached my forge that you felled {ctx.unclaimed_bounties} brigand(s) — take your bounty in gleaming Emeralds!",

@@ -3,7 +3,9 @@ package dev.nguyenngocminh.mc1.humanai;
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.BooleanArgument;
 import net.minecraft.commands.arguments.DoubleArgument;
+import net.minecraft.commands.arguments.FloatArgument;
 import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
@@ -16,9 +18,11 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
- * Operator / RCON command interface:
+ * Operator / RCON command interface (MC 26.4.1 argument wrappers):
  *   /humanai attach <player> <style> <stance> [homeX homeY homeZ]
+ *   /humanai policy <player> <gappleHp> <critChance> <strafeFlip> <axeBreak> <usePearl> <antiPillar> <adaptLvl> [squadId]
  *   /humanai stance <player> <patrol|warning|hostile> [targetPlayer]
+ *   /humanai trackbubble <host> <bubbleTag> <durationTicks>
  *   /humanai detach <player>
  *   /humanai status <player>
  *   /humanai list
@@ -57,6 +61,50 @@ public final class HumanAiCommands {
                                                                                                 DoubleArgument.getDouble(ctx, "homeZ")
                                                                                         )
                                                                                 ))
+                                                                        )
+                                                                )
+                                                        )
+                                                )
+                                        )
+                                )
+                        )
+                        .then(Commands.literal("policy")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .then(Commands.argument("gappleHp", FloatArgument.floatArg(0.25f, 0.70f))
+                                                .then(Commands.argument("critChance", FloatArgument.floatArg(0.10f, 0.70f))
+                                                        .then(Commands.argument("strafeFlip", IntegerArgument.integer(8, 45))
+                                                                .then(Commands.argument("axeBreak", BooleanArgument.bool())
+                                                                        .then(Commands.argument("usePearl", BooleanArgument.bool())
+                                                                                .then(Commands.argument("antiPillar", BooleanArgument.bool())
+                                                                                        .then(Commands.argument("adaptLvl", IntegerArgument.integer(0, 5))
+                                                                                                .executes(ctx -> doPolicy(
+                                                                                                        ctx.getSource(), manager,
+                                                                                                        StringArgument.getString(ctx, "player"),
+                                                                                                        FloatArgument.getFloat(ctx, "gappleHp"),
+                                                                                                        FloatArgument.getFloat(ctx, "critChance"),
+                                                                                                        IntegerArgument.getInteger(ctx, "strafeFlip"),
+                                                                                                        BooleanArgument.getBool(ctx, "axeBreak"),
+                                                                                                        BooleanArgument.getBool(ctx, "usePearl"),
+                                                                                                        BooleanArgument.getBool(ctx, "antiPillar"),
+                                                                                                        IntegerArgument.getInteger(ctx, "adaptLvl"),
+                                                                                                        ""
+                                                                                                ))
+                                                                                                .then(Commands.argument("squadId", StringArgument.word())
+                                                                                                        .executes(ctx -> doPolicy(
+                                                                                                                ctx.getSource(), manager,
+                                                                                                                StringArgument.getString(ctx, "player"),
+                                                                                                                FloatArgument.getFloat(ctx, "gappleHp"),
+                                                                                                                FloatArgument.getFloat(ctx, "critChance"),
+                                                                                                                IntegerArgument.getInteger(ctx, "strafeFlip"),
+                                                                                                                BooleanArgument.getBool(ctx, "axeBreak"),
+                                                                                                                BooleanArgument.getBool(ctx, "usePearl"),
+                                                                                                                BooleanArgument.getBool(ctx, "antiPillar"),
+                                                                                                                IntegerArgument.getInteger(ctx, "adaptLvl"),
+                                                                                                                StringArgument.getString(ctx, "squadId")
+                                                                                                        ))
+                                                                                                )
+                                                                                        )
+                                                                                )
                                                                         )
                                                                 )
                                                         )
@@ -110,8 +158,12 @@ public final class HumanAiCommands {
                                                     () -> Component.literal(
                                                             st.botName + " style=" + st.style.name()
                                                                     + " stance=" + st.stance.name()
+                                                                    + " adapt=" + st.policy.adaptationLevel
+                                                                    + " axe=" + st.policy.axeShieldBreak
+                                                                    + " pearl=" + st.policy.useEnderPearl
+                                                                    + " pillar=" + st.policy.antiPillarBow
+                                                                    + " squad=" + (st.policy.squadId.isEmpty() ? "none" : st.policy.squadId)
                                                                     + " target=" + (st.targetName != null ? st.targetName : "none")
-                                                                    + " gapplesUsed=" + st.gapplesUsed + "/" + st.style.maxGapples
                                                     ),
                                                     false
                                             );
@@ -144,7 +196,7 @@ public final class HumanAiCommands {
                                     String summary = all.isEmpty()
                                             ? "none"
                                             : all.stream()
-                                            .map(s -> s.botName + "(" + s.style.name() + "/" + s.stance.name() + ")")
+                                            .map(s -> s.botName + "(" + s.style.name() + "/" + s.stance.name() + "/A" + s.policy.adaptationLevel + ")")
                                             .collect(Collectors.joining(", "));
                                     ctx.getSource().sendSuccess(
                                             () -> Component.literal("Active humanai bots (" + all.size() + "): " + summary),
@@ -174,6 +226,36 @@ public final class HumanAiCommands {
         HumanAiState st = manager.attach(bot, style, stance, homePos);
         source.sendSuccess(
                 () -> Component.literal("Attached humanai to " + st.botName + " [" + style.name() + ", " + stance.name() + "]"),
+                false
+        );
+        return 1;
+    }
+
+    private static int doPolicy(
+            CommandSourceStack source,
+            HumanAiManager manager,
+            String playerName,
+            float gappleHp,
+            float critChance,
+            int strafeFlip,
+            boolean axeBreak,
+            boolean pearl,
+            boolean antiPillar,
+            int adaptLvl,
+            String squadId
+    ) {
+        ServerPlayer bot = manager.findOnlinePlayer(source.getServer(), playerName);
+        if (bot == null) {
+            source.sendFailure(Component.literal("Player not found online: " + playerName));
+            return 0;
+        }
+        boolean ok = manager.applyPolicy(bot, gappleHp, critChance, strafeFlip, axeBreak, pearl, antiPillar, adaptLvl, squadId);
+        if (!ok) {
+            source.sendFailure(Component.literal("No humanai attached to " + bot.getScoreboardName()));
+            return 0;
+        }
+        source.sendSuccess(
+                () -> Component.literal("Applied tactical policy to " + bot.getScoreboardName() + " (adapt=" + adaptLvl + ")"),
                 false
         );
         return 1;

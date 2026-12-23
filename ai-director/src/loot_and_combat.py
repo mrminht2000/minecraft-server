@@ -362,6 +362,62 @@ async def run_tactical_combat_tick(
             await rcon.command(f"execute at {target} run particle minecraft:lava ~ ~1 ~ 1.6 0.6 1.6 0.1 35 force")
             await rcon.command(f"effect give {nearest_player} minecraft:mining_fatigue 6 0 false")
 
+    # --- 7. Valkyr the Voidwalker (The End Tier 4): Void Blink & Levitation Snare ---
+    elif npc_id == "valkyr":
+        if hp_pct <= 0.50 and not state.get("used_void_surge"):
+            state["used_void_surge"] = True
+            state["last_ability_at"] = now
+            await rcon.command(f"execute at {target} run particle minecraft:reverse_portal ~ ~1 ~ 1.4 1.2 1.4 0.15 55 force")
+            await rcon.command(f"execute at {target} run playsound minecraft:entity.enderman.teleport master @a[distance=..36] ~ ~ ~ 0.9 0.7")
+            await rcon.command(f"effect give {target} minecraft:speed 12 1 true")
+            await rcon.command(f"effect give {target} minecraft:invisibility 3 0 true")
+            await rcon.npc_say(
+                nearest_player,
+                cfg["display_name"],
+                cfg["title"],
+                cfg["chat_color"],
+                "The Void bends around my blade! Watch your back, traveler!",
+                cfg["icon"],
+                to_player=nearest_player,
+                origin=target,
+                radius=32,
+                bubble_host=target,
+            )
+
+    # --- 8. Lord Malrec of the Outer Isles (The End Tier 5 Endgame Boss): Phase 2 Void Collapse ---
+    elif npc_id == "malrec":
+        if hp_pct <= 0.55 and not state.get("phase2"):
+            state["phase2"] = True
+            state["last_ability_at"] = now
+            x, y, z = npc_pos
+            await rcon.command(f"execute in {dim} run particle minecraft:dragon_breath {x:.1f} {y + 1:.1f} {z:.1f} 2.0 1.5 2.0 0.08 90 force")
+            await rcon.command(f"execute in {dim} run playsound minecraft:entity.ender_dragon.growl master @a[distance=..48] {x:.1f} {y:.1f} {z:.1f} 0.7 1.1")
+            await rcon.command(f"effect give {target} minecraft:strength 30 0 true")
+            await rcon.command(f"effect give {target} minecraft:resistance 25 0 true")
+            await rcon.command(f"effect give {nearest_player} minecraft:levitation 2 1 false")
+            mname = snbt_text("Void Spawn", "dark_purple", bold=False)
+            for dx in (-2, 2):
+                await rcon.command(
+                    f'execute in {dim} run summon minecraft:endermite {x + dx:.1f} {y + 0.5:.1f} {z:.1f} '
+                    f'{{CustomName:{mname},CustomNameVisible:1b,Tags:["mc1_minion","mc1_malrec_minion"]}}'
+                )
+            await rcon.npc_say(
+                nearest_player,
+                cfg["display_name"],
+                cfg["title"],
+                cfg["chat_color"],
+                "Witness the Collapse of the Outer Isles! Gravity itself obeys Lord Malrec!",
+                cfg["icon"],
+                to_player=nearest_player,
+                origin=target,
+                radius=36,
+                bubble_host=target,
+            )
+        elif (now - last_ability) >= 14.0 and nearest_dist <= 12.0:
+            state["last_ability_at"] = now
+            await rcon.command(f"execute at {target} run particle minecraft:portal ~ ~1 ~ 1.6 1.0 1.6 0.2 45 force")
+            await rcon.command(f"effect give {nearest_player} minecraft:darkness 4 0 false")
+
 
 async def trigger_merchant_retaliation(
     rcon: AsyncRconClient,
@@ -479,3 +535,74 @@ async def trigger_merchant_retaliation(
     # Heal the assaulted Guild NPC back up so they survive & keep their post
     await rcon.command(f"effect give @e[tag=mc1_role_{npc_id},limit=1] minecraft:instant_health 1 6 true")
     await rcon.command(f"effect give @e[tag=mc1_role_{npc_id},limit=1] minecraft:resistance 15 3 true")
+
+
+async def grant_ascension_rewards(rcon: AsyncRconClient, player: str, tier: int) -> str:
+    """Award 100% Vanilla Endgame prestige rewards for clearing an Ascension Trial (I..V)."""
+    reward_bundles: dict[int, list[tuple[str, int, str]]] = {
+        1: [
+            ("minecraft:spire_armor_trim_smithing_template", 1, "Spire Armor Trim"),
+            ("minecraft:golden_apple", 2, "2x Golden Apple"),
+            ("minecraft:emerald", 8, "8x Emerald"),
+        ],
+        2: [
+            ("minecraft:tide_armor_trim_smithing_template", 1, "Tide Armor Trim"),
+            ("minecraft:shulker_shell", 2, "2x Shulker Shell"),
+            ("minecraft:emerald", 12, "12x Emerald"),
+        ],
+        3: [
+            ("minecraft:ward_armor_trim_smithing_template", 1, "Ward Armor Trim"),
+            ("minecraft:netherite_upgrade_smithing_template", 1, "Netherite Upgrade Template"),
+            ("minecraft:ominous_trial_key", 1, "Ominous Trial Key"),
+        ],
+        4: [
+            ("minecraft:silence_armor_trim_smithing_template", 1, "Silence Armor Trim"),
+            ("minecraft:enchanted_golden_apple", 1, "Enchanted Golden Apple"),
+            ("minecraft:shulker_shell", 2, "2x Shulker Shell"),
+            ("minecraft:netherite_upgrade_smithing_template", 1, "Netherite Upgrade Template"),
+        ],
+        5: [
+            ("minecraft:heavy_core", 1, "Heavy Core"),
+            ("minecraft:silence_armor_trim_smithing_template", 1, "Silence Armor Trim"),
+            ("minecraft:enchanted_golden_apple", 2, "2x Enchanted Golden Apple"),
+            ("minecraft:netherite_ingot", 1, "Netherite Ingot"),
+        ],
+    }
+    chosen = reward_bundles.get(max(1, min(5, tier)), reward_bundles[1])
+    labels = []
+    for item_spec, cnt, label in chosen:
+        await rcon.command(f"give {player} {item_spec} {cnt}")
+        labels.append(label)
+
+    # Tier V Mythic Commemorative Lore Trophy (standard Vanilla diamond sword w/ signed name & lore)
+    if tier >= 5:
+        relic_name = snbt_text(f"Crownbreaker of {player}", "gold", bold=True)
+        relic_lore = snbt_text("Forged for conquering Valoria Ascension Trial V", "aqua", bold=False)
+        await rcon.command(
+            f'give {player} minecraft:netherite_sword[minecraft:custom_name={relic_name},'
+            f'minecraft:lore=[{relic_lore}],minecraft:enchantments={{"minecraft:sharpness":4,"minecraft:unbreaking":3}}] 1'
+        )
+        labels.append(f"Crownbreaker of {player}")
+
+    await rcon.command(
+        f"execute at {player} run playsound minecraft:ui.toast.challenge_complete master {player} ~ ~ ~ 0.9 1.0"
+    )
+    await rcon.command(
+        f"execute at {player} run particle minecraft:totem_of_undying ~ ~1.5 ~ 1.0 1.0 1.0 0.2 55 force"
+    )
+    return ", ".join(labels)
+
+
+async def grant_nemesis_revenge_bonus(rcon: AsyncRconClient, player: str, rank: int) -> str:
+    """Extra Vanilla Endgame trophy when a player finally slays a promoted Nemesis."""
+    if rank >= 3:
+        await rcon.command(f"give {player} minecraft:enchanted_golden_apple 1")
+        await rcon.command(f"give {player} minecraft:netherite_upgrade_smithing_template 1")
+        return "Enchanted Golden Apple + Netherite Upgrade Template"
+    if rank == 2:
+        await rcon.command(f"give {player} minecraft:ward_armor_trim_smithing_template 1")
+        await rcon.command(f"give {player} minecraft:golden_apple 2")
+        return "Ward Armor Trim + 2x Golden Apple"
+    await rcon.command(f"give {player} minecraft:golden_apple 2")
+    await rcon.command(f"give {player} minecraft:emerald 6")
+    return "2x Golden Apple + 6x Emerald"

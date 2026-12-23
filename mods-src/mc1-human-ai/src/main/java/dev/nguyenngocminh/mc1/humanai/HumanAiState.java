@@ -6,7 +6,7 @@ import java.util.Locale;
 import java.util.UUID;
 
 /**
- * Per-Fake-Player 20 TPS runtime brain state.
+ * Per-Fake-Player 20 TPS runtime brain state (v2.0 with TacticalPolicy & CombatTelemetry).
  */
 public final class HumanAiState {
 
@@ -32,6 +32,8 @@ public final class HumanAiState {
     public CombatStyle style;
     public Stance stance;
     public Vec3 homePos;
+    public final TacticalPolicy policy;
+    public final CombatTelemetry telemetry = new CombatTelemetry();
 
     // Target tracking
     public UUID targetUuid;
@@ -59,10 +61,14 @@ public final class HumanAiState {
     public int shieldCooldownTicks;
     public int eatingTicks;
     public boolean isEatingGapple;
+    public boolean isEatingChorus;
     public int gapplesUsed;
     public int bowDrawTicks;
     public int bowTargetDrawTicks = 20;
     public int bowCooldownTicks;
+    public int pearlCooldownTicks;
+    public int chorusCooldownTicks;
+    public int potionCooldownTicks;
     public int crouchEmoteTicks;
     public int stuckTicks;
     public Vec3 lastPos;
@@ -74,6 +80,7 @@ public final class HumanAiState {
         this.style = style;
         this.stance = stance;
         this.homePos = homePos;
+        this.policy = new TacticalPolicy(style);
         this.currentYaw = initialYaw;
         this.currentPitch = initialPitch;
         this.lastPos = homePos;
