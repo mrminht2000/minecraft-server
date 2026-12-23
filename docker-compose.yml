@@ -200,7 +200,10 @@ services:
       RCON_PASSWORD: "${RCON_PASSWORD}"
       MC_LOG_PATH: "/mc-data/logs/latest.log"
       AI_DB_PATH: "/data/ai-director/memory.db"
-      # mllm-gateway (OpenAI-compatible qwen4-35b-npc over internal dokploy-network)
+      # Multi-LLM Priority Failover Router: [1] Qwen4 -> [2] Claude -> [3] ChatGPT -> [4] Gemini
+      LLM_ROUTING_ORDER: "${LLM_ROUTING_ORDER:-qwen4,claude,openai,gemini}"
+      LLM_FAILOVER_TIMEOUT_SEC: "${LLM_FAILOVER_TIMEOUT_SEC:-25}"
+      # [1] Primary Local GPU: mllm-gateway (qwen4-35b-npc over internal dokploy-network)
       MLLM_BASE_URL: "${MLLM_BASE_URL:-http://mllm-gateway:8090/v1}"
       MLLM_API_KEY: "${MLLM_API_KEY:-}"
       MLLM_MODEL: "${MLLM_MODEL:-qwen4-35b-npc}"
@@ -208,6 +211,19 @@ services:
       MLLM_RESPONSE_FORMAT: "${MLLM_RESPONSE_FORMAT:-json_schema}"
       MLLM_TIMEOUT_SEC: "${MLLM_TIMEOUT_SEC:-35}"
       MLLM_MAX_TOKENS: "${MLLM_MAX_TOKENS:-220}"
+      # [2] Failover #1: Claude (Anthropic API or OpenAI-compatible proxy)
+      CLAUDE_API_KEY: "${CLAUDE_API_KEY:-}"
+      CLAUDE_BASE_URL: "${CLAUDE_BASE_URL:-https://api.anthropic.com/v1}"
+      CLAUDE_MODEL: "${CLAUDE_MODEL:-claude-sonnet-4-5}"
+      CLAUDE_API_STYLE: "${CLAUDE_API_STYLE:-auto}"
+      # [3] Failover #2: ChatGPT / OpenAI (or OpenAI-compatible proxy)
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      OPENAI_BASE_URL: "${OPENAI_BASE_URL:-https://api.openai.com/v1}"
+      OPENAI_MODEL: "${OPENAI_MODEL:-gpt-4o-mini}"
+      # [4] Failover #3: Gemini (Google OpenAI-compatible endpoint or proxy)
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      GEMINI_BASE_URL: "${GEMINI_BASE_URL:-https://generativelanguage.googleapis.com/v1beta/openai}"
+      GEMINI_MODEL: "${GEMINI_MODEL:-gemini-2.5-flash}"
       # Gameplay pacing (Balanced Survival for ~4 players)
       AI_ROAMING_MAX_ACTIVE: "${AI_ROAMING_MAX_ACTIVE:-2}"
       AI_ROAMING_SPAWN_INTERVAL_SEC: "${AI_ROAMING_SPAWN_INTERVAL_SEC:-900}"

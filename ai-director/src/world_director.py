@@ -409,6 +409,9 @@ class WorldDirector:
                             f"{cfg['display_name']} studied your fighting style (Adaptation Lv.{res['adaptation_level']}) — expect counter-tactics next time!",
                             "yellow",
                         )
+                    # Trigger non-blocking Core LLM Strategic Reasoning right away if ANY provider (1->4) is online!
+                    if self.brain.is_ready:
+                        asyncio.create_task(drain_one_reflection(self.memory, self.brain))
             except Exception as exc:  # noqa: BLE001
                 log.debug("match_report parse error: %s", exc)
             return
@@ -496,6 +499,14 @@ class WorldDirector:
             return
         if lower in {"!era", "!nemesis", "!status"}:
             await self._send_progression_status(player)
+            return
+        if lower in {"!llm", "!llm status"}:
+            pending = await self.memory.count_pending_reflections()
+            await self.rcon.system_notice(
+                player,
+                f"Multi-LLM Router: {self.brain.get_router_status()} | Queued reflections: {pending}",
+                "aqua",
+            )
             return
         if lower == "!trial" or lower.startswith("!trial "):
             parts = lower.split()

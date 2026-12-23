@@ -358,6 +358,7 @@ async def process_match_report(
         lesson_note=lesson_summary,
         custom_taunt=taunt,
     )
+    await memory.record_match_history(npc_id, player, bot_won, fitness, report, old_policy_snapshot)
     await memory.add_memory(npc_id, player, f"[Combat Lesson Lv.{adapt}] {lesson_summary}", importance=8)
     await memory.enqueue_reflection(
         npc_id,
@@ -390,8 +391,65 @@ async def process_match_report(
     }
 
 
+HARNESS_STRATEGIC_SCHEMA: dict[str, Any] = {
+    "name": "combat_harness_strategy",
+    "strict": False,
+    "schema": {
+        "type": "object",
+        "properties": {
+            "analysis": {"type": "string"},
+            "policy_patch": {
+                "type": "object",
+                "properties": {
+                    "gapple_hp": {"type": "number"},
+                    "crit_chance": {"type": "number"},
+                    "strafe_flip": {"type": "integer"},
+                    "axe_shield_break": {"type": "boolean"},
+                    "use_ender_pearl": {"type": "boolean"},
+                    "anti_pillar_bow": {"type": "boolean"},
+                },
+            },
+            "lesson": {"type": "string"},
+            "taunt": {"type": "string"},
+        },
+        "required": ["analysis", "policy_patch", "lesson", "taunt"],
+    },
+}
+
+
+def sanitize_policy_patch(base_policy: dict[str, Any], patch: dict[str, Any] | None) -> dict[str, Any]:
+    """Clamp LLM-proposed policy mutations strictly inside fair human PvP bounds."""
+    merged = copy.deepcopy(base_policy)
+    if not isinstance(patch, dict):
+        return merged
+    if "gapple_hp" in patch:
+        try:
+            merged["gapple_hp"] = round(max(0.35, min(0.64, float(patch["gapple_hp"]))), 2)
+        except (TypeError, ValueError):
+            pass
+    if "crit_chance" in patch:
+        try:
+            merged["crit_chance"] = round(max(0.15, min(0.58, float(patch["crit_chance"]))), 2)
+        except (TypeError, ValueError):
+            pass
+    if "strafe_flip" in patch:
+        try:
+            merged["strafe_flip"] = max(11, min(40, int(patch["strafe_flip"])))
+        except (TypeError, ValueError):
+            pass
+    for bkey in ("axe_shield_break", "use_ender_pearl", "anti_pillar_bow"):
+        if bkey in patch and isinstance(patch[bkey], bool):
+            merged[bkey] = patch[bkey]
+    return merged
+
+
 async def drain_one_reflection(memory: MemoryStore, brain: LLMBrain) -> bool:
-    """Deferred low-priority LLM reflection worker: enriches 1 queued match when GPU is free."""
+    """Core LLM Multi-Match Strategic Reasoning Worker routed across [1]Qwen4 -> [2]Claude -> [3]ChatGPT -> [4]Gemini.
+
+    Reads the last 5 match telemetry records + policy trajectory + fitness trend, asks the active
+    LLM to diagnose root-cause combat patterns, proposes a bounded `policy_patch`, and updates
+    `npc_tactics` so the next live fight empirically verifies the LLM's strategy (Keep-or-Revert)!
+    """
     if not brain.is_ready:
         return False
     job = await memory.pop_next_reflection()
@@ -404,35 +462,78 @@ async def drain_one_reflection(memory: MemoryStore, brain: LLMBrain) -> bool:
     player = job["player"]
     data = job["match"]
 
+    history = await memory.get_recent_match_history(npc_id, player, limit=5)
+    tactics = await memory.get_npc_tactics(npc_id, player)
+    nem = await memory.get_nemesis(npc_id, player)
+
     system_prompt = (
-        f"You are {npc_name}, a Western High Fantasy warrior in Valoria reflecting on your recent duel with {player}.\n"
-        "Write ONE fierce, memorable rematch taunt (<= 170 chars, authentic High Fantasy English) referencing how the duel went "
-        "and how you adapted your tactics, plus a crisp 1-sentence tactical lesson (<= 140 chars) in `memory_note`.\n"
-        'RETURN STRICTLY JSON: {"speech": "...", "emotion": "hostile|warning|amused", '
-        '"action": {"tool": "none", "args": {}}, "reputation_delta": 0, "memory_note": "..."}'
+        f"You are the Tactical PvP Strategist for {npc_name} (Western High Fantasy warrior in Valoria) "
+        f"analyzing multi-match Minecraft PvP combat telemetry against {player}.\n"
+        "TASK:\n"
+        "1. Diagnose the root-cause pattern across recent duels (bow kiting, shield turtling, pillar cheesing, "
+        "melee burst, playstyle switches, late Golden Apple timing) in `analysis` (<= 160 chars).\n"
+        "2. Propose an improved `policy_patch` bounded strictly to fair human PvP limits:\n"
+        "   - gapple_hp: float 0.35..0.64 (higher = retreat & heal earlier)\n"
+        "   - crit_chance: float 0.15..0.58 (higher = more jump-crits)\n"
+        "   - strafe_flip: int 11..40 (lower = faster erratic circle-strafe direction changes)\n"
+        "   - axe_shield_break: bool (true = swap to Axe to disable player's Shield)\n"
+        "   - use_ender_pearl: bool (true = throw Ender Pearl to close bow kite / pillar gap)\n"
+        "   - anti_pillar_bow: bool (true = swap to backup Bow against pillaring players)\n"
+        "3. Write a concise 1-sentence tactical memory in `lesson` (<= 140 chars).\n"
+        "4. Write ONE fierce, in-character Western High Fantasy English rematch taunt in `taunt` (<= 175 chars).\n"
+        "RETURN STRICTLY ONE VALID JSON OBJECT."
     )
     user_ctx = (
-        f"Duel telemetry vs {player}: {json.dumps(data.get('report', {}))}\n"
-        f"Your new Adaptation Level: Lv.{data.get('adaptation_level', 1)}\n"
-        f"Active counter-tactics: {json.dumps(data.get('policy', {}))}\n"
-        f"Deterministic note: {data.get('offline_lesson', '')}"
+        f"Latest Match Telemetry vs {player}: {json.dumps(data.get('report', {}))}\n"
+        f"Multi-Match History (oldest -> newest): {json.dumps(history)}\n"
+        f"Current Adaptation: Lv.{data.get('adaptation_level', 1)} | Nemesis Rank: {nem['rank'] if nem else 0}\n"
+        f"Current Active Policy: {json.dumps(tactics['policy'] if tactics else data.get('policy', {}))}\n"
+        f"Offline Heuristic Baseline Note: {data.get('offline_lesson', '')}"
     )
 
     await memory.mark_reflection_attempt(job_id)
     try:
-        decision = await brain.decide(
+        parsed, provider = await brain.reason_json(
             system_prompt=system_prompt,
-            history=[],
             user_context=user_ctx,
-            fallback_speech="",
-            fallback_fn=None,
+            max_tokens=360,
+            temperature=0.42,
+            json_schema=HARNESS_STRATEGIC_SCHEMA,
         )
-        if decision.speech and len(decision.speech) >= 12:
-            lesson = decision.memory_note or data.get("offline_lesson", "")
-            await memory.update_tactics_reflection(npc_id, player, lesson, decision.speech)
+        if not parsed:
+            return False
+
+        analysis = str(parsed.get("analysis", "")).strip()
+        lesson = str(parsed.get("lesson", "")).strip() or analysis or data.get("offline_lesson", "")
+        taunt = str(parsed.get("taunt", "")).strip()
+        raw_patch = parsed.get("policy_patch")
+
+        if tactics:
+            new_policy = sanitize_policy_patch(tactics["policy"], raw_patch)
+            await memory.upsert_npc_tactics(
+                npc_id,
+                player,
+                adaptation_level=int(tactics["adaptation_level"]),
+                wins=int(tactics["wins"]),
+                losses=int(tactics["losses"]),
+                best_fitness=float(tactics["best_fitness"]),
+                last_fitness=float(tactics["last_fitness"]),
+                policy=new_policy,
+                prev_policy=tactics["policy"],
+                lesson_note=f"[{provider}] {lesson}"[:280],
+                custom_taunt=(taunt or tactics.get("custom_taunt", ""))[:220],
+            )
+            await memory.add_memory(npc_id, player, f"[LLM:{provider} Strategy] {lesson}", importance=9)
             await memory.mark_reflection_done(job_id)
-            log.info("Deferred LLM reflection enriched %s vs %s: %s", npc_id, player, decision.speech[:90])
+            log.info(
+                "Core LLM Strategic Analysis [%s] upgraded %s vs %s | patch=%s | taunt=%s",
+                provider,
+                npc_id,
+                player,
+                new_policy,
+                taunt[:80],
+            )
             return True
     except Exception as exc:  # noqa: BLE001
-        log.debug("Deferred reflection skipped for job %d: %s", job_id, exc)
+        log.debug("Strategic LLM analysis skipped for job %d: %s", job_id, exc)
     return False

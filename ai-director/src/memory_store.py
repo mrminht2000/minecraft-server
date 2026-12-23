@@ -130,6 +130,19 @@ class MemoryStore:
                 total_clears INTEGER NOT NULL DEFAULT 0,
                 last_clear_at REAL NOT NULL DEFAULT 0.0
             );
+
+            CREATE TABLE IF NOT EXISTS match_history (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                npc_id TEXT NOT NULL,
+                player TEXT NOT NULL,
+                won INTEGER NOT NULL,
+                fitness REAL NOT NULL,
+                report_json TEXT NOT NULL,
+                policy_json TEXT NOT NULL,
+                created_at REAL NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_match_hist_npc_player
+                ON match_history(npc_id, player, id DESC);
             """
         )
         await self._db.commit()
@@ -549,6 +562,64 @@ class MemoryStore:
         assert self._db is not None
         await self._db.execute("UPDATE reflection_queue SET attempts = attempts + 1 WHERE id = ?", (job_id,))
         await self._db.commit()
+
+    async def count_pending_reflections(self) -> int:
+        assert self._db is not None
+        async with self._db.execute("SELECT COUNT(*) AS cnt FROM reflection_queue WHERE status = 'pending' AND attempts < 3") as cur:
+            row = await cur.fetchone()
+        return int(row["cnt"]) if row else 0
+
+    # --- Multi-Match Telemetry History (for Core LLM Strategic Reasoning) ---
+    async def record_match_history(
+        self,
+        npc_id: str,
+        player: str,
+        won: bool,
+        fitness: float,
+        report: dict[str, Any],
+        policy: dict[str, Any],
+    ) -> None:
+        assert self._db is not None
+        await self._db.execute(
+            "INSERT INTO match_history(npc_id, player, won, fitness, report_json, policy_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (
+                npc_id.lower(),
+                player.lower(),
+                1 if won else 0,
+                float(fitness),
+                json.dumps(report, ensure_ascii=False),
+                json.dumps(policy, ensure_ascii=False),
+                time.time(),
+            ),
+        )
+        await self._db.execute(
+            """
+            DELETE FROM match_history
+            WHERE npc_id = ? AND player = ?
+              AND id NOT IN (
+                SELECT id FROM match_history WHERE npc_id = ? AND player = ? ORDER BY id DESC LIMIT 8
+              )
+            """,
+            (npc_id.lower(), player.lower(), npc_id.lower(), player.lower()),
+        )
+        await self._db.commit()
+
+    async def get_recent_match_history(self, npc_id: str, player: str, limit: int = 5) -> list[dict[str, Any]]:
+        assert self._db is not None
+        async with self._db.execute(
+            "SELECT won, fitness, report_json, policy_json, created_at FROM match_history WHERE npc_id = ? AND player = ? ORDER BY id DESC LIMIT ?",
+            (npc_id.lower(), player.lower(), limit),
+        ) as cur:
+            rows = await cur.fetchall()
+        out = []
+        for r in reversed(rows):
+            out.append({
+                "won": bool(r["won"]),
+                "fitness": float(r["fitness"]),
+                "report": json.loads(r["report_json"]),
+                "policy": json.loads(r["policy_json"]),
+            })
+        return out
 
     # --- Ascension Trial Records ---
     async def get_ascension(self, player: str) -> dict[str, Any]:

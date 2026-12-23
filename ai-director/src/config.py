@@ -45,7 +45,15 @@ class Settings:
     rcon_password: str = os.environ.get("RCON_PASSWORD", "")
     mc_log_path: Path = Path(os.environ.get("MC_LOG_PATH", "/mc-data/logs/latest.log"))
 
-    # LLM Gateway (OpenAI-compatible mllm-gateway)
+    # Multi-LLM Failover Routing Order: 1=Qwen4 (local) -> 2=Claude -> 3=ChatGPT (OpenAI) -> 4=Gemini
+    llm_routing_order: tuple[str, ...] = tuple(
+        p.strip().lower()
+        for p in os.environ.get("LLM_ROUTING_ORDER", "qwen4,claude,openai,gemini").split(",")
+        if p.strip()
+    )
+    llm_failover_timeout_sec: float = _env_float("LLM_FAILOVER_TIMEOUT_SEC", 25.0)
+
+    # [1] Primary Local GPU: Qwen4 via mllm-gateway
     mllm_base_url: str = os.environ.get("MLLM_BASE_URL", "http://mllm-gateway:8090/v1")
     mllm_api_key: str = os.environ.get("MLLM_API_KEY", "")
     mllm_model: str = os.environ.get("MLLM_MODEL", "qwen4-35b-npc")
@@ -62,6 +70,22 @@ class Settings:
     mllm_circuit_open_sec: int = _env_int("MLLM_CIRCUIT_OPEN_SEC", 90)
     mllm_max_tokens: int = _env_int("MLLM_MAX_TOKENS", 220)
     mllm_temperature: float = _env_float("MLLM_TEMPERATURE", 0.72)
+
+    # [2] Failover #1: Claude (native Anthropic API OR custom OpenAI-compatible proxy)
+    claude_api_key: str = os.environ.get("CLAUDE_API_KEY", "")
+    claude_base_url: str = os.environ.get("CLAUDE_BASE_URL", "https://api.anthropic.com/v1")
+    claude_model: str = os.environ.get("CLAUDE_MODEL", "claude-sonnet-4-5")
+    claude_api_style: str = os.environ.get("CLAUDE_API_STYLE", "auto").strip().lower()  # auto|anthropic|openai
+
+    # [3] Failover #2: ChatGPT / OpenAI (or custom OpenAI-compatible proxy)
+    openai_api_key: str = os.environ.get("OPENAI_API_KEY", "")
+    openai_base_url: str = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1")
+    openai_model: str = os.environ.get("OPENAI_MODEL", "gpt-4o-mini")
+
+    # [4] Failover #3: Gemini (Google official OpenAI-compatible endpoint or custom proxy)
+    gemini_api_key: str = os.environ.get("GEMINI_API_KEY", "")
+    gemini_base_url: str = os.environ.get("GEMINI_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai")
+    gemini_model: str = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
 
     # Storage & Persona paths
     db_path: Path = Path(os.environ.get("AI_DB_PATH", "/data/ai-director/memory.db"))
