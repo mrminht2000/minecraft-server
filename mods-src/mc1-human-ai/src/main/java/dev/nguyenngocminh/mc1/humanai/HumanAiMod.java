@@ -23,6 +23,6 @@ public final class HumanAiMod implements DedicatedServerModInitializer {
         ServerLivingEntityEvents.AFTER_DAMAGE.register(MANAGER::onAfterDamage);
         ServerLivingEntityEvents.ALLOW_DEATH.register(MANAGER::onAllowDeath);
 
-        HumanAiManager.LOGGER.info("MC1 Human AI 1.0.0 initialized (20 TPS human-like Carpet Fake Player AI)");
+        HumanAiManager.LOGGER.info("MC1 Human AI 3.0.0 initialized (20 TPS human-like Carpet Fake Player AI + 12-Param Harness + Companion AI)");
     }
 }

@@ -53,6 +53,8 @@ NPC_RESPONSE_JSON_SCHEMA: dict[str, Any] = {
             },
             "reputation_delta": {"type": "integer"},
             "memory_note": {"type": "string"},
+            "memory_tags": {"type": "array", "items": {"type": "string"}},
+            "pin_memory": {"type": "boolean"},
         },
         "required": ["speech", "emotion", "action", "reputation_delta", "memory_note"],
     },
@@ -68,6 +70,8 @@ class NpcDecision:
     reputation_delta: int
     memory_note: str
     provider: str = "fallback"
+    memory_tags: list[str] | None = None
+    pin_memory: bool = False
 
 
 class _KeyAccount:
@@ -359,6 +363,8 @@ class LLMBrain:
         self.reasoning_combo: list[_ProviderSlot] = [
             self.slots[n] for n in settings.llm_reasoning_combo if n in self.slots
         ]
+        # Track active local GPU chat requests so concurrent players overflow immediately to 9router_chat!
+        self._local_chat_inflight: int = 0
         chat_active = [f"{p.name}({p.model})" for p in self.chat_combo if p.configured]
         reason_active = [f"{p.name}({p.model})" for p in self.reasoning_combo if p.configured]
         log.info(
@@ -436,9 +442,23 @@ class LLMBrain:
         json_schema: dict[str, Any] | None = None,
     ) -> tuple[str | None, str]:
         now = time.time()
-        for slot in combo:
+        ordered_combo = list(combo)
+        # Parallel Chat Overflow: if local GPU `qwen4` is currently busy handling another player's
+        # chat turn and another ready chat slot (e.g. `9router_chat`) exists, overflow immediately
+        # so 4 concurrent players never queue up behind single-concurrency local GPU!
+        if combo is self.chat_combo and self._local_chat_inflight >= 1:
+            others = [s for s in ordered_combo if s.name != "qwen4" and s.is_available(now)]
+            if others:
+                local_slots = [s for s in ordered_combo if s.name == "qwen4"]
+                ordered_combo = others + local_slots
+                log.info("Local GPU busy (inflight=%d) -> overflowing concurrent chat to [%s]", self._local_chat_inflight, others[0].name)
+
+        for slot in ordered_combo:
             if not slot.is_available(now):
                 continue
+            is_local_chat = (combo is self.chat_combo and slot.name == "qwen4")
+            if is_local_chat:
+                self._local_chat_inflight += 1
             try:
                 raw = await slot.complete_raw(
                     system_prompt,
@@ -454,6 +474,9 @@ class LLMBrain:
                 if "cooldown" not in err_text.lower():
                     slot.record_failure(err_text)
                 continue
+            finally:
+                if is_local_chat:
+                    self._local_chat_inflight = max(0, self._local_chat_inflight - 1)
         return None, "offline"
 
     async def decide(
@@ -552,14 +575,19 @@ class LLMBrain:
             except (TypeError, ValueError):
                 rep_delta = 0
             memory_note = str(data.get("memory_note", "")).strip()
+            raw_tags = data.get("memory_tags")
+            mem_tags = [str(t).strip().lower()[:24] for t in raw_tags if str(t).strip()][:5] if isinstance(raw_tags, list) else []
+            pin_mem = bool(data.get("pin_memory", False))
             return NpcDecision(
                 speech=speech[:260],
                 emotion=emotion,
                 tool=tool,
                 args=args,
                 reputation_delta=rep_delta,
-                memory_note=memory_note[:240],
+                memory_note=memory_note[:280],
                 provider=provider,
+                memory_tags=mem_tags,
+                pin_memory=pin_mem,
             )
 
         cleaned = THINK_BLOCK_RE.sub("", raw).strip()

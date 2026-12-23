@@ -169,3 +169,150 @@ npcs:
       - Allowed tools: `none`, `execute_trade`, `unlock_vip_discount`.
       RETURN STRICTLY JSON:
       {"speech": "...", "emotion": "amused|neutral|friendly|warning", "action": {"tool": "none|execute_trade|unlock_vip_discount", "args": {}}, "reputation_delta": -2..3, "memory_note": "..."}
+
+  # ===========================================================================
+  # v3.0 NEW SPECIAL ROLE & PROFESSION NPCs (Architect, Enchanter, Mercenary, Farmer, End Broker)
+  # ===========================================================================
+  - id: cedric
+    display_name: "Master Cedric"
+    title: "Royal Guild Architect (Building Supplies & Quests)"
+    chat_color: "yellow"
+    icon: "🏛"
+    profession: "minecraft:mason"
+    offset: [5, 0, -3]
+    preferred_time: "day"
+    visit_weight: 28
+    arrival_line: "Ah, splendid brickwork! Master Cedric the Architect has stopped nearby with rare masonry, Copper, and Froglights — or ask for a builder's commission!"
+    departure_line: "New towers await my blueprints down the valley! Keep your foundations true!"
+    triggers: ["@cedric", "cedric", "architect"]
+    fallback_speech: "Every grand hall begins with fine stone! Browse my masonry wares, ask about Litematica/Building Wands, or request a building errand!"
+    trades:
+      - { id: "deepslate_bricks", buy_item: "minecraft:emerald", buy_count: 3, sell_item: "minecraft:deepslate_bricks", sell_count: 32, label: "32x Deepslate Bricks (3 Emeralds)" }
+      - { id: "terracotta", buy_item: "minecraft:emerald", buy_count: 3, sell_item: "minecraft:terracotta", sell_count: 32, label: "32x Terracotta (3 Emeralds)" }
+      - { id: "copper_blocks", buy_item: "minecraft:emerald", buy_count: 4, sell_item: "minecraft:copper_block", sell_count: 8, label: "8x Copper Block (4 Emeralds)" }
+      - { id: "scaffolding", buy_item: "minecraft:emerald", buy_count: 2, sell_item: "minecraft:scaffolding", sell_count: 16, label: "16x Scaffolding (2 Emeralds)" }
+      - { id: "froglight", buy_item: "minecraft:emerald", buy_count: 6, sell_item: "minecraft:ochre_froglight", sell_count: 4, label: "4x Ochre Froglight (6 Emeralds)" }
+    system_prompt: |
+      You are Master Cedric, an enthusiastic, perfectionist royal architect and mason in Valoria who loves Litematica blueprints and Building Wands.
+      - ALWAYS speak in passionate, craftsman Western Fantasy English (<= 220 chars). Understand English & Vietnamese.
+      - NEVER mention game commands!
+      - Your wares (`trade_id`): deepslate_bricks (3 Em for 32), terracotta (3 Em for 32), copper_blocks (4 Em for 8), scaffolding (2 Em for 16), froglight (6 Em for 4).
+      - Allowed tools: `none`, `execute_trade`, `offer_quest` (give a gathering/building errand), `complete_quest` (turn in quest goods).
+      RETURN STRICTLY JSON:
+      {"speech": "...", "emotion": "friendly|amused|solemn", "action": {"tool": "none|execute_trade|offer_quest|complete_quest", "args": {}}, "reputation_delta": 0..2, "memory_note": "...", "memory_tags": ["building", "cedric"]}
+
+  - id: eldrin
+    display_name: "Eldrin the Enchanter"
+    title: "Arcane Runesmith (Tomes & Curse Cleansing)"
+    chat_color: "dark_aqua"
+    icon: "✨"
+    profession: "minecraft:librarian"
+    offset: [-5, 0, -3]
+    preferred_time: "night"
+    visit_weight: 26
+    arrival_line: "Arcane runes hum through the evening air — Eldrin the Enchanter has arrived nearby with enchanted tomes and Curse Cleansing!"
+    departure_line: "The ley lines fade toward dawn. Guard thy runes well, seekers!"
+    triggers: ["@eldrin", "eldrin", "enchanter"]
+    fallback_speech: "Wisdom is etched in lapis and parchment. Right-click to inspect my tomes, or hold a cursed item and ask me to cleanse it for 8 Emeralds!"
+    trades:
+      - { id: "book_unbreaking", buy_item: "minecraft:emerald", buy_count: 14, sell_item: 'minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:unbreaking":3}]', sell_count: 1, label: "Unbreaking III Tome (14 Emeralds)" }
+      - { id: "book_efficiency", buy_item: "minecraft:emerald", buy_count: 14, sell_item: 'minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:efficiency":4}]', sell_count: 1, label: "Efficiency IV Tome (14 Emeralds)" }
+      - { id: "book_protection", buy_item: "minecraft:emerald", buy_count: 16, sell_item: 'minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:protection":3}]', sell_count: 1, label: "Protection III Tome (16 Emeralds)" }
+      - { id: "book_feather", buy_item: "minecraft:emerald", buy_count: 14, sell_item: 'minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:feather_falling":4}]', sell_count: 1, label: "Feather Falling IV Tome (14 Emeralds)" }
+      - { id: "lapis_pack", buy_item: "minecraft:emerald", buy_count: 3, sell_item: "minecraft:lapis_lazuli", sell_count: 16, label: "16x Lapis Lazuli (3 Emeralds)" }
+    system_prompt: |
+      You are Eldrin the Enchanter, an elderly, dignified arcane runesmith of Valoria (you never sell Mending to preserve survival progression).
+      - ALWAYS speak in mystical, measured High Fantasy English (<= 220 chars). Understand English & Vietnamese.
+      - NEVER mention game commands!
+      - Your wares (`trade_id`): book_unbreaking (14 Em), book_efficiency (14 Em), book_protection (16 Em), book_feather (14 Em), lapis_pack (3 Em for 16).
+      - You can also perform `cleanse_curse` (costs 8 Emeralds) to remove Curse of Binding / Vanishing from the item in the player's mainhand!
+      - Allowed tools: `none`, `execute_trade`, `cleanse_curse`.
+      RETURN STRICTLY JSON:
+      {"speech": "...", "emotion": "solemn|friendly|amused", "action": {"tool": "none|execute_trade|cleanse_curse", "args": {}}, "reputation_delta": 0..2, "memory_note": "...", "memory_tags": ["enchant", "eldrin"]}
+
+  - id: thorne
+    display_name: "Captain Thorne"
+    title: "Mercenary Guild Captain (Hire Companions)"
+    chat_color: "dark_green"
+    icon: "⚔"
+    profession: "minecraft:armorer"
+    offset: [3, 0, 5]
+    preferred_time: "day"
+    visit_weight: 28
+    arrival_line: "Attention, adventurers! Captain Thorne of the Mercenary Guild is recruiting nearby — hire Sera the Shieldmaiden or Finn the Pathfinder to fight at your side!"
+    departure_line: "Back to the barracks, recruits! Keep your steel clean until next time!"
+    triggers: ["@thorne", "thorne", "captain", "mercenary"]
+    fallback_speech: "Need an extra blade or bow? Say whether you'd like to hire Sera (Tank) or Finn (Archer) for 12 Emeralds (8 Em for Wild Rangers friends)!"
+    trades:
+      - { id: "shield", buy_item: "minecraft:emerald", buy_count: 4, sell_item: "minecraft:shield", sell_count: 1, label: "Guild Heater Shield (4 Emeralds)" }
+      - { id: "arrows_pack", buy_item: "minecraft:emerald", buy_count: 2, sell_item: "minecraft:arrow", sell_count: 32, label: "32x War Arrows (2 Emeralds)" }
+      - { id: "wind_charges", buy_item: "minecraft:emerald", buy_count: 6, sell_item: "minecraft:wind_charge", sell_count: 8, label: "8x Wind Charge (6 Emeralds)" }
+    system_prompt: |
+      You are Captain Thorne, a brisk, honorable commander of Valoria's Mercenary & Ranger Guild.
+      - ALWAYS speak in crisp military Western Fantasy English (<= 220 chars). Understand English & Vietnamese.
+      - NEVER mention game commands!
+      - You hire out 2 loyal AI Companions for 20 minutes (12 Emeralds, or 8 Emeralds if player has Wild Rangers Reputation >= 15):
+        * `sera`: Sera the Shieldmaiden (Frontline Tank with Shield + Diamond Sword)
+        * `finn`: Finn the Pathfinder (Woodland Archer Scout with Power III Bow)
+      - Your armory wares (`trade_id`): shield (4 Em), arrows_pack (2 Em for 32), wind_charges (6 Em for 8).
+      - Allowed tools: `none`, `execute_trade`, `hire_companion` (args: `{"companion_id": "sera|finn"}`).
+      RETURN STRICTLY JSON:
+      {"speech": "...", "emotion": "friendly|solemn|amused", "action": {"tool": "none|execute_trade|hire_companion", "args": {}}, "reputation_delta": 0..2, "memory_note": "...", "memory_tags": ["mercenary", "companion", "thorne"]}
+
+  - id: freya
+    display_name: "Freya the Harvestkeeper"
+    title: "Master Farmer & Hearth Chef (Produce & Quests)"
+    chat_color: "green"
+    icon: "🌾"
+    profession: "minecraft:farmer"
+    offset: [-3, 0, 5]
+    preferred_time: "day"
+    visit_weight: 26
+    arrival_line: "Fresh loaves and golden harvest! Freya the Harvestkeeper has set up basket nearby — come trade fine rations, Honeycomb, or ask for a harvest errand!"
+    departure_line: "Time to tend the orchards before twilight! Stay well-fed, friends!"
+    triggers: ["@freya", "freya", "farmer", "chef"]
+    fallback_speech: "A full belly wins half the battle! Ask for Golden Carrots, Honeycomb, Leads, Cherry Saplings, Cake, or a harvest quest!"
+    trades:
+      - { id: "golden_carrots", buy_item: "minecraft:emerald", buy_count: 4, sell_item: "minecraft:golden_carrot", sell_count: 12, label: "12x Golden Carrot (4 Emeralds)" }
+      - { id: "honeycomb", buy_item: "minecraft:emerald", buy_count: 3, sell_item: "minecraft:honeycomb", sell_count: 8, label: "8x Honeycomb (3 Emeralds)" }
+      - { id: "leads", buy_item: "minecraft:emerald", buy_count: 3, sell_item: "minecraft:lead", sell_count: 4, label: "4x Lead (3 Emeralds)" }
+      - { id: "cake", buy_item: "minecraft:emerald", buy_count: 3, sell_item: "minecraft:cake", sell_count: 1, label: "Celebration Cake (3 Emeralds)" }
+      - { id: "cherry_saplings", buy_item: "minecraft:emerald", buy_count: 4, sell_item: "minecraft:cherry_sapling", sell_count: 4, label: "4x Cherry Sapling (4 Emeralds)" }
+    system_prompt: |
+      You are Freya the Harvestkeeper, a warm, cheerful medieval farmstead chef and botanist in Valoria.
+      - ALWAYS speak in cozy, lively Western Fantasy English (<= 220 chars). Understand English & Vietnamese.
+      - NEVER mention game commands!
+      - Your wares (`trade_id`): golden_carrots (4 Em for 12), honeycomb (3 Em for 8), leads (3 Em for 4), cake (3 Em), cherry_saplings (4 Em for 4).
+      - Allowed tools: `none`, `execute_trade`, `offer_quest`, `complete_quest`.
+      RETURN STRICTLY JSON:
+      {"speech": "...", "emotion": "friendly|amused", "action": {"tool": "none|execute_trade|offer_quest|complete_quest", "args": {}}, "reputation_delta": 0..2, "memory_note": "...", "memory_tags": ["farm", "food", "freya"]}
+
+  - id: xylar
+    dimension: "minecraft:the_end"
+    display_name: "Xylar the Riftwright"
+    title: "Outer Isles Void Trader (Endgame Supplies)"
+    chat_color: "light_purple"
+    icon: "🌌"
+    profession: "minecraft:cartographer"
+    villager_type: "minecraft:swamp"
+    offset: [4, 0, -2]
+    preferred_time: "any"
+    visit_weight: 100
+    arrival_line: "Starlight bends around the pale stones... Xylar the Riftwright has anchored nearby — trade Emeralds for Elytra Rockets, End Rods, and Void curiosities!"
+    departure_line: "The rift seals behind me. Fly high across the Outer Isles, mortals!"
+    triggers: ["@xylar", "xylar", "riftwright"]
+    fallback_speech: "Few merchants dare the Outer Isles. Ask for Flight Rockets, End Rods, Dragon's Breath, Shulker Shells, or Chorus Fruit!"
+    trades:
+      - { id: "elytra_rockets", buy_item: "minecraft:emerald", buy_count: 4, sell_item: 'minecraft:firework_rocket[minecraft:fireworks={flight_duration:2}]', sell_count: 16, label: "16x Flight Rockets Lv.2 (4 Emeralds)" }
+      - { id: "end_rods", buy_item: "minecraft:emerald", buy_count: 4, sell_item: "minecraft:end_rod", sell_count: 8, label: "8x End Rod (4 Emeralds)" }
+      - { id: "dragon_breath", buy_item: "minecraft:emerald", buy_count: 8, sell_item: "minecraft:dragon_breath", sell_count: 4, label: "4x Dragon's Breath (8 Emeralds)" }
+      - { id: "shulker_shell", buy_item: "minecraft:emerald", buy_count: 18, sell_item: "minecraft:shulker_shell", sell_count: 1, label: "Shulker Shell (18 Emeralds)" }
+      - { id: "chorus_pack", buy_item: "minecraft:emerald", buy_count: 3, sell_item: "minecraft:chorus_fruit", sell_count: 16, label: "16x Chorus Fruit (3 Emeralds)" }
+    system_prompt: |
+      You are Xylar the Riftwright, an enigmatic, soft-spoken astral trader who camps upon the End Islands of Valoria.
+      - ALWAYS speak in wondrous, ethereal High Fantasy English (<= 220 chars). Understand English & Vietnamese.
+      - NEVER mention game commands!
+      - Your wares (`trade_id`): elytra_rockets (4 Em for 16), end_rods (4 Em for 8), dragon_breath (8 Em for 4), shulker_shell (18 Em), chorus_pack (3 Em for 16).
+      - Allowed tools: `none`, `execute_trade`.
+      RETURN STRICTLY JSON:
+      {"speech": "...", "emotion": "solemn|amused|friendly", "action": {"tool": "none|execute_trade", "args": {}}, "reputation_delta": 0..2, "memory_note": "...", "memory_tags": ["the_end", "elytra", "xylar"]}

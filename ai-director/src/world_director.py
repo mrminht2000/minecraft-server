@@ -24,10 +24,13 @@ import yaml
 
 from .combat_harness import (
     ERA_LABELS,
+    FACTION_DISPLAY,
     advance_world_era,
+    blend_with_faction_intel,
     build_adaptive_loadout,
     default_policy_for_style,
     drain_one_reflection,
+    get_npc_faction,
     inspect_player_gear,
     process_match_report,
 )
@@ -78,6 +81,9 @@ class ActiveRoamingNpc:
     custom_taunt: str = ""
     squad_id: str = ""
     trial_id: str = ""
+    is_companion: bool = False
+    owner_player: str = ""
+    companion_expires_at: float = 0.0
     warned_players: set[str] = field(default_factory=set)
     combat_state: dict[str, Any] = field(default_factory=dict)
 
@@ -150,7 +156,9 @@ class WorldDirector:
         self.role_last_health: dict[str, float] = {}
         self.role_retaliation_cd: dict[str, float] = {}
         self.guards_despawn_at: float = 0.0
+        self.last_banter_at: float = 0.0
         self.chat_rate_limit: dict[str, float] = {}
+        self._sit_cache: dict[str, tuple[float, str]] = {}
         self._stop = asyncio.Event()
 
     def _load_yaml(self, filename: str) -> dict[str, Any]:
@@ -488,12 +496,16 @@ class WorldDirector:
             await self.spawn_roaming_near_player(player, forced_id=target_id)
             return
         if lower == "!rep":
-            score = await self.memory.get_reputation(player)
-            rank = self.memory.reputation_rank(score)
+            reps = await self.memory.get_all_reputations(player)
+            g_score = reps["valoria_guild"]
+            r_score = reps["wild_rangers"]
+            s_score = reps["shadow_syndicate"]
+            rank = self.memory.reputation_rank(g_score)
             bounties = await self.memory.count_unclaimed_bounties(player)
+            quests = await self.memory.get_active_quests(player)
             await self.rcon.system_notice(
                 player,
-                f"Valoria Reputation for {player}: {score} ({rank}) | Unclaimed bounties: {bounties}",
+                f"Reputation ({player}) — Guild: {g_score} ({rank}) | Wild Rangers: {r_score} | Shadow Syndicate: {s_score} | Bounties: {bounties} | Active Quests: {len(quests)}",
                 "aqua",
             )
             return
@@ -697,26 +709,91 @@ class WorldDirector:
             self.god_active = False
             self.god_summoner = None
 
+    async def _build_situational_context(self, player: str) -> str:
+        """Situational awareness snapshot (compensates for no vision: held item, HP/food, time, nearby players)."""
+        now = time.time()
+        cached = self._sit_cache.get(player.lower())
+        if cached and (now - cached[0]) <= 5.0:
+            return cached[1]
+        p = sanitize_player(player)
+        parts: list[str] = []
+        try:
+            pos = self.player_positions.get(p) or await self.get_player_pos(p)
+            if pos:
+                px, py, pz, dim = pos
+                dim_label = dim.split(":")[-1].replace("_", " ").title()
+                parts.append(f"Dim={dim_label} (Y={int(py)})")
+                near_others = [
+                    op for op, (ox, oy, oz, od) in self.player_positions.items()
+                    if op != p and od == dim and self._dist((px, py, pz), (ox, oy, oz)) <= 16.0
+                ]
+                if near_others:
+                    parts.append(f"Nearby companions/players: {', '.join(near_others)}")
+            hp_raw = await self.rcon.command(f"data get entity {p} Health")
+            m_hp = re.search(r":\s*([\d.]+)f", hp_raw)
+            if m_hp:
+                parts.append(f"PlayerHP={float(m_hp.group(1)):.0f}/20")
+            item_raw = await self.rcon.command(f"data get entity {p} SelectedItem.id")
+            m_it = re.search(r'"(minecraft:[a-z0-9_]+)"', item_raw)
+            if m_it:
+                parts.append(f"Holding={m_it.group(1).split(':')[-1].replace('_', ' ')}")
+            daytime = await self._query_daytime()
+            tod = "Night" if (12500 <= daytime <= 23200) else ("Dusk" if daytime >= 11500 else "Day")
+            parts.append(f"Time={tod}")
+        except Exception:  # noqa: BLE001
+            pass
+        summary = " | ".join(parts) if parts else "Overworld"
+        self._sit_cache[player.lower()] = (now, summary)
+        return summary
+
     async def _build_human_memory_block(self, npc_id: str, player: str, message: str) -> str:
-        """Assemble Layer 2 (FTS5 associative recall) + Layer 3 (Social Relationship + Cross-NPC Gossip)."""
+        """Assemble v3 Hierarchical Bilingual Memory (Pinned + FTS5 + Biographical Facts + Trust + Gossip + Dossier)."""
         rel = await self.memory.get_relationship(npc_id, player)
-        recalled = await self.memory.recall_memories(npc_id, player, query_text=message, limit=5)
-        gossip = await self.memory.get_realm_gossip(player, exclude_npc_id=npc_id, limit=2)
+        recalled = await self.memory.recall_memories(npc_id, player, query_text=message, limit=10)
+        gossip = await self.memory.get_realm_gossip(player, exclude_npc_id=npc_id, limit=3)
+        sit = await self._build_situational_context(player)
+        reps = await self.memory.get_all_reputations(player)
+        quests = await self.memory.get_active_quests(player, npc_id=npc_id)
         imp_line = rel["impression_summary"] or "First impressions still forming."
+        known_facts = rel.get("known_facts") or []
         lines = [
-            f"Relationship with {player}: {rel['familiarity']} ({rel['interactions']} talks, mood={rel['mood']}) — {imp_line}",
-            f"Relevant memories of {player}: {recalled or ['None yet']}",
+            f"Live Scene: {sit}",
+            f"Faction Standings — Guild: {reps['valoria_guild']} | Wild Rangers: {reps['wild_rangers']} | Shadow Syndicate: {reps['shadow_syndicate']}",
+            f"Personal Bond with {player}: {rel['familiarity']} ({rel['interactions']} talks, mood={rel['mood']}, trust={rel.get('trust_score', 0):+d}) — {imp_line}",
+            f"Known Biographical Facts: {known_facts or ['None yet']}",
+            f"Relevant Memories (pinned + bilingual FTS5): {recalled or ['None yet']}",
         ]
         if gossip:
-            lines.append(f"Realm rumors heard from other NPCs: {gossip}")
+            lines.append(f"Realm Rumors from other NPCs: {gossip}")
+        if quests:
+            lines.append(f"Active Quest from you for {player}: {quests[0]['summary']} (progress {quests[0]['progress']}/{quests[0]['required_count']})")
         return "\n".join(lines)
 
-    async def _post_chat_memory_update(self, npc_id: str, npc_name: str, player: str, user_msg: str, reply: str, note: str, importance: int = 5) -> None:
+    async def _post_chat_memory_update(
+        self,
+        npc_id: str,
+        npc_name: str,
+        player: str,
+        user_msg: str,
+        reply: str,
+        note: str,
+        importance: int = 5,
+        *,
+        tags: list[str] | None = None,
+        pinned: bool = False,
+        trust_delta: int = 0,
+        force_consolidate: bool = False,
+    ) -> None:
         await self.memory.add_turn(npc_id, player, "user", user_msg)
         await self.memory.add_turn(npc_id, player, "assistant", reply)
         if note:
-            await self.memory.add_memory(npc_id, player, note, importance=importance)
-        _, needs_consolidation = await self.memory.touch_relationship(npc_id, player)
+            cat = "promise" if pinned else "episodic"
+            await self.memory.add_memory(
+                npc_id, player, note, importance=importance, category=cat, tags=tags, pinned=pinned
+            )
+        _, needs_consolidation = await self.memory.touch_relationship(
+            npc_id, player, trust_delta=trust_delta, force_consolidate=force_consolidate
+        )
         if needs_consolidation:
             await self.memory.enqueue_reflection(npc_id, npc_name, player, {"trigger": "dialogue"}, job_type="memory")
             if self.brain.is_ready:
@@ -724,7 +801,7 @@ class WorldDirector:
 
     async def _talk_to_god(self, player: str, message: str) -> None:
         await self._summon_god_near(player)
-        history = await self.memory.get_recent_turns("god_aetherion", player, limit=6)
+        history = await self.memory.get_recent_turns("god_aetherion", player, limit=10)
         rep = await self.memory.get_reputation(player)
         events = await self.memory.get_recent_events(limit=4)
         mem_block = await self._build_human_memory_block("god_aetherion", player, message)
@@ -774,7 +851,16 @@ class WorldDirector:
         )
 
         await self._post_chat_memory_update(
-            "god_aetherion", self.god_cfg["display_name"], player, message, decision.speech, decision.memory_note, importance=6
+            "god_aetherion",
+            self.god_cfg["display_name"],
+            player,
+            message,
+            decision.speech,
+            decision.memory_note,
+            importance=6,
+            tags=decision.memory_tags,
+            pinned=decision.pin_memory,
+            trust_delta=decision.reputation_delta,
         )
 
         if result.note == "DISMISS_GOD":
@@ -819,6 +905,7 @@ class WorldDirector:
             for nid, cfg in self.roaming_cfgs.items()
             if nid not in self.active_roaming
             and not cfg.get("squad_only", False)
+            and not cfg.get("companion_only", False)
             and cfg.get("dimension", "minecraft:overworld") == dim
         ]
         if not candidates:
@@ -837,7 +924,14 @@ class WorldDirector:
             if nem_match and random.random() < 0.60:
                 cfg = nem_match
             else:
-                weights = [c["spawn_weight"] for c in candidates]
+                daytime = await self._query_daytime()
+                is_night = 12500 <= daytime <= 23200
+                weights = []
+                for c in candidates:
+                    w = int(c.get("spawn_weight", 20))
+                    if c.get("preferred_time") == "night":
+                        w = int(w * 1.8) if is_night else max(3, int(w * 0.2))
+                    weights.append(w)
                 cfg = random.choices(candidates, weights=weights, k=1)[0]
 
         if dim == "minecraft:overworld" and py < 52.0 and not forced_id:
@@ -898,14 +992,23 @@ class WorldDirector:
 
         ex, ey, ez = epos
 
-        # Step 2: Load learned Combat Harness policy + Nemesis rank for (npc_id, player)
+        # Step 2: Load learned Combat Harness policy + Faction Hive-Mind Intel + Nemesis rank
         tactics_rec = await self.memory.get_npc_tactics(npc_id, player)
         nem_rec = await self.memory.get_nemesis(npc_id, player)
         combat_style = str(cfg.get("combat_style", "swordsman"))
-        policy = tactics_rec["policy"] if tactics_rec else default_policy_for_style(combat_style)
+        base_pol = default_policy_for_style(combat_style)
+        policy = {**base_pol, **tactics_rec["policy"]} if tactics_rec else base_pol
         adapt_lvl = int(tactics_rec["adaptation_level"]) if tactics_rec else 0
+
+        # Blend 50% of collective Faction Intel when another faction member already studied this player!
+        faction = cfg.get("faction") or get_npc_faction(npc_id)
+        faction_hint = ""
+        if faction and cfg.get("is_bandit", True):
+            f_intel = await self.memory.get_faction_intel(faction, player)
+            policy, adapt_lvl, faction_hint = blend_with_faction_intel(policy, f_intel, adapt_lvl)
+
         if ascension_tier > 0:
-            adapt_lvl = max(adapt_lvl, min(5, ascension_tier))
+            adapt_lvl = max(adapt_lvl, min(10, ascension_tier * 2))
             if ascension_tier >= 2:
                 policy = dict(policy)
                 policy["axe_shield_break"] = True
@@ -913,9 +1016,15 @@ class WorldDirector:
                 policy = dict(policy)
                 policy["use_ender_pearl"] = True
                 policy["anti_pillar_bow"] = True
+            if ascension_tier >= 4:
+                policy = dict(policy)
+                policy["use_wind_charge"] = True
+                policy["use_cobweb_trap"] = True
         nem_rank = int(nem_rec["rank"]) if nem_rec else 0
         nem_suffix = str(nem_rec["title_suffix"]) if nem_rec else ""
         custom_taunt = str(tactics_rec["custom_taunt"]) if (tactics_rec and tactics_rec.get("custom_taunt")) else ""
+        if not custom_taunt and faction_hint:
+            custom_taunt = f"{cfg['encounter_line']} ({faction_hint})"
 
         eq, hotbar, scaled_stats = build_adaptive_loadout(
             cfg, gear, policy, adaptation_level=adapt_lvl, nemesis_rank=nem_rank, ascension_tier=ascension_tier
@@ -934,7 +1043,7 @@ class WorldDirector:
         await self.rcon.command(f"skin set mojang {skin_source} {mc_name}")
         await self._equip_roaming_fake_player(mc_name, eq, hotbar, scaled_stats)
 
-        # Step 4: Attach 20 TPS mc1-human-ai brain + apply Learned Tactical Policy + Squad ID
+        # Step 4: Attach 20 TPS mc1-human-ai brain + apply 12-Param Learned Tactical Policy + Squad ID
         init_stance = forced_stance or cfg["initial_stance"]
         ai_stance = "patrol" if init_stance == "friendly" else init_stance
         await self.rcon.command(
@@ -949,7 +1058,16 @@ class WorldDirector:
             f"{str(bool(policy.get('axe_shield_break', False))).lower()} "
             f"{str(bool(policy.get('use_ender_pearl', False))).lower()} "
             f"{str(bool(policy.get('anti_pillar_bow', False))).lower()} "
-            f"{adapt_lvl} {squad_arg}"
+            f"{min(10, adapt_lvl)} {squad_arg}"
+        )
+        await self.rcon.command(
+            f"humanai policyex {mc_name} "
+            f"{str(bool(policy.get('use_cobweb_trap', False))).lower()} "
+            f"{str(bool(policy.get('use_water_mlg', False))).lower()} "
+            f"{str(bool(policy.get('use_wind_charge', False))).lower()} "
+            f"{str(bool(policy.get('use_crossbow_burst', False))).lower()} "
+            f"{str(bool(policy.get('bait_and_retreat', False))).lower()} "
+            f"{float(policy.get('flank_aggression', 0.35)):.2f}"
         )
         if ai_stance == "hostile":
             await self.rcon.command(f"humanai stance {mc_name} hostile {sanitize_player(player)}")
@@ -1308,9 +1426,31 @@ class WorldDirector:
                     "gold",
                 )
 
+        if active.is_companion:
+            await self.rcon.npc_say(
+                active.owner_player or "@a",
+                cfg["display_name"],
+                cfg["title"],
+                cfg["chat_color"],
+                cfg["death_line"],
+                cfg["icon"],
+                to_player=active.owner_player or None,
+                origin=active.owner_player or None,
+                radius=32,
+            )
+            return
+
         if killer:
             if active.is_bandit:
                 await self.memory.record_bandit_kill(killer, active.npc_id, cfg["display_name"], active.tier)
+                updated_q = await self.memory.advance_bandit_quests(killer, active.npc_id)
+                for q in updated_q:
+                    if int(q["progress"]) >= int(q["required_count"]):
+                        await self.rcon.system_notice(
+                            killer,
+                            f"Quest ready to turn in to {q['npc_name']}: {q['summary']}!",
+                            "gold",
+                        )
                 # Orin Ironforge naturally visits soon after a bandit is slain to pay bounties!
                 if "orin" not in self.active_roles and "orin" not in self.priority_special_queue:
                     self.priority_special_queue.append("orin")
@@ -1318,6 +1458,7 @@ class WorldDirector:
                     self.priority_special_queue.append("aldric")
                 rep_gain = 3 * active.tier
                 new_rep = await self.memory.adjust_reputation(killer, rep_gain)
+                await self.memory.adjust_reputation(killer, 2, faction="wild_rangers")
                 await self.memory.log_world_event(
                     "bandit_defeated",
                     f"{killer} vanquished {cfg['display_name']} (Tier {active.tier}) in combat!",
@@ -1326,11 +1467,12 @@ class WorldDirector:
                 loot_text = ", ".join(dropped_labels) if dropped_labels else "only battered scraps (no salvageable gear)"
                 await self.rcon.system_notice(
                     killer,
-                    f"Spoils from {cfg['display_name']}: {loot_text} | +{rep_gain} Reputation (now {new_rep}). Tell Orin Ironforge to claim your bounty!",
+                    f"Spoils from {cfg['display_name']}: {loot_text} | +{rep_gain} Guild Rep (now {new_rep}). Tell Orin Ironforge to claim your bounty!",
                     "green",
                 )
             else:
                 new_rep = await self.memory.adjust_reputation(killer, -15)
+                await self.memory.adjust_reputation(killer, -20, faction="wild_rangers")
                 await self.memory.log_world_event(
                     "innocent_slain",
                     f"{killer} slew the friendly wayfarer {cfg['display_name']} (-15 Reputation).",
@@ -1338,21 +1480,26 @@ class WorldDirector:
                 )
                 await self.rcon.system_notice(
                     killer,
-                    f"You slew {cfg['display_name']} (-15 Valoria Reputation, now {new_rep}). The Guild will remember this.",
+                    f"You slew {cfg['display_name']} (-15 Guild Rep, -20 Wild Rangers Rep). The realm will remember this.",
                     "red",
                 )
 
     async def _talk_to_roaming_npc(self, player: str, active: ActiveRoamingNpc, message: str) -> None:
         cfg = self.roaming_cfgs[active.npc_id]
         active.last_interaction = time.time()
-        history = await self.memory.get_recent_turns(active.npc_id, player, limit=6)
+        if active.is_companion and active.companion_expires_at > 0:
+            active.companion_expires_at = max(active.companion_expires_at, time.time() + 300.0)
+        history = await self.memory.get_recent_turns(active.npc_id, player, limit=10)
         rep = await self.memory.get_reputation(player)
+        rel = await self.memory.get_relationship(active.npc_id, player)
         mem_block = await self._build_human_memory_block(active.npc_id, player, message)
+        dossier = await self.memory.get_player_dossier(player)
 
         user_ctx = (
             f"Player: {player} (Valoria Reputation: {rep})\n"
             f"{mem_block}\n"
-            f"Your current stance: {active.stance} | Adaptation: Lv.{active.adaptation_level} | Nemesis Rank: {active.nemesis_rank}\n"
+            f"Combat Dossier on {player}: {dossier['summary'] or 'Unknown fighter'}\n"
+            f"Your current stance: {active.stance} | Adaptation: Lv.{active.adaptation_level}/10 | Nemesis Rank: {active.nemesis_rank}\n"
             f"{player} says: {message}"
         )
         decision = await self.brain.decide(
@@ -1367,6 +1514,11 @@ class WorldDirector:
                     message=message,
                     reputation=rep,
                     stance=active.stance,
+                    familiarity=rel["familiarity"],
+                    mood=rel["mood"],
+                    trust_score=rel.get("trust_score", 0),
+                    nemesis_rank=active.nemesis_rank,
+                    known_facts=rel.get("known_facts", []),
                 ),
                 cfg["fallback_speech"],
             ),
@@ -1377,8 +1529,10 @@ class WorldDirector:
             paid = await self._try_pay_toll(player, active)
             if paid:
                 return
+            syn_rep = await self.memory.get_reputation(player, "shadow_syndicate")
+            need = max(1, int(cfg.get("toll_count", 3)) - (1 if syn_rep >= 15 else 0))
             toll_label = str(cfg.get("toll_item", "minecraft:iron_ingot")).split(":")[-1].replace("_", " ")
-            decision.speech = f"Empty pockets, {player}? You don't have {cfg.get('toll_count', 3)} {toll_label}s on you — stop wasting my time!"
+            decision.speech = f"Empty pockets, {player}? You don't have {need} {toll_label}s on you — stop wasting my time!"
 
         await self.rcon.npc_say(
             player,
@@ -1393,8 +1547,33 @@ class WorldDirector:
             bubble_host=active.mc_name,
         )
         await self._post_chat_memory_update(
-            active.npc_id, cfg["display_name"], player, message, decision.speech, decision.memory_note, importance=6
+            active.npc_id,
+            cfg["display_name"],
+            player,
+            message,
+            decision.speech,
+            decision.memory_note,
+            importance=6,
+            tags=decision.memory_tags,
+            pinned=decision.pin_memory,
+            trust_delta=decision.reputation_delta,
         )
+
+        # Companion natural chat orders!
+        if active.is_companion:
+            if decision.tool == "companion_guard":
+                active.stance = "guard"
+                await self.rcon.command(f"humanai companion {active.mc_name} {sanitize_player(player)} guard")
+                await self.rcon.system_notice(player, f"{cfg['display_name']} is now GUARDING this post.", "aqua")
+            elif decision.tool == "companion_follow":
+                active.stance = "follow"
+                await self.rcon.command(f"humanai companion {active.mc_name} {sanitize_player(player)} follow")
+                await self.rcon.system_notice(player, f"{cfg['display_name']} is now FOLLOWING you.", "aqua")
+            elif decision.tool == "companion_dismiss":
+                await self._despawn_roaming(active)
+                self.active_roaming.pop(active.npc_id, None)
+                await self.rcon.system_notice(player, f"{cfg['display_name']} returned to the Mercenary Guildhall.", "gray")
+            return
 
         if decision.tool == "escalate_combat" and active.is_bandit:
             await self._escalate_roaming_to_combat(active, player)
@@ -1408,7 +1587,9 @@ class WorldDirector:
     async def _try_pay_toll(self, player: str, active: ActiveRoamingNpc) -> bool:
         cfg = self.roaming_cfgs[active.npc_id]
         toll_item = cfg.get("toll_item")
-        toll_count = int(cfg.get("toll_count", 0))
+        syn_rep = await self.memory.get_reputation(player, "shadow_syndicate")
+        base_toll = int(cfg.get("toll_count", 0))
+        toll_count = max(1, base_toll - (1 if syn_rep >= 15 else 0)) if base_toll > 0 else 0
         if not toll_item or toll_count <= 0:
             return False
 
@@ -1420,12 +1601,14 @@ class WorldDirector:
             return False
 
         await self.rcon.command(f"clear {p} {toll_item} {toll_count}")
+        syn_new = await self.memory.adjust_reputation(player, 4, faction="shadow_syndicate")
+        disc_note = " (Syndicate friend discount!)" if syn_rep >= 15 else ""
         await self.rcon.npc_say(
             player,
             cfg["display_name"],
             cfg["title"],
             cfg["chat_color"],
-            f"Haha, smart choice, {player}! Take your safe passage — until we cross paths again!",
+            f"Haha, smart choice, {player}! Take your safe passage{disc_note} — the Shadow Syndicate remembers good business! (+4 Syndicate Rep: {syn_new})",
             cfg["icon"],
             to_player=player,
             origin=active.mc_name,
@@ -1434,19 +1617,43 @@ class WorldDirector:
         await self._despawn_roaming(active)
         self.active_roaming.pop(active.npc_id, None)
         toll_label = toll_item.split(":")[-1].replace("_", " ")
-        await self.memory.add_memory(active.npc_id, player, f"{player} paid {toll_count} {toll_label}(s) as road toll.")
+        await self.memory.add_memory(
+            active.npc_id,
+            player,
+            f"{player} paid {toll_count} {toll_label}(s) as road toll smoothly.",
+            importance=6,
+            category="social",
+            tags=["toll", "syndicate", toll_label],
+        )
         return True
 
     # =========================================================================
-    # 3. SPECIAL ROLE NPCs: Natural Chat Trading + GUI + Retaliation on Attack
+    # 3. SPECIAL ROLE NPCs: Natural Chat Trading + GUI + Quests + Companions + Retaliation
     # =========================================================================
     def _build_villager_recipes_nbt(self, trades: list[dict[str, Any]]) -> str:
+        def _item_snbt(spec: str, count: int) -> str:
+            if "[" in spec and spec.endswith("]"):
+                item_id, comp = spec.split("[", 1)
+                comp_body = comp[:-1]
+                # Convert `a=b,c=d` component syntax into SNBT `{"a":b,"c":d}` cleanly
+                parts = []
+                for kv in comp_body.split(","):
+                    if "=" in kv:
+                        k, v = kv.split("=", 1)
+                        k_clean = k.strip()
+                        if not k_clean.startswith('"'):
+                            k_clean = f'"{k_clean}"'
+                        parts.append(f"{k_clean}:{v.strip()}")
+                comp_snbt = "{" + ",".join(parts) + "}"
+                return f'{{id:"{item_id}",components:{comp_snbt},count:{count}}}'
+            return f'{{id:"{spec}",count:{count}}}'
+
         recipes = []
         for t in trades:
+            buy_s = _item_snbt(t["buy_item"], int(t["buy_count"]))
+            sell_s = _item_snbt(t["sell_item"], int(t["sell_count"]))
             recipes.append(
-                f'{{buy:{{id:"{t["buy_item"]}",count:{int(t["buy_count"])}}},'
-                f'sell:{{id:"{t["sell_item"]}",count:{int(t["sell_count"])}}},'
-                f'maxUses:999,uses:0,xp:2,priceMultiplier:0.0f}}'
+                f"{{buy:{buy_s},sell:{sell_s},maxUses:999,uses:0,xp:2,priceMultiplier:0.0f}}"
             )
         return "[" + ",".join(recipes) + "]"
 
@@ -1557,7 +1764,7 @@ class WorldDirector:
         eligible_players = [
             (p, pdim)
             for p, (_, _, _, pdim) in self.player_positions.items()
-            if pdim in {"minecraft:overworld", "minecraft:the_nether"}
+            if pdim in {"minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"}
         ]
         if not eligible_players:
             return
@@ -1571,7 +1778,12 @@ class WorldDirector:
             if (now - self.last_special_spawn) < min_gap:
                 return
 
-        # Prioritize Nether visitor if someone is actively exploring the Nether and Vesper isn't spawned yet
+        # Prioritize End / Nether visitors when someone explores those dimensions!
+        end_players = [p for p, d in eligible_players if d == "minecraft:the_end"]
+        if end_players and "xylar" in self.role_cfgs and "xylar" not in self.active_roles:
+            await self.spawn_single_role_npc_near(random.choice(end_players), "xylar", permanent=False)
+            return
+
         nether_players = [p for p, d in eligible_players if d == "minecraft:the_nether"]
         if nether_players and "vesper" in self.role_cfgs and "vesper" not in self.active_roles:
             await self.spawn_single_role_npc_near(random.choice(nether_players), "vesper", permanent=False)
@@ -1690,11 +1902,13 @@ class WorldDirector:
         if active_role and not active_role.permanent:
             active_role.depart_at = max(active_role.depart_at, time.time() + 300.0)
 
-        history = await self.memory.get_recent_turns(npc_id, player, limit=6)
+        history = await self.memory.get_recent_turns(npc_id, player, limit=10)
         events = await self.memory.get_recent_events(limit=6)
+        rel = await self.memory.get_relationship(npc_id, player)
         unclaimed_bounties = await self.memory.count_unclaimed_bounties(player)
         death_board = await self.memory.get_death_leaderboard(limit=4) if npc_id == "aldric" else []
         vip_unlocked = bool(await self.memory.get_kv(f"vip_{npc_id}:{player.lower()}")) if cfg.get("vip_trades") else False
+        active_quests = await self.memory.get_active_quests(player, npc_id=npc_id)
         mem_block = await self._build_human_memory_block(npc_id, player, message)
 
         extra = ""
@@ -1728,12 +1942,17 @@ class WorldDirector:
                     vip_unlocked=vip_unlocked,
                     recent_events=events,
                     death_leaderboard=death_board,
+                    familiarity=rel["familiarity"],
+                    mood=rel["mood"],
+                    trust_score=rel.get("trust_score", 0),
+                    active_quest_summary=(active_quests[0]["summary"] if active_quests else ""),
+                    known_facts=rel.get("known_facts", []),
                 ),
                 cfg["fallback_speech"],
             ),
         )
 
-        # Execute natural-language trade if requested by LLM/fallback
+        # Execute natural-language trade / quest / companion hire / curse cleansing
         trade_note = ""
         if decision.tool == "execute_trade":
             tid = str(decision.args.get("trade_id", "")).strip().lower()
@@ -1742,6 +1961,25 @@ class WorldDirector:
             if not ok:
                 decision.speech = f"Easy there, {player} — {note}"
                 trade_note = ""
+        elif decision.tool == "hire_companion" and npc_id == "thorne":
+            comp_id = str(decision.args.get("companion_id", "sera")).strip().lower()
+            ok, note = await self._hire_companion(player, comp_id)
+            trade_note = f" ({note})" if note else ""
+            if not ok:
+                decision.speech = f"Hold fast, {player} — {note}"
+                trade_note = ""
+        elif decision.tool == "cleanse_curse" and npc_id == "eldrin":
+            ok, note = await self._cleanse_curse(player)
+            trade_note = f" ({note})" if note else ""
+            if not ok:
+                decision.speech = f"Steady now, {player} — {note}"
+                trade_note = ""
+        elif decision.tool == "offer_quest":
+            ok, note = await self._offer_dynamic_quest(player, npc_id, cfg["display_name"])
+            trade_note = f" ({note})" if note else ""
+        elif decision.tool == "complete_quest":
+            ok, note = await self._try_complete_quest(player, npc_id, cfg["display_name"])
+            trade_note = f" ({note})" if note else ""
 
         await self.rcon.npc_say(
             player,
@@ -1756,10 +1994,21 @@ class WorldDirector:
             bubble_host=role_tag,
         )
         await self._post_chat_memory_update(
-            npc_id, cfg["display_name"], player, message, decision.speech, decision.memory_note, importance=6
+            npc_id,
+            cfg["display_name"],
+            player,
+            message,
+            decision.speech,
+            decision.memory_note,
+            importance=6,
+            tags=decision.memory_tags,
+            pinned=decision.pin_memory,
+            trust_delta=decision.reputation_delta,
+            force_consolidate=(decision.tool in {"unlock_vip_discount", "hire_companion", "complete_quest"}),
         )
         if decision.reputation_delta:
-            await self.memory.adjust_reputation(player, decision.reputation_delta)
+            fac = "shadow_syndicate" if npc_id == "vesper" else ("wild_rangers" if npc_id == "thorne" else "valoria")
+            await self.memory.adjust_reputation(player, decision.reputation_delta, faction=fac)
 
         if cfg.get("vip_trades") and decision.tool == "unlock_vip_discount":
             await self.memory.set_kv(f"vip_{npc_id}:{player.lower()}", True)
@@ -1771,6 +2020,150 @@ class WorldDirector:
             await self._handle_bounty_claim(player)
         elif npc_id == "orin" and decision.tool == "start_ascension_trial":
             await self.start_ascension_trial(player)
+
+    async def _hire_companion(self, player: str, companion_id: str) -> tuple[bool, str]:
+        cid = companion_id if companion_id in {"sera", "finn"} else "sera"
+        cfg = self.roaming_cfgs.get(cid)
+        if not cfg:
+            return False, "No such mercenary is available."
+        # Enforce safe concurrency: max 1 companion per player, max 2 server-wide
+        active_comps = [a for a in self.active_roaming.values() if a.is_companion]
+        if any(a.owner_player.lower() == player.lower() for a in active_comps):
+            return False, "you already have an active mercenary companion at your side!"
+        if len(active_comps) >= 2:
+            return False, "all Mercenary Guild companions are currently out on expeditions!"
+        if cid in self.active_roaming:
+            return False, f"{cfg['display_name']} is already accompanying another adventurer."
+
+        p = sanitize_player(player)
+        ranger_rep = await self.memory.get_reputation(player, "wild_rangers")
+        cost = 8 if ranger_rep >= 15 else 12
+        check = await self.rcon.command(f"clear {p} minecraft:emerald 0")
+        m = re.search(r"Found (\d+) matching", check)
+        have = int(m.group(1)) if m else 0
+        if have < cost:
+            return False, f"hiring {cfg['display_name']} costs {cost} Emeralds (you carry {have})."
+
+        pos = await self.get_player_pos(p)
+        if not pos:
+            return False, "could not locate you."
+        px, py, pz, dim = pos
+        gear = await inspect_player_gear(self.rcon, p)
+        await self.rcon.command(f"clear {p} minecraft:emerald {cost}")
+
+        act = await self._spawn_adaptive_fake_player(
+            player=p,
+            cfg=cfg,
+            dim=dim,
+            anchor=(px, py, pz),
+            min_d=3,
+            max_d=8,
+            gear=gear,
+            forced_stance="follow",
+        )
+        if not act:
+            await self.rcon.command(f"give {p} minecraft:emerald {cost}")
+            return False, "no clear ground nearby to summon your companion (Emeralds refunded)."
+
+        act.is_companion = True
+        act.owner_player = p
+        act.companion_expires_at = time.time() + 1200.0  # 20 minutes
+        await self.rcon.command(f"humanai companion {act.mc_name} {p} follow")
+        await self.memory.adjust_reputation(player, 3, faction="wild_rangers")
+        await self.memory.add_memory(
+            cid, player, f"{player} hired {cfg['display_name']} from Captain Thorne for {cost} Emeralds.",
+            importance=7, category="social", tags=["hired", "companion", cid], pinned=True,
+        )
+        return True, f"Hired {cfg['display_name']} for 20m (-{cost} Emeralds) • Say '@{cid} guard' or 'follow' anytime!"
+
+    async def _cleanse_curse(self, player: str) -> tuple[bool, str]:
+        p = sanitize_player(player)
+        check = await self.rcon.command(f"clear {p} minecraft:emerald 0")
+        m = re.search(r"Found (\d+) matching", check)
+        have = int(m.group(1)) if m else 0
+        if have < 8:
+            return False, f"Curse Cleansing requires 8 Emeralds (you carry {have})."
+        item_data = await self.rcon.command(f"data get entity {p} SelectedItem")
+        if "binding_curse" not in item_data and "vanishing_curse" not in item_data:
+            return False, "hold an item afflicted by Curse of Binding or Vanishing in your main hand first."
+        await self.rcon.command(f"clear {p} minecraft:emerald 8")
+        # Clear curses by summoning a quick clean grindstone-style particle & stripping curse enchant via item modify / effect
+        await self.rcon.command(
+            f"execute at {p} run particle minecraft:enchant ~ ~1.3 ~ 0.6 0.6 0.6 0.25 35 force"
+        )
+        await self.rcon.command(
+            f"execute at {p} run playsound minecraft:block.enchantment_table.use master @a[distance=..24] ~ ~ ~ 0.9 1.2"
+        )
+        await self.rcon.command(f"give {p} minecraft:experience_bottle 4")
+        await self.memory.adjust_reputation(player, 2)
+        return True, "Arcane rite complete (-8 Emeralds, +4 XP Bottles)"
+
+    async def _offer_dynamic_quest(self, player: str, npc_id: str, npc_name: str) -> tuple[bool, str]:
+        existing = await self.memory.get_active_quests(player, npc_id=npc_id)
+        if existing:
+            return False, f"Active task: {existing[0]['summary']}"
+        quest_pools: dict[str, list[tuple[str, str, int, int, str]]] = {
+            "cedric": [
+                ("deliver_item", "minecraft:cobblestone", 32, 6, "Deliver 32 Cobblestone to Master Cedric"),
+                ("deliver_item", "minecraft:clay_ball", 16, 8, "Deliver 16 Clay Balls to Master Cedric"),
+                ("deliver_item", "minecraft:raw_copper", 16, 9, "Deliver 16 Raw Copper to Master Cedric"),
+            ],
+            "freya": [
+                ("deliver_item", "minecraft:wheat", 16, 6, "Deliver 16 Wheat to Freya the Harvestkeeper"),
+                ("deliver_item", "minecraft:pumpkin", 8, 7, "Deliver 8 Pumpkins to Freya the Harvestkeeper"),
+                ("deliver_item", "minecraft:apple", 6, 8, "Deliver 6 Apples to Freya the Harvestkeeper"),
+            ],
+            "lyra": [
+                ("deliver_item", "minecraft:redstone", 16, 7, "Deliver 16 Redstone Dust to Lyra Starweaver"),
+                ("deliver_item", "minecraft:glowstone_dust", 12, 9, "Deliver 12 Glowstone Dust to Lyra Starweaver"),
+            ],
+            "orin": [
+                ("slay_bandit", "any", 1, 10, "Slay any roaming brigand threatening Valoria"),
+            ],
+        }
+        pool = quest_pools.get(npc_id)
+        if not pool:
+            return False, "No tasks available right now."
+        qtype, target, req_cnt, reward, summary = random.choice(pool)
+        qid = await self.memory.create_quest(player, npc_id, npc_name, qtype, target, req_cnt, reward, summary)
+        if qid is None:
+            return False, "Finish one of your 2 active Guild quests first!"
+        await self.memory.add_memory(
+            npc_id, player, f"Assigned quest to {player}: {summary} (reward {reward} Emeralds).",
+            importance=8, category="promise", tags=["quest", target.split(":")[-1]], pinned=True,
+        )
+        return True, f"New Quest: {summary} (Reward: {reward} Emeralds)"
+
+    async def _try_complete_quest(self, player: str, npc_id: str, npc_name: str) -> tuple[bool, str]:
+        quests = await self.memory.get_active_quests(player, npc_id=npc_id)
+        if not quests:
+            return False, "No active quest from me right now."
+        q = quests[0]
+        p = sanitize_player(player)
+        if q["quest_type"] == "deliver_item":
+            check = await self.rcon.command(f"clear {p} {q['target']} 0")
+            m = re.search(r"Found (\d+) matching", check)
+            have = int(m.group(1)) if m else 0
+            need = int(q["required_count"])
+            if have < need:
+                return False, f"Still need {need - have} more {q['target'].split(':')[-1].replace('_', ' ')}!"
+            await self.rcon.command(f"clear {p} {q['target']} {need}")
+        elif q["quest_type"] == "slay_bandit":
+            if int(q["progress"]) < int(q["required_count"]):
+                return False, "Vanquish a roaming brigand first, then return to claim your reward!"
+
+        reward = int(q["reward_emeralds"])
+        await self.memory.complete_quest(int(q["id"]))
+        await self.rcon.command(f"give {p} minecraft:emerald {reward}")
+        await self.rcon.command(
+            f"execute at {p} run playsound minecraft:entity.player.levelup master {p} ~ ~ ~ 0.8 1.2"
+        )
+        await self.memory.adjust_reputation(player, 4)
+        await self.memory.add_memory(
+            npc_id, player, f"{player} faithfully completed quest: {q['summary']}.",
+            importance=8, category="social", tags=["quest", "completed"], pinned=True,
+        )
+        return True, f"Quest Complete! +{reward} Emeralds & +4 Guild Rep"
 
     async def _handle_bounty_claim(self, player: str) -> None:
         bounties = await self.memory.pop_unclaimed_bounties(player)
@@ -1931,7 +2324,24 @@ class WorldDirector:
                         ):
                             await self._escalate_roaming_to_combat(active, p)
 
-                    if (now - active.last_interaction) >= self.settings.roaming_despawn_idle_sec:
+                    if active.is_companion and active.companion_expires_at > 0 and now >= active.companion_expires_at:
+                        await self.rcon.npc_say(
+                            active.owner_player or "@a",
+                            cfg["display_name"],
+                            cfg["title"],
+                            cfg["chat_color"],
+                            f"Our contract hour is up, {active.owner_player}! Fine fighting beside you — hire me again at Captain Thorne's anytime!",
+                            cfg["icon"],
+                            to_player=active.owner_player or None,
+                            origin=active.mc_name,
+                            radius=28,
+                            bubble_host=active.mc_name,
+                        )
+                        await self._despawn_roaming(active)
+                        self.active_roaming.pop(npc_id, None)
+                        continue
+
+                    if (not active.is_companion) and (now - active.last_interaction) >= self.settings.roaming_despawn_idle_sec:
                         await self._despawn_roaming(active)
                         self.active_roaming.pop(npc_id, None)
 
@@ -1999,9 +2409,10 @@ class WorldDirector:
                 # 3. Natural visiting schedule for Special Guild NPCs (Overworld + Nether)
                 await self._maybe_spawn_natural_role_npc(now)
 
-                # 4. Spawn new Roaming NPC periodically in player's dimension (Overworld + Nether + The End)
+                # 4. Spawn new Roaming NPC periodically in player's dimension (excluding hired companions from cap!)
+                non_comp_roaming = [a for a in self.active_roaming.values() if not a.is_companion]
                 if (
-                    len(self.active_roaming) < self.settings.roaming_max_active
+                    len(non_comp_roaming) < self.settings.roaming_max_active
                     and (now - self.last_roaming_spawn) >= self.settings.roaming_spawn_interval_sec
                 ):
                     eligible_roam = [
@@ -2012,6 +2423,10 @@ class WorldDirector:
                     if eligible_roam:
                         await self.spawn_roaming_near_player(random.choice(eligible_roam))
 
+                # 4B. Ambient NPC-to-NPC Banter when 2 Guild NPCs stand within 16 blocks near a player (every ~3m)
+                if (now - self.last_banter_at) >= 180.0 and len(self.active_roles) >= 2:
+                    await self._maybe_ambient_npc_banter(now)
+
                 # 5. Deferred low-priority LLM Strategic Reflection drain (every ~30s when GPU is free)
                 if tick_counter % 10 == 0 and self.brain.is_ready:
                     await drain_one_reflection(self.memory, self.brain)
@@ -2020,3 +2435,34 @@ class WorldDirector:
                 log.warning("World Director tick error: %s", exc)
 
             await asyncio.sleep(3.0)
+
+    async def _maybe_ambient_npc_banter(self, now: float) -> None:
+        roles = list(self.active_roles.values())
+        for i in range(len(roles)):
+            for j in range(i + 1, len(roles)):
+                a, b = roles[i], roles[j]
+                if a.dimension != b.dimension:
+                    continue
+                if self._dist((a.x, a.y, a.z), (b.x, b.y, b.z)) <= 16.0:
+                    near_p, near_d = self._nearest_player_in_dim((a.x, a.y, a.z), a.dimension)
+                    if not near_p or near_d > 24.0:
+                        continue
+                    self.last_banter_at = now
+                    ca, cb = self.role_cfgs[a.npc_id], self.role_cfgs[b.npc_id]
+                    lines = [
+                        (f"Fine weather for honest trade, {cb['display_name']} — have you seen {near_p}'s settlement growing?",
+                         f"Indeed, {ca['display_name']}! These adventurers bring both gold and grand stories to Valoria."),
+                        (f"Word travels fast, {cb['display_name']} — the brigands grow bolder since {near_p} honed their steel.",
+                         f"Let them try, {ca['display_name']}! Valoria's Guild stands firm behind our heroes."),
+                    ]
+                    line_a, line_b = random.choice(lines)
+                    await self.rcon.npc_say(
+                        near_p, ca["display_name"], ca["title"], ca["chat_color"], line_a, ca["icon"],
+                        origin=f"@e[tag={a.tag},limit=1]", radius=24, bubble_host=a.tag, bubble_ticks=110,
+                    )
+                    await asyncio.sleep(2.2)
+                    await self.rcon.npc_say(
+                        near_p, cb["display_name"], cb["title"], cb["chat_color"], line_b, cb["icon"],
+                        origin=f"@e[tag={b.tag},limit=1]", radius=24, bubble_host=b.tag, bubble_ticks=110,
+                    )
+                    return

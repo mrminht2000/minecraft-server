@@ -2,6 +2,7 @@ package dev.nguyenngocminh.mc1.humanai;
 
 import carpet.fakes.ServerPlayerInterface;
 import carpet.patches.EntityPlayerMPFake;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -9,16 +10,21 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Iterator;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Manages all active human-like AI Fake Players, 20 TPS chat bubbles, Squad coordination,
@@ -43,8 +49,23 @@ public final class HumanAiManager {
         }
     }
 
+    private static final class TrackedTempBlock {
+        final ServerLevel level;
+        final BlockPos pos;
+        final BlockState placedState;
+        int remainingTicks;
+
+        TrackedTempBlock(ServerLevel level, BlockPos pos, BlockState placedState, int remainingTicks) {
+            this.level = level;
+            this.pos = pos.immutable();
+            this.placedState = placedState;
+            this.remainingTicks = remainingTicks;
+        }
+    }
+
     private final Map<String, HumanAiState> active = new ConcurrentHashMap<>();
     private final Map<String, TrackedBubble> bubbles = new ConcurrentHashMap<>();
+    private final List<TrackedTempBlock> tempBlocks = new CopyOnWriteArrayList<>();
     private long serverTick = 0L;
 
     public HumanAiState attach(ServerPlayer bot, CombatStyle style, HumanAiState.Stance stance, Vec3 homePos) {
@@ -86,6 +107,92 @@ public final class HumanAiManager {
                 state.policy.axeShieldBreak, state.policy.useEnderPearl,
                 state.policy.antiPillarBow, state.policy.squadId);
         return true;
+    }
+
+    public boolean applyExtendedPolicy(
+            ServerPlayer bot,
+            boolean cobweb,
+            boolean waterMlg,
+            boolean windCharge,
+            boolean crossbow,
+            boolean bait,
+            float flank
+    ) {
+        HumanAiState state = active.get(bot.getScoreboardName().toLowerCase(Locale.ROOT));
+        if (state == null) {
+            return false;
+        }
+        state.policy.applyExtended(cobweb, waterMlg, windCharge, crossbow, bait, flank);
+        LOGGER.info("[MC1-HUMAN-AI] POLICYEX {} cobweb={} water={} wind={} xbow={} bait={} flank={}",
+                bot.getScoreboardName(), cobweb, waterMlg, windCharge, crossbow, bait, flank);
+        return true;
+    }
+
+    public boolean setCompanion(ServerPlayer bot, ServerPlayer owner, boolean guardMode) {
+        HumanAiState state = active.get(bot.getScoreboardName().toLowerCase(Locale.ROOT));
+        if (state == null || owner == null) {
+            return false;
+        }
+        state.isCompanion = true;
+        state.ownerUuid = owner.getUUID();
+        state.ownerName = owner.getScoreboardName();
+        state.stance = guardMode ? HumanAiState.Stance.COMPANION_GUARD : HumanAiState.Stance.COMPANION_FOLLOW;
+        if (guardMode) {
+            state.homePos = bot.position();
+        }
+        state.targetUuid = null;
+        state.targetName = null;
+        LOGGER.info("[MC1-HUMAN-AI] COMPANION {} owner={} mode={}",
+                bot.getScoreboardName(), owner.getScoreboardName(), state.stance.name());
+        return true;
+    }
+
+    /** Safely place a temporary combat block (Cobweb/Water) and auto-clean it back to Air! */
+    public boolean placeTempBlock(ServerLevel level, BlockPos pos, BlockState stateToPlace, int durationTicks) {
+        BlockState existing = level.getBlockState(pos);
+        if (!existing.isAir()) {
+            return false;
+        }
+        if (!level.setBlockAndUpdate(pos, stateToPlace)) {
+            return false;
+        }
+        tempBlocks.add(new TrackedTempBlock(level, pos, stateToPlace, Math.clamp(durationTicks, 15, 260)));
+        return true;
+    }
+
+    private void tickTempBlocks() {
+        if (tempBlocks.isEmpty()) {
+            return;
+        }
+        for (TrackedTempBlock tb : tempBlocks) {
+            tb.remainingTicks--;
+            if (tb.remainingTicks <= 0) {
+                try {
+                    BlockState cur = tb.level.getBlockState(tb.pos);
+                    if (cur.is(tb.placedState.getBlock())) {
+                        tb.level.setBlockAndUpdate(tb.pos, Blocks.AIR.defaultBlockState());
+                    }
+                } catch (Exception ignored) {
+                }
+                tempBlocks.remove(tb);
+            }
+        }
+    }
+
+    public ServerPlayer findHostileBotNear(ServerPlayer self, double maxRange) {
+        ServerPlayer closest = null;
+        double bestSq = maxRange * maxRange;
+        for (ServerPlayer cand : self.level().players()) {
+            if (cand == self || !cand.isAlive() || cand.isRemoved()) continue;
+            HumanAiState st = active.get(cand.getScoreboardName().toLowerCase(Locale.ROOT));
+            if (st == null || st.isCompanion || st.stance != HumanAiState.Stance.HOSTILE) continue;
+            double dSq = self.distanceToSqr(cand);
+            if (dSq < bestSq) {
+                bestSq = dSq;
+                closest = cand;
+            }
+        }
+        return closest;
     }
 
     public boolean setStance(ServerPlayer bot, HumanAiState.Stance stance, ServerPlayer target) {
@@ -299,6 +406,7 @@ public final class HumanAiManager {
     public void tick(MinecraftServer server) {
         serverTick++;
         tickBubbles(server);
+        tickTempBlocks();
         if (active.isEmpty()) {
             return;
         }
@@ -334,8 +442,15 @@ public final class HumanAiManager {
         // Case 1: Victim is one of our AI Fake Players -> record player's damage style + instant aggro
         HumanAiState botState = active.get(victim.getScoreboardName().toLowerCase(Locale.ROOT));
         if (botState != null) {
+            if (victim.isOnFire()) {
+                botState.telemetry.usedFire = true;
+            }
             Entity attacker = source.getEntity();
             if (attacker instanceof ServerPlayer playerAttacker && !isFakeOrManagedPlayer(playerAttacker)) {
+                // Companions NEVER turn hostile on their own owner from accidental friendly fire!
+                if (botState.isCompanion && playerAttacker.getUUID().equals(botState.ownerUuid)) {
+                    return;
+                }
                 if (!playerAttacker.isCreative() && !playerAttacker.isSpectator()) {
                     botState.telemetry.markStart(serverTick);
                     Entity direct = source.getDirectEntity();
@@ -347,12 +462,17 @@ public final class HumanAiManager {
                     HumanAiState.Stance oldStance = botState.stance;
                     botState.targetUuid = playerAttacker.getUUID();
                     botState.targetName = playerAttacker.getScoreboardName();
-                    if (oldStance != HumanAiState.Stance.HOSTILE) {
+                    if (!botState.isCompanion && oldStance != HumanAiState.Stance.HOSTILE) {
                         botState.stance = HumanAiState.Stance.HOSTILE;
                         LOGGER.info("[MC1-HUMAN-AI] PROVOKED {} BY {} FROM {}",
                                 botState.botName, playerAttacker.getScoreboardName(), oldStance.name());
                     }
                     alertSquadmates(botState.policy.squadId, playerAttacker);
+                }
+            } else if (attacker instanceof LivingEntity mobAttacker) {
+                botState.telemetry.playerOtherDmg += damageTaken;
+                if (botState.isCompanion || botState.stance == HumanAiState.Stance.PATROL) {
+                    botState.mobTargetUuid = mobAttacker.getUUID();
                 }
             } else {
                 botState.telemetry.playerOtherDmg += damageTaken;
@@ -360,7 +480,7 @@ public final class HumanAiManager {
             return;
         }
 
-        // Case 2: Victim is a REAL player damaged by one of our AI Fake Players -> record bot damage dealt!
+        // Case 2: Victim is a REAL player -> record bot damage dealt AND alert player's Companions!
         if (!isFakeOrManagedPlayer(victim)) {
             Entity attacker = source.getEntity();
             if (attacker instanceof ServerPlayer botAttacker) {
@@ -369,6 +489,14 @@ public final class HumanAiManager {
                     st.telemetry.markStart(serverTick);
                     st.telemetry.botDamageDealt += damageTaken;
                     st.telemetry.botHitsLanded++;
+                }
+            }
+            // Alert any Companion owned by this player to immediately defend them!
+            if (attacker instanceof LivingEntity threat && threat != victim) {
+                for (HumanAiState comp : active.values()) {
+                    if (comp.isCompanion && victim.getUUID().equals(comp.ownerUuid)) {
+                        comp.mobTargetUuid = threat.getUUID();
+                    }
                 }
             }
         }

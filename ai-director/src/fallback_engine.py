@@ -26,6 +26,12 @@ class FallbackContext:
     vip_unlocked: bool = False
     recent_events: list[dict[str, Any]] | None = None
     death_leaderboard: list[tuple[str, int]] | None = None
+    familiarity: str = "Stranger"
+    mood: str = "neutral"
+    trust_score: int = 0
+    nemesis_rank: int = 0
+    active_quest_summary: str = ""
+    known_facts: list[str] | None = None
 
 
 def _strip_vi(text: str) -> str:
@@ -46,9 +52,11 @@ def fallback_decide(ctx: FallbackContext, default_speech: str) -> NpcDecision:
 
     if npc == "god_aetherion":
         return _god_fallback(ctx.player, msg)
-    if npc in {"garrett", "riven", "vexia", "kaelen", "rowan", "malakor", "ignis", "valkyr", "malrec", "vanguard", "duskshot", "acolyte"}:
+    if npc in {"sera", "finn"}:
+        return _companion_fallback(ctx, msg)
+    if npc in {"garrett", "riven", "vexia", "kaelen", "rowan", "malakor", "ignis", "valkyr", "malrec", "vanguard", "duskshot", "acolyte", "morrigan"}:
         return _roaming_fallback(ctx, msg)
-    if npc in {"barnaby", "orin", "lyra", "aldric", "vesper"}:
+    if npc in {"barnaby", "orin", "lyra", "aldric", "vesper", "cedric", "eldrin", "thorne", "freya", "xylar"}:
         return _role_fallback(ctx, msg)
 
     return NpcDecision(
@@ -471,16 +479,87 @@ def _roaming_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
             reputation_delta=1,
             memory_note="",
         )
+    if npc == "morrigan":
+        if _has_any(msg, hostile_words):
+            return NpcDecision(
+                speech=f"Foolish mortal {p}! Taste my venom and cold iron beneath the moon!",
+                emotion="hostile",
+                tool="escalate_combat",
+                args={},
+                reputation_delta=0,
+                memory_note="",
+            )
+        if _has_any(msg, peaceful_words):
+            return NpcDecision(
+                speech=f"Wise to bow before the Hexblade, {p}. Begone before my potions brew dry!",
+                emotion="amused",
+                tool="stand_down",
+                args={},
+                reputation_delta=0,
+                memory_note="",
+            )
+        return NpcDecision(
+            speech=f"The night mist belongs to Morrigan, {p}. Yield the shadow road or drink my hexes!",
+            emotion="warning",
+            tool="none",
+            args={},
+            reputation_delta=0,
+            memory_note="",
+        )
+
+    # Friendly Rowan the Ranger (memory-aware greeting!)
+    prefix = "Good to see my trusted ally" if ctx.familiarity in {"Familiar", "Confidant"} or ctx.trust_score >= 15 else "Good seeing a friendly face"
     return NpcDecision(
         speech=random.choice([
-            f"Good seeing a friendly face out here, {p}! Keep your torches lit — Riven and Vexia prowl the timberline after dusk.",
-            f"Fine weather for scouting, {p}! If you bring down any brigands, tell Orin Ironforge — he pays handsomely in Emeralds.",
+            f"{prefix} out here, {p}! Keep your torches lit — Riven, Vexia, and Morrigan prowl the timberline after dusk.",
+            f"Fine weather for scouting, {p}! Bring down any brigands and tell Orin Ironforge for handsome Emerald bounties.",
             f"Your settlement's shaping up nicely, {p}. Stay sharp out in the wilds!",
         ]),
         emotion="friendly",
         tool="none",
         args={},
         reputation_delta=1,
+        memory_note="",
+    )
+
+
+def _companion_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
+    p = ctx.player
+    name = "Sera" if ctx.npc_id == "sera" else "Finn"
+    if _has_any(msg, ("guard", "stay", "hold", "defend", "wait here", "canh", "đứng đây", "giữ nhà")):
+        return NpcDecision(
+            speech=f"Understood, {p}! {name} will hold this post and strike down any foe who dares approach.",
+            emotion="solemn",
+            tool="companion_guard",
+            args={},
+            reputation_delta=0,
+            memory_note="",
+        )
+    if _has_any(msg, ("follow", "come", "with me", "move", "đi theo", "theo tôi", "đi nào")):
+        return NpcDecision(
+            speech=f"Right behind you, {p}! Lead the way — my steel is yours.",
+            emotion="friendly",
+            tool="companion_follow",
+            args={},
+            reputation_delta=0,
+            memory_note="",
+        )
+    if _has_any(msg, ("dismiss", "rest", "farewell", "leave", "bye", "nghỉ đi", "về đi", "tạm biệt")):
+        return NpcDecision(
+            speech=f"It has been an honor fighting beside you, {p}. Call upon the Mercenary Guild whenever you need {name} again!",
+            emotion="friendly",
+            tool="companion_dismiss",
+            args={},
+            reputation_delta=1,
+            memory_note="",
+        )
+    bond = "old friend" if ctx.familiarity in {"Familiar", "Confidant"} else "commander"
+    return NpcDecision(
+        speech=f"At your service, {bond} {p}! Tell me to follow you, guard this ground, or rest whenever you wish.",
+        emotion="friendly",
+        tool="none",
+        args={},
+        reputation_delta=0,
         memory_note="",
     )
 
@@ -533,6 +612,34 @@ def _match_natural_trade(npc: str, msg: str, vip_unlocked: bool) -> tuple[str, s
             (("pearl", "ender"), "ender_pearls", "2x Ender Pearl"),
             (("quartz", "thạch anh"), "quartz_pack", "16x Nether Quartz"),
         ],
+        "cedric": [
+            (("froglight", "đèn ếch"), "froglight", "4x Ochre Froglight"),
+            (("scaffold", "giàn giáo"), "scaffolding", "16x Scaffolding"),
+            (("copper", "đồng"), "copper_blocks", "8x Copper Block"),
+            (("deepslate", "đá sâu"), "deepslate_bricks", "32x Deepslate Bricks"),
+            (("terracotta", "đất nung"), "terracotta", "32x Terracotta"),
+        ],
+        "eldrin": [
+            (("unbreaking", "bền"), "book_unbreaking", "Unbreaking III Book"),
+            (("efficiency", "hiệu suất"), "book_efficiency", "Efficiency IV Book"),
+            (("protection", "bảo vệ"), "book_protection", "Protection III Book"),
+            (("feather", "rơi nhẹ"), "book_feather", "Feather Falling IV Book"),
+            (("lapis", "ngọc lưu ly"), "lapis_pack", "16x Lapis Lazuli"),
+        ],
+        "freya": [
+            (("golden carrot", "cà rốt vàng"), "golden_carrots", "12x Golden Carrot"),
+            (("honey", "mật ong"), "honeycomb", "8x Honeycomb"),
+            (("lead", "dây dắt"), "leads", "4x Lead"),
+            (("cake", "bánh"), "cake", "Celebration Cake"),
+            (("sapling", "cherry", "cây"), "cherry_saplings", "4x Cherry Sapling"),
+        ],
+        "xylar": [
+            (("rocket", "firework", "pháo hoa"), "elytra_rockets", "16x Flight Rockets"),
+            (("end rod", "thanh end"), "end_rods", "8x End Rod"),
+            (("breath", "hơi rồng"), "dragon_breath", "4x Dragon's Breath"),
+            (("shulker",), "shulker_shell", "Shulker Shell"),
+            (("chorus",), "chorus_pack", "16x Chorus Fruit"),
+        ],
     }
 
     for keys, tid, label in catalog.get(npc, []):
@@ -566,6 +673,114 @@ def _role_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
             tool="execute_trade",
             args={"trade_id": tid},
             reputation_delta=1,
+            memory_note="",
+        )
+
+    # Quest completion / offer detection across Guild NPCs
+    if _has_any(msg, ("quest", "task", "errand", "work", "job", "nhiệm vụ", "việc gì")):
+        if ctx.active_quest_summary:
+            return NpcDecision(
+                speech=f"You already carry a Guild task, {p}: {ctx.active_quest_summary[:130]}. Bring back the goods when ready!",
+                emotion="friendly",
+                tool="complete_quest",
+                args={},
+                reputation_delta=0,
+                memory_note="",
+            )
+        if npc in {"cedric", "freya", "orin", "lyra"}:
+            return NpcDecision(
+                speech=f"Splendid initiative, {p}! I have an urgent Guild errand for you — complete it and fine Emeralds are yours!",
+                emotion="friendly",
+                tool="offer_quest",
+                args={},
+                reputation_delta=0,
+                memory_note="",
+            )
+    if _has_any(msg, ("brought", "finished", "completed", "done with quest", "xong nhiệm vụ", "mang tới rồi", "hoàn thành")):
+        return NpcDecision(
+            speech=f"Let us inspect what you brought, {p}!",
+            emotion="friendly",
+            tool="complete_quest",
+            args={},
+            reputation_delta=0,
+            memory_note="",
+        )
+
+    if npc == "thorne":
+        if _has_any(msg, ("sera", "knight", "tank", "shield", "cận chiến")):
+            return NpcDecision(
+                speech=f"A sturdy choice, {p}! Sera the Shieldmaiden shall guard your flank for 12 Emeralds — let her step forth!",
+                emotion="friendly",
+                tool="hire_companion",
+                args={"companion_id": "sera"},
+                reputation_delta=1,
+                memory_note="",
+            )
+        if _has_any(msg, ("finn", "archer", "bow", "ranger", "cung")):
+            return NpcDecision(
+                speech=f"Sharp eyes win battles, {p}! Finn the Pathfinder joins your expedition for 12 Emeralds!",
+                emotion="friendly",
+                tool="hire_companion",
+                args={"companion_id": "finn"},
+                reputation_delta=1,
+                memory_note="",
+            )
+        return NpcDecision(
+            speech=f"Captain Thorne of the Mercenary Guild, {p}! Say whether you wish to hire Sera (Shield Tank) or Finn (Archer Scout) for 12 Emeralds!",
+            emotion="friendly",
+            tool="none",
+            args={},
+            reputation_delta=0,
+            memory_note="",
+        )
+
+    if npc == "eldrin":
+        if _has_any(msg, ("curse", "cleanse", "remove curse", "giải nguyền", "xóa nguyền")):
+            return NpcDecision(
+                speech=f"Hold thy cursed relic aloft, {p} — for 8 Emeralds, arcane fire shall sever every dark binding!",
+                emotion="solemn",
+                tool="cleanse_curse",
+                args={},
+                reputation_delta=1,
+                memory_note="",
+            )
+        return NpcDecision(
+            speech=f"Arcane greetings, {p}. I offer Unbreaking III, Efficiency IV, Protection III, Feather Falling IV, Lapis, and Curse Cleansing!",
+            emotion="solemn",
+            tool="none",
+            args={},
+            reputation_delta=0,
+            memory_note="",
+        )
+
+    if npc == "cedric":
+        greet = "Welcome back, master builder" if ctx.familiarity in {"Familiar", "Confidant"} else "Well met, architect"
+        return NpcDecision(
+            speech=f"{greet} {p}! I supply Deepslate Bricks, Terracotta, Copper, Froglights, and Scaffolding — or ask me for a builder's quest!",
+            emotion="friendly",
+            tool="none",
+            args={},
+            reputation_delta=0,
+            memory_note="",
+        )
+
+    if npc == "freya":
+        return NpcDecision(
+            speech=f"Warm hearth and full baskets, {p}! I trade Golden Carrots, Honeycomb, Leads, Cherry Saplings, and Cakes — or ask for a harvest errand!",
+            emotion="friendly",
+            tool="none",
+            args={},
+            reputation_delta=0,
+            memory_note="",
+        )
+
+    if npc == "xylar":
+        return NpcDecision(
+            speech=f"Beyond the dragon's sky, trade endures, {p}. Ask for Elytra Rockets, End Rods, Dragon's Breath, Shulker Shells, or Chorus Fruit!",
+            emotion="solemn",
+            tool="none",
+            args={},
+            reputation_delta=0,
             memory_note="",
         )
 

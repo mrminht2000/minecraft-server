@@ -2,18 +2,22 @@ package dev.nguyenngocminh.mc1.humanai;
 
 import net.minecraft.world.phys.Vec3;
 
+import java.util.HashSet;
 import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 
 /**
- * Per-Fake-Player 20 TPS runtime brain state (v2.0 with TacticalPolicy & CombatTelemetry).
+ * Per-Fake-Player 20 TPS runtime brain state (v3.0 with 12-Param Policy, Companion AI & Human Life).
  */
 public final class HumanAiState {
 
     public enum Stance {
         PATROL,
         WARNING,
-        HOSTILE;
+        HOSTILE,
+        COMPANION_FOLLOW,
+        COMPANION_GUARD;
 
         public static Stance parse(String raw) {
             if (raw == null || raw.isBlank()) {
@@ -22,6 +26,8 @@ public final class HumanAiState {
             return switch (raw.trim().toLowerCase(Locale.ROOT)) {
                 case "warning", "standoff", "bandit" -> WARNING;
                 case "hostile", "combat", "attack" -> HOSTILE;
+                case "follow", "companion_follow" -> COMPANION_FOLLOW;
+                case "guard", "companion_guard" -> COMPANION_GUARD;
                 default -> PATROL;
             };
         }
@@ -35,9 +41,15 @@ public final class HumanAiState {
     public final TacticalPolicy policy;
     public final CombatTelemetry telemetry = new CombatTelemetry();
 
-    // Target tracking
+    // Companion ownership (for Sera, Finn hired via Mercenary Guild)
+    public boolean isCompanion;
+    public UUID ownerUuid;
+    public String ownerName;
+
+    // Target tracking (player or hostile mob)
     public UUID targetUuid;
     public String targetName;
+    public UUID mobTargetUuid;
     public Vec3 lastTargetPos;
 
     // Smooth human look interpolation
@@ -47,10 +59,12 @@ public final class HumanAiState {
     public float idleLookPitch;
     public int idleLookTimer;
 
-    // Patrol navigation
+    // Patrol navigation & human emotes
     public Vec3 waypoint;
     public int pauseTicks;
     public int waypointTimeoutTicks;
+    public final Set<UUID> greetedPlayers = new HashSet<>();
+    public int greetWaveTicks;
 
     // Combat micro-behaviors
     public int strafeDir = 1;
@@ -69,6 +83,12 @@ public final class HumanAiState {
     public int pearlCooldownTicks;
     public int chorusCooldownTicks;
     public int potionCooldownTicks;
+    public int cobwebCooldownTicks;
+    public int waterCooldownTicks;
+    public int windChargeCooldownTicks;
+    public int crossbowCooldownTicks;
+    public int baitTicks;
+    public int doorCooldownTicks;
     public int crouchEmoteTicks;
     public int stuckTicks;
     public Vec3 lastPos;

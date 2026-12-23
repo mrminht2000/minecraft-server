@@ -76,7 +76,7 @@ public final class HumanAiCommands {
                                                                 .then(Commands.argument("axeBreak", BooleanArgument.bool())
                                                                         .then(Commands.argument("usePearl", BooleanArgument.bool())
                                                                                 .then(Commands.argument("antiPillar", BooleanArgument.bool())
-                                                                                        .then(Commands.argument("adaptLvl", IntegerArgument.integer(0, 5))
+                                                                                        .then(Commands.argument("adaptLvl", IntegerArgument.integer(0, 10))
                                                                                                 .executes(ctx -> doPolicy(
                                                                                                         ctx.getSource(), manager,
                                                                                                         StringArgument.getString(ctx, "player"),
@@ -108,6 +108,46 @@ public final class HumanAiCommands {
                                                                         )
                                                                 )
                                                         )
+                                                )
+                                        )
+                                )
+                        )
+                        .then(Commands.literal("policyex")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .then(Commands.argument("cobweb", BooleanArgument.bool())
+                                                .then(Commands.argument("waterMlg", BooleanArgument.bool())
+                                                        .then(Commands.argument("windCharge", BooleanArgument.bool())
+                                                                .then(Commands.argument("crossbow", BooleanArgument.bool())
+                                                                        .then(Commands.argument("bait", BooleanArgument.bool())
+                                                                                .then(Commands.argument("flank", FloatArgument.floatArg(0.0f, 1.0f))
+                                                                                        .executes(ctx -> doPolicyEx(
+                                                                                                ctx.getSource(), manager,
+                                                                                                StringArgument.getString(ctx, "player"),
+                                                                                                BooleanArgument.getBool(ctx, "cobweb"),
+                                                                                                BooleanArgument.getBool(ctx, "waterMlg"),
+                                                                                                BooleanArgument.getBool(ctx, "windCharge"),
+                                                                                                BooleanArgument.getBool(ctx, "crossbow"),
+                                                                                                BooleanArgument.getBool(ctx, "bait"),
+                                                                                                FloatArgument.getFloat(ctx, "flank")
+                                                                                        ))
+                                                                                )
+                                                                        )
+                                                                )
+                                                        )
+                                                )
+                                        )
+                                )
+                        )
+                        .then(Commands.literal("companion")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .then(Commands.argument("owner", StringArgument.word())
+                                                .then(Commands.argument("mode", StringArgument.word())
+                                                        .executes(ctx -> doCompanion(
+                                                                ctx.getSource(), manager,
+                                                                StringArgument.getString(ctx, "player"),
+                                                                StringArgument.getString(ctx, "owner"),
+                                                                StringArgument.getString(ctx, "mode")
+                                                        ))
                                                 )
                                         )
                                 )
@@ -226,6 +266,57 @@ public final class HumanAiCommands {
         HumanAiState st = manager.attach(bot, style, stance, homePos);
         source.sendSuccess(
                 () -> Component.literal("Attached humanai to " + st.botName + " [" + style.name() + ", " + stance.name() + "]"),
+                false
+        );
+        return 1;
+    }
+
+    private static int doPolicyEx(
+            CommandSourceStack source,
+            HumanAiManager manager,
+            String playerName,
+            boolean cobweb,
+            boolean waterMlg,
+            boolean windCharge,
+            boolean crossbow,
+            boolean bait,
+            float flank
+    ) {
+        ServerPlayer bot = manager.findOnlinePlayer(source.getServer(), playerName);
+        if (bot == null) {
+            source.sendFailure(Component.literal("Player not found online: " + playerName));
+            return 0;
+        }
+        boolean ok = manager.applyExtendedPolicy(bot, cobweb, waterMlg, windCharge, crossbow, bait, flank);
+        if (!ok) {
+            source.sendFailure(Component.literal("No humanai attached to " + playerName));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.literal("Applied v3 extended policy to " + bot.getScoreboardName()), false);
+        return 1;
+    }
+
+    private static int doCompanion(
+            CommandSourceStack source,
+            HumanAiManager manager,
+            String playerName,
+            String ownerName,
+            String modeRaw
+    ) {
+        ServerPlayer bot = manager.findOnlinePlayer(source.getServer(), playerName);
+        ServerPlayer owner = manager.findOnlinePlayer(source.getServer(), ownerName);
+        if (bot == null || owner == null) {
+            source.sendFailure(Component.literal("Companion or owner not online: " + playerName + " / " + ownerName));
+            return 0;
+        }
+        boolean guardMode = modeRaw != null && modeRaw.trim().equalsIgnoreCase("guard");
+        boolean ok = manager.setCompanion(bot, owner, guardMode);
+        if (!ok) {
+            source.sendFailure(Component.literal("No humanai attached to " + playerName));
+            return 0;
+        }
+        source.sendSuccess(
+                () -> Component.literal("Companion " + bot.getScoreboardName() + " assigned to " + owner.getScoreboardName() + " (" + (guardMode ? "GUARD" : "FOLLOW") + ")"),
                 false
         );
         return 1;

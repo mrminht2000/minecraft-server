@@ -237,8 +237,8 @@ services:
       GEMINI_BASE_URL: "${GEMINI_BASE_URL:-https://generativelanguage.googleapis.com/v1beta/openai}"
       GEMINI_MODEL: "${GEMINI_MODEL:-gemini-2.5-flash}"
       GEMINI_REASONING_MODEL: "${GEMINI_REASONING_MODEL:-gemini-2.5-pro}"
-      # Gameplay pacing (Balanced Survival for ~4 players)
-      AI_ROAMING_MAX_ACTIVE: "${AI_ROAMING_MAX_ACTIVE:-2}"
+      # Gameplay pacing (Balanced Living World v3.0 for ~4 players — max 3 Roaming + 2 Special + 2 Companions + 1 God)
+      AI_ROAMING_MAX_ACTIVE: "${AI_ROAMING_MAX_ACTIVE:-3}"
       AI_ROAMING_SPAWN_INTERVAL_SEC: "${AI_ROAMING_SPAWN_INTERVAL_SEC:-900}"
       AI_SPECIAL_MAX_ACTIVE: "${AI_SPECIAL_MAX_ACTIVE:-2}"
       AI_SPECIAL_VISIT_INTERVAL_SEC: "${AI_SPECIAL_VISIT_INTERVAL_SEC:-1080}"

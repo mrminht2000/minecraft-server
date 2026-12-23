@@ -6,17 +6,28 @@ import json
 import math
 import re
 import time
+import unicodedata
 from pathlib import Path
 from typing import Any
 
 import aiosqlite
 
-FTS_TOKEN_RE = re.compile(r"[A-Za-z0-9_]{3,24}")
+FTS_TOKEN_RE = re.compile(r"[a-z0-9_]{2,28}")
 FTS_STOPWORDS = {
     "the", "and", "for", "with", "that", "this", "from", "you", "your", "have",
     "are", "was", "were", "can", "will", "not", "but", "what", "who", "how",
-    "hey", "hello", "please", "thanks", "god", "aetherion",
+    "hey", "hello", "please", "thanks", "god", "aetherion", "cua", "cho", "voi",
+    "nay", "kia", "mot", "nhung", "cac", "khong", "duoc", "nhu", "khi", "thi",
 }
+
+
+def normalize_fts_text(text: str) -> str:
+    """Normalize Vietnamese & English text (NFD accent strip + đ->d) for bilingual FTS5 recall."""
+    if not text:
+        return ""
+    nfd = unicodedata.normalize("NFD", text.lower())
+    stripped = "".join(ch for ch in nfd if unicodedata.category(ch) != "Mn")
+    return stripped.replace("đ", "d")
 
 
 class MemoryStore:
@@ -168,19 +179,94 @@ class MemoryStore:
                 interactions INTEGER NOT NULL DEFAULT 0,
                 mood TEXT NOT NULL DEFAULT 'neutral',
                 impression_summary TEXT NOT NULL DEFAULT '',
+                trust_score INTEGER NOT NULL DEFAULT 0,
+                known_facts_json TEXT NOT NULL DEFAULT '[]',
                 last_consolidated_at INTEGER NOT NULL DEFAULT 0,
                 last_seen_at REAL NOT NULL DEFAULT 0.0,
                 PRIMARY KEY (npc_id, player)
             );
+
+            CREATE TABLE IF NOT EXISTS faction_intel (
+                faction TEXT NOT NULL,
+                player TEXT NOT NULL,
+                shared_policy_json TEXT NOT NULL DEFAULT '{}',
+                shared_lessons_json TEXT NOT NULL DEFAULT '[]',
+                last_source_npc TEXT NOT NULL DEFAULT '',
+                defeats_count INTEGER NOT NULL DEFAULT 0,
+                updated_at REAL NOT NULL,
+                PRIMARY KEY (faction, player)
+            );
+
+            CREATE TABLE IF NOT EXISTS active_quests (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                player TEXT NOT NULL,
+                npc_id TEXT NOT NULL,
+                npc_name TEXT NOT NULL,
+                quest_type TEXT NOT NULL,
+                target TEXT NOT NULL,
+                required_count INTEGER NOT NULL DEFAULT 1,
+                progress INTEGER NOT NULL DEFAULT 0,
+                reward_emeralds INTEGER NOT NULL DEFAULT 6,
+                summary TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'active',
+                created_at REAL NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_quests_player_status
+                ON active_quests(player, status);
+
+            CREATE TABLE IF NOT EXISTS player_dossiers (
+                player TEXT PRIMARY KEY,
+                summary TEXT NOT NULL DEFAULT '',
+                playstyle_tags_json TEXT NOT NULL DEFAULT '[]',
+                updated_at REAL NOT NULL DEFAULT 0.0
+            );
             """
         )
-        # Safe migration: add job_type column to reflection_queue if missing
+        # Safe migrations for live production DBs upgrading from v2 -> v3
+        migrations = [
+            "ALTER TABLE reflection_queue ADD COLUMN job_type TEXT NOT NULL DEFAULT 'combat'",
+            "ALTER TABLE memories ADD COLUMN category TEXT NOT NULL DEFAULT 'episodic'",
+            "ALTER TABLE memories ADD COLUMN tags TEXT NOT NULL DEFAULT ''",
+            "ALTER TABLE memories ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE memories ADD COLUMN search_text TEXT NOT NULL DEFAULT ''",
+            "ALTER TABLE npc_relationships ADD COLUMN trust_score INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE npc_relationships ADD COLUMN known_facts_json TEXT NOT NULL DEFAULT '[]'",
+        ]
+        for stmt in migrations:
+            try:
+                await self._db.execute(stmt)
+            except Exception:  # noqa: BLE001
+                pass
+
+        # Backfill bilingual normalized search_text for any legacy memories & upgrade FTS5 table
+        async with self._db.execute(
+            "SELECT id, note, tags FROM memories WHERE search_text = '' OR search_text IS NULL"
+        ) as cur:
+            legacy_rows = await cur.fetchall()
+        for r in legacy_rows:
+            st = normalize_fts_text(f"{r['note']} {r['tags'] or ''}")
+            await self._db.execute("UPDATE memories SET search_text = ? WHERE id = ?", (st, int(r["id"])))
+
+        # Ensure memories_fts indexes `search_text` (bilingual NFD)
         try:
-            await self._db.execute("ALTER TABLE reflection_queue ADD COLUMN job_type TEXT NOT NULL DEFAULT 'combat'")
-        except Exception:  # noqa: BLE001
-            pass
-        # Sync FTS5 index with any pre-existing memories cleanly
-        try:
+            async with self._db.execute(
+                "SELECT sql FROM sqlite_master WHERE type='table' AND name='memories_fts'"
+            ) as cur:
+                fts_def = await cur.fetchone()
+            if not fts_def or "search_text" not in (fts_def["sql"] or ""):
+                await self._db.execute("DROP TABLE IF EXISTS memories_fts")
+                await self._db.execute(
+                    """
+                    CREATE VIRTUAL TABLE memories_fts USING fts5(
+                        search_text,
+                        npc_id UNINDEXED,
+                        player UNINDEXED,
+                        content='memories',
+                        content_rowid='id',
+                        tokenize='unicode61'
+                    )
+                    """
+                )
             await self._db.execute("INSERT INTO memories_fts(memories_fts) VALUES('rebuild')")
         except Exception:  # noqa: BLE001
             pass
@@ -198,7 +284,7 @@ class MemoryStore:
             "INSERT INTO conversations(npc_id, player, role, content, created_at) VALUES (?, ?, ?, ?, ?)",
             (npc_id, player.lower(), role, content, time.time()),
         )
-        # Keep only the latest 30 turns per (npc, player)
+        # Keep up to 80 latest turns per (npc, player) for rich multi-session continuity
         await self._db.execute(
             """
             DELETE FROM conversations
@@ -206,14 +292,14 @@ class MemoryStore:
               AND id NOT IN (
                 SELECT id FROM conversations
                 WHERE npc_id = ? AND player = ?
-                ORDER BY id DESC LIMIT 30
+                ORDER BY id DESC LIMIT 80
               )
             """,
             (npc_id, player.lower(), npc_id, player.lower()),
         )
         await self._db.commit()
 
-    async def get_recent_turns(self, npc_id: str, player: str, limit: int = 8) -> list[dict[str, str]]:
+    async def get_recent_turns(self, npc_id: str, player: str, limit: int = 10) -> list[dict[str, str]]:
         assert self._db is not None
         async with self._db.execute(
             """
@@ -226,27 +312,58 @@ class MemoryStore:
             rows = await cur.fetchall()
         return [{"role": r["role"], "content": r["content"]} for r in reversed(rows)]
 
-    # --- Long-Term Episodic Memories (SQLite FTS5 + Recency + Importance Recall) ---
-    async def add_memory(self, npc_id: str, player: str | None, note: str, importance: int = 5) -> None:
+    # --- Long-Term Episodic Memories (Bilingual NFD FTS5 + Categories + Pinned + Recency) ---
+    async def add_memory(
+        self,
+        npc_id: str,
+        player: str | None,
+        note: str,
+        importance: int = 5,
+        *,
+        category: str = "episodic",
+        tags: list[str] | str | None = None,
+        pinned: bool = False,
+    ) -> None:
         assert self._db is not None
         note_clean = note.strip()
         if not note_clean or len(note_clean) < 4:
             return
+        if isinstance(tags, list):
+            tag_str = " ".join(str(t).strip().lower() for t in tags if str(t).strip())[:160]
+        else:
+            tag_str = str(tags or "").strip().lower()[:160]
+        cat = (category or "episodic").strip().lower()[:24]
+        search_txt = normalize_fts_text(f"{note_clean} {tag_str}")[:480]
+        pin_int = 1 if (pinned or importance >= 9 or cat == "promise") else 0
+
         cur = await self._db.execute(
-            "INSERT INTO memories(npc_id, player, note, importance, created_at) VALUES (?, ?, ?, ?, ?)",
-            (npc_id.lower(), player.lower() if player else None, note_clean[:300], int(importance), time.time()),
+            """
+            INSERT INTO memories(npc_id, player, note, importance, created_at, category, tags, pinned, search_text)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                npc_id.lower(),
+                player.lower() if player else None,
+                note_clean[:340],
+                int(importance),
+                time.time(),
+                cat,
+                tag_str,
+                pin_int,
+                search_txt,
+            ),
         )
         rowid = cur.lastrowid
         try:
             await self._db.execute(
-                "INSERT INTO memories_fts(rowid, note, npc_id, player) VALUES (?, ?, ?, ?)",
-                (rowid, note_clean[:300], npc_id.lower(), player.lower() if player else ""),
+                "INSERT INTO memories_fts(rowid, search_text, npc_id, player) VALUES (?, ?, ?, ?)",
+                (rowid, search_txt, npc_id.lower(), player.lower() if player else ""),
             )
         except Exception:  # noqa: BLE001
             pass
         await self._db.commit()
 
-    async def get_memories(self, npc_id: str, player: str | None = None, limit: int = 6) -> list[str]:
+    async def get_memories(self, npc_id: str, player: str | None = None, limit: int = 10) -> list[str]:
         return await self.recall_memories(npc_id, player, query_text="", limit=limit)
 
     async def recall_memories(
@@ -254,63 +371,87 @@ class MemoryStore:
         npc_id: str,
         player: str | None = None,
         query_text: str = "",
-        limit: int = 6,
+        limit: int = 10,
     ) -> list[str]:
-        """Human-like associative memory recall combining SQLite FTS5 BM25 relevance,
-        memory importance, and recency decay (inspired by Stanford Generative Agents).
+        """Hierarchical bilingual associative memory recall combining:
+        1. Pinned core memories (promises, betrayals, nemesis oaths)
+        2. Bilingual NFD SQLite FTS5 BM25 relevance (English + Vietnamese with/without accents + tags)
+        3. Importance + recency decay baseline
         """
         assert self._db is not None
         now = time.time()
         candidates: dict[int, tuple[float, str]] = {}
 
-        # 1. Associative FTS5 recall matching keywords in player's current message
+        def fmt_note(row: Any) -> str:
+            cat = (row["category"] if "category" in row.keys() else "episodic") or "episodic"
+            prefix = f"[{cat.upper()}] " if cat != "episodic" else ""
+            return f"{prefix}{row['note']}"
+
+        # 0. Pinned memories always surface first!
+        if player:
+            sql_pin = """
+                SELECT id, note, category, importance, created_at FROM memories
+                WHERE npc_id = ? AND (player = ? OR player IS NULL) AND pinned = 1
+                ORDER BY id DESC LIMIT 4
+            """
+            args_pin: tuple[Any, ...] = (npc_id.lower(), player.lower())
+        else:
+            sql_pin = "SELECT id, note, category, importance, created_at FROM memories WHERE npc_id = ? AND pinned = 1 ORDER BY id DESC LIMIT 4"
+            args_pin = (npc_id.lower(),)
+        async with self._db.execute(sql_pin, args_pin) as cur:
+            for r in await cur.fetchall():
+                candidates[int(r["id"])] = (1.35 + min(10.0, float(r["importance"])) * 0.02, fmt_note(r))
+
+        # 1. Associative Bilingual NFD FTS5 recall matching keywords in player's current message
+        norm_query = normalize_fts_text(query_text or "")
         tokens = [
-            t.lower()
-            for t in FTS_TOKEN_RE.findall(query_text or "")
-            if t.lower() not in FTS_STOPWORDS
-        ][:6]
+            t
+            for t in FTS_TOKEN_RE.findall(norm_query)
+            if t not in FTS_STOPWORDS and len(t) >= 3
+        ][:8]
         if tokens:
             fts_query = " OR ".join(dict.fromkeys(tokens))
             try:
                 if player:
                     sql = """
-                        SELECT m.id, m.note, m.importance, m.created_at, bm25(memories_fts) AS rank
+                        SELECT m.id, m.note, m.category, m.importance, m.created_at, bm25(memories_fts) AS rank
                         FROM memories_fts
                         JOIN memories m ON m.id = memories_fts.rowid
                         WHERE memories_fts MATCH ? AND m.npc_id = ? AND (m.player = ? OR m.player IS NULL)
-                        ORDER BY rank ASC LIMIT 10
+                        ORDER BY rank ASC LIMIT 14
                     """
                     args: tuple[Any, ...] = (fts_query, npc_id.lower(), player.lower())
                 else:
                     sql = """
-                        SELECT m.id, m.note, m.importance, m.created_at, bm25(memories_fts) AS rank
+                        SELECT m.id, m.note, m.category, m.importance, m.created_at, bm25(memories_fts) AS rank
                         FROM memories_fts
                         JOIN memories m ON m.id = memories_fts.rowid
                         WHERE memories_fts MATCH ? AND m.npc_id = ?
-                        ORDER BY rank ASC LIMIT 10
+                        ORDER BY rank ASC LIMIT 14
                     """
                     args = (fts_query, npc_id.lower())
                 async with self._db.execute(sql, args) as cur:
                     for r in await cur.fetchall():
+                        mid = int(r["id"])
                         age_hours = max(0.0, (now - float(r["created_at"])) / 3600.0)
-                        recency = math.exp(-age_hours / 72.0)
+                        recency = math.exp(-age_hours / 96.0)
                         imp = min(10.0, float(r["importance"])) / 10.0
-                        # Strong relevance boost for FTS5 match!
-                        score = 0.55 + 0.30 * imp + 0.15 * recency
-                        candidates[int(r["id"])] = (score, str(r["note"]))
+                        score = 0.72 + 0.25 * imp + 0.15 * recency
+                        if mid not in candidates or score > candidates[mid][0]:
+                            candidates[mid] = (score, fmt_note(r))
             except Exception:  # noqa: BLE001
                 pass
 
         # 2. Recent & high-importance baseline memories
         if player:
             sql2 = """
-                SELECT id, note, importance, created_at FROM memories
+                SELECT id, note, category, importance, created_at FROM memories
                 WHERE npc_id = ? AND (player = ? OR player IS NULL)
-                ORDER BY importance DESC, id DESC LIMIT 12
+                ORDER BY importance DESC, id DESC LIMIT 16
             """
             args2: tuple[Any, ...] = (npc_id.lower(), player.lower())
         else:
-            sql2 = "SELECT id, note, importance, created_at FROM memories WHERE npc_id = ? ORDER BY id DESC LIMIT 12"
+            sql2 = "SELECT id, note, category, importance, created_at FROM memories WHERE npc_id = ? ORDER BY id DESC LIMIT 16"
             args2 = (npc_id.lower(),)
         async with self._db.execute(sql2, args2) as cur:
             for r in await cur.fetchall():
@@ -318,13 +459,12 @@ class MemoryStore:
                 if mid in candidates:
                     continue
                 age_hours = max(0.0, (now - float(r["created_at"])) / 3600.0)
-                recency = math.exp(-age_hours / 48.0)
+                recency = math.exp(-age_hours / 72.0)
                 imp = min(10.0, float(r["importance"])) / 10.0
                 score = 0.55 * imp + 0.45 * recency
-                candidates[mid] = (score, str(r["note"]))
+                candidates[mid] = (score, fmt_note(r))
 
         ranked = sorted(candidates.values(), key=lambda x: x[0], reverse=True)
-        # Deduplicate near-identical notes cleanly
         out: list[str] = []
         seen: set[str] = set()
         for _, note in ranked:
@@ -350,24 +490,27 @@ class MemoryStore:
             rows = await cur.fetchall()
         return [f"(Heard from {r['npc_id'].capitalize()}): {r['note']}" for r in rows]
 
-    # --- Per-NPC Social Relationship & Personal Impression Profile ---
-    async def touch_relationship(self, npc_id: str, player: str) -> tuple[dict[str, Any], bool]:
-        """Increment interaction count and return (relationship_dict, needs_memory_consolidation)."""
+    # --- Per-NPC Social Relationship, Trust Score & Biographical Profile ---
+    async def touch_relationship(
+        self, npc_id: str, player: str, *, trust_delta: int = 0, force_consolidate: bool = False
+    ) -> tuple[dict[str, Any], bool]:
+        """Increment interaction count, adjust per-NPC trust_score, and check consolidation trigger."""
         assert self._db is not None
         now = time.time()
         await self._db.execute(
             """
-            INSERT INTO npc_relationships(npc_id, player, interactions, mood, impression_summary, last_consolidated_at, last_seen_at)
-            VALUES (?, ?, 1, 'neutral', '', 0, ?)
+            INSERT INTO npc_relationships(npc_id, player, interactions, mood, impression_summary, trust_score, known_facts_json, last_consolidated_at, last_seen_at)
+            VALUES (?, ?, 1, 'neutral', '', ?, '[]', 0, ?)
             ON CONFLICT(npc_id, player) DO UPDATE SET
                 interactions = npc_relationships.interactions + 1,
+                trust_score = MAX(-100, MIN(100, npc_relationships.trust_score + excluded.trust_score)),
                 last_seen_at = excluded.last_seen_at
             """,
-            (npc_id.lower(), player.lower(), now),
+            (npc_id.lower(), player.lower(), int(trust_delta), now),
         )
         await self._db.commit()
         rel = await self.get_relationship(npc_id, player)
-        needs_consolidation = (rel["interactions"] - rel["last_consolidated_at"]) >= 5
+        needs_consolidation = force_consolidate or ((rel["interactions"] - rel["last_consolidated_at"]) >= 4)
         return rel, needs_consolidation
 
     async def get_relationship(self, npc_id: str, player: str) -> dict[str, Any]:
@@ -384,6 +527,8 @@ class MemoryStore:
                 "interactions": 0,
                 "familiarity": "Stranger",
                 "mood": "neutral",
+                "trust_score": 0,
+                "known_facts": [],
                 "impression_summary": "",
                 "last_consolidated_at": 0,
             }
@@ -392,20 +537,45 @@ class MemoryStore:
         d["familiarity"] = (
             "Confidant" if n >= 12 else ("Familiar" if n >= 5 else ("Acquaintance" if n >= 2 else "Stranger"))
         )
+        d["trust_score"] = int(d.get("trust_score") or 0)
+        try:
+            d["known_facts"] = json.loads(d.get("known_facts_json") or "[]")
+        except Exception:  # noqa: BLE001
+            d["known_facts"] = []
         return d
 
     async def update_relationship_impression(
-        self, npc_id: str, player: str, mood: str, impression_summary: str
+        self,
+        npc_id: str,
+        player: str,
+        mood: str,
+        impression_summary: str,
+        *,
+        known_facts: list[str] | None = None,
+        trust_delta: int = 0,
     ) -> None:
         assert self._db is not None
         rel = await self.get_relationship(npc_id, player)
+        merged_facts = list(rel.get("known_facts") or [])
+        if known_facts:
+            seen_f = {f.lower().strip() for f in merged_facts}
+            for f in known_facts:
+                fs = str(f).strip()[:140]
+                if len(fs) >= 5 and fs.lower() not in seen_f:
+                    merged_facts.append(fs)
+                    seen_f.add(fs.lower())
+        merged_facts = merged_facts[-8:]
+        new_trust = max(-100, min(100, int(rel.get("trust_score", 0)) + int(trust_delta)))
+
         await self._db.execute(
             """
-            INSERT INTO npc_relationships(npc_id, player, interactions, mood, impression_summary, last_consolidated_at, last_seen_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO npc_relationships(npc_id, player, interactions, mood, impression_summary, trust_score, known_facts_json, last_consolidated_at, last_seen_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(npc_id, player) DO UPDATE SET
                 mood = excluded.mood,
                 impression_summary = excluded.impression_summary,
+                trust_score = excluded.trust_score,
+                known_facts_json = excluded.known_facts_json,
                 last_consolidated_at = excluded.last_consolidated_at,
                 last_seen_at = excluded.last_seen_at
             """,
@@ -414,26 +584,37 @@ class MemoryStore:
                 player.lower(),
                 max(1, int(rel["interactions"])),
                 mood[:32],
-                impression_summary[:260],
+                impression_summary[:450],
+                new_trust,
+                json.dumps(merged_facts, ensure_ascii=False),
                 int(rel["interactions"]),
                 time.time(),
             ),
         )
         await self._db.commit()
 
-    # --- Reputation ---
+    # --- Multi-Faction Reputation (valoria_guild, wild_rangers, shadow_syndicate) ---
     async def get_reputation(self, player: str, faction: str = "valoria") -> int:
         assert self._db is not None
+        fac = "valoria" if faction in {"valoria", "valoria_guild"} else faction.lower()
         async with self._db.execute(
             "SELECT score FROM reputation WHERE player = ? AND faction = ?",
-            (player.lower(), faction),
+            (player.lower(), fac),
         ) as cur:
             row = await cur.fetchone()
         return int(row["score"]) if row else 0
 
+    async def get_all_reputations(self, player: str) -> dict[str, int]:
+        return {
+            "valoria_guild": await self.get_reputation(player, "valoria"),
+            "wild_rangers": await self.get_reputation(player, "wild_rangers"),
+            "shadow_syndicate": await self.get_reputation(player, "shadow_syndicate"),
+        }
+
     async def adjust_reputation(self, player: str, delta: int, faction: str = "valoria") -> int:
         assert self._db is not None
-        current = await self.get_reputation(player, faction)
+        fac = "valoria" if faction in {"valoria", "valoria_guild"} else faction.lower()
+        current = await self.get_reputation(player, fac)
         new_score = max(-100, min(100, current + delta))
         await self._db.execute(
             """
@@ -441,7 +622,7 @@ class MemoryStore:
             VALUES (?, ?, ?, ?)
             ON CONFLICT(player, faction) DO UPDATE SET score = excluded.score, updated_at = excluded.updated_at
             """,
-            (player.lower(), faction, new_score, time.time()),
+            (player.lower(), fac, new_score, time.time()),
         )
         await self._db.commit()
         return new_score
@@ -810,14 +991,14 @@ class MemoryStore:
             DELETE FROM match_history
             WHERE npc_id = ? AND player = ?
               AND id NOT IN (
-                SELECT id FROM match_history WHERE npc_id = ? AND player = ? ORDER BY id DESC LIMIT 8
+                SELECT id FROM match_history WHERE npc_id = ? AND player = ? ORDER BY id DESC LIMIT 15
               )
             """,
             (npc_id.lower(), player.lower(), npc_id.lower(), player.lower()),
         )
         await self._db.commit()
 
-    async def get_recent_match_history(self, npc_id: str, player: str, limit: int = 5) -> list[dict[str, Any]]:
+    async def get_recent_match_history(self, npc_id: str, player: str, limit: int = 12) -> list[dict[str, Any]]:
         assert self._db is not None
         async with self._db.execute(
             "SELECT won, fitness, report_json, policy_json, created_at FROM match_history WHERE npc_id = ? AND player = ? ORDER BY id DESC LIMIT ?",
@@ -833,6 +1014,184 @@ class MemoryStore:
                 "policy": json.loads(r["policy_json"]),
             })
         return out
+
+    async def get_player_all_match_history(self, player: str, limit: int = 12) -> list[dict[str, Any]]:
+        assert self._db is not None
+        async with self._db.execute(
+            "SELECT npc_id, won, fitness, report_json, policy_json, created_at FROM match_history WHERE player = ? ORDER BY id DESC LIMIT ?",
+            (player.lower(), limit),
+        ) as cur:
+            rows = await cur.fetchall()
+        return [
+            {
+                "npc_id": r["npc_id"],
+                "won": bool(r["won"]),
+                "fitness": float(r["fitness"]),
+                "report": json.loads(r["report_json"]),
+            }
+            for r in reversed(rows)
+        ]
+
+    # --- Faction Hive-Mind Combat Intelligence ---
+    async def get_faction_intel(self, faction: str, player: str) -> dict[str, Any] | None:
+        assert self._db is not None
+        if not faction:
+            return None
+        async with self._db.execute(
+            "SELECT * FROM faction_intel WHERE faction = ? AND player = ?",
+            (faction.lower(), player.lower()),
+        ) as cur:
+            row = await cur.fetchone()
+        if not row:
+            return None
+        d = dict(row)
+        d["shared_policy"] = json.loads(d.get("shared_policy_json") or "{}")
+        d["shared_lessons"] = json.loads(d.get("shared_lessons_json") or "[]")
+        return d
+
+    async def upsert_faction_intel(
+        self,
+        faction: str,
+        player: str,
+        *,
+        shared_policy: dict[str, Any],
+        lesson: str,
+        source_npc: str,
+        increment_defeat: bool = False,
+    ) -> dict[str, Any]:
+        assert self._db is not None
+        existing = await self.get_faction_intel(faction, player)
+        lessons = list(existing["shared_lessons"]) if existing else []
+        if lesson:
+            lessons.append(f"[{source_npc}] {lesson}"[:200])
+        lessons = lessons[-6:]
+        defeats = (int(existing["defeats_count"]) if existing else 0) + (1 if increment_defeat else 0)
+        await self._db.execute(
+            """
+            INSERT INTO faction_intel(faction, player, shared_policy_json, shared_lessons_json, last_source_npc, defeats_count, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(faction, player) DO UPDATE SET
+                shared_policy_json = excluded.shared_policy_json,
+                shared_lessons_json = excluded.shared_lessons_json,
+                last_source_npc = excluded.last_source_npc,
+                defeats_count = excluded.defeats_count,
+                updated_at = excluded.updated_at
+            """,
+            (
+                faction.lower(),
+                player.lower(),
+                json.dumps(shared_policy, ensure_ascii=False),
+                json.dumps(lessons, ensure_ascii=False),
+                source_npc,
+                defeats,
+                time.time(),
+            ),
+        )
+        await self._db.commit()
+        return {
+            "faction": faction.lower(),
+            "player": player.lower(),
+            "shared_policy": shared_policy,
+            "shared_lessons": lessons,
+            "last_source_npc": source_npc,
+            "defeats_count": defeats,
+        }
+
+    # --- Player Combat Dossier (Long-Term Multi-Match Profile) ---
+    async def get_player_dossier(self, player: str) -> dict[str, Any]:
+        assert self._db is not None
+        async with self._db.execute("SELECT * FROM player_dossiers WHERE player = ?", (player.lower(),)) as cur:
+            row = await cur.fetchone()
+        if not row:
+            return {"player": player.lower(), "summary": "", "playstyle_tags": []}
+        d = dict(row)
+        d["playstyle_tags"] = json.loads(d.get("playstyle_tags_json") or "[]")
+        return d
+
+    async def upsert_player_dossier(self, player: str, summary: str, playstyle_tags: list[str]) -> None:
+        assert self._db is not None
+        tags = [str(t).strip()[:32] for t in playstyle_tags if str(t).strip()][:8]
+        await self._db.execute(
+            """
+            INSERT INTO player_dossiers(player, summary, playstyle_tags_json, updated_at)
+            VALUES (?, ?, ?, ?)
+            ON CONFLICT(player) DO UPDATE SET
+                summary = excluded.summary,
+                playstyle_tags_json = excluded.playstyle_tags_json,
+                updated_at = excluded.updated_at
+            """,
+            (player.lower(), summary[:400], json.dumps(tags, ensure_ascii=False), time.time()),
+        )
+        await self._db.commit()
+
+    # --- Dynamic Mini-Quests ---
+    async def create_quest(
+        self,
+        player: str,
+        npc_id: str,
+        npc_name: str,
+        quest_type: str,
+        target: str,
+        required_count: int,
+        reward_emeralds: int,
+        summary: str,
+    ) -> int | None:
+        assert self._db is not None
+        active = await self.get_active_quests(player)
+        if len(active) >= 2:
+            return None
+        if any(q["npc_id"] == npc_id.lower() for q in active):
+            return None
+        cur = await self._db.execute(
+            """
+            INSERT INTO active_quests(player, npc_id, npc_name, quest_type, target, required_count, progress, reward_emeralds, summary, status, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, 'active', ?)
+            """,
+            (
+                player.lower(),
+                npc_id.lower(),
+                npc_name,
+                quest_type,
+                target,
+                max(1, int(required_count)),
+                max(2, int(reward_emeralds)),
+                summary[:220],
+                time.time(),
+            ),
+        )
+        await self._db.commit()
+        return cur.lastrowid
+
+    async def get_active_quests(self, player: str, npc_id: str | None = None) -> list[dict[str, Any]]:
+        assert self._db is not None
+        if npc_id:
+            sql = "SELECT * FROM active_quests WHERE player = ? AND npc_id = ? AND status = 'active' ORDER BY id DESC"
+            args: tuple[Any, ...] = (player.lower(), npc_id.lower())
+        else:
+            sql = "SELECT * FROM active_quests WHERE player = ? AND status = 'active' ORDER BY id DESC"
+            args = (player.lower(),)
+        async with self._db.execute(sql, args) as cur:
+            rows = await cur.fetchall()
+        return [dict(r) for r in rows]
+
+    async def complete_quest(self, quest_id: int) -> None:
+        assert self._db is not None
+        await self._db.execute("UPDATE active_quests SET status = 'completed' WHERE id = ?", (int(quest_id),))
+        await self._db.commit()
+
+    async def advance_bandit_quests(self, player: str, bandit_id: str) -> list[dict[str, Any]]:
+        assert self._db is not None
+        quests = await self.get_active_quests(player)
+        updated: list[dict[str, Any]] = []
+        for q in quests:
+            if q["quest_type"] == "slay_bandit" and q["target"] in {"any", bandit_id.lower()}:
+                new_prog = min(int(q["required_count"]), int(q["progress"]) + 1)
+                await self._db.execute("UPDATE active_quests SET progress = ? WHERE id = ?", (new_prog, int(q["id"])))
+                q["progress"] = new_prog
+                updated.append(q)
+        if updated:
+            await self._db.commit()
+        return updated
 
     # --- Ascension Trial Records ---
     async def get_ascension(self, player: str) -> dict[str, Any]:

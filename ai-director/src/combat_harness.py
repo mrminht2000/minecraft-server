@@ -57,6 +57,33 @@ class PlayerGearProfile:
     max_weapon_ench: int
 
 
+NPC_FACTION_MAP: dict[str, str] = {
+    "garrett": "shadow_syndicate",
+    "riven": "shadow_syndicate",
+    "vexia": "shadow_syndicate",
+    "morrigan": "shadow_syndicate",
+    "duskshot": "shadow_syndicate",
+    "kaelen": "oathbreakers",
+    "vanguard": "oathbreakers",
+    "acolyte": "oathbreakers",
+    "malakor": "cinder_legion",
+    "ignis": "cinder_legion",
+    "valkyr": "void_court",
+    "malrec": "void_court",
+}
+
+FACTION_DISPLAY: dict[str, str] = {
+    "shadow_syndicate": "Shadow Syndicate",
+    "oathbreakers": "Oathbreaker Order",
+    "cinder_legion": "Cinder Legion",
+    "void_court": "Void Court",
+}
+
+
+def get_npc_faction(npc_id: str) -> str:
+    return NPC_FACTION_MAP.get(npc_id.lower(), "")
+
+
 def default_policy_for_style(style: str) -> dict[str, Any]:
     s = (style or "swordsman").lower()
     return {
@@ -66,7 +93,59 @@ def default_policy_for_style(style: str) -> dict[str, Any]:
         "axe_shield_break": s in {"reaver", "knight"},
         "use_ender_pearl": s == "voidwalker",
         "anti_pillar_bow": s in {"archer", "voidwalker"},
+        "use_cobweb_trap": s == "hexblade",
+        "use_water_mlg": s in {"knight", "voidwalker"},
+        "use_wind_charge": False,
+        "use_crossbow_burst": s == "archer",
+        "bait_and_retreat": s in {"rogue", "hexblade", "voidwalker"},
+        "flank_aggression": 0.70 if s in {"rogue", "archer", "hexblade"} else (0.45 if s == "voidwalker" else 0.25),
     }
+
+
+def blend_with_faction_intel(
+    own_policy: dict[str, Any],
+    faction_intel: dict[str, Any] | None,
+    own_adapt: int,
+) -> tuple[dict[str, Any], int, str]:
+    """Blend 50% of the faction's collective intel into an NPC spawning against a known player."""
+    merged = copy.deepcopy(own_policy)
+    if not faction_intel:
+        return merged, own_adapt, ""
+    fp = faction_intel.get("shared_policy") or {}
+    defeats = int(faction_intel.get("defeats_count") or 0)
+    src = str(faction_intel.get("last_source_npc") or "an ally")
+
+    # Inherit half the faction's battle experience (capped at Lv.5 baseline boost)
+    effective_adapt = max(own_adapt, min(5, max(1, defeats)))
+    # Blend numeric params 50/50 toward faction intel
+    if "gapple_hp" in fp:
+        merged["gapple_hp"] = round(0.5 * float(merged.get("gapple_hp", 0.45)) + 0.5 * float(fp["gapple_hp"]), 2)
+    if "crit_chance" in fp:
+        merged["crit_chance"] = round(0.5 * float(merged.get("crit_chance", 0.34)) + 0.5 * float(fp["crit_chance"]), 2)
+    if "strafe_flip" in fp:
+        merged["strafe_flip"] = int(round(0.5 * int(merged.get("strafe_flip", 22)) + 0.5 * int(fp["strafe_flip"])))
+    if "flank_aggression" in fp:
+        merged["flank_aggression"] = round(0.5 * float(merged.get("flank_aggression", 0.35)) + 0.5 * float(fp["flank_aggression"]), 2)
+
+    # Inherit up to 2 key tactical counter booleans from faction intel immediately!
+    inherited_tags: list[str] = []
+    for bkey, label in (
+        ("axe_shield_break", "shield-breaker"),
+        ("use_ender_pearl", "ender pearls"),
+        ("anti_pillar_bow", "anti-pillar bow"),
+        ("use_cobweb_trap", "cobweb snare"),
+        ("use_water_mlg", "water bucket"),
+        ("use_wind_charge", "wind charges"),
+        ("bait_and_retreat", "bait-and-retreat"),
+    ):
+        if fp.get(bkey) and not merged.get(bkey) and len(inherited_tags) < 2:
+            merged[bkey] = True
+            inherited_tags.append(label)
+
+    intel_hint = ""
+    if inherited_tags or defeats >= 1:
+        intel_hint = f"{src} warned our order of your tricks ({', '.join(inherited_tags) or 'studied your stance'})!"
+    return merged, effective_adapt, intel_hint
 
 
 async def inspect_player_gear(rcon: AsyncRconClient, player: str) -> PlayerGearProfile:
@@ -178,12 +257,12 @@ def build_adaptive_loadout(
     # 1. Scale HP, Armor & subtle attack damage cleanly to match player gear + Nemesis + Ascension
     base_hp = float(cfg.get("max_health", 36))
     gear_bonus_hp = max(0, gear.gear_tier - base_tier) * 14.0
-    adapt_bonus_hp = adaptation_level * 4.0 + nemesis_rank * 12.0 + ascension_tier * 10.0
-    stats["max_health"] = min(180.0, base_hp + gear_bonus_hp + adapt_bonus_hp)
+    adapt_bonus_hp = min(10, adaptation_level) * 3.5 + nemesis_rank * 12.0 + ascension_tier * 10.0
+    stats["max_health"] = min(190.0, base_hp + gear_bonus_hp + adapt_bonus_hp)
     stats["bonus_armor"] = min(14.0, float(cfg.get("bonus_armor", 3.0)) + max(0, gear.gear_tier - base_tier) * 1.5 + nemesis_rank * 1.5)
     stats["player_attack_damage"] = min(5.0, float(cfg.get("player_attack_damage", 1.5)) + max(0, gear.gear_tier - base_tier) * 0.4 + nemesis_rank * 0.4)
     # Keep player movement speed strictly within realistic human athletic bounds (0.100..0.114)
-    stats["player_move_speed"] = min(0.114, float(cfg.get("player_move_speed", 0.104)) + adaptation_level * 0.001)
+    stats["player_move_speed"] = min(0.114, float(cfg.get("player_move_speed", 0.104)) + min(10, adaptation_level) * 0.0008)
 
     # 2. Upgrade gear tier when facing Diamond / Netherite Endgame players so fights stay thrilling
     if gear.gear_tier >= 5 or ascension_tier >= 3:
@@ -226,10 +305,22 @@ def build_adaptive_loadout(
         hotbar["hotbar.1"] = f'minecraft:bow[minecraft:enchantments={{"minecraft:power":{pwr},"minecraft:punch":1}}]'
         hotbar["inventory.0"] = "minecraft:arrow 48"
 
+    # v3 Counter-Loadout items (Crossbow Burst, Cobweb Trap, Water MLG/Extinguish, Wind Charge)
+    if policy.get("use_crossbow_burst") and "hotbar.5" not in hotbar and cfg.get("combat_style") != "cleric":
+        hotbar["hotbar.5"] = 'minecraft:crossbow[minecraft:enchantments={"minecraft:quick_charge":2}]'
+        if "inventory.0" not in hotbar:
+            hotbar["inventory.0"] = "minecraft:arrow 32"
+    if policy.get("use_cobweb_trap") and "hotbar.6" not in hotbar:
+        hotbar["hotbar.6"] = "minecraft:cobweb 2"
+    if policy.get("use_water_mlg") and "hotbar.7" not in hotbar and cfg.get("dimension", "minecraft:overworld") != "minecraft:the_nether":
+        hotbar["hotbar.7"] = "minecraft:water_bucket 1"
+    if policy.get("use_wind_charge") and "hotbar.8" not in hotbar:
+        hotbar["hotbar.8"] = "minecraft:wind_charge 4"
+
     # Endgame Prestige: Totem of Undying in offhand for Mythic / High-Adaptation Bosses (if no Shield)
     if (
         (gear.gear_tier >= 5 or ascension_tier >= 3)
-        and (adaptation_level >= 4 or nemesis_rank >= 2 or ascension_tier >= 4)
+        and (adaptation_level >= 5 or nemesis_rank >= 2 or ascension_tier >= 4)
         and "offhand" not in eq
     ):
         eq["offhand"] = "minecraft:totem_of_undying"
@@ -262,6 +353,9 @@ async def process_match_report(
     avg_dist = float(report.get("avgDist", 4.0))
     height_diff = float(report.get("heightDiff", 0.0))
     unused_gapples = int(report.get("unusedGapples", 0))
+    used_fire = bool(report.get("usedFire", False))
+    sprinted_away = bool(report.get("sprintedAway", False))
+    burst_dps = float(report.get("burstDps", 0.0))
 
     fitness = round(
         dmg_dealt * 2.0 + min(duration, 90.0) * 0.45 + (40.0 if bot_won else 0.0) - unused_gapples * 7.5,
@@ -269,19 +363,20 @@ async def process_match_report(
     )
 
     existing = await memory.get_npc_tactics(npc_id, player)
+    base_defaults = default_policy_for_style(style)
     if existing:
         adapt = int(existing["adaptation_level"])
         wins = int(existing["wins"])
         losses = int(existing["losses"])
         best_fit = float(existing["best_fitness"])
-        cur_policy = copy.deepcopy(existing["policy"])
+        cur_policy = {**base_defaults, **copy.deepcopy(existing["policy"])}
         prev_policy = copy.deepcopy(existing["prev_policy"]) if existing["prev_policy"] else None
     else:
         adapt = 0
         wins = 0
         losses = 0
         best_fit = 0.0
-        cur_policy = default_policy_for_style(style)
+        cur_policy = copy.deepcopy(base_defaults)
         prev_policy = None
 
     old_policy_snapshot = copy.deepcopy(cur_policy)
@@ -290,30 +385,28 @@ async def process_match_report(
 
     if bot_won:
         wins += 1
-        # Keep winning policy as champion baseline!
         best_fit = max(best_fit, fitness)
-        # Gentle anti-stomp equilibrium: if NPC dominates >= 2 more wins than losses, ease adapt by 1 (never below 1)
-        if wins >= losses + 2 and adapt > 1:
+        if wins >= losses + 3 and adapt > 1:
             adapt -= 1
-            cur_policy["gapple_hp"] = round(max(0.45, float(cur_policy["gapple_hp"]) - 0.04), 2)
+            cur_policy["gapple_hp"] = round(max(0.42, float(cur_policy["gapple_hp"]) - 0.04), 2)
         lessons.append(f"Triumphed over {player} in {duration:.0f}s (fitness {fitness:.1f}); locking in winning tactics.")
         taunt = f"Back for another lesson, {player}? You fell to my blade once — and I still remember every flaw in your guard!"
     else:
         losses += 1
-        # Harness Keep-or-Revert gate: if latest mutation performed noticeably worse, revert before mutating!
         if prev_policy and best_fit > 0.0 and fitness < (best_fit - 8.0):
-            cur_policy = copy.deepcopy(prev_policy)
+            cur_policy = {**base_defaults, **copy.deepcopy(prev_policy)}
             lessons.append("Reverted weaker tactic regression before applying targeted counter.")
         else:
             best_fit = max(best_fit, fitness)
 
-        adapt = min(5, adapt + 1)
+        # Raised Adaptation Cap: Lv.0 -> Lv.10!
+        adapt = min(10, adapt + 1)
 
-        # Progressive Counter-Mutations (cap at 2 new major counter unlocks per defeat for an exciting evolution curve)
+        # Progressive Counter-Mutations (cap at 2 major unlocks per defeat across 12-param Tactical Genome!)
         major_unlocks = 0
         if (ranged_dmg >= max(6.0, melee_dmg * 0.65) or avg_dist >= 9.5) and not cur_policy.get("use_ender_pearl"):
             cur_policy["use_ender_pearl"] = True
-            cur_policy["strafe_flip"] = max(12, int(cur_policy["strafe_flip"]) - 3)
+            cur_policy["strafe_flip"] = max(10, int(cur_policy["strafe_flip"]) - 3)
             major_unlocks += 1
             lessons.append(f"{player} leaned on ranged archery (avg dist {avg_dist:.1f}m) -> equipped Ender Pearls & tighter weave.")
             taunt = f"Your arrows won't keep me at bay twice, {player}! Watch the shadows close in!"
@@ -333,14 +426,45 @@ async def process_match_report(
             if not taunt:
                 taunt = f"No high tower will save you this time, {player} — my bow and pearls reach the sky!"
 
+        # Lv.4+ Advanced Counters: Wind Charge anti-pillar, Cobweb snare, Water extinguish/MLG, Crossbow burst, Bait & Retreat!
+        if adapt >= 4 and height_diff >= 1.8 and not cur_policy.get("use_wind_charge") and major_unlocks < 2:
+            cur_policy["use_wind_charge"] = True
+            major_unlocks += 1
+            lessons.append(f"{player} abused elevation (+{height_diff:.1f}m) -> unlocked Wind Charge leaps & knockback!")
+            if not taunt:
+                taunt = f"Build thy towers high, {player} — the gale itself shall hurl me to thy perch!"
+
+        if adapt >= 3 and (sprinted_away or avg_dist >= 7.5) and not cur_policy.get("use_cobweb_trap") and major_unlocks < 2:
+            cur_policy["use_cobweb_trap"] = True
+            major_unlocks += 1
+            lessons.append(f"{player} kited & disengaged -> unlocked Cobweb snare trap!")
+            if not taunt:
+                taunt = f"Run as fast as thy boots allow, {player} — cobwebs await thy next retreat!"
+
+        if used_fire and not cur_policy.get("use_water_mlg") and major_unlocks < 2:
+            cur_policy["use_water_mlg"] = True
+            major_unlocks += 1
+            lessons.append(f"{player} inflicted fire damage -> carrying Water Bucket to extinguish flames & MLG!")
+
+        if adapt >= 5 and burst_dps >= 6.0 and not cur_policy.get("bait_and_retreat") and major_unlocks < 2:
+            cur_policy["bait_and_retreat"] = True
+            cur_policy["flank_aggression"] = round(min(0.95, float(cur_policy.get("flank_aggression", 0.35)) + 0.15), 2)
+            major_unlocks += 1
+            lessons.append(f"{player} dealt heavy burst DPS ({burst_dps:.1f}) -> enabled Bait-and-Retreat & sharper flanking.")
+
+        if adapt >= 6 and not cur_policy.get("use_crossbow_burst") and major_unlocks < 2:
+            cur_policy["use_crossbow_burst"] = True
+            major_unlocks += 1
+            lessons.append("Master adaptation -> added Quick-Charge Crossbow opening volley.")
+
         if unused_gapples > 0:
-            cur_policy["gapple_hp"] = round(min(0.62, float(cur_policy["gapple_hp"]) + 0.08), 2)
+            cur_policy["gapple_hp"] = round(min(0.66, float(cur_policy["gapple_hp"]) + 0.07), 2)
             lessons.append(f"Fell with {unused_gapples} unused Golden Apple(s) -> raised heal threshold to {int(cur_policy['gapple_hp']*100)}%.")
 
         if duration < 18.0 or not lessons:
-            cur_policy["crit_chance"] = round(min(0.58, float(cur_policy["crit_chance"]) + 0.06), 2)
-            cur_policy["strafe_flip"] = max(11, int(cur_policy["strafe_flip"]) - 3)
-            lessons.append(f"{player} overwhelmed quickly ({duration:.0f}s) -> sharpened jump-crits & faster circle-strafe.")
+            cur_policy["crit_chance"] = round(min(0.66, float(cur_policy["crit_chance"]) + 0.05), 2)
+            cur_policy["strafe_flip"] = max(9, int(cur_policy["strafe_flip"]) - 2)
+            lessons.append(f"{player} overwhelmed quickly ({duration:.0f}s) -> sharpened jump-crits & erratic circle-strafe.")
             if not taunt:
                 taunt = f"You beat me before, {player}, yet I studied every swing. Let us see if your steel holds now!"
 
@@ -359,7 +483,28 @@ async def process_match_report(
         custom_taunt=taunt,
     )
     await memory.record_match_history(npc_id, player, bot_won, fitness, report, old_policy_snapshot)
-    await memory.add_memory(npc_id, player, f"[Combat Lesson Lv.{adapt}] {lesson_summary}", importance=8)
+    await memory.add_memory(
+        npc_id,
+        player,
+        f"[Combat Lesson Lv.{adapt}] {lesson_summary}",
+        importance=8,
+        category="combat",
+        tags=["combat", "pvp", npc_id, player.lower()],
+        pinned=(adapt >= 4),
+    )
+
+    # Faction Hive-Mind Sharing: propagate learned counter-tactics across the entire faction!
+    faction = get_npc_faction(npc_id)
+    if faction:
+        await memory.upsert_faction_intel(
+            faction,
+            player,
+            shared_policy=cur_policy,
+            lesson=lesson_summary,
+            source_npc=npc_name,
+            increment_defeat=(not bot_won),
+        )
+
     await memory.enqueue_reflection(
         npc_id,
         npc_name,
@@ -370,6 +515,7 @@ async def process_match_report(
             "adaptation_level": adapt,
             "policy": cur_policy,
             "offline_lesson": lesson_summary,
+            "faction": faction,
         },
     )
 
@@ -407,10 +553,18 @@ HARNESS_STRATEGIC_SCHEMA: dict[str, Any] = {
                     "axe_shield_break": {"type": "boolean"},
                     "use_ender_pearl": {"type": "boolean"},
                     "anti_pillar_bow": {"type": "boolean"},
+                    "use_cobweb_trap": {"type": "boolean"},
+                    "use_water_mlg": {"type": "boolean"},
+                    "use_wind_charge": {"type": "boolean"},
+                    "use_crossbow_burst": {"type": "boolean"},
+                    "bait_and_retreat": {"type": "boolean"},
+                    "flank_aggression": {"type": "number"},
                 },
             },
             "lesson": {"type": "string"},
             "taunt": {"type": "string"},
+            "dossier_summary": {"type": "string"},
+            "playstyle_tags": {"type": "array", "items": {"type": "string"}},
         },
         "required": ["analysis", "policy_patch", "lesson", "taunt"],
     },
@@ -418,38 +572,47 @@ HARNESS_STRATEGIC_SCHEMA: dict[str, Any] = {
 
 
 def sanitize_policy_patch(base_policy: dict[str, Any], patch: dict[str, Any] | None) -> dict[str, Any]:
-    """Clamp LLM-proposed policy mutations strictly inside fair human PvP bounds."""
+    """Clamp LLM-proposed 12-param policy mutations strictly inside fair human PvP bounds."""
     merged = copy.deepcopy(base_policy)
     if not isinstance(patch, dict):
         return merged
     if "gapple_hp" in patch:
         try:
-            merged["gapple_hp"] = round(max(0.35, min(0.64, float(patch["gapple_hp"]))), 2)
+            merged["gapple_hp"] = round(max(0.30, min(0.68, float(patch["gapple_hp"]))), 2)
         except (TypeError, ValueError):
             pass
     if "crit_chance" in patch:
         try:
-            merged["crit_chance"] = round(max(0.15, min(0.58, float(patch["crit_chance"]))), 2)
+            merged["crit_chance"] = round(max(0.15, min(0.68, float(patch["crit_chance"]))), 2)
         except (TypeError, ValueError):
             pass
     if "strafe_flip" in patch:
         try:
-            merged["strafe_flip"] = max(11, min(40, int(patch["strafe_flip"])))
+            merged["strafe_flip"] = max(9, min(40, int(patch["strafe_flip"])))
         except (TypeError, ValueError):
             pass
-    for bkey in ("axe_shield_break", "use_ender_pearl", "anti_pillar_bow"):
+    if "flank_aggression" in patch:
+        try:
+            merged["flank_aggression"] = round(max(0.0, min(1.0, float(patch["flank_aggression"]))), 2)
+        except (TypeError, ValueError):
+            pass
+    for bkey in (
+        "axe_shield_break",
+        "use_ender_pearl",
+        "anti_pillar_bow",
+        "use_cobweb_trap",
+        "use_water_mlg",
+        "use_wind_charge",
+        "use_crossbow_burst",
+        "bait_and_retreat",
+    ):
         if bkey in patch and isinstance(patch[bkey], bool):
             merged[bkey] = patch[bkey]
     return merged
 
 
 async def drain_one_reflection(memory: MemoryStore, brain: LLMBrain) -> bool:
-    """Core LLM Multi-Match Strategic Reasoning Worker routed across [1]Qwen4 -> [2]Claude -> [3]ChatGPT -> [4]Gemini.
-
-    Reads the last 5 match telemetry records + policy trajectory + fitness trend, asks the active
-    LLM to diagnose root-cause combat patterns, proposes a bounded `policy_patch`, and updates
-    `npc_tactics` so the next live fight empirically verifies the LLM's strategy (Keep-or-Revert)!
-    """
+    """Core LLM Multi-Match Strategic Reasoning Worker (12-match history + Faction Hive-Mind + Dossier)."""
     if not brain.is_ready:
         return False
     job = await memory.pop_next_reflection()
@@ -466,31 +629,33 @@ async def drain_one_reflection(memory: MemoryStore, brain: LLMBrain) -> bool:
     if job_type == "memory":
         return await _run_memory_consolidation(memory, brain, job_id, npc_id, npc_name, player)
 
-    history = await memory.get_recent_match_history(npc_id, player, limit=5)
+    history = await memory.get_recent_match_history(npc_id, player, limit=12)
+    all_player_hist = await memory.get_player_all_match_history(player, limit=12)
+    dossier = await memory.get_player_dossier(player)
     tactics = await memory.get_npc_tactics(npc_id, player)
     nem = await memory.get_nemesis(npc_id, player)
+    faction = data.get("faction") or get_npc_faction(npc_id)
+    f_intel = await memory.get_faction_intel(faction, player) if faction else None
 
     system_prompt = (
-        f"You are the Tactical PvP Strategist for {npc_name} (Western High Fantasy warrior in Valoria) "
-        f"analyzing multi-match Minecraft PvP combat telemetry against {player}.\n"
+        f"You are the Grand Tactical PvP Strategist for {npc_name} (Western High Fantasy warrior in Valoria) "
+        f"analyzing up to 12 matches of Minecraft PvP telemetry against {player}.\n"
         "TASK:\n"
-        "1. Diagnose the root-cause pattern across recent duels (bow kiting, shield turtling, pillar cheesing, "
-        "melee burst, playstyle switches, late Golden Apple timing) in `analysis` (<= 160 chars).\n"
-        "2. Propose an improved `policy_patch` bounded strictly to fair human PvP limits:\n"
-        "   - gapple_hp: float 0.35..0.64 (higher = retreat & heal earlier)\n"
-        "   - crit_chance: float 0.15..0.58 (higher = more jump-crits)\n"
-        "   - strafe_flip: int 11..40 (lower = faster erratic circle-strafe direction changes)\n"
-        "   - axe_shield_break: bool (true = swap to Axe to disable player's Shield)\n"
-        "   - use_ender_pearl: bool (true = throw Ender Pearl to close bow kite / pillar gap)\n"
-        "   - anti_pillar_bow: bool (true = swap to backup Bow against pillaring players)\n"
-        "3. Write a concise 1-sentence tactical memory in `lesson` (<= 140 chars).\n"
-        "4. Write ONE fierce, in-character Western High Fantasy English rematch taunt in `taunt` (<= 175 chars).\n"
+        "1. Diagnose root-cause patterns across duels (bow kiting, shield turtling, pillar cheesing, fire aspect, "
+        "sprint escapes, melee burst, late Golden Apple timing) in `analysis` (<= 180 chars).\n"
+        "2. Propose an improved 12-param `policy_patch` bounded strictly to fair human PvP limits:\n"
+        "   - gapple_hp: float 0.30..0.68 | crit_chance: float 0.15..0.68 | strafe_flip: int 9..40 | flank_aggression: float 0.0..1.0\n"
+        "   - booleans: axe_shield_break, use_ender_pearl, anti_pillar_bow, use_cobweb_trap, use_water_mlg, use_wind_charge, use_crossbow_burst, bait_and_retreat\n"
+        "3. Write a concise tactical memory in `lesson` (<= 160 chars) & a fierce Western High Fantasy rematch taunt in `taunt` (<= 185 chars).\n"
+        "4. Update `dossier_summary` (1-2 sentences describing this player's overall fighting style) & `playstyle_tags` (2-5 short tags).\n"
         "RETURN STRICTLY ONE VALID JSON OBJECT."
     )
     user_ctx = (
         f"Latest Match Telemetry vs {player}: {json.dumps(data.get('report', {}))}\n"
-        f"Multi-Match History (oldest -> newest): {json.dumps(history)}\n"
-        f"Current Adaptation: Lv.{data.get('adaptation_level', 1)} | Nemesis Rank: {nem['rank'] if nem else 0}\n"
+        f"NPC Multi-Match History (up to 12 duels): {json.dumps(history[-10:])}\n"
+        f"Cross-Faction Matches vs {player}: {len(all_player_hist)} recorded | Existing Dossier: {dossier['summary'] or 'None'}\n"
+        f"Faction ({faction or 'independent'}) Shared Intel: {json.dumps((f_intel or {}).get('shared_lessons', [])[-3:])}\n"
+        f"Current Adaptation: Lv.{data.get('adaptation_level', 1)}/10 | Nemesis Rank: {nem['rank'] if nem else 0}\n"
         f"Current Active Policy: {json.dumps(tactics['policy'] if tactics else data.get('policy', {}))}\n"
         f"Offline Heuristic Baseline Note: {data.get('offline_lesson', '')}"
     )
@@ -500,8 +665,8 @@ async def drain_one_reflection(memory: MemoryStore, brain: LLMBrain) -> bool:
         parsed, provider = await brain.reason_json(
             system_prompt=system_prompt,
             user_context=user_ctx,
-            max_tokens=360,
-            temperature=0.42,
+            max_tokens=480,
+            temperature=0.40,
             json_schema=HARNESS_STRATEGIC_SCHEMA,
         )
         if not parsed:
@@ -510,6 +675,8 @@ async def drain_one_reflection(memory: MemoryStore, brain: LLMBrain) -> bool:
         analysis = str(parsed.get("analysis", "")).strip()
         lesson = str(parsed.get("lesson", "")).strip() or analysis or data.get("offline_lesson", "")
         taunt = str(parsed.get("taunt", "")).strip()
+        dossier_sum = str(parsed.get("dossier_summary", "")).strip()
+        tags = parsed.get("playstyle_tags") if isinstance(parsed.get("playstyle_tags"), list) else []
         raw_patch = parsed.get("policy_patch")
 
         if tactics:
@@ -527,15 +694,34 @@ async def drain_one_reflection(memory: MemoryStore, brain: LLMBrain) -> bool:
                 lesson_note=f"[{provider}] {lesson}"[:280],
                 custom_taunt=(taunt or tactics.get("custom_taunt", ""))[:220],
             )
-            await memory.add_memory(npc_id, player, f"[LLM:{provider} Strategy] {lesson}", importance=9)
-            await memory.mark_reflection_done(job_id)
-            log.info(
-                "Core LLM Strategic Analysis [%s] upgraded %s vs %s | patch=%s | taunt=%s",
-                provider,
+            await memory.add_memory(
                 npc_id,
                 player,
-                new_policy,
-                taunt[:80],
+                f"[LLM:{provider} Strategy] {lesson}",
+                importance=9,
+                category="combat",
+                tags=["strategy", "combat", npc_id, faction or "solo"] + [str(t) for t in tags[:3]],
+                pinned=True,
+            )
+            if faction:
+                await memory.upsert_faction_intel(
+                    faction,
+                    player,
+                    shared_policy=new_policy,
+                    lesson=lesson,
+                    source_npc=npc_name,
+                    increment_defeat=False,
+                )
+            if dossier_sum:
+                await memory.upsert_player_dossier(player, dossier_sum, tags)
+            await memory.mark_reflection_done(job_id)
+            log.info(
+                "Core LLM Strategic Analysis [%s] upgraded %s (faction=%s) vs %s | adapt=Lv.%d",
+                provider,
+                npc_id,
+                faction or "none",
+                player,
+                int(tactics["adaptation_level"]),
             )
             return True
     except Exception as exc:  # noqa: BLE001
@@ -550,8 +736,10 @@ MEMORY_CONSOLIDATION_SCHEMA: dict[str, Any] = {
         "type": "object",
         "properties": {
             "mood": {"type": "string", "enum": ["warm", "respectful", "amused", "neutral", "wary", "hostile", "grateful"]},
+            "trust_delta": {"type": "integer"},
             "impression": {"type": "string"},
             "facts": {"type": "array", "items": {"type": "string"}},
+            "tags": {"type": "array", "items": {"type": "string"}},
         },
         "required": ["mood", "impression", "facts"],
     },
@@ -566,26 +754,27 @@ async def _run_memory_consolidation(
     npc_name: str,
     player: str,
 ) -> bool:
-    """Distill recent raw conversations into a human-like personal impression + FTS5 long-term facts
-    using `reasoning_combo` (strongest reasoning models first!).
-    """
-    turns = await memory.get_recent_turns(npc_id, player, limit=10)
+    """Distill recent raw conversations into a rich personal impression + biographical known_facts + bilingual FTS5 tags."""
+    turns = await memory.get_recent_turns(npc_id, player, limit=14)
     rel = await memory.get_relationship(npc_id, player)
-    old_mems = await memory.recall_memories(npc_id, player, limit=5)
+    old_mems = await memory.recall_memories(npc_id, player, limit=8)
     if not turns:
         await memory.mark_reflection_done(job_id)
         return False
 
     system_prompt = (
-        f"You are consolidating human-like long-term memory for {npc_name} (Western High Fantasy NPC in Valoria) "
+        f"You are consolidating human-like long-term biographical memory for {npc_name} (Western High Fantasy NPC in Valoria) "
         f"about the player {player}.\n"
         "From their recent dialogue and prior impression, return STRICT JSON:\n"
         '  {"mood": "warm|respectful|amused|neutral|wary|hostile|grateful",\n'
-        '   "impression": "1-2 vivid sentences describing how this NPC personally views this player (<= 220 chars)",\n'
-        '   "facts": ["1-2 crisp durable facts worth recalling later (promises, goals, base landmarks, playstyle)"]}'
+        '   "trust_delta": -5..5,\n'
+        '   "impression": "2-3 vivid sentences describing how this NPC personally views this player (<= 420 chars)",\n'
+        '   "facts": ["1-3 crisp durable biographical facts (base landmarks, promises, favorite weapon, allies, playstyle)"],\n'
+        '   "tags": ["2-5 bilingual/English search keywords for FTS5 associative recall"]}'
     )
     user_ctx = (
-        f"Prior impression ({rel['familiarity']}, mood={rel['mood']}): {rel['impression_summary'] or 'None yet'}\n"
+        f"Prior impression ({rel['familiarity']}, mood={rel['mood']}, trust={rel.get('trust_score', 0)}): {rel['impression_summary'] or 'None yet'}\n"
+        f"Known biographical facts: {rel.get('known_facts', [])}\n"
         f"Prior memories: {old_mems}\n"
         f"Recent dialogue: {json.dumps(turns, ensure_ascii=False)}"
     )
@@ -595,7 +784,7 @@ async def _run_memory_consolidation(
         parsed, provider = await brain.reason_json(
             system_prompt=system_prompt,
             user_context=user_ctx,
-            max_tokens=320,
+            max_tokens=420,
             temperature=0.35,
             json_schema=MEMORY_CONSOLIDATION_SCHEMA,
         )
@@ -603,16 +792,45 @@ async def _run_memory_consolidation(
             return False
         mood = str(parsed.get("mood", rel["mood"])).strip().lower() or "neutral"
         impression = str(parsed.get("impression", "")).strip()
-        facts = parsed.get("facts") or []
-        if impression:
-            await memory.update_relationship_impression(npc_id, player, mood, impression)
-        if isinstance(facts, list):
-            for f in facts[:2]:
-                fact_str = str(f).strip()
-                if len(fact_str) >= 6:
-                    await memory.add_memory(npc_id, player, fact_str, importance=7)
+        facts = parsed.get("facts") if isinstance(parsed.get("facts"), list) else []
+        tags = parsed.get("tags") if isinstance(parsed.get("tags"), list) else []
+        try:
+            trust_delta = max(-5, min(5, int(parsed.get("trust_delta", 0))))
+        except (TypeError, ValueError):
+            trust_delta = 0
+
+        if impression or facts:
+            await memory.update_relationship_impression(
+                npc_id,
+                player,
+                mood,
+                impression or rel["impression_summary"],
+                known_facts=[str(f) for f in facts[:3]],
+                trust_delta=trust_delta,
+            )
+        for f in facts[:3]:
+            fact_str = str(f).strip()
+            if len(fact_str) >= 6:
+                is_promise = any(w in fact_str.lower() for w in ("promise", "owed", "quest", "vow", "betray"))
+                await memory.add_memory(
+                    npc_id,
+                    player,
+                    fact_str,
+                    importance=8 if is_promise else 7,
+                    category="promise" if is_promise else "social",
+                    tags=tags,
+                    pinned=is_promise,
+                )
         await memory.mark_reflection_done(job_id)
-        log.info("Memory consolidated [%s] for %s <-> %s (mood=%s): %s", provider, npc_id, player, mood, impression[:80])
+        log.info(
+            "Memory consolidated [%s] for %s <-> %s (mood=%s, trust_delta=%+d): %s",
+            provider,
+            npc_id,
+            player,
+            mood,
+            trust_delta,
+            impression[:80],
+        )
         return True
     except Exception as exc:  # noqa: BLE001
         log.debug("Memory consolidation skipped for job %d: %s", job_id, exc)
