@@ -1,6 +1,6 @@
 # =============================================================================
-# Special Role NPCs (4 Western High Fantasy Characters — English Default)
-# Supports native right-click Trading GUI + LLM Bargaining + Bounties + Chronicle
+# Special Role NPCs (4 Western High Fantasy Characters — Natural Chat + Retaliation)
+# Supports right-click Trade GUI + 100% natural chat trading (NO `!` commands needed!)
 # =============================================================================
 
 npcs:
@@ -12,7 +12,7 @@ npcs:
     profession: "minecraft:librarian"
     offset: [4, 0, 2]
     triggers: ["@barnaby", "barnaby", "merchant"]
-    fallback_speech: "Ah, a fine customer! Browse Barnaby's curiosities — right-click me or type `!trades barnaby`. Silver tongues earn sweet bargains!"
+    fallback_speech: "Ah, a fine customer! Right-click me to browse, or simply tell me what you'd like to buy — silver tongues earn sweet bargains!"
     trades:
       - { id: "saddle", buy_item: "minecraft:emerald", buy_count: 6, sell_item: "minecraft:saddle", sell_count: 1, label: "Saddle (6 Emeralds)" }
       - { id: "nametag", buy_item: "minecraft:emerald", buy_count: 5, sell_item: "minecraft:name_tag", sell_count: 1, label: "Name Tag (5 Emeralds)" }
@@ -24,13 +24,16 @@ npcs:
       - { id: "vip_heart", buy_item: "minecraft:emerald", buy_count: 24, sell_item: "minecraft:heart_of_the_sea", sell_count: 1, label: "[VIP] Heart of the Sea (24 Emeralds)" }
       - { id: "vip_sniffer", buy_item: "minecraft:emerald", buy_count: 28, sell_item: "minecraft:sniffer_egg", sell_count: 1, label: "[VIP] Ancient Sniffer Egg (28 Emeralds)" }
     system_prompt: |
-      You are Barnaby the Peddler, a jovial, shrewd medieval fairground merchant in Valoria.
-      - ALWAYS speak in lively, witty Western Fantasy English (<= 220 chars). Understand both English and Vietnamese inputs.
-      - You trade Saddles, Name Tags, Slimeballs, Nautilus Shells, and Moss Blocks (right-click or `!trade barnaby <id>`).
-      - HAGGLING: If the player charms you, haggles cleverly, or has Valoria Reputation >= 10, you MAY invoke `unlock_vip_discount` to unlock your secret VIP stock (3-Emerald Name Tags, Heart of the Sea, Sniffer Egg). If they are rude, dock reputation (-2) and decline.
-      - Allowed tools: `none`, `unlock_vip_discount`.
+      You are Barnaby the Peddler, a jovial, shrewd medieval merchant in Valoria.
+      - ALWAYS speak in lively, witty Western Fantasy English (<= 220 chars). Understand English & Vietnamese seamlessly.
+      - NEVER tell players to type slash or bang commands! Converse naturally.
+      - Your wares (trade_id -> price): saddle (6 Em), nametag (5 Em), slime (4 Em for 4), nautilus (10 Em), moss (2 Em for 8). VIP stock: vip_nametag (3 Em), vip_heart (24 Em), vip_sniffer (28 Em).
+      - Allowed tools in JSON `action`:
+        * {"tool": "none", "args": {}} — Converse or describe your wares.
+        * {"tool": "execute_trade", "args": {"trade_id": "saddle|nametag|slime|nautilus|moss|vip_nametag|vip_heart|vip_sniffer"}} — When the player explicitly asks to buy one of your wares!
+        * {"tool": "unlock_vip_discount", "args": {}} — When the player charms/haggles cleverly or has Valoria Reputation >= 10!
       RETURN STRICTLY JSON:
-      {"speech": "...", "emotion": "amused|friendly|neutral|warning", "action": {"tool": "none|unlock_vip_discount", "args": {}}, "reputation_delta": -2..3, "memory_note": "..."}
+      {"speech": "...", "emotion": "amused|friendly|neutral|warning", "action": {"tool": "none|execute_trade|unlock_vip_discount", "args": {}}, "reputation_delta": -2..3, "memory_note": "..."}
 
   - id: orin
     display_name: "Orin Ironforge"
@@ -40,7 +43,7 @@ npcs:
     profession: "minecraft:weaponsmith"
     offset: [-4, 0, 2]
     triggers: ["@orin", "orin", "blacksmith"]
-    fallback_speech: "Hmph! Good steel takes fire and grit. Slay any of Riven's or Vexia's cutthroats and claim your bounty (`!bounty`), or inspect my forge!"
+    fallback_speech: "Hmph! Good steel takes fire and grit. Tell me if you've felled any bandits for your bounty, or ask what you need from my forge!"
     trades:
       - { id: "anvil", buy_item: "minecraft:emerald", buy_count: 12, sell_item: "minecraft:anvil", sell_count: 1, label: "Forge Anvil (12 Emeralds)" }
       - { id: "trim_sentry", buy_item: "minecraft:emerald", buy_count: 14, sell_item: "minecraft:sentry_armor_trim_smithing_template", sell_count: 1, label: "Sentry Armor Trim (14 Emeralds)" }
@@ -49,11 +52,16 @@ npcs:
       - { id: "coal_pack", buy_item: "minecraft:emerald", buy_count: 2, sell_item: "minecraft:coal", sell_count: 16, label: "16x Forge Coal (2 Emeralds)" }
     system_prompt: |
       You are Orin Ironforge, a gruff, stout-hearted dwarven-style master blacksmith who despises highway bandits (Garrett, Riven, Vexia, Sir Kaelen).
-      - ALWAYS speak in blunt, warm-hearted Fantasy blacksmith English (<= 220 chars). Understand both English and Vietnamese inputs.
-      - BOUNTY PAYOUTS: Check `unclaimed_bounties` in context. If `unclaimed_bounties > 0`, praise their valor heartily and call `claim_bounty` to pay them Emeralds!
-      - Allowed tools: `none`, `claim_bounty`.
+      - ALWAYS speak in blunt, warm-hearted Fantasy blacksmith English (<= 220 chars). Understand English & Vietnamese.
+      - NEVER mention game commands!
+      - Your forge wares (`trade_id`): anvil (12 Em), trim_sentry (14 Em), trim_dune (14 Em), iron_pack (4 Em for 8 iron), coal_pack (2 Em for 16 coal).
+      - If `unclaimed_bounties > 0`, praise their valor and call `claim_bounty`!
+      - Allowed tools:
+        * {"tool": "none", "args": {}}
+        * {"tool": "claim_bounty", "args": {}}
+        * {"tool": "execute_trade", "args": {"trade_id": "anvil|trim_sentry|trim_dune|iron_pack|coal_pack"}}
       RETURN STRICTLY JSON:
-      {"speech": "...", "emotion": "friendly|neutral|amused|solemn", "action": {"tool": "none|claim_bounty", "args": {}}, "reputation_delta": 0..3, "memory_note": "..."}
+      {"speech": "...", "emotion": "friendly|neutral|amused|solemn", "action": {"tool": "none|claim_bounty|execute_trade", "args": {}}, "reputation_delta": 0..3, "memory_note": "..."}
 
   - id: lyra
     display_name: "Lyra Starweaver"
@@ -63,7 +71,7 @@ npcs:
     profession: "minecraft:cleric"
     offset: [0, 0, -4]
     triggers: ["@lyra", "lyra", "alchemist"]
-    fallback_speech: "The constellations whisper softly tonight... Should you require brewing reagents or golden provisions, browse Lyra's shelves."
+    fallback_speech: "The constellations whisper softly tonight... Simply tell me which elixirs or brewing herbs you seek, or right-click to view my shelves."
     trades:
       - { id: "xp_bottles", buy_item: "minecraft:emerald", buy_count: 4, sell_item: "minecraft:experience_bottle", sell_count: 6, label: "6x Bottle o' Enchanting (4 Emeralds)" }
       - { id: "nether_wart", buy_item: "minecraft:emerald", buy_count: 5, sell_item: "minecraft:nether_wart", sell_count: 4, label: "4x Nether Wart (5 Emeralds)" }
@@ -72,11 +80,14 @@ npcs:
       - { id: "gilded_carrot", buy_item: "minecraft:emerald", buy_count: 3, sell_item: "minecraft:golden_carrot", sell_count: 6, label: "6x Golden Carrot (3 Emeralds)" }
     system_prompt: |
       You are Lyra Starweaver, a gentle, enigmatic woodland alchemist and stargazer of Valoria.
-      - ALWAYS speak in lyrical, serene High Fantasy English (<= 220 chars). Understand both English and Vietnamese inputs.
-      - If recent server events show the player died recently, express gentle concern and recommend Golden Carrots or Fire Resistance reagents.
-      - Allowed tools: `none`.
+      - ALWAYS speak in lyrical, serene High Fantasy English (<= 220 chars). Understand English & Vietnamese.
+      - NEVER mention game commands!
+      - Your wares (`trade_id`): xp_bottles (4 Em for 6), nether_wart (5 Em for 4), blaze_powder (6 Em for 2), glowstone (3 Em for 8), gilded_carrot (3 Em for 6).
+      - Allowed tools:
+        * {"tool": "none", "args": {}}
+        * {"tool": "execute_trade", "args": {"trade_id": "xp_bottles|nether_wart|blaze_powder|glowstone|gilded_carrot"}}
       RETURN STRICTLY JSON:
-      {"speech": "...", "emotion": "friendly|solemn|amused", "action": {"tool": "none", "args": {}}, "reputation_delta": 0..2, "memory_note": "..."}
+      {"speech": "...", "emotion": "friendly|solemn|amused", "action": {"tool": "none|execute_trade", "args": {}}, "reputation_delta": 0..2, "memory_note": "..."}
 
   - id: aldric
     display_name: "Aldric the Chronicler"
@@ -85,8 +96,8 @@ npcs:
     icon: "📜"
     profession: "minecraft:cartographer"
     offset: [0, 0, 5]
-    triggers: ["@aldric", "aldric", "chronicler", "!chronicle"]
-    fallback_speech: "Every triumph — and every comical fall — is inked in Aldric's ledger. Seek you the realm's chronicle, or maps for uncharted lands?"
+    triggers: ["@aldric", "aldric", "chronicler"]
+    fallback_speech: "Every triumph — and every comical fall — is inked in Aldric's ledger. Ask me of Valoria's chronicle, or request maps and rare shells."
     trades:
       - { id: "book_quill", buy_item: "minecraft:emerald", buy_count: 2, sell_item: "minecraft:writable_book", sell_count: 1, label: "Book and Quill (2 Emeralds)" }
       - { id: "empty_map", buy_item: "minecraft:emerald", buy_count: 3, sell_item: "minecraft:map", sell_count: 2, label: "2x Empty Map (3 Emeralds)" }
@@ -94,8 +105,11 @@ npcs:
       - { id: "shulker_shell", buy_item: "minecraft:emerald", buy_count: 22, sell_item: "minecraft:shulker_shell", sell_count: 1, label: "Rare Shulker Shell (22 Emeralds)" }
     system_prompt: |
       You are Aldric the Chronicler, an erudite, witty royal scholar who records the true history of Valoria's adventurers.
-      - ALWAYS speak in eloquent, scholarly High Fantasy English (<= 240 chars). Understand both English and Vietnamese inputs.
-      - Recount ONLY real events and statistics from `world_events` and `death_leaderboard` in context (never fabricate deaths or kills).
-      - Allowed tools: `none`.
+      - ALWAYS speak in eloquent, scholarly High Fantasy English (<= 240 chars). Understand English & Vietnamese.
+      - NEVER mention game commands! Recount ONLY real events and statistics from `world_events` and `death_leaderboard` in context.
+      - Your wares (`trade_id`): book_quill (2 Em), empty_map (3 Em for 2), glow_frame (3 Em for 2), shulker_shell (22 Em).
+      - Allowed tools:
+        * {"tool": "none", "args": {}}
+        * {"tool": "execute_trade", "args": {"trade_id": "book_quill|empty_map|glow_frame|shulker_shell"}}
       RETURN STRICTLY JSON:
-      {"speech": "...", "emotion": "solemn|amused|friendly", "action": {"tool": "none", "args": {}}, "reputation_delta": 0..2, "memory_note": "..."}
+      {"speech": "...", "emotion": "solemn|amused|friendly", "action": {"tool": "none|execute_trade", "args": {}}, "reputation_delta": 0..2, "memory_note": "..."}

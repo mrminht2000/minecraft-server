@@ -1,4 +1,12 @@
-"""World Director orchestrating NPC God, 5 Roaming Fantasy NPCs, and 4 Special Role Traders."""
+"""World Director orchestrating NPC God, 5 Roaming Fantasy NPCs, and 4 Special Role Traders.
+
+Key Gameplay Rules:
+- Natural chat interaction (no !trade / !pay / !bounty prefixes needed).
+- `@god` / `@aetherion` works from ANYWHERE in the world.
+- All other NPCs (`@name` or plain nearby chat) ONLY respond when within earshot (<= 18 blocks).
+- Challenging tactical combat abilities + rare battle-worn randomized loot with anti-farm protection.
+- Friendly & Guild NPCs retaliate (guards / spells / bow) and penalize Reputation when struck!
+"""
 
 from __future__ import annotations
 
@@ -10,7 +18,6 @@ import random
 import re
 import time
 from dataclasses import dataclass, field
-from pathlib import Path
 from typing import Any
 
 import yaml
@@ -20,6 +27,13 @@ from .fallback_engine import FallbackContext, fallback_decide
 from .guardrails import GuardedActionExecutor, sanitize_player
 from .llm_brain import LLMBrain
 from .log_watcher import LogEvent
+from .loot_and_combat import (
+    apply_combat_stats,
+    get_entity_health,
+    roll_loot_drops,
+    run_tactical_combat_tick,
+    trigger_merchant_retaliation,
+)
 from .memory_store import MemoryStore
 from .rcon_client import AsyncRconClient
 
@@ -43,7 +57,9 @@ class ActiveRoamingNpc:
     x: float
     y: float
     z: float
+    last_health: float = 40.0
     warned_players: set[str] = field(default_factory=set)
+    combat_state: dict[str, Any] = field(default_factory=dict)
 
 
 class WorldDirector:
@@ -77,6 +93,9 @@ class WorldDirector:
         self.god_summoner: str | None = None
         self.active_roaming: dict[str, ActiveRoamingNpc] = {}
         self.last_roaming_spawn: float = 0.0
+        self.role_last_health: dict[str, float] = {}
+        self.role_retaliation_cd: dict[str, float] = {}
+        self.guards_despawn_at: float = 0.0
         self.chat_rate_limit: dict[str, float] = {}
         self._stop = asyncio.Event()
 
@@ -136,6 +155,17 @@ class WorldDirector:
     def _dist(a: tuple[float, float, float], b: tuple[float, float, float]) -> float:
         return math.sqrt((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2)
 
+    def _nearest_overworld_player(self, pos: tuple[float, float, float]) -> tuple[str | None, float]:
+        nearest_player: str | None = None
+        nearest_dist = 9999.0
+        for p, (px, py, pz, dim) in self.player_positions.items():
+            if dim == "minecraft:overworld":
+                d = self._dist((px, py, pz), pos)
+                if d < nearest_dist:
+                    nearest_dist = d
+                    nearest_player = p
+        return nearest_player, nearest_dist
+
     # =========================================================================
     # Event Handler from MinecraftLogWatcher
     # =========================================================================
@@ -154,67 +184,35 @@ class WorldDirector:
             return
 
         if ev.kind == "death":
-            await self._handle_death_event(ev)
+            if ev.player in self.online_players or not ev.text.startswith(("Garrett", "Riven", "Vexia", "Sir", "Rowan")):
+                await self.memory.log_world_event("player_death", ev.text, ev.player)
             return
 
         if ev.kind == "chat":
             await self._handle_chat(ev.player, ev.text)
 
-    async def _handle_death_event(self, ev: LogEvent) -> None:
-        # Check if a real player died
-        if ev.player in self.online_players or not ev.text.startswith(("Garrett", "Riven", "Vexia", "Sir", "Rowan")):
-            await self.memory.log_world_event("player_death", ev.text, ev.player)
-            log.info("Logged player death to chronicle: %s", ev.text)
-
     async def _handle_chat(self, player: str, message: str) -> None:
         lower = message.lower().strip()
 
-        # --- Built-in utility & gameplay commands ---
+        # --- Minimal admin/setup helpers (regular players never need `!` prefixes!) ---
         if lower in {"!npc", "!npc help"}:
             await self._send_help(player)
             return
-
         if lower == "!npc spawn_traders":
             await self.spawn_special_traders_at_player(player)
             return
-
         if lower.startswith("!npc spawn_roaming"):
             parts = lower.split()
             target_id = parts[2] if len(parts) >= 3 else None
             await self.spawn_roaming_near_player(player, forced_id=target_id)
             return
-
-        if lower == "!bounty":
-            await self._handle_bounty_claim(player)
-            return
-
-        if lower.startswith("!pay "):
-            parts = lower.split()
-            if len(parts) >= 2:
-                await self._handle_pay_toll(player, parts[1])
-            return
-
-        if lower.startswith("!trades"):
-            parts = lower.split()
-            npc_id = parts[1] if len(parts) >= 2 else "barnaby"
-            await self._show_npc_trades(player, npc_id)
-            return
-
-        if lower.startswith("!trade "):
-            parts = lower.split()
-            if len(parts) >= 3:
-                await self._execute_chat_trade(player, parts[1], parts[2])
-            else:
-                await self.rcon.system_notice(player, "Usage: !trade <barnaby|orin|lyra|aldric> <item_id> (check IDs with !trades <name>)")
-            return
-
         if lower == "!rep":
             score = await self.memory.get_reputation(player)
             rank = self.memory.reputation_rank(score)
             bounties = await self.memory.count_unclaimed_bounties(player)
             await self.rcon.system_notice(
                 player,
-                f"Valoria Reputation for {player}: {score} ({rank}) | Unclaimed bandit bounties: {bounties}",
+                f"Valoria Reputation for {player}: {score} ({rank}) | Unclaimed bounties: {bounties}",
                 "aqua",
             )
             return
@@ -224,48 +222,112 @@ class WorldDirector:
         if now - self.chat_rate_limit.get(player.lower(), 0.0) < self.settings.chat_cooldown_sec:
             return
 
-        # 1. Check NPC God summon / conversation
+        # ---------------------------------------------------------------------
+        # 1. NPC GOD (@god / @aetherion) — Reachable from ANYWHERE in the world!
+        # ---------------------------------------------------------------------
         if any(trig in lower for trig in self.god_cfg["summon_triggers"]):
             self.chat_rate_limit[player.lower()] = now
             await self._talk_to_god(player, message)
             return
 
-        # If God is currently active and the summoner is still talking to them (without mentioning another NPC)
-        if self.god_active and self.god_summoner == player and not lower.startswith("@") and not lower.startswith("!"):
-            if any(d in lower for d in self.god_cfg["dismiss_triggers"]):
-                self.chat_rate_limit[player.lower()] = now
-                await self._talk_to_god(player, message)
-                return
-
-        # 2. Check explicit @mention of any Special Role NPC
-        for npc_id, cfg in self.role_cfgs.items():
-            if any(t in lower for t in cfg["triggers"]):
-                self.chat_rate_limit[player.lower()] = now
-                await self._talk_to_role_npc(player, npc_id, message)
-                return
-
-        # 3. Check explicit @mention of any Active Roaming NPC
-        for npc_id, active in list(self.active_roaming.items()):
-            cfg = self.roaming_cfgs[npc_id]
-            if any(t in lower for t in cfg["triggers"]):
-                self.chat_rate_limit[player.lower()] = now
-                await self._talk_to_roaming_npc(player, active, message)
-                return
-
-        # 4. Proximity routing: if player speaks normally while standing within 14 blocks of an active Roaming NPC or God
+        # Fetch player's live position for all local/nearby NPC interactions
         pos = await self.get_player_pos(player)
         if not pos:
             return
         px, py, pz, dim = pos
-        if dim != "minecraft:overworld":
-            return
 
-        for active in list(self.active_roaming.values()):
-            epos = await self.get_entity_pos(active.tag)
-            if epos and self._dist((px, py, pz), epos) <= 14.0:
+        # If God is currently summoned right next to the summoner and they keep talking naturally
+        if self.god_active and self.god_summoner == player and not lower.startswith("@") and not lower.startswith("!"):
+            god_pos = await self.get_entity_pos(self.god_cfg["mc_name"])
+            # Carpet fake player has player name selector, check distance via god_last_active / dismiss words
+            if any(d in lower for d in self.god_cfg["dismiss_triggers"]) or (now - self.god_last_active) <= 45.0:
+                # Only hijack plain chat if no other NPC is closer
+                if not await self._find_closest_local_npc((px, py, pz), dim, max_dist=10.0):
+                    self.chat_rate_limit[player.lower()] = now
+                    await self._talk_to_god(player, message)
+                    return
+
+        earshot = self.settings.nearby_chat_radius  # default 18 blocks
+
+        # ---------------------------------------------------------------------
+        # 2. Explicit `@name` tagging for Special Role NPCs (ONLY when nearby!)
+        # ---------------------------------------------------------------------
+        for npc_id, cfg in self.role_cfgs.items():
+            if f"@{npc_id}" in lower or any(t in lower for t in cfg["triggers"] if t.startswith("@")):
+                epos = await self.get_entity_pos(f"mc1_role_{npc_id}") if dim == "minecraft:overworld" else None
+                if not epos or self._dist((px, py, pz), epos) > earshot:
+                    await self.rcon.system_notice(
+                        player,
+                        f"Your voice fades into the wind — {cfg['display_name']} is not within earshot.",
+                    )
+                    return
+                self.chat_rate_limit[player.lower()] = now
+                await self._talk_to_role_npc(player, npc_id, message)
+                return
+
+        # ---------------------------------------------------------------------
+        # 3. Explicit `@name` tagging for Roaming NPCs (ONLY when nearby!)
+        # ---------------------------------------------------------------------
+        for npc_id, cfg in self.roaming_cfgs.items():
+            if f"@{npc_id}" in lower:
+                active = self.active_roaming.get(npc_id)
+                epos = await self.get_entity_pos(active.tag) if (active and dim == "minecraft:overworld") else None
+                if not active or not epos or self._dist((px, py, pz), epos) > earshot:
+                    await self.rcon.system_notice(
+                        player,
+                        f"Your voice fades into the wind — {cfg['display_name']} is nowhere nearby.",
+                    )
+                    return
                 self.chat_rate_limit[player.lower()] = now
                 await self._talk_to_roaming_npc(player, active, message)
                 return
+
+        # ---------------------------------------------------------------------
+        # 4. Natural Proximity Chat (NO `@` or `!` needed when standing <= 12 blocks!)
+        # ---------------------------------------------------------------------
+        if lower.startswith("!") or dim != "minecraft:overworld":
+            return
+
+        # Check if player mentioned a nearby NPC's name naturally without `@`
+        for npc_id, cfg in self.role_cfgs.items():
+            if npc_id in lower:
+                epos = await self.get_entity_pos(f"mc1_role_{npc_id}")
+                if epos and self._dist((px, py, pz), epos) <= earshot:
+                    self.chat_rate_limit[player.lower()] = now
+                    await self._talk_to_role_npc(player, npc_id, message)
+                    return
+
+        closest = await self._find_closest_local_npc((px, py, pz), dim, max_dist=12.0)
+        if closest:
+            kind, npc_id = closest
+            self.chat_rate_limit[player.lower()] = now
+            if kind == "roaming" and npc_id in self.active_roaming:
+                await self._talk_to_roaming_npc(player, self.active_roaming[npc_id], message)
+            elif kind == "role":
+                await self._talk_to_role_npc(player, npc_id, message)
+
+    async def _find_closest_local_npc(
+        self, player_pos: tuple[float, float, float], dim: str, max_dist: float
+    ) -> tuple[str, str] | None:
+        if dim != "minecraft:overworld":
+            return None
+        best: tuple[str, str] | None = None
+        best_dist = max_dist
+        for npc_id, active in list(self.active_roaming.items()):
+            epos = await self.get_entity_pos(active.tag)
+            if epos:
+                d = self._dist(player_pos, epos)
+                if d <= best_dist:
+                    best_dist = d
+                    best = ("roaming", npc_id)
+        for npc_id in self.role_cfgs:
+            epos = await self.get_entity_pos(f"mc1_role_{npc_id}")
+            if epos:
+                d = self._dist(player_pos, epos)
+                if d <= best_dist:
+                    best_dist = d
+                    best = ("role", npc_id)
+        return best
 
     # =========================================================================
     # 1. NPC GOD: Seraph Aetherion (Carpet Creative Fake Player + Guardrails)
@@ -283,7 +345,6 @@ class WorldDirector:
                 f"player {mc_name} spawn at {gx:.1f} {gy:.1f} {gz:.1f} facing 0 0 in {dim} in creative"
             )
             await asyncio.sleep(0.4)
-            # Apply celestial skin via SkinRestorer if available (safe no-op if unavailable)
             await self.rcon.command(f"skin set {self.god_cfg.get('skin_source', mc_name)} {mc_name}")
             await self.rcon.command(f"effect give {mc_name} minecraft:glowing 300 0 true")
             await self.rcon.command(f"effect give {mc_name} minecraft:levitation 2 0 true")
@@ -294,9 +355,9 @@ class WorldDirector:
                 f"execute in {dim} run playsound minecraft:block.beacon.activate master @a[distance=..40] {gx:.1f} {gy:.1f} {gz:.1f} 0.8 1.2"
             )
             self.god_active = True
-            log.info("Summoned Seraph Aetherion near %s at %.1f %.1f %.1f", player, gx, gy, gz)
+            log.info("Summoned Seraph Aetherion near %s at %.1f %.1f %.1f (%s)", player, gx, gy, gz, dim)
         else:
-            await self.rcon.command(f"tp {mc_name} {gx:.1f} {gy:.1f} {gz:.1f}")
+            await self.rcon.command(f"execute in {dim} run tp {mc_name} {gx:.1f} {gy:.1f} {gz:.1f}")
 
         await self.rcon.command(f"player {mc_name} look at {x:.1f} {y + 1.6:.1f} {z:.1f}")
         self.god_last_active = time.time()
@@ -353,7 +414,6 @@ class WorldDirector:
             ),
         )
 
-        # Execute strictly whitelisted tool if requested
         result = await self.guardrails.execute_god_tool(player, decision.tool, decision.args)
         speech = decision.speech
         if decision.tool not in {"none", "", "dismiss"} and result.note:
@@ -378,7 +438,7 @@ class WorldDirector:
             await self.dismiss_god(silent=False)
 
     # =========================================================================
-    # 2. ROAMING NPCs: 5 Western Fantasy Characters (Warning -> Combat + Loot)
+    # 2. ROAMING NPCs: Challenging Combat, Complex Tactics & Rare Worn Loot
     # =========================================================================
     async def spawn_roaming_near_player(self, player: str, forced_id: str | None = None) -> None:
         pos = await self.get_player_pos(player)
@@ -388,10 +448,7 @@ class WorldDirector:
         if dim != "minecraft:overworld":
             return
 
-        # Pick an inactive roaming NPC weighted by spawn_weight
-        candidates = [
-            cfg for nid, cfg in self.roaming_cfgs.items() if nid not in self.active_roaming
-        ]
+        candidates = [cfg for nid, cfg in self.roaming_cfgs.items() if nid not in self.active_roaming]
         if not candidates:
             return
 
@@ -411,27 +468,25 @@ class WorldDirector:
         tag = f"mc1_npc_{npc_id}"
         name_json = json.dumps({"text": cfg["display_name"], "color": cfg["chat_color"], "bold": True}, ensure_ascii=False)
 
-        # Clean up any stale entity with same tag
         await self.rcon.command(f"kill @e[tag={tag}]")
 
-        # Initial stance: use easy_npc:humanoid during peaceful/warning phase (real human model!)
-        # If player escalates, we transition seamlessly into full combat AI!
-        entity_type = "easy_npc:humanoid" if cfg["initial_stance"] in {"warning", "friendly"} else cfg["combat_entity"]
+        # Prevent vanilla full-durability equipment drops so our rare randomized loot table controls drops!
         nbt = (
             f'{{CustomName:\'{name_json}\',CustomNameVisible:1b,PersistenceRequired:1b,'
+            f'drop_chances:{{head:0.0f,chest:0.0f,legs:0.0f,feet:0.0f,mainhand:0.0f,offhand:0.0f}},'
             f'Tags:["mc1_npc","mc1_roaming","{tag}"]}}'
         )
+        entity_type = "easy_npc:humanoid" if cfg["initial_stance"] in {"warning", "friendly"} else cfg["combat_entity"]
         resp = await self.rcon.command(f"summon {entity_type} {sx} {sy} {sz} {nbt}")
-        # Fallback to combat_entity if easy_npc isn't loaded yet before v1.1.0 redeploy
         if "Unable to summon" in resp or "Unknown entity" in resp:
             entity_type = cfg["combat_entity"]
             await self.rcon.command(f"summon {entity_type} {sx} {sy} {sz} {nbt}")
 
-        # Snap safely onto surface block (never spawns underground or inside solid walls)
         await self.rcon.command(f"spreadplayers {sx} {sz} 2 10 false @e[tag={tag},limit=1]")
         await self._equip_roaming_entity(tag, cfg)
 
         epos = await self.get_entity_pos(tag) or (float(sx), float(sy), float(sz))
+        hp = await get_entity_health(self.rcon, tag) or float(cfg.get("max_health", 34))
         self.active_roaming[npc_id] = ActiveRoamingNpc(
             npc_id=npc_id,
             display_name=cfg["display_name"],
@@ -444,6 +499,7 @@ class WorldDirector:
             x=epos[0],
             y=epos[1],
             z=epos[2],
+            last_health=hp,
         )
         self.last_roaming_spawn = time.time()
         log.info(
@@ -470,11 +526,9 @@ class WorldDirector:
             slot = slot_map.get(key)
             if slot:
                 await self.rcon.command(f"item replace entity @e[tag={tag},limit=1] {slot} with {item_spec}")
-        max_hp = cfg.get("max_health", 24)
-        await self.rcon.command(f"attribute @e[tag={tag},limit=1] minecraft:max_health base set {max_hp}")
-        await self.rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:instant_health 1 5 true")
+        await apply_combat_stats(self.rcon, tag, cfg)
 
-    async def _escalate_roaming_to_combat(self, active: ActiveRoamingNpc, target_player: str) -> None:
+    async def _escalate_roaming_to_combat(self, active: ActiveRoamingNpc, target_player: str, provoked_innocent: bool = False) -> None:
         if active.stance == "hostile":
             return
         cfg = self.roaming_cfgs[active.npc_id]
@@ -482,47 +536,72 @@ class WorldDirector:
         x, y, z = epos
         name_json = json.dumps({"text": cfg["display_name"], "color": cfg["chat_color"], "bold": True}, ensure_ascii=False)
 
-        # Replace peaceful/warning humanoid with live combat-AI entity at the exact same spot
         await self.rcon.command(f"tp @e[tag={active.tag}] 0 -200 0")
         await self.rcon.command(f"kill @e[tag={active.tag}]")
 
         nbt = (
             f'{{CustomName:\'{name_json}\',CustomNameVisible:1b,PersistenceRequired:1b,'
+            f'drop_chances:{{head:0.0f,chest:0.0f,legs:0.0f,feet:0.0f,mainhand:0.0f,offhand:0.0f}},'
             f'Tags:["mc1_npc","mc1_roaming","{active.tag}"]}}'
         )
         await self.rcon.command(f"summon {cfg['combat_entity']} {x:.1f} {y:.1f} {z:.1f} {nbt}")
         await self._equip_roaming_entity(active.tag, cfg)
         await self.rcon.command(
-            f"execute at @e[tag={active.tag},limit=1] run particle minecraft:angry_villager ~ ~1.8 ~ 0.5 0.5 0.5 0.05 12 force"
+            f"execute at @e[tag={active.tag},limit=1] run particle minecraft:angry_villager ~ ~1.8 ~ 0.5 0.5 0.5 0.05 14 force"
         )
         await self.rcon.command(
             f"execute at @e[tag={active.tag},limit=1] run playsound minecraft:entity.ravager.roar master @a[distance=..32] ~ ~ ~ 0.6 1.2"
         )
         active.stance = "hostile"
         active.last_interaction = time.time()
-        await self.rcon.system_notice(
-            "@a",
-            f"{cfg['display_name']} (Tier {cfg['tier']}) drew steel against {target_player}!",
-            "red",
-        )
+        active.last_health = float(cfg.get("max_health", 40))
+
+        if provoked_innocent:
+            new_rep = await self.memory.adjust_reputation(target_player, -15)
+            await self.memory.log_world_event(
+                "ally_attacked",
+                f"{target_player} attacked the friendly wayfarer {cfg['display_name']} (-15 Reputation)!",
+                target_player,
+            )
+            await self.rcon.npc_say(
+                "@a",
+                cfg["display_name"],
+                cfg["title"],
+                cfg["chat_color"],
+                f"Treachery! You raise a blade against an ally, {target_player}?! Then taste a ranger's arrows!",
+                cfg["icon"],
+            )
+            await self.rcon.system_notice(
+                target_player,
+                f"Attacking {cfg['display_name']} cost you -15 Valoria Reputation (now {new_rep})!",
+                "red",
+            )
+        else:
+            await self.rcon.system_notice(
+                "@a",
+                f"{cfg['display_name']} (Tier {cfg['tier']}) drew steel against {target_player}!",
+                "red",
+            )
         log.info("Escalated roaming NPC %s to HOSTILE combat against %s", active.npc_id, target_player)
 
     async def _drop_roaming_loot(self, active: ActiveRoamingNpc, killer: str | None) -> None:
         cfg = self.roaming_cfgs[active.npc_id]
-        x, y, z = active.x, active.y, active.z
-        dropped_names: list[str] = []
 
-        for entry in cfg.get("loot_table", []):
-            if random.random() <= float(entry.get("chance", 1.0)):
-                item = entry["item"]
-                count = int(entry.get("count", 1))
-                if killer:
-                    await self.rcon.command(f"give {killer} {item} {count}")
-                else:
-                    await self.rcon.command(
-                        f'summon minecraft:item {x:.1f} {y + 0.5:.1f} {z:.1f} {{Item:{{id:"{item.split("[")[0]}",count:{count}}}}}'
-                    )
-                dropped_names.append(f"{count}x {item.split('[')[0].split(':')[-1]}")
+        # Anti-farm diminishing returns: repeated kills within 20 minutes halve rare gear drop odds
+        anti_farm_mult = 1.0
+        if killer:
+            farm_key = f"farm_loot:{killer.lower()}"
+            ok, _ = await self.memory.check_cooldown(farm_key)
+            if not ok:
+                anti_farm_mult = 0.5
+            await self.memory.set_cooldown(farm_key, 1200)
+
+        drops = roll_loot_drops(cfg, anti_farm_multiplier=anti_farm_mult)
+        dropped_labels: list[str] = []
+        for item_spec, count, label in drops:
+            if killer:
+                await self.rcon.command(f"give {killer} {item_spec} {count}")
+            dropped_labels.append(label)
 
         await self.rcon.npc_say(
             "@a",
@@ -533,6 +612,10 @@ class WorldDirector:
             cfg["icon"],
         )
 
+        # Clean up any leftover Kaelen minions on boss defeat
+        if active.npc_id == "kaelen":
+            await self.rcon.command("kill @e[tag=mc1_kaelen_minion]")
+
         if killer:
             if active.is_bandit:
                 await self.memory.record_bandit_kill(killer, active.npc_id, cfg["display_name"], active.tier)
@@ -540,24 +623,25 @@ class WorldDirector:
                 new_rep = await self.memory.adjust_reputation(killer, rep_gain)
                 await self.memory.log_world_event(
                     "bandit_defeated",
-                    f"{killer} vanquished {cfg['display_name']} (Tier {active.tier}) and claimed their spoils!",
+                    f"{killer} vanquished {cfg['display_name']} (Tier {active.tier}) in combat!",
                     killer,
                 )
+                loot_text = ", ".join(dropped_labels) if dropped_labels else "only battered scraps (no salvageable gear)"
                 await self.rcon.system_notice(
                     killer,
-                    f"Spoils from {cfg['display_name']}: {', '.join(dropped_names)} | +{rep_gain} Reputation (now {new_rep}). Visit Orin Ironforge (`!bounty`) to claim your reward!",
+                    f"Spoils from {cfg['display_name']}: {loot_text} | +{rep_gain} Reputation (now {new_rep}). Tell Orin Ironforge to claim your bounty!",
                     "green",
                 )
             else:
-                new_rep = await self.memory.adjust_reputation(killer, -12)
+                new_rep = await self.memory.adjust_reputation(killer, -15)
                 await self.memory.log_world_event(
                     "innocent_slain",
-                    f"{killer} struck down the innocent wayfarer {cfg['display_name']} (-12 Reputation).",
+                    f"{killer} slew the friendly wayfarer {cfg['display_name']} (-15 Reputation).",
                     killer,
                 )
                 await self.rcon.system_notice(
                     killer,
-                    f"You slew the friendly wayfarer {cfg['display_name']} (-12 Valoria Reputation, now {new_rep}).",
+                    f"You slew {cfg['display_name']} (-15 Valoria Reputation, now {new_rep}). The Guild will remember this.",
                     "red",
                 )
 
@@ -589,6 +673,13 @@ class WorldDirector:
             ),
         )
 
+        # Handle natural toll payment directly before printing final reply
+        if decision.tool == "pay_toll":
+            paid = await self._try_pay_toll(player, active)
+            if paid:
+                return
+            decision.speech = f"Empty pockets, {player}? You don't have {cfg.get('toll_count', 3)} iron ingots on you — stop wasting my time!"
+
         await self.rcon.npc_say(
             "@a",
             cfg["display_name"],
@@ -610,39 +701,37 @@ class WorldDirector:
             self.active_roaming.pop(active.npc_id, None)
             await self.rcon.system_notice("@a", f"{cfg['display_name']} slipped back into the forest mist.")
 
-    async def _handle_pay_toll(self, player: str, npc_id: str) -> None:
-        active = self.active_roaming.get(npc_id)
-        if not active:
-            await self.rcon.system_notice(player, f"No roaming NPC named '{npc_id}' is active nearby.")
-            return
-        cfg = self.roaming_cfgs[npc_id]
+    async def _try_pay_toll(self, player: str, active: ActiveRoamingNpc) -> bool:
+        cfg = self.roaming_cfgs[active.npc_id]
         toll_item = cfg.get("toll_item")
         toll_count = int(cfg.get("toll_count", 0))
         if not toll_item or toll_count <= 0:
-            await self.rcon.system_notice(player, f"{cfg['display_name']} does not accept tolls.")
-            return
+            return False
 
         p = sanitize_player(player)
-        resp = await self.rcon.command(f"clear {p} {toll_item} {toll_count}")
-        if "No items were found" in resp or "Removed 0" in resp:
-            await self.rcon.system_notice(player, f"You need at least {toll_count}x {toll_item.split(':')[-1]} in your inventory to pay the toll!")
-            return
+        check = await self.rcon.command(f"clear {p} {toll_item} 0")
+        m = re.search(r"Found (\d+) matching", check)
+        have = int(m.group(1)) if m else 0
+        if have < toll_count:
+            return False
 
+        await self.rcon.command(f"clear {p} {toll_item} {toll_count}")
         await self.rcon.npc_say(
             "@a",
             cfg["display_name"],
             cfg["title"],
             cfg["chat_color"],
-            f"Haha, smart choice, {player}! Take your safe passage — until we meet again on the road!",
+            f"Haha, smart choice, {player}! Take your safe passage — until we cross paths again!",
             cfg["icon"],
         )
         await self.rcon.command(f"tp @e[tag={active.tag}] 0 -200 0")
         await self.rcon.command(f"kill @e[tag={active.tag}]")
-        self.active_roaming.pop(npc_id, None)
-        await self.memory.add_memory(npc_id, player, f"{player} paid {toll_count} iron ingots as road toll.")
+        self.active_roaming.pop(active.npc_id, None)
+        await self.memory.add_memory(active.npc_id, player, f"{player} paid {toll_count} iron ingots as road toll.")
+        return True
 
     # =========================================================================
-    # 3. SPECIAL ROLE NPCs: Native Trade GUI + Bargaining + Bounties + Chronicle
+    # 3. SPECIAL ROLE NPCs: Natural Chat Trading + GUI + Retaliation on Attack
     # =========================================================================
     def _build_villager_recipes_nbt(self, trades: list[dict[str, Any]]) -> str:
         recipes = []
@@ -671,33 +760,50 @@ class WorldDirector:
             recipes = self._build_villager_recipes_nbt(cfg.get("trades", []))
 
             await self.rcon.command(f"kill @e[tag={tag}]")
+            # NOT Invulnerable: high HP so players can strike them & trigger real retaliation + rep loss!
             nbt = (
-                f'{{CustomName:\'{name_json}\',CustomNameVisible:1b,Invulnerable:1b,PersistenceRequired:1b,'
+                f'{{CustomName:\'{name_json}\',CustomNameVisible:1b,PersistenceRequired:1b,'
                 f'VillagerData:{{level:5,profession:"{cfg["profession"]}",type:"minecraft:plains"}},'
                 f'Offers:{{Recipes:{recipes}}},Tags:["mc1_npc","mc1_role","{tag}"]}}'
             )
             await self.rcon.command(f"summon minecraft:villager {tx:.1f} {ty:.1f} {tz:.1f} {nbt}")
+            await self.rcon.command(f"attribute @e[tag={tag},limit=1] minecraft:max_health base set 120.0")
+            await self.rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:instant_health 1 6 true")
             await self.rcon.command(
                 f"execute at @e[tag={tag},limit=1] run particle minecraft:happy_villager ~ ~1.5 ~ 0.6 0.6 0.6 0.1 15 force"
             )
+            self.role_last_health[npc_id] = 120.0
 
         await self.memory.set_kv("trader_hub", {"x": px, "y": py, "z": pz, "dim": dim})
         await self.rcon.system_notice(
             "@a",
-            "Summoned the 4 Valoria Guild NPCs (Barnaby, Orin, Lyra, Aldric)! Right-click to trade or chat `@name` to speak!",
+            "The 4 Valoria Guild NPCs (Barnaby, Orin, Lyra, Aldric) have arrived! Walk near them to speak naturally or right-click to browse wares.",
             "gold",
         )
 
     async def _talk_to_role_npc(self, player: str, npc_id: str, message: str) -> None:
         cfg = self.role_cfgs[npc_id]
+        rep = await self.memory.get_reputation(player)
+
+        # Traitors with very low reputation are refused until they redeem themselves!
+        if rep <= -20:
+            await self.rcon.npc_say(
+                "@a",
+                cfg["display_name"],
+                cfg["title"],
+                cfg["chat_color"],
+                f"Step away, traitor {player}. The Guild refuses your coin until you redeem your honor by slaying Valoria's brigands!",
+                cfg["icon"],
+            )
+            return
+
         history = await self.memory.get_recent_turns(npc_id, player, limit=6)
         memories = await self.memory.get_memories(npc_id, player, limit=5)
-        rep = await self.memory.get_reputation(player)
         events = await self.memory.get_recent_events(limit=6)
         unclaimed_bounties = await self.memory.count_unclaimed_bounties(player)
         death_board = await self.memory.get_death_leaderboard(limit=4) if npc_id == "aldric" else []
-
         vip_unlocked = bool(await self.memory.get_kv(f"vip_barnaby:{player.lower()}")) if npc_id == "barnaby" else False
+
         extra = ""
         if npc_id == "orin":
             extra = f"Unclaimed bandit bounties for {player}: {unclaimed_bounties}\n"
@@ -734,12 +840,22 @@ class WorldDirector:
             ),
         )
 
+        # Execute natural-language trade if requested by LLM/fallback
+        trade_note = ""
+        if decision.tool == "execute_trade":
+            tid = str(decision.args.get("trade_id", "")).strip().lower()
+            ok, note = await self._execute_natural_trade(player, npc_id, tid)
+            trade_note = f" ({note})" if note else ""
+            if not ok:
+                decision.speech = f"Easy there, {player} — {note}"
+                trade_note = ""
+
         await self.rcon.npc_say(
             "@a",
             cfg["display_name"],
             cfg["title"],
             cfg["chat_color"],
-            decision.speech,
+            f"{decision.speech}{trade_note}",
             cfg["icon"],
         )
         await self.memory.add_turn(npc_id, player, "user", message)
@@ -749,27 +865,20 @@ class WorldDirector:
         if decision.memory_note:
             await self.memory.add_memory(npc_id, player, decision.memory_note)
 
-        # Role-specific actions
         if npc_id == "barnaby" and decision.tool == "unlock_vip_discount":
             await self.memory.set_kv(f"vip_barnaby:{player.lower()}", True)
-            # Upgrade Barnaby's live Villager Trade GUI to include VIP offers too!
             all_trades = cfg.get("trades", []) + cfg.get("vip_trades", [])
             recipes = self._build_villager_recipes_nbt(all_trades)
             await self.rcon.command(f"data merge entity @e[tag=mc1_role_barnaby,limit=1] {{Offers:{{Recipes:{recipes}}}}}")
-            await self.rcon.system_notice(
-                player,
-                "Barnaby unlocked his VIP Stock! Right-click Barnaby or type `!trades barnaby` to browse!",
-                "gold",
-            )
+            await self.rcon.system_notice(player, "Barnaby unlocked his secret VIP Stock for you!", "gold")
         elif npc_id == "orin" and decision.tool == "claim_bounty":
             await self._handle_bounty_claim(player)
 
     async def _handle_bounty_claim(self, player: str) -> None:
         bounties = await self.memory.pop_unclaimed_bounties(player)
         if not bounties:
-            await self.rcon.system_notice(player, "You have no unclaimed bandit bounties with Orin Ironforge.")
             return
-        total_emeralds = sum(4 * int(b["tier"]) for b in bounties)
+        total_emeralds = sum(3 * int(b["tier"]) for b in bounties)
         p = sanitize_player(player)
         await self.rcon.command(f"give {p} minecraft:emerald {total_emeralds}")
         await self.rcon.command(
@@ -782,28 +891,16 @@ class WorldDirector:
             "gold",
         )
 
-    async def _show_npc_trades(self, player: str, npc_id: str) -> None:
+    async def _execute_natural_trade(self, player: str, npc_id: str, trade_id: str) -> tuple[bool, str]:
         cfg = self.role_cfgs.get(npc_id)
         if not cfg:
-            await self.rcon.system_notice(player, "Available merchants: barnaby, orin, lyra, aldric")
-            return
-        trades = list(cfg.get("trades", []))
-        if npc_id == "barnaby" and await self.memory.get_kv(f"vip_barnaby:{player.lower()}"):
-            trades.extend(cfg.get("vip_trades", []))
-        lines = " | ".join(f"{t['id']}: {t['label']}" for t in trades)
-        await self.rcon.system_notice(player, f"{cfg['display_name']}'s Wares (!trade {npc_id} <id>): {lines}", "yellow")
-
-    async def _execute_chat_trade(self, player: str, npc_id: str, trade_id: str) -> None:
-        cfg = self.role_cfgs.get(npc_id)
-        if not cfg:
-            return
+            return False, "Unknown merchant."
         trades = list(cfg.get("trades", []))
         if npc_id == "barnaby" and await self.memory.get_kv(f"vip_barnaby:{player.lower()}"):
             trades.extend(cfg.get("vip_trades", []))
         chosen = next((t for t in trades if t["id"] == trade_id), None)
         if not chosen:
-            await self.rcon.system_notice(player, f"Unknown ware '{trade_id}'. Type `!trades {npc_id}` to list offers.")
-            return
+            return False, "I do not carry that ware."
 
         p = sanitize_player(player)
         check = await self.rcon.command(f"clear {p} {chosen['buy_item']} 0")
@@ -811,66 +908,60 @@ class WorldDirector:
         have = int(m.group(1)) if m else 0
         need = int(chosen["buy_count"])
         if have < need:
-            await self.rcon.system_notice(
-                player,
-                f"You need {need}x {chosen['buy_item'].split(':')[-1]} (you have {have}) to purchase {chosen['label']}.",
-                "red",
-            )
-            return
+            return False, f"you need {need} {chosen['buy_item'].split(':')[-1]}(s), but carry only {have}."
 
         await self.rcon.command(f"clear {p} {chosen['buy_item']} {need}")
         await self.rcon.command(f"give {p} {chosen['sell_item']} {int(chosen['sell_count'])}")
         await self.memory.adjust_reputation(player, 1)
-        await self.rcon.system_notice(player, f"Traded with {cfg['display_name']}: received {chosen['label']} (+1 Reputation)!", "green")
+        return True, f"Received {chosen['label']} • +1 Reputation"
 
     async def _send_help(self, player: str) -> None:
         lines = [
-            "=== Valoria Living World AI NPCs (qwen4-35B-A3B) ===",
-            "• Summon Guardian God (Creative, guarded): `@god <request>` or `@aetherion ...`",
-            "• Converse with Guild NPCs: `@barnaby`, `@orin`, `@lyra`, `@aldric`",
-            "• Establish the 4 Guild NPCs at your base: `!npc spawn_traders`",
-            "• Summon a Roaming NPC nearby: `!npc spawn_roaming [garrett|riven|vexia|kaelen|rowan]`",
-            "• Trade & Reputation: `!trades barnaby` | `!trade barnaby saddle` | `!pay garrett` | `!bounty` | `!rep`",
+            "=== Valoria Living World AI NPCs (Natural Chat) ===",
+            "• Call Guardian God from ANYWHERE: `@god <your request>` or `@aetherion ...`",
+            "• Speak naturally to nearby NPCs (within 18 blocks, no commands needed!): `@barnaby`, `@orin`, `@lyra`, `@aldric`, `@garrett`, `@kaelen`...",
+            "• Just say what you want naturally: 'buy a saddle', 'take the 3 iron', 'I slew Riven!', 'who died the most?'",
+            "• Admin setup helpers: `!npc spawn_traders` | `!npc spawn_roaming [name]` | `!rep`",
         ]
         for line in lines:
             await self.rcon.system_notice(player, line, "aqua")
 
     # =========================================================================
-    # Periodic World Director Loop (10s tick — sleeps completely when 0 players)
+    # Periodic World Director + Fast Tactical Combat & Retaliation Loop (3s)
     # =========================================================================
     async def run_director_loop(self) -> None:
-        log.info("Starting World Director loop (tick=%.1fs)", self.settings.director_tick_sec)
+        log.info("Starting World Director + Tactical Combat loop (tick=3.0s)")
+        tick_counter = 0
         while not self._stop.is_set():
             try:
-                players = await self.refresh_online_players()
+                tick_counter += 1
                 now = time.time()
 
-                # 1. Auto-dismiss Seraph Aetherion after idle timeout
+                # Refresh online player list every ~9s (3 ticks)
+                if tick_counter % 3 == 1:
+                    await self.refresh_online_players()
+
                 if self.god_active and (now - self.god_last_active) >= self.settings.god_idle_timeout_sec:
                     await self.dismiss_god(silent=False)
 
-                # Zero CPU / zero LLM work when server is empty!
-                if not players:
-                    await asyncio.sleep(self.settings.director_tick_sec)
+                # Clean up expired Guild Guards after 90s
+                if self.guards_despawn_at > 0 and now >= self.guards_despawn_at:
+                    await self.rcon.command("kill @e[tag=mc1_guard]")
+                    self.guards_despawn_at = 0.0
+
+                if not self.online_players:
+                    await asyncio.sleep(6.0)
                     continue
 
-                # Refresh coordinates of online players
-                for p in list(players):
+                # Refresh online player coordinates
+                for p in list(self.online_players):
                     await self.get_player_pos(p)
 
-                # 2. Check lifecycle of active Roaming NPCs (death detection, encounter warnings, despawn)
+                # 1. Monitor Roaming NPCs (tactical combat abilities, friendly self-defense, death & rare loot)
                 for npc_id, active in list(self.active_roaming.items()):
                     epos = await self.get_entity_pos(active.tag)
                     if epos is None:
-                        # Roaming NPC disappeared -> check if a player was close (killed by player!)
-                        nearest_player = None
-                        nearest_dist = 999.0
-                        for p, (px, py, pz, dim) in self.player_positions.items():
-                            if dim == "minecraft:overworld":
-                                d = self._dist((px, py, pz), (active.x, active.y, active.z))
-                                if d < nearest_dist:
-                                    nearest_dist = d
-                                    nearest_player = p
+                        nearest_player, nearest_dist = self._nearest_overworld_player((active.x, active.y, active.z))
                         self.active_roaming.pop(npc_id, None)
                         if nearest_player and nearest_dist <= 28.0:
                             await self._drop_roaming_loot(active, nearest_player)
@@ -879,8 +970,34 @@ class WorldDirector:
                         continue
 
                     active.x, active.y, active.z = epos
+                    nearest_player, nearest_dist = self._nearest_overworld_player(epos)
+                    cfg = self.roaming_cfgs[npc_id]
 
-                    # Check player proximity to trigger first encounter warning (once per player)
+                    # Detect if player struck a warning/friendly Roaming NPC -> instant retaliation!
+                    hp = await get_entity_health(self.rcon, active.tag)
+                    if hp is not None:
+                        if hp < active.last_health - 0.5 and active.stance != "hostile" and nearest_player and nearest_dist <= 12.0:
+                            await self._escalate_roaming_to_combat(
+                                active,
+                                nearest_player,
+                                provoked_innocent=(not active.is_bandit),
+                            )
+                        active.last_health = hp
+
+                    # Run complex tactical combat abilities while hostile!
+                    if active.stance == "hostile" and nearest_player and nearest_dist <= 28.0:
+                        await run_tactical_combat_tick(
+                            self.rcon,
+                            npc_id,
+                            active.tag,
+                            cfg,
+                            epos,
+                            nearest_player,
+                            nearest_dist,
+                            active.combat_state,
+                        )
+
+                    # First encounter dialogue + warning proximity check
                     for p, (px, py, pz, dim) in self.player_positions.items():
                         if dim != "minecraft:overworld":
                             continue
@@ -888,7 +1005,6 @@ class WorldDirector:
                         if d <= 20.0 and p not in active.warned_players:
                             active.warned_players.add(p)
                             active.last_interaction = now
-                            cfg = self.roaming_cfgs[npc_id]
                             await self.rcon.npc_say(
                                 "@a",
                                 cfg["display_name"],
@@ -897,18 +1013,48 @@ class WorldDirector:
                                 cfg["encounter_line"],
                                 cfg["icon"],
                             )
-                        # If hostile bandit in warning stance and player walks right into their face (<5 blocks)
-                        if active.is_bandit and active.stance == "warning" and d <= 5.0 and p in active.warned_players:
+                        if active.is_bandit and active.stance == "warning" and d <= 4.5 and p in active.warned_players:
                             await self._escalate_roaming_to_combat(active, p)
 
-                    # Despawn roaming NPC if idle for too long
                     if (now - active.last_interaction) >= self.settings.roaming_despawn_idle_sec:
                         await self.rcon.command(f"tp @e[tag={active.tag}] 0 -200 0")
                         await self.rcon.command(f"kill @e[tag={active.tag}]")
                         self.active_roaming.pop(npc_id, None)
-                        log.info("Despawned idle roaming NPC %s", npc_id)
 
-                # 3. Spawn new Roaming NPC periodically if under active cap
+                # 2. Monitor Special Guild NPCs for player assaults -> Retaliation + Reputation penalty!
+                for npc_id, cfg in self.role_cfgs.items():
+                    tag = f"mc1_role_{npc_id}"
+                    epos = await self.get_entity_pos(tag)
+                    if not epos:
+                        continue
+                    nearest_player, nearest_dist = self._nearest_overworld_player(epos)
+                    if not nearest_player or nearest_dist > 14.0:
+                        continue
+                    hp = await get_entity_health(self.rcon, tag)
+                    if hp is None:
+                        continue
+                    prev_hp = self.role_last_health.get(npc_id, hp)
+                    if hp < prev_hp - 0.5 and (now - self.role_retaliation_cd.get(npc_id, 0.0)) >= 20.0:
+                        self.role_retaliation_cd[npc_id] = now
+                        new_rep = await self.memory.adjust_reputation(nearest_player, -20)
+                        await self.memory.set_kv(f"vip_barnaby:{nearest_player.lower()}", False)
+                        await self.memory.log_world_event(
+                            "guild_assault",
+                            f"{nearest_player} treacherously assaulted {cfg['display_name']} (-20 Reputation)!",
+                            nearest_player,
+                        )
+                        await trigger_merchant_retaliation(self.rcon, npc_id, cfg, epos, nearest_player)
+                        self.guards_despawn_at = now + 90.0
+                        await self.rcon.system_notice(
+                            nearest_player,
+                            f"Assaulting {cfg['display_name']} cost you -20 Valoria Reputation (now {new_rep}) and revoked VIP privileges!",
+                            "red",
+                        )
+                        self.role_last_health[npc_id] = 120.0
+                    else:
+                        self.role_last_health[npc_id] = hp
+
+                # 3. Spawn new Roaming NPC periodically when under active cap
                 if (
                     len(self.active_roaming) < self.settings.roaming_max_active
                     and (now - self.last_roaming_spawn) >= self.settings.roaming_spawn_interval_sec
@@ -917,10 +1063,9 @@ class WorldDirector:
                         p for p, (_, _, _, dim) in self.player_positions.items() if dim == "minecraft:overworld"
                     ]
                     if overworld_players:
-                        chosen_player = random.choice(overworld_players)
-                        await self.spawn_roaming_near_player(chosen_player)
+                        await self.spawn_roaming_near_player(random.choice(overworld_players))
 
             except Exception as exc:  # noqa: BLE001
                 log.warning("World Director tick error: %s", exc)
 
-            await asyncio.sleep(self.settings.director_tick_sec)
+            await asyncio.sleep(3.0)

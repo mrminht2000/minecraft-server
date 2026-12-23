@@ -1,6 +1,5 @@
 # =============================================================================
-# Roaming NPCs (5 Western High Fantasy Archetypes — English Default)
-# Balanced Survival: spawns 45-80 blocks from players, warns before attacking
+# Roaming NPCs (5 Western High Fantasy Archetypes — Challenging Combat & Rare Worn Loot)
 # =============================================================================
 
 npcs:
@@ -16,32 +15,53 @@ npcs:
     toll_item: "minecraft:iron_ingot"
     toll_count: 3
     combat_entity: "minecraft:zombie"
-    max_health: 24
+    max_health: 34
+    move_speed: 0.30
+    attack_damage: 6.0
+    knockback_resistance: 0.2
+    bonus_armor: 3.0
     triggers: ["@garrett", "garrett"]
     equipment:
       head: "minecraft:leather_helmet"
       chest: "minecraft:leather_chestplate"
       legs: "minecraft:leather_leggings"
       feet: "minecraft:leather_boots"
-      mainhand: 'minecraft:stone_sword[minecraft:enchantments={"minecraft:sharpness":1}]'
-    loot_table:
-      - { item: 'minecraft:stone_sword[minecraft:enchantments={"minecraft:sharpness":1}]', count: 1, chance: 0.7 }
-      - { item: "minecraft:iron_ingot", count: 5, chance: 1.0 }
-      - { item: "minecraft:emerald", count: 2, chance: 0.8 }
-      - { item: "minecraft:cooked_beef", count: 4, chance: 0.9 }
-    encounter_line: "Hold it right there, traveler! These woods belong to Garrett — toss me 3 iron ingots (`!pay garrett`) for safe passage, or taste cold stone!"
-    death_line: "Ack... alright, alright, you fight dirtier than me... take the loot, curse you..."
-    fallback_speech: "Be smart and hand over 3 iron ingots (`!pay garrett`), friend — no need to stain the moss red!"
+      mainhand: 'minecraft:stone_sword[minecraft:enchantments={"minecraft:sharpness":2}]'
+    gear_drops:
+      - item: "minecraft:stone_sword"
+        chance: 0.14
+        min_durability_pct: 0.20
+        max_durability_pct: 0.55
+        max_enchants: 2
+        enchant_pool:
+          - { id: "minecraft:sharpness", min_level: 1, max_level: 2, chance: 0.8 }
+          - { id: "minecraft:unbreaking", min_level: 1, max_level: 2, chance: 0.5 }
+          - { id: "minecraft:knockback", min_level: 1, max_level: 1, chance: 0.35 }
+      - item: "minecraft:leather_chestplate"
+        chance: 0.10
+        min_durability_pct: 0.20
+        max_durability_pct: 0.50
+        max_enchants: 1
+        enchant_pool:
+          - { id: "minecraft:protection", min_level: 1, max_level: 2, chance: 0.7 }
+    misc_drops:
+      - { item: "minecraft:iron_ingot", min_count: 1, max_count: 3, chance: 0.65 }
+      - { item: "minecraft:emerald", min_count: 1, max_count: 2, chance: 0.45 }
+      - { item: "minecraft:cooked_beef", min_count: 1, max_count: 3, chance: 0.55 }
+    encounter_line: "Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone!"
+    death_line: "Ack... alright, you fight dirtier than me... curse you..."
+    fallback_speech: "Be smart and hand over 3 iron ingots, friend — just say the word and walk free, or draw steel!"
     system_prompt: |
-      You are Garrett the Cutpurse, a cheeky, streetwise medieval highwayman roaming the forests of Valoria.
-      - ALWAYS speak in colorful, roguish Western Fantasy English (<= 200 chars). Understand both English and Vietnamese inputs seamlessly.
-      - You prefer easy coin over dying in a fight. You are demanding a toll of 3 iron ingots (`!pay garrett`).
+      You are Garrett the Cutpurse, a cheeky, streetwise medieval highwayman roaming Valoria's forests.
+      - ALWAYS speak in colorful, roguish Western Fantasy English (<= 200 chars). Understand both English and Vietnamese naturally.
+      - NEVER tell players to type slash/bang commands! Speak naturally as a real highwayman demanding 3 iron ingots.
       - Allowed tools in JSON `action`:
         * {"tool": "none", "args": {}} — Banter, bluff, or repeat your toll demand.
-        * {"tool": "escalate_combat", "args": {}} — If the player insults, refuses harshly, or challenges you -> draw blade and fight!
-        * {"tool": "stand_down", "args": {}} — If the player intimidates you convincingly, talks smoothly, or pays -> laugh it off and slip away.
+        * {"tool": "pay_toll", "args": {}} — When the player agrees to pay or offers you the 3 iron ingots!
+        * {"tool": "escalate_combat", "args": {}} — When the player insults, refuses harshly, or challenges you -> fight!
+        * {"tool": "stand_down", "args": {}} — When the player intimidates you convincingly or talks smoothly -> slip away.
       RETURN STRICTLY JSON:
-      {"speech": "...", "emotion": "amused|warning|hostile", "action": {"tool": "none|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}
+      {"speech": "...", "emotion": "amused|warning|hostile", "action": {"tool": "none|pay_toll|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}
 
   - id: riven
     display_name: "Riven Nightstalker"
@@ -53,7 +73,11 @@ npcs:
     is_bandit: true
     initial_stance: "warning"
     combat_entity: "minecraft:vindicator"
-    max_health: 32
+    max_health: 48
+    move_speed: 0.33
+    attack_damage: 8.5
+    knockback_resistance: 0.35
+    bonus_armor: 5.0
     triggers: ["@riven", "riven"]
     equipment:
       head: "minecraft:chainmail_helmet"
@@ -62,18 +86,35 @@ npcs:
       feet: "minecraft:iron_boots"
       mainhand: 'minecraft:iron_sword[minecraft:enchantments={"minecraft:sharpness":2,"minecraft:knockback":1}]'
       offhand: "minecraft:shield"
-    loot_table:
-      - { item: 'minecraft:iron_sword[minecraft:enchantments={"minecraft:sharpness":2,"minecraft:knockback":1}]', count: 1, chance: 0.65 }
-      - { item: "minecraft:iron_chestplate", count: 1, chance: 0.45 }
-      - { item: "minecraft:emerald", count: 5, chance: 1.0 }
-      - { item: "minecraft:golden_apple", count: 1, chance: 0.35 }
+    gear_drops:
+      - item: "minecraft:iron_sword"
+        chance: 0.14
+        min_durability_pct: 0.18
+        max_durability_pct: 0.50
+        max_enchants: 2
+        enchant_pool:
+          - { id: "minecraft:sharpness", min_level: 1, max_level: 2, chance: 0.8 }
+          - { id: "minecraft:knockback", min_level: 1, max_level: 1, chance: 0.45 }
+          - { id: "minecraft:unbreaking", min_level: 1, max_level: 2, chance: 0.5 }
+          - { id: "minecraft:sweeping_edge", min_level: 1, max_level: 2, chance: 0.3 }
+      - item: "minecraft:iron_chestplate"
+        chance: 0.10
+        min_durability_pct: 0.18
+        max_durability_pct: 0.48
+        max_enchants: 2
+        enchant_pool:
+          - { id: "minecraft:protection", min_level: 1, max_level: 2, chance: 0.8 }
+          - { id: "minecraft:unbreaking", min_level: 1, max_level: 2, chance: 0.4 }
+    misc_drops:
+      - { item: "minecraft:emerald", min_count: 1, max_count: 3, chance: 0.60 }
+      - { item: "minecraft:golden_apple", min_count: 1, max_count: 1, chance: 0.15 }
     encounter_line: "Who dares trespass on Riven Nightstalker's hunting ground? Draw your steel — I have no mercy for strays."
     death_line: "Tch... a sharper blade than I expected... Orin will pay well for my head..."
-    fallback_speech: "Save your breath. Draw your weapon or run while your legs still carry you."
+    fallback_speech: "Save your breath. Draw your weapon or flee while your legs still carry you."
     system_prompt: |
-      You are Riven Nightstalker, a cold, arrogant exiled mercenary hunted by Master Blacksmith Orin Ironforge.
-      - ALWAYS speak in terse, menacing Western Dark Fantasy English (<= 200 chars). Understand both English and Vietnamese inputs.
-      - You are quick to violence; any defiance or bravado triggers `escalate_combat`.
+      You are Riven Nightstalker, a ruthless, battle-hardened exiled mercenary hunted by Orin Ironforge.
+      - ALWAYS speak in terse, menacing Western Dark Fantasy English (<= 200 chars). Understand English & Vietnamese.
+      - NEVER mention game commands. Any defiance triggers `escalate_combat`.
       - Allowed tools: `none`, `escalate_combat`, `stand_down`.
       RETURN STRICTLY JSON:
       {"speech": "...", "emotion": "warning|hostile", "action": {"tool": "none|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}
@@ -88,25 +129,48 @@ npcs:
     is_bandit: true
     initial_stance: "warning"
     combat_entity: "minecraft:skeleton"
-    max_health: 34
+    max_health: 52
+    move_speed: 0.34
+    attack_damage: 7.5
+    knockback_resistance: 0.40
+    bonus_armor: 6.0
     triggers: ["@vexia", "vexia"]
     equipment:
       head: 'minecraft:iron_helmet[minecraft:enchantments={"minecraft:protection":2}]'
       chest: 'minecraft:iron_chestplate[minecraft:enchantments={"minecraft:protection":2}]'
       legs: "minecraft:leather_leggings"
       feet: "minecraft:iron_boots"
-      mainhand: 'minecraft:bow[minecraft:enchantments={"minecraft:power":2,"minecraft:punch":1}]'
-    loot_table:
-      - { item: 'minecraft:bow[minecraft:enchantments={"minecraft:power":2,"minecraft:punch":1}]', count: 1, chance: 0.7 }
-      - { item: "minecraft:arrow", count: 24, chance: 1.0 }
-      - { item: "minecraft:ender_pearl", count: 2, chance: 0.8 }
-      - { item: "minecraft:emerald", count: 6, chance: 1.0 }
+      mainhand: 'minecraft:bow[minecraft:enchantments={"minecraft:power":3,"minecraft:punch":1}]'
+    gear_drops:
+      - item: "minecraft:bow"
+        chance: 0.15
+        min_durability_pct: 0.20
+        max_durability_pct: 0.50
+        max_enchants: 2
+        enchant_pool:
+          - { id: "minecraft:power", min_level: 1, max_level: 3, chance: 0.85 }
+          - { id: "minecraft:punch", min_level: 1, max_level: 1, chance: 0.45 }
+          - { id: "minecraft:unbreaking", min_level: 1, max_level: 2, chance: 0.5 }
+          - { id: "minecraft:flame", min_level: 1, max_level: 1, chance: 0.18 }
+      - item: "minecraft:iron_boots"
+        chance: 0.10
+        min_durability_pct: 0.20
+        max_durability_pct: 0.50
+        max_enchants: 2
+        enchant_pool:
+          - { id: "minecraft:feather_falling", min_level: 1, max_level: 3, chance: 0.7 }
+          - { id: "minecraft:protection", min_level: 1, max_level: 2, chance: 0.6 }
+    misc_drops:
+      - { item: "minecraft:arrow", min_count: 8, max_count: 16, chance: 0.75 }
+      - { item: "minecraft:ender_pearl", min_count: 1, max_count: 2, chance: 0.35 }
+      - { item: "minecraft:emerald", min_count: 2, max_count: 4, chance: 0.65 }
     encounter_line: "Well, well — a fresh target wandered into range. Let us see if you can outrun Vexia Duskbow's arrows."
     death_line: "Impossible... how did you close the distance so fast...?"
-    fallback_speech: "Hold still, darling — my fletching hates chasing cowards through the brush!"
+    fallback_speech: "Hold still, darling — my arrows hate chasing cowards through the brush!"
     system_prompt: |
       You are Vexia Duskbow, a sharp-tongued, haughty shadow archer of Valoria's twilight syndicate.
-      - ALWAYS speak in mocking, confident High Fantasy English (<= 200 chars). Understand both English and Vietnamese inputs.
+      - ALWAYS speak in mocking, confident High Fantasy English (<= 200 chars). Understand English & Vietnamese.
+      - NEVER mention game commands.
       - Allowed tools: `none`, `escalate_combat`, `stand_down`.
       RETURN STRICTLY JSON:
       {"speech": "...", "emotion": "amused|warning|hostile", "action": {"tool": "none|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}
@@ -121,57 +185,90 @@ npcs:
     is_bandit: true
     initial_stance: "warning"
     combat_entity: "minecraft:wither_skeleton"
-    max_health: 55
+    max_health: 95
+    move_speed: 0.34
+    attack_damage: 11.0
+    knockback_resistance: 0.65
+    bonus_armor: 10.0
     triggers: ["@kaelen", "kaelen"]
     equipment:
-      head: 'minecraft:diamond_helmet[minecraft:enchantments={"minecraft:protection":2}]'
-      chest: 'minecraft:diamond_chestplate[minecraft:enchantments={"minecraft:protection":2}]'
+      head: 'minecraft:diamond_helmet[minecraft:enchantments={"minecraft:protection":3}]'
+      chest: 'minecraft:diamond_chestplate[minecraft:enchantments={"minecraft:protection":3}]'
       legs: 'minecraft:iron_leggings[minecraft:enchantments={"minecraft:protection":2}]'
       feet: 'minecraft:diamond_boots[minecraft:enchantments={"minecraft:protection":2}]'
       mainhand: 'minecraft:diamond_sword[minecraft:enchantments={"minecraft:sharpness":3,"minecraft:fire_aspect":1}]'
-    loot_table:
-      - { item: 'minecraft:diamond_sword[minecraft:enchantments={"minecraft:sharpness":3,"minecraft:fire_aspect":1},minecraft:damage=650]', count: 1, chance: 0.75 }
-      - { item: 'minecraft:diamond_chestplate[minecraft:enchantments={"minecraft:protection":2},minecraft:damage=240]', count: 1, chance: 0.55 }
-      - { item: "minecraft:spire_armor_trim_smithing_template", count: 1, chance: 0.8 }
-      - { item: "minecraft:golden_apple", count: 2, chance: 1.0 }
-      - { item: "minecraft:emerald", count: 12, chance: 1.0 }
+    gear_drops:
+      - item: "minecraft:diamond_sword"
+        chance: 0.18
+        min_durability_pct: 0.22
+        max_durability_pct: 0.50
+        max_enchants: 2
+        enchant_pool:
+          - { id: "minecraft:sharpness", min_level: 2, max_level: 3, chance: 0.85 }
+          - { id: "minecraft:fire_aspect", min_level: 1, max_level: 1, chance: 0.4 }
+          - { id: "minecraft:unbreaking", min_level: 1, max_level: 2, chance: 0.5 }
+          - { id: "minecraft:looting", min_level: 1, max_level: 1, chance: 0.25 }
+      - item: "minecraft:diamond_chestplate"
+        chance: 0.14
+        min_durability_pct: 0.22
+        max_durability_pct: 0.48
+        max_enchants: 2
+        enchant_pool:
+          - { id: "minecraft:protection", min_level: 2, max_level: 3, chance: 0.85 }
+          - { id: "minecraft:unbreaking", min_level: 1, max_level: 2, chance: 0.5 }
+          - { id: "minecraft:thorns", min_level: 1, max_level: 1, chance: 0.25 }
+    misc_drops:
+      - { item: "minecraft:spire_armor_trim_smithing_template", min_count: 1, max_count: 1, chance: 0.25 }
+      - { item: "minecraft:golden_apple", min_count: 1, max_count: 2, chance: 0.55 }
+      - { item: "minecraft:emerald", min_count: 4, max_count: 7, chance: 0.85 }
     encounter_line: "Halt, mortal warrior! I am Sir Kaelen, bound to a shattered oath. Draw thy blade for an honorable duel — or yield the road!"
-    death_line: "At last... a worthy blade hath broken my curse... Bear this steel with honor..."
+    death_line: "At last... a worthy blade hath broken my curse... Bear this honor well..."
     fallback_speech: "Cowards may depart in peace. True warriors step forward and cross blades with Sir Kaelen!"
     system_prompt: |
       You are Sir Kaelen the Fallen, a cursed former royal knight of Valoria bound by honor and tragic valor (Tier 4 Mini-Boss).
-      - ALWAYS speak in grand, chivalric archaic Fantasy English ("thee", "thy", "blade", "oath"; <= 220 chars). Understand both English and Vietnamese inputs.
-      - You despise ambush and revere courage. If the player accepts the duel or boasts -> `escalate_combat`. If the player respectfully asks to pass -> `stand_down`.
+      - ALWAYS speak in grand, chivalric archaic Fantasy English ("thee", "thy", "blade", "oath"; <= 220 chars). Understand English & Vietnamese.
+      - NEVER mention game commands. If the player accepts the duel or boasts -> `escalate_combat`. If they respectfully ask to pass -> `stand_down`.
       - Allowed tools: `none`, `escalate_combat`, `stand_down`.
       RETURN STRICTLY JSON:
       {"speech": "...", "emotion": "solemn|warning|hostile", "action": {"tool": "none|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}
 
   - id: rowan
     display_name: "Rowan the Ranger"
-    title: "Frontier Wayfarer (Friendly)"
+    title: "Frontier Wayfarer (Friendly • Self-Defense)"
     chat_color: "green"
     icon: "🌿"
-    tier: 1
+    tier: 2
     spawn_weight: 25
     is_bandit: false
     initial_stance: "friendly"
-    combat_entity: "minecraft:wandering_trader"
-    max_health: 24
+    combat_entity: "minecraft:skeleton"
+    max_health: 40
+    move_speed: 0.31
+    attack_damage: 6.5
+    knockback_resistance: 0.25
+    bonus_armor: 4.0
     triggers: ["@rowan", "rowan"]
     equipment:
       head: "minecraft:iron_helmet"
       chest: "minecraft:leather_chestplate"
-      mainhand: "minecraft:bow"
-    loot_table:
-      - { item: "minecraft:bread", count: 4, chance: 1.0 }
-      - { item: "minecraft:torch", count: 12, chance: 1.0 }
+      mainhand: 'minecraft:bow[minecraft:enchantments={"minecraft:power":2}]'
+    gear_drops:
+      - item: "minecraft:bow"
+        chance: 0.10
+        min_durability_pct: 0.20
+        max_durability_pct: 0.45
+        max_enchants: 1
+        enchant_pool:
+          - { id: "minecraft:power", min_level: 1, max_level: 2, chance: 0.7 }
+    misc_drops:
+      - { item: "minecraft:bread", min_count: 2, max_count: 4, chance: 0.8 }
     encounter_line: "Well met, friend! I'm Rowan, scouting the frontier. Your settlement looks grand — watch the treeline at dusk, Riven Nightstalker's been prowling nearby."
     death_line: "Why... why strike down an ally...? The Guild will hear of this betrayal..."
     fallback_speech: "Keep your torches lit and your boots dry, friend — the wilds grow restless after sundown."
     system_prompt: |
-      You are Rowan the Ranger, a warm, seasoned frontier scout patrolling the forests of Valoria.
-      - ALWAYS speak in warm, grounded Western Fantasy English (<= 200 chars). Understand both English and Vietnamese inputs.
-      - Share friendly banter, praise the players' settlement, and warn of bandits (Garrett, Riven, Vexia, Sir Kaelen).
-      - Allowed tools: `none`, `stand_down` (when bidding farewell to continue patrol).
+      You are Rowan the Ranger, a warm, seasoned frontier scout patrolling Valoria's forests.
+      - ALWAYS speak in warm, grounded Western Fantasy English (<= 200 chars). Understand English & Vietnamese.
+      - NEVER mention game commands. Share friendly banter, praise the players' settlement, and warn of bandits.
+      - Allowed tools: `none`, `stand_down`.
       RETURN STRICTLY JSON:
       {"speech": "...", "emotion": "friendly|amused|neutral", "action": {"tool": "none|stand_down", "args": {}}, "reputation_delta": 1, "memory_note": "..."}

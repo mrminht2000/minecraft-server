@@ -150,33 +150,45 @@ class LLMBrain:
         if extra_body:
             kwargs["extra_body"] = extra_body
 
-        try:
-            resp = await self._client.chat.completions.create(**kwargs)
-            raw = (resp.choices[0].message.content or "").strip()
-            if self._consecutive_failures > 0:
-                log.info("mllm-gateway recovered! Circuit breaker reset to CLOSED.")
-            self._consecutive_failures = 0
-            self._circuit_open_until = 0.0
-            if resp.usage:
-                log.debug(
-                    "LLM usage: prompt=%s completion=%s",
-                    resp.usage.prompt_tokens,
-                    resp.usage.completion_tokens,
-                )
-            return self._parse_decision(raw, fallback_speech)
-        except Exception as exc:  # noqa: BLE001
-            self._consecutive_failures += 1
-            if self._consecutive_failures >= self.settings.mllm_circuit_fail_threshold:
-                self._circuit_open_until = time.time() + self.settings.mllm_circuit_open_sec
-                log.warning(
-                    "mllm-gateway unavailable (%d failures: %s). Circuit breaker OPEN for %ds — using full rule-based NPC scripts!",
-                    self._consecutive_failures,
-                    exc,
-                    self.settings.mllm_circuit_open_sec,
-                )
-            else:
-                log.warning("LLM call failed (%s); using rule-based NPC fallback", exc)
-            return _use_fallback()
+        # Retry once if PolyStrata reports HTTP 502 structured_output_failed
+        for attempt in range(2):
+            try:
+                resp = await self._client.chat.completions.create(**kwargs)
+                raw = (resp.choices[0].message.content or "").strip()
+                if self._consecutive_failures > 0:
+                    log.info("mllm-gateway recovered! Circuit breaker reset to CLOSED.")
+                self._consecutive_failures = 0
+                self._circuit_open_until = 0.0
+                if resp.usage:
+                    cached = getattr(getattr(resp.usage, "prompt_tokens_details", None), "cached_tokens", None)
+                    log.info(
+                        "LLM OK: prompt=%s cached=%s completion=%s",
+                        resp.usage.prompt_tokens,
+                        cached,
+                        resp.usage.completion_tokens,
+                    )
+                return self._parse_decision(raw, fallback_speech)
+            except Exception as exc:  # noqa: BLE001
+                err_text = str(exc)
+                if "structured_output_failed" in err_text and attempt == 0:
+                    log.info("Gateway returned structured_output_failed; retrying once...")
+                    continue
+                if "429" in err_text or "rate limit" in err_text.lower():
+                    log.warning("mllm-gateway rate limited (429); using fallback without opening circuit")
+                    return _use_fallback()
+                self._consecutive_failures += 1
+                if self._consecutive_failures >= self.settings.mllm_circuit_fail_threshold:
+                    self._circuit_open_until = time.time() + self.settings.mllm_circuit_open_sec
+                    log.warning(
+                        "mllm-gateway unavailable (%d failures: %s). Circuit breaker OPEN for %ds — using full rule-based NPC scripts!",
+                        self._consecutive_failures,
+                        exc,
+                        self.settings.mllm_circuit_open_sec,
+                    )
+                else:
+                    log.warning("LLM call failed (%s); using rule-based NPC fallback", exc)
+                return _use_fallback()
+        return _use_fallback()
 
     @staticmethod
     def _parse_decision(raw: str, fallback_speech: str) -> NpcDecision:

@@ -1,0 +1,326 @@
+"""Randomized battle-worn loot generator & Tactical Combat AI for Valoria NPCs.
+
+Features:
+- Low drop-chance gear with randomized durability (15%-55% remaining) &
+  randomized tier-appropriate enchantments to prevent NPC farming exploits.
+- Anti-farm diminishing returns (recent kills reduce gear drop odds).
+- Distinct multi-ability tactical combat loop per Roaming NPC (smoke bomb,
+  shadow dash, archer blink, Sir Kaelen Phase 2 Enrage + Wraiths).
+- Friendly & Merchant retaliation when struck by a player (Guild Guards,
+  Blacksmith counter-strike, Alchemist hexes, Ranger bow defense).
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import random
+import re
+import time
+from typing import Any
+
+from .rcon_client import AsyncRconClient
+
+log = logging.getLogger("mc1.combat")
+
+# Max durability values for vanilla gear (used to calculate worn `minecraft:damage` component)
+ITEM_MAX_DURABILITY: dict[str, int] = {
+    "minecraft:stone_sword": 131,
+    "minecraft:iron_sword": 250,
+    "minecraft:diamond_sword": 1561,
+    "minecraft:bow": 384,
+    "minecraft:leather_helmet": 55,
+    "minecraft:leather_chestplate": 80,
+    "minecraft:leather_leggings": 75,
+    "minecraft:leather_boots": 65,
+    "minecraft:chainmail_helmet": 165,
+    "minecraft:chainmail_chestplate": 240,
+    "minecraft:chainmail_leggings": 225,
+    "minecraft:chainmail_boots": 195,
+    "minecraft:iron_helmet": 165,
+    "minecraft:iron_chestplate": 240,
+    "minecraft:iron_leggings": 225,
+    "minecraft:iron_boots": 195,
+    "minecraft:diamond_helmet": 363,
+    "minecraft:diamond_chestplate": 528,
+    "minecraft:diamond_leggings": 495,
+    "minecraft:diamond_boots": 429,
+    "minecraft:shield": 336,
+}
+
+HEALTH_RE = re.compile(r"entity data:\s*(-?\d+(?:\.\d+)?)f?")
+
+
+def roll_randomized_gear(spec: dict[str, Any]) -> tuple[str, str]:
+    """Build a Minecraft 26.4.1 item component string with random wear & random enchants.
+
+    Returns (mc_item_spec, human_readable_label).
+    """
+    base_item = spec["item"]
+    components: list[str] = []
+    tags: list[str] = []
+
+    # 1. Randomized battle-worn durability (15% - 55% remaining health)
+    max_dur = ITEM_MAX_DURABILITY.get(base_item)
+    if max_dur and spec.get("random_durability", True):
+        min_rem = float(spec.get("min_durability_pct", 0.15))
+        max_rem = float(spec.get("max_durability_pct", 0.55))
+        rem_pct = random.uniform(min_rem, max_rem)
+        damage = max(1, min(max_dur - 1, int(max_dur * (1.0 - rem_pct))))
+        components.append(f"minecraft:damage={damage}")
+        tags.append(f"{int(rem_pct * 100)}% dur")
+
+    # 2. Randomized enchantments from pool
+    ench_pool = spec.get("enchant_pool", [])
+    if ench_pool:
+        max_enchants = int(spec.get("max_enchants", 2))
+        chosen: dict[str, int] = {}
+        shuffled = list(ench_pool)
+        random.shuffle(shuffled)
+        for e in shuffled:
+            if len(chosen) >= max_enchants:
+                break
+            if random.random() <= float(e.get("chance", 0.5)):
+                lvl = random.randint(int(e.get("min_level", 1)), int(e.get("max_level", 1)))
+                chosen[e["id"]] = lvl
+        if chosen:
+            ench_str = ",".join(f'"{k}":{v}' for k, v in chosen.items())
+            components.append(f"minecraft:enchantments={{{ench_str}}}")
+            pretty_ench = ", ".join(f"{k.split(':')[-1]} {v}" for k, v in chosen.items())
+            tags.append(pretty_ench)
+
+    item_str = f"{base_item}[{','.join(components)}]" if components else base_item
+    base_label = base_item.split(":")[-1].replace("_", " ")
+    label = f"{base_label} ({'; '.join(tags)})" if tags else base_label
+    return item_str, label
+
+
+def roll_loot_drops(cfg: dict[str, Any], anti_farm_multiplier: float = 1.0) -> list[tuple[str, int, str]]:
+    """Roll rare gear & modest currency drops for a defeated NPC.
+
+    Returns list of (mc_item_spec, count, readable_label).
+    """
+    drops: list[tuple[str, int, str]] = []
+
+    # Rare equipment rolls (at most 1 gear piece per kill to prevent gear farming!)
+    gear_pool = list(cfg.get("gear_drops", []))
+    random.shuffle(gear_pool)
+    for g in gear_pool:
+        chance = float(g.get("chance", 0.12)) * anti_farm_multiplier
+        if random.random() <= chance:
+            item_str, label = roll_randomized_gear(g)
+            drops.append((item_str, 1, label))
+            break  # Cap at 1 equipment drop per kill!
+
+    # Modest consumables / coin rolls
+    for c in cfg.get("misc_drops", []):
+        chance = float(c.get("chance", 0.5)) * anti_farm_multiplier
+        if random.random() <= chance:
+            cnt = random.randint(int(c.get("min_count", 1)), int(c.get("max_count", 2)))
+            if cnt > 0:
+                item = c["item"]
+                drops.append((item, cnt, f"{cnt}x {item.split(':')[-1].replace('_', ' ')}"))
+
+    return drops
+
+
+async def get_entity_health(rcon: AsyncRconClient, tag: str) -> float | None:
+    try:
+        resp = await rcon.command(f"data get entity @e[tag={tag},limit=1] Health")
+        m = HEALTH_RE.search(resp)
+        return float(m.group(1)) if m else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+async def apply_combat_stats(rcon: AsyncRconClient, tag: str, cfg: dict[str, Any]) -> None:
+    """Apply challenging tier-scaled combat attributes so fights feel intense & tactical."""
+    tier = int(cfg.get("tier", 1))
+    max_hp = float(cfg.get("max_health", 28 + tier * 10))
+    speed = float(cfg.get("move_speed", 0.27 + tier * 0.02))
+    atk_dmg = float(cfg.get("attack_damage", 4.0 + tier * 1.8))
+    kb_res = float(cfg.get("knockback_resistance", min(0.7, 0.15 * tier)))
+    armor = float(cfg.get("bonus_armor", tier * 2.5))
+
+    await rcon.command(f"attribute @e[tag={tag},limit=1] minecraft:max_health base set {max_hp:.1f}")
+    await rcon.command(f"attribute @e[tag={tag},limit=1] minecraft:movement_speed base set {speed:.3f}")
+    await rcon.command(f"attribute @e[tag={tag},limit=1] minecraft:knockback_resistance base set {kb_res:.2f}")
+    await rcon.command(f"attribute @e[tag={tag},limit=1] minecraft:armor base set {armor:.1f}")
+    # Not all mob types have attack_damage (e.g. skeleton/pillager); ignore harmless error
+    await rcon.command(f"attribute @e[tag={tag},limit=1] minecraft:attack_damage base set {atk_dmg:.1f}")
+    await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:instant_health 1 6 true")
+
+
+async def run_tactical_combat_tick(
+    rcon: AsyncRconClient,
+    npc_id: str,
+    tag: str,
+    cfg: dict[str, Any],
+    npc_pos: tuple[float, float, float],
+    nearest_player: str,
+    nearest_dist: float,
+    state: dict[str, Any],
+) -> None:
+    """Execute complex character-specific tactical combat abilities during live fights."""
+    now = time.time()
+    hp = await get_entity_health(rcon, tag)
+    if hp is None:
+        return
+    max_hp = float(cfg.get("max_health", 30))
+    hp_pct = hp / max(1.0, max_hp)
+    last_ability = float(state.get("last_ability_at", 0.0))
+
+    # --- 1. Garrett the Cutpurse: Smoke Bomb vanish + flank speed when hurt ---
+    if npc_id == "garrett":
+        if hp_pct < 0.55 and not state.get("used_smoke"):
+            state["used_smoke"] = True
+            state["last_ability_at"] = now
+            await rcon.command(f"execute at @e[tag={tag},limit=1] run particle minecraft:large_smoke ~ ~1 ~ 1.2 1.0 1.2 0.05 45 force")
+            await rcon.command(f"execute at @e[tag={tag},limit=1] run playsound minecraft:entity.firework_rocket.blast master @a[distance=..28] ~ ~ ~ 0.7 1.5")
+            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:invisibility 4 0 true")
+            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:speed 6 2 true")
+            await rcon.command(f"effect give {nearest_player} minecraft:blindness 3 0 false")
+            await rcon.npc_say("@a", cfg["display_name"], cfg["title"], cfg["chat_color"], "Smoke bomb! Try hitting what you can't see!", cfg["icon"])
+        elif hp_pct < 0.35 and not state.get("used_potion"):
+            state["used_potion"] = True
+            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:regeneration 5 1 true")
+            await rcon.command(f"execute at @e[tag={tag},limit=1] run playsound minecraft:entity.generic.drink master @a[distance=..24] ~ ~ ~ 0.8 1.1")
+
+    # --- 2. Riven Nightstalker: Shadow Dash & Battle Surge ---
+    elif npc_id == "riven":
+        if hp_pct < 0.45 and not state.get("used_surge"):
+            state["used_surge"] = True
+            state["last_ability_at"] = now
+            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:strength 12 1 true")
+            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:speed 10 1 true")
+            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:regeneration 5 1 true")
+            await rcon.command(f"execute at @e[tag={tag},limit=1] run particle minecraft:sweep_attack ~ ~1.2 ~ 0.8 0.5 0.8 0.1 6 force")
+            await rcon.npc_say("@a", cfg["display_name"], cfg["title"], cfg["chat_color"], "Enough warm-up! Feel the true edge of dusk!", cfg["icon"])
+        elif 6.0 <= nearest_dist <= 15.0 and (now - last_ability) >= 12.0:
+            state["last_ability_at"] = now
+            # Shadow Dash closer to player
+            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:speed 4 2 true")
+            await rcon.command(f"execute at @e[tag={tag},limit=1] run particle minecraft:squid_ink ~ ~1 ~ 0.5 0.8 0.5 0.05 20 force")
+
+    # --- 3. Vexia Duskbow: Shadow Blink away when rushed + Frost Snare ---
+    elif npc_id == "vexia":
+        if nearest_dist <= 4.5 and (now - last_ability) >= 11.0:
+            state["last_ability_at"] = now
+            x, y, z = npc_pos
+            await rcon.command(f"execute at @e[tag={tag},limit=1] run particle minecraft:portal ~ ~1 ~ 0.8 1.0 0.8 0.3 35 force")
+            await rcon.command(f"execute at @e[tag={tag},limit=1] run playsound minecraft:entity.enderman.teleport master @a[distance=..32] ~ ~ ~ 0.8 1.2")
+            await rcon.command(f"spreadplayers {int(x)} {int(z)} 6 12 false @e[tag={tag},limit=1]")
+            await rcon.command(f"effect give {nearest_player} minecraft:slowness 4 1 false")
+            await rcon.npc_say("@a", cfg["display_name"], cfg["title"], cfg["chat_color"], "Too slow, darling! Shadows don't stand still for your sword!", cfg["icon"])
+        elif hp_pct < 0.4 and not state.get("used_heal"):
+            state["used_heal"] = True
+            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:regeneration 6 1 true")
+            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:speed 6 1 true")
+
+    # --- 4. Sir Kaelen the Fallen (Tier 4 Mini-Boss): Phase 2 Enrage + Oathbound Wraiths ---
+    elif npc_id == "kaelen":
+        if hp_pct <= 0.55 and not state.get("phase2"):
+            state["phase2"] = True
+            state["last_ability_at"] = now
+            x, y, z = npc_pos
+            await rcon.command(f"execute at @e[tag={tag},limit=1] run particle minecraft:soul_fire_flame ~ ~1 ~ 1.5 1.5 1.5 0.08 65 force")
+            await rcon.command(f"execute at @e[tag={tag},limit=1] run playsound minecraft:entity.wither.spawn master @a[distance=..48] ~ ~ ~ 0.6 1.3")
+            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:strength 25 1 true")
+            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:resistance 20 0 true")
+            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:speed 20 1 true")
+            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:regeneration 6 1 true")
+            # Summon 2 Oathbound Wraiths (skeletons with iron swords)
+            wraith_name = json.dumps({"text": "Oathbound Wraith", "color": "dark_gray"}, ensure_ascii=False)
+            for dx in (-3, 3):
+                await rcon.command(
+                    f'summon minecraft:skeleton {x + dx:.1f} {y + 0.5:.1f} {z:.1f} '
+                    f'{{CustomName:\'{wraith_name}\',Tags:["mc1_minion","mc1_kaelen_minion"]}}'
+                )
+            await rcon.command('item replace entity @e[tag=mc1_kaelen_minion] armor.head with minecraft:chainmail_helmet')
+            await rcon.command('item replace entity @e[tag=mc1_kaelen_minion] weapon.mainhand with minecraft:iron_sword')
+            await rcon.npc_say(
+                "@a",
+                cfg["display_name"],
+                cfg["title"],
+                cfg["chat_color"],
+                "Thou hast earned the full fury of my broken oath! Rise, Oathbound Wraiths — test this warrior's mettle!",
+                cfg["icon"],
+            )
+        elif (now - last_ability) >= 14.0 and nearest_dist <= 10.0:
+            state["last_ability_at"] = now
+            # Crushing shockwave aura
+            await rcon.command(f"execute at @e[tag={tag},limit=1] run particle minecraft:flame ~ ~0.5 ~ 1.8 0.3 1.8 0.05 30 force")
+            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:speed 4 1 true")
+
+
+async def trigger_merchant_retaliation(
+    rcon: AsyncRconClient,
+    npc_id: str,
+    cfg: dict[str, Any],
+    npc_pos: tuple[float, float, float],
+    attacker: str,
+) -> None:
+    """When a player strikes a friendly Guild NPC, they fight back with guards or magic!"""
+    x, y, z = npc_pos
+
+    if npc_id == "orin":
+        # Orin Ironforge unleashes forged fury + 2 Forge Champions
+        await rcon.npc_say(
+            "@a",
+            cfg["display_name"],
+            cfg["title"],
+            cfg["chat_color"],
+            f"You dare strike a Master Smith in his own forge, {attacker}?! Steel answers steel — Forge Guards, seize this traitor!",
+            cfg["icon"],
+        )
+        g_name = json.dumps({"text": "Ironforge Enforcer", "color": "gray", "bold": True}, ensure_ascii=False)
+        for dx in (-2, 2):
+            await rcon.command(
+                f'summon minecraft:vindicator {x + dx:.1f} {y + 0.5:.1f} {z:.1f} '
+                f'{{CustomName:\'{g_name}\',CustomNameVisible:1b,Tags:["mc1_guard"]}}'
+            )
+        await rcon.command('item replace entity @e[tag=mc1_guard] armor.chest with minecraft:iron_chestplate')
+        await rcon.command('item replace entity @e[tag=mc1_guard] armor.head with minecraft:iron_helmet')
+        await rcon.command('effect give @e[tag=mc1_guard] minecraft:strength 45 0 true')
+
+    elif npc_id == "lyra":
+        # Lyra Starweaver casts arcane curses & summons an Arcane Sentinel
+        await rcon.npc_say(
+            "@a",
+            cfg["display_name"],
+            cfg["title"],
+            cfg["chat_color"],
+            f"Foolish mortal {attacker}! Feel the sting of starfire and withered stars!",
+            cfg["icon"],
+        )
+        await rcon.command(f"execute at {attacker} run particle minecraft:witch ~ ~1 ~ 1.0 1.2 1.0 0.2 40 force")
+        await rcon.command(f"execute at {attacker} run playsound minecraft:entity.witch.throw master @a[distance=..32] ~ ~ ~ 0.9 0.9")
+        await rcon.command(f"effect give {attacker} minecraft:blindness 5 0 false")
+        await rcon.command(f"effect give {attacker} minecraft:weakness 12 1 false")
+        await rcon.command(f"effect give {attacker} minecraft:poison 6 0 false")
+        g_name = json.dumps({"text": "Starweaver Sentinel", "color": "light_purple", "bold": True}, ensure_ascii=False)
+        await rcon.command(
+            f'summon minecraft:evoker {x + 2:.1f} {y + 0.5:.1f} {z:.1f} '
+            f'{{CustomName:\'{g_name}\',CustomNameVisible:1b,Tags:["mc1_guard"]}}'
+        )
+
+    else:
+        # Barnaby & Aldric summon Valoria Guild Guards
+        line = (
+            f"Guards! Cutthroat! {attacker} dares rob Barnaby?! Teach this brigand a lesson!"
+            if npc_id == "barnaby"
+            else f"Barbarian {attacker}! To strike a Royal Chronicler is treason — Valoria Wardens, defend the archives!"
+        )
+        await rcon.npc_say("@a", cfg["display_name"], cfg["title"], cfg["chat_color"], line, cfg["icon"])
+        g_name = json.dumps({"text": "Valoria Guild Guard", "color": "gold", "bold": True}, ensure_ascii=False)
+        for dx in (-2, 2):
+            await rcon.command(
+                f'summon minecraft:vindicator {x + dx:.1f} {y + 0.5:.1f} {z:.1f} '
+                f'{{CustomName:\'{g_name}\',CustomNameVisible:1b,Tags:["mc1_guard"]}}'
+            )
+        await rcon.command('item replace entity @e[tag=mc1_guard] armor.head with minecraft:iron_helmet')
+        await rcon.command('item replace entity @e[tag=mc1_guard] armor.chest with minecraft:chainmail_chestplate')
+
+    # Heal the assaulted Guild NPC back up so they survive & keep their post
+    await rcon.command(f"effect give @e[tag=mc1_role_{npc_id},limit=1] minecraft:instant_health 1 6 true")
+    await rcon.command(f"effect give @e[tag=mc1_role_{npc_id},limit=1] minecraft:resistance 15 3 true")

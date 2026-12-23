@@ -48,20 +48,20 @@ class Settings:
     # LLM Gateway (OpenAI-compatible mllm-gateway)
     mllm_base_url: str = os.environ.get("MLLM_BASE_URL", "http://mllm-gateway:8090/v1")
     mllm_api_key: str = os.environ.get("MLLM_API_KEY", "")
-    mllm_model: str = os.environ.get("MLLM_MODEL", "qwen4-35B-A3B")
-    # Options: "alias" (model already has no-think), "chat_template_kwargs", "reasoning_effort", "none"
+    mllm_model: str = os.environ.get("MLLM_MODEL", "qwen4-35b-npc")
+    # Options: "alias" (recommended for qwen4-35b-npc), "chat_template_kwargs", "reasoning_effort", "none"
     mllm_disable_thinking_mode: str = os.environ.get(
-        "MLLM_DISABLE_THINKING_MODE", "chat_template_kwargs"
+        "MLLM_DISABLE_THINKING_MODE", "alias"
     ).strip().lower()
     # Options: "json_schema", "json_object", "text"
     mllm_response_format: str = os.environ.get(
-        "MLLM_RESPONSE_FORMAT", "json_object"
+        "MLLM_RESPONSE_FORMAT", "json_schema"
     ).strip().lower()
-    mllm_timeout_sec: float = _env_float("MLLM_TIMEOUT_SEC", 25.0)
+    mllm_timeout_sec: float = _env_float("MLLM_TIMEOUT_SEC", 35.0)
     mllm_circuit_fail_threshold: int = _env_int("MLLM_CIRCUIT_FAIL_THRESHOLD", 2)
     mllm_circuit_open_sec: int = _env_int("MLLM_CIRCUIT_OPEN_SEC", 90)
-    mllm_max_tokens: int = _env_int("MLLM_MAX_TOKENS", 320)
-    mllm_temperature: float = _env_float("MLLM_TEMPERATURE", 0.75)
+    mllm_max_tokens: int = _env_int("MLLM_MAX_TOKENS", 220)
+    mllm_temperature: float = _env_float("MLLM_TEMPERATURE", 0.72)
 
     # Storage & Persona paths
     db_path: Path = Path(os.environ.get("AI_DB_PATH", "/data/ai-director/memory.db"))

@@ -198,13 +198,14 @@ services:
       RCON_PASSWORD: "${RCON_PASSWORD}"
       MC_LOG_PATH: "/mc-data/logs/latest.log"
       AI_DB_PATH: "/data/ai-director/memory.db"
-      # mllm-gateway (OpenAI-compatible qwen4-35B-A3B over internal dokploy-network)
+      # mllm-gateway (OpenAI-compatible qwen4-35b-npc over internal dokploy-network)
       MLLM_BASE_URL: "${MLLM_BASE_URL:-http://mllm-gateway:8090/v1}"
       MLLM_API_KEY: "${MLLM_API_KEY:-}"
-      MLLM_MODEL: "${MLLM_MODEL:-qwen4-35B-A3B}"
-      MLLM_DISABLE_THINKING_MODE: "${MLLM_DISABLE_THINKING_MODE:-chat_template_kwargs}"
-      MLLM_RESPONSE_FORMAT: "${MLLM_RESPONSE_FORMAT:-json_object}"
-      MLLM_TIMEOUT_SEC: "${MLLM_TIMEOUT_SEC:-25}"
+      MLLM_MODEL: "${MLLM_MODEL:-qwen4-35b-npc}"
+      MLLM_DISABLE_THINKING_MODE: "${MLLM_DISABLE_THINKING_MODE:-alias}"
+      MLLM_RESPONSE_FORMAT: "${MLLM_RESPONSE_FORMAT:-json_schema}"
+      MLLM_TIMEOUT_SEC: "${MLLM_TIMEOUT_SEC:-35}"
+      MLLM_MAX_TOKENS: "${MLLM_MAX_TOKENS:-220}"
       # Gameplay pacing (Balanced Survival for ~4 players)
       AI_ROAMING_MAX_ACTIVE: "${AI_ROAMING_MAX_ACTIVE:-2}"
       AI_ROAMING_SPAWN_INTERVAL_SEC: "${AI_ROAMING_SPAWN_INTERVAL_SEC:-900}"
