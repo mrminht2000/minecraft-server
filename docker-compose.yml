@@ -131,7 +131,10 @@ services:
       - ./config:/config:ro
       - ./mods/server-mods.txt:/extras/server-mods.txt:ro
     networks:
-      - mc-net
+      mc-net:
+      dokploy-network:
+        aliases:
+          - mc
     healthcheck:
       test: ["CMD", "mc-health"]
       start_period: 120s
@@ -172,11 +175,10 @@ services:
       - mc-net
 
   # ===========================================================================
-  # 4. Optional Cloudflare Tunnel for BlueMap (mc1-map.nguyenngocminh.dev)
-  #    NOTE: Use a 1-level subdomain (mc1-map.*) so Cloudflare Free Universal SSL works!
-  #    Enable in Dokploy Environment by setting:
-  #      COMPOSE_PROFILES=tunnel
-  #      CLOUDFLARE_TUNNEL_TOKEN=<your_token>
+  # 4. Optional Dedicated Cloudflare Tunnel for BlueMap (mc1-map.nguyenngocminh.dev)
+  #    WARNING: If your VPS already runs a shared `cloudflared` on `dokploy-network`
+  #    (e.g. `oci-cloudflared`), DO NOT enable this profile with the same token!
+  #    `mc` is already attached to `dokploy-network` as `http://mc:8100`.
   # ===========================================================================
   cloudflared:
     image: cloudflare/cloudflared:latest
@@ -196,3 +198,5 @@ volumes:
 networks:
   mc-net:
     driver: bridge
+  dokploy-network:
+    external: true
