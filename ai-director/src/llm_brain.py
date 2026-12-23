@@ -278,8 +278,13 @@ class _ProviderSlot:
             "model": self.model,
             "messages": messages,
         }
-        # Reasoning models (Qwen4 thinking, 9Router iceman/flint, o4-mini, Gemini Pro) need headroom for CoT + JSON
-        eff_max_tokens = max(max_tokens, 2400) if self.is_reasoning_model else max_tokens
+        # Reasoning models & external 9Router free hybrid-thinking models need headroom for CoT + JSON
+        if self.is_reasoning_model:
+            eff_max_tokens = max(max_tokens, 2400)
+        elif self.name == "9router_chat":
+            eff_max_tokens = max(max_tokens, 1000)
+        else:
+            eff_max_tokens = max_tokens
         is_o_series = bool(re.match(r"^o[134](-|$)", self.model.lower()))
         if is_o_series:
             kwargs["max_completion_tokens"] = eff_max_tokens

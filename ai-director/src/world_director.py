@@ -2622,12 +2622,18 @@ class WorldDirector:
         return True, f"Received {chosen['label']}{extra_txt} • +{'2' if is_mythic_req else '1'} Reputation"
 
     async def _apply_fake_player_skin(self, mc_name: str, skin_source: str) -> None:
-        """Force SkinRestorer to apply & broadcast Mojang skin to Carpet Fake Players
-        (clearing cached skin state first avoids 'No skin changes' skips on respawn!).
+        """Wait until Carpet's async Fake Player actually finishes logging in, then force
+        SkinRestorer to clear + apply + broadcast the Mojang skin to all online players!
         """
         try:
+            # Carpet `player <name> spawn` fetches profile asynchronously (~0.5-2.0s)
+            for _ in range(10):
+                pos_chk = await self.rcon.command(f"data get entity {mc_name} Pos")
+                if POS_RE.search(pos_chk):
+                    break
+                await asyncio.sleep(0.35)
             await self.rcon.command(f"skin clear {mc_name}")
-            await asyncio.sleep(0.15)
+            await asyncio.sleep(0.75)
             await self.rcon.command(f"skin set mojang {skin_source} {mc_name}")
         except Exception as exc:  # noqa: BLE001
             log.debug("_apply_fake_player_skin note for %s: %s", mc_name, exc)
