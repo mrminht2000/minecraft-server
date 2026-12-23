@@ -673,8 +673,8 @@ npcs:
       feet: 'minecraft:golden_boots[minecraft:enchantments={"minecraft:protection":3}]'
       mainhand: 'minecraft:iron_sword[minecraft:enchantments={"minecraft:sharpness":2}]'
     hotbar:
-      "hotbar.1": 'minecraft:splash_potion[minecraft:potion_contents={potion:"minecraft:strong_healing"}] 6'
-      "hotbar.2": 'minecraft:splash_potion[minecraft:potion_contents={potion:"minecraft:slowness"}] 4'
+      "hotbar.1": 'minecraft:splash_potion[minecraft:max_stack_size=8,minecraft:potion_contents={potion:"minecraft:strong_healing"}] 6'
+      "hotbar.2": 'minecraft:splash_potion[minecraft:max_stack_size=8,minecraft:potion_contents={potion:"minecraft:slowness"}] 4'
       "hotbar.4": "minecraft:golden_apple 2"
     gear_drops: []
     misc_drops:

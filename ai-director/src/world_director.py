@@ -893,7 +893,7 @@ class WorldDirector:
         await self.rcon.command(
             f"player {mc_name} spawn at {ex:.2f} {ey:.2f} {ez:.2f} facing 0 0 in {dim} in survival"
         )
-        await asyncio.sleep(0.35)
+        await asyncio.sleep(0.9)
 
         skin_source = cfg.get("skin_source", mc_name)
         await self.rcon.command(f"skin set mojang {skin_source} {mc_name}")
