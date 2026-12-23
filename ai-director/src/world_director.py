@@ -68,6 +68,7 @@ from .rcon_client import AsyncRconClient, snbt_text
 log = logging.getLogger("mc1.director")
 
 POS_RE = re.compile(r"\[\s*(-?\d+(?:\.\d+)?)d?,\s*(-?\d+(?:\.\d+)?)d?,\s*(-?\d+(?:\.\d+)?)d?\s*\]")
+ROT_RE = re.compile(r"\[\s*(-?\d+(?:\.\d+)?)f?,\s*(-?\d+(?:\.\d+)?)f?\s*\]")
 DIM_RE = re.compile(r'"(minecraft:[a-z_]+)"')
 LIST_PLAYERS_RE = re.compile(r"online:\s*(.*)$")
 
@@ -713,7 +714,7 @@ class WorldDirector:
             return
 
         # ---------------------------------------------------------------------
-        # 1. NPC GOD (@god / @aetherion) — Reachable from ANYWHERE in the world!
+        # 1. NPC GOD (@god / @aetherion) — Explicit tag works from ANYWHERE!
         # ---------------------------------------------------------------------
         if any(trig in lower for trig in self.god_cfg["summon_triggers"]):
             self.chat_rate_limit[player.lower()] = now
@@ -725,18 +726,6 @@ class WorldDirector:
         if not pos:
             return
         px, py, pz, dim = pos
-
-        # If God is currently summoned right next to the summoner (<= 14 blocks) and they keep talking naturally
-        if self.god_active and self.god_summoner == player and not lower.startswith("@") and not lower.startswith("!"):
-            god_pos = await self.get_player_pos(self.god_cfg["mc_name"])
-            if god_pos and god_pos[3] == dim and self._dist((px, py, pz), (god_pos[0], god_pos[1], god_pos[2])) <= 14.0:
-                if any(d in lower for d in self.god_cfg["dismiss_triggers"]) or (now - self.god_last_active) <= 45.0:
-                    # Only hijack plain chat if no other NPC is closer
-                    if not await self._find_closest_local_npc((px, py, pz), dim, max_dist=10.0):
-                        self.chat_rate_limit[player.lower()] = now
-                        await self._talk_to_god(player, message)
-                        return
-
         earshot = self.settings.nearby_chat_radius  # default 18 blocks
 
         # ---------------------------------------------------------------------
@@ -745,7 +734,7 @@ class WorldDirector:
         for npc_id, cfg in self.role_cfgs.items():
             if f"@{npc_id}" in lower or any(t in lower for t in cfg["triggers"] if t.startswith("@")):
                 npc_dim = cfg.get("dimension", "minecraft:overworld")
-                epos = await self.get_entity_pos(f"mc1_role_{npc_id}") if dim == npc_dim else None
+                epos = await self.get_role_pos(npc_id) if dim == npc_dim else None
                 if not epos or self._dist((px, py, pz), epos) > earshot:
                     await self.rcon.system_notice(
                         player,
@@ -774,61 +763,106 @@ class WorldDirector:
                 return
 
         # ---------------------------------------------------------------------
-        # 4. Natural Proximity Chat (NO `@` or `!` needed when standing <= 12 blocks!)
+        # 4. Gaze-Focused Chat ONLY: If no `@tag`, an NPC ONLY responds when the
+        #    player is actively LOOKING at them (<= 14 blocks & within ~28° gaze cone).
+        #    Otherwise NPCs ignore the chat so players can talk freely to each other!
         # ---------------------------------------------------------------------
-        if lower.startswith("!") or dim not in {"minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"}:
+        if lower.startswith("@") or lower.startswith("!") or dim not in {"minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"}:
             return
 
-        for npc_id, cfg in self.role_cfgs.items():
-            if npc_id in lower and dim == cfg.get("dimension", "minecraft:overworld"):
-                epos = await self.get_entity_pos(f"mc1_role_{npc_id}")
-                if epos and self._dist((px, py, pz), epos) <= earshot:
-                    self.chat_rate_limit[player.lower()] = now
-                    await self._talk_to_role_npc(player, npc_id, message)
-                    return
+        look_vec = await self.get_player_look_vec(player)
+        if not look_vec:
+            return
 
-        for npc_id, active in list(self.active_roaming.items()):
-            if npc_id in lower and dim == active.dimension:
-                epos = await self.get_roaming_pos(active)
-                if epos and self._dist((px, py, pz), epos) <= earshot:
-                    self.chat_rate_limit[player.lower()] = now
-                    await self._talk_to_roaming_npc(player, active, message)
-                    return
-
-        closest = await self._find_closest_local_npc((px, py, pz), dim, max_dist=12.0)
-        if closest:
-            kind, npc_id = closest
+        focused = await self._find_focused_local_npc((px, py, pz), look_vec, dim, max_dist=14.0, min_dot=0.88)
+        if focused:
+            kind, npc_id = focused
             self.chat_rate_limit[player.lower()] = now
-            if kind == "roaming" and npc_id in self.active_roaming:
+            if kind == "god":
+                await self._talk_to_god(player, message)
+            elif kind == "roaming" and npc_id in self.active_roaming:
                 await self._talk_to_roaming_npc(player, self.active_roaming[npc_id], message)
             elif kind == "role":
                 await self._talk_to_role_npc(player, npc_id, message)
 
-    async def _find_closest_local_npc(
-        self, player_pos: tuple[float, float, float], dim: str, max_dist: float
+    async def get_player_look_vec(self, player: str) -> tuple[float, float, float] | None:
+        """Read player's live camera Rotation `[yaw, pitch]` and return 3D unit look vector."""
+        try:
+            p = sanitize_player(player)
+            raw = await self.rcon.command(f"data get entity {p} Rotation")
+            m = ROT_RE.search(raw)
+            if not m:
+                return None
+            yaw = math.radians(float(m.group(1)))
+            pitch = math.radians(float(m.group(2)))
+            cp = math.cos(pitch)
+            return (-math.sin(yaw) * cp, -math.sin(pitch), math.cos(yaw) * cp)
+        except Exception:  # noqa: BLE001
+            return None
+
+    @staticmethod
+    def _gaze_dot(
+        player_pos: tuple[float, float, float],
+        look_vec: tuple[float, float, float],
+        target_pos: tuple[float, float, float],
+    ) -> float:
+        """Cosine similarity between player's eye look ray and vector to NPC body center."""
+        dx = target_pos[0] - player_pos[0]
+        dy = (target_pos[1] + 1.15) - (player_pos[1] + 1.62)
+        dz = target_pos[2] - player_pos[2]
+        mag = math.sqrt(dx * dx + dy * dy + dz * dz)
+        if mag < 1e-4:
+            return 1.0
+        return (dx * look_vec[0] + dy * look_vec[1] + dz * look_vec[2]) / mag
+
+    async def _find_focused_local_npc(
+        self,
+        player_pos: tuple[float, float, float],
+        look_vec: tuple[float, float, float],
+        dim: str,
+        max_dist: float = 14.0,
+        min_dot: float = 0.88,
     ) -> tuple[str, str] | None:
+        """Find the NPC the player is actively looking at (highest gaze alignment >= min_dot)."""
         if dim not in {"minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"}:
             return None
         best: tuple[str, str] | None = None
-        best_dist = max_dist
+        best_dot = min_dot
+
+        if self.god_active and self.god_dimension == dim:
+            try:
+                graw = await self.rcon.command(f"data get entity {self.god_cfg['mc_name']} Pos")
+                mg = POS_RE.search(graw)
+                if mg:
+                    gpos = (float(mg.group(1)), float(mg.group(2)), float(mg.group(3)))
+                    if self._dist(player_pos, gpos) <= max_dist:
+                        dot = self._gaze_dot(player_pos, look_vec, gpos)
+                        if dot >= best_dot:
+                            best_dot = dot
+                            best = ("god", "god_aetherion")
+            except Exception:  # noqa: BLE001
+                pass
+
         for npc_id, active in list(self.active_roaming.items()):
             if active.dimension != dim:
                 continue
             epos = await self.get_roaming_pos(active)
-            if epos:
-                d = self._dist(player_pos, epos)
-                if d <= best_dist:
-                    best_dist = d
+            if epos and self._dist(player_pos, epos) <= max_dist:
+                dot = self._gaze_dot(player_pos, look_vec, epos)
+                if dot >= best_dot:
+                    best_dot = dot
                     best = ("roaming", npc_id)
+
         for npc_id, cfg in self.role_cfgs.items():
-            if cfg.get("dimension", "minecraft:overworld") != dim:
+            if npc_id not in self.active_roles or cfg.get("dimension", "minecraft:overworld") != dim:
                 continue
             epos = await self.get_role_pos(npc_id)
-            if epos:
-                d = self._dist(player_pos, epos)
-                if d <= best_dist:
-                    best_dist = d
+            if epos and self._dist(player_pos, epos) <= max_dist:
+                dot = self._gaze_dot(player_pos, look_vec, epos)
+                if dot >= best_dot:
+                    best_dot = dot
                     best = ("role", npc_id)
+
         return best
 
     # =========================================================================
