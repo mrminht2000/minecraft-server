@@ -174,21 +174,9 @@ services:
     networks:
       - mc-net
 
-  # ===========================================================================
-  # 4. Optional Dedicated Cloudflare Tunnel for BlueMap (mc1-map.nguyenngocminh.dev)
-  #    WARNING: If your VPS already runs a shared `cloudflared` on `dokploy-network`
-  #    (e.g. `oci-cloudflared`), DO NOT enable this profile with the same token!
-  #    `mc` is already attached to `dokploy-network` as `http://mc:8100`.
-  # ===========================================================================
-  cloudflared:
-    image: cloudflare/cloudflared:latest
-    profiles: ["tunnel"]
-    restart: unless-stopped
-    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
-    depends_on:
-      - mc
-    networks:
-      - mc-net
+  # NOTE: BlueMap (`mc1-map.nguyenngocminh.dev`) is exposed via the VPS's shared
+  # `oci-cloudflared` tunnel on `dokploy-network` pointing to `http://mc:8100`.
+  # Do NOT run a duplicate `cloudflared` container with the same tunnel token!
 
 volumes:
   mc-data:
