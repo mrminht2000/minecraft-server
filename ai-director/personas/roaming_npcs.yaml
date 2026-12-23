@@ -257,7 +257,7 @@ npcs:
 
   - id: rowan
     mc_name: "Rowan"
-    skin_source: "Aragorn"
+    skin_source: "Strider"
     combat_style: "archer"
     display_name: "Rowan the Ranger"
     title: "Frontier Wayfarer (Friendly • Self-Defense)"
@@ -308,7 +308,7 @@ npcs:
   # ===========================================================================
   - id: malakor
     mc_name: "Malakor"
-    skin_source: "Kratos"
+    skin_source: "FlameKnight"
     combat_style: "reaver"
     dimension: "minecraft:the_nether"
     display_name: "Malakor the Ashblade"
@@ -377,7 +377,7 @@ npcs:
 
   - id: ignis
     mc_name: "Ignis"
-    skin_source: "Sauron"
+    skin_source: "MagmaLord"
     combat_style: "knight"
     dimension: "minecraft:the_nether"
     display_name: "Ignis the Cinder Lord"

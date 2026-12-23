@@ -9,7 +9,7 @@ display_name: "Seraph Aetherion"
 title: "Celestial Warden of Valoria (Creative Guardian)"
 chat_color: "aqua"
 icon: "✦"
-skin_source: "Aetherion"
+skin_source: "Tyrael"
 
 summon_triggers:
   - "@god"
