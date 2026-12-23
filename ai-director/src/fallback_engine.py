@@ -194,9 +194,9 @@ def _god_fallback(player: str, msg: str) -> NpcDecision:
             reputation_delta=0,
             memory_note="",
         )
-    if _has_any(msg, ("tom", "storage", "chest", "kho", "rương")):
+    if _has_any(msg, ("storage", "chest", "shulker", "backpack", "kho", "rương")):
         return NpcDecision(
-            speech="To forge a unified vault with Tom's Simple Storage, place an Inventory Connector touching thy chests, then mount a Crafting Terminal upon it!",
+            speech="For swift storage in Valoria, right-click Shulker Boxes directly in thy pack with Easy Shulker Boxes, wear a Traveler's Backpack, and middle-click chests to sort them cleanly!",
             emotion="friendly",
             tool="none",
             args={},

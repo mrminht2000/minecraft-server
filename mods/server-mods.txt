@@ -20,8 +20,7 @@ servercore
 chunky
 spark:Sfi1IoBO
 
-# --- Security, Offline-Mode Auth, Anti-Grief & Velocity/TCPShield Bridge ---
-easyauth
+# --- Security, Anti-Grief & Velocity/TCPShield Bridge (Whitelist Protected) ---
 skinrestorer:EqgLiOFw
 ledger
 fabricproxy-lite
@@ -31,7 +30,6 @@ servux
 carpet
 
 # --- Inventory, Storage & Crafting QoL (Shared Server + Client) ---
-toms-storage:QWUYajX9
 easy-shulker-boxes
 travelersbackpack
 inventory-sorting

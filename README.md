@@ -16,8 +16,7 @@ Người chơi (Client Fabric 26.4.1 dùng Modpack .mrpack / -mods.zip)
    │                                                                     └─► Modern Forwarding (mạng nội bộ mc-net)
    │                                                                            └─► Dokploy Compose: mc (Fabric 26.4.1 / Java 25)
    │                                                                                   ├─ FabricProxy-Lite (nhận IP thật từ Velocity)
-   │                                                                                   ├─ EasyAuth (Đăng nhập bảo vệ Offline-mode)
-   │                                                                                   ├─ Whitelist + Ledger (Rollback chống phá)
+   │                                                                                   ├─ Whitelist + Ledger (Giới hạn người chơi & Rollback chống phá)
    │                                                                                   └─ RCON nội bộ ──► backup (itzg/mc-backup)
    │
    ├─► [BlueMap Web 3D] ──► mc1-map.nguyenngocminh.dev ──► Cloudflare Zero Trust Tunnel (cloudflared)
@@ -37,7 +36,7 @@ Người chơi (Client Fabric 26.4.1 dùng Modpack .mrpack / -mods.zip)
    - RCON (`25575`) chỉ mở trong mạng nội bộ Docker (`mc-net`), **tuyệt đối không publish ra host**.
    - Bật `ENABLE_WHITELIST=TRUE` và `ENFORCE_WHITELIST=TRUE`.
 3. **Bảo vệ tài khoản không chính thức (Offline-mode)**:
-   - **EasyAuth**: Bắt buộc `/register <mật_khẩu> <mật_khẩu>` và `/login <mật_khẩu>` ngay khi vào game; chống giả mạo tên OP/Admin.
+   - **Whitelist bắt buộc**: Chỉ các tài khoản trong danh sách whitelist mới được vào server.
    - **Velocity + FabricProxy-Lite**: Chuyển tiếp IP thật của người chơi đi qua TCPShield bằng modern forwarding (`VELOCITY_SECRET`).
    - **Skin Restorer (`skinrestorer`)**: Đổi và hiển thị skin cho tài khoản không chính thức bằng lệnh `/skin <tên_hoặc_url>`.
    - **Ledger**: Ghi log & khôi phục (rollback) block/rương tương đương CoreProtect.
@@ -46,16 +45,14 @@ Người chơi (Client Fabric 26.4.1 dùng Modpack .mrpack / -mods.zip)
 
 ## 2. Thống kê Mod (Vanilla+ QoL chuyên sâu Inventory, Storage & Building)
 
-> Tất cả mod dưới đây đã được **xác thực trực tiếp qua Modrinth API cho Fabric `26.4.1`**. Vì bộ modpack có kèm các mod Storage/Building Vanilla+ (`toms-storage`, `easy-shulker-boxes`, `travelersbackpack`, `building-wands`, `trade-cycling`), cả 4 người chơi chỉ cần cài 1 lần file `.mrpack` hoặc `-mods.zip` do GitHub Actions xuất sẵn.
+> Tất cả mod dưới đây đã được **xác thực trực tiếp qua Modrinth API cho Fabric `26.4.1`**. Vì bộ modpack có kèm các mod Storage/Building Vanilla+ (`easy-shulker-boxes`, `travelersbackpack`, `building-wands`, `trade-cycling`), cả 4 người chơi chỉ cần cài 1 lần file `.mrpack` hoặc `-mods.zip` do GitHub Actions xuất sẵn.
 
 ### A. Nhóm Quản lý Inventory, Storage & Crafting
 | Mod (Modrinth Slug) | Chạy ở | Công dụng nổi bật |
 | :--- | :---: | :--- |
-| **`toms-storage`** | Server + Client | **Tom's Simple Storage**: Nối toàn bộ rương/thùng gỗ Vanilla thành **1 kho trung tâm có thanh tìm kiếm & Crafting Terminal**, giữ nguyên thẩm mỹ gỗ Vanilla. |
 | **`easy-shulker-boxes`** | Server + Client | Mở Shulker Box & Ender Chest trực tiếp ngay trong inventory bằng chuột phải, bỏ/lấy đồ nhanh mà không cần đặt ra đất. |
 | **`travelersbackpack`** | Server + Client | Balo đeo lưng mở rộng kho đồ di động khi đi khai thác & xây công trình lớn. |
 | **`inventory-profiles-next`** | Client | Tự động sắp xếp túi đồ/rương 1 chạm, **tự refill block/công cụ đang cầm khi xây nhà**, khóa cố định ô đồ. |
-| **`item-scroller`** | Client | Kéo thả, di chuyển và chế tạo hàng loạt cực nhanh (cùng tác giả với Litematica). |
 | **`inventory-sorting`** | Server + Client | Sắp xếp rương & túi đồ phía server bằng chuột giữa hoặc lệnh `/sort`. |
 | **`crafting-tweaks`** | Server + Client | Cân bằng đều nguyên liệu, xoay công thức, xóa nhanh bàn chế tạo chỉ bằng 1 nút bấm. |
 | **`shulkerboxtooltip`** | Server + Client | Soi toàn bộ vật phẩm bên trong Shulker Box / Ender Chest ngay trên tooltip. |

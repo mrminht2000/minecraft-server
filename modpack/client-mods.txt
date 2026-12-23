@@ -26,11 +26,9 @@ bridging-mod
 continuity
 
 # --- Inventory, Storage & Crafting Management ---
-toms-storage
 easy-shulker-boxes
 travelersbackpack
 inventory-profiles-next
-item-scroller
 inventory-sorting
 crafting-tweaks
 shulkerboxtooltip

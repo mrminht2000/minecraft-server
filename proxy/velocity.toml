@@ -8,7 +8,7 @@ bind = "0.0.0.0:25577"
 motd = "<aqua><bold>MC1</bold></aqua> <gray>|</gray> <white>Vanilla+ QoL</white> <dark_gray>(</dark_gray><green>26.4.1</green><dark_gray>)</dark_gray>"
 show-max-players = 8
 
-# Allow non-official/cracked clients (protected by EasyAuth + Whitelist on backend)
+# Allow non-official/cracked clients (protected by Whitelist + TCPShield on backend)
 online-mode = false
 force-key-authentication = false
 prevent-client-proxy-connections = false
