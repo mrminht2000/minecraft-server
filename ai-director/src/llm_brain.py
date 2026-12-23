@@ -570,6 +570,21 @@ class LLMBrain:
         except Exception:  # noqa: BLE001
             return None
 
+    @staticmethod
+    def _trim_speech(text: str, max_chars: int = 165) -> str:
+        clean = " ".join(text.split()).strip()
+        if len(clean) <= max_chars:
+            return clean
+        cut = clean[:max_chars]
+        for sep in (". ", "! ", "? "):
+            idx = cut.rfind(sep)
+            if idx >= max_chars // 2:
+                return cut[: idx + 1].strip()
+        sp = cut.rfind(" ")
+        if sp >= max_chars // 2:
+            return cut[:sp].rstrip(",;:") + "..."
+        return cut.rstrip(",;:") + "..."
+
     @classmethod
     def _parse_decision(cls, raw: str, fallback_speech: str, provider: str = "qwen4") -> NpcDecision:
         data = cls._extract_json_object(raw)
@@ -592,7 +607,7 @@ class LLMBrain:
             mem_tags = [str(t).strip().lower()[:24] for t in raw_tags if str(t).strip()][:5] if isinstance(raw_tags, list) else []
             pin_mem = bool(data.get("pin_memory", False))
             return NpcDecision(
-                speech=speech[:260],
+                speech=cls._trim_speech(speech, 165),
                 emotion=emotion,
                 tool=tool,
                 args=args,
@@ -606,7 +621,7 @@ class LLMBrain:
         cleaned = THINK_BLOCK_RE.sub("", raw).strip()
         plain = " ".join(cleaned.splitlines()).strip()
         return NpcDecision(
-            speech=(plain[:240] if plain else fallback_speech),
+            speech=(cls._trim_speech(plain, 160) if plain else fallback_speech),
             emotion="neutral",
             tool="none",
             args={},

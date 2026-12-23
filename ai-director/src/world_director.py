@@ -15,6 +15,7 @@ import hashlib
 import json
 import logging
 import math
+import os
 import random
 import re
 import time
@@ -22,6 +23,7 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any
 
+import httpx
 import yaml
 
 from .combat_harness import (
@@ -69,6 +71,14 @@ POS_RE = re.compile(r"\[\s*(-?\d+(?:\.\d+)?)d?,\s*(-?\d+(?:\.\d+)?)d?,\s*(-?\d+(
 DIM_RE = re.compile(r'"(minecraft:[a-z_]+)"')
 LIST_PLAYERS_RE = re.compile(r"online:\s*(.*)$")
 
+CONVERSATION_STYLE_RULE = (
+    "\n\nBREVITY & FANTASY VOICE (STRICT):\n"
+    "- Speak like a real character in live chat — NEVER write speeches, lists, or long explanations.\n"
+    "- Keep `speech` strictly 1 short sentence (or 2 very brief punchy phrases): ~8-22 words, MAX 130 characters.\n"
+    "- Stay vivid in Western Fantasy tone matching your personality (gruff, witty, solemn, sly, warm, or fierce).\n"
+    "- Answer directly; no filler greetings or repeating the player's question."
+)
+
 
 @dataclass
 class ActiveRoamingNpc:
@@ -97,6 +107,7 @@ class ActiveRoamingNpc:
     owner_player: str = ""
     companion_expires_at: float = 0.0
     warned_players: set[str] = field(default_factory=set)
+    skin_synced_players: set[str] = field(default_factory=set)
     combat_state: dict[str, Any] = field(default_factory=dict)
 
 
@@ -171,6 +182,8 @@ class WorldDirector:
         self.last_banter_at: float = 0.0
         self.chat_rate_limit: dict[str, float] = {}
         self._sit_cache: dict[str, tuple[float, str]] = {}
+        self._skin_cache: dict[str, tuple[float, dict[str, Any]]] = {}
+        self._mojang_uuid_cache: dict[str, str | None] = {}
         self._stop = asyncio.Event()
 
     def _load_yaml(self, filename: str) -> dict[str, Any]:
@@ -748,11 +761,13 @@ class WorldDirector:
         mc_name = self.god_cfg["mc_name"]
 
         if not self.god_active:
+            god_skin = str(self.god_cfg.get("skin_source", mc_name))
+            await self._preseed_skinrestorer_file(mc_name, god_skin)
             await self.rcon.command(
                 f"player {mc_name} spawn at {gx:.1f} {gy:.1f} {gz:.1f} facing 0 0 in {dim} in creative"
             )
             await asyncio.sleep(0.5)
-            await self._apply_fake_player_skin(mc_name, str(self.god_cfg.get("skin_source", mc_name)))
+            await self._apply_fake_player_skin(mc_name, god_skin)
             await self.rcon.command(f"effect give {mc_name} minecraft:glowing 300 0 true")
             await self.rcon.command(f"effect give {mc_name} minecraft:levitation 2 0 true")
             await self.rcon.command(
@@ -937,7 +952,7 @@ class WorldDirector:
         )
 
         decision = await self.brain.decide(
-            system_prompt=self.god_cfg["system_prompt"],
+            system_prompt=self.god_cfg["system_prompt"] + CONVERSATION_STYLE_RULE,
             history=history,
             user_context=user_ctx,
             fallback_speech=self.god_cfg["fallback_speech"],
@@ -1153,7 +1168,9 @@ class WorldDirector:
             cfg, gear, policy, adaptation_level=adapt_lvl, nemesis_rank=nem_rank, ascension_tier=ascension_tier
         )
 
-        # Step 3: Spawn Carpet Fake Player in Survival mode + Skin + Adaptive Loadout
+        # Step 3: Pre-seed SkinRestorer texture + Spawn Carpet Fake Player in Survival mode + Adaptive Loadout
+        skin_source = str(cfg.get("skin_source", mc_name))
+        await self._preseed_skinrestorer_file(mc_name, skin_source)
         await self.rcon.command(f"humanai detach {mc_name}")
         await self.rcon.command(f"player {mc_name} kill")
         await asyncio.sleep(0.15)
@@ -1162,7 +1179,6 @@ class WorldDirector:
         )
         await asyncio.sleep(0.9)
 
-        skin_source = str(cfg.get("skin_source", mc_name))
         await self._apply_fake_player_skin(mc_name, skin_source)
         await self._equip_roaming_fake_player(mc_name, eq, hotbar, scaled_stats)
 
@@ -1626,7 +1642,7 @@ class WorldDirector:
             f"{player} says: {message}"
         )
         decision = await self.brain.decide(
-            system_prompt=cfg["system_prompt"],
+            system_prompt=cfg["system_prompt"] + CONVERSATION_STYLE_RULE,
             history=history,
             user_context=user_ctx,
             fallback_speech=cfg["fallback_speech"],
@@ -1796,7 +1812,7 @@ class WorldDirector:
             sell_s = _item_snbt(t["sell_item"], max(1, min(64, int(t["sell_count"]))))
             max_uses = int(t.get("max_uses", 999))
             recipes.append(
-                f"{{buy:{buy_s},sell:{sell_s},maxUses:{max_uses},uses:0,xp:2,priceMultiplier:0.0f}}"
+                f"{{buy:{buy_s},sell:{sell_s},maxUses:{max_uses},uses:0,xp:0,rewardExp:0b,priceMultiplier:0.0f}}"
             )
         return "[" + ",".join(recipes) + "]"
 
@@ -1965,7 +1981,11 @@ class WorldDirector:
             trades.append(dict(mythic_offer, max_uses=1))
 
         recipes = self._build_villager_recipes_nbt(trades)
-        await self.rcon.command(f"data merge entity @e[tag=mc1_role_{npc_id},limit=1] {{Offers:{{Recipes:{recipes}}}}}")
+        vtype = cfg.get("villager_type", "minecraft:plains")
+        await self.rcon.command(
+            f'data merge entity @e[tag=mc1_role_{npc_id},limit=1] '
+            f'{{Xp:999,VillagerData:{{level:5,profession:"{cfg["profession"]}",type:"{vtype}"}},Offers:{{Recipes:{recipes}}}}}'
+        )
 
     async def _query_daytime(self) -> int:
         """Query Minecraft world time of day (0-23999; 0-12500=day, 12500-23500=dusk/night)."""
@@ -2011,7 +2031,7 @@ class WorldDirector:
 
         await self.rcon.command(f"kill @e[tag={tag}]")
         nbt = (
-            f'{{CustomName:{name_snbt},CustomNameVisible:1b,PersistenceRequired:1b,'
+            f'{{CustomName:{name_snbt},CustomNameVisible:1b,PersistenceRequired:1b,Xp:999,'
             f'VillagerData:{{level:5,profession:"{cfg["profession"]}",type:"{vtype}"}},'
             f'Offers:{{Recipes:{recipes}}},Tags:["mc1_npc","mc1_role","{tag}"]}}'
         )
@@ -2153,7 +2173,7 @@ class WorldDirector:
 
             await self.rcon.command(f"kill @e[tag={tag}]")
             nbt = (
-                f'{{CustomName:{name_snbt},CustomNameVisible:1b,PersistenceRequired:1b,'
+                f'{{CustomName:{name_snbt},CustomNameVisible:1b,PersistenceRequired:1b,Xp:999,'
                 f'VillagerData:{{level:5,profession:"{cfg["profession"]}",type:"{cfg.get("villager_type", "minecraft:plains")}"}},'
                 f'Offers:{{Recipes:{recipes}}},Tags:["mc1_npc","mc1_role","{tag}"]}}'
             )
@@ -2260,7 +2280,7 @@ class WorldDirector:
         )
 
         decision = await self.brain.decide(
-            system_prompt=cfg["system_prompt"],
+            system_prompt=cfg["system_prompt"] + CONVERSATION_STYLE_RULE,
             history=history,
             user_context=user_ctx,
             fallback_speech=cfg["fallback_speech"],
@@ -2621,19 +2641,105 @@ class WorldDirector:
         extra_txt = (" • " + " • ".join(notes)) if notes else ""
         return True, f"Received {chosen['label']}{extra_txt} • +{'2' if is_mythic_req else '1'} Reputation"
 
-    async def _apply_fake_player_skin(self, mc_name: str, skin_source: str) -> None:
-        """Wait until Carpet's async Fake Player actually finishes logging in, then force
-        SkinRestorer to clear + apply + broadcast the Mojang skin to all online players!
+    @staticmethod
+    def _offline_uuid_str(name: str) -> str:
+        raw = bytearray(hashlib.md5(("OfflinePlayer:" + name).encode("utf-8")).digest())
+        raw[6] = (raw[6] & 0x0F) | 0x30
+        raw[8] = (raw[8] & 0x3F) | 0x80
+        return str(uuid.UUID(bytes=bytes(raw)))
+
+    async def _fetch_mojang_skin_entry(self, skin_source: str) -> dict[str, Any] | None:
+        key = skin_source.lower()
+        now = time.time()
+        cached = self._skin_cache.get(key)
+        if cached and (now - cached[0]) < 86400.0:
+            return cached[1]
+        try:
+            async with httpx.AsyncClient(timeout=6.0) as client:
+                r1 = await client.get(f"https://api.mojang.com/users/profiles/minecraft/{skin_source}")
+                if r1.status_code != 200:
+                    return None
+                uid_hex = str(r1.json().get("id", "")).strip()
+                if not uid_hex:
+                    return None
+                r2 = await client.get(
+                    f"https://sessionserver.mojang.com/session/minecraft/profile/{uid_hex}?unsigned=false"
+                )
+                if r2.status_code != 200:
+                    return None
+                props = r2.json().get("properties") or []
+                tex = next((p for p in props if p.get("name") == "textures" and p.get("value")), None)
+                if not tex:
+                    return None
+                entry = {
+                    "provider": "mojang",
+                    "argument": skin_source,
+                    "value": {
+                        "name": "textures",
+                        "value": tex["value"],
+                        "signature": tex.get("signature", ""),
+                    },
+                    "version": 1,
+                }
+                self._skin_cache[key] = (now, entry)
+                return entry
+        except Exception as exc:  # noqa: BLE001
+            log.debug("_fetch_mojang_skin_entry(%s) note: %s", skin_source, exc)
+            return None
+
+    async def _lookup_mojang_uuid(self, mc_name: str) -> str | None:
+        key = mc_name.lower()
+        if key in self._mojang_uuid_cache:
+            return self._mojang_uuid_cache[key]
+        try:
+            async with httpx.AsyncClient(timeout=5.0) as client:
+                r = await client.get(f"https://api.mojang.com/users/profiles/minecraft/{mc_name}")
+                if r.status_code == 200:
+                    uid_hex = str(r.json().get("id", "")).strip()
+                    if len(uid_hex) == 32:
+                        val = str(uuid.UUID(hex=uid_hex))
+                        self._mojang_uuid_cache[key] = val
+                        return val
+        except Exception:  # noqa: BLE001
+            pass
+        self._mojang_uuid_cache[key] = None
+        return None
+
+    async def _preseed_skinrestorer_file(self, mc_name: str, skin_source: str) -> None:
+        """Write signed Mojang skin JSON into `/mc-data/world/skinrestorer/<uuid>.json` BEFORE
+        Carpet spawns the Fake Player so every client receives the real skin on tick 0!
         """
         try:
-            # Carpet `player <name> spawn` fetches profile asynchronously (~0.5-2.0s)
+            entry = await self._fetch_mojang_skin_entry(skin_source)
+            if not entry:
+                return
+            skin_dir = self.settings.mc_data_dir / "world" / "skinrestorer"
+            skin_dir.mkdir(parents=True, exist_ok=True)
+            uuids = {self._offline_uuid_str(mc_name)}
+            mojang_uid = await self._lookup_mojang_uuid(mc_name)
+            if mojang_uid:
+                uuids.add(mojang_uid)
+            payload = json.dumps(entry, indent=2)
+            for u in uuids:
+                p = skin_dir / f"{u}.json"
+                p.write_text(payload, encoding="utf-8")
+                try:
+                    os.chmod(p, 0o666)
+                except OSError:
+                    pass
+        except Exception as exc:  # noqa: BLE001
+            log.debug("_preseed_skinrestorer_file(%s) note: %s", mc_name, exc)
+
+    async def _apply_fake_player_skin(self, mc_name: str, skin_source: str) -> None:
+        """Wait until Carpet's async Fake Player finishes logging in, then broadcast Mojang skin
+        WITHOUT calling `skin clear` (which previously wiped the skin back to Steve!).
+        """
+        try:
             for _ in range(10):
                 pos_chk = await self.rcon.command(f"data get entity {mc_name} Pos")
                 if POS_RE.search(pos_chk):
                     break
                 await asyncio.sleep(0.35)
-            await self.rcon.command(f"skin clear {mc_name}")
-            await asyncio.sleep(0.75)
             await self.rcon.command(f"skin set mojang {skin_source} {mc_name}")
         except Exception as exc:  # noqa: BLE001
             log.debug("_apply_fake_player_skin note for %s: %s", mc_name, exc)
@@ -2743,6 +2849,10 @@ class WorldDirector:
                         if pdim != active.dimension:
                             continue
                         d = self._dist((px, py, pz), epos)
+                        if active.is_fake_player and d <= 48.0 and p not in active.skin_synced_players:
+                            active.skin_synced_players.add(p)
+                            src_skin = str(cfg.get("skin_source", active.mc_name))
+                            await self.rcon.command(f"skin set mojang {src_skin} {active.mc_name}")
                         if d <= 20.0 and p not in active.warned_players:
                             active.warned_players.add(p)
                             active.last_interaction = now
