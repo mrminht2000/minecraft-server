@@ -78,7 +78,7 @@ class _KeyAccount:
         self.cooldown_until: float = 0.0
         self.calls: int = 0
         self.client: AsyncOpenAI | None = (
-            AsyncOpenAI(base_url=base_url, api_key=key, timeout=timeout_sec)
+            AsyncOpenAI(base_url=base_url, api_key=key, timeout=timeout_sec, max_retries=0)
             if api_style == "openai"
             else None
         )
@@ -272,12 +272,13 @@ class _ProviderSlot:
             "model": self.model,
             "messages": messages,
         }
-        # OpenAI o-series reasoning models (`o1`, `o3`, `o4-mini`) use `max_completion_tokens` & omit temperature
+        # Reasoning models (Qwen4 thinking, o4-mini, Gemini Pro) need headroom for chain-of-thought before JSON
+        eff_max_tokens = max(max_tokens, 1200) if self.is_reasoning_model else max_tokens
         is_o_series = bool(re.match(r"^o[134](-|$)", self.model.lower()))
         if is_o_series:
-            kwargs["max_completion_tokens"] = max(max_tokens, 600)
+            kwargs["max_completion_tokens"] = eff_max_tokens
         else:
-            kwargs["max_tokens"] = max_tokens
+            kwargs["max_tokens"] = eff_max_tokens
             kwargs["temperature"] = temperature
 
         if self.response_format == "json_schema" and json_schema is not None and not is_o_series:
