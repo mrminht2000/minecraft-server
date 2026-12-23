@@ -217,7 +217,8 @@ services:
       # [Integrated 9Router Gateway] (https://github.com/decolua/9router)
       # Connects automatically to the `ninerouter` container on mc-net!
       NINEROUTER_BASE_URL: "${NINEROUTER_BASE_URL:-http://ninerouter:20128/v1}"
-      NINEROUTER_API_KEY: "${NINEROUTER_API_KEY:-sk-9router-internal}"
+      NINEROUTER_API_KEY: "${NINEROUTER_API_KEY:-}"
+      NINEROUTER_API_KEY_FILE: "/data/ai-director/ninerouter.key"
       NINEROUTER_CHAT_MODEL: "${NINEROUTER_CHAT_MODEL:-combo-chat}"
       NINEROUTER_REASONING_MODEL: "${NINEROUTER_REASONING_MODEL:-combo-reasoning}"
       # [Claude] Native Anthropic API or OpenAI-compatible proxy (supports comma-separated multi-account keys)

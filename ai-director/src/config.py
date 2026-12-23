@@ -34,6 +34,19 @@ def _env_float(name: str, default: float) -> float:
         return default
 
 
+def _load_secret_or_file(env_name: str, file_path: str) -> str:
+    val = os.environ.get(env_name, "").strip()
+    if val and val != "sk-9router-internal":
+        return val
+    try:
+        p = Path(file_path)
+        if p.is_file():
+            return p.read_text(encoding="utf-8").strip()
+    except OSError:
+        pass
+    return ""
+
+
 @dataclass(frozen=True)
 class Settings:
     # Master switch
@@ -87,9 +100,12 @@ class Settings:
     mllm_max_tokens: int = _env_int("MLLM_MAX_TOKENS", 220)
     mllm_temperature: float = _env_float("MLLM_TEMPERATURE", 0.72)
 
-    # [Optional External 9Router Gateway] (https://github.com/decolua/9router)
-    ninerouter_base_url: str = os.environ.get("NINEROUTER_BASE_URL", "")
-    ninerouter_api_key: str = os.environ.get("NINEROUTER_API_KEY", "")
+    # [Optional External / Integrated 9Router Gateway] (https://github.com/decolua/9router)
+    ninerouter_base_url: str = os.environ.get("NINEROUTER_BASE_URL", "http://ninerouter:20128/v1")
+    ninerouter_api_key: str = _load_secret_or_file(
+        "NINEROUTER_API_KEY",
+        os.environ.get("NINEROUTER_API_KEY_FILE", "/data/ai-director/ninerouter.key"),
+    )
     ninerouter_chat_model: str = os.environ.get("NINEROUTER_CHAT_MODEL", "combo-chat")
     ninerouter_reasoning_model: str = os.environ.get("NINEROUTER_REASONING_MODEL", "combo-reasoning")
 
