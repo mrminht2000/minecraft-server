@@ -27,9 +27,13 @@ log = logging.getLogger("mc1.combat")
 ITEM_MAX_DURABILITY: dict[str, int] = {
     "minecraft:stone_sword": 131,
     "minecraft:iron_sword": 250,
+    "minecraft:iron_axe": 250,
     "minecraft:diamond_sword": 1561,
+    "minecraft:diamond_axe": 1561,
+    "minecraft:netherite_sword": 2031,
     "minecraft:golden_axe": 32,
     "minecraft:bow": 384,
+    "minecraft:crossbow": 465,
     "minecraft:leather_helmet": 55,
     "minecraft:leather_chestplate": 80,
     "minecraft:leather_leggings": 75,
@@ -100,30 +104,62 @@ def roll_randomized_gear(spec: dict[str, Any]) -> tuple[str, str]:
     return item_str, label
 
 
-def roll_loot_drops(cfg: dict[str, Any], anti_farm_multiplier: float = 1.0) -> list[tuple[str, int, str]]:
+RARE_MISC_ITEMS: set[str] = {
+    "minecraft:ancient_debris",
+    "minecraft:netherite_scrap",
+    "minecraft:heavy_core",
+    "minecraft:netherite_upgrade_smithing_template",
+    "minecraft:enchanted_golden_apple",
+    "minecraft:golden_apple",
+    "minecraft:shulker_shell",
+    "minecraft:dragon_breath",
+    "minecraft:blaze_rod",
+    "minecraft:wither_skeleton_skull",
+    "minecraft:end_crystal",
+    "minecraft:totem_of_undying",
+    "minecraft:ominous_trial_key",
+}
+
+
+def _is_rare_misc(item_id: str) -> bool:
+    return (item_id in RARE_MISC_ITEMS) or item_id.endswith("_armor_trim_smithing_template")
+
+
+def roll_loot_drops(
+    cfg: dict[str, Any],
+    anti_farm_multiplier: float = 1.0,
+    *,
+    basic_only: bool = False,
+) -> list[tuple[str, int, str]]:
     """Roll rare gear & modest currency drops for a defeated NPC.
 
-    Returns list of (mc_item_spec, count, readable_label).
+    When `basic_only=True` (player dealt majority damage, but killing blow was fall/mob/lava/env),
+    ALL rare equipment (`gear_drops`) and high-tier rare items (`RARE_MISC_ITEMS`) are suppressed!
     """
     drops: list[tuple[str, int, str]] = []
 
-    # Rare equipment rolls (at most 1 gear piece per kill to prevent gear farming!)
-    gear_pool = list(cfg.get("gear_drops", []))
-    random.shuffle(gear_pool)
-    for g in gear_pool:
-        chance = float(g.get("chance", 0.12)) * anti_farm_multiplier
-        if random.random() <= chance:
-            item_str, label = roll_randomized_gear(g)
-            drops.append((item_str, 1, label))
-            break  # Cap at 1 equipment drop per kill!
+    if not basic_only:
+        # Rare equipment rolls (at most 1 gear piece per kill to prevent gear farming!)
+        gear_pool = list(cfg.get("gear_drops", []))
+        random.shuffle(gear_pool)
+        for g in gear_pool:
+            chance = float(g.get("chance", 0.12)) * anti_farm_multiplier
+            if random.random() <= chance:
+                item_str, label = roll_randomized_gear(g)
+                drops.append((item_str, 1, label))
+                break  # Cap at 1 equipment drop per kill!
 
-    # Modest consumables / coin rolls
+    # Modest consumables / coin rolls (filtered in basic_only mode)
     for c in cfg.get("misc_drops", []):
+        item = str(c.get("item", ""))
+        if basic_only and _is_rare_misc(item):
+            continue
         chance = float(c.get("chance", 0.5)) * anti_farm_multiplier
         if random.random() <= chance:
             cnt = random.randint(int(c.get("min_count", 1)), int(c.get("max_count", 2)))
+            if basic_only:
+                cnt = max(1, cnt // 2)
             if cnt > 0:
-                item = c["item"]
                 drops.append((item, cnt, f"{cnt}x {item.split(':')[-1].replace('_', ' ')}"))
 
     return drops
@@ -532,40 +568,42 @@ async def trigger_merchant_retaliation(
         await rcon.command('item replace entity @e[tag=mc1_guard] armor.head with minecraft:iron_helmet')
         await rcon.command('item replace entity @e[tag=mc1_guard] armor.chest with minecraft:chainmail_chestplate')
 
-    # Heal the assaulted Guild NPC back up so they survive & keep their post
+    # Heal the assaulted Guild NPC (both human-skinned Fake Player and hidden Villager)
+    mc_name = str(cfg.get("mc_name", npc_id.capitalize()))
+    await rcon.command(f"effect give {mc_name} minecraft:instant_health 1 6 true")
+    await rcon.command(f"effect give {mc_name} minecraft:resistance 15 3 true")
     await rcon.command(f"effect give @e[tag=mc1_role_{npc_id},limit=1] minecraft:instant_health 1 6 true")
-    await rcon.command(f"effect give @e[tag=mc1_role_{npc_id},limit=1] minecraft:resistance 15 3 true")
 
 
 async def grant_ascension_rewards(rcon: AsyncRconClient, player: str, tier: int) -> str:
-    """Award 100% Vanilla Endgame prestige rewards for clearing an Ascension Trial (I..V)."""
+    """Award balanced 100% Vanilla Endgame prestige rewards for clearing an Ascension Trial (I..V)."""
     reward_bundles: dict[int, list[tuple[str, int, str]]] = {
         1: [
             ("minecraft:spire_armor_trim_smithing_template", 1, "Spire Armor Trim"),
-            ("minecraft:golden_apple", 2, "2x Golden Apple"),
-            ("minecraft:emerald", 8, "8x Emerald"),
+            ("minecraft:golden_apple", 1, "Golden Apple"),
+            ("minecraft:emerald", 6, "6x Emerald"),
         ],
         2: [
             ("minecraft:tide_armor_trim_smithing_template", 1, "Tide Armor Trim"),
-            ("minecraft:shulker_shell", 2, "2x Shulker Shell"),
-            ("minecraft:emerald", 12, "12x Emerald"),
+            ("minecraft:shulker_shell", 1, "Shulker Shell"),
+            ("minecraft:emerald", 8, "8x Emerald"),
         ],
         3: [
             ("minecraft:ward_armor_trim_smithing_template", 1, "Ward Armor Trim"),
-            ("minecraft:netherite_upgrade_smithing_template", 1, "Netherite Upgrade Template"),
             ("minecraft:ominous_trial_key", 1, "Ominous Trial Key"),
+            ("minecraft:diamond", 2, "2x Diamond"),
         ],
         4: [
             ("minecraft:silence_armor_trim_smithing_template", 1, "Silence Armor Trim"),
-            ("minecraft:enchanted_golden_apple", 1, "Enchanted Golden Apple"),
-            ("minecraft:shulker_shell", 2, "2x Shulker Shell"),
             ("minecraft:netherite_upgrade_smithing_template", 1, "Netherite Upgrade Template"),
+            ("minecraft:shulker_shell", 1, "Shulker Shell"),
+            ("minecraft:golden_apple", 2, "2x Golden Apple"),
         ],
         5: [
             ("minecraft:heavy_core", 1, "Heavy Core"),
             ("minecraft:silence_armor_trim_smithing_template", 1, "Silence Armor Trim"),
-            ("minecraft:enchanted_golden_apple", 2, "2x Enchanted Golden Apple"),
-            ("minecraft:netherite_ingot", 1, "Netherite Ingot"),
+            ("minecraft:enchanted_golden_apple", 1, "Enchanted Golden Apple"),
+            ("minecraft:netherite_scrap", 2, "2x Netherite Scrap"),
         ],
     }
     chosen = reward_bundles.get(max(1, min(5, tier)), reward_bundles[1])
@@ -574,7 +612,7 @@ async def grant_ascension_rewards(rcon: AsyncRconClient, player: str, tier: int)
         await rcon.command(f"give {player} {item_spec} {cnt}")
         labels.append(label)
 
-    # Tier V Mythic Commemorative Lore Trophy (standard Vanilla diamond sword w/ signed name & lore)
+    # Tier V Mythic Commemorative Lore Trophy (standard Vanilla weapon w/ signed name & lore)
     if tier >= 5:
         relic_name = snbt_text(f"Crownbreaker of {player}", "gold", bold=True)
         relic_lore = snbt_text("Forged for conquering Valoria Ascension Trial V", "aqua", bold=False)
@@ -593,16 +631,96 @@ async def grant_ascension_rewards(rcon: AsyncRconClient, player: str, tier: int)
     return ", ".join(labels)
 
 
-async def grant_nemesis_revenge_bonus(rcon: AsyncRconClient, player: str, rank: int) -> str:
-    """Extra Vanilla Endgame trophy when a player finally slays a promoted Nemesis."""
-    if rank >= 3:
+async def grant_nemesis_revenge_bonus(
+    rcon: AsyncRconClient,
+    player: str,
+    rank: int,
+    npc_name: str = "Nemesis",
+) -> str:
+    """Balanced, exciting Vanilla trophies & signature Nemesis Relics for slaying a promoted Nemesis (Rank 1..4+)."""
+    labels: list[str] = []
+
+    def _named_gear(item_id: str, title: str, color: str, enchants: dict[str, int], dur_pct: float) -> str:
+        max_d = ITEM_MAX_DURABILITY.get(item_id, 400)
+        dmg = max(1, min(max_d - 1, int(max_d * (1.0 - dur_pct))))
+        cname = snbt_text(title, color, bold=True)
+        lore = snbt_text(f"Claimed from {npc_name} (Nemesis Rank {rank})", "gray", bold=False)
+        ench_s = ",".join(f'"{k}":{v}' for k, v in enchants.items())
+        return (
+            f'{item_id}[minecraft:custom_name={cname},minecraft:lore=[{lore}],'
+            f'minecraft:damage={dmg},minecraft:enchantments={{{ench_s}}}]'
+        )
+
+    if rank >= 4:
+        trim = random.choice(["minecraft:silence_armor_trim_smithing_template", "minecraft:vex_armor_trim_smithing_template"])
         await rcon.command(f"give {player} minecraft:enchanted_golden_apple 1")
         await rcon.command(f"give {player} minecraft:netherite_upgrade_smithing_template 1")
-        return "Enchanted Golden Apple + Netherite Upgrade Template"
-    if rank == 2:
-        await rcon.command(f"give {player} minecraft:ward_armor_trim_smithing_template 1")
+        await rcon.command(f"give {player} {trim} 1")
+        labels.extend(["Enchanted Golden Apple", "Netherite Upgrade Template", trim.split(":")[1].replace("_smithing_template", "").replace("_", " ").title()])
+        if random.random() <= 0.12:
+            await rcon.command(f"give {player} minecraft:heavy_core 1")
+            labels.append("Heavy Core")
+        elif random.random() <= 0.75:
+            relic_roll = random.choice([
+                (_named_gear("minecraft:diamond_sword", "Oathbreaker's Edge", "gold", {"minecraft:sharpness": 4, "minecraft:unbreaking": 3, "minecraft:looting": 2}, random.uniform(0.45, 0.70)), "Oathbreaker's Edge (Diamond Sword)"),
+                (_named_gear("minecraft:bow", "Starfire Longbow", "gold", {"minecraft:power": 4, "minecraft:flame": 1, "minecraft:unbreaking": 3}, random.uniform(0.45, 0.70)), "Starfire Longbow"),
+                (_named_gear("minecraft:diamond_chestplate", "Immortal Bulwark", "aqua", {"minecraft:protection": 4, "minecraft:unbreaking": 3}, random.uniform(0.45, 0.70)), "Immortal Bulwark (Diamond Chestplate)"),
+                ("minecraft:totem_of_undying", "Totem of Undying"),
+            ])
+            await rcon.command(f"give {player} {relic_roll[0]} 1")
+            labels.append(relic_roll[1])
+        return " + ".join(labels)
+
+    if rank == 3:
+        trim = random.choice(["minecraft:ward_armor_trim_smithing_template", "minecraft:spire_armor_trim_smithing_template"])
         await rcon.command(f"give {player} minecraft:golden_apple 2")
-        return "Ward Armor Trim + 2x Golden Apple"
-    await rcon.command(f"give {player} minecraft:golden_apple 2")
-    await rcon.command(f"give {player} minecraft:emerald 6")
-    return "2x Golden Apple + 6x Emerald"
+        await rcon.command(f"give {player} minecraft:ominous_trial_key 1")
+        await rcon.command(f"give {player} {trim} 1")
+        labels.extend(["2x Golden Apple", "Ominous Trial Key", trim.split(":")[1].replace("_smithing_template", "").replace("_", " ").title()])
+        if random.random() <= 0.55:
+            choice = random.choice(["axe", "xbow", "chest", "breeze"])
+            if choice == "axe":
+                spec = _named_gear("minecraft:diamond_axe", "Shieldbreaker", "red", {"minecraft:sharpness": 3, "minecraft:efficiency": 3, "minecraft:unbreaking": 2}, random.uniform(0.40, 0.65))
+                await rcon.command(f"give {player} {spec} 1")
+                labels.append("Shieldbreaker (Diamond Axe)")
+            elif choice == "xbow":
+                spec = _named_gear("minecraft:crossbow", "Duskrepeater", "light_purple", {"minecraft:quick_charge": 2, "minecraft:piercing": 3, "minecraft:unbreaking": 2}, random.uniform(0.40, 0.65))
+                await rcon.command(f"give {player} {spec} 1")
+                labels.append("Duskrepeater (Crossbow)")
+            elif choice == "chest":
+                spec = _named_gear("minecraft:diamond_chestplate", "Warlord's Aegis", "aqua", {"minecraft:protection": 3, "minecraft:thorns": 1, "minecraft:unbreaking": 2}, random.uniform(0.40, 0.65))
+                await rcon.command(f"give {player} {spec} 1")
+                labels.append("Warlord's Aegis (Diamond Chestplate)")
+            else:
+                await rcon.command(f"give {player} minecraft:wind_charge 12")
+                await rcon.command(f"give {player} minecraft:breeze_rod 2")
+                labels.append("12x Wind Charge + 2x Breeze Rod")
+        return " + ".join(labels)
+
+    if rank == 2:
+        trim = random.choice(["minecraft:sentry_armor_trim_smithing_template", "minecraft:dune_armor_trim_smithing_template", "minecraft:wild_armor_trim_smithing_template"])
+        await rcon.command(f"give {player} minecraft:golden_apple 1")
+        await rcon.command(f"give {player} minecraft:emerald 6")
+        await rcon.command(f"give {player} {trim} 1")
+        labels.extend(["Golden Apple", "6x Emerald", trim.split(":")[1].replace("_smithing_template", "").replace("_", " ").title()])
+        if random.random() <= 0.40:
+            relic = random.choice([
+                (_named_gear("minecraft:diamond_sword", "Vengeance Blade", "yellow", {"minecraft:sharpness": 3, "minecraft:unbreaking": 2}, random.uniform(0.35, 0.60)), "Vengeance Blade (Diamond Sword)"),
+                (_named_gear("minecraft:bow", "Grudgehunter Bow", "yellow", {"minecraft:power": 3, "minecraft:unbreaking": 2}, random.uniform(0.35, 0.60)), "Grudgehunter Bow"),
+                (_named_gear("minecraft:diamond_boots", "Rival's Striders", "aqua", {"minecraft:protection": 3, "minecraft:feather_falling": 3}, random.uniform(0.35, 0.60)), "Rival's Striders (Diamond Boots)"),
+            ])
+            await rcon.command(f"give {player} {relic[0]} 1")
+            labels.append(relic[1])
+        return " + ".join(labels)
+
+    await rcon.command(f"give {player} minecraft:golden_apple 1")
+    await rcon.command(f"give {player} minecraft:emerald 4")
+    labels.extend(["Golden Apple", "4x Emerald"])
+    if random.random() <= 0.25:
+        relic = random.choice([
+            (_named_gear("minecraft:iron_sword", "Rival's Fang", "white", {"minecraft:sharpness": 2, "minecraft:unbreaking": 2}, random.uniform(0.35, 0.60)), "Rival's Fang (Iron Sword)"),
+            (_named_gear("minecraft:bow", "Bloodied Recurve", "white", {"minecraft:power": 2, "minecraft:unbreaking": 2}, random.uniform(0.35, 0.60)), "Bloodied Recurve (Bow)"),
+        ])
+        await rcon.command(f"give {player} {relic[0]} 1")
+        labels.append(relic[1])
+    return " + ".join(labels)

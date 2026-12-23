@@ -533,14 +533,21 @@ class WorldDirector:
             return
 
         if ev.kind == "npc_killed":
-            bot_name = ev.text
+            raw_parts = ev.text.split("|", 1)
+            bot_name = raw_parts[0]
+            loot_mode = raw_parts[1] if len(raw_parts) > 1 else "FULL"
             active = self._find_active_roaming_by_bot(bot_name)
             if active:
                 self.active_roaming.pop(active.npc_id, None)
                 # Give players a full peaceful breather before the next Roaming NPC spawns!
                 self.last_roaming_spawn = time.time()
-                killer = ev.player if (ev.player and ev.player not in {"unknown", "mob"}) else None
-                await self._drop_roaming_loot(active, killer)
+                killer = ev.player if (ev.player and ev.player not in {"unknown", "mob", "env"}) else None
+                if loot_mode == "NONE":
+                    log.info("Roaming NPC %s died without majority player damage (MODE=NONE -> no loot).", bot_name)
+                    if active.npc_id in {"kaelen", "ignis", "malrec"}:
+                        await self.rcon.command(f"kill @e[tag=mc1_{active.npc_id}_minion]")
+                    return
+                await self._drop_roaming_loot(active, killer, basic_only=(loot_mode == "BASIC_ONLY"))
             return
 
         if ev.kind == "match_report":
@@ -1766,25 +1773,27 @@ class WorldDirector:
             return f'{{id:"{item_id}",count:{count},components:{comp_snbt}}}'
         return f'{{id:"{spec}",count:{count}}}'
 
-    async def _drop_roaming_loot(self, active: ActiveRoamingNpc, killer: str | None) -> None:
+    async def _drop_roaming_loot(
+        self, active: ActiveRoamingNpc, killer: str | None, *, basic_only: bool = False
+    ) -> None:
         cfg = self.roaming_cfgs[active.npc_id]
 
         # Anti-farm diminishing returns: repeated kills within 20 minutes halve rare gear drop odds
         anti_farm_mult = 1.0
-        if killer:
+        if killer and not basic_only:
             farm_key = f"farm_loot:{killer.lower()}"
             ok, _ = await self.memory.check_cooldown(farm_key)
             if not ok:
                 anti_farm_mult = 0.5
             await self.memory.set_cooldown(farm_key, 1200)
 
-        drops = roll_loot_drops(cfg, anti_farm_multiplier=anti_farm_mult)
+        drops = roll_loot_drops(cfg, anti_farm_multiplier=anti_farm_mult, basic_only=basic_only)
         dropped_labels: list[str] = []
         for item_spec, count, label in drops:
-            if killer:
+            if killer and not basic_only:
                 await self.rcon.command(f"give {killer} {item_spec} {count}")
             else:
-                # Died to mob / fall / environment -> drop physical loot entities right at death spot!
+                # Non-direct finishing blow (fall/lava/mob) -> drop basic scraps physically on ground!
                 item_snbt = self._item_spec_to_snbt(item_spec, max(1, min(64, int(count))))
                 await self.rcon.command(
                     f"execute in {active.dimension} run summon minecraft:item "
@@ -1792,9 +1801,15 @@ class WorldDirector:
                 )
             dropped_labels.append(label)
 
-        if not killer and dropped_labels:
+        if basic_only and killer:
+            await self.rcon.system_notice(
+                killer,
+                f"{cfg['display_name']} fell to environment/mobs — only basic scraps dropped (finish NPCs directly with your own weapon to claim gear & rare relics!).",
+                "yellow",
+            )
+        elif not killer and dropped_labels:
             log.info(
-                "Dropped physical spoils for %s at (%.1f, %.1f, %.1f, %s): %s",
+                "Dropped basic spoils for %s at (%.1f, %.1f, %.1f, %s): %s",
                 cfg["display_name"], active.x, active.y, active.z, active.dimension, ", ".join(dropped_labels),
             )
 
@@ -1818,13 +1833,13 @@ class WorldDirector:
         elif active.npc_id == "malrec":
             await self.rcon.command("kill @e[tag=mc1_malrec_minion]")
 
-        # Check Nemesis Revenge victory!
-        if killer and active.is_bandit:
+        # Check Nemesis Revenge victory (ONLY on legitimate direct FULL kills!)
+        if killer and active.is_bandit and not basic_only:
             cleared_nem = await self.memory.clear_nemesis(active.npc_id, killer)
             if cleared_nem:
                 nrank = int(cleared_nem["rank"])
-                bonus_text = await grant_nemesis_revenge_bonus(self.rcon, killer, nrank)
-                rep_nem = 10 * nrank
+                bonus_text = await grant_nemesis_revenge_bonus(self.rcon, killer, nrank, cfg["display_name"])
+                rep_nem = 6 * nrank
                 await self.memory.adjust_reputation(killer, rep_nem)
                 await self.memory.log_world_event(
                     "nemesis_vanquished",
@@ -3203,12 +3218,8 @@ class WorldDirector:
                 for npc_id, active in list(self.active_roaming.items()):
                     epos = await self.get_roaming_pos(active)
                     if epos is None:
-                        nearest_player, nearest_dist = self._nearest_player_in_dim((active.x, active.y, active.z), active.dimension)
                         self.active_roaming.pop(npc_id, None)
-                        if nearest_player and nearest_dist <= 28.0:
-                            await self._drop_roaming_loot(active, nearest_player)
-                        else:
-                            log.info("Roaming NPC %s despawned naturally.", npc_id)
+                        log.info("Roaming NPC %s despawned or vanished (no loot).", npc_id)
                         continue
 
                     active.x, active.y, active.z = epos

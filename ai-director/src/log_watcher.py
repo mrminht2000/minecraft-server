@@ -102,10 +102,10 @@ class MinecraftLogWatcher:
                 bot_name, attacker, old_stance = m_prov.group(1), m_prov.group(2), m_prov.group(3)
                 await self.on_event(LogEvent("npc_provoked", attacker, f"{bot_name}|{old_stance}"))
                 return
-            m_kill = re.match(r"^KILLED\s+([A-Za-z0-9_]+)\s+BY\s+([A-Za-z0-9_]+)$", payload)
+            m_kill = re.match(r"^KILLED\s+([A-Za-z0-9_]+)\s+BY\s+([A-Za-z0-9_]+)(?:\s+MODE\s+(FULL|BASIC_ONLY|NONE))?$", payload)
             if m_kill:
-                bot_name, killer = m_kill.group(1), m_kill.group(2)
-                await self.on_event(LogEvent("npc_killed", killer, bot_name))
+                bot_name, killer, mode = m_kill.group(1), m_kill.group(2), (m_kill.group(3) or "FULL")
+                await self.on_event(LogEvent("npc_killed", killer, f"{bot_name}|{mode}"))
                 return
             m_vic = re.match(r"^NPC_VICTORY\s+([A-Za-z0-9_]+)\s+OVER\s+([A-Za-z0-9_]+)$", payload)
             if m_vic:

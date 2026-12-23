@@ -766,18 +766,39 @@ public final class HumanAiManager {
         if (state != null) {
             String killer = "unknown";
             Entity src = source.getEntity();
-            double directPlayerDmg = state.telemetry.playerMeleeDmg + state.telemetry.playerRangedDmg;
-            if (src instanceof ServerPlayer kp && !isFakeOrManagedPlayer(kp)) {
-                killer = kp.getScoreboardName();
-            } else if (directPlayerDmg > 1.0 && state.targetName != null && !state.targetName.isBlank()) {
-                killer = state.targetName;
-            } else if (src instanceof LivingEntity) {
-                // Pure mob/environment kill with zero player combat -> anti-cheese (no rare gear farm!)
-                killer = "mob";
+            boolean directPlayerKill = (src instanceof ServerPlayer kp && !isFakeOrManagedPlayer(kp));
+            double playerDmg = state.telemetry.playerMeleeDmg + state.telemetry.playerRangedDmg;
+            double otherDmg = state.telemetry.playerOtherDmg;
+            // Include the lethal hit itself (ALLOW_DEATH fires before AFTER_DAMAGE)
+            double lethal = Math.max(0.0, damageAmount);
+            if (directPlayerKill) {
+                playerDmg += lethal;
+                killer = ((ServerPlayer) src).getScoreboardName();
+            } else {
+                otherDmg += lethal;
+                if (state.targetName != null && !state.targetName.isBlank()) {
+                    killer = state.targetName;
+                } else {
+                    killer = "env";
+                }
+            }
+            double totalDmg = playerDmg + otherDmg;
+            double playerRatio = (totalDmg > 0.01) ? (playerDmg / totalDmg) : 0.0;
+
+            String lootMode;
+            if (!directPlayerKill && playerRatio <= 0.50) {
+                // Died to fall/mob/other NPC/environment without player dealing majority damage -> NO drops
+                lootMode = "NONE";
+            } else if (!directPlayerKill || playerRatio <= 0.50) {
+                // Player dealt majority damage, OR last-hit after environment did majority -> BASIC scraps ONLY
+                lootMode = "BASIC_ONLY";
+            } else {
+                // Legitimate player victory (direct kill + majority damage) -> FULL loot & Nemesis rewards
+                lootMode = "FULL";
             }
 
             int unusedGapples = HumanAiController.countHotbarItem(dying, Items.GOLDEN_APPLE);
-            if (!state.telemetry.reportSent && !killer.equals("unknown")) {
+            if (!state.telemetry.reportSent && !killer.equals("unknown") && !killer.equals("env")) {
                 state.telemetry.reportSent = true;
                 String json = state.telemetry.toJson(
                         state.botName, killer, false, serverTick, unusedGapples, state.policy.adaptationLevel
@@ -791,7 +812,7 @@ public final class HumanAiManager {
                 spi.getActionPack().stopAll();
             }
 
-            LOGGER.info("[MC1-HUMAN-AI] KILLED {} BY {}", state.botName, killer);
+            LOGGER.info("[MC1-HUMAN-AI] KILLED {} BY {} MODE {}", state.botName, killer, lootMode);
             return true;
         }
 

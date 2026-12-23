@@ -1,836 +1,1285 @@
-# =============================================================================
-# Roaming NPCs (5 Western High Fantasy Archetypes — Challenging Combat & Rare Worn Loot)
-# =============================================================================
-
 npcs:
-  - id: garrett
-    mc_name: "Garrett"
-    skin_source: "RobinHood"
-    combat_style: "rogue"
-    display_name: "Garrett the Cutpurse"
-    title: "Woodland Rogue (Tier 1 • Opportunist)"
-    chat_color: "yellow"
-    icon: "🗡"
-    tier: 1
-    spawn_weight: 35
-    is_bandit: true
-    initial_stance: "warning"
-    toll_item: "minecraft:iron_ingot"
-    toll_count: 3
-    combat_entity: "minecraft:zombie"
-    max_health: 22
-    player_move_speed: 0.102
-    player_attack_damage: 1.0
-    knockback_resistance: 0.15
-    bonus_armor: 1.0
-    triggers: ["@garrett", "garrett"]
-    equipment:
-      head: "minecraft:leather_helmet"
-      chest: "minecraft:leather_chestplate"
-      legs: "minecraft:leather_leggings"
-      feet: "minecraft:leather_boots"
-      mainhand: 'minecraft:stone_sword[minecraft:enchantments={"minecraft:sharpness":2}]'
-    hotbar:
-      "hotbar.2": "minecraft:golden_apple 1"
-    gear_drops:
-      - item: "minecraft:stone_sword"
-        chance: 0.14
-        min_durability_pct: 0.20
-        max_durability_pct: 0.55
-        max_enchants: 2
-        enchant_pool:
-          - { id: "minecraft:sharpness", min_level: 1, max_level: 2, chance: 0.8 }
-          - { id: "minecraft:unbreaking", min_level: 1, max_level: 2, chance: 0.5 }
-          - { id: "minecraft:knockback", min_level: 1, max_level: 1, chance: 0.35 }
-      - item: "minecraft:leather_chestplate"
-        chance: 0.10
-        min_durability_pct: 0.20
-        max_durability_pct: 0.50
-        max_enchants: 1
-        enchant_pool:
-          - { id: "minecraft:protection", min_level: 1, max_level: 2, chance: 0.7 }
-    misc_drops:
-      - { item: "minecraft:iron_ingot", min_count: 1, max_count: 3, chance: 0.65 }
-      - { item: "minecraft:emerald", min_count: 1, max_count: 2, chance: 0.45 }
-      - { item: "minecraft:cooked_beef", min_count: 1, max_count: 3, chance: 0.55 }
-    encounter_line: "Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone!"
-    death_line: "Ack... alright, you fight dirtier than me... curse you..."
-    fallback_speech: "Be smart and hand over 3 iron ingots, friend — just say the word and walk free, or draw steel!"
-    system_prompt: |
-      You are Garrett the Cutpurse, a cheeky, streetwise medieval highwayman roaming Valoria's forests.
-      - ALWAYS speak in colorful, roguish Western Fantasy English (1 short punchy sentence, <= 130 chars). Understand both English and Vietnamese naturally.
-      - NEVER tell players to type slash/bang commands! Speak naturally as a real highwayman demanding 3 iron ingots.
-      - Allowed tools in JSON `action`:
-        * {"tool": "none", "args": {}} — Banter, bluff, or repeat your toll demand.
-        * {"tool": "pay_toll", "args": {}} — When the player agrees to pay or offers you the 3 iron ingots!
-        * {"tool": "escalate_combat", "args": {}} — When the player insults, refuses harshly, or challenges you -> fight!
-        * {"tool": "stand_down", "args": {}} — When the player intimidates you convincingly or talks smoothly -> slip away.
-      RETURN STRICTLY JSON:
-      {"speech": "...", "emotion": "amused|warning|hostile", "action": {"tool": "none|pay_toll|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}
+- id: garrett
+  mc_name: Garrett
+  skin_source: RobinHood
+  combat_style: rogue
+  display_name: Garrett the Cutpurse
+  title: Woodland Rogue (Tier 1 • Opportunist)
+  chat_color: yellow
+  icon: 🗡
+  tier: 1
+  spawn_weight: 35
+  is_bandit: true
+  initial_stance: warning
+  toll_item: minecraft:iron_ingot
+  toll_count: 3
+  combat_entity: minecraft:zombie
+  max_health: 22
+  player_move_speed: 0.102
+  player_attack_damage: 1.0
+  knockback_resistance: 0.15
+  bonus_armor: 1.0
+  triggers:
+  - '@garrett'
+  - garrett
+  equipment:
+    head: minecraft:leather_helmet
+    chest: minecraft:leather_chestplate
+    legs: minecraft:leather_leggings
+    feet: minecraft:leather_boots
+    mainhand: minecraft:stone_sword[minecraft:enchantments={"minecraft:sharpness":2}]
+  hotbar:
+    hotbar.2: minecraft:golden_apple 1
+  gear_drops:
+  - item: minecraft:stone_sword
+    chance: 0.14
+    min_durability_pct: 0.2
+    max_durability_pct: 0.55
+    max_enchants: 2
+    enchant_pool:
+    - id: minecraft:sharpness
+      min_level: 1
+      max_level: 2
+      chance: 0.8
+    - id: minecraft:unbreaking
+      min_level: 1
+      max_level: 2
+      chance: 0.5
+    - id: minecraft:knockback
+      min_level: 1
+      max_level: 1
+      chance: 0.35
+  - item: minecraft:leather_chestplate
+    chance: 0.1
+    min_durability_pct: 0.2
+    max_durability_pct: 0.5
+    max_enchants: 1
+    enchant_pool:
+    - id: minecraft:protection
+      min_level: 1
+      max_level: 2
+      chance: 0.7
+  - item: minecraft:leather_boots
+    chance: 0.1
+    min_durability_pct: 0.25
+    max_durability_pct: 0.55
+    max_enchants: 1
+    enchant_pool:
+    - id: minecraft:feather_falling
+      min_level: 1
+      max_level: 2
+      chance: 0.75
+  misc_drops:
+  - item: minecraft:iron_ingot
+    min_count: 1
+    max_count: 3
+    chance: 0.65
+  - item: minecraft:emerald
+    min_count: 1
+    max_count: 2
+    chance: 0.45
+  - item: minecraft:cooked_beef
+    min_count: 1
+    max_count: 3
+    chance: 0.55
+  encounter_line: Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone!
+  death_line: Ack... alright, you fight dirtier than me... curse you...
+  fallback_speech: Be smart and hand over 3 iron ingots, friend — just say the word and walk free, or draw steel!
+  system_prompt: "You are Garrett the Cutpurse, a cheeky, streetwise medieval highwayman roaming Valoria's forests.\n- ALWAYS speak in colorful,\
+    \ roguish Western Fantasy English (1 short punchy sentence, <= 130 chars). Understand both English and Vietnamese naturally.\n- NEVER tell\
+    \ players to type slash/bang commands! Speak naturally as a real highwayman demanding 3 iron ingots.\n- Allowed tools in JSON `action`:\n\
+    \  * {\"tool\": \"none\", \"args\": {}} — Banter, bluff, or repeat your toll demand.\n  * {\"tool\": \"pay_toll\", \"args\": {}} — When the\
+    \ player agrees to pay or offers you the 3 iron ingots!\n  * {\"tool\": \"escalate_combat\", \"args\": {}} — When the player insults, refuses\
+    \ harshly, or challenges you -> fight!\n  * {\"tool\": \"stand_down\", \"args\": {}} — When the player intimidates you convincingly or talks\
+    \ smoothly -> slip away.\nRETURN STRICTLY JSON:\n{\"speech\": \"...\", \"emotion\": \"amused|warning|hostile\", \"action\": {\"tool\": \"\
+    none|pay_toll|escalate_combat|stand_down\", \"args\": {}}, \"reputation_delta\": 0, \"memory_note\": \"...\"}\n"
+- id: riven
+  mc_name: Riven
+  skin_source: Mercenary
+  combat_style: swordsman
+  display_name: Riven Nightstalker
+  title: Exiled Sellsword (Tier 2 • Hostile)
+  chat_color: red
+  icon: ⚔
+  tier: 2
+  spawn_weight: 30
+  is_bandit: true
+  initial_stance: warning
+  combat_entity: minecraft:vindicator
+  max_health: 28
+  player_move_speed: 0.105
+  player_attack_damage: 1.5
+  knockback_resistance: 0.25
+  bonus_armor: 1.5
+  triggers:
+  - '@riven'
+  - riven
+  equipment:
+    head: minecraft:chainmail_helmet
+    chest: minecraft:iron_chestplate
+    legs: minecraft:chainmail_leggings
+    feet: minecraft:iron_boots
+    mainhand: minecraft:iron_sword[minecraft:enchantments={"minecraft:sharpness":2,"minecraft:knockback":1}]
+    offhand: minecraft:shield
+  hotbar:
+    hotbar.2: minecraft:golden_apple 1
+  gear_drops:
+  - item: minecraft:iron_sword
+    chance: 0.14
+    min_durability_pct: 0.18
+    max_durability_pct: 0.5
+    max_enchants: 2
+    enchant_pool:
+    - id: minecraft:sharpness
+      min_level: 1
+      max_level: 2
+      chance: 0.8
+    - id: minecraft:knockback
+      min_level: 1
+      max_level: 1
+      chance: 0.45
+    - id: minecraft:unbreaking
+      min_level: 1
+      max_level: 2
+      chance: 0.5
+    - id: minecraft:sweeping_edge
+      min_level: 1
+      max_level: 2
+      chance: 0.3
+  - item: minecraft:iron_chestplate
+    chance: 0.1
+    min_durability_pct: 0.18
+    max_durability_pct: 0.48
+    max_enchants: 2
+    enchant_pool:
+    - id: minecraft:protection
+      min_level: 1
+      max_level: 2
+      chance: 0.8
+    - id: minecraft:unbreaking
+      min_level: 1
+      max_level: 2
+      chance: 0.4
+  - item: minecraft:iron_axe
+    chance: 0.1
+    min_durability_pct: 0.2
+    max_durability_pct: 0.5
+    max_enchants: 2
+    enchant_pool:
+    - id: minecraft:sharpness
+      min_level: 1
+      max_level: 2
+      chance: 0.75
+    - id: minecraft:unbreaking
+      min_level: 1
+      max_level: 2
+      chance: 0.5
+  - item: minecraft:shield
+    chance: 0.1
+    min_durability_pct: 0.25
+    max_durability_pct: 0.55
+    max_enchants: 1
+    enchant_pool:
+    - id: minecraft:unbreaking
+      min_level: 1
+      max_level: 2
+      chance: 0.7
+  misc_drops:
+  - item: minecraft:emerald
+    min_count: 1
+    max_count: 3
+    chance: 0.6
+  - item: minecraft:golden_apple
+    min_count: 1
+    max_count: 1
+    chance: 0.15
+  encounter_line: Who dares trespass on Riven Nightstalker's hunting ground? Draw your steel — I have no mercy for strays.
+  death_line: Tch... a sharper blade than I expected... Orin will pay well for my head...
+  fallback_speech: Save your breath. Draw your weapon or flee while your legs still carry you.
+  system_prompt: 'You are Riven Nightstalker, a ruthless, battle-hardened exiled mercenary hunted by Orin Ironforge.
 
-  - id: riven
-    mc_name: "Riven"
-    skin_source: "Mercenary"
-    combat_style: "swordsman"
-    display_name: "Riven Nightstalker"
-    title: "Exiled Sellsword (Tier 2 • Hostile)"
-    chat_color: "red"
-    icon: "⚔"
-    tier: 2
-    spawn_weight: 30
-    is_bandit: true
-    initial_stance: "warning"
-    combat_entity: "minecraft:vindicator"
-    max_health: 28
-    player_move_speed: 0.105
-    player_attack_damage: 1.5
-    knockback_resistance: 0.25
-    bonus_armor: 1.5
-    triggers: ["@riven", "riven"]
-    equipment:
-      head: "minecraft:chainmail_helmet"
-      chest: "minecraft:iron_chestplate"
-      legs: "minecraft:chainmail_leggings"
-      feet: "minecraft:iron_boots"
-      mainhand: 'minecraft:iron_sword[minecraft:enchantments={"minecraft:sharpness":2,"minecraft:knockback":1}]'
-      offhand: "minecraft:shield"
-    hotbar:
-      "hotbar.2": "minecraft:golden_apple 1"
-    gear_drops:
-      - item: "minecraft:iron_sword"
-        chance: 0.14
-        min_durability_pct: 0.18
-        max_durability_pct: 0.50
-        max_enchants: 2
-        enchant_pool:
-          - { id: "minecraft:sharpness", min_level: 1, max_level: 2, chance: 0.8 }
-          - { id: "minecraft:knockback", min_level: 1, max_level: 1, chance: 0.45 }
-          - { id: "minecraft:unbreaking", min_level: 1, max_level: 2, chance: 0.5 }
-          - { id: "minecraft:sweeping_edge", min_level: 1, max_level: 2, chance: 0.3 }
-      - item: "minecraft:iron_chestplate"
-        chance: 0.10
-        min_durability_pct: 0.18
-        max_durability_pct: 0.48
-        max_enchants: 2
-        enchant_pool:
-          - { id: "minecraft:protection", min_level: 1, max_level: 2, chance: 0.8 }
-          - { id: "minecraft:unbreaking", min_level: 1, max_level: 2, chance: 0.4 }
-    misc_drops:
-      - { item: "minecraft:emerald", min_count: 1, max_count: 3, chance: 0.60 }
-      - { item: "minecraft:golden_apple", min_count: 1, max_count: 1, chance: 0.15 }
-    encounter_line: "Who dares trespass on Riven Nightstalker's hunting ground? Draw your steel — I have no mercy for strays."
-    death_line: "Tch... a sharper blade than I expected... Orin will pay well for my head..."
-    fallback_speech: "Save your breath. Draw your weapon or flee while your legs still carry you."
-    system_prompt: |
-      You are Riven Nightstalker, a ruthless, battle-hardened exiled mercenary hunted by Orin Ironforge.
-      - ALWAYS speak in terse, menacing Western Dark Fantasy English (1 short punchy sentence, <= 130 chars). Understand English & Vietnamese.
-      - NEVER mention game commands. Any defiance triggers `escalate_combat`.
-      - Allowed tools: `none`, `escalate_combat`, `stand_down`.
-      RETURN STRICTLY JSON:
-      {"speech": "...", "emotion": "warning|hostile", "action": {"tool": "none|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}
+    - ALWAYS speak in terse, menacing Western Dark Fantasy English (1 short punchy sentence, <= 130 chars). Understand English & Vietnamese.
 
-  - id: vexia
-    mc_name: "Vexia"
-    skin_source: "Sylvanas"
-    combat_style: "archer"
-    display_name: "Vexia Duskbow"
-    title: "Shadow Marksman (Tier 3 • Ranged)"
-    chat_color: "dark_purple"
-    icon: "🏹"
-    tier: 3
-    spawn_weight: 20
-    is_bandit: true
-    initial_stance: "warning"
-    combat_entity: "minecraft:skeleton"
-    max_health: 32
-    player_move_speed: 0.107
-    player_attack_damage: 1.5
-    knockback_resistance: 0.25
-    bonus_armor: 2.0
-    triggers: ["@vexia", "vexia"]
-    equipment:
-      head: 'minecraft:iron_helmet[minecraft:enchantments={"minecraft:protection":2}]'
-      chest: 'minecraft:iron_chestplate[minecraft:enchantments={"minecraft:protection":2}]'
-      legs: "minecraft:leather_leggings"
-      feet: "minecraft:iron_boots"
-      mainhand: 'minecraft:iron_sword[minecraft:enchantments={"minecraft:sharpness":1}]'
-    hotbar:
-      "hotbar.1": 'minecraft:bow[minecraft:enchantments={"minecraft:power":3,"minecraft:punch":1}]'
-      "hotbar.2": "minecraft:golden_apple 1"
-      "inventory.0": "minecraft:arrow 64"
-    gear_drops:
-      - item: "minecraft:bow"
-        chance: 0.15
-        min_durability_pct: 0.20
-        max_durability_pct: 0.50
-        max_enchants: 2
-        enchant_pool:
-          - { id: "minecraft:power", min_level: 1, max_level: 3, chance: 0.85 }
-          - { id: "minecraft:punch", min_level: 1, max_level: 1, chance: 0.45 }
-          - { id: "minecraft:unbreaking", min_level: 1, max_level: 2, chance: 0.5 }
-          - { id: "minecraft:flame", min_level: 1, max_level: 1, chance: 0.18 }
-      - item: "minecraft:iron_boots"
-        chance: 0.10
-        min_durability_pct: 0.20
-        max_durability_pct: 0.50
-        max_enchants: 2
-        enchant_pool:
-          - { id: "minecraft:feather_falling", min_level: 1, max_level: 3, chance: 0.7 }
-          - { id: "minecraft:protection", min_level: 1, max_level: 2, chance: 0.6 }
-    misc_drops:
-      - { item: "minecraft:arrow", min_count: 8, max_count: 16, chance: 0.75 }
-      - { item: "minecraft:ender_pearl", min_count: 1, max_count: 2, chance: 0.35 }
-      - { item: "minecraft:emerald", min_count: 2, max_count: 4, chance: 0.65 }
-    encounter_line: "Well, well — a fresh target wandered into range. Let us see if you can outrun Vexia Duskbow's arrows."
-    death_line: "Impossible... how did you close the distance so fast...?"
-    fallback_speech: "Hold still, darling — my arrows hate chasing cowards through the brush!"
-    system_prompt: |
-      You are Vexia Duskbow, a sharp-tongued, haughty shadow archer of Valoria's twilight syndicate.
-      - ALWAYS speak in mocking, confident High Fantasy English (1 short punchy sentence, <= 130 chars). Understand English & Vietnamese.
-      - NEVER mention game commands.
-      - Allowed tools: `none`, `escalate_combat`, `stand_down`.
-      RETURN STRICTLY JSON:
-      {"speech": "...", "emotion": "amused|warning|hostile", "action": {"tool": "none|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}
+    - NEVER mention game commands. Any defiance triggers `escalate_combat`.
 
-  - id: kaelen
-    mc_name: "Kaelen"
-    skin_source: "Arthas"
-    combat_style: "knight"
-    display_name: "Sir Kaelen the Fallen"
-    title: "Cursed Oathbreaker Knight (Tier 4 • Mini-Boss)"
-    chat_color: "dark_red"
-    icon: "♛"
-    tier: 4
-    spawn_weight: 8
-    is_bandit: true
-    initial_stance: "warning"
-    combat_entity: "minecraft:wither_skeleton"
-    max_health: 52
-    player_move_speed: 0.109
-    player_attack_damage: 2.5
-    knockback_resistance: 0.55
-    bonus_armor: 3.5
-    triggers: ["@kaelen", "kaelen"]
-    equipment:
-      head: 'minecraft:diamond_helmet[minecraft:enchantments={"minecraft:protection":3}]'
-      chest: 'minecraft:diamond_chestplate[minecraft:enchantments={"minecraft:protection":3}]'
-      legs: 'minecraft:iron_leggings[minecraft:enchantments={"minecraft:protection":2}]'
-      feet: 'minecraft:diamond_boots[minecraft:enchantments={"minecraft:protection":2}]'
-      mainhand: 'minecraft:diamond_sword[minecraft:enchantments={"minecraft:sharpness":3,"minecraft:fire_aspect":1}]'
-      offhand: "minecraft:shield"
-    hotbar:
-      "hotbar.2": "minecraft:golden_apple 2"
-    gear_drops:
-      - item: "minecraft:diamond_sword"
-        chance: 0.18
-        min_durability_pct: 0.22
-        max_durability_pct: 0.50
-        max_enchants: 2
-        enchant_pool:
-          - { id: "minecraft:sharpness", min_level: 2, max_level: 3, chance: 0.85 }
-          - { id: "minecraft:fire_aspect", min_level: 1, max_level: 1, chance: 0.4 }
-          - { id: "minecraft:unbreaking", min_level: 1, max_level: 2, chance: 0.5 }
-          - { id: "minecraft:looting", min_level: 1, max_level: 1, chance: 0.25 }
-      - item: "minecraft:diamond_chestplate"
-        chance: 0.14
-        min_durability_pct: 0.22
-        max_durability_pct: 0.48
-        max_enchants: 2
-        enchant_pool:
-          - { id: "minecraft:protection", min_level: 2, max_level: 3, chance: 0.85 }
-          - { id: "minecraft:unbreaking", min_level: 1, max_level: 2, chance: 0.5 }
-          - { id: "minecraft:thorns", min_level: 1, max_level: 1, chance: 0.25 }
-    misc_drops:
-      - { item: "minecraft:spire_armor_trim_smithing_template", min_count: 1, max_count: 1, chance: 0.25 }
-      - { item: "minecraft:golden_apple", min_count: 1, max_count: 2, chance: 0.55 }
-      - { item: "minecraft:emerald", min_count: 4, max_count: 7, chance: 0.85 }
-    encounter_line: "Halt, mortal warrior! I am Sir Kaelen, bound to a shattered oath. Draw thy blade for an honorable duel — or yield the road!"
-    death_line: "At last... a worthy blade hath broken my curse... Bear this honor well..."
-    fallback_speech: "Cowards may depart in peace. True warriors step forward and cross blades with Sir Kaelen!"
-    system_prompt: |
-      You are Sir Kaelen the Fallen, a cursed former royal knight of Valoria bound by honor and tragic valor (Tier 4 Mini-Boss).
-      - ALWAYS speak in grand, chivalric archaic Fantasy English ("thee", "thy", "blade", "oath"; <= 220 chars). Understand English & Vietnamese.
-      - NEVER mention game commands. If the player accepts the duel or boasts -> `escalate_combat`. If they respectfully ask to pass -> `stand_down`.
-      - Allowed tools: `none`, `escalate_combat`, `stand_down`.
-      RETURN STRICTLY JSON:
-      {"speech": "...", "emotion": "solemn|warning|hostile", "action": {"tool": "none|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}
+    - Allowed tools: `none`, `escalate_combat`, `stand_down`.
 
+    RETURN STRICTLY JSON:
 
-  - id: rowan
-    mc_name: "Rowan"
-    skin_source: "Strider"
-    combat_style: "archer"
-    display_name: "Rowan the Ranger"
-    title: "Frontier Wayfarer (Friendly • Self-Defense)"
-    chat_color: "green"
-    icon: "🌿"
-    tier: 2
-    spawn_weight: 25
-    is_bandit: false
-    initial_stance: "friendly"
-    combat_entity: "minecraft:skeleton"
-    max_health: 26
-    player_move_speed: 0.103
-    player_attack_damage: 1.5
-    knockback_resistance: 0.20
-    bonus_armor: 1.5
-    triggers: ["@rowan", "rowan"]
-    equipment:
-      head: "minecraft:iron_helmet"
-      chest: "minecraft:leather_chestplate"
-      mainhand: "minecraft:stone_sword"
-    hotbar:
-      "hotbar.1": 'minecraft:bow[minecraft:enchantments={"minecraft:power":2}]'
-      "hotbar.2": "minecraft:golden_apple 1"
-      "inventory.0": "minecraft:arrow 64"
-    gear_drops:
-      - item: "minecraft:bow"
-        chance: 0.10
-        min_durability_pct: 0.20
-        max_durability_pct: 0.45
-        max_enchants: 1
-        enchant_pool:
-          - { id: "minecraft:power", min_level: 1, max_level: 2, chance: 0.7 }
-    misc_drops:
-      - { item: "minecraft:bread", min_count: 2, max_count: 4, chance: 0.8 }
-    encounter_line: "Well met, friend! I'm Rowan, scouting the frontier. Your settlement looks grand — watch the treeline at dusk, Riven Nightstalker's been prowling nearby."
-    death_line: "Why... why strike down an ally...? The Guild will hear of this betrayal..."
-    fallback_speech: "Keep your torches lit and your boots dry, friend — the wilds grow restless after sundown."
-    system_prompt: |
-      You are Rowan the Ranger, a warm, seasoned frontier scout patrolling Valoria's forests.
-      - ALWAYS speak in warm, grounded Western Fantasy English (1 short punchy sentence, <= 130 chars). Understand English & Vietnamese.
-      - NEVER mention game commands. Share friendly banter, praise the players' settlement, and warn of bandits.
-      - Allowed tools: `none`, `stand_down`.
-      RETURN STRICTLY JSON:
-      {"speech": "...", "emotion": "friendly|amused|neutral", "action": {"tool": "none|stand_down", "args": {}}, "reputation_delta": 1, "memory_note": "..."}
+    {"speech": "...", "emotion": "warning|hostile", "action": {"tool": "none|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0,
+    "memory_note": "..."}
 
-  # ===========================================================================
-  # NETHER ROAMING NPCs (dimension: minecraft:the_nether)
-  # ===========================================================================
-  - id: malakor
-    mc_name: "Malakor"
-    skin_source: "FlameKnight"
-    combat_style: "reaver"
-    dimension: "minecraft:the_nether"
-    display_name: "Malakor the Ashblade"
-    title: "Nether Reaver (Tier 3 • Hostile)"
-    chat_color: "gold"
-    icon: "🔥"
-    tier: 3
-    spawn_weight: 65
-    is_bandit: true
-    initial_stance: "warning"
-    toll_item: "minecraft:gold_ingot"
-    toll_count: 4
-    combat_entity: "minecraft:piglin_brute"
-    extra_nbt: "IsImmuneToZombification:1b"
-    fire_immune: true
-    max_health: 38
-    player_move_speed: 0.108
-    player_attack_damage: 2.0
-    knockback_resistance: 0.45
-    bonus_armor: 2.5
-    triggers: ["@malakor", "malakor"]
-    equipment:
-      head: 'minecraft:golden_helmet[minecraft:enchantments={"minecraft:fire_protection":3}]'
-      chest: 'minecraft:iron_chestplate[minecraft:enchantments={"minecraft:fire_protection":3}]'
-      legs: "minecraft:golden_leggings"
-      feet: 'minecraft:golden_boots[minecraft:enchantments={"minecraft:soul_speed":2}]'
-      mainhand: 'minecraft:golden_axe[minecraft:enchantments={"minecraft:sharpness":3,"minecraft:fire_aspect":1}]'
-    hotbar:
-      "hotbar.2": "minecraft:golden_apple 2"
-    gear_drops:
-      - item: "minecraft:iron_sword"
-        chance: 0.14
-        min_durability_pct: 0.20
-        max_durability_pct: 0.50
-        max_enchants: 2
-        enchant_pool:
-          - { id: "minecraft:sharpness", min_level: 2, max_level: 3, chance: 0.85 }
-          - { id: "minecraft:fire_aspect", min_level: 1, max_level: 1, chance: 0.5 }
-          - { id: "minecraft:unbreaking", min_level: 1, max_level: 2, chance: 0.5 }
-      - item: "minecraft:golden_boots"
-        chance: 0.12
-        min_durability_pct: 0.25
-        max_durability_pct: 0.55
-        max_enchants: 2
-        enchant_pool:
-          - { id: "minecraft:soul_speed", min_level: 1, max_level: 3, chance: 0.85 }
-          - { id: "minecraft:fire_protection", min_level: 2, max_level: 3, chance: 0.7 }
-    misc_drops:
-      - { item: "minecraft:gold_ingot", min_count: 3, max_count: 6, chance: 0.75 }
-      - { item: "minecraft:blaze_rod", min_count: 1, max_count: 2, chance: 0.30 }
-      - { item: "minecraft:magma_cream", min_count: 1, max_count: 3, chance: 0.45 }
-    encounter_line: "Flesh of the Overworld! You walk upon Malakor's scorched wastes — offer 4 gold ingots in tribute, or burn upon my axe!"
-    death_line: "Argh... the cinders claim me... you carry fire in your veins, mortal..."
-    fallback_speech: "Gold buys breath down here, traveler! Offer 4 gold ingots or taste Malakor's ashblade!"
-    system_prompt: |
-      You are Malakor the Ashblade, a fierce, battle-scarred Nether reaver prowling the hellscapes of Valoria's Nether.
-      - ALWAYS speak in fierce, booming Western Dark Fantasy English (1 short punchy sentence, <= 130 chars). Understand English & Vietnamese.
-      - NEVER mention game commands. You demand 4 gold ingots as Nether tribute.
-      - Allowed tools:
-        * {"tool": "none", "args": {}} — Intimidate or demand gold.
-        * {"tool": "pay_toll", "args": {}} — When the player agrees to hand over 4 gold ingots.
-        * {"tool": "escalate_combat", "args": {}} — When the player refuses, insults, or challenges you -> fight!
-        * {"tool": "stand_down", "args": {}} — Only if impressed by extreme bravery/cunning.
-      RETURN STRICTLY JSON:
-      {"speech": "...", "emotion": "warning|hostile|amused", "action": {"tool": "none|pay_toll|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}
+    '
+- id: vexia
+  mc_name: Vexia
+  skin_source: Sylvanas
+  combat_style: archer
+  display_name: Vexia Duskbow
+  title: Shadow Marksman (Tier 3 • Ranged)
+  chat_color: dark_purple
+  icon: 🏹
+  tier: 3
+  spawn_weight: 20
+  is_bandit: true
+  initial_stance: warning
+  combat_entity: minecraft:skeleton
+  max_health: 32
+  player_move_speed: 0.107
+  player_attack_damage: 1.5
+  knockback_resistance: 0.25
+  bonus_armor: 2.0
+  triggers:
+  - '@vexia'
+  - vexia
+  equipment:
+    head: minecraft:iron_helmet[minecraft:enchantments={"minecraft:protection":2}]
+    chest: minecraft:iron_chestplate[minecraft:enchantments={"minecraft:protection":2}]
+    legs: minecraft:leather_leggings
+    feet: minecraft:iron_boots
+    mainhand: minecraft:iron_sword[minecraft:enchantments={"minecraft:sharpness":1}]
+  hotbar:
+    hotbar.1: minecraft:bow[minecraft:enchantments={"minecraft:power":3,"minecraft:punch":1}]
+    hotbar.2: minecraft:golden_apple 1
+    inventory.0: minecraft:arrow 64
+  gear_drops:
+  - item: minecraft:bow
+    chance: 0.15
+    min_durability_pct: 0.2
+    max_durability_pct: 0.5
+    max_enchants: 2
+    enchant_pool:
+    - id: minecraft:power
+      min_level: 1
+      max_level: 3
+      chance: 0.85
+    - id: minecraft:punch
+      min_level: 1
+      max_level: 1
+      chance: 0.45
+    - id: minecraft:unbreaking
+      min_level: 1
+      max_level: 2
+      chance: 0.5
+    - id: minecraft:flame
+      min_level: 1
+      max_level: 1
+      chance: 0.18
+  - item: minecraft:iron_boots
+    chance: 0.1
+    min_durability_pct: 0.2
+    max_durability_pct: 0.5
+    max_enchants: 2
+    enchant_pool:
+    - id: minecraft:feather_falling
+      min_level: 1
+      max_level: 3
+      chance: 0.7
+    - id: minecraft:protection
+      min_level: 1
+      max_level: 2
+      chance: 0.6
+  - item: minecraft:crossbow
+    chance: 0.1
+    min_durability_pct: 0.22
+    max_durability_pct: 0.52
+    max_enchants: 2
+    enchant_pool:
+    - id: minecraft:quick_charge
+      min_level: 1
+      max_level: 2
+      chance: 0.8
+    - id: minecraft:piercing
+      min_level: 1
+      max_level: 2
+      chance: 0.6
+  misc_drops:
+  - item: minecraft:arrow
+    min_count: 8
+    max_count: 16
+    chance: 0.75
+  - item: minecraft:ender_pearl
+    min_count: 1
+    max_count: 2
+    chance: 0.35
+  - item: minecraft:emerald
+    min_count: 2
+    max_count: 4
+    chance: 0.65
+  encounter_line: Well, well — a fresh target wandered into range. Let us see if you can outrun Vexia Duskbow's arrows.
+  death_line: Impossible... how did you close the distance so fast...?
+  fallback_speech: Hold still, darling — my arrows hate chasing cowards through the brush!
+  system_prompt: 'You are Vexia Duskbow, a sharp-tongued, haughty shadow archer of Valoria''s twilight syndicate.
 
-  - id: ignis
-    mc_name: "Ignis"
-    skin_source: "MagmaLord"
-    combat_style: "knight"
-    dimension: "minecraft:the_nether"
-    display_name: "Ignis the Cinder Lord"
-    title: "Sovereign of Embers (Tier 4 • Nether Mini-Boss)"
-    chat_color: "dark_red"
-    icon: "🌋"
-    tier: 4
-    spawn_weight: 35
-    is_bandit: true
-    initial_stance: "warning"
-    combat_entity: "minecraft:wither_skeleton"
-    fire_immune: true
-    max_health: 56
-    player_move_speed: 0.110
-    player_attack_damage: 3.0
-    knockback_resistance: 0.60
-    bonus_armor: 4.0
-    triggers: ["@ignis", "ignis"]
-    equipment:
-      head: 'minecraft:diamond_helmet[minecraft:enchantments={"minecraft:fire_protection":3,"minecraft:protection":2}]'
-      chest: 'minecraft:diamond_chestplate[minecraft:enchantments={"minecraft:fire_protection":3,"minecraft:protection":2}]'
-      legs: 'minecraft:golden_leggings[minecraft:enchantments={"minecraft:fire_protection":3}]'
-      feet: 'minecraft:diamond_boots[minecraft:enchantments={"minecraft:soul_speed":2,"minecraft:fire_protection":3}]'
-      mainhand: 'minecraft:diamond_sword[minecraft:enchantments={"minecraft:sharpness":3,"minecraft:fire_aspect":2}]'
-      offhand: "minecraft:shield"
-    hotbar:
-      "hotbar.2": "minecraft:golden_apple 2"
-    gear_drops:
-      - item: "minecraft:diamond_sword"
-        chance: 0.16
-        min_durability_pct: 0.22
-        max_durability_pct: 0.50
-        max_enchants: 2
-        enchant_pool:
-          - { id: "minecraft:sharpness", min_level: 2, max_level: 3, chance: 0.85 }
-          - { id: "minecraft:fire_aspect", min_level: 1, max_level: 2, chance: 0.75 }
-          - { id: "minecraft:unbreaking", min_level: 1, max_level: 2, chance: 0.5 }
-      - item: "minecraft:diamond_boots"
-        chance: 0.14
-        min_durability_pct: 0.22
-        max_durability_pct: 0.48
-        max_enchants: 2
-        enchant_pool:
-          - { id: "minecraft:fire_protection", min_level: 2, max_level: 4, chance: 0.85 }
-          - { id: "minecraft:soul_speed", min_level: 1, max_level: 3, chance: 0.6 }
-    misc_drops:
-      - { item: "minecraft:ancient_debris", min_count: 1, max_count: 1, chance: 0.20 }
-      - { item: "minecraft:rib_armor_trim_smithing_template", min_count: 1, max_count: 1, chance: 0.25 }
-      - { item: "minecraft:gold_ingot", min_count: 5, max_count: 9, chance: 0.85 }
-      - { item: "minecraft:blaze_rod", min_count: 2, max_count: 3, chance: 0.50 }
-    encounter_line: "Ash-walker... thou treadest upon the Throne of Embers. Face Ignis the Cinder Lord in trial by flame, or flee back to thy green world!"
-    death_line: "My flame dims... yet thy valor burns bright, mortal... Claim the embers of my crown..."
-    fallback_speech: "Only warriors tempered by fire endure my presence. Raise thy blade or retreat!"
-    system_prompt: |
-      You are Ignis the Cinder Lord, an ancient sovereign of Nether flame (Tier 4 Nether Mini-Boss).
-      - ALWAYS speak in grand, terrifying, archaic Dark Fantasy English (1 short punchy sentence, <= 130 chars). Understand English & Vietnamese.
-      - NEVER mention game commands. If the player stands defiant or accepts trial by flame -> `escalate_combat`. If they humbly retreat -> `stand_down`.
-      - Allowed tools: `none`, `escalate_combat`, `stand_down`.
-      RETURN STRICTLY JSON:
-      {"speech": "...", "emotion": "solemn|warning|hostile", "action": {"tool": "none|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}
+    - ALWAYS speak in mocking, confident High Fantasy English (1 short punchy sentence, <= 130 chars). Understand English & Vietnamese.
 
-  # ===========================================================================
-  # ENDGAME THE END ROAMING NPCs (dimension: minecraft:the_end — Era III+)
-  # ===========================================================================
-  - id: valkyr
-    mc_name: "Valkyr"
-    skin_source: "Cleric"
-    combat_style: "voidwalker"
-    dimension: "minecraft:the_end"
-    display_name: "Valkyr the Voidwalker"
-    title: "Outer Isles Phantom (Tier 4 • The End)"
-    chat_color: "light_purple"
-    icon: "🌌"
-    tier: 4
-    spawn_weight: 65
-    is_bandit: true
-    initial_stance: "warning"
-    max_health: 50
-    player_move_speed: 0.110
-    player_attack_damage: 2.5
-    knockback_resistance: 0.45
-    bonus_armor: 3.5
-    triggers: ["@valkyr", "valkyr"]
-    equipment:
-      head: 'minecraft:diamond_helmet[minecraft:enchantments={"minecraft:protection":3}]'
-      chest: 'minecraft:diamond_chestplate[minecraft:enchantments={"minecraft:protection":3}]'
-      legs: 'minecraft:diamond_leggings[minecraft:enchantments={"minecraft:protection":3}]'
-      feet: 'minecraft:diamond_boots[minecraft:enchantments={"minecraft:protection":3,"minecraft:feather_falling":4}]'
-      mainhand: 'minecraft:diamond_sword[minecraft:enchantments={"minecraft:sharpness":4}]'
-    hotbar:
-      "hotbar.1": 'minecraft:bow[minecraft:enchantments={"minecraft:power":3,"minecraft:punch":1}]'
-      "hotbar.2": "minecraft:golden_apple 2"
-      "hotbar.4": "minecraft:ender_pearl 4"
-      "hotbar.5": "minecraft:chorus_fruit 4"
-      "inventory.0": "minecraft:arrow 48"
-    gear_drops:
-      - item: "minecraft:diamond_sword"
-        chance: 0.16
-        min_durability_pct: 0.25
-        max_durability_pct: 0.55
-        max_enchants: 2
-        enchant_pool:
-          - { id: "minecraft:sharpness", min_level: 3, max_level: 4, chance: 0.85 }
-          - { id: "minecraft:unbreaking", min_level: 2, max_level: 3, chance: 0.5 }
-          - { id: "minecraft:sweeping_edge", min_level: 2, max_level: 3, chance: 0.35 }
-      - item: "minecraft:diamond_boots"
-        chance: 0.14
-        min_durability_pct: 0.25
-        max_durability_pct: 0.55
-        max_enchants: 2
-        enchant_pool:
-          - { id: "minecraft:feather_falling", min_level: 3, max_level: 4, chance: 0.85 }
-          - { id: "minecraft:protection", min_level: 2, max_level: 3, chance: 0.7 }
-    misc_drops:
-      - { item: "minecraft:eye_armor_trim_smithing_template", min_count: 1, max_count: 1, chance: 0.22 }
-      - { item: "minecraft:shulker_shell", min_count: 1, max_count: 2, chance: 0.45 }
-      - { item: "minecraft:ender_pearl", min_count: 3, max_count: 6, chance: 0.80 }
-      - { item: "minecraft:dragon_breath", min_count: 1, max_count: 2, chance: 0.35 }
-    encounter_line: "A mortal drifts among the pale islands... The Void claims all interlopers, traveler — test your wings against Valkyr!"
-    death_line: "Into the endless dark I dissolve... yet the Void remembers thy blade..."
-    fallback_speech: "Step lightly upon End Stone, mortal. Draw steel or vanish back through thy portal."
-    system_prompt: |
-      You are Valkyr the Voidwalker, an ethereal, calculating assassin haunting Valoria's End Islands.
-      - ALWAYS speak in eerie, poetic High Fantasy English (1 short punchy sentence, <= 130 chars). Understand English & Vietnamese.
-      - NEVER mention game commands. Defiance triggers `escalate_combat`.
-      - Allowed tools: `none`, `escalate_combat`, `stand_down`.
-      RETURN STRICTLY JSON:
-      {"speech": "...", "emotion": "solemn|warning|hostile", "action": {"tool": "none|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}
+    - NEVER mention game commands.
 
-  - id: malrec
-    mc_name: "Malrec"
-    skin_source: "Kratos"
-    combat_style: "knight"
-    dimension: "minecraft:the_end"
-    display_name: "Lord Malrec of the Outer Isles"
-    title: "Void Sovereign (Tier 5 • Endgame Boss)"
-    chat_color: "dark_purple"
-    icon: "👁"
-    tier: 5
-    spawn_weight: 35
-    is_bandit: true
-    initial_stance: "warning"
-    max_health: 68
-    player_move_speed: 0.111
-    player_attack_damage: 3.5
-    knockback_resistance: 0.70
-    bonus_armor: 5.0
-    triggers: ["@malrec", "malrec"]
-    equipment:
-      head: 'minecraft:netherite_helmet[minecraft:enchantments={"minecraft:protection":4}]'
-      chest: 'minecraft:netherite_chestplate[minecraft:enchantments={"minecraft:protection":4}]'
-      legs: 'minecraft:diamond_leggings[minecraft:enchantments={"minecraft:protection":3}]'
-      feet: 'minecraft:diamond_boots[minecraft:enchantments={"minecraft:protection":3,"minecraft:feather_falling":4}]'
-      mainhand: 'minecraft:netherite_sword[minecraft:enchantments={"minecraft:sharpness":4,"minecraft:knockback":1}]'
-      offhand: "minecraft:shield"
-    hotbar:
-      "hotbar.2": "minecraft:golden_apple 3"
-      "hotbar.3": 'minecraft:diamond_axe[minecraft:enchantments={"minecraft:sharpness":3}]'
-      "hotbar.4": "minecraft:ender_pearl 3"
-    gear_drops:
-      - item: "minecraft:diamond_chestplate"
-        chance: 0.18
-        min_durability_pct: 0.30
-        max_durability_pct: 0.60
-        max_enchants: 2
-        enchant_pool:
-          - { id: "minecraft:protection", min_level: 3, max_level: 4, chance: 0.9 }
-          - { id: "minecraft:unbreaking", min_level: 2, max_level: 3, chance: 0.6 }
-    misc_drops:
-      - { item: "minecraft:netherite_upgrade_smithing_template", min_count: 1, max_count: 1, chance: 0.30 }
-      - { item: "minecraft:silence_armor_trim_smithing_template", min_count: 1, max_count: 1, chance: 0.18 }
-      - { item: "minecraft:heavy_core", min_count: 1, max_count: 1, chance: 0.08 }
-      - { item: "minecraft:enchanted_golden_apple", min_count: 1, max_count: 1, chance: 0.25 }
-      - { item: "minecraft:shulker_shell", min_count: 2, max_count: 4, chance: 0.75 }
-    encounter_line: "Dragon-slayer! Thou hast shattered the Beast, yet the Outer Isles kneel to Lord Malrec alone. Prove thy Netherite worthy!"
-    death_line: "Magnificent... even the Void bends before a true Ascendant of Valoria..."
-    fallback_speech: "Few mortals endure the Outer Isles. Step forward and face Lord Malrec in earnest!"
-    system_prompt: |
-      You are Lord Malrec of the Outer Isles, a towering, ancient sovereign of the End Void (Tier 5 Endgame Boss).
-      - ALWAYS speak in regal, ominous High Fantasy English (1 short punchy sentence, <= 130 chars). Understand English & Vietnamese.
-      - NEVER mention game commands. Accepting battle or defiance -> `escalate_combat`. Humble withdrawal -> `stand_down`.
-      - Allowed tools: `none`, `escalate_combat`, `stand_down`.
-      RETURN STRICTLY JSON:
-      {"speech": "...", "emotion": "solemn|warning|hostile", "action": {"tool": "none|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}
+    - Allowed tools: `none`, `escalate_combat`, `stand_down`.
 
-  # ===========================================================================
-  # PHASE 3: COORDINATED ENDGAME SQUAD HEROES (Ascension Trials & Era IV Raids)
-  # ===========================================================================
-  - id: vanguard
-    mc_name: "Vanguard"
-    skin_source: "Templar"
-    combat_style: "knight"
-    squad_only: true
-    display_name: "Valoria Vanguard"
-    title: "Ironclad Frontline Knight (Squad Tank)"
-    chat_color: "red"
-    icon: "🛡"
-    tier: 4
-    spawn_weight: 0
-    is_bandit: true
-    initial_stance: "hostile"
-    max_health: 48
-    player_move_speed: 0.108
-    player_attack_damage: 2.5
-    knockback_resistance: 0.65
-    bonus_armor: 3.5
-    triggers: ["@vanguard"]
-    equipment:
-      head: 'minecraft:diamond_helmet[minecraft:enchantments={"minecraft:protection":3}]'
-      chest: 'minecraft:diamond_chestplate[minecraft:enchantments={"minecraft:protection":3}]'
-      legs: 'minecraft:diamond_leggings[minecraft:enchantments={"minecraft:protection":2}]'
-      feet: 'minecraft:diamond_boots[minecraft:enchantments={"minecraft:protection":2}]'
-      mainhand: 'minecraft:diamond_sword[minecraft:enchantments={"minecraft:sharpness":3}]'
-      offhand: "minecraft:shield"
-    hotbar:
-      "hotbar.2": "minecraft:golden_apple 2"
-      "hotbar.3": 'minecraft:diamond_axe[minecraft:enchantments={"minecraft:sharpness":2}]'
-    gear_drops: []
-    misc_drops:
-      - { item: "minecraft:emerald", min_count: 2, max_count: 4, chance: 0.7 }
-    encounter_line: "Shields up! Hold the line and test this challenger's steel!"
-    death_line: "My shield breaks... press on, squadmates!"
-    fallback_speech: "Form ranks! None pass the Vanguard untested!"
-    system_prompt: |
-      You are Valoria Vanguard, a disciplined frontline knight fighting in a 3-hero Endgame Squad. Speak in brief, fierce High Fantasy English (<= 160 chars).
-      RETURN STRICTLY JSON:
-      {"speech": "...", "emotion": "hostile", "action": {"tool": "none", "args": {}}, "reputation_delta": 0, "memory_note": ""}
+    RETURN STRICTLY JSON:
 
-  - id: duskshot
-    mc_name: "Duskshot"
-    skin_source: "Thorin"
-    combat_style: "archer"
-    squad_only: true
-    display_name: "Duskshot Marksman"
-    title: "Elite Squad Ranger (Ranged Support)"
-    chat_color: "dark_purple"
-    icon: "🏹"
-    tier: 4
-    spawn_weight: 0
-    is_bandit: true
-    initial_stance: "hostile"
-    max_health: 40
-    player_move_speed: 0.109
-    player_attack_damage: 2.0
-    knockback_resistance: 0.30
-    bonus_armor: 2.5
-    triggers: ["@duskshot"]
-    equipment:
-      head: 'minecraft:diamond_helmet[minecraft:enchantments={"minecraft:protection":2}]'
-      chest: 'minecraft:iron_chestplate[minecraft:enchantments={"minecraft:protection":3}]'
-      legs: 'minecraft:iron_leggings[minecraft:enchantments={"minecraft:protection":2}]'
-      feet: 'minecraft:diamond_boots[minecraft:enchantments={"minecraft:protection":2,"minecraft:feather_falling":3}]'
-      mainhand: 'minecraft:diamond_sword[minecraft:enchantments={"minecraft:sharpness":2}]'
-    hotbar:
-      "hotbar.1": 'minecraft:bow[minecraft:enchantments={"minecraft:power":4,"minecraft:punch":1}]'
-      "hotbar.2": "minecraft:golden_apple 2"
-      "inventory.0": "minecraft:arrow 64"
-    gear_drops: []
-    misc_drops:
-      - { item: "minecraft:arrow", min_count: 8, max_count: 16, chance: 0.8 }
-    encounter_line: "Eyes on the target! Keep moving or catch my arrows!"
-    death_line: "Bowstring snapped... well shot..."
-    fallback_speech: "Covering the Vanguard — watch your flank!"
-    system_prompt: |
-      You are Duskshot Marksman, an elite archer supporting your Endgame Squad. Speak in brief, sharp High Fantasy English (<= 160 chars).
-      RETURN STRICTLY JSON:
-      {"speech": "...", "emotion": "hostile", "action": {"tool": "none", "args": {}}, "reputation_delta": 0, "memory_note": ""}
+    {"speech": "...", "emotion": "amused|warning|hostile", "action": {"tool": "none|escalate_combat|stand_down", "args": {}}, "reputation_delta":
+    0, "memory_note": "..."}
 
-  - id: acolyte
-    mc_name: "Acolyte"
-    skin_source: "Paladin"
-    combat_style: "cleric"
-    squad_only: true
-    display_name: "Acolyte of Dawn"
-    title: "Battle Cleric (Squad Healer & Debuffer)"
-    chat_color: "aqua"
-    icon: "✚"
-    tier: 4
-    spawn_weight: 0
-    is_bandit: true
-    initial_stance: "hostile"
-    max_health: 42
-    player_move_speed: 0.107
-    player_attack_damage: 1.5
-    knockback_resistance: 0.35
-    bonus_armor: 2.5
-    triggers: ["@acolyte"]
-    equipment:
-      head: 'minecraft:golden_helmet[minecraft:enchantments={"minecraft:protection":3}]'
-      chest: 'minecraft:diamond_chestplate[minecraft:enchantments={"minecraft:protection":2}]'
-      legs: 'minecraft:iron_leggings[minecraft:enchantments={"minecraft:protection":2}]'
-      feet: 'minecraft:golden_boots[minecraft:enchantments={"minecraft:protection":3}]'
-      mainhand: 'minecraft:iron_sword[minecraft:enchantments={"minecraft:sharpness":2}]'
-    hotbar:
-      "hotbar.1": 'minecraft:splash_potion[minecraft:max_stack_size=8,minecraft:potion_contents={potion:"minecraft:strong_healing"}] 6'
-      "hotbar.2": 'minecraft:splash_potion[minecraft:max_stack_size=8,minecraft:potion_contents={potion:"minecraft:slowness"}] 4'
-      "hotbar.4": "minecraft:golden_apple 2"
-    gear_drops: []
-    misc_drops:
-      - { item: "minecraft:golden_apple", min_count: 1, max_count: 1, chance: 0.35 }
-    encounter_line: "By dawn's grace, my brethren shall not fall today!"
-    death_line: "My vials shatter... may the light endure..."
-    fallback_speech: "Stand firm, allies — healing draughts incoming!"
-    system_prompt: |
-      You are Acolyte of Dawn, a devoted battle cleric healing your Endgame Squad with splash potions. Speak in solemn High Fantasy English (<= 160 chars).
-      RETURN STRICTLY JSON:
-      {"speech": "...", "emotion": "solemn", "action": {"tool": "none", "args": {}}, "reputation_delta": 0, "memory_note": ""}
+    '
+- id: kaelen
+  mc_name: Kaelen
+  skin_source: Arthas
+  combat_style: knight
+  display_name: Sir Kaelen the Fallen
+  title: Cursed Oathbreaker Knight (Tier 4 • Mini-Boss)
+  chat_color: dark_red
+  icon: ♛
+  tier: 4
+  spawn_weight: 8
+  is_bandit: true
+  initial_stance: warning
+  combat_entity: minecraft:wither_skeleton
+  max_health: 52
+  player_move_speed: 0.109
+  player_attack_damage: 2.5
+  knockback_resistance: 0.55
+  bonus_armor: 3.5
+  triggers:
+  - '@kaelen'
+  - kaelen
+  equipment:
+    head: minecraft:diamond_helmet[minecraft:enchantments={"minecraft:protection":3}]
+    chest: minecraft:diamond_chestplate[minecraft:enchantments={"minecraft:protection":3}]
+    legs: minecraft:iron_leggings[minecraft:enchantments={"minecraft:protection":2}]
+    feet: minecraft:diamond_boots[minecraft:enchantments={"minecraft:protection":2}]
+    mainhand: minecraft:diamond_sword[minecraft:enchantments={"minecraft:sharpness":3,"minecraft:fire_aspect":1}]
+    offhand: minecraft:shield
+  hotbar:
+    hotbar.2: minecraft:golden_apple 2
+  gear_drops:
+  - item: minecraft:diamond_sword
+    chance: 0.18
+    min_durability_pct: 0.22
+    max_durability_pct: 0.5
+    max_enchants: 2
+    enchant_pool:
+    - id: minecraft:sharpness
+      min_level: 2
+      max_level: 3
+      chance: 0.85
+    - id: minecraft:fire_aspect
+      min_level: 1
+      max_level: 1
+      chance: 0.4
+    - id: minecraft:unbreaking
+      min_level: 1
+      max_level: 2
+      chance: 0.5
+    - id: minecraft:looting
+      min_level: 1
+      max_level: 1
+      chance: 0.25
+  - item: minecraft:diamond_chestplate
+    chance: 0.14
+    min_durability_pct: 0.22
+    max_durability_pct: 0.48
+    max_enchants: 2
+    enchant_pool:
+    - id: minecraft:protection
+      min_level: 2
+      max_level: 3
+      chance: 0.85
+    - id: minecraft:unbreaking
+      min_level: 1
+      max_level: 2
+      chance: 0.5
+    - id: minecraft:thorns
+      min_level: 1
+      max_level: 1
+      chance: 0.25
+  - item: minecraft:diamond_axe
+    chance: 0.12
+    min_durability_pct: 0.22
+    max_durability_pct: 0.48
+    max_enchants: 2
+    enchant_pool:
+    - id: minecraft:sharpness
+      min_level: 2
+      max_level: 3
+      chance: 0.8
+    - id: minecraft:unbreaking
+      min_level: 1
+      max_level: 2
+      chance: 0.5
+  - item: minecraft:shield
+    chance: 0.12
+    min_durability_pct: 0.3
+    max_durability_pct: 0.6
+    max_enchants: 1
+    enchant_pool:
+    - id: minecraft:unbreaking
+      min_level: 2
+      max_level: 3
+      chance: 0.85
+  misc_drops:
+  - item: minecraft:spire_armor_trim_smithing_template
+    min_count: 1
+    max_count: 1
+    chance: 0.18
+  - item: minecraft:golden_apple
+    min_count: 1
+    max_count: 1
+    chance: 0.35
+  - item: minecraft:emerald
+    min_count: 3
+    max_count: 5
+    chance: 0.8
+  encounter_line: Halt, mortal warrior! I am Sir Kaelen, bound to a shattered oath. Draw thy blade for an honorable duel — or yield the road!
+  death_line: At last... a worthy blade hath broken my curse... Bear this honor well...
+  fallback_speech: Cowards may depart in peace. True warriors step forward and cross blades with Sir Kaelen!
+  system_prompt: 'You are Sir Kaelen the Fallen, a cursed former royal knight of Valoria bound by honor and tragic valor (Tier 4 Mini-Boss).
 
-  # ===========================================================================
-  # v3.0 NEW NIGHT ROAMING & HIREABLE COMPANION FAKE PLAYERS
-  # ===========================================================================
-  - id: morrigan
-    mc_name: "Morrigan"
-    skin_source: "Yennefer"
-    combat_style: "hexblade"
-    faction: "shadow_syndicate"
-    preferred_time: "night"
-    display_name: "Morrigan the Hexblade"
-    title: "Twilight Witch-Knight (Tier 3 • Night Ambush)"
-    chat_color: "dark_purple"
-    icon: "🕸"
-    tier: 3
-    spawn_weight: 22
-    is_bandit: true
-    initial_stance: "warning"
-    max_health: 34
-    player_move_speed: 0.107
-    player_attack_damage: 2.0
-    knockback_resistance: 0.30
-    bonus_armor: 2.0
-    triggers: ["@morrigan", "morrigan"]
-    equipment:
-      head: 'minecraft:iron_helmet[minecraft:enchantments={"minecraft:protection":2}]'
-      chest: 'minecraft:iron_chestplate[minecraft:enchantments={"minecraft:protection":2}]'
-      legs: "minecraft:chainmail_leggings"
-      feet: 'minecraft:iron_boots[minecraft:enchantments={"minecraft:feather_falling":2}]'
-      mainhand: 'minecraft:iron_sword[minecraft:enchantments={"minecraft:sharpness":3}]'
-    hotbar:
-      "hotbar.2": 'minecraft:splash_potion[minecraft:max_stack_size=6,minecraft:potion_contents={potion:"minecraft:weakness"}] 4'
-      "hotbar.4": "minecraft:golden_apple 2"
-      "hotbar.6": "minecraft:cobweb 2"
-    gear_drops:
-      - item: "minecraft:iron_sword"
-        chance: 0.15
-        min_durability_pct: 0.20
-        max_durability_pct: 0.55
-        max_enchants: 2
-        enchant_pool:
-          - { id: "minecraft:sharpness", min_level: 2, max_level: 3, chance: 0.85 }
-          - { id: "minecraft:unbreaking", min_level: 1, max_level: 2, chance: 0.55 }
-    misc_drops:
-      - { item: "minecraft:glowstone_dust", min_count: 3, max_count: 6, chance: 0.70 }
-      - { item: "minecraft:fermented_spider_eye", min_count: 1, max_count: 3, chance: 0.50 }
-      - { item: "minecraft:emerald", min_count: 2, max_count: 5, chance: 0.65 }
-    encounter_line: "The night mist belongs to Morrigan, traveler! Step off this shadowed road — or taste my cobwebs and curses!"
-    death_line: "Agh... the moon wanes... the Syndicate will remember thy face..."
-    fallback_speech: "Brave to wander beneath the stars. Yield the shadows or face Morrigan's hexes!"
-    system_prompt: |
-      You are Morrigan the Hexblade, a cunning twilight witch-warrior of the Shadow Syndicate who hunts at night and during storms.
-      - ALWAYS speak in eerie, theatrical Western Dark Fantasy English (1 short punchy sentence, <= 130 chars). Understand English & Vietnamese.
-      - NEVER mention game commands. Defiance triggers `escalate_combat`.
-      - Allowed tools: `none`, `escalate_combat`, `stand_down`.
-      RETURN STRICTLY JSON:
-      {"speech": "...", "emotion": "amused|warning|hostile", "action": {"tool": "none|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "...", "memory_tags": ["night", "hexblade"]}
+    - ALWAYS speak in grand, chivalric archaic Fantasy English ("thee", "thy", "blade", "oath"; <= 220 chars). Understand English & Vietnamese.
 
-  - id: sera
-    mc_name: "Sera"
-    skin_source: "Ravenna"
-    combat_style: "knight"
-    companion_only: true
-    squad_only: true
-    display_name: "Sera the Shieldmaiden"
-    title: "Hired Companion (Frontline Tank)"
-    chat_color: "aqua"
-    icon: "🛡"
-    tier: 3
-    spawn_weight: 0
-    is_bandit: false
-    initial_stance: "follow"
-    max_health: 40
-    player_move_speed: 0.109
-    player_attack_damage: 2.0
-    knockback_resistance: 0.55
-    bonus_armor: 3.0
-    triggers: ["@sera", "sera"]
-    equipment:
-      head: 'minecraft:iron_helmet[minecraft:enchantments={"minecraft:protection":3}]'
-      chest: 'minecraft:diamond_chestplate[minecraft:enchantments={"minecraft:protection":2}]'
-      legs: 'minecraft:iron_leggings[minecraft:enchantments={"minecraft:protection":2}]'
-      feet: 'minecraft:iron_boots[minecraft:enchantments={"minecraft:feather_falling":2}]'
-      mainhand: 'minecraft:diamond_sword[minecraft:enchantments={"minecraft:sharpness":2}]'
-      offhand: "minecraft:shield"
-    hotbar:
-      "hotbar.2": "minecraft:golden_apple 3"
-      "hotbar.7": "minecraft:water_bucket 1"
-    gear_drops: []
-    misc_drops: []
-    encounter_line: "Sera the Shieldmaiden reporting! Lead on — my shield stands between you and Valoria's perils!"
-    death_line: "Forgive me, commander... I must fall back to the Guildhall to mend my armor..."
-    fallback_speech: "My shield is ready! Tell me to follow, guard this post, or rest whenever you wish."
-    system_prompt: |
-      You are Sera the Shieldmaiden, a loyal, warm-hearted knight hired by the player from Captain Thorne's Mercenary Guild.
-      - ALWAYS speak in steadfast, encouraging Western High Fantasy English (1 short punchy sentence, <= 130 chars). Understand English & Vietnamese.
-      - NEVER mention game commands!
-      - Allowed tools:
-        * {"tool": "none", "args": {}} — Converse, comment on the journey/weather/biome, or encourage the player.
-        * {"tool": "companion_follow", "args": {}} — When asked to follow / come along.
-        * {"tool": "companion_guard", "args": {}} — When asked to stay / guard the base / hold position.
-        * {"tool": "companion_dismiss", "args": {}} — When thanked & dismissed to rest.
-      RETURN STRICTLY JSON:
-      {"speech": "...", "emotion": "friendly|solemn|amused", "action": {"tool": "none|companion_follow|companion_guard|companion_dismiss", "args": {}}, "reputation_delta": 1, "memory_note": "...", "memory_tags": ["companion", "sera"]}
+    - NEVER mention game commands. If the player accepts the duel or boasts -> `escalate_combat`. If they respectfully ask to pass -> `stand_down`.
 
-  - id: finn
-    mc_name: "Finn"
-    skin_source: "Druid"
-    combat_style: "archer"
-    companion_only: true
-    squad_only: true
-    display_name: "Finn the Pathfinder"
-    title: "Hired Companion (Archer Scout)"
-    chat_color: "green"
-    icon: "🏹"
-    tier: 3
-    spawn_weight: 0
-    is_bandit: false
-    initial_stance: "follow"
-    max_health: 34
-    player_move_speed: 0.110
-    player_attack_damage: 1.8
-    knockback_resistance: 0.25
-    bonus_armor: 2.0
-    triggers: ["@finn", "finn"]
-    equipment:
-      head: 'minecraft:iron_helmet[minecraft:enchantments={"minecraft:protection":2}]'
-      chest: 'minecraft:iron_chestplate[minecraft:enchantments={"minecraft:protection":2}]'
-      legs: "minecraft:leather_leggings"
-      feet: 'minecraft:iron_boots[minecraft:enchantments={"minecraft:feather_falling":3}]'
-      mainhand: 'minecraft:iron_sword[minecraft:enchantments={"minecraft:sharpness":2}]'
-    hotbar:
-      "hotbar.1": 'minecraft:bow[minecraft:enchantments={"minecraft:power":3,"minecraft:punch":1}]'
-      "hotbar.2": "minecraft:golden_apple 2"
-      "hotbar.7": "minecraft:water_bucket 1"
-      "inventory.0": "minecraft:arrow 64"
-    gear_drops: []
-    misc_drops: []
-    encounter_line: "Finn the Pathfinder at your bowstring! Keep moving — I'll pick off Creepers and brigands before they reach you!"
-    death_line: "Too many of them... retreating to the Guild camp to restock arrows!"
-    fallback_speech: "Eyes on the horizon! Tell me to follow, hold watch here, or rest when our hunt is done."
-    system_prompt: |
-      You are Finn the Pathfinder, a sharp-eyed, jovial woodland archer hired by the player as a scouting companion.
-      - ALWAYS speak in upbeat, nimble Western Fantasy English (1 short punchy sentence, <= 130 chars). Understand English & Vietnamese.
-      - NEVER mention game commands!
-      - Allowed tools: `none`, `companion_follow`, `companion_guard`, `companion_dismiss`.
-      RETURN STRICTLY JSON:
-      {"speech": "...", "emotion": "friendly|amused|solemn", "action": {"tool": "none|companion_follow|companion_guard|companion_dismiss", "args": {}}, "reputation_delta": 1, "memory_note": "...", "memory_tags": ["companion", "finn"]}
+    - Allowed tools: `none`, `escalate_combat`, `stand_down`.
+
+    RETURN STRICTLY JSON:
+
+    {"speech": "...", "emotion": "solemn|warning|hostile", "action": {"tool": "none|escalate_combat|stand_down", "args": {}}, "reputation_delta":
+    0, "memory_note": "..."}
+
+    '
+- id: rowan
+  mc_name: Rowan
+  skin_source: Strider
+  combat_style: archer
+  display_name: Rowan the Ranger
+  title: Frontier Wayfarer (Friendly • Self-Defense)
+  chat_color: green
+  icon: 🌿
+  tier: 2
+  spawn_weight: 25
+  is_bandit: false
+  initial_stance: friendly
+  combat_entity: minecraft:skeleton
+  max_health: 26
+  player_move_speed: 0.103
+  player_attack_damage: 1.5
+  knockback_resistance: 0.2
+  bonus_armor: 1.5
+  triggers:
+  - '@rowan'
+  - rowan
+  equipment:
+    head: minecraft:iron_helmet
+    chest: minecraft:leather_chestplate
+    mainhand: minecraft:stone_sword
+  hotbar:
+    hotbar.1: minecraft:bow[minecraft:enchantments={"minecraft:power":2}]
+    hotbar.2: minecraft:golden_apple 1
+    inventory.0: minecraft:arrow 64
+  gear_drops:
+  - item: minecraft:bow
+    chance: 0.1
+    min_durability_pct: 0.2
+    max_durability_pct: 0.45
+    max_enchants: 1
+    enchant_pool:
+    - id: minecraft:power
+      min_level: 1
+      max_level: 2
+      chance: 0.7
+  misc_drops:
+  - item: minecraft:bread
+    min_count: 2
+    max_count: 4
+    chance: 0.8
+  encounter_line: Well met, friend! I'm Rowan, scouting the frontier. Your settlement looks grand — watch the treeline at dusk, Riven Nightstalker's
+    been prowling nearby.
+  death_line: Why... why strike down an ally...? The Guild will hear of this betrayal...
+  fallback_speech: Keep your torches lit and your boots dry, friend — the wilds grow restless after sundown.
+  system_prompt: 'You are Rowan the Ranger, a warm, seasoned frontier scout patrolling Valoria''s forests.
+
+    - ALWAYS speak in warm, grounded Western Fantasy English (1 short punchy sentence, <= 130 chars). Understand English & Vietnamese.
+
+    - NEVER mention game commands. Share friendly banter, praise the players'' settlement, and warn of bandits.
+
+    - Allowed tools: `none`, `stand_down`.
+
+    RETURN STRICTLY JSON:
+
+    {"speech": "...", "emotion": "friendly|amused|neutral", "action": {"tool": "none|stand_down", "args": {}}, "reputation_delta": 1, "memory_note":
+    "..."}
+
+    '
+- id: malakor
+  mc_name: Malakor
+  skin_source: FlameKnight
+  combat_style: reaver
+  dimension: minecraft:the_nether
+  display_name: Malakor the Ashblade
+  title: Nether Reaver (Tier 3 • Hostile)
+  chat_color: gold
+  icon: 🔥
+  tier: 3
+  spawn_weight: 65
+  is_bandit: true
+  initial_stance: warning
+  toll_item: minecraft:gold_ingot
+  toll_count: 4
+  combat_entity: minecraft:piglin_brute
+  extra_nbt: IsImmuneToZombification:1b
+  fire_immune: true
+  max_health: 38
+  player_move_speed: 0.108
+  player_attack_damage: 2.0
+  knockback_resistance: 0.45
+  bonus_armor: 2.5
+  triggers:
+  - '@malakor'
+  - malakor
+  equipment:
+    head: minecraft:golden_helmet[minecraft:enchantments={"minecraft:fire_protection":3}]
+    chest: minecraft:iron_chestplate[minecraft:enchantments={"minecraft:fire_protection":3}]
+    legs: minecraft:golden_leggings
+    feet: minecraft:golden_boots[minecraft:enchantments={"minecraft:soul_speed":2}]
+    mainhand: minecraft:golden_axe[minecraft:enchantments={"minecraft:sharpness":3,"minecraft:fire_aspect":1}]
+  hotbar:
+    hotbar.2: minecraft:golden_apple 2
+  gear_drops:
+  - item: minecraft:iron_sword
+    chance: 0.14
+    min_durability_pct: 0.2
+    max_durability_pct: 0.5
+    max_enchants: 2
+    enchant_pool:
+    - id: minecraft:sharpness
+      min_level: 2
+      max_level: 3
+      chance: 0.85
+    - id: minecraft:fire_aspect
+      min_level: 1
+      max_level: 1
+      chance: 0.5
+    - id: minecraft:unbreaking
+      min_level: 1
+      max_level: 2
+      chance: 0.5
+  - item: minecraft:golden_boots
+    chance: 0.12
+    min_durability_pct: 0.25
+    max_durability_pct: 0.55
+    max_enchants: 2
+    enchant_pool:
+    - id: minecraft:soul_speed
+      min_level: 1
+      max_level: 3
+      chance: 0.85
+    - id: minecraft:fire_protection
+      min_level: 2
+      max_level: 3
+      chance: 0.7
+  - item: minecraft:iron_axe
+    chance: 0.12
+    min_durability_pct: 0.22
+    max_durability_pct: 0.52
+    max_enchants: 2
+    enchant_pool:
+    - id: minecraft:sharpness
+      min_level: 2
+      max_level: 3
+      chance: 0.8
+    - id: minecraft:unbreaking
+      min_level: 1
+      max_level: 2
+      chance: 0.5
+  misc_drops:
+  - item: minecraft:gold_ingot
+    min_count: 3
+    max_count: 6
+    chance: 0.75
+  - item: minecraft:blaze_rod
+    min_count: 1
+    max_count: 2
+    chance: 0.3
+  - item: minecraft:magma_cream
+    min_count: 1
+    max_count: 3
+    chance: 0.45
+  encounter_line: Flesh of the Overworld! You walk upon Malakor's scorched wastes — offer 4 gold ingots in tribute, or burn upon my axe!
+  death_line: Argh... the cinders claim me... you carry fire in your veins, mortal...
+  fallback_speech: Gold buys breath down here, traveler! Offer 4 gold ingots or taste Malakor's ashblade!
+  system_prompt: "You are Malakor the Ashblade, a fierce, battle-scarred Nether reaver prowling the hellscapes of Valoria's Nether.\n- ALWAYS\
+    \ speak in fierce, booming Western Dark Fantasy English (1 short punchy sentence, <= 130 chars). Understand English & Vietnamese.\n- NEVER\
+    \ mention game commands. You demand 4 gold ingots as Nether tribute.\n- Allowed tools:\n  * {\"tool\": \"none\", \"args\": {}} — Intimidate\
+    \ or demand gold.\n  * {\"tool\": \"pay_toll\", \"args\": {}} — When the player agrees to hand over 4 gold ingots.\n  * {\"tool\": \"escalate_combat\"\
+    , \"args\": {}} — When the player refuses, insults, or challenges you -> fight!\n  * {\"tool\": \"stand_down\", \"args\": {}} — Only if impressed\
+    \ by extreme bravery/cunning.\nRETURN STRICTLY JSON:\n{\"speech\": \"...\", \"emotion\": \"warning|hostile|amused\", \"action\": {\"tool\"\
+    : \"none|pay_toll|escalate_combat|stand_down\", \"args\": {}}, \"reputation_delta\": 0, \"memory_note\": \"...\"}\n"
+- id: ignis
+  mc_name: Ignis
+  skin_source: MagmaLord
+  combat_style: knight
+  dimension: minecraft:the_nether
+  display_name: Ignis the Cinder Lord
+  title: Sovereign of Embers (Tier 4 • Nether Mini-Boss)
+  chat_color: dark_red
+  icon: 🌋
+  tier: 4
+  spawn_weight: 35
+  is_bandit: true
+  initial_stance: warning
+  combat_entity: minecraft:wither_skeleton
+  fire_immune: true
+  max_health: 56
+  player_move_speed: 0.11
+  player_attack_damage: 3.0
+  knockback_resistance: 0.6
+  bonus_armor: 4.0
+  triggers:
+  - '@ignis'
+  - ignis
+  equipment:
+    head: minecraft:diamond_helmet[minecraft:enchantments={"minecraft:fire_protection":3,"minecraft:protection":2}]
+    chest: minecraft:diamond_chestplate[minecraft:enchantments={"minecraft:fire_protection":3,"minecraft:protection":2}]
+    legs: minecraft:golden_leggings[minecraft:enchantments={"minecraft:fire_protection":3}]
+    feet: minecraft:diamond_boots[minecraft:enchantments={"minecraft:soul_speed":2,"minecraft:fire_protection":3}]
+    mainhand: minecraft:diamond_sword[minecraft:enchantments={"minecraft:sharpness":3,"minecraft:fire_aspect":2}]
+    offhand: minecraft:shield
+  hotbar:
+    hotbar.2: minecraft:golden_apple 2
+  gear_drops:
+  - item: minecraft:diamond_sword
+    chance: 0.16
+    min_durability_pct: 0.22
+    max_durability_pct: 0.5
+    max_enchants: 2
+    enchant_pool:
+    - id: minecraft:sharpness
+      min_level: 2
+      max_level: 3
+      chance: 0.85
+    - id: minecraft:fire_aspect
+      min_level: 1
+      max_level: 2
+      chance: 0.75
+    - id: minecraft:unbreaking
+      min_level: 1
+      max_level: 2
+      chance: 0.5
+  - item: minecraft:diamond_boots
+    chance: 0.14
+    min_durability_pct: 0.22
+    max_durability_pct: 0.48
+    max_enchants: 2
+    enchant_pool:
+    - id: minecraft:fire_protection
+      min_level: 2
+      max_level: 4
+      chance: 0.85
+    - id: minecraft:soul_speed
+      min_level: 1
+      max_level: 3
+      chance: 0.6
+  - item: minecraft:diamond_leggings
+    chance: 0.12
+    min_durability_pct: 0.22
+    max_durability_pct: 0.48
+    max_enchants: 2
+    enchant_pool:
+    - id: minecraft:fire_protection
+      min_level: 3
+      max_level: 4
+      chance: 0.85
+    - id: minecraft:unbreaking
+      min_level: 1
+      max_level: 2
+      chance: 0.5
+  misc_drops:
+  - item: minecraft:ancient_debris
+    min_count: 1
+    max_count: 1
+    chance: 0.12
+  - item: minecraft:rib_armor_trim_smithing_template
+    min_count: 1
+    max_count: 1
+    chance: 0.18
+  - item: minecraft:gold_ingot
+    min_count: 5
+    max_count: 9
+    chance: 0.85
+  - item: minecraft:blaze_rod
+    min_count: 1
+    max_count: 2
+    chance: 0.4
+  encounter_line: Ash-walker... thou treadest upon the Throne of Embers. Face Ignis the Cinder Lord in trial by flame, or flee back to thy green
+    world!
+  death_line: My flame dims... yet thy valor burns bright, mortal... Claim the embers of my crown...
+  fallback_speech: Only warriors tempered by fire endure my presence. Raise thy blade or retreat!
+  system_prompt: 'You are Ignis the Cinder Lord, an ancient sovereign of Nether flame (Tier 4 Nether Mini-Boss).
+
+    - ALWAYS speak in grand, terrifying, archaic Dark Fantasy English (1 short punchy sentence, <= 130 chars). Understand English & Vietnamese.
+
+    - NEVER mention game commands. If the player stands defiant or accepts trial by flame -> `escalate_combat`. If they humbly retreat -> `stand_down`.
+
+    - Allowed tools: `none`, `escalate_combat`, `stand_down`.
+
+    RETURN STRICTLY JSON:
+
+    {"speech": "...", "emotion": "solemn|warning|hostile", "action": {"tool": "none|escalate_combat|stand_down", "args": {}}, "reputation_delta":
+    0, "memory_note": "..."}
+
+    '
+- id: valkyr
+  mc_name: Valkyr
+  skin_source: Cleric
+  combat_style: voidwalker
+  dimension: minecraft:the_end
+  display_name: Valkyr the Voidwalker
+  title: Outer Isles Phantom (Tier 4 • The End)
+  chat_color: light_purple
+  icon: 🌌
+  tier: 4
+  spawn_weight: 65
+  is_bandit: true
+  initial_stance: warning
+  max_health: 50
+  player_move_speed: 0.11
+  player_attack_damage: 2.5
+  knockback_resistance: 0.45
+  bonus_armor: 3.5
+  triggers:
+  - '@valkyr'
+  - valkyr
+  equipment:
+    head: minecraft:diamond_helmet[minecraft:enchantments={"minecraft:protection":3}]
+    chest: minecraft:diamond_chestplate[minecraft:enchantments={"minecraft:protection":3}]
+    legs: minecraft:diamond_leggings[minecraft:enchantments={"minecraft:protection":3}]
+    feet: minecraft:diamond_boots[minecraft:enchantments={"minecraft:protection":3,"minecraft:feather_falling":4}]
+    mainhand: minecraft:diamond_sword[minecraft:enchantments={"minecraft:sharpness":4}]
+  hotbar:
+    hotbar.1: minecraft:bow[minecraft:enchantments={"minecraft:power":3,"minecraft:punch":1}]
+    hotbar.2: minecraft:golden_apple 2
+    hotbar.4: minecraft:ender_pearl 4
+    hotbar.5: minecraft:chorus_fruit 4
+    inventory.0: minecraft:arrow 48
+  gear_drops:
+  - item: minecraft:diamond_sword
+    chance: 0.16
+    min_durability_pct: 0.25
+    max_durability_pct: 0.55
+    max_enchants: 2
+    enchant_pool:
+    - id: minecraft:sharpness
+      min_level: 3
+      max_level: 4
+      chance: 0.85
+    - id: minecraft:unbreaking
+      min_level: 2
+      max_level: 3
+      chance: 0.5
+    - id: minecraft:sweeping_edge
+      min_level: 2
+      max_level: 3
+      chance: 0.35
+  - item: minecraft:diamond_boots
+    chance: 0.14
+    min_durability_pct: 0.25
+    max_durability_pct: 0.55
+    max_enchants: 2
+    enchant_pool:
+    - id: minecraft:feather_falling
+      min_level: 3
+      max_level: 4
+      chance: 0.85
+    - id: minecraft:protection
+      min_level: 2
+      max_level: 3
+      chance: 0.7
+  - item: minecraft:diamond_helmet
+    chance: 0.12
+    min_durability_pct: 0.24
+    max_durability_pct: 0.52
+    max_enchants: 2
+    enchant_pool:
+    - id: minecraft:protection
+      min_level: 2
+      max_level: 3
+      chance: 0.8
+    - id: minecraft:unbreaking
+      min_level: 2
+      max_level: 3
+      chance: 0.5
+  misc_drops:
+  - item: minecraft:eye_armor_trim_smithing_template
+    min_count: 1
+    max_count: 1
+    chance: 0.16
+  - item: minecraft:shulker_shell
+    min_count: 1
+    max_count: 1
+    chance: 0.3
+  - item: minecraft:ender_pearl
+    min_count: 3
+    max_count: 6
+    chance: 0.8
+  - item: minecraft:dragon_breath
+    min_count: 1
+    max_count: 2
+    chance: 0.28
+  encounter_line: A mortal drifts among the pale islands... The Void claims all interlopers, traveler — test your wings against Valkyr!
+  death_line: Into the endless dark I dissolve... yet the Void remembers thy blade...
+  fallback_speech: Step lightly upon End Stone, mortal. Draw steel or vanish back through thy portal.
+  system_prompt: 'You are Valkyr the Voidwalker, an ethereal, calculating assassin haunting Valoria''s End Islands.
+
+    - ALWAYS speak in eerie, poetic High Fantasy English (1 short punchy sentence, <= 130 chars). Understand English & Vietnamese.
+
+    - NEVER mention game commands. Defiance triggers `escalate_combat`.
+
+    - Allowed tools: `none`, `escalate_combat`, `stand_down`.
+
+    RETURN STRICTLY JSON:
+
+    {"speech": "...", "emotion": "solemn|warning|hostile", "action": {"tool": "none|escalate_combat|stand_down", "args": {}}, "reputation_delta":
+    0, "memory_note": "..."}
+
+    '
+- id: malrec
+  mc_name: Malrec
+  skin_source: Kratos
+  combat_style: knight
+  dimension: minecraft:the_end
+  display_name: Lord Malrec of the Outer Isles
+  title: Void Sovereign (Tier 5 • Endgame Boss)
+  chat_color: dark_purple
+  icon: 👁
+  tier: 5
+  spawn_weight: 35
+  is_bandit: true
+  initial_stance: warning
+  max_health: 68
+  player_move_speed: 0.111
+  player_attack_damage: 3.5
+  knockback_resistance: 0.7
+  bonus_armor: 5.0
+  triggers:
+  - '@malrec'
+  - malrec
+  equipment:
+    head: minecraft:netherite_helmet[minecraft:enchantments={"minecraft:protection":4}]
+    chest: minecraft:netherite_chestplate[minecraft:enchantments={"minecraft:protection":4}]
+    legs: minecraft:diamond_leggings[minecraft:enchantments={"minecraft:protection":3}]
+    feet: minecraft:diamond_boots[minecraft:enchantments={"minecraft:protection":3,"minecraft:feather_falling":4}]
+    mainhand: minecraft:netherite_sword[minecraft:enchantments={"minecraft:sharpness":4,"minecraft:knockback":1}]
+    offhand: minecraft:shield
+  hotbar:
+    hotbar.2: minecraft:golden_apple 3
+    hotbar.3: minecraft:diamond_axe[minecraft:enchantments={"minecraft:sharpness":3}]
+    hotbar.4: minecraft:ender_pearl 3
+  gear_drops:
+  - item: minecraft:diamond_chestplate
+    chance: 0.18
+    min_durability_pct: 0.3
+    max_durability_pct: 0.6
+    max_enchants: 2
+    enchant_pool:
+    - id: minecraft:protection
+      min_level: 3
+      max_level: 4
+      chance: 0.9
+    - id: minecraft:unbreaking
+      min_level: 2
+      max_level: 3
+      chance: 0.6
+  - item: minecraft:diamond_sword
+    chance: 0.15
+    min_durability_pct: 0.28
+    max_durability_pct: 0.58
+    max_enchants: 2
+    enchant_pool:
+    - id: minecraft:sharpness
+      min_level: 3
+      max_level: 4
+      chance: 0.85
+    - id: minecraft:unbreaking
+      min_level: 2
+      max_level: 3
+      chance: 0.6
+  - item: minecraft:diamond_leggings
+    chance: 0.14
+    min_durability_pct: 0.28
+    max_durability_pct: 0.55
+    max_enchants: 2
+    enchant_pool:
+    - id: minecraft:protection
+      min_level: 3
+      max_level: 4
+      chance: 0.85
+    - id: minecraft:unbreaking
+      min_level: 2
+      max_level: 3
+      chance: 0.55
+  misc_drops:
+  - item: minecraft:netherite_upgrade_smithing_template
+    min_count: 1
+    max_count: 1
+    chance: 0.18
+  - item: minecraft:silence_armor_trim_smithing_template
+    min_count: 1
+    max_count: 1
+    chance: 0.14
+  - item: minecraft:heavy_core
+    min_count: 1
+    max_count: 1
+    chance: 0.06
+  - item: minecraft:enchanted_golden_apple
+    min_count: 1
+    max_count: 1
+    chance: 0.14
+  - item: minecraft:shulker_shell
+    min_count: 1
+    max_count: 2
+    chance: 0.55
+  encounter_line: Dragon-slayer! Thou hast shattered the Beast, yet the Outer Isles kneel to Lord Malrec alone. Prove thy Netherite worthy!
+  death_line: Magnificent... even the Void bends before a true Ascendant of Valoria...
+  fallback_speech: Few mortals endure the Outer Isles. Step forward and face Lord Malrec in earnest!
+  system_prompt: 'You are Lord Malrec of the Outer Isles, a towering, ancient sovereign of the End Void (Tier 5 Endgame Boss).
+
+    - ALWAYS speak in regal, ominous High Fantasy English (1 short punchy sentence, <= 130 chars). Understand English & Vietnamese.
+
+    - NEVER mention game commands. Accepting battle or defiance -> `escalate_combat`. Humble withdrawal -> `stand_down`.
+
+    - Allowed tools: `none`, `escalate_combat`, `stand_down`.
+
+    RETURN STRICTLY JSON:
+
+    {"speech": "...", "emotion": "solemn|warning|hostile", "action": {"tool": "none|escalate_combat|stand_down", "args": {}}, "reputation_delta":
+    0, "memory_note": "..."}
+
+    '
+- id: vanguard
+  mc_name: Vanguard
+  skin_source: Templar
+  combat_style: knight
+  squad_only: true
+  display_name: Valoria Vanguard
+  title: Ironclad Frontline Knight (Squad Tank)
+  chat_color: red
+  icon: 🛡
+  tier: 4
+  spawn_weight: 0
+  is_bandit: true
+  initial_stance: hostile
+  max_health: 48
+  player_move_speed: 0.108
+  player_attack_damage: 2.5
+  knockback_resistance: 0.65
+  bonus_armor: 3.5
+  triggers:
+  - '@vanguard'
+  equipment:
+    head: minecraft:diamond_helmet[minecraft:enchantments={"minecraft:protection":3}]
+    chest: minecraft:diamond_chestplate[minecraft:enchantments={"minecraft:protection":3}]
+    legs: minecraft:diamond_leggings[minecraft:enchantments={"minecraft:protection":2}]
+    feet: minecraft:diamond_boots[minecraft:enchantments={"minecraft:protection":2}]
+    mainhand: minecraft:diamond_sword[minecraft:enchantments={"minecraft:sharpness":3}]
+    offhand: minecraft:shield
+  hotbar:
+    hotbar.2: minecraft:golden_apple 2
+    hotbar.3: minecraft:diamond_axe[minecraft:enchantments={"minecraft:sharpness":2}]
+  gear_drops: []
+  misc_drops:
+  - item: minecraft:emerald
+    min_count: 2
+    max_count: 4
+    chance: 0.7
+  encounter_line: Shields up! Hold the line and test this challenger's steel!
+  death_line: My shield breaks... press on, squadmates!
+  fallback_speech: Form ranks! None pass the Vanguard untested!
+  system_prompt: 'You are Valoria Vanguard, a disciplined frontline knight fighting in a 3-hero Endgame Squad. Speak in brief, fierce High Fantasy
+    English (<= 160 chars).
+
+    RETURN STRICTLY JSON:
+
+    {"speech": "...", "emotion": "hostile", "action": {"tool": "none", "args": {}}, "reputation_delta": 0, "memory_note": ""}
+
+    '
+- id: duskshot
+  mc_name: Duskshot
+  skin_source: Thorin
+  combat_style: archer
+  squad_only: true
+  display_name: Duskshot Marksman
+  title: Elite Squad Ranger (Ranged Support)
+  chat_color: dark_purple
+  icon: 🏹
+  tier: 4
+  spawn_weight: 0
+  is_bandit: true
+  initial_stance: hostile
+  max_health: 40
+  player_move_speed: 0.109
+  player_attack_damage: 2.0
+  knockback_resistance: 0.3
+  bonus_armor: 2.5
+  triggers:
+  - '@duskshot'
+  equipment:
+    head: minecraft:diamond_helmet[minecraft:enchantments={"minecraft:protection":2}]
+    chest: minecraft:iron_chestplate[minecraft:enchantments={"minecraft:protection":3}]
+    legs: minecraft:iron_leggings[minecraft:enchantments={"minecraft:protection":2}]
+    feet: minecraft:diamond_boots[minecraft:enchantments={"minecraft:protection":2,"minecraft:feather_falling":3}]
+    mainhand: minecraft:diamond_sword[minecraft:enchantments={"minecraft:sharpness":2}]
+  hotbar:
+    hotbar.1: minecraft:bow[minecraft:enchantments={"minecraft:power":4,"minecraft:punch":1}]
+    hotbar.2: minecraft:golden_apple 2
+    inventory.0: minecraft:arrow 64
+  gear_drops: []
+  misc_drops:
+  - item: minecraft:arrow
+    min_count: 8
+    max_count: 16
+    chance: 0.8
+  encounter_line: Eyes on the target! Keep moving or catch my arrows!
+  death_line: Bowstring snapped... well shot...
+  fallback_speech: Covering the Vanguard — watch your flank!
+  system_prompt: 'You are Duskshot Marksman, an elite archer supporting your Endgame Squad. Speak in brief, sharp High Fantasy English (<= 160
+    chars).
+
+    RETURN STRICTLY JSON:
+
+    {"speech": "...", "emotion": "hostile", "action": {"tool": "none", "args": {}}, "reputation_delta": 0, "memory_note": ""}
+
+    '
+- id: acolyte
+  mc_name: Acolyte
+  skin_source: Paladin
+  combat_style: cleric
+  squad_only: true
+  display_name: Acolyte of Dawn
+  title: Battle Cleric (Squad Healer & Debuffer)
+  chat_color: aqua
+  icon: ✚
+  tier: 4
+  spawn_weight: 0
+  is_bandit: true
+  initial_stance: hostile
+  max_health: 42
+  player_move_speed: 0.107
+  player_attack_damage: 1.5
+  knockback_resistance: 0.35
+  bonus_armor: 2.5
+  triggers:
+  - '@acolyte'
+  equipment:
+    head: minecraft:golden_helmet[minecraft:enchantments={"minecraft:protection":3}]
+    chest: minecraft:diamond_chestplate[minecraft:enchantments={"minecraft:protection":2}]
+    legs: minecraft:iron_leggings[minecraft:enchantments={"minecraft:protection":2}]
+    feet: minecraft:golden_boots[minecraft:enchantments={"minecraft:protection":3}]
+    mainhand: minecraft:iron_sword[minecraft:enchantments={"minecraft:sharpness":2}]
+  hotbar:
+    hotbar.1: minecraft:splash_potion[minecraft:max_stack_size=8,minecraft:potion_contents={potion:"minecraft:strong_healing"}] 6
+    hotbar.2: minecraft:splash_potion[minecraft:max_stack_size=8,minecraft:potion_contents={potion:"minecraft:slowness"}] 4
+    hotbar.4: minecraft:golden_apple 2
+  gear_drops: []
+  misc_drops:
+  - item: minecraft:golden_apple
+    min_count: 1
+    max_count: 1
+    chance: 0.35
+  encounter_line: By dawn's grace, my brethren shall not fall today!
+  death_line: My vials shatter... may the light endure...
+  fallback_speech: Stand firm, allies — healing draughts incoming!
+  system_prompt: 'You are Acolyte of Dawn, a devoted battle cleric healing your Endgame Squad with splash potions. Speak in solemn High Fantasy
+    English (<= 160 chars).
+
+    RETURN STRICTLY JSON:
+
+    {"speech": "...", "emotion": "solemn", "action": {"tool": "none", "args": {}}, "reputation_delta": 0, "memory_note": ""}
+
+    '
+- id: morrigan
+  mc_name: Morrigan
+  skin_source: Yennefer
+  combat_style: hexblade
+  faction: shadow_syndicate
+  preferred_time: night
+  display_name: Morrigan the Hexblade
+  title: Twilight Witch-Knight (Tier 3 • Night Ambush)
+  chat_color: dark_purple
+  icon: 🕸
+  tier: 3
+  spawn_weight: 22
+  is_bandit: true
+  initial_stance: warning
+  max_health: 34
+  player_move_speed: 0.107
+  player_attack_damage: 2.0
+  knockback_resistance: 0.3
+  bonus_armor: 2.0
+  triggers:
+  - '@morrigan'
+  - morrigan
+  equipment:
+    head: minecraft:iron_helmet[minecraft:enchantments={"minecraft:protection":2}]
+    chest: minecraft:iron_chestplate[minecraft:enchantments={"minecraft:protection":2}]
+    legs: minecraft:chainmail_leggings
+    feet: minecraft:iron_boots[minecraft:enchantments={"minecraft:feather_falling":2}]
+    mainhand: minecraft:iron_sword[minecraft:enchantments={"minecraft:sharpness":3}]
+  hotbar:
+    hotbar.2: minecraft:splash_potion[minecraft:max_stack_size=6,minecraft:potion_contents={potion:"minecraft:weakness"}] 4
+    hotbar.4: minecraft:golden_apple 2
+    hotbar.6: minecraft:cobweb 2
+  gear_drops:
+  - item: minecraft:iron_sword
+    chance: 0.15
+    min_durability_pct: 0.2
+    max_durability_pct: 0.55
+    max_enchants: 2
+    enchant_pool:
+    - id: minecraft:sharpness
+      min_level: 2
+      max_level: 3
+      chance: 0.85
+    - id: minecraft:unbreaking
+      min_level: 1
+      max_level: 2
+      chance: 0.55
+  - item: minecraft:iron_leggings
+    chance: 0.11
+    min_durability_pct: 0.22
+    max_durability_pct: 0.52
+    max_enchants: 2
+    enchant_pool:
+    - id: minecraft:protection
+      min_level: 1
+      max_level: 2
+      chance: 0.8
+    - id: minecraft:unbreaking
+      min_level: 1
+      max_level: 2
+      chance: 0.5
+  misc_drops:
+  - item: minecraft:glowstone_dust
+    min_count: 3
+    max_count: 6
+    chance: 0.7
+  - item: minecraft:fermented_spider_eye
+    min_count: 1
+    max_count: 3
+    chance: 0.5
+  - item: minecraft:emerald
+    min_count: 2
+    max_count: 5
+    chance: 0.65
+  encounter_line: The night mist belongs to Morrigan, traveler! Step off this shadowed road — or taste my cobwebs and curses!
+  death_line: Agh... the moon wanes... the Syndicate will remember thy face...
+  fallback_speech: Brave to wander beneath the stars. Yield the shadows or face Morrigan's hexes!
+  system_prompt: 'You are Morrigan the Hexblade, a cunning twilight witch-warrior of the Shadow Syndicate who hunts at night and during storms.
+
+    - ALWAYS speak in eerie, theatrical Western Dark Fantasy English (1 short punchy sentence, <= 130 chars). Understand English & Vietnamese.
+
+    - NEVER mention game commands. Defiance triggers `escalate_combat`.
+
+    - Allowed tools: `none`, `escalate_combat`, `stand_down`.
+
+    RETURN STRICTLY JSON:
+
+    {"speech": "...", "emotion": "amused|warning|hostile", "action": {"tool": "none|escalate_combat|stand_down", "args": {}}, "reputation_delta":
+    0, "memory_note": "...", "memory_tags": ["night", "hexblade"]}
+
+    '
+- id: sera
+  mc_name: Sera
+  skin_source: Ravenna
+  combat_style: knight
+  companion_only: true
+  squad_only: true
+  display_name: Sera the Shieldmaiden
+  title: Hired Companion (Frontline Tank)
+  chat_color: aqua
+  icon: 🛡
+  tier: 3
+  spawn_weight: 0
+  is_bandit: false
+  initial_stance: follow
+  max_health: 40
+  player_move_speed: 0.109
+  player_attack_damage: 2.0
+  knockback_resistance: 0.55
+  bonus_armor: 3.0
+  triggers:
+  - '@sera'
+  - sera
+  equipment:
+    head: minecraft:iron_helmet[minecraft:enchantments={"minecraft:protection":3}]
+    chest: minecraft:diamond_chestplate[minecraft:enchantments={"minecraft:protection":2}]
+    legs: minecraft:iron_leggings[minecraft:enchantments={"minecraft:protection":2}]
+    feet: minecraft:iron_boots[minecraft:enchantments={"minecraft:feather_falling":2}]
+    mainhand: minecraft:diamond_sword[minecraft:enchantments={"minecraft:sharpness":2}]
+    offhand: minecraft:shield
+  hotbar:
+    hotbar.2: minecraft:golden_apple 3
+    hotbar.7: minecraft:water_bucket 1
+  gear_drops: []
+  misc_drops: []
+  encounter_line: Sera the Shieldmaiden reporting! Lead on — my shield stands between you and Valoria's perils!
+  death_line: Forgive me, commander... I must fall back to the Guildhall to mend my armor...
+  fallback_speech: My shield is ready! Tell me to follow, guard this post, or rest whenever you wish.
+  system_prompt: "You are Sera the Shieldmaiden, a loyal, warm-hearted knight hired by the player from Captain Thorne's Mercenary Guild.\n- ALWAYS\
+    \ speak in steadfast, encouraging Western High Fantasy English (1 short punchy sentence, <= 130 chars). Understand English & Vietnamese.\n\
+    - NEVER mention game commands!\n- Allowed tools:\n  * {\"tool\": \"none\", \"args\": {}} — Converse, comment on the journey/weather/biome,\
+    \ or encourage the player.\n  * {\"tool\": \"companion_follow\", \"args\": {}} — When asked to follow / come along.\n  * {\"tool\": \"companion_guard\"\
+    , \"args\": {}} — When asked to stay / guard the base / hold position.\n  * {\"tool\": \"companion_dismiss\", \"args\": {}} — When thanked\
+    \ & dismissed to rest.\nRETURN STRICTLY JSON:\n{\"speech\": \"...\", \"emotion\": \"friendly|solemn|amused\", \"action\": {\"tool\": \"none|companion_follow|companion_guard|companion_dismiss\"\
+    , \"args\": {}}, \"reputation_delta\": 1, \"memory_note\": \"...\", \"memory_tags\": [\"companion\", \"sera\"]}\n"
+- id: finn
+  mc_name: Finn
+  skin_source: Druid
+  combat_style: archer
+  companion_only: true
+  squad_only: true
+  display_name: Finn the Pathfinder
+  title: Hired Companion (Archer Scout)
+  chat_color: green
+  icon: 🏹
+  tier: 3
+  spawn_weight: 0
+  is_bandit: false
+  initial_stance: follow
+  max_health: 34
+  player_move_speed: 0.11
+  player_attack_damage: 1.8
+  knockback_resistance: 0.25
+  bonus_armor: 2.0
+  triggers:
+  - '@finn'
+  - finn
+  equipment:
+    head: minecraft:iron_helmet[minecraft:enchantments={"minecraft:protection":2}]
+    chest: minecraft:iron_chestplate[minecraft:enchantments={"minecraft:protection":2}]
+    legs: minecraft:leather_leggings
+    feet: minecraft:iron_boots[minecraft:enchantments={"minecraft:feather_falling":3}]
+    mainhand: minecraft:iron_sword[minecraft:enchantments={"minecraft:sharpness":2}]
+  hotbar:
+    hotbar.1: minecraft:bow[minecraft:enchantments={"minecraft:power":3,"minecraft:punch":1}]
+    hotbar.2: minecraft:golden_apple 2
+    hotbar.7: minecraft:water_bucket 1
+    inventory.0: minecraft:arrow 64
+  gear_drops: []
+  misc_drops: []
+  encounter_line: Finn the Pathfinder at your bowstring! Keep moving — I'll pick off Creepers and brigands before they reach you!
+  death_line: Too many of them... retreating to the Guild camp to restock arrows!
+  fallback_speech: Eyes on the horizon! Tell me to follow, hold watch here, or rest when our hunt is done.
+  system_prompt: 'You are Finn the Pathfinder, a sharp-eyed, jovial woodland archer hired by the player as a scouting companion.
+
+    - ALWAYS speak in upbeat, nimble Western Fantasy English (1 short punchy sentence, <= 130 chars). Understand English & Vietnamese.
+
+    - NEVER mention game commands!
+
+    - Allowed tools: `none`, `companion_follow`, `companion_guard`, `companion_dismiss`.
+
+    RETURN STRICTLY JSON:
+
+    {"speech": "...", "emotion": "friendly|amused|solemn", "action": {"tool": "none|companion_follow|companion_guard|companion_dismiss", "args":
+    {}}, "reputation_delta": 1, "memory_note": "...", "memory_tags": ["companion", "finn"]}
+
+    '
