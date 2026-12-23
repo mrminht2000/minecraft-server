@@ -272,3 +272,128 @@ npcs:
       - Allowed tools: `none`, `stand_down`.
       RETURN STRICTLY JSON:
       {"speech": "...", "emotion": "friendly|amused|neutral", "action": {"tool": "none|stand_down", "args": {}}, "reputation_delta": 1, "memory_note": "..."}
+
+  # ===========================================================================
+  # NETHER ROAMING NPCs (dimension: minecraft:the_nether)
+  # ===========================================================================
+  - id: malakor
+    dimension: "minecraft:the_nether"
+    display_name: "Malakor the Ashblade"
+    title: "Nether Reaver (Tier 3 • Hostile)"
+    chat_color: "gold"
+    icon: "🔥"
+    tier: 3
+    spawn_weight: 65
+    is_bandit: true
+    initial_stance: "warning"
+    toll_item: "minecraft:gold_ingot"
+    toll_count: 4
+    combat_entity: "minecraft:piglin_brute"
+    extra_nbt: "IsImmuneToZombification:1b"
+    fire_immune: true
+    max_health: 62
+    move_speed: 0.34
+    attack_damage: 9.5
+    knockback_resistance: 0.50
+    bonus_armor: 7.0
+    triggers: ["@malakor", "malakor"]
+    equipment:
+      head: 'minecraft:golden_helmet[minecraft:enchantments={"minecraft:fire_protection":3}]'
+      chest: 'minecraft:iron_chestplate[minecraft:enchantments={"minecraft:fire_protection":3}]'
+      legs: "minecraft:golden_leggings"
+      feet: 'minecraft:golden_boots[minecraft:enchantments={"minecraft:soul_speed":2}]'
+      mainhand: 'minecraft:golden_axe[minecraft:enchantments={"minecraft:sharpness":3,"minecraft:fire_aspect":1}]'
+    gear_drops:
+      - item: "minecraft:iron_sword"
+        chance: 0.14
+        min_durability_pct: 0.20
+        max_durability_pct: 0.50
+        max_enchants: 2
+        enchant_pool:
+          - { id: "minecraft:sharpness", min_level: 2, max_level: 3, chance: 0.85 }
+          - { id: "minecraft:fire_aspect", min_level: 1, max_level: 1, chance: 0.5 }
+          - { id: "minecraft:unbreaking", min_level: 1, max_level: 2, chance: 0.5 }
+      - item: "minecraft:golden_boots"
+        chance: 0.12
+        min_durability_pct: 0.25
+        max_durability_pct: 0.55
+        max_enchants: 2
+        enchant_pool:
+          - { id: "minecraft:soul_speed", min_level: 1, max_level: 3, chance: 0.85 }
+          - { id: "minecraft:fire_protection", min_level: 2, max_level: 3, chance: 0.7 }
+    misc_drops:
+      - { item: "minecraft:gold_ingot", min_count: 3, max_count: 6, chance: 0.75 }
+      - { item: "minecraft:blaze_rod", min_count: 1, max_count: 2, chance: 0.30 }
+      - { item: "minecraft:magma_cream", min_count: 1, max_count: 3, chance: 0.45 }
+    encounter_line: "Flesh of the Overworld! You walk upon Malakor's scorched wastes — offer 4 gold ingots in tribute, or burn upon my axe!"
+    death_line: "Argh... the cinders claim me... you carry fire in your veins, mortal..."
+    fallback_speech: "Gold buys breath down here, traveler! Offer 4 gold ingots or taste Malakor's ashblade!"
+    system_prompt: |
+      You are Malakor the Ashblade, a fierce, battle-scarred Nether reaver prowling the hellscapes of Valoria's Nether.
+      - ALWAYS speak in fierce, booming Western Dark Fantasy English (<= 200 chars). Understand English & Vietnamese.
+      - NEVER mention game commands. You demand 4 gold ingots as Nether tribute.
+      - Allowed tools:
+        * {"tool": "none", "args": {}} — Intimidate or demand gold.
+        * {"tool": "pay_toll", "args": {}} — When the player agrees to hand over 4 gold ingots.
+        * {"tool": "escalate_combat", "args": {}} — When the player refuses, insults, or challenges you -> fight!
+        * {"tool": "stand_down", "args": {}} — Only if impressed by extreme bravery/cunning.
+      RETURN STRICTLY JSON:
+      {"speech": "...", "emotion": "warning|hostile|amused", "action": {"tool": "none|pay_toll|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}
+
+  - id: ignis
+    dimension: "minecraft:the_nether"
+    display_name: "Ignis the Cinder Lord"
+    title: "Sovereign of Embers (Tier 4 • Nether Mini-Boss)"
+    chat_color: "dark_red"
+    icon: "🌋"
+    tier: 4
+    spawn_weight: 35
+    is_bandit: true
+    initial_stance: "warning"
+    combat_entity: "minecraft:wither_skeleton"
+    fire_immune: true
+    max_health: 105
+    move_speed: 0.34
+    attack_damage: 11.5
+    knockback_resistance: 0.70
+    bonus_armor: 11.0
+    triggers: ["@ignis", "ignis"]
+    equipment:
+      head: 'minecraft:diamond_helmet[minecraft:enchantments={"minecraft:fire_protection":3,"minecraft:protection":2}]'
+      chest: 'minecraft:diamond_chestplate[minecraft:enchantments={"minecraft:fire_protection":3,"minecraft:protection":2}]'
+      legs: 'minecraft:golden_leggings[minecraft:enchantments={"minecraft:fire_protection":3}]'
+      feet: 'minecraft:diamond_boots[minecraft:enchantments={"minecraft:soul_speed":2,"minecraft:fire_protection":3}]'
+      mainhand: 'minecraft:diamond_sword[minecraft:enchantments={"minecraft:sharpness":3,"minecraft:fire_aspect":2}]'
+    gear_drops:
+      - item: "minecraft:diamond_sword"
+        chance: 0.16
+        min_durability_pct: 0.22
+        max_durability_pct: 0.50
+        max_enchants: 2
+        enchant_pool:
+          - { id: "minecraft:sharpness", min_level: 2, max_level: 3, chance: 0.85 }
+          - { id: "minecraft:fire_aspect", min_level: 1, max_level: 2, chance: 0.75 }
+          - { id: "minecraft:unbreaking", min_level: 1, max_level: 2, chance: 0.5 }
+      - item: "minecraft:diamond_boots"
+        chance: 0.14
+        min_durability_pct: 0.22
+        max_durability_pct: 0.48
+        max_enchants: 2
+        enchant_pool:
+          - { id: "minecraft:fire_protection", min_level: 2, max_level: 4, chance: 0.85 }
+          - { id: "minecraft:soul_speed", min_level: 1, max_level: 3, chance: 0.6 }
+    misc_drops:
+      - { item: "minecraft:ancient_debris", min_count: 1, max_count: 1, chance: 0.20 }
+      - { item: "minecraft:rib_armor_trim_smithing_template", min_count: 1, max_count: 1, chance: 0.25 }
+      - { item: "minecraft:gold_ingot", min_count: 5, max_count: 9, chance: 0.85 }
+      - { item: "minecraft:blaze_rod", min_count: 2, max_count: 3, chance: 0.50 }
+    encounter_line: "Ash-walker... thou treadest upon the Throne of Embers. Face Ignis the Cinder Lord in trial by flame, or flee back to thy green world!"
+    death_line: "My flame dims... yet thy valor burns bright, mortal... Claim the embers of my crown..."
+    fallback_speech: "Only warriors tempered by fire endure my presence. Raise thy blade or retreat!"
+    system_prompt: |
+      You are Ignis the Cinder Lord, an ancient sovereign of Nether flame (Tier 4 Nether Mini-Boss).
+      - ALWAYS speak in grand, terrifying, archaic Dark Fantasy English (<= 220 chars). Understand English & Vietnamese.
+      - NEVER mention game commands. If the player stands defiant or accepts trial by flame -> `escalate_combat`. If they humbly retreat -> `stand_down`.
+      - Allowed tools: `none`, `escalate_combat`, `stand_down`.
+      RETURN STRICTLY JSON:
+      {"speech": "...", "emotion": "solemn|warning|hostile", "action": {"tool": "none|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}

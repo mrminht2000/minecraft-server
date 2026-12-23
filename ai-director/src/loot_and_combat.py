@@ -28,6 +28,7 @@ ITEM_MAX_DURABILITY: dict[str, int] = {
     "minecraft:stone_sword": 131,
     "minecraft:iron_sword": 250,
     "minecraft:diamond_sword": 1561,
+    "minecraft:golden_axe": 32,
     "minecraft:bow": 384,
     "minecraft:leather_helmet": 55,
     "minecraft:leather_chestplate": 80,
@@ -37,6 +38,10 @@ ITEM_MAX_DURABILITY: dict[str, int] = {
     "minecraft:chainmail_chestplate": 240,
     "minecraft:chainmail_leggings": 225,
     "minecraft:chainmail_boots": 195,
+    "minecraft:golden_helmet": 77,
+    "minecraft:golden_chestplate": 112,
+    "minecraft:golden_leggings": 105,
+    "minecraft:golden_boots": 91,
     "minecraft:iron_helmet": 165,
     "minecraft:iron_chestplate": 240,
     "minecraft:iron_leggings": 225,
@@ -149,6 +154,8 @@ async def apply_combat_stats(rcon: AsyncRconClient, tag: str, cfg: dict[str, Any
     # Not all mob types have attack_damage (e.g. skeleton/pillager); ignore harmless error
     await rcon.command(f"attribute @e[tag={tag},limit=1] minecraft:attack_damage base set {atk_dmg:.1f}")
     await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:instant_health 1 6 true")
+    if cfg.get("fire_immune"):
+        await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:fire_resistance infinite 0 true")
 
 
 async def run_tactical_combat_tick(
@@ -248,9 +255,55 @@ async def run_tactical_combat_tick(
             )
         elif (now - last_ability) >= 14.0 and nearest_dist <= 10.0:
             state["last_ability_at"] = now
-            # Crushing shockwave aura
             await rcon.command(f"execute at @e[tag={tag},limit=1] run particle minecraft:flame ~ ~0.5 ~ 1.8 0.3 1.8 0.05 30 force")
             await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:speed 4 1 true")
+
+    # --- 5. Malakor the Ashblade (Nether Tier 3): Cinder Slam & Frenzy ---
+    elif npc_id == "malakor":
+        if hp_pct <= 0.50 and not state.get("used_frenzy"):
+            state["used_frenzy"] = True
+            state["last_ability_at"] = now
+            await rcon.command(f"execute at @e[tag={tag},limit=1] run particle minecraft:lava ~ ~1 ~ 1.4 0.8 1.4 0.1 35 force")
+            await rcon.command(f"execute at @e[tag={tag},limit=1] run playsound minecraft:entity.piglin_brute.angry master @a[distance=..32] ~ ~ ~ 0.9 0.8")
+            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:strength 16 1 true")
+            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:speed 12 1 true")
+            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:regeneration 5 1 true")
+            await rcon.npc_say("@a", cfg["display_name"], cfg["title"], cfg["chat_color"], "Blood and brimstone! Malakor's ashblade thirsts!", cfg["icon"])
+        elif nearest_dist <= 6.0 and (now - last_ability) >= 13.0:
+            state["last_ability_at"] = now
+            await rcon.command(f"execute at @e[tag={tag},limit=1] run particle minecraft:flame ~ ~0.8 ~ 1.5 0.4 1.5 0.08 28 force")
+            await rcon.command(f"effect give {nearest_player} minecraft:weakness 5 0 false")
+
+    # --- 6. Ignis the Cinder Lord (Nether Tier 4 Mini-Boss): Phase 2 Sovereign of Embers ---
+    elif npc_id == "ignis":
+        if hp_pct <= 0.55 and not state.get("phase2"):
+            state["phase2"] = True
+            state["last_ability_at"] = now
+            x, y, z = npc_pos
+            await rcon.command(f"execute in minecraft:the_nether run particle minecraft:soul_fire_flame {x:.1f} {y + 1:.1f} {z:.1f} 1.8 1.5 1.8 0.1 80 force")
+            await rcon.command(f"execute in minecraft:the_nether run playsound minecraft:entity.wither.spawn master @a[distance=..48] {x:.1f} {y:.1f} {z:.1f} 0.7 1.1")
+            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:strength 30 1 true")
+            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:resistance 25 0 true")
+            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:speed 25 1 true")
+            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:regeneration 7 1 true")
+            cname = json.dumps({"text": "Cinder Sentinel", "color": "gold"}, ensure_ascii=False)
+            for dx in (-3, 3):
+                await rcon.command(
+                    f'execute in minecraft:the_nether run summon minecraft:blaze {x + dx:.1f} {y + 1.5:.1f} {z:.1f} '
+                    f'{{CustomName:\'{cname}\',Tags:["mc1_minion","mc1_ignis_minion"]}}'
+                )
+            await rcon.npc_say(
+                "@a",
+                cfg["display_name"],
+                cfg["title"],
+                cfg["chat_color"],
+                "The Throne of Embers awakens! Rise, Cinder Sentinels — reduce this intruder to ash!",
+                cfg["icon"],
+            )
+        elif (now - last_ability) >= 12.0 and nearest_dist <= 12.0:
+            state["last_ability_at"] = now
+            await rcon.command(f"execute at @e[tag={tag},limit=1] run particle minecraft:lava ~ ~1 ~ 1.6 0.6 1.6 0.1 35 force")
+            await rcon.command(f"effect give {nearest_player} minecraft:mining_fatigue 6 0 false")
 
 
 async def trigger_merchant_retaliation(
@@ -303,6 +356,25 @@ async def trigger_merchant_retaliation(
             f'summon minecraft:evoker {x + 2:.1f} {y + 0.5:.1f} {z:.1f} '
             f'{{CustomName:\'{g_name}\',CustomNameVisible:1b,Tags:["mc1_guard"]}}'
         )
+
+    elif npc_id == "vesper":
+        # Vesper the Ember Broker unleashes 2 Nether Brute Enforcers + Wither curse!
+        await rcon.npc_say(
+            "@a",
+            cfg["display_name"],
+            cfg["title"],
+            cfg["chat_color"],
+            f"Foolish mortal {attacker}! Nobody spills blood in Vesper's market — Ember Brutes, drag them to the lava!",
+            cfg["icon"],
+        )
+        await rcon.command(f"effect give {attacker} minecraft:wither 5 0 false")
+        g_name = json.dumps({"text": "Ember Syndicate Brute", "color": "dark_purple", "bold": True}, ensure_ascii=False)
+        for dx in (-2, 2):
+            await rcon.command(
+                f'execute in minecraft:the_nether run summon minecraft:piglin_brute {x + dx:.1f} {y + 0.5:.1f} {z:.1f} '
+                f'{{CustomName:\'{g_name}\',CustomNameVisible:1b,IsImmuneToZombification:1b,Tags:["mc1_guard"]}}'
+            )
+        await rcon.command('effect give @e[tag=mc1_guard] minecraft:fire_resistance infinite 0 true')
 
     else:
         # Barnaby & Aldric summon Valoria Guild Guards

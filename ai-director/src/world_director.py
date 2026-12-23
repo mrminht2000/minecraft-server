@@ -49,6 +49,7 @@ class ActiveRoamingNpc:
     npc_id: str
     display_name: str
     tag: str
+    dimension: str
     tier: int
     is_bandit: bool
     stance: str  # "friendly" | "warning" | "hostile"
@@ -67,6 +68,7 @@ class ActiveRoleNpc:
     npc_id: str
     display_name: str
     tag: str
+    dimension: str
     spawned_at: float
     depart_at: float
     x: float
@@ -172,16 +174,96 @@ class WorldDirector:
     def _dist(a: tuple[float, float, float], b: tuple[float, float, float]) -> float:
         return math.sqrt((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2)
 
-    def _nearest_overworld_player(self, pos: tuple[float, float, float]) -> tuple[str | None, float]:
+    def _nearest_player_in_dim(self, pos: tuple[float, float, float], dim: str) -> tuple[str | None, float]:
         nearest_player: str | None = None
         nearest_dist = 9999.0
-        for p, (px, py, pz, dim) in self.player_positions.items():
-            if dim == "minecraft:overworld":
+        for p, (px, py, pz, pdim) in self.player_positions.items():
+            if pdim == dim:
                 d = self._dist((px, py, pz), pos)
                 if d < nearest_dist:
                     nearest_dist = d
                     nearest_player = p
         return nearest_player, nearest_dist
+
+    async def _place_on_safe_ground(
+        self,
+        dim: str,
+        px: float,
+        py: float,
+        pz: float,
+        min_d: float,
+        max_d: float,
+        tag: str,
+        attempts: int = 6,
+    ) -> tuple[float, float, float] | None:
+        """Repeatedly test candidate spots so NPCs ONLY spawn on open solid ground:
+        - NEVER on tree leaves, logs, planks, fences, roofs, water, or lava
+        - NEVER in underground caves (Overworld y >= 60 + open sky clearance)
+        - NEVER inside narrow player-dug 1x1 / 2x2 holes (3x3 chest-height clearance)
+        - In Nether: strictly inside cavern floor (32 <= y <= 116), never bedrock roof or lava
+        """
+        for _ in range(attempts):
+            angle = random.uniform(0, 2 * math.pi)
+            dist = random.uniform(min_d, max_d)
+            sx = int(px + math.cos(angle) * dist)
+            sz = int(pz + math.sin(angle) * dist)
+
+            if dim == "minecraft:the_nether":
+                ceiling = min(116, max(36, int(py) + 10))
+                await self.rcon.command(
+                    f"execute in {dim} run spreadplayers {sx} {sz} 2 6 under {ceiling} false @e[tag={tag},limit=1]"
+                )
+                check_cmd = (
+                    f"execute in {dim} at @e[tag={tag},limit=1] "
+                    f"unless block ~ ~-1 ~ minecraft:lava "
+                    f"unless block ~ ~-1 ~ minecraft:fire "
+                    f"unless block ~ ~-1 ~ minecraft:soul_fire "
+                    f"unless block ~ ~-1 ~ minecraft:magma_block "
+                    f"unless block ~ ~-1 ~ minecraft:bedrock "
+                    f"unless block ~ ~-1 ~ minecraft:air "
+                    f"if block ~ ~1 ~ minecraft:air "
+                    f"if block ~ ~2 ~ minecraft:air "
+                    f"if block ~1 ~1 ~ minecraft:air "
+                    f"if block ~-1 ~1 ~ minecraft:air "
+                    f"if block ~ ~1 ~1 minecraft:air "
+                    f"if block ~ ~1 ~-1 minecraft:air "
+                    f"run data get entity @e[tag={tag},limit=1] Pos"
+                )
+            else:
+                await self.rcon.command(
+                    f"execute in {dim} run spreadplayers {sx} {sz} 2 6 false @e[tag={tag},limit=1]"
+                )
+                check_cmd = (
+                    f"execute in {dim} at @e[tag={tag},limit=1] "
+                    f"unless block ~ ~-1 ~ #minecraft:leaves "
+                    f"unless block ~ ~-1 ~ #minecraft:logs "
+                    f"unless block ~ ~-1 ~ #minecraft:planks "
+                    f"unless block ~ ~-1 ~ #minecraft:fences "
+                    f"unless block ~ ~-1 ~ minecraft:water "
+                    f"unless block ~ ~-1 ~ minecraft:lava "
+                    f"unless block ~ ~-1 ~ minecraft:air "
+                    f"if block ~ ~1 ~ minecraft:air "
+                    f"if block ~ ~2 ~ minecraft:air "
+                    f"if block ~ ~5 ~ minecraft:air "
+                    f"if block ~1 ~1 ~ minecraft:air "
+                    f"if block ~-1 ~1 ~ minecraft:air "
+                    f"if block ~ ~1 ~1 minecraft:air "
+                    f"if block ~ ~1 ~-1 minecraft:air "
+                    f"run data get entity @e[tag={tag},limit=1] Pos"
+                )
+
+            resp = await self.rcon.command(check_cmd)
+            mp = POS_RE.search(resp)
+            if not mp:
+                continue
+            x, y, z = float(mp.group(1)), float(mp.group(2)), float(mp.group(3))
+            if dim == "minecraft:overworld" and y < 60.0:
+                continue
+            if dim == "minecraft:the_nether" and not (32.0 <= y <= 116.0):
+                continue
+            return (x, y, z)
+
+        return None
 
     # =========================================================================
     # Event Handler from MinecraftLogWatcher
@@ -270,11 +352,12 @@ class WorldDirector:
         earshot = self.settings.nearby_chat_radius  # default 18 blocks
 
         # ---------------------------------------------------------------------
-        # 2. Explicit `@name` tagging for Special Role NPCs (ONLY when nearby!)
+        # 2. Explicit `@name` tagging for Special Role NPCs (ONLY when nearby in same dim!)
         # ---------------------------------------------------------------------
         for npc_id, cfg in self.role_cfgs.items():
             if f"@{npc_id}" in lower or any(t in lower for t in cfg["triggers"] if t.startswith("@")):
-                epos = await self.get_entity_pos(f"mc1_role_{npc_id}") if dim == "minecraft:overworld" else None
+                npc_dim = cfg.get("dimension", "minecraft:overworld")
+                epos = await self.get_entity_pos(f"mc1_role_{npc_id}") if dim == npc_dim else None
                 if not epos or self._dist((px, py, pz), epos) > earshot:
                     await self.rcon.system_notice(
                         player,
@@ -286,12 +369,12 @@ class WorldDirector:
                 return
 
         # ---------------------------------------------------------------------
-        # 3. Explicit `@name` tagging for Roaming NPCs (ONLY when nearby!)
+        # 3. Explicit `@name` tagging for Roaming NPCs (ONLY when nearby in same dim!)
         # ---------------------------------------------------------------------
         for npc_id, cfg in self.roaming_cfgs.items():
             if f"@{npc_id}" in lower:
                 active = self.active_roaming.get(npc_id)
-                epos = await self.get_entity_pos(active.tag) if (active and dim == "minecraft:overworld") else None
+                epos = await self.get_entity_pos(active.tag) if (active and dim == active.dimension) else None
                 if not active or not epos or self._dist((px, py, pz), epos) > earshot:
                     await self.rcon.system_notice(
                         player,
@@ -305,12 +388,11 @@ class WorldDirector:
         # ---------------------------------------------------------------------
         # 4. Natural Proximity Chat (NO `@` or `!` needed when standing <= 12 blocks!)
         # ---------------------------------------------------------------------
-        if lower.startswith("!") or dim != "minecraft:overworld":
+        if lower.startswith("!") or dim not in {"minecraft:overworld", "minecraft:the_nether"}:
             return
 
-        # Check if player mentioned a nearby NPC's name naturally without `@`
         for npc_id, cfg in self.role_cfgs.items():
-            if npc_id in lower:
+            if npc_id in lower and dim == cfg.get("dimension", "minecraft:overworld"):
                 epos = await self.get_entity_pos(f"mc1_role_{npc_id}")
                 if epos and self._dist((px, py, pz), epos) <= earshot:
                     self.chat_rate_limit[player.lower()] = now
@@ -329,18 +411,22 @@ class WorldDirector:
     async def _find_closest_local_npc(
         self, player_pos: tuple[float, float, float], dim: str, max_dist: float
     ) -> tuple[str, str] | None:
-        if dim != "minecraft:overworld":
+        if dim not in {"minecraft:overworld", "minecraft:the_nether"}:
             return None
         best: tuple[str, str] | None = None
         best_dist = max_dist
         for npc_id, active in list(self.active_roaming.items()):
+            if active.dimension != dim:
+                continue
             epos = await self.get_entity_pos(active.tag)
             if epos:
                 d = self._dist(player_pos, epos)
                 if d <= best_dist:
                     best_dist = d
                     best = ("roaming", npc_id)
-        for npc_id in self.role_cfgs:
+        for npc_id, cfg in self.role_cfgs.items():
+            if cfg.get("dimension", "minecraft:overworld") != dim:
+                continue
             epos = await self.get_entity_pos(f"mc1_role_{npc_id}")
             if epos:
                 d = self._dist(player_pos, epos)
@@ -465,52 +551,66 @@ class WorldDirector:
         if not pos:
             return
         px, py, pz, dim = pos
-        if dim != "minecraft:overworld":
+        if dim not in {"minecraft:overworld", "minecraft:the_nether"}:
             return
 
-        candidates = [cfg for nid, cfg in self.roaming_cfgs.items() if nid not in self.active_roaming]
+        candidates = [
+            cfg
+            for nid, cfg in self.roaming_cfgs.items()
+            if nid not in self.active_roaming and cfg.get("dimension", "minecraft:overworld") == dim
+        ]
         if not candidates:
             return
 
         if forced_id and forced_id in self.roaming_cfgs and forced_id not in self.active_roaming:
             cfg = self.roaming_cfgs[forced_id]
+            dim = cfg.get("dimension", dim)
         else:
             weights = [c["spawn_weight"] for c in candidates]
             cfg = random.choices(candidates, weights=weights, k=1)[0]
 
-        angle = random.uniform(0, 2 * math.pi)
-        dist = random.uniform(self.settings.roaming_min_dist, self.settings.roaming_max_dist)
-        sx = int(px + math.cos(angle) * dist)
-        sz = int(pz + math.sin(angle) * dist)
-        sy = int(max(64, py + 2))
+        # Skip Overworld surface spawning if player is deep underground mining (y < 52)
+        if dim == "minecraft:overworld" and py < 52.0 and not forced_id:
+            return
+
+        min_d = 26 if dim == "minecraft:the_nether" else self.settings.roaming_min_dist
+        max_d = 48 if dim == "minecraft:the_nether" else self.settings.roaming_max_dist
+        sx, sz = int(px), int(pz)
+        sy = int(min(114, max(36, py + 1))) if dim == "minecraft:the_nether" else int(max(64, py + 2))
 
         npc_id = cfg["id"]
         tag = f"mc1_npc_{npc_id}"
         name_json = json.dumps({"text": cfg["display_name"], "color": cfg["chat_color"], "bold": True}, ensure_ascii=False)
+        extra_nbt = f",{cfg['extra_nbt']}" if cfg.get("extra_nbt") else ""
 
         await self.rcon.command(f"kill @e[tag={tag}]")
 
-        # Prevent vanilla full-durability equipment drops so our rare randomized loot table controls drops!
         nbt = (
-            f'{{CustomName:\'{name_json}\',CustomNameVisible:1b,PersistenceRequired:1b,'
+            f'{{CustomName:\'{name_json}\',CustomNameVisible:1b,PersistenceRequired:1b{extra_nbt},'
             f'drop_chances:{{head:0.0f,chest:0.0f,legs:0.0f,feet:0.0f,mainhand:0.0f,offhand:0.0f}},'
             f'Tags:["mc1_npc","mc1_roaming","{tag}"]}}'
         )
         entity_type = "easy_npc:humanoid" if cfg["initial_stance"] in {"warning", "friendly"} else cfg["combat_entity"]
-        resp = await self.rcon.command(f"summon {entity_type} {sx} {sy} {sz} {nbt}")
+        resp = await self.rcon.command(f"execute in {dim} run summon {entity_type} {sx} {sy} {sz} {nbt}")
         if "Unable to summon" in resp or "Unknown entity" in resp:
             entity_type = cfg["combat_entity"]
-            await self.rcon.command(f"summon {entity_type} {sx} {sy} {sz} {nbt}")
+            await self.rcon.command(f"execute in {dim} run summon {entity_type} {sx} {sy} {sz} {nbt}")
 
-        await self.rcon.command(f"spreadplayers {sx} {sz} 2 10 false @e[tag={tag},limit=1]")
+        epos = await self._place_on_safe_ground(dim, px, py, pz, min_d, max_d, tag)
+        if not epos:
+            # No clean open ground found (e.g. dense canopy/ocean/pit) -> abort cleanly!
+            await self.rcon.command(f"tp @e[tag={tag}] 0 -200 0")
+            await self.rcon.command(f"kill @e[tag={tag}]")
+            log.info("Skipped spawning roaming NPC '%s' (no clean open ground near %s)", npc_id, player)
+            return
+
         await self._equip_roaming_entity(tag, cfg)
-
-        epos = await self.get_entity_pos(tag) or (float(sx), float(sy), float(sz))
         hp = await get_entity_health(self.rcon, tag) or float(cfg.get("max_health", 34))
         self.active_roaming[npc_id] = ActiveRoamingNpc(
             npc_id=npc_id,
             display_name=cfg["display_name"],
             tag=tag,
+            dimension=dim,
             tier=cfg["tier"],
             is_bandit=cfg["is_bandit"],
             stance=cfg["initial_stance"],
@@ -523,8 +623,9 @@ class WorldDirector:
         )
         self.last_roaming_spawn = time.time()
         log.info(
-            "Spawned roaming NPC '%s' (tier %d, %s) at %.0f, %.0f, %.0f near %s",
+            "Spawned roaming NPC '%s' (%s, tier %d, %s) at %.0f, %.0f, %.0f near %s",
             cfg["display_name"],
+            dim,
             cfg["tier"],
             entity_type,
             epos[0],
@@ -559,12 +660,13 @@ class WorldDirector:
         await self.rcon.command(f"tp @e[tag={active.tag}] 0 -200 0")
         await self.rcon.command(f"kill @e[tag={active.tag}]")
 
+        extra_nbt = f",{cfg['extra_nbt']}" if cfg.get("extra_nbt") else ""
         nbt = (
-            f'{{CustomName:\'{name_json}\',CustomNameVisible:1b,PersistenceRequired:1b,'
+            f'{{CustomName:\'{name_json}\',CustomNameVisible:1b,PersistenceRequired:1b{extra_nbt},'
             f'drop_chances:{{head:0.0f,chest:0.0f,legs:0.0f,feet:0.0f,mainhand:0.0f,offhand:0.0f}},'
             f'Tags:["mc1_npc","mc1_roaming","{active.tag}"]}}'
         )
-        await self.rcon.command(f"summon {cfg['combat_entity']} {x:.1f} {y:.1f} {z:.1f} {nbt}")
+        await self.rcon.command(f"execute in {active.dimension} run summon {cfg['combat_entity']} {x:.1f} {y:.1f} {z:.1f} {nbt}")
         await self._equip_roaming_entity(active.tag, cfg)
         await self.rcon.command(
             f"execute at @e[tag={active.tag},limit=1] run particle minecraft:angry_villager ~ ~1.8 ~ 0.5 0.5 0.5 0.05 14 force"
@@ -632,9 +734,11 @@ class WorldDirector:
             cfg["icon"],
         )
 
-        # Clean up any leftover Kaelen minions on boss defeat
+        # Clean up any leftover boss minions on defeat
         if active.npc_id == "kaelen":
             await self.rcon.command("kill @e[tag=mc1_kaelen_minion]")
+        elif active.npc_id == "ignis":
+            await self.rcon.command("kill @e[tag=mc1_ignis_minion]")
 
         if killer:
             if active.is_bandit:
@@ -778,56 +882,70 @@ class WorldDirector:
             return 6000
 
     async def spawn_single_role_npc_near(self, player: str, npc_id: str, permanent: bool = False) -> bool:
-        """Naturally spawn a visiting Special Role NPC outdoors 22-42 blocks from a player."""
+        """Naturally spawn a visiting Special Role NPC near a player in their dimension."""
         pos = await self.get_player_pos(player)
         if not pos:
             return False
         px, py, pz, dim = pos
-        if dim != "minecraft:overworld":
-            return False
         cfg = self.role_cfgs.get(npc_id)
         if not cfg:
             return False
+        npc_dim = cfg.get("dimension", "minecraft:overworld")
+        if dim != npc_dim:
+            return False
+
+        # Skip Overworld visits if player is deep underground mining (y < 52)
+        if dim == "minecraft:overworld" and py < 52.0:
+            return False
 
         tag = f"mc1_role_{npc_id}"
-        angle = random.uniform(0, 2 * math.pi)
-        dist = random.uniform(self.settings.special_min_dist, self.settings.special_max_dist)
-        tx = int(px + math.cos(angle) * dist)
-        tz = int(pz + math.sin(angle) * dist)
-        ty = int(max(64, py + 2))
+        min_d = 16 if dim == "minecraft:the_nether" else self.settings.special_min_dist
+        max_d = 30 if dim == "minecraft:the_nether" else self.settings.special_max_dist
+        tx, tz = int(px), int(pz)
+        ty = int(min(114, max(36, py + 1))) if dim == "minecraft:the_nether" else int(max(64, py + 2))
 
         name_json = json.dumps({"text": cfg["display_name"], "color": cfg["chat_color"], "bold": True}, ensure_ascii=False)
         trades = list(cfg.get("trades", []))
-        if npc_id == "barnaby":
+        if cfg.get("vip_trades"):
             for op in self.online_players:
-                if await self.memory.get_kv(f"vip_barnaby:{op.lower()}"):
+                if await self.memory.get_kv(f"vip_{npc_id}:{op.lower()}"):
                     trades.extend(cfg.get("vip_trades", []))
                     break
         recipes = self._build_villager_recipes_nbt(trades)
+        vtype = cfg.get("villager_type", "minecraft:plains")
 
         await self.rcon.command(f"kill @e[tag={tag}]")
         nbt = (
             f'{{CustomName:\'{name_json}\',CustomNameVisible:1b,PersistenceRequired:1b,'
-            f'VillagerData:{{level:5,profession:"{cfg["profession"]}",type:"minecraft:plains"}},'
+            f'VillagerData:{{level:5,profession:"{cfg["profession"]}",type:"{vtype}"}},'
             f'Offers:{{Recipes:{recipes}}},Tags:["mc1_npc","mc1_role","{tag}"]}}'
         )
-        await self.rcon.command(f"summon minecraft:villager {tx} {ty} {tz} {nbt}")
-        await self.rcon.command(f"spreadplayers {tx} {tz} 2 8 false @e[tag={tag},limit=1]")
+        await self.rcon.command(f"execute in {dim} run summon minecraft:villager {tx} {ty} {tz} {nbt}")
+        epos = await self._place_on_safe_ground(dim, px, py, pz, min_d, max_d, tag)
+        if not epos:
+            await self.rcon.command(f"tp @e[tag={tag}] 0 -200 0")
+            await self.rcon.command(f"kill @e[tag={tag}]")
+            log.info("Skipped visiting Guild NPC '%s' (no clean open ground near %s)", npc_id, player)
+            return False
+
         await self.rcon.command(f"attribute @e[tag={tag},limit=1] minecraft:max_health base set 120.0")
         await self.rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:instant_health 1 6 true")
+        if cfg.get("fire_immune"):
+            await self.rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:fire_resistance infinite 0 true")
+        p_effect = "minecraft:soul_fire_flame" if dim == "minecraft:the_nether" else "minecraft:happy_villager"
         await self.rcon.command(
-            f"execute at @e[tag={tag},limit=1] run particle minecraft:happy_villager ~ ~1.5 ~ 0.8 0.8 0.8 0.1 20 force"
+            f"execute at @e[tag={tag},limit=1] run particle {p_effect} ~ ~1.5 ~ 0.8 0.8 0.8 0.08 24 force"
         )
         await self.rcon.command(
             f"execute at @e[tag={tag},limit=1] run playsound minecraft:block.bell.use master @a[distance=..56] ~ ~ ~ 0.6 1.2"
         )
 
-        epos = await self.get_entity_pos(tag) or (float(tx), float(ty), float(tz))
         now = time.time()
         self.active_roles[npc_id] = ActiveRoleNpc(
             npc_id=npc_id,
             display_name=cfg["display_name"],
             tag=tag,
+            dimension=dim,
             spawned_at=now,
             depart_at=now + self.settings.special_stay_sec,
             x=epos[0],
@@ -847,16 +965,18 @@ class WorldDirector:
             f"{arrival} (near X={int(epos[0])}, Z={int(epos[2])})",
             cfg["icon"],
         )
-        log.info("Natural visit: spawned %s at %.0f, %.0f, %.0f near %s", cfg["display_name"], epos[0], epos[1], epos[2], player)
+        log.info("Natural visit: spawned %s (%s) at %.0f, %.0f, %.0f near %s", cfg["display_name"], dim, epos[0], epos[1], epos[2], player)
         return True
 
     async def _maybe_spawn_natural_role_npc(self, now: float) -> None:
         if len(self.active_roles) >= self.settings.special_max_active:
             return
-        overworld_players = [
-            p for p, (_, _, _, dim) in self.player_positions.items() if dim == "minecraft:overworld"
+        eligible_players = [
+            (p, pdim)
+            for p, (_, _, _, pdim) in self.player_positions.items()
+            if pdim in {"minecraft:overworld", "minecraft:the_nether"}
         ]
-        if not overworld_players:
+        if not eligible_players:
             return
 
         has_priority = any(nid not in self.active_roles for nid in self.priority_special_queue)
@@ -868,10 +988,20 @@ class WorldDirector:
             if (now - self.last_special_spawn) < min_gap:
                 return
 
+        # Prioritize Nether visitor if someone is actively exploring the Nether and Vesper isn't spawned yet
+        nether_players = [p for p, d in eligible_players if d == "minecraft:the_nether"]
+        if nether_players and "vesper" in self.role_cfgs and "vesper" not in self.active_roles:
+            await self.spawn_single_role_npc_near(random.choice(nether_players), "vesper", permanent=False)
+            return
+
+        overworld_players = [p for p, d in eligible_players if d == "minecraft:overworld"]
+        if not overworld_players:
+            return
+
         chosen_id: str | None = None
         while self.priority_special_queue:
             cand = self.priority_special_queue.pop(0)
-            if cand in self.role_cfgs and cand not in self.active_roles:
+            if cand in self.role_cfgs and cand not in self.active_roles and self.role_cfgs[cand].get("dimension", "minecraft:overworld") == "minecraft:overworld":
                 chosen_id = cand
                 break
 
@@ -881,7 +1011,7 @@ class WorldDirector:
             candidates = []
             weights = []
             for nid, cfg in self.role_cfgs.items():
-                if nid in self.active_roles:
+                if nid in self.active_roles or cfg.get("dimension", "minecraft:overworld") != "minecraft:overworld":
                     continue
                 pref = cfg.get("preferred_time", "any")
                 if pref == "night" and not is_night:
@@ -908,6 +1038,8 @@ class WorldDirector:
             return
 
         for npc_id, cfg in self.role_cfgs.items():
+            if cfg.get("dimension", "minecraft:overworld") != dim:
+                continue
             tag = f"mc1_role_{npc_id}"
             ox, oy, oz = cfg.get("offset", [0, 0, 0])
             tx, ty, tz = px + ox, py + oy, pz + oz
@@ -915,13 +1047,12 @@ class WorldDirector:
             recipes = self._build_villager_recipes_nbt(cfg.get("trades", []))
 
             await self.rcon.command(f"kill @e[tag={tag}]")
-            # NOT Invulnerable: high HP so players can strike them & trigger real retaliation + rep loss!
             nbt = (
                 f'{{CustomName:\'{name_json}\',CustomNameVisible:1b,PersistenceRequired:1b,'
-                f'VillagerData:{{level:5,profession:"{cfg["profession"]}",type:"minecraft:plains"}},'
+                f'VillagerData:{{level:5,profession:"{cfg["profession"]}",type:"{cfg.get("villager_type", "minecraft:plains")}"}},'
                 f'Offers:{{Recipes:{recipes}}},Tags:["mc1_npc","mc1_role","{tag}"]}}'
             )
-            await self.rcon.command(f"summon minecraft:villager {tx:.1f} {ty:.1f} {tz:.1f} {nbt}")
+            await self.rcon.command(f"execute in {dim} run summon minecraft:villager {tx:.1f} {ty:.1f} {tz:.1f} {nbt}")
             await self.rcon.command(f"attribute @e[tag={tag},limit=1] minecraft:max_health base set 120.0")
             await self.rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:instant_health 1 6 true")
             await self.rcon.command(
@@ -932,6 +1063,7 @@ class WorldDirector:
                 npc_id=npc_id,
                 display_name=cfg["display_name"],
                 tag=tag,
+                dimension=dim,
                 spawned_at=time.time(),
                 depart_at=0.0,
                 x=tx,
@@ -973,14 +1105,14 @@ class WorldDirector:
         events = await self.memory.get_recent_events(limit=6)
         unclaimed_bounties = await self.memory.count_unclaimed_bounties(player)
         death_board = await self.memory.get_death_leaderboard(limit=4) if npc_id == "aldric" else []
-        vip_unlocked = bool(await self.memory.get_kv(f"vip_barnaby:{player.lower()}")) if npc_id == "barnaby" else False
+        vip_unlocked = bool(await self.memory.get_kv(f"vip_{npc_id}:{player.lower()}")) if cfg.get("vip_trades") else False
 
         extra = ""
         if npc_id == "orin":
             extra = f"Unclaimed bandit bounties for {player}: {unclaimed_bounties}\n"
         elif npc_id == "aldric":
             extra = f"Real server death leaderboard: {death_board}\n"
-        elif npc_id == "barnaby":
+        elif cfg.get("vip_trades"):
             extra = f"VIP stock already unlocked for {player}: {vip_unlocked}\n"
 
         user_ctx = (
@@ -1036,12 +1168,12 @@ class WorldDirector:
         if decision.memory_note:
             await self.memory.add_memory(npc_id, player, decision.memory_note)
 
-        if npc_id == "barnaby" and decision.tool == "unlock_vip_discount":
-            await self.memory.set_kv(f"vip_barnaby:{player.lower()}", True)
+        if cfg.get("vip_trades") and decision.tool == "unlock_vip_discount":
+            await self.memory.set_kv(f"vip_{npc_id}:{player.lower()}", True)
             all_trades = cfg.get("trades", []) + cfg.get("vip_trades", [])
             recipes = self._build_villager_recipes_nbt(all_trades)
-            await self.rcon.command(f"data merge entity @e[tag=mc1_role_barnaby,limit=1] {{Offers:{{Recipes:{recipes}}}}}")
-            await self.rcon.system_notice(player, "Barnaby unlocked his secret VIP Stock for you!", "gold")
+            await self.rcon.command(f"data merge entity @e[tag=mc1_role_{npc_id},limit=1] {{Offers:{{Recipes:{recipes}}}}}")
+            await self.rcon.system_notice(player, f"{cfg['display_name']} unlocked secret VIP stock for you!", "gold")
         elif npc_id == "orin" and decision.tool == "claim_bounty":
             await self._handle_bounty_claim(player)
 
@@ -1067,7 +1199,7 @@ class WorldDirector:
         if not cfg:
             return False, "Unknown merchant."
         trades = list(cfg.get("trades", []))
-        if npc_id == "barnaby" and await self.memory.get_kv(f"vip_barnaby:{player.lower()}"):
+        if cfg.get("vip_trades") and await self.memory.get_kv(f"vip_{npc_id}:{player.lower()}"):
             trades.extend(cfg.get("vip_trades", []))
         chosen = next((t for t in trades if t["id"] == trade_id), None)
         if not chosen:
@@ -1132,11 +1264,11 @@ class WorldDirector:
                 for p in list(self.online_players):
                     await self.get_player_pos(p)
 
-                # 1. Monitor Roaming NPCs (tactical combat abilities, friendly self-defense, death & rare loot)
+                # 1. Monitor Roaming NPCs across Overworld & Nether
                 for npc_id, active in list(self.active_roaming.items()):
                     epos = await self.get_entity_pos(active.tag)
                     if epos is None:
-                        nearest_player, nearest_dist = self._nearest_overworld_player((active.x, active.y, active.z))
+                        nearest_player, nearest_dist = self._nearest_player_in_dim((active.x, active.y, active.z), active.dimension)
                         self.active_roaming.pop(npc_id, None)
                         if nearest_player and nearest_dist <= 28.0:
                             await self._drop_roaming_loot(active, nearest_player)
@@ -1145,10 +1277,9 @@ class WorldDirector:
                         continue
 
                     active.x, active.y, active.z = epos
-                    nearest_player, nearest_dist = self._nearest_overworld_player(epos)
+                    nearest_player, nearest_dist = self._nearest_player_in_dim(epos, active.dimension)
                     cfg = self.roaming_cfgs[npc_id]
 
-                    # Detect if player struck a warning/friendly Roaming NPC -> instant retaliation!
                     hp = await get_entity_health(self.rcon, active.tag)
                     if hp is not None:
                         if hp < active.last_health - 0.5 and active.stance != "hostile" and nearest_player and nearest_dist <= 12.0:
@@ -1159,7 +1290,6 @@ class WorldDirector:
                             )
                         active.last_health = hp
 
-                    # Run complex tactical combat abilities while hostile!
                     if active.stance == "hostile" and nearest_player and nearest_dist <= 28.0:
                         await run_tactical_combat_tick(
                             self.rcon,
@@ -1172,9 +1302,8 @@ class WorldDirector:
                             active.combat_state,
                         )
 
-                    # First encounter dialogue + warning proximity check
-                    for p, (px, py, pz, dim) in self.player_positions.items():
-                        if dim != "minecraft:overworld":
+                    for p, (px, py, pz, pdim) in self.player_positions.items():
+                        if pdim != active.dimension:
                             continue
                         d = self._dist((px, py, pz), epos)
                         if d <= 20.0 and p not in active.warned_players:
@@ -1196,9 +1325,10 @@ class WorldDirector:
                         await self.rcon.command(f"kill @e[tag={active.tag}]")
                         self.active_roaming.pop(npc_id, None)
 
-                # 2. Monitor Special Guild NPCs (natural departure + assault retaliation!)
+                # 2. Monitor Special Guild NPCs across Overworld & Nether
                 for npc_id, cfg in self.role_cfgs.items():
                     tag = f"mc1_role_{npc_id}"
+                    npc_dim = cfg.get("dimension", "minecraft:overworld")
                     epos = await self.get_entity_pos(tag)
                     active_role = self.active_roles.get(npc_id)
                     if not epos:
@@ -1207,7 +1337,7 @@ class WorldDirector:
                         continue
                     if active_role:
                         active_role.x, active_role.y, active_role.z = epos
-                        _, nd_check = self._nearest_overworld_player(epos)
+                        _, nd_check = self._nearest_player_in_dim(epos, npc_dim)
                         if not active_role.permanent and now >= active_role.depart_at:
                             if nd_check <= 6.0:
                                 active_role.depart_at = now + 90.0
@@ -1220,7 +1350,7 @@ class WorldDirector:
                                 log.info("Visiting Guild NPC %s departed gracefully.", npc_id)
                                 continue
 
-                    nearest_player, nearest_dist = self._nearest_overworld_player(epos)
+                    nearest_player, nearest_dist = self._nearest_player_in_dim(epos, npc_dim)
                     if not nearest_player or nearest_dist > 14.0:
                         continue
                     hp = await get_entity_health(self.rcon, tag)
@@ -1230,7 +1360,7 @@ class WorldDirector:
                     if hp < prev_hp - 0.5 and (now - self.role_retaliation_cd.get(npc_id, 0.0)) >= 20.0:
                         self.role_retaliation_cd[npc_id] = now
                         new_rep = await self.memory.adjust_reputation(nearest_player, -20)
-                        await self.memory.set_kv(f"vip_barnaby:{nearest_player.lower()}", False)
+                        await self.memory.set_kv(f"vip_{npc_id}:{nearest_player.lower()}", False)
                         await self.memory.log_world_event(
                             "guild_assault",
                             f"{nearest_player} treacherously assaulted {cfg['display_name']} (-20 Reputation)!",
@@ -1247,19 +1377,21 @@ class WorldDirector:
                     else:
                         self.role_last_health[npc_id] = hp
 
-                # 3. Natural visiting schedule for Special Guild NPCs (zero commands needed!)
+                # 3. Natural visiting schedule for Special Guild NPCs (Overworld + Nether)
                 await self._maybe_spawn_natural_role_npc(now)
 
-                # 4. Spawn new Roaming NPC periodically when under active cap
+                # 4. Spawn new Roaming NPC periodically in player's dimension (Overworld + Nether)
                 if (
                     len(self.active_roaming) < self.settings.roaming_max_active
                     and (now - self.last_roaming_spawn) >= self.settings.roaming_spawn_interval_sec
                 ):
-                    overworld_players = [
-                        p for p, (_, _, _, dim) in self.player_positions.items() if dim == "minecraft:overworld"
+                    eligible_roam = [
+                        p
+                        for p, (_, _, _, pdim) in self.player_positions.items()
+                        if pdim in {"minecraft:overworld", "minecraft:the_nether"}
                     ]
-                    if overworld_players:
-                        await self.spawn_roaming_near_player(random.choice(overworld_players))
+                    if eligible_roam:
+                        await self.spawn_roaming_near_player(random.choice(eligible_roam))
 
             except Exception as exc:  # noqa: BLE001
                 log.warning("World Director tick error: %s", exc)

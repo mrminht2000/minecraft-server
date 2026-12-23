@@ -38,9 +38,9 @@ def fallback_decide(ctx: FallbackContext, default_speech: str) -> NpcDecision:
 
     if npc == "god_aetherion":
         return _god_fallback(ctx.player, msg)
-    if npc in {"garrett", "riven", "vexia", "kaelen", "rowan"}:
+    if npc in {"garrett", "riven", "vexia", "kaelen", "rowan", "malakor", "ignis"}:
         return _roaming_fallback(ctx, msg)
-    if npc in {"barnaby", "orin", "lyra", "aldric"}:
+    if npc in {"barnaby", "orin", "lyra", "aldric", "vesper"}:
         return _role_fallback(ctx, msg)
 
     return NpcDecision(
@@ -341,6 +341,63 @@ def _roaming_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
             memory_note="",
         )
 
+    if npc == "malakor":
+        gold_pay = ("gold", "take the gold", "pay", "here's 4", "tribute", "nộp vàng", "trả vàng", "cầm lấy")
+        if _has_any(msg, gold_pay):
+            return NpcDecision(
+                speech=f"Smart mortal, {p}! Hand over those 4 gold ingots and walk free through the ash!",
+                emotion="amused",
+                tool="pay_toll",
+                args={},
+                reputation_delta=0,
+                memory_note="",
+            )
+        if _has_any(msg, hostile_words):
+            return NpcDecision(
+                speech=f"No gold? Then Malakor's ashblade will carve its payment from your bones, {p}!",
+                emotion="hostile",
+                tool="escalate_combat",
+                args={},
+                reputation_delta=0,
+                memory_note="",
+            )
+        return NpcDecision(
+            speech=f"Offer 4 gold ingots as Nether tribute, {p} — or raise your weapon and burn!",
+            emotion="warning",
+            tool="none",
+            args={},
+            reputation_delta=0,
+            memory_note="",
+        )
+
+    if npc == "ignis":
+        if _has_any(msg, peaceful_words):
+            return NpcDecision(
+                speech=f"Wise to bow before eternal flame, {p}. Begone from my threshold while mercy still lingers.",
+                emotion="solemn",
+                tool="stand_down",
+                args={},
+                reputation_delta=0,
+                memory_note="",
+            )
+        if _has_any(msg, hostile_words + ("yes", "accept", "ok", "ready", "trial", "đồng ý")):
+            return NpcDecision(
+                speech=f"Then let the cinders judge thy worth, {p}! Face Ignis the Cinder Lord!",
+                emotion="hostile",
+                tool="escalate_combat",
+                args={},
+                reputation_delta=0,
+                memory_note="",
+            )
+        return NpcDecision(
+            speech=f"Speak thy resolve, {p}: accept trial by flame against Ignis, or retreat to thy green world?",
+            emotion="solemn",
+            tool="none",
+            args={},
+            reputation_delta=0,
+            memory_note="",
+        )
+
     if _has_any(msg, ("farewell", "bye", "goodbye", "tạm biệt")):
         return NpcDecision(
             speech=f"Safe trails to you, {p}! May your hearths burn bright through the night!",
@@ -402,6 +459,15 @@ def _match_natural_trade(npc: str, msg: str, vip_unlocked: bool) -> tuple[str, s
             (("map", "bản đồ"), "empty_map", "2x Empty Map"),
             (("frame", "khung"), "glow_frame", "2x Glow Item Frame"),
             (("shulker",), "shulker_shell", "Rare Shulker Shell"),
+        ],
+        "vesper": [
+            (("wither", "skull", "đầu wither"), "vip_wither_skull" if vip_unlocked else "", "Wither Skeleton Skull"),
+            (("ghast", "tear", "nước mắt"), "vip_ghast_tear" if vip_unlocked else "", "2x Ghast Tear"),
+            (("crying", "khóc"), "crying_obsidian", "2x Crying Obsidian"),
+            (("obsidian", "hắc diện"), "obsidian", "4x Obsidian"),
+            (("magma", "cream"), "magma_cream", "2x Magma Cream"),
+            (("pearl", "ender"), "ender_pearls", "2x Ender Pearl"),
+            (("quartz", "thạch anh"), "quartz_pack", "16x Nether Quartz"),
         ],
     }
 
@@ -531,6 +597,46 @@ def _role_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
                 f"Every vial holds a spark of Valoria's magic, {p}. Prepare thy draughts well before descending into the Nether.",
             ]),
             emotion="friendly",
+            tool="none",
+            args={},
+            reputation_delta=0,
+            memory_note="",
+        )
+
+    if npc == "vesper":
+        if _has_any(msg, ("discount", "haggle", "bargain", "vip", "deal", "secret", "skull", "ghast", "giảm giá", "mặc cả")):
+            if ctx.vip_unlocked:
+                return NpcDecision(
+                    speech=f"My forbidden vault is already open to you, {p}. Ask for Ghast Tears or a Wither Skull — if you carry enough Gold Ingots.",
+                    emotion="amused",
+                    tool="none",
+                    args={},
+                    reputation_delta=0,
+                    memory_note="",
+                )
+            if ctx.reputation >= 8 or _has_any(msg, ("friend", "gold", "please", "secret", "bạn hiền")):
+                return NpcDecision(
+                    speech=f"Heh, sharp eye for rare ash, {p}. Vesper unlocks his forbidden Nether vault — Ghast Tears and Wither Skulls, priced in pure Gold!",
+                    emotion="amused",
+                    tool="unlock_vip_discount",
+                    args={},
+                    reputation_delta=2,
+                    memory_note=f"Unlocked forbidden Nether VIP stock for {p}.",
+                )
+            return NpcDecision(
+                speech=f"Gold and daring earn my secret vault, {p}. Prove yourself across Valoria first, or stick to Obsidian and Ender Pearls!",
+                emotion="neutral",
+                tool="none",
+                args={},
+                reputation_delta=0,
+                memory_note="",
+            )
+        return NpcDecision(
+            speech=random.choice([
+                f"Welcome to the Pit's finest stall, {p}. Obsidian, Crying Obsidian, Ender Pearls, Magma Cream, and Quartz — all traded for Gold Ingots!",
+                f"Lost your portal flint or short on Pearls, {p}? Right-click me or simply name the Nether ware you wish to buy!",
+            ]),
+            emotion="amused",
             tool="none",
             args={},
             reputation_delta=0,

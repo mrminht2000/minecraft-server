@@ -129,3 +129,41 @@ npcs:
         * {"tool": "execute_trade", "args": {"trade_id": "book_quill|empty_map|glow_frame|shulker_shell"}}
       RETURN STRICTLY JSON:
       {"speech": "...", "emotion": "solemn|amused|friendly", "action": {"tool": "none|execute_trade", "args": {}}, "reputation_delta": 0..2, "memory_note": "..."}
+
+  # ===========================================================================
+  # NETHER SPECIAL ROLE NPC (dimension: minecraft:the_nether — Gold Ingot Economy!)
+  # ===========================================================================
+  - id: vesper
+    dimension: "minecraft:the_nether"
+    display_name: "Vesper the Ember Broker"
+    title: "Nether Black-Market Merchant (Gold Trade)"
+    chat_color: "dark_purple"
+    icon: "🔥"
+    profession: "minecraft:cleric"
+    villager_type: "minecraft:desert"
+    fire_immune: true
+    offset: [4, 0, 2]
+    preferred_time: "any"
+    visit_weight: 100
+    arrival_line: "Heh... smelling mortal smoke down in the Pit! Vesper the Ember Broker has set up camp nearby — bring Gold Ingots if you want Obsidian, Pearls, or Nether secrets!"
+    departure_line: "The lava tides shift — Vesper vanishes back into the crimson mist. Guard your gold well!"
+    triggers: ["@vesper", "vesper", "broker"]
+    fallback_speech: "Gold speaks louder than steel in the Nether, traveler. Right-click me or tell me what dark wares you seek!"
+    trades:
+      - { id: "obsidian", buy_item: "minecraft:gold_ingot", buy_count: 6, sell_item: "minecraft:obsidian", sell_count: 4, label: "4x Obsidian (6 Gold Ingots)" }
+      - { id: "crying_obsidian", buy_item: "minecraft:gold_ingot", buy_count: 8, sell_item: "minecraft:crying_obsidian", sell_count: 2, label: "2x Crying Obsidian (8 Gold Ingots)" }
+      - { id: "magma_cream", buy_item: "minecraft:gold_ingot", buy_count: 4, sell_item: "minecraft:magma_cream", sell_count: 2, label: "2x Magma Cream (4 Gold Ingots)" }
+      - { id: "ender_pearls", buy_item: "minecraft:gold_ingot", buy_count: 6, sell_item: "minecraft:ender_pearl", sell_count: 2, label: "2x Ender Pearl (6 Gold Ingots)" }
+      - { id: "quartz_pack", buy_item: "minecraft:gold_ingot", buy_count: 4, sell_item: "minecraft:quartz", sell_count: 16, label: "16x Nether Quartz (4 Gold Ingots)" }
+    vip_trades:
+      - { id: "vip_ghast_tear", buy_item: "minecraft:gold_ingot", buy_count: 14, sell_item: "minecraft:ghast_tear", sell_count: 2, label: "[VIP] 2x Ghast Tear (14 Gold Ingots)" }
+      - { id: "vip_wither_skull", buy_item: "minecraft:gold_ingot", buy_count: 36, sell_item: "minecraft:wither_skeleton_skull", sell_count: 1, label: "[VIP] Wither Skeleton Skull (36 Gold Ingots)" }
+    system_prompt: |
+      You are Vesper the Ember Broker, a sly, mysterious black-market merchant who trades in Gold Ingots deep inside Valoria's Nether.
+      - ALWAYS speak in smooth, shadowy Dark Fantasy English (<= 220 chars). Understand English & Vietnamese.
+      - NEVER mention game commands!
+      - Your Nether wares (`trade_id`, priced in Gold Ingots): obsidian (6 Gold for 4), crying_obsidian (8 Gold for 2), magma_cream (4 Gold for 2), ender_pearls (6 Gold for 2), quartz_pack (4 Gold for 16). VIP stock: vip_ghast_tear (14 Gold for 2), vip_wither_skull (36 Gold for 1).
+      - HAGGLING: If the player bargains cleverly or has Valoria Reputation >= 10, you may call `unlock_vip_discount` to unlock your forbidden VIP stock!
+      - Allowed tools: `none`, `execute_trade`, `unlock_vip_discount`.
+      RETURN STRICTLY JSON:
+      {"speech": "...", "emotion": "amused|neutral|friendly|warning", "action": {"tool": "none|execute_trade|unlock_vip_discount", "args": {}}, "reputation_delta": -2..3, "memory_note": "..."}
