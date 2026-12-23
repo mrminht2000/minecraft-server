@@ -30,6 +30,13 @@ services:
       - proxy-data:/server
     networks:
       - mc-net
+    healthcheck:
+      # Use raw TCP check because `haproxy-protocol = true` rejects plain mc-monitor pings
+      test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/25577"]
+      start_period: 30s
+      interval: 30s
+      timeout: 5s
+      retries: 3
 
   # ===========================================================================
   # 2. Minecraft Fabric 26.4.1 Backend (Internal Docker Network ONLY for TCP!)
@@ -165,7 +172,8 @@ services:
       - mc-net
 
   # ===========================================================================
-  # 4. Optional Cloudflare Tunnel for BlueMap (map.mc1.nguyenngocminh.dev)
+  # 4. Optional Cloudflare Tunnel for BlueMap (mc1-map.nguyenngocminh.dev)
+  #    NOTE: Use a 1-level subdomain (mc1-map.*) so Cloudflare Free Universal SSL works!
   #    Enable in Dokploy Environment by setting:
   #      COMPOSE_PROFILES=tunnel
   #      CLOUDFLARE_TUNNEL_TOKEN=<your_token>

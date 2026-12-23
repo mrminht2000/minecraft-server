@@ -20,7 +20,7 @@ Người chơi (Client Fabric 26.4.1 dùng Modpack .mrpack / -mods.zip)
    │                                                                                   ├─ Whitelist + Ledger (Rollback chống phá)
    │                                                                                   └─ RCON nội bộ ──► backup (itzg/mc-backup)
    │
-   ├─► [BlueMap Web 3D] ──► map.mc1.nguyenngocminh.dev ──► Cloudflare Zero Trust Tunnel (cloudflared)
+   ├─► [BlueMap Web 3D] ──► mc1-map.nguyenngocminh.dev ──► Cloudflare Zero Trust Tunnel (cloudflared)
    │                                                          └─► http://mc:8100 (KHÔNG mở port 8100 ra public)
    │
    └─► [Simple Voice Chat UDP 24454] ──► Playit.gg UDP Tunnel / TCPShield Sentry Tunnel
@@ -122,7 +122,7 @@ EOF
 ### Bước 4: DNS Cloudflare, TCPShield & Tinh chỉnh lần đầu
 1. **TCPShield**: Tạo Network → Backend `<VPS_IP>:25565` → **bật Proxy Protocol v2** → thêm domain `mc1.nguyenngocminh.dev`.
 2. **Cloudflare DNS**: Tạo `CNAME` cho `mc1` trỏ về `<network>.tcpshield.com`, chọn **DNS Only (Mây xám)**.
-3. **Cloudflare Tunnel (cho BlueMap)**: Tạo tunnel trỏ `map.mc1.nguyenngocminh.dev` → `http://mc:8100`.
+3. **Cloudflare Tunnel (cho BlueMap)**: Tạo tunnel trỏ `mc1-map.nguyenngocminh.dev` → `http://mc:8100`.
 4. **Sau khi server chạy ổn định lần đầu**:
    - Bật đặt block chuẩn hướng cho Litematica/Tweakeroo bằng lệnh (qua console Dokploy hoặc trong game với quyền OP):
      ```text
