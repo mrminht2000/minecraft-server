@@ -92,40 +92,40 @@ class GuardedActionExecutor:
         if tool == "set_weather_clear":
             ok, wait = await self.memory.check_cooldown("god:weather", daily_limit=2)
             if not ok:
-                reason = "đã hết 2 lần đổi thời tiết hôm nay" if wait == -1 else f"cần chờ thêm {wait // 60 + 1} phút"
-                return GuardedResult(False, f"Phép tạnh mưa chưa thể dùng ({reason}).")
+                reason = "daily limit of 2 reached" if wait == -1 else f"cooldown: {wait // 60 + 1}m remaining"
+                return GuardedResult(False, f"Sky-clearing ritual unavailable ({reason}).")
             await self.rcon.command("weather clear 1200s")
             await self.rcon.command(
                 f"execute at {player} run playsound minecraft:entity.player.levelup master @a[distance=..48] ~ ~ ~ 0.6 1.4"
             )
             await self.memory.set_cooldown("god:weather", 1800)
-            await self.memory.log_world_event("god_blessing", f"Seraph Aetherion đã làm quang mây theo lời cầu của {player}.", player)
-            return GuardedResult(True, "Bầu trời Valoria đã quang mây.")
+            await self.memory.log_world_event("god_blessing", f"Seraph Aetherion cleared the skies at {player}'s plea.", player)
+            return GuardedResult(True, "The skies over Valoria have cleared.")
 
         # 3. Time day (global 30m cooldown, max 2/day)
         if tool == "set_time_day":
             ok, wait = await self.memory.check_cooldown("god:time", daily_limit=2)
             if not ok:
-                reason = "đã hết 2 lần gọi bình minh hôm nay" if wait == -1 else f"cần chờ thêm {wait // 60 + 1} phút"
-                return GuardedResult(False, f"Phép gọi bình minh chưa thể dùng ({reason}).")
+                reason = "daily limit of 2 reached" if wait == -1 else f"cooldown: {wait // 60 + 1}m remaining"
+                return GuardedResult(False, f"Dawn ritual unavailable ({reason}).")
             await self.rcon.command("time set day")
             await self.memory.set_cooldown("god:time", 1800)
-            await self.memory.log_world_event("god_blessing", f"Seraph Aetherion đã triệu hồi bình minh giúp {player}.", player)
-            return GuardedResult(True, "Ánh bình minh đã trở lại trên Valoria.")
+            await self.memory.log_world_event("god_blessing", f"Seraph Aetherion summoned dawn for {player}.", player)
+            return GuardedResult(True, "Dawn breaks across Valoria.")
 
         # 4. Heal & feed player (20m per-player cooldown)
         if tool == "heal_and_feed":
             key = f"god:heal:{player.lower()}"
             ok, wait = await self.memory.check_cooldown(key)
             if not ok:
-                return GuardedResult(False, f"Phép hồi phục cần chờ thêm {wait // 60 + 1} phút.")
+                return GuardedResult(False, f"Healing grace on cooldown ({wait // 60 + 1}m remaining).")
             await self.rcon.command(f"effect give {player} minecraft:instant_health 1 1 true")
             await self.rcon.command(f"effect give {player} minecraft:saturation 3 1 true")
             await self.rcon.command(
                 f"execute at {player} run particle minecraft:heart ~ ~1.5 ~ 0.6 0.6 0.6 0.05 12 force"
             )
             await self.memory.set_cooldown(key, 1200)
-            return GuardedResult(True, f"Đã ban phúc hồi sinh lực cho {player}.")
+            return GuardedResult(True, f"Restored vitality to {player}.")
 
         # 5. Minor buff (20m per-player cooldown, strict whitelist)
         if tool == "buff_minor":
@@ -134,18 +134,18 @@ class GuardedActionExecutor:
                 effect = f"minecraft:{effect}"
             if effect not in GOD_BUFF_WHITELIST:
                 log.warning("Blocked disallowed God buff request: %s", effect)
-                return GuardedResult(False, "Loại bùa chú này vượt quá giới hạn cân bằng Survival.")
+                return GuardedResult(False, "That enchantment exceeds Survival balance.")
             key = f"god:buff:{player.lower()}"
             ok, wait = await self.memory.check_cooldown(key)
             if not ok:
-                return GuardedResult(False, f"Phép ban bùa cần chờ thêm {wait // 60 + 1} phút.")
+                return GuardedResult(False, f"Minor ward on cooldown ({wait // 60 + 1}m remaining).")
             duration = min(int(args.get("duration", 120)), GOD_BUFF_WHITELIST[effect])
             await self.rcon.command(f"effect give {player} {effect} {duration} 0 true")
             await self.rcon.command(
                 f"execute at {player} run particle minecraft:enchant ~ ~1 ~ 0.8 0.8 0.8 0.2 25 force"
             )
             await self.memory.set_cooldown(key, 1200)
-            return GuardedResult(True, f"Đã ban {effect.split(':')[1]} ({duration}s) cho {player}.")
+            return GuardedResult(True, f"Bestowed {effect.split(':')[1]} ({duration}s) upon {player}.")
 
         # 6. Basic item blessing (60m per-player cooldown, strict whitelist!)
         if tool == "grant_blessing":
@@ -154,11 +154,11 @@ class GuardedActionExecutor:
                 item = f"minecraft:{item}"
             if item not in GOD_BLESSING_WHITELIST:
                 log.warning("BLOCKED forbidden God item request by %s: %s", player, item)
-                return GuardedResult(False, "Quy luật Valoria nghiêm cấm ban tặng vật phẩm quý hiếm hoặc phá vỡ cân bằng.")
+                return GuardedResult(False, "Valoria's laws forbid bestowing rare or overpowered items.")
             key = f"god:item:{player.lower()}"
             ok, wait = await self.memory.check_cooldown(key)
             if not ok:
-                return GuardedResult(False, f"Ân điển vật phẩm chỉ được ban mỗi 60 phút (còn {wait // 60 + 1} phút).")
+                return GuardedResult(False, f"Supply blessing on cooldown ({wait // 60 + 1}m remaining).")
             max_qty = GOD_BLESSING_WHITELIST[item]
             qty = max(1, min(int(args.get("count", max_qty)), max_qty))
             await self.rcon.command(f"give {player} {item} {qty}")
@@ -166,8 +166,8 @@ class GuardedActionExecutor:
                 f"execute at {player} run particle minecraft:end_rod ~ ~1 ~ 0.6 0.6 0.6 0.05 18 force"
             )
             await self.memory.set_cooldown(key, 3600)
-            await self.memory.log_world_event("god_blessing", f"Seraph Aetherion ban {qty}x {item.split(':')[1]} cho {player}.", player)
-            return GuardedResult(True, f"Đã ban {qty}x {item.split(':')[1]} cho {player}.")
+            await self.memory.log_world_event("god_blessing", f"Seraph Aetherion granted {qty}x {item.split(':')[1]} to {player}.", player)
+            return GuardedResult(True, f"Granted {qty}x {item.split(':')[1]} to {player}.")
 
         # 7. Directional hint only (no teleport!)
         if tool == "locate_hint":
@@ -177,26 +177,25 @@ class GuardedActionExecutor:
                 target = f"minecraft:{target}"
             spec = f"{kind}:{target}"
             if spec not in GOD_LOCATE_WHITELIST:
-                return GuardedResult(False, "Địa điểm này nằm ngoài tầm soi chiếu cho phép.")
+                return GuardedResult(False, "That destination lies beyond celestial sight.")
             key = f"god:locate:{player.lower()}"
             ok, wait = await self.memory.check_cooldown(key)
             if not ok:
-                return GuardedResult(False, f"Thiên nhãn cần hồi phục thêm {wait // 60 + 1} phút.")
+                return GuardedResult(False, f"Celestial sight recharging ({wait // 60 + 1}m remaining).")
             resp = await self.rcon.command(f"execute at {player} run locate {kind} {target}")
             await self.memory.set_cooldown(key, 900)
-            # Extract distance only / rough direction hint without giving away exact spoiler if preferred
             m = re.search(r"\((-?\d+),\s*~?(-?\d*),\s*(-?\d+)\)\s*\((\d+)\s*blocks", resp)
             if m:
                 dist = m.group(4)
-                return GuardedResult(True, f"Thiên nhãn cảm nhận {target.split(':')[1]} cách ngươi khoảng {dist} block (tọa độ gần đúng: X≈{int(m.group(1)) // 100 * 100}, Z≈{int(m.group(3)) // 100 * 100}).")
-            return GuardedResult(False, "Không tìm thấy địa điểm đó trong tầm cảm ứng gần đây.")
+                return GuardedResult(True, f"Celestial sight senses {target.split(':')[1]} ~{dist} blocks away (near X≈{int(m.group(1)) // 100 * 100}, Z≈{int(m.group(3)) // 100 * 100}).")
+            return GuardedResult(False, "No such landmark could be sensed nearby.")
 
         # 8. Clear ordinary nearby monsters (30m cooldown, never touches bosses or NPCs!)
         if tool == "clear_hostile_nearby":
             key = f"god:ward:{player.lower()}"
             ok, wait = await self.memory.check_cooldown(key)
             if not ok:
-                return GuardedResult(False, f"Kết giới xua tà cần chờ thêm {wait // 60 + 1} phút.")
+                return GuardedResult(False, f"Banishing ward on cooldown ({wait // 60 + 1}m remaining).")
             for mob in ("zombie", "skeleton", "creeper", "spider", "phantom"):
                 await self.rcon.command(
                     f"execute at {player} run tp @e[type=minecraft:{mob},distance=..14,tag=!mc1_npc] ~ -200 ~"
@@ -205,7 +204,7 @@ class GuardedActionExecutor:
                 f"execute at {player} run particle minecraft:flash ~ ~1 ~ 0 0 0 0 1 force"
             )
             await self.memory.set_cooldown(key, 1800)
-            return GuardedResult(True, f"Ánh sáng thần thánh đã xua tan quái vật quanh {player} (14 block).")
+            return GuardedResult(True, f"Radiant light banished nearby monsters around {player} (14 blocks).")
 
         log.warning("Rejected unknown God tool '%s'", tool)
-        return GuardedResult(False, "Hành động không được phép.")
+        return GuardedResult(False, "Action not permitted.")

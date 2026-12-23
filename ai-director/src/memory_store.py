@@ -185,14 +185,14 @@ class MemoryStore:
     @staticmethod
     def reputation_rank(score: int) -> str:
         if score <= -30:
-            return "Bị Ghét Bỏ (Hostile)"
+            return "Despised"
         if score <= -10:
-            return "Bị Nghi Ngờ (Wary)"
+            return "Wary"
         if score < 15:
-            return "Trung Lập (Neutral)"
+            return "Neutral"
         if score < 40:
-            return "Thân Thiện (Friendly)"
-        return "Anh Hùng Valoria (Honored)"
+            return "Friendly"
+        return "Champion of Valoria"
 
     # --- World Chronicle Events ---
     async def log_world_event(

@@ -1,9 +1,8 @@
 """Deterministic Rule-Based Fallback Engine for MC1 Living World NPCs.
 
-Ensures ALL 10 Western High Fantasy NPCs remain interactive, responsive, and
-mechanically functional (God blessings/weather/locate, Bandit escalation/parley,
-Barnaby VIP bargaining, Orin bounty payouts, Aldric real SQLite chronicle)
-even when mllm-gateway / qwen4-35B-A3B is offline, overloaded, or crashing.
+Always speaks authentic Western High Fantasy English matching each character's
+voice, while understanding player intents in both English and Vietnamese.
+Guarantees full NPC interactivity even if mllm-gateway is offline.
 """
 
 from __future__ import annotations
@@ -33,7 +32,7 @@ def _has_any(text: str, keywords: tuple[str, ...]) -> bool:
 
 
 def fallback_decide(ctx: FallbackContext, default_speech: str) -> NpcDecision:
-    """Produce an in-character Vietnamese High Fantasy response + gameplay action without LLM."""
+    """Produce an in-character Western High Fantasy English response + action without LLM."""
     msg = ctx.message.lower().strip()
     npc = ctx.npc_id
 
@@ -55,15 +54,15 @@ def fallback_decide(ctx: FallbackContext, default_speech: str) -> NpcDecision:
 
 
 # =============================================================================
-# 1. NPC GOD: Seraph Aetherion Deterministic Script
+# 1. NPC GOD: Seraph Aetherion Deterministic Script (High Fantasy English)
 # =============================================================================
 def _god_fallback(player: str, msg: str) -> NpcDecision:
     # Dismiss
-    if _has_any(msg, ("tạm biệt", "lui đi", "biến đi", "bye", "cảm ơn thần", "cảm ơn aetherion", "thôi nhé")):
+    if _has_any(msg, ("farewell", "goodbye", "dismiss", "leave", "bye", "thanks aetherion", "thank you god", "tạm biệt", "lui đi", "biến đi", "cảm ơn thần")):
         return NpcDecision(
             speech=random.choice([
-                f"Chúc ánh sao dẫn lối cho bước chân ngươi, {player}. Hãy gọi khi Valoria cần ta.",
-                f"Ta sẽ trở về tầng mây cổ xưa. Bảo trọng nhé, nhà thám hiểm {player}.",
+                f"May starlight guide thy steps, {player}. Call upon me when Valoria hath need.",
+                f"I return to the high firmament. Walk with courage, traveler {player}.",
             ]),
             emotion="solemn",
             tool="dismiss",
@@ -72,12 +71,12 @@ def _god_fallback(player: str, msg: str) -> NpcDecision:
             memory_note="",
         )
 
-    # Forbidden overpowered items -> graceful in-character refusal
-    if _has_any(msg, ("kim cương", "diamond", "netherite", "elytra", "totem", "beacon", "mending", "spawner", "creative", "/op", "lên op")):
+    # Forbidden overpowered items -> graceful divine refusal
+    if _has_any(msg, ("diamond", "kim cương", "netherite", "elytra", "totem", "beacon", "mending", "spawner", "creative", "/op", "give op")):
         return NpcDecision(
             speech=random.choice([
-                f"Định luật cổ xưa của Valoria cấm ta ban báu vật hay quyền năng phá vỡ cân bằng, {player}. Hãy tự rèn vinh quang bằng đôi tay ngươi!",
-                f"Những bảo vật ấy phải được đoạt lấy qua thử thách thực sự, {player}. Ta chỉ có thể trợ giúp nhu yếu phẩm và ánh sáng dẫn đường.",
+                f"The ancient pact forbids me from bestowing relics of great power, {player}. Forge thy own legend through trial!",
+                f"Such treasures must be won by mortal hand, {player}. I grant only humble provisions, light, and counsel.",
             ]),
             emotion="warning",
             tool="none",
@@ -87,9 +86,9 @@ def _god_fallback(player: str, msg: str) -> NpcDecision:
         )
 
     # Weather clear
-    if _has_any(msg, ("mưa", "bão", "tạnh", "quang mây", "weather", "rain", "sấm")):
+    if _has_any(msg, ("rain", "storm", "weather", "clear sky", "thunder", "mưa", "bão", "tạnh", "quang mây")):
         return NpcDecision(
-            speech=f"Ta nghe thấy lời khẩn cầu của ngươi, {player}. Hãy để mây đen tan biến khỏi bầu trời Valoria!",
+            speech=f"Thy plea is heard, {player}. Let the storm clouds part above Valoria!",
             emotion="solemn",
             tool="set_weather_clear",
             args={},
@@ -98,9 +97,9 @@ def _god_fallback(player: str, msg: str) -> NpcDecision:
         )
 
     # Time day
-    if _has_any(msg, ("trời tối", "trời sáng", "bình minh", "ban ngày", "time day", "set day", "đêm tối")):
+    if _has_any(msg, ("dawn", "morning", "daytime", "set day", "too dark", "night", "trời tối", "trời sáng", "bình minh", "ban ngày")):
         return NpcDecision(
-            speech=f"Màn đêm sẽ nhường chỗ cho bình minh rực rỡ. Hãy tiếp tục công trình của ngươi đi, {player}!",
+            speech=f"Let shadow yield to golden dawn! Continue thy works beneath the sun, {player}.",
             emotion="solemn",
             tool="set_time_day",
             args={},
@@ -109,9 +108,9 @@ def _god_fallback(player: str, msg: str) -> NpcDecision:
         )
 
     # Heal & feed
-    if _has_any(msg, ("hồi máu", "ít máu", "sắp chết", "đói quá", "hồi phục", "heal", "cứu mạng")):
+    if _has_any(msg, ("heal", "dying", "low health", "hungry", "starving", "save me", "hồi máu", "ít máu", "sắp chết", "đói quá", "cứu")):
         return NpcDecision(
-            speech=f"Ánh sáng chữa lành sẽ nâng đỡ ngươi lúc nguy nan, {player}. Hãy thận trọng hơn trong chuyến đi!",
+            speech=f"Celestial grace mends thy wounds and restores thy vigor, {player}. Tread carefully ahead!",
             emotion="friendly",
             tool="heal_and_feed",
             args={},
@@ -120,9 +119,9 @@ def _god_fallback(player: str, msg: str) -> NpcDecision:
         )
 
     # Clear nearby monsters
-    if _has_any(msg, ("quái vây", "nhiều quái", "xua quái", "creeper", "zombie", "bị quái", "dọn quái")):
+    if _has_any(msg, ("monsters", "mobs", "creeper", "zombie", "surrounded", "ward", "banish", "quái vây", "nhiều quái", "xua quái")):
         return NpcDecision(
-            speech=f"Kết giới thánh quang khai mở! Lũ sinh vật bóng tối quanh {player} hãy tan biến!",
+            speech=f"By radiant ward, begone creatures of shadow! The ground around {player} is cleansed!",
             emotion="solemn",
             tool="clear_hostile_nearby",
             args={},
@@ -132,16 +131,16 @@ def _god_fallback(player: str, msg: str) -> NpcDecision:
 
     # Minor buffs
     buff_map = [
-        (("nhìn đêm", "night vision", "tối quá", "hang tối"), "night_vision", "Tầm nhìn bóng đêm"),
-        (("kháng lửa", "dung nham", "lava", "cháy", "fire"), "fire_resistance", "Kháng Hỏa"),
-        (("thở nước", "lặn", "biển", "water breathing"), "water_breathing", "Hơi Thở Đại Dương"),
-        (("chạy nhanh", "tốc độ", "speed"), "speed", "Phong Tốc"),
-        (("rơi chậm", "slow falling", "nhảy cao"), "slow_falling", "Lông Vũ Nhẹ"),
+        (("night vision", "see in dark", "nhìn đêm", "hang tối"), "night_vision", "Sight of the Owl"),
+        (("fire resistance", "lava", "burning", "kháng lửa", "dung nham"), "fire_resistance", "Ward of Embers"),
+        (("water breathing", "underwater", "dive", "thở nước", "lặn"), "water_breathing", "Breath of the Tides"),
+        (("speed", "swift", "faster", "chạy nhanh", "tốc độ"), "speed", "Windstride"),
+        (("slow falling", "feather", "rơi chậm"), "slow_falling", "Grace of the Zephyr"),
     ]
     for keys, eff, label in buff_map:
         if _has_any(msg, keys):
             return NpcDecision(
-                speech=f"Ta ban cho ngươi bùa {label} trong chốc lát, {player}. Hãy tận dụng thật khéo!",
+                speech=f"I bestow the blessing of {label} upon thee, {player}. Use its fleeting moments wisely!",
                 emotion="friendly",
                 tool="buff_minor",
                 args={"effect": eff, "duration": 120},
@@ -151,20 +150,20 @@ def _god_fallback(player: str, msg: str) -> NpcDecision:
 
     # Basic whitelisted item blessings
     item_map = [
-        (("bánh mì", "đồ ăn", "thức ăn", "bread", "food"), "bread", 8, "bánh mì"),
-        (("thịt", "beef", "bò"), "cooked_beef", 6, "thịt nướng"),
-        (("đuốc", "torch", "thắp sáng"), "torch", 16, "đuốc"),
-        (("gỗ", "wood", "oak"), "oak_log", 16, "gỗ sồi"),
-        (("la bàn", "compass", "lạc đường"), "compass", 1, "la bàn"),
-        (("thuyền", "boat"), "oak_boat", 1, "thuyền gỗ"),
-        (("xô nước", "water bucket"), "water_bucket", 1, "xô nước"),
-        (("ống nhòm", "spyglass"), "spyglass", 1, "ống nhòm"),
-        (("lửa trại", "campfire"), "campfire", 1, "lửa trại"),
+        (("bread", "food", "bánh mì", "đồ ăn"), "bread", 8, "loaves of bread"),
+        (("beef", "steak", "meat", "thịt"), "cooked_beef", 6, "roasted rations"),
+        (("torch", "light", "đuốc"), "torch", 16, "torches"),
+        (("wood", "oak", "log", "gỗ"), "oak_log", 16, "oak timber"),
+        (("compass", "lost", "la bàn", "lạc đường"), "compass", 1, "wayfinder's compass"),
+        (("boat", "thuyền"), "oak_boat", 1, "oak skiff"),
+        (("water bucket", "bucket", "xô nước"), "water_bucket", 1, "vessel of pure water"),
+        (("spyglass", "ống nhòm"), "spyglass", 1, "far-seeing spyglass"),
+        (("campfire", "lửa trại"), "campfire", 1, "hearthfire"),
     ]
     for keys, item, count, label in item_map:
         if _has_any(msg, keys):
             return NpcDecision(
-                speech=f"Ân điển nhỏ bé gửi tới {player}: hãy nhận lấy chút {label} cho hành trình dài phía trước.",
+                speech=f"Accept this humble provision of {label}, {player}, to sustain thee upon the road.",
                 emotion="friendly",
                 tool="grant_blessing",
                 args={"item": item, "count": count},
@@ -174,20 +173,20 @@ def _god_fallback(player: str, msg: str) -> NpcDecision:
 
     # Locate hints (no teleport!)
     locate_map = [
-        (("làng", "village"), "structure", "village_plains"),
-        (("anh đào", "cherry"), "biome", "cherry_grove"),
-        (("rừng rậm", "jungle"), "biome", "jungle"),
-        (("sa mạc", "desert"), "biome", "desert"),
-        (("nấm", "mushroom"), "biome", "mushroom_fields"),
-        (("ancient", "thành cổ", "deep dark"), "structure", "ancient_city"),
+        (("village", "làng"), "structure", "village_plains"),
+        (("cherry", "anh đào"), "biome", "cherry_grove"),
+        (("jungle", "rừng rậm"), "biome", "jungle"),
+        (("desert", "sa mạc"), "biome", "desert"),
+        (("mushroom", "nấm"), "biome", "mushroom_fields"),
+        (("ancient", "deep dark", "thành cổ"), "structure", "ancient_city"),
         (("trial", "thử thách"), "structure", "trial_chambers"),
-        (("pháo đài", "fortress"), "structure", "fortress"),
-        (("đền biển", "monument"), "structure", "monument"),
+        (("fortress", "pháo đài"), "structure", "fortress"),
+        (("monument", "đền biển"), "structure", "monument"),
     ]
     for keys, kind, target in locate_map:
         if _has_any(msg, keys):
             return NpcDecision(
-                speech=f"Ta mở thiên nhãn soi chiếu phương hướng cho ngươi, {player}...",
+                speech=f"I cast my celestial gaze across the horizon for thee, {player}...",
                 emotion="solemn",
                 tool="locate_hint",
                 args={"kind": kind, "target": target},
@@ -195,28 +194,28 @@ def _god_fallback(player: str, msg: str) -> NpcDecision:
                 memory_note="",
             )
 
-    # Server QoL mod help knowledge base
-    if _has_any(msg, ("litematica", "blueprint", "bản vẽ")):
+    # QoL mod guidance
+    if _has_any(msg, ("litematica", "blueprint", "schematic", "bản vẽ")):
         return NpcDecision(
-            speech="Với Litematica, nhấn phím M mở menu, dùng gậy gỗ (Stick) để chọn vùng hoặc nạp bản vẽ .litematic. MiniHUD (H+C) sẽ hỗ trợ dựng khung tròn chuẩn xác!",
+            speech="Press M to open Litematica's arcane tome and wield a humble Stick to select regions or load schematics. Pair it with MiniHUD (H+C) for perfect spheres and domes!",
             emotion="friendly",
             tool="none",
             args={},
             reputation_delta=0,
             memory_note="",
         )
-    if _has_any(msg, ("tom", "kho", "storage", "rương")):
+    if _has_any(msg, ("tom", "storage", "chest", "kho", "rương")):
         return NpcDecision(
-            speech="Để lập kho trung tâm bằng Tom's Simple Storage, hãy đặt Inventory Connector chạm vào dàn rương rồi gắn Crafting Terminal lên nó để tìm & craft mọi món!",
+            speech="To forge a unified vault with Tom's Simple Storage, place an Inventory Connector touching thy chests, then mount a Crafting Terminal upon it!",
             emotion="friendly",
             tool="none",
             args={},
             reputation_delta=0,
             memory_note="",
         )
-    if _has_any(msg, ("giúp được gì", "làm được gì", "quyền hạn", "help")):
+    if _has_any(msg, ("what can you do", "help", "powers", "giúp được gì", "làm được gì")):
         return NpcDecision(
-            speech="Ta có thể làm tạnh mưa, gọi bình minh, hồi máu, ban bùa nhẹ, soi hướng biome/làng, xua quái gần nhà, ban đồ cơ bản (đuốc/bánh mì/la bàn) và giải đáp về mod!",
+            speech="I may part storms, summon dawn, mend thy wounds, grant brief wards, reveal distant lands, banish nearby monsters, bestow humble supplies, and counsel thee on Valoria's lore.",
             emotion="solemn",
             tool="none",
             args={},
@@ -226,9 +225,9 @@ def _god_fallback(player: str, msg: str) -> NpcDecision:
 
     return NpcDecision(
         speech=random.choice([
-            f"Ta đang lắng nghe ngươi đây, {player}. Ngươi cần lời khuyên sinh tồn, làm quang bầu trời, hay soi hướng khám phá vùng đất mới?",
-            f"Ánh sáng Valoria chào đón {player}. Hãy nói rõ điều ngươi mong cầu — trong khuôn khổ luật cân bằng, ta sẽ trợ giúp.",
-            f"Thế giới quanh ngươi luôn ẩn chứa thử thách lẫn lũ cướp đường, {player}. Hỏi ta bất cứ điều gì về sinh tồn hay các báu vật QoL nhé!",
+            f"I hear thy call, {player}. Dost thou seek counsel, clear skies, a humble blessing, or sight of distant lands?",
+            f"Peace unto thee, {player}. Speak thy question plainly, and within Valoria's balance I shall aid thee.",
+            f"The wilds stir with brigands and ancient secrets, {player}. Ask what thou wilt of survival or this realm's artifacts.",
         ]),
         emotion="solemn",
         tool="none",
@@ -239,19 +238,19 @@ def _god_fallback(player: str, msg: str) -> NpcDecision:
 
 
 # =============================================================================
-# 2. ROAMING NPCs Deterministic Scripts (Warning -> Escalation / Parley)
+# 2. ROAMING NPCs Deterministic Scripts (Western High Fantasy English)
 # =============================================================================
 def _roaming_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
     npc = ctx.npc_id
     p = ctx.player
 
-    hostile_words = ("không", "cút", "đánh", "chiến", "solo", "mơ đi", "biến", "ngu", "láo", "chết", "rút kiếm", "chơi luôn", "chấp")
-    peaceful_words = ("tha", "xin lỗi", "bạn hiền", "hòa bình", "lui", "đừng đánh", "tôn trọng", "tạm biệt", "bye")
+    hostile_words = ("no", "never", "fight", "duel", "shut up", "scram", "die", "attack", "bring it", "không", "cút", "đánh", "chiến", "solo", "mơ đi", "chơi luôn")
+    peaceful_words = ("mercy", "sorry", "peace", "retreat", "spare", "yield", "friend", "farewell", "bye", "tha", "xin lỗi", "lui", "hòa bình", "tạm biệt")
 
     if npc == "garrett":
         if _has_any(msg, hostile_words):
             return NpcDecision(
-                speech=f"Mạnh miệng lắm {p}! Không chịu nộp sắt thì nếm lưỡi dao của Garrett ta đi!",
+                speech=f"Big words for a dead traveler, {p}! No iron? Then Garrett's blade will carve its own toll!",
                 emotion="hostile",
                 tool="escalate_combat",
                 args={},
@@ -260,7 +259,7 @@ def _roaming_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
             )
         if _has_any(msg, peaceful_words) and random.random() < 0.45:
             return NpcDecision(
-                speech=f"Hừm, coi như {p} biết điều đấy! Hôm nay ta tạm tha, lần sau gặp lại nhớ mang sắt nhé!",
+                speech=f"Hah! Smooth tongue you've got there, {p}. I'll let you pass this once — bring iron next time!",
                 emotion="amused",
                 tool="stand_down",
                 args={},
@@ -268,7 +267,7 @@ def _roaming_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
                 memory_note="",
             )
         return NpcDecision(
-            speech=f"Nói nhiều làm gì {p}, gõ `!pay garrett` nộp 3 thỏi sắt đi rồi đường ai nấy đi, không thì ta rút dao đấy!",
+            speech=f"Quit stalling, {p}! Type `!pay garrett` for 3 iron ingots and walk free — or draw steel!",
             emotion="warning",
             tool="none",
             args={},
@@ -279,7 +278,7 @@ def _roaming_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
     if npc == "riven":
         if _has_any(msg, hostile_words) or len(msg) > 2:
             return NpcDecision(
-                speech=f"Kẻ yếu mới thích nói lý lẽ, {p}. Rút kiếm ra — Riven Nightstalker không tha cho ai bước vào lãnh địa này!",
+                speech=f"Talk is for tavern drunks, {p}. Draw your blade — Riven Nightstalker leaves no witnesses!",
                 emotion="hostile",
                 tool="escalate_combat",
                 args={},
@@ -287,7 +286,7 @@ def _roaming_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
                 memory_note="",
             )
         return NpcDecision(
-            speech=f"Lùi lại khỏi khu rừng này đi {p}, trước khi kiếm của ta nhuốm đỏ.",
+            speech=f"Step out of my woods, {p}, before my steel drinks crimson.",
             emotion="warning",
             tool="none",
             args={},
@@ -298,7 +297,7 @@ def _roaming_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
     if npc == "vexia":
         if _has_any(msg, hostile_words) or len(msg) > 2:
             return NpcDecision(
-                speech=f"Haha, {p} to gan thật! Thử xem ngươi né được bao nhiêu mũi tên từ bóng đêm của Vexia nhé!",
+                speech=f"Bold little prey, aren't you, {p}? Let's see how gracefully you dance around my arrows!",
                 emotion="hostile",
                 tool="escalate_combat",
                 args={},
@@ -306,7 +305,7 @@ def _roaming_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
                 memory_note="",
             )
         return NpcDecision(
-            speech=f"Đứng yên đó nào {p}, ngươi đang ở ngay giữa tâm ngắm cung của ta đấy!",
+            speech=f"Don't blink, {p} — you're standing squarely at the tip of my bow.",
             emotion="warning",
             tool="none",
             args={},
@@ -317,16 +316,16 @@ def _roaming_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
     if npc == "kaelen":
         if _has_any(msg, peaceful_words):
             return NpcDecision(
-                speech=f"Ngươi biết giữ lễ nghi của bậc quân tử, {p}. Ta tôn trọng lời xin lui — ta sẽ tiếp tục lang thang cho tới khi gặp đối thủ xứng tầm.",
+                speech=f"Thou speakest with courtesy, {p}. I honor thy wish to pass — I shall wander until a challenger steps forth.",
                 emotion="solemn",
                 tool="stand_down",
                 args={},
                 reputation_delta=1,
                 memory_note="",
             )
-        if _has_any(msg, hostile_words + ("ok", "đồng ý", "lên", "chơi")):
+        if _has_any(msg, hostile_words + ("yes", "accept", "ok", "ready", "đồng ý", "lên")):
             return NpcDecision(
-                speech=f"Rất có khí phách, {p}! Nhân danh danh dự kỵ sĩ cổ xưa, hãy đón lấy lưỡi kiếm của Sir Kaelen!",
+                speech=f"Well met, brave {p}! By the ancient code of Valoria, raise thy steel and face Sir Kaelen!",
                 emotion="hostile",
                 tool="escalate_combat",
                 args={},
@@ -334,7 +333,7 @@ def _roaming_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
                 memory_note="",
             )
         return NpcDecision(
-            speech=f"Hãy chọn đi, {p}: rút kiếm quyết đấu danh dự cùng Sir Kaelen, hay nói lời xin lui bước?",
+            speech=f"Make thy choice, {p}: accept an honorable duel with Sir Kaelen, or yield the road in peace?",
             emotion="solemn",
             tool="none",
             args={},
@@ -343,9 +342,9 @@ def _roaming_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
         )
 
     # Rowan the Ranger (friendly)
-    if _has_any(msg, ("tạm biệt", "bye", "đi đi")):
+    if _has_any(msg, ("farewell", "bye", "goodbye", "tạm biệt")):
         return NpcDecision(
-            speech=f"Hẹn gặp lại nhé {p}! Chúc căn cứ của các bạn luôn bình an trước màn đêm!",
+            speech=f"Safe trails to you, {p}! May your hearths burn bright through the night!",
             emotion="friendly",
             tool="stand_down",
             args={},
@@ -354,9 +353,9 @@ def _roaming_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
         )
     return NpcDecision(
         speech=random.choice([
-            f"Chào {p}! Ta vừa tuần tra quanh bìa rừng — nhớ thắp đuốc kỹ nhé, lũ Riven và Vexia hay rình lúc chạng vạng lắm.",
-            f"Gặp người quen giữa rừng thật vui, {p}! Nếu hạ được bọn cướp đường thì ghé Orin Ironforge (`!bounty`) nhận thưởng Emerald nhé!",
-            f"Vùng đất quanh căn cứ các bạn đẹp thật đấy, {p}. Chúc chuyến phiêu lưu hôm nay bội thu!",
+            f"Good seeing a friendly face out here, {p}! Keep your torches lit — Riven and Vexia prowl the timberline after dusk.",
+            f"Fine weather for scouting, {p}! If you bring down any brigands, report to Orin Ironforge (`!bounty`) for a pouch of Emeralds.",
+            f"Your settlement's shaping up nicely, {p}. Stay sharp out in the wilds!",
         ]),
         emotion="friendly",
         tool="none",
@@ -367,43 +366,43 @@ def _roaming_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
 
 
 # =============================================================================
-# 3. SPECIAL ROLE NPCs Deterministic Scripts (Bargain, Bounty, Alchemy, Lore)
+# 3. SPECIAL ROLE NPCs Deterministic Scripts (Western High Fantasy English)
 # =============================================================================
 def _role_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
     npc = ctx.npc_id
     p = ctx.player
 
     if npc == "barnaby":
-        if _has_any(msg, ("ngu", "cút", "lừa đảo", "đắt quá chó mua", "cướp")):
+        if _has_any(msg, ("scam", "rip off", "stupid", "thief", "shut up", "ngu", "cút", "lừa đảo")):
             return NpcDecision(
-                speech=f"Ấy chà, {p} ăn nói nặng lời quá! Kiểu này Barnaby không giảm giá nổi đâu nhé!",
+                speech=f"Watch that tongue, {p}! Insulting Barnaby's fine wares is a swift way to pay full price!",
                 emotion="warning",
                 tool="none",
                 args={},
                 reputation_delta=-2,
                 memory_note="",
             )
-        if _has_any(msg, ("giảm giá", "mặc cả", "vip", "ưu đãi", "rẻ", "bạn hiền", "khách quen", "đẹp trai")):
+        if _has_any(msg, ("discount", "haggle", "bargain", "vip", "deal", "cheaper", "friend", "handsome", "giảm giá", "mặc cả", "ưu đãi", "bạn hiền")):
             if ctx.vip_unlocked:
                 return NpcDecision(
-                    speech=f"Gói hàng VIP đã mở sẵn cho khách quý {p} rồi! Click chuột phải vào ta hoặc gõ `!trades barnaby` để chọn món hiếm nhé!",
+                    speech=f"My secret VIP chest is already open for you, {p}! Right-click me or type `!trades barnaby` to browse!",
                     emotion="amused",
                     tool="none",
                     args={},
                     reputation_delta=0,
                     memory_note="",
                 )
-            if ctx.reputation >= 5 or _has_any(msg, ("bạn hiền", "khách quen", "đẹp trai", "làm ơn", "xin")):
+            if ctx.reputation >= 5 or _has_any(msg, ("friend", "please", "handsome", "kind", "bạn hiền", "khách quen", "đẹp trai")):
                 return NpcDecision(
-                    speech=f"Haha, {p} khéo miệng thật đấy! Được rồi, Barnaby mở khóa ngay Gói Hàng VIP (Name Tag 3 Emerald, Heart of the Sea, Trứng Sniffer) cho ngươi!",
+                    speech=f"Haha, you've a silver tongue, {p}! Very well — Barnaby unlocks his secret VIP stock (3-Emerald Name Tags, Heart of the Sea & Sniffer Eggs) for you!",
                     emotion="amused",
                     tool="unlock_vip_discount",
                     args={},
                     reputation_delta=2,
-                    memory_note=f"Đã mở khóa gói VIP cho {p} nhờ mặc cả khéo.",
+                    memory_note=f"Unlocked VIP stock for {p} after clever haggling.",
                 )
             return NpcDecision(
-                speech=f"Giá này đã mềm lắm rồi {p} ơi! Cứ giao dịch thêm hoặc diệt vài tên cướp tăng Danh vọng (>=5) rồi quay lại mặc cả với ta nhé!",
+                speech=f"Steady now, {p}! My prices are fair as sunlight — earn a bit more Valoria Reputation (>=5) or flatter me better for VIP deals!",
                 emotion="amused",
                 tool="none",
                 args={},
@@ -412,8 +411,8 @@ def _role_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
             )
         return NpcDecision(
             speech=random.choice([
-                f"Chào quý khách {p}! Yên ngựa, Name Tag, Slimeball, Nautilus Shell đều có sẵn — click chuột phải vào ta hoặc gõ `!trades barnaby` nhé!",
-                f"Hàng hiếm xuyên lục địa đây {p}! Muốn xem kho VIP bí mật thì cứ thử trổ tài mặc cả với Barnaby xem sao!",
+                f"Welcome, {p}! Saddles, Name Tags, Slimeballs, Nautilus Shells — right-click me or type `!trades barnaby`!",
+                f"Finest curiosities across the seven seas, {p}! Try haggling with Barnaby if you're after my secret VIP stock!",
             ]),
             emotion="friendly",
             tool="none",
@@ -425,7 +424,7 @@ def _role_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
     if npc == "orin":
         if ctx.unclaimed_bounties > 0:
             return NpcDecision(
-                speech=f"Khá lắm chiến binh {p}! Ta nghe tin ngươi đã dọn sạch {ctx.unclaimed_bounties} tên cướp đường quanh đây — cầm ngay tiền thưởng từ lò rèn Ironforge!",
+                speech=f"Hah! Fine steelwork, {p}! Word reached my forge that you felled {ctx.unclaimed_bounties} brigand(s) — take your bounty in gleaming Emeralds!",
                 emotion="friendly",
                 tool="claim_bounty",
                 args={},
@@ -434,8 +433,8 @@ def _role_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
             )
         return NpcDecision(
             speech=random.choice([
-                f"Hừm, {p}! Lò rèn Orin có Anvil, Armor Trim hiếm và phôi sắt (`!trades orin`). Hạ được lũ Riven hay Kaelen thì về báo ta lĩnh thưởng Emerald!",
-                f"Kiếm cùn thì đừng ra rừng đêm nhé {p}! Xem hàng lò rèn của ta bằng cách click chuột phải hoặc gõ `!trades orin`.",
+                f"Hmph, {p}! Need an Anvil, rare Armor Trims, or forged iron (`!trades orin`)? Bring down Riven or Sir Kaelen and I'll pay bounty coin!",
+                f"Don't wander into twilight with a dull blade, {p}. Right-click me or type `!trades orin` to inspect the forge.",
             ]),
             emotion="neutral",
             tool="none",
@@ -452,7 +451,7 @@ def _role_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
         )
         if recent_death:
             return NpcDecision(
-                speech=f"Ánh sao kể rằng {p} vừa gặp nạn ({recent_death[:80]}). Hãy ghé kệ thuốc của Lyra (`!trades lyra`) đổi thêm Cà Rốt Vàng và nguyên liệu giả kim phòng thân nhé!",
+                speech=f"The stars told of thy recent misfortune, {p} ({recent_death[:75]}). Visit my apothecary (`!trades lyra`) for Golden Carrots and brewing reagents.",
                 emotion="friendly",
                 tool="none",
                 args={},
@@ -461,8 +460,8 @@ def _role_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
             )
         return NpcDecision(
             speech=random.choice([
-                f"Tinh tú đêm nay thật êm dịu, {p}. Cần bình XP, Nether Wart, Blaze Powder hay Cà Rốt Vàng thì click chuột phải hoặc gõ `!trades lyra` nhé.",
-                f"Mỗi lọ thuốc đều mang một giọt ma thuật của Valoria, {p}. Hãy chuẩn bị kỹ trước khi đặt chân xuống Địa Ngục!",
+                f"The constellations shine kindly upon thee, {p}. Right-click me or type `!trades lyra` for XP bottles, Nether Wart, Blaze Powder, and Golden Carrots.",
+                f"Every vial holds a spark of Valoria's magic, {p}. Prepare thy draughts well before descending into the Nether.",
             ]),
             emotion="friendly",
             tool="none",
@@ -472,20 +471,20 @@ def _role_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
         )
 
     # Aldric the Chronicler — reads REAL SQLite events & death leaderboard!
-    if _has_any(msg, ("chết", "tử nạn", "death", "ai chết", "bảng")):
+    if _has_any(msg, ("death", "died", "kill", "leaderboard", "most", "chết", "tử nạn", "bảng")):
         board = ctx.death_leaderboard or []
         if not board:
             return NpcDecision(
-                speech="Sổ biên niên sử của Aldric vẫn còn trắng tinh — chưa có vị anh hùng nào ngã xuống trên Valoria! Thật đáng nể!",
+                speech="My mortality ledger remains spotless — not a single hero has fallen in Valoria yet! Most admirable!",
                 emotion="amused",
                 tool="none",
                 args={},
                 reputation_delta=0,
                 memory_note="",
             )
-        summary = ", ".join(f"{name} ({cnt} lần)" for name, cnt in board[:4])
+        summary = ", ".join(f"{name} ({cnt}x)" for name, cnt in board[:4])
         return NpcDecision(
-            speech=f"Theo ghi chép tử nạn trên biên niên sử Valoria: {summary}. Xin chia buồn cùng các vị anh hùng!",
+            speech=f"According to the Royal Chronicle of Valoria, the fallen tally stands thus: {summary}. May their future blades strike truer!",
             emotion="amused",
             tool="none",
             args={},
@@ -497,7 +496,7 @@ def _role_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
     if recent:
         highlights = " | ".join(e["summary"] for e in recent[:2])
         return NpcDecision(
-            speech=f"Trang mới nhất trong sử ký Valoria ghi lại: {highlights[:210]}",
+            speech=f"The freshest ink in Valoria's Chronicle reads: {highlights[:210]}",
             emotion="solemn",
             tool="none",
             args={},
@@ -505,7 +504,7 @@ def _role_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
             memory_note="",
         )
     return NpcDecision(
-        speech=f"Chào {p}! Biên niên sử Valoria vừa mở trang đầu tiên. Hỏi ta về lịch sử tử nạn, chiến tích hạ cướp hoặc đổi bản đồ/Vỏ Shulker (`!trades aldric`) nhé!",
+        speech=f"Greetings, {p}! Valoria's Chronicle awaits great deeds. Ask me of fallen heroes, recent tales, or browse my maps and Shulker Shells (`!trades aldric`).",
         emotion="solemn",
         tool="none",
         args={},

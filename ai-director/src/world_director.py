@@ -145,7 +145,7 @@ class WorldDirector:
 
         if ev.kind == "join":
             self.online_players.add(ev.player)
-            await self.memory.log_world_event("player_join", f"{ev.player} đã bước vào vùng đất Valoria.", ev.player)
+            await self.memory.log_world_event("player_join", f"{ev.player} entered the realm of Valoria.", ev.player)
             return
 
         if ev.kind == "leave":
@@ -205,7 +205,7 @@ class WorldDirector:
             if len(parts) >= 3:
                 await self._execute_chat_trade(player, parts[1], parts[2])
             else:
-                await self.rcon.system_notice(player, "Cú pháp: !trade <barnaby|orin|lyra|aldric> <mã_món> (xem mã bằng !trades <tên>)")
+                await self.rcon.system_notice(player, "Usage: !trade <barnaby|orin|lyra|aldric> <item_id> (check IDs with !trades <name>)")
             return
 
         if lower == "!rep":
@@ -214,7 +214,7 @@ class WorldDirector:
             bounties = await self.memory.count_unclaimed_bounties(player)
             await self.rcon.system_notice(
                 player,
-                f"Danh vọng Valoria của {player}: {score} điểm ({rank}) | Chiến tích cướp đường chưa nhận thưởng: {bounties}",
+                f"Valoria Reputation for {player}: {score} ({rank}) | Unclaimed bandit bounties: {bounties}",
                 "aqua",
             )
             return
@@ -315,7 +315,7 @@ class WorldDirector:
             )
             await self.rcon.command(f"player {mc_name} kill")
             if not silent:
-                await self.rcon.system_notice("@a", "Ánh sáng của Seraph Aetherion tan biến vào bầu trời Valoria.")
+                await self.rcon.system_notice("@a", "Seraph Aetherion's radiance fades back into the skies of Valoria.")
         except Exception as exc:  # noqa: BLE001
             log.debug("dismiss_god cleanup note: %s", exc)
         finally:
@@ -330,10 +330,10 @@ class WorldDirector:
         events = await self.memory.get_recent_events(limit=4)
 
         user_ctx = (
-            f"Người chơi: {player} (Danh vọng Valoria: {rep} - {self.memory.reputation_rank(rep)})\n"
-            f"Ký ức cũ: {memories or ['Chưa có']}\n"
-            f"Sự kiện gần đây: {[e['summary'] for e in events]}\n"
-            f"Lời cầu nguyện / câu hỏi của {player}: {message}"
+            f"Player: {player} (Valoria Reputation: {rep} - {self.memory.reputation_rank(rep)})\n"
+            f"Memories: {memories or ['None yet']}\n"
+            f"Recent realm events: {[e['summary'] for e in events]}\n"
+            f"{player} says: {message}"
         )
 
         decision = await self.brain.decide(
@@ -502,7 +502,7 @@ class WorldDirector:
         active.last_interaction = time.time()
         await self.rcon.system_notice(
             "@a",
-            f"{cfg['display_name']} (Tier {cfg['tier']}) đã rút vũ khí tấn công {target_player}!",
+            f"{cfg['display_name']} (Tier {cfg['tier']}) drew steel against {target_player}!",
             "red",
         )
         log.info("Escalated roaming NPC %s to HOSTILE combat against %s", active.npc_id, target_player)
@@ -540,24 +540,24 @@ class WorldDirector:
                 new_rep = await self.memory.adjust_reputation(killer, rep_gain)
                 await self.memory.log_world_event(
                     "bandit_defeated",
-                    f"{killer} đã hạ gục {cfg['display_name']} (Tier {active.tier}) và thu được chiến lợi phẩm!",
+                    f"{killer} vanquished {cfg['display_name']} (Tier {active.tier}) and claimed their spoils!",
                     killer,
                 )
                 await self.rcon.system_notice(
                     killer,
-                    f"Chiến lợi phẩm từ {cfg['display_name']}: {', '.join(dropped_names)} | +{rep_gain} Danh vọng (hiện tại: {new_rep}). Ghé Orin Ironforge (`!bounty`) nhận thưởng săn cướp!",
+                    f"Spoils from {cfg['display_name']}: {', '.join(dropped_names)} | +{rep_gain} Reputation (now {new_rep}). Visit Orin Ironforge (`!bounty`) to claim your reward!",
                     "green",
                 )
             else:
                 new_rep = await self.memory.adjust_reputation(killer, -12)
                 await self.memory.log_world_event(
                     "innocent_slain",
-                    f"{killer} đã hạ sát {cfg['display_name']} vô tội (-12 Danh vọng).",
+                    f"{killer} struck down the innocent wayfarer {cfg['display_name']} (-12 Reputation).",
                     killer,
                 )
                 await self.rcon.system_notice(
                     killer,
-                    f"Bạn đã hạ sát lữ khách thân thiện {cfg['display_name']} (-12 Danh vọng Valoria, hiện tại: {new_rep}).",
+                    f"You slew the friendly wayfarer {cfg['display_name']} (-12 Valoria Reputation, now {new_rep}).",
                     "red",
                 )
 
@@ -568,9 +568,9 @@ class WorldDirector:
         rep = await self.memory.get_reputation(player)
 
         user_ctx = (
-            f"Người chơi: {player} (Danh vọng Valoria: {rep})\n"
-            f"Trạng thái hiện tại của ngươi: {active.stance}\n"
-            f"{player} vừa nói: {message}"
+            f"Player: {player} (Valoria Reputation: {rep})\n"
+            f"Your current stance: {active.stance}\n"
+            f"{player} says: {message}"
         )
         decision = await self.brain.decide(
             system_prompt=cfg["system_prompt"],
@@ -608,24 +608,24 @@ class WorldDirector:
             await self.rcon.command(f"tp @e[tag={active.tag}] 0 -200 0")
             await self.rcon.command(f"kill @e[tag={active.tag}]")
             self.active_roaming.pop(active.npc_id, None)
-            await self.rcon.system_notice("@a", f"{cfg['display_name']} đã rút lui vào màn sương rừng.")
+            await self.rcon.system_notice("@a", f"{cfg['display_name']} slipped back into the forest mist.")
 
     async def _handle_pay_toll(self, player: str, npc_id: str) -> None:
         active = self.active_roaming.get(npc_id)
         if not active:
-            await self.rcon.system_notice(player, f"Hiện không có {npc_id} nào đang xuất hiện gần đây.")
+            await self.rcon.system_notice(player, f"No roaming NPC named '{npc_id}' is active nearby.")
             return
         cfg = self.roaming_cfgs[npc_id]
         toll_item = cfg.get("toll_item")
         toll_count = int(cfg.get("toll_count", 0))
         if not toll_item or toll_count <= 0:
-            await self.rcon.system_notice(player, f"{cfg['display_name']} không nhận lộ phí.")
+            await self.rcon.system_notice(player, f"{cfg['display_name']} does not accept tolls.")
             return
 
         p = sanitize_player(player)
         resp = await self.rcon.command(f"clear {p} {toll_item} {toll_count}")
         if "No items were found" in resp or "Removed 0" in resp:
-            await self.rcon.system_notice(player, f"Bạn cần đủ {toll_count}x {toll_item.split(':')[-1]} trong túi để nộp lộ phí!")
+            await self.rcon.system_notice(player, f"You need at least {toll_count}x {toll_item.split(':')[-1]} in your inventory to pay the toll!")
             return
 
         await self.rcon.npc_say(
@@ -633,13 +633,13 @@ class WorldDirector:
             cfg["display_name"],
             cfg["title"],
             cfg["chat_color"],
-            f"Haha, {player} thật biết điều! Cầm lấy đường sống của ngươi đi, hẹn ngày tái ngộ!",
+            f"Haha, smart choice, {player}! Take your safe passage — until we meet again on the road!",
             cfg["icon"],
         )
         await self.rcon.command(f"tp @e[tag={active.tag}] 0 -200 0")
         await self.rcon.command(f"kill @e[tag={active.tag}]")
         self.active_roaming.pop(npc_id, None)
-        await self.memory.add_memory(npc_id, player, f"{player} đã chịu nộp {toll_count} sắt làm lộ phí.")
+        await self.memory.add_memory(npc_id, player, f"{player} paid {toll_count} iron ingots as road toll.")
 
     # =========================================================================
     # 3. SPECIAL ROLE NPCs: Native Trade GUI + Bargaining + Bounties + Chronicle
@@ -660,7 +660,7 @@ class WorldDirector:
             return
         px, py, pz, dim = pos
         if dim != "minecraft:overworld":
-            await self.rcon.system_notice(player, "Hãy đứng ở Overworld để lập Trạm Giao Thương Valoria!")
+            await self.rcon.system_notice(player, "Stand in the Overworld to establish the Valoria Trading Outpost!")
             return
 
         for npc_id, cfg in self.role_cfgs.items():
@@ -684,7 +684,7 @@ class WorldDirector:
         await self.memory.set_kv("trader_hub", {"x": px, "y": py, "z": pz, "dim": dim})
         await self.rcon.system_notice(
             "@a",
-            "Đã triệu hồi 4 nhân vật Hội Valoria (Barnaby, Orin, Lyra, Aldric)! Click chuột phải để giao dịch hoặc chat @tên để trò chuyện!",
+            "Summoned the 4 Valoria Guild NPCs (Barnaby, Orin, Lyra, Aldric)! Right-click to trade or chat `@name` to speak!",
             "gold",
         )
 
@@ -700,18 +700,18 @@ class WorldDirector:
         vip_unlocked = bool(await self.memory.get_kv(f"vip_barnaby:{player.lower()}")) if npc_id == "barnaby" else False
         extra = ""
         if npc_id == "orin":
-            extra = f"Chiến tích cướp đường chưa nhận thưởng của {player}: {unclaimed_bounties}\n"
+            extra = f"Unclaimed bandit bounties for {player}: {unclaimed_bounties}\n"
         elif npc_id == "aldric":
-            extra = f"Bảng thống kê tử nạn thật của server: {death_board}\n"
+            extra = f"Real server death leaderboard: {death_board}\n"
         elif npc_id == "barnaby":
-            extra = f"Đã mở khóa gói VIP cho {player} chưa: {vip_unlocked}\n"
+            extra = f"VIP stock already unlocked for {player}: {vip_unlocked}\n"
 
         user_ctx = (
-            f"Người chơi: {player} (Danh vọng Valoria: {rep} - {self.memory.reputation_rank(rep)})\n"
+            f"Player: {player} (Valoria Reputation: {rep} - {self.memory.reputation_rank(rep)})\n"
             f"{extra}"
-            f"Ký ức về {player}: {memories or ['Lần đầu gặp']}\n"
-            f"Sự kiện gần đây ở Valoria: {[e['summary'] for e in events]}\n"
-            f"{player} nói: {message}"
+            f"Memories of {player}: {memories or ['First meeting']}\n"
+            f"Recent Valoria events: {[e['summary'] for e in events]}\n"
+            f"{player} says: {message}"
         )
 
         decision = await self.brain.decide(
@@ -758,7 +758,7 @@ class WorldDirector:
             await self.rcon.command(f"data merge entity @e[tag=mc1_role_barnaby,limit=1] {{Offers:{{Recipes:{recipes}}}}}")
             await self.rcon.system_notice(
                 player,
-                "Barnaby đã mở khóa Gói Hàng VIP giảm giá! Click chuột phải vào Barnaby hoặc gõ `!trades barnaby` để xem!",
+                "Barnaby unlocked his VIP Stock! Right-click Barnaby or type `!trades barnaby` to browse!",
                 "gold",
             )
         elif npc_id == "orin" and decision.tool == "claim_bounty":
@@ -767,7 +767,7 @@ class WorldDirector:
     async def _handle_bounty_claim(self, player: str) -> None:
         bounties = await self.memory.pop_unclaimed_bounties(player)
         if not bounties:
-            await self.rcon.system_notice(player, "Bạn chưa có chiến tích cướp đường nào mới để nhận thưởng từ Orin Ironforge.")
+            await self.rcon.system_notice(player, "You have no unclaimed bandit bounties with Orin Ironforge.")
             return
         total_emeralds = sum(4 * int(b["tier"]) for b in bounties)
         p = sanitize_player(player)
@@ -778,20 +778,20 @@ class WorldDirector:
         names = ", ".join(b["bandit_name"] for b in bounties)
         await self.rcon.system_notice(
             "@a",
-            f"Orin Ironforge thưởng {total_emeralds} Emerald cho {player} nhờ chiến tích hạ: {names}!",
+            f"Orin Ironforge awarded {total_emeralds} Emeralds to {player} for slaying: {names}!",
             "gold",
         )
 
     async def _show_npc_trades(self, player: str, npc_id: str) -> None:
         cfg = self.role_cfgs.get(npc_id)
         if not cfg:
-            await self.rcon.system_notice(player, "Các thương nhân: barnaby, orin, lyra, aldric")
+            await self.rcon.system_notice(player, "Available merchants: barnaby, orin, lyra, aldric")
             return
         trades = list(cfg.get("trades", []))
         if npc_id == "barnaby" and await self.memory.get_kv(f"vip_barnaby:{player.lower()}"):
             trades.extend(cfg.get("vip_trades", []))
         lines = " | ".join(f"{t['id']}: {t['label']}" for t in trades)
-        await self.rcon.system_notice(player, f"Hàng của {cfg['display_name']} (!trade {npc_id} <mã>): {lines}", "yellow")
+        await self.rcon.system_notice(player, f"{cfg['display_name']}'s Wares (!trade {npc_id} <id>): {lines}", "yellow")
 
     async def _execute_chat_trade(self, player: str, npc_id: str, trade_id: str) -> None:
         cfg = self.role_cfgs.get(npc_id)
@@ -802,11 +802,10 @@ class WorldDirector:
             trades.extend(cfg.get("vip_trades", []))
         chosen = next((t for t in trades if t["id"] == trade_id), None)
         if not chosen:
-            await self.rcon.system_notice(player, f"Không tìm thấy mã '{trade_id}'. Gõ `!trades {npc_id}` để xem.")
+            await self.rcon.system_notice(player, f"Unknown ware '{trade_id}'. Type `!trades {npc_id}` to list offers.")
             return
 
         p = sanitize_player(player)
-        # Verify player actually has enough items before taking (check via clear 0 first!)
         check = await self.rcon.command(f"clear {p} {chosen['buy_item']} 0")
         m = re.search(r"Found (\d+) matching", check)
         have = int(m.group(1)) if m else 0
@@ -814,7 +813,7 @@ class WorldDirector:
         if have < need:
             await self.rcon.system_notice(
                 player,
-                f"Bạn cần {need}x {chosen['buy_item'].split(':')[-1]} (hiện có {have}) để đổi {chosen['label']}.",
+                f"You need {need}x {chosen['buy_item'].split(':')[-1]} (you have {have}) to purchase {chosen['label']}.",
                 "red",
             )
             return
@@ -822,16 +821,16 @@ class WorldDirector:
         await self.rcon.command(f"clear {p} {chosen['buy_item']} {need}")
         await self.rcon.command(f"give {p} {chosen['sell_item']} {int(chosen['sell_count'])}")
         await self.memory.adjust_reputation(player, 1)
-        await self.rcon.system_notice(player, f"Giao dịch thành công với {cfg['display_name']}: nhận {chosen['label']} (+1 Danh vọng)!", "green")
+        await self.rcon.system_notice(player, f"Traded with {cfg['display_name']}: received {chosen['label']} (+1 Reputation)!", "green")
 
     async def _send_help(self, player: str) -> None:
         lines = [
-            "=== Hệ thống AI NPC Valoria (qwen4-35B-A3B) ===",
-            "• Gọi Thần hộ mệnh (Creative có giới hạn): gõ `@god <câu hỏi>` hoặc `thần ơi ...`",
-            "• Trò chuyện Thương nhân/Vai trò: `@barnaby`, `@orin`, `@lyra`, `@aldric`",
-            "• Lập trạm 4 Thương nhân tại chỗ đứng: `!npc spawn_traders`",
-            "• Gọi thử 1 Roaming NPC gần đây: `!npc spawn_roaming` (hoặc thêm tên: garrett/riven/vexia/kaelen/rowan)",
-            "• Xem/Đổi hàng nhanh: `!trades barnaby` | `!trade barnaby saddle` | Nhận thưởng diệt cướp: `!bounty` | Xem danh vọng: `!rep`",
+            "=== Valoria Living World AI NPCs (qwen4-35B-A3B) ===",
+            "• Summon Guardian God (Creative, guarded): `@god <request>` or `@aetherion ...`",
+            "• Converse with Guild NPCs: `@barnaby`, `@orin`, `@lyra`, `@aldric`",
+            "• Establish the 4 Guild NPCs at your base: `!npc spawn_traders`",
+            "• Summon a Roaming NPC nearby: `!npc spawn_roaming [garrett|riven|vexia|kaelen|rowan]`",
+            "• Trade & Reputation: `!trades barnaby` | `!trade barnaby saddle` | `!pay garrett` | `!bounty` | `!rep`",
         ]
         for line in lines:
             await self.rcon.system_notice(player, line, "aqua")

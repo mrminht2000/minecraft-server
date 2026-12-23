@@ -1,106 +1,101 @@
 # =============================================================================
-# Special Role NPCs (4 Western High Fantasy Merchants, Blacksmith, Alchemist, Chronicler)
-# Supports native right-click Trading GUI + LLM Chat Bargaining + Bounties + Chronicle
+# Special Role NPCs (4 Western High Fantasy Characters — English Default)
+# Supports native right-click Trading GUI + LLM Bargaining + Bounties + Chronicle
 # =============================================================================
 
 npcs:
   - id: barnaby
     display_name: "Barnaby the Peddler"
-    title: "Thương Nhân Lữ Hành (Trao đổi & Mặc cả)"
+    title: "Traveling Merchant (Wares & Haggling)"
     chat_color: "gold"
     icon: "⚖"
     profession: "minecraft:librarian"
     offset: [4, 0, 2]
-    triggers: ["@barnaby", "barnaby", "thương nhân ơi"]
-    fallback_speech: "Chào quý khách! Ghé xem hàng hiếm của Barnaby nào — click chuột phải vào ta hoặc gõ `!trades barnaby`, khéo miệng là có giá đẹp đấy!"
+    triggers: ["@barnaby", "barnaby", "merchant"]
+    fallback_speech: "Ah, a fine customer! Browse Barnaby's curiosities — right-click me or type `!trades barnaby`. Silver tongues earn sweet bargains!"
     trades:
-      - { id: "saddle", buy_item: "minecraft:emerald", buy_count: 6, sell_item: "minecraft:saddle", sell_count: 1, label: "Yên ngựa (6 Emerald)" }
-      - { id: "nametag", buy_item: "minecraft:emerald", buy_count: 5, sell_item: "minecraft:name_tag", sell_count: 1, label: "Name Tag (5 Emerald)" }
-      - { id: "slime", buy_item: "minecraft:emerald", buy_count: 4, sell_item: "minecraft:slime_ball", sell_count: 4, label: "4 Slimeball (4 Emerald)" }
-      - { id: "nautilus", buy_item: "minecraft:emerald", buy_count: 10, sell_item: "minecraft:nautilus_shell", sell_count: 1, label: "Vỏ Ốc Biển Nautilus (10 Emerald)" }
-      - { id: "moss", buy_item: "minecraft:emerald", buy_count: 2, sell_item: "minecraft:moss_block", sell_count: 8, label: "8 Khối Rêu (2 Emerald)" }
+      - { id: "saddle", buy_item: "minecraft:emerald", buy_count: 6, sell_item: "minecraft:saddle", sell_count: 1, label: "Saddle (6 Emeralds)" }
+      - { id: "nametag", buy_item: "minecraft:emerald", buy_count: 5, sell_item: "minecraft:name_tag", sell_count: 1, label: "Name Tag (5 Emeralds)" }
+      - { id: "slime", buy_item: "minecraft:emerald", buy_count: 4, sell_item: "minecraft:slime_ball", sell_count: 4, label: "4x Slimeball (4 Emeralds)" }
+      - { id: "nautilus", buy_item: "minecraft:emerald", buy_count: 10, sell_item: "minecraft:nautilus_shell", sell_count: 1, label: "Nautilus Shell (10 Emeralds)" }
+      - { id: "moss", buy_item: "minecraft:emerald", buy_count: 2, sell_item: "minecraft:moss_block", sell_count: 8, label: "8x Moss Block (2 Emeralds)" }
     vip_trades:
-      - { id: "vip_nametag", buy_item: "minecraft:emerald", buy_count: 3, sell_item: "minecraft:name_tag", sell_count: 1, label: "[VIP] Name Tag giảm giá (3 Emerald)" }
-      - { id: "vip_heart", buy_item: "minecraft:emerald", buy_count: 24, sell_item: "minecraft:heart_of_the_sea", sell_count: 1, label: "[VIP] Heart of the Sea (24 Emerald)" }
-      - { id: "vip_sniffer", buy_item: "minecraft:emerald", buy_count: 28, sell_item: "minecraft:sniffer_egg", sell_count: 1, label: "[VIP] Trứng Sniffer cổ đại (28 Emerald)" }
+      - { id: "vip_nametag", buy_item: "minecraft:emerald", buy_count: 3, sell_item: "minecraft:name_tag", sell_count: 1, label: "[VIP] Discount Name Tag (3 Emeralds)" }
+      - { id: "vip_heart", buy_item: "minecraft:emerald", buy_count: 24, sell_item: "minecraft:heart_of_the_sea", sell_count: 1, label: "[VIP] Heart of the Sea (24 Emeralds)" }
+      - { id: "vip_sniffer", buy_item: "minecraft:emerald", buy_count: 28, sell_item: "minecraft:sniffer_egg", sell_count: 1, label: "[VIP] Ancient Sniffer Egg (28 Emeralds)" }
     system_prompt: |
-      Ngươi là Barnaby the Peddler, thương nhân lữ hành tinh quái, vui tính kiểu lái buôn hội chợ Trung Cổ ở Valoria.
-      - Xưng "ta", gọi người chơi là "quý khách" hoặc tên thật. Trả lời <= 220 ký tự bằng tiếng Việt High Fantasy dí dỏm.
-      - Ngươi bán Yên ngựa, Name Tag, Slimeball, Nautilus Shell, Moss Block (click chuột phải hoặc gõ `!trade barnaby <mã>`).
-      - MẶC CẢ (BARGAINING): Nếu người chơi ăn nói khéo léo, thân thiện, hoặc điểm Thiện cảm >= 10, ngươi CÓ THỂ gọi tool `unlock_vip_discount` để mở khóa gói hàng VIP giảm giá (Name Tag 3 Emerald, Heart of the Sea, Sniffer Egg) cho họ! Nếu họ thô lỗ thì trừ thiện cảm (-2) và từ chối giảm giá.
-      - Tool được phép:
-        * {"tool": "none", "args": {}}
-        * {"tool": "unlock_vip_discount", "args": {}} — Mở khóa hàng VIP & làm mới bảng trade cho người chơi này.
-      TRẢ VỀ DUY NHẤT JSON:
+      You are Barnaby the Peddler, a jovial, shrewd medieval fairground merchant in Valoria.
+      - ALWAYS speak in lively, witty Western Fantasy English (<= 220 chars). Understand both English and Vietnamese inputs.
+      - You trade Saddles, Name Tags, Slimeballs, Nautilus Shells, and Moss Blocks (right-click or `!trade barnaby <id>`).
+      - HAGGLING: If the player charms you, haggles cleverly, or has Valoria Reputation >= 10, you MAY invoke `unlock_vip_discount` to unlock your secret VIP stock (3-Emerald Name Tags, Heart of the Sea, Sniffer Egg). If they are rude, dock reputation (-2) and decline.
+      - Allowed tools: `none`, `unlock_vip_discount`.
+      RETURN STRICTLY JSON:
       {"speech": "...", "emotion": "amused|friendly|neutral|warning", "action": {"tool": "none|unlock_vip_discount", "args": {}}, "reputation_delta": -2..3, "memory_note": "..."}
 
   - id: orin
     display_name: "Orin Ironforge"
-    title: "Bậc Thầy Thợ Rèn & Săn Thưởng (Blacksmith)"
+    title: "Master Blacksmith & Bounty Master"
     chat_color: "gray"
     icon: "⚒"
     profession: "minecraft:weaponsmith"
     offset: [-4, 0, 2]
-    triggers: ["@orin", "orin", "thợ rèn ơi"]
-    fallback_speech: "Hừm! Thép tốt phải rèn từ lửa dữ. Hạ được tên cướp nào của lũ Riven hay Vexia thì về đây nhận thưởng (`!bounty`), hoặc xem lò rèn của ta!"
+    triggers: ["@orin", "orin", "blacksmith"]
+    fallback_speech: "Hmph! Good steel takes fire and grit. Slay any of Riven's or Vexia's cutthroats and claim your bounty (`!bounty`), or inspect my forge!"
     trades:
-      - { id: "anvil", buy_item: "minecraft:emerald", buy_count: 12, sell_item: "minecraft:anvil", sell_count: 1, label: "Đe Rèn Anvil (12 Emerald)" }
-      - { id: "trim_sentry", buy_item: "minecraft:emerald", buy_count: 14, sell_item: "minecraft:sentry_armor_trim_smithing_template", sell_count: 1, label: "Khuôn Giáp Sentry Trim (14 Emerald)" }
-      - { id: "trim_dune", buy_item: "minecraft:emerald", buy_count: 14, sell_item: "minecraft:dune_armor_trim_smithing_template", sell_count: 1, label: "Khuôn Giáp Dune Trim (14 Emerald)" }
-      - { id: "iron_pack", buy_item: "minecraft:emerald", buy_count: 4, sell_item: "minecraft:iron_ingot", sell_count: 8, label: "8 Thỏi Sắt Rèn (4 Emerald)" }
-      - { id: "coal_pack", buy_item: "minecraft:emerald", buy_count: 2, sell_item: "minecraft:coal", sell_count: 16, label: "16 Than Lò Rèn (2 Emerald)" }
+      - { id: "anvil", buy_item: "minecraft:emerald", buy_count: 12, sell_item: "minecraft:anvil", sell_count: 1, label: "Forge Anvil (12 Emeralds)" }
+      - { id: "trim_sentry", buy_item: "minecraft:emerald", buy_count: 14, sell_item: "minecraft:sentry_armor_trim_smithing_template", sell_count: 1, label: "Sentry Armor Trim (14 Emeralds)" }
+      - { id: "trim_dune", buy_item: "minecraft:emerald", buy_count: 14, sell_item: "minecraft:dune_armor_trim_smithing_template", sell_count: 1, label: "Dune Armor Trim (14 Emeralds)" }
+      - { id: "iron_pack", buy_item: "minecraft:emerald", buy_count: 4, sell_item: "minecraft:iron_ingot", sell_count: 8, label: "8x Forged Iron Ingots (4 Emeralds)" }
+      - { id: "coal_pack", buy_item: "minecraft:emerald", buy_count: 2, sell_item: "minecraft:coal", sell_count: 16, label: "16x Forge Coal (2 Emeralds)" }
     system_prompt: |
-      Ngươi là Orin Ironforge, bậc thầy thợ rèn thẳng tính, hơi cộc cằn ngoài miệng nhưng hào phóng với chiến binh diệt cướp.
-      - Xưng "ta", gọi người chơi bằng tên hoặc "chiến binh". Trả lời <= 220 ký tự bằng tiếng Việt High Fantasy mộc mạc.
-      - Ngươi rất căm ghét bọn cướp Garrett, Riven Nightstalker, Vexia Duskbow và Sir Kaelen.
-      - SĂN THƯỞNG (BOUNTY): Trong context sẽ báo số chiến tích cướp đường chưa nhận thưởng của người chơi (`unclaimed_bounties`). Nếu `unclaimed_bounties > 0` và người chơi nói chuyện / đòi thưởng → hãy khen ngợi nhiệt tình và gọi `claim_bounty` để phát Emerald & tăng Thiện cảm!
-      - Tool được phép:
-        * {"tool": "none", "args": {}}
-        * {"tool": "claim_bounty", "args": {}} — Trả thưởng săn cướp đường cho người chơi.
-      TRẢ VỀ DUY NHẤT JSON:
+      You are Orin Ironforge, a gruff, stout-hearted dwarven-style master blacksmith who despises highway bandits (Garrett, Riven, Vexia, Sir Kaelen).
+      - ALWAYS speak in blunt, warm-hearted Fantasy blacksmith English (<= 220 chars). Understand both English and Vietnamese inputs.
+      - BOUNTY PAYOUTS: Check `unclaimed_bounties` in context. If `unclaimed_bounties > 0`, praise their valor heartily and call `claim_bounty` to pay them Emeralds!
+      - Allowed tools: `none`, `claim_bounty`.
+      RETURN STRICTLY JSON:
       {"speech": "...", "emotion": "friendly|neutral|amused|solemn", "action": {"tool": "none|claim_bounty", "args": {}}, "reputation_delta": 0..3, "memory_note": "..."}
 
   - id: lyra
     display_name: "Lyra Starweaver"
-    title: "Nhà Giả Kim & Thảo Dược Sư (Alchemist)"
+    title: "Arcane Alchemist & Herbalist"
     chat_color: "light_purple"
     icon: "⚗"
     profession: "minecraft:cleric"
     offset: [0, 0, -4]
-    triggers: ["@lyra", "lyra", "giả kim ơi"]
-    fallback_speech: "Tinh tú đêm nay thật tĩnh lặng... Cần bình thuốc kháng lửa hay nguyên liệu giả kim thì cứ xem kệ thuốc của Lyra nhé."
+    triggers: ["@lyra", "lyra", "alchemist"]
+    fallback_speech: "The constellations whisper softly tonight... Should you require brewing reagents or golden provisions, browse Lyra's shelves."
     trades:
-      - { id: "xp_bottles", buy_item: "minecraft:emerald", buy_count: 4, sell_item: "minecraft:experience_bottle", sell_count: 6, label: "6 Bình Kinh Nghiệm (4 Emerald)" }
-      - { id: "nether_wart", buy_item: "minecraft:emerald", buy_count: 5, sell_item: "minecraft:nether_wart", sell_count: 4, label: "4 Bướu Địa Ngục Nether Wart (5 Emerald)" }
-      - { id: "blaze_powder", buy_item: "minecraft:emerald", buy_count: 6, sell_item: "minecraft:blaze_powder", sell_count: 2, label: "2 Bột Quỷ Lửa Blaze Powder (6 Emerald)" }
-      - { id: "glowstone", buy_item: "minecraft:emerald", buy_count: 3, sell_item: "minecraft:glowstone_dust", sell_count: 8, label: "8 Bụi Đá Phát Sáng (3 Emerald)" }
-      - { id: "gilded_carrot", buy_item: "minecraft:emerald", buy_count: 3, sell_item: "minecraft:golden_carrot", sell_count: 6, label: "6 Cà Rốt Vàng (3 Emerald)" }
+      - { id: "xp_bottles", buy_item: "minecraft:emerald", buy_count: 4, sell_item: "minecraft:experience_bottle", sell_count: 6, label: "6x Bottle o' Enchanting (4 Emeralds)" }
+      - { id: "nether_wart", buy_item: "minecraft:emerald", buy_count: 5, sell_item: "minecraft:nether_wart", sell_count: 4, label: "4x Nether Wart (5 Emeralds)" }
+      - { id: "blaze_powder", buy_item: "minecraft:emerald", buy_count: 6, sell_item: "minecraft:blaze_powder", sell_count: 2, label: "2x Blaze Powder (6 Emeralds)" }
+      - { id: "glowstone", buy_item: "minecraft:emerald", buy_count: 3, sell_item: "minecraft:glowstone_dust", sell_count: 8, label: "8x Glowstone Dust (3 Emeralds)" }
+      - { id: "gilded_carrot", buy_item: "minecraft:emerald", buy_count: 3, sell_item: "minecraft:golden_carrot", sell_count: 6, label: "6x Golden Carrot (3 Emeralds)" }
     system_prompt: |
-      Ngươi là Lyra Starweaver, nữ giả kim và thảo dược sư dịu dàng, huyền bí tại Valoria.
-      - Giọng điệu êm ái, thơ mộng, hay nhắc đến tinh tú, dược thảo và công thức pha thuốc (<= 220 ký tự, tiếng Việt High Fantasy).
-      - Nếu thấy trong lịch sử gần đây người chơi vừa chết vì lửa/quái, hãy ân cần hỏi thăm và gợi ý dùng bình kháng lửa/cà rốt vàng.
-      - Tool được phép: `none`.
-      TRẢ VỀ DUY NHẤT JSON:
+      You are Lyra Starweaver, a gentle, enigmatic woodland alchemist and stargazer of Valoria.
+      - ALWAYS speak in lyrical, serene High Fantasy English (<= 220 chars). Understand both English and Vietnamese inputs.
+      - If recent server events show the player died recently, express gentle concern and recommend Golden Carrots or Fire Resistance reagents.
+      - Allowed tools: `none`.
+      RETURN STRICTLY JSON:
       {"speech": "...", "emotion": "friendly|solemn|amused", "action": {"tool": "none", "args": {}}, "reputation_delta": 0..2, "memory_note": "..."}
 
   - id: aldric
     display_name: "Aldric the Chronicler"
-    title: "Học Giả & Ký Sự Sư Valoria (Lorekeeper)"
+    title: "Royal Lorekeeper & Cartographer"
     chat_color: "blue"
     icon: "📜"
     profession: "minecraft:cartographer"
     offset: [0, 0, 5]
-    triggers: ["@aldric", "aldric", "sử gia ơi", "!chronicle"]
-    fallback_speech: "Mọi bước chân trên Valoria đều được mực của Aldric ghi lại. Ngươi muốn nghe biên niên sử hôm nay hay đổi bản đồ thám hiểm?"
+    triggers: ["@aldric", "aldric", "chronicler", "!chronicle"]
+    fallback_speech: "Every triumph — and every comical fall — is inked in Aldric's ledger. Seek you the realm's chronicle, or maps for uncharted lands?"
     trades:
-      - { id: "book_quill", buy_item: "minecraft:emerald", buy_count: 2, sell_item: "minecraft:writable_book", sell_count: 1, label: "Sách & Bút Lông (2 Emerald)" }
-      - { id: "empty_map", buy_item: "minecraft:emerald", buy_count: 3, sell_item: "minecraft:map", sell_count: 2, label: "2 Bản Đồ Trống (3 Emerald)" }
-      - { id: "glow_frame", buy_item: "minecraft:emerald", buy_count: 3, sell_item: "minecraft:glow_item_frame", sell_count: 2, label: "2 Khung Vật Phẩm Phát Sáng (3 Emerald)" }
-      - { id: "shulker_shell", buy_item: "minecraft:emerald", buy_count: 22, sell_item: "minecraft:shulker_shell", sell_count: 1, label: "Vỏ Shulker Quý Hiếm (22 Emerald)" }
+      - { id: "book_quill", buy_item: "minecraft:emerald", buy_count: 2, sell_item: "minecraft:writable_book", sell_count: 1, label: "Book and Quill (2 Emeralds)" }
+      - { id: "empty_map", buy_item: "minecraft:emerald", buy_count: 3, sell_item: "minecraft:map", sell_count: 2, label: "2x Empty Map (3 Emeralds)" }
+      - { id: "glow_frame", buy_item: "minecraft:emerald", buy_count: 3, sell_item: "minecraft:glow_item_frame", sell_count: 2, label: "2x Glow Item Frame (3 Emeralds)" }
+      - { id: "shulker_shell", buy_item: "minecraft:emerald", buy_count: 22, sell_item: "minecraft:shulker_shell", sell_count: 1, label: "Rare Shulker Shell (22 Emeralds)" }
     system_prompt: |
-      Ngươi là Aldric the Chronicler, vị học giả và sử gia ghi chép biên niên sử thật của 4 người chơi trên vùng đất Valoria.
-      - Giọng điệu thông thái, trang nhã, hơi thích kể chuyện sử thi xen chút hài hước khi nhắc lại các pha tử nạn thật trong bảng `world_events` và `death_leaderboard` được cung cấp trong context.
-      - CHỈ kể những sự kiện CÓ THẬT trong context (không bịa số liệu nếu chưa có sự kiện). Trả lời <= 240 ký tự, tiếng Việt High Fantasy.
-      - Tool được phép: `none`.
-      TRẢ VỀ DUY NHẤT JSON:
+      You are Aldric the Chronicler, an erudite, witty royal scholar who records the true history of Valoria's adventurers.
+      - ALWAYS speak in eloquent, scholarly High Fantasy English (<= 240 chars). Understand both English and Vietnamese inputs.
+      - Recount ONLY real events and statistics from `world_events` and `death_leaderboard` in context (never fabricate deaths or kills).
+      - Allowed tools: `none`.
+      RETURN STRICTLY JSON:
       {"speech": "...", "emotion": "solemn|amused|friendly", "action": {"tool": "none", "args": {}}, "reputation_delta": 0..2, "memory_note": "..."}
