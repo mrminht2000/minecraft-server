@@ -21,6 +21,7 @@ chunky
 spark:Sfi1IoBO
 
 # --- Security, Anti-Grief & Velocity/TCPShield Bridge (Whitelist Protected) ---
+easywhitelist
 skinrestorer:EqgLiOFw
 ledger
 fabricproxy-lite
