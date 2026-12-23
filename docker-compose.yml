@@ -16,12 +16,12 @@ services:
     ports:
       # Hidden non-standard port exposed directly on Singapore VPS (discovered via DNS SRV
       # `_minecraft._tcp.mc1.nguyenngocminh.dev`). Port 25565 is completely closed.
-      - "${MC_PORT:-35421}:25577/tcp"
+      - "${MC_HIDDEN_PORT:-35421}:25577/tcp"
     environment:
       TYPE: "VELOCITY"
       MEMORY: "${PROXY_MEMORY:-256M}"
       TZ: "${TZ:-Asia/Ho_Chi_Minh}"
-      PROXY_CONFIG_REV: "2026-12-23-direct-srv-35421"
+      PROXY_CONFIG_REV: "2026-12-23-direct-srv-35421-v2"
       REPLACE_ENV_VARIABLES: "TRUE"
       ENV_VARIABLE_PREFIX: "CFG_"
       SYNC_SKIP_NEWER_IN_DESTINATION: "false"
