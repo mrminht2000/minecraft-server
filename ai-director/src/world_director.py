@@ -1391,8 +1391,9 @@ class WorldDirector:
         hotbar: dict[str, str],
         stats_cfg: dict[str, Any],
     ) -> None:
+        # Leave `armor.head` unequipped visually so every NPC's custom Fantasy face/hair/hood
+        # is always clearly visible, and compensate its armor points via `bonus_armor`!
         slot_map = {
-            "head": "armor.head",
             "chest": "armor.chest",
             "legs": "armor.legs",
             "feet": "armor.feet",
@@ -1406,7 +1407,10 @@ class WorldDirector:
                 await self.rcon.command(f"item replace entity {mc_name} {slot} with {item_spec}")
         for slot, item_spec in hotbar.items():
             await self.rcon.command(f"item replace entity {mc_name} {slot} with {item_spec}")
-        await apply_combat_stats(self.rcon, mc_name, stats_cfg, is_fake_player=True)
+        eff_stats = dict(stats_cfg)
+        if "head" in equipment:
+            eff_stats["bonus_armor"] = float(eff_stats.get("bonus_armor", 0.0)) + 2.5
+        await apply_combat_stats(self.rcon, mc_name, eff_stats, is_fake_player=True)
 
     # =========================================================================
     # Phase 3: Endgame Ascension Trials (I..V) & Coordinated Raiding Squads

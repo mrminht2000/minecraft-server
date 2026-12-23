@@ -70,7 +70,7 @@ npcs:
 
   - id: riven
     mc_name: "Riven"
-    skin_source: "Geralt"
+    skin_source: "Mercenary"
     combat_style: "swordsman"
     display_name: "Riven Nightstalker"
     title: "Exiled Sellsword (Tier 2 • Hostile)"
