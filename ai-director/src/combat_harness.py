@@ -255,12 +255,13 @@ def build_adaptive_loadout(
     effective_tier = min(6, effective_tier)
 
     # 1. Scale HP, Armor & subtle attack damage cleanly to match player gear + Nemesis + Ascension
-    base_hp = float(cfg.get("max_health", 36))
-    gear_bonus_hp = max(0, gear.gear_tier - base_tier) * 14.0
-    adapt_bonus_hp = min(10, adaptation_level) * 3.5 + nemesis_rank * 12.0 + ascension_tier * 10.0
-    stats["max_health"] = min(190.0, base_hp + gear_bonus_hp + adapt_bonus_hp)
-    stats["bonus_armor"] = min(14.0, float(cfg.get("bonus_armor", 3.0)) + max(0, gear.gear_tier - base_tier) * 1.5 + nemesis_rank * 1.5)
-    stats["player_attack_damage"] = min(5.0, float(cfg.get("player_attack_damage", 1.5)) + max(0, gear.gear_tier - base_tier) * 0.4 + nemesis_rank * 0.4)
+    # Kept realistic & human-like (challenging via AI & gear, not bloated HP sponges!)
+    base_hp = float(cfg.get("max_health", 26))
+    gear_bonus_hp = max(0, gear.gear_tier - base_tier) * 6.0
+    adapt_bonus_hp = min(10, adaptation_level) * 1.5 + nemesis_rank * 4.0 + ascension_tier * 6.0
+    stats["max_health"] = min(100.0, base_hp + gear_bonus_hp + adapt_bonus_hp)
+    stats["bonus_armor"] = min(8.0, float(cfg.get("bonus_armor", 1.5)) + max(0, gear.gear_tier - base_tier) * 0.8 + nemesis_rank * 0.8)
+    stats["player_attack_damage"] = min(4.0, float(cfg.get("player_attack_damage", 1.2)) + max(0, gear.gear_tier - base_tier) * 0.3 + nemesis_rank * 0.3)
     # Keep player movement speed strictly within realistic human athletic bounds (0.100..0.114)
     stats["player_move_speed"] = min(0.114, float(cfg.get("player_move_speed", 0.104)) + min(10, adaptation_level) * 0.0008)
 

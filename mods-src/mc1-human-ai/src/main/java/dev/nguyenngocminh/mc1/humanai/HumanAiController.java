@@ -58,11 +58,13 @@ public final class HumanAiController {
         state.tickAge++;
 
         if (state.tickAge % 20 == 0) {
-            if (bot.getFoodData().getFoodLevel() < 18) {
-                bot.getFoodData().setFoodLevel(18);
+            // Keep food at 17 (allows sprinting like a real player, while DISABLING infinite free food regen!
+            // NPCs must heal strictly via finite Golden Apples or Potions just like real players.)
+            if (bot.getFoodData().getFoodLevel() != 17) {
+                bot.getFoodData().setFoodLevel(17);
             }
-            if (bot.getFoodData().getSaturationLevel() < 1.0f) {
-                bot.getFoodData().setSaturation(1.5f);
+            if (bot.getFoodData().getSaturationLevel() > 0.0f) {
+                bot.getFoodData().setSaturation(0.0f);
             }
         }
 
@@ -83,7 +85,7 @@ public final class HumanAiController {
         if (state.wTapTicks > 0) state.wTapTicks--;
         if (state.crouchEmoteTicks > 0) state.crouchEmoteTicks--;
 
-        if (bot.isInWater()) {
+        if (bot.isInWater() || bot.isInLava()) {
             triggerJump(pack, state, 2);
         }
 
@@ -421,17 +423,35 @@ public final class HumanAiController {
     // 2. WARNING STANCE
     // =========================================================================
     private static void tickWarning(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, HumanAiManager manager) {
+        // If burning or in lava, try to climb out & heal strictly using finite Golden Apples (max allowed per NPC)
+        float hpRatio = bot.getHealth() / Math.max(1.0f, bot.getMaxHealth());
+        int maxAllowedGapples = state.style.maxGapples + (state.policy.adaptationLevel >= 3 ? 1 : 0);
+        if (state.isEatingGapple) {
+            tickEatConsumable(bot, pack, state, bot, 6.0);
+            return;
+        }
+        if ((bot.isOnFire() || bot.isInLava()) && hpRatio < 0.55f && state.gapplesUsed < maxAllowedGapples) {
+            int appleSlot = findHotbarItem(bot, Items.GOLDEN_APPLE);
+            if (appleSlot >= 0) {
+                startEatConsumable(bot, pack, state, appleSlot, false);
+                tickEatConsumable(bot, pack, state, bot, 6.0);
+                return;
+            }
+        }
+        if (bot.isInLava()) {
+            pack.setSneaking(false);
+            pack.setForward(1.0f);
+            pack.setSprinting(true);
+            triggerJump(pack, state, 3);
+            return;
+        }
+
         // Defend immediately against ANY mob/monster attacking or creeping up (prevents mob-luring cheese!)
         LivingEntity mobThreat = resolveMobThreat(bot, state, 7.5, null);
         if (mobThreat != null) {
             pack.setSneaking(false);
             tickFightMob(bot, pack, state, mobThreat);
             return;
-        }
-
-        // Slowly recover out-of-combat health chipped by wild mobs so players can't soften NPCs via mobs
-        if (state.tickAge % 40 == 0 && bot.getHealth() < bot.getMaxHealth()) {
-            bot.setHealth(Math.min(bot.getMaxHealth(), bot.getHealth() + 2.0f));
         }
 
         stopActiveCombatItems(bot, pack, state);

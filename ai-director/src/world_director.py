@@ -477,6 +477,8 @@ class WorldDirector:
             active = self._find_active_roaming_by_bot(bot_name)
             if active:
                 self.active_roaming.pop(active.npc_id, None)
+                # Give players a full peaceful breather before the next Roaming NPC spawns!
+                self.last_roaming_spawn = time.time()
                 killer = ev.player if (ev.player and ev.player not in {"unknown", "mob"}) else None
                 await self._drop_roaming_loot(active, killer)
             return
@@ -510,6 +512,7 @@ class WorldDirector:
             npc_id, cfg = self._find_roaming_cfg_by_bot(bot_name)
             if npc_id and cfg and victim and victim != "unknown":
                 nem = await self.memory.promote_nemesis(npc_id, victim)
+                self.last_roaming_spawn = time.time()
                 await self.memory.log_world_event(
                     "nemesis_promoted",
                     f"{cfg['display_name']} slew {victim} and rose as '{nem['title_suffix']}' (Nemesis Rank {nem['rank']})!",
@@ -522,12 +525,24 @@ class WorldDirector:
                     f"{cfg['display_name']}, {nem['title_suffix']}",
                     f"Nemesis Rank {nem['rank']}",
                     cfg["chat_color"],
-                    f"Fall before me, {victim}! I claim the title '{nem['title_suffix']}' — come find me when your blade grows sharper!",
+                    f"Fall before me, {victim}! I claim '{nem['title_suffix']}' — return when thy blade is sharper!",
                     cfg["icon"],
                     to_player=victim,
                     origin=origin,
                     radius=36,
                     bubble_host=active.mc_name if active else None,
+                )
+                # Explicit Nemesis Rank-Up & Power Buff notification so players know WHY this NPC grew stronger!
+                rk = int(nem["rank"])
+                await self.rcon.command(
+                    f"execute at {sanitize_player(victim)} run playsound minecraft:entity.wither.spawn master {sanitize_player(victim)} ~ ~ ~ 0.35 1.3"
+                )
+                await self.rcon.system_notice(
+                    victim,
+                    f"⚔ NEMESIS PROMOTED! {cfg['display_name']} defeated you → Rank {rk} ('{nem['title_suffix']}')! "
+                    f"Gained +{rk * 4} Max HP, +{rk * 0.8:.1f} Armor, +{rk * 0.3:.1f} Damage & sharper AI tactics. "
+                    f"Defeat them later to claim a Nemesis Revenge Bonus!",
+                    "red",
                 )
                 # If victim died during an active Ascension Trial, end the trial cleanly
                 for tid, tr in list(self.active_trials.items()):
@@ -3233,9 +3248,12 @@ class WorldDirector:
                 await self._maybe_spawn_natural_role_npc(now)
 
                 # 4. Spawn new Roaming NPC periodically in player's dimension (excluding hired companions from cap!)
+                # Wait at least 3 minutes after a player joins before the first Roaming encounter!
                 non_comp_roaming = [a for a in self.active_roaming.values() if not a.is_companion]
+                initial_grace_ok = (now - self.first_player_seen_at) >= 180.0
                 if (
-                    len(non_comp_roaming) < self.settings.roaming_max_active
+                    initial_grace_ok
+                    and len(non_comp_roaming) < self.settings.roaming_max_active
                     and (now - self.last_roaming_spawn) >= self.settings.roaming_spawn_interval_sec
                 ):
                     eligible_roam = [

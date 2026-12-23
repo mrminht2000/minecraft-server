@@ -73,7 +73,7 @@ services:
 
       # --- Modrinth Automatic Mod Management (from Git) ---
       MODRINTH_PROJECTS: "@/extras/server-mods.txt"
-      MODS_SYNC_REV: "2026-12-23-mob-self-defense-v3.2"
+      MODS_SYNC_REV: "2026-12-23-hp-balance-v3.2.1"
       MODRINTH_DOWNLOAD_DEPENDENCIES: "required"
       # Needed because ScalableLux publishes under Modrinth's `alpha` release channel
       MODRINTH_ALLOWED_VERSION_TYPE: "alpha"
@@ -247,8 +247,8 @@ services:
       GEMINI_MODEL: "${GEMINI_MODEL:-gemini-2.5-flash}"
       GEMINI_REASONING_MODEL: "${GEMINI_REASONING_MODEL:-gemini-2.5-pro}"
       # Gameplay pacing (Balanced Living World v3.0 for ~4 players — max 3 Roaming + 2 Special + 2 Companions + 1 God)
-      AI_ROAMING_MAX_ACTIVE: "${AI_ROAMING_MAX_ACTIVE:-3}"
-      AI_ROAMING_SPAWN_INTERVAL_SEC: "${AI_ROAMING_SPAWN_INTERVAL_SEC:-900}"
+      AI_ROAMING_MAX_ACTIVE: "${AI_ROAMING_MAX_ACTIVE:-2}"
+      AI_ROAMING_SPAWN_INTERVAL_SEC: "${AI_ROAMING_SPAWN_INTERVAL_SEC:-1200}"
       AI_SPECIAL_MAX_ACTIVE: "${AI_SPECIAL_MAX_ACTIVE:-2}"
       AI_SPECIAL_VISIT_INTERVAL_SEC: "${AI_SPECIAL_VISIT_INTERVAL_SEC:-1080}"
       AI_SPECIAL_STAY_SEC: "${AI_SPECIAL_STAY_SEC:-1200}"

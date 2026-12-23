@@ -25,6 +25,6 @@ public final class HumanAiMod implements DedicatedServerModInitializer {
         ServerLivingEntityEvents.ALLOW_DEATH.register(MANAGER::onAllowDeath);
         UseEntityCallback.EVENT.register(MANAGER::onUseEntity);
 
-        HumanAiManager.LOGGER.info("MC1 Human AI 3.2.0 initialized (20 TPS Fake Player AI + Human-Skinned Merchants + Full Mob Self-Defense)");
+        HumanAiManager.LOGGER.info("MC1 Human AI 3.2.1 initialized (Human-Like Finite Healing + Balanced HP + Full Mob Self-Defense)");
     }
 }
