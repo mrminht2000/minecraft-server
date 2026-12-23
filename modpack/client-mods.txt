@@ -1,0 +1,50 @@
+# =============================================================================
+# Client-Side Vanilla+ QoL Modpack (Fabric 26.4.1)
+# Automatically validated & packaged by GitHub Actions into:
+#   1. mc1-vanilla-qol-<mc_version>.mrpack  (Modrinth App / Prism Launcher)
+#   2. mc1-vanilla-qol-<mc_version>-mods.zip (SKlauncher / TLauncher / Manual)
+# =============================================================================
+
+# --- Core Library ---
+fabric-api
+
+# --- FPS, Shaders & Client Performance ---
+sodium
+iris
+lithium
+ferrite-core
+entityculling
+immediatelyfast
+
+# --- Building Blueprint & Building Tools ---
+litematica
+malilib
+tweakeroo
+minihud
+building-wands
+bridging-mod
+continuity
+
+# --- Inventory, Storage & Crafting Management ---
+toms-storage
+easy-shulker-boxes
+travelersbackpack
+inventory-profiles-next
+item-scroller
+inventory-sorting
+crafting-tweaks
+shulkerboxtooltip
+jei
+mouse-tweaks
+
+# --- Vanilla+ Exploration, HUD & Survival QoL ---
+jade
+appleskin
+xaeros-minimap
+xaeros-world-map
+zoomify
+trade-cycling
+modmenu
+
+# --- Server Companion (Proximity Voice Chat) ---
+simple-voice-chat

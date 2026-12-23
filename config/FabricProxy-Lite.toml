@@ -1,0 +1,9 @@
+# FabricProxy-Lite Configuration (Managed in Git)
+# Receives verified real player IPs from Velocity proxy (which terminates TCPShield Proxy Protocol v2)
+# ${CFG_VELOCITY_SECRET} is automatically injected from `.env` by itzg/minecraft-server.
+
+hackOnlineMode = false
+hackEarlySend = true
+hackMessageChain = true
+disconnectMessage = "Direct connection blocked! Please join via mc1.nguyenngocminh.dev"
+secret = "${CFG_VELOCITY_SECRET}"

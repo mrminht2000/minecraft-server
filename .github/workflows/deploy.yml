@@ -1,0 +1,119 @@
+name: CD - Deploy to Dokploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docker-compose.yml"
+      - "mods/server-mods.txt"
+      - "config/**"
+      - "proxy/**"
+      - "scripts/**"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:
+    inputs:
+      mc_version:
+        description: "Override target MC version for pre-deploy Modrinth check"
+        required: false
+        default: ""
+
+concurrency:
+  group: deploy-mc1-dokploy
+  cancel-in-progress: false
+
+jobs:
+  pre-deploy-check:
+    name: Pre-Deploy Validation (Compose + Configs + Modrinth)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate Docker Compose YAML
+        run: docker compose --env-file .env.example config --quiet
+
+      - name: Validate JSON & TOML Configs
+        run: |
+          python3 -c '
+          import json, pathlib, tomllib
+          for root in ("config", "proxy"):
+              for p in pathlib.Path(root).rglob("*.json"):
+                  json.loads(p.read_text(encoding="utf-8"))
+                  print("[OK] JSON:", p)
+              for p in pathlib.Path(root).rglob("*.toml"):
+                  tomllib.loads(p.read_text(encoding="utf-8"))
+                  print("[OK] TOML:", p)
+          '
+
+      - name: Validate Server Mods on Modrinth API
+        run: |
+          MC_VER="${{ inputs.mc_version }}"
+          if [[ -z "${MC_VER}" ]]; then
+            MC_VER="$(grep -E '^MC_VERSION=' .env.example | cut -d= -f2)"
+          fi
+          python3 scripts/validate-and-build-pack.py --mc-version "${MC_VER}"
+
+  deploy-dokploy:
+    name: Trigger Dokploy Compose Redeploy
+    needs: pre-deploy-check
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Deploy via Dokploy API or Webhook
+        env:
+          DOKPLOY_URL: ${{ secrets.DOKPLOY_URL }}
+          DOKPLOY_API_KEY: ${{ secrets.DOKPLOY_API_KEY }}
+          DOKPLOY_COMPOSE_ID: ${{ secrets.DOKPLOY_COMPOSE_ID }}
+          DOKPLOY_WEBHOOK_URL: ${{ secrets.DOKPLOY_WEBHOOK_URL }}
+        run: |
+          set -euo pipefail
+
+          # Mode 1: Official Dokploy API (/api/compose.deploy) - Recommended
+          if [[ -n "${DOKPLOY_URL}" && -n "${DOKPLOY_API_KEY}" && -n "${DOKPLOY_COMPOSE_ID}" ]]; then
+            BASE_URL="${DOKPLOY_URL%/}"
+            echo "[INFO] Triggering Dokploy Compose deploy via ${BASE_URL}/api/compose.deploy ..."
+            RESPONSE="$(curl -sS -w "\n%{http_code}" -X POST \
+              "${BASE_URL}/api/compose.deploy" \
+              -H "x-api-key: ${DOKPLOY_API_KEY}" \
+              -H "Content-Type: application/json" \
+              -d "{\"composeId\": \"${DOKPLOY_COMPOSE_ID}\"}")"
+
+            HTTP_CODE="$(echo "${RESPONSE}" | tail -n1)"
+            BODY="$(echo "${RESPONSE}" | sed '$d')"
+            echo "HTTP Status: ${HTTP_CODE}"
+            echo "Response: ${BODY}"
+
+            if [[ "${HTTP_CODE}" -lt 200 || "${HTTP_CODE}" -ge 300 ]]; then
+              echo "[ERROR] Dokploy API deployment failed!" >&2
+              exit 1
+            fi
+            echo "[OK] Dokploy deployment triggered successfully!"
+            exit 0
+          fi
+
+          # Mode 2: Dokploy Custom Webhook URL
+          if [[ -n "${DOKPLOY_WEBHOOK_URL}" ]]; then
+            echo "[INFO] Triggering Dokploy deploy via Webhook URL ..."
+            HTTP_CODE="$(curl -sS -o /tmp/dokploy_resp.txt -w "%{http_code}" -X POST "${DOKPLOY_WEBHOOK_URL}")"
+            echo "HTTP Status: ${HTTP_CODE}"
+            cat /tmp/dokploy_resp.txt
+            if [[ "${HTTP_CODE}" -lt 200 || "${HTTP_CODE}" -ge 300 ]]; then
+              echo "[ERROR] Dokploy Webhook deployment failed!" >&2
+              exit 1
+            fi
+            echo "[OK] Dokploy webhook triggered successfully!"
+            exit 0
+          fi
+
+          # Mode 3: Dokploy Native GitHub Auto-Deploy (no secrets needed in GitHub Actions)
+          echo "[INFO] DOKPLOY_URL / DOKPLOY_API_KEY / DOKPLOY_COMPOSE_ID secrets are not configured."
+          echo "       If you enabled Dokploy's built-in GitHub Auto-Deploy on branch 'main',"
+          echo "       Dokploy will automatically pull & redeploy this commit."
+          echo "       For CI-gated deploys (deploy ONLY after Modrinth checks pass), disable"
+          echo "       Auto-Deploy in Dokploy and configure DOKPLOY_URL, DOKPLOY_API_KEY,"
+          echo "       and DOKPLOY_COMPOSE_ID in GitHub Repository Secrets."

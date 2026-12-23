@@ -1,2 +1,22 @@
-.fabric/
-cache/
+# Environment & secrets (NEVER commit real secrets)
+.env
+secrets/
+*.pem
+*.key
+
+# Runtime data & backups (live on VPS, never in Git)
+data/
+proxy-data/
+backups/
+dist/
+build/
+*.mrpack
+*.zip
+
+# Local editor / OS junk
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+.vscode/
+.idea/

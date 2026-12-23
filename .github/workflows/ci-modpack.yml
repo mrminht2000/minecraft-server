@@ -1,0 +1,110 @@
+name: CI - Validate Mods & Build Client Modpack
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths:
+      - "mods/**"
+      - "modpack/**"
+      - "config/**"
+      - "proxy/**"
+      - "docker-compose.yml"
+      - "scripts/**"
+      - ".github/workflows/ci-modpack.yml"
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      mc_version:
+        description: "Target Minecraft version"
+        required: false
+        default: "26.4.1"
+      publish_release:
+        description: "Create/Update GitHub Release with .mrpack & mods .zip"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  lint-and-validate:
+    name: Lint Configs & Validate Modrinth Mods
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate Docker Compose YAML
+        run: docker compose --env-file .env.example config --quiet
+
+      - name: Check Shell Scripts Syntax
+        run: |
+          for f in scripts/*.sh; do
+            echo "Checking $f ..."
+            bash -n "$f"
+          done
+
+      - name: Validate JSON & TOML Configs
+        run: |
+          python3 -c '
+          import json, pathlib, tomllib
+          for root in ("config", "proxy"):
+              for p in pathlib.Path(root).rglob("*.json"):
+                  json.loads(p.read_text(encoding="utf-8"))
+                  print("[OK] JSON:", p)
+              for p in pathlib.Path(root).rglob("*.toml"):
+                  tomllib.loads(p.read_text(encoding="utf-8"))
+                  print("[OK] TOML:", p)
+          '
+
+      - name: Resolve Target MC Version
+        id: meta
+        run: |
+          MC_VER="${{ inputs.mc_version }}"
+          if [[ -z "${MC_VER}" ]]; then
+            MC_VER="$(grep -E '^MC_VERSION=' .env.example | cut -d= -f2)"
+          fi
+          PACK_VER="${GITHUB_REF_NAME#v}"
+          if [[ "${GITHUB_REF_TYPE}" != "tag" ]]; then
+            PACK_VER="${MC_VER}-build.${GITHUB_RUN_NUMBER}"
+          fi
+          echo "mc_version=${MC_VER}" >> "${GITHUB_OUTPUT}"
+          echo "pack_version=${PACK_VER}" >> "${GITHUB_OUTPUT}"
+
+      - name: Validate Server Mods & Build Client Pack (.mrpack + .zip)
+        run: |
+          python3 scripts/validate-and-build-pack.py \
+            --mc-version "${{ steps.meta.outputs.mc_version }}" \
+            --pack-version "${{ steps.meta.outputs.pack_version }}" \
+            --build-client \
+            --build-zip
+
+      - name: Upload Client Modpack Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mc1-client-modpack-${{ steps.meta.outputs.mc_version }}
+          path: dist/*
+          retention-days: 30
+
+      - name: Publish GitHub Release (on tag v* or manual dispatch)
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.publish_release == true
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v{0}', steps.meta.outputs.pack_version) }}
+          name: MC1 Vanilla+ QoL (${{ steps.meta.outputs.mc_version }})
+          body: |
+            ## MC1 Vanilla+ QoL Client Modpack — Minecraft `${{ steps.meta.outputs.mc_version }}` (Fabric)
+
+            **Server Address:** `mc1.nguyenngocminh.dev`
+
+            ### Cách cài đặt nhanh cho người chơi:
+            1. **Prism Launcher / Modrinth App** *(Khuyên dùng)*: Tải file `.mrpack` và kéo thả / Import trực tiếp.
+            2. **SKlauncher / TLauncher** *(Bản không chính thức)*: Cài profile **Fabric ${{ steps.meta.outputs.mc_version }}**, tải file `-mods.zip` và giải nén toàn bộ `.jar` vào thư mục `.minecraft/mods/`.
+          files: dist/*

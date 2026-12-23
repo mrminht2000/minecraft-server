@@ -1,0 +1,52 @@
+# =============================================================================
+# Server-Side & Shared Mods (Fabric 26.4.1) - Verified Live on Modrinth API
+# Loaded by itzg/minecraft-server via MODRINTH_PROJECTS=@/extras/server-mods.txt
+# Format: <modrinth-slug> or <modrinth-slug>:<version-id>
+# =============================================================================
+
+# --- Core Libraries ---
+fabric-api
+fabric-language-kotlin
+
+# --- Performance & Optimization (100% Vanilla Mechanics Preserved) ---
+lithium
+ferrite-core
+# Pinned to verified 26.4 build until author adds 26.4.1 tag on Modrinth
+krypton:2nI9XGAq
+scalablelux
+alternate-current
+clumps
+servercore
+chunky
+spark:Sfi1IoBO
+
+# --- Security, Offline-Mode Auth, Anti-Grief & Velocity/TCPShield Bridge ---
+easyauth
+skinrestorer:EqgLiOFw
+ledger
+fabricproxy-lite
+
+# --- Building Blueprint & Technical Companions (Litematica / MiniHUD / Tweakeroo) ---
+servux
+carpet
+
+# --- Inventory, Storage & Crafting QoL (Shared Server + Client) ---
+toms-storage:QWUYajX9
+easy-shulker-boxes
+travelersbackpack
+inventory-sorting
+crafting-tweaks
+shulkerboxtooltip:KdyofmCJ
+jei
+
+# --- Building & Vanilla+ Survival QoL ---
+building-wands:wSIlP6bV
+trade-cycling
+universal-graves
+essential-commands:PGq3pHyP
+rightclickharvest
+quickleafdecay
+
+# --- Companion Features (Voice Chat & 3D Web Map) ---
+simple-voice-chat
+bluemap
