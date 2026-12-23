@@ -1,6 +1,7 @@
 package dev.nguyenngocminh.mc1.humanai;
 
 import carpet.fakes.ServerPlayerInterface;
+import carpet.helpers.EntityPlayerActionPack;
 import carpet.patches.EntityPlayerMPFake;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -78,6 +79,8 @@ public final class HumanAiManager {
     private final Map<String, String> merchantBindings = new ConcurrentHashMap<>();
     private final Map<String, UUID> merchantMobThreats = new ConcurrentHashMap<>();
     private final Map<String, Long> merchantLastPlayerHitTick = new ConcurrentHashMap<>();
+    private final Map<String, UUID> merchantWalkTarget = new ConcurrentHashMap<>();
+    private final Map<String, Integer> merchantWalkTicks = new ConcurrentHashMap<>();
     private final List<TrackedTempBlock> tempBlocks = new CopyOnWriteArrayList<>();
     private long serverTick = 0L;
 
@@ -93,6 +96,75 @@ public final class HumanAiManager {
         merchantBindings.remove(key);
         merchantMobThreats.remove(key);
         merchantLastPlayerHitTick.remove(key);
+        merchantWalkTarget.remove(key);
+        merchantWalkTicks.remove(key);
+    }
+
+    public boolean walkMerchantTo(MinecraftServer server, String botName, String targetPlayerName) {
+        if (botName == null || targetPlayerName == null) return false;
+        String key = botName.toLowerCase(Locale.ROOT);
+        if (!merchantBindings.containsKey(key)) return false;
+        ServerPlayer bot = findOnlinePlayer(server, botName);
+        ServerPlayer target = findOnlinePlayer(server, targetPlayerName);
+        if (bot == null || target == null || bot.level() != target.level()) return false;
+        if (bot.distanceTo(target) > 36.0f) return false;
+        merchantWalkTarget.put(key, target.getUUID());
+        merchantWalkTicks.put(key, 160);
+        return true;
+    }
+
+    private void tickMerchantWalk(MinecraftServer server) {
+        if (merchantWalkTarget.isEmpty()) {
+            return;
+        }
+        for (String key : new ArrayList<>(merchantWalkTarget.keySet())) {
+            int rem = merchantWalkTicks.getOrDefault(key, 0) - 1;
+            ServerPlayer bot = findOnlinePlayer(server, key);
+            UUID targetId = merchantWalkTarget.get(key);
+            if (bot == null || bot.isRemoved() || !bot.isAlive() || !(bot instanceof ServerPlayerInterface spi)) {
+                merchantWalkTarget.remove(key);
+                merchantWalkTicks.remove(key);
+                continue;
+            }
+            EntityPlayerActionPack pack = spi.getActionPack();
+            ServerPlayer target = null;
+            if (targetId != null) {
+                for (ServerPlayer p : bot.level().players()) {
+                    if (p.getUUID().equals(targetId) && p.isAlive() && !p.isRemoved()) {
+                        target = p;
+                        break;
+                    }
+                }
+            }
+            double dist = (target != null) ? bot.distanceTo(target) : 999.0;
+            if (rem <= 0 || target == null || dist <= 2.6 || dist > 36.0) {
+                pack.setForward(0.0f);
+                pack.setStrafing(0.0f);
+                pack.setSprinting(false);
+                merchantWalkTarget.remove(key);
+                merchantWalkTicks.remove(key);
+                if (target != null) {
+                    faceTarget(bot, target);
+                }
+                String vTag = merchantBindings.get(key);
+                if (vTag != null) {
+                    Villager backing = findBackingVillager(bot.level(), vTag, bot);
+                    if (backing != null) {
+                        backing.setPos(bot.getX(), bot.getY() - 2.2, bot.getZ());
+                    }
+                }
+                continue;
+            }
+            merchantWalkTicks.put(key, rem);
+            faceTarget(bot, target);
+            pack.setSneaking(false);
+            pack.setForward(0.95f);
+            pack.setStrafing(0.0f);
+            pack.setSprinting(dist > 8.5);
+            if (bot.isInWater() || (bot.onGround() && bot.horizontalCollision)) {
+                pack.start(EntityPlayerActionPack.ActionType.JUMP, EntityPlayerActionPack.Action.once());
+            }
+        }
     }
 
     public InteractionResult onUseEntity(
@@ -573,6 +645,7 @@ public final class HumanAiManager {
         serverTick++;
         tickBubbles(server);
         tickTempBlocks();
+        tickMerchantWalk(server);
         tickMerchants(server);
         if (active.isEmpty()) {
             return;

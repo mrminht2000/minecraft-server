@@ -79,6 +79,11 @@ CONVERSATION_STYLE_RULE = (
     "- Answer directly; no filler greetings or repeating the player's question."
 )
 
+MERCHANT_MOVE_RULE = (
+    "\n- MOVEMENT TOOL: If the player asks you to come closer, walk over, or follow them nearby (e.g. 'come here', 'lại đây', 'step closer'), "
+    "call `{\"tool\": \"come_here\", \"args\": {}}` so you physically walk over to them!"
+)
+
 
 @dataclass
 class ActiveRoamingNpc:
@@ -2544,7 +2549,7 @@ class WorldDirector:
         )
 
         decision = await self.brain.decide(
-            system_prompt=cfg["system_prompt"] + CONVERSATION_STYLE_RULE,
+            system_prompt=cfg["system_prompt"] + MERCHANT_MOVE_RULE + CONVERSATION_STYLE_RULE,
             history=history,
             user_context=user_ctx,
             fallback_speech=cfg["fallback_speech"],
@@ -2572,8 +2577,16 @@ class WorldDirector:
             ),
         )
 
-        # Execute natural-language trade / quest / companion hire / curse cleansing
+        # Execute natural-language movement / trade / quest / companion hire / curse cleansing
         trade_note = ""
+        low_msg = message.lower()
+        wants_come = (
+            decision.tool == "come_here"
+            or any(k in low_msg for k in ("come here", "come over", "step closer", "walk over", "lại đây", "lai day", "qua đây", "qua day", "đến đây", "den day"))
+        )
+        if wants_come and role_mc:
+            await self.rcon.command(f"humanai merchantwalk {role_mc} {sanitize_player(player)}")
+
         if decision.tool == "execute_trade":
             tid = str(decision.args.get("trade_id", "")).strip().lower()
             ok, note = await self._execute_natural_trade(player, npc_id, tid)

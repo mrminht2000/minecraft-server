@@ -765,6 +765,17 @@ def _role_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
             memory_note="",
         )
 
+    # Natural "come here" movement request for any visiting Merchant NPC!
+    if _has_any(msg, ("come here", "come over", "step closer", "walk over", "follow me", "lại đây", "qua đây", "đến đây")):
+        return NpcDecision(
+            speech=f"Coming right over, {p} — hold steady a moment!",
+            emotion="friendly",
+            tool="come_here",
+            args={},
+            reputation_delta=0,
+            memory_note="",
+        )
+
     # Personality resonance check (works even 100% offline!)
     reaction = evaluate_message_resonance(npc, ctx.message, ctx.trust_score, ctx.mood)
     prof = get_personality(npc)

@@ -259,6 +259,22 @@ public final class HumanAiCommands {
                                         })
                                 )
                         )
+                        .then(Commands.literal("merchantwalk")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .then(Commands.argument("target", StringArgument.word())
+                                                .executes(ctx -> {
+                                                    String botName = StringArgument.getString(ctx, "player");
+                                                    String target = StringArgument.getString(ctx, "target");
+                                                    boolean ok = manager.walkMerchantTo(ctx.getSource().getServer(), botName, target);
+                                                    ctx.getSource().sendSuccess(
+                                                            () -> Component.literal(ok ? "Merchant " + botName + " walking to " + target : "Could not walk " + botName),
+                                                            false
+                                                    );
+                                                    return ok ? 1 : 0;
+                                                })
+                                        )
+                                )
+                        )
                         .then(Commands.literal("list")
                                 .executes(ctx -> {
                                     Collection<HumanAiState> all = manager.listStates();
