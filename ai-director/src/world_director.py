@@ -250,9 +250,61 @@ class WorldDirector:
             except Exception as exc:  # noqa: BLE001
                 log.warning("Could not sync offline ops.json: %s", exc)
 
+    async def _setup_npc_visual_teams(self) -> None:
+        """Create colored RPG Role Nameplate teams (100% Vanilla client!) for God, Merchants & Roaming NPCs."""
+        team_specs: list[tuple[str, str, str]] = [
+            ("mc1_god", "aqua", "✦ [God] "),
+        ]
+        for nid, cfg in self.role_cfgs.items():
+            color = str(cfg.get("chat_color", "gold"))
+            prefix = str(cfg.get("team_prefix", f"{cfg.get('icon', '✦')} "))
+            team_specs.append((f"mc1_{nid}", color, prefix))
+        for nid, cfg in self.roaming_cfgs.items():
+            color = str(cfg.get("chat_color", "red"))
+            icon = str(cfg.get("icon", "⚔"))
+            if not cfg.get("is_bandit", True):
+                role_lbl = "[Ally]" if nid in {"sera", "finn"} else "[Ranger]"
+            elif int(cfg.get("tier", 1)) >= 4:
+                role_lbl = "[Boss]" if nid in {"kaelen", "ignis", "malrec", "valkyr"} else "[Raider]"
+            elif nid == "garrett":
+                role_lbl = "[Rogue]"
+            elif nid == "morrigan":
+                role_lbl = "[Witch]"
+            else:
+                role_lbl = "[Outlaw]"
+            team_specs.append((f"mc1_{nid}", color, f"{icon} {role_lbl} "))
+
+        for tname, color, prefix in team_specs:
+            try:
+                await self.rcon.command(f"team add {tname}")
+                await self.rcon.command(f"team modify {tname} color {color}")
+                pfx_snbt = snbt_text(prefix, color, bold=True)
+                await self.rcon.command(f"team modify {tname} prefix {pfx_snbt}")
+            except Exception:  # noqa: BLE001
+                pass
+
+    @staticmethod
+    def _default_roaming_aura(npc_id: str, cfg: dict[str, Any]) -> str:
+        if cfg.get("aura_particle"):
+            return str(cfg["aura_particle"])
+        if npc_id in {"ignis", "malakor"}:
+            return "minecraft:flame ~ ~1.1 ~ 0.42 0.55 0.42 0.02 7"
+        if npc_id in {"valkyr", "malrec"}:
+            return "minecraft:reverse_portal ~ ~1.2 ~ 0.48 0.6 0.48 0.025 9"
+        if npc_id == "kaelen":
+            return "minecraft:snowflake ~ ~1.2 ~ 0.45 0.55 0.45 0.02 7"
+        if npc_id == "morrigan":
+            return "minecraft:witch ~ ~1.2 ~ 0.45 0.55 0.45 0.02 7"
+        if npc_id == "acolyte":
+            return "minecraft:enchant ~ ~1.3 ~ 0.45 0.5 0.45 0.35 8"
+        if not cfg.get("is_bandit", True):
+            return "minecraft:glow ~ ~1.25 ~ 0.38 0.45 0.38 0.015 4"
+        return "minecraft:smoke ~ ~1.0 ~ 0.35 0.45 0.35 0.01 4"
+
     async def startup_cleanup(self) -> None:
-        """Sync offline whitelist/ops & clear any orphaned dynamic NPCs/Fake Players."""
+        """Sync offline whitelist/ops, RPG nameplate teams & clear any orphaned dynamic NPCs/Fake Players."""
         await self.sync_offline_whitelist_and_ops()
+        await self._setup_npc_visual_teams()
         try:
             await self.rcon.command(f"player {self.god_cfg['mc_name']} kill")
             for nid, cfg in self.roaming_cfgs.items():
@@ -798,6 +850,7 @@ class WorldDirector:
             )
             await asyncio.sleep(0.5)
             await self._apply_fake_player_skin(mc_name, god_skin)
+            await self.rcon.command(f"team join mc1_god {mc_name}")
             await self.rcon.command(f"effect give {mc_name} minecraft:glowing 300 0 true")
             await self.rcon.command(f"effect give {mc_name} minecraft:levitation 2 0 true")
             await self.rcon.command(
@@ -1333,6 +1386,7 @@ class WorldDirector:
         await asyncio.sleep(0.9)
 
         await self._apply_fake_player_skin(mc_name, skin_source)
+        await self.rcon.command(f"team join mc1_{npc_id} {mc_name}")
         await self._equip_roaming_fake_player(mc_name, eq, hotbar, scaled_stats)
 
         # Step 4: Attach 20 TPS mc1-human-ai brain + apply 12-Param Learned Tactical Policy + Squad ID
@@ -2225,6 +2279,7 @@ class WorldDirector:
         )
         await asyncio.sleep(0.8)
         await self._apply_fake_player_skin(mc_name, skin_source)
+        await self.rcon.command(f"team join mc1_{npc_id} {mc_name}")
         await self.rcon.command(f"attribute {mc_name} minecraft:max_health base set 120.0")
         await self.rcon.command(f"effect give {mc_name} minecraft:instant_health 1 6 true")
         await self.rcon.command(f"effect give {mc_name} minecraft:resistance infinite 0 true")
@@ -3075,6 +3130,10 @@ class WorldDirector:
 
                 if self.god_active and (now - self.god_last_active) >= self.settings.god_idle_timeout_sec:
                     await self.dismiss_god(silent=False)
+                elif self.god_active:
+                    await self.rcon.command(
+                        f"execute at {self.god_cfg['mc_name']} run particle minecraft:end_rod ~ ~1.35 ~ 0.45 0.6 0.45 0.015 6 force"
+                    )
 
                 # Clean up expired Guild Guards after 90s
                 if self.guards_despawn_at > 0 and now >= self.guards_despawn_at:
@@ -3122,6 +3181,9 @@ class WorldDirector:
                     nearest_player, nearest_dist = self._nearest_player_in_dim(epos, active.dimension)
                     cfg = self.roaming_cfgs[npc_id]
                     target_sel = active.mc_name if active.is_fake_player else active.tag
+                    if nearest_player and nearest_dist <= 36.0:
+                        aura = self._default_roaming_aura(npc_id, cfg)
+                        await self.rcon.command(f"execute at {target_sel} run particle {aura} force")
 
                     if active.stance == "hostile" and nearest_player and nearest_dist <= 28.0:
                         await run_tactical_combat_tick(
@@ -3214,6 +3276,8 @@ class WorldDirector:
                                 src_skin = str(cfg.get("skin_source", mc_name))
                                 await self.rcon.command(f"skin set mojang {src_skin} {mc_name}")
                     _, nd_check = self._nearest_player_in_dim(epos, npc_dim)
+                    if nd_check <= 36.0 and cfg.get("aura_particle"):
+                        await self.rcon.command(f"execute at {mc_name} run particle {cfg['aura_particle']} force")
                     if not active_role.permanent and now >= active_role.depart_at:
                         if nd_check <= 6.0:
                             active_role.depart_at = now + 90.0

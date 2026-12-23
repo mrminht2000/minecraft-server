@@ -7,6 +7,8 @@ npcs:
   - id: barnaby
     mc_name: "Barnaby"
     skin_source: "Merchant"
+    team_prefix: "⚖ [Merchant] "
+    aura_particle: "minecraft:wax_on ~ ~1.2 ~ 0.45 0.5 0.45 0.02 5"
     mainhand: "minecraft:emerald"
     offhand: "minecraft:bundle"
     display_name: "Barnaby the Peddler"
@@ -48,7 +50,9 @@ npcs:
 
   - id: orin
     mc_name: "Orin"
-    skin_source: "Blacksmith"
+    skin_source: "Gimli"
+    team_prefix: "⚒ [Smith] "
+    aura_particle: "minecraft:flame ~ ~1.0 ~ 0.38 0.45 0.38 0.012 5"
     mainhand: "minecraft:iron_axe"
     offhand: "minecraft:anvil"
     display_name: "Orin Ironforge"
@@ -90,6 +94,8 @@ npcs:
   - id: lyra
     mc_name: "Lyra"
     skin_source: "Alchemist"
+    team_prefix: "⚗ [Alchemist] "
+    aura_particle: "minecraft:witch ~ ~1.2 ~ 0.42 0.55 0.42 0.02 6"
     mainhand: "minecraft:glass_bottle"
     offhand: "minecraft:glowstone_dust"
     display_name: "Lyra Starweaver"
@@ -126,7 +132,9 @@ npcs:
 
   - id: aldric
     mc_name: "Aldric"
-    skin_source: "Scholar"
+    skin_source: "Gandalf"
+    team_prefix: "📜 [Lore] "
+    aura_particle: "minecraft:enchant ~ ~1.35 ~ 0.45 0.45 0.45 0.35 8"
     mainhand: "minecraft:writable_book"
     offhand: "minecraft:filled_map"
     display_name: "Aldric the Chronicler"
@@ -165,7 +173,9 @@ npcs:
   # ===========================================================================
   - id: vesper
     mc_name: "Vesper"
-    skin_source: "Warlock"
+    skin_source: "EnderKing"
+    team_prefix: "🔥 [Broker] "
+    aura_particle: "minecraft:soul_fire_flame ~ ~1.1 ~ 0.42 0.55 0.42 0.018 7"
     mainhand: "minecraft:blaze_rod"
     offhand: "minecraft:gold_ingot"
     dimension: "minecraft:the_nether"
@@ -210,7 +220,9 @@ npcs:
   # ===========================================================================
   - id: cedric
     mc_name: "Cedric"
-    skin_source: "Mason"
+    skin_source: "Carpenter"
+    team_prefix: "🏛 [Architect] "
+    aura_particle: "minecraft:wax_on ~ ~1.2 ~ 0.4 0.45 0.4 0.02 5"
     mainhand: "minecraft:bricks"
     offhand: "minecraft:compass"
     display_name: "Master Cedric"
@@ -245,7 +257,9 @@ npcs:
 
   - id: eldrin
     mc_name: "Eldrin"
-    skin_source: "Merlin"
+    skin_source: "Pyromancer"
+    team_prefix: "✨ [Enchanter] "
+    aura_particle: "minecraft:enchant ~ ~1.4 ~ 0.5 0.5 0.5 0.45 12"
     mainhand: "minecraft:enchanted_book"
     offhand: "minecraft:lapis_lazuli"
     display_name: "Eldrin the Enchanter"
@@ -282,7 +296,9 @@ npcs:
 
   - id: thorne
     mc_name: "Thorne"
-    skin_source: "Captain"
+    skin_source: "Spartan"
+    team_prefix: "⚔ [Captain] "
+    aura_particle: "minecraft:crit ~ ~1.2 ~ 0.4 0.45 0.4 0.05 5"
     mainhand: "minecraft:iron_sword"
     offhand: "minecraft:shield"
     display_name: "Captain Thorne"
@@ -318,7 +334,9 @@ npcs:
 
   - id: freya
     mc_name: "Freya"
-    skin_source: "Freya"
+    skin_source: "Enchantress"
+    team_prefix: "🌾 [Harvest] "
+    aura_particle: "minecraft:happy_villager ~ ~1.3 ~ 0.45 0.45 0.45 0.02 5"
     mainhand: "minecraft:wheat"
     offhand: "minecraft:golden_carrot"
     display_name: "Freya the Harvestkeeper"
@@ -353,7 +371,9 @@ npcs:
 
   - id: xylar
     mc_name: "Xylar"
-    skin_source: "Enderman"
+    skin_source: "Sorcerer"
+    team_prefix: "🌌 [Void] "
+    aura_particle: "minecraft:reverse_portal ~ ~1.2 ~ 0.48 0.6 0.48 0.025 9"
     mainhand: "minecraft:ender_eye"
     offhand: "minecraft:end_rod"
     dimension: "minecraft:the_end"

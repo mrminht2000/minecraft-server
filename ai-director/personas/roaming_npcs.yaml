@@ -609,7 +609,7 @@ npcs:
 
   - id: duskshot
     mc_name: "Duskshot"
-    skin_source: "Sylvanas"
+    skin_source: "Thorin"
     combat_style: "archer"
     squad_only: true
     display_name: "Duskshot Marksman"
@@ -692,7 +692,7 @@ npcs:
   # ===========================================================================
   - id: morrigan
     mc_name: "Morrigan"
-    skin_source: "Morgana"
+    skin_source: "Yennefer"
     combat_style: "hexblade"
     faction: "shadow_syndicate"
     preferred_time: "night"
@@ -746,7 +746,7 @@ npcs:
 
   - id: sera
     mc_name: "Sera"
-    skin_source: "Valkyrie"
+    skin_source: "Ravenna"
     combat_style: "knight"
     companion_only: true
     squad_only: true
@@ -793,7 +793,7 @@ npcs:
 
   - id: finn
     mc_name: "Finn"
-    skin_source: "Legolas"
+    skin_source: "Druid"
     combat_style: "archer"
     companion_only: true
     squad_only: true
