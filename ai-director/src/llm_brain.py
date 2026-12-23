@@ -231,6 +231,8 @@ class _ProviderSlot:
                         temperature=temperature,
                         json_schema=json_schema,
                     )
+                if not raw or not raw.strip():
+                    raise RuntimeError(f"{self.name}: empty completion content")
                 dt_ms = int((time.perf_counter() - t0) * 1000)
                 acc.calls += 1
                 self.record_success(dt_ms)
@@ -276,8 +278,8 @@ class _ProviderSlot:
             "model": self.model,
             "messages": messages,
         }
-        # Reasoning models (Qwen4 thinking, o4-mini, Gemini Pro) need headroom for chain-of-thought before JSON
-        eff_max_tokens = max(max_tokens, 1200) if self.is_reasoning_model else max_tokens
+        # Reasoning models (Qwen4 thinking, 9Router iceman/flint, o4-mini, Gemini Pro) need headroom for CoT + JSON
+        eff_max_tokens = max(max_tokens, 2400) if self.is_reasoning_model else max_tokens
         is_o_series = bool(re.match(r"^o[134](-|$)", self.model.lower()))
         if is_o_series:
             kwargs["max_completion_tokens"] = eff_max_tokens
@@ -440,6 +442,7 @@ class LLMBrain:
         max_tokens: int,
         temperature: float,
         json_schema: dict[str, Any] | None = None,
+        require_json: bool = False,
     ) -> tuple[str | None, str]:
         now = time.time()
         ordered_combo = list(combo)
@@ -468,6 +471,10 @@ class LLMBrain:
                     temperature=temperature,
                     json_schema=json_schema,
                 )
+                if require_json and self._extract_json_object(raw) is None:
+                    log.warning("LLM [%s] returned non-JSON for reasoning -> failing over to next slot.", slot.name)
+                    slot.record_failure("non-JSON response")
+                    continue
                 return raw, slot.name
             except Exception as exc:  # noqa: BLE001
                 err_text = str(exc)
@@ -530,6 +537,7 @@ class LLMBrain:
             max_tokens=max_tokens,
             temperature=temperature,
             json_schema=json_schema,
+            require_json=True,
         )
         if raw is None:
             return None, "offline"
