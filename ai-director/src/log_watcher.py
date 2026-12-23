@@ -122,8 +122,14 @@ class MinecraftLogWatcher:
             return
 
         body = line.split("[Server thread/INFO]: ", 1)[1].strip()
-        if body.startswith("System chat: "):
-            body = body[len("System chat: ") :].strip()
+        # Strip MC 26.4.1 offline-mode / system prefixes (`System chat: `, `[Not Secure] `, `[Secure] `)
+        changed = True
+        while changed:
+            changed = False
+            for prefix in ("System chat: ", "[Not Secure] ", "[Secure] "):
+                if body.startswith(prefix):
+                    body = body[len(prefix) :].strip()
+                    changed = True
         if not body or body.startswith("[✦") or body.startswith("[Valoria]"):
             return
 

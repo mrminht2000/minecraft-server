@@ -120,9 +120,9 @@ services:
       PVP: "TRUE"
       ALLOW_FLIGHT: "TRUE"
       SPAWN_PROTECTION: "0"
-      VIEW_DISTANCE: "12"
-      SIMULATION_DISTANCE: "8"
-      ENTITY_BROADCAST_RANGE_PERCENTAGE: "100"
+      VIEW_DISTANCE: "10"
+      SIMULATION_DISTANCE: "7"
+      ENTITY_BROADCAST_RANGE_PERCENTAGE: "90"
       NETWORK_COMPRESSION_THRESHOLD: "-1"
       MAX_TICK_TIME: "60000"
       SYNC_CHUNK_WRITES: "FALSE"
@@ -218,7 +218,8 @@ services:
       MLLM_REASONING_MODEL: "${MLLM_REASONING_MODEL:-qwen4-35B-A3B}"
       MLLM_DISABLE_THINKING_MODE: "${MLLM_DISABLE_THINKING_MODE:-alias}"
       MLLM_RESPONSE_FORMAT: "${MLLM_RESPONSE_FORMAT:-json_schema}"
-      MLLM_TIMEOUT_SEC: "${MLLM_TIMEOUT_SEC:-35}"
+      MLLM_TIMEOUT_SEC: "${MLLM_TIMEOUT_SEC:-15}"
+      MLLM_CIRCUIT_FAIL_THRESHOLD: "${MLLM_CIRCUIT_FAIL_THRESHOLD:-1}"
       MLLM_MAX_TOKENS: "${MLLM_MAX_TOKENS:-220}"
       # [Integrated 9Router Gateway] (https://github.com/decolua/9router)
       # Connects automatically to the `ninerouter` container on mc-net!

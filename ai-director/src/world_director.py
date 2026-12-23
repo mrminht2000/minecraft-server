@@ -521,6 +521,7 @@ class WorldDirector:
             self.online_players.add(ev.player)
             await self.memory.log_world_event("player_join", f"{ev.player} entered the realm of Valoria.", ev.player)
             asyncio.create_task(self._send_welcome_guide_delayed(ev.player))
+            asyncio.create_task(self._refresh_active_npc_skins_delayed())
             return
 
         if ev.kind == "leave":
@@ -750,8 +751,8 @@ class WorldDirector:
             await self.rcon.command(
                 f"player {mc_name} spawn at {gx:.1f} {gy:.1f} {gz:.1f} facing 0 0 in {dim} in creative"
             )
-            await asyncio.sleep(0.4)
-            await self.rcon.command(f"skin set mojang {self.god_cfg.get('skin_source', mc_name)} {mc_name}")
+            await asyncio.sleep(0.5)
+            await self._apply_fake_player_skin(mc_name, str(self.god_cfg.get("skin_source", mc_name)))
             await self.rcon.command(f"effect give {mc_name} minecraft:glowing 300 0 true")
             await self.rcon.command(f"effect give {mc_name} minecraft:levitation 2 0 true")
             await self.rcon.command(
@@ -1161,8 +1162,8 @@ class WorldDirector:
         )
         await asyncio.sleep(0.9)
 
-        skin_source = cfg.get("skin_source", mc_name)
-        await self.rcon.command(f"skin set mojang {skin_source} {mc_name}")
+        skin_source = str(cfg.get("skin_source", mc_name))
+        await self._apply_fake_player_skin(mc_name, skin_source)
         await self._equip_roaming_fake_player(mc_name, eq, hotbar, scaled_stats)
 
         # Step 4: Attach 20 TPS mc1-human-ai brain + apply 12-Param Learned Tactical Policy + Squad ID
@@ -2619,6 +2620,32 @@ class WorldDirector:
 
         extra_txt = (" • " + " • ".join(notes)) if notes else ""
         return True, f"Received {chosen['label']}{extra_txt} • +{'2' if is_mythic_req else '1'} Reputation"
+
+    async def _apply_fake_player_skin(self, mc_name: str, skin_source: str) -> None:
+        """Force SkinRestorer to apply & broadcast Mojang skin to Carpet Fake Players
+        (clearing cached skin state first avoids 'No skin changes' skips on respawn!).
+        """
+        try:
+            await self.rcon.command(f"skin clear {mc_name}")
+            await asyncio.sleep(0.15)
+            await self.rcon.command(f"skin set mojang {skin_source} {mc_name}")
+        except Exception as exc:  # noqa: BLE001
+            log.debug("_apply_fake_player_skin note for %s: %s", mc_name, exc)
+
+    async def _refresh_active_npc_skins_delayed(self) -> None:
+        """Re-broadcast active Fake Player skins shortly after a real player logs in."""
+        try:
+            await asyncio.sleep(2.5)
+            if self.god_active:
+                await self._apply_fake_player_skin(
+                    self.god_cfg["mc_name"], str(self.god_cfg.get("skin_source", self.god_cfg["mc_name"]))
+                )
+            for nid, act in list(self.active_roaming.items()):
+                if act.is_fake_player and nid in self.roaming_cfgs:
+                    src = str(self.roaming_cfgs[nid].get("skin_source", act.mc_name))
+                    await self._apply_fake_player_skin(act.mc_name, src)
+        except Exception as exc:  # noqa: BLE001
+            log.debug("_refresh_active_npc_skins_delayed note: %s", exc)
 
     async def _send_welcome_guide_delayed(self, player: str) -> None:
         try:
