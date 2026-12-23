@@ -6,12 +6,18 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -65,8 +71,109 @@ public final class HumanAiManager {
 
     private final Map<String, HumanAiState> active = new ConcurrentHashMap<>();
     private final Map<String, TrackedBubble> bubbles = new ConcurrentHashMap<>();
+    private final Map<String, String> merchantBindings = new ConcurrentHashMap<>();
     private final List<TrackedTempBlock> tempBlocks = new CopyOnWriteArrayList<>();
     private long serverTick = 0L;
+
+    public void bindMerchant(String botName, String villagerTag) {
+        if (botName == null || villagerTag == null) return;
+        merchantBindings.put(botName.toLowerCase(Locale.ROOT), villagerTag);
+        LOGGER.info("[MC1-HUMAN-AI] MERCHANT_BIND {} -> {}", botName, villagerTag);
+    }
+
+    public void unbindMerchant(String botName) {
+        if (botName == null) return;
+        merchantBindings.remove(botName.toLowerCase(Locale.ROOT));
+    }
+
+    public InteractionResult onUseEntity(
+            Player player,
+            Level world,
+            InteractionHand hand,
+            Entity entity,
+            EntityHitResult hitResult
+    ) {
+        if (world.isClientSide() || hand != InteractionHand.MAIN_HAND) {
+            return InteractionResult.PASS;
+        }
+        if (!(player instanceof ServerPlayer sp) || !(entity instanceof ServerPlayer targetBot)) {
+            return InteractionResult.PASS;
+        }
+        String key = targetBot.getScoreboardName().toLowerCase(Locale.ROOT);
+        String villagerTag = merchantBindings.get(key);
+        if (villagerTag == null || villagerTag.isBlank()) {
+            return InteractionResult.PASS;
+        }
+        ServerLevel level = (ServerLevel) world;
+        Villager backing = findBackingVillager(level, villagerTag, targetBot);
+        if (backing == null) {
+            return InteractionResult.PASS;
+        }
+        // Keep backing villager directly beneath the merchant (within stillValid range) and open native Trade GUI!
+        backing.setPos(targetBot.getX(), targetBot.getY() - 2.2, targetBot.getZ());
+        faceTarget(targetBot, sp);
+        backing.setTradingPlayer(sp);
+        backing.openTradingScreen(sp, backing.getDisplayName(), 5);
+        return InteractionResult.SUCCESS;
+    }
+
+    private Villager findBackingVillager(ServerLevel level, String villagerTag, ServerPlayer bot) {
+        Villager best = null;
+        double bestDistSq = 256.0;
+        for (Entity e : level.getAllEntities()) {
+            if (e instanceof Villager v && !v.isRemoved() && v.entityTags().contains(villagerTag)) {
+                double dSq = v.distanceToSqr(bot);
+                if (dSq < bestDistSq) {
+                    bestDistSq = dSq;
+                    best = v;
+                }
+            }
+        }
+        return best;
+    }
+
+    private static void faceTarget(ServerPlayer bot, Entity target) {
+        double dx = target.getX() - bot.getX();
+        double dy = (target.getEyeY()) - bot.getEyeY();
+        double dz = target.getZ() - bot.getZ();
+        double horiz = Math.sqrt(dx * dx + dz * dz);
+        float yaw = (float) (Math.toDegrees(Math.atan2(-dx, dz)));
+        float pitch = (float) Math.clamp(-Math.toDegrees(Math.atan2(dy, Math.max(0.01, horiz))), -45.0, 45.0);
+        bot.setYRot(yaw);
+        bot.setYHeadRot(yaw);
+        bot.setXRot(pitch);
+    }
+
+    private void tickMerchants(MinecraftServer server) {
+        if (merchantBindings.isEmpty() || (serverTick % 10L) != 0L) {
+            return;
+        }
+        for (Map.Entry<String, String> entry : new ArrayList<>(merchantBindings.entrySet())) {
+            ServerPlayer bot = findOnlinePlayer(server, entry.getKey());
+            if (bot == null || bot.isRemoved()) {
+                continue;
+            }
+            ServerLevel level = bot.level();
+            // Gently look toward nearest real player within 10 blocks so merchants feel alive
+            ServerPlayer nearest = null;
+            double bestSq = 100.0;
+            for (ServerPlayer p : level.players()) {
+                if (p == bot || isFakeOrManagedPlayer(p) || p.isSpectator()) continue;
+                double dSq = bot.distanceToSqr(p);
+                if (dSq < bestSq) {
+                    bestSq = dSq;
+                    nearest = p;
+                }
+            }
+            if (nearest != null) {
+                faceTarget(bot, nearest);
+            }
+            Villager backing = findBackingVillager(level, entry.getValue(), bot);
+            if (backing != null && backing.distanceToSqr(bot.getX(), bot.getY() - 2.2, bot.getZ()) > 1.0) {
+                backing.setPos(bot.getX(), bot.getY() - 2.2, bot.getZ());
+            }
+        }
+    }
 
     public HumanAiState attach(ServerPlayer bot, CombatStyle style, HumanAiState.Stance stance, Vec3 homePos) {
         String key = bot.getScoreboardName().toLowerCase(Locale.ROOT);
@@ -241,7 +348,7 @@ public final class HumanAiManager {
             return true;
         }
         String lower = player.getScoreboardName().toLowerCase(Locale.ROOT);
-        return active.containsKey(lower) || lower.equals("aetherion");
+        return active.containsKey(lower) || merchantBindings.containsKey(lower) || lower.equals("aetherion");
     }
 
     // =========================================================================
@@ -407,6 +514,7 @@ public final class HumanAiManager {
         serverTick++;
         tickBubbles(server);
         tickTempBlocks();
+        tickMerchants(server);
         if (active.isEmpty()) {
             return;
         }
@@ -535,6 +643,15 @@ public final class HumanAiManager {
             }
 
             LOGGER.info("[MC1-HUMAN-AI] KILLED {} BY {}", state.botName, killer);
+            return true;
+        }
+
+        // Case A2: Managed Merchant Fake Player died -> clear prop items so no dupes or Graves spawn
+        if (merchantBindings.containsKey(key)) {
+            dying.getInventory().clearContent();
+            if (dying instanceof ServerPlayerInterface spi) {
+                spi.getActionPack().stopAll();
+            }
             return true;
         }
 

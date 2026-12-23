@@ -230,6 +230,35 @@ public final class HumanAiCommands {
                                         )
                                 )
                         )
+                        .then(Commands.literal("merchant")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .then(Commands.argument("villagerTag", StringArgument.word())
+                                                .executes(ctx -> {
+                                                    String botName = StringArgument.getString(ctx, "player");
+                                                    String vTag = StringArgument.getString(ctx, "villagerTag");
+                                                    manager.bindMerchant(botName, vTag);
+                                                    ctx.getSource().sendSuccess(
+                                                            () -> Component.literal("Bound merchant FakePlayer " + botName + " -> " + vTag),
+                                                            false
+                                                    );
+                                                    return 1;
+                                                })
+                                        )
+                                )
+                        )
+                        .then(Commands.literal("unmerchant")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .executes(ctx -> {
+                                            String botName = StringArgument.getString(ctx, "player");
+                                            manager.unbindMerchant(botName);
+                                            ctx.getSource().sendSuccess(
+                                                    () -> Component.literal("Unbound merchant FakePlayer " + botName),
+                                                    false
+                                            );
+                                            return 1;
+                                        })
+                                )
+                        )
                         .then(Commands.literal("list")
                                 .executes(ctx -> {
                                     Collection<HumanAiState> all = manager.listStates();

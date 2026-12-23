@@ -5,6 +5,10 @@
 
 npcs:
   - id: barnaby
+    mc_name: "Barnaby"
+    skin_source: "Merchant"
+    mainhand: "minecraft:emerald"
+    offhand: "minecraft:bundle"
     display_name: "Barnaby the Peddler"
     title: "Traveling Merchant (Wares & Haggling)"
     chat_color: "gold"
@@ -43,6 +47,10 @@ npcs:
       {"speech": "...", "emotion": "amused|friendly|neutral|warning", "action": {"tool": "none|execute_trade|unlock_vip_discount", "args": {}}, "reputation_delta": -2..3, "memory_note": "..."}
 
   - id: orin
+    mc_name: "Orin"
+    skin_source: "Blacksmith"
+    mainhand: "minecraft:iron_axe"
+    offhand: "minecraft:anvil"
     display_name: "Orin Ironforge"
     title: "Master Blacksmith & Bounty Master"
     chat_color: "gray"
@@ -80,6 +88,10 @@ npcs:
       {"speech": "...", "emotion": "friendly|neutral|amused|solemn", "action": {"tool": "none|claim_bounty|start_ascension_trial|execute_trade", "args": {}}, "reputation_delta": 0..3, "memory_note": "..."}
 
   - id: lyra
+    mc_name: "Lyra"
+    skin_source: "Alchemist"
+    mainhand: "minecraft:glass_bottle"
+    offhand: "minecraft:glowstone_dust"
     display_name: "Lyra Starweaver"
     title: "Arcane Alchemist & Herbalist"
     chat_color: "light_purple"
@@ -113,6 +125,10 @@ npcs:
       {"speech": "...", "emotion": "friendly|solemn|amused", "action": {"tool": "none|execute_trade", "args": {}}, "reputation_delta": 0..2, "memory_note": "..."}
 
   - id: aldric
+    mc_name: "Aldric"
+    skin_source: "Scholar"
+    mainhand: "minecraft:writable_book"
+    offhand: "minecraft:filled_map"
     display_name: "Aldric the Chronicler"
     title: "Royal Lorekeeper & Cartographer"
     chat_color: "blue"
@@ -148,6 +164,10 @@ npcs:
   # NETHER SPECIAL ROLE NPC (dimension: minecraft:the_nether — Gold Ingot Economy!)
   # ===========================================================================
   - id: vesper
+    mc_name: "Vesper"
+    skin_source: "Warlock"
+    mainhand: "minecraft:blaze_rod"
+    offhand: "minecraft:gold_ingot"
     dimension: "minecraft:the_nether"
     display_name: "Vesper the Ember Broker"
     title: "Nether Black-Market Merchant (Gold Trade)"
@@ -189,6 +209,10 @@ npcs:
   # v3.0 NEW SPECIAL ROLE & PROFESSION NPCs (Architect, Enchanter, Mercenary, Farmer, End Broker)
   # ===========================================================================
   - id: cedric
+    mc_name: "Cedric"
+    skin_source: "Mason"
+    mainhand: "minecraft:bricks"
+    offhand: "minecraft:compass"
     display_name: "Master Cedric"
     title: "Royal Guild Architect (Building Supplies & Quests)"
     chat_color: "yellow"
@@ -220,6 +244,10 @@ npcs:
       {"speech": "...", "emotion": "friendly|amused|solemn", "action": {"tool": "none|execute_trade|offer_quest|complete_quest", "args": {}}, "reputation_delta": 0..2, "memory_note": "...", "memory_tags": ["building", "cedric"]}
 
   - id: eldrin
+    mc_name: "Eldrin"
+    skin_source: "Merlin"
+    mainhand: "minecraft:enchanted_book"
+    offhand: "minecraft:lapis_lazuli"
     display_name: "Eldrin the Enchanter"
     title: "Arcane Runesmith (Tomes & Curse Cleansing)"
     chat_color: "dark_aqua"
@@ -253,6 +281,10 @@ npcs:
       {"speech": "...", "emotion": "solemn|friendly|amused", "action": {"tool": "none|execute_trade|cleanse_curse", "args": {}}, "reputation_delta": 0..2, "memory_note": "...", "memory_tags": ["enchant", "eldrin"]}
 
   - id: thorne
+    mc_name: "Thorne"
+    skin_source: "Captain"
+    mainhand: "minecraft:iron_sword"
+    offhand: "minecraft:shield"
     display_name: "Captain Thorne"
     title: "Mercenary Guild Captain (Hire Companions)"
     chat_color: "dark_green"
@@ -285,6 +317,10 @@ npcs:
       {"speech": "...", "emotion": "friendly|solemn|amused", "action": {"tool": "none|execute_trade|hire_companion", "args": {}}, "reputation_delta": 0..2, "memory_note": "...", "memory_tags": ["mercenary", "companion", "thorne"]}
 
   - id: freya
+    mc_name: "Freya"
+    skin_source: "Freya"
+    mainhand: "minecraft:wheat"
+    offhand: "minecraft:golden_carrot"
     display_name: "Freya the Harvestkeeper"
     title: "Master Farmer & Hearth Chef (Produce & Quests)"
     chat_color: "green"
@@ -316,6 +352,10 @@ npcs:
       {"speech": "...", "emotion": "friendly|amused", "action": {"tool": "none|execute_trade|offer_quest|complete_quest", "args": {}}, "reputation_delta": 0..2, "memory_note": "...", "memory_tags": ["farm", "food", "freya"]}
 
   - id: xylar
+    mc_name: "Xylar"
+    skin_source: "Enderman"
+    mainhand: "minecraft:ender_eye"
+    offhand: "minecraft:end_rod"
     dimension: "minecraft:the_end"
     display_name: "Xylar the Riftwright"
     title: "Outer Isles Void Trader (Endgame Supplies)"

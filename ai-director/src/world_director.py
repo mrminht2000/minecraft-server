@@ -133,6 +133,8 @@ class ActiveRoleNpc:
     y: float
     z: float
     permanent: bool = False
+    mc_name: str = ""
+    skin_synced_players: set[str] = field(default_factory=set)
 
 
 class WorldDirector:
@@ -158,10 +160,12 @@ class WorldDirector:
             item["id"]: item for item in self._load_yaml("special_roles.yaml")["npcs"]
         }
 
-        # Track all Carpet Fake Player names so they are excluded from real online player counts
-        self._managed_bot_names: set[str] = {self.god_cfg["mc_name"].lower()} | {
-            str(cfg.get("mc_name", nid)).lower() for nid, cfg in self.roaming_cfgs.items()
-        }
+        # Track all Carpet Fake Player names (God + Roaming + Custom-Skinned Merchants)
+        self._managed_bot_names: set[str] = (
+            {self.god_cfg["mc_name"].lower()}
+            | {str(cfg.get("mc_name", nid)).lower() for nid, cfg in self.roaming_cfgs.items()}
+            | {str(cfg.get("mc_name", nid)).lower() for nid, cfg in self.role_cfgs.items()}
+        )
 
         # Runtime state
         self.online_players: set[str] = set()
@@ -247,6 +251,10 @@ class WorldDirector:
             for nid, cfg in self.roaming_cfgs.items():
                 mc_name = str(cfg.get("mc_name", nid.capitalize()))
                 await self.rcon.command(f"humanai detach {mc_name}")
+                await self.rcon.command(f"player {mc_name} kill")
+            for nid, cfg in self.role_cfgs.items():
+                mc_name = str(cfg.get("mc_name", nid.capitalize()))
+                await self.rcon.command(f"humanai unmerchant {mc_name}")
                 await self.rcon.command(f"player {mc_name} kill")
             for tag in ("mc1_roaming", "mc1_role", "mc1_guard", "mc1_minion", "mc1_probe", "mc1_bubble"):
                 await self.rcon.command(f"tp @e[tag={tag}] 0 -200 0")
@@ -741,7 +749,7 @@ class WorldDirector:
         for npc_id, cfg in self.role_cfgs.items():
             if cfg.get("dimension", "minecraft:overworld") != dim:
                 continue
-            epos = await self.get_entity_pos(f"mc1_role_{npc_id}")
+            epos = await self.get_role_pos(npc_id)
             if epos:
                 d = self._dist(player_pos, epos)
                 if d <= best_dist:
@@ -810,9 +818,10 @@ class WorldDirector:
 
     async def _query_day_count(self) -> int:
         try:
-            resp = await self.rcon.command("time query day")
+            # MC 26.4.1: `time query gametime` returns total world ticks; 24000 ticks = 1 Minecraft day
+            resp = await self.rcon.command("time query gametime")
             m = re.search(r"(\d+)", resp)
-            return int(m.group(1)) if m else 0
+            return (int(m.group(1)) // 24000) if m else 0
         except Exception:  # noqa: BLE001
             return 0
 
@@ -2109,13 +2118,68 @@ class WorldDirector:
         )
 
     async def _query_daytime(self) -> int:
-        """Query Minecraft world time of day (0-23999; 0-12500=day, 12500-23500=dusk/night)."""
+        """Query Minecraft 26.4.1 world time of day (0-23999; `time query day` returns timeline ticks)."""
         try:
-            resp = await self.rcon.command("time query daytime")
+            resp = await self.rcon.command("time query day")
             m = re.search(r"(\d+)", resp)
-            return int(m.group(1)) % 24000 if m else 6000
+            if m:
+                return int(m.group(1)) % 24000
+            resp2 = await self.rcon.command("time query daytime")
+            m2 = re.search(r"(\d+)", resp2)
+            return int(m2.group(1)) % 24000 if m2 else 6000
         except Exception:  # noqa: BLE001
             return 6000
+
+    async def _spawn_merchant_human_body(
+        self, npc_id: str, cfg: dict[str, Any], ex: float, ey: float, ez: float, dim: str, tag: str
+    ) -> str:
+        """Spawn a custom Fantasy human-skinned Carpet Fake Player for a Merchant NPC and bind
+        right-click Trade GUI forwarding to the hidden invisible Villager (`tag`) beneath their feet!
+        """
+        mc_name = str(cfg.get("mc_name", npc_id.capitalize()))
+        skin_source = str(cfg.get("skin_source", mc_name))
+        await self._preseed_skinrestorer_file(mc_name, skin_source)
+        await self.rcon.command(f"humanai unmerchant {mc_name}")
+        await self.rcon.command(f"player {mc_name} kill")
+        await asyncio.sleep(0.15)
+        await self.rcon.command(
+            f"player {mc_name} spawn at {ex:.2f} {ey:.2f} {ez:.2f} facing 0 0 in {dim} in survival"
+        )
+        await asyncio.sleep(0.8)
+        await self._apply_fake_player_skin(mc_name, skin_source)
+        await self.rcon.command(f"attribute {mc_name} minecraft:max_health base set 120.0")
+        await self.rcon.command(f"effect give {mc_name} minecraft:instant_health 1 6 true")
+        await self.rcon.command(f"effect give {mc_name} minecraft:resistance infinite 0 true")
+        if cfg.get("fire_immune"):
+            await self.rcon.command(f"effect give {mc_name} minecraft:fire_resistance infinite 0 true")
+        if cfg.get("mainhand"):
+            await self.rcon.command(f"item replace entity {mc_name} weapon.mainhand with {cfg['mainhand']}")
+        if cfg.get("offhand"):
+            await self.rcon.command(f"item replace entity {mc_name} weapon.offhand with {cfg['offhand']}")
+        await self.rcon.command(f"humanai merchant {mc_name} {tag}")
+        return mc_name
+
+    async def _despawn_role_npc(self, npc_id: str, active_role: ActiveRoleNpc | None = None) -> None:
+        tag = f"mc1_role_{npc_id}"
+        cfg = self.role_cfgs.get(npc_id) or {}
+        mc_name = (active_role.mc_name if active_role and active_role.mc_name else str(cfg.get("mc_name", npc_id.capitalize())))
+        await self.rcon.command(f"humanai unmerchant {mc_name}")
+        await self.rcon.command(f"kill @e[tag=mc1_bubble_{mc_name.lower()}]")
+        await self.rcon.command(f"player {mc_name} kill")
+        await self.rcon.command(f"tp @e[tag={tag}] 0 -200 0")
+        await self.rcon.command(f"kill @e[tag={tag}]")
+
+    async def get_role_pos(self, npc_id: str) -> tuple[float, float, float] | None:
+        cfg = self.role_cfgs.get(npc_id) or {}
+        mc_name = str(cfg.get("mc_name", npc_id.capitalize()))
+        try:
+            resp = await self.rcon.command(f"data get entity {mc_name} Pos")
+            mp = POS_RE.search(resp)
+            if mp:
+                return float(mp.group(1)), float(mp.group(2)), float(mp.group(3))
+        except Exception:  # noqa: BLE001
+            pass
+        return await self.get_entity_pos(f"mc1_role_{npc_id}")
 
     async def spawn_single_role_npc_near(self, player: str, npc_id: str, permanent: bool = False) -> bool:
         """Naturally spawn a visiting Special Role NPC near a player in their dimension."""
@@ -2150,9 +2214,11 @@ class WorldDirector:
         recipes = self._build_villager_recipes_nbt(trades)
         vtype = cfg.get("villager_type", "minecraft:plains")
 
-        await self.rcon.command(f"kill @e[tag={tag}]")
+        await self._despawn_role_npc(npc_id)
+        # Step 1: Probe safe open ground using a temporary invisible marker villager (placed at surface)
         nbt = (
-            f'{{CustomName:{name_snbt},CustomNameVisible:1b,PersistenceRequired:1b,Xp:999,'
+            f'{{CustomName:{name_snbt},CustomNameVisible:0b,PersistenceRequired:1b,'
+            f'Silent:1b,NoAI:1b,NoGravity:1b,Invulnerable:1b,Xp:999,'
             f'VillagerData:{{level:5,profession:"{cfg["profession"]}",type:"{vtype}"}},'
             f'Offers:{{Recipes:{recipes}}},Tags:["mc1_npc","mc1_role","{tag}"]}}'
         )
@@ -2164,16 +2230,18 @@ class WorldDirector:
             log.info("Skipped visiting Guild NPC '%s' (no clean open ground near %s)", npc_id, player)
             return False
 
-        await self.rcon.command(f"attribute @e[tag={tag},limit=1] minecraft:max_health base set 120.0")
-        await self.rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:instant_health 1 6 true")
-        if cfg.get("fire_immune"):
-            await self.rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:fire_resistance infinite 0 true")
+        # Step 2: Tuck invisible backing villager 2.2 blocks directly beneath the human-skinned Fake Player!
+        await self.rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:invisibility infinite 0 true")
+        await self.rcon.command(f"execute in {dim} run tp @e[tag={tag},limit=1] {epos[0]:.2f} {epos[1] - 2.2:.2f} {epos[2]:.2f}")
+
+        # Step 3: Spawn custom Fantasy human-skinned Merchant Fake Player on the surface!
+        mc_name = await self._spawn_merchant_human_body(npc_id, cfg, epos[0], epos[1], epos[2], dim, tag)
         p_effect = "minecraft:soul_fire_flame" if dim == "minecraft:the_nether" else "minecraft:happy_villager"
         await self.rcon.command(
-            f"execute at @e[tag={tag},limit=1] run particle {p_effect} ~ ~1.5 ~ 0.8 0.8 0.8 0.08 24 force"
+            f"execute at {mc_name} run particle {p_effect} ~ ~1.5 ~ 0.8 0.8 0.8 0.08 24 force"
         )
         await self.rcon.command(
-            f"execute at @e[tag={tag},limit=1] run playsound minecraft:block.bell.use master @a[distance=..56] ~ ~ ~ 0.6 1.2"
+            f"execute at {mc_name} run playsound minecraft:block.bell.use master @a[distance=..56] ~ ~ ~ 0.6 1.2"
         )
 
         now = time.time()
@@ -2188,6 +2256,7 @@ class WorldDirector:
             y=epos[1],
             z=epos[2],
             permanent=permanent,
+            mc_name=mc_name,
         )
         self.role_last_health[npc_id] = 120.0
         self.last_special_spawn = now
@@ -2201,12 +2270,12 @@ class WorldDirector:
             f"{arrival} (near X={int(epos[0])}, Z={int(epos[2])})",
             cfg["icon"],
             to_player=player,
-            origin=f"@e[tag={tag},limit=1]",
+            origin=mc_name,
             radius=48,
-            bubble_host=tag,
+            bubble_host=mc_name,
             bubble_ticks=160,
         )
-        log.info("Natural visit: spawned %s (%s) at %.0f, %.0f, %.0f near %s", cfg["display_name"], dim, epos[0], epos[1], epos[2], player)
+        log.info("Natural visit: spawned human-skinned %s (FakePlayer=%s, %s) at %.0f, %.0f, %.0f near %s", cfg["display_name"], mc_name, dim, epos[0], epos[1], epos[2], player)
         return True
 
     async def _maybe_spawn_natural_role_npc(self, now: float) -> None:
@@ -2292,17 +2361,18 @@ class WorldDirector:
             name_snbt = snbt_text(cfg["display_name"], cfg["chat_color"], bold=True)
             recipes = self._build_villager_recipes_nbt(cfg.get("trades", []))
 
-            await self.rcon.command(f"kill @e[tag={tag}]")
+            await self._despawn_role_npc(npc_id)
             nbt = (
-                f'{{CustomName:{name_snbt},CustomNameVisible:1b,PersistenceRequired:1b,Xp:999,'
+                f'{{CustomName:{name_snbt},CustomNameVisible:0b,PersistenceRequired:1b,'
+                f'Silent:1b,NoAI:1b,NoGravity:1b,Invulnerable:1b,Xp:999,'
                 f'VillagerData:{{level:5,profession:"{cfg["profession"]}",type:"{cfg.get("villager_type", "minecraft:plains")}"}},'
                 f'Offers:{{Recipes:{recipes}}},Tags:["mc1_npc","mc1_role","{tag}"]}}'
             )
-            await self.rcon.command(f"execute in {dim} run summon minecraft:villager {tx:.1f} {ty:.1f} {tz:.1f} {nbt}")
-            await self.rcon.command(f"attribute @e[tag={tag},limit=1] minecraft:max_health base set 120.0")
-            await self.rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:instant_health 1 6 true")
+            await self.rcon.command(f"execute in {dim} run summon minecraft:villager {tx:.1f} {ty - 2.2:.1f} {tz:.1f} {nbt}")
+            await self.rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:invisibility infinite 0 true")
+            mc_name = await self._spawn_merchant_human_body(npc_id, cfg, tx, ty, tz, dim, tag)
             await self.rcon.command(
-                f"execute at @e[tag={tag},limit=1] run particle minecraft:happy_villager ~ ~1.5 ~ 0.6 0.6 0.6 0.1 15 force"
+                f"execute at {mc_name} run particle minecraft:happy_villager ~ ~1.5 ~ 0.6 0.6 0.6 0.1 15 force"
             )
             self.role_last_health[npc_id] = 120.0
             self.active_roles[npc_id] = ActiveRoleNpc(
@@ -2316,6 +2386,7 @@ class WorldDirector:
                 y=ty,
                 z=tz,
                 permanent=True,
+                mc_name=mc_name,
             )
 
         await self.memory.set_kv("trader_hub", {"x": px, "y": py, "z": pz, "dim": dim})
@@ -2330,7 +2401,9 @@ class WorldDirector:
         rep = await self.memory.get_reputation(player)
 
         role_tag = f"mc1_role_{npc_id}"
-        role_sel = f"@e[tag={role_tag},limit=1]"
+        role_mc = str(cfg.get("mc_name", npc_id.capitalize()))
+        role_sel = role_mc if npc_id in self.active_roles else f"@e[tag={role_tag},limit=1]"
+        role_bubble = role_mc if npc_id in self.active_roles else role_tag
 
         # Traitors with very low reputation are refused until they redeem themselves!
         if rep <= -20:
@@ -2344,7 +2417,7 @@ class WorldDirector:
                 to_player=player,
                 origin=role_sel,
                 radius=28,
-                bubble_host=role_tag,
+                bubble_host=role_bubble,
             )
             return
 
@@ -2468,7 +2541,7 @@ class WorldDirector:
             to_player=player,
             origin=role_sel,
             radius=28,
-            bubble_host=role_tag,
+            bubble_host=role_bubble,
         )
         # Note: _post_chat_memory_update already applied personality-scaled trust + faction reputation!
         await self._post_chat_memory_update(
@@ -2877,6 +2950,10 @@ class WorldDirector:
                 if act.is_fake_player and nid in self.roaming_cfgs:
                     src = str(self.roaming_cfgs[nid].get("skin_source", act.mc_name))
                     await self._apply_fake_player_skin(act.mc_name, src)
+            for nid, ract in list(self.active_roles.items()):
+                if ract.mc_name and nid in self.role_cfgs:
+                    src = str(self.role_cfgs[nid].get("skin_source", ract.mc_name))
+                    await self._apply_fake_player_skin(ract.mc_name, src)
         except Exception as exc:  # noqa: BLE001
             log.debug("_refresh_active_npc_skins_delayed note: %s", exc)
 
@@ -2927,6 +3004,11 @@ class WorldDirector:
                             await self._despawn_roaming(act)
                             self.active_roaming.pop(nid, None)
                         log.info("Despawned active Roaming Fake Players (server empty).")
+                    if self.active_roles:
+                        for nid, ract in list(self.active_roles.items()):
+                            await self._despawn_role_npc(nid, ract)
+                            self.active_roles.pop(nid, None)
+                        log.info("Despawned active Merchant Fake Players (server empty).")
                     await asyncio.sleep(6.0)
                     continue
 
@@ -3023,44 +3105,52 @@ class WorldDirector:
                         await self._despawn_roaming(active)
                         self.active_roaming.pop(npc_id, None)
 
-                # 2. Monitor Special Guild NPCs across Overworld & Nether
+                # 2. Monitor Special Guild NPCs across Overworld, Nether & End (Human-Skinned Fake Players!)
                 for npc_id, cfg in self.role_cfgs.items():
                     tag = f"mc1_role_{npc_id}"
+                    mc_name = str(cfg.get("mc_name", npc_id.capitalize()))
                     npc_dim = cfg.get("dimension", "minecraft:overworld")
-                    epos = await self.get_entity_pos(tag)
                     active_role = self.active_roles.get(npc_id)
-                    if not epos:
-                        if active_role:
-                            self.active_roles.pop(npc_id, None)
+                    if not active_role:
                         continue
-                    if active_role:
-                        active_role.x, active_role.y, active_role.z = epos
-                        _, nd_check = self._nearest_player_in_dim(epos, npc_dim)
-                        if not active_role.permanent and now >= active_role.depart_at:
-                            if nd_check <= 6.0:
-                                active_role.depart_at = now + 90.0
-                            else:
-                                dep_line = cfg.get("departure_line", f"{cfg['display_name']} departs for distant lands.")
-                                await self.rcon.npc_say(
-                                    "@a",
-                                    cfg["display_name"],
-                                    cfg["title"],
-                                    cfg["chat_color"],
-                                    dep_line,
-                                    cfg["icon"],
-                                    origin=f"@e[tag={tag},limit=1]",
-                                    radius=48,
-                                )
-                                await self.rcon.command(f"tp @e[tag={tag}] 0 -200 0")
-                                await self.rcon.command(f"kill @e[tag={tag}]")
-                                self.active_roles.pop(npc_id, None)
-                                log.info("Visiting Guild NPC %s departed gracefully.", npc_id)
-                                continue
+                    epos = await self.get_role_pos(npc_id)
+                    if not epos:
+                        await self._despawn_role_npc(npc_id, active_role)
+                        self.active_roles.pop(npc_id, None)
+                        continue
+                    active_role.x, active_role.y, active_role.z = epos
+                    # Sync custom Fantasy skin once when a player enters tracking range (<= 48 blocks)
+                    for p, (px, py, pz, pdim) in self.player_positions.items():
+                        if pdim == npc_dim and p not in active_role.skin_synced_players:
+                            if self._dist((px, py, pz), epos) <= 48.0:
+                                active_role.skin_synced_players.add(p)
+                                src_skin = str(cfg.get("skin_source", mc_name))
+                                await self.rcon.command(f"skin set mojang {src_skin} {mc_name}")
+                    _, nd_check = self._nearest_player_in_dim(epos, npc_dim)
+                    if not active_role.permanent and now >= active_role.depart_at:
+                        if nd_check <= 6.0:
+                            active_role.depart_at = now + 90.0
+                        else:
+                            dep_line = cfg.get("departure_line", f"{cfg['display_name']} departs for distant lands.")
+                            await self.rcon.npc_say(
+                                "@a",
+                                cfg["display_name"],
+                                cfg["title"],
+                                cfg["chat_color"],
+                                dep_line,
+                                cfg["icon"],
+                                origin=mc_name,
+                                radius=48,
+                            )
+                            await self._despawn_role_npc(npc_id, active_role)
+                            self.active_roles.pop(npc_id, None)
+                            log.info("Visiting Guild NPC %s departed gracefully.", npc_id)
+                            continue
 
                     nearest_player, nearest_dist = self._nearest_player_in_dim(epos, npc_dim)
                     if not nearest_player or nearest_dist > 14.0:
                         continue
-                    hp = await get_entity_health(self.rcon, tag)
+                    hp = await get_entity_health(self.rcon, mc_name)
                     if hp is None:
                         continue
                     prev_hp = self.role_last_health.get(npc_id, hp)
@@ -3134,13 +3224,15 @@ class WorldDirector:
                          f"Let them try, {ca['display_name']}! Valoria's Guild stands firm behind our heroes."),
                     ]
                     line_a, line_b = random.choice(lines)
+                    origin_a = a.mc_name or f"@e[tag={a.tag},limit=1]"
+                    origin_b = b.mc_name or f"@e[tag={b.tag},limit=1]"
                     await self.rcon.npc_say(
                         near_p, ca["display_name"], ca["title"], ca["chat_color"], line_a, ca["icon"],
-                        origin=f"@e[tag={a.tag},limit=1]", radius=24, bubble_host=a.tag, bubble_ticks=110,
+                        origin=origin_a, radius=24, bubble_host=(a.mc_name or a.tag), bubble_ticks=110,
                     )
                     await asyncio.sleep(2.2)
                     await self.rcon.npc_say(
                         near_p, cb["display_name"], cb["title"], cb["chat_color"], line_b, cb["icon"],
-                        origin=f"@e[tag={b.tag},limit=1]", radius=24, bubble_host=b.tag, bubble_ticks=110,
+                        origin=origin_b, radius=24, bubble_host=(b.mc_name or b.tag), bubble_ticks=110,
                     )
                     return

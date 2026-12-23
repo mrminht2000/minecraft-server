@@ -4,6 +4,7 @@ import net.fabricmc.api.DedicatedServerModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 
 /**
  * 100% Server-side Fabric entrypoint for MC1 Human AI (Minecraft 26.4.1 / Java 25).
@@ -22,7 +23,8 @@ public final class HumanAiMod implements DedicatedServerModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(MANAGER::tick);
         ServerLivingEntityEvents.AFTER_DAMAGE.register(MANAGER::onAfterDamage);
         ServerLivingEntityEvents.ALLOW_DEATH.register(MANAGER::onAllowDeath);
+        UseEntityCallback.EVENT.register(MANAGER::onUseEntity);
 
-        HumanAiManager.LOGGER.info("MC1 Human AI 3.0.0 initialized (20 TPS human-like Carpet Fake Player AI + 12-Param Harness + Companion AI)");
+        HumanAiManager.LOGGER.info("MC1 Human AI 3.1.0 initialized (20 TPS Fake Player AI + Human-Skinned Merchant Trade GUI + Companion AI)");
     }
 }
