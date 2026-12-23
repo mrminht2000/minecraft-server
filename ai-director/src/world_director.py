@@ -62,6 +62,19 @@ class ActiveRoamingNpc:
     combat_state: dict[str, Any] = field(default_factory=dict)
 
 
+@dataclass
+class ActiveRoleNpc:
+    npc_id: str
+    display_name: str
+    tag: str
+    spawned_at: float
+    depart_at: float
+    x: float
+    y: float
+    z: float
+    permanent: bool = False
+
+
 class WorldDirector:
     def __init__(
         self,
@@ -92,7 +105,11 @@ class WorldDirector:
         self.god_last_active: float = 0.0
         self.god_summoner: str | None = None
         self.active_roaming: dict[str, ActiveRoamingNpc] = {}
+        self.active_roles: dict[str, ActiveRoleNpc] = {}
         self.last_roaming_spawn: float = 0.0
+        self.last_special_spawn: float = 0.0
+        self.first_player_seen_at: float = 0.0
+        self.priority_special_queue: list[str] = []
         self.role_last_health: dict[str, float] = {}
         self.role_retaliation_cd: dict[str, float] = {}
         self.guards_despawn_at: float = 0.0
@@ -186,6 +203,9 @@ class WorldDirector:
         if ev.kind == "death":
             if ev.player in self.online_players or not ev.text.startswith(("Garrett", "Riven", "Vexia", "Sir", "Rowan")):
                 await self.memory.log_world_event("player_death", ev.text, ev.player)
+                # Lyra Starweaver naturally visits sooner after a player suffers a tragic death
+                if "lyra" not in self.active_roles and "lyra" not in self.priority_special_queue:
+                    self.priority_special_queue.append("lyra")
             return
 
         if ev.kind == "chat":
@@ -619,6 +639,11 @@ class WorldDirector:
         if killer:
             if active.is_bandit:
                 await self.memory.record_bandit_kill(killer, active.npc_id, cfg["display_name"], active.tier)
+                # Orin Ironforge naturally visits soon after a bandit is slain to pay bounties!
+                if "orin" not in self.active_roles and "orin" not in self.priority_special_queue:
+                    self.priority_special_queue.append("orin")
+                if active.tier >= 3 and "aldric" not in self.active_roles and "aldric" not in self.priority_special_queue:
+                    self.priority_special_queue.append("aldric")
                 rep_gain = 3 * active.tier
                 new_rep = await self.memory.adjust_reputation(killer, rep_gain)
                 await self.memory.log_world_event(
@@ -743,6 +768,136 @@ class WorldDirector:
             )
         return "[" + ",".join(recipes) + "]"
 
+    async def _query_daytime(self) -> int:
+        """Query Minecraft world time of day (0-23999; 0-12500=day, 12500-23500=dusk/night)."""
+        try:
+            resp = await self.rcon.command("time query daytime")
+            m = re.search(r"(\d+)", resp)
+            return int(m.group(1)) % 24000 if m else 6000
+        except Exception:  # noqa: BLE001
+            return 6000
+
+    async def spawn_single_role_npc_near(self, player: str, npc_id: str, permanent: bool = False) -> bool:
+        """Naturally spawn a visiting Special Role NPC outdoors 22-42 blocks from a player."""
+        pos = await self.get_player_pos(player)
+        if not pos:
+            return False
+        px, py, pz, dim = pos
+        if dim != "minecraft:overworld":
+            return False
+        cfg = self.role_cfgs.get(npc_id)
+        if not cfg:
+            return False
+
+        tag = f"mc1_role_{npc_id}"
+        angle = random.uniform(0, 2 * math.pi)
+        dist = random.uniform(self.settings.special_min_dist, self.settings.special_max_dist)
+        tx = int(px + math.cos(angle) * dist)
+        tz = int(pz + math.sin(angle) * dist)
+        ty = int(max(64, py + 2))
+
+        name_json = json.dumps({"text": cfg["display_name"], "color": cfg["chat_color"], "bold": True}, ensure_ascii=False)
+        trades = list(cfg.get("trades", []))
+        if npc_id == "barnaby":
+            for op in self.online_players:
+                if await self.memory.get_kv(f"vip_barnaby:{op.lower()}"):
+                    trades.extend(cfg.get("vip_trades", []))
+                    break
+        recipes = self._build_villager_recipes_nbt(trades)
+
+        await self.rcon.command(f"kill @e[tag={tag}]")
+        nbt = (
+            f'{{CustomName:\'{name_json}\',CustomNameVisible:1b,PersistenceRequired:1b,'
+            f'VillagerData:{{level:5,profession:"{cfg["profession"]}",type:"minecraft:plains"}},'
+            f'Offers:{{Recipes:{recipes}}},Tags:["mc1_npc","mc1_role","{tag}"]}}'
+        )
+        await self.rcon.command(f"summon minecraft:villager {tx} {ty} {tz} {nbt}")
+        await self.rcon.command(f"spreadplayers {tx} {tz} 2 8 false @e[tag={tag},limit=1]")
+        await self.rcon.command(f"attribute @e[tag={tag},limit=1] minecraft:max_health base set 120.0")
+        await self.rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:instant_health 1 6 true")
+        await self.rcon.command(
+            f"execute at @e[tag={tag},limit=1] run particle minecraft:happy_villager ~ ~1.5 ~ 0.8 0.8 0.8 0.1 20 force"
+        )
+        await self.rcon.command(
+            f"execute at @e[tag={tag},limit=1] run playsound minecraft:block.bell.use master @a[distance=..56] ~ ~ ~ 0.6 1.2"
+        )
+
+        epos = await self.get_entity_pos(tag) or (float(tx), float(ty), float(tz))
+        now = time.time()
+        self.active_roles[npc_id] = ActiveRoleNpc(
+            npc_id=npc_id,
+            display_name=cfg["display_name"],
+            tag=tag,
+            spawned_at=now,
+            depart_at=now + self.settings.special_stay_sec,
+            x=epos[0],
+            y=epos[1],
+            z=epos[2],
+            permanent=permanent,
+        )
+        self.role_last_health[npc_id] = 120.0
+        self.last_special_spawn = now
+
+        arrival = cfg.get("arrival_line", f"{cfg['display_name']} has arrived nearby!")
+        await self.rcon.npc_say(
+            "@a",
+            cfg["display_name"],
+            cfg["title"],
+            cfg["chat_color"],
+            f"{arrival} (near X={int(epos[0])}, Z={int(epos[2])})",
+            cfg["icon"],
+        )
+        log.info("Natural visit: spawned %s at %.0f, %.0f, %.0f near %s", cfg["display_name"], epos[0], epos[1], epos[2], player)
+        return True
+
+    async def _maybe_spawn_natural_role_npc(self, now: float) -> None:
+        if len(self.active_roles) >= self.settings.special_max_active:
+            return
+        overworld_players = [
+            p for p, (_, _, _, dim) in self.player_positions.items() if dim == "minecraft:overworld"
+        ]
+        if not overworld_players:
+            return
+
+        has_priority = any(nid not in self.active_roles for nid in self.priority_special_queue)
+        if self.last_special_spawn == 0.0:
+            if (now - self.first_player_seen_at) < self.settings.special_first_visit_delay_sec:
+                return
+        else:
+            min_gap = 180.0 if has_priority else float(self.settings.special_visit_interval_sec)
+            if (now - self.last_special_spawn) < min_gap:
+                return
+
+        chosen_id: str | None = None
+        while self.priority_special_queue:
+            cand = self.priority_special_queue.pop(0)
+            if cand in self.role_cfgs and cand not in self.active_roles:
+                chosen_id = cand
+                break
+
+        if not chosen_id:
+            daytime = await self._query_daytime()
+            is_night = 12500 <= daytime <= 23200
+            candidates = []
+            weights = []
+            for nid, cfg in self.role_cfgs.items():
+                if nid in self.active_roles:
+                    continue
+                pref = cfg.get("preferred_time", "any")
+                if pref == "night" and not is_night:
+                    w = max(4, int(cfg.get("visit_weight", 25) * 0.25))
+                elif pref == "day" and is_night:
+                    w = max(4, int(cfg.get("visit_weight", 25) * 0.35))
+                else:
+                    w = int(cfg.get("visit_weight", 25))
+                candidates.append(nid)
+                weights.append(w)
+            if not candidates:
+                return
+            chosen_id = random.choices(candidates, weights=weights, k=1)[0]
+
+        await self.spawn_single_role_npc_near(random.choice(overworld_players), chosen_id, permanent=False)
+
     async def spawn_special_traders_at_player(self, player: str) -> None:
         pos = await self.get_player_pos(player)
         if not pos:
@@ -773,6 +928,17 @@ class WorldDirector:
                 f"execute at @e[tag={tag},limit=1] run particle minecraft:happy_villager ~ ~1.5 ~ 0.6 0.6 0.6 0.1 15 force"
             )
             self.role_last_health[npc_id] = 120.0
+            self.active_roles[npc_id] = ActiveRoleNpc(
+                npc_id=npc_id,
+                display_name=cfg["display_name"],
+                tag=tag,
+                spawned_at=time.time(),
+                depart_at=0.0,
+                x=tx,
+                y=ty,
+                z=tz,
+                permanent=True,
+            )
 
         await self.memory.set_kv("trader_hub", {"x": px, "y": py, "z": pz, "dim": dim})
         await self.rcon.system_notice(
@@ -796,6 +962,11 @@ class WorldDirector:
                 cfg["icon"],
             )
             return
+
+        # Extend visiting NPC's stay by 5 minutes whenever a player chats with them!
+        active_role = self.active_roles.get(npc_id)
+        if active_role and not active_role.permanent:
+            active_role.depart_at = max(active_role.depart_at, time.time() + 300.0)
 
         history = await self.memory.get_recent_turns(npc_id, player, limit=6)
         memories = await self.memory.get_memories(npc_id, player, limit=5)
@@ -917,11 +1088,11 @@ class WorldDirector:
 
     async def _send_help(self, player: str) -> None:
         lines = [
-            "=== Valoria Living World AI NPCs (Natural Chat) ===",
+            "=== Valoria Living World AI NPCs (100% Natural World) ===",
             "• Call Guardian God from ANYWHERE: `@god <your request>` or `@aetherion ...`",
             "• Speak naturally to nearby NPCs (within 18 blocks, no commands needed!): `@barnaby`, `@orin`, `@lyra`, `@aldric`, `@garrett`, `@kaelen`...",
-            "• Just say what you want naturally: 'buy a saddle', 'take the 3 iron', 'I slew Riven!', 'who died the most?'",
-            "• Admin setup helpers: `!npc spawn_traders` | `!npc spawn_roaming [name]` | `!rep`",
+            "• Traveling Guild NPCs (Barnaby, Orin, Lyra, Aldric) visit naturally by day/night & after realm events!",
+            "• Just talk naturally: 'sell me a saddle', 'take the 3 iron', 'I slew Riven!', 'who died the most?'",
         ]
         for line in lines:
             await self.rcon.system_notice(player, line, "aqua")
@@ -950,8 +1121,12 @@ class WorldDirector:
                     self.guards_despawn_at = 0.0
 
                 if not self.online_players:
+                    self.first_player_seen_at = 0.0
                     await asyncio.sleep(6.0)
                     continue
+
+                if self.first_player_seen_at == 0.0:
+                    self.first_player_seen_at = now
 
                 # Refresh online player coordinates
                 for p in list(self.online_players):
@@ -1021,12 +1196,30 @@ class WorldDirector:
                         await self.rcon.command(f"kill @e[tag={active.tag}]")
                         self.active_roaming.pop(npc_id, None)
 
-                # 2. Monitor Special Guild NPCs for player assaults -> Retaliation + Reputation penalty!
+                # 2. Monitor Special Guild NPCs (natural departure + assault retaliation!)
                 for npc_id, cfg in self.role_cfgs.items():
                     tag = f"mc1_role_{npc_id}"
                     epos = await self.get_entity_pos(tag)
+                    active_role = self.active_roles.get(npc_id)
                     if not epos:
+                        if active_role:
+                            self.active_roles.pop(npc_id, None)
                         continue
+                    if active_role:
+                        active_role.x, active_role.y, active_role.z = epos
+                        _, nd_check = self._nearest_overworld_player(epos)
+                        if not active_role.permanent and now >= active_role.depart_at:
+                            if nd_check <= 6.0:
+                                active_role.depart_at = now + 90.0
+                            else:
+                                dep_line = cfg.get("departure_line", f"{cfg['display_name']} departs for distant lands.")
+                                await self.rcon.npc_say("@a", cfg["display_name"], cfg["title"], cfg["chat_color"], dep_line, cfg["icon"])
+                                await self.rcon.command(f"tp @e[tag={tag}] 0 -200 0")
+                                await self.rcon.command(f"kill @e[tag={tag}]")
+                                self.active_roles.pop(npc_id, None)
+                                log.info("Visiting Guild NPC %s departed gracefully.", npc_id)
+                                continue
+
                     nearest_player, nearest_dist = self._nearest_overworld_player(epos)
                     if not nearest_player or nearest_dist > 14.0:
                         continue
@@ -1054,7 +1247,10 @@ class WorldDirector:
                     else:
                         self.role_last_health[npc_id] = hp
 
-                # 3. Spawn new Roaming NPC periodically when under active cap
+                # 3. Natural visiting schedule for Special Guild NPCs (zero commands needed!)
+                await self._maybe_spawn_natural_role_npc(now)
+
+                # 4. Spawn new Roaming NPC periodically when under active cap
                 if (
                     len(self.active_roaming) < self.settings.roaming_max_active
                     and (now - self.last_roaming_spawn) >= self.settings.roaming_spawn_interval_sec

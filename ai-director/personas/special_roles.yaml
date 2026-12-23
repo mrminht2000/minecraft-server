@@ -11,6 +11,10 @@ npcs:
     icon: "⚖"
     profession: "minecraft:librarian"
     offset: [4, 0, 2]
+    preferred_time: "day"
+    visit_weight: 35
+    arrival_line: "Ho there, travelers! Barnaby's caravan has stopped nearby — come browse fine wares or try your luck haggling before I move on!"
+    departure_line: "Time to pack the wagon and chase new markets! Until our roads cross again, friends!"
     triggers: ["@barnaby", "barnaby", "merchant"]
     fallback_speech: "Ah, a fine customer! Right-click me to browse, or simply tell me what you'd like to buy — silver tongues earn sweet bargains!"
     trades:
@@ -42,6 +46,10 @@ npcs:
     icon: "⚒"
     profession: "minecraft:weaponsmith"
     offset: [-4, 0, 2]
+    preferred_time: "day"
+    visit_weight: 30
+    arrival_line: "Hmph! Smells like good iron and fresh battles around here. Orin Ironforge is resting nearby — bring your bandit bounties or inspect my steel!"
+    departure_line: "The anvil calls me back down the road. Keep your edges sharp, warriors!"
     triggers: ["@orin", "orin", "blacksmith"]
     fallback_speech: "Hmph! Good steel takes fire and grit. Tell me if you've felled any bandits for your bounty, or ask what you need from my forge!"
     trades:
@@ -70,6 +78,10 @@ npcs:
     icon: "⚗"
     profession: "minecraft:cleric"
     offset: [0, 0, -4]
+    preferred_time: "night"
+    visit_weight: 28
+    arrival_line: "The twilight stars have guided Lyra Starweaver near your camp. Seek me out beneath the moon should you need elixirs or arcane herbs."
+    departure_line: "Dawn's mist beckons me back to the deep glade. May the stars guard thy slumber."
     triggers: ["@lyra", "lyra", "alchemist"]
     fallback_speech: "The constellations whisper softly tonight... Simply tell me which elixirs or brewing herbs you seek, or right-click to view my shelves."
     trades:
@@ -96,6 +108,10 @@ npcs:
     icon: "📜"
     profession: "minecraft:cartographer"
     offset: [0, 0, 5]
+    preferred_time: "any"
+    visit_weight: 22
+    arrival_line: "Well met, heroes of Valoria! Aldric the Chronicler has arrived nearby to ink your latest deeds and offer maps of uncharted lands."
+    departure_line: "My quill is full for today! I depart to archive these tales — fare thee well!"
     triggers: ["@aldric", "aldric", "chronicler"]
     fallback_speech: "Every triumph — and every comical fall — is inked in Aldric's ledger. Ask me of Valoria's chronicle, or request maps and rare shells."
     trades:

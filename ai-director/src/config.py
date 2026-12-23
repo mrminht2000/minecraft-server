@@ -76,6 +76,13 @@ class Settings:
     roaming_despawn_idle_sec: int = _env_int("AI_ROAMING_DESPAWN_IDLE_SEC", 1200)
     roaming_min_dist: int = _env_int("AI_ROAMING_MIN_DIST", 45)
     roaming_max_dist: int = _env_int("AI_ROAMING_MAX_DIST", 80)
+    # Natural visiting schedule for the 4 Special Role NPCs (no commands needed!)
+    special_max_active: int = _env_int("AI_SPECIAL_MAX_ACTIVE", 2)
+    special_visit_interval_sec: int = _env_int("AI_SPECIAL_VISIT_INTERVAL_SEC", 1080)
+    special_stay_sec: int = _env_int("AI_SPECIAL_STAY_SEC", 1200)
+    special_first_visit_delay_sec: int = _env_int("AI_SPECIAL_FIRST_VISIT_DELAY_SEC", 150)
+    special_min_dist: int = _env_int("AI_SPECIAL_MIN_DIST", 22)
+    special_max_dist: int = _env_int("AI_SPECIAL_MAX_DIST", 42)
     nearby_chat_radius: float = _env_float("AI_NEARBY_CHAT_RADIUS", 18.0)
 
 
