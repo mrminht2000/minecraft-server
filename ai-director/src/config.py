@@ -57,6 +57,13 @@ class Settings:
     rcon_port: int = _env_int("RCON_PORT", 25575)
     rcon_password: str = os.environ.get("RCON_PASSWORD", "")
     mc_log_path: Path = Path(os.environ.get("MC_LOG_PATH", "/mc-data/logs/latest.log"))
+    mc_data_dir: Path = Path(os.environ.get("MC_DATA_DIR", "/mc-data"))
+    whitelist_users: tuple[str, ...] = tuple(
+        u.strip() for u in os.environ.get("WHITELIST_USERS", "").split(",") if u.strip()
+    )
+    ops_users: tuple[str, ...] = tuple(
+        u.strip() for u in os.environ.get("OPS_USERS", "").split(",") if u.strip()
+    )
 
     # 9Router-Style Dual-Combo Failover Routing:
     #   - chat_combo:      Fast low-latency models for real-time in-game NPC dialogue (~1-2s)

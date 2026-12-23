@@ -90,12 +90,14 @@ services:
       CFG_VELOCITY_SECRET: "${VELOCITY_SECRET}"
 
       # --- Offline Mode + Anti-Scanner + Whitelist Security ---
+      # NOTE: `ai-director` syncs `WHITELIST_USERS` & `OPS_USERS` using exact Offline v3 UUIDs
+      # so `mc-image-helper` won't write mismatched Mojang Online v4 UUIDs in Offline Mode!
       ONLINE_MODE: "FALSE"
       ENFORCE_SECURE_PROFILE: "FALSE"
       ENABLE_WHITELIST: "TRUE"
       ENFORCE_WHITELIST: "TRUE"
-      WHITELIST: "${WHITELIST_USERS:-}"
-      OPS: "${OPS_USERS:-}"
+      EXISTING_WHITELIST_FILE: "SKIP"
+      EXISTING_OPS_FILE: "SKIP"
       ENABLE_QUERY: "FALSE"
       HIDE_ONLINE_PLAYERS: "TRUE"
       ENABLE_STATUS: "TRUE"
@@ -199,6 +201,9 @@ services:
       RCON_PORT: "25575"
       RCON_PASSWORD: "${RCON_PASSWORD}"
       MC_LOG_PATH: "/mc-data/logs/latest.log"
+      MC_DATA_DIR: "/mc-data"
+      WHITELIST_USERS: "${WHITELIST_USERS:-}"
+      OPS_USERS: "${OPS_USERS:-}"
       AI_DB_PATH: "/data/ai-director/memory.db"
       # 9Router-Style Dual-Combo Failover Router (Fast Chat Combo + Best-Reasoning Harness Combo)
       LLM_CHAT_COMBO: "${LLM_CHAT_COMBO:-qwen4,9router_chat,gemini,openai,claude}"
@@ -245,7 +250,7 @@ services:
       AI_SPECIAL_STAY_SEC: "${AI_SPECIAL_STAY_SEC:-1200}"
       AI_GOD_IDLE_TIMEOUT_SEC: "${AI_GOD_IDLE_TIMEOUT_SEC:-120}"
     volumes:
-      - mc-data:/mc-data:ro
+      - mc-data:/mc-data
       - ai-director-data:/data/ai-director
     networks:
       - mc-net

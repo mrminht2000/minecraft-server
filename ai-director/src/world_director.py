@@ -11,12 +11,14 @@ Key Gameplay Rules:
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import logging
 import math
 import random
 import re
 import time
+import uuid
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -178,8 +180,55 @@ class WorldDirector:
     def stop(self) -> None:
         self._stop.set()
 
+    async def sync_offline_whitelist_and_ops(self) -> None:
+        """Sync WHITELIST_USERS & OPS_USERS using exact Minecraft Offline v3 UUIDs so
+        players behind Velocity offline-mode never fail whitelist with Mojang v4 UUIDs.
+        """
+        def _offline_uuid(name: str) -> str:
+            raw = bytearray(hashlib.md5(("OfflinePlayer:" + name).encode("utf-8")).digest())
+            raw[6] = (raw[6] & 0x0F) | 0x30
+            raw[8] = (raw[8] & 0x3F) | 0x80
+            return str(uuid.UUID(bytes=bytes(raw)))
+
+        data_dir = self.settings.mc_data_dir
+        if self.settings.whitelist_users:
+            wl_path = data_dir / "whitelist.json"
+            existing: dict[str, dict[str, str]] = {}
+            if wl_path.is_file():
+                try:
+                    for item in json.loads(wl_path.read_text(encoding="utf-8")):
+                        if isinstance(item, dict) and item.get("uuid") and item.get("name"):
+                            existing[str(item["uuid"])] = {"uuid": str(item["uuid"]), "name": str(item["name"])}
+                except Exception:  # noqa: BLE001
+                    pass
+            # Replace any online v4 UUID entries for listed users with exact offline v3 UUIDs
+            listed_lower = {u.lower() for u in self.settings.whitelist_users}
+            cleaned = {u: e for u, e in existing.items() if e["name"].lower() not in listed_lower}
+            for user in self.settings.whitelist_users:
+                uid = _offline_uuid(user)
+                cleaned[uid] = {"uuid": uid, "name": user}
+            try:
+                wl_path.write_text(json.dumps(list(cleaned.values()), indent=2) + "\n", encoding="utf-8")
+                await self.rcon.command("whitelist reload")
+                log.info("Synced Offline v3 UUID whitelist (%d entries): %s", len(cleaned), ", ".join(self.settings.whitelist_users))
+            except Exception as exc:  # noqa: BLE001
+                log.warning("Could not sync offline whitelist.json: %s", exc)
+
+        if self.settings.ops_users:
+            ops_path = data_dir / "ops.json"
+            ops_entries = [
+                {"uuid": _offline_uuid(u), "name": u, "level": 4, "bypassesPlayerLimit": False}
+                for u in self.settings.ops_users
+            ]
+            try:
+                ops_path.write_text(json.dumps(ops_entries, indent=2) + "\n", encoding="utf-8")
+                log.info("Synced Offline v3 UUID ops (%d entries): %s", len(ops_entries), ", ".join(self.settings.ops_users))
+            except Exception as exc:  # noqa: BLE001
+                log.warning("Could not sync offline ops.json: %s", exc)
+
     async def startup_cleanup(self) -> None:
-        """Clear any orphaned dynamic NPCs/minions/Fake Players left over from a previous lifecycle."""
+        """Sync offline whitelist/ops & clear any orphaned dynamic NPCs/Fake Players."""
+        await self.sync_offline_whitelist_and_ops()
         try:
             await self.rcon.command(f"player {self.god_cfg['mc_name']} kill")
             for nid, cfg in self.roaming_cfgs.items():
