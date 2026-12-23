@@ -8,6 +8,7 @@ command prefixes required (natural trading, toll payment, haggling, bounties).
 from __future__ import annotations
 
 import random
+import unicodedata
 from dataclasses import dataclass
 from typing import Any
 
@@ -27,8 +28,15 @@ class FallbackContext:
     death_leaderboard: list[tuple[str, int]] | None = None
 
 
+def _strip_vi(text: str) -> str:
+    nfd = unicodedata.normalize("NFD", text.lower())
+    stripped = "".join(ch for ch in nfd if unicodedata.category(ch) != "Mn")
+    return stripped.replace("đ", "d")
+
+
 def _has_any(text: str, keywords: tuple[str, ...]) -> bool:
-    return any(k in text for k in keywords)
+    plain = _strip_vi(text)
+    return any((k in text) or (_strip_vi(k) in plain) for k in keywords)
 
 
 def fallback_decide(ctx: FallbackContext, default_speech: str) -> NpcDecision:
