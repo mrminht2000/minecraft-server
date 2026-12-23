@@ -26,27 +26,21 @@ skinrestorer:EqgLiOFw
 ledger
 fabricproxy-lite
 
-# --- Building Blueprint & Technical Companions (Litematica / MiniHUD / Tweakeroo) ---
+# --- Building Blueprint & Technical Companions (Litematica / MiniHUD — Client Optional) ---
 servux
 carpet
 
-# --- Inventory, Storage & Crafting QoL (Shared Server + Client) ---
-easy-shulker-boxes
-travelersbackpack
+# --- Inventory & Crafting QoL (100% Client-Optional — Vanilla Clients Can Join!) ---
 inventory-sorting
 crafting-tweaks
-shulkerboxtooltip:KdyofmCJ
 jei
 
-# --- Building & Vanilla+ Survival QoL ---
-building-wands:wSIlP6bV
-trade-cycling
+# --- Vanilla+ Survival QoL (100% Server-Side — Zero Client Mods Needed!) ---
 universal-graves
 essential-commands:PGq3pHyP
 rightclickharvest
 quickleafdecay
 
-# --- Companion Features (Voice Chat, 3D Web Map & AI NPCs) ---
+# --- Companion Features (Client-Optional Voice Chat & 3D Web Map) ---
 simple-voice-chat
 bluemap
-easy-npc
