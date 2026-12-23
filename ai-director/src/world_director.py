@@ -40,7 +40,7 @@ from .combat_harness import (
 )
 from .config import Settings
 from .fallback_engine import FallbackContext, fallback_decide
-from .guardrails import GuardedActionExecutor, sanitize_player
+from .guardrails import GuardedActionExecutor, compass_direction, sanitize_player
 from .llm_brain import LLMBrain
 from .log_watcher import LogEvent
 from .loot_and_combat import (
@@ -808,41 +808,160 @@ class WorldDirector:
             self.god_active = False
             self.god_summoner = None
 
-    async def _build_situational_context(self, player: str) -> str:
-        """Situational awareness snapshot (compensates for no vision: held item, HP/food, time, nearby players)."""
-        now = time.time()
-        cached = self._sit_cache.get(player.lower())
-        if cached and (now - cached[0]) <= 5.0:
-            return cached[1]
-        p = sanitize_player(player)
-        parts: list[str] = []
+    async def _query_day_count(self) -> int:
         try:
-            pos = self.player_positions.get(p) or await self.get_player_pos(p)
+            resp = await self.rcon.command("time query day")
+            m = re.search(r"(\d+)", resp)
+            return int(m.group(1)) if m else 0
+        except Exception:  # noqa: BLE001
+            return 0
+
+    @staticmethod
+    def _format_mc_clock(daytime: int) -> tuple[str, str]:
+        """Convert Minecraft daytime tick (0..23999) into exact 24h clock + phase label."""
+        t = daytime % 24000
+        hour = ((t // 1000) + 6) % 24
+        minute = int(((t % 1000) * 60) / 1000)
+        clock = f"{hour:02d}:{minute:02d}"
+        if t < 1500:
+            phase = "Dawn"
+        elif t < 6000:
+            phase = "Morning"
+        elif t < 11500:
+            phase = "Afternoon"
+        elif t < 13000:
+            phase = "Dusk"
+        elif t < 22500:
+            phase = "Night"
+        else:
+            phase = "Pre-Dawn"
+        return clock, phase
+
+    async def _build_live_world_snapshot(self, player: str, *, include_god_cds: bool = False) -> tuple[str, dict[str, Any]]:
+        """Rich real-time game context: exact Day/Clock, player stats/coords, ALL other online players
+        with distance & compass direction, ALL active NPCs with locations, and optional God cooldowns.
+        """
+        p = sanitize_player(player)
+        now = time.time()
+        cache_key = f"{p.lower()}:{'god' if include_god_cds else 'npc'}"
+        cached = self._sit_cache.get(cache_key)
+        if cached and (now - cached[0]) <= 4.0 and isinstance(cached[1], tuple):
+            return cached[1]
+
+        parts: list[str] = []
+        snap: dict[str, Any] = {"other_players": [], "active_npcs": []}
+        try:
+            # Refresh online players & positions so location answers are always accurate!
+            await self.refresh_online_players()
+            pos = await self.get_player_pos(p)
+            snap["player_pos"] = pos
+            for op in list(self.online_players):
+                if op != p:
+                    await self.get_player_pos(op)
+
+            daytime = await self._query_daytime()
+            day_num = await self._query_day_count()
+            clock, phase = self._format_mc_clock(daytime)
+            snap["day"] = day_num
+            snap["clock"] = clock
+            snap["phase"] = phase
+            parts.append(f"WorldTime=Day {day_num}, {clock} ({phase}, tick {daytime})")
+
             if pos:
                 px, py, pz, dim = pos
                 dim_label = dim.split(":")[-1].replace("_", " ").title()
-                parts.append(f"Dim={dim_label} (Y={int(py)})")
-                near_others = [
-                    op for op, (ox, oy, oz, od) in self.player_positions.items()
-                    if op != p and od == dim and self._dist((px, py, pz), (ox, oy, oz)) <= 16.0
-                ]
-                if near_others:
-                    parts.append(f"Nearby companions/players: {', '.join(near_others)}")
+                zone = "Underground/Cave" if (dim == "minecraft:overworld" and py < 56) else "Surface"
+                parts.append(f"PlayerLoc={dim_label} {zone} (X={int(px)}, Y={int(py)}, Z={int(pz)})")
+
+                # Other online players with exact distance & compass bearing
+                other_strs: list[str] = []
+                for op in sorted(self.online_players):
+                    if op == p:
+                        continue
+                    opos = self.player_positions.get(op)
+                    if not opos:
+                        continue
+                    ox, oy, oz, odim = opos
+                    dist = int(round(self._dist((px, py, pz), (ox, oy, oz))))
+                    bearing = compass_direction(ox - px, oz - pz)
+                    snap["other_players"].append({
+                        "name": op, "x": ox, "y": oy, "z": oz, "dim": odim, "dist": dist, "bearing": bearing
+                    })
+                    if odim == dim:
+                        other_strs.append(f"{op} ({dist}m {bearing}, X={int(ox)} Y={int(oy)} Z={int(oz)})")
+                    else:
+                        odim_lbl = odim.split(":")[-1].replace("_", " ").title()
+                        other_strs.append(f"{op} (in {odim_lbl}, X={int(ox)} Y={int(oy)} Z={int(oz)})")
+                parts.append("OtherPlayers=" + (", ".join(other_strs) if other_strs else "None online"))
+
+                # Active NPCs (Roaming + Visiting Merchants) with exact distance & bearing
+                npc_strs: list[str] = []
+                for nid, act in list(self.active_roaming.items()):
+                    dist = int(round(self._dist((px, py, pz), (act.x, act.y, act.z))))
+                    bearing = compass_direction(act.x - px, act.z - pz)
+                    snap["active_npcs"].append({
+                        "id": nid, "name": act.display_name, "kind": "roaming",
+                        "x": act.x, "y": act.y, "z": act.z, "dim": act.dimension, "dist": dist, "bearing": bearing
+                    })
+                    if act.dimension == dim:
+                        npc_strs.append(f"{act.display_name} [{act.stance}] ({dist}m {bearing}, X={int(act.x)} Z={int(act.z)})")
+                for nid, ract in list(self.active_roles.items()):
+                    dist = int(round(self._dist((px, py, pz), (ract.x, ract.y, ract.z))))
+                    bearing = compass_direction(ract.x - px, ract.z - pz)
+                    snap["active_npcs"].append({
+                        "id": nid, "name": ract.display_name, "kind": "merchant",
+                        "x": ract.x, "y": ract.y, "z": ract.z, "dim": ract.dimension, "dist": dist, "bearing": bearing
+                    })
+                    if ract.dimension == dim:
+                        npc_strs.append(f"{ract.display_name} [Merchant] ({dist}m {bearing}, X={int(ract.x)} Z={int(ract.z)})")
+                if npc_strs:
+                    parts.append("ActiveNPCs=" + "; ".join(npc_strs[:6]))
+
             hp_raw = await self.rcon.command(f"data get entity {p} Health")
             m_hp = re.search(r":\s*([\d.]+)f", hp_raw)
             if m_hp:
-                parts.append(f"PlayerHP={float(m_hp.group(1)):.0f}/20")
+                parts.append(f"HP={float(m_hp.group(1)):.0f}/20")
+            food_raw = await self.rcon.command(f"data get entity {p} foodLevel")
+            m_fd = re.search(r":\s*(\d+)", food_raw)
+            if m_fd:
+                parts.append(f"Hunger={m_fd.group(1)}/20")
+            xp_raw = await self.rcon.command(f"data get entity {p} XpLevel")
+            m_xp = re.search(r":\s*(\d+)", xp_raw)
+            if m_xp:
+                parts.append(f"XpLv={m_xp.group(1)}")
             item_raw = await self.rcon.command(f"data get entity {p} SelectedItem.id")
             m_it = re.search(r'"(minecraft:[a-z0-9_]+)"', item_raw)
             if m_it:
                 parts.append(f"Holding={m_it.group(1).split(':')[-1].replace('_', ' ')}")
-            daytime = await self._query_daytime()
-            tod = "Night" if (12500 <= daytime <= 23200) else ("Dusk" if daytime >= 11500 else "Day")
-            parts.append(f"Time={tod}")
-        except Exception:  # noqa: BLE001
-            pass
+
+            if include_god_cds:
+                cd_labels: list[str] = []
+                for lbl, key, dlim in (
+                    ("Heal", f"god:heal:{p.lower()}", None),
+                    ("Supplies", f"god:item:{p.lower()}", None),
+                    ("Buff", f"god:buff:{p.lower()}", None),
+                    ("Dawn", "god:time", 2),
+                    ("Weather", "god:weather", 2),
+                    ("Locate", f"god:locate:{p.lower()}", None),
+                ):
+                    ok, wait = await self.memory.check_cooldown(key, daily_limit=dlim)
+                    if ok:
+                        cd_labels.append(f"{lbl}=READY")
+                    elif wait == -1:
+                        cd_labels.append(f"{lbl}=DAILY_CAP")
+                    else:
+                        cd_labels.append(f"{lbl}={wait // 60 + 1}m_cd")
+                parts.append("BlessingCooldowns=" + ", ".join(cd_labels))
+        except Exception as exc:  # noqa: BLE001
+            log.debug("_build_live_world_snapshot note: %s", exc)
+
         summary = " | ".join(parts) if parts else "Overworld"
-        self._sit_cache[player.lower()] = (now, summary)
+        result = (summary, snap)
+        self._sit_cache[cache_key] = (now, result)
+        return result
+
+    async def _build_situational_context(self, player: str, *, include_god_cds: bool = False) -> str:
+        summary, _ = await self._build_live_world_snapshot(player, include_god_cds=include_god_cds)
         return summary
 
     async def _build_human_memory_block(self, npc_id: str, player: str, message: str) -> str:
@@ -855,7 +974,7 @@ class WorldDirector:
 
         recalled = await self.memory.recall_memories(npc_id, player, query_text=message, limit=10)
         gossip = await self.memory.get_realm_gossip(player, exclude_npc_id=npc_id, limit=3)
-        sit = await self._build_situational_context(player)
+        sit = await self._build_situational_context(player, include_god_cds=(npc_id == "god_aetherion"))
         reps = await self.memory.get_all_reputations(player)
         quests = await self.memory.get_active_quests(player, npc_id=npc_id)
         imp_line = rel["impression_summary"] or "First impressions still forming."
@@ -942,6 +1061,7 @@ class WorldDirector:
         history = await self.memory.get_recent_turns("god_aetherion", player, limit=10)
         rep = await self.memory.get_reputation(player)
         events = await self.memory.get_recent_events(limit=4)
+        _, live_world = await self._build_live_world_snapshot(player, include_god_cds=True)
         mem_block = await self._build_human_memory_block("god_aetherion", player, message)
 
         user_ctx = (
@@ -963,12 +1083,13 @@ class WorldDirector:
                     message=message,
                     reputation=rep,
                     recent_events=events,
+                    live_world=live_world,
                 ),
                 self.god_cfg["fallback_speech"],
             ),
         )
 
-        result = await self.guardrails.execute_god_tool(player, decision.tool, decision.args)
+        result = await self.guardrails.execute_god_tool(player, decision.tool, decision.args, live_world=live_world)
         speech = decision.speech
         if decision.tool not in {"none", "", "dismiss"} and result.note:
             speech = f"{speech} ({result.note})"

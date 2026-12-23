@@ -8,6 +8,7 @@ command prefixes required (natural trading, toll payment, haggling, bounties).
 from __future__ import annotations
 
 import random
+import re
 import unicodedata
 from dataclasses import dataclass
 from typing import Any
@@ -37,6 +38,7 @@ class FallbackContext:
     mythic_offer_label: str = ""
     special_deal_id: str = ""
     special_deal_label: str = ""
+    live_world: dict[str, Any] | None = None
 
 
 def _strip_vi(text: str) -> str:
@@ -47,7 +49,19 @@ def _strip_vi(text: str) -> str:
 
 def _has_any(text: str, keywords: tuple[str, ...]) -> bool:
     plain = _strip_vi(text)
-    return any((k in text) or (_strip_vi(k) in plain) for k in keywords)
+    for k in keywords:
+        k_low = k.lower()
+        k_plain = _strip_vi(k)
+        # Use strict word boundaries for short tokens so e.g. "gỗ" ("go") NEVER matches "@god" or "good"!
+        if len(k_plain) <= 4 and k_plain.replace(" ", "").isalnum():
+            if re.search(rf"(?<![a-z0-9]){re.escape(k_low)}(?![a-z0-9])", text) or re.search(
+                rf"(?<![a-z0-9]){re.escape(k_plain)}(?![a-z0-9])", plain
+            ):
+                return True
+        else:
+            if (k_low in text) or (k_plain in plain):
+                return True
+    return False
 
 
 def fallback_decide(ctx: FallbackContext, default_speech: str) -> NpcDecision:
@@ -56,7 +70,7 @@ def fallback_decide(ctx: FallbackContext, default_speech: str) -> NpcDecision:
     npc = ctx.npc_id
 
     if npc == "god_aetherion":
-        return _god_fallback(ctx.player, msg)
+        return _god_fallback(ctx.player, msg, ctx.live_world)
     if npc in {"sera", "finn"}:
         return _companion_fallback(ctx, msg)
     if npc in {"garrett", "riven", "vexia", "kaelen", "rowan", "malakor", "ignis", "valkyr", "malrec", "vanguard", "duskshot", "acolyte", "morrigan"}:
@@ -77,12 +91,16 @@ def fallback_decide(ctx: FallbackContext, default_speech: str) -> NpcDecision:
 # =============================================================================
 # 1. NPC GOD: Seraph Aetherion Deterministic Script
 # =============================================================================
-def _god_fallback(player: str, msg: str) -> NpcDecision:
-    if _has_any(msg, ("farewell", "goodbye", "dismiss", "leave", "bye", "thanks aetherion", "thank you god", "tạm biệt", "lui đi", "biến đi", "cảm ơn thần")):
+def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = None) -> NpcDecision:
+    # Strip @god / @aetherion mention prefix before keyword checks
+    clean_msg = re.sub(r"@?(god|aetherion)\b", "", msg, flags=re.IGNORECASE).strip() or msg
+    lw = live_world or {}
+
+    if _has_any(clean_msg, ("farewell", "goodbye", "dismiss", "leave", "bye", "thanks aetherion", "thank you god", "tạm biệt", "lui đi", "biến đi", "cảm ơn thần")):
         return NpcDecision(
             speech=random.choice([
-                f"May starlight guide thy steps, {player}. Call upon me when Valoria hath need.",
-                f"I return to the high firmament. Walk with courage, traveler {player}.",
+                f"May starlight guard thy road, {player}.",
+                f"I ascend once more. Walk boldly, {player}.",
             ]),
             emotion="solemn",
             tool="dismiss",
@@ -91,11 +109,81 @@ def _god_fallback(player: str, msg: str) -> NpcDecision:
             memory_note="",
         )
 
-    if _has_any(msg, ("diamond", "kim cương", "netherite", "elytra", "totem", "beacon", "mending", "spawner", "creative", "/op", "give op")):
+    # Live Game Time / Day query (never confuse with set_time_day!)
+    if _has_any(clean_msg, ("what time", "current time", "mấy giờ", "may gio", "ngày mấy", "ngay may", "which day", "what day", "giờ trong game")):
+        clock = lw.get("clock", "unknown hour")
+        day = lw.get("day", 0)
+        phase = lw.get("phase", "Day")
+        return NpcDecision(
+            speech=f"It is Day {day}, {clock} ({phase}) across Valoria, {player}.",
+            emotion="solemn",
+            tool="none",
+            args={},
+            reputation_delta=0,
+            memory_note="",
+        )
+
+    # Where is another player / NPC / guide me?
+    other_players = lw.get("other_players") or []
+    active_npcs = lw.get("active_npcs") or []
+    for op in other_players:
+        if op["name"].lower() in clean_msg:
+            return NpcDecision(
+                speech=f"Look {op['bearing']}, {player} — {op['name']} walks {op['dist']} blocks away.",
+                emotion="friendly",
+                tool="guide_trail",
+                args={"target": op["name"]},
+                reputation_delta=0,
+                memory_note="",
+            )
+    for npc_info in active_npcs:
+        if npc_info["id"].lower() in clean_msg or npc_info["name"].split()[0].lower() in clean_msg:
+            return NpcDecision(
+                speech=f"{npc_info['name']} lingers {npc_info['dist']} blocks {npc_info['bearing']}. Follow my light!",
+                emotion="friendly",
+                tool="guide_trail",
+                args={"target": npc_info["id"]},
+                reputation_delta=0,
+                memory_note="",
+            )
+    if _has_any(clean_msg, ("where is everyone", "other player", "friends", "người chơi khác", "bạn tôi ở đâu", "ai online", "who is online")):
+        if other_players:
+            first = other_players[0]
+            return NpcDecision(
+                speech=f"{first['name']} stands {first['dist']} blocks {first['bearing']} (X={int(first['x'])}, Z={int(first['z'])}).",
+                emotion="friendly",
+                tool="guide_trail",
+                args={"target": first["name"]},
+                reputation_delta=0,
+                memory_note="",
+            )
+        return NpcDecision(
+            speech=f"Thou walkest Valoria alone at this hour, {player}.",
+            emotion="solemn",
+            tool="none",
+            args={},
+            reputation_delta=0,
+            memory_note="",
+        )
+    if _has_any(clean_msg, ("where am i", "my coord", "my position", "tọa độ", "toa do", "tôi đang ở đâu")):
+        ppos = lw.get("player_pos")
+        if ppos:
+            px, py, pz, pdim = ppos
+            dim_lbl = pdim.split(":")[-1].replace("_", " ").title()
+            return NpcDecision(
+                speech=f"Thou standest in {dim_lbl} at X={int(px)}, Y={int(py)}, Z={int(pz)}, {player}.",
+                emotion="solemn",
+                tool="none",
+                args={},
+                reputation_delta=0,
+                memory_note="",
+            )
+
+    if _has_any(clean_msg, ("diamond", "kim cương", "netherite", "elytra", "totem", "beacon", "mending", "spawner", "creative", "/op", "give op")):
         return NpcDecision(
             speech=random.choice([
-                f"The ancient pact forbids me from bestowing relics of great power, {player}. Forge thy own legend through trial!",
-                f"Such treasures must be won by mortal hand, {player}. I grant only humble provisions, light, and counsel.",
+                f"Valoria's pact forbids bestowing relics, {player} — win them by thy own hand!",
+                f"Such treasures must be earned, {player}; I grant only humble aid and counsel.",
             ]),
             emotion="warning",
             tool="none",
@@ -104,9 +192,9 @@ def _god_fallback(player: str, msg: str) -> NpcDecision:
             memory_note="",
         )
 
-    if _has_any(msg, ("rain", "storm", "weather", "clear sky", "thunder", "mưa", "bão", "tạnh", "quang mây")):
+    if _has_any(clean_msg, ("rain", "storm", "weather", "clear sky", "thunder", "mưa", "bão", "tạnh", "quang mây")):
         return NpcDecision(
-            speech=f"Thy plea is heard, {player}. Let the storm clouds part above Valoria!",
+            speech=f"Let the storm clouds part above Valoria, {player}!",
             emotion="solemn",
             tool="set_weather_clear",
             args={},
@@ -114,9 +202,9 @@ def _god_fallback(player: str, msg: str) -> NpcDecision:
             memory_note="",
         )
 
-    if _has_any(msg, ("dawn", "morning", "daytime", "set day", "too dark", "night", "trời tối", "trời sáng", "bình minh", "ban ngày")):
+    if _has_any(clean_msg, ("make day", "set day", "summon dawn", "skip night", "too dark", "cho trời sáng", "bình minh", "trời sáng đi")):
         return NpcDecision(
-            speech=f"Let shadow yield to golden dawn! Continue thy works beneath the sun, {player}.",
+            speech=f"Let shadow yield to golden dawn, {player}!",
             emotion="solemn",
             tool="set_time_day",
             args={},
@@ -124,9 +212,9 @@ def _god_fallback(player: str, msg: str) -> NpcDecision:
             memory_note="",
         )
 
-    if _has_any(msg, ("heal", "dying", "low health", "hungry", "starving", "save me", "hồi máu", "ít máu", "sắp chết", "đói quá", "cứu")):
+    if _has_any(clean_msg, ("heal", "dying", "low health", "hungry", "starving", "save me", "hồi máu", "ít máu", "sắp chết", "đói quá", "cứu")):
         return NpcDecision(
-            speech=f"Celestial grace mends thy wounds and restores thy vigor, {player}. Tread carefully ahead!",
+            speech=f"Celestial grace mends thy wounds, {player}. Tread carefully!",
             emotion="friendly",
             tool="heal_and_feed",
             args={},
@@ -134,9 +222,9 @@ def _god_fallback(player: str, msg: str) -> NpcDecision:
             memory_note="",
         )
 
-    if _has_any(msg, ("monsters", "mobs", "creeper", "zombie", "surrounded", "ward", "banish", "quái vây", "nhiều quái", "xua quái")):
+    if _has_any(clean_msg, ("monsters", "mobs", "creeper", "zombie", "surrounded", "ward", "banish", "quái vây", "nhiều quái", "xua quái")):
         return NpcDecision(
-            speech=f"By radiant ward, begone creatures of shadow! The ground around {player} is cleansed!",
+            speech=f"By radiant ward, begone creatures of shadow around {player}!",
             emotion="solemn",
             tool="clear_hostile_nearby",
             args={},
@@ -152,9 +240,9 @@ def _god_fallback(player: str, msg: str) -> NpcDecision:
         (("slow falling", "feather", "rơi chậm"), "slow_falling", "Grace of the Zephyr"),
     ]
     for keys, eff, label in buff_map:
-        if _has_any(msg, keys):
+        if _has_any(clean_msg, keys):
             return NpcDecision(
-                speech=f"I bestow the blessing of {label} upon thee, {player}. Use its fleeting moments wisely!",
+                speech=f"Receive the blessing of {label}, {player}!",
                 emotion="friendly",
                 tool="buff_minor",
                 args={"effect": eff, "duration": 120},
@@ -165,18 +253,18 @@ def _god_fallback(player: str, msg: str) -> NpcDecision:
     item_map = [
         (("bread", "food", "bánh mì", "đồ ăn"), "bread", 8, "loaves of bread"),
         (("beef", "steak", "meat", "thịt"), "cooked_beef", 6, "roasted rations"),
-        (("torch", "light", "đuốc"), "torch", 16, "torches"),
-        (("wood", "oak", "log", "gỗ"), "oak_log", 16, "oak timber"),
-        (("compass", "lost", "la bàn", "lạc đường"), "compass", 1, "wayfinder's compass"),
+        (("torch", "đuốc"), "torch", 16, "torches"),
+        (("wood", "oak", "timber", "gỗ"), "oak_log", 16, "oak timber"),
+        (("compass", "la bàn"), "compass", 1, "wayfinder's compass"),
         (("boat", "thuyền"), "oak_boat", 1, "oak skiff"),
         (("water bucket", "bucket", "xô nước"), "water_bucket", 1, "vessel of pure water"),
         (("spyglass", "ống nhòm"), "spyglass", 1, "far-seeing spyglass"),
         (("campfire", "lửa trại"), "campfire", 1, "hearthfire"),
     ]
     for keys, item, count, label in item_map:
-        if _has_any(msg, keys):
+        if _has_any(clean_msg, keys):
             return NpcDecision(
-                speech=f"Accept this humble provision of {label}, {player}, to sustain thee upon the road.",
+                speech=f"Accept these humble {label}, {player}, for the road ahead.",
                 emotion="friendly",
                 tool="grant_blessing",
                 args={"item": item, "count": count},
@@ -186,6 +274,10 @@ def _god_fallback(player: str, msg: str) -> NpcDecision:
 
     locate_map = [
         (("village", "làng"), "structure", "village_plains"),
+        (("stronghold", "end portal", "cổng end"), "structure", "stronghold"),
+        (("bastion", "pháo đài piglin"), "structure", "bastion_remnant"),
+        (("mansion", "biệt thự"), "structure", "mansion"),
+        (("outpost", "đồn cướp"), "structure", "pillager_outpost"),
         (("cherry", "anh đào"), "biome", "cherry_grove"),
         (("jungle", "rừng rậm"), "biome", "jungle"),
         (("desert", "sa mạc"), "biome", "desert"),
@@ -196,9 +288,9 @@ def _god_fallback(player: str, msg: str) -> NpcDecision:
         (("monument", "đền biển"), "structure", "monument"),
     ]
     for keys, kind, target in locate_map:
-        if _has_any(msg, keys):
+        if _has_any(clean_msg, keys):
             return NpcDecision(
-                speech=f"I cast my celestial gaze across the horizon for thee, {player}...",
+                speech=f"I cast my celestial gaze toward the horizon, {player}...",
                 emotion="solemn",
                 tool="locate_hint",
                 args={"kind": kind, "target": target},
@@ -206,27 +298,18 @@ def _god_fallback(player: str, msg: str) -> NpcDecision:
                 memory_note="",
             )
 
-    if _has_any(msg, ("litematica", "blueprint", "schematic", "bản vẽ")):
+    if _has_any(clean_msg, ("storage", "chest", "sort", "kho", "rương", "sắp xếp")):
         return NpcDecision(
-            speech="Press M to open Litematica's arcane tome and wield a humble Stick to select regions or load schematics. Pair it with MiniHUD (H+C) for perfect spheres and domes!",
+            speech="Type /sort or middle-click chests to tidy thy hoard cleanly, traveler.",
             emotion="friendly",
             tool="none",
             args={},
             reputation_delta=0,
             memory_note="",
         )
-    if _has_any(msg, ("storage", "chest", "shulker", "backpack", "kho", "rương")):
+    if _has_any(clean_msg, ("what can you do", "help", "powers", "giúp được gì", "làm được gì")):
         return NpcDecision(
-            speech="For swift storage in Valoria, right-click Shulker Boxes directly in thy pack with Easy Shulker Boxes, wear a Traveler's Backpack, and middle-click chests to sort them cleanly!",
-            emotion="friendly",
-            tool="none",
-            args={},
-            reputation_delta=0,
-            memory_note="",
-        )
-    if _has_any(msg, ("what can you do", "help", "powers", "giúp được gì", "làm được gì")):
-        return NpcDecision(
-            speech="I may part storms, summon dawn, mend thy wounds, grant brief wards, reveal distant lands, banish nearby monsters, bestow humble supplies, and counsel thee on Valoria's lore.",
+            speech="I can track friends & NPCs, cast guiding light to landmarks, heal, clear storms, summon dawn, and offer humble aid.",
             emotion="solemn",
             tool="none",
             args={},
@@ -236,9 +319,8 @@ def _god_fallback(player: str, msg: str) -> NpcDecision:
 
     return NpcDecision(
         speech=random.choice([
-            f"I hear thy call, {player}. Dost thou seek counsel, clear skies, a humble blessing, or sight of distant lands?",
-            f"Peace unto thee, {player}. Speak thy question plainly, and within Valoria's balance I shall aid thee.",
-            f"The wilds stir with brigands and ancient secrets, {player}. Ask what thou wilt of survival or this realm's artifacts.",
+            f"Speak thy need plainly, {player} — counsel, guidance, or a humble blessing?",
+            f"Peace unto thee, {player}. Ask of time, friends, landmarks, or survival.",
         ]),
         emotion="solemn",
         tool="none",

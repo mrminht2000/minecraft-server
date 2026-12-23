@@ -6,7 +6,9 @@ against immutable whitelists, max quantities, cooldowns, and daily caps.
 
 from __future__ import annotations
 
+import asyncio
 import logging
+import math
 import re
 from dataclasses import dataclass
 from typing import Any
@@ -38,21 +40,44 @@ GOD_BUFF_WHITELIST: dict[str, int] = {
     "minecraft:slow_falling": 90,
 }
 
-# Allowed biomes/structures for directional hints (no teleport!)
+# Allowed biomes/structures for directional hints & guiding light (no teleport!)
 GOD_LOCATE_WHITELIST: set[str] = {
     "biome:minecraft:cherry_grove",
     "biome:minecraft:plains",
     "biome:minecraft:jungle",
     "biome:minecraft:desert",
+    "biome:minecraft:swamp",
+    "biome:minecraft:taiga",
+    "biome:minecraft:badlands",
     "biome:minecraft:pale_garden",
     "biome:minecraft:mushroom_fields",
     "biome:minecraft:deep_dark",
     "structure:minecraft:village_plains",
+    "structure:minecraft:village_desert",
+    "structure:minecraft:village_taiga",
+    "structure:minecraft:village_savanna",
+    "structure:minecraft:village_snowy",
     "structure:minecraft:ancient_city",
     "structure:minecraft:trial_chambers",
+    "structure:minecraft:stronghold",
     "structure:minecraft:fortress",
+    "structure:minecraft:bastion_remnant",
     "structure:minecraft:monument",
+    "structure:minecraft:mansion",
+    "structure:minecraft:pillager_outpost",
+    "structure:minecraft:ruined_portal",
+    "structure:minecraft:shipwreck",
 }
+
+
+def compass_direction(dx: float, dz: float) -> str:
+    """Convert Minecraft (dx, dz) vector into an 8-way compass bearing (-Z = North, +X = East)."""
+    if abs(dx) < 1.0 and abs(dz) < 1.0:
+        return "right beside you"
+    # Angle clockwise from North (-Z)
+    ang = (math.degrees(math.atan2(dx, -dz)) + 360.0) % 360.0
+    dirs = ["North", "Northeast", "East", "Southeast", "South", "Southwest", "West", "Northwest"]
+    return dirs[int((ang + 22.5) // 45.0) % 8]
 
 # Safe player name pattern to prevent command injection
 SAFE_PLAYER_RE = re.compile(r"^[A-Za-z0-9_]{2,20}$")
@@ -77,7 +102,52 @@ class GuardedActionExecutor:
         self.rcon = rcon
         self.memory = memory
 
-    async def execute_god_tool(self, player: str, tool: str, args: dict[str, Any]) -> GuardedResult:
+    async def cast_guiding_trail(
+        self,
+        player: str,
+        origin: tuple[float, float, float],
+        target_xz: tuple[float, float],
+        dim: str,
+    ) -> None:
+        """Spawn a radiant celestial particle path pointing from the player toward a target!"""
+        px, py, pz = origin
+        tx, tz = target_xz
+        dx, dz = tx - px, tz - pz
+        dist = math.hypot(dx, dz)
+        if dist < 2.0:
+            return
+        ux, uz = dx / dist, dz / dist
+        max_len = min(22.0, dist)
+        try:
+            await self.rcon.command(
+                f"execute in {dim} run playsound minecraft:block.amethyst_block.chime master {player} {px:.1f} {py:.1f} {pz:.1f} 0.9 1.3"
+            )
+            # Draw 10 shimmering steps of end_rod + glow along the vector
+            for step in range(2, int(max_len) + 1, 2):
+                sx = px + ux * step
+                sz = pz + uz * step
+                sy = py + 1.2 + (step * 0.06)
+                await self.rcon.command(
+                    f"execute in {dim} run particle minecraft:end_rod {sx:.1f} {sy:.1f} {sz:.1f} 0.12 0.12 0.12 0.01 4 force {player}"
+                )
+            # Beacon flare at the tip of the 22-block ray
+            tip_x = px + ux * max_len
+            tip_z = pz + uz * max_len
+            tip_y = py + 1.8 + (max_len * 0.06)
+            await self.rcon.command(
+                f"execute in {dim} run particle minecraft:glow {tip_x:.1f} {tip_y:.1f} {tip_z:.1f} 0.35 0.6 0.35 0.02 18 force {player}"
+            )
+        except Exception as exc:  # noqa: BLE001
+            log.debug("cast_guiding_trail note: %s", exc)
+
+    async def execute_god_tool(
+        self,
+        player: str,
+        tool: str,
+        args: dict[str, Any],
+        *,
+        live_world: dict[str, Any] | None = None,
+    ) -> GuardedResult:
         """Execute a strictly whitelisted Seraph Aetherion tool."""
         player = sanitize_player(player)
         tool = (tool or "none").strip().lower()
@@ -169,7 +239,7 @@ class GuardedActionExecutor:
             await self.memory.log_world_event("god_blessing", f"Seraph Aetherion granted {qty}x {item.split(':')[1]} to {player}.", player)
             return GuardedResult(True, f"Granted {qty}x {item.split(':')[1]} to {player}.")
 
-        # 7. Directional hint only (no teleport!)
+        # 7. Directional hint + celestial guiding trail (no teleport!)
         if tool == "locate_hint":
             kind = str(args.get("kind", "biome")).strip().lower()
             target = str(args.get("target", "")).strip().lower()
@@ -177,18 +247,65 @@ class GuardedActionExecutor:
                 target = f"minecraft:{target}"
             spec = f"{kind}:{target}"
             if spec not in GOD_LOCATE_WHITELIST:
-                return GuardedResult(False, "That destination lies beyond celestial sight.")
+                # Auto-try opposite kind if LLM swapped biome/structure
+                alt_kind = "structure" if kind == "biome" else "biome"
+                if f"{alt_kind}:{target}" in GOD_LOCATE_WHITELIST:
+                    kind = alt_kind
+                    spec = f"{kind}:{target}"
+                else:
+                    return GuardedResult(False, "That destination lies beyond celestial sight.")
             key = f"god:locate:{player.lower()}"
             ok, wait = await self.memory.check_cooldown(key)
             if not ok:
                 return GuardedResult(False, f"Celestial sight recharging ({wait // 60 + 1}m remaining).")
             resp = await self.rcon.command(f"execute at {player} run locate {kind} {target}")
-            await self.memory.set_cooldown(key, 900)
+            await self.memory.set_cooldown(key, 300)
             m = re.search(r"\((-?\d+),\s*~?(-?\d*),\s*(-?\d+)\)\s*\((\d+)\s*blocks", resp)
             if m:
-                dist = m.group(4)
-                return GuardedResult(True, f"Celestial sight senses {target.split(':')[1]} ~{dist} blocks away (near X≈{int(m.group(1)) // 100 * 100}, Z≈{int(m.group(3)) // 100 * 100}).")
-            return GuardedResult(False, "No such landmark could be sensed nearby.")
+                tx, tz, dist = int(m.group(1)), int(m.group(3)), m.group(4)
+                bearing = ""
+                if live_world and live_world.get("player_pos"):
+                    px, py, pz, dim = live_world["player_pos"]
+                    bearing = f" {compass_direction(tx - px, tz - pz)}"
+                    asyncio.create_task(self.cast_guiding_trail(player, (px, py, pz), (float(tx), float(tz)), dim))
+                label = target.split(":")[1].replace("_", " ")
+                return GuardedResult(True, f"{label} lies ~{dist} blocks{bearing} (X≈{tx}, Z≈{tz}) — follow the golden light!")
+            return GuardedResult(False, "No such landmark could be sensed in this dimension.")
+
+        # 7b. Celestial Guiding Trail toward another online player or active NPC (15s cooldown, no teleport!)
+        if tool == "guide_trail":
+            raw_target = str(args.get("target", "")).strip().lstrip("@").lower()
+            if not raw_target or not live_world or not live_world.get("player_pos"):
+                return GuardedResult(False, "")
+            px, py, pz, pdim = live_world["player_pos"]
+
+            # Search online players first, then active NPCs
+            found: dict[str, Any] | None = None
+            for op in live_world.get("other_players", []):
+                if raw_target == op["name"].lower() or raw_target in op["name"].lower():
+                    found = op
+                    break
+            if not found:
+                for npc in live_world.get("active_npcs", []):
+                    if (
+                        raw_target == npc["id"].lower()
+                        or raw_target in npc["name"].lower()
+                        or (raw_target in {"merchant", "trader", "shop"} and npc.get("kind") == "merchant")
+                    ):
+                        found = npc
+                        break
+            if not found:
+                return GuardedResult(False, f"No soul named '{raw_target}' walks the realm right now.")
+            if found["dim"] != pdim:
+                dim_lbl = found["dim"].split(":")[-1].replace("_", " ").title()
+                return GuardedResult(True, f"{found['name']} is currently in {dim_lbl} (X={int(found['x'])}, Y={int(found['y'])}, Z={int(found['z'])}).")
+            asyncio.create_task(
+                self.cast_guiding_trail(player, (px, py, pz), (float(found["x"]), float(found["z"])), pdim)
+            )
+            return GuardedResult(
+                True,
+                f"Guiding light cast {found['bearing']} toward {found['name']} ({found['dist']}m, X={int(found['x'])}, Y={int(found['y'])}, Z={int(found['z'])}).",
+            )
 
         # 8. Clear ordinary nearby monsters (30m cooldown, never touches bosses or NPCs!)
         if tool == "clear_hostile_nearby":
