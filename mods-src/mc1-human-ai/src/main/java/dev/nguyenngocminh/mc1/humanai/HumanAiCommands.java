@@ -275,6 +275,35 @@ public final class HumanAiCommands {
                                         )
                                 )
                         )
+                        .then(Commands.literal("godhover")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .then(Commands.argument("target", StringArgument.word())
+                                                .executes(ctx -> {
+                                                    String botName = StringArgument.getString(ctx, "player");
+                                                    String target = StringArgument.getString(ctx, "target");
+                                                    boolean ok = manager.bindGodHover(ctx.getSource().getServer(), botName, target);
+                                                    ctx.getSource().sendSuccess(
+                                                            () -> Component.literal(ok ? "God " + botName + " hovering around " + target : "Could not hover " + botName),
+                                                            false
+                                                    );
+                                                    return ok ? 1 : 0;
+                                                })
+                                        )
+                                )
+                        )
+                        .then(Commands.literal("ungod")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .executes(ctx -> {
+                                            String botName = StringArgument.getString(ctx, "player");
+                                            manager.unbindGodHover(botName);
+                                            ctx.getSource().sendSuccess(
+                                                    () -> Component.literal("Unbound god hover for " + botName),
+                                                    false
+                                            );
+                                            return 1;
+                                        })
+                                )
+                        )
                         .then(Commands.literal("list")
                                 .executes(ctx -> {
                                     Collection<HumanAiState> all = manager.listStates();

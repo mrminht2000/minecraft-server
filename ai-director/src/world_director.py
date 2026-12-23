@@ -307,6 +307,7 @@ class WorldDirector:
         await self.sync_offline_whitelist_and_ops()
         await self._setup_npc_visual_teams()
         try:
+            await self.rcon.command(f"humanai ungod {self.god_cfg['mc_name']}")
             await self.rcon.command(f"player {self.god_cfg['mc_name']} kill")
             for nid, cfg in self.roaming_cfgs.items():
                 mc_name = str(cfg.get("mc_name", nid.capitalize()))
@@ -880,7 +881,8 @@ class WorldDirector:
         if not pos:
             return
         x, y, z, dim = pos
-        gx, gy, gz = x + 1.8, y + 0.8, z + 1.8
+        # Spawn directly in open air above the player's own standing column (never inside walls or underground!)
+        gx, gy, gz = x, y + 1.65, z
         mc_name = self.god_cfg["mc_name"]
 
         if not self.god_active:
@@ -889,11 +891,11 @@ class WorldDirector:
             await self.rcon.command(
                 f"player {mc_name} spawn at {gx:.1f} {gy:.1f} {gz:.1f} facing 0 0 in {dim} in creative"
             )
-            await asyncio.sleep(0.5)
+            await asyncio.sleep(0.35)
             await self._apply_fake_player_skin(mc_name, god_skin)
             await self.rcon.command(f"team join mc1_god {mc_name}")
             await self.rcon.command(f"effect give {mc_name} minecraft:glowing 300 0 true")
-            await self.rcon.command(f"effect give {mc_name} minecraft:levitation 2 0 true")
+            await self.rcon.command(f"humanai godhover {mc_name} {player}")
             await self.rcon.command(
                 f"execute in {dim} run particle minecraft:end_rod {gx:.1f} {gy:.1f} {gz:.1f} 1.2 1.2 1.2 0.05 45 force"
             )
@@ -901,11 +903,13 @@ class WorldDirector:
                 f"execute in {dim} run playsound minecraft:block.beacon.activate master @a[distance=..40] {gx:.1f} {gy:.1f} {gz:.1f} 0.8 1.2"
             )
             self.god_active = True
-            log.info("Summoned Seraph Aetherion near %s at %.1f %.1f %.1f (%s)", player, gx, gy, gz, dim)
+            log.info("Summoned Seraph Aetherion hovering near %s at %.1f %.1f %.1f (%s)", player, gx, gy, gz, dim)
         else:
-            await self.rcon.command(f"execute in {dim} run tp {mc_name} {gx:.1f} {gy:.1f} {gz:.1f}")
+            if self.god_dimension != dim:
+                await self.rcon.command(f"execute in {dim} run tp {mc_name} {gx:.1f} {gy:.1f} {gz:.1f}")
+            await self.rcon.command(f"effect give {mc_name} minecraft:glowing 300 0 true")
+            await self.rcon.command(f"humanai godhover {mc_name} {player}")
 
-        await self.rcon.command(f"player {mc_name} look at {x:.1f} {y + 1.6:.1f} {z:.1f}")
         self.god_last_active = time.time()
         self.god_summoner = player
         self.god_dimension = dim
@@ -915,6 +919,7 @@ class WorldDirector:
             return
         mc_name = self.god_cfg["mc_name"]
         try:
+            await self.rcon.command(f"humanai ungod {mc_name}")
             await self.rcon.command(
                 f"execute at {mc_name} run particle minecraft:end_rod ~ ~1 ~ 1.0 1.0 1.0 0.08 40 force"
             )

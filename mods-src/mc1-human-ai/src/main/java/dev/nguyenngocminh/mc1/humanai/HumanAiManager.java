@@ -74,8 +74,27 @@ public final class HumanAiManager {
         }
     }
 
+    private static final class TrackedGodHover {
+        final String botName;
+        UUID summonerUuid;
+        String summonerName;
+        double orbitAngle;
+        double anchorX;
+        double anchorY;
+        double anchorZ;
+        boolean hasAnchor;
+
+        TrackedGodHover(String botName, UUID summonerUuid, String summonerName, double orbitAngle) {
+            this.botName = botName;
+            this.summonerUuid = summonerUuid;
+            this.summonerName = summonerName;
+            this.orbitAngle = orbitAngle;
+        }
+    }
+
     private final Map<String, HumanAiState> active = new ConcurrentHashMap<>();
     private final Map<String, TrackedBubble> bubbles = new ConcurrentHashMap<>();
+    private final Map<String, TrackedGodHover> godHovers = new ConcurrentHashMap<>();
     private final Map<String, String> merchantBindings = new ConcurrentHashMap<>();
     private final Map<String, UUID> merchantMobThreats = new ConcurrentHashMap<>();
     private final Map<String, Long> merchantLastPlayerHitTick = new ConcurrentHashMap<>();
@@ -98,6 +117,232 @@ public final class HumanAiManager {
         merchantLastPlayerHitTick.remove(key);
         merchantWalkTarget.remove(key);
         merchantWalkTicks.remove(key);
+    }
+
+    public boolean bindGodHover(MinecraftServer server, String botName, String summonerName) {
+        if (botName == null || botName.isBlank()) return false;
+        ServerPlayer bot = findOnlinePlayer(server, botName);
+        if (bot == null || bot.isRemoved()) return false;
+        ServerPlayer summoner = findOnlinePlayer(server, summonerName);
+        String key = bot.getScoreboardName().toLowerCase(Locale.ROOT);
+
+        bot.setNoGravity(true);
+        bot.getAbilities().mayfly = true;
+        bot.getAbilities().flying = true;
+        bot.getAbilities().invulnerable = true;
+        bot.onUpdateAbilities();
+        bot.fallDistance = 0.0f;
+        bot.setDeltaMovement(Vec3.ZERO);
+        if (bot instanceof ServerPlayerInterface spi) {
+            spi.getActionPack().stopAll();
+        }
+
+        double initialAngle = (summoner != null)
+                ? (Math.toRadians(summoner.getYRot()) + Math.PI / 2.0)
+                : 0.0;
+        TrackedGodHover gh = godHovers.get(key);
+        if (gh == null) {
+            gh = new TrackedGodHover(
+                    bot.getScoreboardName(),
+                    summoner != null ? summoner.getUUID() : null,
+                    summoner != null ? summoner.getScoreboardName() : summonerName,
+                    initialAngle
+            );
+            gh.anchorX = bot.getX();
+            gh.anchorY = bot.getY();
+            gh.anchorZ = bot.getZ();
+            gh.hasAnchor = true;
+            godHovers.put(key, gh);
+        } else {
+            gh.summonerUuid = summoner != null ? summoner.getUUID() : gh.summonerUuid;
+            if (summoner != null) {
+                gh.summonerName = summoner.getScoreboardName();
+            } else if (summonerName != null && !summonerName.isBlank()) {
+                gh.summonerName = summonerName;
+            }
+            gh.anchorX = bot.getX();
+            gh.anchorY = bot.getY();
+            gh.anchorZ = bot.getZ();
+            gh.hasAnchor = true;
+        }
+        LOGGER.info("[MC1-HUMAN-AI] GOD_HOVER {} orbiting {}", bot.getScoreboardName(), gh.summonerName);
+        return true;
+    }
+
+    public void unbindGodHover(String botName) {
+        if (botName == null) return;
+        godHovers.remove(botName.toLowerCase(Locale.ROOT));
+    }
+
+    private static boolean isHoverSpaceClear(ServerLevel level, double x, double y, double z) {
+        BlockPos feet = BlockPos.containing(x, y, z);
+        BlockPos body = BlockPos.containing(x, y + 1.0, z);
+        BlockPos head = BlockPos.containing(x, y + 1.75, z);
+        return level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
+                && level.getBlockState(body).getCollisionShape(level, body).isEmpty()
+                && level.getBlockState(head).getCollisionShape(level, head).isEmpty();
+    }
+
+    private static Vec3 pickSafeHoverGoal(ServerLevel level, ServerPlayer target, double orbitAngle, double bob) {
+        double tx = target.getX();
+        double ty = target.getY();
+        double tz = target.getZ();
+
+        // Preferred heights (hovering gracefully above eye level outdoors; lower smoothly indoors)
+        double[] radii = {2.5, 2.0};
+        double[] angleOffsets = {0.0, Math.PI * 0.5, -Math.PI * 0.5, Math.PI};
+        double[] heightOffsets = {1.65 + bob, 1.05 + bob * 0.6, 0.45 + bob * 0.35};
+
+        for (double r : radii) {
+            for (double h : heightOffsets) {
+                double cx = tx + Math.cos(orbitAngle) * r;
+                double cy = ty + h;
+                double cz = tz + Math.sin(orbitAngle) * r;
+                if (isHoverSpaceClear(level, cx, cy, cz)) {
+                    return new Vec3(cx, cy, cz);
+                }
+            }
+        }
+        for (double aOff : angleOffsets) {
+            if (aOff == 0.0) continue;
+            double a = orbitAngle + aOff;
+            for (double h : heightOffsets) {
+                double cx = tx + Math.cos(a) * 2.1;
+                double cy = ty + h;
+                double cz = tz + Math.sin(a) * 2.1;
+                if (isHoverSpaceClear(level, cx, cy, cz)) {
+                    return new Vec3(cx, cy, cz);
+                }
+            }
+        }
+        // Fallback right above/at player's open standing column (never inside ground or walls!)
+        if (isHoverSpaceClear(level, tx, ty + 1.2, tz)) {
+            return new Vec3(tx, ty + 1.2, tz);
+        }
+        return new Vec3(tx, ty + 0.35, tz);
+    }
+
+    private void tickGodHover(MinecraftServer server) {
+        if (godHovers.isEmpty()) {
+            return;
+        }
+        for (String key : new ArrayList<>(godHovers.keySet())) {
+            TrackedGodHover gh = godHovers.get(key);
+            if (gh == null) continue;
+            ServerPlayer bot = findOnlinePlayer(server, gh.botName);
+            if (bot == null || bot.isRemoved() || !bot.isAlive()) {
+                godHovers.remove(key);
+                continue;
+            }
+
+            // Lock weightless creative flight every single tick so God NEVER sinks or falls to the ground!
+            bot.setNoGravity(true);
+            if (!bot.getAbilities().flying || !bot.getAbilities().mayfly || !bot.getAbilities().invulnerable) {
+                bot.getAbilities().mayfly = true;
+                bot.getAbilities().flying = true;
+                bot.getAbilities().invulnerable = true;
+                bot.onUpdateAbilities();
+            }
+            bot.fallDistance = 0.0f;
+            bot.setDeltaMovement(Vec3.ZERO);
+            if (bot instanceof ServerPlayerInterface spi) {
+                spi.getActionPack().stopAll();
+            }
+
+            ServerLevel botLevel = bot.level();
+            ServerPlayer target = null;
+            if (gh.summonerUuid != null) {
+                for (ServerPlayer p : botLevel.players()) {
+                    if (p.getUUID().equals(gh.summonerUuid) && p.isAlive() && !p.isRemoved()) {
+                        target = p;
+                        break;
+                    }
+                }
+            }
+            if (target == null && gh.summonerName != null) {
+                ServerPlayer byName = findOnlinePlayer(server, gh.summonerName);
+                if (byName != null && byName.isAlive() && !byName.isRemoved() && byName.level() == botLevel) {
+                    target = byName;
+                    gh.summonerUuid = byName.getUUID();
+                }
+            }
+            if (target == null) {
+                // Fallback to nearest real player in the same dimension within 48 blocks
+                double bestSq = 48.0 * 48.0;
+                for (ServerPlayer p : botLevel.players()) {
+                    if (p == bot || isFakeOrManagedPlayer(p) || p.isSpectator() || !p.isAlive()) continue;
+                    double dSq = bot.distanceToSqr(p);
+                    if (dSq < bestSq) {
+                        bestSq = dSq;
+                        target = p;
+                    }
+                }
+            }
+
+            double bob = 0.26 * Math.sin(serverTick * 0.085);
+            if (target != null) {
+                gh.orbitAngle += 0.014;
+                if (gh.orbitAngle > Math.PI * 2.0) {
+                    gh.orbitAngle -= Math.PI * 2.0;
+                }
+                Vec3 goal = pickSafeHoverGoal(botLevel, target, gh.orbitAngle, bob);
+                double curX = gh.hasAnchor ? gh.anchorX : bot.getX();
+                double curY = gh.hasAnchor ? gh.anchorY : bot.getY();
+                double curZ = gh.hasAnchor ? gh.anchorZ : bot.getZ();
+                double distSq = (goal.x - curX) * (goal.x - curX)
+                        + (goal.y - curY) * (goal.y - curY)
+                        + (goal.z - curZ) * (goal.z - curZ);
+
+                double nx, ny, nz;
+                if (distSq > 256.0) {
+                    // Player moved very far (>16m): grace-blink beside them with starlight burst
+                    nx = goal.x;
+                    ny = goal.y;
+                    nz = goal.z;
+                    botLevel.sendParticles(ParticleTypes.END_ROD, nx, ny + 1.0, nz, 18, 0.45, 0.6, 0.45, 0.04);
+                } else {
+                    // Silky smooth 20 TPS aerial gliding
+                    double alpha = (distSq > 25.0) ? 0.16 : 0.10;
+                    nx = curX + (goal.x - curX) * alpha;
+                    ny = curY + (goal.y - curY) * alpha;
+                    nz = curZ + (goal.z - curZ) * alpha;
+                    if (!isHoverSpaceClear(botLevel, nx, ny, nz)) {
+                        // Slide cleanly around obstacles toward safe goal
+                        nx = curX + (goal.x - curX) * 0.30;
+                        ny = Math.max(ny, goal.y);
+                        nz = curZ + (goal.z - curZ) * 0.30;
+                        if (!isHoverSpaceClear(botLevel, nx, ny, nz)) {
+                            nx = goal.x;
+                            ny = goal.y;
+                            nz = goal.z;
+                        }
+                    }
+                }
+                gh.anchorX = nx;
+                gh.anchorY = ny;
+                gh.anchorZ = nz;
+                gh.hasAnchor = true;
+                bot.setPos(nx, ny, nz);
+                faceTarget(bot, target);
+            } else {
+                // Even if summoner left dimension or logged off, hover serenely in place (never fall!)
+                if (!gh.hasAnchor) {
+                    gh.anchorX = bot.getX();
+                    gh.anchorY = bot.getY();
+                    gh.anchorZ = bot.getZ();
+                    gh.hasAnchor = true;
+                }
+                bot.setPos(gh.anchorX, gh.anchorY + bob * 0.6, gh.anchorZ);
+            }
+
+            if ((serverTick % 4L) == 0L) {
+                botLevel.sendParticles(
+                        ParticleTypes.END_ROD,
+                        bot.getX(), bot.getY() + 0.12, bot.getZ(),
+                        2, 0.24, 0.08, 0.24, 0.01
+                );
+            }
+        }
     }
 
     public boolean walkMerchantTo(MinecraftServer server, String botName, String targetPlayerName) {
@@ -479,7 +724,7 @@ public final class HumanAiManager {
             return true;
         }
         String lower = player.getScoreboardName().toLowerCase(Locale.ROOT);
-        return active.containsKey(lower) || merchantBindings.containsKey(lower) || lower.equals("aetherion");
+        return active.containsKey(lower) || merchantBindings.containsKey(lower) || godHovers.containsKey(lower) || lower.equals("aetherion");
     }
 
     // =========================================================================
@@ -643,6 +888,7 @@ public final class HumanAiManager {
 
     public void tick(MinecraftServer server) {
         serverTick++;
+        tickGodHover(server);
         tickBubbles(server);
         tickTempBlocks();
         tickMerchantWalk(server);
