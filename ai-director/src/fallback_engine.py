@@ -32,6 +32,10 @@ class FallbackContext:
     nemesis_rank: int = 0
     active_quest_summary: str = ""
     known_facts: list[str] | None = None
+    mythic_offer_id: str = ""
+    mythic_offer_label: str = ""
+    special_deal_id: str = ""
+    special_deal_label: str = ""
 
 
 def _strip_vi(text: str) -> str:
@@ -575,6 +579,7 @@ def _match_natural_trade(npc: str, msg: str, vip_unlocked: bool) -> tuple[str, s
 
     catalog: dict[str, list[tuple[tuple[str, ...], str, str]]] = {
         "barnaby": [
+            (("totem", "bất tử"), "mythic_totem", "Totem of Undying"),
             (("heart", "sea"), "vip_heart" if vip_unlocked else "", "Heart of the Sea"),
             (("sniffer", "egg"), "vip_sniffer" if vip_unlocked else "", "Ancient Sniffer Egg"),
             (("name tag", "nametag", "tag"), "vip_nametag" if vip_unlocked else "nametag", "Name Tag"),
@@ -584,6 +589,7 @@ def _match_natural_trade(npc: str, msg: str, vip_unlocked: bool) -> tuple[str, s
             (("moss", "rêu"), "moss", "8x Moss Block"),
         ],
         "orin": [
+            (("netherite upgrade", "upgrade", "nâng cấp netherite"), "mythic_netherite_upgrade", "Netherite Upgrade Template"),
             (("anvil", "đe"), "anvil", "Forge Anvil"),
             (("sentry",), "trim_sentry", "Sentry Armor Trim"),
             (("dune",), "trim_dune", "Dune Armor Trim"),
@@ -591,6 +597,7 @@ def _match_natural_trade(npc: str, msg: str, vip_unlocked: bool) -> tuple[str, s
             (("coal", "than"), "coal_pack", "16x Forge Coal"),
         ],
         "lyra": [
+            (("ominous", "trial key", "chìa khóa"), "mythic_ominous_key", "Ominous Trial Key"),
             (("xp", "experience", "enchant", "kinh nghiệm"), "xp_bottles", "6x Bottle o' Enchanting"),
             (("wart", "nether wart"), "nether_wart", "4x Nether Wart"),
             (("blaze", "quỷ lửa"), "blaze_powder", "2x Blaze Powder"),
@@ -598,12 +605,14 @@ def _match_natural_trade(npc: str, msg: str, vip_unlocked: bool) -> tuple[str, s
             (("carrot", "cà rốt"), "gilded_carrot", "6x Golden Carrot"),
         ],
         "aldric": [
+            (("silence", "im lặng"), "mythic_silence_trim", "Silence Armor Trim"),
             (("book", "quill", "sách"), "book_quill", "Book and Quill"),
             (("map", "bản đồ"), "empty_map", "2x Empty Map"),
             (("frame", "khung"), "glow_frame", "2x Glow Item Frame"),
             (("shulker",), "shulker_shell", "Rare Shulker Shell"),
         ],
         "vesper": [
+            (("ancient debris", "debris", "mảnh cổ"), "mythic_ancient_debris", "2x Ancient Debris"),
             (("wither", "skull", "đầu wither"), "vip_wither_skull" if vip_unlocked else "", "Wither Skeleton Skull"),
             (("ghast", "tear", "nước mắt"), "vip_ghast_tear" if vip_unlocked else "", "2x Ghast Tear"),
             (("crying", "khóc"), "crying_obsidian", "2x Crying Obsidian"),
@@ -613,6 +622,7 @@ def _match_natural_trade(npc: str, msg: str, vip_unlocked: bool) -> tuple[str, s
             (("quartz", "thạch anh"), "quartz_pack", "16x Nether Quartz"),
         ],
         "cedric": [
+            (("nether star", "sao nether", "beacon"), "mythic_nether_star", "Nether Star"),
             (("froglight", "đèn ếch"), "froglight", "4x Ochre Froglight"),
             (("scaffold", "giàn giáo"), "scaffolding", "16x Scaffolding"),
             (("copper", "đồng"), "copper_blocks", "8x Copper Block"),
@@ -620,13 +630,21 @@ def _match_natural_trade(npc: str, msg: str, vip_unlocked: bool) -> tuple[str, s
             (("terracotta", "đất nung"), "terracotta", "32x Terracotta"),
         ],
         "eldrin": [
+            (("mending", "sửa chữa"), "mythic_mending", "Mending Tome"),
             (("unbreaking", "bền"), "book_unbreaking", "Unbreaking III Book"),
             (("efficiency", "hiệu suất"), "book_efficiency", "Efficiency IV Book"),
             (("protection", "bảo vệ"), "book_protection", "Protection III Book"),
             (("feather", "rơi nhẹ"), "book_feather", "Feather Falling IV Book"),
             (("lapis", "ngọc lưu ly"), "lapis_pack", "16x Lapis Lazuli"),
         ],
+        "thorne": [
+            (("heavy core", "lõi nặng", "mace"), "mythic_heavy_core", "Heavy Core"),
+            (("wind charge", "gió"), "wind_charges", "8x Wind Charge"),
+            (("shield", "khiên"), "shield", "Guild Heater Shield"),
+            (("arrow", "mũi tên"), "arrows_pack", "32x War Arrows"),
+        ],
         "freya": [
+            (("enchanted golden", "god apple", "notch apple", "táo phù phép"), "mythic_god_apple", "Enchanted Golden Apple"),
             (("golden carrot", "cà rốt vàng"), "golden_carrots", "12x Golden Carrot"),
             (("honey", "mật ong"), "honeycomb", "8x Honeycomb"),
             (("lead", "dây dắt"), "leads", "4x Lead"),
@@ -634,6 +652,7 @@ def _match_natural_trade(npc: str, msg: str, vip_unlocked: bool) -> tuple[str, s
             (("sapling", "cherry", "cây"), "cherry_saplings", "4x Cherry Sapling"),
         ],
         "xylar": [
+            (("elytra", "cánh"), "mythic_elytra", "Void-Forged Elytra"),
             (("rocket", "firework", "pháo hoa"), "elytra_rockets", "16x Flight Rockets"),
             (("end rod", "thanh end"), "end_rods", "8x End Rod"),
             (("breath", "hơi rồng"), "dragon_breath", "4x Dragon's Breath"),
@@ -663,7 +682,18 @@ def _role_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
             memory_note="",
         )
 
-    # Check natural-language purchase across all 4 merchants!
+    # Check Special Deal acceptance ("take the special deal", "buy the deal", "chốt ưu đãi")
+    if ctx.special_deal_id and _has_any(msg, ("special deal", "take the deal", "buy the deal", "that deal", "ưu đãi", "chốt kèo", "giảm giá này")):
+        return NpcDecision(
+            speech=f"A shrewd eye for a bargain, {p}! Sealing your Special Deal for {ctx.special_deal_label} right now!",
+            emotion="amused",
+            tool="execute_trade",
+            args={"trade_id": ctx.special_deal_id},
+            reputation_delta=1,
+            memory_note="",
+        )
+
+    # Check natural-language purchase across all 10 merchants (regular + VIP + Daily Mythic)!
     trade_match = _match_natural_trade(npc, msg, ctx.vip_unlocked)
     if trade_match:
         tid, label = trade_match

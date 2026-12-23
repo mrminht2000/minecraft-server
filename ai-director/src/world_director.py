@@ -1650,12 +1650,158 @@ class WorldDirector:
 
         recipes = []
         for t in trades:
-            buy_s = _item_snbt(t["buy_item"], int(t["buy_count"]))
-            sell_s = _item_snbt(t["sell_item"], int(t["sell_count"]))
+            buy_s = _item_snbt(t["buy_item"], max(1, min(64, int(t["buy_count"]))))
+            sell_s = _item_snbt(t["sell_item"], max(1, min(64, int(t["sell_count"]))))
+            max_uses = int(t.get("max_uses", 999))
             recipes.append(
-                f"{{buy:{buy_s},sell:{sell_s},maxUses:999,uses:0,xp:2,priceMultiplier:0.0f}}"
+                f"{{buy:{buy_s},sell:{sell_s},maxUses:{max_uses},uses:0,xp:2,priceMultiplier:0.0f}}"
             )
         return "[" + ",".join(recipes) + "]"
+
+    @staticmethod
+    def _today_key() -> str:
+        return time.strftime("%Y-%m-%d")
+
+    async def _get_daily_mythic_offer(
+        self, npc_id: str, player: str, rep: int, syndicate_rep: int
+    ) -> tuple[dict[str, Any] | None, str]:
+        """Roll ONCE per real day (persisted in SQLite) whether this merchant carries rare Mythic Champion stock."""
+        cfg = self.role_cfgs.get(npc_id) or {}
+        mythics = cfg.get("mythic_trades") or []
+        if not mythics:
+            return None, ""
+
+        today = self._today_key()
+        kv_key = f"daily_mythic:{npc_id}:{today}"
+        state = await self.memory.get_kv(kv_key)
+        if not isinstance(state, dict):
+            chosen = random.choice(mythics)
+            chance = float(chosen.get("chance", 0.20))
+            in_stock = random.random() < chance
+            state = {
+                "trade_id": chosen["id"],
+                "available": in_stock,
+                "sold": False,
+                "sold_to": "",
+            }
+            await self.memory.set_kv(kv_key, state)
+
+        trade = next((m for m in mythics if m["id"] == state.get("trade_id")), mythics[0])
+        min_rep = int(trade.get("min_rep", 40))
+        min_syn = int(trade.get("min_syndicate_rep", 999))
+        qualifies = (rep >= min_rep) or (syndicate_rep >= min_syn)
+
+        if not state.get("available"):
+            return None, f"Daily Mythic Relic ({trade['label']}): NOT in stock today (rare {int(float(trade.get('chance', 0.2))*100)}% daily chance)."
+        if state.get("sold"):
+            return None, f"Daily Mythic Relic ({trade['label']}): SOLD OUT for today (claimed by {state.get('sold_to', 'a Champion')}; limit 1/day)."
+        if not qualifies:
+            req_txt = f"Champion Rank (Rep >= {min_rep})" + (f" or Shadow Syndicate >= {min_syn}" if min_syn < 999 else "")
+            return None, f"Daily Mythic Relic ({trade['label']}): LOCKED — requires {req_txt} (player currently has Guild Rep {rep})."
+        return dict(trade, max_uses=1), f"AVAILABLE TODAY (1/day): {trade['label']} [trade_id={trade['id']}]"
+
+    async def _get_or_roll_special_deal(
+        self,
+        npc_id: str,
+        player: str,
+        rep: int,
+        vip_unlocked: bool,
+        mythic_offer: dict[str, Any] | None,
+    ) -> tuple[dict[str, Any] | None, bool]:
+        """High-Reputation Special Deal: rolls once per (npc, player, day).
+        Returns (deal_dict_or_none, newly_rolled_flag).
+        """
+        if rep < 15:
+            return None, False
+
+        today = self._today_key()
+        kv_key = f"special_deal:{npc_id}:{player.lower()}:{today}"
+        saved = await self.memory.get_kv(kv_key)
+        if isinstance(saved, dict):
+            if not saved.get("active") or saved.get("used"):
+                return None, False
+            return saved, False
+
+        # Tiered chance & discount strictly rewarding higher Reputation!
+        if rep >= 40:
+            chance, disc_pct = 0.65, 30
+        elif rep >= 30:
+            chance, disc_pct = 0.45, 25
+        else:
+            chance, disc_pct = 0.25, 20
+
+        if random.random() >= chance:
+            await self.memory.set_kv(kv_key, {"active": False, "used": False})
+            return None, False
+
+        cfg = self.role_cfgs.get(npc_id) or {}
+        pool = list(cfg.get("trades", []))
+        if vip_unlocked and cfg.get("vip_trades"):
+            pool.extend(cfg.get("vip_trades", []))
+        if mythic_offer and rep >= 40 and random.random() < 0.35:
+            # Champions even get a rare chance at a Special Deal on today's Mythic Relic (-15% cap)!
+            chosen = dict(mythic_offer)
+            eff_disc = 15
+        elif pool:
+            chosen = dict(random.choice(pool))
+            eff_disc = disc_pct
+        else:
+            await self.memory.set_kv(kv_key, {"active": False, "used": False})
+            return None, False
+
+        orig_cost = int(chosen["buy_count"])
+        new_cost = max(1, int(round(orig_cost * (100 - eff_disc) / 100.0)))
+        if new_cost >= orig_cost and orig_cost > 1:
+            new_cost = orig_cost - 1
+
+        deal = {
+            "active": True,
+            "used": False,
+            "trade_id": chosen["id"],
+            "discount_pct": eff_disc,
+            "orig_cost": orig_cost,
+            "deal_cost": new_cost,
+            "buy_item": chosen["buy_item"],
+            "sell_item": chosen["sell_item"],
+            "sell_count": int(chosen["sell_count"]),
+            "label": f"[SPECIAL DEAL -{eff_disc}%] {chosen['label'].split('(')[0].strip()} ({new_cost} {chosen['buy_item'].split(':')[-1].replace('_', ' ').title()}s)",
+        }
+        await self.memory.set_kv(kv_key, deal)
+        return deal, True
+
+    async def _refresh_villager_gui_offers(self, npc_id: str, player: str) -> None:
+        """Sync right-click Villager Trade GUI with VIP, active Special Deal, and today's Mythic Champion offer."""
+        cfg = self.role_cfgs.get(npc_id)
+        if not cfg:
+            return
+        rep = await self.memory.get_reputation(player)
+        syn_rep = await self.memory.get_reputation(player, "shadow_syndicate")
+        vip_unlocked = bool(await self.memory.get_kv(f"vip_{npc_id}:{player.lower()}")) if cfg.get("vip_trades") else False
+        trades = list(cfg.get("trades", []))
+        if vip_unlocked and cfg.get("vip_trades"):
+            trades.extend(cfg.get("vip_trades", []))
+
+        mythic_offer, _ = await self._get_daily_mythic_offer(npc_id, player, rep, syn_rep)
+        deal, _ = await self._get_or_roll_special_deal(npc_id, player, rep, vip_unlocked, mythic_offer)
+
+        if deal and deal.get("active") and not deal.get("used"):
+            # Prepend 1-use discounted Special Deal recipe right at the top of Trade GUI!
+            trades.insert(
+                0,
+                {
+                    "id": deal["trade_id"],
+                    "buy_item": deal["buy_item"],
+                    "buy_count": deal["deal_cost"],
+                    "sell_item": deal["sell_item"],
+                    "sell_count": deal["sell_count"],
+                    "max_uses": 1,
+                },
+            )
+        if mythic_offer and (not deal or deal.get("trade_id") != mythic_offer["id"]):
+            trades.append(dict(mythic_offer, max_uses=1))
+
+        recipes = self._build_villager_recipes_nbt(trades)
+        await self.rcon.command(f"data merge entity @e[tag=mc1_role_{npc_id},limit=1] {{Offers:{{Recipes:{recipes}}}}}")
 
     async def _query_daytime(self) -> int:
         """Query Minecraft world time of day (0-23999; 0-12500=day, 12500-23500=dusk/night)."""
@@ -1905,19 +2051,41 @@ class WorldDirector:
         history = await self.memory.get_recent_turns(npc_id, player, limit=10)
         events = await self.memory.get_recent_events(limit=6)
         rel = await self.memory.get_relationship(npc_id, player)
+        syn_rep = await self.memory.get_reputation(player, "shadow_syndicate")
         unclaimed_bounties = await self.memory.count_unclaimed_bounties(player)
         death_board = await self.memory.get_death_leaderboard(limit=4) if npc_id == "aldric" else []
         vip_unlocked = bool(await self.memory.get_kv(f"vip_{npc_id}:{player.lower()}")) if cfg.get("vip_trades") else False
         active_quests = await self.memory.get_active_quests(player, npc_id=npc_id)
         mem_block = await self._build_human_memory_block(npc_id, player, message)
 
+        # Daily Rare Mythic Champion Stock + High-Reputation Special Deal!
+        mythic_offer, mythic_note = await self._get_daily_mythic_offer(npc_id, player, rep, syn_rep)
+        special_deal, deal_just_rolled = await self._get_or_roll_special_deal(
+            npc_id, player, rep, vip_unlocked, mythic_offer
+        )
+        if deal_just_rolled and special_deal:
+            await self.rcon.command(
+                f"execute at {sanitize_player(player)} run playsound minecraft:entity.player.levelup master {sanitize_player(player)} ~ ~ ~ 0.6 1.6"
+            )
+            await self.rcon.system_notice(
+                player,
+                f"✦ SPECIAL DEAL UNLOCKED! {cfg['display_name']} offers you {special_deal['label']} (1 use today — buy via chat or right-click)!",
+                "gold",
+            )
+        if mythic_offer or (special_deal and special_deal.get("active")):
+            await self._refresh_villager_gui_offers(npc_id, player)
+
         extra = ""
         if npc_id == "orin":
-            extra = f"Unclaimed bandit bounties for {player}: {unclaimed_bounties}\n"
+            extra += f"Unclaimed bandit bounties for {player}: {unclaimed_bounties}\n"
         elif npc_id == "aldric":
-            extra = f"Real server death leaderboard: {death_board}\n"
-        elif cfg.get("vip_trades"):
-            extra = f"VIP stock already unlocked for {player}: {vip_unlocked}\n"
+            extra += f"Real server death leaderboard: {death_board}\n"
+        if cfg.get("vip_trades"):
+            extra += f"VIP stock already unlocked for {player}: {vip_unlocked}\n"
+        if mythic_note:
+            extra += f"Today's Mythic Champion Offer: {mythic_note}\n"
+        if special_deal:
+            extra += f"Active Special Deal for {player} (1 use today): {special_deal['label']} [trade_id={special_deal['trade_id']}] (was {special_deal['orig_cost']}, now {special_deal['deal_cost']}!)\n"
 
         user_ctx = (
             f"Player: {player} (Valoria Reputation: {rep} - {self.memory.reputation_rank(rep)})\n"
@@ -1947,6 +2115,10 @@ class WorldDirector:
                     trust_score=rel.get("trust_score", 0),
                     active_quest_summary=(active_quests[0]["summary"] if active_quests else ""),
                     known_facts=rel.get("known_facts", []),
+                    mythic_offer_id=(mythic_offer["id"] if mythic_offer else ""),
+                    mythic_offer_label=(mythic_offer["label"] if mythic_offer else ""),
+                    special_deal_id=(special_deal["trade_id"] if special_deal else ""),
+                    special_deal_label=(special_deal["label"] if special_deal else ""),
                 ),
                 cfg["fallback_speech"],
             ),
@@ -2012,9 +2184,7 @@ class WorldDirector:
 
         if cfg.get("vip_trades") and decision.tool == "unlock_vip_discount":
             await self.memory.set_kv(f"vip_{npc_id}:{player.lower()}", True)
-            all_trades = cfg.get("trades", []) + cfg.get("vip_trades", [])
-            recipes = self._build_villager_recipes_nbt(all_trades)
-            await self.rcon.command(f"data merge entity @e[tag=mc1_role_{npc_id},limit=1] {{Offers:{{Recipes:{recipes}}}}}")
+            await self._refresh_villager_gui_offers(npc_id, player)
             await self.rcon.system_notice(player, f"{cfg['display_name']} unlocked secret VIP stock for you!", "gold")
         elif npc_id == "orin" and decision.tool == "claim_bounty":
             await self._handle_bounty_claim(player)
@@ -2187,25 +2357,85 @@ class WorldDirector:
         cfg = self.role_cfgs.get(npc_id)
         if not cfg:
             return False, "Unknown merchant."
+        rep = await self.memory.get_reputation(player)
+        syn_rep = await self.memory.get_reputation(player, "shadow_syndicate")
+        vip_unlocked = bool(await self.memory.get_kv(f"vip_{npc_id}:{player.lower()}")) if cfg.get("vip_trades") else False
+
         trades = list(cfg.get("trades", []))
-        if cfg.get("vip_trades") and await self.memory.get_kv(f"vip_{npc_id}:{player.lower()}"):
+        if vip_unlocked and cfg.get("vip_trades"):
             trades.extend(cfg.get("vip_trades", []))
+
+        # Validate Mythic Champion daily stock strictly (Reputation >= 40, in stock today, limit 1/day!)
+        mythic_offer, mythic_note = await self._get_daily_mythic_offer(npc_id, player, rep, syn_rep)
+        is_mythic_req = any(m["id"] == trade_id for m in (cfg.get("mythic_trades") or []))
+        if is_mythic_req:
+            if not mythic_offer or mythic_offer["id"] != trade_id:
+                return False, mythic_note or "that legendary relic is unavailable today or requires Champion of Valoria rank (Rep >= 40)."
+            trades.append(mythic_offer)
+
         chosen = next((t for t in trades if t["id"] == trade_id), None)
         if not chosen:
             return False, "I do not carry that ware."
 
+        # Apply active Special Deal discount automatically if this item matches today's deal!
+        today = self._today_key()
+        deal_key = f"special_deal:{npc_id}:{player.lower()}:{today}"
+        deal = await self.memory.get_kv(deal_key)
+        using_deal = bool(
+            isinstance(deal, dict)
+            and deal.get("active")
+            and not deal.get("used")
+            and deal.get("trade_id") == trade_id
+        )
+
         p = sanitize_player(player)
+        need = int(deal["deal_cost"]) if using_deal else int(chosen["buy_count"])
         check = await self.rcon.command(f"clear {p} {chosen['buy_item']} 0")
         m = re.search(r"Found (\d+) matching", check)
         have = int(m.group(1)) if m else 0
-        need = int(chosen["buy_count"])
         if have < need:
-            return False, f"you need {need} {chosen['buy_item'].split(':')[-1]}(s), but carry only {have}."
+            return False, f"you need {need} {chosen['buy_item'].split(':')[-1].replace('_', ' ')}(s), but carry only {have}."
 
         await self.rcon.command(f"clear {p} {chosen['buy_item']} {need}")
         await self.rcon.command(f"give {p} {chosen['sell_item']} {int(chosen['sell_count'])}")
-        await self.memory.adjust_reputation(player, 1)
-        return True, f"Received {chosen['label']} • +1 Reputation"
+        await self.memory.adjust_reputation(player, 2 if is_mythic_req else 1)
+
+        notes: list[str] = []
+        if using_deal:
+            deal["used"] = True
+            await self.memory.set_kv(deal_key, deal)
+            notes.append(f"Special Deal -{deal['discount_pct']}% applied! Paid {need} instead of {deal['orig_cost']}")
+
+        if is_mythic_req:
+            m_key = f"daily_mythic:{npc_id}:{today}"
+            m_state = await self.memory.get_kv(m_key) or {}
+            m_state["sold"] = True
+            m_state["sold_to"] = player
+            await self.memory.set_kv(m_key, m_state)
+            await self.memory.log_world_event(
+                "mythic_purchase",
+                f"Champion {player} acquired today's rare {chosen['label']} from {cfg['display_name']}!",
+                player,
+            )
+            await self.memory.add_memory(
+                npc_id,
+                player,
+                f"Sold today's legendary {chosen['label']} to Champion {player}.",
+                importance=9,
+                category="social",
+                tags=["mythic", "champion", trade_id],
+                pinned=True,
+            )
+            await self.rcon.command(
+                f"execute at {p} run playsound minecraft:ui.toast.challenge_complete master @a[distance=..32] ~ ~ ~ 0.8 1.1"
+            )
+            notes.append("Daily Mythic Relic claimed (1/day)")
+
+        if using_deal or is_mythic_req:
+            await self._refresh_villager_gui_offers(npc_id, player)
+
+        extra_txt = (" • " + " • ".join(notes)) if notes else ""
+        return True, f"Received {chosen['label']}{extra_txt} • +{'2' if is_mythic_req else '1'} Reputation"
 
     async def _send_welcome_guide_delayed(self, player: str) -> None:
         try:
