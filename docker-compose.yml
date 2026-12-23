@@ -77,6 +77,7 @@ services:
       MODRINTH_ALLOWED_VERSION_TYPE: "alpha"
       REMOVE_OLD_MODS: "TRUE"
       REMOVE_OLD_MODS_INCLUDE: "*.jar"
+      REMOVE_OLD_MODS_EXCLUDE: "mc1-human-ai*.jar"
       REMOVE_OLD_MODS_DEPTH: "1"
 
       # --- Git-Tracked Config Overlay ---
@@ -129,6 +130,7 @@ services:
       # Named volume survives Dokploy repo re-clones and supports Dokploy Volume Backups
       - mc-data:/data
       - ./config:/config:ro
+      - ./mods-custom:/mods:ro
       - ./mods/server-mods.txt:/extras/server-mods.txt:ro
     networks:
       mc-net:

@@ -129,48 +129,67 @@ def roll_loot_drops(cfg: dict[str, Any], anti_farm_multiplier: float = 1.0) -> l
     return drops
 
 
-async def get_entity_health(rcon: AsyncRconClient, tag: str) -> float | None:
+async def get_entity_health(rcon: AsyncRconClient, selector: str) -> float | None:
     try:
-        resp = await rcon.command(f"data get entity @e[tag={tag},limit=1] Health")
+        target = selector if (selector.startswith("@") or " " not in selector) else selector
+        if not selector.startswith("@") and selector.startswith("mc1_"):
+            target = f"@e[tag={selector},limit=1]"
+        resp = await rcon.command(f"data get entity {target} Health")
         m = HEALTH_RE.search(resp)
         return float(m.group(1)) if m else None
     except Exception:  # noqa: BLE001
         return None
 
 
-async def apply_combat_stats(rcon: AsyncRconClient, tag: str, cfg: dict[str, Any]) -> None:
+async def apply_combat_stats(
+    rcon: AsyncRconClient,
+    selector: str,
+    cfg: dict[str, Any],
+    *,
+    is_fake_player: bool = False,
+) -> None:
     """Apply challenging tier-scaled combat attributes so fights feel intense & tactical."""
+    target = selector if (is_fake_player or selector.startswith("@")) else f"@e[tag={selector},limit=1]"
     tier = int(cfg.get("tier", 1))
     max_hp = float(cfg.get("max_health", 28 + tier * 10))
-    speed = float(cfg.get("move_speed", 0.27 + tier * 0.02))
-    atk_dmg = float(cfg.get("attack_damage", 4.0 + tier * 1.8))
     kb_res = float(cfg.get("knockback_resistance", min(0.7, 0.15 * tier)))
-    armor = float(cfg.get("bonus_armor", tier * 2.5))
+    armor = float(cfg.get("bonus_armor", tier * 2.0))
 
-    await rcon.command(f"attribute @e[tag={tag},limit=1] minecraft:max_health base set {max_hp:.1f}")
-    await rcon.command(f"attribute @e[tag={tag},limit=1] minecraft:movement_speed base set {speed:.3f}")
-    await rcon.command(f"attribute @e[tag={tag},limit=1] minecraft:knockback_resistance base set {kb_res:.2f}")
-    await rcon.command(f"attribute @e[tag={tag},limit=1] minecraft:armor base set {armor:.1f}")
-    # Not all mob types have attack_damage (e.g. skeleton/pillager); ignore harmless error
-    await rcon.command(f"attribute @e[tag={tag},limit=1] minecraft:attack_damage base set {atk_dmg:.1f}")
-    await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:instant_health 1 6 true")
+    if is_fake_player:
+        # Real player base movement_speed is 0.100 (NOT 0.30 like mobs!)
+        speed = float(cfg.get("player_move_speed", 0.100 + tier * 0.0025))
+        atk_dmg = float(cfg.get("player_attack_damage", 1.0 + (tier - 1) * 0.5))
+    else:
+        speed = float(cfg.get("move_speed", 0.27 + tier * 0.02))
+        atk_dmg = float(cfg.get("attack_damage", 4.0 + tier * 1.8))
+
+    await rcon.command(f"attribute {target} minecraft:max_health base set {max_hp:.1f}")
+    await rcon.command(f"attribute {target} minecraft:movement_speed base set {speed:.4f}")
+    await rcon.command(f"attribute {target} minecraft:knockback_resistance base set {kb_res:.2f}")
+    await rcon.command(f"attribute {target} minecraft:armor base set {armor:.1f}")
+    await rcon.command(f"attribute {target} minecraft:attack_damage base set {atk_dmg:.1f}")
+    await rcon.command(f"effect give {target} minecraft:instant_health 1 6 true")
     if cfg.get("fire_immune"):
-        await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:fire_resistance infinite 0 true")
+        await rcon.command(f"effect give {target} minecraft:fire_resistance infinite 0 true")
 
 
 async def run_tactical_combat_tick(
     rcon: AsyncRconClient,
     npc_id: str,
-    tag: str,
+    selector: str,
     cfg: dict[str, Any],
     npc_pos: tuple[float, float, float],
     nearest_player: str,
     nearest_dist: float,
     state: dict[str, Any],
 ) -> None:
-    """Execute complex character-specific tactical combat abilities during live fights."""
+    """Execute complex character-specific tactical combat abilities during live fights.
+    Works seamlessly on both Carpet Fake Players (`Garrett`, `Kaelen`, ...) and entity selectors.
+    """
+    target = selector if (selector.startswith("@") or not selector.startswith("mc1_")) else f"@e[tag={selector},limit=1]"
+    dim = cfg.get("dimension", "minecraft:overworld")
     now = time.time()
-    hp = await get_entity_health(rcon, tag)
+    hp = await get_entity_health(rcon, target)
     if hp is None:
         return
     max_hp = float(cfg.get("max_health", 30))
@@ -182,47 +201,37 @@ async def run_tactical_combat_tick(
         if hp_pct < 0.55 and not state.get("used_smoke"):
             state["used_smoke"] = True
             state["last_ability_at"] = now
-            await rcon.command(f"execute at @e[tag={tag},limit=1] run particle minecraft:large_smoke ~ ~1 ~ 1.2 1.0 1.2 0.05 45 force")
-            await rcon.command(f"execute at @e[tag={tag},limit=1] run playsound minecraft:entity.firework_rocket.blast master @a[distance=..28] ~ ~ ~ 0.7 1.5")
-            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:invisibility 4 0 true")
-            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:speed 6 2 true")
+            await rcon.command(f"execute at {target} run particle minecraft:large_smoke ~ ~1 ~ 1.2 1.0 1.2 0.05 45 force")
+            await rcon.command(f"execute at {target} run playsound minecraft:entity.firework_rocket.blast master @a[distance=..28] ~ ~ ~ 0.7 1.5")
+            await rcon.command(f"effect give {target} minecraft:invisibility 4 0 true")
+            await rcon.command(f"effect give {target} minecraft:speed 6 1 true")
             await rcon.command(f"effect give {nearest_player} minecraft:blindness 3 0 false")
             await rcon.npc_say("@a", cfg["display_name"], cfg["title"], cfg["chat_color"], "Smoke bomb! Try hitting what you can't see!", cfg["icon"])
-        elif hp_pct < 0.35 and not state.get("used_potion"):
-            state["used_potion"] = True
-            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:regeneration 5 1 true")
-            await rcon.command(f"execute at @e[tag={tag},limit=1] run playsound minecraft:entity.generic.drink master @a[distance=..24] ~ ~ ~ 0.8 1.1")
 
     # --- 2. Riven Nightstalker: Shadow Dash & Battle Surge ---
     elif npc_id == "riven":
         if hp_pct < 0.45 and not state.get("used_surge"):
             state["used_surge"] = True
             state["last_ability_at"] = now
-            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:strength 12 1 true")
-            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:speed 10 1 true")
-            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:regeneration 5 1 true")
-            await rcon.command(f"execute at @e[tag={tag},limit=1] run particle minecraft:sweep_attack ~ ~1.2 ~ 0.8 0.5 0.8 0.1 6 force")
+            await rcon.command(f"effect give {target} minecraft:strength 12 0 true")
+            await rcon.command(f"effect give {target} minecraft:speed 10 0 true")
+            await rcon.command(f"execute at {target} run particle minecraft:sweep_attack ~ ~1.2 ~ 0.8 0.5 0.8 0.1 6 force")
             await rcon.npc_say("@a", cfg["display_name"], cfg["title"], cfg["chat_color"], "Enough warm-up! Feel the true edge of dusk!", cfg["icon"])
         elif 6.0 <= nearest_dist <= 15.0 and (now - last_ability) >= 12.0:
             state["last_ability_at"] = now
-            # Shadow Dash closer to player
-            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:speed 4 2 true")
-            await rcon.command(f"execute at @e[tag={tag},limit=1] run particle minecraft:squid_ink ~ ~1 ~ 0.5 0.8 0.5 0.05 20 force")
+            await rcon.command(f"effect give {target} minecraft:speed 4 1 true")
+            await rcon.command(f"execute at {target} run particle minecraft:squid_ink ~ ~1 ~ 0.5 0.8 0.5 0.05 20 force")
 
     # --- 3. Vexia Duskbow: Shadow Blink away when rushed + Frost Snare ---
     elif npc_id == "vexia":
         if nearest_dist <= 4.5 and (now - last_ability) >= 11.0:
             state["last_ability_at"] = now
             x, y, z = npc_pos
-            await rcon.command(f"execute at @e[tag={tag},limit=1] run particle minecraft:portal ~ ~1 ~ 0.8 1.0 0.8 0.3 35 force")
-            await rcon.command(f"execute at @e[tag={tag},limit=1] run playsound minecraft:entity.enderman.teleport master @a[distance=..32] ~ ~ ~ 0.8 1.2")
-            await rcon.command(f"spreadplayers {int(x)} {int(z)} 6 12 false @e[tag={tag},limit=1]")
+            await rcon.command(f"execute at {target} run particle minecraft:portal ~ ~1 ~ 0.8 1.0 0.8 0.3 35 force")
+            await rcon.command(f"execute at {target} run playsound minecraft:entity.enderman.teleport master @a[distance=..32] ~ ~ ~ 0.8 1.2")
+            await rcon.command(f"execute in {dim} run spreadplayers {int(x)} {int(z)} 6 12 false {target}")
             await rcon.command(f"effect give {nearest_player} minecraft:slowness 4 1 false")
             await rcon.npc_say("@a", cfg["display_name"], cfg["title"], cfg["chat_color"], "Too slow, darling! Shadows don't stand still for your sword!", cfg["icon"])
-        elif hp_pct < 0.4 and not state.get("used_heal"):
-            state["used_heal"] = True
-            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:regeneration 6 1 true")
-            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:speed 6 1 true")
 
     # --- 4. Sir Kaelen the Fallen (Tier 4 Mini-Boss): Phase 2 Enrage + Oathbound Wraiths ---
     elif npc_id == "kaelen":
@@ -230,17 +239,15 @@ async def run_tactical_combat_tick(
             state["phase2"] = True
             state["last_ability_at"] = now
             x, y, z = npc_pos
-            await rcon.command(f"execute at @e[tag={tag},limit=1] run particle minecraft:soul_fire_flame ~ ~1 ~ 1.5 1.5 1.5 0.08 65 force")
-            await rcon.command(f"execute at @e[tag={tag},limit=1] run playsound minecraft:entity.wither.spawn master @a[distance=..48] ~ ~ ~ 0.6 1.3")
-            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:strength 25 1 true")
-            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:resistance 20 0 true")
-            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:speed 20 1 true")
-            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:regeneration 6 1 true")
-            # Summon 2 Oathbound Wraiths (skeletons with iron swords)
+            await rcon.command(f"execute at {target} run particle minecraft:soul_fire_flame ~ ~1 ~ 1.5 1.5 1.5 0.08 65 force")
+            await rcon.command(f"execute at {target} run playsound minecraft:entity.wither.spawn master @a[distance=..48] ~ ~ ~ 0.6 1.3")
+            await rcon.command(f"effect give {target} minecraft:strength 25 0 true")
+            await rcon.command(f"effect give {target} minecraft:resistance 20 0 true")
+            await rcon.command(f"effect give {target} minecraft:speed 20 0 true")
             wraith_name = snbt_text("Oathbound Wraith", "dark_gray", bold=False)
             for dx in (-3, 3):
                 await rcon.command(
-                    f'summon minecraft:skeleton {x + dx:.1f} {y + 0.5:.1f} {z:.1f} '
+                    f'execute in {dim} run summon minecraft:skeleton {x + dx:.1f} {y + 0.5:.1f} {z:.1f} '
                     f'{{CustomName:{wraith_name},CustomNameVisible:1b,Tags:["mc1_minion","mc1_kaelen_minion"]}}'
                 )
             await rcon.command('item replace entity @e[tag=mc1_kaelen_minion] armor.head with minecraft:chainmail_helmet')
@@ -255,23 +262,22 @@ async def run_tactical_combat_tick(
             )
         elif (now - last_ability) >= 14.0 and nearest_dist <= 10.0:
             state["last_ability_at"] = now
-            await rcon.command(f"execute at @e[tag={tag},limit=1] run particle minecraft:flame ~ ~0.5 ~ 1.8 0.3 1.8 0.05 30 force")
-            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:speed 4 1 true")
+            await rcon.command(f"execute at {target} run particle minecraft:flame ~ ~0.5 ~ 1.8 0.3 1.8 0.05 30 force")
+            await rcon.command(f"effect give {target} minecraft:speed 4 0 true")
 
     # --- 5. Malakor the Ashblade (Nether Tier 3): Cinder Slam & Frenzy ---
     elif npc_id == "malakor":
         if hp_pct <= 0.50 and not state.get("used_frenzy"):
             state["used_frenzy"] = True
             state["last_ability_at"] = now
-            await rcon.command(f"execute at @e[tag={tag},limit=1] run particle minecraft:lava ~ ~1 ~ 1.4 0.8 1.4 0.1 35 force")
-            await rcon.command(f"execute at @e[tag={tag},limit=1] run playsound minecraft:entity.piglin_brute.angry master @a[distance=..32] ~ ~ ~ 0.9 0.8")
-            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:strength 16 1 true")
-            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:speed 12 1 true")
-            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:regeneration 5 1 true")
+            await rcon.command(f"execute at {target} run particle minecraft:lava ~ ~1 ~ 1.4 0.8 1.4 0.1 35 force")
+            await rcon.command(f"execute at {target} run playsound minecraft:entity.piglin_brute.angry master @a[distance=..32] ~ ~ ~ 0.9 0.8")
+            await rcon.command(f"effect give {target} minecraft:strength 16 0 true")
+            await rcon.command(f"effect give {target} minecraft:speed 12 0 true")
             await rcon.npc_say("@a", cfg["display_name"], cfg["title"], cfg["chat_color"], "Blood and brimstone! Malakor's ashblade thirsts!", cfg["icon"])
         elif nearest_dist <= 6.0 and (now - last_ability) >= 13.0:
             state["last_ability_at"] = now
-            await rcon.command(f"execute at @e[tag={tag},limit=1] run particle minecraft:flame ~ ~0.8 ~ 1.5 0.4 1.5 0.08 28 force")
+            await rcon.command(f"execute at {target} run particle minecraft:flame ~ ~0.8 ~ 1.5 0.4 1.5 0.08 28 force")
             await rcon.command(f"effect give {nearest_player} minecraft:weakness 5 0 false")
 
     # --- 6. Ignis the Cinder Lord (Nether Tier 4 Mini-Boss): Phase 2 Sovereign of Embers ---
@@ -282,10 +288,9 @@ async def run_tactical_combat_tick(
             x, y, z = npc_pos
             await rcon.command(f"execute in minecraft:the_nether run particle minecraft:soul_fire_flame {x:.1f} {y + 1:.1f} {z:.1f} 1.8 1.5 1.8 0.1 80 force")
             await rcon.command(f"execute in minecraft:the_nether run playsound minecraft:entity.wither.spawn master @a[distance=..48] {x:.1f} {y:.1f} {z:.1f} 0.7 1.1")
-            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:strength 30 1 true")
-            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:resistance 25 0 true")
-            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:speed 25 1 true")
-            await rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:regeneration 7 1 true")
+            await rcon.command(f"effect give {target} minecraft:strength 30 0 true")
+            await rcon.command(f"effect give {target} minecraft:resistance 25 0 true")
+            await rcon.command(f"effect give {target} minecraft:speed 25 0 true")
             cname = snbt_text("Cinder Sentinel", "gold", bold=False)
             for dx in (-3, 3):
                 await rcon.command(
@@ -302,7 +307,7 @@ async def run_tactical_combat_tick(
             )
         elif (now - last_ability) >= 12.0 and nearest_dist <= 12.0:
             state["last_ability_at"] = now
-            await rcon.command(f"execute at @e[tag={tag},limit=1] run particle minecraft:lava ~ ~1 ~ 1.6 0.6 1.6 0.1 35 force")
+            await rcon.command(f"execute at {target} run particle minecraft:lava ~ ~1 ~ 1.6 0.6 1.6 0.1 35 force")
             await rcon.command(f"effect give {nearest_player} minecraft:mining_fatigue 6 0 false")
 
 

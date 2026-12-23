@@ -1,0 +1,28 @@
+package dev.nguyenngocminh.mc1.humanai;
+
+import net.fabricmc.api.DedicatedServerModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+
+/**
+ * 100% Server-side Fabric entrypoint for MC1 Human AI (Minecraft 26.4.1 / Java 25).
+ * Clients do NOT need to install this mod.
+ */
+public final class HumanAiMod implements DedicatedServerModInitializer {
+
+    private static final HumanAiManager MANAGER = new HumanAiManager();
+
+    @Override
+    public void onInitializeServer() {
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
+                HumanAiCommands.register(dispatcher, MANAGER)
+        );
+
+        ServerTickEvents.END_SERVER_TICK.register(MANAGER::tick);
+        ServerLivingEntityEvents.AFTER_DAMAGE.register(MANAGER::onAfterDamage);
+        ServerLivingEntityEvents.ALLOW_DEATH.register(MANAGER::onAllowDeath);
+
+        HumanAiManager.LOGGER.info("MC1 Human AI 1.0.0 initialized (20 TPS human-like Carpet Fake Player AI)");
+    }
+}

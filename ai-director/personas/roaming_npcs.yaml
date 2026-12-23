@@ -4,6 +4,9 @@
 
 npcs:
   - id: garrett
+    mc_name: "Garrett"
+    skin_source: "RobinHood"
+    combat_style: "rogue"
     display_name: "Garrett the Cutpurse"
     title: "Woodland Rogue (Tier 1 • Opportunist)"
     chat_color: "yellow"
@@ -15,11 +18,11 @@ npcs:
     toll_item: "minecraft:iron_ingot"
     toll_count: 3
     combat_entity: "minecraft:zombie"
-    max_health: 34
-    move_speed: 0.30
-    attack_damage: 6.0
-    knockback_resistance: 0.2
-    bonus_armor: 3.0
+    max_health: 30
+    player_move_speed: 0.102
+    player_attack_damage: 1.0
+    knockback_resistance: 0.15
+    bonus_armor: 2.0
     triggers: ["@garrett", "garrett"]
     equipment:
       head: "minecraft:leather_helmet"
@@ -27,6 +30,8 @@ npcs:
       legs: "minecraft:leather_leggings"
       feet: "minecraft:leather_boots"
       mainhand: 'minecraft:stone_sword[minecraft:enchantments={"minecraft:sharpness":2}]'
+    hotbar:
+      "hotbar.2": "minecraft:golden_apple 1"
     gear_drops:
       - item: "minecraft:stone_sword"
         chance: 0.14
@@ -64,6 +69,9 @@ npcs:
       {"speech": "...", "emotion": "amused|warning|hostile", "action": {"tool": "none|pay_toll|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}
 
   - id: riven
+    mc_name: "Riven"
+    skin_source: "Geralt"
+    combat_style: "swordsman"
     display_name: "Riven Nightstalker"
     title: "Exiled Sellsword (Tier 2 • Hostile)"
     chat_color: "red"
@@ -73,11 +81,11 @@ npcs:
     is_bandit: true
     initial_stance: "warning"
     combat_entity: "minecraft:vindicator"
-    max_health: 48
-    move_speed: 0.33
-    attack_damage: 8.5
-    knockback_resistance: 0.35
-    bonus_armor: 5.0
+    max_health: 44
+    player_move_speed: 0.105
+    player_attack_damage: 1.5
+    knockback_resistance: 0.25
+    bonus_armor: 3.0
     triggers: ["@riven", "riven"]
     equipment:
       head: "minecraft:chainmail_helmet"
@@ -86,6 +94,8 @@ npcs:
       feet: "minecraft:iron_boots"
       mainhand: 'minecraft:iron_sword[minecraft:enchantments={"minecraft:sharpness":2,"minecraft:knockback":1}]'
       offhand: "minecraft:shield"
+    hotbar:
+      "hotbar.2": "minecraft:golden_apple 1"
     gear_drops:
       - item: "minecraft:iron_sword"
         chance: 0.14
@@ -120,6 +130,9 @@ npcs:
       {"speech": "...", "emotion": "warning|hostile", "action": {"tool": "none|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}
 
   - id: vexia
+    mc_name: "Vexia"
+    skin_source: "Sylvanas"
+    combat_style: "archer"
     display_name: "Vexia Duskbow"
     title: "Shadow Marksman (Tier 3 • Ranged)"
     chat_color: "dark_purple"
@@ -129,18 +142,22 @@ npcs:
     is_bandit: true
     initial_stance: "warning"
     combat_entity: "minecraft:skeleton"
-    max_health: 52
-    move_speed: 0.34
-    attack_damage: 7.5
-    knockback_resistance: 0.40
-    bonus_armor: 6.0
+    max_health: 48
+    player_move_speed: 0.107
+    player_attack_damage: 1.5
+    knockback_resistance: 0.25
+    bonus_armor: 4.0
     triggers: ["@vexia", "vexia"]
     equipment:
       head: 'minecraft:iron_helmet[minecraft:enchantments={"minecraft:protection":2}]'
       chest: 'minecraft:iron_chestplate[minecraft:enchantments={"minecraft:protection":2}]'
       legs: "minecraft:leather_leggings"
       feet: "minecraft:iron_boots"
-      mainhand: 'minecraft:bow[minecraft:enchantments={"minecraft:power":3,"minecraft:punch":1}]'
+      mainhand: 'minecraft:iron_sword[minecraft:enchantments={"minecraft:sharpness":1}]'
+    hotbar:
+      "hotbar.1": 'minecraft:bow[minecraft:enchantments={"minecraft:power":3,"minecraft:punch":1}]'
+      "hotbar.2": "minecraft:golden_apple 1"
+      "inventory.0": "minecraft:arrow 64"
     gear_drops:
       - item: "minecraft:bow"
         chance: 0.15
@@ -176,6 +193,9 @@ npcs:
       {"speech": "...", "emotion": "amused|warning|hostile", "action": {"tool": "none|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}
 
   - id: kaelen
+    mc_name: "Kaelen"
+    skin_source: "Arthas"
+    combat_style: "knight"
     display_name: "Sir Kaelen the Fallen"
     title: "Cursed Oathbreaker Knight (Tier 4 • Mini-Boss)"
     chat_color: "dark_red"
@@ -185,11 +205,11 @@ npcs:
     is_bandit: true
     initial_stance: "warning"
     combat_entity: "minecraft:wither_skeleton"
-    max_health: 95
-    move_speed: 0.34
-    attack_damage: 11.0
-    knockback_resistance: 0.65
-    bonus_armor: 10.0
+    max_health: 86
+    player_move_speed: 0.109
+    player_attack_damage: 2.5
+    knockback_resistance: 0.55
+    bonus_armor: 6.0
     triggers: ["@kaelen", "kaelen"]
     equipment:
       head: 'minecraft:diamond_helmet[minecraft:enchantments={"minecraft:protection":3}]'
@@ -197,6 +217,9 @@ npcs:
       legs: 'minecraft:iron_leggings[minecraft:enchantments={"minecraft:protection":2}]'
       feet: 'minecraft:diamond_boots[minecraft:enchantments={"minecraft:protection":2}]'
       mainhand: 'minecraft:diamond_sword[minecraft:enchantments={"minecraft:sharpness":3,"minecraft:fire_aspect":1}]'
+      offhand: "minecraft:shield"
+    hotbar:
+      "hotbar.2": "minecraft:golden_apple 2"
     gear_drops:
       - item: "minecraft:diamond_sword"
         chance: 0.18
@@ -233,6 +256,9 @@ npcs:
       {"speech": "...", "emotion": "solemn|warning|hostile", "action": {"tool": "none|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}
 
   - id: rowan
+    mc_name: "Rowan"
+    skin_source: "Aragorn"
+    combat_style: "archer"
     display_name: "Rowan the Ranger"
     title: "Frontier Wayfarer (Friendly • Self-Defense)"
     chat_color: "green"
@@ -243,15 +269,19 @@ npcs:
     initial_stance: "friendly"
     combat_entity: "minecraft:skeleton"
     max_health: 40
-    move_speed: 0.31
-    attack_damage: 6.5
-    knockback_resistance: 0.25
-    bonus_armor: 4.0
+    player_move_speed: 0.103
+    player_attack_damage: 1.5
+    knockback_resistance: 0.20
+    bonus_armor: 3.0
     triggers: ["@rowan", "rowan"]
     equipment:
       head: "minecraft:iron_helmet"
       chest: "minecraft:leather_chestplate"
-      mainhand: 'minecraft:bow[minecraft:enchantments={"minecraft:power":2}]'
+      mainhand: "minecraft:stone_sword"
+    hotbar:
+      "hotbar.1": 'minecraft:bow[minecraft:enchantments={"minecraft:power":2}]'
+      "hotbar.2": "minecraft:golden_apple 1"
+      "inventory.0": "minecraft:arrow 64"
     gear_drops:
       - item: "minecraft:bow"
         chance: 0.10
@@ -277,6 +307,9 @@ npcs:
   # NETHER ROAMING NPCs (dimension: minecraft:the_nether)
   # ===========================================================================
   - id: malakor
+    mc_name: "Malakor"
+    skin_source: "Kratos"
+    combat_style: "reaver"
     dimension: "minecraft:the_nether"
     display_name: "Malakor the Ashblade"
     title: "Nether Reaver (Tier 3 • Hostile)"
@@ -291,11 +324,11 @@ npcs:
     combat_entity: "minecraft:piglin_brute"
     extra_nbt: "IsImmuneToZombification:1b"
     fire_immune: true
-    max_health: 62
-    move_speed: 0.34
-    attack_damage: 9.5
-    knockback_resistance: 0.50
-    bonus_armor: 7.0
+    max_health: 58
+    player_move_speed: 0.108
+    player_attack_damage: 2.0
+    knockback_resistance: 0.45
+    bonus_armor: 5.0
     triggers: ["@malakor", "malakor"]
     equipment:
       head: 'minecraft:golden_helmet[minecraft:enchantments={"minecraft:fire_protection":3}]'
@@ -303,6 +336,8 @@ npcs:
       legs: "minecraft:golden_leggings"
       feet: 'minecraft:golden_boots[minecraft:enchantments={"minecraft:soul_speed":2}]'
       mainhand: 'minecraft:golden_axe[minecraft:enchantments={"minecraft:sharpness":3,"minecraft:fire_aspect":1}]'
+    hotbar:
+      "hotbar.2": "minecraft:golden_apple 2"
     gear_drops:
       - item: "minecraft:iron_sword"
         chance: 0.14
@@ -341,6 +376,9 @@ npcs:
       {"speech": "...", "emotion": "warning|hostile|amused", "action": {"tool": "none|pay_toll|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}
 
   - id: ignis
+    mc_name: "Ignis"
+    skin_source: "Sauron"
+    combat_style: "knight"
     dimension: "minecraft:the_nether"
     display_name: "Ignis the Cinder Lord"
     title: "Sovereign of Embers (Tier 4 • Nether Mini-Boss)"
@@ -352,11 +390,11 @@ npcs:
     initial_stance: "warning"
     combat_entity: "minecraft:wither_skeleton"
     fire_immune: true
-    max_health: 105
-    move_speed: 0.34
-    attack_damage: 11.5
-    knockback_resistance: 0.70
-    bonus_armor: 11.0
+    max_health: 96
+    player_move_speed: 0.110
+    player_attack_damage: 3.0
+    knockback_resistance: 0.60
+    bonus_armor: 7.0
     triggers: ["@ignis", "ignis"]
     equipment:
       head: 'minecraft:diamond_helmet[minecraft:enchantments={"minecraft:fire_protection":3,"minecraft:protection":2}]'
@@ -364,6 +402,9 @@ npcs:
       legs: 'minecraft:golden_leggings[minecraft:enchantments={"minecraft:fire_protection":3}]'
       feet: 'minecraft:diamond_boots[minecraft:enchantments={"minecraft:soul_speed":2,"minecraft:fire_protection":3}]'
       mainhand: 'minecraft:diamond_sword[minecraft:enchantments={"minecraft:sharpness":3,"minecraft:fire_aspect":2}]'
+      offhand: "minecraft:shield"
+    hotbar:
+      "hotbar.2": "minecraft:golden_apple 2"
     gear_drops:
       - item: "minecraft:diamond_sword"
         chance: 0.16

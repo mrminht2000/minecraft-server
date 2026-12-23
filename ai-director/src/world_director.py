@@ -47,6 +47,7 @@ LIST_PLAYERS_RE = re.compile(r"online:\s*(.*)$")
 @dataclass
 class ActiveRoamingNpc:
     npc_id: str
+    mc_name: str
     display_name: str
     tag: str
     dimension: str
@@ -59,6 +60,7 @@ class ActiveRoamingNpc:
     y: float
     z: float
     last_health: float = 40.0
+    is_fake_player: bool = True
     warned_players: set[str] = field(default_factory=set)
     combat_state: dict[str, Any] = field(default_factory=dict)
 
@@ -100,6 +102,11 @@ class WorldDirector:
             item["id"]: item for item in self._load_yaml("special_roles.yaml")["npcs"]
         }
 
+        # Track all Carpet Fake Player names so they are excluded from real online player counts
+        self._managed_bot_names: set[str] = {self.god_cfg["mc_name"].lower()} | {
+            str(cfg.get("mc_name", nid)).lower() for nid, cfg in self.roaming_cfgs.items()
+        }
+
         # Runtime state
         self.online_players: set[str] = set()
         self.player_positions: dict[str, tuple[float, float, float, str]] = {}
@@ -126,19 +133,50 @@ class WorldDirector:
         self._stop.set()
 
     async def startup_cleanup(self) -> None:
-        """Clear any orphaned dynamic NPCs/minions left over from a previous container lifecycle."""
+        """Clear any orphaned dynamic NPCs/minions/Fake Players left over from a previous lifecycle."""
         try:
             await self.rcon.command(f"player {self.god_cfg['mc_name']} kill")
-            for tag in ("mc1_roaming", "mc1_role", "mc1_guard", "mc1_minion"):
+            for nid, cfg in self.roaming_cfgs.items():
+                mc_name = str(cfg.get("mc_name", nid.capitalize()))
+                await self.rcon.command(f"humanai detach {mc_name}")
+                await self.rcon.command(f"player {mc_name} kill")
+            for tag in ("mc1_roaming", "mc1_role", "mc1_guard", "mc1_minion", "mc1_probe"):
                 await self.rcon.command(f"tp @e[tag={tag}] 0 -200 0")
                 await self.rcon.command(f"kill @e[tag={tag}]")
-            log.info("Startup cleanup completed (no orphaned NPC entities).")
+            log.info("Startup cleanup completed (no orphaned NPC entities or Fake Players).")
         except Exception as exc:  # noqa: BLE001
             log.debug("startup_cleanup note: %s", exc)
 
     # =========================================================================
     # Helpers: Query live Minecraft state via RCON
     # =========================================================================
+    def _find_active_roaming_by_bot(self, bot_name: str) -> ActiveRoamingNpc | None:
+        low = bot_name.lower()
+        for active in self.active_roaming.values():
+            if active.mc_name.lower() == low:
+                return active
+        return None
+
+    async def _despawn_roaming(self, active: ActiveRoamingNpc) -> None:
+        if active.is_fake_player:
+            await self.rcon.command(f"humanai detach {active.mc_name}")
+            await self.rcon.command(f"player {active.mc_name} kill")
+        else:
+            await self.rcon.command(f"tp @e[tag={active.tag}] 0 -200 0")
+            await self.rcon.command(f"kill @e[tag={active.tag}]")
+
+    async def get_roaming_pos(self, active: ActiveRoamingNpc) -> tuple[float, float, float] | None:
+        if active.is_fake_player:
+            try:
+                resp = await self.rcon.command(f"data get entity {active.mc_name} Pos")
+                mp = POS_RE.search(resp)
+                if not mp:
+                    return None
+                return float(mp.group(1)), float(mp.group(2)), float(mp.group(3))
+            except Exception:  # noqa: BLE001
+                return None
+        return await self.get_entity_pos(active.tag)
+
     async def refresh_online_players(self) -> set[str]:
         try:
             resp = await self.rcon.command("list")
@@ -147,7 +185,7 @@ class WorldDirector:
             if m and m.group(1).strip():
                 for token in m.group(1).split(","):
                     n = token.strip()
-                    if n and n != self.god_cfg["mc_name"]:
+                    if n and n.lower() not in self._managed_bot_names:
                         names.add(n)
             self.online_players = names
             return names
@@ -280,7 +318,30 @@ class WorldDirector:
     # Event Handler from MinecraftLogWatcher
     # =========================================================================
     async def handle_log_event(self, ev: LogEvent) -> None:
-        if ev.player == self.god_cfg["mc_name"]:
+        # Handle instant server-side mod events from mc1-human-ai (<150ms latency!)
+        if ev.kind == "npc_provoked":
+            parts = ev.text.split("|", 1)
+            bot_name = parts[0]
+            active = self._find_active_roaming_by_bot(bot_name)
+            if active and active.stance != "hostile":
+                await self._escalate_roaming_to_combat(
+                    active,
+                    ev.player,
+                    provoked_innocent=(not active.is_bandit),
+                    already_hostile_in_mod=True,
+                )
+            return
+
+        if ev.kind == "npc_killed":
+            bot_name = ev.text
+            active = self._find_active_roaming_by_bot(bot_name)
+            if active:
+                self.active_roaming.pop(active.npc_id, None)
+                killer = ev.player if (ev.player and ev.player != "unknown") else None
+                await self._drop_roaming_loot(active, killer)
+            return
+
+        if ev.player.lower() in self._managed_bot_names:
             return
 
         if ev.kind == "join":
@@ -294,7 +355,7 @@ class WorldDirector:
             return
 
         if ev.kind == "death":
-            if ev.player in self.online_players or not ev.text.startswith(("Garrett", "Riven", "Vexia", "Sir", "Rowan")):
+            if ev.player in self.online_players or not ev.text.startswith(("Garrett", "Riven", "Vexia", "Sir", "Rowan", "Kaelen", "Malakor", "Ignis")):
                 await self.memory.log_world_event("player_death", ev.text, ev.player)
                 # Lyra Starweaver naturally visits sooner after a player suffers a tragic death
                 if "lyra" not in self.active_roles and "lyra" not in self.priority_special_queue:
@@ -385,7 +446,7 @@ class WorldDirector:
         for npc_id, cfg in self.roaming_cfgs.items():
             if f"@{npc_id}" in lower:
                 active = self.active_roaming.get(npc_id)
-                epos = await self.get_entity_pos(active.tag) if (active and dim == active.dimension) else None
+                epos = await self.get_roaming_pos(active) if (active and dim == active.dimension) else None
                 if not active or not epos or self._dist((px, py, pz), epos) > earshot:
                     await self.rcon.system_notice(
                         player,
@@ -429,7 +490,7 @@ class WorldDirector:
         for npc_id, active in list(self.active_roaming.items()):
             if active.dimension != dim:
                 continue
-            epos = await self.get_entity_pos(active.tag)
+            epos = await self.get_roaming_pos(active)
             if epos:
                 d = self._dist(player_pos, epos)
                 if d <= best_dist:
@@ -555,7 +616,7 @@ class WorldDirector:
             await self.dismiss_god(silent=False)
 
     # =========================================================================
-    # 2. ROAMING NPCs: Challenging Combat, Complex Tactics & Rare Worn Loot
+    # 2. ROAMING NPCs: Human-Body Carpet Fake Players + 20 TPS mc1-human-ai PvP
     # =========================================================================
     async def spawn_roaming_near_player(self, player: str, forced_id: str | None = None) -> None:
         pos = await self.get_player_pos(player)
@@ -590,35 +651,48 @@ class WorldDirector:
         sy = int(min(114, max(36, py + 1))) if dim == "minecraft:the_nether" else int(max(64, py + 2))
 
         npc_id = cfg["id"]
+        mc_name = str(cfg.get("mc_name", npc_id.capitalize()))
         tag = f"mc1_npc_{npc_id}"
-        name_snbt = snbt_text(cfg["display_name"], cfg["chat_color"], bold=True)
-        extra_nbt = f",{cfg['extra_nbt']}" if cfg.get("extra_nbt") else ""
+        probe_tag = "mc1_probe"
 
-        await self.rcon.command(f"kill @e[tag={tag}]")
-
-        nbt = (
-            f'{{CustomName:{name_snbt},CustomNameVisible:1b,PersistenceRequired:1b{extra_nbt},'
-            f'drop_chances:{{head:0.0f,chest:0.0f,legs:0.0f,feet:0.0f,mainhand:0.0f,offhand:0.0f}},'
-            f'Tags:["mc1_npc","mc1_roaming","{tag}"]}}'
+        # Step 1: Use an invisible minecraft:marker probe to locate guaranteed clean open ground
+        await self.rcon.command(f"kill @e[tag={probe_tag}]")
+        await self.rcon.command(
+            f'execute in {dim} run summon minecraft:marker {sx} {sy} {sz} {{Tags:["{probe_tag}"]}}'
         )
-        entity_type = "easy_npc:humanoid" if cfg["initial_stance"] in {"warning", "friendly"} else cfg["combat_entity"]
-        resp = await self.rcon.command(f"execute in {dim} run summon {entity_type} {sx} {sy} {sz} {nbt}")
-        if "Unable to summon" in resp or "Unknown entity" in resp:
-            entity_type = cfg["combat_entity"]
-            await self.rcon.command(f"execute in {dim} run summon {entity_type} {sx} {sy} {sz} {nbt}")
-
-        epos = await self._place_on_safe_ground(dim, px, py, pz, min_d, max_d, tag)
+        epos = await self._place_on_safe_ground(dim, px, py, pz, min_d, max_d, probe_tag)
+        await self.rcon.command(f"kill @e[tag={probe_tag}]")
         if not epos:
-            # No clean open ground found (e.g. dense canopy/ocean/pit) -> abort cleanly!
-            await self.rcon.command(f"tp @e[tag={tag}] 0 -200 0")
-            await self.rcon.command(f"kill @e[tag={tag}]")
             log.info("Skipped spawning roaming NPC '%s' (no clean open ground near %s)", npc_id, player)
             return
 
-        await self._equip_roaming_entity(tag, cfg)
-        hp = await get_entity_health(self.rcon, tag) or float(cfg.get("max_health", 34))
+        ex, ey, ez = epos
+
+        # Step 2: Spawn real human-body Carpet Fake Player directly on open ground
+        await self.rcon.command(f"humanai detach {mc_name}")
+        await self.rcon.command(f"player {mc_name} kill")
+        await asyncio.sleep(0.15)
+        await self.rcon.command(
+            f"player {mc_name} spawn at {ex:.2f} {ey:.2f} {ez:.2f} facing 0 0 in {dim} in survival"
+        )
+        await asyncio.sleep(0.35)
+
+        # Apply fantasy skin, equipment, hotbar items (bow/golden apples/arrows), and tier stats
+        skin_source = cfg.get("skin_source", mc_name)
+        await self.rcon.command(f"skin set mojang {skin_source} {mc_name}")
+        await self._equip_roaming_fake_player(mc_name, cfg)
+
+        # Step 3: Attach our 20 TPS server-side mc1-human-ai brain!
+        combat_style = str(cfg.get("combat_style", "swordsman"))
+        ai_stance = "patrol" if cfg["initial_stance"] == "friendly" else cfg["initial_stance"]
+        await self.rcon.command(
+            f"humanai attach {mc_name} {combat_style} {ai_stance} {ex:.2f} {ey:.2f} {ez:.2f}"
+        )
+
+        hp = await get_entity_health(self.rcon, mc_name) or float(cfg.get("max_health", 34))
         self.active_roaming[npc_id] = ActiveRoamingNpc(
             npc_id=npc_id,
+            mc_name=mc_name,
             display_name=cfg["display_name"],
             tag=tag,
             dimension=dim,
@@ -627,67 +701,67 @@ class WorldDirector:
             stance=cfg["initial_stance"],
             spawned_at=time.time(),
             last_interaction=time.time(),
-            x=epos[0],
-            y=epos[1],
-            z=epos[2],
+            x=ex,
+            y=ey,
+            z=ez,
             last_health=hp,
+            is_fake_player=True,
         )
         self.last_roaming_spawn = time.time()
         log.info(
-            "Spawned roaming NPC '%s' (%s, tier %d, %s) at %.0f, %.0f, %.0f near %s",
+            "Spawned human-AI roaming NPC '%s' (FakePlayer=%s, style=%s, %s, tier %d) at %.0f, %.0f, %.0f near %s",
             cfg["display_name"],
+            mc_name,
+            combat_style,
             dim,
             cfg["tier"],
-            entity_type,
-            epos[0],
-            epos[1],
-            epos[2],
+            ex,
+            ey,
+            ez,
             player,
         )
 
-    async def _equip_roaming_entity(self, tag: str, cfg: dict[str, Any]) -> None:
+    async def _equip_roaming_fake_player(self, mc_name: str, cfg: dict[str, Any]) -> None:
         slot_map = {
             "head": "armor.head",
             "chest": "armor.chest",
             "legs": "armor.legs",
             "feet": "armor.feet",
-            "mainhand": "weapon.mainhand",
+            "mainhand": "hotbar.0",
             "offhand": "weapon.offhand",
         }
+        await self.rcon.command(f"clear {mc_name}")
         for key, item_spec in cfg.get("equipment", {}).items():
             slot = slot_map.get(key)
             if slot:
-                await self.rcon.command(f"item replace entity @e[tag={tag},limit=1] {slot} with {item_spec}")
-        await apply_combat_stats(self.rcon, tag, cfg)
+                await self.rcon.command(f"item replace entity {mc_name} {slot} with {item_spec}")
+        for slot, item_spec in cfg.get("hotbar", {}).items():
+            await self.rcon.command(f"item replace entity {mc_name} {slot} with {item_spec}")
+        await apply_combat_stats(self.rcon, mc_name, cfg, is_fake_player=True)
 
-    async def _escalate_roaming_to_combat(self, active: ActiveRoamingNpc, target_player: str, provoked_innocent: bool = False) -> None:
+    async def _escalate_roaming_to_combat(
+        self,
+        active: ActiveRoamingNpc,
+        target_player: str,
+        provoked_innocent: bool = False,
+        already_hostile_in_mod: bool = False,
+    ) -> None:
         if active.stance == "hostile":
             return
         cfg = self.roaming_cfgs[active.npc_id]
-        epos = await self.get_entity_pos(active.tag) or (active.x, active.y, active.z)
-        x, y, z = epos
-        name_snbt = snbt_text(cfg["display_name"], cfg["chat_color"], bold=True)
+        target = active.mc_name if active.is_fake_player else f"@e[tag={active.tag},limit=1]"
 
-        await self.rcon.command(f"tp @e[tag={active.tag}] 0 -200 0")
-        await self.rcon.command(f"kill @e[tag={active.tag}]")
+        if active.is_fake_player and not already_hostile_in_mod:
+            await self.rcon.command(f"humanai stance {active.mc_name} hostile {sanitize_player(target_player)}")
 
-        extra_nbt = f",{cfg['extra_nbt']}" if cfg.get("extra_nbt") else ""
-        nbt = (
-            f'{{CustomName:{name_snbt},CustomNameVisible:1b,PersistenceRequired:1b{extra_nbt},'
-            f'drop_chances:{{head:0.0f,chest:0.0f,legs:0.0f,feet:0.0f,mainhand:0.0f,offhand:0.0f}},'
-            f'Tags:["mc1_npc","mc1_roaming","{active.tag}"]}}'
-        )
-        await self.rcon.command(f"execute in {active.dimension} run summon {cfg['combat_entity']} {x:.1f} {y:.1f} {z:.1f} {nbt}")
-        await self._equip_roaming_entity(active.tag, cfg)
         await self.rcon.command(
-            f"execute at @e[tag={active.tag},limit=1] run particle minecraft:angry_villager ~ ~1.8 ~ 0.5 0.5 0.5 0.05 14 force"
+            f"execute at {target} run particle minecraft:angry_villager ~ ~1.8 ~ 0.5 0.5 0.5 0.05 14 force"
         )
         await self.rcon.command(
-            f"execute at @e[tag={active.tag},limit=1] run playsound minecraft:entity.ravager.roar master @a[distance=..32] ~ ~ ~ 0.6 1.2"
+            f"execute at {target} run playsound minecraft:entity.ravager.roar master @a[distance=..32] ~ ~ ~ 0.6 1.2"
         )
         active.stance = "hostile"
         active.last_interaction = time.time()
-        active.last_health = float(cfg.get("max_health", 40))
 
         if provoked_innocent:
             new_rep = await self.memory.adjust_reputation(target_player, -15)
@@ -715,7 +789,7 @@ class WorldDirector:
                 f"{cfg['display_name']} (Tier {cfg['tier']}) drew steel against {target_player}!",
                 "red",
             )
-        log.info("Escalated roaming NPC %s to HOSTILE combat against %s", active.npc_id, target_player)
+        log.info("Escalated human-AI roaming NPC %s to HOSTILE combat against %s", active.npc_id, target_player)
 
     async def _drop_roaming_loot(self, active: ActiveRoamingNpc, killer: str | None) -> None:
         cfg = self.roaming_cfgs[active.npc_id]
@@ -818,7 +892,8 @@ class WorldDirector:
             paid = await self._try_pay_toll(player, active)
             if paid:
                 return
-            decision.speech = f"Empty pockets, {player}? You don't have {cfg.get('toll_count', 3)} iron ingots on you — stop wasting my time!"
+            toll_label = str(cfg.get("toll_item", "minecraft:iron_ingot")).split(":")[-1].replace("_", " ")
+            decision.speech = f"Empty pockets, {player}? You don't have {cfg.get('toll_count', 3)} {toll_label}s on you — stop wasting my time!"
 
         await self.rcon.npc_say(
             "@a",
@@ -836,8 +911,7 @@ class WorldDirector:
         if decision.tool == "escalate_combat" and active.is_bandit:
             await self._escalate_roaming_to_combat(active, player)
         elif decision.tool == "stand_down":
-            await self.rcon.command(f"tp @e[tag={active.tag}] 0 -200 0")
-            await self.rcon.command(f"kill @e[tag={active.tag}]")
+            await self._despawn_roaming(active)
             self.active_roaming.pop(active.npc_id, None)
             await self.rcon.system_notice("@a", f"{cfg['display_name']} slipped back into the forest mist.")
 
@@ -864,10 +938,10 @@ class WorldDirector:
             f"Haha, smart choice, {player}! Take your safe passage — until we cross paths again!",
             cfg["icon"],
         )
-        await self.rcon.command(f"tp @e[tag={active.tag}] 0 -200 0")
-        await self.rcon.command(f"kill @e[tag={active.tag}]")
+        await self._despawn_roaming(active)
         self.active_roaming.pop(active.npc_id, None)
-        await self.memory.add_memory(active.npc_id, player, f"{player} paid {toll_count} iron ingots as road toll.")
+        toll_label = toll_item.split(":")[-1].replace("_", " ")
+        await self.memory.add_memory(active.npc_id, player, f"{player} paid {toll_count} {toll_label}(s) as road toll.")
         return True
 
     # =========================================================================
@@ -1265,6 +1339,13 @@ class WorldDirector:
 
                 if not self.online_players:
                     self.first_player_seen_at = 0.0
+                    # Despawn all active Fake Player Roaming NPCs when 0 real players are online
+                    # so MC server PAUSE_WHEN_EMPTY_SECONDS & mc-backup idle pause still work!
+                    if self.active_roaming:
+                        for nid, act in list(self.active_roaming.items()):
+                            await self._despawn_roaming(act)
+                            self.active_roaming.pop(nid, None)
+                        log.info("Despawned active Roaming Fake Players (server empty).")
                     await asyncio.sleep(6.0)
                     continue
 
@@ -1275,9 +1356,9 @@ class WorldDirector:
                 for p in list(self.online_players):
                     await self.get_player_pos(p)
 
-                # 1. Monitor Roaming NPCs across Overworld & Nether
+                # 1. Monitor Roaming NPCs across Overworld & Nether (Fake Players driven by mc1-human-ai)
                 for npc_id, active in list(self.active_roaming.items()):
-                    epos = await self.get_entity_pos(active.tag)
+                    epos = await self.get_roaming_pos(active)
                     if epos is None:
                         nearest_player, nearest_dist = self._nearest_player_in_dim((active.x, active.y, active.z), active.dimension)
                         self.active_roaming.pop(npc_id, None)
@@ -1290,28 +1371,13 @@ class WorldDirector:
                     active.x, active.y, active.z = epos
                     nearest_player, nearest_dist = self._nearest_player_in_dim(epos, active.dimension)
                     cfg = self.roaming_cfgs[npc_id]
-
-                    hp = await get_entity_health(self.rcon, active.tag)
-                    if hp is not None:
-                        if hp < active.last_health - 0.5 and active.stance != "hostile" and nearest_player and nearest_dist <= 12.0:
-                            await self._escalate_roaming_to_combat(
-                                active,
-                                nearest_player,
-                                provoked_innocent=(not active.is_bandit),
-                            )
-                        active.last_health = hp
-
-                    # Make peaceful/warning NPC make eye contact when a player walks up close!
-                    if active.stance != "hostile" and nearest_player and nearest_dist <= 10.0:
-                        await self.rcon.command(
-                            f"rotate @e[tag={active.tag},limit=1] facing entity {nearest_player} eyes"
-                        )
+                    target_sel = active.mc_name if active.is_fake_player else active.tag
 
                     if active.stance == "hostile" and nearest_player and nearest_dist <= 28.0:
                         await run_tactical_combat_tick(
                             self.rcon,
                             npc_id,
-                            active.tag,
+                            target_sel,
                             cfg,
                             epos,
                             nearest_player,
@@ -1338,8 +1404,7 @@ class WorldDirector:
                             await self._escalate_roaming_to_combat(active, p)
 
                     if (now - active.last_interaction) >= self.settings.roaming_despawn_idle_sec:
-                        await self.rcon.command(f"tp @e[tag={active.tag}] 0 -200 0")
-                        await self.rcon.command(f"kill @e[tag={active.tag}]")
+                        await self._despawn_roaming(active)
                         self.active_roaming.pop(npc_id, None)
 
                 # 2. Monitor Special Guild NPCs across Overworld & Nether

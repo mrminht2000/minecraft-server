@@ -42,7 +42,7 @@ DEATH_PHRASES = (
 
 @dataclass
 class LogEvent:
-    kind: str  # "chat" | "join" | "leave" | "death"
+    kind: str  # "chat" | "join" | "leave" | "death" | "npc_provoked" | "npc_killed"
     player: str
     text: str
 
@@ -92,6 +92,21 @@ class MinecraftLogWatcher:
         # Ignore our own RCON command echoes & Chunky logs (do NOT skip all "System chat:" because
         # Minecraft 26.4.1 logs player joins, leaves & deaths under "System chat: <Player> ..."!)
         if "[RCON " in line or "[Rcon:" in line or "[Chunky]" in line:
+            return
+
+        # Fast-path structured hooks emitted directly by our server-side mc1-human-ai mod
+        if "[MC1-HUMAN-AI] " in line:
+            payload = line.split("[MC1-HUMAN-AI] ", 1)[1].strip()
+            m_prov = re.match(r"^PROVOKED\s+([A-Za-z0-9_]+)\s+BY\s+([A-Za-z0-9_]+)\s+FROM\s+([A-Z]+)$", payload)
+            if m_prov:
+                bot_name, attacker, old_stance = m_prov.group(1), m_prov.group(2), m_prov.group(3)
+                await self.on_event(LogEvent("npc_provoked", attacker, f"{bot_name}|{old_stance}"))
+                return
+            m_kill = re.match(r"^KILLED\s+([A-Za-z0-9_]+)\s+BY\s+([A-Za-z0-9_]+)$", payload)
+            if m_kill:
+                bot_name, killer = m_kill.group(1), m_kill.group(2)
+                await self.on_event(LogEvent("npc_killed", killer, bot_name))
+                return
             return
 
         if "[Server thread/INFO]: " not in line:
