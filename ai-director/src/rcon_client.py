@@ -266,10 +266,12 @@ class AsyncRconClient:
                 {"text": "Tip: ", "color": "dark_gray"},
                 {"text": "!rep", "color": "yellow"},
                 {"text": " (Reputation)  •  ", "color": "dark_gray"},
+                {"text": "!bond", "color": "yellow"},
+                {"text": " (NPC Bonds)  •  ", "color": "dark_gray"},
                 {"text": "!era", "color": "yellow"},
-                {"text": " (World Era & Nemeses)  •  ", "color": "dark_gray"},
+                {"text": " (Era/Nemeses)  •  ", "color": "dark_gray"},
                 {"text": "!trial", "color": "yellow"},
-                {"text": " (Endgame Ascension Trials)", "color": "dark_gray"},
+                {"text": " (Trials)", "color": "dark_gray"},
             ],
         ]
         for line in lines:

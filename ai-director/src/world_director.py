@@ -49,6 +49,16 @@ from .loot_and_combat import (
     trigger_merchant_retaliation,
 )
 from .memory_store import MemoryStore
+from .personality import (
+    bandit_aggro_profile,
+    build_personality_prompt_block,
+    check_intimidation_yield,
+    compute_merchant_price_multiplier,
+    compute_special_deal_bonus,
+    evaluate_message_resonance,
+    get_personality,
+    scale_trust_and_rep,
+)
 from .rcon_client import AsyncRconClient, snbt_text
 
 log = logging.getLogger("mc1.director")
@@ -520,6 +530,30 @@ class WorldDirector:
                 "aqua",
             )
             return
+        if lower == "!bond" or lower.startswith("!bond "):
+            parts = lower.split()
+            if len(parts) >= 2:
+                nid = parts[1].lstrip("@")
+                rel = await self.memory.get_relationship(nid, player)
+                prof = get_personality(nid)
+                mult, perk = compute_merchant_price_multiplier(nid, int(rel.get("trust_score", 0)), rel["mood"])
+                perk_txt = f" | Trade Effect: {perk}" if perk else ""
+                await self.rcon.system_notice(
+                    player,
+                    f"Bond with {nid.capitalize()} ({prof.archetype}): {rel['familiarity']} | Trust: {rel.get('trust_score', 0):+d} | Mood: {rel['mood']} | Talks: {rel['interactions']}{perk_txt}",
+                    "aqua",
+                )
+            else:
+                rels = await self.memory.list_player_relationships(player, limit=6)
+                if not rels:
+                    await self.rcon.system_notice(player, "You haven't built personal bonds with any NPCs yet — walk up and chat!", "gray")
+                else:
+                    summary = " | ".join(
+                        f"{r['npc_id'].capitalize()}: {r['trust_score']:+d} ({r['mood']}, {r['familiarity']})"
+                        for r in rels
+                    )
+                    await self.rcon.system_notice(player, f"Personal NPC Bonds ({player}): {summary}", "aqua")
+            return
         if lower == "!trial" or lower.startswith("!trial "):
             parts = lower.split()
             req_tier: int | None = None
@@ -747,8 +781,13 @@ class WorldDirector:
         return summary
 
     async def _build_human_memory_block(self, npc_id: str, player: str, message: str) -> str:
-        """Assemble v3 Hierarchical Bilingual Memory (Pinned + FTS5 + Biographical Facts + Trust + Gossip + Dossier)."""
+        """Assemble v3 Hierarchical Bilingual Memory + Living Personality & Emotional Resonance."""
         rel = await self.memory.get_relationship(npc_id, player)
+        trust = int(rel.get("trust_score", 0))
+        mood = str(rel.get("mood", "neutral"))
+        reaction = evaluate_message_resonance(npc_id, message, trust, mood)
+        pers_block = build_personality_prompt_block(npc_id, trust, mood, reaction)
+
         recalled = await self.memory.recall_memories(npc_id, player, query_text=message, limit=10)
         gossip = await self.memory.get_realm_gossip(player, exclude_npc_id=npc_id, limit=3)
         sit = await self._build_situational_context(player)
@@ -757,9 +796,10 @@ class WorldDirector:
         imp_line = rel["impression_summary"] or "First impressions still forming."
         known_facts = rel.get("known_facts") or []
         lines = [
+            pers_block,
             f"Live Scene: {sit}",
             f"Faction Standings — Guild: {reps['valoria_guild']} | Wild Rangers: {reps['wild_rangers']} | Shadow Syndicate: {reps['shadow_syndicate']}",
-            f"Personal Bond with {player}: {rel['familiarity']} ({rel['interactions']} talks, mood={rel['mood']}, trust={rel.get('trust_score', 0):+d}) — {imp_line}",
+            f"Personal Bond with {player}: {rel['familiarity']} ({rel['interactions']} talks, mood={mood}, trust={trust:+d}) — {imp_line}",
             f"Known Biographical Facts: {known_facts or ['None yet']}",
             f"Relevant Memories (pinned + bilingual FTS5): {recalled or ['None yet']}",
         ]
@@ -783,7 +823,25 @@ class WorldDirector:
         pinned: bool = False,
         trust_delta: int = 0,
         force_consolidate: bool = False,
-    ) -> None:
+        apply_rep: bool = True,
+    ) -> tuple[int, int]:
+        """Persist dialogue, apply personality-scaled trust/reputation/mood shifts, and return (eff_trust, eff_rep)."""
+        rel_before = await self.memory.get_relationship(npc_id, player)
+        old_trust = int(rel_before.get("trust_score", 0))
+        old_mood = str(rel_before.get("mood", "neutral"))
+        reaction = evaluate_message_resonance(npc_id, user_msg, old_trust, old_mood)
+
+        # Sincere apology softens an active grudge cleanly!
+        apology_boost = 0
+        low_msg = user_msg.lower()
+        if old_trust < 0 and any(w in low_msg for w in ("sorry", "apologize", "forgive", "xin loi", "tha thu")):
+            apology_boost = 5
+            reaction.resonance_mood_hint = "wary" if old_trust <= -20 else "neutral"
+
+        eff_trust, eff_rep, primary_fac = scale_trust_and_rep(
+            npc_id, trust_delta, reaction.resonance_trust_delta + apology_boost
+        )
+
         await self.memory.add_turn(npc_id, player, "user", user_msg)
         await self.memory.add_turn(npc_id, player, "assistant", reply)
         if note:
@@ -791,13 +849,28 @@ class WorldDirector:
             await self.memory.add_memory(
                 npc_id, player, note, importance=importance, category=cat, tags=tags, pinned=pinned
             )
-        _, needs_consolidation = await self.memory.touch_relationship(
-            npc_id, player, trust_delta=trust_delta, force_consolidate=force_consolidate
+        rel_after, needs_consolidation = await self.memory.touch_relationship(
+            npc_id, player, trust_delta=eff_trust, force_consolidate=force_consolidate
         )
+        if reaction.matched_likes or reaction.matched_dislikes or apology_boost > 0:
+            await self.memory.set_relationship_mood(npc_id, player, reaction.resonance_mood_hint)
+        if apply_rep and eff_rep != 0:
+            await self.memory.adjust_reputation(player, eff_rep, faction=primary_fac)
+
+        # Notify player subtly on significant personality resonance or crossing a Bond milestone!
+        new_trust = int(rel_after.get("trust_score", 0))
+        if old_trust < 25 <= new_trust:
+            await self.rcon.system_notice(player, f"✦ {npc_name} now views you as a Trusted Friend (Trust {new_trust:+d}) — loyalty discounts & better deals unlocked!", "gold")
+        elif old_trust < 50 <= new_trust:
+            await self.rcon.system_notice(player, f"✦ SWORN BOND! {npc_name} deeply trusts you (Trust {new_trust:+d}) — maximum friendship perks unlocked!", "aqua")
+        elif old_trust > -20 >= new_trust:
+            await self.rcon.system_notice(player, f"⚠ {npc_name} now holds a Grudge against you (Trust {new_trust:+d}) — apologize or earn back their favor!", "red")
+
         if needs_consolidation:
             await self.memory.enqueue_reflection(npc_id, npc_name, player, {"trigger": "dialogue"}, job_type="memory")
             if self.brain.is_ready:
                 asyncio.create_task(drain_one_reflection(self.memory, self.brain))
+        return eff_trust, eff_rep
 
     async def _talk_to_god(self, player: str, message: str) -> None:
         await self._summon_god_near(player)
@@ -1524,8 +1597,27 @@ class WorldDirector:
             ),
         )
 
-        # Handle natural toll payment directly before printing final reply
+        # Personality-driven Intimidation / Cowardice Mercy Check for roaming bandits!
+        if active.is_bandit and active.stance == "warning" and decision.tool in {"none", "escalate_combat"}:
+            low_m = message.lower()
+            if any(w in low_m for w in ("back off", "flee", "know who i am", "step aside", "or else", "cut di", "cút đi", "biết ta là ai")):
+                gear = await inspect_player_gear(self.rcon, player)
+                if check_intimidation_yield(active.npc_id, gear.gear_tier, rep):
+                    decision.tool = "stand_down"
+                    decision.speech = f"Whoa—easy there, {player}! Didn't realize I was staring down a Champion in Tier-{gear.gear_tier} steel! Take the road, I'm out!"
+                    decision.emotion = "wary"
+
+        # Handle natural toll payment (or Sworn Bond toll waiver!) directly before printing final reply
         if decision.tool == "pay_toll":
+            if int(rel.get("trust_score", 0)) >= 45:
+                await self.rcon.npc_say(
+                    player, cfg["display_name"], cfg["title"], cfg["chat_color"],
+                    f"Keep your metal, old friend {player}! For a Sworn comrade like you, the road is free today!",
+                    cfg["icon"], to_player=player, origin=active.mc_name, radius=28, bubble_host=active.mc_name,
+                )
+                await self._despawn_roaming(active)
+                self.active_roaming.pop(active.npc_id, None)
+                return
             paid = await self._try_pay_toll(player, active)
             if paid:
                 return
@@ -1722,13 +1814,23 @@ class WorldDirector:
                 return None, False
             return saved, False
 
-        # Tiered chance & discount strictly rewarding higher Reputation!
+        # Tiered chance & discount strictly rewarding higher Reputation + Personality Generosity & Personal Trust!
+        rel = await self.memory.get_relationship(npc_id, player)
+        trust = int(rel.get("trust_score", 0))
+        mood = str(rel.get("mood", "neutral"))
+        bonus_chance, bonus_disc = compute_special_deal_bonus(npc_id, trust, mood)
+        if bonus_chance <= -1.0:
+            return None, False  # Active grudge blocks Special Deals!
+
         if rep >= 40:
-            chance, disc_pct = 0.65, 30
+            base_chance, disc_pct = 0.65, 30
         elif rep >= 30:
-            chance, disc_pct = 0.45, 25
+            base_chance, disc_pct = 0.45, 25
         else:
-            chance, disc_pct = 0.25, 20
+            base_chance, disc_pct = 0.25, 20
+
+        chance = min(0.92, base_chance + bonus_chance)
+        disc_pct = min(40, disc_pct + bonus_disc)
 
         if random.random() >= chance:
             await self.memory.set_kv(kv_key, {"active": False, "used": False})
@@ -1776,10 +1878,22 @@ class WorldDirector:
             return
         rep = await self.memory.get_reputation(player)
         syn_rep = await self.memory.get_reputation(player, "shadow_syndicate")
-        vip_unlocked = bool(await self.memory.get_kv(f"vip_{npc_id}:{player.lower()}")) if cfg.get("vip_trades") else False
-        trades = list(cfg.get("trades", []))
+        rel = await self.memory.get_relationship(npc_id, player)
+        trust = int(rel.get("trust_score", 0))
+        mood = str(rel.get("mood", "neutral"))
+        price_mult, _ = compute_merchant_price_multiplier(npc_id, trust, mood)
+
+        vip_unlocked = (trust >= 50) or (bool(await self.memory.get_kv(f"vip_{npc_id}:{player.lower()}")) if cfg.get("vip_trades") else False)
+        base_trades = list(cfg.get("trades", []))
         if vip_unlocked and cfg.get("vip_trades"):
-            trades.extend(cfg.get("vip_trades", []))
+            base_trades.extend(cfg.get("vip_trades", []))
+
+        # Apply personal Trust/Mood price modifier cleanly to GUI offers
+        trades = []
+        for t in base_trades:
+            nt = dict(t)
+            nt["buy_count"] = max(1, min(64, int(round(int(t["buy_count"]) * price_mult))))
+            trades.append(nt)
 
         mythic_offer, _ = await self._get_daily_mythic_offer(npc_id, player, rep, syn_rep)
         deal, _ = await self._get_or_roll_special_deal(npc_id, player, rep, vip_unlocked, mythic_offer)
@@ -2165,6 +2279,7 @@ class WorldDirector:
             radius=28,
             bubble_host=role_tag,
         )
+        # Note: _post_chat_memory_update already applied personality-scaled trust + faction reputation!
         await self._post_chat_memory_update(
             npc_id,
             cfg["display_name"],
@@ -2177,12 +2292,13 @@ class WorldDirector:
             pinned=decision.pin_memory,
             trust_delta=decision.reputation_delta,
             force_consolidate=(decision.tool in {"unlock_vip_discount", "hire_companion", "complete_quest"}),
+            apply_rep=True,
         )
-        if decision.reputation_delta:
-            fac = "shadow_syndicate" if npc_id == "vesper" else ("wild_rangers" if npc_id == "thorne" else "valoria")
-            await self.memory.adjust_reputation(player, decision.reputation_delta, faction=fac)
 
-        if cfg.get("vip_trades") and decision.tool == "unlock_vip_discount":
+        # Sworn Bond (Trust >= 50) automatically unlocks VIP stock!
+        rel_now = await self.memory.get_relationship(npc_id, player)
+        auto_vip = bool(cfg.get("vip_trades") and int(rel_now.get("trust_score", 0)) >= 50 and not vip_unlocked)
+        if cfg.get("vip_trades") and (decision.tool == "unlock_vip_discount" or auto_vip):
             await self.memory.set_kv(f"vip_{npc_id}:{player.lower()}", True)
             await self._refresh_villager_gui_offers(npc_id, player)
             await self.rcon.system_notice(player, f"{cfg['display_name']} unlocked secret VIP stock for you!", "gold")
@@ -2322,18 +2438,23 @@ class WorldDirector:
             if int(q["progress"]) < int(q["required_count"]):
                 return False, "Vanquish a roaming brigand first, then return to claim your reward!"
 
-        reward = int(q["reward_emeralds"])
+        rel_q = await self.memory.get_relationship(npc_id, player)
+        bond_bonus = 2 if int(rel_q.get("trust_score", 0)) >= 50 else 0
+        reward = int(q["reward_emeralds"]) + bond_bonus
         await self.memory.complete_quest(int(q["id"]))
         await self.rcon.command(f"give {p} minecraft:emerald {reward}")
         await self.rcon.command(
             f"execute at {p} run playsound minecraft:entity.player.levelup master {p} ~ ~ ~ 0.8 1.2"
         )
-        await self.memory.adjust_reputation(player, 4)
+        eff_trust_q, eff_rep_q, fac_q = scale_trust_and_rep(npc_id, 4, 2)
+        await self.memory.touch_relationship(npc_id, player, trust_delta=eff_trust_q)
+        await self.memory.adjust_reputation(player, eff_rep_q, faction=fac_q)
         await self.memory.add_memory(
             npc_id, player, f"{player} faithfully completed quest: {q['summary']}.",
             importance=8, category="social", tags=["quest", "completed"], pinned=True,
         )
-        return True, f"Quest Complete! +{reward} Emeralds & +4 Guild Rep"
+        bonus_txt = f" (incl. +{bond_bonus} Sworn Bond bonus!)" if bond_bonus else ""
+        return True, f"Quest Complete! +{reward} Emeralds{bonus_txt} & +{eff_rep_q} Rep"
 
     async def _handle_bounty_claim(self, player: str) -> None:
         bounties = await self.memory.pop_unclaimed_bounties(player)
@@ -2389,22 +2510,35 @@ class WorldDirector:
         )
 
         p = sanitize_player(player)
-        need = int(deal["deal_cost"]) if using_deal else int(chosen["buy_count"])
+        rel_t = await self.memory.get_relationship(npc_id, player)
+        price_mult, price_note = compute_merchant_price_multiplier(npc_id, int(rel_t.get("trust_score", 0)), str(rel_t.get("mood", "neutral")))
+        base_need = int(chosen["buy_count"])
+        if using_deal:
+            need = int(deal["deal_cost"])
+        elif is_mythic_req:
+            need = base_need  # Mythic items keep strict base price unless Special Deal rolled
+        else:
+            need = max(1, min(64, int(round(base_need * price_mult))))
         check = await self.rcon.command(f"clear {p} {chosen['buy_item']} 0")
         m = re.search(r"Found (\d+) matching", check)
         have = int(m.group(1)) if m else 0
         if have < need:
-            return False, f"you need {need} {chosen['buy_item'].split(':')[-1].replace('_', ' ')}(s), but carry only {have}."
+            return False, f"you need {need} {chosen['buy_item'].split(':')[-1].replace('_', ' ')}(s){(' [' + price_note + ']') if (price_note and not using_deal and not is_mythic_req) else ''}, but carry only {have}."
 
         await self.rcon.command(f"clear {p} {chosen['buy_item']} {need}")
         await self.rcon.command(f"give {p} {chosen['sell_item']} {int(chosen['sell_count'])}")
-        await self.memory.adjust_reputation(player, 2 if is_mythic_req else 1)
+        eff_t, eff_r, fac_t = scale_trust_and_rep(npc_id, 2 if is_mythic_req else 1, 1)
+        await self.memory.touch_relationship(npc_id, player, trust_delta=eff_t)
+        if eff_r != 0:
+            await self.memory.adjust_reputation(player, eff_r, faction=fac_t)
 
         notes: list[str] = []
         if using_deal:
             deal["used"] = True
             await self.memory.set_kv(deal_key, deal)
             notes.append(f"Special Deal -{deal['discount_pct']}% applied! Paid {need} instead of {deal['orig_cost']}")
+        elif price_note and not is_mythic_req and need != base_need:
+            notes.append(f"{price_note}: paid {need} instead of {base_need}")
 
         if is_mythic_req:
             m_key = f"daily_mythic:{npc_id}:{today}"
@@ -2548,11 +2682,12 @@ class WorldDirector:
                         if (
                             active.is_bandit
                             and active.stance == "warning"
-                            and d <= 3.5
                             and p in active.warned_players
-                            and (now - active.spawned_at) >= 10.0
                         ):
-                            await self._escalate_roaming_to_combat(active, p)
+                            rel_b = await self.memory.get_relationship(active.npc_id, p)
+                            patience_sec, trig_dist = bandit_aggro_profile(active.npc_id, int(rel_b.get("trust_score", 0)))
+                            if d <= trig_dist and (now - active.spawned_at) >= patience_sec:
+                                await self._escalate_roaming_to_combat(active, p)
 
                     if active.is_companion and active.companion_expires_at > 0 and now >= active.companion_expires_at:
                         await self.rcon.npc_say(

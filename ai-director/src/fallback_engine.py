@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from .llm_brain import NpcDecision
+from .personality import evaluate_message_resonance, get_personality
 
 
 @dataclass
@@ -680,6 +681,28 @@ def _role_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
             args={},
             reputation_delta=0,
             memory_note="",
+        )
+
+    # Personality resonance check (works even 100% offline!)
+    reaction = evaluate_message_resonance(npc, ctx.message, ctx.trust_score, ctx.mood)
+    prof = get_personality(npc)
+    if reaction.matched_dislikes and not _has_any(msg, ("buy", "purchase", "mua", "quest", "nhiệm vụ")):
+        return NpcDecision(
+            speech=f"Watch thy words, {p}! As a {prof.archetype}, I have zero patience for such talk — earn back my respect!",
+            emotion="warning",
+            tool="none",
+            args={},
+            reputation_delta=-2,
+            memory_note=f"{p} offended {npc} by mentioning {reaction.matched_dislikes[0]}.",
+        )
+    if reaction.matched_likes and not _has_any(msg, ("buy", "purchase", "mua", "quest", "nhiệm vụ", "discount", "vip", "hire", "thue", "curse", "trial")):
+        return NpcDecision(
+            speech=f"Hah, now you speak my language, {p}! Mentioning '{reaction.matched_likes[0]}' truly brightens my day — ask me anything or browse my wares!",
+            emotion="friendly",
+            tool="none",
+            args={},
+            reputation_delta=2,
+            memory_note=f"{p} bonded warmly with {npc} over {reaction.matched_likes[0]}.",
         )
 
     # Check Special Deal acceptance ("take the special deal", "buy the deal", "chốt ưu đãi")

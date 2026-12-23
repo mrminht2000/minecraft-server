@@ -593,6 +593,37 @@ class MemoryStore:
         )
         await self._db.commit()
 
+    async def set_relationship_mood(self, npc_id: str, player: str, mood: str) -> None:
+        assert self._db is not None
+        await self._db.execute(
+            """
+            INSERT INTO npc_relationships(npc_id, player, interactions, mood, impression_summary, trust_score, known_facts_json, last_consolidated_at, last_seen_at)
+            VALUES (?, ?, 0, ?, '', 0, '[]', 0, ?)
+            ON CONFLICT(npc_id, player) DO UPDATE SET
+                mood = excluded.mood,
+                last_seen_at = excluded.last_seen_at
+            """,
+            (npc_id.lower(), player.lower(), (mood or "neutral")[:32], time.time()),
+        )
+        await self._db.commit()
+
+    async def list_player_relationships(self, player: str, limit: int = 8) -> list[dict[str, Any]]:
+        assert self._db is not None
+        async with self._db.execute(
+            "SELECT * FROM npc_relationships WHERE player = ? ORDER BY ABS(trust_score) DESC, interactions DESC LIMIT ?",
+            (player.lower(), limit),
+        ) as cur:
+            rows = await cur.fetchall()
+        out = []
+        for row in rows:
+            d = dict(row)
+            n = int(d["interactions"])
+            d["familiarity"] = (
+                "Confidant" if n >= 12 else ("Familiar" if n >= 5 else ("Acquaintance" if n >= 2 else "Stranger"))
+            )
+            out.append(d)
+        return out
+
     # --- Multi-Faction Reputation (valoria_guild, wild_rangers, shadow_syndicate) ---
     async def get_reputation(self, player: str, faction: str = "valoria") -> int:
         assert self._db is not None
