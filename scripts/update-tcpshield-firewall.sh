@@ -2,25 +2,30 @@
 # =============================================================================
 # TCPShield + Docker-Safe Anti-DDoS / Anti-Scanner Firewall Script
 #
-# CRITICAL: Docker publishes ports via iptables BEFORE UFW's INPUT chain!
-# This script locks down BOTH:
-#   1. Host UFW rules (SSH + deny default incoming)
-#   2. Docker's `DOCKER-USER` chain via a dedicated `TCPSHIELD_MC` chain so ONLY
-#      official TCPShield edge IPs (https://tcpshield.com/v4/) can reach port 25565/tcp
-#      (which terminates at Velocity Proxy with `haproxy-protocol = true`).
+# CRITICAL:
+#   1. Docker publishes ports via PREROUTING DNAT -> FORWARD -> DOCKER-USER,
+#      bypassing UFW's INPUT chain AND rewriting dst port (25565 -> 25577).
+#   2. This script hooks `TCPSHIELD_MC` into `DOCKER-USER` matching BOTH
+#      conntrack original port (`--ctorigdstport 25565`) and container port
+#      (`--dport 25577`), allowing ONLY official TCPShield IPv4 CIDRs
+#      (`https://tcpshield.com/v4/` + `https://tcpshield.com/v4-cf/`).
 #   3. Blocks direct public UDP 24454 by default so Simple Voice Chat cannot leak
 #      the VPS origin IP (route UDP through Playit.gg or TCPShield Sentry Tunnel).
 #
-# Usage: sudo ./scripts/update-tcpshield-firewall.sh [deploy_dir]
-# Cron (daily 04:00): 0 4 * * * /opt/mc1-server/scripts/update-tcpshield-firewall.sh /opt/mc1-server >/var/log/tcpshield-fw.log 2>&1
+# Usage: sudo ./scripts/update-tcpshield-firewall.sh
+# Cron (daily 04:00): 0 4 * * * root /usr/local/sbin/update-tcpshield-firewall.sh >/var/log/tcpshield-fw.log 2>&1
 # =============================================================================
 
 set -euo pipefail
 
 MC_PORT="${MC_PORT:-25565}"
+PROXY_INTERNAL_PORT="${PROXY_INTERNAL_PORT:-25577}"
 VOICE_PORT="${VOICE_PORT:-24454}"
 ALLOW_DIRECT_VOICE_UDP="${ALLOW_DIRECT_VOICE_UDP:-false}"
-TCPSHIELD_IPV4_URL="https://tcpshield.com/v4/"
+TCPSHIELD_URLS=(
+  "https://tcpshield.com/v4/"
+  "https://tcpshield.com/v4-cf/"
+)
 CHAIN_NAME="TCPSHIELD_MC"
 
 if [[ "${EUID}" -ne 0 ]]; then
@@ -28,23 +33,31 @@ if [[ "${EUID}" -ne 0 ]]; then
   exit 1
 fi
 
-echo "[INFO] Fetching official TCPShield IPv4 ranges from ${TCPSHIELD_IPV4_URL} ..."
+echo "[INFO] Fetching official TCPShield IPv4 ranges..."
+TMP_RAW="$(mktemp)"
 TMP_IPS="$(mktemp)"
-trap 'rm -f "${TMP_IPS}"' EXIT
+trap 'rm -f "${TMP_RAW}" "${TMP_IPS}"' EXIT
 
-curl -fsSL --retry 3 --max-time 15 "${TCPSHIELD_IPV4_URL}" \
-  | tr -d '\r' \
+for url in "${TCPSHIELD_URLS[@]}"; do
+  if curl -fsSL --retry 3 --max-time 15 "${url}" >> "${TMP_RAW}"; then
+    printf '\n' >> "${TMP_RAW}"
+  else
+    echo "[WARN] Failed to fetch ${url}" >&2
+  fi
+done
+
+tr -d '\r' < "${TMP_RAW}" \
   | grep -E '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+(/[0-9]+)?$' \
   | sort -u > "${TMP_IPS}"
 
 IP_COUNT="$(wc -l < "${TMP_IPS}")"
-if [[ "${IP_COUNT}" -lt 5 ]]; then
+if [[ "${IP_COUNT}" -lt 2 ]]; then
   echo "[ERROR] Suspiciously low TCPShield IP count (${IP_COUNT}). Aborting to avoid lockout!" >&2
   exit 1
 fi
-echo "[INFO] Loaded ${IP_COUNT} TCPShield CIDR ranges."
+echo "[INFO] Loaded ${IP_COUNT} unique TCPShield IPv4 CIDR ranges."
 
-# --- 1. Build atomic iptables chain for Docker-published Velocity port (25565/tcp) ---
+# --- 1. Build atomic iptables chain for Docker-published Velocity port ---
 iptables -N "${CHAIN_NAME}" 2>/dev/null || true
 iptables -F "${CHAIN_NAME}"
 
@@ -62,24 +75,42 @@ done < "${TMP_IPS}"
 # Drop all direct scanners/attackers trying to bypass TCPShield!
 iptables -A "${CHAIN_NAME}" -j DROP
 
-# Hook TCPSHIELD_MC into DOCKER-USER (for container-bound traffic) and INPUT
-for parent_chain in DOCKER-USER INPUT; do
-  if iptables -L "${parent_chain}" -n >/dev/null 2>&1; then
-    while iptables -C "${parent_chain}" -p tcp --dport "${MC_PORT}" -j "${CHAIN_NAME}" 2>/dev/null; do
-      iptables -D "${parent_chain}" -p tcp --dport "${MC_PORT}" -j "${CHAIN_NAME}"
-    done
-    iptables -I "${parent_chain}" 1 -p tcp --dport "${MC_PORT}" -j "${CHAIN_NAME}"
-  fi
-done
+# Hook TCPSHIELD_MC into DOCKER-USER (after PREROUTING DNAT: match both ctorigdstport and container port)
+if iptables -L DOCKER-USER -n >/dev/null 2>&1; then
+  # Clean up any previous hooks
+  while iptables -C DOCKER-USER -p tcp -m conntrack --ctorigdstport "${MC_PORT}" -j "${CHAIN_NAME}" 2>/dev/null; do
+    iptables -D DOCKER-USER -p tcp -m conntrack --ctorigdstport "${MC_PORT}" -j "${CHAIN_NAME}"
+  done
+  while iptables -C DOCKER-USER -p tcp --dport "${PROXY_INTERNAL_PORT}" -j "${CHAIN_NAME}" 2>/dev/null; do
+    iptables -D DOCKER-USER -p tcp --dport "${PROXY_INTERNAL_PORT}" -j "${CHAIN_NAME}"
+  done
+  while iptables -C DOCKER-USER -p tcp --dport "${MC_PORT}" -j "${CHAIN_NAME}" 2>/dev/null; do
+    iptables -D DOCKER-USER -p tcp --dport "${MC_PORT}" -j "${CHAIN_NAME}"
+  done
+
+  iptables -I DOCKER-USER 1 -p tcp -m conntrack --ctorigdstport "${MC_PORT}" -j "${CHAIN_NAME}"
+  iptables -I DOCKER-USER 2 -p tcp --dport "${PROXY_INTERNAL_PORT}" -j "${CHAIN_NAME}"
+fi
+
+# Also guard host INPUT chain on MC_PORT
+if iptables -L INPUT -n >/dev/null 2>&1; then
+  while iptables -C INPUT -p tcp --dport "${MC_PORT}" -j "${CHAIN_NAME}" 2>/dev/null; do
+    iptables -D INPUT -p tcp --dport "${MC_PORT}" -j "${CHAIN_NAME}"
+  done
+  iptables -I INPUT 1 -p tcp --dport "${MC_PORT}" -j "${CHAIN_NAME}"
+fi
 
 # --- 2. Protect Simple Voice Chat UDP port ---
 if iptables -L DOCKER-USER -n >/dev/null 2>&1; then
   while iptables -C DOCKER-USER -p udp --dport "${VOICE_PORT}" -j DROP 2>/dev/null; do
     iptables -D DOCKER-USER -p udp --dport "${VOICE_PORT}" -j DROP
   done
+  while iptables -C DOCKER-USER -p udp --dport "${VOICE_PORT}" -s 127.0.0.0/8 -j RETURN 2>/dev/null; do
+    iptables -D DOCKER-USER -p udp --dport "${VOICE_PORT}" -s 127.0.0.0/8 -j RETURN
+  done
   if [[ "${ALLOW_DIRECT_VOICE_UDP}" != "true" ]]; then
-    iptables -I DOCKER-USER 2 -p udp --dport "${VOICE_PORT}" -s 127.0.0.0/8 -j RETURN 2>/dev/null || true
-    iptables -I DOCKER-USER 3 -p udp --dport "${VOICE_PORT}" -j DROP
+    iptables -I DOCKER-USER 3 -p udp --dport "${VOICE_PORT}" -s 127.0.0.0/8 -j RETURN
+    iptables -I DOCKER-USER 4 -p udp --dport "${VOICE_PORT}" -j DROP
     echo "[INFO] Direct public UDP ${VOICE_PORT} is BLOCKED (use Playit/Sentry Tunnel for zero IP leak)."
   else
     echo "[WARN] Direct public UDP ${VOICE_PORT} is ALLOWED (ensure your VPS has UDP DDoS mitigation)."

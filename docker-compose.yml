@@ -4,7 +4,7 @@ services:
   #    Dokploy-compatible: uses named volume & no hardcoded container_name
   # ===========================================================================
   proxy:
-    image: itzg/mc-proxy:java21
+    image: itzg/mc-proxy:java25
     restart: unless-stopped
     depends_on:
       mc:
