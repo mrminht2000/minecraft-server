@@ -69,6 +69,8 @@ _VI_STRONG_PHRASES: tuple[str, ...] = (
     "ve nha", "thue tho", "muon mua", "toi muon", "minh muon", "lam on",
     "cam on", "tam biet", "ban oi", "than oi", "duoc khong", "khong can",
     "co the", "dung lai", "nhu the", "bao gio", "tu bo", "an uong", "di ngu",
+    "ban la ai", "hom nay", "co gi moi", "mo kho", "met qua", "doi qua",
+    "cuu voi", "xin it", "xin do an",
 )
 
 _VI_STRONG_WORDS: frozenset[str] = frozenset({
@@ -77,13 +79,13 @@ _VI_STRONG_WORDS: frozenset[str] = frozenset({
     "danh", "cuop", "thien", "phai", "nhung", "cua", "nhieu", "nhanh", "ngoc",
     "nuoc", "tuong", "thap", "quang", "xong", "tiep", "phuoc", "lanh", "thach",
     "chuyen", "phang", "ngay", "thang", "xuong", "muon", "truoc", "cung",
-    "nhau", "tuyet",
+    "nhau", "tuyet", "cuu", "voi", "giuong",
 })
 
 _VI_SOFT_WORDS: frozenset[str] = frozenset({
     "nha", "kho", "mua", "mau", "cho", "di", "dau", "bac", "tay", "nam",
     "lai", "vao", "het", "gia", "tien", "cau", "nhe", "vay", "sao", "cong",
-    "thoi", "nua", "cang", "vua", "roi",
+    "thoi", "nua", "cang", "vua", "roi", "xin", "cai",
 })
 
 _VI_COLLISION_WORDS: frozenset[str] = frozenset({

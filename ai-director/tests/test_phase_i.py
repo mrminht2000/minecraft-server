@@ -484,6 +484,13 @@ class TestI8VietnameseDetection(unittest.TestCase):
             "cống nạp vàng",
             "kho\u0302ng",
             "troi mua to",
+            "ban la ai",
+            "hom nay co gi moi",
+            "xin it do an",
+            "mo kho vip",
+            "met qua",
+            "doi qua cuu voi",
+            "cho xin cai giuong",
         )
         en_cases = (
             "make it day in this urban area",
@@ -494,6 +501,9 @@ class TestI8VietnameseDetection(unittest.TestCase):
             "ban an account",
             "don't go to ban him today",
             "kill them and take a nap on the hay",
+            "do an experiment",
+            "we met in LA about AI",
+            "vip room",
             "kho",
             "mua",
             "to",
