@@ -64,7 +64,8 @@ Chi phí: **`8 Emeralds`** (`wild_rangers >= 15`) hoặc **`12 Emeralds`**, th�
   2. **Xây theo Blueprint Động + Xoay 4 hướng (`@bram build <tên> [north|east|south|west]`)**:
      - Gồm **5 mẫu Fantasy cài sẵn** (`watchtower`, `cottage`, `storage_barn`, `bridge`, `wall_segment`) **VÀ không giới hạn file `.nbt` chuẩn Vanilla Structure / Litematica**!
      - **Thêm công trình mới không cần sửa code hay restart**:
-       - *Trong game*: Quét `Pos1`–`Pos2` quanh công trình bất kỳ bằng Surveyor's Wand → gõ **`@bram save <tên>`** (lưu thẳng vào `/data/mc1-blueprints/<tên>.nbt`, xóa bằng `@bram delete <tên>`).
+       - *Trong game*: Quét `Pos1`–`Pos2` quanh công trình bất kỳ bằng Surveyor's Wand (giới hạn **3 gậy/người/ngày** qua `builder:wand:<player>`) → gõ **`@bram save <tên>`** (lưu thẳng vào `/data/mc1-blueprints/<tên>.nbt`, xóa bằng `@bram delete <tên>`). Lưu ý D5: Chuông Sanctuary Bell **chỉ ngăn xuất hiện NPC PvP** trong bán kính 24 block, **không** dừng trận giao tranh đang diễn ra.
+- **Chặn kẻ phản bội (Traitor GUI Block)**: Người chơi có danh vọng `valoria_guild <= -20` bị đồng bộ tag vanilla `mc1_traitor` (khi đăng nhập, khi khởi động lại `ai-director`, khi đánh thương nhân, và mỗi 60s nếu trạng thái đổi). `onUseEntity` trong Java kiểm tag này để chặn mở GUI mua bán tương đương chốt chat.
        - *Từ Litematica / Structure Block*: Xuất `.nbt` rồi thả vào thư mục [`blueprints/`](../../blueprints/README.md) (mount `/extras/blueprints`) hoặc `/data/mc1-blueprints/`.
      - Tự động xoay chuẩn 100% hướng cầu thang, slab, cửa, gỗ theo 4 hướng (`north/east/south/west` hoặc `0/90/180/270`) và **bắt buộc người chơi chuẩn bị đủ vật liệu** trong túi đồ hoặc Rương trong bán kính `12m`.
   3. **Di chuyển Công trình (`@bram move here`)**: Tháo dỡ công trình `[Pos1..Pos2]` từ trên xuống và xây lại nguyên vẹn `BlockState` tại vị trí đích (chặn nếu còn rương chứa đồ để chống mất item).

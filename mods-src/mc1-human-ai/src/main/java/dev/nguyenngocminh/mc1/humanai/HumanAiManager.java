@@ -872,6 +872,15 @@ public final class HumanAiManager {
         if (villagerTag == null || villagerTag.isBlank()) {
             return InteractionResult.PASS;
         }
+        if (sp.entityTags().contains("mc1_traitor")) {
+            faceTarget(targetBot, sp);
+            sp.sendSystemMessage(
+                    net.minecraft.network.chat.Component.literal("The Guild refuses to trade with a known traitor! Redeem your reputation first.")
+                            .withStyle(net.minecraft.ChatFormatting.RED),
+                    false
+            );
+            return InteractionResult.SUCCESS;
+        }
         ServerLevel level = (ServerLevel) world;
         Villager backing = findBackingVillager(level, villagerTag, targetBot);
         if (backing == null) {

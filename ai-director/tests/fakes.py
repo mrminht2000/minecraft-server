@@ -6,6 +6,8 @@ import asyncio
 import os
 import re
 import tempfile
+import time
+from collections import deque
 from pathlib import Path
 from typing import Any, Callable
 
@@ -137,15 +139,19 @@ class FakeRcon(AsyncRconClient):
         self.log: list[str] = []
 
     async def command(self, cmd: str) -> str:
-        async with self._lock:
-            if self.latency > 0:
-                await asyncio.sleep(self.latency)
-            self.log.append(cmd)
-            for prefix in sorted(self.replies.keys(), key=len, reverse=True):
-                if cmd.startswith(prefix):
-                    reply = self.replies[prefix]
-                    return reply(cmd) if callable(reply) else reply
-            return ""
+        t0 = time.monotonic()
+        try:
+            async with self._lock:
+                if self.latency > 0:
+                    await asyncio.sleep(self.latency)
+                self.log.append(cmd)
+                for prefix in sorted(self.replies.keys(), key=len, reverse=True):
+                    if cmd.startswith(prefix):
+                        reply = self.replies[prefix]
+                        return reply(cmd) if callable(reply) else reply
+                return ""
+        finally:
+            self._record_metric(t0)
 
 
 class FakeBrain:
@@ -159,6 +165,8 @@ class FakeBrain:
         self.delay = delay
         self.decision = decision
         self.calls: list[dict[str, Any]] = []
+        self.metrics_llm_ms: deque[float] = deque(maxlen=500)
+        self.metrics_fallback_outcomes: deque[int] = deque(maxlen=500)
 
     def get_router_status(self) -> str:
         return "FakeBrain"

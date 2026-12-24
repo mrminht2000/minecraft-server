@@ -20,6 +20,7 @@ import json
 import logging
 import re
 import time
+from collections import deque
 from dataclasses import dataclass
 from typing import Any, Callable
 
@@ -372,6 +373,8 @@ class LLMBrain:
         # Track active local GPU chat requests so concurrent players overflow immediately to 9router_chat!
         self._local_chat_inflight: int = 0
         self._chat_sem = asyncio.Semaphore(max(1, int(settings.llm_chat_concurrency)))
+        self.metrics_llm_ms: deque[float] = deque(maxlen=500)
+        self.metrics_fallback_outcomes: deque[int] = deque(maxlen=500)
         chat_active = [f"{p.name}({p.model})" for p in self.chat_combo if p.configured]
         reason_active = [f"{p.name}({p.model})" for p in self.reasoning_combo if p.configured]
         log.info(
@@ -524,11 +527,14 @@ class LLMBrain:
         raw: str | None = None
         provider = "offline"
         t_start = time.monotonic()
+        llm_call_ms: float | None = None
 
         async def _guarded_chat() -> tuple[str | None, str]:
+            nonlocal llm_call_ms
             async with self._chat_sem:
                 rem_budget = max(0.1, 4.0 - (time.monotonic() - t_start))
-                return await self._route_combo(
+                call_t0 = time.monotonic()
+                res_raw, res_provider = await self._route_combo(
                     self.chat_combo,
                     system_prompt,
                     history,
@@ -538,6 +544,9 @@ class LLMBrain:
                     json_schema=NPC_RESPONSE_JSON_SCHEMA,
                     budget=rem_budget,
                 )
+                if res_raw is not None:
+                    llm_call_ms = (time.monotonic() - call_t0) * 1000.0
+                return res_raw, res_provider
 
         try:
             raw, provider = await asyncio.wait_for(_guarded_chat(), timeout=4.2)
@@ -545,7 +554,12 @@ class LLMBrain:
             log.warning("Chat LLM exceeded 4.2s real-time latency budget -> using instant scripted fallback.")
             raw, provider = None, "timeout_fallback"
         if raw is not None:
+            if llm_call_ms is not None:
+                self.metrics_llm_ms.append(max(0.0, llm_call_ms))
+            self.metrics_fallback_outcomes.append(0)
             return self._parse_decision(raw, fallback_speech, provider=provider)
+
+        self.metrics_fallback_outcomes.append(1)
 
         if fallback_fn is not None:
             return fallback_fn()
