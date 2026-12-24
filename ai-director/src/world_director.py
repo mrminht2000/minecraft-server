@@ -40,7 +40,7 @@ from .combat_harness import (
 )
 from .config import Settings
 from .fallback_engine import FallbackContext, fallback_decide
-from .guardrails import GuardedActionExecutor, compass_direction, sanitize_player
+from .guardrails import GuardedActionExecutor, compass_direction, safe_int, sanitize_player
 from .llm_brain import LLMBrain
 from .log_watcher import LogEvent
 from .loot_and_combat import (
@@ -223,6 +223,13 @@ class WorldDirector:
         self._last_sleep_pct: int | None = None
         self._world_difficulty_cache: tuple[float, str] = (0.0, "normal")
         self._chat_trust_window: dict[str, tuple[float, int]] = {}
+        self._chat_tasks: set[asyncio.Task[Any]] = set()
+        self._player_chat_locks: dict[str, asyncio.Lock] = {}
+        self._player_chat_pending: dict[str, int] = {}
+        self._god_summon_lock = asyncio.Lock()
+        self._trade_lock = asyncio.Lock()
+        self._builder_lock = asyncio.Lock()
+        self._trial_lock = asyncio.Lock()
         self._stop = asyncio.Event()
 
     def _load_yaml(self, filename: str) -> dict[str, Any]:
@@ -914,7 +921,32 @@ class WorldDirector:
             return
 
         if ev.kind == "chat":
-            await self._handle_chat(ev.player, ev.text)
+            p_key = ev.player.lower()
+            pending = self._player_chat_pending.get(p_key, 0)
+            if pending >= 2:
+                asyncio.create_task(
+                    self.rcon.action_bar(ev.player, "Please wait a moment for the NPC to reply...", "yellow")
+                )
+                return
+            self._player_chat_pending[p_key] = pending + 1
+            task = asyncio.create_task(self._run_chat_task(ev.player, ev.text))
+            self._chat_tasks.add(task)
+            task.add_done_callback(self._chat_tasks.discard)
+
+    async def _run_chat_task(self, player: str, text: str) -> None:
+        p_key = player.lower()
+        lock = self._player_chat_locks.setdefault(p_key, asyncio.Lock())
+        try:
+            async with lock:
+                await self._handle_chat(player, text)
+        except Exception as exc:  # noqa: BLE001
+            log.exception("Chat task failed for %s (%r): %s", player, text[:100], exc)
+        finally:
+            rem = self._player_chat_pending.get(p_key, 1) - 1
+            if rem <= 0:
+                self._player_chat_pending.pop(p_key, None)
+            else:
+                self._player_chat_pending[p_key] = rem
 
     async def _sync_player_second_wind(self, player: str) -> None:
         """Arm or disarm Java Second Wind miracle based on Divine Favor (>= 60) & 24h cooldown."""
@@ -1295,42 +1327,43 @@ class WorldDirector:
     # 1. NPC GOD: Seraph Aetherion (Carpet Creative Fake Player + Guardrails)
     # =========================================================================
     async def _summon_god_near(self, player: str) -> None:
-        pos = await self.get_player_pos(player)
-        if not pos:
-            return
-        x, y, z, dim = pos
-        # Spawn directly in open air above the player's own standing column (never inside walls or underground!)
-        gx, gy, gz = x, y + 1.65, z
-        mc_name = self.god_cfg["mc_name"]
+        async with self._god_summon_lock:
+            pos = await self.get_player_pos(player)
+            if not pos:
+                return
+            x, y, z, dim = pos
+            # Spawn directly in open air above the player's own standing column (never inside walls or underground!)
+            gx, gy, gz = x, y + 1.65, z
+            mc_name = self.god_cfg["mc_name"]
 
-        if not self.god_active:
-            god_skin = str(self.god_cfg.get("skin_source", mc_name))
-            await self._preseed_skinrestorer_file(mc_name, god_skin)
-            await self.rcon.command(
-                f"player {mc_name} spawn at {gx:.1f} {gy:.1f} {gz:.1f} facing 0 0 in {dim} in creative"
-            )
-            await asyncio.sleep(0.35)
-            await self._apply_fake_player_skin(mc_name, god_skin)
-            await self.rcon.command(f"team join mc1_god {mc_name}")
-            await self.rcon.command(f"effect give {mc_name} minecraft:glowing 300 0 true")
-            await self.rcon.command(f"humanai godhover {mc_name} {player}")
-            await self.rcon.command(
-                f"execute in {dim} run particle minecraft:end_rod {gx:.1f} {gy:.1f} {gz:.1f} 1.2 1.2 1.2 0.05 45 force"
-            )
-            await self.rcon.command(
-                f"execute in {dim} run playsound minecraft:block.beacon.activate master @a[distance=..40] {gx:.1f} {gy:.1f} {gz:.1f} 0.8 1.2"
-            )
-            self.god_active = True
-            log.info("Summoned Seraph Aetherion hovering near %s at %.1f %.1f %.1f (%s)", player, gx, gy, gz, dim)
-        else:
-            if self.god_dimension != dim:
-                await self.rcon.command(f"execute in {dim} run tp {mc_name} {gx:.1f} {gy:.1f} {gz:.1f}")
-            await self.rcon.command(f"effect give {mc_name} minecraft:glowing 300 0 true")
-            await self.rcon.command(f"humanai godhover {mc_name} {player}")
+            if not self.god_active:
+                god_skin = str(self.god_cfg.get("skin_source", mc_name))
+                await self._preseed_skinrestorer_file(mc_name, god_skin)
+                await self.rcon.command(
+                    f"player {mc_name} spawn at {gx:.1f} {gy:.1f} {gz:.1f} facing 0 0 in {dim} in creative"
+                )
+                await asyncio.sleep(0.35)
+                await self._apply_fake_player_skin(mc_name, god_skin)
+                await self.rcon.command(f"team join mc1_god {mc_name}")
+                await self.rcon.command(f"effect give {mc_name} minecraft:glowing 300 0 true")
+                await self.rcon.command(f"humanai godhover {mc_name} {player}")
+                await self.rcon.command(
+                    f"execute in {dim} run particle minecraft:end_rod {gx:.1f} {gy:.1f} {gz:.1f} 1.2 1.2 1.2 0.05 45 force"
+                )
+                await self.rcon.command(
+                    f"execute in {dim} run playsound minecraft:block.beacon.activate master @a[distance=..40] {gx:.1f} {gy:.1f} {gz:.1f} 0.8 1.2"
+                )
+                self.god_active = True
+                log.info("Summoned Seraph Aetherion hovering near %s at %.1f %.1f %.1f (%s)", player, gx, gy, gz, dim)
+            else:
+                if self.god_dimension != dim:
+                    await self.rcon.command(f"execute in {dim} run tp {mc_name} {gx:.1f} {gy:.1f} {gz:.1f}")
+                await self.rcon.command(f"effect give {mc_name} minecraft:glowing 300 0 true")
+                await self.rcon.command(f"humanai godhover {mc_name} {player}")
 
-        self.god_last_active = time.time()
-        self.god_summoner = player
-        self.god_dimension = dim
+            self.god_last_active = time.time()
+            self.god_summoner = player
+            self.god_dimension = dim
 
     async def dismiss_god(self, silent: bool = False) -> None:
         if not self.god_active:
@@ -2000,12 +2033,12 @@ class WorldDirector:
         npc_id = cfg["id"]
         mc_name = str(cfg.get("mc_name", npc_id.capitalize()))
         tag = f"mc1_npc_{npc_id}"
-        probe_tag = "mc1_probe"
+        probe_tag = f"mc1_probe_{npc_id}"
 
         # Step 1: Invisible marker probe finds guaranteed clean open ground (with outer base-edge scout fallback!)
         await self.rcon.command(f"kill @e[tag={probe_tag}]")
         await self.rcon.command(
-            f'execute in {dim} run summon minecraft:marker {sx} {sy} {sz} {{Tags:["{probe_tag}"]}}'
+            f'execute in {dim} run summon minecraft:marker {sx} {sy} {sz} {{Tags:["{probe_tag}","mc1_probe"]}}'
         )
         epos = await self._place_on_safe_ground(dim, px, py, pz, min_d, max_d, probe_tag)
         base_edge_scout = False
@@ -2251,6 +2284,10 @@ class WorldDirector:
             )
 
     async def start_ascension_trial(self, player: str, requested_tier: int | None = None) -> None:
+        async with self._trial_lock:
+            await self._start_ascension_trial_locked(player, requested_tier)
+
+    async def _start_ascension_trial_locked(self, player: str, requested_tier: int | None = None) -> None:
         p = sanitize_player(player)
         for tr in self.active_trials.values():
             if tr.player.lower() == p.lower():
@@ -3666,7 +3703,7 @@ class WorldDirector:
             )
         )
         if wants_trial:
-            req_t = int(decision.args.get("tier", 0) or 0) if isinstance(decision.args, dict) else 0
+            req_t = safe_int(decision.args.get("tier", 0), 0) if isinstance(decision.args, dict) else 0
             m_t = re.search(r"\b([1-5])\b", low_msg)
             if req_t == 0 and m_t:
                 req_t = int(m_t.group(1))
@@ -3727,6 +3764,10 @@ class WorldDirector:
         return final_fee, disc_pct
 
     async def _hire_builder(self, player: str, tier: str) -> tuple[bool, str]:
+        async with self._builder_lock:
+            return await self._hire_builder_locked(player, tier)
+
+    async def _hire_builder_locked(self, player: str, tier: str) -> tuple[bool, str]:
         """Summon Bram the Immortal Guild Master Builder via Master Cedric & hand player a Surveyor's Wand."""
         p = sanitize_player(player)
         p_key = p.lower()
@@ -4132,6 +4173,10 @@ class WorldDirector:
         )
 
     async def _execute_natural_trade(self, player: str, npc_id: str, trade_id: str) -> tuple[bool, str]:
+        async with self._trade_lock:
+            return await self._execute_natural_trade_locked(player, npc_id, trade_id)
+
+    async def _execute_natural_trade_locked(self, player: str, npc_id: str, trade_id: str) -> tuple[bool, str]:
         cfg = self.role_cfgs.get(npc_id)
         if not cfg:
             return False, "Unknown merchant."

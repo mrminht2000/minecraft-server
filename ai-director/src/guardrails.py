@@ -96,6 +96,17 @@ def sanitize_player(name: str) -> str:
     return name
 
 
+def safe_int(value: Any, default: int = 0) -> int:
+    """Safely coerce an untrusted LLM/JSON numeric argument without raising ValueError/TypeError."""
+    if value is None or isinstance(value, bool):
+        return default
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        m = re.search(r"-?\d+", str(value))
+        return int(m.group(0)) if m else default
+
+
 class GuardedActionExecutor:
     """Validates and executes strictly whitelisted NPC actions."""
 
@@ -274,7 +285,7 @@ class GuardedActionExecutor:
             ok, wait = await self.memory.check_cooldown(key)
             if not ok:
                 return GuardedResult(False, f"Minor ward on cooldown ({wait // 60 + 1}m remaining).")
-            duration = min(int(args.get("duration", 120)), GOD_BUFF_WHITELIST[effect])
+            duration = max(1, min(safe_int(args.get("duration", 120), 120), GOD_BUFF_WHITELIST[effect]))
             await self.rcon.command(f"effect give {player} {effect} {duration} 0 true")
             await self.rcon.command(
                 f"execute at {player} run particle minecraft:enchant ~ ~1 ~ 0.8 0.8 0.8 0.2 25 force"
@@ -295,7 +306,7 @@ class GuardedActionExecutor:
             if not ok:
                 return GuardedResult(False, f"Supply blessing on cooldown ({wait // 60 + 1}m remaining).")
             max_qty = GOD_BLESSING_WHITELIST[item]
-            qty = max(1, min(int(args.get("count", max_qty)), max_qty))
+            qty = max(1, min(safe_int(args.get("count", max_qty), max_qty), max_qty))
             await self.rcon.command(f"give {player} {item} {qty}")
             await self.rcon.command(
                 f"execute at {player} run particle minecraft:end_rod ~ ~1 ~ 0.6 0.6 0.6 0.05 18 force"

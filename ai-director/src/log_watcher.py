@@ -66,13 +66,22 @@ class MinecraftLogWatcher:
             try:
                 stat = self.log_path.stat()
                 inode = stat.st_ino
+                pending_buf = ""
                 with self.log_path.open("r", encoding="utf-8", errors="replace") as fh:
                     # Jump to end of file so we don't replay historical chat on container restart
                     fh.seek(0, 2)
                     while not self._stop.is_set():
-                        line = fh.readline()
-                        if line:
-                            await self._handle_line(line.rstrip("\r\n"))
+                        chunk = fh.readline()
+                        if chunk:
+                            if not chunk.endswith("\n"):
+                                pending_buf += chunk
+                                continue
+                            full_line = (pending_buf + chunk).rstrip("\r\n")
+                            pending_buf = ""
+                            try:
+                                await self._handle_line(full_line)
+                            except Exception as exc:  # noqa: BLE001
+                                log.exception("Event handler error for line %r: %s", full_line[:160], exc)
                             continue
 
                         await asyncio.sleep(0.15)
@@ -81,8 +90,10 @@ class MinecraftLogWatcher:
                             cur = self.log_path.stat()
                             if cur.st_ino != inode or cur.st_size < fh.tell():
                                 log.info("Detected latest.log rotation/truncation; reopening.")
+                                pending_buf = ""
                                 break
                         except FileNotFoundError:
+                            pending_buf = ""
                             break
             except Exception as exc:  # noqa: BLE001
                 log.warning("Log watcher error (%s); retrying in 2s", exc)
