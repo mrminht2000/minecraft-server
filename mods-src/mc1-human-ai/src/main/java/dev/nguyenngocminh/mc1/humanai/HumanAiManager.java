@@ -286,9 +286,9 @@ public final class HumanAiManager {
         int totalPages = pages.size();
         int pageIdx = Math.max(1, Math.min(requestedPage, totalPages));
         String body = pages.get(pageIdx - 1);
-        return body.isEmpty()
-                ? ("SNAPSHOT page=" + pageIdx + "/" + totalPages)
-                : ("SNAPSHOT page=" + pageIdx + "/" + totalPages + " | " + body);
+        double mspt = server.getAverageTickTimeNanos() / 1_000_000.0;
+        String header = String.format(Locale.ROOT, "SNAPSHOT page=%d/%d mspt=%.2f", pageIdx, totalPages, mspt);
+        return body.isEmpty() ? header : (header + " | " + body);
     }
 
     public void onAfterWorldSave(MinecraftServer server) {

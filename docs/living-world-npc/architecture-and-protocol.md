@@ -14,6 +14,7 @@ Tài liệu này đặc tả chi tiết kiến trúc 2 tầng (**Body Java 20 TP
 ### Thực thể NPC trong game
 - **NPC chiến đấu, Đồng minh, God & Thương nhân dùng skin người chơi**: Sử dụng **Carpet Mod Fake Player** (`EntityPlayerMPFake`), gắn skin thật qua `SkinRestorer` (`Mojang` / `Mineskin`) nên 100% client Vanilla thấy **đúng model người chơi, cầm giáp/khiên/vũ khí/cưỡi ngựa thật, hiện trong render và tương tác vật lý chuẩn Vanilla**.
 - **Tự cân bằng đi ngủ (`players_sleeping_percentage`)**: `WorldDirector._sync_real_player_sleep_percentage()` tự tính lại `gamerule players_sleeping_percentage` mỗi khi số người chơi thật hoặc Fake Player thay đổi để việc ngủ qua đêm **chỉ tính người chơi thật**.
+- **Điều phối spawn theo cụm (Phase G2/G3)**: Khi spawn roaming hoặc thương nhân thất bại cho một cụm (vd. đang đào hầm `y < 52`), cụm đó nghỉ `5 phút` (`roaming_retry_after` / `special_retry_after`), **không** ghi vào đồng hồ đã gặp NPC và lượt đó chuyển ngay sang cụm đến hạn kế tiếp. Nếu dimension của cụm không còn thương nhân nào khả dụng (vd. `Vesper` đang có mặt ở Nether), cụm đó được bỏ qua sang cụm kế tiếp. Miễn spawn PvP `180s` đầu tính riêng theo thời điểm vào server của từng người (`player_joined_at`). Ascension Trial luôn tôn trọng trần `AI_ROAMING_HARD_CAP`: nếu thiếu chỗ sẽ cho NPC lang thang không giao tranh rời đi trước; vẫn thiếu thì từ chối bằng lời.
 - **Bong bóng chat 3D**: Dùng entity Vanilla `minecraft:text_display` gắn tag `mc1_bubble_*`, được `HumanAiManager.trackBubble()` bám theo đầu NPC ở **20 TPS** và tự `discard()` khi hết thời gian.
 
 ---
@@ -146,3 +147,9 @@ sequenceDiagram
     Note over AI: Khi chỉ restart ai-director (~5s)
     AI->>MC: startup_cleanup() phát hiện NPC đang sống -> Soft-Reload Adoption (không despawn!)
 ```
+
+---
+
+## 6. Nhịp Spawn theo Nhóm Người chơi & Phanh theo Tải (`cluster_players` / `mspt` — Phase G1–G4)
+- Hàm thuần `cluster_players(positions, radius=96.0)` gom các người chơi cùng dimension và cách nhau `< radius` (tính bắc cầu) thành các nhóm độc lập. Nhờ đó, nhịp spawn mở rộng theo số nhóm thay vì một biến chung toàn server.
+- `humanai snapshot` bổ sung `mspt=<số>` trên dòng header (tương thích ngược với parser Python cũ). Phía `ai-director`, khi `mspt > 40` tạm dừng spawn mới; khi `mspt > 45` liên tục `30s` sẽ cho rời đi NPC roaming không giao tranh ở xa người chơi nhất. Khi thiếu `mspt` (chạy trên JAR cũ), phanh được bỏ qua.
