@@ -27,6 +27,6 @@ public final class HumanAiMod implements DedicatedServerModInitializer {
         UseEntityCallback.EVENT.register(MANAGER::onUseEntity);
         UseBlockCallback.EVENT.register(MANAGER::onUseBlock);
 
-        HumanAiManager.LOGGER.info("MC1 Human AI 4.1.0 initialized (PvP 26.4.1 + Celestial God + Dynamic .nbt Master Builder w/ 4-Way Rotation)");
+        HumanAiManager.LOGGER.info("MC1 Human AI 4.2.0 initialized (PvP 26.4.1 + Celestial God + Master Builder + AFK/Auto-Farm & Sanctuary Bell Guard)");
     }
 }

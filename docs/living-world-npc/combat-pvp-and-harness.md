@@ -108,3 +108,16 @@ Sau mỗi trận (`MATCH_REPORT`), `combat_harness.process_match_report()` chạ
 | Ném thuốc độc / Wither / Slowness dài | **Tầng 1 + 2** | `MILK_CLEANSE`: tự uống `Milk Bucket` xóa sạch hiệu ứng bất lợi (`20s` cooldown) |
 | Bẫy khe tường 1 block không có đường ngắm (`noLosHits`) | **Tầng 3 (Offline Anomaly)** | Nhận `>= 34% HP` mà không đánh trúng ai trong `4s` → **Rút lui chiến thuật**; tái diễn lần 2 → **`DISENGAGE`** biến mất trong làn khói, không rơi đồ, tăng mạnh `grudge_score` |
 | Dụ mob/lava/rơi giết NPC lấy đồ | **Loot Guard (`onAllowDeath`)** | Chế độ `BASIC_ONLY` (chặn toàn bộ trang bị & đồ hiếm) hoặc `NONE` (0 đồ rơi) |
+
+---
+
+## 5. Bảo Vệ Người Chơi AFK, Auto-Farm & Vùng An Toàn Sanctuary Bell (v4.2)
+
+Ngăn chặn hoàn toàn tình trạng người chơi treo máy / chạy farm tự động bị NPC PvP giết liên tục, đồng thời chặn tuyệt đối việc giả AFK giữa trận để lách combat:
+
+| Tầng bảo vệ | Điều kiện kích hoạt | Hiệu ứng thực tế | Khóa chống Abuse |
+|---|---|---|---|
+| **Tầng 1 — Auto-AFK & Auto-Farm Detector** | Đứng im & không xoay góc nhìn `>= 3 phút` (`AFK`), hoặc đứng quanh quẩn bán kính `<= 4 block` (AFK pool / auto-clicker) `>= 4 phút` (`AUTO_FARM`) | Loại khỏi mục tiêu spawn NPC PvP & World Events thù địch; NPC thù địch bỏ qua | Chỉ có hiệu lực khi ngoài giao tranh (`>= 20s`); đang combat đứng im không được bảo vệ |
+| **Tầng 2 — AFK-Death Guard & Post-Death Grace** | Chết do NPC mà không phản kháng (`dmg < 0.5`) & không xoay góc nhìn/chat (`NPC_VICTORY_AFK`); hoặc mọi cái chết PvP bình thường | `NPC_VICTORY_AFK`: NPC lập tức rút lui chống spawn-camp, **không tăng Nemesis/Grudge/Elo**, đóng băng spawn PvP tới khi quay lại di chuyển `> 10m` hoặc chat. Mọi cái chết PvP đều có **15 phút Post-Death Grace** | Không thể lợi dụng để thắng NPC — người chơi vẫn chết bình thường nếu cố tình đứng im |
+| **Tầng 3 — Lệnh chủ động `!afk` / `!afk off`** | Người chơi gõ `!afk` (hoặc `@god afk`) trước khi rời máy/chạy farm | Đếm ngược `10s` warm-up → bật `[AFK PROTECTED]` (vẫn dùng được auto-clicker tại chỗ trong bán kính `5 block`) | Cấm bật nếu đang combat (`20s`) hoặc có NPC Hostile trong `48 block`; tự hủy ngay khi đi quá `5 block` (60s cooldown) hoặc đánh NPC |
+| **Tầng 4 — Sanctuary Bell (`minecraft:bell`)** | Đặt bất kỳ chiếc **Chuông** nào trong căn cứ hoặc khu AFK Farm (có bán tại **Master Cedric — 10 Emeralds**, và được God / Cedric / Bram / Aldric chủ động khuyên dùng); kiểm tra qua `!safe` | Quét BlockEntity bán kính **`24 block`** (`< 0.05ms` siêu nhẹ): chặn hoàn toàn spawn NPC PvP mới & cấm NPC phá block trong vùng Chuông | Không ngăn NPC đang truy đuổi sẵn từ ngoài vào nếu người chơi cố tình kéo boss chạy vào nhà giữa trận |

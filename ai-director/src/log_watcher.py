@@ -107,6 +107,11 @@ class MinecraftLogWatcher:
                 bot_name, killer, mode = m_kill.group(1), m_kill.group(2), (m_kill.group(3) or "FULL")
                 await self.on_event(LogEvent("npc_killed", killer, f"{bot_name}|{mode}"))
                 return
+            m_vic_afk = re.match(r"^NPC_VICTORY_AFK\s+([A-Za-z0-9_]+)\s+OVER\s+([A-Za-z0-9_]+)$", payload)
+            if m_vic_afk:
+                bot_name, victim = m_vic_afk.group(1), m_vic_afk.group(2)
+                await self.on_event(LogEvent("npc_victory_afk", victim, bot_name))
+                return
             m_vic = re.match(r"^NPC_VICTORY\s+([A-Za-z0-9_]+)\s+OVER\s+([A-Za-z0-9_]+)$", payload)
             if m_vic:
                 bot_name, victim = m_vic.group(1), m_vic.group(2)

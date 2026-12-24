@@ -585,6 +585,13 @@ public final class BuilderJobManager {
                                 .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
                         false
                 );
+                if ("BLUEPRINT".equals(job.mode) || "MOVE".equals(job.mode)) {
+                    owner.sendSystemMessage(
+                            Component.literal("🔔 Bram's Tip: Hang a Bell (minecraft:bell, sold by Master Cedric) inside to create a 24-block Sanctuary Safe Zone against outlaw PvP spawns!")
+                                    .withStyle(ChatFormatting.YELLOW),
+                            false
+                    );
+                }
                 level.playSound(null, owner.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.8f, 1.1f);
             }
             HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] BUILDER_DONE {} owner={} mode={} ops={}",

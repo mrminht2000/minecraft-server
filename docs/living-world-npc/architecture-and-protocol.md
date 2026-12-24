@@ -48,6 +48,7 @@ Tất cả lệnh được đăng ký tại [HumanAiCommands.java](../../mods-sr
 | `combatcheck` | `<player> <windowSec>` | Kiểm tra chống combat-log (`15s`) trước khi cho phép `astral_recall` / `astral_tether` |
 | `secondwind` | `<player> <true\|false>` | Kích hoạt phép cứu nguy **Second Wind** (trong `onAllowDeath`, chỉ cứu trước quái thường/môi trường khi `Favor >= 60`, tuyệt đối không can thiệp PvP/Boss) |
 | `builder list\|save\|delete\|marker\|box\|estimate\|start\|resume\|cancel\|status` | `<args...>` | Điều khiển **Thợ Xây Hội Hoàng Gia `Bram`** (quản lý thư viện `.nbt` động `/data/mc1-blueprints/` & `/extras/blueprints/`, lưu công trình `@bram save`, xoay 4 hướng `north/east/south/west`, san phẳng, xây blueprint, di chuyển công trình, tự leo giàn giáo) |
+| `activity` / `afk` / `notechat` | `<player> [on\|off]` | **Hệ thống Bảo hộ AFK / Auto-Farm & Sanctuary Bell 4 tầng**: trả về trạng thái `ACTIVE\|AFK\|AUTO_FARM\|MANUAL_AFK`, tọa độ Chuông gần nhất (`24 block`), bật/tắt `!afk` (10s warm-up ngoài giao tranh), đặt lại bộ đếm khi người chơi chat |
 | `trackbubble` | `<host> <bubbleTag> <ticks>` | Bám bong bóng chat `text_display` trên đầu NPC ở 20 TPS |
 | `status` / `list` | `[<bot>]` | Kiểm tra trạng thái live của bot |
 
@@ -62,7 +63,8 @@ Thay vì mở socket phụ, `mc1-human-ai` ghi các dòng log có tiền tố c�
 | `PROVOKED <bot> BY <player> FROM <oldStance>` | Bắn khi NPC ở trạng thái `WARNING`/`PATROL` bị người chơi (hoặc Sói nuôi / vụ nổ gần đó) tấn công | Chuyển sang `HOSTILE`, phát thoại phản ứng, cập nhật ký ức & Grudge |
 | `MERCHANT_ASSAULT <bot> BY <player>` | Bắn khi Thương nhân bị người chơi tấn công | Trừ mạnh danh vọng `merchant_guild`, triệu hồi đội vệ binh phản công (không bao giờ phạt oan khi mob đánh!) |
 | `KILLED <bot> BY <killer> MODE <FULL\|BASIC_ONLY\|NONE>` | Bắn trong `ServerLivingEntityEvents.ALLOW_DEATH` trước khi bot biến mất | Xác định chính xác chế độ rơi đồ, thưởng Nemesis/Trial/World Event/Bounty, ghi sử thi |
-| `NPC_VICTORY <bot> OVER <victim>` | Bắn khi NPC giết được người chơi | Thăng hạng **Nemesis** (`Rank + 1`), gán 1 trong 5 điểm yếu ngẫu nhiên, phát thông báo toàn khu vực |
+| `NPC_VICTORY <bot> OVER <victim>` | Bắn khi NPC giết được người chơi trong giao tranh thật | Thăng hạng **Nemesis** (`Rank + 1`), gán 1 trong 5 điểm yếu ngẫu nhiên, kích hoạt **15 phút Post-Death Grace** |
+| `NPC_VICTORY_AFK <bot> OVER <victim>` | Bắn khi người chơi chết do NPC nhưng không phản kháng & bất động/AFK | **AFK-Death Guard**: NPC lập tức rút lui (chống spawn-camp), **không** tăng Nemesis/Grudge/Elo, khóa spawn PvP tới khi người chơi quay lại di chuyển `>10m` hoặc chat |
 | `DISENGAGE <bot> FROM <target>` | Bắn 1 lần duy nhất khi NPC bị cheese/nhốt không đánh trả được qua 2 nhịp rút lui | Despawn sạch không rơi đồ, tăng mạnh `grudge_score`, nạp bài học anti-trap |
 | `GOD_SECOND_WIND <player>` | Bắn khi phép **Second Wind** của God cứu người chơi Đức Tin cao thoát chết trước quái thường/môi trường | Trừ `-25 Divine Favor`, đặt cooldown `24 giờ` và ghi sử thi thế giới |
 | `MATCH_REPORT <json>` | JSON telemetry toàn trận đấu | Đưa vào `combat_harness.process_match_report()` (chạy offline ngay lập tức + xếp hàng `reflection_queue`) |

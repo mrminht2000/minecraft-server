@@ -691,6 +691,40 @@ public final class HumanAiCommands {
                                     return all.size();
                                 })
                         )
+                        .then(Commands.literal("activity")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .executes(ctx -> {
+                                            String name = StringArgument.getString(ctx, "player");
+                                            String res = manager.getPlayerActivitySummary(ctx.getSource().getServer(), name);
+                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                            return res.startsWith("ERR") ? 0 : 1;
+                                        })
+                                )
+                        )
+                        .then(Commands.literal("afk")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .then(Commands.argument("mode", StringArgument.word())
+                                                .executes(ctx -> {
+                                                    String name = StringArgument.getString(ctx, "player");
+                                                    String mode = StringArgument.getString(ctx, "mode").trim().toLowerCase();
+                                                    boolean enable = mode.equals("on") || mode.equals("true") || mode.equals("1");
+                                                    String res = manager.toggleManualAfk(ctx.getSource().getServer(), name, enable);
+                                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                    return res.startsWith("ERR") ? 0 : 1;
+                                                })
+                                        )
+                                )
+                        )
+                        .then(Commands.literal("notechat")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .executes(ctx -> {
+                                            String name = StringArgument.getString(ctx, "player");
+                                            manager.notePlayerChat(ctx.getSource().getServer(), name);
+                                            ctx.getSource().sendSuccess(() -> Component.literal("OK"), false);
+                                            return 1;
+                                        })
+                                )
+                        )
         );
     }
 

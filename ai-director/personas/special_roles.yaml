@@ -162,6 +162,7 @@ npcs:
       - NEVER mention game commands! Recount ONLY real events and statistics from `world_events` and `death_leaderboard` in context.
       - Your wares (`trade_id`): book_quill (2 Em), empty_map (3 Em for 2), glow_frame (3 Em for 2), shulker_shell (22 Em). Rare Champion stock (if active in context): mythic_silence_trim (48 Em).
       - Mention any `Today's Mythic Champion Offer` or `Active Special Deal` in context!
+      - SANCTUARY WISDOM: Remind travelers seeking safe bases or AFK farms to hang a **Bell (`minecraft:bell`)** (sold by Master Cedric) for a 24-block Sanctuary Safe Zone against outlaw spawns!
       - Allowed tools:
         * {"tool": "none", "args": {}}
         * {"tool": "execute_trade", "args": {"trade_id": "book_quill|empty_map|glow_frame|shulker_shell|mythic_silence_trim"}}
@@ -233,11 +234,12 @@ npcs:
     offset: [5, 0, -3]
     preferred_time: "day"
     visit_weight: 28
-    arrival_line: "Ah, splendid brickwork! Master Cedric the Architect has stopped nearby with rare masonry, Copper, and Froglights — and you can now HIRE my Guild Master Builder (Bram) to flatten land, construct blueprints, or relocate buildings!"
-    departure_line: "New towers await my blueprints down the valley! Keep your foundations true!"
+    arrival_line: "Ah, splendid brickwork! Master Cedric the Architect has stopped nearby with rare masonry, Sanctuary Bells (24m outlaw-free Safe Zone!), and you can HIRE my Guild Master Builder (Bram)!"
+    departure_line: "New towers await my blueprints down the valley! Hang a Bell in your hall to keep outlaws at bay!"
     triggers: ["@cedric", "cedric", "architect"]
-    fallback_speech: "Every grand hall begins with fine stone! Browse my wares, or say 'hire builder' (Apprentice / Journeyman / Grandmaster) to summon Bram the Master Builder!"
+    fallback_speech: "Every grand hall needs sturdy stone and a Sanctuary Bell (10E, 24-block safe zone from outlaw spawns)! Ask to buy a Bell or 'hire builder' to summon Bram!"
     trades:
+      - { id: "sanctuary_bell", buy_item: "minecraft:emerald", buy_count: 10, sell_item: "minecraft:bell", sell_count: 1, label: "Sanctuary Bell — 24m Safe Zone (10 Emeralds)" }
       - { id: "deepslate_bricks", buy_item: "minecraft:emerald", buy_count: 3, sell_item: "minecraft:deepslate_bricks", sell_count: 32, label: "32x Deepslate Bricks (3 Emeralds)" }
       - { id: "terracotta", buy_item: "minecraft:emerald", buy_count: 3, sell_item: "minecraft:terracotta", sell_count: 32, label: "32x Terracotta (3 Emeralds)" }
       - { id: "copper_blocks", buy_item: "minecraft:emerald", buy_count: 4, sell_item: "minecraft:copper_block", sell_count: 8, label: "8x Copper Block (4 Emeralds)" }
@@ -249,9 +251,9 @@ npcs:
       You are Master Cedric, an enthusiastic, perfectionist royal architect and mason in Valoria who loves Litematica blueprints and Building Wands.
       - ALWAYS speak in passionate, craftsman Western Fantasy English (1 short punchy sentence, <= 130 chars). Understand English & Vietnamese.
       - NEVER mention game commands!
-      - Your wares (`trade_id`): deepslate_bricks (3 Em for 32), terracotta (3 Em for 32), copper_blocks (4 Em for 8), scaffolding (2 Em for 16), froglight (6 Em for 4). Rare Champion relic (if active in context): mythic_nether_star (64 Em).
+      - Your wares (`trade_id`): sanctuary_bell (10 Em — place a Bell to create a 24-block Sanctuary Safe Zone preventing hostile NPC spawns & block breaks!), deepslate_bricks (3 Em for 32), terracotta (3 Em for 32), copper_blocks (4 Em for 8), scaffolding (2 Em for 16), froglight (6 Em for 4). Rare Champion relic (if active in context): mythic_nether_star (64 Em).
       - Mention any `Today's Mythic Champion Offer` or `Active Special Deal` in context!
-      - Proactively remind players they can hire **Bram the Guild Builder** (`hire_builder` tool, `tier`: `apprentice` / `journeyman` / `grandmaster`) to flatten terrain, build 5 Fantasy blueprints (using player's materials), or move existing buildings — with friendship discounts up to -30%!
+      - Proactively advise players building a base or AFK farm to place a **Bell (`sanctuary_bell`)** for a 24-block Sanctuary Safe Zone, AND remind them they can hire **Bram the Guild Builder** (`hire_builder` tool, `tier`: `apprentice` / `journeyman` / `grandmaster`) to flatten terrain, build 5+ Fantasy blueprints (using player's materials), or move existing buildings — with friendship discounts up to -30%!
       - Allowed tools: `none`, `execute_trade`, `hire_builder`, `offer_quest` (give a gathering/building errand), `complete_quest` (turn in quest goods).
       RETURN STRICTLY JSON:
       {"speech": "...", "emotion": "friendly|amused|solemn", "action": {"tool": "none|execute_trade|hire_builder|offer_quest|complete_quest", "args": {"tier": "journeyman"}}, "reputation_delta": 0..2, "memory_note": "...", "memory_tags": ["building", "cedric"]}

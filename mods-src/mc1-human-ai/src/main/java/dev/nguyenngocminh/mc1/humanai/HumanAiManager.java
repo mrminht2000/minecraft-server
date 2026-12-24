@@ -25,7 +25,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.EntityHitResult;
@@ -134,7 +136,41 @@ public final class HumanAiManager {
         }
     }
 
+    private static final class PlayerActivity {
+        Vec3 exactPos;
+        float yaw;
+        float pitch;
+        long lastMoveTick;
+        long lastLookTick;
+        Vec3 anchorPos;
+        long anchorSinceTick;
+        long lastChatTick;
+        long lastDealtNpcDmgTick = -999999L;
+        boolean manualAfk;
+        Vec3 manualAfkPos;
+        long manualAfkCooldownUntilTick = -999999L;
+        boolean afkWarmupPending;
+        long afkWarmupDoneTick;
+        Vec3 afkWarmupPos;
+        boolean inSanctuary;
+        BlockPos nearestBell;
+        long lastSanctuaryNoticeTick = -999999L;
+        long lastAfkHintTick = -999999L;
+
+        PlayerActivity(Vec3 pos, float yaw, float pitch, long tick) {
+            this.exactPos = pos;
+            this.yaw = yaw;
+            this.pitch = pitch;
+            this.lastMoveTick = tick;
+            this.lastLookTick = tick;
+            this.anchorPos = pos;
+            this.anchorSinceTick = tick;
+            this.lastChatTick = tick;
+        }
+    }
+
     private final Map<String, HumanAiState> active = new ConcurrentHashMap<>();
+    private final Map<UUID, PlayerActivity> playerActivities = new ConcurrentHashMap<>();
     private final Map<String, TrackedBubble> bubbles = new ConcurrentHashMap<>();
     private final Map<String, TrackedGodHover> godHovers = new ConcurrentHashMap<>();
     private final Map<String, TrackedGodTrail> godTrails = new ConcurrentHashMap<>();
@@ -1367,6 +1403,9 @@ public final class HumanAiManager {
 
     public void tick(MinecraftServer server) {
         serverTick++;
+        if (serverTick % 20L == 0L) {
+            tickPlayerActivities(server);
+        }
         tickGodHover(server);
         tickGodTrails(server);
         builderManager.tick(server);
@@ -1394,6 +1433,257 @@ public final class HumanAiManager {
                 LOGGER.warn("[MC1-HUMAN-AI] Tick error for {}: {}", state.botName, ex.toString());
             }
         }
+    }
+
+    // =========================================================================
+    // v4.2 AFK / Auto-Farm Telemetry & 24-Block Sanctuary Bell Protection
+    // =========================================================================
+    private static final long AFK_IDLE_TICKS = 180L * 20L;        // 3 minutes completely still
+    private static final long AUTO_FARM_TICKS = 240L * 20L;       // 4 minutes inside <= 4-block radius (auto-clicker / AFK pool)
+    private static final long MANUAL_AFK_WARMUP_TICKS = 10L * 20L;// 10s warm-up outside combat
+    private static final int SANCTUARY_BELL_RADIUS = 24;
+
+    public BlockPos findNearbyBell(ServerLevel level, BlockPos center, int radius) {
+        if (level == null || center == null) return null;
+        int minCx = (center.getX() - radius) >> 4;
+        int maxCx = (center.getX() + radius) >> 4;
+        int minCz = (center.getZ() - radius) >> 4;
+        int maxCz = (center.getZ() + radius) >> 4;
+        double bestSq = (double) radius * radius;
+        BlockPos best = null;
+        for (int cx = minCx; cx <= maxCx; cx++) {
+            for (int cz = minCz; cz <= maxCz; cz++) {
+                LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
+                if (chunk == null) continue;
+                for (BlockEntity be : chunk.getBlockEntities().values()) {
+                    if (be != null && !be.isRemoved() && be.getBlockState().is(Blocks.BELL)) {
+                        BlockPos bp = be.getBlockPos();
+                        double dSq = bp.distSqr(center);
+                        if (dSq <= bestSq) {
+                            bestSq = dSq;
+                            best = bp.immutable();
+                        }
+                    }
+                }
+            }
+        }
+        return best;
+    }
+
+    public boolean isNearSanctuaryBell(ServerLevel level, BlockPos pos, int radius) {
+        return findNearbyBell(level, pos, radius) != null;
+    }
+
+    public boolean hasHostileBotNear(ServerPlayer player, double range) {
+        if (player == null) return false;
+        double rSq = range * range;
+        for (ServerPlayer cand : player.level().players()) {
+            if (cand == player || !cand.isAlive() || cand.isRemoved()) continue;
+            HumanAiState st = active.get(cand.getScoreboardName().toLowerCase(Locale.ROOT));
+            if (st != null && !st.isCompanion && st.stance == HumanAiState.Stance.HOSTILE && player.distanceToSqr(cand) <= rSq) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean isInCombatTicks(UUID uuid, long windowTicks) {
+        long last = playerLastCombatTick.getOrDefault(uuid, -999999L);
+        return (serverTick - last) >= 0L && (serverTick - last) < windowTicks;
+    }
+
+    private void tickPlayerActivities(MinecraftServer server) {
+        if (server == null) return;
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            if (isFakeOrManagedPlayer(p) || p.isRemoved()) continue;
+            Vec3 pos = p.position();
+            PlayerActivity act = playerActivities.computeIfAbsent(
+                    p.getUUID(),
+                    u -> new PlayerActivity(pos, p.getYRot(), p.getXRot(), serverTick)
+            );
+            boolean inCombat20s = isInCombatTicks(p.getUUID(), 400L);
+            boolean hostileNear = hasHostileBotNear(p, 48.0);
+
+            // 1. Track strict AFK movement & voluntary camera look (knockback NEVER turns yaw/pitch!)
+            double exactMove = pos.distanceTo(act.exactPos);
+            float dyaw = Math.abs(net.minecraft.util.Mth.wrapDegrees(p.getYRot() - act.yaw));
+            float dpitch = Math.abs(p.getXRot() - act.pitch);
+            if (dyaw > 3.0f || dpitch > 3.0f) {
+                act.yaw = p.getYRot();
+                act.pitch = p.getXRot();
+                act.lastLookTick = serverTick;
+                act.lastMoveTick = serverTick;
+            }
+            if (exactMove > 1.5 && !inCombat20s) {
+                act.exactPos = pos;
+                act.lastMoveTick = serverTick;
+            }
+
+            // 2. Track Auto-Farm / AFK-Pool stationary radius (<= 4.0 blocks)
+            if (pos.distanceTo(act.anchorPos) > 4.0 && !inCombat20s) {
+                act.anchorPos = pos;
+                act.anchorSinceTick = serverTick;
+            }
+
+            // 3. Handle !afk 10-second warm-up
+            if (act.afkWarmupPending) {
+                if (inCombat20s || hostileNear) {
+                    act.afkWarmupPending = false;
+                    p.sendSystemMessage(
+                            net.minecraft.network.chat.Component.literal("✖ !afk cancelled — enemy threat or combat detected!")
+                                    .withStyle(net.minecraft.ChatFormatting.RED),
+                            true
+                    );
+                } else if (pos.distanceTo(act.afkWarmupPos) > 2.5) {
+                    act.afkWarmupPending = false;
+                    p.sendSystemMessage(
+                            net.minecraft.network.chat.Component.literal("✖ !afk cancelled — moved during 10s warm-up.")
+                                    .withStyle(net.minecraft.ChatFormatting.YELLOW),
+                            true
+                    );
+                } else if (serverTick >= act.afkWarmupDoneTick) {
+                    act.afkWarmupPending = false;
+                    act.manualAfk = true;
+                    act.manualAfkPos = pos;
+                    p.sendSystemMessage(
+                            net.minecraft.network.chat.Component.literal("✦ [AFK PROTECTED] Hostile NPC PvP paused while within 5 blocks (auto-farm friendly!).")
+                                    .withStyle(net.minecraft.ChatFormatting.AQUA, net.minecraft.ChatFormatting.BOLD),
+                            false
+                    );
+                }
+            }
+
+            // 4. Maintain or auto-cancel manual !afk if player walks > 5 blocks away
+            if (act.manualAfk) {
+                if (act.manualAfkPos != null && pos.distanceTo(act.manualAfkPos) > 5.0) {
+                    act.manualAfk = false;
+                    act.manualAfkCooldownUntilTick = serverTick + (60L * 20L); // 60s re-arm cooldown
+                    p.sendSystemMessage(
+                            net.minecraft.network.chat.Component.literal("✦ Welcome back! [AFK] mode ended (moved > 5 blocks).")
+                                    .withStyle(net.minecraft.ChatFormatting.GREEN),
+                            true
+                    );
+                } else if ((serverTick - act.lastAfkHintTick) >= 200L) {
+                    act.lastAfkHintTick = serverTick;
+                    p.sendSystemMessage(
+                            net.minecraft.network.chat.Component.literal("⏸ [AFK PROTECTED] Hostile NPCs ignore you here • Move >5m or type '!afk off' to resume")
+                                    .withStyle(net.minecraft.ChatFormatting.AQUA),
+                            true
+                    );
+                }
+            }
+
+            // 5. Sanctuary Bell check (every 3 seconds = 60 ticks, ultra-lightweight chunk BlockEntity scan!)
+            if (serverTick % 60L == 0L) {
+                BlockPos bell = findNearbyBell(p.level(), p.blockPosition(), SANCTUARY_BELL_RADIUS);
+                boolean wasIn = act.inSanctuary;
+                act.inSanctuary = (bell != null);
+                act.nearestBell = bell;
+                if (act.inSanctuary && !wasIn && (serverTick - act.lastSanctuaryNoticeTick) >= 2400L) {
+                    act.lastSanctuaryNoticeTick = serverTick;
+                    p.sendSystemMessage(
+                            net.minecraft.network.chat.Component.literal("🔔 Sanctuary Bell (24m) — Hostile NPC PvP spawns warded off!")
+                                    .withStyle(net.minecraft.ChatFormatting.GOLD),
+                            true
+                    );
+                }
+            }
+        }
+    }
+
+    public void notePlayerChat(MinecraftServer server, String playerName) {
+        ServerPlayer p = findOnlinePlayer(server, playerName);
+        if (p == null) return;
+        PlayerActivity act = playerActivities.get(p.getUUID());
+        if (act != null) {
+            act.lastMoveTick = serverTick;
+            act.lastLookTick = serverTick;
+            act.lastChatTick = serverTick;
+            act.anchorPos = p.position();
+            act.anchorSinceTick = serverTick;
+        }
+    }
+
+    public String toggleManualAfk(MinecraftServer server, String playerName, boolean enable) {
+        ServerPlayer p = findOnlinePlayer(server, playerName);
+        if (p == null || p.isRemoved() || !p.isAlive()) return "ERR offline";
+        PlayerActivity act = playerActivities.computeIfAbsent(
+                p.getUUID(),
+                u -> new PlayerActivity(p.position(), p.getYRot(), p.getXRot(), serverTick)
+        );
+        if (!enable) {
+            act.manualAfk = false;
+            act.afkWarmupPending = false;
+            return "AFK_OFF";
+        }
+        if (act.manualAfk) return "AFK_ALREADY_ON";
+        if (act.afkWarmupPending) return "AFK_WARMING_UP";
+        if (serverTick < act.manualAfkCooldownUntilTick) {
+            long rem = Math.max(1L, (act.manualAfkCooldownUntilTick - serverTick) / 20L);
+            return "ERR cooldown " + rem;
+        }
+        if (isInCombatTicks(p.getUUID(), 400L)) {
+            return "ERR in_combat";
+        }
+        if (hasHostileBotNear(p, 48.0)) {
+            return "ERR hostile_near";
+        }
+        act.afkWarmupPending = true;
+        act.afkWarmupDoneTick = serverTick + MANUAL_AFK_WARMUP_TICKS;
+        act.afkWarmupPos = p.position();
+        p.sendSystemMessage(
+                net.minecraft.network.chat.Component.literal("⏳ Entering [AFK] protection in 10s — stay still and out of combat...")
+                        .withStyle(net.minecraft.ChatFormatting.YELLOW),
+                true
+        );
+        return "AFK_WARMUP 10";
+    }
+
+    public boolean isProtectedAfkTarget(ServerPlayer player) {
+        if (player == null || isFakeOrManagedPlayer(player)) return false;
+        PlayerActivity act = playerActivities.get(player.getUUID());
+        if (act == null) return false;
+        if (isInCombatTicks(player.getUUID(), 400L)) return false; // Never protects mid-combat fake-AFK!
+        if (act.manualAfk) return true;
+        long idleTicks = serverTick - Math.max(act.lastMoveTick, act.lastChatTick);
+        long statTicks = serverTick - Math.max(act.anchorSinceTick, act.lastChatTick);
+        return idleTicks >= AFK_IDLE_TICKS || statTicks >= AUTO_FARM_TICKS;
+    }
+
+    public String getPlayerActivitySummary(MinecraftServer server, String playerName) {
+        ServerPlayer p = findOnlinePlayer(server, playerName);
+        if (p == null || p.isRemoved()) return "ERR offline";
+        PlayerActivity act = playerActivities.computeIfAbsent(
+                p.getUUID(),
+                u -> new PlayerActivity(p.position(), p.getYRot(), p.getXRot(), serverTick)
+        );
+        // Fresh Bell scan on query so newly placed bells take effect immediately!
+        BlockPos bell = findNearbyBell(p.level(), p.blockPosition(), SANCTUARY_BELL_RADIUS);
+        act.inSanctuary = (bell != null);
+        act.nearestBell = bell;
+
+        long idleSec = Math.max(0L, (serverTick - Math.max(act.lastMoveTick, act.lastChatTick)) / 20L);
+        long statSec = Math.max(0L, (serverTick - Math.max(act.anchorSinceTick, act.lastChatTick)) / 20L);
+        boolean inCombat = isInCombatTicks(p.getUUID(), 400L);
+        boolean hostileNear = hasHostileBotNear(p, 48.0);
+        boolean responded = (serverTick - act.lastDealtNpcDmgTick) < (60L * 20L);
+
+        String state;
+        if (act.manualAfk) {
+            state = "MANUAL_AFK";
+        } else if (!inCombat && idleSec >= 180L) {
+            state = "AFK";
+        } else if (!inCombat && statSec >= 240L) {
+            state = "AUTO_FARM";
+        } else {
+            state = "ACTIVE";
+        }
+        String bellStr = (bell != null) ? (bell.getX() + "," + bell.getY() + "," + bell.getZ()) : "none";
+        return String.format(
+                Locale.ROOT,
+                "ACTIVITY state=%s idle_sec=%d stationary_sec=%d in_combat=%s hostile_near=%s sanctuary=%s bell=%s responded=%s",
+                state, idleSec, statSec, inCombat, hostileNear, act.inSanctuary, bellStr, responded
+        );
     }
 
     private ServerPlayer findNearestSurvivalPlayer(ServerPlayer around, double maxRange) {
@@ -1506,6 +1796,16 @@ public final class HumanAiManager {
                 botState.unretaliatedDmgAccum += damageTaken;
             }
             if (attributedPlayer != null) {
+                // Record active player retaliation against NPC (and cancel manual !afk if player attacks an NPC!)
+                PlayerActivity attAct = playerActivities.get(attributedPlayer.getUUID());
+                if (attAct != null) {
+                    attAct.lastDealtNpcDmgTick = serverTick;
+                    attAct.lastMoveTick = serverTick;
+                    if (attAct.manualAfk) {
+                        attAct.manualAfk = false;
+                        attAct.manualAfkCooldownUntilTick = serverTick + (60L * 20L);
+                    }
+                }
                 // Companions NEVER turn hostile on their own owner from accidental friendly fire!
                 if (botState.isCompanion && attributedPlayer.getUUID().equals(botState.ownerUuid)) {
                     return;
@@ -1732,11 +2032,24 @@ public final class HumanAiManager {
             if (victor != null && !victor.telemetry.reportSent) {
                 victor.telemetry.reportSent = true;
                 String victimName = dying.getScoreboardName();
-                String json = victor.telemetry.toJson(
-                        victor.botName, victimName, true, serverTick, 0, victor.policy.adaptationLevel
+                double playerFightDmg = victor.telemetry.playerMeleeDmg + victor.telemetry.playerRangedDmg + victor.telemetry.playerOtherDmg;
+                PlayerActivity vAct = playerActivities.get(dying.getUUID());
+                boolean wasStationaryOrAfk = vAct != null && (
+                        vAct.manualAfk
+                        || (serverTick - Math.max(vAct.lastLookTick, vAct.lastChatTick)) >= 30L * 20L
+                        || (serverTick - Math.max(vAct.anchorSinceTick, vAct.lastChatTick)) >= 120L * 20L
                 );
-                LOGGER.info("[MC1-HUMAN-AI] MATCH_REPORT {}", json);
-                LOGGER.info("[MC1-HUMAN-AI] NPC_VICTORY {} OVER {}", victor.botName, victimName);
+                boolean unresponsiveDeath = playerFightDmg < 0.5 && wasStationaryOrAfk;
+                if (unresponsiveDeath) {
+                    // AFK / Auto-Farm Death Guard: DO NOT emit MATCH_REPORT or promote Nemesis!
+                    LOGGER.info("[MC1-HUMAN-AI] NPC_VICTORY_AFK {} OVER {}", victor.botName, victimName);
+                } else {
+                    String json = victor.telemetry.toJson(
+                            victor.botName, victimName, true, serverTick, 0, victor.policy.adaptationLevel
+                    );
+                    LOGGER.info("[MC1-HUMAN-AI] MATCH_REPORT {}", json);
+                    LOGGER.info("[MC1-HUMAN-AI] NPC_VICTORY {} OVER {}", victor.botName, victimName);
+                }
             } else if (victor == null && !(src instanceof ServerPlayer) && secondWindArmed.remove(key)) {
                 // v3.9 Second Wind Miracle (ONLY for high-Devotion players vs non-PvP mob/fall/lava; NEVER vs Boss/PvP!)
                 dying.setHealth(Math.min(dying.getMaxHealth(), 6.0f));

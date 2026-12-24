@@ -140,7 +140,7 @@ public final class HumanAiController {
                 || bot.level().getBlockState(bot.blockPosition()).is(Blocks.COBWEB)
                 || bot.level().getBlockState(bot.blockPosition()).is(Blocks.POWDER_SNOW)
                 || (state.stance == HumanAiState.Stance.HOSTILE && state.stuckTicks >= 18))) {
-            if (tryBreakNaturalTrapBlocks(bot, state)) {
+            if (tryBreakNaturalTrapBlocks(bot, state, manager)) {
                 state.trapBreakCooldownTicks = 14;
                 state.stuckTicks = 0;
             }
@@ -1757,8 +1757,12 @@ public final class HumanAiController {
                 || b == Blocks.CHERRY_LEAVES;
     }
 
-    private static boolean tryBreakNaturalTrapBlocks(ServerPlayer bot, HumanAiState state) {
+    private static boolean tryBreakNaturalTrapBlocks(ServerPlayer bot, HumanAiState state, HumanAiManager manager) {
         ServerLevel level = bot.level();
+        // Respect player Sanctuary Bells (24 blocks): never break blocks inside a Sanctuary base/farm!
+        if (manager != null && manager.isNearSanctuaryBell(level, bot.blockPosition(), 24)) {
+            return false;
+        }
         BlockPos feet = bot.blockPosition();
         BlockPos head = feet.above();
         double rad = Math.toRadians(state.currentYaw);
@@ -2083,6 +2087,9 @@ public final class HumanAiController {
             return false;
         }
         if (manager.isFakeOrManagedPlayer(candidate)) {
+            return false;
+        }
+        if (manager.isProtectedAfkTarget(candidate)) {
             return false;
         }
         return candidate.level() == bot.level();

@@ -214,6 +214,8 @@ class WorldDirector:
         self.npc_last_spawned_at: dict[str, float] = {}
         self._last_spawn_was_nemesis: bool = False
         self.active_builders: dict[str, dict[str, Any]] = {}  # owner_lower -> {tier, mc_name, expires_at}
+        self.post_death_grace_until: dict[str, float] = {}  # player_lower -> unix_ts (15m PvP spawn grace)
+        self.afk_death_locks: dict[str, tuple[float, float, float]] = {}  # player_lower -> (x,y,z) frozen until active & moved > 10m
         self.chat_rate_limit: dict[str, float] = {}
         self._sit_cache: dict[str, tuple[float, str]] = {}
         self._skin_cache: dict[str, tuple[float, dict[str, Any]]] = {}
@@ -801,11 +803,50 @@ class WorldDirector:
                 await self.rcon.action_bar(saved_p, f"✦ Second Wind triggered! Divine Favor -> {new_fav} (24h CD)", "aqua")
             return
 
+        if ev.kind == "npc_victory_afk":
+            bot_name = ev.text
+            victim = ev.player
+            npc_id, cfg = self._find_roaming_cfg_by_bot(bot_name)
+            if victim and victim != "unknown":
+                now_ts = time.time()
+                v_key = victim.lower()
+                self.post_death_grace_until[v_key] = now_ts + 900.0  # 15m Post-Death Grace
+                v_pos = self.player_positions.get(victim)
+                if v_pos:
+                    self.afk_death_locks[v_key] = (v_pos[0], v_pos[1], v_pos[2])
+                else:
+                    self.afk_death_locks[v_key] = (0.0, 0.0, 0.0)
+                self.last_roaming_spawn = now_ts
+                active = self._find_active_roaming_by_bot(bot_name)
+                if active and cfg:
+                    await self.rcon.npc_say(
+                        victim,
+                        active.display_name,
+                        cfg["title"],
+                        cfg["chat_color"],
+                        f"No honor in striking an unmoving soul, {victim}! I withdraw until you awaken — hang a Bell at home or use '!afk' when away!",
+                        cfg["icon"],
+                        to_player=victim,
+                        origin=active.mc_name,
+                        radius=40,
+                    )
+                    self.active_roaming.pop(active.npc_id, None)
+                    await self._despawn_roaming(active)
+                await self.rcon.system_notice(
+                    victim,
+                    "🛡 AFK DEATH GUARD ACTIVATED: Killer NPC withdrew (no spawn-camp, no Nemesis rank-up, no Elo penalty). "
+                    "Hostile PvP spawns paused until you return & move >10 blocks! Tip: Place a Bell (minecraft:bell) at your base/farm for a 24m Sanctuary Safe Zone, or type '!afk' before stepping away.",
+                    "aqua",
+                )
+                log.info("AFK-Death Guard triggered for %s (killer=%s withdrew cleanly; Nemesis/Elo skipped).", victim, bot_name)
+            return
+
         if ev.kind == "npc_victory":
             bot_name = ev.text
             victim = ev.player
             npc_id, cfg = self._find_roaming_cfg_by_bot(bot_name)
             if npc_id and cfg and victim and victim != "unknown":
+                self.post_death_grace_until[victim.lower()] = time.time() + 900.0  # 15m Post-Death Grace!
                 nem = await self.memory.promote_nemesis(npc_id, victim)
                 self.last_roaming_spawn = time.time()
                 await self.memory.log_world_event(
@@ -838,7 +879,8 @@ class WorldDirector:
                     victim,
                     f"⚔ NEMESIS PROMOTED! {cfg['display_name']} defeated you → Rank {rk} ('{nem['title_suffix']}')! "
                     f"Gained +{rk * 4} Max HP, +{rk * 0.8:.1f} Armor, +{rk * 0.3:.1f} Damage{wk_part}. "
-                    f"Exploit their weakness to claim a Nemesis Revenge Bonus & Engraved Trophy!",
+                    f"Exploit their weakness to claim a Nemesis Revenge Bonus & Engraved Trophy! "
+                    f"(🛡 15m Post-Death Grace active — place a Bell at home for a 24m Sanctuary Safe Zone!)",
                     "red",
                 )
                 # If victim died during an active Ascension Trial, end the trial cleanly
@@ -881,8 +923,108 @@ class WorldDirector:
         armed = (fav >= 60) and ok_cd
         await self.rcon.command(f"humanai secondwind {sanitize_player(player)} {'true' if armed else 'false'}")
 
+    async def _query_player_activity(self, player: str) -> dict[str, Any]:
+        """Query native 20 TPS AFK / Auto-Farm / 24m Sanctuary Bell telemetry from mc1-human-ai."""
+        p = sanitize_player(player)
+        raw = await self.rcon.command(f"humanai activity {p}")
+        out: dict[str, Any] = {
+            "state": "ACTIVE",
+            "idle_sec": 0,
+            "stationary_sec": 0,
+            "in_combat": False,
+            "hostile_near": False,
+            "sanctuary": False,
+            "bell": "none",
+            "responded": False,
+        }
+        if not raw or not raw.startswith("ACTIVITY "):
+            return out
+        for tok in raw.split()[1:]:
+            if "=" not in tok:
+                continue
+            k, v = tok.split("=", 1)
+            if k in {"idle_sec", "stationary_sec"}:
+                try:
+                    out[k] = int(v)
+                except ValueError:
+                    pass
+            elif k in {"in_combat", "hostile_near", "sanctuary", "responded"}:
+                out[k] = v.lower() == "true"
+            else:
+                out[k] = v
+        return out
+
+    async def _is_player_protected_from_pvp_spawn(self, player: str, now: float) -> tuple[bool, str]:
+        """4-layer protection gate: Post-Death Grace, AFK-Death Lock, Auto-AFK/Auto-Farm/!afk, & 24m Sanctuary Bell."""
+        p_key = player.lower()
+        grace_until = self.post_death_grace_until.get(p_key, 0.0)
+        if now < grace_until:
+            return True, f"post_death_grace({int(grace_until - now)}s)"
+
+        act = await self._query_player_activity(player)
+        state = str(act.get("state", "ACTIVE"))
+
+        # Check AFK-Death Lock: stays frozen until player returns ACTIVE & moves > 10 blocks from death anchor
+        lock_pos = self.afk_death_locks.get(p_key)
+        if lock_pos is not None:
+            cur_pos = self.player_positions.get(player)
+            if state == "ACTIVE" and cur_pos is not None:
+                dist = math.dist((cur_pos[0], cur_pos[1], cur_pos[2]), lock_pos)
+                if dist > 10.0:
+                    self.afk_death_locks.pop(p_key, None)
+                else:
+                    return True, "afk_death_lock"
+            else:
+                return True, "afk_death_lock"
+
+        if state in {"AFK", "AUTO_FARM", "MANUAL_AFK"}:
+            return True, state.lower()
+        if act.get("sanctuary"):
+            return True, f"sanctuary_bell({act.get('bell', 'near')})"
+        return False, ""
+
     async def _handle_chat(self, player: str, message: str) -> None:
         lower = message.lower().strip()
+        # Any player chat resets passive AFK timer & clears post-AFK-death freeze
+        self.afk_death_locks.pop(player.lower(), None)
+        asyncio.create_task(self.rcon.command(f"humanai notechat {sanitize_player(player)}"))
+
+        # Manual !afk / !safe / !sanctuary commands (Layer 3 & Layer 4 status!)
+        if lower in {"!afk", "!afk on", "@god afk", "god afk"}:
+            res = await self.rcon.command(f"humanai afk {sanitize_player(player)} on")
+            if res.startswith("AFK_WARMUP"):
+                await self.rcon.system_notice(
+                    player,
+                    "⏳ [AFK GUARD] Entering AFK protection in 10s — stay still & out of combat! (Stays active for auto-farms inside 5 blocks; auto-cancels if you walk >5m or attack an NPC.)",
+                    "aqua",
+                )
+            elif res == "AFK_ALREADY_ON":
+                await self.rcon.system_notice(player, "⏸ You are already in [AFK] protection (type '!afk off' or walk >5 blocks to resume).", "aqua")
+            elif res == "AFK_WARMING_UP":
+                await self.rcon.system_notice(player, "⏳ Your 10-second [AFK] warm-up is already ticking — hold still!", "yellow")
+            elif res == "ERR in_combat":
+                await self.rcon.system_notice(player, "✖ Cannot activate !afk during combat! Survive 20s out of combat first.", "red")
+            elif res == "ERR hostile_near":
+                await self.rcon.system_notice(player, "✖ Cannot activate !afk while a hostile NPC is within 48 blocks!", "red")
+            elif res.startswith("ERR cooldown"):
+                rem = res.split()[-1] if len(res.split()) >= 3 else "60"
+                await self.rcon.system_notice(player, f"⏳ !afk re-arm cooldown: wait {rem}s before enabling again.", "yellow")
+            return
+        if lower in {"!afk off", "!unafk", "!back"}:
+            await self.rcon.command(f"humanai afk {sanitize_player(player)} off")
+            await self.rcon.system_notice(player, "✦ Welcome back! [AFK] protection disabled.", "green")
+            return
+        if lower in {"!safe", "!sanctuary", "!bell"}:
+            act = await self._query_player_activity(player)
+            grace_rem = max(0, int(self.post_death_grace_until.get(player.lower(), 0.0) - time.time()))
+            bell_txt = f"ACTIVE (Bell @ {act['bell']}, 24m Safe Zone)" if act.get("sanctuary") else "NONE (Place a Bell / minecraft:bell — sold by Master Cedric — for a 24m PvP-free Safe Zone!)"
+            grace_txt = f" | Post-Death Grace: {grace_rem // 60}m{grace_rem % 60:02d}s" if grace_rem > 0 else ""
+            await self.rcon.system_notice(
+                player,
+                f"🔔 Sanctuary & Protection ({player}) — Activity: {act['state']} | Sanctuary: {bell_txt}{grace_txt}",
+                "gold" if act.get("sanctuary") else "aqua",
+            )
+            return
 
         # Check pending Astral Tether consent ('accept' / 'đồng ý' within 30s)
         if lower in {"accept", "yes", "agree", "dong y", "đồng ý", "chấp nhận", "chap nhan"}:
@@ -4414,15 +4556,20 @@ class WorldDirector:
                 # 3. Natural visiting schedule for Special Guild NPCs (Overworld + Nether)
                 await self._maybe_spawn_natural_role_npc(now)
 
-                # 4. Spawn new Roaming NPC periodically (Dynamic Balanced Respawn driven by Hidden Grudge/Rapport!)
+                # 4. Spawn new Roaming NPC periodically (Dynamic Balanced Respawn driven by Hidden Grudge/Rapport + 4-Layer AFK/Sanctuary Guard!)
                 non_comp_roaming = [a for a in self.active_roaming.values() if not a.is_companion]
                 initial_grace_ok = (now - self.first_player_seen_at) >= 180.0
                 if initial_grace_ok and len(non_comp_roaming) < self.settings.roaming_max_active:
-                    eligible_roam = [
+                    cand_roam = [
                         p
                         for p, (_, _, _, pdim) in self.player_positions.items()
                         if pdim in {"minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"}
                     ]
+                    eligible_roam: list[str] = []
+                    for cp in cand_roam:
+                        prot, _reason = await self._is_player_protected_from_pvp_spawn(cp, now)
+                        if not prot:
+                            eligible_roam.append(cp)
                     if eligible_roam:
                         chosen_p = random.choice(eligible_roam)
                         eff_interval = float(self.settings.roaming_spawn_interval_sec)
@@ -4633,11 +4780,16 @@ class WorldDirector:
         if (now - self.last_world_event_at) < 1500.0:  # ~25 minutes between World Events
             return
 
-        ow_players = [
+        ow_players_raw = [
             (p, pos)
             for p, pos in self.player_positions.items()
             if pos[3] == "minecraft:overworld" and pos[1] >= 56.0
         ]
+        ow_players: list[tuple[str, tuple[float, float, float, str]]] = []
+        for p, pos in ow_players_raw:
+            prot, _reason = await self._is_player_protected_from_pvp_spawn(p, now)
+            if not prot:
+                ow_players.append((p, pos))
         if not ow_players:
             return
         target_p, (px, py, pz, dim) = random.choice(ow_players)
