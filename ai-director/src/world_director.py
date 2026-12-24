@@ -864,6 +864,15 @@ class WorldDirector:
                 log.info("Roaming NPC %s executed tactical disengage against cheese/cage from %s.", bot_name, target_p)
             return
 
+        if ev.kind == "npc_bell_disengage":
+            bot_name = ev.text.strip()
+            target_p = ev.player.strip()
+            active = self._find_active_roaming_by_bot(bot_name)
+            if active:
+                active.stance = "patrol"
+                log.info("Roaming NPC %s disengaged inside Sanctuary Bell zone from %s.", bot_name, target_p)
+            return
+
         if ev.kind == "npc_killed":
             raw_parts = ev.text.split("|")
             bot_name = raw_parts[0]
@@ -1360,8 +1369,10 @@ class WorldDirector:
             await self._talk_to_god(player, message)
             return
 
-        # Fetch player's live position for all local/nearby NPC interactions
-        pos = await self.get_player_pos(player)
+        # Fetch player's live position for all local/nearby NPC interactions (reuse fresh snapshot!)
+        pos = self.player_positions.get(player) if (now - self._snapshot_ts) < 5.0 else None
+        if not pos:
+            pos = await self.get_player_pos(player)
         if not pos:
             return
         px, py, pz, dim = pos
@@ -1528,7 +1539,9 @@ class WorldDirector:
     # =========================================================================
     async def _summon_god_near(self, player: str) -> None:
         async with self._god_summon_lock:
-            pos = await self.get_player_pos(player)
+            pos = self.player_positions.get(player) if (time.time() - self._snapshot_ts) < 5.0 else None
+            if not pos:
+                pos = await self.get_player_pos(player)
             if not pos:
                 return
             x, y, z, dim = pos
@@ -1633,13 +1646,18 @@ class WorldDirector:
         parts: list[str] = []
         snap: dict[str, Any] = {"other_players": [], "active_npcs": []}
         try:
-            # Refresh online players & positions so location answers are always accurate!
-            await self.refresh_online_players()
-            pos = await self.get_player_pos(p)
+            # Reuse fresh world snapshot to avoid ~47 RCON calls on God chat!
+            if (now - self._snapshot_ts) >= 5.0 or not self._snapshot_supported:
+                await self.refresh_world_snapshot()
+            if not self._snapshot_supported:
+                await self.refresh_online_players()
+                pos = await self.get_player_pos(p)
+                for op in list(self.online_players):
+                    if op != p:
+                        await self.get_player_pos(op)
+            else:
+                pos = self.player_positions.get(p) or await self.get_player_pos(p)
             snap["player_pos"] = pos
-            for op in list(self.online_players):
-                if op != p:
-                    await self.get_player_pos(op)
 
             daytime = await self._query_daytime()
             day_num = await self._query_day_count()
@@ -1981,7 +1999,7 @@ class WorldDirector:
                     npc_id="god_aetherion",
                     player=player,
                     message=message,
-                    reputation=rep,
+                    reputation=(syn_rep if npc_id == "vesper" else rep),
                     recent_events=events,
                     live_world=live_world,
                 ),
@@ -3137,7 +3155,7 @@ class WorldDirector:
                     npc_id=active.npc_id,
                     player=player,
                     message=message,
-                    reputation=rep,
+                    reputation=(syn_rep if npc_id == "vesper" else rep),
                     stance=active.stance,
                     familiarity=rel["familiarity"],
                     mood=rel["mood"],
@@ -3835,7 +3853,7 @@ class WorldDirector:
                     npc_id=npc_id,
                     player=player,
                     message=message,
-                    reputation=rep,
+                    reputation=(syn_rep if npc_id == "vesper" else rep),
                     unclaimed_bounties=unclaimed_bounties,
                     vip_unlocked=vip_unlocked,
                     recent_events=events,
@@ -4162,8 +4180,7 @@ class WorldDirector:
                 mats = est.split("mats=", 1)[1] if "mats=" in (est or "") else "none"
                 note = f"{ops} blocks • Fee: {fee}E (-{disc}%) • Mats: {mats}"
             else:
-                speech = f"Mark an area with your Surveyor's Wand or name one of our blueprints first, {p}!"
-                note = est or ""
+                speech, note = self._builder_estimate_error_speech(p, mode, bp, est)
         elif tool == "start_flatten":
             m_rad_arg = re.search(r"\d+", str(args.get("radius", 0) or 0))
             rad = int(m_rad_arg.group(0)) if m_rad_arg else 0
@@ -4173,7 +4190,7 @@ class WorldDirector:
             est = await self.rcon.command(f"humanai builder estimate {p} flatten none north")
             m_ops = re.search(r"ops=(\d+)", est or "")
             if not m_ops:
-                speech = f"Show me the ground to clear with your Surveyor's Wand (or tell me a size like 10x10), {p}!"
+                speech, note = self._builder_estimate_error_speech(p, "flatten", "none", est)
             else:
                 ops = int(m_ops.group(1))
                 fee, disc = await self._compute_builder_fee(p, ops, tier)
@@ -4195,7 +4212,7 @@ class WorldDirector:
                 est = await self.rcon.command(f"humanai builder estimate {p} blueprint {bp} {rot}")
                 m_ops = re.search(r"ops=(\d+)", est or "")
                 if not m_ops:
-                    speech = f"I don't have a blueprint named '{bp}' yet — ask to see my blueprints!"
+                    speech, note = self._builder_estimate_error_speech(p, "blueprint", bp, est)
                 else:
                     ops = int(m_ops.group(1))
                     fee, disc = await self._compute_builder_fee(p, ops, tier)
@@ -4217,7 +4234,7 @@ class WorldDirector:
                 est = await self.rcon.command(f"humanai builder estimate {p} move none north")
                 m_ops = re.search(r"ops=(\d+)", est or "")
                 if not m_ops:
-                    speech = f"Mark the existing building with Pos1 & Pos2 first, then stand at the new spot and tell me to move it here, {p}!"
+                    speech, note = self._builder_estimate_error_speech(p, "move", "none", est)
                 else:
                     ops = int(m_ops.group(1))
                     fee, disc = await self._compute_builder_fee(p, ops, tier)
@@ -4244,6 +4261,34 @@ class WorldDirector:
             "bram", b_cfg["display_name"], player, message, speech, decision.memory_note,
             importance=5, tags=["builder", tier], pinned=False, trust_delta=0,
         )
+
+    @classmethod
+    def _builder_estimate_error_speech(cls, p: str, mode: str, bp: str, est: str | None) -> tuple[str, str]:
+        """Return an accurate, in-character Bram message matching the real estimate error code."""
+        raw = (est or "").strip()
+        code = raw[4:].strip().split()[0].lower() if raw.startswith("ERR ") else ""
+        note = cls._humanize_system_note(raw)
+        if code == "too_large":
+            return f"That marked plot is too big for one Guild contract, {p} — trim the corners down a bit and I'll handle it!", note
+        if code == "too_many_ops":
+            return f"That job goes over the 6,000-block contract cap, {p} — split it into two smaller sections!", note
+        if code == "wrong_dimension":
+            return f"Your Surveyor's Wand marks are in another dimension, {p} — re-mark both corners here first!", note
+        if code == "owned_by":
+            return f"That land sits inside another builder's Sanctuary Bell zone, {p} — pick unclaimed ground or your own!", note
+        if code == "block_entity":
+            return f"There are chests, furnaces, or signs inside that selection, {p} — clear those out first so nothing is lost!", note
+        if code == "nothing_to_do":
+            return f"Looks already clear and level inside those marks, {p} — nothing left for my hammer to change!", note
+        if code == "unknown_blueprint":
+            return f"I don't have a blueprint named '{bp}' yet, {p} — ask to see my blueprints!", note
+        if code == "offline":
+            return f"I couldn't find your position just now, {p} — try again in a moment!", note
+        if mode == "move":
+            return f"Mark the existing building with Pos1 & Pos2 first, then stand at the new spot and ask me to move it here, {p}!", note
+        if mode == "flatten":
+            return f"Show me the ground to clear with your Surveyor's Wand (or tell me a size like 10x10), {p}!", note
+        return f"Mark an area with your Surveyor's Wand or name one of our blueprints first, {p}!", note
 
     @staticmethod
     def _sanitize_builder_mode(raw: Any) -> str:
@@ -4391,7 +4436,7 @@ class WorldDirector:
             return False, "Bring 8 Emeralds for the cleansing rite."
         res = await self.rcon.command(f"humanai cleanse {p}")
         if (res or "").startswith("CLEANSED"):
-            await self.memory.adjust_reputation(player, 2, faction="arcane_circle")
+            await self.memory.adjust_reputation(player, 2, faction="valoria_guild")
             await self.memory.add_memory(
                 "eldrin", player, f"Cleansed a curse from {player}'s held item for 8 Emeralds.",
                 importance=6, category="social", tags=["cleanse", "arcane"],
@@ -4976,21 +5021,23 @@ class WorldDirector:
                 if tick_counter % 10 == 0:
                     self._kick_reflection()
 
-                # 6. Periodic SQLite snapshot backup (every 6h into /mc-data/ai-director-backup) & daily prune
+                # 6. Periodic SQLite snapshot backup (every 6h; retry in 5m on error) & daily prune (retry in 10m on error)
                 if (now - self._last_db_backup_at) >= 21600.0:
-                    self._last_db_backup_at = now
                     try:
                         await self.memory.backup_to(Path("/mc-data/ai-director-backup"))
+                        self._last_db_backup_at = now
                     except Exception as exc:  # noqa: BLE001
-                        log.warning("SQLite snapshot backup skipped: %s", exc)
+                        self._last_db_backup_at = now - 21600.0 + 300.0
+                        log.warning("SQLite snapshot backup skipped (retrying in 5m): %s", exc)
                 if (now - self._last_db_prune_at) >= 86400.0:
-                    self._last_db_prune_at = now
                     try:
                         pruned = await self.memory.prune_old_records(now)
+                        self._last_db_prune_at = now
                         if any(pruned.values()):
                             log.info("Daily DB prune completed: %s", pruned)
                     except Exception as exc:  # noqa: BLE001
-                        log.warning("Daily DB prune error: %s", exc)
+                        self._last_db_prune_at = now - 86400.0 + 600.0
+                        log.warning("Daily DB prune error (retrying in 10m): %s", exc)
 
             except Exception as exc:  # noqa: BLE001
                 log.warning("World Director tick error: %s", exc)

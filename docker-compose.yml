@@ -234,6 +234,7 @@ services:
       LLM_REASONING_COMBO: "${LLM_REASONING_COMBO:-claude_reason,openai_reason,gemini_reason,9router_reason,qwen4_reason,qwen4}"
       LLM_FAILOVER_TIMEOUT_SEC: "${LLM_FAILOVER_TIMEOUT_SEC:-28}"
       LLM_REASONING_TIMEOUT_SEC: "${LLM_REASONING_TIMEOUT_SEC:-55}"
+      LLM_CHAT_CONCURRENCY: "${LLM_CHAT_CONCURRENCY:-4}"
       # [Local GPU] mllm-gateway (qwen4-35b-npc fast chat + qwen4-35B-A3B deep reasoning)
       MLLM_BASE_URL: "${MLLM_BASE_URL:-http://mllm-gateway:8090/v1}"
       MLLM_API_KEY: "${MLLM_API_KEY:-}"
@@ -270,6 +271,7 @@ services:
       # Gameplay pacing (Balanced Living World v3.0 for ~4 players — max 3 Roaming + 2 Special + 2 Companions + 1 God)
       AI_ROAMING_MAX_ACTIVE: "${AI_ROAMING_MAX_ACTIVE:-2}"
       AI_ROAMING_SPAWN_INTERVAL_SEC: "${AI_ROAMING_SPAWN_INTERVAL_SEC:-1200}"
+      AI_TRIAL_COOLDOWN_SEC: "${AI_TRIAL_COOLDOWN_SEC:-86400}"
       AI_SPECIAL_MAX_ACTIVE: "${AI_SPECIAL_MAX_ACTIVE:-2}"
       BRAM_MOVE_ENABLED: "${BRAM_MOVE_ENABLED:-false}"
       AI_SPECIAL_VISIT_INTERVAL_SEC: "${AI_SPECIAL_VISIT_INTERVAL_SEC:-1080}"

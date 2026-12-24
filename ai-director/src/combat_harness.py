@@ -324,17 +324,6 @@ def build_adaptive_loadout(
             eq["mainhand"] = 'minecraft:diamond_sword[minecraft:enchantments={"minecraft:sharpness":2}]'
 
     # 3. Counter-Loadout items driven directly by the Self-Learning Combat Harness policy!
-    # Golden Apples — placed into the first EMPTY hotbar slot so potions/weapons are NEVER overwritten!
-    if cfg.get("combat_style") != "cleric":
-        gapple_cap = int(dprof["gapple_cap"])
-        gapple_count = min(gapple_cap, 1 + (1 if effective_tier >= 3 else 0) + (1 if (adaptation_level >= 3 or nemesis_rank >= 1) else 0))
-        gapple_slot = next(
-            (s for s in ("hotbar.2", "hotbar.7", "hotbar.8", "hotbar.6", "hotbar.5", "hotbar.4", "hotbar.3", "hotbar.1") if s not in hotbar),
-            None,
-        )
-        if gapple_slot:
-            hotbar[gapple_slot] = f"minecraft:golden_apple {gapple_count}"
-
     # Counter-Shield: Equip Shield-Breaking Axe in hotbar.3
     if policy.get("axe_shield_break"):
         axe = "minecraft:netherite_axe" if effective_tier >= 5 else ("minecraft:diamond_axe" if effective_tier >= 3 else "minecraft:iron_axe")
@@ -373,6 +362,17 @@ def build_adaptive_loadout(
             eq["mainhand"] = eq["mainhand"].replace('minecraft:enchantments={', 'minecraft:enchantments={"minecraft:sweeping_edge":2,', 1)
     if policy.get("use_wind_charge") and "hotbar.8" not in hotbar:
         hotbar["hotbar.8"] = "minecraft:wind_charge 4"
+
+    # Golden Apples — placed AFTER all counter-loadout slots (water/milk/wind charges) so nothing overwrites them or potions!
+    if cfg.get("combat_style") != "cleric":
+        gapple_cap = int(dprof["gapple_cap"])
+        gapple_count = min(gapple_cap, 1 + (1 if effective_tier >= 3 else 0) + (1 if (adaptation_level >= 3 or nemesis_rank >= 1) else 0))
+        gapple_slot = next(
+            (s for s in ("hotbar.2", "hotbar.8", "hotbar.7", "hotbar.6", "hotbar.5", "hotbar.4", "hotbar.3", "hotbar.1") if s not in hotbar),
+            None,
+        )
+        if gapple_slot:
+            hotbar[gapple_slot] = f"minecraft:golden_apple {gapple_count}"
 
     # Endgame Prestige: Totem of Undying in offhand for Mythic / High-Adaptation Bosses (if no Shield)
     if (

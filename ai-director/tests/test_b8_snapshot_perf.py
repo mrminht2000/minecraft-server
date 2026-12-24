@@ -74,6 +74,37 @@ class TestB8SnapshotPerformance(unittest.IsolatedAsyncioTestCase):
             finally:
                 await director.memory.close()
 
+    async def test_god_live_world_snapshot_with_15_players_reuses_snapshot(self):
+        players = [f"P{i:02d}" for i in range(1, 16)]
+        entries = [
+            f"P:{p},{i * 10}.5,70.0,{i * 5}.5,minecraft:overworld,ACTIVE,0"
+            for i, p in enumerate(players, 1)
+        ]
+        snap_reply = "SNAPSHOT page=1/1 | " + " | ".join(entries)
+        rcon = FakeRcon(
+            replies={
+                "humanai snapshot 1": snap_reply,
+                "time query day": "The time is 5",
+                "time query gametime": "The time is 6000",
+                "data get entity P01 Health": "P01 has the following entity data: 20.0f",
+                "data get entity P01 foodLevel": "P01 has the following entity data: 20",
+                "data get entity P01 XpLevel": "P01 has the following entity data: 10",
+                "data get entity P01 SelectedItem.id": 'P01 has the following entity data: "minecraft:iron_sword"',
+            }
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            director, _rcon, _brain, _mem = await make_director(pathlib.Path(tmp), rcon=rcon)
+            try:
+                rcon.log.clear()
+                text, snap = await director._build_live_world_snapshot("P01", include_god_cds=True)
+                self.assertIn("OtherPlayers=", text)
+                self.assertEqual(len(snap["other_players"]), 14)
+                other_pos_cmds = [c for c in rcon.log if c.startswith("data get entity P02")]
+                self.assertEqual(other_pos_cmds, [], f"Should NOT query other players via data get: {rcon.log}")
+                self.assertLessEqual(len(rcon.log), 10, f"Expected <= 10 RCON cmds for God snapshot, got {len(rcon.log)}: {rcon.log}")
+            finally:
+                await director.memory.close()
+
 
 if __name__ == "__main__":
     unittest.main()

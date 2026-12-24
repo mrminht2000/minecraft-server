@@ -1218,7 +1218,7 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
             )
         if _has_any(msg, ("elara", "healer", "cleric", "buffer", "potion", "hồi máu", "hoi mau")):
             return NpcDecision(
-                speech=(f"Ánh bình minh che chở ngươi, {p}! Elara sẽ ném thuốc hồi máu & buff cho ngươi với giá 14 Ngọc Lục Bảo!" if is_vi else f"Dawn's grace upon you, {p}! Elara the Dawnmender joins to heal and buff you for 14 Emeralds!"),
+                speech=(f"Ánh bình minh che chở ngươi, {p}! Elara sẽ ném thuốc hồi máu & buff cho ngươi với giá 12 Ngọc Lục Bảo (8E nếu đủ danh vọng Ranger)!" if is_vi else f"Dawn's grace upon you, {p}! Elara the Dawnmender joins to heal and buff you for 12 Emeralds (8E with Ranger standing)!"),
                 emotion="friendly",
                 tool="hire_companion",
                 args={"companion_id": "elara"},
@@ -1227,7 +1227,7 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
             )
         if _has_any(msg, ("garrick", "lancer", "spear", "horse", "mount", "kỵ sĩ", "ky si", "thương", "ngựa")):
             return NpcDecision(
-                speech=(f"Kỵ binh xung phong, {p}! Garrick cưỡi chiến mã theo bảo vệ ngươi với giá 16 Ngọc Lục Bảo!" if is_vi else f"Mount up, {p}! Garrick the Iron Lancer rides to your side for 16 Emeralds!"),
+                speech=(f"Kỵ binh xung phong, {p}! Garrick cưỡi chiến mã theo bảo vệ ngươi với giá 12 Ngọc Lục Bảo (8E nếu đủ danh vọng Ranger)!" if is_vi else f"Mount up, {p}! Garrick the Iron Lancer rides to your side for 12 Emeralds (8E with Ranger standing)!"),
                 emotion="friendly",
                 tool="hire_companion",
                 args={"companion_id": "garrick"},

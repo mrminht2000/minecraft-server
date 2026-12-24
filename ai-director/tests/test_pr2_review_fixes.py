@@ -173,5 +173,75 @@ class TestPr2MustFixRegressions(unittest.IsolatedAsyncioTestCase):
                 await mem.close()
 
 
+class TestPr2ShouldFixRegressions(unittest.IsolatedAsyncioTestCase):
+    async def test_11_bell_disengage_event_switches_active_roaming_to_patrol(self) -> None:
+        from src.log_watcher import LogEvent, MinecraftLogWatcher
+
+        events: list[LogEvent] = []
+
+        async def on_ev(ev: LogEvent) -> None:
+            events.append(ev)
+
+        watcher = MinecraftLogWatcher(pathlib.Path("/tmp/none.log"), on_ev)
+        await watcher._handle_line("[12:00:00] [Server thread/INFO]: [MC1-HUMAN-AI] BELL_DISENGAGE Riven FROM P01")
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0].kind, "npc_bell_disengage")
+
+        with tempfile.TemporaryDirectory() as td:
+            director, mem, _, _ = await make_director(pathlib.Path(td))
+            try:
+                cfg = director.roaming_cfgs["riven"]
+                director.active_roaming["riven"] = ActiveRoamingNpc(
+                    npc_id="riven", display_name=cfg["display_name"], tag="mc1_roam_riven", mc_name="Riven",
+                    is_fake_player=True, is_bandit=True, tier=2, dimension="minecraft:overworld",
+                    stance="hostile", x=0.0, y=70.0, z=0.0, spawned_at=0.0, last_interaction=0.0,
+                )
+                await director.handle_log_event(events[0])
+                self.assertEqual(director.active_roaming["riven"].stance, "patrol")
+            finally:
+                await mem.close()
+
+    def test_14_bram_estimate_error_speech_distinguishes_causes(self) -> None:
+        from src.world_director import WorldDirector
+
+        s_large, _ = WorldDirector._builder_estimate_error_speech("P01", "flatten", "none", "ERR too_large")
+        s_dim, _ = WorldDirector._builder_estimate_error_speech("P01", "flatten", "none", "ERR wrong_dimension")
+        s_nosel, _ = WorldDirector._builder_estimate_error_speech("P01", "flatten", "none", "ERR no_selection")
+        self.assertIn("too big", s_large.lower())
+        self.assertIn("dimension", s_dim.lower())
+        self.assertIn("wand", s_nosel.lower())
+
+    def test_15_16_fallback_thorne_prices_and_vesper_syndicate_vip(self) -> None:
+        from src.fallback_engine import FallbackContext, fallback_decide
+
+        dec_elara = fallback_decide(FallbackContext(npc_id="thorne", player="P01", message="hire elara"), "")
+        dec_garrick = fallback_decide(FallbackContext(npc_id="thorne", player="P01", message="hire garrick"), "")
+        self.assertIn("12", dec_elara.speech)
+        self.assertNotIn("14", dec_elara.speech)
+        self.assertIn("12", dec_garrick.speech)
+        self.assertNotIn("16", dec_garrick.speech)
+
+        # Vesper offline VIP should check the reputation value passed in (now Syndicate rep from world_director)
+        dec_no = fallback_decide(FallbackContext(npc_id="vesper", player="P01", message="vip deal", reputation=14), "")
+        dec_yes = fallback_decide(FallbackContext(npc_id="vesper", player="P01", message="vip deal", reputation=15), "")
+        self.assertEqual(dec_no.tool, "none")
+        self.assertEqual(dec_yes.tool, "unlock_vip_discount")
+
+    async def test_20_cleanse_curse_awards_valoria_guild_not_arcane_circle(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            inv = {"P01": {"minecraft:emerald": 20}}
+            replies = default_rcon_replies(inventories=inv)
+            replies["humanai cleanse P01"] = "CLEANSED 1"
+            rcon = FakeRcon(replies=replies)
+            director, mem, _, _ = await make_director(pathlib.Path(td), rcon=rcon)
+            try:
+                ok, _ = await director._cleanse_curse("P01")
+                self.assertTrue(ok)
+                self.assertEqual(await mem.get_reputation("P01", "valoria_guild"), 2)
+                self.assertEqual(await mem.get_reputation("P01", "arcane_circle"), 0)
+            finally:
+                await mem.close()
+
+
 if __name__ == "__main__":
     unittest.main()

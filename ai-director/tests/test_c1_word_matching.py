@@ -54,6 +54,15 @@ class TestC1WordBoundaryMatching(unittest.TestCase):
         raw3 = "dat bay"
         self.assertTrue(_matches_word_or_phrase("bẫy", raw3, _norm(raw3), False))
 
+    def test_vietnamese_accented_and_unaccented_likes_both_match_kaelen(self):
+        res_acc = evaluate_message_resonance("kaelen", "tôi rất coi trọng danh dự hiệp sĩ", 0, "neutral")
+        self.assertIn("danh dự", res_acc.matched_likes)
+        self.assertGreater(res_acc.resonance_trust_delta, 0)
+
+        res_plain = evaluate_message_resonance("kaelen", "toi rat coi trong danh du hiep si", 0, "neutral")
+        self.assertIn("danh dự", res_plain.matched_likes)
+        self.assertGreater(res_plain.resonance_trust_delta, 0)
+
 
 if __name__ == "__main__":
     unittest.main()

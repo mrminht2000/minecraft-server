@@ -17,16 +17,25 @@ class TestC5PvpHumanizationAndMerchants(unittest.IsolatedAsyncioTestCase):
         for nid in ("morrigan", "sylas"):
             cfg = by_id[nid]
             orig_hotbar = cfg.get("hotbar") or {}
-            _eq, hotbar, _stats = build_adaptive_loadout(cfg, gear, {}, adaptation_level=1)
+            _eq, hotbar, _stats = build_adaptive_loadout(
+                cfg,
+                gear,
+                {"use_water_mlg": True, "use_milk_cleanse": True, "use_wind_charge": True},
+                adaptation_level=1,
+            )
             # Every original potion slot must remain intact!
             for slot, item in orig_hotbar.items():
                 if "potion" in str(item):
                     self.assertEqual(
                         hotbar.get(slot),
                         item,
-                        f"{nid} potion in {slot} was overwritten by golden apple: {hotbar}",
+                        f"{nid} potion in {slot} was overwritten: {hotbar}",
                     )
-            # And golden apple must still be equipped in an empty slot!
+            # Bucket and golden apple must coexist without overwriting each other!
+            self.assertTrue(
+                any("bucket" in str(v) for v in hotbar.values()),
+                f"{nid} missing milk/water bucket in hotbar: {hotbar}",
+            )
             self.assertTrue(
                 any("golden_apple" in str(v) for v in hotbar.values()),
                 f"{nid} missing golden_apple in hotbar: {hotbar}",
