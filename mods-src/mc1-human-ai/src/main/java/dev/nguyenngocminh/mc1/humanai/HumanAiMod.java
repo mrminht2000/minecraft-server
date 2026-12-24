@@ -1,6 +1,7 @@
 package dev.nguyenngocminh.mc1.humanai;
 
 import net.fabricmc.api.DedicatedServerModInitializer;
+import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -35,6 +36,10 @@ public final class HumanAiMod implements DedicatedServerModInitializer {
                 MANAGER.onPlayerDisconnect(handler.getPlayer())
         );
 
-        HumanAiManager.LOGGER.info("MC1 Human AI 4.2.0 initialized (PvP 26.4.1 + Celestial God + Master Builder + AFK/Auto-Farm & Sanctuary Bell Guard)");
+        String version = FabricLoader.getInstance()
+                .getModContainer("mc1-human-ai")
+                .map(c -> c.getMetadata().getVersion().getFriendlyString())
+                .orElse("unknown");
+        HumanAiManager.LOGGER.info("MC1 Human AI {} initialized (PvP 26.4.1 + Celestial God + Master Builder + AFK/Auto-Farm & Sanctuary Bell Guard)", version);
     }
 }
