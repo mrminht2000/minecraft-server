@@ -569,11 +569,15 @@ class GuardedActionExecutor:
             await self.memory.set_cooldown(key, 900)
             return GuardedResult(True, f"Tribute accepted (-{c_lbl}) -> +8 Divine Favor ({new_fav}) & Luck I (5m).")
 
-        # 12. Celestial Decree (voluntary Divine Trial Quest for Favor + Golden Apples!)
+        # 12. Celestial Decree (voluntary Divine Trial Quest for Favor + Golden Apples! Max 2/player/day)
         if tool == "celestial_decree":
             existing = await self.memory.get_active_quests(player, npc_id="god_aetherion")
             if existing:
                 return GuardedResult(True, f"Active Celestial Decree: {existing[0]['summary']}")
+            d_key = f"god:decree:{player.lower()}"
+            ok_d, _ = await self.memory.check_cooldown(d_key, daily_limit=2)
+            if not ok_d:
+                return GuardedResult(False, "Thou hast already received 2 Celestial Decrees today — return at tomorrow's dawn.")
             await self.memory.create_quest(
                 player=player,
                 npc_id="god_aetherion",
@@ -584,6 +588,7 @@ class GuardedActionExecutor:
                 reward_emeralds=8,
                 summary="Celestial Decree: Vanquish 1 Outlaw in fair battle (Reward: +15 Divine Favor, 2x Golden Apple, 8 Emeralds)",
             )
+            await self.memory.set_cooldown(d_key, 0)
             return GuardedResult(True, "Accepted Celestial Decree: Vanquish 1 Outlaw in fair battle (+15 Favor & 2x Golden Apple)!")
 
         log.warning("Rejected unknown God tool '%s'", tool)

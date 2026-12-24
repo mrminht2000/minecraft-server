@@ -156,6 +156,7 @@ class Settings:
     special_min_dist: int = _env_int("AI_SPECIAL_MIN_DIST", 22)
     special_max_dist: int = _env_int("AI_SPECIAL_MAX_DIST", 42)
     nearby_chat_radius: float = _env_float("AI_NEARBY_CHAT_RADIUS", 18.0)
+    trial_cooldown_sec: int = _env_int("AI_TRIAL_COOLDOWN_SEC", 86400)
 
 
 def load_settings() -> Settings:

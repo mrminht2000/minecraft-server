@@ -127,6 +127,7 @@ class ActiveAscensionTrial:
     dimension: str
     remaining_npc_ids: set[str]
     started_at: float
+    empty_since: float = 0.0
 
 
 @dataclass
@@ -1083,9 +1084,15 @@ class WorldDirector:
             await self._send_help(player)
             return
         if lower == "!npc spawn_traders":
+            if player.lower() not in {u.lower() for u in self.settings.ops_users}:
+                await self.rcon.system_notice(player, "Only server operators may summon Guild traders manually.", "red")
+                return
             await self.spawn_special_traders_at_player(player)
             return
         if lower.startswith("!npc spawn_roaming"):
+            if player.lower() not in {u.lower() for u in self.settings.ops_users}:
+                await self.rcon.system_notice(player, "Only server operators may summon roaming NPCs manually.", "red")
+                return
             parts = lower.split()
             target_id = parts[2] if len(parts) >= 3 else None
             await self.spawn_roaming_near_player(player, forced_id=target_id)
@@ -2320,6 +2327,30 @@ class WorldDirector:
             5: ("Ascension V (Mythic): Lord Malrec & Sovereign Guard", ["malrec", "vanguard", "acolyte"]),
         }
         trial_title, member_ids = rosters[tier]
+        # Per-player, per-tier clear cooldown (default 24h; losing does not trigger cooldown!)
+        cd_key = f"trial:{p.lower()}:{tier}"
+        ok_cd, wait_s = await self.memory.check_cooldown(cd_key)
+        if not ok_cd:
+            hrs = wait_s // 3600
+            mins = (wait_s % 3600) // 60 + 1
+            await self.rcon.system_notice(
+                p,
+                f"Ascension Trial Tier {tier} reward is on cooldown ({hrs}h {mins}m remaining).",
+                "yellow",
+            )
+            return
+
+        # Reject if any required challenger is already busy in another Trial, Squad, or Hostile fight!
+        for nid in member_ids:
+            existing = self.active_roaming.get(nid)
+            if existing and (existing.trial_id or existing.stance == "hostile" or existing.squad_id):
+                await self.rcon.system_notice(
+                    p,
+                    f"Ascension Trial Tier {tier} cannot start right now — {existing.display_name} is already engaged elsewhere!",
+                    "yellow",
+                )
+                return
+
         gear = await inspect_player_gear(self.rcon, p)
         trial_id = f"trial_{p.lower()}_{tier}"
         squad_id = f"sq_{p.lower()}_{tier}"
@@ -2329,7 +2360,7 @@ class WorldDirector:
             cfg = self.roaming_cfgs.get(nid)
             if not cfg:
                 continue
-            # Cleanly replace if already roaming elsewhere
+            # Cleanly replace only idle/non-busy roaming instance
             if nid in self.active_roaming:
                 await self._despawn_roaming(self.active_roaming.pop(nid))
             act = await self._spawn_adaptive_fake_player(
@@ -2380,9 +2411,28 @@ class WorldDirector:
             return
         await self.rcon.system_notice_near(tr.player, 48, reason, "red")
         for nid in list(tr.remaining_npc_ids):
-            act = self.active_roaming.pop(nid, None)
-            if act:
+            act = self.active_roaming.get(nid)
+            if act and act.trial_id == trial_id:
+                self.active_roaming.pop(nid, None)
                 await self._despawn_roaming(act)
+
+    async def _cleanup_stale_trials(self, now: float) -> None:
+        """Auto-close trials exceeding 20m or left with 0 living challengers for >= 30s."""
+        for tid, tr in list(self.active_trials.items()):
+            if (now - tr.started_at) >= 1200.0:
+                await self._cancel_trial(tid, f"Ascension Trial Tier {tr.tier} expired after 20 minutes.")
+                continue
+            any_alive = any(
+                (nid in self.active_roaming and self.active_roaming[nid].trial_id == tid)
+                for nid in tr.remaining_npc_ids
+            )
+            if not any_alive:
+                if tr.empty_since <= 0.0:
+                    tr.empty_since = now
+                elif (now - tr.empty_since) >= 30.0:
+                    await self._cancel_trial(tid, f"Ascension Trial Tier {tr.tier} closed (challengers departed).")
+            else:
+                tr.empty_since = 0.0
 
     async def _send_progression_status(self, player: str) -> None:
         p = sanitize_player(player)
@@ -2732,6 +2782,10 @@ class WorldDirector:
             if not tr.remaining_npc_ids:
                 self.active_trials.pop(active.trial_id, None)
                 winner = killer or tr.player
+                cd_sec = max(1, int(self.settings.trial_cooldown_sec))
+                await self.memory.set_cooldown(f"trial:{tr.player.lower()}:{tr.tier}", cd_sec)
+                if winner.lower() != tr.player.lower():
+                    await self.memory.set_cooldown(f"trial:{winner.lower()}:{tr.tier}", cd_sec)
                 await self.memory.record_ascension_clear(winner, tr.tier)
                 rewards_txt = await grant_ascension_rewards(self.rcon, winner, tr.tier)
                 rep_bonus = 12 * tr.tier
@@ -3193,56 +3247,6 @@ class WorldDirector:
         await self.memory.set_kv(kv_key, deal)
         return deal, True
 
-    async def _refresh_villager_gui_offers(self, npc_id: str, player: str) -> None:
-        """Sync right-click Villager Trade GUI with VIP, active Special Deal, and today's Mythic Champion offer."""
-        cfg = self.role_cfgs.get(npc_id)
-        if not cfg:
-            return
-        rep = await self.memory.get_reputation(player)
-        syn_rep = await self.memory.get_reputation(player, "shadow_syndicate")
-        rel = await self.memory.get_relationship(npc_id, player)
-        trust = int(rel.get("trust_score", 0))
-        mood = str(rel.get("mood", "neutral"))
-        price_mult, _ = compute_merchant_price_multiplier(npc_id, trust, mood)
-
-        vip_unlocked = (trust >= 50) or (bool(await self.memory.get_kv(f"vip_{npc_id}:{player.lower()}")) if cfg.get("vip_trades") else False)
-        base_trades = list(cfg.get("trades", []))
-        if vip_unlocked and cfg.get("vip_trades"):
-            base_trades.extend(cfg.get("vip_trades", []))
-
-        # Apply personal Trust/Mood price modifier cleanly to GUI offers
-        trades = []
-        for t in base_trades:
-            nt = dict(t)
-            nt["buy_count"] = max(1, min(64, int(round(int(t["buy_count"]) * price_mult))))
-            trades.append(nt)
-
-        mythic_offer, _ = await self._get_daily_mythic_offer(npc_id, player, rep, syn_rep)
-        deal, _ = await self._get_or_roll_special_deal(npc_id, player, rep, vip_unlocked, mythic_offer)
-
-        if deal and deal.get("active") and not deal.get("used"):
-            # Prepend 1-use discounted Special Deal recipe right at the top of Trade GUI!
-            trades.insert(
-                0,
-                {
-                    "id": deal["trade_id"],
-                    "buy_item": deal["buy_item"],
-                    "buy_count": deal["deal_cost"],
-                    "sell_item": deal["sell_item"],
-                    "sell_count": deal["sell_count"],
-                    "max_uses": 1,
-                },
-            )
-        if mythic_offer and (not deal or deal.get("trade_id") != mythic_offer["id"]):
-            trades.append(dict(mythic_offer, max_uses=1))
-
-        recipes = self._build_villager_recipes_nbt(trades)
-        vtype = cfg.get("villager_type", "minecraft:plains")
-        await self.rcon.command(
-            f'data merge entity @e[tag=mc1_role_{npc_id},limit=1] '
-            f'{{Xp:999,VillagerData:{{level:5,profession:"{cfg["profession"]}",type:"{vtype}"}},Offers:{{Recipes:{recipes}}}}}'
-        )
-
     async def _query_daytime(self) -> int:
         """Query Minecraft 26.4.1 world time of day (0-23999; `time query day` returns timeline ticks)."""
         try:
@@ -3332,12 +3336,8 @@ class WorldDirector:
         ty = int(min(114, max(36, py + 1))) if dim == "minecraft:the_nether" else int(max(64, py + 2))
 
         name_snbt = snbt_text(cfg["display_name"], cfg["chat_color"], bold=True)
+        # P3: GUI only exposes standard base-price trades (Mythic, VIP & Special Deals are chat-only!)
         trades = list(cfg.get("trades", []))
-        if cfg.get("vip_trades"):
-            for op in self.online_players:
-                if await self.memory.get_kv(f"vip_{npc_id}:{op.lower()}"):
-                    trades.extend(cfg.get("vip_trades", []))
-                    break
         recipes = self._build_villager_recipes_nbt(trades)
         vtype = cfg.get("villager_type", "minecraft:plains")
 
@@ -3578,11 +3578,9 @@ class WorldDirector:
             )
             await self.rcon.system_notice(
                 player,
-                f"✦ SPECIAL DEAL UNLOCKED! {cfg['display_name']} offers you {special_deal['label']} (1 use today — buy via chat or right-click)!",
+                f"✦ SPECIAL DEAL UNLOCKED! {cfg['display_name']} offers you {special_deal['label']} (1 use today — buy via chat)!",
                 "gold",
             )
-        if mythic_offer or (special_deal and special_deal.get("active")):
-            await self._refresh_villager_gui_offers(npc_id, player)
 
         extra = ""
         if npc_id == "orin":
@@ -3739,13 +3737,14 @@ class WorldDirector:
             emote_host=role_mc,
         )
 
-        # Sworn Bond (Trust >= 50) automatically unlocks VIP stock!
+        # Sworn Bond (Trust >= 50) OR server-verified Reputation threshold unlocks VIP stock!
         rel_now = await self.memory.get_relationship(npc_id, player)
+        syn_rep_now = await self.memory.get_reputation(player, "shadow_syndicate")
+        rep_qualifies = (syn_rep_now >= 15) if npc_id == "vesper" else (rep >= 10)
         auto_vip = bool(cfg.get("vip_trades") and int(rel_now.get("trust_score", 0)) >= 50 and not vip_unlocked)
-        if cfg.get("vip_trades") and (decision.tool == "unlock_vip_discount" or auto_vip):
+        if cfg.get("vip_trades") and ((decision.tool == "unlock_vip_discount" and rep_qualifies) or auto_vip):
             await self.memory.set_kv(f"vip_{npc_id}:{player.lower()}", True)
-            await self._refresh_villager_gui_offers(npc_id, player)
-            await self.rcon.system_notice(player, f"{cfg['display_name']} unlocked secret VIP stock for you!", "gold")
+            await self.rcon.system_notice(player, f"{cfg['display_name']} unlocked secret VIP stock for you (buy via chat)!", "gold")
         elif npc_id == "orin" and decision.tool == "claim_bounty":
             await self._handle_bounty_claim(player)
         elif npc_id == "orin" and decision.tool == "start_ascension_trial":
@@ -4099,7 +4098,7 @@ class WorldDirector:
             ],
             "lyra": [
                 ("deliver_item", "minecraft:redstone", 16, 7, "Deliver 16 Redstone Dust to Lyra Starweaver"),
-                ("deliver_item", "minecraft:glowstone_dust", 12, 9, "Deliver 12 Glowstone Dust to Lyra Starweaver"),
+                ("deliver_item", "minecraft:amethyst_shard", 12, 9, "Deliver 12 Amethyst Shards to Lyra Starweaver"),
             ],
             "orin": [
                 ("slay_bandit", "any", 1, 10, "Slay any roaming brigand threatening Valoria"),
@@ -4136,10 +4135,15 @@ class WorldDirector:
             if int(q["progress"]) < int(q["required_count"]):
                 return False, "Vanquish a roaming brigand first, then return to claim your reward!"
 
+        q_daily_key = f"quest_daily:{npc_id}:{player.lower()}"
+        ok_q_day, _ = await self.memory.check_cooldown(q_daily_key, daily_limit=3)
+        if not ok_q_day:
+            return False, "You have already completed 3 quests for me today — come back tomorrow!"
         rel_q = await self.memory.get_relationship(npc_id, player)
         bond_bonus = 2 if int(rel_q.get("trust_score", 0)) >= 50 else 0
         reward = int(q["reward_emeralds"]) + bond_bonus
         await self.memory.complete_quest(int(q["id"]))
+        await self.memory.set_cooldown(q_daily_key, 0)
         await self.rcon.command(f"give {p} minecraft:emerald {reward}")
         await self.rcon.command(
             f"execute at {p} run playsound minecraft:entity.player.levelup master {p} ~ ~ ~ 0.8 1.2"
@@ -4231,7 +4235,17 @@ class WorldDirector:
         await self.rcon.command(f"give {p} {chosen['sell_item']} {int(chosen['sell_count'])}")
         eff_t, eff_r, fac_t = scale_trust_and_rep(npc_id, 2 if is_mythic_req else 1, 1)
         await self.memory.touch_relationship(npc_id, player, trust_delta=eff_t)
-        if eff_r != 0:
+        applied_rep = 0
+        if eff_r > 0:
+            tr_rep_key = f"trade_rep:{player.lower()}:{today}"
+            used_rep = int((await self.memory.get_kv(tr_rep_key)) or 0)
+            allowed = max(0, 5 - used_rep)
+            applied_rep = min(eff_r, allowed)
+            if applied_rep > 0:
+                await self.memory.set_kv(tr_rep_key, used_rep + applied_rep)
+                await self.memory.adjust_reputation(player, applied_rep, faction=fac_t)
+        elif eff_r < 0:
+            applied_rep = eff_r
             await self.memory.adjust_reputation(player, eff_r, faction=fac_t)
 
         notes: list[str] = []
@@ -4267,11 +4281,9 @@ class WorldDirector:
             )
             notes.append("Daily Mythic Relic claimed (1/day)")
 
-        if using_deal or is_mythic_req:
-            await self._refresh_villager_gui_offers(npc_id, player)
-
         extra_txt = (" • " + " • ".join(notes)) if notes else ""
-        return True, f"Received {chosen['label']}{extra_txt} • +{'2' if is_mythic_req else '1'} Reputation"
+        rep_txt = f" • +{applied_rep} Reputation" if applied_rep > 0 else ""
+        return True, f"Received {chosen['label']}{extra_txt}{rep_txt}"
 
     @staticmethod
     def _offline_uuid_str(name: str) -> str:
@@ -4550,6 +4562,9 @@ class WorldDirector:
                     if (not active.is_companion) and (now - active.last_interaction) >= self.settings.roaming_despawn_idle_sec:
                         await self._despawn_roaming(active)
                         self.active_roaming.pop(npc_id, None)
+
+                # 1B. Auto-close stale or orphaned Ascension Trials (30s empty grace or 20m hard cap)
+                await self._cleanup_stale_trials(now)
 
                 # 2. Monitor Special Guild NPCs across Overworld, Nether & End (Human-Skinned Fake Players!)
                 for npc_id, cfg in self.role_cfgs.items():

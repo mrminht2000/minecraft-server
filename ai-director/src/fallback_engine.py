@@ -1187,24 +1187,24 @@ def _role_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
         if _has_any(msg, ("discount", "haggle", "bargain", "vip", "deal", "cheaper", "friend", "handsome", "giảm giá", "mặc cả", "ưu đãi", "bạn hiền")):
             if ctx.vip_unlocked:
                 return NpcDecision(
-                    speech=f"My secret VIP chest is already open for you, {p}! Right-click me or ask for a Discount Name Tag, Heart of the Sea, or Sniffer Egg!",
+                    speech=f"My secret VIP chest is already open for you, {p}! Ask me in chat for a Discount Name Tag, Heart of the Sea, or Sniffer Egg!",
                     emotion="amused",
                     tool="none",
                     args={},
                     reputation_delta=0,
                     memory_note="",
                 )
-            if ctx.reputation >= 5 or _has_any(msg, ("friend", "please", "handsome", "kind", "bạn hiền", "khách quen", "đẹp trai")):
+            if ctx.reputation >= 10:
                 return NpcDecision(
-                    speech=f"Haha, you've a silver tongue, {p}! Very well — Barnaby unlocks his secret VIP stock (3-Emerald Name Tags, Heart of the Sea & Sniffer Eggs) for you!",
+                    speech=f"Haha, a respected friend of Valoria, {p}! Very well — Barnaby unlocks his secret VIP stock (ask me in chat for Name Tags, Heart of the Sea & Sniffer Eggs)!",
                     emotion="amused",
                     tool="unlock_vip_discount",
                     args={},
                     reputation_delta=2,
-                    memory_note=f"Unlocked VIP stock for {p} after clever haggling.",
+                    memory_note=f"Unlocked VIP stock for {p} after reaching Valoria Reputation >= 10.",
                 )
             return NpcDecision(
-                speech=f"Steady now, {p}! My prices are fair as sunlight — earn a bit more Valoria Reputation or flatter me better for VIP deals!",
+                speech=f"Steady now, {p}! Earn at least 10 Valoria Reputation first to unlock Barnaby's secret VIP deals!",
                 emotion="amused",
                 tool="none",
                 args={},
@@ -1292,9 +1292,9 @@ def _role_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
                     reputation_delta=0,
                     memory_note="",
                 )
-            if ctx.reputation >= 8 or _has_any(msg, ("friend", "gold", "please", "secret", "bạn hiền")):
+            if ctx.reputation >= 15:
                 return NpcDecision(
-                    speech=f"Heh, sharp eye for rare ash, {p}. Vesper unlocks his forbidden Nether vault — Ghast Tears and Wither Skulls, priced in pure Gold!",
+                    speech=f"Heh, sharp eye for rare ash, {p}. Vesper unlocks his forbidden Nether vault — ask in chat for Ghast Tears and Wither Skulls!",
                     emotion="amused",
                     tool="unlock_vip_discount",
                     args={},

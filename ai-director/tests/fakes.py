@@ -199,7 +199,7 @@ async def make_director(
     async def _noop(*_args: Any, **_kwargs: Any) -> None:
         return None
 
-    async def _fixed_ground(_dim: str, x: float, y: float, z: float, **_kw: Any) -> tuple[float, float, float]:
+    async def _fixed_ground(_dim: str, x: float, y: float, z: float, *_args: Any, **_kw: Any) -> tuple[float, float, float]:
         return (x, y, z)
 
     director._preseed_skinrestorer_file = _noop  # type: ignore[method-assign]
