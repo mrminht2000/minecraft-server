@@ -578,5 +578,78 @@ class TestG2PerPlayerJoinGrace(unittest.IsolatedAsyncioTestCase):
             await mem.close()
 
 
+class TestG3TrialHardCap(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp_dir = Path(self._tmp.name)
+
+    async def asyncTearDown(self) -> None:
+        self._tmp.cleanup()
+
+    async def test_trial_evicts_non_combat_npcs_or_refuses_verbally(self) -> None:
+        from unittest.mock import AsyncMock, patch
+        from src.world_director import ActiveRoamingNpc
+
+        director, mem, rcon, _ = await make_director(self.tmp_dir)
+        try:
+            director.player_positions = {"P01": (0.0, 64.0, 0.0, "minecraft:overworld")}
+            director.online_players = {"P01"}
+            await mem.record_ascension_clear("P01", 2)
+
+            def mk(nid: str, stance: str, last_i: float) -> ActiveRoamingNpc:
+                return ActiveRoamingNpc(
+                    npc_id=nid, mc_name=nid.title(), display_name=nid, tag=f"mc1_{nid}",
+                    dimension="minecraft:overworld", tier=1, is_bandit=True, stance=stance,
+                    spawned_at=1.0, last_interaction=last_i, x=0.0, y=64.0, z=0.0,
+                )
+
+            async def fake_spawn(player, cfg, dim, anchor, min_d, max_d, gear, **kw):
+                act = ActiveRoamingNpc(
+                    npc_id=cfg["id"], mc_name=cfg["mc_name"], display_name=cfg["display_name"],
+                    tag=f"mc1_{cfg['id']}", dimension=dim, tier=3, is_bandit=True, stance="hostile",
+                    spawned_at=100.0, last_interaction=100.0, x=0.0, y=64.0, z=0.0,
+                    squad_id=kw.get("squad_id", ""), trial_id=kw.get("trial_id", ""),
+                )
+                director.active_roaming[cfg["id"]] = act
+                return act
+
+            # Case 1: 4 hostile + 2 idle -> Tier 3 needs 3 slots, only 2 evictable -> refuse verbally, 0 evicted!
+            director.active_roaming = {
+                "h1": mk("h1", "hostile", 10.0),
+                "h2": mk("h2", "hostile", 20.0),
+                "h3": mk("h3", "hostile", 30.0),
+                "h4": mk("h4", "hostile", 40.0),
+                "i1": mk("i1", "warning", 5.0),
+                "i2": mk("i2", "patrol", 6.0),
+            }
+            with (
+                patch.object(director, "get_player_pos", new=AsyncMock(return_value=(0.0, 64.0, 0.0, "minecraft:overworld"))),
+                patch.object(director, "_spawn_adaptive_fake_player", side_effect=fake_spawn),
+            ):
+                rcon.log.clear()
+                await director.start_ascension_trial("P01", requested_tier=3, message="mở thử thách")
+                self.assertEqual(len(director.active_trials), 0)
+                self.assertEqual(len(director.active_roaming), 6)
+                self.assertTrue(any("giới hạn" in c.lower() or "chưa thể" in c.lower() for c in rcon.log), f"Expected VI refusal: {rcon.log}")
+
+                # Case 2: 3 hostile + 3 idle -> evict 3 idle, start Tier 3, total == 6 <= roaming_hard_cap!
+                director.active_roaming = {
+                    "h1": mk("h1", "hostile", 10.0),
+                    "h2": mk("h2", "hostile", 20.0),
+                    "h3": mk("h3", "hostile", 30.0),
+                    "i1": mk("i1", "warning", 1.0),
+                    "i2": mk("i2", "patrol", 2.0),
+                    "i3": mk("i3", "warning", 3.0),
+                }
+                await director.start_ascension_trial("P01", requested_tier=3)
+                self.assertEqual(len(director.active_trials), 1)
+                non_comp = [a for a in director.active_roaming.values() if not a.is_companion]
+                self.assertEqual(len(non_comp), 6)
+                for evicted in ("i1", "i2", "i3"):
+                    self.assertNotIn(evicted, director.active_roaming)
+        finally:
+            await mem.close()
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -2995,11 +2995,15 @@ class WorldDirector:
             return True
         return False
 
-    async def start_ascension_trial(self, player: str, requested_tier: int | None = None) -> None:
+    async def start_ascension_trial(
+        self, player: str, requested_tier: int | None = None, *, message: str = ""
+    ) -> None:
         async with self._trial_lock:
-            await self._start_ascension_trial_locked(player, requested_tier)
+            await self._start_ascension_trial_locked(player, requested_tier, message=message)
 
-    async def _start_ascension_trial_locked(self, player: str, requested_tier: int | None = None) -> None:
+    async def _start_ascension_trial_locked(
+        self, player: str, requested_tier: int | None = None, *, message: str = ""
+    ) -> None:
         p = sanitize_player(player)
         for tr in self.active_trials.values():
             if tr.player.lower() == p.lower():
@@ -3055,6 +3059,39 @@ class WorldDirector:
                     "yellow",
                 )
                 return
+
+        # Enforce AI_ROAMING_HARD_CAP: evict oldest non-combat roaming NPCs first; refuse verbally if still short.
+        needed_ids = {nid for nid in member_ids if nid in self.roaming_cfgs}
+        current_non_comp = [a for a in self.active_roaming.values() if not a.is_companion]
+        extra_needed = sum(1 for nid in needed_ids if nid not in self.active_roaming)
+        deficit = (len(current_non_comp) + extra_needed) - self.settings.roaming_hard_cap
+        if deficit > 0:
+            evictable = sorted(
+                (
+                    a for a in current_non_comp
+                    if a.npc_id not in needed_ids
+                    and not a.trial_id
+                    and not a.squad_id
+                    and a.stance != "hostile"
+                ),
+                key=lambda a: a.last_interaction,
+            )
+            if len(evictable) < deficit:
+                if _is_vietnamese(message):
+                    msg = (
+                        f"Chưa thể mở Thử thách Ascension Bậc {tier} lúc này — số NPC lang thang đã chạm giới hạn "
+                        f"({len(current_non_comp)}/{self.settings.roaming_hard_cap}) và không đủ NPC rảnh để nhường chỗ."
+                    )
+                else:
+                    msg = (
+                        f"Ascension Trial Tier {tier} cannot start yet — active roaming NPCs are at the cap "
+                        f"({len(current_non_comp)}/{self.settings.roaming_hard_cap}) with active fights underway."
+                    )
+                await self.rcon.system_notice(p, msg, "yellow")
+                return
+            for victim_npc in evictable[:deficit]:
+                self.active_roaming.pop(victim_npc.npc_id, None)
+                await self._despawn_roaming(victim_npc)
 
         gear = await inspect_player_gear(self.rcon, p)
         trial_id = f"trial_{p.lower()}_{tier}"
@@ -4505,7 +4542,11 @@ class WorldDirector:
             m_t = re.search(r"\b([1-5])\b", low_msg)
             if req_t == 0 and m_t:
                 req_t = int(m_t.group(1))
-            asyncio.create_task(self.start_ascension_trial(player, requested_tier=(req_t if 1 <= req_t <= 5 else None)))
+            asyncio.create_task(
+                self.start_ascension_trial(
+                    player, requested_tier=(req_t if 1 <= req_t <= 5 else None), message=message
+                )
+            )
             trade_note = "Summoning Ascension Trial!"
 
         await self.rcon.npc_say(
@@ -4550,7 +4591,7 @@ class WorldDirector:
         elif npc_id == "orin" and decision.tool == "claim_bounty":
             await self._handle_bounty_claim(player)
         elif npc_id == "orin" and decision.tool == "start_ascension_trial":
-            await self.start_ascension_trial(player)
+            await self.start_ascension_trial(player, message=message)
 
     async def _compute_builder_fee(self, player: str, ops: int, tier: str) -> tuple[int, int]:
         """Scale Emerald labor fee by block count, builder skill tier, and friendship with Master Cedric!"""
