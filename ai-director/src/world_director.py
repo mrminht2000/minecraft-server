@@ -253,6 +253,8 @@ class WorldDirector:
         self._latest_mspt: float | None = None
         self._last_metrics_at: float = 0.0
         self._last_metrics_rcon_count: int = 0
+        self._synced_traitor_tag: dict[str, bool] = {}
+        self._last_traitor_sync_at: float = 0.0
         self._stop = asyncio.Event()
 
     def _record_reply_latency(self, received_at: float | None) -> None:
@@ -513,6 +515,8 @@ class WorldDirector:
                 saved_timers_soft = await self.memory.get_kv("npc_last_spawned_at", {})
                 if isinstance(saved_timers_soft, dict):
                     self.npc_last_spawned_at = {str(k): float(v) for k, v in saved_timers_soft.items()}
+                for p_live in live_real:
+                    await self._sync_player_traitor_tag(p_live, force=True)
                 log.info(
                     "Zero-downtime AI soft-reload: adopted live NPCs seamlessly (god=%s, merchants=%d, roaming=%d, players=%d).",
                     self.god_active, adopted_roles, adopted_roaming, len(live_real),
@@ -537,6 +541,8 @@ class WorldDirector:
             saved_timers = await self.memory.get_kv("npc_last_spawned_at")
             if isinstance(saved_timers, dict):
                 self.npc_last_spawned_at = {str(k): float(v) for k, v in saved_timers.items()}
+            for p_live in live_real:
+                await self._sync_player_traitor_tag(p_live, force=True)
             log.info("Startup cleanup completed (no orphaned NPC entities or Fake Players).")
         except Exception as exc:  # noqa: BLE001
             log.debug("startup_cleanup note: %s", exc)
@@ -872,6 +878,7 @@ class WorldDirector:
                         new_rep = await self.memory.adjust_reputation(offender, -20)
                         new_fav = await self.memory.adjust_divine_favor(offender, -15)
                         await self._sync_player_second_wind(offender)
+                        await self._sync_player_traitor_tag(offender, force=True)
                         await self.memory.touch_relationship(matched_id, offender, trust_delta=-25)
                         await self.memory.set_kv(f"vip_{matched_id}:{offender.lower()}", False)
                         await self.memory.log_world_event(
@@ -1080,6 +1087,7 @@ class WorldDirector:
             self.online_players.add(ev.player)
             await self.memory.log_world_event("player_join", f"{ev.player} entered the realm of Valoria.", ev.player)
             await self._sync_player_second_wind(ev.player)
+            await self._sync_player_traitor_tag(ev.player, force=True)
             asyncio.create_task(self._send_welcome_guide_delayed(ev.player))
             asyncio.create_task(self._refresh_active_npc_skins_delayed())
             return
@@ -1087,6 +1095,7 @@ class WorldDirector:
         if ev.kind == "leave":
             self.online_players.discard(ev.player)
             self.player_positions.pop(ev.player, None)
+            self._synced_traitor_tag.pop(ev.player.lower(), None)
             return
 
         if ev.kind == "death":
@@ -1142,6 +1151,30 @@ class WorldDirector:
         ok_cd, _ = await self.memory.check_cooldown(f"god:secondwind:{player.lower()}")
         armed = (fav >= 60) and ok_cd
         await self.rcon.command(f"humanai secondwind {sanitize_player(player)} {'true' if armed else 'false'}")
+
+    async def _sync_player_traitor_tag(self, player: str, *, force: bool = False) -> None:
+        """Mirror Valoria Guild traitor status (rep <= -20) to vanilla tag `mc1_traitor` for GUI blocking."""
+        p = sanitize_player(player)
+        p_key = p.lower()
+        if not p or p_key in self._managed_bot_names:
+            return
+        rep = await self.memory.get_reputation(player)
+        is_traitor = rep <= -20
+        if not force and self._synced_traitor_tag.get(p_key) == is_traitor:
+            return
+        action = "add" if is_traitor else "remove"
+        try:
+            await self.rcon.command(f"tag {p} {action} mc1_traitor")
+            self._synced_traitor_tag[p_key] = is_traitor
+        except Exception as exc:  # noqa: BLE001
+            log.debug("_sync_player_traitor_tag(%s) deferred for retry: %s", p, exc)
+
+    async def _maybe_sync_traitor_tags(self, now: float) -> None:
+        if (now - self._last_traitor_sync_at) < 60.0:
+            return
+        self._last_traitor_sync_at = now
+        for p in list(self.online_players):
+            await self._sync_player_traitor_tag(p)
 
     async def _query_player_activity(self, player: str) -> dict[str, Any]:
         """Query native 20 TPS AFK / Auto-Farm / 24m Sanctuary Bell telemetry from mc1-human-ai."""
@@ -5011,6 +5044,7 @@ class WorldDirector:
                     for p in list(self.online_players):
                         await self.get_player_pos(p)
                 await self._sync_real_player_sleep_percentage()
+                await self._maybe_sync_traitor_tags(now)
 
                 # 1. Monitor Roaming NPCs across Overworld & Nether (Fake Players driven by mc1-human-ai)
                 for npc_id, active in list(self.active_roaming.items()):

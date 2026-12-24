@@ -332,5 +332,82 @@ class TestE2Cleanups(unittest.IsolatedAsyncioTestCase):
             await mem.close()
 
 
+class TestE3TraitorGuiBlock(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp_dir = Path(self._tmp.name)
+
+    async def asyncTearDown(self) -> None:
+        self._tmp.cleanup()
+
+    async def test_traitor_tag_threshold_minus20_vs_minus19_and_no_redundant_cmds(self) -> None:
+        director, mem, rcon, _ = await make_director(self.tmp_dir)
+        try:
+            # -19 -> NOT a traitor
+            await mem.adjust_reputation("P01", -19)
+            await director._sync_player_traitor_tag("P01")
+            self.assertIn("tag P01 remove mc1_traitor", rcon.log)
+            self.assertNotIn("tag P01 add mc1_traitor", rcon.log)
+
+            # Unchanged state -> 0 redundant RCON commands
+            rcon.log.clear()
+            await director._sync_player_traitor_tag("P01")
+            self.assertEqual(rcon.log, [])
+
+            # Drop to -20 -> add mc1_traitor
+            await mem.adjust_reputation("P01", -1)
+            await director._sync_player_traitor_tag("P01")
+            self.assertIn("tag P01 add mc1_traitor", rcon.log)
+
+            # Unchanged traitor -> 0 redundant RCON commands
+            rcon.log.clear()
+            await director._sync_player_traitor_tag("P01")
+            self.assertEqual(rcon.log, [])
+
+            # Redeem rep to -10 -> 60s periodic sync removes tag
+            await mem.adjust_reputation("P01", 10)
+            director.online_players = {"P01"}
+            director._last_traitor_sync_at = 100.0
+            await director._maybe_sync_traitor_tags(159.0)
+            self.assertEqual(rcon.log, [])
+            await director._maybe_sync_traitor_tags(160.0)
+            self.assertIn("tag P01 remove mc1_traitor", rcon.log)
+        finally:
+            await mem.close()
+
+    async def test_startup_cleanup_resyncs_online_players_and_rcon_error_retries(self) -> None:
+        from src.rcon_client import RconError
+
+        replies = default_rcon_replies(players=["P01", "P02"])
+        rcon = FakeRcon(replies=replies)
+        director, mem, _, _ = await make_director(self.tmp_dir, rcon=rcon)
+        try:
+            await mem.adjust_reputation("P01", -25)
+            await mem.adjust_reputation("P02", 5)
+
+            # Restart path (no active bots, only real players online)
+            await director.startup_cleanup()
+            self.assertIn("tag P01 add mc1_traitor", rcon.log)
+            self.assertIn("tag P02 remove mc1_traitor", rcon.log)
+
+            # RCON error must NOT poison cache so next sync retries
+            rcon.log.clear()
+            await mem.adjust_reputation("P02", -30)
+            orig_cmd = rcon.command
+
+            async def _fail_tag(cmd: str) -> str:
+                if cmd.startswith("tag P02 "):
+                    raise RconError("transient failure")
+                return await orig_cmd(cmd)
+
+            rcon.command = _fail_tag  # type: ignore[method-assign]
+            await director._sync_player_traitor_tag("P02")
+            rcon.command = orig_cmd  # type: ignore[method-assign]
+            await director._sync_player_traitor_tag("P02")
+            self.assertIn("tag P02 add mc1_traitor", rcon.log)
+        finally:
+            await mem.close()
+
+
 if __name__ == "__main__":
     unittest.main()

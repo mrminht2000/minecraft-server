@@ -39,7 +39,7 @@ Tất cả lệnh được đăng ký tại [HumanAiCommands.java](../../mods-sr
 | `emote` | `<bot> <nod\|bow\|salute\|taunt\|wave> <target>` | Diễn hoạt cử chỉ cơ thể nhìn về phía người chơi |
 | `camp` | `<bot> <bandit\|merchant\|herald>` | Dựng công trình dã chiến tạm (bỏ qua nếu có công trình người chơi trong `12m`) |
 | `clearcamp` | `<bot>` | Hoàn nguyên 100% các block gốc của công trình tạm |
-| `merchant` / `unmerchant` | `<bot> <villagerTag>` | Gắn/gỡ AI tự vệ, đi dạo & bắt sự kiện tấn công cho Thương nhân |
+| `merchant` / `unmerchant` | `<bot> <villagerTag>` | Gắn/gỡ AI tự vệ, đi dạo & bắt sự kiện tấn công cho Thương nhân (chặn mở GUI với người chơi mang tag `mc1_traitor` do `ai-director` đồng bộ mỗi 60s khi `Valoria Guild rep <= -20`) |
 | `merchantwalk` | `<bot> <target>` | Thương nhân đi lại gần người chơi gọi |
 | `godhover` / `ungod` | `<bot> <summoner>` | Khóa `noGravity=true`, `abilities.flying=true`, bay lượn 20 TPS an toàn trần/tường quanh người triệu hồi |
 | `godtrail` | `<player> <tx> <tz> <label>` | Vẽ dải **Guidance of Grace** vàng rực (`WAX_ON` + `FLAME` + `END_ROD` + `TOTEM_OF_UNDYING`) chạy 20 TPS liên tục `14 giây` bám theo người chơi + la bàn Action Bar |
