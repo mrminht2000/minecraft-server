@@ -93,7 +93,7 @@ npcs:
 
   - id: lyra
     mc_name: "Lyra"
-    skin_source: "Alchemist"
+    skin_source: ElvenMage
     team_prefix: "⚗ [Alchemist] "
     aura_particle: "minecraft:witch ~ ~1.2 ~ 0.42 0.55 0.42 0.02 6"
     mainhand: "minecraft:glass_bottle"
@@ -219,7 +219,7 @@ npcs:
   # ===========================================================================
   - id: cedric
     mc_name: "Cedric"
-    skin_source: "Carpenter"
+    skin_source: Noble
     team_prefix: "🏛 [Architect] "
     aura_particle: "minecraft:wax_on ~ ~1.2 ~ 0.4 0.45 0.4 0.02 5"
     mainhand: "minecraft:bricks"
@@ -336,7 +336,7 @@ npcs:
 
   - id: freya
     mc_name: "Freya"
-    skin_source: "Enchantress"
+    skin_source: ElfGirl
     team_prefix: "🌾 [Harvest] "
     aura_particle: "minecraft:happy_villager ~ ~1.3 ~ 0.45 0.45 0.45 0.02 5"
     mainhand: "minecraft:wheat"
@@ -372,7 +372,7 @@ npcs:
 
   - id: xylar
     mc_name: "Xylar"
-    skin_source: "Sorcerer"
+    skin_source: Phantom
     team_prefix: "🌌 [Void] "
     aura_particle: "minecraft:reverse_portal ~ ~1.2 ~ 0.48 0.6 0.48 0.025 9"
     mainhand: "minecraft:ender_eye"
