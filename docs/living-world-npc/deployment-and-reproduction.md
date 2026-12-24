@@ -101,15 +101,63 @@ Kỳ vọng:
 - `Connected & authenticated to RCON mc:25575`
 - Khi có người online, mỗi **5 phút** `ai-director` ghi một dòng số liệu `METRICS {json}` gồm `reply_ms_p50`, `reply_ms_p95`, `llm_ms_p50`, `llm_ms_p95`, `fallback_rate`, `rcon_cmds_per_min`, `rcon_ms_p95`, `players`, `npcs`, `mspt` (dùng `deque(maxlen=500)` trong RAM, **không** lưu DB, **không** chứa nội dung chat hay tên người chơi). Khi không có người online, dòng này không được ghi.
 
-### Bước 6: Sao lưu & Khôi phục Cơ sở dữ liệu AI (`memory.db`)
-Mỗi **6 giờ**, `ai-director` tự động tạo bản sao lưu nhất quán bằng `VACUUM INTO` tại `/mc-data/ai-director-backup/memory.db` (nằm trong volume `mc-data`, được dịch vụ `backup` đóng gói cùng world):
+### Bước 6: Sao lưu & Khôi phục `memory.db`, World và Backup ngoài máy chủ (`rclone`)
+
+Docker Compose thêm tiền tố tên project vào tên volume (ví dụ `minecraft-server-k9wwdh_mc-data`), vì vậy **luôn tra đúng tên volume thật** bằng `docker volume ls` thay vì truyền cứng `mc-data` hay `ai-director-data`.
+
+#### 6A. Khôi phục Cơ sở dữ liệu AI (`memory.db`)
+Mỗi **6 giờ**, `ai-director` tự tạo bản sao lưu nhất quán bằng `VACUUM INTO` tại `/mc-data/ai-director-backup/memory.db` (nằm trong volume `mc-data`, được dịch vụ `backup` đóng gói cùng world):
 ```bash
-# Khôi phục memory.db từ bản backup mới nhất:
+# 1. Tìm đúng tên volume thật (kiểm tra kết quả trước khi chạy tiếp!)
+MC_DATA_VOL=$(docker volume ls --format '{{.Name}}' | grep '_mc-data$' | head -n1)
+AI_DATA_VOL=$(docker volume ls --format '{{.Name}}' | grep '_ai-director-data$' | head -n1)
+echo "MC_DATA_VOL=${MC_DATA_VOL} | AI_DATA_VOL=${AI_DATA_VOL}"
+test -n "$MC_DATA_VOL" && test -n "$AI_DATA_VOL"
+
+# 2. Xác nhận file backup nguồn tồn tại trước khi dừng service
+docker run --rm -v "${MC_DATA_VOL}:/mc-data:ro" alpine \
+  sh -c 'test -s /mc-data/ai-director-backup/memory.db && ls -lh /mc-data/ai-director-backup/memory.db'
+
+# 3. Dừng ai-director, chép đè memory.db và xóa -wal/-shm cũ, sau đó khởi động lại
 docker compose stop ai-director
-docker run --rm -v mc-data:/mc-data:ro -v ai-director-data:/ai-data alpine \
-  sh -c "cp /mc-data/ai-director-backup/memory.db /ai-data/memory.db && rm -f /ai-data/memory.db-wal /ai-data/memory.db-shm"
+docker run --rm -v "${MC_DATA_VOL}:/mc-data:ro" -v "${AI_DATA_VOL}:/ai-data" alpine \
+  sh -c 'test -s /mc-data/ai-director-backup/memory.db && cp /mc-data/ai-director-backup/memory.db /ai-data/memory.db && rm -f /ai-data/memory.db-wal /ai-data/memory.db-shm'
 docker compose start ai-director
 ```
+
+#### 6B. Khôi phục World từ bản backup trong volume `mc-backups`
+Mặc định `BACKUP_METHOD=tar` + `TAR_COMPRESS_METHOD=zstd` tạo file `mc1-world-<timestamp>.tar.zst` trong volume `mc-backups`:
+```bash
+# 1. Tìm tên volume thật & liệt kê các bản backup hiện có
+MC_BACKUPS_VOL=$(docker volume ls --format '{{.Name}}' | grep '_mc-backups$' | head -n1)
+MC_DATA_VOL=$(docker volume ls --format '{{.Name}}' | grep '_mc-data$' | head -n1)
+test -n "$MC_BACKUPS_VOL" && test -n "$MC_DATA_VOL"
+docker run --rm -v "${MC_BACKUPS_VOL}:/backups:ro" alpine ls -lh /backups
+
+# 2. Chọn tên file cần khôi phục và xác nhận tồn tại
+ARCHIVE="mc1-world-YYYYMMDD-HHMMSS.tar.zst"
+docker run --rm -v "${MC_BACKUPS_VOL}:/backups:ro" alpine test -s "/backups/${ARCHIVE}"
+
+# 3. Dừng mc và ai-director để tránh ghi đè chunk đang mở
+docker compose stop ai-director mc
+
+# 4. Đổi tên world cũ để giữ bản dự phòng rollback rồi giải nén archive
+docker run --rm -v "${MC_BACKUPS_VOL}:/backups:ro" -v "${MC_DATA_VOL}:/data" alpine \
+  sh -c "apk add --no-cache zstd tar && test -s '/backups/${ARCHIVE}' && rm -rf /data/world.pre-restore && ([ -d /data/world ] && mv /data/world /data/world.pre-restore || true) && zstd -dc '/backups/${ARCHIVE}' | tar -x -C /data"
+
+# 5. Khởi động lại server (tùy chọn kiểm tra xong mới xóa /data/world.pre-restore)
+docker compose start mc ai-director
+```
+
+#### 6C. Backup ra ngoài máy chủ bằng `rclone` (tùy chọn — mặc định vẫn là `tar`)
+Container `itzg/mc-backup` đặt `XDG_CONFIG_HOME=/config`, do đó `rclone` đọc cấu hình tại `/config/rclone/rclone.conf`. Trong `docker-compose.yml`, volume được mount qua `${RCLONE_CONFIG_DIR:-rclone-config}:/config/rclone:ro`:
+1. Tạo thư mục **ngoài repo Git** (ví dụ `/etc/mc1-rclone`), đặt file `rclone.conf` (chứa token/key chỉ giới hạn trong đúng thư mục backup, `chmod 600 /etc/mc1-rclone/rclone.conf`). **Không bao giờ commit `rclone.conf`**.
+2. Trong `.env` / Dokploy đặt:
+   - `BACKUP_METHOD=rclone`
+   - `RCLONE_CONFIG_DIR=/etc/mc1-rclone`
+   - `RCLONE_REMOTE=<tên-remote-trong-rclone.conf>`
+   - `RCLONE_DEST_DIR=<thư-mục-đích>`
+3. Khi giữ `BACKUP_METHOD=tar` và để trống `RCLONE_CONFIG_DIR`, Docker Compose tự dùng named volume rỗng `rclone-config` nên vẫn khởi động bình thường mà không cần file cấu hình `rclone`.
 
 ---
 

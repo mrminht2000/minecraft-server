@@ -199,6 +199,7 @@ services:
     volumes:
       - mc-data:/data:ro
       - mc-backups:/backups
+      - ${RCLONE_CONFIG_DIR:-rclone-config}:/config/rclone:ro
     networks:
       - mc-net
 
@@ -338,6 +339,7 @@ volumes:
   mc-data:
   proxy-data:
   mc-backups:
+  rclone-config:
   ai-director-data:
   ninerouter-data:
 
