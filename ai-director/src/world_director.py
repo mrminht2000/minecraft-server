@@ -3338,6 +3338,33 @@ class WorldDirector:
             )
         return "[" + ",".join(recipes) + "]"
 
+    _MYTHIC_ADVANCEMENT_HINTS: dict[str, str] = {
+        "minecraft:nether/summon_wither": "hãy tự mình đối mặt Wither trước đã (summon and face the Wither yourself first)",
+        "minecraft:end/elytra": "hãy tự mình chinh phục End City và tìm đôi cánh trước đã (claim your own wings in an End City first)",
+        "minecraft:adventure/minecraft_trials_edition": "hãy tự mình chinh phục Trial Chambers trước đã (brave the Trial Chambers yourself first)",
+    }
+
+    @classmethod
+    def _advancement_hint(cls, adv_id: str) -> str:
+        return cls._MYTHIC_ADVANCEMENT_HINTS.get(
+            adv_id,
+            "hãy tự mình vượt qua thử thách huyền thoại đó trước đã (prove yourself on that trial first)",
+        )
+
+    async def _player_has_advancement(self, player: str, adv_id: str) -> bool:
+        """Check a vanilla advancement via MC `execute if entity`; any error or unexpected reply counts as False."""
+        if not adv_id:
+            return True
+        if not re.match(r"^[a-z0-9_]+:[a-z0-9_/.-]+$", adv_id):
+            return False
+        try:
+            p = sanitize_player(player)
+            resp = await self.rcon.command(f"execute if entity @a[name={p},advancements={{{adv_id}=true}}]")
+            return bool(resp and resp.strip().startswith("Test passed"))
+        except Exception as exc:  # noqa: BLE001
+            log.debug("_player_has_advancement(%s, %s) treated as unmet: %s", player, adv_id, exc)
+            return False
+
     @staticmethod
     def _today_key() -> str:
         return time.strftime("%Y-%m-%d")
@@ -3378,6 +3405,9 @@ class WorldDirector:
         if not qualifies:
             req_txt = f"Champion Rank (Rep >= {min_rep})" + (f" or Shadow Syndicate >= {min_syn}" if min_syn < 999 else "")
             return None, f"Daily Mythic Relic ({trade['label']}): LOCKED — requires {req_txt} (player currently has Guild Rep {rep})."
+        req_adv = str(trade.get("requires_advancement", "")).strip()
+        if req_adv and not await self._player_has_advancement(player, req_adv):
+            return None, f"Daily Mythic Relic ({trade['label']}): UNWORTHY YET — tell the traveler in-character: {self._advancement_hint(req_adv)}."
         return dict(trade, max_uses=1), f"AVAILABLE TODAY (1/day): {trade['label']} [trade_id={trade['id']}]"
 
     async def _get_or_roll_special_deal(
@@ -4546,11 +4576,15 @@ class WorldDirector:
         if vip_unlocked and cfg.get("vip_trades"):
             trades.extend(cfg.get("vip_trades", []))
 
-        # Validate Mythic Champion daily stock strictly (Reputation >= 40, in stock today, limit 1/day!)
+        # Validate Mythic Champion daily stock strictly (Reputation >= 40, in stock today, advancement gate D7, limit 1/day!)
         mythic_offer, mythic_note = await self._get_daily_mythic_offer(npc_id, player, rep, syn_rep)
-        is_mythic_req = any(m["id"] == trade_id for m in (cfg.get("mythic_trades") or []))
+        m_cfg = next((m for m in (cfg.get("mythic_trades") or []) if m["id"] == trade_id), None)
+        is_mythic_req = m_cfg is not None
         if is_mythic_req:
             if not mythic_offer or mythic_offer["id"] != trade_id:
+                req_adv = str(m_cfg.get("requires_advancement", "")).strip()
+                if req_adv and "UNWORTHY YET" in mythic_note:
+                    return False, f"Relic này chưa dành cho ngươi — {self._advancement_hint(req_adv)}."
                 return False, mythic_note or "that legendary relic is unavailable today or requires Champion of Valoria rank (Rep >= 40)."
             trades.append(mythic_offer)
 

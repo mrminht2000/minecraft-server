@@ -70,7 +70,7 @@ Chi phí: **`8 Emeralds`** (`wild_rangers >= 15`) hoặc **`12 Emeralds`**, th�
 - **AI làm việc chuẩn**: Bất tử hoàn toàn (`Invulnerable`), dùng **3D A\*** đi quanh công trình, **tự đặt & leo giàn giáo (`minecraft:scaffolding`)** để xây mái/tháp cao rồi dọn sạch 100% giàn giáo khi xong, tự thoát kẹt và chủ động đánh đuổi quái (`Zombie`/`Creeper` — đẩy Creeper ra xa công trình!).
 
 ### 1.4 Thương Nhân, Nghề Nghiệp & Sứ Giả (11 NPC — `personas/special_roles.yaml`)
-Mở khóa hàng **Mythic** khi đạt **`Rep >= 40`** (tỷ lệ xuất hiện trong ngày **`15%`**, giá cao):
+Mở khóa hàng **Mythic** khi đạt **`Rep >= 40`** (tỷ lệ xuất hiện trong ngày **`15%`**, giá cao). Riêng 3 cổ vật tiến trình (**D7**) — **`Nether Star`** (Cedric), **`Heavy Core`** (Thorne), và **`Void-Forged Elytra`** (Xylar) — còn yêu cầu người mua đã tự đạt thành tựu vanilla tương ứng (triệu hồi Wither / chinh phục Trial Chambers / lấy Elytra ở End City), áp dụng cho cả mua thường lẫn Special Deal.
 
 | ID | Tên | Chiều | Dịch vụ nổi bật | Hàng Mythic (`Rep >= 40`, `15%/ngày`) |
 |---|---|---|---|---|
