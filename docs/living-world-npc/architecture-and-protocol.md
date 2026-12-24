@@ -68,6 +68,7 @@ Thay vì mở socket phụ, `mc1-human-ai` ghi các dòng log có tiền tố c�
 | `NPC_VICTORY_AFK <bot> OVER <victim>` | Bắn khi người chơi chết do NPC nhưng không phản kháng & bất động/AFK | **AFK-Death Guard**: NPC lập tức rút lui (chống spawn-camp), **không** tăng Nemesis/Grudge/Elo, khóa spawn PvP tới khi người chơi quay lại di chuyển `>10m` hoặc chat |
 | `DISENGAGE <bot> FROM <target>` | Bắn 1 lần duy nhất khi NPC bị cheese/nhốt không đánh trả được qua 2 nhịp rút lui | Despawn sạch không rơi đồ, tăng mạnh `grudge_score`, nạp bài học anti-trap |
 | `GOD_SECOND_WIND <player>` | Bắn khi phép **Second Wind** của God cứu người chơi Đức Tin cao thoát chết trước quái thường/môi trường | Trừ `-25 Divine Favor`, đặt cooldown `24 giờ` và ghi sử thi thế giới |
+| `WORKER_INTERRUPTED <bot> owner=<owner> reason=<reason>` | Bắn (throttle `10s`) khi thợ bị mob cắt ngang hoặc tạm dừng (`mob_attack`, `missing_materials`, `wrong_dimension`) | Lưu `last_interruption` để đưa vào ngữ cảnh trả lời của thợ trong `2 phút` tiếp theo (Phase I4; hỗ trợ fallback từ `PAUSED:` trên JAR cũ) |
 | `MATCH_REPORT <json>` | JSON telemetry toàn trận đấu | Đưa vào `combat_harness.process_match_report()` (chạy offline ngay lập tức + xếp hàng `reflection_queue`) |
 | `PVP_SKILL <bot> <skill> ...` | Audit log kỹ năng (`MACE_SMASH`, `SPEAR_STRIKE`, `TRIDENT_THROW`, `FIRE_CHARGE`, `MILK_CLEANSE`, `VOID_BLINK_SAVE`) | Theo dõi và kiểm thử đấu trường trực tiếp |
 

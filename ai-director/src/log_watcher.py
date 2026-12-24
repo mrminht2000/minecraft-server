@@ -151,6 +151,10 @@ class MinecraftLogWatcher:
             if m_sw:
                 await self.on_event(LogEvent("god_second_wind", m_sw.group(1), ""))
                 return
+            m_wi = re.match(r"^WORKER_INTERRUPTED\s+([A-Za-z0-9_]+)\s+owner=([A-Za-z0-9_]+)\s+reason=(\S+)$", payload)
+            if m_wi:
+                await self.on_event(LogEvent("worker_interrupted", m_wi.group(2), f"{m_wi.group(1)}|{m_wi.group(3)}"))
+                return
             if payload.startswith("MATCH_REPORT "):
                 raw_json = payload[len("MATCH_REPORT ") :].strip()
                 await self.on_event(LogEvent("match_report", "system", raw_json))

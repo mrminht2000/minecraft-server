@@ -301,6 +301,7 @@ class WorldDirector:
         self._synced_traitor_tag: dict[str, bool] = {}
         self._last_traitor_sync_at: float = 0.0
         self._chat_sessions: dict[str, dict[str, Any]] = {}
+        self._worker_last_interruption: dict[str, dict[str, Any]] = {}
         self._stop = asyncio.Event()
 
     def _record_reply_latency(self, received_at: float | None) -> None:
@@ -1154,6 +1155,18 @@ class WorldDirector:
                     provoked_innocent=(not active.is_bandit),
                     already_hostile_in_mod=True,
                 )
+            return
+
+        if ev.kind == "worker_interrupted":
+            parts = ev.text.split("|", 1)
+            bot_name = parts[0].strip()
+            reason = parts[1].strip() if len(parts) > 1 else "paused"
+            if bot_name:
+                self._worker_last_interruption[bot_name.lower()] = {
+                    "reason": reason,
+                    "owner": ev.player,
+                    "at": time.time(),
+                }
             return
 
         if ev.kind == "npc_disengage":
@@ -4702,6 +4715,16 @@ class WorldDirector:
         if m_cust and m_cust.group(1) != "none":
             custom_bps = [x.strip() for x in m_cust.group(1).split(",") if x.strip()]
 
+        now_i4 = time.time()
+        inter_line = ""
+        inter_info = self._worker_last_interruption.get("bram")
+        if not inter_info and status_raw and "PAUSED:" in status_raw:
+            p_reason = status_raw.split("PAUSED:", 1)[1].strip().split()[0]
+            inter_info = {"reason": p_reason, "owner": player, "at": now_i4}
+        if inter_info and (now_i4 - float(inter_info.get("at", 0.0))) <= 120.0:
+            age_s = max(0, int(now_i4 - float(inter_info.get("at", now_i4))))
+            inter_line = f"- Recent Interruption ({age_s}s ago): {inter_info['reason']}\n"
+
         history = await self.memory.get_recent_turns("bram", player, limit=8)
         mem_block = await self._build_human_memory_block("bram", player, message)
         live_world = {
@@ -4710,12 +4733,14 @@ class WorldDirector:
             "blueprints_raw": bp_list_raw,
             "custom_blueprints": custom_bps,
             "job_status": status_raw,
+            "last_interruption": inter_info if inter_line else None,
         }
         user_ctx = (
             f"Player: {player}\n"
             f"Live Builder Context:\n"
             f"- Current Tier: {tier.title()} | Cedric Friendship Discount: -{disc_pct}%\n"
             f"- Current Job Status: {status_raw}\n"
+            f"{inter_line}"
             f"- Available Blueprints: {bp_list_raw}\n"
             f"{mem_block}\n"
             f"{self._format_player_message_data(player, message)}"

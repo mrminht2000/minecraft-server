@@ -189,5 +189,46 @@ class TestI3ImmediateReaction(unittest.IsolatedAsyncioTestCase):
             await mem.close()
 
 
+class TestI4WorkerInterruption(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp_dir = Path(self._tmp.name)
+
+    async def asyncTearDown(self) -> None:
+        self._tmp.cleanup()
+
+    async def test_worker_interrupted_log_parsed_and_injected_for_120s_only(self) -> None:
+        from src.log_watcher import LogEvent, MinecraftLogWatcher
+
+        seen: list[LogEvent] = []
+
+        async def _capture(ev: LogEvent) -> None:
+            seen.append(ev)
+
+        watcher = MinecraftLogWatcher(self.tmp_dir / "latest.log", _capture)
+        await watcher._handle_line("[12:00:00] [Server thread/INFO]: [MC1-HUMAN-AI] WORKER_INTERRUPTED Bram owner=P01 reason=mob_attack")
+        self.assertEqual(len(seen), 1)
+        self.assertEqual(seen[0].kind, "worker_interrupted")
+        self.assertEqual(seen[0].player, "P01")
+        self.assertEqual(seen[0].text, "Bram|mob_attack")
+
+        brain = FakeBrain(decision=NpcDecision("Got ambushed!", "wary", "none", {}, 0, ""))
+        director, mem, _, _ = await make_director(self.tmp_dir, brain=brain)
+        try:
+            director.active_builders["p01"] = {
+                "owner": "P01", "tier": "journeyman", "mc_name": "Bram", "expires_at": time.time() + 1800.0
+            }
+            await director.handle_log_event(seen[0])
+            await director._handle_builder_chat("P01", "what happened?")
+            self.assertIn("mob_attack", brain.calls[-1]["user_context"])
+
+            # Expire past 120s -> must NOT appear in next prompt context
+            director._worker_last_interruption["bram"]["at"] = time.time() - 121.0
+            await director._handle_builder_chat("P01", "how is it going?")
+            self.assertNotIn("mob_attack", brain.calls[-1]["user_context"])
+        finally:
+            await mem.close()
+
+
 if __name__ == "__main__":
     unittest.main()

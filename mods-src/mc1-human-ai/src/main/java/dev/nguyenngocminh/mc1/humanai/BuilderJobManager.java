@@ -147,6 +147,7 @@ public final class BuilderJobManager {
         boolean paused;
         String pauseReason = "";
         int reclaimedFill = 0;
+        long lastInterruptLogTick = -1000L;
         boolean dirty = true;
         Vec3 lastBotPos;
         List<BlockPos> navPath = List.of();
@@ -1115,6 +1116,7 @@ public final class BuilderJobManager {
         if (!level.dimension().identifier().toString().equals(job.dimId)) {
             job.paused = true;
             job.pauseReason = "wrong_dimension";
+            logWorkerInterrupted(job, "wrong_dimension");
             pack.stopAll();
             return;
         }
@@ -1122,6 +1124,7 @@ public final class BuilderJobManager {
         // 2. Self-Defense against attacking Monsters (kites Creepers away from the build site!)
         Monster threat = findNearbyMonster(bot, 6.0);
         if (threat != null) {
+            logWorkerInterrupted(job, "mob_attack");
             fightMobThreat(bot, pack, threat);
             return;
         }
@@ -1272,6 +1275,7 @@ public final class BuilderJobManager {
                     );
                 }
                 HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] BUILDER_PAUSED {} missing={}", job.botName, job.pauseReason);
+                logWorkerInterrupted(job, "missing_materials");
                 return;
             }
         }
@@ -1369,6 +1373,18 @@ public final class BuilderJobManager {
             level.sendParticles(ParticleTypes.CLOUD, above.getX() + 0.5, above.getY() + 0.5, above.getZ() + 0.5, 4, 0.2, 0.2, 0.2, 0.01);
             HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] BUILDER_SCAFFOLD {} y={}", job.botName, above.getY());
         }
+    }
+
+    private void logWorkerInterrupted(ActiveJob job, String reason) {
+        if ((tickCounter - job.lastInterruptLogTick) < 200L) {
+            return;
+        }
+        job.lastInterruptLogTick = tickCounter;
+        String cleanReason = (reason == null || reason.isBlank()) ? "paused" : reason.trim().replace(' ', '_');
+        HumanAiManager.LOGGER.info(
+                "[MC1-HUMAN-AI] WORKER_INTERRUPTED {} owner={} reason={}",
+                job.botName, job.ownerName, cleanReason
+        );
     }
 
     private void cleanupScaffolding(ServerLevel level, ActiveJob job) {
