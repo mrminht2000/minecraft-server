@@ -1573,22 +1573,12 @@ public final class BuilderJobManager {
         return server.overworld();
     }
 
-    private static BlockState consumeEscrowState(Map<BlockState, Integer> escrow, BlockState wantState) {
+    static BlockState consumeEscrowState(Map<BlockState, Integer> escrow, BlockState wantState) {
         Integer exact = escrow.get(wantState);
         if (exact != null && exact > 0) {
             if (exact == 1) escrow.remove(wantState);
             else escrow.put(wantState, exact - 1);
             return wantState;
-        }
-        Block wantBlock = wantState.getBlock();
-        for (Map.Entry<BlockState, Integer> e : escrow.entrySet()) {
-            if (e.getKey().getBlock() == wantBlock && e.getValue() > 0) {
-                BlockState key = e.getKey();
-                int rem = e.getValue() - 1;
-                if (rem <= 0) escrow.remove(key);
-                else escrow.put(key, rem);
-                return key;
-            }
         }
         return null;
     }
