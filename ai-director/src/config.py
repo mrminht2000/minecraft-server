@@ -102,8 +102,8 @@ class Settings:
     mllm_response_format: str = os.environ.get(
         "MLLM_RESPONSE_FORMAT", "json_schema"
     ).strip().lower()
-    mllm_timeout_sec: float = _env_float("MLLM_TIMEOUT_SEC", 35.0)
-    mllm_circuit_fail_threshold: int = _env_int("MLLM_CIRCUIT_FAIL_THRESHOLD", 2)
+    mllm_timeout_sec: float = _env_float("MLLM_TIMEOUT_SEC", 15.0)
+    mllm_circuit_fail_threshold: int = _env_int("MLLM_CIRCUIT_FAIL_THRESHOLD", 1)
     mllm_circuit_open_sec: int = _env_int("MLLM_CIRCUIT_OPEN_SEC", 90)
     mllm_max_tokens: int = _env_int("MLLM_MAX_TOKENS", 220)
     mllm_temperature: float = _env_float("MLLM_TEMPERATURE", 0.72)
@@ -144,8 +144,8 @@ class Settings:
     director_tick_sec: float = _env_float("AI_DIRECTOR_TICK_SEC", 10.0)
     chat_cooldown_sec: int = _env_int("AI_CHAT_COOLDOWN_SEC", 4)
     god_idle_timeout_sec: int = _env_int("AI_GOD_IDLE_TIMEOUT_SEC", 120)
-    roaming_max_active: int = _env_int("AI_ROAMING_MAX_ACTIVE", 3)
-    roaming_spawn_interval_sec: int = _env_int("AI_ROAMING_SPAWN_INTERVAL_SEC", 900)
+    roaming_max_active: int = _env_int("AI_ROAMING_MAX_ACTIVE", 2)
+    roaming_spawn_interval_sec: int = _env_int("AI_ROAMING_SPAWN_INTERVAL_SEC", 1200)
     roaming_despawn_idle_sec: int = _env_int("AI_ROAMING_DESPAWN_IDLE_SEC", 1200)
     roaming_min_dist: int = _env_int("AI_ROAMING_MIN_DIST", 45)
     roaming_max_dist: int = _env_int("AI_ROAMING_MAX_DIST", 80)
