@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import random
 import re
+import unicodedata
 from dataclasses import dataclass
 from typing import Any
 
@@ -58,12 +59,56 @@ def _has_any(text: str, keywords: tuple[str, ...]) -> bool:
     return False
 
 
+_VI_STRONG_PHRASES: tuple[str, ...] = (
+    "xin chao", "o dau", "o day", "the nao", "thu thach", "cong nap",
+    "troi sang", "troi quang", "troi mua", "het mua", "hoi mau",
+    "giup toi", "giup minh", "cho toi", "cho minh", "xay nha", "xay dung",
+    "don kho", "sap xep", "bao nhieu", "lai day", "di chuyen", "san phang",
+    "doi nha", "bo qua", "tha cho", "vung an toan", "bao ve", "danh du",
+    "phuoc lanh", "ban do", "ban hang", "mua hang", "mua ban", "nguoi choi",
+    "ve nha", "thue tho", "muon mua", "toi muon", "minh muon", "lam on",
+    "cam on", "tam biet", "ban oi", "than oi", "duoc khong", "khong can",
+    "co the", "dung lai", "nhu the", "bao gio", "tu bo", "an uong", "di ngu",
+)
+
+_VI_STRONG_WORDS: frozenset[str] = frozenset({
+    "chao", "toi", "minh", "khong", "giup", "chuong", "thue", "xay", "duoc",
+    "nguoi", "troi", "vang", "cuoc", "ruong", "kiem", "giap", "chet", "giet",
+    "danh", "cuop", "thien", "phai", "nhung", "cua", "nhieu", "nhanh", "ngoc",
+    "nuoc", "tuong", "thap", "quang", "xong", "tiep", "phuoc", "lanh", "thach",
+    "chuyen", "phang", "ngay", "thang", "xuong", "muon", "truoc", "cung",
+    "nhau", "tuyet",
+})
+
+_VI_SOFT_WORDS: frozenset[str] = frozenset({
+    "nha", "kho", "mua", "mau", "cho", "di", "dau", "bac", "tay", "nam",
+    "lai", "vao", "het", "gia", "tien", "cau", "nhe", "vay", "sao", "cong",
+    "thoi", "nua", "cang", "vua", "roi",
+})
+
+_VI_COLLISION_WORDS: frozenset[str] = frozenset({
+    "ban", "to", "an", "day", "sang", "go", "da", "hang", "ve", "do", "hay",
+    "co", "em", "anh", "chi", "be", "den", "map", "may", "lam", "nay", "oi",
+    "dong", "lang", "lua", "don", "lo",
+})
+
+
 def _is_vietnamese(text: str) -> bool:
-    raw = (text or "").lower()
+    raw = unicodedata.normalize("NFC", (text or "")).lower()
     if _strip_vi(raw) != raw:
         return True
-    vi_markers = ("xin chao", "chao ", "toi ", "ban ", "khong ", "o dau", "the nao", "giup ", "mua ", "chuong", "thu thach", "thue ")
-    return any(m in f"{raw} " for m in vi_markers)
+    tokens = [tok.strip("'") for tok in re.findall(r"[a-z']+", raw) if tok.strip("'")]
+    if not tokens:
+        return False
+    padded = f" {' '.join(tokens)} "
+    if any(f" {phrase} " in padded for phrase in _VI_STRONG_PHRASES):
+        return True
+    if any(tok in _VI_STRONG_WORDS for tok in tokens):
+        return True
+    soft_count = sum(1 for tok in tokens if tok in _VI_SOFT_WORDS)
+    if soft_count >= 2:
+        return True
+    return soft_count >= 1 and any(tok in _VI_COLLISION_WORDS for tok in tokens)
 
 
 def fallback_decide(ctx: FallbackContext, default_speech: str) -> NpcDecision:

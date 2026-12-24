@@ -378,5 +378,46 @@ class TestI7LineVariety(unittest.IsolatedAsyncioTestCase):
             await mem.close()
 
 
+class TestI8VietnameseDetection(unittest.TestCase):
+    def test_unaccented_vietnamese_gaming_and_english_collision_guards(self) -> None:
+        from src.fallback_engine import _is_vietnamese
+
+        vi_cases = (
+            "cong nap vang",
+            "cho troi sang di",
+            "toi muon cong nap",
+            "hoi mau cho toi",
+            "xay nha giup toi",
+            "don kho giup toi",
+            "mua do",
+            "ban cho toi",
+            "chào bạn",
+            "cống nạp vàng",
+            "kho\u0302ng",
+            "troi mua to",
+        )
+        en_cases = (
+            "make it day in this urban area",
+            "please offer gold",
+            "sort my chests",
+            "no",
+            "ban him",
+            "ban an account",
+            "don't go to ban him today",
+            "kill them and take a nap on the hay",
+            "kho",
+            "mua",
+            "to",
+            "an",
+            "",
+        )
+        for sample in vi_cases:
+            with self.subTest(expected="vi", sample=sample):
+                self.assertTrue(_is_vietnamese(sample), f"Expected Vietnamese: {sample!r}")
+        for sample in en_cases:
+            with self.subTest(expected="en", sample=sample):
+                self.assertFalse(_is_vietnamese(sample), f"Expected non-Vietnamese: {sample!r}")
+
+
 if __name__ == "__main__":
     unittest.main()
