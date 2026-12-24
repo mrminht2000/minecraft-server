@@ -85,7 +85,7 @@ public final class ThreatTable {
             }
             double t = threats.getOrDefault(cand, 0.0);
             if (!currentValid) {
-                if (bestId == null || t > bestThreat) {
+                if (t > 0.0 && (bestId == null || t > bestThreat)) {
                     bestId = cand;
                     bestThreat = t;
                 }
