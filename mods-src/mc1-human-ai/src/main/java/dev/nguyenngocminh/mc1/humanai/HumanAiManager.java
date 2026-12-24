@@ -443,6 +443,25 @@ public final class HumanAiManager {
         return true;
     }
 
+    public boolean lookAtPlayer(MinecraftServer server, String botName, String targetPlayerName) {
+        if (botName == null || targetPlayerName == null) return false;
+        ServerPlayer bot = findOnlinePlayer(server, botName);
+        ServerPlayer target = findOnlinePlayer(server, targetPlayerName);
+        if (bot == null || target == null || bot.isRemoved() || !bot.isAlive() || bot.level() != target.level()) {
+            return false;
+        }
+        HumanAiState st = active.get(bot.getScoreboardName().toLowerCase(Locale.ROOT));
+        if (st != null && st.stance == HumanAiState.Stance.HOSTILE) {
+            return false;
+        }
+        faceTarget(bot, target);
+        if (st != null) {
+            st.lookFocusTargetUuid = target.getUUID();
+            st.lookFocusTicks = 40;
+        }
+        return true;
+    }
+
     public void bindMerchant(String botName, String villagerTag) {
         if (botName == null || villagerTag == null) return;
         merchantBindings.put(botName.toLowerCase(Locale.ROOT), villagerTag);
@@ -1299,8 +1318,12 @@ public final class HumanAiManager {
         }
         for (HumanAiState st : active.values()) {
             if (squadId.equals(st.policy.squadId)) {
-                st.targetUuid = attacker.getUUID();
-                st.targetName = attacker.getScoreboardName();
+                st.threatTable.seedIfAbsent(attacker.getUUID(), 1.0);
+                // Phase I5: alert squadmates to HOSTILE without hijacking an already valid target!
+                if (st.stance != HumanAiState.Stance.HOSTILE || st.targetUuid == null) {
+                    st.targetUuid = attacker.getUUID();
+                    st.targetName = attacker.getScoreboardName();
+                }
                 st.stance = HumanAiState.Stance.HOSTILE;
             }
         }
@@ -1992,8 +2015,11 @@ public final class HumanAiManager {
                     }
                     HumanAiState.Stance oldStance = botState.stance;
                     if (!botState.isCompanion) {
-                        botState.targetUuid = attributedPlayer.getUUID();
-                        botState.targetName = attributedPlayer.getScoreboardName();
+                        botState.threatTable.addThreat(attributedPlayer.getUUID(), Math.max(0.5, damageTaken));
+                        if (botState.targetUuid == null) {
+                            botState.targetUuid = attributedPlayer.getUUID();
+                            botState.targetName = attributedPlayer.getScoreboardName();
+                        }
                     }
                     if (!botState.isCompanion && oldStance != HumanAiState.Stance.HOSTILE) {
                         botState.stance = HumanAiState.Stance.HOSTILE;

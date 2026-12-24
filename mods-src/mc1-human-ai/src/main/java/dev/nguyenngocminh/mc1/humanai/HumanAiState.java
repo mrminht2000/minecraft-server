@@ -48,9 +48,11 @@ public final class HumanAiState {
     public UUID ownerUuid;
     public String ownerName;
 
-    // Target tracking (player or hostile mob)
+    // Target tracking (player or hostile mob) + Phase I5 Threat Table
     public UUID targetUuid;
     public String targetName;
+    public final ThreatTable threatTable = new ThreatTable();
+    public int threatDecayTickCounter;
     public UUID mobTargetUuid;
     public int mobNoLosTicks;
     public Vec3 lastTargetPos;
@@ -117,6 +119,8 @@ public final class HumanAiState {
     public int emoteTicks;
     public String activeEmote = "";
     public UUID emoteTargetUuid;
+    public UUID lookFocusTargetUuid;
+    public int lookFocusTicks;
     public String nemesisWeakness = ""; // fire | ranged | water | crit | daylight
 
     // v3.6 MC 26.4.1 PvP Mechanics (Mace Aerial Smash, Kinetic Spear Charge, Crossbow Charge, Shield-Bait, Duel Arena)

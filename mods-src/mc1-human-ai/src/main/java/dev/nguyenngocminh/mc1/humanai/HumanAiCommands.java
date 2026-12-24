@@ -389,6 +389,18 @@ public final class HumanAiCommands {
                                         )
                                 )
                         )
+                        .then(Commands.literal("look")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .then(Commands.argument("target", StringArgument.word())
+                                                .executes(ctx -> {
+                                                    String botName = StringArgument.getString(ctx, "player");
+                                                    String target = StringArgument.getString(ctx, "target");
+                                                    boolean ok = manager.lookAtPlayer(ctx.getSource().getServer(), botName, target);
+                                                    return ok ? 1 : 0;
+                                                })
+                                        )
+                                )
+                        )
                         .then(Commands.literal("weakness")
                                 .then(Commands.argument("player", StringArgument.word())
                                         .then(Commands.argument("type", StringArgument.word())

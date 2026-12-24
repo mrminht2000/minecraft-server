@@ -1,0 +1,71 @@
+# =============================================================================
+# Contextual Ambient Banter Templates (Merchant-to-Merchant, Zero LLM Calls)
+# Placeholders: {speaker_a}, {speaker_b}, {player}, {event_summary}
+# Conditions: any | day | night | event
+# Note: "event" templates are ONLY eligible when a real recent DB event (<= 30m) exists.
+# =============================================================================
+
+templates:
+  # --- Day (3 templates) ---
+  - id: day_market_sun
+    condition: day
+    line_a: "Bright sun over Valoria today, {speaker_b} — perfect weather to dry the caravan canvases and count {player}'s coin."
+    line_b: "Indeed, {speaker_a}! Fair skies bring bold travelers out from their halls."
+
+  - id: day_roads_busy
+    condition: day
+    line_a: "Look how lively the noon road is, {speaker_b} — even the couriers ride faster when {player} keeps the wilds in check."
+    line_b: "True enough, {speaker_a}! Honest trade thrives beneath a clear midday sky."
+
+  - id: day_settlement_growth
+    condition: day
+    line_a: "Have you glimpsed {player}'s settlement in the daylight, {speaker_b}? Fresh timbers go up every sunrise."
+    line_b: "Aye, {speaker_a} — good stonework draws good coin, and I mean to be here when the roofs are finished!"
+
+  # --- Night (3 templates) ---
+  - id: night_lantern_watch
+    condition: night
+    line_a: "Keep your lantern trimmed high, {speaker_b} — the hedgerows murmur once dusk swallows the trail."
+    line_b: "My blade sits beside the ledger, {speaker_a}. Hopefully {player} keeps a Bell lit inside their walls tonight."
+
+  - id: night_moonlit_trade
+    condition: night
+    line_a: "Funny how the boldest bargain-hunters knock after moonrise, {speaker_b}."
+    line_b: "That is Valoria for you, {speaker_a} — night owls like {player} never sleep while adventure waits!"
+
+  - id: night_cold_wind
+    condition: night
+    line_a: "Sharp chill beneath the stars tonight, {speaker_b}. Half the bandits are probably huddled round damp fires."
+    line_b: "Better they freeze out there than trouble our stalls, {speaker_a}."
+
+  # --- Real World Event (2 templates; ONLY eligible when recent_event <= 30m exists) ---
+  - id: event_fresh_chronicle
+    condition: event
+    line_a: "Did you hear the herald's word, {speaker_b}? {event_summary}."
+    line_b: "Aye, {speaker_a}! Aldric's ink is scarcely dry and the whole market already whispers of it."
+
+  - id: event_tavern_rumor
+    condition: event
+    line_a: "Every caravan from the ridge is talking about it, {speaker_b}: {event_summary}."
+    line_b: "Valoria never stays quiet for long, {speaker_a} — keep your eyes open, {player}!"
+
+  # --- Any Time / General (4 templates) ---
+  - id: any_emerald_ledger
+    condition: any
+    line_a: "Say, {speaker_b}, have emeralds felt heavier since {player} started delving deeper?"
+    line_b: "Never complain about crisp coin, {speaker_a} — our guild ledgers have rarely looked finer."
+
+  - id: any_bandit_gossip
+    condition: any
+    line_a: "Word travels fast down the trail, {speaker_b} — the brigands grow bolder since {player} honed their steel."
+    line_b: "Let them try, {speaker_a}! Valoria's Guild stands firm behind our heroes."
+
+  - id: any_guild_bell_tip
+    condition: any
+    line_a: "I tell every builder I meet, {speaker_b}: hang a Bell at your camp before wandering far."
+    line_b: "Wise counsel, {speaker_a} — it blocks fresh outlaw ambushes, though once blades cross you still have to fight!"
+
+  - id: any_travelling_stories
+    condition: any
+    line_a: "Fine company to share the road with, {speaker_b} — heard any strange rumors from the frontier?"
+    line_b: "Only that {player}'s name keeps climbing higher in the Guild's ledgers, {speaker_a}!"
