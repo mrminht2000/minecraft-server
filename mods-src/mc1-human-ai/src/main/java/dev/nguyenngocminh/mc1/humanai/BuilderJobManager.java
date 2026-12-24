@@ -483,6 +483,17 @@ public final class BuilderJobManager {
         }
     }
 
+    public void onServerStopping(MinecraftServer server) {
+        if (server == null) return;
+        for (ActiveJob job : activeJobs.values()) {
+            ServerPlayer bot = findPlayer(server, job.botName);
+            ServerLevel lvl = (bot != null) ? bot.level() : server.overworld();
+            if (lvl != null) {
+                cleanupScaffolding(lvl, job);
+            }
+        }
+    }
+
     public String getStatus(String botName) {
         ActiveJob job = activeJobs.get(botName.toLowerCase(Locale.ROOT));
         if (job == null) return "IDLE";

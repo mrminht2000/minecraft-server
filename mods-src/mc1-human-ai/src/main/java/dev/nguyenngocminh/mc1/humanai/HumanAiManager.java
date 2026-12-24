@@ -187,6 +187,26 @@ public final class HumanAiManager {
     private final BuilderJobManager builderManager = new BuilderJobManager();
     private long serverTick = 0L;
 
+    public void onServerStopping(MinecraftServer server) {
+        campManager.teardownAll();
+        revertAllTempBlocks();
+        builderManager.onServerStopping(server);
+        LOGGER.info("[MC1-HUMAN-AI] SERVER_STOPPING cleanup complete (camps, temp blocks, builder scaffolding & state).");
+    }
+
+    private void revertAllTempBlocks() {
+        for (TrackedTempBlock tb : new ArrayList<>(tempBlocks)) {
+            try {
+                BlockState cur = tb.level.getBlockState(tb.pos);
+                if (cur.is(tb.placedState.getBlock())) {
+                    tb.level.setBlockAndUpdate(tb.pos, Blocks.AIR.defaultBlockState());
+                }
+            } catch (Exception ignored) {
+            }
+            tempBlocks.remove(tb);
+        }
+    }
+
     public BuilderJobManager getBuilderManager() {
         return builderManager;
     }
