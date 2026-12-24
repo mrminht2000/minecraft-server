@@ -52,6 +52,7 @@ public final class HumanAiState {
     public UUID targetUuid;
     public String targetName;
     public UUID mobTargetUuid;
+    public int mobNoLosTicks;
     public Vec3 lastTargetPos;
 
     // Smooth human look interpolation

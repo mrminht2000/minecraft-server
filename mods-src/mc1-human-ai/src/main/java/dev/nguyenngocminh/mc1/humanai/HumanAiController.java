@@ -359,18 +359,29 @@ public final class HumanAiController {
         if (state.mobTargetUuid != null) {
             Entity e = bot.level().getEntity(state.mobTargetUuid);
             if (e instanceof LivingEntity le && le.isAlive() && !le.isRemoved() && bot.distanceTo(le) <= 22.0) {
-                if (le instanceof ServerPlayer sp && !manager.isFakeOrManagedPlayer(sp)) {
-                    boolean pvpAllowed = bot.level().isPvpAllowed();
-                    if (!HumanAiManager.isCompanionPvpEnabled() || !pvpAllowed) {
-                        state.mobTargetUuid = null;
+                if (bot.hasLineOfSight(le)) {
+                    state.mobNoLosTicks = 0;
+                } else if (++state.mobNoLosTicks >= 40) {
+                    state.mobTargetUuid = null;
+                    state.mobNoLosTicks = 0;
+                    le = null;
+                }
+                if (le != null) {
+                    if (le instanceof ServerPlayer sp && !manager.isFakeOrManagedPlayer(sp)) {
+                        boolean pvpAllowed = bot.level().isPvpAllowed();
+                        if (!HumanAiManager.isCompanionPvpEnabled() || !pvpAllowed) {
+                            state.mobTargetUuid = null;
+                            state.mobNoLosTicks = 0;
+                        } else {
+                            return le;
+                        }
                     } else {
                         return le;
                     }
-                } else {
-                    return le;
                 }
             } else {
                 state.mobTargetUuid = null;
+                state.mobNoLosTicks = 0;
             }
         }
         // Check for active hostile Bandit Fake Players nearby!
@@ -385,6 +396,7 @@ public final class HumanAiController {
         LivingEntity mob = findNearestHostileMob(bot, 15.0, owner);
         if (mob != null) {
             state.mobTargetUuid = mob.getUUID();
+            state.mobNoLosTicks = 0;
         }
         return mob;
     }
@@ -393,9 +405,16 @@ public final class HumanAiController {
         if (state.mobTargetUuid != null) {
             Entity e = bot.level().getEntity(state.mobTargetUuid);
             if (e instanceof LivingEntity le && le.isAlive() && !le.isRemoved() && bot.distanceTo(le) <= 20.0) {
-                return le;
+                if (bot.hasLineOfSight(le)) {
+                    state.mobNoLosTicks = 0;
+                    return le;
+                }
+                if (++state.mobNoLosTicks < 40) {
+                    return le;
+                }
             }
             state.mobTargetUuid = null;
+            state.mobNoLosTicks = 0;
         }
         if (((state.tickAge + Math.floorMod(state.key.hashCode(), 5)) % 5) != 0) {
             return null;
@@ -403,6 +422,7 @@ public final class HumanAiController {
         LivingEntity mob = findNearestHostileMob(bot, scanRange, owner);
         if (mob != null) {
             state.mobTargetUuid = mob.getUUID();
+            state.mobNoLosTicks = 0;
         }
         return mob;
     }

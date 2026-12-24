@@ -225,7 +225,7 @@ public final class HumanAiManager {
         if (player == null) return;
         UUID uid = player.getUUID();
         playerActivities.remove(uid);
-        playerLastCombatTick.remove(uid);
+        // Keep playerLastCombatTick for 60s after disconnect so combat-logging cannot bypass Recall cooldown!
     }
 
     public String buildSnapshot(MinecraftServer server, int requestedPage) {
@@ -1551,6 +1551,9 @@ public final class HumanAiManager {
         if (serverTick % 20L == 0L) {
             tickPlayerActivities(server);
         }
+        if (serverTick % 1200L == 0L) {
+            playerLastCombatTick.entrySet().removeIf(e -> (serverTick - e.getValue()) > 1200L);
+        }
         tickGodHover(server);
         tickGodTrails(server);
         builderManager.tick(server);
@@ -2168,12 +2171,19 @@ public final class HumanAiManager {
             return true;
         }
 
-        // Case A2: Managed Merchant OR Guild Builder Fake Player died -> never drop items & never die for Builder!
+        // Case A2: Managed Merchant OR Guild Builder Fake Player died -> never drop items & never die for active Builder!
         if (builderManager.isManagedBuilder(key)) {
             dying.setHealth(dying.getMaxHealth());
             dying.getAbilities().invulnerable = true;
             dying.onUpdateAbilities();
             return false;
+        }
+        if (key.equals("bram")) {
+            dying.getInventory().clearContent();
+            if (dying instanceof ServerPlayerInterface spi) {
+                spi.getActionPack().stopAll();
+            }
+            return true;
         }
         if (merchantBindings.containsKey(key)) {
             dying.getInventory().clearContent();
