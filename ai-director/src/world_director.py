@@ -2937,7 +2937,7 @@ class WorldDirector:
                 self.active_world_event = None
                 rescuer = killer or ev.player
                 if ev.kind == "crimson_hunt":
-                    new_rep = await self.memory.adjust_reputation(rescuer, 20, faction="valoria_knights")
+                    new_rep = await self.memory.adjust_reputation(rescuer, 20, faction="valoria_guild")
                     await self.memory.adjust_divine_favor(rescuer, 12)
                     await self._sync_player_second_wind(rescuer)
                     await self.memory.log_world_event(
@@ -2964,7 +2964,7 @@ class WorldDirector:
                 else:
                     m_cfg = self.role_cfgs.get(ev.merchant_id)
                     if m_cfg and ev.merchant_id in self.active_roles:
-                        new_rep = await self.memory.adjust_reputation(rescuer, 15, faction="merchant_guild")
+                        new_rep = await self.memory.adjust_reputation(rescuer, 15, faction="valoria_guild")
                         await self.memory.adjust_divine_favor(rescuer, 10)
                         await self._sync_player_second_wind(rescuer)
                         await self.memory.touch_relationship(ev.merchant_id, rescuer, trust_delta=12)

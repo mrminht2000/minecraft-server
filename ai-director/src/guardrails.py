@@ -533,8 +533,7 @@ class GuardedActionExecutor:
                 if not await self.take_item(player, "minecraft:golden_apple", 1):
                     await self.rcon.command(f"give {player} minecraft:emerald 12")
                     return GuardedResult(False, "Absolution requires 12 Emeralds + 1 Golden Apple.")
-                await self.memory.adjust_reputation(player, 20, faction="valoria")
-                await self.memory.adjust_reputation(player, 20, faction="merchant_guild")
+                await self.memory.adjust_reputation(player, 20, faction="valoria_guild")
                 new_fav = await self.memory.adjust_divine_favor(player, max(20, -favor))
                 calmed = await self.memory.reduce_all_grudges(player, 25)
                 await self.rcon.command(f"execute at {player} run particle minecraft:totem_of_undying ~ ~1.2 ~ 0.7 0.9 0.7 0.12 35 force")
