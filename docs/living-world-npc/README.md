@@ -1,6 +1,6 @@
-# Living World NPC System — Technical Reference (`v4.1.0`)
+# Living World NPC System — Technical Reference (`v4.2.1`)
 
-> **Tài liệu nguồn chuẩn (Single Source of Truth)** cho tính năng **Living World NPC** (**36 NPCs**, gồm 5 NPC Biome, Hệ thống Thiên Giới `Seraph Aetherion` v3.9 & **Thợ Xây Hội Hoàng Gia `Bram` v4.1 với thư viện `.nbt` động + xoay 4 hướng**) trên server **Minecraft Java Edition `26.4.1` (Fabric, Java 25)** — tương thích **100% client Vanilla** (không yêu cầu cài mod phía client).
+> **Tài liệu nguồn chuẩn (Single Source of Truth)** cho tính năng **Living World NPC** (**36 NPCs**, gồm 5 NPC Biome, Hệ thống Thiên Giới `Seraph Aetherion` v3.9, **Thợ Xây Hội Hoàng Gia `Bram` v4.1 với `.nbt` xoay 4 hướng + giao tiếp tự nhiên Anh/Việt**, và **Hệ thống Bảo hộ AFK/Auto-Farm & Sanctuary Bell 4 lớp v4.2**) trên server **Minecraft Java Edition `26.4.1` (Fabric, Java 25)** — tương thích **100% client Vanilla** (không yêu cầu cài mod phía client).
 >
 > Bộ tài liệu này được xây dựng trực tiếp từ mã nguồn đang chạy thực tế và bản đồ phụ thuộc **CodeGraph** (`32 files • 1,018 nodes • 3,026 edges • 0 circular imports`) để bất kỳ kỹ sư nào cũng có thể hiểu, mở rộng hoặc triển khai lại hoàn chỉnh từ đầu.
 
@@ -12,8 +12,8 @@
 |---|---|
 | **[01. Architecture & Protocol](./architecture-and-protocol.md)** | Kiến trúc 2 tầng Java 20 TPS ↔ Python Async, hợp đồng RCON (`/humanai`), Event Bus từ `latest.log`, 3D A* Pathfinding, Camp tạm, God Hover, Zero-Disconnect CI/CD |
 | **[02. LLM, Memory & Personality](./llm-memory-and-personality.md)** | 9Router Dual-Combo Routing, Prefix Cache, JSON Schema, Offline Fallback Brain 100%, SQLite WAL + FTS5 DDL (15 bảng), Personality Engine & Hidden PvP Grudge |
-| **[03. Combat PvP 26.4.1 & Harness](./combat-pvp-and-harness.md)** | Bộ kỹ năng PvP 26.4.1 (Mace, Spear, Trident, Fire Charge, Multishot Crossbow), Thú cưỡi 20 TPS, Harness v4.6 tự học, Dynamic Elo, Chống Cheese 3 tầng |
-| **[04. NPC Catalog, Spawn & Economy](./npc-catalog-and-economy.md)** | Đặc tả đủ 35 NPC (gồm 5 NPC theo Biome: Ocean, Desert, Tundra, Jungle, Swamp), cơ chế Spawn độc lập từng NPC chống Nemesis nuốt sóng, Loot Guard `FULL/BASIC_ONLY/NONE`, Nemesis, Trials & Mythic Trade |
+| **[03. Combat PvP 26.4.1 & Harness](./combat-pvp-and-harness.md)** | Bộ kỹ năng PvP 26.4.1 (Mace, Spear, Trident, Fire Charge, Multishot Crossbow), Thú cưỡi 20 TPS, Harness v4.6 tự học, Dynamic Elo, Chống Cheese 3 tầng & Bảo hộ AFK/Auto-Farm/Sanctuary Bell 4 lớp |
+| **[04. NPC Catalog, Spawn & Economy](./npc-catalog-and-economy.md)** | Đặc tả đủ 36 NPC (gồm 5 NPC theo Biome, Thợ xây `Bram` giao tiếp tự nhiên), cơ chế Spawn độc lập từng NPC chống Nemesis nuốt sóng, Loot Guard `FULL/BASIC_ONLY/NONE`, Nemesis, Trials & Mythic Trade |
 | **[05. Deployment, Testing & Maintenance](./deployment-and-reproduction.md)** | Hướng dẫn dựng lại từ con số 0 (Docker Compose, biến môi trường, build Java mod), Live Bot-vs-Bot PvP Arena Test, vận hành CodeGraph |
 | **[06. Game QA Test Plan (28 Cases)](./qa-test-plan.md)** | Kế hoạch & kịch bản Game QA đầy đủ cho toàn bộ 36 NPC (PvP Anti-Cheese, Nemesis, Grudge, Biome Spawn, God, Guild Builder, Kinh tế & MSPT) |
 | **[07. Live Game QA Execution Report](./qa-test-report.md)** | Kết quả kiểm thử thực tế 100% PASS trên server live (kèm bằng chứng log, MSPT & các lỗi đã vá) |
@@ -27,7 +27,7 @@ Hệ thống tách biệt triệt để **Thân thể thời gian thực (Body �
 ```mermaid
 flowchart TB
     CLIENT["Vanilla MC 26.4.1 Client<br/>(Zero Client Mods)"] --> PROXY["Velocity Proxy 4.4.1<br/>+ Mc1ReconnectPlugin"]
-    PROXY <-->|"Normal Gameplay"| MC["Fabric Server 26.4.1<br/>Carpet Fake Players + mc1-human-ai 3.7.0"]
+    PROXY <-->|"Normal Gameplay"| MC["Fabric Server 26.4.1<br/>Carpet Fake Players + mc1-human-ai 4.2.1"]
     PROXY <-.->|"Zero-Disconnect<br/>during CI/CD"| LIMBO["PicoLimbo<br/>(700 KiB RAM)"]
 
     subgraph BODY["Body — Java Mod (20 TPS in-process)"]
