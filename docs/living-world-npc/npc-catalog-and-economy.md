@@ -87,6 +87,8 @@ Mở khóa hàng **Mythic** khi đạt **`Rep >= 40`** (tỷ lệ xuất hiện 
 | `vesper` | Vesper the Ember Broker | Nether | Chợ đen giao dịch bằng **Gold Ingot**, VIP Wither Skull | **2x Ancient Debris** (48 Gold) |
 | `xylar` | Xylar the Riftwright | The End | Pháo hoa Elytra, Dragon Breath, Shulker Shell | **Void-Forged Elytra** (64E) |
 
+> **D11 — Thương nhân không thành máy farm:** khi tự vệ, thương nhân gây sát thương bằng nguồn *không gắn thực thể* (`generic()`), nên mob do thương nhân giết **không cho kinh nghiệm** và không rơi đồ chỉ-dành-cho-người-chơi (Blaze Rod...). Đồ rơi thường (thịt thối...) vẫn như vanilla; người chơi ra đòn cuối vẫn nhận đầy đủ.
+
 ---
 
 ## 2. Cơ Chế Xuất Hiện Công Bằng (Per-NPC Timers & Biome Spawning — `v3.8.0`)
