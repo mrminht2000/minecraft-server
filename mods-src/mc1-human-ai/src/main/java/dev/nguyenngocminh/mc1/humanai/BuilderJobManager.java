@@ -1604,8 +1604,15 @@ public final class BuilderJobManager {
         var alreadyForced = level.getForceLoadedChunks();
         int newlyForced = 0;
         for (long cp : needed) {
-            if (job.forcedChunks.contains(cp) || alreadyForced.contains(cp)) {
+            if (job.forcedChunks.contains(cp)) {
+                if (!alreadyForced.contains(cp)) {
+                    level.setChunkForced(ChunkPos.getX(cp), ChunkPos.getZ(cp), true);
+                    newlyForced++;
+                }
                 continue;
+            }
+            if (alreadyForced.contains(cp)) {
+                continue; // Pre-existing admin/server force-load — never claim ownership
             }
             level.setChunkForced(ChunkPos.getX(cp), ChunkPos.getZ(cp), true);
             job.forcedChunks.add(cp);
