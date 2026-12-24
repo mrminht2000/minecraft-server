@@ -518,7 +518,10 @@ class MemoryStore:
                         age_hours = max(0.0, (now - float(r["created_at"])) / 3600.0)
                         recency = math.exp(-age_hours / 96.0)
                         imp = min(10.0, float(r["importance"])) / 10.0
-                        score = 0.72 + 0.25 * imp + 0.15 * recency
+                        # SQLite FTS5 bm25() returns negative scores where more negative = better match
+                        bm25_mag = abs(float(r["rank"] or 0.0))
+                        bm25_score = 0.65 * (bm25_mag / (bm25_mag + 2.0))
+                        score = 0.45 + bm25_score + 0.25 * imp + 0.15 * recency
                         if mid not in candidates or score > candidates[mid][0]:
                             candidates[mid] = (score, fmt_note(r))
             except Exception:  # noqa: BLE001
@@ -546,16 +549,50 @@ class MemoryStore:
                 score = 0.55 * imp + 0.45 * recency
                 candidates[mid] = (score, fmt_note(r))
 
+        # 3. Always reserve at least 3 slots for the newest memories so fresh context is never crowded out!
+        newest_notes: list[str] = []
+        if player:
+            sql_new = """
+                SELECT id, note, category, importance, created_at FROM memories
+                WHERE npc_id = ? AND (player = ? OR player IS NULL)
+                ORDER BY id DESC LIMIT 3
+            """
+            args_new: tuple[Any, ...] = (npc_id.lower(), player.lower())
+        else:
+            sql_new = "SELECT id, note, category, importance, created_at FROM memories WHERE npc_id = ? ORDER BY id DESC LIMIT 3"
+            args_new = (npc_id.lower(),)
+        async with self._db.execute(sql_new, args_new) as cur:
+            for r in await cur.fetchall():
+                newest_notes.append(fmt_note(r))
+
         ranked = sorted(candidates.values(), key=lambda x: x[0], reverse=True)
         out: list[str] = []
         seen: set[str] = set()
+        reserve_slots = min(3, limit, len(newest_notes))
+        main_cap = max(0, limit - reserve_slots)
+
         for _, note in ranked:
+            if len(out) >= main_cap:
+                break
             key = note.lower().strip()
             if key not in seen:
                 seen.add(key)
                 out.append(note)
-                if len(out) >= limit:
-                    break
+
+        for note in newest_notes:
+            key = note.lower().strip()
+            if key not in seen and len(out) < limit:
+                seen.add(key)
+                out.append(note)
+
+        # Fill any leftover slots (if some newest were already in top ranked)
+        for _, note in ranked:
+            if len(out) >= limit:
+                break
+            key = note.lower().strip()
+            if key not in seen:
+                seen.add(key)
+                out.append(note)
         return out
 
     async def get_realm_gossip(self, player: str, exclude_npc_id: str, limit: int = 3) -> list[str]:
