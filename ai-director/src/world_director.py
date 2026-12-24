@@ -4383,11 +4383,15 @@ class WorldDirector:
             rep_req = 15 if npc_id == "vesper" else 10
             rep_cur = syn_rep if npc_id == "vesper" else rep
             faction_lbl = "Shadow Syndicate" if npc_id == "vesper" else "Valoria Guild"
-            if rep_cur >= rep_req:
-                if not vip_unlocked:
-                    await self.memory.set_kv(f"vip_{npc_id}:{player.lower()}", True)
-                    vip_unlocked = True
-                    trade_note = f"{cfg['display_name']} unlocked secret VIP stock for you (buy via chat)!"
+            if vip_unlocked:
+                if _is_vietnamese(message):
+                    decision.speech = f"Kho VIP đã mở sẵn cho ngươi rồi, {player} — cứ chọn món muốn mua đi!"
+                else:
+                    decision.speech = f"My VIP stock is already open to you, {player} — just name what you wish to buy!"
+            elif rep_cur >= rep_req:
+                await self.memory.set_kv(f"vip_{npc_id}:{player.lower()}", True)
+                vip_unlocked = True
+                trade_note = f"{cfg['display_name']} unlocked secret VIP stock for you (buy via chat)!"
             else:
                 if _is_vietnamese(message):
                     decision.speech = (
