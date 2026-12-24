@@ -232,6 +232,8 @@ class WorldDirector:
         self._builder_lock = asyncio.Lock()
         self._trial_lock = asyncio.Lock()
         self._reflection_task: asyncio.Task[Any] | None = None
+        self._last_db_backup_at: float = 0.0
+        self._last_db_prune_at: float = 0.0
         self._stop = asyncio.Event()
 
     def _load_yaml(self, filename: str) -> dict[str, Any]:
@@ -4725,6 +4727,22 @@ class WorldDirector:
                 # 5. Deferred low-priority LLM Strategic Reflection drain (non-blocking background task!)
                 if tick_counter % 10 == 0:
                     self._kick_reflection()
+
+                # 6. Periodic SQLite snapshot backup (every 6h into /mc-data/ai-director-backup) & daily prune
+                if (now - self._last_db_backup_at) >= 21600.0:
+                    self._last_db_backup_at = now
+                    try:
+                        await self.memory.backup_to(Path("/mc-data/ai-director-backup"))
+                    except Exception as exc:  # noqa: BLE001
+                        log.warning("SQLite snapshot backup skipped: %s", exc)
+                if (now - self._last_db_prune_at) >= 86400.0:
+                    self._last_db_prune_at = now
+                    try:
+                        pruned = await self.memory.prune_old_records(now)
+                        if any(pruned.values()):
+                            log.info("Daily DB prune completed: %s", pruned)
+                    except Exception as exc:  # noqa: BLE001
+                        log.warning("Daily DB prune error: %s", exc)
 
             except Exception as exc:  # noqa: BLE001
                 log.warning("World Director tick error: %s", exc)

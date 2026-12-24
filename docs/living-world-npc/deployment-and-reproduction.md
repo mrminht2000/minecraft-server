@@ -96,9 +96,19 @@ docker logs minecraft-server-k9wwdh-mc-1 | grep "MC1 Human AI" | tail -n 3
 docker logs --tail 15 minecraft-server-k9wwdh-ai-director-1
 ```
 Kỳ vọng:
-- `MC1 Human AI 3.7.0 initialized (...)`
-- `MC1 Living World AI Director started | ... | personas=30`
+- `MC1 Human AI 4.2.1 initialized (...)`
+- `MC1 Living World AI Director started | ... | personas=36`
 - `Connected & authenticated to RCON mc:25575`
+
+### Bước 6: Sao lưu & Khôi phục Cơ sở dữ liệu AI (`memory.db`)
+Mỗi **6 giờ**, `ai-director` tự động tạo bản sao lưu nhất quán bằng `VACUUM INTO` tại `/mc-data/ai-director-backup/memory.db` (nằm trong volume `mc-data`, được dịch vụ `backup` đóng gói cùng world):
+```bash
+# Khôi phục memory.db từ bản backup mới nhất:
+docker compose stop ai-director
+docker run --rm -v mc-data:/mc-data:ro -v ai-director-data:/ai-data alpine \
+  sh -c "cp /mc-data/ai-director-backup/memory.db /ai-data/memory.db && rm -f /ai-data/memory.db-wal /ai-data/memory.db-shm"
+docker compose start ai-director
+```
 
 ---
 

@@ -6,6 +6,7 @@ import asyncio
 import functools
 import json
 import math
+import os
 import random
 import re
 import time
@@ -88,6 +89,7 @@ class MemoryStore:
                 created_at REAL NOT NULL
             );
             CREATE INDEX IF NOT EXISTS idx_mem_npc ON memories(npc_id, id DESC);
+            CREATE INDEX IF NOT EXISTS idx_mem_player_imp ON memories(player, importance);
 
             CREATE TABLE IF NOT EXISTS reputation (
                 player TEXT NOT NULL,
@@ -106,6 +108,7 @@ class MemoryStore:
                 created_at REAL NOT NULL
             );
             CREATE INDEX IF NOT EXISTS idx_events_time ON world_events(id DESC);
+            CREATE INDEX IF NOT EXISTS idx_events_type_actor ON world_events(event_type, actor);
 
             CREATE TABLE IF NOT EXISTS bounties (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -116,6 +119,7 @@ class MemoryStore:
                 claimed INTEGER NOT NULL DEFAULT 0,
                 created_at REAL NOT NULL
             );
+            CREATE INDEX IF NOT EXISTS idx_bounties_player_claimed ON bounties(player, claimed);
 
             CREATE TABLE IF NOT EXISTS cooldowns (
                 key TEXT PRIMARY KEY,
@@ -280,6 +284,7 @@ class MemoryStore:
                 "SELECT sql FROM sqlite_master WHERE type='table' AND name='memories_fts'"
             ) as cur:
                 fts_def = await cur.fetchone()
+            fts_recreated = False
             if not fts_def or "search_text" not in (fts_def["sql"] or ""):
                 await self._db.execute("DROP TABLE IF EXISTS memories_fts")
                 await self._db.execute(
@@ -294,10 +299,60 @@ class MemoryStore:
                     )
                     """
                 )
-            await self._db.execute("INSERT INTO memories_fts(memories_fts) VALUES('rebuild')")
+                fts_recreated = True
+            need_rebuild = fts_recreated or bool(legacy_rows)
+            if not need_rebuild:
+                async with self._db.execute("SELECT COUNT(*) FROM memories") as c1:
+                    mem_cnt = int((await c1.fetchone())[0])
+                async with self._db.execute("SELECT COUNT(*) FROM memories_fts") as c2:
+                    fts_cnt = int((await c2.fetchone())[0])
+                need_rebuild = (mem_cnt != fts_cnt)
+            if need_rebuild:
+                await self._db.execute("INSERT INTO memories_fts(memories_fts) VALUES('rebuild')")
         except Exception:  # noqa: BLE001
             pass
         await self._db.commit()
+
+    @_atomic_write
+    async def backup_to(self, dest_dir: Path, filename: str = "memory.db") -> Path:
+        """Create a consistent point-in-time SQLite snapshot via VACUUM INTO + atomic os.replace."""
+        assert self._db is not None
+        dest_dir.mkdir(parents=True, exist_ok=True)
+        tmp_path = dest_dir / f"{filename}.tmp"
+        final_path = dest_dir / filename
+        if tmp_path.exists():
+            tmp_path.unlink()
+        await self._db.commit()
+        await self._db.execute("VACUUM INTO ?", (str(tmp_path),))
+        os.replace(tmp_path, final_path)
+        return final_path
+
+    @_atomic_write
+    async def prune_old_records(self, now: float | None = None) -> dict[str, int]:
+        """Daily retention cleanup: events >90d, ephemeral KV >7d, unpinned low-importance memories >60d."""
+        assert self._db is not None
+        ts = time.time() if now is None else float(now)
+        c1 = await self._db.execute("DELETE FROM world_events WHERE created_at < ?", (ts - 90.0 * 86400.0,))
+        c2 = await self._db.execute(
+            "DELETE FROM kv_state WHERE (key LIKE 'daily_mythic:%' OR key LIKE 'special_deal:%') AND updated_at < ?",
+            (ts - 7.0 * 86400.0,),
+        )
+        c3 = await self._db.execute(
+            "DELETE FROM memories WHERE pinned = 0 AND importance <= 4 AND created_at < ?",
+            (ts - 60.0 * 86400.0,),
+        )
+        pruned_mems = c3.rowcount or 0
+        if pruned_mems > 0:
+            try:
+                await self._db.execute("INSERT INTO memories_fts(memories_fts) VALUES('rebuild')")
+            except Exception:  # noqa: BLE001
+                pass
+        await self._db.commit()
+        return {
+            "world_events": c1.rowcount or 0,
+            "kv_state": c2.rowcount or 0,
+            "memories": pruned_mems,
+        }
 
     async def close(self) -> None:
         if self._db is not None:
