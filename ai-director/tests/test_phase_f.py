@@ -68,6 +68,9 @@ class TestF3HarnessLogic(unittest.TestCase):
                 self.after_restart = False
                 self.online: set[str] = set()
                 self.f6_omit_coords = True
+                self.phase = "idle"
+                self.last_ox = 0
+                self.last_dx = 0
 
             def connect(self) -> None:
                 pass
@@ -85,22 +88,44 @@ class TestF3HarnessLogic(unittest.TestCase):
                     names = ", ".join(sorted(self.online))
                     return f"There are {len(self.online)} of a max of 20 players online: {names}"
                 if command.startswith("execute if block "):
-                    if "minecraft:chest" in command:
-                        return "Test passed"
                     return "Test passed"
                 if command.startswith("humanai builder status "):
+                    if self.phase == "running_50":
+                        return "WORKING MoveStructure 50/100 (50%)"
                     return "IDLE"
                 if command.startswith("humanai builder audit "):
-                    return "mode=MOVE remaining=0 escrow=0 placed=0"
+                    if self.phase == "running_50":
+                        return "AUDIT bot=Bram mode=MOVE remaining=50 escrow=50 placed=0"
+                    return "IDLE mode=NONE remaining=0 escrow=0 placed=0"
                 if command.startswith("humanai builder start "):
                     if "1540" in command:
                         return "ERR blocked_target" if self.f6_omit_coords else "ERR blocked_target 1542 101 5002"
-                    return "OK"
+                    self.phase = "running_50"
+                    return "STARTED MoveStructure ops=100 speed=5t"
+                if command.startswith("humanai builder resume "):
+                    self.phase = "idle"
+                    return "RESUMED MoveStructure remaining=50"
+                if command.startswith("humanai builder cancel "):
+                    self.phase = "cancelled"
+                    return "CANCELLED"
                 if command.startswith("data get block ") and command.endswith(" Items"):
+                    if self.phase == "cancelled":
+                        return '0, 100, 5000 has the following block data: [{Slot: 0b, id: "minecraft:stone", count: 50}]'
                     return "has the following block data: []"
                 return ""
 
         fake_instance = FakeRcon("127.0.0.1", 25575, "pw")
+
+        def fake_count_region(_rcon, x1: int, _y1: int, _z1: int, _x2: int, _y2: int, _z2: int) -> int:
+            # Source regions start at 0, 120, 240, 360..., destination regions are +40
+            is_dst = (x1 % 40) == 0 and ((x1 - 40) in {0, 120, 240, 360, 440, 520, 720, 800, 880, 960, 1040, 1120, 1500, 1700} or (x1 in {40, 160, 280, 400, 480, 560, 760, 840, 920, 1740}))
+            if fake_instance.phase == "cancelled":
+                return 0 if is_dst else 50
+            if fake_instance.phase == "running_50":
+                return 0 if is_dst else 50
+            if x1 == 160:  # F-2 dest
+                return 90
+            return 100 if is_dst else 0
 
         def fake_restart(container: str, hard_kill: bool, wait_ready) -> None:
             fake_instance.online.clear()
@@ -114,16 +139,25 @@ class TestF3HarnessLogic(unittest.TestCase):
         with (
             patch.object(mod, "RconClient", return_value=fake_instance),
             patch.object(mod, "docker_restart_or_kill", side_effect=fake_restart),
-            patch.object(mod, "count_region_units", return_value=0),
-            patch.object(mod, "build_test_house", side_effect=lambda r, ox, oy, oz: (r.cmd("save-all flush"), 0)[1]),
+            patch.object(mod, "count_region_units", side_effect=fake_count_region),
+            patch.object(mod, "build_test_house", side_effect=lambda r, ox, oy, oz: (r.cmd("save-all flush"), 100)[1]),
+            patch.object(mod, "count_refund_chest_items", side_effect=lambda _r, _c: 50 if fake_instance.phase == "cancelled" else 0),
             patch.object(mod.time, "sleep", return_value=None),
         ):
+            # Also mark idle after wait_for_pct(100) queries audit
+            orig_cmd = fake_instance.cmd
+            def wrapping_cmd(command: str) -> str:
+                res = orig_cmd(command)
+                if command.startswith("humanai builder audit ") and fake_instance.phase == "running_50":
+                    fake_instance.phase = "idle"
+                return res
+            fake_instance.cmd = wrapping_cmd  # type: ignore[method-assign]
             rows = mod.run_suite(args)
 
         row_map = {sid: (st, det) for sid, st, det in rows}
         # F-3 must audit chest automatically, never "kiểm tay rương"
         self.assertNotEqual(row_map["F-3"][0], "kiểm tay rương")
-        self.assertEqual(row_map["F-3"][0], "đạt")
+        self.assertEqual(row_map["F-3"][0], "đạt", row_map["F-3"])
         # F-6 must fail when coordinates are missing from ERR message!
         self.assertEqual(row_map["F-6"][0], "lỗi")
         # save-all flush must be issued before restart/kill
@@ -136,6 +170,109 @@ class TestF3HarnessLogic(unittest.TestCase):
             self.assertTrue(any(c.startswith("player MoveTester spawn ") for c in window), f"Missing owner spawn before resume: {window}")
             self.assertTrue(any(c.startswith("player Bram spawn ") for c in window), f"Missing bot spawn before resume: {window}")
             self.assertIn("list", window)
+
+    def test_start_err_block_entity_fails_all_scenarios(self) -> None:
+        mod = _load_f3_module()
+
+        class ErrBlockEntityRcon:
+            def __init__(self, host: str, port: int, password: str, timeout: float = 10.0) -> None:
+                self.online: set[str] = set()
+
+            def connect(self) -> None:
+                pass
+
+            def close(self) -> None:
+                pass
+
+            def cmd(self, command: str) -> str:
+                if command.startswith("player ") and " spawn " in command:
+                    self.online.add(command.split()[1])
+                    return "Spawned"
+                if command == "list":
+                    return f"There are {len(self.online)} of a max of 20 players online: {', '.join(sorted(self.online))}"
+                if command.startswith("humanai builder start "):
+                    return "ERR block_entity"
+                if command.startswith("humanai builder status "):
+                    return "IDLE"
+                if command.startswith("humanai builder audit "):
+                    return "IDLE mode=NONE remaining=0 escrow=0 placed=0"
+                if command.startswith("execute if block "):
+                    return "Test passed"
+                return ""
+
+        args = argparse.Namespace(
+            host="127.0.0.1", port=25575, password="pw", container="mc-test-only",
+            owner="MoveTester", bot="Bram", base_x=0, base_y=100, base_z=5000,
+        )
+        with (
+            patch.object(mod, "RconClient", return_value=ErrBlockEntityRcon("127.0.0.1", 25575, "pw")),
+            patch.object(mod, "docker_restart_or_kill", side_effect=lambda _c, hard_kill=False, wait_ready=None: wait_ready()),
+            patch.object(mod, "count_region_units", return_value=0),
+            patch.object(mod, "build_test_house", return_value=100),
+            patch.object(mod, "count_refund_chest_items", return_value=0),
+            patch.object(mod.time, "sleep", return_value=None),
+        ):
+            rows = mod.run_suite(args)
+
+        for sid, status, detail in rows:
+            self.assertEqual(status, "lỗi", f"Expected {sid} to fail on ERR block_entity, got {status}: {detail}")
+
+    def test_timeout_and_strict_src_dst_and_f3_checks(self) -> None:
+        mod = _load_f3_module()
+
+        class TimeoutRcon:
+            def __init__(self) -> None:
+                self.online = {"MoveTester", "Bram"}
+
+            def connect(self) -> None:
+                pass
+
+            def close(self) -> None:
+                pass
+
+            def cmd(self, command: str) -> str:
+                if command.startswith("humanai builder status "):
+                    return "WORKING MoveStructure 10/100 (10%)"
+                if command.startswith("humanai builder audit "):
+                    return "AUDIT bot=Bram mode=MOVE remaining=90 escrow=10 placed=0"
+                return ""
+
+        _audit, reached = mod.wait_for_pct(TimeoutRcon(), "Bram", 100, timeout_s=0.0)
+        self.assertFalse(reached, "Timeout must report reached=False")
+
+        # Also assert F-1/F-2/F-3/F-5/F-7 fail on timeout, non-zero src, wrong dst, or empty F-3 chest
+        class StartOkTimeoutRcon(TimeoutRcon):
+            def cmd(self, command: str) -> str:
+                if command.startswith("player ") and " spawn " in command:
+                    self.online.add(command.split()[1])
+                    return "Spawned"
+                if command == "list":
+                    return f"There are {len(self.online)} of a max of 20 players online: {', '.join(sorted(self.online))}"
+                if command.startswith("humanai builder start "):
+                    return "STARTED MoveStructure ops=100 speed=5t"
+                if command.startswith("humanai builder resume "):
+                    return "RESUMED MoveStructure remaining=50"
+                if command.startswith("execute if block "):
+                    return "Test passed"
+                return super().cmd(command)
+
+        args = argparse.Namespace(
+            host="127.0.0.1", port=25575, password="pw", container="mc-test-only",
+            owner="MoveTester", bot="Bram", base_x=0, base_y=100, base_z=5000,
+        )
+        with (
+            patch.object(mod, "RconClient", return_value=StartOkTimeoutRcon()),
+            patch.object(mod, "docker_restart_or_kill", side_effect=lambda _c, hard_kill=False, wait_ready=None: wait_ready()),
+            patch.object(mod, "wait_for_pct", return_value=({"mode": "MOVE", "escrow": "10"}, False)),
+            patch.object(mod, "count_region_units", return_value=50),
+            patch.object(mod, "build_test_house", return_value=100),
+            patch.object(mod, "count_refund_chest_items", return_value=0),
+            patch.object(mod.time, "sleep", return_value=None),
+        ):
+            timeout_rows = mod.run_suite(args)
+        for sid, status, detail in timeout_rows:
+            if sid != "F-6":
+                self.assertEqual(status, "lỗi", f"Expected {sid} to fail on timeout, got {status}: {detail}")
 
 
 class TestVipAlreadyUnlocked(unittest.IsolatedAsyncioTestCase):

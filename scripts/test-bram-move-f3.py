@@ -248,16 +248,31 @@ def start_move_job(
     return rcon.cmd(f"humanai builder start {bot} {owner} move {tier} none north")
 
 
-def wait_for_pct(rcon: RconClient, bot: str, target_pct: int, timeout_s: float = 120.0) -> dict[str, str]:
+def is_move_started(res: str) -> bool:
+    return bool(res) and ("ERR" not in res) and res.startswith("STARTED")
+
+
+def is_move_resumed(res: str) -> bool:
+    return bool(res) and ("ERR" not in res) and res.startswith("RESUMED")
+
+
+def wait_for_pct(
+    rcon: RconClient,
+    bot: str,
+    target_pct: int,
+    timeout_s: float = 120.0,
+) -> tuple[dict[str, str], bool]:
+    """Poll until job is IDLE or reaches `target_pct`. Returns `(audit, reached)`."""
     deadline = time.time() + timeout_s
-    while time.time() < deadline:
+    while True:
         st = rcon.cmd(f"humanai builder status {bot}")
         audit = parse_audit(rcon.cmd(f"humanai builder audit {bot}"))
         m = re.search(r"\((\d+)%\)", st)
         if st.startswith("IDLE") or (m and int(m.group(1)) >= target_pct):
-            return audit
+            return audit, True
+        if time.time() >= deadline:
+            return audit, False
         time.sleep(0.5)
-    return parse_audit(rcon.cmd(f"humanai builder audit {bot}"))
 
 
 def docker_restart_or_kill(container: str, hard_kill: bool, wait_ready: Callable[[], None]) -> None:
@@ -295,61 +310,74 @@ def run_suite(args: argparse.Namespace) -> list[tuple[str, str, str]]:
     dx, dz = ox + 40, oz
     initial = build_test_house(rcon, ox, oy, oz)
     rcon.cmd(f"fill {dx} {oy} {dz} {dx + 9} {oy + 5} {dz + 9} minecraft:air")
-    start_move_job(rcon, owner, bot, (ox, oy, oz), (ox + 9, oy + 5, oz + 9), (dx, oy, dz))
-    audit1 = wait_for_pct(rcon, bot, 100, timeout_s=180.0)
-    time.sleep(1.5)
-    src1 = count_region_units(rcon, ox, oy, oz, ox + 9, oy + 5, oz + 9)
-    dst1 = count_region_units(rcon, dx, oy, dz, dx + 9, oy + 5, dz + 9)
-    esc1 = int(audit1.get("escrow", "0") or 0)
-    chest1 = count_refund_chest_items(rcon, [(dx, oy, dz), (ox + 5, oy, oz + 5)])
-    dropped = count_dropped_items(rcon, dx + 5, oy + 2, dz + 5)
-    ok_f1, dupe1, loss1 = check_conservation(initial, src1, dst1, esc1, chest1, max_loss=0)
-    ok_f1 = ok_f1 and (dropped == 0)
-    results.append((
-        "F-1",
-        "đạt" if ok_f1 else "lỗi",
-        f"initial={initial} src={src1} dst={dst1} escrow={esc1} chest={chest1} dupe={dupe1} loss={loss1} dropped={dropped}",
-    ))
+    start1 = start_move_job(rcon, owner, bot, (ox, oy, oz), (ox + 9, oy + 5, oz + 9), (dx, oy, dz))
+    if not is_move_started(start1):
+        results.append(("F-1", "lỗi", f"start_failed={start1.strip()}"))
+    else:
+        audit1, reached1 = wait_for_pct(rcon, bot, 100, timeout_s=180.0)
+        time.sleep(1.5)
+        src1 = count_region_units(rcon, ox, oy, oz, ox + 9, oy + 5, oz + 9)
+        dst1 = count_region_units(rcon, dx, oy, dz, dx + 9, oy + 5, dz + 9)
+        esc1 = int(audit1.get("escrow", "0") or 0)
+        chest1 = count_refund_chest_items(rcon, [(dx, oy, dz), (ox + 5, oy, oz + 5)])
+        dropped = count_dropped_items(rcon, dx + 5, oy + 2, dz + 5)
+        ok_f1, dupe1, loss1 = check_conservation(initial, src1, dst1, esc1, chest1, max_loss=0)
+        ok_f1 = ok_f1 and reached1 and (src1 == 0) and (dst1 == initial) and (esc1 == 0) and (dropped == 0)
+        results.append((
+            "F-1",
+            "đạt" if ok_f1 else "lỗi",
+            f"reached={reached1} initial={initial} src={src1} dst={dst1} escrow={esc1} chest={chest1} dupe={dupe1} loss={loss1} dropped={dropped}",
+        ))
 
-    # F-2: Owner mines 10 blocks mid-MOVE -> destination missing exact 10 blocks, 0 dupe
+    # F-2: Owner mines 10 blocks mid-MOVE -> destination missing exact 10 blocks, source 0, 0 dupe
     ox2 = args.base_x + 120
     dx2 = ox2 + 40
     initial2 = build_test_house(rcon, ox2, oy, oz)
     rcon.cmd(f"fill {dx2} {oy} {dz} {dx2 + 9} {oy + 5} {dz + 9} minecraft:air")
-    start_move_job(rcon, owner, bot, (ox2, oy, oz), (ox2 + 9, oy + 5, oz + 9), (dx2, oy, dz))
-    for i in range(10):
-        rcon.cmd(f"setblock {ox2 + i} {oy} {oz} minecraft:air")
-    audit2 = wait_for_pct(rcon, bot, 100, timeout_s=180.0)
-    src2 = count_region_units(rcon, ox2, oy, oz, ox2 + 9, oy + 5, oz + 9)
-    dst2 = count_region_units(rcon, dx2, oy, dz, dx2 + 9, oy + 5, dz + 9)
-    esc2 = int(audit2.get("escrow", "0") or 0)
-    chest2 = count_refund_chest_items(rcon, [(dx2, oy, dz), (ox2 + 5, oy, oz + 5)])
-    ok_f2, dupe2, loss2 = check_conservation(initial2 - 10, src2, dst2, esc2, chest2, max_loss=0)
-    results.append((
-        "F-2",
-        "đạt" if ok_f2 else "lỗi",
-        f"expected={initial2 - 10} src={src2} dst={dst2} escrow={esc2} chest={chest2} dupe={dupe2} loss={loss2}",
-    ))
+    start2 = start_move_job(rcon, owner, bot, (ox2, oy, oz), (ox2 + 9, oy + 5, oz + 9), (dx2, oy, dz))
+    if not is_move_started(start2):
+        results.append(("F-2", "lỗi", f"start_failed={start2.strip()}"))
+    else:
+        for i in range(10):
+            rcon.cmd(f"setblock {ox2 + i} {oy} {oz} minecraft:air")
+        audit2, reached2 = wait_for_pct(rcon, bot, 100, timeout_s=180.0)
+        src2 = count_region_units(rcon, ox2, oy, oz, ox2 + 9, oy + 5, oz + 9)
+        dst2 = count_region_units(rcon, dx2, oy, dz, dx2 + 9, oy + 5, dz + 9)
+        esc2 = int(audit2.get("escrow", "0") or 0)
+        chest2 = count_refund_chest_items(rcon, [(dx2, oy, dz), (ox2 + 5, oy, oz + 5)])
+        ok_f2, dupe2, loss2 = check_conservation(initial2 - 10, src2, dst2, esc2, chest2, max_loss=0)
+        ok_f2 = ok_f2 and reached2 and (src2 == 0) and (dst2 == initial2 - 10) and (esc2 == 0)
+        results.append((
+            "F-2",
+            "đạt" if ok_f2 else "lỗi",
+            f"reached={reached2} expected={initial2 - 10} src={src2} dst={dst2} escrow={esc2} chest={chest2} dupe={dupe2} loss={loss2}",
+        ))
 
-    # F-3: Cancel at 50% -> source + dest + remaining escrow + refund chest == initial (0 dupe, 0 loss)
+    # F-3: Cancel at 50% -> blocks must have left source, refund chest non-empty, exact conservation
     ox3 = args.base_x + 240
     dx3 = ox3 + 40
     initial3 = build_test_house(rcon, ox3, oy, oz)
     rcon.cmd(f"fill {dx3} {oy} {dz} {dx3 + 9} {oy + 5} {dz + 9} minecraft:air")
-    start_move_job(rcon, owner, bot, (ox3, oy, oz), (ox3 + 9, oy + 5, oz + 9), (dx3, oy, dz))
-    wait_for_pct(rcon, bot, 50)
-    rcon.cmd(f"humanai builder cancel {bot}")
-    audit3 = parse_audit(rcon.cmd(f"humanai builder audit {bot}"))
-    src3 = count_region_units(rcon, ox3, oy, oz, ox3 + 9, oy + 5, oz + 9)
-    dst3 = count_region_units(rcon, dx3, oy, dz, dx3 + 9, oy + 5, dz + 9)
-    esc3 = int(audit3.get("escrow", "0") or 0)
-    chest3 = count_refund_chest_items(rcon, [(dx3, oy, dz), (ox3 + 5, oy, oz + 5)])
-    ok_f3, dupe3, loss3 = check_conservation(initial3, src3, dst3, esc3, chest3, max_loss=0)
-    results.append((
-        "F-3",
-        "đạt" if ok_f3 else "lỗi",
-        f"initial={initial3} src={src3} dst={dst3} escrow={esc3} chest={chest3} dupe={dupe3} loss={loss3}",
-    ))
+    start3 = start_move_job(rcon, owner, bot, (ox3, oy, oz), (ox3 + 9, oy + 5, oz + 9), (dx3, oy, dz))
+    if not is_move_started(start3):
+        results.append(("F-3", "lỗi", f"start_failed={start3.strip()}"))
+    else:
+        audit3_pre, reached3 = wait_for_pct(rcon, bot, 50)
+        mode3_ok = audit3_pre.get("mode") == "MOVE"
+        src3_pre = count_region_units(rcon, ox3, oy, oz, ox3 + 9, oy + 5, oz + 9)
+        rcon.cmd(f"humanai builder cancel {bot}")
+        audit3 = parse_audit(rcon.cmd(f"humanai builder audit {bot}"))
+        src3 = count_region_units(rcon, ox3, oy, oz, ox3 + 9, oy + 5, oz + 9)
+        dst3 = count_region_units(rcon, dx3, oy, dz, dx3 + 9, oy + 5, dz + 9)
+        esc3 = int(audit3.get("escrow", "0") or 0)
+        chest3 = count_refund_chest_items(rcon, [(dx3, oy, dz), (ox3 + 5, oy, oz + 5)])
+        ok_f3, dupe3, loss3 = check_conservation(initial3, src3, dst3, esc3, chest3, max_loss=0)
+        ok_f3 = ok_f3 and reached3 and mode3_ok and (src3_pre < initial3) and (chest3 > 0)
+        results.append((
+            "F-3",
+            "đạt" if ok_f3 else "lỗi",
+            f"reached={reached3} mode_ok={mode3_ok} initial={initial3} src_pre={src3_pre} src={src3} dst={dst3} escrow={esc3} chest={chest3} dupe={dupe3} loss={loss3}",
+        ))
 
     # F-4: Clean restart at 10%, 50%, 90%
     if args.container:
@@ -360,23 +388,36 @@ def run_suite(args: argparse.Namespace) -> list[tuple[str, str, str]]:
             dx4 = ox4 + 40
             init4 = build_test_house(rcon, ox4, oy, oz)
             rcon.cmd(f"fill {dx4} {oy} {dz} {dx4 + 9} {oy + 5} {dz + 9} minecraft:air")
-            start_move_job(rcon, owner, bot, (ox4, oy, oz), (ox4 + 9, oy + 5, oz + 9), (dx4, oy, dz))
-            wait_for_pct(rcon, bot, pct)
+            start4 = start_move_job(rcon, owner, bot, (ox4, oy, oz), (ox4 + 9, oy + 5, oz + 9), (dx4, oy, dz))
+            if not is_move_started(start4):
+                ok_f4 = False
+                notes4.append(f"{pct}%:start_failed={start4.strip()}")
+                continue
+            audit4_pre, reached4_pre = wait_for_pct(rcon, bot, pct)
+            if not reached4_pre or audit4_pre.get("mode") != "MOVE":
+                ok_f4 = False
+                notes4.append(f"{pct}%:pre_not_running(reached={reached4_pre},mode={audit4_pre.get('mode')})")
+                continue
             save_all_flush(rcon)
             docker_restart_or_kill(args.container, hard_kill=False, wait_ready=wait_ready)
             ensure_actors_online(rcon, owner, bot, args.base_x, args.base_y, args.base_z)
-            rcon.cmd(f"humanai builder resume {bot}")
-            audit4 = wait_for_pct(rcon, bot, 100, timeout_s=180.0)
+            resume4 = rcon.cmd(f"humanai builder resume {bot}")
+            if not is_move_resumed(resume4):
+                ok_f4 = False
+                notes4.append(f"{pct}%:resume_failed={resume4.strip()}")
+                continue
+            audit4, reached4 = wait_for_pct(rcon, bot, 100, timeout_s=180.0)
             src4 = count_region_units(rcon, ox4, oy, oz, ox4 + 9, oy + 5, oz + 9)
             dst4 = count_region_units(rcon, dx4, oy, dz, dx4 + 9, oy + 5, dz + 9)
             esc4 = int(audit4.get("escrow", "0") or 0)
             chest4 = count_refund_chest_items(rcon, [(args.base_x, args.base_y, args.base_z), (ox4 + 5, oy, oz + 5)])
             ok_one, dupe4, loss4 = check_conservation(init4, src4, dst4, esc4, chest4, max_loss=0)
+            ok_one = ok_one and reached4 and (src4 == 0) and (dst4 == init4) and (esc4 == 0)
             ok_f4 = ok_f4 and ok_one
-            notes4.append(f"{pct}%:dupe={dupe4},loss={loss4}")
+            notes4.append(f"{pct}%:reached={reached4},src={src4},dst={dst4},dupe={dupe4},loss={loss4}")
         results.append(("F-4", "đạt" if ok_f4 else "lỗi", ", ".join(notes4)))
 
-        # F-5: SIGKILL at 10%, 50%, 90%, 3 runs each (max loss 5 units, 0 dupe)
+        # F-5: SIGKILL at 10%, 50%, 90%, 3 runs each (must finish, src=0, dst >= init-5, 0 dupe)
         ok_f5 = True
         notes5: list[str] = []
         for pct in (10, 50, 90):
@@ -385,20 +426,33 @@ def run_suite(args: argparse.Namespace) -> list[tuple[str, str, str]]:
                 dx5 = ox5 + 40
                 init5 = build_test_house(rcon, ox5, oy, oz)
                 rcon.cmd(f"fill {dx5} {oy} {dz} {dx5 + 9} {oy + 5} {dz + 9} minecraft:air")
-                start_move_job(rcon, owner, bot, (ox5, oy, oz), (ox5 + 9, oy + 5, oz + 9), (dx5, oy, dz))
-                wait_for_pct(rcon, bot, pct)
+                start5 = start_move_job(rcon, owner, bot, (ox5, oy, oz), (ox5 + 9, oy + 5, oz + 9), (dx5, oy, dz))
+                if not is_move_started(start5):
+                    ok_f5 = False
+                    notes5.append(f"{pct}%#{run_i + 1}:start_failed={start5.strip()}")
+                    continue
+                audit5_pre, reached5_pre = wait_for_pct(rcon, bot, pct)
+                if not reached5_pre or audit5_pre.get("mode") != "MOVE":
+                    ok_f5 = False
+                    notes5.append(f"{pct}%#{run_i + 1}:pre_not_running(reached={reached5_pre},mode={audit5_pre.get('mode')})")
+                    continue
                 save_all_flush(rcon)
                 docker_restart_or_kill(args.container, hard_kill=True, wait_ready=wait_ready)
                 ensure_actors_online(rcon, owner, bot, args.base_x, args.base_y, args.base_z)
-                rcon.cmd(f"humanai builder resume {bot}")
-                audit5 = wait_for_pct(rcon, bot, 100, timeout_s=180.0)
+                resume5 = rcon.cmd(f"humanai builder resume {bot}")
+                if not is_move_resumed(resume5):
+                    ok_f5 = False
+                    notes5.append(f"{pct}%#{run_i + 1}:resume_failed={resume5.strip()}")
+                    continue
+                audit5, reached5 = wait_for_pct(rcon, bot, 100, timeout_s=180.0)
                 src5 = count_region_units(rcon, ox5, oy, oz, ox5 + 9, oy + 5, oz + 9)
                 dst5 = count_region_units(rcon, dx5, oy, dz, dx5 + 9, oy + 5, dz + 9)
                 esc5 = int(audit5.get("escrow", "0") or 0)
                 chest5 = count_refund_chest_items(rcon, [(args.base_x, args.base_y, args.base_z), (ox5 + 5, oy, oz + 5)])
                 ok_one, dupe5, loss5 = check_conservation(init5, src5, dst5, esc5, chest5, max_loss=5)
+                ok_one = ok_one and reached5 and (src5 == 0) and (init5 - 5 <= dst5 <= init5) and (esc5 == 0)
                 ok_f5 = ok_f5 and ok_one
-                notes5.append(f"{pct}%#{run_i + 1}:dupe={dupe5},loss={loss5}")
+                notes5.append(f"{pct}%#{run_i + 1}:reached={reached5},src={src5},dst={dst5},dupe={dupe5},loss={loss5}")
         results.append(("F-5", "đạt" if ok_f5 else "lỗi", ", ".join(notes5)))
     else:
         results.append(("F-4", "chưa chạy", "Thiếu --container"))
@@ -420,30 +474,40 @@ def run_suite(args: argparse.Namespace) -> list[tuple[str, str, str]]:
         f"res={res6.strip()} chest_intact={chest_ok} coords={has_coords} expected=({bx6},{by6},{bz6})",
     ))
 
-    # F-7: Force chunk unload attempt mid-MOVE followed by SIGKILL
+    # F-7: Force chunk unload attempt mid-MOVE followed by SIGKILL (must finish, src=0, dst >= init-5, 0 dupe)
     if args.container:
         ox7 = args.base_x + 1700
         dx7 = ox7 + 40
         init7 = build_test_house(rcon, ox7, oy, oz)
         rcon.cmd(f"fill {dx7} {oy} {dz} {dx7 + 9} {oy + 5} {dz + 9} minecraft:air")
-        start_move_job(rcon, owner, bot, (ox7, oy, oz), (ox7 + 9, oy + 5, oz + 9), (dx7, oy, dz))
-        wait_for_pct(rcon, bot, 40)
-        rcon.cmd(f"forceload remove {ox7} {oz} {ox7 + 9} {oz + 9}")
-        save_all_flush(rcon)
-        docker_restart_or_kill(args.container, hard_kill=True, wait_ready=wait_ready)
-        ensure_actors_online(rcon, owner, bot, args.base_x, args.base_y, args.base_z)
-        rcon.cmd(f"humanai builder resume {bot}")
-        audit7 = wait_for_pct(rcon, bot, 100, timeout_s=180.0)
-        src7 = count_region_units(rcon, ox7, oy, oz, ox7 + 9, oy + 5, oz + 9)
-        dst7 = count_region_units(rcon, dx7, oy, dz, dx7 + 9, oy + 5, dz + 9)
-        esc7 = int(audit7.get("escrow", "0") or 0)
-        chest7 = count_refund_chest_items(rcon, [(args.base_x, args.base_y, args.base_z), (ox7 + 5, oy, oz + 5)])
-        ok_f7, dupe7, loss7 = check_conservation(init7, src7, dst7, esc7, chest7, max_loss=5)
-        results.append((
-            "F-7",
-            "đạt" if ok_f7 else "lỗi",
-            f"initial={init7} src={src7} dst={dst7} escrow={esc7} chest={chest7} dupe={dupe7} loss={loss7}",
-        ))
+        start7 = start_move_job(rcon, owner, bot, (ox7, oy, oz), (ox7 + 9, oy + 5, oz + 9), (dx7, oy, dz))
+        if not is_move_started(start7):
+            results.append(("F-7", "lỗi", f"start_failed={start7.strip()}"))
+        else:
+            audit7_pre, reached7_pre = wait_for_pct(rcon, bot, 40)
+            if not reached7_pre or audit7_pre.get("mode") != "MOVE":
+                results.append(("F-7", "lỗi", f"pre_not_running(reached={reached7_pre},mode={audit7_pre.get('mode')})"))
+            else:
+                rcon.cmd(f"forceload remove {ox7} {oz} {ox7 + 9} {oz + 9}")
+                save_all_flush(rcon)
+                docker_restart_or_kill(args.container, hard_kill=True, wait_ready=wait_ready)
+                ensure_actors_online(rcon, owner, bot, args.base_x, args.base_y, args.base_z)
+                resume7 = rcon.cmd(f"humanai builder resume {bot}")
+                if not is_move_resumed(resume7):
+                    results.append(("F-7", "lỗi", f"resume_failed={resume7.strip()}"))
+                else:
+                    audit7, reached7 = wait_for_pct(rcon, bot, 100, timeout_s=180.0)
+                    src7 = count_region_units(rcon, ox7, oy, oz, ox7 + 9, oy + 5, oz + 9)
+                    dst7 = count_region_units(rcon, dx7, oy, dz, dx7 + 9, oy + 5, dz + 9)
+                    esc7 = int(audit7.get("escrow", "0") or 0)
+                    chest7 = count_refund_chest_items(rcon, [(args.base_x, args.base_y, args.base_z), (ox7 + 5, oy, oz + 5)])
+                    ok_f7, dupe7, loss7 = check_conservation(init7, src7, dst7, esc7, chest7, max_loss=5)
+                    ok_f7 = ok_f7 and reached7 and (src7 == 0) and (init7 - 5 <= dst7 <= init7) and (esc7 == 0)
+                    results.append((
+                        "F-7",
+                        "đạt" if ok_f7 else "lỗi",
+                        f"reached={reached7} initial={init7} src={src7} dst={dst7} escrow={esc7} chest={chest7} dupe={dupe7} loss={loss7}",
+                    ))
     else:
         results.append(("F-7", "chưa chạy", "Thiếu --container"))
 
