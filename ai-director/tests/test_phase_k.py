@@ -508,6 +508,25 @@ class TestPr3ReviewFixes(unittest.IsolatedAsyncioTestCase):
                 await director.guardrails.cancel_pending_sky_vote()
                 await mem.close()
 
+    async def test_rcon_error_on_activity_never_bypasses_pvp_spawn_protection(self) -> None:
+        import time
+
+        with tempfile.TemporaryDirectory() as td:
+            replies = default_rcon_replies(players=["P01"])
+
+            def _err(_cmd: str) -> str:
+                raise RconError("timeout")
+
+            replies["humanai activity "] = _err
+            rcon = FakeRcon(replies=replies)
+            director, mem, _, _ = await make_director(pathlib.Path(td), rcon=rcon)
+            try:
+                director._snapshot_ts = 0.0  # force live RCON query
+                with self.assertRaises(RconError):
+                    await director._is_player_protected_from_pvp_spawn("P01", time.time())
+            finally:
+                await mem.close()
+
     async def test_rcon_error_on_voter_activity_defaults_to_active(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             replies = default_rcon_replies(players=["Req", "V1"])

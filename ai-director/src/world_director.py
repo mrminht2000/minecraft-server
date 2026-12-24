@@ -1089,6 +1089,7 @@ class WorldDirector:
             if cached is not None:
                 return dict(cached)
         p = sanitize_player(player)
+        raw = await self.rcon.command(f"humanai activity {p}")
         out: dict[str, Any] = {
             "state": "ACTIVE",
             "idle_sec": 0,
@@ -1099,11 +1100,6 @@ class WorldDirector:
             "bell": "none",
             "responded": False,
         }
-        try:
-            raw = await self.rcon.command(f"humanai activity {p}")
-        except Exception as exc:  # noqa: BLE001
-            log.debug("_query_player_activity(%s) error — assuming ACTIVE: %s", p, exc)
-            return out
         if not raw or not raw.startswith("ACTIVITY "):
             return out
         for tok in raw.split()[1:]:
@@ -1998,7 +1994,12 @@ class WorldDirector:
             opos = self.player_positions.get(op) or await self.get_player_pos(op)
             if not opos or opos[3] != "minecraft:overworld":
                 continue
-            act = await self._query_player_activity(op)
+            try:
+                act = await self._query_player_activity(op)
+            except Exception as exc:  # noqa: BLE001
+                log.debug("_get_overworld_active_voters(%s) error — assuming ACTIVE: %s", op, exc)
+                voters.append(op)
+                continue
             if act.get("state") == "ACTIVE":
                 voters.append(op)
         return voters
