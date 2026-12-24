@@ -360,6 +360,11 @@ def build_adaptive_loadout(
         hotbar["hotbar.6"] = "minecraft:cobweb 2"
     if policy.get("use_water_mlg") and "hotbar.7" not in hotbar and cfg.get("dimension", "minecraft:overworld") != "minecraft:the_nether":
         hotbar["hotbar.7"] = "minecraft:water_bucket 1"
+    if policy.get("use_milk_cleanse") and "hotbar.7" not in hotbar:
+        hotbar["hotbar.7"] = "minecraft:milk_bucket 1"
+    if policy.get("anti_swarm_kit") and "mainhand" in eq and "sword" in eq["mainhand"] and "sweeping_edge" not in eq["mainhand"]:
+        if "minecraft:enchantments={" in eq["mainhand"]:
+            eq["mainhand"] = eq["mainhand"].replace('minecraft:enchantments={', 'minecraft:enchantments={"minecraft:sweeping_edge":2,', 1)
     if policy.get("use_wind_charge") and "hotbar.8" not in hotbar:
         hotbar["hotbar.8"] = "minecraft:wind_charge 4"
 
@@ -532,6 +537,7 @@ async def process_match_report(
         disengaged = bool(report.get("disengaged", False))
         explosion_dmg = sum(float(v) for k, v in dmg_by_type.items() if "explosion" in str(k).lower())
         trap_dmg = sum(float(v) for k, v in dmg_by_type.items() if str(k).lower() in {"inwall", "freeze", "cramming", "lava", "fall", "drown", "cactus", "stalagmite"})
+        magic_dmg = sum(float(v) for k, v in dmg_by_type.items() if any(m in str(k).lower() for m in ("magic", "wither", "poison", "dragon")))
         wolf_dmg = float(dmg_by_type.get("wolf_owner", 0.0))
 
         grudge_event = "fair_duel"
@@ -554,9 +560,13 @@ async def process_match_report(
             lessons.append(f"{player} used explosive burst ({explosion_dmg:.1f} dmg: Bed/Crystal/TNT) -> keeping mid-range pressure.")
             if grudge_event != "cheese" or grudge_delta < 22:
                 grudge_event, grudge_delta, grudge_reason = "cheese", 22, "ambushed me with cheap explosives"
+        if magic_dmg >= 6.0 and not cur_policy.get("use_milk_cleanse"):
+            cur_policy["use_milk_cleanse"] = True
+            lessons.append(f"{player} inflicted potion/magic debuffs ({magic_dmg:.1f} dmg) -> carrying Milk Bucket to cleanse poison & wither!")
         if wolf_dmg >= 6.0:
             cur_policy["use_cobweb_trap"] = True
-            lessons.append(f"{player} relied on tamed Wolf pack ({wolf_dmg:.1f} dmg) -> preparing snare & kiting against swarms.")
+            cur_policy["anti_swarm_kit"] = True
+            lessons.append(f"{player} relied on tamed Wolf pack ({wolf_dmg:.1f} dmg) -> unlocked Sweeping Edge anti-swarm blade & snare trap!")
             if grudge_event != "cheese" or grudge_delta < 22:
                 grudge_event, grudge_delta, grudge_reason = "cheese", 22, "sicced a pack of hounds on me instead of fighting fair"
 

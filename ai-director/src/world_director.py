@@ -132,7 +132,7 @@ class ActiveAscensionTrial:
 @dataclass
 class ActiveWorldEvent:
     event_id: str
-    kind: str  # "merchant_ambush"
+    kind: str  # "merchant_ambush" | "grand_caravan" | "crimson_hunt"
     player: str
     merchant_id: str
     ambusher_ids: set[str]
@@ -208,6 +208,9 @@ class WorldDirector:
         self.role_retaliation_cd: dict[str, float] = {}
         self.guards_despawn_at: float = 0.0
         self.last_banter_at: float = 0.0
+        self.last_skirmish_at: float = 0.0
+        self._last_day_phase: str = ""
+        self._active_skirmish_pairs: set[tuple[str, str]] = set()
         self.chat_rate_limit: dict[str, float] = {}
         self._sit_cache: dict[str, tuple[float, str]] = {}
         self._skin_cache: dict[str, tuple[float, dict[str, Any]]] = {}
@@ -482,6 +485,9 @@ class WorldDirector:
         await self.rcon.command(f"humanai mount {mc_name} {m_tag}")
 
     async def _despawn_roaming(self, active: ActiveRoamingNpc) -> None:
+        self._active_skirmish_pairs = {
+            p for p in self._active_skirmish_pairs if active.npc_id not in p
+        }
         if active.is_fake_player:
             await self.rcon.command(f"humanai unmount {active.mc_name}")
             await self.rcon.command(f"tp @e[tag=mc1_mount_{active.mc_name.lower()}] 0 -200 0")
@@ -2327,43 +2333,72 @@ class WorldDirector:
                     "gold",
                 )
 
-        # Check Active World Event (Merchant Ambush Rescue victory!)
+        # Check Active World Event (Merchant Ambush Rescue OR Crimson Hunt Double Bounty!)
         if self.active_world_event and active.npc_id in self.active_world_event.ambusher_ids:
             ev = self.active_world_event
             ev.ambusher_ids.discard(active.npc_id)
             if not ev.ambusher_ids:
                 self.active_world_event = None
                 rescuer = killer or ev.player
-                m_cfg = self.role_cfgs.get(ev.merchant_id)
-                if m_cfg and ev.merchant_id in self.active_roles:
-                    new_rep = await self.memory.adjust_reputation(rescuer, 15)
-                    await self.memory.touch_relationship(ev.merchant_id, rescuer, trust_delta=12)
+                if ev.kind == "crimson_hunt":
+                    new_rep = await self.memory.adjust_reputation(rescuer, 20, faction="valoria_knights")
                     await self.memory.log_world_event(
-                        "merchant_rescued",
-                        f"{rescuer} rescued {m_cfg['display_name']} from a Bandit Ambush (+15 Guild Rep)!",
+                        "crimson_hunt_cleared",
+                        f"{rescuer} shattered a nocturnal Crimson Hunt raid (+20 Valoria Knights Rep)!",
                         rescuer,
                     )
+                    await self.rcon.command(f"give {sanitize_player(rescuer)} minecraft:diamond 2")
+                    await self.rcon.command(f"give {sanitize_player(rescuer)} minecraft:emerald 8")
                     await self.rcon.command(
-                        f"execute at {sanitize_player(rescuer)} run playsound minecraft:ui.toast.challenge_complete master @a[distance=..48] ~ ~ ~ 0.8 1.1"
+                        f"execute at {sanitize_player(rescuer)} run playsound minecraft:ui.toast.challenge_complete master @a[distance=..48] ~ ~ ~ 0.9 1.0"
                     )
-                    await self.rcon.npc_say(
-                        rescuer,
-                        m_cfg["display_name"],
-                        m_cfg["title"],
-                        m_cfg["chat_color"],
-                        f"By the Light, {rescuer}, you saved my wares and my neck! Come speak to me — my finest Special Deal is yours!",
-                        m_cfg["icon"],
-                        to_player=rescuer,
-                        origin=str(m_cfg.get("mc_name", ev.merchant_id)),
-                        radius=40,
-                        bubble_host=str(m_cfg.get("mc_name", ev.merchant_id)),
+                    await self.rcon.action_bar(
+                        sanitize_player(rescuer),
+                        f"✦ Valoria Knights +20 Rep (Total: {new_rep}) • Crimson Hunt Double Bounty!",
+                        "gold",
                     )
                     await self.rcon.system_notice_near(
                         rescuer,
-                        48,
-                        f"✦ WORLD EVENT CLEARED! @{rescuer} rescued {m_cfg['display_name']} (+15 Guild Rep -> {new_rep}, +12 Trust)!",
+                        56,
+                        f"✦ CRIMSON HUNT SHATTERED! @{rescuer} broke the nocturnal Syndicate raid! Double Bounty: 2 Diamonds + 8 Emeralds (+20 Valoria Knights Rep -> {new_rep})",
                         "gold",
                     )
+                else:
+                    m_cfg = self.role_cfgs.get(ev.merchant_id)
+                    if m_cfg and ev.merchant_id in self.active_roles:
+                        new_rep = await self.memory.adjust_reputation(rescuer, 15, faction="merchant_guild")
+                        await self.memory.touch_relationship(ev.merchant_id, rescuer, trust_delta=12)
+                        await self.memory.log_world_event(
+                            "merchant_rescued",
+                            f"{rescuer} rescued {m_cfg['display_name']} from a Bandit Ambush (+15 Guild Rep)!",
+                            rescuer,
+                        )
+                        await self.rcon.command(
+                            f"execute at {sanitize_player(rescuer)} run playsound minecraft:ui.toast.challenge_complete master @a[distance=..48] ~ ~ ~ 0.8 1.1"
+                        )
+                        await self.rcon.action_bar(
+                            sanitize_player(rescuer),
+                            f"✦ Merchant Guild +15 Rep (Total: {new_rep}) • +12 Trust with {m_cfg['display_name']}",
+                            "green",
+                        )
+                        await self.rcon.npc_say(
+                            rescuer,
+                            m_cfg["display_name"],
+                            m_cfg["title"],
+                            m_cfg["chat_color"],
+                            f"By the Light, {rescuer}, you saved my wares and my neck! Come speak to me — my finest Special Deal is yours!",
+                            m_cfg["icon"],
+                            to_player=rescuer,
+                            origin=str(m_cfg.get("mc_name", ev.merchant_id)),
+                            radius=40,
+                            bubble_host=str(m_cfg.get("mc_name", ev.merchant_id)),
+                        )
+                        await self.rcon.system_notice_near(
+                            rescuer,
+                            48,
+                            f"✦ WORLD EVENT CLEARED! @{rescuer} rescued {m_cfg['display_name']} (+15 Guild Rep -> {new_rep}, +12 Trust)!",
+                            "gold",
+                        )
 
         # Check Endgame Ascension Trial progress!
         if active.trial_id and active.trial_id in self.active_trials:
@@ -3979,10 +4014,14 @@ class WorldDirector:
                         if (now - self.last_roaming_spawn) >= eff_interval:
                             await self.spawn_roaming_near_player(chosen_p)
 
-                # 4B. Dynamic World Event: Merchant Ambush Rescue (every ~28 min outdoors!)
+                # 4B. Dynamic World Events (Merchant Ambush, Grand Caravan, Crimson Hunt) + Day/Night Routines!
                 await self._maybe_trigger_world_event(now)
+                if tick_counter % 6 == 0:
+                    await self._tick_day_night_routines(now)
 
-                # 4C. Ambient NPC-to-NPC Banter when 2 Guild NPCs stand within 16 blocks near a player (every ~3m)
+                # 4C. Visible Faction Rivalries (NPC-vs-NPC live skirmish!) & Ambient Guild Banter
+                if (now - self.last_skirmish_at) >= 150.0 and len(self.active_roaming) >= 2:
+                    await self._maybe_faction_skirmish(now)
                 if (now - self.last_banter_at) >= 180.0 and len(self.active_roles) >= 2:
                     await self._maybe_ambient_npc_banter(now)
 
@@ -4033,15 +4072,140 @@ class WorldDirector:
             )
             log.info("Dispatched Syndicate Hunter Pair %s against undefeated Hard/Hardcore master %s", names, player)
 
+    async def _tick_day_night_routines(self, now: float) -> None:
+        """Give Valoria's NPCs a living Day/Night rhythm: Dawn trade greetings & Dusk lantern/raider warnings!"""
+        ow_players = [p for p, pos in self.player_positions.items() if pos[3] == "minecraft:overworld"]
+        if not ow_players:
+            return
+        daytime = await self._query_daytime()
+        if 0 <= daytime < 1500:
+            phase = "dawn"
+        elif 1500 <= daytime < 12000:
+            phase = "day"
+        elif 12000 <= daytime < 13800:
+            phase = "dusk"
+        else:
+            phase = "night"
+
+        if not self._last_day_phase:
+            self._last_day_phase = phase
+            return
+        if phase == self._last_day_phase:
+            return
+        self._last_day_phase = phase
+
+        if phase == "dusk":
+            # Merchants light lanterns and caution travelers; Companions warn about night raiders!
+            for r in list(self.active_roles.values())[:1]:
+                if r.dimension != "minecraft:overworld":
+                    continue
+                near_p, near_d = self._nearest_player_in_dim((r.x, r.y, r.z), r.dimension)
+                if near_p and near_d <= 36.0:
+                    rcfg = self.role_cfgs.get(r.npc_id)
+                    if rcfg:
+                        await self.rcon.npc_say(
+                            near_p,
+                            rcfg["display_name"],
+                            rcfg["title"],
+                            rcfg["chat_color"],
+                            f"Lanterns up, {near_p}! Dusk settles over Valoria — keep your steel close, for Syndicate blades walk the night.",
+                            rcfg["icon"],
+                            to_player=near_p,
+                            origin=(r.mc_name or f"@e[tag={r.tag},limit=1]"),
+                            radius=32,
+                            bubble_host=(r.mc_name or r.tag),
+                            bubble_ticks=120,
+                        )
+            for comp in self.active_roaming.values():
+                if comp.is_companion and comp.owner_player and comp.dimension == "minecraft:overworld":
+                    ccfg = self.roaming_cfgs.get(comp.npc_id)
+                    if ccfg:
+                        await self.rcon.npc_say(
+                            comp.owner_player,
+                            comp.display_name,
+                            ccfg["title"],
+                            ccfg["chat_color"],
+                            f"Nightfall approaches, {comp.owner_player}. Stay close — I'll watch our flanks!",
+                            ccfg["icon"],
+                            to_player=comp.owner_player,
+                            origin=comp.mc_name,
+                            radius=28,
+                            bubble_host=comp.mc_name,
+                            bubble_ticks=100,
+                        )
+        elif phase == "dawn":
+            for r in list(self.active_roles.values())[:1]:
+                if r.dimension != "minecraft:overworld":
+                    continue
+                near_p, near_d = self._nearest_player_in_dim((r.x, r.y, r.z), r.dimension)
+                if near_p and near_d <= 36.0:
+                    rcfg = self.role_cfgs.get(r.npc_id)
+                    if rcfg:
+                        await self.rcon.npc_say(
+                            near_p,
+                            rcfg["display_name"],
+                            rcfg["title"],
+                            rcfg["chat_color"],
+                            f"A fresh Valorian dawn, {near_p}! My stall is open and the morning breeze favors fair bargains.",
+                            rcfg["icon"],
+                            to_player=near_p,
+                            origin=(r.mc_name or f"@e[tag={r.tag},limit=1]"),
+                            radius=32,
+                            bubble_host=(r.mc_name or r.tag),
+                            bubble_ticks=120,
+                        )
+
+    async def _maybe_faction_skirmish(self, now: float) -> None:
+        """When rival-faction NPCs meet within 24m near a player, launch live banter + real NPC-vs-NPC combat!"""
+        lawful_ids = {"rowan", "vanguard", "sera", "garrick", "elara", "finn"}
+        outlaw_ids = {"garrett", "riven", "vexia", "kaelen", "corvus", "duskshot", "malrec"}
+        roaming = [a for a in self.active_roaming.values() if a.is_fake_player and not a.trial_id]
+        for a in roaming:
+            if a.npc_id not in lawful_ids:
+                continue
+            for b in roaming:
+                if b.npc_id not in outlaw_ids or a.dimension != b.dimension:
+                    continue
+                pair_key = (a.npc_id, b.npc_id)
+                if pair_key in self._active_skirmish_pairs:
+                    continue
+                if self._dist((a.x, a.y, a.z), (b.x, b.y, b.z)) > 24.0:
+                    continue
+                near_p, near_d = self._nearest_player_in_dim((a.x, a.y, a.z), a.dimension)
+                if not near_p or near_d > 38.0:
+                    continue
+                self.last_skirmish_at = now
+                self._active_skirmish_pairs.add(pair_key)
+                ca, cb = self.roaming_cfgs[a.npc_id], self.roaming_cfgs[b.npc_id]
+                await self.rcon.npc_say(
+                    near_p, ca["display_name"], ca["title"], ca["chat_color"],
+                    f"Halt, {cb['display_name']}! Your Iron Syndicate brigands have preyed on Valoria's roads long enough!",
+                    ca["icon"], origin=a.mc_name, radius=36, bubble_host=a.mc_name, bubble_ticks=100,
+                )
+                await asyncio.sleep(1.5)
+                await self.rcon.npc_say(
+                    near_p, cb["display_name"], cb["title"], cb["chat_color"],
+                    f"Ha! Another lapdog of the Crown? Let's see how your steel holds, {ca['display_name']}!",
+                    cb["icon"], origin=b.mc_name, radius=36, bubble_host=b.mc_name, bubble_ticks=100,
+                )
+                await self.rcon.command(f"humanai duel {a.mc_name} {b.mc_name}")
+                await self.rcon.system_notice_near(
+                    near_p, 42,
+                    f"⚔ FACTION SKIRMISH! {ca['display_name']} is clashing with {cb['display_name']} nearby!",
+                    "yellow",
+                )
+                log.info("Triggered live Faction Skirmish: %s vs %s near %s", a.mc_name, b.mc_name, near_p)
+                return
+
     async def _maybe_trigger_world_event(self, now: float) -> None:
-        """Periodically spawn a live Overworld World Event (Merchant Ambush Rescue) to make Valoria feel alive!"""
+        """Periodically spawn 1 of 3 rotating Overworld World Events (Merchant Ambush, Grand Caravan, Crimson Hunt)!"""
         if self.active_world_event and (now - self.active_world_event.started_at) >= 600.0:
             self.active_world_event = None
         if self.active_world_event or self.active_trials:
             return
         if (now - self.first_player_seen_at) < 600.0:
             return
-        if (now - self.last_world_event_at) < 1680.0:  # ~28 minutes between World Events
+        if (now - self.last_world_event_at) < 1500.0:  # ~25 minutes between World Events
             return
 
         ow_players = [
@@ -4052,10 +4216,113 @@ class WorldDirector:
         if not ow_players:
             return
         target_p, (px, py, pz, dim) = random.choice(ow_players)
+        daytime = await self._query_daytime()
+        is_night = 12500 <= daytime <= 23200
+        gear = await inspect_player_gear(self.rcon, target_p)
+
+        # Nighttime World Event: CRIMSON HUNT (2-NPC nocturnal Syndicate Pack with Double Bounty!)
+        if is_night:
+            night_pool = [
+                nid for nid in ("vexia", "kaelen", "corvus", "duskshot", "riven")
+                if nid in self.roaming_cfgs and nid not in self.active_roaming
+            ]
+            if len(night_pool) >= 2:
+                self.last_world_event_at = now
+                chosen = random.sample(night_pool, 2)
+                squad_id = f"crimson_{int(now)}"
+                spawned_ids: set[str] = set()
+                ex, ey, ez = px, py, pz
+                for nid in chosen:
+                    act = await self._spawn_adaptive_fake_player(
+                        player=target_p,
+                        cfg=self.roaming_cfgs[nid],
+                        dim=dim,
+                        anchor=(px, py, pz),
+                        min_d=24,
+                        max_d=38,
+                        gear=gear,
+                        forced_stance="warning",
+                        squad_id=squad_id,
+                    )
+                    if act:
+                        spawned_ids.add(nid)
+                        ex, ey, ez = act.x, act.y, act.z
+                if spawned_ids:
+                    self.active_world_event = ActiveWorldEvent(
+                        event_id=squad_id,
+                        kind="crimson_hunt",
+                        player=target_p,
+                        merchant_id="",
+                        ambusher_ids=spawned_ids,
+                        started_at=now,
+                        x=ex, y=ey, z=ez,
+                    )
+                    compass = compass_direction(ex - px, ez - pz)
+                    dist_m = int(math.hypot(ex - px, ez - pz))
+                    names = [self.roaming_cfgs[n]["display_name"] for n in spawned_ids]
+                    await self.rcon.command(
+                        f"execute at {sanitize_player(target_p)} run playsound minecraft:event.raid.horn master @a[distance=..64] ~ ~ ~ 0.8 0.85"
+                    )
+                    await self.rcon.system_notice_near(
+                        target_p,
+                        64,
+                        f"🩸 WORLD EVENT — CRIMSON HUNT! {' & '.join(names)} prowl to the {compass} (~{dist_m}m)! "
+                        f"Shatter their night raid for DOUBLE BOUNTY (2 Diamonds + 8 Emeralds + 20 Valoria Knights Rep)!",
+                        "red",
+                    )
+                    log.info("Started World Event 'crimson_hunt' (%s) near %s", spawned_ids, target_p)
+                    return
+
+        # Daytime World Event A (50%): GRAND VALORIA CARAVAN (2 Merchants + Escort Knight!)
         merch_pool = [
-            mid for mid in ("lyra", "freya", "barnaby", "cedric", "aldric")
+            mid for mid in ("lyra", "freya", "barnaby", "cedric", "aldric", "vesper")
             if mid in self.role_cfgs and mid not in self.active_roles
         ]
+        if not is_night and len(merch_pool) >= 2 and random.random() < 0.50:
+            self.last_world_event_at = now
+            pair_m = random.sample(merch_pool, 2)
+            ok1 = await self.spawn_single_role_npc_near(target_p, pair_m[0], permanent=False)
+            if ok1 and pair_m[0] in self.active_roles:
+                m1 = self.active_roles[pair_m[0]]
+                await self.spawn_single_role_npc_near(target_p, pair_m[1], permanent=False)
+                # Spawn a friendly Knight Escort alongside the Grand Caravan if available
+                if "rowan" in self.roaming_cfgs and "rowan" not in self.active_roaming:
+                    await self._spawn_adaptive_fake_player(
+                        player=target_p,
+                        cfg=self.roaming_cfgs["rowan"],
+                        dim=dim,
+                        anchor=(m1.x, m1.y, m1.z),
+                        min_d=4,
+                        max_d=8,
+                        gear=gear,
+                        forced_stance="patrol",
+                    )
+                self.active_world_event = ActiveWorldEvent(
+                    event_id=f"caravan_{int(now)}",
+                    kind="grand_caravan",
+                    player=target_p,
+                    merchant_id=pair_m[0],
+                    ambusher_ids=set(),
+                    started_at=now,
+                    x=m1.x, y=m1.y, z=m1.z,
+                )
+                compass = compass_direction(m1.x - px, m1.z - pz)
+                dist_m = int(math.hypot(m1.x - px, m1.z - pz))
+                n1 = self.role_cfgs[pair_m[0]]["display_name"]
+                n2 = self.role_cfgs[pair_m[1]]["display_name"]
+                await self.rcon.command(
+                    f"execute at {sanitize_player(target_p)} run playsound minecraft:block.bell.use master @a[distance=..64] ~ ~ ~ 0.8 1.0"
+                )
+                await self.rcon.system_notice_near(
+                    target_p,
+                    64,
+                    f"✦ WORLD EVENT — GRAND CARAVAN! {n1} & {n2} have set up market stalls to the {compass} (~{dist_m}m) under Knight escort!",
+                    "aqua",
+                )
+                log.info("Started World Event 'grand_caravan' (%s) near %s", pair_m, target_p)
+                return
+
+        # Daytime/Default World Event B: MERCHANT AMBUSH RESCUE
         bandit_pool = [
             bid for bid in ("garrett", "riven")
             if bid in self.roaming_cfgs and bid not in self.active_roaming
@@ -4070,9 +4337,8 @@ class WorldDirector:
             return
         m_act = self.active_roles[merch_id]
         m_cfg = self.role_cfgs[merch_id]
-        gear = await inspect_player_gear(self.rcon, target_p)
 
-        spawned_ids: set[str] = set()
+        spawned_ids_amb: set[str] = set()
         for bid in bandit_pool[:2]:
             b_cfg = self.roaming_cfgs[bid]
             act = await self._spawn_adaptive_fake_player(
@@ -4086,9 +4352,9 @@ class WorldDirector:
                 forced_stance="warning",
             )
             if act:
-                spawned_ids.add(bid)
+                spawned_ids_amb.add(bid)
 
-        if not spawned_ids:
+        if not spawned_ids_amb:
             return
 
         self.active_world_event = ActiveWorldEvent(
@@ -4096,7 +4362,7 @@ class WorldDirector:
             kind="merchant_ambush",
             player=target_p,
             merchant_id=merch_id,
-            ambusher_ids=spawned_ids,
+            ambusher_ids=spawned_ids_amb,
             started_at=now,
             x=m_act.x,
             y=m_act.y,
@@ -4114,7 +4380,7 @@ class WorldDirector:
             f"Defeat the bandits to earn +15 Guild Rep & a Special Deal!",
             "gold",
         )
-        log.info("Started World Event 'merchant_ambush' (%s + %s) near %s", merch_id, spawned_ids, target_p)
+        log.info("Started World Event 'merchant_ambush' (%s + %s) near %s", merch_id, spawned_ids_amb, target_p)
 
     async def _sync_real_player_sleep_percentage(self) -> None:
         """Dynamically tune MC 26.4.1 `players_sleeping_percentage` so sleeping to skip night

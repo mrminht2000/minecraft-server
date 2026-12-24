@@ -8,8 +8,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.golem.IronGolem;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
@@ -100,6 +103,8 @@ public final class HumanAiController {
         if (state.fireChargeCooldownTicks > 0) state.fireChargeCooldownTicks--;
         if (state.companionHealCooldownTicks > 0) state.companionHealCooldownTicks--;
         if (state.companionBuffCooldownTicks > 0) state.companionBuffCooldownTicks--;
+        if (state.milkCooldownTicks > 0) state.milkCooldownTicks--;
+        if (state.voidSaveCooldownTicks > 0) state.voidSaveCooldownTicks--;
         if (state.emoteTicks > 0) {
             state.emoteTicks--;
             if (state.emoteTicks == 0) {
@@ -158,6 +163,47 @@ public final class HumanAiController {
                     bot.resetFallDistance();
                     state.waterCooldownTicks = 120;
                 }
+            }
+        }
+
+        // v3.7 Anti-Magic Milk Cleanse Reflex (drinks finite Milk Bucket if afflicted by Poison/Wither/Slowness/Weakness!)
+        if (state.milkCooldownTicks == 0 && !bot.isUsingItem()) {
+            boolean debuffed = (bot.hasEffect(MobEffects.POISON) && bot.getEffect(MobEffects.POISON).getDuration() >= 30)
+                    || (bot.hasEffect(MobEffects.WITHER) && bot.getEffect(MobEffects.WITHER).getDuration() >= 25)
+                    || (bot.hasEffect(MobEffects.SLOWNESS) && bot.getEffect(MobEffects.SLOWNESS).getDuration() >= 40)
+                    || (bot.hasEffect(MobEffects.WEAKNESS) && bot.getEffect(MobEffects.WEAKNESS).getDuration() >= 40);
+            if (debuffed) {
+                int milkSlot = findHotbarItem(bot, Items.MILK_BUCKET);
+                if (milkSlot >= 0) {
+                    bot.getInventory().setItem(milkSlot, new ItemStack(Items.BUCKET));
+                    bot.removeAllEffects();
+                    bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+                    bot.level().sendParticles(ParticleTypes.HAPPY_VILLAGER, bot.getX(), bot.getY() + 1.2, bot.getZ(), 10, 0.4, 0.5, 0.4, 0.05);
+                    state.milkCooldownTicks = 400; // 20s cooldown
+                    HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] PVP_SKILL {} MILK_CLEANSE", state.botName);
+                }
+            }
+        }
+
+        // v3.7 Anti-Void Guard in The End (never dies cheaply to fishing-rod / wind-charge knocks into the Void!)
+        if (state.voidSaveCooldownTicks == 0
+                && bot.level().dimension().equals(net.minecraft.world.level.Level.END)
+                && bot.getY() < 48.0
+                && bot.getDeltaMovement().y < -0.40) {
+            Vec3 safeHome = HumanPathfinder.findSafeStandNear(bot.level(), state.homePos, state.homePos, 8.0);
+            if (safeHome != null && safeHome.y >= 50.0) {
+                int pearlSlot = findHotbarItem(bot, Items.ENDER_PEARL);
+                if (pearlSlot >= 0) {
+                    bot.getInventory().getItem(pearlSlot).shrink(1);
+                }
+                bot.level().sendParticles(ParticleTypes.PORTAL, bot.getX(), bot.getY() + 1.0, bot.getZ(), 24, 0.5, 0.8, 0.5, 0.15);
+                bot.setDeltaMovement(Vec3.ZERO);
+                bot.resetFallDistance();
+                bot.teleportTo(safeHome.x, safeHome.y, safeHome.z);
+                bot.level().sendParticles(ParticleTypes.REVERSE_PORTAL, safeHome.x, safeHome.y + 1.0, safeHome.z, 24, 0.5, 0.8, 0.5, 0.12);
+                state.voidSaveCooldownTicks = 240; // 12s cooldown
+                HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] PVP_SKILL {} VOID_BLINK_SAVE", state.botName);
+                return;
             }
         }
 
@@ -353,6 +399,33 @@ public final class HumanAiController {
             if (d < bestScore) {
                 bestScore = d;
                 best = m;
+            }
+        }
+        // v3.7 Anti-Swarm: Also actively detect hostile tamed Wolves & Iron Golems attacking this NPC (or owner)!
+        List<Wolf> hostileWolves = bot.level().getEntitiesOfClass(
+                Wolf.class,
+                bot.getBoundingBox().inflate(Math.min(14.0, range)),
+                w -> w.isAlive() && !w.isRemoved()
+                        && (bot.equals(w.getTarget()) || (owner != null && owner.equals(w.getTarget())))
+        );
+        for (Wolf w : hostileWolves) {
+            double d = bot.distanceTo(w) * 0.85;
+            if (d < bestScore) {
+                bestScore = d;
+                best = w;
+            }
+        }
+        List<IronGolem> hostileGolems = bot.level().getEntitiesOfClass(
+                IronGolem.class,
+                bot.getBoundingBox().inflate(Math.min(14.0, range)),
+                g -> g.isAlive() && !g.isRemoved()
+                        && (bot.equals(g.getTarget()) || (owner != null && owner.equals(g.getTarget())))
+        );
+        for (IronGolem g : hostileGolems) {
+            double d = bot.distanceTo(g) * 0.9;
+            if (d < bestScore) {
+                bestScore = d;
+                best = g;
             }
         }
         return best;

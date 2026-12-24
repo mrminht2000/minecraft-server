@@ -130,6 +130,10 @@ public final class HumanAiState {
     public int companionBuffCooldownTicks;
     public boolean duelMode;
 
+    // v3.7 Anti-Magic Milk Cleanse & End Anti-Void Guard
+    public int milkCooldownTicks;
+    public int voidSaveCooldownTicks;
+
     public HumanAiState(String botName, CombatStyle style, Stance stance, Vec3 homePos, float initialYaw, float initialPitch) {
         this.key = botName.toLowerCase(Locale.ROOT);
         this.botName = botName;

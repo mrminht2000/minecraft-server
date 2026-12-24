@@ -117,6 +117,11 @@ class AsyncRconClient:
         payload = json.dumps(components, ensure_ascii=False)
         await self.command(f"tellraw {target} {payload}")
 
+    async def action_bar(self, target: str, text: str, color: str = "gold") -> None:
+        """Send a sleek non-intrusive Action Bar message to a player."""
+        payload = json.dumps({"text": text[:160], "color": color}, ensure_ascii=False)
+        await self.command(f"title {target} actionbar {payload}")
+
     async def npc_say(
         self,
         target: str,

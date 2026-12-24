@@ -25,6 +25,6 @@ public final class HumanAiMod implements DedicatedServerModInitializer {
         ServerLivingEntityEvents.ALLOW_DEATH.register(MANAGER::onAllowDeath);
         UseEntityCallback.EVENT.register(MANAGER::onUseEntity);
 
-        HumanAiManager.LOGGER.info("MC1 Human AI 3.6.0 initialized (MC 26.4.1 Mace Smash + Kinetic Spear + Multishot Crossbow + Squad Peel + Arena Duel)");
+        HumanAiManager.LOGGER.info("MC1 Human AI 3.7.0 initialized (MC 26.4.1 PvP + Mounts + Anti-Magic/Anti-Void/Anti-Swarm + Living World)");
     }
 }
