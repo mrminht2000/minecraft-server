@@ -231,11 +231,29 @@ class WorldDirector:
         self._trade_lock = asyncio.Lock()
         self._builder_lock = asyncio.Lock()
         self._trial_lock = asyncio.Lock()
+        self._reflection_task: asyncio.Task[Any] | None = None
         self._stop = asyncio.Event()
 
     def _load_yaml(self, filename: str) -> dict[str, Any]:
         path = self.settings.personas_dir / filename
         return yaml.safe_load(path.read_text(encoding="utf-8"))
+
+    def _kick_reflection(self) -> None:
+        """Schedule at most one non-blocking reflection job at a time with a 120s hard timeout."""
+        if not self.brain.is_ready:
+            return
+        if self._reflection_task is not None and not self._reflection_task.done():
+            return
+
+        async def _run() -> None:
+            try:
+                await asyncio.wait_for(drain_one_reflection(self.memory, self.brain), timeout=120.0)
+            except asyncio.TimeoutError:
+                log.warning("Background reflection job exceeded 120s timeout.")
+            except Exception as exc:  # noqa: BLE001
+                log.warning("Background reflection job error: %s", exc)
+
+        self._reflection_task = asyncio.create_task(_run())
 
     def stop(self) -> None:
         self._stop.set()
@@ -806,8 +824,7 @@ class WorldDirector:
                             "yellow",
                         )
                     # Trigger non-blocking Core LLM Strategic Reasoning right away if ANY provider (1->4) is online!
-                    if self.brain.is_ready:
-                        asyncio.create_task(drain_one_reflection(self.memory, self.brain))
+                    self._kick_reflection()
             except Exception as exc:  # noqa: BLE001
                 log.debug("match_report parse error: %s", exc)
             return
@@ -1747,8 +1764,7 @@ class WorldDirector:
 
         if needs_consolidation:
             await self.memory.enqueue_reflection(npc_id, npc_name, player, {"trigger": "dialogue"}, job_type="memory")
-            if self.brain.is_ready:
-                asyncio.create_task(drain_one_reflection(self.memory, self.brain))
+            self._kick_reflection()
         return eff_trust, eff_rep
 
     async def _talk_to_god(self, player: str, message: str) -> None:
@@ -4707,9 +4723,9 @@ class WorldDirector:
                 if (now - self.last_banter_at) >= 180.0 and len(self.active_roles) >= 2:
                     await self._maybe_ambient_npc_banter(now)
 
-                # 5. Deferred low-priority LLM Strategic Reflection drain (every ~30s when GPU is free)
-                if tick_counter % 10 == 0 and self.brain.is_ready:
-                    await drain_one_reflection(self.memory, self.brain)
+                # 5. Deferred low-priority LLM Strategic Reflection drain (non-blocking background task!)
+                if tick_counter % 10 == 0:
+                    self._kick_reflection()
 
             except Exception as exc:  # noqa: BLE001
                 log.warning("World Director tick error: %s", exc)

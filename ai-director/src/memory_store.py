@@ -1132,13 +1132,16 @@ class MemoryStore:
 
     async def mark_reflection_done(self, job_id: int) -> None:
         assert self._db is not None
-        async with self._db.execute("SELECT npc_id, player FROM reflection_queue WHERE id = ?", (job_id,)) as cur:
+        async with self._db.execute(
+            "SELECT npc_id, player, job_type FROM reflection_queue WHERE id = ?", (job_id,)
+        ) as cur:
             row = await cur.fetchone()
         if row:
-            # Mark this job AND any older stale pending jobs for the same (npc_id, player) as done
+            # Mark this job AND older pending jobs of the SAME (npc_id, player, job_type) as done
             await self._db.execute(
-                "UPDATE reflection_queue SET status = 'done' WHERE npc_id = ? AND player = ? AND id <= ? AND status = 'pending'",
-                (row["npc_id"], row["player"], job_id),
+                "UPDATE reflection_queue SET status = 'done' "
+                "WHERE npc_id = ? AND player = ? AND job_type = ? AND id <= ? AND status = 'pending'",
+                (row["npc_id"], row["player"], row["job_type"], job_id),
             )
         else:
             await self._db.execute("UPDATE reflection_queue SET status = 'done' WHERE id = ?", (job_id,))
