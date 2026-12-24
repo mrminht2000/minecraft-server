@@ -249,8 +249,12 @@ class WorldDirector:
         self.active_trials: dict[str, ActiveAscensionTrial] = {}
         self.active_world_event: ActiveWorldEvent | None = None
         self.last_world_event_at: float = 0.0
-        self.last_roaming_spawn: float = 0.0
-        self.last_special_spawn: float = 0.0
+        self.roaming_spawn_times: dict[str, float] = {}
+        self.special_spawn_times: dict[str, float] = {}
+        self.player_last_seen_at: dict[str, float] = {}
+        self.player_last_spawn_was_nemesis: dict[str, bool] = {}
+        self._last_global_roaming_spawn_at: float = 0.0
+        self._last_global_special_spawn_at: float = 0.0
         self.first_player_seen_at: float = 0.0
         self.priority_special_queue: list[str] = []
         self.role_retaliation_cd: dict[str, float] = {}
@@ -297,6 +301,145 @@ class WorldDirector:
     def _record_reply_latency(self, received_at: float | None) -> None:
         if received_at is not None:
             self._reply_latencies_ms.append(max(0.0, (time.monotonic() - received_at) * 1000.0))
+
+    @property
+    def last_roaming_spawn(self) -> float:
+        return self._last_global_roaming_spawn_at
+
+    @last_roaming_spawn.setter
+    def last_roaming_spawn(self, val: float) -> None:
+        self._last_global_roaming_spawn_at = float(val)
+
+    @property
+    def last_special_spawn(self) -> float:
+        return self._last_global_special_spawn_at
+
+    @last_special_spawn.setter
+    def last_special_spawn(self, val: float) -> None:
+        self._last_global_special_spawn_at = float(val)
+
+    def _cluster_members_for(self, player: str) -> list[str]:
+        if not player:
+            return []
+        for grp in cluster_players(self.player_positions, radius=96.0):
+            if any(m.lower() == player.lower() for m in grp):
+                return grp
+        return [player]
+
+    @staticmethod
+    def _group_recent_clock(members: list[str], clock_map: dict[str, float]) -> float:
+        return max((clock_map.get(m.lower(), 0.0) for m in members), default=0.0)
+
+    def _mark_roaming_spawn_clock(
+        self,
+        player: str,
+        ts: float,
+        *,
+        set_global: bool = True,
+        was_nemesis: bool | None = None,
+    ) -> None:
+        if set_global:
+            self._last_global_roaming_spawn_at = ts
+        if not player or player.lower() in {"unknown", "mob", "env", "system"}:
+            return
+        for member in self._cluster_members_for(player):
+            mk = member.lower()
+            self.roaming_spawn_times[mk] = ts
+            self.player_last_seen_at[mk] = ts
+            if was_nemesis is not None:
+                self.player_last_spawn_was_nemesis[mk] = was_nemesis
+
+    def _mark_special_spawn_clock(self, player: str, ts: float, *, set_global: bool = True) -> None:
+        if set_global:
+            self._last_global_special_spawn_at = ts
+        if not player or player.lower() in {"unknown", "mob", "env", "system"}:
+            return
+        for member in self._cluster_members_for(player):
+            mk = member.lower()
+            self.special_spawn_times[mk] = ts
+            self.player_last_seen_at[mk] = ts
+
+    def _prune_offline_spawn_clocks(self, now: float) -> None:
+        online_low = {p.lower() for p in self.online_players}
+        for pk in online_low:
+            self.player_last_seen_at[pk] = now
+        stale_keys = {
+            k for k, seen in self.player_last_seen_at.items()
+            if k not in online_low and (now - seen) > 86400.0
+        }
+        for k in stale_keys:
+            self.player_last_seen_at.pop(k, None)
+            self.roaming_spawn_times.pop(k, None)
+            self.special_spawn_times.pop(k, None)
+            self.player_last_spawn_was_nemesis.pop(k, None)
+
+    async def _persist_spawn_clocks(self, now: float | None = None) -> None:
+        ts = time.time() if now is None else now
+        self._prune_offline_spawn_clocks(ts)
+        await self.memory.set_kv(
+            "spawn_clocks",
+            {
+                "roaming": self.roaming_spawn_times,
+                "special": self.special_spawn_times,
+                "last_seen": self.player_last_seen_at,
+                "last_nemesis": self.player_last_spawn_was_nemesis,
+                "global_roaming": self._last_global_roaming_spawn_at,
+                "global_special": self._last_global_special_spawn_at,
+            },
+        )
+
+    async def _load_and_prune_spawn_clocks(self, now: float | None = None) -> None:
+        ts = time.time() if now is None else now
+        raw = await self.memory.get_kv("spawn_clocks")
+        if isinstance(raw, dict):
+            self.roaming_spawn_times = {str(k).lower(): float(v) for k, v in (raw.get("roaming") or {}).items()}
+            self.special_spawn_times = {str(k).lower(): float(v) for k, v in (raw.get("special") or {}).items()}
+            self.player_last_seen_at = {str(k).lower(): float(v) for k, v in (raw.get("last_seen") or {}).items()}
+            self.player_last_spawn_was_nemesis = {
+                str(k).lower(): bool(v) for k, v in (raw.get("last_nemesis") or {}).items()
+            }
+            self._last_global_roaming_spawn_at = float(raw.get("global_roaming") or 0.0)
+            self._last_global_special_spawn_at = float(raw.get("global_special") or 0.0)
+        self._prune_offline_spawn_clocks(ts)
+
+    async def _select_due_roaming_group(
+        self,
+        now: float,
+        eligible_players: list[str],
+    ) -> tuple[list[str], str, float] | None:
+        """Select the longest-overdue eligible cluster while enforcing a 60s global spawn gap."""
+        if not eligible_players:
+            return None
+        if self._last_global_roaming_spawn_at > 0.0 and (now - self._last_global_roaming_spawn_at) < 60.0:
+            return None
+        pos_subset = {p: self.player_positions[p] for p in eligible_players if p in self.player_positions}
+        if not pos_subset:
+            return None
+        bandit_ids_all = {nid for nid, c in self.roaming_cfgs.items() if c.get("is_bandit", True)}
+        base_interval = float(self.settings.roaming_spawn_interval_sec)
+
+        best: tuple[float, list[str], str, float] | None = None
+        for group in cluster_players(pos_subset, radius=96.0):
+            last_ts = self._group_recent_clock(group, self.roaming_spawn_times)
+            chosen_p = random.choice(group)
+            eff_interval = base_interval
+            g_map = await self.memory.get_player_pvp_grudges(chosen_p, bandit_ids_all)
+            max_g = max((int(v.get("grudge_score", 0)) for v in g_map.values()), default=0)
+            avg_t = (sum(int(v.get("trust_score", 0)) for v in g_map.values()) / len(g_map)) if g_map else 0.0
+            if max_g >= 65:
+                eff_interval = max(480.0, base_interval * 0.65)
+            elif max_g >= 35:
+                eff_interval = max(540.0, base_interval * 0.78)
+            elif max_g <= 10 and avg_t >= 12.0:
+                eff_interval = base_interval * 1.45
+            if last_ts > 0.0 and (now - last_ts) < eff_interval:
+                continue
+            overdue = (now - eff_interval) if last_ts <= 0.0 else ((now - last_ts) - eff_interval)
+            if best is None or overdue > best[0]:
+                best = (overdue, group, chosen_p, eff_interval)
+        if best is None:
+            return None
+        return best[1], best[2], best[3]
 
     def _maybe_emit_metrics(self, now: float) -> dict[str, Any] | None:
         """Emit one privacy-safe `METRICS {json}` line every 5 minutes when real players are online."""
@@ -552,6 +695,7 @@ class WorldDirector:
                 saved_timers_soft = await self.memory.get_kv("npc_last_spawned_at", {})
                 if isinstance(saved_timers_soft, dict):
                     self.npc_last_spawned_at = {str(k): float(v) for k, v in saved_timers_soft.items()}
+                await self._load_and_prune_spawn_clocks()
                 for p_live in live_real:
                     await self._sync_player_traitor_tag(p_live, force=True)
                 log.info(
@@ -578,6 +722,7 @@ class WorldDirector:
             saved_timers = await self.memory.get_kv("npc_last_spawned_at")
             if isinstance(saved_timers, dict):
                 self.npc_last_spawned_at = {str(k): float(v) for k, v in saved_timers.items()}
+            await self._load_and_prune_spawn_clocks()
             for p_live in live_real:
                 await self._sync_player_traitor_tag(p_live, force=True)
             log.info("Startup cleanup completed (no orphaned NPC entities or Fake Players).")
@@ -953,7 +1098,8 @@ class WorldDirector:
             if active:
                 cfg = self.roaming_cfgs[active.npc_id]
                 self.active_roaming.pop(active.npc_id, None)
-                self.last_roaming_spawn = time.time()
+                self._mark_roaming_spawn_clock(target_p, time.time(), set_global=True)
+                await self._persist_spawn_clocks()
                 await self.rcon.npc_say(
                     target_p or "@a",
                     active.display_name,
@@ -985,9 +1131,10 @@ class WorldDirector:
                     except ValueError:
                         pass
                 self.active_roaming.pop(active.npc_id, None)
-                # Give players a full peaceful breather before the next Roaming NPC spawns!
-                self.last_roaming_spawn = time.time()
+                # Give players in this group a full peaceful breather before the next Roaming NPC spawns!
                 killer = ev.player if (ev.player and ev.player not in {"unknown", "mob", "env"}) else None
+                self._mark_roaming_spawn_clock(ev.player, time.time(), set_global=True)
+                await self._persist_spawn_clocks()
                 if loot_mode == "NONE":
                     log.info("Roaming NPC %s died without majority player damage (MODE=NONE -> no loot).", bot_name)
                     if active.npc_id in {"kaelen", "ignis", "malrec"}:
@@ -1044,7 +1191,8 @@ class WorldDirector:
                     self.afk_death_locks[v_key] = (v_pos[0], v_pos[1], v_pos[2])
                 else:
                     self.afk_death_locks[v_key] = (0.0, 0.0, 0.0)
-                self.last_roaming_spawn = now_ts
+                self._mark_roaming_spawn_clock(victim, now_ts, set_global=True)
+                await self._persist_spawn_clocks(now_ts)
                 active = self._find_active_roaming_by_bot(bot_name)
                 if active and cfg:
                     await self.rcon.npc_say(
@@ -1076,7 +1224,8 @@ class WorldDirector:
             if npc_id and cfg and victim and victim != "unknown":
                 self.post_death_grace_until[victim.lower()] = time.time() + 900.0  # 15m Post-Death Grace!
                 nem = await self.memory.promote_nemesis(npc_id, victim)
-                self.last_roaming_spawn = time.time()
+                self._mark_roaming_spawn_clock(victim, time.time(), set_global=True)
+                await self._persist_spawn_clocks()
                 await self.memory.log_world_event(
                     "nemesis_promoted",
                     f"{cfg['display_name']} slew {victim} and rose as '{nem['title_suffix']}' (Nemesis Rank {nem['rank']})!",
@@ -2356,8 +2505,10 @@ class WorldDirector:
             nem_ready = [c for c in ready if c["id"] in nem_ids]
             biome_ready = [c for c in ready if c.get("biomes") and self._biome_matches(biome_id, c["biomes"])]
 
-            # 1) Balanced Nemesis Gate (35%, NEVER two Nemeses back-to-back, and strictly respects personal 30m timer!)
-            if nem_ready and not self._last_spawn_was_nemesis and random.random() < 0.35:
+            # 1) Balanced Nemesis Gate (35%, NEVER two Nemeses back-to-back per group, and strictly respects personal 30m timer!)
+            group_members = self._cluster_members_for(player)
+            group_last_was_nem = any(self.player_last_spawn_was_nemesis.get(m.lower(), False) for m in group_members)
+            if nem_ready and not group_last_was_nem and random.random() < 0.35:
                 nem_ready.sort(key=lambda c: self.npc_last_spawned_at.get(c["id"], 0.0))
                 cfg = nem_ready[0]
             # 2) Biome-Native Showcase Roll (55% when exploring Ocean/Desert/Snow/Jungle/Swamp with ready native NPC!)
@@ -2366,7 +2517,7 @@ class WorldDirector:
                 cfg = biome_ready[0]
             # 3) Independent Fair Pool with Starvation Bonus (1.0x -> 2.4x so rarely-seen NPCs always rotate in!)
             else:
-                non_nem_ready = [c for c in ready if c["id"] not in nem_ids] if self._last_spawn_was_nemesis else ready
+                non_nem_ready = [c for c in ready if c["id"] not in nem_ids] if group_last_was_nem else ready
                 pool = non_nem_ready if non_nem_ready else ready
                 daytime = await self._query_daytime()
                 is_night = 12500 <= daytime <= 23200
@@ -2417,10 +2568,13 @@ class WorldDirector:
             ascension_tier=0,
         )
         if act:
+            is_nem_spawn = cfg["id"] in nem_ids
             self.npc_last_spawned_at[cfg["id"]] = now
-            self._last_spawn_was_nemesis = cfg["id"] in nem_ids
+            self._last_spawn_was_nemesis = is_nem_spawn
+            self._mark_roaming_spawn_clock(player, now, set_global=True, was_nemesis=is_nem_spawn)
             await self.memory.set_kv("npc_last_spawned_at", self.npc_last_spawned_at)
-            log.info("Fair-spawn selected '%s' in biome=%s (nemesis=%s)", cfg["id"], biome_id, self._last_spawn_was_nemesis)
+            await self._persist_spawn_clocks(now)
+            log.info("Fair-spawn selected '%s' in biome=%s (nemesis=%s)", cfg["id"], biome_id, is_nem_spawn)
         if act and forced_st == "hostile" and g_reasons:
             await self.rcon.npc_say(
                 player,
@@ -2631,7 +2785,8 @@ class WorldDirector:
             combat_state={"max_health": float(scaled_stats.get("max_health", hp))},
         )
         self.active_roaming[npc_id] = active
-        self.last_roaming_spawn = time.time()
+        self._mark_roaming_spawn_clock(player, time.time(), set_global=True)
+        await self._persist_spawn_clocks()
         log.info(
             "Spawned adaptive NPC '%s' (FakePlayer=%s, style=%s, %s, gearTier=%d, adapt=Lv.%d, nemesis=%d, squad=%s) at %.0f, %.0f, %.0f",
             display_full,
@@ -3826,7 +3981,8 @@ class WorldDirector:
             permanent=permanent,
             mc_name=mc_name,
         )
-        self.last_special_spawn = now
+        self._mark_special_spawn_clock(player, now, set_global=True)
+        await self._persist_spawn_clocks(now)
 
         arrival = cfg.get("arrival_line", f"{cfg['display_name']} has arrived nearby!")
         await self.rcon.npc_say(
@@ -3857,26 +4013,37 @@ class WorldDirector:
             return
 
         has_priority = any(nid not in self.active_roles for nid in self.priority_special_queue)
-        if self.last_special_spawn == 0.0:
-            if (now - self.first_player_seen_at) < self.settings.special_first_visit_delay_sec:
-                return
-        else:
-            min_gap = 180.0 if has_priority else float(self.settings.special_visit_interval_sec)
-            if (now - self.last_special_spawn) < min_gap:
-                return
+        if self._last_global_special_spawn_at > 0.0 and (now - self._last_global_special_spawn_at) < 60.0:
+            return
+        if (now - self.first_player_seen_at) < self.settings.special_first_visit_delay_sec and self._last_global_special_spawn_at == 0.0:
+            return
+        min_gap = 180.0 if has_priority else float(self.settings.special_visit_interval_sec)
+        pos_subset = {p: self.player_positions[p] for p, _ in eligible_players if p in self.player_positions}
+        due_special_groups: list[tuple[float, list[str]]] = []
+        for grp in cluster_players(pos_subset, radius=96.0):
+            last_sp = self._group_recent_clock(grp, self.special_spawn_times)
+            if last_sp > 0.0 and (now - last_sp) < min_gap:
+                continue
+            overdue = (now - min_gap) if last_sp <= 0.0 else ((now - last_sp) - min_gap)
+            due_special_groups.append((overdue, grp))
+        if not due_special_groups:
+            return
+        due_special_groups.sort(key=lambda item: item[0], reverse=True)
+        target_group = due_special_groups[0][1]
+        target_dims = [(p, self.player_positions[p][3]) for p in target_group]
 
-        # Prioritize End / Nether visitors when someone explores those dimensions!
-        end_players = [p for p, d in eligible_players if d == "minecraft:the_end"]
+        # Prioritize End / Nether visitors when someone in the due group explores those dimensions!
+        end_players = [p for p, d in target_dims if d == "minecraft:the_end"]
         if end_players and "xylar" in self.role_cfgs and "xylar" not in self.active_roles:
             await self.spawn_single_role_npc_near(random.choice(end_players), "xylar", permanent=False)
             return
 
-        nether_players = [p for p, d in eligible_players if d == "minecraft:the_nether"]
+        nether_players = [p for p, d in target_dims if d == "minecraft:the_nether"]
         if nether_players and "vesper" in self.role_cfgs and "vesper" not in self.active_roles:
             await self.spawn_single_role_npc_near(random.choice(nether_players), "vesper", permanent=False)
             return
 
-        overworld_players = [p for p, d in eligible_players if d == "minecraft:overworld"]
+        overworld_players = [p for p, d in target_dims if d == "minecraft:overworld"]
         if not overworld_players:
             return
 
@@ -5239,19 +5406,9 @@ class WorldDirector:
                         if not prot:
                             eligible_roam.append(cp)
                     if eligible_roam:
-                        chosen_p = random.choice(eligible_roam)
-                        eff_interval = float(self.settings.roaming_spawn_interval_sec)
-                        bandit_ids_all = {nid for nid, c in self.roaming_cfgs.items() if c.get("is_bandit", True)}
-                        g_map = await self.memory.get_player_pvp_grudges(chosen_p, bandit_ids_all)
-                        max_g = max((int(v.get("grudge_score", 0)) for v in g_map.values()), default=0)
-                        avg_t = (sum(int(v.get("trust_score", 0)) for v in g_map.values()) / len(g_map)) if g_map else 0.0
-                        if max_g >= 65:
-                            eff_interval = max(480.0, eff_interval * 0.65)  # Vendetta hunts faster (safely floored at 8 min!)
-                        elif max_g >= 35:
-                            eff_interval = max(540.0, eff_interval * 0.78)
-                        elif max_g <= 10 and avg_t >= 12.0:
-                            eff_interval = eff_interval * 1.45  # Friendly rapport = longer peaceful stretches!
-                        if (now - self.last_roaming_spawn) >= eff_interval:
+                        picked = await self._select_due_roaming_group(now, eligible_roam)
+                        if picked is not None:
+                            _grp, chosen_p, _eff_iv = picked
                             await self.spawn_roaming_near_player(chosen_p)
 
                 # 4B. Dynamic World Events (Merchant Ambush, Grand Caravan, Crimson Hunt) + Day/Night Routines!
