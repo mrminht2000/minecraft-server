@@ -5,13 +5,16 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from types import ModuleType
 from unittest.mock import patch
 
 from src.config import Settings
+from src.llm_brain import NpcDecision
 from src.rcon_client import is_readonly_command
+from tests.fakes import make_director
 
 
 def _load_f3_module() -> ModuleType:
@@ -133,6 +136,32 @@ class TestF3HarnessLogic(unittest.TestCase):
             self.assertTrue(any(c.startswith("player MoveTester spawn ") for c in window), f"Missing owner spawn before resume: {window}")
             self.assertTrue(any(c.startswith("player Bram spawn ") for c in window), f"Missing bot spawn before resume: {window}")
             self.assertIn("list", window)
+
+
+class TestVipAlreadyUnlocked(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp_dir = Path(self._tmp.name)
+
+    async def asyncTearDown(self) -> None:
+        self._tmp.cleanup()
+
+    async def test_unlock_vip_when_already_unlocked_does_not_report_locked(self) -> None:
+        director, mem, rcon, brain = await make_director(self.tmp_dir)
+        try:
+            await mem.set_kv("vip_barnaby:p01", True)
+            # Reputation is 0 (< 10), yet VIP is already unlocked!
+            for msg in ("open vip", "mở kho vip"):
+                rcon.log.clear()
+                brain.decision = NpcDecision("Checking...", "friendly", "unlock_vip_discount", {}, 0, "")
+                await director._talk_to_role_npc("P01", "barnaby", msg)
+                says = [c for c in rcon.log if "tellraw " in c]
+                self.assertTrue(says, f"Expected npc_say output for {msg!r}")
+                joined = " ".join(says).lower()
+                for forbidden in ("too low", "stays locked", "chưa đủ", "chưa thể mở"):
+                    self.assertNotIn(forbidden, joined, f"Unexpected locked speech for {msg!r}: {joined}")
+        finally:
+            await mem.close()
 
 
 if __name__ == "__main__":
