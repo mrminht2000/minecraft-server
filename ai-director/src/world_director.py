@@ -3052,13 +3052,8 @@ class WorldDirector:
             return False
 
         p = sanitize_player(player)
-        check = await self.rcon.command(f"clear {p} {toll_item} 0")
-        m = re.search(r"Found (\d+) matching", check)
-        have = int(m.group(1)) if m else 0
-        if have < toll_count:
+        if not await self.guardrails.take_item(p, toll_item, toll_count):
             return False
-
-        await self.rcon.command(f"clear {p} {toll_item} {toll_count}")
         syn_new = await self.memory.adjust_reputation(player, 4, faction="shadow_syndicate")
         rel_toll = await self.memory.get_relationship(active.npc_id, player)
         g_shift, _ = compute_grudge_shift(
@@ -3941,13 +3936,13 @@ class WorldDirector:
             else:
                 ops = int(m_ops.group(1))
                 fee, disc = await self._compute_builder_fee(p, ops, tier)
-                have = await self.guardrails._count_item(p, "minecraft:emerald")
-                if have < fee:
-                    speech = f"Leveling {ops} blocks ({tier.title()}) takes {fee} Emeralds (-{disc}% Guild discount), and you carry {have}."
+                ok_job, job_res = await self._charge_and_start_builder(
+                    p, fee, f"humanai builder start Bram {p} flatten {tier} none north"
+                )
+                if ok_job:
+                    note = f"-{fee}E (-{disc}%) • {job_res}"
                 else:
-                    await self.rcon.command(f"clear {p} minecraft:emerald {fee}")
-                    res = await self.rcon.command(f"humanai builder start Bram {p} flatten {tier} none north")
-                    note = f"-{fee}E (-{disc}%) • {res}"
+                    speech = f"Could not start leveling ({ops} blocks, {fee}E - {disc}%): {job_res}"
         elif tool == "start_blueprint":
             bp = re.sub(r"[^a-z0-9_-]", "", str(args.get("blueprint", "")).strip().lower())
             rot = str(args.get("rotation", "north")).strip().lower() or "north"
@@ -3962,14 +3957,14 @@ class WorldDirector:
                 else:
                     ops = int(m_ops.group(1))
                     fee, disc = await self._compute_builder_fee(p, ops, tier)
-                    have = await self.guardrails._count_item(p, "minecraft:emerald")
-                    if have < fee:
-                        mats = est.split("mats=", 1)[1] if "mats=" in (est or "") else ""
-                        speech = f"Building '{bp}' ({ops} blocks) costs {fee} Emeralds (-{disc}% discount; you have {have}). Materials: {mats}"
+                    ok_job, job_res = await self._charge_and_start_builder(
+                        p, fee, f"humanai builder start Bram {p} blueprint {tier} {bp} {rot}"
+                    )
+                    if ok_job:
+                        note = f"-{fee}E (-{disc}%) • {job_res}"
                     else:
-                        await self.rcon.command(f"clear {p} minecraft:emerald {fee}")
-                        res = await self.rcon.command(f"humanai builder start Bram {p} blueprint {tier} {bp} {rot}")
-                        note = f"-{fee}E (-{disc}%) • {res}"
+                        mats = est.split("mats=", 1)[1] if "mats=" in (est or "") else ""
+                        speech = f"Could not start '{bp}' ({ops} blocks, {fee}E -{disc}%): {job_res}" + (f" Materials: {mats}" if mats else "")
         elif tool == "start_move":
             if args.get("here", True):
                 await self.rcon.command(f"humanai builder marker {p} dest")
@@ -3980,18 +3975,15 @@ class WorldDirector:
             else:
                 ops = int(m_ops.group(1))
                 fee, disc = await self._compute_builder_fee(p, ops, tier)
-                have = await self.guardrails._count_item(p, "minecraft:emerald")
-                if have < fee:
-                    speech = f"Relocating {ops} block operations costs {fee} Emeralds (-{disc}% discount; you carry {have})."
+                ok_job, job_res = await self._charge_and_start_builder(
+                    p, fee, f"humanai builder start Bram {p} move {tier} none north"
+                )
+                if ok_job:
+                    note = f"-{fee}E (-{disc}%) • {job_res}"
+                elif job_res.startswith("ERR protected_container"):
+                    speech = f"Empty any chests or barrels inside that building first, {p}, so not a single coin is lost!"
                 else:
-                    res = await self.rcon.command(f"humanai builder start Bram {p} move {tier} none north")
-                    if res.startswith("ERR protected_container"):
-                        speech = f"Empty any chests or barrels inside that building first, {p}, so not a single coin is lost!"
-                    elif res.startswith("ERR"):
-                        speech = f"Couldn't start the move just yet ({res})."
-                    else:
-                        await self.rcon.command(f"clear {p} minecraft:emerald {fee}")
-                        note = f"-{fee}E (-{disc}%) • {res}"
+                    speech = f"Couldn't start the move ({fee}E -{disc}%): {job_res}"
 
         full_speech = f"{speech} ({note})" if note else speech
         await self.rcon.npc_say(
@@ -4003,6 +3995,17 @@ class WorldDirector:
             "bram", b_cfg["display_name"], player, message, speech, decision.memory_note,
             importance=5, tags=["builder", tier], pinned=False, trust_delta=0,
         )
+
+    async def _charge_and_start_builder(self, player: str, fee: int, cmd: str) -> tuple[bool, str]:
+        """Atomically charge Emeralds before starting a builder job, refunding in full if start fails."""
+        p = sanitize_player(player)
+        if not await self.guardrails.take_item(p, "minecraft:emerald", fee):
+            return False, f"requires {fee} Emeralds."
+        res = await self.rcon.command(cmd)
+        if not (res or "").startswith("STARTED"):
+            await self.rcon.command(f"give {p} minecraft:emerald {fee}")
+            return False, f"{res or 'ERR failed'} (Emeralds refunded)"
+        return True, res
 
     async def _hire_companion(self, player: str, companion_id: str) -> tuple[bool, str]:
         cid = companion_id if companion_id in {"sera", "finn", "elara", "garrick"} else "sera"
@@ -4021,18 +4024,13 @@ class WorldDirector:
         p = sanitize_player(player)
         ranger_rep = await self.memory.get_reputation(player, "wild_rangers")
         cost = 8 if ranger_rep >= 15 else 12
-        check = await self.rcon.command(f"clear {p} minecraft:emerald 0")
-        m = re.search(r"Found (\d+) matching", check)
-        have = int(m.group(1)) if m else 0
-        if have < cost:
-            return False, f"hiring {cfg['display_name']} costs {cost} Emeralds (you carry {have})."
-
         pos = await self.get_player_pos(p)
         if not pos:
             return False, "could not locate you."
         px, py, pz, dim = pos
         gear = await inspect_player_gear(self.rcon, p)
-        await self.rcon.command(f"clear {p} minecraft:emerald {cost}")
+        if not await self.guardrails.take_item(p, "minecraft:emerald", cost):
+            return False, f"hiring {cfg['display_name']} costs {cost} Emeralds."
 
         act = await self._spawn_adaptive_fake_player(
             player=p,
@@ -4060,26 +4058,8 @@ class WorldDirector:
         return True, f"Hired {cfg['display_name']} for 20m (-{cost} Emeralds) • Say '@{cid} guard' or 'follow' anytime!"
 
     async def _cleanse_curse(self, player: str) -> tuple[bool, str]:
-        p = sanitize_player(player)
-        check = await self.rcon.command(f"clear {p} minecraft:emerald 0")
-        m = re.search(r"Found (\d+) matching", check)
-        have = int(m.group(1)) if m else 0
-        if have < 8:
-            return False, f"Curse Cleansing requires 8 Emeralds (you carry {have})."
-        item_data = await self.rcon.command(f"data get entity {p} SelectedItem")
-        if "binding_curse" not in item_data and "vanishing_curse" not in item_data:
-            return False, "hold an item afflicted by Curse of Binding or Vanishing in your main hand first."
-        await self.rcon.command(f"clear {p} minecraft:emerald 8")
-        # Clear curses by summoning a quick clean grindstone-style particle & stripping curse enchant via item modify / effect
-        await self.rcon.command(
-            f"execute at {p} run particle minecraft:enchant ~ ~1.3 ~ 0.6 0.6 0.6 0.25 35 force"
-        )
-        await self.rcon.command(
-            f"execute at {p} run playsound minecraft:block.enchantment_table.use master @a[distance=..24] ~ ~ ~ 0.9 1.2"
-        )
-        await self.rcon.command(f"give {p} minecraft:experience_bottle 4")
-        await self.memory.adjust_reputation(player, 2)
-        return True, "Arcane rite complete (-8 Emeralds, +4 XP Bottles)"
+        # Temporarily disabled without charging Emeralds until native Java `humanai cleanse` (B10) is active!
+        return False, "My arcane cleansing altar is being reforged — no Emeralds were taken. Return once the rite is restored!"
 
     async def _offer_dynamic_quest(self, player: str, npc_id: str, npc_name: str) -> tuple[bool, str]:
         existing = await self.memory.get_active_quests(player, npc_id=npc_id)
@@ -4124,13 +4104,9 @@ class WorldDirector:
         q = quests[0]
         p = sanitize_player(player)
         if q["quest_type"] == "deliver_item":
-            check = await self.rcon.command(f"clear {p} {q['target']} 0")
-            m = re.search(r"Found (\d+) matching", check)
-            have = int(m.group(1)) if m else 0
             need = int(q["required_count"])
-            if have < need:
-                return False, f"Still need {need - have} more {q['target'].split(':')[-1].replace('_', ' ')}!"
-            await self.rcon.command(f"clear {p} {q['target']} {need}")
+            if not await self.guardrails.take_item(p, q["target"], need):
+                return False, f"You need {need} {q['target'].split(':')[-1].replace('_', ' ')} in your inventory!"
         elif q["quest_type"] == "slay_bandit":
             if int(q["progress"]) < int(q["required_count"]):
                 return False, "Vanquish a roaming brigand first, then return to claim your reward!"
@@ -4225,13 +4201,8 @@ class WorldDirector:
             need = base_need  # Mythic items keep strict base price unless Special Deal rolled
         else:
             need = max(1, min(64, int(round(base_need * price_mult))))
-        check = await self.rcon.command(f"clear {p} {chosen['buy_item']} 0")
-        m = re.search(r"Found (\d+) matching", check)
-        have = int(m.group(1)) if m else 0
-        if have < need:
-            return False, f"you need {need} {chosen['buy_item'].split(':')[-1].replace('_', ' ')}(s){(' [' + price_note + ']') if (price_note and not using_deal and not is_mythic_req) else ''}, but carry only {have}."
-
-        await self.rcon.command(f"clear {p} {chosen['buy_item']} {need}")
+        if not await self.guardrails.take_item(p, chosen["buy_item"], need):
+            return False, f"you need {need} {chosen['buy_item'].split(':')[-1].replace('_', ' ')}(s){(' [' + price_note + ']') if (price_note and not using_deal and not is_mythic_req) else ''}."
         await self.rcon.command(f"give {p} {chosen['sell_item']} {int(chosen['sell_count'])}")
         eff_t, eff_r, fac_t = scale_trust_and_rep(npc_id, 2 if is_mythic_req else 1, 1)
         await self.memory.touch_relationship(npc_id, player, trust_delta=eff_t)

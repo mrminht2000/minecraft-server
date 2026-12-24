@@ -121,6 +121,20 @@ class GuardedActionExecutor:
         m = re.search(r"Found (\d+) matching", resp or "")
         return int(m.group(1)) if m else 0
 
+    async def take_item(self, player: str, item: str, n: int) -> bool:
+        """Remove exactly n items, or nothing. The reply of `clear` is the source of truth."""
+        if n <= 0:
+            return True
+        p = sanitize_player(player)
+        resp = await self.rcon.command(f"clear {p} {item} {n}")
+        m = re.search(r"Removed (\d+)", resp or "")
+        got = int(m.group(1)) if m else 0
+        if got >= n:
+            return True
+        if got > 0:
+            await self.rcon.command(f"give {p} {item} {got}")
+        return False
+
     async def _check_not_in_combat(self, player: str, window_sec: int = 15) -> tuple[bool, int]:
         resp = await self.rcon.command(f"humanai combatcheck {player} {window_sec}")
         m = re.search(r"COMBAT\s+(true|false)\s+(\d+)", resp or "")
@@ -174,19 +188,16 @@ class GuardedActionExecutor:
         if not ok_t:
             return False, f"You are in combat ({rem_t}s remaining) — Astral Tether cancelled."
 
-        # Deduct cost: (8 Emeralds OR 12 Gold Ingots) + 2 Ender Pearls from requester
-        pearls = await self._count_item(req_p, "minecraft:ender_pearl")
-        emeralds = await self._count_item(req_p, "minecraft:emerald")
-        gold = await self._count_item(req_p, "minecraft:gold_ingot")
-        if pearls < 2 or (emeralds < 8 and gold < 12):
+        # Deduct cost atomically: 2 Ender Pearls + (8 Emeralds OR 12 Gold Ingots)
+        if not await self.take_item(req_p, "minecraft:ender_pearl", 2):
             return False, f"{req_p} lacks the offering (requires 2 Ender Pearls + 8 Emeralds or 12 Gold Ingots)."
-        await self.rcon.command(f"clear {req_p} minecraft:ender_pearl 2")
-        if emeralds >= 8:
-            await self.rcon.command(f"clear {req_p} minecraft:emerald 8")
+        if await self.take_item(req_p, "minecraft:emerald", 8):
             cost_lbl = "8 Emeralds + 2 Ender Pearls"
-        else:
-            await self.rcon.command(f"clear {req_p} minecraft:gold_ingot 12")
+        elif await self.take_item(req_p, "minecraft:gold_ingot", 12):
             cost_lbl = "12 Gold Ingots + 2 Ender Pearls"
+        else:
+            await self.rcon.command(f"give {req_p} minecraft:ender_pearl 2")
+            return False, f"{req_p} lacks the offering (requires 2 Ender Pearls + 8 Emeralds or 12 Gold Ingots)."
 
         await self.rcon.command(f"execute at {req_p} run particle minecraft:portal ~ ~1 ~ 0.6 0.9 0.6 0.15 40 force")
         await self.rcon.command(f"tp {req_p} {tgt_p}")
@@ -421,16 +432,18 @@ class GuardedActionExecutor:
             if not ok_c2:
                 return GuardedResult(False, f"Astral Recall interrupted by combat ({rem_c2}s remaining)!")
 
-            if emeralds >= 4:
-                await self.rcon.command(f"clear {player} minecraft:emerald 4")
-                cost_lbl = "4 Emeralds"
+            # Deduct AFTER 3s channel using take_item (blocks drop-during-channel exploit!), refund on failure!
+            if await self.take_item(player, "minecraft:emerald", 4):
+                paid_item, paid_qty, cost_lbl = "minecraft:emerald", 4, "4 Emeralds"
+            elif await self.take_item(player, "minecraft:gold_ingot", 8):
+                paid_item, paid_qty, cost_lbl = "minecraft:gold_ingot", 8, "8 Gold Ingots"
             else:
-                await self.rcon.command(f"clear {player} minecraft:gold_ingot 8")
-                cost_lbl = "8 Gold Ingots"
+                return GuardedResult(False, "Astral Recall cancelled — offering of 4 Emeralds or 8 Gold Ingots was no longer in thy pack.")
 
             res = await self.rcon.command(f"humanai recall {player}")
             if not res.startswith("RECALLED"):
-                return GuardedResult(False, "Could not anchor thy spirit to a respawn point.")
+                await self.rcon.command(f"give {player} {paid_item} {paid_qty}")
+                return GuardedResult(False, "Could not anchor thy spirit to a respawn point (offering refunded).")
             # Balanced Astral Exhaustion penalty
             await self.rcon.command(f"effect give {player} minecraft:hunger 25 1 true")
             await self.rcon.command(f"effect give {player} minecraft:weakness 20 0 true")
@@ -485,12 +498,11 @@ class GuardedActionExecutor:
                 ok, wait = await self.memory.check_cooldown(key)
                 if not ok:
                     return GuardedResult(False, f"Absolution rite on cooldown ({wait // 60 + 1}m remaining).")
-                em = await self._count_item(player, "minecraft:emerald")
-                ga = await self._count_item(player, "minecraft:golden_apple")
-                if em < 12 or ga < 1:
+                if not await self.take_item(player, "minecraft:emerald", 12):
                     return GuardedResult(False, "Absolution requires 12 Emeralds + 1 Golden Apple.")
-                await self.rcon.command(f"clear {player} minecraft:emerald 12")
-                await self.rcon.command(f"clear {player} minecraft:golden_apple 1")
+                if not await self.take_item(player, "minecraft:golden_apple", 1):
+                    await self.rcon.command(f"give {player} minecraft:emerald 12")
+                    return GuardedResult(False, "Absolution requires 12 Emeralds + 1 Golden Apple.")
                 await self.memory.adjust_reputation(player, 20, faction="valoria")
                 await self.memory.adjust_reputation(player, 20, faction="merchant_guild")
                 new_fav = await self.memory.adjust_divine_favor(player, max(20, -favor))
@@ -504,19 +516,16 @@ class GuardedActionExecutor:
                 ok, wait = await self.memory.check_cooldown(key)
                 if not ok:
                     return GuardedResult(False, f"Mend Spark on cooldown ({wait // 60 + 1}m remaining).")
-                ame = await self._count_item(player, "minecraft:amethyst_shard")
-                gold = await self._count_item(player, "minecraft:gold_ingot")
-                if ame < 6 and gold < 8:
+                if await self.take_item(player, "minecraft:amethyst_shard", 6):
+                    paid_m_item, paid_m_qty, c_lbl = "minecraft:amethyst_shard", 6, "6 Amethyst Shards"
+                elif await self.take_item(player, "minecraft:gold_ingot", 8):
+                    paid_m_item, paid_m_qty, c_lbl = "minecraft:gold_ingot", 8, "8 Gold Ingots"
+                else:
                     return GuardedResult(False, "Mend Spark requires 6 Amethyst Shards or 8 Gold Ingots (hold damaged gear in main hand).")
                 m_res = await self.rcon.command(f"humanai mend {player} 0.35")
                 if not m_res.startswith("MENDED"):
+                    await self.rcon.command(f"give {player} {paid_m_item} {paid_m_qty}")
                     return GuardedResult(False, "Hold a damaged weapon, tool, or armor piece in thy main hand first (no tribute taken).")
-                if ame >= 6:
-                    await self.rcon.command(f"clear {player} minecraft:amethyst_shard 6")
-                    c_lbl = "6 Amethyst Shards"
-                else:
-                    await self.rcon.command(f"clear {player} minecraft:gold_ingot 8")
-                    c_lbl = "8 Gold Ingots"
                 new_fav = await self.memory.adjust_divine_favor(player, 4)
                 await self.memory.set_cooldown(key, 2700)
                 return GuardedResult(True, f"Mend Spark restored 35% durability ({m_res.replace('MENDED ', '')}, -{c_lbl}, Favor -> {new_fav}).")
@@ -526,16 +535,12 @@ class GuardedActionExecutor:
                 ok, wait = await self.memory.check_cooldown(key)
                 if not ok:
                     return GuardedResult(False, f"Offering boon on cooldown ({wait // 60 + 1}m remaining).")
-                gold = await self._count_item(player, "minecraft:gold_ingot")
-                lapis = await self._count_item(player, "minecraft:lapis_lazuli")
-                if gold < 8 and lapis < 16:
-                    return GuardedResult(False, "This boon offering requires 8 Gold Ingots or 16 Lapis Lazuli.")
-                if lapis >= 16:
-                    await self.rcon.command(f"clear {player} minecraft:lapis_lazuli 16")
+                if await self.take_item(player, "minecraft:lapis_lazuli", 16):
                     c_lbl = "16 Lapis"
-                else:
-                    await self.rcon.command(f"clear {player} minecraft:gold_ingot 8")
+                elif await self.take_item(player, "minecraft:gold_ingot", 8):
                     c_lbl = "8 Gold"
+                else:
+                    return GuardedResult(False, "This boon offering requires 8 Gold Ingots or 16 Lapis Lazuli.")
                 if kind == "haste":
                     await self.rcon.command(f"effect give {player} minecraft:haste 240 1 true")
                     boon_lbl = "Haste II (4m)"
@@ -553,16 +558,12 @@ class GuardedActionExecutor:
             ok, wait = await self.memory.check_cooldown(key)
             if not ok:
                 return GuardedResult(False, f"Tribute altar resting ({wait // 60 + 1}m remaining).")
-            gold = await self._count_item(player, "minecraft:gold_ingot")
-            em = await self._count_item(player, "minecraft:emerald")
-            if gold < 4 and em < 4:
-                return GuardedResult(False, "A Divine Tribute requires 4 Gold Ingots or 4 Emeralds.")
-            if gold >= 4:
-                await self.rcon.command(f"clear {player} minecraft:gold_ingot 4")
+            if await self.take_item(player, "minecraft:gold_ingot", 4):
                 c_lbl = "4 Gold Ingots"
-            else:
-                await self.rcon.command(f"clear {player} minecraft:emerald 4")
+            elif await self.take_item(player, "minecraft:emerald", 4):
                 c_lbl = "4 Emeralds"
+            else:
+                return GuardedResult(False, "A Divine Tribute requires 4 Gold Ingots or 4 Emeralds.")
             new_fav = await self.memory.adjust_divine_favor(player, 8)
             await self.rcon.command(f"effect give {player} minecraft:luck 300 0 true")
             await self.rcon.command(f"execute at {player} run particle minecraft:end_rod ~ ~1.2 ~ 0.6 0.6 0.6 0.06 24 force")
