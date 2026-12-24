@@ -6,6 +6,8 @@ import asyncio
 import json
 import logging
 import struct
+import time
+from collections import deque
 from typing import Any
 
 log = logging.getLogger("mc1.rcon")
@@ -74,6 +76,12 @@ class AsyncRconClient:
         self._writer: asyncio.StreamWriter | None = None
         self._lock = asyncio.Lock()
         self._req_id = 10
+        self.metrics_latencies_ms: deque[float] = deque(maxlen=500)
+        self.metrics_cmd_count: int = 0
+
+    def _record_metric(self, t0: float) -> None:
+        self.metrics_cmd_count += 1
+        self.metrics_latencies_ms.append((time.monotonic() - t0) * 1000.0)
 
     async def _connect(self) -> None:
         await self.close()
@@ -157,25 +165,29 @@ class AsyncRconClient:
                 f"RCON command too long ({encoded_len} bytes > {MAX_RCON_CMD_BYTES}B vanilla limit): {cmd[:80]}"
             )
         readonly = is_readonly_command(cmd)
-        async with self._lock:
-            last_err: Exception | None = None
-            for attempt in range(2):
-                sent = False
-                try:
-                    if self._writer is None or self._writer.is_closing():
-                        await self._connect()
-                    req_id = self._next_id()
-                    await self._send_packet(req_id, PACKET_EXEC, cmd)
-                    sent = True
-                    return await self._read_response_for(req_id)
-                except Exception as exc:  # noqa: BLE001
-                    last_err = exc
-                    await self.close()
-                    if attempt == 0 and (not sent or readonly):
-                        await asyncio.sleep(0.25)
-                        continue
-                    break
-            raise RconError(f"RCON command failed ({cmd[:60]}): {last_err}")
+        t0 = time.monotonic()
+        try:
+            async with self._lock:
+                last_err: Exception | None = None
+                for attempt in range(2):
+                    sent = False
+                    try:
+                        if self._writer is None or self._writer.is_closing():
+                            await self._connect()
+                        req_id = self._next_id()
+                        await self._send_packet(req_id, PACKET_EXEC, cmd)
+                        sent = True
+                        return await self._read_response_for(req_id)
+                    except Exception as exc:  # noqa: BLE001
+                        last_err = exc
+                        await self.close()
+                        if attempt == 0 and (not sent or readonly):
+                            await asyncio.sleep(0.25)
+                            continue
+                        break
+                raise RconError(f"RCON command failed ({cmd[:60]}): {last_err}")
+        finally:
+            self._record_metric(t0)
 
     async def tellraw(self, target: str, components: list[dict[str, Any]] | dict[str, Any]) -> None:
         """Send structured JSON chat via /tellraw safely."""

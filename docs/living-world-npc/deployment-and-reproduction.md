@@ -99,6 +99,7 @@ Kỳ vọng:
 - `MC1 Human AI 4.2.1 initialized (...)`
 - `MC1 Living World AI Director started | ... | personas=36`
 - `Connected & authenticated to RCON mc:25575`
+- Khi có người online, mỗi **5 phút** `ai-director` ghi một dòng số liệu `METRICS {json}` gồm `reply_ms_p50`, `reply_ms_p95`, `llm_ms_p50`, `llm_ms_p95`, `fallback_rate`, `rcon_cmds_per_min`, `rcon_ms_p95`, `players`, `npcs`, `mspt` (dùng `deque(maxlen=500)` trong RAM, **không** lưu DB, **không** chứa nội dung chat hay tên người chơi). Khi không có người online, dòng này không được ghi.
 
 ### Bước 6: Sao lưu & Khôi phục Cơ sở dữ liệu AI (`memory.db`)
 Mỗi **6 giờ**, `ai-director` tự động tạo bản sao lưu nhất quán bằng `VACUUM INTO` tại `/mc-data/ai-director-backup/memory.db` (nằm trong volume `mc-data`, được dịch vụ `backup` đóng gói cùng world):

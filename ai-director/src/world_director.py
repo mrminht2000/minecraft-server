@@ -21,6 +21,7 @@ import re
 import time
 import unicodedata
 import uuid
+from collections import deque
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -74,6 +75,16 @@ POS_RE = re.compile(r"\[\s*(-?\d+(?:\.\d+)?)d?,\s*(-?\d+(?:\.\d+)?)d?,\s*(-?\d+(
 ROT_RE = re.compile(r"\[\s*(-?\d+(?:\.\d+)?)f?,\s*(-?\d+(?:\.\d+)?)f?\s*\]")
 DIM_RE = re.compile(r'"(minecraft:[a-z_]+)"')
 LIST_PLAYERS_RE = re.compile(r"online:\s*(.*)$")
+
+
+def _percentile(samples: list[float] | deque[float], pct: float) -> float | None:
+    """Nearest-rank percentile rounded to 2 decimal places (returns None when empty)."""
+    if not samples:
+        return None
+    ordered = sorted(samples)
+    n = len(ordered)
+    idx = max(0, min(n - 1, math.ceil((pct / 100.0) * n) - 1))
+    return round(float(ordered[idx]), 2)
 
 CONVERSATION_STYLE_RULE = (
     "\n\nBREVITY & FANTASY VOICE (STRICT):\n"
@@ -238,7 +249,53 @@ class WorldDirector:
         self._snapshot_ts: float = 0.0
         self._snapshot_bot_positions: dict[str, tuple[float, float, float, str]] = {}
         self._snapshot_activity: dict[str, dict[str, Any]] = {}
+        self._reply_latencies_ms: deque[float] = deque(maxlen=500)
+        self._latest_mspt: float | None = None
+        self._last_metrics_at: float = 0.0
+        self._last_metrics_rcon_count: int = 0
         self._stop = asyncio.Event()
+
+    def _record_reply_latency(self, received_at: float | None) -> None:
+        if received_at is not None:
+            self._reply_latencies_ms.append(max(0.0, (time.monotonic() - received_at) * 1000.0))
+
+    def _maybe_emit_metrics(self, now: float) -> dict[str, Any] | None:
+        """Emit one privacy-safe `METRICS {json}` line every 5 minutes when real players are online."""
+        cur_cmds = int(getattr(self.rcon, "metrics_cmd_count", 0))
+        if self._last_metrics_at <= 0.0:
+            self._last_metrics_at = now
+            self._last_metrics_rcon_count = cur_cmds
+            return None
+        elapsed_s = now - self._last_metrics_at
+        if elapsed_s < 300.0:
+            return None
+        delta_cmds = max(0, cur_cmds - self._last_metrics_rcon_count)
+        self._last_metrics_at = now
+        self._last_metrics_rcon_count = cur_cmds
+        if not self.online_players:
+            return None
+        llm_samples = getattr(self.brain, "metrics_llm_ms", ())
+        fb_samples = getattr(self.brain, "metrics_fallback_outcomes", ())
+        rcon_samples = getattr(self.rcon, "metrics_latencies_ms", ())
+        payload: dict[str, Any] = {
+            "reply_ms_p50": _percentile(self._reply_latencies_ms, 50),
+            "reply_ms_p95": _percentile(self._reply_latencies_ms, 95),
+            "llm_ms_p50": _percentile(llm_samples, 50),
+            "llm_ms_p95": _percentile(llm_samples, 95),
+            "fallback_rate": round(sum(fb_samples) / len(fb_samples), 4) if fb_samples else None,
+            "rcon_cmds_per_min": round(delta_cmds / max(elapsed_s / 60.0, 1e-6), 2),
+            "rcon_ms_p95": _percentile(rcon_samples, 95),
+            "players": len(self.online_players),
+            "npcs": (
+                len(self.active_roaming)
+                + len(self.active_roles)
+                + (1 if self.god_active else 0)
+                + len(self.active_builders)
+            ),
+            "mspt": self._latest_mspt,
+        }
+        log.info("METRICS %s", json.dumps(payload, separators=(",", ":")))
+        return payload
 
     def _load_yaml(self, filename: str) -> dict[str, Any]:
         path = self.settings.personas_dir / filename
@@ -578,6 +635,9 @@ class WorldDirector:
                 self._snapshot_supported = False
                 return False
             self._snapshot_supported = True
+            m_mspt = re.search(r"\bmspt=([0-9]+(?:\.[0-9]+)?)", resp)
+            if m_mspt:
+                self._latest_mspt = float(m_mspt.group(1))
             pages = [resp]
             m_page = re.search(r"page=(\d+)/(\d+)", resp)
             total_pages = min(10, int(m_page.group(2))) if m_page else 1
@@ -1056,16 +1116,17 @@ class WorldDirector:
                 )
                 return
             self._player_chat_pending[p_key] = pending + 1
-            task = asyncio.create_task(self._run_chat_task(ev.player, ev.text))
+            received_at = time.monotonic()
+            task = asyncio.create_task(self._run_chat_task(ev.player, ev.text, received_at=received_at))
             self._chat_tasks.add(task)
             task.add_done_callback(self._chat_tasks.discard)
 
-    async def _run_chat_task(self, player: str, text: str) -> None:
+    async def _run_chat_task(self, player: str, text: str, received_at: float | None = None) -> None:
         p_key = player.lower()
         lock = self._player_chat_locks.setdefault(p_key, asyncio.Lock())
         try:
             async with lock:
-                await self._handle_chat(player, text)
+                await self._handle_chat(player, text, received_at=received_at)
         except Exception as exc:  # noqa: BLE001
             log.exception("Chat task failed for %s (%r): %s", player, text[:100], exc)
         finally:
@@ -1219,7 +1280,7 @@ class WorldDirector:
         if host:
             asyncio.create_task(self.rcon.command(f"humanai emote {host} nod {sanitize_player(player)}"))
 
-    async def _handle_chat(self, player: str, message: str) -> None:
+    async def _handle_chat(self, player: str, message: str, received_at: float | None = None) -> None:
         lower = message.lower().strip()
         # Any player chat resets passive AFK timer & clears post-AFK-death freeze
         self.afk_death_locks.pop(player.lower(), None)
@@ -1273,7 +1334,7 @@ class WorldDirector:
         # Direct `@bram` mention (natural conversation & commands!)
         if lower.startswith("@bram") or "@bram" in lower or lower.startswith("bram "):
             if player.lower() in self.active_builders:
-                await self._handle_builder_chat(player, message)
+                await self._handle_builder_chat(player, message, received_at=received_at)
                 return
             await self.rcon.system_notice(
                 player,
@@ -1368,7 +1429,7 @@ class WorldDirector:
         # ---------------------------------------------------------------------
         if any(trig in lower for trig in self.god_cfg["summon_triggers"]):
             self.chat_rate_limit[player.lower()] = now
-            await self._talk_to_god(player, message)
+            await self._talk_to_god(player, message, received_at=received_at)
             return
 
         # Fetch player's live position for all local/nearby NPC interactions (reuse fresh snapshot!)
@@ -1394,7 +1455,7 @@ class WorldDirector:
                     )
                     return
                 self.chat_rate_limit[player.lower()] = now
-                await self._talk_to_role_npc(player, npc_id, message)
+                await self._talk_to_role_npc(player, npc_id, message, received_at=received_at)
                 return
 
         # ---------------------------------------------------------------------
@@ -1411,7 +1472,7 @@ class WorldDirector:
                     )
                     return
                 self.chat_rate_limit[player.lower()] = now
-                await self._talk_to_roaming_npc(player, active, message)
+                await self._talk_to_roaming_npc(player, active, message, received_at=received_at)
                 return
 
         # ---------------------------------------------------------------------
@@ -1431,16 +1492,16 @@ class WorldDirector:
             kind, npc_id = focused
             self.chat_rate_limit[player.lower()] = now
             if kind == "god":
-                await self._talk_to_god(player, message)
+                await self._talk_to_god(player, message, received_at=received_at)
             elif kind == "builder":
                 if player.lower() in self.active_builders:
-                    await self._handle_builder_chat(player, message)
+                    await self._handle_builder_chat(player, message, received_at=received_at)
                 else:
                     await self.rcon.system_notice(player, "Speak to Master Cedric to hire Bram the Guild Builder for your own projects!", "yellow")
             elif kind == "roaming" and npc_id in self.active_roaming:
-                await self._talk_to_roaming_npc(player, self.active_roaming[npc_id], message)
+                await self._talk_to_roaming_npc(player, self.active_roaming[npc_id], message, received_at=received_at)
             elif kind == "role":
-                await self._talk_to_role_npc(player, npc_id, message)
+                await self._talk_to_role_npc(player, npc_id, message, received_at=received_at)
 
     async def get_player_look_vec(self, player: str) -> tuple[float, float, float] | None:
         """Read player's live camera Rotation `[yaw, pitch]` and return 3D unit look vector."""
@@ -2004,7 +2065,7 @@ class WorldDirector:
                 voters.append(op)
         return voters
 
-    async def _talk_to_god(self, player: str, message: str) -> None:
+    async def _talk_to_god(self, player: str, message: str, received_at: float | None = None) -> None:
         await self._summon_god_near(player)
         history = await self.memory.get_recent_turns("god_aetherion", player, limit=10)
         rep = await self.memory.get_reputation(player)
@@ -2074,6 +2135,7 @@ class WorldDirector:
             bubble_host=god_mc,
             bubble_ticks=160,
         )
+        self._record_reply_latency(received_at)
         if sys_note:
             await self.rcon.system_notice(player, sys_note, "aqua")
 
@@ -3167,7 +3229,9 @@ class WorldDirector:
                         cfg["display_name"], killer,
                     )
 
-    async def _talk_to_roaming_npc(self, player: str, active: ActiveRoamingNpc, message: str) -> None:
+    async def _talk_to_roaming_npc(
+        self, player: str, active: ActiveRoamingNpc, message: str, received_at: float | None = None
+    ) -> None:
         cfg = self.roaming_cfgs[active.npc_id]
         active.last_interaction = time.time()
         if active.is_companion and active.companion_expires_at > 0:
@@ -3241,11 +3305,13 @@ class WorldDirector:
                     f"Keep your metal, old friend {player}! For a Sworn comrade like you, the road is free today!",
                     cfg["icon"], to_player=player, origin=active.mc_name, radius=28, bubble_host=active.mc_name,
                 )
+                self._record_reply_latency(received_at)
                 await self._despawn_roaming(active)
                 self.active_roaming.pop(active.npc_id, None)
                 return
             paid = await self._try_pay_toll(player, active)
             if paid:
+                self._record_reply_latency(received_at)
                 return
             syn_rep = await self.memory.get_reputation(player, "shadow_syndicate")
             need = max(1, int(cfg.get("toll_count", 3)) - (1 if syn_rep >= 15 else 0))
@@ -3264,6 +3330,7 @@ class WorldDirector:
             radius=28,
             bubble_host=active.mc_name,
         )
+        self._record_reply_latency(received_at)
         await self._post_chat_memory_update(
             active.npc_id,
             cfg["display_name"],
@@ -3837,7 +3904,9 @@ class WorldDirector:
             line += "\n- VIP wares (only when VIP unlocked): " + "; ".join(vip_parts) + "."
         return line
 
-    async def _talk_to_role_npc(self, player: str, npc_id: str, message: str) -> None:
+    async def _talk_to_role_npc(
+        self, player: str, npc_id: str, message: str, received_at: float | None = None
+    ) -> None:
         cfg = self.role_cfgs[npc_id]
         rep = await self.memory.get_reputation(player)
 
@@ -4035,6 +4104,7 @@ class WorldDirector:
             radius=28,
             bubble_host=role_bubble,
         )
+        self._record_reply_latency(received_at)
         clean_trade_note = self._humanize_system_note(trade_note)
         if clean_trade_note:
             await self.rcon.system_notice(player, clean_trade_note, "gold")
@@ -4131,7 +4201,7 @@ class WorldDirector:
             f"'@bram flatten', '@bram blueprints', '@bram build watchtower', or '@bram move here'!"
         )
 
-    async def _handle_builder_chat(self, player: str, message: str) -> None:
+    async def _handle_builder_chat(self, player: str, message: str, received_at: float | None = None) -> None:
         """Full natural LLM + Offline conversational interface for Guild Master Builder Bram!"""
         p = sanitize_player(player)
         p_key = p.lower()
@@ -4325,6 +4395,7 @@ class WorldDirector:
             to_player=p, origin=("Bram" if tool != "dismiss_builder" else p), radius=36,
             bubble_host=("Bram" if tool != "dismiss_builder" else None), bubble_ticks=150,
         )
+        self._record_reply_latency(received_at)
         clean_note = self._humanize_system_note(note)
         if clean_note:
             await self.rcon.system_notice(p, clean_note, "yellow")
@@ -4882,6 +4953,8 @@ class WorldDirector:
                 if self.guards_despawn_at > 0 and now >= self.guards_despawn_at:
                     await self.rcon.command("kill @e[tag=mc1_guard]")
                     self.guards_despawn_at = 0.0
+
+                self._maybe_emit_metrics(now)
 
                 if not self.online_players:
                     self.first_player_seen_at = 0.0
