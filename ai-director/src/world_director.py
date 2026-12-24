@@ -266,12 +266,6 @@ class WorldDirector:
         """Sync WHITELIST_USERS & OPS_USERS using exact Minecraft Offline v3 UUIDs so
         players behind Velocity offline-mode never fail whitelist with Mojang v4 UUIDs.
         """
-        def _offline_uuid(name: str) -> str:
-            raw = bytearray(hashlib.md5(("OfflinePlayer:" + name).encode("utf-8")).digest())
-            raw[6] = (raw[6] & 0x0F) | 0x30
-            raw[8] = (raw[8] & 0x3F) | 0x80
-            return str(uuid.UUID(bytes=bytes(raw)))
-
         data_dir = self.settings.mc_data_dir
         if self.settings.whitelist_users:
             wl_path = data_dir / "whitelist.json"
@@ -287,7 +281,7 @@ class WorldDirector:
             listed_lower = {u.lower() for u in self.settings.whitelist_users}
             cleaned = {u: e for u, e in existing.items() if e["name"].lower() not in listed_lower}
             for user in self.settings.whitelist_users:
-                uid = _offline_uuid(user)
+                uid = self._offline_uuid_str(user)
                 cleaned[uid] = {"uuid": uid, "name": user}
             try:
                 wl_path.write_text(json.dumps(list(cleaned.values()), indent=2) + "\n", encoding="utf-8")
@@ -299,7 +293,7 @@ class WorldDirector:
         if self.settings.ops_users:
             ops_path = data_dir / "ops.json"
             ops_entries = [
-                {"uuid": _offline_uuid(u), "name": u, "level": 4, "bypassesPlayerLimit": False}
+                {"uuid": self._offline_uuid_str(u), "name": u, "level": 4, "bypassesPlayerLimit": False}
                 for u in self.settings.ops_users
             ]
             try:
@@ -3326,27 +3320,10 @@ class WorldDirector:
     # 3. SPECIAL ROLE NPCs: Natural Chat Trading + GUI + Quests + Companions + Retaliation
     # =========================================================================
     def _build_villager_recipes_nbt(self, trades: list[dict[str, Any]]) -> str:
-        def _item_snbt(spec: str, count: int) -> str:
-            if "[" in spec and spec.endswith("]"):
-                item_id, comp = spec.split("[", 1)
-                comp_body = comp[:-1]
-                # Convert `a=b,c=d` component syntax into SNBT `{"a":b,"c":d}` cleanly
-                parts = []
-                for kv in comp_body.split(","):
-                    if "=" in kv:
-                        k, v = kv.split("=", 1)
-                        k_clean = k.strip()
-                        if not k_clean.startswith('"'):
-                            k_clean = f'"{k_clean}"'
-                        parts.append(f"{k_clean}:{v.strip()}")
-                comp_snbt = "{" + ",".join(parts) + "}"
-                return f'{{id:"{item_id}",components:{comp_snbt},count:{count}}}'
-            return f'{{id:"{spec}",count:{count}}}'
-
         recipes = []
         for t in trades:
-            buy_s = _item_snbt(t["buy_item"], max(1, min(64, int(t["buy_count"]))))
-            sell_s = _item_snbt(t["sell_item"], max(1, min(64, int(t["sell_count"]))))
+            buy_s = self._item_spec_to_snbt(t["buy_item"], max(1, min(64, int(t["buy_count"]))))
+            sell_s = self._item_spec_to_snbt(t["sell_item"], max(1, min(64, int(t["sell_count"]))))
             max_uses = int(t.get("max_uses", 999))
             recipes.append(
                 f"{{buy:{buy_s},sell:{sell_s},maxUses:{max_uses},uses:0,xp:0,rewardExp:0b,priceMultiplier:0.0f}}"

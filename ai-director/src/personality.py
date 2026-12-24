@@ -13,14 +13,10 @@ Personality is NOT just prompt flavor — it actively drives game mechanics:
 from __future__ import annotations
 
 import re
-import unicodedata
 from dataclasses import dataclass
 from typing import Any
 
-
-def _norm(text: str) -> str:
-    nfd = unicodedata.normalize("NFD", (text or "").lower())
-    return "".join(ch for ch in nfd if unicodedata.category(ch) != "Mn").replace("đ", "d")
+from .memory_store import normalize_fts_text as _norm
 
 
 def _has_vietnamese_accents(text: str) -> bool:

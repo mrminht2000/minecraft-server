@@ -9,11 +9,11 @@ from __future__ import annotations
 
 import random
 import re
-import unicodedata
 from dataclasses import dataclass
 from typing import Any
 
 from .llm_brain import NpcDecision
+from .memory_store import normalize_fts_text as _strip_vi
 from .personality import evaluate_message_resonance, get_personality
 
 
@@ -39,12 +39,6 @@ class FallbackContext:
     special_deal_id: str = ""
     special_deal_label: str = ""
     live_world: dict[str, Any] | None = None
-
-
-def _strip_vi(text: str) -> str:
-    nfd = unicodedata.normalize("NFD", text.lower())
-    stripped = "".join(ch for ch in nfd if unicodedata.category(ch) != "Mn")
-    return stripped.replace("đ", "d")
 
 
 def _has_any(text: str, keywords: tuple[str, ...]) -> bool:
