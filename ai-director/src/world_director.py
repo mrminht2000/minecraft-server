@@ -61,6 +61,7 @@ from .personality import (
     compute_special_deal_bonus,
     evaluate_message_resonance,
     get_personality,
+    grudge_tier_label,
     scale_trust_and_rep,
 )
 from .rcon_client import AsyncRconClient, snbt_text
@@ -1280,6 +1281,14 @@ class WorldDirector:
             f"Known Biographical Facts: {known_facts or ['None yet']}",
             f"Relevant Memories (pinned + bilingual FTS5): {recalled or ['None yet']}",
         ]
+        if npc_id in self.roaming_cfgs and self.roaming_cfgs[npc_id].get("is_bandit", True):
+            g_score = int(rel.get("grudge_score", 0))
+            g_reasons = rel.get("grudge_reasons") or []
+            lines.append(
+                f"Hidden Enmity vs {player} (NEVER reveal raw numbers; express naturally through tone!): "
+                f"{grudge_tier_label(g_score)}"
+                + (f" | Specific offenses you remember: {g_reasons}" if g_reasons else "")
+            )
         if gossip:
             lines.append(f"Realm Rumors from other NPCs: {gossip}")
         if quests:
@@ -1305,20 +1314,24 @@ class WorldDirector:
         return self._world_difficulty_cache[1]
 
     async def _get_player_win_rate(self, player: str) -> float | None:
-        """Return recent player win-rate across recorded NPC duels (None if < 3 duels)."""
+        wr, _ = await self._get_player_duel_stats(player)
+        return wr
+
+    async def _get_player_duel_stats(self, player: str) -> tuple[float | None, int]:
+        """Return (recent_player_win_rate, total_duels_in_window) across last 12 duels."""
         try:
             async with self.memory.db.execute(
                 "SELECT won FROM match_history WHERE lower(player)=lower(?) ORDER BY id DESC LIMIT 12",
                 (player,),
             ) as cur:
                 rows = await cur.fetchall()
-            if len(rows) < 3:
-                return None
-            # In match_history, `won=1` means the BOT won; player win = `won == 0`
+            n = len(rows)
+            if n < 3:
+                return None, n
             player_wins = sum(1 for r in rows if int(r[0]) == 0)
-            return player_wins / len(rows)
+            return player_wins / n, n
         except Exception:  # noqa: BLE001
-            return None
+            return None, 0
 
     async def _show_thinking_bubble(self, host_mc: str, npc_name: str = "NPC", color: str = "gray", icon: str = "✦") -> None:
         """Instantly place a subtle '...' thinking indicator above an NPC while LLM responds."""
@@ -1402,6 +1415,11 @@ class WorldDirector:
         )
         if reaction.matched_likes or reaction.matched_dislikes or apology_boost > 0:
             await self.memory.set_relationship_mood(npc_id, player, reaction.resonance_mood_hint)
+        if npc_id in self.roaming_cfgs and self.roaming_cfgs[npc_id].get("is_bandit", True):
+            if reaction.matched_dislikes or eff_trust <= -2:
+                await self.memory.adjust_grudge(npc_id, player, 12, "mocked and insulted me to my face")
+            elif apology_boost > 0 or reaction.matched_likes or eff_trust >= 2:
+                await self.memory.adjust_grudge(npc_id, player, -8)
         if apply_rep and eff_rep != 0:
             await self.memory.adjust_reputation(player, eff_rep, faction=primary_fac)
 
@@ -1510,6 +1528,27 @@ class WorldDirector:
             await self.memory.log_world_event("era_unlocked", f"{player} ushered Valoria into {era_label}!", player)
             await self.rcon.system_notice("@a", f"Valoria has entered {era_label}! Stronger foes and trials await.", "gold")
 
+        # Syndicate Hunter Pair: for undefeated masters (win_rate >= 85% over >= 5 duels) on Hard/Hardcore!
+        # Escalates challenge via FAIR 2-NPC coordinated tactics instead of unfair HP/speed cheating!
+        world_diff = await self._query_world_difficulty()
+        player_wr, duel_cnt = await self._get_player_duel_stats(player)
+        is_undefeated_master = (
+            world_diff in {"hard", "hardcore"}
+            and duel_cnt >= 5
+            and player_wr is not None
+            and player_wr >= 0.85
+        )
+        if (
+            not forced_id
+            and is_undefeated_master
+            and dim == "minecraft:overworld"
+            and py >= 52.0
+            and not self.active_roaming
+            and random.random() < (0.60 if world_diff == "hardcore" else 0.45)
+        ):
+            await self._spawn_syndicate_hunter_pair(player, dim, (px, py, pz), gear)
+            return
+
         # Natural Era IV Endgame Raiding Party (when >= 2 players are online in Overworld)
         if (
             not forced_id
@@ -1523,10 +1562,14 @@ class WorldDirector:
             await self._spawn_endgame_raiding_squad(player, dim, (px, py, pz), gear)
             return
 
-        # Gate Roaming NPC Tier by World Era + Player Gear so Day-1 Iron/Wood players never face Tier-4 Bosses!
+        # Gate Roaming NPC Tier by World Era + Player Gear (undefeated Hard/Hardcore masters unlock +1 tier early!)
         max_allowed_tier = 2 if (era == "iron" and gear.gear_tier <= 2) else (4 if era == "diamond" else 5)
+        if is_undefeated_master:
+            max_allowed_tier = min(5, max_allowed_tier + 1)
         nemeses = await self.memory.get_active_nemeses_for_player(player)
         nem_ids = {n["npc_id"] for n in nemeses}
+        bandit_ids = {nid for nid, c in self.roaming_cfgs.items() if c.get("is_bandit", True)}
+        grudges = await self.memory.get_player_pvp_grudges(player, bandit_ids)
 
         candidates = [
             cfg
@@ -1559,15 +1602,30 @@ class WorldDirector:
                     w = int(c.get("spawn_weight", 20))
                     if c.get("preferred_time") == "night":
                         w = int(w * 1.8) if is_night else max(3, int(w * 0.2))
+                    # Hidden Grudge Focus: PvP NPCs holding a grudge actively hunt this player more often!
+                    g_val = int(grudges.get(c["id"], {}).get("grudge_score", 0))
+                    t_val = int(grudges.get(c["id"], {}).get("trust_score", 0))
+                    if g_val >= 70:
+                        w = int(w * 3.0)
+                    elif g_val >= 40:
+                        w = int(w * 2.1)
+                    elif g_val <= 10 and t_val >= 15 and c.get("is_bandit", True):
+                        w = max(4, int(w * 0.65))  # Friendly outlaws bother you less often!
                     weights.append(w)
                 cfg = random.choices(candidates, weights=weights, k=1)[0]
 
         if dim == "minecraft:overworld" and py < 52.0 and not forced_id:
             return
 
+        # Blood-Feud Focus: if this PvP NPC holds >= 75 hidden grudge, they arrive HOSTILE and focused on this player!
+        g_info = grudges.get(cfg["id"], {})
+        g_score = int(g_info.get("grudge_score", 0))
+        g_reasons = g_info.get("grudge_reasons") or []
+        forced_st = "hostile" if (cfg.get("is_bandit", True) and g_score >= 75) else None
+
         min_d = 22 if dim in {"minecraft:the_nether", "minecraft:the_end"} else self.settings.roaming_min_dist
         max_d = 44 if dim in {"minecraft:the_nether", "minecraft:the_end"} else self.settings.roaming_max_dist
-        await self._spawn_adaptive_fake_player(
+        act = await self._spawn_adaptive_fake_player(
             player=player,
             cfg=cfg,
             dim=dim,
@@ -1575,11 +1633,24 @@ class WorldDirector:
             min_d=min_d,
             max_d=max_d,
             gear=gear,
-            forced_stance=None,
+            forced_stance=forced_st,
             squad_id="",
             trial_id="",
             ascension_tier=0,
         )
+        if act and forced_st == "hostile" and g_reasons:
+            await self.rcon.npc_say(
+                player,
+                act.display_name,
+                cfg["title"],
+                cfg["chat_color"],
+                f"Found you at last, {player}! Still remember how you {g_reasons[-1]} — pay in steel!",
+                cfg["icon"],
+                to_player=player,
+                origin=act.mc_name,
+                radius=36,
+                bubble_host=act.mc_name,
+            )
 
     async def _spawn_adaptive_fake_player(
         self,
@@ -2111,6 +2182,8 @@ class WorldDirector:
                 )
 
         if basic_only and killer:
+            if active.is_bandit:
+                await self.memory.adjust_grudge(active.npc_id, killer, 20, "left me to die to traps instead of fighting fair")
             await self.rcon.system_notice(
                 killer,
                 f"{cfg['display_name']} fell to environment/mobs — only basic scraps dropped (finish NPCs directly with your own weapon to claim gear & rare relics!).",
@@ -2174,6 +2247,28 @@ class WorldDirector:
                     killer,
                     48,
                     f"NEMESIS AVENGED! @{killer} slew {cfg['display_name']} ({cleared_nem['title_suffix']})! Bonus: {bonus_text} (+{rep_nem} Reputation)",
+                    "gold",
+                )
+
+        # Check Syndicate Hunter Pair Bounty completion (reward undefeated Hard/Hardcore masters!)
+        if active.squad_id.startswith("hunter_") and killer and not basic_only:
+            still_alive = any(a.squad_id == active.squad_id for a in self.active_roaming.values())
+            if not still_alive:
+                h_rep = await self.memory.adjust_reputation(killer, 12)
+                await self.rcon.command(f"give {sanitize_player(killer)} minecraft:golden_apple 1")
+                await self.rcon.command(f"give {sanitize_player(killer)} minecraft:emerald 6")
+                await self.rcon.command(
+                    f"execute at {sanitize_player(killer)} run playsound minecraft:ui.toast.challenge_complete master @a[distance=..48] ~ ~ ~ 0.8 1.2"
+                )
+                await self.memory.log_world_event(
+                    "hunter_pair_slain",
+                    f"{killer} vanquished a Shadow Syndicate Hunter Pair in open battle!",
+                    killer,
+                )
+                await self.rcon.system_notice_near(
+                    killer,
+                    48,
+                    f"✦ HUNTER PAIR VANQUISHED! @{killer} defeated the Syndicate Bounty Hunters! Reward: Golden Apple + 6 Emeralds (+12 Guild Rep -> {h_rep})",
                     "gold",
                 )
 
@@ -2346,15 +2441,30 @@ class WorldDirector:
             ),
         )
 
-        # Personality-driven Intimidation / Cowardice Mercy Check for roaming bandits!
+        # Personality + Hidden Grudge Persuasion / Intimidation Check for roaming bandits!
         if active.is_bandit and active.stance == "warning" and decision.tool in {"none", "escalate_combat"}:
             low_m = message.lower()
+            g_score = int(rel.get("grudge_score", 0))
+            g_reasons = rel.get("grudge_reasons") or []
+            t_score = int(rel.get("trust_score", 0))
             if any(w in low_m for w in ("back off", "flee", "know who i am", "step aside", "or else", "cut di", "cút đi", "biết ta là ai")):
                 gear = await inspect_player_gear(self.rcon, player)
-                if check_intimidation_yield(active.npc_id, gear.gear_tier, rep):
+                if g_score < 60 and check_intimidation_yield(active.npc_id, gear.gear_tier, rep):
                     decision.tool = "stand_down"
                     decision.speech = f"Whoa—easy there, {player}! Didn't realize I was staring down a Champion in Tier-{gear.gear_tier} steel! Take the road, I'm out!"
                     decision.emotion = "wary"
+            elif any(w in low_m for w in ("spare me", "let me pass", "truce", "peace", "don't fight", "no fight", "bỏ qua", "bo qua", "tha cho", "để tôi đi", "de toi di", "không muốn đánh", "đình chiến")):
+                syn_rep_p = await self.memory.get_reputation(player, "shadow_syndicate")
+                if g_score <= 15 and (t_score >= 12 or syn_rep_p >= 10 or rep >= 25):
+                    decision.tool = "stand_down"
+                    decision.speech = f"Alright, {player} — you've always dealt straight with me. Pass in peace this time!"
+                    decision.emotion = "friendly"
+                elif g_score >= 40:
+                    off_txt = f" after you {g_reasons[-1]}" if g_reasons else ""
+                    decision.speech = f"Mercy{off_txt}, {player}?! Not a chance — draw your steel!"
+                    decision.emotion = "angry"
+                    if g_score >= 60:
+                        decision.tool = "escalate_combat"
 
         # Handle natural toll payment (or Sworn Bond toll waiver!) directly before printing final reply
         if decision.tool == "pay_toll":
@@ -2429,9 +2539,16 @@ class WorldDirector:
         if decision.tool == "escalate_combat" and active.is_bandit:
             await self._escalate_roaming_to_combat(active, player)
         elif decision.tool == "stand_down":
-            # Anti-Prompt-Injection Guard: Bandits only stand down via real intimidation/high trust (never free LLM jailbreak!)
-            can_stand_down = (not active.is_bandit) or int(rel.get("trust_score", 0)) >= 35
-            if not can_stand_down:
+            # Anti-Prompt-Injection Guard: Bandits only stand down via real intimidation, high trust/low grudge, or Syndicate standing!
+            g_chk = int(rel.get("grudge_score", 0))
+            t_chk = int(rel.get("trust_score", 0))
+            syn_chk = await self.memory.get_reputation(player, "shadow_syndicate")
+            can_stand_down = (
+                (not active.is_bandit)
+                or (g_chk <= 15 and (t_chk >= 12 or syn_chk >= 10 or rep >= 25))
+                or t_chk >= 35
+            )
+            if not can_stand_down and g_chk < 60:
                 gear_chk = await inspect_player_gear(self.rcon, player)
                 can_stand_down = check_intimidation_yield(active.npc_id, gear_chk.gear_tier, rep)
             if can_stand_down:
@@ -2459,6 +2576,8 @@ class WorldDirector:
 
         await self.rcon.command(f"clear {p} {toll_item} {toll_count}")
         syn_new = await self.memory.adjust_reputation(player, 4, faction="shadow_syndicate")
+        await self.memory.touch_relationship(active.npc_id, player, trust_delta=8)
+        await self.memory.adjust_grudge(active.npc_id, player, -16)
         disc_note = " (Syndicate friend discount!)" if syn_rep >= 15 else ""
         await self.rcon.npc_say(
             player,
@@ -3684,7 +3803,11 @@ class WorldDirector:
                             and p in active.warned_players
                         ):
                             rel_b = await self.memory.get_relationship(active.npc_id, p)
-                            patience_sec, trig_dist = bandit_aggro_profile(active.npc_id, int(rel_b.get("trust_score", 0)))
+                            patience_sec, trig_dist = bandit_aggro_profile(
+                                active.npc_id,
+                                int(rel_b.get("trust_score", 0)),
+                                int(rel_b.get("grudge_score", 0)),
+                            )
                             if d <= trig_dist and (now - active.spawned_at) >= patience_sec:
                                 await self._escalate_roaming_to_combat(active, p)
 
@@ -3759,22 +3882,30 @@ class WorldDirector:
                 # 3. Natural visiting schedule for Special Guild NPCs (Overworld + Nether)
                 await self._maybe_spawn_natural_role_npc(now)
 
-                # 4. Spawn new Roaming NPC periodically in player's dimension (excluding hired companions from cap!)
-                # Wait at least 3 minutes after a player joins before the first Roaming encounter!
+                # 4. Spawn new Roaming NPC periodically (Dynamic Balanced Respawn driven by Hidden Grudge/Rapport!)
                 non_comp_roaming = [a for a in self.active_roaming.values() if not a.is_companion]
                 initial_grace_ok = (now - self.first_player_seen_at) >= 180.0
-                if (
-                    initial_grace_ok
-                    and len(non_comp_roaming) < self.settings.roaming_max_active
-                    and (now - self.last_roaming_spawn) >= self.settings.roaming_spawn_interval_sec
-                ):
+                if initial_grace_ok and len(non_comp_roaming) < self.settings.roaming_max_active:
                     eligible_roam = [
                         p
                         for p, (_, _, _, pdim) in self.player_positions.items()
                         if pdim in {"minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"}
                     ]
                     if eligible_roam:
-                        await self.spawn_roaming_near_player(random.choice(eligible_roam))
+                        chosen_p = random.choice(eligible_roam)
+                        eff_interval = float(self.settings.roaming_spawn_interval_sec)
+                        bandit_ids_all = {nid for nid, c in self.roaming_cfgs.items() if c.get("is_bandit", True)}
+                        g_map = await self.memory.get_player_pvp_grudges(chosen_p, bandit_ids_all)
+                        max_g = max((int(v.get("grudge_score", 0)) for v in g_map.values()), default=0)
+                        avg_t = (sum(int(v.get("trust_score", 0)) for v in g_map.values()) / len(g_map)) if g_map else 0.0
+                        if max_g >= 65:
+                            eff_interval = max(480.0, eff_interval * 0.65)  # Vendetta hunts faster (safely floored at 8 min!)
+                        elif max_g >= 35:
+                            eff_interval = max(540.0, eff_interval * 0.78)
+                        elif max_g <= 10 and avg_t >= 12.0:
+                            eff_interval = eff_interval * 1.45  # Friendly rapport = longer peaceful stretches!
+                        if (now - self.last_roaming_spawn) >= eff_interval:
+                            await self.spawn_roaming_near_player(chosen_p)
 
                 # 4B. Dynamic World Event: Merchant Ambush Rescue (every ~28 min outdoors!)
                 await self._maybe_trigger_world_event(now)
@@ -3791,6 +3922,44 @@ class WorldDirector:
                 log.warning("World Director tick error: %s", exc)
 
             await asyncio.sleep(3.0)
+
+    async def _spawn_syndicate_hunter_pair(
+        self, player: str, dim: str, anchor: tuple[float, float, float], gear: Any
+    ) -> None:
+        """Dispatch a fair, coordinated 2-NPC Syndicate Hunter Pair against undefeated Hard/Hardcore masters!"""
+        melee_pool = [nid for nid in ("vanguard", "riven", "kaelen") if nid in self.roaming_cfgs and nid not in self.active_roaming]
+        support_pool = [nid for nid in ("duskshot", "vexia", "acolyte") if nid in self.roaming_cfgs and nid not in self.active_roaming]
+        if not melee_pool or not support_pool:
+            return
+        pair_ids = [random.choice(melee_pool), random.choice(support_pool)]
+        squad_id = f"hunter_{int(time.time())}"
+        names: list[str] = []
+        for nid in pair_ids:
+            cfg = self.roaming_cfgs[nid]
+            act = await self._spawn_adaptive_fake_player(
+                player=player,
+                cfg=cfg,
+                dim=dim,
+                anchor=anchor,
+                min_d=24,
+                max_d=38,
+                gear=gear,
+                forced_stance="hostile",
+                squad_id=squad_id,
+            )
+            if act:
+                names.append(act.display_name)
+        if names:
+            await self.rcon.command(
+                f"execute at {sanitize_player(player)} run playsound minecraft:event.raid.horn master @a[distance=..64] ~ ~ ~ 0.8 0.9"
+            )
+            await self.rcon.system_notice_near(
+                player,
+                56,
+                f"☠ SYNDICATE BOUNTY HUNTERS! Your undefeated streak drew blood — {' & '.join(names)} have been dispatched to hunt @{player}!",
+                "red",
+            )
+            log.info("Dispatched Syndicate Hunter Pair %s against undefeated Hard/Hardcore master %s", names, player)
 
     async def _maybe_trigger_world_event(self, now: float) -> None:
         """Periodically spawn a live Overworld World Event (Merchant Ambush Rescue) to make Valoria feel alive!"""

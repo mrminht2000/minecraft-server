@@ -443,19 +443,41 @@ def compute_special_deal_bonus(npc_id: str, trust_score: int, mood: str) -> tupl
     return round(generosity_bonus + trust_bonus, 3), extra_disc
 
 
-def bandit_aggro_profile(npc_id: str, trust_score: int) -> tuple[float, float]:
-    """Personality-driven bandit standoff patience (seconds) and personal-space trigger distance (blocks)."""
+def grudge_tier_label(grudge_score: int) -> str:
+    """Internal hidden enmity tier injected into AI persona context (never shown as raw number to players)."""
+    if grudge_score >= 75:
+        return "BLOOD FEUD (seething hatred — attack on sight, refuse mercy, mock their cheap tricks!)"
+    if grudge_score >= 45:
+        return "BITTER GRUDGE (deeply resentful — remember their offenses, impatient, refuses persuasion)"
+    if grudge_score >= 20:
+        return "SIMMERING RIVALRY (wary and irritated — remembers past clashes)"
+    if grudge_score >= 1:
+        return "MILD TENSION (cautious, still open to negotiation)"
+    return "NONE (calm — open to respect, coin, or persuasion)"
+
+
+def bandit_aggro_profile(npc_id: str, trust_score: int, grudge_score: int = 0) -> tuple[float, float]:
+    """Personality + Hidden Grudge/Trust driven bandit standoff patience (seconds) and trigger distance (blocks)."""
     prof = get_personality(npc_id)
-    # High volatility (Riven 0.90) -> short patience (6s), wide aggro bubble (5.0m)
-    # Low volatility (Kaelen 0.32) -> patient (18s), tight bubble (3.0m)
     patience_sec = max(5.0, 22.0 - prof.volatility * 17.0)
     trigger_dist = 2.6 + prof.volatility * 2.6
-    if trust_score <= -15:
+
+    if grudge_score >= 75:
+        patience_sec = 1.5
+        trigger_dist += 4.5
+    elif grudge_score >= 45:
+        patience_sec *= 0.45
+        trigger_dist += 2.2
+    elif grudge_score >= 20:
+        patience_sec *= 0.72
+        trigger_dist += 1.0
+    elif trust_score <= -15:
         patience_sec *= 0.55
         trigger_dist += 1.2
-    elif trust_score >= 30:
-        patience_sec *= 1.5
-        trigger_dist = max(2.2, trigger_dist - 0.8)
+    elif grudge_score <= 10 and trust_score >= 15:
+        # Friendly / respectful rapport -> much calmer standoff, plenty of room to talk or persuade!
+        patience_sec *= 1.65
+        trigger_dist = max(2.0, trigger_dist - 1.0)
     return round(patience_sec, 1), round(trigger_dist, 1)
 
 

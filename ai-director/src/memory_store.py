@@ -241,6 +241,8 @@ class MemoryStore:
             "ALTER TABLE memories ADD COLUMN search_text TEXT NOT NULL DEFAULT ''",
             "ALTER TABLE npc_relationships ADD COLUMN trust_score INTEGER NOT NULL DEFAULT 0",
             "ALTER TABLE npc_relationships ADD COLUMN known_facts_json TEXT NOT NULL DEFAULT '[]'",
+            "ALTER TABLE npc_relationships ADD COLUMN grudge_score INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE npc_relationships ADD COLUMN grudge_reasons_json TEXT NOT NULL DEFAULT '[]'",
             "ALTER TABLE nemesis_records ADD COLUMN weakness TEXT NOT NULL DEFAULT ''",
         ]
         for stmt in migrations:
@@ -539,11 +541,18 @@ class MemoryStore:
                 "familiarity": "Stranger",
                 "mood": "neutral",
                 "trust_score": 0,
+                "grudge_score": 0,
+                "grudge_reasons": [],
                 "known_facts": [],
                 "impression_summary": "",
                 "last_consolidated_at": 0,
             }
         d = dict(row)
+        d["grudge_score"] = int(d.get("grudge_score") or 0)
+        try:
+            d["grudge_reasons"] = list(json.loads(d.get("grudge_reasons_json") or "[]"))
+        except Exception:  # noqa: BLE001
+            d["grudge_reasons"] = []
         n = int(d["interactions"])
         d["familiarity"] = (
             "Confidant" if n >= 12 else ("Familiar" if n >= 5 else ("Acquaintance" if n >= 2 else "Stranger"))
@@ -617,6 +626,87 @@ class MemoryStore:
             (npc_id.lower(), player.lower(), (mood or "neutral")[:32], time.time()),
         )
         await self._db.commit()
+
+    async def adjust_grudge(
+        self,
+        npc_id: str,
+        player: str,
+        delta: int,
+        reason: str = "",
+    ) -> dict[str, Any]:
+        """Update hidden PvP NPC enmity (`grudge_score`: 0..100) and record concrete grievances (cheese, insults, kills)."""
+        assert self._db is not None
+        rel = await self.get_relationship(npc_id, player)
+        old_g = int(rel.get("grudge_score", 0))
+        new_g = max(0, min(100, old_g + int(delta)))
+        reasons: list[str] = list(rel.get("grudge_reasons") or [])
+        clean_reason = reason.strip()[:120]
+        if delta > 0 and clean_reason:
+            reasons = [r for r in reasons if r.lower() != clean_reason.lower()]
+            reasons.append(clean_reason)
+            reasons = reasons[-6:]
+        elif new_g <= 5 and delta < 0:
+            reasons = reasons[-2:]
+
+        now = time.time()
+        mood = str(rel.get("mood", "neutral"))
+        if new_g >= 70:
+            mood = "furious"
+        elif new_g >= 40:
+            mood = "hostile"
+        elif delta < 0 and new_g <= 15 and mood in {"furious", "hostile", "wary"}:
+            mood = "neutral"
+
+        await self._db.execute(
+            """
+            INSERT INTO npc_relationships(
+                npc_id, player, interactions, mood, impression_summary,
+                trust_score, known_facts_json, grudge_score, grudge_reasons_json,
+                last_consolidated_at, last_seen_at
+            )
+            VALUES (?, ?, 1, ?, '', 0, '[]', ?, ?, 0, ?)
+            ON CONFLICT(npc_id, player) DO UPDATE SET
+                grudge_score = excluded.grudge_score,
+                grudge_reasons_json = excluded.grudge_reasons_json,
+                mood = excluded.mood,
+                last_seen_at = excluded.last_seen_at
+            """,
+            (npc_id.lower(), player.lower(), mood, new_g, json.dumps(reasons, ensure_ascii=False), now),
+        )
+        await self._db.commit()
+        if delta >= 10 and clean_reason:
+            await self.add_memory(
+                npc_id,
+                player,
+                f"Grudge against {player}: {clean_reason}",
+                importance=8,
+                category="episodic",
+                tags=["grudge", "rivalry", "cheese" if any(w in clean_reason.lower() for w in ("coward", "trap", "boat", "hound", "explosive")) else "combat"],
+                pinned=(delta >= 20),
+            )
+        return {"grudge_score": new_g, "grudge_reasons": reasons, "mood": mood}
+
+    async def get_player_pvp_grudges(self, player: str, bandit_ids: set[str]) -> dict[str, dict[str, Any]]:
+        """Return hidden grudge_score + trust_score map across PvP NPCs for a player."""
+        assert self._db is not None
+        out: dict[str, dict[str, Any]] = {}
+        async with self._db.execute(
+            "SELECT npc_id, grudge_score, trust_score, grudge_reasons_json FROM npc_relationships WHERE player = ?",
+            (player.lower(),),
+        ) as cur:
+            for r in await cur.fetchall():
+                nid = str(r["npc_id"])
+                if nid in bandit_ids:
+                    try:
+                        reasons = list(json.loads(r["grudge_reasons_json"] or "[]"))
+                    except Exception:  # noqa: BLE001
+                        reasons = []
+                    out[nid] = {
+                        "grudge_score": int(r["grudge_score"] or 0),
+                        "trust_score": int(r["trust_score"] or 0),
+                        "grudge_reasons": reasons,
+                    }
+        return out
 
     async def list_player_relationships(self, player: str, limit: int = 8) -> list[dict[str, Any]]:
         assert self._db is not None
