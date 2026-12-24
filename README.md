@@ -7,7 +7,7 @@ Server **Minecraft Java Edition `26.4.1` (Fabric, Java 25)** theo triết lý **
 
 ---
 
-## 1. Kiến trúc tổng thể (Production `v4.2.1`)
+## 1. Kiến trúc tổng thể (Production `v4.3.0`)
 
 ```text
 Vanilla MC 26.4.1 Client (Zero Client Mods)
@@ -16,7 +16,7 @@ Vanilla MC 26.4.1 Client (Zero Client Mods)
           └─► Velocity Edge Proxy 4.4.1 + Mc1ReconnectPlugin (Up 24/7)
                  ├──► [Khi mc đang restart] PicoLimbo (Rust, <10 MB RAM — không văng client!)
                  └──► [Chơi bình thường] Fabric 26.4.1 Backend (mc-net nội bộ)
-                        ├─ Carpet Fake Players + Server-side Mod `mc1-human-ai 4.2.1` (20 TPS)
+                        ├─ Carpet Fake Players + Server-side Mod `mc1-human-ai 4.3.0` (20 TPS)
                         │    • PvP 26.4.1 (Mace, Spear, Trident, Fire Charge, Multishot Crossbow)
                         │    • 3D Grid A* Pathfinding, Thú cưỡi 20 TPS, Trại tạm tự hoàn nguyên
                         │    • Thợ Xây `Bram` (Flatten, 5 Blueprint + Dynamic `.nbt` xoay 4 hướng, Scaffolding)
@@ -37,7 +37,7 @@ Vanilla MC 26.4.1 Client (Zero Client Mods)
 
 ---
 
-## 2. Tính năng nổi bật của Hệ thống Living World NPC (`v4.2.1`)
+## 2. Tính năng nổi bật của Hệ thống Living World NPC (`v4.3.0`)
 
 - **36 AI NPC đa dạng (100% server-side, Skin Fantasy + Bong bóng chat 3D trên đầu):**
   - **1 NPC God (`Seraph Aetherion`)**: Bay lơ lửng quanh người chơi, nắm ngữ cảnh thực tế (giờ game, tọa độ người chơi/NPC khác), dẫn đường bằng dải ánh sáng vàng 20 TPS (**Guidance of Grace**), dịch chuyển có trả giá & chống lạm dụng (**Astral Recall / Astral Tether**), Cống nạp (**Divine Offering**), Sắc lệnh (**Celestial Decree**), **Divine Favor** & phép **Second Wind**.

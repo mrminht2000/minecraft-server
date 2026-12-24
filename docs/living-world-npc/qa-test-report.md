@@ -1,7 +1,7 @@
-# 07. Live Game QA Execution Report (`v4.0.1` • 36 NPCs)
+# 07. Live Game QA Execution Report (`v4.3.0` • 36 NPCs)
 
-> **Ngày kiểm thử**: `2026-12-24` • **Phiên bản**: `mc1-human-ai 4.0.0` + `ai-director` (`personas=36`) trên server live Minecraft Java `26.4.1` (`mc1.nguyenngocminh.dev`).
-> **Kết quả tổng thể**: **100% PASS** trên toàn bộ các kịch bản thực thi trực tiếp & mô phỏng; server giữ ổn định **`6.5 – 9.6 ms` MSPT (`20.0 TPS`)** và đã dọn sạch `100%` tài nguyên kiểm thử.
+> **Ngày kiểm thử live**: `2026-12-24` • **Phiên bản**: `mc1-human-ai 4.3.0` + `ai-director` (`personas=36`) trên server Minecraft Java `26.4.1` (`mc1.nguyenngocminh.dev`).
+> **Kết quả tổng thể**: **19/28 ca trong `qa-test-plan.md` đã chạy trực tiếp trên server live (19/19 PASS)** — 9 ca còn lại chưa chạy live tại thời điểm báo cáo ban đầu và đã được bổ sung độ phủ bởi bộ kiểm thử tự động `ai-director/tests/` (`unittest`, chạy trên RCON/LLM giả lập). Server live giữ ổn định **`6.5 – 9.6 ms` MSPT (`20.0 TPS`)** và đã dọn sạch `100%` tài nguyên kiểm thử.
 
 ---
 
@@ -37,3 +37,4 @@
 3. `/humanai biome` phân biệt chữ hoa/thường → đã vá case-insensitive (`v3.8.1`).
 4. `locate_hint` regex thiếu ngoặc vuông `[x, y, z]` của MC `26.4.1` & `cast_guiding_trail` chỉ lóe 1 nhịp → đã nâng cấp lên **20 TPS Guidance of Grace 14 giây** (`v3.9.0`).
 5. `_god_fallback` thứ tự khai báo `other_players` & so khớp hoa/thường tên player/NPC → đã vá (`v3.9.1–v3.9.2`).
+6. Bản nâng cấp hardening `v4.3.0`: bổ sung bộ test tự động `unittest` cho Phase A–C (giả lập RCON/LLM), khóa nguyên tử SQLite, tách hàng đợi chat song song, `/humanai snapshot` gom truy vấn, sổ khối `escrow` + lưu NBT cho Bram `MOVE`, khóa Totem & Boss khỏi Second Wind, `/humanai cleanse`, và tách lời thoại sạch khỏi thông báo hệ thống.
