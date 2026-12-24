@@ -644,15 +644,12 @@ class WorldDirector:
         self,
         *,
         is_night: bool,
-        is_raining: bool,
         recent_event: str | None,
     ) -> dict[str, Any] | None:
         """Pick a contextual ambient banter template without consecutive repeats or LLM calls."""
         if not self.ambient_banter_templates:
             return None
         allowed = {"any", "night" if is_night else "day"}
-        if is_raining:
-            allowed.add("rain")
         if recent_event and recent_event.strip():
             allowed.add("event")
         eligible = [t for t in self.ambient_banter_templates if str(t.get("condition", "any")) in allowed]
@@ -6368,14 +6365,15 @@ class WorldDirector:
                     try:
                         events = await self.memory.get_recent_events(limit=1)
                         if events:
-                            raw_sum = str(events[0].get("summary") or "").strip().rstrip(".")
-                            if raw_sum:
-                                recent_summary = raw_sum[:80]
+                            ev_ts = float(events[0].get("created_at") or 0.0)
+                            if ev_ts > 0.0 and (now - ev_ts) <= 1800.0:
+                                raw_sum = str(events[0].get("summary") or "").strip().rstrip(".")
+                                if raw_sum:
+                                    recent_summary = raw_sum[:80]
                     except Exception:  # noqa: BLE001
                         recent_summary = None
                     template = self._pick_ambient_banter_template(
                         is_night=is_night,
-                        is_raining=False,
                         recent_event=recent_summary,
                     )
                     if not template:

@@ -1,8 +1,8 @@
 # =============================================================================
 # Contextual Ambient Banter Templates (Merchant-to-Merchant, Zero LLM Calls)
 # Placeholders: {speaker_a}, {speaker_b}, {player}, {event_summary}
-# Conditions: any | day | night | rain | event
-# Note: "event" templates are ONLY eligible when a real recent DB event exists.
+# Conditions: any | day | night | event
+# Note: "event" templates are ONLY eligible when a real recent DB event (<= 30m) exists.
 # =============================================================================
 
 templates:
@@ -38,18 +38,7 @@ templates:
     line_a: "Sharp chill beneath the stars tonight, {speaker_b}. Half the bandits are probably huddled round damp fires."
     line_b: "Better they freeze out there than trouble our stalls, {speaker_a}."
 
-  # --- Rain (2 templates) ---
-  - id: rain_wet_cargo
-    condition: rain
-    line_a: "Mind the tarps, {speaker_b}! One leak in this downpour and my finest parchment turns to soup."
-    line_b: "Already doubled the oilcloth, {speaker_a} — at least rain keeps the highwaymen shivering in the brush."
-
-  - id: rain_muddy_wheels
-    condition: rain
-    line_a: "My wagon wheels will sink axle-deep if this storm lasts till dusk, {speaker_b}."
-    line_b: "Just brew a hot mug and wait it out, {speaker_a} — even {player} prefers shelter over muddy boots."
-
-  # --- Real World Event (2 templates; ONLY eligible when recent_event is non-empty) ---
+  # --- Real World Event (2 templates; ONLY eligible when recent_event <= 30m exists) ---
   - id: event_fresh_chronicle
     condition: event
     line_a: "Did you hear the herald's word, {speaker_b}? {event_summary}."

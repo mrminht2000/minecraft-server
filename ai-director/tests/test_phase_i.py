@@ -386,14 +386,16 @@ class TestI7LineVariety(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(banter_path.is_file(), "Missing ambient_banter.yaml")
             templates = yaml.safe_load(banter_path.read_text(encoding="utf-8"))["templates"]
             self.assertGreaterEqual(len(templates), 10)
-            contextual = [t for t in templates if t.get("condition", "any") in {"day", "night", "rain", "event"}]
+            contextual = [t for t in templates if t.get("condition", "any") in {"day", "night", "event"}]
             self.assertGreaterEqual(len(contextual), 4)
+            rain_templates = [t for t in templates if t.get("condition") == "rain"]
+            self.assertEqual(rain_templates, [], "Dead rain templates should be removed without real weather query")
 
             # 50 consecutive banter picks never repeat adjacent & 0 LLM calls & never fabricate events
             last_id = None
             for _ in range(50):
                 t = director._pick_ambient_banter_template(
-                    is_night=False, is_raining=False, recent_event=None
+                    is_night=False, recent_event=None
                 )
                 self.assertIsNotNone(t)
                 assert t is not None
@@ -406,7 +408,7 @@ class TestI7LineVariety(unittest.IsolatedAsyncioTestCase):
             seen_event = False
             for _ in range(120):
                 t = director._pick_ambient_banter_template(
-                    is_night=False, is_raining=False, recent_event="Zygardoge slew Malakor"
+                    is_night=False, recent_event="Zygardoge slew Malakor"
                 )
                 assert t is not None
                 if t.get("condition") == "event":
@@ -435,10 +437,32 @@ class TestI7LineVariety(unittest.IsolatedAsyncioTestCase):
             )
             await mem.log_world_event("boss_slain", "P01 vanquished Sir Kaelen", actor="P01")
             with patch("src.world_director.asyncio.sleep", new=AsyncMock()):
-                await director._maybe_ambient_npc_banter(1000.0)
+                await director._maybe_ambient_npc_banter(time.time())
             self.assertEqual(len(brain.calls), 0)
             says = [c for c in rcon.log if "tellraw " in c]
             self.assertEqual(len(says), 2, f"Expected 2 banter lines, got: {says}")
+
+            # Event older than 30 minutes (1860s ago) must NOT be passed to template picker; 10m ago MUST be!
+            now_ts = time.time()
+            seen_recent_args: list[str | None] = []
+            orig_pick = director._pick_ambient_banter_template
+
+            def spy_pick(**kw):
+                seen_recent_args.append(kw.get("recent_event"))
+                return orig_pick(**kw)
+
+            with (
+                patch.object(director, "_pick_ambient_banter_template", side_effect=spy_pick),
+                patch("src.world_director.asyncio.sleep", new=AsyncMock()),
+            ):
+                await mem._db.execute("UPDATE world_events SET created_at = ?", (now_ts - 1860.0,))
+                await mem._db.commit()
+                await director._maybe_ambient_npc_banter(now_ts)
+                await mem._db.execute("UPDATE world_events SET created_at = ?", (now_ts - 600.0,))
+                await mem._db.commit()
+                await director._maybe_ambient_npc_banter(now_ts)
+            self.assertIsNone(seen_recent_args[0], "Stale (>30m) world event must be ignored!")
+            self.assertEqual(seen_recent_args[1], "P01 vanquished Sir Kaelen")
         finally:
             await mem.close()
 
