@@ -25,6 +25,6 @@ public final class HumanAiMod implements DedicatedServerModInitializer {
         ServerLivingEntityEvents.ALLOW_DEATH.register(MANAGER::onAllowDeath);
         UseEntityCallback.EVENT.register(MANAGER::onUseEntity);
 
-        HumanAiManager.LOGGER.info("MC1 Human AI 3.8.0 initialized (MC 26.4.1 PvP + Mounts/Camels + Biome Query + Anti-Cheese + Living World)");
+        HumanAiManager.LOGGER.info("MC1 Human AI 3.9.0 initialized (MC 26.4.1 PvP + Mounts + Biome + Guidance of Grace + Astral Recall/Mend/SecondWind)");
     }
 }

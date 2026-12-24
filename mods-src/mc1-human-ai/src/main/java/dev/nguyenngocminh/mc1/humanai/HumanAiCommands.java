@@ -440,6 +440,77 @@ public final class HumanAiCommands {
                                         })
                                 )
                         )
+                        .then(Commands.literal("godtrail")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .then(Commands.argument("tx", FloatArgument.floatArg())
+                                                .then(Commands.argument("tz", FloatArgument.floatArg())
+                                                        .then(Commands.argument("label", StringArgument.word())
+                                                                .executes(ctx -> {
+                                                                    String pName = StringArgument.getString(ctx, "player");
+                                                                    float tx = FloatArgument.getFloat(ctx, "tx");
+                                                                    float tz = FloatArgument.getFloat(ctx, "tz");
+                                                                    String label = StringArgument.getString(ctx, "label");
+                                                                    boolean ok = manager.startGodTrail(ctx.getSource().getServer(), pName, tx, tz, label);
+                                                                    ctx.getSource().sendSuccess(() -> Component.literal(ok ? "TRAIL_STARTED " + pName : "TRAIL_FAILED"), false);
+                                                                    return ok ? 1 : 0;
+                                                                })
+                                                        )
+                                                )
+                                        )
+                                )
+                        )
+                        .then(Commands.literal("recall")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .executes(ctx -> {
+                                            String res = manager.recallPlayerToRespawn(ctx.getSource().getServer(), StringArgument.getString(ctx, "player"));
+                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                            return res.startsWith("RECALLED") ? 1 : 0;
+                                        })
+                                )
+                        )
+                        .then(Commands.literal("mend")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .then(Commands.argument("pct", FloatArgument.floatArg(0.05f, 1.0f))
+                                                .executes(ctx -> {
+                                                    String res = manager.mendHeldItem(
+                                                            ctx.getSource().getServer(),
+                                                            StringArgument.getString(ctx, "player"),
+                                                            FloatArgument.getFloat(ctx, "pct")
+                                                    );
+                                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                    return res.startsWith("MENDED") ? 1 : 0;
+                                                })
+                                        )
+                                )
+                        )
+                        .then(Commands.literal("combatcheck")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .then(Commands.argument("windowSec", IntegerArgument.integer(1, 120))
+                                                .executes(ctx -> {
+                                                    String res = manager.checkPlayerCombat(
+                                                            ctx.getSource().getServer(),
+                                                            StringArgument.getString(ctx, "player"),
+                                                            IntegerArgument.getInteger(ctx, "windowSec")
+                                                    );
+                                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                    return 1;
+                                                })
+                                        )
+                                )
+                        )
+                        .then(Commands.literal("secondwind")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .then(Commands.argument("enabled", BooleanArgument.bool())
+                                                .executes(ctx -> {
+                                                    String pName = StringArgument.getString(ctx, "player");
+                                                    boolean en = BooleanArgument.getBool(ctx, "enabled");
+                                                    manager.setSecondWind(pName, en);
+                                                    ctx.getSource().sendSuccess(() -> Component.literal("SECOND_WIND " + pName + " " + en), false);
+                                                    return 1;
+                                                })
+                                        )
+                                )
+                        )
                         .then(Commands.literal("list")
                                 .executes(ctx -> {
                                     Collection<HumanAiState> all = manager.listStates();

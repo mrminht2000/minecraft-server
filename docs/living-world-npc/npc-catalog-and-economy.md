@@ -6,8 +6,12 @@ Tài liệu này tổng hợp danh mục đầy đủ **35 NPC** (gồm **5 NPC 
 
 ## 1. Danh mục 35 NPC hiện tại (`v3.8.0`)
 
-### 1.1 Thần Hộ Mệnh (1 NPC — `personas/god_aetherion.yaml`)
-- **`god_aetherion` (Seraph Aetherion)**: Gọi mọi nơi qua `@god` / `aetherion`. Bay lơ lửng 20 TPS quanh người triệu hồi (`godhover`), tự rời sau `120s` im lặng. Đọc được context live của server (giờ, thời tiết, tọa độ người chơi khác, danh vọng), hướng dẫn và ban phước tiếp tế/quang trời (có cooldown `45m`).
+### 1.1 Thần Hộ Mệnh (1 NPC — `personas/god_aetherion.yaml`, `v3.9.0`)
+- **`god_aetherion` (Seraph Aetherion)**: Gọi mọi nơi qua `@god` / `aetherion`. Bay lơ lửng 20 TPS quanh người triệu hồi (`godhover`), tự rời sau `120s` im lặng.
+  - **Dẫn đường Guidance of Grace (`guide_trail` / `locate_hint`)**: Sóng hạt ánh sáng vàng rực 20 TPS chạy liên tục `14 giây` bám theo người chơi + la bàn Action Bar real-time tới người chơi khác, NPC hoặc công trình/biome.
+  - **Hệ thống Đức Tin (`Divine Favor: -100..+100`) & Phán Xét**: Cứu thương nhân/Crimson Hunt/Cống nạp tăng Favor; tàn sát NPC hiền lành bị `-15 Favor`. `Favor <= -20` (*Forsaken*) bị khóa ban phước & teleport tới khi chuộc tội; `Favor >= 40` (*Chosen*) giảm `25%` cooldown phước lành; `Favor >= 60` kích hoạt **Second Wind** (cứu chết 1 lần/24h trước quái thường/môi trường, không can thiệp PvP/Boss, trừ `-25 Favor`).
+  - **Teleport cân bằng**: `astral_recall` (về Giường/Spawn, `4E`/`8G`, CD `45m`, chống combat-log `15s`, phạt Exhaustion) & `astral_tether` (tới người chơi khác có xác nhận `accept`, `2 Pearl + 8E/12G`, CD `60m`, chặn vượt End, phạt Exhaustion).
+  - **Cống nạp (`divine_offering`) & Sự kiện Thiên Giới**: Đổi lễ vật lấy `Favor/Luck`, `Haste II`, `Night Vision + Water Breathing`, `Mend Spark (+35% độ bền)`, `Absolution (Rửa tội + giảm -25 Grudge)`; phát **Celestial Omen** cảnh báo + `Resistance I (45s)` trước `Crimson Hunt` cho người `Favor >= 25` và giao **Celestial Decree**.
 
 ### 1.2 NPC Lang Thang, Cướp, Mini-Boss, Boss & Đội hình (14 NPC — `personas/roaming_npcs.yaml`)
 

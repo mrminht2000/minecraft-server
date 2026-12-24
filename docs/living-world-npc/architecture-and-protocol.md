@@ -42,6 +42,11 @@ Tất cả lệnh được đăng ký tại [HumanAiCommands.java](../../mods-sr
 | `merchant` / `unmerchant` | `<bot> <villagerTag>` | Gắn/gỡ AI tự vệ, đi dạo & bắt sự kiện tấn công cho Thương nhân |
 | `merchantwalk` | `<bot> <target>` | Thương nhân đi lại gần người chơi gọi |
 | `godhover` / `ungod` | `<bot> <summoner>` | Khóa `noGravity=true`, `abilities.flying=true`, bay lượn 20 TPS an toàn trần/tường quanh người triệu hồi |
+| `godtrail` | `<player> <tx> <tz> <label>` | Vẽ dải **Guidance of Grace** vàng rực (`WAX_ON` + `FLAME` + `END_ROD` + `TOTEM_OF_UNDYING`) chạy 20 TPS liên tục `14 giây` bám theo người chơi + la bàn Action Bar |
+| `recall` | `<player>` | Dịch chuyển an toàn tới chính xác Giường / Respawn Anchor / World Spawn qua `findRespawnPositionAndUseSpawnBlock` |
+| `mend` | `<player> <pct>` | Phục hồi `pct` (vd: `0.35` = 35%) độ bền vật phẩm cầm trên tay chính cho nghi lễ **Mend Spark** |
+| `combatcheck` | `<player> <windowSec>` | Kiểm tra chống combat-log (`15s`) trước khi cho phép `astral_recall` / `astral_tether` |
+| `secondwind` | `<player> <true\|false>` | Kích hoạt phép cứu nguy **Second Wind** (trong `onAllowDeath`, chỉ cứu trước quái thường/môi trường khi `Favor >= 60`, tuyệt đối không can thiệp PvP/Boss) |
 | `trackbubble` | `<host> <bubbleTag> <ticks>` | Bám bong bóng chat `text_display` trên đầu NPC ở 20 TPS |
 | `status` / `list` | `[<bot>]` | Kiểm tra trạng thái live của bot |
 
@@ -58,6 +63,7 @@ Thay vì mở socket phụ, `mc1-human-ai` ghi các dòng log có tiền tố c�
 | `KILLED <bot> BY <killer> MODE <FULL\|BASIC_ONLY\|NONE>` | Bắn trong `ServerLivingEntityEvents.ALLOW_DEATH` trước khi bot biến mất | Xác định chính xác chế độ rơi đồ, thưởng Nemesis/Trial/World Event/Bounty, ghi sử thi |
 | `NPC_VICTORY <bot> OVER <victim>` | Bắn khi NPC giết được người chơi | Thăng hạng **Nemesis** (`Rank + 1`), gán 1 trong 5 điểm yếu ngẫu nhiên, phát thông báo toàn khu vực |
 | `DISENGAGE <bot> FROM <target>` | Bắn 1 lần duy nhất khi NPC bị cheese/nhốt không đánh trả được qua 2 nhịp rút lui | Despawn sạch không rơi đồ, tăng mạnh `grudge_score`, nạp bài học anti-trap |
+| `GOD_SECOND_WIND <player>` | Bắn khi phép **Second Wind** của God cứu người chơi Đức Tin cao thoát chết trước quái thường/môi trường | Trừ `-25 Divine Favor`, đặt cooldown `24 giờ` và ghi sử thi thế giới |
 | `MATCH_REPORT <json>` | JSON telemetry toàn trận đấu | Đưa vào `combat_harness.process_match_report()` (chạy offline ngay lập tức + xếp hàng `reflection_queue`) |
 | `PVP_SKILL <bot> <skill> ...` | Audit log kỹ năng (`MACE_SMASH`, `SPEAR_STRIKE`, `TRIDENT_THROW`, `FIRE_CHARGE`, `MILK_CLEANSE`, `VOID_BLINK_SAVE`) | Theo dõi và kiểm thử đấu trường trực tiếp |
 

@@ -11,6 +11,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
@@ -18,11 +20,14 @@ import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
@@ -34,6 +39,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -112,9 +118,28 @@ public final class HumanAiManager {
         }
     }
 
+    private static final class TrackedGodTrail {
+        final String playerName;
+        final double targetX;
+        final double targetZ;
+        final String label;
+        int remainingTicks;
+
+        TrackedGodTrail(String playerName, double targetX, double targetZ, String label, int remainingTicks) {
+            this.playerName = playerName;
+            this.targetX = targetX;
+            this.targetZ = targetZ;
+            this.label = label;
+            this.remainingTicks = remainingTicks;
+        }
+    }
+
     private final Map<String, HumanAiState> active = new ConcurrentHashMap<>();
     private final Map<String, TrackedBubble> bubbles = new ConcurrentHashMap<>();
     private final Map<String, TrackedGodHover> godHovers = new ConcurrentHashMap<>();
+    private final Map<String, TrackedGodTrail> godTrails = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> playerLastCombatTick = new ConcurrentHashMap<>();
+    private final Set<String> secondWindArmed = ConcurrentHashMap.newKeySet();
     private final Map<String, String> merchantBindings = new ConcurrentHashMap<>();
     private final Map<String, UUID> merchantMobThreats = new ConcurrentHashMap<>();
     private final Map<String, Long> merchantLastPlayerHitTick = new ConcurrentHashMap<>();
@@ -1191,9 +1216,150 @@ public final class HumanAiManager {
         }
     }
 
+    public boolean startGodTrail(MinecraftServer server, String playerName, double tx, double tz, String label) {
+        ServerPlayer p = findOnlinePlayer(server, playerName);
+        if (p == null || p.isRemoved() || !p.isAlive()) return false;
+        String key = p.getScoreboardName().toLowerCase(Locale.ROOT);
+        String cleanLabel = (label == null || label.isBlank()) ? "Destination" : label.replace('_', ' ');
+        godTrails.put(key, new TrackedGodTrail(p.getScoreboardName(), tx, tz, cleanLabel, 280)); // 14s animated golden ribbon!
+        LOGGER.info("[MC1-HUMAN-AI] GOD_TRAIL {} -> ({},{}) [{}]", p.getScoreboardName(), (int) tx, (int) tz, cleanLabel);
+        return true;
+    }
+
+    private static String compassBearing(double dx, double dz) {
+        double deg = (Math.toDegrees(Math.atan2(dx, -dz)) + 360.0) % 360.0;
+        String[] dirs = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
+        return dirs[(int) Math.floor(((deg + 22.5) % 360.0) / 45.0)];
+    }
+
+    private void tickGodTrails(MinecraftServer server) {
+        if (godTrails.isEmpty()) return;
+        for (String key : new ArrayList<>(godTrails.keySet())) {
+            TrackedGodTrail tr = godTrails.get(key);
+            if (tr == null) continue;
+            tr.remainingTicks--;
+            ServerPlayer p = findOnlinePlayer(server, tr.playerName);
+            if (p == null || p.isRemoved() || !p.isAlive() || tr.remainingTicks <= 0) {
+                godTrails.remove(key);
+                continue;
+            }
+            double dx = tr.targetX - p.getX();
+            double dz = tr.targetZ - p.getZ();
+            double dist = Math.hypot(dx, dz);
+            ServerLevel level = p.level();
+            if (dist < 6.0) {
+                level.sendParticles(ParticleTypes.HAPPY_VILLAGER, p.getX(), p.getY() + 1.4, p.getZ(), 18, 0.7, 0.7, 0.7, 0.05);
+                p.sendSystemMessage(
+                        net.minecraft.network.chat.Component.literal("✦ You have arrived at " + tr.label + "!")
+                                .withStyle(net.minecraft.ChatFormatting.GOLD),
+                        true
+                );
+                godTrails.remove(key);
+                continue;
+            }
+            // Emit animated golden Guidance of Grace waves every 3 ticks (high daylight visibility!)
+            if (tr.remainingTicks % 3 == 0) {
+                double ux = dx / dist;
+                double uz = dz / dist;
+                double maxLen = Math.min(24.0, dist);
+                double phase = (280 - tr.remainingTicks) * 0.45;
+                for (double step = 2.0; step <= maxLen; step += 1.8) {
+                    double sx = p.getX() + ux * step;
+                    double sz = p.getZ() + uz * step;
+                    int surfY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(sx), (int) Math.floor(sz));
+                    double baseY = (surfY > level.getMinY() && Math.abs(surfY - p.getY()) <= 10.0)
+                            ? Math.max(p.getY() + 0.9, surfY + 0.85)
+                            : (p.getY() + 1.25);
+                    double sy = baseY + 0.35 * Math.sin(step * 0.45 - phase);
+                    level.sendParticles(ParticleTypes.WAX_ON, sx, sy, sz, 2, 0.08, 0.08, 0.08, 0.01);
+                    if (((int) step) % 3 == 0) {
+                        level.sendParticles(ParticleTypes.END_ROD, sx, sy + 0.15, sz, 1, 0.04, 0.04, 0.04, 0.005);
+                        level.sendParticles(ParticleTypes.FLAME, sx, sy, sz, 1, 0.04, 0.04, 0.04, 0.005);
+                    }
+                }
+                // Tall radiant golden tip beacon at 24m (or destination)
+                double tipX = p.getX() + ux * maxLen;
+                double tipZ = p.getZ() + uz * maxLen;
+                int tipSurf = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(tipX), (int) Math.floor(tipZ));
+                double tipY = (tipSurf > level.getMinY() && Math.abs(tipSurf - p.getY()) <= 12.0)
+                        ? Math.max(p.getY() + 1.4, tipSurf + 1.4)
+                        : (p.getY() + 1.9);
+                level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, tipX, tipY, tipZ, 6, 0.25, 0.9, 0.25, 0.02);
+                level.sendParticles(ParticleTypes.GLOW, tipX, tipY + 0.6, tipZ, 5, 0.25, 0.5, 0.25, 0.02);
+            }
+            if (tr.remainingTicks % 10 == 0) {
+                String bearing = compassBearing(dx, dz);
+                p.sendSystemMessage(
+                        net.minecraft.network.chat.Component.literal(
+                                "✦ Guidance of Grace → " + bearing + " • " + (int) Math.round(dist) + "m (" + tr.label + ")"
+                        ).withStyle(net.minecraft.ChatFormatting.GOLD),
+                        true
+                );
+            }
+        }
+    }
+
+    public String recallPlayerToRespawn(MinecraftServer server, String playerName) {
+        ServerPlayer p = findOnlinePlayer(server, playerName);
+        if (p == null || p.isRemoved() || !p.isAlive()) return "ERR offline";
+        ServerLevel oldLevel = p.level();
+        oldLevel.sendParticles(ParticleTypes.PORTAL, p.getX(), p.getY() + 1.0, p.getZ(), 32, 0.5, 0.9, 0.5, 0.12);
+        TeleportTransition tr = p.findRespawnPositionAndUseSpawnBlock(true, TeleportTransition.DO_NOTHING);
+        if (tr == null) {
+            tr = TeleportTransition.createDefault(p, TeleportTransition.DO_NOTHING);
+        }
+        ServerPlayer moved = p.teleport(tr);
+        if (moved == null) moved = p;
+        Vec3 pos = moved.position();
+        moved.level().sendParticles(ParticleTypes.TOTEM_OF_UNDYING, pos.x, pos.y + 1.1, pos.z, 28, 0.5, 0.8, 0.5, 0.08);
+        String dimId = moved.level().dimension().identifier().toString();
+        LOGGER.info("[MC1-HUMAN-AI] GOD_RECALL {} -> {} ({},{},{})", moved.getScoreboardName(), dimId, (int) pos.x, (int) pos.y, (int) pos.z);
+        return String.format(Locale.ROOT, "RECALLED %s %.1f %.1f %.1f", dimId, pos.x, pos.y, pos.z);
+    }
+
+    public String mendHeldItem(MinecraftServer server, String playerName, float pct) {
+        ServerPlayer p = findOnlinePlayer(server, playerName);
+        if (p == null || p.isRemoved() || !p.isAlive()) return "ERR offline";
+        ItemStack stack = p.getMainHandItem();
+        if (stack.isEmpty() || !stack.isDamageableItem() || stack.getDamageValue() <= 0) {
+            return "NOT_DAMAGEABLE";
+        }
+        int maxDmg = stack.getMaxDamage();
+        int curDmg = stack.getDamageValue();
+        int heal = Math.max(1, Math.round(maxDmg * Math.max(0.05f, Math.min(1.0f, pct))));
+        int newDmg = Math.max(0, curDmg - heal);
+        stack.setDamageValue(newDmg);
+        int repaired = curDmg - newDmg;
+        p.level().sendParticles(ParticleTypes.ENCHANT, p.getX(), p.getY() + 1.3, p.getZ(), 24, 0.5, 0.5, 0.5, 0.25);
+        p.level().sendParticles(ParticleTypes.HAPPY_VILLAGER, p.getX(), p.getY() + 1.2, p.getZ(), 12, 0.4, 0.4, 0.4, 0.05);
+        LOGGER.info("[MC1-HUMAN-AI] GOD_MEND {} item={} repaired={}", p.getScoreboardName(), stack.getHoverName().getString(), repaired);
+        return "MENDED " + stack.getHoverName().getString() + " +" + repaired;
+    }
+
+    public String checkPlayerCombat(MinecraftServer server, String playerName, int windowSec) {
+        ServerPlayer p = findOnlinePlayer(server, playerName);
+        if (p == null) return "COMBAT false 999";
+        long last = playerLastCombatTick.getOrDefault(p.getUUID(), -999999L);
+        long diffTicks = serverTick - last;
+        long secAgo = Math.max(0L, diffTicks / 20L);
+        boolean inCombat = diffTicks >= 0 && diffTicks < (windowSec * 20L);
+        return "COMBAT " + inCombat + " " + secAgo;
+    }
+
+    public void setSecondWind(String playerName, boolean enabled) {
+        if (playerName == null || playerName.isBlank()) return;
+        String key = playerName.toLowerCase(Locale.ROOT);
+        if (enabled) {
+            secondWindArmed.add(key);
+        } else {
+            secondWindArmed.remove(key);
+        }
+    }
+
     public void tick(MinecraftServer server) {
         serverTick++;
         tickGodHover(server);
+        tickGodTrails(server);
         tickBubbles(server);
         tickTempBlocks();
         campManager.tick();
@@ -1247,6 +1413,14 @@ public final class HumanAiManager {
 
         String msgId = source.type().msgId();
         Entity attacker = source.getEntity();
+
+        // Track real-player combat timestamps (for Astral Teleport 15s anti-combat-log guard!)
+        if (!isFakeOrManagedPlayer(victim) && damageTaken > 0.2f) {
+            playerLastCombatTick.put(victim.getUUID(), serverTick);
+        }
+        if (attacker instanceof ServerPlayer attSp && !isFakeOrManagedPlayer(attSp) && damageTaken > 0.2f) {
+            playerLastCombatTick.put(attSp.getUUID(), serverTick);
+        }
 
         // Resolve indirect player attribution (tamed Wolf/Pet owner OR Bed/Anchor/Crystal explosion near a player!)
         ServerPlayer attributedPlayer = null;
@@ -1547,6 +1721,22 @@ public final class HumanAiManager {
                 );
                 LOGGER.info("[MC1-HUMAN-AI] MATCH_REPORT {}", json);
                 LOGGER.info("[MC1-HUMAN-AI] NPC_VICTORY {} OVER {}", victor.botName, victimName);
+            } else if (victor == null && !(src instanceof ServerPlayer) && secondWindArmed.remove(key)) {
+                // v3.9 Second Wind Miracle (ONLY for high-Devotion players vs non-PvP mob/fall/lava; NEVER vs Boss/PvP!)
+                dying.setHealth(Math.min(dying.getMaxHealth(), 6.0f));
+                dying.fallDistance = 0.0f;
+                dying.clearFire();
+                dying.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 200, 0));
+                dying.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 200, 0));
+                dying.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 80, 1));
+                dying.level().sendParticles(ParticleTypes.TOTEM_OF_UNDYING, dying.getX(), dying.getY() + 1.0, dying.getZ(), 42, 0.7, 0.9, 0.7, 0.15);
+                dying.sendSystemMessage(
+                        net.minecraft.network.chat.Component.literal("✦ Seraph Aetherion's Second Wind snatched thee from death's grasp! (-25 Divine Favor)")
+                                .withStyle(net.minecraft.ChatFormatting.AQUA, net.minecraft.ChatFormatting.BOLD),
+                        false
+                );
+                LOGGER.info("[MC1-HUMAN-AI] GOD_SECOND_WIND {}", dying.getScoreboardName());
+                return false;
             }
         }
         return true;

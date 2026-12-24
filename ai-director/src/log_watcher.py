@@ -122,6 +122,10 @@ class MinecraftLogWatcher:
                 bot_name, target = m_dis.group(1), m_dis.group(2)
                 await self.on_event(LogEvent("npc_disengage", target, bot_name))
                 return
+            m_sw = re.match(r"^GOD_SECOND_WIND\s+([A-Za-z0-9_]+)$", payload)
+            if m_sw:
+                await self.on_event(LogEvent("god_second_wind", m_sw.group(1), ""))
+                return
             if payload.startswith("MATCH_REPORT "):
                 raw_json = payload[len("MATCH_REPORT ") :].strip()
                 await self.on_event(LogEvent("match_report", "system", raw_json))

@@ -743,6 +743,35 @@ class MemoryStore:
             "shadow_syndicate": await self.get_reputation(player, "shadow_syndicate"),
         }
 
+    async def get_divine_favor(self, player: str) -> int:
+        return await self.get_reputation(player, "divine_favor")
+
+    async def adjust_divine_favor(self, player: str, delta: int) -> int:
+        return await self.adjust_reputation(player, delta, faction="divine_favor")
+
+    @staticmethod
+    def favor_rank(score: int) -> str:
+        if score >= 60:
+            return "Radiant Chosen (Second Wind Ready)"
+        if score >= 40:
+            return "Chosen (-25% Blessing CD)"
+        if score >= 15:
+            return "Devout"
+        if score <= -20:
+            return "Forsaken (Atonement Required)"
+        return "Neutral"
+
+    async def reduce_all_grudges(self, player: str, amount: int) -> int:
+        """Reduce hidden PvP grudge scores across all NPCs for a player (used by Absolution ritual)."""
+        assert self._db is not None
+        dec = max(1, int(amount))
+        cur = await self._db.execute(
+            "UPDATE npc_relationships SET grudge_score = MAX(0, grudge_score - ?) WHERE player = ? AND grudge_score > 0",
+            (dec, player.lower()),
+        )
+        await self._db.commit()
+        return cur.rowcount or 0
+
     async def adjust_reputation(self, player: str, delta: int, faction: str = "valoria") -> int:
         assert self._db is not None
         fac = "valoria" if faction in {"valoria", "valoria_guild"} else faction.lower()

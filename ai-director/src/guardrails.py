@@ -10,6 +10,7 @@ import asyncio
 import logging
 import math
 import re
+import time
 from dataclasses import dataclass
 from typing import Any
 
@@ -101,6 +102,21 @@ class GuardedActionExecutor:
     def __init__(self, rcon: AsyncRconClient, memory: MemoryStore) -> None:
         self.rcon = rcon
         self.memory = memory
+        # Pending Astral Tether consent requests: target_lower -> (requester, expires_at, dim)
+        self.pending_tethers: dict[str, tuple[str, float, str]] = {}
+
+    async def _count_item(self, player: str, item_id: str) -> int:
+        resp = await self.rcon.command(f"clear {player} {item_id} 0")
+        m = re.search(r"Found (\d+) matching", resp or "")
+        return int(m.group(1)) if m else 0
+
+    async def _check_not_in_combat(self, player: str, window_sec: int = 15) -> tuple[bool, int]:
+        resp = await self.rcon.command(f"humanai combatcheck {player} {window_sec}")
+        m = re.search(r"COMBAT\s+(true|false)\s+(\d+)", resp or "")
+        if m and m.group(1) == "true":
+            rem = max(1, window_sec - int(m.group(2)))
+            return False, rem
+        return True, 0
 
     async def cast_guiding_trail(
         self,
@@ -108,37 +124,76 @@ class GuardedActionExecutor:
         origin: tuple[float, float, float],
         target_xz: tuple[float, float],
         dim: str,
+        label: str = "Destination",
     ) -> None:
-        """Spawn a radiant celestial particle path pointing from the player toward a target!"""
+        """Launch native 20 TPS animated 14-second Golden Guidance of Grace + Action Bar compass!"""
         px, py, pz = origin
         tx, tz = target_xz
-        dx, dz = tx - px, tz - pz
-        dist = math.hypot(dx, dz)
-        if dist < 2.0:
+        if math.hypot(tx - px, tz - pz) < 2.0:
             return
-        ux, uz = dx / dist, dz / dist
-        max_len = min(22.0, dist)
+        safe_lbl = re.sub(r"[^A-Za-z0-9_]", "_", label.strip())[:24] or "Destination"
         try:
             await self.rcon.command(
-                f"execute in {dim} run playsound minecraft:block.amethyst_block.chime master {player} {px:.1f} {py:.1f} {pz:.1f} 0.9 1.3"
+                f"execute in {dim} run playsound minecraft:block.amethyst_block.chime master {player} {px:.1f} {py:.1f} {pz:.1f} 1.0 1.25"
             )
-            # Draw 10 shimmering steps of end_rod + glow along the vector
-            for step in range(2, int(max_len) + 1, 2):
-                sx = px + ux * step
-                sz = pz + uz * step
-                sy = py + 1.2 + (step * 0.06)
-                await self.rcon.command(
-                    f"execute in {dim} run particle minecraft:end_rod {sx:.1f} {sy:.1f} {sz:.1f} 0.12 0.12 0.12 0.01 4 force {player}"
-                )
-            # Beacon flare at the tip of the 22-block ray
-            tip_x = px + ux * max_len
-            tip_z = pz + uz * max_len
-            tip_y = py + 1.8 + (max_len * 0.06)
-            await self.rcon.command(
-                f"execute in {dim} run particle minecraft:glow {tip_x:.1f} {tip_y:.1f} {tip_z:.1f} 0.35 0.6 0.35 0.02 18 force {player}"
-            )
+            await self.rcon.command(f"humanai godtrail {player} {tx:.1f} {tz:.1f} {safe_lbl}")
         except Exception as exc:  # noqa: BLE001
             log.debug("cast_guiding_trail note: %s", exc)
+
+    async def complete_pending_tether(self, target_player: str) -> tuple[bool, str]:
+        """Execute a consented Astral Tether teleport when the target player types 'accept'."""
+        t_key = target_player.lower()
+        req_entry = self.pending_tethers.get(t_key)
+        if not req_entry:
+            return False, ""
+        requester, expires_at, _ = req_entry
+        if time.time() > expires_at:
+            self.pending_tethers.pop(t_key, None)
+            return False, "The Astral Tether invitation has faded."
+
+        self.pending_tethers.pop(t_key, None)
+        req_p = sanitize_player(requester)
+        tgt_p = sanitize_player(target_player)
+
+        # Re-verify combat guard on BOTH players!
+        ok_r, rem_r = await self._check_not_in_combat(req_p, 15)
+        ok_t, rem_t = await self._check_not_in_combat(tgt_p, 15)
+        if not ok_r:
+            return False, f"{req_p} entered combat ({rem_r}s remaining) — Astral Tether cancelled."
+        if not ok_t:
+            return False, f"You are in combat ({rem_t}s remaining) — Astral Tether cancelled."
+
+        # Deduct cost: (8 Emeralds OR 12 Gold Ingots) + 2 Ender Pearls from requester
+        pearls = await self._count_item(req_p, "minecraft:ender_pearl")
+        emeralds = await self._count_item(req_p, "minecraft:emerald")
+        gold = await self._count_item(req_p, "minecraft:gold_ingot")
+        if pearls < 2 or (emeralds < 8 and gold < 12):
+            return False, f"{req_p} lacks the offering (requires 2 Ender Pearls + 8 Emeralds or 12 Gold Ingots)."
+        await self.rcon.command(f"clear {req_p} minecraft:ender_pearl 2")
+        if emeralds >= 8:
+            await self.rcon.command(f"clear {req_p} minecraft:emerald 8")
+            cost_lbl = "8 Emeralds + 2 Ender Pearls"
+        else:
+            await self.rcon.command(f"clear {req_p} minecraft:gold_ingot 12")
+            cost_lbl = "12 Gold Ingots + 2 Ender Pearls"
+
+        await self.rcon.command(f"execute at {req_p} run particle minecraft:portal ~ ~1 ~ 0.6 0.9 0.6 0.15 40 force")
+        await self.rcon.command(f"tp {req_p} {tgt_p}")
+        await self.rcon.command(f"execute at {req_p} run particle minecraft:totem_of_undying ~ ~1 ~ 0.6 0.9 0.6 0.12 35 force")
+        await self.rcon.command(f"execute at {req_p} run playsound minecraft:entity.enderman.teleport master @a[distance=..24] ~ ~ ~ 0.9 0.85")
+        # Balanced Astral Exhaustion penalty (cannot be used to ambush or cheese combat!)
+        await self.rcon.command(f"effect give {req_p} minecraft:slowness 20 0 true")
+        await self.rcon.command(f"effect give {req_p} minecraft:weakness 30 0 true")
+        await self.rcon.command(f"effect give {req_p} minecraft:hunger 30 1 true")
+        await self.rcon.command(f"effect give {req_p} minecraft:nausea 6 0 true")
+        # Non-lethal 3-heart void toll if healthy (> 8 HP)
+        hp_raw = await self.rcon.command(f"data get entity {req_p} Health")
+        m_hp = re.search(r"([0-9]+(?:\.[0-9]+)?)f", hp_raw or "")
+        if m_hp and float(m_hp.group(1)) > 10.0:
+            await self.rcon.command(f"damage {req_p} 6 minecraft:magic")
+        await self.memory.set_cooldown(f"god:tether:{req_p.lower()}", 3600)
+        await self.memory.log_world_event("god_tether", f"Seraph Aetherion tethered {req_p} across Valoria to {tgt_p}.", req_p)
+        return True, f"Astral Tether complete! {req_p} arrived beside {tgt_p} (-{cost_lbl}, Astral Exhaustion applied)."
 
     async def execute_god_tool(
         self,
@@ -157,6 +212,16 @@ class GuardedActionExecutor:
         # 1. Dismiss self
         if tool == "dismiss":
             return GuardedResult(True, "DISMISS_GOD")
+
+        # Divine Favor & Moral Judgment check!
+        favor = await self.memory.get_divine_favor(player)
+        cd_mult = 0.75 if favor >= 40 else 1.0  # Chosen (-25% regular blessing cooldowns!)
+        if favor <= -20 and tool not in {"divine_offering", "locate_hint", "guide_trail", "celestial_decree"}:
+            await self.rcon.command(f"execute at {player} run playsound minecraft:entity.lightning_bolt.thunder master {player} ~ ~ ~ 0.5 0.9")
+            return GuardedResult(
+                False,
+                f"Thou art Forsaken (Divine Favor {favor}) — atone with an Absolution or Tribute offering before seeking blessings!",
+            )
 
         # 2. Weather clear (global 30m cooldown, max 2/day)
         if tool == "set_weather_clear":
@@ -194,7 +259,7 @@ class GuardedActionExecutor:
             await self.rcon.command(
                 f"execute at {player} run particle minecraft:heart ~ ~1.5 ~ 0.6 0.6 0.6 0.05 12 force"
             )
-            await self.memory.set_cooldown(key, 1200)
+            await self.memory.set_cooldown(key, int(1200 * cd_mult))
             return GuardedResult(True, f"Restored vitality to {player}.")
 
         # 5. Minor buff (20m per-player cooldown, strict whitelist)
@@ -214,7 +279,7 @@ class GuardedActionExecutor:
             await self.rcon.command(
                 f"execute at {player} run particle minecraft:enchant ~ ~1 ~ 0.8 0.8 0.8 0.2 25 force"
             )
-            await self.memory.set_cooldown(key, 1200)
+            await self.memory.set_cooldown(key, int(1200 * cd_mult))
             return GuardedResult(True, f"Bestowed {effect.split(':')[1]} ({duration}s) upon {player}.")
 
         # 6. Basic item blessing (60m per-player cooldown, strict whitelist!)
@@ -235,11 +300,11 @@ class GuardedActionExecutor:
             await self.rcon.command(
                 f"execute at {player} run particle minecraft:end_rod ~ ~1 ~ 0.6 0.6 0.6 0.05 18 force"
             )
-            await self.memory.set_cooldown(key, 3600)
+            await self.memory.set_cooldown(key, int(3600 * cd_mult))
             await self.memory.log_world_event("god_blessing", f"Seraph Aetherion granted {qty}x {item.split(':')[1]} to {player}.", player)
             return GuardedResult(True, f"Granted {qty}x {item.split(':')[1]} to {player}.")
 
-        # 7. Directional hint + celestial guiding trail (no teleport!)
+        # 7. Directional hint + native 20 TPS Guidance of Grace (fixed MC 26.4.1 [x, y, z] brackets!)
         if tool == "locate_hint":
             kind = str(args.get("kind", "biome")).strip().lower()
             target = str(args.get("target", "")).strip().lower()
@@ -247,7 +312,6 @@ class GuardedActionExecutor:
                 target = f"minecraft:{target}"
             spec = f"{kind}:{target}"
             if spec not in GOD_LOCATE_WHITELIST:
-                # Auto-try opposite kind if LLM swapped biome/structure
                 alt_kind = "structure" if kind == "biome" else "biome"
                 if f"{alt_kind}:{target}" in GOD_LOCATE_WHITELIST:
                     kind = alt_kind
@@ -259,27 +323,26 @@ class GuardedActionExecutor:
             if not ok:
                 return GuardedResult(False, f"Celestial sight recharging ({wait // 60 + 1}m remaining).")
             resp = await self.rcon.command(f"execute at {player} run locate {kind} {target}")
-            await self.memory.set_cooldown(key, 300)
-            m = re.search(r"\((-?\d+),\s*~?(-?\d*),\s*(-?\d+)\)\s*\((\d+)\s*blocks", resp)
+            await self.memory.set_cooldown(key, int(300 * cd_mult))
+            m = re.search(r"[\[(](-?\d+),\s*~?(-?\d*),\s*(-?\d+)[\])]\s*\((\d+)\s*blocks", resp or "")
             if m:
                 tx, tz, dist = int(m.group(1)), int(m.group(3)), m.group(4)
+                label = target.split(":")[1].replace("_", " ")
                 bearing = ""
                 if live_world and live_world.get("player_pos"):
                     px, py, pz, dim = live_world["player_pos"]
                     bearing = f" {compass_direction(tx - px, tz - pz)}"
-                    asyncio.create_task(self.cast_guiding_trail(player, (px, py, pz), (float(tx), float(tz)), dim))
-                label = target.split(":")[1].replace("_", " ")
-                return GuardedResult(True, f"{label} lies ~{dist} blocks{bearing} (X≈{tx}, Z≈{tz}) — follow the golden light!")
+                    await self.cast_guiding_trail(player, (px, py, pz), (float(tx), float(tz)), dim, label=label)
+                return GuardedResult(True, f"{label.title()} lies ~{dist} blocks{bearing} (X≈{tx}, Z≈{tz}) — follow the Golden Guidance of Grace!")
             return GuardedResult(False, "No such landmark could be sensed in this dimension.")
 
-        # 7b. Celestial Guiding Trail toward another online player or active NPC (15s cooldown, no teleport!)
+        # 7b. Celestial Guiding Trail toward another online player or active NPC (14s animated 20 TPS beam!)
         if tool == "guide_trail":
             raw_target = str(args.get("target", "")).strip().lstrip("@").lower()
             if not raw_target or not live_world or not live_world.get("player_pos"):
                 return GuardedResult(False, "")
             px, py, pz, pdim = live_world["player_pos"]
 
-            # Search online players first, then active NPCs
             found: dict[str, Any] | None = None
             for op in live_world.get("other_players", []):
                 if raw_target == op["name"].lower() or raw_target in op["name"].lower():
@@ -299,12 +362,12 @@ class GuardedActionExecutor:
             if found["dim"] != pdim:
                 dim_lbl = found["dim"].split(":")[-1].replace("_", " ").title()
                 return GuardedResult(True, f"{found['name']} is currently in {dim_lbl} (X={int(found['x'])}, Y={int(found['y'])}, Z={int(found['z'])}).")
-            asyncio.create_task(
-                self.cast_guiding_trail(player, (px, py, pz), (float(found["x"]), float(found["z"])), pdim)
+            await self.cast_guiding_trail(
+                player, (px, py, pz), (float(found["x"]), float(found["z"])), pdim, label=found["name"]
             )
             return GuardedResult(
                 True,
-                f"Guiding light cast {found['bearing']} toward {found['name']} ({found['dist']}m, X={int(found['x'])}, Y={int(found['y'])}, Z={int(found['z'])}).",
+                f"Guidance of Grace cast {found['bearing']} toward {found['name']} ({found['dist']}m, X={int(found['x'])}, Z={int(found['z'])}).",
             )
 
         # 8. Clear ordinary nearby monsters (30m cooldown, never touches bosses or NPCs!)
@@ -320,8 +383,197 @@ class GuardedActionExecutor:
             await self.rcon.command(
                 f"execute at {player} run particle minecraft:flash ~ ~1 ~ 0 0 0 0 1 force"
             )
-            await self.memory.set_cooldown(key, 1800)
+            await self.memory.set_cooldown(key, int(1800 * cd_mult))
             return GuardedResult(True, f"Radiant light banished nearby monsters around {player} (14 blocks).")
+
+        # 9. Astral Recall -> Teleport back to exact Bed / Respawn Anchor / World Spawn (45m CD, max 2/day, cost + Astral Exhaustion!)
+        if tool == "astral_recall":
+            key = f"god:recall:{player.lower()}"
+            ok, wait = await self.memory.check_cooldown(key, daily_limit=2)
+            if not ok:
+                reason = "daily limit of 2 reached" if wait == -1 else f"cooldown: {wait // 60 + 1}m remaining"
+                return GuardedResult(False, f"Astral Recall unavailable ({reason}).")
+            ok_c, rem_c = await self._check_not_in_combat(player, 15)
+            if not ok_c:
+                return GuardedResult(False, f"Cannot recall during battle! Survive {rem_c}s out of combat first.")
+            emeralds = await self._count_item(player, "minecraft:emerald")
+            gold = await self._count_item(player, "minecraft:gold_ingot")
+            if emeralds < 4 and gold < 8:
+                return GuardedResult(False, "Astral Recall requires an offering of 4 Emeralds or 8 Gold Ingots.")
+
+            # 3-second channeling with radiant warning (blocks combat-log!)
+            await self.rcon.command(f"execute at {player} run particle minecraft:portal ~ ~1 ~ 0.6 0.9 0.6 0.1 28 force")
+            await self.rcon.command(f"execute at {player} run playsound minecraft:block.portal.trigger master {player} ~ ~ ~ 0.6 1.2")
+            await self.rcon.action_bar(player, "✦ Channeling Astral Recall (3s) — remain out of combat!", "aqua")
+            await asyncio.sleep(3.0)
+            ok_c2, rem_c2 = await self._check_not_in_combat(player, 15)
+            if not ok_c2:
+                return GuardedResult(False, f"Astral Recall interrupted by combat ({rem_c2}s remaining)!")
+
+            if emeralds >= 4:
+                await self.rcon.command(f"clear {player} minecraft:emerald 4")
+                cost_lbl = "4 Emeralds"
+            else:
+                await self.rcon.command(f"clear {player} minecraft:gold_ingot 8")
+                cost_lbl = "8 Gold Ingots"
+
+            res = await self.rcon.command(f"humanai recall {player}")
+            if not res.startswith("RECALLED"):
+                return GuardedResult(False, "Could not anchor thy spirit to a respawn point.")
+            # Balanced Astral Exhaustion penalty
+            await self.rcon.command(f"effect give {player} minecraft:hunger 25 1 true")
+            await self.rcon.command(f"effect give {player} minecraft:weakness 20 0 true")
+            await self.rcon.command(f"effect give {player} minecraft:nausea 6 0 true")
+            await self.memory.set_cooldown(key, 2700)  # 45m cooldown
+            await self.memory.log_world_event("god_recall", f"Seraph Aetherion recalled {player} to their respawn point.", player)
+            return GuardedResult(True, f"Recalled to respawn point (-{cost_lbl} • Astral Exhaustion 25s).")
+
+        # 10. Astral Tether -> Teleport to another consenting real player (60m CD, max 2/day, 8E+2 Pearl + Exhaustion!)
+        if tool == "astral_tether":
+            raw_target = str(args.get("target", "")).strip().lstrip("@").lower()
+            key = f"god:tether:{player.lower()}"
+            ok, wait = await self.memory.check_cooldown(key, daily_limit=2)
+            if not ok:
+                reason = "daily limit of 2 reached" if wait == -1 else f"cooldown: {wait // 60 + 1}m remaining"
+                return GuardedResult(False, f"Astral Tether unavailable ({reason}).")
+            ok_c, rem_c = await self._check_not_in_combat(player, 15)
+            if not ok_c:
+                return GuardedResult(False, f"Cannot tether during combat ({rem_c}s remaining).")
+            other_players = (live_world or {}).get("other_players") or []
+            tgt = None
+            for op in other_players:
+                if raw_target and (raw_target == op["name"].lower() or raw_target in op["name"].lower()):
+                    tgt = op
+                    break
+            if not tgt and len(other_players) == 1:
+                tgt = other_players[0]
+            if not tgt:
+                return GuardedResult(False, "No other mortal walks Valoria to tether unto right now.")
+            pdim = ((live_world or {}).get("player_pos") or (0, 0, 0, "minecraft:overworld"))[3]
+            if tgt["dim"] == "minecraft:the_end" and pdim != "minecraft:the_end":
+                return GuardedResult(False, "Valoria's laws forbid tethering across the End barrier — enter the End Portal thyself!")
+            pearls = await self._count_item(player, "minecraft:ender_pearl")
+            emeralds = await self._count_item(player, "minecraft:emerald")
+            gold = await self._count_item(player, "minecraft:gold_ingot")
+            if pearls < 2 or (emeralds < 8 and gold < 12):
+                return GuardedResult(False, "Astral Tether requires 2 Ender Pearls + (8 Emeralds or 12 Gold Ingots).")
+            t_name = str(tgt["name"])
+            self.pending_tethers[t_name.lower()] = (player, time.time() + 30.0, str(tgt["dim"]))
+            await self.rcon.system_notice(
+                t_name,
+                f"✦ ASTRAL TETHER: @{player} asks Seraph Aetherion to teleport to your side! Type 'accept' in chat within 30s to consent.",
+                "aqua",
+            )
+            return GuardedResult(True, f"Sent Astral Tether request to @{t_name} (awaits their 'accept' within 30s • Cost: 8E/12G + 2 Pearls).")
+
+        # 11. Divine Offering / Altar Tribute (tribute | haste | explore | absolution | mend)
+        if tool == "divine_offering":
+            kind = str(args.get("kind", "tribute")).strip().lower()
+            if kind == "absolution":
+                key = f"god:offer_abs:{player.lower()}"
+                ok, wait = await self.memory.check_cooldown(key)
+                if not ok:
+                    return GuardedResult(False, f"Absolution rite on cooldown ({wait // 60 + 1}m remaining).")
+                em = await self._count_item(player, "minecraft:emerald")
+                ga = await self._count_item(player, "minecraft:golden_apple")
+                if em < 12 or ga < 1:
+                    return GuardedResult(False, "Absolution requires 12 Emeralds + 1 Golden Apple.")
+                await self.rcon.command(f"clear {player} minecraft:emerald 12")
+                await self.rcon.command(f"clear {player} minecraft:golden_apple 1")
+                await self.memory.adjust_reputation(player, 20, faction="valoria")
+                await self.memory.adjust_reputation(player, 20, faction="merchant_guild")
+                new_fav = await self.memory.adjust_divine_favor(player, max(20, -favor))
+                calmed = await self.memory.reduce_all_grudges(player, 25)
+                await self.rcon.command(f"execute at {player} run particle minecraft:totem_of_undying ~ ~1.2 ~ 0.7 0.9 0.7 0.12 35 force")
+                await self.memory.set_cooldown(key, 3600)
+                return GuardedResult(True, f"Absolution granted! +20 Valoria/Guild Rep, Divine Favor -> {new_fav}, calmed {calmed} rival grudge(s) (-25).")
+
+            if kind == "mend":
+                key = f"god:offer_mend:{player.lower()}"
+                ok, wait = await self.memory.check_cooldown(key)
+                if not ok:
+                    return GuardedResult(False, f"Mend Spark on cooldown ({wait // 60 + 1}m remaining).")
+                ame = await self._count_item(player, "minecraft:amethyst_shard")
+                gold = await self._count_item(player, "minecraft:gold_ingot")
+                if ame < 6 and gold < 8:
+                    return GuardedResult(False, "Mend Spark requires 6 Amethyst Shards or 8 Gold Ingots (hold damaged gear in main hand).")
+                m_res = await self.rcon.command(f"humanai mend {player} 0.35")
+                if not m_res.startswith("MENDED"):
+                    return GuardedResult(False, "Hold a damaged weapon, tool, or armor piece in thy main hand first (no tribute taken).")
+                if ame >= 6:
+                    await self.rcon.command(f"clear {player} minecraft:amethyst_shard 6")
+                    c_lbl = "6 Amethyst Shards"
+                else:
+                    await self.rcon.command(f"clear {player} minecraft:gold_ingot 8")
+                    c_lbl = "8 Gold Ingots"
+                new_fav = await self.memory.adjust_divine_favor(player, 4)
+                await self.memory.set_cooldown(key, 2700)
+                return GuardedResult(True, f"Mend Spark restored 35% durability ({m_res.replace('MENDED ', '')}, -{c_lbl}, Favor -> {new_fav}).")
+
+            if kind in {"haste", "explore"}:
+                key = f"god:offer_boon:{player.lower()}"
+                ok, wait = await self.memory.check_cooldown(key)
+                if not ok:
+                    return GuardedResult(False, f"Offering boon on cooldown ({wait // 60 + 1}m remaining).")
+                gold = await self._count_item(player, "minecraft:gold_ingot")
+                lapis = await self._count_item(player, "minecraft:lapis_lazuli")
+                if gold < 8 and lapis < 16:
+                    return GuardedResult(False, "This boon offering requires 8 Gold Ingots or 16 Lapis Lazuli.")
+                if lapis >= 16:
+                    await self.rcon.command(f"clear {player} minecraft:lapis_lazuli 16")
+                    c_lbl = "16 Lapis"
+                else:
+                    await self.rcon.command(f"clear {player} minecraft:gold_ingot 8")
+                    c_lbl = "8 Gold"
+                if kind == "haste":
+                    await self.rcon.command(f"effect give {player} minecraft:haste 240 1 true")
+                    boon_lbl = "Haste II (4m)"
+                else:
+                    await self.rcon.command(f"effect give {player} minecraft:night_vision 300 0 true")
+                    await self.rcon.command(f"effect give {player} minecraft:water_breathing 300 0 true")
+                    boon_lbl = "Night Vision + Water Breathing (5m)"
+                new_fav = await self.memory.adjust_divine_favor(player, 4)
+                await self.rcon.command(f"execute at {player} run particle minecraft:enchant ~ ~1.2 ~ 0.7 0.7 0.7 0.25 30 force")
+                await self.memory.set_cooldown(key, 1800)
+                return GuardedResult(True, f"Offering accepted (-{c_lbl}) -> {boon_lbl} & +4 Divine Favor ({new_fav}).")
+
+            # Default: humble tribute (+8 Divine Favor + Luck I 5m)
+            key = f"god:offer_trib:{player.lower()}"
+            ok, wait = await self.memory.check_cooldown(key)
+            if not ok:
+                return GuardedResult(False, f"Tribute altar resting ({wait // 60 + 1}m remaining).")
+            gold = await self._count_item(player, "minecraft:gold_ingot")
+            em = await self._count_item(player, "minecraft:emerald")
+            if gold < 4 and em < 4:
+                return GuardedResult(False, "A Divine Tribute requires 4 Gold Ingots or 4 Emeralds.")
+            if gold >= 4:
+                await self.rcon.command(f"clear {player} minecraft:gold_ingot 4")
+                c_lbl = "4 Gold Ingots"
+            else:
+                await self.rcon.command(f"clear {player} minecraft:emerald 4")
+                c_lbl = "4 Emeralds"
+            new_fav = await self.memory.adjust_divine_favor(player, 8)
+            await self.rcon.command(f"effect give {player} minecraft:luck 300 0 true")
+            await self.rcon.command(f"execute at {player} run particle minecraft:end_rod ~ ~1.2 ~ 0.6 0.6 0.6 0.06 24 force")
+            await self.memory.set_cooldown(key, 900)
+            return GuardedResult(True, f"Tribute accepted (-{c_lbl}) -> +8 Divine Favor ({new_fav}) & Luck I (5m).")
+
+        # 12. Celestial Decree (voluntary Divine Trial Quest for Favor + Golden Apples!)
+        if tool == "celestial_decree":
+            existing = await self.memory.get_active_quests(player, npc_id="god_aetherion")
+            if existing:
+                return GuardedResult(True, f"Active Celestial Decree: {existing[0]['summary']}")
+            await self.memory.create_quest(
+                player=player,
+                npc_id="god_aetherion",
+                npc_name="Seraph Aetherion",
+                quest_type="slay_bandit",
+                target="any",
+                required_count=1,
+                reward_emeralds=8,
+                summary="Celestial Decree: Vanquish 1 Outlaw in fair battle (Reward: +15 Divine Favor, 2x Golden Apple, 8 Emeralds)",
+            )
+            return GuardedResult(True, "Accepted Celestial Decree: Vanquish 1 Outlaw in fair battle (+15 Favor & 2x Golden Apple)!")
 
         log.warning("Rejected unknown God tool '%s'", tool)
         return GuardedResult(False, "Action not permitted.")

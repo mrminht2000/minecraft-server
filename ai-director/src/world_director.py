@@ -691,6 +691,8 @@ class WorldDirector:
                         rcfg = self.role_cfgs[matched_id]
                         epos = await self.get_role_pos(matched_id)
                         new_rep = await self.memory.adjust_reputation(offender, -20)
+                        new_fav = await self.memory.adjust_divine_favor(offender, -15)
+                        await self._sync_player_second_wind(offender)
                         await self.memory.touch_relationship(matched_id, offender, trust_delta=-25)
                         await self.memory.set_kv(f"vip_{matched_id}:{offender.lower()}", False)
                         await self.memory.log_world_event(
@@ -785,6 +787,19 @@ class WorldDirector:
                 log.debug("match_report parse error: %s", exc)
             return
 
+        if ev.kind == "god_second_wind":
+            saved_p = ev.player.strip()
+            if saved_p:
+                new_fav = await self.memory.adjust_divine_favor(saved_p, -25)
+                await self.memory.set_cooldown(f"god:secondwind:{saved_p.lower()}", 86400)  # 24h cooldown
+                await self.memory.log_world_event(
+                    "god_second_wind",
+                    f"Seraph Aetherion's Second Wind rescued {saved_p} from mortal peril!",
+                    saved_p,
+                )
+                await self.rcon.action_bar(saved_p, f"✦ Second Wind triggered! Divine Favor -> {new_fav} (24h CD)", "aqua")
+            return
+
         if ev.kind == "npc_victory":
             bot_name = ev.text
             victim = ev.player
@@ -837,6 +852,7 @@ class WorldDirector:
         if ev.kind == "join":
             self.online_players.add(ev.player)
             await self.memory.log_world_event("player_join", f"{ev.player} entered the realm of Valoria.", ev.player)
+            await self._sync_player_second_wind(ev.player)
             asyncio.create_task(self._send_welcome_guide_delayed(ev.player))
             asyncio.create_task(self._refresh_active_npc_skins_delayed())
             return
@@ -857,8 +873,23 @@ class WorldDirector:
         if ev.kind == "chat":
             await self._handle_chat(ev.player, ev.text)
 
+    async def _sync_player_second_wind(self, player: str) -> None:
+        """Arm or disarm Java Second Wind miracle based on Divine Favor (>= 60) & 24h cooldown."""
+        fav = await self.memory.get_divine_favor(player)
+        ok_cd, _ = await self.memory.check_cooldown(f"god:secondwind:{player.lower()}")
+        armed = (fav >= 60) and ok_cd
+        await self.rcon.command(f"humanai secondwind {sanitize_player(player)} {'true' if armed else 'false'}")
+
     async def _handle_chat(self, player: str, message: str) -> None:
         lower = message.lower().strip()
+
+        # Check pending Astral Tether consent ('accept' / 'đồng ý' within 30s)
+        if lower in {"accept", "yes", "agree", "dong y", "đồng ý", "chấp nhận", "chap nhan"}:
+            if player.lower() in self.guardrails.pending_tethers:
+                ok_t, note_t = await self.guardrails.complete_pending_tether(player)
+                if note_t:
+                    await self.rcon.system_notice_near(player, 48, f"✦ {note_t}", "aqua" if ok_t else "red")
+                return
 
         # --- Minimal admin/setup helpers (regular players never need `!` prefixes!) ---
         if lower in {"!npc", "!npc help"}:
@@ -1496,12 +1527,16 @@ class WorldDirector:
         await self._summon_god_near(player)
         history = await self.memory.get_recent_turns("god_aetherion", player, limit=10)
         rep = await self.memory.get_reputation(player)
+        favor = await self.memory.get_divine_favor(player)
         events = await self.memory.get_recent_events(limit=4)
         _, live_world = await self._build_live_world_snapshot(player, include_god_cds=True)
+        live_world["divine_favor"] = favor
+        live_world["favor_rank"] = self.memory.favor_rank(favor)
         mem_block = await self._build_human_memory_block("god_aetherion", player, message)
 
         user_ctx = (
-            f"Player: {player} (Valoria Reputation: {rep} - {self.memory.reputation_rank(rep)})\n"
+            f"Player: {player} (Valoria Rep: {rep} - {self.memory.reputation_rank(rep)} | "
+            f"Divine Favor: {favor} - {self.memory.favor_rank(favor)})\n"
             f"{mem_block}\n"
             f"Recent realm events: {[e['summary'] for e in events]}\n"
             f"{player} says: {message}"
@@ -1526,6 +1561,7 @@ class WorldDirector:
         )
 
         result = await self.guardrails.execute_god_tool(player, decision.tool, decision.args, live_world=live_world)
+        await self._sync_player_second_wind(player)
         speech = decision.speech
         if decision.tool not in {"none", "", "dismiss"} and result.note:
             speech = f"{speech} ({result.note})"
@@ -2416,6 +2452,8 @@ class WorldDirector:
                 rescuer = killer or ev.player
                 if ev.kind == "crimson_hunt":
                     new_rep = await self.memory.adjust_reputation(rescuer, 20, faction="valoria_knights")
+                    await self.memory.adjust_divine_favor(rescuer, 12)
+                    await self._sync_player_second_wind(rescuer)
                     await self.memory.log_world_event(
                         "crimson_hunt_cleared",
                         f"{rescuer} shattered a nocturnal Crimson Hunt raid (+20 Valoria Knights Rep)!",
@@ -2441,6 +2479,8 @@ class WorldDirector:
                     m_cfg = self.role_cfgs.get(ev.merchant_id)
                     if m_cfg and ev.merchant_id in self.active_roles:
                         new_rep = await self.memory.adjust_reputation(rescuer, 15, faction="merchant_guild")
+                        await self.memory.adjust_divine_favor(rescuer, 10)
+                        await self._sync_player_second_wind(rescuer)
                         await self.memory.touch_relationship(ev.merchant_id, rescuer, trust_delta=12)
                         await self.memory.log_world_event(
                             "merchant_rescued",
@@ -2517,11 +2557,24 @@ class WorldDirector:
                 updated_q = await self.memory.advance_bandit_quests(killer, active.npc_id)
                 for q in updated_q:
                     if int(q["progress"]) >= int(q["required_count"]):
-                        await self.rcon.system_notice(
-                            killer,
-                            f"Quest ready to turn in to {q['npc_name']}: {q['summary']}!",
-                            "gold",
-                        )
+                        if q.get("npc_id") == "god_aetherion":
+                            await self.memory.complete_quest(int(q["id"]))
+                            new_fav = await self.memory.adjust_divine_favor(killer, 15)
+                            await self._sync_player_second_wind(killer)
+                            await self.rcon.command(f"give {sanitize_player(killer)} minecraft:golden_apple 2")
+                            await self.rcon.command(f"give {sanitize_player(killer)} minecraft:emerald 8")
+                            await self.rcon.command(f"xp add {sanitize_player(killer)} 120 points")
+                            await self.rcon.system_notice(
+                                killer,
+                                f"✦ CELESTIAL DECREE FULFILLED! Seraph Aetherion rewards you: +15 Divine Favor ({new_fav}), 2x Golden Apple, 8 Emeralds & XP!",
+                                "aqua",
+                            )
+                        else:
+                            await self.rcon.system_notice(
+                                killer,
+                                f"Quest ready to turn in to {q['npc_name']}: {q['summary']}!",
+                                "gold",
+                            )
                 # Orin Ironforge naturally visits soon after a bandit is slain to pay bounties!
                 if "orin" not in self.active_roles and "orin" not in self.priority_special_queue:
                     self.priority_special_queue.append("orin")
@@ -2547,6 +2600,8 @@ class WorldDirector:
                 if not basic_only:
                     new_rep = await self.memory.adjust_reputation(killer, -15)
                     await self.memory.adjust_reputation(killer, -20, faction="wild_rangers")
+                    await self.memory.adjust_divine_favor(killer, -15)
+                    await self._sync_player_second_wind(killer)
                     await self.memory.touch_relationship(active.npc_id, killer, trust_delta=-25)
                     await self.memory.log_world_event(
                         "innocent_slain",
@@ -4344,6 +4399,21 @@ class WorldDirector:
                         f"Shatter their night raid for DOUBLE BOUNTY (2 Diamonds + 8 Emeralds + 20 Valoria Knights Rep)!",
                         "red",
                     )
+                    # Celestial Omen: Aetherion warns devoted players (Favor >= 25) and grants brief Resistance I (45s)!
+                    p_fav = await self.memory.get_divine_favor(target_p)
+                    if p_fav >= 25:
+                        await self.rcon.command(f"effect give {sanitize_player(target_p)} minecraft:resistance 45 0 true")
+                        await self.rcon.npc_say(
+                            target_p,
+                            self.god_cfg["display_name"],
+                            "Celestial Omen",
+                            "aqua",
+                            f"Heed my omen, {target_p}! Crimson blades stalk thee from the {compass} — receive my brief shield of starlight!",
+                            "✦",
+                            to_player=target_p,
+                            origin=sanitize_player(target_p),
+                            radius=32,
+                        )
                     log.info("Started World Event 'crimson_hunt' (%s) near %s", spawned_ids, target_p)
                     return
 

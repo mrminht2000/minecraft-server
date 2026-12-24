@@ -57,7 +57,12 @@ LLM **không bao giờ** có quyền gõ lệnh Minecraft trực tiếp. Mọi h
 | `offer_quest` / `claim_bounty` | `Cedric`, `Freya`, `Orin` | Xác thực tiến độ thật trong SQLite trước khi phát thưởng |
 | `cleanse_curse` | `Eldrin` | Trừ thật `8 Emeralds`, kiểm tra vật phẩm đang cầm có `binding_curse`/`vanishing_curse` |
 | `start_ascension_trial` | `Archon Valen`, `Orin` | Kiểm tra cooldown & không có Trial đang chạy |
-| `bless_supply` / `weather_clear` | `Seraph Aetherion` (God) | Khống chế cooldown `45 phút` cho mỗi loại phước lành |
+| `guide_trail` / `locate_hint` | `Seraph Aetherion` (God) | Sửa chuẩn regex `[x, y, z]` MC 26.4.1; phóng dải **Guidance of Grace** vàng rực 20 TPS kéo dài `14s` bám theo player + la bàn Action Bar (`locate_hint` CD `5m`) |
+| `astral_recall` | `Seraph Aetherion` (God) | Teleport về Giường/Respawn Anchor/Spawn sau `3s` channeling (CD `45m`, tối đa `2/ngày`, phí `4E` hoặc `8G`, cấm dùng khi đang combat `15s`, phạt **Astral Exhaustion**: Hunger II `25s`, Weakness `20s`, Nausea `6s`) |
+| `astral_tether` | `Seraph Aetherion` (God) | Teleport tới người chơi thật khác (cần người kia gõ `accept` trong `30s`, cấm combat `15s` cả 2 bên, chặn nhảy xuyên End, CD `60m`, tối đa `2/ngày`, phí `2 Pearl + 8E/12G`, phạt Slowness/Weakness/Hunger + `3 tim` sát thương phép không gây chết) |
+| `divine_offering` | `Seraph Aetherion` (God) | Cống nạp thật (`tribute`: 4G/4E → `+8 Favor + Luck 5m`; `haste`: 8G/16 Lapis → `Haste II 4m`; `explore`: `Night Vision + Water Breathing 5m`; `absolution`: 12E+1 Gapple → `+20 Rep/Favor`, `-25` toàn bộ Grudge; `mend`: 6 Amethyst/8G → `+35%` độ bền đồ đang cầm) |
+| `celestial_decree` | `Seraph Aetherion` (God) | Giao Sắc lệnh Thiên Giới tự nguyện (`+15 Divine Favor`, `2x Golden Apple`, `8 Emeralds`, XP) |
+| `heal_and_feed` / `buff_minor` / `grant_blessing` / `clear_hostile_nearby` / `set_weather_clear` / `set_time_day` | `Seraph Aetherion` (God) | Kiểm tra `Divine Favor >= -20` (Forsaken bị từ chối tới khi chuộc tội); `Favor >= 40` giảm `25%` cooldown; whitelist & cooldown cứng (`20m–60m`) |
 | `come_here` / `follow` / `guard` | Companion & NPC thân thiện | Gọi `/humanai walkto` hoặc chuyển stance companion |
 
 ### Chống Farm Thân mật qua Chat

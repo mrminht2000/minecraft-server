@@ -123,6 +123,93 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
             memory_note="",
         )
 
+    # Divine Favor / Devotion status query
+    if _has_any(clean_msg, ("favor", "devotion", "đức tin", "duc tin", "ân sủng", "an sung", "tội lỗi", "toi loi")):
+        fav = int(lw.get("divine_favor", 0))
+        frank = lw.get("favor_rank", "Neutral")
+        return NpcDecision(
+            speech=f"Thy Divine Favor stands at {fav} ({frank}), {player}.",
+            emotion="solemn",
+            tool="none",
+            args={},
+            reputation_delta=0,
+            memory_note="",
+        )
+
+    # Astral Recall (teleport to Bed / Respawn Anchor / World Spawn)
+    if _has_any(clean_msg, ("recall", "teleport home", "tp home", "tp spawn", "respawn", "về nhà", "ve nha", "về giường", "ve giuong", "về spawn", "ve spawn", "dịch chuyển về")):
+        return NpcDecision(
+            speech=f"I weave the Astral Recall toward thy hearth, {player}...",
+            emotion="solemn",
+            tool="astral_recall",
+            args={},
+            reputation_delta=0,
+            memory_note="Requested Astral Recall to respawn point.",
+        )
+
+    # Astral Tether (teleport to another online real player with consent)
+    if _has_any(clean_msg, ("teleport to", "tp to", "tether", "dịch chuyển tới", "dich chuyen toi", "tp tới", "tp toi", "đưa tôi tới", "dua toi toi")):
+        tgt_name = ""
+        for op in other_players:
+            if op["name"].lower() in clean_msg.lower():
+                tgt_name = op["name"]
+                break
+        if not tgt_name and other_players:
+            tgt_name = other_players[0]["name"]
+        return NpcDecision(
+            speech=f"Calling upon the Astral Tether toward {tgt_name or 'thy ally'}, {player}...",
+            emotion="solemn",
+            tool="astral_tether",
+            args={"target": tgt_name},
+            reputation_delta=0,
+            memory_note=f"Requested Astral Tether to {tgt_name}.",
+        )
+
+    # Divine Offerings (Absolution / Mend Spark / Haste / Explore / Tribute)
+    if _has_any(clean_msg, ("absolution", "atone", "cleanse sin", "rửa tội", "rua toi", "chuộc tội", "chuoc toi", "xóa thù", "xoa thu")):
+        return NpcDecision(
+            speech=f"Lay down thy offering and let the rite of Absolution cleanse thy path, {player}.",
+            emotion="solemn",
+            tool="divine_offering",
+            args={"kind": "absolution"},
+            reputation_delta=0,
+            memory_note="Performed Absolution offering.",
+        )
+    if _has_any(clean_msg, ("mend", "repair", "sửa đồ", "sua do", "độ bền", "do ben")):
+        return NpcDecision(
+            speech=f"Raise thy worn steel — let Mend Spark renew its edge, {player}!",
+            emotion="friendly",
+            tool="divine_offering",
+            args={"kind": "mend"},
+            reputation_delta=0,
+            memory_note="Requested Mend Spark offering.",
+        )
+    if _has_any(clean_msg, ("offer", "tribute", "cống nạp", "cong nap", "tế lễ", "te le", "dâng lễ", "dang le")):
+        kind = "tribute"
+        if _has_any(clean_msg, ("haste", "mine", "dig", "đào", "dao")):
+            kind = "haste"
+        elif _has_any(clean_msg, ("explore", "dive", "ocean", "thám hiểm", "tham hiem")):
+            kind = "explore"
+        return NpcDecision(
+            speech=f"Thy offering is weighed upon the celestial altar, {player}...",
+            emotion="solemn",
+            tool="divine_offering",
+            args={"kind": kind},
+            reputation_delta=0,
+            memory_note=f"Made divine offering ({kind}).",
+        )
+
+    # Celestial Decree (voluntary Divine Trial Quest)
+    if _has_any(clean_msg, ("decree", "divine quest", "sắc lệnh", "sac lenh", "nhiệm vụ thần", "nhiem vu than", "thử thách thần")):
+        return NpcDecision(
+            speech=f"A Celestial Decree is set before thee, {player} — prove thy valor!",
+            emotion="solemn",
+            tool="celestial_decree",
+            args={},
+            reputation_delta=0,
+            memory_note="Accepted Celestial Decree.",
+        )
+
     # Where is another player / NPC / guide me?
     other_players = lw.get("other_players") or []
     active_npcs = lw.get("active_npcs") or []
@@ -309,7 +396,7 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
         )
     if _has_any(clean_msg, ("what can you do", "help", "powers", "giúp được gì", "làm được gì")):
         return NpcDecision(
-            speech="I can track friends & NPCs, cast guiding light to landmarks, heal, clear storms, summon dawn, and offer humble aid.",
+            speech="I cast Golden Guiding Light, weave Astral Recall/Tether (for tribute), accept Offerings (Haste/Mend/Absolution), grant Decrees, heal & guide!",
             emotion="solemn",
             tool="none",
             args={},
