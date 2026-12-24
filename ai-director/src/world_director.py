@@ -278,6 +278,8 @@ class WorldDirector:
         self._chat_tasks: set[asyncio.Task[Any]] = set()
         self._player_chat_locks: dict[str, asyncio.Lock] = {}
         self._player_chat_pending: dict[str, int] = {}
+        self._player_chat_busy: set[str] = set()
+        self._player_chat_buffer: dict[str, list[tuple[str, float]]] = {}
         self._god_summon_lock = asyncio.Lock()
         self._trade_lock = asyncio.Lock()
         self._builder_lock = asyncio.Lock()
@@ -1367,27 +1369,53 @@ class WorldDirector:
                 )
                 return
             p_key = ev.player.lower()
-            pending = self._player_chat_pending.get(p_key, 0)
-            if pending >= 2:
-                asyncio.create_task(
-                    self.rcon.action_bar(ev.player, "Please wait a moment for the NPC to reply...", "yellow")
-                )
+            is_tether_accept = (
+                p_key in self.guardrails.pending_tethers
+                and stripped_low in {"accept", "yes", "agree", "dong y", "đồng ý", "chấp nhận", "chap nhan"}
+            )
+            if stripped_low.startswith("!") or is_tether_accept:
+                task = asyncio.create_task(self._run_bypass_chat_task(ev.player, ev.text))
+                self._chat_tasks.add(task)
+                task.add_done_callback(self._chat_tasks.discard)
                 return
-            self._player_chat_pending[p_key] = pending + 1
+
+            if p_key in self._player_chat_busy:
+                buf = self._player_chat_buffer.setdefault(p_key, [])
+                if len(buf) < 8:
+                    buf.append((ev.text, time.monotonic()))
+                return
+
+            self._player_chat_busy.add(p_key)
+            self._player_chat_pending[p_key] = self._player_chat_pending.get(p_key, 0) + 1
             received_at = time.monotonic()
             task = asyncio.create_task(self._run_chat_task(ev.player, ev.text, received_at=received_at))
             self._chat_tasks.add(task)
             task.add_done_callback(self._chat_tasks.discard)
 
+    async def _run_bypass_chat_task(self, player: str, text: str) -> None:
+        try:
+            await self._handle_chat(player, text)
+        except Exception as exc:  # noqa: BLE001
+            log.exception("Bypass chat task failed for %s (%r): %s", player, text[:100], exc)
+
     async def _run_chat_task(self, player: str, text: str, received_at: float | None = None) -> None:
         p_key = player.lower()
         lock = self._player_chat_locks.setdefault(p_key, asyncio.Lock())
+        cur_text = text
+        cur_received = received_at
         try:
-            async with lock:
-                await self._handle_chat(player, text, received_at=received_at)
+            while True:
+                async with lock:
+                    await self._handle_chat(player, cur_text, received_at=cur_received)
+                queued = self._player_chat_buffer.pop(p_key, None)
+                if not queued:
+                    break
+                cur_text = " | ".join(msg for msg, _ in queued)
+                cur_received = queued[0][1]
         except Exception as exc:  # noqa: BLE001
-            log.exception("Chat task failed for %s (%r): %s", player, text[:100], exc)
+            log.exception("Chat task failed for %s (%r): %s", player, cur_text[:100], exc)
         finally:
+            self._player_chat_busy.discard(p_key)
             rem = self._player_chat_pending.get(p_key, 1) - 1
             if rem <= 0:
                 self._player_chat_pending.pop(p_key, None)

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import tempfile
 import time
 import unittest
@@ -82,6 +83,53 @@ class TestI1Session(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(len(brain.calls), 8)
             await director._handle_chat("P01", "talking to myself")
             self.assertEqual(len(brain.calls), 8)
+        finally:
+            await mem.close()
+
+
+class TestI2Coalescing(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp_dir = Path(self._tmp.name)
+
+    async def asyncTearDown(self) -> None:
+        self._tmp.cleanup()
+
+    async def test_four_messages_coalesce_to_two_replies_and_commands_bypass(self) -> None:
+        from src.log_watcher import LogEvent
+
+        brain = FakeBrain(delay=0.25, decision=NpcDecision("Heard you.", "solemn", "none", {}, 0, ""))
+        rcon = FakeRcon(replies=default_rcon_replies(players=["P01", "P02"]))
+        director, mem, _, _ = await make_director(self.tmp_dir, rcon=rcon, brain=brain)
+        try:
+            director.online_players = {"P01", "P02"}
+            director.guardrails.pending_tethers["p01"] = ("P02", time.time() + 30.0, {})
+
+            t0 = time.monotonic()
+            await director.handle_log_event(LogEvent("chat", "P01", "@god first message"))
+            await asyncio.sleep(0.03)
+            # Send 3 rapid follow-ups while 1st LLM call is running
+            await director.handle_log_event(LogEvent("chat", "P01", "@god second detail"))
+            await director.handle_log_event(LogEvent("chat", "P01", "@god third detail"))
+            await director.handle_log_event(LogEvent("chat", "P01", "@god fourth detail"))
+            # `!safe` command AND Tether `accept` while busy MUST bypass coalescing and NOT be dropped!
+            await director.handle_log_event(LogEvent("chat", "P01", "!safe"))
+            await director.handle_log_event(LogEvent("chat", "P01", "accept"))
+
+            if director._chat_tasks:
+                await asyncio.gather(*list(director._chat_tasks))
+            elapsed = time.monotonic() - t0
+            self.assertLess(elapsed, 1.5)
+            # 1st call = first message; 2nd call = coalesced messages 2+3+4
+            self.assertEqual(len(brain.calls), 2, f"Expected 2 LLM calls, got {len(brain.calls)}")
+            second_ctx = brain.calls[1]["user_context"]
+            self.assertIn("second detail", second_ctx)
+            self.assertIn("third detail", second_ctx)
+            self.assertIn("fourth detail", second_ctx)
+            # `!safe` executed immediately without waiting for coalesced queue
+            self.assertTrue(any("Sanctuary & Protection" in c for c in rcon.log))
+            # Tether `accept` was NOT dropped (consumed pending_tethers)
+            self.assertNotIn("p01", director.guardrails.pending_tethers)
         finally:
             await mem.close()
 

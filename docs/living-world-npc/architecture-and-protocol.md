@@ -152,3 +152,4 @@ sequenceDiagram
 ## 6. Nhịp Spawn theo Nhóm Người chơi & Phanh theo Tải (`cluster_players` / `mspt` — Phase G1–G4)
 - Hàm thuần `cluster_players(positions, radius=96.0)` gom các người chơi cùng dimension và cách nhau `< radius` (tính bắc cầu) thành các nhóm độc lập. Nhờ đó, nhịp spawn mở rộng theo số nhóm thay vì một biến chung toàn server.
 - `humanai snapshot` bổ sung `mspt=<số>` trên dòng header (tương thích ngược với parser Python cũ). Phía `ai-director`, khi `mspt > 40` tạm dừng spawn mới; khi `mspt > 45` liên tục `30s` sẽ cho rời đi NPC roaming không giao tranh ở xa người chơi nhất. Khi thiếu `mspt` (chạy trên JAR cũ), phanh được bỏ qua.
+- **Gộp tin nhắn (Phase I2)**: Khi NPC đang trả lời tin đầu của người chơi, các tin kế tiếp được gộp thành **một** lượt tiếp theo (không thêm độ trễ cho tin đầu). Lệnh bắt đầu bằng `!`, `accept` của Astral Tether và phản đối bình minh/trời quang (`không`/`phản đối`/`no`) luôn chạy ngay qua luồng bypass, không bị gộp hay bỏ.
