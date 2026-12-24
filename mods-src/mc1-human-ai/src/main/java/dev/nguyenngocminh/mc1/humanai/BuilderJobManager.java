@@ -14,6 +14,8 @@ import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -37,6 +39,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CommandBlock;
 import net.minecraft.world.level.block.JigsawBlock;
 import net.minecraft.world.level.block.LightBlock;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.world.level.block.StructureBlock;
 import net.minecraft.world.level.block.Mirror;
@@ -44,11 +47,13 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -90,17 +95,25 @@ public final class BuilderJobManager {
         public String dimId = "minecraft:overworld";
     }
 
+    private static final int MOVE_SAFE_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
+
     private static final class BlockOp {
         final BlockPos pos;
         final BlockState targetState; // Blocks.AIR = break/clear
         final boolean consumeMaterial;
         final Item requiredItem;
+        final BlockState expectedPrevState; // Non-null on MOVE dismantle: must still match world state to credit escrow!
 
         BlockOp(BlockPos pos, BlockState targetState, boolean consumeMaterial, Item requiredItem) {
+            this(pos, targetState, consumeMaterial, requiredItem, null);
+        }
+
+        BlockOp(BlockPos pos, BlockState targetState, boolean consumeMaterial, Item requiredItem, BlockState expectedPrevState) {
             this.pos = pos;
             this.targetState = targetState;
             this.consumeMaterial = consumeMaterial;
             this.requiredItem = requiredItem;
+            this.expectedPrevState = expectedPrevState;
         }
     }
 
@@ -112,8 +125,12 @@ public final class BuilderJobManager {
         final String tier; // apprentice | journeyman | grandmaster
         final int ticksPerOp;
         final BlockPos anchor;
+        final String dimId;
+        final BlockPos sourceCenter;
         final Deque<BlockOp> queue = new ArrayDeque<>();
         final List<BlockPos> tempScaffolding = new ArrayList<>();
+        final Map<Block, Integer> escrow = new LinkedHashMap<>();
+        final List<BlockPos> placedMovePositions = new ArrayList<>();
         int totalOps;
         int doneOps;
         int opCooldown;
@@ -122,13 +139,14 @@ public final class BuilderJobManager {
         boolean paused;
         String pauseReason = "";
         int reclaimedFill = 0;
+        boolean dirty = true;
         Vec3 lastBotPos;
         List<BlockPos> navPath = List.of();
         int navIndex;
         long lastPathTick = -100L;
         BlockPos lastPathGoal;
 
-        ActiveJob(String botName, String ownerName, String mode, String label, String tier, int ticksPerOp, BlockPos anchor) {
+        ActiveJob(String botName, String ownerName, String mode, String label, String tier, int ticksPerOp, BlockPos anchor, String dimId, BlockPos sourceCenter) {
             this.botName = botName;
             this.ownerName = ownerName;
             this.mode = mode;
@@ -136,12 +154,15 @@ public final class BuilderJobManager {
             this.tier = tier;
             this.ticksPerOp = ticksPerOp;
             this.anchor = anchor;
+            this.dimId = dimId;
+            this.sourceCenter = sourceCenter;
         }
     }
 
     private final Map<String, Selection> selections = new ConcurrentHashMap<>();
     private final Map<String, ActiveJob> activeJobs = new ConcurrentHashMap<>();
     private final Map<String, Long> wandClickCooldown = new ConcurrentHashMap<>();
+    private boolean loadedPersistedJobs = false;
     private long tickCounter = 0L;
 
     public static int ticksForTier(String tier) {
@@ -417,10 +438,14 @@ public final class BuilderJobManager {
         if (dx > MAX_REGION_DIM || dy > 24 || dz > MAX_REGION_DIM) {
             return "ERR too_large";
         }
+        if (m.equals("move") && hasAnyBlockEntityInBox(owner.level(), sel.pos1, sel.pos2)) {
+            return "ERR block_entity";
+        }
         List<BlockOp> ops = m.equals("move")
                 ? planMoveOps(owner.level(), sel, sel.dest != null ? sel.dest : owner.blockPosition().offset(2, 0, 2))
                 : planFlattenOps(owner.level(), sel);
         if (ops.isEmpty()) return "ERR nothing_to_do";
+        if (ops.size() > MAX_REGION_OPS) return "ERR too_many_ops";
         return "ESTIMATE ops=" + ops.size() + " mats=none";
     }
 
@@ -431,18 +456,24 @@ public final class BuilderJobManager {
         if (bot.level() != owner.level()) return "ERR dimension_mismatch";
 
         String bKey = bot.getScoreboardName().toLowerCase(Locale.ROOT);
-        cancelJob(server, botName);
+        // Never cancel an active job automatically! Reject with ERR busy so escrow/progress can't be wiped.
+        if (activeJobs.containsKey(bKey)) {
+            return "ERR busy";
+        }
 
         String oKey = owner.getScoreboardName().toLowerCase(Locale.ROOT);
         Selection sel = selections.get(oKey);
         String m = mode.toUpperCase(Locale.ROOT);
         ServerLevel level = owner.level();
+        String dimId = level.dimension().identifier().toString();
 
         List<BlockOp> planned;
         BlockPos anchor;
+        BlockPos sourceCenter;
         String label;
         if (m.equals("BLUEPRINT")) {
             anchor = (sel != null && sel.pos1 != null) ? sel.pos1 : owner.blockPosition().offset(3, 0, 3);
+            sourceCenter = anchor;
             Rotation rot = parseRotation(rotationName);
             planned = loadOrGenerateBlueprintOps(level, anchor, blueprintName, rot);
             if (planned.isEmpty()) return "ERR unknown_blueprint";
@@ -450,8 +481,13 @@ public final class BuilderJobManager {
         } else if (m.equals("MOVE")) {
             if (sel == null || sel.pos1 == null || sel.pos2 == null) return "ERR no_selection";
             anchor = (sel.dest != null) ? sel.dest : owner.blockPosition().offset(2, 0, 2);
-            if (hasProtectedContainerInBox(level, sel.pos1, sel.pos2)) {
-                return "ERR protected_container";
+            sourceCenter = new BlockPos(
+                    (sel.pos1.getX() + sel.pos2.getX()) / 2,
+                    Math.min(sel.pos1.getY(), sel.pos2.getY()),
+                    (sel.pos1.getZ() + sel.pos2.getZ()) / 2
+            );
+            if (hasAnyBlockEntityInBox(level, sel.pos1, sel.pos2)) {
+                return "ERR block_entity";
             }
             planned = planMoveOps(level, sel, anchor);
             if (planned.isEmpty()) return "ERR nothing_to_do";
@@ -459,6 +495,7 @@ public final class BuilderJobManager {
         } else {
             if (sel == null || sel.pos1 == null || sel.pos2 == null) return "ERR no_selection";
             anchor = sel.pos1;
+            sourceCenter = sel.pos1;
             planned = planFlattenOps(level, sel);
             if (planned.isEmpty()) return "ERR nothing_to_do";
             label = "FlattenArea";
@@ -477,12 +514,13 @@ public final class BuilderJobManager {
 
         ActiveJob job = new ActiveJob(
                 bot.getScoreboardName(), owner.getScoreboardName(), m, label,
-                tier, ticksForTier(tier), anchor
+                tier, ticksForTier(tier), anchor, dimId, sourceCenter
         );
         job.queue.addAll(planned);
         job.totalOps = planned.size();
         job.lastBotPos = bot.position();
         activeJobs.put(bKey, job);
+        savePersistedJobs(server);
 
         // Make Guild Builder immortal!
         if (!bot.getAbilities().invulnerable) {
@@ -507,22 +545,24 @@ public final class BuilderJobManager {
     public void cancelJob(MinecraftServer server, String botName) {
         ActiveJob job = activeJobs.remove(botName.toLowerCase(Locale.ROOT));
         if (job != null && server != null) {
-            ServerPlayer bot = findPlayer(server, job.botName);
-            if (bot != null) {
-                cleanupScaffolding(bot.level(), job);
+            ServerLevel lvl = resolveLevel(server, job.dimId);
+            if (lvl != null) {
+                cleanupScaffolding(lvl, job);
+                refundEscrowToChest(server, lvl, job);
             }
+            savePersistedJobs(server);
         }
     }
 
     public void onServerStopping(MinecraftServer server) {
         if (server == null) return;
         for (ActiveJob job : activeJobs.values()) {
-            ServerPlayer bot = findPlayer(server, job.botName);
-            ServerLevel lvl = (bot != null) ? bot.level() : server.overworld();
+            ServerLevel lvl = resolveLevel(server, job.dimId);
             if (lvl != null) {
                 cleanupScaffolding(lvl, job);
             }
         }
+        savePersistedJobs(server);
     }
 
     public String getStatus(String botName) {
@@ -537,19 +577,40 @@ public final class BuilderJobManager {
     // 20 TPS Main Tick: Wireframe Preview + Active Builder Execution
     // =========================================================================
     public void tick(MinecraftServer server) {
+        if (!loadedPersistedJobs) {
+            loadedPersistedJobs = true;
+            loadPersistedJobs(server);
+        }
         tickCounter++;
         tickWireframes(server);
         if (activeJobs.isEmpty()) return;
 
+        boolean anyDirty = false;
         for (String bKey : new ArrayList<>(activeJobs.keySet())) {
             ActiveJob job = activeJobs.get(bKey);
             if (job == null) continue;
             ServerPlayer bot = findPlayer(server, job.botName);
             if (bot == null || bot.isRemoved()) {
+                // Keep paused restored jobs waiting for owner if server just restarted; otherwise refund escrow & clean up!
+                if ("server_restarted".equals(job.pauseReason)) {
+                    continue;
+                }
                 activeJobs.remove(bKey);
+                ServerLevel lvl = resolveLevel(server, job.dimId);
+                if (lvl != null) {
+                    cleanupScaffolding(lvl, job);
+                    refundEscrowToChest(server, lvl, job);
+                }
+                savePersistedJobs(server);
                 continue;
             }
             tickSingleBuilder(server, bot, job);
+            if (job.dirty) anyDirty = true;
+        }
+        // Periodic autosave cadence (every 60s) when any active job progressed
+        if (anyDirty && tickCounter % 1200L == 0L) {
+            savePersistedJobs(server);
+            for (ActiveJob j : activeJobs.values()) j.dirty = false;
         }
     }
 
@@ -604,6 +665,14 @@ public final class BuilderJobManager {
         EntityPlayerActionPack pack = spi.getActionPack();
         ServerLevel level = bot.level();
 
+        // Dimension safety guard: if Bram entered another dimension via portal, pause immediately!
+        if (!level.dimension().identifier().toString().equals(job.dimId)) {
+            job.paused = true;
+            job.pauseReason = "wrong_dimension";
+            pack.stopAll();
+            return;
+        }
+
         // 2. Self-Defense against attacking Monsters (kites Creepers away from the build site!)
         Monster threat = findNearbyMonster(bot, 6.0);
         if (threat != null) {
@@ -617,9 +686,19 @@ public final class BuilderJobManager {
         }
 
         if (job.queue.isEmpty()) {
+            if ("MOVE".equals(job.mode)) {
+                // Run a single neighbor-update pass now that all support & attached blocks are placed!
+                for (BlockPos p : job.placedMovePositions) {
+                    level.updateNeighborsAt(p, level.getBlockState(p).getBlock());
+                }
+                if (!job.escrow.isEmpty()) {
+                    refundEscrowToChest(server, level, job);
+                }
+            }
             cleanupScaffolding(level, job);
             pack.stopAll();
             activeJobs.remove(job.botName.toLowerCase(Locale.ROOT));
+            savePersistedJobs(server);
             ServerPlayer owner = findPlayer(server, job.ownerName);
             if (owner != null) {
                 owner.sendSystemMessage(
@@ -710,12 +789,45 @@ public final class BuilderJobManager {
 
         // Execute block break or place cleanly!
         BlockState prev = level.getBlockState(next.pos);
-        if (next.targetState.isAir()) {
+        if ("MOVE".equals(job.mode)) {
+            if (next.targetState.isAir()) {
+                // Dismantle phase: ONLY remove & credit escrow if the block still matches the exact snapshot!
+                if (!isProtectedBlock(prev) && next.expectedPrevState != null && prev.equals(next.expectedPrevState)) {
+                    level.setBlock(next.pos, Blocks.AIR.defaultBlockState(), MOVE_SAFE_FLAGS);
+                    job.escrow.merge(prev.getBlock(), 1, Integer::sum);
+                    job.dirty = true;
+                }
+            } else {
+                // Rebuild phase: ONLY place if this exact block is held in escrow (zero block duplication!)
+                Block wantBlock = next.targetState.getBlock();
+                int inEscrow = job.escrow.getOrDefault(wantBlock, 0);
+                if (inEscrow > 0) {
+                    if (isProtectedTarget(level, next.pos)) {
+                        job.paused = true;
+                        job.pauseReason = "blocked_target@" + next.pos.getX() + "," + next.pos.getY() + "," + next.pos.getZ();
+                        return;
+                    }
+                    if (bot.blockPosition().equals(next.pos) || bot.blockPosition().above().equals(next.pos)) {
+                        bot.setPos(bot.getX(), next.pos.getY() + 1.05, bot.getZ());
+                    }
+                    level.setBlock(next.pos, next.targetState, MOVE_SAFE_FLAGS);
+                    if (inEscrow == 1) {
+                        job.escrow.remove(wantBlock);
+                    } else {
+                        job.escrow.put(wantBlock, inEscrow - 1);
+                    }
+                    job.placedMovePositions.add(next.pos.immutable());
+                    job.dirty = true;
+                    level.sendParticles(ParticleTypes.HAPPY_VILLAGER, next.pos.getX() + 0.5, next.pos.getY() + 0.8, next.pos.getZ() + 0.5, 2, 0.25, 0.25, 0.25, 0.01);
+                }
+            }
+        } else if (next.targetState.isAir()) {
             if (!isProtectedBlock(prev)) {
-                level.destroyBlock(next.pos, !job.mode.equals("MOVE"));
+                level.destroyBlock(next.pos, true);
                 if (job.mode.equals("FLATTEN") && (prev.is(Blocks.DIRT) || prev.is(Blocks.GRASS_BLOCK) || prev.is(Blocks.STONE) || prev.is(Blocks.COBBLESTONE))) {
                     job.reclaimedFill++;
                 }
+                job.dirty = true;
             }
         } else {
             // Re-verify physical safety right before placing (never overwrite bedrock/portals/chests/block entities!)
@@ -738,6 +850,7 @@ public final class BuilderJobManager {
                 bot.setPos(bot.getX(), next.pos.getY() + 1.05, bot.getZ());
             }
             level.setBlock(next.pos, next.targetState, 3);
+            job.dirty = true;
             level.sendParticles(ParticleTypes.HAPPY_VILLAGER, next.pos.getX() + 0.5, next.pos.getY() + 0.8, next.pos.getZ() + 0.5, 2, 0.25, 0.25, 0.25, 0.01);
         }
 
@@ -924,21 +1037,226 @@ public final class BuilderJobManager {
         return false;
     }
 
-    private static boolean hasProtectedContainerInBox(ServerLevel level, BlockPos a, BlockPos b) {
+    private static boolean hasAnyBlockEntityInBox(ServerLevel level, BlockPos a, BlockPos b) {
         int minX = Math.min(a.getX(), b.getX()), maxX = Math.max(a.getX(), b.getX());
         int minY = Math.min(a.getY(), b.getY()), maxY = Math.max(a.getY(), b.getY());
         int minZ = Math.min(a.getZ(), b.getZ()), maxZ = Math.max(a.getZ(), b.getZ());
         for (int y = minY; y <= maxY; y++) {
             for (int x = minX; x <= maxX; x++) {
                 for (int z = minZ; z <= maxZ; z++) {
-                    BlockEntity be = level.getBlockEntity(new BlockPos(x, y, z));
-                    if (be instanceof Container cont && !cont.isEmpty()) {
+                    if (level.getBlockEntity(new BlockPos(x, y, z)) != null) {
                         return true;
                     }
                 }
             }
         }
         return false;
+    }
+
+    private static ServerLevel resolveLevel(MinecraftServer server, String dimId) {
+        if (server == null) return null;
+        if (dimId != null && !dimId.isBlank()) {
+            try {
+                Identifier id = Identifier.tryParse(dimId);
+                if (id != null) {
+                    ServerLevel sl = server.getLevel(ResourceKey.create(Registries.DIMENSION, id));
+                    if (sl != null) return sl;
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        return server.overworld();
+    }
+
+    private void refundEscrowToChest(MinecraftServer server, ServerLevel level, ActiveJob job) {
+        if (job.escrow.isEmpty()) return;
+        List<ItemStack> stacks = new ArrayList<>();
+        for (Map.Entry<Block, Integer> e : job.escrow.entrySet()) {
+            Item item = e.getKey().asItem();
+            if (item == Items.AIR) continue;
+            int rem = e.getValue();
+            int maxStack = Math.max(1, item.getDefaultMaxStackSize());
+            while (rem > 0) {
+                int take = Math.min(rem, maxStack);
+                stacks.add(new ItemStack(item, take));
+                rem -= take;
+            }
+        }
+        job.escrow.clear();
+        if (stacks.isEmpty()) return;
+
+        ServerPlayer owner = findPlayer(server, job.ownerName);
+        BlockPos basePos = (owner != null && owner.level() == level) ? owner.blockPosition().offset(1, 0, 0) : job.sourceCenter;
+        int idx = 0;
+        BlockPos firstChestPos = null;
+        for (int chestNum = 0; idx < stacks.size() && chestNum < 16; chestNum++) {
+            BlockPos cPos = findFreeChestSpot(level, basePos.offset(chestNum, 0, 0));
+            level.setBlock(cPos, Blocks.CHEST.defaultBlockState(), 3);
+            if (firstChestPos == null) firstChestPos = cPos;
+            BlockEntity be = level.getBlockEntity(cPos);
+            if (be instanceof Container cont) {
+                for (int slot = 0; slot < cont.getContainerSize() && idx < stacks.size(); slot++) {
+                    cont.setItem(slot, stacks.get(idx++));
+                }
+                cont.setChanged();
+            }
+        }
+        if (firstChestPos != null) {
+            HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] BUILDER_ESCROW_REFUND {} owner={} stacks={} chest=({},{},{})",
+                    job.botName, job.ownerName, stacks.size(), firstChestPos.getX(), firstChestPos.getY(), firstChestPos.getZ());
+            if (owner != null) {
+                owner.sendSystemMessage(
+                        Component.literal("✦ Bram returned " + stacks.size() + " stack(s) of dismantled blocks into a chest at ("
+                                + firstChestPos.getX() + "," + firstChestPos.getY() + "," + firstChestPos.getZ() + ").")
+                                .withStyle(ChatFormatting.GOLD),
+                        false
+                );
+            }
+        }
+    }
+
+    private static BlockPos findFreeChestSpot(ServerLevel level, BlockPos near) {
+        for (int dy = 0; dy <= 3; dy++) {
+            for (int dx = 0; dx <= 3; dx++) {
+                for (int dz = 0; dz <= 3; dz++) {
+                    BlockPos p = near.offset(dx, dy, dz);
+                    if (level.getBlockState(p).isAir() && level.getBlockEntity(p) == null) {
+                        return p;
+                    }
+                }
+            }
+        }
+        return near.above();
+    }
+
+    private Path getJobsPersistencePath(MinecraftServer server) {
+        return server.getWorldPath(LevelResource.ROOT).resolve("mc1-builder-jobs.nbt");
+    }
+
+    private void savePersistedJobs(MinecraftServer server) {
+        if (server == null) return;
+        try {
+            Path target = getJobsPersistencePath(server);
+            Path tmp = target.resolveSibling("mc1-builder-jobs.nbt.tmp");
+            CompoundTag root = new CompoundTag();
+            ListTag jobsList = new ListTag();
+            for (ActiveJob job : activeJobs.values()) {
+                CompoundTag jTag = new CompoundTag();
+                jTag.putString("bot", job.botName);
+                jTag.putString("owner", job.ownerName);
+                jTag.putString("mode", job.mode);
+                jTag.putString("label", job.label);
+                jTag.putString("tier", job.tier);
+                jTag.putInt("ticksPerOp", job.ticksPerOp);
+                jTag.putInt("ax", job.anchor.getX());
+                jTag.putInt("ay", job.anchor.getY());
+                jTag.putInt("az", job.anchor.getZ());
+                jTag.putInt("sx", job.sourceCenter.getX());
+                jTag.putInt("sy", job.sourceCenter.getY());
+                jTag.putInt("sz", job.sourceCenter.getZ());
+                jTag.putString("dim", job.dimId);
+                jTag.putInt("totalOps", job.totalOps);
+                jTag.putInt("doneOps", job.doneOps);
+                jTag.putInt("reclaimedFill", job.reclaimedFill);
+
+                ListTag qTag = new ListTag();
+                for (BlockOp op : job.queue) {
+                    CompoundTag oTag = new CompoundTag();
+                    oTag.putInt("x", op.pos.getX());
+                    oTag.putInt("y", op.pos.getY());
+                    oTag.putInt("z", op.pos.getZ());
+                    oTag.put("target", NbtUtils.writeBlockState(op.targetState));
+                    oTag.putBoolean("consume", op.consumeMaterial);
+                    oTag.putString("item", BuiltInRegistries.ITEM.getKey(op.requiredItem).toString());
+                    if (op.expectedPrevState != null) {
+                        oTag.put("expectedPrev", NbtUtils.writeBlockState(op.expectedPrevState));
+                    }
+                    qTag.add(oTag);
+                }
+                jTag.put("queue", qTag);
+
+                ListTag escTag = new ListTag();
+                for (Map.Entry<Block, Integer> e : job.escrow.entrySet()) {
+                    CompoundTag eTag = new CompoundTag();
+                    eTag.putString("block", BuiltInRegistries.BLOCK.getKey(e.getKey()).toString());
+                    eTag.putInt("count", e.getValue());
+                    escTag.add(eTag);
+                }
+                jTag.put("escrow", escTag);
+                jobsList.add(jTag);
+            }
+            root.put("jobs", jobsList);
+            NbtIo.writeCompressed(root, tmp);
+            Files.move(tmp, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+        } catch (Exception ex) {
+            HumanAiManager.LOGGER.warn("[MC1-HUMAN-AI] Failed to save persisted builder jobs: {}", ex.toString());
+        }
+    }
+
+    private void loadPersistedJobs(MinecraftServer server) {
+        if (server == null) return;
+        Path target = getJobsPersistencePath(server);
+        if (!Files.isRegularFile(target)) return;
+        try {
+            CompoundTag root = NbtIo.readCompressed(target, NbtAccounter.create(16L * 1024L * 1024L));
+            ListTag jobsList = root.getListOrEmpty("jobs");
+            if (jobsList.isEmpty()) return;
+            var blockLookup = server.overworld().holderLookup(Registries.BLOCK);
+            for (int i = 0; i < jobsList.size(); i++) {
+                CompoundTag jTag = jobsList.getCompoundOrEmpty(i);
+                String bot = jTag.getStringOr("bot", "");
+                String owner = jTag.getStringOr("owner", "");
+                if (bot.isEmpty() || owner.isEmpty()) continue;
+                ActiveJob job = new ActiveJob(
+                        bot,
+                        owner,
+                        jTag.getStringOr("mode", "BLUEPRINT"),
+                        jTag.getStringOr("label", "RestoredJob"),
+                        jTag.getStringOr("tier", "journeyman"),
+                        Math.max(1, jTag.getIntOr("ticksPerOp", 12)),
+                        new BlockPos(jTag.getIntOr("ax", 0), jTag.getIntOr("ay", 64), jTag.getIntOr("az", 0)),
+                        jTag.getStringOr("dim", "minecraft:overworld"),
+                        new BlockPos(jTag.getIntOr("sx", 0), jTag.getIntOr("sy", 64), jTag.getIntOr("sz", 0))
+                );
+                job.totalOps = jTag.getIntOr("totalOps", 0);
+                job.doneOps = jTag.getIntOr("doneOps", 0);
+                job.reclaimedFill = jTag.getIntOr("reclaimedFill", 0);
+                job.paused = true;
+                job.pauseReason = "server_restarted";
+
+                ListTag qTag = jTag.getListOrEmpty("queue");
+                for (int q = 0; q < qTag.size(); q++) {
+                    CompoundTag oTag = qTag.getCompoundOrEmpty(q);
+                    BlockPos pos = new BlockPos(oTag.getIntOr("x", 0), oTag.getIntOr("y", 64), oTag.getIntOr("z", 0));
+                    BlockState targetSt = NbtUtils.readBlockState(blockLookup, oTag.getCompoundOrEmpty("target"));
+                    boolean consume = oTag.getBooleanOr("consume", false);
+                    Identifier itemId = Identifier.tryParse(oTag.getStringOr("item", "minecraft:air"));
+                    Item reqItem = (itemId != null) ? BuiltInRegistries.ITEM.getValue(itemId) : Items.AIR;
+                    BlockState expPrev = oTag.contains("expectedPrev")
+                            ? NbtUtils.readBlockState(blockLookup, oTag.getCompoundOrEmpty("expectedPrev"))
+                            : null;
+                    job.queue.add(new BlockOp(pos, targetSt, consume, reqItem, expPrev));
+                }
+
+                ListTag escTag = jTag.getListOrEmpty("escrow");
+                for (int e = 0; e < escTag.size(); e++) {
+                    CompoundTag eTag = escTag.getCompoundOrEmpty(e);
+                    Identifier bId = Identifier.tryParse(eTag.getStringOr("block", ""));
+                    int cnt = eTag.getIntOr("count", 0);
+                    if (bId != null && cnt > 0) {
+                        Block blk = BuiltInRegistries.BLOCK.getValue(bId);
+                        if (blk != Blocks.AIR) {
+                            job.escrow.merge(blk, cnt, Integer::sum);
+                        }
+                    }
+                }
+                activeJobs.put(bot.toLowerCase(Locale.ROOT), job);
+                HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] Restored paused builder job {} for {} (remaining={}, escrowTypes={})",
+                        job.label, job.ownerName, job.queue.size(), job.escrow.size());
+            }
+        } catch (Exception ex) {
+            HumanAiManager.LOGGER.warn("[MC1-HUMAN-AI] Failed to load persisted builder jobs: {}", ex.toString());
+        }
     }
 
     // =========================================================================
@@ -983,14 +1301,14 @@ public final class BuilderJobManager {
         List<BlockOp> dismantle = new ArrayList<>();
         List<BlockOp> rebuild = new ArrayList<>();
 
-        // Snapshot non-air blocks preserving exact BlockState!
+        // Snapshot non-air, non-liquid blocks preserving exact BlockState!
         for (int y = maxY; y >= minY; y--) {
             for (int x = minX; x <= maxX; x++) {
                 for (int z = minZ; z <= maxZ; z++) {
                     BlockPos src = new BlockPos(x, y, z);
                     BlockState st = level.getBlockState(src);
-                    if (st.isAir() || isProtectedBlock(st)) continue;
-                    dismantle.add(new BlockOp(src, Blocks.AIR.defaultBlockState(), false, Items.AIR));
+                    if (st.isAir() || isProtectedBlock(st) || st.getBlock() instanceof LiquidBlock) continue;
+                    dismantle.add(new BlockOp(src, Blocks.AIR.defaultBlockState(), false, Items.AIR, st));
                 }
             }
         }
@@ -999,9 +1317,9 @@ public final class BuilderJobManager {
                 for (int z = minZ; z <= maxZ; z++) {
                     BlockPos src = new BlockPos(x, y, z);
                     BlockState st = level.getBlockState(src);
-                    if (st.isAir() || isProtectedBlock(st)) continue;
+                    if (st.isAir() || isProtectedBlock(st) || st.getBlock() instanceof LiquidBlock) continue;
                     BlockPos dst = destOrigin.offset(x - minX, y - minY, z - minZ);
-                    rebuild.add(new BlockOp(dst, st, false, Items.AIR));
+                    rebuild.add(new BlockOp(dst, st, false, Items.AIR, null));
                 }
             }
         }
