@@ -12,6 +12,7 @@ Personality is NOT just prompt flavor — it actively drives game mechanics:
 
 from __future__ import annotations
 
+import re
 import unicodedata
 from dataclasses import dataclass
 from typing import Any
@@ -20,6 +21,33 @@ from typing import Any
 def _norm(text: str) -> str:
     nfd = unicodedata.normalize("NFD", (text or "").lower())
     return "".join(ch for ch in nfd if unicodedata.category(ch) != "Mn").replace("đ", "d")
+
+
+def _has_vietnamese_accents(text: str) -> bool:
+    low = (text or "").lower()
+    return _norm(low) != low
+
+
+def _matches_word_or_phrase(kw: str, raw_lower: str, plain_lower: str, msg_has_accents: bool) -> bool:
+    kw_clean = (kw or "").strip().lower()
+    if not kw_clean:
+        return False
+    kw_plain = _norm(kw_clean)
+    kw_accented = kw_plain != kw_clean
+    if kw_accented:
+        # Match exact accented Vietnamese word/phrase first
+        if re.search(rf"(?<!\w){re.escape(kw_clean)}(?!\w)", raw_lower, flags=re.UNICODE):
+            return True
+        # Only fall back to unaccented match when the entire player message has NO accents
+        if not msg_has_accents:
+            return bool(re.search(rf"(?<!\w){re.escape(kw_plain)}(?!\w)", plain_lower, flags=re.UNICODE))
+        return False
+    # Unaccented keyword (English or unaccented VI): match whole word/phrase on raw_lower
+    # so accented words like "bây giờ" never falsely match unaccented "bay" ("bẫy").
+    if re.search(rf"(?<!\w){re.escape(kw_clean)}(?!\w)", raw_lower, flags=re.UNICODE):
+        return True
+    # If the player's entire message is unaccented, plain_lower == raw_lower already.
+    return False
 
 
 @dataclass(frozen=True)
@@ -439,12 +467,16 @@ class PersonalityReaction:
 
 
 def evaluate_message_resonance(npc_id: str, message: str, current_trust: int, current_mood: str) -> PersonalityReaction:
-    """Detect whether the player's message strikes this NPC's personal likes/dislikes (EN + VI)."""
+    """Detect whether the player's message strikes this NPC's personal likes/dislikes (EN + VI).
+    Uses whole-word / whole-phrase boundaries and accent-aware Vietnamese matching.
+    """
     prof = get_personality(npc_id)
-    plain = _norm(message)
+    raw_lower = (message or "").lower()
+    plain_lower = _norm(raw_lower)
+    msg_has_accents = plain_lower != raw_lower
 
-    likes_hit = [kw for kw in prof.likes if _norm(kw) in plain]
-    dislikes_hit = [kw for kw in prof.dislikes if _norm(kw) in plain]
+    likes_hit = [kw for kw in prof.likes if _matches_word_or_phrase(kw, raw_lower, plain_lower, msg_has_accents)]
+    dislikes_hit = [kw for kw in prof.dislikes if _matches_word_or_phrase(kw, raw_lower, plain_lower, msg_has_accents)]
 
     trust_delta = 0
     mood_hint = current_mood or ("warm" if prof.warmth >= 0.75 else ("wary" if prof.warmth <= 0.30 else "neutral"))
