@@ -157,6 +157,7 @@ class Settings:
     special_max_dist: int = _env_int("AI_SPECIAL_MAX_DIST", 42)
     nearby_chat_radius: float = _env_float("AI_NEARBY_CHAT_RADIUS", 18.0)
     trial_cooldown_sec: int = _env_int("AI_TRIAL_COOLDOWN_SEC", 86400)
+    bram_move_enabled: bool = _env_bool("BRAM_MOVE_ENABLED", False)
 
 
 def load_settings() -> Settings:

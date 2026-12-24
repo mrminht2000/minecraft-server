@@ -395,13 +395,22 @@ class WorldDirector:
                             await self.rcon.command(f"humanai merchant {mc_name} mc1_role_{nid}")
                             adopted_roles += 1
 
+                saved_builders = await self.memory.get_kv("active_builders")
+                if isinstance(saved_builders, dict) and "bram" in live_bots:
+                    self.active_builders = {str(k).lower(): dict(v) for k, v in saved_builders.items() if isinstance(v, dict)}
+                saved_comps = await self.memory.get_kv("active_companions")
+                saved_comps_map = saved_comps if isinstance(saved_comps, dict) else {}
+
                 for nid, cfg in self.roaming_cfgs.items():
+                    if nid == "bram":
+                        continue
                     mc_name = str(cfg.get("mc_name", nid.capitalize()))
                     if mc_name.lower() in live_bots:
                         epos = await self.get_player_pos(mc_name)
                         if epos:
                             ex, ey, ez, edim = epos
                             is_bandit = bool(cfg.get("is_bandit", True))
+                            comp_meta = saved_comps_map.get(nid) if isinstance(saved_comps_map.get(nid), dict) else None
                             self.active_roaming[nid] = ActiveRoamingNpc(
                                 npc_id=nid,
                                 mc_name=mc_name,
@@ -410,13 +419,16 @@ class WorldDirector:
                                 dimension=edim,
                                 tier=int(cfg.get("tier", 1)),
                                 is_bandit=is_bandit,
-                                stance="warning" if is_bandit else "friendly",
+                                stance="follow" if comp_meta else ("warning" if is_bandit else "friendly"),
                                 spawned_at=now,
                                 last_interaction=now,
                                 x=ex,
                                 y=ey,
                                 z=ez,
                                 is_fake_player=True,
+                                is_companion=bool(comp_meta),
+                                owner_player=str(comp_meta.get("owner", "")) if comp_meta else "",
+                                companion_expires_at=float(comp_meta.get("expires_at", 0.0)) if comp_meta else 0.0,
                             )
                             adopted_roaming += 1
 
@@ -442,7 +454,9 @@ class WorldDirector:
             for tag in ("mc1_roaming", "mc1_role", "mc1_guard", "mc1_minion", "mc1_probe", "mc1_bubble", "mc1_mount"):
                 await self.rcon.command(f"tp @e[tag={tag}] 0 -200 0")
                 await self.rcon.command(f"kill @e[tag={tag}]")
-            saved_timers = await self.memory.get_kv("npc_last_spawned_at", {})
+            await self.memory.set_kv("active_builders", {})
+            await self.memory.set_kv("active_companions", {})
+            saved_timers = await self.memory.get_kv("npc_last_spawned_at")
             if isinstance(saved_timers, dict):
                 self.npc_last_spawned_at = {str(k): float(v) for k, v in saved_timers.items()}
             log.info("Startup cleanup completed (no orphaned NPC entities or Fake Players).")
@@ -3772,6 +3786,7 @@ class WorldDirector:
             await self.rcon.command(
                 f'give {p} minecraft:stick[minecraft:custom_name={{text:"Guild Surveyor\'s Wand",color:"gold",bold:true}},minecraft:enchantment_glint_override=true] 1'
             )
+            await self._persist_active_builders()
             return True, f"Upgraded Bram to {tier.title()} tier & refreshed Surveyor's Wand (30m)!"
         if len(self.active_builders) >= 1:
             return False, "Bram the Guild Builder is currently working on another adventurer's project!"
@@ -3798,7 +3813,8 @@ class WorldDirector:
         await self.rcon.command(
             f'give {p} minecraft:stick[minecraft:custom_name={{text:"Guild Surveyor\'s Wand",color:"gold",bold:true}},minecraft:enchantment_glint_override=true] 1'
         )
-        self.active_builders[p_key] = {"tier": tier, "mc_name": "Bram", "expires_at": time.time() + 1800.0}
+        self.active_builders[p_key] = {"owner": p, "tier": tier, "mc_name": "Bram", "expires_at": time.time() + 1800.0}
+        await self._persist_active_builders()
         await self.memory.touch_relationship("cedric", player, trust_delta=4)
         speed_lbl = {"apprentice": "0.8 blk/s", "journeyman": "1.7 blk/s", "grandmaster": "4.0 blk/s"}.get(tier, "1.7 blk/s")
         return True, (
@@ -3877,6 +3893,7 @@ class WorldDirector:
             await self.rcon.command("humanai builder cancel Bram")
             await self.rcon.command("player Bram kill")
             self.active_builders.pop(p_key, None)
+            await self._persist_active_builders()
         elif tool == "cancel_job":
             await self.rcon.command("humanai builder cancel Bram")
             note = "Job halted & scaffolding cleared"
@@ -3911,9 +3928,9 @@ class WorldDirector:
             if bp_name:
                 note = await self.rcon.command(f"humanai builder delete {bp_name}")
         elif tool == "estimate_cost":
-            mode = str(args.get("mode", "blueprint")).strip().lower()
-            bp = str(args.get("blueprint", "none")).strip().lower() or "none"
-            rot = str(args.get("rotation", "north")).strip().lower() or "north"
+            mode = self._sanitize_builder_mode(args.get("mode", "blueprint"))
+            bp = self._sanitize_builder_bp(args.get("blueprint", "none"), default="none")
+            rot = self._sanitize_builder_rotation(args.get("rotation", "north"))
             est = await self.rcon.command(f"humanai builder estimate {p} {mode} {bp} {rot}")
             m_ops = re.search(r"ops=(\d+)", est or "")
             if m_ops:
@@ -3944,8 +3961,8 @@ class WorldDirector:
                 else:
                     speech = f"Could not start leveling ({ops} blocks, {fee}E - {disc}%): {job_res}"
         elif tool == "start_blueprint":
-            bp = re.sub(r"[^a-z0-9_-]", "", str(args.get("blueprint", "")).strip().lower())
-            rot = str(args.get("rotation", "north")).strip().lower() or "north"
+            bp = self._sanitize_builder_bp(args.get("blueprint", ""), default="")
+            rot = self._sanitize_builder_rotation(args.get("rotation", "north"))
             if not bp:
                 note = bp_list_raw
                 speech = f"Which design catches your eye, {p}?"
@@ -3966,24 +3983,27 @@ class WorldDirector:
                         mats = est.split("mats=", 1)[1] if "mats=" in (est or "") else ""
                         speech = f"Could not start '{bp}' ({ops} blocks, {fee}E -{disc}%): {job_res}" + (f" Materials: {mats}" if mats else "")
         elif tool == "start_move":
-            if args.get("here", True):
-                await self.rcon.command(f"humanai builder marker {p} dest")
-            est = await self.rcon.command(f"humanai builder estimate {p} move none north")
-            m_ops = re.search(r"ops=(\d+)", est or "")
-            if not m_ops:
-                speech = f"Mark the existing building with Pos1 & Pos2 first, then stand at the new spot and tell me to move it here, {p}!"
+            if not self.settings.bram_move_enabled:
+                speech = f"Relocating existing structures is temporarily closed by the Guild while we upgrade our ledger, {p} — I can still flatten land or build blueprints!"
             else:
-                ops = int(m_ops.group(1))
-                fee, disc = await self._compute_builder_fee(p, ops, tier)
-                ok_job, job_res = await self._charge_and_start_builder(
-                    p, fee, f"humanai builder start Bram {p} move {tier} none north"
-                )
-                if ok_job:
-                    note = f"-{fee}E (-{disc}%) • {job_res}"
-                elif job_res.startswith("ERR protected_container"):
-                    speech = f"Empty any chests or barrels inside that building first, {p}, so not a single coin is lost!"
+                if args.get("here", True):
+                    await self.rcon.command(f"humanai builder marker {p} dest")
+                est = await self.rcon.command(f"humanai builder estimate {p} move none north")
+                m_ops = re.search(r"ops=(\d+)", est or "")
+                if not m_ops:
+                    speech = f"Mark the existing building with Pos1 & Pos2 first, then stand at the new spot and tell me to move it here, {p}!"
                 else:
-                    speech = f"Couldn't start the move ({fee}E -{disc}%): {job_res}"
+                    ops = int(m_ops.group(1))
+                    fee, disc = await self._compute_builder_fee(p, ops, tier)
+                    ok_job, job_res = await self._charge_and_start_builder(
+                        p, fee, f"humanai builder start Bram {p} move {tier} none north"
+                    )
+                    if ok_job:
+                        note = f"-{fee}E (-{disc}%) • {job_res}"
+                    elif job_res.startswith("ERR protected_container"):
+                        speech = f"Empty any chests or barrels inside that building first, {p}, so not a single coin is lost!"
+                    else:
+                        speech = f"Couldn't start the move ({fee}E -{disc}%): {job_res}"
 
         full_speech = f"{speech} ({note})" if note else speech
         await self.rcon.npc_say(
@@ -3995,6 +4015,62 @@ class WorldDirector:
             "bram", b_cfg["display_name"], player, message, speech, decision.memory_note,
             importance=5, tags=["builder", tier], pinned=False, trust_delta=0,
         )
+
+    @staticmethod
+    def _sanitize_builder_mode(raw: Any) -> str:
+        val = str(raw or "blueprint").strip().lower()
+        return val if val in {"blueprint", "flatten", "move"} else "blueprint"
+
+    @staticmethod
+    def _sanitize_builder_rotation(raw: Any) -> str:
+        val = str(raw or "north").strip().lower()
+        return val if val in {"north", "east", "south", "west", "0", "90", "180", "270"} else "north"
+
+    @staticmethod
+    def _sanitize_builder_bp(raw: Any, default: str = "none") -> str:
+        val = re.sub(r"[^a-z0-9_-]", "", str(raw or "").strip().lower())[:32]
+        return val or default
+
+    async def _persist_active_builders(self) -> None:
+        await self.memory.set_kv("active_builders", self.active_builders)
+
+    async def _persist_active_companions(self) -> None:
+        data = {
+            nid: {"owner": act.owner_player, "expires_at": act.companion_expires_at}
+            for nid, act in self.active_roaming.items()
+            if act.is_companion
+        }
+        await self.memory.set_kv("active_companions", data)
+
+    async def _tick_builder_contracts(self, now: float) -> None:
+        """Enforce Bram contract expiration; extend +300s if actively WORKING (not PAUSED)."""
+        if not self.active_builders:
+            return
+        changed = False
+        for owner_key, info in list(self.active_builders.items()):
+            mc_name = str(info.get("mc_name", "Bram"))
+            bpos = await self.get_player_pos(mc_name)
+            expired = now >= float(info.get("expires_at", 0.0))
+            if bpos is not None and expired:
+                st_raw = await self.rcon.command(f"humanai builder status {mc_name}")
+                if "WORKING" in (st_raw or "") and "PAUSED" not in (st_raw or ""):
+                    info["expires_at"] = now + 300.0
+                    changed = True
+                    continue
+            if bpos is None or expired:
+                await self.rcon.command(f"humanai builder cancel {mc_name}")
+                await self.rcon.command(f"player {mc_name} kill")
+                self.active_builders.pop(owner_key, None)
+                changed = True
+                owner_name = str(info.get("owner") or owner_key)
+                if any(op.lower() == owner_key for op in self.online_players):
+                    await self.rcon.system_notice(
+                        owner_name,
+                        "Bram the Guild Builder's contract ended — hire him again at Master Cedric's whenever needed!",
+                        "yellow",
+                    )
+        if changed:
+            await self._persist_active_builders()
 
     async def _charge_and_start_builder(self, player: str, fee: int, cmd: str) -> tuple[bool, str]:
         """Atomically charge Emeralds before starting a builder job, refunding in full if start fails."""
@@ -4049,6 +4125,7 @@ class WorldDirector:
         act.is_companion = True
         act.owner_player = p
         act.companion_expires_at = time.time() + 1200.0  # 20 minutes
+        await self._persist_active_companions()
         await self.rcon.command(f"humanai companion {act.mc_name} {p} follow")
         await self.memory.adjust_reputation(player, 3, faction="wild_rangers")
         await self.memory.add_memory(
@@ -4528,14 +4605,16 @@ class WorldDirector:
                         )
                         await self._despawn_roaming(active)
                         self.active_roaming.pop(npc_id, None)
+                        await self._persist_active_companions()
                         continue
 
                     if (not active.is_companion) and (now - active.last_interaction) >= self.settings.roaming_despawn_idle_sec:
                         await self._despawn_roaming(active)
                         self.active_roaming.pop(npc_id, None)
 
-                # 1B. Auto-close stale or orphaned Ascension Trials (30s empty grace or 20m hard cap)
+                # 1B. Auto-close stale or orphaned Ascension Trials & enforce Bram contract expirations
                 await self._cleanup_stale_trials(now)
+                await self._tick_builder_contracts(now)
 
                 # 2. Monitor Special Guild NPCs across Overworld, Nether & End (Human-Skinned Fake Players!)
                 for npc_id, cfg in self.role_cfgs.items():

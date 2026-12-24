@@ -141,8 +141,9 @@ class FakeRcon(AsyncRconClient):
             if self.latency > 0:
                 await asyncio.sleep(self.latency)
             self.log.append(cmd)
-            for prefix, reply in self.replies.items():
+            for prefix in sorted(self.replies.keys(), key=len, reverse=True):
                 if cmd.startswith(prefix):
+                    reply = self.replies[prefix]
                     return reply(cmd) if callable(reply) else reply
             return ""
 
