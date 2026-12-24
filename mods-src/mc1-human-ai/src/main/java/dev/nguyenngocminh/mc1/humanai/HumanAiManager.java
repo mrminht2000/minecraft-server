@@ -1480,7 +1480,9 @@ public final class HumanAiManager {
         for (ServerPlayer cand : player.level().players()) {
             if (cand == player || !cand.isAlive() || cand.isRemoved()) continue;
             HumanAiState st = active.get(cand.getScoreboardName().toLowerCase(Locale.ROOT));
-            if (st != null && !st.isCompanion && st.stance == HumanAiState.Stance.HOSTILE && player.distanceToSqr(cand) <= rSq) {
+            if (st != null && !st.isCompanion
+                    && (st.stance == HumanAiState.Stance.HOSTILE || st.stance == HumanAiState.Stance.WARNING)
+                    && player.distanceToSqr(cand) <= rSq) {
                 return true;
             }
         }
