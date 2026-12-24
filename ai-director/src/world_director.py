@@ -1538,15 +1538,22 @@ class WorldDirector:
         lock = self._player_chat_locks.setdefault(p_key, asyncio.Lock())
         cur_text = text
         cur_received = received_at
+        is_coalesced = False
         try:
             while True:
                 async with lock:
-                    await self._handle_chat(player, cur_text, received_at=cur_received)
+                    await self._handle_chat(
+                        player,
+                        cur_text,
+                        received_at=cur_received,
+                        bypass_cooldown=is_coalesced,
+                    )
                 queued = self._player_chat_buffer.pop(p_key, None)
                 if not queued:
                     break
                 cur_text = " | ".join(msg for msg, _ in queued)
                 cur_received = queued[0][1]
+                is_coalesced = True
         except Exception as exc:  # noqa: BLE001
             log.exception("Chat task failed for %s (%r): %s", player, cur_text[:100], exc)
         finally:
@@ -1801,7 +1808,14 @@ class WorldDirector:
             return None
         return kind, npc_id
 
-    async def _handle_chat(self, player: str, message: str, received_at: float | None = None) -> None:
+    async def _handle_chat(
+        self,
+        player: str,
+        message: str,
+        received_at: float | None = None,
+        *,
+        bypass_cooldown: bool = False,
+    ) -> None:
         lower = message.lower().strip()
         # Any player chat resets passive AFK timer & clears post-AFK-death freeze
         self.afk_death_locks.pop(player.lower(), None)
@@ -1946,7 +1960,7 @@ class WorldDirector:
 
         # Per-player chat cooldown for LLM calls: NPC visibly looks & nods instead of ignoring silently!
         now = time.time()
-        if now - self.chat_rate_limit.get(player.lower(), 0.0) < self.settings.chat_cooldown_sec:
+        if (not bypass_cooldown) and (now - self.chat_rate_limit.get(player.lower(), 0.0) < self.settings.chat_cooldown_sec):
             await self._acknowledge_cooldown_nod(player, lower)
             return
 

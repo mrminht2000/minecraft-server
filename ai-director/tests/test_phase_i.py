@@ -133,6 +133,36 @@ class TestI2Coalescing(unittest.IsolatedAsyncioTestCase):
         finally:
             await mem.close()
 
+    async def test_coalesced_turn_ignores_chat_cooldown_4s_with_1_5s_llm(self) -> None:
+        import dataclasses
+        from src.log_watcher import LogEvent
+
+        brain = FakeBrain(delay=1.5, decision=NpcDecision("Heard all.", "solemn", "none", {}, 0, ""))
+        rcon = FakeRcon(replies=default_rcon_replies(players=["P01"]))
+        director, mem, _, _ = await make_director(self.tmp_dir, rcon=rcon, brain=brain)
+        try:
+            director.settings = dataclasses.replace(director.settings, chat_cooldown_sec=4.0)
+            director.online_players = {"P01"}
+
+            await director.handle_log_event(LogEvent("chat", "P01", "@god first"))
+            await asyncio.sleep(0.05)
+            await director.handle_log_event(LogEvent("chat", "P01", "@god second"))
+            await asyncio.sleep(0.05)
+            await director.handle_log_event(LogEvent("chat", "P01", "@god third"))
+            await asyncio.sleep(0.05)
+            await director.handle_log_event(LogEvent("chat", "P01", "@god fourth"))
+
+            if director._chat_tasks:
+                await asyncio.gather(*list(director._chat_tasks))
+
+            self.assertEqual(len(brain.calls), 2, f"Expected 2 LLM calls even with 4s cooldown, got {len(brain.calls)}")
+            second_ctx = brain.calls[1]["user_context"]
+            self.assertIn("second", second_ctx)
+            self.assertIn("third", second_ctx)
+            self.assertIn("fourth", second_ctx)
+        finally:
+            await mem.close()
+
 
 class TestI3ImmediateReaction(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self) -> None:
