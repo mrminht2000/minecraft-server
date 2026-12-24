@@ -279,7 +279,15 @@ class TestI4WorkerInterruption(unittest.IsolatedAsyncioTestCase):
             await director._handle_builder_chat("P01", "what happened?")
             self.assertIn("mob_attack", brain.calls[-1]["user_context"])
 
-            # Expire past 120s -> must NOT appear in next prompt context
+            # Another contract owner (P02) MUST NOT see P01's interruption!
+            director.active_builders["p02"] = {
+                "owner": "P02", "tier": "journeyman", "mc_name": "Bram", "expires_at": time.time() + 1800.0
+            }
+            await director._handle_builder_chat("P02", "what happened?")
+            self.assertNotIn("Recent Interruption", brain.calls[-1]["user_context"])
+            self.assertNotIn("mob_attack", brain.calls[-1]["user_context"])
+
+            # Expire past 120s -> must NOT appear in next prompt context for P01 either
             director._worker_last_interruption["bram"]["at"] = time.time() - 121.0
             await director._handle_builder_chat("P01", "how is it going?")
             self.assertNotIn("mob_attack", brain.calls[-1]["user_context"])

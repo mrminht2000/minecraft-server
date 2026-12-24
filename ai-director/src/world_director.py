@@ -4913,6 +4913,7 @@ class WorldDirector:
             f'give {p} minecraft:stick[minecraft:custom_name={{text:"Guild Surveyor\'s Wand",color:"gold",bold:true}},minecraft:enchantment_glint_override=true] 1'
         )
         self.active_builders[p_key] = {"owner": p, "tier": tier, "mc_name": "Bram", "expires_at": time.time() + 1800.0}
+        self._worker_last_interruption.pop("bram", None)
         await self._persist_active_builders()
         await self.memory.touch_relationship("cedric", player, trust_delta=4)
         speed_lbl = {"apprentice": "0.8 blk/s", "journeyman": "1.7 blk/s", "grandmaster": "4.0 blk/s"}.get(tier, "1.7 blk/s")
@@ -4950,6 +4951,8 @@ class WorldDirector:
         now_i4 = time.time()
         inter_line = ""
         inter_info = self._worker_last_interruption.get("bram")
+        if inter_info and str(inter_info.get("owner") or "").strip().lower() != p_key:
+            inter_info = None
         if not inter_info and status_raw and "PAUSED:" in status_raw:
             p_reason = status_raw.split("PAUSED:", 1)[1].strip().split()[0]
             inter_info = {"reason": p_reason, "owner": player, "at": now_i4}
