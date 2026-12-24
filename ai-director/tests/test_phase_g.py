@@ -651,5 +651,29 @@ class TestG3TrialHardCap(unittest.IsolatedAsyncioTestCase):
             await mem.close()
 
 
+class TestG4SnapshotMsptReset(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp_dir = Path(self._tmp.name)
+
+    async def asyncTearDown(self) -> None:
+        self._tmp.cleanup()
+
+    async def test_snapshot_without_mspt_resets_latest_mspt_to_none(self) -> None:
+        from unittest.mock import AsyncMock, patch
+
+        director, mem, rcon, _ = await make_director(self.tmp_dir)
+        try:
+            with patch.object(rcon, "command", new=AsyncMock(return_value="SNAPSHOT page=1/1 players=0 bots=0 mspt=47.0")):
+                await director.refresh_world_snapshot()
+            self.assertEqual(director._latest_mspt, 47.0)
+
+            with patch.object(rcon, "command", new=AsyncMock(return_value="SNAPSHOT page=1/1 players=0 bots=0")):
+                await director.refresh_world_snapshot()
+            self.assertIsNone(director._latest_mspt)
+        finally:
+            await mem.close()
+
+
 if __name__ == "__main__":
     unittest.main()

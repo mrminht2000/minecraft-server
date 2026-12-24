@@ -944,6 +944,8 @@ class WorldDirector:
             m_mspt = re.search(r"\bmspt=([0-9]+(?:\.[0-9]+)?)", resp)
             if m_mspt:
                 self._latest_mspt = float(m_mspt.group(1))
+            else:
+                self._latest_mspt = None
             pages = [resp]
             m_page = re.search(r"page=(\d+)/(\d+)", resp)
             total_pages = min(10, int(m_page.group(2))) if m_page else 1
