@@ -163,6 +163,33 @@ class TestI2Coalescing(unittest.IsolatedAsyncioTestCase):
         finally:
             await mem.close()
 
+    async def test_chat_turn_error_still_drains_buffered_messages(self) -> None:
+        from unittest.mock import patch
+        from src.log_watcher import LogEvent
+
+        director, mem, _, _ = await make_director(self.tmp_dir)
+        try:
+            seen: list[str] = []
+
+            async def flaky_handle(player, message, received_at=None, *, bypass_cooldown=False):
+                seen.append(message)
+                if len(seen) == 1:
+                    await asyncio.sleep(0.05)
+                    raise RuntimeError("transient chat failure")
+
+            with patch.object(director, "_handle_chat", side_effect=flaky_handle):
+                await director.handle_log_event(LogEvent("chat", "P01", "first failing msg"))
+                await asyncio.sleep(0.01)
+                await director.handle_log_event(LogEvent("chat", "P01", "second queued msg"))
+                if director._chat_tasks:
+                    await asyncio.gather(*list(director._chat_tasks))
+
+            self.assertEqual(seen, ["first failing msg", "second queued msg"])
+            self.assertNotIn("p01", director._player_chat_busy)
+            self.assertFalse(director._player_chat_buffer.get("p01"))
+        finally:
+            await mem.close()
+
 
 class TestI3ImmediateReaction(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self) -> None:
