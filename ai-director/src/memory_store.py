@@ -1011,6 +1011,29 @@ class MemoryStore:
         )
         await self._db.commit()
 
+    @_atomic_write
+    async def increment_daily_counter(self, key: str, now: float | None = None) -> int:
+        """Atomically increment a UTC daily counter in `cooldowns` and return the 1-based count for today."""
+        assert self._db is not None
+        ts = time.time() if now is None else now
+        today = time.strftime("%Y-%m-%d", time.gmtime(ts))
+        async with self._db.execute("SELECT count_today, day_key FROM cooldowns WHERE key = ?", (key,)) as cur:
+            row = await cur.fetchone()
+        count = (int(row["count_today"]) + 1) if (row and row["day_key"] == today) else 1
+        await self._db.execute(
+            """
+            INSERT INTO cooldowns(key, expires_at, count_today, day_key)
+            VALUES (?, 0.0, ?, ?)
+            ON CONFLICT(key) DO UPDATE SET
+                expires_at = 0.0,
+                count_today = excluded.count_today,
+                day_key = excluded.day_key
+            """,
+            (key, count, today),
+        )
+        await self._db.commit()
+        return count
+
     # --- Generic KV state (e.g. saved base coords / trader spawn coords / VIP discounts) ---
     async def get_kv(self, key: str, default: Any = None) -> Any:
         assert self._db is not None

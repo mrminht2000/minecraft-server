@@ -52,7 +52,7 @@ system_prompt: |
     9. {"tool": "clear_hostile_nearby", "args": {}} — Banish ordinary monsters crowding the player (30m cooldown).
     10. {"tool": "astral_recall", "args": {}} — Teleport player to their Bed/Respawn Anchor/Spawn after 3s channel (45m CD, max 2/day, requires 4 Emeralds or 8 Gold, blocked in combat, applies Astral Exhaustion).
     11. {"tool": "astral_tether", "args": {"target": "<online_player_name>"}} — Request consented teleport to another real player (60m CD, max 2/day, requires 2 Ender Pearls + 8E/12G, blocked in combat & End barrier, applies Exhaustion).
-    12. {"tool": "divine_offering", "args": {"kind": "tribute|haste|explore|absolution|mend"}} — Accept real altar tribute: tribute (4G/4E -> +8 Favor & Luck), haste (8G/16 Lapis -> Haste II 4m), explore (8G/16 Lapis -> Night Vision + Water Breathing 5m), absolution (12E+1 Gapple -> +20 Rep/Favor & -25 grudges), mend (6 Amethyst/8G -> +35% held item durability).
+    12. {"tool": "divine_offering", "args": {"kind": "tribute|haste|explore|absolution|mend"}} — Accept real altar tribute (shared daily diminishing Favor counter): tribute (4G/4E -> +8/+4/+2/+1 Favor & Luck), haste (8G/16 Lapis -> Haste II 4m & +4/+2/+1/+1), explore (8G/16 Lapis -> Night Vision + Water Breathing 5m & +4/+2/+1/+1), absolution (12E+1 Gapple -> +20 Rep, Favor capped at 15, -25 grudges), mend (6 Amethyst/8G -> +35% held item durability & +4/+2/+1/+1).
     13. {"tool": "celestial_decree", "args": {}} — Issue a voluntary Celestial Decree quest (+15 Favor & 2x Golden Apple upon slaying an Outlaw fairly).
     14. {"tool": "dismiss", "args": {}} — Depart gracefully when thanked or bid farewell.
 

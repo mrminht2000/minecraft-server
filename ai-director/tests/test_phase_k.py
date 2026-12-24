@@ -1,4 +1,4 @@
-"""Phase K balance tests: K1 (D7 Mythic advancements) & K2 (D8 sky ritual objection vote)."""
+"""Phase K balance tests: K1 (D7 Mythic advancements), K2 (D8 sky vote), K3 (D9 diminishing Favor)."""
 
 from __future__ import annotations
 
@@ -266,6 +266,100 @@ class TestK2SkyRitualVote(unittest.IsolatedAsyncioTestCase):
                 self.assertNotIn("time set day", rcon.log)
             finally:
                 await director.guardrails.cancel_pending_sky_vote()
+                await mem.close()
+
+
+class TestK3DiminishingFavor(unittest.IsolatedAsyncioTestCase):
+    async def test_tribute_4x_per_day_reaches_60_in_exactly_4_days_and_resets_next_day(self) -> None:
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as td:
+            inv = {"P01": {"minecraft:gold_ingot": 128}}
+            rcon = FakeRcon(replies=default_rcon_replies(inventories=inv))
+            director, mem, _, _ = await make_director(pathlib.Path(td), rcon=rcon)
+            try:
+                base_ts = 1_800_000_000.0  # Fixed UTC day start
+                cur_ts = {"v": base_ts}
+                with patch("src.memory_store.time.time", side_effect=lambda: cur_ts["v"]):
+                    expected_daily_totals = [15, 30, 45, 60]
+                    for day_idx, exp_total in enumerate(expected_daily_totals):
+                        cur_ts["v"] = base_ts + day_idx * 86400.0
+                        expected_gains = [8, 4, 2, 1]
+                        for run_i, exp_gain in enumerate(expected_gains):
+                            # Expire the 15m offering cooldown to test 4 tributes on the same day
+                            assert mem._db is not None
+                            await mem._db.execute("DELETE FROM cooldowns WHERE key = 'god:offer_trib:p01'")
+                            await mem._db.commit()
+                            res = await director.guardrails.execute_god_tool("P01", "divine_offering", {"kind": "tribute"})
+                            self.assertTrue(res.executed)
+                            self.assertIn(f"+{exp_gain} Divine Favor", res.speech_override)
+                            if run_i > 0:
+                                self.assertIn("Celestial Decree", res.speech_override)
+                            else:
+                                self.assertNotIn("Repeated offerings", res.speech_override)
+                        self.assertEqual(await mem.get_divine_favor("P01"), exp_total)
+            finally:
+                await mem.close()
+
+    async def test_interleaved_offerings_share_daily_counter(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            inv = {"P01": {"minecraft:gold_ingot": 64, "minecraft:amethyst_shard": 32, "minecraft:lapis_lazuli": 64}}
+            rcon = FakeRcon(replies=default_rcon_replies(inventories=inv))
+            director, mem, _, _ = await make_director(pathlib.Path(td), rcon=rcon)
+            try:
+                seq = [("tribute", 8), ("mend", 2), ("tribute", 2), ("haste", 1)]
+                total = 0
+                for kind, exp_gain in seq:
+                    assert mem._db is not None
+                    await mem._db.execute("DELETE FROM cooldowns WHERE key = 'god:offer_trib:p01'")
+                    await mem._db.commit()
+                    res = await director.guardrails.execute_god_tool("P01", "divine_offering", {"kind": kind})
+                    self.assertTrue(res.executed, res.note)
+                    total += exp_gain
+                    self.assertIn(f"+{exp_gain} Divine Favor", res.speech_override)
+                    self.assertEqual(await mem.get_divine_favor("P01"), total)
+                self.assertEqual(total, 13)
+            finally:
+                await mem.close()
+
+    async def test_absolution_caps_favor_at_15_and_does_not_add_above_15(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            inv = {"P01": {"minecraft:emerald": 120, "minecraft:golden_apple": 10}}
+            rcon = FakeRcon(replies=default_rcon_replies(inventories=inv))
+            director, mem, _, _ = await make_director(pathlib.Path(td), rcon=rcon)
+            try:
+                assert mem._db is not None
+                # 5 consecutive Absolutions starting from Favor 0 must never exceed 15
+                for _ in range(5):
+                    await mem._db.execute("DELETE FROM cooldowns WHERE key = 'god:offer_abs:p01'")
+                    await mem._db.commit()
+                    res = await director.guardrails.execute_god_tool("P01", "divine_offering", {"kind": "absolution"})
+                    self.assertTrue(res.executed)
+                self.assertEqual(await mem.get_divine_favor("P01"), 15)
+
+                # From Favor -30, Absolution gives min(max(20, 30), 45) = +30 (to 0), then +15 (capped at 15)
+                await mem.adjust_divine_favor("P01", -45)  # 15 -> -30
+                await mem._db.execute("DELETE FROM cooldowns WHERE key = 'god:offer_abs:p01'")
+                await mem._db.commit()
+                await director.guardrails.execute_god_tool("P01", "divine_offering", {"kind": "absolution"})
+                self.assertEqual(await mem.get_divine_favor("P01"), 0)
+                await mem._db.execute("DELETE FROM cooldowns WHERE key = 'god:offer_abs:p01'")
+                await mem._db.commit()
+                await director.guardrails.execute_god_tool("P01", "divine_offering", {"kind": "absolution"})
+                self.assertEqual(await mem.get_divine_favor("P01"), 15)
+
+                # Starting from Favor 25: +0 Favor while Guild Rep still increases
+                await mem.adjust_divine_favor("P01", 10)  # 15 -> 25
+                await mem.adjust_reputation("P01", -60, faction="valoria_guild")  # leave headroom below the 100 rep cap
+                rep_before = await mem.get_reputation("P01", "valoria_guild")
+                await mem._db.execute("DELETE FROM cooldowns WHERE key = 'god:offer_abs:p01'")
+                await mem._db.commit()
+                res_high = await director.guardrails.execute_god_tool("P01", "divine_offering", {"kind": "absolution"})
+                self.assertTrue(res_high.executed)
+                self.assertEqual(await mem.get_divine_favor("P01"), 25)
+                self.assertEqual(await mem.get_reputation("P01", "valoria_guild"), rep_before + 20)
+                self.assertIn("+0 Divine Favor", res_high.speech_override)
+            finally:
                 await mem.close()
 
 

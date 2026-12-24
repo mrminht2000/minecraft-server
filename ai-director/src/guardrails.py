@@ -121,6 +121,14 @@ def safe_int(value: Any, default: int = 0) -> int:
         return int(m.group(0)) if m else default
 
 
+def compute_offering_favor(kind: str, daily_index: int) -> int:
+    """Daily diminishing Divine Favor schedule (D9) shared across tribute, mend, haste & explore."""
+    idx = min(max(1, daily_index) - 1, 3)
+    if kind == "tribute":
+        return (8, 4, 2, 1)[idx]
+    return (4, 2, 1, 1)[idx]
+
+
 class GuardedActionExecutor:
     """Validates and executes strictly whitelisted NPC actions."""
 
@@ -653,7 +661,7 @@ class GuardedActionExecutor:
             )
             return GuardedResult(True, f"Sent Astral Tether request to @{t_name} (awaits their 'accept' within 30s • Cost: 8E/12G + 2 Pearls).")
 
-        # 11. Divine Offering / Altar Tribute (tribute | haste | explore | absolution | mend)
+        # 11. Divine Offering / Altar Tribute (tribute | haste | explore | absolution | mend) — D9 diminishing Favor
         if tool == "divine_offering":
             kind = str(args.get("kind", "tribute")).strip().lower()
             if kind == "absolution":
@@ -667,11 +675,22 @@ class GuardedActionExecutor:
                     await self.rcon.command(f"give {player} minecraft:emerald 12")
                     return GuardedResult(False, "Absolution requires 12 Emeralds + 1 Golden Apple.")
                 await self.memory.adjust_reputation(player, 20, faction="valoria_guild")
-                new_fav = await self.memory.adjust_divine_favor(player, max(20, -favor))
+                fav_gain = min(max(20, -favor), max(0, 15 - favor)) if favor < 15 else 0
+                new_fav = await self.memory.adjust_divine_favor(player, fav_gain) if fav_gain > 0 else favor
                 calmed = await self.memory.reduce_all_grudges(player, 25)
                 await self.rcon.command(f"execute at {player} run particle minecraft:totem_of_undying ~ ~1.2 ~ 0.7 0.9 0.7 0.12 35 force")
                 await self.memory.set_cooldown(key, 3600)
-                return GuardedResult(True, f"Absolution granted! +20 Valoria/Guild Rep, Divine Favor -> {new_fav}, calmed {calmed} rival grudge(s) (-25).")
+                if fav_gain > 0:
+                    fav_note = f"+{fav_gain} Divine Favor ({new_fav}, capped at 15)"
+                    abs_speech = f"Thy sins are washed away, {player} — +{fav_gain} Divine Favor (now {new_fav}, cap 15) and {calmed} grudge(s) calmed."
+                else:
+                    fav_note = f"+0 Divine Favor ({new_fav}, already at/above 15 cap)"
+                    abs_speech = f"Thy standing is already past Absolution's grace, {player} — +0 Divine Favor (still {new_fav}), though thy reputation and grudges are eased."
+                return GuardedResult(
+                    True,
+                    f"Absolution granted! +20 Valoria/Guild Rep, {fav_note}, calmed {calmed} rival grudge(s) (-25).",
+                    speech_override=abs_speech,
+                )
 
             if kind == "mend":
                 key = f"god:offer_mend:{player.lower()}"
@@ -688,9 +707,16 @@ class GuardedActionExecutor:
                 if not m_res.startswith("MENDED"):
                     await self.rcon.command(f"give {player} {paid_m_item} {paid_m_qty}")
                     return GuardedResult(False, "Hold a damaged weapon, tool, or armor piece in thy main hand first (no tribute taken).")
-                new_fav = await self.memory.adjust_divine_favor(player, 4)
+                daily_n = await self.memory.increment_daily_counter(f"god:favor_offer_daily:{player.lower()}")
+                fav_gain = compute_offering_favor("mend", daily_n)
+                new_fav = await self.memory.adjust_divine_favor(player, fav_gain)
                 await self.memory.set_cooldown(key, 2700)
-                return GuardedResult(True, f"Mend Spark restored 35% durability ({m_res.replace('MENDED ', '')}, -{c_lbl}, Favor -> {new_fav}).")
+                dim_hint = " Repeated offerings yield less today — undertake a Celestial Decree or Valoria quest for greater Favor." if fav_gain < 4 else ""
+                return GuardedResult(
+                    True,
+                    f"Mend Spark restored 35% durability ({m_res.replace('MENDED ', '')}, -{c_lbl}, +{fav_gain} Divine Favor -> {new_fav}).",
+                    speech_override=f"Thy steel is renewed, {player} — +{fav_gain} Divine Favor (now {new_fav}).{dim_hint}",
+                )
 
             if kind in {"haste", "explore"}:
                 key = f"god:offer_boon:{player.lower()}"
@@ -710,12 +736,19 @@ class GuardedActionExecutor:
                     await self.rcon.command(f"effect give {player} minecraft:night_vision 300 0 true")
                     await self.rcon.command(f"effect give {player} minecraft:water_breathing 300 0 true")
                     boon_lbl = "Night Vision + Water Breathing (5m)"
-                new_fav = await self.memory.adjust_divine_favor(player, 4)
+                daily_n = await self.memory.increment_daily_counter(f"god:favor_offer_daily:{player.lower()}")
+                fav_gain = compute_offering_favor(kind, daily_n)
+                new_fav = await self.memory.adjust_divine_favor(player, fav_gain)
                 await self.rcon.command(f"execute at {player} run particle minecraft:enchant ~ ~1.2 ~ 0.7 0.7 0.7 0.25 30 force")
                 await self.memory.set_cooldown(key, 1800)
-                return GuardedResult(True, f"Offering accepted (-{c_lbl}) -> {boon_lbl} & +4 Divine Favor ({new_fav}).")
+                dim_hint = " Repeated offerings yield less today — undertake a Celestial Decree or Valoria quest for greater Favor." if fav_gain < 4 else ""
+                return GuardedResult(
+                    True,
+                    f"Offering accepted (-{c_lbl}) -> {boon_lbl} & +{fav_gain} Divine Favor ({new_fav}).",
+                    speech_override=f"Thy offering is accepted, {player} — {boon_lbl} and +{fav_gain} Divine Favor (now {new_fav}).{dim_hint}",
+                )
 
-            # Default: humble tribute (+8 Divine Favor + Luck I 5m)
+            # Default: humble tribute (+8/+4/+2/+1 Divine Favor/day + Luck I 5m)
             key = f"god:offer_trib:{player.lower()}"
             ok, wait = await self.memory.check_cooldown(key)
             if not ok:
@@ -726,11 +759,18 @@ class GuardedActionExecutor:
                 c_lbl = "4 Emeralds"
             else:
                 return GuardedResult(False, "A Divine Tribute requires 4 Gold Ingots or 4 Emeralds.")
-            new_fav = await self.memory.adjust_divine_favor(player, 8)
+            daily_n = await self.memory.increment_daily_counter(f"god:favor_offer_daily:{player.lower()}")
+            fav_gain = compute_offering_favor("tribute", daily_n)
+            new_fav = await self.memory.adjust_divine_favor(player, fav_gain)
             await self.rcon.command(f"effect give {player} minecraft:luck 300 0 true")
             await self.rcon.command(f"execute at {player} run particle minecraft:end_rod ~ ~1.2 ~ 0.6 0.6 0.6 0.06 24 force")
             await self.memory.set_cooldown(key, 900)
-            return GuardedResult(True, f"Tribute accepted (-{c_lbl}) -> +8 Divine Favor ({new_fav}) & Luck I (5m).")
+            dim_hint = " Repeated offerings yield less today — undertake a Celestial Decree or Valoria quest for greater Favor." if fav_gain < 8 else ""
+            return GuardedResult(
+                True,
+                f"Tribute accepted (-{c_lbl}) -> +{fav_gain} Divine Favor ({new_fav}) & Luck I (5m).",
+                speech_override=f"Thy tribute is weighed, {player} — +{fav_gain} Divine Favor (now {new_fav}) and Luck I.{dim_hint}",
+            )
 
         # 12. Celestial Decree (voluntary Divine Trial Quest for Favor + Golden Apples! Max 2/player/day)
         if tool == "celestial_decree":
