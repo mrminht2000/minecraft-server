@@ -443,6 +443,79 @@ def compute_special_deal_bonus(npc_id: str, trust_score: int, mood: str) -> tupl
     return round(generosity_bonus + trust_bonus, 3), extra_disc
 
 
+HONORABLE_DUELISTS: set[str] = {"kaelen", "ignis", "malrec", "vanguard", "valkyr", "acolyte"}
+
+
+def compute_grudge_shift(
+    npc_id: str,
+    event_kind: str,
+    base_delta: int,
+    current_grudge: int,
+    current_trust: int,
+) -> tuple[int, int]:
+    """Compute personality- & state-aware hidden grudge shift and optional honor trust bonus.
+
+    Event kinds: `fair_duel` | `cheese` | `toll_paid` | `insult` | `apology` | `friendly_chat` | `bot_won`
+    Returns `(effective_grudge_delta, bonus_trust_delta)`.
+    """
+    prof = get_personality(npc_id)
+    nid = (npc_id or "").lower()
+    is_honorable = nid in HONORABLE_DUELISTS
+    ev = (event_kind or "").lower()
+
+    raw_g = float(base_delta)
+    bonus_trust = 0
+
+    # 1. Personality & Archetype response to the specific event
+    if ev == "fair_duel":
+        if is_honorable:
+            # Honorable Knights/Sovereigns RESPECT a clean fair victory -> lowers grudge & raises respect!
+            raw_g = -10.0 if nid in {"kaelen", "ignis", "malrec"} else -7.0
+            bonus_trust = 5
+        else:
+            # Bitter/vain outlaws resent losing; thick-skinned rogues care less
+            raw_g = max(3.0, abs(base_delta) * (0.55 + prof.grudge_mult * 0.45))
+    elif ev == "cheese":
+        if is_honorable:
+            # Dishonorable traps/cheese enrage honor-bound warriors severely!
+            raw_g = abs(base_delta) * max(1.30, prof.grudge_mult * 0.85)
+        else:
+            raw_g = abs(base_delta) * (0.70 + prof.grudge_mult * 0.35)
+    elif ev == "toll_paid":
+        # Greedy outlaws (Garrett 0.92, Malakor 0.85) melt far faster when paid coin!
+        raw_g = -(10.0 + prof.greed * 24.0)
+    elif ev == "insult":
+        raw_g = abs(base_delta) * (0.65 + prof.grudge_mult * 0.50)
+    elif ev in {"apology", "friendly_chat"}:
+        raw_g = -abs(base_delta) * (0.75 + prof.warmth * 0.45) * min(1.35, max(0.65, prof.trust_gain_mult))
+    elif ev == "bot_won":
+        raw_g = -abs(base_delta) * (1.2 if is_honorable else 0.9)
+
+    # 2. Emotional State Hysteresis:
+    #    - Friendly state resists gaining grudge (slow ramp up, fast forgiveness)
+    #    - Blood-Feud / Bitter-Grudge state resists cooling down (slow forgiveness!)
+    if raw_g > 0.0:
+        if current_trust >= 45 and current_grudge <= 15:
+            raw_g *= 0.35
+        elif current_trust >= 15 and current_grudge <= 15:
+            raw_g *= 0.55
+        elif current_grudge >= 70:
+            raw_g *= 1.15
+        eff_g = max(1, int(round(raw_g)))
+    elif raw_g < 0.0:
+        if current_grudge >= 70:
+            raw_g *= 0.35  # Blood Feud cools VERY slowly!
+        elif current_grudge >= 40:
+            raw_g *= 0.60  # Bitter Grudge cools slowly!
+        elif current_trust >= 15 and current_grudge <= 15:
+            raw_g *= 1.35
+        eff_g = min(-1, int(round(raw_g)))
+    else:
+        eff_g = 0
+
+    return eff_g, bonus_trust
+
+
 def grudge_tier_label(grudge_score: int) -> str:
     """Internal hidden enmity tier injected into AI persona context (never shown as raw number to players)."""
     if grudge_score >= 75:

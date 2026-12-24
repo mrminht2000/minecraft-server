@@ -57,6 +57,7 @@ from .personality import (
     bandit_aggro_profile,
     build_personality_prompt_block,
     check_intimidation_yield,
+    compute_grudge_shift,
     compute_merchant_price_multiplier,
     compute_special_deal_bonus,
     evaluate_message_resonance,
@@ -1416,10 +1417,14 @@ class WorldDirector:
         if reaction.matched_likes or reaction.matched_dislikes or apology_boost > 0:
             await self.memory.set_relationship_mood(npc_id, player, reaction.resonance_mood_hint)
         if npc_id in self.roaming_cfgs and self.roaming_cfgs[npc_id].get("is_bandit", True):
+            cur_g = int(rel_before.get("grudge_score", 0))
             if reaction.matched_dislikes or eff_trust <= -2:
-                await self.memory.adjust_grudge(npc_id, player, 12, "mocked and insulted me to my face")
+                g_shift, _ = compute_grudge_shift(npc_id, "insult", 12, cur_g, old_trust)
+                await self.memory.adjust_grudge(npc_id, player, g_shift, "mocked and insulted me to my face")
             elif apology_boost > 0 or reaction.matched_likes or eff_trust >= 2:
-                await self.memory.adjust_grudge(npc_id, player, -8)
+                ev_k = "apology" if apology_boost > 0 else "friendly_chat"
+                g_shift, _ = compute_grudge_shift(npc_id, ev_k, -10 if apology_boost > 0 else -7, cur_g, old_trust)
+                await self.memory.adjust_grudge(npc_id, player, g_shift)
         if apply_rep and eff_rep != 0:
             await self.memory.adjust_reputation(player, eff_rep, faction=primary_fac)
 
@@ -2183,7 +2188,15 @@ class WorldDirector:
 
         if basic_only and killer:
             if active.is_bandit:
-                await self.memory.adjust_grudge(active.npc_id, killer, 20, "left me to die to traps instead of fighting fair")
+                rel_b_kill = await self.memory.get_relationship(active.npc_id, killer)
+                g_shift, _ = compute_grudge_shift(
+                    active.npc_id,
+                    "cheese",
+                    20,
+                    int(rel_b_kill.get("grudge_score", 0)),
+                    int(rel_b_kill.get("trust_score", 0)),
+                )
+                await self.memory.adjust_grudge(active.npc_id, killer, g_shift, "left me to die to traps instead of fighting fair")
             await self.rcon.system_notice(
                 killer,
                 f"{cfg['display_name']} fell to environment/mobs — only basic scraps dropped (finish NPCs directly with your own weapon to claim gear & rare relics!).",
@@ -2576,8 +2589,16 @@ class WorldDirector:
 
         await self.rcon.command(f"clear {p} {toll_item} {toll_count}")
         syn_new = await self.memory.adjust_reputation(player, 4, faction="shadow_syndicate")
+        rel_toll = await self.memory.get_relationship(active.npc_id, player)
+        g_shift, _ = compute_grudge_shift(
+            active.npc_id,
+            "toll_paid",
+            -16,
+            int(rel_toll.get("grudge_score", 0)),
+            int(rel_toll.get("trust_score", 0)),
+        )
         await self.memory.touch_relationship(active.npc_id, player, trust_delta=8)
-        await self.memory.adjust_grudge(active.npc_id, player, -16)
+        await self.memory.adjust_grudge(active.npc_id, player, g_shift)
         disc_note = " (Syndicate friend discount!)" if syn_rep >= 15 else ""
         await self.rcon.npc_say(
             player,

@@ -27,6 +27,7 @@ from typing import Any
 
 from .llm_brain import LLMBrain
 from .memory_store import MemoryStore
+from .personality import compute_grudge_shift, get_personality
 from .rcon_client import AsyncRconClient
 
 log = logging.getLogger("mc1.harness")
@@ -429,8 +430,12 @@ async def process_match_report(
             adapt -= 1
             cur_policy["gapple_hp"] = round(max(0.42, float(cur_policy["gapple_hp"]) - 0.04), 2)
         if player and player != "unknown":
-            # Winning avenges part of the NPC's wounded pride
-            await memory.adjust_grudge(npc_id, player, -10)
+            # Winning avenges part of the NPC's wounded pride (scaled by personality & current state)
+            rel_w = await memory.get_relationship(npc_id, player)
+            eff_g, _ = compute_grudge_shift(
+                npc_id, "bot_won", -10, int(rel_w.get("grudge_score", 0)), int(rel_w.get("trust_score", 0))
+            )
+            await memory.adjust_grudge(npc_id, player, eff_g)
         lessons.append(f"Triumphed over {player} in {duration:.0f}s (fitness {fitness:.1f}); locking in winning tactics.")
         taunt = f"Back for another lesson, {player}? You fell to my blade once — and I still remember every flaw in your guard!"
     else:
@@ -512,33 +517,52 @@ async def process_match_report(
         trap_dmg = sum(float(v) for k, v in dmg_by_type.items() if str(k).lower() in {"inwall", "freeze", "cramming", "lava", "fall", "drown", "cactus", "stalagmite"})
         wolf_dmg = float(dmg_by_type.get("wolf_owner", 0.0))
 
+        grudge_event = "fair_duel"
         grudge_delta = 8
         grudge_reason = "bested me in a fierce duel"
         if vehicle_traps > 0:
             cur_policy["bait_and_retreat"] = True
             lessons.append(f"{player} attempted vehicle/boat trap ({vehicle_traps}x) -> staying agile & breaking vehicles.")
-            grudge_delta, grudge_reason = 28, "trapped me in a boat like a coward"
+            grudge_event, grudge_delta, grudge_reason = "cheese", 28, "trapped me in a boat like a coward"
         if trap_dmg >= 6.0 or no_los_hits >= 20 or disengaged:
             cur_policy["use_ender_pearl"] = True
             cur_policy["bait_and_retreat"] = True
             lessons.append(f"{player} used environmental/box cheese (trapDmg={trap_dmg:.1f}, noLos={no_los_hits}) -> unlocking Pearl escape & open-ground pressure.")
-            grudge_delta, grudge_reason = max(grudge_delta, 32), "hid behind cowardly traps and walls"
+            grudge_event, grudge_delta, grudge_reason = "cheese", max(grudge_delta, 32), "hid behind cowardly traps and walls"
             if not taunt:
                 taunt = f"Cowardly pits and walls won't hold me next time, {player} — fight in the open!"
         if explosion_dmg >= 8.0:
             cur_policy["use_crossbow_burst"] = True
             cur_policy["bait_and_retreat"] = True
             lessons.append(f"{player} used explosive burst ({explosion_dmg:.1f} dmg: Bed/Crystal/TNT) -> keeping mid-range pressure.")
-            if grudge_delta < 22:
-                grudge_delta, grudge_reason = 22, "ambushed me with cheap explosives"
+            if grudge_event != "cheese" or grudge_delta < 22:
+                grudge_event, grudge_delta, grudge_reason = "cheese", 22, "ambushed me with cheap explosives"
         if wolf_dmg >= 6.0:
             cur_policy["use_cobweb_trap"] = True
             lessons.append(f"{player} relied on tamed Wolf pack ({wolf_dmg:.1f} dmg) -> preparing snare & kiting against swarms.")
-            if grudge_delta < 22:
-                grudge_delta, grudge_reason = 22, "sicced a pack of hounds on me instead of fighting fair"
+            if grudge_event != "cheese" or grudge_delta < 22:
+                grudge_event, grudge_delta, grudge_reason = "cheese", 22, "sicced a pack of hounds on me instead of fighting fair"
 
         if player and player != "unknown":
-            await memory.adjust_grudge(npc_id, player, grudge_delta, grudge_reason)
+            rel_d = await memory.get_relationship(npc_id, player)
+            eff_g, honor_trust = compute_grudge_shift(
+                npc_id,
+                grudge_event,
+                grudge_delta,
+                int(rel_d.get("grudge_score", 0)),
+                int(rel_d.get("trust_score", 0)),
+            )
+            await memory.adjust_grudge(npc_id, player, eff_g, grudge_reason if eff_g > 0 else "")
+            if honor_trust > 0:
+                await memory.touch_relationship(npc_id, player, trust_delta=honor_trust)
+                await memory.add_memory(
+                    npc_id,
+                    player,
+                    f"{player} defeated me cleanly in an honorable duel — earned my respect as a warrior.",
+                    importance=7,
+                    category="episodic",
+                    tags=["honor", "duel", "respect"],
+                )
 
         if duration < 18.0 or not lessons:
             cur_policy["crit_chance"] = round(min(0.66, float(cur_policy["crit_chance"]) + 0.05), 2)
