@@ -26,6 +26,7 @@ public final class HumanAiMod implements DedicatedServerModInitializer {
         );
 
         ServerTickEvents.END_SERVER_TICK.register(MANAGER::tick);
+        ServerLifecycleEvents.AFTER_SAVE.register((server, flush, force) -> MANAGER.onAfterWorldSave(server));
         ServerLifecycleEvents.SERVER_STOPPING.register(MANAGER::onServerStopping);
         ServerLivingEntityEvents.AFTER_DAMAGE.register(MANAGER::onAfterDamage);
         ServerLivingEntityEvents.ALLOW_DEATH.register(MANAGER::onAllowDeath);

@@ -187,6 +187,7 @@ public final class BuilderJobManager {
     private final Map<String, Long> wandClickCooldown = new ConcurrentHashMap<>();
     private final Map<String, BellClaim> bellClaims = new ConcurrentHashMap<>();
     private boolean loadedPersistedJobs = false;
+    private boolean jobsStateDirty = false;
     private boolean bellClaimsDirty = false;
     private long tickCounter = 0L;
 
@@ -881,7 +882,11 @@ public final class BuilderJobManager {
         job.totalOps = planned.size();
         job.lastBotPos = bot.position();
         activeJobs.put(bKey, job);
-        savePersistedJobs(server);
+        if ("MOVE".equals(m)) {
+            jobsStateDirty = true;
+        } else {
+            savePersistedJobs(server);
+        }
 
         // Make Guild Builder immortal!
         if (!bot.getAbilities().invulnerable) {
@@ -924,7 +929,34 @@ public final class BuilderJobManager {
                 cleanupScaffolding(lvl, job);
                 refundEscrowToChest(server, lvl, job);
             }
+            if ("MOVE".equals(job.mode)) {
+                jobsStateDirty = true;
+            } else {
+                savePersistedJobs(server);
+            }
+        }
+    }
+
+    public void onAfterWorldSave(MinecraftServer server) {
+        if (server == null) return;
+        boolean dirty = jobsStateDirty;
+        if (!dirty) {
+            for (ActiveJob j : activeJobs.values()) {
+                if (j.dirty) {
+                    dirty = true;
+                    break;
+                }
+            }
+        }
+        if (dirty) {
             savePersistedJobs(server);
+            jobsStateDirty = false;
+            for (ActiveJob j : activeJobs.values()) {
+                j.dirty = false;
+            }
+        }
+        if (BUILD_OWNERSHIP_ENABLED && bellClaimsDirty) {
+            saveBellClaims(server);
         }
     }
 
@@ -965,8 +997,6 @@ public final class BuilderJobManager {
         tickWireframes(server);
         if (activeJobs.isEmpty()) return;
 
-        boolean anyDirty = false;
-        boolean anyMoveDirty = false;
         for (String bKey : new ArrayList<>(activeJobs.keySet())) {
             ActiveJob job = activeJobs.get(bKey);
             if (job == null) continue;
@@ -982,19 +1012,17 @@ public final class BuilderJobManager {
                     cleanupScaffolding(lvl, job);
                     refundEscrowToChest(server, lvl, job);
                 }
-                savePersistedJobs(server);
+                if ("MOVE".equals(job.mode)) {
+                    jobsStateDirty = true;
+                } else {
+                    savePersistedJobs(server);
+                }
                 continue;
             }
             tickSingleBuilder(server, bot, job);
             if (job.dirty) {
-                anyDirty = true;
-                if ("MOVE".equals(job.mode)) anyMoveDirty = true;
+                jobsStateDirty = true;
             }
-        }
-        // Save MOVE jobs every 5s (100t) to minimize crash drift; other jobs every 60s (1200t).
-        if ((anyMoveDirty && tickCounter % 100L == 0L) || (anyDirty && tickCounter % 1200L == 0L)) {
-            savePersistedJobs(server);
-            for (ActiveJob j : activeJobs.values()) j.dirty = false;
         }
     }
 
@@ -1087,7 +1115,11 @@ public final class BuilderJobManager {
                 bot.onUpdateAbilities();
             }
             activeJobs.remove(job.botName.toLowerCase(Locale.ROOT));
-            savePersistedJobs(server);
+            if ("MOVE".equals(job.mode)) {
+                jobsStateDirty = true;
+            } else {
+                savePersistedJobs(server);
+            }
             ServerPlayer owner = findPlayer(server, job.ownerName);
             if (owner != null) {
                 owner.sendSystemMessage(
@@ -1628,6 +1660,17 @@ public final class BuilderJobManager {
                     escTag.add(eTag);
                 }
                 jTag.put("escrow", escTag);
+
+                ListTag placedTag = new ListTag();
+                for (BlockPos p : job.placedMovePositions) {
+                    CompoundTag pTag = new CompoundTag();
+                    pTag.putInt("x", p.getX());
+                    pTag.putInt("y", p.getY());
+                    pTag.putInt("z", p.getZ());
+                    placedTag.add(pTag);
+                }
+                jTag.put("placedMovePositions", placedTag);
+
                 jobsList.add(jTag);
             }
             root.put("jobs", jobsList);
@@ -1695,6 +1738,15 @@ public final class BuilderJobManager {
                         }
                     }
                 }
+                ListTag placedTag = jTag.getListOrEmpty("placedMovePositions");
+                for (int p = 0; p < placedTag.size(); p++) {
+                    CompoundTag pTag = placedTag.getCompoundOrEmpty(p);
+                    job.placedMovePositions.add(new BlockPos(
+                            pTag.getIntOr("x", 0),
+                            pTag.getIntOr("y", 64),
+                            pTag.getIntOr("z", 0)
+                    ));
+                }
                 activeJobs.put(bot.toLowerCase(Locale.ROOT), job);
                 if ("MOVE".equals(job.mode)) {
                     ServerLevel jobLevel = resolveLevel(server, job.dimId);
@@ -1708,6 +1760,9 @@ public final class BuilderJobManager {
                                 continue;
                             }
                             if (!op.targetState.isAir() && live.equals(op.targetState)) {
+                                if (!job.placedMovePositions.contains(op.pos)) {
+                                    job.placedMovePositions.add(op.pos.immutable());
+                                }
                                 skippedStale++;
                                 continue;
                             }

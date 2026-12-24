@@ -291,6 +291,10 @@ public final class HumanAiManager {
                 : ("SNAPSHOT page=" + pageIdx + "/" + totalPages + " | " + body);
     }
 
+    public void onAfterWorldSave(MinecraftServer server) {
+        builderManager.onAfterWorldSave(server);
+    }
+
     public void onServerStopping(MinecraftServer server) {
         campManager.teardownAll();
         revertAllTempBlocks();
