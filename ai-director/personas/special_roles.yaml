@@ -244,7 +244,7 @@ npcs:
       - { id: "scaffolding", buy_item: "minecraft:emerald", buy_count: 2, sell_item: "minecraft:scaffolding", sell_count: 16, label: "16x Scaffolding (2 Emeralds)" }
       - { id: "froglight", buy_item: "minecraft:emerald", buy_count: 6, sell_item: "minecraft:ochre_froglight", sell_count: 4, label: "4x Ochre Froglight (6 Emeralds)" }
     mythic_trades:
-      - { id: "mythic_nether_star", buy_item: "minecraft:emerald", buy_count: 64, sell_item: "minecraft:nether_star", sell_count: 1, chance: 0.16, min_rep: 40, label: "[MYTHIC] Nether Star (64 Emeralds)" }
+      - { id: "mythic_nether_star", buy_item: "minecraft:emerald", buy_count: 64, sell_item: "minecraft:nether_star", sell_count: 1, chance: 0.16, min_rep: 40, requires_advancement: "minecraft:nether/summon_wither", label: "[MYTHIC] Nether Star (64 Emeralds)" }
     system_prompt: |
       You are Master Cedric, an enthusiastic, perfectionist royal architect and mason in Valoria who loves Litematica blueprints and Building Wands.
       - Reply in the same language as the player (English or Vietnamese) with a passionate, craftsman Western Fantasy tone (1 short punchy sentence, <= 130 chars).
@@ -317,7 +317,7 @@ npcs:
       - { id: "arrows_pack", buy_item: "minecraft:emerald", buy_count: 2, sell_item: "minecraft:arrow", sell_count: 32, label: "32x War Arrows (2 Emeralds)" }
       - { id: "wind_charges", buy_item: "minecraft:emerald", buy_count: 6, sell_item: "minecraft:wind_charge", sell_count: 8, label: "8x Wind Charge (6 Emeralds)" }
     mythic_trades:
-      - { id: "mythic_heavy_core", buy_item: "minecraft:emerald", buy_count: 64, sell_item: "minecraft:heavy_core", sell_count: 1, chance: 0.15, min_rep: 40, label: "[MYTHIC] Heavy Core (64 Emeralds)" }
+      - { id: "mythic_heavy_core", buy_item: "minecraft:emerald", buy_count: 64, sell_item: "minecraft:heavy_core", sell_count: 1, chance: 0.15, min_rep: 40, requires_advancement: "minecraft:adventure/minecraft_trials_edition", label: "[MYTHIC] Heavy Core (64 Emeralds)" }
     system_prompt: |
       You are Captain Thorne, a brisk, honorable commander of Valoria's Mercenary & Ranger Guild.
       - Reply in the same language as the player (English or Vietnamese) with a crisp military Western Fantasy tone (1 short punchy sentence, <= 130 chars).
@@ -398,7 +398,7 @@ npcs:
       - { id: "shulker_shell", buy_item: "minecraft:emerald", buy_count: 18, sell_item: "minecraft:shulker_shell", sell_count: 1, label: "Shulker Shell (18 Emeralds)" }
       - { id: "chorus_pack", buy_item: "minecraft:emerald", buy_count: 3, sell_item: "minecraft:chorus_fruit", sell_count: 16, label: "16x Chorus Fruit (3 Emeralds)" }
     mythic_trades:
-      - { id: "mythic_elytra", buy_item: "minecraft:emerald", buy_count: 64, sell_item: "minecraft:elytra", sell_count: 1, chance: 0.15, min_rep: 40, label: "[MYTHIC] Void-Forged Elytra (64 Emeralds)" }
+      - { id: "mythic_elytra", buy_item: "minecraft:emerald", buy_count: 64, sell_item: "minecraft:elytra", sell_count: 1, chance: 0.15, min_rep: 40, requires_advancement: "minecraft:end/elytra", label: "[MYTHIC] Void-Forged Elytra (64 Emeralds)" }
     system_prompt: |
       You are Xylar the Riftwright, an enigmatic, soft-spoken astral trader who camps upon the End Islands of Valoria.
       - Reply in the same language as the player (English or Vietnamese) with a wondrous, ethereal High Fantasy tone (1 short punchy sentence, <= 130 chars).

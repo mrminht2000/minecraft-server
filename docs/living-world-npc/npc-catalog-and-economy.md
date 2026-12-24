@@ -11,7 +11,8 @@ Tài liệu này tổng hợp danh mục đầy đủ **36 NPC** (gồm **5 NPC 
   - **Dẫn đường Guidance of Grace (`guide_trail` / `locate_hint`)**: Sóng hạt ánh sáng vàng rực 20 TPS chạy liên tục `14 giây` tới NPC hoặc công trình/biome. Riêng với **người chơi khác**, chỉ thông báo hướng và khoảng cách làm tròn `100m` (không lộ tọa độ X/Y/Z).
   - **Hệ thống Đức Tin (`Divine Favor: -100..+100`) & Phán Xét**: Cứu thương nhân/Crimson Hunt/Cống nạp tăng Favor; tàn sát NPC hiền lành bị `-15 Favor`. `Favor <= -20` (*Forsaken*) bị khóa ban phước & teleport tới khi chuộc tội; `Favor >= 40` (*Chosen*) giảm `25%` cooldown phước lành; `Favor >= 60` kích hoạt **Second Wind** (cứu chết 1 lần/24h trước quái thường/môi trường, không can thiệp PvP, Totem, hay Wither/Ender Dragon/Warden; trừ `-25 Favor`).
   - **Teleport cân bằng**: `astral_recall` (về Giường/Spawn, `4E`/`8G` trừ sau 3s niệm, CD `45m`, chống combat-log `15s`, phạt Exhaustion) & `astral_tether` (tới người chơi khác có xác nhận `accept` & kiểm tra lại The End ở bước nhận, `2 Pearl + 8E/12G`, CD `60m`, phạt Exhaustion).
-  - **Cống nạp (`divine_offering`) & Sự kiện Thiên Giới**: Đổi lễ vật lấy `Favor/Luck`, `Haste II`, `Night Vision + Water Breathing`, `Mend Spark (+35% độ bền)`, `Absolution (Rửa tội + giảm -25 Grudge)`; phát **Celestial Omen** cảnh báo + `Resistance I (45s)` trước `Crimson Hunt` cho người `Favor >= 25` và giao **Celestial Decree** (tối đa 2 lần/người/ngày).
+  - **Cống nạp (`divine_offering`) & Sự kiện Thiên Giới**: Đổi lễ vật lấy `Favor/Luck`, `Haste II`, `Night Vision + Water Breathing`, `Mend Spark (+35% độ bền)`, `Absolution (Rửa tội + giảm -25 Grudge)`; phát **Celestial Omen** cảnh báo + `Resistance I (45s)` trước `Crimson Hunt` cho người `Favor >= 25` và giao **Celestial Decree** (tối đa 2 lần/người/ngày). Theo **D9**, `Tribute`/`Mend`/`Haste`/`Explore` dùng chung bộ đếm giảm dần mỗi ngày UTC (`Tribute`: `+8/+4/+2/+1`, còn lại: `+4/+2/+1/+1`), còn `Absolution` nâng Favor tối đa tới `15` (đã `>= 15` thì `+0`).
+  - **Bình minh & Trời quang (D8)**: Mỗi người `1 lượt/ngày` (dùng chung `set_time_day` + `set_weather_clear`); trần toàn server `4 lượt/ngày/loại`, CD server `30m`. Nếu có người chơi `ACTIVE` khác ở Overworld, God hỏi ý `20s` (gõ `không` / `phản đối` / `no` để phản đối; hủy khi đạt `ceil(N/3)`). Bị hủy không mất lượt ngày nhưng chờ `10m` mới xin lại.
   - **Kinh tế & Chống Farm (`v4.3.0`)**: Giao dịch Mythic/VIP/Special Deal thực hiện qua chat (GUI chỉ hiển thị hàng thường giá gốc), danh vọng từ mua hàng giới hạn `+5/người/ngày`, mỗi NPC trả thưởng tối đa `3 quest/người/ngày` (quest Lyra dùng `12 amethyst_shard`), thưởng Ascension Trial có cooldown `24 giờ/tier/người` (`AI_TRIAL_COOLDOWN_SEC`), lệnh `!npc spawn_*` chỉ dành cho OP. Bram `MOVE` mặc định tắt (`BRAM_MOVE_ENABLED=false`) và cờ quyền sở hữu Bell mặc định tắt (`MC1_BUILD_OWNERSHIP=false`).
 
 ### 1.2 NPC Lang Thang, Cướp, Mini-Boss, Boss & Đội hình (14 NPC — `personas/roaming_npcs.yaml`)
@@ -70,7 +71,7 @@ Chi phí: **`8 Emeralds`** (`wild_rangers >= 15`) hoặc **`12 Emeralds`**, th�
 - **AI làm việc chuẩn**: Bất tử hoàn toàn (`Invulnerable`), dùng **3D A\*** đi quanh công trình, **tự đặt & leo giàn giáo (`minecraft:scaffolding`)** để xây mái/tháp cao rồi dọn sạch 100% giàn giáo khi xong, tự thoát kẹt và chủ động đánh đuổi quái (`Zombie`/`Creeper` — đẩy Creeper ra xa công trình!).
 
 ### 1.4 Thương Nhân, Nghề Nghiệp & Sứ Giả (11 NPC — `personas/special_roles.yaml`)
-Mở khóa hàng **Mythic** khi đạt **`Rep >= 40`** (tỷ lệ xuất hiện trong ngày **`15%`**, giá cao):
+Mở khóa hàng **Mythic** khi đạt **`Rep >= 40`** (tỷ lệ xuất hiện trong ngày **`15%`**, giá cao). Riêng 3 cổ vật tiến trình (**D7**) — **`Nether Star`** (Cedric), **`Heavy Core`** (Thorne), và **`Void-Forged Elytra`** (Xylar) — còn yêu cầu người mua đã tự đạt thành tựu vanilla tương ứng (triệu hồi Wither / chinh phục Trial Chambers / lấy Elytra ở End City), áp dụng cho cả mua thường lẫn Special Deal.
 
 | ID | Tên | Chiều | Dịch vụ nổi bật | Hàng Mythic (`Rep >= 40`, `15%/ngày`) |
 |---|---|---|---|---|
@@ -85,6 +86,8 @@ Mở khóa hàng **Mythic** khi đạt **`Rep >= 40`** (tỷ lệ xuất hiện 
 | `valen` | Archon Valen | Overworld | Sứ giả tự ghé thăm mời mở **Ascension Trial** | *(Tiếp tế chiến đấu Trial)* |
 | `vesper` | Vesper the Ember Broker | Nether | Chợ đen giao dịch bằng **Gold Ingot**, VIP Wither Skull | **2x Ancient Debris** (48 Gold) |
 | `xylar` | Xylar the Riftwright | The End | Pháo hoa Elytra, Dragon Breath, Shulker Shell | **Void-Forged Elytra** (64E) |
+
+> **D11 — Thương nhân không thành máy farm:** khi tự vệ, thương nhân gây sát thương bằng nguồn *không gắn thực thể* (`generic()`), nên mob do thương nhân giết **không cho kinh nghiệm** và không rơi đồ chỉ-dành-cho-người-chơi (Blaze Rod...). Đồ rơi thường (thịt thối...) vẫn như vanilla; người chơi ra đòn cuối vẫn nhận đầy đủ.
 
 ---
 

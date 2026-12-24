@@ -19,6 +19,7 @@ import os
 import random
 import re
 import time
+import unicodedata
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -1037,6 +1038,16 @@ class WorldDirector:
             return
 
         if ev.kind == "chat":
+            stripped_low = unicodedata.normalize("NFC", ev.text).strip().lower()
+            if (
+                self.guardrails.active_sky_vote is not None
+                and stripped_low in {"không", "phản đối", "no"}
+                and self.guardrails.register_sky_objection(ev.player)
+            ):
+                asyncio.create_task(
+                    self.rcon.action_bar(ev.player, "✦ Objection recorded for the sky ritual.", "yellow")
+                )
+                return
             p_key = ev.player.lower()
             pending = self._player_chat_pending.get(p_key, 0)
             if pending >= 2:
@@ -1732,8 +1743,6 @@ class WorldDirector:
                     ("Heal", f"god:heal:{p.lower()}", None),
                     ("Supplies", f"god:item:{p.lower()}", None),
                     ("Buff", f"god:buff:{p.lower()}", None),
-                    ("Dawn", "god:time", 2),
-                    ("Weather", "god:weather", 2),
                     ("Locate", f"god:locate:{p.lower()}", None),
                 ):
                     ok, wait = await self.memory.check_cooldown(key, daily_limit=dlim)
@@ -1743,6 +1752,20 @@ class WorldDirector:
                         cd_labels.append(f"{lbl}=DAILY_CAP")
                     else:
                         cd_labels.append(f"{lbl}={wait // 60 + 1}m_cd")
+                ok_sky_p, _ = await self.memory.check_cooldown(f"god:sky_player:{p.lower()}", daily_limit=1)
+                ok_sky_retry, wait_sky_retry = await self.memory.check_cooldown(f"god:sky_retry:{p.lower()}")
+                for lbl, key in (("Dawn", "god:time"), ("Weather", "god:weather")):
+                    ok_g, wait_g = await self.memory.check_cooldown(key, daily_limit=4)
+                    if self.guardrails.active_sky_vote is not None:
+                        cd_labels.append(f"{lbl}=VOTE_ACTIVE")
+                    elif not ok_g:
+                        cd_labels.append(f"{lbl}=DAILY_CAP(4/4)" if wait_g == -1 else f"{lbl}={wait_g // 60 + 1}m_cd")
+                    elif not ok_sky_retry:
+                        cd_labels.append(f"{lbl}=VETO_CD({wait_sky_retry // 60 + 1}m)")
+                    elif not ok_sky_p:
+                        cd_labels.append(f"{lbl}=PLAYER_DAILY_CAP(1/1)")
+                    else:
+                        cd_labels.append(f"{lbl}=READY(vote)")
                 parts.append("BlessingCooldowns=" + ", ".join(cd_labels))
         except Exception as exc:  # noqa: BLE001
             log.debug("_build_live_world_snapshot note: %s", exc)
@@ -1961,6 +1984,26 @@ class WorldDirector:
             self._kick_reflection()
         return eff_trust, eff_rep
 
+    async def _get_overworld_active_voters(self, requester: str) -> list[str]:
+        """Collect online Overworld players whose activity state is ACTIVE (excluding requester)."""
+        voters: list[str] = []
+        req_low = requester.lower()
+        for op in sorted(self.online_players):
+            if op.lower() == req_low:
+                continue
+            opos = self.player_positions.get(op) or await self.get_player_pos(op)
+            if not opos or opos[3] != "minecraft:overworld":
+                continue
+            try:
+                act = await self._query_player_activity(op)
+            except Exception as exc:  # noqa: BLE001
+                log.debug("_get_overworld_active_voters(%s) error — assuming ACTIVE: %s", op, exc)
+                voters.append(op)
+                continue
+            if act.get("state") == "ACTIVE":
+                voters.append(op)
+        return voters
+
     async def _talk_to_god(self, player: str, message: str) -> None:
         await self._summon_god_near(player)
         history = await self.memory.get_recent_turns("god_aetherion", player, limit=10)
@@ -1998,7 +2041,11 @@ class WorldDirector:
             ),
         )
 
-        result = await self.guardrails.execute_god_tool(player, decision.tool, decision.args, live_world=live_world)
+        if decision.tool in {"set_weather_clear", "set_time_day"}:
+            live_world["overworld_active_voters"] = await self._get_overworld_active_voters(player)
+        result = await self.guardrails.execute_god_tool(
+            player, decision.tool, decision.args, live_world=live_world, message=message
+        )
         await self._sync_player_second_wind(player)
         speech = decision.speech
         sys_note = ""
@@ -2007,8 +2054,11 @@ class WorldDirector:
             if not result.executed:
                 # Ensure spoken dialogue matches actual failed outcome (never claim a blessing succeeded!)
                 speech = clean_note or f"Patience, {player} — the celestial weave cannot grant that just yet."
-            elif clean_note:
-                sys_note = clean_note
+            else:
+                if result.speech_override:
+                    speech = result.speech_override
+                if clean_note:
+                    sys_note = clean_note
 
         god_mc = self.god_cfg["mc_name"]
         await self.rcon.npc_say(
@@ -2032,7 +2082,7 @@ class WorldDirector:
             self.god_cfg["display_name"],
             player,
             message,
-            decision.speech,
+            speech,
             decision.memory_note,
             importance=6,
             tags=decision.memory_tags,
@@ -3338,6 +3388,33 @@ class WorldDirector:
             )
         return "[" + ",".join(recipes) + "]"
 
+    _MYTHIC_ADVANCEMENT_HINTS: dict[str, str] = {
+        "minecraft:nether/summon_wither": "hãy tự mình đối mặt Wither trước đã (summon and face the Wither yourself first)",
+        "minecraft:end/elytra": "hãy tự mình chinh phục End City và tìm đôi cánh trước đã (claim your own wings in an End City first)",
+        "minecraft:adventure/minecraft_trials_edition": "hãy tự mình chinh phục Trial Chambers trước đã (brave the Trial Chambers yourself first)",
+    }
+
+    @classmethod
+    def _advancement_hint(cls, adv_id: str) -> str:
+        return cls._MYTHIC_ADVANCEMENT_HINTS.get(
+            adv_id,
+            "hãy tự mình vượt qua thử thách huyền thoại đó trước đã (prove yourself on that trial first)",
+        )
+
+    async def _player_has_advancement(self, player: str, adv_id: str) -> bool:
+        """Check a vanilla advancement via MC `execute if entity`; any error or unexpected reply counts as False."""
+        if not adv_id:
+            return True
+        if not re.match(r"^[a-z0-9_]+:[a-z0-9_/.-]+$", adv_id):
+            return False
+        try:
+            p = sanitize_player(player)
+            resp = await self.rcon.command(f"execute if entity @a[name={p},advancements={{{adv_id}=true}}]")
+            return bool(resp and resp.strip().startswith("Test passed"))
+        except Exception as exc:  # noqa: BLE001
+            log.debug("_player_has_advancement(%s, %s) treated as unmet: %s", player, adv_id, exc)
+            return False
+
     @staticmethod
     def _today_key() -> str:
         return time.strftime("%Y-%m-%d")
@@ -3378,6 +3455,9 @@ class WorldDirector:
         if not qualifies:
             req_txt = f"Champion Rank (Rep >= {min_rep})" + (f" or Shadow Syndicate >= {min_syn}" if min_syn < 999 else "")
             return None, f"Daily Mythic Relic ({trade['label']}): LOCKED — requires {req_txt} (player currently has Guild Rep {rep})."
+        req_adv = str(trade.get("requires_advancement", "")).strip()
+        if req_adv and not await self._player_has_advancement(player, req_adv):
+            return None, f"Daily Mythic Relic ({trade['label']}): UNWORTHY YET — tell the traveler in-character: {self._advancement_hint(req_adv)}."
         return dict(trade, max_uses=1), f"AVAILABLE TODAY (1/day): {trade['label']} [trade_id={trade['id']}]"
 
     async def _get_or_roll_special_deal(
@@ -4546,11 +4626,15 @@ class WorldDirector:
         if vip_unlocked and cfg.get("vip_trades"):
             trades.extend(cfg.get("vip_trades", []))
 
-        # Validate Mythic Champion daily stock strictly (Reputation >= 40, in stock today, limit 1/day!)
+        # Validate Mythic Champion daily stock strictly (Reputation >= 40, in stock today, advancement gate D7, limit 1/day!)
         mythic_offer, mythic_note = await self._get_daily_mythic_offer(npc_id, player, rep, syn_rep)
-        is_mythic_req = any(m["id"] == trade_id for m in (cfg.get("mythic_trades") or []))
+        m_cfg = next((m for m in (cfg.get("mythic_trades") or []) if m["id"] == trade_id), None)
+        is_mythic_req = m_cfg is not None
         if is_mythic_req:
             if not mythic_offer or mythic_offer["id"] != trade_id:
+                req_adv = str(m_cfg.get("requires_advancement", "")).strip()
+                if req_adv and "UNWORTHY YET" in mythic_note:
+                    return False, f"Relic này chưa dành cho ngươi — {self._advancement_hint(req_adv)}."
                 return False, mythic_note or "that legendary relic is unavailable today or requires Champion of Valoria rank (Rep >= 40)."
             trades.append(mythic_offer)
 

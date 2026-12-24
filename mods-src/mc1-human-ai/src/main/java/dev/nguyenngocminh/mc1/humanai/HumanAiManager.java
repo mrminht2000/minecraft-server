@@ -980,7 +980,9 @@ public final class HumanAiManager {
                 double dz = mobThreat.getZ() - bot.getZ();
                 double norm = Math.max(0.01, Math.hypot(dx, dz));
                 float wardDmg = (mobThreat instanceof Creeper) ? 12.0f : 8.5f;
-                mobThreat.hurtServer(level, level.damageSources().playerAttack(bot), wardDmg);
+                // D11: use a non-entity damage source. A fake player is a Player, so playerAttack(bot) would count as a
+                // player kill (XP + killed_by_player loot such as blaze rods). generic() keeps vanilla non-player drops.
+                mobThreat.hurtServer(level, level.damageSources().generic(), wardDmg);
                 mobThreat.push((dx / norm) * 1.15, 0.42, (dz / norm) * 1.15);
                 level.sendParticles(ParticleTypes.SWEEP_ATTACK, mobThreat.getX(), mobThreat.getY() + 1.0, mobThreat.getZ(), 1, 0, 0, 0, 0);
                 level.sendParticles(ParticleTypes.ENCHANT, bot.getX(), bot.getY() + 1.2, bot.getZ(), 8, 0.4, 0.4, 0.4, 0.1);

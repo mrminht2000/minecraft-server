@@ -14,6 +14,7 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
+from .fallback_engine import _is_vietnamese
 from .memory_store import MemoryStore
 from .rcon_client import AsyncRconClient
 
@@ -88,6 +89,20 @@ SAFE_PLAYER_RE = re.compile(r"^[A-Za-z0-9_]{2,20}$")
 class GuardedResult:
     executed: bool
     note: str
+    speech_override: str = ""
+
+
+@dataclass
+class SkyVoteState:
+    tool: str
+    requester: str
+    voters: set[str]
+    objectors: set[str]
+    needed: int
+    expires_at: float
+    cancel_event: asyncio.Event
+    wait_sec: float = 20.0
+    task: asyncio.Task[Any] | None = None
 
 
 def sanitize_player(name: str) -> str:
@@ -107,6 +122,14 @@ def safe_int(value: Any, default: int = 0) -> int:
         return int(m.group(0)) if m else default
 
 
+def compute_offering_favor(kind: str, daily_index: int) -> int:
+    """Daily diminishing Divine Favor schedule (D9) shared across tribute, mend, haste & explore."""
+    idx = min(max(1, daily_index) - 1, 3)
+    if kind == "tribute":
+        return (8, 4, 2, 1)[idx]
+    return (4, 2, 1, 1)[idx]
+
+
 class GuardedActionExecutor:
     """Validates and executes strictly whitelisted NPC actions."""
 
@@ -115,6 +138,132 @@ class GuardedActionExecutor:
         self.memory = memory
         # Pending Astral Tether consent requests: target_lower -> (requester, expires_at, dim)
         self.pending_tethers: dict[str, tuple[str, float, str]] = {}
+        # Active global sky-ritual objection vote (D8: dawn / clear weather)
+        self.active_sky_vote: SkyVoteState | None = None
+        self._sky_vote_lock = asyncio.Lock()
+        self.sky_vote_duration_sec: float = 20.0
+
+    def register_sky_objection(self, player: str) -> bool:
+        """Record a deduplicated objection from an eligible Overworld ACTIVE voter."""
+        vote = self.active_sky_vote
+        if vote is None:
+            return False
+        p_low = player.lower()
+        if p_low not in vote.voters:
+            return False
+        vote.objectors.add(p_low)
+        if len(vote.objectors) >= vote.needed:
+            vote.cancel_event.set()
+        return True
+
+    async def cancel_pending_sky_vote(self) -> None:
+        """Cancel any active sky vote cleanly without applying the spell or consuming quotas."""
+        vote = self.active_sky_vote
+        if vote is None:
+            return
+        self.active_sky_vote = None
+        if vote.task and not vote.task.done():
+            vote.task.cancel()
+            try:
+                await vote.task
+            except asyncio.CancelledError:
+                pass
+
+    async def _collect_overworld_active_voters(
+        self, requester: str, live_world: dict[str, Any] | None
+    ) -> list[str]:
+        req_low = requester.lower()
+        if live_world and "overworld_active_voters" in live_world:
+            return [v for v in live_world["overworld_active_voters"] if v.lower() != req_low]
+        voters: list[str] = []
+        for op in (live_world or {}).get("other_players") or []:
+            name = str(op.get("name", ""))
+            if not name or name.lower() == req_low:
+                continue
+            if op.get("dim") != "minecraft:overworld":
+                continue
+            if "activity_state" in op:
+                if op["activity_state"] == "ACTIVE":
+                    voters.append(name)
+                continue
+            try:
+                resp = await self.rcon.command(f"humanai activity {sanitize_player(name)}")
+                if not resp or not resp.startswith("ACTIVITY "):
+                    voters.append(name)
+                    continue
+                m_st = re.search(r"state=([A-Z_]+)", resp)
+                if not m_st or m_st.group(1) == "ACTIVE":
+                    voters.append(name)
+            except Exception as exc:  # noqa: BLE001
+                log.debug("_collect_overworld_active_voters(%s) error — assuming ACTIVE: %s", name, exc)
+                voters.append(name)
+        return voters
+
+    async def _apply_sky_ritual(self, tool: str, player: str) -> str:
+        if tool == "set_weather_clear":
+            await self.rcon.command("weather clear 1200s")
+            try:
+                await self.rcon.command(
+                    f"execute at {player} run playsound minecraft:entity.player.levelup master @a[distance=..48] ~ ~ ~ 0.6 1.4"
+                )
+            except Exception as exc:  # noqa: BLE001
+                log.debug("_apply_sky_ritual playsound error: %s", exc)
+            await self.memory.set_cooldown("god:weather", 1800)
+            await self.memory.set_cooldown(f"god:sky_player:{player.lower()}", 0)
+            await self.memory.log_world_event("god_blessing", f"Seraph Aetherion cleared the skies at {player}'s plea.", player)
+            return "The skies over Valoria have cleared."
+        await self.rcon.command("time set day")
+        await self.memory.set_cooldown("god:time", 1800)
+        await self.memory.set_cooldown(f"god:sky_player:{player.lower()}", 0)
+        await self.memory.log_world_event("god_blessing", f"Seraph Aetherion summoned dawn for {player}.", player)
+        return "Dawn breaks across Valoria."
+
+    async def _resolve_sky_vote(self, vote: SkyVoteState) -> None:
+        notice_msg = ""
+        notice_color = "aqua"
+        ritual_lbl = "clear skies" if vote.tool == "set_weather_clear" else "dawn"
+        try:
+            try:
+                await asyncio.wait_for(vote.cancel_event.wait(), timeout=vote.wait_sec)
+            except asyncio.TimeoutError:
+                pass
+            async with self._sky_vote_lock:
+                if self.active_sky_vote is not vote:
+                    return
+                try:
+                    vetoed = len(vote.objectors) >= vote.needed
+                    if vetoed:
+                        await self.memory.set_cooldown(f"god:sky_retry:{vote.requester.lower()}", 600)
+                        notice_msg = (
+                            f"✦ Seraph Aetherion's {ritual_lbl} ritual for {vote.requester} was cancelled by "
+                            f"Overworld objection ({len(vote.objectors)}/{vote.needed}). No daily charge spent "
+                            f"({vote.requester} may ask again in 10m)."
+                        )
+                        notice_color = "yellow"
+                    else:
+                        done_msg = await self._apply_sky_ritual(vote.tool, vote.requester)
+                        notice_msg = f"✦ {done_msg}"
+                        notice_color = "aqua"
+                except Exception as exc:  # noqa: BLE001
+                    log.warning("Sky ritual resolution failed for %s (%s): %s", vote.requester, vote.tool, exc)
+                    notice_msg = (
+                        f"✦ Seraph Aetherion's {ritual_lbl} ritual for {vote.requester} faltered due to a "
+                        f"server error — no daily charge spent, please try again."
+                    )
+                    notice_color = "red"
+                finally:
+                    if self.active_sky_vote is vote:
+                        self.active_sky_vote = None
+            if notice_msg:
+                try:
+                    await self.rcon.system_notice("@a", notice_msg, notice_color)
+                except Exception as exc:  # noqa: BLE001
+                    log.debug("_resolve_sky_vote system_notice failed: %s", exc)
+        except asyncio.CancelledError:
+            # Restart / shutdown mid-vote: spell does NOT happen and NO daily use or cooldown is spent!
+            if self.active_sky_vote is vote:
+                self.active_sky_vote = None
+            raise
 
     async def _count_item(self, player: str, item_id: str) -> int:
         resp = await self.rcon.command(f"clear {player} {item_id} 0")
@@ -234,10 +383,12 @@ class GuardedActionExecutor:
         args: dict[str, Any],
         *,
         live_world: dict[str, Any] | None = None,
+        message: str = "",
     ) -> GuardedResult:
         """Execute a strictly whitelisted Seraph Aetherion tool."""
         player = sanitize_player(player)
         tool = (tool or "none").strip().lower()
+        is_vi = _is_vietnamese(message)
         if tool in {"none", ""}:
             return GuardedResult(False, "")
 
@@ -255,30 +406,57 @@ class GuardedActionExecutor:
                 f"Thou art Forsaken (Divine Favor {favor}) — atone with an Absolution or Tribute offering before seeking blessings!",
             )
 
-        # 2. Weather clear (global 30m cooldown, max 2/day)
-        if tool == "set_weather_clear":
-            ok, wait = await self.memory.check_cooldown("god:weather", daily_limit=2)
-            if not ok:
-                reason = "daily limit of 2 reached" if wait == -1 else f"cooldown: {wait // 60 + 1}m remaining"
-                return GuardedResult(False, f"Sky-clearing ritual unavailable ({reason}).")
-            await self.rcon.command("weather clear 1200s")
-            await self.rcon.command(
-                f"execute at {player} run playsound minecraft:entity.player.levelup master @a[distance=..48] ~ ~ ~ 0.6 1.4"
+        # 2 & 3. Weather clear / Time day (D8: 1/player/day shared, global 30m CD & max 4/day each, 20s Overworld objection vote)
+        if tool in {"set_weather_clear", "set_time_day"}:
+            g_key = "god:weather" if tool == "set_weather_clear" else "god:time"
+            ritual_lbl = "sky-clearing" if tool == "set_weather_clear" else "dawn"
+            async with self._sky_vote_lock:
+                if self.active_sky_vote is not None:
+                    return GuardedResult(False, "Another sky ritual is already awaiting Valoria's consent — wait for it to conclude.")
+                ok_g, wait_g = await self.memory.check_cooldown(g_key, daily_limit=4)
+                if not ok_g:
+                    reason = "daily limit of 4 reached" if wait_g == -1 else f"cooldown: {wait_g // 60 + 1}m remaining"
+                    return GuardedResult(False, f"{ritual_lbl.capitalize()} ritual unavailable ({reason}).")
+                ok_retry, wait_retry = await self.memory.check_cooldown(f"god:sky_retry:{player.lower()}")
+                if not ok_retry:
+                    return GuardedResult(False, f"{ritual_lbl.capitalize()} ritual paused after objection ({wait_retry // 60 + 1}m remaining).")
+                ok_p, _ = await self.memory.check_cooldown(f"god:sky_player:{player.lower()}", daily_limit=1)
+                if not ok_p:
+                    return GuardedResult(False, "Thy daily dawn/weather plea (1/day) is already spent — return at tomorrow's dawn.")
+                voters = await self._collect_overworld_active_voters(player, live_world)
+                if not voters:
+                    done_msg = await self._apply_sky_ritual(tool, player)
+                    return GuardedResult(True, done_msg)
+                needed = math.ceil(len(voters) / 3)
+                wait_sec = float(self.sky_vote_duration_sec)
+                vote = SkyVoteState(
+                    tool=tool,
+                    requester=player,
+                    voters={v.lower() for v in voters},
+                    objectors=set(),
+                    needed=needed,
+                    expires_at=time.time() + wait_sec,
+                    cancel_event=asyncio.Event(),
+                    wait_sec=wait_sec,
+                )
+                self.active_sky_vote = vote
+                vote.task = asyncio.create_task(self._resolve_sky_vote(vote))
+            disp_sec = max(1, int(round(wait_sec)))
+            await self.rcon.system_notice(
+                "@a",
+                f"✦ {player} asks Seraph Aetherion for {ritual_lbl} ({disp_sec}s). Overworld ACTIVE travelers: type 'không', 'phản đối', or 'no' to object ({needed} needed to cancel).",
+                "aqua",
             )
-            await self.memory.set_cooldown("god:weather", 1800)
-            await self.memory.log_world_event("god_blessing", f"Seraph Aetherion cleared the skies at {player}'s plea.", player)
-            return GuardedResult(True, "The skies over Valoria have cleared.")
-
-        # 3. Time day (global 30m cooldown, max 2/day)
-        if tool == "set_time_day":
-            ok, wait = await self.memory.check_cooldown("god:time", daily_limit=2)
-            if not ok:
-                reason = "daily limit of 2 reached" if wait == -1 else f"cooldown: {wait // 60 + 1}m remaining"
-                return GuardedResult(False, f"Dawn ritual unavailable ({reason}).")
-            await self.rcon.command("time set day")
-            await self.memory.set_cooldown("god:time", 1800)
-            await self.memory.log_world_event("god_blessing", f"Seraph Aetherion summoned dawn for {player}.", player)
-            return GuardedResult(True, "Dawn breaks across Valoria.")
+            vote_speech = (
+                f"Ta đang hỏi ý mọi người ở Overworld trong {disp_sec} giây, {player} — nếu không đủ phiếu phản đối, phép sẽ ứng nghiệm."
+                if is_vi
+                else f"I am asking the other travelers in the Overworld for {disp_sec} seconds, {player} — unless enough object, the ritual shall come to pass."
+            )
+            return GuardedResult(
+                True,
+                f"Asking {len(voters)} active Overworld traveler(s) ({needed} objection(s) cancel, {disp_sec}s).",
+                speech_override=vote_speech,
+            )
 
         # 4. Heal & feed player (20m per-player cooldown, blocked in combat!)
         if tool == "heal_and_feed":
@@ -520,7 +698,7 @@ class GuardedActionExecutor:
             )
             return GuardedResult(True, f"Sent Astral Tether request to @{t_name} (awaits their 'accept' within 30s • Cost: 8E/12G + 2 Pearls).")
 
-        # 11. Divine Offering / Altar Tribute (tribute | haste | explore | absolution | mend)
+        # 11. Divine Offering / Altar Tribute (tribute | haste | explore | absolution | mend) — D9 diminishing Favor
         if tool == "divine_offering":
             kind = str(args.get("kind", "tribute")).strip().lower()
             if kind == "absolution":
@@ -534,11 +712,30 @@ class GuardedActionExecutor:
                     await self.rcon.command(f"give {player} minecraft:emerald 12")
                     return GuardedResult(False, "Absolution requires 12 Emeralds + 1 Golden Apple.")
                 await self.memory.adjust_reputation(player, 20, faction="valoria_guild")
-                new_fav = await self.memory.adjust_divine_favor(player, max(20, -favor))
+                fav_gain = min(max(20, -favor), max(0, 15 - favor)) if favor < 15 else 0
+                new_fav = await self.memory.adjust_divine_favor(player, fav_gain) if fav_gain > 0 else favor
                 calmed = await self.memory.reduce_all_grudges(player, 25)
                 await self.rcon.command(f"execute at {player} run particle minecraft:totem_of_undying ~ ~1.2 ~ 0.7 0.9 0.7 0.12 35 force")
                 await self.memory.set_cooldown(key, 3600)
-                return GuardedResult(True, f"Absolution granted! +20 Valoria/Guild Rep, Divine Favor -> {new_fav}, calmed {calmed} rival grudge(s) (-25).")
+                if fav_gain > 0:
+                    fav_note = f"+{fav_gain} Divine Favor ({new_fav}, capped at 15)"
+                    abs_speech = (
+                        f"Tội lỗi của ngươi đã được gột rửa, {player} — nhận +{fav_gain} Đức Tin (hiện {new_fav}, trần 15) và xoa dịu {calmed} mối hiềm khích."
+                        if is_vi
+                        else f"Thy sins are washed away, {player} — +{fav_gain} Divine Favor (now {new_fav}, cap 15) and {calmed} grudge(s) calmed."
+                    )
+                else:
+                    fav_note = f"+0 Divine Favor ({new_fav}, already at/above 15 cap)"
+                    abs_speech = (
+                        f"Đức Tin của ngươi đã vượt trần Rửa Tội rồi, {player} — +0 Đức Tin (vẫn {new_fav}), nhưng danh vọng và {calmed} mối hiềm khích đã được xoa dịu."
+                        if is_vi
+                        else f"Thy standing is already past Absolution's grace, {player} — +0 Divine Favor (still {new_fav}), though thy reputation and grudges are eased."
+                    )
+                return GuardedResult(
+                    True,
+                    f"Absolution granted! +20 Valoria/Guild Rep, {fav_note}, calmed {calmed} rival grudge(s) (-25).",
+                    speech_override=abs_speech,
+                )
 
             if kind == "mend":
                 key = f"god:offer_mend:{player.lower()}"
@@ -555,9 +752,21 @@ class GuardedActionExecutor:
                 if not m_res.startswith("MENDED"):
                     await self.rcon.command(f"give {player} {paid_m_item} {paid_m_qty}")
                     return GuardedResult(False, "Hold a damaged weapon, tool, or armor piece in thy main hand first (no tribute taken).")
-                new_fav = await self.memory.adjust_divine_favor(player, 4)
+                daily_n = await self.memory.increment_daily_counter(f"god:favor_offer_daily:{player.lower()}")
+                fav_gain = compute_offering_favor("mend", daily_n)
+                new_fav = await self.memory.adjust_divine_favor(player, fav_gain)
                 await self.memory.set_cooldown(key, 2700)
-                return GuardedResult(True, f"Mend Spark restored 35% durability ({m_res.replace('MENDED ', '')}, -{c_lbl}, Favor -> {new_fav}).")
+                if is_vi:
+                    dim_hint = " Cống nạp lặp lại hôm nay giảm điểm — hãy nhận Sắc Lệnh Thiên Giới hoặc làm nhiệm vụ Valoria để nhận thêm Đức Tin." if fav_gain < 4 else ""
+                    mend_speech = f"Trang bị của ngươi đã được tu sửa, {player} — nhận +{fav_gain} Đức Tin (hiện {new_fav}).{dim_hint}"
+                else:
+                    dim_hint = " Repeated offerings yield less today — undertake a Celestial Decree or Valoria quest for greater Favor." if fav_gain < 4 else ""
+                    mend_speech = f"Thy steel is renewed, {player} — +{fav_gain} Divine Favor (now {new_fav}).{dim_hint}"
+                return GuardedResult(
+                    True,
+                    f"Mend Spark restored 35% durability ({m_res.replace('MENDED ', '')}, -{c_lbl}, +{fav_gain} Divine Favor -> {new_fav}).",
+                    speech_override=mend_speech,
+                )
 
             if kind in {"haste", "explore"}:
                 key = f"god:offer_boon:{player.lower()}"
@@ -577,12 +786,24 @@ class GuardedActionExecutor:
                     await self.rcon.command(f"effect give {player} minecraft:night_vision 300 0 true")
                     await self.rcon.command(f"effect give {player} minecraft:water_breathing 300 0 true")
                     boon_lbl = "Night Vision + Water Breathing (5m)"
-                new_fav = await self.memory.adjust_divine_favor(player, 4)
+                daily_n = await self.memory.increment_daily_counter(f"god:favor_offer_daily:{player.lower()}")
+                fav_gain = compute_offering_favor(kind, daily_n)
+                new_fav = await self.memory.adjust_divine_favor(player, fav_gain)
                 await self.rcon.command(f"execute at {player} run particle minecraft:enchant ~ ~1.2 ~ 0.7 0.7 0.7 0.25 30 force")
                 await self.memory.set_cooldown(key, 1800)
-                return GuardedResult(True, f"Offering accepted (-{c_lbl}) -> {boon_lbl} & +4 Divine Favor ({new_fav}).")
+                if is_vi:
+                    dim_hint = " Cống nạp lặp lại hôm nay giảm điểm — hãy nhận Sắc Lệnh Thiên Giới hoặc làm nhiệm vụ Valoria để nhận thêm Đức Tin." if fav_gain < 4 else ""
+                    boon_speech = f"Lễ vật của ngươi đã được chấp thuận, {player} — ban {boon_lbl} và +{fav_gain} Đức Tin (hiện {new_fav}).{dim_hint}"
+                else:
+                    dim_hint = " Repeated offerings yield less today — undertake a Celestial Decree or Valoria quest for greater Favor." if fav_gain < 4 else ""
+                    boon_speech = f"Thy offering is accepted, {player} — {boon_lbl} and +{fav_gain} Divine Favor (now {new_fav}).{dim_hint}"
+                return GuardedResult(
+                    True,
+                    f"Offering accepted (-{c_lbl}) -> {boon_lbl} & +{fav_gain} Divine Favor ({new_fav}).",
+                    speech_override=boon_speech,
+                )
 
-            # Default: humble tribute (+8 Divine Favor + Luck I 5m)
+            # Default: humble tribute (+8/+4/+2/+1 Divine Favor/day + Luck I 5m)
             key = f"god:offer_trib:{player.lower()}"
             ok, wait = await self.memory.check_cooldown(key)
             if not ok:
@@ -593,11 +814,23 @@ class GuardedActionExecutor:
                 c_lbl = "4 Emeralds"
             else:
                 return GuardedResult(False, "A Divine Tribute requires 4 Gold Ingots or 4 Emeralds.")
-            new_fav = await self.memory.adjust_divine_favor(player, 8)
+            daily_n = await self.memory.increment_daily_counter(f"god:favor_offer_daily:{player.lower()}")
+            fav_gain = compute_offering_favor("tribute", daily_n)
+            new_fav = await self.memory.adjust_divine_favor(player, fav_gain)
             await self.rcon.command(f"effect give {player} minecraft:luck 300 0 true")
             await self.rcon.command(f"execute at {player} run particle minecraft:end_rod ~ ~1.2 ~ 0.6 0.6 0.6 0.06 24 force")
             await self.memory.set_cooldown(key, 900)
-            return GuardedResult(True, f"Tribute accepted (-{c_lbl}) -> +8 Divine Favor ({new_fav}) & Luck I (5m).")
+            if is_vi:
+                dim_hint = " Cống nạp lặp lại hôm nay giảm điểm — hãy nhận Sắc Lệnh Thiên Giới hoặc làm nhiệm vụ Valoria để nhận thêm Đức Tin." if fav_gain < 8 else ""
+                trib_speech = f"Lễ vật cống nạp của ngươi đã được chứng giám, {player} — nhận +{fav_gain} Đức Tin (hiện {new_fav}) và Luck I.{dim_hint}"
+            else:
+                dim_hint = " Repeated offerings yield less today — undertake a Celestial Decree or Valoria quest for greater Favor." if fav_gain < 8 else ""
+                trib_speech = f"Thy tribute is weighed, {player} — +{fav_gain} Divine Favor (now {new_fav}) and Luck I.{dim_hint}"
+            return GuardedResult(
+                True,
+                f"Tribute accepted (-{c_lbl}) -> +{fav_gain} Divine Favor ({new_fav}) & Luck I (5m).",
+                speech_override=trib_speech,
+            )
 
         # 12. Celestial Decree (voluntary Divine Trial Quest for Favor + Golden Apples! Max 2/player/day)
         if tool == "celestial_decree":
