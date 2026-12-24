@@ -441,6 +441,36 @@ class WorldDirector:
             return None
         return best[1], best[2], best[3]
 
+    def _count_active_roaming_encounters(self) -> int:
+        keys: set[tuple[str, str]] = set()
+        for a in self.active_roaming.values():
+            if a.is_companion:
+                continue
+            if a.trial_id:
+                keys.add(("trial", a.trial_id))
+            elif a.squad_id:
+                keys.add(("squad", a.squad_id))
+            else:
+                keys.add(("npc", a.npc_id))
+        return len(keys)
+
+    def _effective_roaming_encounter_cap(self, group_count: int) -> int:
+        return min(self.settings.roaming_hard_cap, max(self.settings.roaming_max_active, group_count))
+
+    def _effective_special_cap(self, group_count: int) -> int:
+        return min(self.settings.special_hard_cap, max(self.settings.special_max_active, 2, group_count))
+
+    def _can_spawn_roaming(self, group_count: int, npc_needed: int = 1) -> bool:
+        non_comp_count = sum(1 for a in self.active_roaming.values() if not a.is_companion)
+        if non_comp_count + npc_needed > self.settings.roaming_hard_cap:
+            return False
+        return self._count_active_roaming_encounters() < self._effective_roaming_encounter_cap(group_count)
+
+    def _pick_longest_unvisited_player(
+        self, players: list[tuple[str, tuple[float, float, float, str]]]
+    ) -> tuple[str, tuple[float, float, float, str]]:
+        return min(players, key=lambda item: (self.roaming_spawn_times.get(item[0].lower(), 0.0), item[0].lower()))
+
     def _maybe_emit_metrics(self, now: float) -> dict[str, Any] | None:
         """Emit one privacy-safe `METRICS {json}` line every 5 minutes when real players are online."""
         cur_cmds = int(getattr(self.rcon, "metrics_cmd_count", 0))
@@ -4002,14 +4032,16 @@ class WorldDirector:
         return True
 
     async def _maybe_spawn_natural_role_npc(self, now: float) -> None:
-        if len(self.active_roles) >= self.settings.special_max_active:
-            return
         eligible_players = [
             (p, pdim)
             for p, (_, _, _, pdim) in self.player_positions.items()
             if pdim in {"minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"}
         ]
         if not eligible_players:
+            return
+        pos_subset_cap = {p: self.player_positions[p] for p, _ in eligible_players if p in self.player_positions}
+        group_cnt = len(cluster_players(pos_subset_cap, radius=96.0))
+        if len(self.active_roles) >= self._effective_special_cap(group_cnt):
             return
 
         has_priority = any(nid not in self.active_roles for nid in self.priority_special_queue)
@@ -5391,15 +5423,17 @@ class WorldDirector:
                 # 3. Natural visiting schedule for Special Guild NPCs (Overworld + Nether)
                 await self._maybe_spawn_natural_role_npc(now)
 
-                # 4. Spawn new Roaming NPC periodically (Dynamic Balanced Respawn driven by Hidden Grudge/Rapport + 4-Layer AFK/Sanctuary Guard!)
-                non_comp_roaming = [a for a in self.active_roaming.values() if not a.is_companion]
+                # 4. Spawn new Roaming NPC periodically (Group-clustered elastic caps + Dynamic Grudge/Rapport + AFK/Bell Guard!)
                 initial_grace_ok = (now - self.first_player_seen_at) >= 180.0
-                if initial_grace_ok and len(non_comp_roaming) < self.settings.roaming_max_active:
-                    cand_roam = [
-                        p
-                        for p, (_, _, _, pdim) in self.player_positions.items()
-                        if pdim in {"minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"}
-                    ]
+                cand_roam = [
+                    p
+                    for p, (_, _, _, pdim) in self.player_positions.items()
+                    if pdim in {"minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"}
+                ]
+                roam_group_cnt = len(
+                    cluster_players({p: self.player_positions[p] for p in cand_roam if p in self.player_positions}, radius=96.0)
+                )
+                if initial_grace_ok and self._can_spawn_roaming(roam_group_cnt, npc_needed=1):
                     eligible_roam: list[str] = []
                     for cp in cand_roam:
                         prot, _reason = await self._is_player_protected_from_pvp_spawn(cp, now)
@@ -5639,7 +5673,10 @@ class WorldDirector:
                 ow_players.append((p, pos))
         if not ow_players:
             return
-        target_p, (px, py, pz, dim) = random.choice(ow_players)
+        non_comp_count = sum(1 for a in self.active_roaming.values() if not a.is_companion)
+        if non_comp_count + 2 > self.settings.roaming_hard_cap:
+            return
+        target_p, (px, py, pz, dim) = self._pick_longest_unvisited_player(ow_players)
         daytime = await self._query_daytime()
         is_night = 12500 <= daytime <= 23200
         gear = await inspect_player_gear(self.rcon, target_p)

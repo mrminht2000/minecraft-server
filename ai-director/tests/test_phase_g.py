@@ -164,5 +164,63 @@ class TestG2GroupClocks(unittest.IsolatedAsyncioTestCase):
             await mem.close()
 
 
+class TestG3ElasticCaps(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp_dir = Path(self._tmp.name)
+
+    async def asyncTearDown(self) -> None:
+        self._tmp.cleanup()
+
+    async def test_encounter_counting_and_hard_caps(self) -> None:
+        from src.config import Settings
+        from src.world_director import ActiveRoamingNpc
+
+        self.assertEqual(Settings().roaming_hard_cap, 6)
+        self.assertEqual(Settings().special_hard_cap, 4)
+
+        director, mem, _, _ = await make_director(self.tmp_dir)
+        try:
+            def mk(nid: str, *, squad: str = "", trial: str = "", comp: bool = False) -> ActiveRoamingNpc:
+                return ActiveRoamingNpc(
+                    npc_id=nid, mc_name=nid.title(), display_name=nid, tag=f"mc1_{nid}",
+                    dimension="minecraft:overworld", tier=1, is_bandit=not comp, stance="hostile",
+                    spawned_at=1.0, last_interaction=1.0, x=0.0, y=64.0, z=0.0,
+                    squad_id=squad, trial_id=trial, is_companion=comp,
+                )
+
+            # 1 squad of 2 + 1 trial of 3 + 1 companion -> 2 encounters, 5 non-companion NPCs
+            director.active_roaming = {
+                "a": mk("a", squad="crimson_1"),
+                "b": mk("b", squad="crimson_1"),
+                "c": mk("c", trial="t1"),
+                "d": mk("d", trial="t1"),
+                "e": mk("e", trial="t1"),
+                "sera": mk("sera", comp=True),
+            }
+            self.assertEqual(director._count_active_roaming_encounters(), 2)
+            # With 6 groups, 1 slot left under hard cap 6 -> 1 NPC allowed, 2 NPCs rejected!
+            self.assertTrue(director._can_spawn_roaming(group_count=6, npc_needed=1))
+            self.assertFalse(director._can_spawn_roaming(group_count=6, npc_needed=2))
+
+            # Solo group keeps AI_ROAMING_MAX_ACTIVE (2) and AI_SPECIAL_MAX_ACTIVE (2) minimums
+            self.assertEqual(director._effective_roaming_encounter_cap(1), 2)
+            self.assertEqual(director._effective_roaming_encounter_cap(10), 6)
+            self.assertEqual(director._effective_special_cap(1), 2)
+            self.assertEqual(director._effective_special_cap(3), 3)
+            self.assertEqual(director._effective_special_cap(10), 4)
+
+            # World event prioritizes longest-unvisited player
+            director.roaming_spawn_times = {"p1": 900.0, "p2": 100.0, "p3": 500.0}
+            picked = director._pick_longest_unvisited_player([
+                ("P1", (0.0, 64.0, 0.0, "minecraft:overworld")),
+                ("P2", (200.0, 64.0, 0.0, "minecraft:overworld")),
+                ("P3", (400.0, 64.0, 0.0, "minecraft:overworld")),
+            ])
+            self.assertEqual(picked[0], "P2")
+        finally:
+            await mem.close()
+
+
 if __name__ == "__main__":
     unittest.main()
