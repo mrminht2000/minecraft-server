@@ -37,6 +37,7 @@ Tất cả lệnh được đăng ký tại [HumanAiCommands.java](../../mods-sr
 | `duel` | `<botA> <botB>` | Bật `duelMode = true` cho 2 NPC đánh nhau trực tiếp 20 TPS (dùng cho **Faction Skirmish** & **Live PvP Arena Test**) |
 | `walkto` | `<bot> <targetPlayer>` | Kích hoạt lệnh đi tới người chơi bằng 3D A* Pathfinding |
 | `emote` | `<bot> <nod\|bow\|salute\|taunt\|wave> <target>` | Diễn hoạt cử chỉ cơ thể nhìn về phía người chơi |
+| `look` | `<bot> <target>` | Quay mặt tức thì về phía người chơi đang nói (Phase I3, duy trì `40 tick` khi không `HOSTILE`; bong bóng `"..."` chỉ hiện nếu LLM quá `1.2s`) |
 | `camp` | `<bot> <bandit\|merchant\|herald>` | Dựng công trình dã chiến tạm (bỏ qua nếu có công trình người chơi trong `12m`) |
 | `clearcamp` | `<bot>` | Hoàn nguyên 100% các block gốc của công trình tạm |
 | `merchant` / `unmerchant` | `<bot> <villagerTag>` | Gắn/gỡ AI tự vệ, đi dạo & bắt sự kiện tấn công cho Thương nhân (chặn mở GUI với người chơi mang tag `mc1_traitor` do `ai-director` đồng bộ mỗi 60s khi `Valoria Guild rep <= -20`) |

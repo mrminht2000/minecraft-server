@@ -112,6 +112,21 @@ public final class HumanAiController {
                 state.activeEmote = "";
             }
         }
+        if (state.lookFocusTicks > 0) {
+            state.lookFocusTicks--;
+            if (state.stance != HumanAiState.Stance.HOSTILE && state.lookFocusTargetUuid != null) {
+                ServerPlayer focusP = bot.level().getServer().getPlayerList().getPlayer(state.lookFocusTargetUuid);
+                if (focusP != null && focusP.level() == bot.level() && focusP.isAlive()) {
+                    smoothLookAt(bot, pack, state, focusP.getEyePosition(), 24.0f);
+                }
+            } else {
+                state.lookFocusTicks = 0;
+                state.lookFocusTargetUuid = null;
+            }
+            if (state.lookFocusTicks == 0) {
+                state.lookFocusTargetUuid = null;
+            }
+        }
         if (state.greetWaveTicks > 0) state.greetWaveTicks--;
         if (state.wTapTicks > 0) state.wTapTicks--;
         if (state.crouchEmoteTicks > 0) state.crouchEmoteTicks--;

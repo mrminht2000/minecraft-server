@@ -276,6 +276,7 @@ class WorldDirector:
         self._world_difficulty_cache: tuple[float, str] = (0.0, "normal")
         self._chat_trust_window: dict[str, tuple[float, int]] = {}
         self._chat_tasks: set[asyncio.Task[Any]] = set()
+        self._aux_tasks: set[asyncio.Task[Any]] = set()
         self._player_chat_locks: dict[str, asyncio.Lock] = {}
         self._player_chat_pending: dict[str, int] = {}
         self._player_chat_busy: set[str] = set()
@@ -2302,11 +2303,36 @@ class WorldDirector:
         return player_wins / n, n
 
     async def _show_thinking_bubble(self, host_mc: str, npc_name: str = "NPC", color: str = "gray", icon: str = "✦") -> None:
-        """Instantly place a subtle '...' thinking indicator above an NPC while LLM responds."""
+        """Place a subtle '...' thinking indicator above an NPC while LLM responds."""
         try:
             await self.rcon.spawn_chat_bubble(host_mc, npc_name, color, icon, "...", duration_ticks=85)
         except Exception:  # noqa: BLE001
             pass
+
+    async def _face_player_immediately(self, host_mc: str, player: str) -> None:
+        if not host_mc or not player:
+            return
+        try:
+            await self.rcon.command(f"humanai look {host_mc} {sanitize_player(player)}")
+        except Exception:  # noqa: BLE001
+            pass
+
+    def _start_delayed_thinking_bubble(
+        self, host_mc: str, npc_name: str, color: str, icon: str, delay_sec: float = 1.2
+    ) -> asyncio.Task[Any]:
+        async def _delayed() -> None:
+            try:
+                await asyncio.sleep(delay_sec)
+                await self._show_thinking_bubble(host_mc, npc_name, color, icon)
+            except asyncio.CancelledError:
+                return
+            except Exception:  # noqa: BLE001
+                return
+
+        task = asyncio.create_task(_delayed())
+        self._aux_tasks.add(task)
+        task.add_done_callback(self._aux_tasks.discard)
+        return task
 
     _INJECTION_NOTE_RE = re.compile(
         r"(ignore\s+(all\s+|previous|prior)|system\s*:|system\s+prompt|you\s+are\s+now|"
@@ -2477,23 +2503,31 @@ class WorldDirector:
             f"{self._format_player_message_data(player, message)}"
         )
 
-        decision = await self.brain.decide(
-            system_prompt=self.god_cfg["system_prompt"] + CONVERSATION_STYLE_RULE,
-            history=history,
-            user_context=user_ctx,
-            fallback_speech=self.god_cfg["fallback_speech"],
-            fallback_fn=lambda: fallback_decide(
-                FallbackContext(
-                    npc_id="god_aetherion",
-                    player=player,
-                    message=message,
-                    reputation=rep,
-                    recent_events=events,
-                    live_world=live_world,
-                ),
-                self.god_cfg["fallback_speech"],
-            ),
+        god_mc_pre = self.god_cfg["mc_name"]
+        await self._face_player_immediately(god_mc_pre, player)
+        bubble_task = self._start_delayed_thinking_bubble(
+            god_mc_pre, self.god_cfg["display_name"], self.god_cfg["chat_color"], self.god_cfg["icon"]
         )
+        try:
+            decision = await self.brain.decide(
+                system_prompt=self.god_cfg["system_prompt"] + CONVERSATION_STYLE_RULE,
+                history=history,
+                user_context=user_ctx,
+                fallback_speech=self.god_cfg["fallback_speech"],
+                fallback_fn=lambda: fallback_decide(
+                    FallbackContext(
+                        npc_id="god_aetherion",
+                        player=player,
+                        message=message,
+                        reputation=rep,
+                        recent_events=events,
+                        live_world=live_world,
+                    ),
+                    self.god_cfg["fallback_speech"],
+                ),
+            )
+        finally:
+            bubble_task.cancel()
 
         if decision.tool in {"set_weather_clear", "set_time_day"}:
             live_world["overworld_active_voters"] = await self._get_overworld_active_voters(player)
@@ -3648,28 +3682,34 @@ class WorldDirector:
             f"Your current stance: {active.stance} | Adaptation: Lv.{active.adaptation_level}/10 | Nemesis Rank: {active.nemesis_rank}\n"
             f"{self._format_player_message_data(player, message)}"
         )
-        await self._show_thinking_bubble(active.mc_name, cfg["display_name"], cfg["chat_color"], cfg["icon"])
-        decision = await self.brain.decide(
-            system_prompt=cfg["system_prompt"] + CONVERSATION_STYLE_RULE,
-            history=history,
-            user_context=user_ctx,
-            fallback_speech=cfg["fallback_speech"],
-            fallback_fn=lambda: fallback_decide(
-                FallbackContext(
-                    npc_id=active.npc_id,
-                    player=player,
-                    message=message,
-                    reputation=rep,
-                    stance=active.stance,
-                    familiarity=rel["familiarity"],
-                    mood=rel["mood"],
-                    trust_score=rel.get("trust_score", 0),
-                    nemesis_rank=active.nemesis_rank,
-                    known_facts=rel.get("known_facts", []),
-                ),
-                cfg["fallback_speech"],
-            ),
+        await self._face_player_immediately(active.mc_name, player)
+        bubble_task = self._start_delayed_thinking_bubble(
+            active.mc_name, cfg["display_name"], cfg["chat_color"], cfg["icon"]
         )
+        try:
+            decision = await self.brain.decide(
+                system_prompt=cfg["system_prompt"] + CONVERSATION_STYLE_RULE,
+                history=history,
+                user_context=user_ctx,
+                fallback_speech=cfg["fallback_speech"],
+                fallback_fn=lambda: fallback_decide(
+                    FallbackContext(
+                        npc_id=active.npc_id,
+                        player=player,
+                        message=message,
+                        reputation=rep,
+                        stance=active.stance,
+                        familiarity=rel["familiarity"],
+                        mood=rel["mood"],
+                        trust_score=rel.get("trust_score", 0),
+                        nemesis_rank=active.nemesis_rank,
+                        known_facts=rel.get("known_facts", []),
+                    ),
+                    cfg["fallback_speech"],
+                ),
+            )
+        finally:
+            bubble_task.cancel()
 
         # Personality + Hidden Grudge Persuasion / Intimidation Check for roaming bandits!
         if active.is_bandit and active.stance == "warning" and decision.tool in {"none", "escalate_combat"}:
@@ -4394,36 +4434,42 @@ class WorldDirector:
             f"{self._format_player_message_data(player, message)}"
         )
 
-        await self._show_thinking_bubble(role_bubble, cfg["display_name"], cfg["chat_color"], cfg["icon"])
-        wares_rule = self._format_merchant_wares_prompt(cfg)
-        decision = await self.brain.decide(
-            system_prompt=cfg["system_prompt"] + wares_rule + MERCHANT_MOVE_RULE + CONVERSATION_STYLE_RULE,
-            history=history,
-            user_context=user_ctx,
-            fallback_speech=cfg["fallback_speech"],
-            fallback_fn=lambda: fallback_decide(
-                FallbackContext(
-                    npc_id=npc_id,
-                    player=player,
-                    message=message,
-                    reputation=(syn_rep if npc_id == "vesper" else rep),
-                    unclaimed_bounties=unclaimed_bounties,
-                    vip_unlocked=vip_unlocked,
-                    recent_events=events,
-                    death_leaderboard=death_board,
-                    familiarity=rel["familiarity"],
-                    mood=rel["mood"],
-                    trust_score=rel.get("trust_score", 0),
-                    active_quest_summary=(active_quests[0]["summary"] if active_quests else ""),
-                    known_facts=rel.get("known_facts", []),
-                    mythic_offer_id=(mythic_offer["id"] if mythic_offer else ""),
-                    mythic_offer_label=(mythic_offer["label"] if mythic_offer else ""),
-                    special_deal_id=(special_deal["trade_id"] if special_deal else ""),
-                    special_deal_label=(special_deal["label"] if special_deal else ""),
-                ),
-                cfg["fallback_speech"],
-            ),
+        await self._face_player_immediately(role_mc, player)
+        bubble_task = self._start_delayed_thinking_bubble(
+            role_bubble, cfg["display_name"], cfg["chat_color"], cfg["icon"]
         )
+        wares_rule = self._format_merchant_wares_prompt(cfg)
+        try:
+            decision = await self.brain.decide(
+                system_prompt=cfg["system_prompt"] + wares_rule + MERCHANT_MOVE_RULE + CONVERSATION_STYLE_RULE,
+                history=history,
+                user_context=user_ctx,
+                fallback_speech=cfg["fallback_speech"],
+                fallback_fn=lambda: fallback_decide(
+                    FallbackContext(
+                        npc_id=npc_id,
+                        player=player,
+                        message=message,
+                        reputation=(syn_rep if npc_id == "vesper" else rep),
+                        unclaimed_bounties=unclaimed_bounties,
+                        vip_unlocked=vip_unlocked,
+                        recent_events=events,
+                        death_leaderboard=death_board,
+                        familiarity=rel["familiarity"],
+                        mood=rel["mood"],
+                        trust_score=rel.get("trust_score", 0),
+                        active_quest_summary=(active_quests[0]["summary"] if active_quests else ""),
+                        known_facts=rel.get("known_facts", []),
+                        mythic_offer_id=(mythic_offer["id"] if mythic_offer else ""),
+                        mythic_offer_label=(mythic_offer["label"] if mythic_offer else ""),
+                        special_deal_id=(special_deal["trade_id"] if special_deal else ""),
+                        special_deal_label=(special_deal["label"] if special_deal else ""),
+                    ),
+                    cfg["fallback_speech"],
+                ),
+            )
+        finally:
+            bubble_task.cancel()
 
         # Execute natural-language movement / trade / quest / companion hire / curse cleansing
         trade_note = ""
@@ -4675,22 +4721,28 @@ class WorldDirector:
             f"{self._format_player_message_data(player, message)}"
         )
 
-        await self._show_thinking_bubble("Bram", b_cfg["display_name"], b_cfg["chat_color"], b_cfg["icon"])
-        decision = await self.brain.decide(
-            system_prompt=b_cfg["system_prompt"] + CONVERSATION_STYLE_RULE,
-            history=history,
-            user_context=user_ctx,
-            fallback_speech=b_cfg["fallback_speech"],
-            fallback_fn=lambda: fallback_decide(
-                FallbackContext(
-                    npc_id="bram",
-                    player=player,
-                    message=message,
-                    live_world=live_world,
-                ),
-                b_cfg["fallback_speech"],
-            ),
+        await self._face_player_immediately("Bram", player)
+        bubble_task = self._start_delayed_thinking_bubble(
+            "Bram", b_cfg["display_name"], b_cfg["chat_color"], b_cfg["icon"]
         )
+        try:
+            decision = await self.brain.decide(
+                system_prompt=b_cfg["system_prompt"] + CONVERSATION_STYLE_RULE,
+                history=history,
+                user_context=user_ctx,
+                fallback_speech=b_cfg["fallback_speech"],
+                fallback_fn=lambda: fallback_decide(
+                    FallbackContext(
+                        npc_id="bram",
+                        player=player,
+                        message=message,
+                        live_world=live_world,
+                    ),
+                    b_cfg["fallback_speech"],
+                ),
+            )
+        finally:
+            bubble_task.cancel()
 
         tool = (decision.tool or "none").strip().lower()
         args = decision.args if isinstance(decision.args, dict) else {}

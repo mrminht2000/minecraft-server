@@ -443,6 +443,25 @@ public final class HumanAiManager {
         return true;
     }
 
+    public boolean lookAtPlayer(MinecraftServer server, String botName, String targetPlayerName) {
+        if (botName == null || targetPlayerName == null) return false;
+        ServerPlayer bot = findOnlinePlayer(server, botName);
+        ServerPlayer target = findOnlinePlayer(server, targetPlayerName);
+        if (bot == null || target == null || bot.isRemoved() || !bot.isAlive() || bot.level() != target.level()) {
+            return false;
+        }
+        HumanAiState st = active.get(bot.getScoreboardName().toLowerCase(Locale.ROOT));
+        if (st != null && st.stance == HumanAiState.Stance.HOSTILE) {
+            return false;
+        }
+        faceTarget(bot, target);
+        if (st != null) {
+            st.lookFocusTargetUuid = target.getUUID();
+            st.lookFocusTicks = 40;
+        }
+        return true;
+    }
+
     public void bindMerchant(String botName, String villagerTag) {
         if (botName == null || villagerTag == null) return;
         merchantBindings.put(botName.toLowerCase(Locale.ROOT), villagerTag);

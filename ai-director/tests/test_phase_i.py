@@ -134,5 +134,60 @@ class TestI2Coalescing(unittest.IsolatedAsyncioTestCase):
             await mem.close()
 
 
+class TestI3ImmediateReaction(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp_dir = Path(self._tmp.name)
+
+    async def asyncTearDown(self) -> None:
+        self._tmp.cleanup()
+
+    async def test_fast_llm_looks_immediately_with_zero_thinking_bubble(self) -> None:
+        from src.world_director import ActiveRoleNpc
+
+        rcon = FakeRcon(replies=default_rcon_replies(players=["P01"]))
+        look_sent_before_decide = {"ok": False}
+
+        class _CheckingBrain(FakeBrain):
+            async def decide(self, **kwargs):
+                await asyncio.sleep(0.05)
+                look_sent_before_decide["ok"] = any(c.startswith("humanai look Barnaby P01") for c in rcon.log)
+                return NpcDecision("Quick reply!", "friendly", "none", {}, 0, "")
+
+        director, mem, _, _ = await make_director(self.tmp_dir, rcon=rcon, brain=_CheckingBrain())
+        try:
+            director.active_roles["barnaby"] = ActiveRoleNpc(
+                npc_id="barnaby", display_name="Barnaby", tag="mc1_role_barnaby",
+                dimension="minecraft:overworld", spawned_at=time.time(), depart_at=time.time() + 600.0,
+                x=2.0, y=70.0, z=0.5, mc_name="Barnaby",
+            )
+            await director._talk_to_role_npc("P01", "barnaby", "hi")
+            await asyncio.sleep(0.05)
+            self.assertTrue(look_sent_before_decide["ok"], f"Expected humanai look before decide: {rcon.log}")
+            thinking_bubbles = [c for c in rcon.log if "summon minecraft:text_display" in c and "\\n..." in c]
+            self.assertEqual(thinking_bubbles, [], f"Fast reply must NOT show '...' bubble: {thinking_bubbles}")
+        finally:
+            await mem.close()
+
+    async def test_slow_llm_shows_thinking_bubble_after_1_2s(self) -> None:
+        from src.world_director import ActiveRoleNpc
+
+        rcon = FakeRcon(replies=default_rcon_replies(players=["P01"]))
+        brain = FakeBrain(delay=1.35, decision=NpcDecision("Thoughtful reply.", "friendly", "none", {}, 0, ""))
+        director, mem, _, _ = await make_director(self.tmp_dir, rcon=rcon, brain=brain)
+        try:
+            director.active_roles["barnaby"] = ActiveRoleNpc(
+                npc_id="barnaby", display_name="Barnaby", tag="mc1_role_barnaby",
+                dimension="minecraft:overworld", spawned_at=time.time(), depart_at=time.time() + 600.0,
+                x=2.0, y=70.0, z=0.5, mc_name="Barnaby",
+            )
+            await director._talk_to_role_npc("P01", "barnaby", "deep question")
+            self.assertTrue(any(c.startswith("humanai look Barnaby P01") for c in rcon.log))
+            thinking_bubbles = [c for c in rcon.log if "summon minecraft:text_display" in c and "\\n..." in c]
+            self.assertEqual(len(thinking_bubbles), 1, f"Slow reply (>1.2s) must show '...' bubble: {rcon.log}")
+        finally:
+            await mem.close()
+
+
 if __name__ == "__main__":
     unittest.main()
