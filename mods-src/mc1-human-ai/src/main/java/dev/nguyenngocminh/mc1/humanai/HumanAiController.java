@@ -96,7 +96,6 @@ public final class HumanAiController {
         if (state.maceLeapTicks > 0) state.maceLeapTicks--;
         if (state.maceCooldownTicks > 0) state.maceCooldownTicks--;
         if (state.shieldDisabledTargetTicks > 0) state.shieldDisabledTargetTicks--;
-        if (state.tridentChargeTicks > 0) state.tridentChargeTicks--;
         if (state.tridentCooldownTicks > 0) state.tridentCooldownTicks--;
         if (state.fireChargeCooldownTicks > 0) state.fireChargeCooldownTicks--;
         if (state.companionHealCooldownTicks > 0) state.companionHealCooldownTicks--;
