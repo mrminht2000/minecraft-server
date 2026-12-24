@@ -6,6 +6,10 @@ on:
     paths:
       - "docker-compose.yml"
       - "mods/server-mods.txt"
+      - "mods-custom/**"
+      - "blueprints/**"
+      - "limbo/**"
+      - "proxy-plugins/**"
       - "config/**"
       - "proxy/**"
       - "ai-director/**"
@@ -50,6 +54,11 @@ jobs:
                   tomllib.loads(p.read_text(encoding="utf-8"))
                   print("[OK] TOML:", p)
           '
+
+      - name: Run AI Director Unit Tests
+        run: |
+          python3 -m pip install --quiet -r ai-director/requirements.txt pyflakes
+          cd ai-director && python3 -m pyflakes src tests && python3 -m unittest discover -s tests -v
 
       - name: Validate Server Mods on Modrinth API
         run: |

@@ -25,7 +25,7 @@ import java.util.Set;
 
 /**
  * Lightweight 3D Grid A* Pathfinder + Capability-Based Unstuck Engine (Climb/Pillar vs Arcane Blink vs Shadowstep).
- * Shared by ALL NPCs (Merchants, Friendly Roaming, Companions, Bandits & Bosses) at 20 TPS with <0.05ms per search.
+ * Shared by ALL NPCs (Merchants, Friendly Roaming, Companions, Bandits & Bosses) at 20 TPS.
  */
 public final class HumanPathfinder {
 

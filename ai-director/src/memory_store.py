@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import asyncio
+import functools
 import json
 import math
+import os
 import random
 import re
 import time
@@ -40,10 +43,22 @@ def normalize_fts_text(text: str) -> str:
     return stripped.replace("đ", "d")
 
 
+def _atomic_write(fn):
+    """Serialize read-modify-write SQLite mutations per MemoryStore instance (non-reentrant)."""
+
+    @functools.wraps(fn)
+    async def wrapper(self: "MemoryStore", *args: Any, **kwargs: Any) -> Any:
+        async with self._write_lock:
+            return await fn(self, *args, **kwargs)
+
+    return wrapper
+
+
 class MemoryStore:
     def __init__(self, db_path: Path) -> None:
         self.db_path = db_path
         self._db: aiosqlite.Connection | None = None
+        self._write_lock = asyncio.Lock()
 
     async def init(self) -> None:
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -74,6 +89,7 @@ class MemoryStore:
                 created_at REAL NOT NULL
             );
             CREATE INDEX IF NOT EXISTS idx_mem_npc ON memories(npc_id, id DESC);
+            CREATE INDEX IF NOT EXISTS idx_mem_player_imp ON memories(player, importance);
 
             CREATE TABLE IF NOT EXISTS reputation (
                 player TEXT NOT NULL,
@@ -92,6 +108,7 @@ class MemoryStore:
                 created_at REAL NOT NULL
             );
             CREATE INDEX IF NOT EXISTS idx_events_time ON world_events(id DESC);
+            CREATE INDEX IF NOT EXISTS idx_events_type_actor ON world_events(event_type, actor);
 
             CREATE TABLE IF NOT EXISTS bounties (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -102,6 +119,7 @@ class MemoryStore:
                 claimed INTEGER NOT NULL DEFAULT 0,
                 created_at REAL NOT NULL
             );
+            CREATE INDEX IF NOT EXISTS idx_bounties_player_claimed ON bounties(player, claimed);
 
             CREATE TABLE IF NOT EXISTS cooldowns (
                 key TEXT PRIMARY KEY,
@@ -266,6 +284,7 @@ class MemoryStore:
                 "SELECT sql FROM sqlite_master WHERE type='table' AND name='memories_fts'"
             ) as cur:
                 fts_def = await cur.fetchone()
+            fts_recreated = False
             if not fts_def or "search_text" not in (fts_def["sql"] or ""):
                 await self._db.execute("DROP TABLE IF EXISTS memories_fts")
                 await self._db.execute(
@@ -280,10 +299,60 @@ class MemoryStore:
                     )
                     """
                 )
-            await self._db.execute("INSERT INTO memories_fts(memories_fts) VALUES('rebuild')")
+                fts_recreated = True
+            need_rebuild = fts_recreated or bool(legacy_rows)
+            if not need_rebuild:
+                async with self._db.execute("SELECT COUNT(*) FROM memories") as c1:
+                    mem_cnt = int((await c1.fetchone())[0])
+                async with self._db.execute("SELECT COUNT(*) FROM memories_fts") as c2:
+                    fts_cnt = int((await c2.fetchone())[0])
+                need_rebuild = (mem_cnt != fts_cnt)
+            if need_rebuild:
+                await self._db.execute("INSERT INTO memories_fts(memories_fts) VALUES('rebuild')")
         except Exception:  # noqa: BLE001
             pass
         await self._db.commit()
+
+    @_atomic_write
+    async def backup_to(self, dest_dir: Path, filename: str = "memory.db") -> Path:
+        """Create a consistent point-in-time SQLite snapshot via VACUUM INTO + atomic os.replace."""
+        assert self._db is not None
+        dest_dir.mkdir(parents=True, exist_ok=True)
+        tmp_path = dest_dir / f"{filename}.tmp"
+        final_path = dest_dir / filename
+        if tmp_path.exists():
+            tmp_path.unlink()
+        await self._db.commit()
+        await self._db.execute("VACUUM INTO ?", (str(tmp_path),))
+        os.replace(tmp_path, final_path)
+        return final_path
+
+    @_atomic_write
+    async def prune_old_records(self, now: float | None = None) -> dict[str, int]:
+        """Daily retention cleanup: events >90d, ephemeral KV >7d, unpinned low-importance memories >60d."""
+        assert self._db is not None
+        ts = time.time() if now is None else float(now)
+        c1 = await self._db.execute("DELETE FROM world_events WHERE created_at < ?", (ts - 90.0 * 86400.0,))
+        c2 = await self._db.execute(
+            "DELETE FROM kv_state WHERE (key LIKE 'daily_mythic:%' OR key LIKE 'special_deal:%') AND updated_at < ?",
+            (ts - 7.0 * 86400.0,),
+        )
+        c3 = await self._db.execute(
+            "DELETE FROM memories WHERE pinned = 0 AND importance <= 4 AND created_at < ?",
+            (ts - 60.0 * 86400.0,),
+        )
+        pruned_mems = c3.rowcount or 0
+        if pruned_mems > 0:
+            try:
+                await self._db.execute("INSERT INTO memories_fts(memories_fts) VALUES('rebuild')")
+            except Exception:  # noqa: BLE001
+                pass
+        await self._db.commit()
+        return {
+            "world_events": c1.rowcount or 0,
+            "kv_state": c2.rowcount or 0,
+            "memories": pruned_mems,
+        }
 
     async def close(self) -> None:
         if self._db is not None:
@@ -376,9 +445,6 @@ class MemoryStore:
             pass
         await self._db.commit()
 
-    async def get_memories(self, npc_id: str, player: str | None = None, limit: int = 10) -> list[str]:
-        return await self.recall_memories(npc_id, player, query_text="", limit=limit)
-
     async def recall_memories(
         self,
         npc_id: str,
@@ -449,7 +515,10 @@ class MemoryStore:
                         age_hours = max(0.0, (now - float(r["created_at"])) / 3600.0)
                         recency = math.exp(-age_hours / 96.0)
                         imp = min(10.0, float(r["importance"])) / 10.0
-                        score = 0.72 + 0.25 * imp + 0.15 * recency
+                        # SQLite FTS5 bm25() returns negative scores where more negative = better match
+                        bm25_mag = abs(float(r["rank"] or 0.0))
+                        bm25_score = 0.65 * (bm25_mag / (bm25_mag + 2.0))
+                        score = 0.45 + bm25_score + 0.25 * imp + 0.15 * recency
                         if mid not in candidates or score > candidates[mid][0]:
                             candidates[mid] = (score, fmt_note(r))
             except Exception:  # noqa: BLE001
@@ -477,16 +546,50 @@ class MemoryStore:
                 score = 0.55 * imp + 0.45 * recency
                 candidates[mid] = (score, fmt_note(r))
 
+        # 3. Always reserve at least 3 slots for the newest memories so fresh context is never crowded out!
+        newest_notes: list[str] = []
+        if player:
+            sql_new = """
+                SELECT id, note, category, importance, created_at FROM memories
+                WHERE npc_id = ? AND (player = ? OR player IS NULL)
+                ORDER BY id DESC LIMIT 3
+            """
+            args_new: tuple[Any, ...] = (npc_id.lower(), player.lower())
+        else:
+            sql_new = "SELECT id, note, category, importance, created_at FROM memories WHERE npc_id = ? ORDER BY id DESC LIMIT 3"
+            args_new = (npc_id.lower(),)
+        async with self._db.execute(sql_new, args_new) as cur:
+            for r in await cur.fetchall():
+                newest_notes.append(fmt_note(r))
+
         ranked = sorted(candidates.values(), key=lambda x: x[0], reverse=True)
         out: list[str] = []
         seen: set[str] = set()
+        reserve_slots = min(3, limit, len(newest_notes))
+        main_cap = max(0, limit - reserve_slots)
+
         for _, note in ranked:
+            if len(out) >= main_cap:
+                break
             key = note.lower().strip()
             if key not in seen:
                 seen.add(key)
                 out.append(note)
-                if len(out) >= limit:
-                    break
+
+        for note in newest_notes:
+            key = note.lower().strip()
+            if key not in seen and len(out) < limit:
+                seen.add(key)
+                out.append(note)
+
+        # Fill any leftover slots (if some newest were already in top ranked)
+        for _, note in ranked:
+            if len(out) >= limit:
+                break
+            key = note.lower().strip()
+            if key not in seen:
+                seen.add(key)
+                out.append(note)
         return out
 
     async def get_realm_gossip(self, player: str, exclude_npc_id: str, limit: int = 3) -> list[str]:
@@ -504,6 +607,7 @@ class MemoryStore:
         return [f"(Heard from {r['npc_id'].capitalize()}): {r['note']}" for r in rows]
 
     # --- Per-NPC Social Relationship, Trust Score & Biographical Profile ---
+    @_atomic_write
     async def touch_relationship(
         self, npc_id: str, player: str, *, trust_delta: int = 0, force_consolidate: bool = False
     ) -> tuple[dict[str, Any], bool]:
@@ -627,6 +731,7 @@ class MemoryStore:
         )
         await self._db.commit()
 
+    @_atomic_write
     async def adjust_grudge(
         self,
         npc_id: str,
@@ -772,6 +877,7 @@ class MemoryStore:
         await self._db.commit()
         return cur.rowcount or 0
 
+    @_atomic_write
     async def adjust_reputation(self, player: str, delta: int, faction: str = "valoria") -> int:
         assert self._db is not None
         fac = "valoria" if faction in {"valoria", "valoria_guild"} else faction.lower()
@@ -884,6 +990,7 @@ class MemoryStore:
             return False, -1  # -1 indicates daily cap reached
         return True, 0
 
+    @_atomic_write
     async def set_cooldown(self, key: str, duration_sec: int) -> None:
         assert self._db is not None
         now = time.time()
@@ -905,11 +1012,21 @@ class MemoryStore:
         await self._db.commit()
 
     # --- Generic KV state (e.g. saved base coords / trader spawn coords / VIP discounts) ---
-    async def get_kv(self, key: str) -> Any:
+    async def get_kv(self, key: str, default: Any = None) -> Any:
         assert self._db is not None
         async with self._db.execute("SELECT value_json FROM kv_state WHERE key = ?", (key,)) as cur:
             row = await cur.fetchone()
-        return json.loads(row["value_json"]) if row else None
+        return json.loads(row["value_json"]) if row else default
+
+    async def recent_results(self, player: str, limit: int = 12) -> list[int]:
+        """Return recent match outcomes (`won` = 1 if NPC won, 0 if player won) for Dynamic Elo."""
+        assert self._db is not None
+        async with self._db.execute(
+            "SELECT won FROM match_history WHERE lower(player) = lower(?) ORDER BY id DESC LIMIT ?",
+            (player, max(1, int(limit))),
+        ) as cur:
+            rows = await cur.fetchall()
+        return [int(r["won"]) for r in rows]
 
     async def set_kv(self, key: str, value: Any) -> None:
         assert self._db is not None
@@ -992,24 +1109,22 @@ class MemoryStore:
         )
         await self._db.commit()
 
-    async def update_tactics_reflection(self, npc_id: str, player: str, lesson_note: str, custom_taunt: str) -> None:
-        assert self._db is not None
-        await self._db.execute(
-            """
-            UPDATE npc_tactics
-            SET lesson_note = ?, custom_taunt = ?, updated_at = ?
-            WHERE npc_id = ? AND player = ?
-            """,
-            (lesson_note[:280], custom_taunt[:220], time.time(), npc_id.lower(), player.lower()),
-        )
-        await self._db.commit()
-
     # --- Nemesis Records (with Shadow-of-Mordor Weaknesses!) ---
+    @_atomic_write
     async def promote_nemesis(self, npc_id: str, player: str) -> dict[str, Any]:
         assert self._db is not None
+        now = time.time()
         existing = await self.get_nemesis(npc_id, player)
         kills = (existing["kills_on_player"] + 1) if existing else 1
-        rank = min(4, kills)
+        prev_rank = int(existing["rank"]) if existing else 0
+        prev_updated = float(existing.get("updated_at", 0.0)) if existing else 0.0
+        # Cap Nemesis promotion to at most +1 rank per (npc_id, player) per 24 hours (prevents suicide rank-4 farming!)
+        if prev_rank >= 1 and (now - prev_updated) < 86400.0:
+            rank = prev_rank
+            eff_updated = prev_updated
+        else:
+            rank = min(4, prev_rank + 1)
+            eff_updated = now
         titles = {
             1: f"Bane of {player}",
             2: f"Slayer of {player}",
@@ -1030,7 +1145,7 @@ class MemoryStore:
                 active = 1,
                 updated_at = excluded.updated_at
             """,
-            (npc_id.lower(), player.lower(), rank, kills, suffix, weakness, time.time()),
+            (npc_id.lower(), player.lower(), rank, kills, suffix, weakness, eff_updated),
         )
         await self._db.commit()
         return {
@@ -1113,13 +1228,16 @@ class MemoryStore:
 
     async def mark_reflection_done(self, job_id: int) -> None:
         assert self._db is not None
-        async with self._db.execute("SELECT npc_id, player FROM reflection_queue WHERE id = ?", (job_id,)) as cur:
+        async with self._db.execute(
+            "SELECT npc_id, player, job_type FROM reflection_queue WHERE id = ?", (job_id,)
+        ) as cur:
             row = await cur.fetchone()
         if row:
-            # Mark this job AND any older stale pending jobs for the same (npc_id, player) as done
+            # Mark this job AND older pending jobs of the SAME (npc_id, player, job_type) as done
             await self._db.execute(
-                "UPDATE reflection_queue SET status = 'done' WHERE npc_id = ? AND player = ? AND id <= ? AND status = 'pending'",
-                (row["npc_id"], row["player"], job_id),
+                "UPDATE reflection_queue SET status = 'done' "
+                "WHERE npc_id = ? AND player = ? AND job_type = ? AND id <= ? AND status = 'pending'",
+                (row["npc_id"], row["player"], row["job_type"], job_id),
             )
         else:
             await self._db.execute("UPDATE reflection_queue SET status = 'done' WHERE id = ?", (job_id,))
@@ -1378,6 +1496,7 @@ class MemoryStore:
             return {"player": player.lower(), "highest_tier": 0, "total_clears": 0, "last_clear_at": 0.0}
         return dict(row)
 
+    @_atomic_write
     async def record_ascension_clear(self, player: str, tier: int) -> dict[str, Any]:
         assert self._db is not None
         cur_rec = await self.get_ascension(player)

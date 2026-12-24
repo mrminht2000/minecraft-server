@@ -96,6 +96,17 @@ def sanitize_player(name: str) -> str:
     return name
 
 
+def safe_int(value: Any, default: int = 0) -> int:
+    """Safely coerce an untrusted LLM/JSON numeric argument without raising ValueError/TypeError."""
+    if value is None or isinstance(value, bool):
+        return default
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        m = re.search(r"-?\d+", str(value))
+        return int(m.group(0)) if m else default
+
+
 class GuardedActionExecutor:
     """Validates and executes strictly whitelisted NPC actions."""
 
@@ -109,6 +120,20 @@ class GuardedActionExecutor:
         resp = await self.rcon.command(f"clear {player} {item_id} 0")
         m = re.search(r"Found (\d+) matching", resp or "")
         return int(m.group(1)) if m else 0
+
+    async def take_item(self, player: str, item: str, n: int) -> bool:
+        """Remove exactly n items, or nothing. The reply of `clear` is the source of truth."""
+        if n <= 0:
+            return True
+        p = sanitize_player(player)
+        resp = await self.rcon.command(f"clear {p} {item} {n}")
+        m = re.search(r"Removed (\d+)", resp or "")
+        got = int(m.group(1)) if m else 0
+        if got >= n:
+            return True
+        if got > 0:
+            await self.rcon.command(f"give {p} {item} {got}")
+        return False
 
     async def _check_not_in_combat(self, player: str, window_sec: int = 15) -> tuple[bool, int]:
         resp = await self.rcon.command(f"humanai combatcheck {player} {window_sec}")
@@ -163,19 +188,26 @@ class GuardedActionExecutor:
         if not ok_t:
             return False, f"You are in combat ({rem_t}s remaining) — Astral Tether cancelled."
 
-        # Deduct cost: (8 Emeralds OR 12 Gold Ingots) + 2 Ender Pearls from requester
-        pearls = await self._count_item(req_p, "minecraft:ender_pearl")
-        emeralds = await self._count_item(req_p, "minecraft:emerald")
-        gold = await self._count_item(req_p, "minecraft:gold_ingot")
-        if pearls < 2 or (emeralds < 8 and gold < 12):
+        # Re-verify dimensions right at accept time so nobody sneaks across the End barrier!
+        req_dim_raw = await self.rcon.command(f"data get entity {req_p} Dimension")
+        tgt_dim_raw = await self.rcon.command(f"data get entity {tgt_p} Dimension")
+        m_rd = re.search(r'"([a-z0-9_:-]+)"', req_dim_raw or "")
+        m_td = re.search(r'"([a-z0-9_:-]+)"', tgt_dim_raw or "")
+        req_dim = m_rd.group(1) if m_rd else "minecraft:overworld"
+        tgt_dim = m_td.group(1) if m_td else "minecraft:overworld"
+        if tgt_dim == "minecraft:the_end" and req_dim != "minecraft:the_end":
+            return False, "Valoria's laws forbid tethering across the End barrier — enter the End Portal thyself!"
+
+        # Deduct cost atomically: 2 Ender Pearls + (8 Emeralds OR 12 Gold Ingots)
+        if not await self.take_item(req_p, "minecraft:ender_pearl", 2):
             return False, f"{req_p} lacks the offering (requires 2 Ender Pearls + 8 Emeralds or 12 Gold Ingots)."
-        await self.rcon.command(f"clear {req_p} minecraft:ender_pearl 2")
-        if emeralds >= 8:
-            await self.rcon.command(f"clear {req_p} minecraft:emerald 8")
+        if await self.take_item(req_p, "minecraft:emerald", 8):
             cost_lbl = "8 Emeralds + 2 Ender Pearls"
-        else:
-            await self.rcon.command(f"clear {req_p} minecraft:gold_ingot 12")
+        elif await self.take_item(req_p, "minecraft:gold_ingot", 12):
             cost_lbl = "12 Gold Ingots + 2 Ender Pearls"
+        else:
+            await self.rcon.command(f"give {req_p} minecraft:ender_pearl 2")
+            return False, f"{req_p} lacks the offering (requires 2 Ender Pearls + 8 Emeralds or 12 Gold Ingots)."
 
         await self.rcon.command(f"execute at {req_p} run particle minecraft:portal ~ ~1 ~ 0.6 0.9 0.6 0.15 40 force")
         await self.rcon.command(f"tp {req_p} {tgt_p}")
@@ -248,8 +280,11 @@ class GuardedActionExecutor:
             await self.memory.log_world_event("god_blessing", f"Seraph Aetherion summoned dawn for {player}.", player)
             return GuardedResult(True, "Dawn breaks across Valoria.")
 
-        # 4. Heal & feed player (20m per-player cooldown)
+        # 4. Heal & feed player (20m per-player cooldown, blocked in combat!)
         if tool == "heal_and_feed":
+            ok_c, rem_c = await self._check_not_in_combat(player, 15)
+            if not ok_c:
+                return GuardedResult(False, f"Celestial healing cannot intervene mid-battle ({rem_c}s out of combat required).")
             key = f"god:heal:{player.lower()}"
             ok, wait = await self.memory.check_cooldown(key)
             if not ok:
@@ -262,8 +297,11 @@ class GuardedActionExecutor:
             await self.memory.set_cooldown(key, int(1200 * cd_mult))
             return GuardedResult(True, f"Restored vitality to {player}.")
 
-        # 5. Minor buff (20m per-player cooldown, strict whitelist)
+        # 5. Minor buff (20m per-player cooldown, strict whitelist, blocked in combat!)
         if tool == "buff_minor":
+            ok_c, rem_c = await self._check_not_in_combat(player, 15)
+            if not ok_c:
+                return GuardedResult(False, f"Minor wards cannot be invoked mid-battle ({rem_c}s out of combat required).")
             effect = str(args.get("effect", "")).strip().lower()
             if not effect.startswith("minecraft:"):
                 effect = f"minecraft:{effect}"
@@ -274,7 +312,7 @@ class GuardedActionExecutor:
             ok, wait = await self.memory.check_cooldown(key)
             if not ok:
                 return GuardedResult(False, f"Minor ward on cooldown ({wait // 60 + 1}m remaining).")
-            duration = min(int(args.get("duration", 120)), GOD_BUFF_WHITELIST[effect])
+            duration = max(1, min(safe_int(args.get("duration", 120), 120), GOD_BUFF_WHITELIST[effect]))
             await self.rcon.command(f"effect give {player} {effect} {duration} 0 true")
             await self.rcon.command(
                 f"execute at {player} run particle minecraft:enchant ~ ~1 ~ 0.8 0.8 0.8 0.2 25 force"
@@ -295,7 +333,7 @@ class GuardedActionExecutor:
             if not ok:
                 return GuardedResult(False, f"Supply blessing on cooldown ({wait // 60 + 1}m remaining).")
             max_qty = GOD_BLESSING_WHITELIST[item]
-            qty = max(1, min(int(args.get("count", max_qty)), max_qty))
+            qty = max(1, min(safe_int(args.get("count", max_qty), max_qty), max_qty))
             await self.rcon.command(f"give {player} {item} {qty}")
             await self.rcon.command(
                 f"execute at {player} run particle minecraft:end_rod ~ ~1 ~ 0.6 0.6 0.6 0.05 18 force"
@@ -336,7 +374,7 @@ class GuardedActionExecutor:
                 return GuardedResult(True, f"{label.title()} lies ~{dist} blocks{bearing} (X≈{tx}, Z≈{tz}) — follow the Golden Guidance of Grace!")
             return GuardedResult(False, "No such landmark could be sensed in this dimension.")
 
-        # 7b. Celestial Guiding Trail toward another online player or active NPC (14s animated 20 TPS beam!)
+        # 7b. Celestial Guiding Trail: NPCs get 20 TPS golden beam; OTHER PLAYERS get direction + ~100m rounded distance ONLY (P5 privacy!)
         if tool == "guide_trail":
             raw_target = str(args.get("target", "")).strip().lstrip("@").lower()
             if not raw_target or not live_world or not live_world.get("player_pos"):
@@ -344,9 +382,11 @@ class GuardedActionExecutor:
             px, py, pz, pdim = live_world["player_pos"]
 
             found: dict[str, Any] | None = None
+            is_other_player = False
             for op in live_world.get("other_players", []):
                 if raw_target == op["name"].lower() or raw_target in op["name"].lower():
                     found = op
+                    is_other_player = True
                     break
             if not found:
                 for npc in live_world.get("active_npcs", []):
@@ -359,6 +399,15 @@ class GuardedActionExecutor:
                         break
             if not found:
                 return GuardedResult(False, f"No soul named '{raw_target}' walks the realm right now.")
+            if is_other_player:
+                if found["dim"] != pdim:
+                    dim_lbl = found["dim"].split(":")[-1].replace("_", " ").title()
+                    return GuardedResult(True, f"{found['name']} currently walks the {dim_lbl}.")
+                approx = max(100, int(round(float(found["dist"]) / 100.0) * 100))
+                return GuardedResult(
+                    True,
+                    f"{found['name']} lies roughly ~{approx}m {found['bearing']}.",
+                )
             if found["dim"] != pdim:
                 dim_lbl = found["dim"].split(":")[-1].replace("_", " ").title()
                 return GuardedResult(True, f"{found['name']} is currently in {dim_lbl} (X={int(found['x'])}, Y={int(found['y'])}, Z={int(found['z'])}).")
@@ -370,8 +419,11 @@ class GuardedActionExecutor:
                 f"Guidance of Grace cast {found['bearing']} toward {found['name']} ({found['dist']}m, X={int(found['x'])}, Z={int(found['z'])}).",
             )
 
-        # 8. Clear ordinary nearby monsters (30m cooldown, never touches bosses or NPCs!)
+        # 8. Clear ordinary nearby monsters (30m cooldown, never touches bosses or NPCs, blocked in combat!)
         if tool == "clear_hostile_nearby":
+            ok_c, rem_c = await self._check_not_in_combat(player, 15)
+            if not ok_c:
+                return GuardedResult(False, f"Banishing ward cannot be invoked mid-battle ({rem_c}s out of combat required).")
             key = f"god:ward:{player.lower()}"
             ok, wait = await self.memory.check_cooldown(key)
             if not ok:
@@ -410,16 +462,18 @@ class GuardedActionExecutor:
             if not ok_c2:
                 return GuardedResult(False, f"Astral Recall interrupted by combat ({rem_c2}s remaining)!")
 
-            if emeralds >= 4:
-                await self.rcon.command(f"clear {player} minecraft:emerald 4")
-                cost_lbl = "4 Emeralds"
+            # Deduct AFTER 3s channel using take_item (blocks drop-during-channel exploit!), refund on failure!
+            if await self.take_item(player, "minecraft:emerald", 4):
+                paid_item, paid_qty, cost_lbl = "minecraft:emerald", 4, "4 Emeralds"
+            elif await self.take_item(player, "minecraft:gold_ingot", 8):
+                paid_item, paid_qty, cost_lbl = "minecraft:gold_ingot", 8, "8 Gold Ingots"
             else:
-                await self.rcon.command(f"clear {player} minecraft:gold_ingot 8")
-                cost_lbl = "8 Gold Ingots"
+                return GuardedResult(False, "Astral Recall cancelled — offering of 4 Emeralds or 8 Gold Ingots was no longer in thy pack.")
 
             res = await self.rcon.command(f"humanai recall {player}")
             if not res.startswith("RECALLED"):
-                return GuardedResult(False, "Could not anchor thy spirit to a respawn point.")
+                await self.rcon.command(f"give {player} {paid_item} {paid_qty}")
+                return GuardedResult(False, "Could not anchor thy spirit to a respawn point (offering refunded).")
             # Balanced Astral Exhaustion penalty
             await self.rcon.command(f"effect give {player} minecraft:hunger 25 1 true")
             await self.rcon.command(f"effect give {player} minecraft:weakness 20 0 true")
@@ -474,14 +528,12 @@ class GuardedActionExecutor:
                 ok, wait = await self.memory.check_cooldown(key)
                 if not ok:
                     return GuardedResult(False, f"Absolution rite on cooldown ({wait // 60 + 1}m remaining).")
-                em = await self._count_item(player, "minecraft:emerald")
-                ga = await self._count_item(player, "minecraft:golden_apple")
-                if em < 12 or ga < 1:
+                if not await self.take_item(player, "minecraft:emerald", 12):
                     return GuardedResult(False, "Absolution requires 12 Emeralds + 1 Golden Apple.")
-                await self.rcon.command(f"clear {player} minecraft:emerald 12")
-                await self.rcon.command(f"clear {player} minecraft:golden_apple 1")
-                await self.memory.adjust_reputation(player, 20, faction="valoria")
-                await self.memory.adjust_reputation(player, 20, faction="merchant_guild")
+                if not await self.take_item(player, "minecraft:golden_apple", 1):
+                    await self.rcon.command(f"give {player} minecraft:emerald 12")
+                    return GuardedResult(False, "Absolution requires 12 Emeralds + 1 Golden Apple.")
+                await self.memory.adjust_reputation(player, 20, faction="valoria_guild")
                 new_fav = await self.memory.adjust_divine_favor(player, max(20, -favor))
                 calmed = await self.memory.reduce_all_grudges(player, 25)
                 await self.rcon.command(f"execute at {player} run particle minecraft:totem_of_undying ~ ~1.2 ~ 0.7 0.9 0.7 0.12 35 force")
@@ -493,19 +545,16 @@ class GuardedActionExecutor:
                 ok, wait = await self.memory.check_cooldown(key)
                 if not ok:
                     return GuardedResult(False, f"Mend Spark on cooldown ({wait // 60 + 1}m remaining).")
-                ame = await self._count_item(player, "minecraft:amethyst_shard")
-                gold = await self._count_item(player, "minecraft:gold_ingot")
-                if ame < 6 and gold < 8:
+                if await self.take_item(player, "minecraft:amethyst_shard", 6):
+                    paid_m_item, paid_m_qty, c_lbl = "minecraft:amethyst_shard", 6, "6 Amethyst Shards"
+                elif await self.take_item(player, "minecraft:gold_ingot", 8):
+                    paid_m_item, paid_m_qty, c_lbl = "minecraft:gold_ingot", 8, "8 Gold Ingots"
+                else:
                     return GuardedResult(False, "Mend Spark requires 6 Amethyst Shards or 8 Gold Ingots (hold damaged gear in main hand).")
                 m_res = await self.rcon.command(f"humanai mend {player} 0.35")
                 if not m_res.startswith("MENDED"):
+                    await self.rcon.command(f"give {player} {paid_m_item} {paid_m_qty}")
                     return GuardedResult(False, "Hold a damaged weapon, tool, or armor piece in thy main hand first (no tribute taken).")
-                if ame >= 6:
-                    await self.rcon.command(f"clear {player} minecraft:amethyst_shard 6")
-                    c_lbl = "6 Amethyst Shards"
-                else:
-                    await self.rcon.command(f"clear {player} minecraft:gold_ingot 8")
-                    c_lbl = "8 Gold Ingots"
                 new_fav = await self.memory.adjust_divine_favor(player, 4)
                 await self.memory.set_cooldown(key, 2700)
                 return GuardedResult(True, f"Mend Spark restored 35% durability ({m_res.replace('MENDED ', '')}, -{c_lbl}, Favor -> {new_fav}).")
@@ -515,16 +564,12 @@ class GuardedActionExecutor:
                 ok, wait = await self.memory.check_cooldown(key)
                 if not ok:
                     return GuardedResult(False, f"Offering boon on cooldown ({wait // 60 + 1}m remaining).")
-                gold = await self._count_item(player, "minecraft:gold_ingot")
-                lapis = await self._count_item(player, "minecraft:lapis_lazuli")
-                if gold < 8 and lapis < 16:
-                    return GuardedResult(False, "This boon offering requires 8 Gold Ingots or 16 Lapis Lazuli.")
-                if lapis >= 16:
-                    await self.rcon.command(f"clear {player} minecraft:lapis_lazuli 16")
+                if await self.take_item(player, "minecraft:lapis_lazuli", 16):
                     c_lbl = "16 Lapis"
-                else:
-                    await self.rcon.command(f"clear {player} minecraft:gold_ingot 8")
+                elif await self.take_item(player, "minecraft:gold_ingot", 8):
                     c_lbl = "8 Gold"
+                else:
+                    return GuardedResult(False, "This boon offering requires 8 Gold Ingots or 16 Lapis Lazuli.")
                 if kind == "haste":
                     await self.rcon.command(f"effect give {player} minecraft:haste 240 1 true")
                     boon_lbl = "Haste II (4m)"
@@ -542,27 +587,27 @@ class GuardedActionExecutor:
             ok, wait = await self.memory.check_cooldown(key)
             if not ok:
                 return GuardedResult(False, f"Tribute altar resting ({wait // 60 + 1}m remaining).")
-            gold = await self._count_item(player, "minecraft:gold_ingot")
-            em = await self._count_item(player, "minecraft:emerald")
-            if gold < 4 and em < 4:
-                return GuardedResult(False, "A Divine Tribute requires 4 Gold Ingots or 4 Emeralds.")
-            if gold >= 4:
-                await self.rcon.command(f"clear {player} minecraft:gold_ingot 4")
+            if await self.take_item(player, "minecraft:gold_ingot", 4):
                 c_lbl = "4 Gold Ingots"
-            else:
-                await self.rcon.command(f"clear {player} minecraft:emerald 4")
+            elif await self.take_item(player, "minecraft:emerald", 4):
                 c_lbl = "4 Emeralds"
+            else:
+                return GuardedResult(False, "A Divine Tribute requires 4 Gold Ingots or 4 Emeralds.")
             new_fav = await self.memory.adjust_divine_favor(player, 8)
             await self.rcon.command(f"effect give {player} minecraft:luck 300 0 true")
             await self.rcon.command(f"execute at {player} run particle minecraft:end_rod ~ ~1.2 ~ 0.6 0.6 0.6 0.06 24 force")
             await self.memory.set_cooldown(key, 900)
             return GuardedResult(True, f"Tribute accepted (-{c_lbl}) -> +8 Divine Favor ({new_fav}) & Luck I (5m).")
 
-        # 12. Celestial Decree (voluntary Divine Trial Quest for Favor + Golden Apples!)
+        # 12. Celestial Decree (voluntary Divine Trial Quest for Favor + Golden Apples! Max 2/player/day)
         if tool == "celestial_decree":
             existing = await self.memory.get_active_quests(player, npc_id="god_aetherion")
             if existing:
                 return GuardedResult(True, f"Active Celestial Decree: {existing[0]['summary']}")
+            d_key = f"god:decree:{player.lower()}"
+            ok_d, _ = await self.memory.check_cooldown(d_key, daily_limit=2)
+            if not ok_d:
+                return GuardedResult(False, "Thou hast already received 2 Celestial Decrees today — return at tomorrow's dawn.")
             await self.memory.create_quest(
                 player=player,
                 npc_id="god_aetherion",
@@ -573,6 +618,7 @@ class GuardedActionExecutor:
                 reward_emeralds=8,
                 summary="Celestial Decree: Vanquish 1 Outlaw in fair battle (Reward: +15 Divine Favor, 2x Golden Apple, 8 Emeralds)",
             )
+            await self.memory.set_cooldown(d_key, 0)
             return GuardedResult(True, "Accepted Celestial Decree: Vanquish 1 Outlaw in fair battle (+15 Favor & 2x Golden Apple)!")
 
         log.warning("Rejected unknown God tool '%s'", tool)

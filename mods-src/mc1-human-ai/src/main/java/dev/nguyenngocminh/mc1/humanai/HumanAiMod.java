@@ -1,11 +1,15 @@
 package dev.nguyenngocminh.mc1.humanai;
 
 import net.fabricmc.api.DedicatedServerModInitializer;
+import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 
 /**
  * 100% Server-side Fabric entrypoint for MC1 Human AI (Minecraft 26.4.1 / Java 25).
@@ -22,11 +26,21 @@ public final class HumanAiMod implements DedicatedServerModInitializer {
         );
 
         ServerTickEvents.END_SERVER_TICK.register(MANAGER::tick);
+        ServerLifecycleEvents.AFTER_SAVE.register((server, flush, force) -> MANAGER.onAfterWorldSave(server));
+        ServerLifecycleEvents.SERVER_STOPPING.register(MANAGER::onServerStopping);
         ServerLivingEntityEvents.AFTER_DAMAGE.register(MANAGER::onAfterDamage);
         ServerLivingEntityEvents.ALLOW_DEATH.register(MANAGER::onAllowDeath);
         UseEntityCallback.EVENT.register(MANAGER::onUseEntity);
         UseBlockCallback.EVENT.register(MANAGER::onUseBlock);
+        PlayerBlockBreakEvents.AFTER.register(MANAGER::onBlockBroken);
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
+                MANAGER.onPlayerDisconnect(handler.getPlayer())
+        );
 
-        HumanAiManager.LOGGER.info("MC1 Human AI 4.2.0 initialized (PvP 26.4.1 + Celestial God + Master Builder + AFK/Auto-Farm & Sanctuary Bell Guard)");
+        String version = FabricLoader.getInstance()
+                .getModContainer("mc1-human-ai")
+                .map(c -> c.getMetadata().getVersion().getFriendlyString())
+                .orElse("unknown");
+        HumanAiManager.LOGGER.info("MC1 Human AI {} initialized (PvP 26.4.1 + Celestial God + Master Builder + AFK/Auto-Farm & Sanctuary Bell Guard)", version);
     }
 }

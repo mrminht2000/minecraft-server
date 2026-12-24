@@ -130,7 +130,6 @@ class _ProviderSlot:
         self.consecutive_failures: int = 0
         self.circuit_open_until: float = 0.0
         self.total_calls: int = 0
-        self.total_failures: int = 0
         self.last_latency_ms: int = 0
         self.last_error: str = ""
 
@@ -184,7 +183,6 @@ class _ProviderSlot:
         self.last_error = ""
 
     def record_failure(self, err: str) -> None:
-        self.total_failures += 1
         self.last_error = err[:120]
         self.consecutive_failures += 1
         if self.consecutive_failures >= self.fail_threshold:
@@ -373,6 +371,7 @@ class LLMBrain:
         ]
         # Track active local GPU chat requests so concurrent players overflow immediately to 9router_chat!
         self._local_chat_inflight: int = 0
+        self._chat_sem = asyncio.Semaphore(max(1, int(settings.llm_chat_concurrency)))
         chat_active = [f"{p.name}({p.model})" for p in self.chat_combo if p.configured]
         reason_active = [f"{p.name}({p.model})" for p in self.reasoning_combo if p.configured]
         log.info(
@@ -449,7 +448,9 @@ class LLMBrain:
         temperature: float,
         json_schema: dict[str, Any] | None = None,
         require_json: bool = False,
+        budget: float | None = None,
     ) -> tuple[str | None, str]:
+        deadline = (time.monotonic() + budget) if budget is not None else None
         now = time.time()
         ordered_combo = list(combo)
         # Parallel Chat Overflow: if local GPU `qwen4` is currently busy handling another player's
@@ -462,14 +463,20 @@ class LLMBrain:
                 ordered_combo = others + local_slots
                 log.info("Local GPU busy (inflight=%d) -> overflowing concurrent chat to [%s]", self._local_chat_inflight, others[0].name)
 
-        for slot in ordered_combo:
-            if not slot.is_available(now):
-                continue
+        avail_slots = [s for s in ordered_combo if s.is_available(now)]
+        for idx, slot in enumerate(avail_slots):
             is_local_chat = (combo is self.chat_combo and slot.name == "qwen4")
+            slot_timeout: float | None = None
+            if deadline is not None:
+                rem = deadline - time.monotonic()
+                if rem < 0.5:
+                    break
+                has_backup = idx < (len(avail_slots) - 1)
+                slot_timeout = min(2.4, rem) if has_backup else rem
             if is_local_chat:
                 self._local_chat_inflight += 1
             try:
-                raw = await slot.complete_raw(
+                coro = slot.complete_raw(
                     system_prompt,
                     history,
                     user_context,
@@ -477,11 +484,22 @@ class LLMBrain:
                     temperature=temperature,
                     json_schema=json_schema,
                 )
+                raw = await (asyncio.wait_for(coro, timeout=slot_timeout) if slot_timeout is not None else coro)
                 if require_json and self._extract_json_object(raw) is None:
                     log.warning("LLM [%s] returned non-JSON for reasoning -> failing over to next slot.", slot.name)
                     slot.record_failure("non-JSON response")
                     continue
                 return raw, slot.name
+            except asyncio.TimeoutError:
+                if slot_timeout is None or slot_timeout >= 2.0:
+                    slot.record_failure(f"slot timeout ({slot_timeout:.1f}s)" if slot_timeout else "slot timeout")
+                else:
+                    log.debug(
+                        "LLM slot [%s] timed out under short remaining budget (%.2fs) — not penalizing circuit breaker.",
+                        slot.name,
+                        slot_timeout,
+                    )
+                continue
             except Exception as exc:  # noqa: BLE001
                 err_text = str(exc)
                 if "cooldown" not in err_text.lower():
@@ -505,9 +523,12 @@ class LLMBrain:
         """
         raw: str | None = None
         provider = "offline"
-        try:
-            raw, provider = await asyncio.wait_for(
-                self._route_combo(
+        t_start = time.monotonic()
+
+        async def _guarded_chat() -> tuple[str | None, str]:
+            async with self._chat_sem:
+                rem_budget = max(0.1, 4.0 - (time.monotonic() - t_start))
+                return await self._route_combo(
                     self.chat_combo,
                     system_prompt,
                     history,
@@ -515,9 +536,11 @@ class LLMBrain:
                     max_tokens=self.settings.mllm_max_tokens,
                     temperature=self.settings.mllm_temperature,
                     json_schema=NPC_RESPONSE_JSON_SCHEMA,
-                ),
-                timeout=4.2,
-            )
+                    budget=rem_budget,
+                )
+
+        try:
+            raw, provider = await asyncio.wait_for(_guarded_chat(), timeout=4.2)
         except asyncio.TimeoutError:
             log.warning("Chat LLM exceeded 4.2s real-time latency budget -> using instant scripted fallback.")
             raw, provider = None, "timeout_fallback"
@@ -631,6 +654,36 @@ class LLMBrain:
             )
 
         cleaned = THINK_BLOCK_RE.sub("", raw).strip()
+        # Strip optional markdown code fences before checking for truncated JSON
+        if cleaned.startswith("```"):
+            cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned, flags=re.IGNORECASE).rstrip("`").strip()
+        if cleaned.startswith("{"):
+            # Never leak raw or truncated JSON as NPC speech! Salvage closed "speech": "..." if present.
+            m_sp = re.search(r'"speech"\s*:\s*"((?:[^"\\]|\\.)*)"', cleaned)
+            if m_sp:
+                try:
+                    salvaged = json.loads(f'"{m_sp.group(1)}"').strip()
+                except Exception:  # noqa: BLE001
+                    salvaged = ""
+                if salvaged:
+                    return NpcDecision(
+                        speech=cls._trim_speech(salvaged, 165),
+                        emotion="neutral",
+                        tool="none",
+                        args={},
+                        reputation_delta=0,
+                        memory_note="",
+                        provider=provider,
+                    )
+            return NpcDecision(
+                speech=fallback_speech,
+                emotion="neutral",
+                tool="none",
+                args={},
+                reputation_delta=0,
+                memory_note="",
+                provider=provider,
+            )
         plain = " ".join(cleaned.splitlines()).strip()
         return NpcDecision(
             speech=(cls._trim_speech(plain, 160) if plain else fallback_speech),

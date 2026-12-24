@@ -12,7 +12,6 @@ Features:
 
 from __future__ import annotations
 
-import json
 import logging
 import random
 import re
@@ -228,7 +227,7 @@ async def run_tactical_combat_tick(
     hp = await get_entity_health(rcon, target)
     if hp is None:
         return
-    max_hp = float(cfg.get("max_health", 30))
+    max_hp = float(state.get("max_health") or cfg.get("max_health", 30))
     hp_pct = hp / max(1.0, max_hp)
     last_ability = float(state.get("last_ability_at", 0.0))
 
@@ -468,6 +467,8 @@ async def trigger_merchant_retaliation(
     role_tag = f"mc1_role_{npc_id}"
     role_sel = f"@e[tag={role_tag},limit=1]"
 
+    npc_dim = str(cfg.get("dimension", "minecraft:overworld"))
+
     if npc_id == "orin":
         # Orin Ironforge unleashes forged fury + 2 Forge Champions
         await rcon.npc_say(
@@ -485,7 +486,7 @@ async def trigger_merchant_retaliation(
         g_name = snbt_text("Ironforge Enforcer", "gray", bold=True)
         for dx in (-2, 2):
             await rcon.command(
-                f'summon minecraft:vindicator {x + dx:.1f} {y + 0.5:.1f} {z:.1f} '
+                f'execute in {npc_dim} run summon minecraft:vindicator {x + dx:.1f} {y + 0.5:.1f} {z:.1f} '
                 f'{{CustomName:{g_name},CustomNameVisible:1b,Tags:["mc1_guard"]}}'
             )
         await rcon.command('item replace entity @e[tag=mc1_guard] armor.chest with minecraft:iron_chestplate')
@@ -513,7 +514,7 @@ async def trigger_merchant_retaliation(
         await rcon.command(f"effect give {attacker} minecraft:poison 6 0 false")
         g_name = snbt_text("Starweaver Sentinel", "light_purple", bold=True)
         await rcon.command(
-            f'summon minecraft:evoker {x + 2:.1f} {y + 0.5:.1f} {z:.1f} '
+            f'execute in {npc_dim} run summon minecraft:evoker {x + 2:.1f} {y + 0.5:.1f} {z:.1f} '
             f'{{CustomName:{g_name},CustomNameVisible:1b,Tags:["mc1_guard"]}}'
         )
 
@@ -535,17 +536,47 @@ async def trigger_merchant_retaliation(
         g_name = snbt_text("Ember Syndicate Brute", "dark_purple", bold=True)
         for dx in (-2, 2):
             await rcon.command(
-                f'execute in minecraft:the_nether run summon minecraft:piglin_brute {x + dx:.1f} {y + 0.5:.1f} {z:.1f} '
+                f'execute in {npc_dim} run summon minecraft:piglin_brute {x + dx:.1f} {y + 0.5:.1f} {z:.1f} '
                 f'{{CustomName:{g_name},CustomNameVisible:1b,IsImmuneToZombification:1b,Tags:["mc1_guard"]}}'
             )
         await rcon.command('effect give @e[tag=mc1_guard] minecraft:fire_resistance infinite 0 true')
 
+    elif npc_id == "xylar":
+        # Xylar the Void Cartographer summons End Void Sentinels in Xylar's actual dimension (minecraft:the_end)!
+        await rcon.npc_say(
+            attacker,
+            cfg["display_name"],
+            cfg["title"],
+            cfg["chat_color"],
+            f"You shatter the silence of the Void, {attacker}! Rift Sentinels, cast this trespasser back!",
+            cfg["icon"],
+            to_player=attacker,
+            origin=role_sel,
+            radius=32,
+            bubble_host=role_tag,
+        )
+        await rcon.command(f"effect give {attacker} minecraft:levitation 2 0 false")
+        g_name = snbt_text("Void Rift Sentinel", "dark_purple", bold=True)
+        for dx in (-2, 2):
+            await rcon.command(
+                f'execute in {npc_dim} run summon minecraft:vindicator {x + dx:.1f} {y + 0.5:.1f} {z:.1f} '
+                f'{{CustomName:{g_name},CustomNameVisible:1b,Tags:["mc1_guard"]}}'
+            )
+        await rcon.command('item replace entity @e[tag=mc1_guard] armor.chest with minecraft:iron_chestplate')
+
     else:
-        # Barnaby & Aldric summon Valoria Guild Guards
-        line = (
-            f"Guards! Cutthroat! {attacker} dares rob Barnaby?! Teach this brigand a lesson!"
-            if npc_id == "barnaby"
-            else f"Barbarian {attacker}! To strike a Royal Chronicler is treason — Valoria Wardens, defend the archives!"
+        retaliation_lines = {
+            "barnaby": f"Guards! Cutthroat! {attacker} dares rob Barnaby?! Teach this brigand a lesson!",
+            "aldric": f"Barbarian {attacker}! To strike a Royal Chronicler is treason — Valoria Wardens, defend the archives!",
+            "cedric": f"My blueprints! {attacker} dares vandalize the Guild Hall — Masons' Guard, arrest this ruffian!",
+            "eldrin": f"Insolent fool {attacker}! Arcane Wardens, purge this oathbreaker from my sanctum!",
+            "thorne": f"Bad mistake drawing steel on the Mercenary Commander, {attacker} — Guild Enforcers, move in!",
+            "freya": f"How cruel, {attacker}! Hearth Wardens, chase this bully away from my orchard!",
+            "valen": f"Dishonorable coward {attacker}! You strike an unarmed Trial Herald — Arena Wardens, answer this stain!",
+        }
+        line = retaliation_lines.get(
+            npc_id,
+            f"Guards! {attacker} struck a Guild envoy of Valoria — defend the peace!",
         )
         await rcon.npc_say(
             attacker,
@@ -562,7 +593,7 @@ async def trigger_merchant_retaliation(
         g_name = snbt_text("Valoria Guild Guard", "gold", bold=True)
         for dx in (-2, 2):
             await rcon.command(
-                f'summon minecraft:vindicator {x + dx:.1f} {y + 0.5:.1f} {z:.1f} '
+                f'execute in {npc_dim} run summon minecraft:vindicator {x + dx:.1f} {y + 0.5:.1f} {z:.1f} '
                 f'{{CustomName:{g_name},CustomNameVisible:1b,Tags:["mc1_guard"]}}'
             )
         await rcon.command('item replace entity @e[tag=mc1_guard] armor.head with minecraft:iron_helmet')

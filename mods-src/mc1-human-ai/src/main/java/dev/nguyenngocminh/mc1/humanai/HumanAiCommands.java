@@ -211,6 +211,31 @@ public final class HumanAiCommands {
                                         })
                                 )
                         )
+                        .then(Commands.literal("cleanse")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .executes(ctx -> {
+                                            String target = StringArgument.getString(ctx, "player");
+                                            String res = manager.cleanseMainhandCurses(ctx.getSource().getServer(), target);
+                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                            return res.startsWith("CLEANSED") ? 1 : 0;
+                                        })
+                                )
+                        )
+                        .then(Commands.literal("snapshot")
+                                .executes(ctx -> {
+                                    String res = manager.buildSnapshot(ctx.getSource().getServer(), 1);
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return 1;
+                                })
+                                .then(Commands.argument("page", IntegerArgument.integer(1, 50))
+                                        .executes(ctx -> {
+                                            int page = IntegerArgument.getInteger(ctx, "page");
+                                            String res = manager.buildSnapshot(ctx.getSource().getServer(), page);
+                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                            return 1;
+                                        })
+                                )
+                        )
                         .then(Commands.literal("trackbubble")
                                 .then(Commands.argument("host", StringArgument.word())
                                         .then(Commands.argument("bubbleTag", StringArgument.word())
@@ -570,10 +595,24 @@ public final class HumanAiCommands {
                                 .then(Commands.literal("delete")
                                         .then(Commands.argument("name", StringArgument.word())
                                                 .executes(ctx -> {
-                                                    String res = manager.getBuilderManager().deleteSavedBlueprint(StringArgument.getString(ctx, "name"));
+                                                    ServerPlayer caller = ctx.getSource().getPlayer();
+                                                    String requester = (caller != null) ? caller.getScoreboardName() : null;
+                                                    String res = manager.getBuilderManager().deleteSavedBlueprint(
+                                                            StringArgument.getString(ctx, "name"), requester
+                                                    );
                                                     ctx.getSource().sendSuccess(() -> Component.literal(res), false);
                                                     return res.startsWith("ERR") ? 0 : 1;
                                                 })
+                                                .then(Commands.argument("requester", StringArgument.word())
+                                                        .executes(ctx -> {
+                                                            String res = manager.getBuilderManager().deleteSavedBlueprint(
+                                                                    StringArgument.getString(ctx, "name"),
+                                                                    StringArgument.getString(ctx, "requester")
+                                                            );
+                                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                            return res.startsWith("ERR") ? 0 : 1;
+                                                        })
+                                                )
                                         )
                                 )
                                 .then(Commands.literal("estimate")

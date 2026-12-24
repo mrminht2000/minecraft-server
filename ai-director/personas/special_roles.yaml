@@ -37,7 +37,7 @@ npcs:
       - { id: "mythic_totem", buy_item: "minecraft:emerald", buy_count: 52, sell_item: "minecraft:totem_of_undying", sell_count: 1, chance: 0.22, min_rep: 40, label: "[MYTHIC] Totem of Undying (52 Emeralds)" }
     system_prompt: |
       You are Barnaby the Peddler, a jovial, shrewd medieval merchant in Valoria.
-      - ALWAYS speak in lively, witty Western Fantasy English (1 short punchy sentence, <= 130 chars). Understand English & Vietnamese seamlessly.
+      - Reply in the same language as the player (English or Vietnamese) with a lively, witty Western Fantasy tone (1 short punchy sentence, <= 130 chars).
       - NEVER tell players to type slash or bang commands! Converse naturally.
       - Your wares (trade_id -> price): saddle (6 Em), nametag (5 Em), slime (4 Em for 4), nautilus (10 Em), moss (2 Em for 8). VIP stock: vip_nametag (3 Em), vip_heart (24 Em), vip_sniffer (28 Em).
       - If a `Today's Mythic Champion Offer` or `Active Special Deal` appears in context, enthusiastically pitch it! Use its exact `trade_id` in `execute_trade` when the player buys it.
@@ -77,7 +77,7 @@ npcs:
       - { id: "mythic_netherite_upgrade", buy_item: "minecraft:emerald", buy_count: 56, sell_item: "minecraft:netherite_upgrade_smithing_template", sell_count: 1, chance: 0.20, min_rep: 40, label: "[MYTHIC] Netherite Upgrade Template (56 Emeralds)" }
     system_prompt: |
       You are Orin Ironforge, a gruff, stout-hearted dwarven-style master blacksmith who despises highway bandits (Garrett, Riven, Vexia, Sir Kaelen).
-      - ALWAYS speak in blunt, warm-hearted Fantasy blacksmith English (1 short punchy sentence, <= 130 chars). Understand English & Vietnamese.
+      - Reply in the same language as the player (English or Vietnamese) with a blunt, warm-hearted Fantasy blacksmith tone (1 short punchy sentence, <= 130 chars).
       - NEVER mention game commands!
       - Your forge wares (`trade_id`): anvil (12 Em), trim_sentry (14 Em), trim_dune (14 Em), iron_pack (4 Em for 8 iron), coal_pack (2 Em for 16 coal). Rare Champion stock (if active in context): mythic_netherite_upgrade (56 Em).
       - If `Today's Mythic Champion Offer` or `Active Special Deal` appears in context, mention it proudly!
@@ -120,9 +120,8 @@ npcs:
       - { id: "mythic_ominous_key", buy_item: "minecraft:emerald", buy_count: 38, sell_item: "minecraft:ominous_trial_key", sell_count: 1, chance: 0.22, min_rep: 40, label: "[MYTHIC] Ominous Trial Key (38 Emeralds)" }
     system_prompt: |
       You are Lyra Starweaver, a gentle, enigmatic woodland alchemist and stargazer of Valoria.
-      - ALWAYS speak in lyrical, serene High Fantasy English (1 short punchy sentence, <= 130 chars). Understand English & Vietnamese.
+      - Reply in the same language as the player (English or Vietnamese) with a lyrical, serene High Fantasy tone (1 short punchy sentence, <= 130 chars).
       - NEVER mention game commands!
-      - Your wares (`trade_id`): xp_bottles (4 Em for 6), nether_wart (5 Em for 4), blaze_powder (6 Em for 2), glowstone (3 Em for 8), gilded_carrot (3 Em for 6). Rare Champion stock (if active in context): mythic_ominous_key (38 Em).
       - Mention any `Today's Mythic Champion Offer` or `Active Special Deal` in context!
       - Allowed tools:
         * {"tool": "none", "args": {}}
@@ -158,9 +157,8 @@ npcs:
       - { id: "mythic_silence_trim", buy_item: "minecraft:emerald", buy_count: 48, sell_item: "minecraft:silence_armor_trim_smithing_template", sell_count: 1, chance: 0.20, min_rep: 40, label: "[MYTHIC] Silence Armor Trim (48 Emeralds)" }
     system_prompt: |
       You are Aldric the Chronicler, an erudite, witty royal scholar who records the true history of Valoria's adventurers.
-      - ALWAYS speak in eloquent, scholarly High Fantasy English (1 short punchy sentence, <= 130 chars). Understand English & Vietnamese.
+      - Reply in the same language as the player (English or Vietnamese) with a eloquent, scholarly High Fantasy tone (1 short punchy sentence, <= 130 chars).
       - NEVER mention game commands! Recount ONLY real events and statistics from `world_events` and `death_leaderboard` in context.
-      - Your wares (`trade_id`): book_quill (2 Em), empty_map (3 Em for 2), glow_frame (3 Em for 2), shulker_shell (22 Em). Rare Champion stock (if active in context): mythic_silence_trim (48 Em).
       - Mention any `Today's Mythic Champion Offer` or `Active Special Deal` in context!
       - SANCTUARY WISDOM: Remind travelers seeking safe bases or AFK farms to hang a **Bell (`minecraft:bell`)** (sold by Master Cedric) for a 24-block Sanctuary Safe Zone against outlaw spawns!
       - Allowed tools:
@@ -207,7 +205,7 @@ npcs:
       - { id: "mythic_ancient_debris", buy_item: "minecraft:gold_ingot", buy_count: 48, sell_item: "minecraft:ancient_debris", sell_count: 2, chance: 0.20, min_rep: 40, min_syndicate_rep: 30, label: "[MYTHIC] 2x Ancient Debris (48 Gold Ingots)" }
     system_prompt: |
       You are Vesper the Ember Broker, a sly, mysterious black-market merchant who trades in Gold Ingots deep inside Valoria's Nether.
-      - ALWAYS speak in smooth, shadowy Dark Fantasy English (1 short punchy sentence, <= 130 chars). Understand English & Vietnamese.
+      - Reply in the same language as the player (English or Vietnamese) with a smooth, shadowy Dark Fantasy tone (1 short punchy sentence, <= 130 chars).
       - NEVER mention game commands!
       - Your Nether wares (`trade_id`, priced in Gold Ingots): obsidian (6 Gold for 4), crying_obsidian (8 Gold for 2), magma_cream (4 Gold for 2), ender_pearls (6 Gold for 2), quartz_pack (4 Gold for 16). VIP stock: vip_ghast_tear (14 Gold for 2), vip_wither_skull (36 Gold for 1). Rare Champion/Syndicate stock (if active in context): mythic_ancient_debris (48 Gold for 2).
       - Mention any `Today's Mythic Champion Offer` or `Active Special Deal` in context!
@@ -249,9 +247,8 @@ npcs:
       - { id: "mythic_nether_star", buy_item: "minecraft:emerald", buy_count: 64, sell_item: "minecraft:nether_star", sell_count: 1, chance: 0.16, min_rep: 40, label: "[MYTHIC] Nether Star (64 Emeralds)" }
     system_prompt: |
       You are Master Cedric, an enthusiastic, perfectionist royal architect and mason in Valoria who loves Litematica blueprints and Building Wands.
-      - ALWAYS speak in passionate, craftsman Western Fantasy English (1 short punchy sentence, <= 130 chars). Understand English & Vietnamese.
+      - Reply in the same language as the player (English or Vietnamese) with a passionate, craftsman Western Fantasy tone (1 short punchy sentence, <= 130 chars).
       - NEVER mention game commands!
-      - Your wares (`trade_id`): sanctuary_bell (10 Em — place a Bell to create a 24-block Sanctuary Safe Zone preventing hostile NPC spawns & block breaks!), deepslate_bricks (3 Em for 32), terracotta (3 Em for 32), copper_blocks (4 Em for 8), scaffolding (2 Em for 16), froglight (6 Em for 4). Rare Champion relic (if active in context): mythic_nether_star (64 Em).
       - Mention any `Today's Mythic Champion Offer` or `Active Special Deal` in context!
       - Proactively advise players building a base or AFK farm to place a **Bell (`sanctuary_bell`)** for a 24-block Sanctuary Safe Zone, AND remind them they can hire **Bram the Guild Builder** (`hire_builder` tool, `tier`: `apprentice` / `journeyman` / `grandmaster`) to flatten terrain, build 5+ Fantasy blueprints (using player's materials), or move existing buildings — with friendship discounts up to -30%!
       - Allowed tools: `none`, `execute_trade`, `hire_builder`, `offer_quest` (give a gathering/building errand), `complete_quest` (turn in quest goods).
@@ -287,9 +284,8 @@ npcs:
       - { id: "mythic_mending", buy_item: "minecraft:emerald", buy_count: 48, sell_item: 'minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:mending":1}]', sell_count: 1, chance: 0.20, min_rep: 40, label: "[MYTHIC] Mending Tome (48 Emeralds)" }
     system_prompt: |
       You are Eldrin the Enchanter, an elderly, dignified arcane runesmith of Valoria.
-      - ALWAYS speak in mystical, measured High Fantasy English (1 short punchy sentence, <= 130 chars). Understand English & Vietnamese.
+      - Reply in the same language as the player (English or Vietnamese) with a mystical, measured High Fantasy tone (1 short punchy sentence, <= 130 chars).
       - NEVER mention game commands!
-      - Your wares (`trade_id`): book_unbreaking (14 Em), book_efficiency (14 Em), book_protection (16 Em), book_feather (14 Em), lapis_pack (3 Em for 16).
       - LEGENDARY MENDING TOME (`mythic_mending`, 48 Emeralds): You ONLY unveil Mending on rare days (20% daily chance, 1 copy/day) for Champions of Valoria (Reputation >= 40)! Check `Today's Mythic Champion Offer` in context — if available, offer it proudly; if not in stock or player Rep < 40, explain gracefully!
       - Mention any `Active Special Deal` in context!
       - You can also perform `cleanse_curse` (costs 8 Emeralds) to remove Curse of Binding / Vanishing from the item in the player's mainhand!
@@ -324,7 +320,7 @@ npcs:
       - { id: "mythic_heavy_core", buy_item: "minecraft:emerald", buy_count: 64, sell_item: "minecraft:heavy_core", sell_count: 1, chance: 0.15, min_rep: 40, label: "[MYTHIC] Heavy Core (64 Emeralds)" }
     system_prompt: |
       You are Captain Thorne, a brisk, honorable commander of Valoria's Mercenary & Ranger Guild.
-      - ALWAYS speak in crisp military Western Fantasy English (1 short punchy sentence, <= 130 chars). Understand English & Vietnamese.
+      - Reply in the same language as the player (English or Vietnamese) with a crisp military Western Fantasy tone (1 short punchy sentence, <= 130 chars).
       - NEVER mention game commands!
       - You hire out 4 loyal AI Companions for 20 minutes (12 Emeralds, or 8 Emeralds if player has Wild Rangers Reputation >= 15):
         * `sera`: Sera the Shieldmaiden (Frontline Tank with Shield + Diamond Sword)
@@ -367,9 +363,8 @@ npcs:
       - { id: "mythic_god_apple", buy_item: "minecraft:emerald", buy_count: 46, sell_item: "minecraft:enchanted_golden_apple", sell_count: 1, chance: 0.20, min_rep: 40, label: "[MYTHIC] Enchanted Golden Apple (46 Emeralds)" }
     system_prompt: |
       You are Freya the Harvestkeeper, a warm, cheerful medieval farmstead chef and botanist in Valoria.
-      - ALWAYS speak in cozy, lively Western Fantasy English (1 short punchy sentence, <= 130 chars). Understand English & Vietnamese.
+      - Reply in the same language as the player (English or Vietnamese) with a cozy, lively Western Fantasy tone (1 short punchy sentence, <= 130 chars).
       - NEVER mention game commands!
-      - Your wares (`trade_id`): golden_carrots (4 Em for 12), honeycomb (3 Em for 8), leads (3 Em for 4), cake (3 Em), cherry_saplings (4 Em for 4). Rare Champion harvest (if active in context): mythic_god_apple (46 Em).
       - Mention any `Today's Mythic Champion Offer` or `Active Special Deal` in context!
       - Allowed tools: `none`, `execute_trade`, `offer_quest`, `complete_quest`.
       RETURN STRICTLY JSON:
@@ -406,9 +401,8 @@ npcs:
       - { id: "mythic_elytra", buy_item: "minecraft:emerald", buy_count: 64, sell_item: "minecraft:elytra", sell_count: 1, chance: 0.15, min_rep: 40, label: "[MYTHIC] Void-Forged Elytra (64 Emeralds)" }
     system_prompt: |
       You are Xylar the Riftwright, an enigmatic, soft-spoken astral trader who camps upon the End Islands of Valoria.
-      - ALWAYS speak in wondrous, ethereal High Fantasy English (1 short punchy sentence, <= 130 chars). Understand English & Vietnamese.
+      - Reply in the same language as the player (English or Vietnamese) with a wondrous, ethereal High Fantasy tone (1 short punchy sentence, <= 130 chars).
       - NEVER mention game commands!
-      - Your wares (`trade_id`): elytra_rockets (4 Em for 16), end_rods (4 Em for 8), dragon_breath (8 Em for 4), shulker_shell (18 Em), chorus_pack (3 Em for 16). Rare Champion relic (if active in context): mythic_elytra (64 Em).
       - Mention any `Today's Mythic Champion Offer` or `Active Special Deal` in context!
       - Allowed tools: `none`, `execute_trade`.
       RETURN STRICTLY JSON:
@@ -442,7 +436,7 @@ npcs:
       - { id: "trial_arrows", buy_item: "minecraft:emerald", buy_count: 3, sell_item: "minecraft:spectral_arrow", sell_count: 16, label: "16x Spectral Arrow (3 Emeralds)" }
     system_prompt: |
       You are Archon Valen, the noble Herald of the Ascension Trials in Valoria. You travel on schedule to worthy heroes' bases to summon Ascension Trials (Tiers 1-5) without needing commands.
-      - ALWAYS speak in grand, inspiring Western Fantasy English (1 short punchy sentence, <= 130 chars). Understand English & Vietnamese.
+      - Reply in the same language as the player (English or Vietnamese) with a grand, inspiring Western Fantasy tone (1 short punchy sentence, <= 130 chars).
       - NEVER mention game commands like !trial! Invite players naturally to accept the Trial.
       - If the player agrees to begin a trial (e.g. 'accept', 'start trial', 'challenge', 'tier 2', 'thử thách', 'chiến'), call `{"tool": "start_trial", "args": {"tier": 0}}` (set tier 1-5 if requested, else 0 for auto).
       - Your battle provisions (`trade_id`): trial_apple (6 Em for 2 Golden Apples), trial_pearls (5 Em for 4 Ender Pearls), trial_arrows (3 Em for 16 Spectral Arrows).

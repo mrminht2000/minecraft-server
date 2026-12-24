@@ -87,6 +87,7 @@ class Settings:
     )
     llm_failover_timeout_sec: float = _env_float("LLM_FAILOVER_TIMEOUT_SEC", 28.0)
     llm_reasoning_timeout_sec: float = _env_float("LLM_REASONING_TIMEOUT_SEC", 55.0)
+    llm_chat_concurrency: int = _env_int("LLM_CHAT_CONCURRENCY", 4)
 
     # [Local GPU] Qwen4 via mllm-gateway (fast no-think alias + deep thinking reasoning model)
     mllm_base_url: str = os.environ.get("MLLM_BASE_URL", "http://mllm-gateway:8090/v1")
@@ -101,8 +102,8 @@ class Settings:
     mllm_response_format: str = os.environ.get(
         "MLLM_RESPONSE_FORMAT", "json_schema"
     ).strip().lower()
-    mllm_timeout_sec: float = _env_float("MLLM_TIMEOUT_SEC", 35.0)
-    mllm_circuit_fail_threshold: int = _env_int("MLLM_CIRCUIT_FAIL_THRESHOLD", 2)
+    mllm_timeout_sec: float = _env_float("MLLM_TIMEOUT_SEC", 15.0)
+    mllm_circuit_fail_threshold: int = _env_int("MLLM_CIRCUIT_FAIL_THRESHOLD", 1)
     mllm_circuit_open_sec: int = _env_int("MLLM_CIRCUIT_OPEN_SEC", 90)
     mllm_max_tokens: int = _env_int("MLLM_MAX_TOKENS", 220)
     mllm_temperature: float = _env_float("MLLM_TEMPERATURE", 0.72)
@@ -139,12 +140,11 @@ class Settings:
     db_path: Path = Path(os.environ.get("AI_DB_PATH", "/data/ai-director/memory.db"))
     personas_dir: Path = Path(os.environ.get("AI_PERSONAS_DIR", "/app/personas"))
 
-    # Gameplay pacing & resource caps (tuned for ~4 players on 4 vCPU)
-    director_tick_sec: float = _env_float("AI_DIRECTOR_TICK_SEC", 10.0)
+    # Gameplay pacing & resource caps
     chat_cooldown_sec: int = _env_int("AI_CHAT_COOLDOWN_SEC", 4)
     god_idle_timeout_sec: int = _env_int("AI_GOD_IDLE_TIMEOUT_SEC", 120)
-    roaming_max_active: int = _env_int("AI_ROAMING_MAX_ACTIVE", 3)
-    roaming_spawn_interval_sec: int = _env_int("AI_ROAMING_SPAWN_INTERVAL_SEC", 900)
+    roaming_max_active: int = _env_int("AI_ROAMING_MAX_ACTIVE", 2)
+    roaming_spawn_interval_sec: int = _env_int("AI_ROAMING_SPAWN_INTERVAL_SEC", 1200)
     roaming_despawn_idle_sec: int = _env_int("AI_ROAMING_DESPAWN_IDLE_SEC", 1200)
     roaming_min_dist: int = _env_int("AI_ROAMING_MIN_DIST", 45)
     roaming_max_dist: int = _env_int("AI_ROAMING_MAX_DIST", 80)
@@ -156,6 +156,8 @@ class Settings:
     special_min_dist: int = _env_int("AI_SPECIAL_MIN_DIST", 22)
     special_max_dist: int = _env_int("AI_SPECIAL_MAX_DIST", 42)
     nearby_chat_radius: float = _env_float("AI_NEARBY_CHAT_RADIUS", 18.0)
+    trial_cooldown_sec: int = _env_int("AI_TRIAL_COOLDOWN_SEC", 86400)
+    bram_move_enabled: bool = _env_bool("BRAM_MOVE_ENABLED", False)
 
 
 def load_settings() -> Settings:

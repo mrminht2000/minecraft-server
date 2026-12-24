@@ -5,9 +5,11 @@ import carpet.helpers.EntityPlayerActionPack;
 import carpet.patches.EntityPlayerMPFake;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -23,6 +25,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.SwingAnimation;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -53,16 +57,24 @@ import java.util.concurrent.CopyOnWriteArrayList;
  */
 public final class HumanAiManager {
 
+    private static final boolean COMPANION_PVP_ENABLED = "true".equalsIgnoreCase(System.getenv("MC1_COMPANION_PVP"));
+
+    public static boolean isCompanionPvpEnabled() {
+        return COMPANION_PVP_ENABLED;
+    }
+
     public static final Logger LOGGER = LoggerFactory.getLogger("mc1-human-ai");
 
     private static final class TrackedBubble {
         final String hostKey;
         final String bubbleTag;
+        UUID hostUuid;
         UUID bubbleUuid;
         int remainingTicks;
 
-        TrackedBubble(String hostKey, String bubbleTag, UUID bubbleUuid, int remainingTicks) {
+        TrackedBubble(String hostKey, UUID hostUuid, String bubbleTag, UUID bubbleUuid, int remainingTicks) {
             this.hostKey = hostKey;
+            this.hostUuid = hostUuid;
             this.bubbleTag = bubbleTag;
             this.bubbleUuid = bubbleUuid;
             this.remainingTicks = remainingTicks;
@@ -177,6 +189,7 @@ public final class HumanAiManager {
     private final Map<UUID, Long> playerLastCombatTick = new ConcurrentHashMap<>();
     private final Set<String> secondWindArmed = ConcurrentHashMap.newKeySet();
     private final Map<String, String> merchantBindings = new ConcurrentHashMap<>();
+    private final Map<String, UUID> merchantVillagerUuids = new ConcurrentHashMap<>();
     private final Map<String, UUID> merchantMobThreats = new ConcurrentHashMap<>();
     private final Map<String, Long> merchantLastPlayerHitTick = new ConcurrentHashMap<>();
     private final Map<String, Long> merchantLastAssaultEmitTick = new ConcurrentHashMap<>();
@@ -187,12 +200,131 @@ public final class HumanAiManager {
     private final BuilderJobManager builderManager = new BuilderJobManager();
     private long serverTick = 0L;
 
+    public String cleanseMainhandCurses(MinecraftServer server, String playerName) {
+        ServerPlayer sp = findOnlinePlayer(server, playerName);
+        if (sp == null || sp.isRemoved()) return "ERR offline";
+        ItemStack held = sp.getMainHandItem();
+        if (held.isEmpty()) return "ERR empty_hand";
+        int[] removed = {0};
+        EnchantmentHelper.updateEnchantments(held, mutable -> {
+            mutable.removeIf(holder -> {
+                boolean isCurse = holder.is(Enchantments.BINDING_CURSE) || holder.is(Enchantments.VANISHING_CURSE);
+                if (isCurse) removed[0]++;
+                return isCurse;
+            });
+        });
+        if (removed[0] == 0) {
+            return "ERR no_curse";
+        }
+        sp.level().sendParticles(ParticleTypes.ENCHANT, sp.getX(), sp.getY() + 1.2, sp.getZ(), 24, 0.4, 0.5, 0.4, 0.15);
+        LOGGER.info("[MC1-HUMAN-AI] CLEANSED {} removed={}", sp.getScoreboardName(), removed[0]);
+        return "CLEANSED " + removed[0];
+    }
+
+    public void onPlayerDisconnect(ServerPlayer player) {
+        if (player == null) return;
+        UUID uid = player.getUUID();
+        playerActivities.remove(uid);
+        // Keep playerLastCombatTick for 60s after disconnect so combat-logging cannot bypass Recall cooldown!
+    }
+
+    public String buildSnapshot(MinecraftServer server, int requestedPage) {
+        if (server == null) return "SNAPSHOT page=1/1";
+        List<String> entries = new ArrayList<>();
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            if (p.isRemoved()) continue;
+            String dim = p.level().dimension().identifier().toString();
+            String name = p.getScoreboardName();
+            if (isFakeOrManagedPlayer(p)) {
+                entries.add(String.format(
+                        Locale.ROOT,
+                        "B:%s,%.1f,%.1f,%.1f,%s",
+                        name, p.getX(), p.getY(), p.getZ(), dim
+                ));
+            } else {
+                PlayerActivity act = playerActivities.computeIfAbsent(
+                        p.getUUID(),
+                        u -> new PlayerActivity(p.position(), p.getYRot(), p.getXRot(), serverTick)
+                );
+                long idleSec = Math.max(0L, (serverTick - Math.max(act.lastMoveTick, act.lastChatTick)) / 20L);
+                long statSec = Math.max(0L, (serverTick - Math.max(act.anchorSinceTick, act.lastChatTick)) / 20L);
+                boolean inCombat = isInCombatTicks(p.getUUID(), 400L);
+                String state;
+                if (act.manualAfk) {
+                    state = "MANUAL_AFK";
+                } else if (!inCombat && idleSec >= 180L) {
+                    state = "AFK";
+                } else if (!inCombat && statSec >= 240L) {
+                    state = "AUTO_FARM";
+                } else {
+                    state = "ACTIVE";
+                }
+                int bellFlag = act.inSanctuary ? 1 : 0;
+                entries.add(String.format(
+                        Locale.ROOT,
+                        "P:%s,%.1f,%.1f,%.1f,%s,%s,%d",
+                        name, p.getX(), p.getY(), p.getZ(), dim, state, bellFlag
+                ));
+            }
+        }
+
+        // Paginate strictly under 3,600 chars (< 4,000 limit)
+        final int maxPageChars = 3500;
+        List<String> pages = new ArrayList<>();
+        StringBuilder cur = new StringBuilder();
+        for (String ent : entries) {
+            if (cur.length() > 0 && cur.length() + ent.length() + 3 > maxPageChars) {
+                pages.add(cur.toString());
+                cur = new StringBuilder();
+            }
+            if (cur.length() > 0) cur.append(" | ");
+            cur.append(ent);
+        }
+        if (cur.length() > 0 || pages.isEmpty()) {
+            pages.add(cur.toString());
+        }
+        int totalPages = pages.size();
+        int pageIdx = Math.max(1, Math.min(requestedPage, totalPages));
+        String body = pages.get(pageIdx - 1);
+        return body.isEmpty()
+                ? ("SNAPSHOT page=" + pageIdx + "/" + totalPages)
+                : ("SNAPSHOT page=" + pageIdx + "/" + totalPages + " | " + body);
+    }
+
+    public void onAfterWorldSave(MinecraftServer server) {
+        builderManager.onAfterWorldSave(server);
+    }
+
+    public void onServerStopping(MinecraftServer server) {
+        campManager.teardownAll();
+        revertAllTempBlocks();
+        builderManager.onServerStopping(server);
+        LOGGER.info("[MC1-HUMAN-AI] SERVER_STOPPING cleanup complete (camps, temp blocks, builder scaffolding & state).");
+    }
+
+    private void revertAllTempBlocks() {
+        for (TrackedTempBlock tb : new ArrayList<>(tempBlocks)) {
+            try {
+                BlockState cur = tb.level.getBlockState(tb.pos);
+                if (cur.is(tb.placedState.getBlock())) {
+                    tb.level.setBlockAndUpdate(tb.pos, Blocks.AIR.defaultBlockState());
+                }
+            } catch (Exception ignored) {
+            }
+            tempBlocks.remove(tb);
+        }
+    }
+
     public BuilderJobManager getBuilderManager() {
         return builderManager;
     }
 
     public InteractionResult onUseBlock(Player player, Level level, InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
         return builderManager.onUseBlock(player, level, hand, hit);
+    }
+
+    public void onBlockBroken(Level level, Player player, BlockPos pos, BlockState state, net.minecraft.world.level.block.entity.BlockEntity be) {
+        builderManager.onBlockBroken(level, pos, state);
     }
 
     public boolean mountBot(MinecraftServer server, String botName, String mountTag) {
@@ -754,6 +886,14 @@ public final class HumanAiManager {
     }
 
     private Villager findBackingVillager(ServerLevel level, String villagerTag, ServerPlayer bot) {
+        UUID cached = merchantVillagerUuids.get(villagerTag);
+        if (cached != null) {
+            Entity e = level.getEntity(cached);
+            if (e instanceof Villager v && !v.isRemoved() && v.entityTags().contains(villagerTag)) {
+                return v;
+            }
+            merchantVillagerUuids.remove(villagerTag, cached);
+        }
         Villager best = null;
         double bestDistSq = 256.0;
         for (Entity e : level.getAllEntities()) {
@@ -764,6 +904,9 @@ public final class HumanAiManager {
                     best = v;
                 }
             }
+        }
+        if (best != null) {
+            merchantVillagerUuids.put(villagerTag, best.getUUID());
         }
         return best;
     }
@@ -1183,9 +1326,10 @@ public final class HumanAiManager {
             return false;
         }
         int clampedTicks = Math.clamp(durationTicks, 20, 400);
-        TrackedBubble tb = new TrackedBubble(hostKey, bubbleTag, bubble.getUUID(), clampedTicks);
-        bubbles.put(key, tb);
         Entity host = findHostEntity(server, hostKey);
+        UUID hostUuid = (host != null) ? host.getUUID() : null;
+        TrackedBubble tb = new TrackedBubble(hostKey, hostUuid, bubbleTag, bubble.getUUID(), clampedTicks);
+        bubbles.put(key, tb);
         if (host != null && host.level() == bubble.level()) {
             bubble.setPos(host.getX(), host.getY() + host.getBbHeight() + 0.52, host.getZ());
         }
@@ -1226,6 +1370,7 @@ public final class HumanAiManager {
         Entity byUuid = findEntityByUuid(server, uuid);
         if (byUuid != null) {
             byUuid.discard();
+            return;
         }
         if (tag != null && !tag.isBlank()) {
             for (ServerLevel level : server.getAllLevels()) {
@@ -1251,7 +1396,11 @@ public final class HumanAiManager {
                 bubbles.remove(key);
                 continue;
             }
-            Entity host = findHostEntity(server, tb.hostKey);
+            Entity host = (tb.hostUuid != null) ? findEntityByUuid(server, tb.hostUuid) : null;
+            if (host == null) {
+                host = findHostEntity(server, tb.hostKey);
+                if (host != null) tb.hostUuid = host.getUUID();
+            }
             if (tb.remainingTicks <= 0 || host == null || host.isRemoved() || !host.isAlive() || host.level() != bubble.level()) {
                 bubble.discard();
                 bubbles.remove(key);
@@ -1405,6 +1554,9 @@ public final class HumanAiManager {
         serverTick++;
         if (serverTick % 20L == 0L) {
             tickPlayerActivities(server);
+        }
+        if (serverTick % 1200L == 0L) {
+            playerLastCombatTick.entrySet().removeIf(e -> (serverTick - e.getValue()) > 1200L);
         }
         tickGodHover(server);
         tickGodTrails(server);
@@ -1828,8 +1980,10 @@ public final class HumanAiManager {
                         }
                     }
                     HumanAiState.Stance oldStance = botState.stance;
-                    botState.targetUuid = attributedPlayer.getUUID();
-                    botState.targetName = attributedPlayer.getScoreboardName();
+                    if (!botState.isCompanion) {
+                        botState.targetUuid = attributedPlayer.getUUID();
+                        botState.targetName = attributedPlayer.getScoreboardName();
+                    }
                     if (!botState.isCompanion && oldStance != HumanAiState.Stance.HOSTILE) {
                         botState.stance = HumanAiState.Stance.HOSTILE;
                         LOGGER.info("[MC1-HUMAN-AI] PROVOKED {} BY {} FROM {}",
@@ -1925,10 +2079,18 @@ public final class HumanAiManager {
                 }
             }
             // Alert any Companion owned by this player to immediately defend them!
+            // Companions NEVER attack real players unless MC1_COMPANION_PVP=true AND server PvP is enabled!
             if (attacker instanceof LivingEntity threat && threat != victim) {
-                for (HumanAiState comp : active.values()) {
-                    if (comp.isCompanion && victim.getUUID().equals(comp.ownerUuid)) {
-                        comp.mobTargetUuid = threat.getUUID();
+                boolean allowTarget = true;
+                if (threat instanceof ServerPlayer spAtt && !isFakeOrManagedPlayer(spAtt)) {
+                    boolean pvpAllowed = victim.level().isPvpAllowed();
+                    allowTarget = COMPANION_PVP_ENABLED && pvpAllowed;
+                }
+                if (allowTarget) {
+                    for (HumanAiState comp : active.values()) {
+                        if (comp.isCompanion && victim.getUUID().equals(comp.ownerUuid)) {
+                            comp.mobTargetUuid = threat.getUUID();
+                        }
                     }
                 }
             }
@@ -1994,16 +2156,37 @@ public final class HumanAiManager {
                 spi.getActionPack().stopAll();
             }
 
-            LOGGER.info("[MC1-HUMAN-AI] KILLED {} BY {} MODE {}", state.botName, killer, lootMode);
+            // Clear duelMode on any skirmish opponent that was dueling this bot!
+            for (HumanAiState other : active.values()) {
+                if (other.duelMode && dying.getUUID().equals(other.targetUuid)) {
+                    other.duelMode = false;
+                    other.targetUuid = null;
+                    other.targetName = null;
+                    other.stance = HumanAiState.Stance.PATROL;
+                }
+            }
+            String dimId = dying.level().dimension().identifier().toString();
+            LOGGER.info(String.format(
+                    Locale.ROOT,
+                    "[MC1-HUMAN-AI] KILLED %s BY %s MODE %s AT %.2f %.2f %.2f DIM %s",
+                    state.botName, killer, lootMode, dying.getX(), dying.getY(), dying.getZ(), dimId
+            ));
             return true;
         }
 
-        // Case A2: Managed Merchant OR Guild Builder Fake Player died -> never drop items & never die for Builder!
+        // Case A2: Managed Merchant OR Guild Builder Fake Player died -> never drop items & never die for active Builder!
         if (builderManager.isManagedBuilder(key)) {
             dying.setHealth(dying.getMaxHealth());
             dying.getAbilities().invulnerable = true;
             dying.onUpdateAbilities();
             return false;
+        }
+        if (key.equals("bram")) {
+            dying.getInventory().clearContent();
+            if (dying instanceof ServerPlayerInterface spi) {
+                spi.getActionPack().stopAll();
+            }
+            return true;
         }
         if (merchantBindings.containsKey(key)) {
             dying.getInventory().clearContent();
@@ -2015,6 +2198,13 @@ public final class HumanAiManager {
 
         // Case B: Real player died while fighting one of our AI Fake Players -> NEMESIS VICTORY!
         if (!isFakeOrManagedPlayer(dying)) {
+            // If holding a Totem of Undying and damage does not bypass invulnerability, let vanilla pop the Totem
+            // without emitting NPC_VICTORY/MATCH_REPORT or consuming Second Wind!
+            boolean holdingTotem = dying.getMainHandItem().is(Items.TOTEM_OF_UNDYING)
+                    || dying.getOffhandItem().is(Items.TOTEM_OF_UNDYING);
+            if (holdingTotem && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+                return true;
+            }
             HumanAiState victor = null;
             Entity src = source.getEntity();
             if (src instanceof ServerPlayer killerBot) {
@@ -2052,7 +2242,10 @@ public final class HumanAiManager {
                     LOGGER.info("[MC1-HUMAN-AI] MATCH_REPORT {}", json);
                     LOGGER.info("[MC1-HUMAN-AI] NPC_VICTORY {} OVER {}", victor.botName, victimName);
                 }
-            } else if (victor == null && !(src instanceof ServerPlayer) && secondWindArmed.remove(key)) {
+            } else if (victor == null
+                    && !(src instanceof ServerPlayer)
+                    && !isBossDeathSource(source)
+                    && secondWindArmed.remove(key)) {
                 // v3.9 Second Wind Miracle (ONLY for high-Devotion players vs non-PvP mob/fall/lava; NEVER vs Boss/PvP!)
                 dying.setHealth(Math.min(dying.getMaxHealth(), 6.0f));
                 dying.fallDistance = 0.0f;
@@ -2071,5 +2264,20 @@ public final class HumanAiManager {
             }
         }
         return true;
+    }
+
+    private static boolean isBossDeathSource(DamageSource source) {
+        if (source == null) return false;
+        return isVanillaBossEntity(source.getEntity()) || isVanillaBossEntity(source.getDirectEntity());
+    }
+
+    private static boolean isVanillaBossEntity(Entity e) {
+        if (e == null) return false;
+        String path = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath();
+        return path.equals("wither")
+                || path.equals("wither_skull")
+                || path.equals("ender_dragon")
+                || path.equals("dragon_fireball")
+                || path.equals("warden");
     }
 }

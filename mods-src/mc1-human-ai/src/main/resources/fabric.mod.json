@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "mc1-human-ai",
-  "version": "1.0.0",
+  "version": "4.3.0",
   "name": "MC1 Human AI",
   "description": "100% server-side human-like roaming and PvP combat AI for Carpet Fake Players on MC1 Valoria.",
   "authors": ["mrminht2000"],
