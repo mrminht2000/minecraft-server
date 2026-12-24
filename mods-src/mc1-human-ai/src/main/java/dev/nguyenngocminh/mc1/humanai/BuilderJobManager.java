@@ -590,18 +590,23 @@ public final class BuilderJobManager {
                 + " custom=" + (custom.isEmpty() ? "none" : String.join(",", custom));
     }
 
+    private static final int MAX_BLUEPRINTS_PER_PLAYER = 20;
+    private static final int MAX_BLUEPRINTS_TOTAL = 200;
+
     public String saveSelectionAsBlueprint(MinecraftServer server, String ownerName, String rawName) {
         ServerPlayer owner = findPlayer(server, ownerName);
         if (owner == null) return "ERR offline";
         String safe = sanitizeBlueprintName(rawName);
         if (safe.isEmpty() || safe.length() > 32) return "ERR invalid_name";
         if (BUILTIN_BLUEPRINTS.contains(safe)) return "ERR reserved_builtin_name";
+        if (findNbtBlueprintFile(safe) != null) return "ERR name_taken";
 
         Selection sel = selections.get(owner.getScoreboardName().toLowerCase(Locale.ROOT));
         if (sel == null || sel.pos1 == null || sel.pos2 == null) return "ERR no_selection";
         String ownerDim = owner.level().dimension().identifier().toString();
         if (sel.dimId == null || !sel.dimId.equals(ownerDim)) return "ERR wrong_dimension";
-        String ownedBy = findOtherOwnerInBox(owner.level(), sel.pos1, sel.pos2, owner.getScoreboardName().toLowerCase(Locale.ROOT));
+        String ownerLower = owner.getScoreboardName().toLowerCase(Locale.ROOT);
+        String ownedBy = findOtherOwnerInBox(owner.level(), sel.pos1, sel.pos2, ownerLower);
         if (ownedBy != null) return "ERR owned_by " + ownedBy;
 
         int minX = Math.min(sel.pos1.getX(), sel.pos2.getX()), maxX = Math.max(sel.pos1.getX(), sel.pos2.getX());
@@ -612,6 +617,18 @@ public final class BuilderJobManager {
 
         try {
             Files.createDirectories(RUNTIME_BP_DIR);
+            int totalFiles = 0;
+            int playerFiles = 0;
+            try (Stream<Path> st = Files.list(RUNTIME_BP_DIR)) {
+                for (Path p : st.filter(f -> f.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".nbt")).toList()) {
+                    totalFiles++;
+                    String a = readBlueprintAuthor(p);
+                    if (ownerLower.equals(a)) playerFiles++;
+                }
+            }
+            if (totalFiles >= MAX_BLUEPRINTS_TOTAL) return "ERR server_blueprint_limit";
+            if (playerFiles >= MAX_BLUEPRINTS_PER_PLAYER) return "ERR player_blueprint_limit";
+
             StructureTemplate tpl = StructureTemplate.createFromWorld(
                     owner.level(),
                     new BlockPos(minX, minY, minZ),
@@ -621,6 +638,7 @@ public final class BuilderJobManager {
                     List.of(Blocks.AIR, Blocks.CAVE_AIR, Blocks.VOID_AIR)
             );
             CompoundTag tag = tpl.save(new CompoundTag());
+            tag.putString("mc1_author", ownerLower);
             int blkCount = tag.getListOrEmpty("blocks").size();
             if (blkCount == 0) return "ERR empty_selection";
             if (blkCount > MAX_REGION_OPS) return "ERR too_many_blocks";
@@ -635,10 +653,34 @@ public final class BuilderJobManager {
         }
     }
 
+    private static String readBlueprintAuthor(Path nbtPath) {
+        try {
+            CompoundTag tag = NbtIo.readCompressed(nbtPath, NbtAccounter.create(4L * 1024L * 1024L));
+            String a = tag.getStringOr("mc1_author", "");
+            if (a.isEmpty()) {
+                a = tag.getStringOr("author", "");
+            }
+            return a.toLowerCase(Locale.ROOT);
+        } catch (Exception ex) {
+            return "";
+        }
+    }
+
     public String deleteSavedBlueprint(String rawName) {
+        return deleteSavedBlueprint(rawName, null);
+    }
+
+    public String deleteSavedBlueprint(String rawName, String requesterName) {
         String safe = sanitizeBlueprintName(rawName);
         if (safe.isEmpty()) return "ERR invalid_name";
         Path target = RUNTIME_BP_DIR.resolve(safe + ".nbt");
+        if (!Files.isRegularFile(target)) return "ERR not_found";
+        if (requesterName != null && !requesterName.isBlank()) {
+            String author = readBlueprintAuthor(target);
+            if (author.isEmpty() || !author.equals(requesterName.trim().toLowerCase(Locale.ROOT))) {
+                return "ERR not_author";
+            }
+        }
         try {
             boolean removed = Files.deleteIfExists(target);
             return removed ? "DELETED " + safe : "ERR not_found";
@@ -831,6 +873,11 @@ public final class BuilderJobManager {
     public void cancelJob(MinecraftServer server, String botName) {
         ActiveJob job = activeJobs.remove(botName.toLowerCase(Locale.ROOT));
         if (job != null && server != null) {
+            ServerPlayer bot = findPlayer(server, job.botName);
+            if (bot != null && bot.getAbilities().invulnerable) {
+                bot.getAbilities().invulnerable = false;
+                bot.onUpdateAbilities();
+            }
             ServerLevel lvl = resolveLevel(server, job.dimId);
             if (lvl != null) {
                 cleanupScaffolding(lvl, job);
@@ -990,6 +1037,10 @@ public final class BuilderJobManager {
             }
             cleanupScaffolding(level, job);
             pack.stopAll();
+            if (bot.getAbilities().invulnerable) {
+                bot.getAbilities().invulnerable = false;
+                bot.onUpdateAbilities();
+            }
             activeJobs.remove(job.botName.toLowerCase(Locale.ROOT));
             savePersistedJobs(server);
             ServerPlayer owner = findPlayer(server, job.ownerName);
@@ -1284,7 +1335,7 @@ public final class BuilderJobManager {
         List<Monster> mobs = bot.level().getEntitiesOfClass(
                 Monster.class,
                 bot.getBoundingBox().inflate(range),
-                m -> m.isAlive() && !m.isRemoved()
+                m -> m.isAlive() && !m.isRemoved() && isValidBuilderThreat(bot, m)
         );
         Monster best = null;
         double bestDist = Double.MAX_VALUE;
@@ -1297,6 +1348,11 @@ public final class BuilderJobManager {
             }
         }
         return best;
+    }
+
+    private static boolean isValidBuilderThreat(ServerPlayer bot, Monster m) {
+        if (!bot.hasLineOfSight(m)) return false;
+        return m.getTarget() == bot || bot.distanceTo(m) < 3.0;
     }
 
     private static void lookAt(ServerPlayer bot, EntityPlayerActionPack pack, Vec3 pt) {
@@ -1652,7 +1708,7 @@ public final class BuilderJobManager {
 
     private List<BlockOp> loadNbtBlueprintOps(ServerLevel level, BlockPos origin, Path nbtPath, Rotation rot) {
         try {
-            CompoundTag root = NbtIo.readCompressed(nbtPath, NbtAccounter.unlimitedHeap());
+            CompoundTag root = NbtIo.readCompressed(nbtPath, NbtAccounter.create(4L * 1024L * 1024L));
             ListTag paletteTag = root.getListOrEmpty("palette");
             if (paletteTag.isEmpty()) {
                 ListTag palettes = root.getListOrEmpty("palettes");

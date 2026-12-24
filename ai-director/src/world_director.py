@@ -3943,7 +3943,10 @@ class WorldDirector:
         elif tool == "delete_blueprint":
             bp_name = re.sub(r"[^a-z0-9_-]", "", str(args.get("name", "")).strip().lower())[:32]
             if bp_name:
-                note = await self.rcon.command(f"humanai builder delete {bp_name}")
+                res = await self.rcon.command(f"humanai builder delete {bp_name} {p}")
+                if not (res or "").startswith(("DELETED", "ERR")):
+                    res = await self.rcon.command(f"humanai builder delete {bp_name}")
+                note = res
         elif tool == "estimate_cost":
             mode = self._sanitize_builder_mode(args.get("mode", "blueprint"))
             bp = self._sanitize_builder_bp(args.get("blueprint", "none"), default="none")

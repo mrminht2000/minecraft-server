@@ -570,10 +570,24 @@ public final class HumanAiCommands {
                                 .then(Commands.literal("delete")
                                         .then(Commands.argument("name", StringArgument.word())
                                                 .executes(ctx -> {
-                                                    String res = manager.getBuilderManager().deleteSavedBlueprint(StringArgument.getString(ctx, "name"));
+                                                    ServerPlayer caller = ctx.getSource().getPlayer();
+                                                    String requester = (caller != null) ? caller.getScoreboardName() : null;
+                                                    String res = manager.getBuilderManager().deleteSavedBlueprint(
+                                                            StringArgument.getString(ctx, "name"), requester
+                                                    );
                                                     ctx.getSource().sendSuccess(() -> Component.literal(res), false);
                                                     return res.startsWith("ERR") ? 0 : 1;
                                                 })
+                                                .then(Commands.argument("requester", StringArgument.word())
+                                                        .executes(ctx -> {
+                                                            String res = manager.getBuilderManager().deleteSavedBlueprint(
+                                                                    StringArgument.getString(ctx, "name"),
+                                                                    StringArgument.getString(ctx, "requester")
+                                                            );
+                                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                            return res.startsWith("ERR") ? 0 : 1;
+                                                        })
+                                                )
                                         )
                                 )
                                 .then(Commands.literal("estimate")
