@@ -30,8 +30,9 @@ Tất cả lệnh được đăng ký tại [HumanAiCommands.java](../../mods-sr
 | `policy` | `<bot> <gappleHp> <crit> <strafeFlip> <axeBreak> <usePearl> <antiPillar> <adaptLvl> [<squadId>]` | Đồng bộ 8 tham số cơ bản từ `CombatHarness` + ghép tổ đội (`squadId`) |
 | `policyex` | `<bot> <cobweb> <waterMlg> <windCharge> <crossbow> <bait> <flank>` | Đồng bộ 6 tham số nâng cao (5 boolean + 1 float `0.0–1.0`) |
 | `companion` | `<bot> <owner> <follow\|guard>` | Gắn quyền sở hữu đồng minh thuê (`Sera`, `Finn`, `Elara`, `Garrick`) |
-| `mount` | `<bot> <mountTag>` | Cho NPC cưỡi entity mang tag `mountTag` (`bot.startRiding(mount, true, true)`) và ràng buộc tự hủy khi chết/despawn |
+| `mount` | `<bot> <mountTag>` | Cho NPC cưỡi entity mang tag `mountTag` (`Horse`, `Skeleton Horse`, `Camel` — `bot.startRiding(mount, true, true)`) và ràng buộc tự hủy khi chết/despawn |
 | `unmount` | `<bot>` | Cho xuống ngựa và `discard()` thú cưỡi ngay lập tức (0 drop) |
+| `biome` | `<player>` | Trả về chính xác ID Biome MC 26.4.1 nơi người chơi đứng (`BIOME minecraft:desert`, `BIOME minecraft:deep_ocean`...) dùng cho hệ thống Biome-Aware Spawn |
 | `weakness` | `<bot> <fire\|ranged\|water\|crit\|daylight>` | Gắn điểm yếu Nemesis để Java cộng sát thương thưởng + hạt hiệu ứng khi bị khai thác |
 | `duel` | `<botA> <botB>` | Bật `duelMode = true` cho 2 NPC đánh nhau trực tiếp 20 TPS (dùng cho **Faction Skirmish** & **Live PvP Arena Test**) |
 | `walkto` | `<bot> <targetPlayer>` | Kích hoạt lệnh đi tới người chơi bằng 3D A* Pathfinding |

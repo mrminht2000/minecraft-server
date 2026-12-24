@@ -1,6 +1,6 @@
-# Living World NPC System — Technical Reference (`v3.7.0`)
+# Living World NPC System — Technical Reference (`v3.8.0`)
 
-> **Tài liệu nguồn chuẩn (Single Source of Truth)** cho tính năng **Living World NPC** trên server **Minecraft Java Edition `26.4.1` (Fabric, Java 25)** — tương thích **100% client Vanilla** (không yêu cầu cài mod phía client).
+> **Tài liệu nguồn chuẩn (Single Source of Truth)** cho tính năng **Living World NPC** (**35 NPCs**, gồm 5 NPC chuyên biệt theo Biome) trên server **Minecraft Java Edition `26.4.1` (Fabric, Java 25)** — tương thích **100% client Vanilla** (không yêu cầu cài mod phía client).
 >
 > Bộ tài liệu này được xây dựng trực tiếp từ mã nguồn đang chạy thực tế và bản đồ phụ thuộc **CodeGraph** (`32 files • 1,018 nodes • 3,026 edges • 0 circular imports`) để bất kỳ kỹ sư nào cũng có thể hiểu, mở rộng hoặc triển khai lại hoàn chỉnh từ đầu.
 
@@ -13,7 +13,7 @@
 | **[01. Architecture & Protocol](./architecture-and-protocol.md)** | Kiến trúc 2 tầng Java 20 TPS ↔ Python Async, hợp đồng RCON (`/humanai`), Event Bus từ `latest.log`, 3D A* Pathfinding, Camp tạm, God Hover, Zero-Disconnect CI/CD |
 | **[02. LLM, Memory & Personality](./llm-memory-and-personality.md)** | 9Router Dual-Combo Routing, Prefix Cache, JSON Schema, Offline Fallback Brain 100%, SQLite WAL + FTS5 DDL (15 bảng), Personality Engine & Hidden PvP Grudge |
 | **[03. Combat PvP 26.4.1 & Harness](./combat-pvp-and-harness.md)** | Bộ kỹ năng PvP 26.4.1 (Mace, Spear, Trident, Fire Charge, Multishot Crossbow), Thú cưỡi 20 TPS, Harness v4.6 tự học, Dynamic Elo, Chống Cheese 3 tầng |
-| **[04. NPC Catalog, Spawn & Economy](./npc-catalog-and-economy.md)** | Đặc tả đủ 30 NPC, mẫu YAML thêm NPC mới, cơ chế Spawn (Era/Day-Night/Scout/3 World Events/Faction Skirmish), Loot Guard `FULL/BASIC_ONLY/NONE`, Nemesis, Trials & Mythic Trade |
+| **[04. NPC Catalog, Spawn & Economy](./npc-catalog-and-economy.md)** | Đặc tả đủ 35 NPC (gồm 5 NPC theo Biome: Ocean, Desert, Tundra, Jungle, Swamp), cơ chế Spawn độc lập từng NPC chống Nemesis nuốt sóng, Loot Guard `FULL/BASIC_ONLY/NONE`, Nemesis, Trials & Mythic Trade |
 | **[05. Deployment, Testing & Maintenance](./deployment-and-reproduction.md)** | Hướng dẫn dựng lại từ con số 0 (Docker Compose, biến môi trường, build Java mod), Live Bot-vs-Bot PvP Arena Test, vận hành CodeGraph |
 
 ---
@@ -62,7 +62,7 @@ minecraft-server/
 ├── ai-director/                        # Python 3.12 Async Brain Sidecar
 │   ├── personas/
 │   │   ├── god_aetherion.yaml          # 1 God (Seraph Aetherion)
-│   │   ├── roaming_npcs.yaml           # 18 Roaming / PvP / Boss / Squad / 4 Companions
+│   │   ├── roaming_npcs.yaml           # 23 Roaming / PvP / Biome / Boss / Squad / 4 Companions
 │   │   └── special_roles.yaml          # 11 Merchants / Guildmasters / Trial Herald
 │   └── src/
 │       ├── main.py                     # Entrypoint, wiring RCON + LogWatcher + Director (14 symbols)

@@ -211,6 +211,8 @@ class WorldDirector:
         self.last_skirmish_at: float = 0.0
         self._last_day_phase: str = ""
         self._active_skirmish_pairs: set[tuple[str, str]] = set()
+        self.npc_last_spawned_at: dict[str, float] = {}
+        self._last_spawn_was_nemesis: bool = False
         self.chat_rate_limit: dict[str, float] = {}
         self._sit_cache: dict[str, tuple[float, str]] = {}
         self._skin_cache: dict[str, tuple[float, dict[str, Any]]] = {}
@@ -429,6 +431,9 @@ class WorldDirector:
             for tag in ("mc1_roaming", "mc1_role", "mc1_guard", "mc1_minion", "mc1_probe", "mc1_bubble", "mc1_mount"):
                 await self.rcon.command(f"tp @e[tag={tag}] 0 -200 0")
                 await self.rcon.command(f"kill @e[tag={tag}]")
+            saved_timers = await self.memory.get_kv("npc_last_spawned_at", {})
+            if isinstance(saved_timers, dict):
+                self.npc_last_spawned_at = {str(k): float(v) for k, v in saved_timers.items()}
             log.info("Startup cleanup completed (no orphaned NPC entities or Fake Players).")
         except Exception as exc:  # noqa: BLE001
             log.debug("startup_cleanup note: %s", exc)
@@ -1560,6 +1565,29 @@ class WorldDirector:
     # =========================================================================
     # 2. ROAMING NPCs: Adaptive Gear Scaling, Self-Learning Harness, Nemesis & The End
     # =========================================================================
+    async def _query_player_biome(self, player: str) -> str:
+        """Query exact live Minecraft 26.4.1 biome ID at the player's position via `/humanai biome`."""
+        try:
+            resp = await self.rcon.command(f"humanai biome {sanitize_player(player)}")
+            m = re.search(r"BIOME\s+([a-z0-9_:\-]+)", resp or "")
+            if m:
+                return m.group(1).lower()
+        except Exception:  # noqa: BLE001
+            pass
+        return "minecraft:plains"
+
+    @staticmethod
+    def _biome_matches(biome_id: str, allowed_biomes: list[str]) -> bool:
+        """Match Minecraft biome ID (e.g. minecraft:deep_lukewarm_ocean) against concise biome keywords."""
+        b = (biome_id or "").lower().split(":", 1)[-1]
+        for token in allowed_biomes:
+            t = str(token).lower().split(":", 1)[-1].strip()
+            if not t:
+                continue
+            if t == b or t in b:
+                return True
+        return False
+
     async def spawn_roaming_near_player(self, player: str, forced_id: str | None = None) -> None:
         pos = await self.get_player_pos(player)
         if not pos:
@@ -1567,6 +1595,9 @@ class WorldDirector:
         px, py, pz, dim = pos
         if dim not in {"minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"}:
             return
+
+        now = time.time()
+        biome_id = await self._query_player_biome(player) if dim == "minecraft:overworld" else dim
 
         # Inspect player's live gear & advance World Era cleanly
         gear = await inspect_player_gear(self.rcon, player)
@@ -1578,7 +1609,6 @@ class WorldDirector:
             await self.rcon.system_notice("@a", f"Valoria has entered {era_label}! Stronger foes and trials await.", "gold")
 
         # Syndicate Hunter Pair: for undefeated masters (win_rate >= 85% over >= 5 duels) on Hard/Hardcore!
-        # Escalates challenge via FAIR 2-NPC coordinated tactics instead of unfair HP/speed cheating!
         world_diff = await self._query_world_difficulty()
         player_wr, duel_cnt = await self._get_player_duel_stats(player)
         is_undefeated_master = (
@@ -1593,7 +1623,7 @@ class WorldDirector:
             and dim == "minecraft:overworld"
             and py >= 52.0
             and not self.active_roaming
-            and random.random() < (0.60 if world_diff == "hardcore" else 0.45)
+            and random.random() < (0.50 if world_diff == "hardcore" else 0.35)
         ):
             await self._spawn_syndicate_hunter_pair(player, dim, (px, py, pz), gear)
             return
@@ -1620,7 +1650,7 @@ class WorldDirector:
         bandit_ids = {nid for nid, c in self.roaming_cfgs.items() if c.get("is_bandit", True)}
         grudges = await self.memory.get_player_pvp_grudges(player, bandit_ids)
 
-        candidates = [
+        all_candidates = [
             cfg
             for nid, cfg in self.roaming_cfgs.items()
             if nid not in self.active_roaming
@@ -1628,40 +1658,70 @@ class WorldDirector:
             and not cfg.get("companion_only", False)
             and cfg.get("dimension", "minecraft:overworld") == dim
             and (int(cfg.get("tier", 1)) <= max_allowed_tier or nid in nem_ids or not cfg.get("is_bandit", True))
+            and (not cfg.get("biomes") or self._biome_matches(biome_id, cfg["biomes"]))
         ]
-        if not candidates:
+        if not all_candidates:
             return
 
         if forced_id and forced_id in self.roaming_cfgs and forced_id not in self.active_roaming:
             cfg = self.roaming_cfgs[forced_id]
             dim = cfg.get("dimension", dim)
         else:
-            # Nemesis Hunt Priority: 60% chance an active Nemesis in this dimension hunts the player!
-            nem_match = next(
-                (c for c in candidates if c["id"] in nem_ids),
-                None,
-            )
-            if nem_match and random.random() < 0.60:
-                cfg = nem_match
+            # --- v3.8 Fair Independent Per-NPC Timers + Anti-Starvation + Biome Affinity ---
+            def _npc_personal_cd(c: dict[str, Any]) -> float:
+                if "spawn_cooldown_sec" in c:
+                    return float(c["spawn_cooldown_sec"])
+                if c["id"] in nem_ids or c.get("biomes"):
+                    return 1800.0  # 30m personal cooldown for Nemesis or Biome-specialized NPCs
+                return 2400.0  # 40m personal cooldown for regular roaming NPCs
+
+            ready = [
+                c for c in all_candidates
+                if (now - self.npc_last_spawned_at.get(c["id"], 0.0)) >= _npc_personal_cd(c)
+            ]
+            # Graceful fallback if every eligible NPC is still on personal cooldown: pick the longest-waiting ones
+            if not ready:
+                all_candidates.sort(key=lambda c: self.npc_last_spawned_at.get(c["id"], 0.0))
+                ready = all_candidates[: max(1, min(3, len(all_candidates)))]
+
+            nem_ready = [c for c in ready if c["id"] in nem_ids]
+            biome_ready = [c for c in ready if c.get("biomes") and self._biome_matches(biome_id, c["biomes"])]
+
+            # 1) Balanced Nemesis Gate (35%, NEVER two Nemeses back-to-back, and strictly respects personal 30m timer!)
+            if nem_ready and not self._last_spawn_was_nemesis and random.random() < 0.35:
+                nem_ready.sort(key=lambda c: self.npc_last_spawned_at.get(c["id"], 0.0))
+                cfg = nem_ready[0]
+            # 2) Biome-Native Showcase Roll (55% when exploring Ocean/Desert/Snow/Jungle/Swamp with ready native NPC!)
+            elif biome_ready and random.random() < 0.55:
+                biome_ready.sort(key=lambda c: self.npc_last_spawned_at.get(c["id"], 0.0))
+                cfg = biome_ready[0]
+            # 3) Independent Fair Pool with Starvation Bonus (1.0x -> 2.4x so rarely-seen NPCs always rotate in!)
             else:
+                non_nem_ready = [c for c in ready if c["id"] not in nem_ids] if self._last_spawn_was_nemesis else ready
+                pool = non_nem_ready if non_nem_ready else ready
                 daytime = await self._query_daytime()
                 is_night = 12500 <= daytime <= 23200
                 weights = []
-                for c in candidates:
-                    w = int(c.get("spawn_weight", 20))
+                for c in pool:
+                    w = float(c.get("spawn_weight", 20))
                     if c.get("preferred_time") == "night":
-                        w = int(w * 1.8) if is_night else max(3, int(w * 0.2))
-                    # Hidden Grudge Focus: PvP NPCs holding a grudge actively hunt this player more often!
+                        w = w * 1.8 if is_night else max(3.0, w * 0.25)
+                    # Anti-Starvation Bonus: the longer an NPC hasn't appeared, the stronger its fair pull (up to 2.4x!)
+                    last_seen = self.npc_last_spawned_at.get(c["id"], 0.0)
+                    wait_min = 90.0 if last_seen <= 0.0 else min(90.0, max(0.0, (now - last_seen) / 60.0))
+                    starvation_mult = 1.0 + min(1.4, (wait_min / 60.0) * 1.0)
+                    w *= starvation_mult
+                    # Gentle Grudge nudge (capped at 1.6x so it never starves other NPCs!)
                     g_val = int(grudges.get(c["id"], {}).get("grudge_score", 0))
                     t_val = int(grudges.get(c["id"], {}).get("trust_score", 0))
                     if g_val >= 70:
-                        w = int(w * 3.0)
+                        w *= 1.6
                     elif g_val >= 40:
-                        w = int(w * 2.1)
+                        w *= 1.3
                     elif g_val <= 10 and t_val >= 15 and c.get("is_bandit", True):
-                        w = max(4, int(w * 0.65))  # Friendly outlaws bother you less often!
-                    weights.append(w)
-                cfg = random.choices(candidates, weights=weights, k=1)[0]
+                        w = max(4.0, w * 0.70)
+                    weights.append(max(1.0, w))
+                cfg = random.choices(pool, weights=weights, k=1)[0]
 
         if dim == "minecraft:overworld" and py < 52.0 and not forced_id:
             return
@@ -1687,6 +1747,11 @@ class WorldDirector:
             trial_id="",
             ascension_tier=0,
         )
+        if act:
+            self.npc_last_spawned_at[cfg["id"]] = now
+            self._last_spawn_was_nemesis = cfg["id"] in nem_ids
+            await self.memory.set_kv("npc_last_spawned_at", self.npc_last_spawned_at)
+            log.info("Fair-spawn selected '%s' in biome=%s (nemesis=%s)", cfg["id"], biome_id, self._last_spawn_was_nemesis)
         if act and forced_st == "hostile" and g_reasons:
             await self.rcon.npc_say(
                 player,
@@ -1734,6 +1799,11 @@ class WorldDirector:
         )
         epos = await self._place_on_safe_ground(dim, px, py, pz, min_d, max_d, probe_tag)
         base_edge_scout = False
+        if not epos and dim == "minecraft:overworld" and cfg.get("allow_water_spawn"):
+            # Ocean-native NPCs (e.g. Captain Thalassa) can spawn smoothly on open ocean surface!
+            ang = random.uniform(0.0, math.tau)
+            r_ocean = random.uniform(22.0, 34.0)
+            epos = (px + math.cos(ang) * r_ocean, max(63.0, py), pz + math.sin(ang) * r_ocean)
         if not epos and dim == "minecraft:overworld" and ascension_tier == 0:
             # Anti-Spawn-Proofing: if player's base is slabbed/walled, scout camps outside the outer perimeter!
             epos = await self._place_on_safe_ground(dim, px, py, pz, 38, 62, probe_tag)
@@ -1854,12 +1924,16 @@ class WorldDirector:
                 "red",
             )
 
+        if cfg.get("water_breathing"):
+            await self.rcon.command(f"effect give {mc_name} minecraft:water_breathing infinite 0 true")
+            await self.rcon.command(f"effect give {mc_name} minecraft:dolphins_grace infinite 0 true")
+
         # Spawn themed, decorated mount if configured (auto-vanishes on death/despawn!)
         if cfg.get("mount") and dim != "minecraft:the_end":
             await self._spawn_npc_mount(mc_name, cfg["mount"], ex, ey, ez, dim)
 
         # Build an authentic temporary wilderness camp for Bandits (auto-reverts 100% on death/despawn; never near player builds!)
-        if cfg.get("is_bandit", True) and dim == "minecraft:overworld" and ascension_tier == 0 and not squad_id:
+        if cfg.get("is_bandit", True) and dim == "minecraft:overworld" and ascension_tier == 0 and not squad_id and not cfg.get("allow_water_spawn"):
             await self.rcon.command(f"humanai camp {mc_name} bandit")
 
         display_full = f"{cfg['display_name']}, {nem_suffix}" if nem_suffix else cfg["display_name"]

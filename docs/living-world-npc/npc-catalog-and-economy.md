@@ -1,10 +1,10 @@
-# 04. NPC Catalog (30 NPCs), Spawn Rules, Economy & YAML Authoring
+# 04. NPC Catalog (35 NPCs), Fair Independent Spawn Rules, Biome NPCs & Economy
 
-Tài liệu này tổng hợp danh mục đầy đủ **30 NPC**, quy tắc xuất hiện, hệ thống phần thưởng/kinh tế và **hướng dẫn mẫu để tạo thêm một NPC mới từ A–Z**.
+Tài liệu này tổng hợp danh mục đầy đủ **35 NPC** (gồm **5 NPC chuyên biệt theo Biome**), cơ chế spawn công bằng với **timer độc lập cho từng NPC** (chống Nemesis nuốt sóng), hệ thống phần thưởng/kinh tế và **hướng dẫn mẫu để tạo thêm một NPC mới từ A–Z**.
 
 ---
 
-## 1. Danh mục 30 NPC hiện tại (`v3.7.0`)
+## 1. Danh mục 35 NPC hiện tại (`v3.8.0`)
 
 ### 1.1 Thần Hộ Mệnh (1 NPC — `personas/god_aetherion.yaml`)
 - **`god_aetherion` (Seraph Aetherion)**: Gọi mọi nơi qua `@god` / `aetherion`. Bay lơ lửng 20 TPS quanh người triệu hồi (`godhover`), tự rời sau `120s` im lặng. Đọc được context live của server (giờ, thời tiết, tọa độ người chơi khác, danh vọng), hướng dẫn và ban phước tiếp tế/quang trời (có cooldown `45m`).
@@ -27,6 +27,17 @@ Tài liệu này tổng hợp danh mục đầy đủ **30 NPC**, quy tắc xu�
 | `ignis` | Ignis the Cinder Lord | T4 | Nether | `knight` | 56 | **Cinder Charger (Giáp Vàng, miễn lửa)** | Diamond Sword (Fire Aspect II) + **Mace (Breach/Density)** + **6x Wind Charge** + **4x Fire Charge** | Diamond Sword `16%`, Boots `14%`, Legs `12%` + Ancient Debris `12%` |
 | `valkyr` | Valkyr the Voidwalker | T4 | The End | `voidwalker` | 50 | — | Diamond Sword + Bow + **4x Pearl** + **4x Chorus** + Anti-Void | Diamond Sword `16%`, Boots `14%`, Helmet `12%` + Shulker Shell `30%` |
 | `malrec` | Lord Malrec of the Outer Isles | T5 | The End | `knight` | 68 | — | **Netherite Sword** + **Mace (Breach III/Density II/Wind Burst)** + **8x Wind Charge** + Pearl + Axe + Shield | Diamond Chest `18%`, Sword `15%`, Legs `14%` + Heavy Core `6%` + Netherite Upgrade `18%` |
+
+### 1.2B NPC Chuyên Biệt Theo Biome (5 NPC — `personas/roaming_npcs.yaml`)
+Chỉ xuất hiện khi người chơi khám phá đúng nhóm Biome tương ứng (đọc live qua `/humanai biome <player>`):
+
+| ID | Tên hiển thị | Biome khớp | Phong cách | HP | Thú cưỡi / Đặc tính | Trang bị chủ lực | Tỷ lệ rơi nổi bật (`FULL`) |
+|---|---|---|---|---:|---|---|---|
+| `thalassa` | Captain Thalassa the Tidebreaker | `ocean`, `beach`, `river` | `knight` | 38 | **Spawn được trên mặt biển** (`allow_water_spawn`, `Water Breathing`, `Dolphin's Grace`, `Depth Strider III`) | **Trident (Loyalty II, Impaling III)** + Turtle Helmet + Crossbow + Shield | **Trident `8%`**, Turtle Helmet `10%`, **Heart of the Sea `5%`**, Tide Trim `14%`, Nautilus Shell `35%` |
+| `zahir` | Zahir the Mirage Blade | `desert`, `badlands` | `lancer` | 38 | **Sirocco** (*Camel* `minecraft:camel`) | **Diamond Spear (Lunge II)** + Flame Bow + 3x Fire Charge + Shield | **Diamond Spear `11%`**, Flame Bow `12%`, **Dune Trim `16%`**, Gold `75%` |
+| `bjorn` | Bjorn the Frostborn | `snow`, `frozen`, `ice`, `grove`, `jagged_peaks` | `knight` | 42 | **Rimehoof** (*White Warhorse giáp Sắt*) + `Frost Walker II` (đi trên tuyết bột/nước) | **Diamond Axe (Sharpness III)** phá khiên + Iron Sword + Shield | **Diamond Axe `12%`**, Iron Chest `12%`, **Wayfinder Trim `15%`**, Packed Ice `65%` |
+| `kiana` | Kiana the Canopy Stalker | `jungle`, `bamboo` | `archer` | 34 | Cơ động cao (`Feather Falling IV`, Ender Pearl, Cobweb) | **Multishot Crossbow** + **Tipped Poison Arrows** + Punch Bow | **Crossbow `14%`**, Iron Sword `12%`, **Wild Trim `16%`**, Slimeball `55%` |
+| `sylas` | Sylas the Bog Alchemist | `swamp`, `mangrove`, `dark_forest` | `hexblade` | 36 | Tự giải độc bằng **Milk Bucket** + `Depth Strider II` | **4x Splash Poison + 4x Splash Slowness** + Iron Sword + Shield | Iron Sword `12%`, Glowstone `70%`, Fermented Spider Eye `55%`, Slimeball `65%` |
 
 ### 1.3 Đồng Minh Thuê 4 Vai Trò (4 NPC — thuê qua `Captain Thorne`)
 Chi phí: **`8 Emeralds`** (`wild_rangers >= 15`) hoặc **`12 Emeralds`**, thời hạn **20 phút**, giới hạn `1/player` & `2/server`, khẩu lệnh `@tên follow` / `guard` / `come here`:
@@ -54,18 +65,29 @@ Mở khóa hàng **Mythic** khi đạt **`Rep >= 40`** (tỷ lệ xuất hiện 
 
 ---
 
-## 2. Cơ Chế Xuất Hiện & Sự Kiện Thế Giới
+## 2. Cơ Chế Xuất Hiện Công Bằng (Per-NPC Timers & Biome Spawning — `v3.8.0`)
 
-- **Giới hạn đồng thời**: Tối đa `2` Roaming + `2` Special + `1` God + `2` Companion (mọi slot ảo đều không chặn việc ngủ qua đêm).
-- **Khoảng thời gian**: Roaming mặc định `20 phút` (rút xuống `8–9 phút` nếu `grudge >= 65`, giãn tới `~29 phút` nếu thân thiện); Special thăm lần đầu sau `2.5 phút`, sau đó mỗi `18 phút`, ở lại `20 phút`.
-- **An toàn địa hình**: Chỉ spawn trên **mặt đất thoáng** (bỏ qua hang `Y < 52`, ngọn cây, nước/lava). Nếu người chơi spawn-proof toàn bộ nhà → **Base-Edge Scout** xuất hiện ngoài rìa căn cứ (`25–45m`).
-- **Lịch trình Ngày/Đêm & Faction Skirmish**:
-  - Chuyển pha Bình minh / Hoàng hôn kích hoạt thoại sinh hoạt của Thương nhân & Đồng minh; ban đêm tăng `1.8x` trọng số sát thủ/cướp đêm.
-  - Khi NPC chính nghĩa và cướp/Syndicate cùng hiện diện trong `24m` gần người chơi → kích hoạt **Faction Skirmish** (khẩu chiến + `/humanai duel` trực tiếp).
-- **3 World Events xoay vòng (~25 phút/lần ngoài trời)**:
-  1. **Grand Caravan** *(Ban ngày)*: 2 Thương nhân dựng quầy cạnh nhau có Hiệp sĩ hộ tống.
-  2. **Merchant Ambush** *(Ban ngày)*: Cứu Thương nhân khỏi cướp → `+15 Merchant Guild Rep`, `+12 Trust`, mở Special Deal.
-  3. **Crimson Hunt** *(Ban đêm)*: Đôi sát thủ Syndicate săn đêm → **Double Bounty** (`2 Diamonds + 8 Emeralds + 20 Valoria Knights Rep`).
+```mermaid
+flowchart TD
+    S["Slot toàn cục trống<br/>(active_roaming < 2)"] --> B["Đọc Biome thật của Player<br/>/humanai biome <player>"]
+    B --> F["Lọc ứng viên hợp lệ:<br/>Dimension + Era + Khớp Biome + Hết Cooldown riêng<br/>(Thường: 40m • Nemesis/Biome: 30m)"]
+    F --> N{"Có Nemesis sẵn sàng<br/>VÀ lượt trước KHÔNG phải Nemesis?<br/>(Xác suất 35%)"}
+    N -->|Có| PICK_N["Chọn Nemesis chờ lâu nhất"]
+    N -->|Không| BIO{"Có NPC bản địa của Biome sẵn sàng?<br/>(Xác suất 55%)"}
+    BIO -->|Có| PICK_B["Chọn NPC bản địa Biome chờ lâu nhất"]
+    BIO -->|Không| FAIR["Quay Pool Công Bằng Độc Lập:<br/>Base Weight × Starvation Bonus (1.0x→2.4x)<br/>× Ngày/Đêm × Grudge nhẹ (<= 1.6x)"]
+```
+
+- **Timer / Cooldown độc lập cho từng NPC (`npc_last_spawned_at` lưu bền vững trong `kv_state`)**:
+  - Mỗi NPC có đồng hồ hồi riêng: **`40 phút` (`2400s`)** cho NPC thường, **`30 phút` (`1800s`)** cho Nemesis hoặc NPC chuyên biệt theo Biome (cấu hình qua `spawn_cooldown_sec`).
+  - Một NPC vừa xuất hiện **không thể quay lại liên tiếp** — việc có nhiều Nemesis **không bao giờ làm chết đói các NPC khác**.
+- **Cân bằng Nemesis (Anti-Monopoly)**:
+  - Xác suất Nemesis giảm từ `60%` xuống **`35%`**, bắt buộc hết cooldown riêng `30 phút` và **cấm 2 lần Nemesis xuất hiện liên tiếp** (`_last_spawn_was_nemesis`).
+- **Starvation Bonus (`1.0x → 2.4x`)**: NPC nào càng lâu chưa xuất hiện thì trọng số quay thưởng càng tăng đều (tối đa `2.4x` sau 90 phút vắng mặt), đảm bảo toàn bộ dàn 35 NPC đều luân phiên xuất hiện tự nhiên.
+- **Ưu tiên bản địa theo Biome (`55%`)**: Khi người chơi đi vào Ocean, Desert, Tundra, Jungle hoặc Swamp và NPC bản địa đã hết cooldown riêng → `55%` cơ hội chạm trán đúng cư dân bản địa của vùng đất đó; riêng `Thalassa` hỗ trợ **`allow_water_spawn: true`** xuất hiện ngay trên mặt biển mở (`Y = 63`).
+- **Giới hạn đồng thời & An toàn địa hình**: Vẫn giữ trần `2` Roaming + `2` Special + `1` God + `2` Companion (không chiếm slot ngủ); chỉ spawn trên mặt đất thoáng (trừ Ocean NPC), kèm **Base-Edge Scout** nếu người chơi spawn-proof căn cứ.
+- **Lịch trình Ngày/Đêm, Faction Skirmish & 3 World Events xoay vòng (~25 phút/lần)**:
+  - **Grand Caravan** *(Ban ngày)*, **Merchant Ambush** *(Ban ngày)*, **Crimson Hunt** *(Ban đêm — Double Bounty)*.
 
 ---
 

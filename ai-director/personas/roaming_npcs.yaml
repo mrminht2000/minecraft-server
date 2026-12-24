@@ -1461,3 +1461,344 @@ npcs:
     - Allowed tools: `none`, `companion_follow`, `companion_guard`, `companion_dismiss`.
     RETURN STRICTLY JSON:
     {"speech": "...", "emotion": "friendly|proud", "action": {"tool": "none|companion_follow|companion_guard|companion_dismiss", "args": {}}, "reputation_delta": 1, "memory_note": "...", "memory_tags": ["companion", "lancer", "garrick"]}'
+
+- id: thalassa
+  mc_name: Thalassa
+  skin_source: PirateCaptain
+  combat_style: knight
+  dimension: minecraft:overworld
+  biomes:
+  - ocean
+  - beach
+  - river
+  allow_water_spawn: true
+  water_breathing: true
+  display_name: Captain Thalassa the Tidebreaker
+  title: Sea-Raider of the Abyss (Tier 3 • Ocean)
+  chat_color: dark_aqua
+  icon: 🌊
+  tier: 3
+  spawn_weight: 26
+  spawn_cooldown_sec: 1800
+  is_bandit: true
+  initial_stance: warning
+  max_health: 38
+  player_move_speed: 0.112
+  player_attack_damage: 2.2
+  knockback_resistance: 0.35
+  bonus_armor: 2.5
+  triggers:
+  - '@thalassa'
+  - thalassa
+  equipment:
+    head: minecraft:turtle_helmet[minecraft:enchantments={"minecraft:respiration":3,"minecraft:protection":2}]
+    chest: minecraft:iron_chestplate[minecraft:enchantments={"minecraft:protection":2}]
+    legs: minecraft:iron_leggings[minecraft:enchantments={"minecraft:protection":2}]
+    feet: minecraft:diamond_boots[minecraft:enchantments={"minecraft:depth_strider":3,"minecraft:protection":2}]
+    mainhand: minecraft:trident[minecraft:enchantments={"minecraft:loyalty":2,"minecraft:impaling":3}]
+    offhand: minecraft:shield
+  hotbar:
+    hotbar.1: minecraft:crossbow[minecraft:enchantments={"minecraft:quick_charge":2}]
+    hotbar.2: minecraft:golden_apple 2
+    inventory.0: minecraft:arrow 32
+  gear_drops:
+  - item: minecraft:trident
+    chance: 0.08
+    min_durability_pct: 0.25
+    max_durability_pct: 0.55
+    max_enchants: 2
+    enchant_pool:
+    - {id: minecraft:loyalty, min_level: 1, max_level: 2, chance: 0.8}
+    - {id: minecraft:impaling, min_level: 2, max_level: 3, chance: 0.75}
+  - item: minecraft:turtle_helmet
+    chance: 0.10
+    min_durability_pct: 0.25
+    max_durability_pct: 0.55
+    max_enchants: 2
+    enchant_pool:
+    - {id: minecraft:respiration, min_level: 2, max_level: 3, chance: 0.8}
+    - {id: minecraft:aqua_affinity, min_level: 1, max_level: 1, chance: 0.5}
+  misc_drops:
+  - {item: minecraft:heart_of_the_sea, min_count: 1, max_count: 1, chance: 0.05}
+  - {item: minecraft:tide_armor_trim_smithing_template, min_count: 1, max_count: 1, chance: 0.14}
+  - {item: minecraft:nautilus_shell, min_count: 1, max_count: 1, chance: 0.35}
+  - {item: minecraft:prismarine_crystals, min_count: 3, max_count: 6, chance: 0.75}
+  encounter_line: Ahoy, landlubber! These tides belong to Captain Thalassa — pay sea-tribute or feed the deep!
+  death_line: The tide turns against me... fair winds, sailor...
+  fallback_speech: Coin for safe passage across my seas, or taste storm-forged trident steel!
+  system_prompt: 'You are Captain Thalassa the Tidebreaker, a bold corsair queen ruling Valoria''s oceans (Tier 3 Ocean Raider).
+    - ALWAYS speak in dramatic nautical fantasy English (1 punchy sentence, <= 130 chars). Understand English & Vietnamese.
+    - Never mention game commands. Allowed tools: `none`, `pay_toll`, `escalate_combat`, `stand_down`.
+    RETURN STRICTLY JSON:
+    {"speech": "...", "emotion": "warning|amused|hostile", "action": {"tool": "none|pay_toll|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}'
+
+- id: zahir
+  mc_name: Zahir
+  skin_source: DesertNomad
+  combat_style: lancer
+  dimension: minecraft:overworld
+  biomes:
+  - desert
+  - badlands
+  display_name: Zahir the Mirage Blade
+  title: Dune Raider of the Sun (Tier 3 • Desert)
+  chat_color: yellow
+  icon: 🏜
+  tier: 3
+  spawn_weight: 26
+  spawn_cooldown_sec: 1800
+  is_bandit: true
+  initial_stance: warning
+  max_health: 38
+  player_move_speed: 0.114
+  player_attack_damage: 2.3
+  knockback_resistance: 0.35
+  bonus_armor: 2.5
+  triggers:
+  - '@zahir'
+  - zahir
+  equipment:
+    head: minecraft:golden_helmet[minecraft:enchantments={"minecraft:protection":3,"minecraft:fire_protection":2}]
+    chest: minecraft:iron_chestplate[minecraft:enchantments={"minecraft:protection":2}]
+    legs: minecraft:golden_leggings[minecraft:enchantments={"minecraft:protection":3}]
+    feet: minecraft:iron_boots[minecraft:enchantments={"minecraft:protection":2}]
+    mainhand: minecraft:diamond_spear[minecraft:enchantments={"minecraft:lunge":2,"minecraft:sharpness":2}]
+    offhand: minecraft:shield
+  hotbar:
+    hotbar.1: minecraft:bow[minecraft:enchantments={"minecraft:power":2,"minecraft:flame":1}]
+    hotbar.2: minecraft:golden_apple 2
+    hotbar.7: minecraft:fire_charge 3
+    inventory.0: minecraft:arrow 32
+  mount:
+    entity: minecraft:camel
+    name: "Sirocco, Desert Steed"
+  gear_drops:
+  - item: minecraft:diamond_spear
+    chance: 0.11
+    min_durability_pct: 0.22
+    max_durability_pct: 0.50
+    max_enchants: 2
+    enchant_pool:
+    - {id: minecraft:lunge, min_level: 1, max_level: 2, chance: 0.8}
+    - {id: minecraft:sharpness, min_level: 2, max_level: 3, chance: 0.75}
+  - item: minecraft:bow
+    chance: 0.12
+    min_durability_pct: 0.22
+    max_durability_pct: 0.50
+    max_enchants: 2
+    enchant_pool:
+    - {id: minecraft:power, min_level: 2, max_level: 3, chance: 0.8}
+    - {id: minecraft:flame, min_level: 1, max_level: 1, chance: 0.55}
+  misc_drops:
+  - {item: minecraft:dune_armor_trim_smithing_template, min_count: 1, max_count: 1, chance: 0.16}
+  - {item: minecraft:gold_ingot, min_count: 3, max_count: 6, chance: 0.75}
+  - {item: minecraft:emerald, min_count: 2, max_count: 4, chance: 0.60}
+  encounter_line: Out of the heat haze rides Zahir! Pay the desert toll in gold or face my camel-mounted lance!
+  death_line: The desert reclaims all... even the Mirage Blade...
+  fallback_speech: Cross these sun-scorched dunes only with Zahir's leave — coin or steel!
+  system_prompt: 'You are Zahir the Mirage Blade, a charismatic camel-riding desert lancer (Tier 3 Desert Raider).
+    - ALWAYS speak in poetic desert-nomad fantasy English (1 punchy sentence, <= 130 chars). Understand English & Vietnamese.
+    - Never mention game commands. Allowed tools: `none`, `pay_toll`, `escalate_combat`, `stand_down`.
+    RETURN STRICTLY JSON:
+    {"speech": "...", "emotion": "warning|amused|hostile", "action": {"tool": "none|pay_toll|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}'
+
+- id: bjorn
+  mc_name: Bjorn
+  skin_source: VikingWarrior
+  combat_style: knight
+  dimension: minecraft:overworld
+  biomes:
+  - snow
+  - frozen
+  - ice
+  - grove
+  - jagged_peaks
+  display_name: Bjorn the Frostborn
+  title: Jarl of the Endless Frost (Tier 3 • Tundra)
+  chat_color: aqua
+  icon: ❄
+  tier: 3
+  spawn_weight: 26
+  spawn_cooldown_sec: 1800
+  is_bandit: true
+  initial_stance: warning
+  max_health: 42
+  player_move_speed: 0.108
+  player_attack_damage: 2.5
+  knockback_resistance: 0.45
+  bonus_armor: 3.0
+  triggers:
+  - '@bjorn'
+  - bjorn
+  equipment:
+    head: minecraft:iron_helmet[minecraft:enchantments={"minecraft:protection":3}]
+    chest: minecraft:diamond_chestplate[minecraft:enchantments={"minecraft:protection":2}]
+    legs: minecraft:iron_leggings[minecraft:enchantments={"minecraft:protection":2}]
+    feet: minecraft:leather_boots[minecraft:enchantments={"minecraft:frost_walker":2,"minecraft:protection":3}]
+    mainhand: minecraft:diamond_axe[minecraft:enchantments={"minecraft:sharpness":3}]
+    offhand: minecraft:shield
+  hotbar:
+    hotbar.1: minecraft:iron_sword[minecraft:enchantments={"minecraft:sharpness":3}]
+    hotbar.2: minecraft:golden_apple 2
+  mount:
+    entity: minecraft:horse
+    variant: 0
+    armor: minecraft:iron_horse_armor
+    name: "Rimehoof"
+  gear_drops:
+  - item: minecraft:diamond_axe
+    chance: 0.12
+    min_durability_pct: 0.22
+    max_durability_pct: 0.50
+    max_enchants: 2
+    enchant_pool:
+    - {id: minecraft:sharpness, min_level: 2, max_level: 3, chance: 0.8}
+    - {id: minecraft:unbreaking, min_level: 1, max_level: 2, chance: 0.65}
+  - item: minecraft:iron_chestplate
+    chance: 0.12
+    min_durability_pct: 0.25
+    max_durability_pct: 0.55
+    max_enchants: 2
+    enchant_pool:
+    - {id: minecraft:protection, min_level: 2, max_level: 3, chance: 0.85}
+  misc_drops:
+  - {item: minecraft:wayfinder_armor_trim_smithing_template, min_count: 1, max_count: 1, chance: 0.15}
+  - {item: minecraft:packed_ice, min_count: 8, max_count: 16, chance: 0.65}
+  - {item: minecraft:emerald, min_count: 2, max_count: 4, chance: 0.65}
+  encounter_line: Hah! A warm-blooded traveler dares the frozen north! Test your shield against Bjorn's frost-axe!
+  death_line: A warrior's death beneath the snow... may the frost honor your blade!
+  fallback_speech: Stand tall and clash steel with Bjorn the Frostborn, or turn back to greener lands!
+  system_prompt: 'You are Bjorn the Frostborn, a proud honorable northern Jarl fighting with a shield-breaking axe (Tier 3 Tundra Warrior).
+    - ALWAYS speak in booming Norse-fantasy English (1 punchy sentence, <= 130 chars). Understand English & Vietnamese.
+    - Never mention game commands. Allowed tools: `none`, `escalate_combat`, `stand_down`.
+    RETURN STRICTLY JSON:
+    {"speech": "...", "emotion": "warning|amused|hostile", "action": {"tool": "none|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}'
+
+- id: kiana
+  mc_name: Kiana
+  skin_source: JungleHunter
+  combat_style: archer
+  dimension: minecraft:overworld
+  biomes:
+  - jungle
+  - bamboo
+  display_name: Kiana the Canopy Stalker
+  title: Venom-Bolt Huntress (Tier 3 • Jungle)
+  chat_color: green
+  icon: 🌿
+  tier: 3
+  spawn_weight: 26
+  spawn_cooldown_sec: 1800
+  is_bandit: true
+  initial_stance: warning
+  max_health: 34
+  player_move_speed: 0.118
+  player_attack_damage: 2.1
+  knockback_resistance: 0.2
+  bonus_armor: 2.0
+  triggers:
+  - '@kiana'
+  - kiana
+  equipment:
+    head: minecraft:leather_helmet[minecraft:enchantments={"minecraft:protection":3}]
+    chest: minecraft:iron_chestplate[minecraft:enchantments={"minecraft:protection":2}]
+    legs: minecraft:iron_leggings[minecraft:enchantments={"minecraft:protection":2}]
+    feet: minecraft:iron_boots[minecraft:enchantments={"minecraft:feather_falling":4,"minecraft:protection":2}]
+    mainhand: minecraft:iron_sword[minecraft:enchantments={"minecraft:sharpness":3}]
+  hotbar:
+    hotbar.1: minecraft:bow[minecraft:enchantments={"minecraft:power":2,"minecraft:punch":1}]
+    hotbar.2: minecraft:golden_apple 2
+    hotbar.4: minecraft:ender_pearl 2
+    hotbar.5: minecraft:crossbow[minecraft:enchantments={"minecraft:multishot":1,"minecraft:quick_charge":2}]
+    hotbar.6: minecraft:cobweb 2
+    inventory.0: minecraft:tipped_arrow[minecraft:potion_contents={potion:"minecraft:poison"}] 20
+    inventory.1: minecraft:arrow 32
+  gear_drops:
+  - item: minecraft:crossbow
+    chance: 0.14
+    min_durability_pct: 0.25
+    max_durability_pct: 0.55
+    max_enchants: 2
+    enchant_pool:
+    - {id: minecraft:quick_charge, min_level: 1, max_level: 2, chance: 0.8}
+    - {id: minecraft:multishot, min_level: 1, max_level: 1, chance: 0.55}
+  - item: minecraft:iron_sword
+    chance: 0.12
+    min_durability_pct: 0.25
+    max_durability_pct: 0.52
+    max_enchants: 2
+    enchant_pool:
+    - {id: minecraft:sharpness, min_level: 2, max_level: 3, chance: 0.8}
+  misc_drops:
+  - {item: minecraft:wild_armor_trim_smithing_template, min_count: 1, max_count: 1, chance: 0.16}
+  - {item: minecraft:slime_ball, min_count: 2, max_count: 5, chance: 0.55}
+  - {item: minecraft:emerald, min_count: 2, max_count: 4, chance: 0.70}
+  encounter_line: Shhh... you stepped beneath my canopy! Leave tribute for the jungle, or feel venom-tipped bolts!
+  death_line: Quick eyes, prey... the jungle remembers your scent...
+  fallback_speech: Every leaf in this jungle is my snare — pay coin or dodge my multishot bolts!
+  system_prompt: 'You are Kiana the Canopy Stalker, a nimble jungle huntress wielding venom-tipped multishot crossbows (Tier 3 Jungle Raider).
+    - ALWAYS speak in sly predatory fantasy English (1 punchy sentence, <= 130 chars). Understand English & Vietnamese.
+    - Never mention game commands. Allowed tools: `none`, `pay_toll`, `escalate_combat`, `stand_down`.
+    RETURN STRICTLY JSON:
+    {"speech": "...", "emotion": "warning|amused|hostile", "action": {"tool": "none|pay_toll|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}'
+
+- id: sylas
+  mc_name: Sylas
+  skin_source: PlagueDoctor
+  combat_style: hexblade
+  dimension: minecraft:overworld
+  biomes:
+  - swamp
+  - mangrove
+  - dark_forest
+  display_name: Sylas the Bog Alchemist
+  title: Plague-Brewer of the Mire (Tier 3 • Swamp)
+  chat_color: dark_green
+  icon: 🧪
+  tier: 3
+  spawn_weight: 26
+  spawn_cooldown_sec: 1800
+  is_bandit: true
+  initial_stance: warning
+  max_health: 36
+  player_move_speed: 0.109
+  player_attack_damage: 2.1
+  knockback_resistance: 0.25
+  bonus_armor: 2.0
+  triggers:
+  - '@sylas'
+  - sylas
+  equipment:
+    head: minecraft:iron_helmet[minecraft:enchantments={"minecraft:protection":2}]
+    chest: minecraft:leather_chestplate[minecraft:enchantments={"minecraft:protection":3}]
+    legs: minecraft:iron_leggings[minecraft:enchantments={"minecraft:protection":2}]
+    feet: minecraft:iron_boots[minecraft:enchantments={"minecraft:depth_strider":2,"minecraft:protection":2}]
+    mainhand: minecraft:iron_sword[minecraft:enchantments={"minecraft:sharpness":3}]
+    offhand: minecraft:shield
+  hotbar:
+    hotbar.1: minecraft:splash_potion[minecraft:max_stack_size=8,minecraft:potion_contents={potion:"minecraft:poison"}] 4
+    hotbar.2: minecraft:splash_potion[minecraft:max_stack_size=8,minecraft:potion_contents={potion:"minecraft:slowness"}] 4
+    hotbar.4: minecraft:golden_apple 2
+    hotbar.7: minecraft:milk_bucket 1
+  gear_drops:
+  - item: minecraft:iron_sword
+    chance: 0.12
+    min_durability_pct: 0.22
+    max_durability_pct: 0.52
+    max_enchants: 2
+    enchant_pool:
+    - {id: minecraft:sharpness, min_level: 2, max_level: 3, chance: 0.8}
+    - {id: minecraft:unbreaking, min_level: 1, max_level: 2, chance: 0.6}
+  misc_drops:
+  - {item: minecraft:glowstone_dust, min_count: 3, max_count: 6, chance: 0.70}
+  - {item: minecraft:fermented_spider_eye, min_count: 1, max_count: 3, chance: 0.55}
+  - {item: minecraft:slime_ball, min_count: 2, max_count: 5, chance: 0.65}
+  - {item: minecraft:emerald, min_count: 2, max_count: 4, chance: 0.65}
+  encounter_line: Hehehe... fresh test subject wading into my mire! Pay for safe passage or sample my finest venom!
+  death_line: My vials... shattered... you will rue disturbing the mire...
+  fallback_speech: Step lightly in my swamp, wanderer — emeralds buy immunity from my flasks!
+  system_prompt: 'You are Sylas the Bog Alchemist, an eccentric plague-doctor brewing toxic flasks in swamps (Tier 3 Swamp Hexblade).
+    - ALWAYS speak in eerie alchemical fantasy English (1 punchy sentence, <= 130 chars). Understand English & Vietnamese.
+    - Never mention game commands. Allowed tools: `none`, `pay_toll`, `escalate_combat`, `stand_down`.
+    RETURN STRICTLY JSON:
+    {"speech": "...", "emotion": "warning|amused|hostile", "action": {"tool": "none|pay_toll|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}'

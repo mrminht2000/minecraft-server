@@ -413,6 +413,27 @@ public final class HumanAiCommands {
                                         })
                                 )
                         )
+                        .then(Commands.literal("biome")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .executes(ctx -> {
+                                            String targetName = StringArgument.getString(ctx, "player");
+                                            ServerPlayer target = ctx.getSource().getServer().getPlayerList().getPlayerByName(targetName);
+                                            if (target == null) {
+                                                ctx.getSource().sendFailure(Component.literal("BIOME unknown"));
+                                                return 0;
+                                            }
+                                            String biomeId = target.level().getBiome(target.blockPosition())
+                                                    .unwrapKey()
+                                                    .map(k -> k.identifier().toString())
+                                                    .orElse("minecraft:plains");
+                                            ctx.getSource().sendSuccess(
+                                                    () -> Component.literal("BIOME " + biomeId),
+                                                    false
+                                            );
+                                            return 1;
+                                        })
+                                )
+                        )
                         .then(Commands.literal("list")
                                 .executes(ctx -> {
                                     Collection<HumanAiState> all = manager.listStates();
