@@ -526,7 +526,7 @@ def _builder_fallback(player: str, msg: str, live_world: dict[str, Any] | None =
         return NpcDecision(f"I can flatten hills for your base, build 5 Guild designs (plus any saved .nbt structure rotated 4 ways!), or relocate an existing building — just tell me what you have in mind, {player}!", "friendly", "none", {}, 0, "")
 
     if _has_any(low, ("flatten", "clear", "level", "san phẳng", "san phang", "dọn đất", "don dat", "làm phẳng", "lam phang")):
-        m_rad = re.search(r"\b(\d{1,2})\b", low)
+        m_rad = re.search(r"\b(\d{1,2})(?:\s*[x×]\s*\d{1,2})?\b", low)
         rad = int(m_rad.group(1)) if m_rad else 0
         return NpcDecision(f"Rolling up my sleeves to level the ground for you, {player}!", "friendly", "start_flatten", {"radius": rad}, 0, "")
     if _has_any(low, ("move", "relocate", "shift", "di chuyển", "di chuyen", "dời nhà", "doi nha", "chuyển nhà", "chuyen nha")):
