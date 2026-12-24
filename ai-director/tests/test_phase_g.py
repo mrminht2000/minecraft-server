@@ -675,5 +675,94 @@ class TestG4SnapshotMsptReset(unittest.IsolatedAsyncioTestCase):
             await mem.close()
 
 
+class TestG3MerchantSpacingAndWorldEventCap(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp_dir = Path(self._tmp.name)
+
+    async def asyncTearDown(self) -> None:
+        self._tmp.cleanup()
+
+    async def test_special_merchant_60s_global_spacing(self) -> None:
+        from unittest.mock import AsyncMock, patch
+
+        director, mem, _, _ = await make_director(self.tmp_dir)
+        try:
+            director.player_positions = {
+                "G1": (0.0, 64.0, 0.0, "minecraft:overworld"),
+                "G2": (500.0, 64.0, 0.0, "minecraft:overworld"),
+            }
+            director.online_players = {"G1", "G2"}
+            director.first_player_seen_at = 0.0
+            director.special_spawn_times = {"g1": 1.0, "g2": 2.0}
+            spawned: list[tuple[str, float]] = []
+
+            async def fake_spawn(player, npc_id, permanent=False, *, now=None):
+                ts = float(now or 0.0)
+                spawned.append((player, ts))
+                director._mark_special_spawn_clock(player, ts, set_global=True)
+                return True
+
+            with (
+                patch.object(director, "spawn_single_role_npc_near", side_effect=fake_spawn),
+                patch.object(director, "_query_daytime", new=AsyncMock(return_value=6000)),
+            ):
+                self.assertTrue(await director._maybe_spawn_natural_role_npc(5000.0))
+                self.assertEqual(spawned, [("G1", 5000.0)])
+                self.assertFalse(await director._maybe_spawn_natural_role_npc(5059.0))
+                self.assertEqual(len(spawned), 1)
+                self.assertTrue(await director._maybe_spawn_natural_role_npc(5060.0))
+                self.assertEqual(spawned, [("G1", 5000.0), ("G2", 5060.0)])
+        finally:
+            await mem.close()
+
+    async def test_world_event_enforces_roaming_hard_cap(self) -> None:
+        from unittest.mock import AsyncMock, patch
+        from src.world_director import ActiveRoamingNpc
+
+        director, mem, _, _ = await make_director(self.tmp_dir)
+        try:
+            director.player_positions = {"P01": (0.0, 64.0, 0.0, "minecraft:overworld")}
+            director.online_players = {"P01"}
+            director.first_player_seen_at = 0.0
+            director.last_world_event_at = 0.0
+
+            def mk(nid: str) -> ActiveRoamingNpc:
+                return ActiveRoamingNpc(
+                    npc_id=nid, mc_name=nid.title(), display_name=nid, tag=f"mc1_{nid}",
+                    dimension="minecraft:overworld", tier=1, is_bandit=True, stance="warning",
+                    spawned_at=1.0, last_interaction=1.0, x=0.0, y=64.0, z=0.0,
+                )
+
+            async def fake_spawn(player, cfg, dim, anchor, min_d, max_d, gear, **kw):
+                act = ActiveRoamingNpc(
+                    npc_id=cfg["id"], mc_name=cfg["mc_name"], display_name=cfg["display_name"],
+                    tag=f"mc1_{cfg['id']}", dimension=dim, tier=3, is_bandit=True, stance="warning",
+                    spawned_at=2000.0, last_interaction=2000.0, x=0.0, y=64.0, z=0.0,
+                    squad_id=kw.get("squad_id", ""),
+                )
+                director.active_roaming[cfg["id"]] = act
+                return act
+
+            with (
+                patch.object(director, "_is_player_protected_from_pvp_spawn", new=AsyncMock(return_value=(False, ""))),
+                patch.object(director, "_query_daytime", new=AsyncMock(return_value=15000)),
+                patch.object(director, "_spawn_adaptive_fake_player", side_effect=fake_spawn),
+            ):
+                # 5 active -> adding 2-NPC World Event would hit 7 > hard_cap(6) -> blocked!
+                director.active_roaming = {f"n{i}": mk(f"n{i}") for i in range(5)}
+                await director._maybe_trigger_world_event(2000.0)
+                self.assertEqual(len(director.active_roaming), 5)
+                self.assertIsNone(director.active_world_event)
+
+                # 4 active -> adding 2-NPC Crimson Hunt hits 6 == hard_cap(6) -> allowed!
+                director.active_roaming = {f"n{i}": mk(f"n{i}") for i in range(4)}
+                await director._maybe_trigger_world_event(2000.0)
+                self.assertEqual(len(director.active_roaming), 6)
+                self.assertIsNotNone(director.active_world_event)
+        finally:
+            await mem.close()
+
+
 if __name__ == "__main__":
     unittest.main()
