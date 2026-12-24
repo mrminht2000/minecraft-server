@@ -230,5 +230,57 @@ class TestI4WorkerInterruption(unittest.IsolatedAsyncioTestCase):
             await mem.close()
 
 
+class TestI6MultiPlayerGod(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp_dir = Path(self._tmp.name)
+
+    async def asyncTearDown(self) -> None:
+        self._tmp.cleanup()
+
+    async def test_concurrent_end_caller_gets_ethereal_reply_without_moving_or_dismissing_god(self) -> None:
+        replies = default_rcon_replies(
+            players=["P01", "P02"],
+            positions={"P01": (0.5, 70.0, 0.5), "P02": (10.5, 65.0, 10.5)},
+            dimensions={"P01": "minecraft:overworld", "P02": "minecraft:the_end"},
+        )
+        rcon = FakeRcon(replies=replies)
+        brain = FakeBrain(decision=NpcDecision("Hear my voice.", "solemn", "none", {}, 0, ""))
+        director, mem, _, _ = await make_director(self.tmp_dir, rcon=rcon, brain=brain)
+        try:
+            director.online_players = {"P01", "P02"}
+            # P01 summons God in Overworld
+            await director._talk_to_god("P01", "@god greetings")
+            self.assertTrue(director.god_active)
+            self.assertEqual(director.god_summoner, "P01")
+            self.assertEqual(director.god_dimension, "minecraft:overworld")
+
+            # P02 in The End calls @god within 60s -> MUST get reply, 0 tp/godhover to P02!
+            rcon.log.clear()
+            await director._talk_to_god("P02", "@god hear me from the end")
+            self.assertEqual(director.god_summoner, "P01")
+            self.assertEqual(director.god_dimension, "minecraft:overworld")
+            self.assertFalse(any("tp Aetherion" in c for c in rcon.log), f"Must NOT tp God to P02: {rcon.log}")
+            self.assertFalse(any("godhover Aetherion P02" in c for c in rcon.log), f"Must NOT move hover to P02: {rcon.log}")
+            self.assertTrue(any("tellraw P02 " in c and "Hear my voice." in c for c in rcon.log))
+
+            # Ethereal P02 saying farewell MUST NOT dismiss P01's physical God!
+            brain.decision = NpcDecision("Farewell.", "solemn", "dismiss", {}, 0, "")
+            await director._talk_to_god("P02", "@god farewell")
+            self.assertTrue(director.god_active)
+            self.assertEqual(director.god_summoner, "P01")
+
+            # After 60s quiet -> P02 summons physical God to The End!
+            director.god_last_active = time.time() - 61.0
+            brain.decision = NpcDecision("I descend.", "solemn", "none", {}, 0, "")
+            rcon.log.clear()
+            await director._talk_to_god("P02", "@god descend now")
+            self.assertEqual(director.god_summoner, "P02")
+            self.assertEqual(director.god_dimension, "minecraft:the_end")
+            self.assertTrue(any("godhover Aetherion P02" in c for c in rcon.log))
+        finally:
+            await mem.close()
+
+
 if __name__ == "__main__":
     unittest.main()

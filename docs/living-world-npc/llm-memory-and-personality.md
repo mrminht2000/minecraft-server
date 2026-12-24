@@ -79,6 +79,7 @@ Cài đặt tại [fallback_engine.py](../../ai-director/src/fallback_engine.py)
 - Dùng đúng văn phong Fantasy theo từng `npc_id` và `PersonalityProfile`, kết hợp dữ liệu thời gian thực (giờ trong game, danh vọng, danh sách hàng bán hôm nay, nhiệm vụ đang mở).
 - Khi `chat_combo` vượt `4.2s` hoặc mọi provider đều down, chuyển mượt sang Offline Brain — người chơi **không bao giờ bị kẹt hội thoại hoặc mất chức năng**.
 - **Phiên trò chuyện (Phase I1)**: Sau khi gọi `@tên` hoặc nhìn vào NPC một lần, trong **`45s`** và bán kính **`8 block`** người chơi nói tiếp không cần tag hay nhìn lại. Phiên kết thúc khi đi xa, hết giờ, nói lời chào tạm biệt, hoặc gọi NPC khác. Nếu có người chơi thật khác trong **`12 block`**, hệ thống tạm quay về luật cũ (`@tên` hoặc nhìn trực tiếp) để không chen ngang.
+- **God phục vụ đa người chơi (Phase I6)**: God hiện thân vật lý bên cạnh người gọi đầu tiên. Nếu người chơi khác gọi `@god` trong vòng **`60s`** kể từ lần cuối hiện thân phục vụ người trước, họ nhận lời đáp riêng dạng âm vang (đủ mọi quyền năng, giá và cooldown tương đương) mà **không kéo hay giải tán thân hình God** đang ở cạnh người đầu.
 
 ---
 

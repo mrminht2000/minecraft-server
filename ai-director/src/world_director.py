@@ -2007,13 +2007,25 @@ class WorldDirector:
     # =========================================================================
     # 1. NPC GOD: Seraph Aetherion (Carpet Creative Fake Player + Guardrails)
     # =========================================================================
-    async def _summon_god_near(self, player: str) -> None:
+    async def _summon_god_near(self, player: str) -> bool:
+        """Summon or move Seraph Aetherion's physical manifestation.
+        Returns False (ethereal voice mode) if God is already serving another player within 60s.
+        """
         async with self._god_summon_lock:
-            pos = self.player_positions.get(player) if (time.time() - self._snapshot_ts) < 5.0 else None
+            now_ts = time.time()
+            if (
+                self.god_active
+                and self.god_summoner
+                and self.god_summoner.lower() != player.lower()
+                and (now_ts - self.god_last_active) < 60.0
+            ):
+                return False
+
+            pos = self.player_positions.get(player) if (now_ts - self._snapshot_ts) < 5.0 else None
             if not pos:
                 pos = await self.get_player_pos(player)
             if not pos:
-                return
+                return False
             x, y, z, dim = pos
             # Spawn directly in open air above the player's own standing column (never inside walls or underground!)
             gx, gy, gz = x, y + 1.65, z
@@ -2044,9 +2056,10 @@ class WorldDirector:
                 await self.rcon.command(f"effect give {mc_name} minecraft:glowing 300 0 true")
                 await self.rcon.command(f"humanai godhover {mc_name} {player}")
 
-            self.god_last_active = time.time()
+            self.god_last_active = now_ts
             self.god_summoner = player
             self.god_dimension = dim
+            return True
 
     async def dismiss_god(self, silent: bool = False) -> None:
         if not self.god_active:
@@ -2498,7 +2511,7 @@ class WorldDirector:
         return voters
 
     async def _talk_to_god(self, player: str, message: str, received_at: float | None = None) -> None:
-        await self._summon_god_near(player)
+        is_physical = await self._summon_god_near(player)
         history = await self.memory.get_recent_turns("god_aetherion", player, limit=10)
         rep = await self.memory.get_reputation(player)
         favor = await self.memory.get_divine_favor(player)
@@ -2517,10 +2530,13 @@ class WorldDirector:
         )
 
         god_mc_pre = self.god_cfg["mc_name"]
-        await self._face_player_immediately(god_mc_pre, player)
-        bubble_task = self._start_delayed_thinking_bubble(
-            god_mc_pre, self.god_cfg["display_name"], self.god_cfg["chat_color"], self.god_cfg["icon"]
-        )
+        if is_physical:
+            await self._face_player_immediately(god_mc_pre, player)
+            bubble_task: asyncio.Task[Any] | None = self._start_delayed_thinking_bubble(
+                god_mc_pre, self.god_cfg["display_name"], self.god_cfg["chat_color"], self.god_cfg["icon"]
+            )
+        else:
+            bubble_task = None
         try:
             decision = await self.brain.decide(
                 system_prompt=self.god_cfg["system_prompt"] + CONVERSATION_STYLE_RULE,
@@ -2540,7 +2556,8 @@ class WorldDirector:
                 ),
             )
         finally:
-            bubble_task.cancel()
+            if bubble_task is not None:
+                bubble_task.cancel()
 
         if decision.tool in {"set_weather_clear", "set_time_day"}:
             live_world["overworld_active_voters"] = await self._get_overworld_active_voters(player)
@@ -2570,9 +2587,9 @@ class WorldDirector:
             speech,
             self.god_cfg["icon"],
             to_player=player,
-            origin=god_mc,
+            origin=(god_mc if is_physical else None),
             radius=32,
-            bubble_host=god_mc,
+            bubble_host=(god_mc if is_physical else None),
             bubble_ticks=160,
         )
         self._record_reply_latency(received_at)
@@ -2592,7 +2609,7 @@ class WorldDirector:
             trust_delta=decision.reputation_delta,
         )
 
-        if result.note == "DISMISS_GOD":
+        if result.note == "DISMISS_GOD" and is_physical:
             await asyncio.sleep(1.5)
             await self.dismiss_god(silent=False)
 
