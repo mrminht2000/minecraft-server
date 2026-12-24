@@ -172,6 +172,86 @@ class TestPr2MustFixRegressions(unittest.IsolatedAsyncioTestCase):
             finally:
                 await mem.close()
 
+    async def test_r2_1_god_roaming_and_vesper_offline_fallback_no_name_error(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            rcon = FakeRcon(replies=default_rcon_replies())
+            director, mem, _, _ = await make_director(pathlib.Path(td), rcon=rcon)
+            try:
+                offline_brain = LLMBrain(director.settings)
+                offline_brain.chat_combo = []
+                director.brain = offline_brain
+
+                # 1. God offline fallback (previously raised NameError: syn_rep/npc_id undefined)
+                await director._talk_to_god("P01", "hello aetherion")
+                self.assertTrue(
+                    any("tellraw" in cmd and "Aetherion" in cmd for cmd in rcon.log),
+                    f"Expected God fallback tellraw reply, got: {rcon.log}",
+                )
+
+                # 2. Roaming NPC offline fallback (previously raised NameError: npc_id undefined)
+                rcon.log.clear()
+                rcfg = director.roaming_cfgs["riven"]
+                active = ActiveRoamingNpc(
+                    npc_id="riven", display_name=rcfg["display_name"], tag="mc1_roam_riven", mc_name="Riven",
+                    is_fake_player=True, is_bandit=True, tier=2, dimension="minecraft:overworld",
+                    stance="warning", x=0.5, y=70.0, z=0.5, spawned_at=time.time(), last_interaction=time.time(),
+                )
+                director.active_roaming["riven"] = active
+                await director._talk_to_roaming_npc("P01", active, "xin chào")
+                self.assertTrue(
+                    any("tellraw" in cmd and "Riven" in cmd for cmd in rcon.log),
+                    f"Expected Riven fallback tellraw reply, got: {rcon.log}",
+                )
+
+                # 3. Vesper offline fallback still uses Syndicate rep (15) to unlock VIP without NameError
+                rcon.log.clear()
+                await mem.adjust_reputation("P01", 15, faction="shadow_syndicate")
+                await director._talk_to_role_npc("P01", "vesper", "vip deal")
+                self.assertTrue(
+                    bool(await mem.get_kv("vip_vesper:p01")),
+                    f"Expected Vesper offline fallback to unlock VIP at Syndicate rep 15; rcon={rcon.log}",
+                )
+            finally:
+                await mem.close()
+
+    async def test_r2_2_periodic_db_maintenance_uses_path_creates_backup_and_retries(self) -> None:
+        import contextlib
+        import sqlite3
+        from unittest.mock import AsyncMock
+
+        with tempfile.TemporaryDirectory() as td:
+            director, mem, _, _ = await make_director(pathlib.Path(td))
+            try:
+                await mem.adjust_reputation("P01", 42)
+                now = time.time()
+
+                # Part A: default backup_dir=None must construct Path("/mc-data/ai-director-backup") (proves Path import)
+                spy = AsyncMock(return_value=pathlib.Path("/mc-data/ai-director-backup/memory.db"))
+                director._last_db_backup_at = 0.0
+                director._last_db_prune_at = now
+                with patch.object(mem, "backup_to", spy):
+                    await director._maybe_run_db_maintenance(now)
+                spy.assert_awaited_once_with(pathlib.Path("/mc-data/ai-director-backup"))
+                self.assertEqual(director._last_db_backup_at, now)
+
+                # Part B: real SQLite snapshot creation via _maybe_run_db_maintenance
+                bdir = pathlib.Path(td) / "backups"
+                director._last_db_backup_at = 0.0
+                await director._maybe_run_db_maintenance(now, backup_dir=bdir)
+                snap = bdir / "memory.db"
+                self.assertTrue(snap.exists())
+                with contextlib.closing(sqlite3.connect(str(snap))) as conn:
+                    rows = conn.execute("SELECT player, score FROM reputation").fetchall()
+                self.assertEqual(rows, [("p01", 42)])
+
+                # Part C: backup error sets 5m retry backoff instead of 6h wait
+                director._last_db_backup_at = 0.0
+                with patch.object(mem, "backup_to", AsyncMock(side_effect=OSError("disk full"))):
+                    await director._maybe_run_db_maintenance(now, backup_dir=bdir)
+                self.assertEqual(director._last_db_backup_at, now - 21600.0 + 300.0)
+            finally:
+                await mem.close()
+
 
 class TestPr2ShouldFixRegressions(unittest.IsolatedAsyncioTestCase):
     async def test_11_bell_disengage_event_switches_active_roaming_to_patrol(self) -> None:

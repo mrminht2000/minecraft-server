@@ -21,6 +21,7 @@ import re
 import time
 import uuid
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -1999,7 +2000,7 @@ class WorldDirector:
                     npc_id="god_aetherion",
                     player=player,
                     message=message,
-                    reputation=(syn_rep if npc_id == "vesper" else rep),
+                    reputation=rep,
                     recent_events=events,
                     live_world=live_world,
                 ),
@@ -3155,7 +3156,7 @@ class WorldDirector:
                     npc_id=active.npc_id,
                     player=player,
                     message=message,
-                    reputation=(syn_rep if npc_id == "vesper" else rep),
+                    reputation=rep,
                     stance=active.stance,
                     familiarity=rel["familiarity"],
                     mood=rel["mood"],
@@ -5022,27 +5023,31 @@ class WorldDirector:
                     self._kick_reflection()
 
                 # 6. Periodic SQLite snapshot backup (every 6h; retry in 5m on error) & daily prune (retry in 10m on error)
-                if (now - self._last_db_backup_at) >= 21600.0:
-                    try:
-                        await self.memory.backup_to(Path("/mc-data/ai-director-backup"))
-                        self._last_db_backup_at = now
-                    except Exception as exc:  # noqa: BLE001
-                        self._last_db_backup_at = now - 21600.0 + 300.0
-                        log.warning("SQLite snapshot backup skipped (retrying in 5m): %s", exc)
-                if (now - self._last_db_prune_at) >= 86400.0:
-                    try:
-                        pruned = await self.memory.prune_old_records(now)
-                        self._last_db_prune_at = now
-                        if any(pruned.values()):
-                            log.info("Daily DB prune completed: %s", pruned)
-                    except Exception as exc:  # noqa: BLE001
-                        self._last_db_prune_at = now - 86400.0 + 600.0
-                        log.warning("Daily DB prune error (retrying in 10m): %s", exc)
+                await self._maybe_run_db_maintenance(now)
 
             except Exception as exc:  # noqa: BLE001
                 log.warning("World Director tick error: %s", exc)
 
             await asyncio.sleep(3.0)
+
+    async def _maybe_run_db_maintenance(self, now: float, backup_dir: Path | None = None) -> None:
+        if (now - self._last_db_backup_at) >= 21600.0:
+            try:
+                target_dir = backup_dir if backup_dir is not None else Path("/mc-data/ai-director-backup")
+                await self.memory.backup_to(target_dir)
+                self._last_db_backup_at = now
+            except Exception as exc:  # noqa: BLE001
+                self._last_db_backup_at = now - 21600.0 + 300.0
+                log.warning("SQLite snapshot backup skipped (retrying in 5m): %s", exc)
+        if (now - self._last_db_prune_at) >= 86400.0:
+            try:
+                pruned = await self.memory.prune_old_records(now)
+                self._last_db_prune_at = now
+                if any(pruned.values()):
+                    log.info("Daily DB prune completed: %s", pruned)
+            except Exception as exc:  # noqa: BLE001
+                self._last_db_prune_at = now - 86400.0 + 600.0
+                log.warning("Daily DB prune error (retrying in 10m): %s", exc)
 
     async def _spawn_syndicate_hunter_pair(
         self, player: str, dim: str, anchor: tuple[float, float, float], gear: Any
