@@ -31,8 +31,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.Level;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CommandBlock;
+import net.minecraft.world.level.block.JigsawBlock;
+import net.minecraft.world.level.block.LightBlock;
+import net.minecraft.world.level.block.ShulkerBoxBlock;
+import net.minecraft.world.level.block.StructureBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -150,18 +156,36 @@ public final class BuilderJobManager {
     public static boolean isProtectedBlock(BlockState st) {
         if (st.isAir()) return false;
         Block b = st.getBlock();
+        if (st.is(BlockTags.SHULKER_BOXES)
+                || b instanceof ShulkerBoxBlock
+                || b instanceof CommandBlock
+                || b instanceof StructureBlock
+                || b instanceof JigsawBlock
+                || b instanceof LightBlock) {
+            return true;
+        }
         return b == Blocks.BEDROCK
                 || b == Blocks.END_PORTAL
                 || b == Blocks.END_PORTAL_FRAME
+                || b == Blocks.END_GATEWAY
                 || b == Blocks.NETHER_PORTAL
-                || b == Blocks.COMMAND_BLOCK
                 || b == Blocks.BARRIER
                 || b == Blocks.SPAWNER
+                || b == Blocks.TRIAL_SPAWNER
+                || b == Blocks.VAULT
+                || b == Blocks.REINFORCED_DEEPSLATE
+                || b == Blocks.BUDDING_AMETHYST
+                || b == Blocks.BEACON
                 || b == Blocks.CHEST
                 || b == Blocks.TRAPPED_CHEST
                 || b == Blocks.ENDER_CHEST
-                || b == Blocks.BARREL
-                || b == Blocks.SHULKER_BOX;
+                || b == Blocks.BARREL;
+    }
+
+    public static boolean isProtectedTarget(ServerLevel level, BlockPos pos) {
+        BlockState cur = level.getBlockState(pos);
+        if (isProtectedBlock(cur)) return true;
+        return level.getBlockEntity(pos) != null;
     }
 
     public boolean isManagedBuilder(String botName) {
@@ -443,6 +467,13 @@ public final class BuilderJobManager {
         if (planned.size() > MAX_REGION_OPS) {
             return "ERR too_many_ops";
         }
+        // Physical safety guard (always active, independent of MC1_BUILD_OWNERSHIP):
+        // never plan to overwrite protected blocks (bedrock, portals, spawners, vaults, beacons, shulkers) or any BlockEntity!
+        for (BlockOp op : planned) {
+            if (!op.targetState.isAir() && isProtectedTarget(level, op.pos)) {
+                return "ERR blocked_target " + op.pos.getX() + " " + op.pos.getY() + " " + op.pos.getZ();
+            }
+        }
 
         ActiveJob job = new ActiveJob(
                 bot.getScoreboardName(), owner.getScoreboardName(), m, label,
@@ -687,6 +718,21 @@ public final class BuilderJobManager {
                 }
             }
         } else {
+            // Re-verify physical safety right before placing (never overwrite bedrock/portals/chests/block entities!)
+            if (isProtectedTarget(level, next.pos)) {
+                job.paused = true;
+                job.pauseReason = "blocked_target@" + next.pos.getX() + "," + next.pos.getY() + "," + next.pos.getZ();
+                ServerPlayer owner = findPlayer(server, job.ownerName);
+                if (owner != null) {
+                    owner.sendSystemMessage(
+                            Component.literal("✦ Builder " + job.botName + " paused: protected block or container at ("
+                                    + next.pos.getX() + "," + next.pos.getY() + "," + next.pos.getZ() + ")! Clear it or cancel.")
+                                    .withStyle(ChatFormatting.RED),
+                            false
+                    );
+                }
+                return;
+            }
             // Never bury the builder inside the block being placed
             if (bot.blockPosition().equals(next.pos) || bot.blockPosition().above().equals(next.pos)) {
                 bot.setPos(bot.getX(), next.pos.getY() + 1.05, bot.getZ());
