@@ -1144,6 +1144,79 @@ class WorldDirector:
             return True, f"sanctuary_bell({act.get('bell', 'near')})"
         return False, ""
 
+    @staticmethod
+    def _humanize_system_note(raw: str) -> str:
+        """Convert any raw internal RCON/builder codes into clean human-readable player notices."""
+        s = (raw or "").strip()
+        if not s:
+            return ""
+        # Strip outer parens if passed like "(...)"
+        if s.startswith("(") and s.endswith(")"):
+            s = s[1:-1].strip()
+        m_start = re.search(r"STARTED\s+(\S+)\s+ops=(\d+)(?:\s+speed=(\d+)t)?", s)
+        if m_start:
+            label = m_start.group(1).replace("_", " ")
+            ops = m_start.group(2)
+            prefix = s[: m_start.start()].strip(" •-")
+            extra = f"{prefix} • " if prefix else ""
+            return f"{extra}Project started: {label} ({ops} blocks)."
+        if s.startswith("POS1 ") or s.startswith("POS2 ") or s.startswith("DEST "):
+            parts = s.split()
+            tag = parts[0]
+            coords = ", ".join(parts[1:4]) if len(parts) >= 4 else ""
+            return f"Surveyor marker {tag} set at ({coords})."
+        if s.startswith("BLUEPRINTS "):
+            return s.replace("BLUEPRINTS ", "Available blueprints: ").replace("builtin=", "Built-in: ").replace("custom=", "| Custom: ")
+        if s.startswith("SAVED "):
+            parts = s.split()
+            return f"Blueprint '{parts[1]}' saved successfully." if len(parts) >= 2 else "Blueprint saved."
+        if s.startswith("DELETED "):
+            parts = s.split()
+            return f"Blueprint '{parts[1]}' deleted." if len(parts) >= 2 else "Blueprint deleted."
+        if s.startswith("RESUMED "):
+            return "Construction resumed."
+        if s.startswith("ERR "):
+            code = s[4:].strip().split()[0].lower()
+            err_map = {
+                "offline": "Player or builder is not online.",
+                "no_selection": "Mark two corners with the Surveyor's Wand first.",
+                "wrong_dimension": "Your marked area is in a different dimension.",
+                "too_large": "Selected area exceeds the maximum allowed dimensions.",
+                "too_many_ops": "Project exceeds the 6,000-block limit.",
+                "nothing_to_do": "No blocks need to be changed in the selected area.",
+                "unknown_blueprint": "Blueprint name was not found.",
+                "busy": "Bram is already working on an active job.",
+                "block_entity": "Remove chests, furnaces, or signs inside the area first.",
+                "blocked_target": "Destination overlaps a protected block or container.",
+                "name_taken": "That blueprint name is already taken.",
+                "not_author": "Only the blueprint's author can delete it.",
+                "not_found": "Blueprint not found.",
+                "owned_by": "That area belongs to another player's Sanctuary Bell.",
+                "no_job": "There is no paused project to resume.",
+            }
+            return err_map.get(code, "Action could not be completed.")
+        return s
+
+    async def _acknowledge_cooldown_nod(self, player: str, lower_msg: str) -> None:
+        """During the 4s chat cooldown, make the addressed NPC turn and nod rather than ignoring the player silently."""
+        host: str | None = None
+        if any(trig in lower_msg for trig in self.god_cfg["summon_triggers"]) and self.god_active:
+            host = self.god_cfg["mc_name"]
+        elif "@bram" in lower_msg and player.lower() in self.active_builders:
+            host = "Bram"
+        else:
+            for npc_id, cfg in self.role_cfgs.items():
+                if f"@{npc_id}" in lower_msg and npc_id in self.active_roles:
+                    host = str(cfg.get("mc_name", ""))
+                    break
+            if not host:
+                for npc_id, active in self.active_roaming.items():
+                    if f"@{npc_id}" in lower_msg:
+                        host = active.mc_name
+                        break
+        if host:
+            asyncio.create_task(self.rcon.command(f"humanai emote {host} nod {sanitize_player(player)}"))
+
     async def _handle_chat(self, player: str, message: str) -> None:
         lower = message.lower().strip()
         # Any player chat resets passive AFK timer & clears post-AFK-death freeze
@@ -1282,9 +1355,10 @@ class WorldDirector:
             await self.start_ascension_trial(player, requested_tier=req_tier)
             return
 
-        # Per-player chat cooldown for LLM calls
+        # Per-player chat cooldown for LLM calls: NPC visibly looks & nods instead of ignoring silently!
         now = time.time()
         if now - self.chat_rate_limit.get(player.lower(), 0.0) < self.settings.chat_cooldown_sec:
+            await self._acknowledge_cooldown_nod(player, lower)
             return
 
         # ---------------------------------------------------------------------
@@ -1898,8 +1972,14 @@ class WorldDirector:
         result = await self.guardrails.execute_god_tool(player, decision.tool, decision.args, live_world=live_world)
         await self._sync_player_second_wind(player)
         speech = decision.speech
-        if decision.tool not in {"none", "", "dismiss"} and result.note:
-            speech = f"{speech} ({result.note})"
+        sys_note = ""
+        if decision.tool not in {"none", "", "dismiss"}:
+            clean_note = self._humanize_system_note(result.note)
+            if not result.executed:
+                # Ensure spoken dialogue matches actual failed outcome (never claim a blessing succeeded!)
+                speech = clean_note or f"Patience, {player} — the celestial weave cannot grant that just yet."
+            elif clean_note:
+                sys_note = clean_note
 
         god_mc = self.god_cfg["mc_name"]
         await self.rcon.npc_say(
@@ -1915,6 +1995,8 @@ class WorldDirector:
             bubble_host=god_mc,
             bubble_ticks=160,
         )
+        if sys_note:
+            await self.rcon.system_notice(player, sys_note, "aqua")
 
         await self._post_chat_memory_update(
             "god_aetherion",
@@ -3188,18 +3270,19 @@ class WorldDirector:
         )
         await self.memory.touch_relationship(active.npc_id, player, trust_delta=8)
         await self.memory.adjust_grudge(active.npc_id, player, g_shift)
-        disc_note = " (Syndicate friend discount!)" if syn_rep >= 15 else ""
+        disc_note = " — Syndicate friend discount!" if syn_rep >= 15 else ""
         await self.rcon.npc_say(
             player,
             cfg["display_name"],
             cfg["title"],
             cfg["chat_color"],
-            f"Haha, smart choice, {player}! Take your safe passage{disc_note} — the Shadow Syndicate remembers good business! (+4 Syndicate Rep: {syn_new})",
+            f"Haha, smart choice, {player}! Take your safe passage{disc_note} — the Shadow Syndicate remembers good business!",
             cfg["icon"],
             to_player=player,
             origin=active.mc_name,
             radius=28,
         )
+        await self.rcon.system_notice(player, f"Safe passage paid (+4 Shadow Syndicate Reputation: {syn_new}).", "gold")
         await self._despawn_roaming(active)
         self.active_roaming.pop(active.npc_id, None)
         toll_label = toll_item.split(":")[-1].replace("_", " ")
@@ -3809,10 +3892,14 @@ class WorldDirector:
                 trade_note = ""
         elif decision.tool == "offer_quest":
             ok, note = await self._offer_dynamic_quest(player, npc_id, cfg["display_name"])
-            trade_note = f" ({note})" if note else ""
+            if not ok:
+                decision.speech = f"You already have a task on hand, {player}."
+            trade_note = note or ""
         elif decision.tool == "complete_quest":
             ok, note = await self._try_complete_quest(player, npc_id, cfg["display_name"])
-            trade_note = f" ({note})" if note else ""
+            if not ok:
+                decision.speech = f"Not quite ready to turn that in yet, {player}."
+            trade_note = note or ""
 
         # Scheduled Trial Herald (`Archon Valen`): natural-language Ascension Trial activation (no !trial command needed!)
         wants_trial = (
@@ -3828,20 +3915,23 @@ class WorldDirector:
             if req_t == 0 and m_t:
                 req_t = int(m_t.group(1))
             asyncio.create_task(self.start_ascension_trial(player, requested_tier=(req_t if 1 <= req_t <= 5 else None)))
-            trade_note = " (Summoning Ascension Trial!)"
+            trade_note = "Summoning Ascension Trial!"
 
         await self.rcon.npc_say(
             player,
             cfg["display_name"],
             cfg["title"],
             cfg["chat_color"],
-            f"{decision.speech}{trade_note}",
+            decision.speech,
             cfg["icon"],
             to_player=player,
             origin=role_sel,
             radius=28,
             bubble_host=role_bubble,
         )
+        clean_trade_note = self._humanize_system_note(trade_note)
+        if clean_trade_note:
+            await self.rcon.system_notice(player, clean_trade_note, "gold")
         # Note: _post_chat_memory_update already applied personality-scaled trust + faction reputation!
         await self._post_chat_memory_update(
             npc_id,
@@ -4055,7 +4145,8 @@ class WorldDirector:
                 mats = est.split("mats=", 1)[1] if "mats=" in (est or "") else "none"
                 note = f"{ops} blocks • Fee: {fee}E (-{disc}%) • Mats: {mats}"
             else:
-                speech = f"Mark an area with your Surveyor's Wand or name one of our blueprints first, {p}! ({est})"
+                speech = f"Mark an area with your Surveyor's Wand or name one of our blueprints first, {p}!"
+                note = est or ""
         elif tool == "start_flatten":
             m_rad_arg = re.search(r"\d+", str(args.get("radius", 0) or 0))
             rad = int(m_rad_arg.group(0)) if m_rad_arg else 0
@@ -4075,7 +4166,8 @@ class WorldDirector:
                 if ok_job:
                     note = f"-{fee}E (-{disc}%) • {job_res}"
                 else:
-                    speech = f"Could not start leveling ({ops} blocks, {fee}E - {disc}%): {job_res}"
+                    speech = f"Hold on, {p} — I couldn't start leveling that ground right now."
+                    note = f"{self._humanize_system_note(job_res)} ({ops} blocks, {fee}E -{disc}%)"
         elif tool == "start_blueprint":
             bp = self._sanitize_builder_bp(args.get("blueprint", ""), default="")
             rot = self._sanitize_builder_rotation(args.get("rotation", "north"))
@@ -4097,7 +4189,8 @@ class WorldDirector:
                         note = f"-{fee}E (-{disc}%) • {job_res}"
                     else:
                         mats = est.split("mats=", 1)[1] if "mats=" in (est or "") else ""
-                        speech = f"Could not start '{bp}' ({ops} blocks, {fee}E -{disc}%): {job_res}" + (f" Materials: {mats}" if mats else "")
+                        speech = f"Hold on, {p} — I couldn't begin '{bp}' just yet."
+                        note = f"{self._humanize_system_note(job_res)} ({ops} blocks, {fee}E -{disc}%)" + (f" • Materials: {mats}" if mats else "")
         elif tool == "start_move":
             if not self.settings.bram_move_enabled:
                 speech = f"Relocating existing structures is temporarily closed by the Guild while we upgrade our ledger, {p} — I can still flatten land or build blueprints!"
@@ -4116,17 +4209,20 @@ class WorldDirector:
                     )
                     if ok_job:
                         note = f"-{fee}E (-{disc}%) • {job_res}"
-                    elif job_res.startswith("ERR protected_container"):
-                        speech = f"Empty any chests or barrels inside that building first, {p}, so not a single coin is lost!"
+                    elif job_res.startswith("ERR protected_container") or job_res.startswith("ERR block_entity"):
+                        speech = f"Empty any chests, furnaces, or barrels inside that building first, {p}, so not a single coin is lost!"
                     else:
-                        speech = f"Couldn't start the move ({fee}E -{disc}%): {job_res}"
+                        speech = f"Hold on, {p} — I couldn't begin relocating that structure right now."
+                        note = f"{self._humanize_system_note(job_res)} ({fee}E -{disc}%)"
 
-        full_speech = f"{speech} ({note})" if note else speech
         await self.rcon.npc_say(
-            p, b_cfg["display_name"], b_cfg["title"], b_cfg["chat_color"], full_speech, b_cfg["icon"],
+            p, b_cfg["display_name"], b_cfg["title"], b_cfg["chat_color"], speech, b_cfg["icon"],
             to_player=p, origin=("Bram" if tool != "dismiss_builder" else p), radius=36,
             bubble_host=("Bram" if tool != "dismiss_builder" else None), bubble_ticks=150,
         )
+        clean_note = self._humanize_system_note(note)
+        if clean_note:
+            await self.rcon.system_notice(p, clean_note, "yellow")
         await self._post_chat_memory_update(
             "bram", b_cfg["display_name"], player, message, speech, decision.memory_note,
             importance=5, tags=["builder", tier], pinned=False, trust_delta=0,
@@ -4694,8 +4790,6 @@ class WorldDirector:
                             active.warned_players.add(p)
                             active.last_interaction = now
                             enc_line = active.custom_taunt or cfg["encounter_line"]
-                            if active.adaptation_level > 0 and not active.custom_taunt:
-                                enc_line = f"{enc_line} [Adapted Lv.{active.adaptation_level}]"
                             await self.rcon.npc_say(
                                 p,
                                 active.display_name,
