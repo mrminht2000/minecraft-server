@@ -1401,8 +1401,8 @@ npcs:
     mainhand: minecraft:mace[minecraft:enchantments={"minecraft:density":1}]
     offhand: minecraft:shield
   hotbar:
-    hotbar.1: minecraft:splash_potion[minecraft:potion_contents={potion:"minecraft:strong_healing"}] 6
-    hotbar.2: minecraft:splash_potion[minecraft:potion_contents={potion:"minecraft:swiftness"}] 4
+    hotbar.1: minecraft:splash_potion[minecraft:max_stack_size=8,minecraft:potion_contents={potion:"minecraft:strong_healing"}] 6
+    hotbar.2: minecraft:splash_potion[minecraft:max_stack_size=8,minecraft:potion_contents={potion:"minecraft:swiftness"}] 4
     hotbar.3: minecraft:golden_apple 2
   gear_drops: []
   misc_drops: []

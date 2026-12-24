@@ -794,6 +794,7 @@ public final class HumanAiController {
                 }
                 bot.level().sendParticles(ParticleTypes.LARGE_SMOKE, bot.getX(), bot.getY() + 1.0, bot.getZ(), 28, 0.6, 0.7, 0.6, 0.05);
                 HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] DISENGAGE {} FROM {}", state.botName, target.getScoreboardName());
+                state.retreatCooldownTicks = 600;
                 return;
             }
             state.retreatTicks = 65; // ~3.2s tactical withdrawal + recovery
@@ -967,8 +968,11 @@ public final class HumanAiController {
             } else {
                 state.tridentChargeTicks++;
                 if (state.tridentChargeTicks >= 13) {
+                    bot.setYRot(state.currentYaw);
+                    bot.setXRot(state.currentPitch);
                     bot.releaseUsingItem();
                     bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+                    HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] PVP_SKILL {} TRIDENT_THROW target={}", state.botName, target.getScoreboardName());
                     state.tridentChargeTicks = 0;
                     state.tridentCooldownTicks = 115; // 5.75s cooldown
                 }
@@ -979,11 +983,12 @@ public final class HumanAiController {
         // --- Priority D0e (v3.6): Finite Fire Charge Blast (pressures shields & flushes campers!) ---
         if (state.fireChargeCooldownTicks == 0
                 && !bot.isUsingItem()
-                && dist >= 5.0 && dist <= 18.0
+                && dist >= 4.5 && dist <= 18.0
                 && bot.hasLineOfSight(target)
-                && ThreadLocalRandom.current().nextInt(16) == 0) {
+                && ThreadLocalRandom.current().nextInt(6) == 0) {
             int fcSlot = findHotbarItem(bot, Items.FIRE_CHARGE);
             if (fcSlot >= 0 && tryLaunchFireCharge(bot, pack, state, target, fcSlot)) {
+                HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] PVP_SKILL {} FIRE_CHARGE target={}", state.botName, target.getScoreboardName());
                 return;
             }
         }
