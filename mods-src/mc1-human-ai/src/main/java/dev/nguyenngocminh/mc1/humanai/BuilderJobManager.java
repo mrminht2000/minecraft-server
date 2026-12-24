@@ -59,6 +59,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -159,10 +160,21 @@ public final class BuilderJobManager {
         }
     }
 
+    private static final int BELL_CLAIM_RADIUS = 24;
+    private static final boolean BUILD_OWNERSHIP_ENABLED = "true".equalsIgnoreCase(System.getenv("MC1_BUILD_OWNERSHIP"));
+
+    public static boolean isBuildOwnershipEnabled() {
+        return BUILD_OWNERSHIP_ENABLED;
+    }
+
+    private record BellClaim(String dimId, BlockPos pos, String ownerLower) {}
+
     private final Map<String, Selection> selections = new ConcurrentHashMap<>();
     private final Map<String, ActiveJob> activeJobs = new ConcurrentHashMap<>();
     private final Map<String, Long> wandClickCooldown = new ConcurrentHashMap<>();
+    private final Map<String, BellClaim> bellClaims = new ConcurrentHashMap<>();
     private boolean loadedPersistedJobs = false;
+    private boolean bellClaimsDirty = false;
     private long tickCounter = 0L;
 
     public static int ticksForTier(String tier) {
@@ -249,6 +261,44 @@ public final class BuilderJobManager {
             return InteractionResult.PASS;
         }
         ItemStack held = sp.getMainHandItem();
+        // Optional Bell-based build ownership claim (disabled by default via MC1_BUILD_OWNERSHIP=false)
+        if (BUILD_OWNERSHIP_ENABLED && held.isEmpty() && sp.isShiftKeyDown()) {
+            BlockPos clickedBell = hit.getBlockPos();
+            if (level.getBlockState(clickedBell).is(Blocks.BELL) && level instanceof ServerLevel sl) {
+                String pKey = sp.getScoreboardName().toLowerCase(Locale.ROOT);
+                String dimId = sl.dimension().identifier().toString();
+                String claimKey = bellClaimKey(dimId, clickedBell);
+                BellClaim existing = bellClaims.get(claimKey);
+                if (existing != null) {
+                    if (existing.ownerLower().equals(pKey)) {
+                        sp.sendSystemMessage(
+                                Component.literal("✦ This Sanctuary Bell is already claimed by you (24-block builder zone).")
+                                        .withStyle(ChatFormatting.AQUA),
+                                true
+                        );
+                    } else {
+                        sp.sendSystemMessage(
+                                Component.literal("✦ This Sanctuary Bell is already claimed by " + existing.ownerLower() + ".")
+                                        .withStyle(ChatFormatting.RED),
+                                true
+                        );
+                    }
+                } else {
+                    bellClaims.put(claimKey, new BellClaim(dimId, clickedBell.immutable(), pKey));
+                    bellClaimsDirty = true;
+                    saveBellClaims(sl.getServer());
+                    sl.playSound(null, clickedBell, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.9f, 1.25f);
+                    sp.sendSystemMessage(
+                            Component.literal("✦ Claimed Sanctuary Bell (24-block builder protection) for " + sp.getScoreboardName() + "!")
+                                    .withStyle(ChatFormatting.GOLD),
+                            true
+                    );
+                    HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] BELL_CLAIM owner={} dim={} pos=({},{},{})",
+                            pKey, dimId, clickedBell.getX(), clickedBell.getY(), clickedBell.getZ());
+                }
+                return InteractionResult.SUCCESS;
+            }
+        }
         if (!held.is(Items.STICK)) {
             return InteractionResult.PASS;
         }
@@ -308,6 +358,143 @@ public final class BuilderJobManager {
             sl.sendParticles(ParticleTypes.WAX_ON, clicked.getX() + 0.5, clicked.getY() + 1.05, clicked.getZ() + 0.5, 10, 0.3, 0.3, 0.3, 0.02);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    public void onBlockBroken(Level level, BlockPos pos, BlockState state) {
+        if (!BUILD_OWNERSHIP_ENABLED || level == null || level.isClientSide() || !(level instanceof ServerLevel sl)) return;
+        if (!state.is(Blocks.BELL)) return;
+        String key = bellClaimKey(sl.dimension().identifier().toString(), pos);
+        BellClaim removed = bellClaims.remove(key);
+        if (removed != null) {
+            bellClaimsDirty = true;
+            saveBellClaims(sl.getServer());
+            HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] BELL_UNCLAIM owner={} dim={} pos=({},{},{})",
+                    removed.ownerLower(), removed.dimId(), pos.getX(), pos.getY(), pos.getZ());
+        }
+    }
+
+    private static String bellClaimKey(String dimId, BlockPos pos) {
+        return dimId + "|" + pos.getX() + "," + pos.getY() + "," + pos.getZ();
+    }
+
+    private String findOtherOwnerAt(ServerLevel level, BlockPos pos, String actorLower) {
+        if (!BUILD_OWNERSHIP_ENABLED || bellClaims.isEmpty() || level == null || pos == null) return null;
+        String dimId = level.dimension().identifier().toString();
+        double maxSq = (double) BELL_CLAIM_RADIUS * BELL_CLAIM_RADIUS;
+        for (Iterator<Map.Entry<String, BellClaim>> it = bellClaims.entrySet().iterator(); it.hasNext(); ) {
+            BellClaim claim = it.next().getValue();
+            if (!claim.dimId().equals(dimId)) continue;
+            if (level.isLoaded(claim.pos()) && !level.getBlockState(claim.pos()).is(Blocks.BELL)) {
+                it.remove();
+                bellClaimsDirty = true;
+                continue;
+            }
+            if (claim.ownerLower().equals(actorLower)) continue;
+            if (claim.pos().distSqr(pos) <= maxSq) {
+                return claim.ownerLower();
+            }
+        }
+        return null;
+    }
+
+    private String findOtherOwnerInBox(ServerLevel level, BlockPos a, BlockPos b, String actorLower) {
+        if (!BUILD_OWNERSHIP_ENABLED || bellClaims.isEmpty() || level == null || a == null || b == null) return null;
+        String dimId = level.dimension().identifier().toString();
+        int minX = Math.min(a.getX(), b.getX()), maxX = Math.max(a.getX(), b.getX());
+        int minY = Math.min(a.getY(), b.getY()), maxY = Math.max(a.getY(), b.getY());
+        int minZ = Math.min(a.getZ(), b.getZ()), maxZ = Math.max(a.getZ(), b.getZ());
+        double maxSq = (double) BELL_CLAIM_RADIUS * BELL_CLAIM_RADIUS;
+        for (Iterator<Map.Entry<String, BellClaim>> it = bellClaims.entrySet().iterator(); it.hasNext(); ) {
+            BellClaim claim = it.next().getValue();
+            if (!claim.dimId().equals(dimId)) continue;
+            if (level.isLoaded(claim.pos()) && !level.getBlockState(claim.pos()).is(Blocks.BELL)) {
+                it.remove();
+                bellClaimsDirty = true;
+                continue;
+            }
+            if (claim.ownerLower().equals(actorLower)) continue;
+            BlockPos bp = claim.pos();
+            double cx = Math.max(minX, Math.min(bp.getX(), maxX));
+            double cy = Math.max(minY, Math.min(bp.getY(), maxY));
+            double cz = Math.max(minZ, Math.min(bp.getZ(), maxZ));
+            double dx = bp.getX() - cx, dy = bp.getY() - cy, dz = bp.getZ() - cz;
+            if (dx * dx + dy * dy + dz * dz <= maxSq) {
+                return claim.ownerLower();
+            }
+        }
+        return null;
+    }
+
+    private String findOtherOwnerInOps(ServerLevel level, List<BlockOp> ops, String actorLower) {
+        if (!BUILD_OWNERSHIP_ENABLED || bellClaims.isEmpty() || level == null || ops == null || ops.isEmpty()) return null;
+        int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
+        int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
+        for (BlockOp op : ops) {
+            BlockPos p = op.pos;
+            if (p.getX() < minX) minX = p.getX();
+            if (p.getY() < minY) minY = p.getY();
+            if (p.getZ() < minZ) minZ = p.getZ();
+            if (p.getX() > maxX) maxX = p.getX();
+            if (p.getY() > maxY) maxY = p.getY();
+            if (p.getZ() > maxZ) maxZ = p.getZ();
+        }
+        if (findOtherOwnerInBox(level, new BlockPos(minX, minY, minZ), new BlockPos(maxX, maxY, maxZ), actorLower) == null) {
+            return null;
+        }
+        for (BlockOp op : ops) {
+            String other = findOtherOwnerAt(level, op.pos, actorLower);
+            if (other != null) return other;
+        }
+        return null;
+    }
+
+    private Path getBellClaimsPath(MinecraftServer server) {
+        return server.getWorldPath(LevelResource.ROOT).resolve("mc1-bell-claims.nbt");
+    }
+
+    private void saveBellClaims(MinecraftServer server) {
+        if (server == null) return;
+        try {
+            Path target = getBellClaimsPath(server);
+            Path tmp = target.resolveSibling("mc1-bell-claims.nbt.tmp");
+            CompoundTag root = new CompoundTag();
+            ListTag list = new ListTag();
+            for (BellClaim c : bellClaims.values()) {
+                CompoundTag tag = new CompoundTag();
+                tag.putString("dim", c.dimId());
+                tag.putInt("x", c.pos().getX());
+                tag.putInt("y", c.pos().getY());
+                tag.putInt("z", c.pos().getZ());
+                tag.putString("owner", c.ownerLower());
+                list.add(tag);
+            }
+            root.put("claims", list);
+            NbtIo.writeCompressed(root, tmp);
+            Files.move(tmp, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            bellClaimsDirty = false;
+        } catch (Exception ex) {
+            HumanAiManager.LOGGER.warn("[MC1-HUMAN-AI] Failed saving bell claims: {}", ex.toString());
+        }
+    }
+
+    private void loadBellClaims(MinecraftServer server) {
+        if (server == null) return;
+        Path target = getBellClaimsPath(server);
+        if (!Files.isRegularFile(target)) return;
+        try {
+            CompoundTag root = NbtIo.readCompressed(target, NbtAccounter.create(4L * 1024L * 1024L));
+            ListTag list = root.getListOrEmpty("claims");
+            for (int i = 0; i < list.size(); i++) {
+                CompoundTag t = list.getCompoundOrEmpty(i);
+                String dim = t.getStringOr("dim", "");
+                String owner = t.getStringOr("owner", "");
+                if (dim.isEmpty() || owner.isEmpty()) continue;
+                BlockPos pos = new BlockPos(t.getIntOr("x", 0), t.getIntOr("y", 64), t.getIntOr("z", 0));
+                bellClaims.put(bellClaimKey(dim, pos), new BellClaim(dim, pos, owner.toLowerCase(Locale.ROOT)));
+            }
+        } catch (Exception ex) {
+            HumanAiManager.LOGGER.warn("[MC1-HUMAN-AI] Failed loading bell claims: {}", ex.toString());
+        }
     }
 
     public String setMarker(MinecraftServer server, String playerName, String which) {
@@ -414,6 +601,8 @@ public final class BuilderJobManager {
         if (sel == null || sel.pos1 == null || sel.pos2 == null) return "ERR no_selection";
         String ownerDim = owner.level().dimension().identifier().toString();
         if (sel.dimId == null || !sel.dimId.equals(ownerDim)) return "ERR wrong_dimension";
+        String ownedBy = findOtherOwnerInBox(owner.level(), sel.pos1, sel.pos2, owner.getScoreboardName().toLowerCase(Locale.ROOT));
+        if (ownedBy != null) return "ERR owned_by " + ownedBy;
 
         int minX = Math.min(sel.pos1.getX(), sel.pos2.getX()), maxX = Math.max(sel.pos1.getX(), sel.pos2.getX());
         int minY = Math.min(sel.pos1.getY(), sel.pos2.getY()), maxY = Math.max(sel.pos1.getY(), sel.pos2.getY());
@@ -472,7 +661,8 @@ public final class BuilderJobManager {
         ServerPlayer owner = findPlayer(server, ownerName);
         if (owner == null) return "ERR offline";
         String ownerDim = owner.level().dimension().identifier().toString();
-        Selection sel = selections.get(owner.getScoreboardName().toLowerCase(Locale.ROOT));
+        String oKey = owner.getScoreboardName().toLowerCase(Locale.ROOT);
+        Selection sel = selections.get(oKey);
         String m = mode.toLowerCase(Locale.ROOT);
         if (m.equals("blueprint")) {
             if (sel != null && sel.pos1 != null && sel.dimId != null && !sel.dimId.equals(ownerDim)) {
@@ -482,6 +672,8 @@ public final class BuilderJobManager {
             BlockPos bpAnchor = (sel != null && sel.pos1 != null) ? sel.pos1 : owner.blockPosition().offset(2, 0, 2);
             List<BlockOp> ops = loadOrGenerateBlueprintOps(owner.level(), bpAnchor, blueprintName, rot);
             if (ops.isEmpty()) return "ERR unknown_blueprint";
+            String ownedBy = findOtherOwnerInOps(owner.level(), ops, oKey);
+            if (ownedBy != null) return "ERR owned_by " + ownedBy;
             Map<String, Integer> mats = summarizeMaterials(ops);
             return "ESTIMATE ops=" + ops.size() + " mats=" + formatMats(mats);
         }
@@ -491,6 +683,8 @@ public final class BuilderJobManager {
         if (sel.dimId == null || !sel.dimId.equals(ownerDim)) {
             return "ERR wrong_dimension";
         }
+        String srcOwnedBy = findOtherOwnerInBox(owner.level(), sel.pos1, sel.pos2, oKey);
+        if (srcOwnedBy != null) return "ERR owned_by " + srcOwnedBy;
         int dx = Math.abs(sel.pos2.getX() - sel.pos1.getX()) + 1;
         int dy = Math.abs(sel.pos2.getY() - sel.pos1.getY()) + 1;
         int dz = Math.abs(sel.pos2.getZ() - sel.pos1.getZ()) + 1;
@@ -504,6 +698,8 @@ public final class BuilderJobManager {
         List<BlockOp> ops;
         if (m.equals("move")) {
             ops = planMoveOps(owner.level(), sel, sel.dest != null ? sel.dest : owner.blockPosition().offset(2, 0, 2));
+            String dstOwnedBy = findOtherOwnerInOps(owner.level(), ops, oKey);
+            if (dstOwnedBy != null) return "ERR owned_by " + dstOwnedBy;
         } else {
             FlattenPlan fp = planFlattenOps(owner.level(), sel);
             ops = fp.ops();
@@ -577,6 +773,15 @@ public final class BuilderJobManager {
         if (planned.size() > MAX_REGION_OPS) {
             return "ERR too_many_ops";
         }
+        // Optional Bell ownership check (no-op when MC1_BUILD_OWNERSHIP=false)
+        if (BUILD_OWNERSHIP_ENABLED) {
+            if (!m.equals("BLUEPRINT") && sel != null && sel.pos1 != null && sel.pos2 != null) {
+                String srcOwned = findOtherOwnerInBox(level, sel.pos1, sel.pos2, oKey);
+                if (srcOwned != null) return "ERR owned_by " + srcOwned;
+            }
+            String opsOwned = findOtherOwnerInOps(level, planned, oKey);
+            if (opsOwned != null) return "ERR owned_by " + opsOwned;
+        }
         // Physical safety guard (always active, independent of MC1_BUILD_OWNERSHIP):
         // never plan to overwrite protected blocks (bedrock, portals, spawners, vaults, beacons, shulkers) or any BlockEntity!
         for (BlockOp op : planned) {
@@ -644,6 +849,9 @@ public final class BuilderJobManager {
             }
         }
         savePersistedJobs(server);
+        if (BUILD_OWNERSHIP_ENABLED && bellClaimsDirty) {
+            saveBellClaims(server);
+        }
     }
 
     public String getStatus(String botName) {
@@ -661,6 +869,9 @@ public final class BuilderJobManager {
         if (!loadedPersistedJobs) {
             loadedPersistedJobs = true;
             loadPersistedJobs(server);
+            if (BUILD_OWNERSHIP_ENABLED) {
+                loadBellClaims(server);
+            }
         }
         tickCounter++;
         tickWireframes(server);
@@ -851,7 +1062,7 @@ public final class BuilderJobManager {
                 paid = true;
             }
             if (!paid) {
-                paid = consumeMaterialFromOwnerOrChest(level, owner, job.anchor, next.requiredItem);
+                paid = consumeMaterialFromOwnerOrChest(level, owner, job.ownerName.toLowerCase(Locale.ROOT), job.anchor, next.requiredItem);
             }
             if (!paid) {
                 job.paused = true;
@@ -865,6 +1076,16 @@ public final class BuilderJobManager {
                     );
                 }
                 HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] BUILDER_PAUSED {} missing={}", job.botName, job.pauseReason);
+                return;
+            }
+        }
+
+        // Optional Bell ownership guard right before modifying any block
+        if (BUILD_OWNERSHIP_ENABLED) {
+            String ownedBy = findOtherOwnerAt(level, next.pos, job.ownerName.toLowerCase(Locale.ROOT));
+            if (ownedBy != null) {
+                job.paused = true;
+                job.pauseReason = "owned_by_" + ownedBy;
                 return;
             }
         }
@@ -1090,7 +1311,7 @@ public final class BuilderJobManager {
         bot.setXRot(pitch);
     }
 
-    private static boolean consumeMaterialFromOwnerOrChest(ServerLevel level, ServerPlayer owner, BlockPos anchor, Item item) {
+    private boolean consumeMaterialFromOwnerOrChest(ServerLevel level, ServerPlayer owner, String ownerLower, BlockPos anchor, Item item) {
         if (owner != null) {
             for (int i = 0; i < owner.getInventory().getContainerSize(); i++) {
                 ItemStack st = owner.getInventory().getItem(i);
@@ -1104,6 +1325,9 @@ public final class BuilderJobManager {
         BlockPos minP = anchor.offset(-12, -4, -12);
         BlockPos maxP = anchor.offset(12, 6, 12);
         for (BlockPos p : BlockPos.betweenClosed(minP, maxP)) {
+            if (BUILD_OWNERSHIP_ENABLED && findOtherOwnerAt(level, p, ownerLower) != null) {
+                continue;
+            }
             BlockEntity be = level.getBlockEntity(p);
             if (be instanceof Container cont) {
                 for (int i = 0; i < cont.getContainerSize(); i++) {

@@ -215,6 +215,10 @@ public final class HumanAiManager {
         return builderManager.onUseBlock(player, level, hand, hit);
     }
 
+    public void onBlockBroken(Level level, Player player, BlockPos pos, BlockState state, net.minecraft.world.level.block.entity.BlockEntity be) {
+        builderManager.onBlockBroken(level, pos, state);
+    }
+
     public boolean mountBot(MinecraftServer server, String botName, String mountTag) {
         if (botName == null || mountTag == null) return false;
         ServerPlayer bot = findOnlinePlayer(server, botName);
