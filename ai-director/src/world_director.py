@@ -3732,6 +3732,23 @@ class WorldDirector:
             "gold",
         )
 
+    @staticmethod
+    def _format_merchant_wares_prompt(cfg: dict[str, Any]) -> str:
+        """Auto-generate authoritative merchant trade_id & price list from YAML `trades`."""
+        parts: list[str] = []
+        for t in cfg.get("trades") or []:
+            tid = t.get("id", "")
+            lbl = t.get("label", tid)
+            if tid:
+                parts.append(f"{tid}: {lbl}")
+        if not parts:
+            return ""
+        line = "\n- Authoritative live wares (use exact trade_id and prices): " + "; ".join(parts) + "."
+        vip_parts = [f"{t.get('id', '')}: {t.get('label', '')}" for t in (cfg.get("vip_trades") or []) if t.get("id")]
+        if vip_parts:
+            line += "\n- VIP wares (only when VIP unlocked): " + "; ".join(vip_parts) + "."
+        return line
+
     async def _talk_to_role_npc(self, player: str, npc_id: str, message: str) -> None:
         cfg = self.role_cfgs[npc_id]
         rep = await self.memory.get_reputation(player)
@@ -3808,8 +3825,9 @@ class WorldDirector:
         )
 
         await self._show_thinking_bubble(role_bubble, cfg["display_name"], cfg["chat_color"], cfg["icon"])
+        wares_rule = self._format_merchant_wares_prompt(cfg)
         decision = await self.brain.decide(
-            system_prompt=cfg["system_prompt"] + MERCHANT_MOVE_RULE + CONVERSATION_STYLE_RULE,
+            system_prompt=cfg["system_prompt"] + wares_rule + MERCHANT_MOVE_RULE + CONVERSATION_STYLE_RULE,
             history=history,
             user_context=user_ctx,
             fallback_speech=cfg["fallback_speech"],
