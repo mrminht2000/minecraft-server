@@ -86,6 +86,43 @@ def _percentile(samples: list[float] | deque[float], pct: float) -> float | None
     idx = max(0, min(n - 1, math.ceil((pct / 100.0) * n) - 1))
     return round(float(ordered[idx]), 2)
 
+
+def cluster_players(
+    positions: dict[str, tuple[float, float, float, str]],
+    radius: float = 96.0,
+) -> list[list[str]]:
+    """Group players transitively: same dimension and Euclidean distance strictly < radius."""
+    names = sorted(positions.keys())
+    if not names:
+        return []
+    r_sq = radius * radius
+    visited: set[str] = set()
+    clusters: list[list[str]] = []
+    for seed in names:
+        if seed in visited:
+            continue
+        group: list[str] = []
+        queue = deque([seed])
+        visited.add(seed)
+        while queue:
+            cur = queue.popleft()
+            group.append(cur)
+            cx, cy, cz, cdim = positions[cur]
+            for other in names:
+                if other in visited:
+                    continue
+                ox, oy, oz, odim = positions[other]
+                if odim != cdim:
+                    continue
+                dx = ox - cx
+                dy = oy - cy
+                dz = oz - cz
+                if (dx * dx + dy * dy + dz * dz) < r_sq:
+                    visited.add(other)
+                    queue.append(other)
+        clusters.append(group)
+    return clusters
+
 CONVERSATION_STYLE_RULE = (
     "\n\nBREVITY & FANTASY VOICE (STRICT):\n"
     "- Speak like a real character in live chat — NEVER write speeches, lists, or long explanations.\n"

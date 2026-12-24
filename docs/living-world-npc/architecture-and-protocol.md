@@ -146,3 +146,8 @@ sequenceDiagram
     Note over AI: Khi chỉ restart ai-director (~5s)
     AI->>MC: startup_cleanup() phát hiện NPC đang sống -> Soft-Reload Adoption (không despawn!)
 ```
+
+---
+
+## 6. Nhịp Spawn theo Nhóm Người chơi (`cluster_players` — Phase G1)
+- Hàm thuần `cluster_players(positions, radius=96.0)` gom các người chơi cùng dimension và cách nhau `< radius` (tính bắc cầu) thành các nhóm độc lập. Nhờ đó, nhịp spawn mở rộng theo số nhóm thay vì một biến chung toàn server.
