@@ -82,6 +82,8 @@ public final class HumanAiState {
     public int jumpCooldownTicks;
     public int shieldTicks;
     public int shieldCooldownTicks;
+    public int shieldReactionDelayTicks;
+    public int pendingShieldDuration;
     public int eatingTicks;
     public boolean isEatingGapple;
     public boolean isEatingChorus;

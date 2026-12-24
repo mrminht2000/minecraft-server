@@ -944,11 +944,23 @@ public final class HumanAiController {
             boolean meleeRecoveryBlock = dist <= 4.5
                     && bot.getAttackStrengthScale(0.5f) < 0.60f
                     && ThreadLocalRandom.current().nextInt(12) == 0;
-            if (targetDrawingBow || meleeRecoveryBlock) {
-                startShieldBlock(bot, pack, state, targetDrawingBow ? 24 : 14);
-                tickShieldBlock(bot, pack, state, target, dist);
-                return;
+            if (state.shieldReactionDelayTicks > 0) {
+                state.shieldReactionDelayTicks--;
+                if (state.shieldReactionDelayTicks == 0) {
+                    int dur = Math.max(12, state.pendingShieldDuration);
+                    state.pendingShieldDuration = 0;
+                    startShieldBlock(bot, pack, state, dur);
+                    tickShieldBlock(bot, pack, state, target, dist);
+                    return;
+                }
+            } else if (targetDrawingBow || meleeRecoveryBlock) {
+                // Human-like 150-300ms (3..6 ticks) jittered reaction delay before raising shield!
+                state.shieldReactionDelayTicks = 3 + ThreadLocalRandom.current().nextInt(4);
+                state.pendingShieldDuration = targetDrawingBow ? 24 : 14;
             }
+        } else {
+            state.shieldReactionDelayTicks = 0;
+            state.pendingShieldDuration = 0;
         }
 
         // --- Priority D0 (v3.6): Active Mace Aerial Smash Descent! ---
@@ -1457,10 +1469,14 @@ public final class HumanAiController {
 
         double flightTicks = Math.min(28.0, dist / 2.85);
         double gravityDrop = 0.024 * flightTicks * flightTicks;
+        double bowJitter = state.style.aimJitterRad * Math.min(2.2, dist * 0.08);
+        double jx = Math.sin(state.tickAge * 0.37) * bowJitter;
+        double jz = Math.cos(state.tickAge * 0.29) * bowJitter;
+        double jy = Math.sin(state.tickAge * 0.43) * (bowJitter * 0.5);
         Vec3 aimPoint = new Vec3(
-                target.getX() + targetVel.x * flightTicks * 0.72,
-                target.getY() + target.getBbHeight() * 0.65 + gravityDrop,
-                target.getZ() + targetVel.z * flightTicks * 0.72
+                target.getX() + targetVel.x * flightTicks * 0.72 + jx,
+                target.getY() + target.getBbHeight() * 0.65 + gravityDrop + jy,
+                target.getZ() + targetVel.z * flightTicks * 0.72 + jz
         );
         smoothLookAt(bot, pack, state, aimPoint, state.style.combatTurnSpeedDeg);
 
@@ -1547,7 +1563,13 @@ public final class HumanAiController {
                     + ThreadLocalRandom.current().nextInt(12);
         }
 
-        Vec3 aimPoint = new Vec3(target.getX(), target.getY() + target.getBbHeight() * 0.72, target.getZ());
+        double aimHeightFrac = 0.68 + Math.sin(state.tickAge * 0.31) * 0.10;
+        double meleeJit = state.style.aimJitterRad * 0.45;
+        Vec3 aimPoint = new Vec3(
+                target.getX() + Math.sin(state.tickAge * 0.41) * meleeJit,
+                target.getY() + target.getBbHeight() * aimHeightFrac,
+                target.getZ() + Math.cos(state.tickAge * 0.37) * meleeJit
+        );
         smoothLookAt(bot, pack, state, aimPoint, state.style.combatTurnSpeedDeg);
 
         // Mounted PvP Steering: if riding own themed warhorse/steed, steer the mount cleanly toward/around target!
@@ -1620,12 +1642,16 @@ public final class HumanAiController {
             float minCd = (axeSlot >= 0) ? 0.75f : 0.92f;
             if (cd >= minCd && (axeSlot >= 0 || fallingCrit || !risingForCrit)) {
                 boolean breakingShield = (axeSlot >= 0 && target.isBlocking());
-                bot.attack(target);
+                float missProb = breakingShield ? (state.style.meleeMissChance * 0.5f) : state.style.meleeMissChance;
+                boolean whiffed = ThreadLocalRandom.current().nextFloat() < missProb;
+                if (!whiffed) {
+                    bot.attack(target);
+                }
                 bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
                 bot.resetAttackStrengthTicker();
                 bot.resetLastActionTime();
                 state.wTapTicks = 2;
-                if (breakingShield) {
+                if (!whiffed && breakingShield) {
                     state.shieldDisabledTargetTicks = 75;
                     state.telemetry.shieldBreaks++;
                     selectPrimarySlot(bot, false);
