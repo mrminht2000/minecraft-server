@@ -982,6 +982,24 @@ public final class BuilderJobManager {
                 + (job.paused ? " PAUSED:" + job.pauseReason : "");
     }
 
+    public String auditJob(String botName) {
+        ActiveJob job = activeJobs.get(botName.toLowerCase(Locale.ROOT));
+        if (job == null) {
+            return "IDLE mode=NONE remaining=0 escrow=0 placed=0";
+        }
+        int escrowTotal = 0;
+        for (int cnt : job.escrow.values()) {
+            escrowTotal += cnt;
+        }
+        return "AUDIT bot=" + job.botName
+                + " mode=" + job.mode
+                + " remaining=" + job.queue.size()
+                + " escrow=" + escrowTotal
+                + " placed=" + job.placedMovePositions.size()
+                + " done=" + job.doneOps
+                + " paused=" + (job.paused ? job.pauseReason : "false");
+    }
+
     // =========================================================================
     // 20 TPS Main Tick: Wireframe Preview + Active Builder Execution
     // =========================================================================
