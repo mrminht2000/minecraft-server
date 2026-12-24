@@ -234,6 +234,10 @@ class WorldDirector:
         self._reflection_task: asyncio.Task[Any] | None = None
         self._last_db_backup_at: float = 0.0
         self._last_db_prune_at: float = 0.0
+        self._snapshot_supported: bool | None = None
+        self._snapshot_ts: float = 0.0
+        self._snapshot_bot_positions: dict[str, tuple[float, float, float, str]] = {}
+        self._snapshot_activity: dict[str, dict[str, Any]] = {}
         self._stop = asyncio.Event()
 
     def _load_yaml(self, filename: str) -> dict[str, Any]:
@@ -554,6 +558,12 @@ class WorldDirector:
 
     async def get_roaming_pos(self, active: ActiveRoamingNpc) -> tuple[float, float, float] | None:
         if active.is_fake_player:
+            if (time.time() - self._snapshot_ts) < 5.0:
+                snap = self._snapshot_bot_positions.get(active.mc_name.lower())
+                if snap is not None:
+                    return snap[0], snap[1], snap[2]
+                if self._snapshot_supported:
+                    return None
             try:
                 resp = await self.rcon.command(f"data get entity {active.mc_name} Pos")
                 mp = POS_RE.search(resp)
@@ -563,6 +573,75 @@ class WorldDirector:
             except Exception:  # noqa: BLE001
                 return None
         return await self.get_entity_pos(active.tag)
+
+    async def refresh_world_snapshot(self) -> bool:
+        """Fetch positions, dimensions, AFK states and Sanctuary Bell flags for all players & bots in 1 RCON call.
+        Falls back cleanly to legacy commands if running against an older mod JAR lacking `humanai snapshot`.
+        """
+        if self._snapshot_supported is False:
+            return False
+        try:
+            resp = await self.rcon.command("humanai snapshot 1")
+            if not resp or not resp.startswith("SNAPSHOT "):
+                self._snapshot_supported = False
+                return False
+            self._snapshot_supported = True
+            pages = [resp]
+            m_page = re.search(r"page=(\d+)/(\d+)", resp)
+            total_pages = min(10, int(m_page.group(2))) if m_page else 1
+            for page_idx in range(2, total_pages + 1):
+                p_resp = await self.rcon.command(f"humanai snapshot {page_idx}")
+                if p_resp and p_resp.startswith("SNAPSHOT "):
+                    pages.append(p_resp)
+
+            online: set[str] = set()
+            p_pos: dict[str, tuple[float, float, float, str]] = {}
+            b_pos: dict[str, tuple[float, float, float, str]] = {}
+            p_act: dict[str, dict[str, Any]] = {}
+
+            for page_str in pages:
+                parts = page_str.split(" | ")
+                for part in parts[1:]:
+                    tok = part.strip()
+                    if tok.startswith("P:"):
+                        cols = tok[2:].split(",")
+                        if len(cols) >= 7:
+                            name = cols[0]
+                            if name.lower() in self._managed_bot_names:
+                                continue
+                            x, y, z = float(cols[1]), float(cols[2]), float(cols[3])
+                            dim = cols[4]
+                            state = cols[5]
+                            sanc = cols[6] == "1"
+                            online.add(name)
+                            p_pos[name] = (x, y, z, dim)
+                            p_act[name.lower()] = {
+                                "state": state,
+                                "idle_sec": 0,
+                                "stationary_sec": 0,
+                                "in_combat": False,
+                                "hostile_near": False,
+                                "sanctuary": sanc,
+                                "bell": "near" if sanc else "none",
+                                "responded": False,
+                            }
+                    elif tok.startswith("B:"):
+                        cols = tok[2:].split(",")
+                        if len(cols) >= 5:
+                            bname = cols[0]
+                            x, y, z = float(cols[1]), float(cols[2]), float(cols[3])
+                            dim = cols[4]
+                            b_pos[bname.lower()] = (x, y, z, dim)
+
+            self.online_players = online
+            self.player_positions = p_pos
+            self._snapshot_bot_positions = b_pos
+            self._snapshot_activity = p_act
+            self._snapshot_ts = time.time()
+            return True
+        except Exception as exc:  # noqa: BLE001
+            log.debug("refresh_world_snapshot note: %s", exc)
+            return False
 
     async def refresh_online_players(self) -> set[str]:
         try:
@@ -994,6 +1073,10 @@ class WorldDirector:
 
     async def _query_player_activity(self, player: str) -> dict[str, Any]:
         """Query native 20 TPS AFK / Auto-Farm / 24m Sanctuary Bell telemetry from mc1-human-ai."""
+        if (time.time() - self._snapshot_ts) < 5.0:
+            cached = self._snapshot_activity.get(player.lower())
+            if cached is not None:
+                return dict(cached)
         p = sanitize_player(player)
         raw = await self.rcon.command(f"humanai activity {p}")
         out: dict[str, Any] = {
@@ -3329,6 +3412,10 @@ class WorldDirector:
     async def get_role_pos(self, npc_id: str) -> tuple[float, float, float] | None:
         cfg = self.role_cfgs.get(npc_id) or {}
         mc_name = str(cfg.get("mc_name", npc_id.capitalize()))
+        if (time.time() - self._snapshot_ts) < 5.0:
+            snap = self._snapshot_bot_positions.get(mc_name.lower())
+            if snap is not None:
+                return snap[0], snap[1], snap[2]
         try:
             resp = await self.rcon.command(f"data get entity {mc_name} Pos")
             mp = POS_RE.search(resp)
@@ -4501,8 +4588,9 @@ class WorldDirector:
                 tick_counter += 1
                 now = time.time()
 
-                # Refresh online player list every ~9s (3 ticks)
-                if tick_counter % 3 == 1:
+                # Refresh world snapshot in 1 RCON call (falls back to legacy list + per-player data get on old JAR)
+                used_snap = await self.refresh_world_snapshot()
+                if not used_snap and tick_counter % 3 == 1:
                     await self.refresh_online_players()
 
                 if self.god_active and (now - self.god_last_active) >= self.settings.god_idle_timeout_sec:
@@ -4537,9 +4625,10 @@ class WorldDirector:
                 if self.first_player_seen_at == 0.0:
                     self.first_player_seen_at = now
 
-                # Refresh online player coordinates & keep Overworld sleep percentage real-player-only
-                for p in list(self.online_players):
-                    await self.get_player_pos(p)
+                # Refresh online player coordinates (skipped when snapshot already populated them) & sync sleep %
+                if not used_snap:
+                    for p in list(self.online_players):
+                        await self.get_player_pos(p)
                 await self._sync_real_player_sleep_percentage()
 
                 # 1. Monitor Roaming NPCs across Overworld & Nether (Fake Players driven by mc1-human-ai)

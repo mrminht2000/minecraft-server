@@ -211,6 +211,21 @@ public final class HumanAiCommands {
                                         })
                                 )
                         )
+                        .then(Commands.literal("snapshot")
+                                .executes(ctx -> {
+                                    String res = manager.buildSnapshot(ctx.getSource().getServer(), 1);
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return 1;
+                                })
+                                .then(Commands.argument("page", IntegerArgument.integer(1, 50))
+                                        .executes(ctx -> {
+                                            int page = IntegerArgument.getInteger(ctx, "page");
+                                            String res = manager.buildSnapshot(ctx.getSource().getServer(), page);
+                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                            return 1;
+                                        })
+                                )
+                        )
                         .then(Commands.literal("trackbubble")
                                 .then(Commands.argument("host", StringArgument.word())
                                         .then(Commands.argument("bubbleTag", StringArgument.word())

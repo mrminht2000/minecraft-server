@@ -58,11 +58,13 @@ public final class HumanAiManager {
     private static final class TrackedBubble {
         final String hostKey;
         final String bubbleTag;
+        UUID hostUuid;
         UUID bubbleUuid;
         int remainingTicks;
 
-        TrackedBubble(String hostKey, String bubbleTag, UUID bubbleUuid, int remainingTicks) {
+        TrackedBubble(String hostKey, UUID hostUuid, String bubbleTag, UUID bubbleUuid, int remainingTicks) {
             this.hostKey = hostKey;
+            this.hostUuid = hostUuid;
             this.bubbleTag = bubbleTag;
             this.bubbleUuid = bubbleUuid;
             this.remainingTicks = remainingTicks;
@@ -177,6 +179,7 @@ public final class HumanAiManager {
     private final Map<UUID, Long> playerLastCombatTick = new ConcurrentHashMap<>();
     private final Set<String> secondWindArmed = ConcurrentHashMap.newKeySet();
     private final Map<String, String> merchantBindings = new ConcurrentHashMap<>();
+    private final Map<String, UUID> merchantVillagerUuids = new ConcurrentHashMap<>();
     private final Map<String, UUID> merchantMobThreats = new ConcurrentHashMap<>();
     private final Map<String, Long> merchantLastPlayerHitTick = new ConcurrentHashMap<>();
     private final Map<String, Long> merchantLastAssaultEmitTick = new ConcurrentHashMap<>();
@@ -186,6 +189,76 @@ public final class HumanAiManager {
     private final NpcCampManager campManager = new NpcCampManager();
     private final BuilderJobManager builderManager = new BuilderJobManager();
     private long serverTick = 0L;
+
+    public void onPlayerDisconnect(ServerPlayer player) {
+        if (player == null) return;
+        UUID uid = player.getUUID();
+        playerActivities.remove(uid);
+        playerLastCombatTick.remove(uid);
+    }
+
+    public String buildSnapshot(MinecraftServer server, int requestedPage) {
+        if (server == null) return "SNAPSHOT page=1/1";
+        List<String> entries = new ArrayList<>();
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            if (p.isRemoved()) continue;
+            String dim = p.level().dimension().identifier().toString();
+            String name = p.getScoreboardName();
+            if (isFakeOrManagedPlayer(p)) {
+                entries.add(String.format(
+                        Locale.ROOT,
+                        "B:%s,%.1f,%.1f,%.1f,%s",
+                        name, p.getX(), p.getY(), p.getZ(), dim
+                ));
+            } else {
+                PlayerActivity act = playerActivities.computeIfAbsent(
+                        p.getUUID(),
+                        u -> new PlayerActivity(p.position(), p.getYRot(), p.getXRot(), serverTick)
+                );
+                long idleSec = Math.max(0L, (serverTick - Math.max(act.lastMoveTick, act.lastChatTick)) / 20L);
+                long statSec = Math.max(0L, (serverTick - Math.max(act.anchorSinceTick, act.lastChatTick)) / 20L);
+                boolean inCombat = isInCombatTicks(p.getUUID(), 400L);
+                String state;
+                if (act.manualAfk) {
+                    state = "MANUAL_AFK";
+                } else if (!inCombat && idleSec >= 180L) {
+                    state = "AFK";
+                } else if (!inCombat && statSec >= 240L) {
+                    state = "AUTO_FARM";
+                } else {
+                    state = "ACTIVE";
+                }
+                int bellFlag = act.inSanctuary ? 1 : 0;
+                entries.add(String.format(
+                        Locale.ROOT,
+                        "P:%s,%.1f,%.1f,%.1f,%s,%s,%d",
+                        name, p.getX(), p.getY(), p.getZ(), dim, state, bellFlag
+                ));
+            }
+        }
+
+        // Paginate strictly under 3,600 chars (< 4,000 limit)
+        final int maxPageChars = 3500;
+        List<String> pages = new ArrayList<>();
+        StringBuilder cur = new StringBuilder();
+        for (String ent : entries) {
+            if (cur.length() > 0 && cur.length() + ent.length() + 3 > maxPageChars) {
+                pages.add(cur.toString());
+                cur = new StringBuilder();
+            }
+            if (cur.length() > 0) cur.append(" | ");
+            cur.append(ent);
+        }
+        if (cur.length() > 0 || pages.isEmpty()) {
+            pages.add(cur.toString());
+        }
+        int totalPages = pages.size();
+        int pageIdx = Math.max(1, Math.min(requestedPage, totalPages));
+        String body = pages.get(pageIdx - 1);
+        return body.isEmpty()
+                ? ("SNAPSHOT page=" + pageIdx + "/" + totalPages)
+                : ("SNAPSHOT page=" + pageIdx + "/" + totalPages + " | " + body);
+    }
 
     public void onServerStopping(MinecraftServer server) {
         campManager.teardownAll();
@@ -778,6 +851,14 @@ public final class HumanAiManager {
     }
 
     private Villager findBackingVillager(ServerLevel level, String villagerTag, ServerPlayer bot) {
+        UUID cached = merchantVillagerUuids.get(villagerTag);
+        if (cached != null) {
+            Entity e = level.getEntity(cached);
+            if (e instanceof Villager v && !v.isRemoved() && v.entityTags().contains(villagerTag)) {
+                return v;
+            }
+            merchantVillagerUuids.remove(villagerTag, cached);
+        }
         Villager best = null;
         double bestDistSq = 256.0;
         for (Entity e : level.getAllEntities()) {
@@ -788,6 +869,9 @@ public final class HumanAiManager {
                     best = v;
                 }
             }
+        }
+        if (best != null) {
+            merchantVillagerUuids.put(villagerTag, best.getUUID());
         }
         return best;
     }
@@ -1207,9 +1291,10 @@ public final class HumanAiManager {
             return false;
         }
         int clampedTicks = Math.clamp(durationTicks, 20, 400);
-        TrackedBubble tb = new TrackedBubble(hostKey, bubbleTag, bubble.getUUID(), clampedTicks);
-        bubbles.put(key, tb);
         Entity host = findHostEntity(server, hostKey);
+        UUID hostUuid = (host != null) ? host.getUUID() : null;
+        TrackedBubble tb = new TrackedBubble(hostKey, hostUuid, bubbleTag, bubble.getUUID(), clampedTicks);
+        bubbles.put(key, tb);
         if (host != null && host.level() == bubble.level()) {
             bubble.setPos(host.getX(), host.getY() + host.getBbHeight() + 0.52, host.getZ());
         }
@@ -1250,6 +1335,7 @@ public final class HumanAiManager {
         Entity byUuid = findEntityByUuid(server, uuid);
         if (byUuid != null) {
             byUuid.discard();
+            return;
         }
         if (tag != null && !tag.isBlank()) {
             for (ServerLevel level : server.getAllLevels()) {
@@ -1275,7 +1361,11 @@ public final class HumanAiManager {
                 bubbles.remove(key);
                 continue;
             }
-            Entity host = findHostEntity(server, tb.hostKey);
+            Entity host = (tb.hostUuid != null) ? findEntityByUuid(server, tb.hostUuid) : null;
+            if (host == null) {
+                host = findHostEntity(server, tb.hostKey);
+                if (host != null) tb.hostUuid = host.getUUID();
+            }
             if (tb.remainingTicks <= 0 || host == null || host.isRemoved() || !host.isAlive() || host.level() != bubble.level()) {
                 bubble.discard();
                 bubbles.remove(key);

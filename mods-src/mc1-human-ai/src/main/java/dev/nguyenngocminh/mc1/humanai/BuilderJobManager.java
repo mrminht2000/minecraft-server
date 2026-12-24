@@ -146,6 +146,7 @@ public final class BuilderJobManager {
         int navIndex;
         long lastPathTick = -100L;
         BlockPos lastPathGoal;
+        BlockPos lastSupplyChestPos;
 
         ActiveJob(String botName, String ownerName, String mode, String label, String tier, int ticksPerOp, BlockPos anchor, String dimId, BlockPos sourceCenter) {
             this.botName = botName;
@@ -169,8 +170,15 @@ public final class BuilderJobManager {
 
     private record BellClaim(String dimId, BlockPos pos, String ownerLower) {}
 
+    private record CachedEstimate(
+            String mode, String bp, String rot, String dimId,
+            BlockPos anchor, BlockPos pos1, BlockPos pos2, BlockPos dest,
+            List<BlockOp> ops, int skippedOres, long createdTick
+    ) {}
+
     private final Map<String, Selection> selections = new ConcurrentHashMap<>();
     private final Map<String, ActiveJob> activeJobs = new ConcurrentHashMap<>();
+    private final Map<String, CachedEstimate> cachedEstimates = new ConcurrentHashMap<>();
     private final Map<String, Long> wandClickCooldown = new ConcurrentHashMap<>();
     private final Map<String, BellClaim> bellClaims = new ConcurrentHashMap<>();
     private boolean loadedPersistedJobs = false;
@@ -716,6 +724,11 @@ public final class BuilderJobManager {
             if (ops.isEmpty()) return "ERR unknown_blueprint";
             String ownedBy = findOtherOwnerInOps(owner.level(), ops, oKey);
             if (ownedBy != null) return "ERR owned_by " + ownedBy;
+            cachedEstimates.put(oKey, new CachedEstimate(
+                    "BLUEPRINT", blueprintName == null ? "" : blueprintName, rotationName == null ? "north" : rotationName,
+                    ownerDim, bpAnchor, sel != null ? sel.pos1 : null, sel != null ? sel.pos2 : null, sel != null ? sel.dest : null,
+                    ops, 0, tickCounter
+            ));
             Map<String, Integer> mats = summarizeMaterials(ops);
             return "ESTIMATE ops=" + ops.size() + " mats=" + formatMats(mats);
         }
@@ -749,6 +762,13 @@ public final class BuilderJobManager {
         }
         if (ops.isEmpty()) return "ERR nothing_to_do";
         if (ops.size() > MAX_REGION_OPS) return "ERR too_many_ops";
+        BlockPos estAnchor = m.equals("move")
+                ? (sel.dest != null ? sel.dest : owner.blockPosition().offset(2, 0, 2))
+                : sel.pos1;
+        cachedEstimates.put(oKey, new CachedEstimate(
+                m.toUpperCase(Locale.ROOT), blueprintName == null ? "" : blueprintName, rotationName == null ? "north" : rotationName,
+                ownerDim, estAnchor, sel.pos1, sel.pos2, sel.dest, ops, skippedOres, tickCounter
+        ));
         return "ESTIMATE ops=" + ops.size() + " mats=none" + (skippedOres > 0 ? " skipped_ores=" + skippedOres : "");
     }
 
@@ -770,6 +790,17 @@ public final class BuilderJobManager {
         ServerLevel level = owner.level();
         String dimId = level.dimension().identifier().toString();
 
+        CachedEstimate cached = cachedEstimates.remove(oKey);
+        boolean cacheHit = cached != null
+                && (tickCounter - cached.createdTick()) <= 600L
+                && cached.mode().equals(m)
+                && cached.dimId().equals(dimId)
+                && java.util.Objects.equals(cached.bp(), blueprintName == null ? "" : blueprintName)
+                && java.util.Objects.equals(cached.rot(), rotationName == null ? "north" : rotationName)
+                && java.util.Objects.equals(cached.pos1(), sel != null ? sel.pos1 : null)
+                && java.util.Objects.equals(cached.pos2(), sel != null ? sel.pos2 : null)
+                && java.util.Objects.equals(cached.dest(), sel != null ? sel.dest : null);
+
         List<BlockOp> planned;
         BlockPos anchor;
         BlockPos sourceCenter;
@@ -779,16 +810,16 @@ public final class BuilderJobManager {
             if (sel != null && sel.pos1 != null && sel.dimId != null && !sel.dimId.equals(dimId)) {
                 return "ERR wrong_dimension";
             }
-            anchor = (sel != null && sel.pos1 != null) ? sel.pos1 : owner.blockPosition().offset(3, 0, 3);
+            anchor = cacheHit ? cached.anchor() : ((sel != null && sel.pos1 != null) ? sel.pos1 : owner.blockPosition().offset(3, 0, 3));
             sourceCenter = anchor;
             Rotation rot = parseRotation(rotationName);
-            planned = loadOrGenerateBlueprintOps(level, anchor, blueprintName, rot);
+            planned = cacheHit ? new ArrayList<>(cached.ops()) : loadOrGenerateBlueprintOps(level, anchor, blueprintName, rot);
             if (planned.isEmpty()) return "ERR unknown_blueprint";
             label = "Blueprint:" + blueprintName + (rot == Rotation.NONE ? "" : "@" + rotationName);
         } else if (m.equals("MOVE")) {
             if (sel == null || sel.pos1 == null || sel.pos2 == null) return "ERR no_selection";
             if (sel.dimId == null || !sel.dimId.equals(dimId)) return "ERR wrong_dimension";
-            anchor = (sel.dest != null) ? sel.dest : owner.blockPosition().offset(2, 0, 2);
+            anchor = cacheHit ? cached.anchor() : ((sel.dest != null) ? sel.dest : owner.blockPosition().offset(2, 0, 2));
             sourceCenter = new BlockPos(
                     (sel.pos1.getX() + sel.pos2.getX()) / 2,
                     Math.min(sel.pos1.getY(), sel.pos2.getY()),
@@ -797,7 +828,7 @@ public final class BuilderJobManager {
             if (hasAnyBlockEntityInBox(level, sel.pos1, sel.pos2)) {
                 return "ERR block_entity";
             }
-            planned = planMoveOps(level, sel, anchor);
+            planned = cacheHit ? new ArrayList<>(cached.ops()) : planMoveOps(level, sel, anchor);
             if (planned.isEmpty()) return "ERR nothing_to_do";
             label = "MoveStructure";
         } else {
@@ -805,9 +836,14 @@ public final class BuilderJobManager {
             if (sel.dimId == null || !sel.dimId.equals(dimId)) return "ERR wrong_dimension";
             anchor = sel.pos1;
             sourceCenter = sel.pos1;
-            FlattenPlan fp = planFlattenOps(level, sel);
-            planned = fp.ops();
-            skippedOres = fp.skippedOres();
+            if (cacheHit) {
+                planned = new ArrayList<>(cached.ops());
+                skippedOres = cached.skippedOres();
+            } else {
+                FlattenPlan fp = planFlattenOps(level, sel);
+                planned = fp.ops();
+                skippedOres = fp.skippedOres();
+            }
             if (planned.isEmpty()) return "ERR nothing_to_do";
             label = "FlattenArea";
         }
@@ -1113,7 +1149,7 @@ public final class BuilderJobManager {
                 paid = true;
             }
             if (!paid) {
-                paid = consumeMaterialFromOwnerOrChest(level, owner, job.ownerName.toLowerCase(Locale.ROOT), job.anchor, next.requiredItem);
+                paid = consumeMaterialFromOwnerOrChest(level, owner, job.ownerName.toLowerCase(Locale.ROOT), job, next.requiredItem);
             }
             if (!paid) {
                 job.paused = true;
@@ -1367,7 +1403,7 @@ public final class BuilderJobManager {
         bot.setXRot(pitch);
     }
 
-    private boolean consumeMaterialFromOwnerOrChest(ServerLevel level, ServerPlayer owner, String ownerLower, BlockPos anchor, Item item) {
+    private boolean consumeMaterialFromOwnerOrChest(ServerLevel level, ServerPlayer owner, String ownerLower, ActiveJob job, Item item) {
         if (owner != null) {
             for (int i = 0; i < owner.getInventory().getContainerSize(); i++) {
                 ItemStack st = owner.getInventory().getItem(i);
@@ -1377,9 +1413,27 @@ public final class BuilderJobManager {
                 }
             }
         }
+        // Fast path: check last known supply chest first before scanning 12-block radius!
+        if (job.lastSupplyChestPos != null && job.lastSupplyChestPos.distSqr(job.anchor) <= 225.0) {
+            if (!BUILD_OWNERSHIP_ENABLED || findOtherOwnerAt(level, job.lastSupplyChestPos, ownerLower) == null) {
+                BlockEntity cachedBe = level.getBlockEntity(job.lastSupplyChestPos);
+                if (cachedBe instanceof Container cont) {
+                    for (int i = 0; i < cont.getContainerSize(); i++) {
+                        ItemStack st = cont.getItem(i);
+                        if (!st.isEmpty() && st.is(item)) {
+                            st.shrink(1);
+                            cont.setChanged();
+                            return true;
+                        }
+                    }
+                } else {
+                    job.lastSupplyChestPos = null;
+                }
+            }
+        }
         // Scan nearby Supply Chests / Barrels within 12 blocks of the build anchor!
-        BlockPos minP = anchor.offset(-12, -4, -12);
-        BlockPos maxP = anchor.offset(12, 6, 12);
+        BlockPos minP = job.anchor.offset(-12, -4, -12);
+        BlockPos maxP = job.anchor.offset(12, 6, 12);
         for (BlockPos p : BlockPos.betweenClosed(minP, maxP)) {
             if (BUILD_OWNERSHIP_ENABLED && findOtherOwnerAt(level, p, ownerLower) != null) {
                 continue;
@@ -1391,6 +1445,7 @@ public final class BuilderJobManager {
                     if (!st.isEmpty() && st.is(item)) {
                         st.shrink(1);
                         cont.setChanged();
+                        job.lastSupplyChestPos = p.immutable();
                         return true;
                     }
                 }

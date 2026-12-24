@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 
 /**
  * 100% Server-side Fabric entrypoint for MC1 Human AI (Minecraft 26.4.1 / Java 25).
@@ -30,6 +31,9 @@ public final class HumanAiMod implements DedicatedServerModInitializer {
         UseEntityCallback.EVENT.register(MANAGER::onUseEntity);
         UseBlockCallback.EVENT.register(MANAGER::onUseBlock);
         PlayerBlockBreakEvents.AFTER.register(MANAGER::onBlockBroken);
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
+                MANAGER.onPlayerDisconnect(handler.getPlayer())
+        );
 
         HumanAiManager.LOGGER.info("MC1 Human AI 4.2.0 initialized (PvP 26.4.1 + Celestial God + Master Builder + AFK/Auto-Farm & Sanctuary Bell Guard)");
     }

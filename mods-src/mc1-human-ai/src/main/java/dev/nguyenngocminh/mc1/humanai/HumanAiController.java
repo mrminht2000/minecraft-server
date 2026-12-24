@@ -368,8 +368,15 @@ public final class HumanAiController {
         if (hostileBandit != null) {
             return hostileBandit;
         }
-        // Otherwise protect against nearby vanilla hostile monsters!
-        return findNearestHostileMob(bot, 15.0, owner);
+        // Otherwise protect against nearby vanilla hostile monsters (staggered every 5 ticks per bot)!
+        if (((state.tickAge + Math.floorMod(state.key.hashCode(), 5)) % 5) != 0) {
+            return null;
+        }
+        LivingEntity mob = findNearestHostileMob(bot, 15.0, owner);
+        if (mob != null) {
+            state.mobTargetUuid = mob.getUUID();
+        }
+        return mob;
     }
 
     private static LivingEntity resolveMobThreat(ServerPlayer bot, HumanAiState state, double scanRange, ServerPlayer owner) {
@@ -380,7 +387,14 @@ public final class HumanAiController {
             }
             state.mobTargetUuid = null;
         }
-        return findNearestHostileMob(bot, scanRange, owner);
+        if (((state.tickAge + Math.floorMod(state.key.hashCode(), 5)) % 5) != 0) {
+            return null;
+        }
+        LivingEntity mob = findNearestHostileMob(bot, scanRange, owner);
+        if (mob != null) {
+            state.mobTargetUuid = mob.getUUID();
+        }
+        return mob;
     }
 
     private static LivingEntity findNearestHostileMob(ServerPlayer bot, double range, ServerPlayer owner) {
