@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
+import functools
 import json
 import math
 import random
@@ -40,10 +42,22 @@ def normalize_fts_text(text: str) -> str:
     return stripped.replace("đ", "d")
 
 
+def _atomic_write(fn):
+    """Serialize read-modify-write SQLite mutations per MemoryStore instance (non-reentrant)."""
+
+    @functools.wraps(fn)
+    async def wrapper(self: "MemoryStore", *args: Any, **kwargs: Any) -> Any:
+        async with self._write_lock:
+            return await fn(self, *args, **kwargs)
+
+    return wrapper
+
+
 class MemoryStore:
     def __init__(self, db_path: Path) -> None:
         self.db_path = db_path
         self._db: aiosqlite.Connection | None = None
+        self._write_lock = asyncio.Lock()
 
     async def init(self) -> None:
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -504,6 +518,7 @@ class MemoryStore:
         return [f"(Heard from {r['npc_id'].capitalize()}): {r['note']}" for r in rows]
 
     # --- Per-NPC Social Relationship, Trust Score & Biographical Profile ---
+    @_atomic_write
     async def touch_relationship(
         self, npc_id: str, player: str, *, trust_delta: int = 0, force_consolidate: bool = False
     ) -> tuple[dict[str, Any], bool]:
@@ -627,6 +642,7 @@ class MemoryStore:
         )
         await self._db.commit()
 
+    @_atomic_write
     async def adjust_grudge(
         self,
         npc_id: str,
@@ -772,6 +788,7 @@ class MemoryStore:
         await self._db.commit()
         return cur.rowcount or 0
 
+    @_atomic_write
     async def adjust_reputation(self, player: str, delta: int, faction: str = "valoria") -> int:
         assert self._db is not None
         fac = "valoria" if faction in {"valoria", "valoria_guild"} else faction.lower()
@@ -884,6 +901,7 @@ class MemoryStore:
             return False, -1  # -1 indicates daily cap reached
         return True, 0
 
+    @_atomic_write
     async def set_cooldown(self, key: str, duration_sec: int) -> None:
         assert self._db is not None
         now = time.time()
@@ -1005,6 +1023,7 @@ class MemoryStore:
         await self._db.commit()
 
     # --- Nemesis Records (with Shadow-of-Mordor Weaknesses!) ---
+    @_atomic_write
     async def promote_nemesis(self, npc_id: str, player: str) -> dict[str, Any]:
         assert self._db is not None
         existing = await self.get_nemesis(npc_id, player)
@@ -1378,6 +1397,7 @@ class MemoryStore:
             return {"player": player.lower(), "highest_tier": 0, "total_clears": 0, "last_clear_at": 0.0}
         return dict(row)
 
+    @_atomic_write
     async def record_ascension_clear(self, player: str, tier: int) -> dict[str, Any]:
         assert self._db is not None
         cur_rec = await self.get_ascension(player)
