@@ -213,8 +213,9 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
         )
 
     # Where is another player / NPC / guide me?
+    clean_low = clean_msg.lower()
     for op in other_players:
-        if op["name"].lower() in clean_msg:
+        if op["name"].lower() in clean_low:
             return NpcDecision(
                 speech=f"Look {op['bearing']}, {player} — {op['name']} walks {op['dist']} blocks away.",
                 emotion="friendly",
@@ -224,7 +225,7 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
                 memory_note="",
             )
     for npc_info in active_npcs:
-        if npc_info["id"].lower() in clean_msg or npc_info["name"].split()[0].lower() in clean_msg:
+        if npc_info["id"].lower() in clean_low or npc_info["name"].split()[0].lower() in clean_low:
             return NpcDecision(
                 speech=f"{npc_info['name']} lingers {npc_info['dist']} blocks {npc_info['bearing']}. Follow my light!",
                 emotion="friendly",
