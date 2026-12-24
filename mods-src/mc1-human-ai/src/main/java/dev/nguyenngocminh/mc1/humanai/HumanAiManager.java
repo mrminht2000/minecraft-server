@@ -13,6 +13,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.npc.villager.Villager;
@@ -120,7 +121,82 @@ public final class HumanAiManager {
     private final Map<String, Long> merchantLastAssaultEmitTick = new ConcurrentHashMap<>();
     private final Map<String, MerchantWalkState> merchantWalks = new ConcurrentHashMap<>();
     private final List<TrackedTempBlock> tempBlocks = new CopyOnWriteArrayList<>();
+    private final NpcCampManager campManager = new NpcCampManager();
     private long serverTick = 0L;
+
+    public boolean buildCamp(MinecraftServer server, String botName, String campType) {
+        ServerPlayer bot = findOnlinePlayer(server, botName);
+        return bot != null && campManager.buildCampNear(bot, campType);
+    }
+
+    public void clearCamp(String botName) {
+        campManager.teardownCamp(botName);
+    }
+
+    public boolean playEmote(MinecraftServer server, String botName, String emoteType, String targetPlayerName) {
+        if (botName == null || emoteType == null) return false;
+        ServerPlayer bot = findOnlinePlayer(server, botName);
+        if (bot == null || bot.isRemoved() || !bot.isAlive()) return false;
+        ServerPlayer target = findOnlinePlayer(server, targetPlayerName);
+        ServerLevel level = bot.level();
+        String em = emoteType.trim().toLowerCase(Locale.ROOT);
+
+        if (target != null && target.level() == level) {
+            if ("offended".equals(em)) {
+                // Turn away coldly
+                faceTarget(bot, target);
+                float away = bot.getYRot() + 180.0f;
+                bot.setYRot(away);
+                bot.setYHeadRot(away);
+            } else {
+                faceTarget(bot, target);
+            }
+        }
+
+        switch (em) {
+            case "bow" -> {
+                if (bot instanceof ServerPlayerInterface spi) {
+                    spi.getActionPack().setSneaking(true);
+                }
+                level.sendParticles(ParticleTypes.HAPPY_VILLAGER, bot.getX(), bot.getY() + 1.4, bot.getZ(), 6, 0.35, 0.3, 0.35, 0.02);
+            }
+            case "applaud" -> {
+                bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+                if (bot.onGround()) {
+                    bot.push(0.0, 0.35, 0.0);
+                }
+                level.sendParticles(ParticleTypes.HAPPY_VILLAGER, bot.getX(), bot.getY() + 1.6, bot.getZ(), 10, 0.45, 0.4, 0.45, 0.04);
+            }
+            case "threat" -> {
+                bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+                level.sendParticles(ParticleTypes.ANGRY_VILLAGER, bot.getX(), bot.getY() + 1.8, bot.getZ(), 8, 0.4, 0.3, 0.4, 0.03);
+            }
+            case "stepback" -> {
+                if (target != null && target.level() == level) {
+                    double dx = bot.getX() - target.getX();
+                    double dz = bot.getZ() - target.getZ();
+                    double norm = Math.max(0.01, Math.hypot(dx, dz));
+                    bot.push((dx / norm) * 0.42, 0.14, (dz / norm) * 0.42);
+                }
+                level.sendParticles(ParticleTypes.SMOKE, bot.getX(), bot.getY() + 1.2, bot.getZ(), 6, 0.3, 0.3, 0.3, 0.01);
+            }
+            case "offended" -> {
+                level.sendParticles(ParticleTypes.ANGRY_VILLAGER, bot.getX(), bot.getY() + 1.8, bot.getZ(), 6, 0.35, 0.3, 0.35, 0.02);
+            }
+            default -> {
+                bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+                level.sendParticles(ParticleTypes.GLOW, bot.getX(), bot.getY() + 1.5, bot.getZ(), 5, 0.3, 0.3, 0.3, 0.02);
+            }
+        }
+
+        HumanAiState st = active.get(bot.getScoreboardName().toLowerCase(Locale.ROOT));
+        if (st != null) {
+            st.activeEmote = em;
+            st.emoteTicks = 24;
+            st.emoteTargetUuid = (target != null) ? target.getUUID() : null;
+        }
+        return true;
+    }
 
     public void bindMerchant(String botName, String villagerTag) {
         if (botName == null || villagerTag == null) return;
@@ -136,6 +212,7 @@ public final class HumanAiManager {
         merchantLastPlayerHitTick.remove(key);
         merchantLastAssaultEmitTick.remove(key);
         merchantWalks.remove(key);
+        campManager.teardownCamp(key);
     }
 
     public boolean bindGodHover(MinecraftServer server, String botName, String summonerName) {
@@ -602,6 +679,16 @@ public final class HumanAiManager {
             }
             ServerLevel level = bot.level();
 
+            // 0. Anti-Trap: Merchants can NEVER be trapped inside a player's Boat or Minecart!
+            if (bot.isPassenger()) {
+                Entity veh = bot.getVehicle();
+                bot.stopRiding();
+                if (veh != null && !(veh instanceof LivingEntity)) {
+                    veh.discard();
+                }
+                bot.push(0.0, 0.35, 0.0);
+            }
+
             // 1. Self-Defense against hostile Mobs / Creepers (prevents players cheesing Merchants with mobs!)
             LivingEntity mobThreat = null;
             UUID threatId = merchantMobThreats.get(key);
@@ -819,6 +906,7 @@ public final class HumanAiManager {
     public boolean detach(MinecraftServer server, String name) {
         String key = name.toLowerCase(Locale.ROOT);
         HumanAiState removed = active.remove(key);
+        campManager.teardownCamp(key);
         ServerPlayer bot = findOnlinePlayer(server, name);
         if (bot instanceof ServerPlayerInterface spi) {
             spi.getActionPack().stopAll();
@@ -1011,6 +1099,7 @@ public final class HumanAiManager {
         tickGodHover(server);
         tickBubbles(server);
         tickTempBlocks();
+        campManager.tick();
         tickMerchantWalk(server);
         tickMerchants(server);
         if (active.isEmpty()) {
@@ -1034,6 +1123,20 @@ public final class HumanAiManager {
         }
     }
 
+    private ServerPlayer findNearestSurvivalPlayer(ServerPlayer around, double maxRange) {
+        ServerPlayer best = null;
+        double bestSq = maxRange * maxRange;
+        for (ServerPlayer p : around.level().players()) {
+            if (p == around || isFakeOrManagedPlayer(p) || p.isCreative() || p.isSpectator() || !p.isAlive()) continue;
+            double dSq = around.distanceToSqr(p);
+            if (dSq < bestSq) {
+                bestSq = dSq;
+                best = p;
+            }
+        }
+        return best;
+    }
+
     // =========================================================================
     // Damage & Death Hooks (Instant Provocation + Telemetry + Nemesis Victory!)
     // =========================================================================
@@ -1045,58 +1148,92 @@ public final class HumanAiManager {
             return;
         }
 
+        String msgId = source.type().msgId();
+        Entity attacker = source.getEntity();
+
+        // Resolve indirect player attribution (tamed Wolf/Pet owner OR Bed/Anchor/Crystal explosion near a player!)
+        ServerPlayer attributedPlayer = null;
+        boolean viaPet = false;
+        boolean viaIndirectExplosion = false;
+        if (attacker instanceof ServerPlayer sp && !isFakeOrManagedPlayer(sp)) {
+            attributedPlayer = sp;
+        } else if (attacker instanceof TamableAnimal pet && pet.getOwner() instanceof ServerPlayer owner && !isFakeOrManagedPlayer(owner)) {
+            attributedPlayer = owner;
+            viaPet = true;
+        } else if (attacker == null && msgId != null && msgId.toLowerCase(Locale.ROOT).contains("explosion")) {
+            ServerPlayer suspect = findNearestSurvivalPlayer(victim, 10.5);
+            if (suspect != null) {
+                attributedPlayer = suspect;
+                viaIndirectExplosion = true;
+            }
+        }
+
         // Case 1B: Victim is a Custom-Skinned Merchant Fake Player -> track mob threats vs REAL player assaults ONLY!
         String victimKey = victim.getScoreboardName().toLowerCase(Locale.ROOT);
         if (merchantBindings.containsKey(victimKey)) {
-            Entity attacker = source.getEntity();
-            if (attacker instanceof ServerPlayer playerAttacker && !isFakeOrManagedPlayer(playerAttacker)) {
+            if (attributedPlayer != null) {
                 merchantLastPlayerHitTick.put(victimKey, serverTick);
-                if (!playerAttacker.isCreative() && !playerAttacker.isSpectator()) {
+                if (!attributedPlayer.isCreative() && !attributedPlayer.isSpectator()) {
                     long lastEmit = merchantLastAssaultEmitTick.getOrDefault(victimKey, -1000L);
                     if ((serverTick - lastEmit) >= 400L) {
                         merchantLastAssaultEmitTick.put(victimKey, serverTick);
                         LOGGER.info("[MC1-HUMAN-AI] MERCHANT_ASSAULT {} BY {}",
-                                victim.getScoreboardName(), playerAttacker.getScoreboardName());
+                                victim.getScoreboardName(), attributedPlayer.getScoreboardName());
                     }
                 }
-            } else if (attacker instanceof LivingEntity mobAttacker && attacker != victim) {
+            }
+            if (attacker instanceof LivingEntity mobAttacker && attacker != victim && !(attacker instanceof ServerPlayer spM && !isFakeOrManagedPlayer(spM))) {
                 merchantMobThreats.put(victimKey, mobAttacker.getUUID());
             }
             return;
         }
 
-        // Case 1: Victim is one of our AI Fake Players -> record player's damage style + instant aggro (Players AND Mobs!)
+        // Case 1: Victim is one of our AI Fake Players -> granular DamageType telemetry + anti-cheese + aggro!
         HumanAiState botState = active.get(victimKey);
         if (botState != null) {
+            botState.telemetry.recordDamageType(viaPet ? "wolf_owner" : msgId, damageTaken);
             if (victim.isOnFire()) {
                 botState.telemetry.usedFire = true;
             }
-            Entity attacker = source.getEntity();
-            if (attacker instanceof ServerPlayer playerAttacker && !isFakeOrManagedPlayer(playerAttacker)) {
+            if ((serverTick - botState.lastBotHitTick) > 60L) {
+                botState.unretaliatedDmgAccum += damageTaken;
+            }
+            if (attributedPlayer != null) {
                 // Companions NEVER turn hostile on their own owner from accidental friendly fire!
-                if (botState.isCompanion && playerAttacker.getUUID().equals(botState.ownerUuid)) {
+                if (botState.isCompanion && attributedPlayer.getUUID().equals(botState.ownerUuid)) {
                     return;
                 }
-                if (!playerAttacker.isCreative() && !playerAttacker.isSpectator()) {
+                if (!attributedPlayer.isCreative() && !attributedPlayer.isSpectator()) {
                     botState.telemetry.markStart(serverTick);
-                    Entity direct = source.getDirectEntity();
-                    if (direct != null && direct != attacker) {
-                        botState.telemetry.playerRangedDmg += damageTaken;
+                    if (!victim.hasLineOfSight(attributedPlayer)) {
+                        botState.telemetry.noLosHitTicks += 10;
+                    }
+                    if (viaPet || viaIndirectExplosion) {
+                        botState.telemetry.playerOtherDmg += damageTaken;
                     } else {
-                        botState.telemetry.playerMeleeDmg += damageTaken;
+                        Entity direct = source.getDirectEntity();
+                        if (direct != null && direct != attacker) {
+                            botState.telemetry.playerRangedDmg += damageTaken;
+                        } else {
+                            botState.telemetry.playerMeleeDmg += damageTaken;
+                        }
                     }
                     HumanAiState.Stance oldStance = botState.stance;
-                    botState.targetUuid = playerAttacker.getUUID();
-                    botState.targetName = playerAttacker.getScoreboardName();
+                    botState.targetUuid = attributedPlayer.getUUID();
+                    botState.targetName = attributedPlayer.getScoreboardName();
                     if (!botState.isCompanion && oldStance != HumanAiState.Stance.HOSTILE) {
                         botState.stance = HumanAiState.Stance.HOSTILE;
                         LOGGER.info("[MC1-HUMAN-AI] PROVOKED {} BY {} FROM {}",
-                                botState.botName, playerAttacker.getScoreboardName(), oldStance.name());
+                                botState.botName, attributedPlayer.getScoreboardName(), oldStance.name());
                     }
-                    alertSquadmates(botState.policy.squadId, playerAttacker);
+                    alertSquadmates(botState.policy.squadId, attributedPlayer);
+                }
+                // If attacked by a player's tamed Wolf, also retaliate against the Wolf!
+                if (viaPet && attacker instanceof LivingEntity petMob) {
+                    botState.mobTargetUuid = petMob.getUUID();
                 }
             } else if (attacker instanceof LivingEntity mobAttacker && attacker != victim) {
-                // ALL Roaming NPCs (PATROL, WARNING, HOSTILE, COMPANION) fight back when attacked by ANY mob!
+                // ALL Roaming NPCs (PATROL, WARNING, HOSTILE, COMPANION) fight back when attacked by ANY mob/Golem!
                 botState.telemetry.playerOtherDmg += damageTaken;
                 if (!(mobAttacker instanceof ServerPlayer spOther && isFakeOrManagedPlayer(spOther))) {
                     botState.mobTargetUuid = mobAttacker.getUUID();
@@ -1109,13 +1246,14 @@ public final class HumanAiManager {
 
         // Case 2: Victim is a REAL player -> record bot damage dealt AND alert player's Companions!
         if (!isFakeOrManagedPlayer(victim)) {
-            Entity attacker = source.getEntity();
             if (attacker instanceof ServerPlayer botAttacker) {
                 HumanAiState st = active.get(botAttacker.getScoreboardName().toLowerCase(Locale.ROOT));
                 if (st != null) {
                     st.telemetry.markStart(serverTick);
                     st.telemetry.botDamageDealt += damageTaken;
                     st.telemetry.botHitsLanded++;
+                    st.lastBotHitTick = serverTick;
+                    st.unretaliatedDmgAccum = 0.0f;
                 }
             }
             // Alert any Companion owned by this player to immediately defend them!
@@ -1134,8 +1272,9 @@ public final class HumanAiManager {
             return true;
         }
 
-        // Case A: Managed AI Fake Player died -> emit MATCH_REPORT (won=false) + clear full gear + KILLED
+        // Case A: Managed AI Fake Player died -> auto-revert temporary camp + emit MATCH_REPORT + KILLED
         String key = dying.getScoreboardName().toLowerCase(Locale.ROOT);
+        campManager.teardownCamp(key);
         HumanAiState state = active.remove(key);
         if (state != null) {
             String killer = "unknown";

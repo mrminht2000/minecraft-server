@@ -103,6 +103,18 @@ public final class HumanAiState {
     public Vec3 lastPos;
     public int tickAge;
 
+    // v3.4 Anti-Trap, Tactical Retreat & Recovery + Attitude Emotes
+    public int retreatTicks;
+    public int retreatCooldownTicks;
+    public int retreatCount;
+    public int trapBreakCooldownTicks;
+    public long lastVehicleEscapeTick = -200L;
+    public long lastBotHitTick = 0L;
+    public float unretaliatedDmgAccum;
+    public int emoteTicks;
+    public String activeEmote = "";
+    public UUID emoteTargetUuid;
+
     public HumanAiState(String botName, CombatStyle style, Stance stance, Vec3 homePos, float initialYaw, float initialPitch) {
         this.key = botName.toLowerCase(Locale.ROOT);
         this.botName = botName;

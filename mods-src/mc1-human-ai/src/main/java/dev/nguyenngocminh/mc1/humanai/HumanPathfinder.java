@@ -378,7 +378,7 @@ public final class HumanPathfinder {
         ServerLevel level = bot.level();
         Vec3 from = bot.position();
 
-        if (ability == UnstuckAbility.ARCANE_BLINK || ability == UnstuckAbility.SHADOW_STEP) {
+        if (ability == UnstuckAbility.ARCANE_BLINK || ability == UnstuckAbility.SHADOW_STEP || severeStuck) {
             double maxJump = (ability == UnstuckAbility.ARCANE_BLINK) ? 14.0 : 12.0;
             Vec3 landing = findSafeStandNear(level, dest, from, maxJump);
             if (landing != null && landing.distanceToSqr(from) > 1.5) {
@@ -394,6 +394,17 @@ public final class HumanPathfinder {
                 bot.setPos(landing.x, landing.y, landing.z);
                 bot.setDeltaMovement(Vec3.ZERO);
                 bot.fallDistance = 0.0f;
+                // Telegraphed notice so nearby players clearly see the blink escape (with cooldown)!
+                String verb = (ability == UnstuckAbility.ARCANE_BLINK) ? "arcane-blinked"
+                        : (ability == UnstuckAbility.SHADOW_STEP ? "shadow-stepped" : "blinked free");
+                net.minecraft.network.chat.Component msg = net.minecraft.network.chat.Component.literal(
+                        "✦ " + bot.getScoreboardName() + " " + verb + " past an obstacle!"
+                ).withStyle(net.minecraft.ChatFormatting.DARK_AQUA);
+                for (ServerPlayer near : level.players()) {
+                    if (near != bot && near.distanceToSqr(landing.x, landing.y, landing.z) <= 576.0) {
+                        near.sendSystemMessage(msg, true);
+                    }
+                }
                 return true;
             }
         }

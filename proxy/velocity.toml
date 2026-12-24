@@ -6,7 +6,7 @@
 config-version = "2.7"
 bind = "0.0.0.0:25577"
 motd = "<aqua><bold>MC1</bold></aqua> <gray>|</gray> <white>Vanilla+ QoL</white> <dark_gray>(</dark_gray><green>26.4.1</green><dark_gray>)</dark_gray>"
-show-max-players = 8
+show-max-players = 20
 
 # Allow non-official/cracked clients (protected by Whitelist + TCPShield on backend)
 online-mode = false

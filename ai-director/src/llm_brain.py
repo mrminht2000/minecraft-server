@@ -499,16 +499,27 @@ class LLMBrain:
         fallback_speech: str,
         fallback_fn: Callable[[], NpcDecision] | None = None,
     ) -> NpcDecision:
-        """Real-time NPC dialogue routed through `chat_combo` (fast reflex models)."""
-        raw, provider = await self._route_combo(
-            self.chat_combo,
-            system_prompt,
-            history,
-            user_context,
-            max_tokens=self.settings.mllm_max_tokens,
-            temperature=self.settings.mllm_temperature,
-            json_schema=NPC_RESPONSE_JSON_SCHEMA,
-        )
+        """Real-time NPC dialogue routed strictly through `chat_combo` with a hard 4.2s latency budget!
+        Never falls back to slow reasoning models — if chat slots exceed budget, uses instant scripted fallback.
+        """
+        raw: str | None = None
+        provider = "offline"
+        try:
+            raw, provider = await asyncio.wait_for(
+                self._route_combo(
+                    self.chat_combo,
+                    system_prompt,
+                    history,
+                    user_context,
+                    max_tokens=self.settings.mllm_max_tokens,
+                    temperature=self.settings.mllm_temperature,
+                    json_schema=NPC_RESPONSE_JSON_SCHEMA,
+                ),
+                timeout=4.2,
+            )
+        except asyncio.TimeoutError:
+            log.warning("Chat LLM exceeded 4.2s real-time latency budget -> using instant scripted fallback.")
+            raw, provider = None, "timeout_fallback"
         if raw is not None:
             return self._parse_decision(raw, fallback_speech, provider=provider)
 

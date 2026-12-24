@@ -196,6 +196,8 @@ class WorldDirector:
         self._skin_cache: dict[str, tuple[float, dict[str, Any]]] = {}
         self._mojang_uuid_cache: dict[str, str | None] = {}
         self._last_sleep_pct: int | None = None
+        self._world_difficulty_cache: tuple[float, str] = (0.0, "normal")
+        self._chat_trust_window: dict[str, tuple[float, int]] = {}
         self._stop = asyncio.Event()
 
     def _load_yaml(self, filename: str) -> dict[str, Any]:
@@ -651,6 +653,29 @@ class WorldDirector:
                     provoked_innocent=(not active.is_bandit),
                     already_hostile_in_mod=True,
                 )
+            return
+
+        if ev.kind == "npc_disengage":
+            bot_name = ev.text.strip()
+            target_p = ev.player.strip()
+            active = self._find_active_roaming_by_bot(bot_name)
+            if active:
+                cfg = self.roaming_cfgs[active.npc_id]
+                self.active_roaming.pop(active.npc_id, None)
+                self.last_roaming_spawn = time.time()
+                await self.rcon.npc_say(
+                    target_p or "@a",
+                    active.display_name,
+                    cfg["title"],
+                    cfg["chat_color"],
+                    f"Cowardly cages won't claim my blade, {target_p}! Meet me on open ground next time!",
+                    cfg["icon"],
+                    to_player=target_p or None,
+                    origin=active.mc_name,
+                    radius=32,
+                )
+                await self._despawn_roaming(active)
+                log.info("Roaming NPC %s executed tactical disengage against cheese/cage from %s.", bot_name, target_p)
             return
 
         if ev.kind == "npc_killed":
@@ -1244,6 +1269,47 @@ class WorldDirector:
             lines.append(f"Active Quest from you for {player}: {quests[0]['summary']} (progress {quests[0]['progress']}/{quests[0]['required_count']})")
         return "\n".join(lines)
 
+    async def _query_world_difficulty(self) -> str:
+        """Query live Minecraft difficulty (`easy`/`normal`/`hard`/`hardcore`), cached 60s."""
+        now = time.time()
+        if (now - self._world_difficulty_cache[0]) < 60.0:
+            return self._world_difficulty_cache[1]
+        if os.getenv("HARDCORE", "").strip().lower() in {"true", "1", "yes"}:
+            self._world_difficulty_cache = (now, "hardcore")
+            return "hardcore"
+        try:
+            resp = (await self.rcon.command("difficulty")).lower()
+            for d in ("peaceful", "easy", "normal", "hard"):
+                if d in resp:
+                    self._world_difficulty_cache = (now, d)
+                    return d
+        except Exception:  # noqa: BLE001
+            pass
+        return self._world_difficulty_cache[1]
+
+    async def _get_player_win_rate(self, player: str) -> float | None:
+        """Return recent player win-rate across recorded NPC duels (None if < 3 duels)."""
+        try:
+            async with self.memory.db.execute(
+                "SELECT won FROM match_history WHERE lower(player)=lower(?) ORDER BY id DESC LIMIT 12",
+                (player,),
+            ) as cur:
+                rows = await cur.fetchall()
+            if len(rows) < 3:
+                return None
+            # In match_history, `won=1` means the BOT won; player win = `won == 0`
+            player_wins = sum(1 for r in rows if int(r[0]) == 0)
+            return player_wins / len(rows)
+        except Exception:  # noqa: BLE001
+            return None
+
+    async def _show_thinking_bubble(self, host_mc: str, npc_name: str = "NPC", color: str = "gray", icon: str = "✦") -> None:
+        """Instantly place a subtle '...' thinking indicator above an NPC while LLM responds."""
+        try:
+            await self.rcon.spawn_chat_bubble(host_mc, npc_name, color, icon, "...", duration_ticks=85)
+        except Exception:  # noqa: BLE001
+            pass
+
     async def _post_chat_memory_update(
         self,
         npc_id: str,
@@ -1259,8 +1325,9 @@ class WorldDirector:
         trust_delta: int = 0,
         force_consolidate: bool = False,
         apply_rep: bool = True,
+        emote_host: str | None = None,
     ) -> tuple[int, int]:
-        """Persist dialogue, apply personality-scaled trust/reputation/mood shifts, and return (eff_trust, eff_rep)."""
+        """Persist dialogue, apply personality-scaled trust/reputation/mood shifts + anti-farm cap + physical emotes."""
         rel_before = await self.memory.get_relationship(npc_id, player)
         old_trust = int(rel_before.get("trust_score", 0))
         old_mood = str(rel_before.get("mood", "neutral"))
@@ -1276,6 +1343,35 @@ class WorldDirector:
         eff_trust, eff_rep, primary_fac = scale_trust_and_rep(
             npc_id, trust_delta, reaction.resonance_trust_delta + apology_boost
         )
+
+        # Anti-Prompt-Injection / Anti-Chat-Farm Guard: cap positive pure-chat trust gain to +3 per 10 min per NPC!
+        if eff_trust > 0:
+            now_ts = time.time()
+            wkey = f"{npc_id}:{player.lower()}"
+            win_start, gained = self._chat_trust_window.get(wkey, (now_ts, 0))
+            if (now_ts - win_start) > 600.0:
+                win_start, gained = now_ts, 0
+            allowed = max(0, 3 - gained)
+            eff_trust = min(eff_trust, allowed)
+            if eff_trust == 0:
+                eff_rep = min(eff_rep, 0)
+            self._chat_trust_window[wkey] = (win_start, gained + eff_trust)
+
+        # Trigger vivid physical Attitude Emote matching personality resonance!
+        if emote_host:
+            emote_kind = "nod"
+            if reaction.matched_dislikes or eff_trust <= -3:
+                emote_kind = "threat" if eff_trust <= -5 else "offended"
+            elif reaction.resonance_mood_hint == "wary":
+                emote_kind = "stepback"
+            elif reaction.matched_likes or eff_trust >= 2:
+                emote_kind = "applaud" if eff_trust >= 3 else "bow"
+            elif apology_boost > 0:
+                emote_kind = "nod"
+            try:
+                await self.rcon.command(f"humanai emote {emote_host} {emote_kind} {sanitize_player(player)}")
+            except Exception:  # noqa: BLE001
+                pass
 
         await self.memory.add_turn(npc_id, player, "user", user_msg)
         await self.memory.add_turn(npc_id, player, "assistant", reply)
@@ -1410,6 +1506,11 @@ class WorldDirector:
             await self._spawn_endgame_raiding_squad(player, dim, (px, py, pz), gear)
             return
 
+        # Gate Roaming NPC Tier by World Era + Player Gear so Day-1 Iron/Wood players never face Tier-4 Bosses!
+        max_allowed_tier = 2 if (era == "iron" and gear.gear_tier <= 2) else (4 if era == "diamond" else 5)
+        nemeses = await self.memory.get_active_nemeses_for_player(player)
+        nem_ids = {n["npc_id"] for n in nemeses}
+
         candidates = [
             cfg
             for nid, cfg in self.roaming_cfgs.items()
@@ -1417,6 +1518,7 @@ class WorldDirector:
             and not cfg.get("squad_only", False)
             and not cfg.get("companion_only", False)
             and cfg.get("dimension", "minecraft:overworld") == dim
+            and (int(cfg.get("tier", 1)) <= max_allowed_tier or nid in nem_ids or not cfg.get("is_bandit", True))
         ]
         if not candidates:
             return
@@ -1426,9 +1528,8 @@ class WorldDirector:
             dim = cfg.get("dimension", dim)
         else:
             # Nemesis Hunt Priority: 60% chance an active Nemesis in this dimension hunts the player!
-            nemeses = await self.memory.get_active_nemeses_for_player(player)
             nem_match = next(
-                (c for c in candidates if any(n["npc_id"] == c["id"] for n in nemeses)),
+                (c for c in candidates if c["id"] in nem_ids),
                 None,
             )
             if nem_match and random.random() < 0.60:
@@ -1536,8 +1637,17 @@ class WorldDirector:
         if not custom_taunt and faction_hint:
             custom_taunt = f"{cfg['encounter_line']} ({faction_hint})"
 
+        world_diff = await self._query_world_difficulty()
+        player_wr = await self._get_player_win_rate(player)
         eq, hotbar, scaled_stats = build_adaptive_loadout(
-            cfg, gear, policy, adaptation_level=adapt_lvl, nemesis_rank=nem_rank, ascension_tier=ascension_tier
+            cfg,
+            gear,
+            policy,
+            adaptation_level=adapt_lvl,
+            nemesis_rank=nem_rank,
+            ascension_tier=ascension_tier,
+            world_difficulty=world_diff,
+            player_win_rate=player_wr,
         )
 
         # Step 3: Pre-seed SkinRestorer texture + Spawn Carpet Fake Player in Survival mode + Adaptive Loadout
@@ -1583,6 +1693,10 @@ class WorldDirector:
         )
         if ai_stance == "hostile":
             await self.rcon.command(f"humanai stance {mc_name} hostile {sanitize_player(player)}")
+
+        # Build an authentic temporary wilderness camp for Bandits (auto-reverts 100% on death/despawn; never near player builds!)
+        if cfg.get("is_bandit", True) and dim == "minecraft:overworld" and ascension_tier == 0 and not squad_id:
+            await self.rcon.command(f"humanai camp {mc_name} bandit")
 
         display_full = f"{cfg['display_name']}, {nem_suffix}" if nem_suffix else cfg["display_name"]
         hp = await get_entity_health(self.rcon, mc_name) or float(scaled_stats.get("max_health", 40))
@@ -2086,6 +2200,7 @@ class WorldDirector:
             f"Your current stance: {active.stance} | Adaptation: Lv.{active.adaptation_level}/10 | Nemesis Rank: {active.nemesis_rank}\n"
             f"{player} says: {message}"
         )
+        await self._show_thinking_bubble(active.mc_name, cfg["display_name"], cfg["chat_color"], cfg["icon"])
         decision = await self.brain.decide(
             system_prompt=cfg["system_prompt"] + CONVERSATION_STYLE_RULE,
             history=history,
@@ -2160,6 +2275,7 @@ class WorldDirector:
             tags=decision.memory_tags,
             pinned=decision.pin_memory,
             trust_delta=decision.reputation_delta,
+            emote_host=active.mc_name,
         )
 
         # Natural "come here" movement for friendly Roaming NPCs & Companions using 3D A* Pathfinding!
@@ -2190,11 +2306,17 @@ class WorldDirector:
         if decision.tool == "escalate_combat" and active.is_bandit:
             await self._escalate_roaming_to_combat(active, player)
         elif decision.tool == "stand_down":
-            await self.rcon.system_notice_near(
-                active.mc_name, 28, f"{cfg['display_name']} slipped back into the forest mist."
-            )
-            await self._despawn_roaming(active)
-            self.active_roaming.pop(active.npc_id, None)
+            # Anti-Prompt-Injection Guard: Bandits only stand down via real intimidation/high trust (never free LLM jailbreak!)
+            can_stand_down = (not active.is_bandit) or int(rel.get("trust_score", 0)) >= 35
+            if not can_stand_down:
+                gear_chk = await inspect_player_gear(self.rcon, player)
+                can_stand_down = check_intimidation_yield(active.npc_id, gear_chk.gear_tier, rep)
+            if can_stand_down:
+                await self.rcon.system_notice_near(
+                    active.mc_name, 28, f"{cfg['display_name']} slipped back into the forest mist."
+                )
+                await self._despawn_roaming(active)
+                self.active_roaming.pop(active.npc_id, None)
 
     async def _try_pay_toll(self, player: str, active: ActiveRoamingNpc) -> bool:
         cfg = self.roaming_cfgs[active.npc_id]
@@ -2559,8 +2681,12 @@ class WorldDirector:
         await self.rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:invisibility infinite 0 true")
         await self.rcon.command(f"execute in {dim} run tp @e[tag={tag},limit=1] {epos[0]:.2f} {epos[1] - 2.2:.2f} {epos[2]:.2f}")
 
-        # Step 3: Spawn custom Fantasy human-skinned Merchant Fake Player on the surface!
+        # Step 3: Spawn custom Fantasy human-skinned Merchant/Herald Fake Player on the surface!
         mc_name = await self._spawn_merchant_human_body(npc_id, cfg, epos[0], epos[1], epos[2], dim, tag)
+        # Set up temporary wilderness stall / Herald Shrine (strictly skips if any player base blocks within 12m; auto-reverts on departure!)
+        if dim == "minecraft:overworld":
+            camp_kind = str(cfg.get("camp_type", "merchant"))
+            await self.rcon.command(f"humanai camp {mc_name} {camp_kind}")
         p_effect = "minecraft:soul_fire_flame" if dim == "minecraft:the_nether" else "minecraft:happy_villager"
         await self.rcon.command(
             f"execute at {mc_name} run particle {p_effect} ~ ~1.5 ~ 0.8 0.8 0.8 0.08 24 force"
@@ -2798,6 +2924,7 @@ class WorldDirector:
             f"{player} says: {message}"
         )
 
+        await self._show_thinking_bubble(role_bubble, cfg["display_name"], cfg["chat_color"], cfg["icon"])
         decision = await self.brain.decide(
             system_prompt=cfg["system_prompt"] + MERCHANT_MOVE_RULE + CONVERSATION_STYLE_RULE,
             history=history,
@@ -2864,6 +2991,22 @@ class WorldDirector:
             ok, note = await self._try_complete_quest(player, npc_id, cfg["display_name"])
             trade_note = f" ({note})" if note else ""
 
+        # Scheduled Trial Herald (`Archon Valen`): natural-language Ascension Trial activation (no !trial command needed!)
+        wants_trial = (
+            npc_id == "valen"
+            and (
+                decision.tool == "start_trial"
+                or any(k in low_msg for k in ("start trial", "accept trial", "begin trial", "challenge", "thử thách", "thu thach", "mở trial", "mo trial"))
+            )
+        )
+        if wants_trial:
+            req_t = int(decision.args.get("tier", 0) or 0) if isinstance(decision.args, dict) else 0
+            m_t = re.search(r"\b([1-5])\b", low_msg)
+            if req_t == 0 and m_t:
+                req_t = int(m_t.group(1))
+            asyncio.create_task(self.start_ascension_trial(player, requested_tier=(req_t if 1 <= req_t <= 5 else None)))
+            trade_note = " (Summoning Ascension Trial!)"
+
         await self.rcon.npc_say(
             player,
             cfg["display_name"],
@@ -2890,6 +3033,7 @@ class WorldDirector:
             trust_delta=decision.reputation_delta,
             force_consolidate=(decision.tool in {"unlock_vip_discount", "hire_companion", "complete_quest"}),
             apply_rep=True,
+            emote_host=role_mc,
         )
 
         # Sworn Bond (Trust >= 50) automatically unlocks VIP stock!

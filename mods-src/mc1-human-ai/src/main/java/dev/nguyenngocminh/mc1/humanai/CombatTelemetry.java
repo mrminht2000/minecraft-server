@@ -1,9 +1,11 @@
 package dev.nguyenngocminh.mc1.humanai;
 
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 
 /**
- * Lightweight 20 TPS real-combat telemetry recorder (v3.0).
+ * Lightweight 20 TPS real-combat telemetry recorder (v4.0 — Granular DamageType + Anti-Cheese Signals).
  * Emits a structured JSON MATCH_REPORT at the end of every fight for the Collective Combat Harness.
  */
 public final class CombatTelemetry {
@@ -21,10 +23,24 @@ public final class CombatTelemetry {
     public int sprintAwaySamples;
     public boolean reportSent;
 
+    // v4 Anti-Cheese & Granular DamageType Telemetry
+    public final Map<String, Float> damageByType = new HashMap<>();
+    public int vehicleTrapCount;
+    public int trapBreakCount;
+    public int tacticalRetreatCount;
+    public int noLosHitTicks;
+    public boolean tacticalDisengage;
+
     public void markStart(long tick) {
         if (startTick < 0) {
             startTick = tick;
         }
+    }
+
+    public void recordDamageType(String msgId, float amount) {
+        if (amount <= 0.0f) return;
+        String key = (msgId == null || msgId.isBlank()) ? "other" : msgId.toLowerCase(Locale.ROOT);
+        damageByType.merge(key, amount, Float::sum);
     }
 
     public void sample(double dist, double heightDiff, boolean playerBlocking, boolean playerSprintingAway) {
@@ -50,12 +66,23 @@ public final class CombatTelemetry {
         double totalTaken = playerMeleeDmg + playerRangedDmg + playerOtherDmg;
         double burstDps = totalTaken / Math.max(1.0, durationSec);
 
+        StringBuilder dmgMap = new StringBuilder("{");
+        boolean first = true;
+        for (Map.Entry<String, Float> e : damageByType.entrySet()) {
+            if (!first) dmgMap.append(',');
+            first = false;
+            dmgMap.append('"').append(esc(e.getKey())).append("\":").append(String.format(Locale.ROOT, "%.1f", e.getValue()));
+        }
+        dmgMap.append('}');
+
         return String.format(
                 Locale.ROOT,
                 "{\"bot\":\"%s\",\"player\":\"%s\",\"won\":%s,\"duration\":%.1f,\"dmgDealt\":%.1f,"
                         + "\"hits\":%d,\"meleeDmg\":%.1f,\"rangedDmg\":%.1f,\"otherDmg\":%.1f,"
                         + "\"blocks\":%d,\"avgDist\":%.1f,\"heightDiff\":%.2f,\"unusedGapples\":%d,"
-                        + "\"usedFire\":%s,\"sprintedAway\":%s,\"burstDps\":%.2f,\"adapt\":%d}",
+                        + "\"usedFire\":%s,\"sprintedAway\":%s,\"burstDps\":%.2f,\"adapt\":%d,"
+                        + "\"dmgByType\":%s,\"vehicleTraps\":%d,\"trapBreaks\":%d,\"retreats\":%d,"
+                        + "\"noLosHits\":%d,\"disengaged\":%s}",
                 esc(botName),
                 esc(playerName),
                 botWon ? "true" : "false",
@@ -72,7 +99,13 @@ public final class CombatTelemetry {
                 usedFire ? "true" : "false",
                 sprintedAway ? "true" : "false",
                 burstDps,
-                adaptLvl
+                adaptLvl,
+                dmgMap.toString(),
+                vehicleTrapCount,
+                trapBreakCount,
+                tacticalRetreatCount,
+                noLosHitTicks,
+                tacticalDisengage ? "true" : "false"
         );
     }
 

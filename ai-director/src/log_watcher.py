@@ -117,6 +117,11 @@ class MinecraftLogWatcher:
                 bot_name, attacker = m_massault.group(1), m_massault.group(2)
                 await self.on_event(LogEvent("merchant_assault", attacker, bot_name))
                 return
+            m_dis = re.match(r"^DISENGAGE\s+([A-Za-z0-9_]+)\s+FROM\s+([A-Za-z0-9_]+)$", payload)
+            if m_dis:
+                bot_name, target = m_dis.group(1), m_dis.group(2)
+                await self.on_event(LogEvent("npc_disengage", target, bot_name))
+                return
             if payload.startswith("MATCH_REPORT "):
                 raw_json = payload[len("MATCH_REPORT ") :].strip()
                 await self.on_event(LogEvent("match_report", "system", raw_json))

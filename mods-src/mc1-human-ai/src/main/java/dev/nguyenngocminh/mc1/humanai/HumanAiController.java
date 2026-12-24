@@ -3,6 +3,7 @@ package dev.nguyenngocminh.mc1.humanai;
 import carpet.fakes.ServerPlayerInterface;
 import carpet.helpers.EntityPlayerActionPack;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -83,9 +84,48 @@ public final class HumanAiController {
         if (state.doorCooldownTicks > 0) state.doorCooldownTicks--;
         if (state.unstuckCooldownTicks > 0) state.unstuckCooldownTicks--;
         if (state.walkRequestTicks > 0) state.walkRequestTicks--;
+        if (state.retreatTicks > 0) state.retreatTicks--;
+        if (state.retreatCooldownTicks > 0) state.retreatCooldownTicks--;
+        if (state.trapBreakCooldownTicks > 0) state.trapBreakCooldownTicks--;
+        if (state.emoteTicks > 0) {
+            state.emoteTicks--;
+            if (state.emoteTicks == 0) {
+                pack.setSneaking(false);
+                state.activeEmote = "";
+            }
+        }
         if (state.greetWaveTicks > 0) state.greetWaveTicks--;
         if (state.wTapTicks > 0) state.wTapTicks--;
         if (state.crouchEmoteTicks > 0) state.crouchEmoteTicks--;
+
+        // Anti-Trap #1: Instant Boat / Minecart escape (players can NEVER trap NPCs in vehicles!)
+        if (bot.isPassenger()) {
+            Entity veh = bot.getVehicle();
+            bot.stopRiding();
+            state.telemetry.vehicleTrapCount++;
+            if (veh != null && !(veh instanceof LivingEntity)) {
+                if ((serverTick - state.lastVehicleEscapeTick) < 200L) {
+                    // Re-trapped within 10s -> shatter the trapping boat/minecart!
+                    veh.discard();
+                }
+            }
+            state.lastVehicleEscapeTick = serverTick;
+            bot.push(0.0, 0.40, 0.0);
+            bot.level().sendParticles(ParticleTypes.CLOUD, bot.getX(), bot.getY() + 0.5, bot.getZ(), 8, 0.3, 0.2, 0.3, 0.03);
+        }
+
+        // Anti-Trap #2: Break strictly natural trap blocks (dirt, cobble, stone, sand, gravel, powder snow, cobweb, leaves)
+        // when suffocating, freezing, webbed, or boxed in — NEVER breaks player base structures!
+        if (state.trapBreakCooldownTicks == 0
+                && (bot.isInWall() || bot.getTicksFrozen() > 15
+                || bot.level().getBlockState(bot.blockPosition()).is(Blocks.COBWEB)
+                || bot.level().getBlockState(bot.blockPosition()).is(Blocks.POWDER_SNOW)
+                || (state.stance == HumanAiState.Stance.HOSTILE && state.stuckTicks >= 18))) {
+            if (tryBreakNaturalTrapBlocks(bot, state)) {
+                state.trapBreakCooldownTicks = 14;
+                state.stuckTicks = 0;
+            }
+        }
 
         if (bot.isInWater() || bot.isInLava()) {
             triggerJump(pack, state, 2);
@@ -687,6 +727,57 @@ public final class HumanAiController {
                 tickEatConsumable(bot, pack, state, target, dist);
                 return;
             }
+        }
+
+        // --- Priority A2: Tactical Retreat & Recovery (when weak or heavily cheesed/caged!) ---
+        if (state.retreatTicks > 0) {
+            Vec3 awayDir = bot.position().subtract(targetPos);
+            double aNorm = Math.max(0.01, Math.hypot(awayDir.x, awayDir.z));
+            Vec3 escapeDest = new Vec3(
+                    bot.getX() + (awayDir.x / aNorm) * 14.0,
+                    bot.getY(),
+                    bot.getZ() + (awayDir.z / aNorm) * 14.0
+            );
+            moveTowardPoint(bot, pack, state, manager, escapeDest, true);
+            // Eat remaining Golden Apple while retreating to recover health/stamina
+            if (hpRatio < 0.65f && state.gapplesUsed < maxAllowedGapples && !state.isEatingGapple) {
+                int appleSlot = findHotbarItem(bot, Items.GOLDEN_APPLE);
+                if (appleSlot >= 0) {
+                    startEatConsumable(bot, pack, state, appleSlot, false);
+                }
+            }
+            return;
+        }
+        boolean heavilyCheesed = state.unretaliatedDmgAccum >= (bot.getMaxHealth() * 0.34f)
+                && (serverTick - state.lastBotHitTick) >= 80L;
+        boolean weakNeedRecovery = hpRatio < 0.34f && dist < 8.5 && state.retreatCooldownTicks == 0;
+        if ((heavilyCheesed || weakNeedRecovery) && state.retreatCooldownTicks == 0) {
+            state.retreatCount++;
+            state.telemetry.tacticalRetreatCount++;
+            // If permanently caged/cheesed twice without being able to land hits -> Tactical Disengage!
+            if (heavilyCheesed && state.retreatCount >= 2 && (serverTick - state.lastBotHitTick) >= 160L) {
+                state.telemetry.tacticalDisengage = true;
+                if (!state.telemetry.reportSent) {
+                    state.telemetry.reportSent = true;
+                    String json = state.telemetry.toJson(
+                            state.botName, target.getScoreboardName(), false, serverTick,
+                            countHotbarItem(bot, Items.GOLDEN_APPLE), state.policy.adaptationLevel
+                    );
+                    HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] MATCH_REPORT {}", json);
+                }
+                bot.level().sendParticles(ParticleTypes.LARGE_SMOKE, bot.getX(), bot.getY() + 1.0, bot.getZ(), 28, 0.6, 0.7, 0.6, 0.05);
+                HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] DISENGAGE {} FROM {}", state.botName, target.getScoreboardName());
+                return;
+            }
+            state.retreatTicks = 65; // ~3.2s tactical withdrawal + recovery
+            state.retreatCooldownTicks = 240; // 12s cooldown
+            bot.level().sendParticles(ParticleTypes.LARGE_SMOKE, bot.getX(), bot.getY() + 1.0, bot.getZ(), 18, 0.5, 0.5, 0.5, 0.04);
+            target.sendSystemMessage(
+                    net.minecraft.network.chat.Component.literal("✦ " + state.botName + " retreats tactically to regroup!")
+                            .withStyle(net.minecraft.ChatFormatting.YELLOW),
+                    true
+            );
+            return;
         }
 
         // --- Priority B: Squad Battle Cleric Support (Splash Potions!) ---
@@ -1336,6 +1427,56 @@ public final class HumanAiController {
             }
         }
         return !foundFloor;
+    }
+
+    private static boolean isNaturalTrapBlock(Block b) {
+        return b == Blocks.DIRT
+                || b == Blocks.COARSE_DIRT
+                || b == Blocks.GRASS_BLOCK
+                || b == Blocks.COBBLESTONE
+                || b == Blocks.STONE
+                || b == Blocks.DEEPSLATE
+                || b == Blocks.SAND
+                || b == Blocks.RED_SAND
+                || b == Blocks.GRAVEL
+                || b == Blocks.POWDER_SNOW
+                || b == Blocks.COBWEB
+                || b == Blocks.NETHERRACK
+                || b == Blocks.END_STONE
+                || b == Blocks.OAK_LEAVES
+                || b == Blocks.SPRUCE_LEAVES
+                || b == Blocks.BIRCH_LEAVES
+                || b == Blocks.JUNGLE_LEAVES
+                || b == Blocks.ACACIA_LEAVES
+                || b == Blocks.DARK_OAK_LEAVES
+                || b == Blocks.MANGROVE_LEAVES
+                || b == Blocks.CHERRY_LEAVES;
+    }
+
+    private static boolean tryBreakNaturalTrapBlocks(ServerPlayer bot, HumanAiState state) {
+        ServerLevel level = bot.level();
+        BlockPos feet = bot.blockPosition();
+        BlockPos head = feet.above();
+        double rad = Math.toRadians(state.currentYaw);
+        double fx = -Math.sin(rad);
+        double fz = Math.cos(rad);
+        BlockPos frontFeet = BlockPos.containing(bot.getX() + fx * 1.05, bot.getY() + 0.2, bot.getZ() + fz * 1.05);
+        BlockPos frontHead = frontFeet.above();
+
+        BlockPos[] candidates = {head, feet, frontHead, frontFeet, head.above()};
+        int broken = 0;
+        for (BlockPos pos : candidates) {
+            BlockState bs = level.getBlockState(pos);
+            if (isNaturalTrapBlock(bs.getBlock()) && !NpcCampManager.isPlayerBuiltBlock(bs.getBlock())) {
+                if (level.destroyBlock(pos, true, bot)) {
+                    bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+                    state.telemetry.trapBreakCount++;
+                    broken++;
+                    if (broken >= 2) break;
+                }
+            }
+        }
+        return broken > 0;
     }
 
     private static boolean blocksMovement(ServerLevel level, BlockPos pos) {

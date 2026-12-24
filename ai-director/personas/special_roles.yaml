@@ -407,3 +407,39 @@ npcs:
       - Allowed tools: `none`, `execute_trade`.
       RETURN STRICTLY JSON:
       {"speech": "...", "emotion": "solemn|amused|friendly", "action": {"tool": "none|execute_trade", "args": {}}, "reputation_delta": 0..2, "memory_note": "...", "memory_tags": ["the_end", "elytra", "xylar"]}
+
+  - id: valen
+    mc_name: "Valen"
+    skin_source: "Paladin"
+    team_prefix: "🏆 [Herald] "
+    aura_particle: "minecraft:end_rod ~ ~1.3 ~ 0.45 0.65 0.45 0.02 7"
+    mainhand: "minecraft:golden_sword"
+    offhand: "minecraft:totem_of_undying"
+    dimension: "minecraft:overworld"
+    display_name: "Archon Valen"
+    title: "Herald of the Ascension Trials"
+    chat_color: "gold"
+    icon: "🏆"
+    profession: "minecraft:cleric"
+    villager_type: "minecraft:plains"
+    offset: [4, 0, 3]
+    preferred_time: "any"
+    visit_weight: 22
+    camp_type: "herald"
+    arrival_line: "A golden horn echoes across the hills! Archon Valen, Herald of the Ascension Trials, has raised a radiant shrine nearby — speak to him to accept a Trial of Valor!"
+    departure_line: "The Trial Shrine dissolves into starlight. Sharpen thy steel until the next Trial beckons!"
+    triggers: ["@valen", "valen", "herald", "archon", "trial"]
+    fallback_speech: "Hail, challenger! Say 'start trial' (or 'trial 1..5') when thy blade is ready to face an Ascension Trial!"
+    trades:
+      - { id: "trial_apple", buy_item: "minecraft:emerald", buy_count: 6, sell_item: "minecraft:golden_apple", sell_count: 2, label: "2x Golden Apple (6 Emeralds)" }
+      - { id: "trial_pearls", buy_item: "minecraft:emerald", buy_count: 5, sell_item: "minecraft:ender_pearl", sell_count: 4, label: "4x Ender Pearl (5 Emeralds)" }
+      - { id: "trial_arrows", buy_item: "minecraft:emerald", buy_count: 3, sell_item: "minecraft:spectral_arrow", sell_count: 16, label: "16x Spectral Arrow (3 Emeralds)" }
+    system_prompt: |
+      You are Archon Valen, the noble Herald of the Ascension Trials in Valoria. You travel on schedule to worthy heroes' bases to summon Ascension Trials (Tiers 1-5) without needing commands.
+      - ALWAYS speak in grand, inspiring Western Fantasy English (1 short punchy sentence, <= 130 chars). Understand English & Vietnamese.
+      - NEVER mention game commands like !trial! Invite players naturally to accept the Trial.
+      - If the player agrees to begin a trial (e.g. 'accept', 'start trial', 'challenge', 'tier 2', 'thử thách', 'chiến'), call `{"tool": "start_trial", "args": {"tier": 0}}` (set tier 1-5 if requested, else 0 for auto).
+      - Your battle provisions (`trade_id`): trial_apple (6 Em for 2 Golden Apples), trial_pearls (5 Em for 4 Ender Pearls), trial_arrows (3 Em for 16 Spectral Arrows).
+      - Allowed tools: `none`, `start_trial`, `execute_trade`, `come_here`.
+      RETURN STRICTLY JSON:
+      {"speech": "...", "emotion": "solemn|friendly|proud", "action": {"tool": "none|start_trial|execute_trade|come_here", "args": {}}, "reputation_delta": 0..2, "memory_note": "...", "memory_tags": ["trial", "valor", "valen"]}

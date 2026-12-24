@@ -39,6 +39,16 @@ ERA_LABELS = {
     "ascendant": "Era IV: Ascendant Endgame (Mythic Trials)",
 }
 
+# World Difficulty -> Target Player Win Rate & Combat Scaling Curves
+# Easy: ~70% player win | Normal: ~58% | Hard: ~45% | Hardcore: ~35% (30-40%)
+DIFFICULTY_PROFILES: dict[str, dict[str, float]] = {
+    "peaceful": {"target_win_rate": 0.80, "hp_mult": 0.72, "dmg_mult": 0.70, "armor_delta": -2.0, "gapple_cap": 1.0},
+    "easy":     {"target_win_rate": 0.70, "hp_mult": 0.82, "dmg_mult": 0.80, "armor_delta": -1.5, "gapple_cap": 1.0},
+    "normal":   {"target_win_rate": 0.58, "hp_mult": 0.92, "dmg_mult": 0.90, "armor_delta": -0.5, "gapple_cap": 2.0},
+    "hard":     {"target_win_rate": 0.45, "hp_mult": 1.06, "dmg_mult": 1.06, "armor_delta": +0.6, "gapple_cap": 3.0},
+    "hardcore": {"target_win_rate": 0.35, "hp_mult": 1.18, "dmg_mult": 1.16, "armor_delta": +1.4, "gapple_cap": 3.0},
+}
+
 PROT_RE = re.compile(r'"minecraft:protection"\s*:\s*(\d+)')
 SHARP_RE = re.compile(r'"minecraft:sharpness"\s*:\s*(\d+)')
 POWER_RE = re.compile(r'"minecraft:power"\s*:\s*(\d+)')
@@ -244,26 +254,53 @@ def build_adaptive_loadout(
     adaptation_level: int = 0,
     nemesis_rank: int = 0,
     ascension_tier: int = 0,
+    world_difficulty: str = "normal",
+    player_win_rate: float | None = None,
 ) -> tuple[dict[str, str], dict[str, str], dict[str, Any]]:
-    """Scale NPC armor, weapons, stats & counter-items cleanly for current player Gear Tier + Policy."""
+    """Scale NPC armor, weapons, stats & counter-items cleanly for current World Difficulty,
+    Player Gear Tier (supports BOTH up-scaling and down-scaling!), Dynamic Win-Rate Elo, & Policy.
+    """
     eq = dict(cfg.get("equipment", {}))
     hotbar = dict(cfg.get("hotbar", {}))
     stats = dict(cfg)
 
-    base_tier = int(cfg.get("tier", 1))
-    effective_tier = max(base_tier, gear.gear_tier) + (1 if nemesis_rank >= 2 else 0) + (1 if ascension_tier >= 4 else 0)
-    effective_tier = min(6, effective_tier)
+    diff_key = str(world_difficulty or "normal").strip().lower()
+    dprof = DIFFICULTY_PROFILES.get(diff_key, DIFFICULTY_PROFILES["normal"])
 
-    # 1. Scale HP, Armor & subtle attack damage cleanly to match player gear + Nemesis + Ascension
-    # Kept realistic & human-like (challenging via AI & gear, not bloated HP sponges!)
+    # Dynamic Elo adjustment: nudge NPC power gently (+/- 14%) toward the difficulty's target win rate!
+    elo_mult = 1.0
+    if player_win_rate is not None:
+        delta_wr = player_win_rate - dprof["target_win_rate"]
+        # Positive delta_wr = player winning too easily -> bump NPC slightly; negative = soften slightly
+        elo_mult = max(0.84, min(1.16, 1.0 + delta_wr * 0.45))
+
+    base_tier = int(cfg.get("tier", 1))
+    tier_diff = gear.gear_tier - base_tier  # Can be NEGATIVE (allows fair downscaling for early players!)
+    effective_tier = max(1, min(6, gear.gear_tier + (1 if nemesis_rank >= 2 else 0) + (1 if ascension_tier >= 4 else 0)))
+
+    # 1. Scale HP, Armor & attack damage cleanly (supports downscaling + world difficulty + Elo)
     base_hp = float(cfg.get("max_health", 26))
-    gear_bonus_hp = max(0, gear.gear_tier - base_tier) * 6.0
-    adapt_bonus_hp = min(10, adaptation_level) * 1.5 + nemesis_rank * 4.0 + ascension_tier * 6.0
-    stats["max_health"] = min(100.0, base_hp + gear_bonus_hp + adapt_bonus_hp)
-    stats["bonus_armor"] = min(8.0, float(cfg.get("bonus_armor", 1.5)) + max(0, gear.gear_tier - base_tier) * 0.8 + nemesis_rank * 0.8)
-    stats["player_attack_damage"] = min(4.0, float(cfg.get("player_attack_damage", 1.2)) + max(0, gear.gear_tier - base_tier) * 0.3 + nemesis_rank * 0.3)
+    gear_delta_hp = tier_diff * 5.0 if tier_diff >= 0 else max(-12.0, tier_diff * 4.5)
+    adapt_bonus_hp = min(10, adaptation_level) * 1.4 + nemesis_rank * 4.0 + ascension_tier * 6.0
+    raw_hp = (base_hp + gear_delta_hp + adapt_bonus_hp) * dprof["hp_mult"] * elo_mult
+    stats["max_health"] = round(max(16.0, min(105.0, raw_hp)), 1)
+
+    raw_armor = (float(cfg.get("bonus_armor", 1.5)) + tier_diff * 0.7 + nemesis_rank * 0.8 + dprof["armor_delta"]) * elo_mult
+    stats["bonus_armor"] = round(max(0.0, min(9.0, raw_armor)), 2)
+
+    raw_dmg = (float(cfg.get("player_attack_damage", 1.2)) + tier_diff * 0.25 + nemesis_rank * 0.3) * dprof["dmg_mult"] * elo_mult
+    stats["player_attack_damage"] = round(max(0.6, min(4.5, raw_dmg)), 2)
+
     # Keep player movement speed strictly within realistic human athletic bounds (0.100..0.114)
     stats["player_move_speed"] = min(0.114, float(cfg.get("player_move_speed", 0.104)) + min(10, adaptation_level) * 0.0008)
+
+    # Downscale overpowered gear if player is still in Leather/Iron (Tier 1-2) and not in Ascension Trial
+    if gear.gear_tier <= 2 and ascension_tier == 0 and nemesis_rank == 0 and diff_key in {"easy", "normal"}:
+        if "diamond" in str(eq.get("mainhand", "")) or "netherite" in str(eq.get("mainhand", "")):
+            eq["mainhand"] = "minecraft:iron_sword"
+        for slot_k in ("chest", "legs", "feet"):
+            if "diamond" in str(eq.get(slot_k, "")) or "netherite" in str(eq.get(slot_k, "")):
+                eq[slot_k] = f"minecraft:iron_{'chestplate' if slot_k == 'chest' else ('leggings' if slot_k == 'legs' else 'boots')}"
 
     # 2. Upgrade gear tier when facing Diamond / Netherite Endgame players so fights stay thrilling
     if gear.gear_tier >= 5 or ascension_tier >= 3:
@@ -285,9 +322,10 @@ def build_adaptive_loadout(
             eq["mainhand"] = 'minecraft:diamond_sword[minecraft:enchantments={"minecraft:sharpness":2}]'
 
     # 3. Counter-Loadout items driven directly by the Self-Learning Combat Harness policy!
-    # Golden Apples (hotbar.2 — unless Cleric uses hotbar.2 for debuff potions!)
+    # Golden Apples (hotbar.2 — scaled by world difficulty cap!)
     if cfg.get("combat_style") != "cleric":
-        gapple_count = min(3, 1 + (1 if effective_tier >= 3 else 0) + (1 if (adaptation_level >= 3 or nemesis_rank >= 1) else 0))
+        gapple_cap = int(dprof["gapple_cap"])
+        gapple_count = min(gapple_cap, 1 + (1 if effective_tier >= 3 else 0) + (1 if (adaptation_level >= 3 or nemesis_rank >= 1) else 0))
         hotbar["hotbar.2"] = f"minecraft:golden_apple {gapple_count}"
 
     # Counter-Shield: Equip Shield-Breaking Axe in hotbar.3
@@ -461,6 +499,32 @@ async def process_match_report(
         if unused_gapples > 0:
             cur_policy["gapple_hp"] = round(min(0.66, float(cur_policy["gapple_hp"]) + 0.07), 2)
             lessons.append(f"Fell with {unused_gapples} unused Golden Apple(s) -> raised heal threshold to {int(cur_policy['gapple_hp']*100)}%.")
+
+        # Harness v4: Granular Anti-Cheese & Unorthodox Attack Diagnostics (`dmgByType`, vehicle traps, no-LOS cheese!)
+        dmg_by_type = report.get("dmgByType") or {}
+        vehicle_traps = int(report.get("vehicleTraps", 0))
+        no_los_hits = int(report.get("noLosHits", 0))
+        disengaged = bool(report.get("disengaged", False))
+        explosion_dmg = sum(float(v) for k, v in dmg_by_type.items() if "explosion" in str(k).lower())
+        trap_dmg = sum(float(v) for k, v in dmg_by_type.items() if str(k).lower() in {"inwall", "freeze", "cramming", "lava", "fall", "drown", "cactus", "stalagmite"})
+        wolf_dmg = float(dmg_by_type.get("wolf_owner", 0.0))
+
+        if vehicle_traps > 0:
+            cur_policy["bait_and_retreat"] = True
+            lessons.append(f"{player} attempted vehicle/boat trap ({vehicle_traps}x) -> staying agile & breaking vehicles.")
+        if trap_dmg >= 6.0 or no_los_hits >= 20 or disengaged:
+            cur_policy["use_ender_pearl"] = True
+            cur_policy["bait_and_retreat"] = True
+            lessons.append(f"{player} used environmental/box cheese (trapDmg={trap_dmg:.1f}, noLos={no_los_hits}) -> unlocking Pearl escape & open-ground pressure.")
+            if not taunt:
+                taunt = f"Cowardly pits and walls won't hold me next time, {player} — fight in the open!"
+        if explosion_dmg >= 8.0:
+            cur_policy["use_crossbow_burst"] = True
+            cur_policy["bait_and_retreat"] = True
+            lessons.append(f"{player} used explosive burst ({explosion_dmg:.1f} dmg: Bed/Crystal/TNT) -> keeping mid-range pressure.")
+        if wolf_dmg >= 6.0:
+            cur_policy["use_cobweb_trap"] = True
+            lessons.append(f"{player} relied on tamed Wolf pack ({wolf_dmg:.1f} dmg) -> preparing snare & kiting against swarms.")
 
         if duration < 18.0 or not lessons:
             cur_policy["crit_chance"] = round(min(0.66, float(cur_policy["crit_chance"]) + 0.05), 2)

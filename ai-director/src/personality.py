@@ -310,6 +310,16 @@ PERSONALITIES: dict[str, PersonalityProfile] = {
         dislikes=("noise", "greed", "rude", "tham lam", "tho lo"),
         speech_quirk="Speaks softly as if listening to distant stars; values wonder and poise above haggling.",
     ),
+    "valen": PersonalityProfile(
+        npc_id="valen",
+        archetype="Noble Herald of the Ascension Trials",
+        temperament="Honorable, inspiring, stern against cowardice, reveres fair combat",
+        warmth=0.68, trust_gain_mult=1.0, grudge_mult=1.45, rep_influence=1.4,
+        greed=0.10, volatility=0.25, courage=1.0, primary_faction="valoria",
+        likes=("trial", "valor", "honor", "duel", "challenge", "courage", "ready", "thu thach", "chien", "danh du"),
+        dislikes=("coward", "cheese", "trap", "cheat", "flee", "hen", "gian lan", "bay"),
+        speech_quirk="Speaks like a tournament herald of old; praises bold challengers and scorns cowardly tricks.",
+    ),
 }
 
 DEFAULT_PERSONALITY = PersonalityProfile(

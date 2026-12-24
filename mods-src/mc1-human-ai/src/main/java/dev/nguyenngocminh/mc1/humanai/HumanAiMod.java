@@ -25,6 +25,6 @@ public final class HumanAiMod implements DedicatedServerModInitializer {
         ServerLivingEntityEvents.ALLOW_DEATH.register(MANAGER::onAllowDeath);
         UseEntityCallback.EVENT.register(MANAGER::onUseEntity);
 
-        HumanAiManager.LOGGER.info("MC1 Human AI 3.3.0 initialized (A* Pathfinding + Capability Unstuck + Celestial God Hover + Rep Guard)");
+        HumanAiManager.LOGGER.info("MC1 Human AI 3.4.0 initialized (Anti-Trap + Auto-Camps + Tactical Retreat + Emotes + Harness v4 Telemetry)");
     }
 }

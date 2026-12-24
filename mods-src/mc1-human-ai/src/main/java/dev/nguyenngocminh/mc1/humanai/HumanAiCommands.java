@@ -320,6 +320,50 @@ public final class HumanAiCommands {
                                         })
                                 )
                         )
+                        .then(Commands.literal("camp")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .then(Commands.argument("type", StringArgument.word())
+                                                .executes(ctx -> {
+                                                    String botName = StringArgument.getString(ctx, "player");
+                                                    String type = StringArgument.getString(ctx, "type");
+                                                    boolean ok = manager.buildCamp(ctx.getSource().getServer(), botName, type);
+                                                    ctx.getSource().sendSuccess(
+                                                            () -> Component.literal(ok ? "Built temp " + type + " camp for " + botName : "Skipped camp (near player build or unsafe ground)"),
+                                                            false
+                                                    );
+                                                    return ok ? 1 : 0;
+                                                })
+                                        )
+                                )
+                        )
+                        .then(Commands.literal("clearcamp")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .executes(ctx -> {
+                                            String botName = StringArgument.getString(ctx, "player");
+                                            manager.clearCamp(botName);
+                                            ctx.getSource().sendSuccess(
+                                                    () -> Component.literal("Cleared temp camp for " + botName),
+                                                    false
+                                            );
+                                            return 1;
+                                        })
+                                )
+                        )
+                        .then(Commands.literal("emote")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .then(Commands.argument("type", StringArgument.word())
+                                                .then(Commands.argument("target", StringArgument.word())
+                                                        .executes(ctx -> {
+                                                            String botName = StringArgument.getString(ctx, "player");
+                                                            String type = StringArgument.getString(ctx, "type");
+                                                            String target = StringArgument.getString(ctx, "target");
+                                                            boolean ok = manager.playEmote(ctx.getSource().getServer(), botName, type, target);
+                                                            return ok ? 1 : 0;
+                                                        })
+                                                )
+                                        )
+                                )
+                        )
                         .then(Commands.literal("list")
                                 .executes(ctx -> {
                                     Collection<HumanAiState> all = manager.listStates();
