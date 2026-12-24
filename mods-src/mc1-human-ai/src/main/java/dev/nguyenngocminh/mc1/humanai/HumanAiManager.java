@@ -5,9 +5,11 @@ import carpet.helpers.EntityPlayerActionPack;
 import carpet.patches.EntityPlayerMPFake;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -2129,6 +2131,13 @@ public final class HumanAiManager {
 
         // Case B: Real player died while fighting one of our AI Fake Players -> NEMESIS VICTORY!
         if (!isFakeOrManagedPlayer(dying)) {
+            // If holding a Totem of Undying and damage does not bypass invulnerability, let vanilla pop the Totem
+            // without emitting NPC_VICTORY/MATCH_REPORT or consuming Second Wind!
+            boolean holdingTotem = dying.getMainHandItem().is(Items.TOTEM_OF_UNDYING)
+                    || dying.getOffhandItem().is(Items.TOTEM_OF_UNDYING);
+            if (holdingTotem && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+                return true;
+            }
             HumanAiState victor = null;
             Entity src = source.getEntity();
             if (src instanceof ServerPlayer killerBot) {
@@ -2166,7 +2175,10 @@ public final class HumanAiManager {
                     LOGGER.info("[MC1-HUMAN-AI] MATCH_REPORT {}", json);
                     LOGGER.info("[MC1-HUMAN-AI] NPC_VICTORY {} OVER {}", victor.botName, victimName);
                 }
-            } else if (victor == null && !(src instanceof ServerPlayer) && secondWindArmed.remove(key)) {
+            } else if (victor == null
+                    && !(src instanceof ServerPlayer)
+                    && !isBossDeathSource(source)
+                    && secondWindArmed.remove(key)) {
                 // v3.9 Second Wind Miracle (ONLY for high-Devotion players vs non-PvP mob/fall/lava; NEVER vs Boss/PvP!)
                 dying.setHealth(Math.min(dying.getMaxHealth(), 6.0f));
                 dying.fallDistance = 0.0f;
@@ -2185,5 +2197,20 @@ public final class HumanAiManager {
             }
         }
         return true;
+    }
+
+    private static boolean isBossDeathSource(DamageSource source) {
+        if (source == null) return false;
+        return isVanillaBossEntity(source.getEntity()) || isVanillaBossEntity(source.getDirectEntity());
+    }
+
+    private static boolean isVanillaBossEntity(Entity e) {
+        if (e == null) return false;
+        String path = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath();
+        return path.equals("wither")
+                || path.equals("wither_skull")
+                || path.equals("ender_dragon")
+                || path.equals("dragon_fireball")
+                || path.equals("warden");
     }
 }
