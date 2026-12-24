@@ -114,6 +114,7 @@ public final class HumanAiState {
     public int emoteTicks;
     public String activeEmote = "";
     public UUID emoteTargetUuid;
+    public String nemesisWeakness = ""; // fire | ranged | water | crit | daylight
 
     public HumanAiState(String botName, CombatStyle style, Stance stance, Vec3 homePos, float initialYaw, float initialPitch) {
         this.key = botName.toLowerCase(Locale.ROOT);

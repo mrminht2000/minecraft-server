@@ -52,7 +52,7 @@ from .loot_and_combat import (
     run_tactical_combat_tick,
     trigger_merchant_retaliation,
 )
-from .memory_store import MemoryStore
+from .memory_store import MemoryStore, NEMESIS_WEAKNESS_LABELS
 from .personality import (
     bandit_aggro_profile,
     build_personality_prompt_block,
@@ -128,6 +128,19 @@ class ActiveAscensionTrial:
 
 
 @dataclass
+class ActiveWorldEvent:
+    event_id: str
+    kind: str  # "merchant_ambush"
+    player: str
+    merchant_id: str
+    ambusher_ids: set[str]
+    started_at: float
+    x: float
+    y: float
+    z: float
+
+
+@dataclass
 class ActiveRoleNpc:
     npc_id: str
     display_name: str
@@ -183,6 +196,8 @@ class WorldDirector:
         self.active_roaming: dict[str, ActiveRoamingNpc] = {}
         self.active_roles: dict[str, ActiveRoleNpc] = {}
         self.active_trials: dict[str, ActiveAscensionTrial] = {}
+        self.active_world_event: ActiveWorldEvent | None = None
+        self.last_world_event_at: float = 0.0
         self.last_roaming_spawn: float = 0.0
         self.last_special_spawn: float = 0.0
         self.first_player_seen_at: float = 0.0
@@ -745,16 +760,18 @@ class WorldDirector:
                     radius=36,
                     bubble_host=active.mc_name if active else None,
                 )
-                # Explicit Nemesis Rank-Up & Power Buff notification so players know WHY this NPC grew stronger!
+                # Explicit Nemesis Rank-Up & Weakness Intel notification so players can strategize their rematch!
                 rk = int(nem["rank"])
+                wk_label = nem.get("weakness_label") or NEMESIS_WEAKNESS_LABELS.get(str(nem.get("weakness", "")), "")
+                wk_part = f" | ⚠ Weakness discovered: {wk_label}" if wk_label else ""
                 await self.rcon.command(
                     f"execute at {sanitize_player(victim)} run playsound minecraft:entity.wither.spawn master {sanitize_player(victim)} ~ ~ ~ 0.35 1.3"
                 )
                 await self.rcon.system_notice(
                     victim,
                     f"⚔ NEMESIS PROMOTED! {cfg['display_name']} defeated you → Rank {rk} ('{nem['title_suffix']}')! "
-                    f"Gained +{rk * 4} Max HP, +{rk * 0.8:.1f} Armor, +{rk * 0.3:.1f} Damage & sharper AI tactics. "
-                    f"Defeat them later to claim a Nemesis Revenge Bonus!",
+                    f"Gained +{rk * 4} Max HP, +{rk * 0.8:.1f} Armor, +{rk * 0.3:.1f} Damage{wk_part}. "
+                    f"Exploit their weakness to claim a Nemesis Revenge Bonus & Engraved Trophy!",
                     "red",
                 )
                 # If victim died during an active Ascension Trial, end the trial cleanly
@@ -1590,18 +1607,31 @@ class WorldDirector:
         tag = f"mc1_npc_{npc_id}"
         probe_tag = "mc1_probe"
 
-        # Step 1: Invisible marker probe finds guaranteed clean open ground (never void/trees/lava/caves)
+        # Step 1: Invisible marker probe finds guaranteed clean open ground (with outer base-edge scout fallback!)
         await self.rcon.command(f"kill @e[tag={probe_tag}]")
         await self.rcon.command(
             f'execute in {dim} run summon minecraft:marker {sx} {sy} {sz} {{Tags:["{probe_tag}"]}}'
         )
         epos = await self._place_on_safe_ground(dim, px, py, pz, min_d, max_d, probe_tag)
+        base_edge_scout = False
+        if not epos and dim == "minecraft:overworld" and ascension_tier == 0:
+            # Anti-Spawn-Proofing: if player's base is slabbed/walled, scout camps outside the outer perimeter!
+            epos = await self._place_on_safe_ground(dim, px, py, pz, 38, 62, probe_tag)
+            base_edge_scout = epos is not None
         await self.rcon.command(f"kill @e[tag={probe_tag}]")
         if not epos:
             log.info("Skipped spawning roaming NPC '%s' (no clean open ground near %s)", npc_id, player)
             return None
 
         ex, ey, ez = epos
+        if base_edge_scout:
+            compass = compass_direction(ex - px, ez - pz)
+            dist_m = int(math.hypot(ex - px, ez - pz))
+            await self.rcon.system_notice(
+                player,
+                f"⚔ A Bandit Scout ({cfg['display_name']}) has set up camp outside your walls to the {compass} (~{dist_m}m)!",
+                "gold",
+            )
 
         # Step 2: Load learned Combat Harness policy + Faction Hive-Mind Intel + Nemesis rank
         tactics_rec = await self.memory.get_npc_tactics(npc_id, player)
@@ -1633,6 +1663,7 @@ class WorldDirector:
                 policy["use_cobweb_trap"] = True
         nem_rank = int(nem_rec["rank"]) if nem_rec else 0
         nem_suffix = str(nem_rec["title_suffix"]) if nem_rec else ""
+        nem_weakness = str(nem_rec.get("weakness", "")) if nem_rec else ""
         custom_taunt = str(tactics_rec["custom_taunt"]) if (tactics_rec and tactics_rec.get("custom_taunt")) else ""
         if not custom_taunt and faction_hint:
             custom_taunt = f"{cfg['encounter_line']} ({faction_hint})"
@@ -1693,6 +1724,15 @@ class WorldDirector:
         )
         if ai_stance == "hostile":
             await self.rcon.command(f"humanai stance {mc_name} hostile {sanitize_player(player)}")
+
+        if nem_weakness:
+            await self.rcon.command(f"humanai weakness {mc_name} {nem_weakness}")
+            wk_lbl = NEMESIS_WEAKNESS_LABELS.get(nem_weakness, nem_weakness)
+            await self.rcon.system_notice(
+                player,
+                f"☠ NEMESIS APPROACHING: {cfg['display_name']}, {nem_suffix} (Rank {nem_rank})! ⚠ Weakness: {wk_lbl}",
+                "red",
+            )
 
         # Build an authentic temporary wilderness camp for Bandits (auto-reverts 100% on death/despawn; never near player builds!)
         if cfg.get("is_bandit", True) and dim == "minecraft:overworld" and ascension_tier == 0 and not squad_id:
@@ -1906,7 +1946,13 @@ class WorldDirector:
         asc = await self.memory.get_ascension(p)
         nems = await self.memory.get_active_nemeses_for_player(p)
         nem_text = (
-            ", ".join(f"{self.roaming_cfgs[n['npc_id']]['display_name']} ({n['title_suffix']}, Rank {n['rank']})" for n in nems if n["npc_id"] in self.roaming_cfgs)
+            ", ".join(
+                f"{self.roaming_cfgs[n['npc_id']]['display_name']} ({n['title_suffix']}, Rank {n['rank']}"
+                + (f", Weak: {NEMESIS_WEAKNESS_LABELS.get(n.get('weakness', ''), n.get('weakness', ''))}" if n.get("weakness") else "")
+                + ")"
+                for n in nems
+                if n["npc_id"] in self.roaming_cfgs
+            )
             if nems
             else "None (unbeaten!)"
         )
@@ -2028,17 +2074,41 @@ class WorldDirector:
 
         drops = roll_loot_drops(cfg, anti_farm_multiplier=anti_farm_mult, basic_only=basic_only)
         dropped_labels: list[str] = []
+        void_risk = active.dimension == "minecraft:the_end" and active.y < 35.0
+        has_rare_drop = False
         for item_spec, count, label in drops:
-            if killer and not basic_only:
+            is_gear_or_rare = ("[" in item_spec) or any(
+                r in item_spec for r in ("diamond", "netherite", "ancient_debris", "totem", "heavy_core", "shulker", "golden_apple", "template")
+            )
+            if is_gear_or_rare:
+                has_rare_drop = True
+            if killer and not basic_only and void_risk:
+                # Safe /give ONLY over The End Void so hard-earned End Boss loot never vanishes!
                 await self.rcon.command(f"give {killer} {item_spec} {count}")
             else:
-                # Non-direct finishing blow (fall/lava/mob) -> drop basic scraps physically on ground!
+                # Physical Rarity-Glowing Item Drop on the ground so looting feels genuinely rewarding!
                 item_snbt = self._item_spec_to_snbt(item_spec, max(1, min(64, int(count))))
+                glow_tag = ",Glowing:1b" if is_gear_or_rare else ""
+                vx = random.uniform(-0.14, 0.14)
+                vz = random.uniform(-0.14, 0.14)
                 await self.rcon.command(
                     f"execute in {active.dimension} run summon minecraft:item "
-                    f"{active.x:.2f} {active.y + 0.5:.2f} {active.z:.2f} {{Item:{item_snbt}}}"
+                    f"{active.x:.2f} {active.y + 0.6:.2f} {active.z:.2f} "
+                    f"{{Item:{item_snbt},Motion:[{vx:.3f}d,0.28d,{vz:.3f}d],PickupDelay:10s{glow_tag}}}"
                 )
             dropped_labels.append(label)
+
+        # Rarity Light Pillar & Fanfare Particles on physical drop!
+        if dropped_labels and not basic_only:
+            pillar_particle = "minecraft:end_rod" if has_rare_drop else "minecraft:happy_villager"
+            await self.rcon.command(
+                f"execute in {active.dimension} run particle {pillar_particle} "
+                f"{active.x:.2f} {active.y + 1.4:.2f} {active.z:.2f} 0.35 1.3 0.35 0.03 {36 if has_rare_drop else 14} force"
+            )
+            if has_rare_drop and killer:
+                await self.rcon.command(
+                    f"execute at {sanitize_player(killer)} run playsound minecraft:entity.player.levelup master @a[distance=..32] ~ ~ ~ 0.7 1.35"
+                )
 
         if basic_only and killer:
             await self.rcon.system_notice(
@@ -2078,6 +2148,21 @@ class WorldDirector:
             if cleared_nem:
                 nrank = int(cleared_nem["rank"])
                 bonus_text = await grant_nemesis_revenge_bonus(self.rcon, killer, nrank, cfg["display_name"])
+                # Drop an engraved glowing Nemesis Trophy blade physically on the ground!
+                trophy_mat = "minecraft:diamond_sword" if nrank >= 3 else "minecraft:iron_sword"
+                trophy_name = f"Reclaimed {cleared_nem['title_suffix']}"
+                trophy_lore = f"Trophy claimed from {cfg['display_name']} (Rank {nrank}) by {killer}"
+                await self.rcon.command(
+                    f'execute in {active.dimension} run summon minecraft:item {active.x:.2f} {active.y + 0.8:.2f} {active.z:.2f} '
+                    f'{{Glowing:1b,PickupDelay:10s,Motion:[0.0d,0.34d,0.0d],Item:{{id:"{trophy_mat}",count:1,components:{{'
+                    f'"minecraft:custom_name":{{text:"{trophy_name}",color:"gold",bold:true}},'
+                    f'"minecraft:lore":[{{text:"{trophy_lore}",color:"gray"}}],'
+                    f'"minecraft:enchantments":{{"minecraft:sharpness":{min(5, 2 + nrank)},"minecraft:unbreaking":3}}'
+                    f'}}}}}}'
+                )
+                await self.rcon.command(
+                    f"execute in {active.dimension} run particle minecraft:totem_of_undying {active.x:.2f} {active.y + 1.2:.2f} {active.z:.2f} 0.7 1.1 0.7 0.15 45 force"
+                )
                 rep_nem = 6 * nrank
                 await self.memory.adjust_reputation(killer, rep_nem)
                 await self.memory.log_world_event(
@@ -2091,6 +2176,44 @@ class WorldDirector:
                     f"NEMESIS AVENGED! @{killer} slew {cfg['display_name']} ({cleared_nem['title_suffix']})! Bonus: {bonus_text} (+{rep_nem} Reputation)",
                     "gold",
                 )
+
+        # Check Active World Event (Merchant Ambush Rescue victory!)
+        if self.active_world_event and active.npc_id in self.active_world_event.ambusher_ids:
+            ev = self.active_world_event
+            ev.ambusher_ids.discard(active.npc_id)
+            if not ev.ambusher_ids:
+                self.active_world_event = None
+                rescuer = killer or ev.player
+                m_cfg = self.role_cfgs.get(ev.merchant_id)
+                if m_cfg and ev.merchant_id in self.active_roles:
+                    new_rep = await self.memory.adjust_reputation(rescuer, 15)
+                    await self.memory.touch_relationship(ev.merchant_id, rescuer, trust_delta=12)
+                    await self.memory.log_world_event(
+                        "merchant_rescued",
+                        f"{rescuer} rescued {m_cfg['display_name']} from a Bandit Ambush (+15 Guild Rep)!",
+                        rescuer,
+                    )
+                    await self.rcon.command(
+                        f"execute at {sanitize_player(rescuer)} run playsound minecraft:ui.toast.challenge_complete master @a[distance=..48] ~ ~ ~ 0.8 1.1"
+                    )
+                    await self.rcon.npc_say(
+                        rescuer,
+                        m_cfg["display_name"],
+                        m_cfg["title"],
+                        m_cfg["chat_color"],
+                        f"By the Light, {rescuer}, you saved my wares and my neck! Come speak to me — my finest Special Deal is yours!",
+                        m_cfg["icon"],
+                        to_player=rescuer,
+                        origin=str(m_cfg.get("mc_name", ev.merchant_id)),
+                        radius=40,
+                        bubble_host=str(m_cfg.get("mc_name", ev.merchant_id)),
+                    )
+                    await self.rcon.system_notice_near(
+                        rescuer,
+                        48,
+                        f"✦ WORLD EVENT CLEARED! @{rescuer} rescued {m_cfg['display_name']} (+15 Guild Rep -> {new_rep}, +12 Trust)!",
+                        "gold",
+                    )
 
         # Check Endgame Ascension Trial progress!
         if active.trial_id and active.trial_id in self.active_trials:
@@ -3653,7 +3776,10 @@ class WorldDirector:
                     if eligible_roam:
                         await self.spawn_roaming_near_player(random.choice(eligible_roam))
 
-                # 4B. Ambient NPC-to-NPC Banter when 2 Guild NPCs stand within 16 blocks near a player (every ~3m)
+                # 4B. Dynamic World Event: Merchant Ambush Rescue (every ~28 min outdoors!)
+                await self._maybe_trigger_world_event(now)
+
+                # 4C. Ambient NPC-to-NPC Banter when 2 Guild NPCs stand within 16 blocks near a player (every ~3m)
                 if (now - self.last_banter_at) >= 180.0 and len(self.active_roles) >= 2:
                     await self._maybe_ambient_npc_banter(now)
 
@@ -3665,6 +3791,89 @@ class WorldDirector:
                 log.warning("World Director tick error: %s", exc)
 
             await asyncio.sleep(3.0)
+
+    async def _maybe_trigger_world_event(self, now: float) -> None:
+        """Periodically spawn a live Overworld World Event (Merchant Ambush Rescue) to make Valoria feel alive!"""
+        if self.active_world_event and (now - self.active_world_event.started_at) >= 600.0:
+            self.active_world_event = None
+        if self.active_world_event or self.active_trials:
+            return
+        if (now - self.first_player_seen_at) < 600.0:
+            return
+        if (now - self.last_world_event_at) < 1680.0:  # ~28 minutes between World Events
+            return
+
+        ow_players = [
+            (p, pos)
+            for p, pos in self.player_positions.items()
+            if pos[3] == "minecraft:overworld" and pos[1] >= 56.0
+        ]
+        if not ow_players:
+            return
+        target_p, (px, py, pz, dim) = random.choice(ow_players)
+        merch_pool = [
+            mid for mid in ("lyra", "freya", "barnaby", "cedric", "aldric")
+            if mid in self.role_cfgs and mid not in self.active_roles
+        ]
+        bandit_pool = [
+            bid for bid in ("garrett", "riven")
+            if bid in self.roaming_cfgs and bid not in self.active_roaming
+        ]
+        if not merch_pool or len(bandit_pool) < 1:
+            return
+
+        self.last_world_event_at = now
+        merch_id = random.choice(merch_pool)
+        ok = await self.spawn_single_role_npc_near(target_p, merch_id, permanent=False)
+        if not ok or merch_id not in self.active_roles:
+            return
+        m_act = self.active_roles[merch_id]
+        m_cfg = self.role_cfgs[merch_id]
+        gear = await inspect_player_gear(self.rcon, target_p)
+
+        spawned_ids: set[str] = set()
+        for bid in bandit_pool[:2]:
+            b_cfg = self.roaming_cfgs[bid]
+            act = await self._spawn_adaptive_fake_player(
+                player=target_p,
+                cfg=b_cfg,
+                dim=dim,
+                anchor=(m_act.x, m_act.y, m_act.z),
+                min_d=6,
+                max_d=12,
+                gear=gear,
+                forced_stance="warning",
+            )
+            if act:
+                spawned_ids.add(bid)
+
+        if not spawned_ids:
+            return
+
+        self.active_world_event = ActiveWorldEvent(
+            event_id=f"ambush_{int(now)}",
+            kind="merchant_ambush",
+            player=target_p,
+            merchant_id=merch_id,
+            ambusher_ids=spawned_ids,
+            started_at=now,
+            x=m_act.x,
+            y=m_act.y,
+            z=m_act.z,
+        )
+        compass = compass_direction(m_act.x - px, m_act.z - pz)
+        dist_m = int(math.hypot(m_act.x - px, m_act.z - pz))
+        await self.rcon.command(
+            f"execute at {sanitize_player(target_p)} run playsound minecraft:event.raid.horn master @a[distance=..64] ~ ~ ~ 0.65 1.1"
+        )
+        await self.rcon.system_notice_near(
+            target_p,
+            64,
+            f"⚠ WORLD EVENT: {m_cfg['display_name']} is being ambushed by Outlaws to the {compass} (~{dist_m}m)! "
+            f"Defeat the bandits to earn +15 Guild Rep & a Special Deal!",
+            "gold",
+        )
+        log.info("Started World Event 'merchant_ambush' (%s + %s) near %s", merch_id, spawned_ids, target_p)
 
     async def _sync_real_player_sleep_percentage(self) -> None:
         """Dynamically tune MC 26.4.1 `players_sleeping_percentage` so sleeping to skip night

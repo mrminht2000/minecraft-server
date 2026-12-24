@@ -364,6 +364,18 @@ public final class HumanAiCommands {
                                         )
                                 )
                         )
+                        .then(Commands.literal("weakness")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .then(Commands.argument("type", StringArgument.word())
+                                                .executes(ctx -> {
+                                                    String botName = StringArgument.getString(ctx, "player");
+                                                    String type = StringArgument.getString(ctx, "type");
+                                                    boolean ok = manager.setWeakness(botName, type);
+                                                    return ok ? 1 : 0;
+                                                })
+                                        )
+                                )
+                        )
                         .then(Commands.literal("list")
                                 .executes(ctx -> {
                                     Collection<HumanAiState> all = manager.listStates();

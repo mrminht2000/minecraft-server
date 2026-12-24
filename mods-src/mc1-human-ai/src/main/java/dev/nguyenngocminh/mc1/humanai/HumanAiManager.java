@@ -903,6 +903,15 @@ public final class HumanAiManager {
         return true;
     }
 
+    public boolean setWeakness(String botName, String weakness) {
+        if (botName == null) return false;
+        HumanAiState state = active.get(botName.toLowerCase(Locale.ROOT));
+        if (state == null) return false;
+        state.nemesisWeakness = (weakness == null || weakness.equalsIgnoreCase("none")) ? "" : weakness.trim().toLowerCase(Locale.ROOT);
+        LOGGER.info("[MC1-HUMAN-AI] WEAKNESS {} -> {}", state.botName, state.nemesisWeakness);
+        return true;
+    }
+
     public boolean detach(MinecraftServer server, String name) {
         String key = name.toLowerCase(Locale.ROOT);
         HumanAiState removed = active.remove(key);
@@ -1227,6 +1236,65 @@ public final class HumanAiManager {
                                 botState.botName, attributedPlayer.getScoreboardName(), oldStance.name());
                     }
                     alertSquadmates(botState.policy.squadId, attributedPlayer);
+
+                    // Shadow-of-Mordor style Nemesis Weakness Exploitation!
+                    if (botState.nemesisWeakness != null && !botState.nemesisWeakness.isEmpty() && damageTaken >= 1.0f && victim.isAlive()) {
+                        String wk = botState.nemesisWeakness;
+                        String mLow = (msgId == null) ? "" : msgId.toLowerCase(Locale.ROOT);
+                        boolean exploited = false;
+                        float mult = 0.0f;
+                        switch (wk) {
+                            case "fire" -> {
+                                if (victim.isOnFire() || mLow.contains("fire") || mLow.contains("lava")) {
+                                    exploited = true;
+                                    mult = 0.50f;
+                                    victim.level().sendParticles(ParticleTypes.FLAME, victim.getX(), victim.getY() + 1.1, victim.getZ(), 14, 0.4, 0.5, 0.4, 0.05);
+                                }
+                            }
+                            case "ranged" -> {
+                                Entity directEnt = source.getDirectEntity();
+                                if (directEnt != null && directEnt != attacker) {
+                                    exploited = true;
+                                    mult = 0.45f;
+                                    victim.level().sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getY() + 1.1, victim.getZ(), 14, 0.4, 0.5, 0.4, 0.12);
+                                }
+                            }
+                            case "water" -> {
+                                if (victim.isInWater() || victim.level().isRainingAt(victim.blockPosition())) {
+                                    exploited = true;
+                                    mult = 0.40f;
+                                    victim.level().sendParticles(ParticleTypes.SPLASH, victim.getX(), victim.getY() + 1.1, victim.getZ(), 16, 0.4, 0.5, 0.4, 0.1);
+                                }
+                            }
+                            case "crit" -> {
+                                boolean isJumpCrit = attributedPlayer.fallDistance > 0.1f && !attributedPlayer.onGround();
+                                boolean isAxe = attributedPlayer.getMainHandItem().is(net.minecraft.tags.ItemTags.AXES);
+                                if (isJumpCrit || isAxe) {
+                                    exploited = true;
+                                    mult = 0.35f;
+                                    victim.level().sendParticles(ParticleTypes.ENCHANTED_HIT, victim.getX(), victim.getY() + 1.1, victim.getZ(), 14, 0.4, 0.5, 0.4, 0.1);
+                                }
+                            }
+                            case "daylight" -> {
+                                if (victim.level().isBrightOutside() && victim.level().canSeeSky(victim.blockPosition())) {
+                                    exploited = true;
+                                    mult = 0.35f;
+                                    victim.level().sendParticles(ParticleTypes.END_ROD, victim.getX(), victim.getY() + 1.2, victim.getZ(), 10, 0.4, 0.5, 0.4, 0.04);
+                                }
+                            }
+                        }
+                        if (exploited && mult > 0.0f) {
+                            float bonus = Math.min(8.0f, damageTaken * mult);
+                            float newHp = Math.max(0.5f, victim.getHealth() - bonus);
+                            victim.setHealth(newHp);
+                            attributedPlayer.sendSystemMessage(
+                                    net.minecraft.network.chat.Component.literal(
+                                            String.format(Locale.ROOT, "✦ WEAKNESS EXPLOITED (%s)! +%.1f bonus dmg", wk.toUpperCase(Locale.ROOT), bonus)
+                                    ).withStyle(net.minecraft.ChatFormatting.GOLD),
+                                    true
+                            );
+                        }
+                    }
                 }
                 // If attacked by a player's tamed Wolf, also retaliate against the Wolf!
                 if (viaPet && attacker instanceof LivingEntity petMob) {

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import random
 import re
 import time
 import unicodedata
@@ -18,6 +19,15 @@ FTS_STOPWORDS = {
     "are", "was", "were", "can", "will", "not", "but", "what", "who", "how",
     "hey", "hello", "please", "thanks", "god", "aetherion", "cua", "cho", "voi",
     "nay", "kia", "mot", "nhung", "cac", "khong", "duoc", "nhu", "khi", "thi",
+}
+
+
+NEMESIS_WEAKNESS_LABELS: dict[str, str] = {
+    "fire": "Pyrophobia (+50% Fire/Lava dmg)",
+    "ranged": "Arrow-Bane (+45% Bow/Crossbow dmg)",
+    "water": "Hydrophobia (+40% dmg in Water/Rain)",
+    "crit": "Brittle Guard (+35% Jump-Crit/Axe dmg)",
+    "daylight": "Sun-Cursed (+35% dmg under Open Sky)",
 }
 
 
@@ -231,6 +241,7 @@ class MemoryStore:
             "ALTER TABLE memories ADD COLUMN search_text TEXT NOT NULL DEFAULT ''",
             "ALTER TABLE npc_relationships ADD COLUMN trust_score INTEGER NOT NULL DEFAULT 0",
             "ALTER TABLE npc_relationships ADD COLUMN known_facts_json TEXT NOT NULL DEFAULT '[]'",
+            "ALTER TABLE nemesis_records ADD COLUMN weakness TEXT NOT NULL DEFAULT ''",
         ]
         for stmt in migrations:
             try:
@@ -874,33 +885,45 @@ class MemoryStore:
         )
         await self._db.commit()
 
-    # --- Nemesis Records ---
+    # --- Nemesis Records (with Shadow-of-Mordor Weaknesses!) ---
     async def promote_nemesis(self, npc_id: str, player: str) -> dict[str, Any]:
         assert self._db is not None
         existing = await self.get_nemesis(npc_id, player)
         kills = (existing["kills_on_player"] + 1) if existing else 1
-        rank = min(3, kills)
+        rank = min(4, kills)
         titles = {
             1: f"Bane of {player}",
             2: f"Slayer of {player}",
             3: f"Dread Nemesis of {player}",
+            4: f"Immortal Scourge of {player}",
         }
         suffix = titles[rank]
+        weakness = (existing.get("weakness") if existing else "") or random.choice(list(NEMESIS_WEAKNESS_LABELS.keys()))
         await self._db.execute(
             """
-            INSERT INTO nemesis_records(npc_id, player, rank, kills_on_player, title_suffix, active, updated_at)
-            VALUES (?, ?, ?, ?, ?, 1, ?)
+            INSERT INTO nemesis_records(npc_id, player, rank, kills_on_player, title_suffix, weakness, active, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, 1, ?)
             ON CONFLICT(npc_id, player) DO UPDATE SET
                 rank = excluded.rank,
                 kills_on_player = excluded.kills_on_player,
                 title_suffix = excluded.title_suffix,
+                weakness = CASE WHEN nemesis_records.weakness != '' THEN nemesis_records.weakness ELSE excluded.weakness END,
                 active = 1,
                 updated_at = excluded.updated_at
             """,
-            (npc_id.lower(), player.lower(), rank, kills, suffix, time.time()),
+            (npc_id.lower(), player.lower(), rank, kills, suffix, weakness, time.time()),
         )
         await self._db.commit()
-        return {"npc_id": npc_id.lower(), "player": player.lower(), "rank": rank, "kills_on_player": kills, "title_suffix": suffix, "active": 1}
+        return {
+            "npc_id": npc_id.lower(),
+            "player": player.lower(),
+            "rank": rank,
+            "kills_on_player": kills,
+            "title_suffix": suffix,
+            "weakness": weakness,
+            "weakness_label": NEMESIS_WEAKNESS_LABELS.get(weakness, weakness),
+            "active": 1,
+        }
 
     async def get_nemesis(self, npc_id: str, player: str) -> dict[str, Any] | None:
         assert self._db is not None
