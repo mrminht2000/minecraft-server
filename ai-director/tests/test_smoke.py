@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tests.fakes import FakeBrain, FakeRcon, make_director
+from tests.fakes import make_director
 
 
 class TestHarnessSmoke(unittest.IsolatedAsyncioTestCase):

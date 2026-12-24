@@ -57,8 +57,8 @@ jobs:
 
       - name: Run AI Director Unit Tests
         run: |
-          python3 -m pip install --quiet -r ai-director/requirements.txt
-          cd ai-director && python3 -m unittest discover -s tests -v
+          python3 -m pip install --quiet -r ai-director/requirements.txt pyflakes
+          cd ai-director && python3 -m pyflakes src tests && python3 -m unittest discover -s tests -v
 
       - name: Validate Server Mods on Modrinth API
         run: |

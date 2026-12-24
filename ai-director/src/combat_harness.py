@@ -27,7 +27,7 @@ from typing import Any
 
 from .llm_brain import LLMBrain
 from .memory_store import MemoryStore
-from .personality import compute_grudge_shift, get_personality
+from .personality import compute_grudge_shift
 from .rcon_client import AsyncRconClient
 
 log = logging.getLogger("mc1.harness")

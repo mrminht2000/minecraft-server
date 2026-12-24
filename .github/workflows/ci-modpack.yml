@@ -56,8 +56,9 @@ jobs:
 
       - name: Validate JSON, TOML & AI Director Python/YAML
         run: |
-          python3 -m pip install --quiet -r ai-director/requirements.txt
+          python3 -m pip install --quiet -r ai-director/requirements.txt pyflakes
           python3 -m py_compile ai-director/src/*.py
+          python3 -m pyflakes ai-director/src ai-director/tests
           python3 -c '
           import json, pathlib, tomllib, yaml
           for root in ("config", "proxy"):

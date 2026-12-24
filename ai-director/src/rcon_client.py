@@ -309,7 +309,7 @@ class AsyncRconClient:
                 {"text": " ══════════", "color": "dark_gray"},
             ],
             [
-                {"text": f"Greetings, ", "color": "gray"},
+                {"text": "Greetings, ", "color": "gray"},
                 {"text": player, "color": "aqua", "bold": True},
                 {"text": "! Your Valoria Reputation: ", "color": "gray"},
                 {"text": f"{reputation} ({rank})", "color": "green", "bold": True},

@@ -29,7 +29,6 @@ import yaml
 
 from .combat_harness import (
     ERA_LABELS,
-    FACTION_DISPLAY,
     advance_world_era,
     blend_with_faction_intel,
     build_adaptive_loadout,
@@ -4920,7 +4919,6 @@ class WorldDirector:
 
                 # 2. Monitor Special Guild NPCs across Overworld, Nether & End (Human-Skinned Fake Players!)
                 for npc_id, cfg in self.role_cfgs.items():
-                    tag = f"mc1_role_{npc_id}"
                     mc_name = str(cfg.get("mc_name", npc_id.capitalize()))
                     npc_dim = cfg.get("dimension", "minecraft:overworld")
                     active_role = self.active_roles.get(npc_id)
