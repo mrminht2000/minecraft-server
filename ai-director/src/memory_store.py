@@ -445,9 +445,6 @@ class MemoryStore:
             pass
         await self._db.commit()
 
-    async def get_memories(self, npc_id: str, player: str | None = None, limit: int = 10) -> list[str]:
-        return await self.recall_memories(npc_id, player, query_text="", limit=limit)
-
     async def recall_memories(
         self,
         npc_id: str,
@@ -1109,18 +1106,6 @@ class MemoryStore:
                 custom_taunt[:220],
                 time.time(),
             ),
-        )
-        await self._db.commit()
-
-    async def update_tactics_reflection(self, npc_id: str, player: str, lesson_note: str, custom_taunt: str) -> None:
-        assert self._db is not None
-        await self._db.execute(
-            """
-            UPDATE npc_tactics
-            SET lesson_note = ?, custom_taunt = ?, updated_at = ?
-            WHERE npc_id = ? AND player = ?
-            """,
-            (lesson_note[:280], custom_taunt[:220], time.time(), npc_id.lower(), player.lower()),
         )
         await self._db.commit()
 

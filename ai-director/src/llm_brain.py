@@ -130,7 +130,6 @@ class _ProviderSlot:
         self.consecutive_failures: int = 0
         self.circuit_open_until: float = 0.0
         self.total_calls: int = 0
-        self.total_failures: int = 0
         self.last_latency_ms: int = 0
         self.last_error: str = ""
 
@@ -184,7 +183,6 @@ class _ProviderSlot:
         self.last_error = ""
 
     def record_failure(self, err: str) -> None:
-        self.total_failures += 1
         self.last_error = err[:120]
         self.consecutive_failures += 1
         if self.consecutive_failures >= self.fail_threshold:

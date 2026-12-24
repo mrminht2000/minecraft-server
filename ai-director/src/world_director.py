@@ -103,7 +103,6 @@ class ActiveRoamingNpc:
     x: float
     y: float
     z: float
-    last_health: float = 40.0
     is_fake_player: bool = True
     adaptation_level: int = 0
     nemesis_rank: int = 0
@@ -205,7 +204,6 @@ class WorldDirector:
         self.last_special_spawn: float = 0.0
         self.first_player_seen_at: float = 0.0
         self.priority_special_queue: list[str] = []
-        self.role_last_health: dict[str, float] = {}
         self.role_retaliation_cd: dict[str, float] = {}
         self.guards_despawn_at: float = 0.0
         self.last_banter_at: float = 0.0
@@ -2435,7 +2433,6 @@ class WorldDirector:
             x=ex,
             y=ey,
             z=ez,
-            last_health=hp,
             is_fake_player=True,
             adaptation_level=adapt_lvl,
             nemesis_rank=nem_rank,
@@ -3623,7 +3620,6 @@ class WorldDirector:
             permanent=permanent,
             mc_name=mc_name,
         )
-        self.role_last_health[npc_id] = 120.0
         self.last_special_spawn = now
 
         arrival = cfg.get("arrival_line", f"{cfg['display_name']} has arrived nearby!")
@@ -3739,7 +3735,6 @@ class WorldDirector:
             await self.rcon.command(
                 f"execute at {mc_name} run particle minecraft:happy_villager ~ ~1.5 ~ 0.6 0.6 0.6 0.1 15 force"
             )
-            self.role_last_health[npc_id] = 120.0
             self.active_roles[npc_id] = ActiveRoleNpc(
                 npc_id=npc_id,
                 display_name=cfg["display_name"],
@@ -3754,7 +3749,6 @@ class WorldDirector:
                 mc_name=mc_name,
             )
 
-        await self.memory.set_kv("trader_hub", {"x": px, "y": py, "z": pz, "dim": dim})
         await self.rcon.system_notice(
             "@a",
             "The 4 Valoria Guild NPCs (Barnaby, Orin, Lyra, Aldric) have arrived! Walk near them to speak naturally or right-click to browse wares.",

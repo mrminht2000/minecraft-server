@@ -140,8 +140,7 @@ class Settings:
     db_path: Path = Path(os.environ.get("AI_DB_PATH", "/data/ai-director/memory.db"))
     personas_dir: Path = Path(os.environ.get("AI_PERSONAS_DIR", "/app/personas"))
 
-    # Gameplay pacing & resource caps (tuned for ~4 players on 4 vCPU)
-    director_tick_sec: float = _env_float("AI_DIRECTOR_TICK_SEC", 10.0)
+    # Gameplay pacing & resource caps
     chat_cooldown_sec: int = _env_int("AI_CHAT_COOLDOWN_SEC", 4)
     god_idle_timeout_sec: int = _env_int("AI_GOD_IDLE_TIMEOUT_SEC", 120)
     roaming_max_active: int = _env_int("AI_ROAMING_MAX_ACTIVE", 2)

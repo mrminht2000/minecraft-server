@@ -19,17 +19,6 @@ summon_triggers:
   - "thần ơi"
   - "thiên sứ ơi"
 
-dismiss_triggers:
-  - "farewell"
-  - "goodbye"
-  - "leave"
-  - "dismiss"
-  - "thank you god"
-  - "thanks aetherion"
-  - "bye"
-  - "tạm biệt"
-  - "lui đi"
-
 fallback_speech: "The ancient light watches over thee, traveler. Speak thy need, and I shall counsel thee within Valoria's sacred laws."
 
 system_prompt: |
