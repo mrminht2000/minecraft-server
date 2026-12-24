@@ -417,7 +417,13 @@ public final class HumanAiCommands {
                                 .then(Commands.argument("player", StringArgument.word())
                                         .executes(ctx -> {
                                             String targetName = StringArgument.getString(ctx, "player");
-                                            ServerPlayer target = ctx.getSource().getServer().getPlayerList().getPlayerByName(targetName);
+                                            ServerPlayer target = null;
+                                            for (ServerPlayer sp : ctx.getSource().getServer().getPlayerList().getPlayers()) {
+                                                if (sp.getScoreboardName().equalsIgnoreCase(targetName)) {
+                                                    target = sp;
+                                                    break;
+                                                }
+                                            }
                                             if (target == null) {
                                                 ctx.getSource().sendFailure(Component.literal("BIOME unknown"));
                                                 return 0;
