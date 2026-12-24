@@ -239,8 +239,22 @@ public final class BuilderJobManager {
         wandClickCooldown.put(pKey, tickCounter);
 
         BlockPos clicked = hit.getBlockPos();
+        if (clicked.distSqr(sp.blockPosition()) > 64.0 * 64.0) {
+            sp.sendSystemMessage(
+                    Component.literal("✦ Selection corner must be within 64 blocks of you!")
+                            .withStyle(ChatFormatting.RED),
+                    true
+            );
+            return InteractionResult.SUCCESS;
+        }
+        String curDim = sp.level().dimension().identifier().toString();
         Selection sel = selections.computeIfAbsent(pKey, k -> new Selection());
-        sel.dimId = sp.level().dimension().identifier().toString();
+        if (sel.dimId != null && !sel.dimId.equals(curDim)) {
+            sel.pos1 = null;
+            sel.pos2 = null;
+            sel.dest = null;
+        }
+        sel.dimId = curDim;
         if (sp.isShiftKeyDown() || (sel.pos1 != null && sel.pos2 == null && !sel.pos1.equals(clicked))) {
             sel.pos2 = clicked.immutable();
             sel.wireframeTicks = 500; // 25s wireframe preview!
@@ -274,9 +288,18 @@ public final class BuilderJobManager {
         ServerPlayer sp = findPlayer(server, playerName);
         if (sp == null) return "ERR offline";
         String pKey = sp.getScoreboardName().toLowerCase(Locale.ROOT);
+        String curDim = sp.level().dimension().identifier().toString();
         Selection sel = selections.computeIfAbsent(pKey, k -> new Selection());
-        sel.dimId = sp.level().dimension().identifier().toString();
+        if (sel.dimId != null && !sel.dimId.equals(curDim)) {
+            sel.pos1 = null;
+            sel.pos2 = null;
+            sel.dest = null;
+        }
+        sel.dimId = curDim;
         BlockPos pos = sp.blockPosition().immutable();
+        if (pos.distSqr(sp.blockPosition()) > 64.0 * 64.0) {
+            return "ERR too_far";
+        }
         switch (which.toLowerCase(Locale.ROOT)) {
             case "pos1" -> {
                 sel.pos1 = pos;
@@ -363,6 +386,8 @@ public final class BuilderJobManager {
 
         Selection sel = selections.get(owner.getScoreboardName().toLowerCase(Locale.ROOT));
         if (sel == null || sel.pos1 == null || sel.pos2 == null) return "ERR no_selection";
+        String ownerDim = owner.level().dimension().identifier().toString();
+        if (sel.dimId == null || !sel.dimId.equals(ownerDim)) return "ERR wrong_dimension";
 
         int minX = Math.min(sel.pos1.getX(), sel.pos2.getX()), maxX = Math.max(sel.pos1.getX(), sel.pos2.getX());
         int minY = Math.min(sel.pos1.getY(), sel.pos2.getY()), maxY = Math.max(sel.pos1.getY(), sel.pos2.getY());
@@ -420,17 +445,25 @@ public final class BuilderJobManager {
     public String estimateJob(MinecraftServer server, String ownerName, String mode, String blueprintName, String rotationName) {
         ServerPlayer owner = findPlayer(server, ownerName);
         if (owner == null) return "ERR offline";
+        String ownerDim = owner.level().dimension().identifier().toString();
+        Selection sel = selections.get(owner.getScoreboardName().toLowerCase(Locale.ROOT));
         String m = mode.toLowerCase(Locale.ROOT);
         if (m.equals("blueprint")) {
+            if (sel != null && sel.pos1 != null && sel.dimId != null && !sel.dimId.equals(ownerDim)) {
+                return "ERR wrong_dimension";
+            }
             Rotation rot = parseRotation(rotationName);
-            List<BlockOp> ops = loadOrGenerateBlueprintOps(owner.level(), owner.blockPosition().offset(2, 0, 2), blueprintName, rot);
+            BlockPos bpAnchor = (sel != null && sel.pos1 != null) ? sel.pos1 : owner.blockPosition().offset(2, 0, 2);
+            List<BlockOp> ops = loadOrGenerateBlueprintOps(owner.level(), bpAnchor, blueprintName, rot);
             if (ops.isEmpty()) return "ERR unknown_blueprint";
             Map<String, Integer> mats = summarizeMaterials(ops);
             return "ESTIMATE ops=" + ops.size() + " mats=" + formatMats(mats);
         }
-        Selection sel = selections.get(owner.getScoreboardName().toLowerCase(Locale.ROOT));
         if (sel == null || sel.pos1 == null || sel.pos2 == null) {
             return "ERR no_selection";
+        }
+        if (sel.dimId == null || !sel.dimId.equals(ownerDim)) {
+            return "ERR wrong_dimension";
         }
         int dx = Math.abs(sel.pos2.getX() - sel.pos1.getX()) + 1;
         int dy = Math.abs(sel.pos2.getY() - sel.pos1.getY()) + 1;
@@ -472,6 +505,9 @@ public final class BuilderJobManager {
         BlockPos sourceCenter;
         String label;
         if (m.equals("BLUEPRINT")) {
+            if (sel != null && sel.pos1 != null && sel.dimId != null && !sel.dimId.equals(dimId)) {
+                return "ERR wrong_dimension";
+            }
             anchor = (sel != null && sel.pos1 != null) ? sel.pos1 : owner.blockPosition().offset(3, 0, 3);
             sourceCenter = anchor;
             Rotation rot = parseRotation(rotationName);
@@ -480,6 +516,7 @@ public final class BuilderJobManager {
             label = "Blueprint:" + blueprintName + (rot == Rotation.NONE ? "" : "@" + rotationName);
         } else if (m.equals("MOVE")) {
             if (sel == null || sel.pos1 == null || sel.pos2 == null) return "ERR no_selection";
+            if (sel.dimId == null || !sel.dimId.equals(dimId)) return "ERR wrong_dimension";
             anchor = (sel.dest != null) ? sel.dest : owner.blockPosition().offset(2, 0, 2);
             sourceCenter = new BlockPos(
                     (sel.pos1.getX() + sel.pos2.getX()) / 2,
@@ -494,6 +531,7 @@ public final class BuilderJobManager {
             label = "MoveStructure";
         } else {
             if (sel == null || sel.pos1 == null || sel.pos2 == null) return "ERR no_selection";
+            if (sel.dimId == null || !sel.dimId.equals(dimId)) return "ERR wrong_dimension";
             anchor = sel.pos1;
             sourceCenter = sel.pos1;
             planned = planFlattenOps(level, sel);
@@ -623,6 +661,7 @@ public final class BuilderJobManager {
             ServerPlayer owner = findPlayer(server, entry.getKey());
             if (owner == null || owner.isRemoved()) continue;
             ServerLevel level = owner.level();
+            if (sel.dimId != null && !sel.dimId.equals(level.dimension().identifier().toString())) continue;
             if (sel.pos2 == null) {
                 level.sendParticles(ParticleTypes.WAX_ON, sel.pos1.getX() + 0.5, sel.pos1.getY() + 1.0, sel.pos1.getZ() + 0.5, 4, 0.2, 0.2, 0.2, 0.01);
                 continue;
