@@ -1,0 +1,138 @@
+# 01. Architecture & Java ↔ Python Protocol
+
+Tài liệu này đặc tả chi tiết kiến trúc 2 tầng (**Body Java 20 TPS** ↔ **Brain Python Async**), toàn bộ giao thức điều khiển qua RCON, bus sự kiện qua `latest.log`, định tuyến A*, công trình tạm và kiến trúc **Zero-Disconnect CI/CD**.
+
+---
+
+## 1. Tại sao tách 2 tầng Body (Java) và Brain (Python)?
+
+| Trách nhiệm | Tầng thực thi | Tần suất | Lý do kỹ thuật |
+|---|---|---|---|
+| **PvP Micro, Ngắm bắn, Di chuyển, A\*, Thú cưỡi, Phản xạ sống còn, Chặn farm loot, Camp tạm** | **Java 25 Fabric Mod** (`mc1-human-ai`) chạy ngay trong `Server thread` | **20 lần/giây (50 ms/tick)** | Không độ trễ mạng; truy cập trực tiếp `ServerPlayer`, `EntityPlayerActionPack`, `MaceItem.canSmashAttack`, `DamageSource`, `Level` |
+| **Điều phối Thế giới, LLM Routing, Trí nhớ SQLite FTS5, Tính cách, Grudge, Kinh tế, Harness tự học** | **Python 3.12 Async Sidecar** (`ai-director`) chạy container riêng | Sự kiện real-time + vòng lặp `3.0s` | Tách biệt hoàn toàn I/O mạng/LLM/DB khỏi main tick thread Minecraft → **LLM treo 30s cũng không bao giờ làm lag TPS server** |
+
+### Thực thể NPC trong game
+- **NPC chiến đấu, Đồng minh, God & Thương nhân dùng skin người chơi**: Sử dụng **Carpet Mod Fake Player** (`EntityPlayerMPFake`), gắn skin thật qua `SkinRestorer` (`Mojang` / `Mineskin`) nên 100% client Vanilla thấy **đúng model người chơi, cầm giáp/khiên/vũ khí/cưỡi ngựa thật, hiện trong render và tương tác vật lý chuẩn Vanilla**.
+- **Tự cân bằng đi ngủ (`players_sleeping_percentage`)**: `WorldDirector._sync_real_player_sleep_percentage()` tự tính lại `gamerule players_sleeping_percentage` mỗi khi số người chơi thật hoặc Fake Player thay đổi để việc ngủ qua đêm **chỉ tính người chơi thật**.
+- **Bong bóng chat 3D**: Dùng entity Vanilla `minecraft:text_display` gắn tag `mc1_bubble_*`, được `HumanAiManager.trackBubble()` bám theo đầu NPC ở **20 TPS** và tự `discard()` khi hết thời gian.
+
+---
+
+## 2. Hợp đồng Điều khiển: Python → Java (`/humanai` RCON API)
+
+Tất cả lệnh được đăng ký tại [HumanAiCommands.java](../../mods-src/mc1-human-ai/src/main/java/dev/nguyenngocminh/mc1/humanai/HumanAiCommands.java) (yêu cầu quyền OP/RCON level 2):
+
+| Lệnh `/humanai` | Tham số | Tác dụng trong `HumanAiManager` |
+|---|---|---|
+| `attach` | `<bot> <style> <stance> [<x> <y> <z>]` | Gắn bộ não 20 TPS cho Fake Player (`style`: `rogue`, `swordsman`, `archer`, `knight`, `lancer`, `reaver`, `voidwalker`, `cleric`, `hexblade`; `stance`: `patrol`, `warning`, `hostile`, `follow`, `guard`) |
+| `detach` | `<bot>` | Gỡ AI, xóa thú cưỡi (`clearMount`), hoàn nguyên công trình tạm (`clearCamp`) |
+| `stance` | `<bot> <stance> [<targetPlayer>]` | Đổi trạng thái tức thì (vd: từ `warning` → `hostile` khi người chơi từ chối nộp phí) |
+| `policy` | `<bot> <gappleHp> <crit> <strafeFlip> <axeBreak> <usePearl> <antiPillar> <adaptLvl> [<squadId>]` | Đồng bộ 8 tham số cơ bản từ `CombatHarness` + ghép tổ đội (`squadId`) |
+| `policyex` | `<bot> <cobweb> <waterMlg> <windCharge> <crossbow> <bait> <flank>` | Đồng bộ 6 tham số nâng cao (5 boolean + 1 float `0.0–1.0`) |
+| `companion` | `<bot> <owner> <follow\|guard>` | Gắn quyền sở hữu đồng minh thuê (`Sera`, `Finn`, `Elara`, `Garrick`) |
+| `mount` | `<bot> <mountTag>` | Cho NPC cưỡi entity mang tag `mountTag` (`bot.startRiding(mount, true, true)`) và ràng buộc tự hủy khi chết/despawn |
+| `unmount` | `<bot>` | Cho xuống ngựa và `discard()` thú cưỡi ngay lập tức (0 drop) |
+| `weakness` | `<bot> <fire\|ranged\|water\|crit\|daylight>` | Gắn điểm yếu Nemesis để Java cộng sát thương thưởng + hạt hiệu ứng khi bị khai thác |
+| `duel` | `<botA> <botB>` | Bật `duelMode = true` cho 2 NPC đánh nhau trực tiếp 20 TPS (dùng cho **Faction Skirmish** & **Live PvP Arena Test**) |
+| `walkto` | `<bot> <targetPlayer>` | Kích hoạt lệnh đi tới người chơi bằng 3D A* Pathfinding |
+| `emote` | `<bot> <nod\|bow\|salute\|taunt\|wave> <target>` | Diễn hoạt cử chỉ cơ thể nhìn về phía người chơi |
+| `camp` | `<bot> <bandit\|merchant\|herald>` | Dựng công trình dã chiến tạm (bỏ qua nếu có công trình người chơi trong `12m`) |
+| `clearcamp` | `<bot>` | Hoàn nguyên 100% các block gốc của công trình tạm |
+| `merchant` / `unmerchant` | `<bot> <villagerTag>` | Gắn/gỡ AI tự vệ, đi dạo & bắt sự kiện tấn công cho Thương nhân |
+| `merchantwalk` | `<bot> <target>` | Thương nhân đi lại gần người chơi gọi |
+| `godhover` / `ungod` | `<bot> <summoner>` | Khóa `noGravity=true`, `abilities.flying=true`, bay lượn 20 TPS an toàn trần/tường quanh người triệu hồi |
+| `trackbubble` | `<host> <bubbleTag> <ticks>` | Bám bong bóng chat `text_display` trên đầu NPC ở 20 TPS |
+| `status` / `list` | `[<bot>]` | Kiểm tra trạng thái live của bot |
+
+---
+
+## 3. Hợp đồng Sự kiện: Java → Python (`latest.log` Structured Bus)
+
+Thay vì mở socket phụ, `mc1-human-ai` ghi các dòng log có tiền tố cố định `[MC1-HUMAN-AI]` vào `latest.log`, và [log_watcher.py](../../ai-director/src/log_watcher.py) đọc bất đồng bộ mỗi `150ms` (tự xử lý log rotation theo inode):
+
+| Event Log từ Java | Regex / Payload | Xử lý phía `WorldDirector` |
+|---|---|---|
+| `PROVOKED <bot> BY <player> FROM <oldStance>` | Bắn khi NPC ở trạng thái `WARNING`/`PATROL` bị người chơi (hoặc Sói nuôi / vụ nổ gần đó) tấn công | Chuyển sang `HOSTILE`, phát thoại phản ứng, cập nhật ký ức & Grudge |
+| `MERCHANT_ASSAULT <bot> BY <player>` | Bắn khi Thương nhân bị người chơi tấn công | Trừ mạnh danh vọng `merchant_guild`, triệu hồi đội vệ binh phản công (không bao giờ phạt oan khi mob đánh!) |
+| `KILLED <bot> BY <killer> MODE <FULL\|BASIC_ONLY\|NONE>` | Bắn trong `ServerLivingEntityEvents.ALLOW_DEATH` trước khi bot biến mất | Xác định chính xác chế độ rơi đồ, thưởng Nemesis/Trial/World Event/Bounty, ghi sử thi |
+| `NPC_VICTORY <bot> OVER <victim>` | Bắn khi NPC giết được người chơi | Thăng hạng **Nemesis** (`Rank + 1`), gán 1 trong 5 điểm yếu ngẫu nhiên, phát thông báo toàn khu vực |
+| `DISENGAGE <bot> FROM <target>` | Bắn 1 lần duy nhất khi NPC bị cheese/nhốt không đánh trả được qua 2 nhịp rút lui | Despawn sạch không rơi đồ, tăng mạnh `grudge_score`, nạp bài học anti-trap |
+| `MATCH_REPORT <json>` | JSON telemetry toàn trận đấu | Đưa vào `combat_harness.process_match_report()` (chạy offline ngay lập tức + xếp hàng `reflection_queue`) |
+| `PVP_SKILL <bot> <skill> ...` | Audit log kỹ năng (`MACE_SMASH`, `SPEAR_STRIKE`, `TRIDENT_THROW`, `FIRE_CHARGE`, `MILK_CLEANSE`, `VOID_BLINK_SAVE`) | Theo dõi và kiểm thử đấu trường trực tiếp |
+
+### Ví dụ payload `MATCH_REPORT` thực tế từ server
+```json
+{
+  "bot": "Vanguard",
+  "player": "Malrec",
+  "won": false,
+  "duration": 20.6,
+  "dmgDealt": 39.7,
+  "hits": 7,
+  "meleeDmg": 0.0,
+  "rangedDmg": 0.0,
+  "otherDmg": 87.5,
+  "blocks": 1,
+  "avgDist": 8.0,
+  "heightDiff": 1.24,
+  "unusedGapples": 0,
+  "usedFire": false,
+  "sprintedAway": false,
+  "burstDps": 4.25,
+  "adapt": 0,
+  "dmgByType": {
+    "mace_smash": 30.0,
+    "player": 57.5
+  },
+  "vehicleTraps": 0,
+  "trapBreaks": 0,
+  "retreats": 2,
+  "noLosHits": 0,
+  "disengaged": false,
+  "maceSmashes": 0,
+  "spearHits": 7,
+  "shieldBreaks": 0
+}
+```
+
+---
+
+## 4. 3D Grid A\* Pathfinding, Unstuck & Công trình Tạm
+
+### 4.1 Định tuyến & Thoát kẹt ([HumanPathfinder.java](../../mods-src/mc1-human-ai/src/main/java/dev/nguyenngocminh/mc1/humanai/HumanPathfinder.java))
+- **Bounded 3D A\***: Giới hạn mở rộng tối đa theo ngân sách CPU mỗi bot, tự tránh lửa, lava, xương rồng, vực sâu; tự mở cửa gỗ (`DoorBlock`) và cổng rào (`FenceGateBlock`) khi đi qua làng/căn cứ.
+- **Unstuck theo năng lực nhân vật** (chỉ kích hoạt khi bị kẹt lâu, có hồi chiêu + thông báo):
+  - `ARCANE_BLINK` (Pháp sư/Voidwalker/Endgame): Dịch chuyển ngắn kèm hạt `PORTAL`.
+  - `SHADOW_STEP` (Sát thủ/Rogue): Lướt bóng tối vòng sau chướng ngại.
+  - `CLIMB_PILLAR` (Chiến binh/Thường): Đặt block tạm tự hoàn nguyên để leo vượt tường/hố.
+
+### 4.2 Công trình Dã chiến Tạm ([NpcCampManager.java](../../mods-src/mc1-human-ai/src/main/java/dev/nguyenngocminh/mc1/humanai/NpcCampManager.java))
+- Trước khi dựng, quét bán kính **`12 block`**: nếu phát hiện bất kỳ block công trình của người chơi (giường, rương, lò, bàn chế tạo, cửa, kính, gạch nhân tạo...) → **hủy dựng trại** để bảo vệ tuyệt đối công trình người chơi.
+- Lưu toàn bộ `(BlockPos, originalBlockState)` vào bộ nhớ; khi NPC chết, despawn hoặc server shutdown → **hoàn nguyên 100%** từng block về trạng thái nguyên bản.
+
+---
+
+## 5. Kiến trúc Zero-Disconnect CI/CD & Soft-Reload Adoption
+
+Để triển khai bản cập nhật `mc-1` hoặc `ai-director` mà **người chơi không bị văng ra màn hình chính**:
+
+```mermaid
+sequenceDiagram
+    actor Player
+    participant Proxy as Velocity + Mc1ReconnectPlugin
+    participant Limbo as PicoLimbo (0% CPU)
+    participant MC as Fabric mc-1
+    participant AI as ai-director
+
+    Note over MC: Dokploy restart mc-1 (~60s) để cập nhật mod Java
+    MC-->>Proxy: Kicked / Server restarting
+    Proxy->>Proxy: Kiểm tra Whitelist/Ban (chỉ giữ người hợp lệ)
+    Proxy->>Limbo: Chuyển êm sang phòng chờ Limbo ("Server updating...")
+    loop Mỗi 2 giây
+        Proxy->>MC: Ping cổng nội bộ mc:25565
+    end
+    MC-->>Proxy: Ready (Done!)
+    Proxy->>MC: Tự động đưa Player trở lại đúng vị trí cũ
+    Note over AI: Khi chỉ restart ai-director (~5s)
+    AI->>MC: startup_cleanup() phát hiện NPC đang sống -> Soft-Reload Adoption (không despawn!)
+```

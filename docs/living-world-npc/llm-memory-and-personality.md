@@ -1,0 +1,136 @@
+# 02. LLM Routing, Memory, Personality & Hidden Grudge
+
+Tài liệu này mô tả đầy đủ kiến trúc trí tuệ của NPC: **9Router Dual-Combo LLM Router**, **Prefix Caching**, **Offline Fallback Brain**, **SQLite WAL + FTS5 Memory (15 bảng)**, **Personality Engine** và **Chỉ số Hận thù Ẩn (`grudge_score`)**.
+
+---
+
+## 1. Kiến trúc LLM Dual-Combo & Failover ([llm_brain.py](../../ai-director/src/llm_brain.py))
+
+Hệ thống chia tách 2 tuyến (Combo) độc lập để hội thoại real-time luôn dưới `4.2s` trong khi phân tích chiến thuật sâu dùng model suy luận mạnh nhất ở nền:
+
+| Combo | Mục đích | Chuỗi ưu tiên (Failover) | Ngân sách độ trễ |
+|---|---|---|---|
+| **`chat_combo`** | Hội thoại in-game thời gian thực | `1. qwen4-35b-npc` (mllm-gateway local GPU, no-think) → `2. 9router combo-chat` (Claude / GPT / Gemini free & paid pools) → `3. Offline Fallback Engine` | **Cứng `<= 4.2s`** (trên thực tế warm cache `1.1–1.6s`) |
+| **`reasoning_combo`** | Phân tích sau trận (`CombatHarness`) & Nén ký ức (`Memory Consolidation`) | `1. 9router combo-reasoning` → `2. qwen4-35B-A3B` (thinking) → `3. qwen4-35b-npc` → `4. Offline Optimizer` | Chạy nền bất đồng bộ qua `reflection_queue` (không ảnh hưởng chat) |
+
+### Cơ chế tối ưu độ trễ & độ ổn định
+1. **Shared Prefix Cache (`mllm-gateway` / PolyStrata)**:
+   - Model alias `qwen4-35b-npc` mặc định tắt thinking (`enable_thinking: false`, lọc phòng vệ `<think>...</think>`), bật `strata_prefix: {"messages": 1}`.
+   - `messages[0]` (System Prompt của từng NPC) được giữ cố định tuyệt đối → lượt 2+ đạt **cache hit > 99%** (`TTFT 30–250ms`, tổng `~1.1–1.6s`).
+   - API key riêng `mc1-npc-director` gắn `priority = low` (`max 1` request GPU đồng thời, `60 RPM`) nên **không bao giờ tranh tài nguyên GPU với phiên chat cá nhân** trên gateway.
+2. **Multi-Key Round-Robin**: Mọi biến `*_API_KEY` hỗ trợ nhiều key cách nhau bằng dấu phẩy (`key1,key2,key3`), xoay vòng tự động và đặt cooldown theo header `Retry-After` khi gặp `HTTP 429`.
+3. **Independent Circuit Breaker**: Mỗi provider có bộ đếm lỗi độc lập; khi lỗi liên tiếp vượt ngưỡng → mở mạch (bỏ qua tạm thời trong `open_sec`) và tự thử hồi phục half-open sau khi hết cooldown.
+4. **Hỗ trợ song song 2 chuẩn API**: OpenAI-compatible (`/v1/chat/completions`) và Anthropic native (`/v1/messages`).
+
+---
+
+## 2. Hợp đồng JSON Structured Output & Guardrails
+
+Mọi lượt gọi LLM cho NPC đều ép trả về JSON theo `NPC_RESPONSE_JSON_SCHEMA`:
+
+```json
+{
+  "speech": "Well met, traveler! Bring me 16 wheat and I shall reward you well.",
+  "emotion": "friendly",
+  "action": {
+    "tool": "offer_quest",
+    "args": {}
+  },
+  "reputation_delta": 1,
+  "memory_note": "Player greeted politely and asked for farm work.",
+  "memory_tags": ["greeting", "quest"],
+  "pin_memory": false
+}
+```
+
+### Danh sách `action.tool` được Server Whitelist ([guardrails.py](../../ai-director/src/guardrails.py))
+LLM **không bao giờ** có quyền gõ lệnh Minecraft trực tiếp. Mọi hành động đều qua kiểm duyệt cứng ở `world_director.py`:
+
+| Tool | Ai được gọi | Kiểm duyệt server-side |
+|---|---|---|
+| `none` | Mọi NPC | Chỉ nói chuyện & diễn hoạt `emote` |
+| `trade` | 11 Thương nhân/Sứ giả | Xác thực `trade_id` có trong YAML, kiểm tra đủ `min_rep`, trừ vật phẩm mua bằng `/clear` trước khi `/give` |
+| `pay_toll` | Bandit (`is_bandit: true`) | Kiểm tra & trừ thật Emerald/Gold từ túi người chơi trước khi cho `stand_down` |
+| `escalate_combat` | Roaming PvP | Chuyển sang `HOSTILE` và phát động giao tranh |
+| `stand_down` | Bandit | **Cấm LLM tự đầu hàng do Prompt Injection!** Chỉ chấp nhận khi có `pay_toll` thật hoặc điều kiện code `intimidation/grudge/trust` hợp lệ |
+| `hire_companion` | `Captain Thorne` | Kiểm tra giới hạn `1/player`, `2/server`, trừ thật `8–12 Emeralds`, triệu hồi `sera`/`finn`/`elara`/`garrick` |
+| `offer_quest` / `claim_bounty` | `Cedric`, `Freya`, `Orin` | Xác thực tiến độ thật trong SQLite trước khi phát thưởng |
+| `cleanse_curse` | `Eldrin` | Trừ thật `8 Emeralds`, kiểm tra vật phẩm đang cầm có `binding_curse`/`vanishing_curse` |
+| `start_ascension_trial` | `Archon Valen`, `Orin` | Kiểm tra cooldown & không có Trial đang chạy |
+| `bless_supply` / `weather_clear` | `Seraph Aetherion` (God) | Khống chế cooldown `45 phút` cho mỗi loại phước lành |
+| `come_here` / `follow` / `guard` | Companion & NPC thân thiện | Gọi `/humanai walkto` hoặc chuyển stance companion |
+
+### Chống Farm Thân mật qua Chat
+- Trong `world_director.py`, `trust_delta` cộng thêm từ hội thoại thuần bị khóa trần **tối đa `+3` mỗi `10 phút` cho mỗi cặp `(npc_id, player)`**.
+- Muốn đạt mốc thân mật cao hoặc mở hàng `Mythic` (`Rep >= 40`), người chơi bắt buộc tương tác thật qua **giao dịch, hoàn thành quest, giải cứu thương nhân hoặc chiến đấu sòng phẳng**.
+
+---
+
+## 3. Offline Fallback Brain (100% Chơi tốt khi mất LLM)
+
+Cài đặt tại [fallback_engine.py](../../ai-director/src/fallback_engine.py):
+- Phân tích ý định song ngữ **Tiếng Anh + Tiếng Việt** (chào hỏi, mua bán, hỏi giá, thuê đồng minh, trả phí mãi lộ, gọi đi theo, hỏi giờ/tọa độ người chơi khác, khiêu khích, mở Trial).
+- Dùng đúng văn phong Fantasy theo từng `npc_id` và `PersonalityProfile`, kết hợp dữ liệu thời gian thực (giờ trong game, danh vọng, danh sách hàng bán hôm nay, nhiệm vụ đang mở).
+- Khi `chat_combo` vượt `4.2s` hoặc mọi provider đều down, chuyển mượt sang Offline Brain — người chơi **không bao giờ bị kẹt hội thoại hoặc mất chức năng**.
+
+---
+
+## 4. Schema Cơ sở dữ liệu SQLite WAL + FTS5 ([memory_store.py](../../ai-director/src/memory_store.py))
+
+Dữ liệu lưu tại `/app/data/npc_memory.db` (bật `PRAGMA journal_mode=WAL; synchronous=NORMAL;`), tổng **15 bảng**:
+
+| Bảng | Mục đích | Khóa chính / Chỉ mục nổi bật |
+|---|---|---|
+| `conversations` | Lịch sử đối thoại theo từng cặp NPC–Player | `idx_conv_npc_player(npc_id, player, id DESC)` |
+| `memories` | Ký ức dài hạn có `importance`, `category`, `tags`, `pinned`, `search_text` chuẩn hóa bỏ dấu | `idx_mem_npc(npc_id, id DESC)` |
+| `memories_fts` | Bảng ảo **FTS5 (`unicode61`)** truy xuất ngữ nghĩa nhanh không cần vector embedding server | Virtual table liên kết `memories` |
+| `npc_relationships` | Quan hệ từng NPC–Player: `interactions`, `mood`, `impression_summary`, **`trust_score`**, `known_facts_json`, **`grudge_score`**, **`grudge_reasons_json`** | `PRIMARY KEY (npc_id, player)` |
+| `reputation` | Danh vọng 4 phe (`valoria`, `merchant_guild`, `wild_rangers`, `shadow_syndicate`) | `PRIMARY KEY (player, faction)` |
+| `world_events` | Nhật ký sử thi thế giới (dùng cho Aldric kể chuyện & gossip giữa các NPC) | `idx_events_time(id DESC)` |
+| `bounties` | Danh sách chiến tích hạ bandit chờ nhận thưởng ở `Orin` | `id AUTOINCREMENT` |
+| `active_quests` | Nhiệm vụ động (`deliver_item`, `slay_bandit`...) của từng người chơi | `idx_quests_player_status(player, status)` |
+| `npc_tactics` | Bộ `policy_json`, `prev_policy_json`, `adaptation_level`, `wins/losses`, `best_fitness`, `custom_taunt` | `PRIMARY KEY (npc_id, player)` |
+| `match_history` | Toàn bộ lịch sử `MATCH_REPORT` + `policy_json` từng trận | `idx_match_hist_npc_player` |
+| `faction_intel` | Chia sẻ chiến thuật khắc chế & bài học chung cho cả phe đối với một người chơi | `PRIMARY KEY (faction, player)` |
+| `nemesis_records` | Hồ sơ Nemesis (`rank`, `kills_on_player`, `title_suffix`, **`weakness`**, `active`) | `PRIMARY KEY (npc_id, player)` |
+| `ascension_records` | Tiến trình vượt ải Ascension Trial Tier I–V của người chơi | `PRIMARY KEY (player)` |
+| `player_dossiers` | Hồ sơ phong cách chơi tổng hợp (`summary`, `playstyle_tags_json`) | `PRIMARY KEY (player)` |
+| `reflection_queue` + `cooldowns` + `kv_state` | Hàng đợi suy luận nền (`combat`/`consolidate`), cooldown phước lành/drop, trạng thái bền vững | `key PRIMARY KEY` |
+
+---
+
+## 5. Personality Engine & Chỉ số Hận thù Ẩn ([personality.py](../../ai-director/src/personality.py))
+
+Mỗi NPC trong số 30 nhân vật sở hữu 1 `PersonalityProfile`:
+```python
+@dataclass(frozen=True)
+class PersonalityProfile:
+    npc_id: str
+    archetype: str          # vd: "Chivalric Honor-Bound Oathbreaker"
+    temperament: str        # vd: "noble", "volatile", "greedy", "stoic"
+    warmth: float           # 0.0..1.0 - độ thân thiện mặc định
+    trust_gain_mult: float  # Hệ số tăng thân mật
+    grudge_mult: float      # Hệ số nhạy cảm với hận thù (0.75x..2.1x)
+    rep_influence: float    # Mức độ quan tâm tới danh vọng người chơi
+    greed: float            # 0.0..1.0 - phản ứng với tiền/mãi lộ
+    volatility: float       # Độ dễ nổi nóng
+    courage: float          # Độ gan lỳ
+    primary_faction: str    # valoria | wild_rangers | shadow_syndicate
+    likes: tuple[str, ...]
+    dislikes: tuple[str, ...]
+    speech_quirk: str
+```
+
+### Công thức dịch chuyển Hận thù Ẩn (`compute_grudge_shift`)
+`grudge_score` nằm trong `[0..100]`, kết hợp **tính cách** và **trạng thái hiện tại (Hysteresis)**:
+
+| Sự kiện | Nhân vật Trọng Danh Dự (`Kaelen`, `Ignis`, `Vanguard`, `greed <= 0.2`) | Nhân vật Tham Tiền (`Garrett`, `Corvus`, `Malakor`, `greed >= 0.7`) |
+|---|---|---|
+| **Bị người chơi thắng sòng phẳng (`fair_duel`)** | **Giảm hận thù** (`-8`) & **tăng kính trọng (`+trust`)** | Tăng nhẹ hận thù theo `grudge_mult` |
+| **Bị người chơi cheese / bẫy / nổ lén (`cheese`)** | **Hận thù tăng bùng nổ** (`+28..+35 × grudge_mult`) | Tăng mạnh hận thù (`+22..+28`) |
+| **Người chơi trả phí mãi lộ (`pay_toll`)** | Ít tác dụng | **Giảm mạnh hận thù** (`-15..-22`) & dễ bỏ qua |
+| **Hiệu ứng Trễ Cảm Xúc (Hysteresis)** | Khi đang **Huyết thù (`grudge >= 75`)**: tốc độ giảm hận thù bị nén còn **`0.35x`** (rất khó nguôi) | Khi đang **Thân thiện (`trust >= 15, grudge <= 15`)**: tốc độ tăng hận thù bị nén còn **`0.35x–0.55x`** |
+
+### Tác động thực tế của `grudge_score` trong game
+- **`grudge >= 75` (Blood Feud)**: Tần suất spawn săn người chơi rút ngắn (`0.65x`, sàn an toàn `8 phút`), xuất hiện ngay trong stance **`HOSTILE`**, gọi thẳng đích danh lý do thù hận gần nhất (`grudge_reasons[-1]`) trong câu thoại mở màn.
+- **`grudge <= 10` & `trust >= 15` (Friendly Rapport)**: Tần suất bị cướp quấy nhiễu giãn dài (`1.45x`), dễ thương lượng/bỏ qua khi gặp mặt.

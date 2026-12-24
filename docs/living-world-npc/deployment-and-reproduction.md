@@ -1,0 +1,175 @@
+# 05. Deployment, Reproduction, Live Testing & CodeGraph Maintenance
+
+Hướng dẫn đầy đủ để một kỹ sư khác có thể **triển khai lại toàn bộ hệ thống Living World NPC từ con số 0**, chạy kiểm thử đấu trường PvP trực tiếp và bảo trì bằng **CodeGraph**.
+
+---
+
+## 1. Yêu cầu Môi trường
+
+- **Server**: Linux (`amd64` hoặc `arm64`, khuyến nghị >= 4 vCPU, >= 8–12 GB RAM).
+- **Container Runtime**: Docker + Docker Compose v2 (hoặc triển khai qua Dokploy / GitHub Auto-Deploy).
+- **Minecraft Stack**:
+  - `itzg/minecraft-server:java25` (Fabric `26.4.1`) kèm `fabric-api`, `carpet`, `SkinRestorer` và mod server-side `mods-custom/mc1-human-ai-1.0.0.jar`.
+  - `itzg/mc-proxy` (Velocity `4.4.1`) kèm `proxy-plugins/mc1-velocity-reconnect-1.0.0.jar`.
+  - `ghcr.io/quozul/picolimbo:latest` (MC `26.4.1` Limbo hold server).
+  - `ai-director` (Python `3.12-slim` image tự build từ `ai-director/Dockerfile`).
+  - *(Tùy chọn)* `ninerouter` (`9router`) và/hoặc `mllm-gateway` cho LLM online — **không bắt buộc**, thiếu vẫn chạy 100% ở chế độ Offline Brain.
+
+---
+
+## 2. Cấu hình Biến Môi trường Mẫu (`.env` — KHÔNG commit bí mật)
+
+```env
+# --- Core Minecraft & Proxy ---
+RCON_PASSWORD=<strong-random-rcon-password>
+VELOCITY_SECRET=<strong-random-forwarding-secret>
+MC_MAX_PLAYERS=20
+WHITELIST_USERS=PlayerOne,PlayerTwo
+OPS_USERS=PlayerOne
+
+# --- Living World Director Tuning ---
+AI_ROAMING_MAX_ACTIVE=2
+AI_ROAMING_SPAWN_INTERVAL_SEC=1200
+AI_SPECIAL_MAX_ACTIVE=2
+AI_SPECIAL_VISIT_INTERVAL_SEC=1080
+AI_SPECIAL_STAY_SEC=1200
+AI_GOD_IDLE_TIMEOUT_SEC=120
+
+# --- LLM Routing (Tùy chọn — bỏ trống vẫn chạy 100% Offline Brain) ---
+# 1. Primary fast local gateway (khuyến nghị alias no-think + shared prefix cache)
+MLLM_BASE_URL=http://mllm-gateway:8090/v1
+MLLM_API_KEY=<service-api-key-low-priority>
+MLLM_MODEL=qwen4-35b-npc
+MLLM_REASONING_MODEL=qwen4-35B-A3B
+
+# 2. Secondary Multi-Provider Router (9Router container nội bộ)
+NINEROUTER_BASE_URL=http://ninerouter:20128/v1
+NINEROUTER_API_KEY=<ninerouter-api-key>
+NINEROUTER_CHAT_MODEL=combo-chat
+NINEROUTER_REASONING_MODEL=combo-reasoning
+```
+
+---
+
+## 3. Các Bước Triển khai lại Từ Đầu
+
+### Bước 1: Clone repo & khởi chạy stack lần đầu
+```bash
+git clone <your-repo-url> minecraft-server
+cd minecraft-server
+cp .env.example .env   # điền các biến ở mục 2
+docker compose up -d
+```
+Đợi `mc-1` khởi tạo xong lần đầu (`Done (...)!`) để tải `versions/26.4.1/server-26.4.1.jar` vào volume `mc-data`.
+
+### Bước 2: Build các Mod Java trực tiếp bằng Docker (không cần cài JDK/Gradle trên host)
+```bash
+# Build Fabric Server Mod (mc1-human-ai 3.7.0)
+./scripts/build-human-ai-mod.sh
+
+# Build Velocity Zero-Disconnect Reconnect Plugin
+./scripts/build-velocity-plugin.sh
+```
+Hai script tự dùng container `eclipse-temurin:25-jdk` biên dịch thẳng đối chiếu với JAR thật của server và xuất ra:
+- `mods-custom/mc1-human-ai-1.0.0.jar`
+- `proxy-plugins/mc1-velocity-reconnect-1.0.0.jar`
+
+### Bước 3: Kiểm tra cú pháp Python & YAML trước khi deploy
+```bash
+python3 -m py_compile ai-director/src/*.py
+python3 -c "
+import yaml
+r = yaml.safe_load(open('ai-director/personas/roaming_npcs.yaml'))['npcs']
+s = yaml.safe_load(open('ai-director/personas/special_roles.yaml'))['npcs']
+print(f'Loaded OK: 1 God + {len(r)} Roaming + {len(s)} Special = {1+len(r)+len(s)} personas')
+"
+```
+
+### Bước 4: Cập nhật không rớt kết nối (Zero-Disconnect Deploy)
+- **Khi chỉ sửa Python/YAML (`ai-director`)**: chỉ cần `docker compose up -d --build ai-director`. `startup_cleanup()` sẽ chạy **Soft-Reload Adoption**, giữ nguyên NPC đang sống trong game.
+- **Khi sửa Java Mod (`mc1-human-ai`)**: tăng `MODS_SYNC_REV` trong `docker-compose.yml` rồi `docker compose up -d mc`. `Mc1ReconnectPlugin` tự giữ người chơi trong `PicoLimbo` và đưa về lại server sau ~60s mà không bị văng ra menu.
+
+### Bước 5: Kiểm tra Sức khỏe Dịch vụ
+```bash
+docker ps --format "table {{.Names}}\t{{.Status}}"
+docker logs minecraft-server-k9wwdh-mc-1 | grep "MC1 Human AI" | tail -n 3
+docker logs --tail 15 minecraft-server-k9wwdh-ai-director-1
+```
+Kỳ vọng:
+- `MC1 Human AI 3.7.0 initialized (...)`
+- `MC1 Living World AI Director started | ... | personas=30`
+- `Connected & authenticated to RCON mc:25575`
+
+---
+
+## 4. Quy trình Kiểm thử PvP Trực tiếp (Live Bot-vs-Bot Arena Test)
+
+Sử dụng lệnh `/humanai duel <botA> <botB>` trên server trống (hoặc chunk forceload tách biệt) để kiểm chứng thực tế PvP, Thú cưỡi, Cleric, Phản xạ và MSPT:
+
+```bash
+RCON="docker exec minecraft-server-k9wwdh-mc-1 rcon-cli"
+
+# 1. Khóa chunk phẳng (ví dụ đồng bằng 119.5, 70, -244.5)
+$RCON "forceload add 112 -256 144 -224"
+
+# 2. Triệu hồi 2 đấu sĩ
+$RCON "player Vanguard spawn at 119.5 70.0 -244.5 facing -90 0 in minecraft:overworld in survival"
+$RCON "player Malrec spawn at 127.5 70.0 -244.5 facing 90 0 in minecraft:overworld in survival"
+
+# 3. Trang bị vũ khí MC 26.4.1 (Diamond Spear Lunge II vs Mace Breach III/Wind Burst + Wind Charges)
+$RCON 'item replace entity Vanguard weapon.mainhand with minecraft:diamond_spear[minecraft:enchantments={"minecraft:lunge":2,"minecraft:sharpness":3}]'
+$RCON 'item replace entity Vanguard weapon.offhand with minecraft:shield'
+$RCON 'item replace entity Malrec hotbar.5 with minecraft:mace[minecraft:enchantments={"minecraft:breach":3,"minecraft:density":2,"minecraft:wind_burst":1}]'
+$RCON 'item replace entity Malrec hotbar.8 with minecraft:wind_charge 8'
+
+# 4. Triệu hồi chiến mã mặc giáp Kim cương (chống farm drop) và cho Vanguard cưỡi
+$RCON 'execute in minecraft:overworld run summon minecraft:horse 119.5 70.0 -244.5 {Tame:1b,PersistenceRequired:1b,DeathLootTable:"minecraft:empty",drop_chances:{saddle:0.0f,body:0.0f},Variant:0,CustomName:{text:"Valoria Warhorse",color:"gold"},equipment:{saddle:{id:"minecraft:saddle",count:1},body:{id:"minecraft:diamond_horse_armor",count:1}},Tags:["mc1_mount","mc1_mount_vanguard"]}'
+$RCON "humanai attach Vanguard lancer aggressive 119.5 70.0 -244.5"
+$RCON "humanai attach Malrec knight aggressive 127.5 70.0 -244.5"
+$RCON "humanai mount Vanguard mc1_mount_vanguard"
+
+# 5. Khởi tranh & đo MSPT trực tiếp
+$RCON "humanai duel Vanguard Malrec"
+sleep 15
+$RCON "tick query"
+docker logs --tail 50 minecraft-server-k9wwdh-mc-1 | grep "MC1-HUMAN-AI"
+
+# 6. BẮT BUỘC DỌN SẠCH SAU TEST
+for b in Vanguard Malrec; do
+  $RCON "humanai detach $b"
+  $RCON "player $b kill"
+done
+$RCON "kill @e[tag=mc1_mount]"
+$RCON "forceload remove 112 -256 144 -224"
+$RCON "list"
+```
+
+### Tiêu chí đạt (Pass Criteria)
+- Log có `[MC1-HUMAN-AI] PVP_SKILL ... MACE_SMASH`, `SPEAR_STRIKE`, `TRIDENT_THROW`, `FIRE_CHARGE`, `MILK_CLEANSE` và `MATCH_REPORT {...}`.
+- Khi NPC cưỡi ngựa tử trận: `execute if entity @e[tag=mc1_mount_vanguard]` phải trả về `Test failed` (tự hủy hoàn toàn, không rơi yên/giáp).
+- `/tick query`: `Average time per tick < 20ms` (`20.0 TPS`).
+
+---
+
+## 5. Bảo trì & Khám phá Code bằng CodeGraph
+
+Dự án đã được cài sẵn **CodeGraph** (`~/.local/bin/codegraph`, tích hợp MCP cho Antigravity tại `~/.gemini/config/mcp_config.json`, rule tự động tại `.agents/rules/codegraph.md`, index cục bộ `.codegraph/` đã được thêm vào `.gitignore`):
+
+```bash
+# Xem bản đồ toàn bộ file & số lượng symbol
+codegraph files
+
+# Kiểm tra circular import
+codegraph cycles .
+
+# Khám phá theo chủ đề (trả nguồn code + blast radius + callers trong 1 lệnh)
+codegraph explore "process_match_report combat harness nemesis"
+
+# Xem chi tiết 1 symbol + caller/callee
+codegraph node "HumanAiController.tickBot"
+codegraph callers "adjust_reputation"
+codegraph impact "MemoryStore.init"
+
+# Đồng bộ lại chỉ mục sau khi sửa hoặc thêm file mới
+codegraph sync
+```

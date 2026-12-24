@@ -1,0 +1,110 @@
+# 03. Combat PvP 26.4.1, Thú Cưỡi, Harness Tự Học & Chống Cheese
+
+Tài liệu này đặc tả toàn bộ hệ thống chiến đấu thời gian thực 20 TPS ([HumanAiController.java](../../mods-src/mc1-human-ai/src/main/java/dev/nguyenngocminh/mc1/humanai/HumanAiController.java)), bộ tự học **Combat Harness v4.6** ([combat_harness.py](../../ai-director/src/combat_harness.py)), **Dynamic Elo** và cơ chế **Chống Cheese 3 Tầng**.
+
+---
+
+## 1. Kiến trúc Ưu tiên Trong Mỗi Tick Chiến đấu (20 TPS Priority Stack)
+
+Mỗi tick (50ms), `HumanAiController.tickCombat()` xử lý theo thứ tự ưu tiên chặt chẽ để AI phản xạ tự nhiên như người chơi PvP kinh nghiệm:
+
+```mermaid
+flowchart TD
+    T0["0. Global Survival Reflexes<br/>Anti-Boat/Minecart • Natural Trap Break • Water MLG<br/>Anti-Magic Milk Cleanse • End Anti-Void Guard"] --> T1
+    T1["1. Consumable / Heal<br/>Golden Apple (hữu hạn theo maxGapples) • Chorus Dodge"] --> T2
+    T2["2. Tactical Retreat & Disengage<br/>Yếu HP (<34%) hoặc bị cheese không đánh trúng ai"] --> T3
+    T3["3. Squad Cleric Support<br/>Ném Splash Healing cứu đồng đội/chủ • Splash Debuff/Swiftness"] --> T4
+    T4["4. Active Shield Block<br/>Chặn tên/đòn (tự nhường nhịp nếu Trident/Fire Charge sẵn sàng!)"] --> T5
+    T5["5. MC 26.4.1 Signature Weapons<br/>Wind-Charge + Mace Smash • Kinetic Spear Charge<br/>Trident Loyalty Throw • Fire Charge • Multishot Crossbow"] --> T6
+    T6["6. Mobility & Zoning Tools<br/>Predictive Ender Pearl • Wind Charge Anti-Pillar • Cobweb Snare"] --> T7
+    T7["7. Core Melee / Ranged Micro<br/>W-Tap • Jump-Crit • Circle-Strafe • Axe Shield-Break<br/>Shield-Bait & Hit-Selecting • Squad Frontline Peel • Mounted Steering"]
+```
+
+---
+
+## 2. Chi tiết Các Phong cách & Vũ khí PvP `26.4.1`
+
+### 2.1 Wind-Charge + Mace Aerial Smash (`Ignis`, `Malrec`, Harness Unlock)
+1. Kiểm tra trần thoáng tối thiểu `5 block` (`hasOpenHeadroom`), cầm `minecraft:wind_charge`, cảnh báo action-bar (`"✦ <bot> leaps skyward with a Mace!"`) + hạt `GUST`.
+2. Nhìn xuống `pitch = 86°`, phóng Wind Charge, tạo lực bật hướng mục tiêu, chuyển ngay sang `minecraft:mace` (`Breach` / `Density` / `Wind Burst`).
+3. Trên không trung, AI điều chỉnh quỹ đạo rơi áp sát mục tiêu; khi `MaceItem.canSmashAttack(bot)` hoặc `fallDistance > 1.5f` ở tầm `<= 4.6m` → giáng đòn smash thật + hiệu ứng `GUST_EMITTER_SMALL`.
+4. **Kết quả đo thực tế**: `Malrec` tự đạt thành tựu vanilla `[Who Needs Rockets?]` và giáng cú smash `18.8` sát thương xuyên giáp Kim cương.
+
+### 2.2 Kinetic Spear Charge & Reach-Jab (`CombatStyle.LANCER`: `Vanguard`, `Kaelen`, `Sir Garrick`)
+- Nhận diện thương 26.4.1 qua tag `ItemTags.SPEARS` (tự tương thích cả thương modded).
+- Ở tầm `4.8–12.5m` (có đường ngắm thoáng), kích hoạt `useItem` giữ thương lao thẳng tốc độ cao (`spearChargeTicks = 24`, hồi chiêu `5.75s`, có thông báo telegraph).
+- Trong giao tranh cận chiến, tận dụng tầm với vượt trội (`4.35m` so với `3.35m` của kiếm) kết hợp enchant `minecraft:lunge`.
+
+### 2.3 Enchanted Trident & Fire Charge (`Corvus`, `Sir Garrick`, `Ignis`)
+- **Trident (`Items.TRIDENT`)**: Giữ kéo đủ `11 tick`, khóa chính xác góc ngắm đón đầu (`leadAim`), buông ném (`releaseUsingItem`); với `Loyalty II` đinh ba tự bay về tay; hồi chiêu `5.25s`.
+- **Fire Charge (`Items.FIRE_CHARGE`)**: Tạo thực thể `SmallFireball(level, bot, dir)` thật, bắn phá khiên/ép góc người chơi đang cố thủ, **trừ số lượng thật** (`stack.shrink(1)`), hồi chiêu `6.5s`.
+- **Ưu tiên phản công**: Nếu Trident hoặc Fire Charge đang sẵn sàng ở tầm `5–19m`, NPC sẽ **phản công trước** rồi mới giơ khiên thủ tên trong lúc hồi chiêu.
+
+### 2.4 Multishot Crossbow + Tipped Arrows (`Vexia`, `Duskshot`, Harness Unlock)
+- Kiểm tra `CrossbowItem.isCharged(xbow)` để nạp đạn đúng thời gian (`Quick Charge II`) rồi xả loạt **3 mũi tên tẩm hiệu ứng** (`Slowness` / `Weakness`), sau đó chuyển sang cung hoặc kiếm.
+
+### 2.5 Shield-Bait, Hit-Selecting & Squad Frontline Swap (Peel)
+- **Axe Shield-Break**: Khi đối thủ giơ khiên ở `<= 4.6m` → tự đổi rìu (`ItemTags.AXES`) chém vỡ khiên (`shieldDisabledTargetTicks = 100`) rồi lập tức đổi kiếm/chùy dồn sát thương.
+- **Squad Peel**: Khi đồng đội cùng `squadId` đang rút lui (`retreatTicks > 0`) hoặc `< 45% HP`, NPC tuyến đầu tự đổi hướng lao chắn giữa người chơi và đồng đội để câu thời gian cho đồng đội ăn Golden Apple hoặc được Cleric hồi máu.
+
+### 2.6 Hệ thống Thú cưỡi 20 TPS (`mc1_mount`)
+- Triệu hồi qua `WorldDirector._spawn_npc_mount()` với NBT MC 26.4.1:
+  ```snbt
+  {
+    Tame:1b,
+    PersistenceRequired:1b,
+    DeathLootTable:"minecraft:empty",
+    drop_chances:{saddle:0.0f,body:0.0f},
+    Variant:0,
+    CustomName:{text:"Valoria Warhorse",color:"gold"},
+    equipment:{
+      saddle:{id:"minecraft:saddle",count:1},
+      body:{id:"minecraft:diamond_horse_armor",count:1}
+    },
+    Tags:["mc1_mount","mc1_mount_vanguard"]
+  }
+  ```
+- Gắn qua `/humanai mount <bot> <tag>` (`bot.startRiding(mount, true, true)`).
+- `steerMountToward()` điều khiển hướng quay, vận tốc và nhảy vượt bậc `1 block` mượt mà ở 20 TPS.
+- **Chống farm tuyệt đối**: Khi NPC chết, detach hoặc despawn → `HumanAiManager.clearMount()` gọi `mount.discard()` làm ngựa biến mất hoàn toàn (`0` đồ rơi); kể cả người chơi giết trực tiếp con ngựa cũng không rơi yên hay giáp nhờ `DeathLootTable:"minecraft:empty"` và `drop_chances:0`.
+
+---
+
+## 3. Tự Học Chiến Thuật (Combat Harness v4.6) & Dynamic Elo
+
+### 3.1 Đường cong Độ khó theo Thế giới + Dynamic Elo
+| Độ khó thế giới | Tỉ lệ thắng mục tiêu của Player | Biên độ Dynamic Elo | Cơ chế chống "vô đối" ở Hard/Hardcore |
+|---|---:|---:|---|
+| `Easy` | **70%** | `±16%` | Scale chỉ số NPC dịu xuống khi người chơi mới chết nhiều |
+| `Normal` | **58%** | `±16%` | Cân bằng chuẩn Vanilla+ |
+| `Hard` | **45%** | `±16%` | Nếu người chơi thắng `>= 85%` qua `>= 5` trận → cử **Syndicate Hunter Pair** (2 NPC phối hợp) |
+| `Hardcore` | **35%** | `±16%` | Tương tự Hard nhưng sàn sức mạnh cao hơn + tốc độ thích nghi nhanh hơn |
+
+### 3.2 Vòng lặp Keep-or-Mutate (Chạy 100% Offline + Nâng cao Online)
+Sau mỗi trận (`MATCH_REPORT`), `combat_harness.process_match_report()` chạy ngay lập tức (không cần LLM):
+1. **Tính Fitness trận đấu** dựa trên sát thương gây ra, thời gian trụ, lượng máu cấu được từ người chơi.
+2. **Keep-or-Mutate**: Nếu bộ `policy` mới tệ hơn bộ trước → rollback về `prev_policy_json`; nếu tốt hơn → giữ và tăng `adaptation_level`.
+3. **Mở khóa vũ khí & đồ khắc chế tự động từ `dmgByType` và hành vi người chơi**:
+   - Player xây cột cao (`heightDiff >= 1.8m`) → mở `anti_pillar_bow`, `use_ender_pearl`, `use_wind_charge`.
+   - Player thả diều tầm xa (`avgDist >= 8.0m`) → mở `use_spear_charge` (`Diamond/Iron Spear Lunge`) & `use_cobweb_trap`.
+   - Player mặc giáp dày đánh cận chiến bền → mở `use_mace_smash` (`Breach II / Density I`) + `Wind Charge`.
+   - Player dùng lửa (`usedFire`) → trang bị `minecraft:water_bucket` dập lửa & Water MLG.
+   - Player ném thuốc độc/Wither (`magic_dmg >= 6.0`) → trang bị `minecraft:milk_bucket` (`use_milk_cleanse`).
+   - Player thả đàn sói (`wolf_dmg >= 6.0`) → nâng kiếm thêm `Sweeping Edge II` (`anti_swarm_kit`) + `Cobweb`.
+   - Player đánh bằng nổ Bed/Crystal/TNT (`explosion_dmg >= 8.0`) → mở `use_crossbow_burst` + `bait_and_retreat`.
+4. **Chia sẻ tình báo toàn phe (`faction_intel`)**: Bài học thành công được lưu theo `(faction, player)` để các NPC cùng phe ở lần gặp sau thừa hưởng ngay một phần kinh nghiệm.
+5. **Suy luận nền bất đồng bộ**: Trận đấu được đẩy vào `reflection_queue`; khi GPU/9Router rảnh (mỗi `30s`), `reasoning_combo` phân tích sâu tạo `custom_taunt` sắc sảo và tinh chỉnh chiến thuật.
+
+---
+
+## 4. Hệ Thống Phòng Thủ Chống Cheese 3 Tầng
+
+| Kịch bản Cheese của Người chơi | Tầng xử lý | Phản ứng thực tế trong code |
+|---|---|---|
+| Đặt Thuyền / Minecart nhốt Boss | **Tầng 1 (20 TPS)** | `bot.isPassenger()` (bỏ qua thú cưỡi `mc1_mount`) → lập tức `stopRiding()`, nhảy thoát và phá phương tiện bẫy nếu bị nhốt lại |
+| Nhốt hộp Cobble / Tuyết bột / Kẹt trần gây ngạt (`inWall` / `freeze`) | **Tầng 1 (20 TPS)** | Chỉ phá block **tự nhiên/tạm** trong whitelist (`cobblestone`, `dirt`, `gravel`, `sand`, `powder_snow`, `cobweb`...) — **tuyệt đối không phá công trình người chơi**; nếu bị nhốt bằng block bảo vệ → dùng Blink/Shadowstep/Retreat |
+| Đánh lén bằng Sói nuôi / Iron Golem / Giường Nether / Crystal / TNT | **Tầng 1 (20 TPS)** | Quy trách nhiệm `TamableAnimal.getOwner()` (Sói) về chủ nhân; vụ nổ không rõ nguồn có 1 player trong `10m` → quy cho player đó; quét và đánh trả chủ động cả `Wolf` & `IronGolem` |
+| Hất NPC rơi xuống Void ở The End (Cần câu / Wind Charge) | **Tầng 1 (20 TPS)** | `VOID_BLINK_SAVE`: khi ở The End với `Y < 48` & `vy < -0.40` → dùng Ender Pearl / Void-Blink quay về mặt đất an toàn (`12s` cooldown) |
+| Ném thuốc độc / Wither / Slowness dài | **Tầng 1 + 2** | `MILK_CLEANSE`: tự uống `Milk Bucket` xóa sạch hiệu ứng bất lợi (`20s` cooldown) |
+| Bẫy khe tường 1 block không có đường ngắm (`noLosHits`) | **Tầng 3 (Offline Anomaly)** | Nhận `>= 34% HP` mà không đánh trúng ai trong `4s` → **Rút lui chiến thuật**; tái diễn lần 2 → **`DISENGAGE`** biến mất trong làn khói, không rơi đồ, tăng mạnh `grudge_score` |
+| Dụ mob/lava/rơi giết NPC lấy đồ | **Loot Guard (`onAllowDeath`)** | Chế độ `BASIC_ONLY` (chặn toàn bộ trang bị & đồ hiếm) hoặc `NONE` (0 đồ rơi) |
