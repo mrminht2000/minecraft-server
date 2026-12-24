@@ -390,5 +390,154 @@ class TestG4MsptBrakeAndSim(unittest.IsolatedAsyncioTestCase):
             await mem.close()
 
 
+class TestG2FailureBackoffAndDimensions(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp_dir = Path(self._tmp.name)
+
+    async def asyncTearDown(self) -> None:
+        self._tmp.cleanup()
+
+    async def _run_2h_spawn_sim(self, include_miner: bool) -> tuple[dict[str, int], dict[str, int], dict[str, float], dict[str, float]]:
+        from unittest.mock import AsyncMock, patch
+        from src.world_director import ActiveRoamingNpc
+
+        sub = self.tmp_dir / ("with_miner" if include_miner else "baseline")
+        sub.mkdir(exist_ok=True)
+        director, mem, _, _ = await make_director(sub)
+        try:
+            positions = {
+                "S1": (0.0, 64.0, 0.0, "minecraft:overworld"),
+                "S2": (500.0, 64.0, 0.0, "minecraft:overworld"),
+                "S3": (1000.0, 64.0, 0.0, "minecraft:overworld"),
+            }
+            if include_miner:
+                positions["Miner"] = (2000.0, 20.0, 0.0, "minecraft:overworld")
+            director.player_positions = positions
+            director.online_players = set(positions.keys())
+            director.first_player_seen_at = 0.0
+            director._snapshot_ts = 1e12
+
+            roam_counts = {p: 0 for p in positions}
+            role_counts = {p: 0 for p in positions}
+            miner_attempts: list[float] = []
+            roam_end: dict[str, float] = {}
+            role_end: dict[str, float] = {}
+            cur_t = [1000.0]
+            orig_spawn_roam = director.spawn_roaming_near_player
+
+            async def spy_spawn_roam(player, forced_id=None, *, now=None):
+                if player == "Miner":
+                    miner_attempts.append(float(now if now is not None else cur_t[0]))
+                return await orig_spawn_roam(player, forced_id=forced_id, now=now)
+
+            async def fake_spawn_roam(player, cfg, dim, anchor, min_d, max_d, gear, **kw):
+                roam_counts[player] += 1
+                act = ActiveRoamingNpc(
+                    npc_id=cfg["id"], mc_name=cfg["mc_name"], display_name=cfg["display_name"],
+                    tag=f"mc1_{cfg['id']}", dimension=dim, tier=int(cfg.get("tier", 1)),
+                    is_bandit=bool(cfg.get("is_bandit", True)), stance="warning",
+                    spawned_at=cur_t[0], last_interaction=cur_t[0], x=anchor[0], y=anchor[1], z=anchor[2],
+                )
+                director.active_roaming[cfg["id"]] = act
+                roam_end[cfg["id"]] = cur_t[0] + 240.0
+                return act
+
+            async def fake_spawn_body(npc_id, cfg, ex, ey, ez, dim, tag):
+                role_counts[next(p for p, pos in positions.items() if abs(pos[0] - ex) < 1.0)] += 1
+                role_end[npc_id] = cur_t[0] + 240.0
+                return str(cfg.get("mc_name", npc_id))
+
+            async def fake_ground(dim, px, py, pz, min_d, max_d, tag):
+                return (px, py, pz)
+
+            with (
+                patch.object(director, "get_player_pos", new=AsyncMock(side_effect=lambda p: positions.get(p))),
+                patch.object(director, "spawn_roaming_near_player", side_effect=spy_spawn_roam),
+                patch.object(director, "_spawn_adaptive_fake_player", side_effect=fake_spawn_roam),
+                patch.object(director, "_place_on_safe_ground", side_effect=fake_ground),
+                patch.object(director, "_spawn_merchant_human_body", side_effect=fake_spawn_body),
+                patch.object(director, "_query_daytime", new=AsyncMock(return_value=6000)),
+                patch.object(director, "_query_world_difficulty", new=AsyncMock(return_value="normal")),
+                patch.object(director, "_query_player_biome", new=AsyncMock(return_value="minecraft:plains")),
+                patch.object(director, "_persist_spawn_clocks", new=AsyncMock()),
+            ):
+                for t in range(1000, 1000 + 7200, 60):
+                    cur_t[0] = float(t)
+                    for nid, end_ts in list(roam_end.items()):
+                        if cur_t[0] >= end_ts:
+                            director.active_roaming.pop(nid, None)
+                            roam_end.pop(nid, None)
+                    for nid, end_ts in list(role_end.items()):
+                        if cur_t[0] >= end_ts:
+                            director.active_roles.pop(nid, None)
+                            role_end.pop(nid, None)
+                    await director._maybe_spawn_roaming_npc(cur_t[0])
+                    await director._maybe_spawn_natural_role_npc(cur_t[0])
+                    if include_miner and t == 1000:
+                        self.assertEqual(director.roaming_retry_after.get("miner"), 1300.0)
+                        self.assertEqual(director.special_retry_after.get("miner"), 1300.0)
+
+            if include_miner:
+                # Failed Miner must NOT be retried before 5m (300s) backoff expires
+                for a, b in zip(miner_attempts, miner_attempts[1:]):
+                    self.assertGreaterEqual(b - a, 300.0, f"Miner retried before 5m backoff: {miner_attempts}")
+                self.assertIn(1300.0, miner_attempts, f"Expected retry at t=1300s: {miner_attempts}")
+                self.assertNotIn("miner", director.roaming_spawn_times)
+                self.assertNotIn("miner", director.special_spawn_times)
+
+            return roam_counts, role_counts, dict(director.roaming_spawn_times), dict(director.special_spawn_times)
+        finally:
+            await mem.close()
+
+    async def test_underground_miner_does_not_starve_three_surface_players_over_2h(self) -> None:
+        base_roam, base_role, _, _ = await self._run_2h_spawn_sim(include_miner=False)
+        min_roam, min_role, roam_clocks, spec_clocks = await self._run_2h_spawn_sim(include_miner=True)
+        self.assertEqual(min_roam["Miner"], 0)
+        self.assertEqual(min_role["Miner"], 0)
+        self.assertNotIn("miner", roam_clocks)
+        self.assertNotIn("miner", spec_clocks)
+        for p in ("S1", "S2", "S3"):
+            self.assertGreaterEqual(min_roam[p], base_roam[p] - 1, f"Roaming starved for {p}: {min_roam} vs {base_roam}")
+            self.assertGreaterEqual(min_role[p], base_role[p] - 1, f"Merchant starved for {p}: {min_role} vs {base_role}")
+
+    async def test_nether_group_with_vesper_active_skips_to_overworld_group(self) -> None:
+        from unittest.mock import AsyncMock, patch
+        from src.world_director import ActiveRoleNpc
+
+        director, mem, _, _ = await make_director(self.tmp_dir)
+        try:
+            director.player_positions = {
+                "NetherP": (0.0, 64.0, 0.0, "minecraft:the_nether"),
+                "OwP": (500.0, 64.0, 0.0, "minecraft:overworld"),
+            }
+            director.online_players = {"NetherP", "OwP"}
+            director.first_player_seen_at = 0.0
+            director._snapshot_ts = 5000.0
+            director.special_spawn_times = {"netherp": 1.0, "owp": 1000.0}
+            director.active_roles["vesper"] = ActiveRoleNpc(
+                npc_id="vesper", display_name="Vesper", tag="mc1_role_vesper",
+                dimension="minecraft:the_nether", spawned_at=100.0, depart_at=9999.0,
+                x=0.0, y=64.0, z=0.0, mc_name="Vesper",
+            )
+            spawned_for: list[tuple[str, str]] = []
+
+            async def fake_spawn_role(player, npc_id, permanent=False, **kw):
+                spawned_for.append((player, npc_id))
+                return True
+
+            with (
+                patch.object(director, "spawn_single_role_npc_near", side_effect=fake_spawn_role),
+                patch.object(director, "_query_daytime", new=AsyncMock(return_value=6000)),
+            ):
+                await director._maybe_spawn_natural_role_npc(5000.0)
+
+            self.assertEqual(len(spawned_for), 1, f"Expected fallback spawn for OwP, got {spawned_for}")
+            self.assertEqual(spawned_for[0][0], "OwP")
+            self.assertNotEqual(spawned_for[0][1], "vesper")
+        finally:
+            await mem.close()
+
+
 if __name__ == "__main__":
     unittest.main()
