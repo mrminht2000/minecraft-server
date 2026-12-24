@@ -297,6 +297,7 @@ class WorldDirector:
         self._last_metrics_rcon_count: int = 0
         self._synced_traitor_tag: dict[str, bool] = {}
         self._last_traitor_sync_at: float = 0.0
+        self._chat_sessions: dict[str, dict[str, Any]] = {}
         self._stop = asyncio.Event()
 
     def _record_reply_latency(self, received_at: float | None) -> None:
@@ -1343,6 +1344,7 @@ class WorldDirector:
             self.online_players.discard(ev.player)
             self.player_positions.pop(ev.player, None)
             self._synced_traitor_tag.pop(ev.player.lower(), None)
+            self._chat_sessions.pop(ev.player.lower(), None)
             return
 
         if ev.kind == "death":
@@ -1560,6 +1562,79 @@ class WorldDirector:
         if host:
             asyncio.create_task(self.rcon.command(f"humanai emote {host} nod {sanitize_player(player)}"))
 
+    _SESSION_FAREWELL_RE = re.compile(
+        r"\b(bye|goodbye|farewell|see\s+you|later|tạm\s+biệt|tam\s+biet|chào\s+nhé|chao\s+nhe|hẹn\s+gặp\s+lại|hen\s+gap\s+lai|lui\s+đi|lui\s+di)\b",
+        re.IGNORECASE,
+    )
+
+    def _update_chat_session(self, player: str, kind: str, npc_id: str, message: str, now: float) -> None:
+        pk = player.lower()
+        if self._SESSION_FAREWELL_RE.search(message or ""):
+            self._chat_sessions.pop(pk, None)
+            return
+        self._chat_sessions[pk] = {"kind": kind, "npc_id": npc_id, "expires_at": now + 45.0}
+
+    def _has_other_real_player_near(
+        self, player: str, pos: tuple[float, float, float], dim: str, max_dist: float = 12.0
+    ) -> bool:
+        pk = player.lower()
+        for other, (ox, oy, oz, odim) in self.player_positions.items():
+            if other.lower() == pk or other.lower() in self._managed_bot_names or odim != dim:
+                continue
+            if self._dist(pos, (ox, oy, oz)) <= max_dist:
+                return True
+        return False
+
+    async def _resolve_session_npc(
+        self, player: str, pos: tuple[float, float, float], dim: str, now: float
+    ) -> tuple[str, str] | None:
+        pk = player.lower()
+        sess = self._chat_sessions.get(pk)
+        if not sess:
+            return None
+        if now > float(sess.get("expires_at", 0.0)):
+            self._chat_sessions.pop(pk, None)
+            return None
+        kind = str(sess.get("kind", ""))
+        npc_id = str(sess.get("npc_id", ""))
+        epos: tuple[float, float, float] | None = None
+        if kind == "role":
+            cfg = self.role_cfgs.get(npc_id)
+            if not cfg or cfg.get("dimension", "minecraft:overworld") != dim:
+                self._chat_sessions.pop(pk, None)
+                return None
+            epos = await self.get_role_pos(npc_id)
+        elif kind == "roaming":
+            act = self.active_roaming.get(npc_id)
+            if not act or act.dimension != dim:
+                self._chat_sessions.pop(pk, None)
+                return None
+            epos = await self.get_roaming_pos(act)
+        elif kind == "builder":
+            if pk not in self.active_builders:
+                self._chat_sessions.pop(pk, None)
+                return None
+            epos = await self.get_player_pos("Bram")
+            if epos is not None:
+                epos = (epos[0], epos[1], epos[2])
+        elif kind == "god":
+            if not self.god_active or self.god_dimension != dim:
+                self._chat_sessions.pop(pk, None)
+                return None
+            epos = await self.get_player_pos(self.god_cfg["mc_name"])
+            if epos is not None:
+                epos = (epos[0], epos[1], epos[2])
+        else:
+            self._chat_sessions.pop(pk, None)
+            return None
+
+        if not epos or self._dist(pos, epos) > 8.0:
+            self._chat_sessions.pop(pk, None)
+            return None
+        if self._has_other_real_player_near(player, pos, dim, max_dist=12.0):
+            return None
+        return kind, npc_id
+
     async def _handle_chat(self, player: str, message: str, received_at: float | None = None) -> None:
         lower = message.lower().strip()
         # Any player chat resets passive AFK timer & clears post-AFK-death freeze
@@ -1618,6 +1693,7 @@ class WorldDirector:
         # Direct `@bram` mention (natural conversation & commands!)
         if lower.startswith("@bram") or "@bram" in lower or lower.startswith("bram "):
             if player.lower() in self.active_builders:
+                self._update_chat_session(player, "builder", "bram", message, time.time())
                 await self._handle_builder_chat(player, message, received_at=received_at)
                 return
             await self.rcon.system_notice(
@@ -1713,6 +1789,7 @@ class WorldDirector:
         # ---------------------------------------------------------------------
         if any(trig in lower for trig in self.god_cfg["summon_triggers"]):
             self.chat_rate_limit[player.lower()] = now
+            self._update_chat_session(player, "god", "god_aetherion", message, now)
             await self._talk_to_god(player, message, received_at=received_at)
             return
 
@@ -1739,6 +1816,7 @@ class WorldDirector:
                     )
                     return
                 self.chat_rate_limit[player.lower()] = now
+                self._update_chat_session(player, "role", npc_id, message, now)
                 await self._talk_to_role_npc(player, npc_id, message, received_at=received_at)
                 return
 
@@ -1756,6 +1834,7 @@ class WorldDirector:
                     )
                     return
                 self.chat_rate_limit[player.lower()] = now
+                self._update_chat_session(player, "roaming", npc_id, message, now)
                 await self._talk_to_roaming_npc(player, active, message, received_at=received_at)
                 return
 
@@ -1767,14 +1846,16 @@ class WorldDirector:
         if lower.startswith("@") or lower.startswith("!") or dim not in {"minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"}:
             return
 
-        look_vec = await self.get_player_look_vec(player)
-        if not look_vec:
-            return
-
-        focused = await self._find_focused_local_npc((px, py, pz), look_vec, dim, max_dist=14.0, min_dot=0.88)
+        focused = await self._resolve_session_npc(player, (px, py, pz), dim, now)
+        if focused is None:
+            look_vec = await self.get_player_look_vec(player)
+            if not look_vec:
+                return
+            focused = await self._find_focused_local_npc((px, py, pz), look_vec, dim, max_dist=14.0, min_dot=0.88)
         if focused:
             kind, npc_id = focused
             self.chat_rate_limit[player.lower()] = now
+            self._update_chat_session(player, kind, npc_id, message, now)
             if kind == "god":
                 await self._talk_to_god(player, message, received_at=received_at)
             elif kind == "builder":

@@ -78,6 +78,7 @@ Cài đặt tại [fallback_engine.py](../../ai-director/src/fallback_engine.py)
 - Phân tích ý định song ngữ **Tiếng Anh + Tiếng Việt** (chào hỏi, mua bán, hỏi giá, thuê đồng minh, trả phí mãi lộ, gọi đi theo, hỏi giờ/tọa độ người chơi khác, khiêu khích, mở Trial, và hỏi đáp/tư vấn blueprint, báo giá vật liệu, hướng dẫn dùng gậy đo đạc, xây/xoay/lưu/di chuyển công trình cùng Thợ xây `Bram`).
 - Dùng đúng văn phong Fantasy theo từng `npc_id` và `PersonalityProfile`, kết hợp dữ liệu thời gian thực (giờ trong game, danh vọng, danh sách hàng bán hôm nay, nhiệm vụ đang mở).
 - Khi `chat_combo` vượt `4.2s` hoặc mọi provider đều down, chuyển mượt sang Offline Brain — người chơi **không bao giờ bị kẹt hội thoại hoặc mất chức năng**.
+- **Phiên trò chuyện (Phase I1)**: Sau khi gọi `@tên` hoặc nhìn vào NPC một lần, trong **`45s`** và bán kính **`8 block`** người chơi nói tiếp không cần tag hay nhìn lại. Phiên kết thúc khi đi xa, hết giờ, nói lời chào tạm biệt, hoặc gọi NPC khác. Nếu có người chơi thật khác trong **`12 block`**, hệ thống tạm quay về luật cũ (`@tên` hoặc nhìn trực tiếp) để không chen ngang.
 
 ---
 
