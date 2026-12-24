@@ -71,11 +71,13 @@ def fallback_decide(ctx: FallbackContext, default_speech: str) -> NpcDecision:
 
     if npc == "god_aetherion":
         return _god_fallback(ctx.player, msg, ctx.live_world)
-    if npc in {"sera", "finn"}:
+    if npc == "bram":
+        return _builder_fallback(ctx.player, ctx.message, ctx.live_world)
+    if npc in {"sera", "finn", "elara", "garrick"}:
         return _companion_fallback(ctx, msg)
-    if npc in {"garrett", "riven", "vexia", "kaelen", "rowan", "malakor", "ignis", "valkyr", "malrec", "vanguard", "duskshot", "acolyte", "morrigan"}:
+    if npc in {"garrett", "riven", "vexia", "kaelen", "rowan", "malakor", "ignis", "valkyr", "malrec", "vanguard", "duskshot", "acolyte", "morrigan", "corvus", "thalassa", "zahir", "bjorn", "kiana", "sylas"}:
         return _roaming_fallback(ctx, msg)
-    if npc in {"barnaby", "orin", "lyra", "aldric", "vesper", "cedric", "eldrin", "thorne", "freya", "xylar"}:
+    if npc in {"barnaby", "orin", "lyra", "aldric", "vesper", "cedric", "eldrin", "thorne", "freya", "xylar", "valen"}:
         return _role_fallback(ctx, msg)
 
     return NpcDecision(
@@ -415,6 +417,133 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
         args={},
         reputation_delta=0,
         memory_note="",
+    )
+
+
+# =============================================================================
+# 1B. GUILD MASTER BUILDER: Bram Natural Conversational Fallback (100% Offline)
+# =============================================================================
+def _builder_fallback(player: str, msg: str, live_world: dict[str, Any] | None = None) -> NpcDecision:
+    clean = re.sub(r"^@?bram\b[:,]?\s*", "", msg.strip(), flags=re.IGNORECASE).strip()
+    low = clean.lower()
+    lw = live_world or {}
+    custom_bps = lw.get("custom_blueprints") or []
+
+    def _pick_rot() -> str:
+        for tok in ("east", "90", "south", "180", "west", "270", "north", "0"):
+            if re.search(rf"\b{tok}\b", low):
+                return tok
+        if _has_any(low, ("hướng đông", "huong dong", "quay đông")):
+            return "east"
+        if _has_any(low, ("hướng nam", "huong nam", "quay nam")):
+            return "south"
+        if _has_any(low, ("hướng tây", "huong tay", "quay tây")):
+            return "west"
+        return "north"
+
+    def _pick_bp() -> str:
+        # Check player/admin custom .nbt blueprints FIRST (longest match first) so generic words like "nhà" never shadow them!
+        for cb in sorted(custom_bps, key=len, reverse=True):
+            if cb and cb.lower() in low:
+                return cb
+        # Check built-in aliases in longest-key-first order ("nhà kho" before "nhà", etc.)
+        aliases = [
+            ("storage_barn", "storage_barn"),
+            ("wall_segment", "wall_segment"),
+            ("watchtower", "watchtower"),
+            ("warehouse", "storage_barn"),
+            ("tháp canh", "watchtower"),
+            ("thap canh", "watchtower"),
+            ("nhà kho", "storage_barn"),
+            ("nha kho", "storage_barn"),
+            ("cottage", "cottage"),
+            ("nhà gỗ", "cottage"),
+            ("nha go", "cottage"),
+            ("storage", "storage_barn"),
+            ("bridge", "bridge"),
+            ("tower", "watchtower"),
+            ("house", "cottage"),
+            ("tường", "wall_segment"),
+            ("tuong", "wall_segment"),
+            ("barn", "storage_barn"),
+            ("wall", "wall_segment"),
+            ("tháp", "watchtower"),
+            ("thap", "watchtower"),
+            ("kho", "storage_barn"),
+            ("cầu", "bridge"),
+            ("cau", "bridge"),
+            ("nhà", "cottage"),
+            ("nha", "cottage"),
+        ]
+        for k, v in aliases:
+            if k in low:
+                return v
+        return ""
+
+    if _has_any(low, ("dismiss", "goodbye", "bye", "you can go", "xong rồi", "xong roi", "xong việc", "xong viec", "về đi", "ve di", "nghỉ đi", "nghi di", "nghỉ ngơi", "nghi ngoi", "về nghỉ", "ve nghi")):
+        return NpcDecision(f"Always a pleasure swinging the hammer for you, {player}! Returning to Master Cedric's Guildhall.", "friendly", "dismiss_builder", {}, 0, "")
+    if _has_any(low, ("stop", "cancel", "halt", "dừng lại", "dung lai", "hủy", "huy")):
+        return NpcDecision(f"Easy now — halting work and pulling down my scaffolding, {player}.", "friendly", "cancel_job", {}, 0, "")
+    if _has_any(low, ("resume", "continue", "keep going", "tiếp tục", "tiep tuc", "làm tiếp", "lam tiep")):
+        return NpcDecision(f"Back to the stonework we go, {player}!", "friendly", "resume_job", {}, 0, "")
+    if _has_any(low, ("status", "progress", "how far", "tiến độ", "tien do", "xong chưa", "xong chua")):
+        return NpcDecision(f"Let me check my ledger for you, {player}...", "friendly", "check_status", {}, 0, "")
+    if _has_any(low, ("wand", "stick", "measuring", "gậy đo", "gay do", "gậy", "gay", "chọn vùng", "chon vung", "chọn khu vực", "chon khu vuc", "đánh dấu", "danh dau", "how to select", "how do i select", "how do i mark")):
+        return NpcDecision(f"Here's a Guild Surveyor's Wand, {player} — right-click one corner, then sneak and right-click the opposite corner to see the glowing frame!", "friendly", "give_wand", {}, 0, "")
+
+    m_save = re.search(
+        r"(?:save|lưu|luu)(?:\s+(?:this|the|my|công trình|cong trinh|blueprint|bản vẽ|ban ve|mẫu|mau|structure|building|nhà|nha|này|nay))*"
+        r"(?:\s+(?:as|named|thành|thanh|tên|ten|là|la))*\s+([a-z0-9_-]{2,32})\b",
+        low,
+    )
+    if m_save and m_save.group(1) not in {"blueprint", "structure", "building", "this", "here", "này", "thành", "mẫu"}:
+        return NpcDecision(f"Recording every timber and stone of '{m_save.group(1)}' into the Guild archives!", "friendly", "save_blueprint", {"name": m_save.group(1)}, 0, "")
+    m_del = re.search(
+        r"(?:delete|remove|xóa|xoa)(?:\s+(?:the|my|blueprint|bản vẽ|ban ve|mẫu|mau))*\s+([a-z0-9_-]{2,32})\b",
+        low,
+    )
+    if m_del and m_del.group(1) not in {"blueprint", "mẫu", "bản"}:
+        return NpcDecision(f"Clearing '{m_del.group(1)}' from the blueprint shelf, {player}.", "solemn", "delete_blueprint", {"name": m_del.group(1)}, 0, "")
+
+    if _has_any(low, ("pos1", "first corner", "góc 1", "goc 1", "điểm 1", "diem 1")):
+        return NpcDecision("Marking the first corner right beneath your boots!", "friendly", "set_marker", {"which": "pos1"}, 0, "")
+    if _has_any(low, ("pos2", "second corner", "góc 2", "goc 2", "điểm 2", "diem 2")):
+        return NpcDecision("Second corner pegged! We've got a crisp boundary now.", "friendly", "set_marker", {"which": "pos2"}, 0, "")
+    if _has_any(low, ("dest", "destination", "đích", "dich", "đặt ở đây", "dat o day")):
+        return NpcDecision("Setting the new foundation right here for relocation!", "friendly", "set_marker", {"which": "dest"}, 0, "")
+
+    bp = _pick_bp()
+    is_question = _has_any(low, ("?", "what", "which", "recommend", "suggest", "how much", "cost", "price", "materials", "need", "cần gì", "can gi", "bao nhiêu", "bao nhieu", "mẫu nào", "mau nao", "có những", "co nhung", "làm được gì", "lam duoc gi", "gợi ý", "goi y", "tư vấn", "tu van", "báo giá", "bao gia", "vật liệu", "vat lieu"))
+    if is_question:
+        if bp and _has_any(low, ("cost", "price", "materials", "need", "how much", "cần", "can", "bao nhiêu", "bao nhieu", "báo giá", "bao gia", "vật liệu", "vat lieu")):
+            return NpcDecision(f"Let me tally the stone, timber, and labor for '{bp}', {player}!", "friendly", "estimate_cost", {"mode": "blueprint", "blueprint": bp, "rotation": _pick_rot()}, 0, "")
+        if _has_any(low, ("starter", "cozy", "recommend", "suggest", "gợi ý", "goi y", "đầu game", "dau game", "hợp làm nhà", "nhà nhỏ")):
+            return NpcDecision(f"For a fine starter home, {player}, I recommend my Medieval Cottage (7x6x7) — pair it with a Storage Barn or Watchtower once your base grows! Ask me its material cost anytime.", "friendly", "none", {}, 0, "")
+        if _has_any(low, ("blueprint", "design", "list", "mẫu", "mau", "bản vẽ", "ban ve", "công trình", "cong trinh", "xây được gì", "xay duoc gi")):
+            return NpcDecision(f"Let me unroll my Guild blueprint folio for you, {player}!", "friendly", "list_blueprints", {}, 0, "")
+        if _has_any(low, ("cost", "price", "how much", "bao nhiêu", "báo giá")):
+            return NpcDecision(f"Let me estimate the blocks and Emeralds for your marked area, {player}.", "friendly", "estimate_cost", {"mode": "flatten", "blueprint": "none", "rotation": "north"}, 0, "")
+        return NpcDecision(f"I can flatten hills for your base, build 5 Guild designs (plus any saved .nbt structure rotated 4 ways!), or relocate an existing building — just tell me what you have in mind, {player}!", "friendly", "none", {}, 0, "")
+
+    if _has_any(low, ("flatten", "clear", "level", "san phẳng", "san phang", "dọn đất", "don dat", "làm phẳng", "lam phang")):
+        m_rad = re.search(r"\b(\d{1,2})\b", low)
+        rad = int(m_rad.group(1)) if m_rad else 0
+        return NpcDecision(f"Rolling up my sleeves to level the ground for you, {player}!", "friendly", "start_flatten", {"radius": rad}, 0, "")
+    if _has_any(low, ("move", "relocate", "shift", "di chuyển", "di chuyen", "dời nhà", "doi nha", "chuyển nhà", "chuyen nha")):
+        return NpcDecision(f"Careful hands and sturdy beams — let's relocate your structure, {player}!", "friendly", "start_move", {"here": _has_any(low, ("here", "đây", "day", "chỗ này", "cho nay"))}, 0, "")
+    if bp or _has_any(low, ("build", "construct", "xây", "xay")):
+        if bp:
+            rot = _pick_rot()
+            return NpcDecision(f"Fine choice, {player}! Preparing to raise '{bp}' facing {rot}!", "friendly", "start_blueprint", {"blueprint": bp, "rotation": rot}, 0, "")
+        return NpcDecision(f"I'd love to build for you, {player} — let me show you our available blueprints first!", "friendly", "list_blueprints", {}, 0, "")
+
+    return NpcDecision(
+        f"Good day, {player}! Tell me if you want to browse blueprints, check material costs, flatten land, save a design, or start building — I'm all ears!",
+        "friendly",
+        "none",
+        {},
+        0,
+        "",
     )
 
 

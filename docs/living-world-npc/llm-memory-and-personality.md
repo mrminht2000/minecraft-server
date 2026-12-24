@@ -64,6 +64,7 @@ LLM **không bao giờ** có quyền gõ lệnh Minecraft trực tiếp. Mọi h
 | `celestial_decree` | `Seraph Aetherion` (God) | Giao Sắc lệnh Thiên Giới tự nguyện (`+15 Divine Favor`, `2x Golden Apple`, `8 Emeralds`, XP) |
 | `heal_and_feed` / `buff_minor` / `grant_blessing` / `clear_hostile_nearby` / `set_weather_clear` / `set_time_day` | `Seraph Aetherion` (God) | Kiểm tra `Divine Favor >= -20` (Forsaken bị từ chối tới khi chuộc tội); `Favor >= 40` giảm `25%` cooldown; whitelist & cooldown cứng (`20m–60m`) |
 | `come_here` / `follow` / `guard` | Companion & NPC thân thiện | Gọi `/humanai walkto` hoặc chuyển stance companion |
+| `list_blueprints` / `give_wand` / `set_marker` / `estimate_cost` / `start_flatten` / `start_blueprint` / `start_move` / `save_blueprint` / `delete_blueprint` / `resume_job` / `cancel_job` / `check_status` / `dismiss_builder` | `Bram` (Guild Master Builder) | Hỗ trợ giao tiếp tự nhiên Anh/Việt qua LLM + Offline Fallback (nhìn thẳng vào Bram hoặc tag `@bram`); server kiểm tra vật liệu thật trong túi/rương, tính phí Emerald có chiết khấu Cedric (`-10%`→`-30%`), chống xóa mẫu built-in, kiểm tra giới hạn khối & vùng đặt |
 
 ### Chống Farm Thân mật qua Chat
 - Trong `world_director.py`, `trust_delta` cộng thêm từ hội thoại thuần bị khóa trần **tối đa `+3` mỗi `10 phút` cho mỗi cặp `(npc_id, player)`**.
@@ -73,8 +74,8 @@ LLM **không bao giờ** có quyền gõ lệnh Minecraft trực tiếp. Mọi h
 
 ## 3. Offline Fallback Brain (100% Chơi tốt khi mất LLM)
 
-Cài đặt tại [fallback_engine.py](../../ai-director/src/fallback_engine.py):
-- Phân tích ý định song ngữ **Tiếng Anh + Tiếng Việt** (chào hỏi, mua bán, hỏi giá, thuê đồng minh, trả phí mãi lộ, gọi đi theo, hỏi giờ/tọa độ người chơi khác, khiêu khích, mở Trial).
+Cài đặt tại [fallback_engine.py](../../ai-director/src/fallback_engine.py) (phủ **100% cả 36 NPC**):
+- Phân tích ý định song ngữ **Tiếng Anh + Tiếng Việt** (chào hỏi, mua bán, hỏi giá, thuê đồng minh, trả phí mãi lộ, gọi đi theo, hỏi giờ/tọa độ người chơi khác, khiêu khích, mở Trial, và hỏi đáp/tư vấn blueprint, báo giá vật liệu, hướng dẫn dùng gậy đo đạc, xây/xoay/lưu/di chuyển công trình cùng Thợ xây `Bram`).
 - Dùng đúng văn phong Fantasy theo từng `npc_id` và `PersonalityProfile`, kết hợp dữ liệu thời gian thực (giờ trong game, danh vọng, danh sách hàng bán hôm nay, nhiệm vụ đang mở).
 - Khi `chat_combo` vượt `4.2s` hoặc mọi provider đều down, chuyển mượt sang Offline Brain — người chơi **không bao giờ bị kẹt hội thoại hoặc mất chức năng**.
 

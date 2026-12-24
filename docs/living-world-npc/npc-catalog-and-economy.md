@@ -56,7 +56,7 @@ Chi phí: **`8 Emeralds`** (`wild_rangers >= 15`) hoặc **`12 Emeralds`**, th�
   - **Apprentice**: `0.83 block/giây` (`24 tick/op`), `1 Emerald / 40 blocks` (tối thiểu `4E`).
   - **Journeyman**: `1.67 block/giây` (`12 tick/op`), `1 Emerald / 25 blocks` (tối thiểu `8E`).
   - **Grandmaster**: `4.0 block/giây` (`5 tick/op`), `1 Emerald / 14 blocks` (tối thiểu `14E`).
-- **Chọn khu vực thuần Vanilla cực dễ**: Nhận ngay **Guild Surveyor's Wand** (chuột phải đặt `Pos1`, `Shift + Chuột phải` đặt `Pos2` → tự vẽ khung **wireframe hạt sáng 3D** 25 giây!) hoặc gõ nhanh `@bram pos1` / `@bram pos2` / `@bram flatten 9`.
+- **Giao tiếp 100% tự nhiên (LLM + Offline Brain + Nhìn vào NPC)**: Không cần nhớ cú pháp lệnh — chỉ cần **nhìn thẳng vào Bram** (hoặc tag `@bram`) và hỏi tự nhiên bằng tiếng Việt hoặc tiếng Anh (*"Có những bản vẽ nào hợp làm nhà đầu game?"*, *"Xây tháp canh hướng đông cần những vật liệu gì?"*, *"Giúp tôi san phẳng khu đất này nhé!"*). Bram nắm ngữ cảnh live (danh sách `.nbt` hiện có, tiến độ, mức giảm giá Cedric) để tư vấn tự nhiên rồi gọi đúng công cụ xây dựng.
 - **3 Nghiệp vụ xây dựng thật**:
   1. **San phẳng & Dọn đất (`@bram flatten`)**: Dọn cây/đất/đá trên mặt sàn từ trên xuống và tự lấp hố bằng đất tái chế (bảo vệ Bedrock/Rương).
   2. **Xây theo Blueprint Động + Xoay 4 hướng (`@bram build <tên> [north|east|south|west]`)**:
