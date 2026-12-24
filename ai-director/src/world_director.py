@@ -19,6 +19,7 @@ import os
 import random
 import re
 import time
+import unicodedata
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -1037,7 +1038,7 @@ class WorldDirector:
             return
 
         if ev.kind == "chat":
-            stripped_low = ev.text.strip().lower()
+            stripped_low = unicodedata.normalize("NFC", ev.text).strip().lower()
             if (
                 self.guardrails.active_sky_vote is not None
                 and stripped_low in {"không", "phản đối", "no"}
@@ -1088,7 +1089,6 @@ class WorldDirector:
             if cached is not None:
                 return dict(cached)
         p = sanitize_player(player)
-        raw = await self.rcon.command(f"humanai activity {p}")
         out: dict[str, Any] = {
             "state": "ACTIVE",
             "idle_sec": 0,
@@ -1099,6 +1099,11 @@ class WorldDirector:
             "bell": "none",
             "responded": False,
         }
+        try:
+            raw = await self.rcon.command(f"humanai activity {p}")
+        except Exception as exc:  # noqa: BLE001
+            log.debug("_query_player_activity(%s) error — assuming ACTIVE: %s", p, exc)
+            return out
         if not raw or not raw.startswith("ACTIVITY "):
             return out
         for tok in raw.split()[1:]:
@@ -2037,7 +2042,9 @@ class WorldDirector:
 
         if decision.tool in {"set_weather_clear", "set_time_day"}:
             live_world["overworld_active_voters"] = await self._get_overworld_active_voters(player)
-        result = await self.guardrails.execute_god_tool(player, decision.tool, decision.args, live_world=live_world)
+        result = await self.guardrails.execute_god_tool(
+            player, decision.tool, decision.args, live_world=live_world, message=message
+        )
         await self._sync_player_second_wind(player)
         speech = decision.speech
         sys_note = ""
@@ -2074,7 +2081,7 @@ class WorldDirector:
             self.god_cfg["display_name"],
             player,
             message,
-            decision.speech,
+            speech,
             decision.memory_note,
             importance=6,
             tags=decision.memory_tags,
