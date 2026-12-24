@@ -87,6 +87,7 @@ class Settings:
     )
     llm_failover_timeout_sec: float = _env_float("LLM_FAILOVER_TIMEOUT_SEC", 28.0)
     llm_reasoning_timeout_sec: float = _env_float("LLM_REASONING_TIMEOUT_SEC", 55.0)
+    llm_chat_concurrency: int = _env_int("LLM_CHAT_CONCURRENCY", 4)
 
     # [Local GPU] Qwen4 via mllm-gateway (fast no-think alias + deep thinking reasoning model)
     mllm_base_url: str = os.environ.get("MLLM_BASE_URL", "http://mllm-gateway:8090/v1")
