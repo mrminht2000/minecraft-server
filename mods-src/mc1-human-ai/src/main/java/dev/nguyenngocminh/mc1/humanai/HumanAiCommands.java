@@ -376,6 +376,43 @@ public final class HumanAiCommands {
                                         )
                                 )
                         )
+                        .then(Commands.literal("duel")
+                                .then(Commands.argument("botA", StringArgument.word())
+                                        .then(Commands.argument("botB", StringArgument.word())
+                                                .executes(ctx -> {
+                                                    String a = StringArgument.getString(ctx, "botA");
+                                                    String b = StringArgument.getString(ctx, "botB");
+                                                    boolean ok = manager.startDuel(ctx.getSource().getServer(), a, b);
+                                                    ctx.getSource().sendSuccess(
+                                                            () -> Component.literal(ok ? "Started live PvP duel: " + a + " vs " + b : "Could not start duel"),
+                                                            false
+                                                    );
+                                                    return ok ? 1 : 0;
+                                                })
+                                        )
+                                )
+                        )
+                        .then(Commands.literal("mount")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .then(Commands.argument("mountTag", StringArgument.word())
+                                                .executes(ctx -> {
+                                                    String botName = StringArgument.getString(ctx, "player");
+                                                    String tag = StringArgument.getString(ctx, "mountTag");
+                                                    boolean ok = manager.mountBot(ctx.getSource().getServer(), botName, tag);
+                                                    return ok ? 1 : 0;
+                                                })
+                                        )
+                                )
+                        )
+                        .then(Commands.literal("unmount")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .executes(ctx -> {
+                                            String botName = StringArgument.getString(ctx, "player");
+                                            manager.clearMount(ctx.getSource().getServer(), botName);
+                                            return 1;
+                                        })
+                                )
+                        )
                         .then(Commands.literal("list")
                                 .executes(ctx -> {
                                     Collection<HumanAiState> all = manager.listStates();

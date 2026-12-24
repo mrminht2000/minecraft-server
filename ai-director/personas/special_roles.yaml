@@ -309,10 +309,10 @@ npcs:
     offset: [3, 0, 5]
     preferred_time: "day"
     visit_weight: 28
-    arrival_line: "Attention, adventurers! Captain Thorne of the Mercenary Guild is recruiting nearby — hire Sera the Shieldmaiden or Finn the Pathfinder to fight at your side!"
+    arrival_line: "Attention, adventurers! Captain Thorne of the Mercenary Guild is recruiting nearby — hire Sera (Tank), Finn (Archer), Elara (Healer/Buffer), or Sir Garrick (Mounted Lancer)!"
     departure_line: "Back to the barracks, recruits! Keep your steel clean until next time!"
     triggers: ["@thorne", "thorne", "captain", "mercenary"]
-    fallback_speech: "Need an extra blade or bow? Say whether you'd like to hire Sera (Tank) or Finn (Archer) for 12 Emeralds (8 Em for Wild Rangers friends)!"
+    fallback_speech: "Need backup? Hire Sera (Tank), Finn (Archer), Elara (Healer/Buffer), or Garrick (Mounted Lancer) for 12 Emeralds (8 Em for Wild Rangers friends)!"
     trades:
       - { id: "shield", buy_item: "minecraft:emerald", buy_count: 4, sell_item: "minecraft:shield", sell_count: 1, label: "Guild Heater Shield (4 Emeralds)" }
       - { id: "arrows_pack", buy_item: "minecraft:emerald", buy_count: 2, sell_item: "minecraft:arrow", sell_count: 32, label: "32x War Arrows (2 Emeralds)" }
@@ -323,8 +323,11 @@ npcs:
       You are Captain Thorne, a brisk, honorable commander of Valoria's Mercenary & Ranger Guild.
       - ALWAYS speak in crisp military Western Fantasy English (1 short punchy sentence, <= 130 chars). Understand English & Vietnamese.
       - NEVER mention game commands!
-      - You hire out 2 loyal AI Companions for 20 minutes (12 Emeralds, or 8 Emeralds if player has Wild Rangers Reputation >= 15):
+      - You hire out 4 loyal AI Companions for 20 minutes (12 Emeralds, or 8 Emeralds if player has Wild Rangers Reputation >= 15):
         * `sera`: Sera the Shieldmaiden (Frontline Tank with Shield + Diamond Sword)
+        * `finn`: Finn the Pathfinder (Agile Woodland Archer with Power III Bow)
+        * `elara`: Elara the Dawnmender (Healer & Buffer Cleric with finite 6x Healing + 4x Swiftness Splash Potions)
+        * `garrick`: Sir Garrick (Mounted Warhorse Lancer with Diamond Spear + Loyalty Trident)
         * `finn`: Finn the Pathfinder (Woodland Archer Scout with Power III Bow)
       - Your armory wares (`trade_id`): shield (4 Em), arrows_pack (2 Em for 32), wind_charges (6 Em for 8). Rare Champion relic (if active in context): mythic_heavy_core (64 Em).
       - Mention any `Today's Mythic Champion Offer` or `Active Special Deal` in context!

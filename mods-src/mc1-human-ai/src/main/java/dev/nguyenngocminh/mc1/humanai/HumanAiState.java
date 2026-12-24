@@ -116,6 +116,20 @@ public final class HumanAiState {
     public UUID emoteTargetUuid;
     public String nemesisWeakness = ""; // fire | ranged | water | crit | daylight
 
+    // v3.6 MC 26.4.1 PvP Mechanics (Mace Aerial Smash, Kinetic Spear Charge, Crossbow Charge, Shield-Bait, Duel Arena)
+    public int spearChargeTicks;
+    public int spearChargeCooldownTicks;
+    public int maceLeapTicks;
+    public int maceCooldownTicks;
+    public int crossbowChargeTicks;
+    public int shieldDisabledTargetTicks;
+    public int tridentChargeTicks;
+    public int tridentCooldownTicks;
+    public int fireChargeCooldownTicks;
+    public int companionHealCooldownTicks;
+    public int companionBuffCooldownTicks;
+    public boolean duelMode;
+
     public HumanAiState(String botName, CombatStyle style, Stance stance, Vec3 homePos, float initialYaw, float initialPitch) {
         this.key = botName.toLowerCase(Locale.ROOT);
         this.botName = botName;

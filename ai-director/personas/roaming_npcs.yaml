@@ -240,7 +240,9 @@ npcs:
   hotbar:
     hotbar.1: minecraft:bow[minecraft:enchantments={"minecraft:power":3,"minecraft:punch":1}]
     hotbar.2: minecraft:golden_apple 1
-    inventory.0: minecraft:arrow 64
+    hotbar.5: minecraft:crossbow[minecraft:enchantments={"minecraft:multishot":1,"minecraft:quick_charge":2}]
+    inventory.0: minecraft:tipped_arrow[minecraft:potion_contents={potion:"minecraft:slowness"}] 16
+    inventory.1: minecraft:arrow 48
   gear_drops:
   - item: minecraft:bow
     chance: 0.15
@@ -352,6 +354,10 @@ npcs:
     offhand: minecraft:shield
   hotbar:
     hotbar.2: minecraft:golden_apple 2
+    hotbar.6: minecraft:diamond_spear[minecraft:enchantments={"minecraft:sharpness":3,"minecraft:lunge":1}]
+  mount:
+    entity: minecraft:skeleton_horse
+    name: "Invincible, Kaelen's Steed"
   gear_drops:
   - item: minecraft:diamond_sword
     chance: 0.18
@@ -646,6 +652,15 @@ npcs:
     offhand: minecraft:shield
   hotbar:
     hotbar.2: minecraft:golden_apple 2
+    hotbar.5: minecraft:mace[minecraft:enchantments={"minecraft:breach":2,"minecraft:density":2}]
+    hotbar.7: minecraft:fire_charge 4
+    hotbar.8: minecraft:wind_charge 6
+  mount:
+    entity: minecraft:horse
+    variant: 4
+    armor: minecraft:golden_horse_armor
+    fire_immune: true
+    name: "Cinder Charger"
   gear_drops:
   - item: minecraft:diamond_sword
     chance: 0.16
@@ -874,6 +889,8 @@ npcs:
     hotbar.2: minecraft:golden_apple 3
     hotbar.3: minecraft:diamond_axe[minecraft:enchantments={"minecraft:sharpness":3}]
     hotbar.4: minecraft:ender_pearl 3
+    hotbar.5: minecraft:mace[minecraft:enchantments={"minecraft:breach":3,"minecraft:density":2,"minecraft:wind_burst":1}]
+    hotbar.8: minecraft:wind_charge 8
   gear_drops:
   - item: minecraft:diamond_chestplate
     chance: 0.18
@@ -958,10 +975,10 @@ npcs:
 - id: vanguard
   mc_name: Vanguard
   skin_source: Templar
-  combat_style: knight
+  combat_style: lancer
   squad_only: true
   display_name: Valoria Vanguard
-  title: Ironclad Frontline Knight (Squad Tank)
+  title: Ironclad Lancer Knight (Squad Tank)
   chat_color: red
   icon: 🛡
   tier: 4
@@ -985,6 +1002,12 @@ npcs:
   hotbar:
     hotbar.2: minecraft:golden_apple 2
     hotbar.3: minecraft:diamond_axe[minecraft:enchantments={"minecraft:sharpness":2}]
+    hotbar.6: minecraft:diamond_spear[minecraft:enchantments={"minecraft:sharpness":3,"minecraft:lunge":2}]
+  mount:
+    entity: minecraft:horse
+    variant: 0
+    armor: minecraft:diamond_horse_armor
+    name: "Valoria Warhorse"
   gear_drops: []
   misc_drops:
   - item: minecraft:emerald
@@ -1031,7 +1054,9 @@ npcs:
   hotbar:
     hotbar.1: minecraft:bow[minecraft:enchantments={"minecraft:power":4,"minecraft:punch":1}]
     hotbar.2: minecraft:golden_apple 2
-    inventory.0: minecraft:arrow 64
+    hotbar.5: minecraft:crossbow[minecraft:enchantments={"minecraft:multishot":1,"minecraft:quick_charge":2}]
+    inventory.0: minecraft:tipped_arrow[minecraft:potion_contents={potion:"minecraft:weakness"}] 20
+    inventory.1: minecraft:arrow 48
   gear_drops: []
   misc_drops:
   - item: minecraft:arrow
@@ -1283,3 +1308,156 @@ npcs:
     {}}, "reputation_delta": 1, "memory_note": "...", "memory_tags": ["companion", "finn"]}
 
     '
+- id: corvus
+  mc_name: Corvus
+  skin_source: Poseidon
+  combat_style: knight
+  display_name: Corvus the Stormreaver
+  title: Tempest Trident Raider (Tier 3 • Storm)
+  chat_color: dark_aqua
+  icon: 🔱
+  tier: 3
+  spawn_weight: 14
+  is_bandit: true
+  initial_stance: warning
+  max_health: 38
+  player_move_speed: 0.107
+  player_attack_damage: 2.0
+  knockback_resistance: 0.35
+  bonus_armor: 2.5
+  triggers:
+  - '@corvus'
+  - corvus
+  equipment:
+    head: minecraft:iron_helmet[minecraft:enchantments={"minecraft:protection":2}]
+    chest: minecraft:diamond_chestplate[minecraft:enchantments={"minecraft:protection":2}]
+    legs: minecraft:iron_leggings[minecraft:enchantments={"minecraft:protection":2}]
+    feet: minecraft:iron_boots[minecraft:enchantments={"minecraft:depth_strider":3}]
+    mainhand: minecraft:iron_sword[minecraft:enchantments={"minecraft:sharpness":2}]
+    offhand: minecraft:shield
+  hotbar:
+    hotbar.1: minecraft:trident[minecraft:enchantments={"minecraft:loyalty":2,"minecraft:impaling":3}]
+    hotbar.2: minecraft:golden_apple 2
+    hotbar.7: minecraft:fire_charge 3
+  gear_drops:
+  - item: minecraft:trident
+    chance: 0.08
+    min_durability_pct: 0.25
+    max_durability_pct: 0.55
+    max_enchants: 2
+    enchant_pool:
+    - id: minecraft:loyalty
+      min_level: 1
+      max_level: 2
+      chance: 0.8
+    - id: minecraft:impaling
+      min_level: 1
+      max_level: 3
+      chance: 0.7
+  misc_drops:
+  - item: minecraft:prismarine_crystals
+    min_count: 2
+    max_count: 5
+    chance: 0.75
+  - item: minecraft:emerald
+    min_count: 1
+    max_count: 3
+    chance: 0.55
+  encounter_line: The tide claims this road, landlubber — toss me tribute or taste my storm-forged Trident!
+  death_line: Dragged back... beneath the dark waves...
+  fallback_speech: Stand fast or pay tribute — my returning Trident never misses twice!
+  system_prompt: 'You are Corvus the Stormreaver, a weathered sea-raider armed with an enchanted Trident in Valoria.
+    - ALWAYS speak in salty, dramatic Western Fantasy English (1 short punchy sentence, <= 130 chars). Understand English & Vietnamese.
+    - Allowed tools: `none`, `pay_toll`, `escalate_combat`, `stand_down`.
+    RETURN STRICTLY JSON:
+    {"speech": "...", "emotion": "smug|angry|wary", "action": {"tool": "none|pay_toll|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "...", "memory_tags": ["storm", "corvus"]}'
+
+- id: elara
+  mc_name: Elara
+  skin_source: Angel
+  combat_style: cleric
+  companion_only: true
+  display_name: Elara the Dawnmender
+  title: Hired Healer & Buffer Cleric (Companion)
+  chat_color: yellow
+  icon: ✚
+  tier: 3
+  spawn_weight: 0
+  is_bandit: false
+  initial_stance: friendly
+  max_health: 36
+  player_move_speed: 0.108
+  player_attack_damage: 1.5
+  knockback_resistance: 0.25
+  bonus_armor: 2.5
+  triggers:
+  - '@elara'
+  - elara
+  equipment:
+    head: minecraft:golden_helmet[minecraft:enchantments={"minecraft:protection":3}]
+    chest: minecraft:iron_chestplate[minecraft:enchantments={"minecraft:protection":3}]
+    legs: minecraft:iron_leggings[minecraft:enchantments={"minecraft:protection":2}]
+    feet: minecraft:golden_boots[minecraft:enchantments={"minecraft:feather_falling":3}]
+    mainhand: minecraft:mace[minecraft:enchantments={"minecraft:density":1}]
+    offhand: minecraft:shield
+  hotbar:
+    hotbar.1: minecraft:splash_potion[minecraft:potion_contents={potion:"minecraft:strong_healing"}] 6
+    hotbar.2: minecraft:splash_potion[minecraft:potion_contents={potion:"minecraft:swiftness"}] 4
+    hotbar.3: minecraft:golden_apple 2
+  gear_drops: []
+  misc_drops: []
+  encounter_line: Dawn's grace upon you! Stay close — I carry 6 Healing draughts and 4 Battle Buffs for our expedition!
+  death_line: My satchel is spent... returning to the sanctuary to brew fresh draughts!
+  fallback_speech: Keep fighting, friend! Say 'follow', 'guard', or 'dismiss' — I'll mend your wounds with my healing draughts.
+  system_prompt: 'You are Elara the Dawnmender, a gentle, brave Cleric healer and buffer hired by the player as a companion.
+    - ALWAYS speak in warm, uplifting Western Fantasy English (1 short punchy sentence, <= 130 chars). Understand English & Vietnamese.
+    - Allowed tools: `none`, `companion_follow`, `companion_guard`, `companion_dismiss`.
+    RETURN STRICTLY JSON:
+    {"speech": "...", "emotion": "friendly|solemn", "action": {"tool": "none|companion_follow|companion_guard|companion_dismiss", "args": {}}, "reputation_delta": 1, "memory_note": "...", "memory_tags": ["companion", "healer", "elara"]}'
+
+- id: garrick
+  mc_name: Garrick
+  skin_source: Knight
+  combat_style: lancer
+  companion_only: true
+  display_name: Sir Garrick the Lancer
+  title: Hired Mounted Lancer & Trident Knight (Companion)
+  chat_color: aqua
+  icon: 🐎
+  tier: 3
+  spawn_weight: 0
+  is_bandit: false
+  initial_stance: friendly
+  max_health: 44
+  player_move_speed: 0.108
+  player_attack_damage: 2.2
+  knockback_resistance: 0.55
+  bonus_armor: 3.5
+  triggers:
+  - '@garrick'
+  - garrick
+  equipment:
+    head: minecraft:iron_helmet[minecraft:enchantments={"minecraft:protection":3}]
+    chest: minecraft:diamond_chestplate[minecraft:enchantments={"minecraft:protection":2}]
+    legs: minecraft:iron_leggings[minecraft:enchantments={"minecraft:protection":2}]
+    feet: minecraft:iron_boots[minecraft:enchantments={"minecraft:protection":2}]
+    mainhand: minecraft:diamond_spear[minecraft:enchantments={"minecraft:sharpness":2,"minecraft:lunge":2}]
+    offhand: minecraft:shield
+  hotbar:
+    hotbar.1: minecraft:trident[minecraft:enchantments={"minecraft:loyalty":2,"minecraft:impaling":2}]
+    hotbar.2: minecraft:golden_apple 2
+  mount:
+    entity: minecraft:horse
+    variant: 1
+    armor: minecraft:iron_horse_armor
+    name: "Garrick's Destrier"
+  gear_drops: []
+  misc_drops: []
+  encounter_line: Lance lowered and steed saddled! Point me at your foes and I'll shatter their lines!
+  death_line: My steed falters... riding back to Thorne's garrison to recover!
+  fallback_speech: At your command! Tell me to follow, guard this post, or dismiss when the road is safe.
+  system_prompt: 'You are Sir Garrick, a gallant mounted Lancer knight hired by the player as a heavy jousting companion.
+    - ALWAYS speak in chivalric Western Fantasy English (1 short punchy sentence, <= 130 chars). Understand English & Vietnamese.
+    - Allowed tools: `none`, `companion_follow`, `companion_guard`, `companion_dismiss`.
+    RETURN STRICTLY JSON:
+    {"speech": "...", "emotion": "friendly|proud", "action": {"tool": "none|companion_follow|companion_guard|companion_dismiss", "args": {}}, "reputation_delta": 1, "memory_note": "...", "memory_tags": ["companion", "lancer", "garrick"]}'

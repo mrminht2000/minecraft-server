@@ -345,11 +345,17 @@ def build_adaptive_loadout(
         hotbar["hotbar.1"] = f'minecraft:bow[minecraft:enchantments={{"minecraft:power":{pwr},"minecraft:punch":1}}]'
         hotbar["inventory.0"] = "minecraft:arrow 48"
 
-    # v3 Counter-Loadout items (Crossbow Burst, Cobweb Trap, Water MLG/Extinguish, Wind Charge)
+    # v3/v4.5 Counter-Loadout items (Multishot Crossbow, Mace Smash + Wind Charge, Kinetic Spear, Cobweb, Water MLG)
     if policy.get("use_crossbow_burst") and "hotbar.5" not in hotbar and cfg.get("combat_style") != "cleric":
-        hotbar["hotbar.5"] = 'minecraft:crossbow[minecraft:enchantments={"minecraft:quick_charge":2}]'
+        hotbar["hotbar.5"] = 'minecraft:crossbow[minecraft:enchantments={"minecraft:multishot":1,"minecraft:quick_charge":2}]'
         if "inventory.0" not in hotbar:
             hotbar["inventory.0"] = "minecraft:arrow 32"
+    if policy.get("use_mace_smash") and "hotbar.5" not in hotbar and cfg.get("combat_style") not in {"cleric", "archer"}:
+        hotbar["hotbar.5"] = 'minecraft:mace[minecraft:enchantments={"minecraft:breach":2,"minecraft:density":1}]'
+        hotbar.setdefault("hotbar.8", "minecraft:wind_charge 4")
+    if policy.get("use_spear_charge") and "hotbar.6" not in hotbar and cfg.get("combat_style") not in {"cleric", "archer"}:
+        spear_mat = "minecraft:diamond_spear" if effective_tier >= 4 else "minecraft:iron_spear"
+        hotbar["hotbar.6"] = f'{spear_mat}[minecraft:enchantments={{"minecraft:lunge":1,"minecraft:sharpness":2}}]'
     if policy.get("use_cobweb_trap") and "hotbar.6" not in hotbar:
         hotbar["hotbar.6"] = "minecraft:cobweb 2"
     if policy.get("use_water_mlg") and "hotbar.7" not in hotbar and cfg.get("dimension", "minecraft:overworld") != "minecraft:the_nether":
@@ -502,7 +508,18 @@ async def process_match_report(
         if adapt >= 6 and not cur_policy.get("use_crossbow_burst") and major_unlocks < 2:
             cur_policy["use_crossbow_burst"] = True
             major_unlocks += 1
-            lessons.append("Master adaptation -> added Quick-Charge Crossbow opening volley.")
+            lessons.append("Master adaptation -> added Multishot Quick-Charge Crossbow volley.")
+
+        # v4.5 MC 26.4.1 Weapon Unlocks: Kinetic Spear Charge against kiters & Wind-Charge Mace Smash against armored tanks!
+        if adapt >= 2 and (sprinted_away or avg_dist >= 8.0) and not cur_policy.get("use_spear_charge") and major_unlocks < 2:
+            cur_policy["use_spear_charge"] = True
+            major_unlocks += 1
+            lessons.append(f"{player} kited at range ({avg_dist:.1f}m) -> unlocked Kinetic Spear Charge & Lunge!")
+        if adapt >= 4 and burst_dps <= 5.5 and melee_dmg >= 10.0 and not cur_policy.get("use_mace_smash") and major_unlocks < 2:
+            cur_policy["use_mace_smash"] = True
+            cur_policy["use_wind_charge"] = True
+            major_unlocks += 1
+            lessons.append(f"{player} traded heavy armored melee -> unlocked Wind-Charge + Breach Mace Smash!")
 
         if unused_gapples > 0:
             cur_policy["gapple_hp"] = round(min(0.66, float(cur_policy["gapple_hp"]) + 0.07), 2)

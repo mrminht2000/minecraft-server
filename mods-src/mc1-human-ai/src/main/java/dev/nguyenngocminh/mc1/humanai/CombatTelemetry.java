@@ -30,6 +30,9 @@ public final class CombatTelemetry {
     public int tacticalRetreatCount;
     public int noLosHitTicks;
     public boolean tacticalDisengage;
+    public int maceSmashHits;
+    public int spearHits;
+    public int shieldBreaks;
 
     public void markStart(long tick) {
         if (startTick < 0) {
@@ -82,7 +85,7 @@ public final class CombatTelemetry {
                         + "\"blocks\":%d,\"avgDist\":%.1f,\"heightDiff\":%.2f,\"unusedGapples\":%d,"
                         + "\"usedFire\":%s,\"sprintedAway\":%s,\"burstDps\":%.2f,\"adapt\":%d,"
                         + "\"dmgByType\":%s,\"vehicleTraps\":%d,\"trapBreaks\":%d,\"retreats\":%d,"
-                        + "\"noLosHits\":%d,\"disengaged\":%s}",
+                        + "\"noLosHits\":%d,\"disengaged\":%s,\"maceSmashes\":%d,\"spearHits\":%d,\"shieldBreaks\":%d}",
                 esc(botName),
                 esc(playerName),
                 botWon ? "true" : "false",
@@ -105,7 +108,10 @@ public final class CombatTelemetry {
                 trapBreakCount,
                 tacticalRetreatCount,
                 noLosHitTicks,
-                tacticalDisengage ? "true" : "false"
+                tacticalDisengage ? "true" : "false",
+                maceSmashHits,
+                spearHits,
+                shieldBreaks
         );
     }
 

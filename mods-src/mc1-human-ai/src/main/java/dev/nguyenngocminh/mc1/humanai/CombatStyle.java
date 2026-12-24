@@ -13,7 +13,8 @@ public enum CombatStyle {
     REAVER(false, false, false, 2, 0.40f, 18, 34, 25.0f),
     VOIDWALKER(false, false, false, 2, 0.42f, 14, 26, 26.0f),
     CLERIC(false, false, true, 2, 0.20f, 22, 36, 22.0f),
-    HEXBLADE(false, false, true, 2, 0.36f, 15, 28, 25.0f);
+    HEXBLADE(false, false, true, 2, 0.36f, 15, 28, 25.0f),
+    LANCER(false, true, false, 2, 0.34f, 18, 32, 24.0f);
 
     public final boolean prefersBow;
     public final boolean usesShield;
@@ -56,6 +57,7 @@ public enum CombatStyle {
             case "voidwalker", "ender", "void" -> VOIDWALKER;
             case "cleric", "healer", "acolyte", "support" -> CLERIC;
             case "hexblade", "witch", "morrigan", "warlock" -> HEXBLADE;
+            case "lancer", "spear", "spearman", "pikeman" -> LANCER;
             default -> SWORDSMAN;
         };
     }

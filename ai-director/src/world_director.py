@@ -423,7 +423,7 @@ class WorldDirector:
                 mc_name = str(cfg.get("mc_name", nid.capitalize()))
                 await self.rcon.command(f"humanai unmerchant {mc_name}")
                 await self.rcon.command(f"player {mc_name} kill")
-            for tag in ("mc1_roaming", "mc1_role", "mc1_guard", "mc1_minion", "mc1_probe", "mc1_bubble"):
+            for tag in ("mc1_roaming", "mc1_role", "mc1_guard", "mc1_minion", "mc1_probe", "mc1_bubble", "mc1_mount"):
                 await self.rcon.command(f"tp @e[tag={tag}] 0 -200 0")
                 await self.rcon.command(f"kill @e[tag={tag}]")
             log.info("Startup cleanup completed (no orphaned NPC entities or Fake Players).")
@@ -447,8 +447,46 @@ class WorldDirector:
                 return nid, cfg
         return None, None
 
+    async def _spawn_npc_mount(
+        self, mc_name: str, mount_cfg: dict[str, Any], x: float, y: float, z: float, dim: str
+    ) -> None:
+        """Spawn a themed, decorated, tamed & saddled mount for an NPC (auto-removed on death/despawn!)."""
+        entity = str(mount_cfg.get("entity", "minecraft:horse"))
+        m_tag = f"mc1_mount_{mc_name.lower()}"
+        m_name = str(mount_cfg.get("name", f"{mc_name}'s Steed"))
+        name_snbt = snbt_text(m_name, "gold", bold=False)
+
+        equip_parts = ['saddle:{id:"minecraft:saddle",count:1}']
+        armor_id = str(mount_cfg.get("armor", "")).strip()
+        if armor_id:
+            equip_parts.append(f'body:{{id:"{armor_id}",count:1}}')
+
+        nbt_parts = [
+            "Tame:1b",
+            "PersistenceRequired:1b",
+            'DeathLootTable:"minecraft:empty"',
+            "drop_chances:{saddle:0.0f,body:0.0f}",
+            f"CustomName:{name_snbt}",
+            f'equipment:{{{",".join(equip_parts)}}}',
+            f'Tags:["mc1_mount","{m_tag}"]',
+        ]
+        if "variant" in mount_cfg:
+            nbt_parts.append(f"Variant:{int(mount_cfg['variant'])}")
+        nbt = "{" + ",".join(nbt_parts) + "}"
+
+        await self.rcon.command(f"tp @e[tag={m_tag}] 0 -200 0")
+        await self.rcon.command(f"kill @e[tag={m_tag}]")
+        await self.rcon.command(f"execute in {dim} run summon {entity} {x:.2f} {y:.2f} {z:.2f} {nbt}")
+        if mount_cfg.get("fire_immune"):
+            await self.rcon.command(f"effect give @e[tag={m_tag},limit=1] minecraft:fire_resistance infinite 0 true")
+        await self.rcon.command(f"humanai mount {mc_name} {m_tag}")
+
     async def _despawn_roaming(self, active: ActiveRoamingNpc) -> None:
         if active.is_fake_player:
+            await self.rcon.command(f"humanai unmount {active.mc_name}")
+            await self.rcon.command(f"tp @e[tag=mc1_mount_{active.mc_name.lower()}] 0 -200 0")
+            await self.rcon.command(f"kill @e[tag=mc1_mount_{active.mc_name.lower()}]")
+            await self.rcon.command(f"humanai clearcamp {active.mc_name}")
             await self.rcon.command(f"humanai detach {active.mc_name}")
             await self.rcon.command(f"player {active.mc_name} kill")
         else:
@@ -1809,6 +1847,10 @@ class WorldDirector:
                 f"☠ NEMESIS APPROACHING: {cfg['display_name']}, {nem_suffix} (Rank {nem_rank})! ⚠ Weakness: {wk_lbl}",
                 "red",
             )
+
+        # Spawn themed, decorated mount if configured (auto-vanishes on death/despawn!)
+        if cfg.get("mount") and dim != "minecraft:the_end":
+            await self._spawn_npc_mount(mc_name, cfg["mount"], ex, ey, ez, dim)
 
         # Build an authentic temporary wilderness camp for Bandits (auto-reverts 100% on death/despawn; never near player builds!)
         if cfg.get("is_bandit", True) and dim == "minecraft:overworld" and ascension_tier == 0 and not squad_id:
@@ -3235,8 +3277,17 @@ class WorldDirector:
                 decision.speech = f"Easy there, {player} — {note}"
                 trade_note = ""
         elif decision.tool == "hire_companion" and npc_id == "thorne":
-            comp_id = str(decision.args.get("companion_id", "sera")).strip().lower()
-            ok, note = await self._hire_companion(player, comp_id)
+            raw_comp = str(decision.args.get("companion_id", "")).strip().lower()
+            if raw_comp not in {"sera", "finn", "elara", "garrick"}:
+                if any(k in low_msg for k in ("elara", "heal", "cleric", "buffer", "buff", "potion", "hoi mau")):
+                    raw_comp = "elara"
+                elif any(k in low_msg for k in ("garrick", "lancer", "spear", "horse", "mount", "trident", "ngua", "thuong")):
+                    raw_comp = "garrick"
+                elif any(k in low_msg for k in ("finn", "archer", "bow", "cung")):
+                    raw_comp = "finn"
+                else:
+                    raw_comp = "sera"
+            ok, note = await self._hire_companion(player, raw_comp)
             trade_note = f" ({note})" if note else ""
             if not ok:
                 decision.speech = f"Hold fast, {player} — {note}"
@@ -3312,7 +3363,7 @@ class WorldDirector:
             await self.start_ascension_trial(player)
 
     async def _hire_companion(self, player: str, companion_id: str) -> tuple[bool, str]:
-        cid = companion_id if companion_id in {"sera", "finn"} else "sera"
+        cid = companion_id if companion_id in {"sera", "finn", "elara", "garrick"} else "sera"
         cfg = self.roaming_cfgs.get(cid)
         if not cfg:
             return False, "No such mercenary is available."

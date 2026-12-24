@@ -120,9 +120,52 @@ public final class HumanAiManager {
     private final Map<String, Long> merchantLastPlayerHitTick = new ConcurrentHashMap<>();
     private final Map<String, Long> merchantLastAssaultEmitTick = new ConcurrentHashMap<>();
     private final Map<String, MerchantWalkState> merchantWalks = new ConcurrentHashMap<>();
+    private final Map<String, UUID> mountBindings = new ConcurrentHashMap<>();
     private final List<TrackedTempBlock> tempBlocks = new CopyOnWriteArrayList<>();
     private final NpcCampManager campManager = new NpcCampManager();
     private long serverTick = 0L;
+
+    public boolean mountBot(MinecraftServer server, String botName, String mountTag) {
+        if (botName == null || mountTag == null) return false;
+        ServerPlayer bot = findOnlinePlayer(server, botName);
+        if (bot == null || bot.isRemoved() || !bot.isAlive()) return false;
+        Entity mount = findEntityByTag(server, mountTag);
+        if (mount == null || mount.isRemoved() || mount.level() != bot.level()) return false;
+        mountBindings.put(bot.getScoreboardName().toLowerCase(Locale.ROOT), mount.getUUID());
+        boolean ok = bot.startRiding(mount, true, true);
+        if (ok) {
+            LOGGER.info("[MC1-HUMAN-AI] MOUNTED {} onto {} (tag={})", bot.getScoreboardName(), mount.getName().getString(), mountTag);
+        }
+        return ok;
+    }
+
+    public void clearMount(MinecraftServer server, String botName) {
+        if (botName == null || botName.isBlank()) return;
+        String key = botName.toLowerCase(Locale.ROOT);
+        UUID mId = mountBindings.remove(key);
+        if (mId != null && server != null) {
+            Entity mount = findEntityByUuid(server, mId);
+            if (mount != null && !mount.isRemoved()) {
+                if (mount.level() instanceof ServerLevel sl) {
+                    sl.sendParticles(ParticleTypes.CLOUD, mount.getX(), mount.getY() + 0.9, mount.getZ(), 14, 0.5, 0.5, 0.5, 0.03);
+                }
+                mount.ejectPassengers();
+                mount.discard();
+            }
+        }
+    }
+
+    private void discardMountInLevel(ServerLevel level, String key) {
+        UUID mId = mountBindings.remove(key);
+        if (mId != null && level != null) {
+            Entity mount = level.getEntity(mId);
+            if (mount != null && !mount.isRemoved()) {
+                level.sendParticles(ParticleTypes.CLOUD, mount.getX(), mount.getY() + 0.9, mount.getZ(), 14, 0.5, 0.5, 0.5, 0.03);
+                mount.ejectPassengers();
+                mount.discard();
+            }
+        }
+    }
 
     public boolean buildCamp(MinecraftServer server, String botName, String campType) {
         ServerPlayer bot = findOnlinePlayer(server, botName);
@@ -679,14 +722,16 @@ public final class HumanAiManager {
             }
             ServerLevel level = bot.level();
 
-            // 0. Anti-Trap: Merchants can NEVER be trapped inside a player's Boat or Minecart!
+            // 0. Anti-Trap: Merchants can NEVER be trapped inside a player's Boat or Minecart (keep own mc1_mount!)
             if (bot.isPassenger()) {
                 Entity veh = bot.getVehicle();
-                bot.stopRiding();
-                if (veh != null && !(veh instanceof LivingEntity)) {
-                    veh.discard();
+                if (veh != null && !veh.entityTags().contains("mc1_mount")) {
+                    bot.stopRiding();
+                    if (!(veh instanceof LivingEntity)) {
+                        veh.discard();
+                    }
+                    bot.push(0.0, 0.35, 0.0);
                 }
-                bot.push(0.0, 0.35, 0.0);
             }
 
             // 1. Self-Defense against hostile Mobs / Creepers (prevents players cheesing Merchants with mobs!)
@@ -916,6 +961,7 @@ public final class HumanAiManager {
         String key = name.toLowerCase(Locale.ROOT);
         HumanAiState removed = active.remove(key);
         campManager.teardownCamp(key);
+        clearMount(server, key);
         ServerPlayer bot = findOnlinePlayer(server, name);
         if (bot instanceof ServerPlayerInterface spi) {
             spi.getActionPack().stopAll();
@@ -979,6 +1025,48 @@ public final class HumanAiManager {
             }
         }
         return false;
+    }
+
+    /** Squad Frontline Swap: returns an injured/retreating squadmate who needs a teammate to peel/intercept! */
+    public ServerPlayer findRetreatingSquadmate(ServerPlayer self, String squadId, double maxRange) {
+        if (squadId == null || squadId.isBlank()) {
+            return null;
+        }
+        for (ServerPlayer candidate : self.level().players()) {
+            if (candidate == self || !candidate.isAlive() || candidate.isRemoved()) continue;
+            HumanAiState st = active.get(candidate.getScoreboardName().toLowerCase(Locale.ROOT));
+            if (st == null || !squadId.equals(st.policy.squadId)) continue;
+            if (self.distanceTo(candidate) > maxRange) continue;
+            float hpRatio = candidate.getHealth() / Math.max(1.0f, candidate.getMaxHealth());
+            if (st.isEatingGapple || st.retreatTicks > 0 || hpRatio < 0.42f) {
+                return candidate;
+            }
+        }
+        return null;
+    }
+
+    /** Live PvP Arena Bot-vs-Bot Duel launcher for realistic 20 TPS combat testing! */
+    public boolean startDuel(MinecraftServer server, String nameA, String nameB) {
+        ServerPlayer botA = findOnlinePlayer(server, nameA);
+        ServerPlayer botB = findOnlinePlayer(server, nameB);
+        if (botA == null || botB == null || botA == botB || botA.level() != botB.level()) {
+            return false;
+        }
+        HumanAiState stA = active.get(botA.getScoreboardName().toLowerCase(Locale.ROOT));
+        HumanAiState stB = active.get(botB.getScoreboardName().toLowerCase(Locale.ROOT));
+        if (stA == null || stB == null) {
+            return false;
+        }
+        stA.duelMode = true;
+        stB.duelMode = true;
+        stA.stance = HumanAiState.Stance.HOSTILE;
+        stB.stance = HumanAiState.Stance.HOSTILE;
+        stA.targetUuid = botB.getUUID();
+        stA.targetName = botB.getScoreboardName();
+        stB.targetUuid = botA.getUUID();
+        stB.targetName = botA.getScoreboardName();
+        LOGGER.info("[MC1-HUMAN-AI] DUEL_START {} VS {}", stA.botName, stB.botName);
+        return true;
     }
 
     private void alertSquadmates(String squadId, ServerPlayer attacker) {
@@ -1177,6 +1265,32 @@ public final class HumanAiManager {
             }
         }
 
+        // Record 26.4.1 PvP skill hits (Mace Smash, Kinetic Spear) dealt by ANY active bot (including Duel Arena!)
+        if (attacker instanceof ServerPlayer botAttacker) {
+            HumanAiState attSt = active.get(botAttacker.getScoreboardName().toLowerCase(Locale.ROOT));
+            if (attSt != null) {
+                String mLow = (msgId == null) ? "" : msgId.toLowerCase(Locale.ROOT);
+                if (mLow.contains("mace")) {
+                    attSt.telemetry.maceSmashHits++;
+                    LOGGER.info("[MC1-HUMAN-AI] PVP_SKILL {} MACE_SMASH dmg={} target={}",
+                            attSt.botName, String.format(Locale.ROOT, "%.1f", damageTaken), victim.getScoreboardName());
+                } else if (mLow.contains("spear") || botAttacker.getMainHandItem().is(net.minecraft.tags.ItemTags.SPEARS)) {
+                    attSt.telemetry.spearHits++;
+                    if (attSt.spearChargeTicks > 0 || mLow.contains("spear")) {
+                        LOGGER.info("[MC1-HUMAN-AI] PVP_SKILL {} SPEAR_STRIKE dmg={} target={}",
+                                attSt.botName, String.format(Locale.ROOT, "%.1f", damageTaken), victim.getScoreboardName());
+                    }
+                }
+                if (attSt.duelMode && victim != botAttacker) {
+                    attSt.telemetry.markStart(serverTick);
+                    attSt.telemetry.botDamageDealt += damageTaken;
+                    attSt.telemetry.botHitsLanded++;
+                    attSt.lastBotHitTick = serverTick;
+                    attSt.unretaliatedDmgAccum = 0.0f;
+                }
+            }
+        }
+
         // Case 1B: Victim is a Custom-Skinned Merchant Fake Player -> track mob threats vs REAL player assaults ONLY!
         String victimKey = victim.getScoreboardName().toLowerCase(Locale.ROOT);
         if (merchantBindings.containsKey(victimKey)) {
@@ -1340,9 +1454,10 @@ public final class HumanAiManager {
             return true;
         }
 
-        // Case A: Managed AI Fake Player died -> auto-revert temporary camp + emit MATCH_REPORT + KILLED
+        // Case A: Managed AI Fake Player died -> auto-revert temporary camp & mount + emit MATCH_REPORT + KILLED
         String key = dying.getScoreboardName().toLowerCase(Locale.ROOT);
         campManager.teardownCamp(key);
+        discardMountInLevel(dying.level(), key);
         HumanAiState state = active.remove(key);
         if (state != null) {
             String killer = "unknown";

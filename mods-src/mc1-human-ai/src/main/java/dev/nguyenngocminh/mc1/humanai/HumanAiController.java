@@ -6,14 +6,18 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
+import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.MaceItem;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -87,6 +91,16 @@ public final class HumanAiController {
         if (state.retreatTicks > 0) state.retreatTicks--;
         if (state.retreatCooldownTicks > 0) state.retreatCooldownTicks--;
         if (state.trapBreakCooldownTicks > 0) state.trapBreakCooldownTicks--;
+        if (state.spearChargeTicks > 0) state.spearChargeTicks--;
+        if (state.spearChargeCooldownTicks > 0) state.spearChargeCooldownTicks--;
+        if (state.maceLeapTicks > 0) state.maceLeapTicks--;
+        if (state.maceCooldownTicks > 0) state.maceCooldownTicks--;
+        if (state.shieldDisabledTargetTicks > 0) state.shieldDisabledTargetTicks--;
+        if (state.tridentChargeTicks > 0) state.tridentChargeTicks--;
+        if (state.tridentCooldownTicks > 0) state.tridentCooldownTicks--;
+        if (state.fireChargeCooldownTicks > 0) state.fireChargeCooldownTicks--;
+        if (state.companionHealCooldownTicks > 0) state.companionHealCooldownTicks--;
+        if (state.companionBuffCooldownTicks > 0) state.companionBuffCooldownTicks--;
         if (state.emoteTicks > 0) {
             state.emoteTicks--;
             if (state.emoteTicks == 0) {
@@ -98,20 +112,21 @@ public final class HumanAiController {
         if (state.wTapTicks > 0) state.wTapTicks--;
         if (state.crouchEmoteTicks > 0) state.crouchEmoteTicks--;
 
-        // Anti-Trap #1: Instant Boat / Minecart escape (players can NEVER trap NPCs in vehicles!)
+        // Anti-Trap #1: Instant Boat / Minecart escape (NEVER dismount own themed `mc1_mount` steed!)
         if (bot.isPassenger()) {
             Entity veh = bot.getVehicle();
-            bot.stopRiding();
-            state.telemetry.vehicleTrapCount++;
-            if (veh != null && !(veh instanceof LivingEntity)) {
-                if ((serverTick - state.lastVehicleEscapeTick) < 200L) {
-                    // Re-trapped within 10s -> shatter the trapping boat/minecart!
-                    veh.discard();
+            if (veh != null && !veh.entityTags().contains("mc1_mount")) {
+                bot.stopRiding();
+                state.telemetry.vehicleTrapCount++;
+                if (!(veh instanceof LivingEntity)) {
+                    if ((serverTick - state.lastVehicleEscapeTick) < 200L) {
+                        veh.discard();
+                    }
                 }
+                state.lastVehicleEscapeTick = serverTick;
+                bot.push(0.0, 0.40, 0.0);
+                bot.level().sendParticles(ParticleTypes.CLOUD, bot.getX(), bot.getY() + 0.5, bot.getZ(), 8, 0.3, 0.2, 0.3, 0.03);
             }
-            state.lastVehicleEscapeTick = serverTick;
-            bot.push(0.0, 0.40, 0.0);
-            bot.level().sendParticles(ParticleTypes.CLOUD, bot.getX(), bot.getY() + 0.5, bot.getZ(), 8, 0.3, 0.2, 0.3, 0.03);
         }
 
         // Anti-Trap #2: Break strictly natural trap blocks (dirt, cobble, stone, sand, gravel, powder snow, cobweb, leaves)
@@ -230,6 +245,13 @@ public final class HumanAiController {
             int appleSlot = findHotbarItem(bot, Items.GOLDEN_APPLE);
             if (appleSlot >= 0) {
                 startEatConsumable(bot, pack, state, appleSlot, false);
+                return;
+            }
+        }
+
+        // Priority 0B: Companion Healer/Buffer (e.g. Elara the Dawnmender) throws finite Splash Healing & Buff Potions at Owner!
+        if (state.style.isCleric && owner != null && owner.isAlive() && bot.level() == owner.level()) {
+            if (tickCompanionClericSupport(bot, pack, state, owner, manager)) {
                 return;
             }
         }
@@ -500,6 +522,11 @@ public final class HumanAiController {
         double dz = steer.z - bot.getZ();
         float yaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0);
         smoothLookYawPitch(bot, pack, state, yaw, 0.0f, 18.0f);
+
+        if (bot.isPassenger() && bot.getVehicle() instanceof LivingEntity mount && mount.entityTags().contains("mc1_mount")) {
+            steerMountToward(bot, mount, steer, sprint);
+            return;
+        }
 
         if (state.doorCooldownTicks == 0) {
             if (HumanPathfinder.tryOpenDoorOrGate(level, bot, state.currentYaw)) {
@@ -809,6 +836,158 @@ public final class HumanAiController {
             }
         }
 
+        // --- Priority D0 (v3.6): Active Mace Aerial Smash Descent! ---
+        int maceSlot = findHotbarItem(bot, Items.MACE);
+        if (state.maceLeapTicks > 0 && maceSlot >= 0) {
+            bot.getInventory().setSelectedSlot(maceSlot);
+            Vec3 aimPoint = new Vec3(target.getX(), target.getY() + target.getBbHeight() * 0.65, target.getZ());
+            smoothLookAt(bot, pack, state, aimPoint, 36.0f);
+            pack.setForward(1.0f);
+            pack.setStrafing(0.0f);
+            pack.setSprinting(true);
+            Vec3 toT = target.position().subtract(bot.position());
+            double hDist = Math.max(0.01, Math.hypot(toT.x, toT.z));
+            Vec3 curVel = bot.getDeltaMovement();
+            if (!bot.onGround() && hDist > 1.2) {
+                bot.setDeltaMovement(
+                        curVel.x * 0.78 + (toT.x / hDist) * 0.14,
+                        curVel.y,
+                        curVel.z * 0.78 + (toT.z / hDist) * 0.14
+                );
+            }
+            if ((MaceItem.canSmashAttack(bot) || bot.fallDistance > 1.5f)
+                    && dist <= 4.6
+                    && bot.hasLineOfSight(target)
+                    && bot.getDeltaMovement().y < -0.05) {
+                bot.attack(target);
+                bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+                bot.resetAttackStrengthTicker();
+                bot.resetLastActionTime();
+                state.maceLeapTicks = 0;
+                bot.level().sendParticles(ParticleTypes.GUST_EMITTER_SMALL, target.getX(), target.getY() + 0.5, target.getZ(), 2, 0.3, 0.2, 0.3, 0.05);
+                return;
+            }
+            if (bot.onGround() && state.maceLeapTicks < 22) {
+                state.maceLeapTicks = 0;
+            } else {
+                return;
+            }
+        }
+
+        // --- Priority D0b (v3.6): Launch Telegraphed Wind-Charge + Mace Smash Combo! ---
+        if (maceSlot >= 0
+                && state.maceCooldownTicks == 0
+                && bot.onGround()
+                && !bot.isUsingItem()
+                && dist >= 2.8 && dist <= 7.8
+                && bot.hasLineOfSight(target)) {
+            int windSlotM = findHotbarItem(bot, Items.WIND_CHARGE);
+            if (windSlotM >= 0 && hasOpenHeadroom(bot.level(), bot.blockPosition(), 5)) {
+                ItemStack wStack = bot.getInventory().getItem(windSlotM);
+                if (!wStack.isEmpty() && !bot.getCooldowns().isOnCooldown(wStack)) {
+                    bot.level().sendParticles(ParticleTypes.GUST, bot.getX(), bot.getY() + 0.3, bot.getZ(), 5, 0.4, 0.2, 0.4, 0.05);
+                    target.sendSystemMessage(
+                            net.minecraft.network.chat.Component.literal("✦ " + state.botName + " leaps skyward with a Mace!")
+                                    .withStyle(net.minecraft.ChatFormatting.GOLD),
+                            true
+                    );
+                    Vec3 toT = target.position().subtract(bot.position());
+                    double hNorm = Math.max(0.01, Math.hypot(toT.x, toT.z));
+                    state.currentYaw = (float) (Math.toDegrees(Math.atan2(toT.z, toT.x)) - 90.0);
+                    state.currentPitch = 86.0f;
+                    pack.look(state.currentYaw, state.currentPitch);
+                    bot.setYRot(state.currentYaw);
+                    bot.setXRot(state.currentPitch);
+                    bot.getInventory().setSelectedSlot(windSlotM);
+                    bot.gameMode.useItem(bot, bot.level(), bot.getMainHandItem(), InteractionHand.MAIN_HAND);
+                    bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+                    bot.setDeltaMovement((toT.x / hNorm) * 0.38, 0.92, (toT.z / hNorm) * 0.38);
+                    bot.getInventory().setSelectedSlot(maceSlot);
+                    state.maceLeapTicks = 28;
+                    state.maceCooldownTicks = 170; // 8.5s cooldown
+                    return;
+                }
+            }
+        }
+
+        // --- Priority D0c (v3.6): MC 26.4.1 Kinetic Spear Charge! ---
+        int spearSlot = findHotbarSpear(bot);
+        if (state.spearChargeTicks > 0 && spearSlot >= 0) {
+            bot.getInventory().setSelectedSlot(spearSlot);
+            Vec3 aimPoint = new Vec3(target.getX(), target.getY() + target.getBbHeight() * 0.68, target.getZ());
+            smoothLookAt(bot, pack, state, aimPoint, 28.0f);
+            pack.setForward(1.0f);
+            pack.setStrafing(0.0f);
+            pack.setSprinting(true);
+            tryObstacleJump(bot, pack, state, state.currentYaw);
+            if (!bot.isUsingItem()) {
+                bot.gameMode.useItem(bot, bot.level(), bot.getMainHandItem(), InteractionHand.MAIN_HAND);
+            }
+            if (dist <= 2.2 || state.spearChargeTicks <= 1) {
+                if (bot.isUsingItem()) {
+                    bot.stopUsingItem();
+                }
+                state.spearChargeTicks = 0;
+            }
+            return;
+        }
+        if (spearSlot >= 0
+                && state.spearChargeCooldownTicks == 0
+                && !bot.isUsingItem()
+                && dist >= 4.8 && dist <= 12.5
+                && bot.hasLineOfSight(target)
+                && !isHazardAhead(bot, state.currentYaw)) {
+            bot.getInventory().setSelectedSlot(spearSlot);
+            Vec3 aimPoint = new Vec3(target.getX(), target.getY() + target.getBbHeight() * 0.68, target.getZ());
+            smoothLookAt(bot, pack, state, aimPoint, 30.0f);
+            bot.gameMode.useItem(bot, bot.level(), bot.getMainHandItem(), InteractionHand.MAIN_HAND);
+            state.spearChargeTicks = 24; // 1.2s full kinetic Spear Charge!
+            state.spearChargeCooldownTicks = 115; // 5.75s cooldown
+            target.sendSystemMessage(
+                    net.minecraft.network.chat.Component.literal("✦ " + state.botName + " lowers their Spear to charge!")
+                            .withStyle(net.minecraft.ChatFormatting.YELLOW),
+                    true
+            );
+            return;
+        }
+
+        // --- Priority D0d (v3.6): Enchanted Trident (Loyalty Throw & Rain/Water Riptide Dash!) ---
+        int tridentSlot = findHotbarItem(bot, Items.TRIDENT);
+        if (tridentSlot >= 0
+                && (state.tridentChargeTicks > 0 || (state.tridentCooldownTicks == 0 && !bot.isUsingItem() && dist >= 5.5 && dist <= 20.0 && bot.hasLineOfSight(target)))) {
+            bot.getInventory().setSelectedSlot(tridentSlot);
+            Vec3 leadAim = target.getEyePosition().add(targetVel.scale(Math.min(7.0, dist * 0.32))).add(0, Math.min(2.2, dist * 0.08), 0);
+            smoothLookAt(bot, pack, state, leadAim, 32.0f);
+            pack.setForward(dist > 12.0 ? 0.85f : 0.25f);
+            pack.setStrafing(state.strafeDir * 0.70f);
+            pack.setSprinting(false);
+            if (state.tridentChargeTicks == 0) {
+                bot.gameMode.useItem(bot, bot.level(), bot.getMainHandItem(), InteractionHand.MAIN_HAND);
+                state.tridentChargeTicks = 1;
+            } else {
+                state.tridentChargeTicks++;
+                if (state.tridentChargeTicks >= 13) {
+                    bot.releaseUsingItem();
+                    bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+                    state.tridentChargeTicks = 0;
+                    state.tridentCooldownTicks = 115; // 5.75s cooldown
+                }
+            }
+            return;
+        }
+
+        // --- Priority D0e (v3.6): Finite Fire Charge Blast (pressures shields & flushes campers!) ---
+        if (state.fireChargeCooldownTicks == 0
+                && !bot.isUsingItem()
+                && dist >= 5.0 && dist <= 18.0
+                && bot.hasLineOfSight(target)
+                && ThreadLocalRandom.current().nextInt(16) == 0) {
+            int fcSlot = findHotbarItem(bot, Items.FIRE_CHARGE);
+            if (fcSlot >= 0 && tryLaunchFireCharge(bot, pack, state, target, fcSlot)) {
+                return;
+            }
+        }
+
         // --- Priority D: Predictive Ender Pearl Gap-Close / Anti-Pillar ---
         if (state.policy.useEnderPearl
                 && state.pearlCooldownTicks == 0
@@ -861,19 +1040,40 @@ public final class HumanAiController {
             return;
         }
 
-        // --- Priority D5 (v3): Quick-Charge Crossbow Opening Volley ---
-        if (state.policy.useCrossbowBurst
-                && state.crossbowCooldownTicks == 0
-                && !bot.isUsingItem()
-                && dist >= 6.5 && dist <= 20.0
-                && bot.hasLineOfSight(target)
-                && hasArrowInInventory(bot)) {
-            int xbowSlot = findHotbarItem(bot, Items.CROSSBOW);
-            if (xbowSlot >= 0) {
-                smoothLookAt(bot, pack, state, target.getEyePosition(), state.style.combatTurnSpeedDeg);
-                bot.getInventory().setSelectedSlot(xbowSlot);
-                bot.gameMode.useItem(bot, bot.level(), bot.getMainHandItem(), InteractionHand.MAIN_HAND);
-                state.crossbowCooldownTicks = 160;
+        // --- Priority D5 (v3.6): Proper Multishot / Quick-Charge Crossbow Loading & Firing ---
+        int xbowSlot = findHotbarItem(bot, Items.CROSSBOW);
+        if ((state.policy.useCrossbowBurst || state.crossbowChargeTicks > 0)
+                && xbowSlot >= 0
+                && hasArrowInInventory(bot)
+                && (state.crossbowChargeTicks > 0 || (state.crossbowCooldownTicks == 0 && dist >= 5.5 && dist <= 22.0 && bot.hasLineOfSight(target)))) {
+            bot.getInventory().setSelectedSlot(xbowSlot);
+            ItemStack xbow = bot.getMainHandItem();
+            Vec3 leadAim = target.getEyePosition().add(targetVel.scale(Math.min(8.0, dist * 0.35)));
+            smoothLookAt(bot, pack, state, leadAim, state.style.combatTurnSpeedDeg);
+            pack.setForward(dist > 14.0 ? 0.65f : (dist < 7.0 ? -0.55f : 0.0f));
+            pack.setStrafing(state.strafeDir * 0.75f);
+            pack.setSprinting(false);
+            if (CrossbowItem.isCharged(xbow)) {
+                bot.gameMode.useItem(bot, bot.level(), xbow, InteractionHand.MAIN_HAND);
+                bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+                state.crossbowChargeTicks = 0;
+                state.crossbowCooldownTicks = 110;
+                return;
+            } else {
+                if (state.crossbowChargeTicks == 0) {
+                    bot.gameMode.useItem(bot, bot.level(), xbow, InteractionHand.MAIN_HAND);
+                    state.crossbowChargeTicks = 1;
+                } else {
+                    state.crossbowChargeTicks++;
+                    if (state.crossbowChargeTicks >= 18) {
+                        bot.releaseUsingItem();
+                        if (state.crossbowChargeTicks >= 24) {
+                            bot.stopUsingItem();
+                            state.crossbowChargeTicks = 0;
+                            state.crossbowCooldownTicks = 80;
+                        }
+                    }
+                }
                 return;
             }
         }
@@ -897,9 +1097,10 @@ public final class HumanAiController {
             state.bowDrawTicks = 0;
         }
 
-        // --- Priority F: Human Melee PvP (Sprint + Circle-Strafe + Squad Flank + Jump-Crits + Axe Shield-Break + W-Tap) ---
-        boolean shouldFlank = state.policy.flankAggression >= 0.50f && manager.hasAliveSquadmate(bot, state.policy.squadId);
-        tickMeleeCombat(bot, pack, state, manager, target, dist, shouldFlank);
+        // --- Priority F: Human Melee PvP (Spear Reach-Jab + Shield-Bait + Hit-Selecting + Squad Frontline Swap) ---
+        boolean allyNeedsPeel = manager.findRetreatingSquadmate(bot, state.policy.squadId, 18.0) != null;
+        boolean shouldFlank = !allyNeedsPeel && state.policy.flankAggression >= 0.50f && manager.hasAliveSquadmate(bot, state.policy.squadId);
+        tickMeleeCombat(bot, pack, state, manager, target, dist, shouldFlank, allyNeedsPeel);
     }
 
     private static boolean tryUseWindCharge(
@@ -1200,15 +1401,22 @@ public final class HumanAiController {
             HumanAiManager manager,
             ServerPlayer target,
             double dist,
-            boolean shouldFlank
+            boolean shouldFlank,
+            boolean allyNeedsPeel
     ) {
-        // Real PvP Axe Shield-Break counter!
         int axeSlot = (state.policy.axeShieldBreak && target.isBlocking() && dist <= 4.6)
                 ? findHotbarAxe(bot)
                 : -1;
+        int spearSlot = findHotbarSpear(bot);
+        boolean useSpearJab = (axeSlot < 0 && spearSlot >= 0 && (state.style == CombatStyle.LANCER || (dist >= 3.25 && dist <= 4.45)));
+
         if (axeSlot >= 0) {
             if (bot.getInventory().getSelectedSlot() != axeSlot) {
                 bot.getInventory().setSelectedSlot(axeSlot);
+            }
+        } else if (useSpearJab) {
+            if (bot.getInventory().getSelectedSlot() != spearSlot) {
+                bot.getInventory().setSelectedSlot(spearSlot);
             }
         } else {
             selectPrimarySlot(bot, false);
@@ -1223,18 +1431,24 @@ public final class HumanAiController {
         Vec3 aimPoint = new Vec3(target.getX(), target.getY() + target.getBbHeight() * 0.72, target.getZ());
         smoothLookAt(bot, pack, state, aimPoint, state.style.combatTurnSpeedDeg);
 
+        // Mounted PvP Steering: if riding own themed warhorse/steed, steer the mount cleanly toward/around target!
+        if (bot.isPassenger() && bot.getVehicle() instanceof LivingEntity mount && mount.entityTags().contains("mc1_mount")) {
+            steerMountToward(bot, mount, target.position(), dist > 3.2);
+        }
+
+        float cdNow = bot.getAttackStrengthScale(0.5f);
+        double effectiveReach = useSpearJab ? 4.35 : MELEE_REACH;
+
         if (state.wTapTicks > 0) {
             pack.setSprinting(false);
             pack.setForward(0.0f);
             pack.setStrafing(state.strafeDir * 0.75f);
-        } else if (dist > 4.2) {
+        } else if (dist > (useSpearJab ? 4.55 : 4.2)) {
             if (!bot.hasLineOfSight(target) || isHazardAhead(bot, state.currentYaw) || state.stuckTicks >= 12) {
-                // Obstacles/walls/cliffs between bot & target -> engage full 3D A* pathfinding + Climb/Blink/Shadowstep!
                 moveTowardPoint(bot, pack, state, manager, target.position(), true);
             } else {
                 pack.setForward(1.0f);
-                // Higher adaptation & Squad flanking add wider weave to circle behind enemy!
-                float weave = shouldFlank ? 0.78f : (state.policy.adaptationLevel >= 2 ? 0.45f : 0.30f);
+                float weave = allyNeedsPeel ? 0.15f : (shouldFlank ? 0.78f : (state.policy.adaptationLevel >= 2 ? 0.45f : 0.30f));
                 pack.setStrafing(state.strafeDir * weave);
                 pack.setSprinting(true);
                 tryObstacleJump(bot, pack, state, state.currentYaw);
@@ -1242,22 +1456,25 @@ public final class HumanAiController {
                     triggerJump(pack, state, 14);
                 }
             }
-        } else if (dist >= 2.0) {
-            pack.setForward(0.75f);
+        } else if (dist >= (useSpearJab ? 2.8 : 2.0)) {
+            boolean hitSelectBack = !allyNeedsPeel && state.shieldDisabledTargetTicks == 0 && cdNow < 0.80f && dist < 3.45;
+            pack.setForward(hitSelectBack ? -0.25f : (useSpearJab && dist < 3.4 ? -0.15f : 0.80f));
             pack.setStrafing(state.strafeDir * 0.95f);
-            pack.setSprinting(true);
+            pack.setSprinting(!hitSelectBack);
             tryObstacleJump(bot, pack, state, state.currentYaw);
 
-            float cd = bot.getAttackStrengthScale(0.5f);
+            float critChance = (state.shieldDisabledTargetTicks > 0 || allyNeedsPeel)
+                    ? Math.min(0.85f, state.policy.critJumpChance + 0.30f)
+                    : state.policy.critJumpChance;
             if (bot.onGround()
                     && state.jumpCooldownTicks == 0
-                    && cd >= 0.72f
-                    && dist <= 4.0
-                    && ThreadLocalRandom.current().nextFloat() < state.policy.critJumpChance) {
+                    && cdNow >= 0.72f
+                    && dist <= effectiveReach + 0.4
+                    && ThreadLocalRandom.current().nextFloat() < critChance) {
                 triggerJump(pack, state, 15);
             }
         } else {
-            pack.setForward(-0.35f);
+            pack.setForward(-0.40f);
             pack.setStrafing(state.strafeDir * 1.0f);
             pack.setSprinting(false);
         }
@@ -1277,18 +1494,23 @@ public final class HumanAiController {
             }
         }
 
-        if (dist <= MELEE_REACH && bot.hasLineOfSight(target)) {
+        if (dist <= effectiveReach && bot.hasLineOfSight(target)) {
             float cd = bot.getAttackStrengthScale(0.5f);
             boolean fallingCrit = !bot.onGround() && bot.getDeltaMovement().y < -0.04;
             boolean risingForCrit = !bot.onGround() && bot.getDeltaMovement().y > 0.08 && dist < 3.0;
-            // For Axe Shield-Break, swing immediately as soon as cooldown >= 0.75!
             float minCd = (axeSlot >= 0) ? 0.75f : 0.92f;
             if (cd >= minCd && (axeSlot >= 0 || fallingCrit || !risingForCrit)) {
+                boolean breakingShield = (axeSlot >= 0 && target.isBlocking());
                 bot.attack(target);
                 bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
                 bot.resetAttackStrengthTicker();
                 bot.resetLastActionTime();
                 state.wTapTicks = 2;
+                if (breakingShield) {
+                    state.shieldDisabledTargetTicks = 75;
+                    state.telemetry.shieldBreaks++;
+                    selectPrimarySlot(bot, false);
+                }
             }
         }
     }
@@ -1591,11 +1813,127 @@ public final class HumanAiController {
         return -1;
     }
 
+    private static void steerMountToward(ServerPlayer rider, LivingEntity mount, Vec3 dest, boolean gallop) {
+        double dx = dest.x - mount.getX();
+        double dz = dest.z - mount.getZ();
+        double hDist = Math.hypot(dx, dz);
+        if (hDist < 0.8) {
+            return;
+        }
+        float yaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0);
+        mount.setYRot(yaw);
+        mount.setYHeadRot(yaw);
+        double speed = gallop ? 0.34 : 0.16;
+        double vy = mount.getDeltaMovement().y;
+        if (mount.onGround() && mount.horizontalCollision) {
+            vy = 0.56;
+        } else if (mount.isInWater()) {
+            vy = 0.25;
+        }
+        mount.setDeltaMovement((dx / hDist) * speed, vy, (dz / hDist) * speed);
+    }
+
+    private static boolean tryLaunchFireCharge(
+            ServerPlayer bot,
+            EntityPlayerActionPack pack,
+            HumanAiState state,
+            ServerPlayer target,
+            int fcSlot
+    ) {
+        ItemStack stack = bot.getInventory().getItem(fcSlot);
+        if (stack.isEmpty() || !stack.is(Items.FIRE_CHARGE)) {
+            return false;
+        }
+        Vec3 eyes = bot.getEyePosition();
+        Vec3 aim = target.position().add(0, target.getBbHeight() * 0.55, 0);
+        smoothLookAt(bot, pack, state, aim, 32.0f);
+        Vec3 dir = aim.subtract(eyes).normalize();
+        ServerLevel level = bot.level();
+        SmallFireball fb = new SmallFireball(level, bot, dir);
+        fb.setPos(eyes.x + dir.x * 0.8, eyes.y - 0.1, eyes.z + dir.z * 0.8);
+        level.addFreshEntity(fb);
+        level.sendParticles(ParticleTypes.FLAME, fb.getX(), fb.getY(), fb.getZ(), 8, 0.2, 0.2, 0.2, 0.04);
+        bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+        stack.shrink(1); // Finite ammunition!
+        state.fireChargeCooldownTicks = 130; // 6.5s cooldown
+        return true;
+    }
+
+    private static boolean tickCompanionClericSupport(
+            ServerPlayer bot,
+            EntityPlayerActionPack pack,
+            HumanAiState state,
+            ServerPlayer owner,
+            HumanAiManager manager
+    ) {
+        double distOwner = bot.distanceTo(owner);
+        if (distOwner > 14.0 || !bot.hasLineOfSight(owner)) {
+            return false;
+        }
+        float ownerHp = owner.getHealth() / Math.max(1.0f, owner.getMaxHealth());
+        // 1. Finite Splash Healing Potion (hotbar.1) when owner drops below 62% HP
+        if (ownerHp < 0.62f && state.companionHealCooldownTicks == 0) {
+            int healSlot = findHotbarSplashPotion(bot, 1);
+            if (healSlot >= 0) {
+                smoothLookAt(bot, pack, state, owner.position().add(0, 0.35, 0), 30.0f);
+                bot.getInventory().setSelectedSlot(healSlot);
+                bot.gameMode.useItem(bot, bot.level(), bot.getMainHandItem(), InteractionHand.MAIN_HAND);
+                bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+                state.companionHealCooldownTicks = 240; // 12s balanced cooldown
+                owner.sendSystemMessage(
+                        net.minecraft.network.chat.Component.literal("✦ " + state.botName + " tossed a Healing Draught at you!")
+                                .withStyle(net.minecraft.ChatFormatting.GREEN),
+                        true
+                );
+                return true;
+            }
+        }
+        // 2. Finite Splash Buff Potion (hotbar.2: Swiftness/Regeneration) when fighting nearby threats
+        if (distOwner <= 9.0 && state.companionBuffCooldownTicks == 0) {
+            LivingEntity threat = resolveCompanionThreat(bot, state, owner, manager);
+            if (threat != null) {
+                int buffSlot = findHotbarSplashPotion(bot, 2);
+                if (buffSlot >= 0) {
+                    smoothLookAt(bot, pack, state, owner.position().add(0, 0.35, 0), 30.0f);
+                    bot.getInventory().setSelectedSlot(buffSlot);
+                    bot.gameMode.useItem(bot, bot.level(), bot.getMainHandItem(), InteractionHand.MAIN_HAND);
+                    bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+                    state.companionBuffCooldownTicks = 500; // 25s balanced cooldown
+                    owner.sendSystemMessage(
+                            net.minecraft.network.chat.Component.literal("✦ " + state.botName + " blessed you with a Battle Buff!")
+                                    .withStyle(net.minecraft.ChatFormatting.AQUA),
+                            true
+                    );
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasOpenHeadroom(ServerLevel level, BlockPos base, int blocksUp) {
+        for (int dy = 2; dy <= blocksUp; dy++) {
+            if (blocksMovement(level, base.above(dy))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static int findHotbarSpear(ServerPlayer bot) {
+        for (int i = 0; i < 9; i++) {
+            ItemStack st = bot.getInventory().getItem(i);
+            if (!st.isEmpty() && st.is(ItemTags.SPEARS)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
     private static int findHotbarAxe(ServerPlayer bot) {
         for (int i = 0; i < 9; i++) {
             ItemStack st = bot.getInventory().getItem(i);
-            if (!st.isEmpty() && (st.is(Items.NETHERITE_AXE) || st.is(Items.DIAMOND_AXE)
-                    || st.is(Items.IRON_AXE) || st.is(Items.GOLDEN_AXE) || st.is(Items.STONE_AXE))) {
+            if (!st.isEmpty() && st.is(ItemTags.AXES)) {
                 return i;
             }
         }
@@ -1616,13 +1954,19 @@ public final class HumanAiController {
         ServerLevel level = bot.level();
         if (state.targetUuid != null) {
             for (ServerPlayer p : level.players()) {
-                if (p.getUUID().equals(state.targetUuid) && isValidCombatTarget(bot, p, manager)) {
+                boolean valid = state.duelMode
+                        ? (p != bot && p.isAlive() && !p.isRemoved() && !p.isCreative() && !p.isSpectator() && p.level() == level)
+                        : isValidCombatTarget(bot, p, manager);
+                if (p.getUUID().equals(state.targetUuid) && valid) {
                     if (bot.distanceTo(p) <= MAX_AGGRO_RANGE) {
                         state.targetName = p.getScoreboardName();
                         return p;
                     }
                 }
             }
+        }
+        if (state.duelMode) {
+            return null;
         }
         ServerPlayer nearest = findNearestRealPlayer(bot, MAX_AGGRO_RANGE, manager);
         if (nearest != null) {
