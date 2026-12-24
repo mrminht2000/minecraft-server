@@ -815,13 +815,18 @@ public final class HumanAiController {
             }
         }
 
-        // --- Priority C: Active Shield Blocking ---
-        if (state.shieldTicks > 0) {
+        // --- Priority C: Active Shield Blocking (yields to ready Trident/Fire-Charge counter-fire!) ---
+        if (state.shieldTicks > 0 && state.tridentChargeTicks == 0) {
             tickShieldBlock(bot, pack, state, target, dist);
             return;
         }
+        boolean hasReadyRangedCounter = dist >= 5.0 && dist <= 19.0 && bot.hasLineOfSight(target)
+                && ((state.tridentCooldownTicks == 0 && findHotbarItem(bot, Items.TRIDENT) >= 0)
+                || (state.fireChargeCooldownTicks == 0 && findHotbarItem(bot, Items.FIRE_CHARGE) >= 0));
         if ((state.style.usesShield || state.policy.adaptationLevel >= 2)
                 && state.shieldCooldownTicks == 0
+                && state.tridentChargeTicks == 0
+                && !hasReadyRangedCounter
                 && bot.getOffhandItem().is(Items.SHIELD)
                 && !bot.isUsingItem()) {
             boolean targetDrawingBow = target.isUsingItem()
@@ -967,14 +972,14 @@ public final class HumanAiController {
                 state.tridentChargeTicks = 1;
             } else {
                 state.tridentChargeTicks++;
-                if (state.tridentChargeTicks >= 13) {
+                if (state.tridentChargeTicks >= 11) {
                     bot.setYRot(state.currentYaw);
                     bot.setXRot(state.currentPitch);
                     bot.releaseUsingItem();
                     bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
                     HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] PVP_SKILL {} TRIDENT_THROW target={}", state.botName, target.getScoreboardName());
                     state.tridentChargeTicks = 0;
-                    state.tridentCooldownTicks = 115; // 5.75s cooldown
+                    state.tridentCooldownTicks = 105; // 5.25s cooldown
                 }
             }
             return;
@@ -983,9 +988,9 @@ public final class HumanAiController {
         // --- Priority D0e (v3.6): Finite Fire Charge Blast (pressures shields & flushes campers!) ---
         if (state.fireChargeCooldownTicks == 0
                 && !bot.isUsingItem()
-                && dist >= 4.5 && dist <= 18.0
+                && dist >= 4.0 && dist <= 18.0
                 && bot.hasLineOfSight(target)
-                && ThreadLocalRandom.current().nextInt(6) == 0) {
+                && ThreadLocalRandom.current().nextInt(3) == 0) {
             int fcSlot = findHotbarItem(bot, Items.FIRE_CHARGE);
             if (fcSlot >= 0 && tryLaunchFireCharge(bot, pack, state, target, fcSlot)) {
                 HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] PVP_SKILL {} FIRE_CHARGE target={}", state.botName, target.getScoreboardName());
