@@ -16,6 +16,7 @@
 | **[04. NPC Catalog, Spawn & Economy](./npc-catalog-and-economy.md)** | Đặc tả đủ 35 NPC (gồm 5 NPC theo Biome: Ocean, Desert, Tundra, Jungle, Swamp), cơ chế Spawn độc lập từng NPC chống Nemesis nuốt sóng, Loot Guard `FULL/BASIC_ONLY/NONE`, Nemesis, Trials & Mythic Trade |
 | **[05. Deployment, Testing & Maintenance](./deployment-and-reproduction.md)** | Hướng dẫn dựng lại từ con số 0 (Docker Compose, biến môi trường, build Java mod), Live Bot-vs-Bot PvP Arena Test, vận hành CodeGraph |
 | **[06. Game QA Test Plan (28 Cases)](./qa-test-plan.md)** | Kế hoạch & kịch bản Game QA đầy đủ cho toàn bộ 36 NPC (PvP Anti-Cheese, Nemesis, Grudge, Biome Spawn, God, Guild Builder, Kinh tế & MSPT) |
+| **[07. Live Game QA Execution Report](./qa-test-report.md)** | Kết quả kiểm thử thực tế 100% PASS trên server live (kèm bằng chứng log, MSPT & các lỗi đã vá) |
 
 ---
 
