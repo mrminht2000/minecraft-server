@@ -1037,6 +1037,16 @@ class WorldDirector:
             return
 
         if ev.kind == "chat":
+            stripped_low = ev.text.strip().lower()
+            if (
+                self.guardrails.active_sky_vote is not None
+                and stripped_low in {"không", "phản đối", "no"}
+                and self.guardrails.register_sky_objection(ev.player)
+            ):
+                asyncio.create_task(
+                    self.rcon.action_bar(ev.player, "✦ Objection recorded for the sky ritual.", "yellow")
+                )
+                return
             p_key = ev.player.lower()
             pending = self._player_chat_pending.get(p_key, 0)
             if pending >= 2:
@@ -1732,8 +1742,6 @@ class WorldDirector:
                     ("Heal", f"god:heal:{p.lower()}", None),
                     ("Supplies", f"god:item:{p.lower()}", None),
                     ("Buff", f"god:buff:{p.lower()}", None),
-                    ("Dawn", "god:time", 2),
-                    ("Weather", "god:weather", 2),
                     ("Locate", f"god:locate:{p.lower()}", None),
                 ):
                     ok, wait = await self.memory.check_cooldown(key, daily_limit=dlim)
@@ -1743,6 +1751,20 @@ class WorldDirector:
                         cd_labels.append(f"{lbl}=DAILY_CAP")
                     else:
                         cd_labels.append(f"{lbl}={wait // 60 + 1}m_cd")
+                ok_sky_p, _ = await self.memory.check_cooldown(f"god:sky_player:{p.lower()}", daily_limit=1)
+                ok_sky_retry, wait_sky_retry = await self.memory.check_cooldown(f"god:sky_retry:{p.lower()}")
+                for lbl, key in (("Dawn", "god:time"), ("Weather", "god:weather")):
+                    ok_g, wait_g = await self.memory.check_cooldown(key, daily_limit=4)
+                    if self.guardrails.active_sky_vote is not None:
+                        cd_labels.append(f"{lbl}=VOTE_ACTIVE")
+                    elif not ok_g:
+                        cd_labels.append(f"{lbl}=DAILY_CAP(4/4)" if wait_g == -1 else f"{lbl}={wait_g // 60 + 1}m_cd")
+                    elif not ok_sky_retry:
+                        cd_labels.append(f"{lbl}=VETO_CD({wait_sky_retry // 60 + 1}m)")
+                    elif not ok_sky_p:
+                        cd_labels.append(f"{lbl}=PLAYER_DAILY_CAP(1/1)")
+                    else:
+                        cd_labels.append(f"{lbl}=READY(vote)")
                 parts.append("BlessingCooldowns=" + ", ".join(cd_labels))
         except Exception as exc:  # noqa: BLE001
             log.debug("_build_live_world_snapshot note: %s", exc)
@@ -1961,6 +1983,21 @@ class WorldDirector:
             self._kick_reflection()
         return eff_trust, eff_rep
 
+    async def _get_overworld_active_voters(self, requester: str) -> list[str]:
+        """Collect online Overworld players whose activity state is ACTIVE (excluding requester)."""
+        voters: list[str] = []
+        req_low = requester.lower()
+        for op in sorted(self.online_players):
+            if op.lower() == req_low:
+                continue
+            opos = self.player_positions.get(op) or await self.get_player_pos(op)
+            if not opos or opos[3] != "minecraft:overworld":
+                continue
+            act = await self._query_player_activity(op)
+            if act.get("state") == "ACTIVE":
+                voters.append(op)
+        return voters
+
     async def _talk_to_god(self, player: str, message: str) -> None:
         await self._summon_god_near(player)
         history = await self.memory.get_recent_turns("god_aetherion", player, limit=10)
@@ -1998,6 +2035,8 @@ class WorldDirector:
             ),
         )
 
+        if decision.tool in {"set_weather_clear", "set_time_day"}:
+            live_world["overworld_active_voters"] = await self._get_overworld_active_voters(player)
         result = await self.guardrails.execute_god_tool(player, decision.tool, decision.args, live_world=live_world)
         await self._sync_player_second_wind(player)
         speech = decision.speech
@@ -2007,8 +2046,11 @@ class WorldDirector:
             if not result.executed:
                 # Ensure spoken dialogue matches actual failed outcome (never claim a blessing succeeded!)
                 speech = clean_note or f"Patience, {player} — the celestial weave cannot grant that just yet."
-            elif clean_note:
-                sys_note = clean_note
+            else:
+                if result.speech_override:
+                    speech = result.speech_override
+                if clean_note:
+                    sys_note = clean_note
 
         god_mc = self.god_cfg["mc_name"]
         await self.rcon.npc_say(

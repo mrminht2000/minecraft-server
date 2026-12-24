@@ -1,15 +1,18 @@
-"""Phase K balance tests: K1 (D7 Mythic advancements)."""
+"""Phase K balance tests: K1 (D7 Mythic advancements) & K2 (D8 sky ritual objection vote)."""
 
 from __future__ import annotations
 
+import asyncio
 import pathlib
 import tempfile
 import unittest
 
 import yaml
 
+from src.llm_brain import NpcDecision
+from src.log_watcher import LogEvent
 from src.rcon_client import RconError
-from tests.fakes import FakeRcon, default_rcon_replies, make_director
+from tests.fakes import FakeBrain, FakeRcon, default_rcon_replies, make_director
 
 
 class TestK1MythicAdvancements(unittest.IsolatedAsyncioTestCase):
@@ -134,6 +137,135 @@ class TestK1MythicAdvancements(unittest.IsolatedAsyncioTestCase):
                     self.assertFalse(ok, f"Expected denial for RCON mode={m}")
                     self.assertEqual(inv["P01"]["minecraft:emerald"], 64)
             finally:
+                await mem.close()
+
+
+class TestK2SkyRitualVote(unittest.IsolatedAsyncioTestCase):
+    async def test_objection_thresholds_for_1_2_4_10_voters(self) -> None:
+        expected = {1: 1, 2: 1, 4: 2, 10: 4}
+        for n_voters, need in expected.items():
+            with self.subTest(voters=n_voters), tempfile.TemporaryDirectory() as td:
+                voters = [f"V{i}" for i in range(1, n_voters + 1)]
+                rcon = FakeRcon(replies=default_rcon_replies(players=["Req"] + voters))
+                director, mem, _, _ = await make_director(pathlib.Path(td), rcon=rcon)
+                try:
+                    director.guardrails.sky_vote_duration_sec = 0.08
+                    res = await director.guardrails.execute_god_tool(
+                        "Req", "set_time_day", {}, live_world={"overworld_active_voters": voters}
+                    )
+                    self.assertTrue(res.executed)
+                    assert director.guardrails.active_sky_vote is not None
+                    self.assertEqual(director.guardrails.active_sky_vote.needed, need)
+                    # Duplicate objection from V1 counts only once
+                    director.guardrails.register_sky_objection("V1")
+                    director.guardrails.register_sky_objection("V1")
+                    if need > 1:
+                        # Still short of threshold — should NOT cancel early
+                        self.assertFalse(director.guardrails.active_sky_vote.cancel_event.is_set())
+                        for idx in range(2, need + 1):
+                            director.guardrails.register_sky_objection(f"V{idx}")
+                    assert director.guardrails.active_sky_vote.task is not None
+                    await director.guardrails.active_sky_vote.task
+                    self.assertNotIn("time set day", rcon.log)
+                    # Requester did NOT lose daily quota, DOES have 10m retry cooldown
+                    ok_p, _ = await mem.check_cooldown("god:sky_player:req", daily_limit=1)
+                    self.assertTrue(ok_p)
+                    ok_retry, wait_retry = await mem.check_cooldown("god:sky_retry:req")
+                    self.assertFalse(ok_retry)
+                    self.assertGreater(wait_retry, 500)
+                finally:
+                    await director.guardrails.cancel_pending_sky_vote()
+                    await mem.close()
+
+    async def test_afk_and_nether_excluded_and_zero_voters_executes_with_shared_daily_cap(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            players = ["Req", "ActiveOW", "AfkOW", "NetherP"]
+            dims = {
+                "Req": "minecraft:overworld",
+                "ActiveOW": "minecraft:overworld",
+                "AfkOW": "minecraft:overworld",
+                "NetherP": "minecraft:the_nether",
+            }
+            acts = {
+                "ActiveOW": "ACTIVITY state=ACTIVE idle_sec=0 stationary_sec=0 in_combat=false hostile_near=false sanctuary=false bell=none responded=false",
+                "AfkOW": "ACTIVITY state=AFK idle_sec=200 stationary_sec=200 in_combat=false hostile_near=false sanctuary=false bell=none responded=false",
+            }
+            rcon = FakeRcon(replies=default_rcon_replies(players=players, dimensions=dims, activities=acts))
+            director, mem, _, _ = await make_director(pathlib.Path(td), rcon=rcon)
+            try:
+                director.online_players = set(players)
+                director.player_positions = {p: (0.5, 70.0, 0.5, dims[p]) for p in players}
+                voters = await director._get_overworld_active_voters("Req")
+                self.assertEqual(voters, ["ActiveOW"])
+
+                # When ActiveOW objects with "không", AfkOW/NetherP cannot interfere
+                director.guardrails.sky_vote_duration_sec = 0.08
+                await director.guardrails.execute_god_tool(
+                    "Req", "set_weather_clear", {}, live_world={"overworld_active_voters": voters}
+                )
+                self.assertFalse(director.guardrails.register_sky_objection("AfkOW"))
+                self.assertFalse(director.guardrails.register_sky_objection("NetherP"))
+                await director.guardrails.cancel_pending_sky_vote()
+                self.assertNotIn("weather clear 1200s", rcon.log)
+
+                # Restart / cancel mid-vote did NOT consume player's daily charge
+                ok_p_after_cancel, _ = await mem.check_cooldown("god:sky_player:req", daily_limit=1)
+                self.assertTrue(ok_p_after_cancel)
+
+                # 0 eligible voters -> executes immediately and blocks the OTHER spell for Req today
+                res_imm = await director.guardrails.execute_god_tool(
+                    "Req", "set_time_day", {}, live_world={"overworld_active_voters": []}
+                )
+                self.assertTrue(res_imm.executed)
+                self.assertIn("time set day", rcon.log)
+                res_other = await director.guardrails.execute_god_tool(
+                    "Req", "set_weather_clear", {}, live_world={"overworld_active_voters": []}
+                )
+                self.assertFalse(res_other.executed)
+
+                # Snapshot reflects updated limits (PLAYER_DAILY_CAP(1/1) for Req, READY(vote) for ActiveOW)
+                snap_req, _ = await director._build_live_world_snapshot("Req", include_god_cds=True)
+                self.assertIn("Dawn=30m_cd", snap_req)
+                self.assertIn("Weather=PLAYER_DAILY_CAP(1/1)", snap_req)
+            finally:
+                await director.guardrails.cancel_pending_sky_vote()
+                await mem.close()
+
+    async def test_requester_chats_freely_and_objection_bypasses_full_queue(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            rcon = FakeRcon(replies=default_rcon_replies(players=["Req", "V1", "V2"]))
+            brain = FakeBrain(decision=NpcDecision("Let the sky decide.", "solemn", "set_time_day", {}, 0, ""))
+            director, mem, _, _ = await make_director(pathlib.Path(td), rcon=rcon, brain=brain)
+            try:
+                director.online_players = {"Req", "V1", "V2"}
+                director.player_positions = {p: (0.5, 70.0, 0.5, "minecraft:overworld") for p in director.online_players}
+                director.guardrails.sky_vote_duration_sec = 0.5
+
+                # Outside a vote, "không" is treated as normal chat (queued into _chat_tasks)
+                await director.handle_log_event(LogEvent("chat", "V1", "không"))
+                self.assertEqual(len(director._chat_tasks), 1)
+                await asyncio.gather(*list(director._chat_tasks))
+
+                # Trigger vote via _talk_to_god -> immediate reply ("đang hỏi ý mọi người"), lock NOT held!
+                await director._talk_to_god("Req", "@god make day")
+                self.assertIsNotNone(director.guardrails.active_sky_vote)
+                self.assertTrue(
+                    any("đang hỏi ý mọi người" in cmd for cmd in rcon.log if "tellraw" in cmd),
+                    f"Expected immediate vote announcement speech, got {rcon.log}",
+                )
+                lock = director._player_chat_locks.get("req")
+                self.assertTrue(lock is None or not lock.locked())
+
+                # Even when V1's chat queue is FULL (pending=2), "phản đối" is processed immediately and cancels the vote!
+                director._player_chat_pending["v1"] = 2
+                await director.handle_log_event(LogEvent("chat", "V1", "phản đối"))
+                assert director.guardrails.active_sky_vote is not None
+                assert director.guardrails.active_sky_vote.task is not None
+                await director.guardrails.active_sky_vote.task
+                self.assertIsNone(director.guardrails.active_sky_vote)
+                self.assertNotIn("time set day", rcon.log)
+            finally:
+                await director.guardrails.cancel_pending_sky_vote()
                 await mem.close()
 
 

@@ -88,6 +88,20 @@ SAFE_PLAYER_RE = re.compile(r"^[A-Za-z0-9_]{2,20}$")
 class GuardedResult:
     executed: bool
     note: str
+    speech_override: str = ""
+
+
+@dataclass
+class SkyVoteState:
+    tool: str
+    requester: str
+    voters: set[str]
+    objectors: set[str]
+    needed: int
+    expires_at: float
+    cancel_event: asyncio.Event
+    wait_sec: float = 20.0
+    task: asyncio.Task[Any] | None = None
 
 
 def sanitize_player(name: str) -> str:
@@ -115,6 +129,103 @@ class GuardedActionExecutor:
         self.memory = memory
         # Pending Astral Tether consent requests: target_lower -> (requester, expires_at, dim)
         self.pending_tethers: dict[str, tuple[str, float, str]] = {}
+        # Active global sky-ritual objection vote (D8: dawn / clear weather)
+        self.active_sky_vote: SkyVoteState | None = None
+        self._sky_vote_lock = asyncio.Lock()
+        self.sky_vote_duration_sec: float = 20.0
+
+    def register_sky_objection(self, player: str) -> bool:
+        """Record a deduplicated objection from an eligible Overworld ACTIVE voter."""
+        vote = self.active_sky_vote
+        if vote is None:
+            return False
+        p_low = player.lower()
+        if p_low not in vote.voters:
+            return False
+        vote.objectors.add(p_low)
+        if len(vote.objectors) >= vote.needed:
+            vote.cancel_event.set()
+        return True
+
+    async def cancel_pending_sky_vote(self) -> None:
+        """Cancel any active sky vote cleanly without applying the spell or consuming quotas."""
+        vote = self.active_sky_vote
+        if vote is None:
+            return
+        self.active_sky_vote = None
+        if vote.task and not vote.task.done():
+            vote.task.cancel()
+            try:
+                await vote.task
+            except asyncio.CancelledError:
+                pass
+
+    async def _collect_overworld_active_voters(
+        self, requester: str, live_world: dict[str, Any] | None
+    ) -> list[str]:
+        req_low = requester.lower()
+        if live_world and "overworld_active_voters" in live_world:
+            return [v for v in live_world["overworld_active_voters"] if v.lower() != req_low]
+        voters: list[str] = []
+        for op in (live_world or {}).get("other_players") or []:
+            name = str(op.get("name", ""))
+            if not name or name.lower() == req_low:
+                continue
+            if op.get("dim") != "minecraft:overworld":
+                continue
+            if "activity_state" in op:
+                if op["activity_state"] == "ACTIVE":
+                    voters.append(name)
+                continue
+            resp = await self.rcon.command(f"humanai activity {sanitize_player(name)}")
+            m_st = re.search(r"state=([A-Z_]+)", resp or "")
+            if m_st and m_st.group(1) == "ACTIVE":
+                voters.append(name)
+        return voters
+
+    async def _apply_sky_ritual(self, tool: str, player: str) -> str:
+        if tool == "set_weather_clear":
+            await self.rcon.command("weather clear 1200s")
+            await self.rcon.command(
+                f"execute at {player} run playsound minecraft:entity.player.levelup master @a[distance=..48] ~ ~ ~ 0.6 1.4"
+            )
+            await self.memory.set_cooldown("god:weather", 1800)
+            await self.memory.set_cooldown(f"god:sky_player:{player.lower()}", 0)
+            await self.memory.log_world_event("god_blessing", f"Seraph Aetherion cleared the skies at {player}'s plea.", player)
+            return "The skies over Valoria have cleared."
+        await self.rcon.command("time set day")
+        await self.memory.set_cooldown("god:time", 1800)
+        await self.memory.set_cooldown(f"god:sky_player:{player.lower()}", 0)
+        await self.memory.log_world_event("god_blessing", f"Seraph Aetherion summoned dawn for {player}.", player)
+        return "Dawn breaks across Valoria."
+
+    async def _resolve_sky_vote(self, vote: SkyVoteState) -> None:
+        try:
+            try:
+                await asyncio.wait_for(vote.cancel_event.wait(), timeout=vote.wait_sec)
+            except asyncio.TimeoutError:
+                pass
+            async with self._sky_vote_lock:
+                if self.active_sky_vote is not vote:
+                    return
+                self.active_sky_vote = None
+                vetoed = len(vote.objectors) >= vote.needed
+            ritual_lbl = "clear skies" if vote.tool == "set_weather_clear" else "dawn"
+            if vetoed:
+                await self.memory.set_cooldown(f"god:sky_retry:{vote.requester.lower()}", 600)
+                await self.rcon.system_notice(
+                    "@a",
+                    f"✦ Seraph Aetherion's {ritual_lbl} ritual for {vote.requester} was cancelled by Overworld objection ({len(vote.objectors)}/{vote.needed}). No daily charge spent ({vote.requester} may ask again in 10m).",
+                    "yellow",
+                )
+            else:
+                done_msg = await self._apply_sky_ritual(vote.tool, vote.requester)
+                await self.rcon.system_notice("@a", f"✦ {done_msg}", "aqua")
+        except asyncio.CancelledError:
+            # Restart / shutdown mid-vote: spell does NOT happen and NO daily use or cooldown is spent!
+            if self.active_sky_vote is vote:
+                self.active_sky_vote = None
+            raise
 
     async def _count_item(self, player: str, item_id: str) -> int:
         resp = await self.rcon.command(f"clear {player} {item_id} 0")
@@ -255,30 +366,52 @@ class GuardedActionExecutor:
                 f"Thou art Forsaken (Divine Favor {favor}) — atone with an Absolution or Tribute offering before seeking blessings!",
             )
 
-        # 2. Weather clear (global 30m cooldown, max 2/day)
-        if tool == "set_weather_clear":
-            ok, wait = await self.memory.check_cooldown("god:weather", daily_limit=2)
-            if not ok:
-                reason = "daily limit of 2 reached" if wait == -1 else f"cooldown: {wait // 60 + 1}m remaining"
-                return GuardedResult(False, f"Sky-clearing ritual unavailable ({reason}).")
-            await self.rcon.command("weather clear 1200s")
-            await self.rcon.command(
-                f"execute at {player} run playsound minecraft:entity.player.levelup master @a[distance=..48] ~ ~ ~ 0.6 1.4"
+        # 2 & 3. Weather clear / Time day (D8: 1/player/day shared, global 30m CD & max 4/day each, 20s Overworld objection vote)
+        if tool in {"set_weather_clear", "set_time_day"}:
+            g_key = "god:weather" if tool == "set_weather_clear" else "god:time"
+            ritual_lbl = "sky-clearing" if tool == "set_weather_clear" else "dawn"
+            async with self._sky_vote_lock:
+                if self.active_sky_vote is not None:
+                    return GuardedResult(False, "Another sky ritual is already awaiting Valoria's consent — wait for it to conclude.")
+                ok_g, wait_g = await self.memory.check_cooldown(g_key, daily_limit=4)
+                if not ok_g:
+                    reason = "daily limit of 4 reached" if wait_g == -1 else f"cooldown: {wait_g // 60 + 1}m remaining"
+                    return GuardedResult(False, f"{ritual_lbl.capitalize()} ritual unavailable ({reason}).")
+                ok_retry, wait_retry = await self.memory.check_cooldown(f"god:sky_retry:{player.lower()}")
+                if not ok_retry:
+                    return GuardedResult(False, f"{ritual_lbl.capitalize()} ritual paused after objection ({wait_retry // 60 + 1}m remaining).")
+                ok_p, _ = await self.memory.check_cooldown(f"god:sky_player:{player.lower()}", daily_limit=1)
+                if not ok_p:
+                    return GuardedResult(False, "Thy daily dawn/weather plea (1/day) is already spent — return at tomorrow's dawn.")
+                voters = await self._collect_overworld_active_voters(player, live_world)
+                if not voters:
+                    done_msg = await self._apply_sky_ritual(tool, player)
+                    return GuardedResult(True, done_msg)
+                needed = math.ceil(len(voters) / 3)
+                wait_sec = float(self.sky_vote_duration_sec)
+                vote = SkyVoteState(
+                    tool=tool,
+                    requester=player,
+                    voters={v.lower() for v in voters},
+                    objectors=set(),
+                    needed=needed,
+                    expires_at=time.time() + wait_sec,
+                    cancel_event=asyncio.Event(),
+                    wait_sec=wait_sec,
+                )
+                self.active_sky_vote = vote
+                vote.task = asyncio.create_task(self._resolve_sky_vote(vote))
+            disp_sec = max(1, int(round(wait_sec)))
+            await self.rcon.system_notice(
+                "@a",
+                f"✦ {player} asks Seraph Aetherion for {ritual_lbl} ({disp_sec}s). Overworld ACTIVE travelers: type 'không', 'phản đối', or 'no' to object ({needed} needed to cancel).",
+                "aqua",
             )
-            await self.memory.set_cooldown("god:weather", 1800)
-            await self.memory.log_world_event("god_blessing", f"Seraph Aetherion cleared the skies at {player}'s plea.", player)
-            return GuardedResult(True, "The skies over Valoria have cleared.")
-
-        # 3. Time day (global 30m cooldown, max 2/day)
-        if tool == "set_time_day":
-            ok, wait = await self.memory.check_cooldown("god:time", daily_limit=2)
-            if not ok:
-                reason = "daily limit of 2 reached" if wait == -1 else f"cooldown: {wait // 60 + 1}m remaining"
-                return GuardedResult(False, f"Dawn ritual unavailable ({reason}).")
-            await self.rcon.command("time set day")
-            await self.memory.set_cooldown("god:time", 1800)
-            await self.memory.log_world_event("god_blessing", f"Seraph Aetherion summoned dawn for {player}.", player)
-            return GuardedResult(True, "Dawn breaks across Valoria.")
+            return GuardedResult(
+                True,
+                f"Asking {len(voters)} active Overworld traveler(s) ({needed} objection(s) cancel, {disp_sec}s).",
+                speech_override=f"Ta đang hỏi ý mọi người ở Overworld trong {disp_sec} giây, {player} — nếu không đủ phiếu phản đối, phép sẽ ứng nghiệm.",
+            )
 
         # 4. Heal & feed player (20m per-player cooldown, blocked in combat!)
         if tool == "heal_and_feed":
