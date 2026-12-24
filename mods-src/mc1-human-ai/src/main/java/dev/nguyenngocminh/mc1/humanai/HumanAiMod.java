@@ -4,6 +4,7 @@ import net.fabricmc.api.DedicatedServerModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 
 /**
@@ -24,7 +25,8 @@ public final class HumanAiMod implements DedicatedServerModInitializer {
         ServerLivingEntityEvents.AFTER_DAMAGE.register(MANAGER::onAfterDamage);
         ServerLivingEntityEvents.ALLOW_DEATH.register(MANAGER::onAllowDeath);
         UseEntityCallback.EVENT.register(MANAGER::onUseEntity);
+        UseBlockCallback.EVENT.register(MANAGER::onUseBlock);
 
-        HumanAiManager.LOGGER.info("MC1 Human AI 3.9.0 initialized (MC 26.4.1 PvP + Mounts + Biome + Guidance of Grace + Astral Recall/Mend/SecondWind)");
+        HumanAiManager.LOGGER.info("MC1 Human AI 4.0.0 initialized (PvP 26.4.1 + Mounts + Biome + Celestial God + Guild Master Builder)");
     }
 }

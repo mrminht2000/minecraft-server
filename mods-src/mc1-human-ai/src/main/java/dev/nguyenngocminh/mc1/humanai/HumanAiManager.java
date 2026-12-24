@@ -148,7 +148,16 @@ public final class HumanAiManager {
     private final Map<String, UUID> mountBindings = new ConcurrentHashMap<>();
     private final List<TrackedTempBlock> tempBlocks = new CopyOnWriteArrayList<>();
     private final NpcCampManager campManager = new NpcCampManager();
+    private final BuilderJobManager builderManager = new BuilderJobManager();
     private long serverTick = 0L;
+
+    public BuilderJobManager getBuilderManager() {
+        return builderManager;
+    }
+
+    public InteractionResult onUseBlock(Player player, Level level, InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
+        return builderManager.onUseBlock(player, level, hand, hit);
+    }
 
     public boolean mountBot(MinecraftServer server, String botName, String mountTag) {
         if (botName == null || mountTag == null) return false;
@@ -1360,6 +1369,7 @@ public final class HumanAiManager {
         serverTick++;
         tickGodHover(server);
         tickGodTrails(server);
+        builderManager.tick(server);
         tickBubbles(server);
         tickTempBlocks();
         campManager.tick();
@@ -1686,7 +1696,12 @@ public final class HumanAiManager {
             return true;
         }
 
-        // Case A2: Managed Merchant Fake Player died -> clear prop items so no dupes or Graves spawn
+        // Case A2: Managed Merchant OR Guild Builder Fake Player died -> never drop items & never die for Builder!
+        if (builderManager.isManagedBuilder(key)) {
+            dying.setHealth(dying.getMaxHealth());
+            dying.setInvulnerable(true);
+            return false;
+        }
         if (merchantBindings.containsKey(key)) {
             dying.getInventory().clearContent();
             if (dying instanceof ServerPlayerInterface spi) {

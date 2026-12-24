@@ -1,0 +1,986 @@
+package dev.nguyenngocminh.mc1.humanai;
+
+import carpet.fakes.ServerPlayerInterface;
+import carpet.helpers.EntityPlayerActionPack;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.SwingAnimation;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * 20 TPS Guild Master Builder Engine (MC 26.4.1 Server-side, 100% Vanilla Client Compatible).
+ *
+ * Features:
+ * - Easy pure-Vanilla region selection via Surveyor's Wand right-click OR chat commands + 3D particle wireframe
+ * - 3 Construction Modes: FLATTEN (clear & level plateau), BLUEPRINT (5 built-in Fantasy structures w/ strict material consumption), MOVE (relocate existing builds preserving BlockStates)
+ * - 3 Speed Tiers scaling with hire price (Apprentice 24t, Journeyman 12t, Grandmaster 5t per block)
+ * - 3D A* Pathfinding, real temporary Scaffolding placement & vertical climbing for high roofs, anti-stuck recovery
+ * - Immortal worker (cannot die) that actively fights off attacking Monsters & kites Creepers away from the build!
+ */
+public final class BuilderJobManager {
+
+    private static final int MAX_REGION_DIM = 32;
+    private static final int MAX_REGION_OPS = 6000;
+
+    public static final class Selection {
+        public BlockPos pos1;
+        public BlockPos pos2;
+        public BlockPos dest;
+        public int wireframeTicks;
+        public String dimId = "minecraft:overworld";
+    }
+
+    private static final class BlockOp {
+        final BlockPos pos;
+        final BlockState targetState; // Blocks.AIR = break/clear
+        final boolean consumeMaterial;
+        final Item requiredItem;
+
+        BlockOp(BlockPos pos, BlockState targetState, boolean consumeMaterial, Item requiredItem) {
+            this.pos = pos;
+            this.targetState = targetState;
+            this.consumeMaterial = consumeMaterial;
+            this.requiredItem = requiredItem;
+        }
+    }
+
+    private static final class ActiveJob {
+        final String botName;
+        final String ownerName;
+        final String mode; // FLATTEN | BLUEPRINT | MOVE
+        final String label;
+        final String tier; // apprentice | journeyman | grandmaster
+        final int ticksPerOp;
+        final BlockPos anchor;
+        final Deque<BlockOp> queue = new ArrayDeque<>();
+        final List<BlockPos> tempScaffolding = new ArrayList<>();
+        int totalOps;
+        int doneOps;
+        int opCooldown;
+        int stuckTicks;
+        int progressNoticeTicks;
+        boolean paused;
+        String pauseReason = "";
+        int reclaimedFill = 0;
+        Vec3 lastBotPos;
+        List<BlockPos> navPath = List.of();
+        int navIndex;
+        long lastPathTick = -100L;
+        BlockPos lastPathGoal;
+
+        ActiveJob(String botName, String ownerName, String mode, String label, String tier, int ticksPerOp, BlockPos anchor) {
+            this.botName = botName;
+            this.ownerName = ownerName;
+            this.mode = mode;
+            this.label = label;
+            this.tier = tier;
+            this.ticksPerOp = ticksPerOp;
+            this.anchor = anchor;
+        }
+    }
+
+    private final Map<String, Selection> selections = new ConcurrentHashMap<>();
+    private final Map<String, ActiveJob> activeJobs = new ConcurrentHashMap<>();
+    private final Map<String, Long> wandClickCooldown = new ConcurrentHashMap<>();
+    private long tickCounter = 0L;
+
+    public static int ticksForTier(String tier) {
+        if (tier == null) return 12;
+        return switch (tier.toLowerCase(Locale.ROOT)) {
+            case "grandmaster", "master", "3" -> 5;  // 4 blocks/sec
+            case "journeyman", "2" -> 12;            // ~1.67 blocks/sec
+            default -> 24;                           // ~0.83 blocks/sec (Apprentice)
+        };
+    }
+
+    public static boolean isProtectedBlock(BlockState st) {
+        if (st.isAir()) return false;
+        Block b = st.getBlock();
+        return b == Blocks.BEDROCK
+                || b == Blocks.END_PORTAL
+                || b == Blocks.END_PORTAL_FRAME
+                || b == Blocks.NETHER_PORTAL
+                || b == Blocks.COMMAND_BLOCK
+                || b == Blocks.BARRIER
+                || b == Blocks.SPAWNER
+                || b == Blocks.CHEST
+                || b == Blocks.TRAPPED_CHEST
+                || b == Blocks.ENDER_CHEST
+                || b == Blocks.BARREL
+                || b == Blocks.SHULKER_BOX;
+    }
+
+    public boolean isManagedBuilder(String botName) {
+        return botName != null && activeJobs.containsKey(botName.toLowerCase(Locale.ROOT));
+    }
+
+    /**
+     * Pure-Vanilla Surveyor's Wand click handler:
+     * - Normal Right-Click with "Guild Surveyor's Wand" -> sets Pos1
+     * - Sneak + Right-Click -> sets Pos2 & draws shimmering 3D golden wireframe!
+     */
+    public InteractionResult onUseBlock(Player player, Level level, InteractionHand hand, BlockHitResult hit) {
+        if (level.isClientSide() || hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer sp)) {
+            return InteractionResult.PASS;
+        }
+        ItemStack held = sp.getMainHandItem();
+        if (!held.is(Items.STICK)) {
+            return InteractionResult.PASS;
+        }
+        String name = held.getHoverName().getString();
+        if (!name.toLowerCase(Locale.ROOT).contains("surveyor")) {
+            return InteractionResult.PASS;
+        }
+
+        String pKey = sp.getScoreboardName().toLowerCase(Locale.ROOT);
+        long last = wandClickCooldown.getOrDefault(pKey, -100L);
+        if ((tickCounter - last) < 5L) {
+            return InteractionResult.SUCCESS;
+        }
+        wandClickCooldown.put(pKey, tickCounter);
+
+        BlockPos clicked = hit.getBlockPos();
+        Selection sel = selections.computeIfAbsent(pKey, k -> new Selection());
+        sel.dimId = sp.level().dimension().identifier().toString();
+        if (sp.isShiftKeyDown() || (sel.pos1 != null && sel.pos2 == null && !sel.pos1.equals(clicked))) {
+            sel.pos2 = clicked.immutable();
+            sel.wireframeTicks = 500; // 25s wireframe preview!
+            int vol = estimateVolume(sel);
+            sp.level().playSound(null, clicked, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.9f, 1.35f);
+            sp.sendSystemMessage(
+                    Component.literal("✦ Builder Pos2 set (" + clicked.getX() + "," + clicked.getY() + "," + clicked.getZ()
+                            + ") • Region: " + vol + " blocks! Say '@bram flatten' or '@bram move here'")
+                            .withStyle(ChatFormatting.GOLD),
+                    true
+            );
+        } else {
+            sel.pos1 = clicked.immutable();
+            sel.pos2 = null;
+            sel.wireframeTicks = 300;
+            sp.level().playSound(null, clicked, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.9f, 1.05f);
+            sp.sendSystemMessage(
+                    Component.literal("✦ Builder Pos1 set (" + clicked.getX() + "," + clicked.getY() + "," + clicked.getZ()
+                            + ") — Right-Click 2nd corner (or Sneak+Click) for Pos2!")
+                            .withStyle(ChatFormatting.AQUA),
+                    true
+            );
+        }
+        if (sp.level() instanceof ServerLevel sl) {
+            sl.sendParticles(ParticleTypes.WAX_ON, clicked.getX() + 0.5, clicked.getY() + 1.05, clicked.getZ() + 0.5, 10, 0.3, 0.3, 0.3, 0.02);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    public String setMarker(MinecraftServer server, String playerName, String which) {
+        ServerPlayer sp = findPlayer(server, playerName);
+        if (sp == null) return "ERR offline";
+        String pKey = sp.getScoreboardName().toLowerCase(Locale.ROOT);
+        Selection sel = selections.computeIfAbsent(pKey, k -> new Selection());
+        sel.dimId = sp.level().dimension().identifier().toString();
+        BlockPos pos = sp.blockPosition().immutable();
+        switch (which.toLowerCase(Locale.ROOT)) {
+            case "pos1" -> {
+                sel.pos1 = pos;
+                sel.wireframeTicks = 400;
+                return "POS1 " + pos.getX() + " " + pos.getY() + " " + pos.getZ();
+            }
+            case "pos2" -> {
+                sel.pos2 = pos;
+                sel.wireframeTicks = 500;
+                return "POS2 " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " VOL " + estimateVolume(sel);
+            }
+            case "dest" -> {
+                sel.dest = pos;
+                return "DEST " + pos.getX() + " " + pos.getY() + " " + pos.getZ();
+            }
+            default -> {
+                return "ERR unknown marker";
+            }
+        }
+    }
+
+    public String setCenteredBox(MinecraftServer server, String playerName, int radiusXZ, int heightUp) {
+        ServerPlayer sp = findPlayer(server, playerName);
+        if (sp == null) return "ERR offline";
+        int r = Math.max(2, Math.min(15, radiusXZ));
+        int h = Math.max(3, Math.min(18, heightUp));
+        BlockPos center = sp.blockPosition();
+        String pKey = sp.getScoreboardName().toLowerCase(Locale.ROOT);
+        Selection sel = selections.computeIfAbsent(pKey, k -> new Selection());
+        sel.dimId = sp.level().dimension().identifier().toString();
+        sel.pos1 = center.offset(-r, 0, -r).immutable();
+        sel.pos2 = center.offset(r, h, r).immutable();
+        sel.wireframeTicks = 500;
+        return "BOX " + (r * 2 + 1) + "x" + (h + 1) + "x" + (r * 2 + 1) + " VOL " + estimateVolume(sel);
+    }
+
+    private static int estimateVolume(Selection sel) {
+        if (sel == null || sel.pos1 == null || sel.pos2 == null) return 0;
+        int dx = Math.abs(sel.pos2.getX() - sel.pos1.getX()) + 1;
+        int dy = Math.abs(sel.pos2.getY() - sel.pos1.getY()) + 1;
+        int dz = Math.abs(sel.pos2.getZ() - sel.pos1.getZ()) + 1;
+        return dx * dy * dz;
+    }
+
+    public String estimateJob(MinecraftServer server, String ownerName, String mode, String blueprintName) {
+        ServerPlayer owner = findPlayer(server, ownerName);
+        if (owner == null) return "ERR offline";
+        String m = mode.toLowerCase(Locale.ROOT);
+        if (m.equals("blueprint")) {
+            List<BlockOp> ops = generateBlueprintOps(owner.blockPosition().offset(2, 0, 2), blueprintName);
+            if (ops.isEmpty()) return "ERR unknown_blueprint";
+            Map<String, Integer> mats = summarizeMaterials(ops);
+            return "ESTIMATE ops=" + ops.size() + " mats=" + formatMats(mats);
+        }
+        Selection sel = selections.get(owner.getScoreboardName().toLowerCase(Locale.ROOT));
+        if (sel == null || sel.pos1 == null || sel.pos2 == null) {
+            return "ERR no_selection";
+        }
+        int dx = Math.abs(sel.pos2.getX() - sel.pos1.getX()) + 1;
+        int dy = Math.abs(sel.pos2.getY() - sel.pos1.getY()) + 1;
+        int dz = Math.abs(sel.pos2.getZ() - sel.pos1.getZ()) + 1;
+        if (dx > MAX_REGION_DIM || dy > 24 || dz > MAX_REGION_DIM) {
+            return "ERR too_large";
+        }
+        List<BlockOp> ops = m.equals("move")
+                ? planMoveOps(owner.level(), sel, sel.dest != null ? sel.dest : owner.blockPosition().offset(2, 0, 2))
+                : planFlattenOps(owner.level(), sel);
+        if (ops.isEmpty()) return "ERR nothing_to_do";
+        return "ESTIMATE ops=" + ops.size() + " mats=none";
+    }
+
+    public String startJob(MinecraftServer server, String botName, String ownerName, String mode, String tier, String blueprintName) {
+        ServerPlayer bot = findPlayer(server, botName);
+        ServerPlayer owner = findPlayer(server, ownerName);
+        if (bot == null || owner == null) return "ERR offline";
+        if (bot.level() != owner.level()) return "ERR dimension_mismatch";
+
+        String bKey = bot.getScoreboardName().toLowerCase(Locale.ROOT);
+        cancelJob(server, botName);
+
+        String oKey = owner.getScoreboardName().toLowerCase(Locale.ROOT);
+        Selection sel = selections.get(oKey);
+        String m = mode.toUpperCase(Locale.ROOT);
+        ServerLevel level = owner.level();
+
+        List<BlockOp> planned;
+        BlockPos anchor;
+        String label;
+        if (m.equals("BLUEPRINT")) {
+            anchor = (sel != null && sel.pos1 != null) ? sel.pos1 : owner.blockPosition().offset(3, 0, 3);
+            planned = generateBlueprintOps(anchor, blueprintName);
+            if (planned.isEmpty()) return "ERR unknown_blueprint";
+            label = "Blueprint:" + blueprintName;
+        } else if (m.equals("MOVE")) {
+            if (sel == null || sel.pos1 == null || sel.pos2 == null) return "ERR no_selection";
+            anchor = (sel.dest != null) ? sel.dest : owner.blockPosition().offset(2, 0, 2);
+            if (hasProtectedContainerInBox(level, sel.pos1, sel.pos2)) {
+                return "ERR protected_container";
+            }
+            planned = planMoveOps(level, sel, anchor);
+            if (planned.isEmpty()) return "ERR nothing_to_do";
+            label = "MoveStructure";
+        } else {
+            if (sel == null || sel.pos1 == null || sel.pos2 == null) return "ERR no_selection";
+            anchor = sel.pos1;
+            planned = planFlattenOps(level, sel);
+            if (planned.isEmpty()) return "ERR nothing_to_do";
+            label = "FlattenArea";
+        }
+
+        if (planned.size() > MAX_REGION_OPS) {
+            return "ERR too_many_ops";
+        }
+
+        ActiveJob job = new ActiveJob(
+                bot.getScoreboardName(), owner.getScoreboardName(), m, label,
+                tier, ticksForTier(tier), anchor
+        );
+        job.queue.addAll(planned);
+        job.totalOps = planned.size();
+        job.lastBotPos = bot.position();
+        activeJobs.put(bKey, job);
+
+        // Make Guild Builder immortal!
+        bot.setInvulnerable(true);
+        bot.setHealth(bot.getMaxHealth());
+
+        HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] BUILDER_START {} owner={} mode={} label={} tier={} ops={}",
+                bot.getScoreboardName(), owner.getScoreboardName(), m, label, tier, job.totalOps);
+        return "STARTED " + label + " ops=" + job.totalOps + " speed=" + job.ticksPerOp + "t";
+    }
+
+    public String resumeJob(String botName) {
+        ActiveJob job = activeJobs.get(botName.toLowerCase(Locale.ROOT));
+        if (job == null) return "ERR no_job";
+        job.paused = false;
+        job.pauseReason = "";
+        return "RESUMED " + job.label + " remaining=" + job.queue.size();
+    }
+
+    public void cancelJob(MinecraftServer server, String botName) {
+        ActiveJob job = activeJobs.remove(botName.toLowerCase(Locale.ROOT));
+        if (job != null && server != null) {
+            ServerPlayer bot = findPlayer(server, job.botName);
+            if (bot != null) {
+                cleanupScaffolding(bot.level(), job);
+            }
+        }
+    }
+
+    public String getStatus(String botName) {
+        ActiveJob job = activeJobs.get(botName.toLowerCase(Locale.ROOT));
+        if (job == null) return "IDLE";
+        int pct = (job.totalOps > 0) ? (int) Math.round((job.doneOps * 100.0) / job.totalOps) : 100;
+        return "WORKING " + job.label + " " + job.doneOps + "/" + job.totalOps + " (" + pct + "%)"
+                + (job.paused ? " PAUSED:" + job.pauseReason : "");
+    }
+
+    // =========================================================================
+    // 20 TPS Main Tick: Wireframe Preview + Active Builder Execution
+    // =========================================================================
+    public void tick(MinecraftServer server) {
+        tickCounter++;
+        tickWireframes(server);
+        if (activeJobs.isEmpty()) return;
+
+        for (String bKey : new ArrayList<>(activeJobs.keySet())) {
+            ActiveJob job = activeJobs.get(bKey);
+            if (job == null) continue;
+            ServerPlayer bot = findPlayer(server, job.botName);
+            if (bot == null || bot.isRemoved()) {
+                activeJobs.remove(bKey);
+                continue;
+            }
+            tickSingleBuilder(server, bot, job);
+        }
+    }
+
+    private void tickWireframes(MinecraftServer server) {
+        if (tickCounter % 8 != 0 || selections.isEmpty()) return;
+        for (Map.Entry<String, Selection> entry : selections.entrySet()) {
+            Selection sel = entry.getValue();
+            if (sel.wireframeTicks <= 0 || sel.pos1 == null) continue;
+            sel.wireframeTicks -= 8;
+            ServerPlayer owner = findPlayer(server, entry.getKey());
+            if (owner == null || owner.isRemoved()) continue;
+            ServerLevel level = owner.level();
+            if (sel.pos2 == null) {
+                level.sendParticles(ParticleTypes.WAX_ON, sel.pos1.getX() + 0.5, sel.pos1.getY() + 1.0, sel.pos1.getZ() + 0.5, 4, 0.2, 0.2, 0.2, 0.01);
+                continue;
+            }
+            int minX = Math.min(sel.pos1.getX(), sel.pos2.getX());
+            int minY = Math.min(sel.pos1.getY(), sel.pos2.getY());
+            int minZ = Math.min(sel.pos1.getZ(), sel.pos2.getZ());
+            int maxX = Math.max(sel.pos1.getX(), sel.pos2.getX()) + 1;
+            int maxY = Math.max(sel.pos1.getY(), sel.pos2.getY()) + 1;
+            int maxZ = Math.max(sel.pos1.getZ(), sel.pos2.getZ()) + 1;
+            int step = Math.max(1, (Math.max(maxX - minX, maxZ - minZ)) / 10);
+            for (int x = minX; x <= maxX; x += step) {
+                level.sendParticles(ParticleTypes.END_ROD, x, minY + 0.1, minZ, 1, 0, 0, 0, 0);
+                level.sendParticles(ParticleTypes.END_ROD, x, minY + 0.1, maxZ, 1, 0, 0, 0, 0);
+                level.sendParticles(ParticleTypes.WAX_ON, x, maxY, minZ, 1, 0, 0, 0, 0);
+                level.sendParticles(ParticleTypes.WAX_ON, x, maxY, maxZ, 1, 0, 0, 0, 0);
+            }
+            for (int z = minZ; z <= maxZ; z += step) {
+                level.sendParticles(ParticleTypes.END_ROD, minX, minY + 0.1, z, 1, 0, 0, 0, 0);
+                level.sendParticles(ParticleTypes.END_ROD, maxX, minY + 0.1, z, 1, 0, 0, 0, 0);
+                level.sendParticles(ParticleTypes.WAX_ON, minX, maxY, z, 1, 0, 0, 0, 0);
+                level.sendParticles(ParticleTypes.WAX_ON, maxX, maxY, z, 1, 0, 0, 0, 0);
+            }
+        }
+    }
+
+    private void tickSingleBuilder(MinecraftServer server, ServerPlayer bot, ActiveJob job) {
+        // 1. Absolute Immortality (Guild Builder can NEVER die!)
+        bot.setInvulnerable(true);
+        if (bot.getHealth() < bot.getMaxHealth()) {
+            bot.setHealth(bot.getMaxHealth());
+        }
+        bot.clearFire();
+        bot.fallDistance = 0.0f;
+
+        if (!(bot instanceof ServerPlayerInterface spi)) return;
+        EntityPlayerActionPack pack = spi.getActionPack();
+        ServerLevel level = bot.level();
+
+        // 2. Self-Defense against attacking Monsters (kites Creepers away from the build site!)
+        Monster threat = findNearbyMonster(bot, 6.0);
+        if (threat != null) {
+            fightMobThreat(bot, pack, threat);
+            return;
+        }
+
+        if (job.paused) {
+            pack.stopAll();
+            return;
+        }
+
+        if (job.queue.isEmpty()) {
+            cleanupScaffolding(level, job);
+            pack.stopAll();
+            activeJobs.remove(job.botName.toLowerCase(Locale.ROOT));
+            ServerPlayer owner = findPlayer(server, job.ownerName);
+            if (owner != null) {
+                owner.sendSystemMessage(
+                        Component.literal("✦ Guild Builder " + job.botName + " completed " + job.label + " (" + job.doneOps + " blocks)!")
+                                .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
+                        false
+                );
+                level.playSound(null, owner.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.8f, 1.1f);
+            }
+            HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] BUILDER_DONE {} owner={} mode={} ops={}",
+                    job.botName, job.ownerName, job.mode, job.doneOps);
+            return;
+        }
+
+        if (job.opCooldown > 0) {
+            job.opCooldown--;
+        }
+
+        BlockOp next = job.queue.peekFirst();
+        if (next == null) return;
+
+        // Skip no-op blocks instantly (already matching state!)
+        if (level.getBlockState(next.pos).equals(next.targetState)) {
+            job.queue.pollFirst();
+            job.doneOps++;
+            return;
+        }
+
+        Vec3 targetCenter = Vec3.atCenterOf(next.pos);
+        double hDist = Math.hypot(targetCenter.x - bot.getX(), targetCenter.z - bot.getZ());
+        double vDiff = targetCenter.y - (bot.getY() + 1.0);
+
+        // 3. Scaffolding Climbing for high out-of-reach blocks (y > bot + 3.2)!
+        if (vDiff > 3.2 && hDist <= 5.5) {
+            climbWithScaffolding(bot, level, job, next.pos);
+            vDiff = targetCenter.y - (bot.getY() + 1.0);
+        }
+
+        // 4. Move within reach using 3D A* Pathfinding + Anti-Stuck Recovery!
+        if (hDist > 4.6 || Math.abs(vDiff) > 4.2) {
+            moveBuilderToward(bot, pack, job, next.pos);
+            return;
+        }
+
+        // In reach -> stop walking, look at block, execute op when cooldown == 0!
+        pack.setForward(0.0f);
+        pack.setStrafing(0.0f);
+        pack.setSprinting(false);
+        lookAt(bot, pack, targetCenter);
+
+        if (job.opCooldown > 0) {
+            return;
+        }
+
+        // 5. Strict Survival Material Consumption (Owner Inventory OR Nearby Supply Chest within 12m!)
+        if (next.consumeMaterial && next.requiredItem != null && next.requiredItem != Items.AIR) {
+            ServerPlayer owner = findPlayer(server, job.ownerName);
+            boolean paid = false;
+            if (job.mode.equals("FLATTEN") && job.reclaimedFill > 0) {
+                job.reclaimedFill--;
+                paid = true;
+            }
+            if (!paid) {
+                paid = consumeMaterialFromOwnerOrChest(level, owner, job.anchor, next.requiredItem);
+            }
+            if (!paid) {
+                job.paused = true;
+                job.pauseReason = next.requiredItem.getDefaultInstance().getHoverName().getString();
+                if (owner != null) {
+                    owner.sendSystemMessage(
+                            Component.literal("✦ Builder " + job.botName + " paused: needs more [" + job.pauseReason
+                                    + "] in your inventory or a nearby chest! Place materials & say '@bram resume'.")
+                                    .withStyle(ChatFormatting.YELLOW),
+                            false
+                    );
+                }
+                HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] BUILDER_PAUSED {} missing={}", job.botName, job.pauseReason);
+                return;
+            }
+        }
+
+        // Execute block break or place cleanly!
+        BlockState prev = level.getBlockState(next.pos);
+        if (next.targetState.isAir()) {
+            if (!isProtectedBlock(prev)) {
+                level.destroyBlock(next.pos, !job.mode.equals("MOVE"));
+                if (job.mode.equals("FLATTEN") && (prev.is(Blocks.DIRT) || prev.is(Blocks.GRASS_BLOCK) || prev.is(Blocks.STONE) || prev.is(Blocks.COBBLESTONE))) {
+                    job.reclaimedFill++;
+                }
+            }
+        } else {
+            // Never bury the builder inside the block being placed
+            if (bot.blockPosition().equals(next.pos) || bot.blockPosition().above().equals(next.pos)) {
+                bot.setPos(bot.getX(), next.pos.getY() + 1.05, bot.getZ());
+            }
+            level.setBlock(next.pos, next.targetState, 3);
+            level.playSound(null, next.pos, SoundEvents.STONE_PLACE, SoundSource.BLOCKS, 0.7f, 1.0f);
+            level.sendParticles(ParticleTypes.HAPPY_VILLAGER, next.pos.getX() + 0.5, next.pos.getY() + 0.8, next.pos.getZ() + 0.5, 2, 0.25, 0.25, 0.25, 0.01);
+        }
+
+        bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+        job.queue.pollFirst();
+        job.doneOps++;
+        job.opCooldown = job.ticksPerOp;
+        job.stuckTicks = 0;
+
+        // Live Action Bar progress every 20 ops
+        job.progressNoticeTicks++;
+        if (job.progressNoticeTicks >= 15) {
+            job.progressNoticeTicks = 0;
+            ServerPlayer owner = findPlayer(server, job.ownerName);
+            if (owner != null) {
+                int pct = (job.totalOps > 0) ? (int) Math.round((job.doneOps * 100.0) / job.totalOps) : 100;
+                owner.sendSystemMessage(
+                        Component.literal("✦ " + job.botName + " [" + job.label + "]: " + job.doneOps + "/" + job.totalOps + " (" + pct + "%)")
+                                .withStyle(ChatFormatting.YELLOW),
+                        true
+                );
+            }
+        }
+    }
+
+    private void climbWithScaffolding(ServerPlayer bot, ServerLevel level, ActiveJob job, BlockPos target) {
+        BlockPos scafBase = bot.blockPosition();
+        if (level.getBlockState(scafBase).isAir()) {
+            level.setBlock(scafBase, Blocks.SCAFFOLDING.defaultBlockState(), 3);
+            job.tempScaffolding.add(scafBase.immutable());
+        }
+        BlockPos above = scafBase.above();
+        if (level.getBlockState(above).isAir() && level.getBlockState(above.above()).isAir()) {
+            level.setBlock(above, Blocks.SCAFFOLDING.defaultBlockState(), 3);
+            job.tempScaffolding.add(above.immutable());
+            bot.setPos(scafBase.getX() + 0.5, above.getY() + 0.05, scafBase.getZ() + 0.5);
+            level.playSound(null, above, SoundEvents.SCAFFOLDING_PLACE, SoundSource.BLOCKS, 0.8f, 1.1f);
+            level.sendParticles(ParticleTypes.CLOUD, above.getX() + 0.5, above.getY() + 0.5, above.getZ() + 0.5, 4, 0.2, 0.2, 0.2, 0.01);
+            HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] BUILDER_SCAFFOLD {} y={}", job.botName, above.getY());
+        }
+    }
+
+    private void cleanupScaffolding(ServerLevel level, ActiveJob job) {
+        for (int i = job.tempScaffolding.size() - 1; i >= 0; i--) {
+            BlockPos p = job.tempScaffolding.get(i);
+            if (level.getBlockState(p).is(Blocks.SCAFFOLDING)) {
+                level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
+            }
+        }
+        job.tempScaffolding.clear();
+    }
+
+    private void moveBuilderToward(ServerPlayer bot, EntityPlayerActionPack pack, ActiveJob job, BlockPos goal) {
+        ServerLevel level = bot.level();
+        Vec3 cur = bot.position();
+        if (job.lastBotPos != null && cur.distanceToSqr(job.lastBotPos) < 0.006) {
+            job.stuckTicks++;
+        } else {
+            job.stuckTicks = 0;
+        }
+        job.lastBotPos = cur;
+
+        // Anti-Stuck Recovery: cleanly step to nearest safe stand position near the work block!
+        if (job.stuckTicks >= 30) {
+            Vec3 goalVec = Vec3.atBottomCenterOf(goal);
+            Vec3 safe = HumanPathfinder.findSafeStandNear(level, goalVec, cur, 3.0);
+            if (safe != null) {
+                bot.setPos(safe.x, safe.y, safe.z);
+            } else {
+                // Place scaffolding under target column if elevated
+                bot.setPos(goal.getX() + 0.5, goal.getY() + 1.0, goal.getZ() + 0.5);
+            }
+            job.stuckTicks = 0;
+            job.navPath = List.of();
+            return;
+        }
+
+        // Compute 3D A* path cleanly
+        BlockPos standGoal = goal;
+        if (job.navPath.isEmpty() || job.navIndex >= job.navPath.size()
+                || (tickCounter - job.lastPathTick) >= 24L
+                || job.lastPathGoal == null || job.lastPathGoal.distSqr(standGoal) > 9.0) {
+            job.navPath = HumanPathfinder.computePath(level, bot.blockPosition(), standGoal, 200);
+            job.navIndex = 0;
+            job.lastPathTick = tickCounter;
+            job.lastPathGoal = standGoal;
+        }
+
+        Vec3 stepPos = Vec3.atBottomCenterOf(goal);
+        if (!job.navPath.isEmpty() && job.navIndex < job.navPath.size()) {
+            BlockPos wp = job.navPath.get(job.navIndex);
+            if (Math.hypot(wp.getX() + 0.5 - bot.getX(), wp.getZ() + 0.5 - bot.getZ()) < 1.1) {
+                job.navIndex++;
+            }
+            if (job.navIndex < job.navPath.size()) {
+                stepPos = Vec3.atBottomCenterOf(job.navPath.get(job.navIndex));
+            }
+        }
+
+        lookAt(bot, pack, new Vec3(stepPos.x, bot.getEyeY(), stepPos.z));
+        pack.setForward(1.0f);
+        pack.setStrafing(0.0f);
+        pack.setSprinting(cur.distanceTo(stepPos) > 5.0);
+        if (stepPos.y > bot.getY() + 0.4 && bot.onGround()) {
+            pack.start(EntityPlayerActionPack.ActionType.JUMP, EntityPlayerActionPack.Action.once());
+        }
+    }
+
+    private void fightMobThreat(ServerPlayer bot, EntityPlayerActionPack pack, Monster mob) {
+        double dist = bot.distanceTo(mob);
+        lookAt(bot, pack, mob.getEyePosition());
+        boolean isCreeper = mob instanceof Creeper;
+        pack.setForward(isCreeper && dist < 3.5 ? -0.9f : (dist > 2.6 ? 1.0f : 0.2f));
+        pack.setStrafing(0.0f);
+        pack.setSprinting(dist > 4.0);
+        if (dist <= 3.6 && bot.getAttackStrengthScale(0.5f) >= 0.85f) {
+            bot.attack(mob);
+            bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+            bot.resetAttackStrengthTicker();
+            if (isCreeper) {
+                Vec3 away = mob.position().subtract(bot.position()).normalize();
+                mob.push(away.x * 0.9, 0.28, away.z * 0.9);
+            }
+        }
+    }
+
+    private static Monster findNearbyMonster(ServerPlayer bot, double range) {
+        List<Monster> mobs = bot.level().getEntitiesOfClass(
+                Monster.class,
+                bot.getBoundingBox().inflate(range),
+                m -> m.isAlive() && !m.isRemoved()
+        );
+        Monster best = null;
+        double bestDist = Double.MAX_VALUE;
+        for (Monster m : mobs) {
+            double d = bot.distanceTo(m);
+            if (m instanceof Creeper) d *= 0.6; // Prioritize pushing Creepers away from builds!
+            if (d < bestDist) {
+                bestDist = d;
+                best = m;
+            }
+        }
+        return best;
+    }
+
+    private static void lookAt(ServerPlayer bot, EntityPlayerActionPack pack, Vec3 pt) {
+        double dx = pt.x - bot.getX();
+        double dy = pt.y - bot.getEyeY();
+        double dz = pt.z - bot.getZ();
+        double h = Math.max(0.001, Math.hypot(dx, dz));
+        float yaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0);
+        float pitch = (float) (-Math.toDegrees(Math.atan2(dy, h)));
+        pack.look(yaw, pitch);
+        bot.setYRot(yaw);
+        bot.setXRot(pitch);
+    }
+
+    private static boolean consumeMaterialFromOwnerOrChest(ServerLevel level, ServerPlayer owner, BlockPos anchor, Item item) {
+        if (owner != null) {
+            for (int i = 0; i < owner.getInventory().getContainerSize(); i++) {
+                ItemStack st = owner.getInventory().getItem(i);
+                if (!st.isEmpty() && st.is(item)) {
+                    st.shrink(1);
+                    return true;
+                }
+            }
+        }
+        // Scan nearby Supply Chests / Barrels within 12 blocks of the build anchor!
+        BlockPos minP = anchor.offset(-12, -4, -12);
+        BlockPos maxP = anchor.offset(12, 6, 12);
+        for (BlockPos p : BlockPos.betweenClosed(minP, maxP)) {
+            BlockEntity be = level.getBlockEntity(p);
+            if (be instanceof Container cont) {
+                for (int i = 0; i < cont.getContainerSize(); i++) {
+                    ItemStack st = cont.getItem(i);
+                    if (!st.isEmpty() && st.is(item)) {
+                        st.shrink(1);
+                        cont.setChanged();
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasProtectedContainerInBox(ServerLevel level, BlockPos a, BlockPos b) {
+        int minX = Math.min(a.getX(), b.getX()), maxX = Math.max(a.getX(), b.getX());
+        int minY = Math.min(a.getY(), b.getY()), maxY = Math.max(a.getY(), b.getY());
+        int minZ = Math.min(a.getZ(), b.getZ()), maxZ = Math.max(a.getZ(), b.getZ());
+        for (int y = minY; y <= maxY; y++) {
+            for (int x = minX; x <= maxX; x++) {
+                for (int z = minZ; z <= maxZ; z++) {
+                    BlockEntity be = level.getBlockEntity(new BlockPos(x, y, z));
+                    if (be instanceof Container cont && !cont.isEmpty()) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    // =========================================================================
+    // Planners: FLATTEN, MOVE & 5 Fantasy BLUEPRINTS
+    // =========================================================================
+    private static List<BlockOp> planFlattenOps(ServerLevel level, Selection sel) {
+        List<BlockOp> ops = new ArrayList<>();
+        int minX = Math.min(sel.pos1.getX(), sel.pos2.getX()), maxX = Math.max(sel.pos1.getX(), sel.pos2.getX());
+        int minY = Math.min(sel.pos1.getY(), sel.pos2.getY()), maxY = Math.max(sel.pos1.getY(), sel.pos2.getY());
+        int minZ = Math.min(sel.pos1.getZ(), sel.pos2.getZ()), maxZ = Math.max(sel.pos1.getZ(), sel.pos2.getZ());
+
+        // Pass 1: Clear blocks above floorY (top-down so trees/sand fall cleanly!)
+        for (int y = maxY; y > minY; y--) {
+            for (int x = minX; x <= maxX; x++) {
+                for (int z = minZ; z <= maxZ; z++) {
+                    BlockPos p = new BlockPos(x, y, z);
+                    BlockState st = level.getBlockState(p);
+                    if (!st.isAir() && !isProtectedBlock(st)) {
+                        ops.add(new BlockOp(p, Blocks.AIR.defaultBlockState(), false, Items.AIR));
+                    }
+                }
+            }
+        }
+        // Pass 2: Level floorY (fill air/water holes with dirt/cobblestone)
+        for (int x = minX; x <= maxX; x++) {
+            for (int z = minZ; z <= maxZ; z++) {
+                BlockPos p = new BlockPos(x, minY, z);
+                BlockState st = level.getBlockState(p);
+                if (st.isAir() || st.is(Blocks.WATER)) {
+                    ops.add(new BlockOp(p, Blocks.DIRT.defaultBlockState(), true, Items.DIRT));
+                }
+            }
+        }
+        return ops;
+    }
+
+    private static List<BlockOp> planMoveOps(ServerLevel level, Selection sel, BlockPos destOrigin) {
+        int minX = Math.min(sel.pos1.getX(), sel.pos2.getX()), maxX = Math.max(sel.pos1.getX(), sel.pos2.getX());
+        int minY = Math.min(sel.pos1.getY(), sel.pos2.getY()), maxY = Math.max(sel.pos1.getY(), sel.pos2.getY());
+        int minZ = Math.min(sel.pos1.getZ(), sel.pos2.getZ()), maxZ = Math.max(sel.pos1.getZ(), sel.pos2.getZ());
+
+        List<BlockOp> dismantle = new ArrayList<>();
+        List<BlockOp> rebuild = new ArrayList<>();
+
+        // Snapshot non-air blocks preserving exact BlockState!
+        for (int y = maxY; y >= minY; y--) {
+            for (int x = minX; x <= maxX; x++) {
+                for (int z = minZ; z <= maxZ; z++) {
+                    BlockPos src = new BlockPos(x, y, z);
+                    BlockState st = level.getBlockState(src);
+                    if (st.isAir() || isProtectedBlock(st)) continue;
+                    dismantle.add(new BlockOp(src, Blocks.AIR.defaultBlockState(), false, Items.AIR));
+                }
+            }
+        }
+        for (int y = minY; y <= maxY; y++) {
+            for (int x = minX; x <= maxX; x++) {
+                for (int z = minZ; z <= maxZ; z++) {
+                    BlockPos src = new BlockPos(x, y, z);
+                    BlockState st = level.getBlockState(src);
+                    if (st.isAir() || isProtectedBlock(st)) continue;
+                    BlockPos dst = destOrigin.offset(x - minX, y - minY, z - minZ);
+                    rebuild.add(new BlockOp(dst, st, false, Items.AIR));
+                }
+            }
+        }
+        dismantle.addAll(rebuild);
+        return dismantle;
+    }
+
+    private static List<BlockOp> generateBlueprintOps(BlockPos origin, String rawName) {
+        String bp = (rawName == null ? "" : rawName.trim().toLowerCase(Locale.ROOT));
+        List<BlockOp> ops = new ArrayList<>();
+        switch (bp) {
+            case "watchtower", "tower" -> {
+                // 5x10x5 Valoria Watchtower (demonstrates scaffolding climbing up to Y+9!)
+                for (int y = 0; y <= 9; y++) {
+                    for (int x = 0; x <= 4; x++) {
+                        for (int z = 0; z <= 4; z++) {
+                            boolean edgeX = (x == 0 || x == 4);
+                            boolean edgeZ = (z == 0 || z == 4);
+                            boolean corner = edgeX && edgeZ;
+                            Block b = null;
+                            if (y == 0) {
+                                b = Blocks.COBBLESTONE;
+                            } else if (y <= 7) {
+                                if (corner) b = Blocks.OAK_LOG;
+                                else if (edgeX || edgeZ) {
+                                    if (y <= 2 && x == 2 && z == 0) b = null; // doorway
+                                    else if ((y == 4 || y == 5) && (x == 2 || z == 2)) b = Blocks.GLASS;
+                                    else b = (y <= 2) ? Blocks.COBBLESTONE : Blocks.OAK_PLANKS;
+                                }
+                            } else if (y == 8) {
+                                b = Blocks.OAK_PLANKS; // top platform
+                            } else {
+                                // Battlements at y == 9
+                                if ((edgeX || edgeZ) && ((x + z) % 2 == 0)) b = Blocks.COBBLESTONE;
+                                else if (x == 2 && z == 2) b = Blocks.LANTERN;
+                            }
+                            if (b != null) addOp(ops, origin.offset(x, y, z), b);
+                        }
+                    }
+                }
+            }
+            case "cottage", "house" -> {
+                // 7x6x7 Medieval Timber Cottage
+                for (int y = 0; y <= 5; y++) {
+                    for (int x = 0; x <= 6; x++) {
+                        for (int z = 0; z <= 6; z++) {
+                            boolean edgeX = (x == 0 || x == 6);
+                            boolean edgeZ = (z == 0 || z == 6);
+                            boolean corner = edgeX && edgeZ;
+                            Block b = null;
+                            if (y == 0) {
+                                b = Blocks.COBBLESTONE;
+                            } else if (y <= 3) {
+                                if (corner) b = Blocks.OAK_LOG;
+                                else if (edgeX || edgeZ) {
+                                    if (y <= 2 && x == 3 && z == 0) b = null; // doorway
+                                    else if (y == 2 && (x == 3 || z == 3)) b = Blocks.GLASS;
+                                    else b = Blocks.OAK_PLANKS;
+                                }
+                            } else if (y == 4) {
+                                if (edgeX || edgeZ) b = Blocks.SPRUCE_PLANKS;
+                            } else {
+                                if (x >= 1 && x <= 5 && z >= 1 && z <= 5) b = Blocks.SPRUCE_PLANKS;
+                            }
+                            if (b != null) addOp(ops, origin.offset(x, y, z), b);
+                        }
+                    }
+                }
+                addOp(ops, origin.offset(3, 4, 3), Blocks.LANTERN);
+            }
+            case "storage_barn", "barn", "storage" -> {
+                // 9x6x7 Guild Storage Hall
+                for (int y = 0; y <= 5; y++) {
+                    for (int x = 0; x <= 8; x++) {
+                        for (int z = 0; z <= 6; z++) {
+                            boolean edgeX = (x == 0 || x == 8);
+                            boolean edgeZ = (z == 0 || z == 6);
+                            boolean pillar = (edgeX || edgeZ) && (x % 4 == 0 && (z == 0 || z == 6));
+                            Block b = null;
+                            if (y == 0) b = Blocks.STONE_BRICKS;
+                            else if (y <= 3) {
+                                if (pillar) b = Blocks.OAK_LOG;
+                                else if (edgeX || edgeZ) {
+                                    if (y <= 2 && x == 4 && z == 0) b = null;
+                                    else b = (y == 1) ? Blocks.STONE_BRICKS : Blocks.OAK_PLANKS;
+                                }
+                            } else if (y == 4) {
+                                if (edgeX || edgeZ) b = Blocks.SPRUCE_PLANKS;
+                            } else {
+                                if (x >= 1 && x <= 7 && z >= 1 && z <= 5) b = Blocks.SPRUCE_PLANKS;
+                            }
+                            if (b != null) addOp(ops, origin.offset(x, y, z), b);
+                        }
+                    }
+                }
+                addOp(ops, origin.offset(2, 4, 3), Blocks.LANTERN);
+                addOp(ops, origin.offset(6, 4, 3), Blocks.LANTERN);
+            }
+            case "bridge" -> {
+                // 11x3x5 Arched Stone Bridge
+                for (int x = 0; x <= 10; x++) {
+                    int archY = (x >= 2 && x <= 8) ? ((x >= 4 && x <= 6) ? 2 : 1) : 0;
+                    for (int z = 0; z <= 4; z++) {
+                        addOp(ops, origin.offset(x, archY, z), Blocks.COBBLESTONE);
+                        if (z == 0 || z == 4) {
+                            addOp(ops, origin.offset(x, archY + 1, z), (x % 5 == 0) ? Blocks.OAK_LOG : Blocks.OAK_FENCE);
+                            if (x == 5) addOp(ops, origin.offset(x, archY + 2, z), Blocks.LANTERN);
+                        }
+                    }
+                }
+            }
+            case "wall_segment", "wall" -> {
+                // 9x6x3 Fortress Battlement Wall
+                for (int y = 0; y <= 5; y++) {
+                    for (int x = 0; x <= 8; x++) {
+                        for (int z = 0; z <= 2; z++) {
+                            if (y <= 4) {
+                                if (z == 0 || z == 2 || y == 4) addOp(ops, origin.offset(x, y, z), Blocks.STONE_BRICKS);
+                            } else {
+                                if ((z == 0 || z == 2) && (x % 2 == 0)) addOp(ops, origin.offset(x, y, z), Blocks.STONE_BRICKS);
+                            }
+                        }
+                    }
+                }
+            }
+            default -> {
+                return List.of();
+            }
+        }
+        // Sort bottom-to-top so builder constructs naturally from foundation upward!
+        ops.sort(Comparator.comparingInt((BlockOp o) -> o.pos.getY())
+                .thenComparingInt(o -> o.pos.getX())
+                .thenComparingInt(o -> o.pos.getZ()));
+        return ops;
+    }
+
+    private static void addOp(List<BlockOp> ops, BlockPos pos, Block block) {
+        ops.add(new BlockOp(pos.immutable(), block.defaultBlockState(), true, block.asItem()));
+    }
+
+    private static Map<String, Integer> summarizeMaterials(List<BlockOp> ops) {
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        for (BlockOp op : ops) {
+            if (!op.consumeMaterial || op.requiredItem == null || op.requiredItem == Items.AIR) continue;
+            String id = BuiltInRegistries.ITEM.getKey(op.requiredItem).getPath();
+            counts.merge(id, 1, Integer::sum);
+        }
+        return counts;
+    }
+
+    private static String formatMats(Map<String, Integer> mats) {
+        StringBuilder sb = new StringBuilder();
+        for (Map.Entry<String, Integer> e : mats.entrySet()) {
+            if (!sb.isEmpty()) sb.append(',');
+            sb.append(e.getKey()).append(':').append(e.getValue());
+        }
+        return sb.toString();
+    }
+
+    private static ServerPlayer findPlayer(MinecraftServer server, String name) {
+        if (server == null || name == null || name.isBlank()) return null;
+        for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
+            if (sp.getScoreboardName().equalsIgnoreCase(name)) return sp;
+        }
+        return null;
+    }
+}

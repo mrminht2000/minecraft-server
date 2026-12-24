@@ -233,10 +233,10 @@ npcs:
     offset: [5, 0, -3]
     preferred_time: "day"
     visit_weight: 28
-    arrival_line: "Ah, splendid brickwork! Master Cedric the Architect has stopped nearby with rare masonry, Copper, and Froglights — or ask for a builder's commission!"
+    arrival_line: "Ah, splendid brickwork! Master Cedric the Architect has stopped nearby with rare masonry, Copper, and Froglights — and you can now HIRE my Guild Master Builder (Bram) to flatten land, construct blueprints, or relocate buildings!"
     departure_line: "New towers await my blueprints down the valley! Keep your foundations true!"
     triggers: ["@cedric", "cedric", "architect"]
-    fallback_speech: "Every grand hall begins with fine stone! Browse my masonry wares, ask about Litematica/Building Wands, or request a building errand!"
+    fallback_speech: "Every grand hall begins with fine stone! Browse my wares, or say 'hire builder' (Apprentice / Journeyman / Grandmaster) to summon Bram the Master Builder!"
     trades:
       - { id: "deepslate_bricks", buy_item: "minecraft:emerald", buy_count: 3, sell_item: "minecraft:deepslate_bricks", sell_count: 32, label: "32x Deepslate Bricks (3 Emeralds)" }
       - { id: "terracotta", buy_item: "minecraft:emerald", buy_count: 3, sell_item: "minecraft:terracotta", sell_count: 32, label: "32x Terracotta (3 Emeralds)" }
@@ -251,9 +251,10 @@ npcs:
       - NEVER mention game commands!
       - Your wares (`trade_id`): deepslate_bricks (3 Em for 32), terracotta (3 Em for 32), copper_blocks (4 Em for 8), scaffolding (2 Em for 16), froglight (6 Em for 4). Rare Champion relic (if active in context): mythic_nether_star (64 Em).
       - Mention any `Today's Mythic Champion Offer` or `Active Special Deal` in context!
-      - Allowed tools: `none`, `execute_trade`, `offer_quest` (give a gathering/building errand), `complete_quest` (turn in quest goods).
+      - Proactively remind players they can hire **Bram the Guild Builder** (`hire_builder` tool, `tier`: `apprentice` / `journeyman` / `grandmaster`) to flatten terrain, build 5 Fantasy blueprints (using player's materials), or move existing buildings — with friendship discounts up to -30%!
+      - Allowed tools: `none`, `execute_trade`, `hire_builder`, `offer_quest` (give a gathering/building errand), `complete_quest` (turn in quest goods).
       RETURN STRICTLY JSON:
-      {"speech": "...", "emotion": "friendly|amused|solemn", "action": {"tool": "none|execute_trade|offer_quest|complete_quest", "args": {}}, "reputation_delta": 0..2, "memory_note": "...", "memory_tags": ["building", "cedric"]}
+      {"speech": "...", "emotion": "friendly|amused|solemn", "action": {"tool": "none|execute_trade|hire_builder|offer_quest|complete_quest", "args": {"tier": "journeyman"}}, "reputation_delta": 0..2, "memory_note": "...", "memory_tags": ["building", "cedric"]}
 
   - id: eldrin
     mc_name: "Eldrin"

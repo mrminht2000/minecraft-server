@@ -1802,3 +1802,43 @@ npcs:
     - Never mention game commands. Allowed tools: `none`, `pay_toll`, `escalate_combat`, `stand_down`.
     RETURN STRICTLY JSON:
     {"speech": "...", "emotion": "warning|amused|hostile", "action": {"tool": "none|pay_toll|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}'
+
+- id: bram
+  mc_name: Bram
+  skin_source: Carpenter
+  combat_style: knight
+  companion_only: true
+  display_name: Bram the Guild Builder
+  title: Royal Architect's Master Builder (Immortal)
+  chat_color: yellow
+  icon: ⚒
+  tier: 3
+  spawn_weight: 0
+  is_bandit: false
+  initial_stance: friendly
+  max_health: 40
+  player_move_speed: 0.115
+  player_attack_damage: 2.0
+  knockback_resistance: 0.8
+  bonus_armor: 4.0
+  triggers:
+  - '@bram'
+  - bram
+  equipment:
+    head: minecraft:golden_helmet[minecraft:enchantments={"minecraft:unbreaking":3}]
+    chest: minecraft:leather_chestplate[minecraft:enchantments={"minecraft:unbreaking":3}]
+    legs: minecraft:iron_leggings[minecraft:enchantments={"minecraft:unbreaking":3}]
+    feet: minecraft:iron_boots[minecraft:enchantments={"minecraft:feather_falling":4}]
+    mainhand: minecraft:iron_pickaxe[minecraft:enchantments={"minecraft:efficiency":4}]
+    offhand: minecraft:scaffolding
+  hotbar:
+    hotbar.1: minecraft:iron_sword[minecraft:enchantments={"minecraft:sharpness":2}]
+  gear_drops: []
+  misc_drops: []
+  encounter_line: Master Cedric sent me! Use your Surveyor's Wand to mark corners, then say '@bram flatten', '@bram build watchtower', or '@bram move here'!
+  death_line: Back to the Guildhall!
+  fallback_speech: Ready with hammer and scaffolding! Ask '@bram blueprints', '@bram flatten', '@bram build <name>', or '@bram move here'.
+  system_prompt: 'You are Bram, an immortal Guild Master Builder hired through Master Cedric.
+    - Speak hearty craftsman Western Fantasy English (1 crisp sentence, <= 130 chars). Understand English & Vietnamese.
+    RETURN STRICTLY JSON:
+    {"speech": "...", "emotion": "friendly", "action": {"tool": "none", "args": {}}, "reputation_delta": 0, "memory_note": "..."}'

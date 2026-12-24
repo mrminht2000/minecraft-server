@@ -213,6 +213,7 @@ class WorldDirector:
         self._active_skirmish_pairs: set[tuple[str, str]] = set()
         self.npc_last_spawned_at: dict[str, float] = {}
         self._last_spawn_was_nemesis: bool = False
+        self.active_builders: dict[str, dict[str, Any]] = {}  # owner_lower -> {tier, mc_name, expires_at}
         self.chat_rate_limit: dict[str, float] = {}
         self._sit_cache: dict[str, tuple[float, str]] = {}
         self._skin_cache: dict[str, tuple[float, dict[str, Any]]] = {}
@@ -890,6 +891,18 @@ class WorldDirector:
                 if note_t:
                     await self.rcon.system_notice_near(player, 48, f"✦ {note_t}", "aqua" if ok_t else "red")
                 return
+
+        # Direct commands to hired Guild Master Builder (@bram ...)
+        if lower.startswith("@bram") or lower.startswith("bram "):
+            if player.lower() in self.active_builders:
+                await self._handle_builder_chat(player, message)
+                return
+            await self.rcon.system_notice(
+                player,
+                "You have not hired Bram the Guild Builder yet — speak to Master Cedric the Architect ('hire builder') to summon him!",
+                "yellow",
+            )
+            return
 
         # --- Minimal admin/setup helpers (regular players never need `!` prefixes!) ---
         if lower in {"!npc", "!npc help"}:
@@ -3456,6 +3469,20 @@ class WorldDirector:
             if not ok:
                 decision.speech = f"Hold fast, {player} — {note}"
                 trade_note = ""
+        elif decision.tool == "hire_builder" and npc_id == "cedric":
+            tier = str(decision.args.get("tier", "journeyman")).strip().lower()
+            if tier not in {"apprentice", "journeyman", "grandmaster"}:
+                if any(k in low_msg for k in ("grandmaster", "master", "fast", "nhanh", "cao")):
+                    tier = "grandmaster"
+                elif any(k in low_msg for k in ("apprentice", "cheap", "re", "rẻ")):
+                    tier = "apprentice"
+                else:
+                    tier = "journeyman"
+            ok, note = await self._hire_builder(player, tier)
+            trade_note = f" ({note})" if note else ""
+            if not ok:
+                decision.speech = f"Hold on, {player} — {note}"
+                trade_note = ""
         elif decision.tool == "cleanse_curse" and npc_id == "eldrin":
             ok, note = await self._cleanse_curse(player)
             trade_note = f" ({note})" if note else ""
@@ -3525,6 +3552,233 @@ class WorldDirector:
             await self._handle_bounty_claim(player)
         elif npc_id == "orin" and decision.tool == "start_ascension_trial":
             await self.start_ascension_trial(player)
+
+    async def _compute_builder_fee(self, player: str, ops: int, tier: str) -> tuple[int, int]:
+        """Scale Emerald labor fee by block count, builder skill tier, and friendship with Master Cedric!"""
+        per_em = {"apprentice": 40.0, "journeyman": 25.0, "grandmaster": 14.0}.get(tier, 25.0)
+        min_fee = {"apprentice": 4, "journeyman": 8, "grandmaster": 14}.get(tier, 8)
+        base = max(min_fee, math.ceil(max(1, ops) / per_em))
+        rel = await self.memory.get_relationship("cedric", player)
+        rep = await self.memory.get_reputation(player)
+        trust = int(rel.get("trust_score", 0))
+        disc_pct = 30 if (trust >= 40 or rep >= 40) else (20 if (trust >= 20 or rep >= 20) else (10 if trust >= 10 else 0))
+        final_fee = max(2, math.ceil(base * (100 - disc_pct) / 100.0))
+        return final_fee, disc_pct
+
+    async def _hire_builder(self, player: str, tier: str) -> tuple[bool, str]:
+        """Summon Bram the Immortal Guild Master Builder via Master Cedric & hand player a Surveyor's Wand."""
+        p = sanitize_player(player)
+        p_key = p.lower()
+        if p_key in self.active_builders:
+            cur = self.active_builders[p_key]
+            cur["tier"] = tier
+            cur["expires_at"] = time.time() + 1800.0
+            await self.rcon.command(
+                f'give {p} minecraft:stick[minecraft:custom_name={{text:"Guild Surveyor\'s Wand",color:"gold",bold:true}},minecraft:enchantment_glint_override=true] 1'
+            )
+            return True, f"Upgraded Bram to {tier.title()} tier & refreshed Surveyor's Wand (30m)!"
+        if len(self.active_builders) >= 1:
+            return False, "Bram the Guild Builder is currently working on another adventurer's project!"
+
+        pos = await self.get_player_pos(p)
+        if not pos:
+            return False, "could not locate you."
+        px, py, pz, dim = pos
+        if dim != "minecraft:overworld":
+            return False, "Guild Builders operate in the Overworld only."
+
+        # Spawn Bram right beside player with Carpenter skin & tools
+        await self.rcon.command("player Bram kill")
+        await self.rcon.command(f"player Bram spawn at {px + 2.0:.1f} {py:.1f} {pz + 2.0:.1f} facing 0 0 in {dim} in survival")
+        await asyncio.sleep(0.5)
+        await self.rcon.command('item replace entity Bram armor.head with minecraft:golden_helmet[minecraft:enchantments={"minecraft:unbreaking":3}]')
+        await self.rcon.command('item replace entity Bram armor.chest with minecraft:leather_chestplate[minecraft:enchantments={"minecraft:unbreaking":3}]')
+        await self.rcon.command('item replace entity Bram armor.legs with minecraft:iron_leggings[minecraft:enchantments={"minecraft:unbreaking":3}]')
+        await self.rcon.command('item replace entity Bram armor.feet with minecraft:iron_boots[minecraft:enchantments={"minecraft:feather_falling":4}]')
+        await self.rcon.command('item replace entity Bram weapon.mainhand with minecraft:iron_pickaxe[minecraft:enchantments={"minecraft:efficiency":4}]')
+        await self.rcon.command('item replace entity Bram weapon.offhand with minecraft:scaffolding')
+        await self.rcon.command('item replace entity Bram hotbar.1 with minecraft:iron_sword[minecraft:enchantments={"minecraft:sharpness":2}]')
+        await self._apply_fake_player_skin("Bram", "Carpenter", "⚒ [Builder] ", "yellow")
+        await self.rcon.command(
+            f'give {p} minecraft:stick[minecraft:custom_name={{text:"Guild Surveyor\'s Wand",color:"gold",bold:true}},minecraft:enchantment_glint_override=true] 1'
+        )
+        self.active_builders[p_key] = {"tier": tier, "mc_name": "Bram", "expires_at": time.time() + 1800.0}
+        await self.memory.touch_relationship("cedric", player, trust_delta=4)
+        speed_lbl = {"apprentice": "0.8 blk/s", "journeyman": "1.7 blk/s", "grandmaster": "4.0 blk/s"}.get(tier, "1.7 blk/s")
+        return True, (
+            f"Bram ({tier.title()}, {speed_lbl}) arrived! Right-click corners with Surveyor's Wand, then say "
+            f"'@bram flatten', '@bram blueprints', '@bram build watchtower', or '@bram move here'!"
+        )
+
+    async def _handle_builder_chat(self, player: str, message: str) -> None:
+        """Deterministic, ultra-responsive natural chat interface for Guild Builder Bram."""
+        p = sanitize_player(player)
+        p_key = p.lower()
+        info = self.active_builders.get(p_key)
+        if not info:
+            return
+        tier = str(info.get("tier", "journeyman"))
+        low = re.sub(r"^@?bram\b[:,]?\s*", "", message.strip(), flags=re.IGNORECASE).strip().lower()
+        b_cfg = self.roaming_cfgs.get("bram", {"display_name": "Bram the Guild Builder", "title": "Guild Master Builder", "chat_color": "yellow", "icon": "⚒"})
+
+        async def _say(text: str) -> None:
+            await self.rcon.npc_say(
+                p, b_cfg["display_name"], b_cfg["title"], b_cfg["chat_color"], text, b_cfg["icon"],
+                to_player=p, origin="Bram", radius=36, bubble_host="Bram", bubble_ticks=140,
+            )
+
+        if any(k in low for k in ("dismiss", "leave", "bye", "xong rồi", "xong roi", "nghỉ", "nghi")):
+            await self.rcon.command("humanai builder cancel Bram")
+            await self.rcon.command("player Bram kill")
+            self.active_builders.pop(p_key, None)
+            await _say(f"Fine work today, {p}! Heading back to Master Cedric's Guildhall!")
+            return
+
+        if any(k in low for k in ("stop", "cancel", "dừng", "dung", "hủy", "huy")):
+            await self.rcon.command("humanai builder cancel Bram")
+            await _say(f"Halted work and cleared scaffolding, {p}. Ready for new orders!")
+            return
+
+        if any(k in low for k in ("resume", "continue", "tiếp tục", "tiep tuc")):
+            res = await self.rcon.command("humanai builder resume Bram")
+            await _say(f"Back to the hammer, {p}! ({res})")
+            return
+
+        if any(k in low for k in ("status", "progress", "tiến độ", "tien do")):
+            res = await self.rcon.command("humanai builder status Bram")
+            await _say(f"Current job status ({tier.title()}): {res}")
+            return
+
+        if any(k in low for k in ("wand", "stick", "gậy", "gay")):
+            await self.rcon.command(
+                f'give {p} minecraft:stick[minecraft:custom_name={{text:"Guild Surveyor\'s Wand",color:"gold",bold:true}},minecraft:enchantment_glint_override=true] 1'
+            )
+            await _say(f"Here's a fresh Surveyor's Wand, {p}! Right-click for Pos1, Sneak+Right-click for Pos2.")
+            return
+
+        if any(k in low for k in ("blueprints", "list", "mẫu", "mau", "ban ve", "bản vẽ")):
+            await _say(
+                "Available Guild Blueprints: watchtower (5x10x5), cottage (7x6x7), storage_barn (9x6x7), bridge (11x3x5), wall_segment (9x6x3)! "
+                "Say '@bram cost watchtower' or '@bram build watchtower'."
+            )
+            return
+
+        if low.startswith("pos1"):
+            res = await self.rcon.command(f"humanai builder marker {p} pos1")
+            await _say(f"Corner 1 marked ({res})! Stand at the opposite corner and say '@bram pos2'.")
+            return
+        if low.startswith("pos2"):
+            res = await self.rcon.command(f"humanai builder marker {p} pos2")
+            await _say(f"Corner 2 marked ({res})! Now say '@bram flatten' or '@bram move here'.")
+            return
+        if low.startswith("dest"):
+            res = await self.rcon.command(f"humanai builder marker {p} dest")
+            await _say(f"Move destination set ({res})! Say '@bram move' to relocate your marked structure.")
+            return
+
+        # Cost / Bill-of-Materials preview
+        if any(k in low for k in ("cost", "price", "materials", "báo giá", "bao gia", "vật liệu", "vat lieu")):
+            bp = next((n for n in ("watchtower", "cottage", "storage_barn", "bridge", "wall_segment") if n in low), "")
+            if bp:
+                est = await self.rcon.command(f"humanai builder estimate {p} blueprint {bp}")
+                m_ops = re.search(r"ops=(\d+)", est or "")
+                ops = int(m_ops.group(1)) if m_ops else 0
+                fee, disc = await self._compute_builder_fee(p, ops, tier)
+                mats = est.split("mats=", 1)[1] if "mats=" in (est or "") else ""
+                await _say(f"Blueprint '{bp}': {ops} blocks • Fee: {fee} Emeralds (-{disc}% Cedric discount) • Materials needed: {mats}")
+                return
+            est = await self.rcon.command(f"humanai builder estimate {p} flatten none")
+            m_ops = re.search(r"ops=(\d+)", est or "")
+            if m_ops:
+                ops = int(m_ops.group(1))
+                fee, disc = await self._compute_builder_fee(p, ops, tier)
+                await _say(f"Selected region flatten: {ops} ops • Fee ({tier.title()}): {fee} Emeralds (-{disc}% Cedric discount).")
+            else:
+                await _say("Mark Pos1 & Pos2 with your Surveyor's Wand first, or ask '@bram cost watchtower'!")
+            return
+
+        # Mode 1: FLATTEN & CLEAR
+        if any(k in low for k in ("flatten", "clear", "level", "san phẳng", "san phang", "dọn", "don")):
+            m_rad = re.search(r"\b(\d{1,2})\b", low)
+            if m_rad:
+                rad = max(2, min(15, int(m_rad.group(1)) // 2 if int(m_rad.group(1)) >= 6 else int(m_rad.group(1))))
+                await self.rcon.command(f"humanai builder box {p} {rad} 8")
+            est = await self.rcon.command(f"humanai builder estimate {p} flatten none")
+            m_ops = re.search(r"ops=(\d+)", est or "")
+            if not m_ops:
+                await _say(f"Mark an area with your Surveyor's Wand (or say '@bram flatten 9') first, {p}! ({est})")
+                return
+            ops = int(m_ops.group(1))
+            fee, disc = await self._compute_builder_fee(p, ops, tier)
+            have = await self.guardrails._count_item(p, "minecraft:emerald")
+            if have < fee:
+                await _say(f"Flattening {ops} blocks ({tier.title()}) costs {fee} Emeralds (-{disc}% discount), and you carry {have}.")
+                return
+            await self.rcon.command(f"clear {p} minecraft:emerald {fee}")
+            res = await self.rcon.command(f"humanai builder start Bram {p} flatten {tier} none")
+            await _say(f"Paid {fee} Emeralds (-{disc}% Guild discount)! Starting flatten job ({res}) — stand clear!")
+            return
+
+        # Mode 2: BLUEPRINT BUILD
+        if any(k in low for k in ("build", "construct", "xây", "xay")):
+            bp_aliases = {
+                "watchtower": "watchtower", "tower": "watchtower", "tháp": "watchtower",
+                "cottage": "cottage", "house": "cottage", "nhà": "cottage",
+                "storage_barn": "storage_barn", "barn": "storage_barn", "kho": "storage_barn",
+                "bridge": "bridge", "cầu": "bridge",
+                "wall_segment": "wall_segment", "wall": "wall_segment", "tường": "wall_segment",
+            }
+            bp = next((v for k, v in bp_aliases.items() if k in low), "")
+            if not bp:
+                await _say("Which blueprint? Choose: watchtower, cottage, storage_barn, bridge, or wall_segment!")
+                return
+            est = await self.rcon.command(f"humanai builder estimate {p} blueprint {bp}")
+            m_ops = re.search(r"ops=(\d+)", est or "")
+            if not m_ops:
+                await _say(f"Could not plan blueprint '{bp}' ({est}).")
+                return
+            ops = int(m_ops.group(1))
+            fee, disc = await self._compute_builder_fee(p, ops, tier)
+            have = await self.guardrails._count_item(p, "minecraft:emerald")
+            if have < fee:
+                mats = est.split("mats=", 1)[1] if "mats=" in (est or "") else ""
+                await _say(f"Building '{bp}' ({ops} blocks, {tier.title()}) costs {fee} Emeralds (-{disc}% discount; you have {have}). Mats: {mats}")
+                return
+            await self.rcon.command(f"clear {p} minecraft:emerald {fee}")
+            res = await self.rcon.command(f"humanai builder start Bram {p} blueprint {tier} {bp}")
+            await _say(f"Paid {fee} Emeralds (-{disc}% discount)! Constructing '{bp}' ({res}) using materials from your bag/chests!")
+            return
+
+        # Mode 3: MOVE EXISTING STRUCTURE
+        if any(k in low for k in ("move", "relocate", "di chuyển", "di chuyen", "dời", "doi")):
+            if any(k in low for k in ("here", "đây", "day")):
+                await self.rcon.command(f"humanai builder marker {p} dest")
+            est = await self.rcon.command(f"humanai builder estimate {p} move none")
+            m_ops = re.search(r"ops=(\d+)", est or "")
+            if not m_ops:
+                await _say(f"Mark the existing structure with Pos1 & Pos2 first, then stand at the new spot and say '@bram move here'! ({est})")
+                return
+            ops = int(m_ops.group(1))
+            fee, disc = await self._compute_builder_fee(p, ops, tier)
+            have = await self.guardrails._count_item(p, "minecraft:emerald")
+            if have < fee:
+                await _say(f"Relocating {ops} block operations ({tier.title()}) costs {fee} Emeralds (-{disc}% discount; you carry {have}).")
+                return
+            res = await self.rcon.command(f"humanai builder start Bram {p} move {tier} none")
+            if res.startswith("ERR protected_container"):
+                await _say("Empty any chests/barrels inside the marked structure first so no items are lost during relocation!")
+                return
+            if res.startswith("ERR"):
+                await _say(f"Could not start relocation ({res}).")
+                return
+            await self.rcon.command(f"clear {p} minecraft:emerald {fee}")
+            await _say(f"Paid {fee} Emeralds (-{disc}% discount)! Relocating your structure block-by-block ({res})!")
+            return
+
+        await _say(
+            f"Ready ({tier.title()}), {p}! Use your Surveyor's Wand for corners, then say: "
+            f"'@bram flatten [radius]', '@bram blueprints', '@bram build watchtower', '@bram move here', '@bram status', or '@bram dismiss'."
+        )
 
     async def _hire_companion(self, player: str, companion_id: str) -> tuple[bool, str]:
         cid = companion_id if companion_id in {"sera", "finn", "elara", "garrick"} else "sera"

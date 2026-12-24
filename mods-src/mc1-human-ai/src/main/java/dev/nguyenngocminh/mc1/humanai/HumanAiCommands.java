@@ -511,6 +511,110 @@ public final class HumanAiCommands {
                                         )
                                 )
                         )
+                        .then(Commands.literal("builder")
+                                .then(Commands.literal("marker")
+                                        .then(Commands.argument("player", StringArgument.word())
+                                                .then(Commands.argument("which", StringArgument.word())
+                                                        .executes(ctx -> {
+                                                            String res = manager.getBuilderManager().setMarker(
+                                                                    ctx.getSource().getServer(),
+                                                                    StringArgument.getString(ctx, "player"),
+                                                                    StringArgument.getString(ctx, "which")
+                                                            );
+                                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                            return res.startsWith("ERR") ? 0 : 1;
+                                                        })
+                                                )
+                                        )
+                                )
+                                .then(Commands.literal("box")
+                                        .then(Commands.argument("player", StringArgument.word())
+                                                .then(Commands.argument("radiusXZ", IntegerArgument.integer(2, 15))
+                                                        .then(Commands.argument("heightUp", IntegerArgument.integer(3, 18))
+                                                                .executes(ctx -> {
+                                                                    String res = manager.getBuilderManager().setCenteredBox(
+                                                                            ctx.getSource().getServer(),
+                                                                            StringArgument.getString(ctx, "player"),
+                                                                            IntegerArgument.getInteger(ctx, "radiusXZ"),
+                                                                            IntegerArgument.getInteger(ctx, "heightUp")
+                                                                    );
+                                                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                                    return res.startsWith("ERR") ? 0 : 1;
+                                                                })
+                                                        )
+                                                )
+                                        )
+                                )
+                                .then(Commands.literal("estimate")
+                                        .then(Commands.argument("owner", StringArgument.word())
+                                                .then(Commands.argument("mode", StringArgument.word())
+                                                        .then(Commands.argument("blueprint", StringArgument.word())
+                                                                .executes(ctx -> {
+                                                                    String res = manager.getBuilderManager().estimateJob(
+                                                                            ctx.getSource().getServer(),
+                                                                            StringArgument.getString(ctx, "owner"),
+                                                                            StringArgument.getString(ctx, "mode"),
+                                                                            StringArgument.getString(ctx, "blueprint")
+                                                                    );
+                                                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                                    return res.startsWith("ERR") ? 0 : 1;
+                                                                })
+                                                        )
+                                                )
+                                        )
+                                )
+                                .then(Commands.literal("start")
+                                        .then(Commands.argument("bot", StringArgument.word())
+                                                .then(Commands.argument("owner", StringArgument.word())
+                                                        .then(Commands.argument("mode", StringArgument.word())
+                                                                .then(Commands.argument("tier", StringArgument.word())
+                                                                        .then(Commands.argument("blueprint", StringArgument.word())
+                                                                                .executes(ctx -> {
+                                                                                    String res = manager.getBuilderManager().startJob(
+                                                                                            ctx.getSource().getServer(),
+                                                                                            StringArgument.getString(ctx, "bot"),
+                                                                                            StringArgument.getString(ctx, "owner"),
+                                                                                            StringArgument.getString(ctx, "mode"),
+                                                                                            StringArgument.getString(ctx, "tier"),
+                                                                                            StringArgument.getString(ctx, "blueprint")
+                                                                                    );
+                                                                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                                                    return res.startsWith("ERR") ? 0 : 1;
+                                                                                })
+                                                                        )
+                                                                )
+                                                        )
+                                                )
+                                        )
+                                )
+                                .then(Commands.literal("resume")
+                                        .then(Commands.argument("bot", StringArgument.word())
+                                                .executes(ctx -> {
+                                                    String res = manager.getBuilderManager().resumeJob(StringArgument.getString(ctx, "bot"));
+                                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                    return res.startsWith("ERR") ? 0 : 1;
+                                                })
+                                        )
+                                )
+                                .then(Commands.literal("cancel")
+                                        .then(Commands.argument("bot", StringArgument.word())
+                                                .executes(ctx -> {
+                                                    manager.getBuilderManager().cancelJob(ctx.getSource().getServer(), StringArgument.getString(ctx, "bot"));
+                                                    ctx.getSource().sendSuccess(() -> Component.literal("CANCELLED"), false);
+                                                    return 1;
+                                                })
+                                        )
+                                )
+                                .then(Commands.literal("status")
+                                        .then(Commands.argument("bot", StringArgument.word())
+                                                .executes(ctx -> {
+                                                    String res = manager.getBuilderManager().getStatus(StringArgument.getString(ctx, "bot"));
+                                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                    return 1;
+                                                })
+                                        )
+                                )
+                        )
                         .then(Commands.literal("list")
                                 .executes(ctx -> {
                                     Collection<HumanAiState> all = manager.listStates();

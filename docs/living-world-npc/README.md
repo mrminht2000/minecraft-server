@@ -1,6 +1,6 @@
-# Living World NPC System — Technical Reference (`v3.9.0`)
+# Living World NPC System — Technical Reference (`v4.0.0`)
 
-> **Tài liệu nguồn chuẩn (Single Source of Truth)** cho tính năng **Living World NPC** (**35 NPCs**, gồm 5 NPC chuyên biệt theo Biome & Hệ thống Thiên Giới `Seraph Aetherion` v3.9) trên server **Minecraft Java Edition `26.4.1` (Fabric, Java 25)** — tương thích **100% client Vanilla** (không yêu cầu cài mod phía client).
+> **Tài liệu nguồn chuẩn (Single Source of Truth)** cho tính năng **Living World NPC** (**36 NPCs**, gồm 5 NPC Biome, Hệ thống Thiên Giới `Seraph Aetherion` v3.9 & **Thợ Xây Hội Hoàng Gia `Bram` v4.0**) trên server **Minecraft Java Edition `26.4.1` (Fabric, Java 25)** — tương thích **100% client Vanilla** (không yêu cầu cài mod phía client).
 >
 > Bộ tài liệu này được xây dựng trực tiếp từ mã nguồn đang chạy thực tế và bản đồ phụ thuộc **CodeGraph** (`32 files • 1,018 nodes • 3,026 edges • 0 circular imports`) để bất kỳ kỹ sư nào cũng có thể hiểu, mở rộng hoặc triển khai lại hoàn chỉnh từ đầu.
 
@@ -15,6 +15,7 @@
 | **[03. Combat PvP 26.4.1 & Harness](./combat-pvp-and-harness.md)** | Bộ kỹ năng PvP 26.4.1 (Mace, Spear, Trident, Fire Charge, Multishot Crossbow), Thú cưỡi 20 TPS, Harness v4.6 tự học, Dynamic Elo, Chống Cheese 3 tầng |
 | **[04. NPC Catalog, Spawn & Economy](./npc-catalog-and-economy.md)** | Đặc tả đủ 35 NPC (gồm 5 NPC theo Biome: Ocean, Desert, Tundra, Jungle, Swamp), cơ chế Spawn độc lập từng NPC chống Nemesis nuốt sóng, Loot Guard `FULL/BASIC_ONLY/NONE`, Nemesis, Trials & Mythic Trade |
 | **[05. Deployment, Testing & Maintenance](./deployment-and-reproduction.md)** | Hướng dẫn dựng lại từ con số 0 (Docker Compose, biến môi trường, build Java mod), Live Bot-vs-Bot PvP Arena Test, vận hành CodeGraph |
+| **[06. Game QA Test Plan (28 Cases)](./qa-test-plan.md)** | Kế hoạch & kịch bản Game QA đầy đủ cho toàn bộ 36 NPC (PvP Anti-Cheese, Nemesis, Grudge, Biome Spawn, God, Guild Builder, Kinh tế & MSPT) |
 
 ---
 
@@ -62,8 +63,8 @@ minecraft-server/
 ├── ai-director/                        # Python 3.12 Async Brain Sidecar
 │   ├── personas/
 │   │   ├── god_aetherion.yaml          # 1 God (Seraph Aetherion)
-│   │   ├── roaming_npcs.yaml           # 23 Roaming / PvP / Biome / Boss / Squad / 4 Companions
-│   │   └── special_roles.yaml          # 11 Merchants / Guildmasters / Trial Herald
+│   │   ├── roaming_npcs.yaml           # 24 Roaming / PvP / Biome / Boss / Squad / Companions & Guild Builder
+│   │   └── special_roles.yaml          # 11 Merchants / Guildmasters (Master Cedric hires Bram) / Trial Herald
 │   └── src/
 │       ├── main.py                     # Entrypoint, wiring RCON + LogWatcher + Director (14 symbols)
 │       ├── config.py                   # Env-driven Settings (10 symbols)
@@ -85,6 +86,7 @@ minecraft-server/
 │   │       ├── HumanAiState.java       # Per-bot 20 TPS state & timers (100 symbols)
 │   │       ├── HumanAiController.java  # Combat AI, PvP 26.4.1, reflexes, cleric (88 symbols)
 │   │       ├── HumanPathfinder.java    # Bounded 3D Grid A* + capability unstuck (52 symbols)
+│   │       ├── BuilderJobManager.java  # 20 TPS Guild Master Builder (Flatten, 5 Blueprints, Move, Scaffolding)
 │   │       ├── NpcCampManager.java     # Auto-reverting bandit camps / merchant stalls (49 symbols)
 │   │       ├── CombatTelemetry.java    # Per-DamageType JSON telemetry emitter (33 symbols)
 │   │       ├── HumanAiCommands.java    # /humanai Brigadier command tree (25 symbols)

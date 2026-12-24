@@ -1,0 +1,86 @@
+# 06. Game QA Test Plan & Automated Scenario Suite (`v4.0.0` • 36 NPCs)
+
+> Tài liệu **Game QA chuẩn sản xuất** cho toàn bộ hệ thống **Living World NPC (36 NPCs)** trên Minecraft `26.4.1`. Thiết kế theo phong cách QA Engineer chuyên nghiệp: chia rõ **6 Suite kiểm thử (`TC-001` → `TC-028`)**, điều kiện tiên quyết, kịch bản thực thi, tiêu chí đạt/không đạt, kịch bản tự động hóa live trên server và checklist dọn sạch sau kiểm thử.
+
+---
+
+## 1. Ma trận Phủ Kiểm Thử (Coverage Matrix)
+
+| Suite | Phạm vi kiểm thử | Số Case | Cách kiểm chứng |
+|---|---|---:|---|
+| **Suite A** | **NPC PvP 26.4.1, Chống Cheese, Nemesis & Hận thù ẩn** | 8 | Live Bot-vs-Bot Duel Arena + Anti-Cheese Live Injection + Harness DB |
+| **Suite B** | **Spawn công bằng (Timer riêng từng NPC) & 5 NPC Biome** | 4 | Live `/humanai biome`, Camel Mount, Ocean Spawn & Fair-Pool Simulation |
+| **Suite C** | **Tương tác NPC ↔ NPC & World Events** | 3 | Live Faction Skirmish Duel, World Event & Day/Night Routine check |
+| **Suite D** | **Thần Hộ Mệnh (`Seraph Aetherion` v3.9)** | 5 | Live Hover, Guidance of Grace 20 TPS, Locate, Recall, Mend, Second Wind, 13-Case Bilingual Offline |
+| **Suite E** | **Thợ Xây Hội Hoàng Gia (`Bram` v4.0)** | 5 | Live Flatten, Blueprint + **Scaffolding Climbing** (`watchtower` 10 block cao), Move Structure, Immortality & Mob Defense |
+| **Suite F** | **Thương nhân, 4 Đồng minh, Kinh tế & LLM Offline Resilience** | 3 | Live Cleric Splash Potions, Mythic Trade Gate, 100% Offline Brain & MSPT Load Test |
+
+---
+
+## 2. Chi tiết Các Kịch Bản Kiểm Thử (Test Cases)
+
+### Suite A — PvP 26.4.1, Chống Cheese, Nemesis & Hận Thù Ẩn
+
+| ID | Kịch bản kiểm thử | Cách thực hiện | Tiêu chí Đạt (Pass Criteria) |
+|---|---|---|---|
+| **TC-A01** | **Mounted Lancer vs Aerial Mace Smash** (Địa hình đồng bằng thoáng) | `/humanai duel Vanguard Malrec` (`Vanguard` cưỡi `Valoria Warhorse` giáp Kim cương + `Diamond Spear Lunge II` vs `Malrec` dùng `Mace Breach III/Density II/Wind Burst` + `Wind Charge`) | Ngựa mang đúng yên + giáp; `Vanguard` tung `SPEAR_STRIKE` từ lưng ngựa; `Malrec` nhảy Wind Charge tung `MACE_SMASH`; khi `Vanguard` tử trận **ngựa tự biến mất 100% (`0` drop)**; xuất `MATCH_REPORT` đủ trường |
+| **TC-A02** | **Trident Loyalty + Fire Charge vs Multishot Crossbow + Cleric Companion** | `/humanai duel Corvus Duskshot` kèm `Elara` (`companion follow Corvus`, 6x Splash Healing + 4x Splash Swiftness) | `Corvus` tung `TRIDENT_THROW` (đinh ba Loyalty tự về tay) + bắn `FIRE_CHARGE` (trừ đạn thật); `Duskshot` bắn nỏ Multishot + Slowness Arrows; `Elara` ném thực tế cả Splash Healing & Swiftness cứu `Corvus` |
+| **TC-A03** | **Anti-Cheese #1 — Bẫy Thuyền (Boat Trap)** | Đặt `minecraft:oak_boat` ép `Riven` ngồi vào khi đang chiến đấu | Trong `< 1s`, `Riven` tự `stopRiding()` thoát khỏi thuyền (không bao giờ nhốt cứng được), trong khi NPC cưỡi thú riêng (`mc1_mount`) **không bị đuổi khỏi ngựa** |
+| **TC-A04** | **Anti-Cheese #2 — Hộp Cobble / Tuyết bột (`inWall`/`freeze`) & Tactical Disengage** | Đặt khối tuyết bột / hộp đá tự nhiên quanh `Riven` khi không có đường ngắm | `Riven` tự phá khối tự nhiên kẹt đầu (không phá block công trình người chơi); nếu bị đánh lén qua khe tường `> 34% HP` mà `hits=0` → kích hoạt rút lui / `DISENGAGE` 1 lần duy nhất không rơi đồ |
+| **TC-A05** | **Anti-Cheese #3 — Anti-Magic Milk Cleanse & End Anti-Void Guard** | Cấp `Milk Bucket` cho `Rowan`/`Sylas` + gắn `Poison 10s`; test `Valkyr` rơi xuống `Y < 48` ở The End | Log `MILK_CLEANSE`, xóa sạch hiệu ứng, `milk_bucket -> bucket`; ở The End kích hoạt `VOID_BLINK_SAVE` kéo về đảo an toàn |
+| **TC-A06** | **Loot-Balance Guard 3 Chế độ (`FULL` / `BASIC_ONLY` / `NONE`)** | Đẩy bot rơi chết không do player → kiểm tra `MODE NONE`; player chém 60% rồi để môi trường kết liễu → `MODE BASIC_ONLY`; player kết liễu trực tiếp → `MODE FULL` | Đúng tuyệt đối 3 chế độ trong log `KILLED ... MODE ...`; `NONE` không rơi đồ & không trừ danh vọng NPC hiền lành |
+| **TC-A07** | **Nemesis Rank-Up & Khai thác Điểm yếu (`fire`/`ranged`/`water`/`crit`/`daylight`)** | Kiểm chứng DB `promote_nemesis` + `/humanai weakness <bot> fire` → gây sát thương lửa | Thăng Rank 1→2, gán 1 trong 5 điểm yếu, cộng sát thương thưởng + hạt hiệu ứng khi đánh đúng điểm yếu, rơi **Nemesis Trophy** khi phục thù |
+| **TC-A08** | **Hidden PvP Grudge & Hysteresis theo Tính cách** | Mô phỏng chuỗi sự kiện `fair_duel`, `cheese`, `pay_toll` trên `Kaelen` (danh dự), `Garrett` (tham tiền), `Riven` (thù dai) ở 2 trạng thái Friendly vs Blood Feud | `Kaelen` giảm grudge khi thua sòng phẳng & nổ grudge khi bị cheese; `Garrett` giảm mạnh grudge khi nộp phí; Hysteresis nén tốc độ nguôi ở Blood Feud (`0.35x`) và nén tốc độ tăng thù ở Friendly (`0.35x–0.55x`) |
+
+### Suite B — Spawn Công Bằng (Per-NPC Timers) & 5 NPC Biome
+
+| ID | Kịch bản kiểm thử | Cách thực hiện | Tiêu chí Đạt |
+|---|---|---|---|
+| **TC-B01** | **Anti-Starvation Fair Spawn Simulation (100 lần quay)** | Chạy mô phỏng 100 đợt spawn với 2 Nemesis đang active trên 10+ NPC Overworld | Nemesis **không bao giờ xuất hiện 2 lần liên tiếp**, tỷ lệ Nemesis giữ quanh `~25–35%` (không nuốt sóng), 100% NPC thường đều được luân phiên nhờ cooldown riêng `40m`/`30m` & Starvation Bonus `1.0x–2.4x` |
+| **TC-B02** | **Đọc Biome chính xác (`/humanai biome`)** | Kiểm tra lệnh `humanai biome <Name>` cả hoa lẫn thường ở các tọa độ Plains / Desert / Ocean | Trả đúng chuẩn `BIOME minecraft:<biome_id>`, không phân biệt chữ hoa/thường |
+| **TC-B03** | **Desert Cavalry (`Zahir` cưỡi Lạc đà `minecraft:camel`)** | Triệu hồi `Zahir` + lạc đà `Sirocco`, gắn `/humanai mount`, kiểm tra `RootVehicle` & detach | `RootVehicle.Entity.id == "minecraft:camel"`, có yên, tự biến mất 100% (`0` drop) khi detach/chết |
+| **TC-B04** | **Ocean Raider (`Thalassa`) & 3 Biome NPC còn lại (`Bjorn`, `Kiana`, `Sylas`)** | Xác nhận YAML, personality, trang bị (`Trident`, `Turtle Helmet`, `Frost Walker`, `Tipped Poison Arrows`, `Splash Poison + Milk`) nạp sạch `personas=36` | Zero lỗi cú pháp/equipment trên MC `26.4.1`, `Thalassa` có `allow_water_spawn` & `water_breathing` |
+
+### Suite C — Tương Tác NPC ↔ NPC & World Events
+
+| ID | Kịch bản kiểm thử | Cách thực hiện | Tiêu chí Đạt |
+|---|---|---|---|
+| **TC-C01** | **Faction Skirmish (NPC Chính nghĩa vs Outlaw)** | Cho `Rowan` / `Vanguard` và `Garrett` / `Corvus` giao tranh trực tiếp qua `/humanai duel` | Hai phe thật sự chiến đấu 20 TPS (kiếm/cung/thương/trident), không kẹt stance, xuất `MATCH_REPORT` khi kết thúc |
+| **TC-C02** | **3 World Events Xoay vòng** | Kiểm tra logic `merchant_ambush`, `grand_caravan`, `crimson_hunt` theo `daytime` & thưởng Double Bounty / Action Bar Rep HUD | Ban đêm kích `crimson_hunt`, ban ngày luân phiên `grand_caravan` & `merchant_ambush`; hoàn thành cộng đúng Rep + Favor + Action Bar |
+| **TC-C03** | **Day/Night Routines & Banter** | Xác minh chuyển pha `dawn` / `dusk` trong `_tick_day_night_routines` | Phát thoại đúng pha cho Thương nhân & Đồng minh, không spam lặp trong cùng pha |
+
+### Suite D — Thần Hộ Mệnh (`Seraph Aetherion` v3.9)
+
+| ID | Kịch bản kiểm thử | Cách thực hiện | Tiêu chí Đạt |
+|---|---|---|---|
+| **TC-D01** | **God Hover & Smooth Follow (`godhover`)** | Triệu hồi `Aetherion` bay quanh `GodTester`, dịch chuyển player đi `19m` | `NoGravity: 1b`, `abilities.flying: 1b`, bay lơ lửng ngang tầm mắt và tự lướt theo player |
+| **TC-D02** | **Locate MC 26.4.1 + 20 TPS Guidance of Grace (`godtrail`)** | Chạy `locate structure village_plains` + `humanai godtrail` | Regex khớp `[x, ~, z] (N blocks away)`, log `GOD_TRAIL`, sóng hạt vàng chạy mượt 14s + la bàn Action Bar |
+| **TC-D03** | **Mend Spark (`+35%` độ bền)** | Gắn kiếm Kim cương `damage=1000`, chạy `humanai mend <p> 0.35` | Hồi chính xác `+546` → `damage=454`, log `GOD_MEND` |
+| **TC-D04** | **Astral Recall & Tether Guardrails** | Test `humanai recall`, kiểm tra chặn combat `15s`, chặn vượt End barrier, kiểm tra xác nhận `accept` & phạt Exhaustion | Dịch chuyển đúng respawn point (`GOD_RECALL`), áp đúng `hunger`/`weakness`/`nausea` |
+| **TC-D05** | **Divine Favor, Offerings & 13 Kịch bản Song ngữ Offline** | Chạy 13 câu hỏi Anh/Việt qua `_god_fallback` + kiểm tra mốc Favor (`-25` Forsaken → `65` Radiant Chosen) | **13/13 PASS 100%**, Forsaken bị khóa ban phước tới khi `absolution`/`tribute` |
+
+### Suite E — Thợ Xây Hội Hoàng Gia (`Bram` v4.0)
+
+| ID | Kịch bản kiểm thử | Cách thực hiện | Tiêu chí Đạt |
+|---|---|---|---|
+| **TC-E01** | **Thuê Thợ xây từ `Master Cedric` & Scale Giá theo Block/Tier/Thân mật** | Kiểm tra fallback & tool `hire_builder` trên `Cedric` + công thức `_compute_builder_fee` với 3 tier (`apprentice`/`journeyman`/`grandmaster`) và mức trust `0 / 10 / 20 / 40` | Giá scale tuyến tính theo số block + tốc độ tier (`24t / 12t / 5t`), giảm đúng `-10% / -20% / -30%` theo thân mật với Cedric |
+| **TC-E02** | **Flatten & Clear (Dọn & San phẳng Khu vực)** | Đặt mô hình gò đất + hố lõm trên vùng `5x5`, đánh dấu `box` & chạy `builder start Bram <owner> flatten grandmaster none` | Xóa sạch block trên mặt sàn `floorY`, lấp đầy hố bằng đất tái sử dụng, phát `BUILDER_DONE` |
+| **TC-E03** | **Blueprint Watchtower (10 block cao) + Leo Giàn Giáo (`SCAFFOLDING`) + Tiêu thụ Vật liệu Thật** | Chuẩn bị đủ vật liệu trong Rương tiếp tế cạnh khu xây, chạy `builder start Bram <owner> blueprint grandmaster watchtower` | Tiêu thụ thật vật liệu từ Rương; khi gặp tầng cao (`Y + 4..9`) tự đặt **`minecraft:scaffolding`** (`BUILDER_SCAFFOLD`) leo lên xây; **dọn sạch 100% giàn giáo tạm** khi xong (`BUILDER_DONE`); nếu thiếu vật liệu → tự `BUILDER_PAUSED` (không đẻ block miễn phí!) |
+| **TC-E04** | **Move Existing Structure (Di chuyển Công trình Có sẵn)** | Đánh dấu khối công trình có sẵn `[pos1..pos2]`, đặt `dest` cách 8 block, chạy `builder start Bram <owner> move grandmaster none` | Tháo dỡ nguồn từ trên xuống, xây dựng lại nguyên vẹn từng block ở đích từ dưới lên; **từ chối nếu còn rương chứa đồ** (`ERR protected_container`) |
+| **TC-E05** | **Bất tử (Immortality), Chống Kẹt & Tự Đánh Mob** | Thả `Zombie` sát `Bram` khi đang làm việc + gây sát thương `30 dmg` vào `Bram` | `Bram` bất tử (`HP = max`, `Invulnerable: 1b`), chủ động quay lại đánh chết `Zombie`, sau đó tiếp tục xây nốt công trình |
+
+### Suite F — Kinh Tế, Đồng Minh & Khả Năng Chịu Lỗi Offline
+
+| ID | Kịch bản kiểm thử | Cách thực hiện | Tiêu chí Đạt |
+|---|---|---|---|
+| **TC-F01** | **4 Vai trò Đồng minh thuê qua `Captain Thorne`** | Kiểm tra keyword routing cho `sera`, `finn`, `elara`, `garrick` + giới hạn `1/player`, `2/server` | Thuê đúng vai trò, `Garrick` có ngựa giáp sắt, `Elara` có 6 Healing + 4 Swiftness |
+| **TC-F02** | **Mythic Trade Rep Gate & Anti-Chat-Trust-Farm** | Kiểm tra `min_rep >= 40` (`15%/ngày`) & trần `+3 trust / 10m` qua chat | Không thể mua Mythic khi `Rep < 40`; chat liên tục không thể farm trust vô hạn |
+| **TC-F03** | **Hiệu năng Server (MSPT) dưới tải cao** | Đo `/tick query` trong lúc chạy đồng thời PvP + Thú cưỡi + Builder đang xây + Guidance of Grace | `Average MSPT < 25ms` (`20.0 TPS` ổn định), `0` lỗi Exception trong `latest.log` |
+
+---
+
+## 3. Quy Trình Dọn Sạch Bắt Buộc Sau Mọi Đợt Chạy QA
+1. Gỡ & xóa toàn bộ bot kiểm thử (`humanai detach`, `humanai builder cancel`, `humanai ungod`, `player <bot> kill`).
+2. Xóa toàn bộ thú cưỡi & vật phẩm rơi thử nghiệm (`kill @e[tag=mc1_mount]`, `kill @e[type=minecraft:item,...]`).
+3. Hoàn nguyên mọi block đã xây/san phẳng trong khu vực test (hoặc chạy test trong khu vực cách biệt và trả nguyên trạng).
+4. Gỡ toàn bộ chunk forceload (`forceload remove ...`) và xác nhận `rcon-cli list` hiển thị `0 of a max of 20 players online` (nếu không có người chơi thật).

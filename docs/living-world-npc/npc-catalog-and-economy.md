@@ -1,10 +1,10 @@
-# 04. NPC Catalog (35 NPCs), Fair Independent Spawn Rules, Biome NPCs & Economy
+# 04. NPC Catalog (36 NPCs), Fair Independent Spawn Rules, Biome NPCs, Guild Builder & Economy
 
-Tài liệu này tổng hợp danh mục đầy đủ **35 NPC** (gồm **5 NPC chuyên biệt theo Biome**), cơ chế spawn công bằng với **timer độc lập cho từng NPC** (chống Nemesis nuốt sóng), hệ thống phần thưởng/kinh tế và **hướng dẫn mẫu để tạo thêm một NPC mới từ A–Z**.
+Tài liệu này tổng hợp danh mục đầy đủ **36 NPC** (gồm **5 NPC Biome** và **Thợ Xây Hội Hoàng Gia `Bram`**), cơ chế spawn công bằng với **timer độc lập cho từng NPC**, hệ thống phần thưởng/kinh tế và **hướng dẫn mẫu để tạo thêm một NPC mới từ A–Z**.
 
 ---
 
-## 1. Danh mục 35 NPC hiện tại (`v3.8.0`)
+## 1. Danh mục 36 NPC hiện tại (`v4.0.0`)
 
 ### 1.1 Thần Hộ Mệnh (1 NPC — `personas/god_aetherion.yaml`, `v3.9.0`)
 - **`god_aetherion` (Seraph Aetherion)**: Gọi mọi nơi qua `@god` / `aetherion`. Bay lơ lửng 20 TPS quanh người triệu hồi (`godhover`), tự rời sau `120s` im lặng.
@@ -49,6 +49,19 @@ Chi phí: **`8 Emeralds`** (`wild_rangers >= 15`) hoặc **`12 Emeralds`**, th�
 - **`finn` (Archer)**: Bow + 64 Arrow + Iron Sword + 2 Gapple (`34 HP`).
 - **`elara` (Healer & Buffer Cleric)**: **6x Splash Strong Healing** (ném khi chủ `< 62% HP`, CD `12s`) + **4x Splash Swiftness** (buff khi giao tranh, CD `25s`) + Mace + Shield (`36 HP`).
 - **`garrick` (Mounted Lancer)**: Cưỡi **Garrick's Destrier** (giáp Sắt) + **Diamond Spear (Lunge II)** + **Trident (Loyalty)** + Shield (`44 HP`).
+
+### 1.3B Thợ Xây Hội Hoàng Gia (`Bram the Guild Builder` — thuê qua `Master Cedric`)
+- **Cách thuê**: Nói chuyện với **`Master Cedric`** (`@cedric hire builder apprentice|journeyman|grandmaster` hoặc `@cedric thuê thợ xây`). Cedric tự đề xuất dịch vụ này trong lời chào & hội thoại.
+- **3 Cấp bậc (Scale tốc độ & giá thuê theo số block)** + **Giảm giá thân mật với Cedric (`-10%` ở Trust 10, `-20%` ở Trust/Rep 20, `-30%` ở Trust/Rep 40)**:
+  - **Apprentice**: `0.83 block/giây` (`24 tick/op`), `1 Emerald / 40 blocks` (tối thiểu `4E`).
+  - **Journeyman**: `1.67 block/giây` (`12 tick/op`), `1 Emerald / 25 blocks` (tối thiểu `8E`).
+  - **Grandmaster**: `4.0 block/giây` (`5 tick/op`), `1 Emerald / 14 blocks` (tối thiểu `14E`).
+- **Chọn khu vực thuần Vanilla cực dễ**: Nhận ngay **Guild Surveyor's Wand** (chuột phải đặt `Pos1`, `Shift + Chuột phải` đặt `Pos2` → tự vẽ khung **wireframe hạt sáng 3D** 25 giây!) hoặc gõ nhanh `@bram pos1` / `@bram pos2` / `@bram flatten 9`.
+- **3 Nghiệp vụ xây dựng thật**:
+  1. **San phẳng & Dọn đất (`@bram flatten`)**: Dọn cây/đất/đá trên mặt sàn từ trên xuống và tự lấp hố bằng đất tái chế (bảo vệ Bedrock/Rương).
+  2. **Xây theo Blueprint (`@bram build watchtower|cottage|storage_barn|bridge|wall_segment`)**: Có 5 mẫu Fantasy sẵn; **bắt buộc người chơi chuẩn bị đủ vật liệu** trong túi đồ hoặc Rương trong bán kính `12m` (thiếu → tự tạm dừng báo tên vật liệu còn thiếu, không đẻ đồ miễn phí!).
+  3. **Di chuyển Công trình (`@bram move here`)**: Tháo dỡ công trình `[Pos1..Pos2]` từ trên xuống và xây lại nguyên vẹn `BlockState` tại vị trí đích (chặn nếu còn rương chứa đồ để chống mất item).
+- **AI làm việc chuẩn**: Bất tử hoàn toàn (`Invulnerable`), dùng **3D A\*** đi quanh công trình, **tự đặt & leo giàn giáo (`minecraft:scaffolding`)** để xây mái/tháp cao rồi dọn sạch 100% giàn giáo khi xong, tự thoát kẹt và chủ động đánh đuổi quái (`Zombie`/`Creeper` — đẩy Creeper ra xa công trình!).
 
 ### 1.4 Thương Nhân, Nghề Nghiệp & Sứ Giả (11 NPC — `personas/special_roles.yaml`)
 Mở khóa hàng **Mythic** khi đạt **`Rep >= 40`** (tỷ lệ xuất hiện trong ngày **`15%`**, giá cao):

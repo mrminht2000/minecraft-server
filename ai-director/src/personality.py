@@ -239,6 +239,16 @@ PERSONALITIES: dict[str, PersonalityProfile] = {
         dislikes=("trap", "coward", "hurt horse", "bay", "hen"),
         speech_quirk="Speaks with knightly tournament bravado from horseback; loves bold cavalry charges.",
     ),
+    "bram": PersonalityProfile(
+        npc_id="bram",
+        archetype="Hearty Guild Master Builder",
+        temperament="Industrious, cheerful, takes deep pride in crisp stone foundations and scaffolding",
+        warmth=0.85, trust_gain_mult=1.35, grudge_mult=0.50, rep_influence=1.0,
+        greed=0.25, volatility=0.10, courage=0.85, primary_faction="valoria",
+        likes=("blueprint", "stone", "tower", "build", "base", "scaffolding", "xay", "ban ve"),
+        dislikes=("creeper", "grief", "lazy", "pha"),
+        speech_quirk="Cheerful guild-carpenter cadence; always double-checks measurements and materials.",
+    ),
     # --- 5B. BIOME-SPECIFIC SPECIALISTS (5) ---
     "thalassa": PersonalityProfile(
         npc_id="thalassa",

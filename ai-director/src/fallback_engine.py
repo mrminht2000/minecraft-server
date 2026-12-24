@@ -886,6 +886,22 @@ def _role_fallback(ctx: FallbackContext, msg: str) -> NpcDecision:
             memory_note=f"{p} bonded warmly with {npc} over {reaction.matched_likes[0]}.",
         )
 
+    # Master Cedric: Hire Guild Master Builder (Bram — Apprentice / Journeyman / Grandmaster)
+    if npc == "cedric" and _has_any(msg, ("hire builder", "builder", "bram", "thợ xây", "tho xay", "thuê thợ", "thue tho", "xây hộ", "xay ho", "san phẳng", "san phang")):
+        tier = "journeyman"
+        if _has_any(msg, ("grandmaster", "master", "fast", "nhanh", "cao cấp", "cao cap", "tier 3")):
+            tier = "grandmaster"
+        elif _has_any(msg, ("apprentice", "cheap", "rẻ", "re", "học việc", "hoc viec", "tier 1")):
+            tier = "apprentice"
+        return NpcDecision(
+            speech=f"Splendid choice, {p}! Summoning Bram the Guild Builder ({tier.title()}) with a Surveyor's Wand — remember, my friends earn up to -30% off labor!",
+            emotion="friendly",
+            tool="hire_builder",
+            args={"tier": tier},
+            reputation_delta=1,
+            memory_note=f"{p} hired Bram the Guild Builder ({tier}) via Master Cedric.",
+        )
+
     # Check Special Deal acceptance ("take the special deal", "buy the deal", "chốt ưu đãi")
     if ctx.special_deal_id and _has_any(msg, ("special deal", "take the deal", "buy the deal", "that deal", "ưu đãi", "chốt kèo", "giảm giá này")):
         return NpcDecision(
