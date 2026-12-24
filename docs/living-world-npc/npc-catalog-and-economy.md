@@ -59,7 +59,12 @@ Chi phí: **`8 Emeralds`** (`wild_rangers >= 15`) hoặc **`12 Emeralds`**, th�
 - **Chọn khu vực thuần Vanilla cực dễ**: Nhận ngay **Guild Surveyor's Wand** (chuột phải đặt `Pos1`, `Shift + Chuột phải` đặt `Pos2` → tự vẽ khung **wireframe hạt sáng 3D** 25 giây!) hoặc gõ nhanh `@bram pos1` / `@bram pos2` / `@bram flatten 9`.
 - **3 Nghiệp vụ xây dựng thật**:
   1. **San phẳng & Dọn đất (`@bram flatten`)**: Dọn cây/đất/đá trên mặt sàn từ trên xuống và tự lấp hố bằng đất tái chế (bảo vệ Bedrock/Rương).
-  2. **Xây theo Blueprint (`@bram build watchtower|cottage|storage_barn|bridge|wall_segment`)**: Có 5 mẫu Fantasy sẵn; **bắt buộc người chơi chuẩn bị đủ vật liệu** trong túi đồ hoặc Rương trong bán kính `12m` (thiếu → tự tạm dừng báo tên vật liệu còn thiếu, không đẻ đồ miễn phí!).
+  2. **Xây theo Blueprint Động + Xoay 4 hướng (`@bram build <tên> [north|east|south|west]`)**:
+     - Gồm **5 mẫu Fantasy cài sẵn** (`watchtower`, `cottage`, `storage_barn`, `bridge`, `wall_segment`) **VÀ không giới hạn file `.nbt` chuẩn Vanilla Structure / Litematica**!
+     - **Thêm công trình mới không cần sửa code hay restart**:
+       - *Trong game*: Quét `Pos1`–`Pos2` quanh công trình bất kỳ bằng Surveyor's Wand → gõ **`@bram save <tên>`** (lưu thẳng vào `/data/mc1-blueprints/<tên>.nbt`, xóa bằng `@bram delete <tên>`).
+       - *Từ Litematica / Structure Block*: Xuất `.nbt` rồi thả vào thư mục [`blueprints/`](../../blueprints/README.md) (mount `/extras/blueprints`) hoặc `/data/mc1-blueprints/`.
+     - Tự động xoay chuẩn 100% hướng cầu thang, slab, cửa, gỗ theo 4 hướng (`north/east/south/west` hoặc `0/90/180/270`) và **bắt buộc người chơi chuẩn bị đủ vật liệu** trong túi đồ hoặc Rương trong bán kính `12m`.
   3. **Di chuyển Công trình (`@bram move here`)**: Tháo dỡ công trình `[Pos1..Pos2]` từ trên xuống và xây lại nguyên vẹn `BlockState` tại vị trí đích (chặn nếu còn rương chứa đồ để chống mất item).
 - **AI làm việc chuẩn**: Bất tử hoàn toàn (`Invulnerable`), dùng **3D A\*** đi quanh công trình, **tự đặt & leo giàn giáo (`minecraft:scaffolding`)** để xây mái/tháp cao rồi dọn sạch 100% giàn giáo khi xong, tự thoát kẹt và chủ động đánh đuổi quái (`Zombie`/`Creeper` — đẩy Creeper ra xa công trình!).
 

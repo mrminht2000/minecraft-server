@@ -1,6 +1,6 @@
-# Living World NPC System — Technical Reference (`v4.0.0`)
+# Living World NPC System — Technical Reference (`v4.1.0`)
 
-> **Tài liệu nguồn chuẩn (Single Source of Truth)** cho tính năng **Living World NPC** (**36 NPCs**, gồm 5 NPC Biome, Hệ thống Thiên Giới `Seraph Aetherion` v3.9 & **Thợ Xây Hội Hoàng Gia `Bram` v4.0**) trên server **Minecraft Java Edition `26.4.1` (Fabric, Java 25)** — tương thích **100% client Vanilla** (không yêu cầu cài mod phía client).
+> **Tài liệu nguồn chuẩn (Single Source of Truth)** cho tính năng **Living World NPC** (**36 NPCs**, gồm 5 NPC Biome, Hệ thống Thiên Giới `Seraph Aetherion` v3.9 & **Thợ Xây Hội Hoàng Gia `Bram` v4.1 với thư viện `.nbt` động + xoay 4 hướng**) trên server **Minecraft Java Edition `26.4.1` (Fabric, Java 25)** — tương thích **100% client Vanilla** (không yêu cầu cài mod phía client).
 >
 > Bộ tài liệu này được xây dựng trực tiếp từ mã nguồn đang chạy thực tế và bản đồ phụ thuộc **CodeGraph** (`32 files • 1,018 nodes • 3,026 edges • 0 circular imports`) để bất kỳ kỹ sư nào cũng có thể hiểu, mở rộng hoặc triển khai lại hoàn chỉnh từ đầu.
 

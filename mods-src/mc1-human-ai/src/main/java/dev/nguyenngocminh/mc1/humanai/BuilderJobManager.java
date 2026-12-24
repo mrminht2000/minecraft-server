@@ -4,8 +4,15 @@ import carpet.fakes.ServerPlayerInterface;
 import carpet.helpers.EntityPlayerActionPack;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -26,22 +33,30 @@ import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Stream;
 
 /**
  * 20 TPS Guild Master Builder Engine (MC 26.4.1 Server-side, 100% Vanilla Client Compatible).
@@ -57,6 +72,9 @@ public final class BuilderJobManager {
 
     private static final int MAX_REGION_DIM = 32;
     private static final int MAX_REGION_OPS = 6000;
+    private static final Path RUNTIME_BP_DIR = Path.of("mc1-blueprints");       // /data/mc1-blueprints (persisted & @bram save!)
+    private static final Path BUNDLED_BP_DIR = Path.of("/extras/blueprints");   // Git-mounted read-only .nbt blueprints
+    private static final List<String> BUILTIN_BLUEPRINTS = List.of("watchtower", "cottage", "storage_barn", "bridge", "wall_segment");
 
     public static final class Selection {
         public BlockPos pos1;
@@ -258,12 +276,109 @@ public final class BuilderJobManager {
         return dx * dy * dz;
     }
 
-    public String estimateJob(MinecraftServer server, String ownerName, String mode, String blueprintName) {
+    public static Rotation parseRotation(String raw) {
+        if (raw == null || raw.isBlank()) return Rotation.NONE;
+        return switch (raw.trim().toLowerCase(Locale.ROOT)) {
+            case "east", "90", "cw90", "right" -> Rotation.CLOCKWISE_90;
+            case "south", "180" -> Rotation.CLOCKWISE_180;
+            case "west", "270", "ccw90", "left" -> Rotation.COUNTERCLOCKWISE_90;
+            default -> Rotation.NONE; // north / 0
+        };
+    }
+
+    private static String sanitizeBlueprintName(String raw) {
+        if (raw == null) return "";
+        return raw.trim().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_-]", "");
+    }
+
+    public String listAllBlueprints() {
+        Set<String> custom = new LinkedHashSet<>();
+        for (Path dir : List.of(RUNTIME_BP_DIR, BUNDLED_BP_DIR)) {
+            if (!Files.isDirectory(dir)) continue;
+            try (Stream<Path> st = Files.list(dir)) {
+                st.filter(p -> p.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".nbt"))
+                        .sorted()
+                        .forEach(p -> {
+                            String fn = p.getFileName().toString();
+                            custom.add(fn.substring(0, fn.length() - 4));
+                        });
+            } catch (Exception ignored) {
+            }
+        }
+        return "BLUEPRINTS builtin=" + String.join(",", BUILTIN_BLUEPRINTS)
+                + " custom=" + (custom.isEmpty() ? "none" : String.join(",", custom));
+    }
+
+    public String saveSelectionAsBlueprint(MinecraftServer server, String ownerName, String rawName) {
+        ServerPlayer owner = findPlayer(server, ownerName);
+        if (owner == null) return "ERR offline";
+        String safe = sanitizeBlueprintName(rawName);
+        if (safe.isEmpty() || safe.length() > 32) return "ERR invalid_name";
+        if (BUILTIN_BLUEPRINTS.contains(safe)) return "ERR reserved_builtin_name";
+
+        Selection sel = selections.get(owner.getScoreboardName().toLowerCase(Locale.ROOT));
+        if (sel == null || sel.pos1 == null || sel.pos2 == null) return "ERR no_selection";
+
+        int minX = Math.min(sel.pos1.getX(), sel.pos2.getX()), maxX = Math.max(sel.pos1.getX(), sel.pos2.getX());
+        int minY = Math.min(sel.pos1.getY(), sel.pos2.getY()), maxY = Math.max(sel.pos1.getY(), sel.pos2.getY());
+        int minZ = Math.min(sel.pos1.getZ(), sel.pos2.getZ()), maxZ = Math.max(sel.pos1.getZ(), sel.pos2.getZ());
+        int dx = maxX - minX + 1, dy = maxY - minY + 1, dz = maxZ - minZ + 1;
+        if (dx > MAX_REGION_DIM || dy > 24 || dz > MAX_REGION_DIM) return "ERR too_large";
+
+        try {
+            Files.createDirectories(RUNTIME_BP_DIR);
+            StructureTemplate tpl = StructureTemplate.createFromWorld(
+                    owner.level(),
+                    new BlockPos(minX, minY, minZ),
+                    new Vec3i(dx, dy, dz),
+                    owner.getScoreboardName(),
+                    false,
+                    List.of(Blocks.AIR, Blocks.CAVE_AIR, Blocks.VOID_AIR)
+            );
+            CompoundTag tag = tpl.save(new CompoundTag());
+            int blkCount = tag.getListOrEmpty("blocks").size();
+            if (blkCount == 0) return "ERR empty_selection";
+            if (blkCount > MAX_REGION_OPS) return "ERR too_many_blocks";
+            Path out = RUNTIME_BP_DIR.resolve(safe + ".nbt");
+            NbtIo.writeCompressed(tag, out);
+            HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] BUILDER_SAVE_BP owner={} name={} size={}x{}x{} blocks={}",
+                    owner.getScoreboardName(), safe, dx, dy, dz, blkCount);
+            return "SAVED " + safe + " size=" + dx + "x" + dy + "x" + dz + " blocks=" + blkCount;
+        } catch (Exception ex) {
+            HumanAiManager.LOGGER.warn("[MC1-HUMAN-AI] Failed saving blueprint {}: {}", safe, ex.toString());
+            return "ERR save_failed";
+        }
+    }
+
+    public String deleteSavedBlueprint(String rawName) {
+        String safe = sanitizeBlueprintName(rawName);
+        if (safe.isEmpty()) return "ERR invalid_name";
+        Path target = RUNTIME_BP_DIR.resolve(safe + ".nbt");
+        try {
+            boolean removed = Files.deleteIfExists(target);
+            return removed ? "DELETED " + safe : "ERR not_found";
+        } catch (Exception ex) {
+            return "ERR delete_failed";
+        }
+    }
+
+    private Path findNbtBlueprintFile(String rawName) {
+        String safe = sanitizeBlueprintName(rawName);
+        if (safe.isEmpty()) return null;
+        for (Path dir : List.of(RUNTIME_BP_DIR, BUNDLED_BP_DIR)) {
+            Path p = dir.resolve(safe + ".nbt");
+            if (Files.isRegularFile(p)) return p;
+        }
+        return null;
+    }
+
+    public String estimateJob(MinecraftServer server, String ownerName, String mode, String blueprintName, String rotationName) {
         ServerPlayer owner = findPlayer(server, ownerName);
         if (owner == null) return "ERR offline";
         String m = mode.toLowerCase(Locale.ROOT);
         if (m.equals("blueprint")) {
-            List<BlockOp> ops = generateBlueprintOps(owner.blockPosition().offset(2, 0, 2), blueprintName);
+            Rotation rot = parseRotation(rotationName);
+            List<BlockOp> ops = loadOrGenerateBlueprintOps(owner.level(), owner.blockPosition().offset(2, 0, 2), blueprintName, rot);
             if (ops.isEmpty()) return "ERR unknown_blueprint";
             Map<String, Integer> mats = summarizeMaterials(ops);
             return "ESTIMATE ops=" + ops.size() + " mats=" + formatMats(mats);
@@ -285,7 +400,7 @@ public final class BuilderJobManager {
         return "ESTIMATE ops=" + ops.size() + " mats=none";
     }
 
-    public String startJob(MinecraftServer server, String botName, String ownerName, String mode, String tier, String blueprintName) {
+    public String startJob(MinecraftServer server, String botName, String ownerName, String mode, String tier, String blueprintName, String rotationName) {
         ServerPlayer bot = findPlayer(server, botName);
         ServerPlayer owner = findPlayer(server, ownerName);
         if (bot == null || owner == null) return "ERR offline";
@@ -304,9 +419,10 @@ public final class BuilderJobManager {
         String label;
         if (m.equals("BLUEPRINT")) {
             anchor = (sel != null && sel.pos1 != null) ? sel.pos1 : owner.blockPosition().offset(3, 0, 3);
-            planned = generateBlueprintOps(anchor, blueprintName);
+            Rotation rot = parseRotation(rotationName);
+            planned = loadOrGenerateBlueprintOps(level, anchor, blueprintName, rot);
             if (planned.isEmpty()) return "ERR unknown_blueprint";
-            label = "Blueprint:" + blueprintName;
+            label = "Blueprint:" + blueprintName + (rot == Rotation.NONE ? "" : "@" + rotationName);
         } else if (m.equals("MOVE")) {
             if (sel == null || sel.pos1 == null || sel.pos2 == null) return "ERR no_selection";
             anchor = (sel.dest != null) ? sel.dest : owner.blockPosition().offset(2, 0, 2);
@@ -827,6 +943,84 @@ public final class BuilderJobManager {
         }
         dismantle.addAll(rebuild);
         return dismantle;
+    }
+
+    private List<BlockOp> loadOrGenerateBlueprintOps(ServerLevel level, BlockPos origin, String rawName, Rotation rot) {
+        // 1. Check custom / Git-mounted Vanilla Structure `.nbt` files first (zero restart needed!)
+        Path nbtPath = findNbtBlueprintFile(rawName);
+        if (nbtPath != null) {
+            return loadNbtBlueprintOps(level, origin, nbtPath, rot);
+        }
+        // 2. Fallback to built-in Fantasy blueprints (also supports 4-way rotation!)
+        List<BlockOp> base = generateBlueprintOps(BlockPos.ZERO, rawName);
+        if (base.isEmpty()) return List.of();
+        return applyRotationAndOffset(base, origin, rot);
+    }
+
+    private List<BlockOp> loadNbtBlueprintOps(ServerLevel level, BlockPos origin, Path nbtPath, Rotation rot) {
+        try {
+            CompoundTag root = NbtIo.readCompressed(nbtPath, NbtAccounter.unlimitedHeap());
+            ListTag paletteTag = root.getListOrEmpty("palette");
+            if (paletteTag.isEmpty()) {
+                ListTag palettes = root.getListOrEmpty("palettes");
+                if (!palettes.isEmpty()) {
+                    paletteTag = palettes.getListOrEmpty(0);
+                }
+            }
+            if (paletteTag.isEmpty()) return List.of();
+
+            var blockLookup = level.holderLookup(Registries.BLOCK);
+            List<BlockState> palette = new ArrayList<>(paletteTag.size());
+            for (int i = 0; i < paletteTag.size(); i++) {
+                palette.add(NbtUtils.readBlockState(blockLookup, paletteTag.getCompoundOrEmpty(i)));
+            }
+
+            ListTag blocksTag = root.getListOrEmpty("blocks");
+            List<BlockOp> rawOps = new ArrayList<>(blocksTag.size());
+            for (int i = 0; i < blocksTag.size(); i++) {
+                CompoundTag bTag = blocksTag.getCompoundOrEmpty(i);
+                int stateIdx = bTag.getIntOr("state", -1);
+                if (stateIdx < 0 || stateIdx >= palette.size()) continue;
+                BlockState st = palette.get(stateIdx);
+                if (st.isAir() || st.is(Blocks.STRUCTURE_VOID) || isProtectedBlock(st)) continue;
+                ListTag posTag = bTag.getListOrEmpty("pos");
+                if (posTag.size() < 3) continue;
+                BlockPos rel = new BlockPos(posTag.getIntOr(0, 0), posTag.getIntOr(1, 0), posTag.getIntOr(2, 0));
+                Item req = st.getBlock().asItem();
+                rawOps.add(new BlockOp(rel, st, req != Items.AIR, req));
+            }
+            return applyRotationAndOffset(rawOps, origin, rot);
+        } catch (Exception ex) {
+            HumanAiManager.LOGGER.warn("[MC1-HUMAN-AI] Failed loading .nbt blueprint {}: {}", nbtPath.getFileName(), ex.toString());
+            return List.of();
+        }
+    }
+
+    private static List<BlockOp> applyRotationAndOffset(List<BlockOp> relOps, BlockPos origin, Rotation rot) {
+        if (relOps.isEmpty()) return List.of();
+        List<BlockPos> transformed = new ArrayList<>(relOps.size());
+        int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
+        for (BlockOp op : relOps) {
+            BlockPos tp = (rot == Rotation.NONE)
+                    ? op.pos
+                    : StructureTemplate.transform(op.pos, Mirror.NONE, rot, BlockPos.ZERO);
+            transformed.add(tp);
+            if (tp.getX() < minX) minX = tp.getX();
+            if (tp.getY() < minY) minY = tp.getY();
+            if (tp.getZ() < minZ) minZ = tp.getZ();
+        }
+        List<BlockOp> finalOps = new ArrayList<>(relOps.size());
+        for (int i = 0; i < relOps.size(); i++) {
+            BlockOp op = relOps.get(i);
+            BlockPos tp = transformed.get(i);
+            BlockPos worldPos = origin.offset(tp.getX() - minX, tp.getY() - minY, tp.getZ() - minZ);
+            BlockState rotState = (rot == Rotation.NONE) ? op.targetState : op.targetState.rotate(rot);
+            finalOps.add(new BlockOp(worldPos, rotState, op.consumeMaterial, op.requiredItem));
+        }
+        finalOps.sort(Comparator.comparingInt((BlockOp o) -> o.pos.getY())
+                .thenComparingInt(o -> o.pos.getX())
+                .thenComparingInt(o -> o.pos.getZ()));
+        return finalOps;
     }
 
     private static List<BlockOp> generateBlueprintOps(BlockPos origin, String rawName) {

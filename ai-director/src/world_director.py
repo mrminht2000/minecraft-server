@@ -3657,10 +3657,29 @@ class WorldDirector:
             return
 
         if any(k in low for k in ("blueprints", "list", "mẫu", "mau", "ban ve", "bản vẽ")):
+            lst = await self.rcon.command("humanai builder list")
             await _say(
-                "Available Guild Blueprints: watchtower (5x10x5), cottage (7x6x7), storage_barn (9x6x7), bridge (11x3x5), wall_segment (9x6x3)! "
-                "Say '@bram cost watchtower' or '@bram build watchtower'."
+                f"{lst} — Say '@bram save <name>' to save a marked build, '@bram cost <name>', or '@bram build <name> [north|east|south|west]'!"
             )
+            return
+
+        # Save marked [Pos1..Pos2] structure directly to Vanilla `.nbt` blueprint (instant, no restart!)
+        m_save = re.match(r"^(?:save|lưu|luu)(?:\s+blueprint)?\s+([a-z0-9_-]{2,32})$", low)
+        if m_save:
+            bp_name = m_save.group(1)
+            res = await self.rcon.command(f"humanai builder save {p} {bp_name}")
+            if res.startswith("SAVED"):
+                await _say(f"Saved custom blueprint '{bp_name}.nbt' ({res})! Anyone can now run '@bram build {bp_name} [north|east|south|west]'!")
+            else:
+                await _say(f"Could not save blueprint '{bp_name}' ({res}) — mark Pos1 & Pos2 with Surveyor's Wand first!")
+            return
+
+        # Delete custom saved `.nbt` blueprint
+        m_del = re.match(r"^(?:delete|remove|xóa|xoa)(?:\s+blueprint)?\s+([a-z0-9_-]{2,32})$", low)
+        if m_del:
+            bp_name = m_del.group(1)
+            res = await self.rcon.command(f"humanai builder delete {bp_name}")
+            await _say(f"Blueprint delete result: {res}")
             return
 
         if low.startswith("pos1"):
@@ -3669,23 +3688,52 @@ class WorldDirector:
             return
         if low.startswith("pos2"):
             res = await self.rcon.command(f"humanai builder marker {p} pos2")
-            await _say(f"Corner 2 marked ({res})! Now say '@bram flatten' or '@bram move here'.")
+            await _say(f"Corner 2 marked ({res})! Now say '@bram flatten', '@bram save <name>', or '@bram move here'.")
             return
         if low.startswith("dest"):
             res = await self.rcon.command(f"humanai builder marker {p} dest")
             await _say(f"Move destination set ({res})! Say '@bram move' to relocate your marked structure.")
             return
 
-        # Cost / Bill-of-Materials preview
+        def _extract_rot(txt: str) -> str:
+            for tok in ("east", "90", "south", "180", "west", "270", "north", "0"):
+                if re.search(rf"\b{tok}\b", txt):
+                    return tok
+            return "north"
+
+        def _extract_bp_name(txt: str, verbs: tuple[str, ...]) -> str:
+            bp_aliases = {
+                "watchtower": "watchtower", "tower": "watchtower", "tháp": "watchtower",
+                "cottage": "cottage", "house": "cottage", "nhà": "cottage",
+                "storage_barn": "storage_barn", "barn": "storage_barn", "kho": "storage_barn",
+                "bridge": "bridge", "cầu": "bridge",
+                "wall_segment": "wall_segment", "wall": "wall_segment", "tường": "wall_segment",
+            }
+            for k, v in bp_aliases.items():
+                if re.search(rf"\b{re.escape(k)}\b", txt):
+                    return v
+            # Dynamic custom `.nbt` blueprint name right after verb (e.g. "build windmill east" or "cost my_castle")
+            cleaned = txt
+            for v in verbs:
+                cleaned = re.sub(rf"\b{re.escape(v)}\b", " ", cleaned)
+            cleaned = re.sub(r"\b(north|east|south|west|0|90|180|270|blueprint|mẫu|mau)\b", " ", cleaned)
+            toks = [t for t in re.findall(r"[a-z0-9_-]{2,32}", cleaned) if t]
+            return toks[0] if toks else ""
+
+        # Cost / Bill-of-Materials preview (works for built-in AND custom `.nbt` blueprints!)
         if any(k in low for k in ("cost", "price", "materials", "báo giá", "bao gia", "vật liệu", "vat lieu")):
-            bp = next((n for n in ("watchtower", "cottage", "storage_barn", "bridge", "wall_segment") if n in low), "")
+            bp = _extract_bp_name(low, ("cost", "price", "materials", "báo giá", "bao gia", "vật liệu", "vat lieu"))
             if bp:
-                est = await self.rcon.command(f"humanai builder estimate {p} blueprint {bp}")
+                rot = _extract_rot(low)
+                est = await self.rcon.command(f"humanai builder estimate {p} blueprint {bp} {rot}")
                 m_ops = re.search(r"ops=(\d+)", est or "")
-                ops = int(m_ops.group(1)) if m_ops else 0
-                fee, disc = await self._compute_builder_fee(p, ops, tier)
-                mats = est.split("mats=", 1)[1] if "mats=" in (est or "") else ""
-                await _say(f"Blueprint '{bp}': {ops} blocks • Fee: {fee} Emeralds (-{disc}% Cedric discount) • Materials needed: {mats}")
+                if m_ops:
+                    ops = int(m_ops.group(1))
+                    fee, disc = await self._compute_builder_fee(p, ops, tier)
+                    mats = est.split("mats=", 1)[1] if "mats=" in (est or "") else ""
+                    await _say(f"Blueprint '{bp}' ({rot}): {ops} blocks • Fee: {fee} Emeralds (-{disc}% Cedric discount) • Materials: {mats}")
+                    return
+                await _say(f"Unknown blueprint '{bp}' — say '@bram blueprints' to see built-in & saved `.nbt` designs!")
                 return
             est = await self.rcon.command(f"humanai builder estimate {p} flatten none")
             m_ops = re.search(r"ops=(\d+)", est or "")
@@ -3719,34 +3767,29 @@ class WorldDirector:
             await _say(f"Paid {fee} Emeralds (-{disc}% Guild discount)! Starting flatten job ({res}) — stand clear!")
             return
 
-        # Mode 2: BLUEPRINT BUILD
+        # Mode 2: BLUEPRINT BUILD (Built-in + Dynamic `.nbt` + 4-Way Rotation!)
         if any(k in low for k in ("build", "construct", "xây", "xay")):
-            bp_aliases = {
-                "watchtower": "watchtower", "tower": "watchtower", "tháp": "watchtower",
-                "cottage": "cottage", "house": "cottage", "nhà": "cottage",
-                "storage_barn": "storage_barn", "barn": "storage_barn", "kho": "storage_barn",
-                "bridge": "bridge", "cầu": "bridge",
-                "wall_segment": "wall_segment", "wall": "wall_segment", "tường": "wall_segment",
-            }
-            bp = next((v for k, v in bp_aliases.items() if k in low), "")
+            bp = _extract_bp_name(low, ("build", "construct", "xây", "xay"))
+            rot = _extract_rot(low)
             if not bp:
-                await _say("Which blueprint? Choose: watchtower, cottage, storage_barn, bridge, or wall_segment!")
+                lst = await self.rcon.command("humanai builder list")
+                await _say(f"Which blueprint? ({lst}) — e.g. '@bram build watchtower east'!")
                 return
-            est = await self.rcon.command(f"humanai builder estimate {p} blueprint {bp}")
+            est = await self.rcon.command(f"humanai builder estimate {p} blueprint {bp} {rot}")
             m_ops = re.search(r"ops=(\d+)", est or "")
             if not m_ops:
-                await _say(f"Could not plan blueprint '{bp}' ({est}).")
+                await _say(f"Could not find blueprint '{bp}' ({est}) — say '@bram blueprints' to list all available designs.")
                 return
             ops = int(m_ops.group(1))
             fee, disc = await self._compute_builder_fee(p, ops, tier)
             have = await self.guardrails._count_item(p, "minecraft:emerald")
             if have < fee:
                 mats = est.split("mats=", 1)[1] if "mats=" in (est or "") else ""
-                await _say(f"Building '{bp}' ({ops} blocks, {tier.title()}) costs {fee} Emeralds (-{disc}% discount; you have {have}). Mats: {mats}")
+                await _say(f"Building '{bp}' ({rot}, {ops} blocks, {tier.title()}) costs {fee} Emeralds (-{disc}% discount; you have {have}). Mats: {mats}")
                 return
             await self.rcon.command(f"clear {p} minecraft:emerald {fee}")
-            res = await self.rcon.command(f"humanai builder start Bram {p} blueprint {tier} {bp}")
-            await _say(f"Paid {fee} Emeralds (-{disc}% discount)! Constructing '{bp}' ({res}) using materials from your bag/chests!")
+            res = await self.rcon.command(f"humanai builder start Bram {p} blueprint {tier} {bp} {rot}")
+            await _say(f"Paid {fee} Emeralds (-{disc}% discount)! Constructing '{bp}' facing {rot} ({res}) using materials from your bag/chests!")
             return
 
         # Mode 3: MOVE EXISTING STRUCTURE

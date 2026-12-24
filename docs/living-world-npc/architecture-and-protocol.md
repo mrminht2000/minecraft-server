@@ -47,7 +47,7 @@ Tất cả lệnh được đăng ký tại [HumanAiCommands.java](../../mods-sr
 | `mend` | `<player> <pct>` | Phục hồi `pct` (vd: `0.35` = 35%) độ bền vật phẩm cầm trên tay chính cho nghi lễ **Mend Spark** |
 | `combatcheck` | `<player> <windowSec>` | Kiểm tra chống combat-log (`15s`) trước khi cho phép `astral_recall` / `astral_tether` |
 | `secondwind` | `<player> <true\|false>` | Kích hoạt phép cứu nguy **Second Wind** (trong `onAllowDeath`, chỉ cứu trước quái thường/môi trường khi `Favor >= 60`, tuyệt đối không can thiệp PvP/Boss) |
-| `builder marker\|box\|estimate\|start\|resume\|cancel\|status` | `<args...>` | Điều khiển **Thợ Xây Hội Hoàng Gia `Bram`** (chọn vùng, báo giá vật liệu, san phẳng `FLATTEN`, xây 5 `BLUEPRINT`, di chuyển `MOVE`, tự leo giàn giáo `SCAFFOLDING`, bất tử & đánh mob) |
+| `builder list\|save\|delete\|marker\|box\|estimate\|start\|resume\|cancel\|status` | `<args...>` | Điều khiển **Thợ Xây Hội Hoàng Gia `Bram`** (quản lý thư viện `.nbt` động `/data/mc1-blueprints/` & `/extras/blueprints/`, lưu công trình `@bram save`, xoay 4 hướng `north/east/south/west`, san phẳng, xây blueprint, di chuyển công trình, tự leo giàn giáo) |
 | `trackbubble` | `<host> <bubbleTag> <ticks>` | Bám bong bóng chat `text_display` trên đầu NPC ở 20 TPS |
 | `status` / `list` | `[<bot>]` | Kiểm tra trạng thái live của bot |
 

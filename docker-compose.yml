@@ -91,7 +91,7 @@ services:
 
       # --- Modrinth Automatic Mod Management (from Git) ---
       MODRINTH_PROJECTS: "@/extras/server-mods.txt"
-      MODS_SYNC_REV: "2026-12-24-master-builder-v4.0.1"
+      MODS_SYNC_REV: "2026-12-24-dynamic-blueprints-v4.1.0"
       MODRINTH_DOWNLOAD_DEPENDENCIES: "required"
       # Needed because ScalableLux publishes under Modrinth's `alpha` release channel
       MODRINTH_ALLOWED_VERSION_TYPE: "alpha"
@@ -155,6 +155,7 @@ services:
       - ./config:/config:ro
       - ./mods-custom:/mods:ro
       - ./mods/server-mods.txt:/extras/server-mods.txt:ro
+      - ./blueprints:/extras/blueprints:ro
     networks:
       mc-net:
       dokploy-network:

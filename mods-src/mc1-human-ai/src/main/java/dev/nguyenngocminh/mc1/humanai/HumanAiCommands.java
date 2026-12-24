@@ -545,6 +545,37 @@ public final class HumanAiCommands {
                                                 )
                                         )
                                 )
+                                .then(Commands.literal("list")
+                                        .executes(ctx -> {
+                                            String res = manager.getBuilderManager().listAllBlueprints();
+                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                            return 1;
+                                        })
+                                )
+                                .then(Commands.literal("save")
+                                        .then(Commands.argument("owner", StringArgument.word())
+                                                .then(Commands.argument("name", StringArgument.word())
+                                                        .executes(ctx -> {
+                                                            String res = manager.getBuilderManager().saveSelectionAsBlueprint(
+                                                                    ctx.getSource().getServer(),
+                                                                    StringArgument.getString(ctx, "owner"),
+                                                                    StringArgument.getString(ctx, "name")
+                                                            );
+                                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                            return res.startsWith("ERR") ? 0 : 1;
+                                                        })
+                                                )
+                                        )
+                                )
+                                .then(Commands.literal("delete")
+                                        .then(Commands.argument("name", StringArgument.word())
+                                                .executes(ctx -> {
+                                                    String res = manager.getBuilderManager().deleteSavedBlueprint(StringArgument.getString(ctx, "name"));
+                                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                    return res.startsWith("ERR") ? 0 : 1;
+                                                })
+                                        )
+                                )
                                 .then(Commands.literal("estimate")
                                         .then(Commands.argument("owner", StringArgument.word())
                                                 .then(Commands.argument("mode", StringArgument.word())
@@ -554,11 +585,25 @@ public final class HumanAiCommands {
                                                                             ctx.getSource().getServer(),
                                                                             StringArgument.getString(ctx, "owner"),
                                                                             StringArgument.getString(ctx, "mode"),
-                                                                            StringArgument.getString(ctx, "blueprint")
+                                                                            StringArgument.getString(ctx, "blueprint"),
+                                                                            "north"
                                                                     );
                                                                     ctx.getSource().sendSuccess(() -> Component.literal(res), false);
                                                                     return res.startsWith("ERR") ? 0 : 1;
                                                                 })
+                                                                .then(Commands.argument("rotation", StringArgument.word())
+                                                                        .executes(ctx -> {
+                                                                            String res = manager.getBuilderManager().estimateJob(
+                                                                                    ctx.getSource().getServer(),
+                                                                                    StringArgument.getString(ctx, "owner"),
+                                                                                    StringArgument.getString(ctx, "mode"),
+                                                                                    StringArgument.getString(ctx, "blueprint"),
+                                                                                    StringArgument.getString(ctx, "rotation")
+                                                                            );
+                                                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                                            return res.startsWith("ERR") ? 0 : 1;
+                                                                        })
+                                                                )
                                                         )
                                                 )
                                         )
@@ -576,11 +621,27 @@ public final class HumanAiCommands {
                                                                                             StringArgument.getString(ctx, "owner"),
                                                                                             StringArgument.getString(ctx, "mode"),
                                                                                             StringArgument.getString(ctx, "tier"),
-                                                                                            StringArgument.getString(ctx, "blueprint")
+                                                                                            StringArgument.getString(ctx, "blueprint"),
+                                                                                            "north"
                                                                                     );
                                                                                     ctx.getSource().sendSuccess(() -> Component.literal(res), false);
                                                                                     return res.startsWith("ERR") ? 0 : 1;
                                                                                 })
+                                                                                .then(Commands.argument("rotation", StringArgument.word())
+                                                                                        .executes(ctx -> {
+                                                                                            String res = manager.getBuilderManager().startJob(
+                                                                                                    ctx.getSource().getServer(),
+                                                                                                    StringArgument.getString(ctx, "bot"),
+                                                                                                    StringArgument.getString(ctx, "owner"),
+                                                                                                    StringArgument.getString(ctx, "mode"),
+                                                                                                    StringArgument.getString(ctx, "tier"),
+                                                                                                    StringArgument.getString(ctx, "blueprint"),
+                                                                                                    StringArgument.getString(ctx, "rotation")
+                                                                                            );
+                                                                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                                                            return res.startsWith("ERR") ? 0 : 1;
+                                                                                        })
+                                                                                )
                                                                         )
                                                                 )
                                                         )
