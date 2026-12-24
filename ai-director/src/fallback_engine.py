@@ -890,15 +890,6 @@ def _roaming_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") 
             reputation_delta=0,
             memory_note="",
         )
-    if npc in {"thalassa", "zahir", "kiana", "sylas", "corvus"} and _has_any(msg, pay_words):
-        return NpcDecision(
-            speech=(f"Khôn ngoan lắm, {p} — đưa phí qua đường rồi đi bình an!" if is_vi else f"Wise choice, {p} — hand over the toll and pass safely!"),
-            emotion="amused",
-            tool="pay_toll",
-            args={},
-            reputation_delta=0,
-            memory_note="",
-        )
     if is_vi:
         return NpcDecision(
             speech=f"Chào {p}, ngươi đang đứng trước {npc.capitalize()} đấy — có chuyện gì thì nói rõ ra!",
