@@ -10,10 +10,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from src.llm_brain import LLMBrain
+from src.llm_brain import LLMBrain, NpcDecision
 from src.log_watcher import LogEvent
 from src.world_director import _percentile
-from tests.fakes import FakeRcon, default_rcon_replies, make_director
+from tests.fakes import FakeBrain, FakeRcon, default_rcon_replies, make_director
 
 
 class TestE1Metrics(unittest.IsolatedAsyncioTestCase):
@@ -165,6 +165,169 @@ class TestE1Metrics(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(len(brain.metrics_llm_ms), 1)
             self.assertGreater(brain.metrics_llm_ms[0], 0.0)
             self.assertEqual(list(brain.metrics_fallback_outcomes), [0, 1])
+        finally:
+            await mem.close()
+
+
+class TestE2Cleanups(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp_dir = Path(self._tmp.name)
+
+    async def asyncTearDown(self) -> None:
+        self._tmp.cleanup()
+
+    async def test_zero_pvp_free_and_d5_safe_zone_wording(self) -> None:
+        cand_root = Path(__file__).resolve().parents[2]
+        repo_root = cand_root if (cand_root / "mods-src").is_dir() else Path("/repo")
+        hits: list[str] = []
+        for sub in ("ai-director/src", "ai-director/personas", "mods-src"):
+            root = repo_root / sub
+            for path in root.rglob("*"):
+                if not path.is_file() or path.suffix not in {".py", ".yaml", ".yml", ".java"}:
+                    continue
+                text = path.read_text(encoding="utf-8", errors="ignore")
+                if "pvp-free" in text.lower():
+                    hits.append(str(path.relative_to(repo_root)))
+        self.assertEqual(hits, [], f"Found forbidden 'pvp-free' wording in: {hits}")
+
+        director, mem, rcon, _ = await make_director(self.tmp_dir)
+        try:
+            await director._handle_chat("P01", "!safe")
+            tellraws = [cmd for cmd in rcon.log if cmd.startswith("tellraw P01 ")]
+            self.assertTrue(tellraws, "Expected !safe notice")
+            joined = " ".join(tellraws).lower()
+            self.assertNotIn("pvp-free", joined)
+            self.assertIn("spawn", joined)
+            self.assertIn("fight", joined)
+        finally:
+            await mem.close()
+
+    async def test_thorne_prompt_all_four_companions_no_dup(self) -> None:
+        import yaml
+
+        personas_path = Path(__file__).resolve().parents[1] / "personas" / "special_roles.yaml"
+        npcs = yaml.safe_load(personas_path.read_text(encoding="utf-8"))["npcs"]
+        thorne = next(n for n in npcs if n["id"] == "thorne")
+        prompt = thorne["system_prompt"]
+        self.assertIn("sera|finn|elara|garrick", prompt)
+        finn_bullets = [ln for ln in prompt.splitlines() if "* `finn`:" in ln]
+        self.assertEqual(len(finn_bullets), 1, f"Duplicate finn bullets found: {finn_bullets}")
+
+    async def test_god_failed_tool_saves_actual_spoken_speech(self) -> None:
+        brain = FakeBrain(
+            decision=NpcDecision(
+                speech="Thy blessing is granted immediately!",
+                emotion="solemn",
+                tool="heal_and_feed",
+                args={},
+                reputation_delta=0,
+                memory_note="",
+            )
+        )
+        director, mem, rcon, _ = await make_director(self.tmp_dir, brain=brain)
+        try:
+            await mem.set_cooldown("god:heal:p01", 3600)
+            await director._talk_to_god("P01", "@god heal me please")
+            turns = await mem.get_recent_turns("god_aetherion", "P01", limit=4)
+            assistant_turns = [t["content"] for t in turns if t["role"] == "assistant"]
+            self.assertTrue(assistant_turns)
+            saved = assistant_turns[-1]
+            self.assertNotIn("granted immediately", saved.lower())
+            self.assertIn("cooldown", saved.lower())
+            npc_says = [c for c in rcon.log if "Seraph Aetherion" in c and "tellraw " in c]
+            self.assertTrue(npc_says)
+            self.assertIn("cooldown", npc_says[-1].lower())
+        finally:
+            await mem.close()
+
+    async def test_vip_unlock_unqualified_refusal_en_and_vi(self) -> None:
+        for npc_id, faction, req_rep, msg, is_vi in (
+            ("barnaby", "valoria_guild", 10, "unlock vip please", False),
+            ("barnaby", "valoria_guild", 10, "cho tôi mở kho VIP nhé", True),
+            ("vesper", "shadow_syndicate", 15, "open vip stock for me", False),
+            ("vesper", "shadow_syndicate", 15, "mở hàng VIP cho tôi đi", True),
+        ):
+            with self.subTest(npc=npc_id, is_vi=is_vi):
+                sub_dir = self.tmp_dir / f"{npc_id}_{'vi' if is_vi else 'en'}"
+                sub_dir.mkdir(exist_ok=True)
+                brain = FakeBrain(
+                    decision=NpcDecision(
+                        speech="Here you go, VIP stock is unlocked!",
+                        emotion="friendly",
+                        tool="unlock_vip_discount",
+                        args={},
+                        reputation_delta=0,
+                        memory_note="",
+                    )
+                )
+                director, mem, rcon, _ = await make_director(sub_dir, brain=brain)
+                try:
+                    if faction == "valoria_guild":
+                        await mem.adjust_reputation("P01", 5)
+                    else:
+                        await mem.adjust_reputation("P01", 5, faction="shadow_syndicate")
+                    await director._talk_to_role_npc("P01", npc_id, msg)
+                    self.assertFalse(bool(await mem.get_kv(f"vip_{npc_id}:p01")))
+                    says = [c for c in rcon.log if "tellraw " in c and "unlocked" not in c.lower()]
+                    self.assertTrue(says, f"Expected refusal speech without claiming unlocked: {rcon.log}")
+                    combined = " ".join(c for c in rcon.log if "tellraw " in c)
+                    self.assertNotIn("VIP stock is unlocked", combined)
+                    if is_vi:
+                        self.assertIn("danh vọng", combined.lower())
+                    else:
+                        self.assertIn("reputation", combined.lower())
+
+                    # Now qualify and confirm unlock works
+                    rcon.log.clear()
+                    if faction == "valoria_guild":
+                        await mem.adjust_reputation("P01", req_rep - 5)
+                    else:
+                        await mem.adjust_reputation("P01", req_rep - 5, faction="shadow_syndicate")
+                    await director._talk_to_role_npc("P01", npc_id, msg)
+                    self.assertTrue(bool(await mem.get_kv(f"vip_{npc_id}:p01")))
+                finally:
+                    await mem.close()
+
+    async def test_bram_give_wand_daily_limit_3_en_and_vi(self) -> None:
+        brain = FakeBrain(
+            decision=NpcDecision(
+                speech="Here is a fresh wand!",
+                emotion="friendly",
+                tool="give_wand",
+                args={},
+                reputation_delta=0,
+                memory_note="",
+            )
+        )
+        director, mem, rcon, _ = await make_director(self.tmp_dir, brain=brain)
+        try:
+            director.active_builders["p01"] = {
+                "owner": "P01",
+                "tier": "journeyman",
+                "mc_name": "Bram",
+                "expires_at": time.time() + 1800.0,
+            }
+            for _ in range(3):
+                await director._handle_builder_chat("P01", "give me a wand")
+            wand_gives = [c for c in rcon.log if c.startswith("give P01 minecraft:stick")]
+            self.assertEqual(len(wand_gives), 3)
+
+            # 4th call EN -> refused
+            rcon.log.clear()
+            await director._handle_builder_chat("P01", "another wand please")
+            self.assertEqual([c for c in rcon.log if c.startswith("give P01 minecraft:stick")], [])
+            en_reply = " ".join(c for c in rcon.log if "tellraw " in c).lower()
+            self.assertIn("3", en_reply)
+            self.assertIn("today", en_reply)
+
+            # 5th call VI -> refused in Vietnamese
+            rcon.log.clear()
+            await director._handle_builder_chat("P01", "cho tôi thêm cây gậy nữa")
+            self.assertEqual([c for c in rcon.log if c.startswith("give P01 minecraft:stick")], [])
+            vi_reply = " ".join(c for c in rcon.log if "tellraw " in c).lower()
+            self.assertIn("3", vi_reply)
+            self.assertIn("hôm nay", vi_reply)
         finally:
             await mem.close()
 

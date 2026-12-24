@@ -1129,7 +1129,7 @@ public final class BuilderJobManager {
                 );
                 if ("BLUEPRINT".equals(job.mode) || "MOVE".equals(job.mode)) {
                     owner.sendSystemMessage(
-                            Component.literal("🔔 Bram's Tip: Hang a Bell (minecraft:bell, sold by Master Cedric) inside to create a 24-block Sanctuary Safe Zone against outlaw PvP spawns!")
+                            Component.literal("🔔 Bram's Tip: Hang a Bell (minecraft:bell, sold by Master Cedric) inside to create a 24-block Sanctuary Zone that blocks new outlaw PvP spawns (active fights still continue)!")
                                     .withStyle(ChatFormatting.YELLOW),
                             false
                     );

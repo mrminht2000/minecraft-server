@@ -41,7 +41,7 @@ from .combat_harness import (
     process_match_report,
 )
 from .config import Settings
-from .fallback_engine import FallbackContext, fallback_decide
+from .fallback_engine import FallbackContext, _is_vietnamese, fallback_decide
 from .guardrails import GuardedActionExecutor, compass_direction, safe_int, sanitize_player
 from .llm_brain import LLMBrain
 from .log_watcher import LogEvent
@@ -1019,7 +1019,7 @@ class WorldDirector:
                 await self.rcon.system_notice(
                     victim,
                     "🛡 AFK DEATH GUARD ACTIVATED: Killer NPC withdrew (no spawn-camp, no Nemesis rank-up, no Elo penalty). "
-                    "Hostile PvP spawns paused until you return & move >10 blocks! Tip: Place a Bell (minecraft:bell) at your base/farm for a 24m Sanctuary Safe Zone, or type '!afk' before stepping away.",
+                    "Hostile PvP spawns paused until you return & move >10 blocks! Tip: Place a Bell (minecraft:bell) at your base/farm for a 24m Sanctuary Zone (blocks outlaw spawns; active fights still continue), or type '!afk' before stepping away.",
                     "aqua",
                 )
                 log.info("AFK-Death Guard triggered for %s (killer=%s withdrew cleanly; Nemesis/Elo skipped).", victim, bot_name)
@@ -1064,7 +1064,7 @@ class WorldDirector:
                     f"⚔ NEMESIS PROMOTED! {cfg['display_name']} defeated you → Rank {rk} ('{nem['title_suffix']}')! "
                     f"Gained +{rk * 4} Max HP, +{rk * 0.8:.1f} Armor, +{rk * 0.3:.1f} Damage{wk_part}. "
                     f"Exploit their weakness to claim a Nemesis Revenge Bonus & Engraved Trophy! "
-                    f"(🛡 15m Post-Death Grace active — place a Bell at home for a 24m Sanctuary Safe Zone!)",
+                    f"(🛡 15m Post-Death Grace active — place a Bell at home for a 24m Sanctuary Zone that prevents new outlaw spawns!)",
                     "red",
                 )
                 # If victim died during an active Ascension Trial, end the trial cleanly
@@ -1314,7 +1314,11 @@ class WorldDirector:
         if lower in {"!safe", "!sanctuary", "!bell"}:
             act = await self._query_player_activity(player)
             grace_rem = max(0, int(self.post_death_grace_until.get(player.lower(), 0.0) - time.time()))
-            bell_txt = f"ACTIVE (Bell @ {act['bell']}, 24m Safe Zone)" if act.get("sanctuary") else "NONE (Place a Bell / minecraft:bell — sold by Master Cedric — for a 24m PvP-free Safe Zone!)"
+            bell_txt = (
+                f"ACTIVE (Bell @ {act['bell']}, 24m Sanctuary Zone — blocks new outlaw PvP spawns; does not stop active fights)"
+                if act.get("sanctuary")
+                else "NONE (Place a Bell / minecraft:bell — sold by Master Cedric — to block outlaw PvP spawns within 24m; does not stop active fights!)"
+            )
             grace_txt = f" | Post-Death Grace: {grace_rem // 60}m{grace_rem % 60:02d}s" if grace_rem > 0 else ""
             await self.rcon.system_notice(
                 player,
@@ -4075,6 +4079,24 @@ class WorldDirector:
             if not ok:
                 decision.speech = f"Not quite ready to turn that in yet, {player}."
             trade_note = note or ""
+        elif decision.tool == "unlock_vip_discount" and cfg.get("vip_trades"):
+            rep_req = 15 if npc_id == "vesper" else 10
+            rep_cur = syn_rep if npc_id == "vesper" else rep
+            faction_lbl = "Shadow Syndicate" if npc_id == "vesper" else "Valoria Guild"
+            if rep_cur >= rep_req:
+                if not vip_unlocked:
+                    await self.memory.set_kv(f"vip_{npc_id}:{player.lower()}", True)
+                    vip_unlocked = True
+                    trade_note = f"{cfg['display_name']} unlocked secret VIP stock for you (buy via chat)!"
+            else:
+                if _is_vietnamese(message):
+                    decision.speech = (
+                        f"Chưa đủ danh vọng {faction_lbl} ({rep_cur}/{rep_req}), {player} — ta chưa thể mở kho VIP được."
+                    )
+                else:
+                    decision.speech = (
+                        f"Your {faction_lbl} reputation is too low ({rep_cur}/{rep_req}), {player} — VIP stock stays locked."
+                    )
 
         # Scheduled Trial Herald (`Archon Valen`): natural-language Ascension Trial activation (no !trial command needed!)
         wants_trial = (
@@ -4125,12 +4147,10 @@ class WorldDirector:
             emote_host=role_mc,
         )
 
-        # Sworn Bond (Trust >= 50) OR server-verified Reputation threshold unlocks VIP stock!
+        # Sworn Bond (Trust >= 50) automatically unlocks VIP stock after trust updates!
         rel_now = await self.memory.get_relationship(npc_id, player)
-        syn_rep_now = await self.memory.get_reputation(player, "shadow_syndicate")
-        rep_qualifies = (syn_rep_now >= 15) if npc_id == "vesper" else (rep >= 10)
         auto_vip = bool(cfg.get("vip_trades") and int(rel_now.get("trust_score", 0)) >= 50 and not vip_unlocked)
-        if cfg.get("vip_trades") and ((decision.tool == "unlock_vip_discount" and rep_qualifies) or auto_vip):
+        if auto_vip:
             await self.memory.set_kv(f"vip_{npc_id}:{player.lower()}", True)
             await self.rcon.system_notice(player, f"{cfg['display_name']} unlocked secret VIP stock for you (buy via chat)!", "gold")
         elif npc_id == "orin" and decision.tool == "claim_bounty":
@@ -4282,10 +4302,20 @@ class WorldDirector:
         elif tool == "check_status":
             note = f"{tier.title()} • {status_raw}"
         elif tool == "give_wand":
-            await self.rcon.command(
-                f'give {p} minecraft:stick[minecraft:custom_name={{text:"Guild Surveyor\'s Wand",color:"gold",bold:true}},minecraft:enchantment_glint_override=true] 1'
-            )
-            note = "Given Guild Surveyor's Wand"
+            async with self._builder_lock:
+                ok_wand, _ = await self.memory.check_cooldown(f"builder:wand:{p_key}", daily_limit=3)
+                if ok_wand:
+                    await self.rcon.command(
+                        f'give {p} minecraft:stick[minecraft:custom_name={{text:"Guild Surveyor\'s Wand",color:"gold",bold:true}},minecraft:enchantment_glint_override=true] 1'
+                    )
+                    await self.memory.set_cooldown(f"builder:wand:{p_key}", 0)
+                    note = "Given Guild Surveyor's Wand"
+                else:
+                    if _is_vietnamese(message):
+                        speech = f"Hôm nay ta đã đưa đủ 3 cây Gậy Khảo Sát cho {p} rồi — ngày mai hãy xin thêm nhé!"
+                    else:
+                        speech = f"I've already handed you 3 Surveyor's Wands today, {p} — ask again tomorrow!"
+                    note = "Daily Surveyor's Wand limit reached (3/3)"
         elif tool == "list_blueprints":
             note = bp_list_raw
         elif tool == "set_marker":

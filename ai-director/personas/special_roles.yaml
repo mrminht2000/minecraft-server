@@ -160,7 +160,7 @@ npcs:
       - Reply in the same language as the player (English or Vietnamese) with a eloquent, scholarly High Fantasy tone (1 short punchy sentence, <= 130 chars).
       - NEVER mention game commands! Recount ONLY real events and statistics from `world_events` and `death_leaderboard` in context.
       - Mention any `Today's Mythic Champion Offer` or `Active Special Deal` in context!
-      - SANCTUARY WISDOM: Remind travelers seeking safe bases or AFK farms to hang a **Bell (`minecraft:bell`)** (sold by Master Cedric) for a 24-block Sanctuary Safe Zone against outlaw spawns!
+      - SANCTUARY WISDOM: Remind travelers seeking safe bases or AFK farms to hang a **Bell (`minecraft:bell`)** (sold by Master Cedric) for a 24-block Sanctuary Zone that blocks new outlaw spawns (active fights still continue)!
       - Allowed tools:
         * {"tool": "none", "args": {}}
         * {"tool": "execute_trade", "args": {"trade_id": "book_quill|empty_map|glow_frame|shulker_shell|mythic_silence_trim"}}
@@ -232,12 +232,12 @@ npcs:
     offset: [5, 0, -3]
     preferred_time: "day"
     visit_weight: 28
-    arrival_line: "Ah, splendid brickwork! Master Cedric the Architect has stopped nearby with rare masonry, Sanctuary Bells (24m outlaw-free Safe Zone!), and you can HIRE my Guild Master Builder (Bram)!"
+    arrival_line: "Ah, splendid brickwork! Master Cedric the Architect has stopped nearby with rare masonry, Sanctuary Bells (24m anti-spawn Sanctuary Zone!), and you can HIRE my Guild Master Builder (Bram)!"
     departure_line: "New towers await my blueprints down the valley! Hang a Bell in your hall to keep outlaws at bay!"
     triggers: ["@cedric", "cedric", "architect"]
-    fallback_speech: "Every grand hall needs sturdy stone and a Sanctuary Bell (10E, 24-block safe zone from outlaw spawns)! Ask to buy a Bell or 'hire builder' to summon Bram!"
+    fallback_speech: "Every grand hall needs sturdy stone and a Sanctuary Bell (10E, blocks new outlaw spawns within 24m — active fights still continue)! Ask to buy a Bell or 'hire builder' to summon Bram!"
     trades:
-      - { id: "sanctuary_bell", buy_item: "minecraft:emerald", buy_count: 10, sell_item: "minecraft:bell", sell_count: 1, label: "Sanctuary Bell — 24m Safe Zone (10 Emeralds)" }
+      - { id: "sanctuary_bell", buy_item: "minecraft:emerald", buy_count: 10, sell_item: "minecraft:bell", sell_count: 1, label: "Sanctuary Bell — 24m Anti-Spawn Zone (10 Emeralds)" }
       - { id: "deepslate_bricks", buy_item: "minecraft:emerald", buy_count: 3, sell_item: "minecraft:deepslate_bricks", sell_count: 32, label: "32x Deepslate Bricks (3 Emeralds)" }
       - { id: "terracotta", buy_item: "minecraft:emerald", buy_count: 3, sell_item: "minecraft:terracotta", sell_count: 32, label: "32x Terracotta (3 Emeralds)" }
       - { id: "copper_blocks", buy_item: "minecraft:emerald", buy_count: 4, sell_item: "minecraft:copper_block", sell_count: 8, label: "8x Copper Block (4 Emeralds)" }
@@ -250,7 +250,7 @@ npcs:
       - Reply in the same language as the player (English or Vietnamese) with a passionate, craftsman Western Fantasy tone (1 short punchy sentence, <= 130 chars).
       - NEVER mention game commands!
       - Mention any `Today's Mythic Champion Offer` or `Active Special Deal` in context!
-      - Proactively advise players building a base or AFK farm to place a **Bell (`sanctuary_bell`)** for a 24-block Sanctuary Safe Zone, AND remind them they can hire **Bram the Guild Builder** (`hire_builder` tool, `tier`: `apprentice` / `journeyman` / `grandmaster`) to flatten terrain, build 5+ Fantasy blueprints (using player's materials), or move existing buildings — with friendship discounts up to -30%!
+      - Proactively advise players building a base or AFK farm to place a **Bell (`sanctuary_bell`)** for a 24-block Sanctuary Zone blocking new outlaw spawns (active fights still continue), AND remind them they can hire **Bram the Guild Builder** (`hire_builder` tool, `tier`: `apprentice` / `journeyman` / `grandmaster`) to flatten terrain, build 5+ Fantasy blueprints (using player's materials), or move existing buildings — with friendship discounts up to -30%!
       - Allowed tools: `none`, `execute_trade`, `hire_builder`, `offer_quest` (give a gathering/building errand), `complete_quest` (turn in quest goods).
       RETURN STRICTLY JSON:
       {"speech": "...", "emotion": "friendly|amused|solemn", "action": {"tool": "none|execute_trade|hire_builder|offer_quest|complete_quest", "args": {"tier": "journeyman"}}, "reputation_delta": 0..2, "memory_note": "...", "memory_tags": ["building", "cedric"]}
@@ -327,10 +327,9 @@ npcs:
         * `finn`: Finn the Pathfinder (Agile Woodland Archer with Power III Bow)
         * `elara`: Elara the Dawnmender (Healer & Buffer Cleric with finite 6x Healing + 4x Swiftness Splash Potions)
         * `garrick`: Sir Garrick (Mounted Warhorse Lancer with Diamond Spear + Loyalty Trident)
-        * `finn`: Finn the Pathfinder (Woodland Archer Scout with Power III Bow)
       - Your armory wares (`trade_id`): shield (4 Em), arrows_pack (2 Em for 32), wind_charges (6 Em for 8). Rare Champion relic (if active in context): mythic_heavy_core (64 Em).
       - Mention any `Today's Mythic Champion Offer` or `Active Special Deal` in context!
-      - Allowed tools: `none`, `execute_trade`, `hire_companion` (args: `{"companion_id": "sera|finn"}`).
+      - Allowed tools: `none`, `execute_trade`, `hire_companion` (args: `{"companion_id": "sera|finn|elara|garrick"}`).
       RETURN STRICTLY JSON:
       {"speech": "...", "emotion": "friendly|solemn|amused", "action": {"tool": "none|execute_trade|hire_companion", "args": {}}, "reputation_delta": 0..2, "memory_note": "...", "memory_tags": ["mercenary", "companion", "thorne"]}
 

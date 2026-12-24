@@ -64,7 +64,7 @@ docker compose up -d
 
 ### Bước 2: Build các Mod Java trực tiếp bằng Docker (không cần cài JDK/Gradle trên host)
 ```bash
-# Build Fabric Server Mod (mc1-human-ai 3.7.0)
+# Build Fabric Server Mod (mc1-human-ai 4.3.0)
 ./scripts/build-human-ai-mod.sh
 
 # Build Velocity Zero-Disconnect Reconnect Plugin
@@ -96,7 +96,7 @@ docker logs minecraft-server-k9wwdh-mc-1 | grep "MC1 Human AI" | tail -n 3
 docker logs --tail 15 minecraft-server-k9wwdh-ai-director-1
 ```
 Kỳ vọng:
-- `MC1 Human AI 4.2.1 initialized (...)`
+- `MC1 Human AI 4.3.0 initialized (...)`
 - `MC1 Living World AI Director started | ... | personas=36`
 - `Connected & authenticated to RCON mc:25575`
 - Khi có người online, mỗi **5 phút** `ai-director` ghi một dòng số liệu `METRICS {json}` gồm `reply_ms_p50`, `reply_ms_p95`, `llm_ms_p50`, `llm_ms_p95`, `fallback_rate`, `rcon_cmds_per_min`, `rcon_ms_p95`, `players`, `npcs`, `mspt` (dùng `deque(maxlen=500)` trong RAM, **không** lưu DB, **không** chứa nội dung chat hay tên người chơi). Khi không có người online, dòng này không được ghi.
