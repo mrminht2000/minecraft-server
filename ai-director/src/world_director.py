@@ -254,6 +254,7 @@ class WorldDirector:
         self.roaming_retry_after: dict[str, float] = {}
         self.special_retry_after: dict[str, float] = {}
         self.player_last_seen_at: dict[str, float] = {}
+        self.player_joined_at: dict[str, float] = {}
         self.player_last_spawn_was_nemesis: dict[str, bool] = {}
         self._last_global_roaming_spawn_at: float = 0.0
         self._last_global_special_spawn_at: float = 0.0
@@ -1388,6 +1389,7 @@ class WorldDirector:
 
         if ev.kind == "join":
             self.online_players.add(ev.player)
+            self.player_joined_at[ev.player.lower()] = time.time()
             await self.memory.log_world_event("player_join", f"{ev.player} entered the realm of Valoria.", ev.player)
             await self._sync_player_second_wind(ev.player)
             await self._sync_player_traitor_tag(ev.player, force=True)
@@ -1398,6 +1400,7 @@ class WorldDirector:
         if ev.kind == "leave":
             self.online_players.discard(ev.player)
             self.player_positions.pop(ev.player, None)
+            self.player_joined_at.pop(ev.player.lower(), None)
             self._synced_traitor_tag.pop(ev.player.lower(), None)
             return
 
@@ -1515,8 +1518,11 @@ class WorldDirector:
         return out
 
     async def _is_player_protected_from_pvp_spawn(self, player: str, now: float) -> tuple[bool, str]:
-        """4-layer protection gate: Post-Death Grace, AFK-Death Lock, Auto-AFK/Auto-Farm/!afk, & 24m Sanctuary Bell."""
+        """5-layer protection gate: 180s Join Grace, Post-Death Grace, AFK-Death Lock, Auto-AFK/Auto-Farm/!afk, & 24m Sanctuary Bell."""
         p_key = player.lower()
+        joined_at = self.player_joined_at.get(p_key)
+        if joined_at is not None and (now - joined_at) < 180.0:
+            return True, "join_grace"
         grace_until = self.post_death_grace_until.get(p_key, 0.0)
         if now < grace_until:
             return True, f"post_death_grace({int(grace_until - now)}s)"
@@ -5393,6 +5399,11 @@ class WorldDirector:
 
                 if self.first_player_seen_at == 0.0:
                     self.first_player_seen_at = now
+                online_lower = {op.lower() for op in self.online_players}
+                for op_key in online_lower:
+                    self.player_joined_at.setdefault(op_key, now)
+                for stale_key in [k for k in self.player_joined_at if k not in online_lower]:
+                    self.player_joined_at.pop(stale_key, None)
 
                 # Refresh online player coordinates (skipped when snapshot already populated them) & sync sleep %
                 if not used_snap:
@@ -5544,9 +5555,8 @@ class WorldDirector:
                 if not mspt_paused:
                     await self._maybe_spawn_natural_role_npc(now)
 
-                # 4. Spawn new Roaming NPC periodically (Group-clustered elastic caps + Dynamic Grudge/Rapport + AFK/Bell Guard!)
-                initial_grace_ok = (now - self.first_player_seen_at) >= 180.0
-                if not mspt_paused and initial_grace_ok:
+                # 4. Spawn new Roaming NPC periodically (per-player 180s join grace checked inside _is_player_protected_from_pvp_spawn)
+                if not mspt_paused:
                     await self._maybe_spawn_roaming_npc(now)
 
                 # 4B. Dynamic World Events (Merchant Ambush, Grand Caravan, Crimson Hunt) + Day/Night Routines!

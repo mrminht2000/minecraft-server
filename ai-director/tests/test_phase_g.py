@@ -539,5 +539,44 @@ class TestG2FailureBackoffAndDimensions(unittest.IsolatedAsyncioTestCase):
             await mem.close()
 
 
+class TestG2PerPlayerJoinGrace(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp_dir = Path(self._tmp.name)
+
+    async def asyncTearDown(self) -> None:
+        self._tmp.cleanup()
+
+    async def test_180s_join_grace_is_per_player(self) -> None:
+        from unittest.mock import AsyncMock, patch
+
+        director, mem, _, _ = await make_director(self.tmp_dir)
+        try:
+            director.online_players = {"A", "B"}
+            director.player_positions = {
+                "A": (0.0, 64.0, 0.0, "minecraft:overworld"),
+                "B": (500.0, 64.0, 0.0, "minecraft:overworld"),
+            }
+            director.player_joined_at = {"a": 1000.0, "b": 1300.0}
+            with patch.object(director, "_query_player_activity", new=AsyncMock(return_value={"state": "ACTIVE"})):
+                self.assertEqual(await director._is_player_protected_from_pvp_spawn("A", 1360.0), (False, ""))
+                prot_b, reason_b = await director._is_player_protected_from_pvp_spawn("B", 1360.0)
+                self.assertTrue(prot_b)
+                self.assertEqual(reason_b, "join_grace")
+                self.assertEqual(await director._is_player_protected_from_pvp_spawn("B", 1480.0), (False, ""))
+
+                spawned: list[str] = []
+
+                async def fake_spawn(p, forced_id=None, *, now=None):
+                    spawned.append(p)
+                    return True
+
+                with patch.object(director, "spawn_roaming_near_player", side_effect=fake_spawn):
+                    await director._maybe_spawn_roaming_npc(1360.0)
+                self.assertEqual(spawned, ["A"])
+        finally:
+            await mem.close()
+
+
 if __name__ == "__main__":
     unittest.main()
