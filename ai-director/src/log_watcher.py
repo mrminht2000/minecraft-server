@@ -113,10 +113,19 @@ class MinecraftLogWatcher:
                 bot_name, attacker, old_stance = m_prov.group(1), m_prov.group(2), m_prov.group(3)
                 await self.on_event(LogEvent("npc_provoked", attacker, f"{bot_name}|{old_stance}"))
                 return
-            m_kill = re.match(r"^KILLED\s+([A-Za-z0-9_]+)\s+BY\s+([A-Za-z0-9_]+)(?:\s+MODE\s+(FULL|BASIC_ONLY|NONE))?$", payload)
+            m_kill = re.match(
+                r"^KILLED\s+([A-Za-z0-9_]+)\s+BY\s+([A-Za-z0-9_]+)"
+                r"(?:\s+MODE\s+(FULL|BASIC_ONLY|NONE))?"
+                r"(?:\s+AT\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+DIM\s+([a-z0-9_.:-]+))?$",
+                payload,
+            )
             if m_kill:
                 bot_name, killer, mode = m_kill.group(1), m_kill.group(2), (m_kill.group(3) or "FULL")
-                await self.on_event(LogEvent("npc_killed", killer, f"{bot_name}|{mode}"))
+                if m_kill.group(4) is not None:
+                    text = f"{bot_name}|{mode}|{m_kill.group(4)}|{m_kill.group(5)}|{m_kill.group(6)}|{m_kill.group(7)}"
+                else:
+                    text = f"{bot_name}|{mode}"
+                await self.on_event(LogEvent("npc_killed", killer, text))
                 return
             m_vic_afk = re.match(r"^NPC_VICTORY_AFK\s+([A-Za-z0-9_]+)\s+OVER\s+([A-Za-z0-9_]+)$", payload)
             if m_vic_afk:

@@ -874,11 +874,20 @@ class WorldDirector:
             return
 
         if ev.kind == "npc_killed":
-            raw_parts = ev.text.split("|", 1)
+            raw_parts = ev.text.split("|")
             bot_name = raw_parts[0]
             loot_mode = raw_parts[1] if len(raw_parts) > 1 else "FULL"
             active = self._find_active_roaming_by_bot(bot_name)
             if active:
+                if len(raw_parts) >= 6:
+                    try:
+                        active.x = float(raw_parts[2])
+                        active.y = float(raw_parts[3])
+                        active.z = float(raw_parts[4])
+                        if raw_parts[5]:
+                            active.dimension = raw_parts[5]
+                    except ValueError:
+                        pass
                 self.active_roaming.pop(active.npc_id, None)
                 # Give players a full peaceful breather before the next Roaming NPC spawns!
                 self.last_roaming_spawn = time.time()
