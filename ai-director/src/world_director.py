@@ -292,6 +292,7 @@ class WorldDirector:
         self._snapshot_activity: dict[str, dict[str, Any]] = {}
         self._reply_latencies_ms: deque[float] = deque(maxlen=500)
         self._latest_mspt: float | None = None
+        self._mspt_high_since: float = 0.0
         self._last_metrics_at: float = 0.0
         self._last_metrics_rcon_count: int = 0
         self._synced_traitor_tag: dict[str, bool] = {}
@@ -470,6 +471,36 @@ class WorldDirector:
         self, players: list[tuple[str, tuple[float, float, float, str]]]
     ) -> tuple[str, tuple[float, float, float, str]]:
         return min(players, key=lambda item: (self.roaming_spawn_times.get(item[0].lower(), 0.0), item[0].lower()))
+
+    async def _check_mspt_brake(self, now: float) -> tuple[bool, str | None]:
+        """MSPT load-shedding brake: >40 pauses new spawns; >45 sustained 30s sheds farthest idle roaming NPC."""
+        mspt = self._latest_mspt
+        if mspt is None:
+            self._mspt_high_since = 0.0
+            return False, None
+        pause_spawns = mspt > 40.0
+        if mspt > 45.0:
+            if self._mspt_high_since <= 0.0:
+                self._mspt_high_since = now
+            elif (now - self._mspt_high_since) >= 30.0:
+                cands = [
+                    a for a in self.active_roaming.values()
+                    if not a.is_companion and a.stance != "hostile" and not a.trial_id
+                ]
+                if cands:
+                    def _min_player_dist(act: ActiveRoamingNpc) -> float:
+                        _, d = self._nearest_player_in_dim((act.x, act.y, act.z), act.dimension)
+                        return float(d)
+
+                    victim = max(cands, key=_min_player_dist)
+                    self.active_roaming.pop(victim.npc_id, None)
+                    await self._despawn_roaming(victim)
+                    self._mspt_high_since = now
+                    log.warning("MSPT brake (%.2fms > 45ms for 30s): shed idle roaming NPC %s", mspt, victim.npc_id)
+                    return True, victim.npc_id
+        else:
+            self._mspt_high_since = 0.0
+        return pause_spawns, None
 
     def _maybe_emit_metrics(self, now: float) -> dict[str, Any] | None:
         """Emit one privacy-safe `METRICS {json}` line every 5 minutes when real players are online."""
@@ -5420,8 +5451,10 @@ class WorldDirector:
                     # Note: Merchant assault penalties are handled strictly via `MERCHANT_ASSAULT` events
                     # from mc1-human-ai (fires ONLY when a REAL player strikes a Merchant — NEVER on mob/env/NPC damage!).
 
-                # 3. Natural visiting schedule for Special Guild NPCs (Overworld + Nether)
-                await self._maybe_spawn_natural_role_npc(now)
+                # 3. MSPT load-shedding brake (G4) + Natural visiting schedule for Special Guild NPCs
+                mspt_paused, _ = await self._check_mspt_brake(now)
+                if not mspt_paused:
+                    await self._maybe_spawn_natural_role_npc(now)
 
                 # 4. Spawn new Roaming NPC periodically (Group-clustered elastic caps + Dynamic Grudge/Rapport + AFK/Bell Guard!)
                 initial_grace_ok = (now - self.first_player_seen_at) >= 180.0
@@ -5433,7 +5466,7 @@ class WorldDirector:
                 roam_group_cnt = len(
                     cluster_players({p: self.player_positions[p] for p in cand_roam if p in self.player_positions}, radius=96.0)
                 )
-                if initial_grace_ok and self._can_spawn_roaming(roam_group_cnt, npc_needed=1):
+                if not mspt_paused and initial_grace_ok and self._can_spawn_roaming(roam_group_cnt, npc_needed=1):
                     eligible_roam: list[str] = []
                     for cp in cand_roam:
                         prot, _reason = await self._is_player_protected_from_pvp_spawn(cp, now)
@@ -5446,7 +5479,8 @@ class WorldDirector:
                             await self.spawn_roaming_near_player(chosen_p)
 
                 # 4B. Dynamic World Events (Merchant Ambush, Grand Caravan, Crimson Hunt) + Day/Night Routines!
-                await self._maybe_trigger_world_event(now)
+                if not mspt_paused:
+                    await self._maybe_trigger_world_event(now)
                 if tick_counter % 6 == 0:
                     await self._tick_day_night_routines(now)
 

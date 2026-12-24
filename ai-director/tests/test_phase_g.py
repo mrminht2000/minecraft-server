@@ -222,5 +222,173 @@ class TestG3ElasticCaps(unittest.IsolatedAsyncioTestCase):
             await mem.close()
 
 
+class TestG4MsptBrakeAndSim(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp_dir = Path(self._tmp.name)
+
+    async def asyncTearDown(self) -> None:
+        self._tmp.cleanup()
+
+    async def test_mspt_brake_pauses_at_40_and_sheds_farthest_idle_after_30s_above_45(self) -> None:
+        from src.world_director import ActiveRoamingNpc
+
+        director, mem, rcon, _ = await make_director(self.tmp_dir)
+        try:
+            director.player_positions = {"P01": (0.0, 64.0, 0.0, "minecraft:overworld")}
+            director.online_players = {"P01"}
+
+            def mk(nid: str, x: float, stance: str = "warning") -> ActiveRoamingNpc:
+                return ActiveRoamingNpc(
+                    npc_id=nid, mc_name=nid.title(), display_name=nid, tag=f"mc1_{nid}",
+                    dimension="minecraft:overworld", tier=1, is_bandit=True, stance=stance,
+                    spawned_at=1.0, last_interaction=1.0, x=x, y=64.0, z=0.0,
+                )
+
+            director.active_roaming = {
+                "close": mk("close", 20.0, "warning"),
+                "far_idle": mk("far_idle", 300.0, "warning"),
+                "far_hostile": mk("far_hostile", 500.0, "hostile"),
+            }
+
+            # Missing MSPT skips brake cleanly
+            director._latest_mspt = None
+            paused, shed = await director._check_mspt_brake(1000.0)
+            self.assertFalse(paused)
+            self.assertIsNone(shed)
+
+            # MSPT 42.0 pauses new spawns, does NOT shed
+            director._latest_mspt = 42.0
+            paused, shed = await director._check_mspt_brake(1010.0)
+            self.assertTrue(paused)
+            self.assertIsNone(shed)
+            self.assertIn("far_idle", director.active_roaming)
+
+            # MSPT 46.5 starts high timer; after 29s no shed, at 30s sheds `far_idle` (NOT `far_hostile` or `close`!)
+            director._latest_mspt = 46.5
+            paused, shed = await director._check_mspt_brake(1100.0)
+            self.assertTrue(paused)
+            self.assertIsNone(shed)
+            paused, shed = await director._check_mspt_brake(1129.0)
+            self.assertTrue(paused)
+            self.assertIsNone(shed)
+            paused, shed = await director._check_mspt_brake(1130.0)
+            self.assertTrue(paused)
+            self.assertEqual(shed, "far_idle")
+            self.assertNotIn("far_idle", director.active_roaming)
+            self.assertIn("far_hostile", director.active_roaming)
+            self.assertIn("close", director.active_roaming)
+        finally:
+            await mem.close()
+
+    async def test_15_players_6_clusters_4_hours_simulation_and_solo_parity(self) -> None:
+        from src.world_director import ActiveRoamingNpc
+
+        director, mem, _, _ = await make_director(self.tmp_dir)
+        try:
+            # 6 clusters x (3,3,3,2,2,2) = 15 players separated by 500 blocks each
+            sizes = [3, 3, 3, 2, 2, 2]
+            clusters: list[list[str]] = []
+            positions: dict[str, tuple[float, float, float, str]] = {}
+            idx = 0
+            for ci, sz in enumerate(sizes):
+                members: list[str] = []
+                for j in range(sz):
+                    name = f"P{idx:02d}"
+                    idx += 1
+                    members.append(name)
+                    positions[name] = (ci * 500.0 + j * 15.0, 64.0, 0.0, "minecraft:overworld")
+                clusters.append(members)
+            director.player_positions = positions
+            director.online_players = set(positions.keys())
+            director.first_player_seen_at = 0.0
+            director._latest_mspt = 15.0
+
+            enc_times_by_group: list[list[float]] = [[] for _ in clusters]
+            enc_times_by_player: dict[str, list[float]] = {p: [] for p in positions}
+            max_active_seen = 0
+            active_until: list[tuple[str, float]] = []
+
+            for now in range(180, 14400 + 180, 3):
+                # Expire finished simulated encounters after 10 min
+                still: list[tuple[str, float]] = []
+                for nid, end_ts in active_until:
+                    if now >= end_ts:
+                        director.active_roaming.pop(nid, None)
+                    else:
+                        still.append((nid, end_ts))
+                active_until = still
+
+                paused, _ = await director._check_mspt_brake(float(now))
+                if not paused and director._can_spawn_roaming(len(clusters), npc_needed=1):
+                    picked = await director._select_due_roaming_group(float(now), list(positions.keys()))
+                    if picked is not None:
+                        grp, chosen, _ = picked
+                        nid = f"sim_{now}"
+                        director.active_roaming[nid] = ActiveRoamingNpc(
+                            npc_id=nid, mc_name=nid, display_name=nid, tag=nid,
+                            dimension="minecraft:overworld", tier=1, is_bandit=True, stance="warning",
+                            spawned_at=float(now), last_interaction=float(now), x=0.0, y=64.0, z=0.0,
+                        )
+                        active_until.append((nid, float(now) + 600.0))
+                        director._mark_roaming_spawn_clock(chosen, float(now), set_global=True)
+                        for ci, c_members in enumerate(clusters):
+                            if chosen in c_members:
+                                enc_times_by_group[ci].append(float(now))
+                                for pm in c_members:
+                                    enc_times_by_player[pm].append(float(now))
+                                break
+                max_active_seen = max(max_active_seen, len(director.active_roaming))
+
+            self.assertLessEqual(max_active_seen, director.settings.roaming_hard_cap)
+            for ci, ts_list in enumerate(enc_times_by_group):
+                self.assertGreaterEqual(len(ts_list), 6, f"Cluster {ci} starved: {ts_list}")
+                for a, b in zip(ts_list, ts_list[1:]):
+                    self.assertGreaterEqual(b - a, 480.0, f"Cluster {ci} gap <8m: {b - a}")
+            for p, ts_list in enc_times_by_player.items():
+                all_pts = [180.0] + ts_list + [14580.0]
+                for a, b in zip(all_pts, all_pts[1:]):
+                    self.assertLessEqual(b - a, 2700.0, f"Player {p} waited >45m ({b - a}s)")
+
+            # MSPT 42 -> 0 spawns!
+            (self.tmp_dir / "mspt42").mkdir(exist_ok=True)
+            director2, mem2, _, _ = await make_director(self.tmp_dir / "mspt42")
+            try:
+                director2.player_positions = positions
+                director2.online_players = set(positions.keys())
+                director2._latest_mspt = 42.0
+                spawns_42 = 0
+                for now in range(180, 3600, 3):
+                    paused, _ = await director2._check_mspt_brake(float(now))
+                    if not paused:
+                        spawns_42 += 1
+                self.assertEqual(spawns_42, 0)
+            finally:
+                await mem2.close()
+
+            # Solo 1-player parity within <=10% of legacy baseline (1200s interval over 4h -> 12 spawns)
+            (self.tmp_dir / "solo").mkdir(exist_ok=True)
+            director3, mem3, _, _ = await make_director(self.tmp_dir / "solo")
+            try:
+                director3.player_positions = {"Solo": (0.0, 64.0, 0.0, "minecraft:overworld")}
+                director3.online_players = {"Solo"}
+                director3._latest_mspt = 15.0
+                solo_spawns = 0
+                for now in range(180, 14400 + 180, 3):
+                    paused, _ = await director3._check_mspt_brake(float(now))
+                    if not paused:
+                        picked = await director3._select_due_roaming_group(float(now), ["Solo"])
+                        if picked is not None:
+                            solo_spawns += 1
+                            director3._mark_roaming_spawn_clock("Solo", float(now), set_global=True)
+                # Legacy: spawns at t=180, 1380, ..., 13380 (12 or 13 depending on inclusive end)
+                legacy = 13
+                self.assertLessEqual(abs(solo_spawns - legacy) / legacy, 0.10)
+            finally:
+                await mem3.close()
+        finally:
+            await mem.close()
+
+
 if __name__ == "__main__":
     unittest.main()
