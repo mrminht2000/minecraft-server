@@ -218,8 +218,9 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
     clean_low = clean_msg.lower()
     for op in other_players:
         if op["name"].lower() in clean_low:
+            approx = max(100, int(round(float(op["dist"]) / 100.0) * 100))
             return NpcDecision(
-                speech=f"Look {op['bearing']}, {player} — {op['name']} walks {op['dist']} blocks away.",
+                speech=f"Look {op['bearing']}, {player} — {op['name']} walks roughly ~{approx}m away.",
                 emotion="friendly",
                 tool="guide_trail",
                 args={"target": op["name"]},
@@ -239,8 +240,9 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
     if _has_any(clean_msg, ("where is everyone", "other player", "friends", "người chơi khác", "bạn tôi ở đâu", "ai online", "who is online")):
         if other_players:
             first = other_players[0]
+            approx = max(100, int(round(float(first["dist"]) / 100.0) * 100))
             return NpcDecision(
-                speech=f"{first['name']} stands {first['dist']} blocks {first['bearing']} (X={int(first['x'])}, Z={int(first['z'])}).",
+                speech=f"{first['name']} wanders roughly ~{approx}m {first['bearing']}.",
                 emotion="friendly",
                 tool="guide_trail",
                 args={"target": first["name"]},

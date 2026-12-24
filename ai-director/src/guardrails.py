@@ -188,6 +188,16 @@ class GuardedActionExecutor:
         if not ok_t:
             return False, f"You are in combat ({rem_t}s remaining) — Astral Tether cancelled."
 
+        # Re-verify dimensions right at accept time so nobody sneaks across the End barrier!
+        req_dim_raw = await self.rcon.command(f"data get entity {req_p} Dimension")
+        tgt_dim_raw = await self.rcon.command(f"data get entity {tgt_p} Dimension")
+        m_rd = re.search(r'"([a-z0-9_:-]+)"', req_dim_raw or "")
+        m_td = re.search(r'"([a-z0-9_:-]+)"', tgt_dim_raw or "")
+        req_dim = m_rd.group(1) if m_rd else "minecraft:overworld"
+        tgt_dim = m_td.group(1) if m_td else "minecraft:overworld"
+        if tgt_dim == "minecraft:the_end" and req_dim != "minecraft:the_end":
+            return False, "Valoria's laws forbid tethering across the End barrier — enter the End Portal thyself!"
+
         # Deduct cost atomically: 2 Ender Pearls + (8 Emeralds OR 12 Gold Ingots)
         if not await self.take_item(req_p, "minecraft:ender_pearl", 2):
             return False, f"{req_p} lacks the offering (requires 2 Ender Pearls + 8 Emeralds or 12 Gold Ingots)."
@@ -270,8 +280,11 @@ class GuardedActionExecutor:
             await self.memory.log_world_event("god_blessing", f"Seraph Aetherion summoned dawn for {player}.", player)
             return GuardedResult(True, "Dawn breaks across Valoria.")
 
-        # 4. Heal & feed player (20m per-player cooldown)
+        # 4. Heal & feed player (20m per-player cooldown, blocked in combat!)
         if tool == "heal_and_feed":
+            ok_c, rem_c = await self._check_not_in_combat(player, 15)
+            if not ok_c:
+                return GuardedResult(False, f"Celestial healing cannot intervene mid-battle ({rem_c}s out of combat required).")
             key = f"god:heal:{player.lower()}"
             ok, wait = await self.memory.check_cooldown(key)
             if not ok:
@@ -284,8 +297,11 @@ class GuardedActionExecutor:
             await self.memory.set_cooldown(key, int(1200 * cd_mult))
             return GuardedResult(True, f"Restored vitality to {player}.")
 
-        # 5. Minor buff (20m per-player cooldown, strict whitelist)
+        # 5. Minor buff (20m per-player cooldown, strict whitelist, blocked in combat!)
         if tool == "buff_minor":
+            ok_c, rem_c = await self._check_not_in_combat(player, 15)
+            if not ok_c:
+                return GuardedResult(False, f"Minor wards cannot be invoked mid-battle ({rem_c}s out of combat required).")
             effect = str(args.get("effect", "")).strip().lower()
             if not effect.startswith("minecraft:"):
                 effect = f"minecraft:{effect}"
@@ -358,7 +374,7 @@ class GuardedActionExecutor:
                 return GuardedResult(True, f"{label.title()} lies ~{dist} blocks{bearing} (X≈{tx}, Z≈{tz}) — follow the Golden Guidance of Grace!")
             return GuardedResult(False, "No such landmark could be sensed in this dimension.")
 
-        # 7b. Celestial Guiding Trail toward another online player or active NPC (14s animated 20 TPS beam!)
+        # 7b. Celestial Guiding Trail: NPCs get 20 TPS golden beam; OTHER PLAYERS get direction + ~100m rounded distance ONLY (P5 privacy!)
         if tool == "guide_trail":
             raw_target = str(args.get("target", "")).strip().lstrip("@").lower()
             if not raw_target or not live_world or not live_world.get("player_pos"):
@@ -366,9 +382,11 @@ class GuardedActionExecutor:
             px, py, pz, pdim = live_world["player_pos"]
 
             found: dict[str, Any] | None = None
+            is_other_player = False
             for op in live_world.get("other_players", []):
                 if raw_target == op["name"].lower() or raw_target in op["name"].lower():
                     found = op
+                    is_other_player = True
                     break
             if not found:
                 for npc in live_world.get("active_npcs", []):
@@ -381,6 +399,15 @@ class GuardedActionExecutor:
                         break
             if not found:
                 return GuardedResult(False, f"No soul named '{raw_target}' walks the realm right now.")
+            if is_other_player:
+                if found["dim"] != pdim:
+                    dim_lbl = found["dim"].split(":")[-1].replace("_", " ").title()
+                    return GuardedResult(True, f"{found['name']} currently walks the {dim_lbl}.")
+                approx = max(100, int(round(float(found["dist"]) / 100.0) * 100))
+                return GuardedResult(
+                    True,
+                    f"{found['name']} lies roughly ~{approx}m {found['bearing']}.",
+                )
             if found["dim"] != pdim:
                 dim_lbl = found["dim"].split(":")[-1].replace("_", " ").title()
                 return GuardedResult(True, f"{found['name']} is currently in {dim_lbl} (X={int(found['x'])}, Y={int(found['y'])}, Z={int(found['z'])}).")
@@ -392,8 +419,11 @@ class GuardedActionExecutor:
                 f"Guidance of Grace cast {found['bearing']} toward {found['name']} ({found['dist']}m, X={int(found['x'])}, Z={int(found['z'])}).",
             )
 
-        # 8. Clear ordinary nearby monsters (30m cooldown, never touches bosses or NPCs!)
+        # 8. Clear ordinary nearby monsters (30m cooldown, never touches bosses or NPCs, blocked in combat!)
         if tool == "clear_hostile_nearby":
+            ok_c, rem_c = await self._check_not_in_combat(player, 15)
+            if not ok_c:
+                return GuardedResult(False, f"Banishing ward cannot be invoked mid-battle ({rem_c}s out of combat required).")
             key = f"god:ward:{player.lower()}"
             ok, wait = await self.memory.check_cooldown(key)
             if not ok:

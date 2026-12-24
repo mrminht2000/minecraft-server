@@ -1511,10 +1511,11 @@ class WorldDirector:
                         "name": op, "x": ox, "y": oy, "z": oz, "dim": odim, "dist": dist, "bearing": bearing
                     })
                     if odim == dim:
-                        other_strs.append(f"{op} ({dist}m {bearing}, X={int(ox)} Y={int(oy)} Z={int(oz)})")
+                        approx_dist = max(100, int(round(dist / 100.0) * 100))
+                        other_strs.append(f"{op} (~{approx_dist}m {bearing})")
                     else:
                         odim_lbl = odim.split(":")[-1].replace("_", " ").title()
-                        other_strs.append(f"{op} (in {odim_lbl}, X={int(ox)} Y={int(oy)} Z={int(oz)})")
+                        other_strs.append(f"{op} (in {odim_lbl})")
                 parts.append("OtherPlayers=" + (", ".join(other_strs) if other_strs else "None online"))
 
                 # Active NPCs (Roaming + Visiting Merchants) with exact distance & bearing
