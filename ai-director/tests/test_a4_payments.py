@@ -69,10 +69,12 @@ class TestA4SafePayments(unittest.IsolatedAsyncioTestCase):
             finally:
                 await mem.close()
 
-    async def test_cleanse_curse_temporarily_disabled_no_charge(self) -> None:
+    async def test_cleanse_curse_refunds_on_failure(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             inv = {"P01": {"minecraft:emerald": 20}}
-            rcon = FakeRcon(replies=default_rcon_replies(inventories=inv))
+            replies = default_rcon_replies(inventories=inv)
+            replies["humanai cleanse "] = "ERR no_curse"
+            rcon = FakeRcon(replies=replies)
             director, mem, _, _ = await make_director(Path(td), rcon=rcon)
             try:
                 ok, _ = await director._cleanse_curse("P01")

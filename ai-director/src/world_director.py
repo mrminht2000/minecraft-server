@@ -4251,8 +4251,22 @@ class WorldDirector:
         return True, f"Hired {cfg['display_name']} for 20m (-{cost} Emeralds) • Say '@{cid} guard' or 'follow' anytime!"
 
     async def _cleanse_curse(self, player: str) -> tuple[bool, str]:
-        # Temporarily disabled without charging Emeralds until native Java `humanai cleanse` (B10) is active!
-        return False, "My arcane cleansing altar is being reforged — no Emeralds were taken. Return once the rite is restored!"
+        """Eldrin removes Curse of Binding / Curse of Vanishing from held mainhand item for 8 Emeralds."""
+        p = sanitize_player(player)
+        if not await self.guardrails.take_item(p, "minecraft:emerald", 8):
+            return False, "Bring 8 Emeralds for the cleansing rite."
+        res = await self.rcon.command(f"humanai cleanse {p}")
+        if (res or "").startswith("CLEANSED"):
+            await self.memory.adjust_reputation(player, 2, faction="arcane_circle")
+            await self.memory.add_memory(
+                "eldrin", player, f"Cleansed a curse from {player}'s held item for 8 Emeralds.",
+                importance=6, category="social", tags=["cleanse", "arcane"],
+            )
+            return True, "Curse lifted from your held item (-8 Emeralds)"
+        await self.rcon.command(f"give {p} minecraft:emerald 8")
+        if "no_curse" in (res or ""):
+            return False, "No Binding or Vanishing curse found on your held item — 8 Emeralds refunded."
+        return False, "Hold a cursed item in your main hand for the rite — 8 Emeralds refunded."
 
     async def _offer_dynamic_quest(self, player: str, npc_id: str, npc_name: str) -> tuple[bool, str]:
         existing = await self.memory.get_active_quests(player, npc_id=npc_id)

@@ -25,6 +25,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.SwingAnimation;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -54,6 +56,12 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * and loot-safe death handling.
  */
 public final class HumanAiManager {
+
+    private static final boolean COMPANION_PVP_ENABLED = "true".equalsIgnoreCase(System.getenv("MC1_COMPANION_PVP"));
+
+    public static boolean isCompanionPvpEnabled() {
+        return COMPANION_PVP_ENABLED;
+    }
 
     public static final Logger LOGGER = LoggerFactory.getLogger("mc1-human-ai");
 
@@ -191,6 +199,27 @@ public final class HumanAiManager {
     private final NpcCampManager campManager = new NpcCampManager();
     private final BuilderJobManager builderManager = new BuilderJobManager();
     private long serverTick = 0L;
+
+    public String cleanseMainhandCurses(MinecraftServer server, String playerName) {
+        ServerPlayer sp = findOnlinePlayer(server, playerName);
+        if (sp == null || sp.isRemoved()) return "ERR offline";
+        ItemStack held = sp.getMainHandItem();
+        if (held.isEmpty()) return "ERR empty_hand";
+        int[] removed = {0};
+        EnchantmentHelper.updateEnchantments(held, mutable -> {
+            mutable.removeIf(holder -> {
+                boolean isCurse = holder.is(Enchantments.BINDING_CURSE) || holder.is(Enchantments.VANISHING_CURSE);
+                if (isCurse) removed[0]++;
+                return isCurse;
+            });
+        });
+        if (removed[0] == 0) {
+            return "ERR no_curse";
+        }
+        sp.level().sendParticles(ParticleTypes.ENCHANT, sp.getX(), sp.getY() + 1.2, sp.getZ(), 24, 0.4, 0.5, 0.4, 0.15);
+        LOGGER.info("[MC1-HUMAN-AI] CLEANSED {} removed={}", sp.getScoreboardName(), removed[0]);
+        return "CLEANSED " + removed[0];
+    }
 
     public void onPlayerDisconnect(ServerPlayer player) {
         if (player == null) return;
@@ -1944,8 +1973,11 @@ public final class HumanAiManager {
                         }
                     }
                     HumanAiState.Stance oldStance = botState.stance;
-                    botState.targetUuid = attributedPlayer.getUUID();
-                    botState.targetName = attributedPlayer.getScoreboardName();
+                    botState.lastPlayerHitBotTick = serverTick;
+                    if (!botState.isCompanion) {
+                        botState.targetUuid = attributedPlayer.getUUID();
+                        botState.targetName = attributedPlayer.getScoreboardName();
+                    }
                     if (!botState.isCompanion && oldStance != HumanAiState.Stance.HOSTILE) {
                         botState.stance = HumanAiState.Stance.HOSTILE;
                         LOGGER.info("[MC1-HUMAN-AI] PROVOKED {} BY {} FROM {}",
@@ -2041,10 +2073,18 @@ public final class HumanAiManager {
                 }
             }
             // Alert any Companion owned by this player to immediately defend them!
+            // Companions NEVER attack real players unless MC1_COMPANION_PVP=true AND server PvP is enabled!
             if (attacker instanceof LivingEntity threat && threat != victim) {
-                for (HumanAiState comp : active.values()) {
-                    if (comp.isCompanion && victim.getUUID().equals(comp.ownerUuid)) {
-                        comp.mobTargetUuid = threat.getUUID();
+                boolean allowTarget = true;
+                if (threat instanceof ServerPlayer spAtt && !isFakeOrManagedPlayer(spAtt)) {
+                    boolean pvpAllowed = victim.level().isPvpAllowed();
+                    allowTarget = COMPANION_PVP_ENABLED && pvpAllowed;
+                }
+                if (allowTarget) {
+                    for (HumanAiState comp : active.values()) {
+                        if (comp.isCompanion && victim.getUUID().equals(comp.ownerUuid)) {
+                            comp.mobTargetUuid = threat.getUUID();
+                        }
                     }
                 }
             }
@@ -2110,7 +2150,21 @@ public final class HumanAiManager {
                 spi.getActionPack().stopAll();
             }
 
-            LOGGER.info("[MC1-HUMAN-AI] KILLED {} BY {} MODE {}", state.botName, killer, lootMode);
+            // Clear duelMode on any skirmish opponent that was dueling this bot!
+            for (HumanAiState other : active.values()) {
+                if (other.duelMode && dying.getUUID().equals(other.targetUuid)) {
+                    other.duelMode = false;
+                    other.targetUuid = null;
+                    other.targetName = null;
+                    other.stance = HumanAiState.Stance.PATROL;
+                }
+            }
+            String dimId = dying.level().dimension().identifier().toString();
+            LOGGER.info(String.format(
+                    Locale.ROOT,
+                    "[MC1-HUMAN-AI] KILLED %s BY %s MODE %s AT %.2f %.2f %.2f DIM %s",
+                    state.botName, killer, lootMode, dying.getX(), dying.getY(), dying.getZ(), dimId
+            ));
             return true;
         }
 

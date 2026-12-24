@@ -211,6 +211,16 @@ public final class HumanAiCommands {
                                         })
                                 )
                         )
+                        .then(Commands.literal("cleanse")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .executes(ctx -> {
+                                            String target = StringArgument.getString(ctx, "player");
+                                            String res = manager.cleanseMainhandCurses(ctx.getSource().getServer(), target);
+                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                            return res.startsWith("CLEANSED") ? 1 : 0;
+                                        })
+                                )
+                        )
                         .then(Commands.literal("snapshot")
                                 .executes(ctx -> {
                                     String res = manager.buildSnapshot(ctx.getSource().getServer(), 1);

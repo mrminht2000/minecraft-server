@@ -359,9 +359,19 @@ public final class HumanAiController {
         if (state.mobTargetUuid != null) {
             Entity e = bot.level().getEntity(state.mobTargetUuid);
             if (e instanceof LivingEntity le && le.isAlive() && !le.isRemoved() && bot.distanceTo(le) <= 22.0) {
-                return le;
+                if (le instanceof ServerPlayer sp && !manager.isFakeOrManagedPlayer(sp)) {
+                    boolean pvpAllowed = bot.level().isPvpAllowed();
+                    if (!HumanAiManager.isCompanionPvpEnabled() || !pvpAllowed) {
+                        state.mobTargetUuid = null;
+                    } else {
+                        return le;
+                    }
+                } else {
+                    return le;
+                }
+            } else {
+                state.mobTargetUuid = null;
             }
-            state.mobTargetUuid = null;
         }
         // Check for active hostile Bandit Fake Players nearby!
         ServerPlayer hostileBandit = manager.findHostileBotNear(bot, 18.0);
@@ -657,17 +667,7 @@ public final class HumanAiController {
     }
 
     private static void tryOpenDoorAhead(ServerPlayer bot, HumanAiState state, float yawDeg) {
-        ServerLevel level = bot.level();
-        double rad = Math.toRadians(yawDeg);
-        double fx = -Math.sin(rad);
-        double fz = Math.cos(rad);
-        BlockPos ahead = BlockPos.containing(bot.getX() + fx * 1.1, bot.getY() + 0.5, bot.getZ() + fz * 1.1);
-        BlockState bs = level.getBlockState(ahead);
-        if (bs.getBlock() instanceof DoorBlock && bs.hasProperty(DoorBlock.OPEN) && !bs.getValue(DoorBlock.OPEN)) {
-            level.setBlock(ahead, bs.setValue(DoorBlock.OPEN, true), 10);
-            state.doorCooldownTicks = 25;
-        } else if (bs.getBlock() instanceof FenceGateBlock && bs.hasProperty(FenceGateBlock.OPEN) && !bs.getValue(FenceGateBlock.OPEN)) {
-            level.setBlock(ahead, bs.setValue(FenceGateBlock.OPEN, true), 10);
+        if (HumanPathfinder.tryOpenDoorOrGate(bot.level(), bot, yawDeg)) {
             state.doorCooldownTicks = 25;
         }
     }
@@ -782,10 +782,33 @@ public final class HumanAiController {
             pack.setForward(0.0f);
             pack.setStrafing(0.0f);
             pack.setSprinting(false);
+            state.duelMode = false;
+            state.targetBellSafeTicks = 0;
             state.targetUuid = null;
             state.targetName = null;
             state.stance = HumanAiState.Stance.WARNING;
             return;
+        }
+
+        // Sanctuary Bell disengagement: if a real player retreats into a 24m Bell sanctuary and deals no damage for 10s, stop chasing!
+        if (!state.duelMode && !manager.isFakeOrManagedPlayer(target)
+                && manager.isNearSanctuaryBell(bot.level(), target.blockPosition(), 24)
+                && (serverTick - state.lastPlayerHitBotTick) >= 200L) {
+            state.targetBellSafeTicks++;
+            if (state.targetBellSafeTicks >= 200) {
+                stopActiveCombatItems(bot, pack, state);
+                pack.setForward(0.0f);
+                pack.setStrafing(0.0f);
+                pack.setSprinting(false);
+                state.targetUuid = null;
+                state.targetName = null;
+                state.targetBellSafeTicks = 0;
+                state.stance = HumanAiState.Stance.PATROL;
+                HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] BELL_DISENGAGE {} FROM {}", state.botName, target.getScoreboardName());
+                return;
+            }
+        } else {
+            state.targetBellSafeTicks = 0;
         }
 
         state.telemetry.markStart(serverTick);
@@ -1686,8 +1709,8 @@ public final class HumanAiController {
             double wx = homePos.x + Math.cos(angle) * radius;
             double wz = homePos.z + Math.sin(angle) * radius;
             BlockPos foot = BlockPos.containing(wx, bot.getY(), wz);
-            if (!isDangerousBlock(level.getBlockState(foot))
-                    && !isDangerousBlock(level.getBlockState(foot.below()))) {
+            if (!HumanPathfinder.isDangerousBlock(level.getBlockState(foot))
+                    && !HumanPathfinder.isDangerousBlock(level.getBlockState(foot.below()))) {
                 return new Vec3(wx, bot.getY(), wz);
             }
         }
@@ -1725,8 +1748,8 @@ public final class HumanAiController {
         double tz = bot.getZ() + fz * 1.25;
         BlockPos aheadFeet = BlockPos.containing(tx, bot.getY() + 0.1, tz);
 
-        if (isDangerousBlock(level.getBlockState(aheadFeet))
-                || isDangerousBlock(level.getBlockState(aheadFeet.below()))) {
+        if (HumanPathfinder.isDangerousBlock(level.getBlockState(aheadFeet))
+                || HumanPathfinder.isDangerousBlock(level.getBlockState(aheadFeet.below()))) {
             return true;
         }
         if (blocksMovement(level, aheadFeet) && blocksMovement(level, aheadFeet.above())) {
@@ -1736,7 +1759,7 @@ public final class HumanAiController {
         for (int dy = 1; dy <= 4; dy++) {
             BlockPos checkPos = aheadFeet.below(dy);
             BlockState below = level.getBlockState(checkPos);
-            if (isDangerousBlock(below)) {
+            if (HumanPathfinder.isDangerousBlock(below)) {
                 return true;
             }
             if (blocksMovement(level, checkPos)) {
@@ -1751,7 +1774,6 @@ public final class HumanAiController {
         return b == Blocks.DIRT
                 || b == Blocks.COARSE_DIRT
                 || b == Blocks.GRASS_BLOCK
-                || b == Blocks.COBBLESTONE
                 || b == Blocks.STONE
                 || b == Blocks.DEEPSLATE
                 || b == Blocks.SAND
@@ -1803,19 +1825,6 @@ public final class HumanAiController {
 
     private static boolean blocksMovement(ServerLevel level, BlockPos pos) {
         return !level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
-    }
-
-    private static boolean isDangerousBlock(BlockState state) {
-        Block b = state.getBlock();
-        return b == Blocks.LAVA
-                || b == Blocks.FIRE
-                || b == Blocks.SOUL_FIRE
-                || b == Blocks.MAGMA_BLOCK
-                || b == Blocks.CACTUS
-                || b == Blocks.CAMPFIRE
-                || b == Blocks.SOUL_CAMPFIRE
-                || b == Blocks.SWEET_BERRY_BUSH
-                || b == Blocks.LAVA_CAULDRON;
     }
 
     private static void triggerJump(EntityPlayerActionPack pack, HumanAiState state, int cooldownTicks) {

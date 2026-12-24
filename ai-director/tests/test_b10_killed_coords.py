@@ -4,7 +4,7 @@ import unittest
 
 from src.log_watcher import LogEvent, MinecraftLogWatcher
 from src.world_director import ActiveRoamingNpc
-from tests.fakes import FakeRcon, make_director
+from tests.fakes import FakeRcon, default_rcon_replies, make_director
 
 
 class TestB10KilledCoordsRegex(unittest.IsolatedAsyncioTestCase):
@@ -58,6 +58,25 @@ class TestB10KilledCoordsRegex(unittest.IsolatedAsyncioTestCase):
                     all("execute in minecraft:the_nether run summon minecraft:item 312.50 82.60 -44.50" in c for c in summons),
                     f"Loot did not drop at exact KILLED coordinates: {summons}",
                 )
+            finally:
+                await director.memory.close()
+
+    async def test_cleanse_curse_charges_on_success_and_refunds_on_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            inv = {"P01": {"minecraft:emerald": 20}}
+            replies = default_rcon_replies(inventories=inv)
+            replies["humanai cleanse P01"] = "CLEANSED 1"
+            rcon = FakeRcon(replies=replies)
+            director, _rcon, _brain, _mem = await make_director(pathlib.Path(tmp), rcon=rcon)
+            try:
+                ok, _ = await director._cleanse_curse("P01")
+                self.assertTrue(ok)
+                self.assertEqual(inv["P01"]["minecraft:emerald"], 12)
+
+                rcon.replies["humanai cleanse P01"] = "ERR no_curse"
+                ok2, _ = await director._cleanse_curse("P01")
+                self.assertFalse(ok2)
+                self.assertEqual(inv["P01"]["minecraft:emerald"], 12)
             finally:
                 await director.memory.close()
 

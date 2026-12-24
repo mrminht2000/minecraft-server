@@ -191,9 +191,9 @@ public final class NpcCampManager {
     }
 
     private void buildHeraldShrine(ServerLevel level, BlockPos base, List<SavedBlock> placed) {
-        // Radiant Trial Herald pedestal (chiseled quartz + gold block + soul lantern)
+        // Radiant Trial Herald pedestal (chiseled quartz + decorative yellow terracotta + soul lantern)
         if (tryPlace(level, base, Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState(), placed)) {
-            if (tryPlace(level, base.above(), Blocks.GOLD_BLOCK.defaultBlockState(), placed)) {
+            if (tryPlace(level, base.above(), Blocks.CHISELED_SANDSTONE.defaultBlockState(), placed)) {
                 tryPlace(level, base.above(2), Blocks.SOUL_LANTERN.defaultBlockState(), placed);
             }
         }
