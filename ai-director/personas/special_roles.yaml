@@ -19,8 +19,14 @@ npcs:
     offset: [4, 0, 2]
     preferred_time: "day"
     visit_weight: 35
-    arrival_line: "Ho there, travelers! Barnaby's caravan has stopped nearby — come browse fine wares or try your luck haggling before I move on!"
-    departure_line: "Time to pack the wagon and chase new markets! Until our roads cross again, friends!"
+    arrival_line:
+      - "Ho there, travelers! Barnaby's caravan has stopped nearby — come browse fine wares or try your luck haggling before I move on!"
+      - "Clear the lane, friends! Barnaby's wagon wheels are still warm and my shelves brim with rare trinkets!"
+      - "Step right up to Barnaby's stall! Honest bargains, tall tales, and shinier wares than the last town saw!"
+    departure_line:
+      - "Time to pack the wagon and chase new markets! Until our roads cross again, friends!"
+      - "Ledger's closed and the mules grow restless — catch Barnaby on the next crossroad!"
+      - "Off down the valley I roll! Save a few shiny emeralds for my return!"
     triggers: ["@barnaby", "barnaby", "merchant"]
     fallback_speech: "Ah, a fine customer! Right-click me to browse, or simply tell me what you'd like to buy — silver tongues earn sweet bargains!"
     trades:
@@ -63,8 +69,14 @@ npcs:
     offset: [-4, 0, 2]
     preferred_time: "day"
     visit_weight: 30
-    arrival_line: "Hmph! Smells like good iron and fresh battles around here. Orin Ironforge is resting nearby — bring your bandit bounties or inspect my steel!"
-    departure_line: "The anvil calls me back down the road. Keep your edges sharp, warriors!"
+    arrival_line:
+      - "Hmph! Smells like good iron and fresh battles around here. Orin Ironforge is resting nearby — bring your bandit bounties or inspect my steel!"
+      - "By stone and cinder! Orin's traveling anvil is set — show me bent blades or bandit heads to claim!"
+      - "Step closer if you value proper steel! Orin Ironforge has coal, iron, and guild bounties waiting!"
+    departure_line:
+      - "The anvil calls me back down the road. Keep your edges sharp, warriors!"
+      - "Coals are banked and my pack's strapped — see you when you need real dwarven iron!"
+      - "No rest for a smith! Guard the frontier till Orin rolls back through!"
     triggers: ["@orin", "orin", "blacksmith"]
     fallback_speech: "Hmph! Good steel takes fire and grit. Tell me if you've felled any bandits for your bounty, or ask what you need from my forge!"
     trades:
@@ -106,8 +118,14 @@ npcs:
     offset: [0, 0, -4]
     preferred_time: "night"
     visit_weight: 28
-    arrival_line: "The twilight stars have guided Lyra Starweaver near your camp. Seek me out beneath the moon should you need elixirs or arcane herbs."
-    departure_line: "Dawn's mist beckons me back to the deep glade. May the stars guard thy slumber."
+    arrival_line:
+      - "The twilight stars have guided Lyra Starweaver near your camp. Seek me out beneath the moon should you need elixirs or arcane herbs."
+      - "Silver dew and quiet air... Lyra's satchel is open nearby with brewing wares fresh from the glade."
+      - "Listen closely to the night wind — Lyra Starweaver rests near your lanterns with rare phials to trade."
+    departure_line:
+      - "Dawn's mist beckons me back to the deep glade. May the stars guard thy slumber."
+      - "My bottles rattle and the moon dips low — fare thee well until our paths twine again."
+      - "The night blooms close with the morning; Lyra slips back into the green shadows."
     triggers: ["@lyra", "lyra", "alchemist"]
     fallback_speech: "The constellations whisper softly tonight... Simply tell me which elixirs or brewing herbs you seek, or right-click to view my shelves."
     trades:
@@ -144,8 +162,14 @@ npcs:
     offset: [0, 0, 5]
     preferred_time: "any"
     visit_weight: 22
-    arrival_line: "Well met, heroes of Valoria! Aldric the Chronicler has arrived nearby to ink your latest deeds and offer maps of uncharted lands."
-    departure_line: "My quill is full for today! I depart to archive these tales — fare thee well!"
+    arrival_line:
+      - "Well met, heroes of Valoria! Aldric the Chronicler has arrived nearby to ink your latest deeds and offer maps of uncharted lands."
+      - "Fresh parchment and full inkwell! Aldric is camped close by — tell me what tales deserve the royal ledger."
+      - "Greetings, wanderers! Aldric the Chronicler has paused on the road with charts, shells, and rumors from across the realm."
+    departure_line:
+      - "My quill is full for today! I depart to archive these tales — fare thee well!"
+      - "The ink dries and another road calls for mapping. Keep making history worth writing!"
+      - "Back to the Royal Scriptorium I march — stay out of the death ledger, friends!"
     triggers: ["@aldric", "aldric", "chronicler"]
     fallback_speech: "Every triumph — and every comical fall — is inked in Aldric's ledger. Ask me of Valoria's chronicle, or request maps and rare shells."
     trades:
@@ -188,8 +212,14 @@ npcs:
     offset: [4, 0, 2]
     preferred_time: "any"
     visit_weight: 100
-    arrival_line: "Heh... smelling mortal smoke down in the Pit! Vesper the Ember Broker has set up camp nearby — bring Gold Ingots if you want Obsidian, Pearls, or Nether secrets!"
-    departure_line: "The lava tides shift — Vesper vanishes back into the crimson mist. Guard your gold well!"
+    arrival_line:
+      - "Heh... smelling mortal smoke down in the Pit! Vesper the Ember Broker has set up camp nearby — bring Gold Ingots if you want Obsidian, Pearls, or Nether secrets!"
+      - "Quiet as ash, sharp as basalt — Vesper's shadow market is open if your purse clinks with Nether gold."
+      - "Still breathing in the heat? Come talk to Vesper; gold unlocks doors even fire fears to open."
+    departure_line:
+      - "The lava tides shift — Vesper vanishes back into the crimson mist. Guard your gold well!"
+      - "Too much light, too many eyes. Vesper slips back into the basalt dark."
+      - "Our ledger closes for now, mortal — spend that gold wisely before the Ghasts spot you!"
     triggers: ["@vesper", "vesper", "broker"]
     fallback_speech: "Gold speaks louder than steel in the Nether, traveler. Right-click me or tell me what dark wares you seek!"
     trades:
@@ -232,8 +262,14 @@ npcs:
     offset: [5, 0, -3]
     preferred_time: "day"
     visit_weight: 28
-    arrival_line: "Ah, splendid brickwork! Master Cedric the Architect has stopped nearby with rare masonry, Sanctuary Bells (24m anti-spawn Sanctuary Zone!), and you can HIRE my Guild Master Builder (Bram)!"
-    departure_line: "New towers await my blueprints down the valley! Hang a Bell in your hall to keep outlaws at bay!"
+    arrival_line:
+      - "Ah, splendid brickwork! Master Cedric the Architect has stopped nearby with rare masonry, Sanctuary Bells (24m anti-spawn Sanctuary Zone!), and you can HIRE my Guild Master Builder (Bram)!"
+      - "Check those corners and plumb lines! Cedric is in town with building stone, anti-spawn Sanctuary Bells, and Bram ready for hire!"
+      - "Every great hall begins with stone and a plan — Master Cedric has arrived with masonry, anti-spawn Bell wards, and blueprints!"
+    departure_line:
+      - "New towers await my blueprints down the valley! Hang a Bell in your hall to keep outlaws at bay!"
+      - "Rolled up my drafts and chalk — remember, a Sanctuary Bell keeps fresh outlaw ambushes from spawning nearby!"
+      - "Time to inspect the next bridge foundation! Build true and keep your roofs watertight!"
     triggers: ["@cedric", "cedric", "architect"]
     fallback_speech: "Every grand hall needs sturdy stone and a Sanctuary Bell (10E, blocks new outlaw spawns within 24m — active fights still continue)! Ask to buy a Bell or 'hire builder' to summon Bram!"
     trades:
@@ -270,8 +306,14 @@ npcs:
     offset: [-5, 0, -3]
     preferred_time: "night"
     visit_weight: 26
-    arrival_line: "Arcane runes hum through the evening air — Eldrin the Enchanter has arrived nearby with enchanted tomes and Curse Cleansing!"
-    departure_line: "The ley lines fade toward dawn. Guard thy runes well, seekers!"
+    arrival_line:
+      - "Arcane runes hum through the evening air — Eldrin the Enchanter has arrived nearby with enchanted tomes and Curse Cleansing!"
+      - "Lapis glints brightest beneath the stars. Seek Eldrin nearby should your gear bear a curse or crave fresh runes."
+      - "The ward-stones sing tonight — Eldrin Starbound has opened his grimoire case near your camp!"
+    departure_line:
+      - "The ley lines fade toward dawn. Guard thy runes well, seekers!"
+      - "My tomes close themselves before sunrise. Keep your steel free of wicked hexes!"
+      - "I drift back to the spire's library — may your enchantments hold fast!"
     triggers: ["@eldrin", "eldrin", "enchanter"]
     fallback_speech: "Wisdom is etched in lapis and parchment. Right-click to inspect my tomes, or hold a cursed item and ask me to cleanse it for 8 Emeralds!"
     trades:
@@ -308,8 +350,14 @@ npcs:
     offset: [3, 0, 5]
     preferred_time: "day"
     visit_weight: 28
-    arrival_line: "Attention, adventurers! Captain Thorne of the Mercenary Guild is recruiting nearby — hire Sera (Tank), Finn (Archer), Elara (Healer/Buffer), or Sir Garrick (Mounted Lancer)!"
-    departure_line: "Back to the barracks, recruits! Keep your steel clean until next time!"
+    arrival_line:
+      - "Attention, adventurers! Captain Thorne of the Mercenary Guild is recruiting nearby — hire Sera (Tank), Finn (Archer), Elara (Healer/Buffer), or Sir Garrick (Mounted Lancer)!"
+      - "Stand tall, recruits! Captain Thorne has pitched banners nearby with fresh war arrows, shields, and veteran companions for hire!"
+      - "Need reliable steel at your back? Thorne's Guild Roster is open — pick your companion and march!"
+    departure_line:
+      - "Back to the barracks, recruits! Keep your steel clean until next time!"
+      - "Drill call echoes across the ridge — Thorne marches out, don't neglect your shields!"
+      - "Duty calls at the garrison! Send word when you need Guild steel beside you again!"
     triggers: ["@thorne", "thorne", "captain", "mercenary"]
     fallback_speech: "Need backup? Hire Sera (Tank), Finn (Archer), Elara (Healer/Buffer), or Garrick (Mounted Lancer) for 12 Emeralds (8 Em for Wild Rangers friends)!"
     trades:
@@ -348,8 +396,14 @@ npcs:
     offset: [-3, 0, 5]
     preferred_time: "day"
     visit_weight: 26
-    arrival_line: "Fresh loaves and golden harvest! Freya the Harvestkeeper has set up basket nearby — come trade fine rations, Honeycomb, or ask for a harvest errand!"
-    departure_line: "Time to tend the orchards before twilight! Stay well-fed, friends!"
+    arrival_line:
+      - "Fresh loaves and golden harvest! Freya the Harvestkeeper has set up basket nearby — come trade fine rations, Honeycomb, or ask for a harvest errand!"
+      - "Smell that warm crust? Freya's farm cart has arrived with golden carrots, sweet honey, and cheerful harvest work!"
+      - "Come hungry, leave smiling! Freya the Harvestkeeper is resting nearby with fresh orchard goods!"
+    departure_line:
+      - "Time to tend the orchards before twilight! Stay well-fed, friends!"
+      - "Baskets are empty and the bees are sleepy — Freya heads home to the fields!"
+      - "Don't venture out on an empty stomach! See you at the next harvest stop!"
     triggers: ["@freya", "freya", "farmer", "chef"]
     fallback_speech: "A full belly wins half the battle! Ask for Golden Carrots, Honeycomb, Leads, Cherry Saplings, Cake, or a harvest quest!"
     trades:
@@ -386,8 +440,14 @@ npcs:
     offset: [4, 0, -2]
     preferred_time: "any"
     visit_weight: 100
-    arrival_line: "Starlight bends around the pale stones... Xylar the Riftwright has anchored nearby — trade Emeralds for Elytra Rockets, End Rods, and Void curiosities!"
-    departure_line: "The rift seals behind me. Fly high across the Outer Isles, mortals!"
+    arrival_line:
+      - "Starlight bends around the pale stones... Xylar the Riftwright has anchored nearby — trade Emeralds for Elytra Rockets, End Rods, and Void curiosities!"
+      - "Echoes ripple across the Outer Isles — Xylar opens a rift-stall with flight rockets and chorus wares."
+      - "Few wander so far beyond the Dragon's ring... come barter with Xylar before the stars drift apart."
+    departure_line:
+      - "The rift seals behind me. Fly high across the Outer Isles, mortals!"
+      - "Pale dust swallows my lantern — keep your wings waxed above the void!"
+      - "Another tide pulls me between islands. Farewell, star-striders!"
     triggers: ["@xylar", "xylar", "riftwright"]
     fallback_speech: "Few merchants dare the Outer Isles. Ask for Flight Rockets, End Rods, Dragon's Breath, Shulker Shells, or Chorus Fruit!"
     trades:
@@ -425,8 +485,14 @@ npcs:
     preferred_time: "any"
     visit_weight: 22
     camp_type: "herald"
-    arrival_line: "A golden horn echoes across the hills! Archon Valen, Herald of the Ascension Trials, has raised a radiant shrine nearby — speak to him to accept a Trial of Valor!"
-    departure_line: "The Trial Shrine dissolves into starlight. Sharpen thy steel until the next Trial beckons!"
+    arrival_line:
+      - "A golden horn echoes across the hills! Archon Valen, Herald of the Ascension Trials, has raised a radiant shrine nearby — speak to him to accept a Trial of Valor!"
+      - "Steel rings in the sunlit sky — Archon Valen arrives with the Trial Banner! Step forward if you seek glory!"
+      - "Champions of Valoria, take heed! Valen's golden standard stands nearby, awaiting challengers for an Ascension Trial!"
+    departure_line:
+      - "The Trial Shrine dissolves into starlight. Sharpen thy steel until the next Trial beckons!"
+      - "My horn falls silent for today. Rest well, contenders — Valen will return!"
+      - "The banner folds into golden wind. Train hard before our next reckoning!"
     triggers: ["@valen", "valen", "herald", "archon", "trial"]
     fallback_speech: "Hail, challenger! Say 'start trial' (or 'trial 1..5') when thy blade is ready to face an Ascension Trial!"
     trades:

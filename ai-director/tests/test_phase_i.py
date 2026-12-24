@@ -282,5 +282,101 @@ class TestI6MultiPlayerGod(unittest.IsolatedAsyncioTestCase):
             await mem.close()
 
 
+class TestI7LineVariety(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp_dir = Path(self._tmp.name)
+
+    async def asyncTearDown(self) -> None:
+        self._tmp.cleanup()
+
+    async def test_all_personas_have_at_least_3_variants_and_no_consecutive_repeats(self) -> None:
+        import yaml
+
+        personas_dir = Path(__file__).resolve().parents[1] / "personas"
+        director, mem, _, brain = await make_director(self.tmp_dir)
+        try:
+            for fn, fields in (
+                ("roaming_npcs.yaml", ("encounter_line", "death_line")),
+                ("special_roles.yaml", ("arrival_line", "departure_line")),
+            ):
+                npcs = yaml.safe_load((personas_dir / fn).read_text(encoding="utf-8"))["npcs"]
+                for cfg in npcs:
+                    nid = cfg["id"]
+                    for fld in fields:
+                        val = cfg.get(fld)
+                        self.assertIsInstance(val, list, f"{fn}:{nid}.{fld} should be a list")
+                        self.assertGreaterEqual(len(val), 3, f"{fn}:{nid}.{fld} needs >=3 variants")
+                        last = None
+                        for _ in range(50):
+                            picked = director._pick_variant(nid, fld, val, "default")
+                            self.assertNotEqual(picked, last, f"Consecutive duplicate for {nid}.{fld}")
+                            last = picked
+
+            # Legacy single-string persona still works cleanly
+            self.assertEqual(director._pick_variant("legacy", "encounter_line", "Only line.", "fb"), "Only line.")
+
+            # Ambient banter YAML checks
+            banter_path = personas_dir / "ambient_banter.yaml"
+            self.assertTrue(banter_path.is_file(), "Missing ambient_banter.yaml")
+            templates = yaml.safe_load(banter_path.read_text(encoding="utf-8"))["templates"]
+            self.assertGreaterEqual(len(templates), 10)
+            contextual = [t for t in templates if t.get("condition", "any") in {"day", "night", "rain", "event"}]
+            self.assertGreaterEqual(len(contextual), 4)
+
+            # 50 consecutive banter picks never repeat adjacent & 0 LLM calls & never fabricate events
+            last_id = None
+            for _ in range(50):
+                t = director._pick_ambient_banter_template(
+                    is_night=False, is_raining=False, recent_event=None
+                )
+                self.assertIsNotNone(t)
+                assert t is not None
+                self.assertNotEqual(t["id"], last_id)
+                self.assertNotEqual(t.get("condition"), "event", "Must NOT pick event template without real DB event!")
+                last_id = t["id"]
+            self.assertEqual(len(brain.calls), 0)
+
+            # Real DB event unlocks "event" templates
+            seen_event = False
+            for _ in range(120):
+                t = director._pick_ambient_banter_template(
+                    is_night=False, is_raining=False, recent_event="Zygardoge slew Malakor"
+                )
+                assert t is not None
+                if t.get("condition") == "event":
+                    seen_event = True
+                    break
+            self.assertTrue(seen_event, "Expected event template to become eligible when real event exists")
+        finally:
+            await mem.close()
+
+    async def test_maybe_ambient_npc_banter_uses_yaml_without_llm(self) -> None:
+        from unittest.mock import AsyncMock, patch
+        from src.world_director import ActiveRoleNpc
+
+        director, mem, rcon, brain = await make_director(self.tmp_dir)
+        try:
+            director.player_positions["P01"] = (0.0, 64.0, 0.0, "minecraft:overworld")
+            director.active_roles["barnaby"] = ActiveRoleNpc(
+                npc_id="barnaby", display_name="Barnaby the Peddler", tag="mc1_role_barnaby",
+                dimension="minecraft:overworld", spawned_at=0.0, depart_at=9999.0,
+                x=4.0, y=64.0, z=0.0, mc_name="Barnaby",
+            )
+            director.active_roles["orin"] = ActiveRoleNpc(
+                npc_id="orin", display_name="Orin Ironforge", tag="mc1_role_orin",
+                dimension="minecraft:overworld", spawned_at=0.0, depart_at=9999.0,
+                x=8.0, y=64.0, z=0.0, mc_name="Orin",
+            )
+            await mem.log_world_event("boss_slain", "P01 vanquished Sir Kaelen", actor="P01")
+            with patch("src.world_director.asyncio.sleep", new=AsyncMock()):
+                await director._maybe_ambient_npc_banter(1000.0)
+            self.assertEqual(len(brain.calls), 0)
+            says = [c for c in rcon.log if "tellraw " in c]
+            self.assertEqual(len(says), 2, f"Expected 2 banter lines, got: {says}")
+        finally:
+            await mem.close()
+
+
 if __name__ == "__main__":
     unittest.main()

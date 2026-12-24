@@ -229,6 +229,13 @@ class WorldDirector:
         self.role_cfgs: dict[str, dict[str, Any]] = {
             item["id"]: item for item in self._load_yaml("special_roles.yaml")["npcs"]
         }
+        try:
+            banter_raw = self._load_yaml("ambient_banter.yaml") or {}
+            self.ambient_banter_templates: list[dict[str, Any]] = list(banter_raw.get("templates", []))
+        except FileNotFoundError:
+            self.ambient_banter_templates = []
+        self._last_line_used: dict[tuple[str, str], str] = {}
+        self._last_banter_id: str = ""
 
         # Track all Carpet Fake Player names (God + Roaming + Custom-Skinned Merchants)
         self._managed_bot_names: set[str] = (
@@ -548,6 +555,59 @@ class WorldDirector:
     def _load_yaml(self, filename: str) -> dict[str, Any]:
         path = self.settings.personas_dir / filename
         return yaml.safe_load(path.read_text(encoding="utf-8"))
+
+    def _pick_variant(
+        self,
+        npc_id: str,
+        field_name: str,
+        value: str | list[str] | None,
+        default: str = "",
+    ) -> str:
+        """Pick a persona line from a single string or list without repeating the previous pick."""
+        if isinstance(value, str):
+            raw_list = [value]
+        elif isinstance(value, (list, tuple)):
+            raw_list = [str(item) for item in value]
+        else:
+            raw_list = []
+        candidates = list(dict.fromkeys(s.strip() for s in raw_list if s and s.strip()))
+        if not candidates:
+            return default
+        key = (npc_id, field_name)
+        if len(candidates) >= 2:
+            last = self._last_line_used.get(key)
+            pool = [c for c in candidates if c != last] or candidates
+            chosen = random.choice(pool)
+        else:
+            chosen = candidates[0]
+        self._last_line_used[key] = chosen
+        return chosen
+
+    def _pick_ambient_banter_template(
+        self,
+        *,
+        is_night: bool,
+        is_raining: bool,
+        recent_event: str | None,
+    ) -> dict[str, Any] | None:
+        """Pick a contextual ambient banter template without consecutive repeats or LLM calls."""
+        if not self.ambient_banter_templates:
+            return None
+        allowed = {"any", "night" if is_night else "day"}
+        if is_raining:
+            allowed.add("rain")
+        if recent_event and recent_event.strip():
+            allowed.add("event")
+        eligible = [t for t in self.ambient_banter_templates if str(t.get("condition", "any")) in allowed]
+        if not eligible:
+            return None
+        if len(eligible) >= 2 and self._last_banter_id:
+            pool = [t for t in eligible if str(t.get("id", "")) != self._last_banter_id] or eligible
+        else:
+            pool = eligible
+        chosen = random.choice(pool)
+        self._last_banter_id = str(chosen.get("id", ""))
+        return chosen
 
     def _kick_reflection(self) -> None:
         """Schedule at most one non-blocking reflection job at a time with a 120s hard timeout."""
@@ -2913,7 +2973,8 @@ class WorldDirector:
         nem_weakness = str(nem_rec.get("weakness", "")) if nem_rec else ""
         custom_taunt = str(tactics_rec["custom_taunt"]) if (tactics_rec and tactics_rec.get("custom_taunt")) else ""
         if not custom_taunt and faction_hint:
-            custom_taunt = f"{cfg['encounter_line']} ({faction_hint})"
+            base_enc = self._pick_variant(npc_id, "encounter_line", cfg.get("encounter_line"))
+            custom_taunt = f"{base_enc} ({faction_hint})"
 
         world_diff = await self._query_world_difficulty()
         player_wr = await self._get_player_win_rate(player)
@@ -3440,7 +3501,7 @@ class WorldDirector:
             cfg["display_name"],
             cfg["title"],
             cfg["chat_color"],
-            cfg["death_line"],
+            self._pick_variant(active.npc_id, "death_line", cfg.get("death_line")),
             cfg["icon"],
             to_player=killer,
             origin=killer if killer else None,
@@ -3616,7 +3677,7 @@ class WorldDirector:
                 cfg["display_name"],
                 cfg["title"],
                 cfg["chat_color"],
-                cfg["death_line"],
+                self._pick_variant(active.npc_id, "death_line", cfg.get("death_line")),
                 cfg["icon"],
                 to_player=active.owner_player or None,
                 origin=active.owner_player or None,
@@ -4224,7 +4285,9 @@ class WorldDirector:
         self._mark_special_spawn_clock(player, now, set_global=True)
         await self._persist_spawn_clocks(now)
 
-        arrival = cfg.get("arrival_line", f"{cfg['display_name']} has arrived nearby!")
+        arrival = self._pick_variant(
+            npc_id, "arrival_line", cfg.get("arrival_line"), f"{cfg['display_name']} has arrived nearby!"
+        )
         await self.rcon.npc_say(
             player,
             cfg["display_name"],
@@ -5555,7 +5618,9 @@ class WorldDirector:
                         if d <= 20.0 and p not in active.warned_players:
                             active.warned_players.add(p)
                             active.last_interaction = now
-                            enc_line = active.custom_taunt or cfg["encounter_line"]
+                            enc_line = active.custom_taunt or self._pick_variant(
+                                npc_id, "encounter_line", cfg.get("encounter_line")
+                            )
                             await self.rcon.npc_say(
                                 p,
                                 active.display_name,
@@ -5635,7 +5700,12 @@ class WorldDirector:
                         if nd_check <= 6.0:
                             active_role.depart_at = now + 90.0
                         else:
-                            dep_line = cfg.get("departure_line", f"{cfg['display_name']} departs for distant lands.")
+                            dep_line = self._pick_variant(
+                                npc_id,
+                                "departure_line",
+                                cfg.get("departure_line"),
+                                f"{cfg['display_name']} departs for distant lands.",
+                            )
                             await self.rcon.npc_say(
                                 "@a",
                                 cfg["display_name"],
@@ -6146,13 +6216,32 @@ class WorldDirector:
                         continue
                     self.last_banter_at = now
                     ca, cb = self.role_cfgs[a.npc_id], self.role_cfgs[b.npc_id]
-                    lines = [
-                        (f"Fine weather for honest trade, {cb['display_name']} — have you seen {near_p}'s settlement growing?",
-                         f"Indeed, {ca['display_name']}! These adventurers bring both gold and grand stories to Valoria."),
-                        (f"Word travels fast, {cb['display_name']} — the brigands grow bolder since {near_p} honed their steel.",
-                         f"Let them try, {ca['display_name']}! Valoria's Guild stands firm behind our heroes."),
-                    ]
-                    line_a, line_b = random.choice(lines)
+                    daytime = await self._query_daytime()
+                    is_night = daytime >= 13000 or daytime < 1000
+                    recent_summary: str | None = None
+                    try:
+                        events = await self.memory.get_recent_events(limit=1)
+                        if events:
+                            raw_sum = str(events[0].get("summary") or "").strip().rstrip(".")
+                            if raw_sum:
+                                recent_summary = raw_sum[:80]
+                    except Exception:  # noqa: BLE001
+                        recent_summary = None
+                    template = self._pick_ambient_banter_template(
+                        is_night=is_night,
+                        is_raining=False,
+                        recent_event=recent_summary,
+                    )
+                    if not template:
+                        return
+                    fmt = {
+                        "speaker_a": ca["display_name"],
+                        "speaker_b": cb["display_name"],
+                        "player": near_p,
+                        "event_summary": recent_summary or "",
+                    }
+                    line_a = str(template["line_a"]).format(**fmt)
+                    line_b = str(template["line_b"]).format(**fmt)
                     origin_a = a.mc_name or f"@e[tag={a.tag},limit=1]"
                     origin_b = b.mc_name or f"@e[tag={b.tag},limit=1]"
                     await self.rcon.npc_say(
