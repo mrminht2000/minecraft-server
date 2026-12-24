@@ -209,6 +209,32 @@ public final class BuilderJobManager {
         return level.getBlockEntity(pos) != null;
     }
 
+    public static boolean isOreOrDebris(BlockState state) {
+        if (state == null) return false;
+        if (state.is(BlockTags.IRON_ORES)
+                || state.is(BlockTags.COPPER_ORES)
+                || state.is(BlockTags.GOLD_ORES)
+                || state.is(Blocks.COAL_ORE)
+                || state.is(Blocks.DEEPSLATE_COAL_ORE)
+                || state.is(Blocks.REDSTONE_ORE)
+                || state.is(Blocks.DEEPSLATE_REDSTONE_ORE)
+                || state.is(Blocks.EMERALD_ORE)
+                || state.is(Blocks.DEEPSLATE_EMERALD_ORE)
+                || state.is(Blocks.LAPIS_ORE)
+                || state.is(Blocks.DEEPSLATE_LAPIS_ORE)
+                || state.is(Blocks.DIAMOND_ORE)
+                || state.is(Blocks.DEEPSLATE_DIAMOND_ORE)
+                || state.is(Blocks.NETHER_QUARTZ_ORE)
+                || state.is(Blocks.NETHER_GOLD_ORE)
+                || state.is(Blocks.ANCIENT_DEBRIS)) {
+            return true;
+        }
+        String path = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+        return path.endsWith("_ore") || path.equals("ancient_debris");
+    }
+
+    private record FlattenPlan(List<BlockOp> ops, int skippedOres) {}
+
     public boolean isManagedBuilder(String botName) {
         return botName != null && activeJobs.containsKey(botName.toLowerCase(Locale.ROOT));
     }
@@ -474,12 +500,18 @@ public final class BuilderJobManager {
         if (m.equals("move") && hasAnyBlockEntityInBox(owner.level(), sel.pos1, sel.pos2)) {
             return "ERR block_entity";
         }
-        List<BlockOp> ops = m.equals("move")
-                ? planMoveOps(owner.level(), sel, sel.dest != null ? sel.dest : owner.blockPosition().offset(2, 0, 2))
-                : planFlattenOps(owner.level(), sel);
+        int skippedOres = 0;
+        List<BlockOp> ops;
+        if (m.equals("move")) {
+            ops = planMoveOps(owner.level(), sel, sel.dest != null ? sel.dest : owner.blockPosition().offset(2, 0, 2));
+        } else {
+            FlattenPlan fp = planFlattenOps(owner.level(), sel);
+            ops = fp.ops();
+            skippedOres = fp.skippedOres();
+        }
         if (ops.isEmpty()) return "ERR nothing_to_do";
         if (ops.size() > MAX_REGION_OPS) return "ERR too_many_ops";
-        return "ESTIMATE ops=" + ops.size() + " mats=none";
+        return "ESTIMATE ops=" + ops.size() + " mats=none" + (skippedOres > 0 ? " skipped_ores=" + skippedOres : "");
     }
 
     public String startJob(MinecraftServer server, String botName, String ownerName, String mode, String tier, String blueprintName, String rotationName) {
@@ -504,6 +536,7 @@ public final class BuilderJobManager {
         BlockPos anchor;
         BlockPos sourceCenter;
         String label;
+        int skippedOres = 0;
         if (m.equals("BLUEPRINT")) {
             if (sel != null && sel.pos1 != null && sel.dimId != null && !sel.dimId.equals(dimId)) {
                 return "ERR wrong_dimension";
@@ -534,7 +567,9 @@ public final class BuilderJobManager {
             if (sel.dimId == null || !sel.dimId.equals(dimId)) return "ERR wrong_dimension";
             anchor = sel.pos1;
             sourceCenter = sel.pos1;
-            planned = planFlattenOps(level, sel);
+            FlattenPlan fp = planFlattenOps(level, sel);
+            planned = fp.ops();
+            skippedOres = fp.skippedOres();
             if (planned.isEmpty()) return "ERR nothing_to_do";
             label = "FlattenArea";
         }
@@ -567,9 +602,17 @@ public final class BuilderJobManager {
         }
         bot.setHealth(bot.getMaxHealth());
 
-        HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] BUILDER_START {} owner={} mode={} label={} tier={} ops={}",
-                bot.getScoreboardName(), owner.getScoreboardName(), m, label, tier, job.totalOps);
-        return "STARTED " + label + " ops=" + job.totalOps + " speed=" + job.ticksPerOp + "t";
+        HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] BUILDER_START {} owner={} mode={} label={} tier={} ops={} skippedOres={}",
+                bot.getScoreboardName(), owner.getScoreboardName(), m, label, tier, job.totalOps, skippedOres);
+        if (skippedOres > 0) {
+            owner.sendSystemMessage(
+                    Component.literal("✦ Bram left " + skippedOres + " ore/ancient debris block(s) untouched for you to mine yourself.")
+                            .withStyle(ChatFormatting.AQUA),
+                    false
+            );
+        }
+        return "STARTED " + label + " ops=" + job.totalOps + " speed=" + job.ticksPerOp + "t"
+                + (skippedOres > 0 ? " skipped_ores=" + skippedOres : "");
     }
 
     public String resumeJob(String botName) {
@@ -861,7 +904,7 @@ public final class BuilderJobManager {
                 }
             }
         } else if (next.targetState.isAir()) {
-            if (!isProtectedBlock(prev)) {
+            if (!isProtectedBlock(prev) && !(job.mode.equals("FLATTEN") && isOreOrDebris(prev))) {
                 level.destroyBlock(next.pos, true);
                 if (job.mode.equals("FLATTEN") && (prev.is(Blocks.DIRT) || prev.is(Blocks.GRASS_BLOCK) || prev.is(Blocks.STONE) || prev.is(Blocks.COBBLESTONE))) {
                     job.reclaimedFill++;
@@ -1301,21 +1344,26 @@ public final class BuilderJobManager {
     // =========================================================================
     // Planners: FLATTEN, MOVE & 5 Fantasy BLUEPRINTS
     // =========================================================================
-    private static List<BlockOp> planFlattenOps(ServerLevel level, Selection sel) {
+    private static FlattenPlan planFlattenOps(ServerLevel level, Selection sel) {
         List<BlockOp> ops = new ArrayList<>();
+        int skippedOres = 0;
         int minX = Math.min(sel.pos1.getX(), sel.pos2.getX()), maxX = Math.max(sel.pos1.getX(), sel.pos2.getX());
         int minY = Math.min(sel.pos1.getY(), sel.pos2.getY()), maxY = Math.max(sel.pos1.getY(), sel.pos2.getY());
         int minZ = Math.min(sel.pos1.getZ(), sel.pos2.getZ()), maxZ = Math.max(sel.pos1.getZ(), sel.pos2.getZ());
 
         // Pass 1: Clear blocks above floorY (top-down so trees/sand fall cleanly!)
+        // Skip all ore blocks and Ancient Debris so FLATTEN cannot be exploited as a free silk-less quarry!
         for (int y = maxY; y > minY; y--) {
             for (int x = minX; x <= maxX; x++) {
                 for (int z = minZ; z <= maxZ; z++) {
                     BlockPos p = new BlockPos(x, y, z);
                     BlockState st = level.getBlockState(p);
-                    if (!st.isAir() && !isProtectedBlock(st)) {
-                        ops.add(new BlockOp(p, Blocks.AIR.defaultBlockState(), false, Items.AIR));
+                    if (st.isAir() || isProtectedBlock(st)) continue;
+                    if (isOreOrDebris(st)) {
+                        skippedOres++;
+                        continue;
                     }
+                    ops.add(new BlockOp(p, Blocks.AIR.defaultBlockState(), false, Items.AIR));
                 }
             }
         }
@@ -1329,7 +1377,7 @@ public final class BuilderJobManager {
                 }
             }
         }
-        return ops;
+        return new FlattenPlan(ops, skippedOres);
     }
 
     private static List<BlockOp> planMoveOps(ServerLevel level, Selection sel, BlockPos destOrigin) {
