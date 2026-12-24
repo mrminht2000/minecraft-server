@@ -121,3 +121,10 @@ Ngăn chặn hoàn toàn tình trạng người chơi treo máy / chạy farm t�
 | **Tầng 2 — AFK-Death Guard & Post-Death Grace** | Chết do NPC mà không phản kháng (`dmg < 0.5`) & không xoay góc nhìn/chat (`NPC_VICTORY_AFK`); hoặc mọi cái chết PvP bình thường | `NPC_VICTORY_AFK`: NPC lập tức rút lui chống spawn-camp, **không tăng Nemesis/Grudge/Elo**, đóng băng spawn PvP tới khi quay lại di chuyển `> 10m` hoặc chat. Mọi cái chết PvP đều có **15 phút Post-Death Grace** | Không thể lợi dụng để thắng NPC — người chơi vẫn chết bình thường nếu cố tình đứng im |
 | **Tầng 3 — Lệnh chủ động `!afk` / `!afk off`** | Người chơi gõ `!afk` (hoặc `@god afk`) trước khi rời máy/chạy farm | Đếm ngược `10s` warm-up → bật `[AFK PROTECTED]` (vẫn dùng được auto-clicker tại chỗ trong bán kính `5 block`) | Cấm bật nếu đang combat (`20s`) hoặc có NPC Hostile trong `48 block`; tự hủy ngay khi đi quá `5 block` (60s cooldown) hoặc đánh NPC |
 | **Tầng 4 — Sanctuary Bell (`minecraft:bell`)** | Đặt bất kỳ chiếc **Chuông** nào trong căn cứ hoặc khu AFK Farm (có bán tại **Master Cedric — 10 Emeralds**, và được God / Cedric / Bram / Aldric chủ động khuyên dùng); kiểm tra qua `!safe` | Quét BlockEntity bán kính **`24 block`** (`< 0.05ms` siêu nhẹ): chặn hoàn toàn spawn NPC PvP mới & cấm NPC phá block trong vùng Chuông | Không ngăn NPC đang truy đuổi sẵn từ ngoài vào nếu người chơi cố tình kéo boss chạy vào nhà giữa trận |
+
+---
+
+## 6. Bảng Đe dọa (`ThreatTable` — Phase I5)
+- Mỗi NPC PvP duy trì bảng đe dọa theo người chơi: cộng theo sát thương nhận, giảm **`-2%/s`** khi còn tầm nhìn (hoặc mất `<= 5s`), và giảm **`-10%/s`** khi mất tầm nhìn quá **`5s`**.
+- Chỉ đổi mục tiêu khi người khác vượt **`110%`** điểm đe dọa của mục tiêu hiện tại hoặc mục tiêu hiện tại không còn hợp lệ.
+- `alertSquadmates` đưa đồng đội vào `HOSTILE` và khởi tạo điểm đe dọa, **không** ép đổi mục tiêu nếu đồng đội đang đánh người chơi khác. Giữ nguyên **D5** (Bell không hủy truy đuổi).

@@ -48,9 +48,11 @@ public final class HumanAiState {
     public UUID ownerUuid;
     public String ownerName;
 
-    // Target tracking (player or hostile mob)
+    // Target tracking (player or hostile mob) + Phase I5 Threat Table
     public UUID targetUuid;
     public String targetName;
+    public final ThreatTable threatTable = new ThreatTable();
+    public int threatDecayTickCounter;
     public UUID mobTargetUuid;
     public int mobNoLosTicks;
     public Vec3 lastTargetPos;
