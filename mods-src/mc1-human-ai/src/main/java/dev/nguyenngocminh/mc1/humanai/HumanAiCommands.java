@@ -714,6 +714,15 @@ public final class HumanAiCommands {
                                                 })
                                         )
                                 )
+                                .then(Commands.literal("audit")
+                                        .then(Commands.argument("bot", StringArgument.word())
+                                                .executes(ctx -> {
+                                                    String res = manager.getBuilderManager().auditJob(StringArgument.getString(ctx, "bot"));
+                                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                    return 1;
+                                                })
+                                        )
+                                )
                         )
                         .then(Commands.literal("list")
                                 .executes(ctx -> {
