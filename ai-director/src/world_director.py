@@ -435,6 +435,17 @@ class WorldDirector:
     def _group_in_retry_backoff(members: list[str], retry_map: dict[str, float], now: float) -> bool:
         return bool(members) and all(retry_map.get(m.lower(), 0.0) > now for m in members)
 
+    def _eligible_group_members(self, members: list[str]) -> list[str]:
+        """Return members eligible for spawning (Overworld requires y >= 52.0)."""
+        out: list[str] = []
+        for m in members:
+            pos = self.player_positions.get(m)
+            if pos is None:
+                continue
+            if pos[3] != "minecraft:overworld" or pos[1] >= 52.0:
+                out.append(m)
+        return out
+
     async def _list_due_roaming_groups(
         self,
         now: float,
@@ -456,7 +467,8 @@ class WorldDirector:
             if self._group_in_retry_backoff(group, self.roaming_retry_after, now):
                 continue
             last_ts = self._group_recent_clock(group, self.roaming_spawn_times)
-            chosen_p = random.choice(group)
+            cand_pool = self._eligible_group_members(group)
+            chosen_p = random.choice(cand_pool if cand_pool else group)
             eff_interval = base_interval
             g_map = await self.memory.get_player_pvp_grudges(chosen_p, bandit_ids_all)
             max_g = max((int(v.get("grudge_score", 0)) for v in g_map.values()), default=0)
@@ -505,9 +517,18 @@ class WorldDirector:
             return False
         due_groups = await self._list_due_roaming_groups(now, eligible_roam)
         for grp, chosen_p, _eff_iv in due_groups:
-            if await self.spawn_roaming_near_player(chosen_p, now=now):
-                self._clear_spawn_retry_backoff(grp, self.roaming_retry_after)
-                return True
+            eligible_in_grp = self._eligible_group_members(grp)
+            if eligible_in_grp:
+                ordered_cands = [chosen_p] if chosen_p in eligible_in_grp else []
+                rest = [m for m in eligible_in_grp if m not in ordered_cands]
+                random.shuffle(rest)
+                ordered_cands.extend(rest)
+            else:
+                ordered_cands = [chosen_p]
+            for cand_p in ordered_cands:
+                if await self.spawn_roaming_near_player(cand_p, now=now):
+                    self._clear_spawn_retry_backoff(grp, self.roaming_retry_after)
+                    return True
             self._mark_spawn_retry_backoff(grp, self.roaming_retry_after, now, 300.0)
         return False
 
@@ -4467,15 +4488,17 @@ class WorldDirector:
             nether_players = [p for p, d in target_dims if d == "minecraft:the_nether"]
             overworld_players = [p for p, d in target_dims if d == "minecraft:overworld"]
 
-            target_player: str | None = None
+            target_cands: list[str] = []
             chosen_id: str | None = None
             used_priority_idx: int | None = None
 
             if end_players and "xylar" in self.role_cfgs and "xylar" not in self.active_roles:
-                target_player = random.choice(end_players)
+                target_cands = list(end_players)
+                random.shuffle(target_cands)
                 chosen_id = "xylar"
             elif nether_players and "vesper" in self.role_cfgs and "vesper" not in self.active_roles:
-                target_player = random.choice(nether_players)
+                target_cands = list(nether_players)
+                random.shuffle(target_cands)
                 chosen_id = "vesper"
             elif overworld_players:
                 for q_idx, cand in enumerate(self.priority_special_queue):
@@ -4508,18 +4531,24 @@ class WorldDirector:
                     if candidates:
                         chosen_id = random.choices(candidates, weights=weights, k=1)[0]
                 if chosen_id:
-                    target_player = random.choice(overworld_players)
+                    surface_ow = [p for p in overworld_players if self.player_positions[p][1] >= 52.0]
+                    if surface_ow:
+                        target_cands = list(surface_ow)
+                        random.shuffle(target_cands)
+                    else:
+                        target_cands = [random.choice(overworld_players)]
 
-            if not chosen_id or not target_player:
+            if not chosen_id or not target_cands:
                 # Dimension saturated (e.g., Vesper/Xylar already active) — skip without backoff or clock update!
                 continue
 
-            if await self.spawn_single_role_npc_near(target_player, chosen_id, permanent=False, now=now):
-                if used_priority_idx is not None and used_priority_idx < len(self.priority_special_queue):
-                    if self.priority_special_queue[used_priority_idx] == chosen_id:
-                        self.priority_special_queue.pop(used_priority_idx)
-                self._clear_spawn_retry_backoff(target_group, self.special_retry_after)
-                return True
+            for target_player in target_cands:
+                if await self.spawn_single_role_npc_near(target_player, chosen_id, permanent=False, now=now):
+                    if used_priority_idx is not None and used_priority_idx < len(self.priority_special_queue):
+                        if self.priority_special_queue[used_priority_idx] == chosen_id:
+                            self.priority_special_queue.pop(used_priority_idx)
+                    self._clear_spawn_retry_backoff(target_group, self.special_retry_after)
+                    return True
             self._mark_spawn_retry_backoff(target_group, self.special_retry_after, now, 300.0)
         return False
 

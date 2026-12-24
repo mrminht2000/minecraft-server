@@ -538,6 +538,59 @@ class TestG2FailureBackoffAndDimensions(unittest.IsolatedAsyncioTestCase):
         finally:
             await mem.close()
 
+    async def test_group_prefers_surface_member_over_underground_miner_without_backoff(self) -> None:
+        from unittest.mock import AsyncMock, patch
+
+        director, mem, _, _ = await make_director(self.tmp_dir)
+        try:
+            # Same 96-block cluster: 5 underground miners (y=20) + 1 surface player (y=64)
+            positions = {
+                "M1": (0.0, 20.0, 0.0, "minecraft:overworld"),
+                "M2": (10.0, 20.0, 0.0, "minecraft:overworld"),
+                "M3": (20.0, 20.0, 0.0, "minecraft:overworld"),
+                "M4": (30.0, 20.0, 0.0, "minecraft:overworld"),
+                "M5": (40.0, 20.0, 0.0, "minecraft:overworld"),
+                "Surf": (50.0, 64.0, 0.0, "minecraft:overworld"),
+            }
+            director.player_positions = positions
+            director.online_players = set(positions.keys())
+            director.first_player_seen_at = 0.0
+            director._snapshot_ts = 5000.0
+            roam_targets: list[str] = []
+            role_targets: list[str] = []
+
+            async def fake_roam(player, forced_id=None, *, now=None):
+                roam_targets.append(player)
+                return positions[player][1] >= 52.0
+
+            async def fake_role(player, npc_id, permanent=False, *, now=None):
+                role_targets.append(player)
+                return positions[player][1] >= 52.0
+
+            with (
+                patch.object(director, "spawn_roaming_near_player", side_effect=fake_roam),
+                patch.object(director, "spawn_single_role_npc_near", side_effect=fake_role),
+                patch.object(director, "_query_daytime", new=AsyncMock(return_value=6000)),
+            ):
+                for _ in range(12):
+                    director.roaming_retry_after.clear()
+                    director.special_retry_after.clear()
+                    director.roaming_spawn_times.clear()
+                    director.special_spawn_times.clear()
+                    director._last_global_roaming_spawn_at = 0.0
+                    director._last_global_special_spawn_at = 0.0
+                    ok_roam = await director._maybe_spawn_roaming_npc(5000.0)
+                    ok_role = await director._maybe_spawn_natural_role_npc(5000.0)
+                    self.assertTrue(ok_roam)
+                    self.assertTrue(ok_role)
+                    self.assertFalse(director.roaming_retry_after)
+                    self.assertFalse(director.special_retry_after)
+
+            self.assertEqual(set(roam_targets), {"Surf"}, f"Roaming must prefer surface member: {roam_targets}")
+            self.assertEqual(set(role_targets), {"Surf"}, f"Merchant must prefer surface member: {role_targets}")
+        finally:
+            await mem.close()
+
 
 class TestG2PerPlayerJoinGrace(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self) -> None:
