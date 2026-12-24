@@ -228,6 +228,7 @@ class WorldDirector:
         self._god_summon_lock = asyncio.Lock()
         self._trade_lock = asyncio.Lock()
         self._builder_lock = asyncio.Lock()
+        self._companion_lock = asyncio.Lock()
         self._trial_lock = asyncio.Lock()
         self._reflection_task: asyncio.Task[Any] | None = None
         self._last_db_backup_at: float = 0.0
@@ -554,8 +555,6 @@ class WorldDirector:
                 snap = self._snapshot_bot_positions.get(active.mc_name.lower())
                 if snap is not None:
                     return snap[0], snap[1], snap[2]
-                if self._snapshot_supported:
-                    return None
             try:
                 resp = await self.rcon.command(f"data get entity {active.mc_name} Pos")
                 mp = POS_RE.search(resp)
@@ -4279,15 +4278,32 @@ class WorldDirector:
         changed = False
         for owner_key, info in list(self.active_builders.items()):
             mc_name = str(info.get("mc_name", "Bram"))
-            bpos = await self.get_player_pos(mc_name)
+            bpos: tuple[float, float, float] | None = None
+            if (now - self._snapshot_ts) < 5.0:
+                snap = self._snapshot_bot_positions.get(mc_name.lower())
+                if snap is not None:
+                    bpos = (snap[0], snap[1], snap[2])
+            if bpos is None:
+                ppos = await self.get_player_pos(mc_name)
+                if ppos is not None:
+                    bpos = (ppos[0], ppos[1], ppos[2])
+
             expired = now >= float(info.get("expires_at", 0.0))
-            if bpos is not None and expired:
-                st_raw = await self.rcon.command(f"humanai builder status {mc_name}")
-                if "WORKING" in (st_raw or "") and "PAUSED" not in (st_raw or ""):
-                    info["expires_at"] = now + 300.0
-                    changed = True
+            if bpos is not None:
+                info["missing_streak"] = 0
+                if expired:
+                    st_raw = await self.rcon.command(f"humanai builder status {mc_name}")
+                    if "WORKING" in (st_raw or "") and "PAUSED" not in (st_raw or ""):
+                        info["expires_at"] = now + 300.0
+                        changed = True
+                        continue
+            else:
+                streak = int(info.get("missing_streak", 0)) + 1
+                info["missing_streak"] = streak
+                if not expired and streak < 3:
                     continue
-            if bpos is None or expired:
+
+            if expired or int(info.get("missing_streak", 0)) >= 3:
                 await self.rcon.command(f"humanai builder cancel {mc_name}")
                 await self.rcon.command(f"player {mc_name} kill")
                 self.active_builders.pop(owner_key, None)
@@ -4314,6 +4330,10 @@ class WorldDirector:
         return True, res
 
     async def _hire_companion(self, player: str, companion_id: str) -> tuple[bool, str]:
+        async with self._companion_lock:
+            return await self._hire_companion_locked(player, companion_id)
+
+    async def _hire_companion_locked(self, player: str, companion_id: str) -> tuple[bool, str]:
         cid = companion_id if companion_id in {"sera", "finn", "elara", "garrick"} else "sera"
         cfg = self.roaming_cfgs.get(cid)
         if not cfg:
@@ -4424,6 +4444,11 @@ class WorldDirector:
             return False, "No active quest from me right now."
         q = quests[0]
         p = sanitize_player(player)
+        # Check daily completion limit BEFORE taking any items from the player!
+        q_daily_key = f"quest_daily:{npc_id}:{player.lower()}"
+        ok_q_day, _ = await self.memory.check_cooldown(q_daily_key, daily_limit=3)
+        if not ok_q_day:
+            return False, "You have already completed 3 quests for me today — come back tomorrow!"
         if q["quest_type"] == "deliver_item":
             need = int(q["required_count"])
             if not await self.guardrails.take_item(p, q["target"], need):
@@ -4432,10 +4457,6 @@ class WorldDirector:
             if int(q["progress"]) < int(q["required_count"]):
                 return False, "Vanquish a roaming brigand first, then return to claim your reward!"
 
-        q_daily_key = f"quest_daily:{npc_id}:{player.lower()}"
-        ok_q_day, _ = await self.memory.check_cooldown(q_daily_key, daily_limit=3)
-        if not ok_q_day:
-            return False, "You have already completed 3 quests for me today — come back tomorrow!"
         rel_q = await self.memory.get_relationship(npc_id, player)
         bond_bonus = 2 if int(rel_q.get("trust_score", 0)) >= 50 else 0
         reward = int(q["reward_emeralds"]) + bond_bonus

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import sqlite3
 import tempfile
 import time
@@ -22,12 +23,12 @@ class TestA11DatabaseHygiene(unittest.IsolatedAsyncioTestCase):
                 await mem.adjust_reputation("P02", 10)
                 snap_path = await mem.backup_to(root / "backup")
                 self.assertTrue(snap_path.exists())
-                with sqlite3.connect(str(snap_path)) as conn:
+                with contextlib.closing(sqlite3.connect(str(snap_path))) as conn:
                     rows = conn.execute("SELECT player, score FROM reputation ORDER BY player").fetchall()
                 self.assertEqual(rows, [("p01", 25), ("p02", 10)])
 
                 # Verify all 3 new indexes exist
-                with sqlite3.connect(str(snap_path)) as conn:
+                with contextlib.closing(sqlite3.connect(str(snap_path))) as conn:
                     idxs = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='index'").fetchall()}
                 self.assertIn("idx_mem_player_imp", idxs)
                 self.assertIn("idx_events_type_actor", idxs)

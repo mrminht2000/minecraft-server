@@ -1,0 +1,177 @@
+"""Regression tests for PR #2 (6458807) review findings."""
+
+from __future__ import annotations
+
+import asyncio
+import pathlib
+import tempfile
+import time
+import unittest
+from unittest.mock import patch
+
+from src.llm_brain import LLMBrain, _ProviderSlot
+from src.world_director import ActiveRoamingNpc
+from tests.fakes import FakeRcon, default_rcon_replies, make_director
+
+
+class _SlowHealthySlot(_ProviderSlot):
+    """Healthy mock slot that always returns valid JSON after `delay` seconds."""
+
+    def __init__(self, delay: float = 1.6) -> None:
+        super().__init__(
+            name="primary",
+            api_style="openai",
+            base_url="http://mock.local/v1",
+            raw_keys="k1",
+            model="mock-chat",
+            timeout_sec=10.0,
+            fail_threshold=1,
+            open_sec=90,
+        )
+        self.delay = delay
+
+    async def complete_raw(
+        self,
+        system_prompt: str,
+        history: list[dict[str, str]],
+        user_context: str,
+        *,
+        max_tokens: int = 220,
+        temperature: float = 0.65,
+        json_schema: dict | None = None,
+        require_json: bool = False,
+    ) -> str:
+        await asyncio.sleep(self.delay)
+        self.record_success(int(self.delay * 1000))
+        return '{"speech": "Hail, traveler!", "emotion": "friendly", "action": {"tool": "none", "args": {}}, "reputation_delta": 0, "memory_note": ""}'
+
+
+class TestPr2MustFixRegressions(unittest.IsolatedAsyncioTestCase):
+    async def test_1_fourth_quest_in_day_does_not_take_items(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            inv = {"P01": {"minecraft:cobblestone": 32, "minecraft:emerald": 0}}
+            rcon = FakeRcon(replies=default_rcon_replies(inventories=inv))
+            director, mem, _, _ = await make_director(pathlib.Path(td), rcon=rcon)
+            try:
+                for _ in range(3):
+                    await mem.set_cooldown("quest_daily:cedric:p01", 0)
+                await mem.create_quest(
+                    "P01", "cedric", "Master Cedric",
+                    "deliver_item", "minecraft:cobblestone", 32, 6,
+                    "Deliver 32 Cobblestone to Master Cedric",
+                )
+                ok, msg = await director._try_complete_quest("P01", "cedric", "Master Cedric")
+                self.assertFalse(ok)
+                self.assertIn("3 quests", msg)
+                self.assertEqual(inv["P01"]["minecraft:cobblestone"], 32)
+                self.assertEqual(inv["P01"]["minecraft:emerald"], 0)
+            finally:
+                await mem.close()
+
+    async def test_2_concurrent_companion_hire_only_charges_one_player(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            inv = {
+                "P01": {"minecraft:emerald": 20},
+                "P02": {"minecraft:emerald": 20},
+            }
+            rcon = FakeRcon(latency=0.02, replies=default_rcon_replies(inventories=inv))
+            director, mem, _, _ = await make_director(pathlib.Path(td), rcon=rcon)
+            try:
+                with patch.object(director, "_place_on_safe_ground", return_value=(10.0, 70.0, 10.0)):
+                    res1, res2 = await asyncio.gather(
+                        director._hire_companion("P01", "sera"),
+                        director._hire_companion("P02", "sera"),
+                    )
+                successes = [r for r in (res1, res2) if r[0]]
+                failures = [r for r in (res1, res2) if not r[0]]
+                self.assertEqual(len(successes), 1, f"Expected exactly 1 success: {res1}, {res2}")
+                self.assertEqual(len(failures), 1, f"Expected exactly 1 failure: {res1}, {res2}")
+                total_remaining = inv["P01"]["minecraft:emerald"] + inv["P02"]["minecraft:emerald"]
+                self.assertEqual(total_remaining, 28, f"Expected only 12E spent total, got inv={inv}")
+            finally:
+                await mem.close()
+
+    async def test_3_newly_spawned_npc_missing_from_snapshot_falls_back_to_data_get(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            replies = default_rcon_replies()
+            replies["data get entity Riven Pos"] = "Riven has the following entity data: [42.5d, 68.0d, -19.5d]"
+            rcon = FakeRcon(replies=replies)
+            director, mem, _, _ = await make_director(pathlib.Path(td), rcon=rcon)
+            try:
+                director._snapshot_supported = True
+                director._snapshot_ts = time.time()
+                director._snapshot_bot_positions = {}  # Riven just spawned after last snapshot
+                active = ActiveRoamingNpc(
+                    npc_id="riven", display_name="Riven", tag="mc1_roam_riven", mc_name="Riven",
+                    is_fake_player=True, is_bandit=True, tier=2, dimension="minecraft:overworld",
+                    stance="hostile", x=0.0, y=70.0, z=0.0, spawned_at=time.time(), last_interaction=time.time(),
+                )
+                pos = await director.get_roaming_pos(active)
+                self.assertEqual(pos, (42.5, 68.0, -19.5))
+                self.assertIn("data get entity Riven Pos", rcon.log)
+            finally:
+                await mem.close()
+
+    async def test_4_bram_contract_survives_two_transient_misses_cancels_on_third(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            replies = default_rcon_replies()
+            pos_toggle = {"ok": False}
+
+            def _bram_pos(_cmd: str) -> str:
+                if pos_toggle["ok"]:
+                    return "Bram has the following entity data: [5.0d, 70.0d, 5.0d]"
+                return "No entity was found"
+
+            replies["data get entity Bram Pos"] = _bram_pos
+            rcon = FakeRcon(replies=replies)
+            director, mem, _, _ = await make_director(pathlib.Path(td), rcon=rcon)
+            try:
+                now = time.time()
+                director.active_builders["p01"] = {
+                    "owner": "P01", "tier": "journeyman", "mc_name": "Bram", "expires_at": now + 1500.0
+                }
+                # Two transient misses must keep the contract alive
+                await director._tick_builder_contracts(now)
+                self.assertIn("p01", director.active_builders)
+                await director._tick_builder_contracts(now + 3)
+                self.assertIn("p01", director.active_builders)
+
+                # Valid lookup resets miss streak
+                pos_toggle["ok"] = True
+                await director._tick_builder_contracts(now + 6)
+                self.assertEqual(director.active_builders["p01"]["missing_streak"], 0)
+
+                # Three consecutive misses cancel contract
+                pos_toggle["ok"] = False
+                await director._tick_builder_contracts(now + 9)
+                await director._tick_builder_contracts(now + 12)
+                self.assertIn("p01", director.active_builders)
+                await director._tick_builder_contracts(now + 15)
+                self.assertNotIn("p01", director.active_builders)
+            finally:
+                await mem.close()
+
+    async def test_5_twelve_concurrent_chats_do_not_trip_healthy_llm_circuit_breaker(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            director, mem, _, _ = await make_director(pathlib.Path(td))
+            try:
+                brain = LLMBrain(director.settings)
+                slot = _SlowHealthySlot(delay=1.6)
+                brain.chat_combo = [slot]
+                brain._chat_sem = asyncio.Semaphore(4)
+
+                results = await asyncio.gather(*[
+                    brain.decide("sys", [], f"hi {i}", "Fallback.") for i in range(12)
+                ])
+                live_ok = [r for r in results if r.speech == "Hail, traveler!"]
+                fallbacks = [r for r in results if r.speech == "Fallback."]
+                self.assertGreaterEqual(len(live_ok), 4, f"Expected live responses, got {len(live_ok)}")
+                self.assertGreaterEqual(len(fallbacks), 1, f"Expected queued overflow fallbacks, got {len(fallbacks)}")
+                self.assertTrue(slot.is_available(), "Healthy LLM slot circuit breaker should NOT open from queue wait!")
+                self.assertEqual(slot.consecutive_failures, 0)
+            finally:
+                await mem.close()
+
+
+if __name__ == "__main__":
+    unittest.main()

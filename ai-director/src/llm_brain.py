@@ -469,7 +469,7 @@ class LLMBrain:
             slot_timeout: float | None = None
             if deadline is not None:
                 rem = deadline - time.monotonic()
-                if rem <= 0.05:
+                if rem < 0.5:
                     break
                 has_backup = idx < (len(avail_slots) - 1)
                 slot_timeout = min(2.4, rem) if has_backup else rem
@@ -491,7 +491,14 @@ class LLMBrain:
                     continue
                 return raw, slot.name
             except asyncio.TimeoutError:
-                slot.record_failure(f"slot timeout ({slot_timeout:.1f}s)" if slot_timeout else "slot timeout")
+                if slot_timeout is None or slot_timeout >= 2.0:
+                    slot.record_failure(f"slot timeout ({slot_timeout:.1f}s)" if slot_timeout else "slot timeout")
+                else:
+                    log.debug(
+                        "LLM slot [%s] timed out under short remaining budget (%.2fs) — not penalizing circuit breaker.",
+                        slot.name,
+                        slot_timeout,
+                    )
                 continue
             except Exception as exc:  # noqa: BLE001
                 err_text = str(exc)

@@ -1,6 +1,7 @@
 import pathlib
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from src.log_watcher import LogEvent, MinecraftLogWatcher
 from src.world_director import ActiveRoamingNpc
@@ -50,7 +51,11 @@ class TestB10KilledCoordsRegex(unittest.IsolatedAsyncioTestCase):
                 )
                 director.active_roaming["riven"] = active
                 ev = LogEvent("npc_killed", "P01", "Riven|FULL|312.5|82.0|-44.5|minecraft:the_nether")
-                await director.handle_log_event(ev)
+                with patch(
+                    "src.world_director.roll_loot_drops",
+                    return_value=[("minecraft:iron_ingot", 2, "2x Iron Ingot")],
+                ):
+                    await director.handle_log_event(ev)
 
                 summons = [c for c in rcon.log if "summon minecraft:item" in c]
                 self.assertTrue(summons, f"Expected loot summon commands, got: {rcon.log}")
