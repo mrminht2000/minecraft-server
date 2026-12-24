@@ -95,6 +95,8 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
     # Strip @god / @aetherion mention prefix before keyword checks
     clean_msg = re.sub(r"@?(god|aetherion)\b", "", msg, flags=re.IGNORECASE).strip() or msg
     lw = live_world or {}
+    other_players = lw.get("other_players") or []
+    active_npcs = lw.get("active_npcs") or []
 
     if _has_any(clean_msg, ("farewell", "goodbye", "dismiss", "leave", "bye", "thanks aetherion", "thank you god", "tạm biệt", "lui đi", "biến đi", "cảm ơn thần")):
         return NpcDecision(
@@ -211,8 +213,6 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
         )
 
     # Where is another player / NPC / guide me?
-    other_players = lw.get("other_players") or []
-    active_npcs = lw.get("active_npcs") or []
     for op in other_players:
         if op["name"].lower() in clean_msg:
             return NpcDecision(
