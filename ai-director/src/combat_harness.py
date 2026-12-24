@@ -274,6 +274,7 @@ def build_adaptive_loadout(
         delta_wr = player_win_rate - dprof["target_win_rate"]
         # Positive delta_wr = player winning too easily -> bump NPC slightly; negative = soften slightly
         elo_mult = max(0.84, min(1.16, 1.0 + delta_wr * 0.45))
+    stats["elo_mult"] = round(elo_mult, 4)
 
     base_tier = int(cfg.get("tier", 1))
     tier_diff = gear.gear_tier - base_tier  # Can be NEGATIVE (allows fair downscaling for early players!)

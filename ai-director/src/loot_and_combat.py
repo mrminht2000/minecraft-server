@@ -228,7 +228,7 @@ async def run_tactical_combat_tick(
     hp = await get_entity_health(rcon, target)
     if hp is None:
         return
-    max_hp = float(cfg.get("max_health", 30))
+    max_hp = float(state.get("max_health") or cfg.get("max_health", 30))
     hp_pct = hp / max(1.0, max_hp)
     last_ability = float(state.get("last_ability_at", 0.0))
 

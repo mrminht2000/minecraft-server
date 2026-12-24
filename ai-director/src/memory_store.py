@@ -923,11 +923,21 @@ class MemoryStore:
         await self._db.commit()
 
     # --- Generic KV state (e.g. saved base coords / trader spawn coords / VIP discounts) ---
-    async def get_kv(self, key: str) -> Any:
+    async def get_kv(self, key: str, default: Any = None) -> Any:
         assert self._db is not None
         async with self._db.execute("SELECT value_json FROM kv_state WHERE key = ?", (key,)) as cur:
             row = await cur.fetchone()
-        return json.loads(row["value_json"]) if row else None
+        return json.loads(row["value_json"]) if row else default
+
+    async def recent_results(self, player: str, limit: int = 12) -> list[int]:
+        """Return recent match outcomes (`won` = 1 if NPC won, 0 if player won) for Dynamic Elo."""
+        assert self._db is not None
+        async with self._db.execute(
+            "SELECT won FROM match_history WHERE lower(player) = lower(?) ORDER BY id DESC LIMIT ?",
+            (player, max(1, int(limit))),
+        ) as cur:
+            rows = await cur.fetchall()
+        return [int(r["won"]) for r in rows]
 
     async def set_kv(self, key: str, value: Any) -> None:
         assert self._db is not None
@@ -1026,9 +1036,18 @@ class MemoryStore:
     @_atomic_write
     async def promote_nemesis(self, npc_id: str, player: str) -> dict[str, Any]:
         assert self._db is not None
+        now = time.time()
         existing = await self.get_nemesis(npc_id, player)
         kills = (existing["kills_on_player"] + 1) if existing else 1
-        rank = min(4, kills)
+        prev_rank = int(existing["rank"]) if existing else 0
+        prev_updated = float(existing.get("updated_at", 0.0)) if existing else 0.0
+        # Cap Nemesis promotion to at most +1 rank per (npc_id, player) per 24 hours (prevents suicide rank-4 farming!)
+        if prev_rank >= 1 and (now - prev_updated) < 86400.0:
+            rank = prev_rank
+            eff_updated = prev_updated
+        else:
+            rank = min(4, prev_rank + 1)
+            eff_updated = now
         titles = {
             1: f"Bane of {player}",
             2: f"Slayer of {player}",
@@ -1049,7 +1068,7 @@ class MemoryStore:
                 active = 1,
                 updated_at = excluded.updated_at
             """,
-            (npc_id.lower(), player.lower(), rank, kills, suffix, weakness, time.time()),
+            (npc_id.lower(), player.lower(), rank, kills, suffix, weakness, eff_updated),
         )
         await self._db.commit()
         return {

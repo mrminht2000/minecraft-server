@@ -453,6 +453,9 @@ class WorldDirector:
                 for tag in ("mc1_probe", "mc1_bubble"):
                     await self.rcon.command(f"tp @e[tag={tag}] 0 -200 0")
                     await self.rcon.command(f"kill @e[tag={tag}]")
+                saved_timers_soft = await self.memory.get_kv("npc_last_spawned_at", {})
+                if isinstance(saved_timers_soft, dict):
+                    self.npc_last_spawned_at = {str(k): float(v) for k, v in saved_timers_soft.items()}
                 log.info(
                     "Zero-downtime AI soft-reload: adopted live NPCs seamlessly (god=%s, merchants=%d, roaming=%d, players=%d).",
                     self.god_active, adopted_roles, adopted_roaming, len(live_real),
@@ -1645,19 +1648,12 @@ class WorldDirector:
 
     async def _get_player_duel_stats(self, player: str) -> tuple[float | None, int]:
         """Return (recent_player_win_rate, total_duels_in_window) across last 12 duels."""
-        try:
-            async with self.memory.db.execute(
-                "SELECT won FROM match_history WHERE lower(player)=lower(?) ORDER BY id DESC LIMIT 12",
-                (player,),
-            ) as cur:
-                rows = await cur.fetchall()
-            n = len(rows)
-            if n < 3:
-                return None, n
-            player_wins = sum(1 for r in rows if int(r[0]) == 0)
-            return player_wins / n, n
-        except Exception:  # noqa: BLE001
-            return None, 0
+        rows = await self.memory.recent_results(player, limit=12)
+        n = len(rows)
+        if n < 3:
+            return None, n
+        player_wins = sum(1 for w in rows if w == 0)
+        return player_wins / n, n
 
     async def _show_thinking_bubble(self, host_mc: str, npc_name: str = "NPC", color: str = "gray", icon: str = "✦") -> None:
         """Instantly place a subtle '...' thinking indicator above an NPC while LLM responds."""
@@ -1921,8 +1917,9 @@ class WorldDirector:
             await self._spawn_endgame_raiding_squad(player, dim, (px, py, pz), gear)
             return
 
-        # Gate Roaming NPC Tier by World Era + Player Gear (undefeated Hard/Hardcore masters unlock +1 tier early!)
-        max_allowed_tier = 2 if (era == "iron" and gear.gear_tier <= 2) else (4 if era == "diamond" else 5)
+        # Gate Roaming NPC Tier by BOTH World Era AND individual player's gear tier (Nemeses remain exempt!)
+        era_tier = 2 if era == "iron" else (4 if era == "diamond" else 5)
+        max_allowed_tier = min(era_tier, int(gear.gear_tier) + 1)
         if is_undefeated_master:
             max_allowed_tier = min(5, max_allowed_tier + 1)
         nemeses = await self.memory.get_active_nemeses_for_player(player)
@@ -2240,6 +2237,7 @@ class WorldDirector:
             custom_taunt=custom_taunt,
             squad_id=squad_id,
             trial_id=trial_id,
+            combat_state={"max_health": float(scaled_stats.get("max_health", hp))},
         )
         self.active_roaming[npc_id] = active
         self.last_roaming_spawn = time.time()
