@@ -1699,7 +1699,8 @@ public final class HumanAiManager {
         // Case A2: Managed Merchant OR Guild Builder Fake Player died -> never drop items & never die for Builder!
         if (builderManager.isManagedBuilder(key)) {
             dying.setHealth(dying.getMaxHealth());
-            dying.setInvulnerable(true);
+            dying.getAbilities().invulnerable = true;
+            dying.onUpdateAbilities();
             return false;
         }
         if (merchantBindings.containsKey(key)) {

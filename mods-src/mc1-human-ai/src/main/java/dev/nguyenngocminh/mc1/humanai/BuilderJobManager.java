@@ -338,7 +338,10 @@ public final class BuilderJobManager {
         activeJobs.put(bKey, job);
 
         // Make Guild Builder immortal!
-        bot.setInvulnerable(true);
+        if (!bot.getAbilities().invulnerable) {
+            bot.getAbilities().invulnerable = true;
+            bot.onUpdateAbilities();
+        }
         bot.setHealth(bot.getMaxHealth());
 
         HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] BUILDER_START {} owner={} mode={} label={} tier={} ops={}",
@@ -429,7 +432,10 @@ public final class BuilderJobManager {
 
     private void tickSingleBuilder(MinecraftServer server, ServerPlayer bot, ActiveJob job) {
         // 1. Absolute Immortality (Guild Builder can NEVER die!)
-        bot.setInvulnerable(true);
+        if (!bot.getAbilities().invulnerable) {
+            bot.getAbilities().invulnerable = true;
+            bot.onUpdateAbilities();
+        }
         if (bot.getHealth() < bot.getMaxHealth()) {
             bot.setHealth(bot.getMaxHealth());
         }
@@ -552,7 +558,6 @@ public final class BuilderJobManager {
                 bot.setPos(bot.getX(), next.pos.getY() + 1.05, bot.getZ());
             }
             level.setBlock(next.pos, next.targetState, 3);
-            level.playSound(null, next.pos, SoundEvents.STONE_PLACE, SoundSource.BLOCKS, 0.7f, 1.0f);
             level.sendParticles(ParticleTypes.HAPPY_VILLAGER, next.pos.getX() + 0.5, next.pos.getY() + 0.8, next.pos.getZ() + 0.5, 2, 0.25, 0.25, 0.25, 0.01);
         }
 
@@ -589,7 +594,7 @@ public final class BuilderJobManager {
             level.setBlock(above, Blocks.SCAFFOLDING.defaultBlockState(), 3);
             job.tempScaffolding.add(above.immutable());
             bot.setPos(scafBase.getX() + 0.5, above.getY() + 0.05, scafBase.getZ() + 0.5);
-            level.playSound(null, above, SoundEvents.SCAFFOLDING_PLACE, SoundSource.BLOCKS, 0.8f, 1.1f);
+            level.playSound(null, above, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.35f, 1.4f);
             level.sendParticles(ParticleTypes.CLOUD, above.getX() + 0.5, above.getY() + 0.5, above.getZ() + 0.5, 4, 0.2, 0.2, 0.2, 0.01);
             HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] BUILDER_SCAFFOLD {} y={}", job.botName, above.getY());
         }
@@ -635,7 +640,7 @@ public final class BuilderJobManager {
         if (job.navPath.isEmpty() || job.navIndex >= job.navPath.size()
                 || (tickCounter - job.lastPathTick) >= 24L
                 || job.lastPathGoal == null || job.lastPathGoal.distSqr(standGoal) > 9.0) {
-            job.navPath = HumanPathfinder.computePath(level, bot.blockPosition(), standGoal, 200);
+            job.navPath = HumanPathfinder.findPath(level, bot.blockPosition(), standGoal, 200);
             job.navIndex = 0;
             job.lastPathTick = tickCounter;
             job.lastPathGoal = standGoal;
