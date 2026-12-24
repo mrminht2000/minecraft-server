@@ -865,15 +865,6 @@ class WorldDirector:
                 log.info("Roaming NPC %s executed tactical disengage against cheese/cage from %s.", bot_name, target_p)
             return
 
-        if ev.kind == "npc_bell_disengage":
-            bot_name = ev.text.strip()
-            target_p = ev.player.strip()
-            active = self._find_active_roaming_by_bot(bot_name)
-            if active:
-                active.stance = "patrol"
-                log.info("Roaming NPC %s disengaged inside Sanctuary Bell zone from %s.", bot_name, target_p)
-            return
-
         if ev.kind == "npc_killed":
             raw_parts = ev.text.split("|")
             bot_name = raw_parts[0]

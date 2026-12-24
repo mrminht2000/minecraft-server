@@ -1976,7 +1976,6 @@ public final class HumanAiManager {
                         }
                     }
                     HumanAiState.Stance oldStance = botState.stance;
-                    botState.lastPlayerHitBotTick = serverTick;
                     if (!botState.isCompanion) {
                         botState.targetUuid = attributedPlayer.getUUID();
                         botState.targetName = attributedPlayer.getScoreboardName();

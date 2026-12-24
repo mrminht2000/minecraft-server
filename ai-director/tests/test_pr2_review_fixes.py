@@ -254,33 +254,6 @@ class TestPr2MustFixRegressions(unittest.IsolatedAsyncioTestCase):
 
 
 class TestPr2ShouldFixRegressions(unittest.IsolatedAsyncioTestCase):
-    async def test_11_bell_disengage_event_switches_active_roaming_to_patrol(self) -> None:
-        from src.log_watcher import LogEvent, MinecraftLogWatcher
-
-        events: list[LogEvent] = []
-
-        async def on_ev(ev: LogEvent) -> None:
-            events.append(ev)
-
-        watcher = MinecraftLogWatcher(pathlib.Path("/tmp/none.log"), on_ev)
-        await watcher._handle_line("[12:00:00] [Server thread/INFO]: [MC1-HUMAN-AI] BELL_DISENGAGE Riven FROM P01")
-        self.assertEqual(len(events), 1)
-        self.assertEqual(events[0].kind, "npc_bell_disengage")
-
-        with tempfile.TemporaryDirectory() as td:
-            director, mem, _, _ = await make_director(pathlib.Path(td))
-            try:
-                cfg = director.roaming_cfgs["riven"]
-                director.active_roaming["riven"] = ActiveRoamingNpc(
-                    npc_id="riven", display_name=cfg["display_name"], tag="mc1_roam_riven", mc_name="Riven",
-                    is_fake_player=True, is_bandit=True, tier=2, dimension="minecraft:overworld",
-                    stance="hostile", x=0.0, y=70.0, z=0.0, spawned_at=0.0, last_interaction=0.0,
-                )
-                await director.handle_log_event(events[0])
-                self.assertEqual(director.active_roaming["riven"].stance, "patrol")
-            finally:
-                await mem.close()
-
     def test_14_bram_estimate_error_speech_distinguishes_causes(self) -> None:
         from src.world_director import WorldDirector
 

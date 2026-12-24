@@ -803,32 +803,10 @@ public final class HumanAiController {
             pack.setStrafing(0.0f);
             pack.setSprinting(false);
             state.duelMode = false;
-            state.targetBellSafeTicks = 0;
             state.targetUuid = null;
             state.targetName = null;
             state.stance = HumanAiState.Stance.WARNING;
             return;
-        }
-
-        // Sanctuary Bell disengagement: if a real player retreats into a 24m Bell sanctuary and deals no damage for 10s, stop chasing!
-        if (!state.duelMode && !manager.isFakeOrManagedPlayer(target)
-                && manager.isNearSanctuaryBell(bot.level(), target.blockPosition(), 24)
-                && (serverTick - state.lastPlayerHitBotTick) >= 200L) {
-            state.targetBellSafeTicks++;
-            if (state.targetBellSafeTicks >= 200) {
-                stopActiveCombatItems(bot, pack, state);
-                pack.setForward(0.0f);
-                pack.setStrafing(0.0f);
-                pack.setSprinting(false);
-                state.targetUuid = null;
-                state.targetName = null;
-                state.targetBellSafeTicks = 0;
-                state.stance = HumanAiState.Stance.PATROL;
-                HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] BELL_DISENGAGE {} FROM {}", state.botName, target.getScoreboardName());
-                return;
-            }
-        } else {
-            state.targetBellSafeTicks = 0;
         }
 
         state.telemetry.markStart(serverTick);

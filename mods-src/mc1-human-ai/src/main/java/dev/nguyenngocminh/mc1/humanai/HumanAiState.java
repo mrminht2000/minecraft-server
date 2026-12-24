@@ -113,8 +113,6 @@ public final class HumanAiState {
     public int trapBreakCooldownTicks;
     public long lastVehicleEscapeTick = -200L;
     public long lastBotHitTick = 0L;
-    public long lastPlayerHitBotTick = -1000L;
-    public int targetBellSafeTicks = 0;
     public float unretaliatedDmgAccum;
     public int emoteTicks;
     public String activeEmote = "";

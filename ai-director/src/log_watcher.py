@@ -147,11 +147,6 @@ class MinecraftLogWatcher:
                 bot_name, target = m_dis.group(1), m_dis.group(2)
                 await self.on_event(LogEvent("npc_disengage", target, bot_name))
                 return
-            m_bdis = re.match(r"^BELL_DISENGAGE\s+([A-Za-z0-9_]+)\s+FROM\s+([A-Za-z0-9_]+)$", payload)
-            if m_bdis:
-                bot_name, target = m_bdis.group(1), m_bdis.group(2)
-                await self.on_event(LogEvent("npc_bell_disengage", target, bot_name))
-                return
             m_sw = re.match(r"^GOD_SECOND_WIND\s+([A-Za-z0-9_]+)$", payload)
             if m_sw:
                 await self.on_event(LogEvent("god_second_wind", m_sw.group(1), ""))
