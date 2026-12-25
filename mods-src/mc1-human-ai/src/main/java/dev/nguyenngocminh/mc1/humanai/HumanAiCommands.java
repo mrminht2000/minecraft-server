@@ -859,7 +859,71 @@ public final class HumanAiCommands {
                         .then(buildTomasCommand(manager))
                         .then(buildOdetteCommand(manager))
                         .then(buildDorinCommand(manager))
+                        .then(buildKestrelCommand(manager))
         );
+    }
+
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> buildKestrelCommand(HumanAiManager manager) {
+        KestrelScoutManager km = manager.getKestrelManager();
+        return Commands.literal("kestrel")
+                .then(Commands.literal("flag")
+                        .then(Commands.argument("enabled", BooleanArgument.bool())
+                                .executes(ctx -> {
+                                    String res = km.setFlag(BooleanArgument.getBool(ctx, "enabled"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return 1;
+                                })))
+                .then(Commands.literal("setaffinity")
+                        .then(Commands.argument("player", StringArgument.word())
+                                .then(Commands.argument("value", IntegerArgument.integer(0, 500))
+                                        .executes(ctx -> {
+                                            String res = km.setAffinity(
+                                                    StringArgument.getString(ctx, "player"),
+                                                    IntegerArgument.getInteger(ctx, "value")
+                                            );
+                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                            return 1;
+                                        }))))
+                .then(Commands.literal("dispatch")
+                        .then(Commands.argument("player", StringArgument.word())
+                                .then(Commands.argument("service", StringArgument.word())
+                                        .then(Commands.argument("target", StringArgument.string())
+                                                .then(Commands.argument("hasAdv", BooleanArgument.bool())
+                                                        .then(Commands.argument("hasElytra", BooleanArgument.bool())
+                                                                .then(Commands.argument("paid", IntegerArgument.integer(0, 100))
+                                                                        .executes(ctx -> {
+                                                                            String res = km.dispatchTrip(
+                                                                                    ctx.getSource().getServer(),
+                                                                                    StringArgument.getString(ctx, "player"),
+                                                                                    StringArgument.getString(ctx, "service"),
+                                                                                    StringArgument.getString(ctx, "target"),
+                                                                                    BooleanArgument.getBool(ctx, "hasAdv"),
+                                                                                    BooleanArgument.getBool(ctx, "hasElytra"),
+                                                                                    IntegerArgument.getInteger(ctx, "paid")
+                                                                            );
+                                                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                                            return res.startsWith("ERR") ? 0 : 1;
+                                                                        }))))))))
+                .then(Commands.literal("status")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .executes(ctx -> {
+                                    String res = km.statusLine(StringArgument.getString(ctx, "id"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return res.startsWith("ERR") ? 0 : 1;
+                                })))
+                .then(Commands.literal("complete")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .executes(ctx -> {
+                                    String res = km.forceCompleteTrip(ctx.getSource().getServer(), StringArgument.getString(ctx, "id"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return res.startsWith("ERR") ? 0 : 1;
+                                })))
+                .then(Commands.literal("list")
+                        .executes(ctx -> {
+                            String res = km.listTrips();
+                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                            return 1;
+                        }));
     }
 
     private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> buildDorinCommand(HumanAiManager manager) {

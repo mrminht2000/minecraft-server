@@ -251,6 +251,7 @@ public final class HumanAiManager {
     private final TomasFarmManager tomasManager = new TomasFarmManager();
     private final OdetteBrokerManager odetteManager = new OdetteBrokerManager();
     private final DorinMinerManager dorinManager = new DorinMinerManager();
+    private final KestrelScoutManager kestrelManager = new KestrelScoutManager();
     private final NpcNavigator navigator = new NpcNavigator();
 
     public NpcNavigator getNavigator() {
@@ -277,6 +278,10 @@ public final class HumanAiManager {
         return dorinManager;
     }
 
+    public KestrelScoutManager getKestrelManager() {
+        return kestrelManager;
+    }
+
     public HumanAiManager() {
         builderManager.setManager(this);
         workerManager.setManager(this);
@@ -284,6 +289,7 @@ public final class HumanAiManager {
         tomasManager.setManager(this);
         odetteManager.setManager(this);
         dorinManager.setManager(this);
+        kestrelManager.setManager(this);
     }
 
     public boolean isWaterGuardActive(String botName) {
@@ -461,7 +467,8 @@ public final class HumanAiManager {
         boolean builderOk = builderManager.persistAfterSave(server, outcome, flush, force);
         boolean workerOk = workerManager.persistAfterSave(server, outcome, flush, force);
         boolean odetteOk = odetteManager.saveProfiles(server);
-        if (builderOk && workerOk && odetteOk && !outcome.hasSkippedGuardedLevel()) {
+        boolean kestrelOk = kestrelManager.saveTrips(server);
+        if (builderOk && workerOk && odetteOk && kestrelOk && !outcome.hasSkippedGuardedLevel()) {
             SaveGuard.releaseLevels(server, outcome.savedLevels());
         }
     }
@@ -473,6 +480,7 @@ public final class HumanAiManager {
         }
         tomasManager.reconcileForcedChunks(server);
         odetteManager.loadProfiles(server);
+        kestrelManager.loadTrips(server);
     }
 
     public void onServerStopping(MinecraftServer server) {
@@ -2003,6 +2011,7 @@ public final class HumanAiManager {
         tomasManager.tick(server, serverTick);
         odetteManager.tick(server, serverTick);
         dorinManager.tick(server, serverTick);
+        kestrelManager.tick(server, serverTick);
         tickBubbles(server);
         tickTempBlocks();
         campManager.tick();
