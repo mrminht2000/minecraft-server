@@ -1,0 +1,107 @@
+"""Shared bilingual EN/VI worker chat intents, confirmation gate, proactive banter, and return summary (H0.5)."""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import Any
+
+from .memory_store import normalize_fts_text as _strip_vi
+
+
+@dataclass(frozen=True)
+class WorkerChatContext:
+    display_name: str
+    worker_type: str
+    units_done: int
+    wages_paid: int
+    balance_remaining: int
+    last_stop_reason: str = ""
+    queue_pos: int = 0
+    eta_min: int = 0
+
+
+_INTENT_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("stop", ("quit", "dismiss", "stop working", "leave", "fire you", "nghi viec", "thoi viec", "cho nghi", "tra do")),
+    ("pause", ("pause", "hold on", "wait here", "tam dung", "dung lai", "nghi mot chut")),
+    ("resume", ("resume", "continue", "keep going", "lam tiep", "tiep tuc")),
+    ("expand_zone", ("expand", "bigger area", "widen zone", "mo rong", "noi rong", "them vung")),
+    ("change_task", ("switch to", "change task", "do instead", "doi viec", "chuyen sang", "lam viec khac")),
+    ("ask_price", ("how much", "cost", "price", "rate", "wage", "fee", "gia bao nhieu", "bao nhieu", "ton bao nhieu", "phi")),
+    ("queue_status", ("queue", "wait", "turn", "hang cho", "bao lau", "thu may")),
+    ("status", ("status", "progress", "balance", "done", "tien do", "con bao nhieu", "so du", "lam duoc")),
+)
+
+_CONFIRM_REQUIRED_INTENTS: frozenset[str] = frozenset({"expand_zone", "change_task", "stop"})
+
+
+def _clean(text: str) -> str:
+    plain = _strip_vi(text or "")
+    plain = re.sub(r"[^a-z0-9\s]", " ", plain)
+    return re.sub(r"\s+", " ", plain).strip()
+
+
+def detect_worker_chat_intent(message: str) -> str:
+    plain = _clean(message)
+    if not plain:
+        return "chat"
+    for intent, phrases in _INTENT_RULES:
+        for ph in phrases:
+            if re.search(rf"(?<![a-z0-9]){re.escape(ph)}(?![a-z0-9])", plain):
+                return intent
+    return "chat"
+
+
+def needs_worker_confirmation(intent: str) -> bool:
+    return intent in _CONFIRM_REQUIRED_INTENTS
+
+
+def build_worker_llm_context(ctx: WorkerChatContext) -> str:
+    parts = [
+        f"Worker: {ctx.display_name} ({ctx.worker_type})",
+        f"Units completed: {ctx.units_done}",
+        f"Wages paid: {ctx.wages_paid} Emeralds",
+        f"Balance remaining: {ctx.balance_remaining} Emeralds",
+    ]
+    if ctx.last_stop_reason:
+        parts.append(f"Last stop reason: {ctx.last_stop_reason}")
+    if ctx.queue_pos > 0:
+        parts.append(f"Queue position: {ctx.queue_pos} (~{ctx.eta_min}m ETA)")
+    return "\n".join(parts)
+
+
+def build_worker_return_summary(ctx: WorkerChatContext, lang: str = "en") -> str:
+    if lang == "vi":
+        return (
+            f"Mừng bạn quay lại — lúc vắng mặt ta đã xử lý {ctx.units_done} đơn vị "
+            f"(trừ {ctx.wages_paid} Emerald, còn {ctx.balance_remaining} Emerald)."
+        )
+    return (
+        f"Welcome back — while you were away I completed {ctx.units_done} units "
+        f"({ctx.wages_paid} Emeralds paid, {ctx.balance_remaining} remaining)."
+    )
+
+
+class WorkerProactiveLimiter:
+    """Limits grounded template proactive lines to <= 1 / 5m / NPC, within 16m, out of combat."""
+
+    def __init__(self, cooldown_sec: float = 300.0, max_dist: float = 16.0) -> None:
+        self.cooldown_sec = cooldown_sec
+        self.max_dist = max_dist
+        self._last_sent: dict[tuple[str, str], float] = {}
+
+    def can_speak(self, worker_id: str, player: str, *, dist: float, in_combat: bool, now: float) -> bool:
+        if in_combat or dist > self.max_dist:
+            return False
+        key = (worker_id.lower(), player.lower())
+        last = self._last_sent.get(key, -1e12)
+        if (now - last) < self.cooldown_sec:
+            return False
+        self._last_sent[key] = now
+        return True
+
+    def format_template(self, char_cfg: dict[str, Any], units: int, lang: str = "en") -> str:
+        pool = char_cfg.get("proactive_vi" if lang == "vi" else "proactive_en") or []
+        if not pool:
+            return ""
+        return str(pool[0]).format(units=max(0, int(units)))

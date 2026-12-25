@@ -66,6 +66,12 @@ from .quest_ledger import (
     is_abandon_confirm,
     is_abandon_deny,
 )
+from .worker_chat import (
+    WorkerChatContext,
+    WorkerProactiveLimiter,
+    build_worker_return_summary,
+)
+from .worker_config import WorkerConfigCatalog
 
 REDEMPTION_QUEST_POOLS: dict[str, list[tuple[str, str, int, int, str]]] = {
     "barnaby": [
@@ -342,11 +348,15 @@ class WorldDirector:
             if entry.get("skin_source")
         }
 
-        # Track all Carpet Fake Player names (God + Roaming + Custom-Skinned Merchants)
+        self.worker_catalog = WorkerConfigCatalog(self.settings.personas_dir / "workers.yaml")
+        self.worker_proactive = WorkerProactiveLimiter()
+
+        # Track all Carpet Fake Player names (God + Roaming + Custom-Skinned Merchants + Workers)
         self._managed_bot_names: set[str] = (
             {self.god_cfg["mc_name"].lower()}
             | {str(cfg.get("mc_name", nid)).lower() for nid, cfg in self.roaming_cfgs.items()}
             | {str(cfg.get("mc_name", nid)).lower() for nid, cfg in self.role_cfgs.items()}
+            | {str(ch.get("mc_name", cid)).lower() for cid, ch in self.worker_catalog.characters.items()}
         )
 
         # Runtime state
@@ -383,6 +393,10 @@ class WorldDirector:
         self.npc_last_spawned_at: dict[str, float] = {}
         self._last_spawn_was_nemesis: bool = False
         self.active_builders: dict[str, dict[str, Any]] = {}  # owner_lower -> {tier, mc_name, expires_at}
+        self._active_workers: dict[str, dict[str, Any]] = {}  # worker_id_lower -> {mc_name, owner, worker_type, spawned_at}
+        self._worker_wake_queue: list[tuple[str, str, str]] = []
+        self._last_worker_spawn_at: float = -1e9
+        self._worker_pending_summaries: dict[str, list[WorkerChatContext]] = {}
         self.post_death_grace_until: dict[str, float] = {}  # player_lower -> unix_ts (15m PvP spawn grace)
         self.afk_death_locks: dict[str, tuple[float, float, float]] = {}  # player_lower -> (x,y,z) frozen until active & moved > 10m
         self.chat_rate_limit: dict[str, float] = {}
@@ -985,6 +999,7 @@ class WorldDirector:
         """Sync offline whitelist/ops, RPG nameplate teams & soft-adopt live NPCs on zero-downtime AI reload!"""
         await self.sync_offline_whitelist_and_ops()
         await self._setup_npc_visual_teams()
+        await self._sync_worker_config_to_java()
         try:
             # Check who is currently online in MC: if real players + live NPCs exist,
             # soft-adopt active NPCs instead of killing them in front of players during AI rolling updates!
@@ -1509,6 +1524,50 @@ class WorldDirector:
                 }
             return
 
+        if ev.kind == "worker_wake":
+            parts = ev.text.split("|", 1)
+            worker_id = parts[0].strip()
+            worker_type = parts[1].strip() if len(parts) > 1 else worker_id
+            if worker_id:
+                self._queue_worker_wake(worker_id, ev.player, worker_type)
+            return
+
+        if ev.kind == "worker_low_pay":
+            parts = ev.text.split("|", 1)
+            worker_id = parts[0].strip()
+            remaining = parts[1].strip() if len(parts) > 1 else "0"
+            if ev.player in self.online_players:
+                ch = self.worker_catalog.characters.get(worker_id.lower())
+                wname = str(ch.get("mc_name", worker_id.capitalize())) if ch else worker_id.capitalize()
+                msg = (
+                    f"{wname}: rương lương sắp hết (còn ~{remaining} Emerald)."
+                    if self.settings.message_lang == "vi"
+                    else f"{wname}: pay chest running low (~{remaining} Emeralds left)."
+                )
+                await self.rcon.system_notice(ev.player, msg, "gold")
+            return
+
+        if ev.kind == "worker_idle_logout":
+            parts = ev.text.split("|", 1)
+            worker_id = parts[0].strip().lower()
+            info = self._active_workers.pop(worker_id, None)
+            ch = self.worker_catalog.characters.get(worker_id)
+            mc_name = str(info["mc_name"]) if info else (str(ch.get("mc_name", worker_id.capitalize())) if ch else worker_id.capitalize())
+            try:
+                await self.rcon.command(f"humanai worker unregister {mc_name}")
+            except Exception:  # noqa: BLE001
+                pass
+            await self.rcon.command(f"player {mc_name} kill")
+            return
+
+        if ev.kind == "worker_expired":
+            log.info("Worker contract expired: %s", ev.text)
+            return
+
+        if ev.kind == "nav_rescue":
+            log.info("Navigator rescue triggered for %s (%s)", ev.player, ev.text)
+            return
+
         if ev.kind == "npc_disengage_neutral":
             parts = ev.text.split("|", 1)
             bot_name = parts[0].strip()
@@ -1742,6 +1801,7 @@ class WorldDirector:
             await self._sync_player_traitor_tag(ev.player, force=True)
             asyncio.create_task(self._send_welcome_guide_delayed(ev.player))
             asyncio.create_task(self._refresh_active_npc_skins_delayed())
+            await self._deliver_worker_join_notices(ev.player)
             return
 
         if ev.kind == "leave":
@@ -5870,6 +5930,79 @@ class WorldDirector:
         }
         await self.memory.set_kv("active_companions", data)
 
+    async def _sync_worker_config_to_java(self) -> None:
+        """Push AI_WORKER_* settings and validated workers.yaml prices to Java (tolerant of old jars)."""
+        cfg_cmd = (
+            f"humanai worker config {self.settings.worker_mode} "
+            f"{self.settings.worker_rotate_minutes} "
+            f"{self.settings.worker_max_per_type} "
+            f"{self.settings.worker_max_online} "
+            f"{self.settings.worker_extra_price_percent} "
+            f"{self.settings.worker_extra_max_mspt:.1f}"
+        )
+        price_cmd = f"humanai worker syncprices {self.worker_catalog.to_java_sync_json()}"
+        for cmd in (cfg_cmd, price_cmd):
+            try:
+                resp = await self.rcon.command(cmd)
+                if "Unknown or incomplete command" in resp or "Incorrect argument" in resp:
+                    log.debug("Old JAR skipped worker sync cmd: %s", cmd)
+            except Exception as exc:  # noqa: BLE001
+                log.debug("Worker sync skipped (%s): %s", cmd, exc)
+
+    def _queue_worker_wake(self, worker_id: str, owner: str, worker_type: str) -> None:
+        key = (worker_id.strip().lower(), owner.strip().lower())
+        if not key[0]:
+            return
+        if any((w.lower(), o.lower()) == key for w, o, _ in self._worker_wake_queue):
+            return
+        self._worker_wake_queue.append((worker_id.strip(), owner.strip(), worker_type.strip()))
+
+    async def _tick_workers(self, now: float) -> None:
+        """Drain queued worker wake requests even with 0 real players online, spaced >= 10s apart."""
+        if not self._worker_wake_queue:
+            return
+        if (now - self._last_worker_spawn_at) < 10.0:
+            return
+        worker_id, owner, worker_type = self._worker_wake_queue.pop(0)
+        wid = worker_id.lower()
+        ch = self.worker_catalog.characters.get(wid)
+        mc_name = str(ch.get("mc_name", worker_id.capitalize())) if ch else worker_id.capitalize()
+        skin_source = str(ch.get("skin_source", "")) if ch else ""
+        await self._preseed_skinrestorer_file(mc_name, skin_source, npc_id=wid)
+        pos = self.player_positions.get(owner)
+        if pos:
+            x, y, z, dim = pos
+        else:
+            x, y, z, dim = 0.0, 64.0, 0.0, "minecraft:overworld"
+        await self.rcon.command(
+            f"player {mc_name} spawn at {x:.1f} {y:.1f} {z:.1f} facing 0 0 in {dim} in survival"
+        )
+        try:
+            await self.rcon.command(f"humanai worker register {mc_name}")
+        except Exception as exc:  # noqa: BLE001
+            log.debug("worker register skipped for %s: %s", mc_name, exc)
+        self._active_workers[wid] = {
+            "mc_name": mc_name,
+            "owner": owner,
+            "worker_type": worker_type,
+            "spawned_at": now,
+        }
+        self._last_worker_spawn_at = now
+        if self._get_pinned_skin(mc_name, skin_source, npc_id=wid):
+            asyncio.create_task(self._apply_fake_player_skin(mc_name, skin_source, npc_id=wid))
+
+    async def _deliver_worker_join_notices(self, player: str) -> None:
+        pkey = player.lower()
+        lang = self.settings.message_lang
+        pending = self._worker_pending_summaries.pop(pkey, [])
+        for ctx in pending:
+            await self.rcon.system_notice(player, build_worker_return_summary(ctx, lang), "aqua")
+        for cid in list(self.worker_catalog._pending_price_notices.keys()):
+            if cid.lower().endswith(f":{pkey}"):
+                notice = self.worker_catalog.pop_price_notice_if_ready(cid, is_online=True, lang=lang)
+                if notice:
+                    await self.rcon.system_notice(player, notice, "gold")
+
     async def _tick_builder_contracts(self, now: float) -> None:
         """Enforce Bram contract expiration; extend +300s if actively WORKING (not PAUSED)."""
         if not self.active_builders:
@@ -6514,6 +6647,8 @@ class WorldDirector:
                 }
                 uuids = {self._offline_uuid_str(mc_name)}
             else:
+                if not skin_source or skin_source.upper().startswith("TBD_"):
+                    return
                 entry = await self._fetch_mojang_skin_entry(skin_source)
                 if not entry:
                     return
@@ -6575,6 +6710,13 @@ class WorldDirector:
             if self.active_builders:
                 bram_skin = str(self.roaming_cfgs.get("bram", {}).get("skin_source", "lumberjack"))
                 await self._apply_fake_player_skin("Bram", bram_skin, npc_id="bram")
+            for wid, winfo in list(self._active_workers.items()):
+                ch = self.worker_catalog.characters.get(wid)
+                wskin = str(ch.get("skin_source", "")) if ch else ""
+                if self._get_pinned_skin(winfo["mc_name"], wskin, npc_id=wid) or (
+                    wskin and not wskin.upper().startswith("TBD_")
+                ):
+                    await self._apply_fake_player_skin(winfo["mc_name"], wskin, npc_id=wid)
         except Exception as exc:  # noqa: BLE001
             log.debug("_refresh_active_npc_skins_delayed note: %s", exc)
 
@@ -6656,6 +6798,7 @@ class WorldDirector:
                     self.guards_despawn_at = 0.0
 
                 self._maybe_emit_metrics(now)
+                await self._tick_workers(now)
 
                 if not self.online_players:
                     self.first_player_seen_at = 0.0

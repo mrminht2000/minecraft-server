@@ -166,13 +166,41 @@ class Settings:
     combat_barks: bool = _env_bool("MC1_COMBAT_BARKS", True)
     combat_bark_llm: bool = _env_bool("MC1_COMBAT_BARK_LLM", True)
     combat_bark_seconds: int = max(10, min(120, _env_int("MC1_COMBAT_BARK_SECONDS", 20)))
+    # H0.6 Worker fleet configuration & milestone feature flags (ALL default OFF!)
+    worker_mode: str = "multiple" if os.environ.get("AI_WORKER_MODE", "rotate").strip().lower() == "multiple" else "rotate"
+    worker_rotate_minutes: int = max(5, min(240, _env_int("AI_WORKER_ROTATE_MINUTES", 30)))
+    worker_max_per_type: int = max(1, _env_int("AI_WORKER_MAX_PER_TYPE", 2))
+    worker_max_online: int = max(1, _env_int("AI_WORKER_MAX_ONLINE", 6))
+    worker_extra_price_percent: int = max(0, min(500, _env_int("AI_WORKER_EXTRA_PRICE_PERCENT", 50)))
+    worker_extra_max_mspt: float = max(10.0, min(50.0, _env_float("AI_WORKER_EXTRA_MAX_MSPT", 35.0)))
+    worker_mira: bool = _env_bool("AI_WORKER_MIRA", False)
+    worker_tomas: bool = _env_bool("AI_WORKER_TOMAS", False)
+    worker_odette: bool = _env_bool("AI_WORKER_ODETTE", False)
+    worker_dorin: bool = _env_bool("AI_WORKER_DORIN", False)
+    worker_kestrel: bool = _env_bool("AI_WORKER_KESTREL", False)
+    companion_v2: bool = _env_bool("AI_COMPANION_V2", False)
+    bram_contract_v2: bool = _env_bool("BRAM_CONTRACT_V2", False)
 
 
 def load_settings() -> Settings:
     raw_lang = os.environ.get("MC1_MESSAGE_LANG", "en").strip().lower()
+    raw_wmode = os.environ.get("AI_WORKER_MODE", "rotate").strip().lower()
     return Settings(
         message_lang="vi" if raw_lang == "vi" else "en",
         combat_barks=_env_bool("MC1_COMBAT_BARKS", True),
         combat_bark_llm=_env_bool("MC1_COMBAT_BARK_LLM", True),
         combat_bark_seconds=max(10, min(120, _env_int("MC1_COMBAT_BARK_SECONDS", 20))),
+        worker_mode="multiple" if raw_wmode == "multiple" else "rotate",
+        worker_rotate_minutes=max(5, min(240, _env_int("AI_WORKER_ROTATE_MINUTES", 30))),
+        worker_max_per_type=max(1, _env_int("AI_WORKER_MAX_PER_TYPE", 2)),
+        worker_max_online=max(1, _env_int("AI_WORKER_MAX_ONLINE", 6)),
+        worker_extra_price_percent=max(0, min(500, _env_int("AI_WORKER_EXTRA_PRICE_PERCENT", 50))),
+        worker_extra_max_mspt=max(10.0, min(50.0, _env_float("AI_WORKER_EXTRA_MAX_MSPT", 35.0))),
+        worker_mira=_env_bool("AI_WORKER_MIRA", False),
+        worker_tomas=_env_bool("AI_WORKER_TOMAS", False),
+        worker_odette=_env_bool("AI_WORKER_ODETTE", False),
+        worker_dorin=_env_bool("AI_WORKER_DORIN", False),
+        worker_kestrel=_env_bool("AI_WORKER_KESTREL", False),
+        companion_v2=_env_bool("AI_COMPANION_V2", False),
+        bram_contract_v2=_env_bool("BRAM_CONTRACT_V2", False),
     )

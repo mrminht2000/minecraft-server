@@ -41,6 +41,21 @@ MC1_COMBAT_BARKS=true
 MC1_COMBAT_BARK_LLM=true
 MC1_COMBAT_BARK_SECONDS=20
 
+# --- Worker System (H0 — tất cả cờ thợ mới mặc định tắt) ---
+AI_WORKER_MODE=rotate
+AI_WORKER_ROTATE_MINUTES=30
+AI_WORKER_MAX_PER_TYPE=2
+AI_WORKER_MAX_ONLINE=6
+AI_WORKER_EXTRA_PRICE_PERCENT=50
+AI_WORKER_EXTRA_MAX_MSPT=35
+AI_WORKER_MIRA=false
+AI_WORKER_TOMAS=false
+AI_WORKER_ODETTE=false
+AI_WORKER_DORIN=false
+AI_WORKER_KESTREL=false
+AI_COMPANION_V2=false
+BRAM_CONTRACT_V2=false
+
 # --- LLM Routing (Tùy chọn — bỏ trống vẫn chạy 100% Offline Brain) ---
 # 1. Primary fast local gateway (khuyến nghị alias no-think + shared prefix cache)
 MLLM_BASE_URL=http://mllm-gateway:8090/v1
