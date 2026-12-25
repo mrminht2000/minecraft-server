@@ -5998,7 +5998,7 @@ class WorldDirector:
         for ctx in pending:
             await self.rcon.system_notice(player, build_worker_return_summary(ctx, lang), "aqua")
         for cid in list(self.worker_catalog._pending_price_notices.keys()):
-            if cid.lower().endswith(f":{pkey}"):
+            if cid.lower().endswith((f"-{pkey}", f":{pkey}")):
                 notice = self.worker_catalog.pop_price_notice_if_ready(cid, is_online=True, lang=lang)
                 if notice:
                     await self.rcon.system_notice(player, notice, "gold")

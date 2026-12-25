@@ -27,6 +27,11 @@ public final class H0WorkerPolicyTest {
     }
 
     public static void main(String[] args) {
+        // 0. Contract ID must be Brigadier StringArgumentType.word()-safe (no colons!)
+        checkEq("contract_id_word_safe", "mira-alice", H0WorkerPolicy.contractId("Mira", "Alice"));
+        check("contract_id_no_colon", !H0WorkerPolicy.contractId("Mira", "Alice").contains(":"));
+        check("contract_id_word_chars", H0WorkerPolicy.contractId("Tomas", "Player_01").matches("[a-z0-9_-]+"));
+
         // 1. Wage & Emerald Block deduction (exact conservation)
         H0WorkerPolicy.PayState ps = new H0WorkerPolicy.PayState(0, 0, 0);
         H0WorkerPolicy.ChestInv chest = new H0WorkerPolicy.ChestInv(3, 1); // 3E + 1 Block (= 12E total)

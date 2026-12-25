@@ -21,6 +21,13 @@ public final class H0WorkerPolicy {
     public static final long MSPT_BRAKE_HOLD_MS = 30_000L;
     public static final double MSPT_BRAKE_RESUME = 40.0;
 
+    public static String contractId(String workerType, String ownerName) {
+        String typeKey = workerType == null ? "" : workerType.trim().toLowerCase(Locale.ROOT);
+        String ownerKey = ownerName == null ? "" : ownerName.trim().toLowerCase(Locale.ROOT);
+        // Use '-' (not ':') so contract IDs pass Brigadier StringArgumentType.word() unquoted.
+        return typeKey + "-" + ownerKey;
+    }
+
     public static final class ChestInv {
         public int looseEmeralds;
         public int emeraldBlocks;

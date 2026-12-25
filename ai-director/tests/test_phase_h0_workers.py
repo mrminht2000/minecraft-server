@@ -148,12 +148,12 @@ class TestH0WorkersYamlCatalog(unittest.TestCase):
             self.assertIn("40", cat.format_quote("mira", "en"))
             self.assertIn('"stacks_per_emerald":40', cat.to_java_sync_json().replace(" ", ""))
             # Pending notice only marks online owners as notified; offline waits for rejoin
-            cat.record_price_update_for_contract("mira:alice", "mira", 40)
-            self.assertEqual(cat.pop_price_notice_if_ready("mira:alice", is_online=False, lang="en"), None)
-            notice = cat.pop_price_notice_if_ready("mira:alice", is_online=True, lang="en")
+            cat.record_price_update_for_contract("mira-alice", "mira", 40)
+            self.assertEqual(cat.pop_price_notice_if_ready("mira-alice", is_online=False, lang="en"), None)
+            notice = cat.pop_price_notice_if_ready("mira-alice", is_online=True, lang="en")
             self.assertIsNotNone(notice)
             self.assertIn("40", notice or "")
-            self.assertIsNone(cat.pop_price_notice_if_ready("mira:alice", is_online=True, lang="en"))
+            self.assertIsNone(cat.pop_price_notice_if_ready("mira-alice", is_online=True, lang="en"))
 
 
 class TestH0WorkerChatAndLogEvents(unittest.TestCase):

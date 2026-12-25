@@ -217,7 +217,7 @@ public final class WorkerContractManager {
         }
         String typeKey = workerType.toLowerCase(Locale.ROOT);
         String ownerKey = ownerName.toLowerCase(Locale.ROOT);
-        String id = typeKey + ":" + ownerKey;
+        String id = H0WorkerPolicy.contractId(typeKey, ownerKey);
         if (contracts.containsKey(id)) {
             return "ERR exists id=" + id;
         }

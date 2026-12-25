@@ -182,6 +182,7 @@ sequenceDiagram
 - **Luật chung `H0.4` & Mixin (`mc1-human-ai.mixins.json`)**:
   - `setPermanentlyInvulnerable(true)` + `abilities.invulnerable = true` + `MobSetTargetMixin` chặn mọi mob (gồm Creeper) khóa mục tiêu thợ.
   - `PlayerListBroadcastMixin` ẩn thông báo vào/ra chat của thợ đã đăng ký.
-  - Reset `Stats.TIME_SINCE_REST` mỗi `200` tick (`T3`) và hạ `requestedViewDistance = 2` qua `updateOptions(ClientInformation)` (`T4`).
+  - Reset `Stats.TIME_SINCE_REST` mỗi `200` tick (`T3`) và hạ `requestedViewDistance = 2` qua `updateOptions(ClientInformation)` (`T4`, tự xóa cờ khi offline/unregister để áp lại lúc respawn).
   - Chặn rương loot table (`RandomizableContainerBlockEntity`), khối `isProtectedBlock`, vùng ngoài Overworld (trừ `kestrel`), vùng Bell người khác khi `MC1_BUILD_OWNERSHIP=true`, và tạm dừng hợp đồng (giữ nguyên số dư) khi chủ mang tag `mc1_traitor`.
+  - Định dạng ID hợp đồng dùng dấu gạch ngang (`H0WorkerPolicy.contractId`, ví dụ `mira-alice`) để gõ không cần ngoặc kép qua Brigadier `StringArgumentType.word()`; tham số `<dim>` của `setzone`/`setpaychest` cần đặt trong ngoặc kép (ví dụ `"minecraft:overworld"`).
   - Lệnh RCON quản trị: `/humanai worker config|syncprices|register|unregister|create|stop|pause|resume|setzone|setpaychest|placekit|paytick|status|queue|escrow`.
