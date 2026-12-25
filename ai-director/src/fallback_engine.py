@@ -11,7 +11,7 @@ import random
 import re
 import unicodedata
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Callable
 
 from .llm_brain import NpcDecision
 from .memory_store import normalize_fts_text as _strip_vi
@@ -41,6 +41,8 @@ class FallbackContext:
     special_deal_label: str = ""
     live_world: dict[str, Any] | None = None
     syndicate_rep: int = 0
+    low_rep_lines: dict[str, list[str]] | None = None
+    line_picker: Callable[[str, list[str]], str] | None = None
 
 
 def _has_any(text: str, keywords: tuple[str, ...]) -> bool:
@@ -1133,8 +1135,56 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
 
     # Reputation lockout for known Guild traitors (always checks Valoria Guild rep, never Syndicate!)
     if is_guild_traitor(ctx.reputation):
+        # Quest turn-in / offer must still work offline so players can redeem themselves!
+        if _has_any(msg, ("brought", "finished", "completed", "done with quest", "done", "xong nhiệm vụ", "xong rồi", "xong roi", "mang tới rồi", "hoàn thành", "hoan thanh")):
+            return NpcDecision(
+                speech=(f"Để ta kiểm tra đồ ngươi mang tới, {p}." if is_vi else f"Let me inspect what you brought, {p}."),
+                emotion="warning",
+                tool="complete_quest",
+                args={},
+                reputation_delta=0,
+                memory_note="",
+            )
+        if _has_any(msg, ("quest", "task", "errand", "work", "job", "redeem", "nhiệm vụ", "nhiem vu", "việc gì", "viec gi", "chuộc lỗi", "chuoc loi")):
+            if ctx.active_quest_summary:
+                return NpcDecision(
+                    speech=(
+                        f"Ngươi đang giữ việc dở đấy, {p}: {ctx.active_quest_summary[:120]}."
+                        if is_vi
+                        else f"Finish the task you already hold, {p}: {ctx.active_quest_summary[:120]}."
+                    ),
+                    emotion="warning",
+                    tool="complete_quest",
+                    args={},
+                    reputation_delta=0,
+                    memory_note="",
+                )
+            return NpcDecision(
+                speech=(
+                    f"Được thôi, {p} — nhận việc chuộc lỗi này đi, không có Emerald đâu."
+                    if is_vi
+                    else f"Fine, {p} — take this redemption task. Zero Emeralds, only Guild standing."
+                ),
+                emotion="warning",
+                tool="offer_quest",
+                args={},
+                reputation_delta=0,
+                memory_note="",
+            )
+        tier_key = "low_rep_hated" if ctx.reputation <= -50 else "low_rep_scorned"
+        lang_key = f"{tier_key}_{'vi' if is_vi else 'en'}"
+        pool = (ctx.low_rep_lines or {}).get(lang_key) or []
+        if pool:
+            tmpl = ctx.line_picker(lang_key, pool) if ctx.line_picker else random.choice(pool)
+            speech = tmpl.replace("{player}", p)
+        else:
+            speech = (
+                f"Hội đang quay lưng với ngươi, {p} — xin việc chuộc lỗi đi."
+                if is_vi
+                else f"The Guild scorns you, {p} — ask for a redemption task instead."
+            )
         return NpcDecision(
-            speech=f"I refuse to trade with one scorned by the Guild, {p}. Redeem your name with honest work first.",
+            speech=speech,
             emotion="warning",
             tool="none",
             args={},
@@ -1463,7 +1513,7 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
                     reputation_delta=0,
                     memory_note="",
                 )
-            if ctx.reputation >= 15:
+            if ctx.syndicate_rep >= 15:
                 return NpcDecision(
                     speech=f"Heh, sharp eye for rare ash, {p}. Vesper unlocks his forbidden Nether vault — ask in chat for Ghast Tears and Wither Skulls!",
                     emotion="amused",

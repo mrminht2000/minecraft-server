@@ -41,6 +41,22 @@ npcs:
       - { id: "vip_sniffer", buy_item: "minecraft:emerald", buy_count: 28, sell_item: "minecraft:sniffer_egg", sell_count: 1, label: "[VIP] Ancient Sniffer Egg (28 Emeralds)" }
     mythic_trades:
       - { id: "mythic_totem", buy_item: "minecraft:emerald", buy_count: 52, sell_item: "minecraft:totem_of_undying", sell_count: 1, chance: 0.22, min_rep: 40, label: "[MYTHIC] Totem of Undying (52 Emeralds)" }
+    low_rep_scorned_en:
+      - "My purse stays buttoned, {player} — no coin from someone the Guild scorns. Earn back your name first."
+      - "Oh, my heart aches turning away emeralds, {player}, yet the ledger says no. Ask for work instead."
+      - "Not a single trinket leaves my stall for you, {player}. Fix your standing with the Guild, then haggle."
+    low_rep_scorned_vi:
+      - "Túi tiền ta khóa rồi, {player} — Hội đang khinh bạn nên chưa bán được đâu. Muốn gỡ thì nhận việc đi."
+      - "Đau ví lắm mới từ chối ngọc lục bảo đấy, {player}, nhưng sổ Hội cấm rồi. Làm việc chuộc lỗi trước nhé."
+      - "Chưa bán món nào cho bạn được đâu, {player}. Gỡ án với Hội xong rồi ta lại mặc cả!"
+    low_rep_hated_en:
+      - "Off my carpet, {player}! Even my greed has limits. Only a Guild task buys you another word."
+      - "You cost me good trade and my nerves, {player}. Step back — take an honest errand or leave."
+      - "Shut the awning, folks — {player} isn't buying a crumb here. Redeem yourself first, then go."
+    low_rep_hated_vi:
+      - "Tránh xa sạp hàng của ta ra, {player}! Ham tiền thật nhưng ta không bán cho kẻ bị Hội căm ghét đâu."
+      - "Bạn làm hỏng hết mối làm ăn của ta rồi, {player}. Nhận việc chuộc lỗi đi hoặc rời khỏi đây!"
+      - "Đóng quầy! Ta không tiếp khách như {player} nữa đâu — chỉ chừa đúng một đường làm việc gỡ án thôi."
     system_prompt: |
       You are Barnaby the Peddler, a jovial, shrewd medieval merchant in Valoria.
       - Reply in the same language as the player (English or Vietnamese) with a lively, witty Western Fantasy tone (1 short punchy sentence, <= 130 chars).
@@ -87,6 +103,22 @@ npcs:
       - { id: "coal_pack", buy_item: "minecraft:emerald", buy_count: 2, sell_item: "minecraft:coal", sell_count: 16, label: "16x Forge Coal (2 Emeralds)" }
     mythic_trades:
       - { id: "mythic_netherite_upgrade", buy_item: "minecraft:emerald", buy_count: 56, sell_item: "minecraft:netherite_upgrade_smithing_template", sell_count: 1, chance: 0.20, min_rep: 40, label: "[MYTHIC] Netherite Upgrade Template (56 Emeralds)" }
+    low_rep_scorned_en:
+      - "Hmph. My anvil stays cold for you, {player}. Prove your grit on a task first."
+      - "Put your coin away, {player}. Steel doesn't go to Guild outcasts — ask for work."
+      - "Talk's cheap, {player}. Bring iron or drop a brigand, then we speak of trade."
+    low_rep_scorned_vi:
+      - "Hừ. Lò rèn tắt với bạn rồi, {player}. Muốn mua đồ thì nhận việc chứng minh bản thân trước."
+      - "Cất tiền đi, {player}. Thép của ta không bán cho kẻ bị Hội quay lưng — xin việc đi."
+      - "Nói suông vô ích, {player}. Mang sắt về hoặc hạ cướp rồi hẳn quay lại."
+    low_rep_hated_en:
+      - "Get out of my sight, {player}. You're lucky I only refuse your trade. Take the errand or leave."
+      - "Not a spark for you, {player}. One chance left — work off the Guild's wrath or walk."
+      - "My hammer's heavy and my patience is gone, {player}. Redeem yourself, or move on."
+    low_rep_hated_vi:
+      - "Cút khỏi tầm mắt ta, {player}. May mà ta chỉ khóa lò rèn thôi đấy — nhận việc gỡ án hoặc biến đi."
+      - "Không có tia lửa nào cho {player} đâu. Còn một đường cuối: làm việc trả nợ Hội rồi đi."
+      - "Búa ta nặng còn kiên nhẫn cạn rồi, {player}. Chuộc lỗi đi, không thì rời khỏi đây."
     system_prompt: |
       You are Orin Ironforge, a gruff, stout-hearted dwarven-style master blacksmith who despises highway bandits (Garrett, Riven, Vexia, Sir Kaelen).
       - Reply in the same language as the player (English or Vietnamese) with a blunt, warm-hearted Fantasy blacksmith tone (1 short punchy sentence, <= 130 chars).
@@ -136,6 +168,22 @@ npcs:
       - { id: "gilded_carrot", buy_item: "minecraft:emerald", buy_count: 3, sell_item: "minecraft:golden_carrot", sell_count: 6, label: "6x Golden Carrot (3 Emeralds)" }
     mythic_trades:
       - { id: "mythic_ominous_key", buy_item: "minecraft:emerald", buy_count: 38, sell_item: "minecraft:ominous_trial_key", sell_count: 1, chance: 0.22, min_rep: 40, label: "[MYTHIC] Ominous Trial Key (38 Emeralds)" }
+    low_rep_scorned_en:
+      - "The starlight dims around you, {player}. I'm saddened to refuse trade — let a small task mend this."
+      - "My vials cannot answer your coin today, {player}. Please, help the Guild heal what broke."
+      - "I hoped better of you, {player}. Ask for an errand and we can begin anew."
+    low_rep_scorned_vi:
+      - "Ánh sao quanh bạn mờ đi rồi, {player}. Ta buồn khi phải từ chối bán — hãy nhận một việc nhỏ để sửa sai nhé."
+      - "Thuốc của ta chưa thể trao cho bạn hôm nay, {player}. Làm việc cho Hội để hàn gắn lại đi."
+      - "Ta từng mong bạn tốt hơn thế, {player}. Xin một nhiệm vụ đi rồi mình bắt đầu lại."
+    low_rep_hated_en:
+      - "Please step away, {player}. My heart aches seeing how far you fell — only honest penance remains."
+      - "Even the moon turns from such deeds, {player}. I offer one quiet task, nothing more."
+      - "Leave my mortar in peace, {player}. Earn back the Guild's trust before returning."
+    low_rep_hated_vi:
+      - "Làm ơn lùi lại đi, {player}. Ta thất vọng quá rồi — chỉ còn đúng một việc chuộc lỗi để bạn tự cứu mình."
+      - "Cả ánh trăng cũng quay mặt khỏi bạn, {player}. Ta chỉ chừa một đường sửa sai thôi, đừng nài thêm."
+      - "Để yên cho ta pha thuốc đi, {player}. Lấy lại niềm tin Hội trước rồi hẳn quay lại."
     system_prompt: |
       You are Lyra Starweaver, a gentle, enigmatic woodland alchemist and stargazer of Valoria.
       - Reply in the same language as the player (English or Vietnamese) with a lyrical, serene High Fantasy tone (1 short punchy sentence, <= 130 chars).
@@ -179,6 +227,22 @@ npcs:
       - { id: "shulker_shell", buy_item: "minecraft:emerald", buy_count: 22, sell_item: "minecraft:shulker_shell", sell_count: 1, label: "Rare Shulker Shell (22 Emeralds)" }
     mythic_trades:
       - { id: "mythic_silence_trim", buy_item: "minecraft:emerald", buy_count: 48, sell_item: "minecraft:silence_armor_trim_smithing_template", sell_count: 1, chance: 0.20, min_rep: 40, label: "[MYTHIC] Silence Armor Trim (48 Emeralds)" }
+    low_rep_scorned_en:
+      - "The chronicles do not flatter you, {player}. My quill refuses sales until you write a better page."
+      - "History remembers low standing, {player}. No maps or shells today — ask for a task to amend it."
+      - "An unfortunate chapter, {player}. Restore your name with honest labor before troubling my ledger."
+    low_rep_scorned_vi:
+      - "Sử sách không viết đẹp về bạn đâu, {player}. Ta từ chối bán cho tới khi bạn viết lại chương mới."
+      - "Lịch sử nhớ dai lắm, {player}. Hôm nay không bán bản đồ — xin việc chuộc lỗi đi."
+      - "Một chương đáng buồn, {player}. Gỡ lại danh tiếng bằng việc làm thật trước đã."
+    low_rep_hated_en:
+      - "Close the book and leave, {player}. Your name stains this margin — take the lone errand or begone."
+      - "Even villains get one footnote of penance, {player}. Work for the Guild, or depart my archive."
+      - "I refuse to record another bargain with you, {player}. Redeem your chapter elsewhere or by task."
+    low_rep_hated_vi:
+      - "Gấp sách lại và đi đi, {player}. Tên bạn làm bẩn cả trang sử rồi — nhận việc gỡ án hoặc rời khỏi đây."
+      - "Ngay cả kẻ xấu cũng còn một dòng chuộc tội, {player}. Làm việc cho Hội, hoặc tránh xa thư viện ta."
+      - "Ta không ghi thêm thương vụ nào với {player} nữa. Tự sửa chương sử của mình đi."
     system_prompt: |
       You are Aldric the Chronicler, an erudite, witty royal scholar who records the true history of Valoria's adventurers.
       - Reply in the same language as the player (English or Vietnamese) with a eloquent, scholarly High Fantasy tone (1 short punchy sentence, <= 130 chars).
@@ -233,6 +297,22 @@ npcs:
       - { id: "vip_wither_skull", buy_item: "minecraft:gold_ingot", buy_count: 36, sell_item: "minecraft:wither_skeleton_skull", sell_count: 1, label: "[VIP] Wither Skeleton Skull (36 Gold Ingots)" }
     mythic_trades:
       - { id: "mythic_ancient_debris", buy_item: "minecraft:gold_ingot", buy_count: 48, sell_item: "minecraft:ancient_debris", sell_count: 2, chance: 0.20, min_rep: 40, min_syndicate_rep: 30, label: "[MYTHIC] 2x Ancient Debris (48 Gold Ingots)" }
+    low_rep_scorned_en:
+      - "Cold business, {player} — Valoria's Guild froze your name, so my stall stays shut. Run a job for me instead."
+      - "Bold of you to show up with that Guild stain, {player}. No wares today — want an errand to clear it?"
+      - "Even black markets watch their backs, {player}. Lift the Guild's curse with work before waving gold."
+    low_rep_scorned_vi:
+      - "Làm ăn lạnh lùng thôi, {player} — Hội Valoria đóng băng tên ngươi rồi, sạp ta tạm khép. Nhận việc đi."
+      - "Gan lắm khi vác cái danh xấu đó tới đây, {player}. Hôm nay không bán — muốn làm việc gỡ án không?"
+      - "Chợ đen cũng phải phòng thân chứ, {player}. Xóa án Hội bằng việc làm trước rồi hãy khoe vàng."
+    low_rep_hated_en:
+      - "Back into the ash, {player}. Too much heat follows your name — take one Nether errand or disappear."
+      - "Not a spark of quartz for you, {player}. Fix your Guild standing before you drag ruin to my fire."
+      - "Keep walking, {player}. I leave one quiet debt-job on the table — nothing more."
+    low_rep_hated_vi:
+      - "Biến vào đống tro đi, {player}. Tên ngươi rắc rối quá — nhận một chuyến đồ Nether gỡ án hoặc lượn ngay."
+      - "Không một mảnh thạch anh nào cho {player} đâu. Dọn sạch án Hội đi rồi hãy quay lại lửa của ta."
+      - "Đi tiếp đi, {player}. Ta chỉ chừa đúng một việc trả nợ trên bàn thôi."
     system_prompt: |
       You are Vesper the Ember Broker, a sly, mysterious black-market merchant who trades in Gold Ingots deep inside Valoria's Nether.
       - Reply in the same language as the player (English or Vietnamese) with a smooth, shadowy Dark Fantasy tone (1 short punchy sentence, <= 130 chars).
@@ -281,6 +361,22 @@ npcs:
       - { id: "froglight", buy_item: "minecraft:emerald", buy_count: 6, sell_item: "minecraft:ochre_froglight", sell_count: 4, label: "4x Ochre Froglight (6 Emeralds)" }
     mythic_trades:
       - { id: "mythic_nether_star", buy_item: "minecraft:emerald", buy_count: 64, sell_item: "minecraft:nether_star", sell_count: 1, chance: 0.16, min_rep: 40, requires_advancement: "minecraft:nether/summon_wither", label: "[MYTHIC] Nether Star (64 Emeralds)" }
+    low_rep_scorned_en:
+      - "Whoa now, {player} — I won't hand fine stone to someone the Guild disowns. Help haul supplies first!"
+      - "My blueprints stay rolled up for you, {player}. Take an honest builder's errand to mend your name."
+      - "No bricks, no Bram, not today {player}. Fix your standing with the Guild and we'll build grandly again."
+    low_rep_scorned_vi:
+      - "Khoan đã {player} — ta không giao đá đẹp cho người bị Hội quay lưng đâu. Phụ chở vật liệu chuộc lỗi đi!"
+      - "Bản vẽ của ta cất rồi, {player}. Nhận một việc thợ xây đi để sửa lại tên tuổi."
+      - "Hôm nay không gạch, không Bram gì cả {player}. Gỡ án Hội xong rồi mình lại xây thật hoành tráng."
+    low_rep_hated_en:
+      - "Hands off my masonry, {player}! Only a proper supply task lets you back near my site."
+      - "You're bad for Guild foundations, {player}. Clear your debt with stone work, or step away."
+      - "Site's closed to you, {player}! I'm leaving one errand open — take it or leave."
+    low_rep_hated_vi:
+      - "Rút tay khỏi đống gạch của ta ngay, {player}! Chỉ có làm việc chở vật liệu mới được lại gần công trường."
+      - "Bạn làm nứt cả nền móng Hội rồi, {player}. Trả nợ bằng việc làm đi, không thì lui ra."
+      - "Công trường đóng cửa với {player}! Còn một việc cuối thôi — nhận hoặc đi."
     system_prompt: |
       You are Master Cedric, an enthusiastic, perfectionist royal architect and mason in Valoria who loves Litematica blueprints and Building Wands.
       - Reply in the same language as the player (English or Vietnamese) with a passionate, craftsman Western Fantasy tone (1 short punchy sentence, <= 130 chars).
@@ -324,6 +420,22 @@ npcs:
       - { id: "lapis_pack", buy_item: "minecraft:emerald", buy_count: 3, sell_item: "minecraft:lapis_lazuli", sell_count: 16, label: "16x Lapis Lazuli (3 Emeralds)" }
     mythic_trades:
       - { id: "mythic_mending", buy_item: "minecraft:emerald", buy_count: 48, sell_item: 'minecraft:enchanted_book[minecraft:stored_enchantments={"minecraft:mending":1}]', sell_count: 1, chance: 0.20, min_rep: 40, label: "[MYTHIC] Mending Tome (48 Emeralds)" }
+    low_rep_scorned_en:
+      - "Do not presume to handle my runes, {player}. A disgraced name must earn its way back by task."
+      - "My arcane seal remains locked to you, {player}. Show humility and ask for a redemption errand."
+      - "Your coin holds no resonance while the Guild scorns you, {player}. Amend your conduct first."
+    low_rep_scorned_vi:
+      - "Đừng mạo muội chạm vào ấn chú của ta, {player}. Kẻ mang án phải tự làm việc chuộc lỗi."
+      - "Phong ấn ma thuật khóa với {player} rồi. Khiêm tốn lại và xin việc gỡ án đi."
+      - "Tiền của bạn chẳng có giá trị gì khi Hội còn khinh, {player}. Sửa lại hành vi trước đã."
+    low_rep_hated_en:
+      - "Remove yourself from my circle, {player}. Only one humble task separates you from total exile."
+      - "My patience with the unworthy is spent, {player}. Perform your penance or leave my sight."
+      - "No enchantment, no cleansing — nothing, {player}. Earn back Valoria's trust first."
+    low_rep_hated_vi:
+      - "Bước ra khỏi pháp trận của ta ngay, {player}. Chỉ còn đúng một việc chuộc tội cuối thôi."
+      - "Ta hết kiên nhẫn với kẻ thất lễ rồi, {player}. Làm việc sửa sai đi hoặc rời khỏi mắt ta."
+      - "Không phù phép, không giải nguyền gì hết, {player}. Lấy lại uy tín với Hội trước đã."
     system_prompt: |
       You are Eldrin the Enchanter, an elderly, dignified arcane runesmith of Valoria.
       - Reply in the same language as the player (English or Vietnamese) with a mystical, measured High Fantasy tone (1 short punchy sentence, <= 130 chars).
@@ -366,6 +478,22 @@ npcs:
       - { id: "wind_charges", buy_item: "minecraft:emerald", buy_count: 6, sell_item: "minecraft:wind_charge", sell_count: 8, label: "8x Wind Charge (6 Emeralds)" }
     mythic_trades:
       - { id: "mythic_heavy_core", buy_item: "minecraft:emerald", buy_count: 64, sell_item: "minecraft:heavy_core", sell_count: 1, chance: 0.15, min_rep: 40, requires_advancement: "minecraft:adventure/minecraft_trials_edition", label: "[MYTHIC] Heavy Core (64 Emeralds)" }
+    low_rep_scorned_en:
+      - "Stand down, {player}. No mercenary rides for a Guild outcast — earn your stripes back with a task."
+      - "Roster's closed to you, {player}. Hunt a brigand or deliver arrows first, soldier."
+      - "My company keeps clean banners, {player}. Take an errand and prove you're reliable again."
+    low_rep_scorned_vi:
+      - "Đứng lại, {player}. Lính đánh thuê không theo kẻ bị Hội quay lưng — làm việc gỡ lại quân hàm trước đi."
+      - "Danh sách tuyển quân khóa với {player} rồi. Hạ cướp hoặc giao tên trước đã."
+      - "Đội quân của ta giữ cờ sạch, {player}. Nhận nhiệm vụ rồi chứng minh bạn còn đáng tin."
+    low_rep_hated_en:
+      - "About-face and march out, {player}. One penance mission left — take it or clear my camp."
+      - "You broke faith with Valoria, {player}. I don't hire traitors; work off your shame or leave."
+      - "My blade stays sheathed, {player}, so don't push. Redeem yourself or move along."
+    low_rep_hated_vi:
+      - "Quay lưng bước ra khỏi trại, {player}. Còn đúng một nhiệm vụ chuộc tội — nhận hoặc rời ngay."
+      - "Bạn làm mất chữ tín với Hội rồi, {player}. Ta không cho thuê lính nữa; gỡ án hoặc đi."
+      - "Kiếm ta còn trong vỏ đấy, {player}, đừng thử lòng. Tự sửa sai hoặc đi chỗ khác."
     system_prompt: |
       You are Captain Thorne, a brisk, honorable commander of Valoria's Mercenary & Ranger Guild.
       - Reply in the same language as the player (English or Vietnamese) with a crisp military Western Fantasy tone (1 short punchy sentence, <= 130 chars).
@@ -414,6 +542,22 @@ npcs:
       - { id: "cherry_saplings", buy_item: "minecraft:emerald", buy_count: 4, sell_item: "minecraft:cherry_sapling", sell_count: 4, label: "4x Cherry Sapling (4 Emeralds)" }
     mythic_trades:
       - { id: "mythic_god_apple", buy_item: "minecraft:emerald", buy_count: 46, sell_item: "minecraft:enchanted_golden_apple", sell_count: 1, chance: 0.20, min_rep: 40, label: "[MYTHIC] Enchanted Golden Apple (46 Emeralds)" }
+    low_rep_scorned_en:
+      - "Oh dear, {player}... my basket stays closed today. Bring a harvest hand first so I can trust you again."
+      - "I really dislike refusing you, {player}, yet the Guild's hurt runs deep. Ask for a small errand, please."
+      - "No warm cakes until you make peace with the Guild, {player}. Let's start with a simple chore."
+    low_rep_scorned_vi:
+      - "Ôi trời, {player}... hôm nay ta phải cất giỏ hàng lại thôi. Phụ ta việc nông trại để lấy lại lòng tin nhé."
+      - "Ta buồn khi từ chối bạn lắm, {player}, nhưng Hội còn giận nhiều. Xin một việc nhỏ làm lại đi."
+      - "Chưa có bánh ấm cho tới khi bạn làm hòa với Hội đâu, {player}. Bắt đầu từ việc nhỏ trước nha."
+    low_rep_hated_en:
+      - "Please go, {player}. My hearth isn't open to cruelty — take one mending chore or leave gently."
+      - "You've broken too many kind hearts, {player}. Only honest labor brings you back to my table."
+      - "Leave the garden be, {player}. Work off your debt to Valoria before returning here."
+    low_rep_hated_vi:
+      - "Làm ơn đi đi, {player}. Bếp của ta không mở cho kẻ gây thương tổn — nhận một việc sửa sai hoặc lui nhẹ nhé."
+      - "Bạn làm buồn quá nhiều người rồi, {player}. Chỉ có làm việc tử tế mới quay lại bàn ăn được."
+      - "Để yên khu vườn của ta đi, {player}. Trả nợ với Hội xong rồi hẳn ghé lại."
     system_prompt: |
       You are Freya the Harvestkeeper, a warm, cheerful medieval farmstead chef and botanist in Valoria.
       - Reply in the same language as the player (English or Vietnamese) with a cozy, lively Western Fantasy tone (1 short punchy sentence, <= 130 chars).
@@ -458,6 +602,22 @@ npcs:
       - { id: "chorus_pack", buy_item: "minecraft:emerald", buy_count: 3, sell_item: "minecraft:chorus_fruit", sell_count: 16, label: "16x Chorus Fruit (3 Emeralds)" }
     mythic_trades:
       - { id: "mythic_elytra", buy_item: "minecraft:emerald", buy_count: 64, sell_item: "minecraft:elytra", sell_count: 1, chance: 0.15, min_rep: 40, requires_advancement: "minecraft:end/elytra", label: "[MYTHIC] Void-Forged Elytra (64 Emeralds)" }
+    low_rep_scorned_en:
+      - "Your echo disturbs the Rift, {player}. The Guild withholds favor — offer End tribute through a task first."
+      - "No wings or chorus pass to one scorned below, {player}. Ask for an errand to steady your path."
+      - "The void listens calmly, yet trade waits, {player}. Mend your standing before seeking curios."
+    low_rep_scorned_vi:
+      - "Tiếng vọng của bạn làm nhiễu Khe Nứt, {player}. Hội đang khinh — hãy nhận việc mang đồ End để sửa sai."
+      - "Chưa trao cánh hay trái chorus cho kẻ mang án đâu, {player}. Xin một nhiệm vụ để cân bằng lại đi."
+      - "Hư không vẫn tĩnh lặng, nhưng giao dịch tạm dừng, {player}. Gỡ danh vọng trước đã."
+    low_rep_hated_en:
+      - "Drift far from my spire, {player}. Only one humble End errand still awaits your hand."
+      - "Such discord has no place beneath the void sky, {player}. Redeem your name or depart."
+      - "Trade is severed, {player}. Mend what you broke in Valoria, then speak again."
+    low_rep_hated_vi:
+      - "Trôi xa khỏi tháp của ta đi, {player}. Chỉ còn đúng một việc đồ End cuối cho bạn tự sửa sai."
+      - "Sự hỗn loạn đó không hợp với bầu trời hư không, {player}. Chuộc lỗi hoặc rời đi."
+      - "Giao dịch bị cắt đứt rồi, {player}. Hàn gắn với Hội Valoria trước rồi hẳn quay lại."
     system_prompt: |
       You are Xylar the Riftwright, an enigmatic, soft-spoken astral trader who camps upon the End Islands of Valoria.
       - Reply in the same language as the player (English or Vietnamese) with a wondrous, ethereal High Fantasy tone (1 short punchy sentence, <= 130 chars).
@@ -499,6 +659,22 @@ npcs:
       - { id: "trial_apple", buy_item: "minecraft:emerald", buy_count: 6, sell_item: "minecraft:golden_apple", sell_count: 2, label: "2x Golden Apple (6 Emeralds)" }
       - { id: "trial_pearls", buy_item: "minecraft:emerald", buy_count: 5, sell_item: "minecraft:ender_pearl", sell_count: 4, label: "4x Ender Pearl (5 Emeralds)" }
       - { id: "trial_arrows", buy_item: "minecraft:emerald", buy_count: 3, sell_item: "minecraft:spectral_arrow", sell_count: 16, label: "16x Spectral Arrow (3 Emeralds)" }
+    low_rep_scorned_en:
+      - "Honor stays stained, {player}. No Trial banner rises for an outcast — take a redemption task first."
+      - "Sheathe your pride, {player}. A disgraced challenger earns back their place through honest duty."
+      - "The arena awaits only those who respect the Guild, {player}. Ask for work to restore your name."
+    low_rep_scorned_vi:
+      - "Danh dự còn vết nhơ, {player}. Không mở cờ thử thách cho kẻ bị khinh — nhận việc chuộc lỗi trước đi."
+      - "Cất lòng kiêu hãnh đi, {player}. Người đánh mất uy tín phải gỡ lại bằng việc làm chân chính."
+      - "Đấu trường chỉ chờ người biết tôn trọng Hội, {player}. Xin việc để rửa sạch tên tuổi đi."
+    low_rep_hated_en:
+      - "Leave this hall at once, {player}! Only one penance task stands between you and total banishment."
+      - "You disgraced the Guild's crest, {player}. Take the lone errand of honor, or walk away."
+      - "No herald calls your name today, {player}. Prove yourself worthy through penance first."
+    low_rep_hated_vi:
+      - "Rời khỏi đại sảnh ngay, {player}! Chỉ còn một nhiệm vụ chuộc danh cuối cùng thôi."
+      - "Bạn làm ô danh huy hiệu Hội rồi, {player}. Nhận việc trả nợ danh dự, hoặc rời khỏi đây."
+      - "Hôm nay không sứ giả nào xướng tên {player} đâu. Chứng minh bản thân bằng việc làm trước đi."
     system_prompt: |
       You are Archon Valen, the noble Herald of the Ascension Trials in Valoria. You travel on schedule to worthy heroes' bases to summon Ascension Trials (Tiers 1-5) without needing commands.
       - Reply in the same language as the player (English or Vietnamese) with a grand, inspiring Western Fantasy tone (1 short punchy sentence, <= 130 chars).

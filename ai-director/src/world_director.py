@@ -4944,6 +4944,12 @@ class WorldDirector:
                         mythic_offer_label=("" if is_traitor else (mythic_offer["label"] if mythic_offer else "")),
                         special_deal_id=("" if is_traitor else (special_deal["trade_id"] if special_deal else "")),
                         special_deal_label=("" if is_traitor else (special_deal["label"] if special_deal else "")),
+                        low_rep_lines={
+                            k: cfg[k]
+                            for k in ("low_rep_scorned_en", "low_rep_scorned_vi", "low_rep_hated_en", "low_rep_hated_vi")
+                            if isinstance(cfg.get(k), list)
+                        },
+                        line_picker=lambda key, opts: self._pick_variant(npc_id, key, opts),
                     ),
                     cfg["fallback_speech"],
                 ),

@@ -195,6 +195,19 @@ public final class HumanAiManager {
     private final Map<String, Long> merchantLastAssaultEmitTick = new ConcurrentHashMap<>();
     private final Map<String, MerchantWalkState> merchantWalks = new ConcurrentHashMap<>();
     private final Map<String, UUID> mountBindings = new ConcurrentHashMap<>();
+    private final Map<UUID, Integer> lastTraitorRefusalIdx = new ConcurrentHashMap<>();
+    private static final String[] TRAITOR_REFUSALS_EN = {
+            "The Guild refuses to trade with you right now. Speak with me in chat to earn a redemption task.",
+            "My stall stays shut to outcasts — talk to me in chat to work off your debt to the Guild.",
+            "No bargains until your name is cleared. Chat with me for a redemption errand.",
+            "Keep your coin for now; speak to me directly if you want a chance to redeem your standing.",
+    };
+    private static final String[] TRAITOR_REFUSALS_VI = {
+            "Hội từ chối giao dịch với bạn lúc này. Hãy nói chuyện với tôi trên khung chat để nhận việc chuộc lỗi.",
+            "Quầy hàng tạm đóng với người bị Hội quay lưng — chat với tôi để gỡ lại danh vọng nhé.",
+            "Chưa thể mua bán khi án chưa gỡ. Hãy trò chuyện với tôi để nhận nhiệm vụ chuộc tội.",
+            "Cất tiền lại đi; nói chuyện trực tiếp với tôi trên chat nếu bạn muốn sửa sai với Hội.",
+    };
     private final List<TrackedTempBlock> tempBlocks = new CopyOnWriteArrayList<>();
     private final NpcCampManager campManager = new NpcCampManager();
     private final BuilderJobManager builderManager = new BuilderJobManager();
@@ -893,8 +906,17 @@ public final class HumanAiManager {
         }
         if (sp.entityTags().contains("mc1_traitor")) {
             faceTarget(targetBot, sp);
+            String lang = sp.clientInformation().language();
+            boolean isVi = lang != null && lang.toLowerCase(Locale.ROOT).startsWith("vi");
+            String[] pool = isVi ? TRAITOR_REFUSALS_VI : TRAITOR_REFUSALS_EN;
+            int prev = lastTraitorRefusalIdx.getOrDefault(sp.getUUID(), -1);
+            int idx = java.util.concurrent.ThreadLocalRandom.current().nextInt(pool.length);
+            if (pool.length > 1 && idx == prev) {
+                idx = (idx + 1 + java.util.concurrent.ThreadLocalRandom.current().nextInt(pool.length - 1)) % pool.length;
+            }
+            lastTraitorRefusalIdx.put(sp.getUUID(), idx);
             sp.sendSystemMessage(
-                    net.minecraft.network.chat.Component.literal("The Guild refuses to trade with a known traitor! Redeem your reputation first.")
+                    net.minecraft.network.chat.Component.literal(pool[idx])
                             .withStyle(net.minecraft.ChatFormatting.RED),
                     false
             );
