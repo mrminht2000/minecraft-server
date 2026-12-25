@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "dev.nguyenngocminh.mc1.humanai.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "ChunkMapSaveGuardMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

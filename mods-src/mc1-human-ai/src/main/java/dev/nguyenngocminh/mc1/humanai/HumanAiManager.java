@@ -304,8 +304,16 @@ public final class HumanAiManager {
         return body.isEmpty() ? header : (header + " | " + body);
     }
 
+    public void onBeforeWorldSave(MinecraftServer server, boolean flush, boolean force) {
+        SaveGuard.beginSave(server, flush, force);
+    }
+
     public void onAfterWorldSave(MinecraftServer server) {
-        builderManager.onAfterWorldSave(server);
+        onAfterWorldSave(server, false, false);
+    }
+
+    public void onAfterWorldSave(MinecraftServer server, boolean flush, boolean force) {
+        builderManager.onAfterWorldSave(server, flush, force);
     }
 
     public void onServerStopping(MinecraftServer server) {

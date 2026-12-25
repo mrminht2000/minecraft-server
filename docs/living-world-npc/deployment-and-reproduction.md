@@ -210,8 +210,10 @@ $RCON "list"
 - Khi NPC cưỡi ngựa tử trận: `execute if entity @e[tag=mc1_mount_vanguard]` phải trả về `Test failed` (tự hủy hoàn toàn, không rơi yên/giáp).
 - `/tick query`: `Average time per tick < 20ms` (`20.0 TPS`).
 
-### Kiểm thử Bram `MOVE` (F-1..F-7 — chỉ chạy trên server test tách biệt)
-Chạy script tự động `scripts/test-bram-move-f3.py` trên **máy test không phải production** (bật `BRAM_MOVE_ENABLED=true` chỉ trên máy test, secret riêng, không nối `dokploy-network`):
+### Kiểm thử Bram `MOVE` (F-1..F-10 & `SaveGuard` — chỉ chạy trên server test tách biệt)
+`SaveGuard` (`SaveGuard.java` + mixin `ChunkMapSaveGuardMixin`) chặn lưu sớm (`ChunkMap.saveChunkIfNeeded`) đối với mọi chunk bị Bram sửa (khối tháo/đặt, giàn giáo `tempScaffolding`, và rương hoàn trả `refundEscrowToChest`), giữ chunk load bằng `TicketType` riêng `mc1_human_ai:save_guard` (không persist, miễn nhiễm `/forceload remove`), bỏ qua ghi sổ khi `save-off` (`level.noSave && !force`), và gọi `ChunkMap.synchronize(true)` ở `AFTER_SAVE` trước khi ghi nguyên tử `mc1-builder-jobs.nbt`. Khi lập kế hoạch `MOVE`, op rebuild lưu thêm `expectedPrev` là trạng thái gốc ô đích; `loadPersistedJobs` chỉ trừ `escrow` nếu ô đích thực sự bị đổi, không còn op tháo dỡ trùng vị trí, và sổ có `expectedPrev`. `tempScaffolding` được lưu vào sổ và dọn sạch khi khôi phục.
+
+Chạy script tự động `scripts/test-bram-move-f3.py` trên **máy test không phải production** (bật `BRAM_MOVE_ENABLED=true` chỉ trên máy test, secret riêng, không nối `dokploy-network`, không gọi `save-all` trước bất kỳ `SIGKILL` nào ở F-5/F-5b/F-7/F-7b/F-10):
 ```bash
 python3 scripts/test-bram-move-f3.py \
   --host 127.0.0.1 --port 25575 --password "$TEST_RCON_PASSWORD" \
