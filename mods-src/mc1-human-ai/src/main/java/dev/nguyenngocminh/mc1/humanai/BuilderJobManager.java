@@ -952,16 +952,30 @@ public final class BuilderJobManager {
         onAfterWorldSave(server, false, false);
     }
 
+    static boolean shouldGuardMode(String mode) {
+        return "MOVE".equals(mode);
+    }
+
+    private static void markSaveGuardBlock(ActiveJob job, ServerLevel level, BlockPos pos) {
+        if (job != null && shouldGuardMode(job.mode)) {
+            SaveGuard.markBlock(level, pos);
+        }
+    }
+
     public void onAfterWorldSave(MinecraftServer server, boolean flush, boolean force) {
         if (server == null) return;
+        long afterSaveStart = System.nanoTime();
         SaveGuard.SaveOutcome outcome = SaveGuard.flushSavedLevels(server, flush, force);
         boolean hasSkippedActiveOrGuarded = outcome.hasSkippedGuardedLevel();
-        if (!hasSkippedActiveOrGuarded) {
-            for (ActiveJob j : activeJobs.values()) {
+        boolean hasActiveMove = false;
+        for (ActiveJob j : activeJobs.values()) {
+            if (shouldGuardMode(j.mode)) {
+                hasActiveMove = true;
+            }
+            if (!hasSkippedActiveOrGuarded) {
                 ServerLevel lvl = resolveLevel(server, j.dimId);
                 if (lvl != null && !outcome.savedLevels().contains(lvl.dimension())) {
                     hasSkippedActiveOrGuarded = true;
-                    break;
                 }
             }
         }
@@ -975,8 +989,11 @@ public final class BuilderJobManager {
             }
         }
         boolean ledgerOk = true;
+        long ledgerMs = 0L;
         if (dirty && !hasSkippedActiveOrGuarded) {
+            long ledgerStart = System.nanoTime();
             ledgerOk = savePersistedJobs(server);
+            ledgerMs = (System.nanoTime() - ledgerStart) / 1_000_000L;
             if (ledgerOk) {
                 jobsStateDirty = false;
                 for (ActiveJob j : activeJobs.values()) {
@@ -986,6 +1003,13 @@ public final class BuilderJobManager {
         }
         if (ledgerOk && !hasSkippedActiveOrGuarded) {
             SaveGuard.releaseLevels(server, outcome.savedLevels());
+        }
+        if (dirty && !hasSkippedActiveOrGuarded && (outcome.flushedGuarded() || hasActiveMove)) {
+            long totalAfterSaveMs = (System.nanoTime() - afterSaveStart) / 1_000_000L;
+            HumanAiManager.LOGGER.info(
+                    "[MC1-HUMAN-AI] BUILDER_AUTOSAVE_TIMING flush={} force={} ledgerMs={} totalAfterSaveMs={}",
+                    flush, force, ledgerMs, totalAfterSaveMs
+            );
         }
         if (BUILD_OWNERSHIP_ENABLED && bellClaimsDirty) {
             saveBellClaims(server);
@@ -1312,7 +1336,7 @@ public final class BuilderJobManager {
                 // Dismantle phase: ONLY remove & credit escrow if the block still matches the exact snapshot (and never ores/debris)!
                 if (!isProtectedBlock(prev) && !isOreOrDebris(prev) && next.expectedPrevState != null && prev.equals(next.expectedPrevState)) {
                     level.setBlock(next.pos, Blocks.AIR.defaultBlockState(), MOVE_SAFE_FLAGS);
-                    SaveGuard.markBlock(level, next.pos);
+                    markSaveGuardBlock(job, level, next.pos);
                     // Only credit escrow for primary half of doors/beds so 2-block items cannot duplicate on cancel!
                     if (!isSecondaryMultiBlockPart(prev)) {
                         job.escrow.merge(prev, 1, Integer::sum);
@@ -1328,7 +1352,7 @@ public final class BuilderJobManager {
                             bot.setPos(bot.getX(), next.pos.getY() + 1.05, bot.getZ());
                         }
                         level.setBlock(next.pos, next.targetState, MOVE_SAFE_FLAGS);
-                        SaveGuard.markBlock(level, next.pos);
+                        markSaveGuardBlock(job, level, next.pos);
                         job.placedMovePositions.add(next.pos.immutable());
                         job.dirty = true;
                     }
@@ -1339,7 +1363,7 @@ public final class BuilderJobManager {
                             bot.setPos(bot.getX(), next.pos.getY() + 1.05, bot.getZ());
                         }
                         level.setBlock(next.pos, next.targetState, MOVE_SAFE_FLAGS);
-                        SaveGuard.markBlock(level, next.pos);
+                        markSaveGuardBlock(job, level, next.pos);
                         job.placedMovePositions.add(next.pos.immutable());
                         job.dirty = true;
                         level.sendParticles(ParticleTypes.HAPPY_VILLAGER, next.pos.getX() + 0.5, next.pos.getY() + 0.8, next.pos.getZ() + 0.5, 2, 0.25, 0.25, 0.25, 0.01);
@@ -1349,7 +1373,7 @@ public final class BuilderJobManager {
         } else if (next.targetState.isAir()) {
             if (!isProtectedBlock(prev) && !(job.mode.equals("FLATTEN") && isOreOrDebris(prev))) {
                 level.destroyBlock(next.pos, true);
-                SaveGuard.markBlock(level, next.pos);
+                markSaveGuardBlock(job, level, next.pos);
                 if (job.mode.equals("FLATTEN") && (prev.is(Blocks.DIRT) || prev.is(Blocks.GRASS_BLOCK) || prev.is(Blocks.STONE) || prev.is(Blocks.COBBLESTONE))) {
                     job.reclaimedFill++;
                 }
@@ -1361,7 +1385,7 @@ public final class BuilderJobManager {
                 bot.setPos(bot.getX(), next.pos.getY() + 1.05, bot.getZ());
             }
             level.setBlock(next.pos, next.targetState, 3);
-            SaveGuard.markBlock(level, next.pos);
+            markSaveGuardBlock(job, level, next.pos);
             job.dirty = true;
             level.sendParticles(ParticleTypes.HAPPY_VILLAGER, next.pos.getX() + 0.5, next.pos.getY() + 0.8, next.pos.getZ() + 0.5, 2, 0.25, 0.25, 0.25, 0.01);
         }
@@ -1401,7 +1425,7 @@ public final class BuilderJobManager {
         }
         if (level.getBlockState(scafBase).isAir()) {
             level.setBlock(scafBase, Blocks.SCAFFOLDING.defaultBlockState(), 3);
-            SaveGuard.markBlock(level, scafBase);
+            markSaveGuardBlock(job, level, scafBase);
             job.tempScaffolding.add(scafBase.immutable());
             job.dirty = true;
         }
@@ -1413,7 +1437,7 @@ public final class BuilderJobManager {
         BlockPos above = scafBase.above();
         if (level.getBlockState(above).isAir() && level.getBlockState(above.above()).isAir()) {
             level.setBlock(above, Blocks.SCAFFOLDING.defaultBlockState(), 3);
-            SaveGuard.markBlock(level, above);
+            markSaveGuardBlock(job, level, above);
             job.tempScaffolding.add(above.immutable());
             job.dirty = true;
             bot.setPos(scafBase.getX() + 0.5, above.getY() + 0.05, scafBase.getZ() + 0.5);
@@ -1443,7 +1467,7 @@ public final class BuilderJobManager {
         for (BlockPos p : job.tempScaffolding) {
             if (level.getBlockState(p).is(Blocks.SCAFFOLDING)) {
                 level.setBlock(p, Blocks.AIR.defaultBlockState(), MOVE_SAFE_FLAGS);
-                SaveGuard.markBlock(level, p);
+                markSaveGuardBlock(job, level, p);
                 job.dirty = true;
             }
         }
@@ -1772,7 +1796,7 @@ public final class BuilderJobManager {
         for (int chestNum = 0; idx < stacks.size() && chestNum < 16; chestNum++) {
             BlockPos cPos = findFreeChestSpot(level, basePos.offset(chestNum, 0, 0));
             level.setBlock(cPos, Blocks.CHEST.defaultBlockState(), 3);
-            SaveGuard.markBlock(level, cPos);
+            markSaveGuardBlock(job, level, cPos);
             if (firstChestPos == null) firstChestPos = cPos;
             BlockEntity be = level.getBlockEntity(cPos);
             if (be instanceof Container cont) {

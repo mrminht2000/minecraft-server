@@ -35,8 +35,9 @@ public final class SaveGuard {
 
     private static final Map<ResourceKey<Level>, Set<Long>> GUARDED_CHUNKS = new ConcurrentHashMap<>();
     private static final Set<ResourceKey<Level>> SAVING_LEVELS = ConcurrentHashMap.newKeySet();
+    private static volatile long saveStartNanos = 0L;
 
-    public record SaveOutcome(Set<ResourceKey<Level>> savedLevels, Set<ResourceKey<Level>> skippedGuardedLevels) {
+    public record SaveOutcome(Set<ResourceKey<Level>> savedLevels, Set<ResourceKey<Level>> skippedGuardedLevels, boolean flushedGuarded) {
         public boolean hasSkippedGuardedLevel() {
             return !skippedGuardedLevels.isEmpty();
         }
@@ -82,6 +83,7 @@ public final class SaveGuard {
 
     public static void beginSave(MinecraftServer server, boolean flush, boolean force) {
         SAVING_LEVELS.clear();
+        saveStartNanos = System.nanoTime();
         if (server == null) return;
         for (ServerLevel level : server.getAllLevels()) {
             boolean skipSave = SharedConstants.DEBUG_DONT_SAVE_WORLD || (level.noSave && !force);
@@ -94,12 +96,13 @@ public final class SaveGuard {
     public static SaveOutcome flushSavedLevels(MinecraftServer server, boolean flush, boolean force) {
         if (server == null) {
             SAVING_LEVELS.clear();
-            return new SaveOutcome(Collections.emptySet(), Collections.emptySet());
+            return new SaveOutcome(Collections.emptySet(), Collections.emptySet(), false);
         }
         Set<ResourceKey<Level>> saved = new HashSet<>(SAVING_LEVELS);
         SAVING_LEVELS.clear();
 
         Set<ResourceKey<Level>> skippedGuarded = new HashSet<>();
+        boolean flushedGuarded = false;
         for (ServerLevel level : server.getAllLevels()) {
             ResourceKey<Level> dim = level.dimension();
             Set<Long> guarded = GUARDED_CHUNKS.get(dim);
@@ -114,10 +117,14 @@ public final class SaveGuard {
             }
             try {
                 // Ensure queued region file writes complete before mc1-builder-jobs.nbt is atomically replaced.
+                long syncStart = System.nanoTime();
                 level.getChunkSource().chunkMap.synchronize(true).join();
-                HumanAiManager.LOGGER.debug(
-                        "[MC1-HUMAN-AI] SAVE_GUARD_FLUSH level={} chunks={} flush={}",
-                        dim.identifier(), guarded.size(), flush
+                long syncMs = (System.nanoTime() - syncStart) / 1_000_000L;
+                long totalSaveMs = (saveStartNanos > 0L) ? ((System.nanoTime() - saveStartNanos) / 1_000_000L) : -1L;
+                flushedGuarded = true;
+                HumanAiManager.LOGGER.info(
+                        "[MC1-HUMAN-AI] SAVE_GUARD_FLUSH level={} chunks={} flush={} syncMs={} totalSaveMs={}",
+                        dim.identifier(), guarded.size(), flush, syncMs, totalSaveMs
                 );
             } catch (Exception ex) {
                 skippedGuarded.add(dim);
@@ -128,7 +135,7 @@ public final class SaveGuard {
                 );
             }
         }
-        return new SaveOutcome(saved, skippedGuarded);
+        return new SaveOutcome(saved, skippedGuarded, flushedGuarded);
     }
 
     public static void releaseLevels(MinecraftServer server, Set<ResourceKey<Level>> savedLevels) {
@@ -144,18 +151,5 @@ public final class SaveGuard {
                 }
             }
         }
-    }
-
-    public static boolean isLevelSkipped(Set<ResourceKey<Level>> skippedLevels, String dimId) {
-        if (skippedLevels == null || skippedLevels.isEmpty() || dimId == null) return false;
-        for (ResourceKey<Level> k : skippedLevels) {
-            if (k.identifier().toString().equals(dimId)) return true;
-        }
-        return false;
-    }
-
-    public static void clearAll() {
-        GUARDED_CHUNKS.clear();
-        SAVING_LEVELS.clear();
     }
 }
