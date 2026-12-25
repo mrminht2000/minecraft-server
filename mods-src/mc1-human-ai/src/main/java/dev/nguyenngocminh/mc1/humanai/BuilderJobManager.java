@@ -143,6 +143,10 @@ public final class BuilderJobManager {
         int doneOps;
         int opCooldown;
         int stuckTicks;
+        int stuckNoProgressTicks;
+        BlockPos stuckGoalPos;
+        Vec3 stuckAnchorPos;
+        double bestGoalDistSqr = Double.MAX_VALUE;
         int progressNoticeTicks;
         boolean paused;
         String pauseReason = "";
@@ -1341,6 +1345,10 @@ public final class BuilderJobManager {
         job.doneOps++;
         job.opCooldown = job.ticksPerOp;
         job.stuckTicks = 0;
+        job.stuckNoProgressTicks = 0;
+        job.stuckGoalPos = null;
+        job.stuckAnchorPos = null;
+        job.bestGoalDistSqr = Double.MAX_VALUE;
 
         // Live Action Bar progress every 20 ops
         job.progressNoticeTicks++;
@@ -1360,15 +1368,27 @@ public final class BuilderJobManager {
 
     private void climbWithScaffolding(ServerPlayer bot, ServerLevel level, ActiveJob job, BlockPos target) {
         BlockPos scafBase = bot.blockPosition();
+        BlockState below = level.getBlockState(scafBase.below());
+        boolean hasSupportBelow = below.is(Blocks.SCAFFOLDING) || !below.getCollisionShape(level, scafBase.below()).isEmpty();
+        if (!hasSupportBelow) {
+            return;
+        }
         if (level.getBlockState(scafBase).isAir()) {
             level.setBlock(scafBase, Blocks.SCAFFOLDING.defaultBlockState(), 3);
             job.tempScaffolding.add(scafBase.immutable());
+        }
+        BlockState baseNow = level.getBlockState(scafBase);
+        boolean baseReady = baseNow.is(Blocks.SCAFFOLDING) || !baseNow.getCollisionShape(level, scafBase).isEmpty();
+        if (!baseReady) {
+            return;
         }
         BlockPos above = scafBase.above();
         if (level.getBlockState(above).isAir() && level.getBlockState(above.above()).isAir()) {
             level.setBlock(above, Blocks.SCAFFOLDING.defaultBlockState(), 3);
             job.tempScaffolding.add(above.immutable());
             bot.setPos(scafBase.getX() + 0.5, above.getY() + 0.05, scafBase.getZ() + 0.5);
+            bot.setDeltaMovement(Vec3.ZERO);
+            bot.fallDistance = 0.0f;
             level.playSound(null, above, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.35f, 1.4f);
             level.sendParticles(ParticleTypes.CLOUD, above.getX() + 0.5, above.getY() + 0.5, above.getZ() + 0.5, 4, 0.2, 0.2, 0.2, 0.01);
             HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] BUILDER_SCAFFOLD {} y={}", job.botName, above.getY());
@@ -1388,10 +1408,10 @@ public final class BuilderJobManager {
     }
 
     private void cleanupScaffolding(ServerLevel level, ActiveJob job) {
-        for (int i = job.tempScaffolding.size() - 1; i >= 0; i--) {
-            BlockPos p = job.tempScaffolding.get(i);
+        job.tempScaffolding.sort(Comparator.comparingInt((BlockPos p) -> p.getY()).reversed());
+        for (BlockPos p : job.tempScaffolding) {
             if (level.getBlockState(p).is(Blocks.SCAFFOLDING)) {
-                level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
+                level.setBlock(p, Blocks.AIR.defaultBlockState(), MOVE_SAFE_FLAGS);
             }
         }
         job.tempScaffolding.clear();
@@ -1400,24 +1420,49 @@ public final class BuilderJobManager {
     private void moveBuilderToward(ServerPlayer bot, EntityPlayerActionPack pack, ActiveJob job, BlockPos goal) {
         ServerLevel level = bot.level();
         Vec3 cur = bot.position();
-        if (job.lastBotPos != null && cur.distanceToSqr(job.lastBotPos) < 0.006) {
-            job.stuckTicks++;
-        } else {
+        Vec3 goalCenter = Vec3.atCenterOf(goal);
+        if (!goal.equals(job.stuckGoalPos) || job.stuckAnchorPos == null) {
+            job.stuckGoalPos = goal;
+            job.stuckAnchorPos = cur;
             job.stuckTicks = 0;
+            job.stuckNoProgressTicks = 0;
+            job.bestGoalDistSqr = cur.distanceToSqr(goalCenter);
+        } else {
+            double hMovedSqr = (cur.x - job.stuckAnchorPos.x) * (cur.x - job.stuckAnchorPos.x)
+                    + (cur.z - job.stuckAnchorPos.z) * (cur.z - job.stuckAnchorPos.z);
+            if (hMovedSqr >= 0.36) {
+                job.stuckAnchorPos = cur;
+                job.stuckTicks = 0;
+            } else {
+                job.stuckTicks++;
+            }
+            double goalDistSqr = cur.distanceToSqr(goalCenter);
+            if (goalDistSqr < job.bestGoalDistSqr - 0.5) {
+                job.bestGoalDistSqr = goalDistSqr;
+                job.stuckNoProgressTicks = 0;
+            } else {
+                job.stuckNoProgressTicks++;
+            }
         }
         job.lastBotPos = cur;
 
-        // Anti-Stuck Recovery: cleanly step to nearest safe stand position near the work block!
-        if (job.stuckTicks >= 30) {
+        // Anti-Stuck Recovery: immune to jumping in place or vertical bobbing against walls/scaffolding!
+        if (job.stuckTicks >= 30 || job.stuckNoProgressTicks >= 80) {
             Vec3 goalVec = Vec3.atBottomCenterOf(goal);
-            Vec3 safe = HumanPathfinder.findSafeStandNear(level, goalVec, cur, 3.0);
+            Vec3 safe = (cur.distanceToSqr(goalVec) <= 196.0)
+                    ? HumanPathfinder.findSafeStandNear(level, goalVec, goalVec, 3.0)
+                    : HumanPathfinder.findSafeStandNear(level, goalVec, cur, 8.0);
             if (safe != null) {
                 bot.setPos(safe.x, safe.y, safe.z);
-            } else {
-                // Place scaffolding under target column if elevated
-                bot.setPos(goal.getX() + 0.5, goal.getY() + 1.0, goal.getZ() + 0.5);
+            } else if (HumanPathfinder.isPassableCell(level, goal.above()) && HumanPathfinder.isPassableCell(level, goal.above(2))) {
+                bot.setPos(goal.getX() + 0.5, goal.getY() + 1.05, goal.getZ() + 0.5);
             }
+            bot.setDeltaMovement(Vec3.ZERO);
+            bot.fallDistance = 0.0f;
             job.stuckTicks = 0;
+            job.stuckNoProgressTicks = 0;
+            job.stuckAnchorPos = bot.position();
+            job.bestGoalDistSqr = bot.position().distanceToSqr(goalCenter);
             job.navPath = List.of();
             return;
         }
@@ -1911,6 +1956,9 @@ public final class BuilderJobManager {
                             if (!op.targetState.isAir() && live.equals(op.targetState)) {
                                 if (!job.placedMovePositions.contains(op.pos)) {
                                     job.placedMovePositions.add(op.pos.immutable());
+                                    if (!isSecondaryMultiBlockPart(op.targetState)) {
+                                        consumeEscrowState(job.escrow, op.targetState);
+                                    }
                                 }
                                 skippedStale++;
                                 continue;

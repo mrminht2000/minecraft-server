@@ -162,12 +162,21 @@ class TestF3HarnessLogic(unittest.TestCase):
         self.assertEqual(row_map["F-6"][0], "lỗi")
         # save-all flush must be issued before restart/kill
         self.assertIn("save-all flush", fake_instance.cmds)
-        # Every resume after restart must follow player spawn + list!
+        # Landing pad must be placed before spawning actors in survival
+        first_spawn_idx = next(i for i, c in enumerate(fake_instance.cmds) if c.startswith("player MoveTester spawn "))
+        self.assertTrue(
+            any(c.startswith("fill ") and "minecraft:grass_block" in c for c in fake_instance.cmds[:first_spawn_idx]),
+            f"Expected landing pad fill before first spawn, got: {fake_instance.cmds[:first_spawn_idx]}",
+        )
+        # Every resume after restart must follow player spawn near the active job site (ox >= 360) + list!
         resume_indices = [i for i, c in enumerate(fake_instance.cmds) if c.startswith("humanai builder resume ")]
         self.assertGreaterEqual(len(resume_indices), 4)
         for ri in resume_indices:
             window = fake_instance.cmds[max(0, ri - 12) : ri]
-            self.assertTrue(any(c.startswith("player MoveTester spawn ") for c in window), f"Missing owner spawn before resume: {window}")
+            owner_spawns = [c for c in window if c.startswith("player MoveTester spawn ")]
+            self.assertTrue(owner_spawns, f"Missing owner spawn before resume: {window}")
+            spawn_x = int(owner_spawns[-1].split()[4])
+            self.assertGreaterEqual(spawn_x, 300, f"Expected respawn near active job site, got x={spawn_x}: {owner_spawns[-1]}")
             self.assertTrue(any(c.startswith("player Bram spawn ") for c in window), f"Missing bot spawn before resume: {window}")
             self.assertIn("list", window)
 
@@ -239,6 +248,18 @@ class TestF3HarnessLogic(unittest.TestCase):
 
         _audit, reached = mod.wait_for_pct(TimeoutRcon(), "Bram", 100, timeout_s=0.0)
         self.assertFalse(reached, "Timeout must report reached=False")
+
+        # 948/950 rounds to (100%) in status; target_pct=100 must wait strictly for IDLE!
+        class RoundedHundredRcon(TimeoutRcon):
+            def cmd(self, command: str) -> str:
+                if command.startswith("humanai builder status "):
+                    return "WORKING MoveStructure 948/950 (100%)"
+                if command.startswith("humanai builder audit "):
+                    return "AUDIT bot=Bram mode=MOVE remaining=2 escrow=2 placed=473"
+                return ""
+
+        _audit_r, reached_r = mod.wait_for_pct(RoundedHundredRcon(), "Bram", 100, timeout_s=0.0)
+        self.assertFalse(reached_r, "wait_for_pct(100) must not finish early on rounded (100%) while WORKING")
 
         # Also assert F-1/F-2/F-3/F-5/F-7 fail on timeout, non-zero src, wrong dst, or empty F-3 chest
         class StartOkTimeoutRcon(TimeoutRcon):
