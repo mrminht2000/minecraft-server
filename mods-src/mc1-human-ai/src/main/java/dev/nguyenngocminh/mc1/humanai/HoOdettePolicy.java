@@ -291,6 +291,38 @@ public final class HoOdettePolicy {
         return lastSaleMs > 0L && (nowMs - lastSaleMs) >= SEVEN_REAL_DAYS_MS;
     }
 
+    /** Exact replica of vanilla MC 26.4.1 MerchantOffer.getModifiedCostCount(ItemCost) clamp. */
+    public static int clampModifiedCostCount(
+            int baseCostCount,
+            int demand,
+            float priceMultiplier,
+            int specialPriceDiff,
+            int maxStackSize
+    ) {
+        int demandDiff = Math.max(0, (int) Math.floor(baseCostCount * demand * priceMultiplier));
+        int maxStack = Math.max(1, maxStackSize);
+        long raw = (long) baseCostCount + demandDiff + specialPriceDiff;
+        if (raw < 1L) return 1;
+        if (raw > maxStack) return maxStack;
+        return (int) raw;
+    }
+
+    /**
+     * HO.4 idle logout policy:
+     * - daily_cap, no_stock_chest, no_stock, paybox_full -> always logout so server can pause.
+     * - villagers_out_of_stock -> logout if >=1 real player online; stay in village if 0 online
+     *   so the server does not pause and villagers can restock.
+     */
+    public static boolean shouldLogoutOnStop(String reason, int realPlayersOnline) {
+        if ("villagers_out_of_stock".equals(reason)) {
+            return realPlayersOnline > 0;
+        }
+        return "daily_cap".equals(reason)
+                || "no_stock_chest".equals(reason)
+                || "no_stock".equals(reason)
+                || "paybox_full".equals(reason);
+    }
+
     public static String normalizeItemId(String raw) {
         String s = raw == null ? "" : raw.trim().toLowerCase(Locale.ROOT);
         if (!s.isEmpty() && !s.contains(":")) {

@@ -147,6 +147,17 @@ public final class HoOdettePolicyTest {
         check("sleep_after_7d", HoOdettePolicy.shouldSleepForInactivity(1_000L, 1_000L + HoOdettePolicy.SEVEN_REAL_DAYS_MS));
         check("no_sleep_before_7d", !HoOdettePolicy.shouldSleepForInactivity(1_000L, 1_000L + HoOdettePolicy.SEVEN_REAL_DAYS_MS - 1L));
 
+        // 10. MC 26.4.1 maxStackSize clamp & HO.4 idle logout vs offline restock wait
+        checkEq("clamp_16_stackable", 16, HoOdettePolicy.clampModifiedCostCount(14, 2, 0.2f, 2, 16));
+        checkEq("clamp_1_unstackable", 1, HoOdettePolicy.clampModifiedCostCount(1, 5, 0.2f, 0, 1));
+        checkEq("clamp_64_normal", 20, HoOdettePolicy.clampModifiedCostCount(20, 0, 0.2f, 0, 64));
+        checkEq("clamp_floor_1", 1, HoOdettePolicy.clampModifiedCostCount(4, 0, 0.2f, -10, 64));
+        check("logout_daily_cap_offline", HoOdettePolicy.shouldLogoutOnStop("daily_cap", 0));
+        check("logout_no_stock_offline", HoOdettePolicy.shouldLogoutOnStop("no_stock", 0));
+        check("logout_no_stock_chest_offline", HoOdettePolicy.shouldLogoutOnStop("no_stock_chest", 0));
+        check("stay_villagers_oos_offline", !HoOdettePolicy.shouldLogoutOnStop("villagers_out_of_stock", 0));
+        check("logout_villagers_oos_online", HoOdettePolicy.shouldLogoutOnStop("villagers_out_of_stock", 1));
+
         System.out.println("PASS: HoOdettePolicyTest (" + passed + " assertions)");
     }
 }

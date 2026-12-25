@@ -32,6 +32,7 @@ _INTENT_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("feeding_on", ("feed the animals", "feed animals", "start feeding", "enable feeding", "cho thu an", "cho an thu", "nuoi thu")),
     ("add_field", ("add this field", "add field", "them ruong", "mo them ruong")),
     ("reroll_quest", ("reroll task", "reroll quest", "change quest", "new task instead", "doi viec khac", "doi nhiem vu", "doi viec")),
+    ("turn_in_quest", ("turn in", "hand in", "deliver task", "deliver quest", "complete task", "complete quest", "nop nhiem vu", "tra nhiem vu", "nop hang", "giao hang", "hoan thanh nhiem vu")),
     ("daily_quest", ("task today", "quest today", "daily task", "daily quest", "hom nay co viec", "co viec gi khong", "nhiem vu hom nay")),
     ("broker_status", ("sold today", "how much sold", "daily cap", "hom nay ban bao nhieu", "ban duoc bao nhieu", "tran hom nay")),
     ("allow_sell", ("sell", "ban lua", "ban giay", "ban ca rot", "ban khoai", "ban mia", "ban bi", "ban dua", "ban thit", "cho phep ban")),

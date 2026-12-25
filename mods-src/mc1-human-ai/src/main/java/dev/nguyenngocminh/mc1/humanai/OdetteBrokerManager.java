@@ -93,6 +93,7 @@ public final class OdetteBrokerManager {
     private static final class OdetteState {
         long lastVillagerTradeTick = -1000L;
         long lastWakeEmitTick = -1000L;
+        long lastLogoutEmitTick = -10000L;
         String lastStopReasonEmitted = "";
         final NpcNavigator.NavSession navSession = new NpcNavigator.NavSession();
     }
@@ -509,8 +510,10 @@ public final class OdetteBrokerManager {
             OdetteState st = states.computeIfAbsent(c.id, k -> new OdetteState());
             ServerPlayer bot = manager.findOnlinePlayer(server, c.workerId);
             if (bot == null) {
-                if (serverTick - st.lastWakeEmitTick >= 600L && hasAnyEligibleSell(lvl, c, prof) != null) {
+                long wakeInterval = "villagers_out_of_stock".equals(st.lastStopReasonEmitted) ? 12_000L : 600L;
+                if (serverTick - st.lastWakeEmitTick >= wakeInterval && hasAnyEligibleSell(lvl, c, prof) != null) {
                     st.lastWakeEmitTick = serverTick;
+                    st.lastStopReasonEmitted = "";
                     HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] WORKER_WAKE {} {} odette", c.workerId, c.ownerName);
                 }
                 continue;
@@ -524,14 +527,16 @@ public final class OdetteBrokerManager {
             if (serverTick - st.lastVillagerTradeTick < HoOdettePolicy.VILLAGER_COOLDOWN_TICKS) {
                 continue;
             }
+            int realOnline = countRealPlayersOnline(server);
             HoOdettePolicy.TierSpec ts = HoOdettePolicy.tierForAffinity(prof.affinity, tiers);
             if (ts.dailyCap() > 0 && prof.dailyGrossEarned >= ts.dailyCap()) {
-                emitStopOnce(c, st, "daily_cap");
+                emitStopAndMaybeLogout(c, st, "daily_cap", realOnline, serverTick);
                 continue;
             }
             TradeCandidate cand = hasAnyEligibleSell(lvl, c, prof);
             if (cand == null) {
-                emitStopOnce(c, st, c.odetteStockChests.isEmpty() ? "no_stock_chest" : "no_eligible_trade");
+                String reason = classifyNoTradeReason(lvl, c, prof);
+                emitStopAndMaybeLogout(c, st, reason, realOnline, serverTick);
                 continue;
             }
             st.lastStopReasonEmitted = "";
@@ -605,8 +610,9 @@ public final class OdetteBrokerManager {
                 if (!HoOdettePolicy.canEarnGross(prof.dailyGrossEarned, emOut, ts.dailyCap())) continue;
                 int baseCount = offer.getBaseCostA().getCount();
                 int diff = HoOdettePolicy.computeVanillaSpecialPriceDiff(baseCount, offer.getPriceMultiplier(), ownerRep, heroDiscount);
-                int demandDiff = Math.max(0, (int) Math.floor(offer.getDemand() * offer.getPriceMultiplier() * baseCount));
-                int actualCount = Math.max(1, Math.min(64, baseCount + demandDiff + diff));
+                int actualCount = HoOdettePolicy.clampModifiedCostCount(
+                        baseCount, offer.getDemand(), offer.getPriceMultiplier(), diff, offer.getBaseCostA().getMaxStackSize()
+                );
                 if (!HoOdettePolicy.isPriceAcceptable(actualCount, baseCount, c.odetteMaxPricePct)) continue;
                 Item reqItem = offer.getItemCostA().item().value();
                 String reqId = BuiltInRegistries.ITEM.getKey(reqItem).toString().toLowerCase(Locale.ROOT);
@@ -770,10 +776,94 @@ public final class OdetteBrokerManager {
         WorkerContractManager.depositIntoContainerPublic(cont, List.of(new ItemStack(Items.EMERALD_BLOCK, blocks)));
     }
 
-    private void emitStopOnce(WorkerContractManager.WorkerContract c, OdetteState st, String reason) {
-        if (reason.equals(st.lastStopReasonEmitted)) return;
-        st.lastStopReasonEmitted = reason;
-        HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] ODETTE_STOP_REASON {} {} {}", c.workerId, c.ownerName, reason);
+    private int countRealPlayersOnline(MinecraftServer server) {
+        int count = 0;
+        for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
+            if (manager == null || !manager.isFakeOrManagedPlayer(sp)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private String classifyNoTradeReason(ServerLevel lvl, WorkerContractManager.WorkerContract c, OdetteProfile prof) {
+        HoOdettePolicy.TierSpec ts = HoOdettePolicy.tierForAffinity(prof.affinity, tiers);
+        if (ts.dailyCap() > 0 && prof.dailyGrossEarned >= ts.dailyCap()) {
+            return "daily_cap";
+        }
+        if (c.odetteStockChests.isEmpty() || c.odetteAllowlist.isEmpty()) {
+            return "no_stock_chest";
+        }
+        Map<String, Integer> totalCleanStock = new HashMap<>();
+        for (BlockPos cp : c.odetteStockChests) {
+            if (!lvl.isLoaded(cp) || isChestOpenedByPlayer(lvl, cp)) continue;
+            Container cont = resolveContainer(lvl, cp);
+            if (cont == null) continue;
+            for (int i = 0; i < cont.getContainerSize(); i++) {
+                ItemStack is = cont.getItem(i);
+                if (isCleanSellableStack(is)) {
+                    String iid = BuiltInRegistries.ITEM.getKey(is.getItem()).toString().toLowerCase(Locale.ROOT);
+                    totalCleanStock.merge(iid, is.getCount(), Integer::sum);
+                }
+            }
+        }
+        if (totalCleanStock.isEmpty()) {
+            return "no_stock";
+        }
+        UUID ownerUuid = resolveOwnerUuid(lvl.getServer(), c, prof);
+        ServerPlayer ownerOnline = manager.findOnlinePlayer(lvl.getServer(), c.ownerName);
+        double heroDiscount = 0.0;
+        if (ownerOnline != null) {
+            MobEffectInstance hero = ownerOnline.getEffect(MobEffects.HERO_OF_THE_VILLAGE);
+            if (hero != null) heroDiscount = 0.3f + 0.0625f * hero.getAmplifier();
+        }
+        boolean hasStockedOfferBlockedByVillager = false;
+        for (Villager v : findZoneRealVillagers(lvl, c)) {
+            if (v.isBaby()) continue;
+            MerchantOffers offers = v.getOffers();
+            if (offers == null || offers.isEmpty()) continue;
+            int ownerRep = (ownerUuid == null) ? 0 : v.getGossips().getReputation(ownerUuid, gt -> true);
+            for (MerchantOffer offer : offers) {
+                String resId = BuiltInRegistries.ITEM.getKey(offer.getResult().getItem()).toString().toLowerCase(Locale.ROOT);
+                if (!HoOdettePolicy.isSellOnlyEmeraldOffer(resId, offer.getItemCostB().isPresent())) continue;
+                int emOut = offer.getResult().getCount();
+                if (!HoOdettePolicy.canEarnGross(prof.dailyGrossEarned, emOut, ts.dailyCap())) continue;
+                int baseCount = offer.getBaseCostA().getCount();
+                int diff = HoOdettePolicy.computeVanillaSpecialPriceDiff(baseCount, offer.getPriceMultiplier(), ownerRep, heroDiscount);
+                int actualCount = HoOdettePolicy.clampModifiedCostCount(
+                        baseCount, offer.getDemand(), offer.getPriceMultiplier(), diff, offer.getBaseCostA().getMaxStackSize()
+                );
+                if (!HoOdettePolicy.isPriceAcceptable(actualCount, baseCount, c.odetteMaxPricePct)) continue;
+                String reqId = BuiltInRegistries.ITEM.getKey(offer.getItemCostA().item().value()).toString().toLowerCase(Locale.ROOT);
+                int stock = totalCleanStock.getOrDefault(reqId, 0);
+                if (HoOdettePolicy.isItemEligibleForSale(reqId, false, false, false, false, c.odetteAllowlist, stock, actualCount)) {
+                    if (v.isSleeping() || v.getTradingPlayer() != null || offer.isOutOfStock() || offer.getUses() >= offer.getMaxUses()) {
+                        hasStockedOfferBlockedByVillager = true;
+                    }
+                }
+            }
+        }
+        return hasStockedOfferBlockedByVillager ? "villagers_out_of_stock" : "no_stock";
+    }
+
+    private void emitStopAndMaybeLogout(
+            WorkerContractManager.WorkerContract c,
+            OdetteState st,
+            String reason,
+            int realPlayersOnline,
+            long serverTick
+    ) {
+        boolean firstEmit = !reason.equals(st.lastStopReasonEmitted);
+        if (firstEmit) {
+            st.lastStopReasonEmitted = reason;
+            HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] ODETTE_STOP_REASON {} {} {}", c.workerId, c.ownerName, reason);
+        }
+        if (c.escrow.isEmpty() && HoOdettePolicy.shouldLogoutOnStop(reason, realPlayersOnline)) {
+            if (firstEmit || (serverTick - st.lastLogoutEmitTick) >= 1200L) {
+                st.lastLogoutEmitTick = serverTick;
+                HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] WORKER_IDLE_LOGOUT {} {} odette", c.workerId, c.ownerName);
+            }
+        }
     }
 
     private void rollDailyBucketIfNeeded(OdetteProfile prof, long gameTime) {
@@ -787,7 +877,7 @@ public final class OdetteBrokerManager {
 
     private int countClaimedBeds48(ServerLevel lvl, BlockPos center) {
         return (int) lvl.getPoiManager().getCountInRange(
-                h -> h.equals(PoiTypes.HOME), center, 48, PoiManager.Occupancy.IS_OCCUPIED
+                h -> h.is(PoiTypes.HOME), center, 48, PoiManager.Occupancy.IS_OCCUPIED
         );
     }
 
