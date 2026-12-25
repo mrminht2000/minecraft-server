@@ -31,6 +31,11 @@ _INTENT_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("feeding_off", ("stop feeding", "disable feeding", "don t feed", "do not feed", "no feeding", "ngung cho thu an", "dung cho thu an", "khong cho thu an", "tat cho thu an", "ngung cho an")),
     ("feeding_on", ("feed the animals", "feed animals", "start feeding", "enable feeding", "cho thu an", "cho an thu", "nuoi thu")),
     ("add_field", ("add this field", "add field", "them ruong", "mo them ruong")),
+    ("mine_ores_off", ("don t mine ore", "do not mine ore", "no ores", "stop mining ore", "leave ores", "khong dao quang", "dung dao quang", "ngung dao quang", "de nguyen quang")),
+    ("mine_ores_on", ("mine ores", "mine ore", "dig ores", "allow ores", "dao quang", "duoc phep dao quang")),
+    ("discard_cobble_off", ("keep cobble", "keep cobblestone", "don t discard cobble", "giu da vun", "khong bo da")),
+    ("discard_cobble_on", ("discard cobble", "drop cobble", "bo bot da vun", "bo da vun", "vut da vun")),
+    ("dig_tunnel", ("dig tunnel", "dig stairs", "dig shaft", "dig north", "dig south", "dig east", "dig west", "excavate", "dao ham", "dao cau thang", "dao duong ham")),
     ("reroll_quest", ("reroll task", "reroll quest", "change quest", "new task instead", "doi viec khac", "doi nhiem vu", "doi viec")),
     ("turn_in_quest", ("turn in", "hand in", "deliver task", "deliver quest", "complete task", "complete quest", "nop nhiem vu", "tra nhiem vu", "nop hang", "giao hang", "hoan thanh nhiem vu")),
     ("daily_quest", ("task today", "quest today", "daily task", "daily quest", "hom nay co viec", "co viec gi khong", "nhiem vu hom nay")),
@@ -71,6 +76,10 @@ def detect_worker_chat_intent(message: str) -> str:
         neg in raw_low for neg in ("đừng", "không", "ngừng", "tắt", "thôi", "bỏ")
     ):
         return "feeding_off"
+    if ("đào quặng" in raw_low or "mine ore" in plain) and any(
+        neg in raw_low for neg in ("đừng", "không", "ngừng", "tắt", "thôi", "bỏ", "don't", "do not", "stop")
+    ):
+        return "mine_ores_off"
     for intent, phrases in _INTENT_RULES:
         for ph in phrases:
             if re.search(rf"(?<![a-z0-9]){re.escape(ph)}(?![a-z0-9])", plain):

@@ -15,7 +15,7 @@ _BUILTIN_DEFAULTS: dict[str, dict[str, int]] = {
     "mira": {"stacks_per_emerald": 54},
     "tomas": {"crops_per_emerald": 128, "animals_per_emerald": 16},
     "odette": {"fee_pct_default": 30, "fee_pct_trusted": 20, "fee_pct_sworn": 15},
-    "dorin": {"blocks_per_emerald": 64},
+    "dorin": {"blocks_per_emerald": 128},
     "kestrel": {"trip_emeralds": 4},
     "bram": {
         "apprentice_blocks_per_emerald": 40,
@@ -235,6 +235,10 @@ class WorkerConfigCatalog:
     def to_java_sync_json(self) -> str:
         payload = {wt: cfg["prices"] for wt, cfg in self.worker_types.items()}
         return json.dumps(payload, separators=(",", ":"), sort_keys=True)
+
+    def to_dorin_synccfg_str(self) -> str:
+        bpe = self.get_price("dorin", "blocks_per_emerald", 128)
+        return f"bpe={max(1, int(bpe))}"
 
     def record_price_update_for_contract(self, contract_id: str, worker_type: str, new_value: int) -> None:
         self._pending_price_notices[contract_id] = {

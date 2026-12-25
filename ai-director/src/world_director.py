@@ -1632,6 +1632,38 @@ class WorldDirector:
                         await self._complete_odette_daily_quest(ev.player, qid)
             return
 
+        if ev.kind == "dorin_stop_reason":
+            parts = ev.text.split("|")
+            reason = parts[1] if len(parts) > 1 else "paused"
+            if ev.player in self.online_players:
+                msg = (
+                    f"Dorin tạm dừng ({reason})."
+                    if self.settings.message_lang == "vi"
+                    else f"Dorin paused ({reason})."
+                )
+                await self.rcon.system_notice(ev.player, msg, "yellow")
+            return
+
+        if ev.kind == "dorin_torch_missing":
+            if ev.player in self.online_players:
+                msg = (
+                    "Dorin: rương vật tư hết đuốc — ta vẫn đào tiếp nhưng không cắm thêm đuốc."
+                    if self.settings.message_lang == "vi"
+                    else "Dorin: supply chest is out of torches — continuing without placing torches."
+                )
+                await self.rcon.system_notice(ev.player, msg, "yellow")
+            return
+
+        if ev.kind == "dorin_pickaxe_returned":
+            if ev.player in self.online_players:
+                msg = (
+                    "Dorin: cuốc của bạn còn dưới 5% độ bền nên ta đã trả lại rương."
+                    if self.settings.message_lang == "vi"
+                    else "Dorin: your pickaxe dropped below 5% durability — returned it to the chest."
+                )
+                await self.rcon.system_notice(ev.player, msg, "gold")
+            return
+
         if ev.kind == "worker_idle_logout":
             parts = ev.text.split("|", 1)
             worker_id = parts[0].strip().lower()
@@ -2373,6 +2405,11 @@ class WorldDirector:
         # Direct `@odette` / `@lucan` mention (HO merchant broker, gated by AI_WORKER_ODETTE)
         if lower.startswith("@odette") or "@odette" in lower or lower.startswith("@lucan") or "@lucan" in lower:
             await self._handle_odette_chat(player, message)
+            return
+
+        # Direct `@dorin` / `@brokk` mention (H3 tunnel miner, gated by AI_WORKER_DORIN)
+        if lower.startswith("@dorin") or "@dorin" in lower or lower.startswith("@brokk") or "@brokk" in lower:
+            await self._handle_dorin_chat(player, message)
             return
 
         # --- Minimal admin/setup helpers (regular players never need `!` prefixes!) ---
@@ -5416,6 +5453,12 @@ class WorldDirector:
                 f"\n- You may also offer hiring Tomas the Harvestwarden ({crop_rate} crops/Emerald, {animal_rate} animals/Emerald) "
                 "using tool {\"tool\":\"hire_tomas\",\"args\":{}} when the player asks for farming or herd-tending help.\n"
             )
+        if npc_id == "orin" and self.settings.worker_dorin and not is_traitor:
+            bpe = self.worker_catalog.get_price("dorin", "blocks_per_emerald", 128)
+            wares_rule += (
+                f"\n- You may also offer hiring Dorin Deepdelve ({bpe} blocks/Emerald, optional ore fees 16/8/1) "
+                "using tool {\"tool\":\"hire_dorin\",\"args\":{}} when the player asks for tunnel mining help.\n"
+            )
         override_rule = self._build_low_rep_tool_override(npc_id) if is_traitor else ""
         try:
             decision = await self.brain.decide(
@@ -5540,6 +5583,12 @@ class WorldDirector:
                 trade_note = ""
         elif tool_name == "hire_tomas" and npc_id == "freya" and self.settings.worker_tomas and not is_traitor:
             ok, note = await self._hire_tomas(player, via_freya=True)
+            trade_note = f" ({note})" if note else ""
+            if not ok:
+                decision.speech = f"Hold on, {player} — {note}"
+                trade_note = ""
+        elif tool_name == "hire_dorin" and npc_id == "orin" and self.settings.worker_dorin and not is_traitor:
+            ok, note = await self._hire_dorin(player, via_orin=True)
             trade_note = f" ({note})" if note else ""
             if not ok:
                 decision.speech = f"Hold on, {player} — {note}"
@@ -6075,6 +6124,8 @@ class WorldDirector:
             cmds.append("humanai tomas releaseall")
         cmds.append(f"humanai odette flag {'true' if self.settings.worker_odette else 'false'}")
         cmds.append(f"humanai odette synccfg {self.worker_catalog.to_odette_synccfg_str()}")
+        cmds.append(f"humanai dorin flag {'true' if self.settings.worker_dorin else 'false'}")
+        cmds.append(f"humanai dorin synccfg {self.worker_catalog.to_dorin_synccfg_str()}")
         for cmd in cmds:
             try:
                 resp = await self.rcon.command(cmd)
@@ -7038,6 +7089,187 @@ class WorldDirector:
             await self.rcon.system_notice(p, f"Odette: {res}", "yellow")
             return
         st_raw = await self.rcon.command(f"humanai odette status {cid}")
+        await self.rcon.system_notice(p, st_raw, "gold")
+
+    @staticmethod
+    def _parse_dorin_tunnel_request(message: str) -> tuple[str, str, int, str]:
+        raw = (message or "").replace("đ", "d").replace("Đ", "D")
+        low = "".join(ch for ch in unicodedata.normalize("NFKD", raw) if not unicodedata.combining(ch)).lower()
+        seg_type = "horizontal"
+        if any(k in low for k in ("stairs down", "stair down", "cau thang xuong", "di xuong", "xuong")):
+            seg_type = "stairs_down"
+        elif any(k in low for k in ("stairs up", "stair up", "cau thang len", "di len", "len")):
+            seg_type = "stairs_up"
+        direction = "north"
+        if any(k in low for k in ("south", "nam")):
+            direction = "south"
+        elif any(k in low for k in ("east", "dong")):
+            direction = "east"
+        elif any(k in low for k in ("west", "tay")):
+            direction = "west"
+        profile = "2x3"
+        m_prof = re.search(r"\b(1x2|2x3|3x3)\b", low)
+        if m_prof:
+            profile = m_prof.group(1)
+        length = 32
+        m_len = re.search(r"\b(\d{1,5})\s*(?:blocks?|khoi|buoc|m)?\b", low.replace(profile, " "))
+        if m_len:
+            length = int(m_len.group(1))
+        length = max(1, min(1024, length))
+        return seg_type, direction, length, profile
+
+    async def _hire_dorin(self, player: str, *, via_orin: bool = False) -> tuple[bool, str]:
+        p = sanitize_player(player)
+        p_key = p.lower()
+        is_vi = self.settings.message_lang == "vi"
+        if not self.settings.worker_dorin:
+            return False, "Dorin hiện đang tắt trên máy chủ." if is_vi else "Dorin is currently disabled on this server."
+        rep = await self.memory.get_reputation(p, "valoria_guild")
+        if is_guild_traitor(rep):
+            return False, "Danh vọng Hội quá thấp." if is_vi else "Guild standing is too low."
+        if not via_orin and not await self.memory.get_kv(f"worker_unlocked:dorin:{p_key}"):
+            return False, (
+                "Hãy gặp Orin để thuê Dorin lần đầu nhé."
+                if is_vi else "Speak with Orin first to unlock hiring Dorin."
+            )
+        async with self._worker_lock:
+            ch = self.worker_catalog.characters.get("dorin") or {"mc_name": "Dorin", "skin_source": "DwarvenSmith"}
+            mc_name = str(ch["mc_name"])
+            skin_src = str(ch.get("skin_source", "DwarvenSmith"))
+            create_res = await self.rcon.command(f"humanai worker create dorin {mc_name} {p}")
+            if create_res.startswith("ERR") and "exists" not in create_res:
+                return False, create_res
+            cid = f"dorin-{p_key}"
+            pos = self.player_positions.get(p) or (0.0, 64.0, 0.0, "minecraft:overworld")
+            px, py, pz = int(pos[0]), int(pos[1]), int(pos[2])
+            await self.rcon.command(f"humanai dorin setstart {cid} {px} {py} {pz}")
+            await self._preseed_skinrestorer_file(mc_name, skin_src, npc_id="dorin")
+            await self.rcon.command(
+                f"player {mc_name} spawn at {px + 1.5:.1f} {py:.1f} {pz + 1.5:.1f} facing 0 0 in minecraft:overworld in survival"
+            )
+            await self.rcon.command(f"humanai worker register {mc_name}")
+            await self._apply_fake_player_skin(mc_name, skin_src, npc_id="dorin")
+            self._active_workers["dorin"] = {
+                "mc_name": mc_name,
+                "owner": p,
+                "worker_type": "dorin",
+                "contract_id": cid,
+                "spawned_at": time.time(),
+            }
+            await self.memory.set_kv(f"worker_unlocked:dorin:{p_key}", True)
+            bpe = self.worker_catalog.get_price("dorin", "blocks_per_emerald", 128)
+            msg = (
+                f"Dorin đã nhận hợp đồng ({bpe} khối/Emerald, phí quặng tùy chọn 16/8/1)! "
+                "Nói kế hoạch hầm (vd: '@dorin đào hầm ngang 128 khối hướng bắc 2x3')."
+                if is_vi else
+                f"Dorin hired ({bpe} blocks/Emerald, optional ore fees 16/8/1)! "
+                "Describe your tunnel (e.g. '@dorin dig horizontal north 128 blocks 2x3')."
+            )
+            return True, msg
+
+    async def _handle_dorin_chat(self, player: str, message: str) -> None:
+        p = sanitize_player(player)
+        p_key = p.lower()
+        is_vi = _is_vietnamese(message) or self.settings.message_lang == "vi"
+        if not self.settings.worker_dorin:
+            await self.rcon.system_notice(
+                p,
+                "Dorin hiện đang tắt trên máy chủ." if is_vi else "Dorin is currently disabled on this server.",
+                "yellow",
+            )
+            return
+        intent = detect_worker_chat_intent(message)
+        pending = self._pending_worker_confirms.get(p_key)
+        if pending and pending.get("worker_type") == "dorin" and time.time() <= float(pending.get("expires_at", 0.0)):
+            if intent == "confirm_yes":
+                self._pending_worker_confirms.pop(p_key, None)
+                cid = str(pending["cid"])
+                seg_type, direction, length, profile = (
+                    pending["seg_type"], pending["direction"], int(pending["length"]), pending["profile"]
+                )
+                await self.rcon.command(f"humanai dorin addsegment {cid} {seg_type} {direction} {length} {profile}")
+                res = await self.rcon.command(f"humanai dorin start {cid}")
+                await self.rcon.system_notice(
+                    p,
+                    f"Dorin bắt đầu đào ({seg_type} {direction} {length} {profile}) — {res}."
+                    if is_vi else f"Dorin started ({seg_type} {direction} {length} {profile}) — {res}.",
+                    "gold",
+                )
+                return
+            if intent == "confirm_no":
+                self._pending_worker_confirms.pop(p_key, None)
+                await self.rcon.system_notice(
+                    p,
+                    "Dorin: đã hủy kế hoạch hầm." if is_vi else "Dorin: tunnel plan cancelled.",
+                    "gold",
+                )
+                return
+
+        active_info = next(
+            (v for v in self._active_workers.values() if v.get("worker_type") == "dorin" and str(v.get("owner", "")).lower() == p_key),
+            None,
+        )
+        if not active_info:
+            ok, note = await self._hire_dorin(p, via_orin=False)
+            await self.rcon.system_notice(p, note, "gold" if ok else "yellow")
+            return
+
+        cid = str(active_info.get("contract_id", f"dorin-{p_key}"))
+        if intent == "dig_tunnel":
+            seg_type, direction, length, profile = self._parse_dorin_tunnel_request(message)
+            w, h = (int(profile[0]), int(profile[2]))
+            est_blocks = length * w * (h + (1 if seg_type != "horizontal" else 0))
+            bpe = max(1, int(self.worker_catalog.get_price("dorin", "blocks_per_emerald", 128)))
+            est_em = (est_blocks + bpe - 1) // bpe
+            self._pending_worker_confirms[p_key] = {
+                "worker_type": "dorin",
+                "cid": cid,
+                "seg_type": seg_type,
+                "direction": direction,
+                "length": length,
+                "profile": profile,
+                "expires_at": time.time() + 60.0,
+            }
+            msg = (
+                f"Xác nhận hầm: {seg_type}, hướng {direction}, dài {length} khối, cỡ {profile} "
+                f"(~{est_blocks} khối, ước tính {est_em} Emerald). Mặc định để lộ quặng — nói 'được phép đào quặng' nếu muốn đào (16/8/1). Gõ '@dorin đồng ý' để bắt đầu."
+                if is_vi else
+                f"Confirm tunnel: {seg_type}, {direction}, {length} blocks, {profile} "
+                f"(~{est_blocks} blocks, est. {est_em} Emeralds). Ores stay exposed by default — say 'mine ores on' to opt in (16/8/1). Reply '@dorin yes' to start."
+            )
+            await self.rcon.system_notice(p, msg, "gold")
+            return
+        if intent == "mine_ores_on":
+            res = await self.rcon.command(f"humanai dorin mineores {cid} true")
+            await self.rcon.system_notice(p, f"Dorin: {res}", "gold")
+            return
+        if intent == "mine_ores_off":
+            res = await self.rcon.command(f"humanai dorin mineores {cid} false")
+            await self.rcon.system_notice(p, f"Dorin: {res}", "gold")
+            return
+        if intent == "discard_cobble_on":
+            res = await self.rcon.command(f"humanai dorin discardcobble {cid} true")
+            await self.rcon.system_notice(p, f"Dorin: {res}", "gold")
+            return
+        if intent == "discard_cobble_off":
+            res = await self.rcon.command(f"humanai dorin discardcobble {cid} false")
+            await self.rcon.system_notice(p, f"Dorin: {res}", "gold")
+            return
+        if intent == "pause":
+            res = await self.rcon.command(f"humanai worker pause {cid} owner")
+            await self.rcon.system_notice(p, f"Dorin: {res}", "gold")
+            return
+        if intent == "resume":
+            await self.rcon.command(f"humanai worker resume {cid}")
+            await self.rcon.command(f"humanai dorin start {cid}")
+            await self.rcon.system_notice(p, "Dorin: đã đào tiếp." if is_vi else "Dorin: resuming excavation.", "gold")
+            return
+        if intent == "stop":
+            res = await self.rcon.command(f"humanai worker stop {cid}")
+            self._active_workers.pop("dorin", None)
+            await self.rcon.system_notice(p, f"Dorin: {res}", "yellow")
+            return
+        st_raw = await self.rcon.command(f"humanai dorin status {cid}")
         await self.rcon.system_notice(p, st_raw, "gold")
 
     async def _tick_builder_contracts(self, now: float) -> None:

@@ -63,11 +63,15 @@ worker_types:
     hired_from: "orin"
     feature_flag: "AI_WORKER_DORIN"
     prices:
-      blocks_per_emerald: 64
+      blocks_per_emerald: 128
     defaults:
-      blocks_per_emerald: 64
-    quote_en: "Dorin excavates 64 blocks per Emerald along safe shored tunnels."
-    quote_vi: "Dorin đào 64 khối mỗi Emerald theo hầm an toàn có chống sập."
+      blocks_per_emerald: 128
+    ore_fees:
+      common_per_emerald: 16 # coal, copper, redstone, lapis
+      mid_per_emerald: 8     # iron, gold
+      rare_per_emerald: 1    # diamond, emerald
+    quote_en: "Dorin excavates 128 blocks per Emerald along safe shored tunnels (optional ore fees: 16/8/1 per Emerald)."
+    quote_vi: "Dorin đào 128 khối mỗi Emerald theo hầm an toàn có chống sập (phí quặng tùy chọn: 16/8/1 mỗi Emerald)."
 
   kestrel:
     role: "Cartographer & Scout"
