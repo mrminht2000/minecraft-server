@@ -1076,6 +1076,11 @@ class WorldDirector:
                     self.active_builders = {str(k).lower(): dict(v) for k, v in saved_builders.items() if isinstance(v, dict)}
                 saved_comps = await self.memory.get_kv("active_companions")
                 saved_comps_map = saved_comps if isinstance(saved_comps, dict) else {}
+                saved_paused = await self.memory.get_kv("paused_companions")
+                if isinstance(saved_paused, dict):
+                    self.paused_companions = {
+                        str(k).lower(): dict(v) for k, v in saved_paused.items() if isinstance(v, dict)
+                    }
 
                 for nid, cfg in self.roaming_cfgs.items():
                     if nid == "bram":
@@ -1095,7 +1100,7 @@ class WorldDirector:
                                 dimension=edim,
                                 tier=int(cfg.get("tier", 1)),
                                 is_bandit=is_bandit,
-                                stance="follow" if comp_meta else ("warning" if is_bandit else "friendly"),
+                                stance=str(comp_meta.get("stance", "follow")) if comp_meta else ("warning" if is_bandit else "friendly"),
                                 spawned_at=now,
                                 last_interaction=now,
                                 x=ex,
@@ -1105,6 +1110,10 @@ class WorldDirector:
                                 is_companion=bool(comp_meta),
                                 owner_player=str(comp_meta.get("owner", "")) if comp_meta else "",
                                 companion_expires_at=float(comp_meta.get("expires_at", 0.0)) if comp_meta else 0.0,
+                                companion_tier=str(comp_meta.get("tier", "veteran")) if comp_meta else "veteran",
+                                companion_gear_tier=int(comp_meta.get("gear_tier", 2)) if comp_meta else 2,
+                                companion_unit_cost=int(comp_meta.get("unit_cost", 12)) if comp_meta else 12,
+                                companion_prepaid_emeralds=int(comp_meta.get("prepaid_emeralds", 0)) if comp_meta else 0,
                             )
                             adopted_roaming += 1
 
@@ -1138,6 +1147,11 @@ class WorldDirector:
                 await self.rcon.command(f"kill @e[tag={tag}]")
             await self.memory.set_kv("active_builders", {})
             await self.memory.set_kv("active_companions", {})
+            saved_paused_cold = await self.memory.get_kv("paused_companions")
+            if isinstance(saved_paused_cold, dict):
+                self.paused_companions = {
+                    str(k).lower(): dict(v) for k, v in saved_paused_cold.items() if isinstance(v, dict)
+                }
             saved_timers = await self.memory.get_kv("npc_last_spawned_at")
             if isinstance(saved_timers, dict):
                 self.npc_last_spawned_at = {str(k): float(v) for k, v in saved_timers.items()}
@@ -6168,6 +6182,7 @@ class WorldDirector:
                 "gear_tier": act.companion_gear_tier,
                 "unit_cost": act.companion_unit_cost,
                 "prepaid_emeralds": act.companion_prepaid_emeralds,
+                "stance": act.stance,
             }
             for nid, act in self.active_roaming.items()
             if act.is_companion
@@ -7685,6 +7700,32 @@ class WorldDirector:
         if loose > 0:
             await self.rcon.command(f"give {p} minecraft:emerald {loose}")
 
+    async def _take_emeralds_or_blocks(self, player: str, amount: int) -> bool:
+        """Charge exact Emerald value accepting loose Emeralds and/or Emerald Blocks (1 block = 9E) with change."""
+        need = max(0, int(amount))
+        if need <= 0:
+            return True
+        p = sanitize_player(player)
+        if await self.guardrails.take_item(p, "minecraft:emerald", need):
+            return True
+        loose = await self.guardrails._count_item(p, "minecraft:emerald")
+        blocks = await self.guardrails._count_item(p, "minecraft:emerald_block")
+        if loose + blocks * 9 < need:
+            return False
+        use_loose = min(loose, need)
+        rem = need - use_loose
+        use_blocks = (rem + 8) // 9
+        change = use_blocks * 9 - rem
+        if use_blocks > 0 and not await self.guardrails.take_item(p, "minecraft:emerald_block", use_blocks):
+            return False
+        if use_loose > 0 and not await self.guardrails.take_item(p, "minecraft:emerald", use_loose):
+            if use_blocks > 0:
+                await self.rcon.command(f"give {p} minecraft:emerald_block {use_blocks}")
+            return False
+        if change > 0:
+            await self.rcon.command(f"give {p} minecraft:emerald {change}")
+        return True
+
     async def _prepay_companion_turns(self, player: str, act: ActiveRoamingNpc, req_turns: int) -> tuple[bool, str]:
         is_vi = self.settings.message_lang == "vi"
         cost = max(1, int(act.companion_unit_cost))
@@ -7699,10 +7740,10 @@ class WorldDirector:
         turns = max(1, min(int(req_turns), headroom))
         needed = turns * cost
         p = sanitize_player(player)
-        if not await self.guardrails.take_item(p, "minecraft:emerald", needed):
+        if not await self._take_emeralds_or_blocks(p, needed):
             msg = (
-                f"{act.display_name}: cần {needed} Emerald cho {turns} lượt gia hạn ({turns * 20} phút)."
-                if is_vi else f"{act.display_name}: need {needed} Emeralds for {turns} prepaid turn(s) ({turns * 20}m)."
+                f"{act.display_name}: cần {needed} Emerald (hoặc Emerald Block) cho {turns} lượt gia hạn ({turns * 20} phút)."
+                if is_vi else f"{act.display_name}: need {needed} Emeralds (or Emerald Blocks) for {turns} prepaid turn(s) ({turns * 20}m)."
             )
             return False, msg
         act.companion_prepaid_emeralds += needed
@@ -7870,7 +7911,8 @@ class WorldDirector:
             return False, "could not locate you."
         px, py, pz, dim = pos
         gear = await inspect_player_gear(self.rcon, p)
-        if not await self.guardrails.take_item(p, "minecraft:emerald", cost):
+        charged = await (self._take_emeralds_or_blocks(p, cost) if v2 else self.guardrails.take_item(p, "minecraft:emerald", cost))
+        if not charged:
             return False, f"hiring {cfg['display_name']} costs {cost} Emeralds."
 
         act = await self._spawn_adaptive_fake_player(
@@ -7884,7 +7926,10 @@ class WorldDirector:
             forced_stance="follow",
         )
         if not act:
-            await self.rcon.command(f"give {p} minecraft:emerald {cost}")
+            if v2:
+                await self._refund_emeralds_with_blocks(p, cost)
+            else:
+                await self.rcon.command(f"give {p} minecraft:emerald {cost}")
             return False, "no clear ground nearby to summon your companion (Emeralds refunded)."
 
         act.is_companion = True

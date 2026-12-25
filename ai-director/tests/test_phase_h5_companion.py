@@ -254,6 +254,116 @@ class TestH5CompanionsV2(unittest.IsolatedAsyncioTestCase):
         finally:
             await mem.close()
 
+    async def test_prepay_and_hire_with_emerald_blocks_and_change(self) -> None:
+        inv = {
+            "P01": {"minecraft:emerald_block": 2, "minecraft:emerald": 0},
+            "P02": {"minecraft:emerald_block": 1, "minecraft:emerald": 6},
+        }
+        rc = FakeRcon(replies=default_rcon_replies(players=["P01", "P02"], inventories=inv))
+        d, mem, _ = await _make_h5_director(self.tmp_dir, companion_v2=True, rcon=rc)
+        try:
+            a = _fake_spawn(d, "sera", "P01")
+            a.is_companion = True
+            a.owner_player = "P01"
+            a.companion_tier = "veteran"
+            a.companion_gear_tier = 2
+            a.companion_unit_cost = 16
+            a.companion_prepaid_emeralds = 0
+            a.companion_expires_at = time.time() + 600.0
+
+            # 16E paid with 2 emerald blocks (18E) -> 0 blocks, 2 loose emeralds change
+            ok, _ = await d._prepay_companion_turns("P01", a, 1)
+            self.assertTrue(ok)
+            self.assertEqual(inv["P01"]["minecraft:emerald_block"], 0)
+            self.assertEqual(inv["P01"]["minecraft:emerald"], 2)
+            self.assertEqual(a.companion_prepaid_emeralds, 16)
+
+            # Insufficient blocks + loose emeralds -> False and inventory untouched
+            ok_low, _ = await d._prepay_companion_turns("P01", a, 1)
+            self.assertFalse(ok_low)
+            self.assertEqual(inv["P01"]["minecraft:emerald_block"], 0)
+            self.assertEqual(inv["P01"]["minecraft:emerald"], 2)
+            self.assertEqual(a.companion_prepaid_emeralds, 16)
+
+            # Hire P02 (veteran=16E) with 1 block (9E) + 6 loose (15E < 16E) -> refused, untouched
+            mock_gear = AsyncMock(return_value=type("G", (), {"gear_tier": 3})())
+            async def fake_sp(**kw):
+                return _fake_spawn(d, kw["cfg"]["id"], kw["player"])
+            with (
+                patch("src.world_director.inspect_player_gear", new=mock_gear),
+                patch.object(d, "_spawn_adaptive_fake_player", side_effect=fake_sp),
+            ):
+                ok_h0, _ = await d._hire_companion("P02", "finn", tier="veteran")
+                self.assertFalse(ok_h0)
+                self.assertEqual(inv["P02"]["minecraft:emerald_block"], 1)
+                self.assertEqual(inv["P02"]["minecraft:emerald"], 6)
+                # Add 1 block (total 24E >= 16E): takes 6 loose + 2 blocks (18E) -> 2 loose change (8E left)
+                inv["P02"]["minecraft:emerald_block"] = 2
+                ok_h1, _ = await d._hire_companion("P02", "finn", tier="veteran")
+                self.assertTrue(ok_h1)
+                self.assertEqual(inv["P02"]["minecraft:emerald_block"], 0)
+                self.assertEqual(inv["P02"]["minecraft:emerald"], 8)
+        finally:
+            await mem.close()
+
+    async def test_soft_reload_restores_v2_fields_and_paused_companions(self) -> None:
+        replies = default_rcon_replies(
+            players=["P01", "Sera"],
+            positions={"P01": (0.5, 64.0, 0.5), "Sera": (2.5, 64.0, 0.5)},
+        )
+        rc = FakeRcon(replies=replies)
+        d, mem, _ = await _make_h5_director(self.tmp_dir, companion_v2=True, rcon=rc)
+        try:
+            exp = time.time() + 900.0
+            await mem.set_kv(
+                "active_companions",
+                {
+                    "sera": {
+                        "owner": "P01",
+                        "expires_at": exp,
+                        "tier": "elite",
+                        "gear_tier": 4,
+                        "unit_cost": 24,
+                        "prepaid_emeralds": 48,
+                        "stance": "guard",
+                    }
+                },
+            )
+            paused_payload = {
+                "p02": {
+                    "npc_id": "elara",
+                    "owner": "P02",
+                    "remaining_sec": 321.5,
+                    "tier": "veteran",
+                    "gear_tier": 3,
+                    "unit_cost": 16,
+                    "prepaid_emeralds": 32,
+                    "stance": "follow",
+                }
+            }
+            await mem.set_kv("paused_companions", paused_payload)
+
+            with (
+                patch.object(d, "sync_offline_whitelist_and_ops", new=AsyncMock()),
+                patch.object(d, "_setup_npc_visual_teams", new=AsyncMock()),
+                patch.object(d, "_sync_worker_config_to_java", new=AsyncMock()),
+            ):
+                await d.startup_cleanup()
+
+            self.assertIn("sera", d.active_roaming)
+            sera = d.active_roaming["sera"]
+            self.assertTrue(sera.is_companion)
+            self.assertEqual(sera.companion_tier, "elite")
+            self.assertEqual(sera.companion_gear_tier, 4)
+            self.assertEqual(sera.companion_unit_cost, 24)
+            self.assertEqual(sera.companion_prepaid_emeralds, 48)
+            self.assertEqual(sera.stance, "guard")
+            self.assertIn("p02", d.paused_companions)
+            self.assertEqual(d.paused_companions["p02"]["npc_id"], "elara")
+            self.assertEqual(d.paused_companions["p02"]["prepaid_emeralds"], 32)
+        finally:
+            await mem.close()
+
 
 if __name__ == "__main__":
     unittest.main()
