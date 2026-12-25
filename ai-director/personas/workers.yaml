@@ -39,6 +39,22 @@ worker_types:
       fee_pct_default: 30
       fee_pct_trusted: 20
       fee_pct_sworn: 15
+    encounter_chance_pct: 10
+    decline_cooldown_days: 3
+    ignore_cooldown_days: 1
+    max_price_pct: 150
+    max_villagers: 40
+    tiers:
+      - {min_points: 0, fee_pct: 30, daily_cap: 32}
+      - {min_points: 500, fee_pct: 30, daily_cap: 64}
+      - {min_points: 2000, fee_pct: 20, daily_cap: 128}
+      - {min_points: 8000, fee_pct: 20, daily_cap: 256}
+      - {min_points: 25000, fee_pct: 15, daily_cap: 0}
+    daily_quests:
+      enabled: true
+      deliver_bread_count: 32
+      villager_trades_count: 5
+      market_guard_kills: 8
     quote_en: "Odette takes 30% of Emeralds earned from Villagers (20% trusted, 15% sworn)."
     quote_vi: "Odette nhận 30% số Emerald bán cho dân làng (20% thân thiết, 15% gắn bó)."
 

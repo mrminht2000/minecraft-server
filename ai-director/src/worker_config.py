@@ -25,6 +25,42 @@ _BUILTIN_DEFAULTS: dict[str, dict[str, int]] = {
 }
 
 
+_ODETTE_DEFAULT_TIERS: list[dict[str, int]] = [
+    {"min_points": 0, "fee_pct": 30, "daily_cap": 32},
+    {"min_points": 500, "fee_pct": 30, "daily_cap": 64},
+    {"min_points": 2000, "fee_pct": 20, "daily_cap": 128},
+    {"min_points": 8000, "fee_pct": 20, "daily_cap": 256},
+    {"min_points": 25000, "fee_pct": 15, "daily_cap": 0},
+]
+
+
+def _validate_odette_tiers(raw_tiers: Any) -> list[dict[str, int]]:
+    if not isinstance(raw_tiers, list) or not raw_tiers:
+        log.warning("workers.yaml invalid odette.tiers (empty/not list) — using defaults")
+        return [dict(t) for t in _ODETTE_DEFAULT_TIERS]
+    out: list[dict[str, int]] = []
+    prev_min = -1
+    for i, item in enumerate(raw_tiers):
+        if not isinstance(item, dict):
+            log.warning("workers.yaml invalid odette.tiers[%d] — using defaults", i)
+            return [dict(t) for t in _ODETTE_DEFAULT_TIERS]
+        mp, fp, dc = item.get("min_points"), item.get("fee_pct"), item.get("daily_cap")
+        if (
+            isinstance(mp, bool) or not isinstance(mp, int)
+            or isinstance(fp, bool) or not isinstance(fp, int)
+            or isinstance(dc, bool) or not isinstance(dc, int)
+            or (i == 0 and mp != 0)
+            or (i > 0 and mp <= prev_min)
+            or fp < 0 or fp > 90
+            or dc < 0
+        ):
+            log.warning("workers.yaml invalid odette.tiers[%d]=%r — using defaults", i, item)
+            return [dict(t) for t in _ODETTE_DEFAULT_TIERS]
+        out.append({"min_points": mp, "fee_pct": fp, "daily_cap": dc})
+        prev_min = mp
+    return out
+
+
 class WorkerConfigCatalog:
     """Loads, validates, formats quotes, and tracks price changes for H0-H6 workers."""
 
@@ -33,6 +69,7 @@ class WorkerConfigCatalog:
         self.worker_types: dict[str, dict[str, Any]] = {}
         self.characters: dict[str, dict[str, Any]] = {}
         self.by_mc_name: dict[str, dict[str, Any]] = {}
+        self.odette_cfg: dict[str, Any] = {}
         self._pending_price_notices: dict[str, dict[str, Any]] = {}
         self.reload()
 
@@ -99,6 +136,27 @@ class WorkerConfigCatalog:
             new_chars[cid] = dict(ch)
             new_by_mc[mc_name.lower()] = dict(ch)
 
+        od_raw = raw_types.get("odette") if isinstance(raw_types.get("odette"), dict) else {}
+        tiers_raw = od_raw.get("tiers")
+        valid_tiers = _validate_odette_tiers(tiers_raw) if tiers_raw is not None else [dict(t) for t in _ODETTE_DEFAULT_TIERS]
+
+        def _od_int(k: str, default: int, lo: int, hi: int) -> int:
+            v = od_raw.get(k)
+            if v is None:
+                return default
+            if isinstance(v, bool) or not isinstance(v, int) or v < lo or v > hi:
+                log.warning("workers.yaml invalid odette.%s=%r — using default %d", k, v, default)
+                return default
+            return v
+
+        self.odette_cfg = {
+            "encounter_chance_pct": _od_int("encounter_chance_pct", 10, 0, 100),
+            "decline_cooldown_days": _od_int("decline_cooldown_days", 3, 1, 30),
+            "ignore_cooldown_days": _od_int("ignore_cooldown_days", 1, 1, 30),
+            "max_price_pct": _od_int("max_price_pct", 150, 100, 500),
+            "max_villagers": _od_int("max_villagers", 40, 1, 200),
+            "tiers": valid_tiers,
+        }
         self.worker_types = new_types
         self.characters = new_chars
         self.by_mc_name = new_by_mc
@@ -154,6 +212,25 @@ class WorkerConfigCatalog:
                 if is_vi else f"Bram builds at {a}/{j}/{g} blocks per Emerald."
             )
         return wt["quote_vi"] if is_vi else wt["quote_en"]
+
+    def get_odette_tiers(self) -> list[dict[str, int]]:
+        tiers = self.odette_cfg.get("tiers") if isinstance(self.odette_cfg, dict) else None
+        if isinstance(tiers, list) and tiers:
+            return [dict(t) for t in tiers]
+        return [dict(t) for t in _ODETTE_DEFAULT_TIERS]
+
+    def to_odette_synccfg_str(self) -> str:
+        c = self.odette_cfg or {}
+        tiers = self.get_odette_tiers()
+        tiers_s = ",".join(f"{t['min_points']}:{t['fee_pct']}:{t['daily_cap']}" for t in tiers)
+        return (
+            f"chance={int(c.get('encounter_chance_pct', 10))} "
+            f"declineDays={int(c.get('decline_cooldown_days', 3))} "
+            f"ignoreDays={int(c.get('ignore_cooldown_days', 1))} "
+            f"maxPrice={int(c.get('max_price_pct', 150))} "
+            f"maxVillagers={int(c.get('max_villagers', 40))} "
+            f"tiers={tiers_s}"
+        )
 
     def to_java_sync_json(self) -> str:
         payload = {wt: cfg["prices"] for wt, cfg in self.worker_types.items()}

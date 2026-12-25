@@ -400,6 +400,9 @@ class WorldDirector:
         self._worker_pending_summaries: dict[str, list[WorkerChatContext]] = {}
         self._worker_lock = asyncio.Lock()
         self._pending_worker_confirms: dict[str, dict[str, Any]] = {}
+        self._odette_pending_offers: dict[str, dict[str, Any]] = {}
+        self._odette_daily_state: dict[str, dict[str, Any]] = {}
+        self._odette_completed_qids: set[str] = set()
         self._mira_custom_cats: dict[str, list[str]] = self._load_mira_categories_json()
         self.post_death_grace_until: dict[str, float] = {}  # player_lower -> unix_ts (15m PvP spawn grace)
         self.afk_death_locks: dict[str, tuple[float, float, float]] = {}  # player_lower -> (x,y,z) frozen until active & moved > 10m
@@ -1564,6 +1567,71 @@ class WorldDirector:
                 await self.rcon.system_notice(ev.player, msg, "yellow")
             return
 
+        if ev.kind == "odette_encounter":
+            parts = ev.text.split("|")
+            if len(parts) == 6:
+                await self._handle_odette_encounter(
+                    ev.player,
+                    fee=int(parts[0]),
+                    cap=int(parts[1]),
+                    tier=int(parts[2]),
+                    x=int(parts[3]),
+                    y=int(parts[4]),
+                    z=int(parts[5]),
+                )
+            return
+
+        if ev.kind == "odette_tier_up":
+            parts = ev.text.split("|")
+            if len(parts) == 3 and ev.player in self.online_players:
+                tier_n, fee_p, cap_n = parts[0], parts[1], parts[2]
+                cap_txt = (
+                    ("không giới hạn" if cap_n == "0" else f"{cap_n}/ngày")
+                    if self.settings.message_lang == "vi"
+                    else ("unlimited" if cap_n == "0" else f"{cap_n}/day")
+                )
+                msg = (
+                    f"Odette: đã lên bậc {tier_n}! Phí mới {fee_p}%, trần {cap_txt}."
+                    if self.settings.message_lang == "vi"
+                    else f"Odette: reached tier {tier_n}! New cut {fee_p}%, cap {cap_txt}."
+                )
+                await self.rcon.system_notice(ev.player, msg, "gold")
+            return
+
+        if ev.kind == "odette_paybox_full":
+            if ev.player in self.online_players:
+                msg = (
+                    "Odette: hộp lương đã đầy Emerald, tạm dừng bán để không mất đồ!"
+                    if self.settings.message_lang == "vi"
+                    else "Odette: paybox is full of Emeralds — pausing sales to stay safe!"
+                )
+                await self.rcon.system_notice(ev.player, msg, "yellow")
+            return
+
+        if ev.kind == "odette_stop_reason":
+            parts = ev.text.split("|", 1)
+            reason = parts[1] if len(parts) > 1 else "idle"
+            if ev.player in self.online_players:
+                msg = (
+                    f"Odette tạm nghỉ ({reason})."
+                    if self.settings.message_lang == "vi"
+                    else f"Odette is resting ({reason})."
+                )
+                await self.rcon.system_notice(ev.player, msg, "gold")
+            return
+
+        if ev.kind == "odette_quest_progress":
+            parts = ev.text.split("|", 1)
+            if len(parts) == 2:
+                qid, prog_s = parts[0], parts[1]
+                cur_s, _, req_s = prog_s.partition("/")
+                st = self._odette_daily_state.get(ev.player.lower())
+                if st and st.get("qid") == qid:
+                    st["progress"] = int(cur_s or "0")
+                    if int(cur_s or "0") >= int(req_s or "1"):
+                        await self._complete_odette_daily_quest(ev.player, qid)
+            return
+
         if ev.kind == "worker_idle_logout":
             parts = ev.text.split("|", 1)
             worker_id = parts[0].strip().lower()
@@ -2300,6 +2368,11 @@ class WorldDirector:
         # Direct `@tomas` / `@alder` mention (H2 farmhand & herd tender, gated by AI_WORKER_TOMAS)
         if lower.startswith("@tomas") or "@tomas" in lower or lower.startswith("@alder") or "@alder" in lower:
             await self._handle_tomas_chat(player, message)
+            return
+
+        # Direct `@odette` / `@lucan` mention (HO merchant broker, gated by AI_WORKER_ODETTE)
+        if lower.startswith("@odette") or "@odette" in lower or lower.startswith("@lucan") or "@lucan" in lower:
+            await self._handle_odette_chat(player, message)
             return
 
         # --- Minimal admin/setup helpers (regular players never need `!` prefixes!) ---
@@ -5999,6 +6072,8 @@ class WorldDirector:
         cmds: list[str] = [cfg_cmd, price_cmd, mira_cats_cmd]
         if not self.settings.worker_tomas:
             cmds.append("humanai tomas releaseall")
+        cmds.append(f"humanai odette flag {'true' if self.settings.worker_odette else 'false'}")
+        cmds.append(f"humanai odette synccfg {self.worker_catalog.to_odette_synccfg_str()}")
         for cmd in cmds:
             try:
                 resp = await self.rcon.command(cmd)
@@ -6541,6 +6616,336 @@ class WorldDirector:
             return
         st_raw = await self.rcon.command(f"humanai tomas status {cid}")
         await self.rcon.system_notice(p, st_raw, "green")
+
+    async def _handle_odette_encounter(
+        self,
+        player: str,
+        *,
+        fee: int,
+        cap: int,
+        tier: int,
+        x: int,
+        y: int,
+        z: int,
+    ) -> None:
+        if not self.settings.worker_odette:
+            return
+        p = sanitize_player(player)
+        p_key = p.lower()
+        # Only pitch one player at a time per HO.1
+        if self._odette_pending_offers and p_key not in self._odette_pending_offers:
+            return
+        ch = self.worker_catalog.characters.get("odette") or {"mc_name": "Odette", "skin_source": "Countess"}
+        mc_name = str(ch["mc_name"])
+        skin_src = str(ch.get("skin_source", "Countess"))
+        await self._preseed_skinrestorer_file(mc_name, skin_src, npc_id="odette")
+        sx, sy, sz = x + 12.0, float(y), z + 4.0
+        await self.rcon.command(
+            f"player {mc_name} spawn at {sx:.1f} {sy:.1f} {sz:.1f} facing 0 0 in minecraft:overworld in survival"
+        )
+        await self.rcon.command(f"humanai worker register {mc_name}")
+        await self._apply_fake_player_skin(mc_name, skin_src, npc_id="odette")
+        self._odette_pending_offers[p_key] = {
+            "player": p,
+            "fee": fee,
+            "cap": cap,
+            "tier": tier,
+            "x": x,
+            "y": y,
+            "z": z,
+            "expires_at": time.time() + 180.0,
+        }
+        is_vi = self.settings.message_lang == "vi"
+        cap_txt = (
+            ("không giới hạn" if cap <= 0 else str(cap))
+            if is_vi else ("no cap" if cap <= 0 else str(cap))
+        )
+        pitch = (
+            f"Ta bán hàng của ngươi cho dân làng. Ta lấy {fee}%, tối đa {cap_txt} Emerald mỗi ngày. Hợp tác chứ?"
+            if is_vi
+            else f"I sell your goods to the villagers. My cut is {fee}%, up to {cap_txt} emeralds a day. Shall we?"
+        )
+        await self.rcon.system_notice(p, pitch, "gold")
+
+    async def _tick_odette_offers(self, now: float) -> None:
+        for p_key, offer in list(self._odette_pending_offers.items()):
+            if now <= float(offer.get("expires_at", 0.0)):
+                continue
+            self._odette_pending_offers.pop(p_key, None)
+            player = str(offer.get("player", p_key))
+            await self.rcon.command(f"humanai odette cooldown {sanitize_player(player)} ignore")
+            is_vi = self.settings.message_lang == "vi"
+            await self.rcon.system_notice(
+                player,
+                "Odette: để khi khác vậy — ta sẽ quay lại sau 1 ngày game."
+                if is_vi else "Odette: perhaps another time — I'll return in a game day.",
+                "gold",
+            )
+
+    @staticmethod
+    def _parse_odette_sell_rule(message: str) -> tuple[str, int]:
+        low = (message or "").lower()
+        item_map = (
+            (("lúa mì", "lua mi", "wheat"), "minecraft:wheat"),
+            (("giấy", "giay", "paper"), "minecraft:paper"),
+            (("cà rốt", "ca rot", "carrot"), "minecraft:carrot"),
+            (("khoai tây", "khoai tay", "potato"), "minecraft:potato"),
+            (("mía", "mia", "sugar cane", "sugarcane"), "minecraft:sugar_cane"),
+            (("bí ngô", "bi ngo", "pumpkin"), "minecraft:pumpkin"),
+            (("dưa", "dua", "melon"), "minecraft:melon"),
+            (("thịt thối", "thit thoi", "rotten flesh"), "minecraft:rotten_flesh"),
+            (("que", "stick"), "minecraft:stick"),
+            (("than", "coal"), "minecraft:coal"),
+        )
+        item_id = ""
+        for kws, iid in item_map:
+            if any(k in low for k in kws):
+                item_id = iid
+                break
+        if not item_id:
+            m_raw = re.search(r"(minecraft:[a-z0-9_]+)", low)
+            if m_raw:
+                item_id = m_raw.group(1)
+        reserve = 0
+        m_stack = re.search(r"(?:chừa|chua|giữ|giu|keep|reserve)\s+(\d{1,4})\s*(stack|chồng|chong)?", low)
+        if m_stack:
+            n = int(m_stack.group(1))
+            reserve = n * 64 if m_stack.group(2) else n
+        return item_id, max(0, reserve)
+
+    async def _hire_odette(self, player: str) -> tuple[bool, str]:
+        p = sanitize_player(player)
+        p_key = p.lower()
+        is_vi = self.settings.message_lang == "vi"
+        if not self.settings.worker_odette:
+            return False, "Odette hiện đang tắt." if is_vi else "Odette is currently disabled."
+        rep = await self.memory.get_reputation(p, "valoria_guild")
+        if is_guild_traitor(rep):
+            return False, "Danh vọng Hội quá thấp." if is_vi else "Guild standing is too low."
+        async with self._worker_lock:
+            ch = self.worker_catalog.characters.get("odette") or {"mc_name": "Odette", "skin_source": "Countess"}
+            mc_name = str(ch["mc_name"])
+            skin_src = str(ch.get("skin_source", "Countess"))
+            create_res = await self.rcon.command(f"humanai worker create odette {mc_name} {p}")
+            if create_res.startswith("ERR") and "exists" not in create_res:
+                return False, create_res
+            cid = f"odette-{p_key}"
+            pos = self.player_positions.get(p) or (0.0, 64.0, 0.0, "minecraft:overworld")
+            px, py, pz = int(pos[0]), int(pos[1]), int(pos[2])
+            await self.rcon.command(
+                f'humanai worker setzone {cid} "minecraft:overworld" {px - 32} {py - 12} {pz - 32} {px + 32} {py + 20} {pz + 32}'
+            )
+            await self.rcon.command(f"humanai odette start {cid}")
+            await self._preseed_skinrestorer_file(mc_name, skin_src, npc_id="odette")
+            await self.rcon.command(
+                f"player {mc_name} spawn at {px + 1.5:.1f} {py:.1f} {pz + 1.5:.1f} facing 0 0 in minecraft:overworld in survival"
+            )
+            await self.rcon.command(f"humanai worker register {mc_name}")
+            await self._apply_fake_player_skin(mc_name, skin_src, npc_id="odette")
+            self._active_workers["odette"] = {
+                "mc_name": mc_name,
+                "owner": p,
+                "worker_type": "odette",
+                "contract_id": cid,
+                "spawned_at": time.time(),
+            }
+            await self.memory.set_kv(f"worker_unlocked:odette:{p_key}", True)
+            msg = (
+                "Odette đã nhận hợp đồng! Chỉ rương hàng và nói món được bán (ví dụ: '@odette bán lúa mì, chừa 2 stack')."
+                if is_vi else
+                "Odette hired! Point to your stock chest and say what to sell (e.g. '@odette sell wheat keep 2 stacks')."
+            )
+            return True, msg
+
+    async def _issue_odette_daily_quest(self, player: str, *, day_key: str | None = None, avoid_type: str = "") -> dict[str, Any] | None:
+        p = sanitize_player(player)
+        p_key = p.lower()
+        today = day_key or time.strftime("%Y-%m-%d", time.gmtime())
+        st = self._odette_daily_state.get(p_key) or await self.memory.get_kv(f"odette_daily:{p_key}") or {}
+        if st.get("day_key") == today and not avoid_type and st.get("qid"):
+            return st
+        last_type = avoid_type or str(st.get("last_type") or st.get("quest_type") or "")
+        # Inspect available villager professions in contract zone so impossible quests are never issued
+        cid = f"odette-{p_key}"
+        v_raw = await self.rcon.command(f"humanai odette villagers {cid}")
+        has_farmer = "farmer" in v_raw.lower()
+        candidates: list[tuple[str, str, int, str]] = [
+            ("deliver_item", "minecraft:bread", 32, "Mang ta 32 bánh mì trước khi chợ tan"),
+            ("market_guard", "hostile", 8, "Hạ 8 quái quanh làng đêm nay"),
+        ]
+        if has_farmer or "VILLAGERS none" in v_raw or "Unknown" in v_raw:
+            candidates.append(("villager_trade", "farmer", 5, "Tự bán 5 lượt cho một Farmer"))
+        else:
+            candidates.append(("villager_trade", "any", 5, "Tự bán 5 lượt cho dân làng"))
+        filtered = [c for c in candidates if c[0] != last_type] or candidates
+        qtype, target, req, summary = filtered[0]
+        qid = f"odq-{p_key}-{today}-{int(time.time()) % 10000}"
+        new_st = {
+            "qid": qid,
+            "day_key": today,
+            "quest_type": qtype,
+            "target": target,
+            "required_count": req,
+            "progress": 0,
+            "reward_emeralds": 0,
+            "summary": summary,
+            "rerolled": bool(st.get("rerolled", False) if st.get("day_key") == today else False),
+            "last_type": qtype,
+            "status": "active",
+            "expires_at": time.time() + 86_400.0,
+        }
+        self._odette_daily_state[p_key] = new_st
+        await self.memory.set_kv(f"odette_daily:{p_key}", new_st)
+        try:
+            await self.rcon.command(f'humanai odette setquest {p} {qid} {qtype} "{target}" {req}')
+        except Exception:  # noqa: BLE001
+            pass
+        return new_st
+
+    async def _reroll_odette_daily_quest(self, player: str, *, day_key: str | None = None) -> dict[str, Any] | None:
+        p = sanitize_player(player)
+        p_key = p.lower()
+        today = day_key or time.strftime("%Y-%m-%d", time.gmtime())
+        st = self._odette_daily_state.get(p_key) or await self.memory.get_kv(f"odette_daily:{p_key}") or {}
+        if st.get("day_key") != today or not st.get("qid"):
+            return await self._issue_odette_daily_quest(p, day_key=today)
+        if st.get("rerolled"):
+            return None
+        prev_type = str(st.get("quest_type", ""))
+        st["rerolled"] = True
+        self._odette_daily_state[p_key] = st
+        new_q = await self._issue_odette_daily_quest(p, day_key=today, avoid_type=prev_type)
+        if new_q is not None:
+            new_q["rerolled"] = True
+            self._odette_daily_state[p_key] = new_q
+            await self.memory.set_kv(f"odette_daily:{p_key}", new_q)
+        return new_q
+
+    async def _complete_odette_daily_quest(self, player: str, qid: str) -> tuple[bool, str]:
+        p = sanitize_player(player)
+        p_key = p.lower()
+        if qid in self._odette_completed_qids:
+            return False, "already_credited"
+        persisted = await self.memory.get_kv(f"odette_done_qids:{p_key}") or []
+        if isinstance(persisted, list) and qid in persisted:
+            self._odette_completed_qids.add(qid)
+            return False, "already_credited"
+        self._odette_completed_qids.add(qid)
+        done_list = list(persisted) if isinstance(persisted, list) else []
+        done_list.append(qid)
+        await self.memory.set_kv(f"odette_done_qids:{p_key}", done_list[-60:])
+        res = await self.rcon.command(f"humanai odette completequest {p} {qid}")
+        st = self._odette_daily_state.get(p_key)
+        if st and st.get("qid") == qid:
+            st["status"] = "completed"
+            await self.memory.set_kv(f"odette_daily:{p_key}", st)
+        return True, res
+
+    async def _handle_odette_chat(self, player: str, message: str) -> None:
+        p = sanitize_player(player)
+        p_key = p.lower()
+        is_vi = _is_vietnamese(message) or self.settings.message_lang == "vi"
+        if not self.settings.worker_odette:
+            await self.rcon.system_notice(
+                p,
+                "Odette hiện đang tắt trên máy chủ." if is_vi else "Odette is currently disabled on this server.",
+                "yellow",
+            )
+            return
+        intent = detect_worker_chat_intent(message)
+        pending = self._odette_pending_offers.get(p_key)
+        if pending and time.time() <= float(pending.get("expires_at", 0.0)):
+            if intent == "confirm_yes":
+                self._odette_pending_offers.pop(p_key, None)
+                ok, note = await self._hire_odette(p)
+                await self.rcon.system_notice(p, note, "gold" if ok else "yellow")
+                return
+            if intent == "confirm_no":
+                self._odette_pending_offers.pop(p_key, None)
+                await self.rcon.command(f"humanai odette cooldown {p} decline")
+                await self.rcon.system_notice(
+                    p,
+                    "Odette: hiểu rồi, ta xin phép lui. 3 ngày game nữa ta quay lại!"
+                    if is_vi else "Odette: understood, I'll take my leave and return in 3 game days!",
+                    "gold",
+                )
+                return
+
+        active_info = next(
+            (v for v in self._active_workers.values() if v.get("worker_type") == "odette" and str(v.get("owner", "")).lower() == p_key),
+            None,
+        )
+        if not active_info:
+            unlocked = bool(await self.memory.get_kv(f"worker_unlocked:odette:{p_key}"))
+            if unlocked:
+                ok, note = await self._hire_odette(p)
+                await self.rcon.system_notice(p, note, "gold" if ok else "yellow")
+                return
+            await self.rcon.system_notice(
+                p,
+                "Hãy tự giao dịch với dân làng thật để Odette tự tìm tới bạn trước nhé."
+                if is_vi else "Trade with a real villager first so Odette seeks you out.",
+                "gold",
+            )
+            return
+
+        cid = str(active_info.get("contract_id", f"odette-{p_key}"))
+        if intent == "allow_sell":
+            item_id, reserve = self._parse_odette_sell_rule(message)
+            if not item_id:
+                await self.rcon.system_notice(
+                    p,
+                    "Nói rõ món cần bán nhé (vd: lúa mì, giấy, cà rốt, khoai tây)."
+                    if is_vi else "Specify the item to sell (e.g. wheat, paper, carrot, potato).",
+                    "gold",
+                )
+                return
+            res = await self.rcon.command(f'humanai odette allow {cid} "{item_id}" {reserve}')
+            if "Incorrect argument" in res:
+                res = await self.rcon.command(f"humanai odette allow {cid} {item_id} {reserve}")
+            await self.rcon.system_notice(
+                p,
+                f"Đã cho phép bán {item_id}, chừa lại {reserve} cái ({res})."
+                if is_vi else f"Allowed selling {item_id}, keeping {reserve} ({res}).",
+                "gold",
+            )
+            return
+        if intent == "daily_quest":
+            q = await self._issue_odette_daily_quest(p)
+            msg = (
+                f"Nhiệm vụ hôm nay của Odette: {q['summary']} (0/{q['required_count']}, thưởng thân mật Odette)."
+                if is_vi else f"Odette's daily task: {q['summary']} (0/{q['required_count']}, broker affinity reward)."
+            )
+            await self.rcon.system_notice(p, msg, "gold")
+            return
+        if intent == "reroll_quest":
+            q = await self._reroll_odette_daily_quest(p)
+            if q is None:
+                await self.rcon.system_notice(
+                    p,
+                    "Hôm nay bạn đã đổi nhiệm vụ 1 lần rồi — hẹn sau 07:00 nhé!"
+                    if is_vi else "You've already rerolled today's task — reset at 00:00 UTC!",
+                    "yellow",
+                )
+                return
+            await self.rcon.system_notice(p, f"Nhiệm vụ mới: {q['summary']}", "gold")
+            return
+        if intent == "pause":
+            res = await self.rcon.command(f"humanai worker pause {cid} owner")
+            await self.rcon.system_notice(p, f"Odette: {res}", "gold")
+            return
+        if intent == "resume":
+            await self.rcon.command(f"humanai worker resume {cid}")
+            await self.rcon.command(f"humanai odette start {cid}")
+            await self.rcon.system_notice(p, "Odette: đã tiếp tục bán hàng." if is_vi else "Odette: resuming sales.", "gold")
+            return
+        if intent == "stop":
+            res = await self.rcon.command(f"humanai worker stop {cid}")
+            self._active_workers.pop("odette", None)
+            await self.rcon.system_notice(p, f"Odette: {res}", "yellow")
+            return
+        st_raw = await self.rcon.command(f"humanai odette status {cid}")
+        await self.rcon.system_notice(p, st_raw, "gold")
 
     async def _tick_builder_contracts(self, now: float) -> None:
         """Enforce Bram contract expiration; extend +300s if actively WORKING (not PAUSED)."""
@@ -7338,6 +7743,7 @@ class WorldDirector:
 
                 self._maybe_emit_metrics(now)
                 await self._tick_workers(now)
+                await self._tick_odette_offers(now)
 
                 if not self.online_players:
                     self.first_player_seen_at = 0.0
@@ -7637,6 +8043,27 @@ class WorldDirector:
                 "reward_txt": rew_txt,
                 "expires_txt": exp_txt,
                 "self_only": bool(q.get("self_only", False)),
+            })
+        od_q = self._odette_daily_state.get(player.lower()) or await self.memory.get_kv(f"odette_daily:{player.lower()}")
+        if isinstance(od_q, dict) and od_q.get("status") == "active" and od_q.get("qid"):
+            entries.append({
+                "id": 0,
+                "npc_id": "odette",
+                "npc_name": "Odette the Broker",
+                "npc_short": "Odette",
+                "quest_type": str(od_q.get("quest_type", "villager_trade")),
+                "target": str(od_q.get("target", "")),
+                "required_count": int(od_q.get("required_count", 1)),
+                "current_count": int(od_q.get("progress", 0)),
+                "raw_count": int(od_q.get("progress", 0)),
+                "objective_label": str(od_q.get("target", "task")),
+                "ready": int(od_q.get("progress", 0)) >= int(od_q.get("required_count", 1)),
+                "location_txt": "làng/trading hall" if lang == "vi" else "village/trading hall",
+                "distance": 0.0,
+                "direction": "",
+                "reward_txt": "Thân mật Odette." if lang == "vi" else "Odette affinity.",
+                "expires_txt": "",
+                "self_only": True,
             })
         return entries
 

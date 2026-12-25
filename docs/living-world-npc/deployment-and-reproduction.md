@@ -57,6 +57,7 @@ AI_COMPANION_V2=false
 BRAM_CONTRACT_V2=false
 # Mira categories YAML: ai-director/personas/mira_categories.yaml (synced via `humanai mira synccats`)
 # Tomas forced chunks: auto-released via `humanai tomas releaseall` when AI_WORKER_TOMAS=false
+# Odette broker config: configured in ai-director/personas/workers.yaml (synced via `humanai odette flag` & `synccfg`)
 
 # --- LLM Routing (Tùy chọn — bỏ trống vẫn chạy 100% Offline Brain) ---
 # 1. Primary fast local gateway (khuyến nghị alias no-think + shared prefix cache)

@@ -107,6 +107,28 @@ def parse_line_event(line: str) -> LogEvent | None:
         m_wpf = re.match(r"^WORKER_PRODUCE_FULL\s+([A-Za-z0-9_]+)\s+([A-Za-z0-9_]+)$", payload)
         if m_wpf:
             return LogEvent("worker_produce_full", m_wpf.group(2), m_wpf.group(1))
+        m_oe = re.match(
+            r"^ODETTE_ENCOUNTER\s+([A-Za-z0-9_]+)\s+fee=(\d+)\s+cap=(\d+)\s+tier=(\d+)\s+x=(-?\d+)\s+y=(-?\d+)\s+z=(-?\d+)$",
+            payload,
+        )
+        if m_oe:
+            return LogEvent(
+                "odette_encounter",
+                m_oe.group(1),
+                f"{m_oe.group(2)}|{m_oe.group(3)}|{m_oe.group(4)}|{m_oe.group(5)}|{m_oe.group(6)}|{m_oe.group(7)}",
+            )
+        m_otu = re.match(r"^ODETTE_TIER_UP\s+([A-Za-z0-9_]+)\s+tier=(\d+)\s+fee=(\d+)\s+cap=(\d+)$", payload)
+        if m_otu:
+            return LogEvent("odette_tier_up", m_otu.group(1), f"{m_otu.group(2)}|{m_otu.group(3)}|{m_otu.group(4)}")
+        m_opf = re.match(r"^ODETTE_PAYBOX_FULL\s+([A-Za-z0-9_]+)\s+([A-Za-z0-9_]+)$", payload)
+        if m_opf:
+            return LogEvent("odette_paybox_full", m_opf.group(2), m_opf.group(1))
+        m_osr = re.match(r"^ODETTE_STOP_REASON\s+([A-Za-z0-9_]+)\s+([A-Za-z0-9_]+)\s+(\S+)$", payload)
+        if m_osr:
+            return LogEvent("odette_stop_reason", m_osr.group(2), f"{m_osr.group(1)}|{m_osr.group(3)}")
+        m_oqp = re.match(r"^ODETTE_QUEST_PROGRESS\s+([A-Za-z0-9_]+)\s+(\S+)\s+(\d+/\d+)$", payload)
+        if m_oqp:
+            return LogEvent("odette_quest_progress", m_oqp.group(1), f"{m_oqp.group(2)}|{m_oqp.group(3)}")
         m_wil = re.match(r"^WORKER_IDLE_LOGOUT\s+([A-Za-z0-9_]+)\s+([A-Za-z0-9_]+)\s+([A-Za-z0-9_]+)$", payload)
         if m_wil:
             return LogEvent("worker_idle_logout", m_wil.group(2), f"{m_wil.group(1)}|{m_wil.group(3)}")
