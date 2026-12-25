@@ -130,6 +130,9 @@ class TestF3HarnessLogic(unittest.TestCase):
         def fake_restart(container: str, hard_kill: bool, wait_ready) -> None:
             fake_instance.online.clear()
             fake_instance.after_restart = True
+            # No save-all flush may immediately precede any SIGKILL!
+            if hard_kill and fake_instance.cmds:
+                self.assertNotEqual(fake_instance.cmds[-1], "save-all flush", "SIGKILL must not be preceded by save-all flush!")
             wait_ready()
 
         args = argparse.Namespace(
@@ -142,6 +145,7 @@ class TestF3HarnessLogic(unittest.TestCase):
             patch.object(mod, "count_region_units", side_effect=fake_count_region),
             patch.object(mod, "build_test_house", side_effect=lambda r, ox, oy, oz: (r.cmd("save-all flush"), 100)[1]),
             patch.object(mod, "count_refund_chest_items", side_effect=lambda _r, _c: 50 if fake_instance.phase == "cancelled" else 0),
+            patch.object(mod, "get_autosave_age_s", return_value=("autosave=12.0s", 12.0)),
             patch.object(mod.time, "sleep", return_value=None),
         ):
             # Also mark idle after wait_for_pct(100) queries audit
@@ -155,12 +159,14 @@ class TestF3HarnessLogic(unittest.TestCase):
             rows = mod.run_suite(args)
 
         row_map = {sid: (st, det) for sid, st, det in rows}
+        for required_id in ("F-1", "F-2", "F-3", "F-4", "F-5", "F-5b", "F-6", "F-7", "F-7b", "F-8", "F-9", "F-10"):
+            self.assertIn(required_id, row_map, f"Missing scenario {required_id} in run_suite output")
         # F-3 must audit chest automatically, never "kiểm tay rương"
         self.assertNotEqual(row_map["F-3"][0], "kiểm tay rương")
         self.assertEqual(row_map["F-3"][0], "đạt", row_map["F-3"])
         # F-6 must fail when coordinates are missing from ERR message!
         self.assertEqual(row_map["F-6"][0], "lỗi")
-        # save-all flush must be issued before restart/kill
+        # save-all flush must still be issued for clean restarts (F-4/F-8/F-9)
         self.assertIn("save-all flush", fake_instance.cmds)
         # Landing pad must be placed before spawning actors in survival
         first_spawn_idx = next(i for i, c in enumerate(fake_instance.cmds) if c.startswith("player MoveTester spawn "))
