@@ -9,6 +9,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY personas/ ./personas/
+COPY skins/ ./skins/
 COPY src/ ./src/
 
 RUN mkdir -p /data/ai-director && chmod 777 /data/ai-director

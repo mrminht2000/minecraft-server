@@ -1,0 +1,362 @@
+{
+  "aetherion": {
+    "mc_name": "Aetherion",
+    "display_name": "Seraph Aetherion",
+    "skin_source": "Tyrael",
+    "model": "classic",
+    "texture_url": "https://textures.minecraft.net/texture/83d8abc3eb744dc479c5ed7f524cbee28698255de94f4ac2812e0316e58c8b55",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODEyNTg1Nzc5MSwKICAicHJvZmlsZUlkIiA6ICJiOTBhZTczNTg4NDg0YmJhODgyNDU1M2MxNTU1NmYwNCIsCiAgInByb2ZpbGVOYW1lIiA6ICJUeXJhZWwiLAogICJzaWduYXR1cmVSZXF1aXJlZCIgOiB0cnVlLAogICJ0ZXh0dXJlcyIgOiB7CiAgICAiU0tJTiIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvODNkOGFiYzNlYjc0NGRjNDc5YzVlZDdmNTI0Y2JlZTI4Njk4MjU1ZGU5NGY0YWMyODEyZTAzMTZlNThjOGI1NSIKICAgIH0KICB9Cn0=",
+    "signature": "wOsRFz4tfHuIsl90Pvw/G0HBoIql6ReNNofrwRPwmQ/kTmeD0LiU3g5wR6NCQOnPSG/d2EW47ztjrSeaZlQT7dWHr7t37RtsinSCnarld+6f3h46+u+QsbLFG3Q5Nzew/P1W/5MEMLYkWVHY00av6djc3B5nDi+rHOkmU4Psla1UP2GkKpTReqk4JxYTRT2bZBrnkfBCKTHuIO9eXwqrl6eJfQVJk09f4A0vN1FUkiM9l1+LA5RTIuiHUOGf6S4GJ5mRd12IfVMeb1atskrMyrjs1xDEL9WeGjK9j08/02bEYKCGb9uMsyE0KLfkJih1LJ4BD45FkoAaZEx9hZ5UWT3fLQE2umAixPLXKWEUQwZm+jpVl2QPg7lqIb/rWDQvU1g5RsWXeJWSEnXnoh2NlcQGTwyNc+w3PBSGu9KrcrB71U1wlK1TggmBuSTY6LbK0dit50jmTNpLBKpJG3cjPQJl/wmVAzpowyjOTopWVKNFme4ifoNg2pNGF+NOh7PpCQa7BaegVopWfHoEGh+vwtP9fa8lKhzBigvgnJpPE0VXe0uxXdFdcfUhrL8ZgQyB8vhUuM1WyHJod3RhLx7rZjpjXKkK7WZvLNSD8T0HjNlhD2muaLW9+0UrqjELRuLJxML5vrbxzSmlqTf4lhld0QLTGT4ZwvQ8PFe9tLxP+kk=",
+    "png_file": "skins/aetherion.png"
+  },
+  "barnaby": {
+    "mc_name": "Barnaby",
+    "display_name": "Barnaby the Peddler",
+    "skin_source": "Merchant",
+    "model": "classic",
+    "texture_url": "https://textures.minecraft.net/texture/864d431651d8ce7da2d8f88dd822d9557d7bcf9b0b5d0a8ed13b989881fadbef",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODEyNTg1Nzc5OCwKICAicHJvZmlsZUlkIiA6ICJhMzllZjU3YTM4N2M0Y2QxOTc0MDU5YjczMmViYzdhNSIsCiAgInByb2ZpbGVOYW1lIiA6ICJNZXJjaGFudCIsCiAgInNpZ25hdHVyZVJlcXVpcmVkIiA6IHRydWUsCiAgInRleHR1cmVzIiA6IHsKICAgICJTS0lOIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS84NjRkNDMxNjUxZDhjZTdkYTJkOGY4OGRkODIyZDk1NTdkN2JjZjliMGI1ZDBhOGVkMTNiOTg5ODgxZmFkYmVmIgogICAgfQogIH0KfQ==",
+    "signature": "lsrg9M4Sp20oUnvcV6hToHVo67/HyyHe6yehs0sp0EZI0+OPkVNGS9Ul0sFT6dike+vkam8vli3uD5xUGP5VDlXCbsAYuzwJtKsqz1VsoVnOxTPm5obZPDUIi83USoyvhsFSbp9tpwI9YAfk65EEnXVwh24du6eNGbx0UiWGEIH2w/dfuAPC94AYFhVkeU1RN6VwKMXN0stPyd/wWNIklJz1km8BbvRyMlVJ925SUgh6ncVc7/9Wqvcw9PX5fQWjPB3TbMwJUwKrBFRQ5n2gRyk+jo52mK3pkOjXkh1tyjibTHezc5lXvvC0ArmR86OGJu8yqfUlsZsIiAJsg6Rhq0+vI+nKpI+6lGaCUffB6PsrpzDXvjyJZhiNgHlyyAmpfAYMWBDZeCgvBmsv0JbKHgh3hBYxBQSbhH7RGOlt6Q7RVjieBq/XnlctPBY1O2skKZtygWlF/qZCePpDKjNOOJwCqN2Irq2EPcpHPoMAbSFfYRCDJUq5H3iVLO3L4VvreSDKFQg5zEIcKDRin7iyc/lygaHwMNdGEKldKiCR95BAiicCyvcmUMhB80RpJd8/EfSl2cT74nWEx+ZTZZqjObfj6r+5jR9rsh/eeZl1XNff4L8KNNvrZnkRay9W7gfXFfeEA5CcEHd+sCMzwM2+X7vZwo4JLCLccMs+AZwbXUk=",
+    "png_file": "skins/barnaby.png"
+  },
+  "orin": {
+    "mc_name": "Orin",
+    "display_name": "Orin Ironforge",
+    "skin_source": "Gimli",
+    "model": "classic",
+    "texture_url": "https://textures.minecraft.net/texture/8f0790d9758b14ce5f417816c015728745a5d8a43048a9d0a41d0e168ed27d60",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODEyNTg1NzIyOSwKICAicHJvZmlsZUlkIiA6ICI5MTkwMjQzZjY5YWQ0YTFiYjU2MGQxMDQxMWE2MzVjNiIsCiAgInByb2ZpbGVOYW1lIiA6ICJHaW1saSIsCiAgInNpZ25hdHVyZVJlcXVpcmVkIiA6IHRydWUsCiAgInRleHR1cmVzIiA6IHsKICAgICJTS0lOIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS84ZjA3OTBkOTc1OGIxNGNlNWY0MTc4MTZjMDE1NzI4NzQ1YTVkOGE0MzA0OGE5ZDBhNDFkMGUxNjhlZDI3ZDYwIgogICAgfSwKICAgICJDQVBFIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS8zMDhiMzJhOWUzMDMxNTVhMGI0MjYyZjllNTQ4M2FkNGEyMmUzNDEyZTg0ZmU4Mzg1YTBiZGQ3M2RjNDFmYTg5IgogICAgfQogIH0KfQ==",
+    "signature": "lO7JC8ua5h9dDecmxMC5SJ01fooiRP1cKhzRW+0n15YYGqHYMRgLdLEkA1lo8NXAJ+Pp3D900tp9od0ecWIdn/sovzLLVMYVIARJqYtUhqyuJfwIgfN53aRni6FUyJu+ZcAAQnh0tRJub/aIBZFDtn5WyBYnCxTddPIjETtSRC2lMgY1isNDRgQV76xAgo/rXop+2iHHLlUbDvf9xEA/fVOGuDQVK0i/s7sH3uVksrrwn2FLwwNXxiOlWfaVdVkWdUkLSwKKVlYYmh67WIiACMFUfyO7Urs1604zIL+FEJZmHe6Ug9kyjFOa0P/IOShk1J933IcEJQSXxtaPoge0NMRVqfiQylLRbF9fCSaxBEvfHj21Q3n4OMakoZ/K/B+EDSIeCxTM/KzSCXwXa5uwlVForX0hJIea+UrmohpndOee/1Sg8Xm0moGH4sPIqXUBlMkturCsBBM4LW15x1wO58fxqz6W4eY5H7cNhIIAYbOhDakdjgjVQtVcHgGJ6si6zPoHbpeT5pUSPrNAaKCXbiKrl2XT6pfuMPDthn5VIi4yEePI/mNVH6vDAv130FJfJstfTD0cSuaCKIs8yhGcjEANKIG11CE3lzouGLfbvEGacf87RPzXT9ClkA+XpbBtX98/u7lZSVVpfSPAITGb+LJTwwVoIWahVU3VZVJK6rw=",
+    "png_file": "skins/orin.png"
+  },
+  "lyra": {
+    "mc_name": "Lyra",
+    "display_name": "Lyra Starweaver",
+    "skin_source": "ElvenMage",
+    "model": "classic",
+    "texture_url": "https://textures.minecraft.net/texture/95248b9f7caf390f83ead4cd66da6bc45f2e697961a27d55b9ae6f87560cc15c",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODEyNTcxNTg0NywKICAicHJvZmlsZUlkIiA6ICI5ZjY2MTY0YmFkMzc0OGM3ODhjMTdjYWNhZGRjMWZhMiIsCiAgInByb2ZpbGVOYW1lIiA6ICJFbHZlbk1hZ2UiLAogICJzaWduYXR1cmVSZXF1aXJlZCIgOiB0cnVlLAogICJ0ZXh0dXJlcyIgOiB7CiAgICAiU0tJTiIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvOTUyNDhiOWY3Y2FmMzkwZjgzZWFkNGNkNjZkYTZiYzQ1ZjJlNjk3OTYxYTI3ZDU1YjlhZTZmODc1NjBjYzE1YyIKICAgIH0KICB9Cn0=",
+    "signature": "UXVATKiQQtGIcFarGmX5Eavc59N4WQtqiktR8qzcaVH1f86p947PAHAJ24lU6IqleRtC//nPA9iuS4dMwBQOk5DcXIWoWMm092bEnOuh3Oxdg4fWrFnrJgf7s9s9AxbtilDDPt3zEmZrWXSwV2ydaB1BvgVOSl1Wjtq/3wTk0gnmjcFCgslfWKs4Gm0cgETzohvNbhSsgOZCWg6yr/jA8n4RJ/J4aNlZy/k1RyX4RAPNz5ZekKKV+Rk9x3rLfVh+Un4P9DrdUCS9O5z070wEVXZhbGK7NTRjA/x0Fsdxuaw5OnHKvPO/pPDK6M3UJeTy7n0xKzLC3JicyszuUHE1adIbreEnMEBKuxgVSXWOBPDvgAp/Lwh7V0Mr/OeY6T0pnf64FvM/yKNS/XHW4/ETM8UERlvH0EmUzyw6BxMfAR0P6fuU9Ma5PXtUcjUuusRQuU2VGTQa74va6nyORGa60G8udHIvj/ARej46TNPIh/ALYPKZTMfJ3SIjtwL6yZXnbQ8QjZ3Jc6jrZQjtofNr4149WVFWtcnRQyZefOgHA+GuRp/kLkJyvzEGZWZv4OlwkPPxOyCZGbDHKc0mxwNa8VbJvzPyrW8y5XrACo78xU4dwkrhdH9wxMxlTO/M8l6ysTpaXtVe5CXHQZaFW430140CpACrMCOZKoBOudRtaDE=",
+    "png_file": "skins/lyra.png"
+  },
+  "aldric": {
+    "mc_name": "Aldric",
+    "display_name": "Aldric the Chronicler",
+    "skin_source": "Gandalf",
+    "model": "classic",
+    "texture_url": "https://textures.minecraft.net/texture/e562986c71d2c79515904a7f176c06e1b18577cbbfce69ab6f222489eb9f1b63",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODEyNTg1ODM5NSwKICAicHJvZmlsZUlkIiA6ICI0MGQ3OWQ0Zjg5YmE0ZDVlYTFjYTE2ODczZjMwY2VkNiIsCiAgInByb2ZpbGVOYW1lIiA6ICJHYW5kYWxmIiwKICAic2lnbmF0dXJlUmVxdWlyZWQiIDogdHJ1ZSwKICAidGV4dHVyZXMiIDogewogICAgIlNLSU4iIDogewogICAgICAidXJsIiA6ICJodHRwOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlL2U1NjI5ODZjNzFkMmM3OTUxNTkwNGE3ZjE3NmMwNmUxYjE4NTc3Y2JiZmNlNjlhYjZmMjIyNDg5ZWI5ZjFiNjMiCiAgICB9CiAgfQp9",
+    "signature": "RCnTMo6NwAfZeF/s1lVTNVh/abaLdZ9HkljO3PmfijU4Bwzfh/zmZVVWC+WXA5ZMII+xCrm4z3KYqn53DRhwP7lI9xkCqrJwpusgKfURcdbS/gdrYqYdNf1INnDV0z6YzLBJxim91eOb70Erq2fWiwJE9qbFP/DrcwCWbenoeOmBkTVfV0+RzI6RA1B1PCJTcqFmWsnNnv577syudZZHqEEzT8eEStt63XVrZtHHbuuW1kmluJSLuSe8vOghxY2IEaiuyGwvtt1/kKhP8WrgXrVV5YaH/WqDS8y7V3EOjKlQCJU9WPINxyUtAzQLLucNgPcDSPw+MtxbvBcAyZY4JKmKR/eZiFiIWf823ThQxSyLgS3oPxMuH1nXLrNhWxuIZvnQ+ZhdDvlAp2Z7xG49LeHM62p0bxqhGrYQyCJB4jIg+oawbcPgJz3YdJUuQTHwKGfYubgjlkjDnVu6lwp01LChqFji+xLwYJBO/2W5THZZ7w8a0Lu+u0y+4j4kA33RlEVN6IZH73WkgOm8dIUzSZA5lI9qqU/7OPNWPbWgmbUenxADkZOwFJAhFWXVCoL6tmyz+btjh7kdfev/KJVPJPsacgpZ02d+dpCVQzm4Y+2CpEIyUFNa2DTIsXjG+pdYusV18PwwS2cH7mpR/XBEqHHVAVTtNz5kOskeOa8rmfE=",
+    "png_file": "skins/aldric.png"
+  },
+  "vesper": {
+    "mc_name": "Vesper",
+    "display_name": "Vesper the Ember Broker",
+    "skin_source": "EnderKing",
+    "model": "classic",
+    "texture_url": "https://textures.minecraft.net/texture/f26b09758472d1fd5a316e6b77eed442025db12623a4dafa218478fa4060866b",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODEyNTg1Nzc5MSwKICAicHJvZmlsZUlkIiA6ICIwZGM4NDgzNGI1YTY0MjFiYTUzODg2OWE4YjNjZjAwNCIsCiAgInByb2ZpbGVOYW1lIiA6ICJFbmRlcktpbmciLAogICJzaWduYXR1cmVSZXF1aXJlZCIgOiB0cnVlLAogICJ0ZXh0dXJlcyIgOiB7CiAgICAiU0tJTiIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjI2YjA5NzU4NDcyZDFmZDVhMzE2ZTZiNzdlZWQ0NDIwMjVkYjEyNjIzYTRkYWZhMjE4NDc4ZmE0MDYwODY2YiIKICAgIH0KICB9Cn0=",
+    "signature": "mFmbZ2Mn1lic+bVOkvh3rZi+0SqZ72AgoDkTU68qtyR7eD2DTNPkaj5QXIuu7cb1Y9wwn8DjO5rtf6UWuH+fPo7iUIqplwkCJcSoLFwr05WGNKx4C7JksRMd51P2b0F8cO+im/6AXIwJL6N+hOqRdplfUL0fTy5BDMYtK5obB+4fwo5OJaGY/zyDT3mUGNnosEkBVl+LwnL+aqZnaPXAexdxoBaE3ve8seSo+vFYxAJE8X0FZ7ItOdbbDQ7OBwv7rFU4waebqb0Se1om7LTZLm3jtKQA/Q4fivK2PseBhM1Vg8wZ0ioNM66acBzSTp5PuECo8EIwgW/b0qv9g+8k4MMAcNWl8l6bgjYt80qHZj7KS0TId6RbKhBw9RMsna7fS9atDQjwsDhLmMWEMDaOsDNqNEdKX+vEV3WUgJlfqM0sIryLl6ChZ5Il8fy37khQIDOzCo3vFF8rgF2u0H15Nit4Pp8l9srwE+d6734CBzWmtsls5NyzU6mK8sPQRQyk/J4QP6GBpE3FI7x2+JDxRHQw/8fUjlHEfEl01HHQscnbXwKHCtgIhJDEGGpqkzsXYstyujoAXk/PllPh2oLLXGxBRmEtlrXKznmbS7WOUxLa1FKXeiQpyZdu9DEX5wqLSPY/ZmkF/a/ymY974xyJz9V0I9cCuI8V8/okzo/n46k=",
+    "png_file": "skins/vesper.png"
+  },
+  "cedric": {
+    "mc_name": "Cedric",
+    "display_name": "Master Cedric",
+    "skin_source": "Noble",
+    "model": "classic",
+    "texture_url": "https://textures.minecraft.net/texture/c39a0c2d56819dcf85800a1c40971189c3133ef60d9dbf44e49a7ab943b93499",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODEyNTg1NzgzOCwKICAicHJvZmlsZUlkIiA6ICI3NzFkM2ZjZWNiZTg0OGI3YjFjMDA2ZTZiNmViNWJjOSIsCiAgInByb2ZpbGVOYW1lIiA6ICJOb2JsZSIsCiAgInNpZ25hdHVyZVJlcXVpcmVkIiA6IHRydWUsCiAgInRleHR1cmVzIiA6IHsKICAgICJTS0lOIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS9jMzlhMGMyZDU2ODE5ZGNmODU4MDBhMWM0MDk3MTE4OWMzMTMzZWY2MGQ5ZGJmNDRlNDlhN2FiOTQzYjkzNDk5IgogICAgfQogIH0KfQ==",
+    "signature": "YpahQnuWoiixpgAFDJmBqfY+d4j9B2RW9wh0oTEbLBwnnDPn9keAWdrzEca0XpHH6FJbeS2m2uNR6tDz7T+Dm5ka14bZLLzZV48MhqegBY2Qh1/ju4Gxw2ZEK2ABg38KBlE9FezEL/Sopi/YQTzXwdMXV2qo+7zgDM59ndkT9de+TUmg3JMIN23q00OQGP9OcyjZwdDFps66svvMJWdnlTFiQ3HlYlBncY2+4xvRl9c5rBFKBbG0IgU0+Clp3tC5c56E9rDz3SLHKffJgrOr8NwrfmjuHSjcZjfhUjEts86YQFqDVO0HbL3Nx4tLdm+FGmeiiiCHya6DHWdeWilZFwsQH2dm+Owxv1BL25YENMx3Rkg5orQ61Ao3Yh7Fk8VCDcAyUiVXWrRonb2dvRPxctDBEpITgB3yk7Ojor2zVY4Sb/HM6rCyU0XcLYImp0cQid0P9Pg8/Irzkd14xUka3zHSNnCDmD5MlcU+lCQRZkBbn0uWaCZrqVdJetTqXuHQm2uDZp2yBRSicu2hHlz1PzJhHpd6BvdVB8W9aqVn+N3YELgGZjLXndiQlhscuH12FZdTNVgEEyyRbxebmYj9kG2njoxd308LzQ12VgITjisDpR9dxwsT4AGzrUPweKD2MYnitgxtQ1g3BgSLFmS5G2MOiQIi6LWlW13sDSC6tQI=",
+    "png_file": "skins/cedric.png"
+  },
+  "eldrin": {
+    "mc_name": "Eldrin",
+    "display_name": "Eldrin the Enchanter",
+    "skin_source": "Pyromancer",
+    "model": "classic",
+    "texture_url": "https://textures.minecraft.net/texture/5e41e3ff44a0cfe4b72eeceb05979894a0a521ba22da4b1481a95f924afb336c",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODEyNTg1NzgwNCwKICAicHJvZmlsZUlkIiA6ICI4MWI5NWU2YjU3Nzk0M2JkOWMzYzM4NjNlMzVlMzZjNiIsCiAgInByb2ZpbGVOYW1lIiA6ICJQeXJvbWFuY2VyIiwKICAic2lnbmF0dXJlUmVxdWlyZWQiIDogdHJ1ZSwKICAidGV4dHVyZXMiIDogewogICAgIlNLSU4iIDogewogICAgICAidXJsIiA6ICJodHRwOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlLzVlNDFlM2ZmNDRhMGNmZTRiNzJlZWNlYjA1OTc5ODk0YTBhNTIxYmEyMmRhNGIxNDgxYTk1ZjkyNGFmYjMzNmMiCiAgICB9CiAgfQp9",
+    "signature": "njnOLN4Q7tXMaMXzskrZ+c7ZKfZAeWTVHhK51qG8hxMGsiyG5jzLc7elqFuyGV8zEFs0N5cxnCDi11fb1doFBeWdN+/K8nD6MVzsC3ksXpIiQ01na7Q0dYosu/vg+j+7P7Ja7BFml4as+WWTjFZugnZAJHkC5P9ZLow/N0xv68qC4m7Gu3tc4m82MMkJ7NlRvq2OrAhrW3c4DnGF9tzRzvQsmQG7MaM3faOodwvi5GI+E4Kw8Hf6rRIHGUGFQsMeLihciIC5sDK+SNHiKVZxsytalb5Iwa81rZW4u+4MlBTiu4hkT2uZfZb/QKn1FV+PwdG42D5oWdxUcnWez8VDHbcuMcMEhySixSisggvY/WplktHOuGN3hr/y4JVwCi0vl+8XqTxJze2MMNGwhB2z0bXFbWeGCl7Yr4MC7lA6gUfAw2fjomeCWMDcwrzKLFxP6rqtXAnlG5hK0ZFj7Nm1BbOfBt2vo0cPWI7zUv95xzTZ6J6KvCmuq+7Bw8J+6UxTy8yACvNbwKHlimx4EuFaWGkB4oeIa0eIOvTBxki+nmImko+FVrc0AhdazAlunxLxT/e1D23YbXCUbdWCWIfBtBmEjrcXXtxgz66R8vOmsNWpaLmADaZCiDjL+cQvFK8HsMgqYtdspwWG98lxtCX5FnofjyuJZLTnBkn9CN31jvc=",
+    "png_file": "skins/eldrin.png"
+  },
+  "thorne": {
+    "mc_name": "Thorne",
+    "display_name": "Captain Thorne",
+    "skin_source": "Spartan",
+    "model": "classic",
+    "texture_url": "https://textures.minecraft.net/texture/d88522bc824833704c833f76de114f37b6d8990a15eeddc64ae0cbd289ab9603",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODEyNTg1ODM3MSwKICAicHJvZmlsZUlkIiA6ICIzMGNlM2RhNDAyNmQ0ODAzODdhZjI3ODcxNzgwN2IxNSIsCiAgInByb2ZpbGVOYW1lIiA6ICJTcGFydGFuIiwKICAic2lnbmF0dXJlUmVxdWlyZWQiIDogdHJ1ZSwKICAidGV4dHVyZXMiIDogewogICAgIlNLSU4iIDogewogICAgICAidXJsIiA6ICJodHRwOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlL2Q4ODUyMmJjODI0ODMzNzA0YzgzM2Y3NmRlMTE0ZjM3YjZkODk5MGExNWVlZGRjNjRhZTBjYmQyODlhYjk2MDMiCiAgICB9LAogICAgIkNBUEUiIDogewogICAgICAidXJsIiA6ICJodHRwOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlLzIzNDBjMGUwM2RkMjRhMTFiMTVhOGIzM2MyYTdlOWUzMmFiYjIwNTFiMjQ4MWQwYmE3ZGVmZDYzNWNhN2E5MzMiCiAgICB9CiAgfQp9",
+    "signature": "m95cUkt9RvJjnN2/8inUlB5Cj2yqVhDOfukOe+bq86VBSUDgaABlcOAyMA4xF3vdB3dzihS7rwtvTkvFYh6cPvJJksAuf2dvm1drwuLJhAok2v77BZnWkJX/uoIMAW6LUnxNYoN3HkZtZkaYoU/UhSnPidqY0o8UM4cy8R7q7WlTknQX2fgjpExo70nKSE7sMs8EQZt5P4DqhTYT+Ty2P5B7oZaZTYMZ+1E1wXuO7Nva22gzrXknzPdgY7f38ml6U+w8gm/1toNyeeLbD3yYp0lifzsEIuIbVVbNUiY0BxoRhsOjbyAsvymkTCeso8kTgd1TmgAOwjFhHYIrvAfnRBUEIc5k66hcO5LTV99LmuGCUdTwI6mlG1po3h2AuyvqLARcN+brg2d2cGNM74MtXqXOKqoY7WvWBkN2mntJRgfNb9Syq1LvHuc11Zuj0/eMzzb0VVOo5+z2i2NH0gTAyY1fqj/ZuT9nD5uX715GgLGCKOuYzI0Qp8BydK+rF73FDXm+Hrgd1kCMNHO87XycXPG815adyld3HfYwEifPPteKQtQ4GTAPXB+4hVPUJaKfeQ59DQho7uwV8MVOAlthVmaorHg5mgNfJm55chWJPc0Ks/EQLo0VbcaqBL8ub+piA0BGsD5v5dkBvoOx2dJVnlJrqbhHfMAORSNDr3ibi5M=",
+    "png_file": "skins/thorne.png"
+  },
+  "freya": {
+    "mc_name": "Freya",
+    "display_name": "Freya the Harvestkeeper",
+    "skin_source": "ElfGirl",
+    "model": "slim",
+    "texture_url": "https://textures.minecraft.net/texture/e7659d06b991050796cea530706bbbdcb09cf8f8ad173a08001b7c1e7db09cf9",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODEyNTcyMzk5MSwKICAicHJvZmlsZUlkIiA6ICI4ZmJhMGRhYmQzNTM0YjgwOWI4YmFkOGYwYTM2OWRiNCIsCiAgInByb2ZpbGVOYW1lIiA6ICJFbGZHaXJsIiwKICAic2lnbmF0dXJlUmVxdWlyZWQiIDogdHJ1ZSwKICAidGV4dHVyZXMiIDogewogICAgIlNLSU4iIDogewogICAgICAidXJsIiA6ICJodHRwOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlL2U3NjU5ZDA2Yjk5MTA1MDc5NmNlYTUzMDcwNmJiYmRjYjA5Y2Y4ZjhhZDE3M2EwODAwMWI3YzFlN2RiMDljZjkiLAogICAgICAibWV0YWRhdGEiIDogewogICAgICAgICJtb2RlbCIgOiAic2xpbSIKICAgICAgfQogICAgfSwKICAgICJDQVBFIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS9jYjQwYTkyZTMyYjU3ZmQ3MzJhMDBmYzMyNWU3YWZiMDBhN2NhNzQ5MzZhZDUwZDhlODYwMTUyZTQ4MmNmYmRlIgogICAgfQogIH0KfQ==",
+    "signature": "G3k0g1LSA6aREGCJpQXbmk9fGxHmEkc6OaPeXfPrQTyYVWG4iM8EQMKnYA6BWVlqFw9INhTiiprAJG58OzAzgWuP55XNgp8UESi59E3iHqcPfJFmb9tncYL9CGLuir+1qyV8QxBNBWej4DjEBCTZLMbBBcv80yuG+CoB3B5BgrORVQAXsDCMaoHNe3WGz8s2OjZGyfAPB/FpoCqsDe6NLW37BzVpykkL3TDL+TbpKxM/o1S4rNv6Da1mLUVigiGN9wOnLWdkA03UlFbjyzUgiblC7bv+MXwfBnsz9ezRQ7+5hk820lsIbQ2ThyHM1vtdRjNpOLYZbWUgfJ6g6vBYvfv5vzFXd0umubGUCPYB7DPB2mRov7poVqr8Nvn19+V/ROYfifi7K4x5kgb51OAc1AkEvaoo4e3Lql6JQ1hIvynUt8CTGx3ybBHF0QJs9HxNcMrpJuSNBs8QLdPWgYLjrMJ6gbk8WQEpmB1JRFxG0RXiNffSHkDsbpryg59DGS8DWCXR+7srvkIZIApIdaL2GfAQFb9kSQoJVgt30O/EUKfLfL5MfoSIbRCdrs14LrkiVDR195hm/kWb4ksuw1xqVNV38OKzh14sUA9CJPwC8m331e3n48LX6T9aNw26f/qoegDtmk5LqLpcRP8Si0ATgySFCTSn5voOCU+YqMFK07g=",
+    "png_file": "skins/freya.png"
+  },
+  "xylar": {
+    "mc_name": "Xylar",
+    "display_name": "Xylar the Riftwright",
+    "skin_source": "Phantom",
+    "model": "classic",
+    "texture_url": "https://textures.minecraft.net/texture/916014734bd73041e440803634e1f6c10d5d12701dbe2106bd4a3283369ac08f",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODEyNTg1Nzg4MiwKICAicHJvZmlsZUlkIiA6ICIxYmRlYTE2MTdmNmQ0NTViYjkwOWY1Nzg2YWZiZWYwYiIsCiAgInByb2ZpbGVOYW1lIiA6ICJQaGFudG9tIiwKICAic2lnbmF0dXJlUmVxdWlyZWQiIDogdHJ1ZSwKICAidGV4dHVyZXMiIDogewogICAgIlNLSU4iIDogewogICAgICAidXJsIiA6ICJodHRwOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlLzkxNjAxNDczNGJkNzMwNDFlNDQwODAzNjM0ZTFmNmMxMGQ1ZDEyNzAxZGJlMjEwNmJkNGEzMjgzMzY5YWMwOGYiCiAgICB9LAogICAgIkNBUEUiIDogewogICAgICAidXJsIiA6ICJodHRwOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlL2IwY2MwODg0MDcwMDQ0NzMyMmQ5NTNhMDJiOTY1ZjFkNjVhMTNhNjAzYmY2NGIxN2M4MDNjMjE0NDZmZTE2MzUiCiAgICB9CiAgfQp9",
+    "signature": "LdCylqWtXTnnY5qEfVYSJb0glwHhuqFyP6djh99dhS1hsc4Aydl3nyvrzkfUqS6gejVVV2mG3ZFMIEtBxK1dtSgzqhiGBsRXMcYS3mCkPecJuI7FOXAzbOjIaAHA5m5Ghi2kQbRvzhy07qSokuoPxoOMgogjb0Hq6HnH25cK/XtW7adWXreGum9RI8osvyCj8wWSX0ffr6ZNmiFAXaDYTNBA7aXcAlw50hJcvWkQisnKKTf0oHJEu0Eyf8n2ERT85m8ka+cvm3pJWUxDT9kievK8DkHuewki9BxDLSsEkTRA6wp78Lsf705JmxNhHK0anocWbBKalVUfY/FyzEFleUCUIs/Sw2TVbFj5ZonDX7A0JU8eVHgtIjqWGTWpXE3jk/Bavgd+9BP1k0tdFdrxgmmkiHb0xS3Ii4RWg6z3zxH75zliH1Zx00pE/rMkKeG/HVvQddS3BtYlP7ALiGVVxNQDyWg3ZqUXy5yxiX7jDLQr/rqxaMOrU7rVuEnS5HV5bNZHNkXrHIMY2zq3aeWs5C73OuoCUwKNNHNhGzYomSbcCZoGUOrm07NYj8OpF9wtt6sCeRKMV56hZlZZo65wCiAypTe0LThT+/m8q4g6YRe+tiw/MwKkoVppFgd99E4wXlAzL9XvWc47RA+e8Gccx9z7AlEmUjcFd4DwzuHXna8=",
+    "png_file": "skins/xylar.png"
+  },
+  "valen": {
+    "mc_name": "Valen",
+    "display_name": "Archon Valen",
+    "skin_source": "Paladin",
+    "model": "classic",
+    "texture_url": "https://textures.minecraft.net/texture/7ab6c929af247fc9e54392e0779f2f0358ac59cc16703e5a4368042409cd8f38",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODEyNTg1OTQ5MywKICAicHJvZmlsZUlkIiA6ICI5NDI4ZGJmZGEzNmE0NDFlODAyODFmMWZiNjE4NTMzMSIsCiAgInByb2ZpbGVOYW1lIiA6ICJQYWxhZGluIiwKICAic2lnbmF0dXJlUmVxdWlyZWQiIDogdHJ1ZSwKICAidGV4dHVyZXMiIDogewogICAgIlNLSU4iIDogewogICAgICAidXJsIiA6ICJodHRwOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlLzdhYjZjOTI5YWYyNDdmYzllNTQzOTJlMDc3OWYyZjAzNThhYzU5Y2MxNjcwM2U1YTQzNjgwNDI0MDljZDhmMzgiCiAgICB9LAogICAgIkNBUEUiIDogewogICAgICAidXJsIiA6ICJodHRwOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlLzIzNDBjMGUwM2RkMjRhMTFiMTVhOGIzM2MyYTdlOWUzMmFiYjIwNTFiMjQ4MWQwYmE3ZGVmZDYzNWNhN2E5MzMiCiAgICB9CiAgfQp9",
+    "signature": "N8T590l3pY7azumAh7SlfdPWbhm5D93lJPgBOgfvZzlCwwDPnHdOywH8Dp14ZxBkf6QI/qSy/Dj26vdXS7HNH5wtODI+O+A1rG80VAFTKG8X+5T6AwTeox2ddgfC8Oxd93x7/hs6OliwTrFbP5XfHrA0SItT/j+FZULZDlMB2Z6joFM22fRDqOBmn3LpqJu0ArGsEEhSRwwieszxMFZWUpuPHrvkT7VKmQ4p8rDhMubFJYYpFPcqzw6MaI5fU85G0rwcw/cl+vWd/0eD09RSOUvQcoUj68gDUhPA+d+pw3YjEaUfIxcX0J8/Fjr3t45qOL3TTYARbZxk2/LsUyB9UYrcBSzVitY/7/D33IghtLsOuHPthGcP5EoAt289TZQp/VeKeTq7X5arE/2VnW6u+42KdzGTv5KXlk3UVOaBPRhlsu3RLSwxQSHvhcKYnEbHZPd7E9KiZxVM14/LUW5imhTc8+xL/mzP215jvcfc5uK32/WbPpZuSWJJ4ji4mOlJxXww4be3L4qYx+mHqq5acdkclp+lnhqbll63D0ux9fpVGo6YX4kbfC6mr1ZPPPhV8Rb9GaJat0sdNg2tTu6KdODcMESw3wwDMMZCHrKzB56hSMCf+0K1aWj2GeZuUX25Dm0bFcZKTclSuYa3WmR5/D2gNgmaO3XhmdkDyp48p0I=",
+    "png_file": "skins/valen.png"
+  },
+  "garrett": {
+    "mc_name": "Garrett",
+    "display_name": "Garrett the Cutpurse",
+    "skin_source": "RobinHood",
+    "model": "classic",
+    "texture_url": "https://textures.minecraft.net/texture/d0653416995718709c4b41af31823390e16fbbd0ef6cad3f1919c48e76baa314",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODEyNTg1ODMyMywKICAicHJvZmlsZUlkIiA6ICI2NzI2NzE0MmE5MDE0ZmJiYjgzNjgzZTE3Mzk4YjliYyIsCiAgInByb2ZpbGVOYW1lIiA6ICJSb2Jpbkhvb2QiLAogICJzaWduYXR1cmVSZXF1aXJlZCIgOiB0cnVlLAogICJ0ZXh0dXJlcyIgOiB7CiAgICAiU0tJTiIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZDA2NTM0MTY5OTU3MTg3MDljNGI0MWFmMzE4MjMzOTBlMTZmYmJkMGVmNmNhZDNmMTkxOWM0OGU3NmJhYTMxNCIKICAgIH0KICB9Cn0=",
+    "signature": "ReaVj7XNMSUIoJx2LvJtSTDMltkaJc1TErR77S+YPoodhkHbXJfukWYj3P/Dy0UjqdjYM6Nk0RyZwOV1AGlzd92k8uqmhxHwNllDvA9SmvhcNOJZ29pEyYXzREBS7wxuyIqmcJeIoYi1X0l0zJbnVf4r4cn8oi431Vxi9mgfBD3R31bV/mFdorNSMnDjBWpFFi70uXlzZC8o5j8LXPzl5AKhd0m1Ptq+sCVEl7GqdtoeplCHHjKxB5m03GzBS3MTrgzw57lDVBT/TZGW1CP3bHHpj29YSgk1GzQ6wpf0wxgqAtm7URlEU65u2FQOSo6tOVHWMG8b+uLCsgtJZyJ1hhEuRhnRXx5BjL37r1fm8hXeJrCR20fbFQmzNThkO9KKFHIFybgfTM5vL4Gd/GbgOq5v1bm2vZRn+4CNqFhbcDSVXklGsMycqAux9PWgPkV4ANlx0V6c29MvMW++3tolD3AwFJe5qYH4Bnezivo07hZzRpnllCLkY8pXjMZbOnwEIVJpOi8UK5deP2T0HbrTXNmCbLArAHlxjbYXXb9Q6hqbDevzDH5UNquH9ILSlCzuNXatWzhHg7ltJANH6Kzpqt9A3QLG5kYhZzVu4ImmHzaxgd2ha6XNrA9uu42EQrHTnK0bkwU5jSLtCzS0U8yXGzO+7xhukh21UXrszd5oB6U=",
+    "png_file": "skins/garrett.png"
+  },
+  "riven": {
+    "mc_name": "Riven",
+    "display_name": "Riven Nightstalker",
+    "skin_source": "Mercenary",
+    "model": "classic",
+    "texture_url": "https://textures.minecraft.net/texture/6e47d4d26d48c8fbbecae7380b99005245d94e63b00204e6de8a11d63dd948ff",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODEyNTg1ODkxMiwKICAicHJvZmlsZUlkIiA6ICJjZWMyYjVkMWQ4N2U0MGEwYWRiMTI1ZjgwMTkzNzI3MyIsCiAgInByb2ZpbGVOYW1lIiA6ICJNZXJjZW5hcnkiLAogICJzaWduYXR1cmVSZXF1aXJlZCIgOiB0cnVlLAogICJ0ZXh0dXJlcyIgOiB7CiAgICAiU0tJTiIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNmU0N2Q0ZDI2ZDQ4YzhmYmJlY2FlNzM4MGI5OTAwNTI0NWQ5NGU2M2IwMDIwNGU2ZGU4YTExZDYzZGQ5NDhmZiIKICAgIH0KICB9Cn0=",
+    "signature": "Hok2/YLoLidGZOKlN6D9V4f+lpoiew7PXkQFQOhEmVqiFczr3L0euhWIAanLhSKebUE51Bx6UQMXGpdCWB3tk/7eGmG0OucJWw4yz/9iXkslxZZ2/gudpdAqGhkcw8OgdQi/Ln1lsc0uXHBHCKueOTLNW3dxKxh53ywndauBjgc3+CNmlJY8sgplnw/KqQQhxrKmI4IwjzZjSFgaZ9xikGjCkXbOXjtnIRix2JXQD1VNpJrSkgkxyblpqTXnzermMrKvhxhG3UQjOY5OKvLiBk3lX9QQPGbO8TsLO5HVX0fWFjxNHxvMGFfOWsBDd9jVAW989WnOOl+8O2XmAPq9vmbxvYXH9UbohjI65wAkrjIvMSy3SmH6DAbM/5PUu3dAlSs2xKo60pnvlmcwiqVo/NNiUayx4StBImjejmkJaB9k3aGPFshZnpROJtevgaOlx2TiDbjPyFYRvjeD98kPCr+UjR8W0X/l8BqbkcPD+ce+JfcLdig+JwCq40H5HEFMY2Vdu8Ak+FQlGomIzDaenWrAUemg/LMcdACXonHr7YhlSfnkPvZPk75Gow9QxufeovIviINULkzaCirZtcEH+oQZk/ozw0QEpTzy2BuUARnVehxyMR2ZNEvEd5EHtDcolr65INSxrTC+6LQfGQXiSa/heqxHVwsk+r54yBezmJM=",
+    "png_file": "skins/riven.png"
+  },
+  "vexia": {
+    "mc_name": "Vexia",
+    "display_name": "Vexia Duskbow",
+    "skin_source": "Sylvanas",
+    "model": "classic",
+    "texture_url": "https://textures.minecraft.net/texture/9214f8bf93dc6a78de50079a31ef3dea4e3c0426281b16f7ed74c5d58611010d",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODEyNTg1OTQ3OSwKICAicHJvZmlsZUlkIiA6ICI1ODk2YzBhOTk2MGY0YjM1YWNlYzQyNWViNWMyNGZiOCIsCiAgInByb2ZpbGVOYW1lIiA6ICJTeWx2YW5hcyIsCiAgInNpZ25hdHVyZVJlcXVpcmVkIiA6IHRydWUsCiAgInRleHR1cmVzIiA6IHsKICAgICJTS0lOIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS85MjE0ZjhiZjkzZGM2YTc4ZGU1MDA3OWEzMWVmM2RlYTRlM2MwNDI2MjgxYjE2ZjdlZDc0YzVkNTg2MTEwMTBkIgogICAgfSwKICAgICJDQVBFIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS9iMGNjMDg4NDA3MDA0NDczMjJkOTUzYTAyYjk2NWYxZDY1YTEzYTYwM2JmNjRiMTdjODAzYzIxNDQ2ZmUxNjM1IgogICAgfQogIH0KfQ==",
+    "signature": "xnBe9qg09BKIS1puJXiCOxcPKzycjZwnDcSxa4xHqlMJ2yS6QNMcTcQpMqpPfg4tkz57IUjiN5ChdO+2rlhfEeRULuXUmCU+jddFrDvPh8J5TBayp1l4szmjsZ8cIR6Mc7bTaBA46xbvawv8Hu0RMIBgfYQ3dvncJRFf8fnWBvm2WhnPvfk7atBXDY+XPgmE/yalBtGBzNg1hZK7nTWNhXDuNHezBq3Rp29K6075lqjmtisneMZE5e8oq//kyRbreV/75j3ZOzt/A+DzeRhmu4CEgllwCo7O3rt2hWYLsxY4WlaQ+KSEjb8T8aKL9AIHmKy3SW9i/oMlwTYUOSocxNf4K2okxQsk8lp2rIih5X8iTqcQmYs5yakPoq2Q5XAyAiiU+Ky5skDsNGDZl8hklc1UIrNgiMmLcWa89W9tjilu9mZFRp0yEvmbqFV1WMFsENPAD5KL7Gy0bS9cO8OZyepLq5jtMKWw8cxa/1y1lBhCY/S+mvI6IJ4iveuq1zTCOiqZLljdOATXCmhuwx/Rsnme7DdrpXF9MFtGGooV46SFtvWErjRJuIW/1Lz4nBJkrTkostpmOjHgD1NzpYqBqNUxSpz9SHoVBBpszyK3ARsa1Rz+js15h15HsJcykMnhk2FIeYYYWP/xJ1JPovorqZMI6j/QfwSBRtX87/H+dWg=",
+    "png_file": "skins/vexia.png"
+  },
+  "kaelen": {
+    "mc_name": "Kaelen",
+    "display_name": "Sir Kaelen the Fallen",
+    "skin_source": "Arthas",
+    "model": "classic",
+    "texture_url": "https://textures.minecraft.net/texture/2837db5fe29d800ae87f7660d22be94fae23a8e1a06c2605d54c4ec28c2330a8",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODEyNTg1ODkzOCwKICAicHJvZmlsZUlkIiA6ICJiNWJlODhmMjQ3NTg0ODg1OTI5YzlmZTRkYjg1NjIyNiIsCiAgInByb2ZpbGVOYW1lIiA6ICJBcnRoYXMiLAogICJzaWduYXR1cmVSZXF1aXJlZCIgOiB0cnVlLAogICJ0ZXh0dXJlcyIgOiB7CiAgICAiU0tJTiIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMjgzN2RiNWZlMjlkODAwYWU4N2Y3NjYwZDIyYmU5NGZhZTIzYThlMWEwNmMyNjA1ZDU0YzRlYzI4YzIzMzBhOCIKICAgIH0KICB9Cn0=",
+    "signature": "e0Y2OaCFX+aFneXspXtLv47p1X5ubQZWCgZQu8KPn6T5guVnw+Tc6cu+SJmQR7LqZzUSW8fYvLdeVkIB3Cgv8neyh3EIINtAmjD2tOQ4JwvkVdKNVWW3qq9sqp5JPpdLcnFm8r3nUSjBWSROwuC/DQMVJVqTWRbpbhZdGAylBGJmg90L5HZTJuLyWm2ivEybKNfL8TX39ytXO7pwHtr6GDT3JrgzlxXzEjOvQOrFIU2cPxD+DaFCJLH2dAMQX1VTs+iJCq1GupxEKZB9MbUPHFioAnhE2Z3R+WjtYXnq6nt16r/NCjW7CUUVSXiFIZBBVjbzJmHSjm8/0vxWJcVE6yTTY6zGWDCPnrt9j0SjjNb+43ogrR9DRBtvuWXIsoPvnuyEKki+JEOIWHwsNFeo2anmNO/67rK4qZa/5X/C5DcbEe5bD2OJONpMNo8jx1p42S8sHc0lvaobT31aeSuPtQ4nbh4Bxsm4uWMtBRy5dU1hCwtF21eFsb59bBDFWdqJB0JMG9Gw9qe/aery8F3siyei2DETiSVl1UFzE4je6QVnoAodXtDyIRVqgjyuSayAMWMu9uQDEJEb9KZrDNwHXlVKhvxFNgSuZnrSofrtPegliBVL9Jyd6JLJl7yWsdX2FLP3Q+j3X5Fkfo5Sbn5N5Af09juXrZj75+9yKJetUYg=",
+    "png_file": "skins/kaelen.png"
+  },
+  "rowan": {
+    "mc_name": "Rowan",
+    "display_name": "Rowan the Ranger",
+    "skin_source": "Strider",
+    "model": "classic",
+    "texture_url": "https://textures.minecraft.net/texture/390eba2c3c29b0777f6bc13587b5b46b997440b0f37aa8454d0aa817a1ec644e",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODEyNTg1OTAwNywKICAicHJvZmlsZUlkIiA6ICJhMWM1ZmU5ZDI0YmQ0ZGI5YjgxZWViYjA0MTE5YzM0NSIsCiAgInByb2ZpbGVOYW1lIiA6ICJTdHJpZGVyIiwKICAic2lnbmF0dXJlUmVxdWlyZWQiIDogdHJ1ZSwKICAidGV4dHVyZXMiIDogewogICAgIlNLSU4iIDogewogICAgICAidXJsIiA6ICJodHRwOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlLzM5MGViYTJjM2MyOWIwNzc3ZjZiYzEzNTg3YjViNDZiOTk3NDQwYjBmMzdhYTg0NTRkMGFhODE3YTFlYzY0NGUiCiAgICB9CiAgfQp9",
+    "signature": "ty+1t7nQ5olNqsclSyGtDgr7IPfV8FPJm2VX/dBd6oBXuqJbDbWMABAPBNHOp5karhzAGr77DoS+/anVEyRXqIuhYqWHSLia+iRJQ9nx01FobJsSYpYf0H6H/7452E4QKHS7FPO4BlqOjcdCt/zxs3wT269Au4MDoEtmxDrvM19kkj1R3ZR/q9K5CEnju6u+YqcDTB41ojP/KOWKlGWs+pxWIRogiUPztWpZy/gEZMNb9raV7u9NPUjWqaTF6HKoNcI/z75lwRiFjDcZTKuAkndBU6BiQdbGVVKndHaSfM435Fys7ykc9hVXxmigUVKMYkaHcAMBv86hsBK3B7xMSeJ1mKh+CCem7/overt2dy4K15agzSomAkKnh0a02fHH6yYXxDYwS1ASvkdmGpBhYhhU5ZPfwJIU4tnQCgrT9XoBuTfCxoUQgeLEeCU8s28/rEmi/jr4rmEjbtR8S7fbm1IHS4GAE+m4rW2oBWAMWqc0gvrEWJtmBHdI1MOKYLJGbGzQRJD3cuiuAaMIQcLgLV2QNn3zohzD2k88sGDoMVvQIG47vzeRcXdmKTSPr1zoQGIYdnZyVf9KgHI5SANJIMWmYaCNslDaOteXnsrFccMuO6sAHFtOYnejyIINvk7KdjmxP+H8gJHgijjLHh1xtaTotGli/AxoyBWBvPTBRH0=",
+    "png_file": "skins/rowan.png"
+  },
+  "malakor": {
+    "mc_name": "Malakor",
+    "display_name": "Malakor the Ashblade",
+    "skin_source": "FlameKnight",
+    "model": "slim",
+    "texture_url": "https://textures.minecraft.net/texture/ec76af9fe72a81321d3d51a06844b911b35b75c6f266cbf137b62d0215577e76",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODEyNTg1OTQ0OCwKICAicHJvZmlsZUlkIiA6ICIyMzA4NDliMTRhZmU0MjI2YmIwMDIxZjVlOTc0ZmE0MyIsCiAgInByb2ZpbGVOYW1lIiA6ICJGbGFtZUtuaWdodCIsCiAgInNpZ25hdHVyZVJlcXVpcmVkIiA6IHRydWUsCiAgInRleHR1cmVzIiA6IHsKICAgICJTS0lOIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS9lYzc2YWY5ZmU3MmE4MTMyMWQzZDUxYTA2ODQ0YjkxMWIzNWI3NWM2ZjI2NmNiZjEzN2I2MmQwMjE1NTc3ZTc2IiwKICAgICAgIm1ldGFkYXRhIiA6IHsKICAgICAgICAibW9kZWwiIDogInNsaW0iCiAgICAgIH0KICAgIH0KICB9Cn0=",
+    "signature": "PwquDCuiZul9J1zLVXNf/IPXAsLFRVhZf+lbPLPbEqtTpNDWFj3ShmZfQPEZK+fjCod80OP519kwgeq2bphDdDiDyibkat0GOkK7tO2Jai+LcwR52SsX0wogYSlpn09l4g/vFCxsY/H50xRJOx8t9Q4KuIPTy8fsYMmIXA73lMCWeL2MUQyFE7Vq4ydLDHl98kWImEkRLc5SHTEI8ijTBkFrm8cRLKSrZ86QuoCQS3yndoOyMypqPMwUqzwaGyUCC3Ma0Qlggh6h2Xvv5UuPvAWecEllrckotGbkga0sGQpIVni52pv1JpWCwOSZazp7Fgogp2i9hPHuY1T5Vxm4PNRZFNFlBEoMQoBaP1jR4yt/wzR5Sw75kVxZNph4tZXrPGuGTHIcSlNw5m23PsM6kRp99PpvDVE9jaX9AP3wMb7EcRfMSE52FtQfCi86np24NCMH5A3yb2V8b+Fa9EvILJBccV4vvoMWQKVuIPTBCjvYdnmZBusJt16pcfxThxJwqFz6ws5/qKHfok+V4gd6Gp4pJ5g1Hu/6KfVAHnqFXi3k1JEfdjdbp9GyV/z8wLZhaJ55ZcBOAe2abpxiiBFZ0p9jRdt8YasRamJRvymm6MzAz8929jF6J52QSE2RhuDCtzLESAS8gCGHa+lMT34CGJ2r3tI6QL3H8gvWIQo06JA=",
+    "png_file": "skins/malakor.png"
+  },
+  "ignis": {
+    "mc_name": "Ignis",
+    "display_name": "Ignis the Cinder Lord",
+    "skin_source": "MagmaLord",
+    "model": "classic",
+    "texture_url": "https://textures.minecraft.net/texture/337c45b80d02d48140651e0fb377f8486231ca9bda0db99420bbcc9389eb0e01",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODEyNTg1OTQ4MywKICAicHJvZmlsZUlkIiA6ICI3MmMwOGFhMjgzMjU0MzY5YWRhZDc1ZGY3M2YxMzJlOSIsCiAgInByb2ZpbGVOYW1lIiA6ICJNYWdtYUxvcmQiLAogICJzaWduYXR1cmVSZXF1aXJlZCIgOiB0cnVlLAogICJ0ZXh0dXJlcyIgOiB7CiAgICAiU0tJTiIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMzM3YzQ1YjgwZDAyZDQ4MTQwNjUxZTBmYjM3N2Y4NDg2MjMxY2E5YmRhMGRiOTk0MjBiYmNjOTM4OWViMGUwMSIKICAgIH0KICB9Cn0=",
+    "signature": "FK1YoLyL7hYc9mXDOHppKzGZ1tNwfbJxGEfMK8soVY5Bqf1I1i5T8GFf+DvA28f4jFyth+Az6v1YJm8JeVT8agC4GLFISdNxSQp2kYy2T0BvnDXOrm+zumHqczVKhZfpAEhj3T8ZlFeQvBZB/15n3POKgVDB9r5QYS9x8lnGsOXYyLzex0P+ZIVse7X/JtqEd8H50QIDpaptUAGdSkAYHO59fPkLBswLnuIAN4AqDacf3tUh5amzw//WmEsaw1YZ2KHEezkGKdPPkysFvu9tsh2tf79r8aJjSXF413TRZP2siVf3u7fIfriNQ+g2gJCMzfxaB6iIrtxoXlVg0lXYjwtLTIDW6Ky0zbri3+S43XR6MxNWWCMOK4Se8/Rgs5R4CjQp4rYftcOU3lOSd/v1yRQhRxwkF4b18HX7u+yr89//nwlgmf6muqP7dW0WQINclIT2xzIB8KiWaUGIl4qAGdRr8pnW+/SxD7McGqyNeFbyWd04RG8eFfB7Kgw8jCJsqsabZO6Wz9nRE0mW5ea9rPU8Ey76KTos9p9fbwAV8TPqTfR7U44L4YDlYQf04pGRkSg2+bcr2WqzoV98XEMsSIIAARxqJ5Nq4QBcwYlTsxVceFLEHCbvyYe6licudgGVbcqpIngIS+GKUfQRI95NKyazw5wDR11NLsbNE7nKY4Y=",
+    "png_file": "skins/ignis.png"
+  },
+  "valkyr": {
+    "mc_name": "Valkyr",
+    "display_name": "Valkyr the Voidwalker",
+    "skin_source": "Voidwalker",
+    "model": "classic",
+    "texture_url": "https://textures.minecraft.net/texture/bd078b14b0f9b89c4655940eb993fe07a1e0105afefa4727e892c7001515fe74",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODEyNTg2MDA3MSwKICAicHJvZmlsZUlkIiA6ICIyNGUzMDkwZjQ5NGY0OGI3YTFhMGRhOWE2ZGE4MWNhNiIsCiAgInByb2ZpbGVOYW1lIiA6ICJWb2lkd2Fsa2VyIiwKICAic2lnbmF0dXJlUmVxdWlyZWQiIDogdHJ1ZSwKICAidGV4dHVyZXMiIDogewogICAgIlNLSU4iIDogewogICAgICAidXJsIiA6ICJodHRwOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlL2JkMDc4YjE0YjBmOWI4OWM0NjU1OTQwZWI5OTNmZTA3YTFlMDEwNWFmZWZhNDcyN2U4OTJjNzAwMTUxNWZlNzQiCiAgICB9CiAgfQp9",
+    "signature": "YL70Ja+RMbiXykro5KaKx7aGRBpbJPwb+e8P0LN22FIymDdAHeGO+ysjHkIRodDKrsKJgAvN4n+751SdVyDOYQKewO+656FzTXTnqu+1k59+NXrP4RT6lvECUMPaBykZlcb+EO6pgB3i28+5FPvDvMtuPYf3SPiiEZSLyGRiOMZ6ce2aL4RcaA29Wa3ZOMeLEYpeMrWEiqonzABc/Jr28+Cg2jrNxPiYsqsSdTyfK/uqiq0jVFdFm72zYUiLhyoK8uPkJqhPGF6BH3sjAad1Zqp2z3jtsXGxS8BaTpqJ6tbz6hoEAsvq8p8KPo+PFx6wtPD229V6yhsgGOgnHBhHgEMpk+toLs+0268JcqWvbEndaVWK7PZ4CyS2LTooIvS/Hr1o5AdscilrljQjYlmTl6sT9tg6O9ztCM7LDTGYuCCBxzNKxeG2Cwn0F2DdLqs9gSL4gE/fWEi5/7Ob2X6EIypP49VcM/rG+lCeMQu7piULAm6PDc++o2jMo2Q3FEV4zeR6zwtGGIg7AIleAQyPmIcwycDigNtyd5/HBmCNkpLCygqaTe12EbldALrN1NR4i5baNHhvhJAxmbJeccRUUtGJKa9LapMwOknfdgagK3mJmWpnzBwIthw8UX4jo937I6h0VKLaKtWPjH5NDSW3OMOaTspGHbPVqJWSAoLXDA4=",
+    "png_file": "skins/valkyr.png"
+  },
+  "malrec": {
+    "mc_name": "Malrec",
+    "display_name": "Lord Malrec of the Outer Isles",
+    "skin_source": "Darklord",
+    "model": "classic",
+    "texture_url": "https://textures.minecraft.net/texture/c7df1c4848147ce9fa3f84b27521683f2f0bdb5fbeb4fc83072818fb37e42682",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODEyNTg2MDYwNiwKICAicHJvZmlsZUlkIiA6ICJjNjMzMTg4NWFkM2E0ZTU5YWIxM2FhMDkxNjU1MjJiNSIsCiAgInByb2ZpbGVOYW1lIiA6ICJEYXJrbG9yZCIsCiAgInNpZ25hdHVyZVJlcXVpcmVkIiA6IHRydWUsCiAgInRleHR1cmVzIiA6IHsKICAgICJTS0lOIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS9jN2RmMWM0ODQ4MTQ3Y2U5ZmEzZjg0YjI3NTIxNjgzZjJmMGJkYjVmYmViNGZjODMwNzI4MThmYjM3ZTQyNjgyIgogICAgfQogIH0KfQ==",
+    "signature": "wgztpOdGP+fzsf43v1lu0fokQuqOQieUPnQdKo+bJO0kxMUVcavESVFyEXvM2STx6kD0MKICPJcDLAQInZriEsaw6fmlo8JJIYy7Ly4G/vqYISRWdk9ygVHWlN9x790n8sxo8kNynm+OUv+Ajx9DECn2m+g06AH+Saaa3I8OyttSz6+9t05eDiFqLcBI7l9ZNw6s+K0DUTbTo2QTTLxoPirovDGX5Wr1qCg/ba1ZYBJIgHYJWK7FNubXdc8q+qJfo+MYdovMaxAjdqZtlqh/hOKDJY6DM5VsxUms11gzPvqjCSV1YxAasMl0xOatAAnd8FP4KP8N2frazafZwRuUJTBkHm7tLziLiZIooFxCDAaUBb2n+HvfJVPtFGOOvpmL75RJ3tnDC9s96w8hIb2pdRDtuq1YWwTbtYAucx2FscAYzqGwTSnU2fLxKIQEHtC6LmM8SUzja6teX09rE/VyJzdQjCXiZlHcREzRaeOqGztd8cgG7d3Hz+Nm1BFPTwI4NZMKrCqi/16RIKds/4zGAdINpTQnnFPhiaEW4JBiJyLtxB54wHcIP11Ic2ZPYojoQkBYb6/dw0q1PpTRSyKcZYa8LCTStJQIyxdGsvBNQGngAeUCAsBI63Rul+QbDmhN4a7meeYUMZ0z5wpNjgJYChalLe4IOklJtbVUky0Y2nY=",
+    "png_file": "skins/malrec.png"
+  },
+  "vanguard": {
+    "mc_name": "Vanguard",
+    "display_name": "Valoria Vanguard",
+    "skin_source": "Templar",
+    "model": "classic",
+    "texture_url": "https://textures.minecraft.net/texture/6335b42b1bc025356128e53cf933730f3ca702746c293f6bf7ae27e8f0772e2b",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODEyNTg1OTQ2MCwKICAicHJvZmlsZUlkIiA6ICJjMDBkOWZkOGU4Nzc0NDEwOWY4ODAyNWZlYWYwYjc5NiIsCiAgInByb2ZpbGVOYW1lIiA6ICJUZW1wbGFyIiwKICAic2lnbmF0dXJlUmVxdWlyZWQiIDogdHJ1ZSwKICAidGV4dHVyZXMiIDogewogICAgIlNLSU4iIDogewogICAgICAidXJsIiA6ICJodHRwOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlLzYzMzViNDJiMWJjMDI1MzU2MTI4ZTUzY2Y5MzM3MzBmM2NhNzAyNzQ2YzI5M2Y2YmY3YWUyN2U4ZjA3NzJlMmIiCiAgICB9CiAgfQp9",
+    "signature": "J+V2cmuKiVlIXPEKsuGoWi1vRBNavaEbGwmvFwjJCWGkt/g7V6mQm6otRCLzzg2imLI3hEe6dAiH6gg45ct6fZW0AFK2MQc9zvkXA2iZwRHMFQpSMh8OY4PP9Y6oT5KXBOgzvQf/yaHjkmXT89FFdFUEXghwcixEmKRpNr7uvlwP/qQHlH1F/iYTEkOUOw59Z7a/YH0JTueEH2w0BdoH9OEvi4HhwslvbxuA/9zJsz4mFcJCuczwxhkMJIdppmxlKe91PFMhwZh4RWzHg5CdbqcjyNJThxVycwXMNv9VCHFZS4AoiJ5OzgAi4/znJdhZ3Oc9k6orbJTEhk23NDIStzXFXj4Leewqimq+CoDFeq6WPqNXESZkiXoq1k7Fx9OltfD/2IFbnDXAfWIq18kRtEDVDiyjAkZhZecVzCyNew9ougqTD428rIPgc9m4Wa/aHRik388t7uENTQqFga7QG9ES1aUbrAUjZCqHuQFgfMasO9XjLd1KuMtVAb0JU3i0LnaVHYvHjvJ2bpryA7A6XJcm9hqEhWTZ+xSY21XTmYYHF6sQdg9WsiwDQtcm4t9TOTYyy9VUkBcAqsJaDMHxHbGLudmN63i27++PSRkDAPR3eLQWLE6hQutlvNcTlrn65/h/xmM81bpWensAh5tcTwW7bRMS2N2eCKK1mkPnQEg=",
+    "png_file": "skins/vanguard.png"
+  },
+  "duskshot": {
+    "mc_name": "Duskshot",
+    "display_name": "Duskshot Marksman",
+    "skin_source": "Thorin",
+    "model": "classic",
+    "texture_url": "https://textures.minecraft.net/texture/c2071f5df6d7c4653790adf79b05af93391c3b2ca5eddb23afa75078940d8788",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODEyNTg2MTEyMywKICAicHJvZmlsZUlkIiA6ICI1ZGUzZDFkNTFhOTU0ZmIzYTJiNzg4ZTQ5MzhhZTExYyIsCiAgInByb2ZpbGVOYW1lIiA6ICJUaG9yaW4iLAogICJzaWduYXR1cmVSZXF1aXJlZCIgOiB0cnVlLAogICJ0ZXh0dXJlcyIgOiB7CiAgICAiU0tJTiIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYzIwNzFmNWRmNmQ3YzQ2NTM3OTBhZGY3OWIwNWFmOTMzOTFjM2IyY2E1ZWRkYjIzYWZhNzUwNzg5NDBkODc4OCIKICAgIH0KICB9Cn0=",
+    "signature": "RBRYve+KnYUtZRPnSDWa+6BfLxQyWOIe3B7cjV9HUiUjfCnpf6mjT2IUV2zb7Uxui6DMq6KLqdSt6U2IB3CEQSBsIWbXZ2C9j7YIJ3EI/V+ccJNqBzCCdxR/LL1NAH1XCxVkQdXJJABRGLljkLRM/gUVpy3/jzGs/E4NcFA/Woiw0LwCQHOU0KxdvczyGDWlN/t5S1lz8eALbPQumlrgWJzFJiAcCwLCyghGZZlCH55gBhJYwCS3a9TSlHWd3k9jHPK1cG4hZ5xyLOR1ITGtFMpBcrjfak5gRmZh+y74kEkinIgbiNjfJuQL+PySAC8eIjZz4sBJKqjnJOIt6K761iVSy/xPXPfUgGvhQ8seUR6xhFx69+wzPhYIflXbthD84uWbE70mTKWxSAQCP3+C6AsHGd77O6Ij1tKrL4eBA9Dnmh7tJ8Xl2rNira1NvBKnDCwP/aWGwv1ZpAz0ctKBr3+Ky0x6wR3NJA6rlMgGgxU5Ae//77NXLjY50hOSImEWNB7TnHgl+HcyDnQDMI+BYdX5fVfRlbzOIJ7reFNPDOOt37V0JzL86l1wmbKtXu8xztpDbZzu8E3tb0T2p8udKOn0mbHemXsi6ljq6C9ruM26As6hFrizLdBftUsemAOPNFohmCxBY/Z2560fDN5gpn+5kwOllgHWDo0RExj7B0o=",
+    "png_file": "skins/duskshot.png"
+  },
+  "acolyte": {
+    "mc_name": "Acolyte",
+    "display_name": "Acolyte of Dawn",
+    "skin_source": "ArchAngel",
+    "model": "classic",
+    "texture_url": "https://textures.minecraft.net/texture/dff6c2506cf38b9f3512a419d4f5364dfac8393c779c532b3576a10e8fbf98cf",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODEyNTg2MTE2NywKICAicHJvZmlsZUlkIiA6ICI4YTNiNGYyYTBiNWY0MWFkYWU0YTA3Y2I1ODM2MmY1MSIsCiAgInByb2ZpbGVOYW1lIiA6ICJBcmNoQW5nZWwiLAogICJzaWduYXR1cmVSZXF1aXJlZCIgOiB0cnVlLAogICJ0ZXh0dXJlcyIgOiB7CiAgICAiU0tJTiIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZGZmNmMyNTA2Y2YzOGI5ZjM1MTJhNDE5ZDRmNTM2NGRmYWM4MzkzYzc3OWM1MzJiMzU3NmExMGU4ZmJmOThjZiIKICAgIH0KICB9Cn0=",
+    "signature": "vgmLpKYBe6Yjjy7zQwRUuP1xzbe/KIAohnqSwH3m6oZ05fmNMEIDajLMKP5qwQiKAX5VIPqlfsUDPaJ27gaP6RTEZ6ZxLTOPMjF2yS64Qi3qhodExAUh7T9ACz6M0LU+oMQbgvj4Zp8PcLPEfdWmkxvR2kDaULYuPMMSygZfmXd6EjVQHfBS0pe4nyD6T41IsxE69JhFzbhIX7VAkqfbUpirFaDYJzqGok1PtuR3ip/31hNjcTpMcmhzlQQtOPodyNQchNRcKfQ7puUQBQZWpVPs8x8TcHJ2X+X07CwcftZjgW2QA+O0NQrwwI2ZhIA0eivmDKDZEub7ohYiNg8wyAUIivOCB57O2FmhmpqtubWvnS3tF9XkErV0jlT6PsUOWn6bYDnQkSjxXY+BNnBujAcwq0gFqOZAUZNDGkYLFATnziTNUpsC2zC3Dt+LuyQqcYa/uX1mVun0MUsNgwnrRUn77aEGh90umbDCA0j6TIOaD9+e6oSiNHO0GbNNc31afz3Hmj8hPgN7fNt8DVWJKKc6bCmmU+lZcKme08vAeIMOelqMf8J+OxGHVIzTyWBk9MYQJHajNeYoe4+79T3NpKvFg9VgmdjJ74W/Bv34t2LoQkgah/kkamfwEAfihdRkPgCCu/q7ZGFzasrGdLkTp8J2Dm2qNRiq8vPZepUiUb4=",
+    "png_file": "skins/acolyte.png"
+  },
+  "morrigan": {
+    "mc_name": "Morrigan",
+    "display_name": "Morrigan the Hexblade",
+    "skin_source": "Yennefer",
+    "model": "slim",
+    "texture_url": "https://textures.minecraft.net/texture/db3f14f857f40a6dada26619dbe661d4f4d57fb3e06af615dde6b014e33d1e0a",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODEyNTg2MDU4NywKICAicHJvZmlsZUlkIiA6ICIwMzZhYmJhOTYyNTI0YTcyOTIwYTA0NzdmOWZjY2M4ZCIsCiAgInByb2ZpbGVOYW1lIiA6ICJZZW5uZWZlciIsCiAgInNpZ25hdHVyZVJlcXVpcmVkIiA6IHRydWUsCiAgInRleHR1cmVzIiA6IHsKICAgICJTS0lOIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS9kYjNmMTRmODU3ZjQwYTZkYWRhMjY2MTlkYmU2NjFkNGY0ZDU3ZmIzZTA2YWY2MTVkZGU2YjAxNGUzM2QxZTBhIiwKICAgICAgIm1ldGFkYXRhIiA6IHsKICAgICAgICAibW9kZWwiIDogInNsaW0iCiAgICAgIH0KICAgIH0sCiAgICAiQ0FQRSIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMjM0MGMwZTAzZGQyNGExMWIxNWE4YjMzYzJhN2U5ZTMyYWJiMjA1MWIyNDgxZDBiYTdkZWZkNjM1Y2E3YTkzMyIKICAgIH0KICB9Cn0=",
+    "signature": "YnT7w2wen/B+eB/9J3EQYorlVA+yC+pcnH7DNju3ohh6z0h36mHlGEiQHwncBrwHMjSbkSn3Q8/oy46ztExYm2tnJ4EkoEf4oYZa8g25xS5N6pKT58eJyIBKeuI4PuzX+cPZuvL8GSbS2gaGs7SajA7wOmZ+TUaxI7D7Qyj0RNH19itWpt2wZgpZqMiSZd35H7y7j/WRQeuv90WwgYuy0mcS1xbfXeaEVIBFt71mMu/GiQWiEJHnRvvFBgShGP8dhQw3yoyBnoKSFCHLNLcsFpfH4k5faSAkXI9NjXbCSBTn1dGX7FGFza3Prr2Yqw1x2KjXwM6ixT8bdeNnmwjzrIVrbOkQtK234/1pVI3Z6KQpkroUM0k+zCdAML77U1vAXVys3eCajXPKHW0TlsnvZGEGdJ1tu04sdBtGFOn1pNOzPp10RDJ3LHKVd68uvimQBL4EdAmOrYw6fIEA73E2TTuAvA8Jw7VYNimgGXbXp/DR2by9w7bycsUdUbG07NHfOUzP9QZpHF2iQg6fdjRwFFAwSACGCsl8dci36vfiJd2W5iOX2IbVb2DPlK+uKRI7heRWZtriIcTG6j1Q1Q/KCfdlMfdbYrRmtnPWc/pwL++5YIYJVH7TkuSs08uuQWY/fV3C2ukuTP6W7gnfe40MfLaT0YTvr8U0nw8CzJm5sM4=",
+    "png_file": "skins/morrigan.png"
+  },
+  "sera": {
+    "mc_name": "Sera",
+    "display_name": "Sera the Shieldmaiden",
+    "skin_source": "Ravenna",
+    "model": "classic",
+    "texture_url": "https://textures.minecraft.net/texture/bc5666e990820e34d277f19bb3cd02431be5e1835f0c72e2fc057a8b3a8f7e83",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODEyNTg2MDY3NiwKICAicHJvZmlsZUlkIiA6ICIyNzBhNTMzYzlhZTY0YjYxODk5Y2NmMmY5YTIxNzNlYSIsCiAgInByb2ZpbGVOYW1lIiA6ICJSYXZlbm5hIiwKICAic2lnbmF0dXJlUmVxdWlyZWQiIDogdHJ1ZSwKICAidGV4dHVyZXMiIDogewogICAgIlNLSU4iIDogewogICAgICAidXJsIiA6ICJodHRwOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlL2JjNTY2NmU5OTA4MjBlMzRkMjc3ZjE5YmIzY2QwMjQzMWJlNWUxODM1ZjBjNzJlMmZjMDU3YThiM2E4ZjdlODMiCiAgICB9CiAgfQp9",
+    "signature": "NO3y8G5H3UBrLnENbn9b8zSZDO4hSGX1aiKYomWhz4SxWpz+/Hy0HgLFqCl5oHCP4eK19TM4wlKsudcQ1MfCdgS0H9B8GYkzyLaqON0vVqDSHI3mBomFLqYkVllED6pQ1MVBjisWTIKXKewW/aZX3HWcaVKDYEkmjhC8taxMTHnRbxe4MTaPwHMOTPwj0gRaVYcBc/R2D6R5f+zk0j1ERKnDnYL2u6NlYutXKUCJT6a5WSWC/nS6mZpJXpKi8LTlNw9R7nEgqIdHytpeHE6QCKTmeAuzgc3bE6pY1ADWSdVCb6CshpkOvAHSJzlwXxGFJNHUkVZzsMwe0r6Thf6UYYTRxADpvSFyo0ZzWnaqDyGUVvOcR0QXXuqFCh+BHgqduK7vWUZDpD5A2UQmVAE97IB2dtKaPRb6fs5cJQya6t5v9ClmD1OwPTOqK0+3P+b5674FIWCFaOQ0pbsc94WKq+uib48tQnbEbKIBz2FWRen4+JMneV/oKg0bCcYf8ZkLs37ZZLbpSbCZl0Vkg9YWYbqpU5GTZtyzxtnarbuNTYgaJpizm/VJm32uBfRN8SqB66Y0wL0o+IvaPYsLSDGtovlL8edImvTcZaCu2c8K8Q66Ero7oyBwOyuLVwN7FVnFWBX3SHAQfLTpSet1pTEJ0V2Iz07cr46ENJcJzkM8RHE=",
+    "png_file": "skins/sera.png"
+  },
+  "finn": {
+    "mc_name": "Finn",
+    "display_name": "Finn the Pathfinder",
+    "skin_source": "Druid",
+    "model": "classic",
+    "texture_url": "https://textures.minecraft.net/texture/2d38428e12ee7f50d4f668b98948f7f2feecb248dd8d8d020514071ce241a466",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODEyNTg2MDgxMSwKICAicHJvZmlsZUlkIiA6ICIxYzM0NTY2OGY5NzE0NzMxOTEzYjcwNzllOGJmMTdmNyIsCiAgInByb2ZpbGVOYW1lIiA6ICJEcnVpZCIsCiAgInNpZ25hdHVyZVJlcXVpcmVkIiA6IHRydWUsCiAgInRleHR1cmVzIiA6IHsKICAgICJTS0lOIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS8yZDM4NDI4ZTEyZWU3ZjUwZDRmNjY4Yjk4OTQ4ZjdmMmZlZWNiMjQ4ZGQ4ZDhkMDIwNTE0MDcxY2UyNDFhNDY2IgogICAgfQogIH0KfQ==",
+    "signature": "yN2fWj7wPtCthqXBlsQQqEDE3rEvelEZ7qnVArWPY+St+z/ReGu0DnHb9bZPg1J014Ap6iQ7s0IAVwxMxp41oYD8AsKcVFtLyAXwPckdwI20VtXotaxcKFKBaEpMLvbYLkejBrNR6VAzHX9H6PNfeFvYDXnYg5rRcGgKQ1t/Gt0mOV6Wthk7714YSn2klPIT0ySi3sUh8skRffsTeCtzrtHlNrXr/FQdY3zqsUhbyXgWFlsh5240+axmCIHWpbvt6/EHiK/j3TLwwlrvYL/ZbAWMSlCRl6mPunXVythE1OuLm4ucX4PgPWVn/NjlusJic3wg8455j5sUagTuVpWAKVqdu2KDtAUIVpToHURi0oJV/uL+te1QN3e2Pl6dd/ItYrW2LFDBF6ZR9b7H00fztHBRPLYAvpRD+cX1U8JuhLFIOG4fCj1oEbRpP7AEQbodYcxWJ0E4HiIDRhnqM3emwJWClhrc0NYgzED+ASJHVO5D84ViWc7F+INX6nEg5lC3WHCFBflxn1sCFLM+1+hA63aA1vHnFDrOXtk2P4vPLTnFtHYzplCh6uYhkmcjHXVwwfadttW8kz2oQT1BrGdFrYh2sqrcETw7+QDXNgbBPRs9ONcYEXKDO9hOiyhTbW54/BZcXsuDc9VnUPW2bYett5mKpWUsCHzejPjTYvOnDEY=",
+    "png_file": "skins/finn.png"
+  },
+  "corvus": {
+    "mc_name": "Corvus",
+    "display_name": "Corvus the Stormreaver",
+    "skin_source": "buccaneer",
+    "model": "classic",
+    "texture_url": "https://textures.minecraft.net/texture/cfcfe1d24577d163435d800525cbc9031a29894586f1904e694d91a49430515a",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODEyNTg2MDYwMCwKICAicHJvZmlsZUlkIiA6ICI2NGI0Zjg5YjRmN2Y0ZWU3OGI5ZjVlNWQ2N2Q2YjAyYiIsCiAgInByb2ZpbGVOYW1lIiA6ICJidWNjYW5lZXIiLAogICJzaWduYXR1cmVSZXF1aXJlZCIgOiB0cnVlLAogICJ0ZXh0dXJlcyIgOiB7CiAgICAiU0tJTiIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvY2ZjZmUxZDI0NTc3ZDE2MzQzNWQ4MDA1MjVjYmM5MDMxYTI5ODk0NTg2ZjE5MDRlNjk0ZDkxYTQ5NDMwNTE1YSIKICAgIH0sCiAgICAiQ0FQRSIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMjM0MGMwZTAzZGQyNGExMWIxNWE4YjMzYzJhN2U5ZTMyYWJiMjA1MWIyNDgxZDBiYTdkZWZkNjM1Y2E3YTkzMyIKICAgIH0KICB9Cn0=",
+    "signature": "XZ8LjOJKNI85ox+oU9rACuwwQ42SNeAiHcHWFM3V5GXzx72/fOhXJ0qbFU2uJkiG3LCfmfSAF035ZtYKQSCFVRs8mZMiHtWy4C5/O1+JfocWrXOWaKb+eE4oZb1MN39WT5i6D5hhnBi1jnAUnKjjkwZCn/g3Y4BKCJ9voKCzzdMlcTnssMEq6LJKCny2lDWbrQ7xK+WB9d9S8VkbJk8Q9ZIZesryWvQzm5bGnFcUpjaael0IpWgIlhgZRPLiH6OyKS21K00pz+BZ92Xln8MMCJGbsQQn7jETOtpgHp/juh8lC4RGG4mQshFG67P3XO+IIH/3AoD0lB0GMmgPhXPIPm6x0ZfEuaQZaf8/ndjaPmmKccbnL1BPnNUDA/XM16DtubsnwxLRURfo9g8/x18MXg5B6F38dajukYU9UXlqQ4bgDt0qZLaLM0/Gy/ONOkZL/0apbU1fb/mEYsZuLd1V+QpUfc8bO3DIG1hqRHijtSrZjRjolFc3LNESlOVtDmayrZdvaoyZXi5pmxxIebRQiuUhg008lTdu0jHTK92batMToUctclOaLt1yZBJxftBFxT/t6Skk+ydKgKt51AiEdL64nX/R5pSv+uW6w9gWLBZw1E9QQFqhg75csfInmtBBtFErp+EBQV/fyDV8tHvl4PN4PQSnXdB6E3adzVLtt1E=",
+    "png_file": "skins/corvus.png"
+  },
+  "elara": {
+    "mc_name": "Elara",
+    "display_name": "Elara the Dawnmender",
+    "skin_source": "Healer",
+    "model": "classic",
+    "texture_url": "https://textures.minecraft.net/texture/79caedec83d7f47e8c02b275f35dfdb17c4f8333044cf01ec9ab5bbc81ce898",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODEyNTg2MTE3OCwKICAicHJvZmlsZUlkIiA6ICI5YjU0NTk4OGNhMGM0N2FjYTM3MTBiYmQwOTU5ZGY0ZSIsCiAgInByb2ZpbGVOYW1lIiA6ICJIZWFsZXIiLAogICJzaWduYXR1cmVSZXF1aXJlZCIgOiB0cnVlLAogICJ0ZXh0dXJlcyIgOiB7CiAgICAiU0tJTiIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNzljYWVkZWM4M2Q3ZjQ3ZThjMDJiMjc1ZjM1ZGZkYjE3YzRmODMzMzA0NGNmMDFlYzlhYjViYmM4MWNlODk4IgogICAgfQogIH0KfQ==",
+    "signature": "xiSO0Z6uhKNVdVDSVH2fb31cv38bnjmm+6p6W4CW9A8HKcsZUcgNf7mC+dNunXjdRUKDGXIynFbeJt79bAsG7QM9pGNNHkhpFkn6IwwcvL43FNNwcN9ceQx3TmPiSkJU5eVtyc0ZVqs+P0mdedX04WV83Ezhas4Pkhhql8efiQ+TdkqPPuMANrxoIxWBWjIyZI74DFNjXI4gKXS72GC2KtXxMyzk62vzFAnxNXiZ2lFkTaodZv9jAnBJNS2zELgDJhEgtFYHxkm2CP6icSQd9ThAOtwUYeZFcpehlSyUpMskwwLHmR1D/SZAWH37mVoUc7asoZsRedyoCoUj+0+VZltGp0ARq6aIl+PY5Ol6G6G+Ra5bxFw/LjQ7hft+Qq2zQq9ujw/lwFqMT1RkCtMIvPcyWM/7BqDJ0S/d0JKh/e1kNucUascneYGw05gteJxj46o5KsABOq+5wVdpwx4huton9HAIOESaoCQfG6v20NqcKRR7QktdJ481XiHqAVva9tlrIAWdhDkEezDuEb62nP8db+/WfpwIF59H1HvGg/zuchCdaO1N8ZkU0NxxTImUBRFtaj/Gjw5wi668n0BXuGM/6MOyZ2FGztr47BzZbqXSkM+yO4TD3zeTIRWrhq067qRxnD/mSOZ2uqNYM6eFvxO5mOSr9W4+qgf3XzaljCo=",
+    "png_file": "skins/elara.png"
+  },
+  "garrick": {
+    "mc_name": "Garrick",
+    "display_name": "Sir Garrick the Lancer",
+    "skin_source": "TemplarKnight",
+    "model": "classic",
+    "texture_url": "https://textures.minecraft.net/texture/634468ffde67a407c259e7fb3ea8f5f3e909d1ff1cdef43a64711ef95933f6ba",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODEyNTg2MTY4MCwKICAicHJvZmlsZUlkIiA6ICJmNWJjYjBmNmY2Nzk0ZDlmODVhNDRiNTQwYmExYTE4MiIsCiAgInByb2ZpbGVOYW1lIiA6ICJUZW1wbGFyS25pZ2h0IiwKICAic2lnbmF0dXJlUmVxdWlyZWQiIDogdHJ1ZSwKICAidGV4dHVyZXMiIDogewogICAgIlNLSU4iIDogewogICAgICAidXJsIiA6ICJodHRwOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlLzYzNDQ2OGZmZGU2N2E0MDdjMjU5ZTdmYjNlYThmNWYzZTkwOWQxZmYxY2RlZjQzYTY0NzExZWY5NTkzM2Y2YmEiCiAgICB9CiAgfQp9",
+    "signature": "Cqgesh5cgAqQsouFmNqpYgnqEoScRmYZOC/v3T9Q2JSz+2ad5qo0J9l5SRAji1AV1zDK9/Wd3nm1melaA0YRe79xpSGXIVGsnO0sgQXAlylA2gUAUAYMMSt7bFNrlTeCa1/AMYfBsoZlFjnC3+skY/8ph9Wf27Mut+KfOaHlNJ00TIBsHmSJUGdQdxBTDQiKP6zKt/lT3pc/UXGSOxahY4JmptRrlu8lqyC7Yq2RvI8VIn4TXt6Ys7Fv49r/Rlnr12C4/FtFSuEtBM3mU43eUoaEFaN1FNr5DHbFYaKnE4bIjnthCQWb8Ep3264ByzKE9DLvh9DOSW3E4HRQtK3ppdtPTrzM8ONNoihrXbK9fklf4pjvYx94XAEGRAUEQnlbXaVSj9xV7VcEQkvklc4mQVkIFpBQO+Q9I4kTE3Sb+sduJyDr78pdZQyYmMzKaGSNDzZauJHMmnWc27vmcN5kHkxV2Ij9Ux4QUki4A03zhSQmnv0IAeL/EKTGqXkbGaJblZI5bRuI8dIPSiuoAKA4fnbL9wmAuZtDNRM8idEJ5Bpt30CBfc7V5UiYVrWShd+9upKnr42P6arFD1OLJt74ySDNYtqPd98mRz9ir1PgBk0U8M+IWiEHRjmQKbowLdZeqyUDtC1qpiAtGVFsU6NqqOoNCE1QN/5dcI40/ZNYUd0=",
+    "png_file": "skins/garrick.png"
+  },
+  "thalassa": {
+    "mc_name": "Thalassa",
+    "display_name": "Captain Thalassa the Tidebreaker",
+    "skin_source": "Corsair",
+    "model": "classic",
+    "texture_url": "https://textures.minecraft.net/texture/9ea752e283bbfcb5b74c5b9649b6209cfddbe1e283ce8c580687b3f49dfaa268",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODEyNTg2MTY5NiwKICAicHJvZmlsZUlkIiA6ICJmNzczMjM5ZmQ2MjI0MWYxYjcwYTJkYTczMGIxNDVjNyIsCiAgInByb2ZpbGVOYW1lIiA6ICJDb3JzYWlyIiwKICAic2lnbmF0dXJlUmVxdWlyZWQiIDogdHJ1ZSwKICAidGV4dHVyZXMiIDogewogICAgIlNLSU4iIDogewogICAgICAidXJsIiA6ICJodHRwOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlLzllYTc1MmUyODNiYmZjYjViNzRjNWI5NjQ5YjYyMDljZmRkYmUxZTI4M2NlOGM1ODA2ODdiM2Y0OWRmYWEyNjgiCiAgICB9CiAgfQp9",
+    "signature": "ye0XMadN+7m4P2lb1KZROgFXXE8bCFp6WWzNjOSUdF1MuzUJtYLbjAYXnpCsr6C6NS4y4vXeRAd7Y37U1+CmglhT/1bHy5m8hElu+9ykTtTvirvHba+ppiMXjXg9OtVS5VXhEWssD9WM1Fo38uo+cQq+jZpj+VChYHfRyb6v68Lb/kvFzmQevh+WLGhqBZKxoj1ORw9gzjIsG0ikJDik+nLtIqMWGFwcXQrjNK9xzhLe4cTFSnX9Z+N2uvoD7A9VOg5WJo1CEQSbvBgSG715vP2neB/sxxAgiYEwSFMOc7VPq/3z47ZFtFk6viiTZZ1NIfUbMF0Ha3MV3TBQ4c496na79B2EL1JqsI26lj6LbTen/vcM1FtUfas0B6NFqwI9of7ybZQavQkEaSC+AlayG6LLrAj8erp7WtnFT58vpKX12tJdoTInx3Xu4nmVK9FNmXY23GZN66M4khmDZV1meNj/XZ4yHZgX0QeYCwypAA2XMDUknH1avYbzUSDMwa1RFhvDlMoOpnkxewFV6Z6stm7dvTlDEQpgLg3I64rbVVpYQb75FQV6qvzaB+4ar3YV7KxaSP8RovOhfFP3IAVNPuUPd+bycwa2aPcPjGH/bYST+fFNkWlSXrf2wKFJmTvvRGog/hM5+KhABM20DXJeTylmi7yV5ByedjlyYg6CuvQ=",
+    "png_file": "skins/thalassa.png"
+  },
+  "zahir": {
+    "mc_name": "Zahir",
+    "display_name": "Zahir the Mirage Blade",
+    "skin_source": "DesertNomad",
+    "model": "slim",
+    "texture_url": "https://textures.minecraft.net/texture/fda541a4e5cda4a16f1737a36d62af136b11446a5f95a923ba4826fc80488d0f",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODEyNTg2MTcxNiwKICAicHJvZmlsZUlkIiA6ICJhOWE3MjlkMTE2ZDI0ZGNhOGM2YTNiNDc5OWQ5MDBlNCIsCiAgInByb2ZpbGVOYW1lIiA6ICJEZXNlcnROb21hZCIsCiAgInNpZ25hdHVyZVJlcXVpcmVkIiA6IHRydWUsCiAgInRleHR1cmVzIiA6IHsKICAgICJTS0lOIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS9mZGE1NDFhNGU1Y2RhNGExNmYxNzM3YTM2ZDYyYWYxMzZiMTE0NDZhNWY5NWE5MjNiYTQ4MjZmYzgwNDg4ZDBmIiwKICAgICAgIm1ldGFkYXRhIiA6IHsKICAgICAgICAibW9kZWwiIDogInNsaW0iCiAgICAgIH0KICAgIH0sCiAgICAiQ0FQRSIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNWMyOTQxMDA1N2UzMmFiZWMwMmQ4NzBlY2I1MmVjMjVmYjQ1ZWE4MWU3ODVhNzg1NGFlODQyOWQ3MjM2Y2EyNiIKICAgIH0KICB9Cn0=",
+    "signature": "I240QboO/DALlErtgQ/RHXcFuynm+8/8flzc64CTimoFzoFj7u/mthRzq0WCrgoZgdR4Nxpt8AN3zutT8QryX5cHVAfLrnpjmWi3Kca84rieFmesR/RGKSBTPbm+uZKRdiZPy/xydcudyUuPOnolDJ2E0hK5eZ/bIaHdSb+rT6NA67yf3fDcvcO7MT1Yy1eAit7K6iDkgx6qCUkPs/0kAzbKfeOLebq2gtp3PPIkhjJogYjxuqvqVN24LpFL1CS78pF5fXT6s1+m0KGT/hpz8BmEKsVDC8hk6ELSRN16udiA7m837nJeKCiR/o7uzgUZ6TgoCoVz6SceL7aODU00MJh9UpBLksMYFK2ufNWGWt8YlJZGP4OAXrgCi2kFiR4/6uj64K4Adrd4+8+tFT0YEPU5CEbGU0EvVt+B8+3faJzo3yJqEKujg4yw5SZozdIWqTi2NwrfE7PC2fkphKuNTOOEiUMUBDvGlI7W9+/4R2DksbElO1HxCIuFKgmC1H6m1HArWT4qSl/Rfbq4ZbQFxP2O+GJYjfmHulZrYpIMUBrKJOIZXX2WwFWHLtwiA3qsiQBt12P1EkPWjJufoRV5Y55+LkQ8bpQpviFZstxSPK4JEgLtXww9DwrT7haouJukHgv/wp9Jv53nYLUOwK2vCLHSCyMTm08Ftbtoyo/D1tU=",
+    "png_file": "skins/zahir.png"
+  },
+  "bjorn": {
+    "mc_name": "Bjorn",
+    "display_name": "Bjorn the Frostborn",
+    "skin_source": "vikingwarrior",
+    "model": "classic",
+    "texture_url": "https://textures.minecraft.net/texture/412cfb837f12cdc60c6dfe3da1decfda52d932a30f3d738c270bac8fd34d0ceb",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODEyNTg2MTE5NiwKICAicHJvZmlsZUlkIiA6ICIyM2U5ZGQ1MzQzYTU0YzAwYTdiMmM2Njc0NzI1NzIzNyIsCiAgInByb2ZpbGVOYW1lIiA6ICJ2aWtpbmd3YXJyaW9yIiwKICAic2lnbmF0dXJlUmVxdWlyZWQiIDogdHJ1ZSwKICAidGV4dHVyZXMiIDogewogICAgIlNLSU4iIDogewogICAgICAidXJsIiA6ICJodHRwOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlLzQxMmNmYjgzN2YxMmNkYzYwYzZkZmUzZGExZGVjZmRhNTJkOTMyYTMwZjNkNzM4YzI3MGJhYzhmZDM0ZDBjZWIiCiAgICB9CiAgfQp9",
+    "signature": "eJiKJidLUuhpzR8RiFUdkhqvz40OkQ2WfEINlS6DQR/eKk6YHAWuEzn4lu6FAy9xzaRsN+D3yjTwCOuVmGNXodTpsDvkqTVqzBs0gbBSoPAVmPyqW8MUb9Wp9/oNQa7lX86Do3HReBkQ6K9qZCs8iau20wT18QT8MdarfrukmVH2pRYcAiRDdDGmAh6YpJ7DUzRmE3nALqhm5dGOiqec5YgpJeYosKM5MSxsg9oGblx/BO7Zi94WWg9MDk1tKgWLjXktEmISEj0gH7N2bOkeTF2izj1KCkoddwa/AozhqG+VC+Or6RP+xW6o4PoqjEJ37iXjd4RGZGCfWhVtNm1TLY5aq0y/zyhT+b2carOot9FNi9q5g5KuI53SLSCx1rLQKyVACLwSDDpdJggow+Y5YyulTq4rVRRdlCYwJpYAqiZISwevngZba7Nr4KiyzbT/k+himW4AXRR42z8kuMKseYRj6ODPJ6d4fo04zvwVc2GWfTVRMLP0yRmlP6Ce/2ZYTZG8FbPhfMRIeiQ1JidShNWQjTNpYf/qcwpM/tGe1u0SiMlkUk5k0dsvTPzP8Jc0wSVKipW5hw48nCGUfQ7Rweeaq7J4mqHN04uR9Z/wBrulZ5s0iqrwJBqP30P0Qru7rJwkvTdFDxxpxMgZbi/Qu3fDMiMkw0cMLbEJsN7+Rhk=",
+    "png_file": "skins/bjorn.png"
+  },
+  "kiana": {
+    "mc_name": "Kiana",
+    "display_name": "Kiana the Canopy Stalker",
+    "skin_source": "ForestElf",
+    "model": "classic",
+    "texture_url": "https://textures.minecraft.net/texture/e05193c85f5669c978ee81616aed33d560a1ae9cd964ca9d9a8da7036710d995",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODEyNTcxNzEwOCwKICAicHJvZmlsZUlkIiA6ICJhMDcxNmZlZGFlOWM0ZDgyOTdlMzMwMjY4YzZhMzJiZSIsCiAgInByb2ZpbGVOYW1lIiA6ICJGb3Jlc3RFbGYiLAogICJzaWduYXR1cmVSZXF1aXJlZCIgOiB0cnVlLAogICJ0ZXh0dXJlcyIgOiB7CiAgICAiU0tJTiIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZTA1MTkzYzg1ZjU2NjljOTc4ZWU4MTYxNmFlZDMzZDU2MGExYWU5Y2Q5NjRjYTlkOWE4ZGE3MDM2NzEwZDk5NSIKICAgIH0KICB9Cn0=",
+    "signature": "uUxQK/pp1PB1bPC2YmFAigV95jZQuh3f0ekUgRghxNTZFLupCqhWZp9Be/T9tg4RF8P3pApgjVuBjzioY9PlmU9LoxMGh4LQqFlC6ZJ7YJDJWTsay5p7momdBmGrhz7PMybYuKAFhYkG928shgTH8LoupUMfAtARdEAZvAfgQg39YHKZER8FVBj9plsPCaFbBlkbbL2XSpBYQOcXo5oXAgGjSLqX/ti31S0fhuiTklvkKIsClxQ3Aj09bUReAFXhIr86GBNi4o8qK3uTPvYxZLqDebf86EDdoDmxcIuL/B+EXQg76fepFCF8sqWIeE2QdO8H2PiHfl2L0lrRRrqr+w8h1MA19kDANSnL4uQlYn310DNVkJsxu7CTGtZ9N+SYlIGlhVw+hiu7MUyUzM4iIrp2etpdlHJYTuKbjy2AgaBnLRVzjWoAjsLgy8vlDci7cTSiFjBWAs3Or7/oxESbR65VSs3JFAZPWSj2xOD8s3VIktQ3aVGx+9IdWUo/2doENUi2ZepJ/Ju2ItDdJYalEQSPT0Zi+iBgk91Fo8C7PnVmbtYFcmaNQkTJiQVhbMZRjALUneznALpJQJlhmoArjh0FLim3lKTx/hH1ZNA/qyWL0HrQ9TFJYSQkfmiZvet031IyAmAw99Vj2V4sFM7YoptVktq8GLMJWKhHPy6tk7E=",
+    "png_file": "skins/kiana.png"
+  },
+  "sylas": {
+    "mc_name": "Sylas",
+    "display_name": "Sylas the Bog Alchemist",
+    "skin_source": "PlagueDoctor",
+    "model": "classic",
+    "texture_url": "https://textures.minecraft.net/texture/d97dec02f3fa00fe0ba4183abd3963323e4981a816e70a0ffdbd1cdc452a4e41",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODEyNTg2MjAwMiwKICAicHJvZmlsZUlkIiA6ICIwMTlmNmJkYzBjOTQ0NDlmOWQ2MzY3YjY5ZGU0Y2U3NCIsCiAgInByb2ZpbGVOYW1lIiA6ICJQbGFndWVEb2N0b3IiLAogICJzaWduYXR1cmVSZXF1aXJlZCIgOiB0cnVlLAogICJ0ZXh0dXJlcyIgOiB7CiAgICAiU0tJTiIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZDk3ZGVjMDJmM2ZhMDBmZTBiYTQxODNhYmQzOTYzMzIzZTQ5ODFhODE2ZTcwYTBmZmRiZDFjZGM0NTJhNGU0MSIKICAgIH0sCiAgICAiQ0FQRSIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvY2Q5ZDgyYWIxN2ZkOTIwMjJkYmQ0YTg2Y2RlNGMzODJhNzU0MGUxMTdmYWU3YjlhMjg1MzY1ODUwNWE4MDYyNSIKICAgIH0KICB9Cn0=",
+    "signature": "aiFvn9J0p8QQW37h03BaZvclN2rqYxDdaWfQDo021nrof5LNje4KxWaDdIY9jSApYvwbir+LaaMHByPAtjpZxpm1MIevVn8yBWZX4KKB2pcv0mN3jwlA/g9UwBj5fB1NmCpSrkqdi30fVvMMxVF2D9o2DiWEqRUdh6bDU0DSBNLUfElyEVlHkwHinL6uwH2+158iMywJBM3h9kUMa0NmdNk3qwhUmCTPiuqhgHloFsUnuEo1GUMApdxWmr4psO5KpynyMPBQSUiZq9RGYGt81WvA9TiYdQvbAA4EHH7w9JcIooLL3NfEqhi2ke9jzZlmlfA+B3S5qxagFVtFRKYBs6oSZs86GtiUHMHokS0hdof2ZS8xtEfgHFqb1+dn8L6olUKlI9U37U3FTdZXxuvbJc/AmUYFU4szNZ4DWnSTdqOBm4N2AlpP/3brBycew60yJGYcf8tULVQ4KD1scJkGIg8vS/hgGPDCDHukdi6Bi8tyMZMrKOFhraiQyVIK7JPK/sTb/kOW6vd6N7YhxR/unbNzQtYhKm7+ulTfyLA6iq5PLG61uXyyV3zKBg4MF9HROTrI6CKvtA5OYq+slgYUfMu/jDye/erwXwnppaumeSPgyOtgnv/5p2/mR2GnhX9Z2rLd0OhV9f1uyEjU2183KZbFzWfEEFi3czo6l9Z1b2A=",
+    "png_file": "skins/sylas.png"
+  },
+  "bram": {
+    "mc_name": "Bram",
+    "display_name": "Bram the Guild Builder",
+    "skin_source": "lumberjack",
+    "model": "classic",
+    "texture_url": "https://textures.minecraft.net/texture/e661f32c6cf01af867dc5b2312da201ebde456aa42f9405f592e4dbaa2981099",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODEyNTg2MjIzNCwKICAicHJvZmlsZUlkIiA6ICI3NzQxMDg0NTVlYTM0ZjRlODJiZjgxYzg5NDYxMWU2MSIsCiAgInByb2ZpbGVOYW1lIiA6ICJsdW1iZXJqYWNrIiwKICAic2lnbmF0dXJlUmVxdWlyZWQiIDogdHJ1ZSwKICAidGV4dHVyZXMiIDogewogICAgIlNLSU4iIDogewogICAgICAidXJsIiA6ICJodHRwOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlL2U2NjFmMzJjNmNmMDFhZjg2N2RjNWIyMzEyZGEyMDFlYmRlNDU2YWE0MmY5NDA1ZjU5MmU0ZGJhYTI5ODEwOTkiCiAgICB9CiAgfQp9",
+    "signature": "XgPd0Xc/DWGhvVmvN8CUh2zt1Tl3zG+IK5tsBaYTk9f0sK6WrE5+ekQqu8KdIv2Vi9PzEbOdGD/qRHkecNJBNIjRifo+UTmenN5mLoXKXnijvgZY39vG6Vo93o2dyevRm1Qf5/BnSxsoAOe2VYPG4XHytoECt25fLDFsa/mpPnoU8TsQX6VKb+xet08Y74j3mwRPCXCvrdNPw2xMaU34sC7QLrkdI/qeGHBjsYeVWYjqTOya9Gp5raqOiF5LW3bKvfOdEE2q0hb8lCuvr6pWNjsDpG6NInUzOyRwuyo6qQ4uQYMPlFgLwo1CM9IJPt0mHLqxb79digtqwLQCTiSoNofKLi5tagjia8UGus81D3rf6gySGMI/oBVxDtbtlexwogq8NwTU4keO2crGw1DiX3296NrWgasHmSrp5dZ6ubC3Tk84jfT/LUAoyUXiWusvSWYf86mmNer6wowZVivQbgebBS7k/jYkru0zaDakr7EAo9dWBE2aJFSKyXdmBOos0ExoRjEdOimVjHtW2vbuKNhidCxPJc2aWSDSZdJi7cqiiKHLW9FlMk87Aw9uYfsAeG/tWYhFerBG5Uuq/xP1/E1bi3yILPL0WXPdbTwYy/eRTiv23eoJsMUeeOQQikHyuBu1rBKh9Tzs2Fgyhdtf+O6VJijeN1AaZ0MPWnA985w=",
+    "png_file": "skins/bram.png"
+  }
+}

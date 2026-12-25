@@ -776,7 +776,7 @@ npcs:
     '
 - id: valkyr
   mc_name: Valkyr
-  skin_source: Cleric
+  skin_source: Voidwalker
   combat_style: voidwalker
   dimension: minecraft:the_end
   display_name: Valkyr the Voidwalker
@@ -896,7 +896,7 @@ npcs:
     '
 - id: malrec
   mc_name: Malrec
-  skin_source: Kratos
+  skin_source: Darklord
   combat_style: knight
   dimension: minecraft:the_end
   display_name: Lord Malrec of the Outer Isles
@@ -1130,7 +1130,7 @@ npcs:
     '
 - id: acolyte
   mc_name: Acolyte
-  skin_source: Paladin
+  skin_source: ArchAngel
   combat_style: cleric
   squad_only: true
   display_name: Acolyte of Dawn
@@ -1386,7 +1386,7 @@ npcs:
     '
 - id: corvus
   mc_name: Corvus
-  skin_source: Poseidon
+  skin_source: buccaneer
   combat_style: knight
   display_name: Corvus the Stormreaver
   title: Tempest Trident Raider (Tier 3 • Storm)
@@ -1456,7 +1456,7 @@ npcs:
 
 - id: elara
   mc_name: Elara
-  skin_source: Angel
+  skin_source: Healer
   combat_style: cleric
   companion_only: true
   display_name: Elara the Dawnmender
@@ -1505,7 +1505,7 @@ npcs:
 
 - id: garrick
   mc_name: Garrick
-  skin_source: Knight
+  skin_source: TemplarKnight
   combat_style: lancer
   companion_only: true
   display_name: Sir Garrick the Lancer
@@ -1558,7 +1558,7 @@ npcs:
 
 - id: thalassa
   mc_name: Thalassa
-  skin_source: PirateCaptain
+  skin_source: Corsair
   combat_style: knight
   dimension: minecraft:overworld
   biomes:
@@ -1788,7 +1788,7 @@ npcs:
 
 - id: kiana
   mc_name: Kiana
-  skin_source: JungleHunter
+  skin_source: ForestElf
   combat_style: archer
   dimension: minecraft:overworld
   biomes:
@@ -1929,7 +1929,7 @@ npcs:
 
 - id: bram
   mc_name: Bram
-  skin_source: Carpenter
+  skin_source: lumberjack
   combat_style: knight
   companion_only: true
   display_name: Bram the Guild Builder
