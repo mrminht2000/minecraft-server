@@ -112,6 +112,19 @@
 | **H1-CONC** | **Chèn/rút đồ đồng thời khi Mira đang sắp xếp** | `H1-CONCURRENT-PLAYER-OPS` | `items_after == before + added - removed` |
 | **H1-CRASH** | **Crash giữa lúc cầm `escrow > 0` (chờ 15s, không `save-all`, `SIGKILL`)** | `H1-SIGKILL-CONSERVATION` | Trùng `hash` SHA-256 + `pay_drift <= 1` |
 
+### Suite J — Thợ Nông Trại & Chăn Nuôi `Tomas` / `Alder` (`H2`, `AI_WORKER_TOMAS=false`)
+
+| ID | Kịch bản kiểm thử | Cách thực hiện | Tiêu chí Đạt |
+|---|---|---|---|
+| **H2-POLICY** | **Giới hạn 8 ruộng `64×16×64` / `64` chunk, dự trữ hạt, trần chuồng `24`, đánh thức `64` cây / `30%`, ngủ yên khi server trống** | `H2TomasPolicyTest` | `47/47` assertions PASS |
+| **H2-MIXIN** | **4 Mixin nạp sạch trên MC `26.4.1` (gồm `FarmlandTrampleMixin`)** | `scripts/test-phase-h2.py` (`H2-MIXIN-ZERO-ERR`) | `0` lỗi Mixin |
+| **H2-CROPS** | **16 loại cây + ruộng `500` lúa mì + bể kính tảo bẹ + thả rơi Tomas từ `+3m`** | `H2-ALL-CROPS-ZERO-TRAMPLE` | `trampled=0`, `missing=[]`, `wheat_got=500`, `berry_post_age1=PASS`, `wages == ceil(harvested/128)` |
+| **H2-OFFLINE** | **0 người chơi thật online, cây lớn và `WORKER_WAKE` gọi Tomas vào gặt** | `H2-OFFLINE-3DAYS` | `wake_seen=true`, `wheat_got >= 40`, đồ vào đúng rương nông sản |
+| **H2-FULL** | **Rương nông sản đầy** | `H2-FULL-CHEST-NO-DROP` | `paused=true`, `reason=produce_full`, `0` vật phẩm rơi đất |
+| **H2-ANIMALS** | **Cho thú ăn opt-in & trần `24` con/loài trong chuồng có rào** | `H2-ANIMAL-OPTIN-AND-CAP24` | Tắt -> `0` ăn; `24` con -> `0` ăn; `4` con -> lai tạo bình thường |
+| **H2-CHUNKS** | **Nhả ép chunk khi dừng, `releaseall`, hoặc hết tiền (`unpaid`)** | `H2-CHUNK-CLEANUP` | `forcedcount == 0` ở cả 3 nhánh (gồm hợp đồng hết tiền) |
+| **H2-CRASH** | **Crash giữa vụ (`625` cây, chờ 15s không `save-all`, `SIGKILL`)** | `H2-SIGKILL-CONSERVATION` | `pay_drift <= 1`, hợp đồng còn nguyên, `forced_after == 0` |
+
 ---
 
 ## 3. Quy Trình Dọn Sạch Bắt Buộc Sau Mọi Đợt Chạy QA

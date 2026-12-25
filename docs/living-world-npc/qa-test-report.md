@@ -124,3 +124,33 @@ Chạy trên server cô lập `/home/ubuntu/mc1-h0-probe` (`127.0.0.1:25598`, `-
 | **H1-SIGKILL-CONSERVATION** | **Đạt** | Mid-sort `escrow: 96` (`moved: 6`, `wages: 1`) → chờ `15s` không `save-all` → `SIGKILL` → restart: `hash: 9fe9cb747e24acfc → 9fe9cb747e24acfc`, `items: 1920 → 1920`, `pay_after: 64`, `wages_after: 0`, **`pay_drift: 0`** |
 
 - **Mục chưa chạy (giữ nguyên minh bạch):** `HP-17` (chủ dự án xem God trên client thật), `HT-11` (chủ dự án đánh 3 trận thật duyệt Combat Bark).
+
+---
+
+## 7. Báo Cáo Phase `H2` — Thợ Nông Trại & Chăn Nuôi `Tomas` / `Alder` (`feat/phase-h` • Jar SHA-256 `ad5fe0637a132ac44c973da41a6c64c5bbdde394aa3003f63617f3c871f1fb56`)
+
+- **Final H2 Jar:** `mods-custom/mc1-human-ai-1.0.0.jar` (`344,974` bytes).
+- **Commits:** `4a29535` (`H2TomasPolicy` + test) → `5c0052f` (`TomasFarmManager`, `FarmlandTrampleMixin`, `/humanai tomas`) → `f94ff8a` (tích hợp Python Freya/`@tomas`/chat EN-VI/`releaseall`) → `f2f2581` (rương đôi 54 ô, nhả chunk an toàn khi dừng/tạm dừng/hết tiền, giới hạn `64×16×64`, đi dạo nhẹ khi nghỉ) → `9bd8e81` (`BooleanArgument` chuẩn MC `26.4.1`) → `31ca521` (reset `unpaidSinceMs` khi resume/start, quét lại offline dưới ngưỡng wake, chắn tràn nước tảo bẹ, hạ tốc độ cảnh báo `WORKER_LOW_PAY`) → final H2 jar & QA harness.
+- **Kiểm thử offline:**
+  - Java (`scripts/test-human-ai-java.sh`): **10/10 suites, 2,498 assertions PASS** (`H2TomasPolicyTest`: `47` assertions).
+  - Python `pyflakes src tests`: **0 lỗi**.
+  - Python `unittest discover -s tests -q`: **216/216 OK** (`test_phase_h2_tomas`: `9/9`).
+  - `docker compose --env-file .env.example config --quiet`: **exit 0**.
+- **Lỗi thật bắt được qua live test & đã vá:**
+  1. `HumanAiCommands.buildTomasCommand` dùng nhầm `BoolArgumentType` thay vì `BooleanArgument` của MC `26.4.1` → lỗi nạp datapack khi khởi động (`9bd8e81`).
+  2. `TomasFarmManager` đặt `Blocks.WATER` sau khi cắt tảo bẹ ở không gian mở làm tràn nước cuốn `sweet_berry_bush` và `36` lúa mì → thêm chắn chỉ đặt nước khi kín 4 mặt hoặc có nguồn nước phía trên (`31ca521`).
+  3. `c.unpaidSinceMs` không reset khi `resume`/`start` và nhánh `bot == null` không quét lại khi số cây chín `< 30% / 64` → sửa gọn + nhả chunk khi `unpaidSinceMs != 0` (`31ca521`).
+  4. `WORKER_LOW_PAY` bắn liên tục mỗi viên Emerald (truyền nhầm `perEm=128.0` thay vì `1.0` và reset `lowBalanceWarned` vô điều kiện) → hết hẳn spam log (`31ca521`).
+- **Kiểm thử live server cô lập MC `26.4.1` (`scripts/test-phase-h2.py`, `127.0.0.1:25599`, `--cpus=2`, `4g`, không nối `dokploy-network`, nền trời thoáng `y=200`):**
+
+| ID | Kết quả | Bằng chứng đo trực tiếp |
+|---|---|---|
+| **H2-MIXIN-ZERO-ERR** | **Đạt** | `error_lines: []` (đủ 4 Mixin gồm `FarmlandTrampleMixin`) |
+| **H2-ALL-CROPS-ZERO-TRAMPLE** | **Đạt** | `wheat_pre: 500`, `wheat_got: 500`, `planted: 509`, `harvested: 515`, `trampled: 0`, `missing_crops: []`, `berry_post_age1: Test passed`, `wages: 5 == expected_wages: 5`, `pay_after: 59`, `unique_items: 18` |
+| **H2-OFFLINE-3DAYS** | **Đạt** | `0` người chơi thật online, `wake_seen: true`, **`wheat_got: 58`**, `harvested: 58`, `wages: 1`, `escrow: 0` |
+| **H2-FULL-CHEST-NO-DROP** | **Đạt** | `planted: 16`, `harvested: 12`, `escrow: 33`, `paused: true`, `reason: produce_full`, `0` vật phẩm rơi đất |
+| **H2-ANIMAL-OPTIN-AND-CAP24** | **Đạt** | `fed_off: 0` (`wheat: 10`), `fed_cap24: 0` (`wheat: 10`), `fed_4cows: 4` (`wheat: 6`) |
+| **H2-CHUNK-CLEANUP** | **Đạt** | `cnt_active: 9 → 0`, `cnt_active2: 9 → 0`, `cnt_unpaid_active: 1` → `paused=true, reason=unpaid`, **`cnt_after_unpaid: 0`** |
+| **H2-SIGKILL-CONSERVATION** | **Đạt** | Mid-harvest `625/625` (`wages: 5`) → chờ `15s` không `save-all` → `SIGKILL` → restart: `planted: 625`, `mature: 625`, `pay_after: 64`, `wages_after: 0`, **`pay_drift: 0`**, **`forced_after: 0`** |
+
+- **Mục chưa chạy (giữ nguyên minh bạch):** `HP-17` (chủ dự án xem God trên client thật), `HT-11` (chủ dự án đánh 3 trận thật duyệt Combat Bark).
