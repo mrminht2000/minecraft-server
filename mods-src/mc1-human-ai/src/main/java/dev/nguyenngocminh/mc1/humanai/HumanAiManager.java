@@ -137,6 +137,8 @@ public final class HumanAiManager {
         BlockPos lastPathGoal;
         Vec3 lastPos;
         int stuckTicks;
+        Vec3 stuckAnchorPos;
+        int anchorStuckTicks;
         int unstuckCooldownTicks;
         int jumpCooldownTicks;
         final NpcWaterHelper.WaterTracker waterTracker = new NpcWaterHelper.WaterTracker();
@@ -145,6 +147,7 @@ public final class HumanAiManager {
             this.targetUuid = targetUuid;
             this.remainingTicks = remainingTicks;
             this.lastPos = startPos;
+            this.stuckAnchorPos = startPos;
         }
     }
 
@@ -1143,14 +1146,25 @@ public final class HumanAiManager {
             }
 
             Vec3 curPos = bot.position();
+            boolean verticalMode = bot.isInWater() || bot.onClimbable();
             if (ws.lastPos != null && HpBlinkPolicy.isStuckStep(
                     curPos.x - ws.lastPos.x,
                     curPos.y - ws.lastPos.y,
                     curPos.z - ws.lastPos.z,
-                    bot.isInWater() || bot.onClimbable())) {
+                    verticalMode)) {
                 ws.stuckTicks++;
             } else {
                 ws.stuckTicks = 0;
+            }
+            if (ws.stuckAnchorPos == null || !HpBlinkPolicy.isWithinStuckAnchor(
+                    curPos.x - ws.stuckAnchorPos.x,
+                    curPos.y - ws.stuckAnchorPos.y,
+                    curPos.z - ws.stuckAnchorPos.z,
+                    verticalMode)) {
+                ws.stuckAnchorPos = curPos;
+                ws.anchorStuckTicks = 0;
+            } else {
+                ws.anchorStuckTicks++;
             }
             ws.lastPos = curPos;
 
@@ -1181,10 +1195,11 @@ public final class HumanAiManager {
 
             // Capability-based Unstuck (HP.4: fast out-of-combat blink using shared npcNavStates cooldown!)
             boolean mCdReady = isNavBlinkReady(key);
-            if (HpBlinkPolicy.canNavBlink(false, ws.stuckTicks, mCdReady)) {
+            int effStuck = Math.max(ws.stuckTicks, ws.anchorStuckTicks);
+            if (HpBlinkPolicy.canNavBlink(false, effStuck, mCdReady)) {
                 HumanPathfinder.UnstuckAbility ability = HumanPathfinder.resolveAbility(bot.getScoreboardName(), null);
                 HumanPathfinder.UnstuckPlan plan = HumanPathfinder.planUnstuck(
-                        bot, target.position(), ability, false, null, ws.navPath, mCdReady, ws.stuckTicks >= 40
+                        bot, target.position(), ability, false, null, ws.navPath, mCdReady, effStuck >= 40
                 );
                 HpBlinkPolicy.TeleportMove applied = HumanPathfinder.applyUnstuckPlan(bot, target.position(), plan, this, false);
                 if (applied != HpBlinkPolicy.TeleportMove.NONE) {
@@ -1192,6 +1207,8 @@ public final class HumanAiManager {
                         recordTeleport(key, applied);
                     }
                     ws.stuckTicks = 0;
+                    ws.anchorStuckTicks = 0;
+                    ws.stuckAnchorPos = null;
                     ws.unstuckCooldownTicks = (applied == HpBlinkPolicy.TeleportMove.PILLAR_CLIMB)
                             ? 26
                             : (int) HpBlinkPolicy.navCooldownTicks(HpBlinkPolicy.getConfiguredNavCooldownSeconds());

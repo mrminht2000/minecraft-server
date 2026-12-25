@@ -273,16 +273,31 @@ public final class HumanAiController {
                 || state.pauseTicks > 0
                 || state.lookFocusTicks > 0;
         Vec3 curPos = bot.position();
+        boolean verticalMode = bot.isInWater() || bot.onClimbable();
         if (intentionalStill) {
             state.stuckTicks = 0;
-        } else if (state.lastPos != null && HpBlinkPolicy.isStuckStep(
-                curPos.x - state.lastPos.x,
-                curPos.y - state.lastPos.y,
-                curPos.z - state.lastPos.z,
-                bot.isInWater() || bot.onClimbable())) {
-            state.stuckTicks++;
+            state.anchorStuckTicks = 0;
+            state.stuckAnchorPos = curPos;
         } else {
-            state.stuckTicks = 0;
+            if (state.lastPos != null && HpBlinkPolicy.isStuckStep(
+                    curPos.x - state.lastPos.x,
+                    curPos.y - state.lastPos.y,
+                    curPos.z - state.lastPos.z,
+                    verticalMode)) {
+                state.stuckTicks++;
+            } else {
+                state.stuckTicks = 0;
+            }
+            if (state.stuckAnchorPos == null || !HpBlinkPolicy.isWithinStuckAnchor(
+                    curPos.x - state.stuckAnchorPos.x,
+                    curPos.y - state.stuckAnchorPos.y,
+                    curPos.z - state.stuckAnchorPos.z,
+                    verticalMode)) {
+                state.stuckAnchorPos = curPos;
+                state.anchorStuckTicks = 0;
+            } else {
+                state.anchorStuckTicks++;
+            }
         }
         state.lastPos = curPos;
 
@@ -709,13 +724,14 @@ public final class HumanAiController {
                 HpBlinkPolicy.getConfiguredPvpCooldownPercent(), HpBlinkPolicy.getConfiguredNavCooldownSeconds()
         );
         boolean intentionalPause = bot.isUsingItem() || state.shieldTicks > 0 || state.isEatingGapple || state.isEatingChorus;
+        int effectiveStuck = Math.max(state.stuckTicks, state.anchorStuckTicks);
         boolean triggerMove = inCombatNow
-                ? HpBlinkPolicy.canCombatStuckBlink(intentionalPause, state.stuckTicks, bot.position().distanceTo(dest), cdReady)
-                : HpBlinkPolicy.canNavBlink(intentionalPause, state.stuckTicks, cdReady);
+                ? HpBlinkPolicy.canCombatStuckBlink(intentionalPause, effectiveStuck, bot.position().distanceTo(dest), cdReady)
+                : HpBlinkPolicy.canNavBlink(intentionalPause, effectiveStuck, cdReady);
         if (triggerMove) {
             HumanPathfinder.UnstuckAbility ability = HumanPathfinder.resolveAbility(bot.getScoreboardName(), state.style);
             HumanPathfinder.UnstuckPlan plan = HumanPathfinder.planUnstuck(
-                    bot, dest, ability, inCombatNow, inCombatNow ? dest : null, state.navPath, cdReady, state.stuckTicks >= 40
+                    bot, dest, ability, inCombatNow, inCombatNow ? dest : null, state.navPath, cdReady, effectiveStuck >= 40
             );
             if (plan.move() != HpBlinkPolicy.TeleportMove.NONE && plan.landing() != null) {
                 if (inCombatNow && HpBlinkPolicy.isCombatBlinkMove(plan.move())) {
@@ -727,6 +743,8 @@ public final class HumanAiController {
                     bot.level().playSound(null, bot.getX(), bot.getY(), bot.getZ(),
                             net.minecraft.sounds.SoundEvents.ENDERMAN_TELEPORT, net.minecraft.sounds.SoundSource.PLAYERS, 0.55f, 1.5f);
                     state.stuckTicks = 0;
+                    state.anchorStuckTicks = 0;
+                    state.stuckAnchorPos = null;
                     return;
                 }
                 HpBlinkPolicy.TeleportMove applied = HumanPathfinder.applyUnstuckPlan(bot, dest, plan, manager, inCombatNow);
@@ -742,6 +760,8 @@ public final class HumanAiController {
                         }
                     }
                     state.stuckTicks = 0;
+                    state.anchorStuckTicks = 0;
+                    state.stuckAnchorPos = null;
                     state.navPath = List.of();
                     state.navIndex = 0;
                     state.lastPathTick = -100L;

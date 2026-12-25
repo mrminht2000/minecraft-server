@@ -105,6 +105,8 @@ public final class HumanAiState {
     public int doorCooldownTicks;
     public int crouchEmoteTicks;
     public int stuckTicks;
+    public int anchorStuckTicks;
+    public Vec3 stuckAnchorPos;
     public Vec3 lastPos;
     public int tickAge;
 

@@ -29,6 +29,7 @@ public final class HpBlinkPolicy {
 
     public static final int NAV_STUCK_MIN_TICKS = 30;         // 1.5s out-of-combat stuck
     public static final double NAV_BLINK_MAX_RANGE = 12.0;    // max range out of combat
+    public static final double STUCK_ANCHOR_RADIUS_SQ = 2.25; // 1.5m radius for anchor no-progress check
     public static final long IN_COMBAT_HIT_WINDOW_TICKS = 200L; // 10s since hit by real player
 
     private static final int PVP_PCT = clampPvpCooldownPercent(parseEnvInt("MC1_PVP_BLINK_COOLDOWN_PERCENT", 100));
@@ -183,5 +184,16 @@ public final class HpBlinkPolicy {
                 ? (dx * dx + dy * dy + dz * dz)
                 : (dx * dx + dz * dz);
         return distSq < 0.004;
+    }
+
+    /**
+     * Checks whether an NPC remains trapped inside its 1.5m no-progress anchor radius
+     * (catches pacing back and forth inside a small sealed room).
+     */
+    public static boolean isWithinStuckAnchor(double dx, double dy, double dz, boolean inWaterOrClimbable) {
+        double distSq = inWaterOrClimbable
+                ? (dx * dx + dy * dy + dz * dz)
+                : (dx * dx + dz * dz);
+        return distSq < STUCK_ANCHOR_RADIUS_SQ;
     }
 }

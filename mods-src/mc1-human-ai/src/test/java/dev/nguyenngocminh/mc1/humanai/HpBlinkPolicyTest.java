@@ -93,6 +93,12 @@ public final class HpBlinkPolicyTest {
         assertTrue(!HpBlinkPolicy.isStuckStep(0.10, 0.0, 0.0, false), "horizontal walk > 0.063m/tick is NOT stuck");
         assertTrue(HpBlinkPolicy.isStuckStep(0.02, 0.0, 0.02, false), "tiny jitter < 0.004 sq IS stuck");
 
+        // 10. 1.5m anchor no-progress check (pacing back and forth inside a sealed room IS stuck!)
+        assertTrue(HpBlinkPolicy.isWithinStuckAnchor(0.0, 1.2, 1.2, false), "pacing 1.2m along z + jumping stays in anchor");
+        assertTrue(!HpBlinkPolicy.isWithinStuckAnchor(1.6, 0.0, 0.0, false), "1.6m horizontal progress leaves anchor");
+        assertTrue(!HpBlinkPolicy.isWithinStuckAnchor(0.0, 1.6, 0.0, true), "1.6m vertical swim/climb leaves anchor");
+        assertTrue(HpBlinkPolicy.isWithinStuckAnchor(0.0, 2.5, 0.0, false), "vertical-only bounce on dry land stays in anchor");
+
         System.out.println("PASS: HpBlinkPolicyTest (" + passed + " assertions)");
     }
 }
