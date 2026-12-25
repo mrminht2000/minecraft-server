@@ -150,6 +150,22 @@
 | **H3-STOP-PICK** | **Dừng trước khối nhà người chơi (`oak_planks`, `chest`); trả cuốc Kim cương `< 5%` độ bền** | `H3-PLAYER-BUILT-STOP-AND-PICKAXE` | `paused=true, reason=obstacle:player_built`, khối nguyên vẹn; `pickRet >= 1`, cuốc về rương vật tư ở `damage=1483/1561` |
 | **H3-CRASH** | **Restart giữa chừng + chờ `15s` (không `save-all`) `SIGKILL`** | `H3-RESTART-AND-SIGKILL` | `pay_drift <= 1`, không nhân bản đồ, `dorinActivePick` được lưu |
 
+### Suite M — Trinh Sát & Vẽ Bản Đồ `Kestrel` / `Wren` (`H4`, `AI_WORKER_KESTREL=false`)
+
+| ID | Kịch bản kiểm thử | Cách thực hiện | Tiêu chí Đạt |
+|---|---|---|---|
+| **H4-POLICY** | **`5` dịch vụ, mở khóa thành tựu/độ thân, dimension mapping, `5/9/30 m/s` kẹp `[180s, 1200s]`, sai số SHA-256 cố định `±150m`, hoàn `paid - 1`, giới hạn `locate` `60s`, tạm dừng `>40` MSPT, chờ `>24m`, blink tiến độ `120` tick** | `H4KestrelPolicyTest` | `72/72` assertions PASS |
+| **H4-PY** | **Bilingual intents, log parser, khóa 0 thu tiền, hoàn tiền khi `locate_cooldown`, mở khóa bằng `affinity`, fail-closed khi RCON lỗi, God chỉ định vị biome/làng khi cờ bật** | `tests/test_phase_h4_kestrel.py` | `11/11` OK, `pyflakes` sạch |
+| **H4-MIXIN** | **7 Mixin nạp sạch; `flag=false` chặn `dispatch`** | `scripts/test-phase-h4.py` (`H4-MIXIN-ZERO-ERR`) | `0` lỗi Mixin, trả `ERR flag_off` |
+| **H4-LOCKED** | **Mục tiêu khóa (`end_city`, `hasAdv=false`, `aff=0`) bị từ chối, `0` chuyến** | `H4-LOCKED-ZERO-CHARGE` | `ERR locked ...`, `KESTREL_COUNT=0` |
+| **H4-HINT-10X** | **Dò tin cùng công trình `10` lần liên tiếp** | `H4-HINT-10X-DETERMINISTIC` | `10/10` trả cùng `(dir, dist)`, bội số `100`, không lộ tọa độ |
+| **H4-RESTART** | **Restart server giữa chuyến còn `readyAt` tương lai** | `H4-RESTART-PERSIST` | Giữ nguyên bản ghi trong `mc1_kestrel_trips.dat`, trả `delivered=true` |
+| **H4-TREASURE** | **Bản đồ kho báu thật (`minecraft:buried_treasure`)** | `H4-TREASURE-MAP-REAL-LOOT` | Có `filled_map` dấu `RED_X`, rương thật giữ nguyên `LootTable` |
+| **H4-MAPFILL** | **Vẽ bản đồ `256×256` có giới hạn tốc độ** | `H4-MAP-FILL-THROTTLED` | Sau `4s` ở `20 TPS`: `1 <= cursor <= 14`; đạt `256/256` và nhận `filled_map` |
+| **H4-REFUND** | **Không tìm thấy công trình (`paid=4`)** | `H4-NOT-FOUND-REFUND` | Hoàn đúng `3` Emerald (`paid - 1`) |
+| **H4-MOUNT** | **Thú cưỡi `mc1_kestrel_mount` được bảo vệ** | `H4-MOUNT-PROTECTED` | `Invulnerable:1b`, `/kill` xóa sạch không rơi đồ |
+| **H4-GUIDE** | **Chờ khi chủ tụt `>24m` + dẫn đường `5× 2.000` khối qua đa địa hình** | `H4-GUIDE-5X-2000M-AND-WAIT` | Đứng yên (`<=2.5m`) khi chủ cách `35m`; `5/5` tới đích, `max_stuck_ticks <= 200` và `max_no_prog_ticks <= 200` |
+
 ---
 
 ## 3. Quy Trình Dọn Sạch Bắt Buộc Sau Mọi Đợt Chạy QA

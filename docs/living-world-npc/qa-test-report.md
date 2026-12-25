@@ -214,3 +214,36 @@ Chạy trên server cô lập `/home/ubuntu/mc1-h0-probe` (`127.0.0.1:25598`, `-
 | **H3-RESTART-AND-SIGKILL** | **Đạt** | `mid_step: 47`, `st_pre_kill: 50/50`, `pay_pre: 13`, `SIGKILL` không `save-all` → restart: `step: 47/50`, `wages: 3`, `escrow: 282`, `pay_after: 13`, **`pay_drift: 0`** |
 
 - **Mục chưa chạy (giữ nguyên minh bạch):** `HP-17` (chủ dự án xem God trên client thật), `HT-11` (chủ dự án đánh 3 trận thật duyệt Combat Bark).
+
+---
+
+## 10. Báo Cáo Phase `H4` — Trinh Sát & Vẽ Bản Đồ `Kestrel` / `Wren` (`feat/phase-h` • Jar SHA-256 `9ee2421f3b0bf4c937d05295dffa09857ca0339e40693be67fcec840d30db653`)
+
+- **Final H4 Jar:** `mods-custom/mc1-human-ai-1.0.0.jar` (`446,437` bytes).
+- **Commits:** `444d03b` (`H4KestrelPolicy` + test) → `e54c368` (`KestrelScoutManager` + wiring + `/humanai kestrel`) → `c82a805` (biome locate, bảo vệ thú cưỡi `onUseEntity`/`onAllowDeath`, retry túi đầy, căn `centerX/centerZ` + nạp 1 chunk `MAP_FILL`, chặng bề mặt escort, `affinity`/`dispatchguide`/`spawnmount`) → `7af373b` (Python Aldric/`@kestrel`/`@wren`, giới hạn `locate` của God, `test_phase_h4_kestrel.py` `11/11` OK) → `9b08668` (lái thuyền/ngựa tạm + tự xuống xe + hồi chiêu `40` tick, chặn blink lùi bờ biển, ngắt vận tốc khi chờ `>24m`) → `0e4e7fa` (lái thuyền thẳng qua mặt nước + blink tiến độ `120` tick/`6s` chống dao động ngang) → `022bcfb` (hàng đợi FIFO 1 chuyến `GUIDE`, `cancelTrip` + `/humanai kestrel cancel`, xử lý `GUIDE` trong `forceCompleteTrip`) → final H4 jar & QA harness.
+- **Kiểm thử offline:**
+  - Java (`scripts/test-human-ai-java.sh`): **13/13 suites, 12,734 assertions PASS** (`H4KestrelPolicyTest`: `72` assertions).
+  - Python `pyflakes src tests`: **0 lỗi**.
+  - Python `tests/test_phase_h4_kestrel.py`: **11/11 OK**.
+  - Python full suite (`unittest discover -s tests -q`): **243/243 OK**.
+  - `docker compose --env-file .env.example config --quiet`: **exit 0**.
+- **Lỗi thật bắt được & đã vá trong live acceptance:**
+  1. Thuyền/ngựa tạm `mc1_mount` chưa được chủ động lái trong `NpcNavigator.stepToward` và blink ngoài giao tranh có thể lùi về bờ cũ → đã sửa ở `9b08668`.
+  2. Thuyền bám bờ theo đường A* tránh nước gây dao động ngang `42m` (`x=71 <-> 113`) → đổi lái thẳng qua mặt nước tới `goal` + blink tiến độ `120` tick (`0e4e7fa`).
+  3. `forceCompleteTrip` thiếu nhánh `GUIDE` khiến chuyến test chờ `w_tid` còn mở và `tick()` chạy song song nhiều chuyến `GUIDE` kéo ngược nhau → thêm FIFO 1 chuyến `GUIDE` hoạt động, `cancelTrip`, `/humanai kestrel cancel <id>` (`022bcfb`).
+- **Kiểm thử live server cô lập MC `26.4.1` (`scripts/test-phase-h4.py`, `127.0.0.1:25599`, `--cpus=1.5`, `--memory=3g`, world `minecraft:normal`, không nối `dokploy-network`):**
+
+| ID | Kết quả | Bằng chứng đo trực tiếp |
+|---|---|---|
+| **H4-MIXIN-ZERO-ERR** | **Đạt** | `error_lines: []` (đủ 7 Mixin), `flag_off: KESTREL_FLAG=false`, `blocked: ERR flag_off` |
+| **H4-LOCKED-ZERO-CHARGE** | **Đạt** | `ERR locked adv=minecraft:end/kill_dragon aff=80`, `KESTREL_COUNT=0 flag=true` |
+| **H4-HINT-10X-DETERMINISTIC** | **Đạt** | `10/10` trả cùng `["South", "100"]` (`KESTREL_HINT kt-1-39832 OwnerH4 South 100`), không lộ tọa độ |
+| **H4-RESTART-PERSIST** | **Đạt** | `kt-11-1009` (`village_plains`, `tx=16, tz=-1088, readyAt=1798241143009`) nguyên vẹn sau `docker restart`, hoàn tất `delivered=true` |
+| **H4-TREASURE-MAP-REAL-LOOT** | **Đạt** | `has_map: true`, `has_red_x: true`, rương thật `(601, 62, -951)` giữ nguyên `LootTable: "minecraft:chests/buried_treasure"` |
+| **H4-MAP-FILL-THROTTLED** | **Đạt** | Sau `4s` ở `20 TPS`: `mid_cursor_4s: 8` (`2.0 chunk/s`); đạt `cursor: 256`, `delivered: true`, `has_map: true` |
+| **H4-NOT-FOUND-REFUND** | **Đạt** | `refunded_emeralds: 3` (`paid=4 → 3` Emerald trong túi) |
+| **H4-MOUNT-PROTECTED** | **Đạt** | `Invulnerable: 1b`; sau `/kill`: `still: Test failed`, `drops: Test failed` |
+| **H4-GUIDE-5X-2000M-AND-WAIT** | **Đạt** | `wait_ok: true` (`waited_dist: 0.0`); `5/5` chuyến `2.000m` tới đích: N `max_stuck=84/no_prog=108 (rem=3.7, y=110.8)`, E `113/171 (rem=2.3, y=63.0)`, S `115/115 (rem=1.4, y=63.0)`, W `104/104 (rem=5.8, y=61.8)`, NE `76/101 (rem=5.0, y=85.0)` |
+
+- **Dọn dẹp:** `H4_TEST_EXIT=0`, `TEARDOWN_OK`.
+- **Mục chưa chạy (giữ nguyên minh bạch):** `HP-17` (chủ dự án xem God trên client thật), `HT-11` (chủ dự án đánh 3 trận thật duyệt Combat Bark).
