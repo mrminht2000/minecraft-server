@@ -40,7 +40,7 @@ class FallbackContext:
     special_deal_id: str = ""
     special_deal_label: str = ""
     live_world: dict[str, Any] | None = None
-    syndicate_rep: int = 0
+    syndicate_rep: int | None = None
     low_rep_lines: dict[str, list[str]] | None = None
     line_picker: Callable[[str, list[str]], str] | None = None
 
@@ -1513,7 +1513,8 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
                     reputation_delta=0,
                     memory_note="",
                 )
-            if ctx.syndicate_rep >= 15:
+            syn_rep = ctx.syndicate_rep if ctx.syndicate_rep is not None else ctx.reputation
+            if syn_rep >= 15:
                 return NpcDecision(
                     speech=f"Heh, sharp eye for rare ash, {p}. Vesper unlocks his forbidden Nether vault — ask in chat for Ghast Tears and Wither Skulls!",
                     emotion="amused",
