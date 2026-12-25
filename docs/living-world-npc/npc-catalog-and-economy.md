@@ -230,3 +230,10 @@ Toàn bộ bảng giá và 12 nhân vật thợ làm thuê (6 loại chính + 6 
 - Giá trị sai hoặc `< 1` ghi `WARNING` nêu rõ tên trường và quay về mặc định.
 - Khi chủ dự án đổi giá và reload, `ai-director` đồng bộ xuống Java qua `humanai worker syncprices <json>`; người chơi đang online nhận thông báo ngay, người offline giữ giá cũ cho tới khi đăng nhập lại.
 - Cả 12 `mc_name` nằm trong `_managed_bot_names` nên không bị tính là người chơi thật trong ngủ, spawn hay `METRICS`.
+- Toàn bộ 12 skin thợ (cùng 35 NPC cũ = 47 skin ký Mojang bất biến trong `ai-director/personas/pinned_skins.json`, ảnh gốc ở `ai-director/skins/<id>.png`, bảng ứng viên đã duyệt tại `docs/living-world-npc/skin-candidates/`):
+  - `mira`: `Elvenqueen` (`slim`) | `isolde`: `Chronicler` (`classic`)
+  - `tomas`: `Herbalist` (`classic`) | `alder`: `Oakwarden` (`classic`)
+  - `odette`: `Countess` (`slim`) | `lucan`: `TywinLannister` (`classic`)
+  - `dorin`: `DwarvenSmith` (`classic`) | `brokk`: `Dwarffighter` (`classic`)
+  - `kestrel`: `Cartographer` (`classic`) | `wren`: `WoodelfArcher` (`slim`)
+  - `bram`: `lumberjack` (`classic`) | `rurik`: `ForgeMaster` (`classic`)

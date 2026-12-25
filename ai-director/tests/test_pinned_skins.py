@@ -22,12 +22,23 @@ PINNED_PATH = PERSONAS_DIR / "pinned_skins.json"
 
 def _all_yaml_npcs() -> list[tuple[str, str, str]]:
     items: list[tuple[str, str, str]] = []
+    seen_ids: set[str] = set()
     god = yaml.safe_load((PERSONAS_DIR / "god_aetherion.yaml").read_text(encoding="utf-8"))
     items.append(("aetherion", str(god["mc_name"]), str(god.get("skin_source", god["mc_name"]))))
+    seen_ids.add("aetherion")
     for fname in ("special_roles.yaml", "roaming_npcs.yaml"):
         data = yaml.safe_load((PERSONAS_DIR / fname).read_text(encoding="utf-8"))
         for cfg in data["npcs"]:
-            items.append((str(cfg["id"]), str(cfg["mc_name"]), str(cfg.get("skin_source", cfg["mc_name"]))))
+            nid = str(cfg["id"])
+            if nid not in seen_ids:
+                items.append((nid, str(cfg["mc_name"]), str(cfg.get("skin_source", cfg["mc_name"]))))
+                seen_ids.add(nid)
+    workers_data = yaml.safe_load((PERSONAS_DIR / "workers.yaml").read_text(encoding="utf-8"))
+    for ch in workers_data.get("characters", []):
+        wid = str(ch["id"]).lower()
+        if wid not in seen_ids:
+            items.append((wid, str(ch["mc_name"]), str(ch.get("skin_source", ch["mc_name"]))))
+            seen_ids.add(wid)
     return items
 
 
@@ -51,11 +62,11 @@ async def _make_real_skin_director(tmp_dir: Path) -> tuple[WorldDirector, Memory
 
 
 class TestPinnedSkinsManifest(unittest.TestCase):
-    def test_all_36_npcs_have_unique_signed_pinned_entries_and_valid_pngs(self) -> None:
+    def test_all_47_npcs_have_unique_signed_pinned_entries_and_valid_pngs(self) -> None:
         self.assertTrue(PINNED_PATH.is_file(), "pinned_skins.json must exist")
         manifest = json.loads(PINNED_PATH.read_text(encoding="utf-8"))
         npcs = _all_yaml_npcs()
-        self.assertEqual(len(npcs), 36)
+        self.assertEqual(len(npcs), 47)
         seen_urls: set[str] = set()
         for npc_id, mc_name, skin_source in npcs:
             self.assertIn(npc_id, manifest, f"Missing pinned skin for {npc_id}")
@@ -72,7 +83,7 @@ class TestPinnedSkinsManifest(unittest.TestCase):
             png_path = SKINS_DIR / f"{npc_id}.png"
             self.assertTrue(png_path.is_file(), f"Missing PNG {png_path}")
             self.assertEqual(png_path.read_bytes()[:8], b"\x89PNG\r\n\x1a\n", f"Invalid PNG header for {npc_id}")
-        self.assertEqual(len(seen_urls), 36)
+        self.assertEqual(len(seen_urls), 47)
 
 
 class TestPinnedSkinsRuntime(unittest.IsolatedAsyncioTestCase):
@@ -139,6 +150,39 @@ class TestPinnedSkinsRuntime(unittest.IsolatedAsyncioTestCase):
                 spawn_idx = next(i for i, c in enumerate(rcon.log) if c.startswith("player Bram spawn"))
                 skin_idx = rcon.log.index(expected_cmd)
                 self.assertLess(spawn_idx, skin_idx)
+            finally:
+                await mem.close()
+
+    async def test_worker_preseed_10x_zero_http(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            director, mem, _rcon, mc_dir = await _make_real_skin_director(Path(td))
+            try:
+                manifest = json.loads(PINNED_PATH.read_text(encoding="utf-8"))
+                workers = (
+                    ("mira", "Mira"),
+                    ("isolde", "Isolde"),
+                    ("tomas", "Tomas"),
+                    ("alder", "Alder"),
+                    ("odette", "Odette"),
+                    ("lucan", "Lucan"),
+                    ("dorin", "Dorin"),
+                    ("brokk", "Brokk"),
+                    ("kestrel", "Kestrel"),
+                    ("wren", "Wren"),
+                    ("rurik", "Rurik"),
+                )
+                with patch("src.world_director.httpx.AsyncClient", side_effect=AssertionError("Must not call HTTP")):
+                    for _ in range(10):
+                        for wid, mc_name in workers:
+                            src = str(manifest[wid]["skin_source"])
+                            await director._preseed_skinrestorer_file(mc_name, src, npc_id=wid)
+                for wid, mc_name in workers:
+                    uid = director._offline_uuid_str(mc_name)
+                    seed_file = mc_dir / "world" / "skinrestorer" / f"{uid}.json"
+                    self.assertTrue(seed_file.is_file(), f"Missing pre-seeded file for {mc_name}")
+                    saved = json.loads(seed_file.read_text(encoding="utf-8"))
+                    self.assertEqual(saved["argument"], manifest[wid]["texture_url"])
+                    self.assertEqual(saved["value"]["signature"], manifest[wid]["signature"])
             finally:
                 await mem.close()
 
