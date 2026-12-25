@@ -229,6 +229,49 @@ public final class HumanAiManager {
     private final BuilderJobManager builderManager = new BuilderJobManager();
     private long serverTick = 0L;
 
+    public long getServerTick() {
+        return serverTick;
+    }
+
+    public boolean isManagedHostileBotUuid(ServerLevel level, UUID uuid) {
+        if (level == null || uuid == null) return false;
+        Entity e = level.getEntity(uuid);
+        if (!(e instanceof ServerPlayer sp)) return false;
+        HumanAiState st = active.get(sp.getScoreboardName().toLowerCase(Locale.ROOT));
+        return st != null && !st.isCompanion && st.stance == HumanAiState.Stance.HOSTILE;
+    }
+
+    /** HP.3: Cave-safe same-Y-level Shadow Blink (6-10m from bot, >=5m from target; replaces spreadplayers!). */
+    public String triggerShadowBlink(MinecraftServer server, String botName, String targetName) {
+        ServerPlayer bot = findOnlinePlayer(server, botName);
+        ServerPlayer target = findOnlinePlayer(server, targetName);
+        if (bot == null || bot.isRemoved() || !bot.isAlive() || target == null || bot.level() != target.level()) {
+            return "ERR offline";
+        }
+        String key = bot.getScoreboardName().toLowerCase(Locale.ROOT);
+        HumanAiState st = active.get(key);
+        if (st == null) {
+            return "ERR unmanaged";
+        }
+        if (!HpBlinkPolicy.isTeleportReady(
+                serverTick, st.lastTeleportTick, st.lastTeleportMove, true,
+                HpBlinkPolicy.getConfiguredPvpCooldownPercent(), HpBlinkPolicy.getConfiguredNavCooldownSeconds())) {
+            return "ERR cooldown";
+        }
+        Vec3 spot = HumanPathfinder.findSameFloorBlinkSpot(bot.level(), bot.position(), target.position());
+        if (spot == null) {
+            return "ERR no_spot";
+        }
+        st.pendingBlinkTicks = HpBlinkPolicy.COMBAT_TELEGRAPH_TICKS;
+        st.pendingBlinkMove = HpBlinkPolicy.TeleportMove.VEXIA_SHADOW_BLINK;
+        st.pendingBlinkLanding = spot;
+        st.pendingBlinkDest = spot;
+        bot.level().sendParticles(ParticleTypes.PORTAL, bot.getX(), bot.getY() + 1.0, bot.getZ(), 24, 0.5, 0.8, 0.5, 0.15);
+        bot.level().playSound(null, bot.getX(), bot.getY(), bot.getZ(),
+                net.minecraft.sounds.SoundEvents.ENDERMAN_TELEPORT, net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 1.2f);
+        return "SHADOWBLINK_TELEGRAPH " + bot.getScoreboardName();
+    }
+
     public String cleanseMainhandCurses(MinecraftServer server, String playerName) {
         ServerPlayer sp = findOnlinePlayer(server, playerName);
         if (sp == null || sp.isRemoved()) return "ERR offline";
@@ -919,13 +962,15 @@ public final class HumanAiManager {
                 }
             }
 
-            // Capability-based Unstuck (Arcane Blink for Mages/Alchemists, Climb/Pillar/Vault for Craftsmen/Warriors!)
-            if (ws.stuckTicks >= 16 && ws.unstuckCooldownTicks == 0) {
+            // Capability-based Unstuck (HP.4: fast out-of-combat blink using shared cooldown tracker)
+            if (ws.stuckTicks >= HpBlinkPolicy.NAV_STUCK_MIN_TICKS && ws.unstuckCooldownTicks == 0) {
                 HumanPathfinder.UnstuckAbility ability = HumanPathfinder.resolveAbility(bot.getScoreboardName(), null);
-                boolean ok = HumanPathfinder.executeUnstuck(bot, target.position(), ability, this, ws.stuckTicks >= 40);
-                if (ok) {
+                HpBlinkPolicy.TeleportMove applied = HumanPathfinder.executeUnstuck(bot, target.position(), ability, this, ws.stuckTicks >= 40);
+                if (applied != HpBlinkPolicy.TeleportMove.NONE) {
                     ws.stuckTicks = 0;
-                    ws.unstuckCooldownTicks = (ability == HumanPathfinder.UnstuckAbility.CLIMB_PILLAR) ? 26 : 85;
+                    ws.unstuckCooldownTicks = (applied == HpBlinkPolicy.TeleportMove.PILLAR_CLIMB)
+                            ? 26
+                            : (int) HpBlinkPolicy.navCooldownTicks(HpBlinkPolicy.getConfiguredNavCooldownSeconds());
                     ws.navPath = List.of();
                     ws.navIndex = 0;
                     ws.lastPathTick = -100L;

@@ -316,6 +316,19 @@ public final class HumanAiCommands {
                                         )
                                 )
                         )
+                        .then(Commands.literal("shadowblink")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .then(Commands.argument("target", StringArgument.word())
+                                                .executes(ctx -> {
+                                                    String botName = StringArgument.getString(ctx, "player");
+                                                    String target = StringArgument.getString(ctx, "target");
+                                                    String res = manager.triggerShadowBlink(ctx.getSource().getServer(), botName, target);
+                                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                    return res.startsWith("SHADOWBLINK") ? 1 : 0;
+                                                })
+                                        )
+                                )
+                        )
                         .then(Commands.literal("godhover")
                                 .then(Commands.argument("player", StringArgument.word())
                                         .then(Commands.argument("target", StringArgument.word())

@@ -6447,6 +6447,7 @@ class WorldDirector:
                             nearest_player,
                             nearest_dist,
                             active.combat_state,
+                            pvp_blink_cooldown_percent=self.settings.pvp_blink_cooldown_percent,
                         )
 
                     for p, (px, py, pz, pdim) in self.player_positions.items():

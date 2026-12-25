@@ -7,16 +7,20 @@ import time
 import unittest
 from pathlib import Path
 
+from unittest.mock import patch
+
 from src.combat_harness import (
     PlayerGearProfile,
     build_adaptive_loadout,
     default_policy_for_style,
     process_match_report,
 )
+from src.config import Settings
 from src.log_watcher import LogEvent
+from src.loot_and_combat import run_tactical_combat_tick
 from src.memory_store import MemoryStore
 from src.world_director import ActiveRoamingNpc
-from tests.fakes import make_director
+from tests.fakes import FakeRcon, make_director
 
 
 class TestHp2HarnessAndBackupBow(unittest.IsolatedAsyncioTestCase):
@@ -201,6 +205,56 @@ class TestHp2HarnessAndBackupBow(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(d._should_skip_roaming_idle_despawn(idle))
         finally:
             await mem.close()
+
+
+class TestHp3VexiaAndConfig(unittest.IsolatedAsyncioTestCase):
+    async def test_vexia_shadowblink_replaces_spreadplayers_and_scales_cooldown(self) -> None:
+        fr = FakeRcon(replies={"data get entity Vexia Health": "Vexia has the following entity data: 20.0f"})
+        state = {"max_health": 32.0, "last_ability_at": 0.0}
+        cfg = {
+            "display_name": "Vexia Duskbow",
+            "title": "Shadow Marksman",
+            "chat_color": "dark_purple",
+            "icon": "🏹",
+            "dimension": "minecraft:overworld",
+        }
+        await run_tactical_combat_tick(
+            fr, "vexia", "Vexia", cfg, (10.0, 20.0, 10.0), "Minh", 3.5, state,
+            pvp_blink_cooldown_percent=150,
+        )
+        self.assertFalse(any("spreadplayers" in c for c in fr.log), "Vexia must NOT call spreadplayers")
+        self.assertTrue(any("humanai shadowblink Vexia Minh" in c for c in fr.log))
+        fr.log.clear()
+        with patch("src.loot_and_combat.time.time", return_value=state["last_ability_at"] + 25.0):
+            await run_tactical_combat_tick(
+                fr, "vexia", "Vexia", cfg, (10.0, 20.0, 10.0), "Minh", 3.5, state,
+                pvp_blink_cooldown_percent=150,
+            )
+        self.assertFalse(any("shadowblink" in c for c in fr.log))
+
+    async def test_vexia_shadowblink_tolerates_old_jar_unknown_command(self) -> None:
+        fr = FakeRcon(replies={
+            "data get entity Vexia Health": "Vexia has the following entity data: 20.0f",
+            "humanai shadowblink ": "Unknown or incomplete command",
+        })
+        state = {"max_health": 32.0, "last_ability_at": 0.0}
+        cfg = {
+            "display_name": "Vexia Duskbow",
+            "title": "Shadow Marksman",
+            "chat_color": "dark_purple",
+            "icon": "🏹",
+            "dimension": "minecraft:overworld",
+        }
+        await run_tactical_combat_tick(
+            fr, "vexia", "Vexia", cfg, (10.0, 20.0, 10.0), "Minh", 3.5, state,
+            pvp_blink_cooldown_percent=100,
+        )
+        self.assertTrue(any("humanai shadowblink Vexia Minh" in c for c in fr.log))
+
+    async def test_config_hp_env_defaults(self) -> None:
+        s = Settings()
+        self.assertEqual(s.pvp_blink_cooldown_percent, 100)
+        self.assertEqual(s.nav_blink_cooldown_seconds, 5)
 
 
 if __name__ == "__main__":

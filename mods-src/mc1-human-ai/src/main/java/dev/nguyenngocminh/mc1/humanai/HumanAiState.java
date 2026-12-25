@@ -159,6 +159,15 @@ public final class HumanAiState {
     public int milkCooldownTicks;
     public int voidSaveCooldownTicks;
 
+    // HP.3 Shared Teleport Cooldown, Telegraph & Post-Blink Attack Lock
+    public long lastTeleportTick = -100000L;
+    public HpBlinkPolicy.TeleportMove lastTeleportMove = HpBlinkPolicy.TeleportMove.NONE;
+    public int pendingBlinkTicks = 0;
+    public HpBlinkPolicy.TeleportMove pendingBlinkMove = HpBlinkPolicy.TeleportMove.NONE;
+    public Vec3 pendingBlinkLanding = null;
+    public Vec3 pendingBlinkDest = null;
+    public int postBlinkAttackLockTicks = 0;
+
     public HumanAiState(String botName, CombatStyle style, Stance stance, Vec3 homePos, float initialYaw, float initialPitch) {
         this.key = botName.toLowerCase(Locale.ROOT);
         this.botName = botName;

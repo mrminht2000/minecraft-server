@@ -160,6 +160,8 @@ class Settings:
     nearby_chat_radius: float = _env_float("AI_NEARBY_CHAT_RADIUS", 18.0)
     trial_cooldown_sec: int = _env_int("AI_TRIAL_COOLDOWN_SEC", 86400)
     bram_move_enabled: bool = _env_bool("BRAM_MOVE_ENABLED", False)
+    pvp_blink_cooldown_percent: int = max(50, min(300, _env_int("MC1_PVP_BLINK_COOLDOWN_PERCENT", 100)))
+    nav_blink_cooldown_seconds: int = max(2, min(30, _env_int("MC1_NAV_BLINK_COOLDOWN_SECONDS", 5)))
 
 
 def load_settings() -> Settings:
