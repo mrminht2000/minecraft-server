@@ -521,6 +521,21 @@ public final class HumanPathfinder {
             double maxJump = inCombat ? HpBlinkPolicy.COMBAT_BLINK_MAX_RANGE : HpBlinkPolicy.NAV_BLINK_MAX_RANGE;
             double minAvoid = inCombat ? HpBlinkPolicy.COMBAT_LANDING_MIN_DIST : 0.0;
             Vec3 landing = findSafeStandNear(level, preferredDest, from, maxJump, minAvoid, inCombat ? targetToAvoid : null, !inCombat);
+            if (!inCombat) {
+                boolean okFwd = landing != null
+                        && landing.distanceToSqr(from) > 1.5
+                        && landing.distanceToSqr(dest) < from.distanceToSqr(dest) - 1.0;
+                if (!okFwd) {
+                    Vec3 waterLanding = findSafeStandNear(level, preferredDest, from, maxJump, 0.0, null, false);
+                    if (waterLanding != null
+                            && waterLanding.distanceToSqr(from) > 1.5
+                            && waterLanding.distanceToSqr(dest) < from.distanceToSqr(dest) - 1.0) {
+                        landing = waterLanding;
+                    } else {
+                        landing = null;
+                    }
+                }
+            }
             if (landing != null && landing.distanceToSqr(from) > 1.5) {
                 double jumpDist = landing.distanceTo(from);
                 double avoidDist = (inCombat && targetToAvoid != null) ? landing.distanceTo(targetToAvoid) : 999.0;

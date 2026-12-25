@@ -54,6 +54,7 @@ public final class NpcNavigator {
         public int anchorStuckTicks = 0;
         public int unstuckTier = 0;
         public int jumpCooldownTicks = 0;
+        public int mountCooldownTicks = 0;
         public UUID tempMountUuid = null;
         public boolean tempMountIsBoat = false;
         public Vec3 rescueAnchor = null;
@@ -179,6 +180,15 @@ public final class NpcNavigator {
         BlockPos legGoal = BlockPos.containing(sub[0], sub[1], sub[2]);
         BlockPos start = snapLoaded(level, rawStart, 2);
         BlockPos goal = snapLoaded(level, legGoal, 3);
+        if (goal == null) {
+            goal = snapLoaded(level, legGoal, 6);
+        }
+        if (goal == null) {
+            for (int i = 0; i < 4; i++) {
+                goal = snapLoaded(level, legGoal.offset(DIRS_8[i][0], 0, DIRS_8[i][1]), 6);
+                if (goal != null) break;
+            }
+        }
         if (start == null || goal == null) {
             return List.of();
         }
@@ -383,7 +393,7 @@ public final class NpcNavigator {
 
     /** Spawns a disposable tagged mc1_mount (boat or horse) for long out-of-combat travel. */
     public boolean maybeBoardTempMount(ServerPlayer bot, NavSession sess, Vec3 dest, boolean hasMountUnlocked, boolean inCombat) {
-        if (inCombat || bot.isPassenger()) {
+        if (inCombat || bot.isPassenger() || sess.mountCooldownTicks > 0) {
             return false;
         }
         ServerLevel level = bot.level();
@@ -409,6 +419,9 @@ public final class NpcNavigator {
             }
             boat.discard();
         } else if (mode == H0NavigatorPolicy.TransportMode.HORSE) {
+            if (!isPassableLoaded(level, bot.blockPosition().above(2)) || bot.horizontalCollision) {
+                return false;
+            }
             Horse horse = EntityTypes.HORSE.create(level, EntitySpawnReason.COMMAND);
             if (horse == null) return false;
             horse.setPos(bot.getX(), bot.getY(), bot.getZ());
@@ -438,6 +451,7 @@ public final class NpcNavigator {
             }
             sess.tempMountUuid = null;
             sess.tempMountIsBoat = false;
+            sess.mountCooldownTicks = 40;
         }
     }
 
@@ -485,6 +499,7 @@ public final class NpcNavigator {
         EntityPlayerActionPack pack = spi.getActionPack();
         ServerLevel level = bot.level();
         if (sess.jumpCooldownTicks > 0) sess.jumpCooldownTicks--;
+        if (sess.mountCooldownTicks > 0) sess.mountCooldownTicks--;
         if (sess.rescueAnchor == null) sess.rescueAnchor = goal;
 
         double dist = bot.position().distanceTo(goal);
@@ -571,6 +586,56 @@ public final class NpcNavigator {
                 : new Vec3(goal.x, goal.y + 1.1, goal.z);
 
         HumanAiManager.facePoint(bot, steerTarget.x, steerTarget.y, steerTarget.z);
+        if (bot.isPassenger() && sess.tempMountUuid != null && bot.getVehicle() != null
+                && bot.getVehicle().getUUID().equals(sess.tempMountUuid)) {
+            if (bot.getVehicle() instanceof Boat boat) {
+                Vec3 boatGoal = (sess.navIndex < sess.navPath.size()) ? steerTarget : goal;
+                double bdx = boatGoal.x - boat.getX();
+                double bdz = boatGoal.z - boat.getZ();
+                double bh = Math.hypot(bdx, bdz);
+                boolean inW = boat.isInWater() || level.getBlockState(boat.blockPosition().below()).getFluidState().is(FluidTags.WATER);
+                BlockPos ahead = bh > 0.3
+                        ? BlockPos.containing(boat.getX() + (bdx / bh) * 1.4, boat.getY(), boat.getZ() + (bdz / bh) * 1.4)
+                        : boat.blockPosition();
+                boolean hitLand = boat.horizontalCollision
+                        || (!level.getBlockState(ahead).isAir() && !level.getBlockState(ahead).getFluidState().is(FluidTags.WATER));
+                if (!inW || hitLand) {
+                    dismountAndRemoveTempMount(bot, sess);
+                } else {
+                    if (bh > 0.3) {
+                        float yaw = (float) (Math.toDegrees(Math.atan2(bdz, bdx)) - 90.0);
+                        boat.setYRot(yaw);
+                        boat.setDeltaMovement((bdx / bh) * 0.38, Math.max(0.0, boat.getDeltaMovement().y), (bdz / bh) * 0.38);
+                    }
+                    pack.setForward(0.0f);
+                    pack.setStrafing(0.0f);
+                    return false;
+                }
+            } else if (bot.getVehicle() instanceof Horse horse) {
+                if (horse.isInWater() || bot.isInWater() || !isPassableLoaded(level, horse.blockPosition().above(2))) {
+                    dismountAndRemoveTempMount(bot, sess);
+                } else {
+                    double hdx = steerTarget.x - horse.getX();
+                    double hdz = steerTarget.z - horse.getZ();
+                    double hh = Math.hypot(hdx, hdz);
+                    if (hh > 0.3) {
+                        float yaw = (float) (Math.toDegrees(Math.atan2(hdz, hdx)) - 90.0);
+                        horse.setYRot(yaw);
+                        horse.setYHeadRot(yaw);
+                        boolean stepUp = (sess.navIndex < sess.navPath.size()) && (sess.navPath.get(sess.navIndex).getY() > horse.getY() + 0.35);
+                        double speed = (sprint && dist > 4.5) ? 0.40 : 0.24;
+                        double vy = horse.getDeltaMovement().y;
+                        if (horse.onGround() && (horse.horizontalCollision || stepUp)) {
+                            vy = 0.58;
+                        }
+                        horse.setDeltaMovement((hdx / hh) * speed, vy, (hdz / hh) * speed);
+                    }
+                    pack.setForward(0.0f);
+                    pack.setStrafing(0.0f);
+                    return false;
+                }
+            }
+        }
         if ((serverTick % 4L) == 0L) {
             openAndTrackDoors(level, bot, bot.getYRot(), serverTick);
         }

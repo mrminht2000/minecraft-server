@@ -494,6 +494,16 @@ public final class KestrelScoutManager {
         if (owner == null || bot == null) return;
         double ownerDist = bot.position().distanceTo(owner.position());
         if (H4KestrelPolicy.shouldGuideWait(ownerDist)) {
+            if (bot instanceof carpet.fakes.ServerPlayerInterface spi) {
+                var p = spi.getActionPack();
+                p.setForward(0.0f);
+                p.setStrafing(0.0f);
+                p.setSprinting(false);
+            }
+            if (bot.isPassenger() && bot.getVehicle() != null) {
+                Vec3 v = bot.getVehicle().getDeltaMovement();
+                bot.getVehicle().setDeltaMovement(0.0, v.y, 0.0);
+            }
             return; // Wait patiently when player lags > 24m (SPEC H4)
         }
         double rem = Math.hypot((t.targetX + 0.5) - bot.getX(), (t.targetZ + 0.5) - bot.getZ());
@@ -508,7 +518,7 @@ public final class KestrelScoutManager {
             HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] KESTREL_GUIDE_ARRIVED {} {}", t.id, t.ownerName);
             return;
         }
-        double step = Math.min(32.0, rem);
+        double step = Math.min(28.0, rem);
         int wx = (int) Math.floor(bot.getX() + ((t.targetX + 0.5) - bot.getX()) * (step / Math.max(1e-6, rem)));
         int wz = (int) Math.floor(bot.getZ() + ((t.targetZ + 0.5) - bot.getZ()) * (step / Math.max(1e-6, rem)));
         int wy = bot.level().isLoaded(new BlockPos(wx, bot.blockPosition().getY(), wz))
