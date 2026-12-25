@@ -139,6 +139,18 @@ def parse_line_event(line: str) -> LogEvent | None:
         m_dpr = re.match(r"^DORIN_PICKAXE_RETURNED\s+([A-Za-z0-9_]+)\s+([A-Za-z0-9_]+)$", payload)
         if m_dpr:
             return LogEvent("dorin_pickaxe_returned", m_dpr.group(2), m_dpr.group(1))
+        m_kh = re.match(r"^KESTREL_HINT\s+(\S+)\s+([A-Za-z0-9_]+)\s+([A-Za-z]+)\s+(\d+)$", payload)
+        if m_kh:
+            return LogEvent("kestrel_hint", m_kh.group(2), f"{m_kh.group(1)}|{m_kh.group(3)}|{m_kh.group(4)}")
+        m_kmg = re.match(r"^KESTREL_MAP_GIVEN\s+(\S+)\s+([A-Za-z0-9_]+)\s+(\S+)$", payload)
+        if m_kmg:
+            return LogEvent("kestrel_map_given", m_kmg.group(2), f"{m_kmg.group(1)}|{m_kmg.group(3)}")
+        m_ktd = re.match(r"^KESTREL_TRIP_DONE\s+(\S+)\s+([A-Za-z0-9_]+)\s+(\S+)\s+refund=(\d+)$", payload)
+        if m_ktd:
+            return LogEvent("kestrel_trip_done", m_ktd.group(2), f"{m_ktd.group(1)}|{m_ktd.group(3)}|{m_ktd.group(4)}")
+        m_kga = re.match(r"^KESTREL_GUIDE_ARRIVED\s+(\S+)\s+([A-Za-z0-9_]+)$", payload)
+        if m_kga:
+            return LogEvent("kestrel_guide_arrived", m_kga.group(2), m_kga.group(1))
         m_wil = re.match(r"^WORKER_IDLE_LOGOUT\s+([A-Za-z0-9_]+)\s+([A-Za-z0-9_]+)\s+([A-Za-z0-9_]+)$", payload)
         if m_wil:
             return LogEvent("worker_idle_logout", m_wil.group(2), f"{m_wil.group(1)}|{m_wil.group(3)}")

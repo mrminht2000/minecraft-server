@@ -310,7 +310,9 @@ class WorldDirector:
             self.settings.personas_dir / "messages.yaml",
             default_lang=self.settings.message_lang,
         )
-        self.guardrails = GuardedActionExecutor(rcon, memory, messages=self.messages)
+        self.guardrails = GuardedActionExecutor(
+            rcon, memory, messages=self.messages, kestrel_enabled=self.settings.worker_kestrel
+        )
 
         # Load YAML personas
         self.god_cfg: dict[str, Any] = self._load_yaml("god_aetherion.yaml")
@@ -1664,6 +1666,10 @@ class WorldDirector:
                 await self.rcon.system_notice(ev.player, msg, "gold")
             return
 
+        if ev.kind in {"kestrel_hint", "kestrel_map_given", "kestrel_trip_done", "kestrel_guide_arrived"}:
+            log.info("Kestrel event %s for %s: %s", ev.kind, ev.player, ev.text)
+            return
+
         if ev.kind == "worker_idle_logout":
             parts = ev.text.split("|", 1)
             worker_id = parts[0].strip().lower()
@@ -2410,6 +2416,11 @@ class WorldDirector:
         # Direct `@dorin` / `@brokk` mention (H3 tunnel miner, gated by AI_WORKER_DORIN)
         if lower.startswith("@dorin") or "@dorin" in lower or lower.startswith("@brokk") or "@brokk" in lower:
             await self._handle_dorin_chat(player, message)
+            return
+
+        # Direct `@kestrel` / `@wren` mention (H4 cartographer & scout, gated by AI_WORKER_KESTREL)
+        if lower.startswith("@kestrel") or "@kestrel" in lower or lower.startswith("@wren") or "@wren" in lower:
+            await self._handle_kestrel_chat(player, message)
             return
 
         # --- Minimal admin/setup helpers (regular players never need `!` prefixes!) ---
@@ -5459,6 +5470,12 @@ class WorldDirector:
                 f"\n- You may also offer hiring Dorin Deepdelve ({bpe} blocks/Emerald, optional ore fees 16/8/1) "
                 "using tool {\"tool\":\"hire_dorin\",\"args\":{}} when the player asks for tunnel mining help.\n"
             )
+        if npc_id == "aldric" and self.settings.worker_kestrel and not is_traitor:
+            wares_rule += (
+                "\n- You may also offer hiring Kestrel the Farstrider (scout hints 4E, explorer maps 10E+map, "
+                "treasure maps 12E+map, map fill 8E+map, guide escort 1E/500m) "
+                "using tool {\"tool\":\"hire_kestrel\",\"args\":{}} when the player asks for scouting, maps, or guidance.\n"
+            )
         override_rule = self._build_low_rep_tool_override(npc_id) if is_traitor else ""
         try:
             decision = await self.brain.decide(
@@ -5589,6 +5606,12 @@ class WorldDirector:
                 trade_note = ""
         elif tool_name == "hire_dorin" and npc_id == "orin" and self.settings.worker_dorin and not is_traitor:
             ok, note = await self._hire_dorin(player, via_orin=True)
+            trade_note = f" ({note})" if note else ""
+            if not ok:
+                decision.speech = f"Hold on, {player} — {note}"
+                trade_note = ""
+        elif tool_name == "hire_kestrel" and npc_id == "aldric" and self.settings.worker_kestrel and not is_traitor:
+            ok, note = await self._hire_kestrel(player, via_aldric=True)
             trade_note = f" ({note})" if note else ""
             if not ok:
                 decision.speech = f"Hold on, {player} — {note}"
@@ -6126,6 +6149,7 @@ class WorldDirector:
         cmds.append(f"humanai odette synccfg {self.worker_catalog.to_odette_synccfg_str()}")
         cmds.append(f"humanai dorin flag {'true' if self.settings.worker_dorin else 'false'}")
         cmds.append(f"humanai dorin synccfg {self.worker_catalog.to_dorin_synccfg_str()}")
+        cmds.append(f"humanai kestrel flag {'true' if self.settings.worker_kestrel else 'false'}")
         for cmd in cmds:
             try:
                 resp = await self.rcon.command(cmd)
@@ -7271,6 +7295,274 @@ class WorldDirector:
             return
         st_raw = await self.rcon.command(f"humanai dorin status {cid}")
         await self.rcon.system_notice(p, st_raw, "gold")
+
+    @staticmethod
+    def _kestrel_unlock_meta(target: str) -> tuple[str, int, str, str]:
+        t = (target or "").strip().lower()
+        if t in {"minecraft:monument", "minecraft:mansion", "minecraft:trial_chambers", "minecraft:ancient_city"}:
+            return (
+                "minecraft:story/mine_diamond",
+                30,
+                "Kestrel: that site is perilous — strike your own diamond vein first, or earn my trust (affinity 30).",
+                "Kestrel: nơi đó đầy hiểm nguy — hãy tự tay đào viên kim cương đầu tiên, hoặc thân thiết với ta hơn (độ thân 30).",
+            )
+        if t in {"minecraft:fortress", "minecraft:bastion_remnant"}:
+            return (
+                "minecraft:story/enter_the_nether",
+                40,
+                "Kestrel: brave the obsidian gate into the Nether yourself first, or build trust with me (affinity 40).",
+                "Kestrel: hãy tự mình bước qua cổng Nether trước đã, hoặc thân thiết với ta hơn (độ thân 40).",
+            )
+        if t == "minecraft:stronghold":
+            return (
+                "minecraft:nether/obtain_blaze_rod",
+                60,
+                "Kestrel: claim a blazing rod from the Nether flames first, or earn deeper trust (affinity 60).",
+                "Kestrel: hãy tự mình đoạt một thanh Blaze Rod ở Nether trước đã, hoặc thân thiết với ta hơn (độ thân 60).",
+            )
+        if t == "minecraft:end_city":
+            return (
+                "minecraft:end/kill_dragon",
+                80,
+                "Kestrel: slay the Ender Dragon yourself first before seeking the outer End cities, or earn my deepest trust (affinity 80).",
+                "Kestrel: hãy tự tay hạ Rồng Ender trước khi tìm tới thành phố ngoài cùng của The End, hoặc thân thiết với ta hơn (độ thân 80).",
+            )
+        return ("", 0, "", "")
+
+    @staticmethod
+    def _parse_kestrel_target(message: str, service: str) -> str:
+        raw = unicodedata.normalize("NFKD", (message or "").lower())
+        plain = "".join(ch for ch in raw if not unicodedata.combining(ch)).replace("đ", "d")
+        if service == "treasure_map":
+            return "minecraft:buried_treasure"
+        if service == "map_fill":
+            return "minecraft:overworld"
+        mapping: tuple[tuple[tuple[str, ...], str], ...] = (
+            (("end city", "thanh pho end"), "minecraft:end_city"),
+            (("stronghold", "phao dai end", "cong end"), "minecraft:stronghold"),
+            (("ancient city", "thanh pho co"), "minecraft:ancient_city"),
+            (("trial chamber", "trial chambers", "ham thu thach"), "minecraft:trial_chambers"),
+            (("mansion", "biet thu"), "minecraft:mansion"),
+            (("monument", "den bien", "ocean monument"), "minecraft:monument"),
+            (("bastion", "phao dai piglin"), "minecraft:bastion_remnant"),
+            (("fortress", "phao dai dia nguc"), "minecraft:fortress"),
+            (("buried treasure", "treasure", "kho bau"), "minecraft:buried_treasure"),
+            (("ruined portal", "cong do nat", "cong hong"), "minecraft:ruined_portal"),
+            (("shipwreck", "tau dam", "xac tau"), "minecraft:shipwreck"),
+            (("outpost", "tien don"), "minecraft:pillager_outpost"),
+            (("village desert", "lang sa mac"), "minecraft:village_desert"),
+            (("village savanna", "lang thao nguyen"), "minecraft:village_savanna"),
+            (("village snowy", "lang tuyet"), "minecraft:village_snowy"),
+            (("village taiga", "lang taiga"), "minecraft:village_taiga"),
+            (("village", "lang"), "minecraft:village_plains"),
+            (("cherry", "anh dao"), "biome:minecraft:cherry_grove"),
+            (("jungle", "rung ram"), "biome:minecraft:jungle"),
+            (("desert", "sa mac"), "biome:minecraft:desert"),
+            (("swamp", "dam lay"), "biome:minecraft:swamp"),
+            (("badlands", "mesa"), "biome:minecraft:badlands"),
+            (("pale garden",), "biome:minecraft:pale_garden"),
+            (("mushroom", "nam"), "biome:minecraft:mushroom_fields"),
+            (("deep dark",), "biome:minecraft:deep_dark"),
+            (("taiga",), "biome:minecraft:taiga"),
+            (("plains", "dong bang"), "biome:minecraft:plains"),
+        )
+        for keys, target in mapping:
+            if any(k in plain for k in keys):
+                return target
+        return "minecraft:village_plains"
+
+    async def _hire_kestrel(self, player: str, *, via_aldric: bool = False) -> tuple[bool, str]:
+        p = sanitize_player(player)
+        p_key = p.lower()
+        is_vi = self.settings.message_lang == "vi"
+        if not self.settings.worker_kestrel:
+            return False, "Kestrel hiện đang tắt trên máy chủ." if is_vi else "Kestrel is currently disabled on this server."
+        rep = await self.memory.get_reputation(p, "valoria_guild")
+        if is_guild_traitor(rep):
+            return False, "Danh vọng Hội quá thấp." if is_vi else "Guild standing is too low."
+        if not via_aldric and not await self.memory.get_kv(f"worker_unlocked:kestrel:{p_key}"):
+            return False, (
+                "Hãy gặp Aldric để thuê Kestrel lần đầu nhé."
+                if is_vi else "Speak with Aldric first to unlock hiring Kestrel."
+            )
+        async with self._worker_lock:
+            ch = self.worker_catalog.characters.get("kestrel") or {"mc_name": "Kestrel", "skin_source": "Cartographer"}
+            mc_name = str(ch["mc_name"])
+            skin_src = str(ch.get("skin_source", "Cartographer"))
+            pos = self.player_positions.get(p) or (0.0, 64.0, 0.0, "minecraft:overworld")
+            px, py, pz = float(pos[0]), float(pos[1]), float(pos[2])
+            await self._preseed_skinrestorer_file(mc_name, skin_src, npc_id="kestrel")
+            await self.rcon.command(
+                f"player {mc_name} spawn at {px + 1.5:.1f} {py:.1f} {pz + 1.5:.1f} facing 0 0 in minecraft:overworld in survival"
+            )
+            await self.rcon.command(f"humanai worker register {mc_name}")
+            await self._apply_fake_player_skin(mc_name, skin_src, npc_id="kestrel")
+            self._active_workers["kestrel"] = {
+                "mc_name": mc_name,
+                "owner": p,
+                "worker_type": "kestrel",
+                "contract_id": f"kestrel-{p_key}",
+                "spawned_at": time.time(),
+            }
+            await self.memory.set_kv(f"worker_unlocked:kestrel:{p_key}", True)
+            msg = (
+                "Kestrel đã sẵn sàng! Dò tin 4E, bản đồ chỉ đường 10E+bản đồ, kho báu 12E+bản đồ, "
+                "mở bản đồ 256×256 8E+bản đồ, dẫn đường 1E/500 khối."
+                if is_vi else
+                "Kestrel is ready! Scout hints 4E, explorer map 10E+map, treasure map 12E+map, "
+                "256×256 survey fill 8E+map, guide escort 1E/500 blocks."
+            )
+            return True, msg
+
+    async def _handle_kestrel_chat(self, player: str, message: str) -> None:
+        p = sanitize_player(player)
+        p_key = p.lower()
+        is_vi = _is_vietnamese(message) or self.settings.message_lang == "vi"
+        if not self.settings.worker_kestrel:
+            await self.rcon.system_notice(
+                p,
+                "Kestrel hiện đang tắt trên máy chủ." if is_vi else "Kestrel is currently disabled on this server.",
+                "yellow",
+            )
+            return
+        rep = await self.memory.get_reputation(p, "valoria_guild")
+        if is_guild_traitor(rep):
+            await self.rcon.system_notice(
+                p,
+                "Kestrel từ chối nhận chuyến khi danh vọng Hội quá thấp." if is_vi else "Kestrel refuses commissions while your Guild standing is too low.",
+                "red",
+            )
+            return
+        if not await self.memory.get_kv(f"worker_unlocked:kestrel:{p_key}"):
+            await self.rcon.system_notice(
+                p,
+                "Hãy gặp Aldric để mở khóa dịch vụ của Kestrel trước nhé."
+                if is_vi else "Speak with Aldric first to unlock Kestrel's scouting commissions.",
+                "yellow",
+            )
+            return
+
+        intent = detect_worker_chat_intent(message)
+        if intent == "ask_price":
+            msg = (
+                "Kestrel: Dò tin 4E | Bản đồ chỉ đường 10E+bản đồ | Kho báu 12E+bản đồ | Mở bản đồ 256×256 8E+bản đồ | Dẫn đường 1E/500m."
+                if is_vi else
+                "Kestrel: Scout hint 4E | Explorer map 10E+map | Treasure map 12E+map | 256×256 map fill 8E+map | Guide 1E/500m."
+            )
+            await self.rcon.system_notice(p, msg, "aqua")
+            return
+        if intent == "status":
+            lst = await self.rcon.command("humanai kestrel list")
+            await self.rcon.system_notice(p, f"Kestrel: {lst}", "aqua")
+            return
+        if intent not in {"scout_hint", "explorer_map", "treasure_map", "map_fill", "guide_escort"}:
+            msg = (
+                "Kestrel: Hãy nói rõ chuyến bạn muốn (vd: 'dò tin stronghold', 'vẽ bản đồ kho báu', 'mở bản đồ vùng này', 'dẫn đường tới làng')."
+                if is_vi else
+                "Kestrel: Tell me what commission you need (e.g. 'scout stronghold', 'treasure map', 'fill map', 'guide me to village')."
+            )
+            await self.rcon.system_notice(p, msg, "aqua")
+            return
+
+        service = "guide" if intent == "guide_escort" else intent
+        target = self._parse_kestrel_target(message, service)
+        cost_map = {
+            "scout_hint": 4,
+            "explorer_map": 10,
+            "treasure_map": 12,
+            "map_fill": 8,
+            "guide": 1,
+        }
+        cost = cost_map[service]
+        needs_map = service in {"explorer_map", "treasure_map", "map_fill"}
+
+        # 1. Check advancement / affinity BEFORE taking any Emeralds or empty map (fail-closed!)
+        has_adv = True
+        if service != "map_fill":
+            adv_id, req_aff, lore_en, lore_vi = self._kestrel_unlock_meta(target)
+            if req_aff > 0:
+                has_adv = False
+                try:
+                    adv_resp = await self.rcon.command(
+                        f"execute if entity @a[name={p},advancements={{{adv_id}=true}}]"
+                    )
+                    has_adv = "Test passed" in str(adv_resp or "")
+                except Exception:  # noqa: BLE001
+                    has_adv = False
+                aff = 0
+                try:
+                    aff_resp = await self.rcon.command(f"humanai kestrel affinity {p}")
+                    m_aff = re.search(r"value=(\d+)", str(aff_resp or ""))
+                    if m_aff:
+                        aff = int(m_aff.group(1))
+                except Exception:  # noqa: BLE001
+                    aff = 0
+                if not has_adv and aff < req_aff:
+                    await self.rcon.system_notice(p, lore_vi if is_vi else lore_en, "yellow")
+                    return
+
+        has_elytra = False
+        try:
+            el_resp = await self.rcon.command(
+                f"execute if entity @a[name={p},advancements={{minecraft:end/elytra=true}}]"
+            )
+            has_elytra = "Test passed" in str(el_resp or "")
+        except Exception:  # noqa: BLE001
+            has_elytra = False
+
+        # 2. Take required empty map + Emeralds upfront
+        if needs_map:
+            if not await self.guardrails.take_item(p, "minecraft:map", 1):
+                await self.rcon.system_notice(
+                    p,
+                    "Kestrel: cần 1 bản đồ trống trong túi đồ." if is_vi else "Kestrel: you need 1 empty map in your inventory.",
+                    "yellow",
+                )
+                return
+        if not await self.guardrails.take_item(p, "minecraft:emerald", cost):
+            if needs_map:
+                await self.rcon.command(f"give {p} minecraft:map 1")
+            await self.rcon.system_notice(
+                p,
+                f"Kestrel: cần {cost} Emerald trong túi đồ." if is_vi else f"Kestrel: you need {cost} Emeralds in your inventory.",
+                "yellow",
+            )
+            return
+
+        # 3. Dispatch; refund BOTH map & Emeralds immediately on any non-KESTREL_DISPATCH reply!
+        try:
+            resp = await self.rcon.command(
+                f'humanai kestrel dispatch {p} {service} "{target}" {str(has_adv).lower()} {str(has_elytra).lower()} {cost}'
+            )
+        except Exception as exc:  # noqa: BLE001
+            resp = f"ERR {exc}"
+
+        if not str(resp or "").startswith("KESTREL_DISPATCH"):
+            await self.rcon.command(f"give {p} minecraft:emerald {cost}")
+            if needs_map:
+                await self.rcon.command(f"give {p} minecraft:map 1")
+            err_msg = (
+                f"Kestrel: chưa thể xuất phát ({resp}) — đã hoàn lại đầy đủ {cost}E" + (" và 1 bản đồ." if needs_map else ".")
+                if is_vi else
+                f"Kestrel: could not depart ({resp}) — refunded {cost}E" + (" and 1 empty map." if needs_map else ".")
+            )
+            await self.rcon.system_notice(p, err_msg, "yellow")
+            return
+
+        m_mode = re.search(r"mode=(\S+)", resp)
+        m_dur = re.search(r"durSec=(\d+)", resp)
+        mode_s = m_mode.group(1) if m_mode else "FOOT_BOAT"
+        dur_s = int(m_dur.group(1)) if m_dur else 0
+        ok_msg = (
+            f"Kestrel đã lên đường ({service}, {mode_s}, dự kiến ~{max(1, dur_s // 60)} phút)."
+            if is_vi and dur_s > 0 else
+            f"Kestrel đã nhận chuyến ({service}, {mode_s})."
+            if is_vi else
+            f"Kestrel departed ({service}, {mode_s}, ETA ~{max(1, dur_s // 60)}m)."
+            if dur_s > 0 else
+            f"Kestrel accepted your commission ({service}, {mode_s})."
+        )
+        await self.rcon.system_notice(p, ok_msg, "aqua")
 
     async def _tick_builder_contracts(self, now: float) -> None:
         """Enforce Bram contract expiration; extend +300s if actively WORKING (not PAUSED)."""

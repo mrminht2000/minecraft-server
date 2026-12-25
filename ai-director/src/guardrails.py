@@ -133,10 +133,18 @@ def compute_offering_favor(kind: str, daily_index: int) -> int:
 class GuardedActionExecutor:
     """Validates and executes strictly whitelisted NPC actions."""
 
-    def __init__(self, rcon: AsyncRconClient, memory: MemoryStore, messages: Any | None = None) -> None:
+    def __init__(
+        self,
+        rcon: AsyncRconClient,
+        memory: MemoryStore,
+        messages: Any | None = None,
+        *,
+        kestrel_enabled: bool = False,
+    ) -> None:
         self.rcon = rcon
         self.memory = memory
         self.messages = messages
+        self.kestrel_enabled = bool(kestrel_enabled)
         # Pending Astral Tether consent requests: target_lower -> (requester, expires_at, dim)
         self.pending_tethers: dict[str, tuple[str, float, str]] = {}
         # Active global sky-ritual objection vote (D8: dawn / clear weather)
@@ -583,6 +591,11 @@ class GuardedActionExecutor:
                     spec = f"{kind}:{target}"
                 else:
                     return GuardedResult(False, "That destination lies beyond celestial sight.")
+            if self.kestrel_enabled and not (kind == "biome" or "village" in target):
+                return GuardedResult(
+                    False,
+                    "Celestial sight now yields landmark scouting to Kestrel the Scout — seek Kestrel (via Aldric) for dungeons and ruins.",
+                )
             key = f"god:locate:{player.lower()}"
             ok, wait = await self.memory.check_cooldown(key)
             if not ok:
