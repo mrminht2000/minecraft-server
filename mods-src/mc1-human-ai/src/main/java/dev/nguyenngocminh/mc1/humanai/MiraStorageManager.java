@@ -387,6 +387,10 @@ public final class MiraStorageManager {
                 tickScanSlice(lvl, c, st);
                 continue;
             }
+            // H1: Never perform telekinetic chest transfers while the worker bot is offline.
+            if (bot == null) {
+                continue;
+            }
             if (!c.escrow.isEmpty() && (st.phase == Phase.IDLE || st.phase == Phase.RETURN_ESCROW)) {
                 tickReturnEscrow(lvl, c, st, bot);
                 continue;
@@ -570,6 +574,10 @@ public final class MiraStorageManager {
                 botPos, records, H1MiraPlanner.MAX_CARRY_SLOTS, st.itemTagsCache, customCategories
         );
         if (plan.picks().isEmpty()) {
+            if ((System.currentTimeMillis() - st.lastScanCompletedMs) > 30_000L) {
+                beginScan(lvl.getServer(), c, st);
+                return;
+            }
             c.hasWork = false;
             c.dirty = true;
             manager.getWorkerManager().markDirty();
@@ -606,8 +614,6 @@ public final class MiraStorageManager {
             return;
         }
         if (bot == null) {
-            st.phase = nextPhase;
-            st.openWaitTicks = 0;
             return;
         }
         double distSq = bot.blockPosition().distSqr(sc.canonPos);
@@ -771,8 +777,24 @@ public final class MiraStorageManager {
             st.phase = Phase.RETURN_ESCROW;
         } else {
             st.currentPlan = null;
-            st.phase = Phase.SCANNING;
-            beginScan(lvl.getServer(), c, st);
+            rescanDirtyChests(lvl, c, st);
+            st.phase = Phase.IDLE;
+        }
+    }
+
+    /** Re-scans only chests modified during the last trip plus drop chests (spec H1 speed optimization). */
+    private void rescanDirtyChests(ServerLevel lvl, WorkerContractManager.WorkerContract c, MiraState st) {
+        List<BlockPos> toRefresh = new ArrayList<>();
+        for (ScannedChest sc : st.chests.values()) {
+            if (sc.dirty || sc.isDrop) {
+                sc.dirty = true;
+                toRefresh.add(sc.canonPos);
+            }
+        }
+        for (BlockPos bp : toRefresh) {
+            if (lvl.isLoaded(bp)) {
+                scanSingleContainer(lvl, c, st, bp);
+            }
         }
     }
 
