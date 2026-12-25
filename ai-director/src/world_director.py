@@ -29,6 +29,7 @@ from typing import Any
 import httpx
 import yaml
 
+from .combat_barks import CombatBarkManager
 from .combat_harness import (
     ERA_LABELS,
     advance_world_era,
@@ -229,9 +230,19 @@ class WorldDirector:
 
         # Load YAML personas
         self.god_cfg: dict[str, Any] = self._load_yaml("god_aetherion.yaml")
+        roaming_raw = self._load_yaml("roaming_npcs.yaml")
         self.roaming_cfgs: dict[str, dict[str, Any]] = {
-            item["id"]: item for item in self._load_yaml("roaming_npcs.yaml")["npcs"]
+            item["id"]: item for item in roaming_raw["npcs"]
         }
+        self.combat_bark_archetypes: dict[str, Any] = dict(roaming_raw.get("combat_bark_archetypes") or {})
+        self.combat_barks = CombatBarkManager(
+            rcon=rcon,
+            messages=self.messages,
+            archetypes=self.combat_bark_archetypes,
+            enabled=self.settings.combat_barks,
+            llm_enabled=self.settings.combat_bark_llm,
+            lang=self.settings.message_lang,
+        )
         self.role_cfgs: dict[str, dict[str, Any]] = {
             item["id"]: item for item in self._load_yaml("special_roles.yaml")["npcs"]
         }
@@ -651,6 +662,66 @@ class WorldDirector:
         }
         log.info("METRICS %s", json.dumps(payload, separators=(",", ":")))
         return payload
+
+    async def _handle_combat_cue_async(self, bot_name: str, player: str, cue_code: str) -> None:
+        try:
+            active = self._find_active_roaming_by_bot(bot_name)
+            if not active or active.is_companion or active.stance != "hostile":
+                return
+            cfg = self.roaming_cfgs.get(active.npc_id)
+            if not cfg:
+                return
+            p_pos = self.player_positions.get(player)
+            snap_act = self._snapshot_activity.get(player.lower())
+            is_afk = bool(snap_act and snap_act.get("state") in {"AFK", "MANUAL_AFK", "AUTO_FARM"})
+            await self.combat_barks.dispatch_cue(
+                bot_name=bot_name,
+                player=player,
+                cue_code=cue_code,
+                active=active,
+                cfg=cfg,
+                player_pos=p_pos,
+                is_afk=is_afk,
+            )
+        except Exception as exc:  # noqa: BLE001
+            log.debug("_handle_combat_cue_async error: %s", exc)
+
+    async def _handle_combat_snapshot_async(self, raw_json: str) -> None:
+        try:
+            snap = json.loads(raw_json)
+            if not isinstance(snap, dict):
+                return
+            bot_name = str(snap.get("bot", "")).strip()
+            player = str(snap.get("player", "")).strip()
+            if not bot_name or not player:
+                return
+            active = self._find_active_roaming_by_bot(bot_name)
+            if not active or active.is_companion:
+                return
+            cfg = self.roaming_cfgs.get(active.npc_id)
+            if not cfg:
+                return
+            tactics = await self.memory.get_npc_tactics(active.npc_id, player)
+            nem = await self.memory.get_nemesis(active.npc_id, player)
+            dossier = await self.memory.get_player_dossier(player)
+            await self.combat_barks.maybe_predraft_for_snapshot(
+                brain=self.brain,
+                npc_id=active.npc_id,
+                cfg=cfg,
+                player=player,
+                squad_id=str(snap.get("squad", "") or active.squad_id),
+                snapshot=snap,
+                nemesis_rank=int(nem["rank"]) if nem else 0,
+                nemesis_weakness=str(nem.get("weakness", "")) if nem else "",
+                dossier_summary=str(dossier.get("summary", "")),
+                playstyle_tags=list(dossier.get("playstyle_tags") or []),
+                lesson_note=str(tactics.get("lesson_note", "")) if tactics else "",
+                wins=int(tactics.get("wins", 0)) if tactics else 0,
+                losses=int(tactics.get("losses", 0)) if tactics else 0,
+                online_players=set(self.online_players),
+            )
+        except Exception as exc:  # noqa: BLE001
+            log.debug("_handle_combat_snapshot_async error: %s", exc)
 
     def _msg(self, key: str, *, lang: str | None = None, **kwargs: Any) -> str:
         return self.messages.format(
@@ -1428,6 +1499,23 @@ class WorldDirector:
                         await self.rcon.command(f"kill @e[tag=mc1_{active.npc_id}_minion]")
                     return
                 await self._drop_roaming_loot(active, killer, basic_only=(loot_mode == "BASIC_ONLY"))
+            return
+
+        if ev.kind == "combat_cue":
+            parts = ev.text.split("|", 1)
+            bot_name = parts[0].strip()
+            cue_code = parts[1].strip() if len(parts) > 1 else ""
+            if bot_name and cue_code and ev.player:
+                task = asyncio.create_task(self._handle_combat_cue_async(bot_name, ev.player, cue_code))
+                self._aux_tasks.add(task)
+                task.add_done_callback(self._aux_tasks.discard)
+            return
+
+        if ev.kind == "combat_snapshot":
+            if self.settings.combat_barks and self.settings.combat_bark_llm:
+                task = asyncio.create_task(self._handle_combat_snapshot_async(ev.text))
+                self._aux_tasks.add(task)
+                task.add_done_callback(self._aux_tasks.discard)
             return
 
         if ev.kind == "match_report":
@@ -2746,6 +2834,7 @@ class WorldDirector:
         return voters
 
     async def _talk_to_god(self, player: str, message: str, received_at: float | None = None) -> None:
+        self.combat_barks.note_player_npc_chat(player, time.time())
         is_physical = await self._summon_god_near(player)
         history = await self.memory.get_recent_turns("god_aetherion", player, limit=10)
         rep = await self.memory.get_reputation(player)
@@ -3945,6 +4034,7 @@ class WorldDirector:
     async def _talk_to_roaming_npc(
         self, player: str, active: ActiveRoamingNpc, message: str, received_at: float | None = None
     ) -> None:
+        self.combat_barks.note_player_npc_chat(player, time.time())
         cfg = self.roaming_cfgs[active.npc_id]
         active.last_interaction = time.time()
         if active.is_companion and active.companion_expires_at > 0:
@@ -4886,6 +4976,7 @@ class WorldDirector:
     async def _talk_to_role_npc(
         self, player: str, npc_id: str, message: str, received_at: float | None = None
     ) -> None:
+        self.combat_barks.note_player_npc_chat(player, time.time())
         cfg = self.role_cfgs[npc_id]
         rep = await self.memory.get_reputation(player)
         is_traitor = is_guild_traitor(rep)
@@ -5295,6 +5386,7 @@ class WorldDirector:
         )
 
     async def _handle_builder_chat(self, player: str, message: str, received_at: float | None = None) -> None:
+        self.combat_barks.note_player_npc_chat(player, time.time())
         """Full natural LLM + Offline conversational interface for Guild Master Builder Bram!"""
         p = sanitize_player(player)
         p_key = p.lower()

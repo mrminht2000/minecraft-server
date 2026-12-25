@@ -167,6 +167,14 @@ class MinecraftLogWatcher:
                 raw_json = payload[len("MATCH_REPORT ") :].strip()
                 await self.on_event(LogEvent("match_report", "system", raw_json))
                 return
+            m_cue = re.match(r"^COMBAT_CUE\s+([A-Za-z0-9_]+)\s+([A-Za-z0-9_]+)\s+([A-Z_]+)$", payload)
+            if m_cue:
+                await self.on_event(LogEvent("combat_cue", m_cue.group(2), f"{m_cue.group(1)}|{m_cue.group(3)}"))
+                return
+            if payload.startswith("COMBAT_SNAPSHOT "):
+                raw_snap = payload[len("COMBAT_SNAPSHOT ") :].strip()
+                await self.on_event(LogEvent("combat_snapshot", "system", raw_snap))
+                return
             return
 
         if "[Server thread/INFO]: " not in line:

@@ -1,6 +1,6 @@
 # 03. Combat PvP 26.4.1, Thú Cưỡi, Harness Tự Học & Chống Cheese
 
-Tài liệu này đặc tả toàn bộ hệ thống chiến đấu thời gian thực 20 TPS ([HumanAiController.java](../../mods-src/mc1-human-ai/src/main/java/dev/nguyenngocminh/mc1/humanai/HumanAiController.java)), bộ tự học **Combat Harness v4.6** ([combat_harness.py](../../ai-director/src/combat_harness.py)), **Dynamic Elo** và cơ chế **Chống Cheese 3 Tầng**.
+Tài liệu này đặc tả toàn bộ hệ thống chiến đấu thời gian thực 20 TPS ([HumanAiController.java](../../mods-src/mc1-human-ai/src/main/java/dev/nguyenngocminh/mc1/humanai/HumanAiController.java)), bộ tự học **Combat Harness v4.6** ([combat_harness.py](../../ai-director/src/combat_harness.py)), **Dynamic Elo**, hệ thống **Lời thoại Giao tranh HT.3** ([combat_barks.py](../../ai-director/src/combat_barks.py), `HtCombatBarkPolicy.java`) và cơ chế **Chống Cheese 3 Tầng**.
 
 ---
 

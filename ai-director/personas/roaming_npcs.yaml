@@ -98,6 +98,35 @@ npcs:
     \ harshly, or challenges you -> fight!\n  * {\"tool\": \"stand_down\", \"args\": {}} — When the player intimidates you convincingly or talks\
     \ smoothly -> slip away.\nRETURN STRICTLY JSON:\n{\"speech\": \"...\", \"emotion\": \"amused|warning|hostile\", \"action\": {\"tool\": \"\
     none|pay_toll|escalate_combat|stand_down\", \"args\": {}}, \"reputation_delta\": 0, \"memory_note\": \"...\"}\n"
+  combat_lines:
+    KITED:
+      en:
+        - "Easy now, {player} — Garrett charges extra for chased boots!"
+        - "Keep skipping back and I'll empty that quiver myself."
+      vi:
+        - "Bình tĩnh nào {player} — Garrett tính thêm phí đuổi bắt đấy!"
+        - "Cứ nhảy lùi đi, rồi ta tự lấy ống tên của ngươi."
+    FLEEING:
+      en:
+        - "Leave the iron next time you sprint off, {player}!"
+        - "Garrett's toll road claims another runner."
+      vi:
+        - "Lần sau nhớ để sắt lại trước khi chạy nhé, {player}!"
+        - "Đường thu phí của Garrett lại tiễn thêm người chạy."
+    BIG_HIT:
+      en:
+        - "Whoa! Save those heavy swings for richer bandits, {player}!"
+        - "Ouch — alright, no more laughing at that blade."
+      vi:
+        - "Chà! Để dành cú mạnh đó cho tên giàu hơn đi, {player}!"
+        - "Đau đấy — hết dám cười thanh kiếm đó rồi."
+    NPC_LOW:
+      en:
+        - "Blast it, I should've robbed a baker today!"
+        - "Steady, Garrett... don't bleed on the good leather."
+      vi:
+        - "Chết tiệt, hôm nay lẽ ra nên cướp bác thợ bánh!"
+        - "Vững tay nào Garrett... đừng làm hỏng áo da đẹp."
 - id: riven
   mc_name: Riven
   skin_source: Mercenary
@@ -473,6 +502,35 @@ npcs:
     0, "memory_note": "..."}
 
     '
+  combat_lines:
+    KITED:
+      en:
+        - "Face Sir Kaelen's oathblade cleanly, {player}!"
+        - "Arrows bounce off cursed steel; step into honor."
+      vi:
+        - "Đón kiếm lời thề của Kaelen cho đường hoàng, {player}!"
+        - "Tên chẳng lay nổi thép nguyền; bước vào danh dự đi."
+    FLEEING:
+      en:
+        - "A fleeing foe dishonors this sacred ground, {player}."
+        - "Run if you must — Kaelen's vigil never ends."
+      vi:
+        - "Kẻ tháo chạy làm hoen đất thiêng này, {player}."
+        - "Cứ rút nếu muốn — lời canh của Kaelen chẳng dứt."
+    BIG_HIT:
+      en:
+        - "A strike worthy of the old order, {player}!"
+        - "Ha! You cracked my cursed guard!"
+      vi:
+        - "Một nhát xứng danh hiệp sĩ thuở trước, {player}!"
+        - "Ha! Ngươi đã phá được thế thủ của ta!"
+    NPC_LOW:
+      en:
+        - "Though my oath bleeds, Kaelen yields to no shadow!"
+        - "One final stand beneath the fallen banner!"
+      vi:
+        - "Dù lời thề rỉ máu, Kaelen không khuất phục bóng tối!"
+        - "Thế đứng cuối cùng dưới ngọn cờ đã ngã!"
 - id: rowan
   mc_name: Rowan
   skin_source: Strider
@@ -1988,3 +2046,711 @@ npcs:
       * `resume_job` / `cancel_job` / `check_status` / `dismiss_builder`
     RETURN STRICTLY JSON:
     {"speech": "...", "emotion": "friendly|amused|solemn", "action": {"tool": "...", "args": {}}, "reputation_delta": 0, "memory_note": "..."}'
+
+combat_bark_archetypes:
+  rogue:
+    KITED:
+      en:
+        - "Dance all you like. Arrows run out!"
+        - "Running laps, {player}? Stand and cross steel."
+        - "Fleet boots won't save your purse forever."
+        - "Shoot and flee? Even bandits have pride."
+      vi:
+        - "Cứ nhảy múa đi. Tên rồi cũng hết!"
+        - "Chạy vòng quanh à, {player}? Đứng lại thử kiếm đi."
+        - "Giày nhanh cũng chẳng cứu nổi túi tiền đâu."
+        - "Bắn rồi chạy? Đạo tặc cũng biết mắc cỡ đấy."
+    FLEEING:
+      en:
+        - "Leaving so soon? We've only begun!"
+        - "My blade wasn't even warmed up, {player}."
+        - "Keep running! Tell the road who scared you."
+        - "Back to your tavern already, {player}?"
+      vi:
+        - "Đi sớm vậy? Ta mới khởi động thôi mà!"
+        - "Lưỡi dao còn chưa ấm tay, {player} ơi."
+        - "Cứ chạy đi! Nhớ kể xem ai đuổi ngươi."
+        - "Đã vội về quán rượu rồi sao, {player}?"
+    RETURNED:
+      en:
+        - "Ah, your courage found its way back."
+        - "Changed your mind, {player}? Good."
+      vi:
+        - "À, lòng can đảm của ngươi biết đường về rồi."
+        - "Đổi ý rồi hả, {player}? Khá lắm."
+    HIGH_GROUND:
+      en:
+        - "Enjoy the view. The fall is free."
+        - "Nice perch, {player}. Mind your balance."
+      vi:
+        - "Ngắm cảnh đi. Lúc rơi thì miễn phí."
+        - "Chỗ đứng cao đấy, {player}. Coi chừng sẩy chân."
+    HIDING:
+      en:
+        - "I can hear you breathing in there."
+        - "Peeking through cracks won't keep you safe."
+      vi:
+        - "Ta nghe rõ hơi thở của ngươi trong đó."
+        - "Ló mắt qua khe tường chẳng an toàn lâu đâu."
+    TRAPPED:
+      en:
+        - "A cage? You'll need thicker walls!"
+        - "Boxing a rogue? Bold mistake, {player}."
+      vi:
+        - "Nhốt ta à? Tường phải dày hơn nữa!"
+        - "Nhốt đạo tặc sao? Sai lầm lớn đấy, {player}."
+    SHIELDED:
+      en:
+        - "Come out, little turtle."
+        - "That plank won't hold all night, {player}."
+      vi:
+        - "Ra đây nào, rùa con."
+        - "Tấm khiên đó chẳng trụ suốt đêm đâu, {player}."
+    PLAYER_HEALS:
+      en:
+        - "Drink up. You'll need it."
+        - "Sweet apple, {player}? Save a bite for me."
+      vi:
+        - "Uống đi. Ngươi sẽ cần đấy."
+        - "Táo ngon nhỉ, {player}? Đợi ta mời thêm đòn nữa."
+    BIG_HIT:
+      en:
+        - "Ha! Now that one I felt!"
+        - "Sharp edge, {player}. My turn."
+      vi:
+        - "Khá lắm! Đòn này ta thấm đấy!"
+        - "Kiếm bén đấy, {player}. Tới lượt ta."
+    COMBO:
+      en:
+        - "Keep up, {player}!"
+        - "Left, right, cutpurse delight!"
+      vi:
+        - "Theo kịp ta không, {player}?"
+        - "Nhanh tay quá rồi phải không, {player}?"
+    NPC_LOW:
+      en:
+        - "Not yet... I still stand!"
+        - "Bloody work... but I'm not done!"
+      vi:
+        - "Chưa đâu... Ta vẫn còn đứng đây!"
+        - "Rát thật... nhưng chưa xong đâu!"
+    ALLY_DOWN:
+      en:
+        - "You'll answer for that, {player}!"
+        - "No! You're paying for my friend's blood!"
+      vi:
+        - "Ngươi sẽ trả giá, {player}!"
+        - "Không! Ngươi phải đền mạng đồng đội ta!"
+    LONG_FIGHT:
+      en:
+        - "Few last this long. I'm impressed."
+        - "Long dance, {player}. Shall we finish it?"
+      vi:
+        - "Ít ai trụ được lâu thế này. Đáng nể."
+        - "Điệu múa dài đấy, {player}. Khép lại thôi chứ?"
+
+  knight:
+    KITED:
+      en:
+        - "Hold your ground and cross steel like a warrior!"
+        - "Backpedaling forever, {player}? Meet my edge."
+        - "Steel meets steel — stop dancing away."
+        - "A duel is fought face to face, not backwards."
+      vi:
+        - "Đứng vững lại mà đọ kiếm cho đường hoàng!"
+        - "Lùi mãi vậy, {player}? Lại gần đón thép đi."
+        - "Thép phải chạm thép — đừng lùi nữa."
+        - "Quyết đấu là giáp mặt, đâu phải quay lưng chạy."
+    FLEEING:
+      en:
+        - "Retreat already? The field stays mine!"
+        - "Fleeing the line, {player}? Catch your breath."
+        - "A swift exit spares no honor today."
+        - "My shield holds unbroken as you run."
+      vi:
+        - "Rút lui sớm vậy? Chiến trường vẫn của ta!"
+        - "Bỏ hàng ngũ rồi sao, {player}? Nghỉ lấy sức đi."
+        - "Chạy nhanh vậy chẳng giữ nổi danh dự đâu."
+        - "Khiên của ta vẫn vững nguyên khi ngươi bỏ chạy."
+    RETURNED:
+      en:
+        - "Good. You return to face your match."
+        - "Welcome back to the line, {player}."
+      vi:
+        - "Tốt. Ngươi quay lại đối diện rồi đấy."
+        - "Chào mừng trở lại hàng ngũ, {player}."
+    HIGH_GROUND:
+      en:
+        - "Climb down from your tower and fight!"
+        - "High stone offers no shield forever, {player}."
+      vi:
+        - "Bước xuống khỏi tháp đá mà chiến đi!"
+        - "Đá cao chẳng che chở ngươi mãi đâu, {player}."
+    HIDING:
+      en:
+        - "No narrow hole will hide you from steel."
+        - "Step out from the wall and draw cleanly."
+      vi:
+        - "Khe hẹp chẳng giấu nổi ngươi trước mũi kiếm."
+        - "Bước ra khỏi bức tường đi."
+    TRAPPED:
+      en:
+        - "Cheap walls break beneath honest iron!"
+        - "Stone bars cannot cage resolve, {player}."
+      vi:
+        - "Tường dựng vội sẽ vỡ dưới thép thật!"
+        - "Đá vụn chẳng nhốt nổi ý chí đâu, {player}."
+    SHIELDED:
+      en:
+        - "Hiding behind oak? Lower it and strike!"
+        - "My axe hungers for stubborn shields."
+      vi:
+        - "Núp sau gỗ sồi à? Hạ xuống mà đánh!"
+        - "Rìu của ta thích những chiếc khiên lì lợm."
+    PLAYER_HEALS:
+      en:
+        - "Mend your breath. I await your blade."
+        - "Swallow gold while you still have time."
+      vi:
+        - "Hồi sức đi. Ta chờ nhát kiếm kế của ngươi."
+        - "Uống nhanh khi còn kịp đấy."
+    BIG_HIT:
+      en:
+        - "A worthy strike, {player}!"
+        - "By iron, that blow rang true!"
+      vi:
+        - "Một đòn đáng gờm đấy, {player}!"
+        - "Nhát chém nặng tay thật!"
+    COMBO:
+      en:
+        - "Pressing forward! Guard up, {player}!"
+        - "Feel the weight of knightly steel!"
+      vi:
+        - "Tiến lên! Giữ thế thủ đi, {player}!"
+        - "Nếm sức nặng của thép hiệp sĩ đi!"
+    NPC_LOW:
+      en:
+        - "I yield no ground while I breathe!"
+        - "My plate bends, my oath stands!"
+      vi:
+        - "Còn hơi thở thì ta không lùi bước!"
+        - "Giáp móp nhưng lời thề vẫn vững!"
+    ALLY_DOWN:
+      en:
+        - "Their fall will be avenged, {player}!"
+        - "Hold the line! Strike for our fallen!"
+      vi:
+        - "Ta sẽ báo thù cho đồng đội, {player}!"
+        - "Giữ vững đội hình! Đánh vì người vừa ngã!"
+    LONG_FIGHT:
+      en:
+        - "A fierce endurance, {player}. Well fought!"
+        - "Rarely does steel sing this long."
+      vi:
+        - "Sức bền đáng nể đấy, {player}!"
+        - "Hiếm khi thép vang lâu đến thế này."
+
+  archer:
+    KITED:
+      en:
+        - "Trying to out-range a ranger? Cute."
+        - "Keep weaving, {player} — my quiver waits."
+        - "Two can dance at bow's length!"
+        - "Stay in the open, let the wind guide my shot."
+      vi:
+        - "Định thả diều xạ thủ à? Dễ thương đấy."
+        - "Cứ né đi, {player} — tên của ta còn dài."
+        - "Ta cũng thích giữ khoảng cách bắn mà!"
+        - "Ở ngoài khoảng thoáng đi để gió dẫn mũi tên."
+    FLEEING:
+      en:
+        - "Out of my sightline already, {player}?"
+        - "Flee far — the trail still carries your mark."
+        - "Running saves skin, not the hunt."
+        - "My bowstring misses your haste."
+      vi:
+        - "Thoát khỏi tầm ngắm sớm vậy, {player}?"
+        - "Chạy xa đi — dấu chân vẫn in rõ lắm."
+        - "Chạy giúp thoát nạn chứ không thoát cuộc săn."
+        - "Dây cung ta còn chưa kịp tiễn ngươi."
+    RETURNED:
+      en:
+        - "Back in my sights, {player}. Lovely."
+        - "Step right into range again."
+      vi:
+        - "Lại lọt vào tầm ngắm rồi, {player}."
+        - "Cứ bước lại gần đúng tầm bắn đi."
+    HIGH_GROUND:
+      en:
+        - "I shoot uphill just as cleanly, {player}."
+        - "Nice skyline. Makes an easy silhouette."
+      vi:
+        - "Ta bắn ngược dốc vẫn chuẩn lắm, {player}."
+        - "Đứng cao thế càng dễ in bóng lên trời."
+    HIDING:
+      en:
+        - "Lean out once more — I dare you."
+        - "Stone slits only stall the arrow."
+      vi:
+        - "Ló đầu ra lần nữa xem nào."
+        - "Khe đá chỉ làm chậm mũi tên thôi."
+    TRAPPED:
+      en:
+        - "Closing me in? Point-blank works too."
+        - "Walls crumble faster than patience, {player}."
+      vi:
+        - "Nhốt ta lại à? Tầm gần ta cũng bắn được."
+        - "Tường đá chẳng bền hơn sự kiên nhẫn đâu."
+    SHIELDED:
+      en:
+        - "Your wooden door blocks the sky nicely."
+        - "Lower that shield and smile for the fletch."
+      vi:
+        - "Tấm gỗ che tên kín phết nhỉ."
+        - "Hạ khiên xuống xem mũi tên ta nào."
+    PLAYER_HEALS:
+      en:
+        - "Patch up fast — the next arrow flies."
+        - "Catching breath mid-hunt, {player}?"
+      vi:
+        - "Vá vết thương nhanh đi — mũi tên sau tới rồi."
+        - "Đang săn mà dừng ăn uống à, {player}?"
+    BIG_HIT:
+      en:
+        - "Sharp swing! You got close."
+        - "Stings! I won't let you close again."
+      vi:
+        - "Đánh rát đấy! Ngươi áp sát nhanh thật."
+        - "Đau đấy! Ta không để ngươi lại gần nữa."
+    COMBO:
+      en:
+        - "Right on the mark, {player}!"
+        - "Every draw finds its home!"
+      vi:
+        - "Chuẩn xác từng mũi, {player}!"
+        - "Mỗi lần kéo cung đều trúng đích!"
+    NPC_LOW:
+      en:
+        - "One eye open... one last steady draw!"
+        - "My hands shake, my aim does not."
+      vi:
+        - "Còn thở thì tay vẫn kéo cung!"
+        - "Tay run nhưng mắt chưa lệch đâu."
+    ALLY_DOWN:
+      en:
+        - "They won't fall unavenged, {player}!"
+        - "You just made every arrow personal!"
+      vi:
+        - "Máu đồng đội không đổ vô ích đâu, {player}!"
+        - "Ngươi vừa khiến từng mũi tên thêm hận!"
+    LONG_FIGHT:
+      en:
+        - "Long hunt, {player}. My respect."
+        - "Tough prey keeps the forest lively."
+      vi:
+        - "Cuộc săn dài đấy, {player}. Khá lắm."
+        - "Con mồi dai sức khiến khu rừng vui hẳn."
+
+  magic:
+    KITED:
+      en:
+        - "Distance only gives my hexes time to bloom."
+        - "Run in circles; the brew reaches far."
+        - "Fleeing the craft, {player}? How quaint."
+        - "Keep spacing — potions splash just the same."
+      vi:
+        - "Khoảng cách chỉ giúp bùa chú kịp nở thôi."
+        - "Cứ chạy vòng đi; thuốc ném vẫn tới."
+        - "Sợ phép thuật rồi sao, {player}?"
+        - "Đứng xa thế bình thuốc vẫn vỡ đẹp lắm."
+    FLEEING:
+      en:
+        - "Running from a little smoke, {player}?"
+        - "The night carries my curse behind you."
+        - "Already weary of the hexes?"
+        - "Slip away if you must. The mist remembers."
+      vi:
+        - "Sợ làn khói nhỏ mà đã chạy rồi à, {player}?"
+        - "Bóng đêm vẫn mang lời nguyền theo sau ngươi."
+        - "Đã mệt với bùa phép rồi sao?"
+        - "Cứ rút đi. Làn sương sẽ nhớ mặt ngươi."
+    RETURNED:
+      en:
+        - "Drawn back to the cauldron, {player}?"
+        - "Ah, the moth returns to the flame."
+      vi:
+        - "Lại quay về bên vạc thuốc rồi sao, {player}?"
+        - "À, thiêu thân lại tìm về ngọn lửa."
+    HIGH_GROUND:
+      en:
+        - "High stones won't shield you from curses."
+        - "Careful up there — gravity loves hexes."
+      vi:
+        - "Đá cao chẳng che được lời nguyền đâu."
+        - "Cẩn thận trên đó — ngã xuống đau lắm."
+    HIDING:
+      en:
+        - "Mist slips through cracks easier than steel."
+        - "No brick keeps a lingering brew out."
+      vi:
+        - "Sương thuốc len qua khe dễ hơn thép nhiều."
+        - "Gạch đá nào chặn nổi hơi độc."
+    TRAPPED:
+      en:
+        - "A stone jar? Careful what you seal inside."
+        - "Caging a witch only warms the embers."
+      vi:
+        - "Chiếc lọ đá à? Coi chừng nhốt nhầm lửa."
+        - "Nhốt pháp sư chỉ làm phép nóng hơn thôi."
+    SHIELDED:
+      en:
+        - "Shields stop iron, not stinging vapor."
+        - "Hide behind wood while the mist settles."
+      vi:
+        - "Khiên chặn được sắt chứ không chặn hơi thuốc."
+        - "Cứ núp sau gỗ trong lúc sương phủ xuống."
+    PLAYER_HEALS:
+      en:
+        - "Gold fruit won't cure bitter herbs."
+        - "Sip away — my satchel still brims."
+      vi:
+        - "Táo vàng chẳng tẩy hết vị đắng đâu."
+        - "Cứ uống đi — túi thuốc ta còn đầy."
+    BIG_HIT:
+      en:
+        - "Whoa — a heavy hand on you, {player}!"
+        - "That cracked my focus! Good blow."
+      vi:
+        - "Chà — đòn nặng tay đấy, {player}!"
+        - "Làm lệch phép ta rồi! Khá lắm."
+    COMBO:
+      en:
+        - "Feel the sting of brewed shadow!"
+        - "No breather for you, {player}!"
+      vi:
+        - "Nếm thử vị đắng bóng đêm đi!"
+        - "Không có nhịp thở cho ngươi đâu, {player}!"
+    NPC_LOW:
+      en:
+        - "My pulse fades... yet the hex burns!"
+        - "One last vial before the dark takes me."
+      vi:
+        - "Sức cạn rồi... nhưng bùa vẫn cháy!"
+        - "Còn một lọ cuối trước khi ta gục."
+    ALLY_DOWN:
+      en:
+        - "You'll choke on the curse for that, {player}!"
+        - "A soul falls, and my hex grows bitter!"
+      vi:
+        - "Ngươi sẽ nếm đủ lời nguyền vì việc đó!"
+        - "Đồng đội gục rồi, phép ta không còn nương tay!"
+    LONG_FIGHT:
+      en:
+        - "You drink deep of danger, {player}."
+        - "Few endure my brews this long."
+      vi:
+        - "Ngươi lì đòn thật đấy, {player}."
+        - "Ít ai chịu nổi thuốc của ta lâu vậy."
+
+  eldritch:
+    KITED:
+      en:
+        - "The Void folds distance into nothing."
+        - "Drift away, {player} — tides still pull."
+        - "Running across mortal ground delays little."
+        - "Arrows ripple harmlessly across the abyss."
+      vi:
+        - "Hư không gấp khoảng cách lại thành hư vô."
+        - "Cứ trôi đi, {player} — thủy triều vẫn kéo."
+        - "Chạy trên đất phàm chỉ kéo dài đôi chút."
+        - "Tên lướt qua vực sâu chẳng để lại vết."
+    FLEEING:
+      en:
+        - "Even far shores echo your fear."
+        - "Flee the tide, {player} — it remembers."
+        - "The rift closes slowly behind retreating steps."
+        - "No sanctuary hides you from the deep."
+      vi:
+        - "Bờ xa cũng vọng tiếng sợ của ngươi."
+        - "Chạy khỏi thủy triều đi, {player} — biển nhớ."
+        - "Vết nứt khép chậm sau bước chân tháo lui."
+        - "Chốn nào cũng không giấu nổi vực sâu."
+    RETURNED:
+      en:
+        - "The echo returns to the abyss."
+        - "Back so soon, mortal {player}?"
+      vi:
+        - "Tiếng vọng lại quay về vực sâu rồi."
+        - "Về sớm vậy sao, người phàm {player}?"
+    HIGH_GROUND:
+      en:
+        - "Height means nothing beyond the sky."
+        - "Peaks sink beneath patient tides."
+      vi:
+        - "Độ cao vô nghĩa ngoài kia bầu trời."
+        - "Đỉnh núi rồi cũng chìm dưới con nước."
+    HIDING:
+      en:
+        - "The rift senses warmth through stone."
+        - "Thin walls whisper your every step."
+      vi:
+        - "Vết nứt cảm được hơi ấm xuyên đá."
+        - "Tường mỏng thầm thì từng bước chân ngươi."
+    TRAPPED:
+      en:
+        - "You bind the abyss with fragile stone?"
+        - "No mortal box seals the tide."
+      vi:
+        - "Định trói vực sâu bằng đá mỏng sao?"
+        - "Hộp đá phàm trần chẳng nhốt nổi biển khơi."
+    SHIELDED:
+      en:
+        - "Timber trembles before the cold deep."
+        - "Lower that crest and face the tide."
+      vi:
+        - "Gỗ run rẩy trước chiều sâu giá lạnh."
+        - "Hạ khiên xuống mà nhìn thẳng vực sâu."
+    PLAYER_HEALS:
+      en:
+        - "Borrow more light while it lasts."
+        - "Mend flesh; the abyss waits patiently."
+      vi:
+        - "Vay thêm chút ánh sáng khi còn kịp."
+        - "Vá da thịt đi; vực sâu vẫn kiên nhẫn."
+    BIG_HIT:
+      en:
+        - "A sharp tremor in the veil!"
+        - "Well struck, mortal {player}."
+      vi:
+        - "Một chấn động sắc bén xuyên qua màn sương!"
+        - "Đánh tốt lắm, người phàm {player}."
+    COMBO:
+      en:
+        - "The abyss claims its rhythm!"
+        - "Wave upon wave, {player}!"
+      vi:
+        - "Vực sâu đã nắm trọn nhịp điệu!"
+        - "Sóng nối tiếp sóng, {player}!"
+    NPC_LOW:
+      en:
+        - "My vessel cracks... the tide endures!"
+        - "Dimming now, yet far from silent."
+      vi:
+        - "Vỏ bọc rạn nứt... thủy triều vẫn chảy!"
+        - "Ánh sáng tắt dần nhưng chưa chịu lặng."
+    ALLY_DOWN:
+      en:
+        - "The rift howls for fallen kin!"
+        - "You shattered a bond of shadow, {player}!"
+      vi:
+        - "Vết nứt gào thét cho đồng loại đã ngã!"
+        - "Ngươi đã phá vỡ liên kết bóng tối, {player}!"
+    LONG_FIGHT:
+      en:
+        - "Your spirit bends slowly, mortal."
+        - "A rare resilience beneath the deep sky."
+      vi:
+        - "Tinh thần ngươi khó khuất phục thật."
+        - "Hiếm thấy sức bền như thế dưới trời sâu."
+
+  miniboss:
+    KITED:
+      en:
+        - "You flee a champion? Face my edge, {player}!"
+        - "Arrows sting like gnats. Step closer!"
+        - "Run all you wish — my banner claims this ground."
+        - "Cowardice delays judgment, nothing more."
+      vi:
+        - "Chạy trốn khỏi chiến tướng à? Lại gần đi!"
+        - "Tên như muỗi đốt. Bước tới gần hơn!"
+        - "Chạy bao lâu cũng vậy — cờ ta cắm nơi này."
+        - "Hèn nhát chỉ dời lại phút phán xét thôi."
+    FLEEING:
+      en:
+        - "Turn back and claim the duel you started!"
+        - "Fleeing already? My steel craves more."
+        - "Tell the guild how heavy my crown strikes."
+        - "No road outruns an oathbreaker's stride."
+      vi:
+        - "Quay lại kết thúc trận đấu ngươi đã khơi!"
+        - "Đã chạy rồi sao? Thép ta còn khát lắm."
+        - "Về kể Hội nghe sức nặng đòn ta đi."
+        - "Đường nào thoát nổi bước chân kẻ phá thề."
+    RETURNED:
+      en:
+        - "So you dare stand before me again."
+        - "Good. A fleeing foe offers no glory."
+      vi:
+        - "Cũng dám quay lại đứng trước mặt ta sao."
+        - "Tốt. Kẻ chạy trốn chẳng mang lại vinh quang."
+    HIGH_GROUND:
+      en:
+        - "Your mound won't lift you past my wrath!"
+        - "Come down and meet fire with iron."
+      vi:
+        - "Gò đất đó chẳng nâng ngươi khỏi cơn thịnh nộ!"
+        - "Bước xuống mà lấy sắt đón lửa đi."
+    HIDING:
+      en:
+        - "Walls crumble when champions press near."
+        - "Quit peering out and fight like a hero."
+      vi:
+        - "Tường đá run lên khi chiến tướng tiến lại."
+        - "Đừng núp nhìn nữa, bước ra đánh đàng hoàng."
+    TRAPPED:
+      en:
+        - "Cobble to hold a lord? Laughable!"
+        - "Your hasty cage cracks already, {player}!"
+      vi:
+        - "Đá vụn đòi giữ chân chúa tể à? Nực cười!"
+        - "Chiếc lồng vội của ngươi sắp vỡ rồi, {player}!"
+    SHIELDED:
+      en:
+        - "Wood splinters beneath a champion's blow!"
+        - "Stop cowering behind oak, {player}."
+      vi:
+        - "Gỗ vỡ vụn dưới đòn chiến tướng thôi!"
+        - "Đừng thu mình sau tấm khiên gỗ nữa, {player}."
+    PLAYER_HEALS:
+      en:
+        - "Feast on gold — it only buys a breath."
+        - "Heal well, {player}. I want a fair clash."
+      vi:
+        - "Ăn táo vàng đi — chỉ mua thêm một nhịp thở."
+        - "Hồi sức kỹ vào, {player}. Ta muốn trận sòng phẳng."
+    BIG_HIT:
+      en:
+        - "Hah! Blood at last! Now you earn my fury."
+        - "A mighty blow, {player}!"
+      vi:
+        - "Ha! Đổ máu rồi! Giờ ngươi xứng đón cơn giận ta."
+        - "Một đòn uy lực thật, {player}!"
+    COMBO:
+      en:
+        - "Kneel beneath the champion's rhythm!"
+        - "Too slow to parry, {player}!"
+      vi:
+        - "Quỳ xuống dưới nhịp thép chiến tướng đi!"
+        - "Chậm quá không kịp đỡ rồi, {player}!"
+    NPC_LOW:
+      en:
+        - "Wounded, never broken! Come finish me!"
+        - "Even bleeding, my wrath burns bright!"
+      vi:
+        - "Trọng thương chứ chưa gục! Lại mà dứt điểm đi!"
+        - "Dù đổ máu, cơn thịnh nộ vẫn rực cháy!"
+    ALLY_DOWN:
+      en:
+        - "My guard falls, and now you face me whole!"
+        - "You'll pay dearly for my sworn brother!"
+      vi:
+        - "Cận vệ ta ngã rồi, giờ ngươi đối diện ta!"
+        - "Ngươi sẽ trả giá đắt cho đồng minh của ta!"
+    LONG_FIGHT:
+      en:
+        - "At last, a challenger worthy of steel!"
+        - "Stand tall, {player} — few last this long."
+      vi:
+        - "Cuối cùng cũng có đối thủ xứng tầm!"
+        - "Đứng thẳng lên, {player} — hiếm ai trụ lâu thế."
+
+  boss:
+    KITED:
+      en:
+        - "Fleeing a sovereign? The very horizon bends."
+        - "Your timid arrows fade against the Void."
+        - "Step into the center and greet your end."
+        - "No flight keeps a mortal beyond my reach."
+      vi:
+        - "Chạy trốn quân vương sao? Chân trời cũng nghiêng."
+        - "Mũi tên nhút nhát tan biến trước Hư Không."
+        - "Bước vào giữa sân mà đón lấy hồi kết."
+        - "Chẳng bước chạy nào thoát khỏi tầm tay ta."
+    FLEEING:
+      en:
+        - "You flee the throne of ash? How small."
+        - "Go, catch your breath before the eclipse."
+        - "Retreat echoes loudly across my domain."
+        - "The Void waits longer than mortal courage."
+      vi:
+        - "Chạy khỏi ngai vàng tro tàn sao? Nhỏ bé quá."
+        - "Cứ đi lấy hơi trước lúc nhật thực tới."
+        - "Tiếng tháo lui vang xa khắp lãnh địa ta."
+        - "Hư Không kiên nhẫn hơn lòng dũng cảm phàm trần."
+    RETURNED:
+      en:
+        - "The moth dares the crown once more."
+        - "Return then — my throne remains unbroken."
+      vi:
+        - "Thiêu thân lại dám thử sức trước vương miện."
+        - "Quay lại đi — ngai ta vẫn sừng sững."
+    HIGH_GROUND:
+      en:
+        - "Even high peaks bow to a sovereign."
+        - "Rise higher, {player}. The sky is still mine."
+      vi:
+        - "Đỉnh cao cũng phải cúi trước quân vương."
+        - "Leo cao thêm đi, {player}. Bầu trời vẫn của ta."
+    HIDING:
+      en:
+        - "No stone slit hides a trembling crown."
+        - "Reveal yourself before my gaze tears the rock."
+      vi:
+        - "Khe đá nào giấu nổi nỗi run rẩy của ngươi."
+        - "Bước ra trước khi ánh mắt ta xé toạc đá."
+    TRAPPED:
+      en:
+        - "A mortal wall against a Sovereign? Foolish."
+        - "Stone turns to dust when I will it."
+      vi:
+        - "Tường đá phàm trần đòi cản Quân Vương sao?"
+        - "Đá hóa bụi ngay khi ta muốn thôi."
+    SHIELDED:
+      en:
+        - "Raise your oak if it comforts you."
+        - "Shields break like glass before the Void."
+      vi:
+        - "Cứ giơ tấm gỗ lên nếu thấy yên tâm."
+        - "Khiên vỡ như kính trước Hư Không thôi."
+    PLAYER_HEALS:
+      en:
+        - "Consume your gold; delay the reckoning."
+        - "Restore yourself — I desire a worthy duel."
+      vi:
+        - "Cứ ăn vàng đi; chỉ dời lại phút phán xét."
+        - "Hồi sức đi — ta muốn một trận xứng đáng."
+    BIG_HIT:
+      en:
+        - "Impressive... you truly wounded a Sovereign."
+        - "So steel can bite the Void after all!"
+      vi:
+        - "Ấn tượng... ngươi thật sự làm đau Quân Vương."
+        - "Ra là thép phàm vẫn cắn được Hư Không!"
+    COMBO:
+      en:
+        - "Shatter beneath my relentless tide!"
+        - "Bend before the Sovereign's rhythm!"
+      vi:
+        - "Vỡ vụn dưới làn sóng không ngừng nghỉ đi!"
+        - "Cúi đầu trước nhịp điệu Quân Vương đi!"
+    NPC_LOW:
+      en:
+        - "My crown cracks... yet my storm rises!"
+        - "A dying star still burns the sky!"
+      vi:
+        - "Vương miện rạn rồi... nhưng bão tố dâng cao!"
+        - "Ngôi sao sắp tắt vẫn thiêu rực bầu trời!"
+    ALLY_DOWN:
+      en:
+        - "My vanguard fell... now witness true ruin!"
+        - "Silence claims my guard; wrath claims you!"
+      vi:
+        - "Tiền vệ ta đã ngã... giờ đón lấy tai ương!"
+        - "Cận vệ im lặng rồi; cơn giận ta tìm ngươi!"
+    LONG_FIGHT:
+      en:
+        - "A legend takes shape before me, {player}."
+        - "You earn the Sovereign's silent respect."
+      vi:
+        - "Một huyền thoại đang thành hình, {player}."
+        - "Ngươi xứng đáng với sự kính trọng của ta."
