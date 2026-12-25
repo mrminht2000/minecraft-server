@@ -895,6 +895,28 @@ public final class HumanAiCommands {
                                             ctx.getSource().sendSuccess(() -> Component.literal(res), false);
                                             return 1;
                                         }))))
+                .then(Commands.literal("checkencounter_test")
+                        .then(Commands.argument("player", StringArgument.word())
+                                .then(Commands.argument("force", BooleanArgument.bool())
+                                        .executes(ctx -> {
+                                            String res = om.checkEncounterForOpTest(
+                                                    ctx.getSource().getServer(),
+                                                    StringArgument.getString(ctx, "player"),
+                                                    BooleanArgument.getBool(ctx, "force")
+                                            );
+                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                            return 1;
+                                        }))))
+                .then(Commands.literal("testhostilekill")
+                        .then(Commands.argument("player", StringArgument.word())
+                                .executes(ctx -> {
+                                    String res = om.testHostileKillNearPlayer(
+                                            ctx.getSource().getServer(),
+                                            StringArgument.getString(ctx, "player")
+                                    );
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return res.startsWith("ERR") ? 0 : 1;
+                                })))
                 .then(Commands.literal("cooldown")
                         .then(Commands.argument("player", StringArgument.word())
                                 .then(Commands.argument("kind", StringArgument.word())

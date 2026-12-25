@@ -156,9 +156,13 @@ public final class OdetteBrokerManager {
     }
 
     public void onPlayerHostileKill(ServerPlayer killer, LivingEntity victim) {
+        onPlayerHostileKillInternal(killer, victim, false);
+    }
+
+    private void onPlayerHostileKillInternal(ServerPlayer killer, LivingEntity victim, boolean allowFakeForOpTest) {
         if (killer == null || victim == null) return;
         if (victim.entityTags().contains("mc1_from_spawner")) return;
-        if (manager != null && manager.isFakeOrManagedPlayer(killer)) return;
+        if (!allowFakeForOpTest && manager != null && manager.isFakeOrManagedPlayer(killer)) return;
         OdetteProfile p = getOrCreateProfile(killer.getScoreboardName(), killer.getUUID().toString());
         if (p.activeQuestId.isEmpty() || !"market_guard".equals(p.activeQuestType)) return;
         WorkerContractManager.WorkerContract c = findContractForOwner(p.playerLower);
@@ -176,6 +180,29 @@ public final class OdetteBrokerManager {
                     killer.getScoreboardName(), p.activeQuestId, p.activeQuestProgress, p.activeQuestRequired
             );
         }
+    }
+
+    public String testHostileKillNearPlayer(MinecraftServer server, String playerName) {
+        if (server == null || manager == null) return "ERR no_server";
+        ServerPlayer sp = manager.findOnlinePlayer(server, playerName);
+        if (sp == null || sp.isRemoved()) return "ERR offline";
+        AABB box = sp.getBoundingBox().inflate(6.0);
+        LivingEntity best = null;
+        double bestSq = Double.MAX_VALUE;
+        for (LivingEntity le : sp.level().getEntitiesOfClass(LivingEntity.class, box)) {
+            if (le instanceof net.minecraft.world.entity.monster.Enemy && le.isAlive() && !le.isRemoved()) {
+                double d = le.distanceToSqr(sp);
+                if (d < bestSq) {
+                    bestSq = d;
+                    best = le;
+                }
+            }
+        }
+        if (best == null) return "ERR no_enemy_near";
+        boolean fromSpawner = best.entityTags().contains("mc1_from_spawner");
+        onPlayerHostileKillInternal(sp, best, true);
+        best.discard();
+        return "TEST_KILL fromSpawner=" + fromSpawner + " " + questStatus(sp.getScoreboardName());
     }
 
     public String setFlag(boolean enabled) {
@@ -234,10 +261,24 @@ public final class OdetteBrokerManager {
     }
 
     public String checkEncounter(MinecraftServer server, String playerName, boolean forceRoll) {
+        return checkEncounterInternal(server, playerName, forceRoll, false, true);
+    }
+
+    public String checkEncounterForOpTest(MinecraftServer server, String playerName, boolean forceRoll) {
+        return checkEncounterInternal(server, playerName, forceRoll, true, false);
+    }
+
+    private String checkEncounterInternal(
+            MinecraftServer server,
+            String playerName,
+            boolean forceRoll,
+            boolean allowFakeForOpTest,
+            boolean emitLog
+    ) {
         if (server == null || manager == null) return "ERR no_server";
         if (!flagEnabled) return "NO_ENCOUNTER reason=flag_off";
         ServerPlayer sp = manager.findOnlinePlayer(server, playerName);
-        if (sp == null || sp.isRemoved() || manager.isFakeOrManagedPlayer(sp)) {
+        if (sp == null || sp.isRemoved() || (!allowFakeForOpTest && manager.isFakeOrManagedPlayer(sp))) {
             return "NO_ENCOUNTER reason=offline";
         }
         ServerLevel lvl = sp.level();
@@ -290,10 +331,12 @@ public final class OdetteBrokerManager {
                 "ENCOUNTER player=%s fee=%d cap=%d tier=%d x=%d y=%d z=%d",
                 sp.getScoreboardName(), ts.feePct(), ts.dailyCap(), ts.tier(), p.getX(), p.getY(), p.getZ()
         );
-        HumanAiManager.LOGGER.info(
-                "[MC1-HUMAN-AI] ODETTE_ENCOUNTER {} fee={} cap={} tier={} x={} y={} z={}",
-                sp.getScoreboardName(), ts.feePct(), ts.dailyCap(), ts.tier(), p.getX(), p.getY(), p.getZ()
-        );
+        if (emitLog) {
+            HumanAiManager.LOGGER.info(
+                    "[MC1-HUMAN-AI] ODETTE_ENCOUNTER {} fee={} cap={} tier={} x={} y={} z={}",
+                    sp.getScoreboardName(), ts.feePct(), ts.dailyCap(), ts.tier(), p.getX(), p.getY(), p.getZ()
+            );
+        }
         return msg;
     }
 
