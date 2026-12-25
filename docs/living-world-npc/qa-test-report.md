@@ -100,3 +100,27 @@ Chạy trên server cô lập `/home/ubuntu/mc1-h0-probe` (`127.0.0.1:25598`, `-
 - **Lỗi thật bắt được qua live test & đã vá:** Brigadier `StringArgumentType.word()` từ chối dấu `:` trong contract ID (`mira:alice`) → đổi sang dấu `-` qua `H0WorkerPolicy.contractId(...)` (`mira-alice`, test đơn vị +3 assertions). Tham số `<dim>` của `setzone`/`setpaychest` cần đặt ngoặc kép (`"minecraft:overworld"`).
 - **11 Skin Western High Fantasy mới đã duyệt ảnh trực quan & khóa bất biến (`pinned_skins.json` = 47 skin ký Mojang duy nhất, `docs/living-world-npc/skin-candidates/`):** `mira=Elvenqueen (slim)`, `isolde=Chronicler (classic)`, `tomas=Herbalist (classic)`, `alder=Oakwarden (classic)`, `odette=Countess (slim)`, `lucan=TywinLannister (classic)`, `dorin=DwarvenSmith (classic)`, `brokk=Dwarffighter (classic)`, `kestrel=Cartographer (classic)`, `wren=WoodelfArcher (slim)`, `rurik=ForgeMaster (classic)`.
 - **Mục chưa chạy (giữ nguyên minh bạch):** `HP-17` (chủ dự án xem God trên client thật), `HT-11` (chủ dự án đánh 3 trận thật duyệt Combat Bark).
+
+---
+
+## 6. Báo Cáo Phase `H1` — Thợ Thủ Kho `Mira` / `Isolde` (`feat/phase-h` • Jar SHA-256 `ae634f4d297ea435dca3389a33802ecef65153eb3fd857df5c474c3304ce7fed`)
+
+- **Final H1 Jar:** `mods-custom/mc1-human-ai-1.0.0.jar` (`318,212` bytes).
+- **Commits:** `575bf82` (`H1MiraPlanner` + benchmark 50 kho) → `f3daeb3` (`MiraStorageManager` + `WorkerContractManager` + `/humanai mira`) → `c52d79a` (chặn chuyển đồ khi bot offline + rescan rương bẩn) → `832e254` (`mira_categories.yaml` + Barnaby `hire_mira` + chat EN/VI) → final H1 jar & QA harness.
+- **Kiểm thử offline:**
+  - Java (`scripts/test-human-ai-java.sh`): **9/9 suites, 2,451 assertions PASS**.
+  - **Benchmark 50 kho ngẫu nhiên (`H1MiraPlannerTest`):** giảm quãng đường trung bình **`54.6%`** (`planner=354,311` vs `naive=779,914`), `0/50` kho tệ hơn, `100%` bảo toàn `(itemId, componentKey)`.
+  - Python `pyflakes src tests`: **0 lỗi**.
+  - Python `unittest discover -s tests -q`: **207/207 OK** (`test_phase_h1_mira`: 7/7).
+  - `docker compose --env-file .env.example config --quiet`: **exit 0**.
+- **Kiểm thử live server cô lập MC `26.4.1` (`scripts/test-phase-h1.py`, `127.0.0.1:25599`, `--cpus=2`, `4g`, không nối `dokploy-network`):**
+
+| ID | Kết quả | Bằng chứng đo trực tiếp |
+|---|---|---|
+| **H1-CLEAN-NOCHARGE** | **Đạt** | `moved: 0`, `wages: 0`, `pay_after: 64`, `hasWork: false`, `scanMs: 3` |
+| **H1-40CHEST-1000STACKS** | **Đạt** | `placed: 1000`, `moved: 1000` (gộp `1001 → 213` stack), **`ticks_elapsed: 8705`** (`7,25` phút ở 20 TPS ≤ `12.000` tick), `items: 12967 → 12967`, `hash: a270ae4f998f5c19 → a270ae4f998f5c19`, `wages: 19 == expected_wages: 19`, `paidUnits: 26`, decoy/hopper/furnace nguyên vẹn |
+| **H1-500CHEST-SCAN-MSPT** | **Đạt** | `chests_scanned: 500`, `scan_ms: 1035ms`, `mspt_before: 1.8`, `peak_mspt: 1.8`, **`delta_mspt: 0.0 ms`** (≤ `5.0 ms`) |
+| **H1-CONCURRENT-PLAYER-OPS** | **Đạt** | `items_before: 1600`, `added_items: 200`, `removed_items: 0`, **`items_after: 1800 == expected: 1800`** |
+| **H1-SIGKILL-CONSERVATION** | **Đạt** | Mid-sort `escrow: 96` (`moved: 6`, `wages: 1`) → chờ `15s` không `save-all` → `SIGKILL` → restart: `hash: 9fe9cb747e24acfc → 9fe9cb747e24acfc`, `items: 1920 → 1920`, `pay_after: 64`, `wages_after: 0`, **`pay_drift: 0`** |
+
+- **Mục chưa chạy (giữ nguyên minh bạch):** `HP-17` (chủ dự án xem God trên client thật), `HT-11` (chủ dự án đánh 3 trận thật duyệt Combat Bark).

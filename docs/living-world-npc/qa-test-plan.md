@@ -101,6 +101,17 @@
 | **H0-BENCH** | **Benchmark MSPT/RAM với 5 người + 0/3/6 thợ + 2 đồng đội** | `MSPT-RAM-BENCH` | `MSPT < 45ms`, ghi số RAM thực để chốt `AI_WORKER_MAX_ONLINE` |
 | **H0-SKINS** | **47 skin ký Mojang bất biến (36 cũ + 11 thợ mới)** | `test_pinned_skins.py` + duyệt ảnh `skin-candidates/` | 47 URL duy nhất, PNG hợp lệ, 10x preseed không gọi HTTP |
 
+### Suite I — Thợ Thủ Kho `Mira` / `Isolde` (`H1`, `AI_WORKER_MIRA=false`)
+
+| ID | Kịch bản kiểm thử | Cách thực hiện | Tiêu chí Đạt |
+|---|---|---|---|
+| **H1-BENCH50** | **50 kho ngẫu nhiên: quãng đường & bảo toàn component** | `H1MiraPlannerTest` | `50/50` kho `<=` 1-by-1, giảm trung bình `>= 50%`, `100%` bảo toàn |
+| **H1-CLEAN** | **Kho đã gọn không chuyển gì, không trừ tiền** | `scripts/test-phase-h1.py` (`H1-CLEAN-NOCHARGE`) | `moved=0`, `wages=0`, `pay_after=64`, `hasWork=false` |
+| **H1-WH40** | **40+ rương, 1.000 stack hỗn hợp + ItemFrame + Bundle + biển EN/VI** | `H1-40CHEST-1000STACKS` | `<= 12.000` tick, trùng `hash` SHA-256 item+component, `wages == ceil(moved/54)`, rương không nhãn/Ender/Hopper/Lò nguyên vẹn |
+| **H1-500** | **Quét chia lát 500 rương** | `H1-500CHEST-SCAN-MSPT` | `delta_mspt <= 5.0 ms` |
+| **H1-CONC** | **Chèn/rút đồ đồng thời khi Mira đang sắp xếp** | `H1-CONCURRENT-PLAYER-OPS` | `items_after == before + added - removed` |
+| **H1-CRASH** | **Crash giữa lúc cầm `escrow > 0` (chờ 15s, không `save-all`, `SIGKILL`)** | `H1-SIGKILL-CONSERVATION` | Trùng `hash` SHA-256 + `pay_drift <= 1` |
+
 ---
 
 ## 3. Quy Trình Dọn Sạch Bắt Buộc Sau Mọi Đợt Chạy QA
