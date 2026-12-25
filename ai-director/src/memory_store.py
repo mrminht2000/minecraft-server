@@ -1011,6 +1011,19 @@ class MemoryStore:
         )
         await self._db.commit()
 
+    async def get_daily_count(self, key: str, now: float | None = None) -> int:
+        assert self._db is not None
+        ts = time.time() if now is None else now
+        today = time.strftime("%Y-%m-%d", time.gmtime(ts))
+        async with self._db.execute(
+            "SELECT count_today, day_key FROM cooldowns WHERE key = ?",
+            (key,),
+        ) as cur:
+            row = await cur.fetchone()
+        if not row or row["day_key"] != today:
+            return 0
+        return int(row["count_today"] or 0)
+
     @_atomic_write
     async def increment_daily_counter(self, key: str, now: float | None = None) -> int:
         """Atomically increment a UTC daily counter in `cooldowns` and return the 1-based count for today."""
@@ -1468,7 +1481,7 @@ class MemoryStore:
                 quest_type,
                 target,
                 max(1, int(required_count)),
-                max(2, int(reward_emeralds)),
+                max(0, int(reward_emeralds)),
                 summary[:220],
                 time.time(),
             ),
