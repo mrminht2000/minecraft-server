@@ -366,13 +366,17 @@ public final class HumanAiController {
     ) {
         ServerPlayer owner = (state.ownerUuid != null) ? findPlayerByUuid(bot, state.ownerUuid) : null;
         float hpRatio = bot.getHealth() / Math.max(1.0f, bot.getMaxHealth());
+        boolean v2 = manager.isCompanionV2Enabled();
+        if (v2 && state.companionTier == H5CompanionPolicy.Tier.ELITE && (state.tickAge % 15) == 0) {
+            bot.level().sendParticles(ParticleTypes.END_ROD, bot.getX(), bot.getY() + 1.0, bot.getZ(), 2, 0.25, 0.4, 0.25, 0.01);
+        }
 
         // Self-heal with Golden Apple if injured!
         if (state.isEatingGapple) {
             tickEatConsumable(bot, pack, state, owner != null ? owner : bot, 4.0);
             return;
         }
-        if (hpRatio < 0.50f) {
+        if (hpRatio < (v2 ? H5CompanionPolicy.LOW_HP_RETREAT_RATIO : 0.50f)) {
             int appleSlot = findHotbarItem(bot, Items.GOLDEN_APPLE);
             if (appleSlot >= 0) {
                 startEatConsumable(bot, pack, state, appleSlot, false);
@@ -391,9 +395,14 @@ public final class HumanAiController {
         LivingEntity threat = resolveCompanionThreat(bot, state, owner, manager);
         if (threat != null) {
             pack.setSneaking(false);
-            tickFightMob(bot, pack, state, threat);
+            if (v2 && (manager.getServerTick() - state.lastCompanionPosScoreTick) >= H5CompanionPolicy.TACTICAL_RESCORE_TICKS) {
+                state.lastCompanionPosScoreTick = manager.getServerTick();
+                state.companionTacticalPos = pickCompanionTacticalPos(bot, state, owner, threat, hpRatio);
+            }
+            tickFightMob(bot, pack, state, threat, owner, manager);
             return;
         }
+        state.companionTacticalPos = null;
 
         stopActiveCombatItems(bot, pack, state);
         syncNightTorch(bot, state);
@@ -427,7 +436,15 @@ public final class HumanAiController {
             return;
         }
         if (distOwner > 4.2) {
-            moveTowardPoint(bot, pack, state, manager, owner.position(), distOwner > 6.5);
+            if (v2) {
+                manager.getNavigator().stepToward(
+                        bot, state.navSession, owner.position(), 3.2, distOwner > 6.5, false,
+                        state.ownerName == null ? "" : state.ownerName.toLowerCase(java.util.Locale.ROOT),
+                        manager, manager.getServerTick()
+                );
+            } else {
+                moveTowardPoint(bot, pack, state, manager, owner.position(), distOwner > 6.5);
+            }
         } else {
             pack.setForward(0.0f);
             pack.setStrafing(0.0f);
@@ -442,6 +459,31 @@ public final class HumanAiController {
             ServerPlayer owner,
             HumanAiManager manager
     ) {
+        if (manager.isCompanionV2Enabled()) {
+            long nowT = manager.getServerTick();
+            if (state.ownerAttackTargetUuid != null && (nowT - state.ownerAttackTargetTick) <= 100L) {
+                Entity e = bot.level().getEntity(state.ownerAttackTargetUuid);
+                if (e instanceof LivingEntity le && le.isAlive() && !le.isRemoved() && bot.distanceTo(le) <= 22.0) {
+                    boolean ok = !(le instanceof ServerPlayer sp && !manager.isFakeOrManagedPlayer(sp))
+                            || (HumanAiManager.isCompanionPvpEnabled() && bot.level().isPvpAllowed());
+                    if (ok) {
+                        state.mobTargetUuid = le.getUUID();
+                        return le;
+                    }
+                }
+            }
+            if (state.ownerAttackerUuid != null && (nowT - state.ownerAttackerTick) <= 100L) {
+                Entity e = bot.level().getEntity(state.ownerAttackerUuid);
+                if (e instanceof LivingEntity le && le.isAlive() && !le.isRemoved() && bot.distanceTo(le) <= 22.0) {
+                    boolean ok = !(le instanceof ServerPlayer sp && !manager.isFakeOrManagedPlayer(sp))
+                            || (HumanAiManager.isCompanionPvpEnabled() && bot.level().isPvpAllowed());
+                    if (ok) {
+                        state.mobTargetUuid = le.getUUID();
+                        return le;
+                    }
+                }
+            }
+        }
         if (state.mobTargetUuid != null) {
             Entity e = bot.level().getEntity(state.mobTargetUuid);
             if (e instanceof LivingEntity le && le.isAlive() && !le.isRemoved() && bot.distanceTo(le) <= 22.0) {
@@ -561,16 +603,131 @@ public final class HumanAiController {
         return best;
     }
 
+    private static Vec3 pickCompanionTacticalPos(
+            ServerPlayer bot,
+            HumanAiState state,
+            ServerPlayer owner,
+            LivingEntity threat,
+            double hpRatio
+    ) {
+        ServerLevel level = bot.level();
+        Vec3 ownerPos = (owner != null && owner.level() == level) ? owner.position() : bot.position();
+        Vec3 threatPos = threat.position();
+        BlockPos base = bot.blockPosition();
+        List<Creeper> creepers = level.getEntitiesOfClass(
+                Creeper.class,
+                bot.getBoundingBox().inflate(H5CompanionPolicy.TACTICAL_SCAN_RADIUS + 4),
+                c -> c.isAlive() && (c.isIgnited() || c.getSwellDir() > 0)
+        );
+        Vec3 bestPos = null;
+        double bestScore = Double.NEGATIVE_INFINITY;
+        int r = H5CompanionPolicy.TACTICAL_SCAN_RADIUS;
+        for (int dx = -r; dx <= r; dx += 2) {
+            for (int dz = -r; dz <= r; dz += 2) {
+                if (dx * dx + dz * dz > r * r) continue;
+                for (int dy : new int[]{0, 1, -1, 2}) {
+                    BlockPos bp = base.offset(dx, dy, dz);
+                    if (!level.isLoaded(bp) || !HumanPathfinder.isWalkableStand(level, bp)) continue;
+                    boolean nearDanger = HumanPathfinder.isDangerousBlock(level.getBlockState(bp.below()))
+                            || !level.isLoaded(bp.below(4))
+                            || (level.getBlockState(bp.below(2)).isAir()
+                                && level.getBlockState(bp.below(3)).isAir()
+                                && level.getBlockState(bp.below(4)).isAir());
+                    if (!nearDanger) {
+                        for (int ox = -1; ox <= 1 && !nearDanger; ox++) {
+                            for (int oz = -1; oz <= 1 && !nearDanger; oz++) {
+                                if (level.getBlockState(bp.offset(ox, -1, oz)).is(Blocks.LAVA)) {
+                                    nearDanger = true;
+                                }
+                            }
+                        }
+                    }
+                    boolean nearCreeper = false;
+                    for (Creeper c : creepers) {
+                        if (c.distanceToSqr(bp.getX() + 0.5, bp.getY(), bp.getZ() + 0.5) <= 25.0) {
+                            nearCreeper = true;
+                            break;
+                        }
+                    }
+                    double sc = H5CompanionPolicy.scoreTacticalCell(
+                            state.companionRole,
+                            bp.getX() + 0.5, bp.getY(), bp.getZ() + 0.5,
+                            ownerPos.x, ownerPos.y, ownerPos.z,
+                            threatPos.x, threatPos.y, threatPos.z,
+                            bot.hasLineOfSight(threat),
+                            nearDanger,
+                            nearCreeper,
+                            hpRatio
+                    );
+                    if (sc > bestScore) {
+                        bestScore = sc;
+                        bestPos = new Vec3(bp.getX() + 0.5, bp.getY(), bp.getZ() + 0.5);
+                    }
+                    break;
+                }
+            }
+        }
+        return bestPos;
+    }
+
+    private static boolean isShotBlockedByAnyAlly(
+            ServerPlayer bot,
+            LivingEntity target,
+            ServerPlayer owner,
+            HumanAiManager manager
+    ) {
+        Vec3 start = bot.getEyePosition();
+        Vec3 end = target.getEyePosition();
+        if (owner != null && owner.isAlive() && owner.level() == bot.level()) {
+            Vec3 op = owner.position().add(0, owner.getBbHeight() * 0.5, 0);
+            if (H5CompanionPolicy.isLineOfFireBlockedByAlly(
+                    start.x, start.y, start.z, end.x, end.y, end.z,
+                    op.x, op.y, op.z, H5CompanionPolicy.FRIENDLY_FIRE_CORRIDOR_RADIUS)) {
+                return true;
+            }
+        }
+        if (manager != null) {
+            for (HumanAiState st : manager.listStates()) {
+                if (!st.isCompanion || st.key.equals(bot.getScoreboardName().toLowerCase(java.util.Locale.ROOT))) continue;
+                ServerPlayer ally = manager.findOnlinePlayer(bot.level().getServer(), st.botName);
+                if (ally == null || ally == bot || ally.level() != bot.level()) continue;
+                Vec3 ap = ally.position().add(0, ally.getBbHeight() * 0.5, 0);
+                if (H5CompanionPolicy.isLineOfFireBlockedByAlly(
+                        start.x, start.y, start.z, end.x, end.y, end.z,
+                        ap.x, ap.y, ap.z, H5CompanionPolicy.FRIENDLY_FIRE_CORRIDOR_RADIUS)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     private static void tickFightMob(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, LivingEntity mob) {
+        tickFightMob(bot, pack, state, mob, null, null);
+    }
+
+    private static void tickFightMob(
+            ServerPlayer bot,
+            EntityPlayerActionPack pack,
+            HumanAiState state,
+            LivingEntity mob,
+            ServerPlayer owner,
+            HumanAiManager manager
+    ) {
         double dist = bot.distanceTo(mob);
         float hpRatio = bot.getHealth() / Math.max(1.0f, bot.getMaxHealth());
+        boolean v2 = manager != null && manager.isCompanionV2Enabled();
 
         // Self-heal with Golden Apple if mobs chunked this NPC!
         if (state.isEatingGapple) {
+            if (v2 && hpRatio < H5CompanionPolicy.LOW_HP_RETREAT_RATIO && state.companionTacticalPos != null) {
+                manager.getNavigator().stepToward(bot, state.navSession, state.companionTacticalPos, 1.5, true, false,
+                        state.ownerName == null ? "" : state.ownerName.toLowerCase(java.util.Locale.ROOT), manager, manager.getServerTick());
+            }
             tickEatConsumable(bot, pack, state, mob, dist);
             return;
         }
-        if (hpRatio < 0.45f) {
+        if (hpRatio < (v2 ? H5CompanionPolicy.LOW_HP_RETREAT_RATIO : 0.45f)) {
             int appleSlot = findHotbarItem(bot, Items.GOLDEN_APPLE);
             if (appleSlot >= 0) {
                 startEatConsumable(bot, pack, state, appleSlot, false);
@@ -581,13 +738,30 @@ public final class HumanAiController {
 
         int bowSlot = findHotbarItem(bot, Items.BOW);
         if ((state.style.prefersBow || mob instanceof Creeper) && bowSlot >= 0 && hasArrowInInventory(bot) && dist >= 4.2) {
+            // H5 0-friendly-fire guard: never draw or release if owner/companion sits in line of fire!
+            if (v2 && isShotBlockedByAnyAlly(bot, mob, owner, manager)) {
+                if (bot.isUsingItem()) {
+                    bot.stopUsingItem();
+                }
+                state.bowDrawTicks = 0;
+                pack.setForward(0.0f);
+                pack.setStrafing(state.strafeDir * 0.9f);
+                pack.setSprinting(false);
+                smoothLookAt(bot, pack, state, mob.getEyePosition(), 22.0f);
+                return;
+            }
             if (bot.getInventory().getSelectedSlot() != bowSlot) {
                 bot.getInventory().setSelectedSlot(bowSlot);
             }
             smoothLookAt(bot, pack, state, mob.getEyePosition(), 22.0f);
-            pack.setForward(dist < 7.5 ? -0.85f : (dist > 15.0 ? 0.9f : 0.0f));
-            pack.setStrafing(state.strafeDir * 0.65f);
-            pack.setSprinting(false);
+            if (v2 && state.companionTacticalPos != null && bot.position().distanceTo(state.companionTacticalPos) > 1.8) {
+                manager.getNavigator().stepToward(bot, state.navSession, state.companionTacticalPos, 1.5, dist > 16.0, false,
+                        state.ownerName == null ? "" : state.ownerName.toLowerCase(java.util.Locale.ROOT), manager, manager.getServerTick());
+            } else {
+                pack.setForward(dist < 7.5 ? -0.85f : (dist > 15.0 ? 0.9f : 0.0f));
+                pack.setStrafing(state.strafeDir * 0.65f);
+                pack.setSprinting(false);
+            }
             if (!bot.isUsingItem()) {
                 if (state.bowCooldownTicks == 0 && bot.hasLineOfSight(mob)) {
                     bot.gameMode.useItem(bot, bot.level(), bot.getMainHandItem(), InteractionHand.MAIN_HAND);
@@ -596,7 +770,11 @@ public final class HumanAiController {
             } else {
                 state.bowDrawTicks++;
                 if (state.bowDrawTicks >= 18) {
-                    bot.releaseUsingItem();
+                    if (v2 && isShotBlockedByAnyAlly(bot, mob, owner, manager)) {
+                        bot.stopUsingItem();
+                    } else {
+                        bot.releaseUsingItem();
+                    }
                     state.bowDrawTicks = 0;
                     state.bowCooldownTicks = 8;
                 }
@@ -607,7 +785,14 @@ public final class HumanAiController {
         selectPrimarySlot(bot, false);
         smoothLookAt(bot, pack, state, mob.getEyePosition(), 24.0f);
         boolean isCreeper = mob instanceof Creeper;
-        if (isCreeper && dist < 3.6 && bot.getAttackStrengthScale(0.5f) < 0.85f) {
+        if (v2 && state.companionRole == H5CompanionPolicy.Role.ELARA && state.companionTacticalPos != null
+                && bot.position().distanceTo(state.companionTacticalPos) > 1.8) {
+            manager.getNavigator().stepToward(bot, state.navSession, state.companionTacticalPos, 1.5, false, false,
+                    state.ownerName == null ? "" : state.ownerName.toLowerCase(java.util.Locale.ROOT), manager, manager.getServerTick());
+        } else if (v2 && state.companionTacticalPos != null && dist > 4.2 && bot.position().distanceTo(state.companionTacticalPos) > 1.8) {
+            manager.getNavigator().stepToward(bot, state.navSession, state.companionTacticalPos, 1.5, true, false,
+                    state.ownerName == null ? "" : state.ownerName.toLowerCase(java.util.Locale.ROOT), manager, manager.getServerTick());
+        } else if (isCreeper && dist < 3.6 && bot.getAttackStrengthScale(0.5f) < 0.85f) {
             // Kite Creepers back immediately after hitting so they never detonate on the NPC!
             pack.setForward(-1.0f);
             pack.setStrafing(state.strafeDir * 0.5f);
@@ -2494,7 +2679,9 @@ public final class HumanAiController {
                 bot.getInventory().setSelectedSlot(healSlot);
                 bot.gameMode.useItem(bot, bot.level(), bot.getMainHandItem(), InteractionHand.MAIN_HAND);
                 bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-                state.companionHealCooldownTicks = 240; // 12s balanced cooldown
+                state.companionHealCooldownTicks = manager.isCompanionV2Enabled()
+                        ? state.companionTier.healCooldownTicks()
+                        : 240; // 12s balanced cooldown (v2 scales by tier: 320/220/140t)
                 owner.sendSystemMessage(
                         net.minecraft.network.chat.Component.literal("✦ " + state.botName + " tossed a Healing Draught at you!")
                                 .withStyle(net.minecraft.ChatFormatting.GREEN),

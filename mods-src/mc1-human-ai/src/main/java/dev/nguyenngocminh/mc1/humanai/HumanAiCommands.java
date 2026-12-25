@@ -860,7 +860,60 @@ public final class HumanAiCommands {
                         .then(buildOdetteCommand(manager))
                         .then(buildDorinCommand(manager))
                         .then(buildKestrelCommand(manager))
+                        .then(buildCompanionV2Command(manager))
         );
+    }
+
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> buildCompanionV2Command(HumanAiManager manager) {
+        return Commands.literal("companionv2")
+                .then(Commands.literal("flag")
+                        .then(Commands.argument("enabled", BooleanArgument.bool())
+                                .executes(ctx -> {
+                                    String res = manager.setCompanionV2Flag(BooleanArgument.getBool(ctx, "enabled"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return 1;
+                                })))
+                .then(Commands.literal("config")
+                        .then(Commands.argument("bot", StringArgument.word())
+                                .then(Commands.argument("owner", StringArgument.word())
+                                        .then(Commands.argument("role", StringArgument.word())
+                                                .then(Commands.argument("tier", StringArgument.word())
+                                                        .then(Commands.argument("gearTier", IntegerArgument.integer(1, 10))
+                                                                .then(Commands.argument("mode", StringArgument.word())
+                                                                        .executes(ctx -> {
+                                                                            String res = manager.configureCompanionV2(
+                                                                                    ctx.getSource().getServer(),
+                                                                                    StringArgument.getString(ctx, "bot"),
+                                                                                    StringArgument.getString(ctx, "owner"),
+                                                                                    StringArgument.getString(ctx, "role"),
+                                                                                    StringArgument.getString(ctx, "tier"),
+                                                                                    IntegerArgument.getInteger(ctx, "gearTier"),
+                                                                                    StringArgument.getString(ctx, "mode")
+                                                                            );
+                                                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                                            return res.startsWith("ERR") ? 0 : 1;
+                                                                        }))))))))
+                .then(Commands.literal("gear")
+                        .then(Commands.argument("bot", StringArgument.word())
+                                .then(Commands.argument("tier", StringArgument.word())
+                                        .then(Commands.argument("gearTier", IntegerArgument.integer(1, 10))
+                                                .executes(ctx -> {
+                                                    String res = manager.upgradeCompanionGear(
+                                                            ctx.getSource().getServer(),
+                                                            StringArgument.getString(ctx, "bot"),
+                                                            StringArgument.getString(ctx, "tier"),
+                                                            IntegerArgument.getInteger(ctx, "gearTier")
+                                                    );
+                                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                    return res.startsWith("ERR") ? 0 : 1;
+                                                })))))
+                .then(Commands.literal("status")
+                        .then(Commands.argument("bot", StringArgument.word())
+                                .executes(ctx -> {
+                                    String res = manager.companionV2Status(StringArgument.getString(ctx, "bot"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return res.startsWith("ERR") ? 0 : 1;
+                                })));
     }
 
     private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> buildKestrelCommand(HumanAiManager manager) {

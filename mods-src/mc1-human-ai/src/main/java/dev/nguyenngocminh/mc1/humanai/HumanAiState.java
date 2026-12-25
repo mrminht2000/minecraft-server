@@ -43,10 +43,19 @@ public final class HumanAiState {
     public final TacticalPolicy policy;
     public final CombatTelemetry telemetry = new CombatTelemetry();
 
-    // Companion ownership (for Sera, Finn hired via Mercenary Guild)
+    // Companion ownership (for Sera, Finn, Elara, Garrick hired via Mercenary Guild)
     public boolean isCompanion;
     public UUID ownerUuid;
     public String ownerName;
+    public H5CompanionPolicy.Tier companionTier = H5CompanionPolicy.Tier.VETERAN;
+    public H5CompanionPolicy.Role companionRole = H5CompanionPolicy.Role.SERA;
+    public int companionGearTier = 2;
+    public UUID ownerAttackTargetUuid;
+    public long ownerAttackTargetTick = -1000L;
+    public UUID ownerAttackerUuid;
+    public long ownerAttackerTick = -1000L;
+    public Vec3 companionTacticalPos = null;
+    public long lastCompanionPosScoreTick = -100L;
 
     // Target tracking (player or hostile mob) + Phase I5 Threat Table
     public UUID targetUuid;

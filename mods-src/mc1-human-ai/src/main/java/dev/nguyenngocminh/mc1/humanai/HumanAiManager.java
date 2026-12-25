@@ -58,9 +58,19 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public final class HumanAiManager {
 
     private static final boolean COMPANION_PVP_ENABLED = "true".equalsIgnoreCase(System.getenv("MC1_COMPANION_PVP"));
+    private volatile boolean companionV2Enabled = false;
 
     public static boolean isCompanionPvpEnabled() {
         return COMPANION_PVP_ENABLED;
+    }
+
+    public boolean isCompanionV2Enabled() {
+        return companionV2Enabled;
+    }
+
+    public String setCompanionV2Flag(boolean enabled) {
+        this.companionV2Enabled = enabled;
+        return "COMPANIONV2_FLAG=" + enabled;
     }
 
     public static final Logger LOGGER = LoggerFactory.getLogger("mc1-human-ai");
@@ -1486,6 +1496,174 @@ public final class HumanAiManager {
         return true;
     }
 
+    public String configureCompanionV2(
+            MinecraftServer server,
+            String botName,
+            String ownerName,
+            String roleRaw,
+            String tierRaw,
+            int ownerGearTier,
+            String modeRaw
+    ) {
+        if (server == null) return "ERR no_server";
+        ServerPlayer bot = findOnlinePlayer(server, botName);
+        ServerPlayer owner = findOnlinePlayer(server, ownerName);
+        if (bot == null || owner == null) return "ERR offline";
+        H5CompanionPolicy.Role role = H5CompanionPolicy.Role.parse(roleRaw);
+        H5CompanionPolicy.Tier tier = H5CompanionPolicy.Tier.parse(tierRaw);
+        int effGear = H5CompanionPolicy.effectiveGearTier(ownerGearTier, tier);
+        boolean guardMode = modeRaw != null && modeRaw.trim().equalsIgnoreCase("guard");
+        CombatStyle cs = switch (role) {
+            case GARRICK -> CombatStyle.LANCER;
+            case FINN -> CombatStyle.ARCHER;
+            case ELARA -> CombatStyle.CLERIC;
+            case SERA -> CombatStyle.KNIGHT;
+        };
+        HumanAiState state = active.get(bot.getScoreboardName().toLowerCase(Locale.ROOT));
+        if (state == null) {
+            state = attach(bot, cs, guardMode ? HumanAiState.Stance.COMPANION_GUARD : HumanAiState.Stance.COMPANION_FOLLOW, bot.position());
+        } else {
+            state.style = cs;
+        }
+        state.isCompanion = true;
+        state.ownerUuid = owner.getUUID();
+        state.ownerName = owner.getScoreboardName();
+        state.companionRole = role;
+        state.companionTier = tier;
+        state.companionGearTier = effGear;
+        state.stance = guardMode ? HumanAiState.Stance.COMPANION_GUARD : HumanAiState.Stance.COMPANION_FOLLOW;
+        if (guardMode) {
+            state.homePos = bot.position();
+        }
+        state.targetUuid = null;
+        state.targetName = null;
+        equipCompanionGear(bot, role, tier, effGear);
+        LOGGER.info("[MC1-HUMAN-AI] COMPANIONV2 {} owner={} role={} tier={} gear={} mode={}",
+                bot.getScoreboardName(), owner.getScoreboardName(), role.name(), tier.name(), effGear, state.stance.name());
+        return String.format(
+                Locale.ROOT,
+                "COMPANIONV2_OK bot=%s owner=%s role=%s tier=%s gear=%d mode=%s",
+                bot.getScoreboardName(), owner.getScoreboardName(), role.name(), tier.name(), effGear, state.stance.name()
+        );
+    }
+
+    public String upgradeCompanionGear(MinecraftServer server, String botName, String tierRaw, int ownerGearTier) {
+        if (server == null) return "ERR no_server";
+        ServerPlayer bot = findOnlinePlayer(server, botName);
+        if (bot == null) return "ERR offline";
+        HumanAiState state = active.get(bot.getScoreboardName().toLowerCase(Locale.ROOT));
+        if (state == null || !state.isCompanion) return "ERR not_companion";
+        H5CompanionPolicy.Tier tier = (tierRaw == null || tierRaw.isBlank())
+                ? state.companionTier
+                : H5CompanionPolicy.Tier.parse(tierRaw);
+        int effGear = H5CompanionPolicy.effectiveGearTier(ownerGearTier, tier);
+        state.companionTier = tier;
+        state.companionGearTier = effGear;
+        equipCompanionGear(bot, state.companionRole, tier, effGear);
+        return String.format(Locale.ROOT, "COMPANIONV2_GEAR bot=%s tier=%s gear=%d",
+                bot.getScoreboardName(), tier.name(), effGear);
+    }
+
+    public String companionV2Status(String botName) {
+        HumanAiState st = active.get((botName == null ? "" : botName).toLowerCase(Locale.ROOT));
+        if (st == null || !st.isCompanion) return "ERR not_companion";
+        return String.format(
+                Locale.ROOT,
+                "COMPANIONV2 bot=%s owner=%s role=%s tier=%s gear=%d mode=%s",
+                st.botName, st.ownerName == null ? "" : st.ownerName,
+                st.companionRole.name(), st.companionTier.name(), st.companionGearTier, st.stance.name()
+        );
+    }
+
+    private static void equipCompanionGear(
+            ServerPlayer bot,
+            H5CompanionPolicy.Role role,
+            H5CompanionPolicy.Tier tier,
+            int effGear
+    ) {
+        int g = Math.max(1, Math.min(H5CompanionPolicy.MAX_GEAR_TIER, effGear));
+        int bonus = H5CompanionPolicy.enchantLevelBonus(tier);
+        var reg = bot.level().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+
+        bot.getInventory().clearContent();
+        ItemStack head = new ItemStack(g >= 5 ? Items.NETHERITE_HELMET : (g >= 3 ? Items.DIAMOND_HELMET : (g == 2 ? Items.IRON_HELMET : Items.LEATHER_HELMET)));
+        ItemStack chest = new ItemStack(g >= 5 ? Items.NETHERITE_CHESTPLATE : (g >= 3 ? Items.DIAMOND_CHESTPLATE : (g == 2 ? Items.IRON_CHESTPLATE : Items.LEATHER_CHESTPLATE)));
+        ItemStack legs = new ItemStack(g >= 5 ? Items.NETHERITE_LEGGINGS : (g >= 3 ? Items.DIAMOND_LEGGINGS : (g == 2 ? Items.IRON_LEGGINGS : Items.LEATHER_LEGGINGS)));
+        ItemStack feet = new ItemStack(g >= 5 ? Items.NETHERITE_BOOTS : (g >= 3 ? Items.DIAMOND_BOOTS : (g == 2 ? Items.IRON_BOOTS : Items.LEATHER_BOOTS)));
+
+        int protLvl = Math.max(0, (g >= 5 ? 3 : (g >= 4 ? 2 : (g >= 3 ? 1 : 0))) + bonus);
+        if (protLvl > 0) {
+            applyEnchantLvl(head, reg, Enchantments.PROTECTION, protLvl);
+            applyEnchantLvl(chest, reg, Enchantments.PROTECTION, protLvl);
+            applyEnchantLvl(legs, reg, Enchantments.PROTECTION, protLvl);
+            applyEnchantLvl(feet, reg, Enchantments.PROTECTION, protLvl);
+        }
+        bot.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, head);
+        bot.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, chest);
+        bot.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, legs);
+        bot.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, feet);
+
+        ItemStack sword = new ItemStack(g >= 5 ? Items.NETHERITE_SWORD : (g >= 3 ? Items.DIAMOND_SWORD : (g == 2 ? Items.IRON_SWORD : Items.STONE_SWORD)));
+        int sharpLvl = Math.max(0, (g >= 5 ? 3 : (g >= 4 ? 2 : (g >= 3 ? 1 : 0))) + bonus);
+        if (sharpLvl > 0) {
+            applyEnchantLvl(sword, reg, Enchantments.SHARPNESS, sharpLvl);
+        }
+
+        switch (role) {
+            case SERA -> {
+                bot.getInventory().setItem(0, sword);
+                bot.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
+                bot.getInventory().setItem(2, new ItemStack(Items.GOLDEN_APPLE, tier == H5CompanionPolicy.Tier.ELITE ? 4 : 2));
+                bot.getInventory().setSelectedSlot(0);
+            }
+            case FINN -> {
+                ItemStack bow = new ItemStack(Items.BOW);
+                int powLvl = Math.max(0, (g >= 5 ? 3 : (g >= 3 ? 2 : (g == 2 ? 1 : 0))) + bonus);
+                if (powLvl > 0) {
+                    applyEnchantLvl(bow, reg, Enchantments.POWER, powLvl);
+                }
+                bot.getInventory().setItem(0, bow);
+                bot.getInventory().setItem(1, sword);
+                bot.getInventory().setItem(2, new ItemStack(Items.GOLDEN_APPLE, tier == H5CompanionPolicy.Tier.ELITE ? 3 : 2));
+                bot.getInventory().setItem(9, new ItemStack(Items.ARROW, 64));
+                bot.getInventory().setSelectedSlot(0);
+            }
+            case ELARA -> {
+                ItemStack mace = new ItemStack(g >= 3 ? Items.MACE : Items.IRON_SWORD);
+                bot.getInventory().setItem(0, mace);
+                bot.getInventory().setItem(1, net.minecraft.world.item.alchemy.PotionContents.createItemStack(
+                        Items.SPLASH_POTION, net.minecraft.world.item.alchemy.Potions.STRONG_HEALING));
+                bot.getInventory().setItem(2, net.minecraft.world.item.alchemy.PotionContents.createItemStack(
+                        Items.SPLASH_POTION, net.minecraft.world.item.alchemy.Potions.SWIFTNESS));
+                bot.getInventory().setItem(3, new ItemStack(Items.GOLDEN_APPLE, 2));
+                bot.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
+                bot.getInventory().setSelectedSlot(0);
+            }
+            case GARRICK -> {
+                ItemStack spear = new ItemStack(g >= 5 ? Items.NETHERITE_SPEAR : (g >= 3 ? Items.DIAMOND_SPEAR : (g == 2 ? Items.IRON_SPEAR : Items.STONE_SPEAR)));
+                applyEnchantLvl(spear, reg, Enchantments.LUNGE, Math.min(3, 1 + bonus));
+                ItemStack trident = new ItemStack(Items.TRIDENT);
+                applyEnchantLvl(trident, reg, Enchantments.LOYALTY, Math.min(3, 2 + bonus));
+                bot.getInventory().setItem(0, spear);
+                bot.getInventory().setItem(1, trident);
+                bot.getInventory().setItem(2, new ItemStack(Items.GOLDEN_APPLE, tier == H5CompanionPolicy.Tier.ELITE ? 4 : 2));
+                bot.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
+                bot.getInventory().setSelectedSlot(0);
+            }
+        }
+        bot.setHealth(bot.getMaxHealth());
+    }
+
+    private static void applyEnchantLvl(
+            ItemStack stack,
+            net.minecraft.core.Registry<net.minecraft.world.item.enchantment.Enchantment> reg,
+            net.minecraft.resources.ResourceKey<net.minecraft.world.item.enchantment.Enchantment> key,
+            int level
+    ) {
+        if (level <= 0) return;
+        reg.get(key).ifPresent(holder -> EnchantmentHelper.updateEnchantments(stack, m -> m.set(holder, level)));
+    }
+
     /** Safely place a temporary combat block (Cobweb/Water) and auto-clean it back to Air! */
     public boolean placeTempBlock(ServerLevel level, BlockPos pos, BlockState stateToPlace, int durationTicks) {
         BlockState existing = level.getBlockState(pos);
@@ -2549,6 +2727,22 @@ public final class HumanAiManager {
     // Damage & Death Hooks (Instant Provocation + Telemetry + Nemesis Victory!)
     // =========================================================================
     public void onAfterDamage(LivingEntity entity, DamageSource source, float baseDamage, float damageTaken, boolean blocked) {
+        if (companionV2Enabled && damageTaken > 0.0f && source != null
+                && source.getEntity() instanceof ServerPlayer ownerAtt && !isFakeOrManagedPlayer(ownerAtt)
+                && entity != null && entity != ownerAtt) {
+            boolean allowT = true;
+            if (entity instanceof ServerPlayer spT && !isFakeOrManagedPlayer(spT)) {
+                allowT = COMPANION_PVP_ENABLED && (entity.level() instanceof ServerLevel sl && sl.isPvpAllowed());
+            }
+            if (allowT) {
+                for (HumanAiState comp : active.values()) {
+                    if (comp.isCompanion && ownerAtt.getUUID().equals(comp.ownerUuid)) {
+                        comp.ownerAttackTargetUuid = entity.getUUID();
+                        comp.ownerAttackTargetTick = serverTick;
+                    }
+                }
+            }
+        }
         if (!(entity instanceof ServerPlayer victim)) {
             return;
         }
@@ -2640,6 +2834,12 @@ public final class HumanAiManager {
         HumanAiState botState = active.get(victimKey);
         if (botState != null) {
             botState.telemetry.recordDamageType(viaPet ? "wolf_owner" : msgId, damageTaken);
+            if (!botState.isCompanion && attacker instanceof ServerPlayer attComp) {
+                HumanAiState attSt = active.get(attComp.getScoreboardName().toLowerCase(Locale.ROOT));
+                if (attSt != null && attSt.isCompanion) {
+                    botState.telemetry.playerOtherDmg += damageTaken;
+                }
+            }
             if (victim.isOnFire()) {
                 botState.telemetry.usedFire = true;
             }
@@ -2816,6 +3016,8 @@ public final class HumanAiManager {
                     for (HumanAiState comp : active.values()) {
                         if (comp.isCompanion && victim.getUUID().equals(comp.ownerUuid)) {
                             comp.mobTargetUuid = threat.getUUID();
+                            comp.ownerAttackerUuid = threat.getUUID();
+                            comp.ownerAttackerTick = serverTick;
                         }
                     }
                 }
