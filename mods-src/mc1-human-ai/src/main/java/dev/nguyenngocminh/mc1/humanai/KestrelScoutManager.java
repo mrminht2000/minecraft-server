@@ -299,9 +299,28 @@ public final class KestrelScoutManager {
         );
     }
 
+    public String cancelTrip(MinecraftServer server, String tripId) {
+        ScoutTrip t = trips.get(tripId);
+        if (t == null) return "ERR not_found";
+        t.delivered = true;
+        dirty = true;
+        NpcNavigator.NavSession ns = guideSessions.remove(t.id);
+        if (ns != null && server != null && manager != null) {
+            ServerPlayer bot = manager.findOnlinePlayer(server, "Kestrel");
+            if (bot != null) {
+                manager.getNavigator().dismountAndRemoveTempMount(bot, ns);
+            }
+        }
+        return "KESTREL_CANCELLED id=" + tripId;
+    }
+
     public String forceCompleteTrip(MinecraftServer server, String tripId) {
         ScoutTrip t = trips.get(tripId);
         if (t == null) return "ERR not_found";
+        if (t.service == H4KestrelPolicy.ServiceType.GUIDE) {
+            cancelTrip(server, tripId);
+            return statusLine(tripId);
+        }
         t.readyAtMs = System.currentTimeMillis() - 1000L;
         dirty = true;
         deliverTripIfReady(server, t, System.currentTimeMillis());
@@ -338,10 +357,22 @@ public final class KestrelScoutManager {
         long nowMs = System.currentTimeMillis();
         double avgMspt = server.getAverageTickTimeNanos() / 1_000_000.0;
 
+        // Enforce at most ONE active physical GUIDE escort at a time (FIFO queue by departAtMs)
+        ScoutTrip activeGuide = null;
+        for (ScoutTrip t : trips.values()) {
+            if (t.delivered || t.service != H4KestrelPolicy.ServiceType.GUIDE) continue;
+            if (activeGuide == null || t.departAtMs < activeGuide.departAtMs
+                    || (t.departAtMs == activeGuide.departAtMs && t.id.compareTo(activeGuide.id) < 0)) {
+                activeGuide = t;
+            }
+        }
+
         for (ScoutTrip t : trips.values()) {
             if (t.delivered) continue;
             if (t.service == H4KestrelPolicy.ServiceType.GUIDE) {
-                tickGuideTrip(server, t, serverTick);
+                if (t == activeGuide) {
+                    tickGuideTrip(server, t, serverTick);
+                }
                 continue;
             }
             if (t.service == H4KestrelPolicy.ServiceType.MAP_FILL && t.mapFillCursor < 256) {

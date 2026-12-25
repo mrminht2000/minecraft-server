@@ -939,6 +939,13 @@ public final class HumanAiCommands {
                                                                             ctx.getSource().sendSuccess(() -> Component.literal(res), false);
                                                                             return res.startsWith("ERR") ? 0 : 1;
                                                                         }))))))))
+                .then(Commands.literal("cancel")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .executes(ctx -> {
+                                    String res = km.cancelTrip(ctx.getSource().getServer(), StringArgument.getString(ctx, "id"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return res.startsWith("ERR") ? 0 : 1;
+                                })))
                 .then(Commands.literal("status")
                         .then(Commands.argument("id", StringArgument.word())
                                 .executes(ctx -> {
