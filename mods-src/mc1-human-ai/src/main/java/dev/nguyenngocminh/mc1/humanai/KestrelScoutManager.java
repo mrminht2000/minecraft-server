@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -15,6 +16,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
@@ -518,6 +521,69 @@ public final class KestrelScoutManager {
             HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] KESTREL_GUIDE_ARRIVED {} {}", t.id, t.ownerName);
             return;
         }
+        NpcNavigator.NavSession ns = guideSessions.computeIfAbsent(t.id, k -> new NpcNavigator.NavSession());
+        if (H4KestrelPolicy.hasGuideNetProgress(ns.bestLongGoalDist, rem)) {
+            ns.bestLongGoalDist = rem;
+            ns.noProgressTicks = 0;
+        } else {
+            ns.noProgressTicks++;
+        }
+        if (H4KestrelPolicy.shouldGuideProgressBlink(ns.noProgressTicks)) {
+            manager.getNavigator().dismountAndRemoveTempMount(bot, ns);
+            ServerLevel lvl = bot.level();
+            double ux = ((t.targetX + 0.5) - bot.getX()) / Math.max(1e-6, rem);
+            double uz = ((t.targetZ + 0.5) - bot.getZ()) / Math.max(1e-6, rem);
+            BlockPos chosen = null;
+            for (double rawJump : new double[]{14.0, 10.0, 18.0, 6.0}) {
+                double jump = Math.min(rawJump, rem);
+                int bx = (int) Math.floor(bot.getX() + ux * jump);
+                int bz = (int) Math.floor(bot.getZ() + uz * jump);
+                for (int r = 0; r <= 3 && chosen == null; r++) {
+                    for (int ox = -r; ox <= r && chosen == null; ox++) {
+                        for (int oz = -r; oz <= r && chosen == null; oz++) {
+                            if (r > 0 && Math.abs(ox) != r && Math.abs(oz) != r) continue;
+                            int cx = bx + ox;
+                            int cz = bz + oz;
+                            if (!lvl.isLoaded(new BlockPos(cx, bot.blockPosition().getY(), cz))) continue;
+                            int wy = Math.max(lvl.getMinY() + 1, lvl.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx, cz));
+                            BlockPos feet = new BlockPos(cx, wy, cz);
+                            if (HumanPathfinder.isDangerousBlock(lvl.getBlockState(feet.below()))
+                                    || HumanPathfinder.isDangerousBlock(lvl.getBlockState(feet))) {
+                                continue;
+                            }
+                            if (BuilderJobManager.isBuildOwnershipEnabled()
+                                    && manager.getBuilderManager().findOtherOwnerAt(lvl, feet, t.ownerLower) != null) {
+                                continue;
+                            }
+                            chosen = feet;
+                        }
+                    }
+                }
+                if (chosen != null) break;
+            }
+            if (chosen != null) {
+                double fromX = bot.getX(), fromY = bot.getY(), fromZ = bot.getZ();
+                double destX = chosen.getX() + 0.5, destY = chosen.getY() + 0.05, destZ = chosen.getZ() + 0.5;
+                double distJ = Math.hypot(Math.hypot(destX - fromX, destY - fromY), destZ - fromZ);
+                bot.setPos(destX, destY, destZ);
+                bot.setDeltaMovement(Vec3.ZERO);
+                bot.fallDistance = 0.0f;
+                lvl.sendParticles(ParticleTypes.END_ROD, destX, destY + 1.0, destZ, 10, 0.3, 0.5, 0.3, 0.02);
+                lvl.playSound(null, chosen.getX(), chosen.getY(), chosen.getZ(),
+                        SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.55f, 1.15f);
+                manager.recordTeleport("kestrel", HpBlinkPolicy.TeleportMove.EMERGENCY_BLINK);
+                HumanAiManager.LOGGER.info(String.format(
+                        Locale.ROOT,
+                        "[MC1-HUMAN-AI] TELEPORT Kestrel move=EMERGENCY_BLINK combat=false cd_ticks=100 dist=%.1f tick=%d",
+                        distJ, serverTick
+                ));
+                ns.resetPath();
+                ns.resetStuck();
+                ns.noProgressTicks = 0;
+                ns.bestLongGoalDist = Math.hypot((t.targetX + 0.5) - bot.getX(), (t.targetZ + 0.5) - bot.getZ());
+                return;
+            }
+        }
         double step = Math.min(28.0, rem);
         int wx = (int) Math.floor(bot.getX() + ((t.targetX + 0.5) - bot.getX()) * (step / Math.max(1e-6, rem)));
         int wz = (int) Math.floor(bot.getZ() + ((t.targetZ + 0.5) - bot.getZ()) * (step / Math.max(1e-6, rem)));
@@ -525,7 +591,6 @@ public final class KestrelScoutManager {
                 ? bot.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, wx, wz)
                 : bot.blockPosition().getY();
         Vec3 legDest = new Vec3(wx + 0.5, wy, wz + 0.5);
-        NpcNavigator.NavSession ns = guideSessions.computeIfAbsent(t.id, k -> new NpcNavigator.NavSession());
         ns.rescueAnchor = legDest;
         boolean hasMount = (t.travelMode == H4KestrelPolicy.TravelMode.HORSE || t.travelMode == H4KestrelPolicy.TravelMode.ELYTRA);
         manager.getNavigator().stepToward(bot, ns, legDest, 3.0, true, hasMount, t.ownerLower, manager, serverTick);

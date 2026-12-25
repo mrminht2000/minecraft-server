@@ -23,6 +23,8 @@ public final class H4KestrelPolicy {
     public static final int MAP_FILL_CHUNKS_PER_SEC = 2;
     public static final double MAP_FILL_PAUSE_MSPT = 40.0;
     public static final double GUIDE_WAIT_DISTANCE = 24.0;
+    public static final int GUIDE_NO_PROGRESS_BLINK_TICKS = 120;
+    public static final double GUIDE_MIN_NET_PROGRESS = 2.0;
     public static final double LOGOUT_AWAY_DISTANCE = 128.0;
     public static final double RETURN_SPAWN_DISTANCE = 40.0;
 
@@ -229,6 +231,14 @@ public final class H4KestrelPolicy {
 
     public static boolean shouldGuideWait(double playerDist) {
         return playerDist > GUIDE_WAIT_DISTANCE;
+    }
+
+    public static boolean shouldGuideProgressBlink(int noProgressTicks) {
+        return noProgressTicks >= GUIDE_NO_PROGRESS_BLINK_TICKS;
+    }
+
+    public static boolean hasGuideNetProgress(double bestRem, double curRem) {
+        return curRem <= bestRem - GUIDE_MIN_NET_PROGRESS;
     }
 
     public static boolean isAllowedForGodWhenKestrelOn(String kind, String target) {

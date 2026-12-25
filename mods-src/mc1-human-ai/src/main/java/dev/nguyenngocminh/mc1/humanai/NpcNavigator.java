@@ -55,6 +55,8 @@ public final class NpcNavigator {
         public int unstuckTier = 0;
         public int jumpCooldownTicks = 0;
         public int mountCooldownTicks = 0;
+        public double bestLongGoalDist = Double.POSITIVE_INFINITY;
+        public int noProgressTicks = 0;
         public UUID tempMountUuid = null;
         public boolean tempMountIsBoat = false;
         public Vec3 rescueAnchor = null;
@@ -589,7 +591,7 @@ public final class NpcNavigator {
         if (bot.isPassenger() && sess.tempMountUuid != null && bot.getVehicle() != null
                 && bot.getVehicle().getUUID().equals(sess.tempMountUuid)) {
             if (bot.getVehicle() instanceof Boat boat) {
-                Vec3 boatGoal = (sess.navIndex < sess.navPath.size()) ? steerTarget : goal;
+                Vec3 boatGoal = goal;
                 double bdx = boatGoal.x - boat.getX();
                 double bdz = boatGoal.z - boat.getZ();
                 double bh = Math.hypot(bdx, bdz);
@@ -601,6 +603,10 @@ public final class NpcNavigator {
                         || (!level.getBlockState(ahead).isAir() && !level.getBlockState(ahead).getFluidState().is(FluidTags.WATER));
                 if (!inW || hitLand) {
                     dismountAndRemoveTempMount(bot, sess);
+                    if (bot.isInWater()) {
+                        double denom = Math.max(0.3, bh);
+                        bot.setDeltaMovement((bdx / denom) * 0.25, 0.42, (bdz / denom) * 0.25);
+                    }
                 } else {
                     if (bh > 0.3) {
                         float yaw = (float) (Math.toDegrees(Math.atan2(bdz, bdx)) - 90.0);

@@ -90,6 +90,11 @@ public final class H4KestrelPolicyTest {
         check("mapfill_ok", H4KestrelPolicy.canFillMapChunk(39.5));
         check("guide_wait_25m", H4KestrelPolicy.shouldGuideWait(25.0));
         check("guide_move_24m", !H4KestrelPolicy.shouldGuideWait(24.0));
+        check("guide_noprog_119", !H4KestrelPolicy.shouldGuideProgressBlink(119));
+        check("guide_noprog_120", H4KestrelPolicy.shouldGuideProgressBlink(120));
+        check("guide_net_prog_init", H4KestrelPolicy.hasGuideNetProgress(Double.POSITIVE_INFINITY, 2000.0));
+        check("guide_net_prog_yes", H4KestrelPolicy.hasGuideNetProgress(100.0, 98.0));
+        check("guide_net_prog_no", !H4KestrelPolicy.hasGuideNetProgress(100.0, 98.1));
         check("god_allowed_biome", H4KestrelPolicy.isAllowedForGodWhenKestrelOn("biome", "minecraft:desert"));
         check("god_allowed_village", H4KestrelPolicy.isAllowedForGodWhenKestrelOn("structure", "minecraft:village_plains"));
         check("god_blocked_endcity", !H4KestrelPolicy.isAllowedForGodWhenKestrelOn("structure", "minecraft:end_city"));
