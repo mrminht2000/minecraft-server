@@ -313,6 +313,7 @@ class WorldDirector:
         self._last_traitor_sync_at: float = 0.0
         self._chat_sessions: dict[str, dict[str, Any]] = {}
         self._worker_last_interruption: dict[str, dict[str, Any]] = {}
+        self._low_rep_nag_times: dict[tuple[str, str], list[float]] = {}
         self._stop = asyncio.Event()
 
     def _record_reply_latency(self, received_at: float | None) -> None:
@@ -4621,6 +4622,109 @@ class WorldDirector:
             line += "\n- VIP wares (only when VIP unlocked): " + "; ".join(vip_parts) + "."
         return line
 
+    @staticmethod
+    def _low_rep_tier(rep: int) -> str:
+        if rep <= -50:
+            return "hated"
+        if rep <= -20:
+            return "scorned"
+        if rep <= -10:
+            return "wary"
+        return "normal"
+
+    @staticmethod
+    def _extract_low_rep_reasons(
+        player: str,
+        events: list[dict[str, Any]],
+        recalled: list[str],
+    ) -> list[str]:
+        """Collect only REAL recorded grievances involving `player` — never invent accusations."""
+        p_low = player.lower()
+        ev_types = {"guild_assault", "ally_attacked", "npc_killed", "merchant_killed"}
+        kw = ("assault", "attacked", "slew", "killed", "betray", "struck", "tấn công", "phản bội")
+        reasons: list[str] = []
+        for ev in events:
+            et = str(ev.get("event_type", "")).lower()
+            actor = str(ev.get("actor", "")).lower()
+            summary = str(ev.get("summary", "")).strip()
+            if not summary:
+                continue
+            if (et in ev_types and (actor == p_low or p_low in summary.lower())) or (
+                p_low in summary.lower() and any(k in summary.lower() for k in kw)
+            ):
+                if summary not in reasons:
+                    reasons.append(summary)
+        for mem in recalled:
+            ml = mem.lower()
+            if p_low in ml and any(k in ml for k in kw) and mem not in reasons:
+                reasons.append(mem)
+        return reasons[:2]
+
+    def _build_low_rep_prompt_block(
+        self,
+        npc_id: str,
+        player: str,
+        rep: int,
+        has_active_quest: bool,
+        completed_today: int,
+        events: list[dict[str, Any]],
+        recalled: list[str],
+        nag_count: int,
+    ) -> str:
+        tier = self._low_rep_tier(rep)
+        if tier == "normal":
+            return ""
+        prof = get_personality(npc_id)
+        tier_cue = {
+            "wary": (
+                f"LOW GUILD REPUTATION — WARY ({rep}, -10..-19): Stay cool, brief, and guarded, "
+                "but do NOT refuse trade or Guild services."
+            ),
+            "scorned": (
+                f"LOW GUILD REPUTATION — SCORNED ({rep}, -20..-49): Be sarcastic or reproachful in character; "
+                "refuse trading, hiring, VIP, cleansing, and bounties until they redeem themselves. "
+                "Still offer/accept redemption quests."
+            ),
+            "hated": (
+                f"LOW GUILD REPUTATION — HATED ({rep}, <= -50): Be sharp, stern, and tell them to leave, "
+                "yet still leave one honest redemption path open."
+            ),
+        }[tier]
+        reasons = self._extract_low_rep_reasons(player, events, recalled)
+        reason_line = (
+            f"Recorded real reasons (cite accurately): {'; '.join(reasons)}."
+            if reasons
+            else "No specific recorded crime exists in memory/events — DO NOT invent accusations!"
+        )
+        soften = (
+            "Soften your tone slightly: they currently carry an active task or completed one for you today."
+            if (has_active_quest or completed_today > 0)
+            else ""
+        )
+        nag = (
+            f"NAGGING ({nag_count} chats in 5m without taking/finishing a task): Keep it very short, curt, and annoyed."
+            if nag_count >= 4
+            else ""
+        )
+        style_hint = (
+            f"Express this through your persona ({prof.archetype}; {prof.temperament}; {prof.speech_quirk}). "
+            "No profanity, no real-world insults (in-game deeds ONLY). Match the player's language (EN or VI). "
+            "NEVER mention commands, IDs, or tool names."
+        )
+        parts = [tier_cue, reason_line, soften, nag, style_hint]
+        return "\n".join(p for p in parts if p) + "\n"
+
+    def _record_low_rep_nag(self, npc_id: str, player: str, now: float) -> int:
+        key = (npc_id, player.lower())
+        cutoff = now - 300.0
+        hist = [t for t in self._low_rep_nag_times.get(key, []) if t >= cutoff]
+        hist.append(now)
+        self._low_rep_nag_times[key] = hist[-20:]
+        return len(hist)
+
+    def _reset_low_rep_nag(self, npc_id: str, player: str) -> None:
+        self._low_rep_nag_times.pop((npc_id, player.lower()), None)
+
     async def _talk_to_role_npc(
         self, player: str, npc_id: str, message: str, received_at: float | None = None
     ) -> None:
@@ -4647,6 +4751,17 @@ class WorldDirector:
         vip_unlocked = bool(await self.memory.get_kv(f"vip_{npc_id}:{player.lower()}")) if cfg.get("vip_trades") else False
         active_quests = await self.memory.get_active_quests(player, npc_id=npc_id)
         mem_block = await self._build_human_memory_block(npc_id, player, message)
+        low_rep_tier = self._low_rep_tier(rep)
+        completed_today = await self.memory.get_daily_count(f"quest_daily:{npc_id}:{player.lower()}")
+        recalled_for_reason = (
+            await self.memory.recall_memories(npc_id, player, query_text="assault attacked killed betray", limit=5)
+            if low_rep_tier != "normal"
+            else []
+        )
+        nag_count = self._record_low_rep_nag(npc_id, player, time.time()) if is_traitor else 0
+        low_rep_block = self._build_low_rep_prompt_block(
+            npc_id, player, rep, bool(active_quests), completed_today, events, recalled_for_reason, nag_count
+        )
 
         # Daily Rare Mythic Champion Stock + High-Reputation Special Deal (disabled for Guild traitors)
         if is_traitor:
@@ -4681,6 +4796,7 @@ class WorldDirector:
 
         user_ctx = (
             f"Player: {player} (Valoria Reputation: {rep} - {self.memory.reputation_rank(rep)})\n"
+            f"{low_rep_block}"
             f"{extra}"
             f"{mem_block}\n"
             f"Recent Valoria events: {[e['summary'] for e in events]}\n"
@@ -4789,12 +4905,16 @@ class WorldDirector:
                 trade_note = ""
         elif tool_name == "offer_quest":
             ok, note = await self._offer_dynamic_quest(player, npc_id, cfg["display_name"])
-            if not ok:
+            if ok:
+                self._reset_low_rep_nag(npc_id, player)
+            else:
                 decision.speech = f"You already have a task on hand, {player}."
             trade_note = note or ""
         elif tool_name == "complete_quest":
             ok, note = await self._try_complete_quest(player, npc_id, cfg["display_name"])
-            if not ok:
+            if ok:
+                self._reset_low_rep_nag(npc_id, player)
+            else:
                 decision.speech = f"Not quite ready to turn that in yet, {player}."
             trade_note = note or ""
         elif tool_name == "unlock_vip_discount" and cfg.get("vip_trades") and not is_traitor:
@@ -4857,6 +4977,19 @@ class WorldDirector:
         clean_trade_note = self._humanize_system_note(trade_note)
         if clean_trade_note:
             await self.rcon.system_notice(player, clean_trade_note, "gold")
+        # Physical low-reputation attitude emote (never attacks player for low rep!)
+        if low_rep_tier != "normal" and role_mc:
+            if low_rep_tier == "hated" or nag_count >= 4:
+                lr_emote = "threat"
+            elif low_rep_tier == "scorned":
+                lr_emote = "offended"
+            else:
+                lr_emote = "stepback"
+            try:
+                await self.rcon.command(f"humanai emote {role_mc} {lr_emote} {sanitize_player(player)}")
+            except Exception:  # noqa: BLE001
+                pass
+
         # Pure chat for Guild traitors updates individual NPC trust, NEVER Guild reputation!
         await self._post_chat_memory_update(
             npc_id,
@@ -4871,7 +5004,7 @@ class WorldDirector:
             trust_delta=decision.reputation_delta,
             force_consolidate=(tool_name in {"unlock_vip_discount", "hire_companion", "complete_quest"}),
             apply_rep=(not is_traitor),
-            emote_host=role_mc,
+            emote_host=(None if low_rep_tier != "normal" else role_mc),
         )
 
         # Sworn Bond (Trust >= 50) automatically unlocks VIP stock after trust updates (blocked for traitors!)
