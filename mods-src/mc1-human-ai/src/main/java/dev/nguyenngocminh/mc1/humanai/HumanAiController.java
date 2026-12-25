@@ -250,8 +250,8 @@ public final class HumanAiController {
                 long cdVoid = HpBlinkPolicy.combatCooldownTicks(HpBlinkPolicy.TeleportMove.VOID_SAVE, HpBlinkPolicy.getConfiguredPvpCooldownPercent());
                 HumanAiManager.LOGGER.info(String.format(
                         java.util.Locale.ROOT,
-                        "[MC1-HUMAN-AI] TELEPORT %s move=VOID_SAVE combat=true cd_ticks=%d dist=%.1f",
-                        state.botName, cdVoid, dVoid
+                        "[MC1-HUMAN-AI] TELEPORT %s move=VOID_SAVE combat=true cd_ticks=%d dist=%.1f tick=%d",
+                        state.botName, cdVoid, dVoid, serverTick
                 ));
                 return;
             }
@@ -1046,8 +1046,8 @@ public final class HumanAiController {
                     long cdAir = HpBlinkPolicy.combatCooldownTicks(HpBlinkPolicy.TeleportMove.EMERGENCY_BLINK, HpBlinkPolicy.getConfiguredPvpCooldownPercent());
                     HumanAiManager.LOGGER.info(String.format(
                             java.util.Locale.ROOT,
-                            "[MC1-HUMAN-AI] TELEPORT %s move=AIR_EMERGENCY_BLINK combat=true cd_ticks=%d dist=%.1f",
-                            state.botName, cdAir, dAir
+                            "[MC1-HUMAN-AI] TELEPORT %s move=AIR_EMERGENCY_BLINK combat=true cd_ticks=%d dist=%.1f tick=%d",
+                            state.botName, cdAir, dAir, serverTick
                     ));
                 }
                 NpcWaterHelper.setSwimUp(bot, pack, state.waterTracker, true);
@@ -1668,8 +1668,8 @@ public final class HumanAiController {
         long cdPearl = HpBlinkPolicy.combatCooldownTicks(HpBlinkPolicy.TeleportMove.ENDER_PEARL, HpBlinkPolicy.getConfiguredPvpCooldownPercent());
         HumanAiManager.LOGGER.info(String.format(
                 java.util.Locale.ROOT,
-                "[MC1-HUMAN-AI] TELEPORT %s move=ENDER_PEARL combat=true cd_ticks=%d dist=%.1f",
-                state.botName, cdPearl, dist
+                "[MC1-HUMAN-AI] TELEPORT %s move=ENDER_PEARL combat=true cd_ticks=%d dist=%.1f tick=%d",
+                state.botName, cdPearl, dist, serverTick
         ));
         selectPrimarySlot(bot, state.style.prefersBow);
         return true;
@@ -1730,8 +1730,8 @@ public final class HumanAiController {
                 long cdChorus = HpBlinkPolicy.combatCooldownTicks(HpBlinkPolicy.TeleportMove.CHORUS_DODGE, HpBlinkPolicy.getConfiguredPvpCooldownPercent());
                 HumanAiManager.LOGGER.info(String.format(
                         java.util.Locale.ROOT,
-                        "[MC1-HUMAN-AI] TELEPORT %s move=CHORUS_DODGE combat=true cd_ticks=%d dist=%.1f",
-                        state.botName, cdChorus, dist
+                        "[MC1-HUMAN-AI] TELEPORT %s move=CHORUS_DODGE combat=true cd_ticks=%d dist=%.1f tick=%d",
+                        state.botName, cdChorus, dist, serverTick
                 ));
             }
             state.isEatingGapple = false;

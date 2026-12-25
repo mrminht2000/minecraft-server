@@ -622,10 +622,11 @@ public final class HumanPathfinder {
         long cdTicks = inCombat
                 ? HpBlinkPolicy.combatCooldownTicks(plan.move(), HpBlinkPolicy.getConfiguredPvpCooldownPercent())
                 : HpBlinkPolicy.navCooldownTicks(HpBlinkPolicy.getConfiguredNavCooldownSeconds());
+        long tpTick = (manager != null) ? manager.getServerTick() : 0L;
         HumanAiManager.LOGGER.info(String.format(
                 Locale.ROOT,
-                "[MC1-HUMAN-AI] TELEPORT %s move=%s combat=%s cd_ticks=%d dist=%.1f",
-                bot.getScoreboardName(), plan.move().name(), inCombat, cdTicks, dist
+                "[MC1-HUMAN-AI] TELEPORT %s move=%s combat=%s cd_ticks=%d dist=%.1f tick=%d",
+                bot.getScoreboardName(), plan.move().name(), inCombat, cdTicks, dist, tpTick
         ));
         return plan.move();
     }

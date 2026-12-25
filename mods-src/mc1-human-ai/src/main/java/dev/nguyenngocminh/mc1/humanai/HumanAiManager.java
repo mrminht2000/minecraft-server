@@ -2110,10 +2110,11 @@ public final class HumanAiManager {
                     }
                     LOGGER.info(String.format(
                             Locale.ROOT,
-                            "[MC1-HUMAN-AI] TELEPORT %s move=AIR_EMERGENCY_BLINK combat=false cd_ticks=%d dist=%.1f",
+                            "[MC1-HUMAN-AI] TELEPORT %s move=AIR_EMERGENCY_BLINK combat=false cd_ticks=%d dist=%.1f tick=%d",
                             bot.getScoreboardName(),
                             HpBlinkPolicy.navCooldownTicks(HpBlinkPolicy.getConfiguredNavCooldownSeconds()),
-                            d
+                            d,
+                            serverTick
                     ));
                 }
             } else if (dec.action() == HpSwimPolicy.AirAction.DIG_FOR_AIR && airEsc.digBlock() != null) {
@@ -2701,8 +2702,8 @@ public final class HumanAiManager {
             dying.setHealth(Math.max(6.0f, dying.getMaxHealth() * 0.5f));
             dying.setAirSupply(dying.getMaxAirSupply());
             recordTeleport(key, HpBlinkPolicy.TeleportMove.EMERGENCY_BLINK);
-            LOGGER.info("[MC1-HUMAN-AI] TELEPORT {} move=DROWN_GUARD_RESCUE combat=false cd_ticks={} dist=0.0",
-                    dying.getScoreboardName(), HpBlinkPolicy.navCooldownTicks(HpBlinkPolicy.getConfiguredNavCooldownSeconds()));
+            LOGGER.info("[MC1-HUMAN-AI] TELEPORT {} move=DROWN_GUARD_RESCUE combat=false cd_ticks={} dist=0.0 tick={}",
+                    dying.getScoreboardName(), HpBlinkPolicy.navCooldownTicks(HpBlinkPolicy.getConfiguredNavCooldownSeconds()), serverTick);
             return false;
         }
 

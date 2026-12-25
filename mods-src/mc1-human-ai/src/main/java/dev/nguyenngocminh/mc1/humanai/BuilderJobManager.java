@@ -1528,12 +1528,14 @@ public final class BuilderJobManager {
                 if (managerRef != null) {
                     managerRef.recordTeleport(job.botName, HpBlinkPolicy.TeleportMove.EMERGENCY_BLINK);
                 }
+                long tpTick = (managerRef != null) ? managerRef.getServerTick() : 0L;
                 HumanAiManager.LOGGER.info(String.format(
                         Locale.ROOT,
-                        "[MC1-HUMAN-AI] TELEPORT %s move=BUILDER_NAV_BLINK combat=false cd_ticks=%d dist=%.1f",
+                        "[MC1-HUMAN-AI] TELEPORT %s move=BUILDER_NAV_BLINK combat=false cd_ticks=%d dist=%.1f tick=%d",
                         bot.getScoreboardName(),
                         HpBlinkPolicy.navCooldownTicks(HpBlinkPolicy.getConfiguredNavCooldownSeconds()),
-                        dBlink
+                        dBlink,
+                        tpTick
                 ));
             } else if (HumanPathfinder.isPassableCell(level, goal.above()) && HumanPathfinder.isPassableCell(level, goal.above(2))) {
                 bot.setPos(goal.getX() + 0.5, goal.getY() + 1.05, goal.getZ() + 0.5);
