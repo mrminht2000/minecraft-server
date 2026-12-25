@@ -659,6 +659,9 @@ class WorldDirector:
                 + len(self.active_builders)
             ),
             "mspt": self._latest_mspt,
+            "bark_llm": self.combat_barks.metrics_llm_used,
+            "bark_static": self.combat_barks.metrics_static_used,
+            "bark_llm_dropped": self.combat_barks.metrics_llm_dropped,
         }
         log.info("METRICS %s", json.dumps(payload, separators=(",", ":")))
         return payload
@@ -1083,6 +1086,7 @@ class WorldDirector:
         await self.rcon.command(f"humanai mount {mc_name} {m_tag}")
 
     async def _despawn_roaming(self, active: ActiveRoamingNpc) -> None:
+        self.combat_barks.clear_fight(active.npc_id, squad_id=active.squad_id)
         self._active_skirmish_pairs = {
             p for p in self._active_skirmish_pairs if active.npc_id not in p
         }
@@ -1430,6 +1434,7 @@ class WorldDirector:
             target_p = ev.player.strip()
             active = self._find_active_roaming_by_bot(bot_name)
             if active:
+                self.combat_barks.clear_fight(active.npc_id, target_p, active.squad_id)
                 cfg = self.roaming_cfgs[active.npc_id]
                 self.active_roaming.pop(active.npc_id, None)
                 self._mark_roaming_spawn_clock(target_p, time.time(), set_global=True)
@@ -1454,6 +1459,7 @@ class WorldDirector:
             target_p = ev.player.strip()
             active = self._find_active_roaming_by_bot(bot_name)
             if active:
+                self.combat_barks.clear_fight(active.npc_id, target_p, active.squad_id)
                 cfg = self.roaming_cfgs[active.npc_id]
                 self.active_roaming.pop(active.npc_id, None)
                 self._mark_roaming_spawn_clock(target_p, time.time(), set_global=True)
@@ -1479,6 +1485,7 @@ class WorldDirector:
             loot_mode = raw_parts[1] if len(raw_parts) > 1 else "FULL"
             active = self._find_active_roaming_by_bot(bot_name)
             if active:
+                self.combat_barks.clear_fight(active.npc_id, ev.player or "", active.squad_id)
                 if len(raw_parts) >= 6:
                     try:
                         active.x = float(raw_parts[2])
@@ -1574,6 +1581,7 @@ class WorldDirector:
                 await self._persist_spawn_clocks(now_ts)
                 active = self._find_active_roaming_by_bot(bot_name)
                 if active and cfg:
+                    self.combat_barks.clear_fight(active.npc_id, victim, active.squad_id)
                     await self.rcon.npc_say(
                         victim,
                         active.display_name,
@@ -1610,6 +1618,7 @@ class WorldDirector:
                     victim,
                 )
                 active = self._find_active_roaming_by_bot(bot_name)
+                self.combat_barks.clear_fight(npc_id, victim, active.squad_id if active else "")
                 origin = active.mc_name if active else victim
                 await self.rcon.npc_say(
                     victim,

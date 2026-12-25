@@ -56,6 +56,9 @@ class TestE1Metrics(unittest.IsolatedAsyncioTestCase):
                 "players",
                 "npcs",
                 "mspt",
+                "bark_llm",
+                "bark_static",
+                "bark_llm_dropped",
             }
             self.assertEqual(set(payload.keys()), expected_keys)
             self.assertEqual(payload["reply_ms_p50"], 50.0)
@@ -68,6 +71,9 @@ class TestE1Metrics(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(payload["players"], 2)
             self.assertEqual(payload["npcs"], 1)
             self.assertEqual(payload["mspt"], 18.45)
+            self.assertEqual(payload["bark_llm"], 0)
+            self.assertEqual(payload["bark_static"], 0)
+            self.assertEqual(payload["bark_llm_dropped"], 0)
 
             metric_lines = [ln for ln in logs.output if "METRICS " in ln]
             self.assertEqual(len(metric_lines), 1)

@@ -21,6 +21,7 @@ Hệ thống chia tách 2 tuyến (Combo) độc lập để hội thoại real-
 2. **Multi-Key Round-Robin**: Mọi biến `*_API_KEY` hỗ trợ nhiều key cách nhau bằng dấu phẩy (`key1,key2,key3`), xoay vòng tự động và đặt cooldown theo header `Retry-After` khi gặp `HTTP 429`.
 3. **Independent Circuit Breaker**: Mỗi provider có bộ đếm lỗi độc lập; khi lỗi liên tiếp vượt ngưỡng → mở mạch (bỏ qua tạm thời trong `open_sec`) và tự thử hồi phục half-open sau khi hết cooldown.
 4. **Hỗ trợ song song 2 chuẩn API**: OpenAI-compatible (`/v1/chat/completions`) và Anthropic native (`/v1/messages`).
+5. **Soạn sẵn Lời thoại Giao tranh Cô lập (`draft_combat_barks`, HT.4)**: Khi nhận `COMBAT_SNAPSHOT` (lúc bắt đầu trận và mỗi `60s`), `ai-director` gọi riêng tuyến chat để soạn sẵn tối đa `16` câu (tối đa `4` lần/trận, cách nhau `>=90s`, dùng chung theo squad). Toàn server chỉ chạy `1` lần soạn cùng lúc, tự hủy nhường model ngay khi có chat người chơi thật, timeout `8s`, `max_tokens=400`, **không retry và không ghi vào circuit breaker** (chỉ giữ cooldown key khi HTTP `429`). Dữ liệu đầu vào **chỉ** lấy telemetry server (`CombatTelemetry`, `player_dossiers`, `npc_tactics.lesson_note`, điểm yếu Nemesis) — **cấm** đưa nguyên văn chat hoặc ký ức rút từ chat. Từng câu qua bộ lọc `validate_bark_batch` (`<=80` ký tự, 1 dòng, không chữ số/chỉ số/`%`/tên người chơi khác/từ cấm trong `messages.yaml`); dùng 1 lần rồi bỏ, hết trận xóa sạch. `METRICS` ghi thêm `bark_llm`, `bark_static`, `bark_llm_dropped`.
 
 ---
 

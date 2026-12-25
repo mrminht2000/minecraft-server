@@ -372,6 +372,10 @@ class LLMBrain:
         ]
         # Track active local GPU chat requests so concurrent players overflow immediately to 9router_chat!
         self._local_chat_inflight: int = 0
+        self._active_chat_requests: int = 0
+        self._bark_inflight: bool = False
+        self._active_bark_task: asyncio.Task[Any] | None = None
+        self.bark_timeout_sec: float = 8.0
         self._chat_sem = asyncio.Semaphore(max(1, int(settings.llm_chat_concurrency)))
         self.metrics_llm_ms: deque[float] = deque(maxlen=500)
         self.metrics_fallback_outcomes: deque[int] = deque(maxlen=500)
@@ -529,6 +533,10 @@ class LLMBrain:
         t_start = time.monotonic()
         llm_call_ms: float | None = None
 
+        self._active_chat_requests += 1
+        if self._active_bark_task is not None and not self._active_bark_task.done():
+            self._active_bark_task.cancel()
+
         async def _guarded_chat() -> tuple[str | None, str]:
             nonlocal llm_call_ms
             async with self._chat_sem:
@@ -553,6 +561,8 @@ class LLMBrain:
         except asyncio.TimeoutError:
             log.warning("Chat LLM exceeded 4.2s real-time latency budget -> using instant scripted fallback.")
             raw, provider = None, "timeout_fallback"
+        finally:
+            self._active_chat_requests = max(0, self._active_chat_requests - 1)
         if raw is not None:
             if llm_call_ms is not None:
                 self.metrics_llm_ms.append(max(0.0, llm_call_ms))
@@ -572,6 +582,83 @@ class LLMBrain:
             memory_note="",
             provider="fallback",
         )
+
+    async def draft_combat_barks(
+        self,
+        system_prompt: str,
+        user_context: str,
+        *,
+        max_tokens: int = 400,
+        temperature: float = 0.72,
+    ) -> tuple[dict[str, Any] | None, str]:
+        """Isolated single-slot pre-draft call for HT.4 combat barks.
+
+        - Max 1 concurrent bark draft server-wide; yields immediately if real chat is active.
+        - Single attempt, 8s timeout, no retries, NEVER calls `_route_combo` or `record_failure`.
+        - Preserves per-key HTTP 429 cooldown rotation.
+        """
+        if self._active_chat_requests > 0:
+            return None, "skipped_chat_busy"
+        if self._bark_inflight:
+            return None, "skipped_bark_inflight"
+        now = time.time()
+        slot = next((s for s in self.chat_combo if s.is_available(now)), None)
+        if slot is None:
+            return None, "offline"
+        acc = slot._pick_account(now)
+        if acc is None:
+            return None, "cooldown"
+
+        self._bark_inflight = True
+        inner_task: asyncio.Task[str] | None = None
+        try:
+            if slot.api_style == "anthropic":
+                coro = slot._call_anthropic(
+                    acc, system_prompt, [], user_context, max_tokens=max_tokens, temperature=temperature
+                )
+            else:
+                coro = slot._call_openai(
+                    acc,
+                    system_prompt,
+                    [],
+                    user_context,
+                    max_tokens=max_tokens,
+                    temperature=temperature,
+                    json_schema=None,
+                )
+            inner_task = asyncio.create_task(coro)
+            self._active_bark_task = inner_task
+            raw = await asyncio.wait_for(inner_task, timeout=self.bark_timeout_sec)
+            parsed = self._extract_json_object(raw)
+            if parsed is None:
+                log.debug("Combat bark draft [%s] returned non-JSON; ignored without tripping circuit.", slot.name)
+                return None, "bad_json"
+            return parsed, slot.name
+        except asyncio.CancelledError:
+            if inner_task is not None and not inner_task.done():
+                inner_task.cancel()
+            return None, "cancelled"
+        except asyncio.TimeoutError:
+            if inner_task is not None and not inner_task.done():
+                inner_task.cancel()
+            log.debug("Combat bark draft [%s] timed out after %.1fs (circuit untouched).", slot.name, self.bark_timeout_sec)
+            return None, "timeout"
+        except Exception as exc:  # noqa: BLE001
+            err_text = str(exc)
+            if "429" in err_text or "rate limit" in err_text.lower() or "quota" in err_text.lower():
+                retry_sec = 30.0
+                m_ra = re.search(r"retry[- ]after[:= ]+(\d+)", err_text, re.IGNORECASE)
+                if m_ra:
+                    retry_sec = max(10.0, min(300.0, float(m_ra.group(1))))
+                acc.cooldown_until = time.time() + retry_sec
+                log.warning("Combat bark draft [%s] hit 429 -> key cooldown %.0fs (circuit untouched).", slot.name, retry_sec)
+                return None, "rate_limit"
+            log.debug("Combat bark draft [%s] failed (%s); circuit untouched.", slot.name, err_text[:100])
+            return None, "error"
+        finally:
+            if self._active_bark_task is inner_task:
+                self._active_bark_task = None
+            self._bark_inflight = False
 
     async def reason_json(
         self,

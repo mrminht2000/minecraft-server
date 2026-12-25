@@ -83,6 +83,8 @@ def validate_bark_batch(
     """Strictly validate LLM-drafted combat barks (HT.4 / HT-15)."""
     if not isinstance(raw_batch, dict):
         return {}
+    if isinstance(raw_batch.get("lines"), dict):
+        raw_batch = raw_batch["lines"]
     other_names = {
         p.lower() for p in online_players
         if p and p.lower() != target_player.lower() and len(p) >= 2
