@@ -25,6 +25,12 @@ _INTENT_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("mark_drop_chest", ("drop chest", "shared chest", "inbox chest", "ruong chung", "do chung")),
     ("propose_layout", ("propose", "suggest layout", "storage layout", "de xuat", "chia kho", "sap xep lai kho")),
     ("label_chest", ("this chest", "ruong nay de", "ruong nay chua", "de o ruong nay", "in this chest")),
+    ("set_pen_cap", ("gioi han chuong", "pen cap", "cap the pen", "cap pen", "max animals", "toi da chuong")),
+    ("bonemeal_off", ("don t use bone meal", "do not use bone meal", "no bone meal", "stop bone meal", "disable bone meal", "without bone meal", "bonemeal off", "dung dung bone meal", "khong dung bone meal", "ngung dung bone meal", "tat bone meal", "bo bone meal", "khong bon phan", "dung bon phan")),
+    ("bonemeal_on", ("use bone meal", "enable bone meal", "bonemeal on", "dung bone meal", "bon phan")),
+    ("feeding_off", ("stop feeding", "disable feeding", "don t feed", "do not feed", "no feeding", "ngung cho thu an", "dung cho thu an", "khong cho thu an", "tat cho thu an", "ngung cho an")),
+    ("feeding_on", ("feed the animals", "feed animals", "start feeding", "enable feeding", "cho thu an", "cho an thu", "nuoi thu")),
+    ("add_field", ("add this field", "add field", "them ruong", "mo them ruong")),
     ("stop", ("quit", "dismiss", "stop working", "leave", "fire you", "nghi viec", "thoi viec", "cho nghi", "tra do")),
     ("pause", ("pause", "hold on", "wait here", "tam dung", "dung lai", "nghi mot chut")),
     ("resume", ("resume", "continue", "keep going", "lam tiep", "tiep tuc")),
@@ -37,7 +43,7 @@ _INTENT_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("confirm_yes", ("dong y", "chap nhan", "confirm", "agree", "chot", "yes", "ok", "co")),
 )
 
-_CONFIRM_REQUIRED_INTENTS: frozenset[str] = frozenset({"expand_zone", "change_task", "stop", "propose_layout"})
+_CONFIRM_REQUIRED_INTENTS: frozenset[str] = frozenset({"expand_zone", "change_task", "stop", "propose_layout", "feeding_on"})
 
 
 def _clean(text: str) -> str:
@@ -47,9 +53,19 @@ def _clean(text: str) -> str:
 
 
 def detect_worker_chat_intent(message: str) -> str:
+    raw_low = (message or "").lower()
     plain = _clean(message)
     if not plain:
         return "chat"
+    # Preserve Vietnamese diacritic negation (`đừng` vs `dùng` both fold to `dung` in ASCII)
+    if ("bone meal" in plain or "bonemeal" in plain or "bón phân" in raw_low) and any(
+        neg in raw_low for neg in ("đừng", "không", "ngừng", "tắt", "thôi", "bỏ")
+    ):
+        return "bonemeal_off"
+    if ("cho thú ăn" in raw_low or "cho ăn thú" in raw_low or "nuôi thú" in raw_low) and any(
+        neg in raw_low for neg in ("đừng", "không", "ngừng", "tắt", "thôi", "bỏ")
+    ):
+        return "feeding_off"
     for intent, phrases in _INTENT_RULES:
         for ph in phrases:
             if re.search(rf"(?<![a-z0-9]){re.escape(ph)}(?![a-z0-9])", plain):

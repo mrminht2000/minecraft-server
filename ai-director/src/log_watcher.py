@@ -104,6 +104,9 @@ def parse_line_event(line: str) -> LogEvent | None:
         m_wlp = re.match(r"^WORKER_LOW_PAY\s+([A-Za-z0-9_]+)\s+([A-Za-z0-9_]+)\s+remaining=(-?\d+)$", payload)
         if m_wlp:
             return LogEvent("worker_low_pay", m_wlp.group(2), f"{m_wlp.group(1)}|{m_wlp.group(3)}")
+        m_wpf = re.match(r"^WORKER_PRODUCE_FULL\s+([A-Za-z0-9_]+)\s+([A-Za-z0-9_]+)$", payload)
+        if m_wpf:
+            return LogEvent("worker_produce_full", m_wpf.group(2), m_wpf.group(1))
         m_wil = re.match(r"^WORKER_IDLE_LOGOUT\s+([A-Za-z0-9_]+)\s+([A-Za-z0-9_]+)\s+([A-Za-z0-9_]+)$", payload)
         if m_wil:
             return LogEvent("worker_idle_logout", m_wil.group(2), f"{m_wil.group(1)}|{m_wil.group(3)}")

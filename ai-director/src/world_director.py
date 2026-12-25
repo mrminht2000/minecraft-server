@@ -1551,6 +1551,19 @@ class WorldDirector:
                 await self.rcon.system_notice(ev.player, msg, "gold")
             return
 
+        if ev.kind == "worker_produce_full":
+            worker_id = ev.text.strip()
+            if ev.player in self.online_players:
+                ch = self.worker_catalog.characters.get(worker_id.lower())
+                wname = str(ch.get("mc_name", worker_id.capitalize())) if ch else worker_id.capitalize()
+                msg = (
+                    f"{wname}: rương nông sản đã đầy, tạm dừng thu hoạch để khỏi rơi đồ!"
+                    if self.settings.message_lang == "vi"
+                    else f"{wname}: produce chest is full — pausing harvest so nothing drops!"
+                )
+                await self.rcon.system_notice(ev.player, msg, "yellow")
+            return
+
         if ev.kind == "worker_idle_logout":
             parts = ev.text.split("|", 1)
             worker_id = parts[0].strip().lower()
@@ -2282,6 +2295,11 @@ class WorldDirector:
         # Direct `@mira` / `@isolde` mention (H1 storage sorter, gated by AI_WORKER_MIRA)
         if lower.startswith("@mira") or "@mira" in lower or lower.startswith("@isolde") or "@isolde" in lower:
             await self._handle_mira_chat(player, message)
+            return
+
+        # Direct `@tomas` / `@alder` mention (H2 farmhand & herd tender, gated by AI_WORKER_TOMAS)
+        if lower.startswith("@tomas") or "@tomas" in lower or lower.startswith("@alder") or "@alder" in lower:
+            await self._handle_tomas_chat(player, message)
             return
 
         # --- Minimal admin/setup helpers (regular players never need `!` prefixes!) ---
@@ -5317,6 +5335,13 @@ class WorldDirector:
                 f"\n- You may also offer hiring Mira the Royal Quartermaster ({mira_rate} stacks/Emerald) "
                 "using tool {\"tool\":\"hire_mira\",\"args\":{}} when the player asks for storage sorting help.\n"
             )
+        if npc_id == "freya" and self.settings.worker_tomas and not is_traitor:
+            crop_rate = self.worker_catalog.get_price("tomas", "crops_per_emerald", 128)
+            animal_rate = self.worker_catalog.get_price("tomas", "animals_per_emerald", 16)
+            wares_rule += (
+                f"\n- You may also offer hiring Tomas the Harvestwarden ({crop_rate} crops/Emerald, {animal_rate} animals/Emerald) "
+                "using tool {\"tool\":\"hire_tomas\",\"args\":{}} when the player asks for farming or herd-tending help.\n"
+            )
         override_rule = self._build_low_rep_tool_override(npc_id) if is_traitor else ""
         try:
             decision = await self.brain.decide(
@@ -5435,6 +5460,12 @@ class WorldDirector:
                 trade_note = ""
         elif tool_name == "hire_mira" and npc_id == "barnaby" and self.settings.worker_mira and not is_traitor:
             ok, note = await self._hire_mira(player, via_barnaby=True)
+            trade_note = f" ({note})" if note else ""
+            if not ok:
+                decision.speech = f"Hold on, {player} — {note}"
+                trade_note = ""
+        elif tool_name == "hire_tomas" and npc_id == "freya" and self.settings.worker_tomas and not is_traitor:
+            ok, note = await self._hire_tomas(player, via_freya=True)
             trade_note = f" ({note})" if note else ""
             if not ok:
                 decision.speech = f"Hold on, {player} — {note}"
@@ -5965,7 +5996,10 @@ class WorldDirector:
         mira_cats_cmd = (
             f"humanai mira synccats {json.dumps(self._mira_custom_cats, separators=(',', ':'), sort_keys=True)}"
         )
-        for cmd in (cfg_cmd, price_cmd, mira_cats_cmd):
+        cmds: list[str] = [cfg_cmd, price_cmd, mira_cats_cmd]
+        if not self.settings.worker_tomas:
+            cmds.append("humanai tomas releaseall")
+        for cmd in cmds:
             try:
                 resp = await self.rcon.command(cmd)
                 if "Unknown or incomplete command" in resp or "Incorrect argument" in resp:
@@ -6265,6 +6299,248 @@ class WorldDirector:
             return
         st_raw = await self.rcon.command(f"humanai mira status {cid}")
         await self.rcon.system_notice(p, st_raw, "light_purple")
+
+    def _format_tomas_extra_quote(self, lang: str = "en") -> str:
+        base_crops = self.worker_catalog.get_price("tomas", "crops_per_emerald", 128)
+        base_animals = self.worker_catalog.get_price("tomas", "animals_per_emerald", 16)
+        mult = 1.0 + max(0, self.settings.worker_extra_price_percent) / 100.0
+        eff_crops = max(1, int(base_crops // mult))
+        eff_animals = max(1, int(base_animals // mult))
+        if lang == "vi":
+            return (
+                f"Tomas đang bận — bạn có thể chờ xoay vòng ({base_crops} cây / {base_animals} thú mỗi E) "
+                f"hoặc thuê Alder ngay ({eff_crops} cây / {eff_animals} thú mỗi E)."
+            )
+        return (
+            f"Tomas is busy — wait in rotation ({base_crops} crops / {base_animals} animals per E) "
+            f"or hire Alder now ({eff_crops} crops / {eff_animals} animals per E)."
+        )
+
+    async def _hire_tomas(
+        self,
+        player: str,
+        *,
+        via_freya: bool,
+        want_extra: bool = False,
+    ) -> tuple[bool, str]:
+        p = sanitize_player(player)
+        p_key = p.lower()
+        is_vi = self.settings.message_lang == "vi"
+        if not self.settings.worker_tomas:
+            return False, "Tomas hiện đang tắt." if is_vi else "Tomas is currently disabled."
+        rep = await self.memory.get_reputation(p, "valoria_guild")
+        if is_guild_traitor(rep):
+            return (
+                False,
+                "Danh vọng Hội quá thấp để thuê thợ." if is_vi else "Guild standing is too low to hire workers.",
+            )
+        unlocked = bool(await self.memory.get_kv(f"worker_unlocked:tomas:{p_key}"))
+        if not via_freya and not unlocked:
+            return (
+                False,
+                "Hãy gặp Freya để thuê Tomas lần đầu trước nhé."
+                if is_vi else "Speak with Freya to unlock Tomas for your first contract.",
+            )
+        async with self._worker_lock:
+            sel_raw = await self.rcon.command(f"humanai builder sel {p}")
+            m_sel = re.search(
+                r"dim=([a-z0-9_.:-]+)\s+pos1=(-?\d+),(-?\d+),(-?\d+)\s+pos2=(-?\d+),(-?\d+),(-?\d+)",
+                sel_raw,
+            )
+            if not m_sel:
+                return (
+                    False,
+                    "Hãy chọn vùng ruộng (tối đa 128×64×128) bằng Surveyor's Wand trước."
+                    if is_vi else "Select your farm field (max 128x64x128) with the Surveyor's Wand first.",
+                )
+            dim = m_sel.group(1)
+            if dim != "minecraft:overworld":
+                return (
+                    False,
+                    "Tomas chỉ làm việc trong Overworld." if is_vi else "Tomas only works in the Overworld.",
+                )
+            x1, y1, z1 = int(m_sel.group(2)), int(m_sel.group(3)), int(m_sel.group(4))
+            x2, y2, z2 = int(m_sel.group(5)), int(m_sel.group(6)), int(m_sel.group(7))
+            if (abs(x2 - x1) + 1) > 128 or (abs(y2 - y1) + 1) > 64 or (abs(z2 - z1) + 1) > 128:
+                return (
+                    False,
+                    "Vùng ruộng vượt quá giới hạn 128×64×128."
+                    if is_vi else "Farm field exceeds the 128x64x128 limit.",
+                )
+            wid = "alder" if (want_extra and self.settings.worker_mode == "multiple") else "tomas"
+            ch = self.worker_catalog.characters.get(wid) or {"mc_name": wid.capitalize(), "skin_source": "Herbalist"}
+            mc_name = str(ch["mc_name"])
+            skin_src = str(ch.get("skin_source", ""))
+            create_res = await self.rcon.command(f"humanai worker create tomas {mc_name} {p}")
+            if create_res.startswith("ERR"):
+                return False, create_res
+            cid = f"tomas-{p_key}"
+            z_res = await self.rcon.command(
+                f'humanai worker setzone {cid} "minecraft:overworld" {x1} {y1} {z1} {x2} {y2} {z2}'
+            )
+            if z_res.startswith("ERR"):
+                await self.rcon.command(f"humanai worker stop {cid}")
+                return False, z_res
+            f_res = await self.rcon.command(f"humanai tomas addfield {cid} {x1} {y1} {z1} {x2} {y2} {z2}")
+            if f_res.startswith("ERR"):
+                await self.rcon.command(f"humanai worker stop {cid}")
+                return False, f_res
+            px, py, pz = min(x1, x2), min(y1, y2), min(z1, z2)
+            await self.rcon.command(f"humanai worker placekit {cid} {px} {py} {pz}")
+            await self.rcon.command(f"humanai tomas placechests {cid} {px + 1} {py} {pz}")
+            await self.rcon.command(f"humanai tomas start {cid}")
+            await self._preseed_skinrestorer_file(mc_name, skin_src, npc_id=wid)
+            await self.rcon.command(
+                f"player {mc_name} spawn at {px + 1.5:.1f} {py:.1f} {pz + 1.5:.1f} facing 0 0 in minecraft:overworld in survival"
+            )
+            await self.rcon.command(f"humanai worker register {mc_name}")
+            await self._apply_fake_player_skin(mc_name, skin_src, npc_id=wid)
+            self._active_workers[wid] = {
+                "mc_name": mc_name,
+                "owner": p,
+                "worker_type": "tomas",
+                "contract_id": cid,
+                "spawned_at": time.time(),
+            }
+            if via_freya:
+                await self.memory.set_kv(f"worker_unlocked:tomas:{p_key}", True)
+            crops_rate = self.worker_catalog.get_price("tomas", "crops_per_emerald", 128)
+            animals_rate = self.worker_catalog.get_price("tomas", "animals_per_emerald", 16)
+            msg = (
+                f"{mc_name} đã nhận hợp đồng ({crops_rate} cây / {animals_rate} thú mỗi Emerald) — bỏ Emerald vào rương lương cạnh rương nông sản!"
+                if is_vi
+                else f"{mc_name} hired ({crops_rate} crops / {animals_rate} animals per Emerald) — drop Emeralds in the pay chest beside your produce chest!"
+            )
+            return True, msg
+
+    async def _handle_tomas_chat(self, player: str, message: str) -> None:
+        p = sanitize_player(player)
+        p_key = p.lower()
+        is_vi = _is_vietnamese(message) or self.settings.message_lang == "vi"
+        lang = "vi" if is_vi else "en"
+        if not self.settings.worker_tomas:
+            await self.rcon.system_notice(
+                p,
+                "Tomas hiện đang tắt trên máy chủ." if is_vi else "Tomas is currently disabled on this server.",
+                "yellow",
+            )
+            return
+        active_info = next(
+            (v for v in self._active_workers.values() if v.get("worker_type") == "tomas" and str(v.get("owner", "")).lower() == p_key),
+            None,
+        )
+        cid = str(active_info.get("contract_id", f"tomas-{p_key}")) if active_info else f"tomas-{p_key}"
+        mc_name = str(active_info.get("mc_name", "Tomas")) if active_info else "Tomas"
+        intent = detect_worker_chat_intent(message)
+        now = time.time()
+
+        pending = self._pending_worker_confirms.get(p_key)
+        if pending and now <= float(pending.get("expires_at", 0.0)):
+            if intent == "confirm_yes":
+                if pending.get("kind") == "tomas_feeding_on":
+                    self._pending_worker_confirms.pop(p_key, None)
+                    res = await self.rcon.command(f"humanai tomas feeding {pending['contract_id']} true")
+                    line = (
+                        f"Đã bật cho thú ăn tự động ({res})."
+                        if is_vi else f"Enabled automatic animal feeding ({res})."
+                    )
+                    await self.rcon.system_notice(p, line, "green")
+                    return
+            elif intent == "confirm_no" and pending.get("kind") == "tomas_feeding_on":
+                self._pending_worker_confirms.pop(p_key, None)
+                await self.rcon.system_notice(
+                    p,
+                    "Đã hủy, chưa bật cho thú ăn." if is_vi else "Cancelled; animal feeding remains off.",
+                    "yellow",
+                )
+                return
+
+        if not active_info and intent not in {"ask_price"}:
+            ok, note = await self._hire_tomas(p, via_freya=False)
+            await self.rcon.system_notice(p, note, "green" if ok else "yellow")
+            return
+
+        if intent == "ask_price":
+            quote = self.worker_catalog.format_quote("tomas", lang)
+            if self.settings.worker_mode == "multiple":
+                quote = f"{quote} {self._format_tomas_extra_quote(lang)}"
+            await self.rcon.system_notice(p, quote, "green")
+            return
+        if intent == "bonemeal_off":
+            res = await self.rcon.command(f"humanai tomas bonemeal {cid} false")
+            msg = "Đã tắt dùng bone meal." if (is_vi and not res.startswith("ERR")) else ("Disabled bone meal." if not res.startswith("ERR") else res)
+            await self.rcon.system_notice(p, f"{mc_name}: {msg}", "green" if not res.startswith("ERR") else "red")
+            return
+        if intent == "bonemeal_on":
+            res = await self.rcon.command(f"humanai tomas bonemeal {cid} true")
+            msg = "Đã bật dùng bone meal từ rương vật tư." if (is_vi and not res.startswith("ERR")) else ("Enabled bone meal from supply chest." if not res.startswith("ERR") else res)
+            await self.rcon.system_notice(p, f"{mc_name}: {msg}", "green" if not res.startswith("ERR") else "red")
+            return
+        if intent == "feeding_off":
+            res = await self.rcon.command(f"humanai tomas feeding {cid} false")
+            msg = "Đã tắt cho thú ăn." if (is_vi and not res.startswith("ERR")) else ("Disabled animal feeding." if not res.startswith("ERR") else res)
+            await self.rcon.system_notice(p, f"{mc_name}: {msg}", "green" if not res.startswith("ERR") else "red")
+            return
+        if intent == "feeding_on":
+            self._pending_worker_confirms[p_key] = {
+                "kind": "tomas_feeding_on",
+                "contract_id": cid,
+                "expires_at": now + 60.0,
+            }
+            msg = (
+                "Cho thú ăn sẽ dùng nông sản trong rương (vẫn giữ hạt giống dự trữ, tối đa 24 con/loài). Nhắn 'đồng ý' trong 60s để bật hoặc 'thôi' để hủy."
+                if is_vi
+                else "Feeding animals uses crops from your chest (keeps seed reserve, cap 24 per species). Say 'yes' within 60s to enable or 'no' to cancel."
+            )
+            await self.rcon.system_notice(p, msg, "green")
+            return
+        if intent == "set_pen_cap":
+            m_cap = re.search(r"\b(\d{1,3})\b", message)
+            raw_cap = int(m_cap.group(1)) if m_cap else 24
+            cap = max(1, min(24, raw_cap))
+            res = await self.rcon.command(f"humanai tomas feeding {cid} true {cap}")
+            msg = (
+                f"Đã đặt giới hạn chuồng {cap} con/loài."
+                if (is_vi and not res.startswith("ERR"))
+                else (f"Set pen cap to {cap} animals per species." if not res.startswith("ERR") else res)
+            )
+            await self.rcon.system_notice(p, f"{mc_name}: {msg}", "green" if not res.startswith("ERR") else "red")
+            return
+        if intent == "add_field":
+            sel_raw = await self.rcon.command(f"humanai builder sel {p}")
+            m_sel = re.search(
+                r"dim=([a-z0-9_.:-]+)\s+pos1=(-?\d+),(-?\d+),(-?\d+)\s+pos2=(-?\d+),(-?\d+),(-?\d+)",
+                sel_raw,
+            )
+            if not m_sel or m_sel.group(1) != "minecraft:overworld":
+                await self.rcon.system_notice(
+                    p,
+                    "Hãy chọn vùng ruộng trong Overworld bằng Surveyor's Wand trước."
+                    if is_vi else "Select an Overworld farm field with the Surveyor's Wand first.",
+                    "yellow",
+                )
+                return
+            x1, y1, z1 = int(m_sel.group(2)), int(m_sel.group(3)), int(m_sel.group(4))
+            x2, y2, z2 = int(m_sel.group(5)), int(m_sel.group(6)), int(m_sel.group(7))
+            res = await self.rcon.command(f"humanai tomas addfield {cid} {x1} {y1} {z1} {x2} {y2} {z2}")
+            await self.rcon.system_notice(p, f"{mc_name}: {res}", "green" if not res.startswith("ERR") else "red")
+            return
+        if intent == "pause":
+            res = await self.rcon.command(f"humanai worker pause {cid} owner")
+            await self.rcon.system_notice(p, f"{mc_name}: {res}", "green")
+            return
+        if intent == "resume":
+            await self.rcon.command(f"humanai worker resume {cid}")
+            await self.rcon.command(f"humanai tomas start {cid}")
+            await self.rcon.system_notice(p, f"{mc_name}: {'Đã làm tiếp.' if is_vi else 'Resuming farm work.'}", "green")
+            return
+        if intent == "stop":
+            res = await self.rcon.command(f"humanai worker stop {cid}")
+            self._active_workers.pop(mc_name.lower(), None)
+            await self.rcon.system_notice(p, f"{mc_name}: {res}", "yellow")
+            return
+        st_raw = await self.rcon.command(f"humanai tomas status {cid}")
+        await self.rcon.system_notice(p, st_raw, "green")
 
     async def _tick_builder_contracts(self, now: float) -> None:
         """Enforce Bram contract expiration; extend +300s if actively WORKING (not PAUSED)."""
