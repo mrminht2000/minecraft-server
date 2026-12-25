@@ -314,6 +314,7 @@ class WorldDirector:
         self._chat_sessions: dict[str, dict[str, Any]] = {}
         self._worker_last_interruption: dict[str, dict[str, Any]] = {}
         self._low_rep_nag_times: dict[tuple[str, str], list[float]] = {}
+        self._redemption_hint_at: dict[tuple[str, str], float] = {}
         self._stop = asyncio.Event()
 
     def _record_reply_latency(self, received_at: float | None) -> None:
@@ -4725,6 +4726,106 @@ class WorldDirector:
     def _reset_low_rep_nag(self, npc_id: str, player: str) -> None:
         self._low_rep_nag_times.pop((npc_id, player.lower()), None)
 
+    async def redemption_options(self, player: str, npc_id: str) -> list[dict[str, Any]]:
+        """Return currently available ways to earn Valoria Guild reputation, using real live code values."""
+        p = sanitize_player(player)
+        p_low = p.lower()
+        opts: list[dict[str, Any]] = []
+
+        # 1. Active quest turn-in with this NPC (highest priority)
+        npc_quests = await self.memory.get_active_quests(player, npc_id=npc_id)
+        if npc_quests:
+            q = npc_quests[0]
+            if q["quest_type"] == "deliver_item":
+                need = int(q["required_count"])
+                item_id = str(q["target"])
+                item_name = item_id.split(":")[-1].replace("_", " ")
+                have = await self.guardrails._count_item(p, item_id)
+                missing = max(0, need - have)
+                en = (
+                    f"turn in my task ({item_name} ready)"
+                    if missing == 0
+                    else f"finish my task (missing {missing} {item_name})"
+                )
+                vi = (
+                    f"trả nhiệm vụ của ta (đã đủ {item_name})"
+                    if missing == 0
+                    else f"làm nốt nhiệm vụ của ta (còn thiếu {missing} {item_name})"
+                )
+            else:
+                rem = max(0, int(q["required_count"]) - int(q.get("progress", 0)))
+                en = "turn in your bandit hunt task" if rem == 0 else f"slay {rem} roaming bandit for my task"
+                vi = "trả nhiệm vụ săn cướp cho ta" if rem == 0 else f"hạ {rem} tên cướp cho nhiệm vụ của ta"
+            opts.append({"kind": "complete_quest", "en": en, "vi": vi, "rep": 0})
+        else:
+            # 2. New quest from this NPC if under daily cap (3/day/NPC) and active cap (2 total)
+            all_active = await self.memory.get_active_quests(player)
+            done_today = await self.memory.get_daily_count(f"quest_daily:{npc_id}:{p_low}")
+            if len(all_active) < 2 and done_today < 3:
+                opts.append({
+                    "kind": "offer_quest",
+                    "en": "take a redemption task from me (0 Emeralds, Guild Rep)",
+                    "vi": "nhận nhiệm vụ chuộc lỗi của ta (0 Emerald, tăng danh vọng Guild)",
+                    "rep": 0,
+                })
+
+        # 3. Slay roaming bandits (+3 x tier)
+        opts.append({
+            "kind": "slay_bandit",
+            "en": "slay roaming bandits (+3 x tier Guild Rep)",
+            "vi": "hạ cướp lang thang (+3 x tier danh vọng Guild)",
+            "rep": 3,
+        })
+
+        # 4. God's Absolution rite (+20 Rep, 12 Emerald + 1 Golden Apple) — ONLY if off cooldown!
+        ok_abs, _ = await self.memory.check_cooldown(f"god:offer_abs:{p_low}")
+        if ok_abs:
+            opts.append({
+                "kind": "absolution",
+                "en": "God's Absolution rite (+20 Rep, 12 Emerald + 1 Golden Apple)",
+                "vi": "nghi thức chuộc tội của Thần (+20 danh vọng, 12 Emerald + 1 Táo vàng)",
+                "rep": 20,
+            })
+
+        # 5. Active World Event rescue (+15 merchant ambush / +20 crimson hunt) — ONLY while active!
+        if self.active_world_event:
+            ev_rep = 20 if self.active_world_event.kind == "crimson_hunt" else 15
+            opts.append({
+                "kind": "world_event",
+                "en": f"help clear the active World Event (+{ev_rep} Rep)",
+                "vi": f"giải cứu trong sự kiện đang diễn ra (+{ev_rep} danh vọng)",
+                "rep": ev_rep,
+            })
+
+        return opts
+
+    def _maybe_consume_redemption_hint_slot(self, npc_id: str, player: str, now: float) -> bool:
+        key = (player.lower(), npc_id)
+        last = self._redemption_hint_at.get(key, 0.0)
+        if last > 0.0 and (now - last) < 600.0:
+            return False
+        self._redemption_hint_at[key] = now
+        return True
+
+    def _rehabilitation_speech(self, npc_id: str, player: str, is_vi: bool) -> str:
+        if is_vi:
+            by_npc = {
+                "orin": f"Hừ... khá đấy {player}. Nợ cũ coi như xong, rèn gì cứ nói.",
+                "lyra": f"Ngọn đèn lại ấm rồi, {player}. Hội đã tha thứ cho bạn.",
+                "barnaby": f"Tuyệt vời! Sổ nợ gạch tên rồi {player}, quay lại làm ăn thôi!",
+                "aldric": f"Một chương chuộc lỗi đáng ghi sử, {player}. Hội đón bạn trở lại.",
+                "vesper": f"Án Guild gỡ rồi đấy {player}. Giờ thì vàng của ngươi lại có giá.",
+            }
+            return by_npc.get(npc_id, f"Được rồi {player}, Guild đã gỡ án cho bạn — ta lại sẵn sàng giao dịch.")
+        by_npc_en = {
+            "orin": f"Hmph... fair work, {player}. Your slate's clean — speak if you need steel.",
+            "lyra": f"The lantern burns warm again, {player}. The Guild welcomes you back.",
+            "barnaby": f"Splendid! Ledger cleared, {player} — let's talk proper coin again!",
+            "aldric": f"A worthy chapter of redemption, {player}. The Guild restores your standing.",
+            "vesper": f"The Guild's grudge is lifted, {player}. Your coin spends cleanly once more.",
+        }
+        return by_npc_en.get(npc_id, f"Fair enough, {player} — your Guild standing is restored. We may trade again.")
+
     async def _talk_to_role_npc(
         self, player: str, npc_id: str, message: str, received_at: float | None = None
     ) -> None:
@@ -4762,6 +4863,13 @@ class WorldDirector:
         low_rep_block = self._build_low_rep_prompt_block(
             npc_id, player, rep, bool(active_quests), completed_today, events, recalled_for_reason, nag_count
         )
+        red_opts: list[dict[str, Any]] = []
+        if is_traitor:
+            red_opts = (await self.redemption_options(player, npc_id))[:2]
+            opt_lines = "; ".join(o["en"] for o in red_opts)
+            low_rep_block += (
+                f"ALLOWED REDEMPTION PATHS (max 2, cite ONLY these exact facts/numbers, invent NONE): {opt_lines}.\n"
+            )
 
         # Daily Rare Mythic Champion Stock + High-Reputation Special Deal (disabled for Guild traitors)
         if is_traitor:
@@ -4911,9 +5019,13 @@ class WorldDirector:
                 decision.speech = f"You already have a task on hand, {player}."
             trade_note = note or ""
         elif tool_name == "complete_quest":
+            rep_before_q = await self.memory.get_reputation(player, "valoria_guild")
             ok, note = await self._try_complete_quest(player, npc_id, cfg["display_name"])
             if ok:
                 self._reset_low_rep_nag(npc_id, player)
+                rep_after_q = await self.memory.get_reputation(player, "valoria_guild")
+                if is_guild_traitor(rep_before_q) and not is_guild_traitor(rep_after_q):
+                    decision.speech = self._rehabilitation_speech(npc_id, player, _is_vietnamese(message))
             else:
                 decision.speech = f"Not quite ready to turn that in yet, {player}."
             trade_note = note or ""
@@ -4977,6 +5089,15 @@ class WorldDirector:
         clean_trade_note = self._humanize_system_note(trade_note)
         if clean_trade_note:
             await self.rcon.system_notice(player, clean_trade_note, "gold")
+        if is_traitor and red_opts and tool_name != "complete_quest" and self._maybe_consume_redemption_hint_slot(npc_id, player, time.time()):
+            needed = max(0, -19 - rep)
+            if _is_vietnamese(message):
+                guide_opts = "; ".join(o["vi"] for o in red_opts)
+                hint_msg = f"Danh vọng Guild: {rep} (còn thiếu {needed} để lên -19). Cách chuộc lỗi: {guide_opts}."
+            else:
+                guide_opts = "; ".join(o["en"] for o in red_opts)
+                hint_msg = f"Guild Rep: {rep} ({needed} needed to reach -19). Redeem: {guide_opts}."
+            await self.rcon.system_notice(player, hint_msg, "yellow")
         # Physical low-reputation attitude emote (never attacks player for low rep!)
         if low_rep_tier != "normal" and role_mc:
             if low_rep_tier == "hated" or nag_count >= 4:
@@ -5567,8 +5688,11 @@ class WorldDirector:
             f"execute at {p} run playsound minecraft:entity.player.levelup master {p} ~ ~ ~ 0.8 1.2"
         )
         eff_trust_q, eff_rep_q, fac_q = scale_trust_and_rep(npc_id, 4, 2)
+        rep_before_q = await self.memory.get_reputation(player, "valoria_guild")
         await self.memory.touch_relationship(npc_id, player, trust_delta=eff_trust_q)
-        await self.memory.adjust_reputation(player, eff_rep_q, faction=fac_q)
+        new_rep_q = await self.memory.adjust_reputation(player, eff_rep_q, faction=fac_q)
+        if fac_q == "valoria_guild" and is_guild_traitor(rep_before_q) and not is_guild_traitor(new_rep_q):
+            await self._sync_player_traitor_tag(player, force=True)
         await self.memory.add_memory(
             npc_id, player, f"{player} faithfully completed quest: {q['summary']}.",
             importance=8, category="social", tags=["quest", "completed"], pinned=True,
