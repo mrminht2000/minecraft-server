@@ -31,7 +31,7 @@ def _all_yaml_npcs() -> list[tuple[str, str, str]]:
     return items
 
 
-async def _make_real_skin_director(tmp_dir: Path) -> tuple[WorldDirector, FakeRcon, Path]:
+async def _make_real_skin_director(tmp_dir: Path) -> tuple[WorldDirector, MemoryStore, FakeRcon, Path]:
     mc_dir = tmp_dir / "mc-data"
     db_path = tmp_dir / "test_skins.db"
     settings = Settings(
@@ -47,7 +47,7 @@ async def _make_real_skin_director(tmp_dir: Path) -> tuple[WorldDirector, FakeRc
     rcon = FakeRcon()
     brain = FakeBrain()
     director = WorldDirector(settings, rcon, mem, brain)  # type: ignore[arg-type]
-    return director, rcon, mc_dir
+    return director, mem, rcon, mc_dir
 
 
 class TestPinnedSkinsManifest(unittest.TestCase):
@@ -78,60 +78,69 @@ class TestPinnedSkinsManifest(unittest.TestCase):
 class TestPinnedSkinsRuntime(unittest.IsolatedAsyncioTestCase):
     async def test_preseed_uses_frozen_signed_json_without_http(self) -> None:
         with tempfile.TemporaryDirectory() as td:
-            director, _rcon, mc_dir = await _make_real_skin_director(Path(td))
-            manifest = json.loads(PINNED_PATH.read_text(encoding="utf-8"))
-            with patch("src.world_director.httpx.AsyncClient", side_effect=AssertionError("Must not call HTTP")):
-                await director._preseed_skinrestorer_file("Bram", "lumberjack", npc_id="bram")
-                await director._preseed_skinrestorer_file("Thalassa", "Corsair", npc_id="thalassa")
+            director, mem, _rcon, mc_dir = await _make_real_skin_director(Path(td))
+            try:
+                manifest = json.loads(PINNED_PATH.read_text(encoding="utf-8"))
+                with patch("src.world_director.httpx.AsyncClient", side_effect=AssertionError("Must not call HTTP")):
+                    await director._preseed_skinrestorer_file("Bram", "lumberjack", npc_id="bram")
+                    await director._preseed_skinrestorer_file("Thalassa", "Corsair", npc_id="thalassa")
 
-            for mc_name, npc_id in (("Bram", "bram"), ("Thalassa", "thalassa")):
-                uid = director._offline_uuid_str(mc_name)
-                p = mc_dir / "world" / "skinrestorer" / f"{uid}.json"
-                self.assertTrue(p.is_file(), f"Expected pre-seeded file {p}")
-                saved = json.loads(p.read_text(encoding="utf-8"))
-                self.assertEqual(saved["provider"], "web")
-                self.assertEqual(saved["argument"], manifest[npc_id]["texture_url"])
-                self.assertEqual(saved["value"]["name"], "textures")
-                self.assertEqual(saved["value"]["value"], manifest[npc_id]["value"])
-                self.assertEqual(saved["value"]["signature"], manifest[npc_id]["signature"])
-                self.assertEqual(saved["version"], 1)
+                for mc_name, npc_id in (("Bram", "bram"), ("Thalassa", "thalassa")):
+                    uid = director._offline_uuid_str(mc_name)
+                    p = mc_dir / "world" / "skinrestorer" / f"{uid}.json"
+                    self.assertTrue(p.is_file(), f"Expected pre-seeded file {p}")
+                    saved = json.loads(p.read_text(encoding="utf-8"))
+                    self.assertEqual(saved["provider"], "web")
+                    self.assertEqual(saved["argument"], manifest[npc_id]["texture_url"])
+                    self.assertEqual(saved["value"]["name"], "textures")
+                    self.assertEqual(saved["value"]["value"], manifest[npc_id]["value"])
+                    self.assertEqual(saved["value"]["signature"], manifest[npc_id]["signature"])
+                    self.assertEqual(saved["version"], 1)
+            finally:
+                await mem.close()
 
     async def test_apply_and_skin_set_command_use_web_for_all_pinned_npcs(self) -> None:
         with tempfile.TemporaryDirectory() as td:
-            director, rcon, _mc_dir = await _make_real_skin_director(Path(td))
-            manifest = json.loads(PINNED_PATH.read_text(encoding="utf-8"))
-            for npc_id, mc_name, skin_source in _all_yaml_npcs():
-                cmd = director._skin_set_command(mc_name, skin_source, npc_id=npc_id)
-                expected = f'skin set web {manifest[npc_id]["model"]} "{manifest[npc_id]["texture_url"]}" {mc_name}'
-                self.assertEqual(cmd, expected)
-                self.assertNotIn("skin set mojang", cmd)
+            director, mem, rcon, _mc_dir = await _make_real_skin_director(Path(td))
+            try:
+                manifest = json.loads(PINNED_PATH.read_text(encoding="utf-8"))
+                for npc_id, mc_name, skin_source in _all_yaml_npcs():
+                    cmd = director._skin_set_command(mc_name, skin_source, npc_id=npc_id)
+                    expected = f'skin set web {manifest[npc_id]["model"]} "{manifest[npc_id]["texture_url"]}" {mc_name}'
+                    self.assertEqual(cmd, expected)
+                    self.assertNotIn("skin set mojang", cmd)
 
-            await director._apply_fake_player_skin("Thalassa", "Corsair", npc_id="thalassa")
-            self.assertIn(
-                f'skin set web {manifest["thalassa"]["model"]} "{manifest["thalassa"]["texture_url"]}" Thalassa',
-                rcon.log,
-            )
+                await director._apply_fake_player_skin("Thalassa", "Corsair", npc_id="thalassa")
+                self.assertIn(
+                    f'skin set web {manifest["thalassa"]["model"]} "{manifest["thalassa"]["texture_url"]}" Thalassa',
+                    rcon.log,
+                )
 
-            fallback_cmd = director._skin_set_command("CustomTestBot", "Notch")
-            self.assertEqual(fallback_cmd, "skin set mojang Notch CustomTestBot")
+                fallback_cmd = director._skin_set_command("CustomTestBot", "Notch")
+                self.assertEqual(fallback_cmd, "skin set mojang Notch CustomTestBot")
+            finally:
+                await mem.close()
 
     async def test_hire_builder_locked_preseeds_and_applies_bram_pinned_skin(self) -> None:
         with tempfile.TemporaryDirectory() as td:
-            director, rcon, mc_dir = await _make_real_skin_director(Path(td))
-            manifest = json.loads(PINNED_PATH.read_text(encoding="utf-8"))
-            with patch("src.world_director.httpx.AsyncClient", side_effect=AssertionError("Must not call HTTP")):
-                ok, _msg = await director._hire_builder_locked("P01", "journeyman")
-            self.assertTrue(ok)
-            bram_uid = director._offline_uuid_str("Bram")
-            seed_file = mc_dir / "world" / "skinrestorer" / f"{bram_uid}.json"
-            self.assertTrue(seed_file.is_file(), "Bram skinrestorer JSON must be pre-seeded before spawn")
-            saved = json.loads(seed_file.read_text(encoding="utf-8"))
-            self.assertEqual(saved["argument"], manifest["bram"]["texture_url"])
-            expected_cmd = f'skin set web {manifest["bram"]["model"]} "{manifest["bram"]["texture_url"]}" Bram'
-            self.assertIn(expected_cmd, rcon.log)
-            spawn_idx = next(i for i, c in enumerate(rcon.log) if c.startswith("player Bram spawn"))
-            skin_idx = rcon.log.index(expected_cmd)
-            self.assertLess(spawn_idx, skin_idx)
+            director, mem, rcon, mc_dir = await _make_real_skin_director(Path(td))
+            try:
+                manifest = json.loads(PINNED_PATH.read_text(encoding="utf-8"))
+                with patch("src.world_director.httpx.AsyncClient", side_effect=AssertionError("Must not call HTTP")):
+                    ok, _msg = await director._hire_builder_locked("P01", "journeyman")
+                self.assertTrue(ok)
+                bram_uid = director._offline_uuid_str("Bram")
+                seed_file = mc_dir / "world" / "skinrestorer" / f"{bram_uid}.json"
+                self.assertTrue(seed_file.is_file(), "Bram skinrestorer JSON must be pre-seeded before spawn")
+                saved = json.loads(seed_file.read_text(encoding="utf-8"))
+                self.assertEqual(saved["argument"], manifest["bram"]["texture_url"])
+                expected_cmd = f'skin set web {manifest["bram"]["model"]} "{manifest["bram"]["texture_url"]}" Bram'
+                self.assertIn(expected_cmd, rcon.log)
+                spawn_idx = next(i for i, c in enumerate(rcon.log) if c.startswith("player Bram spawn"))
+                skin_idx = rcon.log.index(expected_cmd)
+                self.assertLess(spawn_idx, skin_idx)
+            finally:
+                await mem.close()
 
 
 if __name__ == "__main__":

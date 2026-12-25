@@ -33,6 +33,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.SwingAnimation;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
@@ -135,8 +136,9 @@ public final class BuilderJobManager {
         final BlockPos sourceCenter;
         final Deque<BlockOp> queue = new ArrayDeque<>();
         final List<BlockPos> tempScaffolding = new ArrayList<>();
-        final Map<Block, Integer> escrow = new LinkedHashMap<>();
+        final Map<BlockState, Integer> escrow = new LinkedHashMap<>();
         final List<BlockPos> placedMovePositions = new ArrayList<>();
+        final Set<Long> forcedChunks = new LinkedHashSet<>();
         int totalOps;
         int doneOps;
         int opCooldown;
@@ -145,6 +147,7 @@ public final class BuilderJobManager {
         boolean paused;
         String pauseReason = "";
         int reclaimedFill = 0;
+        long lastInterruptLogTick = -1000L;
         boolean dirty = true;
         Vec3 lastBotPos;
         List<BlockPos> navPath = List.of();
@@ -881,6 +884,9 @@ public final class BuilderJobManager {
         job.queue.addAll(planned);
         job.totalOps = planned.size();
         job.lastBotPos = bot.position();
+        if ("MOVE".equals(m)) {
+            acquireMoveForcedChunks(level, job);
+        }
         activeJobs.put(bKey, job);
         if ("MOVE".equals(m)) {
             jobsStateDirty = true;
@@ -928,6 +934,7 @@ public final class BuilderJobManager {
             if (lvl != null) {
                 cleanupScaffolding(lvl, job);
                 refundEscrowToChest(server, lvl, job);
+                releaseMoveForcedChunks(lvl, job);
             }
             if ("MOVE".equals(job.mode)) {
                 jobsStateDirty = true;
@@ -969,6 +976,14 @@ public final class BuilderJobManager {
             }
         }
         savePersistedJobs(server);
+        for (ActiveJob job : activeJobs.values()) {
+            if ("MOVE".equals(job.mode)) {
+                ServerLevel lvl = resolveLevel(server, job.dimId);
+                if (lvl != null) {
+                    releaseMoveForcedChunks(lvl, job);
+                }
+            }
+        }
         if (BUILD_OWNERSHIP_ENABLED && bellClaimsDirty) {
             saveBellClaims(server);
         }
@@ -980,6 +995,24 @@ public final class BuilderJobManager {
         int pct = (job.totalOps > 0) ? (int) Math.round((job.doneOps * 100.0) / job.totalOps) : 100;
         return "WORKING " + job.label + " " + job.doneOps + "/" + job.totalOps + " (" + pct + "%)"
                 + (job.paused ? " PAUSED:" + job.pauseReason : "");
+    }
+
+    public String auditJob(String botName) {
+        ActiveJob job = activeJobs.get(botName.toLowerCase(Locale.ROOT));
+        if (job == null) {
+            return "IDLE mode=NONE remaining=0 escrow=0 placed=0";
+        }
+        int escrowTotal = 0;
+        for (int cnt : job.escrow.values()) {
+            escrowTotal += cnt;
+        }
+        return "AUDIT bot=" + job.botName
+                + " mode=" + job.mode
+                + " remaining=" + job.queue.size()
+                + " escrow=" + escrowTotal
+                + " placed=" + job.placedMovePositions.size()
+                + " done=" + job.doneOps
+                + " paused=" + (job.paused ? job.pauseReason : "false");
     }
 
     // =========================================================================
@@ -1011,6 +1044,7 @@ public final class BuilderJobManager {
                 if (lvl != null) {
                     cleanupScaffolding(lvl, job);
                     refundEscrowToChest(server, lvl, job);
+                    releaseMoveForcedChunks(lvl, job);
                 }
                 if ("MOVE".equals(job.mode)) {
                     jobsStateDirty = true;
@@ -1082,6 +1116,7 @@ public final class BuilderJobManager {
         if (!level.dimension().identifier().toString().equals(job.dimId)) {
             job.paused = true;
             job.pauseReason = "wrong_dimension";
+            logWorkerInterrupted(job, "wrong_dimension");
             pack.stopAll();
             return;
         }
@@ -1089,6 +1124,7 @@ public final class BuilderJobManager {
         // 2. Self-Defense against attacking Monsters (kites Creepers away from the build site!)
         Monster threat = findNearbyMonster(bot, 6.0);
         if (threat != null) {
+            logWorkerInterrupted(job, "mob_attack");
             fightMobThreat(bot, pack, threat);
             return;
         }
@@ -1107,6 +1143,7 @@ public final class BuilderJobManager {
                 if (!job.escrow.isEmpty()) {
                     refundEscrowToChest(server, level, job);
                 }
+                releaseMoveForcedChunks(level, job);
             }
             cleanupScaffolding(level, job);
             pack.stopAll();
@@ -1238,6 +1275,7 @@ public final class BuilderJobManager {
                     );
                 }
                 HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] BUILDER_PAUSED {} missing={}", job.botName, job.pauseReason);
+                logWorkerInterrupted(job, "missing_materials");
                 return;
             }
         }
@@ -1251,7 +1289,7 @@ public final class BuilderJobManager {
                     level.setBlock(next.pos, Blocks.AIR.defaultBlockState(), MOVE_SAFE_FLAGS);
                     // Only credit escrow for primary half of doors/beds so 2-block items cannot duplicate on cancel!
                     if (!isSecondaryMultiBlockPart(prev)) {
-                        job.escrow.merge(prev.getBlock(), 1, Integer::sum);
+                        job.escrow.merge(prev, 1, Integer::sum);
                     }
                     job.dirty = true;
                 }
@@ -1268,18 +1306,12 @@ public final class BuilderJobManager {
                         job.dirty = true;
                     }
                 } else {
-                    Block wantBlock = next.targetState.getBlock();
-                    int inEscrow = job.escrow.getOrDefault(wantBlock, 0);
-                    if (inEscrow > 0) {
+                    BlockState matchedKey = consumeEscrowState(job.escrow, next.targetState);
+                    if (matchedKey != null) {
                         if (bot.blockPosition().equals(next.pos) || bot.blockPosition().above().equals(next.pos)) {
                             bot.setPos(bot.getX(), next.pos.getY() + 1.05, bot.getZ());
                         }
                         level.setBlock(next.pos, next.targetState, MOVE_SAFE_FLAGS);
-                        if (inEscrow == 1) {
-                            job.escrow.remove(wantBlock);
-                        } else {
-                            job.escrow.put(wantBlock, inEscrow - 1);
-                        }
                         job.placedMovePositions.add(next.pos.immutable());
                         job.dirty = true;
                         level.sendParticles(ParticleTypes.HAPPY_VILLAGER, next.pos.getX() + 0.5, next.pos.getY() + 0.8, next.pos.getZ() + 0.5, 2, 0.25, 0.25, 0.25, 0.01);
@@ -1341,6 +1373,18 @@ public final class BuilderJobManager {
             level.sendParticles(ParticleTypes.CLOUD, above.getX() + 0.5, above.getY() + 0.5, above.getZ() + 0.5, 4, 0.2, 0.2, 0.2, 0.01);
             HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] BUILDER_SCAFFOLD {} y={}", job.botName, above.getY());
         }
+    }
+
+    private void logWorkerInterrupted(ActiveJob job, String reason) {
+        if ((tickCounter - job.lastInterruptLogTick) < 200L) {
+            return;
+        }
+        job.lastInterruptLogTick = tickCounter;
+        String cleanReason = (reason == null || reason.isBlank()) ? "paused" : reason.trim().replace(' ', '_');
+        HumanAiManager.LOGGER.info(
+                "[MC1-HUMAN-AI] WORKER_INTERRUPTED {} owner={} reason={}",
+                job.botName, job.ownerName, cleanReason
+        );
     }
 
     private void cleanupScaffolding(ServerLevel level, ActiveJob job) {
@@ -1545,25 +1589,106 @@ public final class BuilderJobManager {
         return server.overworld();
     }
 
+    static BlockState consumeEscrowState(Map<BlockState, Integer> escrow, BlockState wantState) {
+        Integer exact = escrow.get(wantState);
+        if (exact != null && exact > 0) {
+            if (exact == 1) escrow.remove(wantState);
+            else escrow.put(wantState, exact - 1);
+            return wantState;
+        }
+        return null;
+    }
+
+    private void acquireMoveForcedChunks(ServerLevel level, ActiveJob job) {
+        if (level == null || job == null) return;
+        Set<Long> needed = new LinkedHashSet<>();
+        if (job.sourceCenter != null) needed.add(ChunkPos.pack(job.sourceCenter));
+        if (job.anchor != null) needed.add(ChunkPos.pack(job.anchor));
+        for (BlockOp op : job.queue) {
+            needed.add(ChunkPos.pack(op.pos));
+        }
+        var alreadyForced = level.getForceLoadedChunks();
+        int newlyForced = 0;
+        for (long cp : needed) {
+            if (job.forcedChunks.contains(cp)) {
+                if (!alreadyForced.contains(cp)) {
+                    level.setChunkForced(ChunkPos.getX(cp), ChunkPos.getZ(cp), true);
+                    newlyForced++;
+                }
+                continue;
+            }
+            if (alreadyForced.contains(cp)) {
+                continue; // Pre-existing admin/server force-load — never claim ownership
+            }
+            level.setChunkForced(ChunkPos.getX(cp), ChunkPos.getZ(cp), true);
+            job.forcedChunks.add(cp);
+            newlyForced++;
+        }
+        if (newlyForced > 0) {
+            HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] MOVE_FORCELOAD_ACQUIRE bot={} chunks={}", job.botName, newlyForced);
+        }
+    }
+
+    private void releaseMoveForcedChunks(ServerLevel level, ActiveJob job) {
+        if (level == null || job == null || job.forcedChunks.isEmpty()) return;
+        int released = job.forcedChunks.size();
+        for (long cp : job.forcedChunks) {
+            level.setChunkForced(ChunkPos.getX(cp), ChunkPos.getZ(cp), false);
+        }
+        job.forcedChunks.clear();
+        HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] MOVE_FORCELOAD_RELEASE bot={} chunks={}", job.botName, released);
+    }
+
     private void refundEscrowToChest(MinecraftServer server, ServerLevel level, ActiveJob job) {
         if (job.escrow.isEmpty()) return;
-        List<ItemStack> stacks = new ArrayList<>();
-        for (Map.Entry<Block, Integer> e : job.escrow.entrySet()) {
-            Item item = e.getKey().asItem();
-            if (item == Items.AIR) continue;
-            int rem = e.getValue();
-            int maxStack = Math.max(1, item.getDefaultMaxStackSize());
-            while (rem > 0) {
-                int take = Math.min(rem, maxStack);
-                stacks.add(new ItemStack(item, take));
-                rem -= take;
+        ServerPlayer owner = findPlayer(server, job.ownerName);
+        BlockPos basePos = (owner != null && owner.level() == level) ? owner.blockPosition().offset(1, 0, 0) : job.sourceCenter;
+
+        // Refund exact vanilla drops as if broken by an unenchanted Iron Pickaxe (respects double slabs, candles, snow layers, stone->cobblestone).
+        ItemStack ironPick = new ItemStack(Items.IRON_PICKAXE);
+        List<ItemStack> aggregated = new ArrayList<>();
+        for (Map.Entry<BlockState, Integer> e : job.escrow.entrySet()) {
+            BlockState st = e.getKey();
+            int count = e.getValue();
+            if (st == null || st.isAir() || count <= 0) continue;
+            BlockState dropState = st;
+            if (dropState.hasProperty(BlockStateProperties.BED_PART)
+                    && dropState.getValue(BlockStateProperties.BED_PART) != BedPart.HEAD) {
+                dropState = dropState.setValue(BlockStateProperties.BED_PART, BedPart.HEAD);
+            }
+            for (int i = 0; i < count; i++) {
+                List<ItemStack> drops = Block.getDrops(dropState, level, basePos, null, null, ironPick);
+                for (ItemStack d : drops) {
+                    if (d.isEmpty()) continue;
+                    boolean merged = false;
+                    for (ItemStack existing : aggregated) {
+                        if (ItemStack.isSameItemSameComponents(existing, d)) {
+                            existing.grow(d.getCount());
+                            merged = true;
+                            break;
+                        }
+                    }
+                    if (!merged) {
+                        aggregated.add(d.copy());
+                    }
+                }
             }
         }
         job.escrow.clear();
-        if (stacks.isEmpty()) return;
 
-        ServerPlayer owner = findPlayer(server, job.ownerName);
-        BlockPos basePos = (owner != null && owner.level() == level) ? owner.blockPosition().offset(1, 0, 0) : job.sourceCenter;
+        List<ItemStack> stacks = new ArrayList<>();
+        for (ItemStack total : aggregated) {
+            int rem = total.getCount();
+            int maxStack = Math.max(1, total.getMaxStackSize());
+            while (rem > 0) {
+                int take = Math.min(rem, maxStack);
+                ItemStack piece = total.copy();
+                piece.setCount(take);
+                stacks.add(piece);
+                rem -= take;
+            }
+        }
+        if (stacks.isEmpty()) return;
         int idx = 0;
         BlockPos firstChestPos = null;
         for (int chestNum = 0; idx < stacks.size() && chestNum < 16; chestNum++) {
@@ -1653,13 +1778,23 @@ public final class BuilderJobManager {
                 jTag.put("queue", qTag);
 
                 ListTag escTag = new ListTag();
-                for (Map.Entry<Block, Integer> e : job.escrow.entrySet()) {
+                for (Map.Entry<BlockState, Integer> e : job.escrow.entrySet()) {
                     CompoundTag eTag = new CompoundTag();
-                    eTag.putString("block", BuiltInRegistries.BLOCK.getKey(e.getKey()).toString());
+                    eTag.put("state", NbtUtils.writeBlockState(e.getKey()));
+                    eTag.putString("block", BuiltInRegistries.BLOCK.getKey(e.getKey().getBlock()).toString());
                     eTag.putInt("count", e.getValue());
                     escTag.add(eTag);
                 }
                 jTag.put("escrow", escTag);
+
+                if (!job.forcedChunks.isEmpty()) {
+                    long[] fcArr = new long[job.forcedChunks.size()];
+                    int fi = 0;
+                    for (long cp : job.forcedChunks) {
+                        fcArr[fi++] = cp;
+                    }
+                    jTag.putLongArray("forcedChunks", fcArr);
+                }
 
                 ListTag placedTag = new ListTag();
                 for (BlockPos p : job.placedMovePositions) {
@@ -1729,15 +1864,29 @@ public final class BuilderJobManager {
                 ListTag escTag = jTag.getListOrEmpty("escrow");
                 for (int e = 0; e < escTag.size(); e++) {
                     CompoundTag eTag = escTag.getCompoundOrEmpty(e);
-                    Identifier bId = Identifier.tryParse(eTag.getStringOr("block", ""));
                     int cnt = eTag.getIntOr("count", 0);
-                    if (bId != null && cnt > 0) {
-                        Block blk = BuiltInRegistries.BLOCK.getValue(bId);
-                        if (blk != Blocks.AIR) {
-                            job.escrow.merge(blk, cnt, Integer::sum);
+                    if (cnt <= 0) continue;
+                    BlockState st = null;
+                    if (eTag.contains("state")) {
+                        st = NbtUtils.readBlockState(blockLookup, eTag.getCompoundOrEmpty("state"));
+                    } else {
+                        Identifier bId = Identifier.tryParse(eTag.getStringOr("block", ""));
+                        if (bId != null) {
+                            Block blk = BuiltInRegistries.BLOCK.getValue(bId);
+                            if (blk != Blocks.AIR) {
+                                st = blk.defaultBlockState();
+                            }
                         }
                     }
+                    if (st != null && !st.isAir()) {
+                        job.escrow.merge(st, cnt, Integer::sum);
+                    }
                 }
+                jTag.getLongArray("forcedChunks").ifPresent(arr -> {
+                    for (long cp : arr) {
+                        job.forcedChunks.add(cp);
+                    }
+                });
                 ListTag placedTag = jTag.getListOrEmpty("placedMovePositions");
                 for (int p = 0; p < placedTag.size(); p++) {
                     CompoundTag pTag = placedTag.getCompoundOrEmpty(p);
@@ -1772,6 +1921,9 @@ public final class BuilderJobManager {
                         job.queue.addAll(reconciled);
                     }
                     int escrowTotal = job.escrow.values().stream().mapToInt(Integer::intValue).sum();
+                    if (jobLevel != null) {
+                        acquireMoveForcedChunks(jobLevel, job);
+                    }
                     HumanAiManager.LOGGER.info(
                             "[MC1-HUMAN-AI] BUILDER_RESTORE_AUDIT bot={} owner={} mode=MOVE skippedStale={} remaining={} escrowTotal={}",
                             job.botName, job.ownerName, skippedStale, job.queue.size(), escrowTotal
@@ -1856,6 +2008,7 @@ public final class BuilderJobManager {
 
         List<BlockOp> dismantle = new ArrayList<>();
         List<BlockOp> rebuild = new ArrayList<>();
+        List<BlockOp> rebuildSecondary = new ArrayList<>();
 
         // Snapshot non-air, non-liquid, non-ore blocks preserving exact BlockState!
         for (int y = maxY; y >= minY; y--) {
@@ -1875,11 +2028,17 @@ public final class BuilderJobManager {
                     BlockState st = level.getBlockState(src);
                     if (st.isAir() || isProtectedBlock(st) || isOreOrDebris(st) || st.getBlock() instanceof LiquidBlock) continue;
                     BlockPos dst = destOrigin.offset(x - minX, y - minY, z - minZ);
-                    rebuild.add(new BlockOp(dst, st, false, Items.AIR, null));
+                    BlockOp op = new BlockOp(dst, st, false, Items.AIR, null);
+                    if (isSecondaryMultiBlockPart(st)) {
+                        rebuildSecondary.add(op);
+                    } else {
+                        rebuild.add(op);
+                    }
                 }
             }
         }
         dismantle.addAll(rebuild);
+        dismantle.addAll(rebuildSecondary);
         return dismantle;
     }
 

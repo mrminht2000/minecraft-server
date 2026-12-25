@@ -389,6 +389,18 @@ public final class HumanAiCommands {
                                         )
                                 )
                         )
+                        .then(Commands.literal("look")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .then(Commands.argument("target", StringArgument.word())
+                                                .executes(ctx -> {
+                                                    String botName = StringArgument.getString(ctx, "player");
+                                                    String target = StringArgument.getString(ctx, "target");
+                                                    boolean ok = manager.lookAtPlayer(ctx.getSource().getServer(), botName, target);
+                                                    return ok ? 1 : 0;
+                                                })
+                                        )
+                                )
+                        )
                         .then(Commands.literal("weakness")
                                 .then(Commands.argument("player", StringArgument.word())
                                         .then(Commands.argument("type", StringArgument.word())
@@ -709,6 +721,15 @@ public final class HumanAiCommands {
                                         .then(Commands.argument("bot", StringArgument.word())
                                                 .executes(ctx -> {
                                                     String res = manager.getBuilderManager().getStatus(StringArgument.getString(ctx, "bot"));
+                                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                    return 1;
+                                                })
+                                        )
+                                )
+                                .then(Commands.literal("audit")
+                                        .then(Commands.argument("bot", StringArgument.word())
+                                                .executes(ctx -> {
+                                                    String res = manager.getBuilderManager().auditJob(StringArgument.getString(ctx, "bot"));
                                                     ctx.getSource().sendSuccess(() -> Component.literal(res), false);
                                                     return 1;
                                                 })

@@ -112,6 +112,21 @@ public final class HumanAiController {
                 state.activeEmote = "";
             }
         }
+        if (state.lookFocusTicks > 0) {
+            state.lookFocusTicks--;
+            if (state.stance != HumanAiState.Stance.HOSTILE && state.lookFocusTargetUuid != null) {
+                ServerPlayer focusP = bot.level().getServer().getPlayerList().getPlayer(state.lookFocusTargetUuid);
+                if (focusP != null && focusP.level() == bot.level() && focusP.isAlive()) {
+                    smoothLookAt(bot, pack, state, focusP.getEyePosition(), 24.0f);
+                }
+            } else {
+                state.lookFocusTicks = 0;
+                state.lookFocusTargetUuid = null;
+            }
+            if (state.lookFocusTicks == 0) {
+                state.lookFocusTargetUuid = null;
+            }
+        }
         if (state.greetWaveTicks > 0) state.greetWaveTicks--;
         if (state.wTapTicks > 0) state.wTapTicks--;
         if (state.crouchEmoteTicks > 0) state.crouchEmoteTicks--;
@@ -2085,22 +2100,46 @@ public final class HumanAiController {
 
     private static ServerPlayer resolveCombatTarget(ServerPlayer bot, HumanAiState state, HumanAiManager manager) {
         ServerLevel level = bot.level();
-        if (state.targetUuid != null) {
-            for (ServerPlayer p : level.players()) {
-                boolean valid = state.duelMode
-                        ? (p != bot && p.isAlive() && !p.isRemoved() && !p.isCreative() && !p.isSpectator() && p.level() == level)
-                        : isValidCombatTarget(bot, p, manager);
-                if (p.getUUID().equals(state.targetUuid) && valid) {
-                    if (bot.distanceTo(p) <= MAX_AGGRO_RANGE) {
+        if (state.duelMode) {
+            if (state.targetUuid != null) {
+                for (ServerPlayer p : level.players()) {
+                    boolean valid = p != bot && p.isAlive() && !p.isRemoved() && !p.isCreative() && !p.isSpectator() && p.level() == level;
+                    if (p.getUUID().equals(state.targetUuid) && valid && bot.distanceTo(p) <= MAX_AGGRO_RANGE) {
                         state.targetName = p.getScoreboardName();
                         return p;
                     }
                 }
             }
-        }
-        if (state.duelMode) {
             return null;
         }
+
+        // Collect all valid combat targets within MAX_AGGRO_RANGE + update 1s threat decay!
+        java.util.Map<java.util.UUID, ServerPlayer> validMap = new java.util.HashMap<>();
+        java.util.Set<java.util.UUID> validWithLos = new java.util.HashSet<>();
+        for (ServerPlayer p : level.players()) {
+            if (isValidCombatTarget(bot, p, manager) && bot.distanceTo(p) <= MAX_AGGRO_RANGE) {
+                validMap.put(p.getUUID(), p);
+                if (bot.hasLineOfSight(p)) {
+                    validWithLos.add(p.getUUID());
+                }
+            }
+        }
+        state.threatDecayTickCounter++;
+        if (state.threatDecayTickCounter >= 20) {
+            state.threatDecayTickCounter = 0;
+            state.threatTable.tickSecond(validWithLos);
+        }
+
+        java.util.UUID chosenId = state.threatTable.selectTarget(state.targetUuid, validMap.keySet());
+        if (chosenId != null) {
+            ServerPlayer chosen = validMap.get(chosenId);
+            if (chosen != null) {
+                state.targetUuid = chosen.getUUID();
+                state.targetName = chosen.getScoreboardName();
+                return chosen;
+            }
+        }
+
         ServerPlayer nearest = findNearestRealPlayer(bot, MAX_AGGRO_RANGE, manager);
         if (nearest != null) {
             state.targetUuid = nearest.getUUID();

@@ -29,8 +29,10 @@ OPS_USERS=PlayerOne
 
 # --- Living World Director Tuning ---
 AI_ROAMING_MAX_ACTIVE=2
+AI_ROAMING_HARD_CAP=6
 AI_ROAMING_SPAWN_INTERVAL_SEC=1200
 AI_SPECIAL_MAX_ACTIVE=2
+AI_SPECIAL_HARD_CAP=4
 AI_SPECIAL_VISIT_INTERVAL_SEC=1080
 AI_SPECIAL_STAY_SEC=1200
 AI_GOD_IDLE_TIMEOUT_SEC=120
@@ -207,6 +209,15 @@ $RCON "list"
 - Log có `[MC1-HUMAN-AI] PVP_SKILL ... MACE_SMASH`, `SPEAR_STRIKE`, `TRIDENT_THROW`, `FIRE_CHARGE`, `MILK_CLEANSE` và `MATCH_REPORT {...}`.
 - Khi NPC cưỡi ngựa tử trận: `execute if entity @e[tag=mc1_mount_vanguard]` phải trả về `Test failed` (tự hủy hoàn toàn, không rơi yên/giáp).
 - `/tick query`: `Average time per tick < 20ms` (`20.0 TPS`).
+
+### Kiểm thử Bram `MOVE` (F-1..F-7 — chỉ chạy trên server test tách biệt)
+Chạy script tự động `scripts/test-bram-move-f3.py` trên **máy test không phải production** (bật `BRAM_MOVE_ENABLED=true` chỉ trên máy test, secret riêng, không nối `dokploy-network`):
+```bash
+python3 scripts/test-bram-move-f3.py \
+  --host 127.0.0.1 --port 25575 --password "$TEST_RCON_PASSWORD" \
+  --container <test-mc-container-name> --confirm-non-production
+```
+Script từ chối chạy nếu thiếu `--confirm-non-production` hoặc phát hiện tên container production `minecraft-server-k9wwdh`.
 
 ---
 

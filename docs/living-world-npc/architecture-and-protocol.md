@@ -14,6 +14,8 @@ Tài liệu này đặc tả chi tiết kiến trúc 2 tầng (**Body Java 20 TP
 ### Thực thể NPC trong game
 - **NPC chiến đấu, Đồng minh, God & Thương nhân dùng skin người chơi**: Sử dụng **Carpet Mod Fake Player** (`EntityPlayerMPFake`), gắn skin Fantasy **bất biến** qua `SkinRestorer` (`provider: "web"` + chữ ký mật mã Mojang đóng băng trong `ai-director/personas/pinned_skins.json` và bản sao PNG 64×64 tại `ai-director/skins/<npc_id>.png`). Trước khi spawn, `_preseed_skinrestorer_file()` ghi thẳng `<offline_uuid>.json` không cần HTTP ngoài; khi spawn/tiếp cận `<= 48m`, `_skin_set_command()` gọi `skin set web (classic|slim) "<texture_url>" <mc_name>` (không bao giờ trỏ theo username Mojang động nên skin không bao giờ bị trôi/đổi khi chủ tài khoản gốc đổi skin).
 - **Tự cân bằng đi ngủ (`players_sleeping_percentage`)**: `WorldDirector._sync_real_player_sleep_percentage()` tự tính lại `gamerule players_sleeping_percentage` mỗi khi số người chơi thật hoặc Fake Player thay đổi để việc ngủ qua đêm **chỉ tính người chơi thật**.
+- **Điều phối spawn theo cụm (Phase G2/G3)**: Khi spawn roaming hoặc thương nhân thất bại cho một cụm (vd. đang đào hầm `y < 52`), cụm đó nghỉ `5 phút` (`roaming_retry_after` / `special_retry_after`), **không** ghi vào đồng hồ đã gặp NPC và lượt đó chuyển ngay sang cụm đến hạn kế tiếp. Nếu dimension của cụm không còn thương nhân nào khả dụng (vd. `Vesper` đang có mặt ở Nether), cụm đó được bỏ qua sang cụm kế tiếp. Miễn spawn PvP `180s` đầu tính riêng theo thời điểm vào server của từng người (`player_joined_at`). Ascension Trial luôn tôn trọng trần `AI_ROAMING_HARD_CAP`: nếu thiếu chỗ sẽ cho NPC lang thang không giao tranh rời đi trước; vẫn thiếu thì từ chối bằng lời.
+- **Chặn GUI phản bội (`mc1_traitor` trên `onUseEntity`)**: Khi người chơi mang tag `mc1_traitor`, thương nhân quay mặt và chọn ngẫu nhiên không lặp trong **4 câu EN / 4 câu VI** theo `sp.clientInformation().language()`, nhắc người chơi trò chuyện trên chat để chuộc lỗi. Tương thích hai chiều với Python mới ↔ jar cũ.
 - **Bong bóng chat 3D**: Dùng entity Vanilla `minecraft:text_display` gắn tag `mc1_bubble_*`, được `HumanAiManager.trackBubble()` bám theo đầu NPC ở **20 TPS** và tự `discard()` khi hết thời gian.
 
 ---
@@ -37,6 +39,7 @@ Tất cả lệnh được đăng ký tại [HumanAiCommands.java](../../mods-sr
 | `duel` | `<botA> <botB>` | Bật `duelMode = true` cho 2 NPC đánh nhau trực tiếp 20 TPS (dùng cho **Faction Skirmish** & **Live PvP Arena Test**) |
 | `walkto` | `<bot> <targetPlayer>` | Kích hoạt lệnh đi tới người chơi bằng 3D A* Pathfinding |
 | `emote` | `<bot> <nod\|bow\|salute\|taunt\|wave> <target>` | Diễn hoạt cử chỉ cơ thể nhìn về phía người chơi |
+| `look` | `<bot> <target>` | Quay mặt tức thì về phía người chơi đang nói (Phase I3, duy trì `40 tick` khi không `HOSTILE`; bong bóng `"..."` chỉ hiện nếu LLM quá `1.2s`) |
 | `camp` | `<bot> <bandit\|merchant\|herald>` | Dựng công trình dã chiến tạm (bỏ qua nếu có công trình người chơi trong `12m`) |
 | `clearcamp` | `<bot>` | Hoàn nguyên 100% các block gốc của công trình tạm |
 | `merchant` / `unmerchant` | `<bot> <villagerTag>` | Gắn/gỡ AI tự vệ, đi dạo & bắt sự kiện tấn công cho Thương nhân (chặn mở GUI với người chơi mang tag `mc1_traitor` do `ai-director` đồng bộ mỗi 60s khi `Valoria Guild rep <= -20`) |
@@ -47,7 +50,7 @@ Tất cả lệnh được đăng ký tại [HumanAiCommands.java](../../mods-sr
 | `mend` | `<player> <pct>` | Phục hồi `pct` (vd: `0.35` = 35%) độ bền vật phẩm cầm trên tay chính cho nghi lễ **Mend Spark** |
 | `combatcheck` | `<player> <windowSec>` | Kiểm tra chống combat-log (`15s`) trước khi cho phép `astral_recall` / `astral_tether` |
 | `secondwind` | `<player> <true\|false>` | Kích hoạt phép cứu nguy **Second Wind** (trong `onAllowDeath`, chỉ cứu trước quái thường/môi trường khi `Favor >= 60`, tuyệt đối không can thiệp PvP/Boss) |
-| `builder list\|save\|delete\|marker\|box\|estimate\|start\|resume\|cancel\|status` | `<args...>` | Điều khiển **Thợ Xây Hội Hoàng Gia `Bram`** (quản lý thư viện `.nbt` động `/data/mc1-blueprints/` & `/extras/blueprints/`, lưu công trình `@bram save`, xoay 4 hướng `north/east/south/west`, san phẳng, xây blueprint, di chuyển công trình, tự leo giàn giáo) |
+| `builder list\|save\|delete\|marker\|box\|estimate\|start\|resume\|cancel\|status\|audit` | `<args...>` | Điều khiển **Thợ Xây Hội Hoàng Gia `Bram`** (quản lý thư viện `.nbt` động `/data/mc1-blueprints/` & `/extras/blueprints/`, lưu công trình `@bram save`, xoay 4 hướng `north/east/south/west`, san phẳng, xây blueprint, di chuyển công trình, tự leo giàn giáo; `audit <bot>` chỉ OP, trả read-only `mode`, `remaining`, `escrow`, `placed`, `done`, `paused`) |
 | `activity` / `afk` / `notechat` | `<player> [on\|off]` | **Hệ thống Bảo hộ AFK / Auto-Farm & Sanctuary Bell 4 tầng**: trả về trạng thái `ACTIVE\|AFK\|AUTO_FARM\|MANUAL_AFK`, tọa độ Chuông gần nhất (`24 block`), bật/tắt `!afk` (10s warm-up ngoài giao tranh), đặt lại bộ đếm khi người chơi chat |
 | `trackbubble` | `<host> <bubbleTag> <ticks>` | Bám bong bóng chat `text_display` trên đầu NPC ở 20 TPS |
 | `status` / `list` | `[<bot>]` | Kiểm tra trạng thái live của bot |
@@ -67,6 +70,7 @@ Thay vì mở socket phụ, `mc1-human-ai` ghi các dòng log có tiền tố c�
 | `NPC_VICTORY_AFK <bot> OVER <victim>` | Bắn khi người chơi chết do NPC nhưng không phản kháng & bất động/AFK | **AFK-Death Guard**: NPC lập tức rút lui (chống spawn-camp), **không** tăng Nemesis/Grudge/Elo, khóa spawn PvP tới khi người chơi quay lại di chuyển `>10m` hoặc chat |
 | `DISENGAGE <bot> FROM <target>` | Bắn 1 lần duy nhất khi NPC bị cheese/nhốt không đánh trả được qua 2 nhịp rút lui | Despawn sạch không rơi đồ, tăng mạnh `grudge_score`, nạp bài học anti-trap |
 | `GOD_SECOND_WIND <player>` | Bắn khi phép **Second Wind** của God cứu người chơi Đức Tin cao thoát chết trước quái thường/môi trường | Trừ `-25 Divine Favor`, đặt cooldown `24 giờ` và ghi sử thi thế giới |
+| `WORKER_INTERRUPTED <bot> owner=<owner> reason=<reason>` | Bắn (throttle `10s`) khi thợ bị mob cắt ngang hoặc tạm dừng (`mob_attack`, `missing_materials`, `wrong_dimension`) | Lưu `last_interruption` để đưa vào ngữ cảnh trả lời của thợ trong `2 phút` tiếp theo (Phase I4; hỗ trợ fallback từ `PAUSED:` trên JAR cũ) |
 | `MATCH_REPORT <json>` | JSON telemetry toàn trận đấu | Đưa vào `combat_harness.process_match_report()` (chạy offline ngay lập tức + xếp hàng `reflection_queue`) |
 | `PVP_SKILL <bot> <skill> ...` | Audit log kỹ năng (`MACE_SMASH`, `SPEAR_STRIKE`, `TRIDENT_THROW`, `FIRE_CHARGE`, `MILK_CLEANSE`, `VOID_BLINK_SAVE`) | Theo dõi và kiểm thử đấu trường trực tiếp |
 
@@ -146,3 +150,10 @@ sequenceDiagram
     Note over AI: Khi chỉ restart ai-director (~5s)
     AI->>MC: startup_cleanup() phát hiện NPC đang sống -> Soft-Reload Adoption (không despawn!)
 ```
+
+---
+
+## 6. Nhịp Spawn theo Nhóm Người chơi & Phanh theo Tải (`cluster_players` / `mspt` — Phase G1–G4)
+- Hàm thuần `cluster_players(positions, radius=96.0)` gom các người chơi cùng dimension và cách nhau `< radius` (tính bắc cầu) thành các nhóm độc lập. Nhờ đó, nhịp spawn mở rộng theo số nhóm thay vì một biến chung toàn server.
+- `humanai snapshot` bổ sung `mspt=<số>` trên dòng header (tương thích ngược với parser Python cũ). Phía `ai-director`, khi `mspt > 40` tạm dừng spawn mới; khi `mspt > 45` liên tục `30s` sẽ cho rời đi NPC roaming không giao tranh ở xa người chơi nhất. Khi thiếu `mspt` (chạy trên JAR cũ), phanh được bỏ qua.
+- **Gộp tin nhắn (Phase I2)**: Khi NPC đang trả lời tin đầu của người chơi, các tin kế tiếp được gộp thành **một** lượt tiếp theo (không thêm độ trễ cho tin đầu). Lệnh bắt đầu bằng `!`, `accept` của Astral Tether và phản đối bình minh/trời quang (`không`/`phản đối`/`no`) luôn chạy ngay qua luồng bypass, không bị gộp hay bỏ.

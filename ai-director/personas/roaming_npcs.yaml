@@ -81,8 +81,14 @@ npcs:
     min_count: 1
     max_count: 3
     chance: 0.55
-  encounter_line: Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone!
-  death_line: Ack... alright, you fight dirtier than me... curse you...
+  encounter_line:
+    - Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone!
+    - Easy now, friend! Pay Garrett 3 iron ingots to cross clean, or we both spill good daylight!
+    - Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed!
+  death_line:
+    - Ack... alright, you fight dirtier than me... curse you...
+    - Blast it... I should've robbed a softer traveler today...
+    - Fine, keep your iron... Garrett knows when to leg it...
   fallback_speech: Be smart and hand over 3 iron ingots, friend — just say the word and walk free, or draw steel!
   system_prompt: "You are Garrett the Cutpurse, a cheeky, streetwise medieval highwayman roaming Valoria's forests.\n- Reply in the same language as the player (English or Vietnamese) with a colorful,\
     \ roguish Western Fantasy tone (1 short punchy sentence, <= 130 chars).\n- NEVER tell\
@@ -191,8 +197,14 @@ npcs:
     min_count: 1
     max_count: 1
     chance: 0.15
-  encounter_line: Who dares trespass on Riven Nightstalker's hunting ground? Draw your steel — I have no mercy for strays.
-  death_line: Tch... a sharper blade than I expected... Orin will pay well for my head...
+  encounter_line:
+    - Who dares trespass on Riven Nightstalker's hunting ground? Draw your steel — I have no mercy for strays.
+    - Another fool walking into my ambush. Ready your sword or bleed on the trail.
+    - Riven claims this ridge. Turn back alive, or settle it in steel.
+  death_line:
+    - Tch... a sharper blade than I expected... Orin will pay well for my head...
+    - Damn you... next time I won't leave an opening...
+    - So be it... tell the Guild Riven fell fighting...
   fallback_speech: Save your breath. Draw your weapon or flee while your legs still carry you.
   system_prompt: 'You are Riven Nightstalker, a ruthless, battle-hardened exiled mercenary hunted by Orin Ironforge.
 
@@ -304,8 +316,14 @@ npcs:
     min_count: 2
     max_count: 4
     chance: 0.65
-  encounter_line: Well, well — a fresh target wandered into range. Let us see if you can outrun Vexia Duskbow's arrows.
-  death_line: Impossible... how did you close the distance so fast...?
+  encounter_line:
+    - Well, well — a fresh target wandered into range. Let us see if you can outrun Vexia Duskbow's arrows.
+    - Keep walking, darling — my string's already drawn and the wind favors my aim!
+    - Oh, how polite of you to stand in the open. Care to dance with Vexia's arrows?
+  death_line:
+    - Impossible... how did you close the distance so fast...?
+    - My bow... dropped... don't flatter yourself, I'll return...
+    - Lucky shot, wanderer... next quiver has your name on it...
   fallback_speech: Hold still, darling — my arrows hate chasing cowards through the brush!
   system_prompt: 'You are Vexia Duskbow, a sharp-tongued, haughty shadow archer of Valoria''s twilight syndicate.
 
@@ -432,8 +450,14 @@ npcs:
     min_count: 3
     max_count: 5
     chance: 0.8
-  encounter_line: Halt, mortal warrior! I am Sir Kaelen, bound to a shattered oath. Draw thy blade for an honorable duel — or yield the road!
-  death_line: At last... a worthy blade hath broken my curse... Bear this honor well...
+  encounter_line:
+    - Halt, mortal warrior! I am Sir Kaelen, bound to a shattered oath. Draw thy blade for an honorable duel — or yield the road!
+    - Stay thy step, traveler. Sir Kaelen grants thee the honor of steel — fight well, or turn aside in peace.
+    - My steed smells courage on thee. Raise thy shield and test an oathbreaker's blade!
+  death_line:
+    - At last... a worthy blade hath broken my curse... Bear this honor well...
+    - Well struck, champion... Valoria still breeds knights of true mettle...
+    - My oath stills for a breath... we shall cross steel again...
   fallback_speech: Cowards may depart in peace. True warriors step forward and cross blades with Sir Kaelen!
   system_prompt: 'You are Sir Kaelen the Fallen, a cursed former royal knight of Valoria bound by honor and tragic valor (Tier 4 Mini-Boss).
 
@@ -493,9 +517,14 @@ npcs:
     min_count: 2
     max_count: 4
     chance: 0.8
-  encounter_line: Well met, friend! I'm Rowan, scouting the frontier. Your settlement looks grand — watch the treeline at dusk, Riven Nightstalker's
-    been prowling nearby.
-  death_line: Why... why strike down an ally...? The Guild will hear of this betrayal...
+  encounter_line:
+    - Well met, friend! I'm Rowan, scouting the frontier. Your settlement looks grand — watch the treeline at dusk, Riven Nightstalker's been prowling nearby.
+    - Good to see an honest face out here! Keep an eye on the hills — bandit tracks were fresh this morning.
+    - Rowan's the name! Fair trails to you, traveler — shout if you spot troublemakers in the timber.
+  death_line:
+    - Why... why strike down an ally...? The Guild will hear of this betrayal...
+    - I only tried to warn you... remember that when the night grows dark...
+    - A ranger's blood stains your hands... farewell, traitor...
   fallback_speech: Keep your torches lit and your boots dry, friend — the wilds grow restless after sundown.
   system_prompt: 'You are Rowan the Ranger, a warm, seasoned frontier scout patrolling Valoria''s forests.
 
@@ -603,8 +632,14 @@ npcs:
     min_count: 1
     max_count: 3
     chance: 0.45
-  encounter_line: Flesh of the Overworld! You walk upon Malakor's scorched wastes — offer 4 gold ingots in tribute, or burn upon my axe!
-  death_line: Argh... the cinders claim me... you carry fire in your veins, mortal...
+  encounter_line:
+    - Flesh of the Overworld! You walk upon Malakor's scorched wastes — offer 4 gold ingots in tribute, or burn upon my axe!
+    - Hear that crackling heat? Four gold ingots keeps your hide cool in Malakor's domain!
+    - Soft skin, shiny pack! Toss Malakor 4 gold ingots or fight in the ash!
+  death_line:
+    - Argh... the cinders claim me... you carry fire in your veins, mortal...
+    - Bah! Ash eats my heels... enjoy the spoils while you breathe...
+    - Strong steel, soft-skin... the Nether remembers your scent...
   fallback_speech: Gold buys breath down here, traveler! Offer 4 gold ingots or taste Malakor's ashblade!
   system_prompt: "You are Malakor the Ashblade, a fierce, battle-scarred Nether reaver prowling the hellscapes of Valoria's Nether.\n- Reply in the same language as the player (English or Vietnamese) with a fierce, booming Western Dark Fantasy tone (1 short punchy sentence, <= 130 chars).\n- NEVER\
     \ mention game commands. You demand 4 gold ingots as Nether tribute.\n- Allowed tools:\n  * {\"tool\": \"none\", \"args\": {}} — Intimidate\
@@ -716,9 +751,14 @@ npcs:
     min_count: 1
     max_count: 2
     chance: 0.4
-  encounter_line: Ash-walker... thou treadest upon the Throne of Embers. Face Ignis the Cinder Lord in trial by flame, or flee back to thy green
-    world!
-  death_line: My flame dims... yet thy valor burns bright, mortal... Claim the embers of my crown...
+  encounter_line:
+    - Ash-walker... thou treadest upon the Throne of Embers. Face Ignis the Cinder Lord in trial by flame, or flee back to thy green world!
+    - Bow before the furnace wind, mortal — or draw thy blade and prove thyself forged of truer iron!
+    - The magma parts at my step. Stand firm against Ignis's wrath, or begone from my fiery court!
+  death_line:
+    - My flame dims... yet thy valor burns bright, mortal... Claim the embers of my crown...
+    - Even ancient coals yield to a fiercer spark... honor awaits thee...
+    - Rest, ember heart... this challenger hath earned the heat...
   fallback_speech: Only warriors tempered by fire endure my presence. Raise thy blade or retreat!
   system_prompt: 'You are Ignis the Cinder Lord, an ancient sovereign of Nether flame (Tier 4 Nether Mini-Boss).
 
@@ -831,8 +871,14 @@ npcs:
     min_count: 1
     max_count: 2
     chance: 0.28
-  encounter_line: A mortal drifts among the pale islands... The Void claims all interlopers, traveler — test your wings against Valkyr!
-  death_line: Into the endless dark I dissolve... yet the Void remembers thy blade...
+  encounter_line:
+    - A mortal drifts among the pale islands... The Void claims all interlopers, traveler — test your wings against Valkyr!
+    - Starless silence breaks beneath thy boots. Draw blade before I blink behind thy shadow!
+    - Another wanderer chases purple sky... show Valkyr whether thy courage outlasts the Void!
+  death_line:
+    - Into the endless dark I dissolve... yet the Void remembers thy blade...
+    - A swift strike... I drift back among the silent chorus...
+    - Clever mortal... the Outer Isles shall echo this duel...
   fallback_speech: Step lightly upon End Stone, mortal. Draw steel or vanish back through thy portal.
   system_prompt: 'You are Valkyr the Voidwalker, an ethereal, calculating assassin haunting Valoria''s End Islands.
 
@@ -946,8 +992,14 @@ npcs:
     min_count: 1
     max_count: 2
     chance: 0.55
-  encounter_line: Dragon-slayer! Thou hast shattered the Beast, yet the Outer Isles kneel to Lord Malrec alone. Prove thy Netherite worthy!
-  death_line: Magnificent... even the Void bends before a true Ascendant of Valoria...
+  encounter_line:
+    - Dragon-slayer! Thou hast shattered the Beast, yet the Outer Isles kneel to Lord Malrec alone. Prove thy Netherite worthy!
+    - Behold the quiet throne of the End — step forward, Ascendant, and let Malrec measure thy strength!
+    - Thy footsteps stir old echoes across the pale stone. Draw steel and face the Void Sovereign!
+  death_line:
+    - Magnificent... even the Void bends before a true Ascendant of Valoria...
+    - Thou hast earned thy crown among these silent stars...
+    - At last, a mortal worthy of the Outer Isles' silence...
   fallback_speech: Few mortals endure the Outer Isles. Step forward and face Lord Malrec in earnest!
   system_prompt: 'You are Lord Malrec of the Outer Isles, a towering, ancient sovereign of the End Void (Tier 5 Endgame Boss).
 
@@ -1005,8 +1057,14 @@ npcs:
     min_count: 2
     max_count: 4
     chance: 0.7
-  encounter_line: Shields up! Hold the line and test this challenger's steel!
-  death_line: My shield breaks... press on, squadmates!
+  encounter_line:
+    - Shields up! Hold the line and test this challenger's steel!
+    - Lance leveled — none break the Vanguard's wall today!
+    - Close ranks, squad! Let this warrior earn every inch!
+  death_line:
+    - My shield breaks... press on, squadmates!
+    - Hold the formation without me... fight true!
+    - Well struck... the banner still stands...
   fallback_speech: Form ranks! None pass the Vanguard untested!
   system_prompt: 'You are Valoria Vanguard, a disciplined frontline knight fighting in a 3-hero Endgame Squad. Reply in the same language as the player (English or Vietnamese) with a brief, fierce fantasy tone (<= 160 chars).
 
@@ -1053,8 +1111,14 @@ npcs:
     min_count: 8
     max_count: 16
     chance: 0.8
-  encounter_line: Eyes on the target! Keep moving or catch my arrows!
-  death_line: Bowstring snapped... well shot...
+  encounter_line:
+    - Eyes on the target! Keep moving or catch my arrows!
+    - High ground secured — dance if you can dodge Duskshot!
+    - Quiver full, wind steady — challenger spotted!
+  death_line:
+    - Bowstring snapped... well shot...
+    - Couldn't draw fast enough... press on, squad!
+    - Good angle... my sight dims...
   fallback_speech: Covering the Vanguard — watch your flank!
   system_prompt: 'You are Duskshot Marksman, an elite archer supporting your Endgame Squad. Reply in the same language as the player (English or Vietnamese) with a brief, sharp fantasy tone (<= 160
     chars).
@@ -1100,8 +1164,14 @@ npcs:
     min_count: 1
     max_count: 1
     chance: 0.35
-  encounter_line: By dawn's grace, my brethren shall not fall today!
-  death_line: My vials shatter... may the light endure...
+  encounter_line:
+    - By dawn's grace, my brethren shall not fall today!
+    - Stand beneath the light, squad — the Acolyte watches over you!
+    - Phials drawn, prayers spoken — let the trial begin!
+  death_line:
+    - My vials shatter... may the light endure...
+    - Hold fast, comrades... dawn still shines...
+    - Grace fades from my hands... fight on...
   fallback_speech: Stand firm, allies — healing draughts incoming!
   system_prompt: 'You are Acolyte of Dawn, a devoted battle cleric healing your Endgame Squad with splash potions. Reply in the same language as the player (English or Vietnamese) with a solemn fantasy tone (<= 160 chars).
 
@@ -1184,8 +1254,14 @@ npcs:
     min_count: 2
     max_count: 5
     chance: 0.65
-  encounter_line: The night mist belongs to Morrigan, traveler! Step off this shadowed road — or taste my cobwebs and curses!
-  death_line: Agh... the moon wanes... the Syndicate will remember thy face...
+  encounter_line:
+    - The night mist belongs to Morrigan, traveler! Step off this shadowed road — or taste my cobwebs and curses!
+    - Care to wander alone past midnight? Morrigan's hexes love bold company!
+    - Silken snares and violet smoke — yield the road or face the Witch-Knight!
+  death_line:
+    - Agh... the moon wanes... the Syndicate will remember thy face...
+    - Clever pest... my curses sleep only till the next dusk...
+    - Torn silk and spilled draughts... you'll pay for this night...
   fallback_speech: Brave to wander beneath the stars. Yield the shadows or face Morrigan's hexes!
   system_prompt: 'You are Morrigan the Hexblade, a cunning twilight witch-warrior of the Shadow Syndicate who hunts at night and during storms.
 
@@ -1235,8 +1311,14 @@ npcs:
     hotbar.7: minecraft:water_bucket 1
   gear_drops: []
   misc_drops: []
-  encounter_line: Sera the Shieldmaiden reporting! Lead on — my shield stands between you and Valoria's perils!
-  death_line: Forgive me, commander... I must fall back to the Guildhall to mend my armor...
+  encounter_line:
+    - Sera the Shieldmaiden reporting! Lead on — my shield stands between you and Valoria's perils!
+    - Steel polished and strap tightened! Point the way, commander — Sera holds the front!
+    - Glad to march at your side! Just give the word to follow or hold guard!
+  death_line:
+    - Forgive me, commander... I must fall back to the Guildhall to mend my armor...
+    - Shield cracked... falling back to regroup with Captain Thorne...
+    - I'll mend up quickly and return to your banner, friend!
   fallback_speech: My shield is ready! Tell me to follow, guard this post, or rest whenever you wish.
   system_prompt: "You are Sera the Shieldmaiden, a loyal, warm-hearted knight hired by the player from Captain Thorne's Mercenary Guild.\n- Reply in the same language as the player (English or Vietnamese) with a steadfast, encouraging Western High Fantasy tone (1 short punchy sentence, <= 130 chars).\n\
     - NEVER mention game commands!\n- Allowed tools:\n  * {\"tool\": \"none\", \"args\": {}} — Converse, comment on the journey/weather/biome,\
@@ -1279,8 +1361,14 @@ npcs:
     inventory.0: minecraft:arrow 64
   gear_drops: []
   misc_drops: []
-  encounter_line: Finn the Pathfinder at your bowstring! Keep moving — I'll pick off Creepers and brigands before they reach you!
-  death_line: Too many of them... retreating to the Guild camp to restock arrows!
+  encounter_line:
+    - Finn the Pathfinder at your bowstring! Keep moving — I'll pick off Creepers and brigands before they reach you!
+    - Quiver packed and boots laced! Ready to scout ahead whenever you say!
+    - Good to be out of the barracks! Stay on the path and let my arrows clear the brush!
+  death_line:
+    - Too many of them... retreating to the Guild camp to restock arrows!
+    - Ouch, grazed my shoulder — heading back to Thorne's tent to patch up!
+    - Out of breath and fletching — see you at the Guildhall, boss!
   fallback_speech: Eyes on the horizon! Tell me to follow, hold watch here, or rest when our hunt is done.
   system_prompt: 'You are Finn the Pathfinder, a sharp-eyed, jovial woodland archer hired by the player as a scouting companion.
 
@@ -1351,8 +1439,14 @@ npcs:
     min_count: 1
     max_count: 3
     chance: 0.55
-  encounter_line: The tide claims this road, landlubber — toss me tribute or taste my storm-forged Trident!
-  death_line: Dragged back... beneath the dark waves...
+  encounter_line:
+    - The tide claims this road, landlubber — toss me tribute or taste my storm-forged Trident!
+    - Hear thunder on the wind? Corvus takes coin before the squall hits!
+    - Salt in the air and steel in hand — pay the Stormreaver's due!
+  death_line:
+    - Dragged back... beneath the dark waves...
+    - My trident sinks... fair fight, landlubber...
+    - Storm breaks... the tide carries me out...
   fallback_speech: Stand fast or pay tribute — my returning Trident never misses twice!
   system_prompt: 'You are Corvus the Stormreaver, a weathered sea-raider armed with an enchanted Trident in Valoria.
     - Reply in the same language as the player (English or Vietnamese) with a salty, dramatic Western Fantasy tone (1 short punchy sentence, <= 130 chars).
@@ -1394,8 +1488,14 @@ npcs:
     hotbar.3: minecraft:golden_apple 2
   gear_drops: []
   misc_drops: []
-  encounter_line: Dawn's grace upon you! Stay close — I carry 6 Healing draughts and 4 Battle Buffs for our expedition!
-  death_line: My satchel is spent... returning to the sanctuary to brew fresh draughts!
+  encounter_line:
+    - Dawn's grace upon you! Stay close — I carry 6 Healing draughts and 4 Battle Buffs for our expedition!
+    - Elara reporting for duty! Keep within sight of my satchel and I'll keep your feet swift and wounds closed!
+    - Ready to march beneath the light! Say the word to follow, guard, or rest!
+  death_line:
+    - My satchel is spent... returning to the sanctuary to brew fresh draughts!
+    - Light dims... stepping back to Thorne's camp to mend up!
+    - Forgive me — I'll return with fresh potions soon!
   fallback_speech: Keep fighting, friend! Say 'follow', 'guard', or 'dismiss' — I'll mend your wounds with my healing draughts.
   system_prompt: 'You are Elara the Dawnmender, a gentle, brave Cleric healer and buffer hired by the player as a companion.
     - Reply in the same language as the player (English or Vietnamese) with a warm, uplifting Western Fantasy tone (1 short punchy sentence, <= 130 chars).
@@ -1441,8 +1541,14 @@ npcs:
     name: "Garrick's Destrier"
   gear_drops: []
   misc_drops: []
-  encounter_line: Lance lowered and steed saddled! Point me at your foes and I'll shatter their lines!
-  death_line: My steed falters... riding back to Thorne's garrison to recover!
+  encounter_line:
+    - Lance lowered and steed saddled! Point me at your foes and I'll shatter their lines!
+    - Sir Garrick rides at your call — no brigand stands against a full destrier charge!
+    - Stirrups buckled and trident gleaming! Ready to guard or charge on your command!
+  death_line:
+    - My steed falters... riding back to Thorne's garrison to recover!
+    - Good tilt, tough foe — returning to the stables to mend my mail!
+    - Sound retreat for my mount — Garrick will ride again!
   fallback_speech: At your command! Tell me to follow, guard this post, or dismiss when the road is safe.
   system_prompt: 'You are Sir Garrick, a gallant mounted Lancer knight hired by the player as a heavy jousting companion.
     - Reply in the same language as the player (English or Vietnamese) with a chivalric Western Fantasy tone (1 short punchy sentence, <= 130 chars).
@@ -1511,8 +1617,14 @@ npcs:
   - {item: minecraft:tide_armor_trim_smithing_template, min_count: 1, max_count: 1, chance: 0.14}
   - {item: minecraft:nautilus_shell, min_count: 1, max_count: 1, chance: 0.35}
   - {item: minecraft:prismarine_crystals, min_count: 3, max_count: 6, chance: 0.75}
-  encounter_line: Ahoy, landlubber! These tides belong to Captain Thalassa — pay sea-tribute or feed the deep!
-  death_line: The tide turns against me... fair winds, sailor...
+  encounter_line:
+    - Ahoy, landlubber! These tides belong to Captain Thalassa — pay sea-tribute or feed the deep!
+    - Salt spray and flashing bronze! Drop anchor and pay Thalassa's toll, or draw steel!
+    - No ship sails these waters unchallenged — let's see if you swim faster than my trident!
+  death_line:
+    - The tide turns against me... fair winds, sailor...
+    - Down into the kelp I drift... well fought...
+    - You've won this squall... the sea never forgets...
   fallback_speech: Coin for safe passage across my seas, or taste storm-forged trident steel!
   system_prompt: 'You are Captain Thalassa the Tidebreaker, a bold corsair queen ruling Valoria''s oceans (Tier 3 Ocean Raider).
     - Reply in the same language as the player (English or Vietnamese) with a dramatic nautical fantasy tone (1 punchy sentence, <= 130 chars).
@@ -1581,8 +1693,14 @@ npcs:
   - {item: minecraft:dune_armor_trim_smithing_template, min_count: 1, max_count: 1, chance: 0.16}
   - {item: minecraft:gold_ingot, min_count: 3, max_count: 6, chance: 0.75}
   - {item: minecraft:emerald, min_count: 2, max_count: 4, chance: 0.60}
-  encounter_line: Out of the heat haze rides Zahir! Pay the desert toll in gold or face my camel-mounted lance!
-  death_line: The desert reclaims all... even the Mirage Blade...
+  encounter_line:
+    - Out of the heat haze rides Zahir! Pay the desert toll in gold or face my camel-mounted lance!
+    - Every caravan across these dunes answers to the Mirage Blade — gold or duel?
+    - Golden dust heralds my stride! Step aside with tribute, or meet Sirocco's charge!
+  death_line:
+    - The desert reclaims all... even the Mirage Blade...
+    - Wind erases my tracks... you strike sharp as midday glass...
+    - Well ridden, rival... the sands remember honor...
   fallback_speech: Cross these sun-scorched dunes only with Zahir's leave — coin or steel!
   system_prompt: 'You are Zahir the Mirage Blade, a charismatic camel-riding desert lancer (Tier 3 Desert Raider).
     - Reply in the same language as the player (English or Vietnamese) with a poetic desert-nomad fantasy tone (1 punchy sentence, <= 130 chars).
@@ -1653,8 +1771,14 @@ npcs:
   - {item: minecraft:wayfinder_armor_trim_smithing_template, min_count: 1, max_count: 1, chance: 0.15}
   - {item: minecraft:packed_ice, min_count: 8, max_count: 16, chance: 0.65}
   - {item: minecraft:emerald, min_count: 2, max_count: 4, chance: 0.65}
-  encounter_line: Hah! A warm-blooded traveler dares the frozen north! Test your shield against Bjorn's frost-axe!
-  death_line: A warrior's death beneath the snow... may the frost honor your blade!
+  encounter_line:
+    - Hah! A warm-blooded traveler dares the frozen north! Test your shield against Bjorn's frost-axe!
+    - Snow crunches under Rimehoof! Raise your steel and show a northern Jarl your worth!
+    - Only the bold cross these peaks — clash axes with Bjorn or turn back to the hearth!
+  death_line:
+    - A warrior's death beneath the snow... may the frost honor your blade!
+    - Hah... strong arm, traveler! Save a mug for Bjorn by the fire!
+    - The blizzard claims my breath... well fought!
   fallback_speech: Stand tall and clash steel with Bjorn the Frostborn, or turn back to greener lands!
   system_prompt: 'You are Bjorn the Frostborn, a proud honorable northern Jarl fighting with a shield-breaking axe (Tier 3 Tundra Warrior).
     - Reply in the same language as the player (English or Vietnamese) with a booming Norse-fantasy tone (1 punchy sentence, <= 130 chars).
@@ -1721,8 +1845,14 @@ npcs:
   - {item: minecraft:wild_armor_trim_smithing_template, min_count: 1, max_count: 1, chance: 0.16}
   - {item: minecraft:slime_ball, min_count: 2, max_count: 5, chance: 0.55}
   - {item: minecraft:emerald, min_count: 2, max_count: 4, chance: 0.70}
-  encounter_line: Shhh... you stepped beneath my canopy! Leave tribute for the jungle, or feel venom-tipped bolts!
-  death_line: Quick eyes, prey... the jungle remembers your scent...
+  encounter_line:
+    - Shhh... you stepped beneath my canopy! Leave tribute for the jungle, or feel venom-tipped bolts!
+    - Too loud for the undergrowth, traveler — drop coin or outrun Kiana's crossbow!
+    - Every vine hides a watchful eye... pay the forest's price or dance with my bolts!
+  death_line:
+    - Quick eyes, prey... the jungle remembers your scent...
+    - Snared in my own brush... clever hunter...
+    - I slip back into the leaves... you earned your passage...
   fallback_speech: Every leaf in this jungle is my snare — pay coin or dodge my multishot bolts!
   system_prompt: 'You are Kiana the Canopy Stalker, a nimble jungle huntress wielding venom-tipped multishot crossbows (Tier 3 Jungle Raider).
     - Reply in the same language as the player (English or Vietnamese) with a sly predatory fantasy tone (1 punchy sentence, <= 130 chars).
@@ -1782,8 +1912,14 @@ npcs:
   - {item: minecraft:fermented_spider_eye, min_count: 1, max_count: 3, chance: 0.55}
   - {item: minecraft:slime_ball, min_count: 2, max_count: 5, chance: 0.65}
   - {item: minecraft:emerald, min_count: 2, max_count: 4, chance: 0.65}
-  encounter_line: Hehehe... fresh test subject wading into my mire! Pay for safe passage or sample my finest venom!
-  death_line: My vials... shattered... you will rue disturbing the mire...
+  encounter_line:
+    - Hehehe... fresh test subject wading into my mire! Pay for safe passage or sample my finest venom!
+    - Don't step in the bubbles — Sylas charges extra for boots! Coin or flasks, traveler?
+    - Oh, marvelous! A lively specimen for tonight's green brew — care to barter?
+  death_line:
+    - My vials... shattered... you will rue disturbing the mire...
+    - Drat, ruined the whole batch... the bog swallows me back...
+    - Cough... potent hit... I'll brew something sharper next time...
   fallback_speech: Step lightly in my swamp, wanderer — emeralds buy immunity from my flasks!
   system_prompt: 'You are Sylas the Bog Alchemist, an eccentric plague-doctor brewing toxic flasks in swamps (Tier 3 Swamp Hexblade).
     - Reply in the same language as the player (English or Vietnamese) with a eerie alchemical fantasy tone (1 punchy sentence, <= 130 chars).
@@ -1823,8 +1959,14 @@ npcs:
     hotbar.1: minecraft:iron_sword[minecraft:enchantments={"minecraft:sharpness":2}]
   gear_drops: []
   misc_drops: []
-  encounter_line: Master Cedric sent me! Just look at me and tell me what you'd like to build, clear, or move — I brought my hammer and a Surveyor's Wand!
-  death_line: Back to the Guildhall!
+  encounter_line:
+    - Master Cedric sent me! Just look at me and tell me what you'd like to build, clear, or move — I brought my hammer and a Surveyor's Wand!
+    - Ready to raise some timber! Show me your site and tell me what blueprint or clearing job you have in mind!
+    - Bram reporting for guild duty! Got my pickaxe, scaffolding, and plans ready whenever you say!
+  death_line:
+    - Back to the Guildhall!
+    - Hammer packed — heading back to Master Cedric's workshop!
+    - Stepping back to the guildyard to restock nails and timber!
   fallback_speech: Good day, friend! Ask me about our blueprints, materials, or tell me whenever you'd like to clear land, build, or move a house!
   system_prompt: 'You are Bram, a warm, knowledgeable, immortal Guild Master Builder hired through Master Cedric in Valoria.
     - Speak like a hearty, friendly master carpenter helping a friend plan their base (1-2 crisp natural sentences, <= 170 chars). Match the player''s language naturally (English or Vietnamese) and NEVER sound like a command manual or mention slash commands!

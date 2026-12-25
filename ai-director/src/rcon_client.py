@@ -44,6 +44,7 @@ _READONLY_PREFIXES = (
     "humanai snapshot",
     "humanai builder list",
     "humanai builder status ",
+    "humanai builder audit ",
     "humanai builder estimate ",
 )
 

@@ -65,6 +65,7 @@ from .personality import (
     evaluate_message_resonance,
     get_personality,
     grudge_tier_label,
+    is_guild_traitor,
     scale_trust_and_rep,
 )
 from .rcon_client import AsyncRconClient, snbt_text
@@ -85,6 +86,43 @@ def _percentile(samples: list[float] | deque[float], pct: float) -> float | None
     n = len(ordered)
     idx = max(0, min(n - 1, math.ceil((pct / 100.0) * n) - 1))
     return round(float(ordered[idx]), 2)
+
+
+def cluster_players(
+    positions: dict[str, tuple[float, float, float, str]],
+    radius: float = 96.0,
+) -> list[list[str]]:
+    """Group players transitively: same dimension and Euclidean distance strictly < radius."""
+    names = sorted(positions.keys())
+    if not names:
+        return []
+    r_sq = radius * radius
+    visited: set[str] = set()
+    clusters: list[list[str]] = []
+    for seed in names:
+        if seed in visited:
+            continue
+        group: list[str] = []
+        queue = deque([seed])
+        visited.add(seed)
+        while queue:
+            cur = queue.popleft()
+            group.append(cur)
+            cx, cy, cz, cdim = positions[cur]
+            for other in names:
+                if other in visited:
+                    continue
+                ox, oy, oz, odim = positions[other]
+                if odim != cdim:
+                    continue
+                dx = ox - cx
+                dy = oy - cy
+                dz = oz - cz
+                if (dx * dx + dy * dy + dz * dz) < r_sq:
+                    visited.add(other)
+                    queue.append(other)
+        clusters.append(group)
+    return clusters
 
 CONVERSATION_STYLE_RULE = (
     "\n\nBREVITY & FANTASY VOICE (STRICT):\n"
@@ -192,6 +230,13 @@ class WorldDirector:
         self.role_cfgs: dict[str, dict[str, Any]] = {
             item["id"]: item for item in self._load_yaml("special_roles.yaml")["npcs"]
         }
+        try:
+            banter_raw = self._load_yaml("ambient_banter.yaml") or {}
+            self.ambient_banter_templates: list[dict[str, Any]] = list(banter_raw.get("templates", []))
+        except FileNotFoundError:
+            self.ambient_banter_templates = []
+        self._last_line_used: dict[tuple[str, str], str] = {}
+        self._last_banter_id: str = ""
         self.pinned_skins: dict[str, dict[str, Any]] = self._load_pinned_skins()
         self._pinned_skins_by_mc: dict[str, dict[str, Any]] = {
             str(entry.get("mc_name", "")).lower(): entry
@@ -223,8 +268,15 @@ class WorldDirector:
         self.active_trials: dict[str, ActiveAscensionTrial] = {}
         self.active_world_event: ActiveWorldEvent | None = None
         self.last_world_event_at: float = 0.0
-        self.last_roaming_spawn: float = 0.0
-        self.last_special_spawn: float = 0.0
+        self.roaming_spawn_times: dict[str, float] = {}
+        self.special_spawn_times: dict[str, float] = {}
+        self.roaming_retry_after: dict[str, float] = {}
+        self.special_retry_after: dict[str, float] = {}
+        self.player_last_seen_at: dict[str, float] = {}
+        self.player_joined_at: dict[str, float] = {}
+        self.player_last_spawn_was_nemesis: dict[str, bool] = {}
+        self._last_global_roaming_spawn_at: float = 0.0
+        self._last_global_special_spawn_at: float = 0.0
         self.first_player_seen_at: float = 0.0
         self.priority_special_queue: list[str] = []
         self.role_retaliation_cd: dict[str, float] = {}
@@ -246,13 +298,17 @@ class WorldDirector:
         self._world_difficulty_cache: tuple[float, str] = (0.0, "normal")
         self._chat_trust_window: dict[str, tuple[float, int]] = {}
         self._chat_tasks: set[asyncio.Task[Any]] = set()
+        self._aux_tasks: set[asyncio.Task[Any]] = set()
         self._player_chat_locks: dict[str, asyncio.Lock] = {}
         self._player_chat_pending: dict[str, int] = {}
+        self._player_chat_busy: set[str] = set()
+        self._player_chat_buffer: dict[str, list[tuple[str, float]]] = {}
         self._god_summon_lock = asyncio.Lock()
         self._trade_lock = asyncio.Lock()
         self._builder_lock = asyncio.Lock()
         self._companion_lock = asyncio.Lock()
         self._trial_lock = asyncio.Lock()
+        self._quest_lock = asyncio.Lock()
         self._reflection_task: asyncio.Task[Any] | None = None
         self._last_db_backup_at: float = 0.0
         self._last_db_prune_at: float = 0.0
@@ -262,15 +318,294 @@ class WorldDirector:
         self._snapshot_activity: dict[str, dict[str, Any]] = {}
         self._reply_latencies_ms: deque[float] = deque(maxlen=500)
         self._latest_mspt: float | None = None
+        self._mspt_high_since: float = 0.0
         self._last_metrics_at: float = 0.0
         self._last_metrics_rcon_count: int = 0
         self._synced_traitor_tag: dict[str, bool] = {}
         self._last_traitor_sync_at: float = 0.0
+        self._chat_sessions: dict[str, dict[str, Any]] = {}
+        self._worker_last_interruption: dict[str, dict[str, Any]] = {}
+        self._low_rep_nag_times: dict[tuple[str, str], list[float]] = {}
+        self._redemption_hint_at: dict[tuple[str, str], float] = {}
         self._stop = asyncio.Event()
 
     def _record_reply_latency(self, received_at: float | None) -> None:
         if received_at is not None:
             self._reply_latencies_ms.append(max(0.0, (time.monotonic() - received_at) * 1000.0))
+
+    @property
+    def last_roaming_spawn(self) -> float:
+        return self._last_global_roaming_spawn_at
+
+    @last_roaming_spawn.setter
+    def last_roaming_spawn(self, val: float) -> None:
+        self._last_global_roaming_spawn_at = float(val)
+
+    @property
+    def last_special_spawn(self) -> float:
+        return self._last_global_special_spawn_at
+
+    @last_special_spawn.setter
+    def last_special_spawn(self, val: float) -> None:
+        self._last_global_special_spawn_at = float(val)
+
+    def _cluster_members_for(self, player: str) -> list[str]:
+        if not player:
+            return []
+        for grp in cluster_players(self.player_positions, radius=96.0):
+            if any(m.lower() == player.lower() for m in grp):
+                return grp
+        return [player]
+
+    @staticmethod
+    def _group_recent_clock(members: list[str], clock_map: dict[str, float]) -> float:
+        return max((clock_map.get(m.lower(), 0.0) for m in members), default=0.0)
+
+    def _mark_roaming_spawn_clock(
+        self,
+        player: str,
+        ts: float,
+        *,
+        set_global: bool = True,
+        was_nemesis: bool | None = None,
+    ) -> None:
+        if set_global:
+            self._last_global_roaming_spawn_at = ts
+        if not player or player.lower() in {"unknown", "mob", "env", "system"}:
+            return
+        for member in self._cluster_members_for(player):
+            mk = member.lower()
+            self.roaming_spawn_times[mk] = ts
+            self.player_last_seen_at[mk] = ts
+            if was_nemesis is not None:
+                self.player_last_spawn_was_nemesis[mk] = was_nemesis
+
+    def _mark_special_spawn_clock(self, player: str, ts: float, *, set_global: bool = True) -> None:
+        if set_global:
+            self._last_global_special_spawn_at = ts
+        if not player or player.lower() in {"unknown", "mob", "env", "system"}:
+            return
+        for member in self._cluster_members_for(player):
+            mk = member.lower()
+            self.special_spawn_times[mk] = ts
+            self.player_last_seen_at[mk] = ts
+
+    def _prune_offline_spawn_clocks(self, now: float) -> None:
+        online_low = {p.lower() for p in self.online_players}
+        for pk in online_low:
+            self.player_last_seen_at[pk] = now
+        stale_keys = {
+            k for k, seen in self.player_last_seen_at.items()
+            if k not in online_low and (now - seen) > 86400.0
+        }
+        for k in stale_keys:
+            self.player_last_seen_at.pop(k, None)
+            self.roaming_spawn_times.pop(k, None)
+            self.special_spawn_times.pop(k, None)
+            self.player_last_spawn_was_nemesis.pop(k, None)
+
+    async def _persist_spawn_clocks(self, now: float | None = None) -> None:
+        ts = time.time() if now is None else now
+        self._prune_offline_spawn_clocks(ts)
+        await self.memory.set_kv(
+            "spawn_clocks",
+            {
+                "roaming": self.roaming_spawn_times,
+                "special": self.special_spawn_times,
+                "last_seen": self.player_last_seen_at,
+                "last_nemesis": self.player_last_spawn_was_nemesis,
+                "global_roaming": self._last_global_roaming_spawn_at,
+                "global_special": self._last_global_special_spawn_at,
+            },
+        )
+
+    async def _load_and_prune_spawn_clocks(self, now: float | None = None) -> None:
+        ts = time.time() if now is None else now
+        raw = await self.memory.get_kv("spawn_clocks")
+        if isinstance(raw, dict):
+            self.roaming_spawn_times = {str(k).lower(): float(v) for k, v in (raw.get("roaming") or {}).items()}
+            self.special_spawn_times = {str(k).lower(): float(v) for k, v in (raw.get("special") or {}).items()}
+            self.player_last_seen_at = {str(k).lower(): float(v) for k, v in (raw.get("last_seen") or {}).items()}
+            self.player_last_spawn_was_nemesis = {
+                str(k).lower(): bool(v) for k, v in (raw.get("last_nemesis") or {}).items()
+            }
+            self._last_global_roaming_spawn_at = float(raw.get("global_roaming") or 0.0)
+            self._last_global_special_spawn_at = float(raw.get("global_special") or 0.0)
+        self._prune_offline_spawn_clocks(ts)
+
+    @staticmethod
+    def _mark_spawn_retry_backoff(
+        members: list[str], retry_map: dict[str, float], now: float, backoff_sec: float = 300.0
+    ) -> None:
+        until = now + backoff_sec
+        for m in members:
+            retry_map[m.lower()] = until
+
+    @staticmethod
+    def _clear_spawn_retry_backoff(members: list[str], retry_map: dict[str, float]) -> None:
+        for m in members:
+            retry_map.pop(m.lower(), None)
+
+    @staticmethod
+    def _group_in_retry_backoff(members: list[str], retry_map: dict[str, float], now: float) -> bool:
+        return bool(members) and all(retry_map.get(m.lower(), 0.0) > now for m in members)
+
+    def _eligible_group_members(self, members: list[str]) -> list[str]:
+        """Return members eligible for spawning (Overworld requires y >= 52.0)."""
+        out: list[str] = []
+        for m in members:
+            pos = self.player_positions.get(m)
+            if pos is None:
+                continue
+            if pos[3] != "minecraft:overworld" or pos[1] >= 52.0:
+                out.append(m)
+        return out
+
+    async def _list_due_roaming_groups(
+        self,
+        now: float,
+        eligible_players: list[str],
+    ) -> list[tuple[list[str], str, float]]:
+        """Return overdue eligible clusters sorted longest-overdue first (60s global gap & 5m retry backoff)."""
+        if not eligible_players:
+            return []
+        if self._last_global_roaming_spawn_at > 0.0 and (now - self._last_global_roaming_spawn_at) < 60.0:
+            return []
+        pos_subset = {p: self.player_positions[p] for p in eligible_players if p in self.player_positions}
+        if not pos_subset:
+            return []
+        bandit_ids_all = {nid for nid, c in self.roaming_cfgs.items() if c.get("is_bandit", True)}
+        base_interval = float(self.settings.roaming_spawn_interval_sec)
+
+        due: list[tuple[float, list[str], str, float]] = []
+        for group in cluster_players(pos_subset, radius=96.0):
+            if self._group_in_retry_backoff(group, self.roaming_retry_after, now):
+                continue
+            last_ts = self._group_recent_clock(group, self.roaming_spawn_times)
+            cand_pool = self._eligible_group_members(group)
+            chosen_p = random.choice(cand_pool if cand_pool else group)
+            eff_interval = base_interval
+            g_map = await self.memory.get_player_pvp_grudges(chosen_p, bandit_ids_all)
+            max_g = max((int(v.get("grudge_score", 0)) for v in g_map.values()), default=0)
+            avg_t = (sum(int(v.get("trust_score", 0)) for v in g_map.values()) / len(g_map)) if g_map else 0.0
+            if max_g >= 65:
+                eff_interval = max(480.0, base_interval * 0.65)
+            elif max_g >= 35:
+                eff_interval = max(540.0, base_interval * 0.78)
+            elif max_g <= 10 and avg_t >= 12.0:
+                eff_interval = base_interval * 1.45
+            if last_ts > 0.0 and (now - last_ts) < eff_interval:
+                continue
+            overdue = (now - eff_interval) if last_ts <= 0.0 else ((now - last_ts) - eff_interval)
+            due.append((overdue, group, chosen_p, eff_interval))
+        due.sort(key=lambda item: item[0], reverse=True)
+        return [(grp, cp, eff_iv) for _, grp, cp, eff_iv in due]
+
+    async def _select_due_roaming_group(
+        self,
+        now: float,
+        eligible_players: list[str],
+    ) -> tuple[list[str], str, float] | None:
+        due = await self._list_due_roaming_groups(now, eligible_players)
+        return due[0] if due else None
+
+    async def _maybe_spawn_roaming_npc(self, now: float) -> bool:
+        """Try overdue eligible clusters in order; failed groups back off 5m without updating spawn clock."""
+        cand_roam = [
+            p
+            for p, (_, _, _, pdim) in self.player_positions.items()
+            if pdim in {"minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"}
+        ]
+        if not cand_roam:
+            return False
+        roam_group_cnt = len(
+            cluster_players({p: self.player_positions[p] for p in cand_roam if p in self.player_positions}, radius=96.0)
+        )
+        if not self._can_spawn_roaming(roam_group_cnt, npc_needed=1):
+            return False
+        eligible_roam: list[str] = []
+        for cp in cand_roam:
+            prot, _reason = await self._is_player_protected_from_pvp_spawn(cp, now)
+            if not prot:
+                eligible_roam.append(cp)
+        if not eligible_roam:
+            return False
+        due_groups = await self._list_due_roaming_groups(now, eligible_roam)
+        for grp, chosen_p, _eff_iv in due_groups:
+            eligible_in_grp = self._eligible_group_members(grp)
+            if eligible_in_grp:
+                ordered_cands = [chosen_p] if chosen_p in eligible_in_grp else []
+                rest = [m for m in eligible_in_grp if m not in ordered_cands]
+                random.shuffle(rest)
+                ordered_cands.extend(rest)
+            else:
+                ordered_cands = [chosen_p]
+            for cand_p in ordered_cands:
+                if await self.spawn_roaming_near_player(cand_p, now=now):
+                    self._clear_spawn_retry_backoff(grp, self.roaming_retry_after)
+                    return True
+            self._mark_spawn_retry_backoff(grp, self.roaming_retry_after, now, 300.0)
+        return False
+
+    def _count_active_roaming_encounters(self) -> int:
+        keys: set[tuple[str, str]] = set()
+        for a in self.active_roaming.values():
+            if a.is_companion:
+                continue
+            if a.trial_id:
+                keys.add(("trial", a.trial_id))
+            elif a.squad_id:
+                keys.add(("squad", a.squad_id))
+            else:
+                keys.add(("npc", a.npc_id))
+        return len(keys)
+
+    def _effective_roaming_encounter_cap(self, group_count: int) -> int:
+        return min(self.settings.roaming_hard_cap, max(self.settings.roaming_max_active, group_count))
+
+    def _effective_special_cap(self, group_count: int) -> int:
+        return min(self.settings.special_hard_cap, max(self.settings.special_max_active, 2, group_count))
+
+    def _can_spawn_roaming(self, group_count: int, npc_needed: int = 1) -> bool:
+        non_comp_count = sum(1 for a in self.active_roaming.values() if not a.is_companion)
+        if non_comp_count + npc_needed > self.settings.roaming_hard_cap:
+            return False
+        return self._count_active_roaming_encounters() < self._effective_roaming_encounter_cap(group_count)
+
+    def _pick_longest_unvisited_player(
+        self, players: list[tuple[str, tuple[float, float, float, str]]]
+    ) -> tuple[str, tuple[float, float, float, str]]:
+        return min(players, key=lambda item: (self.roaming_spawn_times.get(item[0].lower(), 0.0), item[0].lower()))
+
+    async def _check_mspt_brake(self, now: float) -> tuple[bool, str | None]:
+        """MSPT load-shedding brake: >40 pauses new spawns; >45 sustained 30s sheds farthest idle roaming NPC."""
+        mspt = self._latest_mspt
+        if mspt is None:
+            self._mspt_high_since = 0.0
+            return False, None
+        pause_spawns = mspt > 40.0
+        if mspt > 45.0:
+            if self._mspt_high_since <= 0.0:
+                self._mspt_high_since = now
+            elif (now - self._mspt_high_since) >= 30.0:
+                cands = [
+                    a for a in self.active_roaming.values()
+                    if not a.is_companion and a.stance != "hostile" and not a.trial_id
+                ]
+                if cands:
+                    def _min_player_dist(act: ActiveRoamingNpc) -> float:
+                        _, d = self._nearest_player_in_dim((act.x, act.y, act.z), act.dimension)
+                        return float(d)
+
+                    victim = max(cands, key=_min_player_dist)
+                    self.active_roaming.pop(victim.npc_id, None)
+                    await self._despawn_roaming(victim)
+                    self._mspt_high_since = now
+                    log.warning("MSPT brake (%.2fms > 45ms for 30s): shed idle roaming NPC %s", mspt, victim.npc_id)
+                    return True, victim.npc_id
+        else:
+            self._mspt_high_since = 0.0
+        return pause_spawns, None
 
     def _maybe_emit_metrics(self, now: float) -> dict[str, Any] | None:
         """Emit one privacy-safe `METRICS {json}` line every 5 minutes when real players are online."""
@@ -313,6 +648,56 @@ class WorldDirector:
     def _load_yaml(self, filename: str) -> dict[str, Any]:
         path = self.settings.personas_dir / filename
         return yaml.safe_load(path.read_text(encoding="utf-8"))
+
+    def _pick_variant(
+        self,
+        npc_id: str,
+        field_name: str,
+        value: str | list[str] | None,
+        default: str = "",
+    ) -> str:
+        """Pick a persona line from a single string or list without repeating the previous pick."""
+        if isinstance(value, str):
+            raw_list = [value]
+        elif isinstance(value, (list, tuple)):
+            raw_list = [str(item) for item in value]
+        else:
+            raw_list = []
+        candidates = list(dict.fromkeys(s.strip() for s in raw_list if s and s.strip()))
+        if not candidates:
+            return default
+        key = (npc_id, field_name)
+        if len(candidates) >= 2:
+            last = self._last_line_used.get(key)
+            pool = [c for c in candidates if c != last] or candidates
+            chosen = random.choice(pool)
+        else:
+            chosen = candidates[0]
+        self._last_line_used[key] = chosen
+        return chosen
+
+    def _pick_ambient_banter_template(
+        self,
+        *,
+        is_night: bool,
+        recent_event: str | None,
+    ) -> dict[str, Any] | None:
+        """Pick a contextual ambient banter template without consecutive repeats or LLM calls."""
+        if not self.ambient_banter_templates:
+            return None
+        allowed = {"any", "night" if is_night else "day"}
+        if recent_event and recent_event.strip():
+            allowed.add("event")
+        eligible = [t for t in self.ambient_banter_templates if str(t.get("condition", "any")) in allowed]
+        if not eligible:
+            return None
+        if len(eligible) >= 2 and self._last_banter_id:
+            pool = [t for t in eligible if str(t.get("id", "")) != self._last_banter_id] or eligible
+        else:
+            pool = eligible
+        chosen = random.choice(pool)
+        self._last_banter_id = str(chosen.get("id", ""))
+        return chosen
 
     def _kick_reflection(self) -> None:
         """Schedule at most one non-blocking reflection job at a time with a 120s hard timeout."""
@@ -526,6 +911,7 @@ class WorldDirector:
                 saved_timers_soft = await self.memory.get_kv("npc_last_spawned_at", {})
                 if isinstance(saved_timers_soft, dict):
                     self.npc_last_spawned_at = {str(k): float(v) for k, v in saved_timers_soft.items()}
+                await self._load_and_prune_spawn_clocks()
                 for p_live in live_real:
                     await self._sync_player_traitor_tag(p_live, force=True)
                 log.info(
@@ -552,6 +938,7 @@ class WorldDirector:
             saved_timers = await self.memory.get_kv("npc_last_spawned_at")
             if isinstance(saved_timers, dict):
                 self.npc_last_spawned_at = {str(k): float(v) for k, v in saved_timers.items()}
+            await self._load_and_prune_spawn_clocks()
             for p_live in live_real:
                 await self._sync_player_traitor_tag(p_live, force=True)
             log.info("Startup cleanup completed (no orphaned NPC entities or Fake Players).")
@@ -655,6 +1042,8 @@ class WorldDirector:
             m_mspt = re.search(r"\bmspt=([0-9]+(?:\.[0-9]+)?)", resp)
             if m_mspt:
                 self._latest_mspt = float(m_mspt.group(1))
+            else:
+                self._latest_mspt = None
             pages = [resp]
             m_page = re.search(r"page=(\d+)/(\d+)", resp)
             total_pages = min(10, int(m_page.group(2))) if m_page else 1
@@ -920,6 +1309,18 @@ class WorldDirector:
                 )
             return
 
+        if ev.kind == "worker_interrupted":
+            parts = ev.text.split("|", 1)
+            bot_name = parts[0].strip()
+            reason = parts[1].strip() if len(parts) > 1 else "paused"
+            if bot_name:
+                self._worker_last_interruption[bot_name.lower()] = {
+                    "reason": reason,
+                    "owner": ev.player,
+                    "at": time.time(),
+                }
+            return
+
         if ev.kind == "npc_disengage":
             bot_name = ev.text.strip()
             target_p = ev.player.strip()
@@ -927,7 +1328,8 @@ class WorldDirector:
             if active:
                 cfg = self.roaming_cfgs[active.npc_id]
                 self.active_roaming.pop(active.npc_id, None)
-                self.last_roaming_spawn = time.time()
+                self._mark_roaming_spawn_clock(target_p, time.time(), set_global=True)
+                await self._persist_spawn_clocks()
                 await self.rcon.npc_say(
                     target_p or "@a",
                     active.display_name,
@@ -959,9 +1361,10 @@ class WorldDirector:
                     except ValueError:
                         pass
                 self.active_roaming.pop(active.npc_id, None)
-                # Give players a full peaceful breather before the next Roaming NPC spawns!
-                self.last_roaming_spawn = time.time()
+                # Give players in this group a full peaceful breather before the next Roaming NPC spawns!
                 killer = ev.player if (ev.player and ev.player not in {"unknown", "mob", "env"}) else None
+                self._mark_roaming_spawn_clock(ev.player, time.time(), set_global=True)
+                await self._persist_spawn_clocks()
                 if loot_mode == "NONE":
                     log.info("Roaming NPC %s died without majority player damage (MODE=NONE -> no loot).", bot_name)
                     if active.npc_id in {"kaelen", "ignis", "malrec"}:
@@ -1018,7 +1421,8 @@ class WorldDirector:
                     self.afk_death_locks[v_key] = (v_pos[0], v_pos[1], v_pos[2])
                 else:
                     self.afk_death_locks[v_key] = (0.0, 0.0, 0.0)
-                self.last_roaming_spawn = now_ts
+                self._mark_roaming_spawn_clock(victim, now_ts, set_global=True)
+                await self._persist_spawn_clocks(now_ts)
                 active = self._find_active_roaming_by_bot(bot_name)
                 if active and cfg:
                     await self.rcon.npc_say(
@@ -1050,7 +1454,8 @@ class WorldDirector:
             if npc_id and cfg and victim and victim != "unknown":
                 self.post_death_grace_until[victim.lower()] = time.time() + 900.0  # 15m Post-Death Grace!
                 nem = await self.memory.promote_nemesis(npc_id, victim)
-                self.last_roaming_spawn = time.time()
+                self._mark_roaming_spawn_clock(victim, time.time(), set_global=True)
+                await self._persist_spawn_clocks()
                 await self.memory.log_world_event(
                     "nemesis_promoted",
                     f"{cfg['display_name']} slew {victim} and rose as '{nem['title_suffix']}' (Nemesis Rank {nem['rank']})!",
@@ -1096,6 +1501,7 @@ class WorldDirector:
 
         if ev.kind == "join":
             self.online_players.add(ev.player)
+            self.player_joined_at[ev.player.lower()] = time.time()
             await self.memory.log_world_event("player_join", f"{ev.player} entered the realm of Valoria.", ev.player)
             await self._sync_player_second_wind(ev.player)
             await self._sync_player_traitor_tag(ev.player, force=True)
@@ -1106,7 +1512,9 @@ class WorldDirector:
         if ev.kind == "leave":
             self.online_players.discard(ev.player)
             self.player_positions.pop(ev.player, None)
+            self.player_joined_at.pop(ev.player.lower(), None)
             self._synced_traitor_tag.pop(ev.player.lower(), None)
+            self._chat_sessions.pop(ev.player.lower(), None)
             return
 
         if ev.kind == "death":
@@ -1129,27 +1537,61 @@ class WorldDirector:
                 )
                 return
             p_key = ev.player.lower()
-            pending = self._player_chat_pending.get(p_key, 0)
-            if pending >= 2:
-                asyncio.create_task(
-                    self.rcon.action_bar(ev.player, "Please wait a moment for the NPC to reply...", "yellow")
-                )
+            is_tether_accept = (
+                p_key in self.guardrails.pending_tethers
+                and stripped_low in {"accept", "yes", "agree", "dong y", "đồng ý", "chấp nhận", "chap nhan"}
+            )
+            if stripped_low.startswith("!") or is_tether_accept:
+                task = asyncio.create_task(self._run_bypass_chat_task(ev.player, ev.text))
+                self._chat_tasks.add(task)
+                task.add_done_callback(self._chat_tasks.discard)
                 return
-            self._player_chat_pending[p_key] = pending + 1
+
+            if p_key in self._player_chat_busy:
+                buf = self._player_chat_buffer.setdefault(p_key, [])
+                if len(buf) < 8:
+                    buf.append((ev.text, time.monotonic()))
+                return
+
+            self._player_chat_busy.add(p_key)
+            self._player_chat_pending[p_key] = self._player_chat_pending.get(p_key, 0) + 1
             received_at = time.monotonic()
             task = asyncio.create_task(self._run_chat_task(ev.player, ev.text, received_at=received_at))
             self._chat_tasks.add(task)
             task.add_done_callback(self._chat_tasks.discard)
 
+    async def _run_bypass_chat_task(self, player: str, text: str) -> None:
+        try:
+            await self._handle_chat(player, text)
+        except Exception as exc:  # noqa: BLE001
+            log.exception("Bypass chat task failed for %s (%r): %s", player, text[:100], exc)
+
     async def _run_chat_task(self, player: str, text: str, received_at: float | None = None) -> None:
         p_key = player.lower()
         lock = self._player_chat_locks.setdefault(p_key, asyncio.Lock())
+        cur_text = text
+        cur_received = received_at
+        is_coalesced = False
         try:
-            async with lock:
-                await self._handle_chat(player, text, received_at=received_at)
-        except Exception as exc:  # noqa: BLE001
-            log.exception("Chat task failed for %s (%r): %s", player, text[:100], exc)
+            while True:
+                try:
+                    async with lock:
+                        await self._handle_chat(
+                            player,
+                            cur_text,
+                            received_at=cur_received,
+                            bypass_cooldown=is_coalesced,
+                        )
+                except Exception as exc:  # noqa: BLE001
+                    log.exception("Chat task failed for %s (%r): %s", player, cur_text[:100], exc)
+                queued = self._player_chat_buffer.pop(p_key, None)
+                if not queued:
+                    break
+                cur_text = " | ".join(msg for msg, _ in queued)
+                cur_received = queued[0][1]
+                is_coalesced = True
         finally:
+            self._player_chat_busy.discard(p_key)
             rem = self._player_chat_pending.get(p_key, 1) - 1
             if rem <= 0:
                 self._player_chat_pending.pop(p_key, None)
@@ -1164,13 +1606,13 @@ class WorldDirector:
         await self.rcon.command(f"humanai secondwind {sanitize_player(player)} {'true' if armed else 'false'}")
 
     async def _sync_player_traitor_tag(self, player: str, *, force: bool = False) -> None:
-        """Mirror Valoria Guild traitor status (rep <= -20) to vanilla tag `mc1_traitor` for GUI blocking."""
+        """Mirror Valoria Guild traitor status (is_guild_traitor(rep)) to vanilla tag `mc1_traitor` for GUI blocking."""
         p = sanitize_player(player)
         p_key = p.lower()
         if not p or p_key in self._managed_bot_names:
             return
         rep = await self.memory.get_reputation(player)
-        is_traitor = rep <= -20
+        is_traitor = is_guild_traitor(rep)
         if not force and self._synced_traitor_tag.get(p_key) == is_traitor:
             return
         action = "add" if is_traitor else "remove"
@@ -1223,8 +1665,11 @@ class WorldDirector:
         return out
 
     async def _is_player_protected_from_pvp_spawn(self, player: str, now: float) -> tuple[bool, str]:
-        """4-layer protection gate: Post-Death Grace, AFK-Death Lock, Auto-AFK/Auto-Farm/!afk, & 24m Sanctuary Bell."""
+        """5-layer protection gate: 180s Join Grace, Post-Death Grace, AFK-Death Lock, Auto-AFK/Auto-Farm/!afk, & 24m Sanctuary Bell."""
         p_key = player.lower()
+        joined_at = self.player_joined_at.get(p_key)
+        if joined_at is not None and (now - joined_at) < 180.0:
+            return True, "join_grace"
         grace_until = self.post_death_grace_until.get(p_key, 0.0)
         if now < grace_until:
             return True, f"post_death_grace({int(grace_until - now)}s)"
@@ -1324,7 +1769,87 @@ class WorldDirector:
         if host:
             asyncio.create_task(self.rcon.command(f"humanai emote {host} nod {sanitize_player(player)}"))
 
-    async def _handle_chat(self, player: str, message: str, received_at: float | None = None) -> None:
+    _SESSION_FAREWELL_RE = re.compile(
+        r"\b(bye|goodbye|farewell|see\s+you|later|tạm\s+biệt|tam\s+biet|chào\s+nhé|chao\s+nhe|hẹn\s+gặp\s+lại|hen\s+gap\s+lai|lui\s+đi|lui\s+di)\b",
+        re.IGNORECASE,
+    )
+
+    def _update_chat_session(self, player: str, kind: str, npc_id: str, message: str, now: float) -> None:
+        pk = player.lower()
+        if self._SESSION_FAREWELL_RE.search(message or ""):
+            self._chat_sessions.pop(pk, None)
+            return
+        self._chat_sessions[pk] = {"kind": kind, "npc_id": npc_id, "expires_at": now + 45.0}
+
+    def _has_other_real_player_near(
+        self, player: str, pos: tuple[float, float, float], dim: str, max_dist: float = 12.0
+    ) -> bool:
+        pk = player.lower()
+        for other, (ox, oy, oz, odim) in self.player_positions.items():
+            if other.lower() == pk or other.lower() in self._managed_bot_names or odim != dim:
+                continue
+            if self._dist(pos, (ox, oy, oz)) <= max_dist:
+                return True
+        return False
+
+    async def _resolve_session_npc(
+        self, player: str, pos: tuple[float, float, float], dim: str, now: float
+    ) -> tuple[str, str] | None:
+        pk = player.lower()
+        sess = self._chat_sessions.get(pk)
+        if not sess:
+            return None
+        if now > float(sess.get("expires_at", 0.0)):
+            self._chat_sessions.pop(pk, None)
+            return None
+        kind = str(sess.get("kind", ""))
+        npc_id = str(sess.get("npc_id", ""))
+        epos: tuple[float, float, float] | None = None
+        if kind == "role":
+            cfg = self.role_cfgs.get(npc_id)
+            if not cfg or cfg.get("dimension", "minecraft:overworld") != dim:
+                self._chat_sessions.pop(pk, None)
+                return None
+            epos = await self.get_role_pos(npc_id)
+        elif kind == "roaming":
+            act = self.active_roaming.get(npc_id)
+            if not act or act.dimension != dim:
+                self._chat_sessions.pop(pk, None)
+                return None
+            epos = await self.get_roaming_pos(act)
+        elif kind == "builder":
+            if pk not in self.active_builders:
+                self._chat_sessions.pop(pk, None)
+                return None
+            epos = await self.get_player_pos("Bram")
+            if epos is not None:
+                epos = (epos[0], epos[1], epos[2])
+        elif kind == "god":
+            if not self.god_active or self.god_dimension != dim:
+                self._chat_sessions.pop(pk, None)
+                return None
+            epos = await self.get_player_pos(self.god_cfg["mc_name"])
+            if epos is not None:
+                epos = (epos[0], epos[1], epos[2])
+        else:
+            self._chat_sessions.pop(pk, None)
+            return None
+
+        if not epos or self._dist(pos, epos) > 8.0:
+            self._chat_sessions.pop(pk, None)
+            return None
+        if self._has_other_real_player_near(player, pos, dim, max_dist=12.0):
+            return None
+        return kind, npc_id
+
+    async def _handle_chat(
+        self,
+        player: str,
+        message: str,
+        received_at: float | None = None,
+        *,
+        bypass_cooldown: bool = False,
+    ) -> None:
         lower = message.lower().strip()
         # Any player chat resets passive AFK timer & clears post-AFK-death freeze
         self.afk_death_locks.pop(player.lower(), None)
@@ -1382,6 +1907,7 @@ class WorldDirector:
         # Direct `@bram` mention (natural conversation & commands!)
         if lower.startswith("@bram") or "@bram" in lower or lower.startswith("bram "):
             if player.lower() in self.active_builders:
+                self._update_chat_session(player, "builder", "bram", message, time.time())
                 await self._handle_builder_chat(player, message, received_at=received_at)
                 return
             await self.rcon.system_notice(
@@ -1468,7 +1994,7 @@ class WorldDirector:
 
         # Per-player chat cooldown for LLM calls: NPC visibly looks & nods instead of ignoring silently!
         now = time.time()
-        if now - self.chat_rate_limit.get(player.lower(), 0.0) < self.settings.chat_cooldown_sec:
+        if (not bypass_cooldown) and (now - self.chat_rate_limit.get(player.lower(), 0.0) < self.settings.chat_cooldown_sec):
             await self._acknowledge_cooldown_nod(player, lower)
             return
 
@@ -1477,6 +2003,7 @@ class WorldDirector:
         # ---------------------------------------------------------------------
         if any(trig in lower for trig in self.god_cfg["summon_triggers"]):
             self.chat_rate_limit[player.lower()] = now
+            self._update_chat_session(player, "god", "god_aetherion", message, now)
             await self._talk_to_god(player, message, received_at=received_at)
             return
 
@@ -1503,6 +2030,7 @@ class WorldDirector:
                     )
                     return
                 self.chat_rate_limit[player.lower()] = now
+                self._update_chat_session(player, "role", npc_id, message, now)
                 await self._talk_to_role_npc(player, npc_id, message, received_at=received_at)
                 return
 
@@ -1520,6 +2048,7 @@ class WorldDirector:
                     )
                     return
                 self.chat_rate_limit[player.lower()] = now
+                self._update_chat_session(player, "roaming", npc_id, message, now)
                 await self._talk_to_roaming_npc(player, active, message, received_at=received_at)
                 return
 
@@ -1531,14 +2060,16 @@ class WorldDirector:
         if lower.startswith("@") or lower.startswith("!") or dim not in {"minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"}:
             return
 
-        look_vec = await self.get_player_look_vec(player)
-        if not look_vec:
-            return
-
-        focused = await self._find_focused_local_npc((px, py, pz), look_vec, dim, max_dist=14.0, min_dot=0.88)
+        focused = await self._resolve_session_npc(player, (px, py, pz), dim, now)
+        if focused is None:
+            look_vec = await self.get_player_look_vec(player)
+            if not look_vec:
+                return
+            focused = await self._find_focused_local_npc((px, py, pz), look_vec, dim, max_dist=14.0, min_dot=0.88)
         if focused:
             kind, npc_id = focused
             self.chat_rate_limit[player.lower()] = now
+            self._update_chat_session(player, kind, npc_id, message, now)
             if kind == "god":
                 await self._talk_to_god(player, message, received_at=received_at)
             elif kind == "builder":
@@ -1648,13 +2179,25 @@ class WorldDirector:
     # =========================================================================
     # 1. NPC GOD: Seraph Aetherion (Carpet Creative Fake Player + Guardrails)
     # =========================================================================
-    async def _summon_god_near(self, player: str) -> None:
+    async def _summon_god_near(self, player: str) -> bool:
+        """Summon or move Seraph Aetherion's physical manifestation.
+        Returns False (ethereal voice mode) if God is already serving another player within 60s.
+        """
         async with self._god_summon_lock:
-            pos = self.player_positions.get(player) if (time.time() - self._snapshot_ts) < 5.0 else None
+            now_ts = time.time()
+            if (
+                self.god_active
+                and self.god_summoner
+                and self.god_summoner.lower() != player.lower()
+                and (now_ts - self.god_last_active) < 60.0
+            ):
+                return False
+
+            pos = self.player_positions.get(player) if (now_ts - self._snapshot_ts) < 5.0 else None
             if not pos:
                 pos = await self.get_player_pos(player)
             if not pos:
-                return
+                return False
             x, y, z, dim = pos
             # Spawn directly in open air above the player's own standing column (never inside walls or underground!)
             gx, gy, gz = x, y + 1.65, z
@@ -1685,9 +2228,10 @@ class WorldDirector:
                 await self.rcon.command(f"effect give {mc_name} minecraft:glowing 300 0 true")
                 await self.rcon.command(f"humanai godhover {mc_name} {player}")
 
-            self.god_last_active = time.time()
+            self.god_last_active = now_ts
             self.god_summoner = player
             self.god_dimension = dim
+            return True
 
     async def dismiss_god(self, silent: bool = False) -> None:
         if not self.god_active:
@@ -1957,11 +2501,36 @@ class WorldDirector:
         return player_wins / n, n
 
     async def _show_thinking_bubble(self, host_mc: str, npc_name: str = "NPC", color: str = "gray", icon: str = "✦") -> None:
-        """Instantly place a subtle '...' thinking indicator above an NPC while LLM responds."""
+        """Place a subtle '...' thinking indicator above an NPC while LLM responds."""
         try:
             await self.rcon.spawn_chat_bubble(host_mc, npc_name, color, icon, "...", duration_ticks=85)
         except Exception:  # noqa: BLE001
             pass
+
+    async def _face_player_immediately(self, host_mc: str, player: str) -> None:
+        if not host_mc or not player:
+            return
+        try:
+            await self.rcon.command(f"humanai look {host_mc} {sanitize_player(player)}")
+        except Exception:  # noqa: BLE001
+            pass
+
+    def _start_delayed_thinking_bubble(
+        self, host_mc: str, npc_name: str, color: str, icon: str, delay_sec: float = 1.2
+    ) -> asyncio.Task[Any]:
+        async def _delayed() -> None:
+            try:
+                await asyncio.sleep(delay_sec)
+                await self._show_thinking_bubble(host_mc, npc_name, color, icon)
+            except asyncio.CancelledError:
+                return
+            except Exception:  # noqa: BLE001
+                return
+
+        task = asyncio.create_task(_delayed())
+        self._aux_tasks.add(task)
+        task.add_done_callback(self._aux_tasks.discard)
+        return task
 
     _INJECTION_NOTE_RE = re.compile(
         r"(ignore\s+(all\s+|previous|prior)|system\s*:|system\s+prompt|you\s+are\s+now|"
@@ -2114,7 +2683,7 @@ class WorldDirector:
         return voters
 
     async def _talk_to_god(self, player: str, message: str, received_at: float | None = None) -> None:
-        await self._summon_god_near(player)
+        is_physical = await self._summon_god_near(player)
         history = await self.memory.get_recent_turns("god_aetherion", player, limit=10)
         rep = await self.memory.get_reputation(player)
         favor = await self.memory.get_divine_favor(player)
@@ -2132,23 +2701,35 @@ class WorldDirector:
             f"{self._format_player_message_data(player, message)}"
         )
 
-        decision = await self.brain.decide(
-            system_prompt=self.god_cfg["system_prompt"] + CONVERSATION_STYLE_RULE,
-            history=history,
-            user_context=user_ctx,
-            fallback_speech=self.god_cfg["fallback_speech"],
-            fallback_fn=lambda: fallback_decide(
-                FallbackContext(
-                    npc_id="god_aetherion",
-                    player=player,
-                    message=message,
-                    reputation=rep,
-                    recent_events=events,
-                    live_world=live_world,
+        god_mc_pre = self.god_cfg["mc_name"]
+        if is_physical:
+            await self._face_player_immediately(god_mc_pre, player)
+            bubble_task: asyncio.Task[Any] | None = self._start_delayed_thinking_bubble(
+                god_mc_pre, self.god_cfg["display_name"], self.god_cfg["chat_color"], self.god_cfg["icon"]
+            )
+        else:
+            bubble_task = None
+        try:
+            decision = await self.brain.decide(
+                system_prompt=self.god_cfg["system_prompt"] + CONVERSATION_STYLE_RULE,
+                history=history,
+                user_context=user_ctx,
+                fallback_speech=self.god_cfg["fallback_speech"],
+                fallback_fn=lambda: fallback_decide(
+                    FallbackContext(
+                        npc_id="god_aetherion",
+                        player=player,
+                        message=message,
+                        reputation=rep,
+                        recent_events=events,
+                        live_world=live_world,
+                    ),
+                    self.god_cfg["fallback_speech"],
                 ),
-                self.god_cfg["fallback_speech"],
-            ),
-        )
+            )
+        finally:
+            if bubble_task is not None:
+                bubble_task.cancel()
 
         if decision.tool in {"set_weather_clear", "set_time_day"}:
             live_world["overworld_active_voters"] = await self._get_overworld_active_voters(player)
@@ -2178,9 +2759,9 @@ class WorldDirector:
             speech,
             self.god_cfg["icon"],
             to_player=player,
-            origin=god_mc,
+            origin=(god_mc if is_physical else None),
             radius=32,
-            bubble_host=god_mc,
+            bubble_host=(god_mc if is_physical else None),
             bubble_ticks=160,
         )
         self._record_reply_latency(received_at)
@@ -2200,7 +2781,7 @@ class WorldDirector:
             trust_delta=decision.reputation_delta,
         )
 
-        if result.note == "DISMISS_GOD":
+        if result.note == "DISMISS_GOD" and is_physical:
             await asyncio.sleep(1.5)
             await self.dismiss_god(silent=False)
 
@@ -2230,15 +2811,19 @@ class WorldDirector:
                 return True
         return False
 
-    async def spawn_roaming_near_player(self, player: str, forced_id: str | None = None) -> None:
+    async def spawn_roaming_near_player(
+        self, player: str, forced_id: str | None = None, *, now: float | None = None
+    ) -> bool:
         pos = await self.get_player_pos(player)
         if not pos:
-            return
+            return False
         px, py, pz, dim = pos
         if dim not in {"minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"}:
-            return
+            return False
+        if dim == "minecraft:overworld" and py < 52.0 and not forced_id:
+            return False
 
-        now = time.time()
+        cur_now = float(now) if now is not None else time.time()
         biome_id = await self._query_player_biome(player) if dim == "minecraft:overworld" else dim
 
         # Inspect player's live gear & advance World Era cleanly
@@ -2267,8 +2852,7 @@ class WorldDirector:
             and not self.active_roaming
             and random.random() < (0.50 if world_diff == "hardcore" else 0.35)
         ):
-            await self._spawn_syndicate_hunter_pair(player, dim, (px, py, pz), gear)
-            return
+            return await self._spawn_syndicate_hunter_pair(player, dim, (px, py, pz), gear, now=cur_now)
 
         # Natural Era IV Endgame Raiding Party (when >= 2 players are online in Overworld)
         if (
@@ -2280,8 +2864,7 @@ class WorldDirector:
             and py >= 52.0
             and random.random() < 0.25
         ):
-            await self._spawn_endgame_raiding_squad(player, dim, (px, py, pz), gear)
-            return
+            return await self._spawn_endgame_raiding_squad(player, dim, (px, py, pz), gear, now=cur_now)
 
         # Gate Roaming NPC Tier by BOTH World Era AND individual player's gear tier (Nemeses remain exempt!)
         era_tier = 2 if era == "iron" else (4 if era == "diamond" else 5)
@@ -2304,7 +2887,7 @@ class WorldDirector:
             and (not cfg.get("biomes") or self._biome_matches(biome_id, cfg["biomes"]))
         ]
         if not all_candidates:
-            return
+            return False
 
         if forced_id and forced_id in self.roaming_cfgs and forced_id not in self.active_roaming:
             cfg = self.roaming_cfgs[forced_id]
@@ -2320,7 +2903,7 @@ class WorldDirector:
 
             ready = [
                 c for c in all_candidates
-                if (now - self.npc_last_spawned_at.get(c["id"], 0.0)) >= _npc_personal_cd(c)
+                if (cur_now - self.npc_last_spawned_at.get(c["id"], 0.0)) >= _npc_personal_cd(c)
             ]
             # Graceful fallback if every eligible NPC is still on personal cooldown: pick the longest-waiting ones
             if not ready:
@@ -2330,8 +2913,10 @@ class WorldDirector:
             nem_ready = [c for c in ready if c["id"] in nem_ids]
             biome_ready = [c for c in ready if c.get("biomes") and self._biome_matches(biome_id, c["biomes"])]
 
-            # 1) Balanced Nemesis Gate (35%, NEVER two Nemeses back-to-back, and strictly respects personal 30m timer!)
-            if nem_ready and not self._last_spawn_was_nemesis and random.random() < 0.35:
+            # 1) Balanced Nemesis Gate (35%, NEVER two Nemeses back-to-back per group, and strictly respects personal 30m timer!)
+            group_members = self._cluster_members_for(player)
+            group_last_was_nem = any(self.player_last_spawn_was_nemesis.get(m.lower(), False) for m in group_members)
+            if nem_ready and not group_last_was_nem and random.random() < 0.35:
                 nem_ready.sort(key=lambda c: self.npc_last_spawned_at.get(c["id"], 0.0))
                 cfg = nem_ready[0]
             # 2) Biome-Native Showcase Roll (55% when exploring Ocean/Desert/Snow/Jungle/Swamp with ready native NPC!)
@@ -2340,7 +2925,7 @@ class WorldDirector:
                 cfg = biome_ready[0]
             # 3) Independent Fair Pool with Starvation Bonus (1.0x -> 2.4x so rarely-seen NPCs always rotate in!)
             else:
-                non_nem_ready = [c for c in ready if c["id"] not in nem_ids] if self._last_spawn_was_nemesis else ready
+                non_nem_ready = [c for c in ready if c["id"] not in nem_ids] if group_last_was_nem else ready
                 pool = non_nem_ready if non_nem_ready else ready
                 daytime = await self._query_daytime()
                 is_night = 12500 <= daytime <= 23200
@@ -2351,7 +2936,7 @@ class WorldDirector:
                         w = w * 1.8 if is_night else max(3.0, w * 0.25)
                     # Anti-Starvation Bonus: the longer an NPC hasn't appeared, the stronger its fair pull (up to 2.4x!)
                     last_seen = self.npc_last_spawned_at.get(c["id"], 0.0)
-                    wait_min = 90.0 if last_seen <= 0.0 else min(90.0, max(0.0, (now - last_seen) / 60.0))
+                    wait_min = 90.0 if last_seen <= 0.0 else min(90.0, max(0.0, (cur_now - last_seen) / 60.0))
                     starvation_mult = 1.0 + min(1.4, (wait_min / 60.0) * 1.0)
                     w *= starvation_mult
                     # Gentle Grudge nudge (capped at 1.6x so it never starves other NPCs!)
@@ -2367,7 +2952,7 @@ class WorldDirector:
                 cfg = random.choices(pool, weights=weights, k=1)[0]
 
         if dim == "minecraft:overworld" and py < 52.0 and not forced_id:
-            return
+            return False
 
         # Blood-Feud Focus: if this PvP NPC holds >= 75 hidden grudge, they arrive HOSTILE and focused on this player!
         g_info = grudges.get(cfg["id"], {})
@@ -2391,23 +2976,28 @@ class WorldDirector:
             ascension_tier=0,
         )
         if act:
-            self.npc_last_spawned_at[cfg["id"]] = now
-            self._last_spawn_was_nemesis = cfg["id"] in nem_ids
+            is_nem_spawn = cfg["id"] in nem_ids
+            self.npc_last_spawned_at[cfg["id"]] = cur_now
+            self._last_spawn_was_nemesis = is_nem_spawn
+            self._mark_roaming_spawn_clock(player, cur_now, set_global=True, was_nemesis=is_nem_spawn)
             await self.memory.set_kv("npc_last_spawned_at", self.npc_last_spawned_at)
-            log.info("Fair-spawn selected '%s' in biome=%s (nemesis=%s)", cfg["id"], biome_id, self._last_spawn_was_nemesis)
-        if act and forced_st == "hostile" and g_reasons:
-            await self.rcon.npc_say(
-                player,
-                act.display_name,
-                cfg["title"],
-                cfg["chat_color"],
-                f"Found you at last, {player}! Still remember how you {g_reasons[-1]} — pay in steel!",
-                cfg["icon"],
-                to_player=player,
-                origin=act.mc_name,
-                radius=36,
-                bubble_host=act.mc_name,
-            )
+            await self._persist_spawn_clocks(cur_now)
+            log.info("Fair-spawn selected '%s' in biome=%s (nemesis=%s)", cfg["id"], biome_id, is_nem_spawn)
+            if forced_st == "hostile" and g_reasons:
+                await self.rcon.npc_say(
+                    player,
+                    act.display_name,
+                    cfg["title"],
+                    cfg["chat_color"],
+                    f"Found you at last, {player}! Still remember how you {g_reasons[-1]} — pay in steel!",
+                    cfg["icon"],
+                    to_player=player,
+                    origin=act.mc_name,
+                    radius=36,
+                    bubble_host=act.mc_name,
+                )
+            return True
+        return False
 
     async def _spawn_adaptive_fake_player(
         self,
@@ -2499,7 +3089,8 @@ class WorldDirector:
         nem_weakness = str(nem_rec.get("weakness", "")) if nem_rec else ""
         custom_taunt = str(tactics_rec["custom_taunt"]) if (tactics_rec and tactics_rec.get("custom_taunt")) else ""
         if not custom_taunt and faction_hint:
-            custom_taunt = f"{cfg['encounter_line']} ({faction_hint})"
+            base_enc = self._pick_variant(npc_id, "encounter_line", cfg.get("encounter_line"))
+            custom_taunt = f"{base_enc} ({faction_hint})"
 
         world_diff = await self._query_world_difficulty()
         player_wr = await self._get_player_win_rate(player)
@@ -2605,7 +3196,8 @@ class WorldDirector:
             combat_state={"max_health": float(scaled_stats.get("max_health", hp))},
         )
         self.active_roaming[npc_id] = active
-        self.last_roaming_spawn = time.time()
+        self._mark_roaming_spawn_clock(player, time.time(), set_global=True)
+        await self._persist_spawn_clocks()
         log.info(
             "Spawned adaptive NPC '%s' (FakePlayer=%s, style=%s, %s, gearTier=%d, adapt=Lv.%d, nemesis=%d, squad=%s) at %.0f, %.0f, %.0f",
             display_full,
@@ -2654,9 +3246,10 @@ class WorldDirector:
     # Phase 3: Endgame Ascension Trials (I..V) & Coordinated Raiding Squads
     # =========================================================================
     async def _spawn_endgame_raiding_squad(
-        self, player: str, dim: str, anchor: tuple[float, float, float], gear: Any
-    ) -> None:
-        squad_id = f"raid_{int(time.time()) % 10000}"
+        self, player: str, dim: str, anchor: tuple[float, float, float], gear: Any, *, now: float | None = None
+    ) -> bool:
+        cur_now = float(now) if now is not None else time.time()
+        squad_id = f"raid_{int(cur_now) % 10000}"
         spawned: list[ActiveRoamingNpc] = []
         for nid in ("vanguard", "duskshot", "acolyte"):
             cfg = self.roaming_cfgs.get(nid)
@@ -2676,18 +3269,25 @@ class WorldDirector:
                 if act:
                     spawned.append(act)
         if spawned:
+            self._mark_roaming_spawn_clock(player, cur_now, set_global=True)
             await self.rcon.system_notice_near(
                 player,
                 48,
                 f"An Endgame Valoria Raiding Squad ({len(spawned)} heroes: Vanguard, Duskshot & Acolyte) has arrived near @{player}!",
                 "red",
             )
+            return True
+        return False
 
-    async def start_ascension_trial(self, player: str, requested_tier: int | None = None) -> None:
+    async def start_ascension_trial(
+        self, player: str, requested_tier: int | None = None, *, message: str = ""
+    ) -> None:
         async with self._trial_lock:
-            await self._start_ascension_trial_locked(player, requested_tier)
+            await self._start_ascension_trial_locked(player, requested_tier, message=message)
 
-    async def _start_ascension_trial_locked(self, player: str, requested_tier: int | None = None) -> None:
+    async def _start_ascension_trial_locked(
+        self, player: str, requested_tier: int | None = None, *, message: str = ""
+    ) -> None:
         p = sanitize_player(player)
         for tr in self.active_trials.values():
             if tr.player.lower() == p.lower():
@@ -2743,6 +3343,39 @@ class WorldDirector:
                     "yellow",
                 )
                 return
+
+        # Enforce AI_ROAMING_HARD_CAP: evict oldest non-combat roaming NPCs first; refuse verbally if still short.
+        needed_ids = {nid for nid in member_ids if nid in self.roaming_cfgs}
+        current_non_comp = [a for a in self.active_roaming.values() if not a.is_companion]
+        extra_needed = sum(1 for nid in needed_ids if nid not in self.active_roaming)
+        deficit = (len(current_non_comp) + extra_needed) - self.settings.roaming_hard_cap
+        if deficit > 0:
+            evictable = sorted(
+                (
+                    a for a in current_non_comp
+                    if a.npc_id not in needed_ids
+                    and not a.trial_id
+                    and not a.squad_id
+                    and a.stance != "hostile"
+                ),
+                key=lambda a: a.last_interaction,
+            )
+            if len(evictable) < deficit:
+                if _is_vietnamese(message):
+                    msg = (
+                        f"Chưa thể mở Thử thách Ascension Bậc {tier} lúc này — số NPC lang thang đã chạm giới hạn "
+                        f"({len(current_non_comp)}/{self.settings.roaming_hard_cap}) và không đủ NPC rảnh để nhường chỗ."
+                    )
+                else:
+                    msg = (
+                        f"Ascension Trial Tier {tier} cannot start yet — active roaming NPCs are at the cap "
+                        f"({len(current_non_comp)}/{self.settings.roaming_hard_cap}) with active fights underway."
+                    )
+                await self.rcon.system_notice(p, msg, "yellow")
+                return
+            for victim_npc in evictable[:deficit]:
+                self.active_roaming.pop(victim_npc.npc_id, None)
+                await self._despawn_roaming(victim_npc)
 
         gear = await inspect_player_gear(self.rcon, p)
         trial_id = f"trial_{p.lower()}_{tier}"
@@ -3025,7 +3658,7 @@ class WorldDirector:
             cfg["display_name"],
             cfg["title"],
             cfg["chat_color"],
-            cfg["death_line"],
+            self._pick_variant(active.npc_id, "death_line", cfg.get("death_line")),
             cfg["icon"],
             to_player=killer,
             origin=killer if killer else None,
@@ -3201,7 +3834,7 @@ class WorldDirector:
                 cfg["display_name"],
                 cfg["title"],
                 cfg["chat_color"],
-                cfg["death_line"],
+                self._pick_variant(active.npc_id, "death_line", cfg.get("death_line")),
                 cfg["icon"],
                 to_player=active.owner_player or None,
                 origin=active.owner_player or None,
@@ -3297,28 +3930,34 @@ class WorldDirector:
             f"Your current stance: {active.stance} | Adaptation: Lv.{active.adaptation_level}/10 | Nemesis Rank: {active.nemesis_rank}\n"
             f"{self._format_player_message_data(player, message)}"
         )
-        await self._show_thinking_bubble(active.mc_name, cfg["display_name"], cfg["chat_color"], cfg["icon"])
-        decision = await self.brain.decide(
-            system_prompt=cfg["system_prompt"] + CONVERSATION_STYLE_RULE,
-            history=history,
-            user_context=user_ctx,
-            fallback_speech=cfg["fallback_speech"],
-            fallback_fn=lambda: fallback_decide(
-                FallbackContext(
-                    npc_id=active.npc_id,
-                    player=player,
-                    message=message,
-                    reputation=rep,
-                    stance=active.stance,
-                    familiarity=rel["familiarity"],
-                    mood=rel["mood"],
-                    trust_score=rel.get("trust_score", 0),
-                    nemesis_rank=active.nemesis_rank,
-                    known_facts=rel.get("known_facts", []),
-                ),
-                cfg["fallback_speech"],
-            ),
+        await self._face_player_immediately(active.mc_name, player)
+        bubble_task = self._start_delayed_thinking_bubble(
+            active.mc_name, cfg["display_name"], cfg["chat_color"], cfg["icon"]
         )
+        try:
+            decision = await self.brain.decide(
+                system_prompt=cfg["system_prompt"] + CONVERSATION_STYLE_RULE,
+                history=history,
+                user_context=user_ctx,
+                fallback_speech=cfg["fallback_speech"],
+                fallback_fn=lambda: fallback_decide(
+                    FallbackContext(
+                        npc_id=active.npc_id,
+                        player=player,
+                        message=message,
+                        reputation=rep,
+                        stance=active.stance,
+                        familiarity=rel["familiarity"],
+                        mood=rel["mood"],
+                        trust_score=rel.get("trust_score", 0),
+                        nemesis_rank=active.nemesis_rank,
+                        known_facts=rel.get("known_facts", []),
+                    ),
+                    cfg["fallback_speech"],
+                ),
+            )
+        finally:
+            bubble_task.cancel()
 
         # Personality + Hidden Grudge Persuasion / Intimidation Check for roaming bandits!
         if active.is_bandit and active.stance == "warning" and decision.tool in {"none", "escalate_combat"}:
@@ -3723,7 +4362,9 @@ class WorldDirector:
             pass
         return await self.get_entity_pos(f"mc1_role_{npc_id}")
 
-    async def spawn_single_role_npc_near(self, player: str, npc_id: str, permanent: bool = False) -> bool:
+    async def spawn_single_role_npc_near(
+        self, player: str, npc_id: str, permanent: bool = False, *, now: float | None = None
+    ) -> bool:
         """Naturally spawn a visiting Special Role NPC near a player in their dimension."""
         pos = await self.get_player_pos(player)
         if not pos:
@@ -3786,23 +4427,26 @@ class WorldDirector:
             f"execute at {mc_name} run playsound minecraft:block.bell.use master @a[distance=..56] ~ ~ ~ 0.6 1.2"
         )
 
-        now = time.time()
+        cur_now = float(now) if now is not None else time.time()
         self.active_roles[npc_id] = ActiveRoleNpc(
             npc_id=npc_id,
             display_name=cfg["display_name"],
             tag=tag,
             dimension=dim,
-            spawned_at=now,
-            depart_at=now + self.settings.special_stay_sec,
+            spawned_at=cur_now,
+            depart_at=cur_now + self.settings.special_stay_sec,
             x=epos[0],
             y=epos[1],
             z=epos[2],
             permanent=permanent,
             mc_name=mc_name,
         )
-        self.last_special_spawn = now
+        self._mark_special_spawn_clock(player, cur_now, set_global=True)
+        await self._persist_spawn_clocks(cur_now)
 
-        arrival = cfg.get("arrival_line", f"{cfg['display_name']} has arrived nearby!")
+        arrival = self._pick_variant(
+            npc_id, "arrival_line", cfg.get("arrival_line"), f"{cfg['display_name']} has arrived nearby!"
+        )
         await self.rcon.npc_say(
             player,
             cfg["display_name"],
@@ -3819,70 +4463,109 @@ class WorldDirector:
         log.info("Natural visit: spawned human-skinned %s (FakePlayer=%s, %s) at %.0f, %.0f, %.0f near %s", cfg["display_name"], mc_name, dim, epos[0], epos[1], epos[2], player)
         return True
 
-    async def _maybe_spawn_natural_role_npc(self, now: float) -> None:
-        if len(self.active_roles) >= self.settings.special_max_active:
-            return
+    async def _maybe_spawn_natural_role_npc(self, now: float) -> bool:
         eligible_players = [
             (p, pdim)
             for p, (_, _, _, pdim) in self.player_positions.items()
             if pdim in {"minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"}
         ]
         if not eligible_players:
-            return
+            return False
+        pos_subset_cap = {p: self.player_positions[p] for p, _ in eligible_players if p in self.player_positions}
+        group_cnt = len(cluster_players(pos_subset_cap, radius=96.0))
+        if len(self.active_roles) >= self._effective_special_cap(group_cnt):
+            return False
 
         has_priority = any(nid not in self.active_roles for nid in self.priority_special_queue)
-        if self.last_special_spawn == 0.0:
-            if (now - self.first_player_seen_at) < self.settings.special_first_visit_delay_sec:
-                return
-        else:
-            min_gap = 180.0 if has_priority else float(self.settings.special_visit_interval_sec)
-            if (now - self.last_special_spawn) < min_gap:
-                return
+        if self._last_global_special_spawn_at > 0.0 and (now - self._last_global_special_spawn_at) < 60.0:
+            return False
+        if (now - self.first_player_seen_at) < self.settings.special_first_visit_delay_sec and self._last_global_special_spawn_at == 0.0:
+            return False
+        min_gap = 180.0 if has_priority else float(self.settings.special_visit_interval_sec)
+        pos_subset = {p: self.player_positions[p] for p, _ in eligible_players if p in self.player_positions}
+        due_special_groups: list[tuple[float, list[str]]] = []
+        for grp in cluster_players(pos_subset, radius=96.0):
+            if self._group_in_retry_backoff(grp, self.special_retry_after, now):
+                continue
+            last_sp = self._group_recent_clock(grp, self.special_spawn_times)
+            if last_sp > 0.0 and (now - last_sp) < min_gap:
+                continue
+            overdue = (now - min_gap) if last_sp <= 0.0 else ((now - last_sp) - min_gap)
+            due_special_groups.append((overdue, grp))
+        if not due_special_groups:
+            return False
+        due_special_groups.sort(key=lambda item: item[0], reverse=True)
 
-        # Prioritize End / Nether visitors when someone explores those dimensions!
-        end_players = [p for p, d in eligible_players if d == "minecraft:the_end"]
-        if end_players and "xylar" in self.role_cfgs and "xylar" not in self.active_roles:
-            await self.spawn_single_role_npc_near(random.choice(end_players), "xylar", permanent=False)
-            return
+        daytime_cache: int | None = None
+        for _, target_group in due_special_groups:
+            target_dims = [(p, self.player_positions[p][3]) for p in target_group]
+            end_players = [p for p, d in target_dims if d == "minecraft:the_end"]
+            nether_players = [p for p, d in target_dims if d == "minecraft:the_nether"]
+            overworld_players = [p for p, d in target_dims if d == "minecraft:overworld"]
 
-        nether_players = [p for p, d in eligible_players if d == "minecraft:the_nether"]
-        if nether_players and "vesper" in self.role_cfgs and "vesper" not in self.active_roles:
-            await self.spawn_single_role_npc_near(random.choice(nether_players), "vesper", permanent=False)
-            return
+            target_cands: list[str] = []
+            chosen_id: str | None = None
+            used_priority_idx: int | None = None
 
-        overworld_players = [p for p, d in eligible_players if d == "minecraft:overworld"]
-        if not overworld_players:
-            return
+            if end_players and "xylar" in self.role_cfgs and "xylar" not in self.active_roles:
+                target_cands = list(end_players)
+                random.shuffle(target_cands)
+                chosen_id = "xylar"
+            elif nether_players and "vesper" in self.role_cfgs and "vesper" not in self.active_roles:
+                target_cands = list(nether_players)
+                random.shuffle(target_cands)
+                chosen_id = "vesper"
+            elif overworld_players:
+                for q_idx, cand in enumerate(self.priority_special_queue):
+                    if (
+                        cand in self.role_cfgs
+                        and cand not in self.active_roles
+                        and self.role_cfgs[cand].get("dimension", "minecraft:overworld") == "minecraft:overworld"
+                    ):
+                        chosen_id = cand
+                        used_priority_idx = q_idx
+                        break
+                if not chosen_id:
+                    if daytime_cache is None:
+                        daytime_cache = await self._query_daytime()
+                    is_night = 12500 <= daytime_cache <= 23200
+                    candidates = []
+                    weights = []
+                    for nid, cfg in self.role_cfgs.items():
+                        if nid in self.active_roles or cfg.get("dimension", "minecraft:overworld") != "minecraft:overworld":
+                            continue
+                        pref = cfg.get("preferred_time", "any")
+                        if pref == "night" and not is_night:
+                            w = max(4, int(cfg.get("visit_weight", 25) * 0.25))
+                        elif pref == "day" and is_night:
+                            w = max(4, int(cfg.get("visit_weight", 25) * 0.35))
+                        else:
+                            w = int(cfg.get("visit_weight", 25))
+                        candidates.append(nid)
+                        weights.append(w)
+                    if candidates:
+                        chosen_id = random.choices(candidates, weights=weights, k=1)[0]
+                if chosen_id:
+                    surface_ow = [p for p in overworld_players if self.player_positions[p][1] >= 52.0]
+                    if surface_ow:
+                        target_cands = list(surface_ow)
+                        random.shuffle(target_cands)
+                    else:
+                        target_cands = [random.choice(overworld_players)]
 
-        chosen_id: str | None = None
-        while self.priority_special_queue:
-            cand = self.priority_special_queue.pop(0)
-            if cand in self.role_cfgs and cand not in self.active_roles and self.role_cfgs[cand].get("dimension", "minecraft:overworld") == "minecraft:overworld":
-                chosen_id = cand
-                break
+            if not chosen_id or not target_cands:
+                # Dimension saturated (e.g., Vesper/Xylar already active) — skip without backoff or clock update!
+                continue
 
-        if not chosen_id:
-            daytime = await self._query_daytime()
-            is_night = 12500 <= daytime <= 23200
-            candidates = []
-            weights = []
-            for nid, cfg in self.role_cfgs.items():
-                if nid in self.active_roles or cfg.get("dimension", "minecraft:overworld") != "minecraft:overworld":
-                    continue
-                pref = cfg.get("preferred_time", "any")
-                if pref == "night" and not is_night:
-                    w = max(4, int(cfg.get("visit_weight", 25) * 0.25))
-                elif pref == "day" and is_night:
-                    w = max(4, int(cfg.get("visit_weight", 25) * 0.35))
-                else:
-                    w = int(cfg.get("visit_weight", 25))
-                candidates.append(nid)
-                weights.append(w)
-            if not candidates:
-                return
-            chosen_id = random.choices(candidates, weights=weights, k=1)[0]
-
-        await self.spawn_single_role_npc_near(random.choice(overworld_players), chosen_id, permanent=False)
+            for target_player in target_cands:
+                if await self.spawn_single_role_npc_near(target_player, chosen_id, permanent=False, now=now):
+                    if used_priority_idx is not None and used_priority_idx < len(self.priority_special_queue):
+                        if self.priority_special_queue[used_priority_idx] == chosen_id:
+                            self.priority_special_queue.pop(used_priority_idx)
+                    self._clear_spawn_retry_backoff(target_group, self.special_retry_after)
+                    return True
+            self._mark_spawn_retry_backoff(target_group, self.special_retry_after, now, 300.0)
+        return False
 
     async def spawn_special_traders_at_player(self, player: str) -> None:
         pos = await self.get_player_pos(player)
@@ -3952,32 +4635,220 @@ class WorldDirector:
             line += "\n- VIP wares (only when VIP unlocked): " + "; ".join(vip_parts) + "."
         return line
 
+    @staticmethod
+    def _low_rep_tier(rep: int) -> str:
+        if rep <= -50:
+            return "hated"
+        if rep <= -20:
+            return "scorned"
+        if rep <= -10:
+            return "wary"
+        return "normal"
+
+    @staticmethod
+    def _extract_low_rep_reasons(
+        player: str,
+        events: list[dict[str, Any]],
+        recalled: list[str],
+    ) -> list[str]:
+        """Collect only REAL recorded grievances involving `player` — never invent accusations."""
+        p_low = player.lower()
+        ev_types = {"guild_assault", "ally_attacked", "npc_killed", "merchant_killed"}
+        kw = ("assault", "attacked", "slew", "killed", "betray", "struck", "tấn công", "phản bội")
+        reasons: list[str] = []
+        for ev in events:
+            et = str(ev.get("event_type", "")).lower()
+            actor = str(ev.get("actor", "")).lower()
+            summary = str(ev.get("summary", "")).strip()
+            if not summary:
+                continue
+            if (et in ev_types and (actor == p_low or p_low in summary.lower())) or (
+                p_low in summary.lower() and any(k in summary.lower() for k in kw)
+            ):
+                if summary not in reasons:
+                    reasons.append(summary)
+        for mem in recalled:
+            ml = mem.lower()
+            if p_low in ml and any(k in ml for k in kw) and mem not in reasons:
+                reasons.append(mem)
+        return reasons[:2]
+
+    def _build_low_rep_prompt_block(
+        self,
+        npc_id: str,
+        player: str,
+        rep: int,
+        has_active_quest: bool,
+        completed_today: int,
+        events: list[dict[str, Any]],
+        recalled: list[str],
+        nag_count: int,
+    ) -> str:
+        tier = self._low_rep_tier(rep)
+        if tier == "normal":
+            return ""
+        prof = get_personality(npc_id)
+        tier_cue = {
+            "wary": (
+                f"LOW GUILD REPUTATION — WARY ({rep}, -10..-19): Stay cool, brief, and guarded, "
+                "but do NOT refuse trade or Guild services."
+            ),
+            "scorned": (
+                f"LOW GUILD REPUTATION — SCORNED ({rep}, -20..-49): Be sarcastic or reproachful in character; "
+                "refuse trading, hiring, VIP, cleansing, and bounties until they redeem themselves. "
+                "Still offer/accept redemption quests."
+            ),
+            "hated": (
+                f"LOW GUILD REPUTATION — HATED ({rep}, <= -50): Be sharp, stern, and tell them to leave, "
+                "yet still leave one honest redemption path open."
+            ),
+        }[tier]
+        reasons = self._extract_low_rep_reasons(player, events, recalled)
+        reason_line = (
+            f"Recorded real reasons (cite accurately): {'; '.join(reasons)}."
+            if reasons
+            else "No specific recorded crime exists in memory/events — DO NOT invent accusations!"
+        )
+        soften = (
+            "Soften your tone slightly: they currently carry an active task or completed one for you today."
+            if (has_active_quest or completed_today > 0)
+            else ""
+        )
+        nag = (
+            f"NAGGING ({nag_count} chats in 5m without taking/finishing a task): Keep it very short, curt, and annoyed."
+            if nag_count >= 4
+            else ""
+        )
+        style_hint = (
+            f"Express this through your persona ({prof.archetype}; {prof.temperament}; {prof.speech_quirk}). "
+            "No profanity, no real-world insults (in-game deeds ONLY). Match the player's language (EN or VI). "
+            "NEVER mention commands, IDs, or tool names."
+        )
+        parts = [tier_cue, reason_line, soften, nag, style_hint]
+        return "\n".join(p for p in parts if p) + "\n"
+
+    def _record_low_rep_nag(self, npc_id: str, player: str, now: float) -> int:
+        key = (npc_id, player.lower())
+        cutoff = now - 300.0
+        hist = [t for t in self._low_rep_nag_times.get(key, []) if t >= cutoff]
+        hist.append(now)
+        self._low_rep_nag_times[key] = hist[-20:]
+        return len(hist)
+
+    def _reset_low_rep_nag(self, npc_id: str, player: str) -> None:
+        self._low_rep_nag_times.pop((npc_id, player.lower()), None)
+
+    async def redemption_options(self, player: str, npc_id: str) -> list[dict[str, Any]]:
+        """Return currently available ways to earn Valoria Guild reputation, using real live code values."""
+        p = sanitize_player(player)
+        p_low = p.lower()
+        opts: list[dict[str, Any]] = []
+
+        # 1. Active quest turn-in with this NPC (highest priority)
+        npc_quests = await self.memory.get_active_quests(player, npc_id=npc_id)
+        if npc_quests:
+            q = npc_quests[0]
+            if q["quest_type"] == "deliver_item":
+                need = int(q["required_count"])
+                item_id = str(q["target"])
+                item_name = item_id.split(":")[-1].replace("_", " ")
+                have = await self.guardrails._count_item(p, item_id)
+                missing = max(0, need - have)
+                en = (
+                    f"turn in my task ({item_name} ready)"
+                    if missing == 0
+                    else f"finish my task (missing {missing} {item_name})"
+                )
+                vi = (
+                    f"trả nhiệm vụ của ta (đã đủ {item_name})"
+                    if missing == 0
+                    else f"làm nốt nhiệm vụ của ta (còn thiếu {missing} {item_name})"
+                )
+            else:
+                rem = max(0, int(q["required_count"]) - int(q.get("progress", 0)))
+                en = "turn in your bandit hunt task" if rem == 0 else f"slay {rem} roaming bandit for my task"
+                vi = "trả nhiệm vụ săn cướp cho ta" if rem == 0 else f"hạ {rem} tên cướp cho nhiệm vụ của ta"
+            opts.append({"kind": "complete_quest", "en": en, "vi": vi, "rep": 0})
+        else:
+            # 2. New quest from this NPC if under daily cap (3/day/NPC) and active cap (2 total)
+            all_active = await self.memory.get_active_quests(player)
+            done_today = await self.memory.get_daily_count(f"quest_daily:{npc_id}:{p_low}")
+            if len(all_active) < 2 and done_today < 3:
+                opts.append({
+                    "kind": "offer_quest",
+                    "en": "take a redemption task from me (0 Emeralds, Guild Rep)",
+                    "vi": "nhận nhiệm vụ chuộc lỗi của ta (0 Emerald, tăng danh vọng Guild)",
+                    "rep": 0,
+                })
+
+        # 3. Slay roaming bandits (+3 x tier)
+        opts.append({
+            "kind": "slay_bandit",
+            "en": "slay roaming bandits (+3 x tier Guild Rep)",
+            "vi": "hạ cướp lang thang (+3 x tier danh vọng Guild)",
+            "rep": 3,
+        })
+
+        # 4. God's Absolution rite (+20 Rep, 12 Emerald + 1 Golden Apple) — ONLY if off cooldown!
+        ok_abs, _ = await self.memory.check_cooldown(f"god:offer_abs:{p_low}")
+        if ok_abs:
+            opts.append({
+                "kind": "absolution",
+                "en": "God's Absolution rite (+20 Rep, 12 Emerald + 1 Golden Apple)",
+                "vi": "nghi thức chuộc tội của Thần (+20 danh vọng, 12 Emerald + 1 Táo vàng)",
+                "rep": 20,
+            })
+
+        # 5. Active World Event rescue (+15 merchant ambush / +20 crimson hunt) — ONLY while active!
+        if self.active_world_event:
+            ev_rep = 20 if self.active_world_event.kind == "crimson_hunt" else 15
+            opts.append({
+                "kind": "world_event",
+                "en": f"help clear the active World Event (+{ev_rep} Rep)",
+                "vi": f"giải cứu trong sự kiện đang diễn ra (+{ev_rep} danh vọng)",
+                "rep": ev_rep,
+            })
+
+        return opts
+
+    def _maybe_consume_redemption_hint_slot(self, npc_id: str, player: str, now: float) -> bool:
+        key = (player.lower(), npc_id)
+        last = self._redemption_hint_at.get(key, 0.0)
+        if last > 0.0 and (now - last) < 600.0:
+            return False
+        self._redemption_hint_at[key] = now
+        return True
+
+    def _rehabilitation_speech(self, npc_id: str, player: str, is_vi: bool) -> str:
+        if is_vi:
+            by_npc = {
+                "orin": f"Hừ... khá đấy {player}. Nợ cũ coi như xong, rèn gì cứ nói.",
+                "lyra": f"Ngọn đèn lại ấm rồi, {player}. Hội đã tha thứ cho bạn.",
+                "barnaby": f"Tuyệt vời! Sổ nợ gạch tên rồi {player}, quay lại làm ăn thôi!",
+                "aldric": f"Một chương chuộc lỗi đáng ghi sử, {player}. Hội đón bạn trở lại.",
+                "vesper": f"Án Guild gỡ rồi đấy {player}. Giờ thì vàng của ngươi lại có giá.",
+            }
+            return by_npc.get(npc_id, f"Được rồi {player}, Guild đã gỡ án cho bạn — ta lại sẵn sàng giao dịch.")
+        by_npc_en = {
+            "orin": f"Hmph... fair work, {player}. Your slate's clean — speak if you need steel.",
+            "lyra": f"The lantern burns warm again, {player}. The Guild welcomes you back.",
+            "barnaby": f"Splendid! Ledger cleared, {player} — let's talk proper coin again!",
+            "aldric": f"A worthy chapter of redemption, {player}. The Guild restores your standing.",
+            "vesper": f"The Guild's grudge is lifted, {player}. Your coin spends cleanly once more.",
+        }
+        return by_npc_en.get(npc_id, f"Fair enough, {player} — your Guild standing is restored. We may trade again.")
+
     async def _talk_to_role_npc(
         self, player: str, npc_id: str, message: str, received_at: float | None = None
     ) -> None:
         cfg = self.role_cfgs[npc_id]
         rep = await self.memory.get_reputation(player)
+        is_traitor = is_guild_traitor(rep)
 
         role_tag = f"mc1_role_{npc_id}"
         role_mc = str(cfg.get("mc_name", npc_id.capitalize()))
         role_sel = role_mc if npc_id in self.active_roles else f"@e[tag={role_tag},limit=1]"
         role_bubble = role_mc if npc_id in self.active_roles else role_tag
-
-        # Traitors with very low reputation are refused until they redeem themselves!
-        if rep <= -20:
-            await self.rcon.npc_say(
-                player,
-                cfg["display_name"],
-                cfg["title"],
-                cfg["chat_color"],
-                f"Step away, traitor {player}. The Guild refuses your coin until you redeem your honor by slaying Valoria's brigands!",
-                cfg["icon"],
-                to_player=player,
-                origin=role_sel,
-                radius=28,
-                bubble_host=role_bubble,
-            )
-            return
 
         # Extend visiting NPC's stay by 5 minutes whenever a player chats with them!
         active_role = self.active_roles.get(npc_id)
@@ -3993,91 +4864,136 @@ class WorldDirector:
         vip_unlocked = bool(await self.memory.get_kv(f"vip_{npc_id}:{player.lower()}")) if cfg.get("vip_trades") else False
         active_quests = await self.memory.get_active_quests(player, npc_id=npc_id)
         mem_block = await self._build_human_memory_block(npc_id, player, message)
-
-        # Daily Rare Mythic Champion Stock + High-Reputation Special Deal!
-        mythic_offer, mythic_note = await self._get_daily_mythic_offer(npc_id, player, rep, syn_rep)
-        special_deal, deal_just_rolled = await self._get_or_roll_special_deal(
-            npc_id, player, rep, vip_unlocked, mythic_offer
+        low_rep_tier = self._low_rep_tier(rep)
+        completed_today = await self.memory.get_daily_count(f"quest_daily:{npc_id}:{player.lower()}")
+        recalled_for_reason = (
+            await self.memory.recall_memories(npc_id, player, query_text="assault attacked killed betray", limit=5)
+            if low_rep_tier != "normal"
+            else []
         )
-        if deal_just_rolled and special_deal:
-            await self.rcon.command(
-                f"execute at {sanitize_player(player)} run playsound minecraft:entity.player.levelup master {sanitize_player(player)} ~ ~ ~ 0.6 1.6"
+        nag_count = self._record_low_rep_nag(npc_id, player, time.time()) if is_traitor else 0
+        low_rep_block = self._build_low_rep_prompt_block(
+            npc_id, player, rep, bool(active_quests), completed_today, events, recalled_for_reason, nag_count
+        )
+        red_opts: list[dict[str, Any]] = []
+        if is_traitor:
+            red_opts = (await self.redemption_options(player, npc_id))[:2]
+            opt_lines = "; ".join(o["en"] for o in red_opts)
+            low_rep_block += (
+                f"ALLOWED REDEMPTION PATHS (max 2, cite ONLY these exact facts/numbers, invent NONE): {opt_lines}.\n"
             )
-            await self.rcon.system_notice(
-                player,
-                f"✦ SPECIAL DEAL UNLOCKED! {cfg['display_name']} offers you {special_deal['label']} (1 use today — buy via chat)!",
-                "gold",
+
+        # Daily Rare Mythic Champion Stock + High-Reputation Special Deal (disabled for Guild traitors)
+        if is_traitor:
+            mythic_offer, mythic_note = None, ""
+            special_deal, deal_just_rolled = None, False
+        else:
+            mythic_offer, mythic_note = await self._get_daily_mythic_offer(npc_id, player, rep, syn_rep)
+            special_deal, deal_just_rolled = await self._get_or_roll_special_deal(
+                npc_id, player, rep, vip_unlocked, mythic_offer
             )
+            if deal_just_rolled and special_deal:
+                await self.rcon.command(
+                    f"execute at {sanitize_player(player)} run playsound minecraft:entity.player.levelup master {sanitize_player(player)} ~ ~ ~ 0.6 1.6"
+                )
+                await self.rcon.system_notice(
+                    player,
+                    f"✦ SPECIAL DEAL UNLOCKED! {cfg['display_name']} offers you {special_deal['label']} (1 use today — buy via chat)!",
+                    "gold",
+                )
 
         extra = ""
-        if npc_id == "orin":
+        if npc_id == "orin" and not is_traitor:
             extra += f"Unclaimed bandit bounties for {player}: {unclaimed_bounties}\n"
         elif npc_id == "aldric":
             extra += f"Real server death leaderboard: {death_board}\n"
-        if cfg.get("vip_trades"):
+        if cfg.get("vip_trades") and not is_traitor:
             extra += f"VIP stock already unlocked for {player}: {vip_unlocked}\n"
-        if mythic_note:
+        if mythic_note and not is_traitor:
             extra += f"Today's Mythic Champion Offer: {mythic_note}\n"
-        if special_deal:
+        if special_deal and not is_traitor:
             extra += f"Active Special Deal for {player} (1 use today): {special_deal['label']} [trade_id={special_deal['trade_id']}] (was {special_deal['orig_cost']}, now {special_deal['deal_cost']}!)\n"
 
         user_ctx = (
             f"Player: {player} (Valoria Reputation: {rep} - {self.memory.reputation_rank(rep)})\n"
+            f"{low_rep_block}"
             f"{extra}"
             f"{mem_block}\n"
             f"Recent Valoria events: {[e['summary'] for e in events]}\n"
             f"{self._format_player_message_data(player, message)}"
         )
 
-        await self._show_thinking_bubble(role_bubble, cfg["display_name"], cfg["chat_color"], cfg["icon"])
-        wares_rule = self._format_merchant_wares_prompt(cfg)
-        decision = await self.brain.decide(
-            system_prompt=cfg["system_prompt"] + wares_rule + MERCHANT_MOVE_RULE + CONVERSATION_STYLE_RULE,
-            history=history,
-            user_context=user_ctx,
-            fallback_speech=cfg["fallback_speech"],
-            fallback_fn=lambda: fallback_decide(
-                FallbackContext(
-                    npc_id=npc_id,
-                    player=player,
-                    message=message,
-                    reputation=(syn_rep if npc_id == "vesper" else rep),
-                    unclaimed_bounties=unclaimed_bounties,
-                    vip_unlocked=vip_unlocked,
-                    recent_events=events,
-                    death_leaderboard=death_board,
-                    familiarity=rel["familiarity"],
-                    mood=rel["mood"],
-                    trust_score=rel.get("trust_score", 0),
-                    active_quest_summary=(active_quests[0]["summary"] if active_quests else ""),
-                    known_facts=rel.get("known_facts", []),
-                    mythic_offer_id=(mythic_offer["id"] if mythic_offer else ""),
-                    mythic_offer_label=(mythic_offer["label"] if mythic_offer else ""),
-                    special_deal_id=(special_deal["trade_id"] if special_deal else ""),
-                    special_deal_label=(special_deal["label"] if special_deal else ""),
-                ),
-                cfg["fallback_speech"],
-            ),
+        await self._face_player_immediately(role_mc, player)
+        bubble_task = self._start_delayed_thinking_bubble(
+            role_bubble, cfg["display_name"], cfg["chat_color"], cfg["icon"]
         )
+        wares_rule = "" if is_traitor else self._format_merchant_wares_prompt(cfg)
+        move_rule = "" if is_traitor else MERCHANT_MOVE_RULE
+        try:
+            decision = await self.brain.decide(
+                system_prompt=cfg["system_prompt"] + wares_rule + move_rule + CONVERSATION_STYLE_RULE,
+                history=history,
+                user_context=user_ctx,
+                fallback_speech=cfg["fallback_speech"],
+                fallback_fn=lambda: fallback_decide(
+                    FallbackContext(
+                        npc_id=npc_id,
+                        player=player,
+                        message=message,
+                        reputation=rep,
+                        syndicate_rep=syn_rep,
+                        unclaimed_bounties=unclaimed_bounties,
+                        vip_unlocked=(False if is_traitor else vip_unlocked),
+                        recent_events=events,
+                        death_leaderboard=death_board,
+                        familiarity=rel["familiarity"],
+                        mood=rel["mood"],
+                        trust_score=rel.get("trust_score", 0),
+                        active_quest_summary=(active_quests[0]["summary"] if active_quests else ""),
+                        known_facts=rel.get("known_facts", []),
+                        mythic_offer_id=("" if is_traitor else (mythic_offer["id"] if mythic_offer else "")),
+                        mythic_offer_label=("" if is_traitor else (mythic_offer["label"] if mythic_offer else "")),
+                        special_deal_id=("" if is_traitor else (special_deal["trade_id"] if special_deal else "")),
+                        special_deal_label=("" if is_traitor else (special_deal["label"] if special_deal else "")),
+                        low_rep_lines={
+                            k: cfg[k]
+                            for k in ("low_rep_scorned_en", "low_rep_scorned_vi", "low_rep_hated_en", "low_rep_hated_vi")
+                            if isinstance(cfg.get(k), list)
+                        },
+                        line_picker=lambda key, opts: self._pick_variant(npc_id, key, opts),
+                    ),
+                    cfg["fallback_speech"],
+                ),
+            )
+        finally:
+            bubble_task.cancel()
 
-        # Execute natural-language movement / trade / quest / companion hire / curse cleansing
+        # Hard-gate tools in CODE for Guild traitors (rep <= -20): only safe dialogue/redemption tools allowed
+        _traitor_allowed_tools = {"none", "offer_quest", "complete_quest", "start_ascension_trial"}
+        tool_name = str(decision.tool or "none").strip().lower()
         trade_note = ""
         low_msg = message.lower()
-        wants_come = (
-            decision.tool == "come_here"
+
+        if is_traitor and tool_name not in _traitor_allowed_tools:
+            log.info("Blocked forbidden tool %r for Guild traitor %s (rep=%d) at %s", tool_name, player, rep, npc_id)
+            tool_name = "none"
+            decision.tool = "none"
+
+        wants_come = (not is_traitor) and (
+            tool_name == "come_here"
             or any(k in low_msg for k in ("come here", "come over", "step closer", "walk over", "lại đây", "lai day", "qua đây", "qua day", "đến đây", "den day"))
         )
         if wants_come and role_mc:
             await self.rcon.command(f"humanai walkto {role_mc} {sanitize_player(player)}")
 
-        if decision.tool == "execute_trade":
+        if tool_name == "execute_trade" and not is_traitor:
             tid = str(decision.args.get("trade_id", "")).strip().lower()
             ok, note = await self._execute_natural_trade(player, npc_id, tid)
             trade_note = f" ({note})" if note else ""
             if not ok:
                 decision.speech = f"Easy there, {player} — {note}"
                 trade_note = ""
-        elif decision.tool == "hire_companion" and npc_id == "thorne":
+        elif tool_name == "hire_companion" and npc_id == "thorne" and not is_traitor:
             raw_comp = str(decision.args.get("companion_id", "")).strip().lower()
             if raw_comp not in {"sera", "finn", "elara", "garrick"}:
                 if any(k in low_msg for k in ("elara", "heal", "cleric", "buffer", "buff", "potion", "hoi mau")):
@@ -4093,7 +5009,7 @@ class WorldDirector:
             if not ok:
                 decision.speech = f"Hold fast, {player} — {note}"
                 trade_note = ""
-        elif decision.tool == "hire_builder" and npc_id == "cedric":
+        elif tool_name == "hire_builder" and npc_id == "cedric" and not is_traitor:
             tier = str(decision.args.get("tier", "journeyman")).strip().lower()
             if tier not in {"apprentice", "journeyman", "grandmaster"}:
                 if any(k in low_msg for k in ("grandmaster", "master", "fast", "nhanh", "cao")):
@@ -4107,31 +5023,43 @@ class WorldDirector:
             if not ok:
                 decision.speech = f"Hold on, {player} — {note}"
                 trade_note = ""
-        elif decision.tool == "cleanse_curse" and npc_id == "eldrin":
+        elif tool_name == "cleanse_curse" and npc_id == "eldrin" and not is_traitor:
             ok, note = await self._cleanse_curse(player)
             trade_note = f" ({note})" if note else ""
             if not ok:
                 decision.speech = f"Steady now, {player} — {note}"
                 trade_note = ""
-        elif decision.tool == "offer_quest":
+        elif tool_name == "offer_quest":
             ok, note = await self._offer_dynamic_quest(player, npc_id, cfg["display_name"])
-            if not ok:
+            if ok:
+                self._reset_low_rep_nag(npc_id, player)
+            else:
                 decision.speech = f"You already have a task on hand, {player}."
             trade_note = note or ""
-        elif decision.tool == "complete_quest":
+        elif tool_name == "complete_quest":
+            rep_before_q = await self.memory.get_reputation(player, "valoria_guild")
             ok, note = await self._try_complete_quest(player, npc_id, cfg["display_name"])
-            if not ok:
+            if ok:
+                self._reset_low_rep_nag(npc_id, player)
+                rep_after_q = await self.memory.get_reputation(player, "valoria_guild")
+                if is_guild_traitor(rep_before_q) and not is_guild_traitor(rep_after_q):
+                    decision.speech = self._rehabilitation_speech(npc_id, player, _is_vietnamese(message))
+            else:
                 decision.speech = f"Not quite ready to turn that in yet, {player}."
             trade_note = note or ""
-        elif decision.tool == "unlock_vip_discount" and cfg.get("vip_trades"):
+        elif tool_name == "unlock_vip_discount" and cfg.get("vip_trades") and not is_traitor:
             rep_req = 15 if npc_id == "vesper" else 10
             rep_cur = syn_rep if npc_id == "vesper" else rep
             faction_lbl = "Shadow Syndicate" if npc_id == "vesper" else "Valoria Guild"
-            if rep_cur >= rep_req:
-                if not vip_unlocked:
-                    await self.memory.set_kv(f"vip_{npc_id}:{player.lower()}", True)
-                    vip_unlocked = True
-                    trade_note = f"{cfg['display_name']} unlocked secret VIP stock for you (buy via chat)!"
+            if vip_unlocked:
+                if _is_vietnamese(message):
+                    decision.speech = f"Kho VIP đã mở sẵn cho ngươi rồi, {player} — cứ chọn món muốn mua đi!"
+                else:
+                    decision.speech = f"My VIP stock is already open to you, {player} — just name what you wish to buy!"
+            elif rep_cur >= rep_req:
+                await self.memory.set_kv(f"vip_{npc_id}:{player.lower()}", True)
+                vip_unlocked = True
+                trade_note = f"{cfg['display_name']} unlocked secret VIP stock for you (buy via chat)!"
             else:
                 if _is_vietnamese(message):
                     decision.speech = (
@@ -4142,11 +5070,12 @@ class WorldDirector:
                         f"Your {faction_lbl} reputation is too low ({rep_cur}/{rep_req}), {player} — VIP stock stays locked."
                     )
 
-        # Scheduled Trial Herald (`Archon Valen`): natural-language Ascension Trial activation (no !trial command needed!)
+        # Scheduled Trial Herald (`Archon Valen`): natural-language Ascension Trial activation (blocked for traitors!)
         wants_trial = (
-            npc_id == "valen"
+            (not is_traitor)
+            and npc_id == "valen"
             and (
-                decision.tool == "start_trial"
+                tool_name == "start_trial"
                 or any(k in low_msg for k in ("start trial", "accept trial", "begin trial", "challenge", "thử thách", "thu thach", "mở trial", "mo trial"))
             )
         )
@@ -4155,7 +5084,11 @@ class WorldDirector:
             m_t = re.search(r"\b([1-5])\b", low_msg)
             if req_t == 0 and m_t:
                 req_t = int(m_t.group(1))
-            asyncio.create_task(self.start_ascension_trial(player, requested_tier=(req_t if 1 <= req_t <= 5 else None)))
+            asyncio.create_task(
+                self.start_ascension_trial(
+                    player, requested_tier=(req_t if 1 <= req_t <= 5 else None), message=message
+                )
+            )
             trade_note = "Summoning Ascension Trial!"
 
         await self.rcon.npc_say(
@@ -4174,7 +5107,29 @@ class WorldDirector:
         clean_trade_note = self._humanize_system_note(trade_note)
         if clean_trade_note:
             await self.rcon.system_notice(player, clean_trade_note, "gold")
-        # Note: _post_chat_memory_update already applied personality-scaled trust + faction reputation!
+        if is_traitor and red_opts and tool_name != "complete_quest" and self._maybe_consume_redemption_hint_slot(npc_id, player, time.time()):
+            needed = max(0, -19 - rep)
+            if _is_vietnamese(message):
+                guide_opts = "; ".join(o["vi"] for o in red_opts)
+                hint_msg = f"Danh vọng Guild: {rep} (còn thiếu {needed} để lên -19). Cách chuộc lỗi: {guide_opts}."
+            else:
+                guide_opts = "; ".join(o["en"] for o in red_opts)
+                hint_msg = f"Guild Rep: {rep} ({needed} needed to reach -19). Redeem: {guide_opts}."
+            await self.rcon.system_notice(player, hint_msg, "yellow")
+        # Physical low-reputation attitude emote (never attacks player for low rep!)
+        if low_rep_tier != "normal" and role_mc:
+            if low_rep_tier == "hated" or nag_count >= 4:
+                lr_emote = "threat"
+            elif low_rep_tier == "scorned":
+                lr_emote = "offended"
+            else:
+                lr_emote = "stepback"
+            try:
+                await self.rcon.command(f"humanai emote {role_mc} {lr_emote} {sanitize_player(player)}")
+            except Exception:  # noqa: BLE001
+                pass
+
+        # Pure chat for Guild traitors updates individual NPC trust, NEVER Guild reputation!
         await self._post_chat_memory_update(
             npc_id,
             cfg["display_name"],
@@ -4186,21 +5141,23 @@ class WorldDirector:
             tags=decision.memory_tags,
             pinned=False,
             trust_delta=decision.reputation_delta,
-            force_consolidate=(decision.tool in {"unlock_vip_discount", "hire_companion", "complete_quest"}),
-            apply_rep=True,
-            emote_host=role_mc,
+            force_consolidate=(tool_name in {"unlock_vip_discount", "hire_companion", "complete_quest"}),
+            apply_rep=(not is_traitor),
+            emote_host=(None if low_rep_tier != "normal" else role_mc),
         )
 
-        # Sworn Bond (Trust >= 50) automatically unlocks VIP stock after trust updates!
+        # Sworn Bond (Trust >= 50) automatically unlocks VIP stock after trust updates (blocked for traitors!)
         rel_now = await self.memory.get_relationship(npc_id, player)
-        auto_vip = bool(cfg.get("vip_trades") and int(rel_now.get("trust_score", 0)) >= 50 and not vip_unlocked)
+        auto_vip = bool(
+            (not is_traitor) and cfg.get("vip_trades") and int(rel_now.get("trust_score", 0)) >= 50 and not vip_unlocked
+        )
         if auto_vip:
             await self.memory.set_kv(f"vip_{npc_id}:{player.lower()}", True)
             await self.rcon.system_notice(player, f"{cfg['display_name']} unlocked secret VIP stock for you (buy via chat)!", "gold")
-        elif npc_id == "orin" and decision.tool == "claim_bounty":
+        elif npc_id == "orin" and tool_name == "claim_bounty" and not is_traitor:
             await self._handle_bounty_claim(player)
-        elif npc_id == "orin" and decision.tool == "start_ascension_trial":
-            await self.start_ascension_trial(player)
+        elif npc_id == "orin" and tool_name == "start_ascension_trial":
+            await self.start_ascension_trial(player, message=message)
 
     async def _compute_builder_fee(self, player: str, ops: int, tier: str) -> tuple[int, int]:
         """Scale Emerald labor fee by block count, builder skill tier, and friendship with Master Cedric!"""
@@ -4259,6 +5216,7 @@ class WorldDirector:
             f'give {p} minecraft:stick[minecraft:custom_name={{text:"Guild Surveyor\'s Wand",color:"gold",bold:true}},minecraft:enchantment_glint_override=true] 1'
         )
         self.active_builders[p_key] = {"owner": p, "tier": tier, "mc_name": "Bram", "expires_at": time.time() + 1800.0}
+        self._worker_last_interruption.pop("bram", None)
         await self._persist_active_builders()
         await self.memory.touch_relationship("cedric", player, trust_delta=4)
         speed_lbl = {"apprentice": "0.8 blk/s", "journeyman": "1.7 blk/s", "grandmaster": "4.0 blk/s"}.get(tier, "1.7 blk/s")
@@ -4293,6 +5251,18 @@ class WorldDirector:
         if m_cust and m_cust.group(1) != "none":
             custom_bps = [x.strip() for x in m_cust.group(1).split(",") if x.strip()]
 
+        now_i4 = time.time()
+        inter_line = ""
+        inter_info = self._worker_last_interruption.get("bram")
+        if inter_info and str(inter_info.get("owner") or "").strip().lower() != p_key:
+            inter_info = None
+        if not inter_info and status_raw and "PAUSED:" in status_raw:
+            p_reason = status_raw.split("PAUSED:", 1)[1].strip().split()[0]
+            inter_info = {"reason": p_reason, "owner": player, "at": now_i4}
+        if inter_info and (now_i4 - float(inter_info.get("at", 0.0))) <= 120.0:
+            age_s = max(0, int(now_i4 - float(inter_info.get("at", now_i4))))
+            inter_line = f"- Recent Interruption ({age_s}s ago): {inter_info['reason']}\n"
+
         history = await self.memory.get_recent_turns("bram", player, limit=8)
         mem_block = await self._build_human_memory_block("bram", player, message)
         live_world = {
@@ -4301,33 +5271,41 @@ class WorldDirector:
             "blueprints_raw": bp_list_raw,
             "custom_blueprints": custom_bps,
             "job_status": status_raw,
+            "last_interruption": inter_info if inter_line else None,
         }
         user_ctx = (
             f"Player: {player}\n"
             f"Live Builder Context:\n"
             f"- Current Tier: {tier.title()} | Cedric Friendship Discount: -{disc_pct}%\n"
             f"- Current Job Status: {status_raw}\n"
+            f"{inter_line}"
             f"- Available Blueprints: {bp_list_raw}\n"
             f"{mem_block}\n"
             f"{self._format_player_message_data(player, message)}"
         )
 
-        await self._show_thinking_bubble("Bram", b_cfg["display_name"], b_cfg["chat_color"], b_cfg["icon"])
-        decision = await self.brain.decide(
-            system_prompt=b_cfg["system_prompt"] + CONVERSATION_STYLE_RULE,
-            history=history,
-            user_context=user_ctx,
-            fallback_speech=b_cfg["fallback_speech"],
-            fallback_fn=lambda: fallback_decide(
-                FallbackContext(
-                    npc_id="bram",
-                    player=player,
-                    message=message,
-                    live_world=live_world,
-                ),
-                b_cfg["fallback_speech"],
-            ),
+        await self._face_player_immediately("Bram", player)
+        bubble_task = self._start_delayed_thinking_bubble(
+            "Bram", b_cfg["display_name"], b_cfg["chat_color"], b_cfg["icon"]
         )
+        try:
+            decision = await self.brain.decide(
+                system_prompt=b_cfg["system_prompt"] + CONVERSATION_STYLE_RULE,
+                history=history,
+                user_context=user_ctx,
+                fallback_speech=b_cfg["fallback_speech"],
+                fallback_fn=lambda: fallback_decide(
+                    FallbackContext(
+                        npc_id="bram",
+                        player=player,
+                        message=message,
+                        live_world=live_world,
+                    ),
+                    b_cfg["fallback_speech"],
+                ),
+            )
+        finally:
+            bubble_task.cancel()
 
         tool = (decision.tool or "none").strip().lower()
         args = decision.args if isinstance(decision.args, dict) else {}
@@ -4666,42 +5644,108 @@ class WorldDirector:
         return False, "Hold a cursed item in your main hand for the rite — 8 Emeralds refunded."
 
     async def _offer_dynamic_quest(self, player: str, npc_id: str, npc_name: str) -> tuple[bool, str]:
+        async with self._quest_lock:
+            return await self._offer_dynamic_quest_locked(player, npc_id, npc_name)
+
+    async def _offer_dynamic_quest_locked(self, player: str, npc_id: str, npc_name: str) -> tuple[bool, str]:
         existing = await self.memory.get_active_quests(player, npc_id=npc_id)
         if existing:
             return False, f"Active task: {existing[0]['summary']}"
-        quest_pools: dict[str, list[tuple[str, str, int, int, str]]] = {
-            "cedric": [
-                ("deliver_item", "minecraft:cobblestone", 32, 6, "Deliver 32 Cobblestone to Master Cedric"),
-                ("deliver_item", "minecraft:clay_ball", 16, 8, "Deliver 16 Clay Balls to Master Cedric"),
-                ("deliver_item", "minecraft:raw_copper", 16, 9, "Deliver 16 Raw Copper to Master Cedric"),
-            ],
-            "freya": [
-                ("deliver_item", "minecraft:wheat", 16, 6, "Deliver 16 Wheat to Freya the Harvestkeeper"),
-                ("deliver_item", "minecraft:pumpkin", 8, 7, "Deliver 8 Pumpkins to Freya the Harvestkeeper"),
-                ("deliver_item", "minecraft:apple", 6, 8, "Deliver 6 Apples to Freya the Harvestkeeper"),
-            ],
-            "lyra": [
-                ("deliver_item", "minecraft:redstone", 16, 7, "Deliver 16 Redstone Dust to Lyra Starweaver"),
-                ("deliver_item", "minecraft:amethyst_shard", 12, 9, "Deliver 12 Amethyst Shards to Lyra Starweaver"),
-            ],
-            "orin": [
-                ("slay_bandit", "any", 1, 10, "Slay any roaming brigand threatening Valoria"),
-            ],
-        }
-        pool = quest_pools.get(npc_id)
+        rep = await self.memory.get_reputation(player, "valoria_guild")
+        is_redemption = is_guild_traitor(rep)
+        if is_redemption:
+            done_today = await self.memory.get_daily_count(f"quest_daily:{npc_id}:{player.lower()}")
+            if done_today >= 3:
+                return False, "You have already completed 3 quests for me today — come back tomorrow!"
+            redemption_pools: dict[str, list[tuple[str, str, int, int, str]]] = {
+                "barnaby": [
+                    ("deliver_item", "minecraft:white_wool", 12, 0, "Redemption: Deliver 12 White Wool to Barnaby the Peddler"),
+                    ("deliver_item", "minecraft:leather", 12, 0, "Redemption: Deliver 12 Leather to Barnaby the Peddler"),
+                ],
+                "orin": [
+                    ("deliver_item", "minecraft:iron_ingot", 8, 0, "Redemption: Deliver 8 Iron Ingots to Orin Ironforge"),
+                    ("slay_bandit", "any", 1, 0, "Redemption: Slay 1 roaming brigand for Orin Ironforge"),
+                ],
+                "lyra": [
+                    ("deliver_item", "minecraft:redstone", 16, 0, "Redemption: Deliver 16 Redstone Dust to Lyra Starweaver"),
+                    ("deliver_item", "minecraft:amethyst_shard", 12, 0, "Redemption: Deliver 12 Amethyst Shards to Lyra Starweaver"),
+                ],
+                "aldric": [
+                    ("deliver_item", "minecraft:paper", 24, 0, "Redemption: Deliver 24 Paper to Aldric the Chronicler"),
+                    ("deliver_item", "minecraft:ink_sac", 8, 0, "Redemption: Deliver 8 Ink Sacs to Aldric the Chronicler"),
+                ],
+                "vesper": [
+                    ("deliver_item", "minecraft:quartz", 16, 0, "Redemption: Deliver 16 Nether Quartz to Vesper"),
+                    ("deliver_item", "minecraft:netherrack", 64, 0, "Redemption: Deliver 64 Netherrack to Vesper"),
+                    ("deliver_item", "minecraft:magma_cream", 6, 0, "Redemption: Deliver 6 Magma Cream to Vesper"),
+                ],
+                "cedric": [
+                    ("deliver_item", "minecraft:cobblestone", 32, 0, "Redemption: Deliver 32 Cobblestone to Master Cedric"),
+                    ("deliver_item", "minecraft:clay_ball", 16, 0, "Redemption: Deliver 16 Clay Balls to Master Cedric"),
+                ],
+                "eldrin": [
+                    ("deliver_item", "minecraft:lapis_lazuli", 16, 0, "Redemption: Deliver 16 Lapis Lazuli to Eldrin"),
+                    ("deliver_item", "minecraft:amethyst_shard", 10, 0, "Redemption: Deliver 10 Amethyst Shards to Eldrin"),
+                ],
+                "thorne": [
+                    ("deliver_item", "minecraft:arrow", 24, 0, "Redemption: Deliver 24 Arrows to Captain Thorne"),
+                    ("slay_bandit", "any", 1, 0, "Redemption: Slay 1 roaming brigand for Captain Thorne"),
+                ],
+                "freya": [
+                    ("deliver_item", "minecraft:wheat", 16, 0, "Redemption: Deliver 16 Wheat to Freya"),
+                    ("deliver_item", "minecraft:apple", 6, 0, "Redemption: Deliver 6 Apples to Freya"),
+                ],
+                "xylar": [
+                    ("deliver_item", "minecraft:end_stone", 32, 0, "Redemption: Deliver 32 End Stone to Xylar"),
+                    ("deliver_item", "minecraft:chorus_fruit", 12, 0, "Redemption: Deliver 12 Chorus Fruit to Xylar"),
+                ],
+                "valen": [
+                    ("deliver_item", "minecraft:iron_ingot", 10, 0, "Redemption: Deliver 10 Iron Ingots to Archon Valen"),
+                    ("slay_bandit", "any", 1, 0, "Redemption: Slay 1 roaming brigand for Archon Valen"),
+                ],
+            }
+            pool = redemption_pools.get(npc_id)
+        else:
+            quest_pools: dict[str, list[tuple[str, str, int, int, str]]] = {
+                "cedric": [
+                    ("deliver_item", "minecraft:cobblestone", 32, 6, "Deliver 32 Cobblestone to Master Cedric"),
+                    ("deliver_item", "minecraft:clay_ball", 16, 8, "Deliver 16 Clay Balls to Master Cedric"),
+                    ("deliver_item", "minecraft:raw_copper", 16, 9, "Deliver 16 Raw Copper to Master Cedric"),
+                ],
+                "freya": [
+                    ("deliver_item", "minecraft:wheat", 16, 6, "Deliver 16 Wheat to Freya the Harvestkeeper"),
+                    ("deliver_item", "minecraft:pumpkin", 8, 7, "Deliver 8 Pumpkins to Freya the Harvestkeeper"),
+                    ("deliver_item", "minecraft:apple", 6, 8, "Deliver 6 Apples to Freya the Harvestkeeper"),
+                ],
+                "lyra": [
+                    ("deliver_item", "minecraft:redstone", 16, 7, "Deliver 16 Redstone Dust to Lyra Starweaver"),
+                    ("deliver_item", "minecraft:amethyst_shard", 12, 9, "Deliver 12 Amethyst Shards to Lyra Starweaver"),
+                ],
+                "orin": [
+                    ("slay_bandit", "any", 1, 10, "Slay any roaming brigand threatening Valoria"),
+                ],
+            }
+            pool = quest_pools.get(npc_id)
         if not pool:
             return False, "No tasks available right now."
         qtype, target, req_cnt, reward, summary = random.choice(pool)
         qid = await self.memory.create_quest(player, npc_id, npc_name, qtype, target, req_cnt, reward, summary)
         if qid is None:
             return False, "Finish one of your 2 active Guild quests first!"
+        reward_lbl = "0 Emeralds — Guild Rep redemption" if reward == 0 else f"reward {reward} Emeralds"
         await self.memory.add_memory(
-            npc_id, player, f"Assigned quest to {player}: {summary} (reward {reward} Emeralds).",
+            npc_id, player, f"Assigned quest to {player}: {summary} ({reward_lbl}).",
             importance=8, category="promise", tags=["quest", target.split(":")[-1]], pinned=True,
         )
+        if reward == 0:
+            return True, f"New Redemption Quest: {summary} (Reward: 0 Emeralds, Guild Rep)"
         return True, f"New Quest: {summary} (Reward: {reward} Emeralds)"
 
     async def _try_complete_quest(self, player: str, npc_id: str, npc_name: str) -> tuple[bool, str]:
+        async with self._quest_lock:
+            return await self._try_complete_quest_locked(player, npc_id, npc_name)
+
+    async def _try_complete_quest_locked(self, player: str, npc_id: str, npc_name: str) -> tuple[bool, str]:
         quests = await self.memory.get_active_quests(player, npc_id=npc_id)
         if not quests:
             return False, "No active quest from me right now."
@@ -4720,22 +5764,31 @@ class WorldDirector:
             if int(q["progress"]) < int(q["required_count"]):
                 return False, "Vanquish a roaming brigand first, then return to claim your reward!"
 
+        is_redemption = int(q["reward_emeralds"]) == 0
         rel_q = await self.memory.get_relationship(npc_id, player)
-        bond_bonus = 2 if int(rel_q.get("trust_score", 0)) >= 50 else 0
-        reward = int(q["reward_emeralds"]) + bond_bonus
+        bond_bonus = 0 if is_redemption else (2 if int(rel_q.get("trust_score", 0)) >= 50 else 0)
+        reward = 0 if is_redemption else (int(q["reward_emeralds"]) + bond_bonus)
         await self.memory.complete_quest(int(q["id"]))
         await self.memory.set_cooldown(q_daily_key, 0)
-        await self.rcon.command(f"give {p} minecraft:emerald {reward}")
+        if reward > 0:
+            await self.rcon.command(f"give {p} minecraft:emerald {reward}")
         await self.rcon.command(
             f"execute at {p} run playsound minecraft:entity.player.levelup master {p} ~ ~ ~ 0.8 1.2"
         )
         eff_trust_q, eff_rep_q, fac_q = scale_trust_and_rep(npc_id, 4, 2)
+        rep_before_q = await self.memory.get_reputation(player, "valoria_guild")
+        if is_redemption or is_guild_traitor(rep_before_q):
+            fac_q = "valoria_guild"
         await self.memory.touch_relationship(npc_id, player, trust_delta=eff_trust_q)
-        await self.memory.adjust_reputation(player, eff_rep_q, faction=fac_q)
+        new_rep_q = await self.memory.adjust_reputation(player, eff_rep_q, faction=fac_q)
+        if fac_q == "valoria_guild" and is_guild_traitor(rep_before_q) and not is_guild_traitor(new_rep_q):
+            await self._sync_player_traitor_tag(player, force=True)
         await self.memory.add_memory(
             npc_id, player, f"{player} faithfully completed quest: {q['summary']}.",
             importance=8, category="social", tags=["quest", "completed"], pinned=True,
         )
+        if is_redemption:
+            return True, f"Redemption Quest Complete! +{eff_rep_q} Guild Rep (0 Emeralds)"
         bonus_txt = f" (incl. +{bond_bonus} Sworn Bond bonus!)" if bond_bonus else ""
         return True, f"Quest Complete! +{reward} Emeralds{bonus_txt} & +{eff_rep_q} Rep"
 
@@ -5127,6 +6180,11 @@ class WorldDirector:
 
                 if self.first_player_seen_at == 0.0:
                     self.first_player_seen_at = now
+                online_lower = {op.lower() for op in self.online_players}
+                for op_key in online_lower:
+                    self.player_joined_at.setdefault(op_key, now)
+                for stale_key in [k for k in self.player_joined_at if k not in online_lower]:
+                    self.player_joined_at.pop(stale_key, None)
 
                 # Refresh online player coordinates (skipped when snapshot already populated them) & sync sleep %
                 if not used_snap:
@@ -5176,7 +6234,9 @@ class WorldDirector:
                         if d <= 20.0 and p not in active.warned_players:
                             active.warned_players.add(p)
                             active.last_interaction = now
-                            enc_line = active.custom_taunt or cfg["encounter_line"]
+                            enc_line = active.custom_taunt or self._pick_variant(
+                                npc_id, "encounter_line", cfg.get("encounter_line")
+                            )
                             await self.rcon.npc_say(
                                 p,
                                 active.display_name,
@@ -5258,7 +6318,12 @@ class WorldDirector:
                         if nd_check <= 6.0:
                             active_role.depart_at = now + 90.0
                         else:
-                            dep_line = cfg.get("departure_line", f"{cfg['display_name']} departs for distant lands.")
+                            dep_line = self._pick_variant(
+                                npc_id,
+                                "departure_line",
+                                cfg.get("departure_line"),
+                                f"{cfg['display_name']} departs for distant lands.",
+                            )
                             await self.rcon.npc_say(
                                 "@a",
                                 cfg["display_name"],
@@ -5277,41 +6342,18 @@ class WorldDirector:
                     # Note: Merchant assault penalties are handled strictly via `MERCHANT_ASSAULT` events
                     # from mc1-human-ai (fires ONLY when a REAL player strikes a Merchant — NEVER on mob/env/NPC damage!).
 
-                # 3. Natural visiting schedule for Special Guild NPCs (Overworld + Nether)
-                await self._maybe_spawn_natural_role_npc(now)
+                # 3. MSPT load-shedding brake (G4) + Natural visiting schedule for Special Guild NPCs
+                mspt_paused, _ = await self._check_mspt_brake(now)
+                if not mspt_paused:
+                    await self._maybe_spawn_natural_role_npc(now)
 
-                # 4. Spawn new Roaming NPC periodically (Dynamic Balanced Respawn driven by Hidden Grudge/Rapport + 4-Layer AFK/Sanctuary Guard!)
-                non_comp_roaming = [a for a in self.active_roaming.values() if not a.is_companion]
-                initial_grace_ok = (now - self.first_player_seen_at) >= 180.0
-                if initial_grace_ok and len(non_comp_roaming) < self.settings.roaming_max_active:
-                    cand_roam = [
-                        p
-                        for p, (_, _, _, pdim) in self.player_positions.items()
-                        if pdim in {"minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"}
-                    ]
-                    eligible_roam: list[str] = []
-                    for cp in cand_roam:
-                        prot, _reason = await self._is_player_protected_from_pvp_spawn(cp, now)
-                        if not prot:
-                            eligible_roam.append(cp)
-                    if eligible_roam:
-                        chosen_p = random.choice(eligible_roam)
-                        eff_interval = float(self.settings.roaming_spawn_interval_sec)
-                        bandit_ids_all = {nid for nid, c in self.roaming_cfgs.items() if c.get("is_bandit", True)}
-                        g_map = await self.memory.get_player_pvp_grudges(chosen_p, bandit_ids_all)
-                        max_g = max((int(v.get("grudge_score", 0)) for v in g_map.values()), default=0)
-                        avg_t = (sum(int(v.get("trust_score", 0)) for v in g_map.values()) / len(g_map)) if g_map else 0.0
-                        if max_g >= 65:
-                            eff_interval = max(480.0, eff_interval * 0.65)  # Vendetta hunts faster (safely floored at 8 min!)
-                        elif max_g >= 35:
-                            eff_interval = max(540.0, eff_interval * 0.78)
-                        elif max_g <= 10 and avg_t >= 12.0:
-                            eff_interval = eff_interval * 1.45  # Friendly rapport = longer peaceful stretches!
-                        if (now - self.last_roaming_spawn) >= eff_interval:
-                            await self.spawn_roaming_near_player(chosen_p)
+                # 4. Spawn new Roaming NPC periodically (per-player 180s join grace checked inside _is_player_protected_from_pvp_spawn)
+                if not mspt_paused:
+                    await self._maybe_spawn_roaming_npc(now)
 
                 # 4B. Dynamic World Events (Merchant Ambush, Grand Caravan, Crimson Hunt) + Day/Night Routines!
-                await self._maybe_trigger_world_event(now)
+                if not mspt_paused:
+                    await self._maybe_trigger_world_event(now)
                 if tick_counter % 6 == 0:
                     await self._tick_day_night_routines(now)
 
@@ -5353,15 +6395,16 @@ class WorldDirector:
                 log.warning("Daily DB prune error (retrying in 10m): %s", exc)
 
     async def _spawn_syndicate_hunter_pair(
-        self, player: str, dim: str, anchor: tuple[float, float, float], gear: Any
-    ) -> None:
+        self, player: str, dim: str, anchor: tuple[float, float, float], gear: Any, *, now: float | None = None
+    ) -> bool:
         """Dispatch a fair, coordinated 2-NPC Syndicate Hunter Pair against undefeated Hard/Hardcore masters!"""
+        cur_now = float(now) if now is not None else time.time()
         melee_pool = [nid for nid in ("vanguard", "riven", "kaelen") if nid in self.roaming_cfgs and nid not in self.active_roaming]
         support_pool = [nid for nid in ("duskshot", "vexia", "acolyte") if nid in self.roaming_cfgs and nid not in self.active_roaming]
         if not melee_pool or not support_pool:
-            return
+            return False
         pair_ids = [random.choice(melee_pool), random.choice(support_pool)]
-        squad_id = f"hunter_{int(time.time())}"
+        squad_id = f"hunter_{int(cur_now)}"
         names: list[str] = []
         for nid in pair_ids:
             cfg = self.roaming_cfgs[nid]
@@ -5379,6 +6422,7 @@ class WorldDirector:
             if act:
                 names.append(act.display_name)
         if names:
+            self._mark_roaming_spawn_clock(player, cur_now, set_global=True)
             await self.rcon.command(
                 f"execute at {sanitize_player(player)} run playsound minecraft:event.raid.horn master @a[distance=..64] ~ ~ ~ 0.8 0.9"
             )
@@ -5389,6 +6433,8 @@ class WorldDirector:
                 "red",
             )
             log.info("Dispatched Syndicate Hunter Pair %s against undefeated Hard/Hardcore master %s", names, player)
+            return True
+        return False
 
     async def _tick_day_night_routines(self, now: float) -> None:
         """Give Valoria's NPCs a living Day/Night rhythm: Dawn trade greetings & Dusk lantern/raider warnings!"""
@@ -5538,7 +6584,10 @@ class WorldDirector:
                 ow_players.append((p, pos))
         if not ow_players:
             return
-        target_p, (px, py, pz, dim) = random.choice(ow_players)
+        non_comp_count = sum(1 for a in self.active_roaming.values() if not a.is_companion)
+        if non_comp_count + 2 > self.settings.roaming_hard_cap:
+            return
+        target_p, (px, py, pz, dim) = self._pick_longest_unvisited_player(ow_players)
         daytime = await self._query_daytime()
         is_night = 12500 <= daytime <= 23200
         gear = await inspect_player_gear(self.rcon, target_p)
@@ -5771,13 +6820,33 @@ class WorldDirector:
                         continue
                     self.last_banter_at = now
                     ca, cb = self.role_cfgs[a.npc_id], self.role_cfgs[b.npc_id]
-                    lines = [
-                        (f"Fine weather for honest trade, {cb['display_name']} — have you seen {near_p}'s settlement growing?",
-                         f"Indeed, {ca['display_name']}! These adventurers bring both gold and grand stories to Valoria."),
-                        (f"Word travels fast, {cb['display_name']} — the brigands grow bolder since {near_p} honed their steel.",
-                         f"Let them try, {ca['display_name']}! Valoria's Guild stands firm behind our heroes."),
-                    ]
-                    line_a, line_b = random.choice(lines)
+                    daytime = await self._query_daytime()
+                    is_night = daytime >= 13000 or daytime < 1000
+                    recent_summary: str | None = None
+                    try:
+                        events = await self.memory.get_recent_events(limit=1)
+                        if events:
+                            ev_ts = float(events[0].get("created_at") or 0.0)
+                            if ev_ts > 0.0 and (now - ev_ts) <= 1800.0:
+                                raw_sum = str(events[0].get("summary") or "").strip().rstrip(".")
+                                if raw_sum:
+                                    recent_summary = raw_sum[:80]
+                    except Exception:  # noqa: BLE001
+                        recent_summary = None
+                    template = self._pick_ambient_banter_template(
+                        is_night=is_night,
+                        recent_event=recent_summary,
+                    )
+                    if not template:
+                        return
+                    fmt = {
+                        "speaker_a": ca["display_name"],
+                        "speaker_b": cb["display_name"],
+                        "player": near_p,
+                        "event_summary": recent_summary or "",
+                    }
+                    line_a = str(template["line_a"]).format(**fmt)
+                    line_b = str(template["line_b"]).format(**fmt)
                     origin_a = a.mc_name or f"@e[tag={a.tag},limit=1]"
                     origin_b = b.mc_name or f"@e[tag={b.tag},limit=1]"
                     await self.rcon.npc_say(
