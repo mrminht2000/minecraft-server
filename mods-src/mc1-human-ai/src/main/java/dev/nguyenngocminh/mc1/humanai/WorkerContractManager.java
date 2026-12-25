@@ -99,7 +99,7 @@ public final class WorkerContractManager {
     private final Map<String, WorkerContract> contracts = new LinkedHashMap<>();
     private final Map<String, H0WorkerPolicy.RotateScheduler> schedulers = new ConcurrentHashMap<>();
     private final Map<String, Integer> payChestKitsToday = new ConcurrentHashMap<>();
-    private final Set<String> viewDistanceApplied = ConcurrentHashMap.newKeySet();
+    private static final Set<String> VIEW_DISTANCE_APPLIED = ConcurrentHashMap.newKeySet();
     private volatile String kitDayUtc = LocalDate.now(ZoneOffset.UTC).toString();
     private volatile boolean dirty = false;
     private volatile boolean loaded = false;
@@ -135,6 +135,7 @@ public final class WorkerContractManager {
         String key = mcName.trim().toLowerCase(Locale.ROOT);
         REGISTERED_WORKER_NAMES.remove(key);
         PROTECTED_WORKER_NAMES.remove(key);
+        VIEW_DISTANCE_APPLIED.remove(key);
     }
 
     public int countOnlineWorkers(MinecraftServer server) {
@@ -585,7 +586,10 @@ public final class WorkerContractManager {
         if (serverTick % 20L == 0L) {
             for (String wName : new ArrayList<>(PROTECTED_WORKER_NAMES)) {
                 ServerPlayer bot = (manager != null) ? manager.findOnlinePlayer(server, wName) : null;
-                if (bot == null) continue;
+                if (bot == null) {
+                    VIEW_DISTANCE_APPLIED.remove(wName);
+                    continue;
+                }
                 if (!bot.isPermanentlyInvulnerable()) {
                     bot.setPermanentlyInvulnerable(true);
                 }
@@ -593,7 +597,7 @@ public final class WorkerContractManager {
                     bot.getAbilities().invulnerable = true;
                     bot.onUpdateAbilities();
                 }
-                if (viewDistanceApplied.add(wName)) {
+                if (VIEW_DISTANCE_APPLIED.add(wName)) {
                     // H0.1 T4: drop worker fake-player tracked chunk radius to minimum 2
                     bot.updateOptions(new ClientInformation(
                             "en_us", 2, ChatVisiblity.HIDDEN, false, 0,
