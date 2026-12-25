@@ -142,6 +142,14 @@ class MinecraftLogWatcher:
                 bot_name, attacker = m_massault.group(1), m_massault.group(2)
                 await self.on_event(LogEvent("merchant_assault", attacker, bot_name))
                 return
+            m_dis_n = re.match(
+                r"^DISENGAGE_NEUTRAL\s+([A-Za-z0-9_]+)\s+FROM\s+([A-Za-z0-9_]+)\s+REASON\s+(\S+)$",
+                payload,
+            )
+            if m_dis_n:
+                bot_name, target, reason = m_dis_n.group(1), m_dis_n.group(2), m_dis_n.group(3)
+                await self.on_event(LogEvent("npc_disengage_neutral", target, f"{bot_name}|{reason}"))
+                return
             m_dis = re.match(r"^DISENGAGE\s+([A-Za-z0-9_]+)\s+FROM\s+([A-Za-z0-9_]+)$", payload)
             if m_dis:
                 bot_name, target = m_dis.group(1), m_dis.group(2)

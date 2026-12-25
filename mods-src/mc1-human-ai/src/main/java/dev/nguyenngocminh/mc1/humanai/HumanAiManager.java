@@ -209,7 +209,22 @@ public final class HumanAiManager {
             "Chưa thể mua bán khi án chưa gỡ. Hãy trò chuyện với tôi để nhận nhiệm vụ chuộc tội.",
             "Cất tiền lại đi; nói chuyện trực tiếp với tôi trên chat nếu bạn muốn sửa sai với Hội.",
     };
+    private static final class PendingPlacement {
+        final ServerLevel level;
+        final BlockPos pos;
+        final BlockState prevState;
+        final long placedTick;
+
+        PendingPlacement(ServerLevel level, BlockPos pos, BlockState prevState, long placedTick) {
+            this.level = level;
+            this.pos = pos.immutable();
+            this.prevState = prevState;
+            this.placedTick = placedTick;
+        }
+    }
+
     private final List<TrackedTempBlock> tempBlocks = new CopyOnWriteArrayList<>();
+    private final List<PendingPlacement> pendingPlacements = new CopyOnWriteArrayList<>();
     private final NpcCampManager campManager = new NpcCampManager();
     private final BuilderJobManager builderManager = new BuilderJobManager();
     private long serverTick = 0L;
@@ -342,10 +357,62 @@ public final class HumanAiManager {
     }
 
     public InteractionResult onUseBlock(Player player, Level level, InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
-        return builderManager.onUseBlock(player, level, hand, hit);
+        InteractionResult res = builderManager.onUseBlock(player, level, hand, hit);
+        if (res == InteractionResult.PASS && !level.isClientSide() && level instanceof ServerLevel sl
+                && player instanceof ServerPlayer sp && !isManagedNpc(sp)
+                && sp.getItemInHand(hand).getItem() instanceof net.minecraft.world.item.BlockItem) {
+            boolean anyHostileNear = false;
+            for (HumanAiState st : active.values()) {
+                if (st.stance == HumanAiState.Stance.HOSTILE) {
+                    anyHostileNear = true;
+                    break;
+                }
+            }
+            if (anyHostileNear) {
+                BlockPos hitPos = hit.getBlockPos();
+                BlockState hitState = sl.getBlockState(hitPos);
+                BlockPos placePos = hitState.canBeReplaced() ? hitPos : hitPos.relative(hit.getDirection());
+                pendingPlacements.add(new PendingPlacement(sl, placePos, sl.getBlockState(placePos), serverTick));
+            }
+        }
+        return res;
+    }
+
+    private void processPendingPlacements(MinecraftServer server) {
+        if (pendingPlacements.isEmpty()) {
+            return;
+        }
+        for (PendingPlacement pp : new ArrayList<>(pendingPlacements)) {
+            if (serverTick <= pp.placedTick) {
+                continue;
+            }
+            pendingPlacements.remove(pp);
+            try {
+                BlockState cur = pp.level.getBlockState(pp.pos);
+                if (!cur.equals(pp.prevState) && !cur.isAir() && !cur.hasBlockEntity()) {
+                    float speed = cur.getDestroySpeed(pp.level, pp.pos);
+                    if (speed >= 0.0f && speed < 50.0f) {
+                        for (HumanAiState st : active.values()) {
+                            if (st.stance != HumanAiState.Stance.HOSTILE) continue;
+                            ServerPlayer bot = findOnlinePlayer(server, st.botName);
+                            if (bot != null && bot.level() == pp.level && bot.distanceToSqr(
+                                    pp.pos.getX() + 0.5, pp.pos.getY() + 0.5, pp.pos.getZ() + 0.5) <= 48.0 * 48.0) {
+                                st.combatPlacedBlocks.add(pp.pos);
+                            }
+                        }
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+        }
     }
 
     public void onBlockBroken(Level level, Player player, BlockPos pos, BlockState state, net.minecraft.world.level.block.entity.BlockEntity be) {
+        if (pos != null) {
+            for (HumanAiState st : active.values()) {
+                st.combatPlacedBlocks.remove(pos);
+            }
+        }
         builderManager.onBlockBroken(level, pos, state);
     }
 
@@ -1215,6 +1282,15 @@ public final class HumanAiManager {
             return false;
         }
         state.stance = stance;
+        if (stance != HumanAiState.Stance.HOSTILE) {
+            state.combatPlacedBlocks.clear();
+            state.walkingAwayTicks = 0;
+            state.combatStartTick = -1L;
+            state.healRetreatsUsed = 0;
+            state.tacticsTriedMask = 0;
+            state.activeSituation = HpCombatPolicy.CounterSituation.NORMAL;
+            state.activeTactic = null;
+        }
         if (target != null) {
             state.targetUuid = target.getUUID();
             state.targetName = target.getScoreboardName();
@@ -1239,6 +1315,9 @@ public final class HumanAiManager {
     public boolean detach(MinecraftServer server, String name) {
         String key = name.toLowerCase(Locale.ROOT);
         HumanAiState removed = active.remove(key);
+        if (removed != null) {
+            removed.combatPlacedBlocks.clear();
+        }
         campManager.teardownCamp(key);
         clearMount(server, key);
         ServerPlayer bot = findOnlinePlayer(server, name);
@@ -1261,12 +1340,23 @@ public final class HumanAiManager {
         return new ArrayList<>(active.values());
     }
 
+    public boolean isManagedNpc(ServerPlayer player) {
+        if (player == null) {
+            return false;
+        }
+        String lower = player.getScoreboardName().toLowerCase(Locale.ROOT);
+        return active.containsKey(lower)
+                || merchantBindings.containsKey(lower)
+                || godHovers.containsKey(lower)
+                || builderManager.isManagedBuilder(lower)
+                || lower.equals("aetherion");
+    }
+
     public boolean isFakeOrManagedPlayer(ServerPlayer player) {
         if (player instanceof EntityPlayerMPFake) {
             return true;
         }
-        String lower = player.getScoreboardName().toLowerCase(Locale.ROOT);
-        return active.containsKey(lower) || merchantBindings.containsKey(lower) || godHovers.containsKey(lower) || lower.equals("aetherion");
+        return isManagedNpc(player);
     }
 
     // =========================================================================
@@ -1622,6 +1712,7 @@ public final class HumanAiManager {
 
     public void tick(MinecraftServer server) {
         serverTick++;
+        processPendingPlacements(server);
         if (serverTick % 20L == 0L) {
             tickPlayerActivities(server);
         }
@@ -1984,7 +2075,12 @@ public final class HumanAiManager {
                     attSt.telemetry.botDamageDealt += damageTaken;
                     attSt.telemetry.botHitsLanded++;
                     attSt.lastBotHitTick = serverTick;
+                    attSt.lastCombatDamageTick = serverTick;
                     attSt.unretaliatedDmgAccum = 0.0f;
+                    attSt.tacticRotationIdx = 0;
+                    attSt.tacticsTriedMask = 0;
+                    attSt.activeSituation = HpCombatPolicy.CounterSituation.NORMAL;
+                    attSt.activeTactic = null;
                 }
             }
         }
@@ -2016,10 +2112,21 @@ public final class HumanAiManager {
             if (victim.isOnFire()) {
                 botState.telemetry.usedFire = true;
             }
-            if ((serverTick - botState.lastBotHitTick) > 60L) {
-                botState.unretaliatedDmgAccum += damageTaken;
+            // HP.2 (P-4): track lava damage only when player recently hit/pushed NPC (within 4s / 80 ticks)
+            String mLowDmg = (msgId == null) ? "" : msgId.toLowerCase(Locale.ROOT);
+            if (mLowDmg.contains("lava") && (serverTick - botState.lastLavaKnockbackPlayerTick) <= 80L) {
+                botState.telemetry.lavaPushedDmg += damageTaken;
+            }
+            boolean fromDuelOpponent = botState.duelMode && attacker instanceof ServerPlayer;
+            if (attributedPlayer != null || fromDuelOpponent) {
+                botState.lastCombatDamageTick = serverTick;
+                if (botState.lastBotHitTick >= 0L && (serverTick - botState.lastBotHitTick) > 60L) {
+                    botState.unretaliatedDmgAccum += damageTaken;
+                }
             }
             if (attributedPlayer != null) {
+                botState.lastHitByRealPlayerTick = serverTick;
+                botState.lastLavaKnockbackPlayerTick = serverTick;
                 // Record active player retaliation against NPC (and cancel manual !afk if player attacks an NPC!)
                 PlayerActivity attAct = playerActivities.get(attributedPlayer.getUUID());
                 if (attAct != null) {
@@ -2148,7 +2255,12 @@ public final class HumanAiManager {
                     st.telemetry.botDamageDealt += damageTaken;
                     st.telemetry.botHitsLanded++;
                     st.lastBotHitTick = serverTick;
+                    st.lastCombatDamageTick = serverTick;
                     st.unretaliatedDmgAccum = 0.0f;
+                    st.tacticRotationIdx = 0;
+                    st.tacticsTriedMask = 0;
+                    st.activeSituation = HpCombatPolicy.CounterSituation.NORMAL;
+                    st.activeTactic = null;
                 }
             }
             // Alert any Companion owned by this player to immediately defend them!

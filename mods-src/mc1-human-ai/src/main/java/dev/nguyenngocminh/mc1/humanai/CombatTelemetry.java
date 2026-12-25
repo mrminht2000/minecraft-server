@@ -33,6 +33,8 @@ public final class CombatTelemetry {
     public int maceSmashHits;
     public int spearHits;
     public int shieldBreaks;
+    public float lavaPushedDmg;
+    public int combatBoxBreaks;
 
     public void markStart(long tick) {
         if (startTick < 0) {
@@ -85,7 +87,8 @@ public final class CombatTelemetry {
                         + "\"blocks\":%d,\"avgDist\":%.1f,\"heightDiff\":%.2f,\"unusedGapples\":%d,"
                         + "\"usedFire\":%s,\"sprintedAway\":%s,\"burstDps\":%.2f,\"adapt\":%d,"
                         + "\"dmgByType\":%s,\"vehicleTraps\":%d,\"trapBreaks\":%d,\"retreats\":%d,"
-                        + "\"noLosHits\":%d,\"disengaged\":%s,\"maceSmashes\":%d,\"spearHits\":%d,\"shieldBreaks\":%d}",
+                        + "\"noLosHits\":%d,\"disengaged\":%s,\"maceSmashes\":%d,\"spearHits\":%d,\"shieldBreaks\":%d,"
+                        + "\"lavaPushedDmg\":%.1f,\"combatBoxBreaks\":%d}",
                 esc(botName),
                 esc(playerName),
                 botWon ? "true" : "false",
@@ -111,7 +114,9 @@ public final class CombatTelemetry {
                 tacticalDisengage ? "true" : "false",
                 maceSmashHits,
                 spearHits,
-                shieldBreaks
+                shieldBreaks,
+                lavaPushedDmg,
+                combatBoxBreaks
         );
     }
 

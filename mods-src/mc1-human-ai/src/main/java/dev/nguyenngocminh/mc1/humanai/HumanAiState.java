@@ -114,7 +114,24 @@ public final class HumanAiState {
     public int retreatCount;
     public int trapBreakCooldownTicks;
     public long lastVehicleEscapeTick = -200L;
-    public long lastBotHitTick = 0L;
+    public long lastBotHitTick = -1L; // HP.2 (P-5): initialized to -1 (set on combat start, never 0!)
+    public long combatStartTick = -1L;
+    public long lastCombatDamageTick = -1L;
+    public long lastTargetWithin64Tick = -1L;
+    public long lastHitByRealPlayerTick = -100000L;
+    public long lastLavaKnockbackPlayerTick = -100000L;
+    public HpCombatPolicy.CounterSituation activeSituation = HpCombatPolicy.CounterSituation.NORMAL;
+    public HpCombatPolicy.CounterTactic activeTactic = null;
+    public int tacticRotationIdx = 0;
+    public int tacticTimerTicks = 0;
+    public int tacticsTriedMask = 0;
+    public Vec3 coverTargetPos = null;
+    public int healRetreatsUsed = 0;
+    public long lastBaitTick = -100000L;
+    public int walkingAwayTicks = 0;
+    public String walkAwayTargetName = "";
+    public String walkAwayReason = "";
+    public final Set<BlockPos> combatPlacedBlocks = java.util.concurrent.ConcurrentHashMap.newKeySet();
     public final NpcWaterHelper.WaterTracker waterTracker = new NpcWaterHelper.WaterTracker();
     public float unretaliatedDmgAccum;
     public int emoteTicks;

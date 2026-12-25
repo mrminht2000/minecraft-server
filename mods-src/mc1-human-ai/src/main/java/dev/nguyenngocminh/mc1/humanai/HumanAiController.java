@@ -814,15 +814,82 @@ public final class HumanAiController {
         pack.setSneaking(false);
 
         ServerPlayer target = resolveCombatTarget(bot, state, manager);
+
+        // --- HP.2: Walking away neutrally after valid leave condition (60s no player within 64m, or 3m stalemate after all tactics) ---
+        if (state.walkingAwayTicks > 0) {
+            state.walkingAwayTicks--;
+            stopActiveCombatItems(bot, pack, state);
+            Vec3 awayDest;
+            if (target != null) {
+                Vec3 away = bot.position().subtract(target.position());
+                double norm = Math.max(0.01, Math.hypot(away.x, away.z));
+                awayDest = new Vec3(bot.getX() + (away.x / norm) * 18.0, bot.getY(), bot.getZ() + (away.z / norm) * 18.0);
+            } else {
+                awayDest = bot.position().add(16.0, 0.0, 0.0);
+            }
+            moveTowardPoint(bot, pack, state, manager, awayDest, true);
+            boolean outOfSight = (target == null) || (bot.distanceTo(target) >= 24.0 && !bot.hasLineOfSight(target));
+            if (state.walkingAwayTicks == 0 || outOfSight) {
+                String tgtName = (state.walkAwayTargetName != null && !state.walkAwayTargetName.isBlank())
+                        ? state.walkAwayTargetName
+                        : (target != null ? target.getScoreboardName() : "unknown");
+                String reason = (state.walkAwayReason != null && !state.walkAwayReason.isBlank())
+                        ? state.walkAwayReason : "no_player_60s";
+                HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] DISENGAGE_NEUTRAL {} FROM {} REASON {}", state.botName, tgtName, reason);
+                state.walkingAwayTicks = 0;
+                state.combatPlacedBlocks.clear();
+                state.combatStartTick = -1L;
+                state.healRetreatsUsed = 0;
+                state.tacticsTriedMask = 0;
+                state.activeSituation = HpCombatPolicy.CounterSituation.NORMAL;
+                state.activeTactic = null;
+                state.stance = HumanAiState.Stance.WARNING;
+                state.targetUuid = null;
+                state.targetName = null;
+                state.duelMode = false;
+            }
+            return;
+        }
+
+        // HP.2 (P-5): Initialize combat timestamps on first hostile tick so NPC is never treated as stale at tick 0
+        if (state.combatStartTick < 0L) {
+            state.combatStartTick = serverTick;
+            state.lastBotHitTick = serverTick;
+            state.lastCombatDamageTick = serverTick;
+            state.lastTargetWithin64Tick = serverTick;
+        }
+
+        boolean anyCombatPlayer64 = hasCombatPlayerWithin64(bot, state, manager);
+        if (anyCombatPlayer64) {
+            state.lastTargetWithin64Tick = serverTick;
+        }
+        boolean allTried = (state.activeSituation != HpCombatPolicy.CounterSituation.NORMAL)
+                && HpCombatPolicy.allTacticsTried(state.activeSituation, state.tacticsTriedMask);
+        HpCombatPolicy.LeaveDecision leaveDec = HpCombatPolicy.evaluateLeaveCondition(
+                serverTick,
+                state.lastTargetWithin64Tick,
+                state.lastCombatDamageTick,
+                state.combatStartTick,
+                allTried,
+                anyCombatPlayer64
+        );
+        if (leaveDec != HpCombatPolicy.LeaveDecision.STAY && !state.duelMode) {
+            state.walkingAwayTicks = 120;
+            state.walkAwayTargetName = (state.targetName != null && !state.targetName.isBlank()) ? state.targetName : "unknown";
+            state.walkAwayReason = (leaveDec == HpCombatPolicy.LeaveDecision.LEAVE_NO_PLAYER) ? "no_player_60s" : "stalemate_3m";
+            return;
+        }
+
         if (target == null) {
             stopActiveCombatItems(bot, pack, state);
             pack.setForward(0.0f);
             pack.setStrafing(0.0f);
             pack.setSprinting(false);
+            if (!anyCombatPlayer64) {
+                // Wait out the 60s LEAVE_NO_PLAYER timer while staying vigilant — do NOT clear target history prematurely!
+                return;
+            }
             state.duelMode = false;
-            state.targetUuid = null;
-            state.targetName = null;
-            state.stance = HumanAiState.Stance.WARNING;
             return;
         }
 
@@ -954,56 +1021,80 @@ public final class HumanAiController {
             }
         }
 
-        // --- Priority A2: Tactical Retreat & Recovery (when weak or heavily cheesed/caged!) ---
+        // --- Priority A2 (HP.2): Bounded Heal-Retreat ONLY (NO cheese-logout!) ---
         if (state.retreatTicks > 0) {
-            Vec3 awayDir = bot.position().subtract(targetPos);
-            double aNorm = Math.max(0.01, Math.hypot(awayDir.x, awayDir.z));
-            Vec3 escapeDest = new Vec3(
-                    bot.getX() + (awayDir.x / aNorm) * 14.0,
-                    bot.getY(),
-                    bot.getZ() + (awayDir.z / aNorm) * 14.0
-            );
+            Vec3 escapeDest = state.coverTargetPos;
+            if (escapeDest == null) {
+                escapeDest = findCoverPosition(bot, targetPos, 10);
+                if (escapeDest == null) {
+                    Vec3 awayDir = bot.position().subtract(targetPos);
+                    double aNorm = Math.max(0.01, Math.hypot(awayDir.x, awayDir.z));
+                    escapeDest = new Vec3(
+                            bot.getX() + (awayDir.x / aNorm) * 10.0,
+                            bot.getY(),
+                            bot.getZ() + (awayDir.z / aNorm) * 10.0
+                    );
+                }
+                state.coverTargetPos = escapeDest;
+            }
             moveTowardPoint(bot, pack, state, manager, escapeDest, true);
-            // Eat remaining Golden Apple while retreating to recover health/stamina
-            if (hpRatio < 0.65f && state.gapplesUsed < maxAllowedGapples && !state.isEatingGapple) {
+            if (hpRatio < 0.70f && state.gapplesUsed < maxAllowedGapples && !state.isEatingGapple) {
                 int appleSlot = findHotbarItem(bot, Items.GOLDEN_APPLE);
                 if (appleSlot >= 0) {
                     startEatConsumable(bot, pack, state, appleSlot, false);
                 }
             }
+            if (state.retreatTicks == 1) {
+                state.coverTargetPos = null;
+            }
             return;
         }
-        boolean heavilyCheesed = state.unretaliatedDmgAccum >= (bot.getMaxHealth() * 0.34f)
-                && (serverTick - state.lastBotHitTick) >= 80L;
-        boolean weakNeedRecovery = hpRatio < 0.34f && dist < 8.5 && state.retreatCooldownTicks == 0;
-        if ((heavilyCheesed || weakNeedRecovery) && state.retreatCooldownTicks == 0) {
+        boolean hasHealConsumable = (state.gapplesUsed < maxAllowedGapples && findHotbarItem(bot, Items.GOLDEN_APPLE) >= 0)
+                || (state.style.isCleric && findHotbarSplashPotion(bot, 1) >= 0);
+        boolean isBossOrMiniBoss = bot.getMaxHealth() >= 48.0f;
+        if (state.retreatCooldownTicks == 0
+                && HpCombatPolicy.canHealRetreat(hpRatio, hasHealConsumable, state.healRetreatsUsed, isBossOrMiniBoss)) {
+            state.healRetreatsUsed++;
             state.retreatCount++;
             state.telemetry.tacticalRetreatCount++;
-            // If permanently caged/cheesed twice without being able to land hits -> Tactical Disengage!
-            if (heavilyCheesed && state.retreatCount >= 2 && (serverTick - state.lastBotHitTick) >= 160L) {
-                state.telemetry.tacticalDisengage = true;
-                if (!state.telemetry.reportSent) {
-                    state.telemetry.reportSent = true;
-                    String json = state.telemetry.toJson(
-                            state.botName, target.getScoreboardName(), false, serverTick,
-                            countHotbarItem(bot, Items.GOLDEN_APPLE), state.policy.adaptationLevel
-                    );
-                    HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] MATCH_REPORT {}", json);
+            state.retreatTicks = HpCombatPolicy.MAX_HEAL_RETREAT_TICKS; // <= 5s bounded heal-retreat to cover
+            state.retreatCooldownTicks = 240; // 12s cooldown
+            state.coverTargetPos = findCoverPosition(bot, targetPos, 10);
+            bot.level().sendParticles(ParticleTypes.LARGE_SMOKE, bot.getX(), bot.getY() + 1.0, bot.getZ(), 14, 0.4, 0.5, 0.4, 0.03);
+            return;
+        }
+
+        // --- Priority A3 (HP.2): 5-Situation Rotating Counter-Tactic Engine (every 6-10s when no hit in >= 4s) ---
+        long ticksSinceHit = (state.lastBotHitTick >= 0L) ? Math.max(0L, serverTick - state.lastBotHitTick) : 0L;
+        boolean hasLosTarget = bot.hasLineOfSight(target);
+        boolean boxedInNow = isBoxedInAgainstTarget(bot, state, manager, target);
+        boolean narrowSlitNow = !boxedInNow && !hasLosTarget && isTargetBehindNarrowSlit(bot, target);
+        HpCombatPolicy.CounterSituation curSit = HpCombatPolicy.classifySituation(
+                ticksSinceHit, true, dist, heightDiff, hasLosTarget, narrowSlitNow, boxedInNow
+        );
+        if (curSit != HpCombatPolicy.CounterSituation.NORMAL) {
+            if (curSit != state.activeSituation) {
+                state.activeSituation = curSit;
+                state.tacticRotationIdx = 0;
+                state.tacticTimerTicks = 0;
+                state.activeTactic = HpCombatPolicy.pickCounterTactic(curSit, 0);
+                state.tacticsTriedMask |= HpCombatPolicy.tacticBit(curSit, 0);
+            } else {
+                state.tacticTimerTicks++;
+                if (state.tacticTimerTicks >= HpCombatPolicy.TACTIC_DEFAULT_TICKS) {
+                    state.tacticTimerTicks = 0;
+                    state.tacticRotationIdx++;
+                    state.activeTactic = HpCombatPolicy.pickCounterTactic(curSit, state.tacticRotationIdx);
+                    state.tacticsTriedMask |= HpCombatPolicy.tacticBit(curSit, state.tacticRotationIdx);
                 }
-                bot.level().sendParticles(ParticleTypes.LARGE_SMOKE, bot.getX(), bot.getY() + 1.0, bot.getZ(), 28, 0.6, 0.7, 0.6, 0.05);
-                HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] DISENGAGE {} FROM {}", state.botName, target.getScoreboardName());
-                state.retreatCooldownTicks = 600;
+            }
+            if (tickCounterTactic(bot, pack, state, manager, target, targetVel, dist, heightDiff)) {
                 return;
             }
-            state.retreatTicks = 65; // ~3.2s tactical withdrawal + recovery
-            state.retreatCooldownTicks = 240; // 12s cooldown
-            bot.level().sendParticles(ParticleTypes.LARGE_SMOKE, bot.getX(), bot.getY() + 1.0, bot.getZ(), 18, 0.5, 0.5, 0.5, 0.04);
-            target.sendSystemMessage(
-                    net.minecraft.network.chat.Component.literal("✦ " + state.botName + " retreats tactically to regroup!")
-                            .withStyle(net.minecraft.ChatFormatting.YELLOW),
-                    true
-            );
-            return;
+        } else {
+            state.activeSituation = HpCombatPolicy.CounterSituation.NORMAL;
+            state.activeTactic = null;
+            state.tacticTimerTicks = 0;
         }
 
         // --- Priority B: Squad Battle Cleric Support (Splash Potions!) ---
@@ -1246,10 +1337,12 @@ public final class HumanAiController {
             }
         }
 
-        // --- Priority D4 (v3): Bait & Retreat against buffed/charging player ---
-        if (state.policy.baitAndRetreat && state.baitTicks == 0 && hpRatio < 0.66f && hpRatio > 0.42f && dist < 5.0
+        // --- Priority D4 (v3 / HP.2): Bait & Retreat ONLY within 5.0m and max 1/20s ---
+        if (state.policy.baitAndRetreat && state.baitTicks == 0 && hpRatio < 0.66f && hpRatio > 0.42f
+                && HpCombatPolicy.canBaitAndRetreat(dist, serverTick, state.lastBaitTick)
                 && target.isUsingItem() && ThreadLocalRandom.current().nextInt(25) == 0) {
             state.baitTicks = 28;
+            state.lastBaitTick = serverTick;
         }
         if (state.baitTicks > 0 && dist < 8.5) {
             smoothLookAt(bot, pack, state, target.getEyePosition(), state.style.combatTurnSpeedDeg);
@@ -2156,6 +2249,241 @@ public final class HumanAiController {
             ItemStack st = bot.getInventory().getItem(i);
             if (!st.isEmpty() && (st.is(Items.ARROW) || st.is(Items.TIPPED_ARROW) || st.is(Items.SPECTRAL_ARROW))) {
                 return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasCombatPlayerWithin64(ServerPlayer bot, HumanAiState state, HumanAiManager manager) {
+        double maxSq = HpCombatPolicy.LEAVE_PLAYER_RADIUS * HpCombatPolicy.LEAVE_PLAYER_RADIUS;
+        for (ServerPlayer p : bot.level().players()) {
+            if (p == bot || !p.isAlive() || p.isRemoved() || p.isCreative() || p.isSpectator()) continue;
+            if (state.duelMode) {
+                if (p.getUUID().equals(state.targetUuid) && bot.distanceToSqr(p) <= maxSq) return true;
+                continue;
+            }
+            if (manager.isFakeOrManagedPlayer(p)) continue;
+            if (bot.distanceToSqr(p) <= maxSq) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static Vec3 findCoverPosition(ServerPlayer bot, Vec3 threatPos, int radius) {
+        ServerLevel level = bot.level();
+        BlockPos origin = bot.blockPosition();
+        Vec3 best = null;
+        double bestScore = Double.MAX_VALUE;
+        for (int r = 3; r <= radius; r += 2) {
+            for (int dx = -r; dx <= r; dx += 2) {
+                for (int dz = -r; dz <= r; dz += 2) {
+                    if (Math.abs(dx) < r && Math.abs(dz) < r) continue;
+                    BlockPos cand = origin.offset(dx, 0, dz);
+                    if (!HumanPathfinder.isDryWalkableStand(level, cand)) continue;
+                    // Check if a solid block stands between cand eyes and threat eyes (simple cover ray step)
+                    Vec3 eye = new Vec3(cand.getX() + 0.5, cand.getY() + 1.5, cand.getZ() + 0.5);
+                    Vec3 dir = threatPos.add(0, 1.5, 0).subtract(eye);
+                    double len = dir.length();
+                    if (len < 3.0) continue;
+                    Vec3 step = eye.add(dir.scale(1.5 / len));
+                    if (blocksMovement(level, BlockPos.containing(step))) {
+                        double score = cand.distSqr(origin);
+                        if (score < bestScore) {
+                            bestScore = score;
+                            best = new Vec3(cand.getX() + 0.5, cand.getY() + 0.05, cand.getZ() + 0.5);
+                        }
+                    }
+                }
+            }
+            if (best != null) return best;
+        }
+        return null;
+    }
+
+    private static boolean isBoxedInAgainstTarget(
+            ServerPlayer bot, HumanAiState state, HumanAiManager manager, ServerPlayer target
+    ) {
+        if (findBreakableCageBlock(bot, state, manager, target) == null) {
+            return false;
+        }
+        ServerLevel level = bot.level();
+        BlockPos feet = bot.blockPosition();
+        int blockedSides = 0;
+        for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+            if (blocksMovement(level, feet.offset(d[0], 0, d[1])) || blocksMovement(level, feet.offset(d[0], 1, d[1]))) {
+                blockedSides++;
+            }
+        }
+        return blockedSides >= 3 || state.stuckTicks >= 20;
+    }
+
+    private static boolean isTargetBehindNarrowSlit(ServerPlayer bot, ServerPlayer target) {
+        ServerLevel level = bot.level();
+        Vec3 from = bot.getEyePosition();
+        Vec3 to = target.getEyePosition();
+        Vec3 diff = to.subtract(from);
+        double len = diff.length();
+        if (len < 2.0 || len > 24.0) return false;
+        Vec3 dir = diff.scale(1.0 / len);
+        int solidHits = 0;
+        int steps = Math.min(20, (int) Math.ceil(len));
+        for (int i = 1; i < steps; i++) {
+            BlockPos bp = BlockPos.containing(from.add(dir.scale(i)));
+            if (blocksMovement(level, bp)) {
+                solidHits++;
+            }
+        }
+        return solidHits >= 1 && solidHits <= 4;
+    }
+
+    private static BlockPos findBreakableCageBlock(
+            ServerPlayer bot, HumanAiState state, HumanAiManager manager, ServerPlayer target
+    ) {
+        ServerLevel level = bot.level();
+        if (manager != null && manager.isNearSanctuaryBell(level, bot.blockPosition(), 24)) {
+            return null; // D6: NEVER break blocks inside Sanctuary Bell zone!
+        }
+        BlockPos feet = bot.blockPosition();
+        BlockPos best = null;
+        double bestScore = Double.MAX_VALUE;
+        for (int dx = -4; dx <= 4; dx++) {
+            for (int dy = 0; dy <= 2; dy++) {
+                for (int dz = -4; dz <= 4; dz++) {
+                    BlockPos pos = feet.offset(dx, dy, dz);
+                    if (pos.distSqr(feet) > 25.0) continue; // <= 5 blocks
+                    BlockState bs = level.getBlockState(pos);
+                    if (bs.isAir() || bs.getCollisionShape(level, pos).isEmpty()) continue;
+                    if (!NpcWaterHelper.canSafelyDigCombatBlock(level, pos, bs, manager, state.combatPlacedBlocks)) {
+                        continue;
+                    }
+                    double score = pos.distToCenterSqr(target.getX(), target.getY() + 1.0, target.getZ())
+                            + pos.distSqr(feet) * 0.4;
+                    if (score < bestScore) {
+                        bestScore = score;
+                        best = pos;
+                    }
+                }
+            }
+        }
+        return best;
+    }
+
+    private static boolean tickCounterTactic(
+            ServerPlayer bot,
+            EntityPlayerActionPack pack,
+            HumanAiState state,
+            HumanAiManager manager,
+            ServerPlayer target,
+            Vec3 targetVel,
+            double dist,
+            double heightDiff
+    ) {
+        HpCombatPolicy.CounterTactic tac = state.activeTactic;
+        if (tac == null) return false;
+        switch (tac) {
+            case INTERCEPT_CUTOFF -> {
+                double lead = Math.min(10.0, dist * 0.55);
+                Vec3 intercept = target.position().add(targetVel.x * lead, 0.0, targetVel.z * lead);
+                moveTowardPoint(bot, pack, state, manager, intercept, true);
+                if (target.isUsingItem() && (target.getUseItem().is(Items.BOW) || target.getUseItem().is(Items.CROSSBOW))) {
+                    pack.setStrafing(state.strafeDir * 0.85f);
+                }
+                return true;
+            }
+            case SHIELD_AND_CLOSE -> {
+                moveTowardPoint(bot, pack, state, manager, target.position(), false);
+                if (bot.getOffhandItem().is(Items.SHIELD) && dist > 3.8 && !bot.isUsingItem()
+                        && (target.isUsingItem() || dist > 8.0)) {
+                    startShieldBlock(bot, pack, state, 18);
+                }
+                return dist > 3.8;
+            }
+            case RANGED_RETURN_FIRE -> {
+                int bowSlot = findHotbarItem(bot, Items.BOW);
+                if (bowSlot >= 0 && hasArrowInInventory(bot)) {
+                    tickBowCombat(bot, pack, state, target, targetVel, dist, bowSlot);
+                    return true;
+                }
+                // No bow -> fall through to SEEK_COVER_FLANK
+                Vec3 cov = findCoverPosition(bot, target.position(), 10);
+                if (cov != null) {
+                    moveTowardPoint(bot, pack, state, manager, cov, true);
+                    return true;
+                }
+                return false;
+            }
+            case SEEK_COVER_FLANK -> {
+                if (state.coverTargetPos == null || bot.position().distanceTo(state.coverTargetPos) < 1.8) {
+                    state.coverTargetPos = findCoverPosition(bot, target.position(), 12);
+                }
+                if (state.coverTargetPos != null) {
+                    moveTowardPoint(bot, pack, state, manager, state.coverTargetPos, true);
+                    return true;
+                }
+                // Flank laterally
+                Vec3 toT = target.position().subtract(bot.position());
+                double norm = Math.max(0.01, Math.hypot(toT.x, toT.z));
+                Vec3 flank = new Vec3(
+                        bot.getX() + (-toT.z / norm) * state.strafeDir * 8.0,
+                        bot.getY(),
+                        bot.getZ() + (toT.x / norm) * state.strafeDir * 8.0
+                );
+                moveTowardPoint(bot, pack, state, manager, flank, true);
+                return true;
+            }
+            case ELEVATION_COUNTER -> {
+                int bowSlot = findHotbarItem(bot, Items.BOW);
+                if (bowSlot >= 0 && hasArrowInInventory(bot)) {
+                    tickBowCombat(bot, pack, state, target, targetVel, dist, bowSlot);
+                    return true;
+                }
+                if (heightDiff >= 1.5 && state.policy.useWindCharge && state.windChargeCooldownTicks == 0) {
+                    int ws = findHotbarItem(bot, Items.WIND_CHARGE);
+                    if (ws >= 0 && tryUseWindCharge(bot, pack, state, target, heightDiff, ws)) {
+                        return true;
+                    }
+                }
+                // Pillar climb upward toward high-ground target
+                BlockPos feet = bot.blockPosition();
+                if (heightDiff > 1.0 && manager.placeTempBlock(bot.level(), feet, Blocks.OAK_PLANKS.defaultBlockState(), 140)) {
+                    bot.setPos(feet.getX() + 0.5, feet.getY() + 1.05, feet.getZ() + 0.5);
+                    bot.setDeltaMovement(0.0, 0.28, 0.0);
+                    return true;
+                }
+                moveTowardPoint(bot, pack, state, manager, target.position(), true);
+                return true;
+            }
+            case REPOSITION_OFF_LINE -> {
+                // Move laterally off the narrow slit firing line — never stand idle in front of a slit!
+                Vec3 toT = target.position().subtract(bot.position());
+                double norm = Math.max(0.01, Math.hypot(toT.x, toT.z));
+                Vec3 lateral = new Vec3(
+                        bot.getX() + (-toT.z / norm) * state.strafeDir * 6.0,
+                        bot.getY(),
+                        bot.getZ() + (toT.x / norm) * state.strafeDir * 6.0
+                );
+                moveTowardPoint(bot, pack, state, manager, lateral, true);
+                return true;
+            }
+            case BREAK_CAGE_BLOCKS -> {
+                BlockPos cagePos = findBreakableCageBlock(bot, state, manager, target);
+                if (cagePos != null) {
+                    boolean wasCombatPlaced = state.combatPlacedBlocks.contains(cagePos);
+                    smoothLookAt(bot, pack, state, Vec3.atCenterOf(cagePos), 36.0f);
+                    pack.setForward(0.0f);
+                    pack.setStrafing(0.0f);
+                    if (NpcWaterHelper.tickProgressiveDig(bot, bot.level(), cagePos, state.waterTracker, manager, state.combatPlacedBlocks)) {
+                        state.telemetry.trapBreakCount++;
+                        if (wasCombatPlaced) {
+                            state.telemetry.combatBoxBreaks++;
+                            state.combatPlacedBlocks.remove(cagePos);
+                        }
+                        state.stuckTicks = 0;
+                    }
+                    return true;
+                }
+                return false;
             }
         }
         return false;

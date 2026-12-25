@@ -1258,6 +1258,21 @@ class WorldDirector:
     # =========================================================================
     # Event Handler from MinecraftLogWatcher
     # =========================================================================
+    @staticmethod
+    def _should_skip_roaming_idle_despawn(active: ActiveRoamingNpc) -> bool:
+        """HP.2 (P-6): never despawn an active hostile NPC for idle timeout during combat."""
+        return active.is_companion or active.stance == "hostile"
+
+    @staticmethod
+    def _neutral_leave_line(bot_display: str, target_p: str, reason: str, *, vi: bool = False) -> str:
+        if reason == "stalemate_3m":
+            if vi:
+                return f"Trận này chẳng ngã ngũ, {target_p}. Ta tạm lui bước — hẹn lần sau tái đấu."
+            return f"This clash finds no end, {target_p}. I take my leave for now — until we meet again."
+        if vi:
+            return f"Không còn thấy bóng {target_p} quanh đây. Ta tạm rút lui."
+        return f"No sign of {target_p} nearby. I will withdraw for now."
+    # =========================================================================
     async def handle_log_event(self, ev: LogEvent) -> None:
         # Handle instant server-side mod events from mc1-human-ai (<150ms latency!)
         if ev.kind == "merchant_assault":
@@ -1321,6 +1336,32 @@ class WorldDirector:
                 }
             return
 
+        if ev.kind == "npc_disengage_neutral":
+            parts = ev.text.split("|", 1)
+            bot_name = parts[0].strip()
+            reason = parts[1].strip() if len(parts) > 1 else "no_player_60s"
+            target_p = ev.player.strip()
+            active = self._find_active_roaming_by_bot(bot_name)
+            if active:
+                cfg = self.roaming_cfgs[active.npc_id]
+                self.active_roaming.pop(active.npc_id, None)
+                self._mark_roaming_spawn_clock(target_p, time.time(), set_global=True)
+                await self._persist_spawn_clocks()
+                await self.rcon.npc_say(
+                    target_p or "@a",
+                    active.display_name,
+                    cfg["title"],
+                    cfg["chat_color"],
+                    self._neutral_leave_line(active.display_name, target_p or "traveler", reason, vi=False),
+                    cfg["icon"],
+                    to_player=target_p or None,
+                    origin=active.mc_name,
+                    radius=32,
+                )
+                await self._despawn_roaming(active)
+                log.info("Roaming NPC %s withdrew neutrally (%s) from %s.", bot_name, reason, target_p)
+            return
+
         if ev.kind == "npc_disengage":
             bot_name = ev.text.strip()
             target_p = ev.player.strip()
@@ -1335,14 +1376,14 @@ class WorldDirector:
                     active.display_name,
                     cfg["title"],
                     cfg["chat_color"],
-                    f"Cowardly cages won't claim my blade, {target_p}! Meet me on open ground next time!",
+                    self._neutral_leave_line(active.display_name, target_p or "traveler", "stalemate_3m", vi=False),
                     cfg["icon"],
                     to_player=target_p or None,
                     origin=active.mc_name,
                     radius=32,
                 )
                 await self._despawn_roaming(active)
-                log.info("Roaming NPC %s executed tactical disengage against cheese/cage from %s.", bot_name, target_p)
+                log.info("Roaming NPC %s withdrew neutrally (legacy disengage) from %s.", bot_name, target_p)
             return
 
         if ev.kind == "npc_killed":
@@ -6468,7 +6509,9 @@ class WorldDirector:
                         await self._persist_active_companions()
                         continue
 
-                    if (not active.is_companion) and (now - active.last_interaction) >= self.settings.roaming_despawn_idle_sec:
+                    if active.stance == "hostile" and nearest_player and nearest_dist <= 64.0:
+                        active.last_interaction = now
+                    if (not self._should_skip_roaming_idle_despawn(active)) and (now - active.last_interaction) >= self.settings.roaming_despawn_idle_sec:
                         await self._despawn_roaming(active)
                         self.active_roaming.pop(npc_id, None)
 
