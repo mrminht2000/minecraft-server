@@ -77,6 +77,21 @@ public final class ItemEscrow {
         return total;
     }
 
+    public synchronized ItemStack consumeOne(java.util.function.Predicate<ItemStack> matcher) {
+        for (int i = 0; i < stacks.size(); i++) {
+            ItemStack st = stacks.get(i);
+            if (!st.isEmpty() && matcher.test(st)) {
+                ItemStack one = st.copyWithCount(1);
+                st.shrink(1);
+                if (st.isEmpty()) {
+                    stacks.remove(i);
+                }
+                return one;
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
     public synchronized int stackCount() {
         return stacks.size();
     }

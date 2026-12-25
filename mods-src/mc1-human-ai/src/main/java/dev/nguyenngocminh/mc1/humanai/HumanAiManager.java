@@ -250,6 +250,7 @@ public final class HumanAiManager {
     private final MiraStorageManager miraManager = new MiraStorageManager();
     private final TomasFarmManager tomasManager = new TomasFarmManager();
     private final OdetteBrokerManager odetteManager = new OdetteBrokerManager();
+    private final DorinMinerManager dorinManager = new DorinMinerManager();
     private final NpcNavigator navigator = new NpcNavigator();
 
     public NpcNavigator getNavigator() {
@@ -272,12 +273,17 @@ public final class HumanAiManager {
         return odetteManager;
     }
 
+    public DorinMinerManager getDorinManager() {
+        return dorinManager;
+    }
+
     public HumanAiManager() {
         builderManager.setManager(this);
         workerManager.setManager(this);
         miraManager.setManager(this);
         tomasManager.setManager(this);
         odetteManager.setManager(this);
+        dorinManager.setManager(this);
     }
 
     public boolean isWaterGuardActive(String botName) {
@@ -1996,6 +2002,7 @@ public final class HumanAiManager {
         miraManager.tick(server, serverTick);
         tomasManager.tick(server, serverTick);
         odetteManager.tick(server, serverTick);
+        dorinManager.tick(server, serverTick);
         tickBubbles(server);
         tickTempBlocks();
         campManager.tick();
@@ -2161,7 +2168,7 @@ public final class HumanAiManager {
         }
     }
 
-    private static final int SANCTUARY_BELL_RADIUS = 24;
+    static final int SANCTUARY_BELL_RADIUS = 24;
 
     public BlockPos findNearbyBell(ServerLevel level, BlockPos center, int radius) {
         if (level == null || center == null) return null;

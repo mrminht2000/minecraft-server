@@ -100,6 +100,26 @@ public final class WorkerContractManager {
         public int odetteMaxPricePct = HoOdettePolicy.DEFAULT_MAX_PRICE_PCT;
         public long odetteLastSaleMs = 0L;
         public String ownerUuid = "";
+        // H3 Dorin persisted fields
+        public BlockPos dorinStartPos = null;
+        public final List<H3DorinPolicy.TunnelSegment> dorinSegments = new ArrayList<>();
+        public int dorinStepIdx = 0;
+        public boolean dorinMineOres = false;
+        public boolean dorinDiscardCobble = false;
+        public boolean dorinBellApproved = false;
+        public BlockPos dorinOutputChest = null;
+        public int dorinBlocksMinedTotal = 0;
+        public int dorinBlocksBuiltTotal = 0;
+        public int dorinOresCommonTotal = 0;
+        public int dorinOresMidTotal = 0;
+        public int dorinOresRareTotal = 0;
+        public int dorinCommonCredits = 0;
+        public int dorinMidCredits = 0;
+        public int dorinRareCredits = 0;
+        public int dorinOreWagesPaid = 0;
+        public int dorinPickaxeReturns = 0;
+        public boolean dorinTorchWarned = false;
+        public int dorinSealsPlaced = 0;
         public final ItemEscrow escrow = new ItemEscrow();
 
         public WorkerContract(String id, String workerType, String workerId, String ownerName) {
@@ -334,6 +354,26 @@ public final class WorkerContractManager {
         SaveGuard.markBlock(lvl, pos);
         SaveGuard.markBlock(lvl, signPos);
         return "DROP_KIT_PLACED id=" + id + " used=" + (used + 1);
+    }
+
+    public synchronized int countPayChestEmeralds(MinecraftServer server, String id) {
+        WorkerContract c = contracts.get(id);
+        if (c == null) return 0;
+        int total = c.creditBalance;
+        if (c.payChestPos != null && server != null) {
+            ServerLevel lvl = resolveLevel(server, c.dimId);
+            if (lvl != null && lvl.isLoaded(c.payChestPos)) {
+                BlockEntity be = lvl.getBlockEntity(c.payChestPos);
+                if (be instanceof Container cont) {
+                    for (int i = 0; i < cont.getContainerSize(); i++) {
+                        ItemStack is = cont.getItem(i);
+                        if (is.is(Items.EMERALD)) total += is.getCount();
+                        else if (is.is(Items.EMERALD_BLOCK)) total += is.getCount() * 9;
+                    }
+                }
+            }
+        }
+        return total;
     }
 
     public static ServerLevel resolveLevelPublic(MinecraftServer server, String dimId) {
@@ -1081,6 +1121,38 @@ public final class WorkerContractManager {
                     oAllow.add(at);
                 }
                 tag.put("odetteAllowlist", oAllow);
+                if (c.dorinStartPos != null) {
+                    tag.putIntArray("dorinStartPos", new int[]{c.dorinStartPos.getX(), c.dorinStartPos.getY(), c.dorinStartPos.getZ()});
+                }
+                if (c.dorinOutputChest != null) {
+                    tag.putIntArray("dorinOutputChest", new int[]{c.dorinOutputChest.getX(), c.dorinOutputChest.getY(), c.dorinOutputChest.getZ()});
+                }
+                ListTag dSegs = new ListTag();
+                for (H3DorinPolicy.TunnelSegment seg : c.dorinSegments) {
+                    CompoundTag st = new CompoundTag();
+                    st.putString("type", seg.type().name());
+                    st.putString("dir", seg.dir().name());
+                    st.putInt("len", seg.length());
+                    st.putString("prof", seg.profile().name());
+                    dSegs.add(st);
+                }
+                tag.put("dorinSegments", dSegs);
+                tag.putInt("dorinStepIdx", c.dorinStepIdx);
+                tag.putBoolean("dorinMineOres", c.dorinMineOres);
+                tag.putBoolean("dorinDiscardCobble", c.dorinDiscardCobble);
+                tag.putBoolean("dorinBellApproved", c.dorinBellApproved);
+                tag.putInt("dorinBlocksMinedTotal", c.dorinBlocksMinedTotal);
+                tag.putInt("dorinBlocksBuiltTotal", c.dorinBlocksBuiltTotal);
+                tag.putInt("dorinOresCommonTotal", c.dorinOresCommonTotal);
+                tag.putInt("dorinOresMidTotal", c.dorinOresMidTotal);
+                tag.putInt("dorinOresRareTotal", c.dorinOresRareTotal);
+                tag.putInt("dorinCommonCredits", c.dorinCommonCredits);
+                tag.putInt("dorinMidCredits", c.dorinMidCredits);
+                tag.putInt("dorinRareCredits", c.dorinRareCredits);
+                tag.putInt("dorinOreWagesPaid", c.dorinOreWagesPaid);
+                tag.putInt("dorinPickaxeReturns", c.dorinPickaxeReturns);
+                tag.putBoolean("dorinTorchWarned", c.dorinTorchWarned);
+                tag.putInt("dorinSealsPlaced", c.dorinSealsPlaced);
                 tag.put("escrow", c.escrow.save(server.registryAccess()));
                 list.add(tag);
             }
@@ -1207,6 +1279,40 @@ public final class WorkerContractManager {
                     if (!it.isEmpty()) c.odetteAllowlist.put(it, Math.max(0, at.getInt("reserve").orElse(0)));
                 }
                 c.escrow.load(tag.getList("escrow").orElse(new ListTag()), server.registryAccess());
+                int[] dsp = tag.getIntArray("dorinStartPos").orElse(new int[0]);
+                if (dsp.length == 3) c.dorinStartPos = new BlockPos(dsp[0], dsp[1], dsp[2]);
+                int[] dop = tag.getIntArray("dorinOutputChest").orElse(new int[0]);
+                if (dop.length == 3) c.dorinOutputChest = new BlockPos(dop[0], dop[1], dop[2]);
+                c.dorinSegments.clear();
+                ListTag dSegs = tag.getList("dorinSegments").orElse(new ListTag());
+                for (int si = 0; si < dSegs.size(); si++) {
+                    CompoundTag st = dSegs.getCompound(si).orElse(null);
+                    if (st == null) continue;
+                    try {
+                        c.dorinSegments.add(new H3DorinPolicy.TunnelSegment(
+                                H3DorinPolicy.SegmentType.valueOf(st.getString("type").orElse("HORIZONTAL")),
+                                H3DorinPolicy.Direction2D.valueOf(st.getString("dir").orElse("NORTH")),
+                                st.getInt("len").orElse(1),
+                                H3DorinPolicy.Profile.valueOf(st.getString("prof").orElse("P2X3"))
+                        ));
+                    } catch (IllegalArgumentException ignored) { }
+                }
+                c.dorinStepIdx = Math.max(0, tag.getInt("dorinStepIdx").orElse(0));
+                c.dorinMineOres = tag.getBoolean("dorinMineOres").orElse(false);
+                c.dorinDiscardCobble = tag.getBoolean("dorinDiscardCobble").orElse(false);
+                c.dorinBellApproved = tag.getBoolean("dorinBellApproved").orElse(false);
+                c.dorinBlocksMinedTotal = tag.getInt("dorinBlocksMinedTotal").orElse(0);
+                c.dorinBlocksBuiltTotal = tag.getInt("dorinBlocksBuiltTotal").orElse(0);
+                c.dorinOresCommonTotal = tag.getInt("dorinOresCommonTotal").orElse(0);
+                c.dorinOresMidTotal = tag.getInt("dorinOresMidTotal").orElse(0);
+                c.dorinOresRareTotal = tag.getInt("dorinOresRareTotal").orElse(0);
+                c.dorinCommonCredits = tag.getInt("dorinCommonCredits").orElse(0);
+                c.dorinMidCredits = tag.getInt("dorinMidCredits").orElse(0);
+                c.dorinRareCredits = tag.getInt("dorinRareCredits").orElse(0);
+                c.dorinOreWagesPaid = tag.getInt("dorinOreWagesPaid").orElse(0);
+                c.dorinPickaxeReturns = tag.getInt("dorinPickaxeReturns").orElse(0);
+                c.dorinTorchWarned = tag.getBoolean("dorinTorchWarned").orElse(false);
+                c.dorinSealsPlaced = tag.getInt("dorinSealsPlaced").orElse(0);
                 contracts.put(id, c);
             }
             HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] Loaded {} persisted worker contracts.", contracts.size());

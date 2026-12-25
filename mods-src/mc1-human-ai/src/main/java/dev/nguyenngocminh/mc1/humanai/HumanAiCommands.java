@@ -858,7 +858,151 @@ public final class HumanAiCommands {
                         .then(buildMiraCommand(manager))
                         .then(buildTomasCommand(manager))
                         .then(buildOdetteCommand(manager))
+                        .then(buildDorinCommand(manager))
         );
+    }
+
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> buildDorinCommand(HumanAiManager manager) {
+        DorinMinerManager dm = manager.getDorinManager();
+        return Commands.literal("dorin")
+                .then(Commands.literal("flag")
+                        .then(Commands.argument("enabled", BooleanArgument.bool())
+                                .executes(ctx -> {
+                                    String res = dm.setFlag(BooleanArgument.getBool(ctx, "enabled"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return 1;
+                                })))
+                .then(Commands.literal("synccfg")
+                        .then(Commands.argument("spec", StringArgument.greedyString())
+                                .executes(ctx -> {
+                                    String res = dm.syncConfig(StringArgument.getString(ctx, "spec"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return res.startsWith("ERR") ? 0 : 1;
+                                })))
+                .then(Commands.literal("setstart")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("x", IntegerArgument.integer())
+                                        .then(Commands.argument("y", IntegerArgument.integer())
+                                                .then(Commands.argument("z", IntegerArgument.integer())
+                                                        .executes(ctx -> {
+                                                            String res = dm.setStartPos(
+                                                                    StringArgument.getString(ctx, "id"),
+                                                                    new net.minecraft.core.BlockPos(
+                                                                            IntegerArgument.getInteger(ctx, "x"),
+                                                                            IntegerArgument.getInteger(ctx, "y"),
+                                                                            IntegerArgument.getInteger(ctx, "z")
+                                                                    )
+                                                            );
+                                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                            return res.startsWith("ERR") ? 0 : 1;
+                                                        }))))))
+                .then(Commands.literal("setoutput")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("x", IntegerArgument.integer())
+                                        .then(Commands.argument("y", IntegerArgument.integer())
+                                                .then(Commands.argument("z", IntegerArgument.integer())
+                                                        .executes(ctx -> {
+                                                            String res = dm.setOutputChest(
+                                                                    ctx.getSource().getServer(),
+                                                                    StringArgument.getString(ctx, "id"),
+                                                                    new net.minecraft.core.BlockPos(
+                                                                            IntegerArgument.getInteger(ctx, "x"),
+                                                                            IntegerArgument.getInteger(ctx, "y"),
+                                                                            IntegerArgument.getInteger(ctx, "z")
+                                                                    )
+                                                            );
+                                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                            return res.startsWith("ERR") ? 0 : 1;
+                                                        }))))))
+                .then(Commands.literal("setsupply")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("x", IntegerArgument.integer())
+                                        .then(Commands.argument("y", IntegerArgument.integer())
+                                                .then(Commands.argument("z", IntegerArgument.integer())
+                                                        .executes(ctx -> {
+                                                            String res = dm.setSupplyChest(
+                                                                    ctx.getSource().getServer(),
+                                                                    StringArgument.getString(ctx, "id"),
+                                                                    new net.minecraft.core.BlockPos(
+                                                                            IntegerArgument.getInteger(ctx, "x"),
+                                                                            IntegerArgument.getInteger(ctx, "y"),
+                                                                            IntegerArgument.getInteger(ctx, "z")
+                                                                    )
+                                                            );
+                                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                            return res.startsWith("ERR") ? 0 : 1;
+                                                        }))))))
+                .then(Commands.literal("addsegment")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("type", StringArgument.word())
+                                        .then(Commands.argument("dir", StringArgument.word())
+                                                .then(Commands.argument("length", IntegerArgument.integer(1, 1024))
+                                                        .then(Commands.argument("profile", StringArgument.word())
+                                                                .executes(ctx -> {
+                                                                    String res = dm.addSegment(
+                                                                            StringArgument.getString(ctx, "id"),
+                                                                            StringArgument.getString(ctx, "type"),
+                                                                            StringArgument.getString(ctx, "dir"),
+                                                                            IntegerArgument.getInteger(ctx, "length"),
+                                                                            StringArgument.getString(ctx, "profile")
+                                                                    );
+                                                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                                    return res.startsWith("ERR") ? 0 : 1;
+                                                                })))))))
+                .then(Commands.literal("clearsegments")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .executes(ctx -> {
+                                    String res = dm.clearSegments(StringArgument.getString(ctx, "id"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return res.startsWith("ERR") ? 0 : 1;
+                                })))
+                .then(Commands.literal("mineores")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("allow", BooleanArgument.bool())
+                                        .executes(ctx -> {
+                                            String res = dm.setMineOres(
+                                                    StringArgument.getString(ctx, "id"),
+                                                    BooleanArgument.getBool(ctx, "allow")
+                                            );
+                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                            return res.startsWith("ERR") ? 0 : 1;
+                                        }))))
+                .then(Commands.literal("discardcobble")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("discard", BooleanArgument.bool())
+                                        .executes(ctx -> {
+                                            String res = dm.setDiscardCobble(
+                                                    StringArgument.getString(ctx, "id"),
+                                                    BooleanArgument.getBool(ctx, "discard")
+                                            );
+                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                            return res.startsWith("ERR") ? 0 : 1;
+                                        }))))
+                .then(Commands.literal("approvebell")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("approved", BooleanArgument.bool())
+                                        .executes(ctx -> {
+                                            String res = dm.setBellApproved(
+                                                    StringArgument.getString(ctx, "id"),
+                                                    BooleanArgument.getBool(ctx, "approved")
+                                            );
+                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                            return res.startsWith("ERR") ? 0 : 1;
+                                        }))))
+                .then(Commands.literal("start")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .executes(ctx -> {
+                                    String res = dm.startContract(StringArgument.getString(ctx, "id"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return res.startsWith("ERR") ? 0 : 1;
+                                })))
+                .then(Commands.literal("status")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .executes(ctx -> {
+                                    String res = dm.statusLine(StringArgument.getString(ctx, "id"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return res.startsWith("ERR") ? 0 : 1;
+                                })));
     }
 
     private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> buildOdetteCommand(HumanAiManager manager) {
