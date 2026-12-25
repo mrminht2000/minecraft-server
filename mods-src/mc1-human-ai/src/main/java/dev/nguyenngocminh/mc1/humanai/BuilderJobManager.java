@@ -302,13 +302,13 @@ public final class BuilderJobManager {
                 if (existing != null) {
                     if (existing.ownerLower().equals(pKey)) {
                         sp.sendSystemMessage(
-                                Component.literal("✦ This Sanctuary Bell is already claimed by you (24-block builder zone).")
+                                Component.literal("✦ This Sanctuary Bell is already yours.")
                                         .withStyle(ChatFormatting.AQUA),
                                 true
                         );
                     } else {
                         sp.sendSystemMessage(
-                                Component.literal("✦ This Sanctuary Bell is already claimed by " + existing.ownerLower() + ".")
+                                Component.literal("✦ This Sanctuary Bell belongs to " + existing.ownerLower() + ".")
                                         .withStyle(ChatFormatting.RED),
                                 true
                         );
@@ -319,7 +319,7 @@ public final class BuilderJobManager {
                     saveBellClaims(sl.getServer());
                     sl.playSound(null, clickedBell, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.9f, 1.25f);
                     sp.sendSystemMessage(
-                            Component.literal("✦ Claimed Sanctuary Bell (24-block builder protection) for " + sp.getScoreboardName() + "!")
+                            Component.literal("✦ Sanctuary Bell claimed by " + sp.getScoreboardName() + ".")
                                     .withStyle(ChatFormatting.GOLD),
                             true
                     );
@@ -347,7 +347,7 @@ public final class BuilderJobManager {
         BlockPos clicked = hit.getBlockPos();
         if (clicked.distSqr(sp.blockPosition()) > 64.0 * 64.0) {
             sp.sendSystemMessage(
-                    Component.literal("✦ Selection corner must be within 64 blocks of you!")
+                    Component.literal("✦ Pick a corner closer to where you stand.")
                             .withStyle(ChatFormatting.RED),
                     true
             );
@@ -367,8 +367,8 @@ public final class BuilderJobManager {
             int vol = estimateVolume(sel);
             sp.level().playSound(null, clicked, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.9f, 1.35f);
             sp.sendSystemMessage(
-                    Component.literal("✦ Builder Pos2 set (" + clicked.getX() + "," + clicked.getY() + "," + clicked.getZ()
-                            + ") • Region: " + vol + " blocks! Say '@bram flatten' or '@bram move here'")
+                    Component.literal("✦ Corner 2 set (" + clicked.getX() + "," + clicked.getY() + "," + clicked.getZ()
+                            + ") — " + vol + " blocks marked.")
                             .withStyle(ChatFormatting.GOLD),
                     true
             );
@@ -378,8 +378,8 @@ public final class BuilderJobManager {
             sel.wireframeTicks = 300;
             sp.level().playSound(null, clicked, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.9f, 1.05f);
             sp.sendSystemMessage(
-                    Component.literal("✦ Builder Pos1 set (" + clicked.getX() + "," + clicked.getY() + "," + clicked.getZ()
-                            + ") — Right-Click 2nd corner (or Sneak+Click) for Pos2!")
+                    Component.literal("✦ Corner 1 set (" + clicked.getX() + "," + clicked.getY() + "," + clicked.getZ()
+                            + "). Mark the opposite corner next.")
                             .withStyle(ChatFormatting.AQUA),
                     true
             );
@@ -918,7 +918,7 @@ public final class BuilderJobManager {
                 bot.getScoreboardName(), owner.getScoreboardName(), m, label, tier, job.totalOps, skippedOres);
         if (skippedOres > 0) {
             owner.sendSystemMessage(
-                    Component.literal("✦ Bram left " + skippedOres + " ore/ancient debris block(s) untouched for you to mine yourself.")
+                    Component.literal("✦ " + job.botName + " left " + skippedOres + " ore vein(s) untouched for you.")
                             .withStyle(ChatFormatting.AQUA),
                     false
             );
@@ -1223,13 +1223,13 @@ public final class BuilderJobManager {
             ServerPlayer owner = findPlayer(server, job.ownerName);
             if (owner != null) {
                 owner.sendSystemMessage(
-                        Component.literal("✦ Guild Builder " + job.botName + " completed " + job.label + " (" + job.doneOps + " blocks)!")
+                        Component.literal("✦ " + job.botName + " finished " + job.label + ".")
                                 .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
                         false
                 );
                 if ("BLUEPRINT".equals(job.mode) || "MOVE".equals(job.mode)) {
                     owner.sendSystemMessage(
-                            Component.literal("🔔 Bram's Tip: Hang a Bell (minecraft:bell, sold by Master Cedric) inside to create a 24-block Sanctuary Zone that blocks new outlaw PvP spawns (active fights still continue)!")
+                            Component.literal("Hang a Bell inside to ward off new outlaw spawns.")
                                     .withStyle(ChatFormatting.YELLOW),
                             false
                     );
@@ -1290,9 +1290,9 @@ public final class BuilderJobManager {
                 ServerPlayer owner = findPlayer(server, job.ownerName);
                 if (owner != null) {
                     owner.sendSystemMessage(
-                            Component.literal("✦ Builder " + job.botName + " paused: target at ("
+                            Component.literal("✦ " + job.botName + " paused at ("
                                     + next.pos.getX() + "," + next.pos.getY() + "," + next.pos.getZ()
-                                    + ") belongs to " + ownedBy + "'s Sanctuary Bell.")
+                                    + "): " + ownedBy + "'s Bell protects it.")
                                     .withStyle(ChatFormatting.RED),
                             false
                     );
@@ -1306,8 +1306,8 @@ public final class BuilderJobManager {
             ServerPlayer owner = findPlayer(server, job.ownerName);
             if (owner != null) {
                 owner.sendSystemMessage(
-                        Component.literal("✦ Builder " + job.botName + " paused: protected block or container at ("
-                                + next.pos.getX() + "," + next.pos.getY() + "," + next.pos.getZ() + ")! Clear it or cancel.")
+                        Component.literal("✦ " + job.botName + " paused at ("
+                                + next.pos.getX() + "," + next.pos.getY() + "," + next.pos.getZ() + "): clear that block first.")
                                 .withStyle(ChatFormatting.RED),
                         false
                 );
@@ -1331,8 +1331,8 @@ public final class BuilderJobManager {
                 job.pauseReason = next.requiredItem.getDefaultInstance().getHoverName().getString();
                 if (owner != null) {
                     owner.sendSystemMessage(
-                            Component.literal("✦ Builder " + job.botName + " paused: needs more [" + job.pauseReason
-                                    + "] in your inventory or a nearby chest! Place materials & say '@bram resume'.")
+                            Component.literal("✦ " + job.botName + " needs more " + job.pauseReason
+                                    + ". Stock a chest and say '@bram resume'.")
                                     .withStyle(ChatFormatting.YELLOW),
                             false
                     );
@@ -1420,9 +1420,8 @@ public final class BuilderJobManager {
             job.progressNoticeTicks = 0;
             ServerPlayer owner = findPlayer(server, job.ownerName);
             if (owner != null) {
-                int pct = (job.totalOps > 0) ? (int) Math.round((job.doneOps * 100.0) / job.totalOps) : 100;
                 owner.sendSystemMessage(
-                        Component.literal("✦ " + job.botName + " [" + job.label + "]: " + job.doneOps + "/" + job.totalOps + " (" + pct + "%)")
+                        Component.literal("✦ " + job.botName + " [" + job.label + "]: " + job.doneOps + "/" + job.totalOps + " blocks")
                                 .withStyle(ChatFormatting.YELLOW),
                         true
                 );
@@ -1839,7 +1838,7 @@ public final class BuilderJobManager {
                     job.botName, job.ownerName, stacks.size(), firstChestPos.getX(), firstChestPos.getY(), firstChestPos.getZ());
             if (owner != null) {
                 owner.sendSystemMessage(
-                        Component.literal("✦ Bram returned " + stacks.size() + " stack(s) of dismantled blocks into a chest at ("
+                        Component.literal("✦ " + job.botName + " stored dismantled blocks in a chest at ("
                                 + firstChestPos.getX() + "," + firstChestPos.getY() + "," + firstChestPos.getZ() + ").")
                                 .withStyle(ChatFormatting.GOLD),
                         false

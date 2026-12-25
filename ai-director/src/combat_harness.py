@@ -454,6 +454,7 @@ async def process_match_report(
         cur_policy = copy.deepcopy(base_defaults)
         prev_policy = None
 
+    prev_adapt = adapt
     old_policy_snapshot = copy.deepcopy(cur_policy)
     lessons: list[str] = []
     taunt = ""
@@ -683,6 +684,7 @@ async def process_match_report(
     )
     return {
         "adaptation_level": adapt,
+        "adapted_up": adapt > prev_adapt,
         "fitness": fitness,
         "policy": cur_policy,
         "lesson": lesson_summary,

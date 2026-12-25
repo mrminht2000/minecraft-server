@@ -55,6 +55,7 @@ from .loot_and_combat import (
     trigger_merchant_retaliation,
 )
 from .memory_store import MemoryStore, NEMESIS_WEAKNESS_LABELS
+from .messages import MessageCatalog
 from .personality import (
     bandit_aggro_profile,
     build_personality_prompt_block,
@@ -220,7 +221,11 @@ class WorldDirector:
         self.rcon = rcon
         self.memory = memory
         self.brain = brain
-        self.guardrails = GuardedActionExecutor(rcon, memory)
+        self.messages = MessageCatalog.load(
+            self.settings.personas_dir / "messages.yaml",
+            default_lang=self.settings.message_lang,
+        )
+        self.guardrails = GuardedActionExecutor(rcon, memory, messages=self.messages)
 
         # Load YAML personas
         self.god_cfg: dict[str, Any] = self._load_yaml("god_aetherion.yaml")
@@ -646,6 +651,14 @@ class WorldDirector:
         }
         log.info("METRICS %s", json.dumps(payload, separators=(",", ":")))
         return payload
+
+    def _msg(self, key: str, *, lang: str | None = None, **kwargs: Any) -> str:
+        return self.messages.format(
+            key,
+            lang=lang,
+            picker=lambda pkey, opts: self._pick_variant("system", pkey, opts),
+            **kwargs,
+        )
 
     def _load_yaml(self, filename: str) -> dict[str, Any]:
         path = self.settings.personas_dir / filename
@@ -1293,8 +1306,8 @@ class WorldDirector:
                         self.role_retaliation_cd[matched_id] = now_ts
                         rcfg = self.role_cfgs[matched_id]
                         epos = await self.get_role_pos(matched_id)
-                        new_rep = await self.memory.adjust_reputation(offender, -20)
-                        new_fav = await self.memory.adjust_divine_favor(offender, -15)
+                        await self.memory.adjust_reputation(offender, -20)
+                        await self.memory.adjust_divine_favor(offender, -15)
                         await self._sync_player_second_wind(offender)
                         await self._sync_player_traitor_tag(offender, force=True)
                         await self.memory.touch_relationship(matched_id, offender, trust_delta=-25)
@@ -1309,7 +1322,7 @@ class WorldDirector:
                             self.guards_despawn_at = now_ts + 90.0
                         await self.rcon.system_notice(
                             offender,
-                            f"Assaulting {rcfg['display_name']} cost you -20 Valoria Reputation (now {new_rep}) and revoked VIP privileges!",
+                            self._msg("guild_assault", npc=rcfg["display_name"]),
                             "red",
                         )
             return
@@ -1427,10 +1440,10 @@ class WorldDirector:
                         self.memory, npc_id, cfg["display_name"], str(cfg.get("combat_style", "swordsman")), report
                     )
                     player = str(report.get("player", ""))
-                    if player and player != "unknown" and not report.get("won"):
-                        await self.rcon.system_notice(
-                            player,
-                            f"{cfg['display_name']} studied your fighting style (Adaptation Lv.{res['adaptation_level']}) — expect counter-tactics next time!",
+                    if player and player != "unknown" and not report.get("won") and res.get("adapted_up"):
+                        await self.rcon.action_bar(
+                            sanitize_player(player),
+                            self._msg("npc_adapted", npc=cfg["display_name"]),
                             "yellow",
                         )
                     # Trigger non-blocking Core LLM Strategic Reasoning right away if ANY provider (1->4) is online!
@@ -1442,14 +1455,18 @@ class WorldDirector:
         if ev.kind == "god_second_wind":
             saved_p = ev.player.strip()
             if saved_p:
-                new_fav = await self.memory.adjust_divine_favor(saved_p, -25)
+                await self.memory.adjust_divine_favor(saved_p, -25)
                 await self.memory.set_cooldown(f"god:secondwind:{saved_p.lower()}", 86400)  # 24h cooldown
                 await self.memory.log_world_event(
                     "god_second_wind",
                     f"Seraph Aetherion's Second Wind rescued {saved_p} from mortal peril!",
                     saved_p,
                 )
-                await self.rcon.action_bar(saved_p, f"✦ Second Wind triggered! Divine Favor -> {new_fav} (24h CD)", "aqua")
+                await self.rcon.action_bar(
+                    sanitize_player(saved_p),
+                    self._msg("second_wind"),
+                    "aqua",
+                )
             return
 
         if ev.kind == "npc_victory_afk":
@@ -1484,8 +1501,7 @@ class WorldDirector:
                     await self._despawn_roaming(active)
                 await self.rcon.system_notice(
                     victim,
-                    "🛡 AFK DEATH GUARD ACTIVATED: Killer NPC withdrew (no spawn-camp, no Nemesis rank-up, no Elo penalty). "
-                    "Hostile PvP spawns paused until you return & move >10 blocks! Tip: Place a Bell (minecraft:bell) at your base/farm for a 24m Sanctuary Zone (blocks outlaw spawns; active fights still continue), or type '!afk' before stepping away.",
+                    self._msg("afk_death_guard"),
                     "aqua",
                 )
                 log.info("AFK-Death Guard triggered for %s (killer=%s withdrew cleanly; Nemesis/Elo skipped).", victim, bot_name)
@@ -1519,25 +1535,21 @@ class WorldDirector:
                     radius=36,
                     bubble_host=active.mc_name if active else None,
                 )
-                # Explicit Nemesis Rank-Up & Weakness Intel notification so players can strategize their rematch!
-                rk = int(nem["rank"])
-                wk_label = nem.get("weakness_label") or NEMESIS_WEAKNESS_LABELS.get(str(nem.get("weakness", "")), "")
-                wk_part = f" | ⚠ Weakness discovered: {wk_label}" if wk_label else ""
-                await self.rcon.command(
-                    f"execute at {sanitize_player(victim)} run playsound minecraft:entity.wither.spawn master {sanitize_player(victim)} ~ ~ ~ 0.35 1.3"
-                )
-                await self.rcon.system_notice(
-                    victim,
-                    f"⚔ NEMESIS PROMOTED! {cfg['display_name']} defeated you → Rank {rk} ('{nem['title_suffix']}')! "
-                    f"Gained +{rk * 4} Max HP, +{rk * 0.8:.1f} Armor, +{rk * 0.3:.1f} Damage{wk_part}. "
-                    f"Exploit their weakness to claim a Nemesis Revenge Bonus & Engraved Trophy! "
-                    f"(🛡 15m Post-Death Grace active — place a Bell at home for a 24m Sanctuary Zone that prevents new outlaw spawns!)",
-                    "red",
-                )
+                # Notify player via system notice ONLY when Nemesis rank actually increases (24h cap)!
+                if nem.get("rank_up"):
+                    wk_short = self.messages.weakness_phrase(str(nem.get("weakness", ""))) or "steel"
+                    await self.rcon.command(
+                        f"execute at {sanitize_player(victim)} run playsound minecraft:entity.wither.spawn master {sanitize_player(victim)} ~ ~ ~ 0.35 1.3"
+                    )
+                    await self.rcon.system_notice(
+                        victim,
+                        self._msg("nemesis_promoted", npc=cfg["display_name"], weakness=wk_short),
+                        "red",
+                    )
                 # If victim died during an active Ascension Trial, end the trial cleanly
                 for tid, tr in list(self.active_trials.items()):
                     if tr.player.lower() == victim.lower():
-                        await self._cancel_trial(tid, f"Ascension Trial {tr.tier} failed — {victim} fell in battle!")
+                        await self._cancel_trial(tid, self._msg("ascension_failed", player=victim))
             return
 
         if ev.player.lower() in self._managed_bot_names:
@@ -1577,7 +1589,7 @@ class WorldDirector:
                 and self.guardrails.register_sky_objection(ev.player)
             ):
                 asyncio.create_task(
-                    self.rcon.action_bar(ev.player, "✦ Objection recorded for the sky ritual.", "yellow")
+                    self.rcon.action_bar(ev.player, self._msg("sky_vote_recorded"), "yellow")
                 )
                 return
             p_key = ev.player.lower()
@@ -1903,26 +1915,22 @@ class WorldDirector:
         if lower in {"!afk", "!afk on", "@god afk", "god afk"}:
             res = await self.rcon.command(f"humanai afk {sanitize_player(player)} on")
             if res.startswith("AFK_WARMUP"):
-                await self.rcon.system_notice(
-                    player,
-                    "⏳ [AFK GUARD] Entering AFK protection in 10s — stay still & out of combat! (Stays active for auto-farms inside 5 blocks; auto-cancels if you walk >5m or attack an NPC.)",
-                    "aqua",
-                )
+                await self.rcon.action_bar(player, self._msg("afk_warmup"), "aqua")
             elif res == "AFK_ALREADY_ON":
-                await self.rcon.system_notice(player, "⏸ You are already in [AFK] protection (type '!afk off' or walk >5 blocks to resume).", "aqua")
+                await self.rcon.action_bar(player, self._msg("afk_already_on"), "aqua")
             elif res == "AFK_WARMING_UP":
-                await self.rcon.system_notice(player, "⏳ Your 10-second [AFK] warm-up is already ticking — hold still!", "yellow")
+                await self.rcon.action_bar(player, self._msg("afk_warming_up"), "yellow")
             elif res == "ERR in_combat":
-                await self.rcon.system_notice(player, "✖ Cannot activate !afk during combat! Survive 20s out of combat first.", "red")
+                await self.rcon.system_notice(player, self._msg("afk_err_combat"), "red")
             elif res == "ERR hostile_near":
-                await self.rcon.system_notice(player, "✖ Cannot activate !afk while a hostile NPC is within 48 blocks!", "red")
+                await self.rcon.system_notice(player, self._msg("afk_err_hostile"), "red")
             elif res.startswith("ERR cooldown"):
                 rem = res.split()[-1] if len(res.split()) >= 3 else "60"
-                await self.rcon.system_notice(player, f"⏳ !afk re-arm cooldown: wait {rem}s before enabling again.", "yellow")
+                await self.rcon.system_notice(player, self._msg("afk_err_cooldown", time=f"{rem}s"), "yellow")
             return
         if lower in {"!afk off", "!unafk", "!back"}:
             await self.rcon.command(f"humanai afk {sanitize_player(player)} off")
-            await self.rcon.system_notice(player, "✦ Welcome back! [AFK] protection disabled.", "green")
+            await self.rcon.action_bar(player, self._msg("afk_disabled"), "green")
             return
         if lower in {"!safe", "!sanctuary", "!bell"}:
             act = await self._query_player_activity(player)
@@ -1954,26 +1962,22 @@ class WorldDirector:
                 self._update_chat_session(player, "builder", "bram", message, time.time())
                 await self._handle_builder_chat(player, message, received_at=received_at)
                 return
-            await self.rcon.system_notice(
-                player,
-                "You have not hired Bram the Guild Builder yet — speak to Master Cedric the Architect ('hire builder') to summon him!",
-                "yellow",
-            )
+            await self.rcon.system_notice(player, self._msg("bram_not_hired"), "yellow")
             return
 
         # --- Minimal admin/setup helpers (regular players never need `!` prefixes!) ---
-        if lower in {"!npc", "!npc help"}:
+        if lower in {"!npc", "!npc help", "!guide"}:
             await self._send_help(player)
             return
         if lower == "!npc spawn_traders":
             if player.lower() not in {u.lower() for u in self.settings.ops_users}:
-                await self.rcon.system_notice(player, "Only server operators may summon Guild traders manually.", "red")
+                await self.rcon.system_notice(player, self._msg("ops_only_summon"), "red")
                 return
             await self.spawn_special_traders_at_player(player)
             return
         if lower.startswith("!npc spawn_roaming"):
             if player.lower() not in {u.lower() for u in self.settings.ops_users}:
-                await self.rcon.system_notice(player, "Only server operators may summon roaming NPCs manually.", "red")
+                await self.rcon.system_notice(player, self._msg("ops_only_summon"), "red")
                 return
             parts = lower.split()
             target_id = parts[2] if len(parts) >= 3 else None
@@ -2070,7 +2074,7 @@ class WorldDirector:
                 if not epos or self._dist((px, py, pz), epos) > earshot:
                     await self.rcon.system_notice(
                         player,
-                        f"Your voice fades into the wind — {cfg['display_name']} is not within earshot.",
+                        self._msg("npc_not_near", npc=cfg["display_name"]),
                     )
                     return
                 self.chat_rate_limit[player.lower()] = now
@@ -2088,7 +2092,7 @@ class WorldDirector:
                 if not active or not epos or self._dist((px, py, pz), epos) > earshot:
                     await self.rcon.system_notice(
                         player,
-                        f"Your voice fades into the wind — {cfg['display_name']} is nowhere nearby.",
+                        self._msg("npc_not_near", npc=cfg["display_name"]),
                     )
                     return
                 self.chat_rate_limit[player.lower()] = now
@@ -2120,7 +2124,7 @@ class WorldDirector:
                 if player.lower() in self.active_builders:
                     await self._handle_builder_chat(player, message, received_at=received_at)
                 else:
-                    await self.rcon.system_notice(player, "Speak to Master Cedric to hire Bram the Guild Builder for your own projects!", "yellow")
+                    await self.rcon.system_notice(player, self._msg("bram_not_hired"), "yellow")
             elif kind == "roaming" and npc_id in self.active_roaming:
                 await self._talk_to_roaming_npc(player, self.active_roaming[npc_id], message, received_at=received_at)
             elif kind == "role":
@@ -2305,9 +2309,7 @@ class WorldDirector:
                 f"execute at {mc_name} run playsound minecraft:block.beacon.deactivate master @a[distance=..40] ~ ~ ~ 0.7 1.3"
             )
             if not silent:
-                await self.rcon.system_notice_near(
-                    mc_name, 36, "Seraph Aetherion's radiance fades back into the skies of Valoria."
-                )
+                await self.rcon.system_notice_near(mc_name, 36, self._msg("god_faded"))
             await self.rcon.command(f"kill @e[tag=mc1_bubble_{mc_name.lower()}]")
             await self.rcon.command(f"player {mc_name} kill")
         except Exception as exc:  # noqa: BLE001
@@ -2709,14 +2711,14 @@ class WorldDirector:
         if apply_rep and eff_rep != 0:
             await self.memory.adjust_reputation(player, eff_rep, faction=primary_fac)
 
-        # Notify player subtly on significant personality resonance or crossing a Bond milestone!
+        # Notify player subtly on crossing a Bond milestone (no internal trust score!)
         new_trust = int(rel_after.get("trust_score", 0))
         if old_trust < 25 <= new_trust:
-            await self.rcon.system_notice(player, f"✦ {npc_name} now views you as a Trusted Friend (Trust {new_trust:+d}) — loyalty discounts & better deals unlocked!", "gold")
+            await self.rcon.system_notice(player, self._msg("bond_trusted", npc=npc_name), "gold")
         elif old_trust < 50 <= new_trust:
-            await self.rcon.system_notice(player, f"✦ SWORN BOND! {npc_name} deeply trusts you (Trust {new_trust:+d}) — maximum friendship perks unlocked!", "aqua")
+            await self.rcon.system_notice(player, self._msg("bond_sworn", npc=npc_name), "aqua")
         elif old_trust > -20 >= new_trust:
-            await self.rcon.system_notice(player, f"⚠ {npc_name} now holds a Grudge against you (Trust {new_trust:+d}) — apologize or earn back their favor!", "red")
+            await self.rcon.system_notice(player, self._msg("bond_grudge", npc=npc_name), "red")
 
         if needs_consolidation:
             await self.memory.enqueue_reflection(npc_id, npc_name, player, {"trigger": "dialogue"}, job_type="memory")
@@ -2904,7 +2906,7 @@ class WorldDirector:
         if newly_unlocked:
             era_label = ERA_LABELS.get(era, era)
             await self.memory.log_world_event("era_unlocked", f"{player} ushered Valoria into {era_label}!", player)
-            await self.rcon.system_notice("@a", f"Valoria has entered {era_label}! Stronger foes and trials await.", "gold")
+            await self.rcon.system_notice("@a", self._msg("era_entered", era=era_label), "gold")
 
         # Syndicate Hunter Pair: for undefeated masters (win_rate >= 85% over >= 5 duels) on Hard/Hardcore!
         world_diff = await self._query_world_difficulty()
@@ -3123,7 +3125,7 @@ class WorldDirector:
             dist_m = int(math.hypot(ex - px, ez - pz))
             await self.rcon.system_notice(
                 player,
-                f"⚔ A Bandit Scout ({cfg['display_name']}) has set up camp outside your walls to the {compass} (~{dist_m}m)!",
+                self._msg("bandit_scout_camp", npc=cfg["display_name"], dir=compass, dist=dist_m),
                 "gold",
             )
 
@@ -3137,10 +3139,9 @@ class WorldDirector:
 
         # Blend 50% of collective Faction Intel when another faction member already studied this player!
         faction = cfg.get("faction") or get_npc_faction(npc_id)
-        faction_hint = ""
         if faction and cfg.get("is_bandit", True):
             f_intel = await self.memory.get_faction_intel(faction, player)
-            policy, adapt_lvl, faction_hint = blend_with_faction_intel(policy, f_intel, adapt_lvl)
+            policy, adapt_lvl, _ = blend_with_faction_intel(policy, f_intel, adapt_lvl)
 
         if ascension_tier > 0:
             adapt_lvl = max(adapt_lvl, min(10, ascension_tier * 2))
@@ -3159,9 +3160,6 @@ class WorldDirector:
         nem_suffix = str(nem_rec["title_suffix"]) if nem_rec else ""
         nem_weakness = str(nem_rec.get("weakness", "")) if nem_rec else ""
         custom_taunt = str(tactics_rec["custom_taunt"]) if (tactics_rec and tactics_rec.get("custom_taunt")) else ""
-        if not custom_taunt and faction_hint:
-            base_enc = self._pick_variant(npc_id, "encounter_line", cfg.get("encounter_line"))
-            custom_taunt = f"{base_enc} ({faction_hint})"
 
         world_diff = await self._query_world_difficulty()
         player_wr = await self._get_player_win_rate(player)
@@ -3222,10 +3220,10 @@ class WorldDirector:
 
         if nem_weakness:
             await self.rcon.command(f"humanai weakness {mc_name} {nem_weakness}")
-            wk_lbl = NEMESIS_WEAKNESS_LABELS.get(nem_weakness, nem_weakness)
+            wk_short = self.messages.weakness_phrase(nem_weakness) or nem_weakness
             await self.rcon.system_notice(
                 player,
-                f"☠ NEMESIS APPROACHING: {cfg['display_name']}, {nem_suffix} (Rank {nem_rank})! ⚠ Weakness: {wk_lbl}",
+                self._msg("nemesis_approaching", npc=cfg["display_name"], weakness=wk_short),
                 "red",
             )
 
@@ -3342,10 +3340,7 @@ class WorldDirector:
         if spawned:
             self._mark_roaming_spawn_clock(player, cur_now, set_global=True)
             await self.rcon.system_notice_near(
-                player,
-                48,
-                f"An Endgame Valoria Raiding Squad ({len(spawned)} heroes: Vanguard, Duskshot & Acolyte) has arrived near @{player}!",
-                "red",
+                player, 48, self._msg("raiding_squad_arrived", player=player), "red"
             )
             return True
         return False
@@ -3362,7 +3357,7 @@ class WorldDirector:
         p = sanitize_player(player)
         for tr in self.active_trials.values():
             if tr.player.lower() == p.lower():
-                await self.rcon.system_notice(p, f"You already have an active Ascension Trial (Tier {tr.tier}) underway!", "yellow")
+                await self.rcon.system_notice(p, self._msg("ascension_active"), "yellow")
                 return
 
         pos = await self.get_player_pos(p)
@@ -3376,11 +3371,7 @@ class WorldDirector:
         highest = int(asc_rec["highest_tier"])
         tier = requested_tier if requested_tier is not None else min(5, highest + 1)
         if tier > highest + 1:
-            await self.rcon.system_notice(
-                p,
-                f"Clear Ascension Trial {highest + 1} first before challenging Tier {tier}!",
-                "yellow",
-            )
+            await self.rcon.system_notice(p, self._msg("ascension_locked"), "yellow")
             return
 
         rosters: dict[int, tuple[str, list[str]]] = {
@@ -3390,7 +3381,7 @@ class WorldDirector:
             4: ("Ascension IV: Embers & Void Dual Bosses", ["ignis", "valkyr"]),
             5: ("Ascension V (Mythic): Lord Malrec & Sovereign Guard", ["malrec", "vanguard", "acolyte"]),
         }
-        trial_title, member_ids = rosters[tier]
+        _trial_title, member_ids = rosters[tier]
         # Per-player, per-tier clear cooldown (default 24h; losing does not trigger cooldown!)
         cd_key = f"trial:{p.lower()}:{tier}"
         ok_cd, wait_s = await self.memory.check_cooldown(cd_key)
@@ -3398,9 +3389,7 @@ class WorldDirector:
             hrs = wait_s // 3600
             mins = (wait_s % 3600) // 60 + 1
             await self.rcon.system_notice(
-                p,
-                f"Ascension Trial Tier {tier} reward is on cooldown ({hrs}h {mins}m remaining).",
-                "yellow",
+                p, self._msg("ascension_cooldown", time=f"{hrs}h {mins}m"), "yellow"
             )
             return
 
@@ -3409,9 +3398,7 @@ class WorldDirector:
             existing = self.active_roaming.get(nid)
             if existing and (existing.trial_id or existing.stance == "hostile" or existing.squad_id):
                 await self.rcon.system_notice(
-                    p,
-                    f"Ascension Trial Tier {tier} cannot start right now — {existing.display_name} is already engaged elsewhere!",
-                    "yellow",
+                    p, self._msg("ascension_busy", npc=existing.display_name), "yellow"
                 )
                 return
 
@@ -3432,16 +3419,10 @@ class WorldDirector:
                 key=lambda a: a.last_interaction,
             )
             if len(evictable) < deficit:
-                if _is_vietnamese(message):
-                    msg = (
-                        f"Chưa thể mở Thử thách Ascension Bậc {tier} lúc này — số NPC lang thang đã chạm giới hạn "
-                        f"({len(current_non_comp)}/{self.settings.roaming_hard_cap}) và không đủ NPC rảnh để nhường chỗ."
-                    )
-                else:
-                    msg = (
-                        f"Ascension Trial Tier {tier} cannot start yet — active roaming NPCs are at the cap "
-                        f"({len(current_non_comp)}/{self.settings.roaming_hard_cap}) with active fights underway."
-                    )
+                msg = self._msg(
+                    "ascension_cap",
+                    lang=("vi" if _is_vietnamese(message) else None),
+                )
                 await self.rcon.system_notice(p, msg, "yellow")
                 return
             for victim_npc in evictable[:deficit]:
@@ -3477,11 +3458,7 @@ class WorldDirector:
                 spawned_ids.add(nid)
 
         if not spawned_ids:
-            await self.rcon.system_notice(
-                p,
-                "Could not find clean open ground around you for the Ascension Trial — move to an open clearing and try again!",
-                "yellow",
-            )
+            await self.rcon.system_notice(p, self._msg("ascension_no_ground"), "yellow")
             return
 
         self.active_trials[trial_id] = ActiveAscensionTrial(
@@ -3496,10 +3473,7 @@ class WorldDirector:
             f"execute at {p} run playsound minecraft:event.raid.horn master @a[distance=..48] ~ ~ ~ 0.9 0.9"
         )
         await self.rcon.system_notice_near(
-            p,
-            48,
-            f"⚔ {trial_title} has begun for @{p}! Defeat all {len(spawned_ids)} challenger(s) to claim Endgame spoils!",
-            "gold",
+            p, 48, self._msg("ascension_started", player=p), "gold"
         )
 
     async def _cancel_trial(self, trial_id: str, reason: str) -> None:
@@ -3517,7 +3491,7 @@ class WorldDirector:
         """Auto-close trials exceeding 20m or left with 0 living challengers for >= 30s."""
         for tid, tr in list(self.active_trials.items()):
             if (now - tr.started_at) >= 1200.0:
-                await self._cancel_trial(tid, f"Ascension Trial Tier {tr.tier} expired after 20 minutes.")
+                await self._cancel_trial(tid, self._msg("ascension_expired"))
                 continue
             any_alive = any(
                 (nid in self.active_roaming and self.active_roaming[nid].trial_id == tid)
@@ -3527,7 +3501,7 @@ class WorldDirector:
                 if tr.empty_since <= 0.0:
                     tr.empty_since = now
                 elif (now - tr.empty_since) >= 30.0:
-                    await self._cancel_trial(tid, f"Ascension Trial Tier {tr.tier} closed (challengers departed).")
+                    await self._cancel_trial(tid, self._msg("ascension_closed"))
             else:
                 tr.empty_since = 0.0
 
@@ -3580,7 +3554,7 @@ class WorldDirector:
         active.last_interaction = time.time()
 
         if provoked_innocent:
-            new_rep = await self.memory.adjust_reputation(target_player, -15)
+            await self.memory.adjust_reputation(target_player, -15)
             await self.memory.log_world_event(
                 "ally_attacked",
                 f"{target_player} attacked the friendly wayfarer {cfg['display_name']} (-15 Reputation)!",
@@ -3600,14 +3574,14 @@ class WorldDirector:
             )
             await self.rcon.system_notice(
                 target_player,
-                f"Attacking {cfg['display_name']} cost you -15 Valoria Reputation (now {new_rep})!",
+                self._msg("ally_attacked", npc=cfg["display_name"]),
                 "red",
             )
         else:
             await self.rcon.system_notice_near(
                 target,
                 32,
-                f"{cfg['display_name']} (Tier {cfg['tier']}) drew steel against @{target_player}!",
+                self._msg("npc_drew_steel", npc=cfg["display_name"], player=target_player),
                 "red",
             )
         log.info("Escalated human-AI roaming NPC %s to HOSTILE combat against %s", active.npc_id, target_player)
@@ -3702,6 +3676,9 @@ class WorldDirector:
                     f"execute at {sanitize_player(killer)} run playsound minecraft:entity.player.levelup master @a[distance=..32] ~ ~ ~ 0.7 1.35"
                 )
 
+        outcome_line: str = ""
+        outcome_color: str = "green"
+        outcome_near_radius: int = 0
         if basic_only and killer:
             if active.is_bandit:
                 rel_b_kill = await self.memory.get_relationship(active.npc_id, killer)
@@ -3713,11 +3690,8 @@ class WorldDirector:
                     int(rel_b_kill.get("trust_score", 0)),
                 )
                 await self.memory.adjust_grudge(active.npc_id, killer, g_shift, "left me to die to traps instead of fighting fair")
-            await self.rcon.system_notice(
-                killer,
-                f"{cfg['display_name']} fell to environment/mobs — only basic scraps dropped (finish NPCs directly with your own weapon to claim gear & rare relics!).",
-                "yellow",
-            )
+            outcome_line = self._msg("npc_wilds_death", npc=cfg["display_name"])
+            outcome_color = "yellow"
         elif not killer and dropped_labels:
             log.info(
                 "Dropped basic spoils for %s at (%.1f, %.1f, %.1f, %s): %s",
@@ -3749,7 +3723,7 @@ class WorldDirector:
             cleared_nem = await self.memory.clear_nemesis(active.npc_id, killer)
             if cleared_nem:
                 nrank = int(cleared_nem["rank"])
-                bonus_text = await grant_nemesis_revenge_bonus(self.rcon, killer, nrank, cfg["display_name"])
+                await grant_nemesis_revenge_bonus(self.rcon, killer, nrank, cfg["display_name"])
                 # Drop an engraved glowing Nemesis Trophy blade physically on the ground!
                 trophy_mat = "minecraft:diamond_sword" if nrank >= 3 else "minecraft:iron_sword"
                 trophy_name = f"Reclaimed {cleared_nem['title_suffix']}"
@@ -3772,18 +3746,15 @@ class WorldDirector:
                     f"{killer} avenged their defeat and slew Nemesis {cfg['display_name']} ({cleared_nem['title_suffix']})!",
                     killer,
                 )
-                await self.rcon.system_notice_near(
-                    killer,
-                    48,
-                    f"NEMESIS AVENGED! @{killer} slew {cfg['display_name']} ({cleared_nem['title_suffix']})! Bonus: {bonus_text} (+{rep_nem} Reputation)",
-                    "gold",
-                )
+                outcome_line = self._msg("nemesis_avenged", player=killer, npc=cfg["display_name"])
+                outcome_color = "gold"
+                outcome_near_radius = 48
 
         # Check Syndicate Hunter Pair Bounty completion (reward undefeated Hard/Hardcore masters!)
         if active.squad_id.startswith("hunter_") and killer and not basic_only:
             still_alive = any(a.squad_id == active.squad_id for a in self.active_roaming.values())
             if not still_alive:
-                h_rep = await self.memory.adjust_reputation(killer, 12)
+                await self.memory.adjust_reputation(killer, 12)
                 await self.rcon.command(f"give {sanitize_player(killer)} minecraft:golden_apple 1")
                 await self.rcon.command(f"give {sanitize_player(killer)} minecraft:emerald 6")
                 await self.rcon.command(
@@ -3794,12 +3765,10 @@ class WorldDirector:
                     f"{killer} vanquished a Shadow Syndicate Hunter Pair in open battle!",
                     killer,
                 )
-                await self.rcon.system_notice_near(
-                    killer,
-                    48,
-                    f"✦ HUNTER PAIR VANQUISHED! @{killer} defeated the Syndicate Bounty Hunters! Reward: Golden Apple + 6 Emeralds (+12 Guild Rep -> {h_rep})",
-                    "gold",
-                )
+                if not outcome_line:
+                    outcome_line = self._msg("hunter_pair_slain", player=killer)
+                    outcome_color = "gold"
+                    outcome_near_radius = 48
 
         # Check Active World Event (Merchant Ambush Rescue OR Crimson Hunt Double Bounty!)
         if self.active_world_event and active.npc_id in self.active_world_event.ambusher_ids:
@@ -3809,7 +3778,7 @@ class WorldDirector:
                 self.active_world_event = None
                 rescuer = killer or ev.player
                 if ev.kind == "crimson_hunt":
-                    new_rep = await self.memory.adjust_reputation(rescuer, 20, faction="valoria_guild")
+                    await self.memory.adjust_reputation(rescuer, 20, faction="valoria_guild")
                     await self.memory.adjust_divine_favor(rescuer, 12)
                     await self._sync_player_second_wind(rescuer)
                     await self.memory.log_world_event(
@@ -3822,21 +3791,14 @@ class WorldDirector:
                     await self.rcon.command(
                         f"execute at {sanitize_player(rescuer)} run playsound minecraft:ui.toast.challenge_complete master @a[distance=..48] ~ ~ ~ 0.9 1.0"
                     )
-                    await self.rcon.action_bar(
-                        sanitize_player(rescuer),
-                        f"✦ Valoria Knights +20 Rep (Total: {new_rep}) • Crimson Hunt Double Bounty!",
-                        "gold",
-                    )
-                    await self.rcon.system_notice_near(
-                        rescuer,
-                        56,
-                        f"✦ CRIMSON HUNT SHATTERED! @{rescuer} broke the nocturnal Syndicate raid! Double Bounty: 2 Diamonds + 8 Emeralds (+20 Valoria Knights Rep -> {new_rep})",
-                        "gold",
-                    )
+                    if not outcome_line:
+                        outcome_line = self._msg("crimson_hunt_cleared", player=rescuer)
+                        outcome_color = "gold"
+                        outcome_near_radius = 56
                 else:
                     m_cfg = self.role_cfgs.get(ev.merchant_id)
                     if m_cfg and ev.merchant_id in self.active_roles:
-                        new_rep = await self.memory.adjust_reputation(rescuer, 15, faction="valoria_guild")
+                        await self.memory.adjust_reputation(rescuer, 15, faction="valoria_guild")
                         await self.memory.adjust_divine_favor(rescuer, 10)
                         await self._sync_player_second_wind(rescuer)
                         await self.memory.touch_relationship(ev.merchant_id, rescuer, trust_delta=12)
@@ -3847,11 +3809,6 @@ class WorldDirector:
                         )
                         await self.rcon.command(
                             f"execute at {sanitize_player(rescuer)} run playsound minecraft:ui.toast.challenge_complete master @a[distance=..48] ~ ~ ~ 0.8 1.1"
-                        )
-                        await self.rcon.action_bar(
-                            sanitize_player(rescuer),
-                            f"✦ Merchant Guild +15 Rep (Total: {new_rep}) • +12 Trust with {m_cfg['display_name']}",
-                            "green",
                         )
                         await self.rcon.npc_say(
                             rescuer,
@@ -3865,12 +3822,10 @@ class WorldDirector:
                             radius=40,
                             bubble_host=str(m_cfg.get("mc_name", ev.merchant_id)),
                         )
-                        await self.rcon.system_notice_near(
-                            rescuer,
-                            48,
-                            f"✦ WORLD EVENT CLEARED! @{rescuer} rescued {m_cfg['display_name']} (+15 Guild Rep -> {new_rep}, +12 Trust)!",
-                            "gold",
-                        )
+                        if not outcome_line:
+                            outcome_line = self._msg("merchant_rescued", player=rescuer, npc=m_cfg["display_name"])
+                            outcome_color = "gold"
+                            outcome_near_radius = 48
 
         # Check Endgame Ascension Trial progress!
         if active.trial_id and active.trial_id in self.active_trials:
@@ -3884,7 +3839,7 @@ class WorldDirector:
                 if winner.lower() != tr.player.lower():
                     await self.memory.set_cooldown(f"trial:{winner.lower()}:{tr.tier}", cd_sec)
                 await self.memory.record_ascension_clear(winner, tr.tier)
-                rewards_txt = await grant_ascension_rewards(self.rcon, winner, tr.tier)
+                await grant_ascension_rewards(self.rcon, winner, tr.tier)
                 rep_bonus = 12 * tr.tier
                 await self.memory.adjust_reputation(winner, rep_bonus)
                 await self.memory.log_world_event(
@@ -3892,12 +3847,10 @@ class WorldDirector:
                     f"{winner} conquered Valoria Ascension Trial Tier {tr.tier}!",
                     winner,
                 )
-                await self.rcon.system_notice_near(
-                    winner,
-                    64,
-                    f"✦ ASCENSION TRIAL TIER {tr.tier} CONQUERED by @{winner}! Rewards: {rewards_txt} (+{rep_bonus} Reputation)",
-                    "gold",
-                )
+                if not outcome_line:
+                    outcome_line = self._msg("ascension_cleared", player=winner)
+                    outcome_color = "gold"
+                    outcome_near_radius = 64
 
         if active.is_companion:
             await self.rcon.npc_say(
@@ -3921,46 +3874,52 @@ class WorldDirector:
                     if int(q["progress"]) >= int(q["required_count"]):
                         if q.get("npc_id") == "god_aetherion":
                             await self.memory.complete_quest(int(q["id"]))
-                            new_fav = await self.memory.adjust_divine_favor(killer, 15)
+                            await self.memory.adjust_divine_favor(killer, 15)
                             await self._sync_player_second_wind(killer)
                             await self.rcon.command(f"give {sanitize_player(killer)} minecraft:golden_apple 2")
                             await self.rcon.command(f"give {sanitize_player(killer)} minecraft:emerald 8")
                             await self.rcon.command(f"xp add {sanitize_player(killer)} 120 points")
-                            await self.rcon.system_notice(
-                                killer,
-                                f"✦ CELESTIAL DECREE FULFILLED! Seraph Aetherion rewards you: +15 Divine Favor ({new_fav}), 2x Golden Apple, 8 Emeralds & XP!",
-                                "aqua",
-                            )
-                        else:
-                            await self.rcon.system_notice(
-                                killer,
-                                f"Quest ready to turn in to {q['npc_name']}: {q['summary']}!",
-                                "gold",
-                            )
+                            if not outcome_line:
+                                outcome_line = self._msg("quest_decree_fulfilled", player=killer)
+                                outcome_color = "aqua"
+                        # Merchant quest-ready notice is delivered by Aldric's crow letter (HT.6), never here!
                 # Orin Ironforge naturally visits soon after a bandit is slain to pay bounties!
                 if "orin" not in self.active_roles and "orin" not in self.priority_special_queue:
                     self.priority_special_queue.append("orin")
                 if active.tier >= 3 and "aldric" not in self.active_roles and "aldric" not in self.priority_special_queue:
                     self.priority_special_queue.append("aldric")
                 rep_gain = 3 * active.tier
-                new_rep = await self.memory.adjust_reputation(killer, rep_gain)
+                await self.memory.adjust_reputation(killer, rep_gain)
                 await self.memory.adjust_reputation(killer, 2, faction="wild_rangers")
                 await self.memory.log_world_event(
                     "bandit_defeated",
                     f"{killer} vanquished {cfg['display_name']} (Tier {active.tier}) in combat!",
                     killer,
                 )
-                loot_text = ", ".join(dropped_labels) if dropped_labels else "only battered scraps (no salvageable gear)"
-                await self.rcon.system_notice(
-                    killer,
-                    f"Spoils from {cfg['display_name']}: {loot_text} | +{rep_gain} Guild Rep (now {new_rep}). Tell Orin Ironforge to claim your bounty!",
-                    "green",
-                )
+                # HT.2: STRICTLY max 2 chat lines: 1 outcome line + 1 spoils line
+                final_outcome = outcome_line or self._msg("pvp_defeated", npc=cfg["display_name"])
+                if outcome_near_radius > 0:
+                    await self.rcon.system_notice_near(killer, outcome_near_radius, final_outcome, outcome_color)
+                else:
+                    await self.rcon.system_notice(killer, final_outcome, outcome_color)
+                if dropped_labels:
+                    spoils_txt = ", ".join(dropped_labels)
+                    await self.rcon.system_notice(
+                        killer,
+                        self._msg("spoils_received", npc=cfg["display_name"], items=spoils_txt),
+                        "green",
+                    )
+                else:
+                    await self.rcon.system_notice(
+                        killer,
+                        self._msg("spoils_scraps", npc=cfg["display_name"]),
+                        "green",
+                    )
             else:
                 # Non-hostile NPC died: ONLY penalize Reputation/Trust if directly killed by player (MODE=FULL)!
                 # Deaths caused by mobs, fall damage, lava, or other NPCs NEVER deduct player reputation or affinity.
                 if not basic_only:
-                    new_rep = await self.memory.adjust_reputation(killer, -15)
+                    await self.memory.adjust_reputation(killer, -15)
                     await self.memory.adjust_reputation(killer, -20, faction="wild_rangers")
                     await self.memory.adjust_divine_favor(killer, -15)
                     await self._sync_player_second_wind(killer)
@@ -3972,10 +3931,12 @@ class WorldDirector:
                     )
                     await self.rcon.system_notice(
                         killer,
-                        f"You slew {cfg['display_name']} (-15 Guild Rep, -20 Wild Rangers Rep). The realm will remember this.",
+                        self._msg("innocent_slain", npc=cfg["display_name"]),
                         "red",
                     )
                 else:
+                    if outcome_line:
+                        await self.rcon.system_notice(killer, outcome_line, outcome_color)
                     log.info(
                         "Non-hostile NPC %s died to non-player cause (MODE=BASIC_ONLY) — zero reputation/trust penalty for %s.",
                         cfg["display_name"], killer,
@@ -4112,20 +4073,20 @@ class WorldDirector:
         if wants_roam_come and (not active.is_bandit or active.is_companion) and active.stance != "hostile":
             await self.rcon.command(f"humanai walkto {active.mc_name} {sanitize_player(player)}")
 
-        # Companion natural chat orders!
+        # Companion natural chat orders (actionbar per HT.1.6!)
         if active.is_companion:
             if decision.tool == "companion_guard":
                 active.stance = "guard"
                 await self.rcon.command(f"humanai companion {active.mc_name} {sanitize_player(player)} guard")
-                await self.rcon.system_notice(player, f"{cfg['display_name']} is now GUARDING this post.", "aqua")
+                await self.rcon.action_bar(player, self._msg("companion_guard", npc=cfg["display_name"]), "aqua")
             elif decision.tool == "companion_follow":
                 active.stance = "follow"
                 await self.rcon.command(f"humanai companion {active.mc_name} {sanitize_player(player)} follow")
-                await self.rcon.system_notice(player, f"{cfg['display_name']} is now FOLLOWING you.", "aqua")
+                await self.rcon.action_bar(player, self._msg("companion_follow", npc=cfg["display_name"]), "aqua")
             elif decision.tool == "companion_dismiss":
                 await self._despawn_roaming(active)
                 self.active_roaming.pop(active.npc_id, None)
-                await self.rcon.system_notice(player, f"{cfg['display_name']} returned to the Mercenary Guildhall.", "gray")
+                await self.rcon.action_bar(player, self._msg("companion_dismiss", npc=cfg["display_name"]), "gray")
             return
 
         if decision.tool == "escalate_combat" and active.is_bandit:
@@ -4145,7 +4106,7 @@ class WorldDirector:
                 can_stand_down = check_intimidation_yield(active.npc_id, gear_chk.gear_tier, rep)
             if can_stand_down:
                 await self.rcon.system_notice_near(
-                    active.mc_name, 28, f"{cfg['display_name']} slipped back into the forest mist."
+                    active.mc_name, 28, self._msg("bandit_slipped_away", npc=cfg["display_name"])
                 )
                 await self._despawn_roaming(active)
                 self.active_roaming.pop(active.npc_id, None)
@@ -4162,7 +4123,7 @@ class WorldDirector:
         p = sanitize_player(player)
         if not await self.guardrails.take_item(p, toll_item, toll_count):
             return False
-        syn_new = await self.memory.adjust_reputation(player, 4, faction="shadow_syndicate")
+        await self.memory.adjust_reputation(player, 4, faction="shadow_syndicate")
         rel_toll = await self.memory.get_relationship(active.npc_id, player)
         g_shift, _ = compute_grudge_shift(
             active.npc_id,
@@ -4185,7 +4146,7 @@ class WorldDirector:
             origin=active.mc_name,
             radius=28,
         )
-        await self.rcon.system_notice(player, f"Safe passage paid (+4 Shadow Syndicate Reputation: {syn_new}).", "gold")
+        await self.rcon.system_notice(player, self._msg("toll_paid"), "gold")
         await self._despawn_roaming(active)
         self.active_roaming.pop(active.npc_id, None)
         toll_label = toll_item.split(":")[-1].replace("_", " ")
@@ -4644,7 +4605,7 @@ class WorldDirector:
             return
         px, py, pz, dim = pos
         if dim != "minecraft:overworld":
-            await self.rcon.system_notice(player, "Stand in the Overworld to establish the Valoria Trading Outpost!")
+            await self.rcon.system_notice(player, self._msg("outpost_overworld_only"))
             return
 
         for npc_id, cfg in self.role_cfgs.items():
@@ -4683,11 +4644,7 @@ class WorldDirector:
                 mc_name=mc_name,
             )
 
-        await self.rcon.system_notice(
-            "@a",
-            "The 4 Valoria Guild NPCs (Barnaby, Orin, Lyra, Aldric) have arrived! Walk near them to speak naturally or right-click to browse wares.",
-            "gold",
-        )
+        await self.rcon.system_notice("@a", self._msg("traders_arrived"), "gold")
 
     @staticmethod
     def _format_merchant_wares_prompt(cfg: dict[str, Any]) -> str:
@@ -4986,7 +4943,7 @@ class WorldDirector:
                 )
                 await self.rcon.system_notice(
                     player,
-                    f"✦ SPECIAL DEAL UNLOCKED! {cfg['display_name']} offers you {special_deal['label']} (1 use today — buy via chat)!",
+                    self._msg("special_deal_unlocked", npc=cfg["display_name"], item=special_deal["label"]),
                     "gold",
                 )
 
@@ -5265,7 +5222,7 @@ class WorldDirector:
         )
         if auto_vip:
             await self.memory.set_kv(f"vip_{npc_id}:{player.lower()}", True)
-            await self.rcon.system_notice(player, f"{cfg['display_name']} unlocked secret VIP stock for you (buy via chat)!", "gold")
+            await self.rcon.system_notice(player, self._msg("vip_unlocked", npc=cfg["display_name"]), "gold")
         elif npc_id == "orin" and tool_name == "claim_bounty" and not is_traitor:
             await self._handle_bounty_claim(player)
         elif npc_id == "orin" and tool_name == "start_ascension_trial":
@@ -5664,9 +5621,7 @@ class WorldDirector:
                 owner_name = str(info.get("owner") or owner_key)
                 if any(op.lower() == owner_key for op in self.online_players):
                     await self.rcon.system_notice(
-                        owner_name,
-                        "Bram the Guild Builder's contract ended — hire him again at Master Cedric's whenever needed!",
-                        "yellow",
+                        owner_name, self._msg("bram_contract_ended"), "yellow"
                     )
         if changed:
             await self._persist_active_builders()
@@ -6060,12 +6015,8 @@ class WorldDirector:
         await self.rcon.command(
             f"execute at {p} run playsound minecraft:entity.player.levelup master {p} ~ ~ ~ 0.8 1.2"
         )
-        names = ", ".join(b["bandit_name"] for b in bounties)
         await self.rcon.system_notice_near(
-            p,
-            32,
-            f"Orin Ironforge awarded {total_emeralds} Emeralds to @{player} for slaying: {names}!",
-            "gold",
+            p, 32, self._msg("bounty_awarded", player=player, price=f"{total_emeralds} Emeralds"), "gold"
         )
 
     async def _execute_natural_trade(self, player: str, npc_id: str, trade_id: str) -> tuple[bool, str]:
@@ -6374,20 +6325,53 @@ class WorldDirector:
         except Exception as exc:  # noqa: BLE001
             log.debug("_refresh_active_npc_skins_delayed note: %s", exc)
 
+    async def _send_welcome_greeting(self, player: str) -> None:
+        p = sanitize_player(player)
+        p_low = p.lower()
+        welcomed = bool(await self.memory.get_kv(f"welcomed:{p_low}"))
+        if not welcomed:
+            await self.rcon.send_lines(p, self.messages.lines("welcome_new", player=p))
+            await self.memory.set_kv(f"welcomed:{p_low}", True)
+            return
+        lines = [self._msg("welcome_returning", player=p)]
+        # Add at most 1 noteworthy line: ready quest first, else active Nemesis
+        ready_npc = await self._find_first_ready_quest_npc(p)
+        if ready_npc:
+            lines.append(self._msg("welcome_note_quest_ready", npc=ready_npc))
+        else:
+            nems = await self.memory.get_active_nemeses_for_player(p)
+            for nem in nems:
+                cfg = self.roaming_cfgs.get(nem["npc_id"])
+                if cfg:
+                    wk_short = self.messages.weakness_phrase(str(nem.get("weakness", ""))) or "steel"
+                    lines.append(self._msg("welcome_note_nemesis", npc=cfg["display_name"], weakness=wk_short))
+                    break
+        await self.rcon.send_lines(p, lines)
+
+    async def _find_first_ready_quest_npc(self, player: str) -> str | None:
+        quests = await self.memory.get_active_quests(player)
+        for q in quests:
+            if q["quest_type"] == "slay_bandit" and int(q["progress"]) >= int(q["required_count"]):
+                return str(q["npc_name"])
+            if q["quest_type"] == "deliver_item":
+                have = await self.guardrails._count_item(player, str(q["target"]))
+                if have >= int(q["required_count"]):
+                    return str(q["npc_name"])
+        return None
+
     async def _send_welcome_guide_delayed(self, player: str) -> None:
         try:
             await asyncio.sleep(1.8)
             if player not in self.online_players:
                 return
-            await self._send_help(player)
+            await self._send_welcome_greeting(player)
         except Exception as exc:  # noqa: BLE001
             log.debug("welcome_guide note for %s: %s", player, exc)
 
     async def _send_help(self, player: str) -> None:
         p = sanitize_player(player)
-        rep = await self.memory.get_reputation(p)
-        rank = self.memory.reputation_rank(rep)
-        await self.rcon.send_welcome_guide(p, rep, rank)
+        guide = self.messages.lines("guide_lines")
+        await self.rcon.send_lines(p, guide[:8])
 
     # =========================================================================
     # Periodic World Director + Fast Tactical Combat & Retaliation Loop (3s)
@@ -6689,10 +6673,7 @@ class WorldDirector:
                 f"execute at {sanitize_player(player)} run playsound minecraft:event.raid.horn master @a[distance=..64] ~ ~ ~ 0.8 0.9"
             )
             await self.rcon.system_notice_near(
-                player,
-                56,
-                f"☠ SYNDICATE BOUNTY HUNTERS! Your undefeated streak drew blood — {' & '.join(names)} have been dispatched to hunt @{player}!",
-                "red",
+                player, 56, self._msg("bounty_hunters", player=player), "red"
             )
             log.info("Dispatched Syndicate Hunter Pair %s against undefeated Hard/Hardcore master %s", names, player)
             return True
@@ -6816,9 +6797,7 @@ class WorldDirector:
                 )
                 await self.rcon.command(f"humanai duel {a.mc_name} {b.mc_name}")
                 await self.rcon.system_notice_near(
-                    near_p, 42,
-                    f"⚔ FACTION SKIRMISH! {ca['display_name']} is clashing with {cb['display_name']} nearby!",
-                    "yellow",
+                    near_p, 42, self._msg("faction_skirmish", npc=ca["display_name"], target=cb["display_name"]), "yellow"
                 )
                 log.info("Triggered live Faction Skirmish: %s vs %s near %s", a.mc_name, b.mc_name, near_p)
                 return
@@ -6893,16 +6872,11 @@ class WorldDirector:
                     )
                     compass = compass_direction(ex - px, ez - pz)
                     dist_m = int(math.hypot(ex - px, ez - pz))
-                    names = [self.roaming_cfgs[n]["display_name"] for n in spawned_ids]
                     await self.rcon.command(
                         f"execute at {sanitize_player(target_p)} run playsound minecraft:event.raid.horn master @a[distance=..64] ~ ~ ~ 0.8 0.85"
                     )
                     await self.rcon.system_notice_near(
-                        target_p,
-                        64,
-                        f"🩸 WORLD EVENT — CRIMSON HUNT! {' & '.join(names)} prowl to the {compass} (~{dist_m}m)! "
-                        f"Shatter their night raid for DOUBLE BOUNTY (2 Diamonds + 8 Emeralds + 20 Valoria Knights Rep)!",
-                        "red",
+                        target_p, 64, self._msg("crimson_hunt_start", dir=compass, dist=dist_m), "red"
                     )
                     # Celestial Omen: Aetherion warns devoted players (Favor >= 25) and grants brief Resistance I (45s)!
                     p_fav = await self.memory.get_divine_favor(target_p)
@@ -6957,16 +6931,11 @@ class WorldDirector:
                 )
                 compass = compass_direction(m1.x - px, m1.z - pz)
                 dist_m = int(math.hypot(m1.x - px, m1.z - pz))
-                n1 = self.role_cfgs[pair_m[0]]["display_name"]
-                n2 = self.role_cfgs[pair_m[1]]["display_name"]
                 await self.rcon.command(
                     f"execute at {sanitize_player(target_p)} run playsound minecraft:block.bell.use master @a[distance=..64] ~ ~ ~ 0.8 1.0"
                 )
                 await self.rcon.system_notice_near(
-                    target_p,
-                    64,
-                    f"✦ WORLD EVENT — GRAND CARAVAN! {n1} & {n2} have set up market stalls to the {compass} (~{dist_m}m) under Knight escort!",
-                    "aqua",
+                    target_p, 64, self._msg("grand_caravan_start", dir=compass, dist=dist_m), "aqua"
                 )
                 log.info("Started World Event 'grand_caravan' (%s) near %s", pair_m, target_p)
                 return
@@ -7023,11 +6992,7 @@ class WorldDirector:
             f"execute at {sanitize_player(target_p)} run playsound minecraft:event.raid.horn master @a[distance=..64] ~ ~ ~ 0.65 1.1"
         )
         await self.rcon.system_notice_near(
-            target_p,
-            64,
-            f"⚠ WORLD EVENT: {m_cfg['display_name']} is being ambushed by Outlaws to the {compass} (~{dist_m}m)! "
-            f"Defeat the bandits to earn +15 Guild Rep & a Special Deal!",
-            "gold",
+            target_p, 64, self._msg("merchant_ambush_start", npc=m_cfg["display_name"], dir=compass, dist=dist_m), "gold"
         )
         log.info("Started World Event 'merchant_ambush' (%s + %s) near %s", merch_id, spawned_ids_amb, target_p)
 

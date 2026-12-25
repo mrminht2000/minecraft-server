@@ -133,9 +133,10 @@ def compute_offering_favor(kind: str, daily_index: int) -> int:
 class GuardedActionExecutor:
     """Validates and executes strictly whitelisted NPC actions."""
 
-    def __init__(self, rcon: AsyncRconClient, memory: MemoryStore) -> None:
+    def __init__(self, rcon: AsyncRconClient, memory: MemoryStore, messages: Any | None = None) -> None:
         self.rcon = rcon
         self.memory = memory
+        self.messages = messages
         # Pending Astral Tether consent requests: target_lower -> (requester, expires_at, dim)
         self.pending_tethers: dict[str, tuple[str, float, str]] = {}
         # Active global sky-ritual objection vote (D8: dawn / clear weather)
@@ -235,20 +236,22 @@ class GuardedActionExecutor:
                     if vetoed:
                         await self.memory.set_cooldown(f"god:sky_retry:{vote.requester.lower()}", 600)
                         notice_msg = (
-                            f"✦ Seraph Aetherion's {ritual_lbl} ritual for {vote.requester} was cancelled by "
-                            f"Overworld objection ({len(vote.objectors)}/{vote.needed}). No daily charge spent "
-                            f"({vote.requester} may ask again in 10m)."
+                            self.messages.format("sky_vote_vetoed", ritual=ritual_lbl)
+                            if self.messages
+                            else f"✦ The {ritual_lbl} plea was halted by objection. Try again in 10m."
                         )
                         notice_color = "yellow"
                     else:
                         done_msg = await self._apply_sky_ritual(vote.tool, vote.requester)
-                        notice_msg = f"✦ {done_msg}"
+                        msg_key = "sky_cleared" if vote.tool == "set_weather_clear" else "sky_dawn"
+                        notice_msg = self.messages.format(msg_key) if self.messages else f"✦ {done_msg}"
                         notice_color = "aqua"
                 except Exception as exc:  # noqa: BLE001
                     log.warning("Sky ritual resolution failed for %s (%s): %s", vote.requester, vote.tool, exc)
                     notice_msg = (
-                        f"✦ Seraph Aetherion's {ritual_lbl} ritual for {vote.requester} faltered due to a "
-                        f"server error — no daily charge spent, please try again."
+                        self.messages.format("sky_vote_error", ritual=ritual_lbl)
+                        if self.messages
+                        else f"✦ The {ritual_lbl} ritual faltered. No charge spent — try again."
                     )
                     notice_color = "red"
                 finally:
@@ -481,11 +484,18 @@ class GuardedActionExecutor:
                 self.active_sky_vote = vote
                 vote.task = asyncio.create_task(self._resolve_sky_vote(vote))
             disp_sec = max(1, int(round(wait_sec)))
-            await self.rcon.system_notice(
-                "@a",
-                f"✦ {player} asks Seraph Aetherion for {ritual_lbl} ({disp_sec}s). Overworld ACTIVE travelers: type 'không', 'phản đối', or 'no' to object ({needed} needed to cancel).",
-                "aqua",
+            prompt_msg = (
+                self.messages.format(
+                    "sky_vote_prompt",
+                    player=player,
+                    ritual=ritual_lbl,
+                    time=f"{disp_sec}s",
+                    needed=needed,
+                )
+                if self.messages
+                else f"✦ {player} asks for {ritual_lbl}. Say 'no' within {disp_sec}s to object ({needed} needed)."
             )
+            await self.rcon.system_notice("@a", prompt_msg, "aqua")
             vote_speech = (
                 f"Ta đang hỏi ý mọi người ở Overworld trong {disp_sec} giây, {player} — nếu không đủ phiếu phản đối, phép sẽ ứng nghiệm."
                 if is_vi
@@ -730,11 +740,12 @@ class GuardedActionExecutor:
                 return GuardedResult(False, "Astral Tether requires 2 Ender Pearls + (8 Emeralds or 12 Gold Ingots).")
             t_name = str(tgt["name"])
             self.pending_tethers[t_name.lower()] = (player, time.time() + 30.0, str(tgt["dim"]))
-            await self.rcon.system_notice(
-                t_name,
-                f"✦ ASTRAL TETHER: @{player} asks Seraph Aetherion to teleport to your side! Type 'accept' in chat within 30s to consent.",
-                "aqua",
+            invite_msg = (
+                self.messages.format("astral_tether_invite", player=player)
+                if self.messages
+                else f"✦ {player} asks to tether to you. Say 'accept' within 30s to agree."
             )
+            await self.rcon.system_notice(t_name, invite_msg, "aqua")
             return GuardedResult(True, f"Sent Astral Tether request to @{t_name} (awaits their 'accept' within 30s • Cost: 8E/12G + 2 Pearls).")
 
         # 11. Divine Offering / Altar Tribute (tribute | haste | explore | absolution | mend) — D9 diminishing Favor

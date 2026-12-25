@@ -1209,6 +1209,7 @@ class MemoryStore:
             "npc_id": npc_id.lower(),
             "player": player.lower(),
             "rank": rank,
+            "rank_up": rank > prev_rank,
             "kills_on_player": kills,
             "title_suffix": suffix,
             "weakness": weakness,

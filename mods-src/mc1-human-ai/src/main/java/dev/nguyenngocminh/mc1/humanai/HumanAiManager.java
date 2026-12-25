@@ -2349,7 +2349,7 @@ public final class HumanAiManager {
                 if (act.inSanctuary && !wasIn && (serverTick - act.lastSanctuaryNoticeTick) >= 2400L) {
                     act.lastSanctuaryNoticeTick = serverTick;
                     p.sendSystemMessage(
-                            net.minecraft.network.chat.Component.literal("🔔 Sanctuary Bell (24m) — Hostile NPC PvP spawns warded off!")
+                            net.minecraft.network.chat.Component.literal("🔔 Sanctuary Bell — new outlaw spawns warded off.")
                                     .withStyle(net.minecraft.ChatFormatting.GOLD),
                             true
                     );
@@ -2677,9 +2677,8 @@ public final class HumanAiManager {
                             float newHp = Math.max(0.5f, victim.getHealth() - bonus);
                             victim.setHealth(newHp);
                             attributedPlayer.sendSystemMessage(
-                                    net.minecraft.network.chat.Component.literal(
-                                            String.format(Locale.ROOT, "✦ WEAKNESS EXPLOITED (%s)! +%.1f bonus dmg", wk.toUpperCase(Locale.ROOT), bonus)
-                                    ).withStyle(net.minecraft.ChatFormatting.GOLD),
+                                    net.minecraft.network.chat.Component.literal("✦ Weakness exploited!")
+                                            .withStyle(net.minecraft.ChatFormatting.GOLD),
                                     true
                             );
                         }
@@ -2919,9 +2918,9 @@ public final class HumanAiManager {
                 dying.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 80, 1));
                 dying.level().sendParticles(ParticleTypes.TOTEM_OF_UNDYING, dying.getX(), dying.getY() + 1.0, dying.getZ(), 42, 0.7, 0.9, 0.7, 0.15);
                 dying.sendSystemMessage(
-                        net.minecraft.network.chat.Component.literal("✦ Seraph Aetherion's Second Wind snatched thee from death's grasp! (-25 Divine Favor)")
+                        net.minecraft.network.chat.Component.literal("✦ Second Wind spared you from death.")
                                 .withStyle(net.minecraft.ChatFormatting.AQUA, net.minecraft.ChatFormatting.BOLD),
-                        false
+                        true
                 );
                 LOGGER.info("[MC1-HUMAN-AI] GOD_SECOND_WIND {}", dying.getScoreboardName());
                 return false;

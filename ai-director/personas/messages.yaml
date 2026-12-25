@@ -1,0 +1,349 @@
+# Concise Fantasy system notices for MC1 Living World NPCs (HT.1 / HT.2).
+# Rules:
+# - Single idea, single sentence, max 90 chars per line (excluding {player}/{npc}).
+# - No internal stats (%, HP, Armor, Lv., Rank N, Tier N, +/-Rep/Trust/Favor, radius).
+# - Keep actionable details: prices, received items, wait times, direction/distance, reply hints.
+# - No ALL-CAPS phrases. At most one leading icon.
+# - Both 'en' and 'vi' required for every key.
+
+weaknesses:
+  fire:
+    en: "fire"
+    vi: "lửa"
+  ranged:
+    en: "arrows"
+    vi: "cung tên"
+  water:
+    en: "water and rain"
+    vi: "nước và mưa"
+  crit:
+    en: "falling blows"
+    vi: "những đòn bổ từ trên cao"
+  daylight:
+    en: "open daylight"
+    vi: "ánh mặt trời"
+
+banned_bark_words:
+  en:
+    - "idiot"
+    - "stupid"
+    - "loser"
+    - "trash"
+    - "noob"
+    - "kys"
+    - "kill yourself"
+    - "retard"
+    - "fuck"
+    - "shit"
+    - "bitch"
+    - "asshole"
+    - "motherfucker"
+  vi:
+    - "địt"
+    - "đụ"
+    - "lồn"
+    - "cặc"
+    - "đéo"
+    - "ngu"
+    - "ócs"
+    - "óc chó"
+    - "đồ rác"
+    - "hắn"
+    - "ả"
+
+# New-player join greeting: EXACTLY 5 lines
+welcome_new:
+  en:
+    - "✦ Welcome to Valoria, {player}."
+    - "Call @god anywhere for blessings, dawn, clear skies, or guidance."
+    - "Look at any NPC or tag @name to speak, trade, or take errands."
+    - "Hang a Bell at home to ward off outlaw spawns, or type !afk when away."
+    - "Type !guide anytime for more help."
+  vi:
+    - "✦ Chào mừng tới Valoria, {player}."
+    - "Gọi @god ở mọi nơi để xin phước lành, trời sáng, trời quang, hay dẫn đường."
+    - "Nhìn vào NPC hoặc tag @tên để trò chuyện, mua bán, và nhận việc."
+    - "Treo một Bell ở nhà để chặn cướp xuất hiện, hoặc gõ !afk khi rời máy."
+    - "Gõ !guide bất cứ lúc nào để xem thêm."
+
+# Full !guide output: max 8 lines
+guide_lines:
+  en:
+    - "✦ Valoria Quick Guide"
+    - "@god <request> — call Seraph Aetherion for dawn, weather, heal, or trail."
+    - "Chat near NPCs — look at them or tag @name to talk, trade, or hire."
+    - "Bell — hang one at home to block new outlaw spawns (active fights continue)."
+    - "!afk / !afk off — rest safely while away from your keyboard."
+    - "!quests — view Aldric's ledger of all active tasks and turn-ins."
+    - "!rep • !bond • !nemesis • !era • !safe — inspect your detailed standings."
+    - "!trial — summon an Ascension Trial when you seek a harder test."
+  vi:
+    - "✦ Cẩm nang Valoria"
+    - "@god <yêu cầu> — gọi Seraph Aetherion xin sáng, quang mây, hồi máu, dẫn đường."
+    - "Trò chuyện — nhìn NPC hoặc tag @tên để nói chuyện, mua bán, thuê người."
+    - "Bell — treo ở nhà để chặn cướp mới xuất hiện (trận đang đánh vẫn tiếp)."
+    - "!afk / !afk off — nghỉ an toàn khi tạm rời bàn phím."
+    - "!quests — mở sổ nhiệm vụ của Aldric xem mọi việc đang giữ."
+    - "!rep • !bond • !nemesis • !era • !safe — xem chi tiết danh vọng và kẻ thù."
+    - "!trial — mở Thử thách Ascension khi muốn thử sức khó hơn."
+
+messages:
+  # --- HT.2 Core Benchmarks (verbatim EN + VI) ---
+  welcome_returning:
+    en: "Welcome back to Valoria, {player}."
+    vi: "Mừng trở lại Valoria, {player}."
+  welcome_note_nemesis:
+    en: "☠ {npc} still hunts you — their bane: {weakness}."
+    vi: "☠ {npc} vẫn đang săn ngươi — điểm yếu: {weakness}."
+  welcome_note_quest_ready:
+    en: "✦ A raven from Aldric: your task for {npc} is ready to turn in."
+    vi: "✦ Thư quạ từ Aldric: nhiệm vụ của {npc} đã đủ để trả."
+  nemesis_promoted:
+    en: "{npc} grows stronger from your fall, yet still dreads {weakness}."
+    vi: "{npc} mạnh lên sau khi hạ ngươi, nhưng vẫn sợ {weakness}."
+  nemesis_approaching:
+    en: "☠ {npc} has found your trail. Their bane: {weakness}."
+    vi: "☠ {npc} đã lần ra dấu chân ngươi. Điểm yếu: {weakness}."
+  nemesis_avenged:
+    en: "⚔ {player} has broken {npc}. The grudge ends here."
+    vi: "⚔ {player} đã đánh bại {npc}. Mối thù khép lại."
+  pvp_defeated:
+    en: "{npc} falls. Orin Ironforge will pay for this deed."
+    vi: "{npc} đã gục. Hãy tìm Orin Ironforge nhận thưởng."
+  npc_adapted:
+    en: "{npc} will remember how you fight."
+    vi: "{npc} sẽ nhớ lối đánh của ngươi."
+  npc_wilds_death:
+    en: "{npc} fell to the wilds, leaving only scraps."
+    vi: "{npc} bỏ mạng giữa chốn hoang dã, chỉ còn ít đồ vụn."
+  innocent_slain:
+    en: "You struck down {npc}, a friend. The realm will not forget."
+    vi: "Ngươi đã giết {npc}, một người lương thiện. Vùng đất này sẽ không quên."
+  afk_death_guard:
+    en: "A stranger's mercy spares you while you rest. No foe will come until you stir."
+    vi: "Kẻ địch tha cho người đang nghỉ. Sẽ không ai tới cho đến khi ngươi trở lại."
+  bounty_hunters:
+    en: "☠ Bounty hunters are coming for {player}."
+    vi: "☠ Thợ săn tiền thưởng đang tìm {player}."
+  crimson_hunt_start:
+    en: "🩸 The Crimson Hunt rides {dir}, {dist} blocks away. Stop it for double bounty!"
+    vi: "🩸 Đoàn săn máu ở hướng {dir}, cách {dist} khối. Chặn để nhận thưởng gấp đôi!"
+  merchant_ambush_start:
+    en: "⚠ {npc} is under attack to the {dir}, {dist} blocks away!"
+    vi: "⚠ {npc} đang bị tấn công ở hướng {dir}, cách {dist} khối!"
+
+  # --- Spoils & Combat Outcomes ---
+  spoils_received:
+    en: "Spoils from {npc}: {items}."
+    vi: "Chiến lợi phẩm từ {npc}: {items}."
+  spoils_scraps:
+    en: "Spoils from {npc}: only battered scraps."
+    vi: "Chiến lợi phẩm từ {npc}: chỉ còn ít đồ vụn."
+  npc_drew_steel:
+    en: "⚔ {npc} drew steel against {player}."
+    vi: "⚔ {npc} đã rút thép trước {player}."
+  bandit_scout_camp:
+    en: "⚔ {npc} made camp to the {dir}, {dist} blocks outside your walls."
+    vi: "⚔ {npc} dựng trại ở hướng {dir}, cách tường nhà {dist} khối."
+  bandit_slipped_away:
+    en: "{npc} slipped back into the mist."
+    vi: "{npc} lẩn vào làn sương."
+  toll_paid:
+    en: "Safe passage paid. The Syndicate remembers fair coin."
+    vi: "Đã nộp phí qua đường. Syndicate sẽ nhớ sòng phẳng này."
+  guild_assault:
+    en: "Attacking {npc} stained your name and closed Guild favors."
+    vi: "Tấn công {npc} làm xấu danh tiếng và đóng lại ưu đãi Hội."
+  ally_attacked:
+    en: "Raising steel against {npc} angered the realm."
+    vi: "Rút kiếm với {npc} khiến cả vùng đất phẫn nộ."
+  bond_trusted:
+    en: "✦ {npc} now trusts you as a friend and eases prices."
+    vi: "✦ {npc} xem ngươi như bạn tin cậy và bớt giá."
+  bond_sworn:
+    en: "✦ {npc} swears a lasting bond with you."
+    vi: "✦ {npc} thề giữ tình nghĩa bền lâu với ngươi."
+  bond_grudge:
+    en: "⚠ {npc} holds a grudge against you now."
+    vi: "⚠ {npc} bắt đầu mang hiềm khích với ngươi."
+
+  # --- World Events & Trials ---
+  era_entered:
+    en: "Valoria enters {era}. Stronger foes stir beyond the walls."
+    vi: "Valoria bước vào {era}. Kẻ địch mạnh hơn đang trỗi dậy."
+  hunter_pair_slain:
+    en: "⚔ {player} broke the bounty hunters for a golden apple and emeralds."
+    vi: "⚔ {player} phá tan đoàn săn thưởng, nhận táo vàng và emerald."
+  crimson_hunt_cleared:
+    en: "⚔ {player} broke the Crimson Hunt for a double bounty of gems."
+    vi: "⚔ {player} chặn đứng đoàn săn máu và nhận thưởng gấp đôi."
+  merchant_rescued:
+    en: "✦ {player} rescued {npc}. A fine deal now awaits at their stall."
+    vi: "✦ {player} đã cứu {npc}. Quầy hàng sẽ có món hời đón ngươi."
+  grand_caravan_start:
+    en: "✦ A Grand Caravan sets stalls {dir}, {dist} blocks away!"
+    vi: "✦ Đoàn buôn lớn dựng quầy ở hướng {dir}, cách {dist} khối!"
+  raiding_squad_arrived:
+    en: "⚔ A Valoria raiding squad has arrived near {player}."
+    vi: "⚔ Đội quân tinh nhuệ Valoria đã áp sát {player}."
+  faction_skirmish:
+    en: "⚔ {npc} is clashing with {target} nearby."
+    vi: "⚔ {npc} đang giao chiến với {target} gần đây."
+  bounty_awarded:
+    en: "Orin Ironforge paid {player} {price} for outlaw bounties."
+    vi: "Orin Ironforge thưởng {player} {price} tiền truy nã."
+  ascension_started:
+    en: "⚔ An Ascension Trial begins for {player}. Defeat every challenger!"
+    vi: "⚔ Thử thách Ascension mở ra cho {player}. Hãy hạ mọi đối thủ!"
+  ascension_cleared:
+    en: "✦ {player} conquered the Ascension Trial and claimed its spoils."
+    vi: "✦ {player} đã vượt qua Thử thách Ascension và nhận phần thưởng."
+  ascension_active:
+    en: "You already face an active Ascension Trial."
+    vi: "Ngươi đang ở giữa một Thử thách Ascension rồi."
+  ascension_locked:
+    en: "Clear the earlier Ascension Trial before attempting this one."
+    vi: "Hãy vượt qua Thử thách trước đó rồi mới thử bậc này."
+  ascension_cooldown:
+    en: "That trial's reward rests for {time}."
+    vi: "Phần thưởng thử thách này cần chờ thêm {time}."
+  ascension_busy:
+    en: "{npc} is already engaged elsewhere. Try again soon."
+    vi: "{npc} đang bận giao chiến nơi khác. Hãy thử lại sau."
+  ascension_cap:
+    en: "Too many foes walk nearby. Try opening the trial again soon."
+    vi: "Quanh đây đang quá đông kẻ địch. Hãy thử mở lại sau."
+  ascension_no_ground:
+    en: "Move to open ground to begin the Ascension Trial."
+    vi: "Hãy ra bãi đất thoáng để mở Thử thách Ascension."
+  ascension_expired:
+    en: "The Ascension Trial faded after twenty minutes."
+    vi: "Thử thách Ascension đã tan sau hai mươi phút."
+  ascension_closed:
+    en: "The Ascension Trial closed as its challengers withdrew."
+    vi: "Thử thách Ascension khép lại vì đối thủ đã rút đi."
+  ascension_failed:
+    en: "The Ascension Trial failed as {player} fell."
+    vi: "Thử thách Ascension thất bại khi {player} gục ngã."
+
+  # --- God & Sky Rituals ---
+  second_wind:
+    en: "✦ Second Wind spared you from death."
+    vi: "✦ Làn Gió Thứ Hai đã cứu ngươi khỏi tử thần."
+  god_faded:
+    en: "Seraph Aetherion's light fades back into the skies."
+    vi: "Ánh sáng của Seraph Aetherion tan dần về tầng mây."
+  sky_vote_prompt:
+    en: "✦ {player} asks for {ritual}. Say 'no' within {time} to object ({needed} needed)."
+    vi: "✦ {player} xin {ritual}. Gõ 'không' trong {time} để phản đối (cần {needed} người)."
+  sky_vote_recorded:
+    en: "✦ Objection recorded for the sky ritual."
+    vi: "✦ Đã ghi nhận ý phản đối nghi thức bầu trời."
+  sky_vote_vetoed:
+    en: "✦ The {ritual} plea was halted by objection. Try again in 10m."
+    vi: "✦ Lời xin {ritual} bị phản đối. Có thể thử lại sau 10 phút."
+  sky_vote_error:
+    en: "✦ The {ritual} ritual faltered. No charge spent — try again."
+    vi: "✦ Nghi thức {ritual} gặp trục trặc. Chưa mất lượt — hãy thử lại."
+  sky_cleared:
+    en: "✦ The skies over Valoria have cleared."
+    vi: "✦ Bầu trời Valoria đã quang đãng trở lại."
+  sky_dawn:
+    en: "✦ Dawn breaks across Valoria."
+    vi: "✦ Bình minh đã rạng trên khắp Valoria."
+  astral_tether_invite:
+    en: "✦ {player} asks to tether to you. Say 'accept' within 30s to agree."
+    vi: "✦ {player} muốn dịch chuyển tới chỗ ngươi. Gõ 'accept' trong 30s để đồng ý."
+
+  # --- Companions, Merchants & Builder ---
+  companion_guard:
+    en: "{npc} guards this post."
+    vi: "{npc} đang canh giữ nơi này."
+  companion_follow:
+    en: "{npc} follows your lead."
+    vi: "{npc} đang theo sau ngươi."
+  companion_dismiss:
+    en: "{npc} returned to the guildhall."
+    vi: "{npc} đã về hội quán."
+  npc_not_near:
+    en: "Your voice fades — {npc} is not within earshot."
+    vi: "Tiếng gọi tan vào gió — {npc} không ở gần đây."
+  bram_not_hired:
+    en: "Speak to Master Cedric to hire Bram before calling him."
+    vi: "Hãy gặp Master Cedric thuê Bram trước khi gọi."
+  bram_contract_ended:
+    en: "Bram's contract ended. Visit Master Cedric to hire him again."
+    vi: "Hợp đồng của Bram đã hết. Gặp Master Cedric để thuê lại."
+  special_deal_unlocked:
+    en: "✦ {npc} offers {item} today. Ask in chat to buy it."
+    vi: "✦ {npc} hôm nay có ưu đãi {item}. Hỏi qua chat để mua."
+  vip_unlocked:
+    en: "✦ {npc} opened secret stock for you. Ask in chat to buy."
+    vi: "✦ {npc} đã mở kho bí mật cho ngươi. Hỏi qua chat để mua."
+  traders_arrived:
+    en: "Guild traders have arrived. Walk close to talk or right-click to browse."
+    vi: "Thương nhân Hội đã tới. Lại gần trò chuyện hoặc chuột phải để xem hàng."
+  outpost_overworld_only:
+    en: "Stand in the Overworld to summon the trading outpost."
+    vi: "Hãy đứng ở Overworld để gọi trạm thương nhân."
+  ops_only_summon:
+    en: "Only server operators may summon NPCs manually."
+    vi: "Chỉ quản trị viên mới gọi NPC thủ công được."
+
+  # --- AFK ---
+  afk_warmup:
+    en: "⏳ Rest begins in 10s — stay still and out of combat."
+    vi: "⏳ Sẽ vào trạng thái nghỉ sau 10s — đứng yên ngoài giao tranh."
+  afk_already_on:
+    en: "⏸ Rest guard is already active. Type !afk off or walk away to resume."
+    vi: "⏸ Đang ở trạng thái nghỉ. Gõ !afk off hoặc đi xa để quay lại."
+  afk_warming_up:
+    en: "⏳ Rest guard warm-up is already ticking — hold still."
+    vi: "⏳ Đang đếm giờ vào trạng thái nghỉ — hãy đứng yên."
+  afk_disabled:
+    en: "✦ Welcome back. Rest guard ended."
+    vi: "✦ Chào mừng trở lại. Đã tắt trạng thái nghỉ."
+  afk_err_combat:
+    en: "Cannot rest mid-battle. Leave combat first."
+    vi: "Không thể nghỉ giữa trận. Hãy thoát giao tranh trước."
+  afk_err_hostile:
+    en: "Cannot rest while a hostile foe stalks nearby."
+    vi: "Không thể nghỉ khi kẻ thù còn rình rập gần đây."
+  afk_err_cooldown:
+    en: "Wait {time} before resting again."
+    vi: "Hãy chờ {time} trước khi bật nghỉ lại."
+
+  # --- HT.6 Aldric's Ledger & Crow Letters ---
+  raven_ready:
+    en: "A raven from Aldric: your task for {npc} is done."
+    vi: "Thư quạ từ Aldric: nhiệm vụ của {npc} đã xong."
+  raven_npc_near:
+    en: "A raven from Aldric: {npc} is near, {dist} blocks {dir}."
+    vi: "Thư quạ từ Aldric: {npc} đang ở gần, cách {dist} khối hướng {dir}."
+  raven_expiring:
+    en: "A raven from Aldric: {npc} will not wait much longer."
+    vi: "Thư quạ từ Aldric: {npc} sẽ không đợi lâu thêm nữa."
+  quests_raven_off:
+    en: "Aldric's ravens are now hushed. Type !quests on to resume."
+    vi: "Đã tắt thư quạ của Aldric. Gõ !quests on để bật lại."
+  quests_raven_on:
+    en: "Aldric's ravens will carry news to you again."
+    vi: "Thư quạ của Aldric sẽ báo tin cho ngươi trở lại."
+  quest_abandoned:
+    en: "Task for {npc} abandoned. You may ask them again in 30m."
+    vi: "Đã bỏ nhiệm vụ của {npc}. Có thể xin lại sau 30 phút."
+  quest_abandon_cancelled:
+    en: "Task kept — nothing was abandoned."
+    vi: "Vẫn giữ nhiệm vụ — chưa bỏ việc nào."
+  quest_abandon_cooldown:
+    en: "{npc} asks you to wait {time} before taking another task."
+    vi: "{npc} dặn hãy chờ {time} trước khi nhận việc mới."
+  quest_decree_fulfilled:
+    en: "✦ Celestial Decree fulfilled for {player} — apples and emeralds granted."
+    vi: "✦ Đã hoàn tất Sắc Lệnh Thiên Giới cho {player} — nhận táo vàng và emerald."
+  quest_drop_usage:
+    en: "Use !quests, !quests off, !quests on, or !quests drop <npc>."
+    vi: "Dùng !quests, !quests off, !quests on, hoặc !quests drop <tên NPC>."
+  quest_drop_not_found:
+    en: "No active task found for {npc}. Check !quests to see your list."
+    vi: "Không tìm thấy nhiệm vụ nào của {npc}. Gõ !quests để xem."

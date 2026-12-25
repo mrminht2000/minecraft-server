@@ -36,6 +36,10 @@ AI_SPECIAL_HARD_CAP=4
 AI_SPECIAL_VISIT_INTERVAL_SEC=1080
 AI_SPECIAL_STAY_SEC=1200
 AI_GOD_IDLE_TIMEOUT_SEC=120
+MC1_MESSAGE_LANG=en
+MC1_COMBAT_BARKS=true
+MC1_COMBAT_BARK_LLM=true
+MC1_COMBAT_BARK_SECONDS=20
 
 # --- LLM Routing (Tùy chọn — bỏ trống vẫn chạy 100% Offline Brain) ---
 # 1. Primary fast local gateway (khuyến nghị alias no-think + shared prefix cache)
