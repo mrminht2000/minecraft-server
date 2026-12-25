@@ -978,11 +978,11 @@ public final class HumanAiCommands {
                                                                                 })))))))))
                 .then(Commands.literal("feeding")
                         .then(Commands.argument("id", StringArgument.word())
-                                .then(Commands.argument("allowed", com.mojang.brigadier.arguments.BoolArgumentType.bool())
+                                .then(Commands.argument("allowed", BooleanArgument.bool())
                                         .executes(ctx -> {
                                             String res = tm.setFeeding(
                                                     StringArgument.getString(ctx, "id"),
-                                                    com.mojang.brigadier.arguments.BoolArgumentType.getBool(ctx, "allowed"),
+                                                    BooleanArgument.getBool(ctx, "allowed"),
                                                     H2TomasPolicy.MAX_PEN_SPECIES_CAP
                                             );
                                             ctx.getSource().sendSuccess(() -> Component.literal(res), false);
@@ -992,7 +992,7 @@ public final class HumanAiCommands {
                                                 .executes(ctx -> {
                                                     String res = tm.setFeeding(
                                                             StringArgument.getString(ctx, "id"),
-                                                            com.mojang.brigadier.arguments.BoolArgumentType.getBool(ctx, "allowed"),
+                                                            BooleanArgument.getBool(ctx, "allowed"),
                                                             IntegerArgument.getInteger(ctx, "cap")
                                                     );
                                                     ctx.getSource().sendSuccess(() -> Component.literal(res), false);
@@ -1000,11 +1000,11 @@ public final class HumanAiCommands {
                                                 })))))
                 .then(Commands.literal("bonemeal")
                         .then(Commands.argument("id", StringArgument.word())
-                                .then(Commands.argument("allowed", com.mojang.brigadier.arguments.BoolArgumentType.bool())
+                                .then(Commands.argument("allowed", BooleanArgument.bool())
                                         .executes(ctx -> {
                                             String res = tm.setBoneMeal(
                                                     StringArgument.getString(ctx, "id"),
-                                                    com.mojang.brigadier.arguments.BoolArgumentType.getBool(ctx, "allowed")
+                                                    BooleanArgument.getBool(ctx, "allowed")
                                             );
                                             ctx.getSource().sendSuccess(() -> Component.literal(res), false);
                                             return res.startsWith("ERR") ? 0 : 1;
