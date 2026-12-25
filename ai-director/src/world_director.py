@@ -71,6 +71,8 @@ from .worker_chat import (
     WorkerProactiveLimiter,
     build_worker_return_summary,
     detect_worker_chat_intent,
+    parse_companion_renewal_turns,
+    parse_companion_tier,
 )
 from .worker_config import WorkerConfigCatalog
 
@@ -249,6 +251,11 @@ class ActiveRoamingNpc:
     is_companion: bool = False
     owner_player: str = ""
     companion_expires_at: float = 0.0
+    companion_tier: str = "veteran"
+    companion_gear_tier: int = 2
+    companion_unit_cost: int = 12
+    companion_prepaid_emeralds: int = 0
+    companion_low_warned: bool = False
     warned_players: set[str] = field(default_factory=set)
     skin_synced_players: set[str] = field(default_factory=set)
     combat_state: dict[str, Any] = field(default_factory=dict)
@@ -425,6 +432,7 @@ class WorldDirector:
         self._trade_lock = asyncio.Lock()
         self._builder_lock = asyncio.Lock()
         self._companion_lock = asyncio.Lock()
+        self.paused_companions: dict[str, dict[str, Any]] = {}
         self._trial_lock = asyncio.Lock()
         self._quest_lock = asyncio.Lock()
         self._reflection_task: asyncio.Task[Any] | None = None
@@ -1925,9 +1933,13 @@ class WorldDirector:
             asyncio.create_task(self._send_welcome_guide_delayed(ev.player))
             asyncio.create_task(self._refresh_active_npc_skins_delayed())
             await self._deliver_worker_join_notices(ev.player)
+            if self.settings.companion_v2:
+                await self._resume_companion_for_player(ev.player)
             return
 
         if ev.kind == "leave":
+            if self.settings.companion_v2:
+                await self._pause_companion_for_player(ev.player)
             self.online_players.discard(ev.player)
             self.player_positions.pop(ev.player, None)
             self.player_joined_at.pop(ev.player.lower(), None)
@@ -2422,6 +2434,19 @@ class WorldDirector:
         if lower.startswith("@kestrel") or "@kestrel" in lower or lower.startswith("@wren") or "@wren" in lower:
             await self._handle_kestrel_chat(player, message)
             return
+
+        # H5 Companion v2 direct prepaid renewal intent (`@sera gia hạn 3 tiếng`, `@finn extend 2 turns`)
+        if self.settings.companion_v2:
+            req_turns = parse_companion_renewal_turns(message)
+            if req_turns is not None and any(tag in lower for tag in ("@sera", "@finn", "@elara", "@garrick")):
+                comp = next(
+                    (a for a in self.active_roaming.values() if a.is_companion and a.owner_player.lower() == player.lower()),
+                    None,
+                )
+                if comp is not None:
+                    _, note = await self._prepay_companion_turns(player, comp, req_turns)
+                    await self.rcon.system_notice(player, note, "aqua")
+                    return
 
         # --- Minimal admin/setup helpers (regular players never need `!` prefixes!) ---
         if lower in {"!npc", "!npc help", "!guide"}:
@@ -4538,6 +4563,12 @@ class WorldDirector:
 
         # Companion natural chat orders (actionbar per HT.1.6!)
         if active.is_companion:
+            if self.settings.companion_v2:
+                req_turns = parse_companion_renewal_turns(message)
+                if req_turns is not None:
+                    _, note = await self._prepay_companion_turns(player, active, req_turns)
+                    await self.rcon.system_notice(player, note, "aqua")
+                    return
             if decision.tool == "companion_guard":
                 active.stance = "guard"
                 await self.rcon.command(f"humanai companion {active.mc_name} {sanitize_player(player)} guard")
@@ -4547,8 +4578,7 @@ class WorldDirector:
                 await self.rcon.command(f"humanai companion {active.mc_name} {sanitize_player(player)} follow")
                 await self.rcon.action_bar(player, self._msg("companion_follow", npc=cfg["display_name"]), "aqua")
             elif decision.tool == "companion_dismiss":
-                await self._despawn_roaming(active)
-                self.active_roaming.pop(active.npc_id, None)
+                await self._dismiss_companion(active, refund=self.settings.companion_v2)
                 await self.rcon.action_bar(player, self._msg("companion_dismiss", npc=cfg["display_name"]), "gray")
             return
 
@@ -5476,6 +5506,12 @@ class WorldDirector:
                 "treasure maps 12E+map, map fill 8E+map, guide escort 1E/500m) "
                 "using tool {\"tool\":\"hire_kestrel\",\"args\":{}} when the player asks for scouting, maps, or guidance.\n"
             )
+        if npc_id == "thorne" and self.settings.companion_v2 and not is_traitor:
+            wares_rule += (
+                "\n- Companion v2 tiers (per 20m; 25% off at wild_rangers >= 15): "
+                "recruit=8E (6E discounted), veteran=16E (12E discounted), elite=32E (24E discounted). "
+                "Pass {\"companion_id\":\"sera|finn|elara|garrick\",\"tier\":\"recruit|veteran|elite\"} in hire_companion.\n"
+            )
         override_rule = self._build_low_rep_tool_override(npc_id) if is_traitor else ""
         try:
             decision = await self.brain.decide(
@@ -5573,7 +5609,10 @@ class WorldDirector:
                     raw_comp = "finn"
                 else:
                     raw_comp = "sera"
-            ok, note = await self._hire_companion(player, raw_comp)
+            raw_tier = str(decision.args.get("tier", "")).strip().lower() if self.settings.companion_v2 else "veteran"
+            if self.settings.companion_v2 and raw_tier not in {"recruit", "veteran", "elite"}:
+                raw_tier = parse_companion_tier(message)
+            ok, note = await self._hire_companion(player, raw_comp, tier=raw_tier)
             trade_note = f" ({note})" if note else ""
             if not ok:
                 decision.speech = f"Hold fast, {player} — {note}"
@@ -6122,11 +6161,19 @@ class WorldDirector:
 
     async def _persist_active_companions(self) -> None:
         data = {
-            nid: {"owner": act.owner_player, "expires_at": act.companion_expires_at}
+            nid: {
+                "owner": act.owner_player,
+                "expires_at": act.companion_expires_at,
+                "tier": act.companion_tier,
+                "gear_tier": act.companion_gear_tier,
+                "unit_cost": act.companion_unit_cost,
+                "prepaid_emeralds": act.companion_prepaid_emeralds,
+            }
             for nid, act in self.active_roaming.items()
             if act.is_companion
         }
         await self.memory.set_kv("active_companions", data)
+        await self.memory.set_kv("paused_companions", dict(self.paused_companions))
 
     async def _sync_worker_config_to_java(self) -> None:
         """Push AI_WORKER_* settings and validated workers.yaml prices to Java (tolerant of old jars)."""
@@ -6150,6 +6197,7 @@ class WorldDirector:
         cmds.append(f"humanai dorin flag {'true' if self.settings.worker_dorin else 'false'}")
         cmds.append(f"humanai dorin synccfg {self.worker_catalog.to_dorin_synccfg_str()}")
         cmds.append(f"humanai kestrel flag {'true' if self.settings.worker_kestrel else 'false'}")
+        cmds.append(f"humanai companionv2 flag {'true' if self.settings.companion_v2 else 'false'}")
         for cmd in cmds:
             try:
                 resp = await self.rcon.command(cmd)
@@ -7620,27 +7668,203 @@ class WorldDirector:
             return False, f"{res or 'ERR failed'} (Emeralds refunded)"
         return True, res
 
-    async def _hire_companion(self, player: str, companion_id: str) -> tuple[bool, str]:
-        async with self._companion_lock:
-            return await self._hire_companion_locked(player, companion_id)
+    @staticmethod
+    def _companion_v2_unit_cost(tier: str, wild_rangers_rep: int) -> int:
+        base_map = {"recruit": 8, "veteran": 16, "elite": 32}
+        base = base_map.get(tier, 16)
+        return (base * 75) // 100 if wild_rangers_rep >= 15 else base
 
-    async def _hire_companion_locked(self, player: str, companion_id: str) -> tuple[bool, str]:
+    async def _refund_emeralds_with_blocks(self, player: str, amount: int) -> None:
+        clean = max(0, int(amount))
+        if clean <= 0:
+            return
+        p = sanitize_player(player)
+        blocks, loose = divmod(clean, 9)
+        if blocks > 0:
+            await self.rcon.command(f"give {p} minecraft:emerald_block {blocks}")
+        if loose > 0:
+            await self.rcon.command(f"give {p} minecraft:emerald {loose}")
+
+    async def _prepay_companion_turns(self, player: str, act: ActiveRoamingNpc, req_turns: int) -> tuple[bool, str]:
+        is_vi = self.settings.message_lang == "vi"
+        cost = max(1, int(act.companion_unit_cost))
+        cur_turns = max(0, act.companion_prepaid_emeralds) // cost
+        headroom = max(0, 24 - cur_turns)
+        if headroom <= 0:
+            msg = (
+                f"{act.display_name}: đã đạt trần trả trước tối đa 24 lượt (8 giờ)."
+                if is_vi else f"{act.display_name}: already at the maximum 24 prepaid turns (8 hours)."
+            )
+            return False, msg
+        turns = max(1, min(int(req_turns), headroom))
+        needed = turns * cost
+        p = sanitize_player(player)
+        if not await self.guardrails.take_item(p, "minecraft:emerald", needed):
+            msg = (
+                f"{act.display_name}: cần {needed} Emerald cho {turns} lượt gia hạn ({turns * 20} phút)."
+                if is_vi else f"{act.display_name}: need {needed} Emeralds for {turns} prepaid turn(s) ({turns * 20}m)."
+            )
+            return False, msg
+        act.companion_prepaid_emeralds += needed
+        act.companion_low_warned = False
+        await self._persist_active_companions()
+        msg = (
+            f"{act.display_name}: đã nạp trước {turns} lượt ({needed}E, tổng số dư {act.companion_prepaid_emeralds}E)."
+            if is_vi else f"{act.display_name}: prepaid {turns} turn(s) ({needed}E, balance {act.companion_prepaid_emeralds}E)."
+        )
+        return True, msg
+
+    async def _dismiss_companion(self, act: ActiveRoamingNpc, *, refund: bool = True) -> None:
+        if refund and act.companion_prepaid_emeralds > 0 and act.owner_player:
+            await self._refund_emeralds_with_blocks(act.owner_player, act.companion_prepaid_emeralds)
+            act.companion_prepaid_emeralds = 0
+        await self._despawn_roaming(act)
+        self.active_roaming.pop(act.npc_id, None)
+        await self._persist_active_companions()
+
+    async def _pause_companion_for_player(self, player: str) -> None:
+        p_key = player.lower()
+        act = next(
+            (a for a in list(self.active_roaming.values()) if a.is_companion and a.owner_player.lower() == p_key),
+            None,
+        )
+        if not act:
+            return
+        now = time.time()
+        rem = max(1.0, act.companion_expires_at - now) if act.companion_expires_at > 0 else 1200.0
+        self.paused_companions[p_key] = {
+            "npc_id": act.npc_id,
+            "owner": act.owner_player,
+            "remaining_sec": rem,
+            "tier": act.companion_tier,
+            "gear_tier": act.companion_gear_tier,
+            "unit_cost": act.companion_unit_cost,
+            "prepaid_emeralds": act.companion_prepaid_emeralds,
+            "stance": act.stance,
+        }
+        await self._despawn_roaming(act)
+        self.active_roaming.pop(act.npc_id, None)
+        await self._persist_active_companions()
+
+    async def _resume_companion_for_player(self, player: str) -> None:
+        p_key = player.lower()
+        meta = self.paused_companions.pop(p_key, None)
+        if not meta:
+            return
+        cid = str(meta.get("npc_id", "sera"))
+        cfg = self.roaming_cfgs.get(cid)
+        if not cfg:
+            return
+        p = sanitize_player(player)
+        pos = await self.get_player_pos(p)
+        if not pos:
+            self.paused_companions[p_key] = meta
+            return
+        px, py, pz, dim = pos
+        tier = str(meta.get("tier", "veteran"))
+        gear_tier = max(1, min(5, int(meta.get("gear_tier", 2))))
+        mode = str(meta.get("stance", "follow"))
+        gear = type("G", (), {"gear_tier": gear_tier})()
+        act = await self._spawn_adaptive_fake_player(
+            player=p,
+            cfg=cfg,
+            dim=dim,
+            anchor=(px, py, pz),
+            min_d=3,
+            max_d=8,
+            gear=gear,
+            forced_stance=mode,
+        )
+        if not act:
+            self.paused_companions[p_key] = meta
+            return
+        act.is_companion = True
+        act.owner_player = p
+        act.companion_tier = tier
+        act.companion_gear_tier = gear_tier
+        act.companion_unit_cost = int(meta.get("unit_cost", 16))
+        act.companion_prepaid_emeralds = int(meta.get("prepaid_emeralds", 0))
+        act.companion_expires_at = time.time() + float(meta.get("remaining_sec", 1200.0))
+        act.companion_low_warned = False
+        await self.rcon.command(f"humanai companion {act.mc_name} {p} {mode}")
+        try:
+            await self.rcon.command(f"humanai companionv2 config {act.mc_name} {p} {cid} {tier} {gear_tier} {mode}")
+        except Exception:  # noqa: BLE001
+            pass
+        await self._persist_active_companions()
+
+    async def _tick_companion_v2_expiry(self, active: ActiveRoamingNpc, now: float) -> bool:
+        """Handles low-balance reminder, prepaid renewal + gear upgrade, and clean expiry (NEVER auto-takes inventory)."""
+        if not active.is_companion or active.companion_expires_at <= 0:
+            return False
+        is_vi = self.settings.message_lang == "vi"
+        rem = active.companion_expires_at - now
+        if rem > 0:
+            if (
+                rem <= 180.0
+                and active.companion_prepaid_emeralds < active.companion_unit_cost
+                and not active.companion_low_warned
+                and active.owner_player
+            ):
+                active.companion_low_warned = True
+                warn = (
+                    f"{active.display_name}: sắp hết hợp đồng (~{max(1, int(rem // 60))} phút) — trả trước nếu muốn gia hạn."
+                    if is_vi else f"{active.display_name}: contract ending soon (~{max(1, int(rem // 60))}m) — prepay to renew."
+                )
+                await self.rcon.system_notice(active.owner_player, warn, "yellow")
+            return False
+
+        if active.companion_prepaid_emeralds >= active.companion_unit_cost:
+            active.companion_prepaid_emeralds -= active.companion_unit_cost
+            active.companion_expires_at = now + 1200.0
+            active.companion_low_warned = False
+            if active.owner_player:
+                g = await inspect_player_gear(self.rcon, sanitize_player(active.owner_player))
+                eff_new = max(1, min(5, int(g.gear_tier) + (-1 if active.companion_tier == "recruit" else 0)))
+                if eff_new > active.companion_gear_tier:
+                    active.companion_gear_tier = eff_new
+                    try:
+                        await self.rcon.command(
+                            f"humanai companionv2 gear {active.mc_name} {active.companion_tier} {eff_new}"
+                        )
+                    except Exception:  # noqa: BLE001
+                        pass
+                msg = (
+                    f"{active.display_name}: đã gia hạn thêm 20 phút từ số dư (còn {active.companion_prepaid_emeralds}E)."
+                    if is_vi else f"{active.display_name}: renewed for 20m from prepaid balance ({active.companion_prepaid_emeralds}E left)."
+                )
+                await self.rcon.system_notice(active.owner_player, msg, "aqua")
+            await self._persist_active_companions()
+            return False
+
+        await self._dismiss_companion(active, refund=True)
+        return True
+
+    async def _hire_companion(self, player: str, companion_id: str, *, tier: str = "veteran") -> tuple[bool, str]:
+        async with self._companion_lock:
+            return await self._hire_companion_locked(player, companion_id, tier=tier)
+
+    async def _hire_companion_locked(self, player: str, companion_id: str, *, tier: str = "veteran") -> tuple[bool, str]:
         cid = companion_id if companion_id in {"sera", "finn", "elara", "garrick"} else "sera"
         cfg = self.roaming_cfgs.get(cid)
         if not cfg:
             return False, "No such mercenary is available."
-        # Enforce safe concurrency: max 1 companion per player, max 2 server-wide
+        v2 = bool(self.settings.companion_v2)
+        norm_tier = tier if tier in {"recruit", "veteran", "elite"} else "veteran"
+        max_cap = 4 if v2 else 2
+        # Enforce safe concurrency: max 1 companion per player, max 4 server-wide in v2 (2 in v1)
         active_comps = [a for a in self.active_roaming.values() if a.is_companion]
-        if any(a.owner_player.lower() == player.lower() for a in active_comps):
+        if any(a.owner_player.lower() == player.lower() for a in active_comps) or (v2 and player.lower() in self.paused_companions):
             return False, "you already have an active mercenary companion at your side!"
-        if len(active_comps) >= 2:
+        total_comps = len(active_comps) + (len(self.paused_companions) if v2 else 0)
+        if total_comps >= max_cap:
             return False, "all Mercenary Guild companions are currently out on expeditions!"
-        if cid in self.active_roaming:
+        if cid in self.active_roaming or (v2 and any(m.get("npc_id") == cid for m in self.paused_companions.values())):
             return False, f"{cfg['display_name']} is already accompanying another adventurer."
 
         p = sanitize_player(player)
         ranger_rep = await self.memory.get_reputation(player, "wild_rangers")
-        cost = 8 if ranger_rep >= 15 else 12
+        cost = self._companion_v2_unit_cost(norm_tier, ranger_rep) if v2 else (8 if ranger_rep >= 15 else 12)
         pos = await self.get_player_pos(p)
         if not pos:
             return False, "could not locate you."
@@ -7666,8 +7890,22 @@ class WorldDirector:
         act.is_companion = True
         act.owner_player = p
         act.companion_expires_at = time.time() + 1200.0  # 20 minutes
+        if v2:
+            eff_gear = max(1, min(5, int(gear.gear_tier) + (-1 if norm_tier == "recruit" else 0)))
+            act.companion_tier = norm_tier
+            act.companion_gear_tier = eff_gear
+            act.companion_unit_cost = cost
+            act.companion_prepaid_emeralds = 0
+            act.companion_low_warned = False
         await self._persist_active_companions()
         await self.rcon.command(f"humanai companion {act.mc_name} {p} follow")
+        if v2:
+            try:
+                await self.rcon.command(
+                    f"humanai companionv2 config {act.mc_name} {p} {cid} {norm_tier} {act.companion_gear_tier} follow"
+                )
+            except Exception:  # noqa: BLE001
+                pass
         await self.memory.adjust_reputation(player, 3, faction="wild_rangers")
         await self.memory.add_memory(
             cid, player, f"{player} hired {cfg['display_name']} from Captain Thorne for {cost} Emeralds.",
@@ -8465,23 +8703,27 @@ class WorldDirector:
                             if d <= trig_dist and (now - active.spawned_at) >= patience_sec:
                                 await self._escalate_roaming_to_combat(active, p)
 
-                    if active.is_companion and active.companion_expires_at > 0 and now >= active.companion_expires_at:
-                        await self.rcon.npc_say(
-                            active.owner_player or "@a",
-                            cfg["display_name"],
-                            cfg["title"],
-                            cfg["chat_color"],
-                            f"Our contract hour is up, {active.owner_player}! Fine fighting beside you — hire me again at Captain Thorne's anytime!",
-                            cfg["icon"],
-                            to_player=active.owner_player or None,
-                            origin=active.mc_name,
-                            radius=28,
-                            bubble_host=active.mc_name,
-                        )
-                        await self._despawn_roaming(active)
-                        self.active_roaming.pop(npc_id, None)
-                        await self._persist_active_companions()
-                        continue
+                    if active.is_companion and active.companion_expires_at > 0:
+                        if self.settings.companion_v2:
+                            if await self._tick_companion_v2_expiry(active, now):
+                                continue
+                        elif now >= active.companion_expires_at:
+                            await self.rcon.npc_say(
+                                active.owner_player or "@a",
+                                cfg["display_name"],
+                                cfg["title"],
+                                cfg["chat_color"],
+                                f"Our contract hour is up, {active.owner_player}! Fine fighting beside you — hire me again at Captain Thorne's anytime!",
+                                cfg["icon"],
+                                to_player=active.owner_player or None,
+                                origin=active.mc_name,
+                                radius=28,
+                                bubble_host=active.mc_name,
+                            )
+                            await self._despawn_roaming(active)
+                            self.active_roaming.pop(npc_id, None)
+                            await self._persist_active_companions()
+                            continue
 
                     if active.stance == "hostile" and nearest_player and nearest_dist <= 64.0:
                         active.last_interaction = now

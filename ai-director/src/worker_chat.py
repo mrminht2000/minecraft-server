@@ -145,3 +145,23 @@ class WorkerProactiveLimiter:
         if not pool:
             return ""
         return str(pool[0]).format(units=max(0, int(units)))
+
+
+def parse_companion_tier(message: str) -> str:
+    plain = _clean(message)
+    if any(k in plain for k in ("tan binh", "recruit")):
+        return "recruit"
+    if any(k in plain for k in ("tinh nhue", "elite")):
+        return "elite"
+    return "veteran"
+
+
+def parse_companion_renewal_turns(message: str) -> int | None:
+    plain = _clean(message)
+    m_hr = re.search(r"(?:gia han|extend|renew)\s+(\d+)\s*(?:tieng|gio|hours?|hrs?|h)\b", plain)
+    if m_hr:
+        return max(1, int(m_hr.group(1)) * 3)
+    m_turn = re.search(r"(?:gia han|extend|renew)\s+(\d+)\s*(?:luot|turns?)?\b", plain)
+    if m_turn:
+        return max(1, int(m_turn.group(1)))
+    return None
