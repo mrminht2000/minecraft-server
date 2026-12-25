@@ -565,6 +565,7 @@ public final class WorkerContractManager {
         if (c == null) return "ERR not_found";
         c.paused = false;
         c.pauseReason = "";
+        c.unpaidSinceMs = 0L;
         c.dirty = true;
         this.dirty = true;
         return "RESUMED id=" + id;
@@ -740,7 +741,9 @@ public final class WorkerContractManager {
         c.creditBalance = pay.creditBalance;
         c.wagesPaid = pay.wagesPaid;
         c.unpaidSinceMs = 0L;
-        c.lowBalanceWarned = false;
+        if (!H0WorkerPolicy.shouldWarnLowBalance(c.creditBalance + snap.totalEmeralds(), estUnitsPerMin, false)) {
+            c.lowBalanceWarned = false;
+        }
         c.dirty = true;
         this.dirty = true;
         SaveGuard.markBlock(lvl, c.payChestPos);

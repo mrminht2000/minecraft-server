@@ -220,6 +220,7 @@ public final class TomasFarmManager {
         forceFieldChunks(lvl, c);
         c.paused = false;
         c.pauseReason = "";
+        c.unpaidSinceMs = 0L;
         c.hasWork = true;
         c.dirty = true;
         manager.getWorkerManager().markDirty();
@@ -241,11 +242,15 @@ public final class TomasFarmManager {
         int eta = H2TomasPolicy.estimateNextWakeMinutes(st == null ? 5L * 60_000L : st.lastCycleDurationMs);
         return String.format(
                 Locale.ROOT,
-                "TOMAS id=%s fields=%d forced=%d planted=%d mature=%d harvested=%d fed=%d wages=%d escrow=%d feeding=%s cap=%d bonemeal=%s paused=%s reason=%s etaMin=%d",
+                "TOMAS id=%s fields=%d forced=%d planted=%d mature=%d harvested=%d fed=%d wages=%d escrow=%d feeding=%s cap=%d bonemeal=%s paused=%s reason=%s scan=%s turn=%s unpaid=%d etaMin=%d",
                 c.id, c.farmFields.size(), c.forcedChunkKeys.size(), planted, mature,
                 c.cropsHarvestedTotal, c.animalsFedTotal, c.wagesPaid, c.escrow.auditTotalCount(),
                 c.feedingAllowed, c.penSpeciesCap, c.useBoneMeal, c.paused,
-                c.pauseReason.isEmpty() ? "none" : c.pauseReason, eta
+                c.pauseReason.isEmpty() ? "none" : c.pauseReason,
+                st != null && st.scanActive,
+                manager.getWorkerManager().isActiveTurnForOwner("tomas", c.ownerName),
+                c.unpaidSinceMs,
+                eta
         );
     }
 
@@ -296,17 +301,33 @@ public final class TomasFarmManager {
                 }
                 continue;
             }
+            if (c.unpaidSinceMs != 0L && c.creditBalance <= 0 && !c.forcedChunkKeys.isEmpty()) {
+                wm.releaseContractForcedChunksSafely(server, c);
+            }
             if (!wm.isActiveTurnForOwner("tomas", c.ownerName)) {
                 continue;
             }
             ServerLevel lvl = WorkerContractManager.resolveLevelPublic(server, c.dimId);
             if (lvl == null) continue;
             TomasState st = states.computeIfAbsent(c.id, k -> new TomasState());
+            if (!c.useBoneMeal || c.supplyChestPos == null) {
+                st.bonemealQueue.clear();
+            }
             ServerPlayer bot = manager.findOnlinePlayer(server, c.workerId);
 
             // Chunk-sliced field scan runs even while logged out to trigger WORKER_WAKE!
             if (st.scanActive) {
                 tickScanSlice(lvl, c, st);
+                continue;
+            }
+            // When bot is offline and below the wake threshold, ALWAYS keep rescanning every 60s
+            // even if a few mature crops (< 30% / < 64) are already queued.
+            if (bot == null && !H2TomasPolicy.shouldWakeForHarvest(st.matureCount, st.plantedCount)) {
+                st.wakeCheckTicks++;
+                if (st.wakeCheckTicks >= 1200 || st.lastCycleStartMs == 0L) {
+                    st.wakeCheckTicks = 0;
+                    beginFieldScan(c, st);
+                }
                 continue;
             }
             if (st.matureQueue.isEmpty() && st.replantQueue.isEmpty() && st.hoeQueue.isEmpty() && st.bonemealQueue.isEmpty()) {
@@ -488,7 +509,7 @@ public final class TomasFarmManager {
                 st.matureQueue.add(pos.immutable());
             } else {
                 st.growingCount++;
-                if (c.useBoneMeal) st.bonemealQueue.add(pos.immutable());
+                if (c.useBoneMeal && c.supplyChestPos != null) st.bonemealQueue.add(pos.immutable());
             }
             return;
         }
@@ -505,7 +526,7 @@ public final class TomasFarmManager {
                 st.matureQueue.add(pos.immutable());
             } else {
                 st.growingCount++;
-                if (c.useBoneMeal) st.bonemealQueue.add(pos.immutable());
+                if (c.useBoneMeal && c.supplyChestPos != null) st.bonemealQueue.add(pos.immutable());
             }
             return;
         }
@@ -527,7 +548,7 @@ public final class TomasFarmManager {
                 st.matureQueue.add(pos.immutable());
             } else {
                 st.growingCount++;
-                if (c.useBoneMeal) st.bonemealQueue.add(pos.immutable());
+                if (c.useBoneMeal && c.supplyChestPos != null) st.bonemealQueue.add(pos.immutable());
             }
             return;
         }
@@ -548,7 +569,7 @@ public final class TomasFarmManager {
                 st.matureQueue.add(pos.immutable());
             } else {
                 st.growingCount++;
-                if (c.useBoneMeal) st.bonemealQueue.add(pos.immutable());
+                if (c.useBoneMeal && c.supplyChestPos != null) st.bonemealQueue.add(pos.immutable());
             }
             return;
         }
@@ -611,9 +632,20 @@ public final class TomasFarmManager {
             replantState = Blocks.AIR.defaultBlockState();
         } else if (isTallCuttable(b) && isTallCuttable(lvl.getBlockState(pos.below()).getBlock())) {
             drops.addAll(Block.getDrops(bs, lvl, pos, null, bot, new ItemStack(Items.IRON_HOE)));
-            replantState = (b == Blocks.KELP || b == Blocks.KELP_PLANT)
-                    ? Blocks.WATER.defaultBlockState()
-                    : Blocks.AIR.defaultBlockState();
+            if (b == Blocks.KELP || b == Blocks.KELP_PLANT) {
+                boolean enclosed = true;
+                for (Direction d : Direction.Plane.HORIZONTAL) {
+                    if (lvl.getBlockState(pos.relative(d)).isAir()) {
+                        enclosed = false;
+                        break;
+                    }
+                }
+                replantState = (enclosed || lvl.getBlockState(pos.above()).getFluidState().isSource())
+                        ? Blocks.WATER.defaultBlockState()
+                        : Blocks.AIR.defaultBlockState();
+            } else {
+                replantState = Blocks.AIR.defaultBlockState();
+            }
         } else if (b == Blocks.SWEET_BERRY_BUSH && bs.getValue(SweetBerryBushBlock.AGE) >= 3) {
             int qty = 2 + lvl.getRandom().nextInt(2);
             drops.add(new ItemStack(Items.SWEET_BERRIES, qty));
@@ -630,7 +662,7 @@ public final class TomasFarmManager {
         if (c.paidUnitsRemaining <= 0) {
             int base = wm.getSyncedPrice("tomas", "crops_per_emerald", 128);
             int perEm = H0WorkerPolicy.effectiveUnitsPerEmerald(base, c.priceMultiplier);
-            if (!wm.deductOneEmeraldUnit(server, c.id, Math.max(1.0, perEm))) {
+            if (!wm.deductOneEmeraldUnit(server, c.id, 1.0)) {
                 c.paused = true;
                 c.pauseReason = "unpaid";
                 wm.releaseContractForcedChunksSafely(server, c);
@@ -770,7 +802,7 @@ public final class TomasFarmManager {
                 if (c.feedUnitsRemaining <= 0) {
                     int base = wm.getSyncedPrice("tomas", "animals_per_emerald", 16);
                     int perEm = H0WorkerPolicy.effectiveUnitsPerEmerald(base, c.priceMultiplier);
-                    if (!wm.deductOneEmeraldUnit(server, c.id, Math.max(1.0, perEm))) {
+                    if (!wm.deductOneEmeraldUnit(server, c.id, 1.0)) {
                         return;
                     }
                     c.feedUnitsRemaining = Math.max(1, perEm);
