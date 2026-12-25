@@ -1481,7 +1481,7 @@ class MemoryStore:
                 quest_type,
                 target,
                 max(1, int(required_count)),
-                max(2, int(reward_emeralds)),
+                max(0, int(reward_emeralds)),
                 summary[:220],
                 time.time(),
             ),

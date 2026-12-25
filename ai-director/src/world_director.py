@@ -297,6 +297,7 @@ class WorldDirector:
         self._builder_lock = asyncio.Lock()
         self._companion_lock = asyncio.Lock()
         self._trial_lock = asyncio.Lock()
+        self._quest_lock = asyncio.Lock()
         self._reflection_task: asyncio.Task[Any] | None = None
         self._last_db_backup_at: float = 0.0
         self._last_db_prune_at: float = 0.0
@@ -5624,42 +5625,108 @@ class WorldDirector:
         return False, "Hold a cursed item in your main hand for the rite — 8 Emeralds refunded."
 
     async def _offer_dynamic_quest(self, player: str, npc_id: str, npc_name: str) -> tuple[bool, str]:
+        async with self._quest_lock:
+            return await self._offer_dynamic_quest_locked(player, npc_id, npc_name)
+
+    async def _offer_dynamic_quest_locked(self, player: str, npc_id: str, npc_name: str) -> tuple[bool, str]:
         existing = await self.memory.get_active_quests(player, npc_id=npc_id)
         if existing:
             return False, f"Active task: {existing[0]['summary']}"
-        quest_pools: dict[str, list[tuple[str, str, int, int, str]]] = {
-            "cedric": [
-                ("deliver_item", "minecraft:cobblestone", 32, 6, "Deliver 32 Cobblestone to Master Cedric"),
-                ("deliver_item", "minecraft:clay_ball", 16, 8, "Deliver 16 Clay Balls to Master Cedric"),
-                ("deliver_item", "minecraft:raw_copper", 16, 9, "Deliver 16 Raw Copper to Master Cedric"),
-            ],
-            "freya": [
-                ("deliver_item", "minecraft:wheat", 16, 6, "Deliver 16 Wheat to Freya the Harvestkeeper"),
-                ("deliver_item", "minecraft:pumpkin", 8, 7, "Deliver 8 Pumpkins to Freya the Harvestkeeper"),
-                ("deliver_item", "minecraft:apple", 6, 8, "Deliver 6 Apples to Freya the Harvestkeeper"),
-            ],
-            "lyra": [
-                ("deliver_item", "minecraft:redstone", 16, 7, "Deliver 16 Redstone Dust to Lyra Starweaver"),
-                ("deliver_item", "minecraft:amethyst_shard", 12, 9, "Deliver 12 Amethyst Shards to Lyra Starweaver"),
-            ],
-            "orin": [
-                ("slay_bandit", "any", 1, 10, "Slay any roaming brigand threatening Valoria"),
-            ],
-        }
-        pool = quest_pools.get(npc_id)
+        rep = await self.memory.get_reputation(player, "valoria_guild")
+        is_redemption = is_guild_traitor(rep)
+        if is_redemption:
+            done_today = await self.memory.get_daily_count(f"quest_daily:{npc_id}:{player.lower()}")
+            if done_today >= 3:
+                return False, "You have already completed 3 quests for me today — come back tomorrow!"
+            redemption_pools: dict[str, list[tuple[str, str, int, int, str]]] = {
+                "barnaby": [
+                    ("deliver_item", "minecraft:white_wool", 12, 0, "Redemption: Deliver 12 White Wool to Barnaby the Peddler"),
+                    ("deliver_item", "minecraft:leather", 12, 0, "Redemption: Deliver 12 Leather to Barnaby the Peddler"),
+                ],
+                "orin": [
+                    ("deliver_item", "minecraft:iron_ingot", 8, 0, "Redemption: Deliver 8 Iron Ingots to Orin Ironforge"),
+                    ("slay_bandit", "any", 1, 0, "Redemption: Slay 1 roaming brigand for Orin Ironforge"),
+                ],
+                "lyra": [
+                    ("deliver_item", "minecraft:redstone", 16, 0, "Redemption: Deliver 16 Redstone Dust to Lyra Starweaver"),
+                    ("deliver_item", "minecraft:amethyst_shard", 12, 0, "Redemption: Deliver 12 Amethyst Shards to Lyra Starweaver"),
+                ],
+                "aldric": [
+                    ("deliver_item", "minecraft:paper", 24, 0, "Redemption: Deliver 24 Paper to Aldric the Chronicler"),
+                    ("deliver_item", "minecraft:ink_sac", 8, 0, "Redemption: Deliver 8 Ink Sacs to Aldric the Chronicler"),
+                ],
+                "vesper": [
+                    ("deliver_item", "minecraft:quartz", 16, 0, "Redemption: Deliver 16 Nether Quartz to Vesper"),
+                    ("deliver_item", "minecraft:netherrack", 64, 0, "Redemption: Deliver 64 Netherrack to Vesper"),
+                    ("deliver_item", "minecraft:magma_cream", 6, 0, "Redemption: Deliver 6 Magma Cream to Vesper"),
+                ],
+                "cedric": [
+                    ("deliver_item", "minecraft:cobblestone", 32, 0, "Redemption: Deliver 32 Cobblestone to Master Cedric"),
+                    ("deliver_item", "minecraft:clay_ball", 16, 0, "Redemption: Deliver 16 Clay Balls to Master Cedric"),
+                ],
+                "eldrin": [
+                    ("deliver_item", "minecraft:lapis_lazuli", 16, 0, "Redemption: Deliver 16 Lapis Lazuli to Eldrin"),
+                    ("deliver_item", "minecraft:amethyst_shard", 10, 0, "Redemption: Deliver 10 Amethyst Shards to Eldrin"),
+                ],
+                "thorne": [
+                    ("deliver_item", "minecraft:arrow", 24, 0, "Redemption: Deliver 24 Arrows to Captain Thorne"),
+                    ("slay_bandit", "any", 1, 0, "Redemption: Slay 1 roaming brigand for Captain Thorne"),
+                ],
+                "freya": [
+                    ("deliver_item", "minecraft:wheat", 16, 0, "Redemption: Deliver 16 Wheat to Freya"),
+                    ("deliver_item", "minecraft:apple", 6, 0, "Redemption: Deliver 6 Apples to Freya"),
+                ],
+                "xylar": [
+                    ("deliver_item", "minecraft:end_stone", 32, 0, "Redemption: Deliver 32 End Stone to Xylar"),
+                    ("deliver_item", "minecraft:chorus_fruit", 12, 0, "Redemption: Deliver 12 Chorus Fruit to Xylar"),
+                ],
+                "valen": [
+                    ("deliver_item", "minecraft:iron_ingot", 10, 0, "Redemption: Deliver 10 Iron Ingots to Archon Valen"),
+                    ("slay_bandit", "any", 1, 0, "Redemption: Slay 1 roaming brigand for Archon Valen"),
+                ],
+            }
+            pool = redemption_pools.get(npc_id)
+        else:
+            quest_pools: dict[str, list[tuple[str, str, int, int, str]]] = {
+                "cedric": [
+                    ("deliver_item", "minecraft:cobblestone", 32, 6, "Deliver 32 Cobblestone to Master Cedric"),
+                    ("deliver_item", "minecraft:clay_ball", 16, 8, "Deliver 16 Clay Balls to Master Cedric"),
+                    ("deliver_item", "minecraft:raw_copper", 16, 9, "Deliver 16 Raw Copper to Master Cedric"),
+                ],
+                "freya": [
+                    ("deliver_item", "minecraft:wheat", 16, 6, "Deliver 16 Wheat to Freya the Harvestkeeper"),
+                    ("deliver_item", "minecraft:pumpkin", 8, 7, "Deliver 8 Pumpkins to Freya the Harvestkeeper"),
+                    ("deliver_item", "minecraft:apple", 6, 8, "Deliver 6 Apples to Freya the Harvestkeeper"),
+                ],
+                "lyra": [
+                    ("deliver_item", "minecraft:redstone", 16, 7, "Deliver 16 Redstone Dust to Lyra Starweaver"),
+                    ("deliver_item", "minecraft:amethyst_shard", 12, 9, "Deliver 12 Amethyst Shards to Lyra Starweaver"),
+                ],
+                "orin": [
+                    ("slay_bandit", "any", 1, 10, "Slay any roaming brigand threatening Valoria"),
+                ],
+            }
+            pool = quest_pools.get(npc_id)
         if not pool:
             return False, "No tasks available right now."
         qtype, target, req_cnt, reward, summary = random.choice(pool)
         qid = await self.memory.create_quest(player, npc_id, npc_name, qtype, target, req_cnt, reward, summary)
         if qid is None:
             return False, "Finish one of your 2 active Guild quests first!"
+        reward_lbl = "0 Emeralds — Guild Rep redemption" if reward == 0 else f"reward {reward} Emeralds"
         await self.memory.add_memory(
-            npc_id, player, f"Assigned quest to {player}: {summary} (reward {reward} Emeralds).",
+            npc_id, player, f"Assigned quest to {player}: {summary} ({reward_lbl}).",
             importance=8, category="promise", tags=["quest", target.split(":")[-1]], pinned=True,
         )
+        if reward == 0:
+            return True, f"New Redemption Quest: {summary} (Reward: 0 Emeralds, Guild Rep)"
         return True, f"New Quest: {summary} (Reward: {reward} Emeralds)"
 
     async def _try_complete_quest(self, player: str, npc_id: str, npc_name: str) -> tuple[bool, str]:
+        async with self._quest_lock:
+            return await self._try_complete_quest_locked(player, npc_id, npc_name)
+
+    async def _try_complete_quest_locked(self, player: str, npc_id: str, npc_name: str) -> tuple[bool, str]:
         quests = await self.memory.get_active_quests(player, npc_id=npc_id)
         if not quests:
             return False, "No active quest from me right now."
@@ -5678,17 +5745,21 @@ class WorldDirector:
             if int(q["progress"]) < int(q["required_count"]):
                 return False, "Vanquish a roaming brigand first, then return to claim your reward!"
 
+        is_redemption = int(q["reward_emeralds"]) == 0
         rel_q = await self.memory.get_relationship(npc_id, player)
-        bond_bonus = 2 if int(rel_q.get("trust_score", 0)) >= 50 else 0
-        reward = int(q["reward_emeralds"]) + bond_bonus
+        bond_bonus = 0 if is_redemption else (2 if int(rel_q.get("trust_score", 0)) >= 50 else 0)
+        reward = 0 if is_redemption else (int(q["reward_emeralds"]) + bond_bonus)
         await self.memory.complete_quest(int(q["id"]))
         await self.memory.set_cooldown(q_daily_key, 0)
-        await self.rcon.command(f"give {p} minecraft:emerald {reward}")
+        if reward > 0:
+            await self.rcon.command(f"give {p} minecraft:emerald {reward}")
         await self.rcon.command(
             f"execute at {p} run playsound minecraft:entity.player.levelup master {p} ~ ~ ~ 0.8 1.2"
         )
         eff_trust_q, eff_rep_q, fac_q = scale_trust_and_rep(npc_id, 4, 2)
         rep_before_q = await self.memory.get_reputation(player, "valoria_guild")
+        if is_redemption or is_guild_traitor(rep_before_q):
+            fac_q = "valoria_guild"
         await self.memory.touch_relationship(npc_id, player, trust_delta=eff_trust_q)
         new_rep_q = await self.memory.adjust_reputation(player, eff_rep_q, faction=fac_q)
         if fac_q == "valoria_guild" and is_guild_traitor(rep_before_q) and not is_guild_traitor(new_rep_q):
@@ -5697,6 +5768,8 @@ class WorldDirector:
             npc_id, player, f"{player} faithfully completed quest: {q['summary']}.",
             importance=8, category="social", tags=["quest", "completed"], pinned=True,
         )
+        if is_redemption:
+            return True, f"Redemption Quest Complete! +{eff_rep_q} Guild Rep (0 Emeralds)"
         bonus_txt = f" (incl. +{bond_bonus} Sworn Bond bonus!)" if bond_bonus else ""
         return True, f"Quest Complete! +{reward} Emeralds{bonus_txt} & +{eff_rep_q} Rep"
 
