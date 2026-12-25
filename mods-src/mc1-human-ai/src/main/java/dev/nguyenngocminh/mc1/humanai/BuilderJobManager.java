@@ -1555,7 +1555,7 @@ public final class BuilderJobManager {
         if (job.navPath.isEmpty() || job.navIndex >= job.navPath.size()
                 || (tickCounter - job.lastPathTick) >= 24L
                 || job.lastPathGoal == null || job.lastPathGoal.distSqr(standGoal) > 9.0) {
-            job.navPath = HumanPathfinder.findPath(level, bot.blockPosition(), standGoal, 600, NpcWaterHelper.hasWaterBreathing(bot));
+            job.navPath = HumanPathfinder.findPath(level, bot.blockPosition(), standGoal, 1400, NpcWaterHelper.hasWaterBreathing(bot));
             job.navIndex = 0;
             job.lastPathTick = tickCounter;
             job.lastPathGoal = standGoal;

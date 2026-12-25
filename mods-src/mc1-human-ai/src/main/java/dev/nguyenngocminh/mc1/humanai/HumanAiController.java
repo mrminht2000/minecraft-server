@@ -667,7 +667,7 @@ public final class HumanAiController {
                 || state.lastPathGoal == null
                 || state.lastPathGoal.distSqr(goalBlock) > 6.25;
         if (needRepath) {
-            state.navPath = HumanPathfinder.findPath(level, bot.blockPosition(), goalBlock, 600, NpcWaterHelper.hasWaterBreathing(bot));
+            state.navPath = HumanPathfinder.findPath(level, bot.blockPosition(), goalBlock, 1400, NpcWaterHelper.hasWaterBreathing(bot));
             state.navIndex = 0;
             state.lastPathTick = state.tickAge;
             state.lastPathGoal = goalBlock;
@@ -730,6 +730,9 @@ public final class HumanAiController {
                     if (applied != HpBlinkPolicy.TeleportMove.PILLAR_CLIMB) {
                         state.lastTeleportTick = nowTick;
                         state.lastTeleportMove = applied;
+                        if (!inCombatNow && manager != null) {
+                            manager.recordTeleport(state.key, applied);
+                        }
                         if (inCombatNow) {
                             state.postBlinkAttackLockTicks = HpBlinkPolicy.POST_BLINK_ATTACK_LOCK_TICKS;
                         }
@@ -1103,32 +1106,14 @@ public final class HumanAiController {
             return;
         }
 
-        // --- Priority A: Continue or start eating Golden Apple / Chorus Fruit ---
+        // --- Priority A: Continue active eating Golden Apple / Chorus Fruit ---
         if (state.isEatingGapple || state.isEatingChorus) {
             tickEatConsumable(bot, pack, state, target, dist, serverTick);
             return;
         }
         int maxAllowedGapples = state.style.maxGapples + (state.policy.adaptationLevel >= 3 ? 1 : 0);
-        if (hpRatio < state.policy.gappleHpThreshold && state.gapplesUsed < maxAllowedGapples) {
-            int appleSlot = findHotbarItem(bot, Items.GOLDEN_APPLE);
-            if (appleSlot >= 0) {
-                startEatConsumable(bot, pack, state, appleSlot, false);
-                tickEatConsumable(bot, pack, state, target, dist, serverTick);
-                return;
-            }
-        }
-        if (state.policy.useChorusDodge && hpRatio < 0.52f && dist < 4.2
-                && HpBlinkPolicy.isTeleportReady(serverTick, state.lastTeleportTick, state.lastTeleportMove, true,
-                        HpBlinkPolicy.getConfiguredPvpCooldownPercent(), HpBlinkPolicy.getConfiguredNavCooldownSeconds())) {
-            int chorusSlot = findHotbarItem(bot, Items.CHORUS_FRUIT);
-            if (chorusSlot >= 0) {
-                startEatConsumable(bot, pack, state, chorusSlot, true);
-                tickEatConsumable(bot, pack, state, target, dist, serverTick);
-                return;
-            }
-        }
 
-        // --- Priority A2 (HP.2): Bounded Heal-Retreat ONLY (NO cheese-logout!) ---
+        // --- Priority A2 (HP.2): Bounded Heal-Retreat checked BEFORE starting a fresh Golden Apple! ---
         if (state.retreatTicks > 0) {
             Vec3 escapeDest = state.coverTargetPos;
             if (escapeDest == null) {
@@ -1169,6 +1154,26 @@ public final class HumanAiController {
             state.coverTargetPos = findCoverPosition(bot, targetPos, 10);
             bot.level().sendParticles(ParticleTypes.LARGE_SMOKE, bot.getX(), bot.getY() + 1.0, bot.getZ(), 14, 0.4, 0.5, 0.4, 0.03);
             return;
+        }
+
+        // --- Priority A (cont.): Start eating Golden Apple / Chorus Fruit outside retreat ---
+        if (hpRatio < state.policy.gappleHpThreshold && state.gapplesUsed < maxAllowedGapples) {
+            int appleSlot = findHotbarItem(bot, Items.GOLDEN_APPLE);
+            if (appleSlot >= 0) {
+                startEatConsumable(bot, pack, state, appleSlot, false);
+                tickEatConsumable(bot, pack, state, target, dist, serverTick);
+                return;
+            }
+        }
+        if (state.policy.useChorusDodge && hpRatio < 0.52f && dist < 4.2
+                && HpBlinkPolicy.isTeleportReady(serverTick, state.lastTeleportTick, state.lastTeleportMove, true,
+                        HpBlinkPolicy.getConfiguredPvpCooldownPercent(), HpBlinkPolicy.getConfiguredNavCooldownSeconds())) {
+            int chorusSlot = findHotbarItem(bot, Items.CHORUS_FRUIT);
+            if (chorusSlot >= 0) {
+                startEatConsumable(bot, pack, state, chorusSlot, true);
+                tickEatConsumable(bot, pack, state, target, dist, serverTick);
+                return;
+            }
         }
 
         // --- Priority A3 (HP.2): 5-Situation Rotating Counter-Tactic Engine (every 6-10s when no hit in >= 4s) ---

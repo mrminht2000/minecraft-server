@@ -69,7 +69,7 @@ public final class HpSwimPolicy {
      * Extra A* step cost for stepping into a water cell.
      * - Dry ground / bridge: 0.0
      * - Shallow water (feet only, depth == 0): 1.2
-     * - Surface swim (depth >= 1, head in air): 3.4 (so a 15-block bridge detour beats swimming a 10-block river)
+     * - Surface swim (depth >= 1, head in air): 4.5 (so a 44-tile dry bridge detour beats swimming a 10-block river)
      * - Head submerged: 6.0 + depthBelowSurface * 3.5 (strongly avoids diving under deep water)
      * - Water Breathing (Thalassa): 0.0
      */
@@ -87,7 +87,7 @@ public final class HpSwimPolicy {
             return 6.0 + Math.max(1, depth) * 3.5;
         }
         if (depth >= 1) {
-            return 3.4;
+            return 4.5;
         }
         return 1.2;
     }

@@ -247,7 +247,7 @@ public final class HumanPathfinder {
                         Double prevG = bestG.get(nKey);
                         if (prevG == null || ng + 1e-4 < prevG) {
                             bestG.put(nKey, ng);
-                            open.add(new Node(swimUp, cur, ng, ng + heuristic(swimUp, goal) * 1.15, nextSub));
+                            open.add(new Node(swimUp, cur, ng, ng + heuristic(swimUp, goal) * 1.05, nextSub));
                         }
                     }
                 }
@@ -301,7 +301,7 @@ public final class HumanPathfinder {
                 Double prevG = bestG.get(nKey);
                 if (prevG == null || ng + 1e-4 < prevG) {
                     bestG.put(nKey, ng);
-                    double nf = ng + heuristic(next, goal) * 1.15;
+                    double nf = ng + heuristic(next, goal) * 1.05;
                     open.add(new Node(next, cur, ng, nf, nextSub));
                 }
             }
@@ -517,7 +517,7 @@ public final class HumanPathfinder {
         }
 
         // 2. Blink move (ARCANE_BLINK / SHADOW_STEP / EMERGENCY_BLINK)
-        if (allowBlink && (ability == UnstuckAbility.ARCANE_BLINK || ability == UnstuckAbility.SHADOW_STEP || severeStuck)) {
+        if (allowBlink && (!inCombat || ability == UnstuckAbility.ARCANE_BLINK || ability == UnstuckAbility.SHADOW_STEP || severeStuck)) {
             double maxJump = inCombat ? HpBlinkPolicy.COMBAT_BLINK_MAX_RANGE : HpBlinkPolicy.NAV_BLINK_MAX_RANGE;
             double minAvoid = inCombat ? HpBlinkPolicy.COMBAT_LANDING_MIN_DIST : 0.0;
             Vec3 landing = findSafeStandNear(level, preferredDest, from, maxJump, minAvoid, inCombat ? targetToAvoid : null, !inCombat);
@@ -603,6 +603,16 @@ public final class HumanPathfinder {
             bot.setPos(landing.x, landing.y, landing.z);
             bot.setDeltaMovement(nx * 0.18, 0.22, nz * 0.18);
             bot.fallDistance = 0.0f;
+            double vDist = landing.distanceTo(from);
+            long vCdTicks = inCombat
+                    ? HpBlinkPolicy.combatCooldownTicks(HpBlinkPolicy.TeleportMove.VAULT, HpBlinkPolicy.getConfiguredPvpCooldownPercent())
+                    : HpBlinkPolicy.navCooldownTicks(HpBlinkPolicy.getConfiguredNavCooldownSeconds());
+            long vTick = (manager != null) ? manager.getServerTick() : 0L;
+            HumanAiManager.LOGGER.info(String.format(
+                    Locale.ROOT,
+                    "[MC1-HUMAN-AI] TELEPORT %s move=VAULT combat=%s cd_ticks=%d dist=%.1f tick=%d",
+                    bot.getScoreboardName(), inCombat, vCdTicks, vDist, vTick
+            ));
             return HpBlinkPolicy.TeleportMove.VAULT;
         }
 

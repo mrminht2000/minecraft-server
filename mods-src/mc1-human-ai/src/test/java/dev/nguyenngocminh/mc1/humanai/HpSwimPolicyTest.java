@@ -85,7 +85,7 @@ public final class HpSwimPolicyTest {
         double deep1Cost = HpSwimPolicy.computeWaterStepCost(true, true, 1, false);
         double deep4Cost = HpSwimPolicy.computeWaterStepCost(true, true, 4, false);
         assertTrue(shallowCost > 0.0, "shallow water has positive cost");
-        assertTrue(surfaceCost >= 3.2, "surface swim cost >= 3.2");
+        assertClose(4.5, surfaceCost, 1e-6, "surface swim cost = 4.5");
         assertTrue(deep1Cost >= 6.0 + 3.5, "submerged depth 1 cost >= 9.5");
         assertTrue(deep4Cost > deep1Cost, "deeper water costs more");
         assertClose(0.0, HpSwimPolicy.computeWaterStepCost(true, true, 4, true), 1e-6, "water_breathing ignores water cost");
@@ -105,11 +105,13 @@ public final class HpSwimPolicyTest {
         assertEquals(-1, HpSwimPolicy.computeDigTicks(-1.0f, false, false), "bedrock unbreakable = -1");
         assertEquals(-1, HpSwimPolicy.computeDigTicks(50.0f, false, false), "obsidian unbreakable = -1");
 
-        // 7. River detour check: 10-block swim river vs 15-block away dry bridge -> chooses bridge!
+        // 7. River detour check: 10-block swim river vs 15-block away dry bridge (and 44-tile detour) -> chooses bridge!
         double swimPathCost = 10.0 * (1.0 + surfaceCost);
         double bridgeDetourCost = 15.0 + 10.0 + 15.0;
         assertTrue(bridgeDetourCost < swimPathCost,
                 "bridge detour (" + bridgeDetourCost + ") must beat swimming 10-block river (" + swimPathCost + ")");
+        assertTrue(44.0 < swimPathCost,
+                "44-tile dry bridge detour must beat 10-tile surface swim (" + swimPathCost + ")");
 
         System.out.println("PASS: HpSwimPolicyTest (" + passed + " assertions)");
     }

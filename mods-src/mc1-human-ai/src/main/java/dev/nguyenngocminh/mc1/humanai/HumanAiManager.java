@@ -1158,7 +1158,7 @@ public final class HumanAiManager {
                     || ws.lastPathGoal == null
                     || ws.lastPathGoal.distSqr(goalBlock) > 6.25;
             if (needRepath) {
-                ws.navPath = HumanPathfinder.findPath(level, bot.blockPosition(), goalBlock, 600, NpcWaterHelper.hasWaterBreathing(bot));
+                ws.navPath = HumanPathfinder.findPath(level, bot.blockPosition(), goalBlock, 1400, NpcWaterHelper.hasWaterBreathing(bot));
                 ws.navIndex = 0;
                 ws.lastPathTick = serverTick;
                 ws.lastPathGoal = goalBlock;
@@ -2032,6 +2032,10 @@ public final class HumanAiManager {
         allKeys.addAll(active.keySet());
         allKeys.addAll(merchantBindings.keySet());
         allKeys.addAll(builderManager.getActiveBuilderNames());
+        ServerPlayer idleBram = findOnlinePlayer(server, "bram");
+        if (idleBram instanceof EntityPlayerMPFake) {
+            allKeys.add("bram");
+        }
         if (allKeys.isEmpty()) {
             return;
         }
@@ -2689,6 +2693,7 @@ public final class HumanAiManager {
         boolean isDrowning = source.is(DamageTypeTags.IS_DROWNING) || dying.getAirSupply() <= 0;
         HumanAiState maybeComp = active.get(key);
         if (isDrowning && (merchantBindings.containsKey(key) || builderManager.isManagedBuilder(key)
+                || ("bram".equals(key) && dying instanceof EntityPlayerMPFake)
                 || (maybeComp != null && maybeComp.isCompanion))) {
             Vec3 dry = NpcWaterHelper.findEmergencyAirSpot(dying.level(), dying.blockPosition(), 16);
             if (dry == null && maybeComp != null) {
