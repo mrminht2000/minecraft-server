@@ -719,7 +719,7 @@ public final class WorkerContractManager {
         if (server != null && dirty) {
             saveContracts(server);
         }
-        viewDistanceApplied.clear();
+        VIEW_DISTANCE_APPLIED.clear();
     }
 
     private Path getLedgerPath(MinecraftServer server) {
