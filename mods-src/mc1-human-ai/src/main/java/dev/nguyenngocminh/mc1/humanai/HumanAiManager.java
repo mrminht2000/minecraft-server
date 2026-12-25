@@ -131,23 +131,14 @@ public final class HumanAiManager {
     private static final class MerchantWalkState {
         UUID targetUuid;
         int remainingTicks;
-        List<BlockPos> navPath = List.of();
-        int navIndex;
-        long lastPathTick = -100L;
-        BlockPos lastPathGoal;
-        Vec3 lastPos;
-        int stuckTicks;
-        Vec3 stuckAnchorPos;
-        int anchorStuckTicks;
-        int unstuckCooldownTicks;
-        int jumpCooldownTicks;
-        final NpcWaterHelper.WaterTracker waterTracker = new NpcWaterHelper.WaterTracker();
+        final NpcNavigator.NavSession nav = new NpcNavigator.NavSession();
 
         MerchantWalkState(UUID targetUuid, int remainingTicks, Vec3 startPos) {
             this.targetUuid = targetUuid;
             this.remainingTicks = remainingTicks;
-            this.lastPos = startPos;
-            this.stuckAnchorPos = startPos;
+            this.nav.lastPos = startPos;
+            this.nav.stuckAnchorPos = startPos;
+            this.nav.rescueAnchor = startPos;
         }
     }
 
@@ -255,6 +246,11 @@ public final class HumanAiManager {
     private final List<PendingPlacement> pendingPlacements = new CopyOnWriteArrayList<>();
     private final NpcCampManager campManager = new NpcCampManager();
     private final BuilderJobManager builderManager = new BuilderJobManager();
+    private final NpcNavigator navigator = new NpcNavigator();
+
+    public NpcNavigator getNavigator() {
+        return navigator;
+    }
 
     public HumanAiManager() {
         builderManager.setManager(this);
@@ -433,11 +429,19 @@ public final class HumanAiManager {
         builderManager.onAfterWorldSave(server, flush, force);
     }
 
+    public void onServerStarted(MinecraftServer server) {
+        int cleaned = NpcNavigator.cleanupTempMounts(server, true);
+        if (cleaned > 0) {
+            LOGGER.info("[MC1-HUMAN-AI] Cleaned up {} orphaned mc1_mount entities on startup.", cleaned);
+        }
+    }
+
     public void onServerStopping(MinecraftServer server) {
         campManager.teardownAll();
         revertAllTempBlocks();
+        NpcNavigator.cleanupTempMounts(server, false);
         builderManager.onServerStopping(server);
-        LOGGER.info("[MC1-HUMAN-AI] SERVER_STOPPING cleanup complete (camps, temp blocks, builder scaffolding & state).");
+        LOGGER.info("[MC1-HUMAN-AI] SERVER_STOPPING cleanup complete (camps, temp blocks, temp mounts, builder scaffolding & state).");
     }
 
     private void revertAllTempBlocks() {
@@ -1086,7 +1090,7 @@ public final class HumanAiManager {
         return false;
     }
 
-    private static void facePoint(ServerPlayer bot, double x, double y, double z) {
+    static void facePoint(ServerPlayer bot, double x, double y, double z) {
         double dx = x - bot.getX();
         double dy = y - bot.getEyeY();
         double dz = z - bot.getZ();
@@ -1106,11 +1110,10 @@ public final class HumanAiManager {
             MerchantWalkState ws = merchantWalks.get(key);
             if (ws == null) continue;
             ws.remainingTicks--;
-            if (ws.unstuckCooldownTicks > 0) ws.unstuckCooldownTicks--;
-            if (ws.jumpCooldownTicks > 0) ws.jumpCooldownTicks--;
 
             ServerPlayer bot = findOnlinePlayer(server, key);
             if (bot == null || bot.isRemoved() || !bot.isAlive() || !(bot instanceof ServerPlayerInterface spi)) {
+                navigator.dismountAndRemoveTempMount(bot, ws.nav);
                 merchantWalks.remove(key);
                 continue;
             }
@@ -1130,6 +1133,7 @@ public final class HumanAiManager {
                 pack.setForward(0.0f);
                 pack.setStrafing(0.0f);
                 pack.setSprinting(false);
+                navigator.dismountAndRemoveTempMount(bot, ws.nav);
                 merchantWalks.remove(key);
                 if (target != null) {
                     faceTarget(bot, target);
@@ -1144,115 +1148,23 @@ public final class HumanAiManager {
                 continue;
             }
 
-            // Keep food at 17 so Merchants can briskly sprint over when summoned
             if (bot.getFoodData().getFoodLevel() < 17) {
                 bot.getFoodData().setFoodLevel(17);
             }
 
-            Vec3 curPos = bot.position();
-            boolean verticalMode = bot.isInWater() || bot.onClimbable();
-            if (ws.lastPos != null && HpBlinkPolicy.isStuckStep(
-                    curPos.x - ws.lastPos.x,
-                    curPos.y - ws.lastPos.y,
-                    curPos.z - ws.lastPos.z,
-                    verticalMode)) {
-                ws.stuckTicks++;
-            } else {
-                ws.stuckTicks = 0;
-            }
-            if (ws.stuckAnchorPos == null || !HpBlinkPolicy.isWithinStuckAnchor(
-                    curPos.x - ws.stuckAnchorPos.x,
-                    curPos.y - ws.stuckAnchorPos.y,
-                    curPos.z - ws.stuckAnchorPos.z,
-                    verticalMode)) {
-                ws.stuckAnchorPos = curPos;
-                ws.anchorStuckTicks = 0;
-            } else {
-                ws.anchorStuckTicks++;
-            }
-            ws.lastPos = curPos;
-
-            // Compute / refresh 3D A* path around walls, fences, trees, cliffs & water
-            BlockPos goalBlock = target.blockPosition();
-            boolean needRepath = ws.navPath.isEmpty()
-                    || ws.navIndex >= ws.navPath.size()
-                    || (serverTick - ws.lastPathTick) >= 12L
-                    || ws.lastPathGoal == null
-                    || ws.lastPathGoal.distSqr(goalBlock) > 6.25;
-            if (needRepath) {
-                ws.navPath = HumanPathfinder.findPath(level, bot.blockPosition(), goalBlock, 1400, NpcWaterHelper.hasWaterBreathing(bot));
-                ws.navIndex = 0;
-                ws.lastPathTick = serverTick;
-                ws.lastPathGoal = goalBlock;
-            }
-
-            // Advance reached waypoints
-            while (ws.navIndex < ws.navPath.size()) {
-                BlockPos wp = ws.navPath.get(ws.navIndex);
-                double hDist = Math.hypot((wp.getX() + 0.5) - bot.getX(), (wp.getZ() + 0.5) - bot.getZ());
-                if (hDist < 0.72 && Math.abs(wp.getY() - bot.getY()) <= 1.25) {
-                    ws.navIndex++;
-                } else {
-                    break;
+            boolean arrived = navigator.stepToward(
+                    bot, ws.nav, target.position(), 2.6, dist > 4.5, false, "", this, serverTick
+            );
+            String vTag = merchantBindings.get(key);
+            if (vTag != null) {
+                Villager backing = findBackingVillager(level, vTag, bot);
+                if (backing != null) {
+                    backing.setPos(bot.getX(), bot.getY() - 2.2, bot.getZ());
                 }
             }
-
-            // Capability-based Unstuck (HP.4: fast out-of-combat blink using shared npcNavStates cooldown!)
-            boolean mCdReady = isNavBlinkReady(key);
-            int effStuck = Math.max(ws.stuckTicks, ws.anchorStuckTicks);
-            if (HpBlinkPolicy.canNavBlink(false, effStuck, mCdReady)) {
-                HumanPathfinder.UnstuckAbility ability = HumanPathfinder.resolveAbility(bot.getScoreboardName(), null);
-                HumanPathfinder.UnstuckPlan plan = HumanPathfinder.planUnstuck(
-                        bot, target.position(), ability, false, null, ws.navPath, mCdReady, effStuck >= 40
-                );
-                HpBlinkPolicy.TeleportMove applied = HumanPathfinder.applyUnstuckPlan(bot, target.position(), plan, this, false);
-                if (applied != HpBlinkPolicy.TeleportMove.NONE) {
-                    if (applied != HpBlinkPolicy.TeleportMove.PILLAR_CLIMB) {
-                        recordTeleport(key, applied);
-                    }
-                    ws.stuckTicks = 0;
-                    ws.anchorStuckTicks = 0;
-                    ws.stuckAnchorPos = null;
-                    ws.unstuckCooldownTicks = (applied == HpBlinkPolicy.TeleportMove.PILLAR_CLIMB)
-                            ? 26
-                            : (int) HpBlinkPolicy.navCooldownTicks(HpBlinkPolicy.getConfiguredNavCooldownSeconds());
-                    ws.navPath = List.of();
-                    ws.navIndex = 0;
-                    ws.lastPathTick = -100L;
-                    String vTag = merchantBindings.get(key);
-                    if (vTag != null) {
-                        Villager backing = findBackingVillager(level, vTag, bot);
-                        if (backing != null) {
-                            backing.setPos(bot.getX(), bot.getY() - 2.2, bot.getZ());
-                        }
-                    }
-                    continue;
-                }
-            }
-
-            Vec3 steerTarget = (ws.navIndex < ws.navPath.size())
-                    ? new Vec3(ws.navPath.get(ws.navIndex).getX() + 0.5, ws.navPath.get(ws.navIndex).getY() + 1.1, ws.navPath.get(ws.navIndex).getZ() + 0.5)
-                    : target.getEyePosition();
-
-            facePoint(bot, steerTarget.x, steerTarget.y, steerTarget.z);
-            if ((serverTick % 4L) == 0L) {
-                HumanPathfinder.tryOpenDoorOrGate(level, bot, bot.getYRot());
-            }
-
-            pack.setSneaking(false);
-            pack.setForward(1.0f);
-            pack.setStrafing(0.0f);
-            pack.setSprinting(dist > 4.5);
-
-            boolean stepUp = (ws.navIndex < ws.navPath.size()) && (ws.navPath.get(ws.navIndex).getY() > bot.getY() + 0.35);
-            if (bot.isInWater() || bot.isInLava()) {
-                NpcWaterHelper.setSwimUp(bot, pack, ws.waterTracker, true);
-            } else {
-                NpcWaterHelper.setSwimUp(bot, pack, ws.waterTracker, false);
-                if (bot.onGround() && ws.jumpCooldownTicks == 0 && (stepUp || bot.horizontalCollision)) {
-                    pack.start(EntityPlayerActionPack.ActionType.JUMP, EntityPlayerActionPack.Action.once());
-                    ws.jumpCooldownTicks = 7;
-                }
+            if (arrived) {
+                merchantWalks.remove(key);
+                faceTarget(bot, target);
             }
         }
     }
@@ -2049,6 +1961,7 @@ public final class HumanAiManager {
         tickBubbles(server);
         tickTempBlocks();
         campManager.tick();
+        navigator.tickDoorClosures(server, serverTick);
         tickMerchantWalk(server);
         tickMerchants(server);
         if (active.isEmpty()) {

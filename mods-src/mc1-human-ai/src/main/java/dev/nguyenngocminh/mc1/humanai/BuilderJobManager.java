@@ -407,7 +407,7 @@ public final class BuilderJobManager {
         return dimId + "|" + pos.getX() + "," + pos.getY() + "," + pos.getZ();
     }
 
-    private String findOtherOwnerAt(ServerLevel level, BlockPos pos, String actorLower) {
+    String findOtherOwnerAt(ServerLevel level, BlockPos pos, String actorLower) {
         if (!BUILD_OWNERSHIP_ENABLED || bellClaims.isEmpty() || level == null || pos == null) return null;
         String dimId = level.dimension().identifier().toString();
         double maxSq = (double) BELL_CLAIM_RADIUS * BELL_CLAIM_RADIUS;
@@ -427,7 +427,7 @@ public final class BuilderJobManager {
         return null;
     }
 
-    private String findOtherOwnerInBox(ServerLevel level, BlockPos a, BlockPos b, String actorLower) {
+    String findOtherOwnerInBox(ServerLevel level, BlockPos a, BlockPos b, String actorLower) {
         if (!BUILD_OWNERSHIP_ENABLED || bellClaims.isEmpty() || level == null || a == null || b == null) return null;
         String dimId = level.dimension().identifier().toString();
         int minX = Math.min(a.getX(), b.getX()), maxX = Math.max(a.getX(), b.getX());

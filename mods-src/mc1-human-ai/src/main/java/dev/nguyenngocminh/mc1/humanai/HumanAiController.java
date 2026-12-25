@@ -666,6 +666,18 @@ public final class HumanAiController {
             return true;
         }
         pack.setSneaking(false);
+        if (!state.isCompanion && state.stance != HumanAiState.Stance.HOSTILE) {
+            boolean arrived = manager.getNavigator().stepToward(
+                    bot, state.navSession, reqTarget.position(), 2.7, dist > 4.5, false, "", manager, manager.getServerTick()
+            );
+            if (arrived) {
+                state.walkRequestTicks = 0;
+                state.walkRequestTargetUuid = null;
+                state.homePos = bot.position();
+                smoothLookAt(bot, pack, state, reqTarget.getEyePosition(), 14.0f);
+            }
+            return true;
+        }
         moveTowardPoint(bot, pack, state, manager, reqTarget.position(), dist > 4.5);
         return true;
     }

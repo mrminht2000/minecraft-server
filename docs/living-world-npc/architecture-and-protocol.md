@@ -164,3 +164,12 @@ sequenceDiagram
 - Hàm thuần `cluster_players(positions, radius=96.0)` gom các người chơi cùng dimension và cách nhau `< radius` (tính bắc cầu) thành các nhóm độc lập. Nhờ đó, nhịp spawn mở rộng theo số nhóm thay vì một biến chung toàn server.
 - `humanai snapshot` bổ sung `mspt=<số>` trên dòng header (tương thích ngược với parser Python cũ). Phía `ai-director`, khi `mspt > 40` tạm dừng spawn mới; khi `mspt > 45` liên tục `30s` sẽ cho rời đi NPC roaming không giao tranh ở xa người chơi nhất. Khi thiếu `mspt` (chạy trên JAR cũ), phanh được bỏ qua.
 - **Gộp tin nhắn (Phase I2)**: Khi NPC đang trả lời tin đầu của người chơi, các tin kế tiếp được gộp thành **một** lượt tiếp theo (không thêm độ trễ cho tin đầu). Lệnh bắt đầu bằng `!`, `accept` của Astral Tether và phản đối bình minh/trời quang (`không`/`phản đối`/`no`) luôn chạy ngay qua luồng bypass, không bị gộp hay bỏ.
+
+---
+
+## 7. `NpcNavigator` Dùng Chung & Chống Kẹt 5 Bậc (Phase H0.2)
+- **`H0NavigatorPolicy` + `NpcNavigator`**: chia đường dài thành từng chặng `32–48` khối, chạy A* **chỉ trên chunk đã load** (`level.isLoaded`, không bao giờ ép load chunk đồng bộ), có ngân sách nút A* toàn cục mỗi tick (`2400` nút/tick).
+- **Địa hình & Đóng cửa tự động**: hỗ trợ thang, dây leo, scaffolding, cửa sập, slab, cầu thang, nước (tái dùng `NpcWaterHelper`/`HpSwimPolicy`), và tự đóng lại cửa gỗ/cổng rào/cửa sập sau `20` tick để gia súc không thoát.
+- **Phương tiện tạm (`mc1_mount`)**: ngoài giao tranh hỗ trợ bơi (`<16m`), thuyền (`>=16m` mặt nước thoáng), ngựa (`>=48m` đất bằng khi mở khóa), Elytra (`>=96m` cho Kestrel khi mở khóa); tự hủy khi xuống/kẹt/vào giao tranh/khởi động lại/tắt server.
+- **Thoát kẹt 5 bậc (`<= 200` tick / `10s`)**: (1) tính lại đường tránh ô kẹt → (2) nhảy/lách/mở cửa → (3) đặt khối tạm tự gỡ → (4) blink tới điểm kế tiếp trên đường đã tính → (5) blink về điểm neo và ghi log `[MC1-HUMAN-AI] NAV_RESCUE`. Bậc 4–5 tôn trọng cooldown `HpBlinkPolicy` và chặn blink vào vùng Bell người khác khi `MC1_BUILD_OWNERSHIP=true`.
+- Đã nối vào thương nhân (`tickMerchantWalk`) và NPC lang thang thân thiện ngoài giao tranh (`HumanAiController`). Đồng đội và Bram sẽ chuyển sang ở `H5` / `H6`.

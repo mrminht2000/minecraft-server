@@ -135,6 +135,7 @@ public final class HumanAiState {
     public String walkAwayReason = "";
     public final Set<BlockPos> combatPlacedBlocks = java.util.concurrent.ConcurrentHashMap.newKeySet();
     public final NpcWaterHelper.WaterTracker waterTracker = new NpcWaterHelper.WaterTracker();
+    public final NpcNavigator.NavSession navSession = new NpcNavigator.NavSession();
     public float unretaliatedDmgAccum;
     public int emoteTicks;
     public String activeEmote = "";
