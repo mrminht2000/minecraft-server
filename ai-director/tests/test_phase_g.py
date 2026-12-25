@@ -683,7 +683,7 @@ class TestG3TrialHardCap(unittest.IsolatedAsyncioTestCase):
                 await director.start_ascension_trial("P01", requested_tier=3, message="mở thử thách")
                 self.assertEqual(len(director.active_trials), 0)
                 self.assertEqual(len(director.active_roaming), 6)
-                self.assertTrue(any("giới hạn" in c.lower() or "chưa thể" in c.lower() for c in rcon.log), f"Expected VI refusal: {rcon.log}")
+                self.assertTrue(any("quá đông" in c.lower() or "giới hạn" in c.lower() or "chưa thể" in c.lower() for c in rcon.log), f"Expected VI refusal: {rcon.log}")
 
                 # Case 2: 3 hostile + 3 idle -> evict 3 idle, start Tier 3, total == 6 <= roaming_hard_cap!
                 director.active_roaming = {

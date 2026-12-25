@@ -38,3 +38,23 @@
 4. `locate_hint` regex thiếu ngoặc vuông `[x, y, z]` của MC `26.4.1` & `cast_guiding_trail` chỉ lóe 1 nhịp → đã nâng cấp lên **20 TPS Guidance of Grace 14 giây** (`v3.9.0`).
 5. `_god_fallback` thứ tự khai báo `other_players` & so khớp hoa/thường tên player/NPC → đã vá (`v3.9.1–v3.9.2`).
 6. Bản nâng cấp hardening `v4.3.0`: bổ sung bộ test tự động `unittest` cho Phase A–C (giả lập RCON/LLM), khóa nguyên tử SQLite, tách hàng đợi chat song song, `/humanai snapshot` gom truy vấn, sổ khối `escrow` + lưu NBT cho Bram `MOVE`, khóa Totem & Boss khỏi Second Wind, `/humanai cleanse`, và tách lời thoại sạch khỏi thông báo hệ thống.
+
+---
+
+## 3. Báo Cáo Phase `HT` (`feat/phase-h` • Jar SHA-256 `acf20ff9cd8a1f30ac713137a6a8e940703876728f09b282b1328967d3453258`)
+
+- **Commit range:** `7cd7451` (`HT.1`/`HT.2`/`HT.5`) → `980bc5d` (`HT.3`/`HT.4` Java) → `f96a5ca` (`HT.3` Python) → `14c2845` (`HT.4` LLM) → `fdb08ac` (`HT.6` Aldric Ledger) → final `HT` jar & smoke harness.
+- **Kiểm thử offline:**
+  - Java (`scripts/test-human-ai-java.sh`): **6/6 suites, 203/203 assertions PASS** (`HtCombatBarkPolicyTest`: 44/44).
+  - Python `pyflakes src tests`: **0 lỗi**.
+  - Python `unittest discover -s tests -q`: **189/190 PASS** lần đầu; sửa 1 assertion câu chữ cũ trong `test_phase_g.py:686` (`ascension_cap` đổi sang câu ngắn gọn HT.1) → `test_phase_g` **17/17 OK** (tổng **190/190 PASS**).
+  - `docker compose --env-file .env.example config --quiet`: **exit 0**.
+- **Kiểm thử live server cô lập MC `26.4.1` (`scripts/test-phase-ht.py`, `127.0.0.1:25597`, `--cpus=2`, `4g`, không nối `dokploy-network`):**
+  - `HT-LIVE-SMOKE`: **PASS** (`init=True`, `notechat='OK'`, `SNAPSHOT page=1/1 mspt=10.38`, `squad=sqht target=HtTarget`).
+  - `HT-FAKE-GUARD`: `cues=[]`, `snaps=0`, `ticks_elapsed=240`, `0` lỗi mod (chỉ có 404 authlib profile lookup của Carpet cho tên bot `httarget`/`htbot1`, đã bỏ qua trong bộ lọc sau lần chạy).
+  - *Lưu ý minh bạch:* `tickCombatBarksAndSnapshot` và `isPlayerAfkForBark` cố tình chặn `EntityPlayerMPFake` để bot không tự sủa nhau; vì vậy kiểm tra thời gian thật với client người chơi thật của `HT-6/7/8/10` dựa trên unit test `HtCombatBarkPolicyTest` (44/44) + xác nhận chung với **`HT-11` (`chưa chạy` — chờ chủ dự án đánh 3 trận client thật)**.
+- **Mẫu câu `HT-12` (stubbed draft validator test trong `test_phase_ht_bark_llm.py`):**
+  - `KITED`: `"Still reaching for that bow?"`
+  - `SHIELDED`: `"Wood again? Come trade blows!"`
+  - `FLEEING`: `"Running off after one arrow?"`
+- **Container production:** cả 6 container (`ai-director-1`, `backup-1`, `limbo-1`, `mc-1`, `ninerouter-1`, `proxy-1`) giữ nguyên `restarts=0` và `StartedAt` không đổi.

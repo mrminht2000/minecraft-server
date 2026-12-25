@@ -77,6 +77,16 @@
 | **TC-F02** | **Mythic Trade Rep Gate & Anti-Chat-Trust-Farm** | Kiểm tra `min_rep >= 40` (`15%/ngày`) & trần `+3 trust / 10m` qua chat | Không thể mua Mythic khi `Rep < 40`; chat liên tục không thể farm trust vô hạn |
 | **TC-F03** | **Hiệu năng Server (MSPT) dưới tải cao** | Đo `/tick query` trong lúc chạy đồng thời PvP + Thú cưỡi + Builder đang xây + Guidance of Grace | `Average MSPT < 25ms` (`20.0 TPS` ổn định), `0` lỗi Exception trong `latest.log` |
 
+### Suite G — Thông Báo, Combat Bark & Sổ Nhiệm Vụ Aldric (Phase `HT`)
+
+| ID | Kịch bản kiểm thử | Cách thực hiện | Tiêu chí Đạt |
+|---|---|---|---|
+| **HT-1..HT-5** | **Catalog `messages.yaml`, ngôn ngữ EN/VI, ngắn gọn ≤ 90 ký tự, gộp actionbar, `!guide` ≤ 8 dòng** | `tests/test_phase_ht_messages.py` | Không chỉ số nội bộ/ALL-CAPS, đủ EN/VI, Nemesis kill ≤ 2 dòng |
+| **HT-6..HT-10** | **Rate limit Combat Bark (20s NPC / 60s code / 12s squad / 10s chat quiet / AFK), fallback 40..64m, `COMBAT_SNAPSHOT` 60s** | `HtCombatBarkPolicyTest` + `tests/test_phase_ht_barks.py` + `scripts/test-phase-ht.py` (guard fake player) | Đạt mọi giới hạn; live test trên `EntityPlayerMPFake` phát 0 cue/snapshot |
+| **HT-11** | **Duyệt giọng văn & nhịp nói trên client thật** | Chủ dự án đánh 3 trận thật | **chưa chạy** (chờ chủ dự án) |
+| **HT-12..HT-16** | **Pre-draft LLM cô lập, 3 lối đánh, chống injection, không ngắt mạch, validation & trần 4 lần/10m** | `tests/test_phase_ht_bark_llm.py` | Không lọt chat/memory vào prompt bark; câu lỗi bị loại; không trip circuit |
+| **HT-17..HT-27** | **Sổ `!quests` riêng tư, thư quạ bền vững, đếm live, bỏ nhiệm vụ 30s confirm + CD 30m, 100 race song song, 30 câu EN/VI, `quest_guides.yaml`** | `tests/test_phase_ht_quests.py` | Đạt 100% (0 double reward, 0 mất đồ, không lộ tọa độ PvP) |
+
 ---
 
 ## 3. Quy Trình Dọn Sạch Bắt Buộc Sau Mọi Đợt Chạy QA
