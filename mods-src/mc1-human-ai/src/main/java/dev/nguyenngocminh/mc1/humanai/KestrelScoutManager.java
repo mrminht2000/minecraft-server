@@ -15,11 +15,14 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.equine.Horse;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.material.MapColor;
@@ -79,6 +82,8 @@ public final class KestrelScoutManager {
         public boolean delivered;
         public int mapFillCursor;
         public boolean wakeEmitted;
+        public boolean returnWakeEmitted;
+        public long lastFullNoticeMs;
         public long lastMapTick;
         public ItemStack pendingMap = ItemStack.EMPTY;
 
@@ -132,6 +137,69 @@ public final class KestrelScoutManager {
 
     public int getAffinity(String playerName) {
         return affinity.getOrDefault(playerName.trim().toLowerCase(Locale.ROOT), 0);
+    }
+
+    public String affinityLine(String playerName) {
+        return "KESTREL_AFFINITY player=" + playerName + " value=" + getAffinity(playerName);
+    }
+
+    public String spawnProtectedMount(MinecraftServer server, String botName) {
+        if (server == null || manager == null) return "ERR no_server";
+        ServerPlayer bot = manager.findOnlinePlayer(server, botName);
+        if (bot == null || bot.isRemoved()) return "ERR bot_offline";
+        Horse horse = EntityTypes.HORSE.create(bot.level(), EntitySpawnReason.COMMAND);
+        if (horse == null) return "ERR spawn_failed";
+        horse.setPos(bot.getX(), bot.getY(), bot.getZ());
+        horse.setTamed(true);
+        horse.setPermanentlyInvulnerable(true);
+        horse.addTag("mc1_kestrel_mount");
+        horse.addTag(H0NavigatorPolicy.TEMP_MOUNT_TAG);
+        bot.level().addFreshEntity(horse);
+        bot.startRiding(horse, true, false);
+        return "KESTREL_MOUNT_OK uuid=" + horse.getUUID();
+    }
+
+    public String dispatchGuideToCoords(
+            MinecraftServer server,
+            String playerName,
+            int tx,
+            int ty,
+            int tz,
+            int paidEmeralds
+    ) {
+        if (server == null || manager == null) return "ERR no_server";
+        if (!flagEnabled) return "ERR flag_off";
+        String dimId = "minecraft:overworld";
+        ServerLevel lvl = WorkerContractManager.resolveLevelPublic(server, dimId);
+        if (lvl == null) return "ERR bad_dim";
+        ServerPlayer sp = manager.findOnlinePlayer(server, playerName);
+        int ox = sp != null ? sp.blockPosition().getX() : 0;
+        int oy = sp != null ? sp.blockPosition().getY() : 64;
+        int oz = sp != null ? sp.blockPosition().getZ() : 0;
+        long nowMs = System.currentTimeMillis();
+        int dist = (int) Math.round(Math.hypot(tx - ox, tz - oz));
+        int charge = Math.max(0, paidEmeralds > 0 ? paidEmeralds : H4KestrelPolicy.serviceCost(H4KestrelPolicy.ServiceType.GUIDE, dist));
+        H4KestrelPolicy.TravelMode mode = H4KestrelPolicy.selectTravelMode(getAffinity(playerName), false);
+        String tid = "kt-" + tripSeq.getAndIncrement() + "-" + (nowMs % 100000);
+        ScoutTrip trip = new ScoutTrip(tid, playerName, H4KestrelPolicy.ServiceType.GUIDE, "guide_coords", dimId);
+        trip.originX = ox;
+        trip.originY = oy;
+        trip.originZ = oz;
+        trip.targetX = tx;
+        trip.targetY = ty;
+        trip.targetZ = tz;
+        trip.found = true;
+        trip.paidEmeralds = charge;
+        trip.departAtMs = nowMs;
+        trip.readyAtMs = nowMs;
+        trip.travelMode = mode;
+        trips.put(tid, trip);
+        dirty = true;
+        return String.format(
+                Locale.ROOT,
+                "KESTREL_DISPATCH id=%s service=%s target=%s dim=%s found=%s dist=%d mode=%s durSec=%d readyAt=%d cost=%d",
+                tid, trip.service.name(), trip.target, dimId, true, dist, mode.name(), 0, trip.readyAtMs, charge
+        );
     }
 
     public String dispatchTrip(
@@ -270,9 +338,7 @@ public final class KestrelScoutManager {
         for (ScoutTrip t : trips.values()) {
             if (t.delivered) continue;
             if (t.service == H4KestrelPolicy.ServiceType.GUIDE) {
-                if (serverTick - lastGuideTick >= 2L) {
-                    tickGuideTrip(server, t, serverTick);
-                }
+                tickGuideTrip(server, t, serverTick);
                 continue;
             }
             if (t.service == H4KestrelPolicy.ServiceType.MAP_FILL && t.mapFillCursor < 256) {
@@ -302,10 +368,20 @@ public final class KestrelScoutManager {
         ServerPlayer owner = manager.findOnlinePlayer(server, t.ownerName);
         if (owner == null || owner.isRemoved()) return;
 
+        if (t.wakeEmitted && !t.returnWakeEmitted && manager.findOnlinePlayer(server, "Kestrel") == null) {
+            t.returnWakeEmitted = true;
+            dirty = true;
+            HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] WORKER_WAKE kestrel {} kestrel", t.ownerName);
+        }
+
         if (!t.found) {
             int refund = H4KestrelPolicy.refundIfNotFound(t.paidEmeralds);
             if (refund > 0) {
-                owner.getInventory().add(new ItemStack(Items.EMERALD, refund));
+                boolean added = owner.getInventory().add(new ItemStack(Items.EMERALD, refund));
+                if (!added) {
+                    notifyInventoryFull(owner, t, nowMs);
+                    return;
+                }
             }
             owner.sendSystemMessage(Component.literal(
                     "Kestrel: could not locate " + shortLabel(t.target) + " — refunded " + refund + " Emeralds (1E fee kept)."
@@ -336,7 +412,11 @@ public final class KestrelScoutManager {
             ServerLevel targetLvl = WorkerContractManager.resolveLevelPublic(server, t.dimId);
             if (targetLvl == null) return;
             ItemStack mapStack = createMarkedMap(targetLvl, t);
-            owner.getInventory().add(mapStack);
+            boolean added = owner.getInventory().add(mapStack);
+            if (!added) {
+                notifyInventoryFull(owner, t, nowMs);
+                return;
+            }
             owner.sendSystemMessage(Component.literal(
                     "Kestrel: here is your marked map to " + shortLabel(t.target) + "."
             ));
@@ -344,6 +424,15 @@ public final class KestrelScoutManager {
             dirty = true;
             affinity.merge(t.ownerLower, 8, Integer::sum);
             HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] KESTREL_MAP_GIVEN {} {} {}", t.id, t.ownerName, t.target);
+        }
+    }
+
+    private void notifyInventoryFull(ServerPlayer owner, ScoutTrip t, long nowMs) {
+        if (nowMs - t.lastFullNoticeMs >= 30_000L) {
+            t.lastFullNoticeMs = nowMs;
+            owner.sendSystemMessage(Component.literal(
+                    "Kestrel: your inventory is full — free a slot to receive your delivery."
+            ));
         }
     }
 
@@ -355,33 +444,42 @@ public final class KestrelScoutManager {
         }
         MapItemSavedData data = MapItem.getSavedData(t.pendingMap, lvl);
         if (data == null) return;
-        // 256×256 region = 16×16 chunks
-        int cxOff = t.mapFillCursor % 16;
-        int czOff = t.mapFillCursor / 16;
-        int baseX = t.originX - 128 + cxOff * 16;
-        int baseZ = t.originZ - 128 + czOff * 16;
-        if (lvl.isLoaded(new BlockPos(baseX + 8, 64, baseZ + 8))) {
-            for (int lx = 0; lx < 16; lx += 2) {
-                for (int lz = 0; lz < 16; lz += 2) {
+        if (t.mapFillCursor < 256) {
+            // 256×256 region = 16×16 chunks aligned to vanilla snapped centerX/centerZ
+            int step = 1 << data.scale;
+            int halfSpan = 64 * step;
+            int cxOff = t.mapFillCursor % 16;
+            int czOff = t.mapFillCursor / 16;
+            int baseX = data.centerX - halfSpan + cxOff * 16;
+            int baseZ = data.centerZ - halfSpan + czOff * 16;
+            // Explicitly load this single chunk (throttled <= 2 chunks/s and paused when MSPT > 40 in tick())
+            lvl.getChunk(baseX >> 4, baseZ >> 4);
+            for (int lx = 0; lx < 16; lx += step) {
+                for (int lz = 0; lz < 16; lz += step) {
                     int wx = baseX + lx;
                     int wz = baseZ + lz;
                     int wy = lvl.getHeight(Heightmap.Types.WORLD_SURFACE, wx, wz) - 1;
-                    MapColor mc = lvl.getBlockState(new BlockPos(wx, wy, wz)).getMapColor(lvl, new BlockPos(wx, wy, wz));
-                    int px = (cxOff * 16 + lx) / 2;
-                    int pz = (czOff * 16 + lz) / 2;
+                    BlockPos samplePos = new BlockPos(wx, wy, wz);
+                    MapColor mc = lvl.getBlockState(samplePos).getMapColor(lvl, samplePos);
+                    int px = (cxOff * 16 + lx) / step;
+                    int pz = (czOff * 16 + lz) / step;
                     if (px >= 0 && px < 128 && pz >= 0 && pz < 128 && mc != null) {
                         data.setColor(px, pz, mc.getPackedId(MapColor.Brightness.NORMAL));
                     }
                 }
             }
             data.setDirty();
+            t.mapFillCursor++;
+            dirty = true;
         }
-        t.mapFillCursor++;
-        dirty = true;
         if (t.mapFillCursor >= 256) {
             ServerPlayer owner = manager.findOnlinePlayer(server, t.ownerName);
             if (owner != null) {
-                owner.getInventory().add(t.pendingMap.copy());
+                boolean added = owner.getInventory().add(t.pendingMap.copy());
+                if (!added) {
+                    notifyInventoryFull(owner, t, System.currentTimeMillis());
+                    return;
+                }
                 owner.sendSystemMessage(Component.literal("Kestrel: your 256×256 survey map is complete!"));
                 t.delivered = true;
                 dirty = true;
@@ -398,17 +496,29 @@ public final class KestrelScoutManager {
         if (H4KestrelPolicy.shouldGuideWait(ownerDist)) {
             return; // Wait patiently when player lags > 24m (SPEC H4)
         }
-        Vec3 dest = new Vec3(t.targetX + 0.5, t.targetY, t.targetZ + 0.5);
-        if (bot.position().distanceTo(dest) <= 6.0) {
+        double rem = Math.hypot((t.targetX + 0.5) - bot.getX(), (t.targetZ + 0.5) - bot.getZ());
+        if (rem <= 6.0) {
+            NpcNavigator.NavSession doneNs = guideSessions.remove(t.id);
+            if (doneNs != null) {
+                manager.getNavigator().dismountAndRemoveTempMount(bot, doneNs);
+            }
             t.delivered = true;
             dirty = true;
             owner.sendSystemMessage(Component.literal("Kestrel: we have arrived at " + shortLabel(t.target) + "."));
-            guideSessions.remove(t.id);
             HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] KESTREL_GUIDE_ARRIVED {} {}", t.id, t.ownerName);
             return;
         }
+        double step = Math.min(32.0, rem);
+        int wx = (int) Math.floor(bot.getX() + ((t.targetX + 0.5) - bot.getX()) * (step / Math.max(1e-6, rem)));
+        int wz = (int) Math.floor(bot.getZ() + ((t.targetZ + 0.5) - bot.getZ()) * (step / Math.max(1e-6, rem)));
+        int wy = bot.level().isLoaded(new BlockPos(wx, bot.blockPosition().getY(), wz))
+                ? bot.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, wx, wz)
+                : bot.blockPosition().getY();
+        Vec3 legDest = new Vec3(wx + 0.5, wy, wz + 0.5);
         NpcNavigator.NavSession ns = guideSessions.computeIfAbsent(t.id, k -> new NpcNavigator.NavSession());
-        manager.getNavigator().stepToward(bot, ns, dest, 4.0, true, false, t.ownerLower, manager, serverTick);
+        ns.rescueAnchor = legDest;
+        boolean hasMount = (t.travelMode == H4KestrelPolicy.TravelMode.HORSE || t.travelMode == H4KestrelPolicy.TravelMode.ELYTRA);
+        manager.getNavigator().stepToward(bot, ns, legDest, 3.0, true, hasMount, t.ownerLower, manager, serverTick);
     }
 
     private ItemStack createMarkedMap(ServerLevel lvl, ScoutTrip t) {
@@ -428,6 +538,12 @@ public final class KestrelScoutManager {
 
     private BlockPos locateStructureSafe(ServerLevel lvl, String normTarget, BlockPos origin) {
         try {
+            if (normTarget.startsWith("biome:")) {
+                Identifier biomeId = Identifier.parse(normTarget.substring(6));
+                ResourceKey<Biome> key = ResourceKey.create(Registries.BIOME, biomeId);
+                var pair = lvl.findClosestBiome3d(holder -> holder.is(key), origin, 6400, 32, 64);
+                return pair != null ? pair.getFirst() : null;
+            }
             Registry<Structure> reg = lvl.getServer().registryAccess().lookupOrThrow(Registries.STRUCTURE);
             Identifier id = Identifier.parse(normTarget);
             Optional<Holder.Reference<Structure>> ref = reg.get(ResourceKey.create(Registries.STRUCTURE, id));
@@ -499,6 +615,8 @@ public final class KestrelScoutManager {
                 } catch (IllegalArgumentException ignored) { }
                 st.delivered = t.getBoolean("delivered").orElse(false);
                 st.mapFillCursor = t.getInt("mapFillCursor").orElse(0);
+                st.wakeEmitted = t.getBoolean("wakeEmitted").orElse(false);
+                st.returnWakeEmitted = t.getBoolean("returnWakeEmitted").orElse(false);
                 trips.put(id, st);
             }
             HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] Loaded {} persisted Kestrel trips.", trips.size());
@@ -541,6 +659,8 @@ public final class KestrelScoutManager {
                 t.putString("travelMode", st.travelMode.name());
                 t.putBoolean("delivered", st.delivered);
                 t.putInt("mapFillCursor", st.mapFillCursor);
+                t.putBoolean("wakeEmitted", st.wakeEmitted);
+                t.putBoolean("returnWakeEmitted", st.returnWakeEmitted);
                 list.add(t);
             }
             root.put("trips", list);

@@ -884,6 +884,41 @@ public final class HumanAiCommands {
                                             ctx.getSource().sendSuccess(() -> Component.literal(res), false);
                                             return 1;
                                         }))))
+                .then(Commands.literal("affinity")
+                        .then(Commands.argument("player", StringArgument.word())
+                                .executes(ctx -> {
+                                    String res = km.affinityLine(StringArgument.getString(ctx, "player"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return 1;
+                                })))
+                .then(Commands.literal("dispatchguide")
+                        .then(Commands.argument("player", StringArgument.word())
+                                .then(Commands.argument("tx", IntegerArgument.integer())
+                                        .then(Commands.argument("ty", IntegerArgument.integer())
+                                                .then(Commands.argument("tz", IntegerArgument.integer())
+                                                        .then(Commands.argument("paid", IntegerArgument.integer(0, 100))
+                                                                .executes(ctx -> {
+                                                                    String res = km.dispatchGuideToCoords(
+                                                                            ctx.getSource().getServer(),
+                                                                            StringArgument.getString(ctx, "player"),
+                                                                            IntegerArgument.getInteger(ctx, "tx"),
+                                                                            IntegerArgument.getInteger(ctx, "ty"),
+                                                                            IntegerArgument.getInteger(ctx, "tz"),
+                                                                            IntegerArgument.getInteger(ctx, "paid")
+                                                                    );
+                                                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                                    return res.startsWith("ERR") ? 0 : 1;
+                                                                })))))))
+                .then(Commands.literal("spawnmount")
+                        .then(Commands.argument("bot", StringArgument.word())
+                                .executes(ctx -> {
+                                    String res = km.spawnProtectedMount(
+                                            ctx.getSource().getServer(),
+                                            StringArgument.getString(ctx, "bot")
+                                    );
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return res.startsWith("ERR") ? 0 : 1;
+                                })))
                 .then(Commands.literal("dispatch")
                         .then(Commands.argument("player", StringArgument.word())
                                 .then(Commands.argument("service", StringArgument.word())

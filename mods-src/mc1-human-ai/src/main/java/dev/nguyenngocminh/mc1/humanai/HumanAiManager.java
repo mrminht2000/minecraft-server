@@ -1224,7 +1224,15 @@ public final class HumanAiManager {
             Entity entity,
             EntityHitResult hitResult
     ) {
-        if (world.isClientSide() || hand != InteractionHand.MAIN_HAND) {
+        if (world.isClientSide()) {
+            return InteractionResult.PASS;
+        }
+        if (entity instanceof LivingEntity le
+                && (KestrelScoutManager.isProtectedKestrelMount(le)
+                    || le.entityTags().contains(H0NavigatorPolicy.TEMP_MOUNT_TAG))) {
+            return InteractionResult.FAIL;
+        }
+        if (hand != InteractionHand.MAIN_HAND) {
             return InteractionResult.PASS;
         }
         if (!(player instanceof ServerPlayer sp) || !(entity instanceof ServerPlayer targetBot)) {
@@ -2826,6 +2834,12 @@ public final class HumanAiManager {
     }
 
     public boolean onAllowDeath(LivingEntity entity, DamageSource source, float damageAmount) {
+        if (KestrelScoutManager.isProtectedKestrelMount(entity)
+                || entity.entityTags().contains(H0NavigatorPolicy.TEMP_MOUNT_TAG)) {
+            entity.ejectPassengers();
+            entity.discard();
+            return false;
+        }
         if (!(entity instanceof ServerPlayer dying)) {
             return true;
         }
