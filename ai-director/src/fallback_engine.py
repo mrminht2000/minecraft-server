@@ -455,6 +455,27 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
                 memory_note="",
             )
 
+    if _has_any(clean_msg, ("follow me", "come with me", "walk with me", "drift with me", "đi theo", "di theo", "theo ta", "theo tôi", "theo toi")):
+        is_vi = _is_vietnamese(msg)
+        return NpcDecision(
+            speech=(f"Ta sẽ lơ lửng theo sau ngươi, {player}." if is_vi else f"I shall drift at thy back, {player}."),
+            emotion="friendly",
+            tool="follow_player",
+            args={},
+            reputation_delta=0,
+            memory_note="",
+        )
+    if _has_any(clean_msg, ("stay here", "stay put", "wait here", "stop following", "ở lại", "o lai", "dừng lại", "dung lai", "đứng yên", "dung yen")):
+        is_vi = _is_vietnamese(msg)
+        return NpcDecision(
+            speech=(f"Ta sẽ tĩnh tại nơi này, {player}." if is_vi else f"I shall linger peacefully here, {player}."),
+            emotion="solemn",
+            tool="stay_here",
+            args={},
+            reputation_delta=0,
+            memory_note="",
+        )
+
     if _has_any(clean_msg, ("bell", "sanctuary", "safe zone", "afk", "auto farm", "autofarm", "chuông", "chuong", "vùng an toàn", "vung an toan", "an toàn", "treo máy", "treo may", "bảo vệ nhà", "bao ve nha")):
         return NpcDecision(
             speech=f"Hang a Bell (minecraft:bell) in thy hall or farm, {player} — its 24-block Sanctuary wards off new outlaw spawns (active fights still continue)! Type '!afk' before stepping away.",

@@ -16,6 +16,8 @@ from src.combat_harness import (
     process_match_report,
 )
 from src.config import Settings
+from src.fallback_engine import FallbackContext, fallback_decide
+from src.guardrails import GuardedActionExecutor
 from src.log_watcher import LogEvent
 from src.loot_and_combat import run_tactical_combat_tick
 from src.memory_store import MemoryStore
@@ -255,6 +257,67 @@ class TestHp3VexiaAndConfig(unittest.IsolatedAsyncioTestCase):
         s = Settings()
         self.assertEqual(s.pvp_blink_cooldown_percent, 100)
         self.assertEqual(s.nav_blink_cooldown_seconds, 5)
+
+
+class TestHp5GodHoverAndTools(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp_dir = Path(self._tmp.name)
+
+    async def asyncTearDown(self) -> None:
+        self._tmp.cleanup()
+
+    async def test_follow_and_stay_fallback_en_vi(self) -> None:
+        for msg in ("follow me", "đi theo ta"):
+            dec = fallback_decide(FallbackContext(npc_id="god_aetherion", player="Minh", message=msg), "fallback")
+            self.assertEqual(dec.tool, "follow_player", f"expected follow_player for {msg}")
+        for msg in ("stay here", "ở lại đây", "dừng lại"):
+            dec = fallback_decide(FallbackContext(npc_id="god_aetherion", player="Minh", message=msg), "fallback")
+            self.assertEqual(dec.tool, "stay_here", f"expected stay_here for {msg}")
+
+    async def test_follow_and_stay_free_for_forsaken_and_summoner_only(self) -> None:
+        mem = MemoryStore(self.tmp_dir / "mem.db")
+        await mem.init()
+        try:
+            await mem.adjust_divine_favor("Minh", -30)
+            fr = FakeRcon()
+            gr = GuardedActionExecutor(fr, mem)
+            lw = {"god_summoner": "Minh", "god_physical": True}
+            r_follow = await gr.execute_god_tool("Minh", "follow_player", {}, live_world=lw, message="đi theo ta")
+            self.assertTrue(r_follow.executed)
+            self.assertTrue(any("humanai godmode Aetherion follow Minh" in c for c in fr.log))
+            fr.log.clear()
+            r_other = await gr.execute_god_tool("Other", "follow_player", {}, live_world=lw, message="follow me")
+            self.assertFalse(r_other.executed)
+            self.assertFalse(any("godmode" in c for c in fr.log))
+            r_stay = await gr.execute_god_tool("Minh", "stay_here", {}, live_world=lw, message="stay here")
+            self.assertTrue(r_stay.executed)
+            self.assertTrue(any("humanai godmode Aetherion hover Minh" in c for c in fr.log))
+        finally:
+            await mem.close()
+
+    async def test_summon_god_stays_put_within_24m_and_moves_beyond_24m(self) -> None:
+        d, mem, fr, _ = await make_director(self.tmp_dir)
+        try:
+            d.god_active = True
+            d.god_summoner = "Minh"
+            d.god_dimension = "minecraft:overworld"
+            d.god_pos = (0.0, 66.0, 0.0)
+            d.god_last_active = time.time()
+            d.player_positions["Minh"] = (20.0, 64.0, 0.0, "minecraft:overworld")
+            d._snapshot_ts = time.time()
+            ok = await d._summon_god_near("Minh")
+            self.assertTrue(ok)
+            self.assertFalse(any("godhover" in c for c in fr.log), "within 24m must NOT relocate God")
+            self.assertTrue(any("godtalk" in c for c in fr.log))
+            fr.log.clear()
+            d.player_positions["Minh"] = (40.0, 64.0, 0.0, "minecraft:overworld")
+            d._snapshot_ts = time.time()
+            ok2 = await d._summon_god_near("Minh")
+            self.assertTrue(ok2)
+            self.assertTrue(any("godhover" in c for c in fr.log), "beyond 24m MUST relocate God")
+        finally:
+            await mem.close()
 
 
 if __name__ == "__main__":

@@ -99,17 +99,32 @@ public final class HumanAiManager {
         final String botName;
         UUID summonerUuid;
         String summonerName;
-        double orbitAngle;
+        HpGodHoverPolicy.GodMode baseMode = HpGodHoverPolicy.GodMode.HOVER;
+        HpGodHoverPolicy.GodMode mode = HpGodHoverPolicy.GodMode.HOVER;
         double anchorX;
         double anchorY;
         double anchorZ;
+        double posX;
+        double posY;
+        double posZ;
+        double driftGoalX;
+        double driftGoalZ;
+        double vx;
+        double vz;
+        int driftPauseTicks;
+        int talkingTicks;
+        UUID talkSpeakerUuid;
+        long lastVanishTick = -10000L;
+        int vanishTicksRemaining;
+        double vanishDestX;
+        double vanishDestY;
+        double vanishDestZ;
         boolean hasAnchor;
 
-        TrackedGodHover(String botName, UUID summonerUuid, String summonerName, double orbitAngle) {
+        TrackedGodHover(String botName, UUID summonerUuid, String summonerName) {
             this.botName = botName;
             this.summonerUuid = summonerUuid;
             this.summonerName = summonerName;
-            this.orbitAngle = orbitAngle;
         }
     }
 
@@ -666,21 +681,14 @@ public final class HumanAiManager {
             spi.getActionPack().stopAll();
         }
 
-        double initialAngle = (summoner != null)
-                ? (Math.toRadians(summoner.getYRot()) + Math.PI / 2.0)
-                : 0.0;
+        double[] safeAnchor = findCeilingSafeAnchor(bot.level(), bot.getX(), bot.getY(), bot.getZ());
         TrackedGodHover gh = godHovers.get(key);
         if (gh == null) {
             gh = new TrackedGodHover(
                     bot.getScoreboardName(),
                     summoner != null ? summoner.getUUID() : null,
-                    summoner != null ? summoner.getScoreboardName() : summonerName,
-                    initialAngle
+                    summoner != null ? summoner.getScoreboardName() : summonerName
             );
-            gh.anchorX = bot.getX();
-            gh.anchorY = bot.getY();
-            gh.anchorZ = bot.getZ();
-            gh.hasAnchor = true;
             godHovers.put(key, gh);
         } else {
             gh.summonerUuid = summoner != null ? summoner.getUUID() : gh.summonerUuid;
@@ -689,13 +697,120 @@ public final class HumanAiManager {
             } else if (summonerName != null && !summonerName.isBlank()) {
                 gh.summonerName = summonerName;
             }
-            gh.anchorX = bot.getX();
-            gh.anchorY = bot.getY();
-            gh.anchorZ = bot.getZ();
-            gh.hasAnchor = true;
         }
-        LOGGER.info("[MC1-HUMAN-AI] GOD_HOVER {} orbiting {}", bot.getScoreboardName(), gh.summonerName);
+        gh.baseMode = HpGodHoverPolicy.GodMode.HOVER;
+        gh.mode = HpGodHoverPolicy.GodMode.HOVER;
+        gh.anchorX = safeAnchor[0];
+        gh.anchorY = safeAnchor[1];
+        gh.anchorZ = safeAnchor[2];
+        gh.posX = safeAnchor[0];
+        gh.posY = safeAnchor[1];
+        gh.posZ = safeAnchor[2];
+        gh.driftGoalX = safeAnchor[0];
+        gh.driftGoalZ = safeAnchor[2];
+        gh.vx = 0.0;
+        gh.vz = 0.0;
+        gh.driftPauseTicks = 60;
+        gh.talkingTicks = 0;
+        gh.vanishTicksRemaining = 0;
+        gh.hasAnchor = true;
+        bot.setPos(gh.posX, gh.posY, gh.posZ);
+        if (summoner != null && summoner.level() == bot.level()) {
+            faceTarget(bot, summoner);
+        }
+        LOGGER.info("[MC1-HUMAN-AI] GOD_HOVER {} mode=HOVER anchor=({},{},{}) summoner={}",
+                bot.getScoreboardName(), (int) gh.anchorX, (int) gh.anchorY, (int) gh.anchorZ, gh.summonerName);
         return true;
+    }
+
+    public String setGodMode(MinecraftServer server, String botName, String modeRaw, String requesterName) {
+        if (botName == null || botName.isBlank()) return "ERR invalid_bot";
+        TrackedGodHover gh = godHovers.get(botName.toLowerCase(Locale.ROOT));
+        if (gh == null) return "ERR not_active";
+        HpGodHoverPolicy.GodMode newMode = HpGodHoverPolicy.GodMode.parse(modeRaw);
+        ServerPlayer req = findOnlinePlayer(server, requesterName);
+        ServerPlayer bot = findOnlinePlayer(server, gh.botName);
+        if (newMode == HpGodHoverPolicy.GodMode.FOLLOW && req != null) {
+            gh.summonerUuid = req.getUUID();
+            gh.summonerName = req.getScoreboardName();
+            gh.baseMode = HpGodHoverPolicy.GodMode.FOLLOW;
+            gh.mode = HpGodHoverPolicy.GodMode.FOLLOW;
+            gh.talkingTicks = 0;
+            LOGGER.info("[MC1-HUMAN-AI] GOD_MODE {} -> FOLLOW ({})", gh.botName, gh.summonerName);
+            return "GOD_MODE FOLLOW";
+        }
+        gh.baseMode = HpGodHoverPolicy.GodMode.HOVER;
+        gh.mode = HpGodHoverPolicy.GodMode.HOVER;
+        gh.talkingTicks = 0;
+        if (bot != null) {
+            double[] safe = findCeilingSafeAnchor(bot.level(), gh.posX, gh.posY, gh.posZ);
+            gh.anchorX = safe[0];
+            gh.anchorY = safe[1];
+            gh.anchorZ = safe[2];
+            gh.driftGoalX = safe[0];
+            gh.driftGoalZ = safe[2];
+        }
+        gh.vx = 0.0;
+        gh.vz = 0.0;
+        gh.driftPauseTicks = 80;
+        LOGGER.info("[MC1-HUMAN-AI] GOD_MODE {} -> HOVER", gh.botName);
+        return "GOD_MODE HOVER";
+    }
+
+    public boolean notifyGodTalk(MinecraftServer server, String botName, String speakerName) {
+        if (botName == null || botName.isBlank()) return false;
+        TrackedGodHover gh = godHovers.get(botName.toLowerCase(Locale.ROOT));
+        if (gh == null) return false;
+        ServerPlayer sp = findOnlinePlayer(server, speakerName);
+        if (sp == null || sp.isRemoved() || !sp.isAlive()) return false;
+        ServerPlayer bot = findOnlinePlayer(server, gh.botName);
+        if (bot == null || bot.level() != sp.level() || bot.distanceTo(sp) > HpGodHoverPolicy.RESUMMON_MOVE_DIST) {
+            return false;
+        }
+        gh.mode = HpGodHoverPolicy.GodMode.TALKING;
+        gh.talkingTicks = HpGodHoverPolicy.TALKING_DURATION_TICKS;
+        gh.talkSpeakerUuid = sp.getUUID();
+        gh.vx = 0.0;
+        gh.vz = 0.0;
+        faceTarget(bot, sp);
+        return true;
+    }
+
+    public String getGodStatus(MinecraftServer server, String botName) {
+        if (botName == null) return "GOD_STATUS inactive";
+        TrackedGodHover gh = godHovers.get(botName.toLowerCase(Locale.ROOT));
+        if (gh == null) return "GOD_STATUS inactive";
+        return String.format(Locale.ROOT, "GOD_STATUS mode=%s pos=%.1f,%.1f,%.1f",
+                gh.baseMode.name(), gh.posX, gh.posY, gh.posZ);
+    }
+
+    private static double[] findCeilingSafeAnchor(ServerLevel level, double x, double baseY, double z) {
+        BlockPos start = BlockPos.containing(x, baseY, z);
+        double floorY = baseY;
+        for (int dy = 0; dy <= 5; dy++) {
+            BlockPos below = start.below(dy);
+            if (!level.getBlockState(below).getCollisionShape(level, below).isEmpty()) {
+                floorY = below.getY() + 1.0;
+                break;
+            }
+        }
+        double ceilY = floorY + 12.0;
+        BlockPos floorBp = BlockPos.containing(x, floorY, z);
+        for (int dy = 1; dy <= 8; dy++) {
+            BlockPos above = floorBp.above(dy);
+            if (!level.getBlockState(above).getCollisionShape(level, above).isEmpty()) {
+                ceilY = above.getY();
+                break;
+            }
+        }
+        double safeY = HpGodHoverPolicy.pickCeilingSafeY(floorY, ceilY);
+        if (isHoverSpaceClear(level, x, safeY, z)) {
+            return new double[]{x, safeY, z};
+        }
+        if (isHoverSpaceClear(level, x, floorY + 0.1, z)) {
+            return new double[]{x, floorY + 0.1, z};
+        }
+        return new double[]{x, baseY, z};
     }
 
     public void unbindGodHover(String botName) {
@@ -764,7 +879,7 @@ public final class HumanAiManager {
                 continue;
             }
 
-            // Lock weightless creative flight every single tick so God NEVER sinks or falls to the ground!
+            // Lock weightless creative flight every tick so God NEVER sinks or falls (and legs never animate)!
             bot.setNoGravity(true);
             if (!bot.getAbilities().flying || !bot.getAbilities().mayfly || !bot.getAbilities().invulnerable) {
                 bot.getAbilities().mayfly = true;
@@ -779,99 +894,160 @@ public final class HumanAiManager {
             }
 
             ServerLevel botLevel = bot.level();
-            ServerPlayer target = null;
+
+            // Handle brief light-vanish sequence (4 ticks invisible + clear glowing around teleport so client never animates walking legs!)
+            if (gh.vanishTicksRemaining > 0) {
+                gh.vanishTicksRemaining--;
+                if (gh.vanishTicksRemaining == 2) {
+                    gh.posX = gh.vanishDestX;
+                    gh.posY = gh.vanishDestY;
+                    gh.posZ = gh.vanishDestZ;
+                    gh.vx = 0.0;
+                    gh.vz = 0.0;
+                    bot.setPos(gh.posX, gh.posY, gh.posZ);
+                } else if (gh.vanishTicksRemaining == 0) {
+                    bot.setInvisible(false);
+                    bot.addEffect(new MobEffectInstance(MobEffects.GLOWING, 6000, 0, true, false));
+                    botLevel.sendParticles(ParticleTypes.END_ROD, gh.posX, gh.posY + 1.0, gh.posZ, 22, 0.45, 0.65, 0.45, 0.04);
+                }
+                continue;
+            }
+
+            double bob = 0.18 * Math.sin(serverTick * 0.075);
+
+            // Handle TALKING mode (stop drift smoothly & face speaker for 10s, then resume baseMode)
+            if (gh.mode == HpGodHoverPolicy.GodMode.TALKING) {
+                gh.talkingTicks--;
+                gh.vx *= 0.7;
+                gh.vz *= 0.7;
+                double[] nextPos = applySafeGodStep(botLevel, gh.posX, gh.posY, gh.posZ, gh.vx, gh.vz);
+                gh.posX = nextPos[0];
+                gh.posZ = nextPos[2];
+                bot.setPos(gh.posX, gh.posY + bob * 0.5, gh.posZ);
+                if (gh.talkSpeakerUuid != null) {
+                    for (ServerPlayer p : botLevel.players()) {
+                        if (p.getUUID().equals(gh.talkSpeakerUuid) && p.isAlive() && bot.distanceTo(p) <= HpGodHoverPolicy.RESUMMON_MOVE_DIST) {
+                            faceTarget(bot, p);
+                            break;
+                        }
+                    }
+                }
+                if (gh.talkingTicks <= 0) {
+                    gh.mode = gh.baseMode;
+                    gh.talkSpeakerUuid = null;
+                }
+                continue;
+            }
+
+            // Locate summoner for FOLLOW mode (or face nearest player in HOVER mode)
+            ServerPlayer summoner = null;
             if (gh.summonerUuid != null) {
                 for (ServerPlayer p : botLevel.players()) {
                     if (p.getUUID().equals(gh.summonerUuid) && p.isAlive() && !p.isRemoved()) {
-                        target = p;
+                        summoner = p;
                         break;
                     }
                 }
             }
-            if (target == null && gh.summonerName != null) {
+            if (summoner == null && gh.summonerName != null) {
                 ServerPlayer byName = findOnlinePlayer(server, gh.summonerName);
                 if (byName != null && byName.isAlive() && !byName.isRemoved() && byName.level() == botLevel) {
-                    target = byName;
+                    summoner = byName;
                     gh.summonerUuid = byName.getUUID();
                 }
             }
-            if (target == null) {
-                // Fallback to nearest real player in the same dimension within 48 blocks
-                double bestSq = 48.0 * 48.0;
-                for (ServerPlayer p : botLevel.players()) {
-                    if (p == bot || isFakeOrManagedPlayer(p) || p.isSpectator() || !p.isAlive()) continue;
-                    double dSq = bot.distanceToSqr(p);
-                    if (dSq < bestSq) {
-                        bestSq = dSq;
-                        target = p;
-                    }
-                }
-            }
 
-            double bob = 0.26 * Math.sin(serverTick * 0.085);
-            if (target != null) {
-                gh.orbitAngle += 0.014;
-                if (gh.orbitAngle > Math.PI * 2.0) {
-                    gh.orbitAngle -= Math.PI * 2.0;
+            if (gh.mode == HpGodHoverPolicy.GodMode.FOLLOW && summoner != null) {
+                double[] ft = HpGodHoverPolicy.computeFollowTarget(summoner.getX(), summoner.getY(), summoner.getZ(), summoner.getYRot());
+                double[] safeGoal = findCeilingSafeAnchor(botLevel, ft[0], summoner.getY(), ft[2]);
+                double distToGoal = Math.hypot(safeGoal[0] - gh.posX, safeGoal[2] - gh.posZ);
+                double pSpd = Math.hypot(summoner.getDeltaMovement().x, summoner.getDeltaMovement().z);
+                if (HpGodHoverPolicy.shouldLightVanish(HpGodHoverPolicy.GodMode.FOLLOW, distToGoal, pSpd, serverTick - gh.lastVanishTick)) {
+                    botLevel.sendParticles(ParticleTypes.END_ROD, gh.posX, gh.posY + 1.0, gh.posZ, 22, 0.45, 0.65, 0.45, 0.05);
+                    bot.removeEffect(MobEffects.GLOWING);
+                    bot.setInvisible(true);
+                    gh.vanishDestX = safeGoal[0];
+                    gh.vanishDestY = safeGoal[1];
+                    gh.vanishDestZ = safeGoal[2];
+                    gh.vanishTicksRemaining = HpGodHoverPolicy.VANISH_HIDE_TICKS;
+                    gh.lastVanishTick = serverTick;
+                    continue;
                 }
-                Vec3 goal = pickSafeHoverGoal(botLevel, target, gh.orbitAngle, bob);
-                double curX = gh.hasAnchor ? gh.anchorX : bot.getX();
-                double curY = gh.hasAnchor ? gh.anchorY : bot.getY();
-                double curZ = gh.hasAnchor ? gh.anchorZ : bot.getZ();
-                double distSq = (goal.x - curX) * (goal.x - curX)
-                        + (goal.y - curY) * (goal.y - curY)
-                        + (goal.z - curZ) * (goal.z - curZ);
-
-                double nx, ny, nz;
-                if (distSq > 256.0) {
-                    // Player moved very far (>16m): grace-blink beside them with starlight burst
-                    nx = goal.x;
-                    ny = goal.y;
-                    nz = goal.z;
-                    botLevel.sendParticles(ParticleTypes.END_ROD, nx, ny + 1.0, nz, 18, 0.45, 0.6, 0.45, 0.04);
-                } else {
-                    // Silky smooth 20 TPS aerial gliding
-                    double alpha = (distSq > 25.0) ? 0.16 : 0.10;
-                    nx = curX + (goal.x - curX) * alpha;
-                    ny = curY + (goal.y - curY) * alpha;
-                    nz = curZ + (goal.z - curZ) * alpha;
-                    if (!isHoverSpaceClear(botLevel, nx, ny, nz)) {
-                        // Slide cleanly around obstacles toward safe goal
-                        nx = curX + (goal.x - curX) * 0.30;
-                        ny = Math.max(ny, goal.y);
-                        nz = curZ + (goal.z - curZ) * 0.30;
-                        if (!isHoverSpaceClear(botLevel, nx, ny, nz)) {
-                            nx = goal.x;
-                            ny = goal.y;
-                            nz = goal.z;
-                        }
-                    }
+                double[] v = HpGodHoverPolicy.stepHorizontalVelocity(gh.vx, gh.vz, safeGoal[0], safeGoal[2], gh.posX, gh.posZ);
+                gh.vx = v[0];
+                gh.vz = v[1];
+                double[] np = applySafeGodStep(botLevel, gh.posX, gh.posY, gh.posZ, gh.vx, gh.vz);
+                gh.posX = np[0];
+                gh.posZ = np[2];
+                gh.posY = gh.posY + (safeGoal[1] - gh.posY) * 0.08;
+                // Keep >= 2m clearance from summoner's face
+                if (HpGodHoverPolicy.isTooCloseToPlayer(Math.hypot(gh.posX - summoner.getX(), gh.posZ - summoner.getZ()))) {
+                    double dx = gh.posX - summoner.getX();
+                    double dz = gh.posZ - summoner.getZ();
+                    double norm = Math.max(0.01, Math.hypot(dx, dz));
+                    gh.posX = summoner.getX() + (dx / norm) * 2.1;
+                    gh.posZ = summoner.getZ() + (dz / norm) * 2.1;
                 }
-                gh.anchorX = nx;
-                gh.anchorY = ny;
-                gh.anchorZ = nz;
-                gh.hasAnchor = true;
-                bot.setPos(nx, ny, nz);
-                faceTarget(bot, target);
+                bot.setPos(gh.posX, gh.posY + bob, gh.posZ);
+                faceTarget(bot, summoner);
             } else {
-                // Even if summoner left dimension or logged off, hover serenely in place (never fall!)
+                // HOVER mode: stay at summoned anchor! Gentle vertical bob + occasional slow <=0.4m/s drift within 4m radius
                 if (!gh.hasAnchor) {
-                    gh.anchorX = bot.getX();
-                    gh.anchorY = bot.getY();
-                    gh.anchorZ = bot.getZ();
+                    double[] safe = findCeilingSafeAnchor(botLevel, bot.getX(), bot.getY(), bot.getZ());
+                    gh.anchorX = safe[0];
+                    gh.anchorY = safe[1];
+                    gh.anchorZ = safe[2];
+                    gh.posX = safe[0];
+                    gh.posY = safe[1];
+                    gh.posZ = safe[2];
+                    gh.driftGoalX = safe[0];
+                    gh.driftGoalZ = safe[2];
                     gh.hasAnchor = true;
                 }
-                bot.setPos(gh.anchorX, gh.anchorY + bob * 0.6, gh.anchorZ);
+                if (gh.driftPauseTicks > 0) {
+                    gh.driftPauseTicks--;
+                    gh.vx *= 0.75;
+                    gh.vz *= 0.75;
+                    if (gh.driftPauseTicks == 0) {
+                        double ang = java.util.concurrent.ThreadLocalRandom.current().nextDouble(0.0, Math.PI * 2.0);
+                        double r = 1.2 + java.util.concurrent.ThreadLocalRandom.current().nextDouble(0.0, HpGodHoverPolicy.HOVER_DRIFT_RADIUS - 1.2);
+                        gh.driftGoalX = gh.anchorX + Math.cos(ang) * r;
+                        gh.driftGoalZ = gh.anchorZ + Math.sin(ang) * r;
+                    }
+                } else {
+                    double[] v = HpGodHoverPolicy.stepHorizontalVelocity(gh.vx, gh.vz, gh.driftGoalX, gh.driftGoalZ, gh.posX, gh.posZ);
+                    gh.vx = v[0];
+                    gh.vz = v[1];
+                    if (Math.hypot(gh.driftGoalX - gh.posX, gh.driftGoalZ - gh.posZ) < 0.25) {
+                        gh.driftPauseTicks = 60 + java.util.concurrent.ThreadLocalRandom.current().nextInt(60);
+                    }
+                }
+                double[] np = applySafeGodStep(botLevel, gh.posX, gh.posY, gh.posZ, gh.vx, gh.vz);
+                gh.posX = np[0];
+                gh.posZ = np[2];
+                bot.setPos(gh.posX, gh.posY + bob, gh.posZ);
+                if (summoner != null && bot.distanceTo(summoner) <= 18.0) {
+                    faceTarget(bot, summoner);
+                }
             }
 
-            if ((serverTick % 4L) == 0L) {
+            if ((serverTick % 6L) == 0L) {
                 botLevel.sendParticles(
                         ParticleTypes.END_ROD,
                         bot.getX(), bot.getY() + 0.12, bot.getZ(),
-                        2, 0.24, 0.08, 0.24, 0.01
+                        2, 0.22, 0.08, 0.22, 0.01
                 );
             }
         }
+    }
+
+    private static double[] applySafeGodStep(ServerLevel level, double curX, double curY, double curZ, double vx, double vz) {
+        double nx = curX + vx;
+        double nz = curZ + vz;
+        if (isHoverSpaceClear(level, nx, curY, nz)) {
+            return new double[]{nx, curY, nz};
+        }
+        return new double[]{curX, curY, curZ};
     }
 
     public boolean walkMerchantTo(MinecraftServer server, String botName, String targetPlayerName) {

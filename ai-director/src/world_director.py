@@ -263,6 +263,8 @@ class WorldDirector:
         self.god_last_active: float = 0.0
         self.god_summoner: str | None = None
         self.god_dimension: str = "minecraft:overworld"
+        self.god_mode: str = "hover"
+        self.god_pos: tuple[float, float, float] | None = None
         self.active_roaming: dict[str, ActiveRoamingNpc] = {}
         self.active_roles: dict[str, ActiveRoleNpc] = {}
         self.active_trials: dict[str, ActiveAscensionTrial] = {}
@@ -2263,12 +2265,27 @@ class WorldDirector:
                     f"execute in {dim} run playsound minecraft:block.beacon.activate master @a[distance=..40] {gx:.1f} {gy:.1f} {gz:.1f} 0.8 1.2"
                 )
                 self.god_active = True
+                self.god_mode = "hover"
+                self.god_pos = (gx, gy, gz)
                 log.info("Summoned Seraph Aetherion hovering near %s at %.1f %.1f %.1f (%s)", player, gx, gy, gz, dim)
             else:
-                if self.god_dimension != dim:
+                same_dim = (self.god_dimension == dim)
+                dist_to_god = 999.0
+                if same_dim and self.god_pos is not None:
+                    dist_to_god = math.dist((gx, gy, gz), self.god_pos)
+                if (not same_dim) or (dist_to_god > 24.0):
+                    # HP.5: >24m or cross-dimension -> relocate God to new summon anchor in HOVER mode!
                     await self.rcon.command(f"execute in {dim} run tp {mc_name} {gx:.1f} {gy:.1f} {gz:.1f}")
-                await self.rcon.command(f"effect give {mc_name} minecraft:glowing 300 0 true")
-                await self.rcon.command(f"humanai godhover {mc_name} {player}")
+                    await self.rcon.command(f"effect give {mc_name} minecraft:glowing 300 0 true")
+                    await self.rcon.command(f"humanai godhover {mc_name} {player}")
+                    self.god_pos = (gx, gy, gz)
+                    self.god_mode = "hover"
+                else:
+                    # HP.5: <=24m same dim -> stay put, stop drifting & face speaker for 10s!
+                    try:
+                        await self.rcon.command(f"humanai godtalk {mc_name} {player}")
+                    except Exception:  # noqa: BLE001
+                        pass
 
             self.god_last_active = now_ts
             self.god_summoner = player
@@ -2298,6 +2315,8 @@ class WorldDirector:
         finally:
             self.god_active = False
             self.god_summoner = None
+            self.god_mode = "hover"
+            self.god_pos = None
 
     async def _query_day_count(self) -> int:
         try:
@@ -2733,6 +2752,8 @@ class WorldDirector:
         _, live_world = await self._build_live_world_snapshot(player, include_god_cds=True)
         live_world["divine_favor"] = favor
         live_world["favor_rank"] = self.memory.favor_rank(favor)
+        live_world["god_summoner"] = self.god_summoner or ""
+        live_world["god_physical"] = is_physical
         mem_block = await self._build_human_memory_block("god_aetherion", player, message)
 
         user_ctx = (
@@ -2778,6 +2799,14 @@ class WorldDirector:
         result = await self.guardrails.execute_god_tool(
             player, decision.tool, decision.args, live_world=live_world, message=message
         )
+        if result.executed:
+            if result.note.startswith("GOD_MODE_FOLLOW"):
+                self.god_mode = "follow"
+            elif result.note.startswith("GOD_MODE_HOVER"):
+                self.god_mode = "hover"
+                ppos_now = self.player_positions.get(player)
+                if ppos_now:
+                    self.god_pos = (ppos_now[0], ppos_now[1] + 2.4, ppos_now[2])
         await self._sync_player_second_wind(player)
         speech = decision.speech
         sys_note = ""
@@ -6376,7 +6405,8 @@ class WorldDirector:
                 if not used_snap and tick_counter % 3 == 1:
                     await self.refresh_online_players()
 
-                if self.god_active and (now - self.god_last_active) >= self.settings.god_idle_timeout_sec:
+                god_timeout = 600 if self.god_mode == "follow" else self.settings.god_idle_timeout_sec
+                if self.god_active and (now - self.god_last_active) >= god_timeout:
                     await self.dismiss_god(silent=False)
                 elif self.god_active:
                     await self.rcon.command(

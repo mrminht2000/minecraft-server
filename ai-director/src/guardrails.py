@@ -396,6 +396,45 @@ class GuardedActionExecutor:
         if tool == "dismiss":
             return GuardedResult(True, "DISMISS_GOD")
 
+        # 1B (HP.5). Free hover/follow controls (summoner-only, bypass Forsaken favor block!)
+        if tool in {"follow_player", "stay_here"}:
+            lw = live_world or {}
+            summoner = str(lw.get("god_summoner") or "")
+            if not lw.get("god_physical", True):
+                return GuardedResult(
+                    False,
+                    "Ta đang ở xa, hãy gọi lại để ta hiện diện cạnh ngươi trước."
+                    if is_vi
+                    else "I speak only from afar just now; summon me near before bidding me move.",
+                )
+            if summoner and summoner.lower() != player.lower():
+                return GuardedResult(
+                    False,
+                    f"Ta đang hiện diện theo lời gọi của {summoner}, {player}."
+                    if is_vi
+                    else f"I currently attend {summoner}'s call, {player}.",
+                )
+            target_mode = "follow" if tool == "follow_player" else "hover"
+            try:
+                resp = await self.rcon.command(f"humanai godmode Aetherion {target_mode} {player}")
+                if resp and "unknown or incomplete command" in resp.lower():
+                    log.debug("Old jar does not support humanai godmode — skipping gracefully.")
+            except Exception as exc:  # noqa: BLE001
+                log.debug("godmode note: %s", exc)
+            if tool == "follow_player":
+                speech = (
+                    f"Ta sẽ lơ lửng theo sau ngươi, {player}. Nói 'ở lại đây' khi muốn ta dừng."
+                    if is_vi
+                    else f"I shall drift at thy back, {player}. Bid me 'stay here' when thou wish me to linger."
+                )
+                return GuardedResult(True, f"GOD_MODE_FOLLOW {player}", speech_override=speech)
+            speech = (
+                f"Ta sẽ tĩnh tại nơi này, {player}."
+                if is_vi
+                else f"I shall linger peacefully here, {player}."
+            )
+            return GuardedResult(True, f"GOD_MODE_HOVER {player}", speech_override=speech)
+
         # Divine Favor & Moral Judgment check!
         favor = await self.memory.get_divine_favor(player)
         cd_mult = 0.75 if favor >= 40 else 1.0  # Chosen (-25% regular blessing cooldowns!)

@@ -345,6 +345,45 @@ public final class HumanAiCommands {
                                         )
                                 )
                         )
+                        .then(Commands.literal("godmode")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .then(Commands.argument("mode", StringArgument.word())
+                                                .then(Commands.argument("requester", StringArgument.word())
+                                                        .executes(ctx -> {
+                                                            String botName = StringArgument.getString(ctx, "player");
+                                                            String mode = StringArgument.getString(ctx, "mode");
+                                                            String req = StringArgument.getString(ctx, "requester");
+                                                            String res = manager.setGodMode(ctx.getSource().getServer(), botName, mode, req);
+                                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                            return res.startsWith("GOD_MODE") ? 1 : 0;
+                                                        })
+                                                )
+                                        )
+                                )
+                        )
+                        .then(Commands.literal("godtalk")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .then(Commands.argument("speaker", StringArgument.word())
+                                                .executes(ctx -> {
+                                                    String botName = StringArgument.getString(ctx, "player");
+                                                    String speaker = StringArgument.getString(ctx, "speaker");
+                                                    boolean ok = manager.notifyGodTalk(ctx.getSource().getServer(), botName, speaker);
+                                                    ctx.getSource().sendSuccess(() -> Component.literal(ok ? "GOD_TALK " + speaker : "GOD_TALK_IGNORED"), false);
+                                                    return ok ? 1 : 0;
+                                                })
+                                        )
+                                )
+                        )
+                        .then(Commands.literal("godstatus")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .executes(ctx -> {
+                                            String botName = StringArgument.getString(ctx, "player");
+                                            String res = manager.getGodStatus(ctx.getSource().getServer(), botName);
+                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                            return 1;
+                                        })
+                                )
+                        )
                         .then(Commands.literal("ungod")
                                 .then(Commands.argument("player", StringArgument.word())
                                         .executes(ctx -> {
