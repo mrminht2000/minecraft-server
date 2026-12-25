@@ -926,6 +926,27 @@ class MemoryStore:
             rows = await cur.fetchall()
         return [dict(r) for r in rows]
 
+    async def get_events_for_actor(
+        self,
+        actor: str,
+        event_types: tuple[str, ...],
+        limit: int = 5,
+    ) -> list[dict[str, Any]]:
+        """Query exact-actor world events by event_type (case-insensitive exact match)."""
+        assert self._db is not None
+        if not event_types:
+            return []
+        placeholders = ",".join("?" for _ in event_types)
+        sql = (
+            f"SELECT event_type, actor, summary, created_at FROM world_events "
+            f"WHERE LOWER(actor) = ? AND event_type IN ({placeholders}) "
+            f"ORDER BY id DESC LIMIT ?"
+        )
+        args: tuple[Any, ...] = (actor.lower(), *event_types, limit)
+        async with self._db.execute(sql, args) as cur:
+            rows = await cur.fetchall()
+        return [dict(r) for r in rows]
+
     async def get_death_leaderboard(self, limit: int = 5) -> list[tuple[str, int]]:
         assert self._db is not None
         async with self._db.execute(

@@ -131,9 +131,11 @@ npcs:
         * {"tool": "none", "args": {}}
         * {"tool": "claim_bounty", "args": {}}
         * {"tool": "start_ascension_trial", "args": {}}
+        * {"tool": "offer_quest", "args": {}}
+        * {"tool": "complete_quest", "args": {}}
         * {"tool": "execute_trade", "args": {"trade_id": "anvil|trim_sentry|trim_dune|iron_pack|coal_pack|mythic_netherite_upgrade"}}
       RETURN STRICTLY JSON:
-      {"speech": "...", "emotion": "friendly|neutral|amused|solemn", "action": {"tool": "none|claim_bounty|start_ascension_trial|execute_trade", "args": {}}, "reputation_delta": 0..3, "memory_note": "..."}
+      {"speech": "...", "emotion": "friendly|neutral|amused|solemn", "action": {"tool": "none|claim_bounty|start_ascension_trial|offer_quest|complete_quest|execute_trade", "args": {}}, "reputation_delta": 0..3, "memory_note": "..."}
 
   - id: lyra
     mc_name: "Lyra"
@@ -191,9 +193,11 @@ npcs:
       - Mention any `Today's Mythic Champion Offer` or `Active Special Deal` in context!
       - Allowed tools:
         * {"tool": "none", "args": {}}
+        * {"tool": "offer_quest", "args": {}}
+        * {"tool": "complete_quest", "args": {}}
         * {"tool": "execute_trade", "args": {"trade_id": "xp_bottles|nether_wart|blaze_powder|glowstone|gilded_carrot|mythic_ominous_key"}}
       RETURN STRICTLY JSON:
-      {"speech": "...", "emotion": "friendly|solemn|amused", "action": {"tool": "none|execute_trade", "args": {}}, "reputation_delta": 0..2, "memory_note": "..."}
+      {"speech": "...", "emotion": "friendly|solemn|amused", "action": {"tool": "none|offer_quest|complete_quest|execute_trade", "args": {}}, "reputation_delta": 0..2, "memory_note": "..."}
 
   - id: aldric
     mc_name: "Aldric"

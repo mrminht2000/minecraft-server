@@ -62,6 +62,16 @@ def _has_any(text: str, keywords: tuple[str, ...]) -> bool:
     return False
 
 
+def _has_word(text: str, words: tuple[str, ...]) -> bool:
+    """Whole-word/phrase match on accent-stripped text, allowing optional plural 's'."""
+    plain = _strip_vi(text)
+    for w in words:
+        w_plain = _strip_vi(w).strip()
+        if w_plain and re.search(rf"(?<![a-z0-9]){re.escape(w_plain)}s?(?![a-z0-9])", plain):
+            return True
+    return False
+
+
 _VI_STRONG_PHRASES: tuple[str, ...] = (
     "xin chao", "o dau", "o day", "the nao", "thu thach", "cong nap",
     "troi sang", "troi quang", "troi mua", "het mua", "hoi mau",
@@ -1145,7 +1155,13 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
                 reputation_delta=0,
                 memory_note="",
             )
-        if _has_any(msg, ("quest", "task", "errand", "work", "job", "redeem", "nhiệm vụ", "nhiem vu", "việc gì", "viec gi", "chuộc lỗi", "chuoc loi")):
+        if _has_word(msg, (
+            "quest", "task", "errand", "work", "job", "chore", "redeem",
+            "what do i need to do", "how to raise rep", "how do i fix",
+            "nhiệm vụ", "việc gì", "nhận việc", "xin việc", "làm việc",
+            "gỡ án", "chuộc lỗi", "chuộc tội", "sửa sai", "làm sao tăng danh vọng",
+            "tăng danh vọng", "phụ việc", "làm gì để",
+        )):
             if ctx.active_quest_summary:
                 return NpcDecision(
                     speech=(
@@ -1266,7 +1282,7 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
         )
 
     # Quest completion / offer detection across Guild NPCs
-    if _has_any(msg, ("quest", "task", "errand", "work", "job", "nhiệm vụ", "việc gì")):
+    if _has_word(msg, ("quest", "task", "errand", "work", "job", "nhiệm vụ", "việc gì")):
         if ctx.active_quest_summary:
             return NpcDecision(
                 speech=f"You already carry a Guild task, {p}: {ctx.active_quest_summary[:130]}. Bring back the goods when ready!",
