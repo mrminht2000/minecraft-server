@@ -856,7 +856,185 @@ public final class HumanAiCommands {
                         )
                         .then(buildWorkerCommand(manager))
                         .then(buildMiraCommand(manager))
+                        .then(buildTomasCommand(manager))
         );
+    }
+
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> buildTomasCommand(HumanAiManager manager) {
+        TomasFarmManager tm = manager.getTomasManager();
+        return Commands.literal("tomas")
+                .then(Commands.literal("addfield")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("x1", IntegerArgument.integer())
+                                        .then(Commands.argument("y1", IntegerArgument.integer())
+                                                .then(Commands.argument("z1", IntegerArgument.integer())
+                                                        .then(Commands.argument("x2", IntegerArgument.integer())
+                                                                .then(Commands.argument("y2", IntegerArgument.integer())
+                                                                        .then(Commands.argument("z2", IntegerArgument.integer())
+                                                                                .executes(ctx -> {
+                                                                                    String res = tm.addField(
+                                                                                            ctx.getSource().getServer(),
+                                                                                            StringArgument.getString(ctx, "id"),
+                                                                                            new net.minecraft.core.BlockPos(
+                                                                                                    IntegerArgument.getInteger(ctx, "x1"),
+                                                                                                    IntegerArgument.getInteger(ctx, "y1"),
+                                                                                                    IntegerArgument.getInteger(ctx, "z1")
+                                                                                            ),
+                                                                                            new net.minecraft.core.BlockPos(
+                                                                                                    IntegerArgument.getInteger(ctx, "x2"),
+                                                                                                    IntegerArgument.getInteger(ctx, "y2"),
+                                                                                                    IntegerArgument.getInteger(ctx, "z2")
+                                                                                            )
+                                                                                    );
+                                                                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                                                    return res.startsWith("ERR") ? 0 : 1;
+                                                                                })))))))))
+                .then(Commands.literal("clearfields")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .executes(ctx -> {
+                                    String res = tm.clearFields(ctx.getSource().getServer(), StringArgument.getString(ctx, "id"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return res.startsWith("ERR") ? 0 : 1;
+                                })))
+                .then(Commands.literal("setproduce")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("x", IntegerArgument.integer())
+                                        .then(Commands.argument("y", IntegerArgument.integer())
+                                                .then(Commands.argument("z", IntegerArgument.integer())
+                                                        .executes(ctx -> {
+                                                            String res = tm.setProduceChest(
+                                                                    ctx.getSource().getServer(),
+                                                                    StringArgument.getString(ctx, "id"),
+                                                                    new net.minecraft.core.BlockPos(
+                                                                            IntegerArgument.getInteger(ctx, "x"),
+                                                                            IntegerArgument.getInteger(ctx, "y"),
+                                                                            IntegerArgument.getInteger(ctx, "z")
+                                                                    )
+                                                            );
+                                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                            return res.startsWith("ERR") ? 0 : 1;
+                                                        }))))))
+                .then(Commands.literal("setsupply")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("x", IntegerArgument.integer())
+                                        .then(Commands.argument("y", IntegerArgument.integer())
+                                                .then(Commands.argument("z", IntegerArgument.integer())
+                                                        .executes(ctx -> {
+                                                            String res = tm.setSupplyChest(
+                                                                    ctx.getSource().getServer(),
+                                                                    StringArgument.getString(ctx, "id"),
+                                                                    new net.minecraft.core.BlockPos(
+                                                                            IntegerArgument.getInteger(ctx, "x"),
+                                                                            IntegerArgument.getInteger(ctx, "y"),
+                                                                            IntegerArgument.getInteger(ctx, "z")
+                                                                    )
+                                                            );
+                                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                            return res.startsWith("ERR") ? 0 : 1;
+                                                        }))))))
+                .then(Commands.literal("placechests")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("x", IntegerArgument.integer())
+                                        .then(Commands.argument("y", IntegerArgument.integer())
+                                                .then(Commands.argument("z", IntegerArgument.integer())
+                                                        .executes(ctx -> {
+                                                            String res = tm.placeFarmChests(
+                                                                    ctx.getSource().getServer(),
+                                                                    StringArgument.getString(ctx, "id"),
+                                                                    new net.minecraft.core.BlockPos(
+                                                                            IntegerArgument.getInteger(ctx, "x"),
+                                                                            IntegerArgument.getInteger(ctx, "y"),
+                                                                            IntegerArgument.getInteger(ctx, "z")
+                                                                    )
+                                                            );
+                                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                            return res.startsWith("ERR") ? 0 : 1;
+                                                        }))))))
+                .then(Commands.literal("setpen")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("x1", IntegerArgument.integer())
+                                        .then(Commands.argument("y1", IntegerArgument.integer())
+                                                .then(Commands.argument("z1", IntegerArgument.integer())
+                                                        .then(Commands.argument("x2", IntegerArgument.integer())
+                                                                .then(Commands.argument("y2", IntegerArgument.integer())
+                                                                        .then(Commands.argument("z2", IntegerArgument.integer())
+                                                                                .executes(ctx -> {
+                                                                                    String res = tm.setPen(
+                                                                                            ctx.getSource().getServer(),
+                                                                                            StringArgument.getString(ctx, "id"),
+                                                                                            new net.minecraft.core.BlockPos(
+                                                                                                    IntegerArgument.getInteger(ctx, "x1"),
+                                                                                                    IntegerArgument.getInteger(ctx, "y1"),
+                                                                                                    IntegerArgument.getInteger(ctx, "z1")
+                                                                                            ),
+                                                                                            new net.minecraft.core.BlockPos(
+                                                                                                    IntegerArgument.getInteger(ctx, "x2"),
+                                                                                                    IntegerArgument.getInteger(ctx, "y2"),
+                                                                                                    IntegerArgument.getInteger(ctx, "z2")
+                                                                                            )
+                                                                                    );
+                                                                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                                                    return res.startsWith("ERR") ? 0 : 1;
+                                                                                })))))))))
+                .then(Commands.literal("feeding")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("allowed", com.mojang.brigadier.arguments.BoolArgumentType.bool())
+                                        .executes(ctx -> {
+                                            String res = tm.setFeeding(
+                                                    StringArgument.getString(ctx, "id"),
+                                                    com.mojang.brigadier.arguments.BoolArgumentType.getBool(ctx, "allowed"),
+                                                    H2TomasPolicy.MAX_PEN_SPECIES_CAP
+                                            );
+                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                            return res.startsWith("ERR") ? 0 : 1;
+                                        })
+                                        .then(Commands.argument("cap", IntegerArgument.integer(1, 99))
+                                                .executes(ctx -> {
+                                                    String res = tm.setFeeding(
+                                                            StringArgument.getString(ctx, "id"),
+                                                            com.mojang.brigadier.arguments.BoolArgumentType.getBool(ctx, "allowed"),
+                                                            IntegerArgument.getInteger(ctx, "cap")
+                                                    );
+                                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                    return res.startsWith("ERR") ? 0 : 1;
+                                                })))))
+                .then(Commands.literal("bonemeal")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("allowed", com.mojang.brigadier.arguments.BoolArgumentType.bool())
+                                        .executes(ctx -> {
+                                            String res = tm.setBoneMeal(
+                                                    StringArgument.getString(ctx, "id"),
+                                                    com.mojang.brigadier.arguments.BoolArgumentType.getBool(ctx, "allowed")
+                                            );
+                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                            return res.startsWith("ERR") ? 0 : 1;
+                                        }))))
+                .then(Commands.literal("start")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .executes(ctx -> {
+                                    String res = tm.startContract(ctx.getSource().getServer(), StringArgument.getString(ctx, "id"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return res.startsWith("ERR") ? 0 : 1;
+                                })))
+                .then(Commands.literal("status")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .executes(ctx -> {
+                                    String res = tm.statusLine(StringArgument.getString(ctx, "id"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return res.startsWith("ERR") ? 0 : 1;
+                                })))
+                .then(Commands.literal("forcedcount")
+                        .executes(ctx -> {
+                            int cnt = tm.countAllForcedChunks();
+                            ctx.getSource().sendSuccess(() -> Component.literal("FORCED_CHUNKS=" + cnt), false);
+                            return 1;
+                        }))
+                .then(Commands.literal("releaseall")
+                        .executes(ctx -> {
+                            int rel = tm.releaseAllForcedChunks(ctx.getSource().getServer());
+                            ctx.getSource().sendSuccess(() -> Component.literal("RELEASED_CHUNKS=" + rel), false);
+                            return 1;
+                        }));
     }
 
     private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> buildMiraCommand(HumanAiManager manager) {

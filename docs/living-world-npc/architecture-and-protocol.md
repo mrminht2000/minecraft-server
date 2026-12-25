@@ -193,3 +193,11 @@ sequenceDiagram
 - **`H1MiraPlanner.java` (pure Java)**: vùng `<= 128×64×128`, phân tích biển EN/VI (`đồ chung`/`drop`, `linh tinh`/`misc`, danh mục đa ngôn ngữ), ưu tiên đích `ItemFrame/Bundle chính xác → biển danh mục → linh tinh`, không bao giờ rút từ rương chưa đánh dấu. Gom cụm điểm đứng `4.5` block, xếp tối đa `36` stack ít điểm đứng nhất mỗi chuyến + Nearest-Neighbor + 2-Opt (`54.6%` giảm quãng đường trung bình trên 50 kho ngẫu nhiên).
 - **`MiraStorageManager.java`**: chỉ thao tác `Chest`, `Trapped Chest`, `Barrel` (bỏ qua Ender Chest, Shulker đã đặt, Hopper, lò và rương loot table). Quét chia lát `<= 24` rương/tick qua `LevelChunk.getBlockEntities()`. Đánh dấu `SaveGuard.markBlock` cho **cả hai nửa** rương đôi, chỉ gộp/xếp khi `getEntitiesWithContainerOpen().isEmpty()`. Trừ lương `1` Emerald mỗi `scaledUnitsPerEmerald(54, mult)` stack **thật sự di chuyển** (kho sạch không trừ tiền).
 - Lệnh RCON: `/humanai mira synccats|start|rescan|status|adddrop|placedrop|label|labelpos|propose|audit`.
+
+---
+
+## 10. Thợ Nông Trại `Tomas` / `Alder` (Phase H2)
+- **`H2TomasPolicy.java` (pure Java)**: tối đa `8` ruộng (`<= 64×16×64`), tổng tối đa `64` chunk distinct, thức dậy khi `>= 64` cây chín hoặc `>= 30%`, giữ server không pause khi `0` người chơi online & còn cây đang lớn, trần chuồng `1..24`/loài, dự trữ hạt bằng số cây đang trồng.
+- **`FarmlandTrampleMixin`**: chặn dẫm hỏng đất ruộng cho mọi thợ đã đăng ký (`0` đất hỏng / `500+` cây).
+- **`TomasFarmManager.java`**: xử lý đủ 16 loại cây bằng `Block.getDrops` (giữ dây dưa/bí, cắt mía/tre/xương rồng/tảo bẹ từ đốt thứ 2 từ trên xuống), rương nông sản đầy không vứt đồ (`WORKER_PRODUCE_FULL`), bone meal tùy chọn, cho thú ăn opt-in, đối chiếu `forcedChunkKeys` lúc `SERVER_STARTED` và nhả sạch khi `stop`/`releaseall`.
+- Lệnh RCON: `/humanai tomas addfield|clearfields|setproduce|setsupply|placechests|setpen|feeding|bonemeal|start|status|forcedcount|releaseall`.

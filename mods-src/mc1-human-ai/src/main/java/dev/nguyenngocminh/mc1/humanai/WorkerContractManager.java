@@ -79,6 +79,21 @@ public final class WorkerContractManager {
         public int totalUnitsDone = 0;
         public final List<BlockPos> dropChests = new ArrayList<>();
         public boolean dropChestKitPlaced = false;
+        // H2 Tomas persisted fields
+        public final List<H2TomasPolicy.FieldBox> farmFields = new ArrayList<>();
+        public BlockPos penMin = null;
+        public BlockPos penMax = null;
+        public BlockPos produceChestPos = null;
+        public BlockPos supplyChestPos = null;
+        public boolean produceKitPlaced = false;
+        public boolean supplyKitPlaced = false;
+        public boolean useBoneMeal = true;
+        public boolean feedingAllowed = false;
+        public int penSpeciesCap = H2TomasPolicy.MAX_PEN_SPECIES_CAP;
+        public int feedUnitsRemaining = 0;
+        public int cropsHarvestedTotal = 0;
+        public int animalsFedTotal = 0;
+        public final Set<Long> forcedChunkKeys = ConcurrentHashMap.newKeySet();
         public final ItemEscrow escrow = new ItemEscrow();
 
         public WorkerContract(String id, String workerType, String workerId, String ownerName) {
@@ -400,6 +415,7 @@ public final class WorkerContractManager {
         this.dirty = true;
         // Drop escrow items safely into first drop chest, then pay chest if loaded
         if (server != null) {
+            releaseContractForcedChunks(server, c);
             ServerLevel lvl = resolveLevel(server, c.dimId);
             if (lvl != null && !c.escrow.isEmpty()) {
                 for (BlockPos dp : c.dropChests) {
@@ -413,6 +429,16 @@ public final class WorkerContractManager {
                     }
                 }
             }
+            if (lvl != null && c.produceChestPos != null && !c.escrow.isEmpty() && lvl.isLoaded(c.produceChestPos)) {
+                BlockEntity pbe = lvl.getBlockEntity(c.produceChestPos);
+                if (pbe instanceof Container pcont && !(pbe instanceof RandomizableContainerBlockEntity pr && pr.getLootTable() != null)) {
+                    List<ItemStack> left = depositIntoContainer(pcont, c.escrow.drainAll());
+                    for (ItemStack rem : left) c.escrow.add(rem);
+                    SaveGuard.markBlock(lvl, c.produceChestPos);
+                }
+            }
+            removeKitChestIfEmpty(lvl, c.produceChestPos, c.produceKitPlaced);
+            removeKitChestIfEmpty(lvl, c.supplyChestPos, c.supplyKitPlaced);
             if (lvl != null && c.dropChestKitPlaced && !c.dropChests.isEmpty()) {
                 BlockPos dp0 = c.dropChests.get(0);
                 if (lvl.isLoaded(dp0)) {
@@ -470,6 +496,34 @@ public final class WorkerContractManager {
             c.priceMultiplier = H0WorkerPolicy.recalcDownwardOnly(c.priceMultiplier, target);
             c.dirty = true;
             idx++;
+        }
+    }
+
+    public static void releaseContractForcedChunks(MinecraftServer server, WorkerContract c) {
+        if (server == null || c == null || c.forcedChunkKeys.isEmpty()) return;
+        ServerLevel lvl = resolveLevel(server, c.dimId);
+        if (lvl != null) {
+            for (Long key : new ArrayList<>(c.forcedChunkKeys)) {
+                int cx = (int) (key >> 32);
+                int cz = (int) (long) key;
+                lvl.setChunkForced(cx, cz, false);
+            }
+        }
+        c.forcedChunkKeys.clear();
+        c.dirty = true;
+    }
+
+    private static void removeKitChestIfEmpty(ServerLevel lvl, BlockPos pos, boolean isKit) {
+        if (lvl == null || pos == null || !isKit || !lvl.isLoaded(pos)) return;
+        BlockEntity be = lvl.getBlockEntity(pos);
+        if (be instanceof Container cont && cont.isEmpty()) {
+            BlockPos sp = pos.above();
+            lvl.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+            SaveGuard.markBlock(lvl, pos);
+            if (lvl.isLoaded(sp) && lvl.getBlockState(sp).is(Blocks.OAK_SIGN)) {
+                lvl.setBlockAndUpdate(sp, Blocks.AIR.defaultBlockState());
+                SaveGuard.markBlock(lvl, sp);
+            }
         }
     }
 
@@ -936,6 +990,36 @@ public final class WorkerContractManager {
                 tag.putInt("paidUnitsRemaining", c.paidUnitsRemaining);
                 tag.putInt("totalUnitsDone", c.totalUnitsDone);
                 tag.putBoolean("dropChestKitPlaced", c.dropChestKitPlaced);
+                ListTag fieldsTag = new ListTag();
+                for (H2TomasPolicy.FieldBox fb : c.farmFields) {
+                    CompoundTag ft = new CompoundTag();
+                    ft.putIntArray("min", new int[]{fb.minX(), fb.minY(), fb.minZ()});
+                    ft.putIntArray("max", new int[]{fb.maxX(), fb.maxY(), fb.maxZ()});
+                    fieldsTag.add(ft);
+                }
+                tag.put("farmFields", fieldsTag);
+                if (c.penMin != null && c.penMax != null) {
+                    tag.putIntArray("penMin", new int[]{c.penMin.getX(), c.penMin.getY(), c.penMin.getZ()});
+                    tag.putIntArray("penMax", new int[]{c.penMax.getX(), c.penMax.getY(), c.penMax.getZ()});
+                }
+                if (c.produceChestPos != null) {
+                    tag.putIntArray("produceChestPos", new int[]{c.produceChestPos.getX(), c.produceChestPos.getY(), c.produceChestPos.getZ()});
+                }
+                if (c.supplyChestPos != null) {
+                    tag.putIntArray("supplyChestPos", new int[]{c.supplyChestPos.getX(), c.supplyChestPos.getY(), c.supplyChestPos.getZ()});
+                }
+                tag.putBoolean("produceKitPlaced", c.produceKitPlaced);
+                tag.putBoolean("supplyKitPlaced", c.supplyKitPlaced);
+                tag.putBoolean("useBoneMeal", c.useBoneMeal);
+                tag.putBoolean("feedingAllowed", c.feedingAllowed);
+                tag.putInt("penSpeciesCap", c.penSpeciesCap);
+                tag.putInt("feedUnitsRemaining", c.feedUnitsRemaining);
+                tag.putInt("cropsHarvestedTotal", c.cropsHarvestedTotal);
+                tag.putInt("animalsFedTotal", c.animalsFedTotal);
+                long[] fcArr = new long[c.forcedChunkKeys.size()];
+                int fi = 0;
+                for (Long k : c.forcedChunkKeys) fcArr[fi++] = k;
+                tag.putLongArray("forcedChunkKeys", fcArr);
                 ListTag dropsTag = new ListTag();
                 for (BlockPos dp : c.dropChests) {
                     CompoundTag dpos = new CompoundTag();
@@ -1006,6 +1090,39 @@ public final class WorkerContractManager {
                 c.paidUnitsRemaining = tag.getInt("paidUnitsRemaining").orElse(0);
                 c.totalUnitsDone = tag.getInt("totalUnitsDone").orElse(0);
                 c.dropChestKitPlaced = tag.getBoolean("dropChestKitPlaced").orElse(false);
+                c.farmFields.clear();
+                ListTag fieldsTag = tag.getList("farmFields").orElse(new ListTag());
+                for (int fi = 0; fi < fieldsTag.size(); fi++) {
+                    CompoundTag ft = fieldsTag.getCompound(fi).orElse(null);
+                    if (ft == null) continue;
+                    int[] fmin = ft.getIntArray("min").orElse(new int[0]);
+                    int[] fmax = ft.getIntArray("max").orElse(new int[0]);
+                    if (fmin.length == 3 && fmax.length == 3) {
+                        c.farmFields.add(new H2TomasPolicy.FieldBox(fmin[0], fmin[1], fmin[2], fmax[0], fmax[1], fmax[2]));
+                    }
+                }
+                int[] pnMin = tag.getIntArray("penMin").orElse(new int[0]);
+                int[] pnMax = tag.getIntArray("penMax").orElse(new int[0]);
+                if (pnMin.length == 3 && pnMax.length == 3) {
+                    c.penMin = new BlockPos(pnMin[0], pnMin[1], pnMin[2]);
+                    c.penMax = new BlockPos(pnMax[0], pnMax[1], pnMax[2]);
+                }
+                int[] prp = tag.getIntArray("produceChestPos").orElse(new int[0]);
+                if (prp.length == 3) c.produceChestPos = new BlockPos(prp[0], prp[1], prp[2]);
+                int[] spp = tag.getIntArray("supplyChestPos").orElse(new int[0]);
+                if (spp.length == 3) c.supplyChestPos = new BlockPos(spp[0], spp[1], spp[2]);
+                c.produceKitPlaced = tag.getBoolean("produceKitPlaced").orElse(false);
+                c.supplyKitPlaced = tag.getBoolean("supplyKitPlaced").orElse(false);
+                c.useBoneMeal = tag.getBoolean("useBoneMeal").orElse(true);
+                c.feedingAllowed = tag.getBoolean("feedingAllowed").orElse(false);
+                c.penSpeciesCap = H2TomasPolicy.clampPenCap(tag.getInt("penSpeciesCap").orElse(H2TomasPolicy.MAX_PEN_SPECIES_CAP));
+                c.feedUnitsRemaining = tag.getInt("feedUnitsRemaining").orElse(0);
+                c.cropsHarvestedTotal = tag.getInt("cropsHarvestedTotal").orElse(0);
+                c.animalsFedTotal = tag.getInt("animalsFedTotal").orElse(0);
+                c.forcedChunkKeys.clear();
+                for (long fk : tag.getLongArray("forcedChunkKeys").orElse(new long[0])) {
+                    c.forcedChunkKeys.add(fk);
+                }
                 ListTag dropsTag = tag.getList("dropChests").orElse(new ListTag());
                 c.dropChests.clear();
                 for (int d = 0; d < dropsTag.size(); d++) {

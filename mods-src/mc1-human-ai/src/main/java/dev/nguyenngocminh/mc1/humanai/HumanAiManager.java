@@ -248,6 +248,7 @@ public final class HumanAiManager {
     private final BuilderJobManager builderManager = new BuilderJobManager();
     private final WorkerContractManager workerManager = new WorkerContractManager();
     private final MiraStorageManager miraManager = new MiraStorageManager();
+    private final TomasFarmManager tomasManager = new TomasFarmManager();
     private final NpcNavigator navigator = new NpcNavigator();
 
     public NpcNavigator getNavigator() {
@@ -262,10 +263,15 @@ public final class HumanAiManager {
         return miraManager;
     }
 
+    public TomasFarmManager getTomasManager() {
+        return tomasManager;
+    }
+
     public HumanAiManager() {
         builderManager.setManager(this);
         workerManager.setManager(this);
         miraManager.setManager(this);
+        tomasManager.setManager(this);
     }
 
     public boolean isWaterGuardActive(String botName) {
@@ -452,6 +458,7 @@ public final class HumanAiManager {
         if (cleaned > 0) {
             LOGGER.info("[MC1-HUMAN-AI] Cleaned up {} orphaned mc1_mount entities on startup.", cleaned);
         }
+        tomasManager.reconcileForcedChunks(server);
     }
 
     public void onServerStopping(MinecraftServer server) {
@@ -1979,6 +1986,7 @@ public final class HumanAiManager {
         builderManager.tick(server);
         workerManager.tick(server, serverTick);
         miraManager.tick(server, serverTick);
+        tomasManager.tick(server, serverTick);
         tickBubbles(server);
         tickTempBlocks();
         campManager.tick();
