@@ -4645,16 +4645,40 @@ class WorldDirector:
             return "wary"
         return "normal"
 
+    _LOW_REP_CRIME_EVENTS: tuple[str, ...] = ("guild_assault", "ally_attacked", "innocent_slain")
+
     @staticmethod
+    def _build_low_rep_tool_override(npc_id: str) -> str:
+        """Code-generated tool list overriding persona tools when player Guild rep <= -20."""
+        tools = ["none", "offer_quest", "complete_quest"]
+        extra_bullet = ""
+        if npc_id == "orin":
+            tools.append("start_ascension_trial")
+            extra_bullet = (
+                '  * {"tool": "start_ascension_trial", "args": {}} — Only if they explicitly ask for an Ascension Trial.\n'
+            )
+        tool_union = "|".join(tools)
+        return (
+            "\n\nLOW-REP TOOL OVERRIDE (STRICT — THIS REPLACES THE PERSONA TOOL LIST ABOVE):\n"
+            "- Because this player's Valoria Guild reputation is <= -20, you MUST ONLY call tools from this list:\n"
+            '  * {"tool": "none", "args": {}} — Refuse trade or talk in character.\n'
+            '  * {"tool": "offer_quest", "args": {}} — When they ask for a task/job/redemption errand and hold no task from you.\n'
+            '  * {"tool": "complete_quest", "args": {}} — When they say they finished or brought items for your active task.\n'
+            f"{extra_bullet}"
+            "- DO NOT invent quest items, counts, or rewards in your speech — the server announces exact quest details.\n"
+            f'- RETURN STRICTLY JSON: {{"speech": "...", "emotion": "warning|solemn", "action": {{"tool": "{tool_union}", "args": {{}}}}, "reputation_delta": 0, "memory_note": "..."}}'
+        )
+
+    @classmethod
     def _extract_low_rep_reasons(
+        cls,
         player: str,
         events: list[dict[str, Any]],
-        recalled: list[str],
+        recalled: list[str] | None = None,
     ) -> list[str]:
-        """Collect only REAL recorded grievances involving `player` — never invent accusations."""
+        """Collect ONLY exact-actor crime world_events — never match keywords, substrings, or free-text memories."""
         p_low = player.lower()
-        ev_types = {"guild_assault", "ally_attacked", "npc_killed", "merchant_killed"}
-        kw = ("assault", "attacked", "slew", "killed", "betray", "struck", "tấn công", "phản bội")
+        allowed_types = set(cls._LOW_REP_CRIME_EVENTS)
         reasons: list[str] = []
         for ev in events:
             et = str(ev.get("event_type", "")).lower()
@@ -4662,15 +4686,8 @@ class WorldDirector:
             summary = str(ev.get("summary", "")).strip()
             if not summary:
                 continue
-            if (et in ev_types and (actor == p_low or p_low in summary.lower())) or (
-                p_low in summary.lower() and any(k in summary.lower() for k in kw)
-            ):
-                if summary not in reasons:
-                    reasons.append(summary)
-        for mem in recalled:
-            ml = mem.lower()
-            if p_low in ml and any(k in ml for k in kw) and mem not in reasons:
-                reasons.append(mem)
+            if et in allowed_types and actor == p_low and summary not in reasons:
+                reasons.append(summary)
         return reasons[:2]
 
     def _build_low_rep_prompt_block(
@@ -4866,14 +4883,14 @@ class WorldDirector:
         mem_block = await self._build_human_memory_block(npc_id, player, message)
         low_rep_tier = self._low_rep_tier(rep)
         completed_today = await self.memory.get_daily_count(f"quest_daily:{npc_id}:{player.lower()}")
-        recalled_for_reason = (
-            await self.memory.recall_memories(npc_id, player, query_text="assault attacked killed betray", limit=5)
+        crime_events = (
+            await self.memory.get_events_for_actor(player, self._LOW_REP_CRIME_EVENTS, limit=5)
             if low_rep_tier != "normal"
             else []
         )
-        nag_count = self._record_low_rep_nag(npc_id, player, time.time()) if is_traitor else 0
+        nag_count = self._record_low_rep_nag(npc_id, player, time.time()) if (is_traitor and not active_quests) else 0
         low_rep_block = self._build_low_rep_prompt_block(
-            npc_id, player, rep, bool(active_quests), completed_today, events, recalled_for_reason, nag_count
+            npc_id, player, rep, bool(active_quests), completed_today, crime_events, [], nag_count
         )
         red_opts: list[dict[str, Any]] = []
         if is_traitor:
@@ -4913,6 +4930,12 @@ class WorldDirector:
             extra += f"Today's Mythic Champion Offer: {mythic_note}\n"
         if special_deal and not is_traitor:
             extra += f"Active Special Deal for {player} (1 use today): {special_deal['label']} [trade_id={special_deal['trade_id']}] (was {special_deal['orig_cost']}, now {special_deal['deal_cost']}!)\n"
+        if active_quests:
+            aq = active_quests[0]
+            extra += (
+                f"Active quest: {aq['summary']} "
+                f"(progress: {int(aq.get('progress', 0))}/{int(aq['required_count'])})\n"
+            )
 
         user_ctx = (
             f"Player: {player} (Valoria Reputation: {rep} - {self.memory.reputation_rank(rep)})\n"
@@ -4929,9 +4952,10 @@ class WorldDirector:
         )
         wares_rule = "" if is_traitor else self._format_merchant_wares_prompt(cfg)
         move_rule = "" if is_traitor else MERCHANT_MOVE_RULE
+        override_rule = self._build_low_rep_tool_override(npc_id) if is_traitor else ""
         try:
             decision = await self.brain.decide(
-                system_prompt=cfg["system_prompt"] + wares_rule + move_rule + CONVERSATION_STYLE_RULE,
+                system_prompt=cfg["system_prompt"] + wares_rule + move_rule + override_rule + CONVERSATION_STYLE_RULE,
                 history=history,
                 user_context=user_ctx,
                 fallback_speech=cfg["fallback_speech"],
@@ -4978,6 +5002,19 @@ class WorldDirector:
             log.info("Blocked forbidden tool %r for Guild traitor %s (rep=%d) at %s", tool_name, player, rep, npc_id)
             tool_name = "none"
             decision.tool = "none"
+            tier_key = "low_rep_hated" if rep <= -50 else "low_rep_scorned"
+            lang_key = f"{tier_key}_{'vi' if _is_vietnamese(message) else 'en'}"
+            ref_pool = cfg.get(lang_key) if isinstance(cfg.get(lang_key), list) else []
+            if ref_pool:
+                decision.speech = self._pick_variant(npc_id, lang_key, ref_pool).replace("{player}", player)
+            else:
+                decision.speech = (
+                    f"Hội đang từ chối giao dịch với ngươi, {player} — xin việc chuộc lỗi đi."
+                    if _is_vietnamese(message)
+                    else f"The Guild refuses trade with you, {player} — ask for a redemption task instead."
+                )
+            decision.memory_note = ""
+            decision.memory_tags = []
 
         wants_come = (not is_traitor) and (
             tool_name == "come_here"
@@ -5030,22 +5067,24 @@ class WorldDirector:
                 decision.speech = f"Steady now, {player} — {note}"
                 trade_note = ""
         elif tool_name == "offer_quest":
-            ok, note = await self._offer_dynamic_quest(player, npc_id, cfg["display_name"])
+            is_vi_msg = _is_vietnamese(message)
+            ok, note, q_reason, q_meta = await self._offer_dynamic_quest_detailed(player, npc_id, cfg["display_name"], is_vi=is_vi_msg)
             if ok:
                 self._reset_low_rep_nag(npc_id, player)
             else:
-                decision.speech = f"You already have a task on hand, {player}."
+                decision.speech = self._quest_failure_speech(npc_id, player, q_reason, is_vi_msg, q_meta)
             trade_note = note or ""
         elif tool_name == "complete_quest":
+            is_vi_msg = _is_vietnamese(message)
             rep_before_q = await self.memory.get_reputation(player, "valoria_guild")
-            ok, note = await self._try_complete_quest(player, npc_id, cfg["display_name"])
+            ok, note, q_reason, q_meta = await self._try_complete_quest_detailed(player, npc_id, cfg["display_name"], is_vi=is_vi_msg)
             if ok:
                 self._reset_low_rep_nag(npc_id, player)
                 rep_after_q = await self.memory.get_reputation(player, "valoria_guild")
                 if is_guild_traitor(rep_before_q) and not is_guild_traitor(rep_after_q):
-                    decision.speech = self._rehabilitation_speech(npc_id, player, _is_vietnamese(message))
+                    decision.speech = self._rehabilitation_speech(npc_id, player, is_vi_msg)
             else:
-                decision.speech = f"Not quite ready to turn that in yet, {player}."
+                decision.speech = self._quest_failure_speech(npc_id, player, q_reason, is_vi_msg, q_meta)
             trade_note = note or ""
         elif tool_name == "unlock_vip_discount" and cfg.get("vip_trades") and not is_traitor:
             rep_req = 15 if npc_id == "vesper" else 10
@@ -5107,15 +5146,17 @@ class WorldDirector:
         clean_trade_note = self._humanize_system_note(trade_note)
         if clean_trade_note:
             await self.rcon.system_notice(player, clean_trade_note, "gold")
-        if is_traitor and red_opts and tool_name != "complete_quest" and self._maybe_consume_redemption_hint_slot(npc_id, player, time.time()):
-            needed = max(0, -19 - rep)
-            if _is_vietnamese(message):
-                guide_opts = "; ".join(o["vi"] for o in red_opts)
-                hint_msg = f"Danh vọng Guild: {rep} (còn thiếu {needed} để lên -19). Cách chuộc lỗi: {guide_opts}."
-            else:
-                guide_opts = "; ".join(o["en"] for o in red_opts)
-                hint_msg = f"Guild Rep: {rep} ({needed} needed to reach -19). Redeem: {guide_opts}."
-            await self.rcon.system_notice(player, hint_msg, "yellow")
+        if is_traitor and tool_name != "complete_quest" and self._maybe_consume_redemption_hint_slot(npc_id, player, time.time()):
+            red_opts_after = (await self.redemption_options(player, npc_id))[:2]
+            if red_opts_after:
+                needed = max(0, -19 - rep)
+                if _is_vietnamese(message):
+                    guide_opts = "; ".join(o["vi"] for o in red_opts_after)
+                    hint_msg = f"Danh vọng Guild: {rep} (còn thiếu {needed} để lên -19). Cách chuộc lỗi: {guide_opts}."
+                else:
+                    guide_opts = "; ".join(o["en"] for o in red_opts_after)
+                    hint_msg = f"Guild Rep: {rep} ({needed} needed to reach -19). Redeem: {guide_opts}."
+                await self.rcon.system_notice(player, hint_msg, "yellow")
         # Physical low-reputation attitude emote (never attacks player for low rep!)
         if low_rep_tier != "normal" and role_mc:
             if low_rep_tier == "hated" or nag_count >= 4:
@@ -5643,20 +5684,115 @@ class WorldDirector:
             return False, "No Binding or Vanishing curse found on your held item — 8 Emeralds refunded."
         return False, "Hold a cursed item in your main hand for the rite — 8 Emeralds refunded."
 
-    async def _offer_dynamic_quest(self, player: str, npc_id: str, npc_name: str) -> tuple[bool, str]:
-        async with self._quest_lock:
-            return await self._offer_dynamic_quest_locked(player, npc_id, npc_name)
+    def _quest_failure_speech(
+        self,
+        npc_id: str,
+        player: str,
+        reason: str,
+        is_vi: bool,
+        meta: dict[str, Any] | None = None,
+    ) -> str:
+        m = meta or {}
+        missing = m.get("missing", 0)
+        item = str(m.get("item", "items"))
+        lang = "vi" if is_vi else "en"
+        pools: dict[str, dict[str, list[str]]] = {
+            "missing_items": {
+                "en": [
+                    f"You're still short {missing} {item}, {player} — come back when your satchel is full.",
+                    f"Not enough yet, {player}. Bring {missing} more {item} to finish the task.",
+                ],
+                "vi": [
+                    f"Còn thiếu {missing} {item} nữa đấy, {player} — gom đủ rồi quay lại nhé.",
+                    f"Chưa đủ hàng đâu {player}, phải thêm {missing} {item} nữa mới xong việc.",
+                ],
+            },
+            "bandit_not_slain": {
+                "en": [
+                    f"You haven't dropped a roaming brigand yet, {player}. Come back once the deed is done.",
+                    f"No bandit scalp yet, {player} — hunt down a brigand first, then report back.",
+                ],
+                "vi": [
+                    f"Bạn chưa hạ tên cướp lang thang nào đâu, {player}. Xong việc rồi hãy quay lại.",
+                    f"Chưa có chiến tích cướp nào cả, {player} — đi hạ 1 tên cướp trước đi.",
+                ],
+            },
+            "daily_cap": {
+                "en": [
+                    f"That's already 3 tasks for me today, {player}. Come back tomorrow!",
+                    f"Ledger's full — you've hit your 3 daily tasks with me, {player}. Try again tomorrow.",
+                ],
+                "vi": [
+                    f"Hôm nay bạn đã xong đủ 3 nhiệm vụ của ta rồi, {player}. Mai quay lại nhé!",
+                    f"Hết 3 lượt nhiệm vụ hôm nay với ta rồi, {player} — ngày mai làm tiếp.",
+                ],
+            },
+            "max_active": {
+                "en": [
+                    f"You're already juggling 2 Guild tasks, {player}. Finish one before taking another!",
+                    f"Hands full, {player} — clear one of your 2 active tasks first.",
+                ],
+                "vi": [
+                    f"Bạn đang giữ 2 nhiệm vụ rồi, {player}. Xong bớt 1 việc rồi hẳn nhận thêm!",
+                    f"Không nhận thêm được đâu {player} — bạn đang ôm đủ 2 nhiệm vụ cùng lúc rồi.",
+                ],
+            },
+            "has_npc_quest": {
+                "en": [
+                    f"Finish the task I already gave you first, {player}.",
+                    f"One job at a time with me, {player} — complete your active errand first.",
+                ],
+                "vi": [
+                    f"Làm nốt nhiệm vụ ta đã giao trước đi đã, {player}.",
+                    f"Mỗi lúc một việc với ta thôi, {player} — xong nhiệm vụ đang giữ rồi tính tiếp.",
+                ],
+            },
+            "no_active_quest": {
+                "en": [
+                    f"You don't have an active task from me right now, {player}.",
+                    f"Nothing on my ledger for you yet, {player} — ask for a task first.",
+                ],
+                "vi": [
+                    f"Hiện bạn chưa có nhiệm vụ nào đang làm với ta cả, {player}.",
+                    f"Trong sổ chưa ghi việc nào cho bạn đâu, {player} — xin việc trước nhé.",
+                ],
+            },
+        }
+        chosen_pool = pools.get(reason, pools["no_active_quest"])[lang]
+        return self._pick_variant(npc_id, f"qfail_{reason}_{lang}", chosen_pool)
 
-    async def _offer_dynamic_quest_locked(self, player: str, npc_id: str, npc_name: str) -> tuple[bool, str]:
+    async def _offer_dynamic_quest(self, player: str, npc_id: str, npc_name: str) -> tuple[bool, str]:
+        ok, note, _reason, _meta = await self._offer_dynamic_quest_detailed(player, npc_id, npc_name, is_vi=False)
+        return ok, note
+
+    async def _offer_dynamic_quest_detailed(
+        self, player: str, npc_id: str, npc_name: str, *, is_vi: bool = False
+    ) -> tuple[bool, str, str, dict[str, Any]]:
+        async with self._quest_lock:
+            return await self._offer_dynamic_quest_locked(player, npc_id, npc_name, is_vi=is_vi)
+
+    async def _offer_dynamic_quest_locked(
+        self, player: str, npc_id: str, npc_name: str, *, is_vi: bool = False
+    ) -> tuple[bool, str, str, dict[str, Any]]:
         existing = await self.memory.get_active_quests(player, npc_id=npc_id)
         if existing:
-            return False, f"Active task: {existing[0]['summary']}"
+            msg = (
+                f"Nhiệm vụ đang làm: {existing[0]['summary']}"
+                if is_vi
+                else f"Active task: {existing[0]['summary']}"
+            )
+            return False, msg, "has_npc_quest", {"summary": existing[0]["summary"]}
         rep = await self.memory.get_reputation(player, "valoria_guild")
         is_redemption = is_guild_traitor(rep)
         if is_redemption:
             done_today = await self.memory.get_daily_count(f"quest_daily:{npc_id}:{player.lower()}")
             if done_today >= 3:
-                return False, "You have already completed 3 quests for me today — come back tomorrow!"
+                msg = (
+                    "Bạn đã hoàn thành đủ 3 nhiệm vụ của NPC này hôm nay — quay lại vào ngày mai!"
+                    if is_vi
+                    else "You have already completed 3 quests for me today — come back tomorrow!"
+                )
+                return False, msg, "daily_cap", {}
             redemption_pools: dict[str, list[tuple[str, str, int, int, str]]] = {
                 "barnaby": [
                     ("deliver_item", "minecraft:white_wool", 12, 0, "Redemption: Deliver 12 White Wool to Barnaby the Peddler"),
@@ -5727,42 +5863,83 @@ class WorldDirector:
             }
             pool = quest_pools.get(npc_id)
         if not pool:
-            return False, "No tasks available right now."
+            return False, ("Hiện chưa có nhiệm vụ nào." if is_vi else "No tasks available right now."), "no_active_quest", {}
         qtype, target, req_cnt, reward, summary = random.choice(pool)
         qid = await self.memory.create_quest(player, npc_id, npc_name, qtype, target, req_cnt, reward, summary)
         if qid is None:
-            return False, "Finish one of your 2 active Guild quests first!"
+            msg = (
+                "Hãy hoàn thành bớt 1 trong 2 nhiệm vụ đang giữ trước!"
+                if is_vi
+                else "Finish one of your 2 active Guild quests first!"
+            )
+            return False, msg, "max_active", {}
         reward_lbl = "0 Emeralds — Guild Rep redemption" if reward == 0 else f"reward {reward} Emeralds"
         await self.memory.add_memory(
             npc_id, player, f"Assigned quest to {player}: {summary} ({reward_lbl}).",
             importance=8, category="promise", tags=["quest", target.split(":")[-1]], pinned=True,
         )
         if reward == 0:
-            return True, f"New Redemption Quest: {summary} (Reward: 0 Emeralds, Guild Rep)"
-        return True, f"New Quest: {summary} (Reward: {reward} Emeralds)"
+            note = (
+                f"Nhiệm vụ chuộc lỗi mới: {summary} (Thưởng: 0 Emerald, tăng danh vọng Guild)"
+                if is_vi
+                else f"New Redemption Quest: {summary} (Reward: 0 Emeralds, Guild Rep)"
+            )
+            return True, note, "ok", {}
+        note = (
+            f"Nhiệm vụ mới: {summary} (Thưởng: {reward} Emerald)"
+            if is_vi
+            else f"New Quest: {summary} (Reward: {reward} Emeralds)"
+        )
+        return True, note, "ok", {}
 
     async def _try_complete_quest(self, player: str, npc_id: str, npc_name: str) -> tuple[bool, str]:
-        async with self._quest_lock:
-            return await self._try_complete_quest_locked(player, npc_id, npc_name)
+        ok, note, _reason, _meta = await self._try_complete_quest_detailed(player, npc_id, npc_name, is_vi=False)
+        return ok, note
 
-    async def _try_complete_quest_locked(self, player: str, npc_id: str, npc_name: str) -> tuple[bool, str]:
+    async def _try_complete_quest_detailed(
+        self, player: str, npc_id: str, npc_name: str, *, is_vi: bool = False
+    ) -> tuple[bool, str, str, dict[str, Any]]:
+        async with self._quest_lock:
+            return await self._try_complete_quest_locked(player, npc_id, npc_name, is_vi=is_vi)
+
+    async def _try_complete_quest_locked(
+        self, player: str, npc_id: str, npc_name: str, *, is_vi: bool = False
+    ) -> tuple[bool, str, str, dict[str, Any]]:
         quests = await self.memory.get_active_quests(player, npc_id=npc_id)
         if not quests:
-            return False, "No active quest from me right now."
+            return False, ("Hiện chưa có nhiệm vụ nào với ta." if is_vi else "No active quest from me right now."), "no_active_quest", {}
         q = quests[0]
         p = sanitize_player(player)
         # Check daily completion limit BEFORE taking any items from the player!
         q_daily_key = f"quest_daily:{npc_id}:{player.lower()}"
         ok_q_day, _ = await self.memory.check_cooldown(q_daily_key, daily_limit=3)
         if not ok_q_day:
-            return False, "You have already completed 3 quests for me today — come back tomorrow!"
+            msg = (
+                "Bạn đã hoàn thành đủ 3 nhiệm vụ của NPC này hôm nay — quay lại vào ngày mai!"
+                if is_vi
+                else "You have already completed 3 quests for me today — come back tomorrow!"
+            )
+            return False, msg, "daily_cap", {}
         if q["quest_type"] == "deliver_item":
             need = int(q["required_count"])
+            have = await self.guardrails._count_item(p, q["target"])
+            item_lbl = q["target"].split(":")[-1].replace("_", " ")
             if not await self.guardrails.take_item(p, q["target"], need):
-                return False, f"You need {need} {q['target'].split(':')[-1].replace('_', ' ')} in your inventory!"
+                missing = max(1, need - have)
+                msg = (
+                    f"Còn thiếu {missing} {item_lbl} trong túi đồ (cần {need})!"
+                    if is_vi
+                    else f"You need {need} {item_lbl} in your inventory (missing {missing})!"
+                )
+                return False, msg, "missing_items", {"missing": missing, "item": item_lbl}
         elif q["quest_type"] == "slay_bandit":
             if int(q["progress"]) < int(q["required_count"]):
-                return False, "Vanquish a roaming brigand first, then return to claim your reward!"
+                msg = (
+                    "Hãy hạ 1 tên cướp lang thang trước, rồi quay lại trả nhiệm vụ!"
+                    if is_vi
+                    else "Vanquish a roaming brigand first, then return to claim your reward!"
+                )
+                return False, msg, "bandit_not_slain", {}
 
         is_redemption = int(q["reward_emeralds"]) == 0
         rel_q = await self.memory.get_relationship(npc_id, player)
@@ -5788,9 +5965,19 @@ class WorldDirector:
             importance=8, category="social", tags=["quest", "completed"], pinned=True,
         )
         if is_redemption:
-            return True, f"Redemption Quest Complete! +{eff_rep_q} Guild Rep (0 Emeralds)"
-        bonus_txt = f" (incl. +{bond_bonus} Sworn Bond bonus!)" if bond_bonus else ""
-        return True, f"Quest Complete! +{reward} Emeralds{bonus_txt} & +{eff_rep_q} Rep"
+            note = (
+                f"Hoàn thành nhiệm vụ chuộc lỗi! +{eff_rep_q} danh vọng Guild (0 Emerald)"
+                if is_vi
+                else f"Redemption Quest Complete! +{eff_rep_q} Guild Rep (0 Emeralds)"
+            )
+            return True, note, "ok", {}
+        bonus_txt = f" (gồm +{bond_bonus} thưởng gắn kết!)" if (is_vi and bond_bonus) else (f" (incl. +{bond_bonus} Sworn Bond bonus!)" if bond_bonus else "")
+        note = (
+            f"Hoàn thành nhiệm vụ! +{reward} Emerald{bonus_txt} & +{eff_rep_q} danh vọng"
+            if is_vi
+            else f"Quest Complete! +{reward} Emeralds{bonus_txt} & +{eff_rep_q} Rep"
+        )
+        return True, note, "ok", {}
 
     async def _handle_bounty_claim(self, player: str) -> None:
         bounties = await self.memory.pop_unclaimed_bounties(player)

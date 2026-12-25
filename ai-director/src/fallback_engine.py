@@ -50,15 +50,11 @@ def _has_any(text: str, keywords: tuple[str, ...]) -> bool:
     for k in keywords:
         k_low = k.lower()
         k_plain = _strip_vi(k)
-        # Use strict word boundaries for short tokens so e.g. "gỗ" ("go") NEVER matches "@god" or "good"!
-        if len(k_plain) <= 4 and k_plain.replace(" ", "").isalnum():
-            if re.search(rf"(?<![a-z0-9]){re.escape(k_low)}(?![a-z0-9])", text) or re.search(
-                rf"(?<![a-z0-9]){re.escape(k_plain)}(?![a-z0-9])", plain
-            ):
-                return True
-        else:
-            if (k_low in text) or (k_plain in plain):
-                return True
+        # Strict whole-word/phrase boundaries so "question"/"request" NEVER match "quest"!
+        if re.search(rf"(?<![a-z0-9]){re.escape(k_low)}(?![a-z0-9])", text) or re.search(
+            rf"(?<![a-z0-9]){re.escape(k_plain)}(?![a-z0-9])", plain
+        ):
+            return True
     return False
 
 
@@ -1145,7 +1141,13 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
                 reputation_delta=0,
                 memory_note="",
             )
-        if _has_any(msg, ("quest", "task", "errand", "work", "job", "redeem", "nhiệm vụ", "nhiem vu", "việc gì", "viec gi", "chuộc lỗi", "chuoc loi")):
+        if _has_any(msg, (
+            "quest", "task", "errand", "work", "job", "chore", "redeem",
+            "what do i need to do", "how to raise rep", "how do i fix",
+            "nhiệm vụ", "việc gì", "nhận việc", "xin việc", "làm việc",
+            "gỡ án", "chuộc lỗi", "chuộc tội", "sửa sai", "làm sao tăng danh vọng",
+            "tăng danh vọng", "phụ việc", "làm gì để",
+        )):
             if ctx.active_quest_summary:
                 return NpcDecision(
                     speech=(
