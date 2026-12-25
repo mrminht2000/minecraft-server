@@ -190,6 +190,15 @@ public final class BuilderJobManager {
 
     private final Map<String, Selection> selections = new ConcurrentHashMap<>();
     private final Map<String, ActiveJob> activeJobs = new ConcurrentHashMap<>();
+    private HumanAiManager managerRef = null;
+
+    public void setManager(HumanAiManager mgr) {
+        this.managerRef = mgr;
+    }
+
+    public Set<String> getActiveBuilderNames() {
+        return new java.util.HashSet<>(activeJobs.keySet());
+    }
     private final Map<String, CachedEstimate> cachedEstimates = new ConcurrentHashMap<>();
     private final Map<String, Long> wandClickCooldown = new ConcurrentHashMap<>();
     private final Map<String, BellClaim> bellClaims = new ConcurrentHashMap<>();
@@ -1170,6 +1179,11 @@ public final class BuilderJobManager {
             return;
         }
 
+        // HP.4: Let universal per-tick water guard swim Bram cleanly onto dry shore before resuming build movement
+        if (managerRef != null && managerRef.isWaterGuardActive(job.botName)) {
+            return;
+        }
+
         // 2. Self-Defense against attacking Monsters (kites Creepers away from the build site!)
         Monster threat = findNearbyMonster(bot, 6.0);
         if (threat != null) {
@@ -1503,14 +1517,24 @@ public final class BuilderJobManager {
         }
         job.lastBotPos = cur;
 
-        // Anti-Stuck Recovery: immune to jumping in place or vertical bobbing against walls/scaffolding!
-        if (job.stuckTicks >= 30 || job.stuckNoProgressTicks >= 80) {
+        // Anti-Stuck Recovery (HP.4): shared out-of-combat blink (1.5s stuck, 5s CD, <=12m range, prefers navPath)
+        boolean navCdReady = (managerRef == null) || managerRef.isNavBlinkReady(job.botName);
+        if ((job.stuckTicks >= HpBlinkPolicy.NAV_STUCK_MIN_TICKS || job.stuckNoProgressTicks >= 80) && navCdReady) {
             Vec3 goalVec = Vec3.atBottomCenterOf(goal);
-            Vec3 safe = (cur.distanceToSqr(goalVec) <= 196.0)
-                    ? HumanPathfinder.findSafeStandNear(level, goalVec, goalVec, 3.0)
-                    : HumanPathfinder.findSafeStandNear(level, goalVec, cur, 8.0);
+            Vec3 safe = HumanPathfinder.findSafeStandNear(level, goalVec, cur, HpBlinkPolicy.NAV_BLINK_MAX_RANGE, 0.0, null, true);
             if (safe != null) {
+                double dBlink = safe.distanceTo(cur);
                 bot.setPos(safe.x, safe.y, safe.z);
+                if (managerRef != null) {
+                    managerRef.recordTeleport(job.botName, HpBlinkPolicy.TeleportMove.EMERGENCY_BLINK);
+                }
+                HumanAiManager.LOGGER.info(String.format(
+                        Locale.ROOT,
+                        "[MC1-HUMAN-AI] TELEPORT %s move=BUILDER_NAV_BLINK combat=false cd_ticks=%d dist=%.1f",
+                        bot.getScoreboardName(),
+                        HpBlinkPolicy.navCooldownTicks(HpBlinkPolicy.getConfiguredNavCooldownSeconds()),
+                        dBlink
+                ));
             } else if (HumanPathfinder.isPassableCell(level, goal.above()) && HumanPathfinder.isPassableCell(level, goal.above(2))) {
                 bot.setPos(goal.getX() + 0.5, goal.getY() + 1.05, goal.getZ() + 0.5);
             }

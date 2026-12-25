@@ -74,6 +74,19 @@ public final class HpBlinkPolicyTest {
         assertEquals(10, HpBlinkPolicy.COMBAT_TELEGRAPH_TICKS, "telegraph = 0.5s (10 ticks)");
         assertEquals(15, HpBlinkPolicy.POST_BLINK_ATTACK_LOCK_TICKS, "post-blink attack lock = 0.75s (15 ticks)");
 
+        // 8. HP.4 isNpcInCombat & out-of-combat nav blink checks
+        assertTrue(HpBlinkPolicy.isNpcInCombat(true, false, false, 500L, -100000L), "hostile non-companion is in combat");
+        assertTrue(HpBlinkPolicy.isNpcInCombat(false, false, false, 500L, 320L), "hit by real player 9s ago (180t) -> in combat");
+        assertTrue(!HpBlinkPolicy.isNpcInCombat(false, false, false, 500L, 300L), "hit by real player 10s ago (200t) -> out of combat");
+        assertTrue(!HpBlinkPolicy.isNpcInCombat(false, false, false, 500L, -100000L), "mob hit / merchant / Bram -> out of combat");
+        assertTrue(HpBlinkPolicy.isNpcInCombat(false, true, true, 500L, -100000L), "companion fighting PvP NPC -> in combat");
+        assertTrue(!HpBlinkPolicy.isNpcInCombat(false, true, false, 500L, -100000L), "companion fighting zombie -> out of combat");
+
+        assertTrue(!HpBlinkPolicy.canNavBlink(true, 40, true), "intentionalPause blocks nav blink");
+        assertTrue(!HpBlinkPolicy.canNavBlink(false, 29, true), "< 30 ticks (1.5s) blocks nav blink");
+        assertTrue(!HpBlinkPolicy.canNavBlink(false, 30, false), "cooldown not ready blocks nav blink");
+        assertTrue(HpBlinkPolicy.canNavBlink(false, 30, true), "30 ticks + not paused + ready -> allow nav blink");
+
         System.out.println("PASS: HpBlinkPolicyTest (" + passed + " assertions)");
     }
 }

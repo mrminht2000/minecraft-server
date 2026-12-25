@@ -282,6 +282,11 @@ public final class HumanAiController {
         }
         state.lastPos = curPos;
 
+        // HP.4: When universal per-tick water guard is swimming this non-combat NPC ashore, don't override movement!
+        if (manager != null && manager.isWaterGuardActive(state.botName)) {
+            return;
+        }
+
         switch (state.stance) {
             case HOSTILE -> tickHostile(bot, pack, state, manager, serverTick);
             case WARNING -> tickWarning(bot, pack, state, manager);

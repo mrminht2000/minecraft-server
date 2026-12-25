@@ -137,3 +137,4 @@ Ngăn chặn hoàn toàn tình trạng người chơi treo máy / chạy farm t�
 - Báo trước `0.5s` (`10` tick) hạt + âm thanh ở chỗ đi, khóa ra đòn `0.75s` (`15` tick) sau khi đáp.
 - Vexia dùng `/humanai shadowblink` (cùng tầng `|dy| <= 2`, `6–10` khối, thay thế hoàn toàn `spreadplayers`).
 - Ngoài giao tranh dùng `MC1_NAV_BLINK_COOLDOWN_SECONDS` (mặc định `5`, giới hạn `2..30`), tối đa `12` khối, không cần báo trước hay khóa đòn. Vào trận sẽ xét lại thời điểm blink gần nhất theo bảng giao tranh.
+- **Chống đuối nước toàn cục (HP.4)**: chốt `tickUniversalWaterGuard` chạy mỗi tick TRƯỚC mọi vòng xử lý riêng (kể cả thương nhân đứng yên vốn chạy mỗi `10` tick, đồng đội, Bram). NPC ngoài giao tranh xuống nước sẽ nổi lên ngay và bơi vào bờ gần nhất; thương nhân, đồng đội và thợ xây không bao giờ chết đuối (tự blink thoát nếu gặp `IS_DROWNING`). Không chọn điểm spawn chìm trong nước (trừ NPC biển như Thalassa).

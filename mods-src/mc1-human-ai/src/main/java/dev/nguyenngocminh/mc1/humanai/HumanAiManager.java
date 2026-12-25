@@ -182,7 +182,15 @@ public final class HumanAiManager {
         }
     }
 
+    private static final class NpcNavState {
+        final NpcWaterHelper.WaterTracker waterTracker = new NpcWaterHelper.WaterTracker();
+        long lastTeleportTick = -100000L;
+        HpBlinkPolicy.TeleportMove lastTeleportMove = HpBlinkPolicy.TeleportMove.NONE;
+        boolean waterGuardActive = false;
+    }
+
     private final Map<String, HumanAiState> active = new ConcurrentHashMap<>();
+    private final Map<String, NpcNavState> npcNavStates = new ConcurrentHashMap<>();
     private final Map<UUID, PlayerActivity> playerActivities = new ConcurrentHashMap<>();
     private final Map<String, TrackedBubble> bubbles = new ConcurrentHashMap<>();
     private final Map<String, TrackedGodHover> godHovers = new ConcurrentHashMap<>();
@@ -227,6 +235,34 @@ public final class HumanAiManager {
     private final List<PendingPlacement> pendingPlacements = new CopyOnWriteArrayList<>();
     private final NpcCampManager campManager = new NpcCampManager();
     private final BuilderJobManager builderManager = new BuilderJobManager();
+
+    public HumanAiManager() {
+        builderManager.setManager(this);
+    }
+
+    public boolean isWaterGuardActive(String botName) {
+        if (botName == null) return false;
+        NpcNavState ns = npcNavStates.get(botName.toLowerCase(Locale.ROOT));
+        return ns != null && ns.waterGuardActive;
+    }
+
+    public boolean isNavBlinkReady(String botName) {
+        if (botName == null) return false;
+        NpcNavState ns = npcNavStates.get(botName.toLowerCase(Locale.ROOT));
+        long lastT = (ns != null) ? ns.lastTeleportTick : -100000L;
+        HpBlinkPolicy.TeleportMove lastM = (ns != null) ? ns.lastTeleportMove : HpBlinkPolicy.TeleportMove.NONE;
+        return HpBlinkPolicy.isTeleportReady(
+                serverTick, lastT, lastM, false,
+                HpBlinkPolicy.getConfiguredPvpCooldownPercent(), HpBlinkPolicy.getConfiguredNavCooldownSeconds()
+        );
+    }
+
+    public void recordTeleport(String botName, HpBlinkPolicy.TeleportMove move) {
+        if (botName == null || move == null || move == HpBlinkPolicy.TeleportMove.NONE) return;
+        NpcNavState ns = npcNavStates.computeIfAbsent(botName.toLowerCase(Locale.ROOT), k -> new NpcNavState());
+        ns.lastTeleportTick = serverTick;
+        ns.lastTeleportMove = move;
+    }
     private long serverTick = 0L;
 
     public long getServerTick() {
@@ -608,6 +644,7 @@ public final class HumanAiManager {
         merchantLastPlayerHitTick.remove(key);
         merchantLastAssaultEmitTick.remove(key);
         merchantWalks.remove(key);
+        npcNavStates.remove(key);
         campManager.teardownCamp(key);
     }
 
@@ -962,11 +999,18 @@ public final class HumanAiManager {
                 }
             }
 
-            // Capability-based Unstuck (HP.4: fast out-of-combat blink using shared cooldown tracker)
-            if (ws.stuckTicks >= HpBlinkPolicy.NAV_STUCK_MIN_TICKS && ws.unstuckCooldownTicks == 0) {
+            // Capability-based Unstuck (HP.4: fast out-of-combat blink using shared npcNavStates cooldown!)
+            boolean mCdReady = isNavBlinkReady(key);
+            if (HpBlinkPolicy.canNavBlink(false, ws.stuckTicks, mCdReady)) {
                 HumanPathfinder.UnstuckAbility ability = HumanPathfinder.resolveAbility(bot.getScoreboardName(), null);
-                HpBlinkPolicy.TeleportMove applied = HumanPathfinder.executeUnstuck(bot, target.position(), ability, this, ws.stuckTicks >= 40);
+                HumanPathfinder.UnstuckPlan plan = HumanPathfinder.planUnstuck(
+                        bot, target.position(), ability, false, null, ws.navPath, mCdReady, ws.stuckTicks >= 40
+                );
+                HpBlinkPolicy.TeleportMove applied = HumanPathfinder.applyUnstuckPlan(bot, target.position(), plan, this, false);
                 if (applied != HpBlinkPolicy.TeleportMove.NONE) {
+                    if (applied != HpBlinkPolicy.TeleportMove.PILLAR_CLIMB) {
+                        recordTeleport(key, applied);
+                    }
                     ws.stuckTicks = 0;
                     ws.unstuckCooldownTicks = (applied == HpBlinkPolicy.TeleportMove.PILLAR_CLIMB)
                             ? 26
@@ -1363,6 +1407,7 @@ public final class HumanAiManager {
         if (removed != null) {
             removed.combatPlacedBlocks.clear();
         }
+        npcNavStates.remove(key);
         campManager.teardownCamp(key);
         clearMount(server, key);
         ServerPlayer bot = findOnlinePlayer(server, name);
@@ -1766,6 +1811,8 @@ public final class HumanAiManager {
         }
         tickGodHover(server);
         tickGodTrails(server);
+        // HP.4: Universal per-tick drowning guard runs BEFORE ALL per-type NPC ticks (incl. stationary merchants & Bram!)
+        tickUniversalWaterGuard(server);
         builderManager.tick(server);
         tickBubbles(server);
         tickTempBlocks();
@@ -1799,6 +1846,133 @@ public final class HumanAiManager {
     private static final long AFK_IDLE_TICKS = 180L * 20L;        // 3 minutes completely still
     private static final long AUTO_FARM_TICKS = 240L * 20L;       // 4 minutes inside <= 4-block radius (auto-clicker / AFK pool)
     private static final long MANUAL_AFK_WARMUP_TICKS = 10L * 20L;// 10s warm-up outside combat
+    /**
+     * HP.4: Universal per-tick drowning & water-exit guard for ALL managed NPCs
+     * (active roaming/companions, stationary or walking merchants, and Guild Builders — skipping God).
+     * Runs every single tick BEFORE per-type ticks so merchants (10-tick loop) never drown!
+     */
+    private void tickUniversalWaterGuard(MinecraftServer server) {
+        Set<String> allKeys = new java.util.HashSet<>();
+        allKeys.addAll(active.keySet());
+        allKeys.addAll(merchantBindings.keySet());
+        allKeys.addAll(builderManager.getActiveBuilderNames());
+        if (allKeys.isEmpty()) {
+            return;
+        }
+        for (String key : allKeys) {
+            if (godHovers.containsKey(key)) {
+                continue;
+            }
+            ServerPlayer bot = findOnlinePlayer(server, key);
+            if (bot == null || bot.isRemoved() || !bot.isAlive() || !(bot instanceof ServerPlayerInterface spi)) {
+                npcNavStates.remove(key);
+                continue;
+            }
+            NpcNavState ns = npcNavStates.computeIfAbsent(key, k -> new NpcNavState());
+            HumanAiState aiState = active.get(key);
+            NpcWaterHelper.WaterTracker wt = (aiState != null) ? aiState.waterTracker : ns.waterTracker;
+            EntityPlayerActionPack pack = spi.getActionPack();
+
+            boolean hasWb = NpcWaterHelper.hasWaterBreathing(bot);
+            boolean inWater = bot.isInWater();
+            if (!inWater || hasWb) {
+                if (ns.waterGuardActive) {
+                    ns.waterGuardActive = false;
+                    NpcWaterHelper.setSwimUp(bot, pack, wt, false);
+                    wt.clearDig(bot);
+                    wt.shoreGoal = null;
+                    if (aiState == null && !merchantWalks.containsKey(key)) {
+                        pack.setForward(0.0f);
+                        pack.setSprinting(false);
+                    }
+                }
+                continue;
+            }
+
+            boolean inCombat = false;
+            if (aiState != null) {
+                boolean compVsPvp = aiState.isCompanion && aiState.mobTargetUuid != null
+                        && isManagedHostileBotUuid(bot.level(), aiState.mobTargetUuid);
+                inCombat = HpBlinkPolicy.isNpcInCombat(
+                        aiState.stance == HumanAiState.Stance.HOSTILE,
+                        aiState.isCompanion,
+                        compVsPvp,
+                        serverTick,
+                        aiState.lastHitByRealPlayerTick
+                );
+            }
+            if (inCombat) {
+                // Combat bots run HP.1 air priority inside HumanAiController.tickHostile!
+                ns.waterGuardActive = false;
+                continue;
+            }
+
+            // Non-combat NPC in water: surface IMMEDIATELY (even at 100% air!) and head for nearest dry shore!
+            ns.waterGuardActive = true;
+            ServerLevel level = bot.level();
+            BlockPos headPos = BlockPos.containing(bot.getX(), bot.getEyeY(), bot.getZ());
+            NpcWaterHelper.AirEscapeResult airEsc = NpcWaterHelper.findAirEscape(level, headPos, this, 400, 16);
+            float airRatio = NpcWaterHelper.getAirRatio(bot);
+            HpSwimPolicy.AirDecision dec = HpSwimPolicy.evaluateAir(airRatio, true, false, airEsc.upwardBlocked(), false, wt.recoveringAir);
+            wt.recoveringAir = dec.recoveringAir();
+            NpcWaterHelper.setSwimUp(bot, pack, wt, true);
+
+            if (dec.action() == HpSwimPolicy.AirAction.EMERGENCY_BLINK) {
+                Vec3 safeSpot = NpcWaterHelper.findEmergencyAirSpot(level, bot.blockPosition(), 16);
+                if (safeSpot != null) {
+                    double d = safeSpot.distanceTo(bot.position());
+                    level.sendParticles(ParticleTypes.BUBBLE_POP, bot.getX(), bot.getY() + 1.0, bot.getZ(), 18, 0.4, 0.5, 0.4, 0.05);
+                    bot.setPos(safeSpot.x, safeSpot.y, safeSpot.z);
+                    bot.setDeltaMovement(Vec3.ZERO);
+                    bot.fallDistance = 0.0f;
+                    wt.clearDig(bot);
+                    wt.shoreGoal = null;
+                    recordTeleport(key, HpBlinkPolicy.TeleportMove.EMERGENCY_BLINK);
+                    if (aiState != null) {
+                        aiState.lastTeleportTick = serverTick;
+                        aiState.lastTeleportMove = HpBlinkPolicy.TeleportMove.EMERGENCY_BLINK;
+                    }
+                    LOGGER.info(String.format(
+                            Locale.ROOT,
+                            "[MC1-HUMAN-AI] TELEPORT %s move=AIR_EMERGENCY_BLINK combat=false cd_ticks=%d dist=%.1f",
+                            bot.getScoreboardName(),
+                            HpBlinkPolicy.navCooldownTicks(HpBlinkPolicy.getConfiguredNavCooldownSeconds()),
+                            d
+                    ));
+                }
+            } else if (dec.action() == HpSwimPolicy.AirAction.DIG_FOR_AIR && airEsc.digBlock() != null) {
+                NpcWaterHelper.tickProgressiveDig(bot, level, airEsc.digBlock(), wt, this, null);
+            } else {
+                wt.clearDig(bot);
+                if (wt.shoreRefreshTicks <= 0 || wt.shoreGoal == null) {
+                    Vec3 shore = NpcWaterHelper.findNearestDryShore(level, bot.blockPosition(), 16);
+                    wt.shoreGoal = (shore != null) ? BlockPos.containing(shore.x, shore.y, shore.z) : null;
+                    wt.shoreRefreshTicks = 20;
+                } else {
+                    wt.shoreRefreshTicks--;
+                }
+                if (wt.shoreGoal != null) {
+                    facePoint(bot, wt.shoreGoal.getX() + 0.5, bot.getEyeY(), wt.shoreGoal.getZ() + 0.5);
+                    pack.setForward(1.0f);
+                    pack.setStrafing(0.0f);
+                    pack.setSprinting(false);
+                } else if (airEsc.foundAir() && airEsc.firstStep() != null && !airEsc.firstStep().equals(headPos)) {
+                    facePoint(bot, airEsc.firstStep().getX() + 0.5, airEsc.firstStep().getY() + 0.5, airEsc.firstStep().getZ() + 0.5);
+                    pack.setForward(1.0f);
+                }
+            }
+
+            // Keep merchant backing villager synced so trading never desyncs while swimming out!
+            String vTag = merchantBindings.get(key);
+            if (vTag != null) {
+                Villager backing = findBackingVillager(level, vTag, bot);
+                if (backing != null && backing.distanceToSqr(bot.getX(), bot.getY() - 2.2, bot.getZ()) > 4.0) {
+                    backing.setPos(bot.getX(), bot.getY() - 2.2, bot.getZ());
+                }
+            }
+        }
+    }
+
     private static final int SANCTUARY_BELL_RADIUS = 24;
 
     public BlockPos findNearbyBell(ServerLevel level, BlockPos center, int radius) {
@@ -2334,8 +2508,31 @@ public final class HumanAiManager {
 
         // Case A: Managed AI Fake Player died -> auto-revert temporary camp & mount + emit MATCH_REPORT + KILLED
         String key = dying.getScoreboardName().toLowerCase(Locale.ROOT);
+        // HP.4: Merchants, Companions & Builders can NEVER die from drowning — emergency blink to dry land!
+        boolean isDrowning = source.is(DamageTypeTags.IS_DROWNING) || dying.getAirSupply() <= 0;
+        HumanAiState maybeComp = active.get(key);
+        if (isDrowning && (merchantBindings.containsKey(key) || builderManager.isManagedBuilder(key)
+                || (maybeComp != null && maybeComp.isCompanion))) {
+            Vec3 dry = NpcWaterHelper.findEmergencyAirSpot(dying.level(), dying.blockPosition(), 16);
+            if (dry == null && maybeComp != null) {
+                dry = maybeComp.homePos;
+            }
+            if (dry != null) {
+                dying.setPos(dry.x, dry.y, dry.z);
+                dying.setDeltaMovement(Vec3.ZERO);
+                dying.fallDistance = 0.0f;
+            }
+            dying.setHealth(Math.max(6.0f, dying.getMaxHealth() * 0.5f));
+            dying.setAirSupply(dying.getMaxAirSupply());
+            recordTeleport(key, HpBlinkPolicy.TeleportMove.EMERGENCY_BLINK);
+            LOGGER.info("[MC1-HUMAN-AI] TELEPORT {} move=DROWN_GUARD_RESCUE combat=false cd_ticks={} dist=0.0",
+                    dying.getScoreboardName(), HpBlinkPolicy.navCooldownTicks(HpBlinkPolicy.getConfiguredNavCooldownSeconds()));
+            return false;
+        }
+
         campManager.teardownCamp(key);
         discardMountInLevel(dying.level(), key);
+        npcNavStates.remove(key);
         HumanAiState state = active.remove(key);
         if (state != null) {
             String killer = "unknown";

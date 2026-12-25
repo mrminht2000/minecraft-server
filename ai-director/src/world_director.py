@@ -1228,6 +1228,7 @@ class WorldDirector:
                     f"unless block ~ ~-1 ~ #minecraft:planks "
                     f"unless block ~ ~-1 ~ #minecraft:fences "
                     f"unless block ~ ~-1 ~ minecraft:water "
+                    f"unless block ~ ~ ~ minecraft:water "
                     f"unless block ~ ~-1 ~ minecraft:lava "
                     f"unless block ~ ~-1 ~ minecraft:air "
                     f"if block ~ ~1 ~ minecraft:air "
