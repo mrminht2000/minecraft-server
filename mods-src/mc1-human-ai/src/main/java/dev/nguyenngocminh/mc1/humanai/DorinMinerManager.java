@@ -57,8 +57,6 @@ public final class DorinMinerManager {
         List<H3DorinPolicy.TunnelStep> cachedSteps = List.of();
         int cachedSegHash = 0;
         String lastStopReason = "";
-        int supplyPickSlot = -1;
-        ItemStack activePick = ItemStack.EMPTY;
         final Set<BlockPos> tunnelAirSet = new HashSet<>();
     }
 
@@ -241,7 +239,7 @@ public final class DorinMinerManager {
             DorinRuntime rt = runtimes.computeIfAbsent(c.id, k -> new DorinRuntime());
             List<H3DorinPolicy.TunnelStep> steps = getSteps(c, rt);
             if (c.dorinStepIdx >= steps.size()) {
-                returnActivePickaxeIfAny(lvl, c, rt);
+                returnActivePickaxeIfAny(lvl, c);
                 flushEscrow(lvl, wm, c);
                 c.hasWork = false;
                 c.dirty = true;
@@ -273,7 +271,7 @@ public final class DorinMinerManager {
                 bot.setPos(step.floorX() + 0.5, step.floorY(), step.floorZ() + 0.5);
             }
             if (c.dorinStepIdx >= steps.size()) {
-                returnActivePickaxeIfAny(lvl, c, rt);
+                returnActivePickaxeIfAny(lvl, c);
                 flushEscrow(lvl, wm, c);
             }
         }
@@ -311,6 +309,7 @@ public final class DorinMinerManager {
         for (BlockPos bp : excavSet) {
             if (bp.getY() > maxExcavY) maxExcavY = bp.getY();
         }
+        ItemStack pick = resolvePickaxe(lvl, c);
         for (BlockPos bp : excavSet) {
             if (bp.getY() != maxExcavY) continue;
             BlockPos above = bp.above();
@@ -318,14 +317,23 @@ public final class DorinMinerManager {
             BlockState abs = lvl.getBlockState(above);
             if (abs.getBlock() instanceof FallingBlock
                     || H3DorinPolicy.isFallingBlockId(BuiltInRegistries.BLOCK.getKey(abs.getBlock()).toString())) {
+                // Seal any fluid directly above the falling block FIRST, then collect drop before placing cobble support
+                BlockPos aboveTop = above.above();
+                if (lvl.isLoaded(aboveTop)) {
+                    BlockState topBs = lvl.getBlockState(aboveTop);
+                    if (topBs.getBlock() instanceof LiquidBlock || !topBs.getFluidState().isEmpty()) {
+                        if (!sealWithCobble(lvl, wm, c, rt, aboveTop)) return false;
+                    }
+                }
+                if (!breakAndCollectBlock(lvl, wm, c, bot, above, abs, pick)) return false;
                 if (!sealWithCobble(lvl, wm, c, rt, above)) return false;
             }
-            // Check up to MAX_FALLING_SCAN_HEIGHT for stacked falling columns directly overhead
+            // Check up to MAX_FALLING_SCAN_HEIGHT for fluid pockets directly overhead
             for (int dy = 1; dy <= MAX_FALLING_SCAN_HEIGHT; dy++) {
                 BlockPos high = bp.above(dy);
                 if (!lvl.isLoaded(high)) break;
                 BlockState hbs = lvl.getBlockState(high);
-                if (hbs.getBlock() instanceof LiquidBlock) {
+                if (hbs.getBlock() instanceof LiquidBlock || !hbs.getFluidState().isEmpty()) {
                     if (!sealWithCobble(lvl, wm, c, rt, high)) return false;
                     break;
                 }
@@ -345,7 +353,6 @@ public final class DorinMinerManager {
         }
 
         // Excavate each non-air block in step cross-section
-        ItemStack pick = resolvePickaxe(lvl, c, rt);
         for (BlockPos bp : excavSet) {
             BlockState cur = lvl.getBlockState(bp);
             if (cur.isAir()) {
@@ -353,7 +360,10 @@ public final class DorinMinerManager {
                 continue;
             }
             if (cur.getBlock() instanceof LiquidBlock || !cur.getFluidState().isEmpty()) {
-                if (!sealWithCobble(lvl, wm, c, rt, bp)) return false;
+                // Exterior 6 faces are already sealed with cobblestone -> clear interior fluid cleanly to air!
+                lvl.setBlock(bp, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                SaveGuard.markBlock(lvl, bp);
+                rt.tunnelAirSet.add(bp);
                 continue;
             }
             String blockId = BuiltInRegistries.BLOCK.getKey(cur.getBlock()).toString().toLowerCase(Locale.ROOT);
@@ -381,8 +391,8 @@ public final class DorinMinerManager {
             c.paidUnitsRemaining--;
             c.dorinBlocksMinedTotal++;
             rt.tunnelAirSet.add(bp);
-            if (checkAndReturnWornPickaxe(lvl, c, rt)) {
-                pick = resolvePickaxe(lvl, c, rt);
+            if (checkAndReturnWornPickaxe(lvl, c)) {
+                pick = resolvePickaxe(lvl, c);
             }
         }
 
@@ -427,15 +437,17 @@ public final class DorinMinerManager {
             }
         }
         if (step.isStair()) {
-            // Place cobblestone stairs facing the ascending direction so player walks smoothly with 0 jumps!
+            // Place cobblestone stairs across EVERY floor column so 2x3 / 3x3 stairs are walkable with 0 jumps!
             Direction stairFacing = (step.stairDeltaY() < 0)
                     ? toMcDir(step.dir()).getOpposite()
                     : toMcDir(step.dir());
             BlockState stairState = Blocks.COBBLESTONE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, stairFacing);
             int sy = (step.stairDeltaY() < 0) ? step.floorY() : (step.floorY() - 1);
-            BlockPos stairPos = new BlockPos(step.floorX(), sy, step.floorZ());
-            if (lvl.isLoaded(stairPos) && lvl.getBlockState(stairPos).isAir()) {
-                if (!placeCobbleBlock(lvl, wm, c, rt, stairPos, stairState)) return false;
+            for (H3DorinPolicy.Pos fp : floors) {
+                BlockPos stairPos = new BlockPos(fp.x(), sy, fp.z());
+                if (lvl.isLoaded(stairPos) && lvl.getBlockState(stairPos).isAir()) {
+                    if (!placeCobbleBlock(lvl, wm, c, rt, stairPos, stairState)) return false;
+                }
             }
         }
 
@@ -447,6 +459,7 @@ public final class DorinMinerManager {
                 if (takeOneFromSupply(lvl, c, Items.TORCH)) {
                     lvl.setBlock(torchPos, Blocks.TORCH.defaultBlockState(), Block.UPDATE_ALL);
                     SaveGuard.markBlock(lvl, torchPos);
+                    c.dorinSelfPlaced.add(torchPos.immutable());
                     c.dorinBlocksBuiltTotal++;
                 } else if (!c.dorinTorchWarned) {
                     c.dorinTorchWarned = true;
@@ -458,6 +471,7 @@ public final class DorinMinerManager {
     }
 
     private String detectObstacle(ServerLevel lvl, WorkerContractManager.WorkerContract c, BlockPos bp) {
+        if (c.dorinSelfPlaced.contains(bp)) return null;
         BlockState bs = lvl.getBlockState(bp);
         if (bs.isAir() || bs.getBlock() instanceof LiquidBlock) return null;
         if (bs.getBlock() instanceof SpawnerBlock) return "spawner";
@@ -522,6 +536,7 @@ public final class DorinMinerManager {
             if (consumeOneCobble(lvl, c)) {
                 lvl.setBlock(cur, Blocks.COBBLESTONE.defaultBlockState(), Block.UPDATE_ALL);
                 SaveGuard.markBlock(lvl, cur);
+                c.dorinSelfPlaced.add(cur.immutable());
                 c.dorinBlocksBuiltTotal++;
             }
             for (Direction d : Direction.values()) {
@@ -650,6 +665,7 @@ public final class DorinMinerManager {
         }
         lvl.setBlock(pos, state, Block.UPDATE_ALL);
         SaveGuard.markBlock(lvl, pos);
+        c.dorinSelfPlaced.add(pos.immutable());
         c.dorinBlocksBuiltTotal++;
         c.dirty = true;
         wm.markDirty();
@@ -706,8 +722,8 @@ public final class DorinMinerManager {
         return false;
     }
 
-    private ItemStack resolvePickaxe(ServerLevel lvl, WorkerContractManager.WorkerContract c, DorinRuntime rt) {
-        if (!rt.activePick.isEmpty()) return rt.activePick;
+    private ItemStack resolvePickaxe(ServerLevel lvl, WorkerContractManager.WorkerContract c) {
+        if (!c.dorinActivePick.isEmpty()) return c.dorinActivePick;
         if (c.supplyChestPos != null && lvl.isLoaded(c.supplyChestPos)) {
             BlockEntity be = lvl.getBlockEntity(c.supplyChestPos);
             if (be instanceof Container cont) {
@@ -715,12 +731,13 @@ public final class DorinMinerManager {
                     ItemStack st = cont.getItem(i);
                     if (!st.isEmpty() && st.is(ItemTags.PICKAXES)
                             && !H3DorinPolicy.shouldReturnPickaxe(st.getDamageValue(), st.getMaxDamage())) {
-                        rt.activePick = st.copy();
-                        rt.supplyPickSlot = i;
+                        c.dorinActivePick = st.copy();
+                        c.dirty = true;
+                        manager.getWorkerManager().markDirty();
                         cont.setItem(i, ItemStack.EMPTY);
                         cont.setChanged();
                         SaveGuard.markBlock(lvl, c.supplyChestPos);
-                        return rt.activePick;
+                        return c.dorinActivePick;
                     }
                 }
             }
@@ -729,22 +746,25 @@ public final class DorinMinerManager {
         return new ItemStack(Items.IRON_PICKAXE);
     }
 
-    private boolean checkAndReturnWornPickaxe(ServerLevel lvl, WorkerContractManager.WorkerContract c, DorinRuntime rt) {
-        if (rt.activePick.isEmpty()) return false;
-        if (H3DorinPolicy.shouldReturnPickaxe(rt.activePick.getDamageValue(), rt.activePick.getMaxDamage())) {
-            returnActivePickaxeIfAny(lvl, c, rt);
+    private boolean checkAndReturnWornPickaxe(ServerLevel lvl, WorkerContractManager.WorkerContract c) {
+        if (c.dorinActivePick.isEmpty()) return false;
+        if (H3DorinPolicy.shouldReturnPickaxe(c.dorinActivePick.getDamageValue(), c.dorinActivePick.getMaxDamage())) {
+            returnActivePickaxeIfAny(lvl, c);
             c.dorinPickaxeReturns++;
+            c.dirty = true;
+            manager.getWorkerManager().markDirty();
             HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] DORIN_PICKAXE_RETURNED {} {}", c.workerId, c.ownerName);
             return true;
         }
         return false;
     }
 
-    private void returnActivePickaxeIfAny(ServerLevel lvl, WorkerContractManager.WorkerContract c, DorinRuntime rt) {
-        if (rt.activePick.isEmpty()) return;
-        ItemStack toReturn = rt.activePick.copy();
-        rt.activePick = ItemStack.EMPTY;
-        rt.supplyPickSlot = -1;
+    private void returnActivePickaxeIfAny(ServerLevel lvl, WorkerContractManager.WorkerContract c) {
+        if (c.dorinActivePick.isEmpty()) return;
+        ItemStack toReturn = c.dorinActivePick.copy();
+        c.dorinActivePick = ItemStack.EMPTY;
+        c.dirty = true;
+        manager.getWorkerManager().markDirty();
         BlockPos dst = c.supplyChestPos != null ? c.supplyChestPos : c.dorinOutputChest;
         if (dst != null && lvl.isLoaded(dst)) {
             BlockEntity be = lvl.getBlockEntity(dst);

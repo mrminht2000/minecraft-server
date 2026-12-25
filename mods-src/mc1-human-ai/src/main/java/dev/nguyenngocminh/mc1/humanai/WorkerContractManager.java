@@ -120,6 +120,8 @@ public final class WorkerContractManager {
         public int dorinPickaxeReturns = 0;
         public boolean dorinTorchWarned = false;
         public int dorinSealsPlaced = 0;
+        public final Set<BlockPos> dorinSelfPlaced = ConcurrentHashMap.newKeySet();
+        public ItemStack dorinActivePick = ItemStack.EMPTY;
         public final ItemEscrow escrow = new ItemEscrow();
 
         public WorkerContract(String id, String workerType, String workerId, String ownerName) {
@@ -1153,6 +1155,20 @@ public final class WorkerContractManager {
                 tag.putInt("dorinPickaxeReturns", c.dorinPickaxeReturns);
                 tag.putBoolean("dorinTorchWarned", c.dorinTorchWarned);
                 tag.putInt("dorinSealsPlaced", c.dorinSealsPlaced);
+                ListTag dSelf = new ListTag();
+                for (BlockPos sp : c.dorinSelfPlaced) {
+                    CompoundTag spt = new CompoundTag();
+                    spt.putInt("x", sp.getX());
+                    spt.putInt("y", sp.getY());
+                    spt.putInt("z", sp.getZ());
+                    dSelf.add(spt);
+                }
+                tag.put("dorinSelfPlaced", dSelf);
+                if (!c.dorinActivePick.isEmpty()) {
+                    ItemEscrow pickWrap = new ItemEscrow();
+                    pickWrap.add(c.dorinActivePick);
+                    tag.put("dorinActivePick", pickWrap.save(server.registryAccess()));
+                }
                 tag.put("escrow", c.escrow.save(server.registryAccess()));
                 list.add(tag);
             }
@@ -1313,6 +1329,19 @@ public final class WorkerContractManager {
                 c.dorinPickaxeReturns = tag.getInt("dorinPickaxeReturns").orElse(0);
                 c.dorinTorchWarned = tag.getBoolean("dorinTorchWarned").orElse(false);
                 c.dorinSealsPlaced = tag.getInt("dorinSealsPlaced").orElse(0);
+                c.dorinSelfPlaced.clear();
+                ListTag dSelf = tag.getList("dorinSelfPlaced").orElse(new ListTag());
+                for (int si = 0; si < dSelf.size(); si++) {
+                    CompoundTag spt = dSelf.getCompound(si).orElse(null);
+                    if (spt == null) continue;
+                    c.dorinSelfPlaced.add(new BlockPos(
+                            spt.getInt("x").orElse(0), spt.getInt("y").orElse(0), spt.getInt("z").orElse(0)
+                    ));
+                }
+                ItemEscrow pickWrap = new ItemEscrow();
+                pickWrap.load(tag.getList("dorinActivePick").orElse(new ListTag()), server.registryAccess());
+                List<ItemStack> loadedPicks = pickWrap.drainAll();
+                c.dorinActivePick = loadedPicks.isEmpty() ? ItemStack.EMPTY : loadedPicks.get(0);
                 contracts.put(id, c);
             }
             HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] Loaded {} persisted worker contracts.", contracts.size());

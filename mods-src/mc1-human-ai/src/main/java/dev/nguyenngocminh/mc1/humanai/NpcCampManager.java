@@ -253,7 +253,7 @@ public final class NpcCampManager {
             return false;
         }
         net.minecraft.world.level.block.state.BlockState def = b.defaultBlockState();
-        if (def.is(BlockTags.PLANKS) || def.is(BlockTags.LOGS) || def.is(BlockTags.WOOL)
+        if (def.is(BlockTags.PLANKS) || def.is(BlockTags.WOOL)
                 || def.is(BlockTags.TERRACOTTA) || def.is(BlockTags.DOORS) || def.is(BlockTags.TRAPDOORS)
                 || def.is(BlockTags.FENCES) || def.is(BlockTags.FENCE_GATES) || def.is(BlockTags.SLABS)
                 || def.is(BlockTags.STAIRS) || def.is(BlockTags.WALLS) || def.is(BlockTags.BEDS)
