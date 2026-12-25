@@ -1143,7 +1143,11 @@ public final class HumanAiManager {
             }
 
             Vec3 curPos = bot.position();
-            if (ws.lastPos != null && curPos.distanceToSqr(ws.lastPos) < 0.004) {
+            if (ws.lastPos != null && HpBlinkPolicy.isStuckStep(
+                    curPos.x - ws.lastPos.x,
+                    curPos.y - ws.lastPos.y,
+                    curPos.z - ws.lastPos.z,
+                    bot.isInWater() || bot.onClimbable())) {
                 ws.stuckTicks++;
             } else {
                 ws.stuckTicks = 0;
@@ -1555,6 +1559,7 @@ public final class HumanAiManager {
             state.tacticsTriedMask = 0;
             state.activeSituation = HpCombatPolicy.CounterSituation.NORMAL;
             state.activeTactic = null;
+            state.testTargetUuid = null;
         }
         if (target != null) {
             state.targetUuid = target.getUUID();
@@ -1565,6 +1570,36 @@ public final class HumanAiManager {
         }
         LOGGER.info("[MC1-HUMAN-AI] STANCE {} -> {} target={}",
                 bot.getScoreboardName(), stance.name(), target != null ? target.getScoreboardName() : "none");
+        return true;
+    }
+
+    /** OP-only QA seam: lets an isolated test server pit a non-duel hostile NPC against a Carpet fake player. */
+    public boolean setTestTarget(MinecraftServer server, String botName, String targetName) {
+        ServerPlayer bot = findOnlinePlayer(server, botName);
+        ServerPlayer target = findOnlinePlayer(server, targetName);
+        if (bot == null || target == null || bot == target || bot.level() != target.level()) {
+            return false;
+        }
+        HumanAiState state = active.get(bot.getScoreboardName().toLowerCase(Locale.ROOT));
+        if (state == null) {
+            return false;
+        }
+        state.stance = HumanAiState.Stance.HOSTILE;
+        state.duelMode = false;
+        state.targetUuid = target.getUUID();
+        state.targetName = target.getScoreboardName();
+        state.testTargetUuid = target.getUUID();
+        state.combatStartTick = -1L;
+        state.lastBotHitTick = -1L;
+        state.lastCombatDamageTick = -1L;
+        state.lastTargetWithin64Tick = -1L;
+        state.walkingAwayTicks = 0;
+        state.healRetreatsUsed = 0;
+        state.tacticsTriedMask = 0;
+        state.activeSituation = HpCombatPolicy.CounterSituation.NORMAL;
+        state.activeTactic = null;
+        state.combatPlacedBlocks.clear();
+        LOGGER.info("[MC1-HUMAN-AI] TEST_TARGET {} -> {}", bot.getScoreboardName(), target.getScoreboardName());
         return true;
     }
 
@@ -2470,7 +2505,8 @@ public final class HumanAiManager {
                                 attSt.botName, String.format(Locale.ROOT, "%.1f", damageTaken), victim.getScoreboardName());
                     }
                 }
-                if (attSt.duelMode && victim != botAttacker) {
+                if ((attSt.duelMode || (attSt.testTargetUuid != null && victim.getUUID().equals(attSt.testTargetUuid)))
+                        && victim != botAttacker) {
                     attSt.telemetry.markStart(serverTick);
                     attSt.telemetry.botDamageDealt += damageTaken;
                     attSt.telemetry.botHitsLanded++;
@@ -2517,7 +2553,9 @@ public final class HumanAiManager {
             if (mLowDmg.contains("lava") && (serverTick - botState.lastLavaKnockbackPlayerTick) <= 80L) {
                 botState.telemetry.lavaPushedDmg += damageTaken;
             }
-            boolean fromDuelOpponent = botState.duelMode && attacker instanceof ServerPlayer;
+            boolean fromDuelOpponent = (botState.duelMode
+                    || (botState.testTargetUuid != null && attacker != null && attacker.getUUID().equals(botState.testTargetUuid)))
+                    && attacker instanceof ServerPlayer;
             if (attributedPlayer != null || fromDuelOpponent) {
                 botState.lastCombatDamageTick = serverTick;
                 if (botState.lastBotHitTick >= 0L && (serverTick - botState.lastBotHitTick) > 60L) {

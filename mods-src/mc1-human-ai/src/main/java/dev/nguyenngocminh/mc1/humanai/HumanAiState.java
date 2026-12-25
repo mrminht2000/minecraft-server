@@ -154,6 +154,7 @@ public final class HumanAiState {
     public int companionHealCooldownTicks;
     public int companionBuffCooldownTicks;
     public boolean duelMode;
+    public UUID testTargetUuid;
 
     // v3.7 Anti-Magic Milk Cleanse & End Anti-Void Guard
     public int milkCooldownTicks;

@@ -481,6 +481,22 @@ public final class HumanAiCommands {
                                         )
                                 )
                         )
+                        .then(Commands.literal("testtarget")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .then(Commands.argument("target", StringArgument.word())
+                                                .executes(ctx -> {
+                                                    String botName = StringArgument.getString(ctx, "player");
+                                                    String target = StringArgument.getString(ctx, "target");
+                                                    boolean ok = manager.setTestTarget(ctx.getSource().getServer(), botName, target);
+                                                    ctx.getSource().sendSuccess(
+                                                            () -> Component.literal(ok ? "Test target set: " + botName + " -> " + target : "ERR could_not_set_testtarget"),
+                                                            false
+                                                    );
+                                                    return ok ? 1 : 0;
+                                                })
+                                        )
+                                )
+                        )
                         .then(Commands.literal("mount")
                                 .then(Commands.argument("player", StringArgument.word())
                                         .then(Commands.argument("mountTag", StringArgument.word())

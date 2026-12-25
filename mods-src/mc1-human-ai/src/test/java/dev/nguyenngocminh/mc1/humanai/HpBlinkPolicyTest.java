@@ -87,6 +87,12 @@ public final class HpBlinkPolicyTest {
         assertTrue(!HpBlinkPolicy.canNavBlink(false, 30, false), "cooldown not ready blocks nav blink");
         assertTrue(HpBlinkPolicy.canNavBlink(false, 30, true), "30 ticks + not paused + ready -> allow nav blink");
 
+        // 9. Horizontal stuck step check (jumping in place on dry ground must count as stuck!)
+        assertTrue(HpBlinkPolicy.isStuckStep(0.0, 0.42, 0.0, false), "jumping in place on dry ground IS stuck");
+        assertTrue(!HpBlinkPolicy.isStuckStep(0.0, 0.42, 0.0, true), "swimming/climbing vertically is real progress");
+        assertTrue(!HpBlinkPolicy.isStuckStep(0.10, 0.0, 0.0, false), "horizontal walk > 0.063m/tick is NOT stuck");
+        assertTrue(HpBlinkPolicy.isStuckStep(0.02, 0.0, 0.02, false), "tiny jitter < 0.004 sq IS stuck");
+
         System.out.println("PASS: HpBlinkPolicyTest (" + passed + " assertions)");
     }
 }

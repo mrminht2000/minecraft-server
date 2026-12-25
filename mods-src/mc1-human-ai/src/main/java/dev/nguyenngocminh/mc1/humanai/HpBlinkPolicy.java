@@ -173,4 +173,15 @@ public final class HpBlinkPolicy {
     public static boolean canNavBlink(boolean intentionalPause, int movingStuckTicks, boolean cooldownReady) {
         return !intentionalPause && cooldownReady && movingStuckTicks >= NAV_STUCK_MIN_TICKS;
     }
+
+    /**
+     * Checks whether a per-tick displacement counts as stuck.
+     * On dry land (not swimming/climbing), jumping vertically in place must NOT reset stuckTicks!
+     */
+    public static boolean isStuckStep(double dx, double dy, double dz, boolean inWaterOrClimbable) {
+        double distSq = inWaterOrClimbable
+                ? (dx * dx + dy * dy + dz * dz)
+                : (dx * dx + dz * dz);
+        return distSq < 0.004;
+    }
 }

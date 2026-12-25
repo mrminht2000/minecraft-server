@@ -275,7 +275,11 @@ public final class HumanAiController {
         Vec3 curPos = bot.position();
         if (intentionalStill) {
             state.stuckTicks = 0;
-        } else if (curPos.distanceToSqr(state.lastPos) < 0.004) {
+        } else if (state.lastPos != null && HpBlinkPolicy.isStuckStep(
+                curPos.x - state.lastPos.x,
+                curPos.y - state.lastPos.y,
+                curPos.z - state.lastPos.z,
+                bot.isInWater() || bot.onClimbable())) {
             state.stuckTicks++;
         } else {
             state.stuckTicks = 0;
@@ -946,6 +950,7 @@ public final class HumanAiController {
                 state.targetUuid = null;
                 state.targetName = null;
                 state.duelMode = false;
+                state.testTargetUuid = null;
             }
             return;
         }
@@ -2428,6 +2433,10 @@ public final class HumanAiController {
                 if (p.getUUID().equals(state.targetUuid) && bot.distanceToSqr(p) <= maxSq) return true;
                 continue;
             }
+            if (state.testTargetUuid != null && p.getUUID().equals(state.testTargetUuid)) {
+                if (bot.distanceToSqr(p) <= maxSq) return true;
+                continue;
+            }
             if (manager.isFakeOrManagedPlayer(p)) continue;
             if (bot.distanceToSqr(p) <= maxSq) {
                 return true;
@@ -2674,7 +2683,7 @@ public final class HumanAiController {
         java.util.Map<java.util.UUID, ServerPlayer> validMap = new java.util.HashMap<>();
         java.util.Set<java.util.UUID> validWithLos = new java.util.HashSet<>();
         for (ServerPlayer p : level.players()) {
-            if (isValidCombatTarget(bot, p, manager) && bot.distanceTo(p) <= MAX_AGGRO_RANGE) {
+            if (isValidCombatTarget(bot, p, manager, state) && bot.distanceTo(p) <= MAX_AGGRO_RANGE) {
                 validMap.put(p.getUUID(), p);
                 if (bot.hasLineOfSight(p)) {
                     validWithLos.add(p.getUUID());
@@ -2698,6 +2707,9 @@ public final class HumanAiController {
         }
 
         ServerPlayer nearest = findNearestRealPlayer(bot, MAX_AGGRO_RANGE, manager);
+        if (nearest == null && state.testTargetUuid != null) {
+            nearest = validMap.get(state.testTargetUuid);
+        }
         if (nearest != null) {
             state.targetUuid = nearest.getUUID();
             state.targetName = nearest.getScoreboardName();
@@ -2727,16 +2739,21 @@ public final class HumanAiController {
     }
 
     private static boolean isValidCombatTarget(ServerPlayer bot, ServerPlayer candidate, HumanAiManager manager) {
+        return isValidCombatTarget(bot, candidate, manager, null);
+    }
+
+    private static boolean isValidCombatTarget(ServerPlayer bot, ServerPlayer candidate, HumanAiManager manager, HumanAiState state) {
         if (candidate == bot || !candidate.isAlive() || candidate.isRemoved()) {
             return false;
         }
         if (candidate.isCreative() || candidate.isSpectator()) {
             return false;
         }
-        if (manager.isFakeOrManagedPlayer(candidate)) {
+        boolean isTestTarget = (state != null && state.testTargetUuid != null && candidate.getUUID().equals(state.testTargetUuid));
+        if (!isTestTarget && manager.isFakeOrManagedPlayer(candidate)) {
             return false;
         }
-        if (manager.isProtectedAfkTarget(candidate)) {
+        if (!isTestTarget && manager.isProtectedAfkTarget(candidate)) {
             return false;
         }
         return candidate.level() == bot.level();
