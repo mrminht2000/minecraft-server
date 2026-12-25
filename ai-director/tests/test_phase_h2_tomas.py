@@ -177,6 +177,26 @@ class TestH2TomasDirector(unittest.IsolatedAsyncioTestCase):
         finally:
             await mem.close()
 
+    async def test_field_over_64x16x64_rejected_before_worker_create(self) -> None:
+        rc = FakeRcon(replies=default_rcon_replies(players=["P01"]))
+        orig_cmd = rc.command
+
+        async def fake_cmd(cmd: str) -> str:
+            rc.log.append(cmd)
+            if cmd.startswith("humanai builder sel "):
+                return "SEL dim=minecraft:overworld pos1=0,64,0 pos2=64,79,63"  # 65x16x64 -> exceeds max!
+            return await orig_cmd(cmd)
+
+        rc.command = fake_cmd  # type: ignore[method-assign]
+        d, mem, _, _ = await _make_h2_director(self.tmp_dir, worker_tomas=True, rcon=rc)
+        try:
+            ok, note = await d._hire_tomas("P01", via_freya=True)
+            self.assertFalse(ok)
+            self.assertIn("64", note)
+            self.assertFalse(any("humanai worker create tomas" in c for c in rc.log))
+        finally:
+            await mem.close()
+
     async def test_bonemeal_feeding_confirm_gate_and_pen_cap_clamp(self) -> None:
         rc = FakeRcon(replies=default_rcon_replies(players=["P01", "P02"]))
         orig_cmd = rc.command

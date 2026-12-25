@@ -6350,8 +6350,8 @@ class WorldDirector:
             if not m_sel:
                 return (
                     False,
-                    "Hãy chọn vùng ruộng (tối đa 128×64×128) bằng Surveyor's Wand trước."
-                    if is_vi else "Select your farm field (max 128x64x128) with the Surveyor's Wand first.",
+                    "Hãy chọn vùng ruộng (tối đa 64×16×64) bằng Surveyor's Wand trước."
+                    if is_vi else "Select your farm field (max 64x16x64) with the Surveyor's Wand first.",
                 )
             dim = m_sel.group(1)
             if dim != "minecraft:overworld":
@@ -6361,11 +6361,11 @@ class WorldDirector:
                 )
             x1, y1, z1 = int(m_sel.group(2)), int(m_sel.group(3)), int(m_sel.group(4))
             x2, y2, z2 = int(m_sel.group(5)), int(m_sel.group(6)), int(m_sel.group(7))
-            if (abs(x2 - x1) + 1) > 128 or (abs(y2 - y1) + 1) > 64 or (abs(z2 - z1) + 1) > 128:
+            if (abs(x2 - x1) + 1) > 64 or (abs(y2 - y1) + 1) > 16 or (abs(z2 - z1) + 1) > 64:
                 return (
                     False,
-                    "Vùng ruộng vượt quá giới hạn 128×64×128."
-                    if is_vi else "Farm field exceeds the 128x64x128 limit.",
+                    "Vùng ruộng vượt quá giới hạn 64×16×64."
+                    if is_vi else "Farm field exceeds the 64x16x64 limit.",
                 )
             wid = "alder" if (want_extra and self.settings.worker_mode == "multiple") else "tomas"
             ch = self.worker_catalog.characters.get(wid) or {"mc_name": wid.capitalize(), "skin_source": "Herbalist"}

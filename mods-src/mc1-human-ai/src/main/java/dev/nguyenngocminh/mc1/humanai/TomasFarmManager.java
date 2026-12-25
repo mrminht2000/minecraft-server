@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealSource;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.CaveVines;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.CocoaBlock;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.NetherWartBlock;
@@ -32,6 +33,7 @@ import net.minecraft.world.level.block.entity.SignTextSlot;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -75,6 +77,10 @@ public final class TomasFarmManager {
         boolean fullWarned = false;
         boolean idleLoggedOut = false;
         int workIdx = 0;
+        long lastWakeEmitTick = -1000L;
+        long lastStrollTick = -1000L;
+        BlockPos strollTarget = null;
+        final NpcNavigator.NavSession navSession = new NpcNavigator.NavSession();
     }
 
     private final Map<String, TomasState> states = new ConcurrentHashMap<>();
@@ -116,7 +122,7 @@ public final class TomasFarmManager {
     public String clearFields(MinecraftServer server, String id) {
         WorkerContractManager.WorkerContract c = getTomasContract(id);
         if (c == null) return "ERR not_found_or_not_tomas";
-        WorkerContractManager.releaseContractForcedChunks(server, c);
+        manager.getWorkerManager().releaseContractForcedChunksSafely(server, c);
         c.farmFields.clear();
         c.dirty = true;
         manager.getWorkerManager().markDirty();
@@ -253,22 +259,24 @@ public final class TomasFarmManager {
 
     public int releaseAllForcedChunks(MinecraftServer server) {
         int released = 0;
-        for (WorkerContractManager.WorkerContract c : manager.getWorkerManager().allContracts()) {
+        WorkerContractManager wm = manager.getWorkerManager();
+        for (WorkerContractManager.WorkerContract c : wm.allContracts()) {
             if ("tomas".equals(c.workerType) && !c.forcedChunkKeys.isEmpty()) {
                 released += c.forcedChunkKeys.size();
-                WorkerContractManager.releaseContractForcedChunks(server, c);
+                wm.releaseContractForcedChunksSafely(server, c);
             }
         }
-        manager.getWorkerManager().markDirty();
+        wm.markDirty();
         return released;
     }
 
     public void reconcileForcedChunks(MinecraftServer server) {
         if (server == null || manager == null) return;
-        for (WorkerContractManager.WorkerContract c : manager.getWorkerManager().allContracts()) {
+        WorkerContractManager wm = manager.getWorkerManager();
+        for (WorkerContractManager.WorkerContract c : wm.allContracts()) {
             if (!"tomas".equals(c.workerType)) continue;
             if (c.paused || c.farmFields.isEmpty()) {
-                WorkerContractManager.releaseContractForcedChunks(server, c);
+                wm.releaseContractForcedChunksSafely(server, c);
             } else {
                 forceFieldChunks(WorkerContractManager.resolveLevelPublic(server, c.dimId), c);
             }
@@ -283,6 +291,9 @@ public final class TomasFarmManager {
         for (WorkerContractManager.WorkerContract c : wm.allContracts()) {
             if (!"tomas".equals(c.workerType)) continue;
             if (c.paused) {
+                if (!c.forcedChunkKeys.isEmpty()) {
+                    wm.releaseContractForcedChunksSafely(server, c);
+                }
                 continue;
             }
             if (!wm.isActiveTurnForOwner("tomas", c.ownerName)) {
@@ -307,7 +318,9 @@ public final class TomasFarmManager {
                     continue;
                 }
                 if (bot == null) {
-                    if (H2TomasPolicy.shouldWakeForHarvest(st.matureCount, st.plantedCount)) {
+                    if (H2TomasPolicy.shouldWakeForHarvest(st.matureCount, st.plantedCount)
+                            && (serverTick - st.lastWakeEmitTick) >= 300L) {
+                        st.lastWakeEmitTick = serverTick;
                         HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] WORKER_WAKE {} {} tomas", c.workerId, c.ownerName);
                     }
                     continue;
@@ -315,6 +328,13 @@ public final class TomasFarmManager {
                 // Try feeding animals if opted-in even when crops are growing
                 if (c.feedingAllowed && c.penMin != null && c.penMax != null && (serverTick % 40L == 0L)) {
                     tickAnimalFeeding(server, lvl, wm, c, st);
+                }
+                // Quiet rest when waiting: gently stroll only if a real player is within 32 blocks
+                if (realPlayers > 0 && hasRealPlayerWithin(server, bot, 32.0)) {
+                    tickQuietRestStroll(bot, c, st, serverTick);
+                } else {
+                    st.strollTarget = null;
+                    st.navSession.resetPath();
                 }
                 // Decide logout vs resting quietly on field
                 if (H2TomasPolicy.shouldLogoutWhenWaiting(realPlayers, st.growingCount > 0)) {
@@ -329,7 +349,9 @@ public final class TomasFarmManager {
 
             // NEVER perform telekinetic farming/feeding when bot is offline!
             if (bot == null) {
-                if (H2TomasPolicy.shouldWakeForHarvest(st.matureCount, st.plantedCount)) {
+                if (H2TomasPolicy.shouldWakeForHarvest(st.matureCount, st.plantedCount)
+                        && (serverTick - st.lastWakeEmitTick) >= 300L) {
+                    st.lastWakeEmitTick = serverTick;
                     HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] WORKER_WAKE {} {} tomas", c.workerId, c.ownerName);
                 }
                 continue;
@@ -611,6 +633,7 @@ public final class TomasFarmManager {
             if (!wm.deductOneEmeraldUnit(server, c.id, Math.max(1.0, perEm))) {
                 c.paused = true;
                 c.pauseReason = "unpaid";
+                wm.releaseContractForcedChunksSafely(server, c);
                 c.dirty = true;
                 wm.markDirty();
                 return false;
@@ -652,8 +675,8 @@ public final class TomasFarmManager {
         if (c.escrow.isEmpty()) return true;
         BlockPos destPos = c.produceChestPos != null ? c.produceChestPos : c.payChestPos;
         if (destPos == null || !lvl.isLoaded(destPos)) return false;
-        BlockEntity be = lvl.getBlockEntity(destPos);
-        if (!(be instanceof Container cont) || (be instanceof RandomizableContainerBlockEntity r && r.getLootTable() != null)) {
+        Container cont = resolveContainer(lvl, destPos);
+        if (cont == null) {
             return false;
         }
         List<ItemStack> left = WorkerContractManager.depositIntoContainerPublic(cont, c.escrow.drainAll());
@@ -763,8 +786,8 @@ public final class TomasFarmManager {
     }
 
     private Item findBreedFoodInChest(ServerLevel lvl, BlockPos chestPos, Animal animal, TomasState st) {
-        BlockEntity be = lvl.getBlockEntity(chestPos);
-        if (!(be instanceof Container cont) || (be instanceof RandomizableContainerBlockEntity r && r.getLootTable() != null)) {
+        Container cont = resolveContainer(lvl, chestPos);
+        if (cont == null) {
             return null;
         }
         Map<Item, Integer> totals = new HashMap<>();
@@ -783,9 +806,22 @@ public final class TomasFarmManager {
         return null;
     }
 
-    private static boolean takeItemFromChest(ServerLevel lvl, BlockPos pos, Item item, int count) {
+    private static Container resolveContainer(ServerLevel lvl, BlockPos pos) {
+        if (lvl == null || pos == null || !lvl.isLoaded(pos)) return null;
         BlockEntity be = lvl.getBlockEntity(pos);
-        if (!(be instanceof Container cont) || (be instanceof RandomizableContainerBlockEntity r && r.getLootTable() != null)) {
+        if (be instanceof RandomizableContainerBlockEntity r && r.getLootTable() != null) {
+            return null;
+        }
+        BlockState bs = lvl.getBlockState(pos);
+        if (bs.getBlock() instanceof ChestBlock cb) {
+            return ChestBlock.getContainer(cb, bs, lvl, pos, true);
+        }
+        return (be instanceof Container cont) ? cont : null;
+    }
+
+    private static boolean takeItemFromChest(ServerLevel lvl, BlockPos pos, Item item, int count) {
+        Container cont = resolveContainer(lvl, pos);
+        if (cont == null) {
             return false;
         }
         for (int i = 0; i < cont.getContainerSize(); i++) {
@@ -878,6 +914,60 @@ public final class TomasFarmManager {
                 lvl.setChunkForced((int) (k >> 32), (int) (long) k, true);
             }
         }
+    }
+
+    private boolean hasRealPlayerWithin(MinecraftServer server, ServerPlayer bot, double radius) {
+        double rSq = radius * radius;
+        for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
+            if (sp == bot || (manager != null && manager.isFakeOrManagedPlayer(sp))) continue;
+            if (sp.level() == bot.level() && sp.distanceToSqr(bot) <= rSq) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void tickQuietRestStroll(
+            ServerPlayer bot,
+            WorkerContractManager.WorkerContract c,
+            TomasState st,
+            long serverTick
+    ) {
+        if (c.farmFields.isEmpty()) return;
+        if (st.strollTarget != null) {
+            if (serverTick - st.lastStrollTick > 200L) {
+                st.strollTarget = null;
+                st.navSession.resetPath();
+                return;
+            }
+            boolean arrived = manager.getNavigator().stepToward(
+                    bot,
+                    st.navSession,
+                    Vec3.atCenterOf(st.strollTarget),
+                    2.5,
+                    false,
+                    false,
+                    c.ownerLower,
+                    manager,
+                    serverTick
+            );
+            if (arrived) {
+                st.strollTarget = null;
+                st.navSession.resetPath();
+                st.navSession.resetStuck();
+            }
+            return;
+        }
+        if ((serverTick - st.lastStrollTick) < 600L) return;
+        H2TomasPolicy.FieldBox f = c.farmFields.get(0);
+        int spanX = Math.max(1, Math.min(15, f.sizeX()));
+        int spanZ = Math.max(1, Math.min(15, f.sizeZ()));
+        int tx = f.minX() + (int) (Math.floorMod(serverTick / 600L, spanX));
+        int tz = f.minZ() + (int) (Math.floorMod((serverTick / 600L) * 7L + 3L, spanZ));
+        st.strollTarget = new BlockPos(tx, f.minY(), tz);
+        st.lastStrollTick = serverTick;
+        st.navSession.resetPath();
+        st.navSession.resetStuck();
     }
 
     private int countRealPlayersOnline(MinecraftServer server) {

@@ -415,7 +415,7 @@ public final class WorkerContractManager {
         this.dirty = true;
         // Drop escrow items safely into first drop chest, then pay chest if loaded
         if (server != null) {
-            releaseContractForcedChunks(server, c);
+            releaseContractForcedChunksSafely(server, c);
             ServerLevel lvl = resolveLevel(server, c.dimId);
             if (lvl != null && !c.escrow.isEmpty()) {
                 for (BlockPos dp : c.dropChests) {
@@ -497,6 +497,29 @@ public final class WorkerContractManager {
             c.dirty = true;
             idx++;
         }
+    }
+
+    public synchronized void releaseContractForcedChunksSafely(MinecraftServer server, WorkerContract c) {
+        if (server == null || c == null || c.forcedChunkKeys.isEmpty()) return;
+        Set<Long> stillNeeded = new java.util.HashSet<>();
+        for (WorkerContract other : contracts.values()) {
+            if (other == c || other.id.equals(c.id)) continue;
+            if (!other.paused && c.dimId.equals(other.dimId)) {
+                stillNeeded.addAll(other.forcedChunkKeys);
+            }
+        }
+        ServerLevel lvl = resolveLevel(server, c.dimId);
+        if (lvl != null) {
+            for (Long key : new ArrayList<>(c.forcedChunkKeys)) {
+                if (stillNeeded.contains(key)) continue;
+                int cx = (int) (key >> 32);
+                int cz = (int) (long) key;
+                lvl.setChunkForced(cx, cz, false);
+            }
+        }
+        c.forcedChunkKeys.clear();
+        c.dirty = true;
+        this.dirty = true;
     }
 
     public static void releaseContractForcedChunks(MinecraftServer server, WorkerContract c) {
