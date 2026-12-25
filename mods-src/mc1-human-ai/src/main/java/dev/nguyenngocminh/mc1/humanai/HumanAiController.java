@@ -966,6 +966,7 @@ public final class HumanAiController {
                 state.tacticsTriedMask = 0;
                 state.activeSituation = HpCombatPolicy.CounterSituation.NORMAL;
                 state.activeTactic = null;
+                state.resetCombatBarkState();
                 state.stance = HumanAiState.Stance.WARNING;
                 state.targetUuid = null;
                 state.targetName = null;
@@ -981,6 +982,7 @@ public final class HumanAiController {
             state.lastBotHitTick = serverTick;
             state.lastCombatDamageTick = serverTick;
             state.lastTargetWithin64Tick = serverTick;
+            state.resetCombatBarkState();
         }
 
         boolean anyCombatPlayer64 = hasCombatPlayerWithin64(bot, state, manager);
@@ -1046,6 +1048,11 @@ public final class HumanAiController {
             Vec3 toBot = bot.position().subtract(targetPos);
             boolean sprintingAway = target.isSprinting() && dist >= 6.0 && targetVel.dot(toBot) < -0.05;
             state.telemetry.sample(dist, heightDiff, target.isBlocking(), sprintingAway);
+        }
+
+        // HT.3 / HT.4: Detect combat bark cues, flush with rate limits, and emit COMBAT_SNAPSHOT (every 60s)
+        if (!state.duelMode && manager != null) {
+            tickCombatBarksAndSnapshot(bot, state, target, manager, serverTick, dist, heightDiff, hpRatio);
         }
 
         // --- Priority 0 (HP.1): Air-supply & surface priority overrides eating/shield/retreat ---
@@ -2032,10 +2039,106 @@ public final class HumanAiController {
                 if (!whiffed && breakingShield) {
                     state.shieldDisabledTargetTicks = 75;
                     state.telemetry.shieldBreaks++;
+                    state.pendingTickCues.add(HtCombatBarkPolicy.CueCode.COMBO);
                     selectPrimarySlot(bot, false);
                 }
             }
         }
+    }
+
+    private static void tickCombatBarksAndSnapshot(
+            ServerPlayer bot,
+            HumanAiState state,
+            ServerPlayer target,
+            HumanAiManager manager,
+            long serverTick,
+            double dist,
+            double heightDiff,
+            float hpRatio
+    ) {
+        if (target == null || manager.isFakeOrManagedPlayer(target)) {
+            return;
+        }
+        // Snapshot telemetry signals + 5-situation cues
+        boolean boxedNow = isBoxedInAgainstTarget(bot, state, manager, target);
+        if (boxedNow && !state.prevBoxedInForBark) {
+            state.telemetry.trappedCount++;
+        }
+        state.prevBoxedInForBark = boxedNow;
+        if (heightDiff >= 2.0 && dist <= 28.0) {
+            state.telemetry.highGroundTicks++;
+        }
+
+        if (state.activeSituation == HpCombatPolicy.CounterSituation.KITED
+                || state.activeSituation == HpCombatPolicy.CounterSituation.RANGED_OUTPACED) {
+            state.pendingTickCues.add(HtCombatBarkPolicy.CueCode.KITED);
+        } else if (state.activeSituation == HpCombatPolicy.CounterSituation.HIGH_GROUND) {
+            state.pendingTickCues.add(HtCombatBarkPolicy.CueCode.HIGH_GROUND);
+        } else if (state.activeSituation == HpCombatPolicy.CounterSituation.NARROW_SLIT) {
+            state.pendingTickCues.add(HtCombatBarkPolicy.CueCode.HIDING);
+        } else if (state.activeSituation == HpCombatPolicy.CounterSituation.BOXED_IN) {
+            state.pendingTickCues.add(HtCombatBarkPolicy.CueCode.TRAPPED);
+        }
+
+        // FLEEING / RETURNED
+        boolean noHitFromPlayer5s = (serverTick - state.lastHitByRealPlayerTick) >= HtCombatBarkPolicy.FLEE_TRIGGER_TICKS;
+        if (dist > HtCombatBarkPolicy.FLEE_MIN_DIST && noHitFromPlayer5s) {
+            state.fleeingTicks++;
+            if (state.fleeingTicks >= HtCombatBarkPolicy.FLEE_TRIGGER_TICKS) {
+                if (!state.wasFleeing) {
+                    state.wasFleeing = true;
+                    state.telemetry.fleeCount++;
+                }
+                state.pendingTickCues.add(HtCombatBarkPolicy.CueCode.FLEEING);
+            }
+        } else {
+            state.fleeingTicks = 0;
+            if (state.wasFleeing && dist <= HtCombatBarkPolicy.RETURN_MAX_DIST) {
+                state.wasFleeing = false;
+                state.pendingTickCues.add(HtCombatBarkPolicy.CueCode.RETURNED);
+            }
+        }
+
+        // SHIELDED (blocking continuously >= 4s)
+        if (target.isBlocking()) {
+            state.targetShieldedTicks++;
+            if (state.targetShieldedTicks >= HtCombatBarkPolicy.SHIELD_TRIGGER_TICKS) {
+                state.pendingTickCues.add(HtCombatBarkPolicy.CueCode.SHIELDED);
+            }
+        } else {
+            state.targetShieldedTicks = 0;
+        }
+
+        // PLAYER_HEALS (edge-triggered within 16m)
+        boolean healingNow = dist <= HtCombatBarkPolicy.PLAYER_HEAL_MAX_DIST
+                && target.isUsingItem()
+                && (target.getUseItem().is(Items.GOLDEN_APPLE)
+                || target.getUseItem().is(Items.ENCHANTED_GOLDEN_APPLE)
+                || target.getUseItem().is(Items.POTION));
+        if (healingNow && !state.targetWasHealing) {
+            state.telemetry.playerHealCount++;
+            state.pendingTickCues.add(HtCombatBarkPolicy.CueCode.PLAYER_HEALS);
+        }
+        state.targetWasHealing = healingNow;
+
+        // NPC_LOW (<30% HP)
+        if (hpRatio < HtCombatBarkPolicy.NPC_LOW_HP_RATIO && bot.isAlive()) {
+            state.pendingTickCues.add(HtCombatBarkPolicy.CueCode.NPC_LOW);
+        }
+
+        // LONG_FIGHT (every 3 minutes)
+        if (state.combatStartTick >= 0L) {
+            long fightAge = serverTick - state.combatStartTick;
+            long lastLong = (state.lastLongFightBarkTick >= 0L) ? state.lastLongFightBarkTick : state.combatStartTick;
+            if (fightAge >= HtCombatBarkPolicy.LONG_FIGHT_INTERVAL_TICKS
+                    && (serverTick - lastLong) >= HtCombatBarkPolicy.LONG_FIGHT_INTERVAL_TICKS) {
+                state.lastLongFightBarkTick = serverTick;
+                state.pendingTickCues.add(HtCombatBarkPolicy.CueCode.LONG_FIGHT);
+            }
+        }
+
+        manager.maybeEmitCombatSnapshot(bot, state, target);
+        manager.flushCombatCues(bot, state, target);
     }
 
     // =========================================================================

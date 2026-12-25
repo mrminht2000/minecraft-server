@@ -78,6 +78,8 @@ Thay vì mở socket phụ, `mc1-human-ai` ghi các dòng log có tiền tố c�
 | `WORKER_INTERRUPTED <bot> owner=<owner> reason=<reason>` | Bắn (throttle `10s`) khi thợ bị mob cắt ngang hoặc tạm dừng (`mob_attack`, `missing_materials`, `wrong_dimension`) | Lưu `last_interruption` để đưa vào ngữ cảnh trả lời của thợ trong `2 phút` tiếp theo (Phase I4; hỗ trợ fallback từ `PAUSED:` trên JAR cũ) |
 | `MATCH_REPORT <json>` | JSON telemetry toàn trận đấu | Đưa vào `combat_harness.process_match_report()` (chạy offline ngay lập tức + xếp hàng `reflection_queue`) |
 | `PVP_SKILL <bot> <skill> ...` | Audit log kỹ năng (`MACE_SMASH`, `SPEAR_STRIKE`, `TRIDENT_THROW`, `FIRE_CHARGE`, `MILK_CLEANSE`, `VOID_BLINK_SAVE`) | Theo dõi và kiểm thử đấu trường trực tiếp |
+| `COMBAT_CUE <bot> <player> <code>` | HT.3: 13 mã tình huống (`KITED`, `FLEEING`, `RETURNED`, `HIGH_GROUND`, `HIDING`, `TRAPPED`, `SHIELDED`, `PLAYER_HEALS`, `BIG_HIT`, `COMBO`, `NPC_LOW`, `ALLY_DOWN`, `LONG_FIGHT`), đã áp giới hạn nhịp `20s`/NPC, `60s`/mã, `12s`/squad, im `10s` sau chat, tắt với AFK/chết | Python chọn câu không lặp 2 lần gần nhất (ưu tiên câu LLM soạn sẵn, fallback tĩnh); jar mới + Python cũ bỏ qua dòng log lạ, jar cũ + Python mới NPC im lặng |
+| `COMBAT_SNAPSHOT <json>` | HT.4: telemetry thuần của trận (không có chat text), ghi lúc bắt đầu trận và mỗi `60s` | Python dùng để gọi LLM soạn sẵn câu thoại (tối đa `4` lần/trận, cách `>=90s`, dùng chung theo squad) |
 
 ### Ví dụ payload `MATCH_REPORT` thực tế từ server
 ```json

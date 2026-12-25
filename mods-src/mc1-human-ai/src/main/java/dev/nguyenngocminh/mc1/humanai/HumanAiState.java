@@ -171,6 +171,34 @@ public final class HumanAiState {
     public Vec3 pendingBlinkDest = null;
     public int postBlinkAttackLockTicks = 0;
 
+    // HT.3 / HT.4 Combat Bark & Snapshot runtime state
+    public long lastBarkTick = -100000L;
+    public final long[] lastBarkCodeTick = new long[HtCombatBarkPolicy.CueCode.values().length];
+    public int barkSeenMask = 0;
+    public int fleeingTicks = 0;
+    public boolean wasFleeing = false;
+    public int targetShieldedTicks = 0;
+    public boolean targetWasHealing = false;
+    public int consecutiveBotHits = 0;
+    public long lastLongFightBarkTick = -1L;
+    public long lastSnapshotEmitTick = -1L;
+    public boolean prevBoxedInForBark = false;
+    public final Set<HtCombatBarkPolicy.CueCode> pendingTickCues = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    public void resetCombatBarkState() {
+        java.util.Arrays.fill(lastBarkCodeTick, -100000L);
+        barkSeenMask = 0;
+        fleeingTicks = 0;
+        wasFleeing = false;
+        targetShieldedTicks = 0;
+        targetWasHealing = false;
+        consecutiveBotHits = 0;
+        lastLongFightBarkTick = -1L;
+        lastSnapshotEmitTick = -1L;
+        prevBoxedInForBark = false;
+        pendingTickCues.clear();
+    }
+
     public HumanAiState(String botName, CombatStyle style, Stance stance, Vec3 homePos, float initialYaw, float initialPitch) {
         this.key = botName.toLowerCase(Locale.ROOT);
         this.botName = botName;
@@ -181,5 +209,6 @@ public final class HumanAiState {
         this.currentYaw = initialYaw;
         this.currentPitch = initialPitch;
         this.lastPos = homePos;
+        java.util.Arrays.fill(this.lastBarkCodeTick, -100000L);
     }
 }

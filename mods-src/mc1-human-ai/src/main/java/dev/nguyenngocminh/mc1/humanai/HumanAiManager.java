@@ -214,6 +214,8 @@ public final class HumanAiManager {
     private final Map<String, TrackedGodHover> godHovers = new ConcurrentHashMap<>();
     private final Map<String, TrackedGodTrail> godTrails = new ConcurrentHashMap<>();
     private final Map<UUID, Long> playerLastCombatTick = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> playerLastBarkTick = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> playerLastNpcChatTick = new ConcurrentHashMap<>();
     private final Set<String> secondWindArmed = ConcurrentHashMap.newKeySet();
     private final Map<String, String> merchantBindings = new ConcurrentHashMap<>();
     private final Map<String, UUID> merchantVillagerUuids = new ConcurrentHashMap<>();
@@ -351,6 +353,8 @@ public final class HumanAiManager {
         if (player == null) return;
         UUID uid = player.getUUID();
         playerActivities.remove(uid);
+        playerLastBarkTick.remove(uid);
+        playerLastNpcChatTick.remove(uid);
         // Keep playerLastCombatTick for 60s after disconnect so combat-logging cannot bypass Recall cooldown!
     }
 
@@ -2361,6 +2365,7 @@ public final class HumanAiManager {
     public void notePlayerChat(MinecraftServer server, String playerName) {
         ServerPlayer p = findOnlinePlayer(server, playerName);
         if (p == null) return;
+        playerLastNpcChatTick.put(p.getUUID(), serverTick);
         PlayerActivity act = playerActivities.get(p.getUUID());
         if (act != null) {
             act.lastMoveTick = serverTick;
@@ -2404,6 +2409,104 @@ public final class HumanAiManager {
                 true
         );
         return "AFK_WARMUP 10";
+    }
+
+    public boolean isPlayerAfkForBark(ServerPlayer player) {
+        if (player == null || isFakeOrManagedPlayer(player)) return true;
+        if (player.isRemoved() || !player.isAlive() || player.isSpectator()) return true;
+        PlayerActivity act = playerActivities.get(player.getUUID());
+        if (act == null) return false;
+        if (act.manualAfk) return true;
+        long idleTicks = serverTick - Math.max(act.lastMoveTick, act.lastChatTick);
+        long statTicks = serverTick - Math.max(act.anchorSinceTick, act.lastChatTick);
+        return idleTicks >= AFK_IDLE_TICKS || statTicks >= AUTO_FARM_TICKS;
+    }
+
+    public void flushCombatCues(ServerPlayer bot, HumanAiState state, ServerPlayer target) {
+        if (state.pendingTickCues.isEmpty()) {
+            return;
+        }
+        HtCombatBarkPolicy.CueCode picked = HtCombatBarkPolicy.pickHighestPriority(state.pendingTickCues);
+        state.pendingTickCues.clear();
+        if (picked == null || target == null || state.isCompanion || state.duelMode) {
+            return;
+        }
+        boolean fightActive = (state.stance == HumanAiState.Stance.HOSTILE) && bot.isAlive() && !bot.isRemoved();
+        boolean afk = isPlayerAfkForBark(target);
+        boolean dead = !target.isAlive() || target.isRemoved();
+        long pLastBark = playerLastBarkTick.getOrDefault(target.getUUID(), -100000L);
+        long pLastChat = playerLastNpcChatTick.getOrDefault(target.getUUID(), -100000L);
+        double roll = java.util.concurrent.ThreadLocalRandom.current().nextDouble();
+        if (!HtCombatBarkPolicy.canEmit(
+                picked,
+                serverTick,
+                state.lastBarkTick,
+                state.lastBarkCodeTick,
+                pLastBark,
+                pLastChat,
+                state.barkSeenMask,
+                HtCombatBarkPolicy.getConfiguredBarkSeconds(),
+                HtCombatBarkPolicy.isEnabled(),
+                fightActive,
+                afk,
+                dead,
+                false,
+                roll
+        )) {
+            return;
+        }
+        state.lastBarkTick = serverTick;
+        state.lastBarkCodeTick[picked.ordinal()] = serverTick;
+        state.barkSeenMask |= (1 << picked.ordinal());
+        playerLastBarkTick.put(target.getUUID(), serverTick);
+        LOGGER.info("[MC1-HUMAN-AI] COMBAT_CUE {} {} {}", state.botName, target.getScoreboardName(), picked.name());
+    }
+
+    public void maybeEmitCombatSnapshot(ServerPlayer bot, HumanAiState state, ServerPlayer target) {
+        if (bot == null || target == null || state.isCompanion || state.duelMode) {
+            return;
+        }
+        if (!HtCombatBarkPolicy.shouldEmitCombatSnapshot(serverTick, state.lastSnapshotEmitTick)) {
+            return;
+        }
+        state.lastSnapshotEmitTick = serverTick;
+        String weapon = target.getMainHandItem().isEmpty()
+                ? "none"
+                : BuiltInRegistries.ITEM.getKey(target.getMainHandItem().getItem()).getPath();
+        String biome = bot.level().getBiome(bot.blockPosition())
+                .unwrapKey()
+                .map(k -> k.identifier().getPath())
+                .orElse("plains");
+        String timePhase = bot.level().isBrightOutside() ? "day" : "night";
+        boolean raining = bot.level().isRaining();
+        int npcAllies = 0;
+        String sq = state.policy.squadId == null ? "" : state.policy.squadId;
+        if (!sq.isEmpty() && !sq.equalsIgnoreCase("none")) {
+            for (HumanAiState other : active.values()) {
+                if (other != state && sq.equals(other.policy.squadId)) {
+                    npcAllies++;
+                }
+            }
+        }
+        int playerAllies = 0;
+        for (ServerPlayer sp : bot.level().players()) {
+            if (sp != target && !isFakeOrManagedPlayer(sp) && sp.isAlive() && sp.distanceTo(target) <= 32.0) {
+                playerAllies++;
+            }
+        }
+        String json = state.telemetry.toSnapshotJson(
+                state.botName,
+                target.getScoreboardName(),
+                sq.equalsIgnoreCase("none") ? "" : sq,
+                serverTick,
+                weapon,
+                biome,
+                timePhase,
+                raining,
+                npcAllies,
+                playerAllies
+        );
+        LOGGER.info("[MC1-HUMAN-AI] COMBAT_SNAPSHOT {}", json);
     }
 
     public boolean isProtectedAfkTarget(ServerPlayer player) {
@@ -2596,6 +2699,10 @@ public final class HumanAiManager {
                 if (botState.isCompanion && attributedPlayer.getUUID().equals(botState.ownerUuid)) {
                     return;
                 }
+                botState.consecutiveBotHits = 0;
+                if (damageTaken >= victim.getMaxHealth() * HtCombatBarkPolicy.BIG_HIT_HP_RATIO && victim.isAlive()) {
+                    botState.pendingTickCues.add(HtCombatBarkPolicy.CueCode.BIG_HIT);
+                }
                 if (!attributedPlayer.isCreative() && !attributedPlayer.isSpectator()) {
                     botState.telemetry.markStart(serverTick);
                     if (!victim.hasLineOfSight(attributedPlayer)) {
@@ -2715,6 +2822,11 @@ public final class HumanAiManager {
                     st.tacticsTriedMask = 0;
                     st.activeSituation = HpCombatPolicy.CounterSituation.NORMAL;
                     st.activeTactic = null;
+                    st.consecutiveBotHits++;
+                    if (st.consecutiveBotHits >= 3) {
+                        st.consecutiveBotHits = 0;
+                        st.pendingTickCues.add(HtCombatBarkPolicy.CueCode.COMBO);
+                    }
                 }
             }
             // Alert any Companion owned by this player to immediately defend them!
@@ -2819,6 +2931,15 @@ public final class HumanAiManager {
                 spi.getActionPack().stopAll();
             }
 
+            // Alert surviving squadmates with ALLY_DOWN bark cue (HT.3)
+            String fallenSquad = state.policy.squadId;
+            if (!state.isCompanion && fallenSquad != null && !fallenSquad.isBlank() && !fallenSquad.equalsIgnoreCase("none")) {
+                for (HumanAiState mate : active.values()) {
+                    if (!mate.isCompanion && fallenSquad.equals(mate.policy.squadId)) {
+                        mate.pendingTickCues.add(HtCombatBarkPolicy.CueCode.ALLY_DOWN);
+                    }
+                }
+            }
             // Clear duelMode on any skirmish opponent that was dueling this bot!
             for (HumanAiState other : active.values()) {
                 if (other.duelMode && dying.getUUID().equals(other.targetUuid)) {
