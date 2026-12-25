@@ -185,3 +185,32 @@ Chạy trên server cô lập `/home/ubuntu/mc1-h0-probe` (`127.0.0.1:25598`, `-
 | **HO-11-SIGKILL** | **Đạt** | Pre-kill `wheat_pre: 56` (`sold: 8`), `em_pre: 6` → chờ `15s` không `save-all` → `SIGKILL` → restart: `wheat_after: 64`, `sold: 0`, `em_after: 0` |
 
 - **Mục chưa chạy (giữ nguyên minh bạch):** `HP-17` (chủ dự án xem God trên client thật), `HT-11` (chủ dự án đánh 3 trận thật duyệt Combat Bark).
+
+---
+
+## 9. Báo Cáo Phase `H3` — Thợ Đào Hầm `Dorin` / `Brokk` (`feat/phase-h` • Jar SHA-256 `73c96a6aa80e49347432d3ba3d64128e9fcba844cbaa14038ad8febe3561fd4e`)
+
+- **Final H3 Jar:** `mods-custom/mc1-human-ai-1.0.0.jar` (`417,816` bytes).
+- **Commits:** `bedd764` (`H3DorinPolicy` + `80` assertions) → `2611e21` (`DorinMinerManager`, `ItemEscrow.consumeOne`, mở rộng `isPlayerBuiltBlock`, persistence, `/humanai dorin`) → `6b45a1d` (Python Orin/`@dorin`/`@brokk`, chat song ngữ có phủ định dấu tiếng Việt, cổng xác nhận `60s`, giá `128` khối/E) → `165737d` (miễn trừ khối tự đặt `dorinSelfPlaced`, bỏ `BlockTags.LOGS`, xóa chất lỏng bên trong sau khi bịt `6` mặt, cầu thang đủ bề rộng, thu drop cát/sỏi trước khi đỡ trần, lưu `dorinActivePick`) → final H3 jar & QA harness.
+- **Kiểm thử offline:**
+  - Java (`scripts/test-human-ai-java.sh`): **12/12 suites, 12,662 assertions PASS** (`H3DorinPolicyTest`: `80` assertions).
+  - Python `pyflakes src tests`: **0 lỗi**.
+  - Python `test_phase_h3_dorin.py`: **7/7 OK**.
+  - `docker compose --env-file .env.example config --quiet`: **exit 0**.
+- **Lỗi thật bắt được & đã vá:**
+  1. `BlockTags.LOGS` từng bị xem là khối nhà người chơi → đã gỡ khỏi `NpcCampManager.isPlayerBuiltBlock` (`165737d`).
+  2. Chưa miễn trừ `dorinSelfPlaced` (Dorin sẽ kẹt chính vách bịt lava phía trước ở bước kế) → lưu `dorinSelfPlaced` vào NBT và bỏ qua trong `detectObstacle` (`165737d`).
+  3. Chất lỏng trong lòng hầm bị lấp cobblestone thay vì xả sạch sau khi bịt `6` mặt; cầu thang `2×3` chỉ đặt `1` cột; cát/sỏi chưa thu drop trước khi đỡ trần; `activePick` chưa lưu NBT → đã vá đồng bộ ở `165737d`.
+  4. Ghi nhận thực tế thêm khi test: trong lần chạy trước, một chuông làng plains sinh ngẫu nhiên dưới đất tại `(200, -54, -487)` đã khiến `dorin-h3big` tự dừng an toàn đúng luật `obstacle:bell_zone` ở bước `487/618`!
+- **Kiểm thử live server cô lập MC `26.4.1` (`scripts/test-phase-h3.py`, `127.0.0.1:25599`, `--cpus=1.5`, `--memory=3g`, không nối `dokploy-network`):**
+
+| ID | Kết quả | Bằng chứng đo trực tiếp |
+|---|---|---|
+| **H3-MIXIN-ZERO-ERR** | **Đạt** | `error_lines: []` (đủ 7 Mixin) |
+| **H3-ITEM-CONSERVATION** | **Đạt** | `step: 40/40`, `mined: 240`, `cobble_out: 240`, `torches_placed: 5`, `built: 5`, **`accounted: 240 == mined: 240`**, `wages: 2` |
+| **H3-STAIRS-AND-500M-HAZARDS** | **Đạt** | `step: 618/618` (`Y 64→-54 + 500m`), `mined: 3858`, `built: 513`, `seals: 192`, `wages: 31`, `water_in/lava_in: Test failed`, `st_l/st_r/st_end: PASS`, `br_floor/br_rail_l/br_rail_r: PASS`, `gr_sup: PASS`, `torch_chk: PASS` |
+| **H3-ORES-OPTOUT-AND-OPTIN** | **Đạt** | Opt-out: `oreC/M/R=0`, `oreWages=0`; Opt-in: `oreC=1, oreM=1, oreR=1`, **`oreWages=3 == expected_ore_fee=3`**, `coal_backfilled/diam_backfilled: PASS` |
+| **H3-PLAYER-BUILT-STOP-AND-PICKAXE** | **Đạt** | `step: 3/10`, `paused: true`, `reason: obstacle:player_built`, `planks_ok/chest_ok: PASS`; `pickRet: 1`, `diamond_pickaxe` trả về rương vật tư tại `damage: 1483/1561` (`< 5%`) |
+| **H3-RESTART-AND-SIGKILL** | **Đạt** | `mid_step: 47`, `st_pre_kill: 50/50`, `pay_pre: 13`, `SIGKILL` không `save-all` → restart: `step: 47/50`, `wages: 3`, `escrow: 282`, `pay_after: 13`, **`pay_drift: 0`** |
+
+- **Mục chưa chạy (giữ nguyên minh bạch):** `HP-17` (chủ dự án xem God trên client thật), `HT-11` (chủ dự án đánh 3 trận thật duyệt Combat Bark).

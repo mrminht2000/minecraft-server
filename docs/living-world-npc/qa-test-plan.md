@@ -138,6 +138,18 @@
 | **HO-14-15-16-19** | **Cờ tắt chặn tự gặp; `MobSpawnReasonMixin` gắn `mc1_from_spawner` trên spawner thật; quái spawner `0` tiến độ / quái thường `+1`; `completequest` trùng + restart cộng đúng 1 lần; bậc 5 thưởng `64` Emerald miễn phí** | `HO-14-15-16-19-FLAG-QUEST-T5` | `spawner_tag_seen=true`, `prog: 0→1`, `feeFree=64` sau 3 lần gọi + restart |
 | **HO-11** | **Crash giữa lúc bán (`wheat_sold_pre > 0`, chờ `15s` không `save-all`, `SIGKILL`)** | `HO-11-SIGKILL` | `em_after <= wheat_sold_after`, không tạo Emerald khống |
 
+### Suite L — Thợ Đào Hầm `Dorin` / `Brokk` (`H3`, `AI_WORKER_DORIN=false`)
+
+| ID | Kịch bản kiểm thử | Cách thực hiện | Tiêu chí Đạt |
+|---|---|---|---|
+| **H3-POLICY** | **Chiều dài tối đa `1.024`, phí `128` khối/E, sổ tín dụng quặng `16/8/1`, chuỗi `Y 64→-54 + 500m`, đuốc mỗi `8` bước, mạch quặng `<=32 / <=6m`, ngưỡng trả cuốc `< 5%`, chất lỏng/cát sỏi** | `H3DorinPolicyTest` | `80/80` assertions PASS |
+| **H3-MIXIN** | **7 Mixin nạp sạch trên MC `26.4.1`** | `scripts/test-phase-h3.py` (`H3-MIXIN-ZERO-ERR`) | `0` lỗi Mixin |
+| **H3-CONS** | **Đào hầm đá `40` bước `2×3` (`240` khối, `discardcobble=false`)** | `H3-ITEM-CONSERVATION` | `cobble_out + escrow + (built - torches) == mined` (`240==240`), `wages=2`, `torches=5` |
+| **H3-500M** | **Cầu thang `Y 64 → Y -54` + hầm ngang `500` khối `2×3` qua túi nước, túi lava, hang trống (sàn + tường + trần), cột sỏi trần** | `H3-STAIRS-AND-500M-HAZARDS` | `618/618`, `0` nước/lava trong hầm, cầu thang đủ bề rộng, cầu hang + cả 2 lan can `cobblestone_wall`, đỡ trần sỏi, đuốc đúng nhịp |
+| **H3-ORES** | **Quặng opt-out (`mineores=false`) và opt-in (`mineores=true`)** | `H3-ORES-OPTOUT-AND-OPTIN` | Tắt -> `0` quặng/phí; Bật -> `oreC=1, oreM=1, oreR=1`, `oreWages=3`, lấp cobblestone |
+| **H3-STOP-PICK** | **Dừng trước khối nhà người chơi (`oak_planks`, `chest`); trả cuốc Kim cương `< 5%` độ bền** | `H3-PLAYER-BUILT-STOP-AND-PICKAXE` | `paused=true, reason=obstacle:player_built`, khối nguyên vẹn; `pickRet >= 1`, cuốc về rương vật tư ở `damage=1483/1561` |
+| **H3-CRASH** | **Restart giữa chừng + chờ `15s` (không `save-all`) `SIGKILL`** | `H3-RESTART-AND-SIGKILL` | `pay_drift <= 1`, không nhân bản đồ, `dorinActivePick` được lưu |
+
 ---
 
 ## 3. Quy Trình Dọn Sạch Bắt Buộc Sau Mọi Đợt Chạy QA
