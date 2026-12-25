@@ -201,3 +201,14 @@ sequenceDiagram
 - **`FarmlandTrampleMixin`**: chặn dẫm hỏng đất ruộng cho mọi thợ đã đăng ký (`0` đất hỏng / `500+` cây).
 - **`TomasFarmManager.java`**: xử lý đủ 16 loại cây bằng `Block.getDrops` (giữ dây dưa/bí, cắt mía/tre/xương rồng/tảo bẹ từ đốt thứ 2 từ trên xuống), rương nông sản đầy không vứt đồ (`WORKER_PRODUCE_FULL`), bone meal tùy chọn, cho thú ăn opt-in, đối chiếu `forcedChunkKeys` lúc `SERVER_STARTED` và nhả sạch khi `stop`/`releaseall`.
 - Lệnh RCON: `/humanai tomas addfield|clearfields|setproduce|setsupply|placechests|setpen|feeding|bonemeal|start|status|forcedcount|releaseall`.
+
+---
+
+## 11. Người Môi Giới `Odette` / `Lucan` (Phase HO)
+- **`HoOdettePolicy.java` (pure Java)**: 5 bậc thân mật (`0/500/2000/8000/25000`), phí nguyên tích lũy (`30%/30%/20%/20%/15%`, nợ phần lẻ `feeDebtCents` đủ `100` trừ `1` Emerald, bảo toàn tuyệt đối trên 10.000 giao dịch ngẫu nhiên), trần ngày game `24.000` tick (`32/64/128/256/không trần`), thưởng nhiệm vụ bậc 5 miễn phí `64` Emerald kế tiếp, lọc giao dịch chỉ bán 1 đầu ra lấy Emerald và trần giá `150%`.
+- **3 Mixin mới:**
+  - `VillagerTradeMixin`: tắt sinh XP orb khi `BROKER_TRADE_ACTIVE` (`rewardTradeXp` -> `shouldRewardExp()`) nhưng vẫn giữ nguyên XP nghề và tăng cấp của Villager.
+  - `AbstractVillagerTradeMixin`: ghi nhận giao dịch thật của người chơi với Villager không phải merchant của mod (`everTradedRealVillager` và tiến độ nhiệm vụ `villager_trade`).
+  - `MobSpawnReasonMixin`: gắn tag `mc1_from_spawner` cho mob từ spawner để loại trừ khỏi nhiệm vụ `market_guard`.
+- **`OdetteBrokerManager.java`**: lưu trữ nguyên tử `data/mc1_odette_profiles.dat` (`everTraded`, `affinity`, `feeDebtCents`, `feeFreeRemaining`, `dailyDayBucket`, `dailyGrossEarned`, `cooldownUntilTick`, `completedQuestIds` chống cộng trùng khi restart). Tự gặp (`ODETTE_ENCOUNTER`) dựa trên gossip `TRADING` thật (`>= 5` giường đã chiếm trong `48m` hoặc `>= 3` dân làng có nghề trong `16m`). Áp đúng giảm giá danh tiếng / chữa Zombie Villager + Hero of the Village của chủ hợp đồng trong 1 tick rồi khôi phục `specialPriceDiff` trong `finally`.
+- Lệnh RCON: `/humanai odette flag|synccfg|checkencounter|cooldown|addstock|allow|maxprice|start|status|profile|villagers|setquest|completequest|queststatus|setaffinity`.

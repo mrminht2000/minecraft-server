@@ -94,6 +94,12 @@ public final class WorkerContractManager {
         public int cropsHarvestedTotal = 0;
         public int animalsFedTotal = 0;
         public final Set<Long> forcedChunkKeys = ConcurrentHashMap.newKeySet();
+        // HO Odette persisted fields
+        public final List<BlockPos> odetteStockChests = new ArrayList<>();
+        public final Map<String, Integer> odetteAllowlist = new ConcurrentHashMap<>();
+        public int odetteMaxPricePct = HoOdettePolicy.DEFAULT_MAX_PRICE_PCT;
+        public long odetteLastSaleMs = 0L;
+        public String ownerUuid = "";
         public final ItemEscrow escrow = new ItemEscrow();
 
         public WorkerContract(String id, String workerType, String workerId, String ownerName) {
@@ -886,13 +892,13 @@ public final class WorkerContractManager {
 
             List<String> expired = new ArrayList<>();
             for (WorkerContract c : contracts.values()) {
-                if (H0WorkerPolicy.isUnpaidExpired(c.unpaidSinceMs, now)) {
+                if (!"odette".equals(c.workerType) && H0WorkerPolicy.isUnpaidExpired(c.unpaidSinceMs, now)) {
                     expired.add(c.id);
                     continue;
                 }
                 if (c.paused || !c.hasWork) continue;
                 ServerPlayer onlineBot = (manager != null) ? manager.findOnlinePlayer(server, c.workerId) : null;
-                if (onlineBot == null && (now - c.lastWakeMs) >= H0WorkerPolicy.WAKE_MIN_GAP_MS) {
+                if (!"odette".equals(c.workerType) && onlineBot == null && (now - c.lastWakeMs) >= H0WorkerPolicy.WAKE_MIN_GAP_MS) {
                     c.lastWakeMs = now;
                     HumanAiManager.LOGGER.info(
                             "[MC1-HUMAN-AI] WORKER_WAKE {} {} {}", c.workerId, c.ownerName, c.workerType
@@ -1055,6 +1061,26 @@ public final class WorkerContractManager {
                     dropsTag.add(dpos);
                 }
                 tag.put("dropChests", dropsTag);
+                tag.putString("ownerUuid", c.ownerUuid == null ? "" : c.ownerUuid);
+                tag.putInt("odetteMaxPricePct", c.odetteMaxPricePct);
+                tag.putLong("odetteLastSaleMs", c.odetteLastSaleMs);
+                ListTag oStocks = new ListTag();
+                for (BlockPos sp : c.odetteStockChests) {
+                    CompoundTag spos = new CompoundTag();
+                    spos.putInt("x", sp.getX());
+                    spos.putInt("y", sp.getY());
+                    spos.putInt("z", sp.getZ());
+                    oStocks.add(spos);
+                }
+                tag.put("odetteStockChests", oStocks);
+                ListTag oAllow = new ListTag();
+                for (Map.Entry<String, Integer> ae : c.odetteAllowlist.entrySet()) {
+                    CompoundTag at = new CompoundTag();
+                    at.putString("item", ae.getKey());
+                    at.putInt("reserve", ae.getValue());
+                    oAllow.add(at);
+                }
+                tag.put("odetteAllowlist", oAllow);
                 tag.put("escrow", c.escrow.save(server.registryAccess()));
                 list.add(tag);
             }
@@ -1159,6 +1185,26 @@ public final class WorkerContractManager {
                             dt.getInt("y").orElse(0),
                             dt.getInt("z").orElse(0)
                     ));
+                }
+                c.ownerUuid = tag.getString("ownerUuid").orElse("");
+                c.odetteMaxPricePct = Math.max(100, Math.min(500, tag.getInt("odetteMaxPricePct").orElse(HoOdettePolicy.DEFAULT_MAX_PRICE_PCT)));
+                c.odetteLastSaleMs = tag.getLong("odetteLastSaleMs").orElse(0L);
+                c.odetteStockChests.clear();
+                ListTag oStocks = tag.getList("odetteStockChests").orElse(new ListTag());
+                for (int si = 0; si < oStocks.size(); si++) {
+                    CompoundTag st = oStocks.getCompound(si).orElse(null);
+                    if (st == null) continue;
+                    c.odetteStockChests.add(new BlockPos(
+                            st.getInt("x").orElse(0), st.getInt("y").orElse(0), st.getInt("z").orElse(0)
+                    ));
+                }
+                c.odetteAllowlist.clear();
+                ListTag oAllow = tag.getList("odetteAllowlist").orElse(new ListTag());
+                for (int ai = 0; ai < oAllow.size(); ai++) {
+                    CompoundTag at = oAllow.getCompound(ai).orElse(null);
+                    if (at == null) continue;
+                    String it = at.getString("item").orElse("");
+                    if (!it.isEmpty()) c.odetteAllowlist.put(it, Math.max(0, at.getInt("reserve").orElse(0)));
                 }
                 c.escrow.load(tag.getList("escrow").orElse(new ListTag()), server.registryAccess());
                 contracts.put(id, c);

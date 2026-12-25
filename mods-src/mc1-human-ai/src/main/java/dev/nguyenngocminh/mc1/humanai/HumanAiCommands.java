@@ -857,7 +857,172 @@ public final class HumanAiCommands {
                         .then(buildWorkerCommand(manager))
                         .then(buildMiraCommand(manager))
                         .then(buildTomasCommand(manager))
+                        .then(buildOdetteCommand(manager))
         );
+    }
+
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> buildOdetteCommand(HumanAiManager manager) {
+        OdetteBrokerManager om = manager.getOdetteManager();
+        return Commands.literal("odette")
+                .then(Commands.literal("flag")
+                        .then(Commands.argument("enabled", BooleanArgument.bool())
+                                .executes(ctx -> {
+                                    String res = om.setFlag(BooleanArgument.getBool(ctx, "enabled"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return 1;
+                                })))
+                .then(Commands.literal("synccfg")
+                        .then(Commands.argument("spec", StringArgument.greedyString())
+                                .executes(ctx -> {
+                                    String res = om.syncConfig(StringArgument.getString(ctx, "spec"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return res.startsWith("ERR") ? 0 : 1;
+                                })))
+                .then(Commands.literal("checkencounter")
+                        .then(Commands.argument("player", StringArgument.word())
+                                .executes(ctx -> {
+                                    String res = om.checkEncounter(ctx.getSource().getServer(), StringArgument.getString(ctx, "player"), false);
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return 1;
+                                })
+                                .then(Commands.argument("force", BooleanArgument.bool())
+                                        .executes(ctx -> {
+                                            String res = om.checkEncounter(
+                                                    ctx.getSource().getServer(),
+                                                    StringArgument.getString(ctx, "player"),
+                                                    BooleanArgument.getBool(ctx, "force")
+                                            );
+                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                            return 1;
+                                        }))))
+                .then(Commands.literal("cooldown")
+                        .then(Commands.argument("player", StringArgument.word())
+                                .then(Commands.argument("kind", StringArgument.word())
+                                        .executes(ctx -> {
+                                            String res = om.setCooldown(
+                                                    ctx.getSource().getServer(),
+                                                    StringArgument.getString(ctx, "player"),
+                                                    StringArgument.getString(ctx, "kind")
+                                            );
+                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                            return 1;
+                                        }))))
+                .then(Commands.literal("addstock")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("x", IntegerArgument.integer())
+                                        .then(Commands.argument("y", IntegerArgument.integer())
+                                                .then(Commands.argument("z", IntegerArgument.integer())
+                                                        .executes(ctx -> {
+                                                            String res = om.addStockChest(
+                                                                    ctx.getSource().getServer(),
+                                                                    StringArgument.getString(ctx, "id"),
+                                                                    new net.minecraft.core.BlockPos(
+                                                                            IntegerArgument.getInteger(ctx, "x"),
+                                                                            IntegerArgument.getInteger(ctx, "y"),
+                                                                            IntegerArgument.getInteger(ctx, "z")
+                                                                    )
+                                                            );
+                                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                            return res.startsWith("ERR") ? 0 : 1;
+                                                        }))))))
+                .then(Commands.literal("allow")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("item", StringArgument.string())
+                                        .then(Commands.argument("reserve", IntegerArgument.integer(0, 100000))
+                                                .executes(ctx -> {
+                                                    String res = om.allowItem(
+                                                            StringArgument.getString(ctx, "id"),
+                                                            StringArgument.getString(ctx, "item"),
+                                                            IntegerArgument.getInteger(ctx, "reserve")
+                                                    );
+                                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                    return res.startsWith("ERR") ? 0 : 1;
+                                                })))))
+                .then(Commands.literal("maxprice")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("pct", IntegerArgument.integer(100, 500))
+                                        .executes(ctx -> {
+                                            String res = om.setMaxPricePct(
+                                                    StringArgument.getString(ctx, "id"),
+                                                    IntegerArgument.getInteger(ctx, "pct")
+                                            );
+                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                            return res.startsWith("ERR") ? 0 : 1;
+                                        }))))
+                .then(Commands.literal("start")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .executes(ctx -> {
+                                    String res = om.startContract(ctx.getSource().getServer(), StringArgument.getString(ctx, "id"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return res.startsWith("ERR") ? 0 : 1;
+                                })))
+                .then(Commands.literal("status")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .executes(ctx -> {
+                                    String res = om.statusLine(ctx.getSource().getServer(), StringArgument.getString(ctx, "id"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return res.startsWith("ERR") ? 0 : 1;
+                                })))
+                .then(Commands.literal("profile")
+                        .then(Commands.argument("player", StringArgument.word())
+                                .executes(ctx -> {
+                                    String res = om.profileLine(StringArgument.getString(ctx, "player"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return 1;
+                                })))
+                .then(Commands.literal("villagers")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .executes(ctx -> {
+                                    String res = om.listVillagerProfessions(ctx.getSource().getServer(), StringArgument.getString(ctx, "id"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return res.startsWith("ERR") ? 0 : 1;
+                                })))
+                .then(Commands.literal("setquest")
+                        .then(Commands.argument("player", StringArgument.word())
+                                .then(Commands.argument("qid", StringArgument.word())
+                                        .then(Commands.argument("type", StringArgument.word())
+                                                .then(Commands.argument("target", StringArgument.string())
+                                                        .then(Commands.argument("req", IntegerArgument.integer(1, 200))
+                                                                .executes(ctx -> {
+                                                                    String res = om.setActiveQuest(
+                                                                            StringArgument.getString(ctx, "player"),
+                                                                            StringArgument.getString(ctx, "qid"),
+                                                                            StringArgument.getString(ctx, "type"),
+                                                                            StringArgument.getString(ctx, "target"),
+                                                                            IntegerArgument.getInteger(ctx, "req")
+                                                                    );
+                                                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                                    return 1;
+                                                                })))))))
+                .then(Commands.literal("completequest")
+                        .then(Commands.argument("player", StringArgument.word())
+                                .then(Commands.argument("qid", StringArgument.word())
+                                        .executes(ctx -> {
+                                            String res = om.completeQuest(
+                                                    StringArgument.getString(ctx, "player"),
+                                                    StringArgument.getString(ctx, "qid")
+                                            );
+                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                            return res.startsWith("ERR") ? 0 : 1;
+                                        }))))
+                .then(Commands.literal("queststatus")
+                        .then(Commands.argument("player", StringArgument.word())
+                                .executes(ctx -> {
+                                    String res = om.questStatus(StringArgument.getString(ctx, "player"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return 1;
+                                })))
+                .then(Commands.literal("setaffinity")
+                        .then(Commands.argument("player", StringArgument.word())
+                                .then(Commands.argument("points", IntegerArgument.integer(0, 100000))
+                                        .executes(ctx -> {
+                                            String res = om.setAffinity(
+                                                    StringArgument.getString(ctx, "player"),
+                                                    IntegerArgument.getInteger(ctx, "points")
+                                            );
+                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                            return 1;
+                                        }))));
     }
 
     private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> buildTomasCommand(HumanAiManager manager) {

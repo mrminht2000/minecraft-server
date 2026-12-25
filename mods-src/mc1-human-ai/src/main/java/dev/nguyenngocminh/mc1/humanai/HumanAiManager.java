@@ -249,6 +249,7 @@ public final class HumanAiManager {
     private final WorkerContractManager workerManager = new WorkerContractManager();
     private final MiraStorageManager miraManager = new MiraStorageManager();
     private final TomasFarmManager tomasManager = new TomasFarmManager();
+    private final OdetteBrokerManager odetteManager = new OdetteBrokerManager();
     private final NpcNavigator navigator = new NpcNavigator();
 
     public NpcNavigator getNavigator() {
@@ -267,11 +268,16 @@ public final class HumanAiManager {
         return tomasManager;
     }
 
+    public OdetteBrokerManager getOdetteManager() {
+        return odetteManager;
+    }
+
     public HumanAiManager() {
         builderManager.setManager(this);
         workerManager.setManager(this);
         miraManager.setManager(this);
         tomasManager.setManager(this);
+        odetteManager.setManager(this);
     }
 
     public boolean isWaterGuardActive(String botName) {
@@ -448,7 +454,8 @@ public final class HumanAiManager {
         SaveGuard.SaveOutcome outcome = SaveGuard.flushSavedLevels(server, flush, force);
         boolean builderOk = builderManager.persistAfterSave(server, outcome, flush, force);
         boolean workerOk = workerManager.persistAfterSave(server, outcome, flush, force);
-        if (builderOk && workerOk && !outcome.hasSkippedGuardedLevel()) {
+        boolean odetteOk = odetteManager.saveProfiles(server);
+        if (builderOk && workerOk && odetteOk && !outcome.hasSkippedGuardedLevel()) {
             SaveGuard.releaseLevels(server, outcome.savedLevels());
         }
     }
@@ -459,6 +466,7 @@ public final class HumanAiManager {
             LOGGER.info("[MC1-HUMAN-AI] Cleaned up {} orphaned mc1_mount entities on startup.", cleaned);
         }
         tomasManager.reconcileForcedChunks(server);
+        odetteManager.loadProfiles(server);
     }
 
     public void onServerStopping(MinecraftServer server) {
@@ -1987,6 +1995,7 @@ public final class HumanAiManager {
         workerManager.tick(server, serverTick);
         miraManager.tick(server, serverTick);
         tomasManager.tick(server, serverTick);
+        odetteManager.tick(server, serverTick);
         tickBubbles(server);
         tickTempBlocks();
         campManager.tick();
@@ -2200,7 +2209,7 @@ public final class HumanAiManager {
         return false;
     }
 
-    private boolean isInCombatTicks(UUID uuid, long windowTicks) {
+    boolean isInCombatTicks(UUID uuid, long windowTicks) {
         long last = playerLastCombatTick.getOrDefault(uuid, -999999L);
         return (serverTick - last) >= 0L && (serverTick - last) < windowTicks;
     }
@@ -2787,6 +2796,16 @@ public final class HumanAiManager {
                     }
                 }
             }
+        }
+    }
+
+    public void onAfterDeath(LivingEntity entity, DamageSource source) {
+        if (entity == null || source == null) return;
+        if (entity instanceof net.minecraft.world.entity.monster.Enemy
+                && !entity.entityTags().contains("mc1_from_spawner")
+                && source.getEntity() instanceof ServerPlayer killer
+                && !isFakeOrManagedPlayer(killer)) {
+            odetteManager.onPlayerHostileKill(killer, entity);
         }
     }
 
