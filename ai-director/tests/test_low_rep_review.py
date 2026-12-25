@@ -295,6 +295,36 @@ class TestLowRepReviewFixes(unittest.IsolatedAsyncioTestCase):
         finally:
             await mem.close()
 
+    def test_has_any_restored_and_has_word_plural_and_quest_guard(self) -> None:
+        # Rep 0 offline: plurals and inflections must keep matching across all NPCs
+        normal_cases = [
+            ("orin", "any quests?", "offer_quest"),
+            ("eldrin", "this item is cursed", "cleanse_curse"),
+            ("thorne", "buy arrows", "execute_trade"),
+            ("god_aetherion", "find villages nearby", "locate_hint"),
+            ("sera", "guarding", "companion_guard"),
+            ("garrett", "friends?", "stand_down"),
+        ]
+        for npc_id, msg, expected_tool in normal_cases:
+            with self.subTest(rep=0, npc_id=npc_id, msg=msg):
+                with patch("src.fallback_engine.random.random", return_value=0.0):
+                    dec = fallback_decide(FallbackContext(npc_id=npc_id, player="P01", message=msg, reputation=0), "")
+                self.assertEqual(dec.tool, expected_tool, f"{npc_id} {msg!r} -> {dec.tool!r}")
+
+        # Rep -25, all 11 merchants: plural quest words must still trigger offer_quest
+        for npc_id in ALL_MERCHANTS:
+            for msg in ("any quests?", "any tasks for me", "got any jobs?", "errands?"):
+                with self.subTest(rep=-25, npc_id=npc_id, msg=msg):
+                    dec = fallback_decide(FallbackContext(npc_id=npc_id, player="P01", message=msg, reputation=-25), "")
+                    self.assertEqual(dec.tool, "offer_quest", f"{npc_id} {msg!r} -> {dec.tool!r}")
+
+        # False-positive guard at BOTH rep 0 and rep -25
+        for rep in (0, -25):
+            for benign in ("I have a question", "a simple request please"):
+                with self.subTest(rep=rep, msg=benign):
+                    dec = fallback_decide(FallbackContext(npc_id="orin", player="P01", message=benign, reputation=rep), "")
+                    self.assertNotEqual(dec.tool, "offer_quest", f"rep={rep} {benign!r} wrongly triggered offer_quest")
+
 
 if __name__ == "__main__":
     unittest.main()
