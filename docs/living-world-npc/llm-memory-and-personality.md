@@ -100,7 +100,7 @@ Dữ liệu lưu tại `/app/data/npc_memory.db` (bật `PRAGMA journal_mode=WAL
 | `reputation` | Danh vọng 4 phe (`valoria`, `merchant_guild`, `wild_rangers`, `shadow_syndicate`) | `PRIMARY KEY (player, faction)` |
 | `world_events` | Nhật ký sử thi thế giới (dùng cho Aldric kể chuyện & gossip giữa các NPC) | `idx_events_time(id DESC)` |
 | `bounties` | Danh sách chiến tích hạ bandit chờ nhận thưởng ở `Orin` | `id AUTOINCREMENT` |
-| `active_quests` | Nhiệm vụ động (`deliver_item`, `slay_bandit`...) của từng người chơi | `idx_quests_player_status(player, status)` |
+| `active_quests` | Nhiệm vụ động (`deliver_item`, `slay_bandit`...) của từng người chơi, hỗ trợ `expires_at`, hoàn thành/bỏ nguyên tử (`status = 'active'`) & sổ nhiệm vụ Aldric (HT.6) | `idx_quests_player_status(player, status)` |
 | `npc_tactics` | Bộ `policy_json`, `prev_policy_json`, `adaptation_level`, `wins/losses`, `best_fitness`, `custom_taunt` | `PRIMARY KEY (npc_id, player)` |
 | `match_history` | Toàn bộ lịch sử `MATCH_REPORT` + `policy_json` từng trận | `idx_match_hist_npc_player` |
 | `faction_intel` | Chia sẻ chiến thuật khắc chế & bài học chung cho cả phe đối với một người chơi | `PRIMARY KEY (faction, player)` |

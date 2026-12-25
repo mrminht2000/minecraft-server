@@ -98,6 +98,21 @@ messages:
   welcome_note_quest_ready:
     en: "✦ A raven from Aldric: your task for {npc} is ready to turn in."
     vi: "✦ Thư quạ từ Aldric: nhiệm vụ của {npc} đã đủ để trả."
+  raven_ready:
+    en: "✦ A raven from Aldric: your task for {npc} is done."
+    vi: "✦ Thư quạ từ Aldric: nhiệm vụ cho {npc} đã xong."
+  raven_npc_near:
+    en: "✦ A raven from Aldric: {npc} is near, {dist} blocks {dir}."
+    vi: "✦ Thư quạ từ Aldric: {npc} đang ở gần, cách {dist} khối hướng {dir}."
+  raven_expiring:
+    en: "✦ A raven from Aldric: {npc} will not wait much longer."
+    vi: "✦ Thư quạ từ Aldric: {npc} sẽ không chờ thêm được lâu."
+  ravens_off:
+    en: "Aldric's crow letters are now muted. Type !quests on to restore them."
+    vi: "Đã tắt thư quạ của Aldric. Gõ !quests on để bật lại."
+  ravens_on:
+    en: "Aldric's crow letters are active again."
+    vi: "Đã bật lại thư quạ của Aldric."
   nemesis_promoted:
     en: "{npc} grows stronger from your fall, yet still dreads {weakness}."
     vi: "{npc} mạnh lên sau khi hạ ngươi, nhưng vẫn sợ {weakness}."

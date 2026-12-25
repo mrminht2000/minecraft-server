@@ -57,6 +57,83 @@ from .loot_and_combat import (
 )
 from .memory_store import MemoryStore, NEMESIS_WEAKNESS_LABELS
 from .messages import MessageCatalog
+from .quest_ledger import (
+    QuestGuideBook,
+    compass_dir_and_dist,
+    detect_quest_chat_intent,
+    format_ledger_lines,
+    format_time_left,
+    is_abandon_confirm,
+    is_abandon_deny,
+)
+
+REDEMPTION_QUEST_POOLS: dict[str, list[tuple[str, str, int, int, str]]] = {
+    "barnaby": [
+        ("deliver_item", "minecraft:white_wool", 12, 0, "Redemption: Deliver 12 White Wool to Barnaby the Peddler"),
+        ("deliver_item", "minecraft:leather", 12, 0, "Redemption: Deliver 12 Leather to Barnaby the Peddler"),
+    ],
+    "orin": [
+        ("deliver_item", "minecraft:iron_ingot", 8, 0, "Redemption: Deliver 8 Iron Ingots to Orin Ironforge"),
+        ("slay_bandit", "any", 1, 0, "Redemption: Slay 1 roaming brigand for Orin Ironforge"),
+    ],
+    "lyra": [
+        ("deliver_item", "minecraft:redstone", 16, 0, "Redemption: Deliver 16 Redstone Dust to Lyra Starweaver"),
+        ("deliver_item", "minecraft:amethyst_shard", 12, 0, "Redemption: Deliver 12 Amethyst Shards to Lyra Starweaver"),
+    ],
+    "aldric": [
+        ("deliver_item", "minecraft:paper", 24, 0, "Redemption: Deliver 24 Paper to Aldric the Chronicler"),
+        ("deliver_item", "minecraft:ink_sac", 8, 0, "Redemption: Deliver 8 Ink Sacs to Aldric the Chronicler"),
+    ],
+    "vesper": [
+        ("deliver_item", "minecraft:quartz", 16, 0, "Redemption: Deliver 16 Nether Quartz to Vesper"),
+        ("deliver_item", "minecraft:netherrack", 64, 0, "Redemption: Deliver 64 Netherrack to Vesper"),
+        ("deliver_item", "minecraft:magma_cream", 6, 0, "Redemption: Deliver 6 Magma Cream to Vesper"),
+    ],
+    "cedric": [
+        ("deliver_item", "minecraft:cobblestone", 32, 0, "Redemption: Deliver 32 Cobblestone to Master Cedric"),
+        ("deliver_item", "minecraft:clay_ball", 16, 0, "Redemption: Deliver 16 Clay Balls to Master Cedric"),
+    ],
+    "eldrin": [
+        ("deliver_item", "minecraft:lapis_lazuli", 16, 0, "Redemption: Deliver 16 Lapis Lazuli to Eldrin"),
+        ("deliver_item", "minecraft:amethyst_shard", 10, 0, "Redemption: Deliver 10 Amethyst Shards to Eldrin"),
+    ],
+    "thorne": [
+        ("deliver_item", "minecraft:arrow", 24, 0, "Redemption: Deliver 24 Arrows to Captain Thorne"),
+        ("slay_bandit", "any", 1, 0, "Redemption: Slay 1 roaming brigand for Captain Thorne"),
+    ],
+    "freya": [
+        ("deliver_item", "minecraft:wheat", 16, 0, "Redemption: Deliver 16 Wheat to Freya"),
+        ("deliver_item", "minecraft:apple", 6, 0, "Redemption: Deliver 6 Apples to Freya"),
+    ],
+    "xylar": [
+        ("deliver_item", "minecraft:end_stone", 32, 0, "Redemption: Deliver 32 End Stone to Xylar"),
+        ("deliver_item", "minecraft:chorus_fruit", 12, 0, "Redemption: Deliver 12 Chorus Fruit to Xylar"),
+    ],
+    "valen": [
+        ("deliver_item", "minecraft:iron_ingot", 10, 0, "Redemption: Deliver 10 Iron Ingots to Archon Valen"),
+        ("slay_bandit", "any", 1, 0, "Redemption: Slay 1 roaming brigand for Archon Valen"),
+    ],
+}
+
+REGULAR_QUEST_POOLS: dict[str, list[tuple[str, str, int, int, str]]] = {
+    "cedric": [
+        ("deliver_item", "minecraft:cobblestone", 32, 6, "Deliver 32 Cobblestone to Master Cedric"),
+        ("deliver_item", "minecraft:clay_ball", 16, 8, "Deliver 16 Clay Balls to Master Cedric"),
+        ("deliver_item", "minecraft:raw_copper", 16, 9, "Deliver 16 Raw Copper to Master Cedric"),
+    ],
+    "freya": [
+        ("deliver_item", "minecraft:wheat", 16, 6, "Deliver 16 Wheat to Freya the Harvestkeeper"),
+        ("deliver_item", "minecraft:pumpkin", 8, 7, "Deliver 8 Pumpkins to Freya the Harvestkeeper"),
+        ("deliver_item", "minecraft:apple", 6, 8, "Deliver 6 Apples to Freya the Harvestkeeper"),
+    ],
+    "lyra": [
+        ("deliver_item", "minecraft:redstone", 16, 7, "Deliver 16 Redstone Dust to Lyra Starweaver"),
+        ("deliver_item", "minecraft:amethyst_shard", 12, 9, "Deliver 12 Amethyst Shards to Lyra Starweaver"),
+    ],
+    "orin": [
+        ("slay_bandit", "any", 1, 10, "Slay any roaming brigand threatening Valoria"),
+    ],
+}
 from .personality import (
     bandit_aggro_profile,
     build_personality_prompt_block,
@@ -345,6 +422,11 @@ class WorldDirector:
         self._worker_last_interruption: dict[str, dict[str, Any]] = {}
         self._low_rep_nag_times: dict[tuple[str, str], list[float]] = {}
         self._redemption_hint_at: dict[tuple[str, str], float] = {}
+        self.quest_guides = QuestGuideBook(self.settings.personas_dir / "quest_guides.yaml")
+        self._pending_quest_abandon: dict[str, dict[str, Any]] = {}
+        self._raven_last_sent_at: dict[str, float] = {}
+        self._raven_last_check_at: float = 0.0
+        self._raven_bandit_ready_queue: list[tuple[str, int, str]] = []
         self._stop = asyncio.Event()
 
     def _record_reply_latency(self, received_at: float | None) -> None:
@@ -2044,6 +2126,77 @@ class WorldDirector:
                 "gold" if act.get("sanctuary") else "aqua",
             )
             return
+
+        # Private Aldric's Quest Ledger commands (work even offline, absent Aldric, or rep <= -20!)
+        if lower == "!quests":
+            await self._show_quest_ledger(player)
+            return
+        if lower == "!quests off":
+            await self.memory.set_kv(f"quest_ravens:{player.lower()}", False)
+            await self.rcon.system_notice(player, self._msg("ravens_off"), "yellow")
+            return
+        if lower == "!quests on":
+            await self.memory.set_kv(f"quest_ravens:{player.lower()}", True)
+            await self.rcon.system_notice(player, self._msg("ravens_on"), "green")
+            return
+        if lower.startswith("!quests drop "):
+            target_tok = lower[len("!quests drop "):].strip().lstrip("@")
+            await self._handle_quest_drop_command(player, target_tok)
+            return
+
+        # Pending quest abandon confirmation (strictly scoped to the owning player, NPC scope & 30s TTL!)
+        pend_ab = self._pending_quest_abandon.get(player.lower())
+        if pend_ab is not None:
+            now_ab = time.time()
+            if now_ab > float(pend_ab.get("expires_at", 0.0)):
+                self._pending_quest_abandon.pop(player.lower(), None)
+            else:
+                scope_npc = str(pend_ab.get("scope_npc_id", "")).lower()
+                confirm_text = message
+                scope_ok = True
+                if scope_npc not in {"", "cmd"}:
+                    if lower.startswith(f"@{scope_npc}"):
+                        confirm_text = message[len(scope_npc) + 1:].strip()
+                    elif lower.startswith("@"):
+                        scope_ok = False
+                    else:
+                        sess = self._chat_sessions.get(player.lower())
+                        if sess and now_ab <= float(sess.get("expires_at", 0.0)):
+                            sess_npc = str(sess.get("npc_id", "")).lower()
+                            if sess_npc and sess_npc != scope_npc:
+                                scope_ok = False
+                elif lower.startswith("@"):
+                    scope_ok = False
+                if scope_ok and is_abandon_confirm(confirm_text):
+                    self._pending_quest_abandon.pop(player.lower(), None)
+                    q_rows = await self.memory.get_active_quests(player)
+                    q_match = next((r for r in q_rows if int(r["id"]) == int(pend_ab["quest_id"])), None)
+                    is_vi_ab = bool(pend_ab.get("is_vi"))
+                    if q_match and await self._abandon_quest_with_lock(player, q_match):
+                        done_msg = (
+                            f"Đã bỏ nhiệm vụ của {pend_ab['npc_name']}. Chờ 30 phút trước khi nhận việc mới từ NPC này."
+                            if is_vi_ab
+                            else f"Dropped your task from {pend_ab['npc_name']}. Wait 30m before taking another from them."
+                        )
+                        await self.rcon.system_notice(player, done_msg, "yellow")
+                    else:
+                        none_msg = (
+                            "Nhiệm vụ đó đã đóng rồi."
+                            if is_vi_ab
+                            else "That task is already closed."
+                        )
+                        await self.rcon.system_notice(player, none_msg, "gray")
+                    return
+                if scope_ok and is_abandon_deny(confirm_text):
+                    self._pending_quest_abandon.pop(player.lower(), None)
+                    is_vi_ab = bool(pend_ab.get("is_vi"))
+                    keep_msg = (
+                        f"Giữ lại nhiệm vụ của {pend_ab['npc_name']}."
+                        if is_vi_ab
+                        else f"Keeping your task from {pend_ab['npc_name']}."
+                    )
+                    await self.rcon.system_notice(player, keep_msg, "green")
+                    return
 
         # Check pending Astral Tether consent ('accept' / 'đồng ý' within 30s)
         if lower in {"accept", "yes", "agree", "dong y", "đồng ý", "chấp nhận", "chap nhan"}:
@@ -3971,16 +4124,18 @@ class WorldDirector:
                 for q in updated_q:
                     if int(q["progress"]) >= int(q["required_count"]):
                         if q.get("npc_id") == "god_aetherion":
-                            await self.memory.complete_quest(int(q["id"]))
-                            await self.memory.adjust_divine_favor(killer, 15)
-                            await self._sync_player_second_wind(killer)
-                            await self.rcon.command(f"give {sanitize_player(killer)} minecraft:golden_apple 2")
-                            await self.rcon.command(f"give {sanitize_player(killer)} minecraft:emerald 8")
-                            await self.rcon.command(f"xp add {sanitize_player(killer)} 120 points")
-                            if not outcome_line:
-                                outcome_line = self._msg("quest_decree_fulfilled", player=killer)
-                                outcome_color = "aqua"
-                        # Merchant quest-ready notice is delivered by Aldric's crow letter (HT.6), never here!
+                            if await self.memory.complete_quest(int(q["id"]), player=killer):
+                                await self.memory.adjust_divine_favor(killer, 15)
+                                await self._sync_player_second_wind(killer)
+                                await self.rcon.command(f"give {sanitize_player(killer)} minecraft:golden_apple 2")
+                                await self.rcon.command(f"give {sanitize_player(killer)} minecraft:emerald 8")
+                                await self.rcon.command(f"xp add {sanitize_player(killer)} 120 points")
+                                if not outcome_line:
+                                    outcome_line = self._msg("quest_decree_fulfilled", player=killer)
+                                    outcome_color = "aqua"
+                        else:
+                            # Merchant quest-ready notice is delivered by Aldric's crow letter (HT.6), never here!
+                            self._raven_bandit_ready_queue.append((killer, int(q["id"]), str(q["npc_name"])))
                 # Orin Ironforge naturally visits soon after a bandit is slain to pay bounties!
                 if "orin" not in self.active_roles and "orin" not in self.priority_special_queue:
                     self.priority_special_queue.append("orin")
@@ -4777,7 +4932,7 @@ class WorldDirector:
     @staticmethod
     def _build_low_rep_tool_override(npc_id: str) -> str:
         """Code-generated tool list overriding persona tools when player Guild rep <= -20."""
-        tools = ["none", "offer_quest", "complete_quest"]
+        tools = ["none", "offer_quest", "complete_quest", "quest_info", "abandon_quest"]
         extra_bullet = ""
         if npc_id == "orin":
             tools.append("start_ascension_trial")
@@ -4791,6 +4946,8 @@ class WorldDirector:
             '  * {"tool": "none", "args": {}} — Refuse trade or talk in character.\n'
             '  * {"tool": "offer_quest", "args": {}} — When they ask for a task/job/redemption errand and hold no task from you.\n'
             '  * {"tool": "complete_quest", "args": {}} — When they say they finished or brought items for your active task.\n'
+            '  * {"tool": "quest_info", "args": {"mode": "list|where|guide"}} — When they ask what quests they have, where to turn in, or how to gather items.\n'
+            '  * {"tool": "abandon_quest", "args": {"npc_id": ""}} — Only if they explicitly ask to drop/abandon a quest (server asks confirmation).\n'
             f"{extra_bullet}"
             "- DO NOT invent quest items, counts, or rewards in your speech — the server announces exact quest details.\n"
             f'- RETURN STRICTLY JSON: {{"speech": "...", "emotion": "warning|solemn", "action": {{"tool": "{tool_union}", "args": {{}}}}, "reputation_delta": 0, "memory_note": "..."}}'
@@ -5064,6 +5221,11 @@ class WorldDirector:
                 f"Active quest: {aq['summary']} "
                 f"(progress: {int(aq.get('progress', 0))}/{int(aq['required_count'])})\n"
             )
+        q_chat_intent, q_chat_npc_hint = detect_quest_chat_intent(message)
+        if q_chat_intent is not None or active_quests:
+            q_ground = await self._build_quest_grounding_block(player, npc_id, message)
+            if q_ground:
+                extra += f"{q_ground}\n"
 
         user_ctx = (
             f"Player: {player} (Valoria Reputation: {rep} - {self.memory.reputation_rank(rep)})\n"
@@ -5121,10 +5283,18 @@ class WorldDirector:
             bubble_task.cancel()
 
         # Hard-gate tools in CODE for Guild traitors (rep <= -20): only safe dialogue/redemption tools allowed
-        _traitor_allowed_tools = {"none", "offer_quest", "complete_quest", "start_ascension_trial"}
+        _traitor_allowed_tools = {"none", "offer_quest", "complete_quest", "start_ascension_trial", "quest_info", "abandon_quest"}
         tool_name = str(decision.tool or "none").strip().lower()
         trade_note = ""
         low_msg = message.lower()
+
+        # Info-only quest questions MUST never trigger complete_quest or consume items!
+        if q_chat_intent in {"quest_info_list", "quest_info_where", "quest_info_guide"} and tool_name == "complete_quest":
+            tool_name = "quest_info"
+            decision.tool = "quest_info"
+            decision.args = {"mode": q_chat_intent.replace("quest_info_", "")}
+            if q_chat_npc_hint:
+                decision.args["npc_id"] = q_chat_npc_hint
 
         if is_traitor and tool_name not in _traitor_allowed_tools:
             log.info("Blocked forbidden tool %r for Guild traitor %s (rep=%d) at %s", tool_name, player, rep, npc_id)
@@ -5202,6 +5372,24 @@ class WorldDirector:
             else:
                 decision.speech = self._quest_failure_speech(npc_id, player, q_reason, is_vi_msg, q_meta)
             trade_note = note or ""
+        elif tool_name == "quest_info":
+            is_vi_msg = _is_vietnamese(message)
+            info_mode = str(decision.args.get("mode", "")).strip().lower() if isinstance(decision.args, dict) else ""
+            if info_mode not in {"list", "where", "guide"}:
+                info_mode = q_chat_intent.replace("quest_info_", "") if (q_chat_intent and q_chat_intent.startswith("quest_info_")) else "list"
+            info_speech, send_ledger_lines = await self._handle_quest_info_tool(
+                player, npc_id, message, mode=info_mode, is_vi=is_vi_msg
+            )
+            decision.speech = info_speech
+            if send_ledger_lines:
+                await self.rcon.send_lines(sanitize_player(player), send_ledger_lines)
+        elif tool_name == "abandon_quest":
+            is_vi_msg = _is_vietnamese(message)
+            arg_hint = str(decision.args.get("npc_id", "")).strip().lower() if isinstance(decision.args, dict) else ""
+            ab_speech = await self._handle_abandon_quest_tool(
+                player, npc_id, hint=(arg_hint or q_chat_npc_hint), is_vi=is_vi_msg
+            )
+            decision.speech = ab_speech
         elif tool_name == "complete_quest":
             is_vi_msg = _is_vietnamese(message)
             rep_before_q = await self.memory.get_reputation(player, "valoria_guild")
@@ -5874,6 +6062,16 @@ class WorldDirector:
                     f"Mỗi lúc một việc với ta thôi, {player} — xong nhiệm vụ đang giữ rồi tính tiếp.",
                 ],
             },
+            "abandon_cooldown": {
+                "en": [
+                    f"You dropped my last errand too recently, {player}. Wait {meta.get('time', '30m')} before asking again.",
+                    f"Easy, {player} — let the ink dry for {meta.get('time', '30m')} after abandoning my previous task.",
+                ],
+                "vi": [
+                    f"Ngươi vừa bỏ việc của ta xong, {player}. Chờ thêm {meta.get('time', '30m')} rồi quay lại xin nhé.",
+                    f"Đợi thêm {meta.get('time', '30m')} đã {player} — vừa bỏ nhiệm vụ của ta xong mà.",
+                ],
+            },
             "no_active_quest": {
                 "en": [
                     f"You don't have an active task from me right now, {player}.",
@@ -5909,6 +6107,15 @@ class WorldDirector:
                 else f"Active task: {existing[0]['summary']}"
             )
             return False, msg, "has_npc_quest", {"summary": existing[0]["summary"]}
+        ok_ab, rem_ab = await self.memory.check_cooldown(f"quest_abandon:{npc_id}:{player.lower()}")
+        if not ok_ab:
+            wait_txt = format_time_left(rem_ab, "vi" if is_vi else "en")
+            msg = (
+                f"Bạn vừa bỏ nhiệm vụ của NPC này — hãy chờ {wait_txt}."
+                if is_vi
+                else f"You recently dropped a task from this NPC — wait {wait_txt}."
+            )
+            return False, msg, "abandon_cooldown", {"time": wait_txt}
         rep = await self.memory.get_reputation(player, "valoria_guild")
         is_redemption = is_guild_traitor(rep)
         if is_redemption:
@@ -5920,75 +6127,9 @@ class WorldDirector:
                     else "You have already completed 3 quests for me today — come back tomorrow!"
                 )
                 return False, msg, "daily_cap", {}
-            redemption_pools: dict[str, list[tuple[str, str, int, int, str]]] = {
-                "barnaby": [
-                    ("deliver_item", "minecraft:white_wool", 12, 0, "Redemption: Deliver 12 White Wool to Barnaby the Peddler"),
-                    ("deliver_item", "minecraft:leather", 12, 0, "Redemption: Deliver 12 Leather to Barnaby the Peddler"),
-                ],
-                "orin": [
-                    ("deliver_item", "minecraft:iron_ingot", 8, 0, "Redemption: Deliver 8 Iron Ingots to Orin Ironforge"),
-                    ("slay_bandit", "any", 1, 0, "Redemption: Slay 1 roaming brigand for Orin Ironforge"),
-                ],
-                "lyra": [
-                    ("deliver_item", "minecraft:redstone", 16, 0, "Redemption: Deliver 16 Redstone Dust to Lyra Starweaver"),
-                    ("deliver_item", "minecraft:amethyst_shard", 12, 0, "Redemption: Deliver 12 Amethyst Shards to Lyra Starweaver"),
-                ],
-                "aldric": [
-                    ("deliver_item", "minecraft:paper", 24, 0, "Redemption: Deliver 24 Paper to Aldric the Chronicler"),
-                    ("deliver_item", "minecraft:ink_sac", 8, 0, "Redemption: Deliver 8 Ink Sacs to Aldric the Chronicler"),
-                ],
-                "vesper": [
-                    ("deliver_item", "minecraft:quartz", 16, 0, "Redemption: Deliver 16 Nether Quartz to Vesper"),
-                    ("deliver_item", "minecraft:netherrack", 64, 0, "Redemption: Deliver 64 Netherrack to Vesper"),
-                    ("deliver_item", "minecraft:magma_cream", 6, 0, "Redemption: Deliver 6 Magma Cream to Vesper"),
-                ],
-                "cedric": [
-                    ("deliver_item", "minecraft:cobblestone", 32, 0, "Redemption: Deliver 32 Cobblestone to Master Cedric"),
-                    ("deliver_item", "minecraft:clay_ball", 16, 0, "Redemption: Deliver 16 Clay Balls to Master Cedric"),
-                ],
-                "eldrin": [
-                    ("deliver_item", "minecraft:lapis_lazuli", 16, 0, "Redemption: Deliver 16 Lapis Lazuli to Eldrin"),
-                    ("deliver_item", "minecraft:amethyst_shard", 10, 0, "Redemption: Deliver 10 Amethyst Shards to Eldrin"),
-                ],
-                "thorne": [
-                    ("deliver_item", "minecraft:arrow", 24, 0, "Redemption: Deliver 24 Arrows to Captain Thorne"),
-                    ("slay_bandit", "any", 1, 0, "Redemption: Slay 1 roaming brigand for Captain Thorne"),
-                ],
-                "freya": [
-                    ("deliver_item", "minecraft:wheat", 16, 0, "Redemption: Deliver 16 Wheat to Freya"),
-                    ("deliver_item", "minecraft:apple", 6, 0, "Redemption: Deliver 6 Apples to Freya"),
-                ],
-                "xylar": [
-                    ("deliver_item", "minecraft:end_stone", 32, 0, "Redemption: Deliver 32 End Stone to Xylar"),
-                    ("deliver_item", "minecraft:chorus_fruit", 12, 0, "Redemption: Deliver 12 Chorus Fruit to Xylar"),
-                ],
-                "valen": [
-                    ("deliver_item", "minecraft:iron_ingot", 10, 0, "Redemption: Deliver 10 Iron Ingots to Archon Valen"),
-                    ("slay_bandit", "any", 1, 0, "Redemption: Slay 1 roaming brigand for Archon Valen"),
-                ],
-            }
-            pool = redemption_pools.get(npc_id)
+            pool = REDEMPTION_QUEST_POOLS.get(npc_id)
         else:
-            quest_pools: dict[str, list[tuple[str, str, int, int, str]]] = {
-                "cedric": [
-                    ("deliver_item", "minecraft:cobblestone", 32, 6, "Deliver 32 Cobblestone to Master Cedric"),
-                    ("deliver_item", "minecraft:clay_ball", 16, 8, "Deliver 16 Clay Balls to Master Cedric"),
-                    ("deliver_item", "minecraft:raw_copper", 16, 9, "Deliver 16 Raw Copper to Master Cedric"),
-                ],
-                "freya": [
-                    ("deliver_item", "minecraft:wheat", 16, 6, "Deliver 16 Wheat to Freya the Harvestkeeper"),
-                    ("deliver_item", "minecraft:pumpkin", 8, 7, "Deliver 8 Pumpkins to Freya the Harvestkeeper"),
-                    ("deliver_item", "minecraft:apple", 6, 8, "Deliver 6 Apples to Freya the Harvestkeeper"),
-                ],
-                "lyra": [
-                    ("deliver_item", "minecraft:redstone", 16, 7, "Deliver 16 Redstone Dust to Lyra Starweaver"),
-                    ("deliver_item", "minecraft:amethyst_shard", 12, 9, "Deliver 12 Amethyst Shards to Lyra Starweaver"),
-                ],
-                "orin": [
-                    ("slay_bandit", "any", 1, 10, "Slay any roaming brigand threatening Valoria"),
-                ],
-            }
-            pool = quest_pools.get(npc_id)
+            pool = REGULAR_QUEST_POOLS.get(npc_id)
         if not pool:
             return False, ("Hiện chưa có nhiệm vụ nào." if is_vi else "No tasks available right now."), "no_active_quest", {}
         qtype, target, req_cnt, reward, summary = random.choice(pool)
@@ -6047,6 +6188,7 @@ class WorldDirector:
                 else "You have already completed 3 quests for me today — come back tomorrow!"
             )
             return False, msg, "daily_cap", {}
+        taken_item: tuple[str, int] | None = None
         if q["quest_type"] == "deliver_item":
             need = int(q["required_count"])
             have = await self.guardrails._count_item(p, q["target"])
@@ -6059,6 +6201,7 @@ class WorldDirector:
                     else f"You need {need} {item_lbl} in your inventory (missing {missing})!"
                 )
                 return False, msg, "missing_items", {"missing": missing, "item": item_lbl}
+            taken_item = (str(q["target"]), need)
         elif q["quest_type"] == "slay_bandit":
             if int(q["progress"]) < int(q["required_count"]):
                 msg = (
@@ -6072,7 +6215,16 @@ class WorldDirector:
         rel_q = await self.memory.get_relationship(npc_id, player)
         bond_bonus = 0 if is_redemption else (2 if int(rel_q.get("trust_score", 0)) >= 50 else 0)
         reward = 0 if is_redemption else (int(q["reward_emeralds"]) + bond_bonus)
-        await self.memory.complete_quest(int(q["id"]))
+        completed = await self.memory.complete_quest(int(q["id"]), player=player)
+        if not completed:
+            if taken_item is not None:
+                await self.rcon.command(f"give {p} {taken_item[0]} {taken_item[1]}")
+            msg = (
+                "Nhiệm vụ này đã đóng rồi — đồ đã được hoàn lại."
+                if is_vi
+                else "That task was already closed — your items were returned."
+            )
+            return False, msg, "no_active_quest", {}
         await self.memory.set_cooldown(q_daily_key, 0)
         if reward > 0:
             await self.rcon.command(f"give {p} minecraft:emerald {reward}")
@@ -6710,17 +6862,371 @@ class WorldDirector:
                 if (now - self.last_banter_at) >= 180.0 and len(self.active_roles) >= 2:
                     await self._maybe_ambient_npc_banter(now)
 
-                # 5. Deferred low-priority LLM Strategic Reflection drain (non-blocking background task!)
+                # 5. Aldric's private crow letters (HT.6, 60s cadence + ready queue)
+                await self._tick_quest_ravens(now)
+
+                # 6. Deferred low-priority LLM Strategic Reflection drain (non-blocking background task!)
                 if tick_counter % 10 == 0:
                     self._kick_reflection()
 
-                # 6. Periodic SQLite snapshot backup (every 6h; retry in 5m on error) & daily prune (retry in 10m on error)
+                # 7. Periodic SQLite snapshot backup (every 6h; retry in 5m on error) & daily prune (retry in 10m on error)
                 await self._maybe_run_db_maintenance(now)
 
             except Exception as exc:  # noqa: BLE001
                 log.warning("World Director tick error: %s", exc)
 
             await asyncio.sleep(3.0)
+
+    async def _abandon_quest_with_lock(self, player: str, quest: dict[str, Any]) -> bool:
+        """Atomically abandon a quest under `_quest_lock` and start a 30m same-NPC cooldown (0 rep loss)."""
+        async with self._quest_lock:
+            ok = await self.memory.abandon_quest(player, int(quest["id"]))
+            if ok:
+                await self.memory.set_cooldown(f"quest_abandon:{quest['npc_id']}:{player.lower()}", 1800.0)
+            return ok
+
+    def _short_npc_name(self, npc_id: str, fallback_name: str = "") -> str:
+        if npc_id == "god_aetherion":
+            return "Seraph Aetherion"
+        cfg = self.role_cfgs.get(npc_id)
+        if cfg and cfg.get("mc_name"):
+            return str(cfg["mc_name"])
+        return fallback_name or npc_id.capitalize()
+
+    def _hired_workers_for(self, player: str) -> set[str]:
+        # Phase H1-H4 workers will register active contracts here; Bram is excluded from gathering hints.
+        return set()
+
+    def _npc_location_hint(self, player: str, npc_id: str, lang: str) -> tuple[str, int | None, str]:
+        """Return (formatted_location_text, distance_or_none, direction_str) from live positions."""
+        if npc_id == "god_aetherion":
+            return ("Gọi @god bất cứ lúc nào." if lang == "vi" else "Call @god anytime."), None, ""
+        active = self.active_roles.get(npc_id)
+        p_pos = self.player_positions.get(player)
+        if active and p_pos and p_pos[3] == active.dimension:
+            d_str, dist = compass_dir_and_dist((p_pos[0], p_pos[1], p_pos[2]), (active.x, active.y, active.z), lang=lang)
+            txt = f"Cách {dist} khối hướng {d_str}." if lang == "vi" else f"{dist} blocks {d_str}."
+            return txt, dist, d_str
+        return ("Đang đi xa." if lang == "vi" else "Away on the road."), None, ""
+
+    async def _resolve_quest_ledger_entries(self, player: str, lang: str) -> list[dict[str, Any]]:
+        """Build live ledger entries (re-counts player inventory right now!)."""
+        p = sanitize_player(player)
+        quests = await self.memory.get_active_quests(player)
+        now = time.time()
+        entries: list[dict[str, Any]] = []
+        for q in quests:
+            nid = str(q.get("npc_id", "")).lower()
+            qt = str(q.get("quest_type", ""))
+            tg = str(q.get("target", ""))
+            need = int(q.get("required_count", 1))
+            if qt == "deliver_item":
+                have = await self.guardrails._count_item(p, tg)
+                obj_lbl = tg.split(":")[-1].replace("_", " ")
+            else:
+                have = int(q.get("progress", 0))
+                obj_lbl = "tên cướp" if lang == "vi" else "brigand"
+            ready = have >= need
+            loc_txt, dist, d_str = self._npc_location_hint(player, nid, lang)
+            rew = int(q.get("reward_emeralds", 0))
+            if nid == "god_aetherion":
+                rew_txt = "15 Đức tin, 2 táo vàng, 8 emerald." if lang == "vi" else "15 Favor, 2 golden apples, 8 emeralds."
+            elif rew == 0:
+                rew_txt = "Danh vọng Guild." if lang == "vi" else "Guild rep."
+            else:
+                rew_txt = f"{rew} emerald." if lang == "vi" else f"{rew} emeralds."
+            exp_at = float(q.get("expires_at", 0.0) or 0.0)
+            exp_txt = (format_time_left(exp_at - now, lang) + ".") if exp_at > now else ""
+            entries.append({
+                "id": int(q["id"]),
+                "npc_id": nid,
+                "npc_name": str(q.get("npc_name", nid.capitalize())),
+                "npc_short": self._short_npc_name(nid, str(q.get("npc_name", ""))),
+                "quest_type": qt,
+                "target": tg,
+                "required_count": need,
+                "current_count": min(have, need),
+                "raw_count": have,
+                "objective_label": obj_lbl,
+                "ready": ready,
+                "location_txt": loc_txt,
+                "distance": dist,
+                "direction": d_str,
+                "reward_txt": rew_txt,
+                "expires_txt": exp_txt,
+                "self_only": bool(q.get("self_only", False)),
+            })
+        return entries
+
+    async def _show_quest_ledger(self, player: str) -> None:
+        lang = self.settings.message_lang if self.settings.message_lang in {"en", "vi"} else "en"
+        entries = await self._resolve_quest_ledger_entries(player, lang)
+        completed = await self.memory.count_completed_quests(player)
+        lines = format_ledger_lines(entries, completed, lang)
+        await self.rcon.send_lines(sanitize_player(player), lines)
+
+    def _arm_quest_abandon(self, player: str, quest: dict[str, Any], scope_npc_id: str, is_vi: bool) -> str:
+        npc_name = str(quest.get("npc_name", quest.get("npc_id", "NPC")))
+        self._pending_quest_abandon[player.lower()] = {
+            "quest_id": int(quest["id"]),
+            "npc_id": str(quest["npc_id"]),
+            "npc_name": npc_name,
+            "scope_npc_id": scope_npc_id,
+            "expires_at": time.time() + 30.0,
+            "is_vi": is_vi,
+        }
+        return (
+            f"Bạn chắc chắn muốn bỏ nhiệm vụ của {npc_name}? Gõ 'ừ' trong 30 giây để xác nhận (không mất danh vọng, chờ 30 phút mới nhận lại)."
+            if is_vi
+            else f"Drop your task from {npc_name}? Say 'yes' within 30s to confirm (no rep loss, 30m wait for them)."
+        )
+
+    async def _handle_quest_drop_command(self, player: str, target_tok: str) -> None:
+        lang = self.settings.message_lang if self.settings.message_lang in {"en", "vi"} else "en"
+        is_vi = lang == "vi"
+        quests = await self.memory.get_active_quests(player)
+        match = next(
+            (
+                q for q in quests
+                if target_tok in {str(q["npc_id"]).lower(), self._short_npc_name(str(q["npc_id"])).lower()}
+                or (target_tok and target_tok in str(q["npc_name"]).lower())
+            ),
+            None,
+        )
+        if not match:
+            msg = (
+                f"Không tìm thấy nhiệm vụ đang làm từ '{target_tok}'."
+                if is_vi
+                else f"No active task found from '{target_tok}'."
+            )
+            await self.rcon.system_notice(player, msg, "yellow")
+            return
+        prompt = self._arm_quest_abandon(player, match, scope_npc_id="cmd", is_vi=is_vi)
+        await self.rcon.system_notice(player, prompt, "yellow")
+
+    async def _build_quest_grounding_block(self, player: str, npc_id: str, message: str) -> str:
+        lang = "vi" if _is_vietnamese(message) else "en"
+        entries = await self._resolve_quest_ledger_entries(player, lang)
+        parts: list[str] = []
+        scoped = entries if npc_id == "aldric" else [e for e in entries if e["npc_id"] == npc_id]
+        if scoped:
+            parts.append("EXACT SERVER QUEST LEDGER (DO NOT alter any number, reward, or location):")
+            for e in scoped:
+                parts.append(
+                    f"- {e['npc_short']}: {e['current_count']}/{e['required_count']} {e['objective_label']} "
+                    f"({'READY' if e['ready'] else 'IN PROGRESS'}; {e['reward_txt']} {e['location_txt']})"
+                )
+        hinted_item = self.quest_guides.find_target_from_message(message)
+        if hinted_item:
+            parts.append(self.quest_guides.prompt_block(hinted_item[0], hinted_item[1], hired_workers=self._hired_workers_for(player)))
+        elif scoped:
+            q0 = scoped[0]
+            parts.append(
+                self.quest_guides.prompt_block(
+                    q0["quest_type"], q0["target"], hired_workers=self._hired_workers_for(player), self_only=bool(q0["self_only"])
+                )
+            )
+        return "\n".join(parts)
+
+    async def _handle_quest_info_tool(
+        self, player: str, npc_id: str, message: str, *, mode: str, is_vi: bool
+    ) -> tuple[str, list[str]]:
+        lang = "vi" if is_vi else "en"
+        entries = await self._resolve_quest_ledger_entries(player, lang)
+        own = next((e for e in entries if e["npc_id"] == npc_id), None)
+        hired = self._hired_workers_for(player)
+
+        if npc_id == "aldric":
+            if mode == "guide":
+                pair = self.quest_guides.find_target_from_message(message)
+                if not pair and entries:
+                    pair = (entries[0]["quest_type"], entries[0]["target"])
+                if not pair:
+                    return (
+                        ("Ta chưa thấy món nào để tra trong sổ. Hãy nói rõ tên vật phẩm hoặc hỏi người giao việc."
+                         if is_vi else "Name the item you seek, or ask the merchant who gave the errand."),
+                        [],
+                    )
+                tip = self.quest_guides.next_tip(player, pair[0], pair[1], lang, hired_workers=hired)
+                holder = next((e for e in entries if e["quest_type"] == pair[0] and e["target"] == pair[1]), None)
+                if holder and holder["npc_id"] != "aldric":
+                    tail = f" Hỏi {holder['npc_short']} để nghe chỉ dẫn kỹ hơn." if is_vi else f" Ask {holder['npc_short']} for finer tips."
+                    return (tip + tail, [])
+                return (tip, [])
+            completed = await self.memory.count_completed_quests(player)
+            lines = format_ledger_lines(entries, completed, lang)
+            speech = (
+                "Đây là toàn bộ ghi chép nhiệm vụ hiện tại của ngươi."
+                if is_vi
+                else "Here stands your full chronicle of active tasks."
+            )
+            return (speech, lines)
+
+        # Quest-giver NPC (detailed guide or own task status)
+        if mode == "guide":
+            pair = self.quest_guides.find_target_from_message(message)
+            if not pair and own:
+                pair = (own["quest_type"], own["target"])
+            if pair and (own or any(t == pair[1] for _qt, t, _c, _r, _s in REGULAR_QUEST_POOLS.get(npc_id, []) + REDEMPTION_QUEST_POOLS.get(npc_id, []))):
+                self_only = bool(own["self_only"]) if own else False
+                tip = self.quest_guides.next_tip(player, pair[0], pair[1], lang, hired_workers=hired, self_only=self_only)
+                return (tip, [])
+        if own:
+            completed = await self.memory.count_completed_quests(player)
+            lines = format_ledger_lines([own], completed, lang)
+            if mode == "where":
+                return (f"{own['npc_short']}: {own['location_txt']}", lines)
+            return (
+                f"Việc của ta hiện đạt {own['current_count']}/{own['required_count']} {own['objective_label']}."
+                if is_vi
+                else f"My task stands at {own['current_count']}/{own['required_count']} {own['objective_label']}.",
+                lines,
+            )
+
+        # Unrelated NPC politely directs to Aldric or the quest-giver
+        if entries:
+            givers = ", ".join(e["npc_short"] for e in entries[:2])
+            return (
+                (f"Ta không giữ sổ nhiệm vụ của người khác đâu, {player} — hãy hỏi Aldric hoặc {givers}."
+                 if is_vi else f"I keep no ledger of others' errands, {player} — ask Aldric or {givers}."),
+                [],
+            )
+        return (
+            (f"Hiện ta không có nhiệm vụ nào của ngươi, {player} — hãy hỏi Aldric hoặc gõ !quests."
+             if is_vi else f"I hold no task for you, {player} — ask Aldric or type !quests."),
+            [],
+        )
+
+    async def _handle_abandon_quest_tool(
+        self, player: str, npc_id: str, *, hint: str | None, is_vi: bool
+    ) -> str:
+        quests = await self.memory.get_active_quests(player)
+        if not quests:
+            return (
+                "Ngươi hiện chưa có nhiệm vụ nào để bỏ."
+                if is_vi
+                else "You hold no active task to drop."
+            )
+        if npc_id == "aldric":
+            if hint:
+                match = next((q for q in quests if str(q["npc_id"]).lower() == hint.lower()), None)
+                if match:
+                    return self._arm_quest_abandon(player, match, scope_npc_id="aldric", is_vi=is_vi)
+            if len(quests) == 1:
+                return self._arm_quest_abandon(player, quests[0], scope_npc_id="aldric", is_vi=is_vi)
+            names = ", ".join(self._short_npc_name(str(q["npc_id"]), str(q["npc_name"])) for q in quests)
+            return (
+                f"Ngươi muốn bỏ nhiệm vụ của ai? Hiện có: {names}."
+                if is_vi
+                else f"Which task should I cross out? Active: {names}."
+            )
+        own = next((q for q in quests if str(q["npc_id"]).lower() == npc_id), None)
+        if own:
+            return self._arm_quest_abandon(player, own, scope_npc_id=npc_id, is_vi=is_vi)
+        givers = ", ".join(self._short_npc_name(str(q["npc_id"]), str(q["npc_name"])) for q in quests[:2])
+        return (
+            f"Ta không hủy được việc do người khác giao, {player} — hãy hỏi Aldric hoặc {givers}."
+            if is_vi
+            else f"I cannot cancel another merchant's errand, {player} — ask Aldric or {givers}."
+        )
+
+    def _is_player_near_hostile_roaming(self, player: str, max_dist: float = 28.0) -> bool:
+        p_pos = self.player_positions.get(player)
+        if not p_pos:
+            return False
+        for act in self.active_roaming.values():
+            if act.stance == "hostile" and act.dimension == p_pos[3]:
+                if self._dist((p_pos[0], p_pos[1], p_pos[2]), (act.x, act.y, act.z)) <= max_dist:
+                    return True
+        return False
+
+    async def _tick_quest_ravens(self, now: float, *, force_item_check: bool = False) -> None:
+        """Send Aldric's private crow letters once per (quest_id, kind), deferred during combat/AFK."""
+        should_check_items = force_item_check or (now - self._raven_last_check_at) >= 60.0
+        if should_check_items:
+            self._raven_last_check_at = now
+        if not should_check_items and not self._raven_bandit_ready_queue:
+            return
+        lang = self.settings.message_lang if self.settings.message_lang in {"en", "vi"} else "en"
+
+        # Drain queued bandit-quest-ready notices first (if safe!)
+        kept_queue: list[tuple[str, int, str]] = []
+        for q_player, q_id, q_npc_name in self._raven_bandit_ready_queue:
+            if q_player not in self.online_players:
+                continue
+            p_low = q_player.lower()
+            if not await self.memory.get_kv(f"quest_ravens:{p_low}", True):
+                continue
+            snap_act = self._snapshot_activity.get(p_low)
+            if snap_act and (snap_act.get("state") in {"AFK", "MANUAL_AFK", "AUTO_FARM"} or snap_act.get("in_combat")):
+                kept_queue.append((q_player, q_id, q_npc_name))
+                continue
+            if self._is_player_near_hostile_roaming(q_player):
+                kept_queue.append((q_player, q_id, q_npc_name))
+                continue
+            dedup_key = f"raven_sent:{q_id}:ready"
+            if not await self.memory.get_kv(dedup_key, False):
+                await self.rcon.system_notice(q_player, self._msg("raven_ready", npc=q_npc_name), "aqua")
+                await self.memory.set_kv(dedup_key, True)
+                self._raven_last_sent_at[p_low] = now
+        self._raven_bandit_ready_queue = kept_queue
+
+        if not should_check_items:
+            return
+
+        for player in list(self.online_players):
+            p_low = player.lower()
+            if not await self.memory.get_kv(f"quest_ravens:{p_low}", True):
+                continue
+            snap_act = self._snapshot_activity.get(p_low)
+            if snap_act and (snap_act.get("state") in {"AFK", "MANUAL_AFK", "AUTO_FARM"} or snap_act.get("in_combat")):
+                continue
+            if self._is_player_near_hostile_roaming(player):
+                continue
+
+            entries = await self._resolve_quest_ledger_entries(player, lang)
+            if not entries:
+                continue
+            last_sent = self._raven_last_sent_at.get(p_low, 0.0)
+            for e in entries:
+                qid = e["id"]
+                npc_short = e["npc_short"]
+                q_rows = await self.memory.get_active_quests(player, npc_id=e["npc_id"])
+                exp_at = float(q_rows[0].get("expires_at", 0.0) or 0.0) if q_rows else 0.0
+                if exp_at > 0.0 and exp_at <= now:
+                    continue
+                # 1. 'ready' bypasses the 10-minute spacing rule
+                if e["ready"]:
+                    k_ready = f"raven_sent:{qid}:ready"
+                    if not await self.memory.get_kv(k_ready, False):
+                        await self.rcon.system_notice(player, self._msg("raven_ready", npc=npc_short), "aqua")
+                        await self.memory.set_kv(k_ready, True)
+                        self._raven_last_sent_at[p_low] = now
+                        last_sent = now
+                        continue
+                # 2. 'npc_near' (<= 64 blocks) & 'expiring_1h' obey 10-minute spacing
+                if (now - last_sent) < 600.0:
+                    continue
+                if e["distance"] is not None and int(e["distance"]) <= 64 and e["npc_id"] in self.active_roles:
+                    k_near = f"raven_sent:{qid}:npc_near"
+                    if not await self.memory.get_kv(k_near, False):
+                        await self.rcon.system_notice(
+                            player,
+                            self._msg("raven_npc_near", npc=npc_short, dist=int(e["distance"]), dir=e["direction"]),
+                            "aqua",
+                        )
+                        await self.memory.set_kv(k_near, True)
+                        self._raven_last_sent_at[p_low] = now
+                        last_sent = now
+                        continue
+                if exp_at > now and (exp_at - now) <= 3600.0:
+                    k_exp = f"raven_sent:{qid}:expiring_1h"
+                    if not await self.memory.get_kv(k_exp, False):
+                        await self.rcon.system_notice(player, self._msg("raven_expiring", npc=npc_short), "gold")
+                        await self.memory.set_kv(k_exp, True)
+                        self._raven_last_sent_at[p_low] = now
+                        last_sent = now
+                        continue
 
     async def _maybe_run_db_maintenance(self, now: float, backup_dir: Path | None = None) -> None:
         if (now - self._last_db_backup_at) >= 21600.0:

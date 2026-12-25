@@ -81,7 +81,7 @@ Mở khóa hàng **Mythic** khi đạt **`Rep >= 40`** (tỷ lệ xuất hiện 
 | `barnaby` | Barnaby the Peddler | Overworld | Yên ngựa, Name Tag, Slime, VIP Heart of the Sea & Sniffer Egg | **Totem of Undying** (52E) |
 | `orin` | Orin Ironforge | Overworld | Trả thưởng Bounty, mở Ascension Trial, Anvil, Trims | **Netherite Upgrade Template** (56E) |
 | `lyra` | Lyra Starweaver | Overworld | Bình XP, nguyên liệu pha thuốc | **Ominous Trial Key** (38E) |
-| `aldric` | Aldric the Chronicler | Overworld | Kể sử thi server, Bản đồ, Shulker Shell | **Silence Armor Trim** (48E) |
+| `aldric` | Aldric the Chronicler | Overworld | Kể sử thi server, Bản đồ, Shulker Shell, **Sổ nhiệm vụ & Thư quạ (`!quests`)** | **Silence Armor Trim** (48E) |
 | `cedric` | Master Cedric | Overworld | Vật liệu xây dựng + **Giao Quest vật liệu** | **Nether Star** (64E) |
 | `eldrin` | Eldrin the Enchanter | Overworld | Sách phù phép + **Giải Curse (8E)** | **Mending Tome** (48E) |
 | `thorne` | Captain Thorne | Overworld | **Cho thuê 4 Đồng minh** (`Sera`, `Finn`, `Elara`, `Garrick`) | **Heavy Core** (64E) |
@@ -89,6 +89,11 @@ Mở khóa hàng **Mythic** khi đạt **`Rep >= 40`** (tỷ lệ xuất hiện 
 | `valen` | Archon Valen | Overworld | Sứ giả tự ghé thăm mời mở **Ascension Trial** | *(Tiếp tế chiến đấu Trial)* |
 | `vesper` | Vesper the Ember Broker | Nether | Chợ đen giao dịch bằng **Gold Ingot**, VIP Wither Skull | **2x Ancient Debris** (48 Gold) |
 | `xylar` | Xylar the Riftwright | The End | Pháo hoa Elytra, Dragon Breath, Shulker Shell | **Void-Forged Elytra** (64E) |
+
+> **HT.6 — Sổ nhiệm vụ của Aldric (`!quests`, thư quạ & bỏ nhiệm vụ an toàn):**
+> - **Xem sổ riêng tư (`!quests` hoặc hỏi Aldric):** gộp nhiệm vụ thương nhân, God (`god_aetherion`) và nhiệm vụ có hạn (`expires_at`); sắp nhiệm vụ đủ điều kiện lên đầu, đếm trực tiếp túi đồ tại thời điểm hỏi, ghi `"đang đi xa"` nếu NPC không có mặt. Hoạt động cả khi LLM offline, Aldric vắng mặt hoặc danh vọng `<= -20`.
+> - **Thư quạ riêng tư (`_tick_quest_ravens`):** báo `ready` (kiểm đồ mỗi 60s cho người online), `npc_near` (`<= 64` khối) và `expiring_1h`; khử trùng lặp bền vững qua `kv_state` (`raven_sent:<id>:<kind>`), giãn cách 10 phút trừ `ready`, tạm hoãn khi đang AFK hoặc giao tranh; bật/tắt bằng `!quests on` / `!quests off` (lưu qua restart).
+> - **Bỏ nhiệm vụ & Hướng dẫn có căn cứ (`personas/quest_guides.yaml`):** `complete_quest(id, player)` và `abandon_quest(player, id)` chạy nguyên tử dưới `_quest_lock` (có hoàn đồ nếu task đã đóng). Bỏ nhiệm vụ không trừ danh vọng nhưng khóa nhận lại từ cùng NPC `30 phút`, **luôn** yêu cầu xác nhận 30 giây đúng người chơi/phạm vi NPC (qua `!quests drop <npc>`, Aldric, hoặc NPC giao việc). Công cụ dùng chung `quest_info` / `abandon_quest` và `detect_quest_chat_intent` dùng cùng một bộ EN/VI cho cả LLM và offline; hướng dẫn chỉ lấy từ `quest_guides.yaml`, không lộ tọa độ PvP ẩn, và chỉ gợi ý thợ đang thuê (tắt khi `self_only`).
 
 > **D11 — Thương nhân không thành máy farm:** khi tự vệ, thương nhân gây sát thương bằng nguồn *không gắn thực thể* (`generic()`), nên mob do thương nhân giết **không cho kinh nghiệm** và không rơi đồ chỉ-dành-cho-người-chơi (Blaze Rod...). Đồ rơi thường (thịt thối...) vẫn như vanilla; người chơi ra đòn cuối vẫn nhận đầy đủ.
 

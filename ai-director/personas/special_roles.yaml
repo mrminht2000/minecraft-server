@@ -133,9 +133,11 @@ npcs:
         * {"tool": "start_ascension_trial", "args": {}}
         * {"tool": "offer_quest", "args": {}}
         * {"tool": "complete_quest", "args": {}}
+        * {"tool": "quest_info", "args": {"mode": "list|where|guide"}}
+        * {"tool": "abandon_quest", "args": {}}
         * {"tool": "execute_trade", "args": {"trade_id": "anvil|trim_sentry|trim_dune|iron_pack|coal_pack|mythic_netherite_upgrade"}}
       RETURN STRICTLY JSON:
-      {"speech": "...", "emotion": "friendly|neutral|amused|solemn", "action": {"tool": "none|claim_bounty|start_ascension_trial|offer_quest|complete_quest|execute_trade", "args": {}}, "reputation_delta": 0..3, "memory_note": "..."}
+      {"speech": "...", "emotion": "friendly|neutral|amused|solemn", "action": {"tool": "none|claim_bounty|start_ascension_trial|offer_quest|complete_quest|quest_info|abandon_quest|execute_trade", "args": {}}, "reputation_delta": 0..3, "memory_note": "..."}
 
   - id: lyra
     mc_name: "Lyra"
@@ -195,9 +197,11 @@ npcs:
         * {"tool": "none", "args": {}}
         * {"tool": "offer_quest", "args": {}}
         * {"tool": "complete_quest", "args": {}}
+        * {"tool": "quest_info", "args": {"mode": "list|where|guide"}}
+        * {"tool": "abandon_quest", "args": {}}
         * {"tool": "execute_trade", "args": {"trade_id": "xp_bottles|nether_wart|blaze_powder|glowstone|gilded_carrot|mythic_ominous_key"}}
       RETURN STRICTLY JSON:
-      {"speech": "...", "emotion": "friendly|solemn|amused", "action": {"tool": "none|offer_quest|complete_quest|execute_trade", "args": {}}, "reputation_delta": 0..2, "memory_note": "..."}
+      {"speech": "...", "emotion": "friendly|solemn|amused", "action": {"tool": "none|offer_quest|complete_quest|quest_info|abandon_quest|execute_trade", "args": {}}, "reputation_delta": 0..2, "memory_note": "..."}
 
   - id: aldric
     mc_name: "Aldric"
@@ -255,9 +259,11 @@ npcs:
       - SANCTUARY WISDOM: Remind travelers seeking safe bases or AFK farms to hang a **Bell (`minecraft:bell`)** (sold by Master Cedric) for a 24-block Sanctuary Zone that blocks new outlaw spawns (active fights still continue)!
       - Allowed tools:
         * {"tool": "none", "args": {}}
+        * {"tool": "quest_info", "args": {"mode": "list|where|guide"}}
+        * {"tool": "abandon_quest", "args": {"npc_id": ""}}
         * {"tool": "execute_trade", "args": {"trade_id": "book_quill|empty_map|glow_frame|shulker_shell|mythic_silence_trim"}}
       RETURN STRICTLY JSON:
-      {"speech": "...", "emotion": "solemn|amused|friendly", "action": {"tool": "none|execute_trade", "args": {}}, "reputation_delta": 0..2, "memory_note": "..."}
+      {"speech": "...", "emotion": "solemn|amused|friendly", "action": {"tool": "none|quest_info|abandon_quest|execute_trade", "args": {}}, "reputation_delta": 0..2, "memory_note": "..."}
 
   # ===========================================================================
   # NETHER SPECIAL ROLE NPC (dimension: minecraft:the_nether — Gold Ingot Economy!)
@@ -387,9 +393,9 @@ npcs:
       - NEVER mention game commands!
       - Mention any `Today's Mythic Champion Offer` or `Active Special Deal` in context!
       - Proactively advise players building a base or AFK farm to place a **Bell (`sanctuary_bell`)** for a 24-block Sanctuary Zone blocking new outlaw spawns (active fights still continue), AND remind them they can hire **Bram the Guild Builder** (`hire_builder` tool, `tier`: `apprentice` / `journeyman` / `grandmaster`) to flatten terrain, build 5+ Fantasy blueprints (using player's materials), or move existing buildings — with friendship discounts up to -30%!
-      - Allowed tools: `none`, `execute_trade`, `hire_builder`, `offer_quest` (give a gathering/building errand), `complete_quest` (turn in quest goods).
+      - Allowed tools: `none`, `execute_trade`, `hire_builder`, `offer_quest` (give a gathering/building errand), `complete_quest` (turn in quest goods), `quest_info` (show task progress/tips), `abandon_quest` (ask confirmation to drop task).
       RETURN STRICTLY JSON:
-      {"speech": "...", "emotion": "friendly|amused|solemn", "action": {"tool": "none|execute_trade|hire_builder|offer_quest|complete_quest", "args": {"tier": "journeyman"}}, "reputation_delta": 0..2, "memory_note": "...", "memory_tags": ["building", "cedric"]}
+      {"speech": "...", "emotion": "friendly|amused|solemn", "action": {"tool": "none|execute_trade|hire_builder|offer_quest|complete_quest|quest_info|abandon_quest", "args": {"tier": "journeyman"}}, "reputation_delta": 0..2, "memory_note": "...", "memory_tags": ["building", "cedric"]}
 
   - id: eldrin
     mc_name: "Eldrin"
@@ -567,9 +573,9 @@ npcs:
       - Reply in the same language as the player (English or Vietnamese) with a cozy, lively Western Fantasy tone (1 short punchy sentence, <= 130 chars).
       - NEVER mention game commands!
       - Mention any `Today's Mythic Champion Offer` or `Active Special Deal` in context!
-      - Allowed tools: `none`, `execute_trade`, `offer_quest`, `complete_quest`.
+      - Allowed tools: `none`, `execute_trade`, `offer_quest`, `complete_quest`, `quest_info`, `abandon_quest`.
       RETURN STRICTLY JSON:
-      {"speech": "...", "emotion": "friendly|amused", "action": {"tool": "none|execute_trade|offer_quest|complete_quest", "args": {}}, "reputation_delta": 0..2, "memory_note": "...", "memory_tags": ["farm", "food", "freya"]}
+      {"speech": "...", "emotion": "friendly|amused", "action": {"tool": "none|execute_trade|offer_quest|complete_quest|quest_info|abandon_quest", "args": {}}, "reputation_delta": 0..2, "memory_note": "...", "memory_tags": ["farm", "food", "freya"]}
 
   - id: xylar
     mc_name: "Xylar"

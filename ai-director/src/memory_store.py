@@ -237,7 +237,8 @@ class MemoryStore:
                 reward_emeralds INTEGER NOT NULL DEFAULT 6,
                 summary TEXT NOT NULL,
                 status TEXT NOT NULL DEFAULT 'active',
-                created_at REAL NOT NULL
+                created_at REAL NOT NULL,
+                expires_at REAL NOT NULL DEFAULT 0.0
             );
             CREATE INDEX IF NOT EXISTS idx_quests_player_status
                 ON active_quests(player, status);
@@ -258,6 +259,7 @@ class MemoryStore:
             "ALTER TABLE memories ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0",
             "ALTER TABLE memories ADD COLUMN search_text TEXT NOT NULL DEFAULT ''",
             "ALTER TABLE npc_relationships ADD COLUMN trust_score INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE active_quests ADD COLUMN expires_at REAL NOT NULL DEFAULT 0.0",
             "ALTER TABLE npc_relationships ADD COLUMN known_facts_json TEXT NOT NULL DEFAULT '[]'",
             "ALTER TABLE npc_relationships ADD COLUMN grudge_score INTEGER NOT NULL DEFAULT 0",
             "ALTER TABLE npc_relationships ADD COLUMN grudge_reasons_json TEXT NOT NULL DEFAULT '[]'",
@@ -1484,6 +1486,7 @@ class MemoryStore:
         required_count: int,
         reward_emeralds: int,
         summary: str,
+        expires_at: float = 0.0,
     ) -> int | None:
         assert self._db is not None
         active = await self.get_active_quests(player)
@@ -1493,8 +1496,8 @@ class MemoryStore:
             return None
         cur = await self._db.execute(
             """
-            INSERT INTO active_quests(player, npc_id, npc_name, quest_type, target, required_count, progress, reward_emeralds, summary, status, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, 'active', ?)
+            INSERT INTO active_quests(player, npc_id, npc_name, quest_type, target, required_count, progress, reward_emeralds, summary, status, created_at, expires_at)
+            VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, 'active', ?, ?)
             """,
             (
                 player.lower(),
@@ -1506,6 +1509,7 @@ class MemoryStore:
                 max(0, int(reward_emeralds)),
                 summary[:220],
                 time.time(),
+                float(expires_at or 0.0),
             ),
         )
         await self._db.commit()
@@ -1523,10 +1527,40 @@ class MemoryStore:
             rows = await cur.fetchall()
         return [dict(r) for r in rows]
 
-    async def complete_quest(self, quest_id: int) -> None:
+    @_atomic_write
+    async def complete_quest(self, quest_id: int, player: str | None = None) -> bool:
         assert self._db is not None
-        await self._db.execute("UPDATE active_quests SET status = 'completed' WHERE id = ?", (int(quest_id),))
+        if player is not None:
+            cur = await self._db.execute(
+                "UPDATE active_quests SET status = 'completed' WHERE id = ? AND player = ? AND status = 'active'",
+                (int(quest_id), player.lower()),
+            )
+        else:
+            cur = await self._db.execute(
+                "UPDATE active_quests SET status = 'completed' WHERE id = ? AND status = 'active'",
+                (int(quest_id),),
+            )
         await self._db.commit()
+        return (cur.rowcount or 0) == 1
+
+    @_atomic_write
+    async def abandon_quest(self, player: str, quest_id: int) -> bool:
+        assert self._db is not None
+        cur = await self._db.execute(
+            "UPDATE active_quests SET status = 'abandoned' WHERE id = ? AND player = ? AND status = 'active'",
+            (int(quest_id), player.lower()),
+        )
+        await self._db.commit()
+        return (cur.rowcount or 0) == 1
+
+    async def count_completed_quests(self, player: str) -> int:
+        assert self._db is not None
+        async with self._db.execute(
+            "SELECT COUNT(*) AS cnt FROM active_quests WHERE player = ? AND status = 'completed'",
+            (player.lower(),),
+        ) as cur:
+            row = await cur.fetchone()
+        return int(row["cnt"]) if row else 0
 
     async def advance_bandit_quests(self, player: str, bandit_id: str) -> list[dict[str, Any]]:
         assert self._db is not None
