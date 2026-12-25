@@ -173,3 +173,15 @@ sequenceDiagram
 - **Phương tiện tạm (`mc1_mount`)**: ngoài giao tranh hỗ trợ bơi (`<16m`), thuyền (`>=16m` mặt nước thoáng), ngựa (`>=48m` đất bằng khi mở khóa), Elytra (`>=96m` cho Kestrel khi mở khóa); tự hủy khi xuống/kẹt/vào giao tranh/khởi động lại/tắt server.
 - **Thoát kẹt 5 bậc (`<= 200` tick / `10s`)**: (1) tính lại đường tránh ô kẹt → (2) nhảy/lách/mở cửa → (3) đặt khối tạm tự gỡ → (4) blink tới điểm kế tiếp trên đường đã tính → (5) blink về điểm neo và ghi log `[MC1-HUMAN-AI] NAV_RESCUE`. Bậc 4–5 tôn trọng cooldown `HpBlinkPolicy` và chặn blink vào vùng Bell người khác khi `MC1_BUILD_OWNERSHIP=true`.
 - Đã nối vào thương nhân (`tickMerchantWalk`) và NPC lang thang thân thiện ngoài giao tranh (`HumanAiController`). Đồng đội và Bram sẽ chuyển sang ở `H5` / `H6`.
+
+---
+
+## 8. Nền Hợp Đồng Thợ Làm Thuê, `ItemEscrow` & Hợp Nhất `SaveGuard` (Phase H0.3 / H0.4)
+- **`WorkerContractManager` (`mc1-worker-contracts.nbt`) + `ItemEscrow`**: lưu hợp đồng và `ItemStack` đủ component (`ItemStack.CODEC` + `NbtOps`) bằng ghi nguyên tử temp-file + `ATOMIC_MOVE`. Trừ lương **từng 1 Emerald** ngay trong cùng 1 tick (hết Emerald lẻ lấy 1 Block → `+9` tín dụng, `-1` → còn `8`), đánh dấu chunk rương qua `SaveGuard.markBlock`.
+- **Hợp nhất `SaveGuard` tại `HumanAiManager.onAfterWorldSave`**: `flushSavedLevels` → `builderManager.persistAfterSave` → `workerManager.persistAfterSave` → chỉ `releaseLevels` khi **cả hai** ghi xong và không có level nào bị bỏ qua.
+- **Luật chung `H0.4` & Mixin (`mc1-human-ai.mixins.json`)**:
+  - `setPermanentlyInvulnerable(true)` + `abilities.invulnerable = true` + `MobSetTargetMixin` chặn mọi mob (gồm Creeper) khóa mục tiêu thợ.
+  - `PlayerListBroadcastMixin` ẩn thông báo vào/ra chat của thợ đã đăng ký.
+  - Reset `Stats.TIME_SINCE_REST` mỗi `200` tick (`T3`) và hạ `requestedViewDistance = 2` qua `updateOptions(ClientInformation)` (`T4`).
+  - Chặn rương loot table (`RandomizableContainerBlockEntity`), khối `isProtectedBlock`, vùng ngoài Overworld (trừ `kestrel`), vùng Bell người khác khi `MC1_BUILD_OWNERSHIP=true`, và tạm dừng hợp đồng (giữ nguyên số dư) khi chủ mang tag `mc1_traitor`.
+  - Lệnh RCON quản trị: `/humanai worker config|syncprices|register|unregister|create|stop|pause|resume|setzone|setpaychest|placekit|paytick|status|queue|escrow`.

@@ -1,0 +1,293 @@
+package dev.nguyenngocminh.mc1.humanai;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * Pure Java policy rules for H0.3 / H0.4 worker contracts, pay-chest wage deduction,
+ * rotate/multiple scheduling, MSPT load brake, and escrow conservation (zero MC dependencies).
+ */
+public final class H0WorkerPolicy {
+
+    public static final long UNPAID_EXPIRE_MS = 7L * 24L * 3600L * 1000L;
+    public static final int MAX_PAY_CHEST_KITS_PER_DAY = 3;
+    public static final long IDLE_LOGOUT_TICKS = 120L * 20L;    // 2 minutes
+    public static final long WAKE_SCAN_TICKS = 60L * 20L;       // 60 seconds
+    public static final long WAKE_MIN_GAP_MS = 5L * 60_000L;    // 5 minutes
+    public static final double QUIET_DISTANCE_BLOCKS = 64.0;
+    public static final double MSPT_BRAKE_HIGH = 45.0;
+    public static final long MSPT_BRAKE_HOLD_MS = 30_000L;
+    public static final double MSPT_BRAKE_RESUME = 40.0;
+
+    public static final class ChestInv {
+        public int looseEmeralds;
+        public int emeraldBlocks;
+
+        public ChestInv(int looseEmeralds, int emeraldBlocks) {
+            this.looseEmeralds = Math.max(0, looseEmeralds);
+            this.emeraldBlocks = Math.max(0, emeraldBlocks);
+        }
+
+        public int totalEmeralds() {
+            return looseEmeralds + emeraldBlocks * 9;
+        }
+    }
+
+    public static final class PayState {
+        public int creditBalance;
+        public int wagesPaid;
+        public int lowBalanceWarnedFlag;
+
+        public PayState(int creditBalance, int wagesPaid, int lowBalanceWarnedFlag) {
+            this.creditBalance = Math.max(0, creditBalance);
+            this.wagesPaid = Math.max(0, wagesPaid);
+            this.lowBalanceWarnedFlag = lowBalanceWarnedFlag;
+        }
+    }
+
+    public enum BrakeAction {
+        NONE,
+        PAUSE_EXTRA_THEN_FARTHEST,
+        STAY_PAUSED,
+        RESUME
+    }
+
+    public static final class RotateSlot {
+        public final String ownerLower;
+        public boolean hasFunds;
+        public boolean hasWork;
+
+        public RotateSlot(String ownerLower, boolean hasFunds, boolean hasWork) {
+            this.ownerLower = ownerLower.toLowerCase(Locale.ROOT);
+            this.hasFunds = hasFunds;
+            this.hasWork = hasWork;
+        }
+    }
+
+    public static final class RotateScheduler {
+        private final long turnDurationMs;
+        private int activeIdx = 0;
+        private long turnStartMs = -1L;
+
+        public RotateScheduler(long turnDurationMs) {
+            this.turnDurationMs = Math.max(60_000L, turnDurationMs);
+        }
+
+        public String pickActive(List<RotateSlot> slots, long nowMs) {
+            if (slots == null || slots.isEmpty()) {
+                return null;
+            }
+            if (activeIdx >= slots.size()) {
+                activeIdx = 0;
+            }
+            RotateSlot cur = slots.get(activeIdx);
+            boolean curEligible = cur.hasFunds && cur.hasWork;
+            if (!curEligible || turnStartMs < 0L || (nowMs - turnStartMs) >= turnDurationMs) {
+                int start = (!curEligible || turnStartMs < 0L) ? activeIdx : (activeIdx + 1) % slots.size();
+                if (turnStartMs >= 0L && curEligible) {
+                    start = (activeIdx + 1) % slots.size();
+                } else if (turnStartMs >= 0L && !curEligible) {
+                    start = (activeIdx + 1) % slots.size();
+                }
+                for (int offset = 0; offset < slots.size(); offset++) {
+                    int idx = (start + offset) % slots.size();
+                    RotateSlot cand = slots.get(idx);
+                    if (cand.hasFunds && cand.hasWork) {
+                        activeIdx = idx;
+                        turnStartMs = nowMs;
+                        return cand.ownerLower;
+                    }
+                }
+                return null;
+            }
+            return cur.ownerLower;
+        }
+
+        public int queuePosition(List<RotateSlot> slots, String ownerLower) {
+            if (slots == null || slots.isEmpty() || ownerLower == null) {
+                return -1;
+            }
+            String key = ownerLower.toLowerCase(Locale.ROOT);
+            int pos = 0;
+            for (int offset = 0; offset < slots.size(); offset++) {
+                int idx = (activeIdx + offset) % slots.size();
+                RotateSlot s = slots.get(idx);
+                if (!s.hasFunds || !s.hasWork) continue;
+                if (s.ownerLower.equals(key)) {
+                    return pos;
+                }
+                pos++;
+            }
+            return -1;
+        }
+
+        public int etaMinutes(List<RotateSlot> slots, String ownerLower, long nowMs) {
+            int pos = queuePosition(slots, ownerLower);
+            if (pos <= 0) {
+                return 0;
+            }
+            long elapsed = (turnStartMs < 0L) ? 0L : Math.max(0L, nowMs - turnStartMs);
+            long remCurMs = Math.max(0L, turnDurationMs - elapsed);
+            long totalMs = remCurMs + (long) (pos - 1) * turnDurationMs;
+            return (int) Math.max(1L, (totalMs + 59_999L) / 60_000L);
+        }
+    }
+
+    /** Pure string-keyed item+component escrow counter for conservation tests. */
+    public static final class EscrowCounter {
+        private final Map<String, Integer> counts = new HashMap<>();
+
+        public void add(String itemWithComponentKey, int count) {
+            if (itemWithComponentKey == null || count <= 0) return;
+            counts.merge(itemWithComponentKey, count, Integer::sum);
+        }
+
+        public boolean take(String itemWithComponentKey, int count) {
+            if (itemWithComponentKey == null || count <= 0) return false;
+            int cur = counts.getOrDefault(itemWithComponentKey, 0);
+            if (cur < count) return false;
+            if (cur == count) {
+                counts.remove(itemWithComponentKey);
+            } else {
+                counts.put(itemWithComponentKey, cur - count);
+            }
+            return true;
+        }
+
+        public int countOf(String itemWithComponentKey) {
+            return counts.getOrDefault(itemWithComponentKey, 0);
+        }
+
+        public int totalCount() {
+            int sum = 0;
+            for (int v : counts.values()) {
+                sum += v;
+            }
+            return sum;
+        }
+    }
+
+    private H0WorkerPolicy() {
+    }
+
+    /**
+     * Exact single-Emerald wage deduction conserving total Emeralds:
+     * 1) If creditBalance > 0, spend 1 credit.
+     * 2) Else if loose Emerald in chest, take 1 loose Emerald.
+     * 3) Else if Emerald Block in chest, take 1 block (+9 credits) and spend 1 (-> +8 net).
+     */
+    public static boolean deductOneEmerald(ChestInv chest, PayState pay) {
+        if (pay == null || chest == null) {
+            return false;
+        }
+        if (pay.creditBalance > 0) {
+            pay.creditBalance -= 1;
+            pay.wagesPaid += 1;
+            return true;
+        }
+        if (chest.looseEmeralds > 0) {
+            chest.looseEmeralds -= 1;
+            pay.wagesPaid += 1;
+            return true;
+        }
+        if (chest.emeraldBlocks > 0) {
+            chest.emeraldBlocks -= 1;
+            pay.creditBalance += 8; // +9 minus 1 spent now
+            pay.wagesPaid += 1;
+            return true;
+        }
+        return false;
+    }
+
+    public static boolean shouldWarnLowBalance(int totalRemainingEmeralds, double unitsPerMinute, boolean alreadyWarned) {
+        if (alreadyWarned || unitsPerMinute <= 0.0) {
+            return false;
+        }
+        double estMinutes = totalRemainingEmeralds / unitsPerMinute;
+        return estMinutes <= 10.0;
+    }
+
+    public static boolean isUnpaidExpired(long unpaidSinceMs, long nowMs) {
+        return unpaidSinceMs > 0L && (nowMs - unpaidSinceMs) >= UNPAID_EXPIRE_MS;
+    }
+
+    public static boolean canIssuePayChestKit(int issuedToday) {
+        return issuedToday < MAX_PAY_CHEST_KITS_PER_DAY;
+    }
+
+    public static int clampRotateMinutes(int minutes) {
+        return Math.max(5, Math.min(240, minutes));
+    }
+
+    public static int clampExtraPercent(int percent) {
+        return Math.max(0, Math.min(500, percent));
+    }
+
+    public static int clampMaxPerType(int maxPerType, int declaredCount) {
+        int hard = Math.max(1, declaredCount);
+        return Math.max(1, Math.min(hard, maxPerType));
+    }
+
+    public static double priceMultiplier(int activeSameTypeCount, int extraPricePercent) {
+        int cnt = Math.max(0, activeSameTypeCount);
+        int pct = clampExtraPercent(extraPricePercent);
+        return 1.0 + (pct / 100.0) * cnt;
+    }
+
+    /** H0.6: divide units per Emerald by multiplier and floor (e.g., 128 at 1.5x -> 85, NOT 64). */
+    public static int effectiveUnitsPerEmerald(int baseUnits, double multiplier) {
+        int b = Math.max(1, baseUnits);
+        double m = Math.max(1.0, multiplier);
+        return Math.max(1, (int) Math.floor(b / m));
+    }
+
+    /** H0.6: trip-based price (e.g. Kestrel) multiplies and rounds UP. */
+    public static int effectiveTripCost(int baseCost, double multiplier) {
+        int b = Math.max(1, baseCost);
+        double m = Math.max(1.0, multiplier);
+        return Math.max(1, (int) Math.ceil(b * m));
+    }
+
+    public static double recalcDownwardOnly(double currentMultiplier, double recomputedMultiplier) {
+        return Math.max(1.0, Math.min(currentMultiplier, recomputedMultiplier));
+    }
+
+    public static double multiplierAfterModeSwitch(String newMode, double currentMultiplier) {
+        if ("rotate".equalsIgnoreCase(newMode)) {
+            return 1.0;
+        }
+        return Math.max(1.0, currentMultiplier);
+    }
+
+    public static boolean canSpawnExtraWorker(
+            double avgMspt1m,
+            double extraMaxMspt,
+            int activeOfType,
+            int maxPerType,
+            int totalOnlineWorkers,
+            int maxOnlineWorkers
+    ) {
+        if (avgMspt1m > extraMaxMspt) {
+            return false;
+        }
+        if (activeOfType >= maxPerType) {
+            return false;
+        }
+        return totalOnlineWorkers < maxOnlineWorkers;
+    }
+
+    public static BrakeAction updateMsptBrake(double avgMspt, long durationMs, boolean currentlyPaused) {
+        if (!currentlyPaused) {
+            if (avgMspt > MSPT_BRAKE_HIGH && durationMs >= MSPT_BRAKE_HOLD_MS) {
+                return BrakeAction.PAUSE_EXTRA_THEN_FARTHEST;
+            }
+            return BrakeAction.NONE;
+        }
+        if (avgMspt < MSPT_BRAKE_RESUME) {
+            return BrakeAction.RESUME;
+        }
+        return BrakeAction.STAY_PAUSED;
+    }
+}

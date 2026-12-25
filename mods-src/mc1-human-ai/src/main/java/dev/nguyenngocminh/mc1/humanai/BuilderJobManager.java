@@ -973,9 +973,18 @@ public final class BuilderJobManager {
 
     public void onAfterWorldSave(MinecraftServer server, boolean flush, boolean force) {
         if (server == null) return;
-        long afterSaveStart = System.nanoTime();
         SaveGuard.SaveOutcome outcome = SaveGuard.flushSavedLevels(server, flush, force);
-        boolean hasSkippedActiveOrGuarded = outcome.hasSkippedGuardedLevel();
+        boolean ok = persistAfterSave(server, outcome, flush, force);
+        if (ok && !outcome.hasSkippedGuardedLevel()) {
+            SaveGuard.releaseLevels(server, outcome.savedLevels());
+        }
+    }
+
+    /** Persists builder state against a shared SaveGuard flush outcome (unified with WorkerContractManager). */
+    public boolean persistAfterSave(MinecraftServer server, SaveGuard.SaveOutcome outcome, boolean flush, boolean force) {
+        if (server == null) return true;
+        long afterSaveStart = System.nanoTime();
+        boolean hasSkippedActiveOrGuarded = outcome != null && outcome.hasSkippedGuardedLevel();
         boolean hasActiveMove = false;
         for (ActiveJob j : activeJobs.values()) {
             if (shouldGuardMode(j.mode)) {
@@ -983,7 +992,7 @@ public final class BuilderJobManager {
             }
             if (!hasSkippedActiveOrGuarded) {
                 ServerLevel lvl = resolveLevel(server, j.dimId);
-                if (lvl != null && !outcome.savedLevels().contains(lvl.dimension())) {
+                if (lvl != null && outcome != null && !outcome.savedLevels().contains(lvl.dimension())) {
                     hasSkippedActiveOrGuarded = true;
                 }
             }
@@ -1010,10 +1019,7 @@ public final class BuilderJobManager {
                 }
             }
         }
-        if (ledgerOk && !hasSkippedActiveOrGuarded) {
-            SaveGuard.releaseLevels(server, outcome.savedLevels());
-        }
-        if (dirty && !hasSkippedActiveOrGuarded && (outcome.flushedGuarded() || hasActiveMove)) {
+        if (dirty && !hasSkippedActiveOrGuarded && ((outcome != null && outcome.flushedGuarded()) || hasActiveMove)) {
             long totalAfterSaveMs = (System.nanoTime() - afterSaveStart) / 1_000_000L;
             HumanAiManager.LOGGER.info(
                     "[MC1-HUMAN-AI] BUILDER_AUTOSAVE_TIMING flush={} force={} ledgerMs={} totalAfterSaveMs={}",
@@ -1023,6 +1029,7 @@ public final class BuilderJobManager {
         if (BUILD_OWNERSHIP_ENABLED && bellClaimsDirty) {
             saveBellClaims(server);
         }
+        return ledgerOk && !hasSkippedActiveOrGuarded;
     }
 
     public void onServerStopping(MinecraftServer server) {

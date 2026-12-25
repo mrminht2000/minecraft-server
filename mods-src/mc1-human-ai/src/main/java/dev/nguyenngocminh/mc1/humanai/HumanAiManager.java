@@ -246,14 +246,20 @@ public final class HumanAiManager {
     private final List<PendingPlacement> pendingPlacements = new CopyOnWriteArrayList<>();
     private final NpcCampManager campManager = new NpcCampManager();
     private final BuilderJobManager builderManager = new BuilderJobManager();
+    private final WorkerContractManager workerManager = new WorkerContractManager();
     private final NpcNavigator navigator = new NpcNavigator();
 
     public NpcNavigator getNavigator() {
         return navigator;
     }
 
+    public WorkerContractManager getWorkerManager() {
+        return workerManager;
+    }
+
     public HumanAiManager() {
         builderManager.setManager(this);
+        workerManager.setManager(this);
     }
 
     public boolean isWaterGuardActive(String botName) {
@@ -426,7 +432,13 @@ public final class HumanAiManager {
     }
 
     public void onAfterWorldSave(MinecraftServer server, boolean flush, boolean force) {
-        builderManager.onAfterWorldSave(server, flush, force);
+        if (server == null) return;
+        SaveGuard.SaveOutcome outcome = SaveGuard.flushSavedLevels(server, flush, force);
+        boolean builderOk = builderManager.persistAfterSave(server, outcome, flush, force);
+        boolean workerOk = workerManager.persistAfterSave(server, outcome, flush, force);
+        if (builderOk && workerOk && !outcome.hasSkippedGuardedLevel()) {
+            SaveGuard.releaseLevels(server, outcome.savedLevels());
+        }
     }
 
     public void onServerStarted(MinecraftServer server) {
@@ -440,8 +452,9 @@ public final class HumanAiManager {
         campManager.teardownAll();
         revertAllTempBlocks();
         NpcNavigator.cleanupTempMounts(server, false);
+        workerManager.onServerStopping(server);
         builderManager.onServerStopping(server);
-        LOGGER.info("[MC1-HUMAN-AI] SERVER_STOPPING cleanup complete (camps, temp blocks, temp mounts, builder scaffolding & state).");
+        LOGGER.info("[MC1-HUMAN-AI] SERVER_STOPPING cleanup complete (camps, temp blocks, temp mounts, worker & builder state).");
     }
 
     private void revertAllTempBlocks() {
@@ -1958,6 +1971,7 @@ public final class HumanAiManager {
         // HP.4: Universal per-tick drowning guard runs BEFORE ALL per-type NPC ticks (incl. stationary merchants & Bram!)
         tickUniversalWaterGuard(server);
         builderManager.tick(server);
+        workerManager.tick(server, serverTick);
         tickBubbles(server);
         tickTempBlocks();
         campManager.tick();

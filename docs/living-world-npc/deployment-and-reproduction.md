@@ -105,7 +105,8 @@ Kỳ vọng:
 - `MC1 Human AI 4.3.0 initialized (...)`
 - `MC1 Living World AI Director started | ... | personas=36`
 - `Connected & authenticated to RCON mc:25575`
-- Khi có người online, mỗi **5 phút** `ai-director` ghi một dòng số liệu `METRICS {json}` gồm `reply_ms_p50`, `reply_ms_p95`, `llm_ms_p50`, `llm_ms_p95`, `fallback_rate`, `rcon_cmds_per_min`, `rcon_ms_p95`, `players`, `npcs`, `mspt` (dùng `deque(maxlen=500)` trong RAM, **không** lưu DB, **không** chứa nội dung chat hay tên người chơi). Khi không có người online, dòng này không được ghi.
+- Khi có người online, mỗi **5 phút** `ai-director` ghi một dòng số liệu `METRICS {json}` gồm `reply_ms_p50`, `reply_ms_p95`, `llm_ms_p50`, `llm_ms_p95`, `fallback_rate`, `rcon_cmds_per_min`, `rcon_ms_p95`, `players`, `npcs`, `mspt`, `bark_llm`, `bark_static`, `bark_llm_dropped` (dùng `deque(maxlen=500)` trong RAM, **không** lưu DB, **không** chứa nội dung chat hay tên người chơi). Khi không có người online, dòng này không được ghi.
+- Dữ liệu hợp đồng thợ làm thuê được lưu nguyên tử tại `<world>/mc1-worker-contracts.nbt` cùng cơ chế `SaveGuard` với `mc1-builder-jobs.nbt` (tự động đi kèm backup world).
 
 ### Bước 6: Sao lưu & Khôi phục `memory.db`, World và Backup ngoài máy chủ (`rclone`)
 

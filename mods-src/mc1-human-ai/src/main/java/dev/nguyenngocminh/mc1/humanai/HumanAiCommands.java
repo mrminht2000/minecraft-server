@@ -9,6 +9,7 @@ import net.minecraft.commands.arguments.FloatArgument;
 import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.Permissions;
@@ -853,7 +854,264 @@ public final class HumanAiCommands {
                                         })
                                 )
                         )
+                        .then(buildWorkerCommand(manager))
         );
+    }
+
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> buildWorkerCommand(HumanAiManager manager) {
+        WorkerContractManager wm = manager.getWorkerManager();
+        return Commands.literal("worker")
+                .then(Commands.literal("config")
+                        .then(Commands.argument("mode", StringArgument.word())
+                                .then(Commands.argument("rotateMin", IntegerArgument.integer(1, 500))
+                                        .then(Commands.argument("maxPerType", IntegerArgument.integer(1, 16))
+                                                .then(Commands.argument("maxOnline", IntegerArgument.integer(1, 32))
+                                                        .then(Commands.argument("extraPct", IntegerArgument.integer(0, 1000))
+                                                                .then(Commands.argument("extraMaxMspt", DoubleArgument.doubleArg(10.0, 50.0))
+                                                                        .executes(ctx -> {
+                                                                            wm.applyConfig(
+                                                                                    StringArgument.getString(ctx, "mode"),
+                                                                                    IntegerArgument.getInteger(ctx, "rotateMin"),
+                                                                                    IntegerArgument.getInteger(ctx, "maxPerType"),
+                                                                                    IntegerArgument.getInteger(ctx, "maxOnline"),
+                                                                                    IntegerArgument.getInteger(ctx, "extraPct"),
+                                                                                    DoubleArgument.getDouble(ctx, "extraMaxMspt")
+                                                                            );
+                                                                            ctx.getSource().sendSuccess(() -> Component.literal(wm.statusLine("all")), false);
+                                                                            return 1;
+                                                                        })
+                                                                )
+                                                        )
+                                                )
+                                        )
+                                )
+                        )
+                )
+                .then(Commands.literal("syncprices")
+                        .then(Commands.argument("json", StringArgument.greedyString())
+                                .executes(ctx -> {
+                                    wm.syncPricesJson(StringArgument.getString(ctx, "json"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal("PRICES_SYNCED"), false);
+                                    return 1;
+                                })
+                        )
+                )
+                .then(Commands.literal("register")
+                        .then(Commands.argument("mcName", StringArgument.word())
+                                .executes(ctx -> {
+                                    String n = StringArgument.getString(ctx, "mcName");
+                                    WorkerContractManager.registerWorkerIdentity(n);
+                                    ctx.getSource().sendSuccess(() -> Component.literal("REGISTERED " + n), false);
+                                    return 1;
+                                })
+                        )
+                )
+                .then(Commands.literal("unregister")
+                        .then(Commands.argument("mcName", StringArgument.word())
+                                .executes(ctx -> {
+                                    String n = StringArgument.getString(ctx, "mcName");
+                                    WorkerContractManager.unregisterWorkerIdentity(n);
+                                    ctx.getSource().sendSuccess(() -> Component.literal("UNREGISTERED " + n), false);
+                                    return 1;
+                                })
+                        )
+                )
+                .then(Commands.literal("create")
+                        .then(Commands.argument("workerType", StringArgument.word())
+                                .then(Commands.argument("workerId", StringArgument.word())
+                                        .then(Commands.argument("owner", StringArgument.word())
+                                                .executes(ctx -> {
+                                                    MinecraftServer srv = ctx.getSource().getServer();
+                                                    String owner = StringArgument.getString(ctx, "owner");
+                                                    ServerPlayer op = manager.findOnlinePlayer(srv, owner);
+                                                    boolean traitor = op != null && op.entityTags().contains("mc1_traitor");
+                                                    double avgMspt = srv.getAverageTickTimeNanos() / 1_000_000.0;
+                                                    String res = wm.createContract(
+                                                            StringArgument.getString(ctx, "workerType"),
+                                                            StringArgument.getString(ctx, "workerId"),
+                                                            owner,
+                                                            avgMspt,
+                                                            traitor,
+                                                            wm.countOnlineWorkers(srv)
+                                                    );
+                                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                    return res.startsWith("ERR") ? 0 : 1;
+                                                })
+                                        )
+                                )
+                        )
+                )
+                .then(Commands.literal("stop")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .executes(ctx -> {
+                                    String res = wm.stopContract(ctx.getSource().getServer(), StringArgument.getString(ctx, "id"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return res.startsWith("ERR") ? 0 : 1;
+                                })
+                        )
+                )
+                .then(Commands.literal("pause")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .executes(ctx -> {
+                                    String res = wm.pauseContract(StringArgument.getString(ctx, "id"), "manual");
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return res.startsWith("ERR") ? 0 : 1;
+                                })
+                                .then(Commands.argument("reason", StringArgument.word())
+                                        .executes(ctx -> {
+                                            String res = wm.pauseContract(StringArgument.getString(ctx, "id"), StringArgument.getString(ctx, "reason"));
+                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                            return res.startsWith("ERR") ? 0 : 1;
+                                        })
+                                )
+                        )
+                )
+                .then(Commands.literal("resume")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .executes(ctx -> {
+                                    String res = wm.resumeContract(StringArgument.getString(ctx, "id"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return res.startsWith("ERR") ? 0 : 1;
+                                })
+                        )
+                )
+                .then(Commands.literal("setzone")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("dim", StringArgument.string())
+                                        .then(Commands.argument("x1", IntegerArgument.integer())
+                                                .then(Commands.argument("y1", IntegerArgument.integer())
+                                                        .then(Commands.argument("z1", IntegerArgument.integer())
+                                                                .then(Commands.argument("x2", IntegerArgument.integer())
+                                                                        .then(Commands.argument("y2", IntegerArgument.integer())
+                                                                                .then(Commands.argument("z2", IntegerArgument.integer())
+                                                                                        .executes(ctx -> {
+                                                                                            String res = wm.setZone(
+                                                                                                    ctx.getSource().getServer(),
+                                                                                                    StringArgument.getString(ctx, "id"),
+                                                                                                    StringArgument.getString(ctx, "dim"),
+                                                                                                    new net.minecraft.core.BlockPos(
+                                                                                                            IntegerArgument.getInteger(ctx, "x1"),
+                                                                                                            IntegerArgument.getInteger(ctx, "y1"),
+                                                                                                            IntegerArgument.getInteger(ctx, "z1")
+                                                                                                    ),
+                                                                                                    new net.minecraft.core.BlockPos(
+                                                                                                            IntegerArgument.getInteger(ctx, "x2"),
+                                                                                                            IntegerArgument.getInteger(ctx, "y2"),
+                                                                                                            IntegerArgument.getInteger(ctx, "z2")
+                                                                                                    )
+                                                                                            );
+                                                                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                                                            return res.startsWith("ERR") ? 0 : 1;
+                                                                                        })
+                                                                                )
+                                                                        )
+                                                                )
+                                                        )
+                                                )
+                                        )
+                                )
+                        )
+                )
+                .then(Commands.literal("setpaychest")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("dim", StringArgument.string())
+                                        .then(Commands.argument("x", IntegerArgument.integer())
+                                                .then(Commands.argument("y", IntegerArgument.integer())
+                                                        .then(Commands.argument("z", IntegerArgument.integer())
+                                                                .executes(ctx -> {
+                                                                    String res = wm.setPayChest(
+                                                                            ctx.getSource().getServer(),
+                                                                            StringArgument.getString(ctx, "id"),
+                                                                            StringArgument.getString(ctx, "dim"),
+                                                                            new net.minecraft.core.BlockPos(
+                                                                                    IntegerArgument.getInteger(ctx, "x"),
+                                                                                    IntegerArgument.getInteger(ctx, "y"),
+                                                                                    IntegerArgument.getInteger(ctx, "z")
+                                                                            )
+                                                                    );
+                                                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                                    return res.startsWith("ERR") ? 0 : 1;
+                                                                })
+                                                        )
+                                                )
+                                        )
+                                )
+                        )
+                )
+                .then(Commands.literal("placekit")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("x", IntegerArgument.integer())
+                                        .then(Commands.argument("y", IntegerArgument.integer())
+                                                .then(Commands.argument("z", IntegerArgument.integer())
+                                                        .executes(ctx -> {
+                                                            String res = wm.placePayChestKit(
+                                                                    ctx.getSource().getServer(),
+                                                                    StringArgument.getString(ctx, "id"),
+                                                                    new net.minecraft.core.BlockPos(
+                                                                            IntegerArgument.getInteger(ctx, "x"),
+                                                                            IntegerArgument.getInteger(ctx, "y"),
+                                                                            IntegerArgument.getInteger(ctx, "z")
+                                                                    )
+                                                            );
+                                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                            return res.startsWith("ERR") ? 0 : 1;
+                                                        })
+                                                )
+                                        )
+                                )
+                        )
+                )
+                .then(Commands.literal("paytick")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("unitsPerMin", DoubleArgument.doubleArg(0.1, 1000.0))
+                                        .executes(ctx -> {
+                                            boolean ok = wm.deductOneEmeraldUnit(
+                                                    ctx.getSource().getServer(),
+                                                    StringArgument.getString(ctx, "id"),
+                                                    DoubleArgument.getDouble(ctx, "unitsPerMin")
+                                            );
+                                            ctx.getSource().sendSuccess(() -> Component.literal(ok ? "PAID_1" : "UNPAID"), false);
+                                            return ok ? 1 : 0;
+                                        })
+                                )
+                        )
+                )
+                .then(Commands.literal("status")
+                        .executes(ctx -> {
+                            ctx.getSource().sendSuccess(() -> Component.literal(wm.statusLine("all")), false);
+                            return 1;
+                        })
+                        .then(Commands.argument("id", StringArgument.word())
+                                .executes(ctx -> {
+                                    String res = wm.statusLine(StringArgument.getString(ctx, "id"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return res.startsWith("ERR") ? 0 : 1;
+                                })
+                        )
+                )
+                .then(Commands.literal("queue")
+                        .then(Commands.argument("workerType", StringArgument.word())
+                                .then(Commands.argument("owner", StringArgument.word())
+                                        .executes(ctx -> {
+                                            String res = wm.queueStatus(
+                                                    StringArgument.getString(ctx, "workerType"),
+                                                    StringArgument.getString(ctx, "owner")
+                                            );
+                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                            return 1;
+                                        })
+                                )
+                        )
+                )
+                .then(Commands.literal("escrow")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .executes(ctx -> {
+                                    int cnt = wm.escrowAudit(StringArgument.getString(ctx, "id"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal("ESCROW count=" + cnt), false);
+                                    return 1;
+                                })
+                        )
+                );
     }
 
     private static int doAttach(
