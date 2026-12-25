@@ -186,3 +186,10 @@ sequenceDiagram
   - Chặn rương loot table (`RandomizableContainerBlockEntity`), khối `isProtectedBlock`, vùng ngoài Overworld (trừ `kestrel`), vùng Bell người khác khi `MC1_BUILD_OWNERSHIP=true`, và tạm dừng hợp đồng (giữ nguyên số dư) khi chủ mang tag `mc1_traitor`.
   - Định dạng ID hợp đồng dùng dấu gạch ngang (`H0WorkerPolicy.contractId`, ví dụ `mira-alice`) để gõ không cần ngoặc kép qua Brigadier `StringArgumentType.word()`; tham số `<dim>` của `setzone`/`setpaychest` cần đặt trong ngoặc kép (ví dụ `"minecraft:overworld"`).
   - Lệnh RCON quản trị: `/humanai worker config|syncprices|register|unregister|create|stop|pause|resume|setzone|setpaychest|placekit|paytick|status|queue|escrow`.
+
+---
+
+## 9. Thợ Thủ Kho `Mira` / `Isolde` (Phase H1)
+- **`H1MiraPlanner.java` (pure Java)**: vùng `<= 128×64×128`, phân tích biển EN/VI (`đồ chung`/`drop`, `linh tinh`/`misc`, danh mục đa ngôn ngữ), ưu tiên đích `ItemFrame/Bundle chính xác → biển danh mục → linh tinh`, không bao giờ rút từ rương chưa đánh dấu. Gom cụm điểm đứng `4.5` block, xếp tối đa `36` stack ít điểm đứng nhất mỗi chuyến + Nearest-Neighbor + 2-Opt (`54.6%` giảm quãng đường trung bình trên 50 kho ngẫu nhiên).
+- **`MiraStorageManager.java`**: chỉ thao tác `Chest`, `Trapped Chest`, `Barrel` (bỏ qua Ender Chest, Shulker đã đặt, Hopper, lò và rương loot table). Quét chia lát `<= 24` rương/tick qua `LevelChunk.getBlockEntities()`. Đánh dấu `SaveGuard.markBlock` cho **cả hai nửa** rương đôi, chỉ gộp/xếp khi `getEntitiesWithContainerOpen().isEmpty()`. Trừ lương `1` Emerald mỗi `scaledUnitsPerEmerald(54, mult)` stack **thật sự di chuyển** (kho sạch không trừ tiền).
+- Lệnh RCON: `/humanai mira synccats|start|rescan|status|adddrop|placedrop|label|labelpos|propose|audit`.

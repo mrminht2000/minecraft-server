@@ -247,6 +247,7 @@ public final class HumanAiManager {
     private final NpcCampManager campManager = new NpcCampManager();
     private final BuilderJobManager builderManager = new BuilderJobManager();
     private final WorkerContractManager workerManager = new WorkerContractManager();
+    private final MiraStorageManager miraManager = new MiraStorageManager();
     private final NpcNavigator navigator = new NpcNavigator();
 
     public NpcNavigator getNavigator() {
@@ -257,9 +258,14 @@ public final class HumanAiManager {
         return workerManager;
     }
 
+    public MiraStorageManager getMiraManager() {
+        return miraManager;
+    }
+
     public HumanAiManager() {
         builderManager.setManager(this);
         workerManager.setManager(this);
+        miraManager.setManager(this);
     }
 
     public boolean isWaterGuardActive(String botName) {
@@ -1972,6 +1978,7 @@ public final class HumanAiManager {
         tickUniversalWaterGuard(server);
         builderManager.tick(server);
         workerManager.tick(server, serverTick);
+        miraManager.tick(server, serverTick);
         tickBubbles(server);
         tickTempBlocks();
         campManager.tick();

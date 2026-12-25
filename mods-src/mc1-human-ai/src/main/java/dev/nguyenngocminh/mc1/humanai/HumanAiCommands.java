@@ -855,7 +855,126 @@ public final class HumanAiCommands {
                                 )
                         )
                         .then(buildWorkerCommand(manager))
+                        .then(buildMiraCommand(manager))
         );
+    }
+
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> buildMiraCommand(HumanAiManager manager) {
+        MiraStorageManager mm = manager.getMiraManager();
+        WorkerContractManager wm = manager.getWorkerManager();
+        return Commands.literal("mira")
+                .then(Commands.literal("synccats")
+                        .then(Commands.argument("json", StringArgument.greedyString())
+                                .executes(ctx -> {
+                                    mm.syncCategoriesJson(StringArgument.getString(ctx, "json"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal("MIRA_CATS_SYNCED"), false);
+                                    return 1;
+                                })))
+                .then(Commands.literal("start")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .executes(ctx -> {
+                                    String res = mm.startSorting(ctx.getSource().getServer(), StringArgument.getString(ctx, "id"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return res.startsWith("ERR") ? 0 : 1;
+                                })))
+                .then(Commands.literal("rescan")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .executes(ctx -> {
+                                    String res = mm.rescan(ctx.getSource().getServer(), StringArgument.getString(ctx, "id"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return res.startsWith("ERR") ? 0 : 1;
+                                })))
+                .then(Commands.literal("status")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .executes(ctx -> {
+                                    String res = mm.statusLine(StringArgument.getString(ctx, "id"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return res.startsWith("ERR") ? 0 : 1;
+                                })))
+                .then(Commands.literal("adddrop")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("x", IntegerArgument.integer())
+                                        .then(Commands.argument("y", IntegerArgument.integer())
+                                                .then(Commands.argument("z", IntegerArgument.integer())
+                                                        .executes(ctx -> {
+                                                            String res = wm.addDropChest(
+                                                                    ctx.getSource().getServer(),
+                                                                    StringArgument.getString(ctx, "id"),
+                                                                    new net.minecraft.core.BlockPos(
+                                                                            IntegerArgument.getInteger(ctx, "x"),
+                                                                            IntegerArgument.getInteger(ctx, "y"),
+                                                                            IntegerArgument.getInteger(ctx, "z")
+                                                                    )
+                                                            );
+                                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                            return res.startsWith("ERR") ? 0 : 1;
+                                                        }))))))
+                .then(Commands.literal("placedrop")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("x", IntegerArgument.integer())
+                                        .then(Commands.argument("y", IntegerArgument.integer())
+                                                .then(Commands.argument("z", IntegerArgument.integer())
+                                                        .executes(ctx -> {
+                                                            String res = wm.placeDropChestKit(
+                                                                    ctx.getSource().getServer(),
+                                                                    StringArgument.getString(ctx, "id"),
+                                                                    new net.minecraft.core.BlockPos(
+                                                                            IntegerArgument.getInteger(ctx, "x"),
+                                                                            IntegerArgument.getInteger(ctx, "y"),
+                                                                            IntegerArgument.getInteger(ctx, "z")
+                                                                    )
+                                                            );
+                                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                            return res.startsWith("ERR") ? 0 : 1;
+                                                        }))))))
+                .then(Commands.literal("label")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .then(Commands.argument("text", StringArgument.greedyString())
+                                                .executes(ctx -> {
+                                                    String res = mm.labelLookedAtChest(
+                                                            ctx.getSource().getServer(),
+                                                            StringArgument.getString(ctx, "id"),
+                                                            StringArgument.getString(ctx, "player"),
+                                                            StringArgument.getString(ctx, "text")
+                                                    );
+                                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                    return res.startsWith("ERR") ? 0 : 1;
+                                                })))))
+                .then(Commands.literal("labelpos")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("x", IntegerArgument.integer())
+                                        .then(Commands.argument("y", IntegerArgument.integer())
+                                                .then(Commands.argument("z", IntegerArgument.integer())
+                                                        .then(Commands.argument("text", StringArgument.greedyString())
+                                                                .executes(ctx -> {
+                                                                    String res = mm.labelChestAt(
+                                                                            ctx.getSource().getServer(),
+                                                                            StringArgument.getString(ctx, "id"),
+                                                                            new net.minecraft.core.BlockPos(
+                                                                                    IntegerArgument.getInteger(ctx, "x"),
+                                                                                    IntegerArgument.getInteger(ctx, "y"),
+                                                                                    IntegerArgument.getInteger(ctx, "z")
+                                                                            ),
+                                                                            StringArgument.getString(ctx, "text")
+                                                                    );
+                                                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                                    return res.startsWith("ERR") ? 0 : 1;
+                                                                })))))))
+                .then(Commands.literal("propose")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .executes(ctx -> {
+                                    String res = mm.proposeLayout(ctx.getSource().getServer(), StringArgument.getString(ctx, "id"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return res.startsWith("ERR") ? 0 : 1;
+                                })))
+                .then(Commands.literal("audit")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .executes(ctx -> {
+                                    String res = mm.auditWarehouse(ctx.getSource().getServer(), StringArgument.getString(ctx, "id"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return res.startsWith("ERR") ? 0 : 1;
+                                })));
     }
 
     private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> buildWorkerCommand(HumanAiManager manager) {
