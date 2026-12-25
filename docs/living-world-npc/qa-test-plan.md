@@ -87,6 +87,20 @@
 | **HT-12..HT-16** | **Pre-draft LLM cô lập, 3 lối đánh, chống injection, không ngắt mạch, validation & trần 4 lần/10m** | `tests/test_phase_ht_bark_llm.py` | Không lọt chat/memory vào prompt bark; câu lỗi bị loại; không trip circuit |
 | **HT-17..HT-27** | **Sổ `!quests` riêng tư, thư quạ bền vững, đếm live, bỏ nhiệm vụ 30s confirm + CD 30m, 100 race song song, 30 câu EN/VI, `quest_guides.yaml`** | `tests/test_phase_ht_quests.py` | Đạt 100% (0 double reward, 0 mất đồ, không lộ tọa độ PvP) |
 
+### Suite H — Nền Thợ Làm Thuê (`H0`: `NpcNavigator`, `ItemEscrow`, `WorkerContractManager`, `SaveGuard`, Skins)
+
+| ID | Kịch bản kiểm thử | Cách thực hiện | Tiêu chí Đạt |
+|---|---|---|---|
+| **H0-MIXIN** | **3 Mixin nạp sạch trên MC `26.4.1`** | `scripts/test-phase-h0.py` (`MIXIN-ZERO-ERR`) | `0` lỗi Mixin (`ChunkMapSaveGuardMixin`, `MobSetTargetMixin`, `PlayerListBroadcastMixin`) |
+| **H0-SILENT** | **Ẩn thông báo vào/ra của thợ đã đăng ký** | `SILENT-JOINLEAVE` | `0` dòng `joined the game` / `left the game` |
+| **H0-T2** | **Creeper trên nền đất (Hard) bỏ qua thợ** | `T2-CREEPER-SAFE` | `HP=20.0`, `abilities.invulnerable=1b`, Creeper còn sống & không nổ |
+| **H0-T3** | **Reset `Stats.TIME_SINCE_REST` & `0` Phantom** | `T3-NO-PHANTOMS` (đọc `players/stats/<uuid>.json`) | `play_time >= 400`, `0 <= time_since_rest <= 250`, `0` Phantom |
+| **H0-NAV** | **Vượt cổng rào, sông 4 block, hố 4m, vách thang 6m** | `NAV-OBSTACLES` (`humanai merchantwalk`) | Tới đích `<= 6.5m`, cổng đóng lại, `0` `mc1_mount` sót lại |
+| **H0-PAY** | **Trừ lương 1 Emerald/tick + `SaveGuard` qua `SIGKILL` (không `save-all`)** | `PAYCHEST-SIGKILL` (chờ 15s rồi `SIGKILL`) | `drift <= 1` (`chest + wages == baseline`) sau restart |
+| **H0-PAUSE** | **Pause server khi trống (`PAUSE_WHEN_EMPTY_SECONDS=20`)** | `EMPTY-PAUSE` | Log có `Server empty for 20 seconds, pausing` |
+| **H0-BENCH** | **Benchmark MSPT/RAM với 5 người + 0/3/6 thợ + 2 đồng đội** | `MSPT-RAM-BENCH` | `MSPT < 45ms`, ghi số RAM thực để chốt `AI_WORKER_MAX_ONLINE` |
+| **H0-SKINS** | **47 skin ký Mojang bất biến (36 cũ + 11 thợ mới)** | `test_pinned_skins.py` + duyệt ảnh `skin-candidates/` | 47 URL duy nhất, PNG hợp lệ, 10x preseed không gọi HTTP |
+
 ---
 
 ## 3. Quy Trình Dọn Sạch Bắt Buộc Sau Mọi Đợt Chạy QA

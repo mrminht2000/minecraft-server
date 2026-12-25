@@ -71,3 +71,32 @@ Chạy trên server cô lập `/home/ubuntu/mc1-h0-probe` (`127.0.0.1:25598`, `-
 | **T2** | **Cần mixin phòng thủ** | Bytecode `Player.canBeSeenAsEnemy()` kiểm `!getAbilities().invulnerable && super.canBeSeenAsEnemy()`; probe `humanai god ProbeInv` giữ `0b/0b` và Creeper biến mất ở cả control lẫn test (`floor_damaged=false`, `hp=20.0f` — kết luận live chưa đủ chặt) | Đặt **cả** `setInvulnerable(true)` lẫn `getAbilities().invulnerable = true`, **và** thêm `MobSetTargetMixin` chặn mọi mob nhắm vào thợ; kiểm lại live với Creeper trên nền đất ở nghiệm thu H0 |
 | **T3** | **CÓ gọi Phantom (`true`)** | Bytecode `PhantomSpawner.tick` lặp toàn bộ `level.players()` (không lọc fake player), kiểm `Stats.CUSTOM.TIME_SINCE_REST >= 72000`; probe đo `ProbeAwake` tăng `1 -> 126` sau `125` tick | Worker bắt buộc reset `Stats.TIME_SINCE_REST` về `0` định kỳ mỗi `200` tick |
 | **T4** | **Đo xong + có thể giảm viewDistance** | `0` bot: `0.8ms`, `1.769GiB` • `3` bot (`300m` cách nhau): `5.2ms`, `1.835GiB` (`+66MiB`) • `6` bot: `10.4ms`, `1.888GiB` (`+119MiB`, `~20MiB/bot`, `~1.6ms/bot`). `ChunkMap.getPlayerViewDistance` đọc `requestedViewDistance` clamp `[2, serverViewDistance]` | Gọi `updateOptions(ClientInformation viewDistance=2)` khi worker spawn để hạ chunk theo dõi mỗi worker về tối thiểu `2`; giữ trần mặc định `AI_WORKER_MAX_ONLINE=6` |
+
+---
+
+## 5. Báo Cáo Phase `H0` — Nền Thợ Làm Thuê (`feat/phase-h` • Jar SHA-256 `24fd8a1a3276562c0c4dc25c55d0000783d2fe87c9d9cee9370c97d76e214054`)
+
+- **Final H0 Jar:** `mods-custom/mc1-human-ai-1.0.0.jar` (`271,450` bytes).
+- **Commits:** `935091c` (`H0.1`) → `d2eeb18` (`H0.2`) → `cdf273d` (`H0.3`/`H0.4` Java) → `e6b9078` (`H0.5`/`H0.6` Python) → `d0df035`/`9085f84` (`VIEW_DISTANCE_APPLIED`) → `479a87d` (`H0.7` 11 Fantasy skins) → contract ID hyphen fix + final jar & QA harness.
+- **Kiểm thử offline:**
+  - Java (`scripts/test-human-ai-java.sh`): **8/8 suites, 2,320 assertions PASS** (`BuilderJobManagerClassifyTest`: 11, `H0NavigatorPolicyTest`: 48, `H0WorkerPolicyTest`: 2,069, `HpBlinkPolicyTest`: 51, `HpCombatPolicyTest`: 33, `HpGodHoverPolicyTest`: 25, `HpSwimPolicyTest`: 39, `HtCombatBarkPolicyTest`: 44).
+  - Python `pyflakes src tests`: **0 lỗi**.
+  - Python `unittest discover -s tests -q`: **200/200 OK**.
+  - `docker compose --env-file .env.example config --quiet`: **exit 0**.
+- **Kiểm thử live server cô lập MC `26.4.1` (`scripts/test-phase-h0.py`, `127.0.0.1:25599`, `--cpus=2`, `4g`, không nối `dokploy-network`, `PAUSE_WHEN_EMPTY_SECONDS=20`):**
+
+| ID | Kết quả | Bằng chứng đo trực tiếp |
+|---|---|---|
+| **MIXIN-ZERO-ERR** | **Đạt** | `errors: []` (`ChunkMapSaveGuardMixin`, `MobSetTargetMixin`, `PlayerListBroadcastMixin` nạp sạch) |
+| **SILENT-JOINLEAVE** | **Đạt** | `join_broadcasts_added: 0`, `leave_broadcasts_added: 0` |
+| **T2-CREEPER-SAFE** | **Đạt** | Hard difficulty, nền đất: `mira_hp_after: 20.0`, `creeper_alive: true`, `creeper_pos: [1.06, 64.0, 1.37]`, `abilities.invulnerable: 1b` |
+| **T3-NO-PHANTOMS** | **Đạt** | Đọc `players/stats/2aba1357-fc77-4e64-bb34-363bfa8fffd3.json`: `play_time: 1144`, `time_since_rest: 111`, `0` Phantom |
+| **NAV-OBSTACLES** | **Đạt** | `final_dist: 1.86` (qua rào cổng, sông 4 block, hố 4m, vách thang 6m), `gate_closed_check: true`, `temp_mounts_clean: true` |
+| **PAYCHEST-SIGKILL** | **Đạt** | Baseline `64`E (`save-all flush`) → trừ `20`E (`chest_before: 44`, `wages: 20`) → chờ `15s` (không `save-all`) → `SIGKILL` → restart: `chest_after: 64`, `wages_after: 0`, **`drift: 0`** |
+| **EMPTY-PAUSE** | **Đạt** | `Server empty for 20 seconds, pausing` |
+| **MSPT-RAM-BENCH** | **Đạt** | 5 player + 2 đồng đội (`--cpus=2`): `0` thợ = `4.5ms` / `2123.8 MiB`; `3` thợ = `18.0ms` / `2149.4 MiB` (`+25.6 MiB`); `6` thợ = `32.6ms` / `2204.7 MiB` (`+80.9 MiB`) |
+
+- **Khuyến nghị `AI_WORKER_MAX_ONLINE` (4 vCPU host):** `6` (với `--cpus=2` đã giữ `32.6ms < 40ms` và RAM chỉ tăng `+80.9 MiB` cho 6 thợ ở `requestedViewDistance=2`; có thể hạ về `4` nếu server thường xuyên có >10 người chơi cùng khám phá chunk mới).
+- **Lỗi thật bắt được qua live test & đã vá:** Brigadier `StringArgumentType.word()` từ chối dấu `:` trong contract ID (`mira:alice`) → đổi sang dấu `-` qua `H0WorkerPolicy.contractId(...)` (`mira-alice`, test đơn vị +3 assertions). Tham số `<dim>` của `setzone`/`setpaychest` cần đặt ngoặc kép (`"minecraft:overworld"`).
+- **11 Skin Western High Fantasy mới đã duyệt ảnh trực quan & khóa bất biến (`pinned_skins.json` = 47 skin ký Mojang duy nhất, `docs/living-world-npc/skin-candidates/`):** `mira=Elvenqueen (slim)`, `isolde=Chronicler (classic)`, `tomas=Herbalist (classic)`, `alder=Oakwarden (classic)`, `odette=Countess (slim)`, `lucan=TywinLannister (classic)`, `dorin=DwarvenSmith (classic)`, `brokk=Dwarffighter (classic)`, `kestrel=Cartographer (classic)`, `wren=WoodelfArcher (slim)`, `rurik=ForgeMaster (classic)`.
+- **Mục chưa chạy (giữ nguyên minh bạch):** `HP-17` (chủ dự án xem God trên client thật), `HT-11` (chủ dự án đánh 3 trận thật duyệt Combat Bark).
