@@ -11,6 +11,9 @@
       "dev.nguyenngocminh.mc1.humanai.HumanAiMod"
     ]
   },
+  "mixins": [
+    "mc1-human-ai.mixins.json"
+  ],
   "depends": {
     "fabricloader": ">=0.18.0",
     "minecraft": ">=26.4",

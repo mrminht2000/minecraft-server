@@ -21,12 +21,14 @@ public final class HumanAiMod implements DedicatedServerModInitializer {
 
     @Override
     public void onInitializeServer() {
+        SaveGuard.init();
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 HumanAiCommands.register(dispatcher, MANAGER)
         );
 
         ServerTickEvents.END_SERVER_TICK.register(MANAGER::tick);
-        ServerLifecycleEvents.AFTER_SAVE.register((server, flush, force) -> MANAGER.onAfterWorldSave(server));
+        ServerLifecycleEvents.BEFORE_SAVE.register(MANAGER::onBeforeWorldSave);
+        ServerLifecycleEvents.AFTER_SAVE.register(MANAGER::onAfterWorldSave);
         ServerLifecycleEvents.SERVER_STOPPING.register(MANAGER::onServerStopping);
         ServerLivingEntityEvents.AFTER_DAMAGE.register(MANAGER::onAfterDamage);
         ServerLivingEntityEvents.ALLOW_DEATH.register(MANAGER::onAllowDeath);

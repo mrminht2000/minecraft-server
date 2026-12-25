@@ -210,13 +210,27 @@ $RCON "list"
 - Khi NPC cưỡi ngựa tử trận: `execute if entity @e[tag=mc1_mount_vanguard]` phải trả về `Test failed` (tự hủy hoàn toàn, không rơi yên/giáp).
 - `/tick query`: `Average time per tick < 20ms` (`20.0 TPS`).
 
-### Kiểm thử Bram `MOVE` (F-1..F-7 — chỉ chạy trên server test tách biệt)
-Chạy script tự động `scripts/test-bram-move-f3.py` trên **máy test không phải production** (bật `BRAM_MOVE_ENABLED=true` chỉ trên máy test, secret riêng, không nối `dokploy-network`):
+### Kiểm thử Bram `MOVE` (F-1..F-11 & `SaveGuard` — chỉ chạy trên server test tách biệt)
+`SaveGuard` (`SaveGuard.java` + mixin `ChunkMapSaveGuardMixin`) chặn lưu sớm (`ChunkMap.saveChunkIfNeeded`) **chỉ đối với job `MOVE`** (gom qua `BuilderJobManager.markSaveGuardBlock`, gồm khối tháo/đặt, giàn giáo `tempScaffolding` và rương hoàn trả `refundEscrowToChest`) để không làm lệch rương vật liệu ngoài chunk khi chạy `BUILD`/`FLATTEN`. `SaveGuard` giữ chunk load bằng `TicketType` riêng `mc1_human_ai:save_guard` (không persist, miễn nhiễm `/forceload remove`), bỏ qua ghi sổ khi `save-off` (`level.noSave && !force`), gọi `ChunkMap.synchronize(true)` ở `AFTER_SAVE` trước khi ghi nguyên tử `mc1-builder-jobs.nbt`, và ghi log thời gian `SAVE_GUARD_FLUSH` / `BUILDER_AUTOSAVE_TIMING`. Khi lập kế hoạch `MOVE`, op rebuild lưu thêm `expectedPrev` là trạng thái gốc ô đích; `loadPersistedJobs` chỉ trừ `escrow` nếu ô đích thực sự bị đổi, không còn op tháo dỡ trùng vị trí, và sổ có `expectedPrev`. `tempScaffolding` được lưu vào sổ và dọn sạch khi khôi phục.
+
+Chạy unit test Java cho `classifyMoveRebuildOp` và `shouldGuardMode`:
+```bash
+MC_CLASSPATH_DIR=/home/ubuntu/mc1-build-classpath bash scripts/test-human-ai-java.sh
+```
+
+Chạy script tự động `scripts/test-bram-move-f3.py` trên **máy test không phải production** (bật `BRAM_MOVE_ENABLED=true` chỉ trên máy test, secret riêng, không nối `dokploy-network`, không gọi `save-all` trước bất kỳ `SIGKILL` nào ở F-5/F-5b/F-7/F-7b/F-10/F-10b/F-11; dùng `--only` để chạy nhanh tập kịch bản cần kiểm tra):
 ```bash
 python3 scripts/test-bram-move-f3.py \
   --host 127.0.0.1 --port 25575 --password "$TEST_RCON_PASSWORD" \
   --container <test-mc-container-name> --confirm-non-production
+# Ví dụ chạy nhanh các kịch bản trọng yếu:
+python3 scripts/test-bram-move-f3.py \
+  --host 127.0.0.1 --port 25575 --password "$TEST_RCON_PASSWORD" \
+  --container <test-mc-container-name> --tick-rate 80 \
+  --only F-1,F-5b,F-10,F-10b,F-11 --confirm-non-production
 ```
+- `F-10b`: đợi một lần autosave tự nhiên trong lúc `MOVE` (~20–35%), tiếp tục tới 50%, hủy, chờ 15s rồi `SIGKILL`; sau restart bắt buộc khôi phục `mode=MOVE` (`escrow > 0`), không dư và thiếu tối đa 5.
+- `F-11`: `BLUEPRINT` (`wall_segment`) rút vật liệu từ rương ở chunk kế cận (cách 4 khối ≤ 12), `SIGKILL` sau 15–60s không `save-all`; so sánh tổng `built + chest` với jar nền trên `main`.
 Script từ chối chạy nếu thiếu `--confirm-non-production` hoặc phát hiện tên container production `minecraft-server-k9wwdh`.
 
 ---
