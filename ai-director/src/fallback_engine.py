@@ -15,7 +15,7 @@ from typing import Any
 
 from .llm_brain import NpcDecision
 from .memory_store import normalize_fts_text as _strip_vi
-from .personality import evaluate_message_resonance, get_personality
+from .personality import evaluate_message_resonance, get_personality, is_guild_traitor
 
 
 @dataclass
@@ -40,6 +40,7 @@ class FallbackContext:
     special_deal_id: str = ""
     special_deal_label: str = ""
     live_world: dict[str, Any] | None = None
+    syndicate_rep: int = 0
 
 
 def _has_any(text: str, keywords: tuple[str, ...]) -> bool:
@@ -1130,10 +1131,10 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
     p = ctx.player
     is_vi = _is_vietnamese(ctx.message)
 
-    # Reputation lockout for known traitors who attacked Guild NPCs
-    if ctx.reputation <= -20:
+    # Reputation lockout for known Guild traitors (always checks Valoria Guild rep, never Syndicate!)
+    if is_guild_traitor(ctx.reputation):
         return NpcDecision(
-            speech=f"I do not deal with traitors who strike Valoria's own, {p}. Redeem your name by hunting brigands first!",
+            speech=f"I refuse to trade with one scorned by the Guild, {p}. Redeem your name with honest work first.",
             emotion="warning",
             tool="none",
             args={},

@@ -507,6 +507,11 @@ def evaluate_message_resonance(npc_id: str, message: str, current_trust: int, cu
     )
 
 
+def is_guild_traitor(guild_rep: int) -> bool:
+    """Single source of truth for Valoria Guild traitor lockout (rep <= -20)."""
+    return int(guild_rep) <= -20
+
+
 def scale_trust_and_rep(
     npc_id: str, raw_delta: int, resonance_trust: int = 0
 ) -> tuple[int, int, str]:

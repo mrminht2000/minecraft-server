@@ -65,6 +65,7 @@ from .personality import (
     evaluate_message_resonance,
     get_personality,
     grudge_tier_label,
+    is_guild_traitor,
     scale_trust_and_rep,
 )
 from .rcon_client import AsyncRconClient, snbt_text
@@ -1591,13 +1592,13 @@ class WorldDirector:
         await self.rcon.command(f"humanai secondwind {sanitize_player(player)} {'true' if armed else 'false'}")
 
     async def _sync_player_traitor_tag(self, player: str, *, force: bool = False) -> None:
-        """Mirror Valoria Guild traitor status (rep <= -20) to vanilla tag `mc1_traitor` for GUI blocking."""
+        """Mirror Valoria Guild traitor status (is_guild_traitor(rep)) to vanilla tag `mc1_traitor` for GUI blocking."""
         p = sanitize_player(player)
         p_key = p.lower()
         if not p or p_key in self._managed_bot_names:
             return
         rep = await self.memory.get_reputation(player)
-        is_traitor = rep <= -20
+        is_traitor = is_guild_traitor(rep)
         if not force and self._synced_traitor_tag.get(p_key) == is_traitor:
             return
         action = "add" if is_traitor else "remove"
@@ -4625,27 +4626,12 @@ class WorldDirector:
     ) -> None:
         cfg = self.role_cfgs[npc_id]
         rep = await self.memory.get_reputation(player)
+        is_traitor = is_guild_traitor(rep)
 
         role_tag = f"mc1_role_{npc_id}"
         role_mc = str(cfg.get("mc_name", npc_id.capitalize()))
         role_sel = role_mc if npc_id in self.active_roles else f"@e[tag={role_tag},limit=1]"
         role_bubble = role_mc if npc_id in self.active_roles else role_tag
-
-        # Traitors with very low reputation are refused until they redeem themselves!
-        if rep <= -20:
-            await self.rcon.npc_say(
-                player,
-                cfg["display_name"],
-                cfg["title"],
-                cfg["chat_color"],
-                f"Step away, traitor {player}. The Guild refuses your coin until you redeem your honor by slaying Valoria's brigands!",
-                cfg["icon"],
-                to_player=player,
-                origin=role_sel,
-                radius=28,
-                bubble_host=role_bubble,
-            )
-            return
 
         # Extend visiting NPC's stay by 5 minutes whenever a player chats with them!
         active_role = self.active_roles.get(npc_id)
@@ -4662,31 +4648,35 @@ class WorldDirector:
         active_quests = await self.memory.get_active_quests(player, npc_id=npc_id)
         mem_block = await self._build_human_memory_block(npc_id, player, message)
 
-        # Daily Rare Mythic Champion Stock + High-Reputation Special Deal!
-        mythic_offer, mythic_note = await self._get_daily_mythic_offer(npc_id, player, rep, syn_rep)
-        special_deal, deal_just_rolled = await self._get_or_roll_special_deal(
-            npc_id, player, rep, vip_unlocked, mythic_offer
-        )
-        if deal_just_rolled and special_deal:
-            await self.rcon.command(
-                f"execute at {sanitize_player(player)} run playsound minecraft:entity.player.levelup master {sanitize_player(player)} ~ ~ ~ 0.6 1.6"
+        # Daily Rare Mythic Champion Stock + High-Reputation Special Deal (disabled for Guild traitors)
+        if is_traitor:
+            mythic_offer, mythic_note = None, ""
+            special_deal, deal_just_rolled = None, False
+        else:
+            mythic_offer, mythic_note = await self._get_daily_mythic_offer(npc_id, player, rep, syn_rep)
+            special_deal, deal_just_rolled = await self._get_or_roll_special_deal(
+                npc_id, player, rep, vip_unlocked, mythic_offer
             )
-            await self.rcon.system_notice(
-                player,
-                f"✦ SPECIAL DEAL UNLOCKED! {cfg['display_name']} offers you {special_deal['label']} (1 use today — buy via chat)!",
-                "gold",
-            )
+            if deal_just_rolled and special_deal:
+                await self.rcon.command(
+                    f"execute at {sanitize_player(player)} run playsound minecraft:entity.player.levelup master {sanitize_player(player)} ~ ~ ~ 0.6 1.6"
+                )
+                await self.rcon.system_notice(
+                    player,
+                    f"✦ SPECIAL DEAL UNLOCKED! {cfg['display_name']} offers you {special_deal['label']} (1 use today — buy via chat)!",
+                    "gold",
+                )
 
         extra = ""
-        if npc_id == "orin":
+        if npc_id == "orin" and not is_traitor:
             extra += f"Unclaimed bandit bounties for {player}: {unclaimed_bounties}\n"
         elif npc_id == "aldric":
             extra += f"Real server death leaderboard: {death_board}\n"
-        if cfg.get("vip_trades"):
+        if cfg.get("vip_trades") and not is_traitor:
             extra += f"VIP stock already unlocked for {player}: {vip_unlocked}\n"
-        if mythic_note:
+        if mythic_note and not is_traitor:
             extra += f"Today's Mythic Champion Offer: {mythic_note}\n"
-        if special_deal:
+        if special_deal and not is_traitor:
             extra += f"Active Special Deal for {player} (1 use today): {special_deal['label']} [trade_id={special_deal['trade_id']}] (was {special_deal['orig_cost']}, now {special_deal['deal_cost']}!)\n"
 
         user_ctx = (
@@ -4701,10 +4691,11 @@ class WorldDirector:
         bubble_task = self._start_delayed_thinking_bubble(
             role_bubble, cfg["display_name"], cfg["chat_color"], cfg["icon"]
         )
-        wares_rule = self._format_merchant_wares_prompt(cfg)
+        wares_rule = "" if is_traitor else self._format_merchant_wares_prompt(cfg)
+        move_rule = "" if is_traitor else MERCHANT_MOVE_RULE
         try:
             decision = await self.brain.decide(
-                system_prompt=cfg["system_prompt"] + wares_rule + MERCHANT_MOVE_RULE + CONVERSATION_STYLE_RULE,
+                system_prompt=cfg["system_prompt"] + wares_rule + move_rule + CONVERSATION_STYLE_RULE,
                 history=history,
                 user_context=user_ctx,
                 fallback_speech=cfg["fallback_speech"],
@@ -4713,9 +4704,10 @@ class WorldDirector:
                         npc_id=npc_id,
                         player=player,
                         message=message,
-                        reputation=(syn_rep if npc_id == "vesper" else rep),
+                        reputation=rep,
+                        syndicate_rep=syn_rep,
                         unclaimed_bounties=unclaimed_bounties,
-                        vip_unlocked=vip_unlocked,
+                        vip_unlocked=(False if is_traitor else vip_unlocked),
                         recent_events=events,
                         death_leaderboard=death_board,
                         familiarity=rel["familiarity"],
@@ -4723,10 +4715,10 @@ class WorldDirector:
                         trust_score=rel.get("trust_score", 0),
                         active_quest_summary=(active_quests[0]["summary"] if active_quests else ""),
                         known_facts=rel.get("known_facts", []),
-                        mythic_offer_id=(mythic_offer["id"] if mythic_offer else ""),
-                        mythic_offer_label=(mythic_offer["label"] if mythic_offer else ""),
-                        special_deal_id=(special_deal["trade_id"] if special_deal else ""),
-                        special_deal_label=(special_deal["label"] if special_deal else ""),
+                        mythic_offer_id=("" if is_traitor else (mythic_offer["id"] if mythic_offer else "")),
+                        mythic_offer_label=("" if is_traitor else (mythic_offer["label"] if mythic_offer else "")),
+                        special_deal_id=("" if is_traitor else (special_deal["trade_id"] if special_deal else "")),
+                        special_deal_label=("" if is_traitor else (special_deal["label"] if special_deal else "")),
                     ),
                     cfg["fallback_speech"],
                 ),
@@ -4734,24 +4726,32 @@ class WorldDirector:
         finally:
             bubble_task.cancel()
 
-        # Execute natural-language movement / trade / quest / companion hire / curse cleansing
+        # Hard-gate tools in CODE for Guild traitors (rep <= -20): only safe dialogue/redemption tools allowed
+        _traitor_allowed_tools = {"none", "offer_quest", "complete_quest", "start_ascension_trial"}
+        tool_name = str(decision.tool or "none").strip().lower()
         trade_note = ""
         low_msg = message.lower()
-        wants_come = (
-            decision.tool == "come_here"
+
+        if is_traitor and tool_name not in _traitor_allowed_tools:
+            log.info("Blocked forbidden tool %r for Guild traitor %s (rep=%d) at %s", tool_name, player, rep, npc_id)
+            tool_name = "none"
+            decision.tool = "none"
+
+        wants_come = (not is_traitor) and (
+            tool_name == "come_here"
             or any(k in low_msg for k in ("come here", "come over", "step closer", "walk over", "lại đây", "lai day", "qua đây", "qua day", "đến đây", "den day"))
         )
         if wants_come and role_mc:
             await self.rcon.command(f"humanai walkto {role_mc} {sanitize_player(player)}")
 
-        if decision.tool == "execute_trade":
+        if tool_name == "execute_trade" and not is_traitor:
             tid = str(decision.args.get("trade_id", "")).strip().lower()
             ok, note = await self._execute_natural_trade(player, npc_id, tid)
             trade_note = f" ({note})" if note else ""
             if not ok:
                 decision.speech = f"Easy there, {player} — {note}"
                 trade_note = ""
-        elif decision.tool == "hire_companion" and npc_id == "thorne":
+        elif tool_name == "hire_companion" and npc_id == "thorne" and not is_traitor:
             raw_comp = str(decision.args.get("companion_id", "")).strip().lower()
             if raw_comp not in {"sera", "finn", "elara", "garrick"}:
                 if any(k in low_msg for k in ("elara", "heal", "cleric", "buffer", "buff", "potion", "hoi mau")):
@@ -4767,7 +4767,7 @@ class WorldDirector:
             if not ok:
                 decision.speech = f"Hold fast, {player} — {note}"
                 trade_note = ""
-        elif decision.tool == "hire_builder" and npc_id == "cedric":
+        elif tool_name == "hire_builder" and npc_id == "cedric" and not is_traitor:
             tier = str(decision.args.get("tier", "journeyman")).strip().lower()
             if tier not in {"apprentice", "journeyman", "grandmaster"}:
                 if any(k in low_msg for k in ("grandmaster", "master", "fast", "nhanh", "cao")):
@@ -4781,23 +4781,23 @@ class WorldDirector:
             if not ok:
                 decision.speech = f"Hold on, {player} — {note}"
                 trade_note = ""
-        elif decision.tool == "cleanse_curse" and npc_id == "eldrin":
+        elif tool_name == "cleanse_curse" and npc_id == "eldrin" and not is_traitor:
             ok, note = await self._cleanse_curse(player)
             trade_note = f" ({note})" if note else ""
             if not ok:
                 decision.speech = f"Steady now, {player} — {note}"
                 trade_note = ""
-        elif decision.tool == "offer_quest":
+        elif tool_name == "offer_quest":
             ok, note = await self._offer_dynamic_quest(player, npc_id, cfg["display_name"])
             if not ok:
                 decision.speech = f"You already have a task on hand, {player}."
             trade_note = note or ""
-        elif decision.tool == "complete_quest":
+        elif tool_name == "complete_quest":
             ok, note = await self._try_complete_quest(player, npc_id, cfg["display_name"])
             if not ok:
                 decision.speech = f"Not quite ready to turn that in yet, {player}."
             trade_note = note or ""
-        elif decision.tool == "unlock_vip_discount" and cfg.get("vip_trades"):
+        elif tool_name == "unlock_vip_discount" and cfg.get("vip_trades") and not is_traitor:
             rep_req = 15 if npc_id == "vesper" else 10
             rep_cur = syn_rep if npc_id == "vesper" else rep
             faction_lbl = "Shadow Syndicate" if npc_id == "vesper" else "Valoria Guild"
@@ -4820,11 +4820,12 @@ class WorldDirector:
                         f"Your {faction_lbl} reputation is too low ({rep_cur}/{rep_req}), {player} — VIP stock stays locked."
                     )
 
-        # Scheduled Trial Herald (`Archon Valen`): natural-language Ascension Trial activation (no !trial command needed!)
+        # Scheduled Trial Herald (`Archon Valen`): natural-language Ascension Trial activation (blocked for traitors!)
         wants_trial = (
-            npc_id == "valen"
+            (not is_traitor)
+            and npc_id == "valen"
             and (
-                decision.tool == "start_trial"
+                tool_name == "start_trial"
                 or any(k in low_msg for k in ("start trial", "accept trial", "begin trial", "challenge", "thử thách", "thu thach", "mở trial", "mo trial"))
             )
         )
@@ -4856,7 +4857,7 @@ class WorldDirector:
         clean_trade_note = self._humanize_system_note(trade_note)
         if clean_trade_note:
             await self.rcon.system_notice(player, clean_trade_note, "gold")
-        # Note: _post_chat_memory_update already applied personality-scaled trust + faction reputation!
+        # Pure chat for Guild traitors updates individual NPC trust, NEVER Guild reputation!
         await self._post_chat_memory_update(
             npc_id,
             cfg["display_name"],
@@ -4868,20 +4869,22 @@ class WorldDirector:
             tags=decision.memory_tags,
             pinned=False,
             trust_delta=decision.reputation_delta,
-            force_consolidate=(decision.tool in {"unlock_vip_discount", "hire_companion", "complete_quest"}),
-            apply_rep=True,
+            force_consolidate=(tool_name in {"unlock_vip_discount", "hire_companion", "complete_quest"}),
+            apply_rep=(not is_traitor),
             emote_host=role_mc,
         )
 
-        # Sworn Bond (Trust >= 50) automatically unlocks VIP stock after trust updates!
+        # Sworn Bond (Trust >= 50) automatically unlocks VIP stock after trust updates (blocked for traitors!)
         rel_now = await self.memory.get_relationship(npc_id, player)
-        auto_vip = bool(cfg.get("vip_trades") and int(rel_now.get("trust_score", 0)) >= 50 and not vip_unlocked)
+        auto_vip = bool(
+            (not is_traitor) and cfg.get("vip_trades") and int(rel_now.get("trust_score", 0)) >= 50 and not vip_unlocked
+        )
         if auto_vip:
             await self.memory.set_kv(f"vip_{npc_id}:{player.lower()}", True)
             await self.rcon.system_notice(player, f"{cfg['display_name']} unlocked secret VIP stock for you (buy via chat)!", "gold")
-        elif npc_id == "orin" and decision.tool == "claim_bounty":
+        elif npc_id == "orin" and tool_name == "claim_bounty" and not is_traitor:
             await self._handle_bounty_claim(player)
-        elif npc_id == "orin" and decision.tool == "start_ascension_trial":
+        elif npc_id == "orin" and tool_name == "start_ascension_trial":
             await self.start_ascension_trial(player, message=message)
 
     async def _compute_builder_fee(self, player: str, ops: int, tier: str) -> tuple[int, int]:
