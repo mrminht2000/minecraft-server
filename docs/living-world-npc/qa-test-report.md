@@ -154,3 +154,34 @@ Chạy trên server cô lập `/home/ubuntu/mc1-h0-probe` (`127.0.0.1:25598`, `-
 | **H2-SIGKILL-CONSERVATION** | **Đạt** | Mid-harvest `625/625` (`wages: 5`) → chờ `15s` không `save-all` → `SIGKILL` → restart: `planted: 625`, `mature: 625`, `pay_after: 64`, `wages_after: 0`, **`pay_drift: 0`**, **`forced_after: 0`** |
 
 - **Mục chưa chạy (giữ nguyên minh bạch):** `HP-17` (chủ dự án xem God trên client thật), `HT-11` (chủ dự án đánh 3 trận thật duyệt Combat Bark).
+
+---
+
+## 8. Báo Cáo Phase `HO` — Người Môi Giới `Odette` / `Lucan` (`feat/phase-h` • Jar SHA-256 `a7d0615c14a8d901d119ede6fc58bb5318c33eb3deb727f06f185b56910cb57d`)
+
+- **Final HO Jar:** `mods-custom/mc1-human-ai-1.0.0.jar` (`384,073` bytes).
+- **Commits:** `e2b7e50` (`HoOdettePolicy` + 10k-trade test) → `f6dc463` (`OdetteBrokerManager`, 3 Mixin mới, persistence, `/humanai odette`) → `20d5922` (Python encounter/chat/daily quest/HO.5 config) → `4dc2325` (5 fix review: `h.is(PoiTypes.HOME)`, `maxStackSize` clamp, `shouldLogoutOnStop` HO.4, single-offer lock & despawn, `deliver_item`/`slay_bandit` daily quest) → OP-only test hooks → final HO jar & QA harness.
+- **Kiểm thử offline:**
+  - Java (`scripts/test-human-ai-java.sh`): **11/11 suites, 12,582 assertions PASS** (`HoOdettePolicyTest`: `10,084` assertions, gồm `HO-6` 10.000 giao dịch ngẫu nhiên lệch phí `< 1.0` Emerald mỗi bậc và `HO-19`).
+  - Python `pyflakes src tests`: **0 lỗi**.
+  - Python `unittest discover -s tests -q`: **223/223 OK** (sau đó thêm 2 test review trong `test_phase_ho_odette.py` → `9/9 OK`).
+  - `docker compose --env-file .env.example config --quiet`: **exit 0**.
+- **Lỗi thật bắt được & đã vá:**
+  1. `OdetteBrokerManager.countClaimedBeds48` gọi `h.equals(PoiTypes.HOME)` (luôn `false` với `Holder`/`ResourceKey`) → sửa sang `h.is(PoiTypes.HOME)` (`4dc2325`).
+  2. `hasAnyEligibleSell` giới hạn cứng `64` thay vì `getMaxStackSize()` → tách hàm thuần `HoOdettePolicy.clampModifiedCostCount` (`4dc2325`).
+  3. `HO.4`: phân biệt `daily_cap`/`no_stock`/`no_stock_chest`/`paybox_full` (luôn logout) và `villagers_out_of_stock` (chỉ logout khi còn người chơi thật online, nếu `0` người thì ngồi chờ để server không pause và dân làng bổ hàng) (`4dc2325`).
+  4. Python `HO.1`/`HO.3`: dọn lời mời hết hạn trước khi khóa 1 lời mời/lúc, despawn Odette khi từ chối/hết hạn nếu chưa có hợp đồng, `deliver_item` chọn món theo nghề trong vùng + nộp qua `take_item`, `slay_bandit` chỉ mở từ Gear Tier 2 (`4dc2325`).
+  5. `testHostileKillNearPlayer` thiếu `le.isAlive()` nên chọn lại xác zombie đang ở animation chết 20 tick → bổ sung `le.isAlive()`.
+- **Kiểm thử live server cô lập MC `26.4.1` (`scripts/test-phase-ho.py`, `127.0.0.1:25599`, `--cpus=1.5`, `--memory=3g`, không nối `dokploy-network`):**
+
+| ID | Kết quả | Bằng chứng đo trực tiếp |
+|---|---|---|
+| **HO-MIXIN-ZERO-ERR** | **Đạt** | `error_lines: []` (đủ 7 Mixin gồm `VillagerTradeMixin`, `AbstractVillagerTradeMixin`, `MobSpawnReasonMixin`) |
+| **HO-1-NO-ENCOUNTER** | **Đạt** | `enc_count: 0` sau `200` lần kiểm (bỏ qua merchant mod) |
+| **HO-2-3-ENCOUNTER-COOLDOWNS** | **Đạt** | Sảnh giao dịch (`beds=0,v=3`) và làng (`>= 5` giường chiếm qua `h.is(PoiTypes.HOME)`) đều nổ `ENCOUNTER ... fee=30 cap=32 tier=1`; decline `until=72134` & ignore `until=24134` đều trả `cd=false` |
+| **HO-4-5-9-10-12-13-PARITY-GUARDS** | **Đạt** | `slot0_left: 16` (`20 → 16` nhờ `major_positive Value:4`), `pay_after: {emerald: 1}`, `earnedToday: 1`, `debt: 30`, `xp_orbs: Test failed`, `v_xp: 5`, `v_spec: 0`, `base_cost_unchanged: true`, `v_uses: 1`, `v_oos_uses: 12`, `affinity: 24`, `qst.prog: 0`, `sword/shulker/renamed` nguyên vẹn |
+| **HO-7-8-DAILY-CAP** | **Đạt** | Dừng đúng `earnedToday: 32` (`wheat_at_cap: 32`, `debt: 60`); `time add 14000` (`gt 2324→2337`) giữ nguyên `32`; `tick sprint` qua `gt=24275` đặt lại và bán tiếp (`earnedToday: 14`, `pay_after: 33`, `debt: 80`, `affinity: 237`) |
+| **HO-14-15-16-19-FLAG-QUEST-T5** | **Đạt** | `spawner_tag_seen: true` (spawner thật), `tk_spawner fromSpawner=true → prog: 0`, `tk_real fromSpawner=false → prog: 1`, `enc_off: flag_off`, `completequest` gọi 3 lần qua restart chỉ cộng `1` lần (`feeFree: 64`, `affinity: 25000`, `tier: 5`, `cap: 0`) |
+| **HO-11-SIGKILL** | **Đạt** | Pre-kill `wheat_pre: 56` (`sold: 8`), `em_pre: 6` → chờ `15s` không `save-all` → `SIGKILL` → restart: `wheat_after: 64`, `sold: 0`, `em_after: 0` |
+
+- **Mục chưa chạy (giữ nguyên minh bạch):** `HP-17` (chủ dự án xem God trên client thật), `HT-11` (chủ dự án đánh 3 trận thật duyệt Combat Bark).

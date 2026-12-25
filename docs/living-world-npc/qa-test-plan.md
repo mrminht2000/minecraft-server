@@ -125,6 +125,19 @@
 | **H2-CHUNKS** | **Nhả ép chunk khi dừng, `releaseall`, hoặc hết tiền (`unpaid`)** | `H2-CHUNK-CLEANUP` | `forcedcount == 0` ở cả 3 nhánh (gồm hợp đồng hết tiền) |
 | **H2-CRASH** | **Crash giữa vụ (`625` cây, chờ 15s không `save-all`, `SIGKILL`)** | `H2-SIGKILL-CONSERVATION` | `pay_drift <= 1`, hợp đồng còn nguyên, `forced_after == 0` |
 
+### Suite K — Người Môi Giới `Odette` / `Lucan` (`HO`, `AI_WORKER_ODETTE=false`)
+
+| ID | Kịch bản kiểm thử | Cách thực hiện | Tiêu chí Đạt |
+|---|---|---|---|
+| **HO-POLICY** | **10.000 giao dịch ngẫu nhiên qua 5 bậc, HO-19 miễn phí 64E, HO-1..HO-12, `clampModifiedCostCount`, `shouldLogoutOnStop`** | `HoOdettePolicyTest` | `10.084` assertions PASS, lệch phí `< 1.0` Emerald mỗi bậc |
+| **HO-MIXIN** | **7 Mixin nạp sạch trên MC `26.4.1` (gồm `VillagerTradeMixin`, `AbstractVillagerTradeMixin`, `MobSpawnReasonMixin`)** | `scripts/test-phase-ho.py` (`HO-MIXIN-ZERO-ERR`) | `0` lỗi Mixin |
+| **HO-1** | **200 lần kiểm khi chưa từng giao dịch dân làng thật (+ có merchant mod)** | `HO-1-NO-ENCOUNTER` | `enc_count == 0` |
+| **HO-2-3** | **Tự gặp tại cả sảnh giao dịch (`>= 3` dân làng có nghề trong `16m`) lẫn làng (`>= 5` giường chiếm trong `48m` qua `h.is(PoiTypes.HOME)`), cooldown từ chối/bỏ qua** | `HO-2-3-ENCOUNTER-COOLDOWNS` | Nêu đúng `fee=30 cap=32 tier=1`; cả 2 cooldown trả `cd=false` |
+| **HO-4-5-9-10-12-13** | **Bán khớp vanilla, giảm giá chữa Zombie Villager khi chủ offline (`specialPrice` hoàn về `0`), `0` orb XP, XP dân làng tăng, bỏ qua giao dịch mua & đồ enchant/đổi tên/shulker/giữ chỗ & dân làng hết lượt** | `HO-4-5-9-10-12-13-PARITY-GUARDS` | `slot0_left=16`, `emerald=1`, `bread=0`, `xp_orbs=Test failed`, `v_spec=0`, `v_oos_uses=12`, `sword/shulker/renamed` nguyên vẹn |
+| **HO-7-8** | **Trần ngày game `24.000` tick (`time add` không đặt lại trần; `tick sprint` qua mốc đặt lại); bậc 5 không trần (`cap=0`)** | `HO-7-8-DAILY-CAP` | Dừng tại `32`, giữ `32` sau `time add 14000`, reset sau `gt=24275` |
+| **HO-14-15-16-19** | **Cờ tắt chặn tự gặp; `MobSpawnReasonMixin` gắn `mc1_from_spawner` trên spawner thật; quái spawner `0` tiến độ / quái thường `+1`; `completequest` trùng + restart cộng đúng 1 lần; bậc 5 thưởng `64` Emerald miễn phí** | `HO-14-15-16-19-FLAG-QUEST-T5` | `spawner_tag_seen=true`, `prog: 0→1`, `feeFree=64` sau 3 lần gọi + restart |
+| **HO-11** | **Crash giữa lúc bán (`wheat_sold_pre > 0`, chờ `15s` không `save-all`, `SIGKILL`)** | `HO-11-SIGKILL` | `em_after <= wheat_sold_after`, không tạo Emerald khống |
+
 ---
 
 ## 3. Quy Trình Dọn Sạch Bắt Buộc Sau Mọi Đợt Chạy QA
