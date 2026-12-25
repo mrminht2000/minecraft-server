@@ -22,6 +22,9 @@ class WorkerChatContext:
 
 
 _INTENT_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("mark_drop_chest", ("drop chest", "shared chest", "inbox chest", "ruong chung", "do chung")),
+    ("propose_layout", ("propose", "suggest layout", "storage layout", "de xuat", "chia kho", "sap xep lai kho")),
+    ("label_chest", ("this chest", "ruong nay de", "ruong nay chua", "de o ruong nay", "in this chest")),
     ("stop", ("quit", "dismiss", "stop working", "leave", "fire you", "nghi viec", "thoi viec", "cho nghi", "tra do")),
     ("pause", ("pause", "hold on", "wait here", "tam dung", "dung lai", "nghi mot chut")),
     ("resume", ("resume", "continue", "keep going", "lam tiep", "tiep tuc")),
@@ -30,9 +33,11 @@ _INTENT_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("ask_price", ("how much", "cost", "price", "rate", "wage", "fee", "gia bao nhieu", "bao nhieu", "ton bao nhieu", "phi")),
     ("queue_status", ("queue", "wait", "turn", "hang cho", "bao lau", "thu may")),
     ("status", ("status", "progress", "balance", "done", "tien do", "con bao nhieu", "so du", "lam duoc")),
+    ("confirm_no", ("thoi huy", "cancel", "deny", "khong", "thoi", "no")),
+    ("confirm_yes", ("dong y", "chap nhan", "confirm", "agree", "chot", "yes", "ok", "co")),
 )
 
-_CONFIRM_REQUIRED_INTENTS: frozenset[str] = frozenset({"expand_zone", "change_task", "stop"})
+_CONFIRM_REQUIRED_INTENTS: frozenset[str] = frozenset({"expand_zone", "change_task", "stop", "propose_layout"})
 
 
 def _clean(text: str) -> str:

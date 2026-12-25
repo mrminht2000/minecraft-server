@@ -237,3 +237,4 @@ Toàn bộ bảng giá và 12 nhân vật thợ làm thuê (6 loại chính + 6 
   - `dorin`: `DwarvenSmith` (`classic`) | `brokk`: `Dwarffighter` (`classic`)
   - `kestrel`: `Cartographer` (`classic`) | `wren`: `WoodelfArcher` (`slim`)
   - `bram`: `lumberjack` (`classic`) | `rurik`: `ForgeMaster` (`classic`)
+- **H1 Mira / Isolde (`AI_WORKER_MIRA=false`):** thuê lần đầu qua Barnaby (tự mở khóa `worker_unlocked:mira:<player>` để gọi lại bằng `@mira` bất cứ đâu trong Overworld). Bảng ánh xạ danh mục phụ đặt tại `ai-director/personas/mira_categories.yaml` và đồng bộ xuống Java qua `humanai mira synccats <json>`. Đề xuất chia kho (`propose_layout`) luôn chờ chính chủ hợp đồng xác nhận trong 60s trước khi gắn biển.

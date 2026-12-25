@@ -55,6 +55,7 @@ AI_WORKER_DORIN=false
 AI_WORKER_KESTREL=false
 AI_COMPANION_V2=false
 BRAM_CONTRACT_V2=false
+# Mira categories YAML: ai-director/personas/mira_categories.yaml (synced via `humanai mira synccats`)
 
 # --- LLM Routing (Tùy chọn — bỏ trống vẫn chạy 100% Offline Brain) ---
 # 1. Primary fast local gateway (khuyến nghị alias no-think + shared prefix cache)

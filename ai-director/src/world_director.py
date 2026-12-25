@@ -70,6 +70,7 @@ from .worker_chat import (
     WorkerChatContext,
     WorkerProactiveLimiter,
     build_worker_return_summary,
+    detect_worker_chat_intent,
 )
 from .worker_config import WorkerConfigCatalog
 
@@ -397,6 +398,9 @@ class WorldDirector:
         self._worker_wake_queue: list[tuple[str, str, str]] = []
         self._last_worker_spawn_at: float = -1e9
         self._worker_pending_summaries: dict[str, list[WorkerChatContext]] = {}
+        self._worker_lock = asyncio.Lock()
+        self._pending_worker_confirms: dict[str, dict[str, Any]] = {}
+        self._mira_custom_cats: dict[str, list[str]] = self._load_mira_categories_json()
         self.post_death_grace_until: dict[str, float] = {}  # player_lower -> unix_ts (15m PvP spawn grace)
         self.afk_death_locks: dict[str, tuple[float, float, float]] = {}  # player_lower -> (x,y,z) frozen until active & moved > 10m
         self.chat_rate_limit: dict[str, float] = {}
@@ -2273,6 +2277,11 @@ class WorldDirector:
                 await self._handle_builder_chat(player, message, received_at=received_at)
                 return
             await self.rcon.system_notice(player, self._msg("bram_not_hired"), "yellow")
+            return
+
+        # Direct `@mira` / `@isolde` mention (H1 storage sorter, gated by AI_WORKER_MIRA)
+        if lower.startswith("@mira") or "@mira" in lower or lower.startswith("@isolde") or "@isolde" in lower:
+            await self._handle_mira_chat(player, message)
             return
 
         # --- Minimal admin/setup helpers (regular players never need `!` prefixes!) ---
@@ -5302,6 +5311,12 @@ class WorldDirector:
         )
         wares_rule = "" if is_traitor else self._format_merchant_wares_prompt(cfg)
         move_rule = "" if is_traitor else MERCHANT_MOVE_RULE
+        if npc_id == "barnaby" and self.settings.worker_mira and not is_traitor:
+            mira_rate = self.worker_catalog.get_price("mira", "stacks_per_emerald", 54)
+            wares_rule += (
+                f"\n- You may also offer hiring Mira the Royal Quartermaster ({mira_rate} stacks/Emerald) "
+                "using tool {\"tool\":\"hire_mira\",\"args\":{}} when the player asks for storage sorting help.\n"
+            )
         override_rule = self._build_low_rep_tool_override(npc_id) if is_traitor else ""
         try:
             decision = await self.brain.decide(
@@ -5414,6 +5429,12 @@ class WorldDirector:
                 else:
                     tier = "journeyman"
             ok, note = await self._hire_builder(player, tier)
+            trade_note = f" ({note})" if note else ""
+            if not ok:
+                decision.speech = f"Hold on, {player} — {note}"
+                trade_note = ""
+        elif tool_name == "hire_mira" and npc_id == "barnaby" and self.settings.worker_mira and not is_traitor:
+            ok, note = await self._hire_mira(player, via_barnaby=True)
             trade_note = f" ({note})" if note else ""
             if not ok:
                 decision.speech = f"Hold on, {player} — {note}"
@@ -5941,7 +5962,10 @@ class WorldDirector:
             f"{self.settings.worker_extra_max_mspt:.1f}"
         )
         price_cmd = f"humanai worker syncprices {self.worker_catalog.to_java_sync_json()}"
-        for cmd in (cfg_cmd, price_cmd):
+        mira_cats_cmd = (
+            f"humanai mira synccats {json.dumps(self._mira_custom_cats, separators=(',', ':'), sort_keys=True)}"
+        )
+        for cmd in (cfg_cmd, price_cmd, mira_cats_cmd):
             try:
                 resp = await self.rcon.command(cmd)
                 if "Unknown or incomplete command" in resp or "Incorrect argument" in resp:
@@ -6002,6 +6026,245 @@ class WorldDirector:
                 notice = self.worker_catalog.pop_price_notice_if_ready(cid, is_online=True, lang=lang)
                 if notice:
                     await self.rcon.system_notice(player, notice, "gold")
+
+    def _load_mira_categories_json(self) -> dict[str, list[str]]:
+        path = self.settings.personas_dir / "mira_categories.yaml"
+        if not path.is_file():
+            return {}
+        try:
+            raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+            cats = raw.get("categories") if isinstance(raw, dict) else {}
+            inverted: dict[str, list[str]] = {}
+            if isinstance(cats, dict):
+                for cat, items in cats.items():
+                    if not isinstance(items, list):
+                        continue
+                    ck = str(cat).strip().lower()
+                    for item in items:
+                        ik = str(item).strip().lower()
+                        if ik:
+                            inverted.setdefault(ik, []).append(ck)
+            return inverted
+        except Exception as exc:  # noqa: BLE001
+            log.warning("Could not load mira_categories.yaml: %s", exc)
+            return {}
+
+    def _format_mira_extra_quote(self, lang: str = "en") -> str:
+        base = self.worker_catalog.get_price("mira", "stacks_per_emerald", 54)
+        mult = 1.0 + max(0, self.settings.worker_extra_price_percent) / 100.0
+        eff = max(1, int(base // mult))
+        if lang == "vi":
+            return f"Mira đang bận — bạn có thể chờ xoay vòng ({base} stack/E) hoặc thuê Isolde ngay ({eff} stack/E)."
+        return f"Mira is busy — wait in rotation ({base} stacks/E) or hire Isolde now ({eff} stacks/E)."
+
+    async def _hire_mira(
+        self,
+        player: str,
+        *,
+        via_barnaby: bool,
+        want_extra: bool = False,
+    ) -> tuple[bool, str]:
+        p = sanitize_player(player)
+        p_key = p.lower()
+        is_vi = self.settings.message_lang == "vi"
+        if not self.settings.worker_mira:
+            return False, "Mira hiện đang tắt." if is_vi else "Mira is currently disabled."
+        rep = await self.memory.get_reputation(p, "valoria_guild")
+        if is_guild_traitor(rep):
+            return (
+                False,
+                "Danh vọng Hội quá thấp để thuê thợ." if is_vi else "Guild standing is too low to hire workers.",
+            )
+        unlocked = bool(await self.memory.get_kv(f"worker_unlocked:mira:{p_key}"))
+        if not via_barnaby and not unlocked:
+            return (
+                False,
+                "Hãy gặp Barnaby để thuê Mira lần đầu trước nhé."
+                if is_vi else "Speak with Barnaby to unlock Mira for your first contract.",
+            )
+        async with self._worker_lock:
+            sel_raw = await self.rcon.command(f"humanai builder sel {p}")
+            m_sel = re.search(
+                r"dim=([a-z0-9_.:-]+)\s+pos1=(-?\d+),(-?\d+),(-?\d+)\s+pos2=(-?\d+),(-?\d+),(-?\d+)",
+                sel_raw,
+            )
+            if not m_sel:
+                return (
+                    False,
+                    "Hãy chọn vùng kho (tối đa 128×64×128) bằng Surveyor's Wand trước."
+                    if is_vi else "Select your storage zone (max 128x64x128) with the Surveyor's Wand first.",
+                )
+            dim = m_sel.group(1)
+            if dim != "minecraft:overworld":
+                return (
+                    False,
+                    "Mira chỉ làm việc trong Overworld." if is_vi else "Mira only works in the Overworld.",
+                )
+            x1, y1, z1 = int(m_sel.group(2)), int(m_sel.group(3)), int(m_sel.group(4))
+            x2, y2, z2 = int(m_sel.group(5)), int(m_sel.group(6)), int(m_sel.group(7))
+            if (abs(x2 - x1) + 1) > 128 or (abs(y2 - y1) + 1) > 64 or (abs(z2 - z1) + 1) > 128:
+                return (
+                    False,
+                    "Vùng kho vượt quá giới hạn 128×64×128."
+                    if is_vi else "Storage zone exceeds the 128x64x128 limit.",
+                )
+            wid = "isolde" if (want_extra and self.settings.worker_mode == "multiple") else "mira"
+            ch = self.worker_catalog.characters.get(wid) or {"mc_name": wid.capitalize(), "skin_source": "Elvenqueen"}
+            mc_name = str(ch["mc_name"])
+            skin_src = str(ch.get("skin_source", ""))
+            create_res = await self.rcon.command(f"humanai worker create mira {mc_name} {p}")
+            if create_res.startswith("ERR"):
+                return False, create_res
+            cid = f"mira-{p_key}"
+            z_res = await self.rcon.command(
+                f'humanai worker setzone {cid} "minecraft:overworld" {x1} {y1} {z1} {x2} {y2} {z2}'
+            )
+            if z_res.startswith("ERR"):
+                await self.rcon.command(f"humanai worker stop {cid}")
+                return False, z_res
+            px, py, pz = min(x1, x2), min(y1, y2), min(z1, z2)
+            await self.rcon.command(f"humanai worker placekit {cid} {px} {py} {pz}")
+            await self.rcon.command(f"humanai mira placedrop {cid} {px + 1} {py} {pz}")
+            await self.rcon.command(f"humanai mira start {cid}")
+            await self._preseed_skinrestorer_file(mc_name, skin_src, npc_id=wid)
+            await self.rcon.command(
+                f"player {mc_name} spawn at {px + 1.5:.1f} {py:.1f} {pz + 1.5:.1f} facing 0 0 in minecraft:overworld in survival"
+            )
+            await self.rcon.command(f"humanai worker register {mc_name}")
+            await self._apply_fake_player_skin(mc_name, skin_src, npc_id=wid)
+            self._active_workers[wid] = {
+                "mc_name": mc_name,
+                "owner": p,
+                "worker_type": "mira",
+                "contract_id": cid,
+                "spawned_at": time.time(),
+            }
+            if via_barnaby:
+                await self.memory.set_kv(f"worker_unlocked:mira:{p_key}", True)
+            rate = self.worker_catalog.get_price("mira", "stacks_per_emerald", 54)
+            msg = (
+                f"{mc_name} đã nhận hợp đồng ({rate} stack/Emerald) — bỏ Emerald vào rương lương cạnh rương đồ chung!"
+                if is_vi
+                else f"{mc_name} hired ({rate} stacks/Emerald) — drop Emeralds in the pay chest beside your drop chest!"
+            )
+            return True, msg
+
+    async def _handle_mira_chat(self, player: str, message: str) -> None:
+        p = sanitize_player(player)
+        p_key = p.lower()
+        is_vi = _is_vietnamese(message) or self.settings.message_lang == "vi"
+        lang = "vi" if is_vi else "en"
+        if not self.settings.worker_mira:
+            await self.rcon.system_notice(
+                p,
+                "Mira hiện đang tắt trên máy chủ." if is_vi else "Mira is currently disabled on this server.",
+                "yellow",
+            )
+            return
+        active_info = next(
+            (v for v in self._active_workers.values() if v.get("worker_type") == "mira" and str(v.get("owner", "")).lower() == p_key),
+            None,
+        )
+        cid = str(active_info.get("contract_id", f"mira-{p_key}")) if active_info else f"mira-{p_key}"
+        mc_name = str(active_info.get("mc_name", "Mira")) if active_info else "Mira"
+        intent = detect_worker_chat_intent(message)
+        now = time.time()
+
+        # Check player-scoped confirmation gate BEFORE any other action (player B cannot confirm A!)
+        pending = self._pending_worker_confirms.get(p_key)
+        if pending and now <= float(pending.get("expires_at", 0.0)):
+            if intent == "confirm_yes":
+                self._pending_worker_confirms.pop(p_key, None)
+                if pending.get("kind") == "propose_layout":
+                    applied = 0
+                    for x, y, z, cat in pending.get("proposals", []):
+                        await self.rcon.command(f"humanai mira labelpos {pending['contract_id']} {x} {y} {z} {cat}")
+                        applied += 1
+                    line = (
+                        f"Đã gắn biển cho {applied} rương theo đề xuất."
+                        if is_vi else f"Labeled {applied} chests per the approved layout."
+                    )
+                    await self.rcon.system_notice(p, line, "light_purple")
+                    return
+            elif intent == "confirm_no":
+                self._pending_worker_confirms.pop(p_key, None)
+                await self.rcon.system_notice(
+                    p,
+                    "Đã hủy đề xuất, chưa đổi biển rương nào." if is_vi else "Cancelled layout proposal; no signs changed.",
+                    "yellow",
+                )
+                return
+
+        if not active_info and intent not in {"ask_price"}:
+            ok, note = await self._hire_mira(p, via_barnaby=False)
+            await self.rcon.system_notice(p, note, "light_purple" if ok else "yellow")
+            return
+
+        if intent == "ask_price":
+            quote = self.worker_catalog.format_quote("mira", lang)
+            await self.rcon.system_notice(p, quote, "light_purple")
+            return
+        if intent == "propose_layout":
+            raw = await self.rcon.command(f"humanai mira propose {cid}")
+            props: list[tuple[int, int, int, str]] = []
+            if raw.startswith("PROPOSAL "):
+                body = raw[len("PROPOSAL "):].strip()
+                for part in body.split(";"):
+                    m_p = re.match(r"^(-?\d+),(-?\d+),(-?\d+)=(.+)$", part.strip())
+                    if m_p:
+                        props.append((int(m_p.group(1)), int(m_p.group(2)), int(m_p.group(3)), m_p.group(4).strip()))
+            if not props:
+                await self.rcon.system_notice(
+                    p,
+                    "Không có rương chưa đánh dấu nào cần đề xuất." if is_vi else "No unmarked chests need layout suggestions.",
+                    "light_purple",
+                )
+                return
+            self._pending_worker_confirms[p_key] = {
+                "kind": "propose_layout",
+                "contract_id": cid,
+                "proposals": props,
+                "expires_at": now + 60.0,
+            }
+            preview = ", ".join(f"({x},{y},{z})→{cat}" for x, y, z, cat in props[:6])
+            msg = (
+                f"Đề xuất: {preview}. Nhắn 'đồng ý' trong 60s để gắn biển hoặc 'thôi' để hủy."
+                if is_vi else f"Proposed: {preview}. Say 'yes' within 60s to label or 'no' to cancel."
+            )
+            await self.rcon.system_notice(p, msg, "light_purple")
+            return
+        if intent == "mark_drop_chest":
+            res = await self.rcon.command(f"humanai mira label {cid} {p} Đồ chung|Drop Chest")
+            await self.rcon.system_notice(
+                p,
+                f"Đã đánh dấu rương chung ({res})." if not res.startswith("ERR") else res,
+                "light_purple" if not res.startswith("ERR") else "red",
+            )
+            return
+        if intent == "label_chest":
+            res = await self.rcon.command(f"humanai mira label {cid} {p} {message[:60]}")
+            await self.rcon.system_notice(
+                p,
+                f"Đã gắn biển rương ({res})." if not res.startswith("ERR") else res,
+                "light_purple" if not res.startswith("ERR") else "red",
+            )
+            return
+        if intent == "pause":
+            res = await self.rcon.command(f"humanai worker pause {cid} owner")
+            await self.rcon.system_notice(p, f"{mc_name}: {res}", "light_purple")
+            return
+        if intent == "resume":
+            await self.rcon.command(f"humanai worker resume {cid}")
+            await self.rcon.command(f"humanai mira start {cid}")
+            await self.rcon.system_notice(p, f"{mc_name}: {'Đã làm tiếp.' if is_vi else 'Resuming sorting.'}", "light_purple")
+            return
+        if intent == "stop":
+            res = await self.rcon.command(f"humanai worker stop {cid}")
+            self._active_workers.pop(mc_name.lower(), None)
+            await self.rcon.system_notice(p, f"{mc_name}: {res}", "yellow")
+            return
+        st_raw = await self.rcon.command(f"humanai mira status {cid}")
+        await self.rcon.system_notice(p, st_raw, "light_purple")
 
     async def _tick_builder_contracts(self, now: float) -> None:
         """Enforce Bram contract expiration; extend +300s if actively WORKING (not PAUSED)."""
