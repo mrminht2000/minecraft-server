@@ -58,3 +58,16 @@
   - `SHIELDED`: `"Wood again? Come trade blows!"`
   - `FLEEING`: `"Running off after one arrow?"`
 - **Container production:** cả 6 container (`ai-director-1`, `backup-1`, `limbo-1`, `mc-1`, `ninerouter-1`, `proxy-1`) giữ nguyên `restarts=0` và `StartedAt` không đổi.
+
+---
+
+## 4. Báo Cáo `H0.1` — Kiểm Chứng Bytecode & Live Probe `T1`–`T4` (MC `26.4.1`)
+
+Chạy trên server cô lập `/home/ubuntu/mc1-h0-probe` (`127.0.0.1:25598`, `--cpus=2`, `4g`, flat world, `VIEW_DISTANCE=6`, `SIMULATION_DISTANCE=6`, đã dọn sạch) bằng [scripts/test-phase-h0-probes.py](../../scripts/test-phase-h0-probes.py) kết hợp đọc bytecode `server-26.4.1.jar`.
+
+| Mã | Kết quả | Bằng chứng đo trực tiếp | Quyết định thiết kế |
+|---|---|---|---|
+| **T1** | **ĐẠT (`true`)** | `online=0`, `forceload add 2000 2000`, `random_tick_speed=300`, sau `213` tick: `wheat[age=0] -> age=2` (`forEachBlockTickingChunk` gọi `tickChunk` độc lập với người chơi) | Chunk `setChunkForced` vẫn lớn cây khi không có người chơi gần (miễn server chưa pause theo `PAUSE_WHEN_EMPTY_SECONDS`) |
+| **T2** | **Cần mixin phòng thủ** | Bytecode `Player.canBeSeenAsEnemy()` kiểm `!getAbilities().invulnerable && super.canBeSeenAsEnemy()`; probe `humanai god ProbeInv` giữ `0b/0b` và Creeper biến mất ở cả control lẫn test (`floor_damaged=false`, `hp=20.0f` — kết luận live chưa đủ chặt) | Đặt **cả** `setInvulnerable(true)` lẫn `getAbilities().invulnerable = true`, **và** thêm `MobSetTargetMixin` chặn mọi mob nhắm vào thợ; kiểm lại live với Creeper trên nền đất ở nghiệm thu H0 |
+| **T3** | **CÓ gọi Phantom (`true`)** | Bytecode `PhantomSpawner.tick` lặp toàn bộ `level.players()` (không lọc fake player), kiểm `Stats.CUSTOM.TIME_SINCE_REST >= 72000`; probe đo `ProbeAwake` tăng `1 -> 126` sau `125` tick | Worker bắt buộc reset `Stats.TIME_SINCE_REST` về `0` định kỳ mỗi `200` tick |
+| **T4** | **Đo xong + có thể giảm viewDistance** | `0` bot: `0.8ms`, `1.769GiB` • `3` bot (`300m` cách nhau): `5.2ms`, `1.835GiB` (`+66MiB`) • `6` bot: `10.4ms`, `1.888GiB` (`+119MiB`, `~20MiB/bot`, `~1.6ms/bot`). `ChunkMap.getPlayerViewDistance` đọc `requestedViewDistance` clamp `[2, serverViewDistance]` | Gọi `updateOptions(ClientInformation viewDistance=2)` khi worker spawn để hạ chunk theo dõi mỗi worker về tối thiểu `2`; giữ trần mặc định `AI_WORKER_MAX_ONLINE=6` |
