@@ -1137,37 +1137,42 @@ public final class HumanAiController {
             return;
         }
         int maxAllowedGapples = state.style.maxGapples + (state.policy.adaptationLevel >= 3 ? 1 : 0);
+        boolean hasHealConsumable = (state.gapplesUsed < maxAllowedGapples && findHotbarItem(bot, Items.GOLDEN_APPLE) >= 0)
+                || (state.style.isCleric && findHotbarSplashPotion(bot, 1) >= 0);
 
         // --- Priority A2 (HP.2): Bounded Heal-Retreat checked BEFORE starting a fresh Golden Apple! ---
         if (state.retreatTicks > 0) {
-            Vec3 escapeDest = state.coverTargetPos;
-            if (escapeDest == null) {
-                escapeDest = findCoverPosition(bot, targetPos, 10);
-                if (escapeDest == null) {
-                    Vec3 awayDir = bot.position().subtract(targetPos);
-                    double aNorm = Math.max(0.01, Math.hypot(awayDir.x, awayDir.z));
-                    escapeDest = new Vec3(
-                            bot.getX() + (awayDir.x / aNorm) * 10.0,
-                            bot.getY(),
-                            bot.getZ() + (awayDir.z / aNorm) * 10.0
-                    );
-                }
-                state.coverTargetPos = escapeDest;
-            }
-            moveTowardPoint(bot, pack, state, manager, escapeDest, true);
-            if (hpRatio < 0.70f && state.gapplesUsed < maxAllowedGapples && !state.isEatingGapple) {
-                int appleSlot = findHotbarItem(bot, Items.GOLDEN_APPLE);
-                if (appleSlot >= 0) {
-                    startEatConsumable(bot, pack, state, appleSlot, false);
-                }
-            }
-            if (state.retreatTicks == 1) {
+            if (!HpCombatPolicy.shouldContinueHealRetreat(state.retreatTicks, hpRatio, hasHealConsumable)) {
+                state.retreatTicks = 0;
                 state.coverTargetPos = null;
+            } else {
+                Vec3 escapeDest = state.coverTargetPos;
+                if (escapeDest == null) {
+                    escapeDest = findCoverPosition(bot, targetPos, 10);
+                    if (escapeDest == null) {
+                        Vec3 awayDir = bot.position().subtract(targetPos);
+                        double aNorm = Math.max(0.01, Math.hypot(awayDir.x, awayDir.z));
+                        escapeDest = new Vec3(
+                                bot.getX() + (awayDir.x / aNorm) * 10.0,
+                                bot.getY(),
+                                bot.getZ() + (awayDir.z / aNorm) * 10.0
+                        );
+                    }
+                    state.coverTargetPos = escapeDest;
+                }
+                moveTowardPoint(bot, pack, state, manager, escapeDest, true);
+                if (hpRatio < 0.70f && state.gapplesUsed < maxAllowedGapples && !state.isEatingGapple) {
+                    int appleSlot = findHotbarItem(bot, Items.GOLDEN_APPLE);
+                    if (appleSlot >= 0) {
+                        startEatConsumable(bot, pack, state, appleSlot, false);
+                    }
+                }
+                if (state.retreatTicks == 1) {
+                    state.coverTargetPos = null;
+                }
+                return;
             }
-            return;
         }
-        boolean hasHealConsumable = (state.gapplesUsed < maxAllowedGapples && findHotbarItem(bot, Items.GOLDEN_APPLE) >= 0)
-                || (state.style.isCleric && findHotbarSplashPotion(bot, 1) >= 0);
         boolean isBossOrMiniBoss = bot.getMaxHealth() >= 48.0f;
         if (state.retreatCooldownTicks == 0
                 && HpCombatPolicy.canHealRetreat(hpRatio, hasHealConsumable, state.healRetreatsUsed, isBossOrMiniBoss)) {

@@ -39,6 +39,7 @@ public final class HpCombatPolicy {
     public static final int TACTIC_MAX_TICKS = 200;            // 10s
     public static final int TACTIC_DEFAULT_TICKS = 160;        // 8s
     public static final float HEAL_RETREAT_HP_RATIO = 0.34f;
+    public static final float HEAL_RETREAT_DONE_HP_RATIO = 0.70f;
     public static final int MAX_HEAL_RETREAT_TICKS = 100;      // 5s
     public static final double BAIT_MAX_DIST = 5.0;
     public static final long BAIT_COOLDOWN_TICKS = 400L;       // 20s
@@ -147,6 +148,11 @@ public final class HpCombatPolicy {
         }
         int maxRetreats = isBossOrMiniBoss ? 2 : 1;
         return retreatsUsed < maxRetreats;
+    }
+
+    /** Ends bounded heal-retreat early as soon as HP recovers >= 70% or the healing item is spent. */
+    public static boolean shouldContinueHealRetreat(int retreatTicksRemaining, float hpRatio, boolean hasHealConsumable) {
+        return retreatTicksRemaining > 0 && hasHealConsumable && hpRatio < HEAL_RETREAT_DONE_HP_RATIO;
     }
 
     public static boolean canBaitAndRetreat(double dist, long serverTick, long lastBaitTick) {

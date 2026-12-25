@@ -79,6 +79,10 @@ public final class HpCombatPolicyTest {
         assertTrue(!HpCombatPolicy.canHealRetreat(0.34f, true, 0, false), "HP >= 34% cannot heal-retreat");
         assertTrue(!HpCombatPolicy.canHealRetreat(0.20f, false, 0, false), "without consumable cannot heal-retreat");
         assertTrue(HpCombatPolicy.MAX_HEAL_RETREAT_TICKS <= 100, "heal-retreat duration <= 5s");
+        assertTrue(HpCombatPolicy.shouldContinueHealRetreat(60, 0.30f, true), "keep retreating while injured with consumable");
+        assertTrue(!HpCombatPolicy.shouldContinueHealRetreat(60, 0.72f, true), "stop retreating once HP >= 70%");
+        assertTrue(!HpCombatPolicy.shouldContinueHealRetreat(60, 0.50f, false), "stop retreating once consumable is spent");
+        assertTrue(!HpCombatPolicy.shouldContinueHealRetreat(0, 0.30f, true), "stop retreating when timer expires");
 
         // 5. bait_and_retreat gated to <= 5m and 20s (400 tick) cooldown
         assertTrue(HpCombatPolicy.canBaitAndRetreat(4.9, 400L, 0L), "bait allowed at 4.9m after 20s");
