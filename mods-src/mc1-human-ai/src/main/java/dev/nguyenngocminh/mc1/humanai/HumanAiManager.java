@@ -124,6 +124,7 @@ public final class HumanAiManager {
         int stuckTicks;
         int unstuckCooldownTicks;
         int jumpCooldownTicks;
+        final NpcWaterHelper.WaterTracker waterTracker = new NpcWaterHelper.WaterTracker();
 
         MerchantWalkState(UUID targetUuid, int remainingTicks, Vec3 startPos) {
             this.targetUuid = targetUuid;
@@ -834,7 +835,7 @@ public final class HumanAiManager {
                     || ws.lastPathGoal == null
                     || ws.lastPathGoal.distSqr(goalBlock) > 6.25;
             if (needRepath) {
-                ws.navPath = HumanPathfinder.findPath(level, bot.blockPosition(), goalBlock, 260);
+                ws.navPath = HumanPathfinder.findPath(level, bot.blockPosition(), goalBlock, 600, NpcWaterHelper.hasWaterBreathing(bot));
                 ws.navIndex = 0;
                 ws.lastPathTick = serverTick;
                 ws.lastPathGoal = goalBlock;
@@ -887,9 +888,14 @@ public final class HumanAiManager {
             pack.setSprinting(dist > 4.5);
 
             boolean stepUp = (ws.navIndex < ws.navPath.size()) && (ws.navPath.get(ws.navIndex).getY() > bot.getY() + 0.35);
-            if (bot.isInWater() || (bot.onGround() && ws.jumpCooldownTicks == 0 && (stepUp || bot.horizontalCollision))) {
-                pack.start(EntityPlayerActionPack.ActionType.JUMP, EntityPlayerActionPack.Action.once());
-                ws.jumpCooldownTicks = 7;
+            if (bot.isInWater() || bot.isInLava()) {
+                NpcWaterHelper.setSwimUp(bot, pack, ws.waterTracker, true);
+            } else {
+                NpcWaterHelper.setSwimUp(bot, pack, ws.waterTracker, false);
+                if (bot.onGround() && ws.jumpCooldownTicks == 0 && (stepUp || bot.horizontalCollision)) {
+                    pack.start(EntityPlayerActionPack.ActionType.JUMP, EntityPlayerActionPack.Action.once());
+                    ws.jumpCooldownTicks = 7;
+                }
             }
         }
     }

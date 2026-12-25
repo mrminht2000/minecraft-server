@@ -59,7 +59,15 @@ docker run --rm \
       CP="${CP}:${j}"
     done
 
-    find /src/src/test/java -name "*.java" > /tmp/test-sources.txt
+    find /src/src/test/java -name "*.java" | sort > /tmp/test-sources.txt
     javac --release 25 -cp "${CP}" -d /tmp/test-classes @/tmp/test-sources.txt
-    java -cp "/tmp/test-classes:${CP}" dev.nguyenngocminh.mc1.humanai.BuilderJobManagerClassifyTest
+    TEST_CLASSES=$(cd /tmp/test-classes && find . -name "*Test.class" | sed -e "s|^\./||" -e "s|\.class$||" -e "s|/|.|g" | sort)
+    if [[ -z "${TEST_CLASSES}" ]]; then
+      echo "ERROR: No *Test classes compiled." >&2
+      exit 1
+    fi
+    for cls in ${TEST_CLASSES}; do
+      echo "=== Running ${cls} ==="
+      java -cp "/tmp/test-classes:${CP}" "${cls}"
+    done
   '

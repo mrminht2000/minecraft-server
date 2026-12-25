@@ -162,7 +162,9 @@ public final class HumanAiController {
         }
 
         if (bot.isInWater() || bot.isInLava()) {
-            triggerJump(pack, state, 2);
+            NpcWaterHelper.setSwimUp(bot, pack, state.waterTracker, true);
+        } else {
+            NpcWaterHelper.setSwimUp(bot, pack, state.waterTracker, false);
         }
 
         // Human-like Water MLG / Fire Extinguish (auto-cleaned after 1.1s, never ruins builds!)
@@ -615,7 +617,7 @@ public final class HumanAiController {
                 || state.lastPathGoal == null
                 || state.lastPathGoal.distSqr(goalBlock) > 6.25;
         if (needRepath) {
-            state.navPath = HumanPathfinder.findPath(level, bot.blockPosition(), goalBlock, 260);
+            state.navPath = HumanPathfinder.findPath(level, bot.blockPosition(), goalBlock, 600, NpcWaterHelper.hasWaterBreathing(bot));
             state.navIndex = 0;
             state.lastPathTick = state.tickAge;
             state.lastPathGoal = goalBlock;
@@ -672,7 +674,7 @@ public final class HumanAiController {
             pack.setSprinting(sprint);
             boolean stepUp = usingPath && (state.navPath.get(state.navIndex).getY() > bot.getY() + 0.35);
             if (bot.isInWater()) {
-                triggerJump(pack, state, 4);
+                NpcWaterHelper.setSwimUp(bot, pack, state.waterTracker, true);
             } else if (bot.onGround() && state.jumpCooldownTicks == 0 && (stepUp || bot.horizontalCollision)) {
                 triggerJump(pack, state, 7);
             } else {
@@ -739,7 +741,7 @@ public final class HumanAiController {
             pack.setSneaking(false);
             pack.setForward(1.0f);
             pack.setSprinting(true);
-            triggerJump(pack, state, 3);
+            NpcWaterHelper.setSwimUp(bot, pack, state.waterTracker, true);
             return;
         }
 
@@ -853,6 +855,80 @@ public final class HumanAiController {
             Vec3 toBot = bot.position().subtract(targetPos);
             boolean sprintingAway = target.isSprinting() && dist >= 6.0 && targetVel.dot(toBot) < -0.05;
             state.telemetry.sample(dist, heightDiff, target.isBlocking(), sprintingAway);
+        }
+
+        // --- Priority 0 (HP.1): Air-supply & surface priority overrides eating/shield/retreat ---
+        boolean hasWb = NpcWaterHelper.hasWaterBreathing(bot);
+        boolean inWater = bot.isInWater();
+        float airRatio = NpcWaterHelper.getAirRatio(bot);
+        if (inWater && !hasWb) {
+            BlockPos headPos = BlockPos.containing(bot.getX(), bot.getEyeY(), bot.getZ());
+            NpcWaterHelper.AirEscapeResult airEsc = NpcWaterHelper.findAirEscape(bot.level(), headPos, manager, 400, 16);
+            HpSwimPolicy.AirDecision airDec = HpSwimPolicy.evaluateAir(
+                    airRatio, true, true, airEsc.upwardBlocked(), false, state.waterTracker.recoveringAir
+            );
+            state.waterTracker.recoveringAir = airDec.recoveringAir();
+            if (airDec.action() == HpSwimPolicy.AirAction.EMERGENCY_BLINK) {
+                Vec3 airSpot = NpcWaterHelper.findEmergencyAirSpot(bot.level(), bot.blockPosition(), 16);
+                if (airSpot != null) {
+                    bot.level().sendParticles(ParticleTypes.BUBBLE_POP, bot.getX(), bot.getY() + 1.0, bot.getZ(), 18, 0.4, 0.5, 0.4, 0.05);
+                    bot.setPos(airSpot.x, airSpot.y, airSpot.z);
+                    bot.setDeltaMovement(Vec3.ZERO);
+                    bot.fallDistance = 0.0f;
+                    state.waterTracker.clearDig(bot);
+                    HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] TELEPORT {} move=AIR_EMERGENCY_BLINK combat=true cd_ticks=900 dist=0.0", state.botName);
+                }
+                NpcWaterHelper.setSwimUp(bot, pack, state.waterTracker, true);
+                return;
+            }
+            if (airDec.mustSurface()) {
+                stopActiveCombatItems(bot, pack, state);
+                NpcWaterHelper.setSwimUp(bot, pack, state.waterTracker, true);
+                if (airDec.action() == HpSwimPolicy.AirAction.DIG_FOR_AIR && airEsc.digBlock() != null) {
+                    NpcWaterHelper.tickProgressiveDig(bot, bot.level(), airEsc.digBlock(), state.waterTracker, manager, null);
+                } else {
+                    state.waterTracker.clearDig(bot);
+                    if (airEsc.foundAir() && airEsc.firstStep() != null && !airEsc.firstStep().equals(headPos)) {
+                        Vec3 step = Vec3.atCenterOf(airEsc.firstStep());
+                        smoothLookAt(bot, pack, state, step, 30.0f);
+                        pack.setForward(1.0f);
+                        pack.setSprinting(false);
+                    }
+                }
+                // Still strike back if target is right within melee reach while surfacing!
+                if (dist <= MELEE_REACH && bot.hasLineOfSight(target) && bot.getAttackStrengthScale(0.5f) >= 0.90f) {
+                    bot.attack(target);
+                    bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+                    bot.resetAttackStrengthTicker();
+                }
+                return;
+            }
+            state.waterTracker.clearDig(bot);
+        } else {
+            state.waterTracker.recoveringAir = false;
+            state.waterTracker.clearDig(bot);
+        }
+
+        // HP.1.7: Target deep underwater -> non-water-breathing NPCs hold on surface/shore and use ranged instead of diving!
+        if (!hasWb && NpcWaterHelper.isTargetDeepUnderwater(bot.level(), target)) {
+            if (bot.isInWater()) {
+                NpcWaterHelper.setSwimUp(bot, pack, state.waterTracker, true);
+                Vec3 shore = NpcWaterHelper.findNearestDryShore(bot.level(), bot.blockPosition(), 16);
+                if (shore != null) {
+                    moveTowardPoint(bot, pack, state, manager, shore, false);
+                    return;
+                }
+            }
+            int rangedBow = findHotbarItem(bot, Items.BOW);
+            if (rangedBow >= 0 && hasArrowInInventory(bot)) {
+                tickBowCombat(bot, pack, state, target, targetVel, dist, rangedBow);
+                return;
+            }
+            pack.setForward(0.0f);
+            pack.setStrafing(state.strafeDir * 0.45f);
+            pack.setSprinting(false);
+            smoothLookAt(bot, pack, state, target.getEyePosition(), state.style.combatTurnSpeedDeg);
+            return;
         }
 
         // --- Priority A: Continue or start eating Golden Apple / Chorus Fruit ---
@@ -1742,14 +1818,17 @@ public final class HumanAiController {
 
     private static Vec3 pickSafeWaypoint(ServerPlayer bot, Vec3 homePos) {
         ServerLevel level = bot.level();
-        for (int i = 0; i < 8; i++) {
+        boolean allowWater = NpcWaterHelper.hasWaterBreathing(bot);
+        for (int i = 0; i < 12; i++) {
             double angle = ThreadLocalRandom.current().nextDouble(0, Math.PI * 2.0);
             double radius = 6.0 + ThreadLocalRandom.current().nextDouble(13.0);
             double wx = homePos.x + Math.cos(angle) * radius;
             double wz = homePos.z + Math.sin(angle) * radius;
             BlockPos foot = BlockPos.containing(wx, bot.getY(), wz);
-            if (!HumanPathfinder.isDangerousBlock(level.getBlockState(foot))
-                    && !HumanPathfinder.isDangerousBlock(level.getBlockState(foot.below()))) {
+            boolean safe = allowWater
+                    ? HumanPathfinder.isWalkableStand(level, foot)
+                    : HumanPathfinder.isDryWalkableStand(level, foot);
+            if (safe) {
                 return new Vec3(wx, bot.getY(), wz);
             }
         }
@@ -1810,26 +1889,7 @@ public final class HumanAiController {
     }
 
     private static boolean isNaturalTrapBlock(Block b) {
-        return b == Blocks.DIRT
-                || b == Blocks.COARSE_DIRT
-                || b == Blocks.GRASS_BLOCK
-                || b == Blocks.STONE
-                || b == Blocks.DEEPSLATE
-                || b == Blocks.SAND
-                || b == Blocks.RED_SAND
-                || b == Blocks.GRAVEL
-                || b == Blocks.POWDER_SNOW
-                || b == Blocks.COBWEB
-                || b == Blocks.NETHERRACK
-                || b == Blocks.END_STONE
-                || b == Blocks.OAK_LEAVES
-                || b == Blocks.SPRUCE_LEAVES
-                || b == Blocks.BIRCH_LEAVES
-                || b == Blocks.JUNGLE_LEAVES
-                || b == Blocks.ACACIA_LEAVES
-                || b == Blocks.DARK_OAK_LEAVES
-                || b == Blocks.MANGROVE_LEAVES
-                || b == Blocks.CHERRY_LEAVES;
+        return NpcWaterHelper.isNaturalDiggableBlock(b);
     }
 
     private static boolean tryBreakNaturalTrapBlocks(ServerPlayer bot, HumanAiState state, HumanAiManager manager) {
@@ -1867,6 +1927,9 @@ public final class HumanAiController {
     }
 
     private static void triggerJump(EntityPlayerActionPack pack, HumanAiState state, int cooldownTicks) {
+        if (state.waterTracker.swimUpActive) {
+            return;
+        }
         pack.start(EntityPlayerActionPack.ActionType.JUMP, EntityPlayerActionPack.Action.once());
         state.jumpCooldownTicks = cooldownTicks;
     }

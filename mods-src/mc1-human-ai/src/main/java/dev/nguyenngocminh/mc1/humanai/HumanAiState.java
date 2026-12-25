@@ -115,6 +115,7 @@ public final class HumanAiState {
     public int trapBreakCooldownTicks;
     public long lastVehicleEscapeTick = -200L;
     public long lastBotHitTick = 0L;
+    public final NpcWaterHelper.WaterTracker waterTracker = new NpcWaterHelper.WaterTracker();
     public float unretaliatedDmgAccum;
     public int emoteTicks;
     public String activeEmote = "";

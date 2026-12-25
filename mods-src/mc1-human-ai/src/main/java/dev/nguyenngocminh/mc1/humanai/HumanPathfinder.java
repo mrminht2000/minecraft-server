@@ -53,12 +53,14 @@ public final class HumanPathfinder {
         final Node parent;
         final double g;
         final double f;
+        final int submergedSteps;
 
-        Node(BlockPos pos, Node parent, double g, double f) {
+        Node(BlockPos pos, Node parent, double g, double f, int submergedSteps) {
             this.pos = pos;
             this.parent = parent;
             this.g = g;
             this.f = f;
+            this.submergedSteps = submergedSteps;
         }
     }
 
@@ -130,8 +132,23 @@ public final class HumanPathfinder {
             return false;
         }
         BlockState feetState = level.getBlockState(feet);
-        if (feetState.is(Blocks.WATER)) {
+        if (feetState.getFluidState().is(net.minecraft.tags.FluidTags.WATER)) {
             return !isDangerousBlock(level.getBlockState(feet.below()));
+        }
+        return isSolidSafeFloor(level, feet.below());
+    }
+
+    public static boolean isDryWalkableStand(ServerLevel level, BlockPos feet) {
+        if (!isPassableCell(level, feet) || !isPassableCell(level, feet.above())) {
+            return false;
+        }
+        BlockState feetState = level.getBlockState(feet);
+        BlockState headState = level.getBlockState(feet.above());
+        BlockState belowState = level.getBlockState(feet.below());
+        if (feetState.getFluidState().is(net.minecraft.tags.FluidTags.WATER)
+                || headState.getFluidState().is(net.minecraft.tags.FluidTags.WATER)
+                || belowState.getFluidState().is(net.minecraft.tags.FluidTags.WATER)) {
+            return false;
         }
         return isSolidSafeFloor(level, feet.below());
     }
@@ -165,6 +182,16 @@ public final class HumanPathfinder {
      * If exact goal is unreachable (e.g. target on a high wall), returns path to closest reachable tile.
      */
     public static List<BlockPos> findPath(ServerLevel level, BlockPos rawStart, BlockPos rawGoal, int maxNodes) {
+        return findPath(level, rawStart, rawGoal, maxNodes, false);
+    }
+
+    public static List<BlockPos> findPath(
+            ServerLevel level,
+            BlockPos rawStart,
+            BlockPos rawGoal,
+            int maxNodes,
+            boolean hasWaterBreathing
+    ) {
         BlockPos start = snapToWalkable(level, rawStart, 2);
         BlockPos goal = snapToWalkable(level, rawGoal, 3);
         if (start == null || goal == null) {
@@ -178,7 +205,8 @@ public final class HumanPathfinder {
         Map<Long, Double> bestG = new HashMap<>(maxNodes);
 
         double startH = heuristic(start, goal);
-        Node startNode = new Node(start, null, 0.0, startH);
+        int startSub = NpcWaterHelper.isSubmergedHead(level, start) ? 1 : 0;
+        Node startNode = new Node(start, null, 0.0, startH, startSub);
         open.add(startNode);
         bestG.put(start.asLong(), 0.0);
 
@@ -202,6 +230,27 @@ public final class HumanPathfinder {
             }
             if (cur.pos.distSqr(goal) <= 2.25) {
                 return reconstructPath(cur);
+            }
+
+            // HP.1: allow straight swim-up step when inside water!
+            boolean curInWater = level.getBlockState(cur.pos).getFluidState().is(net.minecraft.tags.FluidTags.WATER);
+            if (curInWater) {
+                BlockPos swimUp = cur.pos.above();
+                if (isWalkableStand(level, swimUp)) {
+                    boolean nFeetW = level.getBlockState(swimUp).getFluidState().is(net.minecraft.tags.FluidTags.WATER);
+                    boolean nHeadW = level.getBlockState(swimUp.above()).getFluidState().is(net.minecraft.tags.FluidTags.WATER);
+                    int nextSub = nHeadW ? (cur.submergedSteps + 1) : 0;
+                    if (!HpSwimPolicy.isSubmergedTooLong(nextSub, hasWaterBreathing)) {
+                        double depth = nHeadW ? NpcWaterHelper.waterDepthAbove(level, swimUp.above(), 6) : 0;
+                        double ng = cur.g + 1.0 + HpSwimPolicy.computeWaterStepCost(nFeetW, nHeadW, (int) depth, hasWaterBreathing) * 0.25;
+                        long nKey = swimUp.asLong();
+                        Double prevG = bestG.get(nKey);
+                        if (prevG == null || ng + 1e-4 < prevG) {
+                            bestG.put(nKey, ng);
+                            open.add(new Node(swimUp, cur, ng, ng + heuristic(swimUp, goal) * 1.15, nextSub));
+                        }
+                    }
+                }
             }
 
             for (int[] d : DIRS_8) {
@@ -232,8 +281,17 @@ public final class HumanPathfinder {
                     stepCost += 0.20 * (-dy); // safe 1-3 block drop
                 }
                 BlockState nextFeet = level.getBlockState(next);
-                if (nextFeet.is(Blocks.WATER)) {
-                    stepCost += 1.35; // prefer dry land / bridges when available
+                boolean feetWater = nextFeet.getFluidState().is(net.minecraft.tags.FluidTags.WATER);
+                boolean headWater = level.getBlockState(next.above()).getFluidState().is(net.minecraft.tags.FluidTags.WATER);
+                int nextSub = headWater ? (cur.submergedSteps + 1) : 0;
+                if (HpSwimPolicy.isSubmergedTooLong(nextSub, hasWaterBreathing)) {
+                    continue; // HP.1.5: never plan a route staying submerged > ~8s without Water Breathing
+                }
+                if (feetWater || headWater) {
+                    int depth = headWater
+                            ? NpcWaterHelper.waterDepthAbove(level, next.above(), 6)
+                            : (level.getBlockState(next.below()).getFluidState().is(net.minecraft.tags.FluidTags.WATER) ? 1 : 0);
+                    stepCost += HpSwimPolicy.computeWaterStepCost(feetWater, headWater, depth, hasWaterBreathing);
                 } else if (isOpenableDoorOrGate(nextFeet)) {
                     stepCost += 0.35;
                 }
@@ -244,7 +302,7 @@ public final class HumanPathfinder {
                 if (prevG == null || ng + 1e-4 < prevG) {
                     bestG.put(nKey, ng);
                     double nf = ng + heuristic(next, goal) * 1.15;
-                    open.add(new Node(next, cur, ng, nf));
+                    open.add(new Node(next, cur, ng, nf, nextSub));
                 }
             }
         }

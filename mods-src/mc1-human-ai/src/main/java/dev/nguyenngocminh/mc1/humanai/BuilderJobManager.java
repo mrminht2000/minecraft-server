@@ -1529,7 +1529,7 @@ public final class BuilderJobManager {
         if (job.navPath.isEmpty() || job.navIndex >= job.navPath.size()
                 || (tickCounter - job.lastPathTick) >= 24L
                 || job.lastPathGoal == null || job.lastPathGoal.distSqr(standGoal) > 9.0) {
-            job.navPath = HumanPathfinder.findPath(level, bot.blockPosition(), standGoal, 200);
+            job.navPath = HumanPathfinder.findPath(level, bot.blockPosition(), standGoal, 600, NpcWaterHelper.hasWaterBreathing(bot));
             job.navIndex = 0;
             job.lastPathTick = tickCounter;
             job.lastPathGoal = standGoal;
@@ -1550,7 +1550,9 @@ public final class BuilderJobManager {
         pack.setForward(1.0f);
         pack.setStrafing(0.0f);
         pack.setSprinting(cur.distanceTo(stepPos) > 5.0);
-        if (stepPos.y > bot.getY() + 0.4 && bot.onGround()) {
+        if (bot.isInWater() || bot.isInLava()) {
+            pack.start(EntityPlayerActionPack.ActionType.JUMP, EntityPlayerActionPack.Action.continuous());
+        } else if (stepPos.y > bot.getY() + 0.4 && bot.onGround()) {
             pack.start(EntityPlayerActionPack.ActionType.JUMP, EntityPlayerActionPack.Action.once());
         }
     }

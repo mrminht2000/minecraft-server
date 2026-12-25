@@ -1,0 +1,121 @@
+package dev.nguyenngocminh.mc1.humanai;
+
+/**
+ * Pure Java decision rules for HP.1 swimming, air-supply priority, water A* costs,
+ * submerged duration limit, and underwater digging ticks.
+ */
+public final class HpSwimPolicy {
+
+    public enum AirAction {
+        NONE,
+        SURFACE,
+        DIG_FOR_AIR,
+        EMERGENCY_BLINK
+    }
+
+    public record AirDecision(AirAction action, boolean mustSurface, boolean recoveringAir) {
+    }
+
+    public static final float COMBAT_SURFACE_THRESHOLD = 0.40f;
+    public static final float COMBAT_RESUME_DIVE_THRESHOLD = 0.80f;
+    public static final float COMBAT_DIVE_MIN_AIR = 0.60f;
+    public static final float DIG_FOR_AIR_THRESHOLD = 0.20f;
+    public static final float EMERGENCY_BLINK_THRESHOLD = 0.10f;
+    public static final int MAX_SUBMERGED_STEPS = 12; // ~8 seconds of underwater swimming at ~1.5 blocks/s
+
+    private HpSwimPolicy() {
+    }
+
+    public static AirDecision evaluateAir(
+            float airRatio,
+            boolean inWater,
+            boolean inCombat,
+            boolean upwardBlocked,
+            boolean hasWaterBreathing,
+            boolean wasRecoveringAir
+    ) {
+        if (!inWater || hasWaterBreathing) {
+            return new AirDecision(AirAction.NONE, false, false);
+        }
+        float ratio = Math.max(0.0f, Math.min(1.0f, airRatio));
+
+        if (ratio <= EMERGENCY_BLINK_THRESHOLD) {
+            return new AirDecision(AirAction.EMERGENCY_BLINK, true, true);
+        }
+        if (ratio <= DIG_FOR_AIR_THRESHOLD && upwardBlocked) {
+            return new AirDecision(AirAction.DIG_FOR_AIR, true, true);
+        }
+        if (!inCombat) {
+            // Non-combat NPCs in water surface immediately and head to dry shore (do not wait for 40% air).
+            return new AirDecision(AirAction.SURFACE, true, ratio < COMBAT_RESUME_DIVE_THRESHOLD);
+        }
+        boolean recovering = wasRecoveringAir
+                ? (ratio < COMBAT_RESUME_DIVE_THRESHOLD)
+                : (ratio <= COMBAT_SURFACE_THRESHOLD);
+        if (recovering) {
+            return new AirDecision(AirAction.SURFACE, true, true);
+        }
+        return new AirDecision(AirAction.NONE, false, false);
+    }
+
+    public static boolean canDiveInCombat(float airRatio, boolean hasWaterBreathing) {
+        if (hasWaterBreathing) {
+            return true;
+        }
+        return airRatio > COMBAT_DIVE_MIN_AIR;
+    }
+
+    /**
+     * Extra A* step cost for stepping into a water cell.
+     * - Dry ground / bridge: 0.0
+     * - Shallow water (feet only, depth == 0): 1.2
+     * - Surface swim (depth >= 1, head in air): 3.4 (so a 15-block bridge detour beats swimming a 10-block river)
+     * - Head submerged: 6.0 + depthBelowSurface * 3.5 (strongly avoids diving under deep water)
+     * - Water Breathing (Thalassa): 0.0
+     */
+    public static double computeWaterStepCost(
+            boolean feetWater,
+            boolean headWater,
+            int depthBelowSurface,
+            boolean hasWaterBreathing
+    ) {
+        if (hasWaterBreathing || (!feetWater && !headWater)) {
+            return 0.0;
+        }
+        int depth = Math.max(0, depthBelowSurface);
+        if (headWater) {
+            return 6.0 + Math.max(1, depth) * 3.5;
+        }
+        if (depth >= 1) {
+            return 3.4;
+        }
+        return 1.2;
+    }
+
+    public static boolean isSubmergedTooLong(int submergedSteps, boolean hasWaterBreathing) {
+        if (hasWaterBreathing) {
+            return false;
+        }
+        return submergedSteps > MAX_SUBMERGED_STEPS;
+    }
+
+    /**
+     * Approximate vanilla player hand-dig ticks (20 TPS) for breaking a block.
+     * Underwater without Aqua Affinity is ~5x slower than on land.
+     * Returns -1 for unbreakable or obsidian-class blocks.
+     */
+    public static int computeDigTicks(float destroySpeed, boolean eyeInWater, boolean hasAquaAffinity) {
+        if (destroySpeed < 0.0f || destroySpeed >= 50.0f) {
+            return -1;
+        }
+        if (destroySpeed == 0.0f) {
+            return 1;
+        }
+        // Vanilla base hand-digging time is roughly 1.5s * hardness = 30 * hardness ticks (capped nicely for responsiveness on dirt/sand/ice/stone).
+        double baseTicks = Math.max(4.0, destroySpeed * 30.0);
+        if (eyeInWater && !hasAquaAffinity) {
+            baseTicks *= 5.0;
+        }
+        return (int) Math.ceil(baseTicks);
+    }
+}
