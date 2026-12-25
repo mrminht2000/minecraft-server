@@ -2733,6 +2733,11 @@ public final class HumanAiManager {
             boolean allowT = true;
             if (entity instanceof ServerPlayer spT && !isFakeOrManagedPlayer(spT)) {
                 allowT = COMPANION_PVP_ENABLED && (entity.level() instanceof ServerLevel sl && sl.isPvpAllowed());
+            } else if (entity instanceof ServerPlayer spC) {
+                HumanAiState cSt = active.get(spC.getScoreboardName().toLowerCase(Locale.ROOT));
+                if (cSt != null && cSt.isCompanion) {
+                    allowT = false;
+                }
             }
             if (allowT) {
                 for (HumanAiState comp : active.values()) {
@@ -2834,12 +2839,6 @@ public final class HumanAiManager {
         HumanAiState botState = active.get(victimKey);
         if (botState != null) {
             botState.telemetry.recordDamageType(viaPet ? "wolf_owner" : msgId, damageTaken);
-            if (!botState.isCompanion && attacker instanceof ServerPlayer attComp) {
-                HumanAiState attSt = active.get(attComp.getScoreboardName().toLowerCase(Locale.ROOT));
-                if (attSt != null && attSt.isCompanion) {
-                    botState.telemetry.playerOtherDmg += damageTaken;
-                }
-            }
             if (victim.isOnFire()) {
                 botState.telemetry.usedFire = true;
             }
@@ -2972,6 +2971,7 @@ public final class HumanAiManager {
                 }
             } else if (attacker instanceof LivingEntity mobAttacker && attacker != victim) {
                 // ALL Roaming NPCs (PATROL, WARNING, HOSTILE, COMPANION) fight back when attacked by ANY mob/Golem!
+                // Companion fake-player damage is counted once here in playerOtherDmg (never playerMeleeDmg/playerRangedDmg).
                 botState.telemetry.playerOtherDmg += damageTaken;
                 if (!(mobAttacker instanceof ServerPlayer spOther && isFakeOrManagedPlayer(spOther))) {
                     botState.mobTargetUuid = mobAttacker.getUUID();
