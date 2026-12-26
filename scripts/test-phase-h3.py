@@ -11,6 +11,9 @@ Scenarios:
   4. H3-ORES-OPTOUT-AND-OPTIN   : Opt-out leaves 0 ores mined/charged; opt-in mines touching coal/iron/diamond
                                   veins (<=32 / <=6m), backfills cobble, exact 16/8/1 oreWages match.
   5. H3-PLAYER-BUILT-STOP       : Stops BEFORE breaking oak_planks / chest (paused=true, obstacle:player_built).
+     H3-ALLOWLIST-AND-DETOUR    : Owner online: hopper / waterlogged slab stop him untouched, a pond on rock stays.
+                                  Owner offline: he walks around within 8 blocks and still reaches the end.
+     H3-STAIRS-UP               : Every step up has a stair in front of the previous step and 3 free blocks above it.
   6. H3-PICKAXE-RETURN-5PCT     : Diamond Pickaxe near 5% durability pulled from supply chest and returned <5%.
   7. H3-RESTART-AND-SIGKILL     : Graceful restart preserves dorinActivePick & progress; 15s wait (NO save-all)
                                   + SIGKILL preserves conservation (no duped items, pickaxe intact, pay_drift <= 1).
@@ -165,7 +168,7 @@ def wait_dorin_done(rc: RconClient, cid: str, target_step: int, max_wait: float 
     deadline = time.time() + max_wait
     st: dict[str, str] = {}
     while time.time() < deadline:
-        rc.cmd("tick sprint 120")
+        rc.cmd("tick sprint 1200")  # digging takes real vanilla time per block
         time.sleep(1.0)
         st = parse_kv(rc.cmd(f"humanai dorin status {cid}"))
         step_str = st.get("step", "0/0")
@@ -294,7 +297,7 @@ def test_h3_stairs_and_500m_hazards(rc: RconClient) -> dict[str, Any]:
     rc.cmd(f"humanai dorin addsegment {cid} horizontal north 500 2x3")
     spawn_dorin(rc, ox, oy, oz)
     rc.cmd(f"humanai dorin start {cid}")
-    st = wait_dorin_done(rc, cid, 618, max_wait=180.0)
+    st = wait_dorin_done(rc, cid, 618, max_wait=400.0)
     time.sleep(0.5)
 
     # Check 0 fluid blocks at water (-160) and lava (-220) tunnel interiors
@@ -416,6 +419,94 @@ def test_h3_ores_optout_and_optin(rc: RconClient) -> dict[str, Any]:
     }
 
 
+def spawn_owner(rc: RconClient, name: str, x: int, y: int, z: int) -> None:
+    rc.cmd(f"player {name} spawn at {x}.5 {y} {z}.5 facing 180 0 in minecraft:overworld in creative")
+    time.sleep(0.8)
+
+
+def make_job(rc: RconClient, owner: str, ox: int, oy: int, oz: int, segment: str) -> str:
+    """Solid stone pad with pay + output chests and one planned segment; returns the contract id."""
+    rc.cmd(f"forceload add {ox - 16} {oz - 32} {ox + 16} {oz + 8}")
+    fill_sliced(rc, ox - 14, oy - 3, oz - 24, ox + 14, oy + 22, oz + 6, "minecraft:stone")
+    fill_sliced(rc, ox - 2, oy, oz + 1, ox + 3, oy + 3, oz + 5, "minecraft:air")
+    setup_double_chest(rc, ox - 1, oy, oz + 2)
+    rc.cmd(f"setblock {ox + 2} {oy} {oz + 2} minecraft:chest")
+    rc.cmd(f"item replace block {ox + 2} {oy} {oz + 2} container.0 with minecraft:emerald 32")
+    cid = f"dorin-{owner.lower()}"
+    rc.cmd("humanai dorin flag true")
+    rc.cmd(f"humanai worker create dorin Dorin {owner}")
+    rc.cmd(f'humanai worker setpaychest {cid} "minecraft:overworld" {ox + 2} {oy} {oz + 2}')
+    rc.cmd(f"humanai dorin setoutput {cid} {ox - 1} {oy} {oz + 2}")
+    rc.cmd(f"humanai dorin setstart {cid} {ox} {oy} {oz}")
+    rc.cmd(f"humanai dorin approvebell {cid} true")
+    rc.cmd(f"humanai dorin addsegment {cid} {segment}")
+    return cid
+
+
+def is_block(rc: RconClient, x: int, y: int, z: int, block: str) -> bool:
+    return "Test passed" in rc.cmd(f"execute if block {x} {y} {z} {block}")
+
+
+def run_job(rc: RconClient, cid: str, ox: int, oy: int, oz: int, steps: int) -> dict[str, str]:
+    spawn_dorin(rc, ox, oy, oz)
+    rc.cmd(f"humanai dorin start {cid}")
+    st = wait_dorin_done(rc, cid, steps, max_wait=60.0)
+    despawn_dorin(rc)
+    rc.cmd(f"humanai worker stop {cid}")
+    return st
+
+
+def test_h3_allowlist_and_detour(rc: RconClient) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    # A: owner online, a hopper in the way; a pond on solid rock above the tunnel stays a pond
+    ox, oy, oz = 800, 64, 0
+    cid = make_job(rc, "H3Hopper", ox, oy, oz, "horizontal north 10 2x3")
+    rc.cmd(f"setblock {ox} {oy} {oz - 5} minecraft:hopper")
+    rc.cmd(f"setblock {ox} {oy + 6} {oz - 2} minecraft:water")
+    spawn_owner(rc, "H3Hopper", ox, oy, oz + 4)
+    st = run_job(rc, cid, ox, oy, oz, 10)
+    out["hopper"] = (st.get("paused") == "true" and "obstacle:" in st.get("reason", "") and st.get("step") == "4/10"
+                     and is_block(rc, ox, oy, oz - 5, "minecraft:hopper"))
+    out["pond_kept"] = is_block(rc, ox, oy + 6, oz - 2, "minecraft:water")
+    rc.cmd("player H3Hopper kill")
+
+    # B: owner online, a waterlogged slab in the tunnel wall must not be overwritten by a seal
+    ox = 900
+    cid = make_job(rc, "H3Slab", ox, oy, oz, "horizontal north 10 2x3")
+    rc.cmd(f"setblock {ox + 1} {oy} {oz - 5} minecraft:oak_slab[waterlogged=true]")
+    spawn_owner(rc, "H3Slab", ox, oy, oz + 4)
+    st = run_job(rc, cid, ox, oy, oz, 10)
+    out["waterlogged"] = (st.get("paused") == "true"
+                          and is_block(rc, ox + 1, oy, oz - 5, "minecraft:oak_slab[waterlogged=true]"))
+    rc.cmd("player H3Slab kill")
+
+    # C: owner offline, planks in the way: around them, same end point, planks untouched
+    ox = 1000
+    cid = make_job(rc, "H3Away", ox, oy, oz, "horizontal north 16 2x3")
+    rc.cmd(f"setblock {ox} {oy} {oz - 5} minecraft:oak_planks")
+    st = run_job(rc, cid, ox, oy, oz, 18)  # 16 + one block out and back
+    done, _, total = st.get("step", "0/0").partition("/")
+    out["detour"] = (done == total and int(total) > 16 and is_block(rc, ox, oy, oz - 5, "minecraft:oak_planks")
+                     and is_block(rc, ox, oy + 1, oz - 16, "minecraft:air"))
+    rc.cmd("forceload remove all")
+    return {"pass": all(out.values()), **out, "st": st}
+
+
+def test_h3_stairs_up(rc: RconClient) -> dict[str, Any]:
+    ox, oy, oz = 1100, 64, 0
+    cid = make_job(rc, "H3Up", ox, oy, oz, "stairs_up north 12 1x2")
+    st = run_job(rc, cid, ox, oy, oz, 12)
+    bad: list[int] = []
+    for i in range(12):
+        z = oz - 1 - i
+        stair = is_block(rc, ox, oy + i, z, "minecraft:cobblestone_stairs[facing=north]")
+        free = all(is_block(rc, ox, oy + i + dy, z, "minecraft:air") for dy in (1, 2, 3))
+        if not (stair and free):
+            bad.append(i)
+    rc.cmd("forceload remove all")
+    return {"pass": st.get("step") == "12/12" and not bad, "bad_steps": bad, "st": st}
+
+
 def test_h3_player_built_stop_and_pickaxe_return(rc: RconClient) -> dict[str, Any]:
     # Subtest A: player-built house ahead -> stops BEFORE breaking!
     ox, oy, oz = 500, 64, 0
@@ -433,11 +524,13 @@ def test_h3_player_built_stop_and_pickaxe_return(rc: RconClient) -> dict[str, An
     rc.cmd(f"humanai dorin setoutput {cid} {ox - 1} {oy} {oz + 2}")
     rc.cmd(f"humanai dorin setstart {cid} {ox} {oy} {oz}")
     rc.cmd(f"humanai dorin addsegment {cid} horizontal north 10 2x3")
+    spawn_owner(rc, "H3Stop", ox, oy, oz + 4)  # owner online: he asks instead of going around
     spawn_dorin(rc, ox, oy, oz)
     rc.cmd(f"humanai dorin start {cid}")
     st_stop = wait_dorin_done(rc, cid, 10, max_wait=20.0)
     planks_ok = rc.cmd(f"execute if block {ox} {oy} {oz - 4} minecraft:oak_planks")
     chest_ok = rc.cmd(f"execute if block {ox} {oy + 1} {oz - 4} minecraft:chest")
+    rc.cmd("player H3Stop kill")
     despawn_dorin(rc)
     rc.cmd(f"humanai worker stop {cid}")
 
@@ -507,7 +600,7 @@ def test_h3_restart_and_sigkill(host: str, port: int, password: str, container: 
 
     spawn_dorin(rc, ox, oy, oz)
     rc.cmd(f"humanai dorin start {cid}")
-    time.sleep(0.6)  # ~12 ticks -> dorinActivePick taken from supply chest
+    time.sleep(6.0)  # ~120 ticks -> dorinActivePick taken from supply chest, at least 2 steps dug
     rc.cmd("save-all flush")  # Graceful save checkpoint before restart
     rc.close()
     subprocess.run(["docker", "restart", container], check=True)
@@ -568,6 +661,8 @@ def main() -> int:
         results["H3-STAIRS-AND-500M-HAZARDS"] = test_h3_stairs_and_500m_hazards(rc)
         results["H3-ORES-OPTOUT-AND-OPTIN"] = test_h3_ores_optout_and_optin(rc)
         results["H3-PLAYER-BUILT-STOP-AND-PICKAXE"] = test_h3_player_built_stop_and_pickaxe_return(rc)
+        results["H3-ALLOWLIST-AND-DETOUR"] = test_h3_allowlist_and_detour(rc)
+        results["H3-STAIRS-UP"] = test_h3_stairs_up(rc)
     finally:
         rc.close()
     results["H3-RESTART-AND-SIGKILL"] = test_h3_restart_and_sigkill(args.host, args.port, args.password, args.container)

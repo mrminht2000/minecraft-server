@@ -58,11 +58,15 @@ import java.util.concurrent.atomic.AtomicInteger;
  * - Real vanilla filled explorer/treasure maps (`MapItem.create` + `MapItemSavedData.addTargetDecoration`).
  * - Chunk-throttled 256×256 map fill (<= 2 chunks/sec, paused when MSPT > 40).
  * - Physical `NpcNavigator` guide escort waiting whenever player lags > 24m.
- * - Not-found refund = paidEmeralds - 1.
+ * - Not-found refund = paidEmeralds - 1 plus the empty map. What does not fit in the inventory stays owed.
+ * - A guide trip leads only in the target's dimension, only while its owner is online, and within a time limit.
  */
 public final class KestrelScoutManager {
 
     private static final String DATA_FILE = "mc1_kestrel_trips.dat";
+    private static final String BOT_NAME = "Kestrel";
+    private static final long NOTICE_GAP_MS = 30_000L;
+    private static final long CALL_GAP_MS = 60_000L;
 
     public static final class ScoutTrip {
         public final String id;
@@ -86,9 +90,19 @@ public final class KestrelScoutManager {
         public int mapFillCursor;
         public boolean wakeEmitted;
         public boolean returnWakeEmitted;
-        public long lastFullNoticeMs;
+        public long lastNoticeMs;
         public long lastMapTick;
+        /** The map being drawn or waiting to be handed over; made once and saved with the trip. */
         public ItemStack pendingMap = ItemStack.EMPTY;
+        /** Set once the trip ends in a refund (not_found, guide_timeout, cancelled); the debt below is then paid off. */
+        public String closeReason = "";
+        public int refundTotal;
+        public int refundOwed;
+        public boolean mapReturned;
+        public boolean mapOwed;
+        public long guideTicks;
+        public int guideRemaining = -1;
+        public long deliveredAtMs;
 
         public ScoutTrip(String id, String ownerName, H4KestrelPolicy.ServiceType service, String target, String dimId) {
             this.id = id;
@@ -115,7 +129,12 @@ public final class KestrelScoutManager {
     private volatile boolean flagEnabled = false;
     private volatile boolean dirty = false;
     private volatile long lastLocateMs = 0L;
-    private volatile long lastGuideTick = -100L;
+    private String activeGuideId = null;
+    private String lastOwnerName = BOT_NAME;
+    private int idleTicks = 0;
+    private long lastLogoutCallMs = 0L;
+    private long lastWakeCallMs = 0L;
+    private boolean flagWasOn = false;
     private HumanAiManager manager;
 
     public void setManager(HumanAiManager manager) {
@@ -176,14 +195,16 @@ public final class KestrelScoutManager {
         ServerLevel lvl = WorkerContractManager.resolveLevelPublic(server, dimId);
         if (lvl == null) return "ERR bad_dim";
         ServerPlayer sp = manager.findOnlinePlayer(server, playerName);
-        int ox = sp != null ? sp.blockPosition().getX() : 0;
-        int oy = sp != null ? sp.blockPosition().getY() : 64;
-        int oz = sp != null ? sp.blockPosition().getZ() : 0;
+        if (sp == null) return "ERR owner_offline";
+        if (!dimId.equals(dimensionOf(sp))) return "ERR wrong_dimension need=" + dimId;
+        int ox = sp.blockPosition().getX();
+        int oy = sp.blockPosition().getY();
+        int oz = sp.blockPosition().getZ();
         long nowMs = System.currentTimeMillis();
         int dist = (int) Math.round(Math.hypot(tx - ox, tz - oz));
-        int charge = Math.max(0, paidEmeralds > 0 ? paidEmeralds : H4KestrelPolicy.serviceCost(H4KestrelPolicy.ServiceType.GUIDE, dist));
+        int charge = Math.max(0, paidEmeralds);
         H4KestrelPolicy.TravelMode mode = H4KestrelPolicy.selectTravelMode(getAffinity(playerName), false);
-        String tid = "kt-" + tripSeq.getAndIncrement() + "-" + (nowMs % 100000);
+        String tid = newTripId(nowMs);
         ScoutTrip trip = new ScoutTrip(tid, playerName, H4KestrelPolicy.ServiceType.GUIDE, "guide_coords", dimId);
         trip.originX = ox;
         trip.originY = oy;
@@ -200,8 +221,8 @@ public final class KestrelScoutManager {
         dirty = true;
         return String.format(
                 Locale.ROOT,
-                "KESTREL_DISPATCH id=%s service=%s target=%s dim=%s found=%s dist=%d mode=%s durSec=%d readyAt=%d cost=%d",
-                tid, trip.service.name(), trip.target, dimId, true, dist, mode.name(), 0, trip.readyAtMs, charge
+                "KESTREL_DISPATCH id=%s service=%s target=%s dim=%s found=%s dist=%d mode=%s durSec=%d readyAt=%d cost=%d price=%d",
+                tid, trip.service.name(), trip.target, dimId, true, dist, mode.name(), 0, trip.readyAtMs, charge, guidePrice(dist)
         );
     }
 
@@ -228,9 +249,14 @@ public final class KestrelScoutManager {
                 ? "minecraft:overworld"
                 : H4KestrelPolicy.dimensionForTarget(target);
         ServerPlayer sp = manager.findOnlinePlayer(server, playerName);
-        int ox = sp != null ? sp.blockPosition().getX() : 0;
-        int oy = sp != null ? sp.blockPosition().getY() : 64;
-        int oz = sp != null ? sp.blockPosition().getZ() : 0;
+        if (sp == null) return "ERR owner_offline";
+        String ownerDim = dimensionOf(sp);
+        if (service == H4KestrelPolicy.ServiceType.GUIDE && !dimId.equals(ownerDim)) {
+            return "ERR wrong_dimension need=" + dimId;
+        }
+        int ox = H4KestrelPolicy.scaleCoord(sp.blockPosition().getX(), ownerDim, dimId);
+        int oy = sp.blockPosition().getY();
+        int oz = H4KestrelPolicy.scaleCoord(sp.blockPosition().getZ(), ownerDim, dimId);
         ServerLevel lvl = WorkerContractManager.resolveLevelPublic(server, dimId);
         if (lvl == null) return "ERR bad_dim";
 
@@ -246,8 +272,10 @@ public final class KestrelScoutManager {
             tz = oz;
             ty = oy;
         } else {
-            LocateCacheKey ck = new LocateCacheKey(dimId, target, ox >> 8, oz >> 8);
-            LocateCacheVal cv = locateCache.get(ck);
+            // Every treasure map leads to a chest no earlier map led to, so its answer is used once, never shared
+            boolean fresh = service == H4KestrelPolicy.ServiceType.TREASURE_MAP;
+            LocateCacheKey ck = new LocateCacheKey(dimId, fresh ? target + "#fresh" : target, ox >> 8, oz >> 8);
+            LocateCacheVal cv = fresh ? locateCache.remove(ck) : locateCache.get(ck);
             if (cv != null && (nowMs - cv.cachedAtMs()) < 3_600_000L) {
                 found = cv.found();
                 tx = cv.x();
@@ -259,25 +287,27 @@ public final class KestrelScoutManager {
                     return "ERR locate_cooldown sec=" + remSec;
                 }
                 lastLocateMs = nowMs;
-                BlockPos hit = locateStructureSafe(lvl, target, new BlockPos(ox, oy, oz));
+                BlockPos hit = locateStructureSafe(lvl, target, new BlockPos(ox, oy, oz), fresh);
                 if (hit != null) {
                     found = true;
                     tx = hit.getX();
                     ty = Math.max(lvl.getMinY() + 2, hit.getY());
                     tz = hit.getZ();
                 }
-                locateCache.put(ck, new LocateCacheVal(found, tx, ty, tz, nowMs));
+                boolean tooSlow = H4KestrelPolicy.isLocateTooSlow(System.currentTimeMillis() - nowMs);
+                if (!fresh || tooSlow) locateCache.put(ck, new LocateCacheVal(found, tx, ty, tz, nowMs));
+                // The caller may have given up and refunded already: start no trip, answer from the cache next time
+                if (tooSlow) return "ERR locate_slow";
             }
         }
 
         int dist = (int) Math.round(Math.hypot(tx - ox, tz - oz));
-        int expectedCost = H4KestrelPolicy.serviceCost(service, dist);
-        int charge = Math.max(0, paidEmeralds > 0 ? paidEmeralds : expectedCost);
+        int charge = Math.max(0, paidEmeralds);
         H4KestrelPolicy.TravelMode mode = H4KestrelPolicy.selectTravelMode(aff, hasElytraAdv);
         int durSec = (service == H4KestrelPolicy.ServiceType.GUIDE || service == H4KestrelPolicy.ServiceType.MAP_FILL)
                 ? 0
                 : H4KestrelPolicy.tripDurationSeconds(dist, mode);
-        String tid = "kt-" + tripSeq.getAndIncrement() + "-" + (nowMs % 100000);
+        String tid = newTripId(nowMs);
         ScoutTrip trip = new ScoutTrip(tid, playerName, service, target, dimId);
         trip.originX = ox;
         trip.originY = oy;
@@ -294,24 +324,101 @@ public final class KestrelScoutManager {
         dirty = true;
         return String.format(
                 Locale.ROOT,
-                "KESTREL_DISPATCH id=%s service=%s target=%s dim=%s found=%s dist=%d mode=%s durSec=%d readyAt=%d cost=%d",
-                tid, service.name(), target, dimId, found, dist, mode.name(), durSec, trip.readyAtMs, charge
+                "KESTREL_DISPATCH id=%s service=%s target=%s dim=%s found=%s dist=%d mode=%s durSec=%d readyAt=%d cost=%d price=%d",
+                tid, service.name(), target, dimId, found, dist, mode.name(), durSec, trip.readyAtMs, charge,
+                service == H4KestrelPolicy.ServiceType.GUIDE && found ? guidePrice(dist) : charge
         );
     }
 
+    private String newTripId(long nowMs) {
+        String tid;
+        do {
+            tid = "kt-" + tripSeq.getAndIncrement() + "-" + (nowMs % 100000);
+        } while (trips.containsKey(tid));
+        return tid;
+    }
+
+    private int guidePrice(int dist) {
+        return H4KestrelPolicy.guideCost(dist, manager.getWorkerManager().getSyncedPrice(
+                "kestrel", "guide_blocks_per_emerald", H4KestrelPolicy.GUIDE_BLOCKS_PER_EMERALD));
+    }
+
+    private static String dimensionOf(ServerPlayer p) {
+        return p.level().dimension().identifier().toString();
+    }
+
+    /** Ends a trip early and pays back the part not done. The caller must not refund on its own. */
     public String cancelTrip(MinecraftServer server, String tripId) {
         ScoutTrip t = trips.get(tripId);
         if (t == null) return "ERR not_found";
-        t.delivered = true;
-        dirty = true;
-        NpcNavigator.NavSession ns = guideSessions.remove(t.id);
-        if (ns != null && server != null && manager != null) {
-            ServerPlayer bot = manager.findOnlinePlayer(server, "Kestrel");
-            if (bot != null) {
-                manager.getNavigator().dismountAndRemoveTempMount(bot, ns);
-            }
+        if (t.delivered || !t.closeReason.isEmpty()) return "ERR already_closed";
+        if (t.service == H4KestrelPolicy.ServiceType.GUIDE) {
+            closeWithRefund(server, t, "cancelled", guideRefund(t));
+        } else if (t.service == H4KestrelPolicy.ServiceType.MAP_FILL && t.mapFillCursor < 256) {
+            closeWithRefund(server, t, "cancelled", H4KestrelPolicy.proportionalRefund(t.paidEmeralds, 256 - t.mapFillCursor, 256));
+        } else if (System.currentTimeMillis() < t.readyAtMs) {
+            closeWithRefund(server, t, "cancelled", H4KestrelPolicy.refundIfNotFound(t.paidEmeralds));
+        } else {
+            return "ERR ready";
         }
+        deliverTripIfReady(server, t, System.currentTimeMillis());
         return "KESTREL_CANCELLED id=" + tripId;
+    }
+
+    private static int guideDistance(ScoutTrip t) {
+        return (int) Math.round(Math.hypot(t.targetX - t.originX, t.targetZ - t.originZ));
+    }
+
+    private static int guideRefund(ScoutTrip t) {
+        int total = guideDistance(t);
+        return H4KestrelPolicy.proportionalRefund(t.paidEmeralds, t.guideRemaining < 0 ? total : t.guideRemaining, total);
+    }
+
+    /** Turns the trip into a debt; deliverTripIfReady pays it off, over several ticks or sessions if needed. */
+    private void closeWithRefund(MinecraftServer server, ScoutTrip t, String reason, int emeralds) {
+        endGuide(server, t.id);
+        t.pendingMap = ItemStack.EMPTY;
+        t.closeReason = reason;
+        t.refundTotal = emeralds;
+        t.refundOwed = emeralds;
+        t.mapReturned = H4KestrelPolicy.requiresEmptyMap(t.service);
+        t.mapOwed = t.mapReturned;
+        dirty = true;
+    }
+
+    private void endGuide(MinecraftServer server, String tripId) {
+        if (tripId == null) return;
+        if (tripId.equals(activeGuideId)) activeGuideId = null;
+        stopLeading(server, tripId);
+    }
+
+    private void stopLeading(MinecraftServer server, String tripId) {
+        NpcNavigator.NavSession ns = guideSessions.remove(tripId);
+        ServerPlayer bot = (ns == null || server == null) ? null : manager.findOnlinePlayer(server, BOT_NAME);
+        if (bot != null) {
+            manager.getNavigator().dismountAndRemoveTempMount(bot, ns);
+            standStill(bot);
+        }
+    }
+
+    private static void standStill(ServerPlayer bot) {
+        if (bot instanceof carpet.fakes.ServerPlayerInterface spi) {
+            var p = spi.getActionPack();
+            p.setForward(0.0f);
+            p.setStrafing(0.0f);
+            p.setSprinting(false);
+        }
+        if (bot.isPassenger() && bot.getVehicle() != null) {
+            Vec3 v = bot.getVehicle().getDeltaMovement();
+            bot.getVehicle().setDeltaMovement(0.0, v.y, 0.0);
+        }
+    }
+
+    private void finishTrip(ScoutTrip t, long nowMs) {
+        t.delivered = true;
+        t.deliveredAtMs = nowMs;
+        t.pendingMap = ItemStack.EMPTY;
+        dirty = true;
     }
 
     public String forceCompleteTrip(MinecraftServer server, String tripId) {
@@ -332,14 +439,16 @@ public final class KestrelScoutManager {
         if (t == null) return "ERR not_found";
         return String.format(
                 Locale.ROOT,
-                "KESTREL id=%s owner=%s service=%s target=%s dim=%s found=%s mode=%s readyAt=%d delivered=%s cursor=%d tx=%d tz=%d",
+                "KESTREL id=%s owner=%s service=%s target=%s dim=%s found=%s mode=%s readyAt=%d delivered=%s cursor=%d tx=%d tz=%d leading=%s owed=%d",
                 t.id, t.ownerName, t.service.name(), t.target, t.dimId, t.found, t.travelMode.name(),
-                t.readyAtMs, t.delivered, t.mapFillCursor, t.targetX, t.targetZ
+                t.readyAtMs, t.delivered, t.mapFillCursor, t.targetX, t.targetZ,
+                t.id.equals(activeGuideId), t.refundOwed
         );
     }
 
     public String listTrips() {
-        return "KESTREL_COUNT=" + trips.size() + " flag=" + flagEnabled;
+        long open = trips.values().stream().filter(t -> !t.delivered).count();
+        return "KESTREL_COUNT=" + open + " flag=" + flagEnabled;
     }
 
     public String hintFor(String playerName, String targetRaw, int realDist, double dx, double dz) {
@@ -353,120 +462,186 @@ public final class KestrelScoutManager {
     }
 
     public void tick(MinecraftServer server, long serverTick) {
-        if (server == null || manager == null || !flagEnabled) return;
+        if (server == null || manager == null) return;
         long nowMs = System.currentTimeMillis();
+        if (!flagEnabled) {
+            if (flagWasOn) {
+                // Trips stay saved and go on when the flag is back; only the body leaves
+                flagWasOn = false;
+                endGuide(server, activeGuideId);
+                if (manager.findOnlinePlayer(server, BOT_NAME) != null) logOutBot(lastOwnerName);
+            }
+            return;
+        }
+        flagWasOn = true;
         double avgMspt = server.getAverageTickTimeNanos() / 1_000_000.0;
+        if (serverTick % 1200L == 0L
+                && trips.values().removeIf(t -> H4KestrelPolicy.canPrune(t.delivered, t.deliveredAtMs, nowMs))) {
+            dirty = true;
+        }
 
-        // Enforce at most ONE active physical GUIDE escort at a time (FIFO queue by departAtMs)
-        ScoutTrip activeGuide = null;
+        // At most ONE physical guide at a time; an owner who left does not hold up the others
+        List<H4KestrelPolicy.GuideSlot> guides = new ArrayList<>();
+        boolean tripOpen = false;
         for (ScoutTrip t : trips.values()) {
-            if (t.delivered || t.service != H4KestrelPolicy.ServiceType.GUIDE) continue;
-            if (activeGuide == null || t.departAtMs < activeGuide.departAtMs
-                    || (t.departAtMs == activeGuide.departAtMs && t.id.compareTo(activeGuide.id) < 0)) {
-                activeGuide = t;
+            if (t.delivered) continue;
+            tripOpen = true;
+            lastOwnerName = t.ownerName;
+            if (isGuiding(t)) {
+                guides.add(new H4KestrelPolicy.GuideSlot(
+                        t.id, manager.findOnlinePlayer(server, t.ownerName) != null, t.departAtMs));
             }
         }
+        String guideId = H4KestrelPolicy.nextGuide(guides, activeGuideId);
+        if (activeGuideId != null && !activeGuideId.equals(guideId)) endGuide(server, activeGuideId);
+        activeGuideId = guideId;
 
         for (ScoutTrip t : trips.values()) {
             if (t.delivered) continue;
-            if (t.service == H4KestrelPolicy.ServiceType.GUIDE) {
-                if (t == activeGuide) {
-                    tickGuideTrip(server, t, serverTick);
-                }
-                continue;
-            }
-            if (t.service == H4KestrelPolicy.ServiceType.MAP_FILL && t.mapFillCursor < 256) {
+            if (isGuiding(t)) {
+                if (t.id.equals(guideId)) tickGuideTrip(server, t, serverTick, nowMs);
+            } else if (t.service == H4KestrelPolicy.ServiceType.MAP_FILL && t.closeReason.isEmpty() && t.mapFillCursor < 256) {
                 if (H4KestrelPolicy.canFillMapChunk(avgMspt) && (serverTick - t.lastMapTick) >= 10L) {
                     t.lastMapTick = serverTick;
                     tickMapFillChunk(server, t);
                 }
-                continue;
-            }
-            if (nowMs >= t.readyAtMs) {
+            } else {
                 deliverTripIfReady(server, t, nowMs);
-            } else if (!t.wakeEmitted) {
-                ServerPlayer bot = manager.findOnlinePlayer(server, "Kestrel");
-                if (bot != null && isBeyondLogoutDistance(server, bot)) {
-                    t.wakeEmitted = true;
-                    HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] WORKER_IDLE_LOGOUT kestrel {} kestrel", t.ownerName);
-                }
             }
         }
-        if (serverTick - lastGuideTick >= 2L) {
-            lastGuideTick = serverTick;
-        }
+        tickIdleLogout(server, guideId != null, tripOpen);
     }
 
+    private static boolean isGuiding(ScoutTrip t) {
+        return t.service == H4KestrelPolicy.ServiceType.GUIDE && t.found && t.closeReason.isEmpty();
+    }
+
+    /** Timed trips run on the clock, so his body is only needed while he leads somebody. */
+    private void tickIdleLogout(MinecraftServer server, boolean guiding, boolean tripOpen) {
+        ServerPlayer bot = guiding ? null : manager.findOnlinePlayer(server, BOT_NAME);
+        if (bot == null) {
+            idleTicks = 0;
+            return;
+        }
+        idleTicks++;
+        if (!H4KestrelPolicy.shouldIdleLogout(idleTicks, tripOpen, isBeyondLogoutDistance(server, bot))) return;
+        idleTicks = 0;
+        for (ScoutTrip t : trips.values()) {
+            if (!t.delivered && !t.wakeEmitted) {
+                t.wakeEmitted = true;
+                dirty = true;
+            }
+        }
+        logOutBot(lastOwnerName);
+    }
+
+    private static void logOutBot(String ownerName) {
+        HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] WORKER_IDLE_LOGOUT kestrel {} kestrel", ownerName);
+    }
+
+    /** Hands over whatever is due: a refund, a hint or a finished map. Anything that does not fit waits. */
     private void deliverTripIfReady(MinecraftServer server, ScoutTrip t, long nowMs) {
-        if (t.delivered || nowMs < t.readyAtMs) return;
+        if (t.delivered || server == null) return;
         ServerPlayer owner = manager.findOnlinePlayer(server, t.ownerName);
         if (owner == null || owner.isRemoved()) return;
+        if (!t.closeReason.isEmpty()) {
+            payRefund(owner, t, nowMs);
+            return;
+        }
+        if (nowMs < t.readyAtMs) return;
 
-        if (t.wakeEmitted && !t.returnWakeEmitted && manager.findOnlinePlayer(server, "Kestrel") == null) {
+        if (t.wakeEmitted && !t.returnWakeEmitted && manager.findOnlinePlayer(server, BOT_NAME) == null) {
             t.returnWakeEmitted = true;
             dirty = true;
             HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] WORKER_WAKE kestrel {} kestrel", t.ownerName);
         }
 
         if (!t.found) {
-            int refund = H4KestrelPolicy.refundIfNotFound(t.paidEmeralds);
-            if (refund > 0) {
-                boolean added = owner.getInventory().add(new ItemStack(Items.EMERALD, refund));
-                if (!added) {
-                    notifyInventoryFull(owner, t, nowMs);
-                    return;
-                }
-            }
-            owner.sendSystemMessage(Component.literal(
-                    "Kestrel: could not locate " + shortLabel(t.target) + " — refunded " + refund + " Emeralds (1E fee kept)."
-            ));
-            t.delivered = true;
-            dirty = true;
-            HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] KESTREL_TRIP_DONE {} {} not_found refund={}", t.id, t.ownerName, refund);
+            closeWithRefund(server, t, "not_found", H4KestrelPolicy.refundIfNotFound(t.paidEmeralds));
+            payRefund(owner, t, nowMs);
             return;
         }
 
+        boolean vi = H4KestrelPolicy.isVietnamese();
+        String place = H4KestrelPolicy.placeName(vi, t.target);
         if (t.service == H4KestrelPolicy.ServiceType.SCOUT_HINT) {
             double dx = t.targetX - t.originX;
             double dz = t.targetZ - t.originZ;
             int realDist = (int) Math.round(Math.hypot(dx, dz));
             int fuzzy = H4KestrelPolicy.fuzzyRoundedDistance(t.ownerName, t.target, realDist);
             String dir = H4KestrelPolicy.compassDirection(dx, dz);
-            owner.sendSystemMessage(Component.literal(
-                    "Kestrel: " + shortLabel(t.target) + " lies roughly " + fuzzy + " blocks " + dir + "."
-            ));
-            t.delivered = true;
-            dirty = true;
+            say(owner, H4KestrelPolicy.text(vi, "hint", place, fuzzy,
+                    H4KestrelPolicy.directionName(vi, dir), H4KestrelPolicy.dimensionSuffix(vi, t.dimId)));
+            finishTrip(t, nowMs);
             affinity.merge(t.ownerLower, 5, Integer::sum);
             HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] KESTREL_HINT {} {} {} {}", t.id, t.ownerName, dir, fuzzy);
             return;
         }
 
-        if (t.service == H4KestrelPolicy.ServiceType.EXPLORER_MAP || t.service == H4KestrelPolicy.ServiceType.TREASURE_MAP) {
-            ServerLevel targetLvl = WorkerContractManager.resolveLevelPublic(server, t.dimId);
-            if (targetLvl == null) return;
-            ItemStack mapStack = createMarkedMap(targetLvl, t);
-            boolean added = owner.getInventory().add(mapStack);
-            if (!added) {
-                notifyInventoryFull(owner, t, nowMs);
+        boolean filled = t.service == H4KestrelPolicy.ServiceType.MAP_FILL;
+        if (filled && t.mapFillCursor < 256) return;
+        if (t.pendingMap.isEmpty()) {
+            if (filled) {
+                t.mapFillCursor = 0; // trip saved by an older build that lost the drawing: draw it again
                 return;
             }
-            owner.sendSystemMessage(Component.literal(
-                    "Kestrel: here is your marked map to " + shortLabel(t.target) + "."
-            ));
-            t.delivered = true;
+            ServerLevel targetLvl = WorkerContractManager.resolveLevelPublic(server, t.dimId);
+            if (targetLvl == null) return;
+            t.pendingMap = createMarkedMap(targetLvl, t);
             dirty = true;
-            affinity.merge(t.ownerLower, 8, Integer::sum);
-            HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] KESTREL_MAP_GIVEN {} {} {}", t.id, t.ownerName, t.target);
         }
+        if (!give(owner, t.pendingMap.copy()).isEmpty()) {
+            notice(owner, t, nowMs, H4KestrelPolicy.text(vi, "full"));
+            return;
+        }
+        finishTrip(t, nowMs);
+        say(owner, filled ? H4KestrelPolicy.text(vi, "map_fill") : H4KestrelPolicy.text(vi, "map", place));
+        if (!filled) affinity.merge(t.ownerLower, 8, Integer::sum);
+        HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] KESTREL_MAP_GIVEN {} {} {}", t.id, t.ownerName, filled ? "map_fill" : t.target);
     }
 
-    private void notifyInventoryFull(ServerPlayer owner, ScoutTrip t, long nowMs) {
-        if (nowMs - t.lastFullNoticeMs >= 30_000L) {
-            t.lastFullNoticeMs = nowMs;
-            owner.sendSystemMessage(Component.literal(
-                    "Kestrel: your inventory is full — free a slot to receive your delivery."
-            ));
+    private void payRefund(ServerPlayer owner, ScoutTrip t, long nowMs) {
+        boolean vi = H4KestrelPolicy.isVietnamese();
+        while (t.refundOwed > 0) {
+            int offered = Math.min(64, t.refundOwed);
+            int leftover = give(owner, new ItemStack(Items.EMERALD, offered)).getCount();
+            t.refundOwed = H4KestrelPolicy.stillOwed(t.refundOwed, offered, leftover);
+            if (leftover < offered) dirty = true;
+            if (leftover > 0) {
+                notice(owner, t, nowMs, H4KestrelPolicy.text(vi, "full"));
+                return;
+            }
+        }
+        if (t.mapOwed) {
+            if (!give(owner, new ItemStack(Items.MAP)).isEmpty()) {
+                notice(owner, t, nowMs, H4KestrelPolicy.text(vi, "full"));
+                return;
+            }
+            t.mapOwed = false;
+        }
+        finishTrip(t, nowMs);
+        String place = H4KestrelPolicy.placeName(vi, t.target);
+        boolean nothingBack = t.refundTotal == 0 && !t.mapReturned && "not_found".equals(t.closeReason);
+        say(owner, nothingBack
+                ? H4KestrelPolicy.text(vi, "not_found_none", place)
+                : H4KestrelPolicy.text(vi, t.closeReason, place, H4KestrelPolicy.refundText(vi, t.refundTotal, t.mapReturned)));
+        HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] KESTREL_TRIP_DONE {} {} {} refund={}", t.id, t.ownerName, t.closeReason, t.refundTotal);
+    }
+
+    /** Returns what did not fit. Inventory.add takes part of a stack and still answers false, so only the rest counts. */
+    private static ItemStack give(ServerPlayer owner, ItemStack stack) {
+        owner.getInventory().add(stack);
+        return stack;
+    }
+
+    private static void say(ServerPlayer owner, String line) {
+        owner.sendSystemMessage(Component.literal(line));
+    }
+
+    private static void notice(ServerPlayer owner, ScoutTrip t, long nowMs, String line) {
+        if (nowMs - t.lastNoticeMs >= NOTICE_GAP_MS) {
+            t.lastNoticeMs = nowMs;
+            say(owner, line);
         }
     }
 
@@ -475,80 +650,84 @@ public final class KestrelScoutManager {
         if (lvl == null) return;
         if (t.pendingMap.isEmpty()) {
             t.pendingMap = MapItem.create(lvl, t.originX, t.originZ, (byte) 1, true, true);
+            t.mapFillCursor = 0;
         }
         MapItemSavedData data = MapItem.getSavedData(t.pendingMap, lvl);
         if (data == null) return;
-        if (t.mapFillCursor < 256) {
-            // 256×256 region = 16×16 chunks aligned to vanilla snapped centerX/centerZ
-            int step = 1 << data.scale;
-            int halfSpan = 64 * step;
-            int cxOff = t.mapFillCursor % 16;
-            int czOff = t.mapFillCursor / 16;
-            int baseX = data.centerX - halfSpan + cxOff * 16;
-            int baseZ = data.centerZ - halfSpan + czOff * 16;
-            // Explicitly load this single chunk (throttled <= 2 chunks/s and paused when MSPT > 40 in tick())
-            lvl.getChunk(baseX >> 4, baseZ >> 4);
-            for (int lx = 0; lx < 16; lx += step) {
-                for (int lz = 0; lz < 16; lz += step) {
-                    int wx = baseX + lx;
-                    int wz = baseZ + lz;
-                    int wy = lvl.getHeight(Heightmap.Types.WORLD_SURFACE, wx, wz) - 1;
-                    BlockPos samplePos = new BlockPos(wx, wy, wz);
-                    MapColor mc = lvl.getBlockState(samplePos).getMapColor(lvl, samplePos);
-                    int px = (cxOff * 16 + lx) / step;
-                    int pz = (czOff * 16 + lz) / step;
-                    if (px >= 0 && px < 128 && pz >= 0 && pz < 128 && mc != null) {
-                        data.setColor(px, pz, mc.getPackedId(MapColor.Brightness.NORMAL));
-                    }
+        // 256×256 region = 16×16 chunks aligned to vanilla snapped centerX/centerZ
+        int step = 1 << data.scale;
+        int halfSpan = 64 * step;
+        int cxOff = t.mapFillCursor % 16;
+        int czOff = t.mapFillCursor / 16;
+        int baseX = data.centerX - halfSpan + cxOff * 16;
+        int baseZ = data.centerZ - halfSpan + czOff * 16;
+        // Explicitly load this single chunk (throttled <= 2 chunks/s and paused when MSPT > 40 in tick())
+        lvl.getChunk(baseX >> 4, baseZ >> 4);
+        for (int lx = 0; lx < 16; lx += step) {
+            for (int lz = 0; lz < 16; lz += step) {
+                int wx = baseX + lx;
+                int wz = baseZ + lz;
+                int wy = lvl.getHeight(Heightmap.Types.WORLD_SURFACE, wx, wz) - 1;
+                BlockPos samplePos = new BlockPos(wx, wy, wz);
+                MapColor mc = lvl.getBlockState(samplePos).getMapColor(lvl, samplePos);
+                int px = (cxOff * 16 + lx) / step;
+                int pz = (czOff * 16 + lz) / step;
+                if (px >= 0 && px < 128 && pz >= 0 && pz < 128 && mc != null) {
+                    data.setColor(px, pz, mc.getPackedId(MapColor.Brightness.NORMAL));
                 }
             }
-            data.setDirty();
-            t.mapFillCursor++;
-            dirty = true;
         }
-        if (t.mapFillCursor >= 256) {
-            ServerPlayer owner = manager.findOnlinePlayer(server, t.ownerName);
-            if (owner != null) {
-                boolean added = owner.getInventory().add(t.pendingMap.copy());
-                if (!added) {
-                    notifyInventoryFull(owner, t, System.currentTimeMillis());
-                    return;
-                }
-                owner.sendSystemMessage(Component.literal("Kestrel: your 256×256 survey map is complete!"));
-                t.delivered = true;
-                dirty = true;
-                HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] KESTREL_MAP_GIVEN {} {} map_fill", t.id, t.ownerName);
-            }
-        }
+        data.setDirty();
+        t.mapFillCursor++;
+        dirty = true;
     }
 
-    private void tickGuideTrip(MinecraftServer server, ScoutTrip t, long serverTick) {
+    private void tickGuideTrip(MinecraftServer server, ScoutTrip t, long serverTick, long nowMs) {
         ServerPlayer owner = manager.findOnlinePlayer(server, t.ownerName);
-        ServerPlayer bot = manager.findOnlinePlayer(server, "Kestrel");
-        if (owner == null || bot == null) return;
+        if (owner == null) return;
+        if (++t.guideTicks % 200L == 0L) dirty = true;
+        if (t.guideTicks > H4KestrelPolicy.guideTimeLimitTicks(guideDistance(t))) {
+            closeWithRefund(server, t, "guide_timeout", guideRefund(t));
+            return;
+        }
+        boolean vi = H4KestrelPolicy.isVietnamese();
+        ServerPlayer bot = manager.findOnlinePlayer(server, BOT_NAME);
+        if (!t.dimId.equals(dimensionOf(owner))) {
+            if (bot != null) standStill(bot);
+            notice(owner, t, nowMs, H4KestrelPolicy.text(vi, "guide_dimension",
+                    H4KestrelPolicy.placeName(vi, t.target), H4KestrelPolicy.dimensionName(vi, t.dimId)));
+            return;
+        }
+        if (bot == null) {
+            if (nowMs - lastWakeCallMs >= CALL_GAP_MS) {
+                lastWakeCallMs = nowMs;
+                HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] WORKER_WAKE kestrel {} kestrel", t.ownerName);
+            }
+            return;
+        }
         double ownerDist = bot.position().distanceTo(owner.position());
+        if (bot.level() != owner.level() || ownerDist > H4KestrelPolicy.LOGOUT_AWAY_DISTANCE) {
+            // Too far to walk back: log out, then the wake above brings him to the owner
+            stopLeading(server, t.id);
+            if (nowMs - lastLogoutCallMs >= CALL_GAP_MS) {
+                lastLogoutCallMs = nowMs;
+                logOutBot(t.ownerName);
+            }
+            return;
+        }
         if (H4KestrelPolicy.shouldGuideWait(ownerDist)) {
-            if (bot instanceof carpet.fakes.ServerPlayerInterface spi) {
-                var p = spi.getActionPack();
-                p.setForward(0.0f);
-                p.setStrafing(0.0f);
-                p.setSprinting(false);
-            }
-            if (bot.isPassenger() && bot.getVehicle() != null) {
-                Vec3 v = bot.getVehicle().getDeltaMovement();
-                bot.getVehicle().setDeltaMovement(0.0, v.y, 0.0);
-            }
-            return; // Wait patiently when player lags > 24m (SPEC H4)
+            // Wait patiently when player lags > 24m (SPEC H4)
+            standStill(bot);
+            String dir = H4KestrelPolicy.compassDirection(bot.getX() - owner.getX(), bot.getZ() - owner.getZ());
+            notice(owner, t, nowMs, H4KestrelPolicy.text(vi, "guide_wait", H4KestrelPolicy.directionName(vi, dir)));
+            return;
         }
         double rem = Math.hypot((t.targetX + 0.5) - bot.getX(), (t.targetZ + 0.5) - bot.getZ());
+        t.guideRemaining = (int) Math.min(rem, t.guideRemaining < 0 ? guideDistance(t) : t.guideRemaining);
         if (rem <= 6.0) {
-            NpcNavigator.NavSession doneNs = guideSessions.remove(t.id);
-            if (doneNs != null) {
-                manager.getNavigator().dismountAndRemoveTempMount(bot, doneNs);
-            }
-            t.delivered = true;
-            dirty = true;
-            owner.sendSystemMessage(Component.literal("Kestrel: we have arrived at " + shortLabel(t.target) + "."));
+            endGuide(server, t.id);
+            finishTrip(t, nowMs);
+            say(owner, H4KestrelPolicy.text(vi, "arrived", H4KestrelPolicy.placeName(vi, t.target)));
             HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] KESTREL_GUIDE_ARRIVED {} {}", t.id, t.ownerName);
             return;
         }
@@ -642,7 +821,7 @@ public final class KestrelScoutManager {
         return mapStack;
     }
 
-    private BlockPos locateStructureSafe(ServerLevel lvl, String normTarget, BlockPos origin) {
+    private BlockPos locateStructureSafe(ServerLevel lvl, String normTarget, BlockPos origin, boolean skipKnown) {
         try {
             if (normTarget.startsWith("biome:")) {
                 Identifier biomeId = Identifier.parse(normTarget.substring(6));
@@ -654,7 +833,7 @@ public final class KestrelScoutManager {
             Identifier id = Identifier.parse(normTarget);
             Optional<Holder.Reference<Structure>> ref = reg.get(ResourceKey.create(Registries.STRUCTURE, id));
             if (ref.isEmpty()) return null;
-            return lvl.findNearestMapStructure(HolderSet.direct(ref.get()), origin, 100, false);
+            return lvl.findNearestMapStructure(HolderSet.direct(ref.get()), origin, 100, skipKnown);
         } catch (Exception ex) {
             HumanAiManager.LOGGER.warn("[MC1-HUMAN-AI] Kestrel locate failed for {}: {}", normTarget, ex.toString());
             return null;
@@ -668,12 +847,6 @@ public final class KestrelScoutManager {
             if (sp.distanceToSqr(bot) <= limSq) return false;
         }
         return true;
-    }
-
-    private static String shortLabel(String target) {
-        int colon = target.indexOf(':');
-        String s = colon >= 0 ? target.substring(colon + 1) : target;
-        return s.replace('_', ' ');
     }
 
     private static Path dataPath(MinecraftServer server) {
@@ -723,11 +896,30 @@ public final class KestrelScoutManager {
                 st.mapFillCursor = t.getInt("mapFillCursor").orElse(0);
                 st.wakeEmitted = t.getBoolean("wakeEmitted").orElse(false);
                 st.returnWakeEmitted = t.getBoolean("returnWakeEmitted").orElse(false);
+                st.closeReason = t.getString("closeReason").orElse("");
+                st.refundTotal = t.getInt("refundTotal").orElse(0);
+                st.refundOwed = t.getInt("refundOwed").orElse(0);
+                st.mapReturned = t.getBoolean("mapReturned").orElse(false);
+                st.mapOwed = t.getBoolean("mapOwed").orElse(false);
+                st.guideTicks = t.getLong("guideTicks").orElse(0L);
+                st.guideRemaining = t.getInt("guideRemaining").orElse(-1);
+                st.deliveredAtMs = t.getLong("deliveredAtMs").orElse(0L);
+                ItemEscrow mapWrap = new ItemEscrow();
+                mapWrap.load(t.getList("pendingMap").orElse(new ListTag()), server.registryAccess());
+                List<ItemStack> maps = mapWrap.drainAll();
+                if (!maps.isEmpty()) st.pendingMap = maps.get(0);
                 trips.put(id, st);
             }
             HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] Loaded {} persisted Kestrel trips.", trips.size());
         } catch (Exception ex) {
             HumanAiManager.LOGGER.warn("[MC1-HUMAN-AI] Failed loading Kestrel trips: {}", ex.toString());
+            // Paid trips are in there: set the file aside instead of letting the next save overwrite it
+            try {
+                Path p = dataPath(server);
+                Files.move(p, p.resolveSibling(DATA_FILE + ".corrupt-" + System.currentTimeMillis()));
+            } catch (Exception moveEx) {
+                HumanAiManager.LOGGER.warn("[MC1-HUMAN-AI] Could not set aside the Kestrel trips file: {}", moveEx.toString());
+            }
         }
     }
 
@@ -767,6 +959,19 @@ public final class KestrelScoutManager {
                 t.putInt("mapFillCursor", st.mapFillCursor);
                 t.putBoolean("wakeEmitted", st.wakeEmitted);
                 t.putBoolean("returnWakeEmitted", st.returnWakeEmitted);
+                t.putString("closeReason", st.closeReason);
+                t.putInt("refundTotal", st.refundTotal);
+                t.putInt("refundOwed", st.refundOwed);
+                t.putBoolean("mapReturned", st.mapReturned);
+                t.putBoolean("mapOwed", st.mapOwed);
+                t.putLong("guideTicks", st.guideTicks);
+                t.putInt("guideRemaining", st.guideRemaining);
+                t.putLong("deliveredAtMs", st.deliveredAtMs);
+                if (!st.pendingMap.isEmpty()) {
+                    ItemEscrow mapWrap = new ItemEscrow();
+                    mapWrap.add(st.pendingMap);
+                    t.put("pendingMap", mapWrap.save(server.registryAccess()));
+                }
                 list.add(t);
             }
             root.put("trips", list);

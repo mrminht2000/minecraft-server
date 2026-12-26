@@ -9,6 +9,8 @@ Scenarios:
   5. H4-TREASURE-MAP-REAL-LOOT  : Buried treasure map gives filled_map with RED_X and points to real intact loot chest.
   6. H4-MAP-FILL-THROTTLED      : 256x256 map fill obeys <= 2 chunks/s at 20 TPS and delivers filled_map at 256/256.
   7. H4-NOT-FOUND-REFUND        : Unlocatable target refunds exactly paid - 1 Emeralds (4 -> 3).
+     H4-PARTIAL-REFUND          : Nearly full inventory gets exactly what fits; the rest and the empty map stay owed.
+     H4-GUIDE-QUEUE             : A guide whose owner went offline does not hold up the next owner's guide.
   8. H4-MOUNT-PROTECTED         : mc1_kestrel_mount is Invulnerable and /kill discards it with 0 drops.
   9. H4-GUIDE-5X-2000M-AND-WAIT : Waits when owner lags >24m; 5x 2,000-block varied-terrain guide escorts arrive (<=10s stuck).
 """
@@ -340,6 +342,55 @@ def test_not_found_refund(rc: RconClient) -> dict[str, Any]:
     return {"pass": ok, "tid": tid, "refunded_emeralds": em, "counts": counts}
 
 
+def test_partial_refund(rc: RconClient) -> dict[str, Any]:
+    """Room for 2 of 9 Emeralds: exactly 2 arrive, the other 7 and the empty map stay owed until there is room."""
+    ensure_owner(rc, 0, 0)
+    rc.cmd("clear OwnerH4")
+    dres = dispatch_wait_cooldown(
+        rc, 'humanai kestrel dispatch OwnerH4 explorer_map "minecraft:nonexistent_ruin_h4b" true false 10'
+    )
+    tid = parse_kv(dres).get("id", "")
+    if not tid:
+        return {"pass": False, "error": f"dispatch failed: {dres}"}
+    for slot in range(36):
+        item = "minecraft:emerald 62" if slot == 0 else "minecraft:dirt 64"
+        rc.cmd(f"item replace entity OwnerH4 container.{slot} with {item}")
+    rc.cmd(f"humanai kestrel complete {tid}")
+    time.sleep(2.0)
+    full = parse_item_counts(rc.cmd("data get entity OwnerH4 Inventory")).get("minecraft:emerald", 0)
+    st_full = parse_kv(rc.cmd(f"humanai kestrel status {tid}"))
+    rc.cmd("clear OwnerH4 minecraft:dirt")
+    time.sleep(1.0)
+    counts = parse_item_counts(rc.cmd("data get entity OwnerH4 Inventory"))
+    st_end = parse_kv(rc.cmd(f"humanai kestrel status {tid}"))
+    ok = (
+        full == 64
+        and st_full.get("delivered") == "false" and st_full.get("owed") == "7"
+        and counts.get("minecraft:emerald", 0) == 62 + 9
+        and counts.get("minecraft:map", 0) == 1
+        and st_end.get("delivered") == "true"
+    )
+    return {"pass": ok, "tid": tid, "emeralds_while_full": full, "st_full": st_full, "counts": counts, "st_end": st_end}
+
+
+def test_guide_queue(rc: RconClient) -> dict[str, Any]:
+    """An older guide whose owner left must not hold up the next owner."""
+    ensure_owner(rc, 0, 0)
+    rc.cmd("player GuideGone spawn at 0.5 120 0.5 facing 0 0 in minecraft:overworld in creative")
+    time.sleep(1.0)
+    first = parse_kv(rc.cmd("humanai kestrel dispatchguide GuideGone 500 64 0 1")).get("id", "")
+    rc.cmd("player GuideGone kill")
+    time.sleep(1.0)
+    second = parse_kv(rc.cmd("humanai kestrel dispatchguide OwnerH4 500 64 0 1")).get("id", "")
+    time.sleep(0.5)
+    lead1 = parse_kv(rc.cmd(f"humanai kestrel status {first}")).get("leading")
+    lead2 = parse_kv(rc.cmd(f"humanai kestrel status {second}")).get("leading")
+    rc.cmd(f"humanai kestrel cancel {first}")
+    rc.cmd(f"humanai kestrel cancel {second}")
+    ok = bool(first and second) and lead1 == "false" and lead2 == "true"
+    return {"pass": ok, "first": first, "second": second, "lead1": lead1, "lead2": lead2}
+
+
 def test_mount_protected(rc: RconClient) -> dict[str, Any]:
     rc.cmd("player Kestrel spawn at 0.5 120 0.5 facing 0 0 in minecraft:overworld in survival")
     time.sleep(0.8)
@@ -518,6 +569,8 @@ def main() -> int:
         results["H4-TREASURE-MAP-REAL-LOOT"] = test_treasure_map_real_loot(rc)
         results["H4-MAP-FILL-THROTTLED"] = test_map_fill_throttled(rc)
         results["H4-NOT-FOUND-REFUND"] = test_not_found_refund(rc)
+        results["H4-PARTIAL-REFUND"] = test_partial_refund(rc)
+        results["H4-GUIDE-QUEUE"] = test_guide_queue(rc)
         results["H4-MOUNT-PROTECTED"] = test_mount_protected(rc)
         results["H4-GUIDE-5X-2000M-AND-WAIT"] = test_guide_5x_2000m_and_wait(rc)
     finally:

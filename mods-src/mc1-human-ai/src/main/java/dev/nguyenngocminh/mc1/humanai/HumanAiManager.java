@@ -2569,7 +2569,6 @@ public final class HumanAiManager {
         ));
     }
 
-    static final int SANCTUARY_BELL_RADIUS = 24;
 
     public BlockPos findNearbyBell(ServerLevel level, BlockPos center, int radius) {
         if (level == null || center == null) return null;
