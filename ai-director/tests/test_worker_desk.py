@@ -334,6 +334,12 @@ class TestControlAndUpkeep(WorkerCase):
         await self.say("@mira rương này để gỗ và đá nhé")
         self.assertEqual(self.server.contracts["mira-p01"]["label"], "gỗ|đá")
 
+    async def test_a_sign_with_the_players_own_words_is_explained(self) -> None:
+        await self.hire("mira")
+        self.server.refuse = {"humanai mira label": "ERR sign_in_use"}
+        shown = await self.say("@mira rương này để gỗ và đá nhé")
+        self.assertIn("Xóa chữ đi", shown)
+
     async def test_owner_keeps_control_after_director_restart_and_second_hirer(self) -> None:
         await self.hire("mira")
         await self.mem.close()

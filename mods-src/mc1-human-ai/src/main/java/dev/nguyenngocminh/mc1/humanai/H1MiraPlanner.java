@@ -200,6 +200,12 @@ public final class H1MiraPlanner {
         return new SignRule(isDrop, isMisc, cats);
     }
 
+    /** Mira writes only on a blank sign or on one that already is a label, never over a player's own text. */
+    public static boolean mayRewriteSign(List<String> lines) {
+        SignRule rule = parseSignLabels(lines);
+        return rule.isDropChest() || rule.isMisc() || !rule.categories().isEmpty() || lines.stream().allMatch(String::isBlank);
+    }
+
     /** Labels named anywhere in a chat sentence ("rương này để gỗ và đá" -> gỗ, đá), longest phrase first. */
     public static List<String> extractLabels(String text) {
         Map<String, String> labels = labelsFor(text);
