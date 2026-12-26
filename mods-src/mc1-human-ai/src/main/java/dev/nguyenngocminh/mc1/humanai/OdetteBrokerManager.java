@@ -33,6 +33,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -92,8 +93,12 @@ public final class OdetteBrokerManager {
 
     private static final class OdetteState {
         long lastVillagerTradeTick = -1000L;
-        long lastWakeEmitTick = -1000L;
         long lastLogoutEmitTick = -10000L;
+        long nextScanTick = 0L;
+        long nextPayboxRetryTick = 0L;
+        long lastDayBucket = -1L;
+        boolean botWasOnline = false;
+        TradeCandidate target = null;
         String lastStopReasonEmitted = "";
         final NpcNavigator.NavSession navSession = new NpcNavigator.NavSession();
     }
@@ -109,6 +114,8 @@ public final class OdetteBrokerManager {
     private volatile int maxVillagers = HoOdettePolicy.DEFAULT_MAX_VILLAGERS;
     private volatile List<HoOdettePolicy.TierSpec> tiers = HoOdettePolicy.DEFAULT_TIERS;
     private HumanAiManager manager;
+    private MinecraftServer profileServer;
+    private long lastGreetingTick = -HoOdettePolicy.GREETING_TICKS;
 
     public void setManager(HumanAiManager manager) {
         this.manager = manager;
@@ -332,6 +339,7 @@ public final class OdetteBrokerManager {
                 sp.getScoreboardName(), ts.feePct(), ts.dailyCap(), ts.tier(), p.getX(), p.getY(), p.getZ()
         );
         if (emitLog) {
+            lastGreetingTick = manager.getServerTick();
             HumanAiManager.LOGGER.info(
                     "[MC1-HUMAN-AI] ODETTE_ENCOUNTER {} fee={} cap={} tier={} x={} y={} z={}",
                     sp.getScoreboardName(), ts.feePct(), ts.dailyCap(), ts.tier(), p.getX(), p.getY(), p.getZ()
@@ -368,11 +376,13 @@ public final class OdetteBrokerManager {
             }
         }
         BlockPos imm = pos.immutable();
-        if (!c.odetteStockChests.contains(imm)) {
+        List<BlockPos> halves = lvl != null && lvl.isLoaded(imm) ? chestHalves(lvl, imm) : List.of(imm);
+        if (halves.stream().noneMatch(c.odetteStockChests::contains)) {
             c.odetteStockChests.add(imm);
             c.dirty = true;
             manager.getWorkerManager().markDirty();
         }
+        rescanNow(c.id);
         return "STOCK_ADDED id=" + c.id + " count=" + c.odetteStockChests.size();
     }
 
@@ -385,7 +395,26 @@ public final class OdetteBrokerManager {
         c.odetteAllowlist.put(norm, res);
         c.dirty = true;
         manager.getWorkerManager().markDirty();
+        rescanNow(c.id);
         return "ALLOW_SET id=" + c.id + " item=" + norm + " reserve=" + res;
+    }
+
+    public String revokeItem(String id, String itemId) {
+        WorkerContractManager.WorkerContract c = getOdetteContract(id);
+        if (c == null) return "ERR not_found_or_not_odette";
+        String norm = HoOdettePolicy.normalizeItemId(itemId);
+        if (c.odetteAllowlist.remove(norm) == null) return "ERR not_allowed item=" + norm;
+        c.dirty = true;
+        manager.getWorkerManager().markDirty();
+        rescanNow(c.id);
+        return "ALLOW_REVOKED id=" + c.id + " item=" + norm;
+    }
+
+    /** Selling rules or chests changed: forget the planned trade and look again on the next tick. */
+    private void rescanNow(String contractId) {
+        OdetteState st = states.computeIfAbsent(contractId, k -> new OdetteState());
+        st.target = null;
+        st.nextScanTick = 0L;
     }
 
     public String setMaxPricePct(String id, int pct) {
@@ -394,6 +423,7 @@ public final class OdetteBrokerManager {
         c.odetteMaxPricePct = Math.max(100, Math.min(500, pct));
         c.dirty = true;
         manager.getWorkerManager().markDirty();
+        rescanNow(c.id);
         return "MAX_PRICE id=" + c.id + " pct=" + c.odetteMaxPricePct;
     }
 
@@ -415,8 +445,8 @@ public final class OdetteBrokerManager {
         c.hasWork = true;
         c.dirty = true;
         manager.getWorkerManager().markDirty();
-        OdetteState st = states.computeIfAbsent(c.id, k -> new OdetteState());
-        st.lastStopReasonEmitted = "";
+        rescanNow(c.id);
+        states.get(c.id).lastStopReasonEmitted = "";
         return "ODETTE_STARTED id=" + c.id;
     }
 
@@ -436,6 +466,7 @@ public final class OdetteBrokerManager {
         prof.activeQuestRequired = Math.max(1, required);
         prof.activeQuestProgress = 0;
         profilesDirty = true;
+        saveProfiles(profileServer);
         return "ODETTE_QUEST_SET player=" + playerName + " qid=" + prof.activeQuestId + " type=" + prof.activeQuestType + " req=" + prof.activeQuestRequired;
     }
 
@@ -443,6 +474,8 @@ public final class OdetteBrokerManager {
         if (questId == null || questId.isBlank()) return "ERR empty_qid";
         OdetteProfile prof = getOrCreateProfile(playerName, "");
         if (!prof.completedQuestIds.add(questId.trim())) {
+            // A retry after a failed write must not be confirmed before the credit is on disk.
+            if (!saveProfiles(profileServer)) return "ERR save_failed qid=" + questId.trim();
             return "QUEST_ALREADY_CREDITED qid=" + questId + " affinity=" + prof.affinity + " feeFree=" + prof.feeFreeRemaining;
         }
         HoOdettePolicy.TierSpec cur = HoOdettePolicy.tierForAffinity(prof.affinity, tiers);
@@ -459,6 +492,7 @@ public final class OdetteBrokerManager {
             prof.activeQuestProgress = 0;
         }
         profilesDirty = true;
+        if (!saveProfiles(profileServer)) return "ERR save_failed qid=" + questId.trim();
         HoOdettePolicy.TierSpec after = HoOdettePolicy.tierForAffinity(prof.affinity, tiers);
         return String.format(
                 Locale.ROOT,
@@ -525,9 +559,9 @@ public final class OdetteBrokerManager {
     }
 
     public void tick(MinecraftServer server, long serverTick) {
-        if (server == null || manager == null || !flagEnabled) return;
+        if (server == null || manager == null) return;
         // Periodic HO.1 self-encounter scan every 60s (1200 ticks)
-        if (serverTick > 0 && serverTick % 1200L == 0L) {
+        if (flagEnabled && serverTick > 0 && serverTick % 1200L == 0L) {
             for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
                 if (!manager.isFakeOrManagedPlayer(sp)) {
                     checkEncounter(server, sp.getScoreboardName(), false);
@@ -537,12 +571,21 @@ public final class OdetteBrokerManager {
         WorkerContractManager wm = manager.getWorkerManager();
         long nowMs = System.currentTimeMillis();
         for (WorkerContractManager.WorkerContract c : wm.allContracts()) {
-            if (!"odette".equals(c.workerType) || c.paused) continue;
-            if (HoOdettePolicy.shouldSleepForInactivity(c.odetteLastSaleMs, nowMs)) {
-                c.paused = true;
-                c.pauseReason = "inactive_7d";
-                c.dirty = true;
-                wm.markDirty();
+            if (!"odette".equals(c.workerType)) continue;
+            OdetteState st = states.computeIfAbsent(c.id, k -> new OdetteState());
+            if (flagEnabled) {
+                long clock = HoOdettePolicy.inactivityClock(c.paused, c.odetteLastSaleMs, nowMs);
+                if (clock != c.odetteLastSaleMs) {
+                    c.odetteLastSaleMs = clock;
+                    c.dirty = true;
+                    wm.markDirty();
+                }
+                if (!c.paused && HoOdettePolicy.shouldSleepForInactivity(c.odetteLastSaleMs, nowMs)) {
+                    pause(wm, c, "inactive_7d");
+                }
+            }
+            if (!flagEnabled || c.paused) {
+                tickResting(server, wm, c, st, serverTick);
                 continue;
             }
             if (!wm.isActiveTurnForOwner("odette", c.ownerName)) continue;
@@ -550,38 +593,48 @@ public final class OdetteBrokerManager {
             if (lvl == null) continue;
             OdetteProfile prof = getOrCreateProfile(c.ownerName, c.ownerUuid);
             rollDailyBucketIfNeeded(prof, lvl.getGameTime());
-            OdetteState st = states.computeIfAbsent(c.id, k -> new OdetteState());
+            if (st.lastDayBucket != prof.dailyDayBucket) {
+                st.lastDayBucket = prof.dailyDayBucket;
+                st.nextScanTick = 0L;
+            }
             ServerPlayer bot = manager.findOnlinePlayer(server, c.workerId);
             if (bot == null) {
-                long wakeInterval = "villagers_out_of_stock".equals(st.lastStopReasonEmitted) ? 12_000L : 600L;
-                if (serverTick - st.lastWakeEmitTick >= wakeInterval && hasAnyEligibleSell(lvl, c, prof) != null) {
-                    st.lastWakeEmitTick = serverTick;
+                st.botWasOnline = false;
+                st.target = null;
+                if (serverTick < st.nextScanTick) continue;
+                st.nextScanTick = serverTick + HoOdettePolicy.SCAN_INTERVAL_TICKS;
+                if (findBestSell(lvl, c, prof) != null) {
                     st.lastStopReasonEmitted = "";
                     HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] WORKER_WAKE {} {} odette", c.workerId, c.ownerName);
                 }
                 continue;
             }
+            if (!st.botWasOnline) {
+                st.botWasOnline = true;
+                st.nextScanTick = 0L;
+            }
             // Flush carried Emerald escrow to paybox first
-            if (!c.escrow.isEmpty()) {
-                if (!flushEscrowToPaybox(lvl, wm, c)) {
-                    continue;
-                }
+            if (!flushEscrowToPaybox(lvl, wm, c)) {
+                continue;
             }
             if (serverTick - st.lastVillagerTradeTick < HoOdettePolicy.VILLAGER_COOLDOWN_TICKS) {
                 continue;
             }
-            int realOnline = countRealPlayersOnline(server);
-            HoOdettePolicy.TierSpec ts = HoOdettePolicy.tierForAffinity(prof.affinity, tiers);
-            if (ts.dailyCap() > 0 && prof.dailyGrossEarned >= ts.dailyCap()) {
-                emitStopAndMaybeLogout(c, st, "daily_cap", realOnline, serverTick);
-                continue;
+            if (st.target != null && !isReadyToTrade(st.target.villager())) {
+                st.target = null;
+                st.nextScanTick = serverTick + HoOdettePolicy.VILLAGER_COOLDOWN_TICKS;
             }
-            TradeCandidate cand = hasAnyEligibleSell(lvl, c, prof);
-            if (cand == null) {
-                String reason = classifyNoTradeReason(lvl, c, prof);
-                emitStopAndMaybeLogout(c, st, reason, realOnline, serverTick);
-                continue;
+            if (serverTick >= st.nextScanTick) {
+                st.nextScanTick = serverTick + HoOdettePolicy.SCAN_INTERVAL_TICKS;
+                st.target = findBestSell(lvl, c, prof);
+                if (st.target == null) {
+                    String reason = classifyNoTradeReason(lvl, c, prof);
+                    boolean loggedOut = emitStopAndMaybeLogout(c, st, reason, countRealPlayersOnline(server), serverTick);
+                    st.nextScanTick = serverTick + HoOdettePolicy.nextScanDelayTicks(reason, loggedOut);
+                }
             }
+            TradeCandidate cand = st.target;
+            if (cand == null) continue;
             st.lastStopReasonEmitted = "";
             double distSq = bot.position().distanceToSqr(cand.villager.position());
             if (distSq > 9.0) {
@@ -590,7 +643,9 @@ public final class OdetteBrokerManager {
                 );
                 continue;
             }
-            // Execute single-tick atomic trade
+            // Execute single-tick atomic trade, then look for the next one after the villager cooldown
+            st.target = null;
+            st.nextScanTick = serverTick + HoOdettePolicy.VILLAGER_COOLDOWN_TICKS;
             if (executeAtomicBrokerTrade(server, lvl, wm, c, prof, cand)) {
                 st.lastVillagerTradeTick = serverTick;
                 st.navSession.resetPath();
@@ -600,46 +655,75 @@ public final class OdetteBrokerManager {
         }
     }
 
-    private record TradeCandidate(Villager villager, int offerIdx, MerchantOffer offer, BlockPos chestPos, Item item, int costCount, int emeraldsOut) {
+    private static void pause(WorkerContractManager wm, WorkerContractManager.WorkerContract c, String reason) {
+        c.paused = true;
+        c.pauseReason = reason;
+        c.dirty = true;
+        wm.markDirty();
     }
 
-    private TradeCandidate hasAnyEligibleSell(ServerLevel lvl, WorkerContractManager.WorkerContract c, OdetteProfile prof) {
+    /** Paused contract or disabled flag: resume once the paybox has room again, otherwise send the bot home. */
+    private void tickResting(
+            MinecraftServer server,
+            WorkerContractManager wm,
+            WorkerContractManager.WorkerContract c,
+            OdetteState st,
+            long serverTick
+    ) {
+        st.target = null;
+        if (flagEnabled && HoOdettePolicy.resumesWhenPayboxHasRoom(c.pauseReason) && serverTick >= st.nextPayboxRetryTick) {
+            st.nextPayboxRetryTick = serverTick + HoOdettePolicy.SCAN_INTERVAL_TICKS;
+            ServerLevel lvl = WorkerContractManager.resolveLevelPublic(server, c.dimId);
+            if (lvl != null && flushEscrowToPaybox(lvl, wm, c)) {
+                c.paused = false;
+                c.pauseReason = "";
+                c.dirty = true;
+                wm.markDirty();
+                st.nextScanTick = 0L;
+                st.lastStopReasonEmitted = "";
+                return;
+            }
+        }
+        boolean needed = flagEnabled && wm.allContracts().stream().anyMatch(
+                o -> "odette".equals(o.workerType) && !o.paused && o.workerId.equals(c.workerId)
+        );
+        if (HoOdettePolicy.shouldLogoutWhilePaused(
+                manager.findOnlinePlayer(server, c.workerId) != null, needed,
+                serverTick - lastGreetingTick, serverTick - st.lastLogoutEmitTick
+        )) {
+            emitLogout(c, st, serverTick);
+        }
+    }
+
+    private void emitLogout(WorkerContractManager.WorkerContract c, OdetteState st, long serverTick) {
+        st.lastLogoutEmitTick = serverTick;
+        HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] WORKER_IDLE_LOGOUT {} {} odette", c.workerId, c.ownerName);
+    }
+
+    private static boolean isReadyToTrade(Villager v) {
+        return !v.isRemoved() && !v.isBaby() && !v.isSleeping() && v.getTradingPlayer() == null;
+    }
+
+    private record TradeCandidate(Villager villager, int offerIdx, MerchantOffer offer, Item item, int emeraldsOut) {
+    }
+
+    private TradeCandidate findBestSell(ServerLevel lvl, WorkerContractManager.WorkerContract c, OdetteProfile prof) {
         HoOdettePolicy.TierSpec ts = HoOdettePolicy.tierForAffinity(prof.affinity, tiers);
         if (ts.dailyCap() > 0 && prof.dailyGrossEarned >= ts.dailyCap()) return null;
         if (c.odetteStockChests.isEmpty() || c.odetteAllowlist.isEmpty()) return null;
 
         UUID ownerUuid = resolveOwnerUuid(lvl.getServer(), c, prof);
-        ServerPlayer ownerOnline = manager.findOnlinePlayer(lvl.getServer(), c.ownerName);
-        double heroDiscount = 0.0;
-        if (ownerOnline != null) {
-            MobEffectInstance hero = ownerOnline.getEffect(MobEffects.HERO_OF_THE_VILLAGE);
-            if (hero != null) {
-                heroDiscount = 0.3f + 0.0625f * hero.getAmplifier();
-            }
-        }
+        double heroDiscount = heroDiscount(lvl.getServer(), c);
 
         // Count total eligible sellable stock per item across unopened stock chests
-        Map<String, Integer> totalCleanStock = new HashMap<>();
-        List<BlockPos> openableChests = new ArrayList<>();
-        for (BlockPos cp : c.odetteStockChests) {
-            if (!lvl.isLoaded(cp) || isChestOpenedByPlayer(lvl, cp)) continue;
-            Container cont = resolveContainer(lvl, cp);
-            if (cont == null) continue;
-            openableChests.add(cp);
-            for (int i = 0; i < cont.getContainerSize(); i++) {
-                ItemStack is = cont.getItem(i);
-                if (isCleanSellableStack(is)) {
-                    String iid = BuiltInRegistries.ITEM.getKey(is.getItem()).toString().toLowerCase(Locale.ROOT);
-                    totalCleanStock.merge(iid, is.getCount(), Integer::sum);
-                }
-            }
-        }
-        if (openableChests.isEmpty()) return null;
+        List<StockChest> chests = openStockChests(lvl, c);
+        if (chests.isEmpty()) return null;
+        Map<String, Integer> totalCleanStock = countCleanStock(chests);
 
         List<TradeCandidate> valid = new ArrayList<>();
         List<HoOdettePolicy.CandidateOffer> sortable = new ArrayList<>();
         for (Villager v : findZoneRealVillagers(lvl, c)) {
-            if (v.isBaby() || v.isSleeping() || v.getTradingPlayer() != null) continue;
+            if (!isReadyToTrade(v)) continue;
             MerchantOffers offers = v.getOffers();
             if (offers == null || offers.isEmpty()) continue;
             int ownerRep = (ownerUuid == null) ? 0 : v.getGossips().getReputation(ownerUuid, gt -> true);
@@ -663,9 +747,8 @@ public final class OdetteBrokerManager {
                 if (!HoOdettePolicy.isItemEligibleForSale(reqId, false, false, false, false, c.odetteAllowlist, stock, actualCount)) {
                     continue;
                 }
-                BlockPos srcChest = openableChests.get(0);
                 int slotIdx = valid.size();
-                valid.add(new TradeCandidate(v, idx, offer, srcChest, reqItem, actualCount, emOut));
+                valid.add(new TradeCandidate(v, idx, offer, reqItem, emOut));
                 sortable.add(new HoOdettePolicy.CandidateOffer(slotIdx, reqId, actualCount, emOut));
             }
         }
@@ -682,57 +765,57 @@ public final class OdetteBrokerManager {
             TradeCandidate cand
     ) {
         Villager v = cand.villager;
-        if (v.isRemoved() || v.isBaby() || v.isSleeping() || v.getTradingPlayer() != null) return false;
+        if (!isReadyToTrade(v)) return false;
         MerchantOffer offer = cand.offer;
+        MerchantOffers liveOffers = v.getOffers();
+        if (liveOffers == null || cand.offerIdx >= liveOffers.size() || liveOffers.get(cand.offerIdx) != offer) return false;
         if (offer.isOutOfStock() || offer.getUses() >= offer.getMaxUses()) return false;
         HoOdettePolicy.TierSpec prevTier = HoOdettePolicy.tierForAffinity(prof.affinity, tiers);
         if (!HoOdettePolicy.canEarnGross(prof.dailyGrossEarned, cand.emeraldsOut, prevTier.dailyCap())) return false;
 
+        // The price may have moved while Odette walked here: pay exactly what the owner would pay now.
+        UUID ownerUuid = resolveOwnerUuid(server, c, prof);
+        int ownerRep = (ownerUuid == null) ? 0 : v.getGossips().getReputation(ownerUuid, gt -> true);
+        int savedDiff = offer.getSpecialPriceDiff();
+        int baseCount = offer.getBaseCostA().getCount();
+        int ownerDiff = HoOdettePolicy.computeVanillaSpecialPriceDiff(
+                baseCount, offer.getPriceMultiplier(), ownerRep, heroDiscount(server, c)
+        );
+        int costCount = HoOdettePolicy.clampModifiedCostCount(
+                baseCount, offer.getDemand(), offer.getPriceMultiplier(), ownerDiff, offer.getBaseCostA().getMaxStackSize()
+        );
+        if (!HoOdettePolicy.isPriceAcceptable(costCount, baseCount, c.odetteMaxPricePct)) return false;
+
         // Re-verify live stock & remove atomically BEFORE calling notifyTrade!
-        int remainingToTake = cand.costCount;
-        List<BlockPos> validChests = new ArrayList<>();
-        int totalAvail = 0;
-        for (BlockPos cp : c.odetteStockChests) {
-            if (!lvl.isLoaded(cp) || isChestOpenedByPlayer(lvl, cp)) continue;
-            Container cont = resolveContainer(lvl, cp);
-            if (cont == null) continue;
-            validChests.add(cp);
-            totalAvail += countCleanItem(cont, cand.item);
-        }
+        List<StockChest> chests = openStockChests(lvl, c);
         String reqId = BuiltInRegistries.ITEM.getKey(cand.item).toString().toLowerCase(Locale.ROOT);
-        if (!HoOdettePolicy.isItemEligibleForSale(reqId, false, false, false, false, c.odetteAllowlist, totalAvail, cand.costCount)) {
+        int totalAvail = countCleanStock(chests).getOrDefault(reqId, 0);
+        if (!HoOdettePolicy.isItemEligibleForSale(reqId, false, false, false, false, c.odetteAllowlist, totalAvail, costCount)) {
             return false;
         }
-        for (BlockPos cp : validChests) {
+        int remainingToTake = costCount;
+        Map<StockChest, List<ItemStack>> taken = new HashMap<>();
+        for (StockChest chest : chests) {
             if (remainingToTake <= 0) break;
-            Container cont = resolveContainer(lvl, cp);
-            if (cont == null) continue;
-            int took = takeCleanItem(cont, cand.item, remainingToTake);
-            if (took > 0) {
-                SaveGuard.markBlock(lvl, cp);
-                remainingToTake -= took;
-            }
+            List<ItemStack> took = takeCleanItem(chest.cont(), cand.item, remainingToTake);
+            if (took.isEmpty()) continue;
+            taken.put(chest, took);
+            for (ItemStack is : took) remainingToTake -= is.getCount();
+            markChest(lvl, chest.halves());
         }
         if (remainingToTake > 0) {
-            // Defensive rollback impossible without partial list; should never trigger since totalAvail >= costCount
+            // Should never happen since totalAvail >= costCount: put the goods back, the escrow keeps any overflow
+            for (Map.Entry<StockChest, List<ItemStack>> e : taken.entrySet()) {
+                for (ItemStack rem : WorkerContractManager.depositIntoContainerPublic(e.getKey().cont(), e.getValue())) {
+                    c.escrow.add(rem);
+                }
+            }
+            c.dirty = true;
+            wm.markDirty();
             HumanAiManager.LOGGER.warn("[MC1-HUMAN-AI] ODETTE_STOCK_SHORTFALL id={} item={} rem={}", c.id, reqId, remainingToTake);
             return false;
         }
 
-        UUID ownerUuid = resolveOwnerUuid(server, c, prof);
-        ServerPlayer ownerOnline = manager.findOnlinePlayer(server, c.ownerName);
-        int ownerRep = (ownerUuid == null) ? 0 : v.getGossips().getReputation(ownerUuid, gt -> true);
-        double heroDiscount = 0.0;
-        if (ownerOnline != null) {
-            MobEffectInstance hero = ownerOnline.getEffect(MobEffects.HERO_OF_THE_VILLAGE);
-            if (hero != null) {
-                heroDiscount = 0.3f + 0.0625f * hero.getAmplifier();
-            }
-        }
-        int savedDiff = offer.getSpecialPriceDiff();
-        int ownerDiff = HoOdettePolicy.computeVanillaSpecialPriceDiff(
-                offer.getBaseCostA().getCount(), offer.getPriceMultiplier(), ownerRep, heroDiscount
-        );
         BROKER_TRADE_ACTIVE.set(Boolean.TRUE);
         try {
             offer.setSpecialPriceDiff(ownerDiff);
@@ -774,48 +857,57 @@ public final class OdetteBrokerManager {
 
     private boolean flushEscrowToPaybox(ServerLevel lvl, WorkerContractManager wm, WorkerContractManager.WorkerContract c) {
         if (c.escrow.isEmpty()) return true;
-        if (c.payChestPos == null || !lvl.isLoaded(c.payChestPos)) return false;
+        if (c.payChestPos != null
+                && !(lvl.isLoaded(c.payChestPos) && chestHalves(lvl, c.payChestPos).stream().allMatch(lvl::isLoaded))) {
+            return false;
+        }
         Container cont = resolveContainer(lvl, c.payChestPos);
-        if (cont == null) return false;
+        if (cont == null) {
+            if (!c.paused) {
+                HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] ODETTE_STOP_REASON {} {} no_paybox", c.workerId, c.ownerName);
+            }
+            pause(wm, c, "no_paybox");
+            return false;
+        }
         // Compact 9 Emeralds -> 1 Emerald Block when free slots <= 3 (HO.4)
         compactEmeraldsIfTight(cont);
         List<ItemStack> left = WorkerContractManager.depositIntoContainerPublic(cont, c.escrow.drainAll());
-        SaveGuard.markBlock(lvl, c.payChestPos);
-        if (!left.isEmpty()) {
-            for (ItemStack rem : left) c.escrow.add(rem);
-            c.paused = true;
-            c.pauseReason = "paybox_full";
-            c.dirty = true;
-            wm.markDirty();
-            HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] ODETTE_PAYBOX_FULL {} {}", c.workerId, c.ownerName);
-            return false;
-        }
+        for (ItemStack rem : left) c.escrow.add(rem);
+        markChest(lvl, chestHalves(lvl, c.payChestPos));
         c.dirty = true;
         wm.markDirty();
-        return true;
+        if (left.isEmpty()) return true;
+        if (!c.paused) {
+            HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] ODETTE_PAYBOX_FULL {} {}", c.workerId, c.ownerName);
+        }
+        pause(wm, c, "paybox_full");
+        return false;
     }
 
     private static void compactEmeraldsIfTight(Container cont) {
+        ItemStack plainEmerald = new ItemStack(Items.EMERALD, 1);
+        ItemStack plainBlock = new ItemStack(Items.EMERALD_BLOCK, 1);
         int empty = 0;
-        int looseTotal = 0;
+        int roomInBlockStacks = 0;
+        List<Integer> looseSlots = new ArrayList<>();
         for (int i = 0; i < cont.getContainerSize(); i++) {
             ItemStack is = cont.getItem(i);
             if (is.isEmpty()) empty++;
-            else if (is.is(Items.EMERALD)) looseTotal += is.getCount();
+            else if (ItemStack.isSameItemSameComponents(is, plainEmerald)) looseSlots.add(i);
+            else if (ItemStack.isSameItemSameComponents(is, plainBlock)) roomInBlockStacks += is.getMaxStackSize() - is.getCount();
         }
-        if (empty > 3 || looseTotal < 9) return;
-        int blocks = looseTotal / 9;
+        if (empty > 3) return;
+        int[] looseStacks = looseSlots.stream().mapToInt(i -> cont.getItem(i).getCount()).toArray();
+        int blocks = HoOdettePolicy.emeraldBlocksThatFit(looseStacks, empty, roomInBlockStacks);
+        if (blocks == 0) return;
         int toRemove = blocks * 9;
-        for (int i = 0; i < cont.getContainerSize() && toRemove > 0; i++) {
+        for (int i : looseSlots) {
             ItemStack is = cont.getItem(i);
-            if (is.is(Items.EMERALD)) {
-                int take = Math.min(is.getCount(), toRemove);
-                is.shrink(take);
-                if (is.isEmpty()) cont.setItem(i, ItemStack.EMPTY);
-                toRemove -= take;
-            }
+            int take = Math.min(is.getCount(), toRemove);
+            is.shrink(take);
+            if (is.isEmpty()) cont.setItem(i, ItemStack.EMPTY);
+            toRemove -= take;
         }
-        cont.setChanged();
         WorkerContractManager.depositIntoContainerPublic(cont, List.of(new ItemStack(Items.EMERALD_BLOCK, blocks)));
     }
 
@@ -837,29 +929,12 @@ public final class OdetteBrokerManager {
         if (c.odetteStockChests.isEmpty() || c.odetteAllowlist.isEmpty()) {
             return "no_stock_chest";
         }
-        Map<String, Integer> totalCleanStock = new HashMap<>();
-        for (BlockPos cp : c.odetteStockChests) {
-            if (!lvl.isLoaded(cp) || isChestOpenedByPlayer(lvl, cp)) continue;
-            Container cont = resolveContainer(lvl, cp);
-            if (cont == null) continue;
-            for (int i = 0; i < cont.getContainerSize(); i++) {
-                ItemStack is = cont.getItem(i);
-                if (isCleanSellableStack(is)) {
-                    String iid = BuiltInRegistries.ITEM.getKey(is.getItem()).toString().toLowerCase(Locale.ROOT);
-                    totalCleanStock.merge(iid, is.getCount(), Integer::sum);
-                }
-            }
-        }
+        Map<String, Integer> totalCleanStock = countCleanStock(openStockChests(lvl, c));
         if (totalCleanStock.isEmpty()) {
             return "no_stock";
         }
         UUID ownerUuid = resolveOwnerUuid(lvl.getServer(), c, prof);
-        ServerPlayer ownerOnline = manager.findOnlinePlayer(lvl.getServer(), c.ownerName);
-        double heroDiscount = 0.0;
-        if (ownerOnline != null) {
-            MobEffectInstance hero = ownerOnline.getEffect(MobEffects.HERO_OF_THE_VILLAGE);
-            if (hero != null) heroDiscount = 0.3f + 0.0625f * hero.getAmplifier();
-        }
+        double heroDiscount = heroDiscount(lvl.getServer(), c);
         boolean hasStockedOfferBlockedByVillager = false;
         for (Villager v : findZoneRealVillagers(lvl, c)) {
             if (v.isBaby()) continue;
@@ -889,7 +964,8 @@ public final class OdetteBrokerManager {
         return hasStockedOfferBlockedByVillager ? "villagers_out_of_stock" : "no_stock";
     }
 
-    private void emitStopAndMaybeLogout(
+    /** Returns whether Odette is asked to log out for this reason. */
+    private boolean emitStopAndMaybeLogout(
             WorkerContractManager.WorkerContract c,
             OdetteState st,
             String reason,
@@ -901,12 +977,17 @@ public final class OdetteBrokerManager {
             st.lastStopReasonEmitted = reason;
             HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] ODETTE_STOP_REASON {} {} {}", c.workerId, c.ownerName, reason);
         }
-        if (c.escrow.isEmpty() && HoOdettePolicy.shouldLogoutOnStop(reason, realPlayersOnline)) {
-            if (firstEmit || (serverTick - st.lastLogoutEmitTick) >= 1200L) {
-                st.lastLogoutEmitTick = serverTick;
-                HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] WORKER_IDLE_LOGOUT {} {} odette", c.workerId, c.ownerName);
-            }
+        boolean logout = HoOdettePolicy.shouldLogoutOnStop(reason, realPlayersOnline);
+        if (logout && (firstEmit || (serverTick - st.lastLogoutEmitTick) >= HoOdettePolicy.SCAN_INTERVAL_TICKS)) {
+            emitLogout(c, st, serverTick);
         }
+        return logout;
+    }
+
+    private double heroDiscount(MinecraftServer server, WorkerContractManager.WorkerContract c) {
+        ServerPlayer owner = manager.findOnlinePlayer(server, c.ownerName);
+        MobEffectInstance hero = owner == null ? null : owner.getEffect(MobEffects.HERO_OF_THE_VILLAGE);
+        return hero == null ? 0.0 : 0.3f + 0.0625f * hero.getAmplifier();
     }
 
     private void rollDailyBucketIfNeeded(OdetteProfile prof, long gameTime) {
@@ -969,28 +1050,64 @@ public final class OdetteBrokerManager {
                 && !is.has(DataComponents.BUNDLE_CONTENTS);
     }
 
-    private static int countCleanItem(Container cont, Item item) {
-        int total = 0;
-        for (int i = 0; i < cont.getContainerSize(); i++) {
-            ItemStack is = cont.getItem(i);
-            if (is.is(item) && isCleanSellableStack(is)) total += is.getCount();
+    private record StockChest(Container cont, List<BlockPos> halves) {
+    }
+
+    /** Stock chests that can be used right now, a double chest counted once even if both halves are listed. */
+    private static List<StockChest> openStockChests(ServerLevel lvl, WorkerContractManager.WorkerContract c) {
+        List<BlockPos> loaded = c.odetteStockChests.stream().filter(lvl::isLoaded).toList();
+        List<StockChest> out = new ArrayList<>();
+        for (BlockPos cp : HoOdettePolicy.onePerChest(loaded, p -> chestHalves(lvl, p))) {
+            Container cont = resolveContainer(lvl, cp);
+            if (cont == null) continue;
+            List<BlockPos> halves = chestHalves(lvl, cp);
+            if (halves.stream().noneMatch(h -> isChestOpenedByPlayer(lvl, h))) out.add(new StockChest(cont, halves));
+        }
+        return out;
+    }
+
+    private static Map<String, Integer> countCleanStock(List<StockChest> chests) {
+        Map<String, Integer> total = new HashMap<>();
+        for (StockChest chest : chests) {
+            for (int i = 0; i < chest.cont().getContainerSize(); i++) {
+                ItemStack is = chest.cont().getItem(i);
+                if (isCleanSellableStack(is)) {
+                    String iid = BuiltInRegistries.ITEM.getKey(is.getItem()).toString().toLowerCase(Locale.ROOT);
+                    total.merge(iid, is.getCount(), Integer::sum);
+                }
+            }
         }
         return total;
     }
 
-    private static int takeCleanItem(Container cont, Item item, int need) {
-        int taken = 0;
-        for (int i = 0; i < cont.getContainerSize() && taken < need; i++) {
+    private static List<ItemStack> takeCleanItem(Container cont, Item item, int need) {
+        List<ItemStack> taken = new ArrayList<>();
+        int left = need;
+        for (int i = 0; i < cont.getContainerSize() && left > 0; i++) {
             ItemStack is = cont.getItem(i);
             if (is.is(item) && isCleanSellableStack(is)) {
-                int take = Math.min(is.getCount(), need - taken);
+                int take = Math.min(is.getCount(), left);
+                taken.add(is.copyWithCount(take));
                 is.shrink(take);
                 if (is.isEmpty()) cont.setItem(i, ItemStack.EMPTY);
-                taken += take;
+                left -= take;
             }
         }
-        if (taken > 0) cont.setChanged();
+        if (!taken.isEmpty()) cont.setChanged();
         return taken;
+    }
+
+    /** Both positions of a double chest, or the position itself. The position must be loaded. */
+    private static List<BlockPos> chestHalves(ServerLevel lvl, BlockPos pos) {
+        BlockState bs = lvl.getBlockState(pos);
+        if (bs.getBlock() instanceof ChestBlock && bs.getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
+            return List.of(pos, pos.relative(ChestBlock.getConnectedDirection(bs)));
+        }
+        return List.of(pos);
+    }
+
+    private static void markChest(ServerLevel lvl, List<BlockPos> halves) {
+        for (BlockPos h : halves) SaveGuard.markBlock(lvl, h);
     }
 
     private static boolean isChestOpenedByPlayer(ServerLevel lvl, BlockPos pos) {
@@ -1002,8 +1119,11 @@ public final class OdetteBrokerManager {
 
     private static Container resolveContainer(ServerLevel lvl, BlockPos pos) {
         if (lvl == null || pos == null || !lvl.isLoaded(pos)) return null;
+        for (BlockPos h : chestHalves(lvl, pos)) {
+            if (!lvl.isLoaded(h)) return null;
+            if (lvl.getBlockEntity(h) instanceof RandomizableContainerBlockEntity r && r.getLootTable() != null) return null;
+        }
         BlockEntity be = lvl.getBlockEntity(pos);
-        if (be instanceof RandomizableContainerBlockEntity r && r.getLootTable() != null) return null;
         BlockState bs = lvl.getBlockState(pos);
         if (bs.getBlock() instanceof ChestBlock cb) {
             return ChestBlock.getContainer(cb, bs, lvl, pos, true);
@@ -1058,8 +1178,9 @@ public final class OdetteBrokerManager {
 
     public synchronized void loadProfiles(MinecraftServer server) {
         if (server == null) return;
+        profileServer = server;
+        Path target = getProfilesPath(server);
         try {
-            Path target = getProfilesPath(server);
             if (!Files.exists(target)) return;
             CompoundTag root = NbtIo.readCompressed(target, NbtAccounter.unlimitedHeap());
             ListTag list = root.getList("profiles").orElse(new ListTag());
@@ -1093,6 +1214,12 @@ public final class OdetteBrokerManager {
             HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] Loaded {} persisted Odette profiles.", profiles.size());
         } catch (Exception ex) {
             HumanAiManager.LOGGER.warn("[MC1-HUMAN-AI] Failed loading Odette profiles: {}", ex.toString());
+            // Keep the unreadable file: the next save would otherwise replace everyone's affinity with nothing.
+            try {
+                Files.move(target, target.resolveSibling(target.getFileName() + ".corrupt-" + System.currentTimeMillis()));
+            } catch (java.io.IOException moveEx) {
+                HumanAiManager.LOGGER.warn("[MC1-HUMAN-AI] Could not keep a copy of the unreadable Odette profiles: {}", moveEx.toString());
+            }
         }
     }
 
