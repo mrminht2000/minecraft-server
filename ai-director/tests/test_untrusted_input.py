@@ -102,6 +102,7 @@ class TestDirector(unittest.IsolatedAsyncioTestCase):
     async def test_typing_faster_does_not_buy_more_language_model_calls(self) -> None:
         director, _, _, _ = await self._director()
         object.__setattr__(director.settings, "chat_cooldown_sec", 0.6)
+        self.brain.delay = 0.2  # while she thinks, further messages pile up and are answered together
         start = time.monotonic()
         import asyncio
         while time.monotonic() - start < 2.4:
