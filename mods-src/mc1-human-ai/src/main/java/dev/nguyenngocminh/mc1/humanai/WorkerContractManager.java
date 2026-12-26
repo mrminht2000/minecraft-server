@@ -2,6 +2,7 @@ package dev.nguyenngocminh.mc1.humanai;
 
 import carpet.patches.EntityPlayerMPFake;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtAccounter;
@@ -12,7 +13,6 @@ import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ParticleStatus;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.stats.Stats;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
@@ -20,12 +20,19 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.ChatVisiblity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignTextSlot;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
@@ -35,7 +42,9 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -51,7 +60,14 @@ public final class WorkerContractManager {
     private static final String LEDGER_FILENAME = "mc1-worker-contracts.nbt";
     private static final Set<String> REGISTERED_WORKER_NAMES = ConcurrentHashMap.newKeySet();
     private static final Set<String> PROTECTED_WORKER_NAMES = ConcurrentHashMap.newKeySet();
+    /** Bram and Kestrel do not work by pay-chest units; their own managers decide when they leave. */
+    private static final Set<String> SELF_MANAGED_WORKERS = Set.of("bram", "rurik", "kestrel", "wren");
+    /** Paid per unit of work, so a rate change must reach the owner before it applies (H0.6). */
+    private static final Set<String> UNIT_PRICED_TYPES = Set.of("mira", "tomas", "dorin");
+    private static final long SCAN_TICKS = 200L;
     private static final Set<String> RELEASED_WORKER_NAMES = ConcurrentHashMap.newKeySet();
+    /** worker id -> in-game bot name, both lower case, for bots whose name differs from their id. */
+    private static final Map<String, String> BOT_NAMES = new ConcurrentHashMap<>();
 
     public static final class WorkerContract {
         public final String id;
@@ -71,9 +87,12 @@ public final class WorkerContractManager {
         public long unpaidSinceMs = 0L;
         public boolean paused = false;
         public String pauseReason = "";
+        /** Ended for the owner, but items or Emeralds still have to be handed back. */
+        public boolean closing = false;
+        /** Rates agreed on before a price change the owner has not been told about yet. */
+        public String heldPrices = "";
         public double priceMultiplier = 1.0;
         public boolean hasWork = true;
-        public long idleSinceTick = -1L;
         public long lastWakeMs = 0L;
         public long lastActiveMs = 0L;
         public boolean dirty = false;
@@ -110,6 +129,7 @@ public final class WorkerContractManager {
         public boolean dorinDiscardCobble = false;
         public boolean dorinBellApproved = false;
         public BlockPos dorinOutputChest = null;
+        public boolean outputKitPlaced = false;
         public int dorinBlocksMinedTotal = 0;
         public int dorinBlocksBuiltTotal = 0;
         public int dorinOresCommonTotal = 0;
@@ -146,6 +166,11 @@ public final class WorkerContractManager {
     private volatile String lastPricesJson = "{}";
 
     private final Map<String, WorkerContract> contracts = new LinkedHashMap<>();
+    private final List<WorkerContract> closingContracts = new ArrayList<>();
+    private final Set<String> disabledTypes = ConcurrentHashMap.newKeySet();
+    private final Map<String, Long> unneededSinceMs = new ConcurrentHashMap<>();
+    private final Map<String, Long> payChestLookAtMs = new ConcurrentHashMap<>();
+    private final Map<String, BlockPos> loadedForLook = new ConcurrentHashMap<>();
     private final Map<String, H0WorkerPolicy.RotateScheduler> schedulers = new ConcurrentHashMap<>();
     private final Map<String, Integer> payChestKitsToday = new ConcurrentHashMap<>();
     private static final Set<String> VIEW_DISTANCE_APPLIED = ConcurrentHashMap.newKeySet();
@@ -153,7 +178,8 @@ public final class WorkerContractManager {
     private volatile boolean dirty = false;
     private volatile boolean loaded = false;
     private long msptHighSinceMs = 0L;
-    private boolean brakePaused = false;
+    /** Set when the ledger on disk could be neither read nor moved aside: it must not be overwritten. */
+    private boolean ledgerLocked = false;
     private HumanAiManager manager;
 
     public void setManager(HumanAiManager manager) {
@@ -176,6 +202,25 @@ public final class WorkerContractManager {
         return PROTECTED_WORKER_NAMES.contains(key);
     }
 
+    /** Registers a bot under a name of its own; contracts, commands and events keep using the worker id. */
+    public static void registerWorkerBot(String mcName, String workerId) {
+        registerWorkerIdentity(mcName);
+        BOT_NAMES.put(workerId.toLowerCase(Locale.ROOT), mcName.toLowerCase(Locale.ROOT));
+    }
+
+    /** The in-game name to look for when somebody asks for a worker id; every other name is returned as it is. */
+    public static String botName(String name) {
+        return name == null ? null : BOT_NAMES.getOrDefault(name.toLowerCase(Locale.ROOT), name);
+    }
+
+    public static String workerIdOf(String botName) {
+        String key = botName.toLowerCase(Locale.ROOT);
+        for (Map.Entry<String, String> e : BOT_NAMES.entrySet()) {
+            if (e.getValue().equals(key)) return e.getKey();
+        }
+        return key;
+    }
+
     public static void registerWorkerIdentity(String mcName) {
         if (mcName == null || mcName.isBlank()) return;
         String key = mcName.trim().toLowerCase(Locale.ROOT);
@@ -188,6 +233,7 @@ public final class WorkerContractManager {
         if (mcName == null || mcName.isBlank()) return;
         String key = mcName.trim().toLowerCase(Locale.ROOT);
         REGISTERED_WORKER_NAMES.remove(key);
+        BOT_NAMES.values().remove(key);
         if (PROTECTED_WORKER_NAMES.remove(key)) {
             RELEASED_WORKER_NAMES.add(key); // tick() takes the invulnerability back
         }
@@ -253,66 +299,211 @@ public final class WorkerContractManager {
         return contracts.get(id);
     }
 
+    /** Contracts that may work now. Closing contracts and switched-off worker types are not listed. */
     public synchronized Collection<WorkerContract> allContracts() {
-        return new ArrayList<>(contracts.values());
+        List<WorkerContract> out = new ArrayList<>(contracts.values());
+        out.removeIf(c -> disabledTypes.contains(c.workerType));
+        return out;
     }
 
-    public synchronized boolean isActiveTurnForOwner(String workerType, String ownerName) {
-        String typeKey = workerType == null ? "" : workerType.toLowerCase(Locale.ROOT);
-        if ("multiple".equals(workerMode)) {
-            return true;
+    /** Owner's feature flag for one worker type. Off: no work and no pay, everything held goes back, the bot leaves. */
+    public synchronized String setTypeEnabled(MinecraftServer server, String workerType, boolean enabled) {
+        String key = workerType.toLowerCase(Locale.ROOT);
+        boolean changed = enabled ? disabledTypes.remove(key) : disabledTypes.add(key);
+        if (changed) {
+            this.dirty = true;
+            if (enabled && "tomas".equals(key) && manager != null) {
+                manager.getTomasManager().reconcileForcedChunks(server);
+            }
         }
-        List<H0WorkerPolicy.RotateSlot> slots = buildSlots(typeKey);
-        if (slots.isEmpty()) return false;
-        H0WorkerPolicy.RotateScheduler sched = schedulers.computeIfAbsent(
-                typeKey, k -> new H0WorkerPolicy.RotateScheduler(rotateMinutes * 60_000L)
+        return "WORKER_FLAG type=" + key + " enabled=" + enabled;
+    }
+
+    /** True when the shared worker serves this owner now, or when nobody has work and the contract may look for some. */
+    public synchronized boolean isActiveTurnForOwner(String workerType, String ownerName) {
+        WorkerContract own = contracts.get(H0WorkerPolicy.contractId(workerType, ownerName));
+        if (own == null || disabledTypes.contains(own.workerType)) return false;
+        String active = schedulerFor(own).pickActive(buildSlots(own), System.currentTimeMillis());
+        if (active == null) {
+            return !own.paused && !isUnpaid(own);
+        }
+        return active.equals(own.ownerLower);
+    }
+
+    private H0WorkerPolicy.RotateScheduler schedulerFor(WorkerContract c) {
+        return schedulers.computeIfAbsent(
+                c.workerId, k -> new H0WorkerPolicy.RotateScheduler(rotateMinutes * 60_000L)
         );
-        String active = sched.pickActive(slots, System.currentTimeMillis());
-        return active != null && active.equalsIgnoreCase(ownerName);
+    }
+
+    private static boolean isUnpaid(WorkerContract c) {
+        return c.unpaidSinceMs != 0L && c.creditBalance <= 0;
+    }
+
+    /** Dorin has nothing to do before he knows where to dig. */
+    private static boolean hasWork(WorkerContract c) {
+        return c.hasWork && !("dorin".equals(c.workerType) && c.dorinSegments.isEmpty());
+    }
+
+    private boolean needsWorker(WorkerContract c) {
+        return H0WorkerPolicy.needsWorker(
+                c.paused, isUnpaid(c), hasWork(c), isActiveTurnForOwner(c.workerType, c.ownerLower)
+        );
     }
 
     public int getSyncedPrice(String workerType, String field, int fallback) {
-        String raw = this.lastPricesJson;
-        if (raw == null || raw.isBlank() || workerType == null || field == null) {
-            return fallback;
+        return H0WorkerPolicy.priceIn(H0WorkerPolicy.priceBlock(lastPricesJson, workerType), field, fallback);
+    }
+
+    /** Rate for one contract: the old one until its owner has been told about a change. */
+    public int getSyncedPrice(WorkerContract c, String field, int fallback) {
+        return c.heldPrices.isEmpty()
+                ? getSyncedPrice(c.workerType, field, fallback)
+                : H0WorkerPolicy.priceIn(c.heldPrices, field, fallback);
+    }
+
+    /** Both halves of a double chest, or just the block itself. */
+    public static List<BlockPos> chestHalves(ServerLevel lvl, BlockPos pos) {
+        BlockState bs = lvl.getBlockState(pos);
+        if (bs.getBlock() instanceof ChestBlock && bs.hasProperty(ChestBlock.TYPE)
+                && bs.getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
+            return List.of(pos, pos.relative(ChestBlock.getConnectedDirection(bs)));
         }
-        String wtKey = "\"" + workerType.toLowerCase(Locale.ROOT) + "\":{";
-        int wtIdx = raw.indexOf(wtKey);
-        if (wtIdx < 0) return fallback;
-        int endIdx = raw.indexOf('}', wtIdx);
-        String slice = endIdx > wtIdx ? raw.substring(wtIdx, endIdx) : raw.substring(wtIdx);
-        String fKey = "\"" + field + "\":";
-        int fIdx = slice.indexOf(fKey);
-        if (fIdx < 0) return fallback;
-        int p = fIdx + fKey.length();
-        while (p < slice.length() && Character.isWhitespace(slice.charAt(p))) p++;
-        int start = p;
-        while (p < slice.length() && Character.isDigit(slice.charAt(p))) p++;
-        if (p == start) return fallback;
-        try {
-            int val = Integer.parseInt(slice.substring(start, p));
-            return val >= 1 ? val : fallback;
-        } catch (NumberFormatException ignored) {
-            return fallback;
+        return List.of(pos);
+    }
+
+    /** The whole container at pos including both halves of a double chest; null if unloaded, gone, or still untouched loot. */
+    public static Container openChest(ServerLevel lvl, BlockPos pos) {
+        if (lvl == null || pos == null || !lvl.isLoaded(pos)) return null;
+        for (BlockPos half : chestHalves(lvl, pos)) {
+            if (!lvl.isLoaded(half)) return null;
+            if (lvl.getBlockEntity(half) instanceof RandomizableContainerBlockEntity r && r.getLootTable() != null) {
+                return null;
+            }
         }
+        BlockState bs = lvl.getBlockState(pos);
+        if (bs.getBlock() instanceof ChestBlock cb) {
+            return ChestBlock.getContainer(cb, bs, lvl, pos, true);
+        }
+        return lvl.getBlockEntity(pos) instanceof Container cont ? cont : null;
+    }
+
+    /** Guards every chunk whose contents changed through {@link #openChest}. */
+    public static void markChest(ServerLevel lvl, BlockPos pos) {
+        for (BlockPos half : chestHalves(lvl, pos)) {
+            SaveGuard.markBlock(lvl, half);
+        }
+    }
+
+    private String chestProblem(ServerLevel lvl, WorkerContract c, BlockPos pos) {
+        if (lvl == null || !lvl.isLoaded(pos)) return "ERR unloaded";
+        for (BlockPos half : chestHalves(lvl, pos)) {
+            if (lvl.isLoaded(half) && lvl.getBlockEntity(half) instanceof RandomizableContainerBlockEntity r
+                    && r.getLootTable() != null) {
+                return "ERR loot_table_chest";
+            }
+        }
+        Block b = lvl.getBlockState(pos).getBlock();
+        if (b != Blocks.CHEST && b != Blocks.TRAPPED_CHEST && b != Blocks.BARREL) return "ERR not_container";
+        if (BuilderJobManager.isBuildOwnershipEnabled() && manager != null) {
+            String other = manager.getBuilderManager().findOtherOwnerAt(lvl, pos, c.ownerLower);
+            if (other != null) return "ERR claimed_by:" + other;
+        }
+        for (WorkerContract other : contracts.values()) {
+            if (!other.ownerLower.equals(c.ownerLower) && other.dimId.equals(c.dimId) && usesChest(lvl, other, pos)) {
+                return "ERR claimed_by:" + other.ownerName;
+            }
+        }
+        List<int[]> boxes = siteBoxes(c);
+        return boxes.isEmpty() || isNearSite(pos, boxes) ? null : "ERR too_far";
+    }
+
+    /** True when the contract works with this chest or with the other half of it. */
+    private static boolean usesChest(ServerLevel lvl, WorkerContract c, BlockPos pos) {
+        List<BlockPos> used = new ArrayList<>(c.dropChests);
+        used.addAll(c.odetteStockChests);
+        used.addAll(java.util.Arrays.asList(c.payChestPos, c.produceChestPos, c.supplyChestPos, c.dorinOutputChest));
+        for (BlockPos half : chestHalves(lvl, pos)) {
+            if (used.contains(half)) return true;
+        }
+        return false;
+    }
+
+    /** Uses the chest the owner is looking at for one role: pay, drop, stock, produce, supply or output. */
+    public synchronized String useChestInSight(MinecraftServer server, String id, String role, String playerName) {
+        WorkerContract c = contracts.get(id);
+        if (c == null) return "ERR not_found";
+        ServerPlayer sp = (manager == null) ? null : manager.findOnlinePlayer(server, playerName);
+        if (sp == null) return "ERR player_offline";
+        if (!sp.level().dimension().identifier().toString().equals(c.dimId)) return "ERR overworld_only";
+        HitResult hr = sp.pick(6.0, 0.0f, false);
+        if (!(hr instanceof BlockHitResult bhr) || hr.getType() != HitResult.Type.BLOCK) {
+            return "ERR no_chest_in_sight";
+        }
+        String res = setChest(server, id, role, bhr.getBlockPos());
+        return "ERR not_container".equals(res) ? "ERR no_chest_in_sight" : res;
+    }
+
+    /** Uses an existing chest at pos for one role; the mod's own empty kit chest for that role is taken away again. */
+    public synchronized String setChest(MinecraftServer server, String id, String role, BlockPos pos) {
+        WorkerContract c = contracts.get(id);
+        if (c == null) return "ERR not_found";
+        ServerLevel lvl = resolveLevel(server, c.dimId);
+        String problem = chestProblem(lvl, c, pos);
+        if (problem != null) return problem;
+        BlockPos oldKit = null;
+        String res;
+        switch (role + "/" + c.workerType) {
+            case "pay/mira", "pay/tomas", "pay/odette", "pay/dorin", "pay/bram" -> {
+                oldKit = c.kitChestPlaced ? c.payChestPos : null;
+                res = setPayChest(server, id, c.dimId, pos);
+                if (!res.startsWith("ERR")) c.kitChestPlaced = false;
+            }
+            case "drop/mira" -> {
+                if (chestHalves(lvl, pos).contains(c.payChestPos)) return "ERR same_as_pay";
+                res = addDropChest(server, id, pos);
+            }
+            case "stock/odette" -> res = manager.getOdetteManager().addStockChest(server, id, pos);
+            case "produce/tomas", "output/tomas" -> {
+                oldKit = c.produceKitPlaced ? c.produceChestPos : null;
+                res = manager.getTomasManager().setProduceChest(server, id, pos);
+                if (!res.startsWith("ERR")) c.produceKitPlaced = false;
+            }
+            case "supply/tomas" -> {
+                oldKit = c.supplyKitPlaced ? c.supplyChestPos : null;
+                res = manager.getTomasManager().setSupplyChest(server, id, pos);
+                if (!res.startsWith("ERR")) c.supplyKitPlaced = false;
+            }
+            case "supply/dorin" -> res = manager.getDorinManager().setSupplyChest(server, id, pos);
+            case "output/dorin", "produce/dorin" -> {
+                oldKit = c.outputKitPlaced ? c.dorinOutputChest : null;
+                res = manager.getDorinManager().setOutputChest(server, id, pos);
+                if (!res.startsWith("ERR")) c.outputKitPlaced = false;
+            }
+            default -> {
+                return "ERR bad_role";
+            }
+        }
+        if (res.startsWith("ERR")) return res;
+        if (oldKit != null && !chestHalves(lvl, pos).contains(oldKit) && !isChestInUse(oldKit)) {
+            removeKitChestIfEmpty(lvl, oldKit, true);
+        }
+        recountStoppedContract(server, c);
+        return "CHEST_SET id=" + id + " role=" + role + " pos=" + coords(pos);
+    }
+
+    private static String coords(BlockPos pos) {
+        return pos.getX() + "," + pos.getY() + "," + pos.getZ();
     }
 
     public synchronized String addDropChest(MinecraftServer server, String id, BlockPos pos) {
         WorkerContract c = contracts.get(id);
         if (c == null) return "ERR not_found";
-        ServerLevel lvl = resolveLevel(server, c.dimId);
-        if (lvl != null && lvl.isLoaded(pos)) {
-            BlockEntity be = lvl.getBlockEntity(pos);
-            if (be instanceof RandomizableContainerBlockEntity r && r.getLootTable() != null) {
-                return "ERR loot_table_chest";
-            }
-            if (!(be instanceof Container)) {
-                return "ERR not_container";
-            }
-            if (BuilderJobManager.isBuildOwnershipEnabled() && manager != null) {
-                String other = manager.getBuilderManager().findOtherOwnerAt(lvl, pos, c.ownerLower);
-                if (other != null) return "ERR claimed_by:" + other;
-            }
+        String problem = chestProblem(resolveLevel(server, c.dimId), c, pos);
+        if (problem != null) return problem;
+        // Mira only sorts inside her zone, so a shared chest outside it would never be emptied.
+        if (c.zoneMin != null && H0WorkerPolicy.distanceToBox(pos.getX(), pos.getY(), pos.getZ(), box(c.zoneMin, c.zoneMax)) > 0) {
+            return "ERR outside_zone";
         }
         BlockPos imm = pos.immutable();
         if (!c.dropChests.contains(imm)) {
@@ -324,74 +515,212 @@ public final class WorkerContractManager {
         return "DROPCHEST_ADDED id=" + id + " count=" + c.dropChests.size();
     }
 
-    public synchronized String placeDropChestKit(MinecraftServer server, String id, BlockPos pos) {
+    /**
+     * Puts a labelled chest for one role (pay, drop or output) on the free floor cell nearest to {@code hint}.
+     * Never replaces a block that is not replaceable, and counts pay chests against the daily limit (H0.3).
+     */
+    public synchronized String placeKit(MinecraftServer server, String id, String role, BlockPos hint) {
         WorkerContract c = contracts.get(id);
         if (c == null) return "ERR not_found";
+        ServerLevel lvl = resolveLevel(server, c.dimId);
+        BlockPos current = switch (role) {
+            case "pay" -> c.payChestPos;
+            case "drop" -> c.dropChests.isEmpty() ? null : c.dropChests.get(0);
+            case "output" -> c.dorinOutputChest;
+            default -> null;
+        };
+        if (openChest(lvl, current) != null) {
+            return "KIT_KEPT id=" + id + " role=" + role + " pos=" + coords(current);
+        }
         String today = LocalDate.now(ZoneOffset.UTC).toString();
         if (!today.equals(kitDayUtc)) {
             kitDayUtc = today;
             payChestKitsToday.clear();
         }
         int used = payChestKitsToday.getOrDefault(c.ownerLower, 0);
-        if (!H0WorkerPolicy.canIssuePayChestKit(used)) {
+        if ("pay".equals(role) && !H0WorkerPolicy.canIssuePayChestKit(used)) {
             return "ERR kit_limit_3_per_day";
         }
-        ServerLevel lvl = resolveLevel(server, c.dimId);
-        if (lvl == null || !lvl.isLoaded(pos)) return "ERR unloaded";
-        if (BuilderJobManager.isBuildOwnershipEnabled() && manager != null) {
-            String other = manager.getBuilderManager().findOtherOwnerAt(lvl, pos, c.ownerLower);
-            if (other != null) return "ERR claimed_by:" + other;
+        if ("drop".equals(role) && c.zoneMin != null) {
+            hint = new BlockPos(
+                    Math.max(c.zoneMin.getX(), Math.min(c.zoneMax.getX(), hint.getX())),
+                    Math.max(c.zoneMin.getY(), Math.min(c.zoneMax.getY(), hint.getY())),
+                    Math.max(c.zoneMin.getZ(), Math.min(c.zoneMax.getZ(), hint.getZ())));
         }
-        if (BuilderJobManager.isProtectedBlock(lvl.getBlockState(pos))) {
-            return "ERR protected_block";
-        }
+        if (lvl == null || !lvl.isLoaded(hint)) return "ERR unloaded";
+        BlockPos pos = findFreeSpot(lvl, c, hint, "drop".equals(role));
+        if (pos == null) return "ERR no_space";
         lvl.setBlockAndUpdate(pos, Blocks.CHEST.defaultBlockState());
         BlockPos signPos = pos.above();
-        if (lvl.getBlockState(signPos).isAir()) {
-            lvl.setBlockAndUpdate(signPos, Blocks.OAK_SIGN.defaultBlockState());
-            BlockEntity sbe = lvl.getBlockEntity(signPos);
-            if (sbe instanceof SignBlockEntity sign) {
-                List<Component> lines = List.of(
-                        Component.literal("Drop Chest"),
-                        Component.literal("Đồ chung"),
-                        Component.literal(c.workerId.toUpperCase(Locale.ROOT)),
-                        Component.empty()
-                );
-                sign.setText(new net.minecraft.world.level.block.entity.SignText(
-                        lines, lines, net.minecraft.world.item.DyeColor.BLACK, false
-                ), SignTextSlot.FRONT);
-                sign.setChanged();
+        lvl.setBlockAndUpdate(signPos, Blocks.OAK_SIGN.defaultBlockState());
+        if (lvl.getBlockEntity(signPos) instanceof SignBlockEntity sign) {
+            List<Component> lines = switch (role) {
+                case "drop" -> List.of(Component.literal("Drop Chest"), Component.literal("Đồ chung"),
+                        Component.literal(c.workerId.toUpperCase(Locale.ROOT)), Component.empty());
+                case "output" -> List.of(Component.literal("Mined Goods"), Component.literal("Đồ đào được"),
+                        Component.literal(c.workerId.toUpperCase(Locale.ROOT)), Component.empty());
+                default -> List.of(Component.literal(c.workerId.toUpperCase(Locale.ROOT)),
+                        Component.literal("Pay Chest"), Component.literal(c.ownerName), Component.empty());
+            };
+            sign.setText(new net.minecraft.world.level.block.entity.SignText(
+                    lines, lines, net.minecraft.world.item.DyeColor.BLACK, false
+            ), SignTextSlot.FRONT);
+            sign.setChanged();
+        }
+        BlockPos imm = pos.immutable();
+        String prefix;
+        switch (role) {
+            case "drop" -> {
+                c.dropChests.add(0, imm);
+                c.dropChestKitPlaced = true;
+                c.hasWork = true;
+                prefix = "DROP_KIT_PLACED";
+            }
+            case "output" -> {
+                c.dorinOutputChest = imm;
+                c.outputKitPlaced = true;
+                prefix = "OUTPUT_KIT_PLACED";
+            }
+            default -> {
+                payChestKitsToday.put(c.ownerLower, ++used);
+                c.payChestPos = imm;
+                c.kitChestPlaced = true;
+                // Dorin takes torches, cobblestone and a better pickaxe from the pay chest unless told otherwise.
+                if ("dorin".equals(c.workerType) && c.supplyChestPos == null) c.supplyChestPos = imm;
+                prefix = "KIT_PLACED";
             }
         }
-        payChestKitsToday.put(c.ownerLower, used + 1);
-        BlockPos imm = pos.immutable();
-        if (!c.dropChests.contains(imm)) {
-            c.dropChests.add(0, imm);
-        }
-        c.dropChestKitPlaced = true;
-        c.hasWork = true;
         c.dirty = true;
         this.dirty = true;
         SaveGuard.markBlock(lvl, pos);
         SaveGuard.markBlock(lvl, signPos);
-        return "DROP_KIT_PLACED id=" + id + " used=" + (used + 1);
+        return prefix + " id=" + id + " used=" + used + " pos=" + coords(pos);
+    }
+
+    private BlockPos findFreeSpot(ServerLevel lvl, WorkerContract c, BlockPos hint, boolean insideZone) {
+        Set<BlockPos> tunnel = tunnelMouth(c);
+        for (int[] o : H0WorkerPolicy.nearestOffsets(6, 3)) {
+            BlockPos p = hint.offset(o[0], o[1], o[2]);
+            if (!isFreeSpot(lvl, p) || tunnel.contains(p) || tunnel.contains(p.above())) continue;
+            if (insideZone && c.zoneMin != null
+                    && H0WorkerPolicy.distanceToBox(p.getX(), p.getY(), p.getZ(), box(c.zoneMin, c.zoneMax)) > 0) continue;
+            if (BuilderJobManager.isBuildOwnershipEnabled() && manager != null
+                    && manager.getBuilderManager().findOtherOwnerAt(lvl, p, c.ownerLower) != null) continue;
+            return p;
+        }
+        return null;
+    }
+
+    private static boolean isFreeSpot(ServerLevel lvl, BlockPos pos) {
+        if (!lvl.isLoaded(pos) || !isReplaceable(lvl.getBlockState(pos)) || !isReplaceable(lvl.getBlockState(pos.above()))
+                || !lvl.getBlockState(pos.below()).isFaceSturdy(lvl, pos.below(), Direction.UP)) {
+            return false;
+        }
+        for (ServerPlayer sp : lvl.players()) {
+            BlockPos feet = sp.blockPosition();
+            if (feet.equals(pos) || feet.above().equals(pos) || feet.equals(pos.above())) return false;
+        }
+        return true;
+    }
+
+    private static boolean isReplaceable(BlockState st) {
+        return st.canBeReplaced() && st.getFluidState().isEmpty();
+    }
+
+    /** The first cells Dorin will dig or walk through; a chest there would block his own tunnel. */
+    private static Set<BlockPos> tunnelMouth(WorkerContract c) {
+        Set<BlockPos> out = new HashSet<>();
+        if (c.dorinStartPos == null) return out;
+        out.add(c.dorinStartPos);
+        out.add(c.dorinStartPos.above());
+        List<H3DorinPolicy.TunnelStep> steps = tunnelSteps(c);
+        for (int i = 0; i < Math.min(16, steps.size()); i++) {
+            for (H3DorinPolicy.Pos p : H3DorinPolicy.excavationBlocks(steps.get(i))) {
+                out.add(new BlockPos(p.x(), p.y(), p.z()));
+            }
+        }
+        return out;
+    }
+
+    private static List<H3DorinPolicy.TunnelStep> tunnelSteps(WorkerContract c) {
+        return H3DorinPolicy.generateTunnelSteps(
+                c.dorinStartPos.getX(), c.dorinStartPos.getY(), c.dorinStartPos.getZ(), c.dorinSegments
+        );
+    }
+
+    private static int[] box(BlockPos min, BlockPos max) {
+        return new int[]{min.getX(), min.getY(), min.getZ(), max.getX(), max.getY(), max.getZ()};
+    }
+
+    /** Areas where the contract's worker belongs, as {minX, minY, minZ, maxX, maxY, maxZ}. */
+    private static List<int[]> siteBoxes(WorkerContract c) {
+        List<int[]> out = new ArrayList<>();
+        if ("dorin".equals(c.workerType)) {
+            if (c.dorinStartPos != null) {
+                BlockPos at = tunnelPosition(c);
+                out.add(box(c.dorinStartPos, c.dorinStartPos));
+                out.add(box(at, at));
+            }
+            return out;
+        }
+        for (H2TomasPolicy.FieldBox fb : c.farmFields) {
+            out.add(new int[]{fb.minX(), fb.minY(), fb.minZ(), fb.maxX(), fb.maxY(), fb.maxZ()});
+        }
+        if (c.penMin != null && c.penMax != null) out.add(box(c.penMin, c.penMax));
+        if (c.zoneMin != null && c.zoneMax != null) out.add(box(c.zoneMin, c.zoneMax));
+        return out;
+    }
+
+    private static BlockPos tunnelPosition(WorkerContract c) {
+        List<H3DorinPolicy.TunnelStep> steps = tunnelSteps(c);
+        int done = Math.min(c.dorinStepIdx, steps.size());
+        if (done <= 0) return c.dorinStartPos;
+        H3DorinPolicy.TunnelStep last = steps.get(done - 1);
+        return new BlockPos(last.floorX(), last.floorY(), last.floorZ());
+    }
+
+    private static boolean isNearSite(BlockPos pos, List<int[]> boxes) {
+        for (int[] box : boxes) {
+            if (H0WorkerPolicy.distanceToBox(pos.getX(), pos.getY(), pos.getZ(), box) <= H0WorkerPolicy.WRONG_SITE_BLOCKS) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Where the worker should appear: at the work site, never at the owner's current position (D16). */
+    private static BlockPos wakePosition(ServerLevel lvl, WorkerContract c) {
+        List<int[]> boxes = siteBoxes(c);
+        BlockPos base;
+        if ("dorin".equals(c.workerType) && c.dorinStartPos != null) {
+            base = tunnelPosition(c);
+        } else if (c.payChestPos != null && (boxes.isEmpty() || isNearSite(c.payChestPos, boxes))) {
+            base = c.payChestPos.above();
+        } else if (!boxes.isEmpty()) {
+            int[] b = boxes.get(0);
+            base = new BlockPos((b[0] + b[3]) / 2, b[1], (b[2] + b[5]) / 2);
+        } else {
+            return null;
+        }
+        if (lvl != null && lvl.isLoaded(base)) {
+            for (int[] o : H0WorkerPolicy.nearestOffsets(3, 2)) {
+                BlockPos p = base.offset(o[0], o[1], o[2]);
+                if (isFreeSpot(lvl, p)) return p;
+            }
+        }
+        return base;
     }
 
     public synchronized int countPayChestEmeralds(MinecraftServer server, String id) {
         WorkerContract c = contracts.get(id);
         if (c == null) return 0;
         int total = c.creditBalance;
-        if (c.payChestPos != null && server != null) {
-            ServerLevel lvl = resolveLevel(server, c.dimId);
-            if (lvl != null && lvl.isLoaded(c.payChestPos)) {
-                BlockEntity be = lvl.getBlockEntity(c.payChestPos);
-                if (be instanceof Container cont) {
-                    for (int i = 0; i < cont.getContainerSize(); i++) {
-                        ItemStack is = cont.getItem(i);
-                        if (is.is(Items.EMERALD)) total += is.getCount();
-                        else if (is.is(Items.EMERALD_BLOCK)) total += is.getCount() * 9;
-                    }
-                }
+        Container cont = (server == null) ? null : openChest(resolveLevel(server, c.dimId), c.payChestPos);
+        if (cont != null) {
+            for (int i = 0; i < cont.getContainerSize(); i++) {
+                ItemStack is = cont.getItem(i);
+                if (is.is(Items.EMERALD)) total += is.getCount();
+                else if (is.is(Items.EMERALD_BLOCK)) total += is.getCount() * 9;
             }
         }
         return total;
@@ -405,29 +734,55 @@ public final class WorkerContractManager {
         return depositIntoContainer(cont, items);
     }
 
-    public void applyConfig(String mode, int rotMin, int perType, int onlineCap, int extraPct, double extraMspt) {
+    public synchronized void applyConfig(String mode, int rotMin, int perType, int onlineCap, int extraPct, double extraMspt) {
         String norm = "multiple".equalsIgnoreCase(mode) ? "multiple" : "rotate";
-        String prev = this.workerMode;
+        int newRotate = H0WorkerPolicy.clampRotateMinutes(rotMin);
+        if (newRotate != this.rotateMinutes) {
+            this.schedulers.clear();
+        }
         this.workerMode = norm;
-        this.rotateMinutes = H0WorkerPolicy.clampRotateMinutes(rotMin);
+        this.rotateMinutes = newRotate;
         this.maxPerType = Math.max(1, perType);
         this.maxOnline = Math.max(1, onlineCap);
         this.extraPricePercent = H0WorkerPolicy.clampExtraPercent(extraPct);
         this.extraMaxMspt = Math.max(10.0, Math.min(50.0, extraMspt));
-        this.schedulers.clear();
-        // H0.6: live switch multiple -> rotate resets multipliers to 1.0 without losing balances/escrow/contracts!
-        if (!prev.equals(norm) && "rotate".equals(norm)) {
-            for (WorkerContract c : contracts.values()) {
-                c.priceMultiplier = H0WorkerPolicy.multiplierAfterModeSwitch(norm, c.priceMultiplier);
-                c.isExtra = false;
-                c.dirty = true;
+        // H0.6: rotate has one worker per type. Extra contracts join the main worker's turns at the normal rate,
+        // and a contract served by the main worker never pays the extra rate.
+        for (WorkerContract c : contracts.values()) {
+            if ("rotate".equals(norm) && !SELF_MANAGED_WORKERS.contains(c.workerId) && !c.workerId.equals(c.workerType)) {
+                c.workerId = c.workerType;
+                this.dirty = true;
             }
-            this.dirty = true;
+            if ((c.isExtra || c.priceMultiplier > 1.0) && ("rotate".equals(norm) || c.workerId.equals(c.workerType))) {
+                c.isExtra = false;
+                c.priceMultiplier = 1.0;
+                c.dirty = true;
+                this.dirty = true;
+            }
         }
     }
 
-    public void syncPricesJson(String json) {
-        this.lastPricesJson = (json == null || json.isBlank()) ? "{}" : json;
+    public synchronized void syncPricesJson(String json) {
+        String next = (json == null || json.isBlank()) ? "{}" : json;
+        if (next.equals(lastPricesJson)) return;
+        for (WorkerContract c : contracts.values()) {
+            if (!UNIT_PRICED_TYPES.contains(c.workerType)) continue;
+            String before = c.heldPrices.isEmpty() ? H0WorkerPolicy.priceBlock(lastPricesJson, c.workerType) : c.heldPrices;
+            c.heldPrices = before.equals(H0WorkerPolicy.priceBlock(next, c.workerType)) ? "" : before;
+            c.dirty = true;
+        }
+        this.lastPricesJson = next;
+        this.dirty = true;
+    }
+
+    /** The owner has been told about the new rates; they apply from the next unit of work. */
+    public synchronized String acceptPrices(String id) {
+        WorkerContract c = contracts.get(id);
+        if (c == null) return "ERR not_found";
+        c.heldPrices = "";
+        c.dirty = true;
+        this.dirty = true;
+        return "PRICES_ACCEPTED id=" + id;
     }
 
     public synchronized String createContract(
@@ -447,134 +802,174 @@ public final class WorkerContractManager {
         if (contracts.containsKey(id)) {
             return "ERR exists id=" + id;
         }
-        int existingOfType = 0;
+        if (disabledTypes.contains(typeKey)) {
+            return "ERR flag_off";
+        }
+        Set<String> busy = new HashSet<>();
         for (WorkerContract existing : contracts.values()) {
             if (existing.workerType.equals(typeKey)) {
-                existingOfType++;
+                busy.add(existing.workerId);
             }
         }
-        boolean isExtra = false;
-        double mult = 1.0;
-        if ("multiple".equals(workerMode) && existingOfType > 0) {
-            if (H0WorkerPolicy.canSpawnExtraWorker(avgMspt1m, extraMaxMspt, existingOfType, maxPerType, activeOnlineWorkers, maxOnline)) {
-                isExtra = true;
-                mult = H0WorkerPolicy.priceMultiplier(existingOfType, extraPricePercent);
-            } else {
-                // H0.6: NEVER reject due to cap/MSPT — gracefully queue into rotate at 1.0x price!
-                isExtra = false;
-                mult = 1.0;
-            }
-        }
-        WorkerContract c = new WorkerContract(id, typeKey, workerId, ownerName);
-        c.isExtra = isExtra;
-        c.priceMultiplier = mult;
+        H0WorkerPolicy.Seat seat = H0WorkerPolicy.chooseSeat(
+                workerMode, typeKey, workerId.toLowerCase(Locale.ROOT), busy,
+                avgMspt1m, extraMaxMspt, maxPerType, activeOnlineWorkers, maxOnline, extraPricePercent
+        );
+        WorkerContract c = new WorkerContract(id, typeKey, seat.workerId(), ownerName);
+        c.isExtra = seat.extra();
+        c.priceMultiplier = seat.multiplier();
         c.dirty = true;
         contracts.put(id, c);
         this.dirty = true;
-        return String.format(Locale.ROOT, "CREATED id=%s extra=%s mult=%.2f", id, isExtra, mult);
+        return String.format(Locale.ROOT, "CREATED id=%s worker=%s extra=%s mult=%.2f",
+                id, c.workerId, c.isExtra, c.priceMultiplier);
     }
 
+    /**
+     * Ends a contract for the owner at once. Whatever the worker still holds goes back through the closing state,
+     * including the balance, so refund is 0. Only Bram's balance is left to the caller, who also settles his jobs.
+     */
     public synchronized String stopContract(MinecraftServer server, String id) {
         WorkerContract c = contracts.remove(id);
         if (c == null) {
             return "ERR not_found";
         }
+        int items = c.escrow.auditTotalCount() + c.dorinActivePick.getCount();
+        int refund = "bram".equals(c.workerType) ? c.creditBalance : 0;
+        c.creditBalance -= refund;
+        int emeralds = c.creditBalance;
+        c.closing = true;
+        c.paused = true;
+        c.pauseReason = "closing";
+        c.hasWork = false;
+        c.dirty = true;
         this.dirty = true;
-        // Drop escrow items safely into first drop chest, then pay chest if loaded
-        if (server != null) {
-            releaseContractForcedChunksSafely(server, c);
-            ServerLevel lvl = resolveLevel(server, c.dimId);
-            if (lvl != null && !c.escrow.isEmpty()) {
-                for (BlockPos dp : c.dropChests) {
-                    if (!lvl.isLoaded(dp)) continue;
-                    BlockEntity dbe = lvl.getBlockEntity(dp);
-                    if (dbe instanceof Container dcont && !(dbe instanceof RandomizableContainerBlockEntity dr && dr.getLootTable() != null)) {
-                        List<ItemStack> left = depositIntoContainer(dcont, c.escrow.drainAll());
-                        for (ItemStack rem : left) c.escrow.add(rem);
-                        SaveGuard.markBlock(lvl, dp);
-                        if (c.escrow.isEmpty()) break;
-                    }
-                }
-            }
-            if (lvl != null && c.produceChestPos != null && !c.escrow.isEmpty() && lvl.isLoaded(c.produceChestPos)) {
-                BlockEntity pbe = lvl.getBlockEntity(c.produceChestPos);
-                if (pbe instanceof Container pcont && !(pbe instanceof RandomizableContainerBlockEntity pr && pr.getLootTable() != null)) {
-                    List<ItemStack> left = depositIntoContainer(pcont, c.escrow.drainAll());
-                    for (ItemStack rem : left) c.escrow.add(rem);
-                    SaveGuard.markBlock(lvl, c.produceChestPos);
-                }
-            }
-            removeKitChestIfEmpty(lvl, c.produceChestPos, c.produceKitPlaced);
-            removeKitChestIfEmpty(lvl, c.supplyChestPos, c.supplyKitPlaced);
-            if (lvl != null && c.dropChestKitPlaced && !c.dropChests.isEmpty()) {
-                BlockPos dp0 = c.dropChests.get(0);
-                if (lvl.isLoaded(dp0)) {
-                    BlockEntity dbe = lvl.getBlockEntity(dp0);
-                    if (dbe instanceof Container dcont && dcont.isEmpty()) {
-                        BlockPos sp0 = dp0.above();
-                        lvl.setBlockAndUpdate(dp0, Blocks.AIR.defaultBlockState());
-                        SaveGuard.markBlock(lvl, dp0);
-                        if (lvl.isLoaded(sp0) && lvl.getBlockState(sp0).is(Blocks.OAK_SIGN)) {
-                            lvl.setBlockAndUpdate(sp0, Blocks.AIR.defaultBlockState());
-                            SaveGuard.markBlock(lvl, sp0);
-                        }
-                    }
-                }
-            }
-        }
-        if (server != null && c.payChestPos != null) {
-            ServerLevel lvl = resolveLevel(server, c.dimId);
-            if (lvl != null && lvl.isLoaded(c.payChestPos)) {
-                BlockEntity be = lvl.getBlockEntity(c.payChestPos);
-                if (be instanceof Container cont && !(be instanceof RandomizableContainerBlockEntity r && r.getLootTable() != null)) {
-                    if (!c.escrow.isEmpty()) {
-                        List<ItemStack> left = depositIntoContainer(cont, c.escrow.drainAll());
-                        for (ItemStack rem : left) {
-                            c.escrow.add(rem);
-                        }
-                        SaveGuard.markBlock(lvl, c.payChestPos);
-                    }
-                    // H0.3: Remove mod-supplied pay-chest kit ONLY when completely empty
-                    if (c.kitChestPlaced && cont.isEmpty()) {
-                        BlockPos signPos = c.payChestPos.above();
-                        lvl.setBlockAndUpdate(c.payChestPos, Blocks.AIR.defaultBlockState());
-                        SaveGuard.markBlock(lvl, c.payChestPos);
-                        if (lvl.isLoaded(signPos) && lvl.getBlockState(signPos).is(Blocks.OAK_SIGN)) {
-                            lvl.setBlockAndUpdate(signPos, Blocks.AIR.defaultBlockState());
-                            SaveGuard.markBlock(lvl, signPos);
-                        }
-                    }
-                }
-            }
-        }
-        // Recalculate remaining same-type contract multipliers downward-only
+        closingContracts.add(c);
         recalculateTypeMultipliersDownward(c.workerType);
-        return String.format(Locale.ROOT, "STOPPED id=%s refund=%d escrow_left=%d",
-                c.id, c.creditBalance, c.escrow.auditTotalCount());
+        if (server != null) {
+            if (loadedForLook.containsKey(c.id)) lookIntoFarPayChest(server, c);
+            releaseContractForcedChunksSafely(server, c);
+            finishClosing(server, c);
+            logoutUnneededWorkers(server, System.currentTimeMillis(), c.workerId);
+        }
+        return String.format(Locale.ROOT, "STOPPED id=%s refund=%d items=%d emeralds=%d escrow_left=%d",
+                c.id, refund, items, emeralds, c.escrow.auditTotalCount());
+    }
+
+    /** Hands back what is left and forgets the contract once nothing is owed any more. */
+    private void finishClosing(MinecraftServer server, WorkerContract c) {
+        if (!returnHoldings(server, c) || c.escrow.hasUnreadable()) {
+            return;
+        }
+        ServerLevel lvl = resolveLevel(server, c.dimId);
+        if (!isChestInUse(c.payChestPos)) removeKitChestIfEmpty(lvl, c.payChestPos, c.kitChestPlaced);
+        if (!isChestInUse(c.produceChestPos)) removeKitChestIfEmpty(lvl, c.produceChestPos, c.produceKitPlaced);
+        if (!isChestInUse(c.supplyChestPos)) removeKitChestIfEmpty(lvl, c.supplyChestPos, c.supplyKitPlaced);
+        if (!isChestInUse(c.dorinOutputChest)) removeKitChestIfEmpty(lvl, c.dorinOutputChest, c.outputKitPlaced);
+        if (!c.dropChests.isEmpty() && !isChestInUse(c.dropChests.get(0))) {
+            removeKitChestIfEmpty(lvl, c.dropChests.get(0), c.dropChestKitPlaced);
+        }
+        closingContracts.remove(c);
+        this.dirty = true;
+        HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] WORKER_CLOSED {} {} {}", c.workerId, c.ownerName, c.workerType);
+    }
+
+    private boolean isChestInUse(BlockPos pos) {
+        for (WorkerContract c : contracts.values()) {
+            if (pos != null && (pos.equals(c.payChestPos) || pos.equals(c.produceChestPos) || pos.equals(c.supplyChestPos)
+                    || pos.equals(c.dorinOutputChest) || c.dropChests.contains(pos) || c.odetteStockChests.contains(pos))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Gives back everything held for the owner (carried items, borrowed pickaxe, prepaid Emeralds): the contract's own
+     * chests first, then the online owner's inventory. What does not fit stays in escrow for the next try.
+     */
+    private boolean returnHoldings(MinecraftServer server, WorkerContract c) {
+        if (!c.dorinActivePick.isEmpty()) {
+            c.escrow.add(c.dorinActivePick);
+            c.dorinActivePick = ItemStack.EMPTY;
+            c.dirty = true;
+            this.dirty = true;
+        }
+        ServerLevel lvl = resolveLevel(server, c.dimId);
+        if (c.creditBalance > 0) {
+            ItemEscrow money = new ItemEscrow();
+            money.add(new ItemStack(Items.EMERALD, c.creditBalance));
+            c.creditBalance = 0;
+            c.dirty = true;
+            this.dirty = true;
+            for (ItemStack left : depositIntoChests(lvl, singletonOrEmpty(c.payChestPos), money.drainAll())) {
+                c.escrow.add(left);
+            }
+        }
+        if (c.escrow.isEmpty()) return true;
+        Set<BlockPos> chests = new LinkedHashSet<>(c.dropChests);
+        chests.addAll(singletonOrEmpty(c.produceChestPos));
+        chests.addAll(singletonOrEmpty(c.dorinOutputChest));
+        chests.addAll(singletonOrEmpty(c.supplyChestPos));
+        chests.addAll(singletonOrEmpty(c.payChestPos));
+        List<ItemStack> left = depositIntoChests(lvl, chests, c.escrow.drainAll());
+        ServerPlayer owner = (manager == null) ? null : manager.findOnlinePlayer(server, c.ownerName);
+        if (owner != null && owner.isAlive() && !owner.isCreative() && !owner.isSpectator()) {
+            for (ItemStack st : left) {
+                owner.getInventory().add(st); // shrinks st by the part that fitted
+            }
+        }
+        for (ItemStack st : left) {
+            c.escrow.add(st);
+        }
+        c.dirty = true;
+        this.dirty = true;
+        return c.escrow.isEmpty();
+    }
+
+    private static List<BlockPos> singletonOrEmpty(BlockPos pos) {
+        return pos == null ? List.of() : List.of(pos);
+    }
+
+    private static List<ItemStack> depositIntoChests(ServerLevel lvl, Collection<BlockPos> chests, List<ItemStack> items) {
+        List<ItemStack> left = items;
+        for (BlockPos pos : chests) {
+            if (left.isEmpty()) break;
+            Container cont = openChest(lvl, pos);
+            if (cont == null) continue;
+            left = depositIntoContainer(cont, left);
+            markChest(lvl, pos);
+        }
+        return left;
     }
 
     private void recalculateTypeMultipliersDownward(String workerType) {
-        int idx = 0;
+        // The rate depends on how many other characters of the type are hired, not on how many share one worker.
+        List<String> seen = new ArrayList<>();
         for (WorkerContract c : contracts.values()) {
             if (!c.workerType.equals(workerType)) continue;
+            if (!seen.contains(c.workerId)) seen.add(c.workerId);
             double target = "multiple".equals(workerMode)
-                    ? H0WorkerPolicy.priceMultiplier(idx, extraPricePercent)
+                    ? H0WorkerPolicy.priceMultiplier(seen.indexOf(c.workerId), extraPricePercent)
                     : 1.0;
             c.priceMultiplier = H0WorkerPolicy.recalcDownwardOnly(c.priceMultiplier, target);
             c.dirty = true;
-            idx++;
         }
+    }
+
+    private Set<Long> chunksForcedForOthers(WorkerContract c) {
+        Set<Long> out = new HashSet<>();
+        for (WorkerContract other : contracts.values()) {
+            if (other != c && c.dimId.equals(other.dimId)) {
+                out.addAll(other.forcedChunkKeys);
+            }
+        }
+        return out;
     }
 
     public synchronized void releaseContractForcedChunksSafely(MinecraftServer server, WorkerContract c) {
         if (server == null || c == null || c.forcedChunkKeys.isEmpty()) return;
-        Set<Long> stillNeeded = new java.util.HashSet<>();
-        for (WorkerContract other : contracts.values()) {
-            if (other == c || other.id.equals(c.id)) continue;
-            if (!other.paused && c.dimId.equals(other.dimId)) {
-                stillNeeded.addAll(other.forcedChunkKeys);
-            }
-        }
+        Set<Long> stillNeeded = chunksForcedForOthers(c);
         ServerLevel lvl = resolveLevel(server, c.dimId);
         if (lvl != null) {
             for (Long key : new ArrayList<>(c.forcedChunkKeys)) {
@@ -587,20 +982,6 @@ public final class WorkerContractManager {
         c.forcedChunkKeys.clear();
         c.dirty = true;
         this.dirty = true;
-    }
-
-    public static void releaseContractForcedChunks(MinecraftServer server, WorkerContract c) {
-        if (server == null || c == null || c.forcedChunkKeys.isEmpty()) return;
-        ServerLevel lvl = resolveLevel(server, c.dimId);
-        if (lvl != null) {
-            for (Long key : new ArrayList<>(c.forcedChunkKeys)) {
-                int cx = (int) (key >> 32);
-                int cz = (int) (long) key;
-                lvl.setChunkForced(cx, cz, false);
-            }
-        }
-        c.forcedChunkKeys.clear();
-        c.dirty = true;
     }
 
     private static void removeKitChestIfEmpty(ServerLevel lvl, BlockPos pos, boolean isKit) {
@@ -633,6 +1014,7 @@ public final class WorkerContractManager {
         c.paused = false;
         c.pauseReason = "";
         c.unpaidSinceMs = 0L;
+        c.lastWakeMs = 0L;
         c.dirty = true;
         this.dirty = true;
         return "RESUMED id=" + id;
@@ -662,79 +1044,13 @@ public final class WorkerContractManager {
     public synchronized String setPayChest(MinecraftServer server, String id, String dimId, BlockPos pos) {
         WorkerContract c = contracts.get(id);
         if (c == null) return "ERR not_found";
-        ServerLevel lvl = resolveLevel(server, dimId);
-        if (lvl != null && lvl.isLoaded(pos)) {
-            BlockEntity be = lvl.getBlockEntity(pos);
-            if (be instanceof RandomizableContainerBlockEntity r && r.getLootTable() != null) {
-                return "ERR loot_table_chest";
-            }
-            if (!(be instanceof Container)) {
-                return "ERR not_container";
-            }
-            if (BuilderJobManager.isBuildOwnershipEnabled() && manager != null) {
-                String other = manager.getBuilderManager().findOtherOwnerAt(lvl, pos, c.ownerLower);
-                if (other != null) {
-                    return "ERR claimed_by:" + other;
-                }
-            }
-        }
-        c.dimId = dimId;
+        if (!dimId.equals(c.dimId)) return "ERR overworld_only";
+        String problem = chestProblem(resolveLevel(server, dimId), c, pos);
+        if (problem != null) return problem;
         c.payChestPos = pos.immutable();
         c.dirty = true;
         this.dirty = true;
         return "PAYCHEST_SET id=" + id + " pos=" + pos.getX() + "," + pos.getY() + "," + pos.getZ();
-    }
-
-    /** Places a free chest + name sign (capped at 3 kits/player/UTC day per H0.3). */
-    public synchronized String placePayChestKit(MinecraftServer server, String id, BlockPos pos) {
-        WorkerContract c = contracts.get(id);
-        if (c == null) return "ERR not_found";
-        String today = LocalDate.now(ZoneOffset.UTC).toString();
-        if (!today.equals(kitDayUtc)) {
-            kitDayUtc = today;
-            payChestKitsToday.clear();
-        }
-        int used = payChestKitsToday.getOrDefault(c.ownerLower, 0);
-        if (!H0WorkerPolicy.canIssuePayChestKit(used)) {
-            return "ERR kit_limit_3_per_day";
-        }
-        ServerLevel lvl = resolveLevel(server, c.dimId);
-        if (lvl == null || !lvl.isLoaded(pos)) {
-            return "ERR unloaded";
-        }
-        if (BuilderJobManager.isBuildOwnershipEnabled() && manager != null) {
-            String other = manager.getBuilderManager().findOtherOwnerAt(lvl, pos, c.ownerLower);
-            if (other != null) return "ERR claimed_by:" + other;
-        }
-        if (BuilderJobManager.isProtectedBlock(lvl.getBlockState(pos))) {
-            return "ERR protected_block";
-        }
-        lvl.setBlockAndUpdate(pos, Blocks.CHEST.defaultBlockState());
-        BlockPos signPos = pos.above();
-        if (lvl.getBlockState(signPos).isAir()) {
-            lvl.setBlockAndUpdate(signPos, Blocks.OAK_SIGN.defaultBlockState());
-            BlockEntity sbe = lvl.getBlockEntity(signPos);
-            if (sbe instanceof SignBlockEntity sign) {
-                List<Component> lines = List.of(
-                        Component.literal(c.workerId.toUpperCase(Locale.ROOT)),
-                        Component.literal("Pay Chest"),
-                        Component.literal(c.ownerName),
-                        Component.empty()
-                );
-                sign.setText(new net.minecraft.world.level.block.entity.SignText(
-                        lines, lines, net.minecraft.world.item.DyeColor.BLACK, false
-                ), SignTextSlot.FRONT);
-                sign.setChanged();
-            }
-        }
-        payChestKitsToday.put(c.ownerLower, used + 1);
-        c.payChestPos = pos.immutable();
-        c.kitChestPlaced = true;
-        c.dirty = true;
-        this.dirty = true;
-        SaveGuard.markBlock(lvl, pos);
-        SaveGuard.markBlock(lvl, signPos);
-        return "KIT_PLACED id=" + id + " used=" + (used + 1);
     }
 
     /**
@@ -763,12 +1079,8 @@ public final class WorkerContractManager {
         if (lvl == null || !lvl.isLoaded(c.payChestPos)) {
             return false;
         }
-        BlockEntity be = lvl.getBlockEntity(c.payChestPos);
-        if (!(be instanceof Container cont)) {
-            markUnpaid(c);
-            return false;
-        }
-        if (be instanceof RandomizableContainerBlockEntity r && r.getLootTable() != null) {
+        Container cont = openChest(lvl, c.payChestPos);
+        if (cont == null) {
             markUnpaid(c);
             return false;
         }
@@ -813,7 +1125,7 @@ public final class WorkerContractManager {
         }
         c.dirty = true;
         this.dirty = true;
-        SaveGuard.markBlock(lvl, c.payChestPos);
+        markChest(lvl, c.payChestPos);
         checkLowBalance(c, snap.totalEmeralds(), estUnitsPerMin);
         return true;
     }
@@ -834,11 +1146,8 @@ public final class WorkerContractManager {
         if (server == null || c.payChestPos == null) return "ERR no_paychest";
         ServerLevel lvl = resolveLevel(server, c.dimId);
         if (lvl == null || !lvl.isLoaded(c.payChestPos)) return "ERR unloaded";
-        BlockEntity be = lvl.getBlockEntity(c.payChestPos);
-        if (!(be instanceof Container cont)
-                || (be instanceof RandomizableContainerBlockEntity r && r.getLootTable() != null)) {
-            return "ERR no_paychest";
-        }
+        Container cont = openChest(lvl, c.payChestPos);
+        if (cont == null) return "ERR no_paychest";
         int looseCount = 0;
         int blockCount = 0;
         for (int i = 0; i < cont.getContainerSize(); i++) {
@@ -875,7 +1184,7 @@ public final class WorkerContractManager {
         c.unpaidSinceMs = 0L;
         c.dirty = true;
         this.dirty = true;
-        SaveGuard.markBlock(lvl, c.payChestPos);
+        markChest(lvl, c.payChestPos);
         return "PAID fee=" + fee + " credit=" + c.creditBalance;
     }
 
@@ -911,30 +1220,64 @@ public final class WorkerContractManager {
         }
     }
 
-    public synchronized String statusLine(String id) {
+    public synchronized String statusLine(MinecraftServer server, String id) {
         if (id == null || id.isBlank() || "all".equalsIgnoreCase(id)) {
             return String.format(
                     Locale.ROOT,
-                    "WORKERS mode=%s count=%d rotateMin=%d maxPerType=%d maxOnline=%d extraPct=%d extraMaxMspt=%.1f",
-                    workerMode, contracts.size(), rotateMinutes, maxPerType, maxOnline, extraPricePercent, extraMaxMspt
+                    "WORKERS mode=%s count=%d rotateMin=%d maxPerType=%d maxOnline=%d extraPct=%d extraMaxMspt=%.1f online=%d",
+                    workerMode, contracts.size(), rotateMinutes, maxPerType, maxOnline, extraPricePercent, extraMaxMspt,
+                    countOnlineWorkers(server)
             );
         }
         WorkerContract c = contracts.get(id);
-        if (c == null) return "ERR not_found";
+        return c == null ? "ERR not_found" : "WORKER " + describe(server, c);
+    }
+
+    /** Every contract as one "key=value ..." record, separated by " | ", closing ones included. */
+    public synchronized String listLine(MinecraftServer server) {
+        StringBuilder sb = new StringBuilder("WORKER_LIST n=").append(contracts.size() + closingContracts.size());
+        for (WorkerContract c : contracts.values()) sb.append(" | ").append(describe(server, c));
+        for (WorkerContract c : closingContracts) sb.append(" | ").append(describe(server, c));
+        return sb.toString();
+    }
+
+    private String describe(MinecraftServer server, WorkerContract c) {
+        List<String> has = new ArrayList<>();
+        if (c.payChestPos != null) has.add("pay");
+        if (!c.dropChests.isEmpty()) has.add("drop");
+        if (c.produceChestPos != null) has.add("produce");
+        if (c.supplyChestPos != null) has.add("supply");
+        if (c.dorinOutputChest != null) has.add("output");
+        if (!c.odetteStockChests.isEmpty()) has.add("stock");
+        if (c.penMin != null) has.add("pen");
+        if (!c.dorinSegments.isEmpty()) has.add("plan");
+        int units = switch (c.workerType) {
+            case "tomas" -> c.cropsHarvestedTotal;
+            case "dorin" -> c.dorinBlocksMinedTotal;
+            default -> c.totalUnitsDone;
+        };
+        BlockPos at = wakePosition(resolveLevel(server, c.dimId), c);
         return String.format(
                 Locale.ROOT,
-                "WORKER id=%s type=%s worker=%s owner=%s extra=%s mult=%.2f credit=%d wages=%d escrow=%d paused=%s",
+                "id=%s type=%s worker=%s owner=%s extra=%s mult=%.2f credit=%d wages=%d escrow=%d paused=%s"
+                        + " reason=%s unpaid=%s closing=%s enabled=%s units=%d funds=%d has=%s turn=%s online=%s held=%s dim=%s at=%s",
                 c.id, c.workerType, c.workerId, c.ownerName, c.isExtra, c.priceMultiplier,
-                c.creditBalance, c.wagesPaid, c.escrow.auditTotalCount(), c.paused
+                c.creditBalance, c.wagesPaid, c.escrow.auditTotalCount(), c.paused,
+                c.pauseReason.isBlank() ? "none" : c.pauseReason.replaceAll("[\\s|]", "_"), isUnpaid(c), c.closing,
+                !disabledTypes.contains(c.workerType), units, c.closing ? 0 : countPayChestEmeralds(server, c.id),
+                has.isEmpty() ? "none" : String.join("+", has),
+                !c.closing && isActiveTurnForOwner(c.workerType, c.ownerName),
+                manager != null && manager.findOnlinePlayer(server, c.workerId) != null,
+                !c.heldPrices.isEmpty(), c.dimId, at == null ? "none" : coords(at)
         );
     }
 
     public synchronized String queueStatus(String workerType, String ownerName) {
         String typeKey = workerType.toLowerCase(Locale.ROOT);
-        List<H0WorkerPolicy.RotateSlot> slots = buildSlots(typeKey);
-        H0WorkerPolicy.RotateScheduler sched = schedulers.computeIfAbsent(
-                typeKey, k -> new H0WorkerPolicy.RotateScheduler(rotateMinutes * 60_000L)
-        );
+        WorkerContract own = contracts.get(H0WorkerPolicy.contractId(typeKey, ownerName));
+        if (own == null) return "ERR not_found";
+        List<H0WorkerPolicy.RotateSlot> slots = buildSlots(own);
+        H0WorkerPolicy.RotateScheduler sched = schedulerFor(own);
         long now = System.currentTimeMillis();
         sched.pickActive(slots, now);
         int pos = sched.queuePosition(slots, ownerName);
@@ -947,12 +1290,12 @@ public final class WorkerContractManager {
         return c == null ? 0 : c.escrow.auditTotalCount();
     }
 
-    private List<H0WorkerPolicy.RotateSlot> buildSlots(String typeKey) {
+    /** One slot per contract that shares the same worker. */
+    private List<H0WorkerPolicy.RotateSlot> buildSlots(WorkerContract own) {
         List<H0WorkerPolicy.RotateSlot> slots = new ArrayList<>();
         for (WorkerContract c : contracts.values()) {
-            if (!c.workerType.equals(typeKey)) continue;
-            boolean hasFunds = (c.creditBalance > 0 || c.unpaidSinceMs == 0L);
-            slots.add(new H0WorkerPolicy.RotateSlot(c.ownerLower, hasFunds, c.hasWork && !c.paused));
+            if (!c.workerType.equals(own.workerType) || !c.workerId.equals(own.workerId)) continue;
+            slots.add(new H0WorkerPolicy.RotateSlot(c.ownerLower, !isUnpaid(c), hasWork(c) && !c.paused));
         }
         return slots;
     }
@@ -976,6 +1319,8 @@ public final class WorkerContractManager {
         if (!loaded) {
             loadContracts(server);
             loaded = true;
+            // Forced chunks can only be compared with the contracts once those are loaded.
+            if (manager != null) manager.getTomasManager().reconcileForcedChunks(server);
         }
         // Apply worker invulnerability, T3 phantom-stat reset, and T4 reduced view distance (2)
         if (serverTick % 20L == 0L) {
@@ -1005,10 +1350,6 @@ public final class WorkerContractManager {
                             HumanoidArm.RIGHT, false, false, ParticleStatus.MINIMAL
                     ));
                 }
-                if (serverTick % 200L == 0L) {
-                    // H0.1 T3: prevent lone fake players from triggering Phantom spawns
-                    bot.getStats().setValue(bot, Stats.CUSTOM.get(Stats.TIME_SINCE_REST), 0);
-                }
             }
             for (String name : new ArrayList<>(RELEASED_WORKER_NAMES)) {
                 ServerPlayer released = (manager != null) ? manager.findOnlinePlayer(server, name) : null;
@@ -1019,89 +1360,224 @@ public final class WorkerContractManager {
             }
         }
 
-        // 60s background check: auto-expire 7d unpaid contracts, MSPT brake, wake scan, idle logout
-        if (serverTick % H0WorkerPolicy.WAKE_SCAN_TICKS == 0L && !contracts.isEmpty()) {
+        if (serverTick % 20L == 0L) {
+            returnOwedHoldings(server);
+        }
+        if (serverTick % SCAN_TICKS == 0L) {
             long now = System.currentTimeMillis();
-            double avgMspt = server.getAverageTickTimeNanos() / 1_000_000.0;
-            if (avgMspt > H0WorkerPolicy.MSPT_BRAKE_HIGH) {
-                if (msptHighSinceMs == 0L) msptHighSinceMs = now;
-            } else {
-                msptHighSinceMs = 0L;
-            }
-            long highDur = (msptHighSinceMs > 0L) ? (now - msptHighSinceMs) : 0L;
-            H0WorkerPolicy.BrakeAction action = H0WorkerPolicy.updateMsptBrake(avgMspt, highDur, brakePaused);
-            if (action == H0WorkerPolicy.BrakeAction.PAUSE_EXTRA_THEN_FARTHEST) {
-                brakePaused = true;
-                pauseWorkerForLoadBrake();
-            } else if (action == H0WorkerPolicy.BrakeAction.RESUME) {
-                brakePaused = false;
-                resumeBrakePausedWorkers();
-            }
+            applyLoadBrake(server, now);
+            reviewContracts(server, now);
+            logoutUnneededWorkers(server, now, null);
+            wakeWorkers(server, now);
+        }
+    }
 
-            List<String> expired = new ArrayList<>();
+    private synchronized void returnOwedHoldings(MinecraftServer server) {
+        for (WorkerContract c : new ArrayList<>(closingContracts)) {
+            finishClosing(server, c);
+        }
+        for (WorkerContract c : contracts.values()) {
+            if (disabledTypes.contains(c.workerType)) {
+                releaseContractForcedChunksSafely(server, c);
+                returnHoldings(server, c);
+            }
+        }
+    }
+
+    /** Low standing, refilled pay chests, emptied output chests, and the 7-day end of unpaid contracts. */
+    private synchronized void reviewContracts(MinecraftServer server, long now) {
+        List<String> expired = new ArrayList<>();
+        for (WorkerContract c : contracts.values()) {
+            ServerPlayer owner = (manager != null) ? manager.findOnlinePlayer(server, c.ownerName) : null;
+            if (owner != null) {
+                boolean traitor = owner.entityTags().contains("mc1_traitor");
+                if (traitor && !c.paused) {
+                    setPaused(c, "traitor");
+                } else if (!traitor && c.paused && "traitor".equals(c.pauseReason)) {
+                    setPaused(c, null);
+                }
+            }
+            recountStoppedContract(server, c);
+            if (!"odette".equals(c.workerType) && H0WorkerPolicy.isUnpaidExpired(c.unpaidSinceMs, now)) {
+                expired.add(c.id);
+            }
+        }
+        for (String eid : expired) {
+            stopContract(server, eid);
+            HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] WORKER_EXPIRED {}", eid);
+        }
+    }
+
+    private void setPaused(WorkerContract c, String reason) {
+        c.paused = reason != null;
+        c.pauseReason = reason == null ? "" : reason;
+        c.dirty = true;
+        this.dirty = true;
+    }
+
+    /** Lets a contract continue by itself once its pay chest has Emeralds again or its full chest has room. */
+    private void recountStoppedContract(MinecraftServer server, WorkerContract c) {
+        if (c.unpaidSinceMs != 0L || (c.paused && "unpaid".equals(c.pauseReason))) {
+            int funds = countPayChestEmeralds(server, c.id);
+            lookIntoFarPayChest(server, c);
+            if (funds <= 0) return;
+            c.unpaidSinceMs = 0L;
+            c.lowBalanceWarned = false;
+            if ("unpaid".equals(c.pauseReason)) setPaused(c, null);
+            c.lastWakeMs = 0L;
+            c.dirty = true;
+            this.dirty = true;
+            if ("tomas".equals(c.workerType) && manager != null) {
+                manager.getTomasManager().reconcileForcedChunks(server);
+            }
+            return;
+        }
+        if (!c.paused) return;
+        BlockPos full = switch (c.pauseReason) {
+            case "produce_full" -> c.produceChestPos;
+            case "paybox_full" -> c.payChestPos;
+            case "output_full" -> c.dorinOutputChest;
+            default -> null;
+        };
+        Container cont = openChest(resolveLevel(server, c.dimId), full);
+        for (int i = 0; cont != null && i < cont.getContainerSize(); i++) {
+            if (cont.getItem(i).isEmpty()) {
+                setPaused(c, null);
+                c.lastWakeMs = 0L;
+                return;
+            }
+        }
+    }
+
+    /** An unloaded chest is not an empty one: once a minute its chunk is loaded for one scan, then let go again. */
+    private void lookIntoFarPayChest(MinecraftServer server, WorkerContract c) {
+        ServerLevel lvl = resolveLevel(server, c.dimId);
+        BlockPos seen = loadedForLook.remove(c.id);
+        if (seen != null) {
+            lvl.setChunkForced(seen.getX() >> 4, seen.getZ() >> 4, false);
+            return;
+        }
+        long now = System.currentTimeMillis();
+        if (lvl == null || c.payChestPos == null || lvl.isLoaded(c.payChestPos)
+                || now - payChestLookAtMs.getOrDefault(c.id, 0L) < 60_000L
+                || lvl.getForceLoadedChunks().contains(ChunkPos.pack(c.payChestPos))) {
+            return;
+        }
+        payChestLookAtMs.put(c.id, now);
+        loadedForLook.put(c.id, c.payChestPos);
+        lvl.setChunkForced(c.payChestPos.getX() >> 4, c.payChestPos.getZ() >> 4, true);
+    }
+
+    /** Sends workers home that nobody pays, needs or may use now, and one that stands at another owner's site. */
+    private synchronized void logoutUnneededWorkers(MinecraftServer server, long now, String stoppedWorkerId) {
+        if (manager == null) return;
+        for (String name : new ArrayList<>(REGISTERED_WORKER_NAMES)) {
+            String id = workerIdOf(name);
+            if (SELF_MANAGED_WORKERS.contains(id) || manager.getTomasManager().mustStayOnline(server, id)) continue;
+            if (!(manager.findOnlinePlayer(server, name) instanceof EntityPlayerMPFake bot)) {
+                unneededSinceMs.remove(name);
+                continue;
+            }
+            WorkerContract served = null;
+            WorkerContract any = null;
             for (WorkerContract c : contracts.values()) {
-                if (!"odette".equals(c.workerType) && H0WorkerPolicy.isUnpaidExpired(c.unpaidSinceMs, now)) {
-                    expired.add(c.id);
-                    continue;
-                }
-                if (c.paused || !c.hasWork) continue;
-                ServerPlayer onlineBot = (manager != null) ? manager.findOnlinePlayer(server, c.workerId) : null;
-                if (!"odette".equals(c.workerType) && onlineBot == null && (now - c.lastWakeMs) >= H0WorkerPolicy.WAKE_MIN_GAP_MS) {
-                    boolean canWake = !"bram".equals(c.workerType)
-                            || (manager != null && manager.getBuilderManager().hasActiveJobForOwner(c.ownerLower));
-                    if (canWake) {
-                        c.lastWakeMs = now;
-                        HumanAiManager.LOGGER.info(
-                                "[MC1-HUMAN-AI] WORKER_WAKE {} {} {}", c.workerId, c.ownerName, c.workerType
-                        );
-                    }
-                }
-                // Check traitor tag on online owner -> pause without losing balance
-                ServerPlayer ownerOnline = (manager != null) ? manager.findOnlinePlayer(server, c.ownerName) : null;
-                if (ownerOnline != null && ownerOnline.entityTags().contains("mc1_traitor")) {
-                    c.paused = true;
-                    c.pauseReason = "traitor";
-                    c.dirty = true;
-                    this.dirty = true;
-                }
+                if (!c.workerId.equals(id)) continue;
+                any = c;
+                if (needsWorker(c)) served = c;
             }
-            for (String eid : expired) {
-                stopContract(server, eid);
-                HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] WORKER_EXPIRED {}", eid);
+            boolean wrongSite = served != null && isAwayFromSite(bot, served);
+            if (served != null && !wrongSite) {
+                unneededSinceMs.remove(name);
+                continue;
             }
+            long since = unneededSinceMs.computeIfAbsent(name, k -> now);
+            boolean switchedOff = any != null && disabledTypes.contains(any.workerType);
+            boolean justStopped = any == null && id.equals(stoppedWorkerId);
+            if (!wrongSite && !switchedOff && !justStopped && !H0WorkerPolicy.shouldLogout(since, now, any != null)) {
+                continue;
+            }
+            if (wrongSite) served.lastWakeMs = 0L;
+            unneededSinceMs.remove(name);
+            HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] WORKER_IDLE_LOGOUT {} {} {}",
+                    id, any == null ? "none" : any.ownerName, any == null ? "none" : any.workerType);
+            server.getCommands().performPrefixedCommand(
+                    server.createCommandSourceStack().withSuppressedOutput(),
+                    "player " + bot.getScoreboardName() + " kill"
+            );
         }
     }
 
-    private void pauseWorkerForLoadBrake() {
-        for (WorkerContract c : contracts.values()) {
-            if (c.isExtra && !c.paused) {
-                c.paused = true;
-                c.pauseReason = "mspt_brake";
-                c.dirty = true;
-                this.dirty = true;
-                return;
+    private static boolean isAwayFromSite(ServerPlayer bot, WorkerContract c) {
+        if (!bot.level().dimension().identifier().toString().equals(c.dimId)) return true;
+        List<int[]> boxes = siteBoxes(c);
+        for (int[] b : boxes) {
+            if (H0WorkerPolicy.distanceToBox(bot.getBlockX(), bot.getBlockY(), bot.getBlockZ(), b) <= H0WorkerPolicy.WRONG_SITE_BLOCKS) {
+                return false;
             }
         }
-        for (WorkerContract c : contracts.values()) {
-            if (!c.paused) {
-                c.paused = true;
-                c.pauseReason = "mspt_brake";
-                c.dirty = true;
-                this.dirty = true;
-                return;
+        return !boxes.isEmpty();
+    }
+
+    private synchronized void wakeWorkers(MinecraftServer server, long now) {
+        if (manager == null) return;
+        int online = countOnlineWorkers(server);
+        for (WorkerContract c : allContracts()) {
+            // Tomas and Odette call for themselves: they know when enough crops or trades are ready.
+            if ("tomas".equals(c.workerType) || "odette".equals(c.workerType)) continue;
+            boolean needed = "bram".equals(c.workerType)
+                    ? !c.paused && c.hasWork && manager.getBuilderManager().hasActiveJobForOwner(c.ownerLower)
+                    : needsWorker(c);
+            if (!needed || manager.findOnlinePlayer(server, c.workerId) != null
+                    || !H0WorkerPolicy.mayWake(online, maxOnline, now - c.lastWakeMs)) {
+                continue;
             }
+            c.lastWakeMs = now;
+            online++;
+            HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] WORKER_WAKE {} {} {}", c.workerId, c.ownerName, c.workerType);
         }
     }
 
-    private void resumeBrakePausedWorkers() {
+    private synchronized void applyLoadBrake(MinecraftServer server, long now) {
+        double avgMspt = server.getAverageTickTimeNanos() / 1_000_000.0;
+        if (avgMspt <= H0WorkerPolicy.MSPT_BRAKE_HIGH) {
+            msptHighSinceMs = 0L;
+        } else if (msptHighSinceMs == 0L) {
+            msptHighSinceMs = now;
+        }
+        WorkerContract braked = null;
         for (WorkerContract c : contracts.values()) {
-            if (c.paused && "mspt_brake".equals(c.pauseReason)) {
-                c.paused = false;
-                c.pauseReason = "";
-                c.dirty = true;
-                this.dirty = true;
+            if (c.paused && "mspt_brake".equals(c.pauseReason)) braked = c;
+        }
+        long highFor = msptHighSinceMs > 0L ? now - msptHighSinceMs : 0L;
+        H0WorkerPolicy.BrakeAction action = H0WorkerPolicy.updateMsptBrake(avgMspt, highFor, braked != null);
+        if (action == H0WorkerPolicy.BrakeAction.PAUSE_EXTRA_THEN_FARTHEST) {
+            msptHighSinceMs = now; // measure again before the next worker has to stop
+            WorkerContract pick = pickForLoadBrake(server);
+            if (pick != null) setPaused(pick, "mspt_brake");
+        } else if (action == H0WorkerPolicy.BrakeAction.RESUME) {
+            setPaused(braked, null); // one per scan, so the load does not jump back at once
+            braked.lastWakeMs = 0L;
+        }
+    }
+
+    /** Extra workers first, then the working one farthest from every real player. */
+    private WorkerContract pickForLoadBrake(MinecraftServer server) {
+        WorkerContract best = null;
+        double bestScore = -1.0;
+        for (WorkerContract c : allContracts()) {
+            ServerPlayer bot = (manager == null) ? null : manager.findOnlinePlayer(server, c.workerId);
+            if (bot == null || SELF_MANAGED_WORKERS.contains(c.workerId) || !needsWorker(c)) continue;
+            double nearest = 1.0e12;
+            for (ServerPlayer sp : bot.level().players()) {
+                if (sp != bot && !manager.isFakeOrManagedPlayer(sp)) nearest = Math.min(nearest, sp.distanceToSqr(bot));
+            }
+            double score = nearest + (c.isExtra ? 1.0e13 : 0.0);
+            if (score > bestScore) {
+                bestScore = score;
+                best = c;
             }
         }
+        return best;
     }
 
     /** Unified SaveGuard persistence hook called BEFORE SaveGuard.releaseLevels(). */
@@ -1111,7 +1587,7 @@ public final class WorkerContractManager {
             boolean flush,
             boolean force
     ) {
-        if (!dirty || server == null) {
+        if (!dirty || !loaded || server == null) {
             return true;
         }
         if (outcome != null && outcome.hasSkippedGuardedLevel()) {
@@ -1128,7 +1604,10 @@ public final class WorkerContractManager {
     }
 
     public void onServerStopping(MinecraftServer server) {
-        if (server != null && dirty) {
+        for (WorkerContract c : allContracts()) {
+            if (loadedForLook.containsKey(c.id)) lookIntoFarPayChest(server, c);
+        }
+        if (server != null && dirty && loaded) {
             saveContracts(server);
         }
         VIEW_DISTANCE_APPLIED.clear();
@@ -1139,14 +1618,27 @@ public final class WorkerContractManager {
     }
 
     private synchronized boolean saveContracts(MinecraftServer server) {
+        if (ledgerLocked) return false;
         try {
             Path target = getLedgerPath(server);
             Path tmp = target.resolveSibling(LEDGER_FILENAME + ".tmp");
             CompoundTag root = new CompoundTag();
             root.putInt("version", 1);
             root.putString("kitDayUtc", kitDayUtc);
+            root.putString("prices", lastPricesJson);
+            root.putString("disabledTypes", String.join(",", disabledTypes));
+            ListTag kits = new ListTag();
+            for (Map.Entry<String, Integer> e : payChestKitsToday.entrySet()) {
+                CompoundTag kt = new CompoundTag();
+                kt.putString("owner", e.getKey());
+                kt.putInt("used", e.getValue());
+                kits.add(kt);
+            }
+            root.put("kitsToday", kits);
             ListTag list = new ListTag();
-            for (WorkerContract c : contracts.values()) {
+            List<WorkerContract> all = new ArrayList<>(closingContracts);
+            all.addAll(contracts.values());
+            for (WorkerContract c : all) {
                 CompoundTag tag = new CompoundTag();
                 tag.putString("id", c.id);
                 tag.putString("workerType", c.workerType);
@@ -1168,6 +1660,9 @@ public final class WorkerContractManager {
                 tag.putLong("unpaidSinceMs", c.unpaidSinceMs);
                 tag.putBoolean("paused", c.paused);
                 tag.putString("pauseReason", c.pauseReason);
+                tag.putBoolean("closing", c.closing);
+                tag.putString("heldPrices", c.heldPrices);
+                tag.putBoolean("outputKitPlaced", c.outputKitPlaced);
                 tag.putDouble("priceMultiplier", c.priceMultiplier);
                 tag.putBoolean("hasWork", c.hasWork);
                 tag.putLong("lastWakeMs", c.lastWakeMs);
@@ -1297,167 +1792,208 @@ public final class WorkerContractManager {
     }
 
     private synchronized void loadContracts(MinecraftServer server) {
+        Path target = getLedgerPath(server);
+        if (!Files.exists(target)) {
+            return;
+        }
         try {
-            Path target = getLedgerPath(server);
-            if (!Files.exists(target)) {
-                return;
-            }
             CompoundTag root = NbtIo.readCompressed(target, NbtAccounter.unlimitedHeap());
             kitDayUtc = root.getString("kitDayUtc").orElse(kitDayUtc);
+            lastPricesJson = root.getString("prices").orElse("{}");
+            for (String type : root.getString("disabledTypes").orElse("").split(",")) {
+                if (!type.isBlank()) disabledTypes.add(type);
+            }
+            ListTag kits = root.getList("kitsToday").orElse(new ListTag());
+            for (int i = 0; i < kits.size(); i++) {
+                CompoundTag kt = kits.getCompound(i).orElse(new CompoundTag());
+                payChestKitsToday.put(kt.getString("owner").orElse(""), kt.getInt("used").orElse(0));
+            }
             ListTag list = root.getList("contracts").orElse(new ListTag());
             contracts.clear();
+            closingContracts.clear();
+            int bad = 0;
             for (int i = 0; i < list.size(); i++) {
-                CompoundTag tag = list.getCompound(i).orElse(null);
-                if (tag == null) continue;
-                String id = tag.getString("id").orElse("");
-                String wType = tag.getString("workerType").orElse("");
-                String wId = tag.getString("workerId").orElse("");
-                String owner = tag.getString("ownerName").orElse("");
-                if (id.isEmpty() || wType.isEmpty() || owner.isEmpty()) continue;
-                WorkerContract c = new WorkerContract(id, wType, wId, owner);
-                c.isExtra = tag.getBoolean("isExtra").orElse(false);
-                c.dimId = tag.getString("dimId").orElse("minecraft:overworld");
-                int[] zmin = tag.getIntArray("zoneMin").orElse(new int[0]);
-                int[] zmax = tag.getIntArray("zoneMax").orElse(new int[0]);
-                if (zmin.length == 3 && zmax.length == 3) {
-                    c.zoneMin = new BlockPos(zmin[0], zmin[1], zmin[2]);
-                    c.zoneMax = new BlockPos(zmax[0], zmax[1], zmax[2]);
+                try {
+                    WorkerContract c = readContract(server, list.getCompound(i).orElse(new CompoundTag()));
+                    if (c.closing) closingContracts.add(c);
+                    else contracts.put(c.id, c);
+                } catch (Exception ex) {
+                    bad++;
+                    HumanAiManager.LOGGER.warn("[MC1-HUMAN-AI] Unreadable worker contract #{}: {}", i, ex.toString());
                 }
-                int[] cp = tag.getIntArray("payChestPos").orElse(new int[0]);
-                if (cp.length == 3) {
-                    c.payChestPos = new BlockPos(cp[0], cp[1], cp[2]);
-                }
-                c.kitChestPlaced = tag.getBoolean("kitChestPlaced").orElse(false);
-                c.creditBalance = tag.getInt("creditBalance").orElse(0);
-                c.wagesPaid = tag.getInt("wagesPaid").orElse(0);
-                c.lowBalanceWarned = tag.getBoolean("lowBalanceWarned").orElse(false);
-                c.unpaidSinceMs = tag.getLong("unpaidSinceMs").orElse(0L);
-                c.paused = tag.getBoolean("paused").orElse(false);
-                c.pauseReason = tag.getString("pauseReason").orElse("");
-                c.priceMultiplier = Math.max(1.0, tag.getDouble("priceMultiplier").orElse(1.0));
-                c.hasWork = tag.getBoolean("hasWork").orElse(true);
-                c.lastWakeMs = tag.getLong("lastWakeMs").orElse(0L);
-                c.paidUnitsRemaining = tag.getInt("paidUnitsRemaining").orElse(0);
-                c.totalUnitsDone = tag.getInt("totalUnitsDone").orElse(0);
-                c.dropChestKitPlaced = tag.getBoolean("dropChestKitPlaced").orElse(false);
-                c.farmFields.clear();
-                ListTag fieldsTag = tag.getList("farmFields").orElse(new ListTag());
-                for (int fi = 0; fi < fieldsTag.size(); fi++) {
-                    CompoundTag ft = fieldsTag.getCompound(fi).orElse(null);
-                    if (ft == null) continue;
-                    int[] fmin = ft.getIntArray("min").orElse(new int[0]);
-                    int[] fmax = ft.getIntArray("max").orElse(new int[0]);
-                    if (fmin.length == 3 && fmax.length == 3) {
-                        c.farmFields.add(new H2TomasPolicy.FieldBox(fmin[0], fmin[1], fmin[2], fmax[0], fmax[1], fmax[2]));
-                    }
-                }
-                int[] pnMin = tag.getIntArray("penMin").orElse(new int[0]);
-                int[] pnMax = tag.getIntArray("penMax").orElse(new int[0]);
-                if (pnMin.length == 3 && pnMax.length == 3) {
-                    c.penMin = new BlockPos(pnMin[0], pnMin[1], pnMin[2]);
-                    c.penMax = new BlockPos(pnMax[0], pnMax[1], pnMax[2]);
-                }
-                int[] prp = tag.getIntArray("produceChestPos").orElse(new int[0]);
-                if (prp.length == 3) c.produceChestPos = new BlockPos(prp[0], prp[1], prp[2]);
-                int[] spp = tag.getIntArray("supplyChestPos").orElse(new int[0]);
-                if (spp.length == 3) c.supplyChestPos = new BlockPos(spp[0], spp[1], spp[2]);
-                c.produceKitPlaced = tag.getBoolean("produceKitPlaced").orElse(false);
-                c.supplyKitPlaced = tag.getBoolean("supplyKitPlaced").orElse(false);
-                c.useBoneMeal = tag.getBoolean("useBoneMeal").orElse(true);
-                c.feedingAllowed = tag.getBoolean("feedingAllowed").orElse(false);
-                c.penSpeciesCap = H2TomasPolicy.clampPenCap(tag.getInt("penSpeciesCap").orElse(H2TomasPolicy.MAX_PEN_SPECIES_CAP));
-                c.feedUnitsRemaining = tag.getInt("feedUnitsRemaining").orElse(0);
-                c.cropsHarvestedTotal = tag.getInt("cropsHarvestedTotal").orElse(0);
-                c.animalsFedTotal = tag.getInt("animalsFedTotal").orElse(0);
-                c.forcedChunkKeys.clear();
-                for (long fk : tag.getLongArray("forcedChunkKeys").orElse(new long[0])) {
-                    c.forcedChunkKeys.add(fk);
-                }
-                ListTag dropsTag = tag.getList("dropChests").orElse(new ListTag());
-                c.dropChests.clear();
-                for (int d = 0; d < dropsTag.size(); d++) {
-                    CompoundTag dt = dropsTag.getCompound(d).orElse(null);
-                    if (dt == null) continue;
-                    c.dropChests.add(new BlockPos(
-                            dt.getInt("x").orElse(0),
-                            dt.getInt("y").orElse(0),
-                            dt.getInt("z").orElse(0)
-                    ));
-                }
-                c.ownerUuid = tag.getString("ownerUuid").orElse("");
-                c.odetteMaxPricePct = Math.max(100, Math.min(500, tag.getInt("odetteMaxPricePct").orElse(HoOdettePolicy.DEFAULT_MAX_PRICE_PCT)));
-                c.odetteLastSaleMs = tag.getLong("odetteLastSaleMs").orElse(0L);
-                c.odetteStockChests.clear();
-                ListTag oStocks = tag.getList("odetteStockChests").orElse(new ListTag());
-                for (int si = 0; si < oStocks.size(); si++) {
-                    CompoundTag st = oStocks.getCompound(si).orElse(null);
-                    if (st == null) continue;
-                    c.odetteStockChests.add(new BlockPos(
-                            st.getInt("x").orElse(0), st.getInt("y").orElse(0), st.getInt("z").orElse(0)
-                    ));
-                }
-                c.odetteAllowlist.clear();
-                ListTag oAllow = tag.getList("odetteAllowlist").orElse(new ListTag());
-                for (int ai = 0; ai < oAllow.size(); ai++) {
-                    CompoundTag at = oAllow.getCompound(ai).orElse(null);
-                    if (at == null) continue;
-                    String it = at.getString("item").orElse("");
-                    if (!it.isEmpty()) c.odetteAllowlist.put(it, Math.max(0, at.getInt("reserve").orElse(0)));
-                }
-                c.escrow.load(tag.getList("escrow").orElse(new ListTag()), server.registryAccess());
-                int[] dsp = tag.getIntArray("dorinStartPos").orElse(new int[0]);
-                if (dsp.length == 3) c.dorinStartPos = new BlockPos(dsp[0], dsp[1], dsp[2]);
-                int[] dop = tag.getIntArray("dorinOutputChest").orElse(new int[0]);
-                if (dop.length == 3) c.dorinOutputChest = new BlockPos(dop[0], dop[1], dop[2]);
-                c.dorinSegments.clear();
-                ListTag dSegs = tag.getList("dorinSegments").orElse(new ListTag());
-                for (int si = 0; si < dSegs.size(); si++) {
-                    CompoundTag st = dSegs.getCompound(si).orElse(null);
-                    if (st == null) continue;
-                    try {
-                        c.dorinSegments.add(new H3DorinPolicy.TunnelSegment(
-                                H3DorinPolicy.SegmentType.valueOf(st.getString("type").orElse("HORIZONTAL")),
-                                H3DorinPolicy.Direction2D.valueOf(st.getString("dir").orElse("NORTH")),
-                                st.getInt("len").orElse(1),
-                                H3DorinPolicy.Profile.valueOf(st.getString("prof").orElse("P2X3"))
-                        ));
-                    } catch (IllegalArgumentException ignored) { }
-                }
-                c.dorinStepIdx = Math.max(0, tag.getInt("dorinStepIdx").orElse(0));
-                c.dorinMineOres = tag.getBoolean("dorinMineOres").orElse(false);
-                c.dorinDiscardCobble = tag.getBoolean("dorinDiscardCobble").orElse(false);
-                c.dorinBellApproved = tag.getBoolean("dorinBellApproved").orElse(false);
-                c.dorinBlocksMinedTotal = tag.getInt("dorinBlocksMinedTotal").orElse(0);
-                c.dorinBlocksBuiltTotal = tag.getInt("dorinBlocksBuiltTotal").orElse(0);
-                c.dorinOresCommonTotal = tag.getInt("dorinOresCommonTotal").orElse(0);
-                c.dorinOresMidTotal = tag.getInt("dorinOresMidTotal").orElse(0);
-                c.dorinOresRareTotal = tag.getInt("dorinOresRareTotal").orElse(0);
-                c.dorinCommonCredits = tag.getInt("dorinCommonCredits").orElse(0);
-                c.dorinMidCredits = tag.getInt("dorinMidCredits").orElse(0);
-                c.dorinRareCredits = tag.getInt("dorinRareCredits").orElse(0);
-                c.dorinOreWagesPaid = tag.getInt("dorinOreWagesPaid").orElse(0);
-                c.dorinPickaxeReturns = tag.getInt("dorinPickaxeReturns").orElse(0);
-                c.dorinTorchWarned = tag.getBoolean("dorinTorchWarned").orElse(false);
-                c.dorinSealsPlaced = tag.getInt("dorinSealsPlaced").orElse(0);
-                c.dorinSelfPlaced.clear();
-                ListTag dSelf = tag.getList("dorinSelfPlaced").orElse(new ListTag());
-                for (int si = 0; si < dSelf.size(); si++) {
-                    CompoundTag spt = dSelf.getCompound(si).orElse(null);
-                    if (spt == null) continue;
-                    c.dorinSelfPlaced.add(new BlockPos(
-                            spt.getInt("x").orElse(0), spt.getInt("y").orElse(0), spt.getInt("z").orElse(0)
-                    ));
-                }
-                ItemEscrow pickWrap = new ItemEscrow();
-                pickWrap.load(tag.getList("dorinActivePick").orElse(new ListTag()), server.registryAccess());
-                List<ItemStack> loadedPicks = pickWrap.drainAll();
-                c.dorinActivePick = loadedPicks.isEmpty() ? ItemStack.EMPTY : loadedPicks.get(0);
-                contracts.put(id, c);
             }
-            HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] Loaded {} persisted worker contracts.", contracts.size());
+            if (bad > 0) keepBadLedger(target, false);
+            HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] Loaded {} persisted worker contracts ({} closing, {} unreadable).",
+                    contracts.size(), closingContracts.size(), bad);
         } catch (Exception ex) {
             HumanAiManager.LOGGER.warn("[MC1-HUMAN-AI] Failed loading worker contracts: {}", ex.toString());
+            keepBadLedger(target, true);
         }
+    }
+
+    /** Puts a damaged ledger aside so the next save cannot destroy it. Without that copy nothing is saved at all. */
+    private void keepBadLedger(Path target, boolean move) {
+        Path aside = target.resolveSibling(LEDGER_FILENAME + ".corrupt-" + System.currentTimeMillis());
+        try {
+            if (move) Files.move(target, aside);
+            else Files.copy(target, aside);
+            HumanAiManager.LOGGER.error("[MC1-HUMAN-AI] Damaged worker ledger kept as {}", aside.getFileName());
+        } catch (Exception ex) {
+            ledgerLocked = true;
+            HumanAiManager.LOGGER.error("[MC1-HUMAN-AI] Worker ledger is damaged and could not be set aside; contracts are NOT saved: {}", ex.toString());
+        }
+    }
+
+    private static WorkerContract readContract(MinecraftServer server, CompoundTag tag) {
+        String id = tag.getString("id").orElse("");
+        String wType = tag.getString("workerType").orElse("");
+        String wId = tag.getString("workerId").orElse("");
+        String owner = tag.getString("ownerName").orElse("");
+        if (id.isEmpty() || wType.isEmpty() || owner.isEmpty()) {
+            throw new IllegalArgumentException("contract without id, type or owner");
+        }
+        WorkerContract c = new WorkerContract(id, wType, wId, owner);
+        c.isExtra = tag.getBoolean("isExtra").orElse(false);
+        c.dimId = tag.getString("dimId").orElse("minecraft:overworld");
+        int[] zmin = tag.getIntArray("zoneMin").orElse(new int[0]);
+        int[] zmax = tag.getIntArray("zoneMax").orElse(new int[0]);
+        if (zmin.length == 3 && zmax.length == 3) {
+            c.zoneMin = new BlockPos(zmin[0], zmin[1], zmin[2]);
+            c.zoneMax = new BlockPos(zmax[0], zmax[1], zmax[2]);
+        }
+        int[] cp = tag.getIntArray("payChestPos").orElse(new int[0]);
+        if (cp.length == 3) {
+            c.payChestPos = new BlockPos(cp[0], cp[1], cp[2]);
+        }
+        c.kitChestPlaced = tag.getBoolean("kitChestPlaced").orElse(false);
+        c.creditBalance = tag.getInt("creditBalance").orElse(0);
+        c.wagesPaid = tag.getInt("wagesPaid").orElse(0);
+        c.lowBalanceWarned = tag.getBoolean("lowBalanceWarned").orElse(false);
+        c.unpaidSinceMs = tag.getLong("unpaidSinceMs").orElse(0L);
+        c.paused = tag.getBoolean("paused").orElse(false);
+        c.pauseReason = tag.getString("pauseReason").orElse("");
+        c.closing = tag.getBoolean("closing").orElse(false);
+        c.heldPrices = tag.getString("heldPrices").orElse("");
+        c.outputKitPlaced = tag.getBoolean("outputKitPlaced").orElse(false);
+        c.priceMultiplier = Math.max(1.0, tag.getDouble("priceMultiplier").orElse(1.0));
+        c.hasWork = tag.getBoolean("hasWork").orElse(true);
+        c.lastWakeMs = tag.getLong("lastWakeMs").orElse(0L);
+        c.paidUnitsRemaining = tag.getInt("paidUnitsRemaining").orElse(0);
+        c.totalUnitsDone = tag.getInt("totalUnitsDone").orElse(0);
+        c.dropChestKitPlaced = tag.getBoolean("dropChestKitPlaced").orElse(false);
+        c.farmFields.clear();
+        ListTag fieldsTag = tag.getList("farmFields").orElse(new ListTag());
+        for (int fi = 0; fi < fieldsTag.size(); fi++) {
+            CompoundTag ft = fieldsTag.getCompound(fi).orElse(null);
+            if (ft == null) continue;
+            int[] fmin = ft.getIntArray("min").orElse(new int[0]);
+            int[] fmax = ft.getIntArray("max").orElse(new int[0]);
+            if (fmin.length == 3 && fmax.length == 3) {
+                c.farmFields.add(new H2TomasPolicy.FieldBox(fmin[0], fmin[1], fmin[2], fmax[0], fmax[1], fmax[2]));
+            }
+        }
+        int[] pnMin = tag.getIntArray("penMin").orElse(new int[0]);
+        int[] pnMax = tag.getIntArray("penMax").orElse(new int[0]);
+        if (pnMin.length == 3 && pnMax.length == 3) {
+            c.penMin = new BlockPos(pnMin[0], pnMin[1], pnMin[2]);
+            c.penMax = new BlockPos(pnMax[0], pnMax[1], pnMax[2]);
+        }
+        int[] prp = tag.getIntArray("produceChestPos").orElse(new int[0]);
+        if (prp.length == 3) c.produceChestPos = new BlockPos(prp[0], prp[1], prp[2]);
+        int[] spp = tag.getIntArray("supplyChestPos").orElse(new int[0]);
+        if (spp.length == 3) c.supplyChestPos = new BlockPos(spp[0], spp[1], spp[2]);
+        c.produceKitPlaced = tag.getBoolean("produceKitPlaced").orElse(false);
+        c.supplyKitPlaced = tag.getBoolean("supplyKitPlaced").orElse(false);
+        c.useBoneMeal = tag.getBoolean("useBoneMeal").orElse(true);
+        c.feedingAllowed = tag.getBoolean("feedingAllowed").orElse(false);
+        c.penSpeciesCap = H2TomasPolicy.clampPenCap(tag.getInt("penSpeciesCap").orElse(H2TomasPolicy.MAX_PEN_SPECIES_CAP));
+        c.feedUnitsRemaining = tag.getInt("feedUnitsRemaining").orElse(0);
+        c.cropsHarvestedTotal = tag.getInt("cropsHarvestedTotal").orElse(0);
+        c.animalsFedTotal = tag.getInt("animalsFedTotal").orElse(0);
+        c.forcedChunkKeys.clear();
+        for (long fk : tag.getLongArray("forcedChunkKeys").orElse(new long[0])) {
+            c.forcedChunkKeys.add(fk);
+        }
+        ListTag dropsTag = tag.getList("dropChests").orElse(new ListTag());
+        c.dropChests.clear();
+        for (int d = 0; d < dropsTag.size(); d++) {
+            CompoundTag dt = dropsTag.getCompound(d).orElse(null);
+            if (dt == null) continue;
+            c.dropChests.add(new BlockPos(
+                    dt.getInt("x").orElse(0),
+                    dt.getInt("y").orElse(0),
+                    dt.getInt("z").orElse(0)
+            ));
+        }
+        c.ownerUuid = tag.getString("ownerUuid").orElse("");
+        c.odetteMaxPricePct = Math.max(100, Math.min(500, tag.getInt("odetteMaxPricePct").orElse(HoOdettePolicy.DEFAULT_MAX_PRICE_PCT)));
+        c.odetteLastSaleMs = tag.getLong("odetteLastSaleMs").orElse(0L);
+        c.odetteStockChests.clear();
+        ListTag oStocks = tag.getList("odetteStockChests").orElse(new ListTag());
+        for (int si = 0; si < oStocks.size(); si++) {
+            CompoundTag st = oStocks.getCompound(si).orElse(null);
+            if (st == null) continue;
+            c.odetteStockChests.add(new BlockPos(
+                    st.getInt("x").orElse(0), st.getInt("y").orElse(0), st.getInt("z").orElse(0)
+            ));
+        }
+        c.odetteAllowlist.clear();
+        ListTag oAllow = tag.getList("odetteAllowlist").orElse(new ListTag());
+        for (int ai = 0; ai < oAllow.size(); ai++) {
+            CompoundTag at = oAllow.getCompound(ai).orElse(null);
+            if (at == null) continue;
+            String it = at.getString("item").orElse("");
+            if (!it.isEmpty()) c.odetteAllowlist.put(it, Math.max(0, at.getInt("reserve").orElse(0)));
+        }
+        c.escrow.load(tag.getList("escrow").orElse(new ListTag()), server.registryAccess());
+        int[] dsp = tag.getIntArray("dorinStartPos").orElse(new int[0]);
+        if (dsp.length == 3) c.dorinStartPos = new BlockPos(dsp[0], dsp[1], dsp[2]);
+        int[] dop = tag.getIntArray("dorinOutputChest").orElse(new int[0]);
+        if (dop.length == 3) c.dorinOutputChest = new BlockPos(dop[0], dop[1], dop[2]);
+        c.dorinSegments.clear();
+        ListTag dSegs = tag.getList("dorinSegments").orElse(new ListTag());
+        for (int si = 0; si < dSegs.size(); si++) {
+            CompoundTag st = dSegs.getCompound(si).orElse(null);
+            if (st == null) continue;
+            try {
+                c.dorinSegments.add(new H3DorinPolicy.TunnelSegment(
+                        H3DorinPolicy.SegmentType.valueOf(st.getString("type").orElse("HORIZONTAL")),
+                        H3DorinPolicy.Direction2D.valueOf(st.getString("dir").orElse("NORTH")),
+                        st.getInt("len").orElse(1),
+                        H3DorinPolicy.Profile.valueOf(st.getString("prof").orElse("P2X3"))
+                ));
+            } catch (IllegalArgumentException ignored) { }
+        }
+        c.dorinStepIdx = Math.max(0, tag.getInt("dorinStepIdx").orElse(0));
+        c.dorinMineOres = tag.getBoolean("dorinMineOres").orElse(false);
+        c.dorinDiscardCobble = tag.getBoolean("dorinDiscardCobble").orElse(false);
+        c.dorinBellApproved = tag.getBoolean("dorinBellApproved").orElse(false);
+        c.dorinBlocksMinedTotal = tag.getInt("dorinBlocksMinedTotal").orElse(0);
+        c.dorinBlocksBuiltTotal = tag.getInt("dorinBlocksBuiltTotal").orElse(0);
+        c.dorinOresCommonTotal = tag.getInt("dorinOresCommonTotal").orElse(0);
+        c.dorinOresMidTotal = tag.getInt("dorinOresMidTotal").orElse(0);
+        c.dorinOresRareTotal = tag.getInt("dorinOresRareTotal").orElse(0);
+        c.dorinCommonCredits = tag.getInt("dorinCommonCredits").orElse(0);
+        c.dorinMidCredits = tag.getInt("dorinMidCredits").orElse(0);
+        c.dorinRareCredits = tag.getInt("dorinRareCredits").orElse(0);
+        c.dorinOreWagesPaid = tag.getInt("dorinOreWagesPaid").orElse(0);
+        c.dorinPickaxeReturns = tag.getInt("dorinPickaxeReturns").orElse(0);
+        c.dorinTorchWarned = tag.getBoolean("dorinTorchWarned").orElse(false);
+        c.dorinSealsPlaced = tag.getInt("dorinSealsPlaced").orElse(0);
+        c.dorinSelfPlaced.clear();
+        ListTag dSelf = tag.getList("dorinSelfPlaced").orElse(new ListTag());
+        for (int si = 0; si < dSelf.size(); si++) {
+            CompoundTag spt = dSelf.getCompound(si).orElse(null);
+            if (spt == null) continue;
+            c.dorinSelfPlaced.add(new BlockPos(
+                    spt.getInt("x").orElse(0), spt.getInt("y").orElse(0), spt.getInt("z").orElse(0)
+            ));
+        }
+        ItemEscrow pickWrap = new ItemEscrow();
+        pickWrap.load(tag.getList("dorinActivePick").orElse(new ListTag()), server.registryAccess());
+        List<ItemStack> loadedPicks = pickWrap.drainAll();
+        c.dorinActivePick = loadedPicks.isEmpty() ? ItemStack.EMPTY : loadedPicks.get(0);
+        return c;
     }
 
     private static List<ItemStack> depositIntoContainer(Container cont, Collection<ItemStack> items) {

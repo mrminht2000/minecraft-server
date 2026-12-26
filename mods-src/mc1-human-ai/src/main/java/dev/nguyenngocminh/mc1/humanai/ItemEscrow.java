@@ -18,6 +18,8 @@ import java.util.List;
 public final class ItemEscrow {
 
     private final List<ItemStack> stacks = new ArrayList<>();
+    /** Saved items this server cannot read right now; written back unchanged instead of being dropped. */
+    private final List<Tag> unreadable = new ArrayList<>();
 
     public synchronized void add(ItemStack stack) {
         if (stack == null || stack.isEmpty()) {
@@ -67,6 +69,10 @@ public final class ItemEscrow {
         return stacks.isEmpty();
     }
 
+    public synchronized boolean hasUnreadable() {
+        return !unreadable.isEmpty();
+    }
+
     public synchronized int auditTotalCount() {
         int total = 0;
         for (ItemStack st : stacks) {
@@ -109,11 +115,13 @@ public final class ItemEscrow {
                     .resultOrPartial(err -> HumanAiManager.LOGGER.warn("[MC1-HUMAN-AI] ItemEscrow encode skip: {}", err))
                     .ifPresent(list::add);
         }
+        list.addAll(unreadable);
         return list;
     }
 
     public synchronized void load(ListTag list, HolderLookup.Provider registries) {
         stacks.clear();
+        unreadable.clear();
         if (list == null || list.isEmpty()) {
             return;
         }
@@ -122,8 +130,8 @@ public final class ItemEscrow {
             Tag tag = list.get(i);
             if (!(tag instanceof CompoundTag)) continue;
             ItemStack.CODEC.parse(ops, tag)
-                    .resultOrPartial(err -> HumanAiManager.LOGGER.warn("[MC1-HUMAN-AI] ItemEscrow decode skip: {}", err))
-                    .ifPresent(this::add);
+                    .resultOrPartial(err -> HumanAiManager.LOGGER.warn("[MC1-HUMAN-AI] ItemEscrow cannot read an item, kept as is: {}", err))
+                    .ifPresentOrElse(this::add, () -> unreadable.add(tag));
         }
     }
 }

@@ -2024,6 +2024,7 @@ public final class HumanAiManager {
         if (server == null || name == null || name.isBlank()) {
             return null;
         }
+        name = WorkerContractManager.botName(name);
         ServerPlayer exact = server.getPlayerList().getPlayerByName(name);
         if (exact != null) {
             return exact;
@@ -2298,6 +2299,9 @@ public final class HumanAiManager {
         navigator.tickDoorClosures(server, serverTick);
         tickMerchantWalk(server);
         tickMerchants(server);
+        if (serverTick % 200L == 0L) {
+            NpcSpawnNeutrality.keepRested(server.getPlayerList().getPlayers());
+        }
         idleLife.tick(server, merchantBindings.keySet(), merchantWalks.keySet(), this, serverTick);
         if (active.isEmpty()) {
             return;
@@ -2471,7 +2475,7 @@ public final class HumanAiManager {
     private boolean isWorkerBusy(String key, NpcNavState ns) {
         int units = 0;
         for (WorkerContractManager.WorkerContract c : workerManager.allContracts()) {
-            if (key.equalsIgnoreCase(c.workerId)) {
+            if (WorkerContractManager.workerIdOf(key).equals(c.workerId)) {
                 units += c.totalUnitsDone;
             }
         }

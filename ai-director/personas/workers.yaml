@@ -4,33 +4,23 @@
 
 worker_types:
   mira:
-    role: "Quartermaster & Storage Clerk"
     hired_from: "barnaby"
-    feature_flag: "AI_WORKER_MIRA"
     prices:
       stacks_per_emerald: 54
     defaults:
       stacks_per_emerald: 54
-    quote_en: "Mira sorts 54 stacks per Emerald from your drop chest."
-    quote_vi: "Mira phân loại 54 chồng đồ mỗi Emerald từ rương đồ chung."
 
   tomas:
-    role: "Farmhand & Herd Tender"
     hired_from: "freya"
-    feature_flag: "AI_WORKER_TOMAS"
     prices:
       crops_per_emerald: 128
       animals_per_emerald: 16
     defaults:
       crops_per_emerald: 128
       animals_per_emerald: 16
-    quote_en: "Tomas harvests 128 crops per Emerald (or feeds 16 animals per Emerald)."
-    quote_vi: "Tomas gặt 128 cây mỗi Emerald (hoặc cho 16 thú ăn mỗi Emerald)."
 
   odette:
-    role: "Merchant Broker"
     hired_from: "self_encounter"
-    feature_flag: "AI_WORKER_ODETTE"
     prices:
       fee_pct_default: 30
       fee_pct_trusted: 20
@@ -52,42 +42,34 @@ worker_types:
       - {min_points: 25000, fee_pct: 15, daily_cap: 0}
     daily_quests:
       enabled: true
-      deliver_bread_count: 32
+      deliver_count: 32
       villager_trades_count: 5
       market_guard_kills: 8
-    quote_en: "Odette takes 30% of Emeralds earned from Villagers (20% trusted, 15% sworn)."
-    quote_vi: "Odette nhận 30% số Emerald bán cho dân làng (20% thân thiết, 15% gắn bó)."
 
   dorin:
-    role: "Deep Tunnel Miner"
     hired_from: "orin"
-    feature_flag: "AI_WORKER_DORIN"
     prices:
       blocks_per_emerald: 128
     defaults:
       blocks_per_emerald: 128
-    ore_fees:
-      common_per_emerald: 16 # coal, copper, redstone, lapis
-      mid_per_emerald: 8     # iron, gold
-      rare_per_emerald: 1    # diamond, emerald
-    quote_en: "Dorin excavates 128 blocks per Emerald along safe shored tunnels (optional ore fees: 16/8/1 per Emerald)."
-    quote_vi: "Dorin đào 128 khối mỗi Emerald theo hầm an toàn có chống sập (phí quặng tùy chọn: 16/8/1 mỗi Emerald)."
 
   kestrel:
-    role: "Cartographer & Scout"
     hired_from: "aldric"
-    feature_flag: "AI_WORKER_KESTREL"
     prices:
-      trip_emeralds: 4
+      scout_hint_emeralds: 4
+      explorer_map_emeralds: 10
+      treasure_map_emeralds: 12
+      map_fill_emeralds: 8
+      guide_blocks_per_emerald: 500
     defaults:
-      trip_emeralds: 4
-    quote_en: "Kestrel scouts a destination for 4 Emeralds per trip."
-    quote_vi: "Kestrel trinh sát một điểm đến với giá 4 Emerald mỗi chuyến."
+      scout_hint_emeralds: 4
+      explorer_map_emeralds: 10
+      treasure_map_emeralds: 12
+      map_fill_emeralds: 8
+      guide_blocks_per_emerald: 500
 
   bram:
-    role: "Guild Master Builder"
     hired_from: "cedric"
-    feature_flag: "BRAM_CONTRACT_V2"
     prices:
       apprentice_blocks_per_emerald: 40
       journeyman_blocks_per_emerald: 25
@@ -96,8 +78,6 @@ worker_types:
       apprentice_blocks_per_emerald: 40
       journeyman_blocks_per_emerald: 25
       grandmaster_blocks_per_emerald: 14
-    quote_en: "Bram builds at 40/25/14 blocks per Emerald (Apprentice/Journeyman/Grandmaster)."
-    quote_vi: "Bram xây với giá 40/25/14 khối mỗi Emerald (Học việc/Thợ lành/Bậc thầy)."
 
 characters:
   - id: mira
@@ -179,7 +159,7 @@ characters:
   - id: odette
     worker_type: odette
     is_extra: false
-    mc_name: "Odette"
+    mc_name: "Odette_Broker"  # same for "odette"
     display_name: "Odette the Broker"
     title: "Noble Factor"
     skin_source: "Countess"
@@ -217,7 +197,7 @@ characters:
   - id: dorin
     worker_type: dorin
     is_extra: false
-    mc_name: "Dorin"
+    mc_name: "Dorin_Deepdelve"  # Mojang owns a lower-case "dorin", which the server would show instead
     display_name: "Dorin Deepdelve"
     title: "Dwarven Miner"
     skin_source: "DwarvenSmith"

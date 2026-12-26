@@ -14,9 +14,7 @@ import yaml
 from src.config import load_settings
 from src.log_watcher import parse_line_event
 from src.worker_chat import (
-    WorkerChatContext,
     WorkerProactiveLimiter,
-    build_worker_return_summary,
     detect_worker_chat_intent,
     needs_worker_confirmation,
 )
@@ -72,6 +70,7 @@ class TestH0WorkerEnvConfig(unittest.TestCase):
             s = load_settings()
             self.assertEqual(s.worker_mode, "multiple")
             self.assertEqual(s.worker_rotate_minutes, 240)
+            self.assertEqual((s.worker_max_per_type, s.worker_max_online), (16, 32))  # limits of the mod's command
             self.assertEqual(s.worker_extra_price_percent, 500)
             self.assertEqual(s.worker_extra_max_mspt, 50.0)
 
@@ -106,9 +105,6 @@ class TestH0WorkersYamlCatalog(unittest.TestCase):
         self.assertEqual(cat.get_price("tomas", "crops_per_emerald"), 128)
         self.assertEqual(cat.get_price("tomas", "animals_per_emerald"), 16)
         self.assertEqual(cat.get_price("odette", "fee_pct_default"), 30)
-        # Quote text & sync JSON reflect values
-        self.assertIn("54", cat.format_quote("mira", "en"))
-        self.assertIn("128", cat.format_quote("tomas", "vi"))
         synced = cat.to_java_sync_json()
         self.assertIn('"mira"', synced)
         self.assertIn('"crops_per_emerald":128', synced.replace(" ", ""))
@@ -132,28 +128,15 @@ class TestH0WorkersYamlCatalog(unittest.TestCase):
             self.assertEqual(cat.get_price("mira", "stacks_per_emerald"), 54)
             self.assertEqual(cat.get_price("tomas", "crops_per_emerald"), 128)
 
-    def test_price_change_updates_quote_sync_and_notifies_online_vs_offline(self) -> None:
+    def test_price_change_reaches_the_sync(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             p = Path(td) / "workers.yaml"
             real_path = Path(__file__).resolve().parents[1] / "personas" / "workers.yaml"
             data = yaml.safe_load(real_path.read_text(encoding="utf-8"))
-            p.write_text(yaml.safe_dump(data), encoding="utf-8")
-            cat = WorkerConfigCatalog(p)
-            self.assertIn("54", cat.format_quote("mira", "en"))
-            # Modify price on disk & reload
             data["worker_types"]["mira"]["prices"]["stacks_per_emerald"] = 40
             p.write_text(yaml.safe_dump(data), encoding="utf-8")
-            changed = cat.reload()
-            self.assertIn("mira", changed)
-            self.assertIn("40", cat.format_quote("mira", "en"))
-            self.assertIn('"stacks_per_emerald":40', cat.to_java_sync_json().replace(" ", ""))
-            # Pending notice only marks online owners as notified; offline waits for rejoin
-            cat.record_price_update_for_contract("mira-alice", "mira", 40)
-            self.assertEqual(cat.pop_price_notice_if_ready("mira-alice", is_online=False, lang="en"), None)
-            notice = cat.pop_price_notice_if_ready("mira-alice", is_online=True, lang="en")
-            self.assertIsNotNone(notice)
-            self.assertIn("40", notice or "")
-            self.assertIsNone(cat.pop_price_notice_if_ready("mira-alice", is_online=True, lang="en"))
+            cat = WorkerConfigCatalog(p)
+            self.assertIn('"stacks_per_emerald":40', cat.to_java_sync_json())
 
 
 class TestH0WorkerChatAndLogEvents(unittest.TestCase):
@@ -171,18 +154,13 @@ class TestH0WorkerChatAndLogEvents(unittest.TestCase):
         self.assertFalse(needs_worker_confirmation("ask_price"))
         self.assertFalse(needs_worker_confirmation("status"))
 
-    def test_proactive_banter_limiter_and_return_summary_once(self) -> None:
+    def test_proactive_banter_limiter(self) -> None:
         lim = WorkerProactiveLimiter(cooldown_sec=300.0, max_dist=16.0)
         self.assertTrue(lim.can_speak("tomas", "P01", dist=10.0, in_combat=False, now=1000.0))
         self.assertFalse(lim.can_speak("tomas", "P01", dist=10.0, in_combat=False, now=1100.0))
         self.assertFalse(lim.can_speak("tomas", "P01", dist=20.0, in_combat=False, now=1400.0))
         self.assertFalse(lim.can_speak("tomas", "P01", dist=8.0, in_combat=True, now=1400.0))
         self.assertTrue(lim.can_speak("tomas", "P01", dist=8.0, in_combat=False, now=1400.0))
-        msg_en = build_worker_return_summary(WorkerChatContext("Tomas", "tomas", 256, 2, 12, "idle"), "en")
-        msg_vi = build_worker_return_summary(WorkerChatContext("Tomas", "tomas", 256, 2, 12, "idle"), "vi")
-        self.assertIn("256", msg_en)
-        self.assertIn("12", msg_en)
-        self.assertIn("256", msg_vi)
 
     def test_log_watcher_parses_worker_and_nav_rescue_events(self) -> None:
         e1 = parse_line_event("[12:00:00] [Server thread/INFO]: [MC1-HUMAN-AI] WORKER_WAKE mira Alice mira")
@@ -204,7 +182,7 @@ class TestH0DirectorWorkerUpkeep(unittest.IsolatedAsyncioTestCase):
     async def asyncTearDown(self) -> None:
         self._tmp.cleanup()
 
-    async def test_workers_excluded_from_managed_players_and_upkeep_runs_with_zero_online(self) -> None:
+    async def test_workers_excluded_from_managed_players_and_settings_are_pushed(self) -> None:
         rcon = FakeRcon(replies=default_rcon_replies(players=[]))
         director, mem, _, _ = await make_director(self.tmp_dir, rcon=rcon)
         try:
@@ -216,20 +194,6 @@ class TestH0DirectorWorkerUpkeep(unittest.IsolatedAsyncioTestCase):
             await director._sync_worker_config_to_java()
             self.assertTrue(any("humanai worker config " in c for c in rcon.log))
             self.assertTrue(any("humanai worker syncprices " in c for c in rcon.log))
-
-            # Queue wake when 0 real players online -> worker spawns with skin pre-seeded, >= 10s spacing!
-            director.online_players = set()
-            rcon.log.clear()
-            director._queue_worker_wake("mira", "Alice", "mira")
-            director._queue_worker_wake("tomas", "Bob", "tomas")
-            await director._tick_workers(1000.0)
-            spawn_mira = [c for c in rcon.log if "player Mira spawn " in c]
-            spawn_tomas = [c for c in rcon.log if "player Tomas spawn " in c]
-            self.assertEqual(len(spawn_mira), 1, f"Expected Mira to wake with 0 players online: {rcon.log}")
-            self.assertEqual(len(spawn_tomas), 0, "10s spacing must defer second worker spawn")
-            await director._tick_workers(1011.0)
-            spawn_tomas2 = [c for c in rcon.log if "player Tomas spawn " in c]
-            self.assertEqual(len(spawn_tomas2), 1, "Second worker spawns after 10s gap")
         finally:
             await mem.close()
 

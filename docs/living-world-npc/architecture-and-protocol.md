@@ -193,14 +193,14 @@ sequenceDiagram
   - Reset `Stats.TIME_SINCE_REST` mỗi `200` tick (`T3`) và hạ `requestedViewDistance = 2` qua `updateOptions(ClientInformation)` (`T4`, tự xóa cờ khi offline/unregister để áp lại lúc respawn).
   - Chặn rương loot table (`RandomizableContainerBlockEntity`), khối `isProtectedBlock`, vùng ngoài Overworld (trừ `kestrel`), vùng Bell người khác khi `MC1_BUILD_OWNERSHIP=true`, và tạm dừng hợp đồng (giữ nguyên số dư) khi chủ mang tag `mc1_traitor`.
   - Định dạng ID hợp đồng dùng dấu gạch ngang (`H0WorkerPolicy.contractId`, ví dụ `mira-alice`) để gõ không cần ngoặc kép qua Brigadier `StringArgumentType.word()`; tham số `<dim>` của `setzone`/`setpaychest` cần đặt trong ngoặc kép (ví dụ `"minecraft:overworld"`).
-  - Lệnh RCON quản trị: `/humanai worker config|syncprices|register|unregister|create|stop|pause|resume|setzone|setpaychest|placekit|paytick|status|queue|escrow`.
+  - Lệnh RCON quản trị: `/humanai worker config|syncprices|acceptprices|register|unregister|create|list|sel|usechest|setchest|stop|pause|resume|setzone|setpaychest|placekit|paytick|status|queue|escrow`.
 
 ---
 
 ## 9. Thợ Thủ Kho `Mira` / `Isolde` (Phase H1)
 - **`H1MiraPlanner.java` (pure Java)**: vùng `<= 128×64×128`, phân tích biển EN/VI (`đồ chung`/`drop`, `linh tinh`/`misc`, danh mục đa ngôn ngữ), ưu tiên đích `ItemFrame/Bundle chính xác → biển danh mục → linh tinh`, không bao giờ rút từ rương chưa đánh dấu. Biển chỉ là nhãn khi cả dòng, hoặc cả mục trong danh sách `gỗ, đá`, đúng là một nhãn (giữ dấu tiếng Việt), nên biển thường như `Phòng chung` không bị hiểu thành phân loại. Chỗ trống tính theo số lượng món; đồ chỉ được cất vào rương đã lập kế hoạch (`TripLedger`), stack phải trả về thì không tính phí. `TripPlanner` chia việc lập kế hoạch qua nhiều tick (`2,5 ms`/tick). Gom cụm điểm đứng `4.5` block, xếp tối đa `36` stack ít điểm đứng nhất mỗi chuyến + Nearest-Neighbor + 2-Opt (`54.6%` giảm quãng đường trung bình trên 50 kho ngẫu nhiên).
 - **`MiraStorageManager.java`**: chỉ thao tác `Chest`, `Trapped Chest`, `Barrel` (bỏ qua Ender Chest, Shulker đã đặt, Hopper, lò và rương loot table). Quét chia lát `<= 24` rương/tick qua `LevelChunk.getBlockEntities()`. Đánh dấu `SaveGuard.markBlock` cho **cả hai nửa** rương đôi, chỉ gộp/xếp khi `getEntitiesWithContainerOpen().isEmpty()`. Trừ lương `1` Emerald mỗi `scaledUnitsPerEmerald(54, mult)` stack **thật sự di chuyển** (kho sạch không trừ tiền).
-- Lệnh RCON: `/humanai mira synccats|start|rescan|status|adddrop|placedrop|label|labelpos|propose|audit`.
+- Lệnh RCON: `/humanai mira flag|synccats|start|rescan|status|adddrop|placedrop|label|labelpos|propose|audit`.
 
 ---
 
@@ -254,3 +254,11 @@ sequenceDiagram
 
 ## 16. Sổ nợ vật phẩm (`owed_items`)
 - Nộp nhiệm vụ, hoàn số dư đồng đội và phí của Bram v2 đều ghi vào SQLite **trước** khi đụng tới đồ. Mỗi lệnh chạy qua `execute unless data storage mc1:ledger <mã> store result storage mc1:ledger <mã> int 1 run <lệnh>`, nên mất phản hồi vẫn hỏi lại được kết quả và gửi lại không bao giờ trả hai lần. Khoản chưa xong được thử lại mỗi vòng lặp, kể cả sau khi director khởi động lại; người chơi offline nhận khi vào lại.
+
+## 17. NPC không ảnh hưởng việc sinh quái (`NpcSpawnNeutrality`)
+- Bot Carpet là người chơi với game, nên vanilla sinh quái quanh NPC, cấm quái sinh trong 24 block quanh NPC và giữ quái gần NPC không biến mất. Cả ba đều làm sai mob farm.
+- `ChunkMapNpcSpawnMixin`: chunk chỉ có NPC ở gần không phải chunk sinh quái, và NPC không có phần giới hạn quái riêng (giống khán giả).
+- `NaturalSpawnerNpcMixin`: khoảng cách 24 và 128 block đo tới người chơi thật gần nhất. Sửa ở tham số của hai hàm kiểm tra vì Carpet đã `@Redirect` lệnh tính khoảng cách.
+- `MobDespawnNpcMixin`: quái biến mất theo khoảng cách tới người chơi thật.
+- Mỗi 200 tick đặt lại `TIME_SINCE_REST` cho mọi bot, nên Phantom không sinh vì NPC.
+- Lồng sinh quái (spawner block) vẫn hoạt động khi có NPC trong 16 block, như vanilla.

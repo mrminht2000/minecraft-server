@@ -795,7 +795,7 @@ public final class MiraStorageManager {
                 if (slot < 0) continue; // a player took it meanwhile
                 // Pay-per-unit strictly BEFORE taking item! Never charges when nothing moves.
                 if (c.paidUnitsRemaining <= 0) {
-                    int baseRate = wm.getSyncedPrice("mira", "stacks_per_emerald", 54);
+                    int baseRate = wm.getSyncedPrice(c, "stacks_per_emerald", 54);
                     int unitsPerEm = H0WorkerPolicy.effectiveUnitsPerEmerald(baseRate, c.priceMultiplier);
                     if (!wm.deductOneEmeraldUnit(server, c.id, Math.max(1.0, unitsPerEm))) {
                         st.pendingSources.clear();

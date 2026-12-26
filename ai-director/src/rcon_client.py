@@ -46,6 +46,11 @@ _READONLY_PREFIXES = (
     "humanai builder status ",
     "humanai builder audit ",
     "humanai builder estimate ",
+    "humanai worker status",
+    "humanai worker list",
+    "humanai worker sel ",
+    "humanai kestrel list",
+    "humanai kestrel status ",
 )
 
 
@@ -77,6 +82,7 @@ class AsyncRconClient:
         self._writer: asyncio.StreamWriter | None = None
         self._lock = asyncio.Lock()
         self._req_id = 10
+        self.connect_epoch = 0  # grows with every new connection; the server may have restarted in between
         self.metrics_latencies_ms: deque[float] = deque(maxlen=500)
         self.metrics_cmd_count: int = 0
 
@@ -96,6 +102,7 @@ class AsyncRconClient:
         if resp_id == -1 or resp_id != req_id:
             await self.close()
             raise RconError("RCON authentication failed (check RCON_PASSWORD)")
+        self.connect_epoch += 1
         log.info("Connected & authenticated to RCON %s:%d", self.host, self.port)
 
     def _next_id(self) -> int:

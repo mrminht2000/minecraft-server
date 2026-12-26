@@ -864,7 +864,7 @@ public final class TomasFarmManager {
 
         // Charge 1 Emerald per effectiveUnitsPerEmerald(128, mult) crops strictly BEFORE mutating!
         if (c.paidUnitsRemaining <= 0) {
-            int base = wm.getSyncedPrice("tomas", "crops_per_emerald", 128);
+            int base = wm.getSyncedPrice(c, "crops_per_emerald", 128);
             int perEm = H0WorkerPolicy.effectiveUnitsPerEmerald(base, c.priceMultiplier);
             if (!wm.deductOneEmeraldUnit(server, c.id, 1.0)) {
                 pauseUnpaid(server, wm, c);
@@ -1057,7 +1057,7 @@ public final class TomasFarmManager {
             // Feed 1 pair at a time, charging 1 Emerald per effectiveUnitsPerEmerald(16, mult) animals fed
             for (int i = 0; i < 2; i++) {
                 if (c.feedUnitsRemaining <= 0) {
-                    int base = wm.getSyncedPrice("tomas", "animals_per_emerald", 16);
+                    int base = wm.getSyncedPrice(c, "animals_per_emerald", 16);
                     int perEm = H0WorkerPolicy.effectiveUnitsPerEmerald(base, c.priceMultiplier);
                     if (!wm.deductOneEmeraldUnit(server, c.id, 1.0)) {
                         pauseUnpaid(server, wm, c);

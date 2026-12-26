@@ -163,6 +163,55 @@ public final class H0WorkerPolicyTest {
         checkEq("clamp_extra_min", 0, H0WorkerPolicy.clampExtraPercent(-10));
         checkEq("clamp_extra_max", 500, H0WorkerPolicy.clampExtraPercent(900));
 
+        // 10. Brake keeps stopping workers while the load stays high, but only after a full hold each time
+        checkEq("brake_stops_the_next_one", H0WorkerPolicy.BrakeAction.PAUSE_EXTRA_THEN_FARTHEST, H0WorkerPolicy.updateMsptBrake(46.0, 30_000L, true));
+        checkEq("brake_waits_between_two", H0WorkerPolicy.BrakeAction.STAY_PAUSED, H0WorkerPolicy.updateMsptBrake(46.0, 29_999L, true));
+
+        // 11. Only a separate, free character costs extra; sharing the main worker never does
+        List<String> miraBusy = List.of("mira");
+        checkEq("rotate_shares_at_normal_rate", new H0WorkerPolicy.Seat("mira", false, 1.0),
+                H0WorkerPolicy.chooseSeat("rotate", "mira", "isolde", miraBusy, 20, 35, 2, 1, 6, 50));
+        checkEq("multiple_same_worker_normal_rate", new H0WorkerPolicy.Seat("mira", false, 1.0),
+                H0WorkerPolicy.chooseSeat("multiple", "mira", "mira", miraBusy, 20, 35, 2, 1, 6, 50));
+        checkEq("multiple_second_worker_extra_rate", new H0WorkerPolicy.Seat("isolde", true, 1.5),
+                H0WorkerPolicy.chooseSeat("multiple", "mira", "isolde", miraBusy, 20, 35, 2, 1, 6, 50));
+        checkEq("multiple_busy_server_queues", new H0WorkerPolicy.Seat("mira", false, 1.0),
+                H0WorkerPolicy.chooseSeat("multiple", "mira", "isolde", miraBusy, 36, 35, 2, 1, 6, 50));
+        checkEq("multiple_taken_extra_queues", new H0WorkerPolicy.Seat("mira", false, 1.0),
+                H0WorkerPolicy.chooseSeat("multiple", "mira", "isolde", List.of("mira", "isolde"), 20, 35, 3, 1, 6, 50));
+
+        // 12. Who may be in the world, and when to leave
+        check("needs_worker", H0WorkerPolicy.needsWorker(false, false, true, true));
+        check("paused_unpaid_idle_or_waiting_do_not", !H0WorkerPolicy.needsWorker(true, false, true, true)
+                && !H0WorkerPolicy.needsWorker(false, true, true, true) && !H0WorkerPolicy.needsWorker(false, false, false, true)
+                && !H0WorkerPolicy.needsWorker(false, false, true, false));
+        check("logout_after_2_min", H0WorkerPolicy.shouldLogout(0L, 120_000L, true) && !H0WorkerPolicy.shouldLogout(0L, 119_999L, true));
+        check("greeting_worker_outlasts_a_3_min_offer", !H0WorkerPolicy.shouldLogout(0L, 180_000L, false) && H0WorkerPolicy.shouldLogout(0L, 240_000L, false));
+        check("wake_respects_cap_and_gap", H0WorkerPolicy.mayWake(5, 6, 300_000L) && !H0WorkerPolicy.mayWake(6, 6, 300_000L)
+                && !H0WorkerPolicy.mayWake(5, 6, 299_999L));
+
+        // 13. Forced chunks: never take over what somebody else keeps loaded
+
+        // 14. Geometry: nearest cell first, distance to a site box
+        List<int[]> offs = H0WorkerPolicy.nearestOffsets(2, 1);
+        checkEq("offsets_cover_box", 5 * 3 * 5, offs.size());
+        check("offsets_start_at_hint", offs.get(0)[0] == 0 && offs.get(0)[1] == 0 && offs.get(0)[2] == 0);
+        for (int i = 1; i < offs.size(); i++) {
+            int[] a = offs.get(i - 1), b = offs.get(i);
+            check("offsets_sorted_" + i, a[0] * a[0] + a[1] * a[1] + a[2] * a[2] <= b[0] * b[0] + b[1] * b[1] + b[2] * b[2]);
+        }
+        int[] site = {0, 60, 0, 10, 70, 10};
+        checkEq("inside_box", 0, H0WorkerPolicy.distanceToBox(10, 60, 0, site));
+        checkEq("outside_box", 64, H0WorkerPolicy.distanceToBox(74, 65, -3, site));
+
+        // 15. Synced prices, also when kept for an owner who has not heard of the change
+        String prices = "{\"dorin\":{\"blocks_per_emerald\":128},\"mira\":{\"stacks_per_emerald\": 54}}";
+        checkEq("price_block", "{\"blocks_per_emerald\":128}", H0WorkerPolicy.priceBlock(prices, "Dorin"));
+        checkEq("price_value", 54, H0WorkerPolicy.priceIn(H0WorkerPolicy.priceBlock(prices, "mira"), "stacks_per_emerald", 1));
+        checkEq("price_other_type_not_mixed_up", 7, H0WorkerPolicy.priceIn(H0WorkerPolicy.priceBlock(prices, "mira"), "blocks_per_emerald", 7));
+        checkEq("price_zero_refused", 9, H0WorkerPolicy.priceIn("{\"a\":0}", "a", 9));
+        checkEq("price_missing_type", "", H0WorkerPolicy.priceBlock(prices, "tomas"));
+
         System.out.println("PASS: H0WorkerPolicyTest (" + passed + " assertions)");
     }
 }

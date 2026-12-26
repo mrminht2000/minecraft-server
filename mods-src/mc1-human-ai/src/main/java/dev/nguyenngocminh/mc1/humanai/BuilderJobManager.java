@@ -618,6 +618,18 @@ public final class BuilderJobManager {
         return "BOX " + (r * 2 + 1) + "x" + (h + 1) + "x" + (r * 2 + 1) + " VOL " + estimateVolume(sel);
     }
 
+    /** Machine-readable Surveyor's Wand selection of one player (read by `humanai worker sel`). */
+    public String selectionLine(String playerName) {
+        Selection sel = selections.get(playerName.toLowerCase(Locale.ROOT));
+        if (sel == null || sel.dimId == null || sel.pos1 == null) return "SEL none";
+        return "SEL dim=" + sel.dimId + " pos1=" + coords(sel.pos1)
+                + " pos2=" + (sel.pos2 == null ? "none" : coords(sel.pos2));
+    }
+
+    private static String coords(BlockPos p) {
+        return p.getX() + "," + p.getY() + "," + p.getZ();
+    }
+
     private static int estimateVolume(Selection sel) {
         if (sel == null || sel.pos1 == null || sel.pos2 == null) return 0;
         int dx = Math.abs(sel.pos2.getX() - sel.pos1.getX()) + 1;

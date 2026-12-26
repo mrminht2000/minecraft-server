@@ -620,6 +620,7 @@ public final class KestrelScoutManager {
             t.mapOwed = false;
         }
         finishTrip(t, nowMs);
+        if (t.paidEmeralds == 0 && "cancelled".equals(t.closeReason)) return; // only asked for a price
         String place = H4KestrelPolicy.placeName(vi, t.target);
         boolean nothingBack = t.refundTotal == 0 && !t.mapReturned && "not_found".equals(t.closeReason);
         say(owner, nothingBack

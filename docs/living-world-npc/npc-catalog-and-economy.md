@@ -225,9 +225,9 @@ Toàn bộ bảng giá và 12 nhân vật thợ làm thuê (6 loại chính + 6 
 |---|---|---|---|---|---|
 | `mira` | `Mira` | `Isolde` | Barnaby | `54` chồng/Emerald | `AI_WORKER_MIRA` |
 | `tomas` | `Tomas` | `Alder` | Freya | `128` cây / `16` thú mỗi Emerald | `AI_WORKER_TOMAS` |
-| `odette` | `Odette` | `Lucan` | Tự gặp | `30%` (`20%` thân, `15%` gắn bó) | `AI_WORKER_ODETTE` |
-| `dorin` | `Dorin` | `Brokk` | Orin | `128` khối/Emerald (+ quặng tùy chọn `16/8/1`) | `AI_WORKER_DORIN` |
-| `kestrel` | `Kestrel` | `Wren` | Aldric | `4` Emerald/chuyến | `AI_WORKER_KESTREL` |
+| `odette` | `Odette_Broker` | `Lucan` | Tự gặp | `30%` (`20%` thân, `15%` gắn bó) | `AI_WORKER_ODETTE` |
+| `dorin` | `Dorin_Deepdelve` | `Brokk` | Orin | `128` khối/Emerald (+ quặng tùy chọn `16/8/1`) | `AI_WORKER_DORIN` |
+| `kestrel` | `Kestrel` | `Wren` | Aldric | `4` hỏi hướng, `10`/`12`/`8` + bản đồ trống, dẫn đường `1`/`500` khối | `AI_WORKER_KESTREL` |
 | `bram` | `Bram` | `Rurik` | Cedric | `40/25/14` khối/Emerald | `BRAM_CONTRACT_V2` |
 
 - Giá trị sai hoặc `< 1` ghi `WARNING` nêu rõ tên trường và quay về mặc định.
@@ -240,6 +240,9 @@ Toàn bộ bảng giá và 12 nhân vật thợ làm thuê (6 loại chính + 6 
   - `dorin`: `DwarvenSmith` (`classic`) | `brokk`: `Dwarffighter` (`classic`)
   - `kestrel`: `Cartographer` (`classic`) | `wren`: `WoodelfArcher` (`slim`)
   - `bram`: `lumberjack` (`classic`) | `rurik`: `ForgeMaster` (`classic`)
+- **Quy tắc chung khi thuê:** hỏi thăm không bao giờ là thuê. Thương nhân báo giá và chờ 60 giây; chỉ "yes"/"đồng ý" hoặc câu lệnh rõ như "thuê Dorin" mới tạo hợp đồng. Áp dụng cả cho đồng đội và Bram.
+- **Rương:** nhìn vào rương (hoặc gõ Gậy Khảo Sát) rồi nói vai trò, ví dụ "dùng rương này làm rương lương". Rương tặng chỉ đặt vào chỗ trống.
+- **Nghỉ việc:** hỏi xác nhận, sau đó đồ, cuốc mượn và số dư được trả vào rương hoặc túi. Chưa đủ chỗ thì giữ tới khi trả hết.
 - **H1 Mira / Isolde (`AI_WORKER_MIRA=false`):** thuê lần đầu qua Barnaby (tự mở khóa `worker_unlocked:mira:<player>` để gọi lại bằng `@mira` bất cứ đâu trong Overworld). Bảng ánh xạ danh mục phụ đặt tại `ai-director/personas/mira_categories.yaml` và đồng bộ xuống Java qua `humanai mira synccats <json>`. Đề xuất chia kho (`propose_layout`) luôn chờ chính chủ hợp đồng xác nhận trong 60s trước khi gắn biển.
 - **H2 Tomas / Alder (`AI_WORKER_TOMAS=false`):** thuê lần đầu qua Freya (tự mở khóa `worker_unlocked:tomas:<player>` để gọi lại bằng `@tomas` bất cứ đâu trong Overworld). Chăm 16 loại cây bằng `Block.getDrops`, chặn giẫm ruộng (`FarmlandTrampleMixin`), giữ hạt giống dự trữ, mặc định tắt cho thú ăn (bật qua xác nhận 60s đúng chủ hợp đồng, trần `24` con/loài), ép chunk tối đa `64` trên toàn server và tự gọi `humanai tomas releaseall` khi tắt cờ.
 - **HO Odette / Lucan (`AI_WORKER_ODETTE=false`):** **không thuê qua thương nhân**, tự gặp khi người chơi đã từng giao dịch Villager thật (gossip `TRADING`) và đứng cạnh làng/trading hall (`>= 5` giường chiếm trong `48m` hoặc `>= 3` dân làng có nghề trong `16m`). Chỉ bán lấy Emerald, 5 bậc thân mật (`30%/30%/20%/20%/15%`, trần `32/64/128/256/không trần` mỗi `24.000` tick), không thu phí trước, không sinh XP orb. Nhiệm vụ hằng ngày tách riêng khỏi trần 2 nhiệm vụ thương nhân, hiện trong sổ `!quests` của Aldric, 1 nhiệm vụ + 1 lượt đổi/ngày (mốc `00:00 UTC` / `07:00 VN`), không thưởng Emerald hay XP.

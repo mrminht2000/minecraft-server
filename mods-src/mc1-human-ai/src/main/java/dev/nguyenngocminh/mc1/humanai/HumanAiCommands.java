@@ -1034,10 +1034,31 @@ public final class HumanAiCommands {
     private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> buildDorinCommand(HumanAiManager manager) {
         DorinMinerManager dm = manager.getDorinManager();
         return Commands.literal("dorin")
+                .then(Commands.literal("placeoutput")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("x", IntegerArgument.integer())
+                                        .then(Commands.argument("y", IntegerArgument.integer())
+                                                .then(Commands.argument("z", IntegerArgument.integer())
+                                                        .executes(ctx -> {
+                                                            String res = manager.getWorkerManager().placeKit(
+                                                                    ctx.getSource().getServer(),
+                                                                    StringArgument.getString(ctx, "id"),
+                                                                    "output",
+                                                                    new net.minecraft.core.BlockPos(
+                                                                    IntegerArgument.getInteger(ctx, "x"),
+                                                                    IntegerArgument.getInteger(ctx, "y"),
+                                                                    IntegerArgument.getInteger(ctx, "z")
+                                                            )
+                                                            );
+                                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                            return res.startsWith("ERR") ? 0 : 1;
+                                                        }))))))
                 .then(Commands.literal("flag")
                         .then(Commands.argument("enabled", BooleanArgument.bool())
                                 .executes(ctx -> {
-                                    String res = dm.setFlag(BooleanArgument.getBool(ctx, "enabled"));
+                                    boolean enabled = BooleanArgument.getBool(ctx, "enabled");
+                                    String res = dm.setFlag(enabled);
+                                    manager.getWorkerManager().setTypeEnabled(ctx.getSource().getServer(), "dorin", enabled);
                                     ctx.getSource().sendSuccess(() -> Component.literal(res), false);
                                     return 1;
                                 })))
@@ -1180,7 +1201,9 @@ public final class HumanAiCommands {
                 .then(Commands.literal("flag")
                         .then(Commands.argument("enabled", BooleanArgument.bool())
                                 .executes(ctx -> {
-                                    String res = om.setFlag(BooleanArgument.getBool(ctx, "enabled"));
+                                    boolean enabled = BooleanArgument.getBool(ctx, "enabled");
+                                    String res = om.setFlag(enabled);
+                                    manager.getWorkerManager().setTypeEnabled(ctx.getSource().getServer(), "odette", enabled);
                                     ctx.getSource().sendSuccess(() -> Component.literal(res), false);
                                     return 1;
                                 })))
@@ -1273,6 +1296,17 @@ public final class HumanAiCommands {
                                                     ctx.getSource().sendSuccess(() -> Component.literal(res), false);
                                                     return res.startsWith("ERR") ? 0 : 1;
                                                 })))))
+                .then(Commands.literal("revoke")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("item", StringArgument.string())
+                                        .executes(ctx -> {
+                                            String res = om.revokeItem(
+                                                    StringArgument.getString(ctx, "id"),
+                                                    StringArgument.getString(ctx, "item")
+                                            );
+                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                            return res.startsWith("ERR") ? 0 : 1;
+                                        }))))
                 .then(Commands.literal("maxprice")
                         .then(Commands.argument("id", StringArgument.word())
                                 .then(Commands.argument("pct", IntegerArgument.integer(100, 500))
@@ -1363,6 +1397,15 @@ public final class HumanAiCommands {
     private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> buildTomasCommand(HumanAiManager manager) {
         TomasFarmManager tm = manager.getTomasManager();
         return Commands.literal("tomas")
+                .then(Commands.literal("flag")
+                        .then(Commands.argument("enabled", BooleanArgument.bool())
+                                .executes(ctx -> {
+                                    String res = manager.getWorkerManager().setTypeEnabled(
+                                            ctx.getSource().getServer(), "tomas", BooleanArgument.getBool(ctx, "enabled")
+                                    );
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return 1;
+                                })))
                 .then(Commands.literal("addfield")
                         .then(Commands.argument("id", StringArgument.word())
                                 .then(Commands.argument("x1", IntegerArgument.integer())
@@ -1541,6 +1584,15 @@ public final class HumanAiCommands {
         MiraStorageManager mm = manager.getMiraManager();
         WorkerContractManager wm = manager.getWorkerManager();
         return Commands.literal("mira")
+                .then(Commands.literal("flag")
+                        .then(Commands.argument("enabled", BooleanArgument.bool())
+                                .executes(ctx -> {
+                                    String res = manager.getWorkerManager().setTypeEnabled(
+                                            ctx.getSource().getServer(), "mira", BooleanArgument.getBool(ctx, "enabled")
+                                    );
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return 1;
+                                })))
                 .then(Commands.literal("synccats")
                         .then(Commands.argument("json", StringArgument.greedyString())
                                 .executes(ctx -> {
@@ -1593,9 +1645,10 @@ public final class HumanAiCommands {
                                         .then(Commands.argument("y", IntegerArgument.integer())
                                                 .then(Commands.argument("z", IntegerArgument.integer())
                                                         .executes(ctx -> {
-                                                            String res = wm.placeDropChestKit(
+                                                            String res = wm.placeKit(
                                                                     ctx.getSource().getServer(),
                                                                     StringArgument.getString(ctx, "id"),
+                                                                    "drop",
                                                                     new net.minecraft.core.BlockPos(
                                                                             IntegerArgument.getInteger(ctx, "x"),
                                                                             IntegerArgument.getInteger(ctx, "y"),
@@ -1658,6 +1711,60 @@ public final class HumanAiCommands {
     private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> buildWorkerCommand(HumanAiManager manager) {
         WorkerContractManager wm = manager.getWorkerManager();
         return Commands.literal("worker")
+                .then(Commands.literal("list")
+                        .executes(ctx -> {
+                            String res = wm.listLine(ctx.getSource().getServer());
+                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                            return 1;
+                        }))
+                .then(Commands.literal("sel")
+                        .then(Commands.argument("player", StringArgument.word())
+                                .executes(ctx -> {
+                                    String res = manager.getBuilderManager().selectionLine(StringArgument.getString(ctx, "player"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return 1;
+                                })))
+                .then(Commands.literal("acceptprices")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .executes(ctx -> {
+                                    String res = wm.acceptPrices(StringArgument.getString(ctx, "id"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return res.startsWith("ERR") ? 0 : 1;
+                                })))
+                .then(Commands.literal("usechest")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("role", StringArgument.word())
+                                        .then(Commands.argument("player", StringArgument.word())
+                                                .executes(ctx -> {
+                                                    String res = wm.useChestInSight(
+                                                            ctx.getSource().getServer(),
+                                                            StringArgument.getString(ctx, "id"),
+                                                            StringArgument.getString(ctx, "role"),
+                                                            StringArgument.getString(ctx, "player")
+                                                    );
+                                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                    return res.startsWith("ERR") ? 0 : 1;
+                                                })))))
+                .then(Commands.literal("setchest")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("role", StringArgument.word())
+                                        .then(Commands.argument("x", IntegerArgument.integer())
+                                                .then(Commands.argument("y", IntegerArgument.integer())
+                                                        .then(Commands.argument("z", IntegerArgument.integer())
+                                                                .executes(ctx -> {
+                                                                    String res = wm.setChest(
+                                                                            ctx.getSource().getServer(),
+                                                                            StringArgument.getString(ctx, "id"),
+                                                                            StringArgument.getString(ctx, "role"),
+                                                                            new net.minecraft.core.BlockPos(
+                                                                    IntegerArgument.getInteger(ctx, "x"),
+                                                                    IntegerArgument.getInteger(ctx, "y"),
+                                                                    IntegerArgument.getInteger(ctx, "z")
+                                                            )
+                                                                    );
+                                                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                                    return res.startsWith("ERR") ? 0 : 1;
+                                                                })))))))
                 .then(Commands.literal("config")
                         .then(Commands.argument("mode", StringArgument.word())
                                 .then(Commands.argument("rotateMin", IntegerArgument.integer(1, 500))
@@ -1674,7 +1781,7 @@ public final class HumanAiCommands {
                                                                                     IntegerArgument.getInteger(ctx, "extraPct"),
                                                                                     DoubleArgument.getDouble(ctx, "extraMaxMspt")
                                                                             );
-                                                                            ctx.getSource().sendSuccess(() -> Component.literal(wm.statusLine("all")), false);
+                                                                            ctx.getSource().sendSuccess(() -> Component.literal(wm.statusLine(ctx.getSource().getServer(), "all")), false);
                                                                             return 1;
                                                                         })
                                                                 )
@@ -1701,6 +1808,13 @@ public final class HumanAiCommands {
                                     ctx.getSource().sendSuccess(() -> Component.literal("REGISTERED " + n), false);
                                     return 1;
                                 })
+                                .then(Commands.argument("workerId", StringArgument.word())
+                                        .executes(ctx -> {
+                                            String n = StringArgument.getString(ctx, "mcName");
+                                            WorkerContractManager.registerWorkerBot(n, StringArgument.getString(ctx, "workerId"));
+                                            ctx.getSource().sendSuccess(() -> Component.literal("REGISTERED " + n), false);
+                                            return 1;
+                                        }))
                         )
                 )
                 .then(Commands.literal("unregister")
@@ -1841,9 +1955,10 @@ public final class HumanAiCommands {
                                         .then(Commands.argument("y", IntegerArgument.integer())
                                                 .then(Commands.argument("z", IntegerArgument.integer())
                                                         .executes(ctx -> {
-                                                            String res = wm.placePayChestKit(
+                                                            String res = wm.placeKit(
                                                                     ctx.getSource().getServer(),
                                                                     StringArgument.getString(ctx, "id"),
+                                                                    "pay",
                                                                     new net.minecraft.core.BlockPos(
                                                                             IntegerArgument.getInteger(ctx, "x"),
                                                                             IntegerArgument.getInteger(ctx, "y"),
@@ -1875,12 +1990,12 @@ public final class HumanAiCommands {
                 )
                 .then(Commands.literal("status")
                         .executes(ctx -> {
-                            ctx.getSource().sendSuccess(() -> Component.literal(wm.statusLine("all")), false);
+                            ctx.getSource().sendSuccess(() -> Component.literal(wm.statusLine(ctx.getSource().getServer(), "all")), false);
                             return 1;
                         })
                         .then(Commands.argument("id", StringArgument.word())
                                 .executes(ctx -> {
-                                    String res = wm.statusLine(StringArgument.getString(ctx, "id"));
+                                    String res = wm.statusLine(ctx.getSource().getServer(), StringArgument.getString(ctx, "id"));
                                     ctx.getSource().sendSuccess(() -> Component.literal(res), false);
                                     return res.startsWith("ERR") ? 0 : 1;
                                 })
