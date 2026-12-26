@@ -4,7 +4,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -23,6 +22,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.SpawnerBlock;
 import net.minecraft.world.level.block.StairBlock;
@@ -260,18 +260,24 @@ public final class DorinMinerManager {
         if (server == null || manager == null) return;
         WorkerContractManager wm = manager.getWorkerManager();
         for (WorkerContractManager.WorkerContract c : wm.allContracts()) {
-            if (!"dorin".equals(c.workerType)) continue;
-            ServerLevel lvl = WorkerContractManager.resolveLevelPublic(server, c.dimId);
-            boolean working = flagEnabled && !c.paused && c.hasWork
-                    && lvl != null && "minecraft:overworld".equals(c.dimId)
-                    && c.dorinStartPos != null && !c.dorinSegments.isEmpty()
-                    && wm.isActiveTurnForOwner("dorin", c.ownerName);
-            if (working) {
-                tickContract(server, lvl, wm, c, serverTick);
-            } else if (!c.forcedChunkKeys.isEmpty()) {
-                wm.releaseContractForcedChunksSafely(server, c);
-            }
+            if ("dorin".equals(c.workerType)) wm.runGuarded(c, () -> workOrRest(server, wm, c, serverTick));
         }
+    }
+
+    private boolean workOrRest(
+            MinecraftServer server, WorkerContractManager wm, WorkerContractManager.WorkerContract c, long serverTick
+    ) {
+        ServerLevel lvl = WorkerContractManager.resolveLevelPublic(server, c.dimId);
+        boolean working = flagEnabled && !c.paused && c.hasWork
+                && lvl != null && "minecraft:overworld".equals(c.dimId)
+                && c.dorinStartPos != null && !c.dorinSegments.isEmpty()
+                && wm.isActiveTurnForOwner("dorin", c.ownerName);
+        if (working) {
+            tickContract(server, lvl, wm, c, serverTick);
+        } else if (!c.forcedChunkKeys.isEmpty()) {
+            wm.releaseContractForcedChunksSafely(server, c);
+        }
+        return working;
     }
 
     private void tickContract(
@@ -477,6 +483,12 @@ public final class DorinMinerManager {
                 if (reason != null) return new StepPlan(dig, ceiling, seals, floors, reason, bp);
             }
         }
+        for (Set<BlockPos> group : List.of(dig, ceiling)) {
+            for (BlockPos bp : group) {
+                BlockPos loose = findAttachedBlock(lvl, c, bp, dig);
+                if (loose != null) return new StepPlan(dig, ceiling, seals, floors, "player_built", loose);
+            }
+        }
         return new StepPlan(dig, ceiling, seals, floors, null, null);
     }
 
@@ -551,7 +563,7 @@ public final class DorinMinerManager {
                 if (rt.tunnelAirSet.contains(nb) || !lvl.isLoaded(nb)) continue;
                 if (H3DorinPolicy.classifyOreTier(blockId(lvl.getBlockState(nb))) == H3DorinPolicy.OreTier.NONE) continue;
                 if (c.dorinMineOres) mineTouchingVein(server, lvl, wm, c, rt, bot, nb, bp);
-                reportExposedOre(server, lvl, c, rt, nb, step.stepIdx() + 1);
+                reportExposedOre(lvl, c, rt, nb, step.stepIdx() + 1);
             }
         }
 
@@ -618,6 +630,23 @@ public final class DorinMinerManager {
         return null;
     }
 
+    /** A placed block (rail, torch, sign, cane...) that would pop off when bp is dug, or null. */
+    private static BlockPos findAttachedBlock(
+            ServerLevel lvl, WorkerContractManager.WorkerContract c, BlockPos bp, Set<BlockPos> alsoDug
+    ) {
+        for (Direction d : Direction.values()) {
+            BlockPos nb = bp.relative(d);
+            if (alsoDug.contains(nb) || !lvl.isLoaded(nb)) continue;
+            BlockState bs = lvl.getBlockState(nb);
+            boolean mountedHere = bs.hasProperty(HorizontalDirectionalBlock.FACING)
+                    && bs.getValue(HorizontalDirectionalBlock.FACING) == d;
+            String id = blockId(bs);
+            if (H3DorinPolicy.popsOffWhenDug(id, nb.getY() - bp.getY(), mountedHere)
+                    && !(c.dorinSelfPlaced.contains(nb) && H3DorinPolicy.isOwnMaterial(id))) return nb;
+        }
+        return null;
+    }
+
     /** Owner is offline: go around the obstacle when a clear way exists within 8 blocks. */
     private boolean takeDetour(
             ServerLevel lvl,
@@ -659,7 +688,7 @@ public final class DorinMinerManager {
     }
 
     private void reportExposedOre(
-            MinecraftServer server, ServerLevel lvl, WorkerContractManager.WorkerContract c, DorinRuntime rt, BlockPos at, int stepsIn
+            ServerLevel lvl, WorkerContractManager.WorkerContract c, DorinRuntime rt, BlockPos at, int stepsIn
     ) {
         String id = blockId(lvl.getBlockState(at));
         if (H3DorinPolicy.classifyOreTier(id) == H3DorinPolicy.OreTier.NONE) return; // mined
@@ -667,10 +696,6 @@ public final class DorinMinerManager {
         if (!H3DorinPolicy.shouldReportOre(rt.oreReportedAtStep.get(kind), stepsIn)) return;
         rt.oreReportedAtStep.put(kind, stepsIn);
         HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] DORIN_ORE_EXPOSED {} {} {} step={}", c.workerId, c.ownerName, kind, stepsIn);
-        ServerPlayer owner = manager.findOnlinePlayer(server, c.ownerName);
-        if (owner != null) {
-            owner.sendSystemMessage(Component.literal(H3DorinPolicy.oreExposedMessage(H4KestrelPolicy.isVietnamese(), kind, stepsIn)));
-        }
     }
 
     private void mineTouchingVein(
@@ -695,7 +720,8 @@ public final class DorinMinerManager {
                     + Math.abs(cur.getZ() - tunnelOrigin.getZ());
             if (!H3DorinPolicy.canMineVeinBlock(mined, dist) || !lvl.isLoaded(cur)) continue;
             H3DorinPolicy.OreTier ot = H3DorinPolicy.classifyOreTier(blockId(lvl.getBlockState(cur)));
-            if (ot == H3DorinPolicy.OreTier.NONE || detectObstacle(lvl, c, rt, cur) != null) continue;
+            if (ot == H3DorinPolicy.OreTier.NONE || detectObstacle(lvl, c, rt, cur) != null
+                    || findAttachedBlock(lvl, c, cur, Set.of()) != null) continue;
             // Check 6 faces for fluid before breaking ore vein block
             for (Direction d : Direction.values()) {
                 BlockPos nb = cur.relative(d);
@@ -961,12 +987,11 @@ public final class DorinMinerManager {
             pauseWithReason(wm, c, rt, "output_missing", c.dorinOutputChest != null ? c.dorinOutputChest : c.dorinStartPos);
             return false;
         }
-        List<ItemStack> rem = WorkerContractManager.depositIntoContainerPublic(cont, c.escrow.drainAll());
         markChest(lvl, c.dorinOutputChest);
-        for (ItemStack r : rem) c.escrow.add(r);
+        WorkerContractManager.depositEscrow(c.escrow, cont);
         c.dirty = true;
         wm.markDirty();
-        if (!rem.isEmpty()) {
+        if (!c.escrow.isEmpty()) {
             pauseWithReason(wm, c, rt, "output_full", c.dorinOutputChest);
             return false;
         }

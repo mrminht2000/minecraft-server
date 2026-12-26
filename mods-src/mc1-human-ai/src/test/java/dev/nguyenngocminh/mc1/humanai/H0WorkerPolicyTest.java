@@ -212,6 +212,12 @@ public final class H0WorkerPolicyTest {
         checkEq("price_zero_refused", 9, H0WorkerPolicy.priceIn("{\"a\":0}", "a", 9));
         checkEq("price_missing_type", "", H0WorkerPolicy.priceBlock(prices, "tomas"));
 
+        // An error pauses a contract; while paused it is tried once a minute, after "continue" at once
+        check("runs_without_error", H0WorkerPolicy.mayRunAfterError(true, 0L, 5_000L));
+        check("paused_after_error_waits", !H0WorkerPolicy.mayRunAfterError(true, 1_000L, 60_999L));
+        check("paused_after_error_retries", H0WorkerPolicy.mayRunAfterError(true, 1_000L, 61_000L));
+        check("resumed_after_error_runs", H0WorkerPolicy.mayRunAfterError(false, 1_000L, 1_001L));
+
         System.out.println("PASS: H0WorkerPolicyTest (" + passed + " assertions)");
     }
 }

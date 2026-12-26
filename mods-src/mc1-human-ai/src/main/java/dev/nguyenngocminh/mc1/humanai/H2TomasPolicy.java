@@ -1,6 +1,8 @@
 package dev.nguyenngocminh.mc1.humanai;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -80,11 +82,30 @@ public final class H2TomasPolicy {
             int minCz = f.minZ() >> 4, maxCz = f.maxZ() >> 4;
             for (int cx = minCx; cx <= maxCx; cx++) {
                 for (int cz = minCz; cz <= maxCz; cz++) {
-                    seen.add((((long) cx) << 32) ^ (cz & 0xFFFFFFFFL));
+                    seen.add(chunkKey(cx, cz));
                 }
             }
         }
         return seen.size();
+    }
+
+    public static long chunkKey(int cx, int cz) {
+        return (((long) cx) << 32) ^ (cz & 0xFFFFFFFFL);
+    }
+
+    /** Chunks to keep loaded, at most 64: the chests come first, because without them no field can be worked at all. */
+    public static List<Long> chunksToHold(List<FieldBox> fields, List<Long> chestChunks) {
+        if (fields.isEmpty()) return List.of();
+        Set<Long> wanted = new LinkedHashSet<>(chestChunks);
+        for (FieldBox f : fields) {
+            for (int cx = f.minX() >> 4; cx <= f.maxX() >> 4; cx++) {
+                for (int cz = f.minZ() >> 4; cz <= f.maxZ() >> 4; cz++) {
+                    wanted.add(chunkKey(cx, cz));
+                }
+            }
+        }
+        List<Long> out = new ArrayList<>(wanted);
+        return out.subList(0, Math.min(out.size(), MAX_FORCED_CHUNKS));
     }
 
     public static boolean shouldWakeForHarvest(int matureCount, int totalPlanted) {
@@ -133,8 +154,9 @@ public final class H2TomasPolicy {
         return Math.max(1, Math.min(MAX_PEN_SPECIES_CAP, requested));
     }
 
-    public static boolean canFeedSpecies(boolean feedingAllowed, int currentSpeciesCount, int cap) {
-        return feedingAllowed && currentSpeciesCount < clampPenCap(cap);
+    /** Animals already in love count as the young they are about to have; one more must still fit for the next pair. */
+    public static boolean canFeedSpecies(boolean feedingAllowed, int currentSpeciesCount, int inLove, int cap) {
+        return feedingAllowed && currentSpeciesCount + (inLove + 1) / 2 < clampPenCap(cap);
     }
 
     public static int feedableFoodAvailable(int chestStock, int plantedSameCrop) {

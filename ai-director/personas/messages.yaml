@@ -483,6 +483,12 @@ messages:
   worker_why_produce_full:
     en: "the produce chest is full"
     vi: "rương nông sản đã đầy"
+  worker_why_produce_missing:
+    en: "I cannot find the produce chest{at}"
+    vi: "ta không thấy rương nông sản{at}"
+  worker_why_error:
+    en: "something went wrong with my work. Say 'continue' and I will try again"
+    vi: "công việc của ta gặp trục trặc. Nói 'tiếp tục' để ta thử lại"
   worker_why_paybox_full:
     en: "the pay chest is full"
     vi: "rương lương đã đầy"

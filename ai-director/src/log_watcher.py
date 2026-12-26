@@ -142,10 +142,10 @@ def parse_line_event(line: str) -> LogEvent | None:
         m_oqp = re.match(r"^ODETTE_QUEST_PROGRESS\s+([A-Za-z0-9_]+)\s+(\S+)\s+(\d+/\d+)$", payload)
         if m_oqp:
             return LogEvent("odette_quest_progress", m_oqp.group(1), f"{m_oqp.group(2)}|{m_oqp.group(3)}")
-        m_dsr = re.match(r"^DORIN_STOP_REASON\s+([A-Za-z0-9_]+)\s+([A-Za-z0-9_]+)\s+(\S+)(?:\s+@(-?\d+,-?\d+,-?\d+))?$", payload)
+        m_dsr = re.match(r"^(DORIN|WORKER)_STOP_REASON\s+([A-Za-z0-9_]+)\s+([A-Za-z0-9_]+)\s+(\S+)(?:\s+@(-?\d+,-?\d+,-?\d+))?$", payload)
         if m_dsr:
-            coords = m_dsr.group(4) or ""
-            return LogEvent("dorin_stop_reason", m_dsr.group(2), f"{m_dsr.group(1)}|{m_dsr.group(3)}|{coords}")
+            coords = m_dsr.group(5) or ""
+            return LogEvent(f"{m_dsr.group(1).lower()}_stop_reason", m_dsr.group(3), f"{m_dsr.group(2)}|{m_dsr.group(4)}|{coords}")
         m_dtm = re.match(r"^DORIN_TORCH_MISSING\s+([A-Za-z0-9_]+)\s+([A-Za-z0-9_]+)$", payload)
         if m_dtm:
             return LogEvent("dorin_torch_missing", m_dtm.group(2), m_dtm.group(1))

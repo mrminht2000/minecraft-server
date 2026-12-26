@@ -42,7 +42,6 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -367,7 +366,7 @@ public final class TomasFarmManager {
         states.keySet().removeIf(id -> wm.getContract(id) == null);
         Set<String> busyWorkers = new HashSet<>();
         for (WorkerContractManager.WorkerContract c : contracts) {
-            if ("tomas".equals(c.workerType) && tickContract(server, wm, c, serverTick)) {
+            if ("tomas".equals(c.workerType) && wm.runGuarded(c, () -> tickContract(server, wm, c, serverTick))) {
                 busyWorkers.add(c.workerId);
             }
         }
@@ -947,15 +946,15 @@ public final class TomasFarmManager {
     ) {
         if (c.escrow.isEmpty()) return true;
         BlockPos destPos = c.produceChestPos != null ? c.produceChestPos : c.payChestPos;
-        if (destPos == null || !lvl.isLoaded(destPos)) return false;
+        if (destPos != null && !lvl.isLoaded(destPos)) return false;
         Container cont = resolveContainer(lvl, destPos);
         if (cont == null) {
+            wm.stopWithReason(c, "produce_missing", destPos);
             return false;
         }
-        List<ItemStack> left = WorkerContractManager.depositIntoContainerPublic(cont, c.escrow.drainAll());
         markContainer(lvl, destPos);
-        if (!left.isEmpty()) {
-            for (ItemStack rem : left) c.escrow.add(rem);
+        WorkerContractManager.depositEscrow(c.escrow, cont);
+        if (!c.escrow.isEmpty()) {
             c.paused = true;
             c.pauseReason = "produce_full";
             c.dirty = true;
@@ -1039,16 +1038,16 @@ public final class TomasFarmManager {
         boolean fed = false;
         for (Map.Entry<EntityType<?>, List<Animal>> e : bySpecies.entrySet()) {
             List<Animal> list = e.getValue();
-            if (!H2TomasPolicy.canFeedSpecies(c.feedingAllowed, list.size(), c.penSpeciesCap)) {
-                continue;
-            }
+            int inLove = 0;
             List<Animal> ready = new ArrayList<>();
             for (Animal a : list) {
+                if (a.isInLove()) inLove++;
                 if (!a.isBaby() && a.getAge() == 0 && a.canFallInLove() && !a.isInLove()) {
                     ready.add(a);
                 }
             }
-            if (ready.size() < 2) continue;
+            if (ready.size() < 2
+                    || !H2TomasPolicy.canFeedSpecies(c.feedingAllowed, list.size(), inLove, c.penSpeciesCap)) continue;
             Animal sample = ready.get(0);
             Item food = findBreedFoodInChest(lvl, foodChest, sample, st);
             if (food == null) continue;
@@ -1191,21 +1190,11 @@ public final class TomasFarmManager {
     /** Keeps the fields (and the chests beside them) loaded. A chunk someone else keeps loaded is used but never claimed. */
     private void forceFieldChunks(ServerLevel lvl, WorkerContractManager.WorkerContract c) {
         if (lvl == null || forcingSuspended) return;
-        Set<Long> desired = new LinkedHashSet<>();
-        for (H2TomasPolicy.FieldBox f : c.farmFields) {
-            for (int cx = f.minX() >> 4; cx <= f.maxX() >> 4; cx++) {
-                for (int cz = f.minZ() >> 4; cz <= f.maxZ() >> 4; cz++) {
-                    desired.add(chunkKey(cx, cz));
-                }
-            }
+        List<Long> chestChunks = new ArrayList<>();
+        for (BlockPos chest : new BlockPos[]{c.payChestPos, c.produceChestPos, c.supplyChestPos}) {
+            if (chest != null) chestChunks.add(H2TomasPolicy.chunkKey(chest.getX() >> 4, chest.getZ() >> 4));
         }
-        if (!desired.isEmpty()) {
-            for (BlockPos chest : new BlockPos[]{c.payChestPos, c.produceChestPos, c.supplyChestPos}) {
-                if (chest != null) desired.add(chunkKey(chest.getX() >> 4, chest.getZ() >> 4));
-            }
-        }
-        List<Long> wanted = new ArrayList<>(desired);
-        wanted = wanted.subList(0, Math.min(wanted.size(), H2TomasPolicy.MAX_FORCED_CHUNKS));
+        List<Long> wanted = H2TomasPolicy.chunksToHold(c.farmFields, chestChunks);
 
         for (Long old : new ArrayList<>(c.forcedChunkKeys)) {
             if (!wanted.contains(old)) {
@@ -1218,15 +1207,12 @@ public final class TomasFarmManager {
             int cx = (int) (k >> 32);
             int cz = (int) (long) k;
             boolean forced = alreadyForced.contains(new ChunkPos(cx, cz).pack());
-            boolean ours = c.forcedChunkKeys.contains(k) || heldByOtherContract(c, k);
+            boolean ours = c.forcedChunkKeys.contains(k) || heldByOtherContract(c, k)
+                    || manager.getWorkerManager().isLoadedForLook(c.dimId, k);
             if (!H2TomasPolicy.mayClaimChunk(forced, ours)) continue;
             c.forcedChunkKeys.add(k);
             if (!forced) lvl.setChunkForced(cx, cz, true);
         }
-    }
-
-    private static long chunkKey(int cx, int cz) {
-        return (((long) cx) << 32) ^ (cz & 0xFFFFFFFFL);
     }
 
     private boolean heldByOtherContract(WorkerContractManager.WorkerContract c, Long key) {

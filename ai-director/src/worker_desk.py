@@ -787,7 +787,7 @@ class WorkerDeskMixin:
             log.warning("Worker stop reason without a player text: %s", reason)
             code = "other"
         xyz = at.split(",")
-        near = self._wmsg("at", lang, x=xyz[0], y=xyz[1], z=xyz[2]) if len(xyz) == 3 else ""
+        near = f" {self._wmsg('at', lang, x=xyz[0], y=xyz[1], z=xyz[2]).strip()}" if len(xyz) == 3 else ""
         return self._wmsg(f"why_{code}", lang, at=near)
 
     async def _worker_status(self, p: str, contract: dict[str, str], lang: str) -> str:
@@ -1460,6 +1460,8 @@ class WorkerDeskMixin:
         elif ev.kind == "dorin_stop_reason":
             if parts[1].startswith("obstacle:bell_zone"):
                 self._arm_worker_confirm(sanitize_player(ev.player), "dorin", "bell", seconds=600.0)
+            await self._tell_stop(ev.player, wid, parts[1], parts[2])
+        elif ev.kind == "worker_stop_reason":
             await self._tell_stop(ev.player, wid, parts[1], parts[2])
         elif ev.kind == "dorin_torch_missing":
             await self._tell_owner(ev.player, wid, "torch_missing")
