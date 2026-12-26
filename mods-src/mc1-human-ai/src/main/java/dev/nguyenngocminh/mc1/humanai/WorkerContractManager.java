@@ -409,13 +409,24 @@ public final class WorkerContractManager {
             String other = manager.getBuilderManager().findOtherOwnerAt(lvl, pos, c.ownerLower);
             if (other != null) return "ERR claimed_by:" + other;
         }
-        List<int[]> boxes = siteBoxes(c);
-        for (int[] box : boxes) {
-            if (H0WorkerPolicy.distanceToBox(pos.getX(), pos.getY(), pos.getZ(), box) <= H0WorkerPolicy.WRONG_SITE_BLOCKS) {
-                return null;
+        for (WorkerContract other : contracts.values()) {
+            if (!other.ownerLower.equals(c.ownerLower) && other.dimId.equals(c.dimId) && usesChest(lvl, other, pos)) {
+                return "ERR claimed_by:" + other.ownerName;
             }
         }
-        return boxes.isEmpty() ? null : "ERR too_far";
+        List<int[]> boxes = siteBoxes(c);
+        return boxes.isEmpty() || isNearSite(pos, boxes) ? null : "ERR too_far";
+    }
+
+    /** True when the contract works with this chest or with the other half of it. */
+    private static boolean usesChest(ServerLevel lvl, WorkerContract c, BlockPos pos) {
+        List<BlockPos> used = new ArrayList<>(c.dropChests);
+        used.addAll(c.odetteStockChests);
+        used.addAll(java.util.Arrays.asList(c.payChestPos, c.produceChestPos, c.supplyChestPos, c.dorinOutputChest));
+        for (BlockPos half : chestHalves(lvl, pos)) {
+            if (used.contains(half)) return true;
+        }
+        return false;
     }
 
     /** Uses the chest the owner is looking at for one role: pay, drop, stock, produce, supply or output. */
@@ -668,13 +679,22 @@ public final class WorkerContractManager {
         return new BlockPos(last.floorX(), last.floorY(), last.floorZ());
     }
 
+    private static boolean isNearSite(BlockPos pos, List<int[]> boxes) {
+        for (int[] box : boxes) {
+            if (H0WorkerPolicy.distanceToBox(pos.getX(), pos.getY(), pos.getZ(), box) <= H0WorkerPolicy.WRONG_SITE_BLOCKS) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Where the worker should appear: at the work site, never at the owner's current position (D16). */
     private static BlockPos wakePosition(ServerLevel lvl, WorkerContract c) {
         List<int[]> boxes = siteBoxes(c);
         BlockPos base;
         if ("dorin".equals(c.workerType) && c.dorinStartPos != null) {
             base = tunnelPosition(c);
-        } else if (c.payChestPos != null) {
+        } else if (c.payChestPos != null && (boxes.isEmpty() || isNearSite(c.payChestPos, boxes))) {
             base = c.payChestPos.above();
         } else if (!boxes.isEmpty()) {
             int[] b = boxes.get(0);

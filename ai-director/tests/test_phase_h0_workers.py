@@ -70,6 +70,7 @@ class TestH0WorkerEnvConfig(unittest.TestCase):
             s = load_settings()
             self.assertEqual(s.worker_mode, "multiple")
             self.assertEqual(s.worker_rotate_minutes, 240)
+            self.assertEqual((s.worker_max_per_type, s.worker_max_online), (16, 32))  # limits of the mod's command
             self.assertEqual(s.worker_extra_price_percent, 500)
             self.assertEqual(s.worker_extra_max_mspt, 50.0)
 

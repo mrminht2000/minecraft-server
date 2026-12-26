@@ -78,7 +78,8 @@ class WorkerCase(unittest.IsolatedAsyncioTestCase):
 
     async def hire(self, wtype: str, player: str = "P01") -> str:
         if wtype in {"mira", "tomas"}:
-            self.mark("0,64,-20", "20,70,0", player)
+            x, y, z = (int(v) for v in (await self.d.get_player_pos(player))[:3])
+            self.mark(f"{x - 10},{y},{z - 10}", f"{x + 10},{y + 6},{z + 10}", player)
         if wtype == "odette":
             await self.event(f"ODETTE_ENCOUNTER {player} fee=30 cap=32 tier=1 x=10 y=64 z=-10")
             return await self.say("@odette yes", player)
@@ -527,12 +528,84 @@ class TestOdetteTasks(WorkerCase):
         self.assertEqual({c.split()[1] for c in ravens}, {"P01", "P02"})
 
 
+class TestTalkIsNotAnOrder(WorkerCase):
+    """Review of the worker desk: questions and remarks must not change contracts, signs or sales."""
+
+    SETTERS = ("odette allow", "odette revoke", "mineores", "discardcobble", "mira label", "feeding", "bonemeal", "worker stop")
+
+    async def silent(self, wtype: str, lines: tuple[str, ...]) -> None:
+        await self.hire(wtype)
+        for line in lines:
+            with self.subTest(line=line):
+                self.server.log.clear()
+                await self.say(f"@{wtype} {line}")
+                sent = [c for c in self.server.log if any(s in c for s in self.SETTERS)]
+                self.assertEqual(sent, [])
+
+    async def test_questions_to_odette_allow_nothing(self) -> None:
+        await self.silent("odette", ("did you sell the diamonds?", "bạn đã bán kim cương chưa?", "bạn đã bán kim cương chưa",
+                                     "where can I sell wheat?", "you sell diamonds too cheap", "can you sell wheat?"))
+
+    async def test_questions_and_remarks_to_other_workers(self) -> None:
+        await self.silent("dorin", ("how do you mine ore?", "did you mine ores yesterday?", "do you drop cobble in the lava?"))
+
+    async def test_plain_orders_still_work(self) -> None:
+        await self.hire("odette")
+        for line, item, reserve in (
+            ("sell wheat keep 64", "wheat", 64), ("I want you to sell wheat", "wheat", 0), ("sell wheat to the villagers", "wheat", 0),
+            ("hãy bán lúa mì, chừa lại 2 stack", "wheat", 128), ("cho phép bán thanh sắt", "iron_ingot", 0), ("bán than đi", "coal", 0),
+        ):
+            with self.subTest(line=line):
+                self.server.log.clear()
+                await self.say(f"@odette {line}")
+                self.assertEqual(
+                    [c for c in self.server.log if "odette allow" in c],
+                    [f'humanai odette allow odette-p01 "minecraft:{item}" {reserve}'],
+                )
+
+    async def test_unclear_wish_to_sell_needs_a_yes(self) -> None:
+        await self.hire("odette")
+        self.server.log.clear()
+        await self.say("@odette the villagers may buy, sell wheat")
+        self.assertFalse(any("odette allow" in c for c in self.server.log))
+        await self.say("@odette yes")
+        self.assertIn('humanai odette allow odette-p01 "minecraft:wheat" 0', self.server.log)
+
+    async def test_storehouse_far_from_the_player_is_refused_until_he_is_there(self) -> None:
+        self.mark("1000,64,1000", "1040,70,1040")
+        shown = await self.say("@barnaby hire Mira", tool="hire_mira")
+        self.assertIn("far", shown)
+        self.assertEqual((self.server.contracts, self.server.bots), ({}, set()))
+
+    async def test_language_model_is_limited_like_for_other_npcs(self) -> None:
+        await self.hire("dorin")
+        object.__setattr__(self.d.settings, "chat_cooldown_sec", 5.0)
+        self.brain.calls.clear()
+        for _ in range(6):
+            await self.say("@dorin nice weather today")
+        self.assertEqual(len(self.brain.calls), 1)
+
+    async def test_finn_instead_of_sera(self) -> None:
+        async def ok(*_a: Any, **_k: Any) -> tuple[bool, str]:
+            return True, "hired"
+        with patch.object(self.d, "_hire_companion", side_effect=ok) as comp:
+            await self.say("@thorne hire Finn instead of Sera", tool="hire_companion", companion_id="finn")
+            self.assertEqual(comp.call_args.args[1], "finn")
+
+
 class TestKestrel(WorkerCase):
     async def asyncSetUp(self) -> None:
         await super().asyncSetUp()
         await self.hire("kestrel")
         self.server.replies["execute if entity @a[name="] = "Test passed"
         await self.d.rcon.command("give P01 minecraft:map 3")
+
+    async def order(self, wish: str) -> str:
+        """Every paid trip is quoted first and starts only with a yes."""
+        before = self.emeralds()
+        await self.say(wish)
+        self.assertEqual(self.emeralds(), before, "a quote costs nothing")
+        return await self.say("@kestrel yes")
 
     def emeralds(self) -> int:
         def count(item: str) -> int:
@@ -542,7 +615,7 @@ class TestKestrel(WorkerCase):
     async def test_prices_come_from_the_yaml(self) -> None:
         self.d.worker_catalog.worker_types["kestrel"]["prices"]["scout_hint_emeralds"] = 6
         self.assertIn("6", await self.say("@kestrel how much do you cost?"))
-        await self.say("@kestrel scout a village")
+        await self.order("@kestrel scout a village")
         self.assertEqual(self.emeralds(), 58)
 
     async def test_locked_place_costs_nothing_until_affinity_or_advancement(self) -> None:
@@ -550,13 +623,13 @@ class TestKestrel(WorkerCase):
         self.assertIn("Dragon", await self.say("@kestrel scout end city"))
         self.assertEqual((self.emeralds(), self.server.trips), (64, {}))
         self.server.refuse = {"humanai kestrel affinity": "KESTREL_AFFINITY player=P01 value=80"}
-        await self.say("@kestrel scout end city")
+        await self.order("@kestrel scout end city")
         self.assertEqual(self.emeralds(), 60)
 
     async def test_busy_scout_returns_payment_and_map(self) -> None:
         for code in ("locate_cooldown sec=45", "locate_slow", "owner_offline"):
             self.server.refuse = {"humanai kestrel dispatch": f"ERR {code}"}
-            shown = await self.say("@kestrel treasure map")
+            shown = await self.order("@kestrel treasure map")
             self.assertIn("payment back", shown)
             self.assertEqual(self.emeralds(), 64)
         self.assertIn("Found 3", self.maps())
@@ -564,6 +637,14 @@ class TestKestrel(WorkerCase):
     async def test_unknown_place_asks_again_and_costs_nothing(self) -> None:
         await self.say("@kestrel scout the golden palace")
         self.assertEqual((self.emeralds(), self.server.trips), (64, {}))
+
+    async def test_talking_about_maps_never_buys_one(self) -> None:
+        for line in ("thanks for the treasure map!", "I lost my treasure map", "tấm bản đồ kho báu hôm qua đẹp quá",
+                     "scout report was great, that village is lovely"):
+            with self.subTest(line=line):
+                await self.say(f"@kestrel {line}")
+                self.assertEqual((self.emeralds(), self.server.trips), (64, {}))
+        self.assertIn("Found 3", self.maps())
 
     async def test_question_gets_a_price_first(self) -> None:
         await self.say("@kestrel can you scout a village?")
@@ -582,9 +663,10 @@ class TestKestrel(WorkerCase):
 
     async def _crash(self, *, before: str = "", after: str = "") -> None:
         """Order a map, lose the server at that moment, restart the director, bring the server back."""
+        await self.say("@kestrel treasure map")
         self.server.down_before, self.server.down_after = before, after
         try:
-            await self.say("@kestrel treasure map")
+            await self.say("@kestrel yes")
         except RuntimeError:
             pass  # even the answer could not be delivered
         self.server.down = False
@@ -612,7 +694,7 @@ class TestKestrel(WorkerCase):
                 self.assertIn("Found 3", self.maps())
 
     async def test_cancel_and_going_home(self) -> None:
-        await self.say("@kestrel scout a village")
+        await self.order("@kestrel scout a village")
         self.d._last_worker_minute_at = 0
         await self.d._worker_minute(time.time() + 500)
         self.assertIn("Kestrel", self.server.bots)

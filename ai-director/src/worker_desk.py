@@ -24,6 +24,7 @@ from .log_watcher import LogEvent
 from .personality import is_guild_traitor
 from .rcon_client import MAX_RCON_CMD_BYTES
 from .worker_chat import (
+    CHANGING_INTENTS,
     TunnelPart,
     WorkerChatContext,
     asks_about_hiring,
@@ -31,8 +32,10 @@ from .worker_chat import (
     detect_worker_chat_intent,
     is_consent,
     is_hire_order,
+    is_polite_request,
     is_question,
     is_refusal,
+    is_sell_command,
     is_start_word,
     mentions,
     parse_chest_label,
@@ -55,7 +58,8 @@ _HIRE_TOOLS = {
 }
 _BUILDER_NAMES = ("Bram", "builder", "a builder", "thợ xây", "thợ")
 _CONFIRM_SEC = 60.0
-_UNKNOWN_COMMAND = ("Unknown or incomplete command", "Incorrect argument")
+_MAX_BLOCKS_FROM_ZONE = 48  # the mod sends a worker away beyond 64 blocks from the site (WRONG_SITE_BLOCKS)
+_UNKNOWN_COMMAND = ("Unknown or incomplete command", "Incorrect argument", " must not be ", "Expected ")
 # A server reply that slipped into a spoken line would look like this.
 _RAW_REPLY = re.compile(r"\bERR\b|\b(?:id|phase|escrow|paused|reason)=|\bSTOPPED\b")
 _WET_OR_BURNING = ("water", "lava", "seagrass", "tall_seagrass", "bubble_column", "fire", "soul_fire")
@@ -133,6 +137,7 @@ class WorkerDeskMixin:
         self._odette_pending_offers: dict[str, dict[str, Any]] = {}
         self._odette_daily_state: dict[str, dict[str, Any]] = {}
         self._kestrel_last_busy_at: float = 0.0
+        self._worker_talk_at: dict[str, float] = {}
         self._mira_custom_cats: dict[str, list[str]] = self._load_mira_categories_json()
 
     # ------------------------------------------------------------------ basics
@@ -235,8 +240,11 @@ class WorkerDeskMixin:
             return "none", args, ""
         args = dict(args)
         if own == "hire_companion":
-            named = next((c for c in _COMPANIONS if mentions(message, c)), "")
-            args["companion_id"] = named or self._companion_choice(args, message.lower())
+            # "Finn instead of Sera": trust the model between several names, else take the first one said
+            named = sorted((c for c in _COMPANIONS if mentions(message, c)), key=message.lower().find)
+            wanted = str(args.get("companion_id", "")).strip().lower()
+            choice = wanted if wanted in named else next(iter(named), "")
+            args["companion_id"] = choice or self._companion_choice(args, message.lower())
             names: tuple[str, ...] = (args["companion_id"],)
         else:
             names = (self._worker_first_name(wtype),) if wtype else _BUILDER_NAMES
@@ -342,6 +350,10 @@ class WorkerDeskMixin:
             if zone is None:
                 self._arm_worker_confirm(p, wtype, "hire", seconds=600.0)
                 return False, f"{await self._give_surveyor_wand(p, lang)} {problem}".strip()
+            if self._blocks_from_zone(zone, x, y, z) > _MAX_BLOCKS_FROM_ZONE:
+                # His pay chest is placed near the player: far from the work he would only travel to and fro.
+                self._arm_worker_confirm(p, wtype, "hire", seconds=600.0)
+                return False, self._wmsg("zone_far", lang)
         elif wtype == "odette":
             zone = (x - 32, y - 12, z - 32, x + 32, y + 20, z + 32)
 
@@ -372,6 +384,11 @@ class WorkerDeskMixin:
         if not here:
             return True, self._wmsg("hired_later", lang, next=nxt)
         return True, self._wmsg("hired", lang, npc=self._worker_first_name(wid), next=nxt)
+
+    @staticmethod
+    def _blocks_from_zone(zone: tuple[int, ...], x: int, y: int, z: int) -> float:
+        gaps = (max(min(a, b) - v, v - max(a, b), 0) for a, b, v in zip(zone[:3], zone[3:], (x, y, z)))
+        return math.sqrt(sum(g * g for g in gaps))
 
     async def _set_up_contract(
         self, p: str, wtype: str, zone: tuple[int, ...] | None, spots: list[tuple[int, int, int]]
@@ -596,6 +613,10 @@ class WorkerDeskMixin:
         self, p: str, wtype: str, wid: str, contract: dict[str, str] | None, text: str, lang: str
     ) -> str:
         intent = detect_worker_chat_intent(text)
+        if intent in CHANGING_INTENTS and is_question(text):
+            if contract and is_polite_request(text):
+                return self._wmsg("say_plainly", lang)
+            intent = "broker_status" if intent == "allow_sell" else "chat"
         pending = self._pending_worker_confirms.get(p.lower())
         if pending and pending["wtype"] == wtype:
             # Marking corners takes a while and other questions come up meanwhile; any other open question is dropped.
@@ -687,6 +708,8 @@ class WorkerDeskMixin:
             await self._worker_cmd(f'humanai worker setzone {cid} "minecraft:overworld" {box}')
             await self._worker_cmd(f"humanai {wtype} start {cid}")
             return self._wmsg("zone_set", lang)
+        if kind == "sell":
+            return await self._odette_allow(cid, contract, pending["items"], pending["reserve"], lang)
         if kind == "propose":
             for x, y, z, cat in pending["plan"]:
                 await self._worker_cmd(f"humanai mira labelpos {cid} {x} {y} {z} {cat}")
@@ -804,6 +827,10 @@ class WorkerDeskMixin:
         name = str(ch.get("display_name", wid))
         nxt = await self._worker_next_step(contract, lang) if contract else self._wmsg("next_trip", lang)
         fallback = self._wmsg("talk", lang, next=nxt)
+        now = time.time()
+        if now - self._worker_talk_at.get(p.lower(), 0.0) < self.settings.chat_cooldown_sec:
+            return fallback  # the same limit on language model calls as for every other NPC
+        self._worker_talk_at[p.lower()] = now
         c = contract or {}
         facts = build_worker_llm_context(WorkerChatContext(
             display_name=name, worker_type=wtype, units_done=int(c.get("units", 0)), wages_paid=int(c.get("wages", 0)),
@@ -1024,21 +1051,32 @@ class WorkerDeskMixin:
             await self._worker_say(offer["player"], "odette", self._wmsg("odette_ignored", self._worker_lang()))
             await self._send_greeting_odette_away()
 
+    @staticmethod
+    def _goods_text(items: tuple[str, ...]) -> str:
+        return ", ".join(i.split(":")[1].replace("_", " ") for i in items)
+
+    async def _odette_allow(
+        self, cid: str, contract: dict[str, str], items: tuple[str, ...], reserve: int, lang: str
+    ) -> str:
+        for item in items:
+            await self._worker_cmd(f'humanai odette allow {cid} "{item}" {reserve}')
+        key = "odette_allowed" if reserve else "odette_allowed_all"
+        done = self._wmsg(key, lang, items=self._goods_text(items), reserve=reserve)
+        return f"{done} {await self._worker_next_step(contract, lang)}"
+
     async def _odette_turn(self, p: str, cid: str, contract: dict[str, str], text: str, intent: str, lang: str) -> str:
         if intent in {"allow_sell", "revoke_sell"}:
             order = parse_sell_order(text)
             if not order.items:
                 return self._wmsg("odette_which_item", lang)
-            names = ", ".join(i.split(":")[1].replace("_", " ") for i in order.items)
-            for item in order.items:
-                if intent == "revoke_sell":
-                    await self._worker_cmd(f'humanai odette revoke {cid} "{item}"')
-                else:
-                    await self._worker_cmd(f'humanai odette allow {cid} "{item}" {order.reserve}')
             if intent == "revoke_sell":
-                return self._wmsg("odette_revoked", lang, items=names)
-            key = "odette_allowed" if order.reserve else "odette_allowed_all"
-            return f"{self._wmsg(key, lang, items=names, reserve=order.reserve)} {await self._worker_next_step(contract, lang)}"
+                for item in order.items:
+                    await self._worker_cmd(f'humanai odette revoke {cid} "{item}"')
+                return self._wmsg("odette_revoked", lang, items=self._goods_text(order.items))
+            if not is_sell_command(text):
+                self._arm_worker_confirm(p, "odette", "sell", items=order.items, reserve=order.reserve)
+                return self._wmsg("odette_ask_sell", lang, items=self._goods_text(order.items), reserve=order.reserve)
+            return await self._odette_allow(cid, contract, order.items, order.reserve, lang)
         if intent == "daily_quest":
             q = await self._issue_odette_daily_quest(p)
             if q is None:
@@ -1208,11 +1246,10 @@ class WorkerDeskMixin:
         if service == "guide":
             return await self._kestrel_guide_quote(p, target, lang)
         cost = self.worker_catalog.get_price("kestrel", f"{service}_emeralds", 4)
-        if is_question(text):
-            self._arm_worker_confirm(p, "kestrel", "trip", service=service, target=target, cost=cost)
-            key = "kestrel_cost" if service == "scout_hint" else "kestrel_cost_map"
-            return self._wmsg("kestrel_ask_trip", lang, cost=self._wmsg(key, lang, cost=cost))
-        return await self._kestrel_trip(p, service, target, cost, lang)
+        # Paid work always needs a yes: "I lost my treasure map" is not an order for a new one.
+        self._arm_worker_confirm(p, "kestrel", "trip", service=service, target=target, cost=cost)
+        key = "kestrel_cost" if service == "scout_hint" else "kestrel_cost_map"
+        return self._wmsg("kestrel_ask_trip", lang, cost=self._wmsg(key, lang, cost=cost))
 
     async def _ensure_kestrel(self, p: str) -> None:
         await self._bring_worker(p, {"type": "kestrel"})
@@ -1523,7 +1560,10 @@ class WorkerDeskMixin:
             log.warning("Worker contracts could not be listed: %s", exc)
             return
         for c in contracts:
-            if c.get("online") == "true" and c.get("turn") == "true" and c["worker"] in self.worker_catalog.characters:
+            if (
+                c.get("online") == "true" and c.get("turn") == "true"
+                and c["type"] in _WORKER_TYPES and c["worker"] in self.worker_catalog.characters
+            ):
                 self._active_workers[c["worker"]] = {
                     "mc_name": self._worker_name(c["worker"]), "owner": c["owner"], "worker_type": c["type"],
                 }
@@ -1600,7 +1640,7 @@ class WorkerDeskMixin:
             try:
                 resp = await self.rcon.command(cmd) or ""
                 if any(u in resp for u in _UNKNOWN_COMMAND):
-                    log.warning("Server mod does not know: %s", cmd[:80])
+                    log.warning("Server mod did not accept: %s (%s)", cmd[:80], resp[:80])
             except Exception as exc:  # noqa: BLE001
                 ok = False
                 log.warning("Worker settings not delivered (%s): %s", cmd[:80], exc)

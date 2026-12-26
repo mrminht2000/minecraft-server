@@ -595,6 +595,9 @@ messages:
   worker_err_claimed_by:
     en: "That belongs to someone else. I will not touch it."
     vi: "Chỗ đó là của người khác. Ta không đụng vào."
+  worker_err_too_many_segments:
+    en: "That plan is long enough. Let me finish it first."
+    vi: "Kế hoạch dài thế là đủ. Để ta đào xong đã."
   worker_err_too_far:
     en: "That is too far from the work site."
     vi: "Chỗ đó xa nơi làm việc quá."
@@ -853,6 +856,15 @@ messages:
     en: "west"
     vi: "tây"
 
+  worker_zone_far:
+    en: "That area is far from here. Go there, then say 'yes' again."
+    vi: "Vùng đó xa đây quá. Hãy tới gần rồi nói 'đồng ý' lần nữa."
+  worker_say_plainly:
+    en: "If you want that done, give me a plain order and I will."
+    vi: "Muốn ta làm thì cứ ra lệnh rõ ràng, ta làm ngay."
+  worker_odette_ask_sell:
+    en: "Shall I sell {items} and keep {reserve}? Say 'yes'."
+    vi: "Ta bán {items}, giữ lại {reserve} nhé? Nói 'đồng ý'."
   worker_kestrel_ask_trip:
     en: "That trip costs {cost}. Say 'yes' and I set out."
     vi: "Chuyến đó giá {cost}. Nói 'đồng ý' là ta đi."

@@ -164,10 +164,13 @@ public final class DorinMinerManager {
         return String.format(Locale.ROOT, "DORIN_SUPPLY id=%s pos=%d,%d,%d", c.id, pos.getX(), pos.getY(), pos.getZ());
     }
 
+    private static final int MAX_SEGMENTS = 16;
+
     public String addSegment(String id, String typeRaw, String dirRaw, int length, String profileRaw) {
         WorkerContractManager.WorkerContract c = getDorinContract(id);
         if (c == null) return "ERR not_found_or_not_dorin";
         if (!H3DorinPolicy.isValidSegmentLength(length)) return "ERR bad_length_1_1024";
+        if (c.dorinSegments.size() >= MAX_SEGMENTS) return "ERR too_many_segments";
         H3DorinPolicy.SegmentType type = H3DorinPolicy.parseSegmentType(typeRaw);
         H3DorinPolicy.Direction2D dir = H3DorinPolicy.parseDirection(dirRaw);
         H3DorinPolicy.Profile prof = H3DorinPolicy.parseProfile(profileRaw);
@@ -766,7 +769,8 @@ public final class DorinMinerManager {
             rt.retryAtTick = serverTick + UNPAID_RETRY_TICKS;
             return false;
         }
-        c.paidUnitsRemaining = Math.max(1, (int) Math.floor(blocksPerEmerald / Math.max(1.0, c.priceMultiplier)));
+        c.paidUnitsRemaining = Math.max(1, (int) Math.floor(
+                wm.getSyncedPrice(c, "blocks_per_emerald", blocksPerEmerald) / Math.max(1.0, c.priceMultiplier)));
         return true;
     }
 

@@ -126,9 +126,34 @@ def is_start_word(message: str) -> bool:
 def is_question(message: str) -> bool:
     plain = _clean(strip_tags(message))
     return "?" in (message or "") or bool(
-        re.match(r"(?:can|could|would|will|do|does|is|are|what|how|who|where|when|why|which)\b", plain)
-        or re.search(r"\b(?:khong|bao nhieu|the nao|o dau|gi vay)$", plain)
+        re.match(
+            r"(?:can|could|would|will|should|may|do|does|did|have|has|had|is|are|was|were|what|how|who|where|when|why|which)\b", plain
+        )
+        or re.search(r"\b(?:khong|bao nhieu|the nao|o dau|gi vay|bao gio|khi nao)$", plain)
+        or re.search(r"\bchưa$", strip_tags(message).lower().strip(" .!"))
     )
+
+
+# Wishes that change a contract, a sign or what may be sold. A question is never such a wish.
+CHANGING_INTENTS = frozenset({
+    "mine_ores_on", "mine_ores_off", "discard_cobble_on", "discard_cobble_off", "bonemeal_on", "bonemeal_off",
+    "feeding_on", "feeding_off", "set_pen_cap", "set_pen", "add_field", "approve_bell", "label_chest",
+    "allow_sell", "revoke_sell", "reroll_quest", "expand_zone", "resume", "pause", "stop",
+})
+
+
+def is_polite_request(message: str) -> bool:
+    """ "can you mine ores?": wants something, but worded as a question."""
+    return bool(re.match(r"(?:can|could|would|will) you\b", _clean(strip_tags(message))))
+
+
+def is_sell_command(message: str) -> bool:
+    """The sentence itself orders the sale ("sell wheat", "hãy bán lúa mì"), it does not just talk about selling."""
+    return not is_question(message) and bool(re.match(
+        r"(?:(?:please|ok|okay|yes|now|and|also|just|you (?:can|may|should)|i (?:want|allow|need) you to|i d like you to|let s|"
+        r"hay|nho|giup|lam on|cu|duoc roi|gio|cho phep|duoc phep|ta muon|toi muon|minh muon|ta|toi|minh|em)\s+)*"
+        r"(?:sell|ban)\b", _clean(strip_tags(message))
+    ))
 
 
 def asks_about_hiring(message: str) -> bool:
@@ -238,6 +263,8 @@ _SELLABLE: tuple[tuple[tuple[str, ...], str], ...] = (
     (("mutton", "thịt cừu"), "mutton"),
     (("rabbit", "thịt thỏ"), "rabbit"),
 )
+# Without accents these read as other words ("to", "than", "da"), so they count only in accented text.
+_ACCENTS_NEEDED = frozenset({"tơ", "chỉ", "bí", "da", "than", "que", "mía", "dưa"})
 _NO_SELL = re.compile(
     r"\b(?:don t|dont|do not|stop|no longer|never|dung|khong|thoi|ngung|ngung lai|cam)\s+(?:cho\s+|phep\s+|co\s+|duoc\s+)*(?:sell|selling|ban)\b"
 )
@@ -256,9 +283,10 @@ def parse_sell_order(message: str) -> SellOrder:
     # Longest name first; a matched name is taken out so "thịt thỏ" is not also "da"/"thỏ" of another item.
     names = sorted(((n, iid) for ns, iid in _SELLABLE for n in ns), key=lambda x: -len(x[0]))
     rest = text.lower()
+    accented = _strip_vi(rest) != rest
     items: list[str] = []
     for name, iid in names:
-        if mentions(rest, name):
+        if (accented or name not in _ACCENTS_NEEDED) and mentions(rest, name):
             full = f"minecraft:{iid}"
             if full not in items:
                 items.append(full)
