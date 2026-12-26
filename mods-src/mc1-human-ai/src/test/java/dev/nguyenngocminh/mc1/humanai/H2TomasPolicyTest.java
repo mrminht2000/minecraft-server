@@ -44,6 +44,20 @@ public final class H2TomasPolicyTest {
         H2TomasPolicy.FieldBox f3 = new H2TomasPolicy.FieldBox(96, 64, 0, 127, 68, 31);  // 2x2=4 chunks -> union=6
         checkEq("chunk_union_count_6", 6, H2TomasPolicy.countDistinctChunks(List.of(f1, f2, f3)));
 
+        // Chests are held even when the fields alone use up all 64 chunks
+        H2TomasPolicy.FieldBox low = new H2TomasPolicy.FieldBox(0, 64, 0, 63, 64, 63);
+        H2TomasPolicy.FieldBox high = new H2TomasPolicy.FieldBox(64, 64, 0, 127, 64, 63);
+        List<H2TomasPolicy.FieldBox> full = List.of(low, high, new H2TomasPolicy.FieldBox(0, 64, 64, 63, 64, 127),
+                new H2TomasPolicy.FieldBox(64, 64, 64, 127, 64, 127));
+        checkEq("four_fields_use_64_chunks", 64, H2TomasPolicy.countDistinctChunks(full));
+        long pay = H2TomasPolicy.chunkKey(-3, 9);
+        long produce = H2TomasPolicy.chunkKey(20, -2);
+        List<Long> held = H2TomasPolicy.chunksToHold(full, List.of(pay, produce));
+        checkEq("held_chunks_capped", 64, held.size());
+        check("chest_chunks_held", held.contains(pay) && held.contains(produce));
+        checkEq("chest_in_field_counts_once", 16, H2TomasPolicy.chunksToHold(List.of(low), List.of(H2TomasPolicy.chunkKey(0, 0))).size());
+        checkEq("nothing_held_without_field", 0, H2TomasPolicy.chunksToHold(List.of(), List.of(pay)).size());
+
         // 3. Wake threshold (>= 64 mature OR >= 30% of planted)
         check("wake_64_mature_small_pct", H2TomasPolicy.shouldWakeForHarvest(64, 500));
         check("wake_30pct_small_field", H2TomasPolicy.shouldWakeForHarvest(3, 10));
@@ -84,10 +98,19 @@ public final class H2TomasPolicyTest {
         checkEq("cap_clamp_low", 1, H2TomasPolicy.clampPenCap(0));
         checkEq("cap_clamp_ok", 12, H2TomasPolicy.clampPenCap(12));
         checkEq("cap_clamp_high", 24, H2TomasPolicy.clampPenCap(99));
-        check("feed_denied_when_opt_in_false", !H2TomasPolicy.canFeedSpecies(false, 2, 24));
-        check("feed_denied_at_cap_24", !H2TomasPolicy.canFeedSpecies(true, 24, 24));
-        check("feed_denied_at_custom_cap_12", !H2TomasPolicy.canFeedSpecies(true, 12, 12));
-        check("feed_allowed_below_cap", H2TomasPolicy.canFeedSpecies(true, 10, 12));
+        check("feed_denied_when_opt_in_false", !H2TomasPolicy.canFeedSpecies(false, 2, 0, 24));
+        check("feed_denied_at_cap_24", !H2TomasPolicy.canFeedSpecies(true, 24, 0, 24));
+        check("feed_denied_at_custom_cap_12", !H2TomasPolicy.canFeedSpecies(true, 12, 0, 12));
+        check("feed_allowed_below_cap", H2TomasPolicy.canFeedSpecies(true, 10, 0, 12));
+        // Fed again and again before the first young are born: never more than the cap in the end
+        for (int start = 2; start <= 24; start++) {
+            int inLove = 0;
+            while (start - inLove >= 2 && H2TomasPolicy.canFeedSpecies(true, start, inLove, 24)) inLove += 2;
+            check("herd_of_" + start + "_stays_within_cap", start + inLove / 2 <= 24);
+        }
+        check("feed_last_free_place", H2TomasPolicy.canFeedSpecies(true, 22, 2, 24));
+        check("feed_denied_when_young_fill_the_pen", !H2TomasPolicy.canFeedSpecies(true, 23, 2, 24));
+        check("feed_counts_a_single_one_in_love", !H2TomasPolicy.canFeedSpecies(true, 23, 1, 24));
 
         // 6. Seed reserve: never consume food needed to replant existing crops
         checkEq("reserve_zero_if_stock_le_planted", 0, H2TomasPolicy.feedableFoodAvailable(20, 20));
