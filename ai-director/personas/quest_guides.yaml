@@ -31,9 +31,6 @@ guides:
   "deliver_item:minecraft:iron_ingot":
     label_en: "iron ingot"
     label_vi: "thỏi sắt"
-    worker_hint_id: "mira"
-    worker_hint_en: "You have Mira hired — she can mine iron ore nearby if you ask."
-    worker_hint_vi: "Bạn đang thuê Mira — có thể nhờ cô ấy đào quặng sắt gần đây."
     tips_en:
       - "Mine iron ore on stony mountain peaks or inside deepslate caves, then smelt raw iron."
       - "Bring a stone pickaxe or better — Fortune increases raw iron from every ore block."
@@ -46,9 +43,6 @@ guides:
   "deliver_item:minecraft:redstone":
     label_en: "redstone dust"
     label_vi: "bột redstone"
-    worker_hint_id: "mira"
-    worker_hint_en: "You have Mira hired — she can gather ore veins while you explore."
-    worker_hint_vi: "Bạn đang thuê Mira — cô ấy có thể phụ đào mạch quặng gần đó."
     tips_en:
       - "Dig deep below Y=16, especially near bedrock, using an iron pickaxe or higher."
       - "Fortune III boosts each redstone ore block substantially."
@@ -97,9 +91,6 @@ guides:
   "deliver_item:minecraft:quartz":
     label_en: "nether quartz"
     label_vi: "thạch anh địa ngục"
-    worker_hint_id: "mira"
-    worker_hint_en: "You have Mira hired — she can mine quartz veins in safe tunnels if asked."
-    worker_hint_vi: "Bạn đang thuê Mira — có thể nhờ cô ấy đào mạch thạch anh trong hầm an toàn."
     tips_en:
       - "Enter the Nether and mine white quartz veins embedded in netherrack across most biomes."
       - "Any wooden pickaxe or better works; Fortune multiplies the quartz shards gained."
@@ -112,9 +103,6 @@ guides:
   "deliver_item:minecraft:netherrack":
     label_en: "netherrack"
     label_vi: "đá địa ngục"
-    worker_hint_id: "mira"
-    worker_hint_en: "You have Mira hired — she can clear netherrack quickly for you."
-    worker_hint_vi: "Bạn đang thuê Mira — cô ấy có thể phụ đào netherrack rất nhanh."
     tips_en:
       - "Netherrack lines almost every cave and ceiling in the Nether and breaks rapidly."
       - "An Efficiency pickaxe clears a full stack in seconds — mind hidden lava pockets."
@@ -139,9 +127,6 @@ guides:
   "deliver_item:minecraft:cobblestone":
     label_en: "cobblestone"
     label_vi: "đá cuội"
-    worker_hint_id: "mira"
-    worker_hint_en: "You have Mira hired — she can quarry stone for you."
-    worker_hint_vi: "Bạn đang thuê Mira — cô ấy có thể đào đá cuội giúp bạn."
     tips_en:
       - "Mine plain stone just beneath grass or dirt with any pickaxe without Silk Touch."
       - "A cobblestone generator using water and lava supplies endless stone safely at base."
@@ -241,9 +226,6 @@ guides:
   "deliver_item:minecraft:raw_copper":
     label_en: "raw copper"
     label_vi: "đồng thô"
-    worker_hint_id: "mira"
-    worker_hint_en: "You have Mira hired — she can mine copper ore veins nearby."
-    worker_hint_vi: "Bạn đang thuê Mira — cô ấy có thể phụ đào mạch quặng đồng."
     tips_en:
       - "Copper veins sit densely in shallow caves and dripstone caverns from Y=0 to Y=96."
       - "Use a stone pickaxe or higher; Fortune yields large piles of raw copper per block."
