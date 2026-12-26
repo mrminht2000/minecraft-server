@@ -23,6 +23,9 @@ class WorkerChatContext:
 
 _INTENT_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("mark_drop_chest", ("drop chest", "shared chest", "inbox chest", "ruong chung", "do chung")),
+    ("cancel_trip", ("cancel trip", "cancel the trip", "cancel my trip", "call off", "huy chuyen", "huy don", "thoi chuyen")),
+    ("approve_bell", ("approve bell", "dig under the bell", "dig near the bell", "cho dao gan chuong", "cho dao vung chuong", "duoc dao vung chuong")),
+    ("set_pen", ("this is the pen", "set pen", "set the pen", "animal pen here", "chuong thu day", "day la chuong", "chon chuong", "dat chuong")),
     ("propose_layout", ("propose", "suggest layout", "storage layout", "de xuat", "chia kho", "sap xep lai kho")),
     ("label_chest", ("this chest", "ruong nay de", "ruong nay chua", "de o ruong nay", "in this chest")),
     ("set_pen_cap", ("gioi han chuong", "pen cap", "cap the pen", "cap pen", "max animals", "toi da chuong")),
@@ -44,8 +47,8 @@ _INTENT_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("reroll_quest", ("reroll task", "reroll quest", "change quest", "new task instead", "doi viec khac", "doi nhiem vu", "doi viec")),
     ("turn_in_quest", ("turn in", "hand in", "deliver task", "deliver quest", "complete task", "complete quest", "nop nhiem vu", "tra nhiem vu", "nop hang", "giao hang", "hoan thanh nhiem vu")),
     ("daily_quest", ("task today", "quest today", "daily task", "daily quest", "hom nay co viec", "co viec gi khong", "nhiem vu hom nay")),
-    ("broker_status", ("sold today", "how much sold", "daily cap", "hom nay ban bao nhieu", "ban duoc bao nhieu", "tran hom nay")),
-    ("allow_sell", ("sell", "ban lua", "ban giay", "ban ca rot", "ban khoai", "ban mia", "ban bi", "ban dua", "ban thit", "cho phep ban")),
+    ("broker_status", ("sold today", "how much sold", "ban bao nhieu", "ban duoc gi", "daily cap", "hom nay ban bao nhieu", "ban duoc bao nhieu", "tran hom nay")),
+    ("allow_sell", ("sell", "cho phep ban")),
     ("stop", ("quit", "dismiss", "stop working", "leave", "fire you", "nghi viec", "thoi viec", "cho nghi", "tra do")),
     ("pause", ("pause", "hold on", "wait here", "tam dung", "dung lai", "nghi mot chut")),
     ("resume", ("resume", "continue", "keep going", "lam tiep", "tiep tuc")),
@@ -54,11 +57,32 @@ _INTENT_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("ask_price", ("how much", "cost", "price", "rate", "wage", "fee", "gia bao nhieu", "bao nhieu", "ton bao nhieu", "phi")),
     ("queue_status", ("queue", "wait", "turn", "hang cho", "bao lau", "thu may")),
     ("status", ("status", "progress", "balance", "done", "tien do", "con bao nhieu", "so du", "lam duoc")),
-    ("confirm_no", ("thoi huy", "cancel", "deny", "khong", "thoi", "no")),
-    ("confirm_yes", ("dong y", "chap nhan", "confirm", "agree", "chot", "yes", "ok", "co")),
 )
 
 _CONFIRM_REQUIRED_INTENTS: frozenset[str] = frozenset({"expand_zone", "change_task", "stop", "propose_layout", "feeding_on"})
+
+_YES = frozenset({
+    "yes", "yeah", "yep", "yup", "aye", "sure", "ok", "okay", "oke", "okie", "confirm", "agree", "agreed", "deal", "accept",
+    "go ahead", "do it", "of course", "absolutely",
+    "u", "uh", "um", "vang", "da", "co", "duoc", "dong y", "chap nhan", "chot", "xac nhan", "nhat tri", "hop tac", "lam di",
+})
+_YES_TAIL = frozenset({
+    "please", "do it", "go ahead", "hire him", "hire her", "hire them", "deal", "thanks", "thank you", "let s go", "yes",
+    "di", "nhe", "nha", "a", "luon", "thue di", "thue luon", "thue nhe", "ban oi", "em", "anh", "roi", "ngay", "dong y", "vang",
+})
+_NO = frozenset({
+    "no", "nope", "nah", "cancel", "deny", "decline", "never mind", "nevermind", "not now", "no thanks", "no thank you", "stop",
+    "khong", "thoi", "huy", "thoi huy", "huy di", "thoi khong", "khong can", "khong thue", "de sau", "thoi de sau", "dung", "khoi",
+})
+_START = frozenset({"start", "begin", "done", "ready", "start work", "bat dau", "bat dau di", "xong", "xong roi", "san sang", "lam di"})
+
+# Any of these makes a sentence a question, a doubt or a refusal, never an order to hire.
+_NOT_AN_ORDER = re.compile(
+    r"\b(?:can i|could|should|would i|may|might|maybe|if|when|how|what|who|why|which|where|any|anyone|anybody|someone|"
+    r"somebody|don t|dont|not|never|no|later|cost|price|is there|are there|do you|tell me|about|"
+    r"khong|dung|chua|neu|khi|bao nhieu|gia|ai|co the|duoc|sao|nao|the nao|tai sao|lam gi|gi|thu)\b"
+)
+_HIRE_VERB = r"(?:hire|recruit|employ|thue|tuyen)"
 
 
 def _clean(text: str) -> str:
@@ -67,11 +91,258 @@ def _clean(text: str) -> str:
     return re.sub(r"\s+", " ", plain).strip()
 
 
+def strip_tags(message: str) -> str:
+    """The message without its leading or inline @mentions."""
+    return re.sub(r"\s+", " ", re.sub(r"@\w+[,:]?", " ", message or "")).strip()
+
+
+def is_consent(message: str) -> bool:
+    """True only for a message that is nothing but a clear yes."""
+    if "?" in (message or ""):
+        return False
+    plain = _clean(strip_tags(message))
+    if plain in _YES:
+        return True
+    head = next((y for y in sorted(_YES, key=len, reverse=True) if plain.startswith(y + " ")), "")
+    if not head:
+        return False
+    rest = plain[len(head) :].strip()
+    while rest:
+        tail = next((t for t in sorted(_YES_TAIL, key=len, reverse=True) if rest == t or rest.startswith(t + " ")), "")
+        if not tail:
+            return False
+        rest = rest[len(tail) :].strip()
+    return True
+
+
+def is_refusal(message: str) -> bool:
+    return _clean(strip_tags(message)) in _NO
+
+
+def is_start_word(message: str) -> bool:
+    return _clean(strip_tags(message)) in _START
+
+
+def is_question(message: str) -> bool:
+    plain = _clean(strip_tags(message))
+    return "?" in (message or "") or bool(
+        re.match(r"(?:can|could|would|will|do|does|is|are|what|how|who|where|when|why|which)\b", plain)
+        or re.search(r"\b(?:khong|bao nhieu|the nao|o dau|gi vay)$", plain)
+    )
+
+
+def asks_about_hiring(message: str) -> bool:
+    return bool(re.search(rf"\b(?:{_HIRE_VERB[3:-1]}|hiring|hired|for hire)\b", _clean(strip_tags(message))))
+
+
+def is_hire_order(message: str, names: tuple[str, ...]) -> bool:
+    """True when the message itself orders this hire ("hire Dorin", "thuê Dorin"); questions and doubts never do."""
+    if "?" in (message or ""):
+        return False
+    # "cần" (need) and "đừng"/"không" (don't) must not be confused with English "can" or lost to accent folding.
+    raw = re.sub(r"\bcần\b", "muon", strip_tags(message).lower())
+    plain = _clean(raw)
+    name = "|".join(re.escape(_clean(n)) for n in names)
+    if not re.search(rf"\b{_HIRE_VERB}\s+(?:\w+\s+){{0,2}}?(?:{name})\b", plain):
+        return False
+    return not _NOT_AN_ORDER.search(plain)
+
+
+def mentions(message: str, *phrases: str) -> bool:
+    """Whole-word search. Accents count when the player typed them, so "thanh" is not "than" and "năm" is not "nam"."""
+    raw = re.sub(r"\s+", " ", (message or "").lower())
+    plain = _clean(message)
+    accented = _strip_vi(raw) != raw
+    for ph in phrases:
+        low = ph.lower()
+        has_accent = _strip_vi(low) != low
+        hay, needle = (raw, low) if (accented and has_accent) else (plain, _clean(low))
+        if accented and not has_accent and re.search(rf"(?<!\w){re.escape(low)}(?!\w)", raw) is None:
+            continue
+        if re.search(rf"(?<!\w){re.escape(needle)}(?!\w)", hay):
+            return True
+    return False
+
+
+_CHEST_WORDS = ("chest", "barrel", "box", "paybox", "rương", "hòm", "hộp", "thùng")
+_CHEST_ROLES: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("drop", ("drop chest", "shared chest", "inbox chest", "rương chung", "đồ chung")),
+    ("pay", ("pay chest", "paybox", "pay box", "wage chest", "wages", "salary", "lương")),
+    ("stock", ("stock chest", "stock", "goods chest", "goods", "rương hàng", "hàng bán", "hàng hóa")),
+    ("supply", ("supply chest", "supply", "supplies", "vật tư")),
+    ("output", ("output chest", "output", "mined goods", "đầu ra", "đồ đào được", "chứa đồ đào")),
+    ("produce", ("produce chest", "produce", "harvest chest", "nông sản")),
+)
+
+
+def parse_chest_role(message: str) -> str:
+    """Role the player gives to the chest in sight, or "" (questions about a chest give no role)."""
+    if is_question(message) or not mentions(message, *_CHEST_WORDS):
+        return ""
+    return next((role for role, words in _CHEST_ROLES if mentions(message, *words)), "")
+
+
+def parse_chest_label(message: str) -> list[str]:
+    """What belongs in the chest: "rương này để gỗ và đá" -> ["gỗ", "đá"]. At most 4 sign lines of 15 characters."""
+    text = strip_tags(message).strip(" .!?")
+    for pat in (
+        r"(?:put|store|keep)\s+(.+?)\s+(?:in|into)\s+(?:this|that|the)\s+chest",
+        r"(?:để|cất|bỏ|de|cat|bo)\s+(.+?)\s+(?:ở|vào|trong|o|vao)\s+(?:cái\s+)?(?:rương này|ruong nay)",
+        r"(?:this chest|rương này|ruong nay)\s*(?:is\s+)?(?:for|holds?|dùng để|để|chứa|đựng|cho|là|dung de|de|chua|dung|la)?\s*(?:để|đựng|chứa)?\s*(.+)$",
+    ):
+        m = re.search(pat, text, re.IGNORECASE)
+        if m:
+            break
+    else:
+        return []
+    out: list[str] = []
+    for part in re.split(r"\s*(?:,|/|;|&|\+|\bvà\b|\bva\b|\band\b|\bvới\b)\s*", m.group(1), flags=re.IGNORECASE):
+        word = re.sub(r"\s+(?:nhé|nha|đi|thôi|giúp ta|giúp tôi|please|only|nhe|di)$", "", part.strip(), flags=re.IGNORECASE)
+        if word:
+            out.append(word[:15])
+    return out[:4]
+
+
+_SELLABLE: tuple[tuple[tuple[str, ...], str], ...] = (
+    (("rotten flesh", "thịt thối"), "rotten_flesh"),
+    (("iron ingot", "iron", "sắt", "thỏi sắt", "thanh sắt"), "iron_ingot"),
+    (("gold ingot", "gold", "vàng", "thỏi vàng"), "gold_ingot"),
+    (("diamond", "diamonds", "kim cương"), "diamond"),
+    (("wheat", "lúa mì", "lúa"), "wheat"),
+    (("paper", "giấy"), "paper"),
+    (("carrot", "carrots", "cà rốt"), "carrot"),
+    (("potato", "potatoes", "khoai tây", "khoai"), "potato"),
+    (("beetroot", "beetroots", "củ dền"), "beetroot"),
+    (("pumpkin", "pumpkins", "bí ngô", "bí đỏ", "bí"), "pumpkin"),
+    (("melon", "melons", "dưa hấu", "dưa"), "melon"),
+    (("sugar cane", "sugarcane", "mía"), "sugar_cane"),
+    (("sweet berries", "berries", "quả mọng"), "sweet_berries"),
+    (("stick", "sticks", "que gỗ", "que", "gậy"), "stick"),
+    (("coal", "than", "than đá"), "coal"),
+    (("string", "sợi chỉ", "chỉ", "tơ"), "string"),
+    (("feather", "feathers", "lông vũ", "lông gà"), "feather"),
+    (("flint", "đá lửa"), "flint"),
+    (("leather", "da", "da bò"), "leather"),
+    (("rabbit hide", "da thỏ"), "rabbit_hide"),
+    (("ink sac", "ink", "túi mực"), "ink_sac"),
+    (("book", "books", "sách"), "book"),
+    (("glass bottle", "chai thủy tinh"), "glass_bottle"),
+    (("nether wart", "bướu nether"), "nether_wart"),
+    (("clay ball", "clay", "đất sét"), "clay_ball"),
+    (("quartz", "thạch anh"), "quartz"),
+    (("cod", "cá tuyết"), "cod"),
+    (("salmon", "cá hồi"), "salmon"),
+    (("chicken", "thịt gà"), "chicken"),
+    (("porkchop", "pork", "thịt heo", "thịt lợn"), "porkchop"),
+    (("beef", "thịt bò"), "beef"),
+    (("mutton", "thịt cừu"), "mutton"),
+    (("rabbit", "thịt thỏ"), "rabbit"),
+)
+_NO_SELL = re.compile(
+    r"\b(?:don t|dont|do not|stop|no longer|never|dung|khong|thoi|ngung|ngung lai|cam)\s+(?:cho\s+|phep\s+|co\s+|duoc\s+)*(?:sell|selling|ban)\b"
+)
+
+
+@dataclass(frozen=True)
+class SellOrder:
+    items: tuple[str, ...]  # minecraft:... ids, empty when no known item was named
+    revoke: bool
+    reserve: int
+
+
+def parse_sell_order(message: str) -> SellOrder:
+    text = strip_tags(message)
+    plain = _clean(text)
+    # Longest name first; a matched name is taken out so "thịt thỏ" is not also "da"/"thỏ" of another item.
+    names = sorted(((n, iid) for ns, iid in _SELLABLE for n in ns), key=lambda x: -len(x[0]))
+    rest = text.lower()
+    items: list[str] = []
+    for name, iid in names:
+        if mentions(rest, name):
+            full = f"minecraft:{iid}"
+            if full not in items:
+                items.append(full)
+            rest = re.sub(rf"(?<!\w){re.escape(name)}(?!\w)", " , ", rest)
+            rest = rest if _strip_vi(name) == name else re.sub(rf"(?<!\w){re.escape(_strip_vi(name))}(?!\w)", " , ", rest)
+    for iid in re.findall(r"minecraft:[a-z0-9_]+", text.lower()):
+        if iid not in items:
+            items.append(iid)
+    reserve = 0
+    m = re.search(
+        r"\b(?:chua|giu|de lai|keep|reserve|leave|spare)\s+(?:lai\s+|at least\s+|it nhat\s+)?(\d{1,5}|a|one|mot)\s*(stacks?|chong)?\b", plain
+    )
+    if m:
+        n = int(m.group(1)) if m.group(1).isdigit() else 1
+        reserve = n * 64 if m.group(2) else n
+    return SellOrder(tuple(items), bool(_NO_SELL.search(plain)), min(reserve, 100_000))
+
+
+@dataclass(frozen=True)
+class TunnelPart:
+    kind: str  # horizontal | stairs_down | stairs_up
+    direction: str  # north | south | east | west | "" when not said
+    length: int  # 0 when not said
+    profile: str  # 1x2 | 2x3 | 3x3 | ""
+    target_y: int | None
+
+
+_DIRECTIONS = (("north", ("north", "bắc")), ("south", ("south", "nam")), ("east", ("east", "đông")), ("west", ("west", "tây")))
+
+
+def parse_tunnel_plan(message: str) -> list[TunnelPart]:
+    """Every stretch the player described, in order: stairs to a depth, then a tunnel, and so on."""
+    parts: list[TunnelPart] = []
+    splitter = r"\s*(?:[,;]|\band then\b|\bthen\b|\brồi\b|\broi\b|\bsau đó\b|\bsau do\b|\btiếp theo\b|\btiep theo\b)\s*"
+    for clause in re.split(splitter, strip_tags(message).lower()):
+        if not clause:
+            continue
+        m_prof = re.search(r"\b([123])\s*[x×]\s*([23])\b", clause)
+        profile = f"{m_prof.group(1)}x{m_prof.group(2)}" if m_prof else ""
+        profile = profile if profile in {"1x2", "2x3", "3x3"} else ""
+        rest = clause.replace(m_prof.group(0), " ") if m_prof else clause
+        m_y = re.search(r"\by\s*[=:]?\s*(-?\d{1,3})\b", rest)
+        target_y = int(m_y.group(1)) if m_y else None
+        rest = rest.replace(m_y.group(0), " ") if m_y else rest
+        m_len = re.search(r"(?<![\w-])(\d{1,5})\b", rest)
+        length = int(m_len.group(1)) if m_len else 0
+        direction = next((d for d, words in _DIRECTIONS if mentions(rest, *words)), "")
+        up = mentions(rest, "up", "upward", "lên")
+        stairs = mentions(rest, "stair", "stairs", "staircase", "cầu thang", "bậc thang")
+        down = mentions(rest, "down", "downward", "shaft", "xuống") or (stairs and not up) or target_y is not None
+        level = mentions(rest, "tunnel", "corridor", "horizontal", "hầm", "ngang", "đường", "dig", "đào")
+        if not (up or down or level):
+            if parts and (profile or direction or length):  # "..., 2x3, hướng bắc" describes the stretch before it
+                p = parts[-1]
+                parts[-1] = TunnelPart(p.kind, direction or p.direction, length or p.length, profile or p.profile, p.target_y)
+            continue
+        kind = "stairs_up" if up and not down else "stairs_down" if down else "horizontal"
+        parts.append(TunnelPart(kind, direction, length, profile, target_y))
+    return parts
+
+
+def wants_new_tunnel(message: str) -> bool:
+    return mentions(message, "new tunnel", "another tunnel", "from here", "start here", "right here", "hầm mới", "hầm khác", "ở đây", "từ đây", "tại đây")
+
+
 def detect_worker_chat_intent(message: str) -> str:
     raw_low = (message or "").lower()
+    message = strip_tags(message)
     plain = _clean(message)
     if not plain:
         return "chat"
+    if is_consent(message):
+        return "confirm_yes"
+    if is_refusal(message):
+        return "confirm_no"
+    if re.search(r"\b(?:how much (?:do|does|is|are|would|for|to)|prices?|costs?|rates?|gia bao nhieu|gia ca|gia the nao|ton bao nhieu|bao nhieu tien|bao nhieu emerald)\b", plain):
+        return "ask_price"
+    role = parse_chest_role(message)
+    if role:
+        return "mark_drop_chest" if role == "drop" else "use_chest"
+    if _NO_SELL.search(plain):
+        return "revoke_sell"
+    if re.search(r"\bban\b", plain) and re.search(r"(?<!\w)bán(?!\w)|(?<!\w)ban(?!\w)", raw_low) and parse_sell_order(message).items:
+        return "allow_sell"
     # Preserve Vietnamese diacritic negation (`đừng` vs `dùng` both fold to `dung` in ASCII)
     if ("bone meal" in plain or "bonemeal" in plain or "bón phân" in raw_low) and any(
         neg in raw_low for neg in ("đừng", "không", "ngừng", "tắt", "thôi", "bỏ")
@@ -108,18 +379,6 @@ def build_worker_llm_context(ctx: WorkerChatContext) -> str:
     if ctx.queue_pos > 0:
         parts.append(f"Queue position: {ctx.queue_pos} (~{ctx.eta_min}m ETA)")
     return "\n".join(parts)
-
-
-def build_worker_return_summary(ctx: WorkerChatContext, lang: str = "en") -> str:
-    if lang == "vi":
-        return (
-            f"Mừng bạn quay lại — lúc vắng mặt ta đã xử lý {ctx.units_done} đơn vị "
-            f"(trừ {ctx.wages_paid} Emerald, còn {ctx.balance_remaining} Emerald)."
-        )
-    return (
-        f"Welcome back — while you were away I completed {ctx.units_done} units "
-        f"({ctx.wages_paid} Emeralds paid, {ctx.balance_remaining} remaining)."
-    )
 
 
 class WorkerProactiveLimiter:

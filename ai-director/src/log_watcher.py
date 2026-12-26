@@ -143,6 +143,9 @@ def parse_line_event(line: str) -> LogEvent | None:
         m_dtm = re.match(r"^DORIN_TORCH_MISSING\s+([A-Za-z0-9_]+)\s+([A-Za-z0-9_]+)$", payload)
         if m_dtm:
             return LogEvent("dorin_torch_missing", m_dtm.group(2), m_dtm.group(1))
+        m_doe = re.match(r"^DORIN_ORE_EXPOSED\s+([A-Za-z0-9_]+)\s+([A-Za-z0-9_]+)\s+([a-z0-9_:]+)\s+step=(\d+)$", payload)
+        if m_doe:
+            return LogEvent("dorin_ore_exposed", m_doe.group(2), f"{m_doe.group(1)}|{m_doe.group(3)}|{m_doe.group(4)}")
         m_dpr = re.match(r"^DORIN_PICKAXE_RETURNED\s+([A-Za-z0-9_]+)\s+([A-Za-z0-9_]+)$", payload)
         if m_dpr:
             return LogEvent("dorin_pickaxe_returned", m_dpr.group(2), m_dpr.group(1))
