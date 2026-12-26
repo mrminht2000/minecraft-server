@@ -1,5 +1,7 @@
 package dev.nguyenngocminh.mc1.humanai;
 
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -20,6 +22,10 @@ public final class H0WorkerPolicy {
     public static final double MSPT_BRAKE_HIGH = 45.0;
     public static final long MSPT_BRAKE_HOLD_MS = 30_000L;
     public static final double MSPT_BRAKE_RESUME = 40.0;
+    /** Longer than Odette's 3-minute offer, so a greeting worker without a contract is not sent away mid-offer. */
+    public static final long NO_CONTRACT_LOGOUT_MS = 4L * 60_000L;
+    /** A worker this far outside the site of the contract it should serve is brought there by logout and wake. */
+    public static final int WRONG_SITE_BLOCKS = 64;
 
     public static String contractId(String workerType, String ownerName) {
         String typeKey = workerType == null ? "" : workerType.trim().toLowerCase(Locale.ROOT);
@@ -295,6 +301,90 @@ public final class H0WorkerPolicy {
         if (avgMspt < MSPT_BRAKE_RESUME) {
             return BrakeAction.RESUME;
         }
+        if (avgMspt > MSPT_BRAKE_HIGH && durationMs >= MSPT_BRAKE_HOLD_MS) {
+            return BrakeAction.PAUSE_EXTRA_THEN_FARTHEST;
+        }
         return BrakeAction.STAY_PAUSED;
+    }
+
+    /** Who serves a new contract and at which rate factor. */
+    public record Seat(String workerId, boolean extra, double multiplier) {
+    }
+
+    /**
+     * The main worker of a type carries the type's own name. Only a separate, still free character may cost more;
+     * sharing the main worker in turns always costs the normal rate (H0.6).
+     */
+    public static Seat chooseSeat(
+            String mode, String workerType, String requestedId, Collection<String> busyWorkerIds,
+            double avgMspt, double extraMaxMspt, int maxPerType, int online, int maxOnline, int extraPricePercent
+    ) {
+        java.util.Set<String> busy = new java.util.HashSet<>(busyWorkerIds);
+        boolean separate = "multiple".equals(mode) && !requestedId.equals(workerType)
+                && !busy.isEmpty() && !busy.contains(requestedId);
+        if (separate && canSpawnExtraWorker(avgMspt, extraMaxMspt, busy.size(), maxPerType, online, maxOnline)) {
+            return new Seat(requestedId, true, priceMultiplier(busy.size(), extraPricePercent));
+        }
+        return new Seat(workerType, false, 1.0);
+    }
+
+    /** A contract keeps its worker in the world only while there is paid work and it is its turn. */
+    public static boolean needsWorker(boolean paused, boolean unpaid, boolean hasWork, boolean ownTurn) {
+        return !paused && !unpaid && hasWork && ownTurn;
+    }
+
+    public static boolean shouldLogout(long unneededSinceMs, long nowMs, boolean hasContract) {
+        long grace = hasContract ? IDLE_LOGOUT_TICKS * 50L : NO_CONTRACT_LOGOUT_MS;
+        return nowMs - unneededSinceMs >= grace;
+    }
+
+    public static boolean mayWake(int online, int maxOnline, long sinceLastWakeMs) {
+        return online < maxOnline && sinceLastWakeMs >= WAKE_MIN_GAP_MS;
+    }
+
+    /** A chunk somebody else keeps loaded is never ours, so it is never released by us. */
+    public static boolean mayClaimForcedChunk(boolean alreadyForced, boolean forcedByWorkers) {
+        return !alreadyForced || forcedByWorkers;
+    }
+
+    /** Offsets {x, y, z} of a small box around a point, nearest first. */
+    public static List<int[]> nearestOffsets(int radiusXZ, int radiusY) {
+        List<int[]> out = new ArrayList<>();
+        for (int x = -radiusXZ; x <= radiusXZ; x++) {
+            for (int y = -radiusY; y <= radiusY; y++) {
+                for (int z = -radiusXZ; z <= radiusXZ; z++) {
+                    out.add(new int[]{x, y, z});
+                }
+            }
+        }
+        out.sort(java.util.Comparator.comparingInt(o -> o[0] * o[0] + o[1] * o[1] + o[2] * o[2]));
+        return out;
+    }
+
+    /** Largest per-axis distance from a point to the box {minX, minY, minZ, maxX, maxY, maxZ}; 0 inside. */
+    public static int distanceToBox(int x, int y, int z, int[] box) {
+        int dx = Math.max(0, Math.max(box[0] - x, x - box[3]));
+        int dy = Math.max(0, Math.max(box[1] - y, y - box[4]));
+        int dz = Math.max(0, Math.max(box[2] - z, z - box[5]));
+        return Math.max(dx, Math.max(dy, dz));
+    }
+
+    /** The {...} block of one worker type inside the synced price table, or "" when it is missing. */
+    public static String priceBlock(String pricesJson, String workerType) {
+        if (pricesJson == null || workerType == null) return "";
+        String key = "\"" + workerType.toLowerCase(Locale.ROOT) + "\":{";
+        int start = pricesJson.indexOf(key);
+        if (start < 0) return "";
+        int end = pricesJson.indexOf('}', start);
+        return end < 0 ? "" : pricesJson.substring(start + key.length() - 1, end + 1);
+    }
+
+    public static int priceIn(String block, String field, int fallback) {
+        if (block == null || field == null) return fallback;
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("\"" + java.util.regex.Pattern.quote(field) + "\"\\s*:\\s*(\\d{1,9})").matcher(block);
+        if (!m.find()) return fallback;
+        int val = Integer.parseInt(m.group(1));
+        return val >= 1 ? val : fallback;
     }
 }
