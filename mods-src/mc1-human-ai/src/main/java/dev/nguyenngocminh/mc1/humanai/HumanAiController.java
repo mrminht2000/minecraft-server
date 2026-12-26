@@ -355,6 +355,9 @@ public final class HumanAiController {
             return;
         }
         pack.setSneaking(false);
+        if (manager.getIdleLife().tickPatrol(bot, state, manager, manager.getServerTick())) {
+            return;
+        }
         runNaturalWander(bot, pack, state, nearby);
     }
 

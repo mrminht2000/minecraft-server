@@ -272,9 +272,14 @@ public final class HumanAiManager {
     private final DorinMinerManager dorinManager = new DorinMinerManager();
     private final KestrelScoutManager kestrelManager = new KestrelScoutManager();
     private final NpcNavigator navigator = new NpcNavigator();
+    private final NpcIdleLife idleLife = new NpcIdleLife();
 
     public NpcNavigator getNavigator() {
         return navigator;
+    }
+
+    public NpcIdleLife getIdleLife() {
+        return idleLife;
     }
 
     public WorkerContractManager getWorkerManager() {
@@ -513,6 +518,7 @@ public final class HumanAiManager {
         if (cleaned > 0) {
             LOGGER.info("[MC1-HUMAN-AI] Cleaned up {} orphaned mc1_mount entities on startup.", cleaned);
         }
+        idleLife.sweepSeats(server);
         tomasManager.reconcileForcedChunks(server);
         odetteManager.loadProfiles(server);
         kestrelManager.loadTrips(server);
@@ -521,6 +527,7 @@ public final class HumanAiManager {
     public void onServerStopping(MinecraftServer server) {
         campManager.teardownAll();
         revertAllTempBlocks();
+        idleLife.onServerStopping(server);
         NpcNavigator.cleanupTempMounts(server, false);
         workerManager.onServerStopping(server);
         builderManager.onServerStopping(server);
@@ -662,6 +669,7 @@ public final class HumanAiManager {
         ServerPlayer target = findOnlinePlayer(server, targetPlayerName);
         ServerLevel level = bot.level();
         String em = emoteType.trim().toLowerCase(Locale.ROOT);
+        idleLife.noteTalk(botName, null, serverTick);
 
         if (target != null && target.level() == level) {
             if ("offended".equals(em)) {
@@ -731,6 +739,7 @@ public final class HumanAiManager {
         if (st != null && st.stance == HumanAiState.Stance.HOSTILE) {
             return false;
         }
+        idleLife.noteTalk(botName, target.getUUID(), serverTick);
         faceTarget(bot, target);
         if (st != null) {
             st.lookFocusTargetUuid = target.getUUID();
@@ -753,6 +762,7 @@ public final class HumanAiManager {
         merchantLastPlayerHitTick.remove(key);
         merchantLastAssaultEmitTick.remove(key);
         merchantWalks.remove(key);
+        idleLife.release(key);
         npcNavStates.remove(key);
         campManager.teardownCamp(key);
     }
@@ -1451,6 +1461,7 @@ public final class HumanAiManager {
                 }
             }
             if (mobThreat != null) {
+                idleLife.interrupt(key, serverTick);
                 faceTarget(bot, mobThreat);
                 bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
                 double dx = mobThreat.getX() - bot.getX();
@@ -1483,7 +1494,7 @@ public final class HumanAiManager {
                         nearest = p;
                     }
                 }
-                if (nearest != null) {
+                if (nearest != null && !idleLife.ownsGaze(key, serverTick)) {
                     faceTarget(bot, nearest);
                 }
             }
@@ -1864,6 +1875,7 @@ public final class HumanAiManager {
             removed.combatPlacedBlocks.clear();
         }
         npcNavStates.remove(key);
+        idleLife.release(key);
         campManager.teardownCamp(key);
         clearMount(server, key);
         ServerPlayer bot = findOnlinePlayer(server, name);
@@ -2282,6 +2294,7 @@ public final class HumanAiManager {
         navigator.tickDoorClosures(server, serverTick);
         tickMerchantWalk(server);
         tickMerchants(server);
+        idleLife.tick(server, merchantBindings.keySet(), merchantWalks.keySet(), this, serverTick);
         if (active.isEmpty()) {
             return;
         }
@@ -3026,6 +3039,7 @@ public final class HumanAiManager {
         // Case 1B: Victim is a Custom-Skinned Merchant Fake Player -> track mob threats vs REAL player assaults ONLY!
         String victimKey = victim.getScoreboardName().toLowerCase(Locale.ROOT);
         if (merchantBindings.containsKey(victimKey)) {
+            idleLife.interrupt(victimKey, serverTick);
             if (attributedPlayer != null) {
                 merchantLastPlayerHitTick.put(victimKey, serverTick);
                 if (!attributedPlayer.isCreative() && !attributedPlayer.isSpectator()) {
@@ -3281,6 +3295,7 @@ public final class HumanAiManager {
 
         campManager.teardownCamp(key);
         discardMountInLevel(dying.level(), key);
+        idleLife.release(key);
         npcNavStates.remove(key);
         HumanAiState state = active.remove(key);
         if (state != null) {

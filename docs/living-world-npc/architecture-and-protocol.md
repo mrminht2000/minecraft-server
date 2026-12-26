@@ -174,6 +174,14 @@ sequenceDiagram
 - **Thoát kẹt 5 bậc (`<= 200` tick / `10s`)**: (1) tính lại đường tránh ô kẹt → (2) nhảy/lách/mở cửa → (3) đặt khối tạm tự gỡ → (4) blink tới điểm kế tiếp trên đường đã tính → (5) blink về điểm neo và ghi log `[MC1-HUMAN-AI] NAV_RESCUE`. Bậc 4–5 tôn trọng cooldown `HpBlinkPolicy` và chặn blink vào vùng Bell người khác khi `MC1_BUILD_OWNERSHIP=true`.
 - Đã nối vào thương nhân (`tickMerchantWalk`) và NPC lang thang thân thiện ngoài giao tranh (`HumanAiController`). Đồng đội và Bram sẽ chuyển sang ở `H5` / `H6`.
 
+### NPC sinh động khi rảnh (`NpcIdleLife` + `NpcIdlePolicy`, `MC1_NPC_IDLE_LIFE=true`)
+- **Áp dụng**: thương nhân ghé thăm và NPC thân thiện (`PATROL`) ngoài giao tranh. Không áp dụng cho God, NPC PvP, đồng đội, thợ và Bram khi đang có việc.
+- **Chỉ khi có người chơi thật trong `24` khối** cùng dimension. Không có ai thì NPC đứng yên và chỉ kiểm tra lại mỗi `20` tick.
+- **Hành động**: nhìn quanh, nhìn người chơi, vung tay, nhún chào, gõ nhẹ vào rương/bàn chế tạo/chuông/hoa... gần đó (không mở, không rung chuông, không đổi khối), ngồi nghỉ `20–60s` trên cầu thang/slab/mặt đất. Thương nhân đi dạo `3–6` khối trong bán kính `8` khối quanh chỗ đứng rồi quay về. Không đi qua cửa, lối hẹp 1 khối, nước, ruộng, tấm áp lực.
+- **Ngắt ngay** khi được bắt chuyện, bị đánh, có quái, có yêu cầu đi tới người chơi (`walkto`), hoặc khi đang đi mà người chơi vào trong `4` khối (để giao dịch).
+- **Ghế ngồi** là `item_display` rỗng mang tag `mc1_seat` + `mc1_mount`, bị xóa khi NPC đứng dậy/rời đi/chết/tắt server và được quét lại khi khởi động. Nếu không ngồi được thì NPC khom người nghỉ.
+- **Giới hạn CPU**: tối đa 1 quyết định/giây, 1 lượt quét `9x3x9`/`5s` mỗi NPC, tìm đường dùng chung ngân sách nút của `NpcNavigator`. Đặt `MC1_NPC_IDLE_LIFE=false` để tắt.
+
 ---
 
 ## 8. Nền Hợp Đồng Thợ Làm Thuê, `ItemEscrow` & Hợp Nhất `SaveGuard` (Phase H0.3 / H0.4)
