@@ -232,6 +232,7 @@ public final class HumanAiManager {
     private final Map<String, UUID> merchantMobThreats = new ConcurrentHashMap<>();
     private final Map<String, Long> merchantLastPlayerHitTick = new ConcurrentHashMap<>();
     private final Map<String, Long> merchantLastAssaultEmitTick = new ConcurrentHashMap<>();
+    private final Map<String, Long> workersRestUntilTick = new ConcurrentHashMap<>();
     private final Map<String, MerchantWalkState> merchantWalks = new ConcurrentHashMap<>();
     private final Map<String, UUID> mountBindings = new ConcurrentHashMap<>();
     private final Map<UUID, Integer> lastTraitorRefusalIdx = new ConcurrentHashMap<>();
@@ -2273,6 +2274,18 @@ public final class HumanAiManager {
         }
     }
 
+    /** An error in one kind of worker must not stop the server: its contracts at work are paused and it rests for a minute. */
+    private void tickWorkers(String type, Runnable work) {
+        if (serverTick < workersRestUntilTick.getOrDefault(type, 0L)) return;
+        try {
+            work.run();
+        } catch (Exception ex) {
+            workersRestUntilTick.put(type, serverTick + 1200L);
+            LOGGER.error("[MC1-HUMAN-AI] Worker tick {} failed, next try in a minute", type, ex);
+            workerManager.stopServedContracts(type);
+        }
+    }
+
     public void tick(MinecraftServer server) {
         serverTick++;
         processPendingPlacements(server);
@@ -2287,12 +2300,12 @@ public final class HumanAiManager {
         // HP.4: Universal per-tick drowning guard runs BEFORE ALL per-type NPC ticks (incl. stationary merchants & Bram!)
         tickUniversalWaterGuard(server);
         builderManager.tick(server);
-        workerManager.tick(server, serverTick);
-        miraManager.tick(server, serverTick);
-        tomasManager.tick(server, serverTick);
-        odetteManager.tick(server, serverTick);
-        dorinManager.tick(server, serverTick);
-        kestrelManager.tick(server, serverTick);
+        tickWorkers("contracts", () -> workerManager.tick(server, serverTick));
+        tickWorkers("mira", () -> miraManager.tick(server, serverTick));
+        tickWorkers("tomas", () -> tomasManager.tick(server, serverTick));
+        tickWorkers("odette", () -> odetteManager.tick(server, serverTick));
+        tickWorkers("dorin", () -> dorinManager.tick(server, serverTick));
+        tickWorkers("kestrel", () -> kestrelManager.tick(server, serverTick));
         tickBubbles(server);
         tickTempBlocks();
         campManager.tick();

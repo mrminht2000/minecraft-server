@@ -264,6 +264,7 @@ public final class MiraStorageManager {
         SignBlockEntity signBe = findSignForPos(lvl, targetPos);
         BlockPos placedPos = null;
         if (signBe != null) {
+            if (!H1MiraPlanner.mayRewriteSign(frontLines(signBe))) return "ERR sign_in_use";
             placedPos = signBe.getBlockPos();
         } else {
             BlockPos above = targetPos.above();
@@ -309,6 +310,8 @@ public final class MiraStorageManager {
             if (sc.isDrop || sc.isPayChest || sc.isMisc || !sc.exactItems.isEmpty() || !sc.categories.isEmpty()) {
                 continue;
             }
+            SignBlockEntity sign = findSignForPos(lvl, sc.canonPos);
+            if (sign != null && !H1MiraPlanner.mayRewriteSign(frontLines(sign))) continue;
             String cat = H1MiraPlanner.suggestCategoryForChest(sc.toRecord(), st.itemTagsCache, customCategories);
             proposals.add(sc.canonPos.getX() + "," + sc.canonPos.getY() + "," + sc.canonPos.getZ() + "=" + cat);
             if (proposals.size() >= 12) break;
@@ -609,11 +612,7 @@ public final class MiraStorageManager {
         for (BlockPos h : halves) {
             SignBlockEntity sb = findSignForPos(lvl, h);
             if (sb != null) {
-                List<String> lines = new ArrayList<>();
-                for (Component comp : sb.getText(SignTextSlot.FRONT).getMessages(false)) {
-                    lines.add(comp.getString());
-                }
-                H1MiraPlanner.SignRule rule = H1MiraPlanner.parseSignLabels(lines);
+                H1MiraPlanner.SignRule rule = H1MiraPlanner.parseSignLabels(frontLines(sb));
                 if (rule.isDropChest()) sc.isDrop = true;
                 if (rule.isMisc()) sc.isMisc = true;
                 sc.categories.addAll(rule.categories());
@@ -1040,6 +1039,14 @@ public final class MiraStorageManager {
             }
         }
         return false;
+    }
+
+    private static List<String> frontLines(SignBlockEntity sign) {
+        List<String> lines = new ArrayList<>();
+        for (Component comp : sign.getText(SignTextSlot.FRONT).getMessages(false)) {
+            lines.add(comp.getString());
+        }
+        return lines;
     }
 
     private static SignBlockEntity findSignForPos(ServerLevel lvl, BlockPos pos) {

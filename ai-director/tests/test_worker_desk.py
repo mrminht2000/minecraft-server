@@ -334,6 +334,12 @@ class TestControlAndUpkeep(WorkerCase):
         await self.say("@mira rương này để gỗ và đá nhé")
         self.assertEqual(self.server.contracts["mira-p01"]["label"], "gỗ|đá")
 
+    async def test_a_sign_with_the_players_own_words_is_explained(self) -> None:
+        await self.hire("mira")
+        self.server.refuse = {"humanai mira label": "ERR sign_in_use"}
+        shown = await self.say("@mira rương này để gỗ và đá nhé")
+        self.assertIn("Xóa chữ đi", shown)
+
     async def test_owner_keeps_control_after_director_restart_and_second_hirer(self) -> None:
         await self.hire("mira")
         await self.mem.close()
@@ -752,6 +758,20 @@ class TestNothingRawReachesPlayers(WorkerCase):
         self.assertEqual(shown.count("tellraw"), 19)
         for raw in ("_full", "obstacle", "claimed", "no_", "_code", "minecraft:diamond"):
             self.assertNotIn(raw, shown)
+
+    async def test_missing_chest_and_error_are_told_in_both_languages(self) -> None:
+        words = {"en": ("the produce chest near 1, 2, 3", "Say 'continue'"), "vi": ("rương nông sản gần 1, 2, 3", "Nói 'tiếp tục'")}
+        for lang, (chest, error) in words.items():
+            await self.mem.close()
+            self.d, self.mem = await self.boot({"message_lang": lang})
+            before = len(self.server.log)
+            await self.event("WORKER_STOP_REASON tomas P01 produce_missing @1,2,3")
+            await self.event("WORKER_STOP_REASON mira P01 error")
+            told = [c for c in self.server.log[before:] if "tellraw" in c]
+            self.assertEqual(len(told), 2)
+            self.assertIn(chest, told[0])
+            self.assertIn(error, told[1])
+            self.assertNotIn("_missing", told[0])
 
     async def test_raw_text_from_the_language_model_is_replaced(self) -> None:
         await self.hire("dorin")

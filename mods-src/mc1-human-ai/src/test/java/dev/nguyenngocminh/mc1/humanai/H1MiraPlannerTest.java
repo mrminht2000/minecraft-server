@@ -283,6 +283,12 @@ public final class H1MiraPlannerTest {
         )) {
             checkEq("ordinary_sign <" + sign + ">", none, H1MiraPlanner.parseSignLabels(List.of(sign, "", "", "")));
         }
+        for (List<String> own : List.of(List.of("Phòng chung", "", "", ""), List.of("", "Keep out", "", ""))) {
+            check("own_text_is_kept " + own, !H1MiraPlanner.mayRewriteSign(own));
+        }
+        for (List<String> free : List.of(List.of("", " ", "", ""), List.of("gỗ, đá", "", "", ""), List.of("Drop", "", "", ""), List.of("misc", "", "", ""))) {
+            check("sign_may_be_rewritten " + free, H1MiraPlanner.mayRewriteSign(free));
+        }
         checkEq("ordinary_two_lines", none, H1MiraPlanner.parseSignLabels(List.of("Phòng", "chung", "của làng", "")));
         // Accents decide: with accents on the sign "da" is leather, without any accents it is how people type "đá"
         checkEq("da_is_leather", Set.of("wood"), H1MiraPlanner.parseSignLabels(List.of("gỗ, da")).categories());

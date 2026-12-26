@@ -50,6 +50,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BooleanSupplier;
 
 /**
  * Java-authoritative contract store, pay-chest wage deduction, scheduler, and worker laws (H0.3 / H0.4).
@@ -156,6 +157,13 @@ public final class WorkerContractManager {
         }
     }
 
+    /** A far pay chest whose chunk was loaded for one scan. */
+    private record FarLook(String dimId, BlockPos pos) {
+        long chunkKey() {
+            return H2TomasPolicy.chunkKey(pos.getX() >> 4, pos.getZ() >> 4);
+        }
+    }
+
     // Live configurable runtime parameters (pushed from Python / env H0.6)
     private volatile String workerMode = "rotate";
     private volatile int rotateMinutes = 30;
@@ -170,7 +178,8 @@ public final class WorkerContractManager {
     private final Set<String> disabledTypes = ConcurrentHashMap.newKeySet();
     private final Map<String, Long> unneededSinceMs = new ConcurrentHashMap<>();
     private final Map<String, Long> payChestLookAtMs = new ConcurrentHashMap<>();
-    private final Map<String, BlockPos> loadedForLook = new ConcurrentHashMap<>();
+    private final Map<String, FarLook> loadedForLook = new ConcurrentHashMap<>();
+    private final Map<String, Long> lastErrorMs = new ConcurrentHashMap<>();
     private final Map<String, H0WorkerPolicy.RotateScheduler> schedulers = new ConcurrentHashMap<>();
     private final Map<String, Integer> payChestKitsToday = new ConcurrentHashMap<>();
     private static final Set<String> VIEW_DISTANCE_APPLIED = ConcurrentHashMap.newKeySet();
@@ -388,6 +397,14 @@ public final class WorkerContractManager {
         return lvl.getBlockEntity(pos) instanceof Container cont ? cont : null;
     }
 
+    private static boolean isChestLoaded(ServerLevel lvl, BlockPos pos) {
+        if (lvl == null || !lvl.isLoaded(pos)) return false;
+        for (BlockPos half : chestHalves(lvl, pos)) {
+            if (!lvl.isLoaded(half)) return false;
+        }
+        return true;
+    }
+
     /** Guards every chunk whose contents changed through {@link #openChest}. */
     public static void markChest(ServerLevel lvl, BlockPos pos) {
         for (BlockPos half : chestHalves(lvl, pos)) {
@@ -529,6 +546,9 @@ public final class WorkerContractManager {
             case "output" -> c.dorinOutputChest;
             default -> null;
         };
+        if (current != null && !isChestLoaded(lvl, current)) {
+            return "ERR unloaded"; // it may well be there: a second kit would take its place
+        }
         if (openChest(lvl, current) != null) {
             return "KIT_KEPT id=" + id + " role=" + role + " pos=" + coords(current);
         }
@@ -847,7 +867,7 @@ public final class WorkerContractManager {
         closingContracts.add(c);
         recalculateTypeMultipliersDownward(c.workerType);
         if (server != null) {
-            if (loadedForLook.containsKey(c.id)) lookIntoFarPayChest(server, c);
+            releaseLook(server, c.id);
             releaseContractForcedChunksSafely(server, c);
             finishClosing(server, c);
             logoutUnneededWorkers(server, System.currentTimeMillis(), c.workerId);
@@ -902,8 +922,10 @@ public final class WorkerContractManager {
             c.creditBalance = 0;
             c.dirty = true;
             this.dirty = true;
-            for (ItemStack left : depositIntoChests(lvl, singletonOrEmpty(c.payChestPos), money.drainAll())) {
-                c.escrow.add(left);
+            try {
+                depositIntoChests(lvl, singletonOrEmpty(c.payChestPos), money);
+            } finally {
+                for (ItemStack left : money.drainAll()) c.escrow.add(left);
             }
         }
         if (c.escrow.isEmpty()) return true;
@@ -912,15 +934,17 @@ public final class WorkerContractManager {
         chests.addAll(singletonOrEmpty(c.dorinOutputChest));
         chests.addAll(singletonOrEmpty(c.supplyChestPos));
         chests.addAll(singletonOrEmpty(c.payChestPos));
-        List<ItemStack> left = depositIntoChests(lvl, chests, c.escrow.drainAll());
+        depositIntoChests(lvl, chests, c.escrow);
         ServerPlayer owner = (manager == null) ? null : manager.findOnlinePlayer(server, c.ownerName);
         if (owner != null && owner.isAlive() && !owner.isCreative() && !owner.isSpectator()) {
-            for (ItemStack st : left) {
-                owner.getInventory().add(st); // shrinks st by the part that fitted
+            List<ItemStack> left = c.escrow.drainAll();
+            try {
+                for (ItemStack st : left) {
+                    owner.getInventory().add(st); // shrinks st by the part that fitted
+                }
+            } finally {
+                for (ItemStack st : left) c.escrow.add(st);
             }
-        }
-        for (ItemStack st : left) {
-            c.escrow.add(st);
         }
         c.dirty = true;
         this.dirty = true;
@@ -931,16 +955,28 @@ public final class WorkerContractManager {
         return pos == null ? List.of() : List.of(pos);
     }
 
-    private static List<ItemStack> depositIntoChests(ServerLevel lvl, Collection<BlockPos> chests, List<ItemStack> items) {
-        List<ItemStack> left = items;
+    private static void depositIntoChests(ServerLevel lvl, Collection<BlockPos> chests, ItemEscrow items) {
         for (BlockPos pos : chests) {
-            if (left.isEmpty()) break;
+            if (items.isEmpty()) break;
             Container cont = openChest(lvl, pos);
             if (cont == null) continue;
-            left = depositIntoContainer(cont, left);
             markChest(lvl, pos);
+            depositEscrow(items, cont);
         }
-        return left;
+    }
+
+    /** Moves the escrow into the container. What does not fit stays; an error costs at most the stack being moved. */
+    public static void depositEscrow(ItemEscrow escrow, Container cont) {
+        List<ItemStack> todo = escrow.drainAll();
+        List<ItemStack> left = new ArrayList<>();
+        try {
+            while (!todo.isEmpty()) {
+                left.addAll(depositIntoContainer(cont, List.of(todo.remove(0))));
+            }
+        } finally {
+            left.addAll(todo);
+            for (ItemStack st : left) escrow.add(st);
+        }
     }
 
     private void recalculateTypeMultipliersDownward(String workerType) {
@@ -987,7 +1023,8 @@ public final class WorkerContractManager {
     private static void removeKitChestIfEmpty(ServerLevel lvl, BlockPos pos, boolean isKit) {
         if (lvl == null || pos == null || !isKit || !lvl.isLoaded(pos)) return;
         BlockEntity be = lvl.getBlockEntity(pos);
-        if (be instanceof Container cont && cont.isEmpty()) {
+        // A barrel or shulker box there now is the player's own, not the kit
+        if (lvl.getBlockState(pos).is(Blocks.CHEST) && be instanceof Container cont && cont.isEmpty()) {
             BlockPos sp = pos.above();
             lvl.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
             SaveGuard.markBlock(lvl, pos);
@@ -1374,12 +1411,17 @@ public final class WorkerContractManager {
 
     private synchronized void returnOwedHoldings(MinecraftServer server) {
         for (WorkerContract c : new ArrayList<>(closingContracts)) {
-            finishClosing(server, c);
+            runGuarded(c, () -> {
+                finishClosing(server, c);
+                return true;
+            });
         }
         for (WorkerContract c : contracts.values()) {
             if (disabledTypes.contains(c.workerType)) {
-                releaseContractForcedChunksSafely(server, c);
-                returnHoldings(server, c);
+                runGuarded(c, () -> {
+                    releaseContractForcedChunksSafely(server, c);
+                    return returnHoldings(server, c);
+                });
             }
         }
     }
@@ -1387,25 +1429,70 @@ public final class WorkerContractManager {
     /** Low standing, refilled pay chests, emptied output chests, and the 7-day end of unpaid contracts. */
     private synchronized void reviewContracts(MinecraftServer server, long now) {
         List<String> expired = new ArrayList<>();
+        Set<String> oldLooks = new HashSet<>(loadedForLook.keySet());
         for (WorkerContract c : contracts.values()) {
-            ServerPlayer owner = (manager != null) ? manager.findOnlinePlayer(server, c.ownerName) : null;
-            if (owner != null) {
-                boolean traitor = owner.entityTags().contains("mc1_traitor");
-                if (traitor && !c.paused) {
-                    setPaused(c, "traitor");
-                } else if (!traitor && c.paused && "traitor".equals(c.pauseReason)) {
-                    setPaused(c, null);
-                }
-            }
-            recountStoppedContract(server, c);
+            runGuarded(c, () -> {
+                checkStanding(server, c);
+                recountStoppedContract(server, c);
+                return true;
+            });
             if (!"odette".equals(c.workerType) && H0WorkerPolicy.isUnpaidExpired(c.unpaidSinceMs, now)) {
                 expired.add(c.id);
             }
+        }
+        // One scan is all a look gets, whatever became of the contract meanwhile
+        for (String id : oldLooks) {
+            releaseLook(server, id);
         }
         for (String eid : expired) {
             stopContract(server, eid);
             HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] WORKER_EXPIRED {}", eid);
         }
+    }
+
+    private void checkStanding(MinecraftServer server, WorkerContract c) {
+        ServerPlayer owner = (manager != null) ? manager.findOnlinePlayer(server, c.ownerName) : null;
+        if (owner == null) return;
+        boolean traitor = owner.entityTags().contains("mc1_traitor");
+        if (traitor && !c.paused) {
+            setPaused(c, "traitor");
+        } else if (!traitor && c.paused && "traitor".equals(c.pauseReason)) {
+            setPaused(c, null);
+        }
+    }
+
+    /**
+     * Runs one contract's part of a tick. An error stops only this contract: it is logged, paused and its owner told once;
+     * everything it holds stays with it. False when the work was skipped or failed.
+     */
+    public boolean runGuarded(WorkerContract c, BooleanSupplier work) {
+        long now = System.currentTimeMillis();
+        if (!H0WorkerPolicy.mayRunAfterError(c.paused, lastErrorMs.getOrDefault(c.id, 0L), now)) return false;
+        try {
+            return work.getAsBoolean();
+        } catch (Exception ex) {
+            lastErrorMs.put(c.id, now);
+            HumanAiManager.LOGGER.error("[MC1-HUMAN-AI] Worker contract {} failed", c.id, ex);
+            if (!c.paused) stopWithReason(c, "error", null);
+            return false;
+        }
+    }
+
+    /** A worker type failed and nobody knows at which contract: stop the ones it was serving. */
+    public synchronized void stopServedContracts(String workerType) {
+        List<WorkerContract> served = new ArrayList<>(allContracts());
+        served.removeIf(c -> !c.workerType.equals(workerType) || c.paused || SELF_MANAGED_WORKERS.contains(c.workerId)
+                || !isActiveTurnForOwner(workerType, c.ownerName));
+        for (WorkerContract c : served) {
+            stopWithReason(c, "error", null);
+        }
+    }
+
+    /** Pauses a contract and has its owner told why; the director puts the reason into words. */
+    public void stopWithReason(WorkerContract c, String reason, BlockPos at) {
+        setPaused(c, reason);
+        HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] WORKER_STOP_REASON {} {} {}{}",
+                c.workerId, c.ownerName, reason, at == null ? "" : " @" + coords(at));
     }
 
     private void setPaused(WorkerContract c, String reason) {
@@ -1434,7 +1521,7 @@ public final class WorkerContractManager {
         }
         if (!c.paused) return;
         BlockPos full = switch (c.pauseReason) {
-            case "produce_full" -> c.produceChestPos;
+            case "produce_full", "produce_missing" -> c.produceChestPos != null ? c.produceChestPos : c.payChestPos;
             case "paybox_full" -> c.payChestPos;
             case "output_full" -> c.dorinOutputChest;
             default -> null;
@@ -1451,12 +1538,8 @@ public final class WorkerContractManager {
 
     /** An unloaded chest is not an empty one: once a minute its chunk is loaded for one scan, then let go again. */
     private void lookIntoFarPayChest(MinecraftServer server, WorkerContract c) {
+        if (releaseLook(server, c.id)) return;
         ServerLevel lvl = resolveLevel(server, c.dimId);
-        BlockPos seen = loadedForLook.remove(c.id);
-        if (seen != null) {
-            lvl.setChunkForced(seen.getX() >> 4, seen.getZ() >> 4, false);
-            return;
-        }
         long now = System.currentTimeMillis();
         if (lvl == null || c.payChestPos == null || lvl.isLoaded(c.payChestPos)
                 || now - payChestLookAtMs.getOrDefault(c.id, 0L) < 60_000L
@@ -1464,8 +1547,28 @@ public final class WorkerContractManager {
             return;
         }
         payChestLookAtMs.put(c.id, now);
-        loadedForLook.put(c.id, c.payChestPos);
+        loadedForLook.put(c.id, new FarLook(c.dimId, c.payChestPos));
+        this.dirty = true;
         lvl.setChunkForced(c.payChestPos.getX() >> 4, c.payChestPos.getZ() >> 4, true);
+    }
+
+    /** Ends a look. A chunk that a contract has claimed since then stays loaded. */
+    private boolean releaseLook(MinecraftServer server, String id) {
+        FarLook look = loadedForLook.remove(id);
+        if (look == null) return false;
+        this.dirty = true;
+        ServerLevel lvl = resolveLevel(server, look.dimId());
+        boolean claimed = contracts.values().stream()
+                .anyMatch(c -> c.dimId.equals(look.dimId()) && c.forcedChunkKeys.contains(look.chunkKey()));
+        if (lvl != null && !claimed) {
+            lvl.setChunkForced(look.pos().getX() >> 4, look.pos().getZ() >> 4, false);
+        }
+        return true;
+    }
+
+    /** True for a chunk that is only loaded for a look, so a contract that needs it may claim it. */
+    public boolean isLoadedForLook(String dimId, long chunkKey) {
+        return loadedForLook.values().stream().anyMatch(l -> l.dimId().equals(dimId) && l.chunkKey() == chunkKey);
     }
 
     /** Sends workers home that nobody pays, needs or may use now, and one that stands at another owner's site. */
@@ -1604,8 +1707,8 @@ public final class WorkerContractManager {
     }
 
     public void onServerStopping(MinecraftServer server) {
-        for (WorkerContract c : allContracts()) {
-            if (loadedForLook.containsKey(c.id)) lookIntoFarPayChest(server, c);
+        for (String id : new ArrayList<>(loadedForLook.keySet())) {
+            releaseLook(server, id);
         }
         if (server != null && dirty && loaded) {
             saveContracts(server);
@@ -1635,6 +1738,16 @@ public final class WorkerContractManager {
                 kits.add(kt);
             }
             root.put("kitsToday", kits);
+            ListTag looks = new ListTag();
+            for (Map.Entry<String, FarLook> e : loadedForLook.entrySet()) {
+                BlockPos pos = e.getValue().pos();
+                CompoundTag lt = new CompoundTag();
+                lt.putString("id", e.getKey());
+                lt.putString("dimId", e.getValue().dimId());
+                lt.putIntArray("pos", new int[]{pos.getX(), pos.getY(), pos.getZ()});
+                looks.add(lt);
+            }
+            root.put("farLooks", looks);
             ListTag list = new ListTag();
             List<WorkerContract> all = new ArrayList<>(closingContracts);
             all.addAll(contracts.values());
@@ -1823,11 +1936,24 @@ public final class WorkerContractManager {
                 }
             }
             if (bad > 0) keepBadLedger(target, false);
+            releaseSavedLooks(server, root.getList("farLooks").orElse(new ListTag()));
             HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] Loaded {} persisted worker contracts ({} closing, {} unreadable).",
                     contracts.size(), closingContracts.size(), bad);
         } catch (Exception ex) {
             HumanAiManager.LOGGER.warn("[MC1-HUMAN-AI] Failed loading worker contracts: {}", ex.toString());
             keepBadLedger(target, true);
+        }
+    }
+
+    /** Chunks that were loaded for a look when the server went down; the world still has them marked as forced. */
+    private void releaseSavedLooks(MinecraftServer server, ListTag looks) {
+        for (int i = 0; i < looks.size(); i++) {
+            CompoundTag lt = looks.getCompound(i).orElse(new CompoundTag());
+            int[] at = lt.getIntArray("pos").orElse(new int[0]);
+            if (at.length != 3) continue;
+            String id = lt.getString("id").orElse("");
+            loadedForLook.put(id, new FarLook(lt.getString("dimId").orElse("minecraft:overworld"), new BlockPos(at[0], at[1], at[2])));
+            releaseLook(server, id);
         }
     }
 

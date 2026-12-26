@@ -17,6 +17,7 @@ public final class H0WorkerPolicy {
     public static final int MAX_PAY_CHEST_KITS_PER_DAY = 3;
     public static final long IDLE_LOGOUT_TICKS = 120L * 20L;    // 2 minutes
     public static final long WAKE_SCAN_TICKS = 60L * 20L;       // 60 seconds
+    public static final long ERROR_RETRY_MS = 60_000L;
     public static final long WAKE_MIN_GAP_MS = 5L * 60_000L;    // 5 minutes
     public static final double QUIET_DISTANCE_BLOCKS = 64.0;
     public static final double MSPT_BRAKE_HIGH = 45.0;
@@ -326,6 +327,11 @@ public final class H0WorkerPolicy {
             return new Seat(requestedId, true, priceMultiplier(busy.size(), extraPricePercent));
         }
         return new Seat(workerType, false, 1.0);
+    }
+
+    /** A contract that failed while it was paused is tried again only once a minute. */
+    public static boolean mayRunAfterError(boolean paused, long lastErrorMs, long nowMs) {
+        return !paused || lastErrorMs == 0L || nowMs - lastErrorMs >= ERROR_RETRY_MS;
     }
 
     /** A contract keeps its worker in the world only while there is paid work and it is its turn. */
