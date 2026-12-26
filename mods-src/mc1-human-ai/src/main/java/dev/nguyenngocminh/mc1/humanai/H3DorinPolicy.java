@@ -54,6 +54,13 @@ public final class H3DorinPolicy {
             "minecraft:cobblestone", "minecraft:cobblestone_stairs", "minecraft:cobblestone_wall", "minecraft:torch"
     );
 
+    /** Placed blocks that pop off without the block under them, besides rails, signs, carpets and the like. */
+    private static final Set<String> NEEDS_FLOOR = Set.of(
+            "minecraft:lever", "minecraft:redstone_wire", "minecraft:repeater", "minecraft:comparator",
+            "minecraft:tripwire", "minecraft:bell", "minecraft:scaffolding", "minecraft:sugar_cane", "minecraft:cactus",
+            "minecraft:bamboo", "minecraft:sweet_berry_bush"
+    );
+
     public enum OverheadCell { AIR, FLUID, FALLING, SOLID }
 
     public enum Profile {
@@ -380,6 +387,27 @@ public final class H3DorinPolicy {
         return NATURAL_ROCK.contains(id) || NATURAL_SOFT.contains(id) || classifyOreTier(id) != OreTier.NONE;
     }
 
+    /**
+     * Would this neighbour pop off when Dorin digs the block it touches?
+     * dy: 1 = it stands on that block, -1 = it hangs below it, 0 = beside it, where only a block mounted on that very
+     * side counts (mountedHere).
+     */
+    public static boolean popsOffWhenDug(String blockId, int dy, boolean mountedHere) {
+        String id = normalizeBlockId(blockId);
+        if (isNaturalBlock(id)) return false;
+        boolean anySide = id.endsWith("_button") || "minecraft:lever".equals(id);
+        boolean wallOnly = id.contains("wall_") || "minecraft:ladder".equals(id) || "minecraft:tripwire_hook".equals(id);
+        if (dy == 0) return mountedHere && (anySide || wallOnly);
+        if (wallOnly) return false;
+        boolean lantern = id.endsWith("lantern") && !id.endsWith("sea_lantern") && !id.endsWith("jack_o_lantern");
+        if (dy < 0) return anySide || lantern || id.endsWith("_hanging_sign") || "minecraft:bell".equals(id);
+        return anySide || lantern || NEEDS_FLOOR.contains(id) || id.endsWith("rail") || id.endsWith("torch")
+                || id.endsWith("_carpet") || id.endsWith("_pressure_plate") || id.endsWith("_banner") || id.endsWith("candle")
+                || id.endsWith("cake") || id.endsWith("_sapling")
+                || (id.endsWith("_sign") && !id.endsWith("_hanging_sign"))
+                || id.endsWith("_door");
+    }
+
     public static boolean isOwnMaterial(String blockId) {
         return OWN_MATERIAL.contains(normalizeBlockId(blockId));
     }
@@ -431,21 +459,6 @@ public final class H3DorinPolicy {
 
     public static boolean shouldReportOre(Integer lastReportedStep, int stepIdx) {
         return lastReportedStep == null || stepIdx - lastReportedStep >= ORE_REPORT_GAP_STEPS;
-    }
-
-    public static String oreExposedMessage(boolean vi, String oreId, int stepsIn) {
-        String kind = normalizeBlockId(oreId).replace("minecraft:", "").replace("deepslate_", "").replace("_ore", "");
-        if (!vi) return "Dorin: " + kind + " ore shows in the wall, " + stepsIn + " blocks in. I left it for you.";
-        String name = switch (kind) {
-            case "coal" -> "than";
-            case "copper" -> "đồng";
-            case "iron" -> "sắt";
-            case "gold" -> "vàng";
-            case "diamond" -> "kim cương";
-            case "emerald" -> "Emerald";
-            default -> kind;
-        };
-        return "Dorin: có quặng " + name + " lộ ra ở vách, cách cửa hầm " + stepsIn + " khối. Ta để nguyên cho bạn.";
     }
 
     /** Segment index and offset inside it for a step, or null when the step is past the end. */

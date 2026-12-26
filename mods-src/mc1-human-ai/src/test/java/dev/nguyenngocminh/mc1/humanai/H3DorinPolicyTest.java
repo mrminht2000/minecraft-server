@@ -202,9 +202,24 @@ public final class H3DorinPolicyTest {
         check("ore_first_time", H3DorinPolicy.shouldReportOre(null, 5));
         check("ore_same_vein_quiet", !H3DorinPolicy.shouldReportOre(5, 20));
         check("ore_next_vein", H3DorinPolicy.shouldReportOre(5, 21));
-        checkEq("ore_msg_en", "Dorin: iron ore shows in the wall, 35 blocks in. I left it for you.",
-                H3DorinPolicy.oreExposedMessage(false, "minecraft:deepslate_iron_ore", 35));
-        check("ore_msg_vi", H3DorinPolicy.oreExposedMessage(true, "minecraft:iron_ore", 35).contains("quặng sắt"));
+
+        // 14b. Placed blocks that would pop off when the block they sit on is dug: args = id, dy, mountedHere
+        for (String id : List.of("rail", "powered_rail", "redstone_wire", "repeater", "white_carpet", "torch", "redstone_torch",
+                "oak_sign", "stone_button", "lever", "oak_door", "lantern", "sugar_cane", "oak_sapling", "oak_pressure_plate")) {
+            check("pops_above_" + id, H3DorinPolicy.popsOffWhenDug("minecraft:" + id, 1, false));
+            check("stays_beside_" + id, !H3DorinPolicy.popsOffWhenDug("minecraft:" + id, 0, false));
+        }
+        for (String id : List.of("wall_torch", "oak_wall_sign", "ladder", "stone_button", "lever", "tripwire_hook")) {
+            check("pops_mounted_" + id, H3DorinPolicy.popsOffWhenDug("minecraft:" + id, 0, true));
+            check("other_wall_" + id, !H3DorinPolicy.popsOffWhenDug("minecraft:" + id, 0, false));
+        }
+        check("wall_torch_above_stays", !H3DorinPolicy.popsOffWhenDug("minecraft:wall_torch", 1, true));
+        check("lantern_hangs_below", H3DorinPolicy.popsOffWhenDug("minecraft:soul_lantern", -1, false));
+        check("rail_below_stays", !H3DorinPolicy.popsOffWhenDug("minecraft:rail", -1, false));
+        for (String id : List.of("chest", "oak_planks", "oak_trapdoor", "cobblestone_wall", "oak_fence", "sea_lantern",
+                "jack_o_lantern", "furnace", "moss_carpet", "stone", "air", "water")) {
+            check("needs_no_support_" + id, !H3DorinPolicy.popsOffWhenDug("minecraft:" + id, 1, true));
+        }
 
         // 15. Detour within 8 blocks: same start, same end, nothing beyond the limit
         List<H3DorinPolicy.TunnelSegment> flat = List.of(new H3DorinPolicy.TunnelSegment(
