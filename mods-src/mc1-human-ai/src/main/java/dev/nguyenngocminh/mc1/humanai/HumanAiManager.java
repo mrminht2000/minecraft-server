@@ -6,6 +6,8 @@ import carpet.patches.EntityPlayerMPFake;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.protocol.game.ClientboundRemoveMobEffectPacket;
+import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -186,7 +188,7 @@ public final class HumanAiManager {
         Vec3 afkWarmupPos;
         boolean inSanctuary;
         BlockPos nearestBell;
-        long lastSanctuaryNoticeTick = -999999L;
+        final BellZonePolicy bellZone = new BellZonePolicy();
         long lastAfkHintTick = -999999L;
 
         PlayerActivity(Vec3 pos, float yaw, float pitch, long tick) {
@@ -2226,7 +2228,7 @@ public final class HumanAiManager {
     }
 
     // =========================================================================
-    // v4.2 AFK / Auto-Farm Telemetry & 24-Block Sanctuary Bell Protection
+    // v4.2 AFK / Auto-Farm Telemetry & 64-Block Sanctuary Bell Protection
     // =========================================================================
     private static final long AFK_IDLE_TICKS = 180L * 20L;        // 3 minutes completely still
     private static final long AUTO_FARM_TICKS = 240L * 20L;       // 4 minutes inside <= 4-block radius (auto-clicker / AFK pool)
@@ -2363,7 +2365,11 @@ public final class HumanAiManager {
         }
     }
 
-    static final int SANCTUARY_BELL_RADIUS = 24;
+    /** No new PvP NPC appears this close to a Bell. */
+    static final int SANCTUARY_BELL_RADIUS = 64;
+    /** NPCs never break blocks on their own this close to a Bell (D6). */
+    static final int NPC_BLOCK_GUARD_RADIUS = 24;
+    private static final boolean BELL_TEXT_VI = "vi".equalsIgnoreCase(System.getenv("MC1_MESSAGE_LANG"));
 
     public BlockPos findNearbyBell(ServerLevel level, BlockPos center, int radius) {
         if (level == null || center == null) return null;
@@ -2500,19 +2506,34 @@ public final class HumanAiManager {
             // 5. Sanctuary Bell check (every 3 seconds = 60 ticks, ultra-lightweight chunk BlockEntity scan!)
             if (serverTick % 60L == 0L) {
                 BlockPos bell = findNearbyBell(p.level(), p.blockPosition(), SANCTUARY_BELL_RADIUS);
-                boolean wasIn = act.inSanctuary;
                 act.inSanctuary = (bell != null);
                 act.nearestBell = bell;
-                if (act.inSanctuary && !wasIn && (serverTick - act.lastSanctuaryNoticeTick) >= 2400L) {
-                    act.lastSanctuaryNoticeTick = serverTick;
+                boolean wasInside = act.bellZone.isInside();
+                BellZonePolicy.Notice notice = act.bellZone.update(act.inSanctuary, serverTick);
+                showBellStatus(p, act.bellZone.isInside(), wasInside);
+                if (notice != BellZonePolicy.Notice.NONE) {
                     p.sendSystemMessage(
-                            net.minecraft.network.chat.Component.literal("🔔 Sanctuary Bell — new outlaw spawns warded off.")
+                            net.minecraft.network.chat.Component.literal(BellZonePolicy.text(notice, BELL_TEXT_VI))
                                     .withStyle(net.minecraft.ChatFormatting.GOLD),
                             true
                     );
                 }
             }
         }
+    }
+
+    /**
+     * Shows a buff-like icon while the player is protected by a Bell. Only the client is told: the server never holds
+     * the effect, so prices and stats do not change. A real Hero of the Village effect is left alone.
+     */
+    private static void showBellStatus(ServerPlayer p, boolean inside, boolean wasInside) {
+        if ((!inside && !wasInside) || p.hasEffect(MobEffects.HERO_OF_THE_VILLAGE)) return;
+        p.connection.send(inside
+                ? new ClientboundUpdateMobEffectPacket(
+                        p.getId(),
+                        new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE, BellZonePolicy.ICON_TICKS, 0, true, false, true),
+                        false)
+                : new ClientboundRemoveMobEffectPacket(p.getId(), MobEffects.HERO_OF_THE_VILLAGE));
     }
 
     public void notePlayerChat(MinecraftServer server, String playerName) {
