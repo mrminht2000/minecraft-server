@@ -370,7 +370,9 @@ public final class NpcWaterHelper {
             tracker.clearDig(bot);
             tracker.digTargetPos = targetPos.immutable();
             boolean inWaterEye = bot.isEyeInFluid(FluidTags.WATER);
-            int total = HpSwimPolicy.computeDigTicks(bs.getDestroySpeed(level, targetPos), inWaterEye, hasAquaAffinity(bot));
+            int total = bs.is(Blocks.COBWEB)
+                    ? HpSwimPolicy.COBWEB_CUT_TICKS
+                    : HpSwimPolicy.computeDigTicks(bs.getDestroySpeed(level, targetPos), inWaterEye, hasAquaAffinity(bot));
             if (total <= 0) {
                 tracker.clearDig(bot);
                 return false;

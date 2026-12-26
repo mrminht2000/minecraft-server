@@ -1373,7 +1373,8 @@ class WorldDirector:
             x, y, z = float(mp.group(1)), float(mp.group(2)), float(mp.group(3))
             md = DIM_RE.search(dim_raw)
             dim = md.group(1) if md else "minecraft:overworld"
-            self.player_positions[p] = (x, y, z, dim)
+            if p.lower() not in self._managed_bot_names:  # NPC loops treat this dict as the list of real players
+                self.player_positions[p] = (x, y, z, dim)
             return x, y, z, dim
         except Exception:  # noqa: BLE001
             return None
@@ -8516,6 +8517,8 @@ class WorldDirector:
         item = str(m.get("item", "items"))
         lang = "vi" if is_vi else "en"
         pools: dict[str, dict[str, list[str]]] = {
+            "pending": {"en": [self._msg("ledger_pending", lang="en")], "vi": [self._msg("ledger_pending", lang="vi")]},
+            "take_failed": {"en": [self._msg("ledger_retry", lang="en")], "vi": [self._msg("ledger_retry", lang="vi")]},
             "missing_items": {
                 "en": [
                     f"You're still short {missing} {item}, {player} — come back when your satchel is full.",
@@ -8568,12 +8571,12 @@ class WorldDirector:
             },
             "abandon_cooldown": {
                 "en": [
-                    f"You dropped my last errand too recently, {player}. Wait {meta.get('time', '30m')} before asking again.",
-                    f"Easy, {player} — let the ink dry for {meta.get('time', '30m')} after abandoning my previous task.",
+                    f"You dropped my last errand too recently, {player}. Wait {m.get('time', '30m')} before asking again.",
+                    f"Easy, {player} — let the ink dry for {m.get('time', '30m')} after abandoning my previous task.",
                 ],
                 "vi": [
-                    f"Ngươi vừa bỏ việc của ta xong, {player}. Chờ thêm {meta.get('time', '30m')} rồi quay lại xin nhé.",
-                    f"Đợi thêm {meta.get('time', '30m')} đã {player} — vừa bỏ nhiệm vụ của ta xong mà.",
+                    f"Ngươi vừa bỏ việc của ta xong, {player}. Chờ thêm {m.get('time', '30m')} rồi quay lại xin nhé.",
+                    f"Đợi thêm {m.get('time', '30m')} đã {player} — vừa bỏ nhiệm vụ của ta xong mà.",
                 ],
             },
             "no_active_quest": {
@@ -8715,7 +8718,9 @@ class WorldDirector:
                 )
                 if settled is None:
                     return False, pending, "pending", {}
-            if not settled or settled[2] == "missing_items":
+            if settled and settled[2] == "missing_items":
+                return False, self._msg("ledger_retry", lang="vi" if is_vi else "en"), "take_failed", {}
+            if not settled:
                 missing = max(1, need - have)
                 msg = (
                     f"Còn thiếu {missing} {item_lbl} trong túi đồ (cần {need})!"
@@ -8759,8 +8764,8 @@ class WorldDirector:
                     settled = await self._settle_quest_take(row, is_vi=self.settings.message_lang == "vi")
                     if settled is None:
                         return
-                    if settled[1]:
-                        await self.rcon.system_notice(row["player"], settled[1], "gold")
+                    text = settled[1] or self._msg("ledger_retry")
+                    await self.rcon.system_notice(row["player"], text, "gold")
 
     async def _close_quest(
         self, q: dict[str, Any], player: str, npc_id: str, *, token: str = "", is_vi: bool = False

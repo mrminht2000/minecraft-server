@@ -202,6 +202,15 @@ public final class NpcIdleLife {
     }
 
     /** Discards seats left behind by a crash. */
+    /** After a crash a bot can be restored sitting on a seat no session knows about. */
+    static void leaveStraySeat(ServerPlayer bot) {
+        Entity seat = bot.getVehicle();
+        if (seat != null && seat.entityTags().contains(SEAT_TAG)) {
+            bot.stopRiding();
+            seat.discard();
+        }
+    }
+
     public void sweepSeats(MinecraftServer server) {
         List<Entity> orphans = new ArrayList<>();
         for (ServerLevel level : server.getAllLevels()) {

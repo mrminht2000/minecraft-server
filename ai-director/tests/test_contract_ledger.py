@@ -203,6 +203,34 @@ class TestQuestTurnIn(_Case):
         await d._tick_owed_items()
         self.assertEqual(self.inv["P01"], {WHEAT: 20, EMERALD: 0})
 
+    async def test_npc_never_denies_a_quest_that_is_still_being_settled(self) -> None:
+        d = self.director(self.rcon(["P01"]), ("P01",))
+        for reason in ("pending", "take_failed"):
+            for is_vi in (False, True):
+                said = d._quest_failure_speech("freya", "P01", reason, is_vi)
+                self.assertEqual(said, d._msg({"pending": "ledger_pending", "take_failed": "ledger_retry"}[reason],
+                                              lang="vi" if is_vi else "en"))
+
+    async def test_refused_take_asks_to_try_again_instead_of_claiming_missing_items(self) -> None:
+        rc = self.rcon(["P01"])
+        d = self.director(rc, ("P01",))
+        for prefix in [k for k in rc.replies if k.startswith("clear")]:
+            real = rc.replies[prefix]
+            rc.replies[prefix] = lambda c, real=real: (
+                (real(c) if callable(real) else real) if c.endswith(" 0") else "No items were found on player P01"
+            )
+        self.assertEqual(await self.turn_in(d), (False, "take_failed"))
+        self.assertEqual(self.inv["P01"], {WHEAT: 20, EMERALD: 0})
+        self.assertEqual(len(await self.mem.get_active_quests("P01")), 1)
+
+    async def test_npc_positions_never_enter_the_player_list(self) -> None:
+        rc = self.rcon(["P01"])
+        d = self.director(rc, ("P01",))
+        rc.replies["data get entity Aetherion Pos"] = "Aetherion has the following entity data: [1.0d, 70.0d, 2.0d]"
+        before = set(d.player_positions)
+        self.assertEqual((await d.get_player_pos("Aetherion"))[:3], (1.0, 70.0, 2.0))
+        self.assertEqual(set(d.player_positions), before)
+
     async def test_too_few_items_touches_nothing(self) -> None:
         self.inv["P01"][WHEAT] = 10
         rc = self.rcon(["P01"])

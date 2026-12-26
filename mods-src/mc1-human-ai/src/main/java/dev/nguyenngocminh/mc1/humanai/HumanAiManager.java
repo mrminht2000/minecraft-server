@@ -1129,7 +1129,9 @@ public final class HumanAiManager {
                 double[] np = applySafeGodStep(botLevel, gh.posX, gh.posY, gh.posZ, gh.vx, gh.vz);
                 double nextY = gh.posY + (safeGoal[1] - gh.posY) * 0.08;
                 boolean canMoveY = Math.abs(nextY - gh.posY) > 0.002 && isHoverSpaceClear(botLevel, np[0], nextY, np[2]);
-                gh.blockedTicks = (canMoveY || np[0] != gh.posX || np[2] != gh.posZ) ? 0 : gh.blockedTicks + 1;
+                // Resting next to the player is not being blocked
+                gh.blockedTicks = (distToGoal <= 1.0 || canMoveY || np[0] != gh.posX || np[2] != gh.posZ)
+                        ? 0 : gh.blockedTicks + 1;
                 gh.posX = np[0];
                 gh.posZ = np[2];
                 if (canMoveY) {
@@ -1508,6 +1510,7 @@ public final class HumanAiManager {
 
     public HumanAiState attach(ServerPlayer bot, CombatStyle style, HumanAiState.Stance stance, Vec3 homePos) {
         String key = bot.getScoreboardName().toLowerCase(Locale.ROOT);
+        NpcIdleLife.leaveStraySeat(bot);
         HumanAiState state = new HumanAiState(
                 bot.getScoreboardName(),
                 style,
@@ -1883,6 +1886,7 @@ public final class HumanAiManager {
             spi.getActionPack().stopAll();
         }
         if (removed != null) {
+            navigator.dismountAndRemoveTempMount(bot, removed.navSession);
             LOGGER.info("[MC1-HUMAN-AI] DETACHED {}", removed.botName);
             return true;
         }
@@ -3305,6 +3309,7 @@ public final class HumanAiManager {
         npcNavStates.remove(key);
         HumanAiState state = active.remove(key);
         if (state != null) {
+            navigator.dismountAndRemoveTempMount(dying, state.navSession);
             String killer = "unknown";
             Entity src = source.getEntity();
             boolean directPlayerKill = (src instanceof ServerPlayer kp && !isFakeOrManagedPlayer(kp));

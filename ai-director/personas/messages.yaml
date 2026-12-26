@@ -353,6 +353,9 @@ messages:
   ledger_pending:
     en: "The tally is not settled yet. Whatever is yours will reach you shortly."
     vi: "Sổ sách chưa xong. Phần của ngươi sẽ tới tay ngay thôi."
+  ledger_retry:
+    en: "That hand-in did not go through. You kept your goods; try again."
+    vi: "Chưa nộp được. Đồ vẫn ở chỗ ngươi, hãy thử lại."
   quest_abandoned:
     en: "Task for {npc} abandoned. You may ask them again in 30m."
     vi: "Đã bỏ nhiệm vụ của {npc}. Có thể xin lại sau 30 phút."

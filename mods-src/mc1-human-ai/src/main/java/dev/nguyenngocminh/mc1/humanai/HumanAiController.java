@@ -305,6 +305,12 @@ public final class HumanAiController {
             state.combatStartTick = -1L;
         }
 
+        // A walk request can end, or turn into a fight, in mid-water: never leave the NPC in its temporary boat
+        if (manager != null && state.navSession.tempMountUuid != null && !state.isCompanion
+                && (state.stance == HumanAiState.Stance.HOSTILE || state.walkRequestTicks <= 0)) {
+            manager.getNavigator().dismountAndRemoveTempMount(bot, state.navSession);
+        }
+
         // HP.4: When universal per-tick water guard is swimming this non-combat NPC ashore, don't override movement!
         if (manager != null && manager.isWaterGuardActive(state.botName)) {
             return;
@@ -356,6 +362,10 @@ public final class HumanAiController {
         }
         pack.setSneaking(false);
         if (manager.getIdleLife().tickPatrol(bot, state, manager, manager.getServerTick())) {
+            // Resting is not being stuck: the next walk or fight must not start with a free blink
+            state.stuckTicks = 0;
+            state.anchorStuckTicks = 0;
+            state.stuckAnchorPos = null;
             return;
         }
         runNaturalWander(bot, pack, state, nearby);
@@ -2354,7 +2364,7 @@ public final class HumanAiController {
         }
         NpcWaterHelper.setSwimUp(bot, pack, state.waterTracker, true);
         boolean emergency = airDec.action() == HpSwimPolicy.AirAction.EMERGENCY_BLINK;
-        Vec3 airSpot = emergency ? NpcWaterHelper.findEmergencyAirSpot(bot.level(), bot.blockPosition(), 16) : null;
+        Vec3 airSpot = emergency ? NpcWaterHelper.findEmergencyAirSpot(bot.level(), bot.blockPosition(), 16, state.waterTracker) : null;
         if (airSpot != null) {
             double dAir = airSpot.distanceTo(bot.position());
             bot.level().sendParticles(ParticleTypes.BUBBLE_POP, bot.getX(), bot.getY() + 1.0, bot.getZ(), 18, 0.4, 0.5, 0.4, 0.05);

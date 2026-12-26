@@ -1745,14 +1745,19 @@ public final class BuilderJobManager {
 
         // Compute 3D A* path cleanly
         BlockPos standGoal = goal;
-        if (job.navPath.isEmpty() || job.navIndex >= job.navPath.size()
-                || (tickCounter - job.lastPathTick) >= 24L
-                || job.lastPathGoal == null || job.lastPathGoal.distSqr(standGoal) > 9.0) {
-            job.navPath = HumanPathfinder.findPath(level, bot.blockPosition(), standGoal, 1400,
-                    NpcWaterHelper.hasWaterBreathing(bot) || NpcWaterHelper.isSubmergedHead(level, goal));
-            job.navIndex = 0;
-            job.lastPathTick = tickCounter;
-            job.lastPathGoal = standGoal;
+        boolean goalMoved = job.lastPathGoal == null || job.lastPathGoal.distSqr(standGoal) > 9.0;
+        if (H0NavigatorPolicy.shouldRepath(
+                job.navPath.isEmpty(), goalMoved, tickCounter - job.lastPathTick, job.botName.hashCode())) {
+            List<BlockPos> path = HumanPathfinder.findPath(level, bot.blockPosition(), standGoal, 1400,
+                    NpcWaterHelper.hasWaterBreathing(bot) || NpcWaterHelper.isSubmergedHead(level, goal),
+                    managerRef == null ? null : managerRef.getNavigator().getGlobalBudget(),
+                    managerRef == null ? 0L : managerRef.getServerTick());
+            if (path != null) { // null: this tick's search budget is spent, keep the old path
+                job.navPath = path;
+                job.navIndex = 0;
+                job.lastPathTick = tickCounter;
+                job.lastPathGoal = standGoal;
+            }
         }
 
         Vec3 stepPos = Vec3.atBottomCenterOf(goal);

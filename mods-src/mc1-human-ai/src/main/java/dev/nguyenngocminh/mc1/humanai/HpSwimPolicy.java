@@ -149,6 +149,9 @@ public final class HpSwimPolicy {
         return submergedSteps > MAX_SUBMERGED_STEPS;
     }
 
+    /** Webs are cut with the blade, not dug by hand (6s): they slow an NPC down without freezing it. */
+    public static final int COBWEB_CUT_TICKS = 20;
+
     /**
      * Approximate vanilla player hand-dig ticks (20 TPS) for breaking a block.
      * Underwater without Aqua Affinity is ~5x slower than on land.
