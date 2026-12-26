@@ -498,6 +498,7 @@ public final class NpcNavigator {
         if (bot == null || sess == null || goal == null || !(bot instanceof ServerPlayerInterface spi)) {
             return false;
         }
+        manager.noteWalking(bot);
         EntityPlayerActionPack pack = spi.getActionPack();
         ServerLevel level = bot.level();
         if (sess.jumpCooldownTicks > 0) sess.jumpCooldownTicks--;
