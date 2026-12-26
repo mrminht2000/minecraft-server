@@ -2734,10 +2734,17 @@ public final class HumanAiManager {
             if (entity instanceof ServerPlayer spT && !isFakeOrManagedPlayer(spT)) {
                 allowT = COMPANION_PVP_ENABLED && (entity.level() instanceof ServerLevel sl && sl.isPvpAllowed());
             } else if (entity instanceof ServerPlayer spC) {
-                HumanAiState cSt = active.get(spC.getScoreboardName().toLowerCase(Locale.ROOT));
-                if (cSt != null && cSt.isCompanion) {
-                    allowT = false;
-                }
+                String cKey = spC.getScoreboardName().toLowerCase(Locale.ROOT);
+                HumanAiState cSt = active.get(cKey);
+                allowT = (cSt == null || !cSt.isCompanion)
+                        && !merchantBindings.containsKey(cKey)
+                        && !builderManager.isManagedBuilder(cKey)
+                        && !WorkerContractManager.isProtectedWorkerEntity(spC);
+            } else {
+                allowT = H5CompanionPolicy.shouldAssistAgainstMob(
+                        entity instanceof net.minecraft.world.entity.monster.Enemy,
+                        entity instanceof net.minecraft.world.entity.Mob mob && mob.getTarget() == ownerAtt
+                );
             }
             if (allowT) {
                 for (HumanAiState comp : active.values()) {

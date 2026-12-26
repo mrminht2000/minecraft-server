@@ -211,5 +211,139 @@ class TestQuestTurnIn(_Case):
         self.assertFalse([c for c in rc.log if c.startswith(("give ", f"clear P01 {WHEAT} 16"))])
 
 
+class TestCompanionBalance(_Case):
+    async def test_death_refunds_even_when_the_give_is_lost(self) -> None:
+        rc = self.rcon(["P01"])
+        d = self.director(rc, ("P01",), companion_v2=True)
+        self.companion(d, "sera", "P01", 300)
+        await d.handle_log_event(LogEvent("npc_killed", "mob", "Sera|NONE"))
+        self.assertEqual(self.wealth("P01"), 300)
+        self.assertEqual((await self.mem.get_kv("paused_companions")), {})
+        self.assertNotIn("sera", d.active_roaming)
+
+    async def test_refund_waits_for_an_offline_owner(self) -> None:
+        rc = self.rcon(["P02"], {"give P01": "No player was found"})
+        d = self.director(rc, ("P02",), companion_v2=True)
+        self.companion(d, "sera", "P01", 300)
+        await d.handle_log_event(LogEvent("npc_killed", "mob", "Sera|NONE"))
+        self.assertEqual(self.wealth("P01"), 0)
+        d2 = self.director(self.rcon(["P01"]), ("P01",), companion_v2=True)
+        await d2._tick_owed_items()
+        await d2._tick_owed_items()
+        self.assertEqual(self.wealth("P01"), 300)
+
+    async def test_last_player_leaving_keeps_the_balance(self) -> None:
+        rc = self.rcon([])
+        d = self.director(rc, companion_v2=True)
+        self.companion(d, "sera", "P01", 300)
+        await self.one_tick(d)
+        saved = await self.mem.get_kv("paused_companions")
+        self.assertEqual(saved["p01"]["prepaid_emeralds"], 300)
+        self.assertGreater(saved["p01"]["remaining_sec"], 590)
+
+    async def test_unknown_position_keeps_the_balance_and_comes_back(self) -> None:
+        rc = self.rcon(["P01"])
+        d = self.director(rc, ("P01",), companion_v2=True)
+        self.companion(d, "sera", "P01", 300)
+        with patch.object(d, "get_roaming_pos", new=AsyncMock(return_value=None)):
+            await self.one_tick(d)
+        self.assertEqual((await self.mem.get_kv("paused_companions"))["p01"]["prepaid_emeralds"], 300)
+        await d._tick_companion_contracts(time.time() + 20.0)
+        self.assertEqual(d.active_roaming["sera"].companion_prepaid_emeralds, 300)
+        self.assertEqual(d.paused_companions, {})
+
+    async def test_cold_start_with_nobody_online_keeps_the_contract(self) -> None:
+        now = time.time()
+        await self.mem.set_kv("active_companions", {"sera": {
+            "owner": "P01", "expires_at": now - 3000.0, "saved_at": now - 3500.0, "tier": "elite", "gear_tier": 4,
+            "unit_cost": 32, "prepaid_emeralds": 96, "stance": "guard",
+        }})
+        for booting in (True, False):  # first the director starts before Minecraft answers, then normally
+            rc = self.rcon([])
+            rc.down = booting
+            d = self.director(rc, companion_v2=True)
+            await self.start(d)
+            await d._persist_active_companions()
+        meta = (await self.mem.get_kv("paused_companions"))["p01"]
+        self.assertEqual((meta["prepaid_emeralds"], meta["tier"], meta["npc_id"]), (96, "elite", "sera"))
+        self.assertAlmostEqual(meta["remaining_sec"], 500.0, delta=2.0)
+
+    async def test_flag_off_pays_every_balance_back_once(self) -> None:
+        now = time.time()
+        await self.mem.set_kv("active_companions", {"sera": {"owner": "P01", "expires_at": now + 100, "prepaid_emeralds": 40}})
+        await self.mem.set_kv("paused_companions", {"p02": {"npc_id": "finn", "owner": "P02", "prepaid_emeralds": 32}})
+        for _ in range(2):
+            d = self.director(self.rcon(["P01", "P02"]), ("P01", "P02"), companion_v2=False)
+            await self.start(d)
+            await d._tick_owed_items()
+        self.assertEqual((self.wealth("P01"), self.wealth("P02")), (40, 32))
+
+    async def test_failed_resume_retries_and_can_be_dismissed(self) -> None:
+        rc = self.rcon(["P01"])
+        d = self.director(rc, ("P01",), companion_v2=True)
+        self.companion(d, "sera", "P01", 48)
+        await d.handle_log_event(LogEvent("leave", "P01", "left"))
+        d.online_players.add("P01")
+        d._spawn_adaptive_fake_player.side_effect = RconError("timeout")  # type: ignore[attr-defined]
+        with self.assertRaises(RconError):
+            await d._resume_companion_for_player("P01")
+        self.assertIn("p01", d.paused_companions)
+        d._spawn_adaptive_fake_player.side_effect = None  # type: ignore[attr-defined]
+        d._spawn_adaptive_fake_player.return_value = None  # type: ignore[attr-defined]
+        await d._tick_companion_contracts(time.time() + 20.0)
+        ok, note = await d._hire_companion("P01", "finn")
+        self.assertFalse(ok)
+        self.assertIn("@sera dismiss", note)
+        await d._handle_waiting_companion_chat("P01", "@sera dismiss")
+        self.assertEqual(self.wealth("P01"), 48)
+        self.assertEqual(d.paused_companions, {})
+
+    async def test_absent_owners_hold_no_slot_and_their_clock_stops(self) -> None:
+        rc = self.rcon(["P05"])
+        d = self.director(rc, ("P05",), companion_v2=True)
+        self.inv["P05"] = {EMERALD: 64}
+        for cid, owner in (("sera", "P01"), ("finn", "P02"), ("elara", "P03"), ("garrick", "P04")):
+            act = self.companion(d, cid, owner, 16)
+            act.companion_seen_at = time.time() - 200.0  # the leave line was never seen in the log
+        await self.one_tick(d)
+        self.assertEqual(len(d.paused_companions), 4)
+        for meta in d.paused_companions.values():
+            self.assertAlmostEqual(meta["remaining_sec"], 800.0, delta=3.0)
+        with patch("src.world_director.inspect_player_gear", new=AsyncMock(return_value=type("G", (), {"gear_tier": 3})())):
+            ok, _ = await d._hire_companion("P05", "sera", tier="recruit")
+        self.assertTrue(ok)
+        # The mod lowers a recruit by one tier itself, so it must get the owner's own tier.
+        self.assertTrue(any(c == "humanai companionv2 config Sera P05 sera recruit 3 follow" for c in rc.log), rc.log)
+
+    async def test_prepay_racing_with_departure_is_returned(self) -> None:
+        self.inv["P01"] = {EMERALD: 64}
+        d = self.director(self.rcon(["P01"]), ("P01",), companion_v2=True)
+        act = self.companion(d, "sera", "P01", 0)
+
+        async def leaves(*_a: Any) -> bool:
+            self.inv["P01"][EMERALD] -= 16
+            await d._despawn_roaming(act)
+            return True
+
+        with patch.object(d, "_take_emeralds_or_blocks", new=leaves):
+            ok, _ = await d._prepay_companion_turns("P01", act, 1)
+        self.assertFalse(ok)
+        self.assertEqual(self.wealth("P01"), 64)
+
+    async def test_strangers_cannot_dismiss_and_chat_gives_no_free_time(self) -> None:
+        d = self.director(self.rcon(["P01", "P02"]), ("P01", "P02"), companion_v2=True)
+        act = self.companion(d, "sera", "P01", 16, left=30.0)
+        expires = act.companion_expires_at
+        d.brain.decide = AsyncMock(  # type: ignore[method-assign]
+            return_value=NpcDecision("Farewell.", "friendly", "companion_dismiss", {}, 0, "")
+        )
+        await d._talk_to_roaming_npc("P02", act, "@sera dismiss")
+        self.assertIn("sera", d.active_roaming)
+        self.assertEqual(act.companion_expires_at, expires)
+        await d._talk_to_roaming_npc("P01", act, "@sera dismiss")
+        self.assertNotIn("sera", d.active_roaming)
+        self.assertEqual(self.wealth("P01"), 16)
+
+
 if __name__ == "__main__":
     unittest.main()

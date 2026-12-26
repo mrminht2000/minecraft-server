@@ -280,6 +280,9 @@ messages:
   companion_dismiss:
     en: "{npc} returned to the guildhall."
     vi: "{npc} đã về hội quán."
+  companion_waiting:
+    en: "{npc} will join you when free, or say '@{target} dismiss' to get your Emeralds back."
+    vi: "{npc} sẽ tới khi rảnh, hoặc nói '@{target} dismiss' để hủy và nhận lại Emerald."
   npc_not_near:
     en: "Your voice fades — {npc} is not within earshot."
     vi: "Tiếng gọi tan vào gió — {npc} không ở gần đây."
