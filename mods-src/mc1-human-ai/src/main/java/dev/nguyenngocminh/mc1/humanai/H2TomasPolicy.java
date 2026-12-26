@@ -18,6 +18,8 @@ public final class H2TomasPolicy {
     public static final int MAX_PEN_SPECIES_CAP = 24;
     public static final int WAKE_MATURE_ABS = 64;
     public static final int WAKE_MATURE_PCT = 30;
+    /** Vanilla block reach (4.5) measured to the block centre, so half a block more. */
+    public static final double WORK_REACH_BLOCKS = 5.0;
 
     public record FieldBox(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
         public FieldBox {
@@ -32,6 +34,10 @@ public final class H2TomasPolicy {
         public int sizeX() { return maxX - minX + 1; }
         public int sizeY() { return maxY - minY + 1; }
         public int sizeZ() { return maxZ - minZ + 1; }
+
+        public boolean contains(int x, int y, int z) {
+            return x >= minX && x <= maxX && y >= minY && y <= maxY && z >= minZ && z <= maxZ;
+        }
     }
 
     private static final Set<String> BONEMEAL_ELIGIBLE = Set.of(
@@ -89,6 +95,30 @@ public final class H2TomasPolicy {
             return true;
         }
         return totalPlanted > 0 && (matureCount * 100L) >= (totalPlanted * (long) WAKE_MATURE_PCT);
+    }
+
+    /**
+     * After a field count: is Tomas needed? Enough ripe crops always count. A few ripe crops only when the owner
+     * just said "start". Sowing and bone meal never call him in, but he does them while he is there.
+     */
+    public static boolean hasWork(
+            int matureCount, int totalPlanted, boolean anyRipe, boolean upkeep, boolean justStarted, boolean online
+    ) {
+        return shouldWakeForHarvest(matureCount, totalPlanted)
+                || (justStarted && (anyRipe || upkeep))
+                || (online && upkeep);
+    }
+
+    public static boolean inReach(double eyeX, double eyeY, double eyeZ, int blockX, int blockY, int blockZ) {
+        double dx = blockX + 0.5 - eyeX;
+        double dy = blockY + 0.5 - eyeY;
+        double dz = blockZ + 0.5 - eyeZ;
+        return dx * dx + dy * dy + dz * dz <= WORK_REACH_BLOCKS * WORK_REACH_BLOCKS;
+    }
+
+    /** A chunk already kept loaded by an admin or another job is not ours to claim, so it is never released by us. */
+    public static boolean mayClaimChunk(boolean alreadyForced, boolean forcedByOurContracts) {
+        return !alreadyForced || forcedByOurContracts;
     }
 
     /** H0.3 / H2: when 0 real players are online and crops are growing, stay logged in so server does not pause. */

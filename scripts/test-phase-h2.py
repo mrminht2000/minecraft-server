@@ -9,7 +9,7 @@ Scenarios:
   4. H2-FULL-CHEST-NO-DROP    : Full produce chest -> pauses reason=produce_full, 0 ground item drops.
   5. H2-ANIMAL-OPTIN-AND-CAP24: feeding=false -> 0 fed; feeding=true at 24 cows -> 0 fed;
                                 feeding=true at 4 cows -> breeds & respects wages/reserve.
-  6. H2-CHUNK-CLEANUP         : worker stop + tomas releaseall -> forcedcount == 0.
+  6. H2-CHUNK-CLEANUP         : worker stop + tomas releaseall -> forcedcount == 0; an admin forceload stays.
   7. H2-SIGKILL-CONSERVATION  : Mid-harvest, wait 15s (NO save-all!), SIGKILL, restart ->
                                 pay-chest drift <= 1, contract intact, 0 orphaned forced chunks after stop.
 """
@@ -25,7 +25,6 @@ import struct
 import subprocess
 import sys
 import time
-from pathlib import Path
 from typing import Any
 
 
@@ -245,6 +244,14 @@ def test_all_crops_zero_trample(rc: RconClient) -> dict[str, Any]:
     rc.cmd(f"setblock {sx + 7} {sy} {sz} minecraft:melon")
     # 9. pumpkin
     rc.cmd(f"setblock {sx + 8} {sy} {sz} minecraft:pumpkin")
+    for dx, stem in ((7, "melon"), (8, "pumpkin")):
+        rc.cmd(f"setblock {sx + dx} {sy - 1} {sz + 1} minecraft:farmland[moisture=7]")
+        rc.cmd(f"setblock {sx + dx} {sy} {sz + 1} minecraft:attached_{stem}_stem[facing=north]")
+    # Decoration inside the field: a pumpkin without a stem and a torchflower on grass must stay
+    decor = ((sx + 15, "pumpkin"), (sx + 23, "torchflower"))
+    for x, block in decor:
+        rc.cmd(f"setblock {x} {sy - 1} {sz} minecraft:grass_block")
+        rc.cmd(f"setblock {x} {sy} {sz} minecraft:{block}")
     # 10. sugar_cane (2 tall)
     rc.cmd(f"setblock {sx + 9} {sy - 1} {sz} minecraft:sand")
     rc.cmd(f"setblock {sx + 10} {sy - 1} {sz} minecraft:water")
@@ -310,6 +317,7 @@ def test_all_crops_zero_trample(rc: RconClient) -> dict[str, Any]:
 
     berry_post = rc.cmd(f"execute if block {sx + 17} {sy} {sz} minecraft:sweet_berry_bush[age=1]").strip()
     berry_post_any = rc.cmd(f"execute if block {sx + 17} {sy} {sz} minecraft:sweet_berry_bush").strip()
+    decor_kept = all("passed" in rc.cmd(f"execute if block {x} {sy} {sz} minecraft:{block}") for x, block in decor)
     trampled = count_matching_blocks(rc, ox, oy - 1, oz, ox + 24, oy - 1, oz + 20, "minecraft:dirt")
     inv_left = parse_item_counts(rc.cmd(f"data get block {ox + 28} {oy} {oz + 2} Items"))
     inv_right = parse_item_counts(rc.cmd(f"data get block {ox + 28} {oy} {oz + 3} Items"))
@@ -336,6 +344,9 @@ def test_all_crops_zero_trample(rc: RconClient) -> dict[str, Any]:
     ok = (
         trampled == 0
         and len(missing) == 0
+        and decor_kept
+        and merged.get("minecraft:torchflower", 0) == 1
+        and merged.get("minecraft:pitcher_plant", 0) == 1
         and wheat_got >= 475
         and wages == expected_wages
         and pay_after == 64 - wages
@@ -352,6 +363,7 @@ def test_all_crops_zero_trample(rc: RconClient) -> dict[str, Any]:
         "trampled": trampled,
         "wheat_got": wheat_got,
         "missing_crops": missing,
+        "decor_kept": decor_kept,
         "wages": wages,
         "expected_wages": expected_wages,
         "pay_after": pay_after,
@@ -490,7 +502,7 @@ def test_animal_optin_and_cap24(rc: RconClient) -> dict[str, Any]:
     rc.cmd(f"kill @e[type=minecraft:cow,x={ox - 2},y={oy - 1},z={oz - 2},dx=20,dy=6,dz=20]")
     for i in range(4):
         rc.cmd(f"summon minecraft:cow {ox + 2 + i} {oy} {oz + 4}")
-    time.sleep(3.5)
+    time.sleep(12.0)  # the pen is looked at every 60 game seconds
     rc.cmd("tick rate 20")
     st_bred = parse_kv(rc.cmd(f"humanai tomas status {cid}"))
     wheat_after_bred = parse_item_counts(rc.cmd(f"data get block {ox + 12} {oy} {oz + 2} Items")).get("minecraft:wheat", 0)
@@ -544,6 +556,8 @@ def test_chunk_cleanup(rc: RconClient) -> dict[str, Any]:
     rc.cmd(f"fill {ox} {oy} {oz} {ox + 3} {oy} {oz + 3} minecraft:wheat[age=7]")
     rc.cmd(f"setblock {ox + 5} {oy} {oz} minecraft:chest")  # empty pay chest!
     rc.cmd(f"setblock {ox + 5} {oy} {oz + 2} minecraft:chest")
+    # Chunks an admin keeps loaded are not claimed, so hand these over to Tomas before he gets the field
+    rc.cmd(f"forceload remove {ox - 8} {oz - 8} {ox + 20} {oz + 20}")
     cid3 = "tomas-unpaidowner"
     rc.cmd("humanai worker create tomas Tomas UnpaidOwner")
     rc.cmd(f'humanai worker setzone {cid3} "minecraft:overworld" {ox - 1} {oy - 1} {oz - 1} {ox + 7} {oy + 3} {oz + 5}')
@@ -559,9 +573,21 @@ def test_chunk_cleanup(rc: RconClient) -> dict[str, Any]:
     cnt_after_unpaid = int(parse_kv(rc.cmd("humanai tomas forcedcount")).get("FORCED_CHUNKS", "-1"))
     despawn_tomas(rc)
     rc.cmd(f"humanai worker stop {cid3}")
+
+    # A chunk the admin keeps loaded stays loaded after the contract that used it ends
+    rc.cmd(f"forceload add {ox} {oz}")
+    cid4 = "tomas-adminchunk"
+    rc.cmd("humanai worker create tomas Tomas AdminChunk")
+    rc.cmd(f"humanai tomas addfield {cid4} {ox} {oy} {oz} {ox + 20} {oy + 1} {oz + 3}")
+    cnt_beside_admin = int(parse_kv(rc.cmd("humanai tomas forcedcount")).get("FORCED_CHUNKS", "-1"))
+    rc.cmd(f"humanai worker stop {cid4}")
+    admin_kept = "is marked for force loading" in rc.cmd(f"forceload query {ox} {oz}")
+    rc.cmd(f"forceload remove {ox} {oz}")
     return {
         "pass": (
-            cnt_active > 0
+            admin_kept
+            and cnt_beside_admin == 1
+            and cnt_active > 0
             and cnt_after_stop == 0
             and cnt_active2 > 0
             and cnt_after_release == 0
@@ -577,6 +603,8 @@ def test_chunk_cleanup(rc: RconClient) -> dict[str, Any]:
         "cnt_unpaid_active": cnt_unpaid_active,
         "st_unpaid": st_unpaid,
         "cnt_after_unpaid": cnt_after_unpaid,
+        "cnt_beside_admin": cnt_beside_admin,
+        "admin_kept": admin_kept,
     }
 
 

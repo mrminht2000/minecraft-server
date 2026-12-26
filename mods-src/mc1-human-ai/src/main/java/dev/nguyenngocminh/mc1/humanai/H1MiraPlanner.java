@@ -30,6 +30,7 @@ public final class H1MiraPlanner {
     public static final int MAX_ZONE_Z = 128;
     public static final int MAX_CARRY_SLOTS = 36;
     public static final double DEFAULT_REACH_BLOCKS = 4.5;
+    private static final int SIGN_LINE_CHARS = 15;
 
     public record Pos(int x, int y, int z) {
         public double distTo(Pos o) {
@@ -82,59 +83,52 @@ public final class H1MiraPlanner {
     public record TripPlan(List<PickOp> picks, List<String> visitChestOrder, double totalWalkDistance) {
     }
 
-    private static final Map<String, String> CATEGORY_ALIASES = buildCategoryAliases();
+    private static final String DROP = "#drop";
+    private static final String MISC = "#misc";
 
-    private static Map<String, String> buildCategoryAliases() {
-        Map<String, String> m = new HashMap<>();
-        // Wood / logs / planks
-        for (String k : List.of("wood", "logs", "log", "planks", "timber", "go", "van")) m.put(k, "wood");
-        // Stone / rocks
-        for (String k : List.of("stone", "cobble", "cobblestone", "rock", "rocks", "granite", "deepslate", "da")) m.put(k, "stone");
-        // Ores / ingots / raw metals
-        for (String k : List.of("ore", "ores", "ingot", "ingots", "metal", "metals", "quang", "kim loai")) m.put(k, "ores");
-        // Redstone
-        for (String k : List.of("redstone", "circuit", "circuits", "mach")) m.put(k, "redstone");
-        // Food
-        for (String k : List.of("food", "foods", "meal", "meals", "thuc an", "do an")) m.put(k, "food");
-        // Crops / farming
-        for (String k : List.of("crop", "crops", "farm", "farming", "seed", "seeds", "nong san", "hat", "cay")) m.put(k, "crops");
-        // Tools
-        for (String k : List.of("tool", "tools", "cong cu", "dung cu")) m.put(k, "tools");
-        // Armor
-        for (String k : List.of("armor", "armour", "gear", "giap")) m.put(k, "armor");
-        // Combat / weapons
-        for (String k : List.of("combat", "weapon", "weapons", "sword", "swords", "bow", "vu khi", "chien dau")) m.put(k, "combat");
-        // Nether
-        for (String k : List.of("nether", "hell", "dia nguc")) m.put(k, "nether");
-        // End
-        for (String k : List.of("end", "ender", "void")) m.put(k, "end");
-        // Brewing / potions
-        for (String k : List.of("brewing", "brew", "potion", "potions", "thuoc", "pha che")) m.put(k, "brewing");
-        // Dyes / wool / colors
-        for (String k : List.of("dye", "dyes", "wool", "color", "colors", "mau", "len", "nhuom")) m.put(k, "dyes");
-        // Mob drops
-        for (String k : List.of("mob", "mobs", "mob drops", "mob_drops", "drops", "loot", "quai")) m.put(k, "mob_drops");
-        // Books / enchanting
-        for (String k : List.of("book", "books", "enchant", "enchanting", "library", "sach")) m.put(k, "books");
-        // Building blocks
-        for (String k : List.of("building", "build", "blocks", "decor", "decoration", "xay dung", "trang tri")) m.put(k, "building");
-        // Valuables / gems / treasure
-        for (String k : List.of("valuable", "valuables", "gem", "gems", "treasure", "rare", "quy", "kho bau", "chau bau")) m.put(k, "valuables");
-        // Plants / flowers / leaves
-        for (String k : List.of("plant", "plants", "flower", "flowers", "sapling", "leaves", "hoa", "la")) m.put(k, "plants");
-        // Ocean
-        for (String k : List.of("ocean", "sea", "water", "fish", "bien", "nuoc", "ca")) m.put(k, "ocean");
-        // Transport / rails
-        for (String k : List.of("transport", "rail", "rails", "boat", "minecart", "di chuyen", "tau")) m.put(k, "transport");
-        return m;
+    /** Accented labels whose accent-free spelling is an ordinary word or a name, so it is not accepted alone. */
+    private static final Set<String> ACCENT_REQUIRED = Set.of("ván", "lá", "cá", "quý", "màu", "hạt", "tàu", "mạch");
+
+    /** Label -> category (or DROP / MISC) for text written with Vietnamese diacritics. */
+    private static final Map<String, String> LABELS = new HashMap<>();
+    /** The same for text typed without any diacritics. */
+    private static final Map<String, String> PLAIN_LABELS = new HashMap<>();
+
+    static {
+        label(DROP, List.of("drop", "drop chest", "inbox", "input", "sort me"), List.of("đồ chung", "rương chung", "chưa phân"));
+        label(MISC, List.of("misc", "miscellaneous", "other", "others", "overflow"), List.of("linh tinh", "khác", "còn lại"));
+        label("wood", List.of("wood", "logs", "log", "planks", "timber"), List.of("gỗ", "ván"));
+        label("stone", List.of("stone", "cobble", "cobblestone", "rock", "rocks", "granite", "deepslate"), List.of("đá"));
+        label("ores", List.of("ore", "ores", "ingot", "ingots", "metal", "metals"), List.of("quặng", "kim loại"));
+        label("redstone", List.of("redstone", "circuit", "circuits"), List.of("mạch"));
+        label("food", List.of("food", "foods", "meal", "meals"), List.of("thức ăn", "đồ ăn"));
+        label("crops", List.of("crop", "crops", "farm", "farming", "seed", "seeds"), List.of("nông sản", "hạt", "hạt giống", "cây"));
+        label("tools", List.of("tool", "tools"), List.of("công cụ", "dụng cụ"));
+        label("armor", List.of("armor", "armour", "gear"), List.of("giáp"));
+        label("combat", List.of("combat", "weapon", "weapons", "sword", "swords", "bow"), List.of("vũ khí", "chiến đấu"));
+        label("nether", List.of("nether", "hell"), List.of("địa ngục"));
+        label("end", List.of("end", "ender", "void"), List.of());
+        label("brewing", List.of("brewing", "brew", "potion", "potions"), List.of("thuốc", "pha chế"));
+        label("dyes", List.of("dye", "dyes", "wool", "color", "colors"), List.of("màu", "len", "nhuộm"));
+        label("mob_drops", List.of("mob", "mobs", "mob drops", "drops", "loot"), List.of("quái"));
+        label("books", List.of("book", "books", "enchant", "enchanting", "library"), List.of("sách"));
+        label("building", List.of("building", "build", "blocks", "decor", "decoration"), List.of("xây dựng", "trang trí"));
+        label("valuables", List.of("valuable", "valuables", "gem", "gems", "treasure", "rare"), List.of("quý", "kho báu", "châu báu"));
+        label("plants", List.of("plant", "plants", "flower", "flowers", "sapling", "leaves"), List.of("hoa", "lá"));
+        label("ocean", List.of("ocean", "sea", "water", "fish"), List.of("biển", "nước", "cá"));
+        label("transport", List.of("transport", "rail", "rails", "boat", "minecart"), List.of("di chuyển", "tàu"));
     }
 
-    private static final Set<String> DROP_PHRASES = Set.of(
-            "drop", "drop chest", "do chung", "ruong chung", "chung", "inbox", "input", "sort me", "chua phan"
-    );
-    private static final Set<String> MISC_PHRASES = Set.of(
-            "linh tinh", "misc", "miscellaneous", "other", "others", "overflow", "khac", "con lai"
-    );
+    private static void label(String meaning, List<String> english, List<String> vietnamese) {
+        for (String e : english) {
+            LABELS.put(e, meaning);
+            PLAIN_LABELS.put(e, meaning);
+        }
+        for (String v : vietnamese) {
+            LABELS.put(v, meaning);
+            if (!ACCENT_REQUIRED.contains(v)) PLAIN_LABELS.put(normalizeLabel(v), meaning);
+        }
+    }
 
     private H1MiraPlanner() {
     }
@@ -159,58 +153,84 @@ public final class H1MiraPlanner {
         return cleaned;
     }
 
+    /** Lower-case words with single spaces; Vietnamese diacritics are kept. */
+    private static String cleanWords(String raw) {
+        return Normalizer.normalize(raw == null ? "" : raw, Normalizer.Form.NFC)
+                .toLowerCase(Locale.ROOT)
+                .replaceAll("[^\\p{L}\\p{N}]+", " ")
+                .trim();
+    }
+
+    /** Someone who types diacritics means them: "là" is not "lá", "đã" is not "đá". */
+    private static Map<String, String> labelsFor(String text) {
+        String words = cleanWords(text);
+        return words.equals(normalizeLabel(words)) ? PLAIN_LABELS : LABELS;
+    }
+
+    /**
+     * A sign is a label only where a whole line, or a whole item of a "gỗ, đá" list, is a known label.
+     * Ordinary signs such as "Phòng chung" therefore never turn a chest into a sorting destination.
+     */
     public static SignRule parseSignLabels(List<String> lines) {
         if (lines == null || lines.isEmpty()) {
             return new SignRule(false, false, Set.of());
         }
+        List<String> written = new ArrayList<>();
+        for (String line : lines) {
+            if (line != null && !line.isBlank()) written.add(line);
+        }
+        Map<String, String> labels = labelsFor(String.join(" ", written));
         boolean isDrop = false;
         boolean isMisc = false;
         Set<String> cats = new LinkedHashSet<>();
-
-        for (String line : lines) {
-            if (line == null || line.isBlank()) {
-                continue;
-            }
-            // Split on explicit delimiters BEFORE normalizing spaces so multi-word Vietnamese phrases stay intact.
-            String[] tokens = line.split("[,/;+|\\n]+");
-            for (String rawTok : tokens) {
-                String tok = normalizeLabel(rawTok);
-                if (tok.isEmpty()) {
-                    continue;
+        for (String line : written) {
+            for (String item : line.split("[,/;+|&\\n]+|\\s-\\s|(?i:\\s(?:và|va|and)\\s)")) {
+                String words = cleanWords(item);
+                String meaning = labels.get(words);
+                if (meaning == null) {
+                    // "Rương gỗ", "Kho đá", "Wood chest"
+                    meaning = labels.get(words.replaceFirst("^(?:rương|kho|thùng|ruong|thung) | (?:chest|box|barrel)$", ""));
                 }
-                if (DROP_PHRASES.contains(tok)) {
-                    isDrop = true;
-                    continue;
-                }
-                if (MISC_PHRASES.contains(tok)) {
-                    isMisc = true;
-                    continue;
-                }
-                String direct = CATEGORY_ALIASES.get(tok);
-                if (direct != null) {
-                    cats.add(direct);
-                    continue;
-                }
-                // Check multi-word substring matches like "thuc an" or "do chung" inside free text
-                for (String dp : DROP_PHRASES) {
-                    if (tok.equals(dp) || tok.contains(" " + dp + " ") || tok.startsWith(dp + " ") || tok.endsWith(" " + dp)) {
-                        isDrop = true;
-                    }
-                }
-                for (String mp : MISC_PHRASES) {
-                    if (tok.equals(mp) || tok.contains(" " + mp + " ") || tok.startsWith(mp + " ") || tok.endsWith(" " + mp)) {
-                        isMisc = true;
-                    }
-                }
-                for (Map.Entry<String, String> e : CATEGORY_ALIASES.entrySet()) {
-                    String alias = e.getKey();
-                    if (tok.equals(alias) || tok.contains(" " + alias + " ") || tok.startsWith(alias + " ") || tok.endsWith(" " + alias)) {
-                        cats.add(e.getValue());
-                    }
-                }
+                if (meaning == null) continue;
+                if (meaning.equals(DROP)) isDrop = true;
+                else if (meaning.equals(MISC)) isMisc = true;
+                else cats.add(meaning);
             }
         }
         return new SignRule(isDrop, isMisc, cats);
+    }
+
+    /** Labels named anywhere in a chat sentence ("rương này để gỗ và đá" -> gỗ, đá), longest phrase first. */
+    public static List<String> extractLabels(String text) {
+        Map<String, String> labels = labelsFor(text);
+        String[] words = cleanWords(text).split(" ");
+        Set<String> found = new LinkedHashSet<>();
+        for (int i = 0; i < words.length; i++) {
+            for (int len = Math.min(3, words.length - i); len >= 1; len--) {
+                String phrase = String.join(" ", List.of(words).subList(i, i + len));
+                if (labels.containsKey(phrase)) {
+                    found.add(phrase);
+                    i += len - 1;
+                    break;
+                }
+            }
+        }
+        return new ArrayList<>(found);
+    }
+
+    /** Lays labels out on the four sign lines without cutting or losing any; only a very long list overflows a line. */
+    public static List<String> signLines(List<String> labels) {
+        List<String> lines = new ArrayList<>();
+        for (String label : labels) {
+            int last = lines.size() - 1;
+            if (last >= 0 && (last == 3 || lines.get(last).length() + 2 + label.length() <= SIGN_LINE_CHARS)) {
+                lines.set(last, lines.get(last) + ", " + label);
+            } else {
+                lines.add(label);
+            }
+        }
+        while (lines.size() < 4) lines.add("");
+        return lines;
     }
 
     public static Set<String> resolveItemCategories(
@@ -343,21 +363,92 @@ public final class H1MiraPlanner {
         return out;
     }
 
-    public static int estimateFreeCapacity(ChestRecord chest, ItemEntry item) {
-        if (chest == null || item == null) {
-            return 0;
-        }
-        int free = 0;
-        int emptySlots = Math.max(0, chest.maxSlots() - chest.slots().size());
-        for (ItemEntry ex : chest.slots()) {
-            if (ex == null || ex.count() <= 0) {
-                emptySlots++;
-            } else if (ex.key().equals(item.key()) && ex.count() < ex.maxStackSize()) {
-                free += (ex.maxStackSize() - ex.count());
+    /** Free space of one chest, counted in items, minus what the current plan already put aside. */
+    private static final class Room {
+        private final Map<String, Integer> partial = new HashMap<>();
+        private int emptySlots;
+
+        Room(ChestRecord chest) {
+            int used = 0;
+            for (ItemEntry st : chest.slots()) {
+                if (st == null || st.count() <= 0) continue;
+                used++;
+                if (st.count() < st.maxStackSize()) partial.merge(st.key(), st.maxStackSize() - st.count(), Integer::sum);
             }
+            emptySlots = Math.max(0, chest.maxSlots() - used);
         }
-        free += emptySlots * Math.max(1, item.maxStackSize());
-        return free;
+
+        boolean hasPartial(String key) {
+            return partial.getOrDefault(key, 0) > 0;
+        }
+
+        boolean fits(String key, ItemEntry item) {
+            int over = item.count() - partial.getOrDefault(key, 0);
+            return over <= 0 || slotsFor(over, item) <= emptySlots;
+        }
+
+        void reserve(String key, ItemEntry item) {
+            int left = partial.getOrDefault(key, 0) - item.count();
+            if (left < 0) {
+                int slots = slotsFor(-left, item);
+                emptySlots -= slots;
+                left += slots * Math.max(1, item.maxStackSize());
+            }
+            partial.put(key, left);
+        }
+
+        private static int slotsFor(int count, ItemEntry item) {
+            int max = Math.max(1, item.maxStackSize());
+            return (count + max - 1) / max;
+        }
+    }
+
+    /** Marked chests looked up by item, category and "linh tinh". */
+    private static final class Destinations {
+        private final Map<String, List<String>> byItem = new HashMap<>();
+        private final Map<String, List<String>> byCategory = new HashMap<>();
+        private final List<String> misc = new ArrayList<>();
+        private final Map<String, Room> rooms = new HashMap<>();
+
+        void add(ChestRecord c) {
+            if (!c.isMarkedDestination()) return;
+            rooms.put(c.id(), new Room(c));
+            for (String item : c.exactItems()) byItem.computeIfAbsent(item, k -> new ArrayList<>()).add(c.id());
+            for (String cat : c.categories()) byCategory.computeIfAbsent(cat, k -> new ArrayList<>()).add(c.id());
+            if (c.isMisc()) misc.add(c.id());
+        }
+
+        /**
+         * Exact item, then category, then misc. Only a chest with room for the whole stack counts, so nothing is
+         * carried (and charged) that has to come back; the space is put aside for the rest of the plan.
+         */
+        String take(ItemEntry item, String sourceId, Set<String> itemCategories) {
+            String key = item.key();
+            String dest = best(byItem.get(item.itemId().toLowerCase(Locale.ROOT)), key, item, sourceId);
+            if (dest == null && itemCategories != null) {
+                for (String cat : itemCategories) {
+                    String found = best(byCategory.get(cat), key, item, sourceId);
+                    if (found != null && (dest == null || (rooms.get(found).hasPartial(key) && !rooms.get(dest).hasPartial(key)))) {
+                        dest = found;
+                    }
+                }
+            }
+            if (dest == null) dest = best(misc, key, item, sourceId);
+            if (dest != null) rooms.get(dest).reserve(key, item);
+            return dest;
+        }
+
+        private String best(List<String> chestIds, String key, ItemEntry item, String sourceId) {
+            if (chestIds == null) return null;
+            String first = null;
+            for (String id : chestIds) {
+                Room room = rooms.get(id);
+                if (id.equals(sourceId) || !room.fits(key, item)) continue;
+                if (room.hasPartial(key)) return id;
+                if (first == null) first = id;
+            }
+            return first;
+        }
     }
 
     public static String chooseDestination(
@@ -366,77 +457,14 @@ public final class H1MiraPlanner {
             List<ChestRecord> chests,
             Set<String> itemCategories
     ) {
-        return chooseDestinationWithPending(item, sourceChestId, chests, itemCategories, Map.of());
+        Destinations dests = new Destinations();
+        for (ChestRecord c : chests) dests.add(c);
+        return dests.take(item, sourceChestId, itemCategories);
     }
 
-    private static String chooseDestinationWithPending(
-            ItemEntry item,
-            String sourceChestId,
-            List<ChestRecord> chests,
-            Set<String> itemCategories,
-            Map<String, Integer> pendingSlotUse
-    ) {
-        String itemId = item.itemId().toLowerCase(Locale.ROOT);
-        String bestExact = null;
-        boolean bestExactPartial = false;
-        String bestCat = null;
-        boolean bestCatPartial = false;
-        String bestMisc = null;
-        boolean bestMiscPartial = false;
-
-        for (ChestRecord c : chests) {
-            if (c.isDrop() || c.isPayChest() || !c.isMarkedDestination()) {
-                continue;
-            }
-            if (c.id().equals(sourceChestId)) {
-                continue;
-            }
-            int used = c.slots().size() + pendingSlotUse.getOrDefault(c.id(), 0);
-            boolean hasPartial = false;
-            for (ItemEntry ex : c.slots()) {
-                if (ex != null && ex.key().equals(item.key()) && ex.count() < ex.maxStackSize()) {
-                    hasPartial = true;
-                    break;
-                }
-            }
-            boolean hasCapacity = hasPartial || used < c.maxSlots();
-            if (!hasCapacity) {
-                continue;
-            }
-
-            if (c.exactItems().contains(itemId)) {
-                if (bestExact == null || (hasPartial && !bestExactPartial)) {
-                    bestExact = c.id();
-                    bestExactPartial = hasPartial;
-                }
-                continue;
-            }
-            boolean catMatch = false;
-            if (itemCategories != null && !itemCategories.isEmpty()) {
-                for (String cat : c.categories()) {
-                    if (itemCategories.contains(cat)) {
-                        catMatch = true;
-                        break;
-                    }
-                }
-            }
-            if (catMatch) {
-                if (bestCat == null || (hasPartial && !bestCatPartial)) {
-                    bestCat = c.id();
-                    bestCatPartial = hasPartial;
-                }
-                continue;
-            }
-            if (c.isMisc()) {
-                if (bestMisc == null || (hasPartial && !bestMiscPartial)) {
-                    bestMisc = c.id();
-                    bestMiscPartial = hasPartial;
-                }
-            }
-        }
-        if (bestExact != null) return bestExact;
-        if (bestCat != null) return bestCat;
-        return bestMisc;
+    /** Pay chests, unmarked chests and misc chests are never emptied. */
+    private static boolean isSource(ChestRecord chest) {
+        return !chest.isPayChest() && (chest.isDrop() || chest.isMarkedNonMiscDestination());
     }
 
     public static boolean matchesExplicitRule(ChestRecord chest, ItemEntry item, Set<String> itemCategories) {
@@ -453,44 +481,6 @@ public final class H1MiraPlanner {
         return false;
     }
 
-    public static List<Standpoint> buildStandpoints(List<ChestRecord> chests, double reachBlocks) {
-        double reach = reachBlocks > 0 ? reachBlocks : DEFAULT_REACH_BLOCKS;
-        List<ChestRecord> remaining = new ArrayList<>(chests);
-        remaining.sort(Comparator.comparing(ChestRecord::id));
-        List<Standpoint> out = new ArrayList<>();
-
-        while (!remaining.isEmpty()) {
-            ChestRecord anchor = remaining.remove(0);
-            List<String> ids = new ArrayList<>();
-            ids.add(anchor.id());
-            double sx = anchor.pos().x(), sy = anchor.pos().y(), sz = anchor.pos().z();
-            List<ChestRecord> stillLeft = new ArrayList<>();
-            for (ChestRecord c : remaining) {
-                if (c.pos().distTo(anchor.pos()) <= reach) {
-                    ids.add(c.id());
-                    sx += c.pos().x();
-                    sy += c.pos().y();
-                    sz += c.pos().z();
-                } else {
-                    stillLeft.add(c);
-                }
-            }
-            // Centroid snapped to integer coords (verify every member stays within reach, else keep anchor pos)
-            int n = ids.size();
-            Pos center = new Pos((int) Math.round(sx / n), (int) Math.round(sy / n), (int) Math.round(sz / n));
-            boolean allOk = true;
-            for (ChestRecord c : chests) {
-                if (ids.contains(c.id()) && c.pos().distTo(center) > reach) {
-                    allOk = false;
-                    break;
-                }
-            }
-            out.add(new Standpoint(allOk ? center : anchor.pos(), ids));
-            remaining = stillLeft;
-        }
-        return out;
-    }
-
     public static TripPlan planNextTrip(
             Pos botPos,
             List<ChestRecord> chests,
@@ -498,115 +488,258 @@ public final class H1MiraPlanner {
             Map<String, Set<String>> itemTags,
             Map<String, Set<String>> customMap
     ) {
-        int cap = maxCarrySlots > 0 ? maxCarrySlots : MAX_CARRY_SLOTS;
-        Map<String, ChestRecord> byId = new HashMap<>();
-        for (ChestRecord c : chests) byId.put(c.id(), c);
+        TripPlanner planner = new TripPlanner(botPos, chests, maxCarrySlots, itemTags, customMap);
+        while (!planner.advance(System.nanoTime())) {
+            // one step per call
+        }
+        return planner.plan();
+    }
 
-        // 1. Gather all movable candidate picks (from drop chests OR misplaced items in marked non-misc chests).
-        List<PickOp> candidates = new ArrayList<>();
-        Map<String, Integer> pendingUse = new HashMap<>();
+    /**
+     * Plans one trip in small steps so a 500-chest warehouse can be spread over many server ticks.
+     * Works on the snapshot it was given; the caller re-checks live contents when taking items.
+     */
+    public static final class TripPlanner {
+        private enum Stage { INDEX, STANDPOINTS, ASSIGN, ROUTE, DONE }
 
-        for (ChestRecord src : chests) {
-            if (src.isPayChest()) continue;
-            // NEVER pull items out of unmarked chests or misc chests!
-            if (!src.isDrop() && !src.isMarkedNonMiscDestination()) {
-                continue;
-            }
-            List<ItemEntry> slots = src.slots();
-            for (int i = 0; i < slots.size(); i++) {
-                ItemEntry st = slots.get(i);
-                if (st == null || st.count() <= 0) continue;
-                Set<String> tags = itemTags != null ? itemTags.getOrDefault(st.itemId(), Set.of()) : Set.of();
-                Set<String> cats = resolveItemCategories(st.itemId(), tags, customMap);
-                if (!src.isDrop() && matchesExplicitRule(src, st, cats)) {
-                    continue; // Already in a matching marked destination!
+        private final Pos botPos;
+        private final List<ChestRecord> chests;
+        private final int cap;
+        private final Map<String, Set<String>> itemTags;
+        private final Map<String, Set<String>> customMap;
+
+        private Stage stage = Stage.INDEX;
+        private int chestIdx = 0;
+        private int slotIdx = 0;
+        private final Destinations dests = new Destinations();
+        private final Map<String, Set<String>> categoriesByItem = new HashMap<>();
+        private List<ChestRecord> unclustered;
+        private final List<Standpoint> sps = new ArrayList<>();
+        private final Map<String, Integer> chestToSp = new HashMap<>();
+        private final Map<Integer, List<PickOp>> byDestSp = new HashMap<>();
+        private TripPlan plan = new TripPlan(List.of(), List.of(), 0.0);
+
+        public TripPlanner(
+                Pos botPos,
+                List<ChestRecord> chests,
+                int maxCarrySlots,
+                Map<String, Set<String>> itemTags,
+                Map<String, Set<String>> customMap
+        ) {
+            this.botPos = botPos;
+            this.chests = chests;
+            this.cap = maxCarrySlots > 0 ? maxCarrySlots : MAX_CARRY_SLOTS;
+            this.itemTags = itemTags != null ? itemTags : Map.of();
+            this.customMap = customMap;
+        }
+
+        /** Runs at least one step, then more until the {@link System#nanoTime} deadline. True once {@link #plan} is ready. */
+        public boolean advance(long deadlineNanos) {
+            do {
+                switch (stage) {
+                    case INDEX -> indexOneChest();
+                    case STANDPOINTS -> clusterOneStandpoint();
+                    case ASSIGN -> assignOneStack();
+                    case ROUTE -> route();
+                    default -> {
+                    }
                 }
-                String dstId = chooseDestinationWithPending(st, src.id(), chests, cats, pendingUse);
-                if (dstId == null) {
-                    continue;
-                }
-                candidates.add(new PickOp(src.id(), i, st, dstId));
-                pendingUse.put(dstId, pendingUse.getOrDefault(dstId, 0) + 1);
+            } while (stage != Stage.DONE && System.nanoTime() - deadlineNanos < 0L);
+            return stage == Stage.DONE;
+        }
+
+        public TripPlan plan() {
+            return plan;
+        }
+
+        private void indexOneChest() {
+            if (chestIdx < chests.size()) {
+                dests.add(chests.get(chestIdx++));
+                return;
+            }
+            chestIdx = 0;
+            unclustered = new ArrayList<>(chests);
+            unclustered.sort(Comparator.comparing(ChestRecord::id));
+            stage = Stage.STANDPOINTS;
+        }
+
+        /** Groups the chests that can be reached while standing at one spot. */
+        private void clusterOneStandpoint() {
+            if (unclustered.isEmpty()) {
+                stage = Stage.ASSIGN;
+                return;
+            }
+            Pos anchor = unclustered.get(0).pos();
+            List<ChestRecord> members = new ArrayList<>();
+            List<ChestRecord> rest = new ArrayList<>();
+            for (ChestRecord c : unclustered) {
+                (c.pos().distTo(anchor) <= DEFAULT_REACH_BLOCKS ? members : rest).add(c);
+            }
+            unclustered = rest;
+            double sx = 0, sy = 0, sz = 0;
+            List<String> ids = new ArrayList<>();
+            for (ChestRecord c : members) {
+                sx += c.pos().x();
+                sy += c.pos().y();
+                sz += c.pos().z();
+                ids.add(c.id());
+                chestToSp.put(c.id(), sps.size());
+            }
+            // Centroid snapped to integer coords; if a member is out of reach from there, stand at the anchor
+            int n = members.size();
+            Pos center = new Pos((int) Math.round(sx / n), (int) Math.round(sy / n), (int) Math.round(sz / n));
+            boolean allOk = members.stream().allMatch(c -> c.pos().distTo(center) <= DEFAULT_REACH_BLOCKS);
+            sps.add(new Standpoint(allOk ? center : anchor, ids));
+        }
+
+        /** Finds a destination for one stack of a drop chest, or one misplaced stack of a marked chest. */
+        private void assignOneStack() {
+            if (chestIdx >= chests.size()) {
+                stage = byDestSp.isEmpty() ? Stage.DONE : Stage.ROUTE;
+                return;
+            }
+            ChestRecord src = chests.get(chestIdx);
+            if (!isSource(src) || slotIdx >= src.slots().size()) {
+                chestIdx++;
+                slotIdx = 0;
+                return;
+            }
+            int slot = slotIdx++;
+            ItemEntry st = src.slots().get(slot);
+            if (st == null || st.count() <= 0) return;
+            Set<String> cats = categoriesByItem.computeIfAbsent(st.itemId(), id ->
+                    resolveItemCategories(id, itemTags.getOrDefault(id, Set.of()), customMap));
+            if (!src.isDrop() && matchesExplicitRule(src, st, cats)) {
+                return; // Already in a matching marked destination!
+            }
+            String dstId = dests.take(st, src.id(), cats);
+            if (dstId != null) {
+                byDestSp.computeIfAbsent(chestToSp.get(dstId), k -> new ArrayList<>()).add(new PickOp(src.id(), slot, st, dstId));
             }
         }
-        if (candidates.isEmpty()) {
-            return new TripPlan(List.of(), List.of(), 0.0);
-        }
 
-        // 2. Map destination chests to standpoints so batching minimizes standpoints visited per 36-slot trip!
-        List<Standpoint> sps = buildStandpoints(chests, DEFAULT_REACH_BLOCKS);
-        Map<String, Integer> chestToSp = new HashMap<>();
-        for (int i = 0; i < sps.size(); i++) {
-            for (String cid : sps.get(i).chestIds()) {
-                chestToSp.put(cid, i);
-            }
-        }
-
-        // Group candidates by destination standpoint; prioritize largest standpoints (fewest stops for full 36 slots!)
-        Map<Integer, List<PickOp>> byDestSp = new HashMap<>();
-        for (PickOp op : candidates) {
-            int spIdx = chestToSp.getOrDefault(op.destChestId(), 0);
-            byDestSp.computeIfAbsent(spIdx, k -> new ArrayList<>()).add(op);
-        }
-        List<Integer> orderedSps = new ArrayList<>(byDestSp.keySet());
-        orderedSps.sort((a, b) -> {
-            int cmp = Integer.compare(byDestSp.get(b).size(), byDestSp.get(a).size());
-            if (cmp != 0) return cmp;
-            double da = botPos.walkDistTo(sps.get(a).pos());
-            double db = botPos.walkDistTo(sps.get(b).pos());
-            return Double.compare(da, db);
-        });
-
-        List<PickOp> chosen = new ArrayList<>();
-        Set<Integer> usedDestSps = new LinkedHashSet<>();
-        for (int spIdx : orderedSps) {
-            for (PickOp op : byDestSp.get(spIdx)) {
+        private void route() {
+            // Largest standpoints first: fewest stops for a full 36-slot load
+            List<Integer> orderedSps = new ArrayList<>(byDestSp.keySet());
+            orderedSps.sort((a, b) -> {
+                int cmp = Integer.compare(byDestSp.get(b).size(), byDestSp.get(a).size());
+                if (cmp != 0) return cmp;
+                return Double.compare(botPos.walkDistTo(sps.get(a).pos()), botPos.walkDistTo(sps.get(b).pos()));
+            });
+            List<PickOp> chosen = new ArrayList<>();
+            Set<Integer> usedDestSps = new LinkedHashSet<>();
+            for (int spIdx : orderedSps) {
                 if (chosen.size() >= cap) break;
-                chosen.add(op);
+                List<PickOp> ops = byDestSp.get(spIdx);
+                chosen.addAll(ops.subList(0, Math.min(ops.size(), cap - chosen.size())));
                 usedDestSps.add(spIdx);
             }
-            if (chosen.size() >= cap) break;
-        }
 
-        // 3. Nearest-Neighbor + 2-Opt over the selected destination standpoints
-        List<Integer> tour = nearestNeighborTour(botPos, sps, new ArrayList<>(usedDestSps));
-        twoOptImprove(botPos, sps, tour);
+            // Nearest-Neighbor + 2-Opt over the selected destination standpoints
+            List<Integer> tour = nearestNeighborTour(botPos, sps, new ArrayList<>(usedDestSps));
+            twoOptImprove(botPos, sps, tour);
 
-        // Flatten visit chest order per standpoint tour (grouped by chest id inside each standpoint)
-        Set<String> neededChests = new HashSet<>();
-        for (PickOp op : chosen) neededChests.add(op.destChestId());
-
-        List<String> visitOrder = new ArrayList<>();
-        for (int spIdx : tour) {
-            List<String> local = new ArrayList<>();
-            for (String cid : sps.get(spIdx).chestIds()) {
-                if (neededChests.contains(cid)) {
-                    local.add(cid);
-                }
+            Set<String> neededChests = new HashSet<>();
+            Set<Integer> srcSps = new LinkedHashSet<>();
+            for (PickOp op : chosen) {
+                neededChests.add(op.destChestId());
+                srcSps.add(chestToSp.get(op.sourceChestId()));
             }
-            local.sort(Comparator.naturalOrder());
-            visitOrder.addAll(local);
+            List<String> visitOrder = new ArrayList<>();
+            for (int spIdx : tour) {
+                sps.get(spIdx).chestIds().stream().filter(neededChests::contains).sorted().forEach(visitOrder::add);
+            }
+
+            // Walk distance includes picking up from distinct source standpoints + visiting destination standpoints
+            List<Integer> fullTour = nearestNeighborTour(botPos, sps, new ArrayList<>(srcSps));
+            fullTour.addAll(tour);
+            plan = new TripPlan(chosen, visitOrder, tourCost(botPos, sps, fullTour));
+            stage = Stage.DONE;
+        }
+    }
+
+    /**
+     * Slot to take a planned stack from: same item and components, preferably the same count.
+     * -1 when it is gone. Empty slots are null in {@code live}.
+     */
+    public static int findLiveSlot(List<ItemEntry> live, ItemEntry wanted) {
+        int sameItem = -1;
+        for (int i = 0; i < live.size(); i++) {
+            ItemEntry st = live.get(i);
+            if (st == null || st.count() <= 0 || !st.key().equals(wanted.key())) continue;
+            if (st.count() == wanted.count()) return i;
+            if (sameItem < 0) sameItem = i;
+        }
+        return sameItem;
+    }
+
+    /** What is being carried and which chest each stack was planned for, so nothing lands in the wrong chest. */
+    public static final class TripLedger {
+        private static final class Due {
+            final String destId;
+            final String key;
+            final int size;
+            int left;
+
+            Due(String destId, String key, int size) {
+                this.destId = destId;
+                this.key = key;
+                this.size = size;
+                this.left = size;
+            }
         }
 
-        // Walk distance includes picking up from distinct source standpoints + visiting destination standpoints
-        double dist = 0.0;
-        Pos cur = botPos;
-        Set<Integer> srcSps = new LinkedHashSet<>();
-        for (PickOp op : chosen) {
-            srcSps.add(chestToSp.getOrDefault(op.sourceChestId(), 0));
+        private final List<Due> dues = new ArrayList<>();
+
+        public void took(String destId, String key, int count) {
+            dues.add(new Due(destId, key, count));
         }
-        List<Integer> srcTour = nearestNeighborTour(cur, sps, new ArrayList<>(srcSps));
-        for (int spIdx : srcTour) {
-            Pos p = sps.get(spIdx).pos();
-            dist += cur.walkDistTo(p);
-            cur = p;
+
+        /** Claims up to {@code max} items of this kind for the chest and returns how many belong there. */
+        public int claim(String destId, String key, int max) {
+            int claimed = 0;
+            for (Due d : dues) {
+                if (!d.destId.equals(destId) || !d.key.equals(key)) continue;
+                int n = Math.min(d.left, max - claimed);
+                d.left -= n;
+                claimed += n;
+            }
+            return claimed;
         }
-        for (int spIdx : tour) {
-            Pos p = sps.get(spIdx).pos();
-            dist += cur.walkDistTo(p);
-            cur = p;
+
+        /** Claimed items the chest had no room for: they are still being carried. */
+        public void notDelivered(String destId, String key, int count) {
+            for (Due d : dues) {
+                if (!d.destId.equals(destId) || !d.key.equals(key)) continue;
+                int n = Math.min(d.size - d.left, count);
+                d.left += n;
+                count -= n;
+            }
         }
-        return new TripPlan(chosen, visitOrder, dist);
+
+        public boolean hasDue(String destId) {
+            for (Due d : dues) {
+                if (d.left > 0 && d.destId.equals(destId)) return true;
+            }
+            return false;
+        }
+
+        /** Stacks not (fully) delivered yet; the owner is not charged for these when they go back. */
+        public int openStacks() {
+            int open = 0;
+            for (Due d : dues) {
+                if (d.left > 0) open++;
+            }
+            return open;
+        }
+
+        public boolean isEmpty() {
+            return dues.isEmpty();
+        }
+
+        public void clear() {
+            dues.clear();
+        }
     }
 
     private static List<Integer> nearestNeighborTour(Pos start, List<Standpoint> sps, List<Integer> nodes) {
@@ -643,21 +776,24 @@ public final class H1MiraPlanner {
 
     private static void twoOptImprove(Pos start, List<Standpoint> sps, List<Integer> tour) {
         int n = tour.size();
-        if (n < 3) return;
         boolean improved = true;
         int guard = 0;
         while (improved && guard++ < 64) {
             improved = false;
-            double base = tourCost(start, sps, tour);
             for (int i = 0; i < n - 1; i++) {
                 for (int k = i + 1; k < n; k++) {
-                    reverseSublist(tour, i, k);
-                    double cand = tourCost(start, sps, tour);
-                    if (cand + 1e-6 < base) {
-                        base = cand;
-                        improved = true;
-                    } else {
+                    // Reversing i..k only changes the two steps at its ends
+                    Pos before = i == 0 ? start : sps.get(tour.get(i - 1)).pos();
+                    Pos first = sps.get(tour.get(i)).pos();
+                    Pos last = sps.get(tour.get(k)).pos();
+                    double gain = before.walkDistTo(first) - before.walkDistTo(last);
+                    if (k + 1 < n) {
+                        Pos after = sps.get(tour.get(k + 1)).pos();
+                        gain += last.walkDistTo(after) - first.walkDistTo(after);
+                    }
+                    if (gain > 1e-6) {
                         reverseSublist(tour, i, k);
+                        improved = true;
                     }
                 }
             }
@@ -683,23 +819,23 @@ public final class H1MiraPlanner {
     ) {
         Map<String, ChestRecord> byId = new HashMap<>();
         for (ChestRecord c : chests) byId.put(c.id(), c);
-        Map<String, Integer> pendingUse = new HashMap<>();
+        Destinations dests = new Destinations();
+        for (ChestRecord c : chests) dests.add(c);
         double total = 0.0;
         Pos cur = botPos;
 
         for (ChestRecord src : chests) {
-            if (src.isPayChest() || (!src.isDrop() && !src.isMarkedNonMiscDestination())) continue;
+            if (!isSource(src)) continue;
             for (ItemEntry st : src.slots()) {
                 if (st == null || st.count() <= 0) continue;
                 Set<String> tags = itemTags != null ? itemTags.getOrDefault(st.itemId(), Set.of()) : Set.of();
                 Set<String> cats = resolveItemCategories(st.itemId(), tags, customMap);
                 if (!src.isDrop() && matchesExplicitRule(src, st, cats)) continue;
-                String dstId = chooseDestinationWithPending(st, src.id(), chests, cats, pendingUse);
+                String dstId = dests.take(st, src.id(), cats);
                 if (dstId == null) continue;
                 ChestRecord dst = byId.get(dstId);
                 total += cur.walkDistTo(src.pos()) + src.pos().walkDistTo(dst.pos());
                 cur = dst.pos();
-                pendingUse.put(dstId, pendingUse.getOrDefault(dstId, 0) + 1);
             }
         }
         return total;

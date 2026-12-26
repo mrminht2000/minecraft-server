@@ -56,7 +56,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Live Minecraft integration for H1 Mira (and extra relief clerk Isolde) Storage Sorter.
  *
- * Uses chunk-sliced scanning (<= 24 containers/tick), double-chest canonicalization with
+ * Uses chunk-sliced scanning (<= 24 containers/tick) and time-sliced planning, double-chest canonicalization with
  * SaveGuard on BOTH halves, open-container player guard before compacting/sorting,
  * full-component ItemEscrow transfers, 36-slot batching, and shared NpcNavigator.
  */
@@ -64,10 +64,14 @@ public final class MiraStorageManager {
 
     private static final int MAX_CONTAINERS_PER_SCAN_TICK = 24;
     private static final int MAX_OPEN_WAIT_TICKS = 6; // <= 10 ticks per chest open
+    private static final long SCAN_AND_PLAN_NANOS_PER_TICK = 2_500_000L;
+    private static final int DROP_WATCH_TICKS = 60 * 20;
+    private static final int RETURN_RETRY_TICKS = 100;
 
     private enum Phase {
         IDLE,
         SCANNING,
+        PLANNING,
         WALK_SOURCE,
         TAKE_SOURCE,
         WALK_DEST,
@@ -111,14 +115,19 @@ public final class MiraStorageManager {
         final Map<String, ScannedChest> chests = new LinkedHashMap<>();
         final Map<String, Set<String>> frameItemsByChest = new HashMap<>();
         final Map<String, Set<String>> itemTagsCache = new HashMap<>();
+        H1MiraPlanner.TripPlanner planner = null;
         H1MiraPlanner.TripPlan currentPlan = null;
+        final H1MiraPlanner.TripLedger ledger = new H1MiraPlanner.TripLedger();
         final Deque<String> pendingSources = new ArrayDeque<>();
         final Deque<String> pendingDests = new ArrayDeque<>();
         String activeChestId = null;
         int openWaitTicks = 0;
         int idleTicks = 0;
-        boolean cleanLoggedOut = false;
-        long lastScanCompletedMs = 0L;
+        int dropWatchTicks = 0;
+        boolean returnRefunded = false;
+        boolean fullScan = false;
+        boolean scanSkippedChunks = false;
+        long lastFullScanMs = 0L;
         int lastScanDurationMs = 0;
         long scanStartNs = 0L;
         int scansCompleted = 0;
@@ -134,6 +143,7 @@ public final class MiraStorageManager {
         this.manager = manager;
     }
 
+    /** Adds to the known categories so a long list can be sent in several commands; "{}" clears it first. */
     public void syncCategoriesJson(String json) {
         if (json == null || json.isBlank()) {
             return;
@@ -170,6 +180,11 @@ public final class MiraStorageManager {
             }
             i = arr2 + 1;
         }
+        if (!parsed.isEmpty()) {
+            Map<String, Set<String>> merged = new HashMap<>(this.customCategories);
+            merged.putAll(parsed);
+            parsed = merged;
+        }
         this.customCategories = parsed;
     }
 
@@ -187,8 +202,6 @@ public final class MiraStorageManager {
         c.dirty = true;
         manager.getWorkerManager().markDirty();
         MiraState st = states.computeIfAbsent(c.id, k -> new MiraState());
-        st.idleTicks = 0;
-        st.cleanLoggedOut = false;
         beginScan(server, c, st);
         return "MIRA_STARTED id=" + c.id + " chunks=" + st.pendingChunks.size();
     }
@@ -241,6 +254,8 @@ public final class MiraStorageManager {
         }
         BlockState bs = lvl.getBlockState(targetPos);
         if (!isAllowedContainer(bs)) return "ERR not_allowed_container";
+        List<String> labels = H1MiraPlanner.extractLabels(labelText);
+        if (labels.isEmpty()) return "ERR no_label";
         if (BuilderJobManager.isBuildOwnershipEnabled()) {
             String other = manager.getBuilderManager().findOtherOwnerAt(lvl, targetPos, c.ownerLower);
             if (other != null) return "ERR claimed_by:" + other;
@@ -261,7 +276,7 @@ public final class MiraStorageManager {
             }
         }
         if (signBe == null) return "ERR no_space_for_sign";
-        List<String> rawLines = splitSignLines(labelText);
+        List<String> rawLines = H1MiraPlanner.signLines(labels);
         List<Component> comps = List.of(
                 Component.literal(rawLines.get(0)),
                 Component.literal(rawLines.get(1)),
@@ -275,11 +290,7 @@ public final class MiraStorageManager {
         if (rule.isDropChest()) {
             manager.getWorkerManager().addDropChest(server, c.id, targetPos);
         }
-        MiraState st = states.computeIfAbsent(c.id, k -> new MiraState());
-        st.chests.clear();
-        if (c.zoneMin != null && c.zoneMax != null) {
-            beginScan(server, c, st);
-        }
+        beginScan(server, c, states.computeIfAbsent(c.id, k -> new MiraState()));
         return "LABELED id=" + c.id + " pos=" + targetPos.getX() + "," + targetPos.getY() + "," + targetPos.getZ()
                 + " drop=" + rule.isDropChest() + " misc=" + rule.isMisc() + " cats=" + String.join(",", rule.categories());
     }
@@ -367,62 +378,115 @@ public final class MiraStorageManager {
     public void tick(MinecraftServer server, long serverTick) {
         if (server == null || manager == null) return;
         WorkerContractManager wm = manager.getWorkerManager();
-        for (WorkerContractManager.WorkerContract c : wm.allContracts()) {
-            if (!"mira".equals(c.workerType) || c.paused || c.zoneMin == null || c.zoneMax == null) {
-                continue;
-            }
-            if (!wm.isActiveTurnForOwner("mira", c.ownerName)) {
-                continue;
-            }
-            MiraState st = states.computeIfAbsent(c.id, k -> new MiraState());
-            ServerPlayer bot = manager.findOnlinePlayer(server, c.workerId);
-            boolean quiet = (bot == null) || wm.isQuietDistance(bot);
-            if (quiet && st.phase != Phase.SCANNING && (serverTick % 5L != 0L)) {
-                continue;
-            }
-            ServerLevel lvl = WorkerContractManager.resolveLevelPublic(server, c.dimId);
-            if (lvl == null) continue;
-
-            if (st.phase == Phase.SCANNING) {
-                tickScanSlice(lvl, c, st);
-                continue;
-            }
-            // H1: Never perform telekinetic chest transfers while the worker bot is offline.
-            if (bot == null) {
-                continue;
-            }
-            if (!c.escrow.isEmpty() && (st.phase == Phase.IDLE || st.phase == Phase.RETURN_ESCROW)) {
-                tickReturnEscrow(lvl, c, st, bot);
-                continue;
-            }
-            if (st.phase == Phase.IDLE) {
-                if (st.lastScanCompletedMs == 0L) {
-                    beginScan(server, c, st);
-                    continue;
-                }
-                if (c.hasWork) {
-                    planOrFinishIdle(lvl, c, st, bot);
-                } else {
-                    st.idleTicks += (quiet ? 5 : 1);
-                    if (st.idleTicks >= H0WorkerPolicy.IDLE_LOGOUT_TICKS && !st.cleanLoggedOut) {
-                        st.cleanLoggedOut = true;
-                        HumanAiManager.LOGGER.info(
-                                "[MC1-HUMAN-AI] WORKER_IDLE_LOGOUT {} {} mira", c.workerId, c.ownerName
-                        );
-                    }
-                }
-                continue;
-            }
-            if (st.phase == Phase.WALK_SOURCE) {
-                tickWalkToActiveChest(lvl, c, st, bot, Phase.TAKE_SOURCE, serverTick);
-            } else if (st.phase == Phase.TAKE_SOURCE) {
-                tickTakeFromSource(server, lvl, wm, c, st);
-            } else if (st.phase == Phase.WALK_DEST) {
-                tickWalkToActiveChest(lvl, c, st, bot, Phase.DEPOSIT_DEST, serverTick);
-            } else if (st.phase == Phase.DEPOSIT_DEST) {
-                tickDepositAtDest(lvl, wm, c, st);
+        Collection<WorkerContractManager.WorkerContract> contracts = wm.allContracts();
+        // A stopped contract must not leave its trip behind for a new contract with the same id
+        states.keySet().removeIf(id -> wm.getContract(id) == null);
+        long deadline = System.nanoTime() + SCAN_AND_PLAN_NANOS_PER_TICK;
+        Set<String> busyWorkers = new HashSet<>();
+        for (WorkerContractManager.WorkerContract c : contracts) {
+            if ("mira".equals(c.workerType) && tickContract(server, wm, c, serverTick, deadline)) {
+                busyWorkers.add(c.workerId);
             }
         }
+        // Paused, unpaid and finished contracts have no turn, so idling is judged per worker after all contracts.
+        for (WorkerContractManager.WorkerContract c : contracts) {
+            if (!"mira".equals(c.workerType)) continue;
+            MiraState st = states.computeIfAbsent(c.id, k -> new MiraState());
+            if (!busyWorkers.add(c.workerId) || manager.findOnlinePlayer(server, c.workerId) == null) {
+                st.idleTicks = 0;
+                continue;
+            }
+            if (++st.idleTicks == 1) stopWalking(manager.findOnlinePlayer(server, c.workerId), c, st, serverTick);
+            if (st.idleTicks >= H0WorkerPolicy.IDLE_LOGOUT_TICKS) {
+                st.idleTicks = 0;
+                HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] WORKER_IDLE_LOGOUT {} {} mira", c.workerId, c.ownerName);
+            }
+        }
+    }
+
+    /** Returns true while the worker is needed in the world for this contract. */
+    private boolean tickContract(
+            MinecraftServer server,
+            WorkerContractManager wm,
+            WorkerContractManager.WorkerContract c,
+            long serverTick,
+            long deadline
+    ) {
+        if (c.zoneMin == null || c.zoneMax == null) return false;
+        ServerLevel lvl = WorkerContractManager.resolveLevelPublic(server, c.dimId);
+        if (lvl == null) return false;
+        MiraState st = states.computeIfAbsent(c.id, k -> new MiraState());
+        ServerPlayer bot = manager.findOnlinePlayer(server, c.workerId);
+        if (bot != null && bot.level() != lvl) bot = null;
+
+        if (c.paused) {
+            // Hand the load back before leaving; everything else waits for the owner
+            if (bot != null && !c.escrow.isEmpty()) {
+                if (st.phase != Phase.RETURN_ESCROW) beginReturn(c, st);
+                tickReturnEscrow(lvl, c, st);
+            }
+            return false;
+        }
+        if (st.phase == Phase.SCANNING) {
+            tickScanSlice(lvl, c, st, deadline);
+            return false;
+        }
+        if (st.phase == Phase.PLANNING) {
+            tickPlanSlice(lvl, c, st, bot, deadline);
+            return false;
+        }
+        if (!c.hasWork && c.escrow.isEmpty()) {
+            if (++st.dropWatchTicks >= DROP_WATCH_TICKS) {
+                st.dropWatchTicks = 0;
+                if (anyDropChestHasItems(lvl, c, st)) beginScan(server, c, st);
+            }
+            return false;
+        }
+        if (!c.hasWork) setHasWork(c, true);
+        if (!wm.isActiveTurnForOwner("mira", c.ownerName)) return false;
+        // H1: Never perform telekinetic chest transfers while the worker bot is offline.
+        if (bot == null) return false;
+        if (wm.isQuietDistance(bot) && serverTick % 5L != 0L) return true;
+
+        switch (st.phase) {
+            case IDLE -> {
+                if (c.escrow.isEmpty()) beginScan(server, c, st);
+                else beginReturn(c, st);
+            }
+            case WALK_SOURCE -> tickWalkToActiveChest(lvl, c, st, bot, Phase.TAKE_SOURCE, serverTick);
+            case TAKE_SOURCE -> tickTakeFromSource(server, lvl, wm, c, st);
+            case WALK_DEST -> tickWalkToActiveChest(lvl, c, st, bot, Phase.DEPOSIT_DEST, serverTick);
+            case DEPOSIT_DEST -> tickDepositAtDest(lvl, wm, c, st);
+            case RETURN_ESCROW -> tickReturnEscrow(lvl, c, st);
+            default -> {
+            }
+        }
+        return true;
+    }
+
+    private void setHasWork(WorkerContractManager.WorkerContract c, boolean hasWork) {
+        if (c.hasWork == hasWork) return;
+        c.hasWork = hasWork;
+        if (hasWork) c.lastWakeMs = 0L; // new work: do not wait out the gap since the last wake-up
+        c.dirty = true;
+        manager.getWorkerManager().markDirty();
+    }
+
+    private static List<BlockPos> dropPositions(WorkerContractManager.WorkerContract c, MiraState st) {
+        Set<BlockPos> out = new LinkedHashSet<>(c.dropChests);
+        for (ScannedChest sc : st.chests.values()) {
+            if (sc.isDrop) out.add(sc.canonPos);
+        }
+        return new ArrayList<>(out);
+    }
+
+    private static boolean anyDropChestHasItems(ServerLevel lvl, WorkerContractManager.WorkerContract c, MiraState st) {
+        for (BlockPos dp : dropPositions(c, st)) {
+            if (!lvl.isLoaded(dp) || !isAllowedContainer(lvl.getBlockState(dp))) continue;
+            Container cont = openContainer(lvl, dp);
+            if (cont != null && !cont.isEmpty()) return true;
+        }
+        return false;
     }
 
     private void beginScan(MinecraftServer server, WorkerContractManager.WorkerContract c, MiraState st) {
@@ -431,6 +495,8 @@ public final class MiraStorageManager {
         st.chests.clear();
         st.frameItemsByChest.clear();
         st.scanStartNs = System.nanoTime();
+        st.fullScan = true;
+        st.scanSkippedChunks = false;
         st.phase = Phase.SCANNING;
 
         ServerLevel lvl = WorkerContractManager.resolveLevelPublic(server, c.dimId);
@@ -470,19 +536,21 @@ public final class MiraStorageManager {
         }
     }
 
-    private void tickScanSlice(ServerLevel lvl, WorkerContractManager.WorkerContract c, MiraState st) {
+    private void tickScanSlice(ServerLevel lvl, WorkerContractManager.WorkerContract c, MiraState st, long deadline) {
         int processed = 0;
-        while (processed < MAX_CONTAINERS_PER_SCAN_TICK) {
+        while (processed < MAX_CONTAINERS_PER_SCAN_TICK && (processed == 0 || System.nanoTime() - deadline < 0L)) {
             if (st.pendingChestPos.isEmpty()) {
                 if (st.pendingChunks.isEmpty()) {
-                    st.lastScanCompletedMs = System.currentTimeMillis();
+                    if (st.fullScan) st.lastFullScanMs = System.currentTimeMillis();
                     st.lastScanDurationMs = (int) ((System.nanoTime() - st.scanStartNs) / 1_000_000L);
                     st.scansCompleted++;
-                    st.phase = Phase.IDLE;
+                    st.planner = null;
+                    st.phase = c.escrow.isEmpty() ? Phase.PLANNING : Phase.IDLE;
                     return;
                 }
                 ChunkPos cp = st.pendingChunks.poll();
                 if (!lvl.hasChunk(cp.x(), cp.z())) {
+                    st.scanSkippedChunks = true;
                     continue;
                 }
                 LevelChunk chunk = lvl.getChunk(cp.x(), cp.z());
@@ -510,21 +578,25 @@ public final class MiraStorageManager {
         beginScan(lvl.getServer(), c, st);
         int safety = 0;
         while (st.phase == Phase.SCANNING && safety++ < maxChests) {
-            tickScanSlice(lvl, c, st);
+            tickScanSlice(lvl, c, st, System.nanoTime() + 1_000_000_000L);
         }
     }
 
     private void scanSingleContainer(ServerLevel lvl, WorkerContractManager.WorkerContract c, MiraState st, BlockPos bp) {
         BlockState bs = lvl.getBlockState(bp);
-        if (!isAllowedContainer(bs)) return;
-        List<BlockPos> halves = getContainerHalves(lvl, bp, bs);
+        boolean allowed = isAllowedContainer(bs);
+        List<BlockPos> halves = allowed ? getContainerHalves(lvl, bp, bs) : List.of(bp);
         BlockPos canon = halves.get(0);
         String key = posKey(canon);
+        if (!canon.equals(bp)) st.chests.remove(posKey(bp)); // it was a single chest at the last scan
         if (st.chests.containsKey(key) && !st.chests.get(key).dirty) {
             return;
         }
-        Container cont = openContainer(lvl, canon);
-        if (cont == null) return;
+        Container cont = allowed ? openContainer(lvl, canon) : null;
+        if (cont == null) {
+            st.chests.remove(key); // gone or locked since the last scan: stop planning trips to it
+            return;
+        }
         ScannedChest sc = new ScannedChest(key, canon, halves);
         sc.isPayChest = isPayChestHalves(c, halves);
         for (BlockPos h : halves) {
@@ -552,52 +624,102 @@ public final class MiraStorageManager {
         for (int i = 0; i < sc.maxSlots; i++) {
             ItemStack is = cont.getItem(i);
             if (is.isEmpty()) continue;
-            String itemId = BuiltInRegistries.ITEM.getKey(is.getItem()).toString().toLowerCase(Locale.ROOT);
-            cacheItemTags(st, itemId, is);
-            entries.add(new H1MiraPlanner.ItemEntry(itemId, is.getComponentsPatch().toString(), is.getCount(), is.getMaxStackSize()));
+            H1MiraPlanner.ItemEntry entry = toEntry(is);
+            cacheItemTags(st, entry.itemId(), is);
+            entries.add(entry);
         }
         sc.slots = entries;
         sc.dirty = false;
         st.chests.put(key, sc);
     }
 
-    private void planOrFinishIdle(ServerLevel lvl, WorkerContractManager.WorkerContract c, MiraState st, ServerPlayer bot) {
-        List<H1MiraPlanner.ChestRecord> records = new ArrayList<>(st.chests.size());
-        for (ScannedChest sc : st.chests.values()) {
-            records.add(sc.toRecord());
+    /** Plans the next trip a few milliseconds at a time; without anything to move the contract goes idle. */
+    private void tickPlanSlice(
+            ServerLevel lvl,
+            WorkerContractManager.WorkerContract c,
+            MiraState st,
+            ServerPlayer bot,
+            long deadline
+    ) {
+        if (st.planner == null) {
+            List<H1MiraPlanner.ChestRecord> records = new ArrayList<>(st.chests.size());
+            for (ScannedChest sc : st.chests.values()) {
+                records.add(sc.toRecord());
+            }
+            H1MiraPlanner.Pos botPos = bot != null
+                    ? new H1MiraPlanner.Pos(bot.getBlockX(), bot.getBlockY(), bot.getBlockZ())
+                    : new H1MiraPlanner.Pos(c.zoneMin.getX(), c.zoneMin.getY(), c.zoneMin.getZ());
+            st.planner = new H1MiraPlanner.TripPlanner(
+                    botPos, records, H1MiraPlanner.MAX_CARRY_SLOTS, st.itemTagsCache, customCategories
+            );
         }
-        H1MiraPlanner.Pos botPos = bot != null
-                ? new H1MiraPlanner.Pos(bot.getBlockX(), bot.getBlockY(), bot.getBlockZ())
-                : new H1MiraPlanner.Pos(c.zoneMin.getX(), c.zoneMin.getY(), c.zoneMin.getZ());
-
-        H1MiraPlanner.TripPlan plan = H1MiraPlanner.planNextTrip(
-                botPos, records, H1MiraPlanner.MAX_CARRY_SLOTS, st.itemTagsCache, customCategories
-        );
+        if (!st.planner.advance(deadline)) return;
+        H1MiraPlanner.TripPlan plan = st.planner.plan();
+        st.planner = null;
         if (plan.picks().isEmpty()) {
-            if ((System.currentTimeMillis() - st.lastScanCompletedMs) > 30_000L) {
+            if ((System.currentTimeMillis() - st.lastFullScanMs) > 30_000L) {
                 beginScan(lvl.getServer(), c, st);
                 return;
             }
-            c.hasWork = false;
-            c.dirty = true;
-            manager.getWorkerManager().markDirty();
             st.phase = Phase.IDLE;
-            st.idleTicks = 0;
+            // Part of the warehouse was not loaded: only a visit can tell whether there is work
+            if (bot != null || !st.scanSkippedChunks) setHasWork(c, false);
             return;
         }
+        setHasWork(c, true);
         st.currentPlan = plan;
-        st.pendingSources.clear();
-        Set<String> srcSeen = new LinkedHashSet<>();
+        st.ledger.clear();
+        Set<String> sources = new LinkedHashSet<>();
         for (H1MiraPlanner.PickOp op : plan.picks()) {
-            if (srcSeen.add(op.sourceChestId())) {
-                st.pendingSources.add(op.sourceChestId());
-            }
+            sources.add(op.sourceChestId());
         }
+        st.pendingSources.clear();
+        st.pendingSources.addAll(sources);
         st.pendingDests.clear();
         st.pendingDests.addAll(plan.visitChestOrder());
         st.activeChestId = st.pendingSources.poll();
         st.openWaitTicks = 0;
         st.phase = Phase.WALK_SOURCE;
+    }
+
+    /** Next source, then every destination that is still owed something, then hand back whatever did not fit. */
+    private void nextStop(WorkerContractManager.WorkerContract c, MiraState st) {
+        st.openWaitTicks = 0;
+        if (!st.pendingSources.isEmpty()) {
+            st.activeChestId = st.pendingSources.poll();
+            st.phase = Phase.WALK_SOURCE;
+            return;
+        }
+        if (c.escrow.isEmpty()) {
+            finishTrip(st);
+            return;
+        }
+        while (!st.pendingDests.isEmpty()) {
+            st.activeChestId = st.pendingDests.poll();
+            if (st.ledger.hasDue(st.activeChestId)) {
+                st.phase = Phase.WALK_DEST;
+                return;
+            }
+        }
+        beginReturn(c, st);
+    }
+
+    /** Re-reads the chests this trip touched plus the drop chests, then plans the next trip from what is really there. */
+    private void finishTrip(MiraState st) {
+        st.currentPlan = null;
+        st.ledger.clear();
+        st.activeChestId = null;
+        st.pendingChunks.clear();
+        st.pendingChestPos.clear();
+        for (ScannedChest sc : st.chests.values()) {
+            if (sc.dirty || sc.isDrop) {
+                sc.dirty = true;
+                st.pendingChestPos.add(sc.canonPos);
+            }
+        }
+        st.scanStartNs = System.nanoTime();
+        st.fullScan = false;
+        st.phase = Phase.SCANNING;
     }
 
     private void tickWalkToActiveChest(
@@ -610,16 +732,12 @@ public final class MiraStorageManager {
     ) {
         ScannedChest sc = st.activeChestId != null ? st.chests.get(st.activeChestId) : null;
         if (sc == null) {
-            st.phase = Phase.IDLE;
-            return;
-        }
-        if (bot == null) {
+            nextStop(c, st);
             return;
         }
         double distSq = bot.blockPosition().distSqr(sc.canonPos);
         if (distSq <= H1MiraPlanner.DEFAULT_REACH_BLOCKS * H1MiraPlanner.DEFAULT_REACH_BLOCKS) {
-            st.navSession.resetPath();
-            st.navSession.resetStuck();
+            stopWalking(bot, c, st, serverTick);
             st.phase = nextPhase;
             st.openWaitTicks = 0;
             return;
@@ -643,6 +761,15 @@ public final class MiraStorageManager {
         }
     }
 
+    /** Walking to where she already stands releases the movement keys. */
+    private void stopWalking(ServerPlayer bot, WorkerContractManager.WorkerContract c, MiraState st, long serverTick) {
+        manager.getNavigator().stepToward(
+                bot, st.navSession, bot.position(), 1.0, false, false, c.ownerLower, manager, serverTick
+        );
+        st.navSession.resetPath();
+        st.navSession.resetStuck();
+    }
+
     private void tickTakeFromSource(
             MinecraftServer server,
             ServerLevel lvl,
@@ -654,69 +781,55 @@ public final class MiraStorageManager {
             return;
         }
         ScannedChest sc = st.activeChestId != null ? st.chests.get(st.activeChestId) : null;
-        if (sc != null && lvl.isLoaded(sc.canonPos)) {
-            Container cont = openContainer(lvl, sc.canonPos);
-            if (cont != null) {
-                // Collect distinct item keys scheduled from this source chest
-                int wantCount = 0;
-                Set<String> wantKeys = new HashSet<>();
-                if (st.currentPlan != null) {
-                    for (H1MiraPlanner.PickOp op : st.currentPlan.picks()) {
-                        if (op.sourceChestId().equals(sc.id)) {
-                            wantKeys.add(op.item().key());
-                            wantCount++;
-                        }
-                    }
-                }
-                int movedHere = 0;
-                for (int slot = 0; slot < cont.getContainerSize() && movedHere < wantCount && c.escrow.stackCount() < H1MiraPlanner.MAX_CARRY_SLOTS; slot++) {
-                    ItemStack live = cont.getItem(slot);
-                    if (live.isEmpty()) continue;
-                    String liveKey = itemIdentityKey(live);
-                    if (!wantKeys.contains(liveKey)) continue;
-                    // Pay-per-unit strictly BEFORE taking item! Never charges when nothing moves.
-                    if (c.paidUnitsRemaining <= 0) {
-                        int baseRate = wm.getSyncedPrice("mira", "stacks_per_emerald", 54);
-                        int unitsPerEm = H0WorkerPolicy.effectiveUnitsPerEmerald(baseRate, c.priceMultiplier);
-                        if (!wm.deductOneEmeraldUnit(server, c.id, Math.max(1.0, unitsPerEm))) {
+        Container cont = sc != null && lvl.isLoaded(sc.canonPos) ? openContainer(lvl, sc.canonPos) : null;
+        if (sc != null) sc.dirty = true; // even when nothing is left in it, so it is not planned again blindly
+        if (cont != null && st.currentPlan != null) {
+            List<H1MiraPlanner.ItemEntry> live = new ArrayList<>(cont.getContainerSize());
+            for (int slot = 0; slot < cont.getContainerSize(); slot++) {
+                live.add(toEntry(cont.getItem(slot)));
+            }
+            boolean moved = false;
+            for (H1MiraPlanner.PickOp op : st.currentPlan.picks()) {
+                if (!op.sourceChestId().equals(sc.id)) continue;
+                int slot = H1MiraPlanner.findLiveSlot(live, op.item());
+                if (slot < 0) continue; // a player took it meanwhile
+                // Pay-per-unit strictly BEFORE taking item! Never charges when nothing moves.
+                if (c.paidUnitsRemaining <= 0) {
+                    int baseRate = wm.getSyncedPrice("mira", "stacks_per_emerald", 54);
+                    int unitsPerEm = H0WorkerPolicy.effectiveUnitsPerEmerald(baseRate, c.priceMultiplier);
+                    if (!wm.deductOneEmeraldUnit(server, c.id, Math.max(1.0, unitsPerEm))) {
+                        st.pendingSources.clear();
+                        if (c.escrow.isEmpty()) {
                             c.paused = true;
                             c.pauseReason = "unpaid";
                             c.dirty = true;
                             wm.markDirty();
-                            st.phase = c.escrow.isEmpty() ? Phase.IDLE : Phase.RETURN_ESCROW;
-                            return;
                         }
-                        c.paidUnitsRemaining = Math.max(1, unitsPerEm);
+                        break; // stacks already paid for are still delivered
                     }
-                    c.escrow.add(live.copy());
-                    cont.setItem(slot, ItemStack.EMPTY);
-                    c.paidUnitsRemaining -= 1;
-                    c.totalUnitsDone += 1;
-                    movedHere++;
-                    st.stacksMovedTotal++;
+                    c.paidUnitsRemaining = Math.max(1, unitsPerEm);
                 }
-                if (movedHere > 0) {
-                    cont.setChanged();
-                    for (BlockPos h : sc.halves) SaveGuard.markBlock(lvl, h);
-                    sc.dirty = true;
-                    c.dirty = true;
-                    wm.markDirty();
-                }
+                // Never more than planned: only that much room was put aside at the destination
+                ItemStack stack = cont.getItem(slot);
+                int take = Math.min(stack.getCount(), op.item().count());
+                c.escrow.add(stack.copyWithCount(take));
+                st.ledger.took(op.destChestId(), op.item().key(), take);
+                stack.shrink(take);
+                if (stack.isEmpty()) cont.setItem(slot, ItemStack.EMPTY);
+                live.set(slot, toEntry(cont.getItem(slot)));
+                c.paidUnitsRemaining -= 1;
+                c.totalUnitsDone += 1;
+                st.stacksMovedTotal++;
+                moved = true;
+            }
+            if (moved) {
+                cont.setChanged();
+                for (BlockPos h : sc.halves) SaveGuard.markBlock(lvl, h);
+                c.dirty = true;
+                wm.markDirty();
             }
         }
-        if (!st.pendingSources.isEmpty()) {
-            st.activeChestId = st.pendingSources.poll();
-            st.openWaitTicks = 0;
-            st.phase = Phase.WALK_SOURCE;
-        } else if (!c.escrow.isEmpty() && !st.pendingDests.isEmpty()) {
-            st.activeChestId = st.pendingDests.poll();
-            st.openWaitTicks = 0;
-            st.phase = Phase.WALK_DEST;
-        } else if (!c.escrow.isEmpty()) {
-            st.phase = Phase.RETURN_ESCROW;
-        } else {
-            st.phase = Phase.IDLE;
-        }
+        nextStop(c, st);
     }
 
     private void tickDepositAtDest(
@@ -735,24 +848,22 @@ public final class MiraStorageManager {
             cluster.add(sc);
             IteratorHelper.collectReachablePlannedDests(st, sc, cluster);
             for (ScannedChest dst : cluster) {
+                dst.dirty = true;
                 if (!lvl.isLoaded(dst.canonPos) || c.escrow.isEmpty()) continue;
                 Container cont = openContainer(lvl, dst.canonPos);
                 if (cont == null) continue;
-                List<ItemStack> all = c.escrow.drainAll();
                 List<ItemStack> forThis = new ArrayList<>();
                 List<ItemStack> keep = new ArrayList<>();
-                for (ItemStack item : all) {
-                    if (matchesChestLive(st, dst, item)) {
-                        forThis.add(item);
-                    } else {
-                        keep.add(item);
-                    }
+                for (ItemStack item : c.escrow.drainAll()) {
+                    int here = st.ledger.claim(dst.id, itemIdentityKey(item), item.getCount());
+                    if (here > 0) forThis.add(item.copyWithCount(here));
+                    item.shrink(here);
+                    keep.add(item);
                 }
-                boolean changed = false;
-                if (!forThis.isEmpty()) {
-                    List<ItemStack> overflow = WorkerContractManager.depositIntoContainerPublic(cont, forThis);
-                    keep.addAll(overflow);
-                    changed = true;
+                boolean changed = !forThis.isEmpty();
+                for (ItemStack over : WorkerContractManager.depositIntoContainerPublic(cont, forThis)) {
+                    st.ledger.notDelivered(dst.id, itemIdentityKey(over), over.getCount());
+                    keep.add(over);
                 }
                 for (ItemStack k : keep) c.escrow.add(k);
                 // Compact & sort ONLY when NO player currently has the container open!
@@ -763,69 +874,62 @@ public final class MiraStorageManager {
                 if (changed) {
                     cont.setChanged();
                     for (BlockPos h : dst.halves) SaveGuard.markBlock(lvl, h);
-                    dst.dirty = true;
                     c.dirty = true;
                     wm.markDirty();
                 }
             }
         }
-        if (!c.escrow.isEmpty() && !st.pendingDests.isEmpty()) {
-            st.activeChestId = st.pendingDests.poll();
-            st.openWaitTicks = 0;
-            st.phase = Phase.WALK_DEST;
-        } else if (!c.escrow.isEmpty()) {
-            st.phase = Phase.RETURN_ESCROW;
-        } else {
-            st.currentPlan = null;
-            rescanDirtyChests(lvl, c, st);
-            st.phase = Phase.IDLE;
-        }
+        nextStop(c, st);
     }
 
-    /** Re-scans only chests modified during the last trip plus drop chests (spec H1 speed optimization). */
-    private void rescanDirtyChests(ServerLevel lvl, WorkerContractManager.WorkerContract c, MiraState st) {
-        List<BlockPos> toRefresh = new ArrayList<>();
-        for (ScannedChest sc : st.chests.values()) {
-            if (sc.dirty || sc.isDrop) {
-                sc.dirty = true;
-                toRefresh.add(sc.canonPos);
-            }
+    /** Carries undelivered stacks back to a drop chest. They were not sorted, so their fee is credited once. */
+    private void beginReturn(WorkerContractManager.WorkerContract c, MiraState st) {
+        if (!st.returnRefunded) {
+            st.returnRefunded = true;
+            int back = st.ledger.isEmpty() ? c.escrow.stackCount() : st.ledger.openStacks();
+            c.paidUnitsRemaining += back;
+            c.totalUnitsDone = Math.max(0, c.totalUnitsDone - back);
+            st.stacksMovedTotal = Math.max(0, st.stacksMovedTotal - back);
+            c.dirty = true;
+            manager.getWorkerManager().markDirty();
         }
-        for (BlockPos bp : toRefresh) {
-            if (lvl.isLoaded(bp)) {
-                scanSingleContainer(lvl, c, st, bp);
-            }
-        }
+        st.ledger.clear();
+        st.pendingSources.clear();
+        st.pendingDests.clear();
+        st.openWaitTicks = 0;
+        st.phase = Phase.RETURN_ESCROW;
     }
 
-    private void tickReturnEscrow(
-            ServerLevel lvl,
-            WorkerContractManager.WorkerContract c,
-            MiraState st,
-            ServerPlayer bot
-    ) {
-        if (c.escrow.isEmpty()) {
-            st.phase = Phase.IDLE;
+    private void tickReturnEscrow(ServerLevel lvl, WorkerContractManager.WorkerContract c, MiraState st) {
+        if (st.openWaitTicks > 0) {
+            st.openWaitTicks--;
             return;
         }
-        List<BlockPos> targets = new ArrayList<>(c.dropChests);
+        List<BlockPos> targets = dropPositions(c, st);
         if (c.payChestPos != null && !targets.contains(c.payChestPos)) {
             targets.add(c.payChestPos);
         }
         for (BlockPos dp : targets) {
+            if (c.escrow.isEmpty()) break;
             if (!lvl.isLoaded(dp)) continue;
             BlockState bs = lvl.getBlockState(dp);
             if (!isAllowedContainer(bs)) continue;
             Container cont = openContainer(lvl, dp);
             if (cont == null) continue;
+            int before = c.escrow.auditTotalCount();
             List<ItemStack> left = WorkerContractManager.depositIntoContainerPublic(cont, c.escrow.drainAll());
             for (ItemStack rem : left) c.escrow.add(rem);
+            if (c.escrow.auditTotalCount() == before) continue;
             for (BlockPos h : getContainerHalves(lvl, dp, bs)) SaveGuard.markBlock(lvl, h);
             c.dirty = true;
             manager.getWorkerManager().markDirty();
-            if (c.escrow.isEmpty()) break;
         }
-        st.phase = Phase.IDLE;
+        if (c.escrow.isEmpty()) {
+            st.returnRefunded = false;
+            finishTrip(st);
+        } else {
+            st.openWaitTicks = RETURN_RETRY_TICKS; // every drop chest is full: keep holding the items
+        }
     }
 
     private static final class IteratorHelper {
@@ -843,16 +947,6 @@ public final class MiraStorageManager {
             }
             st.pendingDests.addAll(stillPending);
         }
-    }
-
-    private boolean matchesChestLive(MiraState st, ScannedChest dst, ItemStack stack) {
-        String itemId = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().toLowerCase(Locale.ROOT);
-        if (dst.exactItems.contains(itemId)) return true;
-        Set<String> cats = H1MiraPlanner.resolveItemCategories(itemId, st.itemTagsCache.getOrDefault(itemId, Set.of()), customCategories);
-        for (String cat : dst.categories) {
-            if (cats.contains(cat)) return true;
-        }
-        return dst.isMisc;
     }
 
     private void compactContainerIfChanged(Container cont) {
@@ -895,7 +989,7 @@ public final class MiraStorageManager {
         return b == Blocks.CHEST || b == Blocks.TRAPPED_CHEST || b == Blocks.BARREL;
     }
 
-    private static List<BlockPos> getContainerHalves(ServerLevel lvl, BlockPos pos, BlockState bs) {
+    static List<BlockPos> getContainerHalves(ServerLevel lvl, BlockPos pos, BlockState bs) {
         if (bs.getBlock() instanceof ChestBlock && bs.hasProperty(ChestBlock.TYPE)) {
             ChestType type = bs.getValue(ChestBlock.TYPE);
             if (type != ChestType.SINGLE) {
@@ -995,20 +1089,15 @@ public final class MiraStorageManager {
         st.itemTagsCache.put(itemId, tags);
     }
 
-    private static String itemIdentityKey(ItemStack stack) {
+    /** Null for an empty slot. */
+    private static H1MiraPlanner.ItemEntry toEntry(ItemStack stack) {
+        if (stack.isEmpty()) return null;
         String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().toLowerCase(Locale.ROOT);
-        return id + "|" + stack.getComponentsPatch().toString();
+        return new H1MiraPlanner.ItemEntry(id, stack.getComponentsPatch().toString(), stack.getCount(), stack.getMaxStackSize());
     }
 
-    private static List<String> splitSignLines(String raw) {
-        String clean = raw == null ? "" : raw.trim();
-        String[] parts = clean.split("\\|");
-        List<String> out = new ArrayList<>(4);
-        for (int i = 0; i < 4; i++) {
-            String line = i < parts.length ? parts[i].trim() : "";
-            out.add(line.length() > 15 ? line.substring(0, 15) : line);
-        }
-        return out;
+    private static String itemIdentityKey(ItemStack stack) {
+        return toEntry(stack).key();
     }
 
     private static String sha256Counts(Map<String, Integer> counts) {
