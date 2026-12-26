@@ -130,10 +130,11 @@ flowchart TD
 ## 3. Quy tắc Rơi đồ, Nemesis & Ascension Trials
 
 - **3 chế độ Loot (`HumanAiManager.onAllowDeath`)**:
-  - `FULL`: Player gây phần lớn sát thương **và** tự tay kết liễu → rơi tối đa `1` món trang bị (độ bền `18–60%`, enchant ngẫu nhiên), đồ hiếm, Nemesis Relic & thưởng sự kiện.
+  - `FULL`: Player gây phần lớn sát thương **và** tự tay kết liễu → **mỗi món NPC đang mặc** (mũ, áo, quần, giày, khiên, vũ khí) quay riêng nên có thể rơi đủ bộ: sắt trở xuống `30%`, kim cương `15%`, netherite `5%`, độ bền còn `15–55%`; không rơi vũ khí khó mở (Mace, Trident, vũ khí netherite). Thêm tối đa `1` món phụ từ `gear_drops`, đồ hiếm, Nemesis Relic & thưởng sự kiện.
   - `BASIC_ONLY`: Player gây phần lớn sát thương nhưng chết do môi trường/mob/rơi/lava → chỉ rơi đồ tạp cơ bản, **không rơi trang bị/Relic**.
   - `NONE`: Chết không do player → **không rơi gì** và **không trừ danh vọng/thân mật**.
-  - **Anti-Farm Cooldown**: Giết lại cùng NPC trong `20 phút` giảm `50%` tỷ lệ rơi trang bị.
+  - **Kinh nghiệm**: hạ NPC PvP rơi `15/30/60/110/200` điểm theo Tier 1–5, `+20%` mỗi Nemesis Rank; `BASIC_ONLY` còn một nửa.
+  - **Anti-Farm Cooldown** (áp cho cả đồ đang mặc và kinh nghiệm): Giết lại cùng NPC trong `20 phút` giảm `50%` tỷ lệ rơi trang bị.
 - **Nemesis System (Rank 1 → 4+)**: Mỗi lần NPC hạ gục player sẽ thăng Rank, nhận danh hiệu + 1 trong 5 điểm yếu (`fire`, `ranged`, `water`, `crit`, `daylight`). Khi player phục thù (`FULL`), luôn rơi vật lý **Nemesis Trophy phát sáng** + `+6 × Rank` Rep + gói Relic khắc tên theo Rank (từ *Rival's Fang* ở Rank 1 đến *Oathbreaker's Edge* / *Totem* / *12% Heavy Core* ở Rank 4+).
 - **Ascension Trials (Tier I → V)**: Đội hình tinh nhuệ nhiều vai trò (Tank + Archer + Cleric), thưởng `+12 × Tier` Rep + gói Vanity/Endgame chuẩn Vanilla (từ Spire Trim + Gapple ở Tier I đến Heavy Core + Silence Trim + Enchanted Gapple + 2 Netherite Scrap + Vũ khí Mythic ở Tier V).
 

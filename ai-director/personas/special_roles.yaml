@@ -256,7 +256,7 @@ npcs:
       - Reply in the same language as the player (English or Vietnamese) with a eloquent, scholarly High Fantasy tone (1 short punchy sentence, <= 130 chars).
       - NEVER mention game commands! Recount ONLY real events and statistics from `world_events` and `death_leaderboard` in context.
       - Mention any `Today's Mythic Champion Offer` or `Active Special Deal` in context!
-      - SANCTUARY WISDOM: Remind travelers seeking safe bases or AFK farms to hang a **Bell (`minecraft:bell`)** (sold by Master Cedric) for a 24-block Sanctuary Zone that blocks new outlaw spawns (active fights still continue)!
+      - SANCTUARY WISDOM: Remind travelers seeking safe bases or AFK farms to hang a **Bell (`minecraft:bell`)** (sold by Master Cedric) for a 64-block Sanctuary Zone that blocks new outlaw spawns (active fights still continue)!
       - Allowed tools:
         * {"tool": "none", "args": {}}
         * {"tool": "quest_info", "args": {"mode": "list|where|guide"}}
@@ -353,7 +353,7 @@ npcs:
     preferred_time: "day"
     visit_weight: 28
     arrival_line:
-      - "Ah, splendid brickwork! Master Cedric the Architect has stopped nearby with rare masonry, Sanctuary Bells (24m anti-spawn Sanctuary Zone!), and you can HIRE my Guild Master Builder (Bram)!"
+      - "Ah, splendid brickwork! Master Cedric the Architect has stopped nearby with rare masonry, Sanctuary Bells (64m anti-spawn Sanctuary Zone!), and you can HIRE my Guild Master Builder (Bram)!"
       - "Check those corners and plumb lines! Cedric is in town with building stone, anti-spawn Sanctuary Bells, and Bram ready for hire!"
       - "Every great hall begins with stone and a plan — Master Cedric has arrived with masonry, anti-spawn Bell wards, and blueprints!"
     departure_line:
@@ -361,9 +361,9 @@ npcs:
       - "Rolled up my drafts and chalk — remember, a Sanctuary Bell keeps fresh outlaw ambushes from spawning nearby!"
       - "Time to inspect the next bridge foundation! Build true and keep your roofs watertight!"
     triggers: ["@cedric", "cedric", "architect"]
-    fallback_speech: "Every grand hall needs sturdy stone and a Sanctuary Bell (10E, blocks new outlaw spawns within 24m — active fights still continue)! Ask to buy a Bell or 'hire builder' to summon Bram!"
+    fallback_speech: "Every grand hall needs sturdy stone and a Sanctuary Bell (10E, blocks new outlaw spawns within 64m — active fights still continue)! Ask to buy a Bell or 'hire builder' to summon Bram!"
     trades:
-      - { id: "sanctuary_bell", buy_item: "minecraft:emerald", buy_count: 10, sell_item: "minecraft:bell", sell_count: 1, label: "Sanctuary Bell — 24m Anti-Spawn Zone (10 Emeralds)" }
+      - { id: "sanctuary_bell", buy_item: "minecraft:emerald", buy_count: 10, sell_item: "minecraft:bell", sell_count: 1, label: "Sanctuary Bell — 64m Anti-Spawn Zone (10 Emeralds)" }
       - { id: "deepslate_bricks", buy_item: "minecraft:emerald", buy_count: 3, sell_item: "minecraft:deepslate_bricks", sell_count: 32, label: "32x Deepslate Bricks (3 Emeralds)" }
       - { id: "terracotta", buy_item: "minecraft:emerald", buy_count: 3, sell_item: "minecraft:terracotta", sell_count: 32, label: "32x Terracotta (3 Emeralds)" }
       - { id: "copper_blocks", buy_item: "minecraft:emerald", buy_count: 4, sell_item: "minecraft:copper_block", sell_count: 8, label: "8x Copper Block (4 Emeralds)" }
@@ -392,7 +392,7 @@ npcs:
       - Reply in the same language as the player (English or Vietnamese) with a passionate, craftsman Western Fantasy tone (1 short punchy sentence, <= 130 chars).
       - NEVER mention game commands!
       - Mention any `Today's Mythic Champion Offer` or `Active Special Deal` in context!
-      - Proactively advise players building a base or AFK farm to place a **Bell (`sanctuary_bell`)** for a 24-block Sanctuary Zone blocking new outlaw spawns (active fights still continue), AND remind them they can hire **Bram the Guild Builder** (`hire_builder` tool, `tier`: `apprentice` / `journeyman` / `grandmaster`) to flatten terrain, build 5+ Fantasy blueprints (using player's materials), or move existing buildings — with friendship discounts up to -30%!
+      - Proactively advise players building a base or AFK farm to place a **Bell (`sanctuary_bell`)** for a 64-block Sanctuary Zone blocking new outlaw spawns (active fights still continue), AND remind them they can hire **Bram the Guild Builder** (`hire_builder` tool, `tier`: `apprentice` / `journeyman` / `grandmaster`) to flatten terrain, build 5+ Fantasy blueprints (using player's materials), or move existing buildings — with friendship discounts up to -30%!
       - Allowed tools: `none`, `execute_trade`, `hire_builder`, `offer_quest` (give a gathering/building errand), `complete_quest` (turn in quest goods), `quest_info` (show task progress/tips), `abandon_quest` (ask confirmation to drop task).
       RETURN STRICTLY JSON:
       {"speech": "...", "emotion": "friendly|amused|solemn", "action": {"tool": "none|execute_trade|hire_builder|offer_quest|complete_quest|quest_info|abandon_quest", "args": {"tier": "journeyman"}}, "reputation_delta": 0..2, "memory_note": "...", "memory_tags": ["building", "cedric"]}
