@@ -9853,16 +9853,9 @@ class WorldDirector:
             if real_ow <= 0:
                 target_pct = 100
             else:
-                fake_ow = 0
-                if self.god_active and self.god_dimension == "minecraft:overworld":
-                    fake_ow += 1
-                fake_ow += sum(
-                    1 for a in self.active_roaming.values()
-                    if a.is_fake_player and a.dimension == "minecraft:overworld"
-                )
-                fake_ow += sum(
-                    1 for r in self.active_roles.values()
-                    if r.mc_name and r.dimension == "minecraft:overworld"
+                # The server snapshot lists every bot (merchants, outlaws, workers, Bram, God), so none is forgotten.
+                fake_ow = sum(
+                    1 for (_, _, _, dim) in self._snapshot_bot_positions.values() if dim == "minecraft:overworld"
                 )
                 total = real_ow + fake_ow
                 pct = max(1, min(100, (real_ow * 100) // total))
