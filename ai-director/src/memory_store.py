@@ -9,6 +9,7 @@ import math
 import os
 import random
 import re
+import secrets
 import time
 import unicodedata
 from pathlib import Path
@@ -248,6 +249,16 @@ class MemoryStore:
                 summary TEXT NOT NULL DEFAULT '',
                 playstyle_tags_json TEXT NOT NULL DEFAULT '[]',
                 updated_at REAL NOT NULL DEFAULT 0.0
+            );
+
+            -- quest_id set: a turn-in is still taking `item` from the player. NULL: `item` is owed to the player.
+            CREATE TABLE IF NOT EXISTS owed_items (
+                token TEXT PRIMARY KEY,
+                player TEXT NOT NULL,
+                item TEXT NOT NULL,
+                count INTEGER NOT NULL,
+                quest_id INTEGER,
+                created_at REAL NOT NULL
             );
             """
         )
@@ -1088,6 +1099,10 @@ class MemoryStore:
         return [int(r["won"]) for r in rows]
 
     async def set_kv(self, key: str, value: Any) -> None:
+        await self._put_kv(key, value)
+        await self._db.commit()
+
+    async def _put_kv(self, key: str, value: Any) -> None:
         assert self._db is not None
         await self._db.execute(
             """
@@ -1097,6 +1112,54 @@ class MemoryStore:
             """,
             (key, json.dumps(value, ensure_ascii=False), time.time()),
         )
+
+    # --- Item ledger: what is being taken from, or owed to, a player ---
+    async def _insert_owed(self, player: str, items: list[tuple[str, int]], quest_id: int | None = None) -> list[str]:
+        assert self._db is not None
+        tokens: list[str] = []
+        for item, count in items:
+            if count <= 0:
+                continue
+            tokens.append(self.new_token())
+            await self._db.execute(
+                "INSERT INTO owed_items(token, player, item, count, quest_id, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+                (tokens[-1], player, item, int(count), quest_id, time.time()),
+            )
+        return tokens
+
+    @staticmethod
+    def new_token() -> str:
+        return "t" + secrets.token_hex(8)
+
+    @_atomic_write
+    async def add_owed(
+        self,
+        player: str,
+        items: list[tuple[str, int]],
+        *,
+        quest_id: int | None = None,
+        replaces: str = "",
+        kv: dict[str, Any] | None = None,
+    ) -> list[str]:
+        """Write ledger rows, remove the row `replaces` and save the `kv` state they came from, in one commit."""
+        assert self._db is not None
+        for key, value in (kv or {}).items():
+            await self._put_kv(key, value)
+        if replaces:
+            await self._db.execute("DELETE FROM owed_items WHERE token = ?", (replaces,))
+        tokens = await self._insert_owed(player, items, quest_id)
+        await self._db.commit()
+        return tokens
+
+    async def get_owed(self) -> list[dict[str, Any]]:
+        assert self._db is not None
+        async with self._db.execute("SELECT * FROM owed_items ORDER BY created_at") as cur:
+            return [dict(r) for r in await cur.fetchall()]
+
+    @_atomic_write
+    async def renew_owed_token(self, token: str) -> None:
+        assert self._db is not None
+        await self._db.execute("UPDATE owed_items SET token = ? WHERE token = ?", (self.new_token(), token))
         await self._db.commit()
 
     # =========================================================================
@@ -1542,6 +1605,28 @@ class MemoryStore:
             )
         await self._db.commit()
         return (cur.rowcount or 0) == 1
+
+    async def get_quest(self, quest_id: int) -> dict[str, Any] | None:
+        assert self._db is not None
+        async with self._db.execute("SELECT * FROM active_quests WHERE id = ?", (int(quest_id),)) as cur:
+            row = await cur.fetchone()
+        return dict(row) if row else None
+
+    @_atomic_write
+    async def close_quest_owing(self, quest_id: int, player: str, taken_token: str, emeralds: int) -> bool:
+        """Close an active quest, clear its take row and note the reward as owed, in one commit."""
+        assert self._db is not None
+        cur = await self._db.execute(
+            "UPDATE active_quests SET status = 'completed' WHERE id = ? AND player = ? AND status = 'active'",
+            (int(quest_id), player.lower()),
+        )
+        if (cur.rowcount or 0) != 1:
+            await self._db.commit()
+            return False
+        await self._db.execute("DELETE FROM owed_items WHERE token = ?", (taken_token,))
+        await self._insert_owed(player, [("minecraft:emerald", emeralds)])
+        await self._db.commit()
+        return True
 
     @_atomic_write
     async def abandon_quest(self, player: str, quest_id: int) -> bool:

@@ -137,6 +137,36 @@ class FakeRcon(AsyncRconClient):
             dict(replies) if replies is not None else default_rcon_replies()
         )
         self.log: list[str] = []
+        self.storage: dict[str, int] = {}
+
+    def _reply(self, cmd: str) -> str:
+        self.log.append(cmd)
+        m = re.match(r"^execute unless data storage (\S+ \S+) (?:store result storage \S+ \S+ int 1 )?run (.+)$", cmd)
+        if m:
+            path, inner = m.group(1), m.group(2)
+            if path in self.storage:
+                return ""
+            if inner.startswith("data modify storage "):
+                self.storage[path] = int(inner.rsplit(" ", 1)[1])
+                return ""
+            reply = self._reply(inner)
+            removed = re.match(r"Removed (\d+)", reply)
+            failed = inner.startswith("clear ") or reply.startswith(("ERR", "No ", "Unknown"))
+            self.storage[path] = int(removed.group(1)) if removed else int(not failed)
+            return reply
+        if cmd.startswith("data get storage "):
+            path = cmd[len("data get storage "):]
+            if path in self.storage:
+                return f"Storage {path.split()[0]} has the following contents: {self.storage[path]}"
+            return f"Found no elements matching {path.split()[1]}"
+        if cmd.startswith("data remove storage "):
+            self.storage.pop(cmd[len("data remove storage "):], None)
+            return ""
+        for prefix in sorted(self.replies.keys(), key=len, reverse=True):
+            if cmd.startswith(prefix):
+                reply = self.replies[prefix]
+                return reply(cmd) if callable(reply) else reply
+        return ""
 
     async def command(self, cmd: str) -> str:
         t0 = time.monotonic()
@@ -144,12 +174,7 @@ class FakeRcon(AsyncRconClient):
             async with self._lock:
                 if self.latency > 0:
                     await asyncio.sleep(self.latency)
-                self.log.append(cmd)
-                for prefix in sorted(self.replies.keys(), key=len, reverse=True):
-                    if cmd.startswith(prefix):
-                        reply = self.replies[prefix]
-                        return reply(cmd) if callable(reply) else reply
-                return ""
+                return self._reply(cmd)
         finally:
             self._record_metric(t0)
 

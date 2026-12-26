@@ -442,6 +442,10 @@ class WorldDirector:
         self._builder_lock = asyncio.Lock()
         self._companion_lock = asyncio.Lock()
         self.paused_companions: dict[str, dict[str, Any]] = {}
+        self._companion_resume_at: dict[str, float] = {}
+        self._companions_saved_at: float = 0.0
+        self._builder_charges: dict[str, dict[str, Any]] = {}
+        self._owed_lock = asyncio.Lock()
         self._trial_lock = asyncio.Lock()
         self._quest_lock = asyncio.Lock()
         self._reflection_task: asyncio.Task[Any] | None = None
@@ -7911,16 +7915,76 @@ class WorldDirector:
         base = base_map.get(tier, 16)
         return (base * 75) // 100 if wild_rangers_rep >= 15 else base
 
-    async def _refund_emeralds_with_blocks(self, player: str, amount: int) -> None:
-        clean = max(0, int(amount))
-        if clean <= 0:
-            return
-        p = sanitize_player(player)
-        blocks, loose = divmod(clean, 9)
-        if blocks > 0:
-            await self.rcon.command(f"give {p} minecraft:emerald_block {blocks}")
-        if loose > 0:
-            await self.rcon.command(f"give {p} minecraft:emerald {loose}")
+    @staticmethod
+    def _emerald_stacks(amount: int) -> list[tuple[str, int]]:
+        blocks, loose = divmod(max(0, int(amount)), 9)
+        return [(i, n) for i, n in (("minecraft:emerald_block", blocks), ("minecraft:emerald", loose)) if n > 0]
+
+    async def _refund_emeralds_with_blocks(
+        self, player: str, amount: int, *, kv: dict[str, Any] | None = None
+    ) -> None:
+        """Note the refund in the ledger (with the `kv` state it came from), then hand it over; retried until confirmed."""
+        items = self._emerald_stacks(amount)
+        if items or kv:
+            await self.memory.add_owed(sanitize_player(player), items, kv=kv)
+        if items:
+            await self._deliver_owed_items(player)
+
+    async def _run_once(self, token: str, cmd: str = "") -> tuple[int | None, str]:
+        """Run a command at most once, even when its reply is lost. Returns (its result, reply text).
+
+        The server stores the result under `token` in the same command, so it can be asked again later. A token
+        that has not run is voided here (result 0): a delayed command can then no longer run behind our back.
+        A result of None means the server has not confirmed anything yet.
+        """
+        path = f"storage mc1:ledger {token}"
+        reply = ""
+        try:
+            if cmd:
+                reply = await self.rcon.command(
+                    f"execute unless data {path} store result {path} int 1 run {cmd}"
+                )
+        except Exception as exc:  # noqa: BLE001
+            log.warning("No reply for ledger command (%s); asking for its result.", exc)
+        try:
+            await self.rcon.command(f"execute unless data {path} run data modify {path} set value 0")
+            stored = await self.rcon.command(f"data get {path}")
+        except Exception as exc:  # noqa: BLE001
+            log.warning("Ledger result unknown for now: %s", exc)
+            return None, reply
+        m = re.search(r"contents: (\d+)", stored or "")
+        return (int(m.group(1)) if m else None), reply or ""
+
+    async def _forget_ledger_tokens(self, *tokens: str) -> None:
+        """Tidy up the server's results. Call only after the matching ledger row is gone."""
+        for token in tokens:
+            try:
+                await self.rcon.command(f"data remove storage mc1:ledger {token}")
+            except Exception:  # noqa: BLE001
+                return
+
+    async def _deliver_owed_items(self, player: str = "") -> None:
+        """Hand owed items to online players (`player` counts as online), each ledger row exactly once."""
+        async with self._owed_lock:
+            online = {p.lower() for p in self.online_players} | {player.lower()}
+            for row in await self.memory.get_owed():
+                if row["quest_id"] is not None or row["player"].lower() not in online:
+                    continue
+                given, _ = await self._run_once(row["token"], f"give {row['player']} {row['item']} {row['count']}")
+                if given is None:
+                    return
+                if given:
+                    await self.memory.add_owed("", [], replaces=row["token"])
+                else:
+                    await self.memory.renew_owed_token(row["token"])
+                await self._forget_ledger_tokens(row["token"])
+
+    async def _tick_owed_items(self) -> None:
+        rows = await self.memory.get_owed()
+        if any(r["quest_id"] is not None for r in rows):
+            await self._settle_quest_takes()
+        if rows:
+            await self._deliver_owed_items()
 
     async def _take_emeralds_or_blocks(self, player: str, amount: int) -> bool:
         """Charge exact Emerald value accepting loose Emeralds and/or Emerald Blocks (1 block = 9E) with change."""
@@ -8377,6 +8441,15 @@ class WorldDirector:
             return False, ("Hiện chưa có nhiệm vụ nào với ta." if is_vi else "No active quest from me right now."), "no_active_quest", {}
         q = quests[0]
         p = sanitize_player(player)
+        pending = self._msg("ledger_pending", lang="vi" if is_vi else "en")
+        for row in await self.memory.get_owed():
+            if row["quest_id"] == q["id"]:
+                # An earlier turn-in lost its reply: finish that one, never take the items a second time.
+                settled = await self._settle_quest_take(row, is_vi=is_vi)
+                if settled is None:
+                    return False, pending, "pending", {}
+                if settled[0]:
+                    return settled
         # Check daily completion limit BEFORE taking any items from the player!
         q_daily_key = f"quest_daily:{npc_id}:{player.lower()}"
         ok_q_day, _ = await self.memory.check_cooldown(q_daily_key, daily_limit=3)
@@ -8387,12 +8460,21 @@ class WorldDirector:
                 else "You have already completed 3 quests for me today — come back tomorrow!"
             )
             return False, msg, "daily_cap", {}
-        taken_item: tuple[str, int] | None = None
         if q["quest_type"] == "deliver_item":
             need = int(q["required_count"])
             have = await self.guardrails._count_item(p, q["target"])
             item_lbl = q["target"].split(":")[-1].replace("_", " ")
-            if not await self.guardrails.take_item(p, q["target"], need):
+            settled = None
+            if have >= need:
+                token = (await self.memory.add_owed(p, [(q["target"], need)], quest_id=int(q["id"])))[0]
+                settled = await self._settle_quest_take(
+                    {"token": token, "player": p, "item": q["target"], "count": need, "quest_id": q["id"]},
+                    f"clear {p} {q['target']} {need}",
+                    is_vi=is_vi,
+                )
+                if settled is None:
+                    return False, pending, "pending", {}
+            if not settled or settled[2] == "missing_items":
                 missing = max(1, need - have)
                 msg = (
                     f"Còn thiếu {missing} {item_lbl} trong túi đồ (cần {need})!"
@@ -8400,7 +8482,7 @@ class WorldDirector:
                     else f"You need {need} {item_lbl} in your inventory (missing {missing})!"
                 )
                 return False, msg, "missing_items", {"missing": missing, "item": item_lbl}
-            taken_item = (str(q["target"]), need)
+            return settled
         elif q["quest_type"] == "slay_bandit":
             if int(q["progress"]) < int(q["required_count"]):
                 msg = (
@@ -8409,27 +8491,53 @@ class WorldDirector:
                     else "Vanquish a roaming brigand first, then return to claim your reward!"
                 )
                 return False, msg, "bandit_not_slain", {}
+        return await self._close_quest(q, p, npc_id, is_vi=is_vi)
 
+    async def _settle_quest_take(
+        self, take: dict[str, Any], cmd: str = "", *, is_vi: bool = False
+    ) -> tuple[bool, str, str, dict[str, Any]] | None:
+        """Finish a turn-in from its ledger row: close the quest, or give back what was taken. None: not confirmed yet."""
+        got, _ = await self._run_once(take["token"], cmd)
+        if got is None:
+            return None
+        q = await self.memory.get_quest(int(take["quest_id"]))
+        result: tuple[bool, str, str, dict[str, Any]] = (False, "", "missing_items", {})
+        if got >= int(take["count"]) and q:
+            result = await self._close_quest(q, take["player"], q["npc_id"], token=take["token"], is_vi=is_vi)
+        if not result[0]:
+            await self.memory.add_owed(take["player"], [(take["item"], got)], replaces=take["token"])
+            await self._deliver_owed_items(take["player"])
+        await self._forget_ledger_tokens(take["token"])
+        return result
+
+    async def _settle_quest_takes(self) -> None:
+        """Finish turn-ins whose reply was lost, also after a director restart."""
+        async with self._quest_lock:
+            for row in await self.memory.get_owed():
+                if row["quest_id"] is not None:
+                    settled = await self._settle_quest_take(row, is_vi=self.settings.message_lang == "vi")
+                    if settled is None:
+                        return
+                    if settled[1]:
+                        await self.rcon.system_notice(row["player"], settled[1], "gold")
+
+    async def _close_quest(
+        self, q: dict[str, Any], player: str, npc_id: str, *, token: str = "", is_vi: bool = False
+    ) -> tuple[bool, str, str, dict[str, Any]]:
+        """Close the quest and book its reward in one DB commit, then pay it out."""
+        p = sanitize_player(player)
         is_redemption = int(q["reward_emeralds"]) == 0
         rel_q = await self.memory.get_relationship(npc_id, player)
         bond_bonus = 0 if is_redemption else (2 if int(rel_q.get("trust_score", 0)) >= 50 else 0)
         reward = 0 if is_redemption else (int(q["reward_emeralds"]) + bond_bonus)
-        completed = await self.memory.complete_quest(int(q["id"]), player=player)
-        if not completed:
-            if taken_item is not None:
-                await self.rcon.command(f"give {p} {taken_item[0]} {taken_item[1]}")
+        if not await self.memory.close_quest_owing(int(q["id"]), p, token, reward):
             msg = (
                 "Nhiệm vụ này đã đóng rồi — đồ đã được hoàn lại."
                 if is_vi
                 else "That task was already closed — your items were returned."
             )
             return False, msg, "no_active_quest", {}
-        await self.memory.set_cooldown(q_daily_key, 0)
-        if reward > 0:
-            await self.rcon.command(f"give {p} minecraft:emerald {reward}")
-        await self.rcon.command(
-            f"execute at {p} run playsound minecraft:entity.player.levelup master {p} ~ ~ ~ 0.8 1.2"
-        )
+        await self.memory.set_cooldown(f"quest_daily:{npc_id}:{player.lower()}", 0)
         eff_trust_q, eff_rep_q, fac_q = scale_trust_and_rep(npc_id, 4, 2)
         rep_before_q = await self.memory.get_reputation(player, "valoria_guild")
         if is_redemption or is_guild_traitor(rep_before_q):
@@ -8442,6 +8550,13 @@ class WorldDirector:
             npc_id, player, f"{player} faithfully completed quest: {q['summary']}.",
             importance=8, category="social", tags=["quest", "completed"], pinned=True,
         )
+        await self._deliver_owed_items(p)
+        try:
+            await self.rcon.command(
+                f"execute at {p} run playsound minecraft:entity.player.levelup master {p} ~ ~ ~ 0.8 1.2"
+            )
+        except Exception:  # noqa: BLE001
+            pass
         if is_redemption:
             note = (
                 f"Hoàn thành nhiệm vụ chuộc lỗi! +{eff_rep_q} danh vọng Guild (0 Emerald)"
@@ -9001,6 +9116,7 @@ class WorldDirector:
                 # 1B. Auto-close stale or orphaned Ascension Trials & enforce Bram contract expirations
                 await self._cleanup_stale_trials(now)
                 await self._tick_builder_contracts(now)
+                await self._tick_owed_items()
 
                 # 2. Monitor Special Guild NPCs across Overworld, Nether & End (Human-Skinned Fake Players!)
                 for npc_id, cfg in self.role_cfgs.items():

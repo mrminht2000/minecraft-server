@@ -344,6 +344,9 @@ messages:
   quests_raven_on:
     en: "Aldric's ravens will carry news to you again."
     vi: "Thư quạ của Aldric sẽ báo tin cho ngươi trở lại."
+  ledger_pending:
+    en: "The tally is not settled yet. Whatever is yours will reach you shortly."
+    vi: "Sổ sách chưa xong. Phần của ngươi sẽ tới tay ngay thôi."
   quest_abandoned:
     en: "Task for {npc} abandoned. You may ask them again in 30m."
     vi: "Đã bỏ nhiệm vụ của {npc}. Có thể xin lại sau 30 phút."
