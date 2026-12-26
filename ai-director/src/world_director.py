@@ -443,6 +443,7 @@ class WorldDirector(WorkerDeskMixin):
         self._reflection_task: asyncio.Task[Any] | None = None
         self._last_db_backup_at: float = 0.0
         self._last_db_prune_at: float = 0.0
+        self._snapshot_retry_at: float = 0.0
         self._snapshot_supported: bool | None = None
         self._snapshot_ts: float = 0.0
         self._snapshot_bot_positions: dict[str, tuple[float, float, float, str]] = {}
@@ -1266,12 +1267,13 @@ class WorldDirector(WorkerDeskMixin):
         """Fetch positions, dimensions, AFK states and Sanctuary Bell flags for all players & bots in 1 RCON call.
         Falls back cleanly to legacy commands if running against an older mod JAR lacking `humanai snapshot`.
         """
-        if self._snapshot_supported is False:
+        if self._snapshot_supported is False and time.time() < self._snapshot_retry_at:
             return False
         try:
             resp = await self.rcon.command("humanai snapshot 1")
             if not resp or not resp.startswith("SNAPSHOT "):
                 self._snapshot_supported = False
+                self._snapshot_retry_at = time.time() + 60.0  # one odd reply must not switch snapshots off for good
                 return False
             self._snapshot_supported = True
             m_mspt = re.search(r"\bmspt=([0-9]+(?:\.[0-9]+)?)", resp)
@@ -1853,7 +1855,7 @@ class WorldDirector(WorkerDeskMixin):
             return
 
         if ev.kind == "death":
-            if ev.player in self.online_players or not ev.text.startswith(("Garrett", "Riven", "Vexia", "Sir", "Rowan", "Kaelen", "Malakor", "Ignis")):
+            if ev.player in self.online_players:  # real players only; mobs and NPCs die in the same words
                 await self.memory.log_world_event("player_death", ev.text, ev.player)
                 # Lyra Starweaver naturally visits sooner after a player suffers a tragic death
                 if "lyra" not in self.active_roles and "lyra" not in self.priority_special_queue:
@@ -1919,6 +1921,10 @@ class WorldDirector(WorkerDeskMixin):
                         )
                 except Exception as exc:  # noqa: BLE001
                     log.exception("Chat task failed for %s (%r): %s", player, cur_text[:100], exc)
+                if self._player_chat_buffer.get(p_key):
+                    # Messages typed meanwhile are answered together, but no sooner than the normal cooldown allows.
+                    since = time.time() - self.chat_rate_limit.get(p_key, 0.0)
+                    await asyncio.sleep(max(0.0, min(self.settings.chat_cooldown_sec, self.settings.chat_cooldown_sec - since)))
                 queued = self._player_chat_buffer.pop(p_key, None)
                 if not queued:
                     break
@@ -2356,6 +2362,10 @@ class WorldDirector(WorkerDeskMixin):
         # Direct `@bram` mention (natural conversation & commands!)
         if lower.startswith("@bram") or "@bram" in lower or lower.startswith("bram "):
             if player.lower() in self.active_builders:
+                if not bypass_cooldown and time.time() - self.chat_rate_limit.get(player.lower(), 0.0) < self.settings.chat_cooldown_sec:
+                    await self._acknowledge_cooldown_nod(player, lower)
+                    return
+                self.chat_rate_limit[player.lower()] = time.time()
                 self._update_chat_session(player, "builder", "bram", message, time.time())
                 await self._handle_builder_chat(player, message, received_at=received_at)
                 return
@@ -2877,6 +2887,8 @@ class WorldDirector(WorkerDeskMixin):
                 # Active NPCs (Roaming + Visiting Merchants) with exact distance & bearing
                 npc_strs: list[str] = []
                 for nid, act in list(self.active_roaming.items()):
+                    if act.is_companion and act.owner_player.lower() != player.lower():
+                        continue  # walks beside another player, whose exact position is private
                     dist = int(round(self._dist((px, py, pz), (act.x, act.y, act.z))))
                     bearing = compass_direction(act.x - px, act.z - pz)
                     snap["active_npcs"].append({
@@ -3604,7 +3616,7 @@ class WorldDirector(WorkerDeskMixin):
             return None
 
         ex, ey, ez = epos
-        if cfg.get("is_bandit", True) and ascension_tier == 0 and not ignore_bell:
+        if cfg.get("is_bandit", True) and not trial_id and not ignore_bell:
             bell_dist = await self._nearest_bell_distance(dim, ex, ey, ez)
             if bell_dist is not None and bell_dist <= BELL_SPAWN_RADIUS:
                 log.info("Skipped spawning '%s': a Bell stands %.0f blocks from the spot.", npc_id, bell_dist)
@@ -4578,6 +4590,10 @@ class WorldDirector(WorkerDeskMixin):
             emote_host=active.mc_name,
         )
 
+        # A hired companion takes orders only from whoever paid for them.
+        if active.is_companion and active.owner_player.lower() != player.lower():
+            return
+
         # Natural "come here" movement for friendly Roaming NPCs & Companions using 3D A* Pathfinding!
         low_roam_msg = message.lower()
         wants_roam_come = (
@@ -4590,8 +4606,6 @@ class WorldDirector(WorkerDeskMixin):
         # Companion natural chat orders (actionbar per HT.1.6!)
         if active.is_companion:
             if self.settings.companion_v2:
-                if active.owner_player.lower() != player.lower():
-                    return
                 req_turns = parse_companion_renewal_turns(message)
                 if req_turns is not None:
                     _, note = await self._prepay_companion_turns(player, active, req_turns)
@@ -6352,11 +6366,32 @@ class WorldDirector(WorkerDeskMixin):
                 return await self._charge_and_start_builder_v2(p, fee, cmd)
         if not await self.guardrails.take_item(p, "minecraft:emerald", fee):
             return False, f"requires {fee} Emeralds."
-        res = await self.rcon.command(cmd)
+        try:
+            res = await self.rcon.command(cmd)
+        except Exception as exc:  # noqa: BLE001
+            log.warning("No reply to a paid builder start for %s: %s", p, exc)
+            working = await self._bram_working_after_outage()
+            if working is None:
+                return False, "I lost the word from the site. If I do not start soon, tell a server keeper."
+            res = "STARTED" if working else ""
         if not (res or "").startswith("STARTED"):
-            await self.rcon.command(f"give {p} minecraft:emerald {fee}")
+            await self._refund_loose_emeralds(p, fee)
             return False, f"{res or 'ERR failed'} (Emeralds refunded)"
         return True, res
+
+    async def _refund_loose_emeralds(self, player: str, amount: int) -> None:
+        """Give back exactly what `take_item` took, noted in the ledger first so a lost connection only delays it."""
+        await self.memory.add_owed(player, [("minecraft:emerald", amount)])
+        await self._deliver_owed_items(player)
+
+    async def _bram_working_after_outage(self) -> bool | None:
+        """Whether the job began although its reply was lost; None while the server stays silent."""
+        for _ in range(3):
+            try:
+                return (await self.rcon.command("humanai builder status Bram") or "").startswith("WORKING")
+            except Exception:  # noqa: BLE001
+                await asyncio.sleep(3.0)
+        return None
 
     async def _charge_and_start_builder_v2(self, p: str, fee: int, cmd: str) -> tuple[bool, str]:
         entry: dict[str, Any] = {
@@ -6840,15 +6875,10 @@ class WorldDirector(WorkerDeskMixin):
                 forced_stance="follow",
             )
         except Exception as exc:  # noqa: BLE001
-            if not v2:
-                raise
             log.warning("Companion %s could not be summoned for %s: %s", cid, p, exc)
             act = None
         if not act:
-            if v2:
-                await self._refund_emeralds_with_blocks(p, cost)
-            else:
-                await self.rcon.command(f"give {p} minecraft:emerald {cost}")
+            await (self._refund_emeralds_with_blocks(p, cost) if v2 else self._refund_loose_emeralds(p, cost))
             return False, "no clear ground nearby to summon your companion (Emeralds refunded)."
 
         act.is_companion = True

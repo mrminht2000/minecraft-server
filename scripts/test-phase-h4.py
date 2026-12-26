@@ -28,6 +28,8 @@ import sys
 import time
 from typing import Any
 
+from non_production import parse_args
+
 
 class RconClient:
     def __init__(self, host: str, port: int, password: str, timeout: float = 25.0) -> None:
@@ -557,7 +559,7 @@ def main() -> int:
     ap.add_argument("--port", type=int, default=25599)
     ap.add_argument("--password", required=True)
     ap.add_argument("--container", required=True)
-    args = ap.parse_args()
+    args = parse_args(ap)
 
     results: dict[str, Any] = {}
     rc = wait_rcon_ready(args.host, args.port, args.password)

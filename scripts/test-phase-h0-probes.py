@@ -13,6 +13,8 @@ import sys
 import time
 from pathlib import Path
 
+from non_production import parse_args
+
 POS_RE = re.compile(r"\[\s*(-?\d+(?:\.\d+)?)d?,\s*(-?\d+(?:\.\d+)?)d?,\s*(-?\d+(?:\.\d+)?)d?\s*\]")
 GAMETIME_RE = re.compile(r"time is (\d+)")
 MSPT_RE = re.compile(r"Average time per tick:\s*([0-9.]+)ms")
@@ -263,7 +265,7 @@ def main() -> int:
     ap.add_argument("--port", type=int, required=True)
     ap.add_argument("--password-file", required=True)
     ap.add_argument("--container", default="")
-    args = ap.parse_args()
+    args = parse_args(ap)
 
     pw = Path(args.password_file).read_text(encoding="utf-8").strip()
     rcon = Rcon(args.host, args.port, pw)

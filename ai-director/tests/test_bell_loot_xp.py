@@ -142,7 +142,8 @@ class TestDirectorBellAndLoot(unittest.IsolatedAsyncioTestCase):
             return any(c.startswith("player Riven spawn") for c in rcon.log)
 
         self.assertFalse(await spawn())
-        self.assertTrue(await spawn(ascension_tier=1), "a trial the player asked for still starts")
+        self.assertTrue(await spawn(ascension_tier=1, trial_id="t1"), "a trial the player asked for still starts")
+        self.assertFalse(await spawn(ascension_tier=3), "a raiding squad is an ordinary ambush")
         self.assertTrue(await spawn(ignore_bell=True), "an operator can still spawn by hand")
 
     async def test_defeat_drops_orb_and_worn_gear_for_pvp_npcs_only(self) -> None:
