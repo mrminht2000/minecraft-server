@@ -19,11 +19,49 @@ public final class HpSwimPolicy {
     public static final float COMBAT_SURFACE_THRESHOLD = 0.40f;
     public static final float COMBAT_RESUME_DIVE_THRESHOLD = 0.80f;
     public static final float COMBAT_DIVE_MIN_AIR = 0.60f;
-    public static final float DIG_FOR_AIR_THRESHOLD = 0.20f;
+    // Ice and dirt take 75 ticks to dig under water (25% of a full breath), so start well before the 10% blink.
+    public static final float DIG_FOR_AIR_THRESHOLD = 0.40f;
     public static final float EMERGENCY_BLINK_THRESHOLD = 0.10f;
+    public static final double BUILD_REACH_HORIZ = 4.6;
+    public static final double BUILD_REACH_VERT = 4.2;
     public static final int MAX_SUBMERGED_STEPS = 12; // ~8 seconds of underwater swimming at ~1.5 blocks/s
 
     private HpSwimPolicy() {
+    }
+
+    /** Counts ticks without getting closer to the shore (pool walls, currents). Bobbing on the spot is not progress. */
+    public static final class ShoreProgress {
+        private double bestDist = Double.MAX_VALUE;
+        private int idleTicks = 0;
+
+        public int update(double dist) {
+            if (dist < bestDist - 0.25) {
+                bestDist = dist;
+                idleTicks = 0;
+            } else {
+                idleTicks++;
+            }
+            return idleTicks;
+        }
+
+        public void reset() {
+            bestDist = Double.MAX_VALUE;
+            idleTicks = 0;
+        }
+    }
+
+    /** A companion keeps its goal (and may stay in water) while its owner/post is out of leash range or in water itself. */
+    public static boolean companionKeepsGoal(double distToAnchor, double leash, boolean anchorInWater) {
+        return anchorInWater || distToAnchor > leash;
+    }
+
+    /** Bram at work: float for steps at or above his level, sink for steps clearly below him (flooded sites). */
+    public static boolean shouldSwimUpTo(double feetY, double stepY) {
+        return stepY >= feetY - 0.75;
+    }
+
+    public static boolean isBuildOpInReach(double horizDist, double vertDiff) {
+        return horizDist <= BUILD_REACH_HORIZ && Math.abs(vertDiff) <= BUILD_REACH_VERT;
     }
 
     public static AirDecision evaluateAir(

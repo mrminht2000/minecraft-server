@@ -113,6 +113,45 @@ public final class HpSwimPolicyTest {
         assertTrue(44.0 < swimPathCost,
                 "44-tile dry bridge detour must beat 10-tile surface swim (" + swimPathCost + ")");
 
+        // 8. Digging must start early enough: ice and dirt (75 ticks) done before the 10% emergency blink
+        int maxAir = 300;
+        int digTicks = HpSwimPolicy.computeDigTicks(0.5f, true, false);
+        int startAir = maxAir;
+        while (startAir > 0 && HpSwimPolicy.evaluateAir((float) startAir / maxAir, true, false, true, false, false).action()
+                != HpSwimPolicy.AirAction.DIG_FOR_AIR) {
+            startAir--;
+        }
+        float airWhenDone = (float) (startAir - digTicks) / maxAir;
+        assertTrue(airWhenDone > HpSwimPolicy.EMERGENCY_BLINK_THRESHOLD,
+                "dig of " + digTicks + " ticks ends before the emergency blink (air left " + airWhenDone + ")");
+
+        // 9. Busy NPC (goal/fight) with air is left alone in water; idle one is not
+        assertEquals(HpSwimPolicy.AirAction.NONE,
+                HpSwimPolicy.evaluateAir(0.9f, true, true, false, false, false).action(), "busy NPC crosses the river");
+        assertTrue(HpSwimPolicy.companionKeepsGoal(5.0, 4.2, false), "owner out of leash range is a goal");
+        assertTrue(!HpSwimPolicy.companionKeepsGoal(4.0, 4.2, false), "owner close by on land: leave the water");
+        assertTrue(HpSwimPolicy.companionKeepsGoal(1.0, 4.2, true), "owner swimming: stay beside them");
+
+        // 10. No-progress counter: swimming closer resets it, bobbing against a pool wall does not
+        HpSwimPolicy.ShoreProgress sp = new HpSwimPolicy.ShoreProgress();
+        int idle = 0;
+        for (int i = 0; i < 100; i++) idle = Math.max(idle, sp.update(12.0 - i * 0.1));
+        assertTrue(idle < HpBlinkPolicy.NAV_STUCK_MIN_TICKS, "a swimming NPC never counts as stuck (max " + idle + ")");
+        sp.reset();
+        for (int i = 0; i < 31; i++) idle = sp.update(2.4 + 0.15 * Math.sin(i * 0.6));
+        assertTrue(HpBlinkPolicy.canNavBlink(false, idle, true), "bobbing at a 2-high wall blinks after 1.5s");
+        assertTrue(!HpBlinkPolicy.canNavBlink(false, idle, false), "but never before the nav cooldown ends");
+
+        // 11. Bram under water: sinks to blocks below, hovers at their height, floats for steps above
+        assertTrue(!HpSwimPolicy.shouldSwimUpTo(62.4, 55.0), "sinks toward a block 7 below");
+        assertTrue(HpSwimPolicy.shouldSwimUpTo(62.4, 62.0), "stays afloat while crossing the surface");
+        assertTrue(HpSwimPolicy.shouldSwimUpTo(55.0, 62.0), "rises toward a block above");
+        double y = 62.4;
+        for (int i = 0; i < 600; i++) y += HpSwimPolicy.shouldSwimUpTo(y, 55.0) ? 0.05 : -0.025;
+        assertTrue(HpSwimPolicy.isBuildOpInReach(0.0, 55.5 - (y + 1.0)), "settles within reach of the block (y=" + y + ")");
+        assertTrue(!HpSwimPolicy.isBuildOpInReach(0.0, 55.5 - 63.4), "floating 7 above is out of reach");
+        assertTrue(!HpSwimPolicy.isBuildOpInReach(4.7, 0.0), "4.7 blocks away is out of reach");
+
         System.out.println("PASS: HpSwimPolicyTest (" + passed + " assertions)");
     }
 }
