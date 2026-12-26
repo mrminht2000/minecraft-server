@@ -1566,8 +1566,10 @@ class WorldDirector:
             parts = ev.text.split("|", 1)
             worker_id = parts[0].strip()
             worker_type = parts[1].strip() if len(parts) > 1 else worker_id
-            if worker_id:
+            if self._is_worker_enabled(worker_id):
                 self._queue_worker_wake(worker_id, ev.player, worker_type)
+            else:
+                log.warning("Ignored WORKER_WAKE for unknown or disabled worker %r.", worker_id)
             return
 
         if ev.kind == "worker_low_pay":
@@ -1702,6 +1704,9 @@ class WorldDirector:
         if ev.kind == "worker_idle_logout":
             parts = ev.text.split("|", 1)
             worker_id = parts[0].strip().lower()
+            if worker_id != "bram" and worker_id not in self.worker_catalog.characters:
+                log.warning("Ignored WORKER_IDLE_LOGOUT for unknown worker %r.", worker_id)
+                return
             info = self._active_workers.pop(worker_id, None)
             ch = self.worker_catalog.characters.get(worker_id)
             mc_name = str(info["mc_name"]) if info else (str(ch.get("mc_name", worker_id.capitalize())) if ch else worker_id.capitalize())
@@ -6309,6 +6314,14 @@ class WorldDirector:
                     log.debug("Old JAR skipped worker sync cmd: %s", cmd)
             except Exception as exc:  # noqa: BLE001
                 log.debug("Worker sync skipped (%s): %s", cmd, exc)
+
+    def _is_worker_enabled(self, worker_id: str) -> bool:
+        """True only for a known worker character whose feature flag is on."""
+        wid = worker_id.strip().lower()
+        if wid == "bram":
+            return self.settings.bram_contract_v2
+        ch = self.worker_catalog.characters.get(wid)
+        return bool(ch and getattr(self.settings, f"worker_{ch.get('worker_type', '')}", False))
 
     def _queue_worker_wake(self, worker_id: str, owner: str, worker_type: str) -> None:
         key = (worker_id.strip().lower(), owner.strip().lower())

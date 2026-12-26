@@ -17,6 +17,12 @@ CHAT_RE = re.compile(r":\s+<([A-Za-z0-9_]{2,20})>\s+(.+)$")
 JOIN_RE = re.compile(r":\s+([A-Za-z0-9_]{2,20}) joined the game\s*$")
 LEAVE_RE = re.compile(r":\s+([A-Za-z0-9_]{2,20}) left the game\s*$")
 
+# Structured mod events are trusted ONLY when the marker directly follows the log header.
+# Anywhere else in the line it is player-controlled text (chat, /me, item names, death messages).
+MOD_EVENT_RE = re.compile(
+    r"^\[[^\]]*\] \[[^\]]*/[A-Z]+\](?: \([^)]*\))?:? (?:\([^)]*\) )?\[MC1-HUMAN-AI\] (.*)$"
+)
+
 # Common death keywords in English/Vanilla death logs
 DEATH_PHRASES = (
     " was slain by ",
@@ -55,8 +61,9 @@ def parse_line_event(line: str) -> LogEvent | None:
         return None
 
     # Fast-path structured hooks emitted directly by our server-side mc1-human-ai mod
-    if "[MC1-HUMAN-AI] " in line:
-        payload = line.split("[MC1-HUMAN-AI] ", 1)[1].strip()
+    m_mod = MOD_EVENT_RE.match(line.strip())
+    if m_mod:
+        payload = m_mod.group(1).strip()
         m_prov = re.match(r"^PROVOKED\s+([A-Za-z0-9_]+)\s+BY\s+([A-Za-z0-9_]+)\s+FROM\s+([A-Z]+)$", payload)
         if m_prov:
             bot_name, attacker, old_stance = m_prov.group(1), m_prov.group(2), m_prov.group(3)
