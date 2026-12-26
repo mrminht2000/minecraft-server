@@ -27,6 +27,11 @@ public final class HpSwimPolicyTest {
         passed++;
     }
 
+    private static HpSwimPolicy.AirAction workerAction(int idleSubmergedTicks) {
+        float air = HpSwimPolicy.effectiveAirRatio(1.0f, idleSubmergedTicks, 300);
+        return HpSwimPolicy.evaluateAir(air, true, false, true, false, false).action();
+    }
+
     public static void main(String[] args) {
         // 1. Combat air thresholds & hysteresis (<=40% surface until >=80%, <=20% dig if blocked, <=10% blink)
         HpSwimPolicy.AirDecision d1 = HpSwimPolicy.evaluateAir(0.45f, true, true, false, false, false);
@@ -141,6 +146,19 @@ public final class HpSwimPolicyTest {
         for (int i = 0; i < 31; i++) idle = sp.update(2.4 + 0.15 * Math.sin(i * 0.6));
         assertTrue(HpBlinkPolicy.canNavBlink(false, idle, true), "bobbing at a 2-high wall blinks after 1.5s");
         assertTrue(!HpBlinkPolicy.canNavBlink(false, idle, false), "but never before the nav cooldown ends");
+
+        // 10b. Hired workers: only walking or job progress keeps them in water, standing there with a contract does not
+        assertTrue(!HpSwimPolicy.isWorkerBusy(100_000L, 100_000L), "hired, never started: leave the water");
+        assertTrue(HpSwimPolicy.isWorkerBusy(39L, 100_000L), "walking to a chest across water");
+        assertTrue(!HpSwimPolicy.isWorkerBusy(40L, 100_000L), "stopped walking 2s ago");
+        assertTrue(HpSwimPolicy.isWorkerBusy(100_000L, 199L), "digging a wet tunnel, one slow step at a time");
+        assertTrue(!HpSwimPolicy.isWorkerBusy(100_000L, 200L), "job stalled for 10s");
+
+        // 10c. Invulnerable idle worker (air always 100%): surfaces at once, digs, then blinks, on the same schedule as others
+        assertEquals(HpSwimPolicy.AirAction.SURFACE, workerAction(0), "surfaces immediately");
+        assertEquals(HpSwimPolicy.AirAction.DIG_FOR_AIR, workerAction(180), "digs out after 9s under a ceiling");
+        assertEquals(HpSwimPolicy.AirAction.EMERGENCY_BLINK, workerAction(271), "blinks after 13.5s");
+        assertClose(0.3, HpSwimPolicy.effectiveAirRatio(0.3f, 0, 300), 1e-6, "real low air still counts");
 
         // 11. Bram under water: sinks to blocks below, hovers at their height, floats for steps above
         assertTrue(!HpSwimPolicy.shouldSwimUpTo(62.4, 55.0), "sinks toward a block 7 below");

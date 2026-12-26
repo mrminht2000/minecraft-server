@@ -164,6 +164,10 @@ public final class WorkerContractManager {
         return name != null && REGISTERED_WORKER_NAMES.contains(name.trim().toLowerCase(Locale.ROOT));
     }
 
+    public static List<String> registeredWorkerNames() {
+        return new ArrayList<>(REGISTERED_WORKER_NAMES);
+    }
+
     public static boolean isProtectedWorkerEntity(LivingEntity entity) {
         if (!(entity instanceof EntityPlayerMPFake bot)) {
             return false;

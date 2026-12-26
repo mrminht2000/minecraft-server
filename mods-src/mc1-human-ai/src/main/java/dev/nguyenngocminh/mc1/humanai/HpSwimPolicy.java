@@ -22,6 +22,8 @@ public final class HpSwimPolicy {
     // Ice and dirt take 75 ticks to dig under water (25% of a full breath), so start well before the 10% blink.
     public static final float DIG_FOR_AIR_THRESHOLD = 0.40f;
     public static final float EMERGENCY_BLINK_THRESHOLD = 0.10f;
+    public static final long WORKER_WALK_WINDOW_TICKS = 40L;   // 2s since the last navigation step
+    public static final long WORKER_JOB_WINDOW_TICKS = 200L;   // 10s since the last finished unit (slow digging)
     public static final double BUILD_REACH_HORIZ = 4.6;
     public static final double BUILD_REACH_VERT = 4.2;
     public static final int MAX_SUBMERGED_STEPS = 12; // ~8 seconds of underwater swimming at ~1.5 blocks/s
@@ -53,6 +55,16 @@ public final class HpSwimPolicy {
     /** A companion keeps its goal (and may stay in water) while its owner/post is out of leash range or in water itself. */
     public static boolean companionKeepsGoal(double distToAnchor, double leash, boolean anchorInWater) {
         return anchorInWater || distToAnchor > leash;
+    }
+
+    /** A hired worker is busy while it walks somewhere or its job advances; a mere contract does not count. */
+    public static boolean isWorkerBusy(long ticksSinceWalk, long ticksSinceJobProgress) {
+        return ticksSinceWalk < WORKER_WALK_WINDOW_TICKS || ticksSinceJobProgress < WORKER_JOB_WINDOW_TICKS;
+    }
+
+    /** Invulnerable workers never lose air, so an idle one counts its time under water like a mortal NPC would. */
+    public static float effectiveAirRatio(float airRatio, int idleSubmergedTicks, int maxAirTicks) {
+        return Math.min(airRatio, Math.max(0.0f, 1.0f - (float) idleSubmergedTicks / Math.max(1, maxAirTicks)));
     }
 
     /** Bram at work: float for steps at or above his level, sink for steps clearly below him (flooded sites). */

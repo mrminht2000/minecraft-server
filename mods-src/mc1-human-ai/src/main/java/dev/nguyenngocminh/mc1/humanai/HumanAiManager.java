@@ -209,6 +209,10 @@ public final class HumanAiManager {
         HpBlinkPolicy.TeleportMove lastTeleportMove = HpBlinkPolicy.TeleportMove.NONE;
         boolean waterGuardActive = false;
         boolean wasSwimming = false;
+        int idleSubmergedTicks = 0;
+        long lastWalkTick = -100000L;
+        long lastJobProgressTick = -100000L;
+        int lastJobUnits = -1;
     }
 
     private final Map<String, HumanAiState> active = new ConcurrentHashMap<>();
@@ -309,6 +313,11 @@ public final class HumanAiManager {
         if (botName == null) return false;
         NpcNavState ns = npcNavStates.get(botName.toLowerCase(Locale.ROOT));
         return ns != null && ns.waterGuardActive;
+    }
+
+    /** Called by the navigator for every step it takes with a bot. */
+    void noteWalking(ServerPlayer bot) {
+        npcNavStates.computeIfAbsent(bot.getScoreboardName().toLowerCase(Locale.ROOT), k -> new NpcNavState()).lastWalkTick = serverTick;
     }
 
     public boolean isNavBlinkReady(String botName) {
@@ -2300,7 +2309,7 @@ public final class HumanAiManager {
     private static final long MANUAL_AFK_WARMUP_TICKS = 10L * 20L;// 10s warm-up outside combat
     /**
      * HP.4: Universal per-tick drowning & water-exit guard for ALL managed NPCs
-     * (active roaming/companions, stationary or walking merchants, and Guild Builders — skipping God).
+     * (active roaming/companions, stationary or walking merchants, hired workers, and Guild Builders — skipping God).
      * Runs every single tick BEFORE per-type ticks so merchants (10-tick loop) never drown!
      */
     private void tickUniversalWaterGuard(MinecraftServer server) {
@@ -2311,6 +2320,11 @@ public final class HumanAiManager {
         ServerPlayer idleBram = findOnlinePlayer(server, "bram");
         if (idleBram instanceof EntityPlayerMPFake) {
             allKeys.add("bram");
+        }
+        for (String worker : WorkerContractManager.registeredWorkerNames()) {
+            if (findOnlinePlayer(server, worker) instanceof EntityPlayerMPFake) {
+                allKeys.add(worker);
+            }
         }
         if (allKeys.isEmpty()) {
             return;
@@ -2329,6 +2343,7 @@ public final class HumanAiManager {
             NpcWaterHelper.WaterTracker wt = (aiState != null) ? aiState.waterTracker : ns.waterTracker;
             EntityPlayerActionPack pack = spi.getActionPack();
 
+            boolean workerBusy = WorkerContractManager.isRegisteredWorkerName(key) && isWorkerBusy(key, ns);
             boolean hostile = aiState != null && aiState.stance == HumanAiState.Stance.HOSTILE && !aiState.isCompanion;
             if (hostile) {
                 // PvP NPCs run HP.1 air priority inside HumanAiController.tickHostile
@@ -2337,6 +2352,7 @@ public final class HumanAiManager {
                 continue;
             }
             if (!bot.isInWater() || NpcWaterHelper.hasWaterBreathing(bot)) {
+                ns.idleSubmergedTicks = 0;
                 if (ns.wasSwimming) {
                     ns.wasSwimming = false;
                     releaseWaterGuard(bot, pack, ns, wt);
@@ -2352,12 +2368,13 @@ public final class HumanAiManager {
                 continue;
             }
 
-            boolean busy = hasActiveGoal(bot, key, aiState);
+            boolean busy = workerBusy || hasActiveGoal(bot, key, aiState);
             ServerLevel level = bot.level();
             BlockPos headPos = BlockPos.containing(bot.getX(), bot.getEyeY(), bot.getZ());
             NpcWaterHelper.AirEscapeResult airEsc = NpcWaterHelper.findAirEscape(level, headPos, this, 400, 16);
             boolean breathing = headPos.equals(airEsc.airCell());
-            float airRatio = NpcWaterHelper.getAirRatio(bot);
+            ns.idleSubmergedTicks = (busy || breathing) ? 0 : ns.idleSubmergedTicks + 1;
+            float airRatio = HpSwimPolicy.effectiveAirRatio(NpcWaterHelper.getAirRatio(bot), ns.idleSubmergedTicks, bot.getMaxAirSupply());
             HpSwimPolicy.AirDecision dec = HpSwimPolicy.evaluateAir(airRatio, true, busy, airEsc.upwardBlocked(), false, wt.recoveringAir);
             wt.recoveringAir = dec.recoveringAir();
             if (dec.action() == HpSwimPolicy.AirAction.NONE) {
@@ -2424,6 +2441,20 @@ public final class HumanAiManager {
         wt.shoreGoal = null;
         pack.setForward(0.0f);
         pack.setSprinting(false);
+    }
+
+    private boolean isWorkerBusy(String key, NpcNavState ns) {
+        int units = 0;
+        for (WorkerContractManager.WorkerContract c : workerManager.allContracts()) {
+            if (key.equalsIgnoreCase(c.workerId)) {
+                units += c.totalUnitsDone;
+            }
+        }
+        if (ns.lastJobUnits >= 0 && units > ns.lastJobUnits) {
+            ns.lastJobProgressTick = serverTick;
+        }
+        ns.lastJobUnits = units;
+        return HpSwimPolicy.isWorkerBusy(serverTick - ns.lastWalkTick, serverTick - ns.lastJobProgressTick);
     }
 
     /** True while the NPC has somewhere to go or something to fight, so it may stay in water while it has air. */
