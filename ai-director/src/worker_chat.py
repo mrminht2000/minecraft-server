@@ -63,11 +63,12 @@ _CONFIRM_REQUIRED_INTENTS: frozenset[str] = frozenset({"expand_zone", "change_ta
 
 _YES = frozenset({
     "yes", "yeah", "yep", "yup", "aye", "sure", "ok", "okay", "oke", "okie", "confirm", "agree", "agreed", "deal", "accept",
-    "go ahead", "do it", "of course", "absolutely",
+    "go ahead", "do it", "of course", "absolutely", "please do", "sounds good", "go for it", "chot don",
     "u", "uh", "um", "vang", "da", "co", "duoc", "dong y", "chap nhan", "chot", "xac nhan", "nhat tri", "hop tac", "lam di",
 })
 _YES_TAIL = frozenset({
-    "please", "do it", "go ahead", "hire him", "hire her", "hire them", "deal", "thanks", "thank you", "let s go", "yes",
+    "please", "do it", "go ahead", "send him", "send her", "send for him", "send for her", "call him", "call her",
+    "goi di", "goi han di", "goi anh ay di", "goi co ay di", "goi ho di", "cedric", "thorne", "hire him", "hire her", "hire them", "deal", "thanks", "thank you", "let s go", "yes",
     "di", "nhe", "nha", "a", "luon", "thue di", "thue luon", "thue nhe", "ban oi", "em", "anh", "roi", "ngay", "dong y", "vang",
 })
 _NO = frozenset({

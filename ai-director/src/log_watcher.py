@@ -23,6 +23,9 @@ MOD_EVENT_RE = re.compile(
     r"^\[[^\]]*\] \[[^\]]*/[A-Z]+\](?: \([^)]*\))?:? (?:\([^)]*\) )?\[MC1-HUMAN-AI\] (.*)$"
 )
 
+# Same rule for everything else: only text right after the header is the server's own sentence.
+SERVER_LINE_RE = re.compile(r"^\[[^\]]*\] \[Server thread/INFO\]: (.*)$")
+
 # Common death keywords in English/Vanilla death logs
 DEATH_PHRASES = (
     " was slain by ",
@@ -44,6 +47,9 @@ DEATH_PHRASES = (
     " was fireballed by ",
     " experienced kinetic energy",
 )
+
+
+DEATH_RE = re.compile(r"^([A-Za-z0-9_]{2,20})(" + "|".join(re.escape(p) for p in DEATH_PHRASES) + r")(.*)$")
 
 
 @dataclass
@@ -196,10 +202,11 @@ def parse_line_event(line: str) -> LogEvent | None:
             return LogEvent("combat_snapshot", "system", payload[len("COMBAT_SNAPSHOT ") :].strip())
         return None
 
-    if "[Server thread/INFO]: " not in line:
+    m_line = SERVER_LINE_RE.match(line.strip())
+    if not m_line:
         return None
 
-    body = line.split("[Server thread/INFO]: ", 1)[1].strip()
+    body = m_line.group(1).strip()
     # Strip MC 26.4.1 offline-mode / system prefixes (`System chat: `, `[Not Secure] `, `[Secure] `)
     changed = True
     while changed:
@@ -226,10 +233,12 @@ def parse_line_event(line: str) -> LogEvent | None:
     if m_leave:
         return LogEvent("leave", m_leave.group(1), "left")
 
-    for phrase in DEATH_PHRASES:
-        if phrase in body:
-            victim = body.split(" ", 1)[0]
-            return LogEvent("death", victim, body)
+    m_death = DEATH_RE.match(body)
+    if m_death:
+        # Mob and weapon names are free player text, and this line ends up in NPC prompts: keep a short plain cause.
+        cause = m_death.group(3).split(" using ", 1)[0] if m_death.group(2).endswith(" by ") else ""
+        cause = re.sub(r"[^A-Za-z0-9_' ]", "", cause)[:24].strip()
+        return LogEvent("death", m_death.group(1), f"{m_death.group(1)}{m_death.group(2)}{cause}".strip())
     return None
 
 
