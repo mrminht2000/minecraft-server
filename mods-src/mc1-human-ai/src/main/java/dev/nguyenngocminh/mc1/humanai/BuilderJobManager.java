@@ -150,6 +150,8 @@ public final class BuilderJobManager {
         int progressNoticeTicks;
         boolean paused;
         String pauseReason = "";
+        String restoredPauseReason = ""; // why the job was paused before the server restarted ("" = it was running)
+        boolean builderWasAway; // builder logged out or server restarted: bring him back to the site first
         int reclaimedFill = 0;
         long lastInterruptLogTick = -1000L;
         boolean dirty = true;
@@ -190,7 +192,9 @@ public final class BuilderJobManager {
     ) {}
 
     private final Map<String, Selection> selections = new ConcurrentHashMap<>();
+    /** Keyed by builder name; a parked job is keyed "builder#owner" and is only saved, never worked on. */
     private final Map<String, ActiveJob> activeJobs = new ConcurrentHashMap<>();
+    private static final String PARKED_SEP = "#";
     private HumanAiManager managerRef = null;
 
     public void setManager(HumanAiManager mgr) {
@@ -198,7 +202,9 @@ public final class BuilderJobManager {
     }
 
     public Set<String> getActiveBuilderNames() {
-        return new java.util.HashSet<>(activeJobs.keySet());
+        Set<String> names = new java.util.HashSet<>(activeJobs.keySet());
+        names.removeIf(key -> key.contains(PARKED_SEP));
+        return names;
     }
     private final Map<String, CachedEstimate> cachedEstimates = new ConcurrentHashMap<>();
     private final Map<String, Long> wandClickCooldown = new ConcurrentHashMap<>();
@@ -220,10 +226,11 @@ public final class BuilderJobManager {
         return botName != null && activeJobs.containsKey(botName.toLowerCase(Locale.ROOT));
     }
 
+    /** True when this owner has a job the builder can work on now; a paused one must not wake him. */
     public boolean hasActiveJobForOwner(String ownerLower) {
         if (ownerLower == null || ownerLower.isBlank()) return false;
         for (ActiveJob job : activeJobs.values()) {
-            if (ownerLower.equalsIgnoreCase(job.ownerName)) {
+            if (!job.paused && ownerLower.equalsIgnoreCase(job.ownerName)) {
                 return true;
             }
         }
@@ -302,6 +309,12 @@ public final class BuilderJobManager {
     }
 
     private record FlattenPlan(List<BlockOp> ops, int skippedOres) {}
+
+    /** True while Bram has a job that is not paused: he is immortal then, so water must not stop him. */
+    public boolean isWorking(String botName) {
+        ActiveJob job = (botName == null) ? null : activeJobs.get(botName.toLowerCase(Locale.ROOT));
+        return job != null && !job.paused;
+    }
 
     public boolean isManagedBuilder(String botName) {
         return botName != null && activeJobs.containsKey(botName.toLowerCase(Locale.ROOT));
@@ -605,6 +618,18 @@ public final class BuilderJobManager {
         return "BOX " + (r * 2 + 1) + "x" + (h + 1) + "x" + (r * 2 + 1) + " VOL " + estimateVolume(sel);
     }
 
+    /** Machine-readable Surveyor's Wand selection of one player (read by `humanai worker sel`). */
+    public String selectionLine(String playerName) {
+        Selection sel = selections.get(playerName.toLowerCase(Locale.ROOT));
+        if (sel == null || sel.dimId == null || sel.pos1 == null) return "SEL none";
+        return "SEL dim=" + sel.dimId + " pos1=" + coords(sel.pos1)
+                + " pos2=" + (sel.pos2 == null ? "none" : coords(sel.pos2));
+    }
+
+    private static String coords(BlockPos p) {
+        return p.getX() + "," + p.getY() + "," + p.getZ();
+    }
+
     private static int estimateVolume(Selection sel) {
         if (sel == null || sel.pos1 == null || sel.pos2 == null) return 0;
         int dx = Math.abs(sel.pos2.getX() - sel.pos1.getX()) + 1;
@@ -828,7 +853,11 @@ public final class BuilderJobManager {
 
         String bKey = bot.getScoreboardName().toLowerCase(Locale.ROOT);
         // Never cancel an active job automatically! Reject with ERR busy so escrow/progress can't be wiped.
-        if (activeJobs.containsKey(bKey)) {
+        ActiveJob waiting = activeJobs.get(bKey);
+        if (waiting != null && !H6BramPolicy.canParkJob(
+                bramContractV2Enabled, waiting.paused, waiting.dirty,
+                waiting.ownerName.equalsIgnoreCase(owner.getScoreboardName()),
+                findPlayer(server, waiting.ownerName) != null)) {
             return "ERR busy";
         }
 
@@ -925,6 +954,9 @@ public final class BuilderJobManager {
         job.lastBotPos = bot.position();
         if ("MOVE".equals(m)) {
             acquireMoveForcedChunks(level, job);
+        }
+        if (waiting != null) {
+            activeJobs.put(bKey + PARKED_SEP + waiting.ownerName.toLowerCase(Locale.ROOT), waiting);
         }
         activeJobs.put(bKey, job);
         lastBramOwner.put(bKey, owner.getScoreboardName());
@@ -1105,7 +1137,8 @@ public final class BuilderJobManager {
                 + " escrow=" + escrowTotal
                 + " placed=" + job.placedMovePositions.size()
                 + " done=" + job.doneOps
-                + " paused=" + (job.paused ? job.pauseReason : "false");
+                + " paused=" + (job.paused ? job.pauseReason.replace(' ', '_') : "false")
+                + " owner=" + job.ownerName;
     }
 
     // =========================================================================
@@ -1124,23 +1157,28 @@ public final class BuilderJobManager {
         if (bramContractV2Enabled) {
             for (String candidate : new String[]{"bram", "rurik"}) {
                 ServerPlayer onlineB = findPlayer(server, candidate);
-                if (onlineB == null || onlineB.isRemoved() || activeJobs.containsKey(candidate)) {
+                ActiveJob job = activeJobs.get(candidate);
+                if (onlineB == null || onlineB.isRemoved() || (job != null && !job.paused)) {
                     bramIdleTicks.remove(candidate);
                     continue;
                 }
-                String ownerName = null;
+                // Whoever he works or last worked for; other contract holders keep him only while they stand near him.
+                String ownerName = (job != null) ? job.ownerName : lastBramOwner.get(candidate);
+                boolean holderNear = false;
                 if (managerRef != null && managerRef.getWorkerManager() != null) {
                     for (WorkerContractManager.WorkerContract c : managerRef.getWorkerManager().allContracts()) {
                         if ("bram".equals(c.workerType) && candidate.equalsIgnoreCase(c.workerId)) {
-                            ownerName = c.ownerName;
-                            break;
+                            if (ownerName == null || ownerName.isBlank()) {
+                                ownerName = c.ownerName;
+                            }
+                            ServerPlayer holder = findPlayer(server, c.ownerName);
+                            holderNear |= holder != null && holder.level() == onlineB.level()
+                                    && holder.distanceTo(onlineB) <= H6BramPolicy.SITE_RETURN_DISTANCE;
                         }
                     }
                 }
-                if (ownerName == null || ownerName.isBlank()) {
-                    ownerName = lastBramOwner.get(candidate);
-                }
-                boolean ownerOnline = (ownerName != null && !ownerName.isBlank() && findPlayer(server, ownerName) != null);
+                boolean ownerOnline = holderNear
+                        || (ownerName != null && !ownerName.isBlank() && findPlayer(server, ownerName) != null);
                 if (ownerOnline || ownerName == null || ownerName.isBlank()) {
                     bramIdleTicks.remove(candidate);
                     continue;
@@ -1162,10 +1200,24 @@ public final class BuilderJobManager {
         for (String bKey : new ArrayList<>(activeJobs.keySet())) {
             ActiveJob job = activeJobs.get(bKey);
             if (job == null) continue;
+            int parkedAt = bKey.indexOf(PARKED_SEP);
+            if (parkedAt >= 0) {
+                String builderKey = bKey.substring(0, parkedAt);
+                if (!activeJobs.containsKey(builderKey) && findPlayer(server, job.ownerName) != null) {
+                    activeJobs.remove(bKey);
+                    activeJobs.put(builderKey, job);
+                }
+                continue;
+            }
+            if (bramContractV2Enabled && "server_restarted".equals(job.pauseReason)) {
+                job.pauseReason = job.restoredPauseReason;
+                job.paused = !job.pauseReason.isEmpty();
+                job.builderWasAway = true;
+            }
             ServerPlayer bot = findPlayer(server, job.botName);
             if (bot == null || bot.isRemoved()) {
-                // Keep paused restored jobs waiting for owner if server just restarted; otherwise refund escrow & clean up!
-                if ("server_restarted".equals(job.pauseReason)) {
+                if (H6BramPolicy.keepJobWithoutBuilder(bramContractV2Enabled, "server_restarted".equals(job.pauseReason))) {
+                    job.builderWasAway = true;
                     continue;
                 }
                 activeJobs.remove(bKey);
@@ -1182,11 +1234,34 @@ public final class BuilderJobManager {
                 }
                 continue;
             }
+            if (bramContractV2Enabled && job.builderWasAway && !job.paused) {
+                job.builderWasAway = false;
+                returnToSite(server, bot, job);
+                continue;
+            }
             tickSingleBuilder(server, bot, job);
             if (job.dirty) {
                 jobsStateDirty = true;
             }
         }
+    }
+
+    /** A builder who comes back online may stand far from the site or in another dimension. */
+    private static void returnToSite(MinecraftServer server, ServerPlayer bot, ActiveJob job) {
+        ServerLevel level = resolveLevel(server, job.dimId);
+        if (level == null) return;
+        BlockPos goal = job.queue.isEmpty() ? job.anchor : job.queue.peekFirst().pos;
+        Vec3 site = Vec3.atBottomCenterOf(goal);
+        if (!H6BramPolicy.isFarFromSite(bot.level() == level, bot.position().distanceTo(site))) return;
+        Vec3 safe = HumanPathfinder.findSafeStandNear(level, site, site, 8.0);
+        if (safe == null) {
+            safe = new Vec3(site.x, site.y + 1.05, site.z);
+        }
+        server.getCommands().performPrefixedCommand(
+                server.createCommandSourceStack().withSuppressedOutput(),
+                String.format(Locale.ROOT, "execute in %s run tp %s %.2f %.2f %.2f",
+                        job.dimId, bot.getScoreboardName(), safe.x, safe.y, safe.z)
+        );
     }
 
     private void tickWireframes(MinecraftServer server) {
@@ -1241,6 +1316,11 @@ public final class BuilderJobManager {
         EntityPlayerActionPack pack = spi.getActionPack();
         ServerLevel level = bot.level();
 
+        // HP.4: the water guard only takes a paused Bram ashore; while he works it leaves him alone
+        if (managerRef != null && managerRef.isWaterGuardActive(job.botName)) {
+            return;
+        }
+
         // Dimension safety guard: if Bram entered another dimension via portal, pause immediately!
         if (!level.dimension().identifier().toString().equals(job.dimId)) {
             job.paused = true;
@@ -1250,16 +1330,12 @@ public final class BuilderJobManager {
             return;
         }
 
-        // HP.4: Let universal per-tick water guard swim Bram cleanly onto dry shore before resuming build movement
-        if (managerRef != null && managerRef.isWaterGuardActive(job.botName)) {
-            return;
-        }
-
         // 2. Self-Defense against attacking Monsters (kites Creepers away from the build site!)
         Monster threat = findNearbyMonster(bot, 6.0);
         if (threat != null) {
             logWorkerInterrupted(job, "mob_attack");
             fightMobThreat(bot, pack, threat);
+            swimToward(bot, pack, job, threat.getY());
             return;
         }
 
@@ -1346,7 +1422,7 @@ public final class BuilderJobManager {
         }
 
         // 4. Move within reach using 3D A* Pathfinding + Anti-Stuck Recovery!
-        if (hDist > 4.6 || Math.abs(vDiff) > 4.2) {
+        if (!HpSwimPolicy.isBuildOpInReach(hDist, vDiff)) {
             moveBuilderToward(bot, pack, job, next.pos);
             return;
         }
@@ -1356,6 +1432,7 @@ public final class BuilderJobManager {
         pack.setStrafing(0.0f);
         pack.setSprinting(false);
         lookAt(bot, pack, targetCenter);
+        swimToward(bot, pack, job, next.pos.getY());
 
         if (job.opCooldown > 0) {
             return;
@@ -1615,9 +1692,9 @@ public final class BuilderJobManager {
                     managerRef,
                     managerRef.getServerTick()
             );
+            swimToward(bot, pack, job, nextStepY(job.navSession.navPath, job.navSession.navIndex, approachY));
             if (H6BramPolicy.shouldTriggerBuilderBlink(job.stuckTicks, job.stuckNoProgressTicks, managerRef.isNavBlinkReady(job.botName))) {
-                Vec3 goalVec = Vec3.atBottomCenterOf(goal);
-                Vec3 safe = HumanPathfinder.findSafeStandNear(level, goalVec, cur, HpBlinkPolicy.NAV_BLINK_MAX_RANGE, 0.0, null, true);
+                Vec3 safe = pickBlinkSpot(level, goal, cur);
                 if (safe != null) {
                     double dBlink = safe.distanceTo(cur);
                     bot.setPos(safe.x, safe.y, safe.z);
@@ -1649,8 +1726,7 @@ public final class BuilderJobManager {
         // Anti-Stuck Recovery (HP.4): shared out-of-combat blink (1.5s stuck, 5s CD, <=12m range, prefers navPath)
         boolean navCdReady = (managerRef == null) || managerRef.isNavBlinkReady(job.botName);
         if ((job.stuckTicks >= HpBlinkPolicy.NAV_STUCK_MIN_TICKS || job.stuckNoProgressTicks >= 80) && navCdReady) {
-            Vec3 goalVec = Vec3.atBottomCenterOf(goal);
-            Vec3 safe = HumanPathfinder.findSafeStandNear(level, goalVec, cur, HpBlinkPolicy.NAV_BLINK_MAX_RANGE, 0.0, null, true);
+            Vec3 safe = pickBlinkSpot(level, goal, cur);
             if (safe != null) {
                 double dBlink = safe.distanceTo(cur);
                 bot.setPos(safe.x, safe.y, safe.z);
@@ -1681,13 +1757,19 @@ public final class BuilderJobManager {
 
         // Compute 3D A* path cleanly
         BlockPos standGoal = goal;
-        if (job.navPath.isEmpty() || job.navIndex >= job.navPath.size()
-                || (tickCounter - job.lastPathTick) >= 24L
-                || job.lastPathGoal == null || job.lastPathGoal.distSqr(standGoal) > 9.0) {
-            job.navPath = HumanPathfinder.findPath(level, bot.blockPosition(), standGoal, 1400, NpcWaterHelper.hasWaterBreathing(bot));
-            job.navIndex = 0;
-            job.lastPathTick = tickCounter;
-            job.lastPathGoal = standGoal;
+        boolean goalMoved = job.lastPathGoal == null || job.lastPathGoal.distSqr(standGoal) > 9.0;
+        if (H0NavigatorPolicy.shouldRepath(
+                job.navPath.isEmpty(), goalMoved, tickCounter - job.lastPathTick, job.botName.hashCode())) {
+            List<BlockPos> path = HumanPathfinder.findPath(level, bot.blockPosition(), standGoal, 1400,
+                    NpcWaterHelper.hasWaterBreathing(bot) || NpcWaterHelper.isSubmergedHead(level, goal),
+                    managerRef == null ? null : managerRef.getNavigator().getGlobalBudget(),
+                    managerRef == null ? 0L : managerRef.getServerTick());
+            if (path != null) { // null: this tick's search budget is spent, keep the old path
+                job.navPath = path;
+                job.navIndex = 0;
+                job.lastPathTick = tickCounter;
+                job.lastPathGoal = standGoal;
+            }
         }
 
         Vec3 stepPos = Vec3.atBottomCenterOf(goal);
@@ -1705,11 +1787,42 @@ public final class BuilderJobManager {
         pack.setForward(1.0f);
         pack.setStrafing(0.0f);
         pack.setSprinting(cur.distanceTo(stepPos) > 5.0);
-        if (bot.isInWater() || bot.isInLava()) {
-            pack.start(EntityPlayerActionPack.ActionType.JUMP, EntityPlayerActionPack.Action.continuous());
-        } else if (stepPos.y > bot.getY() + 0.4 && bot.onGround()) {
+        swimToward(bot, pack, job, stepPos.y);
+        if (!bot.isInWater() && !bot.isInLava() && stepPos.y > bot.getY() + 0.4 && bot.onGround()) {
             pack.start(EntityPlayerActionPack.ActionType.JUMP, EntityPlayerActionPack.Action.once());
         }
+    }
+
+    private static double nextStepY(List<BlockPos> path, int index, double goalY) {
+        return (index < path.size()) ? path.get(index).getY() : goalY;
+    }
+
+    /** Rises or sinks to the height of the next step, so blocks on a lake bed stay within reach. */
+    private static void swimToward(ServerPlayer bot, EntityPlayerActionPack pack, ActiveJob job, double stepY) {
+        NpcWaterHelper.setSwimUp(bot, pack, job.navSession.waterTracker,
+                bot.isInLava() || HpSwimPolicy.shouldSwimUpTo(bot.getY(), stepY));
+    }
+
+    /**
+     * Dry ground near the block if it can be reached from there. Otherwise a flooded stand right beside the block:
+     * a dry spot out of reach would send Bram back into the water again and again.
+     */
+    private static Vec3 pickBlinkSpot(ServerLevel level, BlockPos goal, Vec3 cur) {
+        Vec3 goalVec = Vec3.atBottomCenterOf(goal);
+        double range = HpBlinkPolicy.NAV_BLINK_MAX_RANGE;
+        Vec3 dry = HumanPathfinder.findSafeStandNear(level, goalVec, cur, range, 0.0, null, true);
+        if (dry != null && HpSwimPolicy.isBuildOpInReach(
+                Math.hypot(goalVec.x - dry.x, goalVec.z - dry.z), goal.getY() + 0.5 - (dry.y + 1.0))) {
+            return dry;
+        }
+        if (cur.distanceToSqr(goalVec) <= range * range) {
+            Vec3 beside = HumanPathfinder.findSafeStandNear(level, goalVec, goalVec, 3.0);
+            return (beside != null) ? beside : dry;
+        }
+        if (dry != null && dry.distanceToSqr(goalVec) < cur.distanceToSqr(goalVec) - 1.0) {
+            return dry;
+        }
+        return HumanPathfinder.findSafeStandNear(level, goalVec, cur, range);
     }
 
     private void fightMobThreat(ServerPlayer bot, EntityPlayerActionPack pack, Monster mob) {
@@ -2050,6 +2163,9 @@ public final class BuilderJobManager {
                 jTag.putInt("totalOps", job.totalOps);
                 jTag.putInt("doneOps", job.doneOps);
                 jTag.putInt("reclaimedFill", job.reclaimedFill);
+                String reason = "server_restarted".equals(job.pauseReason) ? job.restoredPauseReason : job.pauseReason;
+                jTag.putString("pauseReason", job.paused ? reason : "");
+                jTag.putBoolean("parked", activeJobs.get(job.botName.toLowerCase(Locale.ROOT)) != job);
 
                 ListTag qTag = new ListTag();
                 for (BlockOp op : job.queue) {
@@ -2148,6 +2264,7 @@ public final class BuilderJobManager {
                 job.reclaimedFill = jTag.getIntOr("reclaimedFill", 0);
                 job.paused = true;
                 job.pauseReason = "server_restarted";
+                job.restoredPauseReason = jTag.getStringOr("pauseReason", "");
 
                 ListTag qTag = jTag.getListOrEmpty("queue");
                 for (int q = 0; q < qTag.size(); q++) {
@@ -2217,7 +2334,8 @@ public final class BuilderJobManager {
                             job.botName, scafCount
                     );
                 }
-                activeJobs.put(bot.toLowerCase(Locale.ROOT), job);
+                activeJobs.put(bot.toLowerCase(Locale.ROOT)
+                        + (jTag.getBooleanOr("parked", false) ? PARKED_SEP + owner.toLowerCase(Locale.ROOT) : ""), job);
                 if ("MOVE".equals(job.mode)) {
                     int skippedStale = 0;
                     int legacyNoExpectedPrev = 0;

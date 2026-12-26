@@ -498,6 +498,7 @@ public final class NpcNavigator {
         if (bot == null || sess == null || goal == null || !(bot instanceof ServerPlayerInterface spi)) {
             return false;
         }
+        manager.noteWalking(bot);
         EntityPlayerActionPack pack = spi.getActionPack();
         ServerLevel level = bot.level();
         if (sess.jumpCooldownTicks > 0) sess.jumpCooldownTicks--;
@@ -555,20 +556,18 @@ public final class NpcNavigator {
 
         // Multi-leg chunk-loaded-only path refresh
         BlockPos goalBlock = BlockPos.containing(goal);
-        boolean needRepath = sess.navPath.isEmpty()
-                || sess.navIndex >= sess.navPath.size()
-                || (serverTick - sess.lastPathTick) >= 12L
-                || sess.lastPathGoal == null
-                || sess.lastPathGoal.distSqr(goalBlock) > 6.25;
-        if (needRepath) {
+        boolean goalMoved = sess.lastPathGoal == null || sess.lastPathGoal.distSqr(goalBlock) > 6.25;
+        boolean legDone = !sess.navPath.isEmpty() && sess.navIndex >= sess.navPath.size();
+        if (legDone || H0NavigatorPolicy.shouldRepath(
+                sess.navPath.isEmpty(), goalMoved, serverTick - sess.lastPathTick, botKey.hashCode())) {
             List<BlockPos> found = findPathLoadedOnly(
                     level, bot.blockPosition(), goalBlock, 1000,
                     NpcWaterHelper.hasWaterBreathing(bot), sess.avoidCell, serverTick
             );
-            if (!found.isEmpty()) {
+            sess.lastPathTick = serverTick; // also after an empty result, so a failing search does not repeat every tick
+            if (!found.isEmpty() || legDone) {
                 sess.navPath = found;
                 sess.navIndex = 0;
-                sess.lastPathTick = serverTick;
                 sess.lastPathGoal = goalBlock;
             }
         }

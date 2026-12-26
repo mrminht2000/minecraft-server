@@ -1,8 +1,12 @@
 package dev.nguyenngocminh.mc1.humanai;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
 
 /**
  * Pure Java policy engine for HO Odette Merchant Broker (zero Minecraft dependencies).
@@ -24,6 +28,10 @@ public final class HoOdettePolicy {
     public static final int TIER5_QUEST_FEE_FREE_EMERALDS = 64;
     public static final int DAILY_TRADE_AFFINITY_BONUS = 20;
     public static final long SEVEN_REAL_DAYS_MS = 7L * 24L * 60L * 60L * 1000L;
+    public static final long SCAN_INTERVAL_TICKS = 1_200L;     // chests and villagers are re-read once per minute
+    public static final long RESTOCK_WAIT_TICKS = 12_000L;     // HO.4: 10 minutes for villagers to restock
+    public static final long GREETING_TICKS = 4_800L;          // 3 minute offer plus walking and answer time
+    public static final int STACK_SIZE = 64;
 
     public record TierSpec(int tier, int minPoints, int feePct, int dailyCap) {
     }
@@ -289,6 +297,80 @@ public final class HoOdettePolicy {
 
     public static boolean shouldSleepForInactivity(long lastSaleMs, long nowMs) {
         return lastSaleMs > 0L && (nowMs - lastSaleMs) >= SEVEN_REAL_DAYS_MS;
+    }
+
+    /** The 7-day clock is cleared while paused, so any way of calling Odette back starts it again. */
+    public static long inactivityClock(boolean paused, long lastSaleMs, long nowMs) {
+        if (paused) {
+            return 0L;
+        }
+        return lastSaleMs > 0L ? lastSaleMs : nowMs;
+    }
+
+    public static boolean resumesWhenPayboxHasRoom(String pauseReason) {
+        return "paybox_full".equals(pauseReason) || "no_paybox".equals(pauseReason);
+    }
+
+    /**
+     * A paused contract (or a disabled flag) sends the bot home, unless the same bot is working for
+     * another owner or is out greeting a player.
+     */
+    public static boolean shouldLogoutWhilePaused(
+            boolean botOnline,
+            boolean botNeededElsewhere,
+            long ticksSinceGreeting,
+            long ticksSinceLastLogout
+    ) {
+        return botOnline
+                && !botNeededElsewhere
+                && ticksSinceGreeting >= GREETING_TICKS
+                && ticksSinceLastLogout >= SCAN_INTERVAL_TICKS;
+    }
+
+    /** Delay before chests and villagers are read again after nothing could be sold. */
+    public static long nextScanDelayTicks(String stopReason, boolean loggedOut) {
+        return loggedOut && "villagers_out_of_stock".equals(stopReason) ? RESTOCK_WAIT_TICKS : SCAN_INTERVAL_TICKS;
+    }
+
+    /**
+     * Largest number of Emerald Blocks that can replace loose Emeralds without overflowing the chest.
+     * Emeralds are removed from {@code looseStacks} in order, so only stacks emptied that way free a slot.
+     */
+    public static int emeraldBlocksThatFit(int[] looseStacks, int emptySlots, int roomInBlockStacks) {
+        int total = 0;
+        for (int s : looseStacks) {
+            total += s;
+        }
+        for (int blocks = total / 9; blocks > 0; blocks--) {
+            int toRemove = blocks * 9;
+            int freed = 0;
+            for (int s : looseStacks) {
+                if (toRemove < s) {
+                    break;
+                }
+                toRemove -= s;
+                freed++;
+            }
+            if (blocks <= roomInBlockStacks + (emptySlots + freed) * STACK_SIZE) {
+                return blocks;
+            }
+        }
+        return 0;
+    }
+
+    /** Keeps one position per physical chest: both halves of a double chest hold the same items. */
+    public static <P> List<P> onePerChest(List<P> positions, Function<P, List<P>> halvesOf) {
+        Set<P> seen = new HashSet<>();
+        List<P> out = new ArrayList<>();
+        for (P pos : positions) {
+            if (seen.contains(pos)) {
+                continue;
+            }
+            seen.add(pos);
+            seen.addAll(halvesOf.apply(pos));
+            out.add(pos);
+        }
+        return out;
     }
 
     /** Exact replica of vanilla MC 26.4.1 MerchantOffer.getModifiedCostCount(ItemCost) clamp. */

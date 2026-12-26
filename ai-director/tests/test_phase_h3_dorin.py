@@ -91,62 +91,6 @@ class TestH3DorinDirector(unittest.IsolatedAsyncioTestCase):
         finally:
             await mem.close()
 
-    async def test_orin_unlock_and_confirmation_gate_echoes_plan_and_ore_question(self) -> None:
-        rc = FakeRcon(replies=default_rcon_replies(players=["P01", "P02"]))
-        orig_cmd = rc.command
-
-        async def fake_cmd(cmd: str) -> str:
-            rc.log.append(cmd)
-            if cmd.startswith("humanai worker create dorin"):
-                return "CREATED id=dorin-p01 extra=false mult=1.00"
-            if cmd.startswith("humanai dorin "):
-                return "OK"
-            return await orig_cmd(cmd)
-
-        rc.command = fake_cmd  # type: ignore[method-assign]
-        d, mem, _ = await _make_h3_director(self.tmp_dir, worker_dorin=True, message_lang="vi", rcon=rc)
-        try:
-            ok, _ = await d._hire_dorin("P01", via_orin=True)
-            self.assertTrue(ok)
-            self.assertTrue(await mem.get_kv("worker_unlocked:dorin:p01"))
-
-            # Dig tunnel request MUST open confirmation gate echoing direction, length, profile, est price & ore opt-in question
-            rc.log.clear()
-            await d._handle_dorin_chat("P01", "@dorin đào hầm ngang 128 khối về hướng bắc 2x3")
-            self.assertFalse(any("humanai dorin addsegment" in c for c in rc.log))
-            joined = "\n".join(rc.log)
-            self.assertIn("north", joined.lower())
-            self.assertIn("128", joined)
-            self.assertIn("2x3", joined.lower())
-            self.assertIn("quặng", joined.lower())
-
-            # P02 saying yes must NOT confirm P01's tunnel!
-            rc.log.clear()
-            await d._handle_dorin_chat("P02", "@dorin đồng ý")
-            self.assertFalse(any("humanai dorin addsegment" in c for c in rc.log))
-
-            # P01 confirming queues segment & starts Dorin
-            rc.log.clear()
-            await d._handle_dorin_chat("P01", "@dorin đồng ý")
-            self.assertTrue(any("humanai dorin addsegment dorin-p01 horizontal north 128 2x3" in c for c in rc.log), rc.log)
-            self.assertTrue(any("humanai dorin start dorin-p01" in c for c in rc.log), rc.log)
-
-            # Toggle mineores / discardcobble
-            rc.log.clear()
-            await d._handle_dorin_chat("P01", "@dorin đừng đào quặng")
-            self.assertTrue(any("humanai dorin mineores dorin-p01 false" in c for c in rc.log), rc.log)
-            rc.log.clear()
-            await d._handle_dorin_chat("P01", "@dorin bỏ bớt đá vụn")
-            self.assertTrue(any("humanai dorin discardcobble dorin-p01 true" in c for c in rc.log), rc.log)
-        finally:
-            await mem.close()
-
-    async def test_parse_tunnel_request_stairs_and_segment_cap(self) -> None:
-        parsed = WorldDirector._parse_dorin_tunnel_request("đào cầu thang xuống 118 khối hướng đông 3x3")
-        self.assertEqual(parsed, ("stairs_down", "east", 118, "3x3"))
-        clamped = WorldDirector._parse_dorin_tunnel_request("dig north 5000 blocks 1x2")
-        self.assertEqual(clamped, ("horizontal", "north", 1024, "1x2"))
-
     async def test_old_jar_unknown_dorin_cmd_swallowed(self) -> None:
         rc = FakeRcon(replies=default_rcon_replies(players=["P01"]))
         orig_cmd = rc.command

@@ -27,6 +27,11 @@ public final class HpSwimPolicyTest {
         passed++;
     }
 
+    private static HpSwimPolicy.AirAction workerAction(int idleSubmergedTicks) {
+        float air = HpSwimPolicy.effectiveAirRatio(1.0f, idleSubmergedTicks, 300);
+        return HpSwimPolicy.evaluateAir(air, true, false, true, false, false).action();
+    }
+
     public static void main(String[] args) {
         // 1. Combat air thresholds & hysteresis (<=40% surface until >=80%, <=20% dig if blocked, <=10% blink)
         HpSwimPolicy.AirDecision d1 = HpSwimPolicy.evaluateAir(0.45f, true, true, false, false, false);
@@ -112,6 +117,58 @@ public final class HpSwimPolicyTest {
                 "bridge detour (" + bridgeDetourCost + ") must beat swimming 10-block river (" + swimPathCost + ")");
         assertTrue(44.0 < swimPathCost,
                 "44-tile dry bridge detour must beat 10-tile surface swim (" + swimPathCost + ")");
+
+        // 8. Digging must start early enough: ice and dirt (75 ticks) done before the 10% emergency blink
+        int maxAir = 300;
+        int digTicks = HpSwimPolicy.computeDigTicks(0.5f, true, false);
+        int startAir = maxAir;
+        while (startAir > 0 && HpSwimPolicy.evaluateAir((float) startAir / maxAir, true, false, true, false, false).action()
+                != HpSwimPolicy.AirAction.DIG_FOR_AIR) {
+            startAir--;
+        }
+        float airWhenDone = (float) (startAir - digTicks) / maxAir;
+        assertTrue(airWhenDone > HpSwimPolicy.EMERGENCY_BLINK_THRESHOLD,
+                "dig of " + digTicks + " ticks ends before the emergency blink (air left " + airWhenDone + ")");
+
+        // 9. Busy NPC (goal/fight) with air is left alone in water; idle one is not
+        assertEquals(HpSwimPolicy.AirAction.NONE,
+                HpSwimPolicy.evaluateAir(0.9f, true, true, false, false, false).action(), "busy NPC crosses the river");
+        assertTrue(HpSwimPolicy.companionKeepsGoal(5.0, 4.2, false), "owner out of leash range is a goal");
+        assertTrue(!HpSwimPolicy.companionKeepsGoal(4.0, 4.2, false), "owner close by on land: leave the water");
+        assertTrue(HpSwimPolicy.companionKeepsGoal(1.0, 4.2, true), "owner swimming: stay beside them");
+
+        // 10. No-progress counter: swimming closer resets it, bobbing against a pool wall does not
+        HpSwimPolicy.ShoreProgress sp = new HpSwimPolicy.ShoreProgress();
+        int idle = 0;
+        for (int i = 0; i < 100; i++) idle = Math.max(idle, sp.update(12.0 - i * 0.1));
+        assertTrue(idle < HpBlinkPolicy.NAV_STUCK_MIN_TICKS, "a swimming NPC never counts as stuck (max " + idle + ")");
+        sp.reset();
+        for (int i = 0; i < 31; i++) idle = sp.update(2.4 + 0.15 * Math.sin(i * 0.6));
+        assertTrue(HpBlinkPolicy.canNavBlink(false, idle, true), "bobbing at a 2-high wall blinks after 1.5s");
+        assertTrue(!HpBlinkPolicy.canNavBlink(false, idle, false), "but never before the nav cooldown ends");
+
+        // 10b. Hired workers: only walking or job progress keeps them in water, standing there with a contract does not
+        assertTrue(!HpSwimPolicy.isWorkerBusy(100_000L, 100_000L), "hired, never started: leave the water");
+        assertTrue(HpSwimPolicy.isWorkerBusy(39L, 100_000L), "walking to a chest across water");
+        assertTrue(!HpSwimPolicy.isWorkerBusy(40L, 100_000L), "stopped walking 2s ago");
+        assertTrue(HpSwimPolicy.isWorkerBusy(100_000L, 199L), "digging a wet tunnel, one slow step at a time");
+        assertTrue(!HpSwimPolicy.isWorkerBusy(100_000L, 200L), "job stalled for 10s");
+
+        // 10c. Invulnerable idle worker (air always 100%): surfaces at once, digs, then blinks, on the same schedule as others
+        assertEquals(HpSwimPolicy.AirAction.SURFACE, workerAction(0), "surfaces immediately");
+        assertEquals(HpSwimPolicy.AirAction.DIG_FOR_AIR, workerAction(180), "digs out after 9s under a ceiling");
+        assertEquals(HpSwimPolicy.AirAction.EMERGENCY_BLINK, workerAction(271), "blinks after 13.5s");
+        assertClose(0.3, HpSwimPolicy.effectiveAirRatio(0.3f, 0, 300), 1e-6, "real low air still counts");
+
+        // 11. Bram under water: sinks to blocks below, hovers at their height, floats for steps above
+        assertTrue(!HpSwimPolicy.shouldSwimUpTo(62.4, 55.0), "sinks toward a block 7 below");
+        assertTrue(HpSwimPolicy.shouldSwimUpTo(62.4, 62.0), "stays afloat while crossing the surface");
+        assertTrue(HpSwimPolicy.shouldSwimUpTo(55.0, 62.0), "rises toward a block above");
+        double y = 62.4;
+        for (int i = 0; i < 600; i++) y += HpSwimPolicy.shouldSwimUpTo(y, 55.0) ? 0.05 : -0.025;
+        assertTrue(HpSwimPolicy.isBuildOpInReach(0.0, 55.5 - (y + 1.0)), "settles within reach of the block (y=" + y + ")");
+        assertTrue(!HpSwimPolicy.isBuildOpInReach(0.0, 55.5 - 63.4), "floating 7 above is out of reach");
+        assertTrue(!HpSwimPolicy.isBuildOpInReach(4.7, 0.0), "4.7 blocks away is out of reach");
 
         System.out.println("PASS: HpSwimPolicyTest (" + passed + " assertions)");
     }

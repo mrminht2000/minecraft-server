@@ -48,6 +48,8 @@ public final class HtCombatBarkPolicy {
 
     public static final long FLEE_TRIGGER_TICKS = 100L;           // 5s
     public static final double FLEE_MIN_DIST = 16.0;
+    public static final double FLEE_MIN_RETREAT = 4.0;            // blocks gained away from the NPC in one 5s window
+    public static final long PROVOKE_GRACE_TICKS = 20L;           // the provoking hit lands just before the fight starts
     public static final double RETURN_MAX_DIST = 10.0;
     public static final int SHIELD_TRIGGER_TICKS = 80;            // 4s
     public static final double PLAYER_HEAL_MAX_DIST = 16.0;
@@ -58,6 +60,19 @@ public final class HtCombatBarkPolicy {
     private static volatile int configuredBarkSeconds = clampBarkSeconds(parseIntEnv("MC1_COMBAT_BARK_SECONDS", DEFAULT_BARK_SECONDS));
 
     private HtCombatBarkPolicy() {
+    }
+
+    /** Both sides have hit each other in this fight (lastBotHitTick starts equal to combatStartTick). */
+    public static boolean hitsExchanged(long combatStartTick, long lastBotHitTick, long lastHitByPlayerTick) {
+        return lastBotHitTick > combatStartTick && lastHitByPlayerTick >= combatStartTick - PROVOKE_GRACE_TICKS;
+    }
+
+    /** Did the player really run from the NPC between the start of the window and now? */
+    public static boolean isMovingAway(double npcX, double npcZ, double startX, double startZ, double nowX, double nowZ) {
+        double awayX = nowX - npcX;
+        double awayZ = nowZ - npcZ;
+        double len = Math.max(0.01, Math.hypot(awayX, awayZ));
+        return ((nowX - startX) * awayX + (nowZ - startZ) * awayZ) / len >= FLEE_MIN_RETREAT;
     }
 
     private static boolean parseBoolEnv(String name, boolean def) {

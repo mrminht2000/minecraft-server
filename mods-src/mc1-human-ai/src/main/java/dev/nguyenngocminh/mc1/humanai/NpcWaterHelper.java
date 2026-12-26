@@ -35,6 +35,9 @@ public final class NpcWaterHelper {
         public int lastDigStage = -1;
         public BlockPos shoreGoal = null;
         public int shoreRefreshTicks = 0;
+        public final HpSwimPolicy.ShoreProgress shoreProgress = new HpSwimPolicy.ShoreProgress();
+        private int airSpotRetryTicks = 0;
+        private int swimUpHeldCalls = 0;
 
         public void clearDig(ServerPlayer bot) {
             if (digTargetPos != null && bot != null) {
@@ -55,6 +58,9 @@ public final class NpcWaterHelper {
             BlockPos digBlock
     ) {
     }
+
+    /** Wait after a shore / air-spot search before scanning the area again. */
+    public static final int SEARCH_RETRY_TICKS = 20;
 
     private static final int[][] CARDINAL_6 = {
             {0, 1, 0}, {1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}, {0, -1, 0}
@@ -86,10 +92,12 @@ public final class NpcWaterHelper {
             return;
         }
         boolean desired = enable && (bot.isInWater() || bot.isInLava());
-        if (desired == tracker.swimUpActive) {
+        // Press again once a second: other code may have called stopAll() or released the key since.
+        if (desired == tracker.swimUpActive && !(desired && ++tracker.swimUpHeldCalls >= 20)) {
             return;
         }
         tracker.swimUpActive = desired;
+        tracker.swimUpHeldCalls = 0;
         if (desired) {
             pack.start(EntityPlayerActionPack.ActionType.JUMP, EntityPlayerActionPack.Action.continuous());
         } else {
@@ -362,7 +370,9 @@ public final class NpcWaterHelper {
             tracker.clearDig(bot);
             tracker.digTargetPos = targetPos.immutable();
             boolean inWaterEye = bot.isEyeInFluid(FluidTags.WATER);
-            int total = HpSwimPolicy.computeDigTicks(bs.getDestroySpeed(level, targetPos), inWaterEye, hasAquaAffinity(bot));
+            int total = bs.is(Blocks.COBWEB)
+                    ? HpSwimPolicy.COBWEB_CUT_TICKS
+                    : HpSwimPolicy.computeDigTicks(bs.getDestroySpeed(level, targetPos), inWaterEye, hasAquaAffinity(bot));
             if (total <= 0) {
                 tracker.clearDig(bot);
                 return false;
@@ -418,6 +428,19 @@ public final class NpcWaterHelper {
             }
         }
         return null;
+    }
+
+    /** Same search, but after finding nothing it waits SEARCH_RETRY_TICKS instead of rescanning every tick. */
+    public static Vec3 findEmergencyAirSpot(ServerLevel level, BlockPos origin, int maxRadius, WaterTracker tracker) {
+        if (tracker.airSpotRetryTicks > 0) {
+            tracker.airSpotRetryTicks--;
+            return null;
+        }
+        Vec3 spot = findEmergencyAirSpot(level, origin, maxRadius);
+        if (spot == null) {
+            tracker.airSpotRetryTicks = SEARCH_RETRY_TICKS;
+        }
+        return spot;
     }
 
     /** Finds nearest dry walkable ground tile around origin (used by non-combat water guard). */

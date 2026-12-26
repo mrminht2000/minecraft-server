@@ -110,19 +110,20 @@
 | **H1-WH40** | **40+ rương, 1.000 stack hỗn hợp + ItemFrame + Bundle + biển EN/VI** | `H1-40CHEST-1000STACKS` | `<= 12.000` tick, trùng `hash` SHA-256 item+component, `wages == ceil(moved/54)`, rương không nhãn/Ender/Hopper/Lò nguyên vẹn |
 | **H1-500** | **Quét chia lát 500 rương** | `H1-500CHEST-SCAN-MSPT` | `delta_mspt <= 5.0 ms` |
 | **H1-CONC** | **Chèn/rút đồ đồng thời khi Mira đang sắp xếp** | `H1-CONCURRENT-PLAYER-OPS` | `items_after == before + added - removed` |
+| **H1-DEST** | **Rương linh tinh sát rương chung, rương đá gần đầy, biển thường `Phòng chung`, đồ bỏ thêm sau khi xong** | `H1-DESTINATIONS` | Đúng rương đã lập, `moved=3`, `wages=1`, đồ mới được dọn trong 60 giây game |
 | **H1-CRASH** | **Crash giữa lúc cầm `escrow > 0` (chờ 15s, không `save-all`, `SIGKILL`)** | `H1-SIGKILL-CONSERVATION` | Trùng `hash` SHA-256 + `pay_drift <= 1` |
 
 ### Suite J — Thợ Nông Trại & Chăn Nuôi `Tomas` / `Alder` (`H2`, `AI_WORKER_TOMAS=false`)
 
 | ID | Kịch bản kiểm thử | Cách thực hiện | Tiêu chí Đạt |
 |---|---|---|---|
-| **H2-POLICY** | **Giới hạn 8 ruộng `64×16×64` / `64` chunk, dự trữ hạt, trần chuồng `24`, đánh thức `64` cây / `30%`, ngủ yên khi server trống** | `H2TomasPolicyTest` | `47/47` assertions PASS |
+| **H2-POLICY** | **Giới hạn 8 ruộng `64×16×64` / `64` chunk, dự trữ hạt, trần chuồng `24`, đánh thức `64` cây / `30%`, ngủ yên khi server trống** | `H2TomasPolicyTest` | Toàn bộ assertions PASS |
 | **H2-MIXIN** | **4 Mixin nạp sạch trên MC `26.4.1` (gồm `FarmlandTrampleMixin`)** | `scripts/test-phase-h2.py` (`H2-MIXIN-ZERO-ERR`) | `0` lỗi Mixin |
 | **H2-CROPS** | **16 loại cây + ruộng `500` lúa mì + bể kính tảo bẹ + thả rơi Tomas từ `+3m`** | `H2-ALL-CROPS-ZERO-TRAMPLE` | `trampled=0`, `missing=[]`, `wheat_got=500`, `berry_post_age1=PASS`, `wages == ceil(harvested/128)` |
 | **H2-OFFLINE** | **0 người chơi thật online, cây lớn và `WORKER_WAKE` gọi Tomas vào gặt** | `H2-OFFLINE-3DAYS` | `wake_seen=true`, `wheat_got >= 40`, đồ vào đúng rương nông sản |
 | **H2-FULL** | **Rương nông sản đầy** | `H2-FULL-CHEST-NO-DROP` | `paused=true`, `reason=produce_full`, `0` vật phẩm rơi đất |
 | **H2-ANIMALS** | **Cho thú ăn opt-in & trần `24` con/loài trong chuồng có rào** | `H2-ANIMAL-OPTIN-AND-CAP24` | Tắt -> `0` ăn; `24` con -> `0` ăn; `4` con -> lai tạo bình thường |
-| **H2-CHUNKS** | **Nhả ép chunk khi dừng, `releaseall`, hoặc hết tiền (`unpaid`)** | `H2-CHUNK-CLEANUP` | `forcedcount == 0` ở cả 3 nhánh (gồm hợp đồng hết tiền) |
+| **H2-CHUNKS** | **Nhả ép chunk khi dừng, `releaseall`, hoặc hết tiền (`unpaid`)** | `H2-CHUNK-CLEANUP` | `forcedcount == 0` ở cả 3 nhánh (gồm hợp đồng hết tiền), chunk admin ép vẫn còn (`admin_kept=true`) |
 | **H2-CRASH** | **Crash giữa vụ (`625` cây, chờ 15s không `save-all`, `SIGKILL`)** | `H2-SIGKILL-CONSERVATION` | `pay_drift <= 1`, hợp đồng còn nguyên, `forced_after == 0` |
 
 ### Suite K — Người Môi Giới `Odette` / `Lucan` (`HO`, `AI_WORKER_ODETTE=false`)

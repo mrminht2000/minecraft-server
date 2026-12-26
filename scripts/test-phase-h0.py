@@ -277,6 +277,12 @@ def test_t3_no_phantoms(rc: RconClient, compose_dir: Path) -> dict[str, Any]:
     }
 
 
+def gate_is_closed(rc: RconClient, x: int, y: int, z: int) -> bool:
+    """Read the real block state: the gate must still exist and not be open."""
+    gate = f"execute if block {x} {y} {z} minecraft:oak_fence_gate"
+    return "Test passed" not in rc.cmd(f"{gate}[open=true]") and "Test passed" in rc.cmd(f"{gate}[open=false]")
+
+
 def test_nav_obstacles(rc: RconClient) -> dict[str, Any]:
     cx, cy, cz = 200, 64, 0
     setup_flat_arena(rc, cx, cy, cz)
@@ -319,18 +325,18 @@ def test_nav_obstacles(rc: RconClient) -> dict[str, Any]:
         time.sleep(0.5)
     rc.cmd("tick rate 20")
     final_pos = parse_pos(rc.cmd("data get entity NavBot Pos"))
-    gate_state = rc.cmd(f"data get block {cx + 4} {cy} {cz}").strip()
+    gates_closed = gate_is_closed(rc, cx + 4, cy, cz) and gate_is_closed(rc, cx + 10, cy, cz)
     temp_mounts = rc.cmd("execute if entity @e[tag=mc1_mount]").strip()
     rc.cmd("humanai unmerchant NavBot")
     rc.cmd("player NavBot kill")
     rc.cmd("player NavTarget kill")
     return {
-        "pass": arrived and ("Test failed" in temp_mounts),
+        "pass": arrived and gates_closed and ("Test failed" in temp_mounts),
         "start_cmd": start_res.strip(),
         "arrived": arrived,
         "final_dist": round(dist, 2),
         "final_pos": final_pos,
-        "gate_closed_check": "open:true" not in gate_state.lower(),
+        "gate_closed_check": gates_closed,
         "temp_mounts_clean": "Test failed" in temp_mounts,
     }
 

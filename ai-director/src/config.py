@@ -169,8 +169,8 @@ class Settings:
     # H0.6 Worker fleet configuration & milestone feature flags (ALL default OFF!)
     worker_mode: str = "multiple" if os.environ.get("AI_WORKER_MODE", "rotate").strip().lower() == "multiple" else "rotate"
     worker_rotate_minutes: int = max(5, min(240, _env_int("AI_WORKER_ROTATE_MINUTES", 30)))
-    worker_max_per_type: int = max(1, _env_int("AI_WORKER_MAX_PER_TYPE", 2))
-    worker_max_online: int = max(1, _env_int("AI_WORKER_MAX_ONLINE", 6))
+    worker_max_per_type: int = max(1, min(16, _env_int("AI_WORKER_MAX_PER_TYPE", 2)))
+    worker_max_online: int = max(1, min(32, _env_int("AI_WORKER_MAX_ONLINE", 6)))
     worker_extra_price_percent: int = max(0, min(500, _env_int("AI_WORKER_EXTRA_PRICE_PERCENT", 50)))
     worker_extra_max_mspt: float = max(10.0, min(50.0, _env_float("AI_WORKER_EXTRA_MAX_MSPT", 35.0)))
     worker_mira: bool = _env_bool("AI_WORKER_MIRA", False)
@@ -192,8 +192,8 @@ def load_settings() -> Settings:
         combat_bark_seconds=max(10, min(120, _env_int("MC1_COMBAT_BARK_SECONDS", 20))),
         worker_mode="multiple" if raw_wmode == "multiple" else "rotate",
         worker_rotate_minutes=max(5, min(240, _env_int("AI_WORKER_ROTATE_MINUTES", 30))),
-        worker_max_per_type=max(1, _env_int("AI_WORKER_MAX_PER_TYPE", 2)),
-        worker_max_online=max(1, _env_int("AI_WORKER_MAX_ONLINE", 6)),
+        worker_max_per_type=max(1, min(16, _env_int("AI_WORKER_MAX_PER_TYPE", 2))),
+        worker_max_online=max(1, min(32, _env_int("AI_WORKER_MAX_ONLINE", 6))),
         worker_extra_price_percent=max(0, min(500, _env_int("AI_WORKER_EXTRA_PRICE_PERCENT", 50))),
         worker_extra_max_mspt=max(10.0, min(50.0, _env_float("AI_WORKER_EXTRA_MAX_MSPT", 35.0))),
         worker_mira=_env_bool("AI_WORKER_MIRA", False),

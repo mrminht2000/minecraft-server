@@ -158,6 +158,66 @@ public final class HoOdettePolicyTest {
         check("stay_villagers_oos_offline", !HoOdettePolicy.shouldLogoutOnStop("villagers_out_of_stock", 0));
         check("logout_villagers_oos_online", HoOdettePolicy.shouldLogoutOnStop("villagers_out_of_stock", 1));
 
+        // 11. HO.4 Emerald compaction only converts what provably fits
+        int[] fullStack = {64};
+        checkEq("compact_no_room_keeps_loose", 0, HoOdettePolicy.emeraldBlocksThatFit(fullStack, 0, 0));
+        checkEq("compact_into_empty_slot", 7, HoOdettePolicy.emeraldBlocksThatFit(fullStack, 1, 0));
+        checkEq("compact_exact_stack_frees_its_slot", 7, HoOdettePolicy.emeraldBlocksThatFit(new int[]{63}, 0, 0));
+        checkEq("compact_into_partial_block_stack", 3, HoOdettePolicy.emeraldBlocksThatFit(fullStack, 0, 3));
+        checkEq("compact_two_stacks_free_one_slot", 14, HoOdettePolicy.emeraldBlocksThatFit(new int[]{64, 64}, 0, 0));
+        checkEq("compact_below_nine", 0, HoOdettePolicy.emeraldBlocksThatFit(new int[]{8}, 5, 64));
+        checkEq("compact_no_emeralds", 0, HoOdettePolicy.emeraldBlocksThatFit(new int[0], 5, 0));
+        for (int i = 0; i < 20_000; i++) {
+            int[] stacks = new int[rng.nextInt(28)];
+            for (int s = 0; s < stacks.length; s++) stacks[s] = 1 + rng.nextInt(64);
+            int empty = rng.nextInt(4);
+            int room = rng.nextInt(64);
+            int blocks = HoOdettePolicy.emeraldBlocksThatFit(stacks, empty, room);
+            int toRemove = blocks * 9;
+            int free = empty;
+            for (int s : stacks) {
+                int take = Math.min(s, toRemove);
+                toRemove -= take;
+                if (take == s) free++;
+            }
+            if (toRemove != 0 || blocks > room + free * 64) {
+                throw new AssertionError("FAIL: compaction would lose Emeralds, blocks=" + blocks);
+            }
+        }
+        passed++;
+
+        // 12. Both halves of a double chest count once
+        java.util.function.Function<Integer, List<Integer>> halves = p -> p >= 10 ? List.of(p, p ^ 1) : List.of(p);
+        checkEq("double_chest_once", List.of(10, 3, 12), HoOdettePolicy.onePerChest(List.of(10, 3, 11, 12, 3), halves));
+        checkEq("double_chest_other_half_first", List.of(11), HoOdettePolicy.onePerChest(List.of(11, 10), halves));
+
+        // 13. The 7-day clock restarts whenever a paused contract is called back
+        long now = 10L * HoOdettePolicy.SEVEN_REAL_DAYS_MS;
+        long old = now - HoOdettePolicy.SEVEN_REAL_DAYS_MS;
+        check("clock_old_sale_sleeps", HoOdettePolicy.shouldSleepForInactivity(HoOdettePolicy.inactivityClock(false, old, now), now));
+        long whilePaused = HoOdettePolicy.inactivityClock(true, old, now);
+        long calledBack = HoOdettePolicy.inactivityClock(false, whilePaused, now);
+        checkEq("clock_restarts_when_called_back", now, calledBack);
+        check("called_back_stays_awake", !HoOdettePolicy.shouldSleepForInactivity(calledBack, now + HoOdettePolicy.SEVEN_REAL_DAYS_MS - 1L));
+        check("called_back_sleeps_after_7d_more", HoOdettePolicy.shouldSleepForInactivity(calledBack, now + HoOdettePolicy.SEVEN_REAL_DAYS_MS));
+
+        // 14. Paused contracts: who resumes alone, and when the bot goes home
+        check("resume_paybox_full", HoOdettePolicy.resumesWhenPayboxHasRoom("paybox_full"));
+        check("resume_no_paybox", HoOdettePolicy.resumesWhenPayboxHasRoom("no_paybox"));
+        for (String r : List.of("inactive_7d", "traitor", "manual", "mspt_brake", "")) {
+            check("no_auto_resume_" + r, !HoOdettePolicy.resumesWhenPayboxHasRoom(r));
+        }
+        check("paused_logs_out", HoOdettePolicy.shouldLogoutWhilePaused(true, false, 4_800L, 1_200L));
+        check("paused_offline_no_event", !HoOdettePolicy.shouldLogoutWhilePaused(false, false, 4_800L, 1_200L));
+        check("paused_bot_works_for_other_owner", !HoOdettePolicy.shouldLogoutWhilePaused(true, true, 4_800L, 1_200L));
+        check("paused_bot_is_greeting", !HoOdettePolicy.shouldLogoutWhilePaused(true, false, 4_799L, 1_200L));
+        check("paused_event_not_repeated_each_tick", !HoOdettePolicy.shouldLogoutWhilePaused(true, false, 4_800L, 1_199L));
+
+        // 15. Chests and villagers are re-read once a minute, 10 minutes after leaving to let villagers restock
+        checkEq("scan_no_stock", 1_200L, HoOdettePolicy.nextScanDelayTicks("no_stock", true));
+        checkEq("scan_restock_logged_out", 12_000L, HoOdettePolicy.nextScanDelayTicks("villagers_out_of_stock", true));
+        checkEq("scan_restock_waiting_in_village", 1_200L, HoOdettePolicy.nextScanDelayTicks("villagers_out_of_stock", false));
+
         System.out.println("PASS: HoOdettePolicyTest (" + passed + " assertions)");
     }
 }

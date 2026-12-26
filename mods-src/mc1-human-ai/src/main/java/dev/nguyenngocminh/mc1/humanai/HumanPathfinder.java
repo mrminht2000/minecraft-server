@@ -48,6 +48,9 @@ public final class HumanPathfinder {
             {1, 1}, {1, -1}, {-1, 1}, {-1, -1}
     };
 
+    private static final int FIRST_NODE_GRANT = 160;
+    private static final int NODE_GRANT_STEP = 80;
+
     private static final class Node {
         final BlockPos pos;
         final Node parent;
@@ -192,6 +195,26 @@ public final class HumanPathfinder {
             int maxNodes,
             boolean hasWaterBreathing
     ) {
+        return findPath(level, rawStart, rawGoal, maxNodes, hasWaterBreathing, null, 0L);
+    }
+
+    /**
+     * Same search, paid from the per-tick node budget shared with NpcNavigator (null = unlimited).
+     * Returns null when the budget is already spent: keep the old path and ask again next tick.
+     */
+    public static List<BlockPos> findPath(
+            ServerLevel level,
+            BlockPos rawStart,
+            BlockPos rawGoal,
+            int maxNodes,
+            boolean hasWaterBreathing,
+            H0NavigatorPolicy.TickNodeBudget budget,
+            long serverTick
+    ) {
+        int granted = (budget == null) ? maxNodes : Math.min(maxNodes, FIRST_NODE_GRANT);
+        if (budget != null && !budget.tryConsume(serverTick, granted)) {
+            return null;
+        }
         BlockPos start = snapToWalkable(level, rawStart, 2);
         BlockPos goal = snapToWalkable(level, rawGoal, 3);
         if (start == null || goal == null) {
@@ -215,6 +238,13 @@ public final class HumanPathfinder {
         int expanded = 0;
 
         while (!open.isEmpty() && expanded < maxNodes) {
+            if (expanded == granted) {
+                int more = Math.min(NODE_GRANT_STEP, maxNodes - granted);
+                if (!budget.tryConsume(serverTick, more)) {
+                    break;
+                }
+                granted += more;
+            }
             Node cur = open.poll();
             long curKey = cur.pos.asLong();
             Double recorded = bestG.get(curKey);

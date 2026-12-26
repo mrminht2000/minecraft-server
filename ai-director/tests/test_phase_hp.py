@@ -319,6 +319,49 @@ class TestHp5GodHoverAndTools(unittest.IsolatedAsyncioTestCase):
         finally:
             await mem.close()
 
+    async def test_following_god_keeps_following_when_spoken_to(self) -> None:
+        d, mem, fr, _ = await make_director(self.tmp_dir)
+        try:
+            d.god_active = True
+            d.god_mode = "follow"
+            d.god_summoner = "Minh"
+            d.god_dimension = "minecraft:overworld"
+            d.god_pos = (0.0, 66.0, 0.0)  # old anchor, 200 blocks behind
+            real = {"pos": (197.0, 66.0, 0.0, "minecraft:overworld")}
+
+            async def fake_pos(name: str):
+                return real["pos"] if name == d.god_cfg["mc_name"] else None
+
+            d.get_player_pos = fake_pos
+
+            async def call(player: str, dim: str) -> list[str]:
+                fr.log.clear()
+                d.player_positions[player] = (200.0, 64.0, 0.0, dim)
+                d._snapshot_ts = time.time()
+                self.assertTrue(await d._summon_god_near(player))
+                return list(fr.log)
+
+            log = await call("Minh", "minecraft:overworld")
+            self.assertFalse(any("godhover" in c or " tp " in c or "godmode" in c for c in log), log)
+            self.assertTrue(any("godtalk" in c for c in log))
+            self.assertEqual(d.god_mode, "follow")
+
+            # Through a portal: he is moved, then follows again
+            log = await call("Minh", "minecraft:the_nether")
+            self.assertIn("humanai godmode Aetherion follow Minh", log)
+            self.assertLess([i for i, c in enumerate(log) if "godhover" in c][0],
+                            log.index("humanai godmode Aetherion follow Minh"))
+            self.assertEqual(d.god_mode, "follow")
+
+            # After 60s of silence somebody else calls: he stays with the caller, not with Minh
+            real["pos"] = (197.0, 66.0, 0.0, "minecraft:the_nether")
+            d.god_last_active = time.time() - 61.0
+            log = await call("Other", "minecraft:the_nether")
+            self.assertIn("humanai godmode Aetherion hover Other", log)
+            self.assertEqual(d.god_mode, "hover")
+        finally:
+            await mem.close()
+
 
 if __name__ == "__main__":
     unittest.main()
