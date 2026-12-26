@@ -159,6 +159,7 @@ public final class BuilderJobManager {
         long lastPathTick = -100L;
         BlockPos lastPathGoal;
         BlockPos lastSupplyChestPos;
+        final NpcNavigator.NavSession navSession = new NpcNavigator.NavSession();
 
         ActiveJob(String botName, String ownerName, String mode, String label, String tier, int ticksPerOp, BlockPos anchor, String dimId, BlockPos sourceCenter) {
             this.botName = botName;
@@ -202,7 +203,32 @@ public final class BuilderJobManager {
     private final Map<String, CachedEstimate> cachedEstimates = new ConcurrentHashMap<>();
     private final Map<String, Long> wandClickCooldown = new ConcurrentHashMap<>();
     private final Map<String, BellClaim> bellClaims = new ConcurrentHashMap<>();
+    private final Map<String, Long> bramIdleTicks = new ConcurrentHashMap<>();
+    private final Map<String, String> lastBramOwner = new ConcurrentHashMap<>();
+    private volatile boolean bramContractV2Enabled = "true".equalsIgnoreCase(System.getenv("BRAM_CONTRACT_V2"));
     private boolean loadedPersistedJobs = false;
+
+    public void setBramContractV2Enabled(boolean enabled) {
+        this.bramContractV2Enabled = enabled;
+    }
+
+    public boolean isBramContractV2Enabled() {
+        return bramContractV2Enabled;
+    }
+
+    public boolean hasActiveJob(String botName) {
+        return botName != null && activeJobs.containsKey(botName.toLowerCase(Locale.ROOT));
+    }
+
+    public boolean hasActiveJobForOwner(String ownerLower) {
+        if (ownerLower == null || ownerLower.isBlank()) return false;
+        for (ActiveJob job : activeJobs.values()) {
+            if (ownerLower.equalsIgnoreCase(job.ownerName)) {
+                return true;
+            }
+        }
+        return false;
+    }
     private boolean jobsStateDirty = false;
     private boolean bellClaimsDirty = false;
     private long tickCounter = 0L;
@@ -901,6 +927,8 @@ public final class BuilderJobManager {
             acquireMoveForcedChunks(level, job);
         }
         activeJobs.put(bKey, job);
+        lastBramOwner.put(bKey, owner.getScoreboardName());
+        bramIdleTicks.remove(bKey);
         if ("MOVE".equals(m)) {
             jobsStateDirty = true;
         } else {
@@ -1093,6 +1121,42 @@ public final class BuilderJobManager {
         }
         tickCounter++;
         tickWireframes(server);
+        if (bramContractV2Enabled) {
+            for (String candidate : new String[]{"bram", "rurik"}) {
+                ServerPlayer onlineB = findPlayer(server, candidate);
+                if (onlineB == null || onlineB.isRemoved() || activeJobs.containsKey(candidate)) {
+                    bramIdleTicks.remove(candidate);
+                    continue;
+                }
+                String ownerName = null;
+                if (managerRef != null && managerRef.getWorkerManager() != null) {
+                    for (WorkerContractManager.WorkerContract c : managerRef.getWorkerManager().allContracts()) {
+                        if ("bram".equals(c.workerType) && candidate.equalsIgnoreCase(c.workerId)) {
+                            ownerName = c.ownerName;
+                            break;
+                        }
+                    }
+                }
+                if (ownerName == null || ownerName.isBlank()) {
+                    ownerName = lastBramOwner.get(candidate);
+                }
+                boolean ownerOnline = (ownerName != null && !ownerName.isBlank() && findPlayer(server, ownerName) != null);
+                if (ownerOnline || ownerName == null || ownerName.isBlank()) {
+                    bramIdleTicks.remove(candidate);
+                    continue;
+                }
+                long idle = bramIdleTicks.merge(candidate, 1L, Long::sum);
+                if (H6BramPolicy.shouldLogoutIdleBram(true, false, false, idle)) {
+                    bramIdleTicks.remove(candidate);
+                    WorkerContractManager.unregisterWorkerIdentity(onlineB.getScoreboardName());
+                    HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] WORKER_IDLE_LOGOUT {} {} bram", candidate, ownerName);
+                    server.getCommands().performPrefixedCommand(
+                            server.createCommandSourceStack().withSuppressedOutput(),
+                            "player " + onlineB.getScoreboardName() + " kill"
+                    );
+                }
+            }
+        }
         if (activeJobs.isEmpty()) return;
 
         for (String bKey : new ArrayList<>(activeJobs.keySet())) {
@@ -1522,6 +1586,51 @@ public final class BuilderJobManager {
             }
         }
         job.lastBotPos = cur;
+
+        if (bramContractV2Enabled && managerRef != null && managerRef.getNavigator() != null) {
+            boolean[] walkableBelow = new boolean[13];
+            for (int d = 0; d < walkableBelow.length; d++) {
+                BlockPos below = goal.below(d);
+                walkableBelow[d] = level.isLoaded(below) && HumanPathfinder.isWalkableStand(level, below);
+            }
+            int approachY = H6BramPolicy.computeApproachGroundY(goal.getY(), walkableBelow);
+            Vec3 approachTarget = new Vec3(goal.getX() + 0.5, approachY, goal.getZ() + 0.5);
+            managerRef.getNavigator().stepToward(
+                    bot,
+                    job.navSession,
+                    approachTarget,
+                    3.6,
+                    cur.distanceTo(goalCenter) > 5.0,
+                    false,
+                    job.ownerName.toLowerCase(Locale.ROOT),
+                    managerRef,
+                    managerRef.getServerTick()
+            );
+            if (job.navSession.noProgressTicks >= 80 && managerRef.isNavBlinkReady(job.botName)) {
+                Vec3 safe = HumanPathfinder.findSafeStandNear(level, approachTarget, cur, HpBlinkPolicy.NAV_BLINK_MAX_RANGE, 0.0, null, true);
+                if (safe != null) {
+                    double dBlink = safe.distanceTo(cur);
+                    bot.setPos(safe.x, safe.y, safe.z);
+                    managerRef.recordTeleport(job.botName, HpBlinkPolicy.TeleportMove.EMERGENCY_BLINK);
+                    HumanAiManager.LOGGER.info(String.format(
+                            Locale.ROOT,
+                            "[MC1-HUMAN-AI] TELEPORT %s move=BUILDER_NAV_BLINK combat=false cd_ticks=%d dist=%.1f tick=%d",
+                            bot.getScoreboardName(),
+                            HpBlinkPolicy.navCooldownTicks(HpBlinkPolicy.getConfiguredNavCooldownSeconds()),
+                            dBlink,
+                            managerRef.getServerTick()
+                    ));
+                } else if (HumanPathfinder.isPassableCell(level, goal.above()) && HumanPathfinder.isPassableCell(level, goal.above(2))) {
+                    bot.setPos(goal.getX() + 0.5, goal.getY() + 1.05, goal.getZ() + 0.5);
+                }
+                bot.setDeltaMovement(Vec3.ZERO);
+                bot.fallDistance = 0.0f;
+                job.navSession.resetStuck();
+                job.navSession.noProgressTicks = 0;
+                job.navSession.resetPath();
+            }
+            return;
+        }
 
         // Anti-Stuck Recovery (HP.4): shared out-of-combat blink (1.5s stuck, 5s CD, <=12m range, prefers navPath)
         boolean navCdReady = (managerRef == null) || managerRef.isNavBlinkReady(job.botName);

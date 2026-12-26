@@ -799,6 +799,80 @@ public final class WorkerContractManager {
         return true;
     }
 
+    public synchronized String chargeFlatFee(MinecraftServer server, String id, int fee) {
+        WorkerContract c = contracts.get(id);
+        if (c == null) return "ERR not_found";
+        if (c.paused) return "ERR paused";
+        if (fee <= 0) return "PAID fee=0 credit=" + c.creditBalance;
+        if (c.creditBalance >= fee) {
+            c.creditBalance -= fee;
+            c.wagesPaid += fee;
+            c.unpaidSinceMs = 0L;
+            c.dirty = true;
+            this.dirty = true;
+            return "PAID fee=" + fee + " credit=" + c.creditBalance;
+        }
+        if (server == null || c.payChestPos == null) return "ERR no_paychest";
+        ServerLevel lvl = resolveLevel(server, c.dimId);
+        if (lvl == null || !lvl.isLoaded(c.payChestPos)) return "ERR unloaded";
+        BlockEntity be = lvl.getBlockEntity(c.payChestPos);
+        if (!(be instanceof Container cont)
+                || (be instanceof RandomizableContainerBlockEntity r && r.getLootTable() != null)) {
+            return "ERR no_paychest";
+        }
+        int looseCount = 0;
+        int blockCount = 0;
+        for (int i = 0; i < cont.getContainerSize(); i++) {
+            ItemStack st = cont.getItem(i);
+            if (st.is(Items.EMERALD)) looseCount += st.getCount();
+            else if (st.is(Items.EMERALD_BLOCK)) blockCount += st.getCount();
+        }
+        int prevLoose = looseCount;
+        int prevBlocks = blockCount;
+        H0WorkerPolicy.ChestInv snap = new H0WorkerPolicy.ChestInv(looseCount, blockCount);
+        H0WorkerPolicy.PayState pay = new H0WorkerPolicy.PayState(c.creditBalance, c.wagesPaid, c.lowBalanceWarned ? 1 : 0);
+        if (!H6BramPolicy.deductFlatFeeFromChest(snap, pay, fee)) {
+            return "ERR insufficient_funds need=" + fee + " have=" + (c.creditBalance + prevLoose + prevBlocks * 9);
+        }
+        int takeLoose = prevLoose - snap.looseEmeralds;
+        int takeBlocks = prevBlocks - snap.emeraldBlocks;
+        for (int i = 0; i < cont.getContainerSize() && (takeLoose > 0 || takeBlocks > 0); i++) {
+            ItemStack st = cont.getItem(i);
+            if (takeLoose > 0 && st.is(Items.EMERALD)) {
+                int take = Math.min(st.getCount(), takeLoose);
+                st.shrink(take);
+                takeLoose -= take;
+                if (st.isEmpty()) cont.setItem(i, ItemStack.EMPTY);
+            } else if (takeBlocks > 0 && st.is(Items.EMERALD_BLOCK)) {
+                int take = Math.min(st.getCount(), takeBlocks);
+                st.shrink(take);
+                takeBlocks -= take;
+                if (st.isEmpty()) cont.setItem(i, ItemStack.EMPTY);
+            }
+        }
+        cont.setChanged();
+        c.creditBalance = pay.creditBalance;
+        c.wagesPaid = pay.wagesPaid;
+        c.unpaidSinceMs = 0L;
+        c.dirty = true;
+        this.dirty = true;
+        SaveGuard.markBlock(lvl, c.payChestPos);
+        return "PAID fee=" + fee + " credit=" + c.creditBalance;
+    }
+
+    public synchronized String refundFlatFee(String id, int fee) {
+        WorkerContract c = contracts.get(id);
+        if (c == null) return "ERR not_found";
+        if (fee <= 0) return "REFUNDED fee=0 credit=" + c.creditBalance;
+        H0WorkerPolicy.PayState pay = new H0WorkerPolicy.PayState(c.creditBalance, c.wagesPaid, c.lowBalanceWarned ? 1 : 0);
+        H6BramPolicy.refundFlatFee(pay, fee);
+        c.creditBalance = pay.creditBalance;
+        c.wagesPaid = pay.wagesPaid;
+        c.dirty = true;
+        this.dirty = true;
+        return "REFUNDED fee=" + fee + " credit=" + c.creditBalance;
+    }
+
     private void checkLowBalance(WorkerContract c, int chestEmeralds, double estUnitsPerMin) {
         int remaining = c.creditBalance + chestEmeralds;
         if (H0WorkerPolicy.shouldWarnLowBalance(remaining, estUnitsPerMin, c.lowBalanceWarned)) {
@@ -941,10 +1015,14 @@ public final class WorkerContractManager {
                 if (c.paused || !c.hasWork) continue;
                 ServerPlayer onlineBot = (manager != null) ? manager.findOnlinePlayer(server, c.workerId) : null;
                 if (!"odette".equals(c.workerType) && onlineBot == null && (now - c.lastWakeMs) >= H0WorkerPolicy.WAKE_MIN_GAP_MS) {
-                    c.lastWakeMs = now;
-                    HumanAiManager.LOGGER.info(
-                            "[MC1-HUMAN-AI] WORKER_WAKE {} {} {}", c.workerId, c.ownerName, c.workerType
-                    );
+                    boolean canWake = !"bram".equals(c.workerType)
+                            || (manager != null && manager.getBuilderManager().hasActiveJobForOwner(c.ownerLower));
+                    if (canWake) {
+                        c.lastWakeMs = now;
+                        HumanAiManager.LOGGER.info(
+                                "[MC1-HUMAN-AI] WORKER_WAKE {} {} {}", c.workerId, c.ownerName, c.workerType
+                        );
+                    }
                 }
                 // Check traitor tag on online owner -> pause without losing balance
                 ServerPlayer ownerOnline = (manager != null) ? manager.findOnlinePlayer(server, c.ownerName) : null;

@@ -618,6 +618,16 @@ public final class HumanAiCommands {
                                 )
                         )
                         .then(Commands.literal("builder")
+                                .then(Commands.literal("flag")
+                                        .then(Commands.argument("enabled", BooleanArgument.bool())
+                                                .executes(ctx -> {
+                                                    boolean en = BooleanArgument.getBool(ctx, "enabled");
+                                                    manager.getBuilderManager().setBramContractV2Enabled(en);
+                                                    ctx.getSource().sendSuccess(() -> Component.literal("BRAM_V2_FLAG=" + en), false);
+                                                    return 1;
+                                                })
+                                        )
+                                )
                                 .then(Commands.literal("marker")
                                         .then(Commands.argument("player", StringArgument.word())
                                                 .then(Commands.argument("which", StringArgument.word())
@@ -1886,6 +1896,35 @@ public final class HumanAiCommands {
                                             );
                                             ctx.getSource().sendSuccess(() -> Component.literal(res), false);
                                             return 1;
+                                        })
+                                )
+                        )
+                )
+                .then(Commands.literal("charge")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("fee", IntegerArgument.integer(1, 100000))
+                                        .executes(ctx -> {
+                                            String res = wm.chargeFlatFee(
+                                                    ctx.getSource().getServer(),
+                                                    StringArgument.getString(ctx, "id"),
+                                                    IntegerArgument.getInteger(ctx, "fee")
+                                            );
+                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                            return res.startsWith("ERR") ? 0 : 1;
+                                        })
+                                )
+                        )
+                )
+                .then(Commands.literal("refund")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("fee", IntegerArgument.integer(1, 100000))
+                                        .executes(ctx -> {
+                                            String res = wm.refundFlatFee(
+                                                    StringArgument.getString(ctx, "id"),
+                                                    IntegerArgument.getInteger(ctx, "fee")
+                                            );
+                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                            return res.startsWith("ERR") ? 0 : 1;
                                         })
                                 )
                         )
