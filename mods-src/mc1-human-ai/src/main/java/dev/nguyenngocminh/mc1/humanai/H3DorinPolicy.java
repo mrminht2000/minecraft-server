@@ -3,6 +3,7 @@ package dev.nguyenngocminh.mc1.humanai;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /**
  * Pure Java policy & tunnel-planning engine for H3 Dorin Deep Tunnel Miner (zero Minecraft dependencies).
@@ -19,6 +20,41 @@ public final class H3DorinPolicy {
     public static final int MAX_VEIN_DIST_FROM_TUNNEL = 6;
     public static final int DETOUR_LIMIT_BLOCKS = 8;
     public static final int MIN_PICKAXE_DURABILITY_PCT = 5;
+    public static final int STAIR_HEADROOM = 3;          // a walking player needs 2.3 blocks above a stair
+    public static final int ORE_REPORT_GAP_STEPS = 16;
+    public static final double IRON_PICKAXE_SPEED = 6.0;
+
+    /** Natural blocks a pickaxe digs at full speed. Anything not listed here or below is an obstacle to ask about. */
+    private static final Set<String> NATURAL_ROCK = Set.of(
+            "minecraft:stone", "minecraft:deepslate", "minecraft:granite", "minecraft:diorite", "minecraft:andesite",
+            "minecraft:tuff", "minecraft:calcite", "minecraft:smooth_basalt", "minecraft:dripstone_block",
+            "minecraft:pointed_dripstone", "minecraft:sandstone", "minecraft:red_sandstone", "minecraft:magma_block",
+            "minecraft:infested_stone", "minecraft:infested_deepslate", "minecraft:amethyst_block",
+            "minecraft:small_amethyst_bud", "minecraft:medium_amethyst_bud", "minecraft:large_amethyst_bud",
+            "minecraft:amethyst_cluster", "minecraft:ice", "minecraft:packed_ice", "minecraft:blue_ice"
+    );
+
+    /** Natural soil, plants and fluids (dug at hand speed). */
+    private static final Set<String> NATURAL_SOFT = Set.of(
+            "minecraft:dirt", "minecraft:grass_block", "minecraft:coarse_dirt", "minecraft:rooted_dirt",
+            "minecraft:podzol", "minecraft:mycelium", "minecraft:mud", "minecraft:clay", "minecraft:gravel",
+            "minecraft:sand", "minecraft:red_sand", "minecraft:snow", "minecraft:snow_block", "minecraft:powder_snow",
+            "minecraft:moss_block", "minecraft:moss_carpet", "minecraft:sculk", "minecraft:sculk_vein",
+            "minecraft:short_grass", "minecraft:tall_grass", "minecraft:fern", "minecraft:large_fern",
+            "minecraft:dead_bush", "minecraft:vine", "minecraft:glow_lichen", "minecraft:hanging_roots",
+            "minecraft:cave_vines", "minecraft:cave_vines_plant", "minecraft:spore_blossom",
+            "minecraft:small_dripleaf", "minecraft:big_dripleaf", "minecraft:big_dripleaf_stem",
+            "minecraft:azalea", "minecraft:flowering_azalea", "minecraft:brown_mushroom", "minecraft:red_mushroom",
+            "minecraft:water", "minecraft:lava", "minecraft:bubble_column",
+            "minecraft:kelp", "minecraft:kelp_plant", "minecraft:seagrass", "minecraft:tall_seagrass"
+    );
+
+    /** What Dorin himself builds with; a recorded own position only counts while it still holds one of these. */
+    private static final Set<String> OWN_MATERIAL = Set.of(
+            "minecraft:cobblestone", "minecraft:cobblestone_stairs", "minecraft:cobblestone_wall", "minecraft:torch"
+    );
+
+    public enum OverheadCell { AIR, FLUID, FALLING, SOLID }
 
     public enum Profile {
         P1X2(1, 2),
@@ -105,8 +141,23 @@ public final class H3DorinPolicy {
             Direction2D dir,
             Profile profile,
             boolean isStair,
-            int stairDeltaY
+            int stairDeltaY,
+            int baseY,
+            int clearCells
     ) {
+        /** Feet level of someone standing on this step (on top of the stair for stair steps). */
+        public int standY() {
+            return isStair ? baseY + 1 : baseY;
+        }
+    }
+
+    /** Sidestep, pass, come back: always three horizontal segments ending on the original axis. */
+    public record Detour(List<TunnelSegment> segments, int forward) {
+        public int steps() {
+            int n = 0;
+            for (TunnelSegment s : segments) n += s.length();
+            return n;
+        }
     }
 
     /**
@@ -228,18 +279,27 @@ public final class H3DorinPolicy {
                 cx += dir.dx();
                 cz += dir.dz();
                 cy += type.dy();
-                out.add(new TunnelStep(idx++, cx, cy, cz, dir, prof, stair, type.dy()));
+                // Going down the stair fills the feet cell; going up it lies one lower, in front of the previous step.
+                int baseY = type == SegmentType.STAIRS_UP ? cy - 1 : cy;
+                int clear = stair ? 1 + Math.max(STAIR_HEADROOM, prof.height()) : prof.height();
+                out.add(new TunnelStep(idx++, cx, cy, cz, dir, prof, stair, type.dy(), baseY, clear));
+            }
+        }
+        // A flat step touching a stair needs the stair's headroom too, or a 2-high tunnel blocks the player there.
+        for (int i = 0; i < out.size(); i++) {
+            TunnelStep st = out.get(i);
+            boolean nextToStair = (i > 0 && out.get(i - 1).isStair()) || (i + 1 < out.size() && out.get(i + 1).isStair());
+            if (!st.isStair() && nextToStair && st.clearCells() < STAIR_HEADROOM) {
+                out.set(i, new TunnelStep(st.stepIdx(), st.floorX(), st.floorY(), st.floorZ(), st.dir(), st.profile(),
+                        false, 0, st.baseY(), STAIR_HEADROOM));
             }
         }
         return out;
     }
 
-    /**
-     * Exact air-space excavation positions for one tunnel step.
-     * Stair steps include +1 extra headroom layer so players walk smoothly without hitting ceilings.
-     */
+    /** Exact excavation positions for one tunnel step (stair steps include the cell the stair itself goes into). */
     public static List<Pos> excavationBlocks(TunnelStep step) {
-        int h = step.profile().height() + (step.isStair() ? 1 : 0);
+        int h = step.clearCells();
         int w = step.profile().width();
         int rOff = -(w / 2);
         List<Pos> list = new ArrayList<>(w * h);
@@ -247,7 +307,7 @@ public final class H3DorinPolicy {
             int x = step.floorX() + (rOff + dw) * step.dir().rightDx();
             int z = step.floorZ() + (rOff + dw) * step.dir().rightDz();
             for (int dy = 0; dy < h; dy++) {
-                list.add(new Pos(x, step.floorY() + dy, z));
+                list.add(new Pos(x, step.baseY() + dy, z));
             }
         }
         return list;
@@ -260,7 +320,7 @@ public final class H3DorinPolicy {
         for (int dw = 0; dw < w; dw++) {
             int x = step.floorX() + (rOff + dw) * step.dir().rightDx();
             int z = step.floorZ() + (rOff + dw) * step.dir().rightDz();
-            list.add(new Pos(x, step.floorY() - 1, z));
+            list.add(new Pos(x, step.baseY() - 1, z));
         }
         return list;
     }
@@ -312,6 +372,136 @@ public final class H3DorinPolicy {
                  "minecraft:emerald_ore", "minecraft:deepslate_emerald_ore" -> OreTier.RARE;
             default -> OreTier.NONE;
         };
+    }
+
+    /** Allowlist: natural terrain, ores and fluids. Unknown or crafted blocks are never natural. */
+    public static boolean isNaturalBlock(String blockId) {
+        String id = normalizeBlockId(blockId);
+        return NATURAL_ROCK.contains(id) || NATURAL_SOFT.contains(id) || classifyOreTier(id) != OreTier.NONE;
+    }
+
+    public static boolean isOwnMaterial(String blockId) {
+        return OWN_MATERIAL.contains(normalizeBlockId(blockId));
+    }
+
+    /**
+     * Index of the first fluid straight above the tunnel that can reach it, or -1.
+     * Looks through air and sand/gravel only: whatever sits on solid ground (a pond, a field) is left alone.
+     */
+    public static int firstOverheadFluid(List<OverheadCell> cellsUpward) {
+        for (int i = 0; i < cellsUpward.size(); i++) {
+            OverheadCell cell = cellsUpward.get(i);
+            if (cell == OverheadCell.FLUID) return i;
+            if (cell == OverheadCell.SOLID) return -1;
+        }
+        return -1;
+    }
+
+    /** Vanilla mining speed of a pickaxe: tier speed plus level^2 + 1 for Efficiency; 1.0 on soil and plants. */
+    public static double digSpeed(String pickaxeId, int efficiencyLevel, String blockId) {
+        String block = normalizeBlockId(blockId);
+        if (NATURAL_SOFT.contains(block) || "minecraft:torch".equals(block)) return 1.0;
+        double tier = switch (normalizeBlockId(pickaxeId)) {
+            case "minecraft:netherite_pickaxe" -> 9.0;
+            case "minecraft:diamond_pickaxe" -> 8.0;
+            default -> IRON_PICKAXE_SPEED;
+        };
+        return efficiencyLevel > 0 ? tier + efficiencyLevel * efficiencyLevel + 1.0 : tier;
+    }
+
+    /** Vanilla break time in ticks: hardness * 30 / speed, rounded up; plants and other soft things take none. */
+    public static int digTicks(double hardness, double speed) {
+        if (hardness <= 0.0) return 0;
+        return (int) Math.ceil(hardness * 30.0 / Math.max(1.0, speed));
+    }
+
+    /** Only a pickaxe better than Dorin's own iron one is borrowed from the supply chest. */
+    public static boolean isBetterPickaxe(String pickaxeId, boolean enchanted) {
+        return switch (normalizeBlockId(pickaxeId)) {
+            case "minecraft:netherite_pickaxe", "minecraft:diamond_pickaxe" -> true;
+            case "minecraft:iron_pickaxe" -> enchanted;
+            default -> false;
+        };
+    }
+
+    /** Unbreaking N spends durability on 1 of N+1 blocks. roll is uniform in [0, 1). */
+    public static boolean spendsDurability(int unbreakingLevel, double roll) {
+        return roll < 1.0 / (Math.max(0, unbreakingLevel) + 1);
+    }
+
+    public static boolean shouldReportOre(Integer lastReportedStep, int stepIdx) {
+        return lastReportedStep == null || stepIdx - lastReportedStep >= ORE_REPORT_GAP_STEPS;
+    }
+
+    public static String oreExposedMessage(boolean vi, String oreId, int stepsIn) {
+        String kind = normalizeBlockId(oreId).replace("minecraft:", "").replace("deepslate_", "").replace("_ore", "");
+        if (!vi) return "Dorin: " + kind + " ore shows in the wall, " + stepsIn + " blocks in. I left it for you.";
+        String name = switch (kind) {
+            case "coal" -> "than";
+            case "copper" -> "đồng";
+            case "iron" -> "sắt";
+            case "gold" -> "vàng";
+            case "diamond" -> "kim cương";
+            case "emerald" -> "Emerald";
+            default -> kind;
+        };
+        return "Dorin: có quặng " + name + " lộ ra ở vách, cách cửa hầm " + stepsIn + " khối. Ta để nguyên cho bạn.";
+    }
+
+    /** Segment index and offset inside it for a step, or null when the step is past the end. */
+    private static int[] locateStep(List<TunnelSegment> segments, int stepIdx) {
+        int left = stepIdx;
+        for (int i = 0; i < segments.size(); i++) {
+            if (left < segments.get(i).length()) return new int[]{i, left};
+            left -= segments.get(i).length();
+        }
+        return null;
+    }
+
+    /** Ways around a blocked step, nearest first. Empty on stairs: those wait for the owner. */
+    public static List<Detour> detourOptions(List<TunnelSegment> segments, int stepIdx) {
+        List<Detour> out = new ArrayList<>();
+        int[] at = locateStep(segments, stepIdx);
+        if (at == null || segments.get(at[0]).type() != SegmentType.HORIZONTAL) return out;
+        TunnelSegment seg = segments.get(at[0]);
+        int maxForward = Math.min(DETOUR_LIMIT_BLOCKS, seg.length() - at[1]);
+        for (int cost = 2; cost <= 2 * DETOUR_LIMIT_BLOCKS; cost++) {
+            for (int side = 1; side < cost && side <= DETOUR_LIMIT_BLOCKS; side++) {
+                int forward = cost - side;
+                if (forward > maxForward) continue;
+                for (boolean right : new boolean[]{true, false}) {
+                    out.add(new Detour(List.of(
+                            new TunnelSegment(SegmentType.HORIZONTAL, turn(seg.dir(), right), side, seg.profile()),
+                            new TunnelSegment(SegmentType.HORIZONTAL, seg.dir(), forward, seg.profile()),
+                            new TunnelSegment(SegmentType.HORIZONTAL, turn(seg.dir(), !right), side, seg.profile())
+                    ), forward));
+                }
+            }
+        }
+        return out;
+    }
+
+    private static Direction2D turn(Direction2D dir, boolean right) {
+        int dx = right ? dir.rightDx() : -dir.rightDx();
+        int dz = right ? dir.rightDz() : -dir.rightDz();
+        for (Direction2D d : Direction2D.values()) {
+            if (d.dx() == dx && d.dz() == dz) return d;
+        }
+        return dir;
+    }
+
+    /** The plan with the detour in place of the blocked blocks. Steps before stepIdx and the end point stay the same. */
+    public static List<TunnelSegment> withDetour(List<TunnelSegment> segments, int stepIdx, Detour detour) {
+        int[] at = locateStep(segments, stepIdx);
+        List<TunnelSegment> out = new ArrayList<>(segments);
+        if (at == null) return out;
+        TunnelSegment seg = out.remove(at[0]);
+        int tail = seg.length() - at[1] - detour.forward();
+        int i = at[0];
+        if (at[1] > 0) out.add(i++, new TunnelSegment(seg.type(), seg.dir(), at[1], seg.profile()));
+        for (TunnelSegment d : detour.segments()) out.add(i++, d);
+        if (tail > 0) out.add(i, new TunnelSegment(seg.type(), seg.dir(), tail, seg.profile()));
+        return out;
     }
 
     public static boolean isFluidBlockId(String blockId) {

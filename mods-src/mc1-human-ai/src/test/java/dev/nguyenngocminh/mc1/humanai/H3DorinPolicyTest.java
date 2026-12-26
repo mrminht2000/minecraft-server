@@ -136,6 +136,98 @@ public final class H3DorinPolicyTest {
         checkEq("ore_fee_exact_16_8_1", 3, H3DorinPolicy.estimateOreEmeralds(16, 8, 1));
         checkEq("ore_fee_ceil_17_9_2", 6, H3DorinPolicy.estimateOreEmeralds(17, 9, 2));
 
+        // 10. Dig allowlist: natural ground only, everything else is asked about
+        for (String id : new String[]{"stone", "deepslate", "dirt", "gravel", "water", "lava", "kelp", "iron_ore", "deepslate_diamond_ore"}) {
+            check("natural_" + id, H3DorinPolicy.isNaturalBlock("minecraft:" + id));
+        }
+        for (String id : new String[]{"hopper", "redstone_wire", "rail", "farmland", "white_concrete", "oak_log", "redstone_lamp",
+                "sea_lantern", "chest", "cobblestone", "oak_leaves", "wheat", "obsidian", "suspicious_sand", "raw_iron_block",
+                "stone_bricks", "some_new_block", ""}) {
+            check("ask_about_" + id, !H3DorinPolicy.isNaturalBlock(id));
+        }
+        check("own_stairs", H3DorinPolicy.isOwnMaterial("minecraft:cobblestone_stairs"));
+        check("own_not_chest", !H3DorinPolicy.isOwnMaterial("minecraft:chest"));
+
+        // 11. Overhead scan stops at the first solid non-falling block
+        H3DorinPolicy.OverheadCell air = H3DorinPolicy.OverheadCell.AIR;
+        H3DorinPolicy.OverheadCell fluid = H3DorinPolicy.OverheadCell.FLUID;
+        H3DorinPolicy.OverheadCell falling = H3DorinPolicy.OverheadCell.FALLING;
+        H3DorinPolicy.OverheadCell solid = H3DorinPolicy.OverheadCell.SOLID;
+        checkEq("pond_on_rock_untouched", -1, H3DorinPolicy.firstOverheadFluid(List.of(solid, fluid)));
+        checkEq("fluid_after_gravel_and_rock_untouched", -1, H3DorinPolicy.firstOverheadFluid(List.of(falling, solid, fluid)));
+        checkEq("fluid_through_gravel", 2, H3DorinPolicy.firstOverheadFluid(List.of(falling, falling, fluid)));
+        checkEq("fluid_over_cave", 1, H3DorinPolicy.firstOverheadFluid(List.of(air, fluid)));
+        checkEq("no_fluid", -1, H3DorinPolicy.firstOverheadFluid(List.of(air, air)));
+
+        // 12. Stairs: the stair cell is dug too, 3 blocks stay free above it, both ways
+        H3DorinPolicy.TunnelStep up0 = up.get(0);
+        checkEq("up_stair_cell_is_previous_feet_level", 0, up0.baseY());
+        checkEq("up_stand_on_stair", 1, up0.standY());
+        checkEq("up_floor_below_stair", -1, H3DorinPolicy.floorBlocks(up0).get(0).y());
+        check("up_digs_stair_cell", H3DorinPolicy.excavationBlocks(up0).stream().anyMatch(p -> p.y() == 0));
+        checkEq("up_1x2_stair_plus_3_free", 4, H3DorinPolicy.excavationBlocks(up0).size());
+        checkEq("down_stair_cell_is_feet_cell", 63, st0.baseY());
+        checkEq("down_stand_on_stair", 64, st0.standY());
+        checkEq("down_2x3_eight_cells", 8, excav0.size());
+        List<H3DorinPolicy.TunnelStep> mixed = H3DorinPolicy.generateTunnelSteps(0, 10, 0, List.of(
+                new H3DorinPolicy.TunnelSegment(H3DorinPolicy.SegmentType.HORIZONTAL, H3DorinPolicy.Direction2D.EAST, 3, H3DorinPolicy.Profile.P1X2),
+                new H3DorinPolicy.TunnelSegment(H3DorinPolicy.SegmentType.STAIRS_UP, H3DorinPolicy.Direction2D.EAST, 2, H3DorinPolicy.Profile.P1X2),
+                new H3DorinPolicy.TunnelSegment(H3DorinPolicy.SegmentType.HORIZONTAL, H3DorinPolicy.Direction2D.EAST, 3, H3DorinPolicy.Profile.P1X2)
+        ));
+        checkEq("flat_far_from_stair_2_high", 2, mixed.get(1).clearCells());
+        checkEq("flat_before_stair_3_high", 3, mixed.get(2).clearCells());
+        checkEq("flat_after_stair_3_high", 3, mixed.get(5).clearCells());
+        checkEq("flat_after_stair_next_2_high", 2, mixed.get(6).clearCells());
+        for (int i = 1; i < mixed.size(); i++) {
+            check("rise_never_needs_a_jump_" + i, mixed.get(i).standY() - mixed.get(i - 1).standY() <= 1
+                    && (mixed.get(i).standY() == mixed.get(i - 1).standY() || mixed.get(i).isStair()));
+        }
+
+        // 13. Pickaxe speed, durability and which pickaxe is borrowed
+        checkEq("iron_on_stone_ticks", 8, H3DorinPolicy.digTicks(1.5, H3DorinPolicy.digSpeed("minecraft:iron_pickaxe", 0, "minecraft:stone")));
+        checkEq("iron_on_deepslate_ticks", 15, H3DorinPolicy.digTicks(3.0, H3DorinPolicy.digSpeed("minecraft:iron_pickaxe", 0, "minecraft:deepslate")));
+        checkEq("diamond_eff5_speed", 34.0, H3DorinPolicy.digSpeed("minecraft:diamond_pickaxe", 5, "minecraft:stone"));
+        checkEq("netherite_speed", 9.0, H3DorinPolicy.digSpeed("minecraft:netherite_pickaxe", 0, "minecraft:stone"));
+        checkEq("pickaxe_no_help_on_dirt", 1.0, H3DorinPolicy.digSpeed("minecraft:netherite_pickaxe", 5, "minecraft:dirt"));
+        checkEq("plants_are_instant", 0, H3DorinPolicy.digTicks(0.0, 1.0));
+        check("borrow_diamond", H3DorinPolicy.isBetterPickaxe("minecraft:diamond_pickaxe", false));
+        check("borrow_enchanted_iron", H3DorinPolicy.isBetterPickaxe("minecraft:iron_pickaxe", true));
+        check("leave_plain_iron", !H3DorinPolicy.isBetterPickaxe("minecraft:iron_pickaxe", false));
+        check("leave_golden", !H3DorinPolicy.isBetterPickaxe("minecraft:golden_pickaxe", true));
+        check("no_unbreaking_always_spends", H3DorinPolicy.spendsDurability(0, 0.999));
+        check("unbreaking3_spends_quarter", H3DorinPolicy.spendsDurability(3, 0.249));
+        check("unbreaking3_saves_rest", !H3DorinPolicy.spendsDurability(3, 0.25));
+
+        // 14. Ore report: once per vein, not once per block
+        check("ore_first_time", H3DorinPolicy.shouldReportOre(null, 5));
+        check("ore_same_vein_quiet", !H3DorinPolicy.shouldReportOre(5, 20));
+        check("ore_next_vein", H3DorinPolicy.shouldReportOre(5, 21));
+        checkEq("ore_msg_en", "Dorin: iron ore shows in the wall, 35 blocks in. I left it for you.",
+                H3DorinPolicy.oreExposedMessage(false, "minecraft:deepslate_iron_ore", 35));
+        check("ore_msg_vi", H3DorinPolicy.oreExposedMessage(true, "minecraft:iron_ore", 35).contains("quặng sắt"));
+
+        // 15. Detour within 8 blocks: same start, same end, nothing beyond the limit
+        List<H3DorinPolicy.TunnelSegment> flat = List.of(new H3DorinPolicy.TunnelSegment(
+                H3DorinPolicy.SegmentType.HORIZONTAL, H3DorinPolicy.Direction2D.NORTH, 20, H3DorinPolicy.Profile.P2X3));
+        List<H3DorinPolicy.TunnelStep> plain = H3DorinPolicy.generateTunnelSteps(0, 5, 0, flat);
+        List<H3DorinPolicy.Detour> options = H3DorinPolicy.detourOptions(flat, 6);
+        checkEq("detour_option_count", 8 * 8 * 2, options.size());
+        for (H3DorinPolicy.Detour d : options) {
+            check("detour_within_8", d.forward() <= 8 && d.segments().get(0).length() <= 8);
+            List<H3DorinPolicy.TunnelStep> around = H3DorinPolicy.generateTunnelSteps(0, 5, 0, H3DorinPolicy.withDetour(flat, 6, d));
+            checkEq("detour_keeps_dug_part", plain.subList(0, 6), around.subList(0, 6));
+            H3DorinPolicy.TunnelStep endA = plain.get(plain.size() - 1);
+            H3DorinPolicy.TunnelStep endB = around.get(around.size() - 1);
+            check("detour_same_end", endA.floorX() == endB.floorX() && endA.floorZ() == endB.floorZ() && endA.floorY() == endB.floorY());
+            checkEq("detour_extra_length", plain.size() + d.steps() - d.forward(), around.size());
+        }
+        checkEq("detour_shortest_first", 3, options.get(0).steps());
+        checkEq("detour_not_past_segment_end", 2, H3DorinPolicy.detourOptions(flat, 18).stream().mapToInt(H3DorinPolicy.Detour::forward).max().orElse(0));
+        checkEq("detour_at_segment_start", 21 + 1, H3DorinPolicy.generateTunnelSteps(0, 5, 0,
+                H3DorinPolicy.withDetour(flat, 0, H3DorinPolicy.detourOptions(flat, 0).get(0))).size());
+        check("no_detour_on_stairs", H3DorinPolicy.detourOptions(plan, 10).isEmpty());
+        check("no_detour_past_end", H3DorinPolicy.detourOptions(flat, 20).isEmpty());
+
         System.out.println("PASS: H3DorinPolicyTest (" + passed + " assertions)");
     }
 }
