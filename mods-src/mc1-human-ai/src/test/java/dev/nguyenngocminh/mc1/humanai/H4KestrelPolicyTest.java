@@ -90,6 +90,23 @@ public final class H4KestrelPolicyTest {
         check("locate_throttle_ok", H4KestrelPolicy.canRunLocate(10_000L, 70_000L));
         check("mapfill_pause_high_mspt", !H4KestrelPolicy.canFillMapChunk(40.1));
         check("mapfill_ok", H4KestrelPolicy.canFillMapChunk(39.5));
+        // Three maps at once: 2 chunks per second together, shared evenly
+        java.util.Map<String, Long> lastFill = new java.util.HashMap<>(java.util.Map.of("a", 0L, "b", 0L, "c", 0L));
+        java.util.Map<String, Integer> filled = new java.util.HashMap<>();
+        long lastAny = 0L;
+        for (long tick = 1L; tick <= 600L; tick++) {
+            String id = H4KestrelPolicy.nextMapFill(lastFill, tick - lastAny);
+            if (id == null) continue;
+            lastAny = tick;
+            lastFill.put(id, tick);
+            filled.merge(id, 1, Integer::sum);
+        }
+        checkEq("mapfill_2_per_second_shared", java.util.Map.of("a", 20, "b", 20, "c", 20), filled);
+        checkEq("mapfill_none_open", null, H4KestrelPolicy.nextMapFill(java.util.Map.of(), 1_000L));
+        check("items_alive", H4KestrelPolicy.canTakeItems(true, false, false));
+        check("items_dead", !H4KestrelPolicy.canTakeItems(false, false, false));
+        check("items_creative", !H4KestrelPolicy.canTakeItems(true, true, false));
+        check("items_spectator", !H4KestrelPolicy.canTakeItems(true, false, true));
         check("guide_wait_25m", H4KestrelPolicy.shouldGuideWait(25.0));
         check("guide_move_24m", !H4KestrelPolicy.shouldGuideWait(24.0));
         check("guide_noprog_119", !H4KestrelPolicy.shouldGuideProgressBlink(119));

@@ -218,6 +218,12 @@ public final class HoOdettePolicyTest {
         checkEq("scan_restock_logged_out", 12_000L, HoOdettePolicy.nextScanDelayTicks("villagers_out_of_stock", true));
         checkEq("scan_restock_waiting_in_village", 1_200L, HoOdettePolicy.nextScanDelayTicks("villagers_out_of_stock", false));
 
+        // 16. Unloaded stock chests: she comes to look every 10 minutes, never sooner and never without a reason
+        check("visit_after_10_min", HoOdettePolicy.shouldVisitToLook(true, false, 12_000L));
+        check("visit_not_sooner", !HoOdettePolicy.shouldVisitToLook(true, false, 11_999L));
+        check("no_visit_when_chests_are_readable", !HoOdettePolicy.shouldVisitToLook(true, true, 24_000L));
+        check("no_visit_when_selling_is_over", !HoOdettePolicy.shouldVisitToLook(false, false, 24_000L));
+
         System.out.println("PASS: HoOdettePolicyTest (" + passed + " assertions)");
     }
 }

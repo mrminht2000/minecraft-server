@@ -40,6 +40,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -129,6 +130,7 @@ public final class KestrelScoutManager {
     private volatile boolean flagEnabled = false;
     private volatile boolean dirty = false;
     private volatile long lastLocateMs = 0L;
+    private long lastMapFillTick = 0L;
     private String activeGuideId = null;
     private String lastOwnerName = BOT_NAME;
     private int idleTicks = 0;
@@ -496,18 +498,24 @@ public final class KestrelScoutManager {
         if (activeGuideId != null && !activeGuideId.equals(guideId)) endGuide(server, activeGuideId);
         activeGuideId = guideId;
 
+        Map<String, Long> mapFills = new HashMap<>();
         for (ScoutTrip t : trips.values()) {
             if (t.delivered) continue;
             if (isGuiding(t)) {
                 if (t.id.equals(guideId)) tickGuideTrip(server, t, serverTick, nowMs);
             } else if (t.service == H4KestrelPolicy.ServiceType.MAP_FILL && t.closeReason.isEmpty() && t.mapFillCursor < 256) {
-                if (H4KestrelPolicy.canFillMapChunk(avgMspt) && (serverTick - t.lastMapTick) >= 10L) {
-                    t.lastMapTick = serverTick;
-                    tickMapFillChunk(server, t);
-                }
+                mapFills.put(t.id, t.lastMapTick);
             } else {
                 deliverTripIfReady(server, t, nowMs);
             }
+        }
+        String fillId = H4KestrelPolicy.canFillMapChunk(avgMspt)
+                ? H4KestrelPolicy.nextMapFill(mapFills, serverTick - lastMapFillTick) : null;
+        if (fillId != null) {
+            ScoutTrip t = trips.get(fillId);
+            lastMapFillTick = serverTick;
+            t.lastMapTick = serverTick;
+            tickMapFillChunk(server, t);
         }
         tickIdleLogout(server, guideId != null, tripOpen);
     }
@@ -543,7 +551,8 @@ public final class KestrelScoutManager {
     private void deliverTripIfReady(MinecraftServer server, ScoutTrip t, long nowMs) {
         if (t.delivered || server == null) return;
         ServerPlayer owner = manager.findOnlinePlayer(server, t.ownerName);
-        if (owner == null || owner.isRemoved()) return;
+        if (owner == null || owner.isRemoved()
+                || !H4KestrelPolicy.canTakeItems(owner.isAlive(), owner.isCreative(), owner.isSpectator())) return;
         if (!t.closeReason.isEmpty()) {
             payRefund(owner, t, nowMs);
             return;

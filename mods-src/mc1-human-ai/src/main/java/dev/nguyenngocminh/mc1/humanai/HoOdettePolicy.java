@@ -30,6 +30,7 @@ public final class HoOdettePolicy {
     public static final long SEVEN_REAL_DAYS_MS = 7L * 24L * 60L * 60L * 1000L;
     public static final long SCAN_INTERVAL_TICKS = 1_200L;     // chests and villagers are re-read once per minute
     public static final long RESTOCK_WAIT_TICKS = 12_000L;     // HO.4: 10 minutes for villagers to restock
+    public static final long ARRIVAL_TICKS = 100L;             // chunks and villagers around her load first
     public static final long GREETING_TICKS = 4_800L;          // 3 minute offer plus walking and answer time
     public static final int STACK_SIZE = 64;
 
@@ -330,6 +331,14 @@ public final class HoOdettePolicy {
     /** Delay before chests and villagers are read again after nothing could be sold. */
     public static long nextScanDelayTicks(String stopReason, boolean loggedOut) {
         return loggedOut && "villagers_out_of_stock".equals(stopReason) ? RESTOCK_WAIT_TICKS : SCAN_INTERVAL_TICKS;
+    }
+
+    /**
+     * Unloaded stock chests cannot be read from afar, so she comes to look herself, at most once per restock wait.
+     * Nothing to look for while selling is not possible anyway (daily cap, no chest, no allowed item).
+     */
+    public static boolean shouldVisitToLook(boolean maySell, boolean stockLoaded, long ticksSinceLastLook) {
+        return maySell && !stockLoaded && ticksSinceLastLook >= RESTOCK_WAIT_TICKS;
     }
 
     /**
