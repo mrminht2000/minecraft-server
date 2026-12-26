@@ -13,7 +13,6 @@ import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ParticleStatus;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.stats.Stats;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
@@ -938,31 +937,6 @@ public final class WorkerContractManager {
         }
     }
 
-    /**
-     * Keeps the given chunks loaded for a contract and lets go of the others. A chunk an admin or Bram already keeps
-     * loaded is left alone, so releasing the contract later never unloads it. Keys: (chunkX << 32) ^ (chunkZ & 0xFFFFFFFF).
-     */
-    public synchronized void forceContractChunks(ServerLevel lvl, WorkerContract c, Set<Long> wanted) {
-        if (lvl == null) return;
-        Set<Long> others = chunksForcedForOthers(c);
-        for (Long old : new ArrayList<>(c.forcedChunkKeys)) {
-            if (wanted.contains(old)) continue;
-            c.forcedChunkKeys.remove(old);
-            if (!others.contains(old)) lvl.setChunkForced((int) (old >> 32), (int) (long) old, false);
-        }
-        for (Long key : wanted) {
-            if (c.forcedChunkKeys.contains(key)) continue;
-            int cx = (int) (key >> 32);
-            int cz = (int) (long) key;
-            boolean already = lvl.getForceLoadedChunks().contains(new ChunkPos(cx, cz).pack());
-            if (!H0WorkerPolicy.mayClaimForcedChunk(already, others.contains(key))) continue;
-            c.forcedChunkKeys.add(key);
-            lvl.setChunkForced(cx, cz, true);
-        }
-        c.dirty = true;
-        this.dirty = true;
-    }
-
     private Set<Long> chunksForcedForOthers(WorkerContract c) {
         Set<Long> out = new HashSet<>();
         for (WorkerContract other : contracts.values()) {
@@ -1355,10 +1329,6 @@ public final class WorkerContractManager {
                             "en_us", 2, ChatVisiblity.HIDDEN, false, 0,
                             HumanoidArm.RIGHT, false, false, ParticleStatus.MINIMAL
                     ));
-                }
-                if (serverTick % 200L == 0L) {
-                    // H0.1 T3: prevent lone fake players from triggering Phantom spawns
-                    bot.getStats().setValue(bot, Stats.CUSTOM.get(Stats.TIME_SINCE_REST), 0);
                 }
             }
             for (String name : new ArrayList<>(RELEASED_WORKER_NAMES)) {

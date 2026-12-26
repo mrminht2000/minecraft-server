@@ -191,9 +191,6 @@ public final class H0WorkerPolicyTest {
                 && !H0WorkerPolicy.mayWake(5, 6, 299_999L));
 
         // 13. Forced chunks: never take over what somebody else keeps loaded
-        check("claim_free_chunk", H0WorkerPolicy.mayClaimForcedChunk(false, false));
-        check("share_chunk_of_another_contract", H0WorkerPolicy.mayClaimForcedChunk(true, true));
-        check("leave_admin_chunk_alone", !H0WorkerPolicy.mayClaimForcedChunk(true, false));
 
         // 14. Geometry: nearest cell first, distance to a site box
         List<int[]> offs = H0WorkerPolicy.nearestOffsets(2, 1);

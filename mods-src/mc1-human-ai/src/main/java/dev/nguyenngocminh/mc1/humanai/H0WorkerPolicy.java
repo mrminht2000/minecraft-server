@@ -342,11 +342,6 @@ public final class H0WorkerPolicy {
         return online < maxOnline && sinceLastWakeMs >= WAKE_MIN_GAP_MS;
     }
 
-    /** A chunk somebody else keeps loaded is never ours, so it is never released by us. */
-    public static boolean mayClaimForcedChunk(boolean alreadyForced, boolean forcedByWorkers) {
-        return !alreadyForced || forcedByWorkers;
-    }
-
     /** Offsets {x, y, z} of a small box around a point, nearest first. */
     public static List<int[]> nearestOffsets(int radiusXZ, int radiusY) {
         List<int[]> out = new ArrayList<>();

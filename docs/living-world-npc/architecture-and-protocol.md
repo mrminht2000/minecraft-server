@@ -254,3 +254,11 @@ sequenceDiagram
 
 ## 16. Sổ nợ vật phẩm (`owed_items`)
 - Nộp nhiệm vụ, hoàn số dư đồng đội và phí của Bram v2 đều ghi vào SQLite **trước** khi đụng tới đồ. Mỗi lệnh chạy qua `execute unless data storage mc1:ledger <mã> store result storage mc1:ledger <mã> int 1 run <lệnh>`, nên mất phản hồi vẫn hỏi lại được kết quả và gửi lại không bao giờ trả hai lần. Khoản chưa xong được thử lại mỗi vòng lặp, kể cả sau khi director khởi động lại; người chơi offline nhận khi vào lại.
+
+## 17. NPC không ảnh hưởng việc sinh quái (`NpcSpawnNeutrality`)
+- Bot Carpet là người chơi với game, nên vanilla sinh quái quanh NPC, cấm quái sinh trong 24 block quanh NPC và giữ quái gần NPC không biến mất. Cả ba đều làm sai mob farm.
+- `ChunkMapNpcSpawnMixin`: chunk chỉ có NPC ở gần không phải chunk sinh quái, và NPC không có phần giới hạn quái riêng (giống khán giả).
+- `NaturalSpawnerNpcMixin`: khoảng cách 24 và 128 block đo tới người chơi thật gần nhất. Sửa ở tham số của hai hàm kiểm tra vì Carpet đã `@Redirect` lệnh tính khoảng cách.
+- `MobDespawnNpcMixin`: quái biến mất theo khoảng cách tới người chơi thật.
+- Mỗi 200 tick đặt lại `TIME_SINCE_REST` cho mọi bot, nên Phantom không sinh vì NPC.
+- Lồng sinh quái (spawner block) vẫn hoạt động khi có NPC trong 16 block, như vanilla.

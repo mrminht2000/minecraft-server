@@ -1,0 +1,50 @@
+package dev.nguyenngocminh.mc1.humanai;
+
+import carpet.patches.EntityPlayerMPFake;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stats;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+
+/**
+ * NPC bots are players to the game. For mob spawning and despawning they must count for nothing: no mobs spawn because
+ * an NPC is around, and an NPC next to a mob farm neither blocks it nor keeps its mobs from despawning.
+ */
+public final class NpcSpawnNeutrality {
+    private NpcSpawnNeutrality() {
+    }
+
+    public static boolean isNpc(Player player) {
+        return player instanceof EntityPlayerMPFake;
+    }
+
+    /** Closest player who is neither an NPC nor a spectator, or null when there is none in this dimension. */
+    public static Player nearestRealPlayer(Level level, double x, double y, double z) {
+        Player best = null;
+        double bestSqr = Double.MAX_VALUE;
+        for (Player p : level.players()) {
+            if (isNpc(p) || p.isSpectator()) continue;
+            double sqr = p.distanceToSqr(x, y, z);
+            if (sqr < bestSqr) {
+                bestSqr = sqr;
+                best = p;
+            }
+        }
+        return best;
+    }
+
+    /** Squared distance to that player; {@code Double.MAX_VALUE} when there is none. */
+    public static double nearestRealDistanceSqr(Level level, double x, double y, double z) {
+        Player nearest = nearestRealPlayer(level, x, y, z);
+        return nearest == null ? Double.MAX_VALUE : nearest.distanceToSqr(x, y, z);
+    }
+
+    /** Phantoms look for players who have not slept; an NPC never does. */
+    public static void keepRested(Iterable<ServerPlayer> players) {
+        for (ServerPlayer p : players) {
+            if (isNpc(p)) {
+                p.getStats().setValue(p, Stats.CUSTOM.get(Stats.TIME_SINCE_REST), 0);
+            }
+        }
+    }
+}

@@ -2299,6 +2299,9 @@ public final class HumanAiManager {
         navigator.tickDoorClosures(server, serverTick);
         tickMerchantWalk(server);
         tickMerchants(server);
+        if (serverTick % 200L == 0L) {
+            NpcSpawnNeutrality.keepRested(server.getPlayerList().getPlayers());
+        }
         idleLife.tick(server, merchantBindings.keySet(), merchantWalks.keySet(), this, serverTick);
         if (active.isEmpty()) {
             return;
