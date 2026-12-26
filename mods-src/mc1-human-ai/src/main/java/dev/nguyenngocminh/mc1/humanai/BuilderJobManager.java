@@ -150,6 +150,8 @@ public final class BuilderJobManager {
         int progressNoticeTicks;
         boolean paused;
         String pauseReason = "";
+        String restoredPauseReason = ""; // why the job was paused before the server restarted ("" = it was running)
+        boolean builderWasAway; // builder logged out or server restarted: bring him back to the site first
         int reclaimedFill = 0;
         long lastInterruptLogTick = -1000L;
         boolean dirty = true;
@@ -190,7 +192,9 @@ public final class BuilderJobManager {
     ) {}
 
     private final Map<String, Selection> selections = new ConcurrentHashMap<>();
+    /** Keyed by builder name; a parked job is keyed "builder#owner" and is only saved, never worked on. */
     private final Map<String, ActiveJob> activeJobs = new ConcurrentHashMap<>();
+    private static final String PARKED_SEP = "#";
     private HumanAiManager managerRef = null;
 
     public void setManager(HumanAiManager mgr) {
@@ -198,7 +202,9 @@ public final class BuilderJobManager {
     }
 
     public Set<String> getActiveBuilderNames() {
-        return new java.util.HashSet<>(activeJobs.keySet());
+        Set<String> names = new java.util.HashSet<>(activeJobs.keySet());
+        names.removeIf(key -> key.contains(PARKED_SEP));
+        return names;
     }
     private final Map<String, CachedEstimate> cachedEstimates = new ConcurrentHashMap<>();
     private final Map<String, Long> wandClickCooldown = new ConcurrentHashMap<>();
@@ -220,10 +226,11 @@ public final class BuilderJobManager {
         return botName != null && activeJobs.containsKey(botName.toLowerCase(Locale.ROOT));
     }
 
+    /** True when this owner has a job the builder can work on now; a paused one must not wake him. */
     public boolean hasActiveJobForOwner(String ownerLower) {
         if (ownerLower == null || ownerLower.isBlank()) return false;
         for (ActiveJob job : activeJobs.values()) {
-            if (ownerLower.equalsIgnoreCase(job.ownerName)) {
+            if (!job.paused && ownerLower.equalsIgnoreCase(job.ownerName)) {
                 return true;
             }
         }
@@ -828,7 +835,11 @@ public final class BuilderJobManager {
 
         String bKey = bot.getScoreboardName().toLowerCase(Locale.ROOT);
         // Never cancel an active job automatically! Reject with ERR busy so escrow/progress can't be wiped.
-        if (activeJobs.containsKey(bKey)) {
+        ActiveJob waiting = activeJobs.get(bKey);
+        if (waiting != null && !H6BramPolicy.canParkJob(
+                bramContractV2Enabled, waiting.paused, waiting.dirty,
+                waiting.ownerName.equalsIgnoreCase(owner.getScoreboardName()),
+                findPlayer(server, waiting.ownerName) != null)) {
             return "ERR busy";
         }
 
@@ -925,6 +936,9 @@ public final class BuilderJobManager {
         job.lastBotPos = bot.position();
         if ("MOVE".equals(m)) {
             acquireMoveForcedChunks(level, job);
+        }
+        if (waiting != null) {
+            activeJobs.put(bKey + PARKED_SEP + waiting.ownerName.toLowerCase(Locale.ROOT), waiting);
         }
         activeJobs.put(bKey, job);
         lastBramOwner.put(bKey, owner.getScoreboardName());
@@ -1105,7 +1119,8 @@ public final class BuilderJobManager {
                 + " escrow=" + escrowTotal
                 + " placed=" + job.placedMovePositions.size()
                 + " done=" + job.doneOps
-                + " paused=" + (job.paused ? job.pauseReason : "false");
+                + " paused=" + (job.paused ? job.pauseReason.replace(' ', '_') : "false")
+                + " owner=" + job.ownerName;
     }
 
     // =========================================================================
@@ -1124,23 +1139,28 @@ public final class BuilderJobManager {
         if (bramContractV2Enabled) {
             for (String candidate : new String[]{"bram", "rurik"}) {
                 ServerPlayer onlineB = findPlayer(server, candidate);
-                if (onlineB == null || onlineB.isRemoved() || activeJobs.containsKey(candidate)) {
+                ActiveJob job = activeJobs.get(candidate);
+                if (onlineB == null || onlineB.isRemoved() || (job != null && !job.paused)) {
                     bramIdleTicks.remove(candidate);
                     continue;
                 }
-                String ownerName = null;
+                // Whoever he works or last worked for; other contract holders keep him only while they stand near him.
+                String ownerName = (job != null) ? job.ownerName : lastBramOwner.get(candidate);
+                boolean holderNear = false;
                 if (managerRef != null && managerRef.getWorkerManager() != null) {
                     for (WorkerContractManager.WorkerContract c : managerRef.getWorkerManager().allContracts()) {
                         if ("bram".equals(c.workerType) && candidate.equalsIgnoreCase(c.workerId)) {
-                            ownerName = c.ownerName;
-                            break;
+                            if (ownerName == null || ownerName.isBlank()) {
+                                ownerName = c.ownerName;
+                            }
+                            ServerPlayer holder = findPlayer(server, c.ownerName);
+                            holderNear |= holder != null && holder.level() == onlineB.level()
+                                    && holder.distanceTo(onlineB) <= H6BramPolicy.SITE_RETURN_DISTANCE;
                         }
                     }
                 }
-                if (ownerName == null || ownerName.isBlank()) {
-                    ownerName = lastBramOwner.get(candidate);
-                }
-                boolean ownerOnline = (ownerName != null && !ownerName.isBlank() && findPlayer(server, ownerName) != null);
+                boolean ownerOnline = holderNear
+                        || (ownerName != null && !ownerName.isBlank() && findPlayer(server, ownerName) != null);
                 if (ownerOnline || ownerName == null || ownerName.isBlank()) {
                     bramIdleTicks.remove(candidate);
                     continue;
@@ -1162,10 +1182,24 @@ public final class BuilderJobManager {
         for (String bKey : new ArrayList<>(activeJobs.keySet())) {
             ActiveJob job = activeJobs.get(bKey);
             if (job == null) continue;
+            int parkedAt = bKey.indexOf(PARKED_SEP);
+            if (parkedAt >= 0) {
+                String builderKey = bKey.substring(0, parkedAt);
+                if (!activeJobs.containsKey(builderKey) && findPlayer(server, job.ownerName) != null) {
+                    activeJobs.remove(bKey);
+                    activeJobs.put(builderKey, job);
+                }
+                continue;
+            }
+            if (bramContractV2Enabled && "server_restarted".equals(job.pauseReason)) {
+                job.pauseReason = job.restoredPauseReason;
+                job.paused = !job.pauseReason.isEmpty();
+                job.builderWasAway = true;
+            }
             ServerPlayer bot = findPlayer(server, job.botName);
             if (bot == null || bot.isRemoved()) {
-                // Keep paused restored jobs waiting for owner if server just restarted; otherwise refund escrow & clean up!
-                if ("server_restarted".equals(job.pauseReason)) {
+                if (H6BramPolicy.keepJobWithoutBuilder(bramContractV2Enabled, "server_restarted".equals(job.pauseReason))) {
+                    job.builderWasAway = true;
                     continue;
                 }
                 activeJobs.remove(bKey);
@@ -1182,11 +1216,34 @@ public final class BuilderJobManager {
                 }
                 continue;
             }
+            if (bramContractV2Enabled && job.builderWasAway && !job.paused) {
+                job.builderWasAway = false;
+                returnToSite(server, bot, job);
+                continue;
+            }
             tickSingleBuilder(server, bot, job);
             if (job.dirty) {
                 jobsStateDirty = true;
             }
         }
+    }
+
+    /** A builder who comes back online may stand far from the site or in another dimension. */
+    private static void returnToSite(MinecraftServer server, ServerPlayer bot, ActiveJob job) {
+        ServerLevel level = resolveLevel(server, job.dimId);
+        if (level == null) return;
+        BlockPos goal = job.queue.isEmpty() ? job.anchor : job.queue.peekFirst().pos;
+        Vec3 site = Vec3.atBottomCenterOf(goal);
+        if (!H6BramPolicy.isFarFromSite(bot.level() == level, bot.position().distanceTo(site))) return;
+        Vec3 safe = HumanPathfinder.findSafeStandNear(level, site, site, 8.0);
+        if (safe == null) {
+            safe = new Vec3(site.x, site.y + 1.05, site.z);
+        }
+        server.getCommands().performPrefixedCommand(
+                server.createCommandSourceStack().withSuppressedOutput(),
+                String.format(Locale.ROOT, "execute in %s run tp %s %.2f %.2f %.2f",
+                        job.dimId, bot.getScoreboardName(), safe.x, safe.y, safe.z)
+        );
     }
 
     private void tickWireframes(MinecraftServer server) {
@@ -2050,6 +2107,9 @@ public final class BuilderJobManager {
                 jTag.putInt("totalOps", job.totalOps);
                 jTag.putInt("doneOps", job.doneOps);
                 jTag.putInt("reclaimedFill", job.reclaimedFill);
+                String reason = "server_restarted".equals(job.pauseReason) ? job.restoredPauseReason : job.pauseReason;
+                jTag.putString("pauseReason", job.paused ? reason : "");
+                jTag.putBoolean("parked", activeJobs.get(job.botName.toLowerCase(Locale.ROOT)) != job);
 
                 ListTag qTag = new ListTag();
                 for (BlockOp op : job.queue) {
@@ -2148,6 +2208,7 @@ public final class BuilderJobManager {
                 job.reclaimedFill = jTag.getIntOr("reclaimedFill", 0);
                 job.paused = true;
                 job.pauseReason = "server_restarted";
+                job.restoredPauseReason = jTag.getStringOr("pauseReason", "");
 
                 ListTag qTag = jTag.getListOrEmpty("queue");
                 for (int q = 0; q < qTag.size(); q++) {
@@ -2217,7 +2278,8 @@ public final class BuilderJobManager {
                             job.botName, scafCount
                     );
                 }
-                activeJobs.put(bot.toLowerCase(Locale.ROOT), job);
+                activeJobs.put(bot.toLowerCase(Locale.ROOT)
+                        + (jTag.getBooleanOr("parked", false) ? PARKED_SEP + owner.toLowerCase(Locale.ROOT) : ""), job);
                 if ("MOVE".equals(job.mode)) {
                     int skippedStale = 0;
                     int legacyNoExpectedPrev = 0;

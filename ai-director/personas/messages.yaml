@@ -289,6 +289,9 @@ messages:
   bram_not_hired:
     en: "Speak to Master Cedric to hire Bram before calling him."
     vi: "Hãy gặp Master Cedric thuê Bram trước khi gọi."
+  bram_busy_other:
+    en: "Bram is on another adventurer's project. Call him again once it is done."
+    vi: "Bram đang làm cho người khác. Hãy gọi lại khi ông ấy xong việc."
   bram_contract_ended:
     en: "Bram's contract ended. Visit Master Cedric to hire him again."
     vi: "Hợp đồng của Bram đã hết. Gặp Master Cedric để thuê lại."

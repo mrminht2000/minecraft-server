@@ -1159,7 +1159,10 @@ class WorldDirector:
 
             await self.rcon.command(f"humanai ungod {self.god_cfg['mc_name']}")
             await self.rcon.command(f"player {self.god_cfg['mc_name']} kill")
+            bram_working = self.settings.bram_contract_v2 and bool((await self._bram_job())[0])
             for nid, cfg in self.roaming_cfgs.items():
+                if nid == "bram" and bram_working:
+                    continue
                 mc_name = str(cfg.get("mc_name", nid.capitalize()))
                 await self.rcon.command(f"humanai detach {mc_name}")
                 await self.rcon.command(f"player {mc_name} kill")
@@ -6007,7 +6010,10 @@ class WorldDirector:
             await self._persist_active_builders()
             suffix = "indefinite contract" if self.settings.bram_contract_v2 else "30m"
             return True, f"Upgraded Bram to {tier.title()} tier & refreshed Surveyor's Wand ({suffix})!"
-        if len(self.active_builders) >= 1:
+        if self.settings.bram_contract_v2:
+            if self._bram_is_taken(p_key, await self._bram_job()):
+                return False, self._msg("bram_busy_other")
+        elif len(self.active_builders) >= 1:
             return False, "Bram the Guild Builder is currently working on another adventurer's project!"
 
         pos = await self.get_player_pos(p)
@@ -6068,17 +6074,10 @@ class WorldDirector:
         if not info:
             return
         tier = str(info.get("tier", "journeyman"))
-        if self.settings.bram_contract_v2 and await self.get_player_pos("Bram") is None:
-            ppos = await self.get_player_pos(p) or self.player_positions.get(p)
-            if ppos:
-                bpx, bpy, bpz, bdim = ppos
-            else:
-                bpx, bpy, bpz, bdim = 0.0, 64.0, 0.0, "minecraft:overworld"
-            bram_skin = str(self.roaming_cfgs.get("bram", {}).get("skin_source", "lumberjack"))
-            await self._preseed_skinrestorer_file("Bram", bram_skin, npc_id="bram")
-            await self.rcon.command(f"player Bram spawn at {bpx + 2.0:.1f} {bpy:.1f} {bpz + 2.0:.1f} facing 0 0 in {bdim} in survival")
-            await self.rcon.command("humanai worker register Bram")
-            await self._apply_fake_player_skin("Bram", bram_skin, npc_id="bram")
+        v2 = self.settings.bram_contract_v2
+        job = await self._bram_job() if v2 else ("", False)
+        if v2 and not self._bram_is_taken(p_key, job):
+            await self._bring_bram(p, job[0])
         b_cfg = self.roaming_cfgs.get("bram", {
             "display_name": "Bram the Guild Builder",
             "title": "Royal Architect's Master Builder (Immortal)",
@@ -6157,19 +6156,29 @@ class WorldDirector:
         args = decision.args if isinstance(decision.args, dict) else {}
         note = ""
         speech = decision.speech
+        if v2:
+            job = await self._bram_job()
+        own_job = job[0] in {"", p_key}
+        taken = self._bram_is_taken(p_key, job)
+        if (taken and tool in {"start_flatten", "start_blueprint", "start_move"}) or (
+            not own_job and tool in {"cancel_job", "resume_job"}
+        ):
+            tool = "none"
+            speech = self._msg("bram_busy_other")
 
         if tool == "dismiss_builder":
-            await self.rcon.command("humanai builder cancel Bram")
-            if self.settings.bram_contract_v2:
-                cid = str(info.get("contract_id") or f"bram-{p_key}")
-                stop_res = await self.rcon.command(f"humanai worker stop {cid}")
-                m_ref = re.search(r"refund=(\d+)", stop_res or "")
-                if m_ref and int(m_ref.group(1)) > 0:
-                    await self._refund_emeralds_with_blocks(p, int(m_ref.group(1)))
-                await self.rcon.command("humanai worker unregister Bram")
-            await self.rcon.command("player Bram kill")
+            if own_job:
+                await self.rcon.command("humanai builder cancel Bram")
+            credit = await self._stop_bram_contract(str(info.get("contract_id") or f"bram-{p_key}")) if v2 else 0
             self.active_builders.pop(p_key, None)
-            await self._persist_active_builders()
+            if v2:
+                await self._refund_emeralds_with_blocks(p, credit, kv={"bram_v2_contracts": self.active_builders})
+            else:
+                await self._persist_active_builders()
+            if own_job:
+                if v2:
+                    await self.rcon.command("humanai worker unregister Bram")
+                await self.rcon.command("player Bram kill")
         elif tool == "cancel_job":
             await self.rcon.command("humanai builder cancel Bram")
             note = "Job halted & scaffolding cleared"
@@ -6297,10 +6306,11 @@ class WorldDirector:
                         speech = f"Hold on, {p} — I couldn't begin relocating that structure right now."
                         note = f"{self._humanize_system_note(job_res)} ({fee}E -{disc}%)"
 
+        beside = tool != "dismiss_builder" and not taken
         await self.rcon.npc_say(
             p, b_cfg["display_name"], b_cfg["title"], b_cfg["chat_color"], speech, b_cfg["icon"],
-            to_player=p, origin=("Bram" if tool != "dismiss_builder" else p), radius=36,
-            bubble_host=("Bram" if tool != "dismiss_builder" else None), bubble_ticks=150,
+            to_player=p, origin=("Bram" if beside else p), radius=36,
+            bubble_host=("Bram" if beside else None), bubble_ticks=150,
         )
         self._record_reply_latency(received_at)
         clean_note = self._humanize_system_note(note)
@@ -6366,15 +6376,15 @@ class WorldDirector:
         if newly:
             await self.memory.set_kv("bram_v2_contracts", merged)
             await self.memory.set_kv("active_builders", {})
-            for pk in newly:
-                info = merged[pk]
-                owner = sanitize_player(str(info.get("owner") or pk))
-                mc_name = str(info.get("mc_name") or "Bram")
-                try:
-                    await self.rcon.command(f"humanai worker create bram {mc_name} {owner}")
-                    await self.rcon.command(f"humanai worker register {mc_name}")
-                except Exception as exc:  # noqa: BLE001
-                    log.debug("Legacy Bram v2 migration RCON note for %s: %s", pk, exc)
+        # Creating an existing contract is refused by the mod, so this also repairs one whose create got lost.
+        for pk, info in merged.items():
+            owner = sanitize_player(str(info.get("owner") or pk))
+            mc_name = str(info.get("mc_name") or "Bram")
+            try:
+                await self.rcon.command(f"humanai worker create bram {mc_name} {owner}")
+                await self.rcon.command(f"humanai worker register {mc_name}")
+            except Exception as exc:  # noqa: BLE001
+                log.warning("Bram contract sync failed for %s: %s", pk, exc)
         if done and not already:
             await self.memory.set_kv("bram_v2_migrated", True)
 
@@ -7886,6 +7896,10 @@ class WorldDirector:
 
     async def _tick_builder_contracts(self, now: float) -> None:
         """Enforce legacy Bram 30m expiration; Bram v2 contracts are indefinite until stopped/7d unpaid in Java."""
+        if self._builder_charges:
+            async with self._builder_lock:
+                for entry in list(self._builder_charges.values()):
+                    await self._settle_builder_charge(entry)
         if self.settings.bram_contract_v2 or not self.active_builders:
             return
         changed = False
@@ -7933,21 +7947,8 @@ class WorldDirector:
         """Atomically charge Emeralds (paybox first in v2, then inventory) and refund in full if start fails."""
         p = sanitize_player(player)
         if self.settings.bram_contract_v2:
-            cid = f"bram-{p.lower()}"
-            c_res = await self.rcon.command(f"humanai worker charge {cid} {fee}")
-            if (c_res or "").startswith("PAID"):
-                res = await self.rcon.command(cmd)
-                if not (res or "").startswith("STARTED"):
-                    await self.rcon.command(f"humanai worker refund {cid} {fee}")
-                    return False, f"{res or 'ERR failed'} (credit refunded)"
-                return True, res
-            if not await self._take_emeralds_or_blocks(p, fee):
-                return False, f"requires {fee} Emeralds (paybox or inventory)."
-            res = await self.rcon.command(cmd)
-            if not (res or "").startswith("STARTED"):
-                await self._refund_emeralds_with_blocks(p, fee)
-                return False, f"{res or 'ERR failed'} (Emeralds refunded)"
-            return True, res
+            async with self._builder_lock:
+                return await self._charge_and_start_builder_v2(p, fee, cmd)
         if not await self.guardrails.take_item(p, "minecraft:emerald", fee):
             return False, f"requires {fee} Emeralds."
         res = await self.rcon.command(cmd)
@@ -7955,6 +7956,98 @@ class WorldDirector:
             await self.rcon.command(f"give {p} minecraft:emerald {fee}")
             return False, f"{res or 'ERR failed'} (Emeralds refunded)"
         return True, res
+
+    async def _charge_and_start_builder_v2(self, p: str, fee: int, cmd: str) -> tuple[bool, str]:
+        entry: dict[str, Any] = {
+            "player": p, "fee": fee, "paybox": True,
+            **{step: self.memory.new_token() for step in ("charge", "start", "refund")},
+        }
+        # Saved before any Emerald moves: if a reply is lost, `_tick_builder_contracts` settles it later.
+        self._builder_charges[entry["start"]] = entry
+        await self.memory.set_kv("bram_charges", self._builder_charges)
+        paid, _ = await self._run_once(entry["charge"], f"humanai worker charge bram-{p.lower()} {fee}")
+        if paid is None:
+            return False, self._msg("ledger_pending")
+        if not paid:
+            if not await self._take_emeralds_or_blocks(p, fee):
+                await self._settle_builder_charge(entry)
+                return False, f"requires {fee} Emeralds (paybox or inventory)."
+            entry["paybox"] = False
+            await self.memory.set_kv("bram_charges", self._builder_charges)
+        started, res = await self._run_once(entry["start"], cmd)
+        if started is None:
+            return False, self._msg("ledger_pending")
+        await self._settle_builder_charge(entry)
+        if started:
+            return True, res or "STARTED"
+        return False, f"{res or 'ERR failed'} ({'credit' if entry['paybox'] else 'Emeralds'} refunded)"
+
+    async def _settle_builder_charge(self, entry: dict[str, Any]) -> None:
+        """Close a building charge: keep the fee if the job started, else give it back exactly once."""
+        p, fee = str(entry["player"]), int(entry["fee"])
+        paid: int | None = 1
+        if entry["paybox"]:
+            paid, _ = await self._run_once(entry["charge"])
+        started, _ = await self._run_once(entry["start"])
+        if paid is None or started is None:
+            return
+        owed = fee if paid and not started else 0
+        if owed and entry["paybox"]:
+            credited, _ = await self._run_once(entry["refund"], f"humanai worker refund bram-{p.lower()} {fee}")
+            if credited is None:
+                return
+            if credited:
+                owed = 0
+        self._builder_charges.pop(entry["start"], None)
+        await self._refund_emeralds_with_blocks(p, owed, kv={"bram_charges": self._builder_charges})
+        await self._forget_ledger_tokens(entry["charge"], entry["start"], entry["refund"])
+
+    async def _bram_job(self) -> tuple[str, bool]:
+        """(lowercase owner of the job Bram is on, or '' if he is free; whether that job is paused)."""
+        status = await self.rcon.command("humanai builder status Bram") or ""
+        if not status.startswith("WORKING"):
+            return "", False
+        m = re.search(r"\bowner=(\S+)", await self.rcon.command("humanai builder audit Bram") or "")
+        if m:
+            owner = m.group(1).lower()
+        else:  # older mod: only sure when there is a single contract
+            owner = next(iter(self.active_builders)) if len(self.active_builders) == 1 else "?"
+        return owner, "PAUSED" in status
+
+    def _bram_is_taken(self, p_key: str, job: tuple[str, bool]) -> bool:
+        """True while Bram works for someone else. A paused job whose owner is offline steps aside in the mod."""
+        owner, paused = job
+        return owner not in {"", p_key} and not (paused and owner not in {o.lower() for o in self.online_players})
+
+    async def _bring_bram(self, p: str, job_owner: str) -> None:
+        """Bram comes to the contract holder who calls him, unless he is already near or busy with their job."""
+        ppos = await self.get_player_pos(p) or self.player_positions.get(p)
+        bpos = await self.get_player_pos("Bram")
+        if not ppos or (
+            bpos and (job_owner == p.lower() or (bpos[3] == ppos[3] and self._dist(bpos[:3], ppos[:3]) <= 48.0))
+        ):
+            return
+        bram_skin = str(self.roaming_cfgs.get("bram", {}).get("skin_source", "lumberjack"))
+        await self._preseed_skinrestorer_file("Bram", bram_skin, npc_id="bram")
+        if bpos:
+            await self.rcon.command("player Bram kill")
+        await self.rcon.command(
+            f"player Bram spawn at {ppos[0] + 2.0:.1f} {ppos[1]:.1f} {ppos[2] + 2.0:.1f} facing 0 0 in {ppos[3]} in survival"
+        )
+        await self.rcon.command("humanai worker register Bram")
+        await self._apply_fake_player_skin("Bram", bram_skin, npc_id="bram")
+
+    async def _stop_bram_contract(self, contract_id: str) -> int:
+        """Stop the contract in the mod and return its unused credit; raises if the server did not confirm."""
+        before = await self.rcon.command(f"humanai worker status {contract_id}")
+        try:
+            res = await self.rcon.command(f"humanai worker stop {contract_id}")
+        except Exception:  # noqa: BLE001
+            if "not_found" not in (await self.rcon.command(f"humanai worker status {contract_id}") or ""):
+                raise
+            res = (before or "").replace("credit=", "refund=")
+        m = re.search(r"refund=(\d+)", res or "")
+        return int(m.group(1)) if m else 0
 
     @staticmethod
     def _companion_v2_unit_cost(tier: str, wild_rangers_rep: int) -> int:

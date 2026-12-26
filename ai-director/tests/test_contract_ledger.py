@@ -345,5 +345,135 @@ class TestCompanionBalance(_Case):
         self.assertEqual(self.wealth("P01"), 16)
 
 
+class TestBramContract(_Case):
+    START = "humanai builder start Bram P01 flatten journeyman none north"
+
+    def bram(self, d: WorldDirector, *owners: str) -> None:
+        for p in owners:
+            d.active_builders[p.lower()] = {
+                "owner": p, "tier": "journeyman", "mc_name": "Bram", "v2": True, "contract_id": f"bram-{p.lower()}",
+            }
+
+    def paybox(self, start_reply: str) -> tuple[LossyRcon, dict[str, int]]:
+        box = {"credit": 50}
+
+        def charge(cmd: str) -> str:
+            box["credit"] -= int(cmd.split()[-1])
+            return "PAID"
+
+        def refund(cmd: str) -> str:
+            box["credit"] += int(cmd.split()[-1])
+            return "REFUNDED"
+
+        return self.rcon(["P01"], {
+            "humanai worker charge ": charge, "humanai worker refund ": refund, "humanai builder start ": start_reply,
+        }), box
+
+    async def test_lost_start_reply_keeps_fee_only_if_the_job_runs(self) -> None:
+        for reply, credit in (("STARTED FlattenArea ops=9", 30), ("ERR nothing_to_do", 50)):
+            rc, box = self.paybox(reply)
+            d = self.director(rc, ("P01",), bram_contract_v2=True)
+            rc.lose = lambda c: " run humanai builder start" in c
+            ok, _ = await d._charge_and_start_builder("P01", 20, self.START)
+            self.assertEqual((ok, box["credit"]), (credit == 30, credit))
+
+    async def test_outage_after_each_step_is_settled_once_after_restart(self) -> None:
+        for lost, reply, credit in (
+            ("worker charge", "STARTED x", 50), ("builder start", "STARTED x", 30),
+            ("builder start", "ERR busy", 50), ("worker refund", "ERR busy", 50),
+        ):
+            with self.subTest(lost=lost, reply=reply):
+                rc, box = self.paybox(reply)
+                d = self.director(rc, ("P01",), bram_contract_v2=True)
+                rc.lose, rc.down_after_loss = (lambda c, s=lost: f" run humanai {s}" in c), True
+                await d._charge_and_start_builder("P01", 20, self.START)
+                rc.down = False
+                d2 = self.director(rc, ("P01",), bram_contract_v2=True)
+                await self.start(d2)
+                for _ in range(3):
+                    await d2._tick_builder_contracts(time.time())
+                self.assertEqual(box["credit"], credit)
+                self.assertEqual(await self.mem.get_kv("bram_charges"), {})
+
+    async def test_bram_is_shared_once_the_job_is_done(self) -> None:
+        state = {"status": "WORKING FlattenArea 1/9 (11%)"}
+        rc = self.rcon(["P01", "P02"], {
+            "humanai builder status ": lambda _c: state["status"],
+            "humanai builder audit ": "AUDIT bot=Bram mode=FLATTEN paused=false owner=P01",
+        })
+        d = self.director(rc, ("P01", "P02"), bram_contract_v2=True)
+        self.bram(d, "P01")
+        with patch("src.world_director.asyncio.sleep", new=AsyncMock()):
+            self.assertFalse((await d._hire_builder("P02", "journeyman"))[0])
+            state["status"] += " PAUSED:Stone"
+            self.assertFalse((await d._hire_builder("P02", "journeyman"))[0])  # P01 is here and can restock
+            state["status"] = "IDLE"
+            self.assertTrue((await d._hire_builder("P02", "journeyman"))[0])
+        self.assertEqual(set(d.active_builders), {"p01", "p02"})
+
+    async def test_paused_job_of_an_absent_owner_does_not_block_bram(self) -> None:
+        rc = self.rcon(["P02"], {
+            "humanai builder status ": "WORKING FlattenArea 1/9 (11%) PAUSED:Stone",
+            "humanai builder audit ": "AUDIT bot=Bram paused=Stone owner=P01",
+        })
+        d = self.director(rc, ("P02",), bram_contract_v2=True)
+        self.bram(d, "P01")
+        with patch("src.world_director.asyncio.sleep", new=AsyncMock()):
+            self.assertTrue((await d._hire_builder("P02", "journeyman"))[0])
+
+    async def test_only_the_job_owner_can_cancel_or_send_bram_away(self) -> None:
+        rc = self.rcon(["P01", "P02"], {
+            "humanai builder status ": "WORKING FlattenArea 1/9 (11%)",
+            "humanai builder audit ": "AUDIT bot=Bram paused=false owner=P01",
+            "humanai worker stop ": "STOPPED id=bram-p02 refund=7 escrow_left=0",
+        })
+        d = self.director(rc, ("P01", "P02"), bram_contract_v2=True)
+        self.bram(d, "P01", "P02")
+        for tool in ("cancel_job", "resume_job", "dismiss_builder"):
+            d.brain.decide = AsyncMock(return_value=NpcDecision("Aye.", "neutral", tool, {}, 0, ""))  # type: ignore[method-assign]
+            await d._handle_builder_chat("P02", "@bram")
+        self.assertFalse([c for c in rc.log if c.startswith(("humanai builder cancel", "humanai builder resume", "player Bram"))])
+        self.assertEqual(set(d.active_builders), {"p01"})
+        self.assertEqual(self.wealth("P02"), 7)
+        d.brain.decide = AsyncMock(return_value=NpcDecision("Aye.", "neutral", "cancel_job", {}, 0, ""))  # type: ignore[method-assign]
+        await d._handle_builder_chat("P01", "@bram")
+        self.assertIn("humanai builder cancel Bram", rc.log)
+
+    async def test_lost_stop_reply_still_returns_the_credit(self) -> None:
+        state = {"open": True}
+
+        def stop(_c: str) -> str:
+            state["open"] = False
+            return "STOPPED id=bram-p01 refund=12"
+
+        rc = self.rcon(["P01"], {
+            "humanai worker stop ": stop,
+            "humanai worker status ": lambda _c: "WORKER id=bram-p01 credit=12 wages=3" if state["open"] else "ERR not_found",
+        })
+        d = self.director(rc, ("P01",), bram_contract_v2=True)
+        rc.lose = lambda c: c.startswith("humanai worker stop")
+        self.assertEqual(await d._stop_bram_contract("bram-p01"), 12)
+
+    async def test_director_restart_leaves_a_working_bram_alone(self) -> None:
+        await self.mem.set_kv("bram_v2_contracts", {"p01": {"owner": "P01", "tier": "journeyman", "mc_name": "Bram"}})
+        for status, killed in (("WORKING MoveStructure 5/90 (6%)", False), ("IDLE", True)):
+            rc = self.rcon(["Bram"], {"humanai builder status ": status, "humanai builder audit ": "AUDIT owner=P01"})
+            d = self.director(rc, bram_contract_v2=True)
+            await self.start(d)
+            self.assertEqual("player Bram kill" in rc.log, killed)
+            self.assertIn("p01", d.active_builders)
+
+    async def test_contract_made_while_the_flag_was_off_is_imported(self) -> None:
+        await self.start(self.director(self.rcon([]), bram_contract_v2=True))
+        await self.mem.set_kv("bram_v2_migrated", True)
+        off = self.director(self.rcon(["P01"]), ("P01",), bram_contract_v2=False)
+        await self.start(off)
+        with patch("src.world_director.asyncio.sleep", new=AsyncMock()):
+            self.assertTrue((await off._hire_builder("P01", "journeyman"))[0])
+        on = self.director(self.rcon(["P01", "Bram"]), bram_contract_v2=True)
+        await self.start(on)
+        self.assertIn("p01", on.active_builders)
+
+
 if __name__ == "__main__":
     unittest.main()
