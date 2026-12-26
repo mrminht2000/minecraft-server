@@ -1,6 +1,8 @@
 package dev.nguyenngocminh.mc1.humanai;
 
 import carpet.patches.EntityPlayerMPFake;
+import java.util.Arrays;
+import java.util.Set;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.entity.player.Player;
@@ -11,11 +13,15 @@ import net.minecraft.world.level.Level;
  * an NPC is around, and an NPC next to a mob farm neither blocks it nor keeps its mobs from despawning.
  */
 public final class NpcSpawnNeutrality {
+    /** Test servers only: comma separated bot names that count as real players, e.g. to measure a mob farm. */
+    private static final Set<String> TEST_PLAYERS = Set.copyOf(Arrays.asList(
+            System.getProperty("mc1.test.realPlayers", "").split(",")));
+
     private NpcSpawnNeutrality() {
     }
 
     public static boolean isNpc(Player player) {
-        return player instanceof EntityPlayerMPFake;
+        return player instanceof EntityPlayerMPFake && !TEST_PLAYERS.contains(player.getScoreboardName());
     }
 
     /** Closest player who is neither an NPC nor a spectator, or null when there is none in this dimension. */
