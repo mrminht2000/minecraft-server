@@ -75,6 +75,32 @@ public final class H6BramPolicy {
         return bramV2Enabled && !hasActiveJob && !ownerOnline && idleTicks >= OFFLINE_IDLE_LOGOUT_TICKS;
     }
 
+    /** Beyond this distance a returning Bram is put back at the building site instead of walking there. */
+    public static final double SITE_RETURN_DISTANCE = 48.0;
+
+    /**
+     * A job whose builder is not in the world is kept when v2 is on (he logs out and is woken again) or when it was
+     * just restored after a server restart. Otherwise it is cancelled and its blocks are refunded.
+     */
+    public static boolean keepJobWithoutBuilder(boolean bramV2Enabled, boolean serverRestarted) {
+        return bramV2Enabled || serverRestarted;
+    }
+
+    /** v2: only a waiting job of an offline owner, already written to disk, makes room for another player. */
+    public static boolean canParkJob(
+            boolean bramV2Enabled,
+            boolean paused,
+            boolean unsaved,
+            boolean sameOwner,
+            boolean ownerOnline
+    ) {
+        return bramV2Enabled && paused && !unsaved && !sameOwner && !ownerOnline;
+    }
+
+    public static boolean isFarFromSite(boolean sameDimension, double distance) {
+        return !sameDimension || distance > SITE_RETURN_DISTANCE;
+    }
+
     /**
      * Pick the first walkable Y offset downward from a target block (e.g. a high roof block)
      * so NpcNavigator routes to the ground underneath where scaffolding climbing takes over.

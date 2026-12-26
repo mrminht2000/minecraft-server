@@ -256,6 +256,14 @@ public final class H5CompanionPolicy {
         return score;
     }
 
+    /**
+     * Whether a companion joins its owner's attack on a mob. Villagers, pets, golems and livestock are left alone,
+     * even when the owner hits them, until they turn on the owner.
+     */
+    public static boolean shouldAssistAgainstMob(boolean isHostileMob, boolean targetsOwner) {
+        return isHostileMob || targetsOwner;
+    }
+
     /** Returns true if ally at (ax,ay,az) lies inside the segment S->T corridor within allyRadius. */
     public static boolean isLineOfFireBlockedByAlly(
             double sx, double sy, double sz,
