@@ -391,6 +391,21 @@ public final class H4KestrelPolicy {
         return avgMspt <= MAP_FILL_PAUSE_MSPT;
     }
 
+    /** The trip whose map gets the next chunk, longest waiting first; all trips together share the 2 chunks per second. */
+    public static String nextMapFill(Map<String, Long> lastFillTickByTrip, long ticksSinceAnyFill) {
+        if (ticksSinceAnyFill < 20L / MAP_FILL_CHUNKS_PER_SEC) return null;
+        String next = null;
+        for (Map.Entry<String, Long> e : lastFillTickByTrip.entrySet()) {
+            if (next == null || e.getValue() < lastFillTickByTrip.get(next)) next = e.getKey();
+        }
+        return next;
+    }
+
+    /** Items given to a dead player are lost at respawn, and a creative inventory destroys what does not fit. */
+    public static boolean canTakeItems(boolean alive, boolean creative, boolean spectator) {
+        return alive && !creative && !spectator;
+    }
+
     public static boolean shouldGuideWait(double playerDist) {
         return playerDist > GUIDE_WAIT_DISTANCE;
     }
