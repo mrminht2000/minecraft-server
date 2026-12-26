@@ -2279,14 +2279,21 @@ public final class HumanAiController {
 
         // FLEEING / RETURNED
         boolean noHitFromPlayer5s = (serverTick - state.lastHitByRealPlayerTick) >= HtCombatBarkPolicy.FLEE_TRIGGER_TICKS;
-        if (dist > HtCombatBarkPolicy.FLEE_MIN_DIST && noHitFromPlayer5s) {
-            state.fleeingTicks++;
+        if (dist > HtCombatBarkPolicy.FLEE_MIN_DIST && noHitFromPlayer5s && HtCombatBarkPolicy.hitsExchanged(
+                state.combatStartTick, state.lastBotHitTick, state.lastHitByRealPlayerTick)) {
+            if (state.fleeingTicks++ == 0) {
+                state.fleeStartPos = target.position();
+            }
             if (state.fleeingTicks >= HtCombatBarkPolicy.FLEE_TRIGGER_TICKS) {
-                if (!state.wasFleeing) {
-                    state.wasFleeing = true;
-                    state.telemetry.fleeCount++;
+                state.fleeingTicks = 0; // judge the next 5s window from a fresh position
+                if (HtCombatBarkPolicy.isMovingAway(bot.getX(), bot.getZ(),
+                        state.fleeStartPos.x, state.fleeStartPos.z, target.getX(), target.getZ())) {
+                    if (!state.wasFleeing) {
+                        state.wasFleeing = true;
+                        state.telemetry.fleeCount++;
+                    }
+                    state.pendingTickCues.add(HtCombatBarkPolicy.CueCode.FLEEING);
                 }
-                state.pendingTickCues.add(HtCombatBarkPolicy.CueCode.FLEEING);
             }
         } else {
             state.fleeingTicks = 0;

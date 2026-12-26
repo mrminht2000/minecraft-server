@@ -155,6 +155,18 @@ public final class HtCombatBarkPolicyTest {
         assertTrue(!HtCombatBarkPolicy.shouldEmitCombatSnapshot(1299L, 100L), "1199 ticks -> no snapshot");
         assertTrue(HtCombatBarkPolicy.shouldEmitCombatSnapshot(1300L, 100L), "1200 ticks -> emit snapshot");
 
+        // 11. A11: FLEEING needs traded hits and a player who really runs
+        assertTrue(!HtCombatBarkPolicy.hitsExchanged(1000L, 1000L, 1200L), "NPC has not landed a hit yet");
+        assertTrue(!HtCombatBarkPolicy.hitsExchanged(1000L, 1100L, 500L), "player has not hit in this fight");
+        assertTrue(HtCombatBarkPolicy.hitsExchanged(1000L, 1100L, 1200L), "both landed a hit");
+        assertTrue(HtCombatBarkPolicy.hitsExchanged(1000L, 1100L, 999L), "the provoking hit counts");
+        assertTrue(!HtCombatBarkPolicy.hitsExchanged(1000L, 1100L, 979L), "a hit from an earlier fight does not count");
+        assertTrue(HtCombatBarkPolicy.isMovingAway(0, 0, 17, 0, 30, 0), "ran 13 blocks away");
+        assertTrue(HtCombatBarkPolicy.isMovingAway(15, 0, 17, 0, 35, 0), "still fleeing when the NPC keeps up");
+        assertTrue(!HtCombatBarkPolicy.isMovingAway(0, 0, 20, 0, 20, 0), "standing still at range is not fleeing");
+        assertTrue(!HtCombatBarkPolicy.isMovingAway(0, 0, 20, -6, 20, 6), "strafing at range is not fleeing");
+        assertTrue(!HtCombatBarkPolicy.isMovingAway(0, 0, 30, 0, 18, 0), "coming closer is not fleeing");
+
         System.out.println("PASS: HtCombatBarkPolicyTest (" + passed + " assertions)");
     }
 }

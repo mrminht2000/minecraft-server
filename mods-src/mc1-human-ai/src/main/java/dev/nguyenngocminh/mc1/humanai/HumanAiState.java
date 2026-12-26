@@ -192,6 +192,7 @@ public final class HumanAiState {
     public int consecutiveBotHits = 0;
     public long lastLongFightBarkTick = -1L;
     public long lastSnapshotEmitTick = -1L;
+    public Vec3 fleeStartPos = null;
     public boolean prevBoxedInForBark = false;
     public final Set<HtCombatBarkPolicy.CueCode> pendingTickCues = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
