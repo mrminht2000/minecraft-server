@@ -477,7 +477,7 @@ public final class DorinMinerManager {
         if (bs.getBlock() instanceof SpawnerBlock) return "spawner";
         if (BuilderJobManager.isProtectedBlock(bs)) return "protected";
         if (NpcCampManager.isPlayerBuiltBlock(bs.getBlock())) return "player_built";
-        if (!c.dorinBellApproved && manager.isNearSanctuaryBell(lvl, bp, HumanAiManager.SANCTUARY_BELL_RADIUS)) {
+        if (!c.dorinBellApproved && manager.isNearSanctuaryBell(lvl, bp, HumanAiManager.NPC_BLOCK_GUARD_RADIUS)) {
             return "bell_zone";
         }
         if (BuilderJobManager.isBuildOwnershipEnabled()) {
