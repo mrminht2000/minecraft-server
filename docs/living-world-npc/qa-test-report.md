@@ -276,3 +276,50 @@ Chạy trên server cô lập `/home/ubuntu/mc1-h0-probe` (`127.0.0.1:25598`, `-
 
 - **Dọn dẹp & kiểm tra production:** `H5_TEST_EXIT=0`, `TEARDOWN_OK`; cả `6/6` container production giữ nguyên `StartedAt` và `restarts=0`.
 - **Mục chưa chạy (giữ nguyên minh bạch):** `HP-17` (chủ dự án xem God trên client thật), `HT-11` (chủ dự án đánh 3 trận thật duyệt Combat Bark).
+
+---
+
+## 12. Báo Cáo Phase `H6` — Thợ Xây `Bram` v2 & Tái Kiểm Toàn Bộ `F-1..F-11` (`feat/phase-h` • Jar SHA-256 `5f9306a0830d3e431db64a2d3ff70da2f62fc483a7de8f426761646a9fc4aac0`)
+
+- **Final H6 Jar:** `mods-custom/mc1-human-ai-1.0.0.jar` (`466,291` bytes).
+- **Commits:** `fed1568` (`H6BramPolicy` + `H6BramPolicyTest`) → `1d2c3c0` (nối Java `WorkerContractManager` `charge`/`refund` & chặn `WORKER_WAKE` khi rảnh, `BuilderJobManager` `NpcNavigator` + offline continuation/logout, `/humanai builder flag`, `/humanai worker charge|refund`, `architecture-and-protocol.md` Sec 15) → `671c1bf` (Python `migrate_legacy_builders_dict`, `BUILDER_DONE`, hợp đồng vô hạn & trừ rương lương trước túi đồ, `tests/test_phase_h6_bram.py`, `npc-catalog-and-economy.md` Sec 1.3B) → `9cc364a` (cổng leo giàn giáo `hDist <= 4.5` chống lặp bước xuống & sửa điều kiện/mục tiêu `BUILDER_NAV_BLINK`) → final H6 jar, harness & báo cáo QA.
+- **Kiểm thử offline:**
+  - Java (`scripts/test-human-ai-java.sh`): **15/15 suites, 12,808 assertions PASS** (`H6BramPolicyTest`: `33` assertions).
+  - Python `pyflakes src tests`: **0 lỗi**.
+  - Python `tests/test_phase_h6_bram.py`: **6/6 OK**.
+  - Python full suite (`unittest discover -s tests -q`): **258/258 OK**.
+  - `docker compose --env-file .env.example config --quiet`: **exit 0**.
+- **Lỗi thật bắt được & đã vá trong quá trình nghiệm thu `F-1..F-11`:**
+  1. Ở lượt chạy đầu với `--base-y 100` trên thế giới phẳng `y=-60`, `MoveTester` rơi xuống hố chết trong `F-1` nên Bram v2 tự logout sau `40` tick (đúng thiết kế) khiến `F-2..F-11` gặp `ERR offline` → chuyển sang `--base-y -60` (mặt đất phẳng) và tắt quái bằng gamerule MC `26.4.1` (`spawn_mobs`, `advance_time`, `advance_weather`).
+  2. `F-8` bắt được lỗi thật khi `climbWithScaffolding` kích hoạt ở `hDist <= 5.5` (ngoài tầm đánh/đặt `4.6`) làm Bram leo `-59 → -58 → -57` rồi bị `moveBuilderToward` kéo rơi xuống lặp vô hạn, kèm nhánh v2 kiểm sai `navSession.noProgressTicks` và blink về `approachTarget` dưới đất → đã sửa ở `9cc364a` (`shouldClimbScaffolding` + `shouldTriggerBuilderBlink` + blink về `Vec3.atBottomCenterOf(goal)`).
+  3. Trên thế giới phẳng ở `100 TPS`, cỏ từ lớp `y=-61` lan lên lớp `dirt` thử nghiệm của `F-8` (`y=-60`) nên cần đặt `gamerule random_tick_speed 0` khi chạy `scripts/test-bram-move-f3.py` trên superflat.
+- **Kiểm thử live H6 (`scripts/test-phase-h6.py`, MC `26.4.1`, `127.0.0.1:25599`, `--cpus=1.5`, `--memory=3g`, `BRAM_CONTRACT_V2=true`, `BRAM_MOVE_ENABLED=false`):**
+
+| ID | Kết quả | Bằng chứng đo trực tiếp |
+|---|---|---|
+| **H6-MIXIN-ZERO-ERR** | **Đạt** | `error_lines: []`, `flag_off: "BRAM_V2_FLAG=false"`, `flag_on: "BRAM_V2_FLAG=true"` |
+| **H6-PAYBOX-FLAT-CHARGE-AND-REFUND** | **Đạt** | `charge1: "PAID fee=14 credit=4"`, `chest_after: "[]"`, `charge2: "ERR insufficient_funds need=10 have=4"`, `refund1: "REFUNDED fee=14 credit=18"` |
+| **H6-NAVIGATOR-AND-SCAFFOLDING** | **Đạt** | `STARTED Blueprint:watchtower ops=169 speed=5t`, `final_status: "IDLE"`, `lantern_at_y9: true`, `scaffolding_left: 0` |
+| **H6-OFFLINE-MOVE-AND-IDLE-LOGOUT** | **Đạt** | `STARTED MoveStructure ops=52 speed=5t`, `owner_online_during: false`, `initial: 26`, `src_after: 0`, `dst_after: 26`, `bram_online_after_idle: false`, `logout_logged: true` |
+
+- **Tái kiểm đầy đủ `F-1..F-11` trên đúng jar H6 cuối (`scripts/test-bram-move-f3.py --base-y -60 --tick-rate 100 --confirm-non-production`, `BRAM_MOVE_ENABLED=true`, `BRAM_CONTRACT_V2=true`, gamerules `spawn_mobs=false`, `advance_time=false`, `advance_weather=false`, `random_tick_speed=0`, `53m3s`):**
+
+| ID | Kết quả | Chi tiết |
+|---|---|---|
+| **F-1** | **đạt** | `reached=True initial=575 src=0 dst=575 escrow=0 chest=0 dupe=0 loss=0 dropped=0` |
+| **F-2** | **đạt** | `reached=True expected=565 src=0 dst=565 escrow=0 chest=0 dupe=0 loss=0` |
+| **F-3** | **đạt** | `reached=True mode_ok=True initial=575 src_pre=1 src=1 dst=0 escrow=0 chest=574 dupe=0 loss=0` |
+| **F-4** | **đạt** | `10%:reached=True,src=0,dst=575,dupe=0,loss=0, 50%:reached=True,src=0,dst=575,dupe=0,loss=0, 90%:reached=True,src=0,dst=575,dupe=0,loss=0` |
+| **F-5** | **đạt** | `10%#1:mode=rolled_back,src=575,dst=0,chest=0,dupe=0,loss=0,wait=39s,autosave=48.3s, 10%#2:mode=rolled_back,src=575,dst=0,chest=0,dupe=0,loss=0,wait=55s,no_autosave_yet(boot=70.9s), 10%#3:mode=rolled_back,src=575,dst=0,chest=0,dupe=0,loss=0,wait=43s,no_autosave_yet(boot=58.5s), 50%#1:mode=rolled_back,src=575,dst=0,chest=0,dupe=0,loss=0,wait=39s,no_autosave_yet(boot=78.4s), 50%#2:mode=rolled_back,src=575,dst=0,chest=0,dupe=0,loss=0,wait=24s,no_autosave_yet(boot=63.8s), 50%#3:mode=rolled_back,src=575,dst=0,chest=0,dupe=0,loss=0,wait=56s,no_autosave_yet(boot=96.0s), 90%#1:mode=resumed,reached=True,src=0,dst=575,dupe=0,loss=0,wait=41s,autosave=26.4s, 90%#2:mode=resumed,reached=True,src=0,dst=575,dupe=0,loss=0,wait=54s,autosave=54.7s, 90%#3:mode=resumed,reached=True,src=0,dst=575,dupe=0,loss=0,wait=27s,autosave=34.5s` |
+| **F-5b** | **đạt** | `10%:mode=rolled_back,src=575,dst=0,chest=0,dupe=0,loss=0,wait=33s,autosave=42.1s, 50%:mode=rolled_back,src=575,dst=0,chest=0,dupe=0,loss=0,wait=52s,no_autosave_yet(boot=92.3s), 90%:mode=resumed,reached=True,src=0,dst=575,dupe=0,loss=0,wait=42s,autosave=25.9s, pre_first_autosave:mode=rolled_back,src=575,dst=0,chest=0,dupe=0,loss=0,wait=58s,no_autosave_yet(boot=75.8s)` |
+| **F-6** | **đạt** | `res=ERR blocked_target 6942 -59 5002 chest_intact=True coords=True expected=(6942,-59,5002)` |
+| **F-7** | **đạt** | `initial=575,mode=rolled_back,src=575,dst=0,chest=0,dupe=0,loss=0,wait=38s,no_autosave_yet(boot=77.6s)` |
+| **F-7b** | **đạt** | `normal:mode=rolled_back,src=575,dst=0,chest=0,dupe=0,loss=0,wait=49s,no_autosave_yet(boot=85.9s), save_off:mode=rolled_back,src=575,dst=0,chest=0,dupe=0,loss=0,wait=33s,no_autosave_yet(boot=68.0s)` |
+| **F-8** | **đạt** | `reached=True expected_total=775 src=0 dst=675 escrow=0 chest=100 chest_dirt=100 dupe=0 loss=0` |
+| **F-9** | **đạt** | `30%:reached=True,src_only=0,dst=575,chest=0,dupe=0,loss=0, 70%:reached=True,src_only=0,dst=575,chest=0,dupe=0,loss=0` |
+| **F-10** | **đạt** | `initial=575 restored_mode=NONE src=575 dst=0 escrow=0 chest=0 dupe=0 loss=0 autosave=49.4s` |
+| **F-10b** | **đạt** | `initial=575 autosave_pct=25% restored_mode=MOVE restored_escrow=231 src=244 dst=0 escrow=0 chest=331 dupe=0 loss=0 autosave=73.2s` |
+| **F-11** | **đạt** | `initial=192 chest_chunk=511 build_chunk=512 dist=4 built=44 chest=148 total=192 dupe=0 loss=0 wait=29s autosave=34.5s` |
+
+- **Dọn dẹp & kiểm tra production:** `H6_TEST_EXIT=0`, `F11_TEST_EXIT=0`, `TEARDOWN_OK`; cả `6/6` container production giữ nguyên `StartedAt` và `restarts=0`.
+- **Mục chưa chạy (giữ nguyên minh bạch):** `HP-17` (chủ dự án xem God trên client thật), `HT-11` (chủ dự án đánh 3 trận thật duyệt Combat Bark).

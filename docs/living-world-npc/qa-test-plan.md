@@ -179,6 +179,18 @@
 | **H5-LOOT** | **Đồng đội `Sera` hạ `Riven` thù địch; sau đó tiêu diệt `Sera`** | `H5-NO-LOOT-BOOST-AND-NO-DROP` | `MODE` thuộc `{NONE, BASIC_ONLY}` (không `FULL`), `0` vật phẩm rơi sau khi giết `Sera` |
 | **H5-FOUR** | **`4` đồng đội (`Sera`, `Finn`, `Elara`, `Garrick`) cùng hoạt động cho `4` chủ riêng** | `H5-FOUR-CONCURRENT-COMPANIONS` | Đủ `4/4` trạng thái `COMPANIONV2` đồng thời |
 
+### Suite O — Thợ Xây `Bram` v2 (`H6`, `BRAM_CONTRACT_V2=false`)
+
+| ID | Kịch bản kiểm thử | Cách thực hiện | Tiêu chí Đạt |
+|---|---|---|---|
+| **H6-POLICY** | **Trừ báo giá trọn gói (`credit → Emerald lẻ → Emerald Block`), hoàn phí, ngưỡng logout rảnh khi chủ offline (`40` tick), hạ độ cao tiếp cận mái cao, cổng leo giàn giáo (`hDist <= 4.5 && vDiff > 3.2`), điều kiện `BUILDER_NAV_BLINK`** | `H6BramPolicyTest` | `33/33` assertions PASS |
+| **H6-PY** | **Tắt cờ giữ hợp đồng `30` phút cũ; bật cờ tạo hợp đồng không thời hạn + rương lương; trừ rương lương trước rồi mới trừ túi (có hoàn tiền khi start lỗi); chuyển đổi `active_builders` đúng `1` lần sống qua restart lạnh; tự triệu hồi khi chat `@bram` lúc rảnh & gửi tóm tắt `BUILDER_DONE` khi chủ vào lại** | `tests/test_phase_h6_bram.py` | `6/6` OK, `pyflakes` sạch |
+| **H6-MIXIN** | **7 Mixin nạp sạch; cờ `builder flag` bật/tắt gọn** | `scripts/test-phase-h6.py` (`H6-MIXIN-ZERO-ERR`) | `0` lỗi Mixin, trả `BRAM_V2_FLAG=false/true` |
+| **H6-PAYBOX** | **Rương lương có `2` Emerald Block (`18E`), trừ `14E`, kiểm hết rương + còn `credit=4`, từ chối `10E`, hoàn `14E`** | `H6-PAYBOX-FLAT-CHARGE-AND-REFUND` | `PAID fee=14 credit=4`, `ERR insufficient_funds`, `REFUNDED fee=14 credit=18` |
+| **H6-NAV-SCAF** | **Xây `watchtower` (`grandmaster`) qua `NpcNavigator` + leo giàn giáo lên `Y+9`** | `H6-NAVIGATOR-AND-SCAFFOLDING` | `IDLE`, có `lantern` ở `Y+9`, `0` giàn giáo sót lại |
+| **H6-OFFLINE** | **Ngắt kết nối `OwnerH6` ngay khi bắt đầu `MOVE`, chờ xong rồi chờ rảnh `>40` tick** | `H6-OFFLINE-MOVE-AND-IDLE-LOGOUT` | `src=0`, `dst=initial`, tự logout & ghi `WORKER_IDLE_LOGOUT` |
+| **H6-F1-F11** | **Tái kiểm toàn bộ `14` kịch bản `F-1, F-2, F-3, F-4, F-5, F-5b, F-6, F-7, F-7b, F-8, F-9, F-10, F-10b, F-11` trên cùng jar H6 cuối (`BRAM_MOVE_ENABLED=true`, `BRAM_CONTRACT_V2=true`)** | `scripts/test-bram-move-f3.py --base-y -60 --tick-rate 100 --confirm-non-production` | `14/14` **đạt**, `dupe=0, loss=0`, `exit 0` |
+
 ---
 
 ## 3. Quy Trình Dọn Sạch Bắt Buộc Sau Mọi Đợt Chạy QA
