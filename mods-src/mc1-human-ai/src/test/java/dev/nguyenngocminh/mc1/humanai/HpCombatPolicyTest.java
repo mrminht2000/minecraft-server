@@ -19,6 +19,14 @@ public final class HpCombatPolicyTest {
         passed++;
     }
 
+    private static String offsets(double dx, double dy, double dz) {
+        StringBuilder sb = new StringBuilder();
+        for (int[] o : HpCombatPolicy.cageDigOffsets(dx, dy, dz)) {
+            sb.append('[').append(o[0]).append(',').append(o[1]).append(',').append(o[2]).append(']');
+        }
+        return sb.toString();
+    }
+
     public static void main(String[] args) {
         // 1. No counter-situation triggered before 4s (80 ticks) without landing a hit
         assertEquals(
@@ -102,7 +110,7 @@ public final class HpCombatPolicyTest {
         );
         assertEquals(
                 HpCombatPolicy.LeaveDecision.STAY,
-                HpCombatPolicy.evaluateLeaveCondition(4000L, 4000L, 4000L, 100L, false, true),
+                HpCombatPolicy.evaluateLeaveCondition(4000L, 4000L, 100L, 100L, false, true),
                 "stay at 3+ min zero damage if tactics NOT exhausted"
         );
         assertEquals(
@@ -115,6 +123,62 @@ public final class HpCombatPolicyTest {
                 HpCombatPolicy.evaluateLeaveCondition(3700L, 3700L, 100L, 100L, true, true),
                 "leave neutrally after 3 min zero damage and all tactics exhausted"
         );
+
+        // 7. A5: the 3-minute exit also opens in NORMAL and without a target
+        HpCombatPolicy.CounterSituation normal = HpCombatPolicy.CounterSituation.NORMAL;
+        HpCombatPolicy.CounterSituation kited = HpCombatPolicy.CounterSituation.KITED;
+        assertTrue(HpCombatPolicy.nothingLeftToTry(true, normal, 0), "NORMAL has no tactic to wait for");
+        assertTrue(HpCombatPolicy.nothingLeftToTry(false, kited, 0), "no target -> no tactic to wait for");
+        assertTrue(!HpCombatPolicy.nothingLeftToTry(true, kited, 0b011), "untried KITED tactic keeps the NPC fighting");
+        assertTrue(HpCombatPolicy.nothingLeftToTry(true, kited, 0b111), "all KITED tactics tried");
+        assertEquals(
+                HpCombatPolicy.LeaveDecision.LEAVE_STALEMATE,
+                HpCombatPolicy.evaluateLeaveCondition(3700L, 3700L, 100L, 100L,
+                        HpCombatPolicy.nothingLeftToTry(true, normal, 0), true),
+                "player hidden in a house nearby: NORMAL + 3 min zero damage -> leave"
+        );
+
+        // 8. A10 / D23: hit while walking away -> back to the fight
+        assertTrue(!HpCombatPolicy.shouldReturnToFight(5000L, 1400L), "old damage does not stop the walk-away");
+        assertTrue(!HpCombatPolicy.shouldReturnToFight(5000L, 4999L), "damage before the walk-away does not count");
+        assertTrue(HpCombatPolicy.shouldReturnToFight(5000L, 5000L), "hit in the tick it turned away counts");
+        assertTrue(HpCombatPolicy.shouldReturnToFight(5000L, 5060L), "hit while walking away counts");
+
+        // 9. A7: only blocks touching the body, toward the target, head level first
+        assertEquals("[1,1,0][1,0,0]", offsets(6.0, 0.0, 0.4), "straight +x");
+        assertEquals("[0,1,-1][0,0,-1][-1,1,0][-1,0,0]", offsets(-2.0, 0.0, -5.0), "bigger axis first");
+        assertEquals("[0,2,0][1,1,0][1,0,0]", offsets(1.5, 4.0, 0.0), "target overhead -> up first");
+        assertEquals("[1,1,0][1,0,0][0,2,0]", offsets(8.0, 3.0, 0.0), "target higher but far -> up last");
+        assertEquals("[0,2,0]", offsets(0.2, 3.0, -0.3), "target straight above -> only up");
+        assertEquals("", offsets(0.3, 0.0, 0.3), "target on top of the NPC -> nothing to dig");
+        for (double[] t : new double[][]{{9, 5, 9}, {-9, 0, 3}, {1, 9, -1}, {-3, -4, -3}}) {
+            for (int[] o : HpCombatPolicy.cageDigOffsets(t[0], t[1], t[2])) {
+                assertTrue(HpCombatPolicy.isNextToBody(o[0], o[1], o[2]), "every dig offset touches the body");
+                assertTrue(o[0] * t[0] >= 0 && o[2] * t[2] >= 0, "never digs away from the target");
+            }
+        }
+        assertTrue(!HpCombatPolicy.isNextToBody(2, 0, 0), "2 blocks away is out of reach");
+        assertTrue(!HpCombatPolicy.isNextToBody(1, 0, 1), "diagonal is not adjacent");
+        assertTrue(!HpCombatPolicy.isNextToBody(1, 2, 0), "above the head level at the side is not adjacent");
+        assertTrue(!HpCombatPolicy.isNextToBody(0, -1, 0), "the floor is never dug");
+
+        // 10. A7: leaning on an old stone wall is not a cage
+        assertTrue(HpCombatPolicy.isBoxedIn(3, 0, false), "3 blocked sides = cage");
+        assertTrue(!HpCombatPolicy.isBoxedIn(2, 500, false), "stuck in the corner of an old house -> do not dig");
+        assertTrue(HpCombatPolicy.isBoxedIn(1, 20, true), "stuck on a block placed in this fight -> dig");
+        assertTrue(!HpCombatPolicy.isBoxedIn(1, 19, true), "not stuck long enough");
+
+        // 11. A10: pillar needs headroom and at most one block per 8 ticks
+        assertEquals(HpCombatPolicy.PillarMove.PLACE, HpCombatPolicy.pillarMove(3.0, true, 8L), "8 ticks -> next block");
+        assertEquals(HpCombatPolicy.PillarMove.WAIT, HpCombatPolicy.pillarMove(3.0, true, 7L), "7 ticks -> wait on the pillar");
+        assertEquals(HpCombatPolicy.PillarMove.NONE, HpCombatPolicy.pillarMove(3.0, false, 100L), "ceiling -> no pillar");
+        assertEquals(HpCombatPolicy.PillarMove.NONE, HpCombatPolicy.pillarMove(1.0, true, 100L), "high enough -> stop");
+
+        // 12. A10: a Water Breathing NPC rises only for a target above it
+        assertTrue(!HpCombatPolicy.diverMustRise(-6.0), "target below -> dive");
+        assertTrue(!HpCombatPolicy.diverMustRise(0.0), "same depth -> stay level");
+        assertTrue(!HpCombatPolicy.diverMustRise(0.5), "bobbing at the same depth -> stay level");
+        assertTrue(HpCombatPolicy.diverMustRise(1.0), "target above -> swim up");
 
         System.out.println("PASS: HpCombatPolicyTest (" + passed + " assertions)");
     }

@@ -142,6 +142,19 @@ public final class H0NavigatorPolicyTest {
         check("ladder_climbable_cost_finite", H0NavigatorPolicy.climbableStepCost(true) < 5.0);
         check("non_climbable_rejected", Double.isInfinite(H0NavigatorPolicy.climbableStepCost(false)));
 
+        // 8. A6: repath pacing — "no path" must wait as well
+        check("fresh_state_paths_at_once", H0NavigatorPolicy.shouldRepath(true, true, 100L, 7));
+        for (int salt = -20; salt <= 20; salt++) {
+            check("empty_result_waits_at_least_12", !H0NavigatorPolicy.shouldRepath(true, true, 11L, salt));
+            check("empty_result_retries_by_20", H0NavigatorPolicy.shouldRepath(true, false, 20L, salt));
+        }
+        check("empty_retry_is_staggered", H0NavigatorPolicy.shouldRepath(true, false, 12L, 0)
+                && !H0NavigatorPolicy.shouldRepath(true, false, 12L, 8));
+        check("moving_goal_waits_5", !H0NavigatorPolicy.shouldRepath(false, true, 4L, 0));
+        check("moving_goal_repaths_at_5", H0NavigatorPolicy.shouldRepath(false, true, 5L, 0));
+        check("steady_goal_waits_12", !H0NavigatorPolicy.shouldRepath(false, false, 11L, 0));
+        check("steady_goal_repaths_at_12", H0NavigatorPolicy.shouldRepath(false, false, 12L, 0));
+
         System.out.println("PASS: H0NavigatorPolicyTest (" + passed + " assertions)");
     }
 }

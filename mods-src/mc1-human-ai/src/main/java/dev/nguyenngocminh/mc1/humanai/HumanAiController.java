@@ -93,7 +93,6 @@ public final class HumanAiController {
         if (state.walkRequestTicks > 0) state.walkRequestTicks--;
         if (state.retreatTicks > 0) state.retreatTicks--;
         if (state.retreatCooldownTicks > 0) state.retreatCooldownTicks--;
-        if (state.trapBreakCooldownTicks > 0) state.trapBreakCooldownTicks--;
         if (state.spearChargeTicks > 0) state.spearChargeTicks--;
         if (state.spearChargeCooldownTicks > 0) state.spearChargeCooldownTicks--;
         if (state.maceLeapTicks > 0) state.maceLeapTicks--;
@@ -172,24 +171,24 @@ public final class HumanAiController {
             }
         }
 
-        // Anti-Trap #2: Break strictly natural trap blocks (dirt, cobble, stone, sand, gravel, powder snow, cobweb, leaves)
-        // when suffocating, freezing, webbed, or boxed in — NEVER breaks player base structures!
-        if (state.trapBreakCooldownTicks == 0
-                && (bot.isInWall() || bot.getTicksFrozen() > 15
+        // Anti-Trap #2: Dig strictly natural blocks (dirt, stone, sand, gravel, powder snow, cobweb, leaves) out of the NPC's
+        // own two cells when suffocating, freezing or webbed. A cage around it is BREAK_CAGE_BLOCKS' job.
+        if (bot.isInWall() || bot.getTicksFrozen() > 15
                 || bot.level().getBlockState(bot.blockPosition()).is(Blocks.COBWEB)
-                || bot.level().getBlockState(bot.blockPosition()).is(Blocks.POWDER_SNOW)
-                || (state.stance == HumanAiState.Stance.HOSTILE && state.stuckTicks >= 18))) {
-            if (tryBreakNaturalTrapBlocks(bot, state, manager)) {
-                state.trapBreakCooldownTicks = 14;
-                state.stuckTicks = 0;
-            }
+                || bot.level().getBlockState(bot.blockPosition()).is(Blocks.POWDER_SNOW)) {
+            tryBreakNaturalTrapBlocks(bot, state, manager);
+        } else {
+            state.trapDig.clearDig(bot);
         }
 
-        if (bot.isInWater() || bot.isInLava()) {
-            NpcWaterHelper.setSwimUp(bot, pack, state.waterTracker, true);
-        } else {
-            NpcWaterHelper.setSwimUp(bot, pack, state.waterTracker, false);
+        boolean swimUp = bot.isInWater() || bot.isInLava();
+        if (swimUp && !bot.isInLava() && state.stance == HumanAiState.Stance.HOSTILE && state.targetUuid != null
+                && NpcWaterHelper.hasWaterBreathing(bot)) {
+            // HP.1.6: Thalassa dives after her target instead of being pushed to the surface
+            ServerPlayer prey = findPlayerByUuid(bot, state.targetUuid);
+            swimUp = prey == null || HpCombatPolicy.diverMustRise(prey.getY() - bot.getY());
         }
+        NpcWaterHelper.setSwimUp(bot, pack, state.waterTracker, swimUp);
 
         // Human-like Water MLG / Fire Extinguish (auto-cleaned after 1.1s, never ruins builds!)
         if ((state.policy.useWaterMlg || state.isCompanion)
@@ -300,6 +299,11 @@ public final class HumanAiController {
             }
         }
         state.lastPos = curPos;
+
+        // Every way out of HOSTILE ends the fight, so the next one starts with fresh leave timers
+        if (state.stance != HumanAiState.Stance.HOSTILE) {
+            state.combatStartTick = -1L;
+        }
 
         // HP.4: When universal per-tick water guard is swimming this non-combat NPC ashore, don't override movement!
         if (manager != null && manager.isWaterGuardActive(state.botName)) {
@@ -877,16 +881,19 @@ public final class HumanAiController {
     ) {
         ServerLevel level = bot.level();
         BlockPos goalBlock = BlockPos.containing(dest.x, dest.y, dest.z);
-        boolean needRepath = state.navPath.isEmpty()
-                || state.navIndex >= state.navPath.size()
-                || (state.tickAge - state.lastPathTick) >= 12L
-                || state.lastPathGoal == null
-                || state.lastPathGoal.distSqr(goalBlock) > 6.25;
-        if (needRepath) {
-            state.navPath = HumanPathfinder.findPath(level, bot.blockPosition(), goalBlock, 1400, NpcWaterHelper.hasWaterBreathing(bot));
-            state.navIndex = 0;
-            state.lastPathTick = state.tickAge;
-            state.lastPathGoal = goalBlock;
+        boolean goalMoved = state.lastPathGoal == null || state.lastPathGoal.distSqr(goalBlock) > 6.25;
+        if (H0NavigatorPolicy.shouldRepath(
+                state.navPath.isEmpty(), goalMoved, state.tickAge - state.lastPathTick, state.key.hashCode())) {
+            List<BlockPos> path = HumanPathfinder.findPath(
+                    level, bot.blockPosition(), goalBlock, 1400, NpcWaterHelper.hasWaterBreathing(bot),
+                    manager.getNavigator().getGlobalBudget(), manager.getServerTick()
+            );
+            if (path != null) {
+                state.navPath = path;
+                state.navIndex = 0;
+                state.lastPathTick = state.tickAge;
+                state.lastPathGoal = goalBlock;
+            }
         }
 
         while (state.navIndex < state.navPath.size()) {
@@ -922,13 +929,16 @@ public final class HumanAiController {
         );
         boolean intentionalPause = bot.isUsingItem() || state.shieldTicks > 0 || state.isEatingGapple || state.isEatingChorus;
         int effectiveStuck = Math.max(state.stuckTicks, state.anchorStuckTicks);
+        // HP.3 distances are to the opponent; `dest` may be cover, shore or an intercept point
+        Vec3 foePos = inCombatNow ? opponentPos(bot, state) : null;
+        double foeDist = (foePos != null) ? bot.position().distanceTo(foePos) : Double.MAX_VALUE;
         boolean triggerMove = inCombatNow
-                ? HpBlinkPolicy.canCombatStuckBlink(intentionalPause, effectiveStuck, bot.position().distanceTo(dest), cdReady)
+                ? HpBlinkPolicy.canCombatStuckBlink(intentionalPause, effectiveStuck, foeDist, cdReady)
                 : HpBlinkPolicy.canNavBlink(intentionalPause, effectiveStuck, cdReady);
         if (triggerMove) {
             HumanPathfinder.UnstuckAbility ability = HumanPathfinder.resolveAbility(bot.getScoreboardName(), state.style);
             HumanPathfinder.UnstuckPlan plan = HumanPathfinder.planUnstuck(
-                    bot, dest, ability, inCombatNow, inCombatNow ? dest : null, state.navPath, cdReady, effectiveStuck >= 40
+                    bot, dest, ability, inCombatNow, foePos, state.navPath, cdReady, effectiveStuck >= 40
             );
             if (plan.move() != HpBlinkPolicy.TeleportMove.NONE && plan.landing() != null) {
                 if (inCombatNow && HpBlinkPolicy.isCombatBlinkMove(plan.move())) {
@@ -993,18 +1003,24 @@ public final class HumanAiController {
             pack.setStrafing(0.0f);
             pack.setSprinting(sprint);
             boolean stepUp = usingPath && (state.navPath.get(state.navIndex).getY() > bot.getY() + 0.35);
-            if (bot.isInWater()) {
-                NpcWaterHelper.setSwimUp(bot, pack, state.waterTracker, true);
-            } else if (bot.onGround() && state.jumpCooldownTicks == 0 && (stepUp || bot.horizontalCollision)) {
-                triggerJump(pack, state, 7);
-            } else {
-                tryObstacleJump(bot, pack, state, state.currentYaw);
+            if (!state.waterTracker.swimUpActive) {
+                if (bot.onGround() && state.jumpCooldownTicks == 0 && (stepUp || bot.horizontalCollision)) {
+                    triggerJump(pack, state, 7);
+                } else {
+                    tryObstacleJump(bot, pack, state, state.currentYaw);
+                }
             }
         } else {
             pack.setForward(0.25f);
             pack.setStrafing(state.strafeDir * 0.85f);
             pack.setSprinting(false);
         }
+    }
+
+    private static Vec3 opponentPos(ServerPlayer bot, HumanAiState state) {
+        java.util.UUID foe = state.isCompanion ? state.mobTargetUuid : state.targetUuid;
+        Entity e = (foe != null) ? bot.level().getEntity(foe) : null;
+        return (e != null) ? e.position() : null;
     }
 
     private static void syncNightTorch(ServerPlayer bot, HumanAiState state) {
@@ -1135,6 +1151,21 @@ public final class HumanAiController {
 
         ServerPlayer target = resolveCombatTarget(bot, state, manager);
 
+        // --- Priority 0 (HP.1): breathing comes before walking away, waiting without a target or fighting a mob ---
+        if (tickAirSupply(bot, pack, state, manager, target, serverTick)) {
+            if (target != null) {
+                state.lastTargetPos = target.position();
+            }
+            return;
+        }
+
+        // D23: hit while walking away -> back to the fight
+        if (state.walkingAwayTicks > 0
+                && HpCombatPolicy.shouldReturnToFight(state.walkAwayStartTick, state.lastCombatDamageTick)) {
+            state.walkingAwayTicks = 0;
+            state.lastTargetWithin64Tick = serverTick;
+        }
+
         // --- HP.2: Walking away neutrally after valid leave condition (60s no player within 64m, or 3m stalemate after all tactics) ---
         if (state.walkingAwayTicks > 0) {
             state.walkingAwayTicks--;
@@ -1186,18 +1217,26 @@ public final class HumanAiController {
         if (anyCombatPlayer64) {
             state.lastTargetWithin64Tick = serverTick;
         }
-        boolean allTried = (state.activeSituation != HpCombatPolicy.CounterSituation.NORMAL)
-                && HpCombatPolicy.allTacticsTried(state.activeSituation, state.tacticsTriedMask);
         HpCombatPolicy.LeaveDecision leaveDec = HpCombatPolicy.evaluateLeaveCondition(
                 serverTick,
                 state.lastTargetWithin64Tick,
-                state.lastCombatDamageTick,
+                lastFightDamageTick(state, manager),
                 state.combatStartTick,
-                allTried,
+                HpCombatPolicy.nothingLeftToTry(target != null, state.activeSituation, state.tacticsTriedMask),
                 anyCombatPlayer64
         );
-        if (leaveDec != HpCombatPolicy.LeaveDecision.STAY && !state.duelMode) {
+        if (state.duelMode && (target == null || leaveDec != HpCombatPolicy.LeaveDecision.STAY)) {
+            // Opponent logged out, changed dimension, got away, or nobody can hit the other: same end as a won duel
+            stopActiveCombatItems(bot, pack, state);
+            state.duelMode = false;
+            state.targetUuid = null;
+            state.targetName = null;
+            state.stance = HumanAiState.Stance.PATROL;
+            return;
+        }
+        if (leaveDec != HpCombatPolicy.LeaveDecision.STAY) {
             state.walkingAwayTicks = 120;
+            state.walkAwayStartTick = serverTick;
             state.walkAwayTargetName = (state.targetName != null && !state.targetName.isBlank()) ? state.targetName : "unknown";
             state.walkAwayReason = (leaveDec == HpCombatPolicy.LeaveDecision.LEAVE_NO_PLAYER) ? "no_player_60s" : "stalemate_3m";
             return;
@@ -1208,11 +1247,7 @@ public final class HumanAiController {
             pack.setForward(0.0f);
             pack.setStrafing(0.0f);
             pack.setSprinting(false);
-            if (!anyCombatPlayer64) {
-                // Wait out the 60s LEAVE_NO_PLAYER timer while staying vigilant — do NOT clear target history prematurely!
-                return;
-            }
-            state.duelMode = false;
+            // Wait out the leave timers while staying vigilant — do NOT clear target history prematurely!
             return;
         }
 
@@ -1247,79 +1282,24 @@ public final class HumanAiController {
             state.telemetry.sample(dist, heightDiff, target.isBlocking(), sprintingAway);
         }
 
+        // One cage scan per tick, shared by the bark cues, the situation check and the digging tactic
+        BlockPos cageBlock = findCageBlock(bot, state, manager, target);
+
         // HT.3 / HT.4: Detect combat bark cues, flush with rate limits, and emit COMBAT_SNAPSHOT (every 60s)
         if (!state.duelMode && manager != null) {
-            tickCombatBarksAndSnapshot(bot, state, target, manager, serverTick, dist, heightDiff, hpRatio);
-        }
-
-        // --- Priority 0 (HP.1): Air-supply & surface priority overrides eating/shield/retreat ---
-        boolean hasWb = NpcWaterHelper.hasWaterBreathing(bot);
-        boolean inWater = bot.isInWater();
-        float airRatio = NpcWaterHelper.getAirRatio(bot);
-        if (inWater && !hasWb) {
-            BlockPos headPos = BlockPos.containing(bot.getX(), bot.getEyeY(), bot.getZ());
-            NpcWaterHelper.AirEscapeResult airEsc = NpcWaterHelper.findAirEscape(bot.level(), headPos, manager, 400, 16);
-            HpSwimPolicy.AirDecision airDec = HpSwimPolicy.evaluateAir(
-                    airRatio, true, true, airEsc.upwardBlocked(), false, state.waterTracker.recoveringAir
-            );
-            state.waterTracker.recoveringAir = airDec.recoveringAir();
-            if (airDec.action() == HpSwimPolicy.AirAction.EMERGENCY_BLINK) {
-                Vec3 airSpot = NpcWaterHelper.findEmergencyAirSpot(bot.level(), bot.blockPosition(), 16);
-                if (airSpot != null) {
-                    double dAir = airSpot.distanceTo(bot.position());
-                    bot.level().sendParticles(ParticleTypes.BUBBLE_POP, bot.getX(), bot.getY() + 1.0, bot.getZ(), 18, 0.4, 0.5, 0.4, 0.05);
-                    bot.setPos(airSpot.x, airSpot.y, airSpot.z);
-                    bot.setDeltaMovement(Vec3.ZERO);
-                    bot.fallDistance = 0.0f;
-                    state.waterTracker.clearDig(bot);
-                    // HP.1.2 / HP.3: bypasses cooldown when suffocating, then applies EMERGENCY_BLINK cooldown afterward!
-                    state.lastTeleportTick = serverTick;
-                    state.lastTeleportMove = HpBlinkPolicy.TeleportMove.EMERGENCY_BLINK;
-                    long cdAir = HpBlinkPolicy.combatCooldownTicks(HpBlinkPolicy.TeleportMove.EMERGENCY_BLINK, HpBlinkPolicy.getConfiguredPvpCooldownPercent());
-                    HumanAiManager.LOGGER.info(String.format(
-                            java.util.Locale.ROOT,
-                            "[MC1-HUMAN-AI] TELEPORT %s move=AIR_EMERGENCY_BLINK combat=true cd_ticks=%d dist=%.1f tick=%d",
-                            state.botName, cdAir, dAir, serverTick
-                    ));
-                }
-                NpcWaterHelper.setSwimUp(bot, pack, state.waterTracker, true);
-                return;
-            }
-            if (airDec.mustSurface()) {
-                stopActiveCombatItems(bot, pack, state);
-                NpcWaterHelper.setSwimUp(bot, pack, state.waterTracker, true);
-                if (airDec.action() == HpSwimPolicy.AirAction.DIG_FOR_AIR && airEsc.digBlock() != null) {
-                    NpcWaterHelper.tickProgressiveDig(bot, bot.level(), airEsc.digBlock(), state.waterTracker, manager, null);
-                } else {
-                    state.waterTracker.clearDig(bot);
-                    if (airEsc.foundAir() && airEsc.firstStep() != null && !airEsc.firstStep().equals(headPos)) {
-                        Vec3 step = Vec3.atCenterOf(airEsc.firstStep());
-                        smoothLookAt(bot, pack, state, step, 30.0f);
-                        pack.setForward(1.0f);
-                        pack.setSprinting(false);
-                    }
-                }
-                // Still strike back if target is right within melee reach while surfacing!
-                if (dist <= MELEE_REACH && bot.hasLineOfSight(target) && bot.getAttackStrengthScale(0.5f) >= 0.90f) {
-                    bot.attack(target);
-                    bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-                    bot.resetAttackStrengthTicker();
-                }
-                return;
-            }
-            state.waterTracker.clearDig(bot);
-        } else {
-            state.waterTracker.recoveringAir = false;
-            state.waterTracker.clearDig(bot);
+            tickCombatBarksAndSnapshot(bot, state, target, manager, serverTick, dist, heightDiff, hpRatio, cageBlock != null);
         }
 
         // HP.1.7: Target deep underwater -> non-water-breathing NPCs hold on surface/shore and use ranged instead of diving!
-        if (!hasWb && NpcWaterHelper.isTargetDeepUnderwater(bot.level(), target)) {
+        if (!NpcWaterHelper.hasWaterBreathing(bot) && NpcWaterHelper.isTargetDeepUnderwater(bot.level(), target)) {
             if (bot.isInWater()) {
                 NpcWaterHelper.setSwimUp(bot, pack, state.waterTracker, true);
-                Vec3 shore = NpcWaterHelper.findNearestDryShore(bot.level(), bot.blockPosition(), 16);
-                if (shore != null) {
-                    moveTowardPoint(bot, pack, state, manager, shore, false);
+                if (serverTick - state.combatShoreScanTick >= 20L) {
+                    state.combatShoreScanTick = serverTick; // "no shore" is remembered as well
+                    state.combatShore = NpcWaterHelper.findNearestDryShore(bot.level(), bot.blockPosition(), 16);
+                }
+                if (state.combatShore != null) {
+                    moveTowardPoint(bot, pack, state, manager, state.combatShore, false);
                     return;
                 }
             }
@@ -1413,7 +1393,7 @@ public final class HumanAiController {
         // --- Priority A3 (HP.2): 5-Situation Rotating Counter-Tactic Engine (every 6-10s when no hit in >= 4s) ---
         long ticksSinceHit = (state.lastBotHitTick >= 0L) ? Math.max(0L, serverTick - state.lastBotHitTick) : 0L;
         boolean hasLosTarget = bot.hasLineOfSight(target);
-        boolean boxedInNow = isBoxedInAgainstTarget(bot, state, manager, target);
+        boolean boxedInNow = cageBlock != null;
         boolean narrowSlitNow = !boxedInNow && !hasLosTarget && isTargetBehindNarrowSlit(bot, target);
         HpCombatPolicy.CounterSituation curSit = HpCombatPolicy.classifySituation(
                 ticksSinceHit, true, dist, heightDiff, hasLosTarget, narrowSlitNow, boxedInNow
@@ -1434,7 +1414,7 @@ public final class HumanAiController {
                     state.tacticsTriedMask |= HpCombatPolicy.tacticBit(curSit, state.tacticRotationIdx);
                 }
             }
-            if (tickCounterTactic(bot, pack, state, manager, target, targetVel, dist, heightDiff)) {
+            if (tickCounterTactic(bot, pack, state, manager, target, targetVel, dist, heightDiff, cageBlock)) {
                 return;
             }
         } else {
@@ -2251,13 +2231,13 @@ public final class HumanAiController {
             long serverTick,
             double dist,
             double heightDiff,
-            float hpRatio
+            float hpRatio,
+            boolean boxedNow
     ) {
         if (target == null || manager.isFakeOrManagedPlayer(target)) {
             return;
         }
         // Snapshot telemetry signals + 5-situation cues
-        boolean boxedNow = isBoxedInAgainstTarget(bot, state, manager, target);
         if (boxedNow && !state.prevBoxedInForBark) {
             state.telemetry.trappedCount++;
         }
@@ -2279,14 +2259,21 @@ public final class HumanAiController {
 
         // FLEEING / RETURNED
         boolean noHitFromPlayer5s = (serverTick - state.lastHitByRealPlayerTick) >= HtCombatBarkPolicy.FLEE_TRIGGER_TICKS;
-        if (dist > HtCombatBarkPolicy.FLEE_MIN_DIST && noHitFromPlayer5s) {
-            state.fleeingTicks++;
+        if (dist > HtCombatBarkPolicy.FLEE_MIN_DIST && noHitFromPlayer5s && HtCombatBarkPolicy.hitsExchanged(
+                state.combatStartTick, state.lastBotHitTick, state.lastHitByRealPlayerTick)) {
+            if (state.fleeingTicks++ == 0) {
+                state.fleeStartPos = target.position();
+            }
             if (state.fleeingTicks >= HtCombatBarkPolicy.FLEE_TRIGGER_TICKS) {
-                if (!state.wasFleeing) {
-                    state.wasFleeing = true;
-                    state.telemetry.fleeCount++;
+                state.fleeingTicks = 0; // judge the next 5s window from a fresh position
+                if (HtCombatBarkPolicy.isMovingAway(bot.getX(), bot.getZ(),
+                        state.fleeStartPos.x, state.fleeStartPos.z, target.getX(), target.getZ())) {
+                    if (!state.wasFleeing) {
+                        state.wasFleeing = true;
+                        state.telemetry.fleeCount++;
+                    }
+                    state.pendingTickCues.add(HtCombatBarkPolicy.CueCode.FLEEING);
                 }
-                state.pendingTickCues.add(HtCombatBarkPolicy.CueCode.FLEEING);
             }
         } else {
             state.fleeingTicks = 0;
@@ -2336,6 +2323,79 @@ public final class HumanAiController {
 
         manager.maybeEmitCombatSnapshot(bot, state, target);
         manager.flushCombatCues(bot, state, target);
+    }
+
+    /** HP.1 for a hostile NPC in water. Returns true when breathing took this tick. {@code target} may be null. */
+    private static boolean tickAirSupply(
+            ServerPlayer bot,
+            EntityPlayerActionPack pack,
+            HumanAiState state,
+            HumanAiManager manager,
+            ServerPlayer target,
+            long serverTick
+    ) {
+        if (!bot.isInWater() || NpcWaterHelper.hasWaterBreathing(bot)) {
+            state.waterTracker.recoveringAir = false;
+            state.waterTracker.clearDig(bot);
+            return false;
+        }
+        BlockPos headPos = BlockPos.containing(bot.getX(), bot.getEyeY(), bot.getZ());
+        NpcWaterHelper.AirEscapeResult airEsc = NpcWaterHelper.findAirEscape(bot.level(), headPos, manager, 400, 16);
+        HpSwimPolicy.AirDecision airDec = HpSwimPolicy.evaluateAir(
+                NpcWaterHelper.getAirRatio(bot), true, true, airEsc.upwardBlocked(), false, state.waterTracker.recoveringAir
+        );
+        state.waterTracker.recoveringAir = airDec.recoveringAir();
+        if (!airDec.mustSurface()) {
+            state.waterTracker.clearDig(bot);
+            return false;
+        }
+        NpcWaterHelper.setSwimUp(bot, pack, state.waterTracker, true);
+        boolean emergency = airDec.action() == HpSwimPolicy.AirAction.EMERGENCY_BLINK;
+        Vec3 airSpot = emergency ? NpcWaterHelper.findEmergencyAirSpot(bot.level(), bot.blockPosition(), 16) : null;
+        if (airSpot != null) {
+            double dAir = airSpot.distanceTo(bot.position());
+            bot.level().sendParticles(ParticleTypes.BUBBLE_POP, bot.getX(), bot.getY() + 1.0, bot.getZ(), 18, 0.4, 0.5, 0.4, 0.05);
+            bot.setPos(airSpot.x, airSpot.y, airSpot.z);
+            bot.setDeltaMovement(Vec3.ZERO);
+            bot.fallDistance = 0.0f;
+            state.waterTracker.clearDig(bot);
+            // HP.1.2 / HP.3: bypasses cooldown when suffocating, then applies EMERGENCY_BLINK cooldown afterward!
+            state.lastTeleportTick = serverTick;
+            state.lastTeleportMove = HpBlinkPolicy.TeleportMove.EMERGENCY_BLINK;
+            long cdAir = HpBlinkPolicy.combatCooldownTicks(HpBlinkPolicy.TeleportMove.EMERGENCY_BLINK, HpBlinkPolicy.getConfiguredPvpCooldownPercent());
+            HumanAiManager.LOGGER.info(String.format(
+                    java.util.Locale.ROOT,
+                    "[MC1-HUMAN-AI] TELEPORT %s move=AIR_EMERGENCY_BLINK combat=true cd_ticks=%d dist=%.1f tick=%d",
+                    state.botName, cdAir, dAir, serverTick
+            ));
+            return true;
+        }
+        stopActiveCombatItems(bot, pack, state);
+        // No blink spot is no reason to stop: digBlock is only set when no open water leads to air
+        if ((emergency || airDec.action() == HpSwimPolicy.AirAction.DIG_FOR_AIR) && airEsc.digBlock() != null) {
+            NpcWaterHelper.tickProgressiveDig(bot, bot.level(), airEsc.digBlock(), state.waterTracker, manager, null);
+        } else {
+            state.waterTracker.clearDig(bot);
+            if (airEsc.foundAir() && airEsc.firstStep() != null && !airEsc.firstStep().equals(headPos)) {
+                smoothLookAt(bot, pack, state, Vec3.atCenterOf(airEsc.firstStep()), 30.0f);
+                pack.setForward(1.0f);
+                pack.setSprinting(false);
+            }
+        }
+        // Still strike back if target is right within melee reach while surfacing!
+        if (target != null) {
+            strikeIfInReach(bot, state, target, bot.distanceTo(target));
+        }
+        return true;
+    }
+
+    private static void strikeIfInReach(ServerPlayer bot, HumanAiState state, ServerPlayer target, double dist) {
+        if (state.postBlinkAttackLockTicks == 0 && dist <= MELEE_REACH
+                && bot.hasLineOfSight(target) && bot.getAttackStrengthScale(0.5f) >= 0.90f) {
+            bot.attack(target);
+            bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+            bot.resetAttackStrengthTicker();
+        }
     }
 
     // =========================================================================
@@ -2477,38 +2537,21 @@ public final class HumanAiController {
         return !foundFloor;
     }
 
-    private static boolean isNaturalTrapBlock(Block b) {
-        return NpcWaterHelper.isNaturalDiggableBlock(b);
-    }
-
-    private static boolean tryBreakNaturalTrapBlocks(ServerPlayer bot, HumanAiState state, HumanAiManager manager) {
+    private static void tryBreakNaturalTrapBlocks(ServerPlayer bot, HumanAiState state, HumanAiManager manager) {
         ServerLevel level = bot.level();
-        // Respect player Sanctuary Bells (24 blocks): never break blocks inside a Sanctuary base/farm!
-        if (manager != null && manager.isNearSanctuaryBell(level, bot.blockPosition(), 24)) {
-            return false;
-        }
         BlockPos feet = bot.blockPosition();
-        BlockPos head = feet.above();
-        double rad = Math.toRadians(state.currentYaw);
-        double fx = -Math.sin(rad);
-        double fz = Math.cos(rad);
-        BlockPos frontFeet = BlockPos.containing(bot.getX() + fx * 1.05, bot.getY() + 0.2, bot.getZ() + fz * 1.05);
-        BlockPos frontHead = frontFeet.above();
-
-        BlockPos[] candidates = {head, feet, frontHead, frontFeet, head.above()};
-        int broken = 0;
-        for (BlockPos pos : candidates) {
-            BlockState bs = level.getBlockState(pos);
-            if (isNaturalTrapBlock(bs.getBlock()) && !NpcCampManager.isPlayerBuiltBlock(bs.getBlock())) {
-                if (level.destroyBlock(pos, true, bot)) {
-                    bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-                    state.telemetry.trapBreakCount++;
-                    broken++;
-                    if (broken >= 2) break;
-                }
+        for (BlockPos pos : new BlockPos[]{feet.above(), feet}) {
+            if (!NpcWaterHelper.isNaturalDiggableBlock(level.getBlockState(pos).getBlock())) {
+                continue;
             }
+            // D6 (24-block Bell) is enforced by tickProgressiveDig
+            if (NpcWaterHelper.tickProgressiveDig(bot, level, pos, state.trapDig, manager, null)) {
+                state.telemetry.trapBreakCount++;
+                state.stuckTicks = 0;
+            }
+            return;
         }
-        return broken > 0;
+        state.trapDig.clearDig(bot);
     }
 
     private static boolean blocksMovement(ServerLevel level, BlockPos pos) {
@@ -2764,12 +2807,26 @@ public final class HumanAiController {
                 if (bot.distanceToSqr(p) <= maxSq) return true;
                 continue;
             }
-            if (manager.isFakeOrManagedPlayer(p)) continue;
+            if (manager.isFakeOrManagedPlayer(p) || manager.isProtectedAfkTarget(p)) continue;
             if (bot.distanceToSqr(p) <= maxSq) {
                 return true;
             }
         }
         return false;
+    }
+
+    /** Latest damage traded by this NPC or its squad: a cleric nobody hits must not leave a running fight (D23). */
+    private static long lastFightDamageTick(HumanAiState state, HumanAiManager manager) {
+        long last = state.lastCombatDamageTick;
+        String squad = state.policy.squadId;
+        if (squad != null && !squad.isBlank() && !squad.equalsIgnoreCase("none")) {
+            for (HumanAiState mate : manager.listStates()) {
+                if (mate.stance == HumanAiState.Stance.HOSTILE && squad.equals(mate.policy.squadId)) {
+                    last = Math.max(last, mate.lastCombatDamageTick);
+                }
+            }
+        }
+        return last;
     }
 
     private static Vec3 findCoverPosition(ServerPlayer bot, Vec3 threatPos, int radius) {
@@ -2803,23 +2860,6 @@ public final class HumanAiController {
         return null;
     }
 
-    private static boolean isBoxedInAgainstTarget(
-            ServerPlayer bot, HumanAiState state, HumanAiManager manager, ServerPlayer target
-    ) {
-        if (findBreakableCageBlock(bot, state, manager, target) == null) {
-            return false;
-        }
-        ServerLevel level = bot.level();
-        BlockPos feet = bot.blockPosition();
-        int blockedSides = 0;
-        for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
-            if (blocksMovement(level, feet.offset(d[0], 0, d[1])) || blocksMovement(level, feet.offset(d[0], 1, d[1]))) {
-                blockedSides++;
-            }
-        }
-        return blockedSides >= 3 || state.stuckTicks >= 20;
-    }
-
     private static boolean isTargetBehindNarrowSlit(ServerPlayer bot, ServerPlayer target) {
         ServerLevel level = bot.level();
         Vec3 from = bot.getEyePosition();
@@ -2839,36 +2879,59 @@ public final class HumanAiController {
         return solidHits >= 1 && solidHits <= 4;
     }
 
-    private static BlockPos findBreakableCageBlock(
+    /**
+     * The block a boxed-in NPC digs to get at its target, or null when it is not boxed in.
+     * Keeps the block it already started, so a circling player cannot reset the progress.
+     */
+    private static BlockPos findCageBlock(
             ServerPlayer bot, HumanAiState state, HumanAiManager manager, ServerPlayer target
     ) {
         ServerLevel level = bot.level();
-        if (manager != null && manager.isNearSanctuaryBell(level, bot.blockPosition(), 24)) {
-            return null; // D6: NEVER break blocks inside Sanctuary Bell zone!
-        }
         BlockPos feet = bot.blockPosition();
-        BlockPos best = null;
-        double bestScore = Double.MAX_VALUE;
-        for (int dx = -4; dx <= 4; dx++) {
-            for (int dy = 0; dy <= 2; dy++) {
-                for (int dz = -4; dz <= 4; dz++) {
-                    BlockPos pos = feet.offset(dx, dy, dz);
-                    if (pos.distSqr(feet) > 25.0) continue; // <= 5 blocks
-                    BlockState bs = level.getBlockState(pos);
-                    if (bs.isAir() || bs.getCollisionShape(level, pos).isEmpty()) continue;
-                    if (!NpcWaterHelper.canSafelyDigCombatBlock(level, pos, bs, manager, state.combatPlacedBlocks)) {
-                        continue;
-                    }
-                    double score = pos.distToCenterSqr(target.getX(), target.getY() + 1.0, target.getZ())
-                            + pos.distSqr(feet) * 0.4;
-                    if (score < bestScore) {
-                        bestScore = score;
-                        best = pos;
-                    }
+        BlockPos pick = state.cageDig.digTargetPos;
+        if (pick == null
+                || !HpCombatPolicy.isNextToBody(pick.getX() - feet.getX(), pick.getY() - feet.getY(), pick.getZ() - feet.getZ())
+                || !isCageBlock(level, pick, state)) {
+            pick = null;
+            for (int[] o : HpCombatPolicy.cageDigOffsets(
+                    target.getX() - bot.getX(), target.getY() - bot.getY(), target.getZ() - bot.getZ())) {
+                BlockPos pos = feet.offset(o[0], o[1], o[2]);
+                boolean wayOpen = !blocksMovement(level, pos)
+                        && (o[1] == 2 || (o[1] == 1 && !blocksMovement(level, pos.below())));
+                if (wayOpen) {
+                    break; // it can simply walk (or climb) out this way
+                }
+                if (isCageBlock(level, pos, state)) {
+                    pick = pos;
+                    break;
                 }
             }
         }
-        return best;
+        if (pick != null) {
+            int blockedSides = 0;
+            for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                if (blocksMovement(level, feet.offset(d[0], 0, d[1])) || blocksMovement(level, feet.offset(d[0], 1, d[1]))) {
+                    blockedSides++;
+                }
+            }
+            // D6: never break blocks inside a Sanctuary Bell zone. The Bell scan is the expensive part, so it comes last.
+            if (HpCombatPolicy.isBoxedIn(blockedSides, state.stuckTicks, state.combatPlacedBlocks.contains(pick))
+                    && !manager.isNearSanctuaryBell(level, pick, 24)) {
+                return pick;
+            }
+        }
+        state.cageDig.clearDig(bot);
+        return null;
+    }
+
+    private static boolean isCageBlock(ServerLevel level, BlockPos pos, HumanAiState state) {
+        BlockState bs = level.getBlockState(pos);
+        if (!blocksMovement(level, pos) || bs.hasBlockEntity()) {
+            return false;
+        }
+        float speed = bs.getDestroySpeed(level, pos);
+        return speed >= 0.0f && speed < 50.0f
+                && (NpcWaterHelper.isNaturalDiggableBlock(bs.getBlock()) || state.combatPlacedBlocks.contains(pos));
     }
 
     private static boolean tickCounterTactic(
@@ -2879,7 +2942,8 @@ public final class HumanAiController {
             ServerPlayer target,
             Vec3 targetVel,
             double dist,
-            double heightDiff
+            double heightDiff,
+            BlockPos cageBlock
     ) {
         HpCombatPolicy.CounterTactic tac = state.activeTactic;
         if (tac == null) return false;
@@ -2948,7 +3012,18 @@ public final class HumanAiController {
                 }
                 // Pillar climb upward toward high-ground target
                 BlockPos feet = bot.blockPosition();
-                if (heightDiff > 1.0 && manager.placeTempBlock(bot.level(), feet, Blocks.OAK_PLANKS.defaultBlockState(), 140)) {
+                long now = manager.getServerTick();
+                HpCombatPolicy.PillarMove pillar = HpCombatPolicy.pillarMove(
+                        heightDiff, !blocksMovement(bot.level(), feet.above(2)), now - state.lastPillarTick);
+                if (pillar == HpCombatPolicy.PillarMove.WAIT) {
+                    smoothLookAt(bot, pack, state, target.getEyePosition(), state.style.combatTurnSpeedDeg);
+                    pack.setForward(0.0f);
+                    pack.setStrafing(0.0f);
+                    return true;
+                }
+                if (pillar == HpCombatPolicy.PillarMove.PLACE
+                        && manager.placeTempBlock(bot.level(), feet, Blocks.OAK_PLANKS.defaultBlockState(), 140)) {
+                    state.lastPillarTick = now;
                     bot.setPos(feet.getX() + 0.5, feet.getY() + 1.05, feet.getZ() + 0.5);
                     bot.setDeltaMovement(0.0, 0.28, 0.0);
                     return true;
@@ -2969,17 +3044,19 @@ public final class HumanAiController {
                 return true;
             }
             case BREAK_CAGE_BLOCKS -> {
-                BlockPos cagePos = findBreakableCageBlock(bot, state, manager, target);
-                if (cagePos != null) {
-                    boolean wasCombatPlaced = state.combatPlacedBlocks.contains(cagePos);
-                    smoothLookAt(bot, pack, state, Vec3.atCenterOf(cagePos), 36.0f);
+                if (cageBlock != null) {
+                    boolean wasCombatPlaced = state.combatPlacedBlocks.contains(cageBlock);
+                    smoothLookAt(bot, pack, state, Vec3.atCenterOf(cageBlock), 36.0f);
                     pack.setForward(0.0f);
                     pack.setStrafing(0.0f);
-                    if (NpcWaterHelper.tickProgressiveDig(bot, bot.level(), cagePos, state.waterTracker, manager, state.combatPlacedBlocks)) {
+                    selectPrimarySlot(bot, false);
+                    strikeIfInReach(bot, state, target, dist);
+                    if (state.trapDig.digTargetPos == null // one block at a time
+                            && NpcWaterHelper.tickProgressiveDig(bot, bot.level(), cageBlock, state.cageDig, manager, state.combatPlacedBlocks)) {
                         state.telemetry.trapBreakCount++;
                         if (wasCombatPlaced) {
                             state.telemetry.combatBoxBreaks++;
-                            state.combatPlacedBlocks.remove(cagePos);
+                            state.combatPlacedBlocks.remove(cageBlock);
                         }
                         state.stuckTicks = 0;
                     }

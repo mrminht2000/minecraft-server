@@ -99,6 +99,18 @@ public final class H0NavigatorPolicy {
         }
     }
 
+    public static final long REPATH_TICKS = 12L;
+    public static final long GOAL_MOVED_REPATH_TICKS = 5L;
+    private static final int EMPTY_PATH_JITTER = 9; // an empty result waits 12..20 ticks
+
+    /** When an NPC may run A* again. "No path" waits too, otherwise the full search repeats every tick. */
+    public static boolean shouldRepath(boolean pathEmpty, boolean goalMoved, long ticksSinceLastPath, int npcSalt) {
+        if (pathEmpty) {
+            return ticksSinceLastPath >= REPATH_TICKS + Math.floorMod(npcSalt, EMPTY_PATH_JITTER);
+        }
+        return ticksSinceLastPath >= (goalMoved ? GOAL_MOVED_REPATH_TICKS : REPATH_TICKS);
+    }
+
     /** Out-of-combat transport selection matching H0.2 spec table. */
     public static TransportMode chooseTransport(
             double dist,
