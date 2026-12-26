@@ -877,16 +877,19 @@ public final class HumanAiController {
     ) {
         ServerLevel level = bot.level();
         BlockPos goalBlock = BlockPos.containing(dest.x, dest.y, dest.z);
-        boolean needRepath = state.navPath.isEmpty()
-                || state.navIndex >= state.navPath.size()
-                || (state.tickAge - state.lastPathTick) >= 12L
-                || state.lastPathGoal == null
-                || state.lastPathGoal.distSqr(goalBlock) > 6.25;
-        if (needRepath) {
-            state.navPath = HumanPathfinder.findPath(level, bot.blockPosition(), goalBlock, 1400, NpcWaterHelper.hasWaterBreathing(bot));
-            state.navIndex = 0;
-            state.lastPathTick = state.tickAge;
-            state.lastPathGoal = goalBlock;
+        boolean goalMoved = state.lastPathGoal == null || state.lastPathGoal.distSqr(goalBlock) > 6.25;
+        if (H0NavigatorPolicy.shouldRepath(
+                state.navPath.isEmpty(), goalMoved, state.tickAge - state.lastPathTick, state.key.hashCode())) {
+            List<BlockPos> path = HumanPathfinder.findPath(
+                    level, bot.blockPosition(), goalBlock, 1400, NpcWaterHelper.hasWaterBreathing(bot),
+                    manager.getNavigator().getGlobalBudget(), manager.getServerTick()
+            );
+            if (path != null) {
+                state.navPath = path;
+                state.navIndex = 0;
+                state.lastPathTick = state.tickAge;
+                state.lastPathGoal = goalBlock;
+            }
         }
 
         while (state.navIndex < state.navPath.size()) {
