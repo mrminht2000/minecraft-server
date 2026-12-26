@@ -479,7 +479,7 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
 
     if _has_any(clean_msg, ("bell", "sanctuary", "safe zone", "afk", "auto farm", "autofarm", "chuông", "chuong", "vùng an toàn", "vung an toan", "an toàn", "treo máy", "treo may", "bảo vệ nhà", "bao ve nha")):
         return NpcDecision(
-            speech=f"Hang a Bell (minecraft:bell) in thy hall or farm, {player} — its 24-block Sanctuary wards off new outlaw spawns (active fights still continue)! Type '!afk' before stepping away.",
+            speech=f"Hang a Bell (minecraft:bell) in thy hall or farm, {player} — its 64-block Sanctuary wards off new outlaw spawns (active fights still continue)! Type '!afk' before stepping away.",
             emotion="solemn",
             tool="none",
             args={},
@@ -616,9 +616,9 @@ def _builder_fallback(player: str, msg: str, live_world: dict[str, Any] | None =
         if bp and _has_any(low, ("cost", "price", "materials", "need", "how much", "cần", "can", "bao nhiêu", "bao nhieu", "báo giá", "bao gia", "vật liệu", "vat lieu")):
             return NpcDecision(f"Let me tally the stone, timber, and labor for '{bp}', {player}!", "friendly", "estimate_cost", {"mode": "blueprint", "blueprint": bp, "rotation": _pick_rot()}, 0, "")
         if _has_any(low, ("bell", "sanctuary", "safe", "afk", "chuông", "chuong", "an toàn", "an toan", "bảo vệ", "bao ve", "treo máy", "treo may")):
-            return NpcDecision(f"Pro architect tip, {player}: place a Bell (minecraft:bell) inside your base or farm — it creates a 24-block Sanctuary Zone that keeps new outlaw PvP spawns out (active fights still continue)! Master Cedric sells Bells too.", "friendly", "none", {}, 0, "")
+            return NpcDecision(f"Pro architect tip, {player}: place a Bell (minecraft:bell) inside your base or farm — it creates a 64-block Sanctuary Zone that keeps new outlaw PvP spawns out (active fights still continue)! Master Cedric sells Bells too.", "friendly", "none", {}, 0, "")
         if _has_any(low, ("starter", "cozy", "recommend", "suggest", "gợi ý", "goi y", "đầu game", "dau game", "hợp làm nhà", "nhà nhỏ")):
-            return NpcDecision(f"For a fine starter home, {player}, I recommend my Medieval Cottage (7x6x7) — hang a Bell inside to block outlaw PvP spawns within 24m! Ask me its material cost anytime.", "friendly", "none", {}, 0, "")
+            return NpcDecision(f"For a fine starter home, {player}, I recommend my Medieval Cottage (7x6x7) — hang a Bell inside to block outlaw PvP spawns within 64m! Ask me its material cost anytime.", "friendly", "none", {}, 0, "")
         if _has_any(low, ("blueprint", "design", "list", "mẫu", "mau", "bản vẽ", "ban ve", "công trình", "cong trinh", "xây được gì", "xay duoc gi")):
             return NpcDecision(f"Let me unroll my Guild blueprint folio for you, {player}!", "friendly", "list_blueprints", {}, 0, "")
         if _has_any(low, ("cost", "price", "how much", "bao nhiêu", "báo giá")):
@@ -1114,7 +1114,7 @@ def _match_natural_trade(npc: str, msg: str, vip_unlocked: bool) -> tuple[str, s
             (("quartz", "thạch anh"), "quartz_pack", "16x Nether Quartz"),
         ],
         "cedric": [
-            (("sanctuary bell", "bell", "chuông", "chuong"), "sanctuary_bell", "Sanctuary Bell (24m Anti-Spawn Zone)"),
+            (("sanctuary bell", "bell", "chuông", "chuong"), "sanctuary_bell", "Sanctuary Bell (64m Anti-Spawn Zone)"),
             (("nether star", "sao nether", "beacon"), "mythic_nether_star", "Nether Star"),
             (("froglight", "đèn ếch"), "froglight", "4x Ochre Froglight"),
             (("scaffold", "giàn giáo"), "scaffolding", "16x Scaffolding"),

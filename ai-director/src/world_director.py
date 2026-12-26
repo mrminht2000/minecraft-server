@@ -51,6 +51,7 @@ from .loot_and_combat import (
     get_entity_health,
     grant_ascension_rewards,
     grant_nemesis_revenge_bonus,
+    pvp_defeat_xp,
     roll_loot_drops,
     run_tactical_combat_tick,
     trigger_merchant_retaliation,
@@ -78,6 +79,10 @@ from .worker_chat import (
     parse_companion_tier,
 )
 from .worker_config import WorkerConfigCatalog
+
+# A Bell keeps new PvP NPCs from appearing within this many blocks (D5: running fights continue).
+BELL_SPAWN_RADIUS = 64
+_BELL_SEARCH_LIMIT = 256.0  # vanilla `/locate poi` gives up beyond this distance
 
 REDEMPTION_QUEST_POOLS: dict[str, list[tuple[str, str, int, int, str]]] = {
     "barnaby": [
@@ -262,6 +267,7 @@ class ActiveRoamingNpc:
     warned_players: set[str] = field(default_factory=set)
     skin_synced_players: set[str] = field(default_factory=set)
     combat_state: dict[str, Any] = field(default_factory=dict)
+    equipment: dict[str, str] = field(default_factory=dict)  # what it really wears (loot source)
 
 
 @dataclass
@@ -444,6 +450,7 @@ class WorldDirector:
         self._snapshot_supported: bool | None = None
         self._snapshot_ts: float = 0.0
         self._snapshot_bot_positions: dict[str, tuple[float, float, float, str]] = {}
+        self._bell_probe: dict[str, tuple[tuple[float, float, float], str, float, float]] = {}
         self._snapshot_activity: dict[str, dict[str, Any]] = {}
         self._reply_latencies_ms: deque[float] = deque(maxlen=500)
         self._latest_mspt: float | None = None
@@ -675,6 +682,8 @@ class WorldDirector:
             else:
                 ordered_cands = [chosen_p]
             for cand_p in ordered_cands:
+                if await self._is_player_near_bell(cand_p, now):
+                    continue
                 if await self.spawn_roaming_near_player(cand_p, now=now):
                     self._clear_spawn_retry_backoff(grp, self.roaming_retry_after)
                     return True
@@ -2141,8 +2150,44 @@ class WorldDirector:
                 out[k] = v
         return out
 
+    async def _nearest_bell_distance(self, dim: str, x: float, y: float, z: float) -> float | None:
+        """Distance to the closest Bell (every Bell is a `meeting` point of interest), or None if unknown."""
+        resp = await self.rcon.command(
+            f"execute in {dim} positioned {x:.0f} {y:.0f} {z:.0f} run locate poi minecraft:meeting"
+        )
+        m = re.search(r"\((\d+) blocks? away\)", resp or "")
+        if m:
+            return float(m.group(1))
+        if "could not find" in (resp or "").lower():
+            return _BELL_SEARCH_LIMIT
+        if resp:
+            log.warning("Unexpected `locate poi` reply, using the mod's own Bell check: %s", resp[:120])
+        return None
+
+    async def _is_player_near_bell(self, player: str, now: float) -> bool:
+        """True when a Bell stands within BELL_SPAWN_RADIUS. Call only right before a spawn: it costs one RCON
+        command per player. Asks the server only when moving could change the answer."""
+        pos = self.player_positions.get(player)
+        if pos is None:
+            return False
+        here, dim = (pos[0], pos[1], pos[2]), pos[3]
+        known = self._bell_probe.get(player.lower())
+        if known is not None and known[1] == dim and (now - known[3]) < 120.0:
+            moved = math.dist(here, known[0])
+            if known[2] + moved <= BELL_SPAWN_RADIUS:
+                return True
+            if known[2] - moved > BELL_SPAWN_RADIUS:
+                return False
+            if (now - known[3]) < 15.0:
+                return known[2] <= BELL_SPAWN_RADIUS
+        dist = await self._nearest_bell_distance(dim, *here)
+        if dist is None:
+            return False
+        self._bell_probe[player.lower()] = (here, dim, dist, now)
+        return dist <= BELL_SPAWN_RADIUS
+
     async def _is_player_protected_from_pvp_spawn(self, player: str, now: float) -> tuple[bool, str]:
-        """5-layer protection gate: 180s Join Grace, Post-Death Grace, AFK-Death Lock, Auto-AFK/Auto-Farm/!afk, & 24m Sanctuary Bell."""
+        """5-layer protection gate: 180s Join Grace, Post-Death Grace, AFK-Death Lock, Auto-AFK/Auto-Farm/!afk, & 64m Bell."""
         p_key = player.lower()
         joined_at = self.player_joined_at.get(p_key)
         if joined_at is not None and (now - joined_at) < 180.0:
@@ -2355,17 +2400,18 @@ class WorldDirector:
             return
         if lower in {"!safe", "!sanctuary", "!bell"}:
             act = await self._query_player_activity(player)
+            bell_near = bool(act.get("sanctuary")) or await self._is_player_near_bell(player, time.time())
             grace_rem = max(0, int(self.post_death_grace_until.get(player.lower(), 0.0) - time.time()))
             bell_txt = (
-                f"ACTIVE (Bell @ {act['bell']}, 24m Sanctuary Zone — blocks new outlaw PvP spawns; does not stop active fights)"
-                if act.get("sanctuary")
-                else "NONE (Place a Bell / minecraft:bell — sold by Master Cedric — to block outlaw PvP spawns within 24m; does not stop active fights!)"
+                f"ACTIVE (a Bell within {BELL_SPAWN_RADIUS}m — blocks new outlaw PvP spawns; does not stop active fights)"
+                if bell_near
+                else f"NONE (Place a Bell / minecraft:bell — sold by Master Cedric — to block outlaw PvP spawns within {BELL_SPAWN_RADIUS}m; does not stop active fights!)"
             )
             grace_txt = f" | Post-Death Grace: {grace_rem // 60}m{grace_rem % 60:02d}s" if grace_rem > 0 else ""
             await self.rcon.system_notice(
                 player,
                 f"🔔 Sanctuary & Protection ({player}) — Activity: {act['state']} | Sanctuary: {bell_txt}{grace_txt}",
-                "gold" if act.get("sanctuary") else "aqua",
+                "gold" if bell_near else "aqua",
             )
             return
 
@@ -3602,6 +3648,7 @@ class WorldDirector:
             squad_id="",
             trial_id="",
             ascension_tier=0,
+            ignore_bell=forced_id is not None,
         )
         if act:
             is_nem_spawn = cfg["id"] in nem_ids
@@ -3641,6 +3688,7 @@ class WorldDirector:
         squad_id: str = "",
         trial_id: str = "",
         ascension_tier: int = 0,
+        ignore_bell: bool = False,
     ) -> ActiveRoamingNpc | None:
         px, py, pz = anchor
         sx, sz = int(px), int(pz)
@@ -3675,6 +3723,11 @@ class WorldDirector:
             return None
 
         ex, ey, ez = epos
+        if cfg.get("is_bandit", True) and ascension_tier == 0 and not ignore_bell:
+            bell_dist = await self._nearest_bell_distance(dim, ex, ey, ez)
+            if bell_dist is not None and bell_dist <= BELL_SPAWN_RADIUS:
+                log.info("Skipped spawning '%s': a Bell stands %.0f blocks from the spot.", npc_id, bell_dist)
+                return None
         if base_edge_scout:
             compass = compass_direction(ex - px, ez - pz)
             dist_m = int(math.hypot(ex - px, ez - pz))
@@ -3818,6 +3871,7 @@ class WorldDirector:
             squad_id=squad_id,
             trial_id=trial_id,
             combat_state={"max_health": float(scaled_stats.get("max_health", hp))},
+            equipment=eq,
         )
         self.active_roaming[npc_id] = active
         self._mark_roaming_spawn_clock(player, time.time(), set_global=True)
@@ -4193,9 +4247,29 @@ class WorldDirector:
                 anti_farm_mult = 0.5
             await self.memory.set_cooldown(farm_key, 1200)
 
-        drops = roll_loot_drops(cfg, anti_farm_multiplier=anti_farm_mult, basic_only=basic_only)
+        # Only PvP NPCs leave their worn gear behind; friendly wayfarers and hired companions never do.
+        is_pvp = active.is_bandit and not active.is_companion
+        drops = roll_loot_drops(
+            cfg,
+            anti_farm_multiplier=anti_farm_mult,
+            basic_only=basic_only,
+            worn=(active.equipment or cfg.get("equipment")) if is_pvp else None,
+        )
         dropped_labels: list[str] = []
         void_risk = active.dimension == "minecraft:the_end" and active.y < 35.0
+        if is_pvp and killer:
+            xp = pvp_defeat_xp(
+                active.tier,
+                nemesis_rank=active.nemesis_rank,
+                multiplier=anti_farm_mult * (0.5 if basic_only else 1.0),
+            )
+            if void_risk:
+                await self.rcon.command(f"xp add {sanitize_player(killer)} {xp} points")
+            else:
+                await self.rcon.command(
+                    f"execute in {active.dimension} run summon minecraft:experience_orb "
+                    f"{active.x:.2f} {active.y + 0.6:.2f} {active.z:.2f} {{Value:{xp}s}}"
+                )
         has_rare_drop = False
         for item_spec, count, label in drops:
             is_gear_or_rare = ("[" in item_spec) or any(
@@ -9598,6 +9672,8 @@ class WorldDirector:
         if non_comp_count + 2 > self.settings.roaming_hard_cap:
             return
         target_p, (px, py, pz, dim) = self._pick_longest_unvisited_player(ow_players)
+        if await self._is_player_near_bell(target_p, now):
+            return
         daytime = await self._query_daytime()
         is_night = 12500 <= daytime <= 23200
         gear = await inspect_player_gear(self.rcon, target_p)

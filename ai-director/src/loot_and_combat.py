@@ -54,7 +54,55 @@ ITEM_MAX_DURABILITY: dict[str, int] = {
     "minecraft:diamond_leggings": 495,
     "minecraft:diamond_boots": 429,
     "minecraft:shield": 336,
+    "minecraft:turtle_helmet": 275,
+    "minecraft:netherite_helmet": 407,
+    "minecraft:netherite_chestplate": 592,
+    "minecraft:netherite_leggings": 555,
+    "minecraft:netherite_boots": 481,
+    "minecraft:iron_spear": 250,
+    "minecraft:diamond_spear": 1561,
 }
+
+# Weapons that take real progression to obtain: NPCs use them but never drop the worn copy.
+HARD_TO_UNLOCK_GEAR = ("mace", "trident", "netherite_sword", "netherite_axe", "netherite_spear", "totem")
+
+# Drop chance per worn piece, decided by its material (first match wins).
+WORN_DROP_CHANCES: tuple[tuple[str, float], ...] = (
+    ("netherite", 0.05),
+    ("diamond", 0.15),
+    ("turtle", 0.15),
+    ("", 0.30),
+)
+
+XP_BY_TIER = {1: 15, 2: 30, 3: 60, 4: 110, 5: 200}
+
+
+def pvp_defeat_xp(tier: int, *, nemesis_rank: int = 0, multiplier: float = 1.0) -> int:
+    """Experience points for beating a PvP NPC: harder NPCs and higher Nemesis ranks give more."""
+    base = XP_BY_TIER[max(1, min(5, int(tier)))]
+    return max(1, int(base * (1.0 + 0.2 * max(0, min(5, nemesis_rank))) * multiplier))
+
+
+def roll_worn_gear(equipment: dict[str, str], multiplier: float = 1.0) -> list[tuple[str, int, str]]:
+    """Roll every piece the NPC is wearing on its own, so a full set is possible. Drops are battle-worn."""
+    drops: list[tuple[str, int, str]] = []
+    for spec in equipment.values():
+        base, _, comps = str(spec).strip().partition("[")
+        name = base.removeprefix("minecraft:")
+        if not name or _is_hard_to_unlock(name):
+            continue
+        chance = next(c for key, c in WORN_DROP_CHANCES if key in name) * multiplier
+        if random.random() > chance:
+            continue
+        label = name.replace("_", " ")
+        max_dur = ITEM_MAX_DURABILITY.get(f"minecraft:{name}")
+        parts = [comps.rstrip("]")] if comps else []
+        if max_dur:
+            left = random.uniform(0.15, 0.55)
+            parts.insert(0, f"minecraft:damage={max(1, int(max_dur * (1.0 - left)))}")
+            label += f" ({int(left * 100)}% dur)"
+        drops.append((f"minecraft:{name}[{','.join(parts)}]" if parts else f"minecraft:{name}", 1, label))
+    return drops
 
 HEALTH_RE = re.compile(r"entity data:\s*(-?\d+(?:\.\d+)?)f?")
 
@@ -120,6 +168,10 @@ RARE_MISC_ITEMS: set[str] = {
 }
 
 
+def _is_hard_to_unlock(item_id: str) -> bool:
+    return any(h in item_id for h in HARD_TO_UNLOCK_GEAR)
+
+
 def _is_rare_misc(item_id: str) -> bool:
     return (item_id in RARE_MISC_ITEMS) or item_id.endswith("_armor_trim_smithing_template")
 
@@ -129,8 +181,9 @@ def roll_loot_drops(
     anti_farm_multiplier: float = 1.0,
     *,
     basic_only: bool = False,
+    worn: dict[str, str] | None = None,
 ) -> list[tuple[str, int, str]]:
-    """Roll rare gear & modest currency drops for a defeated NPC.
+    """Roll worn equipment, rare gear & modest currency drops for a defeated NPC.
 
     When `basic_only=True` (player dealt majority damage, but killing blow was fall/mob/lava/env),
     ALL rare equipment (`gear_drops`) and high-tier rare items (`RARE_MISC_ITEMS`) are suppressed!
@@ -138,15 +191,18 @@ def roll_loot_drops(
     drops: list[tuple[str, int, str]] = []
 
     if not basic_only:
-        # Rare equipment rolls (at most 1 gear piece per kill to prevent gear farming!)
-        gear_pool = list(cfg.get("gear_drops", []))
+        worn = worn or {}
+        drops.extend(roll_worn_gear(worn, anti_farm_multiplier))
+        # Bonus gear the NPC is not wearing (at most 1 piece per kill to prevent gear farming!)
+        worn_ids = {str(spec).partition("[")[0] for spec in worn.values()}
+        gear_pool = [g for g in cfg.get("gear_drops", []) if g.get("item") not in worn_ids or _is_hard_to_unlock(g["item"])]
         random.shuffle(gear_pool)
         for g in gear_pool:
             chance = float(g.get("chance", 0.12)) * anti_farm_multiplier
             if random.random() <= chance:
                 item_str, label = roll_randomized_gear(g)
                 drops.append((item_str, 1, label))
-                break  # Cap at 1 equipment drop per kill!
+                break
 
     # Modest consumables / coin rolls (filtered in basic_only mode)
     for c in cfg.get("misc_drops", []):

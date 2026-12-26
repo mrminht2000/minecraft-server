@@ -21,7 +21,7 @@ Vanilla MC 26.4.1 Client (Zero Client Mods)
                         │    • 3D Grid A* Pathfinding, Thú cưỡi 20 TPS, Trại tạm tự hoàn nguyên
                         │    • Thợ Xây `Bram` (Flatten, 5 Blueprint + Dynamic `.nbt` xoay 4 hướng, Scaffolding)
                         │    • Celestial God Hover & Guidance of Grace 20 TPS
-                        │    • AFK / Auto-Farm Detector & Sanctuary Bell (24 block)
+                        │    • AFK / Auto-Farm Detector & Sanctuary Bell (64 block)
                         ├─ Structured Log Bus (`latest.log` -> `[MC1-HUMAN-AI]`)
                         └── RCON nội bộ (25575, không mở public)
                                ▲
@@ -47,7 +47,7 @@ Vanilla MC 26.4.1 Client (Zero Client Mods)
     - **PvP 26.4.1 & Tự học (`CombatHarness v4.6`)**: Dynamic Elo mục tiêu `45%` (Hard) / `35%` (Hardcore), vòng lặp Keep-or-Mutate offline + suy luận LLM nền, Nemesis có điểm yếu riêng, Chỉ số Hận thù Ẩn (`grudge_score`), phòng thủ chống cheese 3 tầng & Loot Guard (`FULL` / `BASIC_ONLY` / `NONE`).
     - **Thợ Xây Hội Hoàng Gia `Bram`**: Bất tử, thuê từ `Master Cedric` (3 cấp tốc độ + chiết khấu thân mật), giao tiếp **hoàn toàn tự nhiên Anh/Việt** (nhìn thẳng vào Bram hoặc tag `@bram`), dùng Gậy đo đạc chọn vùng, san phẳng, xây 5 mẫu sẵn + **thư viện `.nbt` động** (tương thích Litematica / Structure Block, lưu trực tiếp từ thế giới, xoay 4 hướng), di chuyển công trình, tự leo giàn giáo & đánh quái tự vệ.
 - **Bảo hộ AFK, Auto-Farm & Vùng An Toàn Sanctuary Bell (4 lớp):**
-  - Tự động phát hiện `AFK` (`>= 3 phút`) & `AUTO_FARM` (`<= 4 block` suốt `>= 4 phút`), chống spawn-camp khi chết lúc AFK (`AFK-Death Guard`, không nâng Nemesis/Elo), **15 phút `Post-Death Grace`**, lệnh `!afk` (10s warm-up, chặn bật gần Bandit/khi đang combat), và **Sanctuary Bell (`minecraft:bell`, bán kính 24 block)** chặn spawn PvP & bảo vệ block căn cứ.
+  - Tự động phát hiện `AFK` (`>= 3 phút`) & `AUTO_FARM` (`<= 4 block` suốt `>= 4 phút`), chống spawn-camp khi chết lúc AFK (`AFK-Death Guard`, không nâng Nemesis/Elo), **15 phút `Post-Death Grace`**, lệnh `!afk` (10s warm-up, chặn bật gần Bandit/khi đang combat), và **Sanctuary Bell (`minecraft:bell`, bán kính 64 block)** chặn spawn PvP & bảo vệ block căn cứ.
 
 ---
 
