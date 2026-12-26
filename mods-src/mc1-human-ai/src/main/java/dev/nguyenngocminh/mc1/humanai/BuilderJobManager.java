@@ -1330,10 +1330,19 @@ public final class BuilderJobManager {
         double hDist = Math.hypot(targetCenter.x - bot.getX(), targetCenter.z - bot.getZ());
         double vDiff = targetCenter.y - (bot.getY() + 1.0);
 
-        // 3. Scaffolding Climbing for high out-of-reach blocks (y > bot + 3.2)!
-        if (vDiff > 3.2 && hDist <= 5.5) {
+        // 3. Scaffolding Climbing for high out-of-reach blocks (only inside op horizontal reach to avoid walk-off loops!)
+        if (H6BramPolicy.shouldClimbScaffolding(hDist, vDiff)) {
+            double beforeY = bot.getY();
             climbWithScaffolding(bot, level, job, next.pos);
             vDiff = targetCenter.y - (bot.getY() + 1.0);
+            if (bot.getY() > beforeY + 0.1) {
+                pack.setForward(0.0f);
+                pack.setStrafing(0.0f);
+                pack.setSprinting(false);
+                if (Math.abs(vDiff) > 4.2) {
+                    return;
+                }
+            }
         }
 
         // 4. Move within reach using 3D A* Pathfinding + Anti-Stuck Recovery!
@@ -1606,8 +1615,9 @@ public final class BuilderJobManager {
                     managerRef,
                     managerRef.getServerTick()
             );
-            if (job.navSession.noProgressTicks >= 80 && managerRef.isNavBlinkReady(job.botName)) {
-                Vec3 safe = HumanPathfinder.findSafeStandNear(level, approachTarget, cur, HpBlinkPolicy.NAV_BLINK_MAX_RANGE, 0.0, null, true);
+            if (H6BramPolicy.shouldTriggerBuilderBlink(job.stuckTicks, job.stuckNoProgressTicks, managerRef.isNavBlinkReady(job.botName))) {
+                Vec3 goalVec = Vec3.atBottomCenterOf(goal);
+                Vec3 safe = HumanPathfinder.findSafeStandNear(level, goalVec, cur, HpBlinkPolicy.NAV_BLINK_MAX_RANGE, 0.0, null, true);
                 if (safe != null) {
                     double dBlink = safe.distanceTo(cur);
                     bot.setPos(safe.x, safe.y, safe.z);
@@ -1625,6 +1635,10 @@ public final class BuilderJobManager {
                 }
                 bot.setDeltaMovement(Vec3.ZERO);
                 bot.fallDistance = 0.0f;
+                job.stuckTicks = 0;
+                job.stuckNoProgressTicks = 0;
+                job.stuckAnchorPos = bot.position();
+                job.bestGoalDistSqr = bot.position().distanceToSqr(goalCenter);
                 job.navSession.resetStuck();
                 job.navSession.noProgressTicks = 0;
                 job.navSession.resetPath();

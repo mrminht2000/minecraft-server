@@ -8,6 +8,9 @@ public final class H6BramPolicy {
 
     /** 2-second grace period after finishing a job when the contract owner is offline. */
     public static final long OFFLINE_IDLE_LOGOUT_TICKS = 40L;
+    public static final double SCAFFOLD_MAX_HDIST = 4.5;
+    public static final double SCAFFOLD_MIN_VDIFF = 3.2;
+    public static final int BUILDER_NO_PROGRESS_BLINK_TICKS = 80;
 
     private H6BramPolicy() {}
 
@@ -86,5 +89,17 @@ public final class H6BramPolicy {
             }
         }
         return goalY;
+    }
+
+    /** Only climb scaffolding once already within op horizontal reach (prevents walk-off loops). */
+    public static boolean shouldClimbScaffolding(double hDist, double vDiff) {
+        return vDiff > SCAFFOLD_MIN_VDIFF && hDist <= SCAFFOLD_MAX_HDIST;
+    }
+
+    /** Trigger shared out-of-combat builder blink when stuck or stalled past threshold and CD ready. */
+    public static boolean shouldTriggerBuilderBlink(int stuckTicks, int stuckNoProgressTicks, boolean navCdReady) {
+        return navCdReady
+                && (stuckTicks >= HpBlinkPolicy.NAV_STUCK_MIN_TICKS
+                || stuckNoProgressTicks >= BUILDER_NO_PROGRESS_BLINK_TICKS);
     }
 }

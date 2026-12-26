@@ -80,6 +80,21 @@ public final class H6BramPolicyTest {
         check(H6BramPolicy.computeApproachGroundY(80, new boolean[]{false, false}) == 80, "none walkable falls back to goalY");
         check(H6BramPolicy.computeApproachGroundY(80, null) == 80, "null array falls back to goalY");
 
+        // 10. Scaffolding reach gate (no walk-off loop when hDist > op reach)
+        check(!H6BramPolicy.shouldClimbScaffolding(5.0, 5.0), "hDist 5.0 > 4.5 does not climb scaffolding");
+        check(H6BramPolicy.shouldClimbScaffolding(4.5, 3.3), "hDist 4.5 and vDiff 3.3 climbs scaffolding");
+        check(!H6BramPolicy.shouldClimbScaffolding(2.0, 3.0), "vDiff 3.0 <= 3.2 does not climb scaffolding");
+
+        // 11. Builder v2 blink trigger
+        check(!H6BramPolicy.shouldTriggerBuilderBlink(50, 120, false), "cooldown blocks builder blink");
+        check(H6BramPolicy.shouldTriggerBuilderBlink(HpBlinkPolicy.NAV_STUCK_MIN_TICKS, 0, true),
+                "stuckTicks triggers builder blink when ready");
+        check(H6BramPolicy.shouldTriggerBuilderBlink(0, H6BramPolicy.BUILDER_NO_PROGRESS_BLINK_TICKS, true),
+                "stuckNoProgressTicks triggers builder blink when ready");
+        check(!H6BramPolicy.shouldTriggerBuilderBlink(HpBlinkPolicy.NAV_STUCK_MIN_TICKS - 1,
+                H6BramPolicy.BUILDER_NO_PROGRESS_BLINK_TICKS - 1, true),
+                "below thresholds does not blink");
+
         System.out.println("PASS: H6BramPolicyTest (" + passed + " assertions)");
     }
 }
