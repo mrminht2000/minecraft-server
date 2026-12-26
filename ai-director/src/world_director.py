@@ -71,6 +71,7 @@ from .worker_chat import (
     WorkerProactiveLimiter,
     build_worker_return_summary,
     detect_worker_chat_intent,
+    migrate_legacy_builders_dict,
     parse_companion_renewal_turns,
     parse_companion_tier,
 )
@@ -1071,9 +1072,12 @@ class WorldDirector:
                             await self.rcon.command(f"humanai merchant {mc_name} mc1_role_{nid}")
                             adopted_roles += 1
 
-                saved_builders = await self.memory.get_kv("active_builders")
-                if isinstance(saved_builders, dict) and "bram" in live_bots:
-                    self.active_builders = {str(k).lower(): dict(v) for k, v in saved_builders.items() if isinstance(v, dict)}
+                if self.settings.bram_contract_v2:
+                    await self._migrate_legacy_builders_once()
+                else:
+                    saved_builders = await self.memory.get_kv("active_builders")
+                    if isinstance(saved_builders, dict) and "bram" in live_bots:
+                        self.active_builders = {str(k).lower(): dict(v) for k, v in saved_builders.items() if isinstance(v, dict)}
                 saved_comps = await self.memory.get_kv("active_companions")
                 saved_comps_map = saved_comps if isinstance(saved_comps, dict) else {}
                 saved_paused = await self.memory.get_kv("paused_companions")
@@ -1145,7 +1149,10 @@ class WorldDirector:
             for tag in ("mc1_roaming", "mc1_role", "mc1_guard", "mc1_minion", "mc1_probe", "mc1_bubble", "mc1_mount"):
                 await self.rcon.command(f"tp @e[tag={tag}] 0 -200 0")
                 await self.rcon.command(f"kill @e[tag={tag}]")
-            await self.memory.set_kv("active_builders", {})
+            if self.settings.bram_contract_v2:
+                await self._migrate_legacy_builders_once()
+            else:
+                await self.memory.set_kv("active_builders", {})
             await self.memory.set_kv("active_companions", {})
             saved_paused_cold = await self.memory.get_kv("paused_companions")
             if isinstance(saved_paused_cold, dict):
@@ -1703,6 +1710,25 @@ class WorldDirector:
             except Exception:  # noqa: BLE001
                 pass
             await self.rcon.command(f"player {mc_name} kill")
+            return
+
+        if ev.kind == "builder_done":
+            parts = ev.text.split("|", 2)
+            bot_name = parts[0].strip() if len(parts) > 0 else "Bram"
+            mode_s = parts[1].strip() if len(parts) > 1 else "JOB"
+            ops_n = safe_int(parts[2], 0) if len(parts) > 2 else 0
+            if not any(op.lower() == ev.player.lower() for op in self.online_players):
+                pkey = ev.player.lower()
+                self._worker_pending_summaries.setdefault(pkey, []).append(
+                    WorkerChatContext(
+                        display_name=bot_name,
+                        worker_type="bram",
+                        units_done=ops_n,
+                        wages_paid=0,
+                        balance_remaining=0,
+                        last_stop_reason=f"done:{mode_s}",
+                    )
+                )
             return
 
         if ev.kind == "worker_expired":
@@ -5850,12 +5876,14 @@ class WorldDirector:
         if p_key in self.active_builders:
             cur = self.active_builders[p_key]
             cur["tier"] = tier
-            cur["expires_at"] = time.time() + 1800.0
+            if not self.settings.bram_contract_v2:
+                cur["expires_at"] = time.time() + 1800.0
             await self.rcon.command(
                 f'give {p} minecraft:stick[minecraft:custom_name={{text:"Guild Surveyor\'s Wand",color:"gold",bold:true}},minecraft:enchantment_glint_override=true] 1'
             )
             await self._persist_active_builders()
-            return True, f"Upgraded Bram to {tier.title()} tier & refreshed Surveyor's Wand (30m)!"
+            suffix = "indefinite contract" if self.settings.bram_contract_v2 else "30m"
+            return True, f"Upgraded Bram to {tier.title()} tier & refreshed Surveyor's Wand ({suffix})!"
         if len(self.active_builders) >= 1:
             return False, "Bram the Guild Builder is currently working on another adventurer's project!"
 
@@ -5883,7 +5911,22 @@ class WorldDirector:
         await self.rcon.command(
             f'give {p} minecraft:stick[minecraft:custom_name={{text:"Guild Surveyor\'s Wand",color:"gold",bold:true}},minecraft:enchantment_glint_override=true] 1'
         )
-        self.active_builders[p_key] = {"owner": p, "tier": tier, "mc_name": "Bram", "expires_at": time.time() + 1800.0}
+        if self.settings.bram_contract_v2:
+            cid = f"bram-{p_key}"
+            await self.rcon.command(f"humanai worker create bram Bram {p}")
+            await self.rcon.command("humanai worker register Bram")
+            await self.rcon.command(
+                f"humanai worker placekit {cid} {int(round(px))} {int(round(py))} {int(round(pz))}"
+            )
+            self.active_builders[p_key] = {
+                "owner": p,
+                "tier": tier,
+                "mc_name": "Bram",
+                "v2": True,
+                "contract_id": cid,
+            }
+        else:
+            self.active_builders[p_key] = {"owner": p, "tier": tier, "mc_name": "Bram", "expires_at": time.time() + 1800.0}
         self._worker_last_interruption.pop("bram", None)
         await self._persist_active_builders()
         await self.memory.touch_relationship("cedric", player, trust_delta=4)
@@ -5902,6 +5945,17 @@ class WorldDirector:
         if not info:
             return
         tier = str(info.get("tier", "journeyman"))
+        if self.settings.bram_contract_v2 and await self.get_player_pos("Bram") is None:
+            ppos = await self.get_player_pos(p) or self.player_positions.get(p)
+            if ppos:
+                bpx, bpy, bpz, bdim = ppos
+            else:
+                bpx, bpy, bpz, bdim = 0.0, 64.0, 0.0, "minecraft:overworld"
+            bram_skin = str(self.roaming_cfgs.get("bram", {}).get("skin_source", "lumberjack"))
+            await self._preseed_skinrestorer_file("Bram", bram_skin, npc_id="bram")
+            await self.rcon.command(f"player Bram spawn at {bpx + 2.0:.1f} {bpy:.1f} {bpz + 2.0:.1f} facing 0 0 in {bdim} in survival")
+            await self.rcon.command("humanai worker register Bram")
+            await self._apply_fake_player_skin("Bram", bram_skin, npc_id="bram")
         b_cfg = self.roaming_cfgs.get("bram", {
             "display_name": "Bram the Guild Builder",
             "title": "Royal Architect's Master Builder (Immortal)",
@@ -5983,6 +6037,13 @@ class WorldDirector:
 
         if tool == "dismiss_builder":
             await self.rcon.command("humanai builder cancel Bram")
+            if self.settings.bram_contract_v2:
+                cid = str(info.get("contract_id") or f"bram-{p_key}")
+                stop_res = await self.rcon.command(f"humanai worker stop {cid}")
+                m_ref = re.search(r"refund=(\d+)", stop_res or "")
+                if m_ref and int(m_ref.group(1)) > 0:
+                    await self._refund_emeralds_with_blocks(p, int(m_ref.group(1)))
+                await self.rcon.command("humanai worker unregister Bram")
             await self.rcon.command("player Bram kill")
             self.active_builders.pop(p_key, None)
             await self._persist_active_builders()
@@ -6170,8 +6231,35 @@ class WorldDirector:
         val = re.sub(r"[^a-z0-9_-]", "", str(raw or "").strip().lower())[:32]
         return val or default
 
+    async def _migrate_legacy_builders_once(self) -> None:
+        if not self.settings.bram_contract_v2:
+            return
+        already = bool(await self.memory.get_kv("bram_v2_migrated", False))
+        legacy = await self.memory.get_kv("active_builders", {})
+        existing_v2 = await self.memory.get_kv("bram_v2_contracts", {})
+        merged, newly, done = migrate_legacy_builders_dict(legacy, existing_v2, already)
+        if merged:
+            self.active_builders = dict(merged)
+        if newly:
+            await self.memory.set_kv("bram_v2_contracts", merged)
+            await self.memory.set_kv("active_builders", {})
+            for pk in newly:
+                info = merged[pk]
+                owner = sanitize_player(str(info.get("owner") or pk))
+                mc_name = str(info.get("mc_name") or "Bram")
+                try:
+                    await self.rcon.command(f"humanai worker create bram {mc_name} {owner}")
+                    await self.rcon.command(f"humanai worker register {mc_name}")
+                except Exception as exc:  # noqa: BLE001
+                    log.debug("Legacy Bram v2 migration RCON note for %s: %s", pk, exc)
+        if done and not already:
+            await self.memory.set_kv("bram_v2_migrated", True)
+
     async def _persist_active_builders(self) -> None:
-        await self.memory.set_kv("active_builders", self.active_builders)
+        if self.settings.bram_contract_v2:
+            await self.memory.set_kv("bram_v2_contracts", self.active_builders)
+        else:
+            await self.memory.set_kv("active_builders", self.active_builders)
 
     async def _persist_active_companions(self) -> None:
         data = {
@@ -6213,6 +6301,7 @@ class WorldDirector:
         cmds.append(f"humanai dorin synccfg {self.worker_catalog.to_dorin_synccfg_str()}")
         cmds.append(f"humanai kestrel flag {'true' if self.settings.worker_kestrel else 'false'}")
         cmds.append(f"humanai companionv2 flag {'true' if self.settings.companion_v2 else 'false'}")
+        cmds.append(f"humanai builder flag {'true' if self.settings.bram_contract_v2 else 'false'}")
         for cmd in cmds:
             try:
                 resp = await self.rcon.command(cmd)
@@ -7628,8 +7717,8 @@ class WorldDirector:
         await self.rcon.system_notice(p, ok_msg, "aqua")
 
     async def _tick_builder_contracts(self, now: float) -> None:
-        """Enforce Bram contract expiration; extend +300s if actively WORKING (not PAUSED)."""
-        if not self.active_builders:
+        """Enforce legacy Bram 30m expiration; Bram v2 contracts are indefinite until stopped/7d unpaid in Java."""
+        if self.settings.bram_contract_v2 or not self.active_builders:
             return
         changed = False
         for owner_key, info in list(self.active_builders.items()):
@@ -7673,8 +7762,24 @@ class WorldDirector:
             await self._persist_active_builders()
 
     async def _charge_and_start_builder(self, player: str, fee: int, cmd: str) -> tuple[bool, str]:
-        """Atomically charge Emeralds before starting a builder job, refunding in full if start fails."""
+        """Atomically charge Emeralds (paybox first in v2, then inventory) and refund in full if start fails."""
         p = sanitize_player(player)
+        if self.settings.bram_contract_v2:
+            cid = f"bram-{p.lower()}"
+            c_res = await self.rcon.command(f"humanai worker charge {cid} {fee}")
+            if (c_res or "").startswith("PAID"):
+                res = await self.rcon.command(cmd)
+                if not (res or "").startswith("STARTED"):
+                    await self.rcon.command(f"humanai worker refund {cid} {fee}")
+                    return False, f"{res or 'ERR failed'} (credit refunded)"
+                return True, res
+            if not await self._take_emeralds_or_blocks(p, fee):
+                return False, f"requires {fee} Emeralds (paybox or inventory)."
+            res = await self.rcon.command(cmd)
+            if not (res or "").startswith("STARTED"):
+                await self._refund_emeralds_with_blocks(p, fee)
+                return False, f"{res or 'ERR failed'} (Emeralds refunded)"
+            return True, res
         if not await self.guardrails.take_item(p, "minecraft:emerald", fee):
             return False, f"requires {fee} Emeralds."
         res = await self.rcon.command(cmd)

@@ -165,3 +165,37 @@ def parse_companion_renewal_turns(message: str) -> int | None:
     if m_turn:
         return max(1, int(m_turn.group(1)))
     return None
+
+
+def migrate_legacy_builders_dict(
+    legacy: Any,
+    existing_v2: Any,
+    already_migrated: bool,
+) -> tuple[dict[str, dict[str, Any]], list[str], bool]:
+    """One-time pure migration from legacy 30m `active_builders` KV to indefinite `bram_v2_contracts`."""
+    merged: dict[str, dict[str, Any]] = {}
+    if isinstance(existing_v2, dict):
+        for k, v in existing_v2.items():
+            if isinstance(v, dict):
+                merged[str(k).lower()] = dict(v)
+    if already_migrated or not isinstance(legacy, dict) or not legacy:
+        return merged, [], already_migrated
+    newly_migrated: list[str] = []
+    for k, v in legacy.items():
+        if not isinstance(v, dict):
+            continue
+        pk = str(k).lower()
+        if pk in merged:
+            continue
+        owner = str(v.get("owner") or k).strip()
+        tier = str(v.get("tier") or "journeyman").strip().lower()
+        mc_name = str(v.get("mc_name") or "Bram").strip()
+        merged[pk] = {
+            "owner": owner,
+            "tier": tier,
+            "mc_name": mc_name,
+            "v2": True,
+            "contract_id": f"bram-{pk}",
+        }
+        newly_migrated.append(pk)
+    return merged, newly_migrated, True

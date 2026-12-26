@@ -154,6 +154,16 @@ def parse_line_event(line: str) -> LogEvent | None:
         m_wil = re.match(r"^WORKER_IDLE_LOGOUT\s+([A-Za-z0-9_]+)\s+([A-Za-z0-9_]+)\s+([A-Za-z0-9_]+)$", payload)
         if m_wil:
             return LogEvent("worker_idle_logout", m_wil.group(2), f"{m_wil.group(1)}|{m_wil.group(3)}")
+        m_bdone = re.match(
+            r"^BUILDER_DONE\s+([A-Za-z0-9_]+)\s+owner=([A-Za-z0-9_]+)\s+mode=(\S+)\s+ops=(\d+)$",
+            payload,
+        )
+        if m_bdone:
+            return LogEvent(
+                "builder_done",
+                m_bdone.group(2),
+                f"{m_bdone.group(1)}|{m_bdone.group(3)}|{m_bdone.group(4)}",
+            )
         m_wexp = re.match(r"^WORKER_EXPIRED\s+(\S+)$", payload)
         if m_wexp:
             return LogEvent("worker_expired", "system", m_wexp.group(1))
