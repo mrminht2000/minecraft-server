@@ -1,5 +1,6 @@
 package dev.nguyenngocminh.mc1.humanai;
 
+import carpet.patches.EntityPlayerMPFake;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -50,6 +51,7 @@ public final class WorkerContractManager {
     private static final String LEDGER_FILENAME = "mc1-worker-contracts.nbt";
     private static final Set<String> REGISTERED_WORKER_NAMES = ConcurrentHashMap.newKeySet();
     private static final Set<String> PROTECTED_WORKER_NAMES = ConcurrentHashMap.newKeySet();
+    private static final Set<String> RELEASED_WORKER_NAMES = ConcurrentHashMap.newKeySet();
 
     public static final class WorkerContract {
         public final String id;
@@ -163,10 +165,10 @@ public final class WorkerContractManager {
     }
 
     public static boolean isProtectedWorkerEntity(LivingEntity entity) {
-        if (!(entity instanceof ServerPlayer sp)) {
+        if (!(entity instanceof EntityPlayerMPFake bot)) {
             return false;
         }
-        String key = sp.getScoreboardName().toLowerCase(Locale.ROOT);
+        String key = bot.getScoreboardName().toLowerCase(Locale.ROOT);
         return PROTECTED_WORKER_NAMES.contains(key);
     }
 
@@ -175,14 +177,27 @@ public final class WorkerContractManager {
         String key = mcName.trim().toLowerCase(Locale.ROOT);
         REGISTERED_WORKER_NAMES.add(key);
         PROTECTED_WORKER_NAMES.add(key);
+        RELEASED_WORKER_NAMES.remove(key);
     }
 
     public static void unregisterWorkerIdentity(String mcName) {
         if (mcName == null || mcName.isBlank()) return;
         String key = mcName.trim().toLowerCase(Locale.ROOT);
         REGISTERED_WORKER_NAMES.remove(key);
-        PROTECTED_WORKER_NAMES.remove(key);
+        if (PROTECTED_WORKER_NAMES.remove(key)) {
+            RELEASED_WORKER_NAMES.add(key); // tick() takes the invulnerability back
+        }
         VIEW_DISTANCE_APPLIED.remove(key);
+    }
+
+    private static void restoreNormalState(ServerPlayer player) {
+        if (player.isPermanentlyInvulnerable()) {
+            player.setPermanentlyInvulnerable(false);
+        }
+        if (player.getAbilities().invulnerable && !player.isCreative() && !player.isSpectator()) {
+            player.getAbilities().invulnerable = false;
+            player.onUpdateAbilities();
+        }
     }
 
     public int countOnlineWorkers(MinecraftServer server) {
@@ -966,6 +981,12 @@ public final class WorkerContractManager {
                     VIEW_DISTANCE_APPLIED.remove(wName);
                     continue;
                 }
+                if (!(bot instanceof EntityPlayerMPFake)) {
+                    // A real player uses this name: drop the worker identity so they stay mortal and visible.
+                    HumanAiManager.LOGGER.warn("[MC1-HUMAN-AI] Worker name {} belongs to a real player, not protecting it", wName);
+                    unregisterWorkerIdentity(wName);
+                    continue;
+                }
                 if (!bot.isPermanentlyInvulnerable()) {
                     bot.setPermanentlyInvulnerable(true);
                 }
@@ -983,6 +1004,13 @@ public final class WorkerContractManager {
                 if (serverTick % 200L == 0L) {
                     // H0.1 T3: prevent lone fake players from triggering Phantom spawns
                     bot.getStats().setValue(bot, Stats.CUSTOM.get(Stats.TIME_SINCE_REST), 0);
+                }
+            }
+            for (String name : new ArrayList<>(RELEASED_WORKER_NAMES)) {
+                ServerPlayer released = (manager != null) ? manager.findOnlinePlayer(server, name) : null;
+                if (released != null) {
+                    restoreNormalState(released);
+                    RELEASED_WORKER_NAMES.remove(name);
                 }
             }
         }
