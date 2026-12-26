@@ -51,6 +51,7 @@ Chi phí: **`8 Emeralds`** (`wild_rangers >= 15`) hoặc **`12 Emeralds`**, th�
 - **`finn` (Archer)**: Bow + 64 Arrow + Iron Sword + 2 Gapple (`34 HP`).
 - **`elara` (Healer & Buffer Cleric)**: **6x Splash Strong Healing** (ném khi chủ `< 62% HP`, CD `12s`) + **4x Splash Swiftness** (buff khi giao tranh, CD `25s`) + Mace + Shield (`36 HP`).
 - **`garrick` (Mounted Lancer)**: Cưỡi **Garrick's Destrier** (giáp Sắt) + **Diamond Spear (Lunge II)** + **Trident (Loyalty)** + Shield (`44 HP`).
+- **H5 Companion v2 (`AI_COMPANION_V2=false` mặc định):** mở trần **`4` đồng đội đồng thời** (`1/player`), `3` hạng mỗi `20` phút (`recruit=8E`, `veteran=16E`, `elite=32E`; giảm `25%` khi `wild_rangers >= 15` → `6/12/24E`), scale trang bị từ `inspect_player_gear` (trần bậc `5`, `elite` `+1` cấp enchant và nâng trang bị ở lần gia hạn kế). Thuê mới và gia hạn trả trước qua chat (`@tên gia hạn X tiếng/lượt`, tối đa `24` lượt) chấp nhận cả **`minecraft:emerald` lẫn `minecraft:emerald_block`** (`1 block = 9E`, thối lại đủ Emerald lẻ, hoàn lại nguyên vẹn nếu thao tác lỗi), **không tự rút tiền túi**, hoàn đủ số dư khi nghỉ việc; chủ offline thì đồng đội logout & tạm dừng đồng hồ (giữ nguyên qua cả khởi động lạnh lẫn soft-reload). Chấm điểm vị trí mỗi `10` tick trong `12m` (Garrick chắn giữa, Finn `10–16m` chỗ cao có LOS, Elara sau lưng chủ xa quái, Sera bọc sườn), chặn bắn cung khi vướng chủ/đồng đội (`0` friendly fire), sát thương đồng đội lên NPC tính đúng 1 lần trong `playerOtherDmg` (không tăng tỷ lệ loot), `0` rơi đồ khi chết.
 
 ### 1.3B Thợ Xây Hội Hoàng Gia (`Bram the Guild Builder` — thuê qua `Master Cedric`)
 - **Cách thuê**: Nói chuyện với **`Master Cedric`** (`@cedric hire builder apprentice|journeyman|grandmaster` hoặc `@cedric thuê thợ xây`). Cedric tự đề xuất dịch vụ này trong lời chào & hội thoại.
@@ -72,6 +73,7 @@ Chi phí: **`8 Emeralds`** (`wild_rangers >= 15`) hoặc **`12 Emeralds`**, th�
      - Tự động xoay chuẩn 100% hướng cầu thang, slab, cửa, gỗ theo 4 hướng (`north/east/south/west` hoặc `0/90/180/270`) và **bắt buộc người chơi chuẩn bị đủ vật liệu** trong túi đồ hoặc Rương trong bán kính `12m`.
   3. **Di chuyển Công trình (`@bram move here`)**: Tháo dỡ công trình `[Pos1..Pos2]` từ trên xuống và xây lại nguyên vẹn `BlockState` tại vị trí đích. **Giới hạn block entity**: `hasAnyBlockEntityInBox` từ chối toàn bộ vùng nguồn nếu chứa bất kỳ `BlockEntity` nào (`ERR block_entity`, ví dụ rương, thùng, lò, biển báo, banner, phễu...) để chống mất dữ liệu/item bên trong. Lưu ý trên Minecraft `26.4.1`, `BedBlock` (`AbstractBedBlock extends HorizontalDirectionalBlock`) **không** phải block entity nên giường vẫn được phép nằm trong vùng `MOVE`.
 - **AI làm việc chuẩn**: Bất tử hoàn toàn (`Invulnerable`), dùng **3D A\*** đi quanh công trình, **tự đặt & leo giàn giáo (`minecraft:scaffolding`)** để xây mái/tháp cao rồi dọn sạch 100% giàn giáo khi xong, tự thoát kẹt và chủ động đánh đuổi quái (`Zombie`/`Creeper` — đẩy Creeper ra xa công trình!).
+- **H6 Bram v2 (`BRAM_CONTRACT_V2=false` mặc định):** chuyển sang **hợp đồng không thời hạn + hộp lương H0** (`bram-<owner>` lưu tại `bram_v2_contracts`, đọc & chuyển đổi `active_builders` cũ **đúng 1 lần** qua `bram_v2_migrated` giữ nguyên hợp đồng qua restart lạnh). Báo giá trọn gói ưu tiên trừ trực tiếp **hộp lương/credit** (`worker charge`, hoàn qua `worker refund` nếu lỗi), thiếu thì mới lấy từ **túi đồ** (`Emerald`/`Emerald Block`, thối lẻ & hoàn nguyên vẹn nếu lỗi). Bram tiếp tục làm xong công trình (gồm cả `MOVE`) khi chủ offline, ghi tóm tắt `BUILDER_DONE` gửi khi chủ vào lại, và tự logout khi hết việc mà chủ offline; gọi `@bram` tự triệu hồi lại ngay cạnh chủ. Dùng `NpcNavigator` (giữ nguyên leo giàn giáo & `SaveGuard` chỉ áp dụng cho `MOVE`).
 
 ### 1.4 Thương Nhân, Nghề Nghiệp & Sứ Giả (11 NPC — `personas/special_roles.yaml`)
 Mở khóa hàng **Mythic** khi đạt **`Rep >= 40`** (tỷ lệ xuất hiện trong ngày **`15%`**, giá cao). Riêng 3 cổ vật tiến trình (**D7**) — **`Nether Star`** (Cedric), **`Heavy Core`** (Thorne), và **`Void-Forged Elytra`** (Xylar) — còn yêu cầu người mua đã tự đạt thành tựu vanilla tương ứng (triệu hồi Wither / chinh phục Trial Chambers / lấy Elytra ở End City), áp dụng cho cả mua thường lẫn Special Deal.
@@ -81,7 +83,7 @@ Mở khóa hàng **Mythic** khi đạt **`Rep >= 40`** (tỷ lệ xuất hiện 
 | `barnaby` | Barnaby the Peddler | Overworld | Yên ngựa, Name Tag, Slime, VIP Heart of the Sea & Sniffer Egg | **Totem of Undying** (52E) |
 | `orin` | Orin Ironforge | Overworld | Trả thưởng Bounty, mở Ascension Trial, Anvil, Trims | **Netherite Upgrade Template** (56E) |
 | `lyra` | Lyra Starweaver | Overworld | Bình XP, nguyên liệu pha thuốc | **Ominous Trial Key** (38E) |
-| `aldric` | Aldric the Chronicler | Overworld | Kể sử thi server, Bản đồ, Shulker Shell | **Silence Armor Trim** (48E) |
+| `aldric` | Aldric the Chronicler | Overworld | Kể sử thi server, Bản đồ, Shulker Shell, **Sổ nhiệm vụ & Thư quạ (`!quests`)** | **Silence Armor Trim** (48E) |
 | `cedric` | Master Cedric | Overworld | Vật liệu xây dựng + **Giao Quest vật liệu** | **Nether Star** (64E) |
 | `eldrin` | Eldrin the Enchanter | Overworld | Sách phù phép + **Giải Curse (8E)** | **Mending Tome** (48E) |
 | `thorne` | Captain Thorne | Overworld | **Cho thuê 4 Đồng minh** (`Sera`, `Finn`, `Elara`, `Garrick`) | **Heavy Core** (64E) |
@@ -89,6 +91,11 @@ Mở khóa hàng **Mythic** khi đạt **`Rep >= 40`** (tỷ lệ xuất hiện 
 | `valen` | Archon Valen | Overworld | Sứ giả tự ghé thăm mời mở **Ascension Trial** | *(Tiếp tế chiến đấu Trial)* |
 | `vesper` | Vesper the Ember Broker | Nether | Chợ đen giao dịch bằng **Gold Ingot**, VIP Wither Skull | **2x Ancient Debris** (48 Gold) |
 | `xylar` | Xylar the Riftwright | The End | Pháo hoa Elytra, Dragon Breath, Shulker Shell | **Void-Forged Elytra** (64E) |
+
+> **HT.6 — Sổ nhiệm vụ của Aldric (`!quests`, thư quạ & bỏ nhiệm vụ an toàn):**
+> - **Xem sổ riêng tư (`!quests` hoặc hỏi Aldric):** gộp nhiệm vụ thương nhân, God (`god_aetherion`) và nhiệm vụ có hạn (`expires_at`); sắp nhiệm vụ đủ điều kiện lên đầu, đếm trực tiếp túi đồ tại thời điểm hỏi, ghi `"đang đi xa"` nếu NPC không có mặt. Hoạt động cả khi LLM offline, Aldric vắng mặt hoặc danh vọng `<= -20`.
+> - **Thư quạ riêng tư (`_tick_quest_ravens`):** báo `ready` (kiểm đồ mỗi 60s cho người online), `npc_near` (`<= 64` khối) và `expiring_1h`; khử trùng lặp bền vững qua `kv_state` (`raven_sent:<id>:<kind>`), giãn cách 10 phút trừ `ready`, tạm hoãn khi đang AFK hoặc giao tranh; bật/tắt bằng `!quests on` / `!quests off` (lưu qua restart).
+> - **Bỏ nhiệm vụ & Hướng dẫn có căn cứ (`personas/quest_guides.yaml`):** `complete_quest(id, player)` và `abandon_quest(player, id)` chạy nguyên tử dưới `_quest_lock` (có hoàn đồ nếu task đã đóng). Bỏ nhiệm vụ không trừ danh vọng nhưng khóa nhận lại từ cùng NPC `30 phút`, **luôn** yêu cầu xác nhận 30 giây đúng người chơi/phạm vi NPC (qua `!quests drop <npc>`, Aldric, hoặc NPC giao việc). Công cụ dùng chung `quest_info` / `abandon_quest` và `detect_quest_chat_intent` dùng cùng một bộ EN/VI cho cả LLM và offline; hướng dẫn chỉ lấy từ `quest_guides.yaml`, không lộ tọa độ PvP ẩn, và chỉ gợi ý thợ đang thuê (tắt khi `self_only`).
 
 > **D11 — Thương nhân không thành máy farm:** khi tự vệ, thương nhân gây sát thương bằng nguồn *không gắn thực thể* (`generic()`), nên mob do thương nhân giết **không cho kinh nghiệm** và không rơi đồ chỉ-dành-cho-người-chơi (Blaze Rod...). Đồ rơi thường (thịt thối...) vẫn như vanilla; người chơi ra đòn cuối vẫn nhận đầy đủ.
 
@@ -206,3 +213,34 @@ Chỉ cần thêm đúng **2 khối cấu hình** (không cần sửa Java trừ
 ),
 ```
 Sau đó restart `ai-director` (không cần restart `mc-1`!) — NPC mới sẽ tự động tham gia hệ thống spawn, trí nhớ, hận thù, thú cưỡi và Harness.
+
+---
+
+## 7. Cấu hình Thợ Làm Thuê (`personas/workers.yaml`, H0.6)
+
+Toàn bộ bảng giá và 12 nhân vật thợ làm thuê (6 loại chính + 6 nhân vật xoay vòng/phụ khi bật `AI_WORKER_MODE=multiple`) được khai báo tại `ai-director/personas/workers.yaml`:
+
+| Loại | Nhân vật chính | Nhân vật phụ | Thuê từ | Giá mặc định | Cờ bật (`false`) |
+|---|---|---|---|---|---|
+| `mira` | `Mira` | `Isolde` | Barnaby | `54` chồng/Emerald | `AI_WORKER_MIRA` |
+| `tomas` | `Tomas` | `Alder` | Freya | `128` cây / `16` thú mỗi Emerald | `AI_WORKER_TOMAS` |
+| `odette` | `Odette` | `Lucan` | Tự gặp | `30%` (`20%` thân, `15%` gắn bó) | `AI_WORKER_ODETTE` |
+| `dorin` | `Dorin` | `Brokk` | Orin | `128` khối/Emerald (+ quặng tùy chọn `16/8/1`) | `AI_WORKER_DORIN` |
+| `kestrel` | `Kestrel` | `Wren` | Aldric | `4` Emerald/chuyến | `AI_WORKER_KESTREL` |
+| `bram` | `Bram` | `Rurik` | Cedric | `40/25/14` khối/Emerald | `BRAM_CONTRACT_V2` |
+
+- Giá trị sai hoặc `< 1` ghi `WARNING` nêu rõ tên trường và quay về mặc định.
+- Khi chủ dự án đổi giá và reload, `ai-director` đồng bộ xuống Java qua `humanai worker syncprices <json>`; người chơi đang online nhận thông báo ngay, người offline giữ giá cũ cho tới khi đăng nhập lại.
+- Cả 12 `mc_name` nằm trong `_managed_bot_names` nên không bị tính là người chơi thật trong ngủ, spawn hay `METRICS`.
+- Toàn bộ 12 skin thợ (cùng 35 NPC cũ = 47 skin ký Mojang bất biến trong `ai-director/personas/pinned_skins.json`, ảnh gốc ở `ai-director/skins/<id>.png`, bảng ứng viên đã duyệt tại `docs/living-world-npc/skin-candidates/`):
+  - `mira`: `Elvenqueen` (`slim`) | `isolde`: `Chronicler` (`classic`)
+  - `tomas`: `Herbalist` (`classic`) | `alder`: `Oakwarden` (`classic`)
+  - `odette`: `Countess` (`slim`) | `lucan`: `TywinLannister` (`classic`)
+  - `dorin`: `DwarvenSmith` (`classic`) | `brokk`: `Dwarffighter` (`classic`)
+  - `kestrel`: `Cartographer` (`classic`) | `wren`: `WoodelfArcher` (`slim`)
+  - `bram`: `lumberjack` (`classic`) | `rurik`: `ForgeMaster` (`classic`)
+- **H1 Mira / Isolde (`AI_WORKER_MIRA=false`):** thuê lần đầu qua Barnaby (tự mở khóa `worker_unlocked:mira:<player>` để gọi lại bằng `@mira` bất cứ đâu trong Overworld). Bảng ánh xạ danh mục phụ đặt tại `ai-director/personas/mira_categories.yaml` và đồng bộ xuống Java qua `humanai mira synccats <json>`. Đề xuất chia kho (`propose_layout`) luôn chờ chính chủ hợp đồng xác nhận trong 60s trước khi gắn biển.
+- **H2 Tomas / Alder (`AI_WORKER_TOMAS=false`):** thuê lần đầu qua Freya (tự mở khóa `worker_unlocked:tomas:<player>` để gọi lại bằng `@tomas` bất cứ đâu trong Overworld). Chăm 16 loại cây bằng `Block.getDrops`, chặn giẫm ruộng (`FarmlandTrampleMixin`), giữ hạt giống dự trữ, mặc định tắt cho thú ăn (bật qua xác nhận 60s đúng chủ hợp đồng, trần `24` con/loài), ép chunk tối đa `64` trên toàn server và tự gọi `humanai tomas releaseall` khi tắt cờ.
+- **HO Odette / Lucan (`AI_WORKER_ODETTE=false`):** **không thuê qua thương nhân**, tự gặp khi người chơi đã từng giao dịch Villager thật (gossip `TRADING`) và đứng cạnh làng/trading hall (`>= 5` giường chiếm trong `48m` hoặc `>= 3` dân làng có nghề trong `16m`). Chỉ bán lấy Emerald, 5 bậc thân mật (`30%/30%/20%/20%/15%`, trần `32/64/128/256/không trần` mỗi `24.000` tick), không thu phí trước, không sinh XP orb. Nhiệm vụ hằng ngày tách riêng khỏi trần 2 nhiệm vụ thương nhân, hiện trong sổ `!quests` của Aldric, 1 nhiệm vụ + 1 lượt đổi/ngày (mốc `00:00 UTC` / `07:00 VN`), không thưởng Emerald hay XP.
+- **H3 Dorin / Brokk (`AI_WORKER_DORIN=false`):** thuê lần đầu qua Orin (tự mở khóa `worker_unlocked:dorin:<player>` để gọi lại bằng `@dorin`/`@brokk` trong Overworld). Phí đào mặc định `128` khối/Emerald; đoạn tối đa `1.024` khối (`1x2`/`2x3`/`3x3`, `horizontal`/`stairs_down`/`stairs_up`). Phí quặng tùy chọn (mặc định để lộ): `16` than/đồng/redstone/lapis = `1E`, `8` sắt/vàng = `1E`, `1` kim cương/Emerald = `1E`. Kiểm `6` mặt trước khi phá, bịt nước/lava bằng cobblestone trước (`no_cobble` nếu hết đá), đỡ trần cát/sỏi, bắc cầu hang có lan can, bậc thang đi bộ mượt, đuốc mỗi `8` bước, trả cuốc khi `< 5%` độ bền, dừng trước `isPlayerBuiltBlock`/khối bảo vệ/vùng Bell chưa duyệt. Mọi kế hoạch hầm đều chờ chính chủ xác nhận trong 60s.
+- **H4 Kestrel / Wren (`AI_WORKER_KESTREL=false`):** thuê lần đầu qua Aldric (tự mở khóa `worker_unlocked:kestrel:<player>` để gọi lại bằng `@kestrel`/`@wren`). `5` dịch vụ: **Dò tin** (`4E`, sai số SHA-256 cố định `±150m` làm tròn `100m`, không lộ tọa độ), **Bản đồ chỉ đường** (`10E + 1 bản đồ trống`), **Bản đồ kho báu** (`12E + 1 bản đồ trống`, dấu `RED_X` thật), **Mở bản đồ 256×256** (`8E + 1 bản đồ trống`, tối đa `2 chunk/s`, ngừng khi `MSPT > 40`), **Dẫn đường** (`1E / 500 khối`, đi thật qua `NpcNavigator`, chờ khi người chơi tụt `> 24m`). Mở khóa bằng **thành tựu HOẶC độ thân** (`monument/mansion/trial_chambers/ancient_city`: kim cương hoặc `30`; `fortress/bastion`: Nether hoặc `40`; `stronghold`: Blaze Rod hoặc `60`; `end_city`: hạ Rồng Ender hoặc `80`) — từ chối bằng lời gợi ý lore, **`0` Emerald** khi khóa, tự hoàn `paid - 1` khi không tìm thấy và hoàn đủ `100%` khi lỗi/cooldown lúc giao. Phương tiện quyết định thời gian khứ hồi (`5/9/30 m/s`, kẹp `[3m, 20m]`). Giới hạn `locate` toàn server `60s`, thú cưỡi `mc1_kestrel_mount` bất khả tương tác và hủy sạch không rơi đồ. Khi `AI_WORKER_KESTREL=true`, God chỉ định vị **biome** và **làng**.

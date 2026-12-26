@@ -217,6 +217,8 @@ async def run_tactical_combat_tick(
     nearest_player: str,
     nearest_dist: float,
     state: dict[str, Any],
+    *,
+    pvp_blink_cooldown_percent: int = 100,
 ) -> None:
     """Execute complex character-specific tactical combat abilities during live fights.
     Works seamlessly on both Carpet Fake Players (`Garrett`, `Kaelen`, ...) and entity selectors.
@@ -279,14 +281,18 @@ async def run_tactical_combat_tick(
             await rcon.command(f"effect give {target} minecraft:speed 4 1 true")
             await rcon.command(f"execute at {target} run particle minecraft:squid_ink ~ ~1 ~ 0.5 0.8 0.5 0.05 20 force")
 
-    # --- 3. Vexia Duskbow: Shadow Blink away when rushed + Frost Snare ---
+    # --- 3. Vexia Duskbow: Cave-safe Shadow Blink via mc1-human-ai (HP.3: NO spreadplayers!) ---
     elif npc_id == "vexia":
-        if nearest_dist <= 4.5 and (now - last_ability) >= 11.0:
+        pct = max(50, min(300, int(pvp_blink_cooldown_percent)))
+        vexia_cd = 20.0 * (pct / 100.0)
+        if nearest_dist <= 4.5 and (now - last_ability) >= vexia_cd:
             state["last_ability_at"] = now
-            x, y, z = npc_pos
-            await rcon.command(f"execute at {target} run particle minecraft:portal ~ ~1 ~ 0.8 1.0 0.8 0.3 35 force")
-            await rcon.command(f"execute at {target} run playsound minecraft:entity.enderman.teleport master @a[distance=..32] ~ ~ ~ 0.8 1.2")
-            await rcon.command(f"execute in {dim} run spreadplayers {int(x)} {int(z)} 6 12 false {target}")
+            try:
+                resp = await rcon.command(f"humanai shadowblink {target} {nearest_player}")
+                if resp and "unknown or incomplete command" in resp.lower():
+                    log.debug("Old jar does not support humanai shadowblink — skipping Vexia blink gracefully.")
+            except Exception as exc:  # noqa: BLE001
+                log.debug("Vexia shadowblink note: %s", exc)
             await rcon.command(f"effect give {nearest_player} minecraft:slowness 4 1 false")
             await rcon.npc_say(
                 nearest_player,

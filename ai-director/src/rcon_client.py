@@ -313,61 +313,23 @@ class AsyncRconClient:
         )
         await self.command(f"execute at {origin} run tellraw @a[distance=..{int(radius)}] {payload}")
 
+    async def send_lines(self, target: str, lines: list[str], color: str = "gray") -> None:
+        """Send concise plain lines privately via /tellraw."""
+        for idx, text in enumerate(lines):
+            ln_color = "gold" if idx == 0 else color
+            bold = idx == 0
+            await self.tellraw(target, [{"text": text, "color": ln_color, "bold": bold}])
+
     async def send_welcome_guide(self, player: str, reputation: int, rank: str) -> None:
-        """Private welcome banner & NPC quick-start guide (visible ONLY to the joining player)."""
-        lines: list[list[dict[str, Any]]] = [
-            [
-                {"text": "══════════ ", "color": "dark_gray"},
-                {"text": "✦ Welcome to Valoria (MC1) ✦", "color": "gold", "bold": True},
-                {"text": " ══════════", "color": "dark_gray"},
-            ],
-            [
-                {"text": "Greetings, ", "color": "gray"},
-                {"text": player, "color": "aqua", "bold": True},
-                {"text": "! Your Valoria Reputation: ", "color": "gray"},
-                {"text": f"{reputation} ({rank})", "color": "green", "bold": True},
-            ],
-            [
-                {"text": "✦ Summon NPC God (Anywhere): ", "color": "aqua", "bold": True},
-                {"text": "Type ", "color": "gray"},
-                {"text": "@god <your request>", "color": "yellow"},
-                {"text": " — clear rain, dawn, heal, minor buffs, biome hints, or mod help.", "color": "white"},
-            ],
-            [
-                {"text": "⚔ Living World NPCs (Natural Chat): ", "color": "gold", "bold": True},
-                {"text": "Tag ", "color": "gray"},
-                {"text": "@name", "color": "yellow"},
-                {"text": " within 18 blocks or simply chat within 12 blocks — no commands needed! Watch the ", "color": "white"},
-                {"text": "3D chat bubble", "color": "aqua"},
-                {"text": " above their head to see who they speak to.", "color": "white"},
-            ],
-            [
-                {"text": "⚖ Traveling Guild Traders & Bounties: ", "color": "green", "bold": True},
-                {"text": "Right-click merchants to browse, or buy/haggle/claim bandit bounties naturally in chat. Harming allies costs Reputation!", "color": "white"},
-            ],
-            [
-                {"text": "🔔 Base Safety & AFK Protection: ", "color": "gold", "bold": True},
-                {"text": "Place a ", "color": "white"},
-                {"text": "Bell (minecraft:bell)", "color": "yellow", "bold": True},
-                {"text": " at your base/farm for a ", "color": "white"},
-                {"text": "24-block Sanctuary Zone", "color": "green"},
-                {"text": " that blocks outlaw PvP spawns (does not stop active fights; sold by Master Cedric), or type ", "color": "white"},
-                {"text": "!afk", "color": "aqua"},
-                {"text": " before stepping away!", "color": "white"},
-            ],
-            [
-                {"text": "Tip: ", "color": "dark_gray"},
-                {"text": "!afk", "color": "yellow"},
-                {"text": " (AFK Guard)  •  ", "color": "dark_gray"},
-                {"text": "!rep", "color": "yellow"},
-                {"text": " (Reputation)  •  ", "color": "dark_gray"},
-                {"text": "!bond", "color": "yellow"},
-                {"text": " (NPC Bonds)  •  ", "color": "dark_gray"},
-                {"text": "!era", "color": "yellow"},
-                {"text": " (Era/Nemeses)  •  ", "color": "dark_gray"},
-                {"text": "!trial", "color": "yellow"},
-                {"text": " (Trials)", "color": "dark_gray"},
-            ],
+        """Private concise !guide fallback when no MessageCatalog lines are passed."""
+        lines = [
+            "✦ Valoria Quick Guide",
+            "@god <request> — call Seraph Aetherion for dawn, weather, heal, or trail.",
+            "Chat near NPCs — look at them or tag @name to talk, trade, or hire.",
+            "Bell — hang one at home to block new outlaw spawns (active fights continue).",
+            "!afk / !afk off — rest safely while away from your keyboard.",
+            "!quests — view Aldric's ledger of all active tasks and turn-ins.",
+            "!rep • !bond • !nemesis • !era • !safe — inspect your detailed standings.",
+            "!trial — summon an Ascension Trial when you seek a harder test.",
         ]
-        for line in lines:
-            await self.tellraw(player, line)
+        await self.send_lines(player, lines)

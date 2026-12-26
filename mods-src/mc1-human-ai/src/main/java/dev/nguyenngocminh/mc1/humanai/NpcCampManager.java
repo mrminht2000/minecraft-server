@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -246,8 +247,18 @@ public final class NpcCampManager {
     public static boolean isPlayerBuiltBlock(Block b) {
         if (b == Blocks.AIR || b == Blocks.CAVE_AIR || b == Blocks.GRASS_BLOCK || b == Blocks.DIRT
                 || b == Blocks.STONE || b == Blocks.DEEPSLATE || b == Blocks.SAND || b == Blocks.GRAVEL
-                || b == Blocks.WATER || b == Blocks.NETHERRACK || b == Blocks.END_STONE || b == Blocks.SHORT_GRASS) {
+                || b == Blocks.WATER || b == Blocks.LAVA || b == Blocks.NETHERRACK || b == Blocks.END_STONE
+                || b == Blocks.SHORT_GRASS || b == Blocks.GRANITE || b == Blocks.DIORITE || b == Blocks.ANDESITE
+                || b == Blocks.TUFF || b == Blocks.CALCITE || b == Blocks.BASALT || b == Blocks.BLACKSTONE) {
             return false;
+        }
+        net.minecraft.world.level.block.state.BlockState def = b.defaultBlockState();
+        if (def.is(BlockTags.PLANKS) || def.is(BlockTags.WOOL)
+                || def.is(BlockTags.TERRACOTTA) || def.is(BlockTags.DOORS) || def.is(BlockTags.TRAPDOORS)
+                || def.is(BlockTags.FENCES) || def.is(BlockTags.FENCE_GATES) || def.is(BlockTags.SLABS)
+                || def.is(BlockTags.STAIRS) || def.is(BlockTags.WALLS) || def.is(BlockTags.BEDS)
+                || def.is(BlockTags.SHULKER_BOXES)) {
+            return true;
         }
         return b instanceof ChestBlock
                 || b instanceof BedBlock
@@ -264,19 +275,33 @@ public final class NpcCampManager {
                 || b == Blocks.SMOKER
                 || b == Blocks.BARREL
                 || b == Blocks.ANVIL
+                || b == Blocks.CHIPPED_ANVIL
+                || b == Blocks.DAMAGED_ANVIL
                 || b == Blocks.ENCHANTING_TABLE
+                || b == Blocks.BOOKSHELF
                 || b == Blocks.BEACON
+                || b == Blocks.BELL
+                || b == Blocks.SPAWNER
+                || b == Blocks.TRIAL_SPAWNER
                 || b == Blocks.TORCH
                 || b == Blocks.WALL_TORCH
                 || b == Blocks.LANTERN
                 || b == Blocks.SOUL_LANTERN
+                || b == Blocks.IRON_BARS
                 || b == Blocks.GLASS
                 || b == Blocks.GLASS_PANE
-                || b == Blocks.OAK_PLANKS
-                || b == Blocks.SPRUCE_PLANKS
-                || b == Blocks.BIRCH_PLANKS
-                || b == Blocks.DARK_OAK_PLANKS
+                || b == Blocks.COBBLESTONE
+                || b == Blocks.MOSSY_COBBLESTONE
                 || b == Blocks.STONE_BRICKS
-                || b == Blocks.BRICKS;
+                || b == Blocks.MOSSY_STONE_BRICKS
+                || b == Blocks.CRACKED_STONE_BRICKS
+                || b == Blocks.CHISELED_STONE_BRICKS
+                || b == Blocks.DEEPSLATE_BRICKS
+                || b == Blocks.DEEPSLATE_TILES
+                || b == Blocks.POLISHED_DEEPSLATE
+                || b == Blocks.BRICKS
+                || b == Blocks.QUARTZ_BLOCK
+                || b == Blocks.SMOOTH_STONE
+                || b == Blocks.OBSIDIAN;
     }
 }

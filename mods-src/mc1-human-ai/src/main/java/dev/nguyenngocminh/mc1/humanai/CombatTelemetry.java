@@ -33,6 +33,14 @@ public final class CombatTelemetry {
     public int maceSmashHits;
     public int spearHits;
     public int shieldBreaks;
+    public float lavaPushedDmg;
+    public int combatBoxBreaks;
+
+    // HT.4 Live Combat Snapshot signals
+    public int fleeCount;
+    public int playerHealCount;
+    public int highGroundTicks;
+    public int trappedCount;
 
     public void markStart(long tick) {
         if (startTick < 0) {
@@ -85,7 +93,8 @@ public final class CombatTelemetry {
                         + "\"blocks\":%d,\"avgDist\":%.1f,\"heightDiff\":%.2f,\"unusedGapples\":%d,"
                         + "\"usedFire\":%s,\"sprintedAway\":%s,\"burstDps\":%.2f,\"adapt\":%d,"
                         + "\"dmgByType\":%s,\"vehicleTraps\":%d,\"trapBreaks\":%d,\"retreats\":%d,"
-                        + "\"noLosHits\":%d,\"disengaged\":%s,\"maceSmashes\":%d,\"spearHits\":%d,\"shieldBreaks\":%d}",
+                        + "\"noLosHits\":%d,\"disengaged\":%s,\"maceSmashes\":%d,\"spearHits\":%d,\"shieldBreaks\":%d,"
+                        + "\"lavaPushedDmg\":%.1f,\"combatBoxBreaks\":%d}",
                 esc(botName),
                 esc(playerName),
                 botWon ? "true" : "false",
@@ -111,7 +120,57 @@ public final class CombatTelemetry {
                 tacticalDisengage ? "true" : "false",
                 maceSmashHits,
                 spearHits,
-                shieldBreaks
+                shieldBreaks,
+                lavaPushedDmg,
+                combatBoxBreaks
+        );
+    }
+
+    public String toSnapshotJson(
+            String botName,
+            String playerName,
+            String squadId,
+            long currentTick,
+            String weapon,
+            String biome,
+            String timePhase,
+            boolean raining,
+            int npcAllies,
+            int playerAllies
+    ) {
+        double durationSec = (startTick >= 0 && currentTick >= startTick)
+                ? Math.max(0.0, (currentTick - startTick) / 20.0)
+                : 0.0;
+        double avgDist = samples > 0 ? (sumDist / samples) : 0.0;
+        double shieldSec = playerShieldBlockTicks / 20.0;
+        double highGroundSec = highGroundTicks / 20.0;
+        return String.format(
+                Locale.ROOT,
+                "{\"bot\":\"%s\",\"player\":\"%s\",\"squad\":\"%s\",\"duration\":%.1f,"
+                        + "\"meleeDmg\":%.1f,\"rangedDmg\":%.1f,\"otherDmg\":%.1f,"
+                        + "\"avgDist\":%.1f,\"shieldSec\":%.1f,\"fleeCount\":%d,"
+                        + "\"playerHeals\":%d,\"highGroundSec\":%.1f,\"trappedCount\":%d,"
+                        + "\"weapon\":\"%s\",\"biome\":\"%s\",\"timePhase\":\"%s\","
+                        + "\"raining\":%s,\"npcAllies\":%d,\"playerAllies\":%d}",
+                esc(botName),
+                esc(playerName),
+                esc(squadId == null ? "" : squadId),
+                durationSec,
+                playerMeleeDmg,
+                playerRangedDmg,
+                playerOtherDmg,
+                avgDist,
+                shieldSec,
+                fleeCount,
+                playerHealCount,
+                highGroundSec,
+                trappedCount,
+                esc(weapon == null ? "none" : weapon),
+                esc(biome == null ? "unknown" : biome),
+                esc(timePhase == null ? "day" : timePhase),
+                raining ? "true" : "false",
+                Math.max(0, npcAllies),
+                Math.max(0, playerAllies)
         );
     }
 

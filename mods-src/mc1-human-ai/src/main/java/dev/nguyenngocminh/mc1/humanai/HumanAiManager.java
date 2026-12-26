@@ -58,9 +58,19 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public final class HumanAiManager {
 
     private static final boolean COMPANION_PVP_ENABLED = "true".equalsIgnoreCase(System.getenv("MC1_COMPANION_PVP"));
+    private volatile boolean companionV2Enabled = false;
 
     public static boolean isCompanionPvpEnabled() {
         return COMPANION_PVP_ENABLED;
+    }
+
+    public boolean isCompanionV2Enabled() {
+        return companionV2Enabled;
+    }
+
+    public String setCompanionV2Flag(boolean enabled) {
+        this.companionV2Enabled = enabled;
+        return "COMPANIONV2_FLAG=" + enabled;
     }
 
     public static final Logger LOGGER = LoggerFactory.getLogger("mc1-human-ai");
@@ -99,36 +109,46 @@ public final class HumanAiManager {
         final String botName;
         UUID summonerUuid;
         String summonerName;
-        double orbitAngle;
+        HpGodHoverPolicy.GodMode baseMode = HpGodHoverPolicy.GodMode.HOVER;
+        HpGodHoverPolicy.GodMode mode = HpGodHoverPolicy.GodMode.HOVER;
         double anchorX;
         double anchorY;
         double anchorZ;
+        double posX;
+        double posY;
+        double posZ;
+        double driftGoalX;
+        double driftGoalZ;
+        double vx;
+        double vz;
+        int driftPauseTicks;
+        int talkingTicks;
+        UUID talkSpeakerUuid;
+        long lastVanishTick = -10000L;
+        int vanishTicksRemaining;
+        double vanishDestX;
+        double vanishDestY;
+        double vanishDestZ;
         boolean hasAnchor;
 
-        TrackedGodHover(String botName, UUID summonerUuid, String summonerName, double orbitAngle) {
+        TrackedGodHover(String botName, UUID summonerUuid, String summonerName) {
             this.botName = botName;
             this.summonerUuid = summonerUuid;
             this.summonerName = summonerName;
-            this.orbitAngle = orbitAngle;
         }
     }
 
     private static final class MerchantWalkState {
         UUID targetUuid;
         int remainingTicks;
-        List<BlockPos> navPath = List.of();
-        int navIndex;
-        long lastPathTick = -100L;
-        BlockPos lastPathGoal;
-        Vec3 lastPos;
-        int stuckTicks;
-        int unstuckCooldownTicks;
-        int jumpCooldownTicks;
+        final NpcNavigator.NavSession nav = new NpcNavigator.NavSession();
 
         MerchantWalkState(UUID targetUuid, int remainingTicks, Vec3 startPos) {
             this.targetUuid = targetUuid;
             this.remainingTicks = remainingTicks;
-            this.lastPos = startPos;
+            this.nav.lastPos = startPos;
+            this.nav.stuckAnchorPos = startPos;
+            this.nav.rescueAnchor = startPos;
         }
     }
 
@@ -181,12 +201,22 @@ public final class HumanAiManager {
         }
     }
 
+    private static final class NpcNavState {
+        final NpcWaterHelper.WaterTracker waterTracker = new NpcWaterHelper.WaterTracker();
+        long lastTeleportTick = -100000L;
+        HpBlinkPolicy.TeleportMove lastTeleportMove = HpBlinkPolicy.TeleportMove.NONE;
+        boolean waterGuardActive = false;
+    }
+
     private final Map<String, HumanAiState> active = new ConcurrentHashMap<>();
+    private final Map<String, NpcNavState> npcNavStates = new ConcurrentHashMap<>();
     private final Map<UUID, PlayerActivity> playerActivities = new ConcurrentHashMap<>();
     private final Map<String, TrackedBubble> bubbles = new ConcurrentHashMap<>();
     private final Map<String, TrackedGodHover> godHovers = new ConcurrentHashMap<>();
     private final Map<String, TrackedGodTrail> godTrails = new ConcurrentHashMap<>();
     private final Map<UUID, Long> playerLastCombatTick = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> playerLastBarkTick = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> playerLastNpcChatTick = new ConcurrentHashMap<>();
     private final Set<String> secondWindArmed = ConcurrentHashMap.newKeySet();
     private final Map<String, String> merchantBindings = new ConcurrentHashMap<>();
     private final Map<String, UUID> merchantVillagerUuids = new ConcurrentHashMap<>();
@@ -208,10 +238,137 @@ public final class HumanAiManager {
             "Chưa thể mua bán khi án chưa gỡ. Hãy trò chuyện với tôi để nhận nhiệm vụ chuộc tội.",
             "Cất tiền lại đi; nói chuyện trực tiếp với tôi trên chat nếu bạn muốn sửa sai với Hội.",
     };
+    private static final class PendingPlacement {
+        final ServerLevel level;
+        final BlockPos pos;
+        final BlockState prevState;
+        final long placedTick;
+
+        PendingPlacement(ServerLevel level, BlockPos pos, BlockState prevState, long placedTick) {
+            this.level = level;
+            this.pos = pos.immutable();
+            this.prevState = prevState;
+            this.placedTick = placedTick;
+        }
+    }
+
     private final List<TrackedTempBlock> tempBlocks = new CopyOnWriteArrayList<>();
+    private final List<PendingPlacement> pendingPlacements = new CopyOnWriteArrayList<>();
     private final NpcCampManager campManager = new NpcCampManager();
     private final BuilderJobManager builderManager = new BuilderJobManager();
+    private final WorkerContractManager workerManager = new WorkerContractManager();
+    private final MiraStorageManager miraManager = new MiraStorageManager();
+    private final TomasFarmManager tomasManager = new TomasFarmManager();
+    private final OdetteBrokerManager odetteManager = new OdetteBrokerManager();
+    private final DorinMinerManager dorinManager = new DorinMinerManager();
+    private final KestrelScoutManager kestrelManager = new KestrelScoutManager();
+    private final NpcNavigator navigator = new NpcNavigator();
+
+    public NpcNavigator getNavigator() {
+        return navigator;
+    }
+
+    public WorkerContractManager getWorkerManager() {
+        return workerManager;
+    }
+
+    public MiraStorageManager getMiraManager() {
+        return miraManager;
+    }
+
+    public TomasFarmManager getTomasManager() {
+        return tomasManager;
+    }
+
+    public OdetteBrokerManager getOdetteManager() {
+        return odetteManager;
+    }
+
+    public DorinMinerManager getDorinManager() {
+        return dorinManager;
+    }
+
+    public KestrelScoutManager getKestrelManager() {
+        return kestrelManager;
+    }
+
+    public HumanAiManager() {
+        builderManager.setManager(this);
+        workerManager.setManager(this);
+        miraManager.setManager(this);
+        tomasManager.setManager(this);
+        odetteManager.setManager(this);
+        dorinManager.setManager(this);
+        kestrelManager.setManager(this);
+    }
+
+    public boolean isWaterGuardActive(String botName) {
+        if (botName == null) return false;
+        NpcNavState ns = npcNavStates.get(botName.toLowerCase(Locale.ROOT));
+        return ns != null && ns.waterGuardActive;
+    }
+
+    public boolean isNavBlinkReady(String botName) {
+        if (botName == null) return false;
+        NpcNavState ns = npcNavStates.get(botName.toLowerCase(Locale.ROOT));
+        long lastT = (ns != null) ? ns.lastTeleportTick : -100000L;
+        HpBlinkPolicy.TeleportMove lastM = (ns != null) ? ns.lastTeleportMove : HpBlinkPolicy.TeleportMove.NONE;
+        return HpBlinkPolicy.isTeleportReady(
+                serverTick, lastT, lastM, false,
+                HpBlinkPolicy.getConfiguredPvpCooldownPercent(), HpBlinkPolicy.getConfiguredNavCooldownSeconds()
+        );
+    }
+
+    public void recordTeleport(String botName, HpBlinkPolicy.TeleportMove move) {
+        if (botName == null || move == null || move == HpBlinkPolicy.TeleportMove.NONE) return;
+        NpcNavState ns = npcNavStates.computeIfAbsent(botName.toLowerCase(Locale.ROOT), k -> new NpcNavState());
+        ns.lastTeleportTick = serverTick;
+        ns.lastTeleportMove = move;
+    }
     private long serverTick = 0L;
+
+    public long getServerTick() {
+        return serverTick;
+    }
+
+    public boolean isManagedHostileBotUuid(ServerLevel level, UUID uuid) {
+        if (level == null || uuid == null) return false;
+        Entity e = level.getEntity(uuid);
+        if (!(e instanceof ServerPlayer sp)) return false;
+        HumanAiState st = active.get(sp.getScoreboardName().toLowerCase(Locale.ROOT));
+        return st != null && !st.isCompanion && st.stance == HumanAiState.Stance.HOSTILE;
+    }
+
+    /** HP.3: Cave-safe same-Y-level Shadow Blink (6-10m from bot, >=5m from target; replaces spreadplayers!). */
+    public String triggerShadowBlink(MinecraftServer server, String botName, String targetName) {
+        ServerPlayer bot = findOnlinePlayer(server, botName);
+        ServerPlayer target = findOnlinePlayer(server, targetName);
+        if (bot == null || bot.isRemoved() || !bot.isAlive() || target == null || bot.level() != target.level()) {
+            return "ERR offline";
+        }
+        String key = bot.getScoreboardName().toLowerCase(Locale.ROOT);
+        HumanAiState st = active.get(key);
+        if (st == null) {
+            return "ERR unmanaged";
+        }
+        if (!HpBlinkPolicy.isTeleportReady(
+                serverTick, st.lastTeleportTick, st.lastTeleportMove, true,
+                HpBlinkPolicy.getConfiguredPvpCooldownPercent(), HpBlinkPolicy.getConfiguredNavCooldownSeconds())) {
+            return "ERR cooldown";
+        }
+        Vec3 spot = HumanPathfinder.findSameFloorBlinkSpot(bot.level(), bot.position(), target.position());
+        if (spot == null) {
+            return "ERR no_spot";
+        }
+        st.pendingBlinkTicks = HpBlinkPolicy.COMBAT_TELEGRAPH_TICKS;
+        st.pendingBlinkMove = HpBlinkPolicy.TeleportMove.VEXIA_SHADOW_BLINK;
+        st.pendingBlinkLanding = spot;
+        st.pendingBlinkDest = spot;
+        bot.level().sendParticles(ParticleTypes.PORTAL, bot.getX(), bot.getY() + 1.0, bot.getZ(), 24, 0.5, 0.8, 0.5, 0.15);
+        bot.level().playSound(null, bot.getX(), bot.getY(), bot.getZ(),
+                net.minecraft.sounds.SoundEvents.ENDERMAN_TELEPORT, net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 1.2f);
+        return "SHADOWBLINK_TELEGRAPH " + bot.getScoreboardName();
+    }
 
     public String cleanseMainhandCurses(MinecraftServer server, String playerName) {
         ServerPlayer sp = findOnlinePlayer(server, playerName);
@@ -238,6 +395,8 @@ public final class HumanAiManager {
         if (player == null) return;
         UUID uid = player.getUUID();
         playerActivities.remove(uid);
+        playerLastBarkTick.remove(uid);
+        playerLastNpcChatTick.remove(uid);
         // Keep playerLastCombatTick for 60s after disconnect so combat-logging cannot bypass Recall cooldown!
     }
 
@@ -313,14 +472,34 @@ public final class HumanAiManager {
     }
 
     public void onAfterWorldSave(MinecraftServer server, boolean flush, boolean force) {
-        builderManager.onAfterWorldSave(server, flush, force);
+        if (server == null) return;
+        SaveGuard.SaveOutcome outcome = SaveGuard.flushSavedLevels(server, flush, force);
+        boolean builderOk = builderManager.persistAfterSave(server, outcome, flush, force);
+        boolean workerOk = workerManager.persistAfterSave(server, outcome, flush, force);
+        boolean odetteOk = odetteManager.saveProfiles(server);
+        boolean kestrelOk = kestrelManager.saveTrips(server);
+        if (builderOk && workerOk && odetteOk && kestrelOk && !outcome.hasSkippedGuardedLevel()) {
+            SaveGuard.releaseLevels(server, outcome.savedLevels());
+        }
+    }
+
+    public void onServerStarted(MinecraftServer server) {
+        int cleaned = NpcNavigator.cleanupTempMounts(server, true);
+        if (cleaned > 0) {
+            LOGGER.info("[MC1-HUMAN-AI] Cleaned up {} orphaned mc1_mount entities on startup.", cleaned);
+        }
+        tomasManager.reconcileForcedChunks(server);
+        odetteManager.loadProfiles(server);
+        kestrelManager.loadTrips(server);
     }
 
     public void onServerStopping(MinecraftServer server) {
         campManager.teardownAll();
         revertAllTempBlocks();
+        NpcNavigator.cleanupTempMounts(server, false);
+        workerManager.onServerStopping(server);
         builderManager.onServerStopping(server);
-        LOGGER.info("[MC1-HUMAN-AI] SERVER_STOPPING cleanup complete (camps, temp blocks, builder scaffolding & state).");
+        LOGGER.info("[MC1-HUMAN-AI] SERVER_STOPPING cleanup complete (camps, temp blocks, temp mounts, worker & builder state).");
     }
 
     private void revertAllTempBlocks() {
@@ -341,10 +520,62 @@ public final class HumanAiManager {
     }
 
     public InteractionResult onUseBlock(Player player, Level level, InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
-        return builderManager.onUseBlock(player, level, hand, hit);
+        InteractionResult res = builderManager.onUseBlock(player, level, hand, hit);
+        if (res == InteractionResult.PASS && !level.isClientSide() && level instanceof ServerLevel sl
+                && player instanceof ServerPlayer sp && !isManagedNpc(sp)
+                && sp.getItemInHand(hand).getItem() instanceof net.minecraft.world.item.BlockItem) {
+            boolean anyHostileNear = false;
+            for (HumanAiState st : active.values()) {
+                if (st.stance == HumanAiState.Stance.HOSTILE) {
+                    anyHostileNear = true;
+                    break;
+                }
+            }
+            if (anyHostileNear) {
+                BlockPos hitPos = hit.getBlockPos();
+                BlockState hitState = sl.getBlockState(hitPos);
+                BlockPos placePos = hitState.canBeReplaced() ? hitPos : hitPos.relative(hit.getDirection());
+                pendingPlacements.add(new PendingPlacement(sl, placePos, sl.getBlockState(placePos), serverTick));
+            }
+        }
+        return res;
+    }
+
+    private void processPendingPlacements(MinecraftServer server) {
+        if (pendingPlacements.isEmpty()) {
+            return;
+        }
+        for (PendingPlacement pp : new ArrayList<>(pendingPlacements)) {
+            if (serverTick <= pp.placedTick) {
+                continue;
+            }
+            pendingPlacements.remove(pp);
+            try {
+                BlockState cur = pp.level.getBlockState(pp.pos);
+                if (!cur.equals(pp.prevState) && !cur.isAir() && !cur.hasBlockEntity()) {
+                    float speed = cur.getDestroySpeed(pp.level, pp.pos);
+                    if (speed >= 0.0f && speed < 50.0f) {
+                        for (HumanAiState st : active.values()) {
+                            if (st.stance != HumanAiState.Stance.HOSTILE) continue;
+                            ServerPlayer bot = findOnlinePlayer(server, st.botName);
+                            if (bot != null && bot.level() == pp.level && bot.distanceToSqr(
+                                    pp.pos.getX() + 0.5, pp.pos.getY() + 0.5, pp.pos.getZ() + 0.5) <= 48.0 * 48.0) {
+                                st.combatPlacedBlocks.add(pp.pos);
+                            }
+                        }
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+        }
     }
 
     public void onBlockBroken(Level level, Player player, BlockPos pos, BlockState state, net.minecraft.world.level.block.entity.BlockEntity be) {
+        if (pos != null) {
+            for (HumanAiState st : active.values()) {
+                st.combatPlacedBlocks.remove(pos);
+            }
+        }
         builderManager.onBlockBroken(level, pos, state);
     }
 
@@ -497,6 +728,7 @@ public final class HumanAiManager {
         merchantLastPlayerHitTick.remove(key);
         merchantLastAssaultEmitTick.remove(key);
         merchantWalks.remove(key);
+        npcNavStates.remove(key);
         campManager.teardownCamp(key);
     }
 
@@ -518,21 +750,14 @@ public final class HumanAiManager {
             spi.getActionPack().stopAll();
         }
 
-        double initialAngle = (summoner != null)
-                ? (Math.toRadians(summoner.getYRot()) + Math.PI / 2.0)
-                : 0.0;
+        double[] safeAnchor = findCeilingSafeAnchor(bot.level(), bot.getX(), bot.getY(), bot.getZ());
         TrackedGodHover gh = godHovers.get(key);
         if (gh == null) {
             gh = new TrackedGodHover(
                     bot.getScoreboardName(),
                     summoner != null ? summoner.getUUID() : null,
-                    summoner != null ? summoner.getScoreboardName() : summonerName,
-                    initialAngle
+                    summoner != null ? summoner.getScoreboardName() : summonerName
             );
-            gh.anchorX = bot.getX();
-            gh.anchorY = bot.getY();
-            gh.anchorZ = bot.getZ();
-            gh.hasAnchor = true;
             godHovers.put(key, gh);
         } else {
             gh.summonerUuid = summoner != null ? summoner.getUUID() : gh.summonerUuid;
@@ -541,13 +766,120 @@ public final class HumanAiManager {
             } else if (summonerName != null && !summonerName.isBlank()) {
                 gh.summonerName = summonerName;
             }
-            gh.anchorX = bot.getX();
-            gh.anchorY = bot.getY();
-            gh.anchorZ = bot.getZ();
-            gh.hasAnchor = true;
         }
-        LOGGER.info("[MC1-HUMAN-AI] GOD_HOVER {} orbiting {}", bot.getScoreboardName(), gh.summonerName);
+        gh.baseMode = HpGodHoverPolicy.GodMode.HOVER;
+        gh.mode = HpGodHoverPolicy.GodMode.HOVER;
+        gh.anchorX = safeAnchor[0];
+        gh.anchorY = safeAnchor[1];
+        gh.anchorZ = safeAnchor[2];
+        gh.posX = safeAnchor[0];
+        gh.posY = safeAnchor[1];
+        gh.posZ = safeAnchor[2];
+        gh.driftGoalX = safeAnchor[0];
+        gh.driftGoalZ = safeAnchor[2];
+        gh.vx = 0.0;
+        gh.vz = 0.0;
+        gh.driftPauseTicks = 60;
+        gh.talkingTicks = 0;
+        gh.vanishTicksRemaining = 0;
+        gh.hasAnchor = true;
+        bot.setPos(gh.posX, gh.posY, gh.posZ);
+        if (summoner != null && summoner.level() == bot.level()) {
+            faceTarget(bot, summoner);
+        }
+        LOGGER.info("[MC1-HUMAN-AI] GOD_HOVER {} mode=HOVER anchor=({},{},{}) summoner={}",
+                bot.getScoreboardName(), (int) gh.anchorX, (int) gh.anchorY, (int) gh.anchorZ, gh.summonerName);
         return true;
+    }
+
+    public String setGodMode(MinecraftServer server, String botName, String modeRaw, String requesterName) {
+        if (botName == null || botName.isBlank()) return "ERR invalid_bot";
+        TrackedGodHover gh = godHovers.get(botName.toLowerCase(Locale.ROOT));
+        if (gh == null) return "ERR not_active";
+        HpGodHoverPolicy.GodMode newMode = HpGodHoverPolicy.GodMode.parse(modeRaw);
+        ServerPlayer req = findOnlinePlayer(server, requesterName);
+        ServerPlayer bot = findOnlinePlayer(server, gh.botName);
+        if (newMode == HpGodHoverPolicy.GodMode.FOLLOW && req != null) {
+            gh.summonerUuid = req.getUUID();
+            gh.summonerName = req.getScoreboardName();
+            gh.baseMode = HpGodHoverPolicy.GodMode.FOLLOW;
+            gh.mode = HpGodHoverPolicy.GodMode.FOLLOW;
+            gh.talkingTicks = 0;
+            LOGGER.info("[MC1-HUMAN-AI] GOD_MODE {} -> FOLLOW ({})", gh.botName, gh.summonerName);
+            return "GOD_MODE FOLLOW";
+        }
+        gh.baseMode = HpGodHoverPolicy.GodMode.HOVER;
+        gh.mode = HpGodHoverPolicy.GodMode.HOVER;
+        gh.talkingTicks = 0;
+        if (bot != null) {
+            double[] safe = findCeilingSafeAnchor(bot.level(), gh.posX, gh.posY, gh.posZ);
+            gh.anchorX = safe[0];
+            gh.anchorY = safe[1];
+            gh.anchorZ = safe[2];
+            gh.driftGoalX = safe[0];
+            gh.driftGoalZ = safe[2];
+        }
+        gh.vx = 0.0;
+        gh.vz = 0.0;
+        gh.driftPauseTicks = 80;
+        LOGGER.info("[MC1-HUMAN-AI] GOD_MODE {} -> HOVER", gh.botName);
+        return "GOD_MODE HOVER";
+    }
+
+    public boolean notifyGodTalk(MinecraftServer server, String botName, String speakerName) {
+        if (botName == null || botName.isBlank()) return false;
+        TrackedGodHover gh = godHovers.get(botName.toLowerCase(Locale.ROOT));
+        if (gh == null) return false;
+        ServerPlayer sp = findOnlinePlayer(server, speakerName);
+        if (sp == null || sp.isRemoved() || !sp.isAlive()) return false;
+        ServerPlayer bot = findOnlinePlayer(server, gh.botName);
+        if (bot == null || bot.level() != sp.level() || bot.distanceTo(sp) > HpGodHoverPolicy.RESUMMON_MOVE_DIST) {
+            return false;
+        }
+        gh.mode = HpGodHoverPolicy.GodMode.TALKING;
+        gh.talkingTicks = HpGodHoverPolicy.TALKING_DURATION_TICKS;
+        gh.talkSpeakerUuid = sp.getUUID();
+        gh.vx = 0.0;
+        gh.vz = 0.0;
+        faceTarget(bot, sp);
+        return true;
+    }
+
+    public String getGodStatus(MinecraftServer server, String botName) {
+        if (botName == null) return "GOD_STATUS inactive";
+        TrackedGodHover gh = godHovers.get(botName.toLowerCase(Locale.ROOT));
+        if (gh == null) return "GOD_STATUS inactive";
+        return String.format(Locale.ROOT, "GOD_STATUS mode=%s pos=%.1f,%.1f,%.1f",
+                gh.baseMode.name(), gh.posX, gh.posY, gh.posZ);
+    }
+
+    private static double[] findCeilingSafeAnchor(ServerLevel level, double x, double baseY, double z) {
+        BlockPos start = BlockPos.containing(x, baseY, z);
+        double floorY = baseY;
+        for (int dy = 0; dy <= 5; dy++) {
+            BlockPos below = start.below(dy);
+            if (!level.getBlockState(below).getCollisionShape(level, below).isEmpty()) {
+                floorY = below.getY() + 1.0;
+                break;
+            }
+        }
+        double ceilY = floorY + 12.0;
+        BlockPos floorBp = BlockPos.containing(x, floorY, z);
+        for (int dy = 1; dy <= 8; dy++) {
+            BlockPos above = floorBp.above(dy);
+            if (!level.getBlockState(above).getCollisionShape(level, above).isEmpty()) {
+                ceilY = above.getY();
+                break;
+            }
+        }
+        double safeY = HpGodHoverPolicy.pickCeilingSafeY(floorY, ceilY);
+        if (isHoverSpaceClear(level, x, safeY, z)) {
+            return new double[]{x, safeY, z};
+        }
+        if (isHoverSpaceClear(level, x, floorY + 0.1, z)) {
+            return new double[]{x, floorY + 0.1, z};
+        }
+        return new double[]{x, baseY, z};
     }
 
     public void unbindGodHover(String botName) {
@@ -616,7 +948,7 @@ public final class HumanAiManager {
                 continue;
             }
 
-            // Lock weightless creative flight every single tick so God NEVER sinks or falls to the ground!
+            // Lock weightless creative flight every tick so God NEVER sinks or falls (and legs never animate)!
             bot.setNoGravity(true);
             if (!bot.getAbilities().flying || !bot.getAbilities().mayfly || !bot.getAbilities().invulnerable) {
                 bot.getAbilities().mayfly = true;
@@ -631,99 +963,160 @@ public final class HumanAiManager {
             }
 
             ServerLevel botLevel = bot.level();
-            ServerPlayer target = null;
+
+            // Handle brief light-vanish sequence (4 ticks invisible + clear glowing around teleport so client never animates walking legs!)
+            if (gh.vanishTicksRemaining > 0) {
+                gh.vanishTicksRemaining--;
+                if (gh.vanishTicksRemaining == 2) {
+                    gh.posX = gh.vanishDestX;
+                    gh.posY = gh.vanishDestY;
+                    gh.posZ = gh.vanishDestZ;
+                    gh.vx = 0.0;
+                    gh.vz = 0.0;
+                    bot.setPos(gh.posX, gh.posY, gh.posZ);
+                } else if (gh.vanishTicksRemaining == 0) {
+                    bot.setInvisible(false);
+                    bot.addEffect(new MobEffectInstance(MobEffects.GLOWING, 6000, 0, true, false));
+                    botLevel.sendParticles(ParticleTypes.END_ROD, gh.posX, gh.posY + 1.0, gh.posZ, 22, 0.45, 0.65, 0.45, 0.04);
+                }
+                continue;
+            }
+
+            double bob = 0.18 * Math.sin(serverTick * 0.075);
+
+            // Handle TALKING mode (stop drift smoothly & face speaker for 10s, then resume baseMode)
+            if (gh.mode == HpGodHoverPolicy.GodMode.TALKING) {
+                gh.talkingTicks--;
+                gh.vx *= 0.7;
+                gh.vz *= 0.7;
+                double[] nextPos = applySafeGodStep(botLevel, gh.posX, gh.posY, gh.posZ, gh.vx, gh.vz);
+                gh.posX = nextPos[0];
+                gh.posZ = nextPos[2];
+                bot.setPos(gh.posX, gh.posY + bob * 0.5, gh.posZ);
+                if (gh.talkSpeakerUuid != null) {
+                    for (ServerPlayer p : botLevel.players()) {
+                        if (p.getUUID().equals(gh.talkSpeakerUuid) && p.isAlive() && bot.distanceTo(p) <= HpGodHoverPolicy.RESUMMON_MOVE_DIST) {
+                            faceTarget(bot, p);
+                            break;
+                        }
+                    }
+                }
+                if (gh.talkingTicks <= 0) {
+                    gh.mode = gh.baseMode;
+                    gh.talkSpeakerUuid = null;
+                }
+                continue;
+            }
+
+            // Locate summoner for FOLLOW mode (or face nearest player in HOVER mode)
+            ServerPlayer summoner = null;
             if (gh.summonerUuid != null) {
                 for (ServerPlayer p : botLevel.players()) {
                     if (p.getUUID().equals(gh.summonerUuid) && p.isAlive() && !p.isRemoved()) {
-                        target = p;
+                        summoner = p;
                         break;
                     }
                 }
             }
-            if (target == null && gh.summonerName != null) {
+            if (summoner == null && gh.summonerName != null) {
                 ServerPlayer byName = findOnlinePlayer(server, gh.summonerName);
                 if (byName != null && byName.isAlive() && !byName.isRemoved() && byName.level() == botLevel) {
-                    target = byName;
+                    summoner = byName;
                     gh.summonerUuid = byName.getUUID();
                 }
             }
-            if (target == null) {
-                // Fallback to nearest real player in the same dimension within 48 blocks
-                double bestSq = 48.0 * 48.0;
-                for (ServerPlayer p : botLevel.players()) {
-                    if (p == bot || isFakeOrManagedPlayer(p) || p.isSpectator() || !p.isAlive()) continue;
-                    double dSq = bot.distanceToSqr(p);
-                    if (dSq < bestSq) {
-                        bestSq = dSq;
-                        target = p;
-                    }
-                }
-            }
 
-            double bob = 0.26 * Math.sin(serverTick * 0.085);
-            if (target != null) {
-                gh.orbitAngle += 0.014;
-                if (gh.orbitAngle > Math.PI * 2.0) {
-                    gh.orbitAngle -= Math.PI * 2.0;
+            if (gh.mode == HpGodHoverPolicy.GodMode.FOLLOW && summoner != null) {
+                double[] ft = HpGodHoverPolicy.computeFollowTarget(summoner.getX(), summoner.getY(), summoner.getZ(), summoner.getYRot());
+                double[] safeGoal = findCeilingSafeAnchor(botLevel, ft[0], summoner.getY(), ft[2]);
+                double distToGoal = Math.hypot(safeGoal[0] - gh.posX, safeGoal[2] - gh.posZ);
+                double pSpd = Math.hypot(summoner.getDeltaMovement().x, summoner.getDeltaMovement().z);
+                if (HpGodHoverPolicy.shouldLightVanish(HpGodHoverPolicy.GodMode.FOLLOW, distToGoal, pSpd, serverTick - gh.lastVanishTick)) {
+                    botLevel.sendParticles(ParticleTypes.END_ROD, gh.posX, gh.posY + 1.0, gh.posZ, 22, 0.45, 0.65, 0.45, 0.05);
+                    bot.removeEffect(MobEffects.GLOWING);
+                    bot.setInvisible(true);
+                    gh.vanishDestX = safeGoal[0];
+                    gh.vanishDestY = safeGoal[1];
+                    gh.vanishDestZ = safeGoal[2];
+                    gh.vanishTicksRemaining = HpGodHoverPolicy.VANISH_HIDE_TICKS;
+                    gh.lastVanishTick = serverTick;
+                    continue;
                 }
-                Vec3 goal = pickSafeHoverGoal(botLevel, target, gh.orbitAngle, bob);
-                double curX = gh.hasAnchor ? gh.anchorX : bot.getX();
-                double curY = gh.hasAnchor ? gh.anchorY : bot.getY();
-                double curZ = gh.hasAnchor ? gh.anchorZ : bot.getZ();
-                double distSq = (goal.x - curX) * (goal.x - curX)
-                        + (goal.y - curY) * (goal.y - curY)
-                        + (goal.z - curZ) * (goal.z - curZ);
-
-                double nx, ny, nz;
-                if (distSq > 256.0) {
-                    // Player moved very far (>16m): grace-blink beside them with starlight burst
-                    nx = goal.x;
-                    ny = goal.y;
-                    nz = goal.z;
-                    botLevel.sendParticles(ParticleTypes.END_ROD, nx, ny + 1.0, nz, 18, 0.45, 0.6, 0.45, 0.04);
-                } else {
-                    // Silky smooth 20 TPS aerial gliding
-                    double alpha = (distSq > 25.0) ? 0.16 : 0.10;
-                    nx = curX + (goal.x - curX) * alpha;
-                    ny = curY + (goal.y - curY) * alpha;
-                    nz = curZ + (goal.z - curZ) * alpha;
-                    if (!isHoverSpaceClear(botLevel, nx, ny, nz)) {
-                        // Slide cleanly around obstacles toward safe goal
-                        nx = curX + (goal.x - curX) * 0.30;
-                        ny = Math.max(ny, goal.y);
-                        nz = curZ + (goal.z - curZ) * 0.30;
-                        if (!isHoverSpaceClear(botLevel, nx, ny, nz)) {
-                            nx = goal.x;
-                            ny = goal.y;
-                            nz = goal.z;
-                        }
-                    }
+                double[] v = HpGodHoverPolicy.stepHorizontalVelocity(gh.vx, gh.vz, safeGoal[0], safeGoal[2], gh.posX, gh.posZ);
+                gh.vx = v[0];
+                gh.vz = v[1];
+                double[] np = applySafeGodStep(botLevel, gh.posX, gh.posY, gh.posZ, gh.vx, gh.vz);
+                gh.posX = np[0];
+                gh.posZ = np[2];
+                gh.posY = gh.posY + (safeGoal[1] - gh.posY) * 0.08;
+                // Keep >= 2m clearance from summoner's face
+                if (HpGodHoverPolicy.isTooCloseToPlayer(Math.hypot(gh.posX - summoner.getX(), gh.posZ - summoner.getZ()))) {
+                    double dx = gh.posX - summoner.getX();
+                    double dz = gh.posZ - summoner.getZ();
+                    double norm = Math.max(0.01, Math.hypot(dx, dz));
+                    gh.posX = summoner.getX() + (dx / norm) * 2.1;
+                    gh.posZ = summoner.getZ() + (dz / norm) * 2.1;
                 }
-                gh.anchorX = nx;
-                gh.anchorY = ny;
-                gh.anchorZ = nz;
-                gh.hasAnchor = true;
-                bot.setPos(nx, ny, nz);
-                faceTarget(bot, target);
+                bot.setPos(gh.posX, gh.posY + bob, gh.posZ);
+                faceTarget(bot, summoner);
             } else {
-                // Even if summoner left dimension or logged off, hover serenely in place (never fall!)
+                // HOVER mode: stay at summoned anchor! Gentle vertical bob + occasional slow <=0.4m/s drift within 4m radius
                 if (!gh.hasAnchor) {
-                    gh.anchorX = bot.getX();
-                    gh.anchorY = bot.getY();
-                    gh.anchorZ = bot.getZ();
+                    double[] safe = findCeilingSafeAnchor(botLevel, bot.getX(), bot.getY(), bot.getZ());
+                    gh.anchorX = safe[0];
+                    gh.anchorY = safe[1];
+                    gh.anchorZ = safe[2];
+                    gh.posX = safe[0];
+                    gh.posY = safe[1];
+                    gh.posZ = safe[2];
+                    gh.driftGoalX = safe[0];
+                    gh.driftGoalZ = safe[2];
                     gh.hasAnchor = true;
                 }
-                bot.setPos(gh.anchorX, gh.anchorY + bob * 0.6, gh.anchorZ);
+                if (gh.driftPauseTicks > 0) {
+                    gh.driftPauseTicks--;
+                    gh.vx *= 0.75;
+                    gh.vz *= 0.75;
+                    if (gh.driftPauseTicks == 0) {
+                        double ang = java.util.concurrent.ThreadLocalRandom.current().nextDouble(0.0, Math.PI * 2.0);
+                        double r = 1.2 + java.util.concurrent.ThreadLocalRandom.current().nextDouble(0.0, HpGodHoverPolicy.HOVER_DRIFT_RADIUS - 1.2);
+                        gh.driftGoalX = gh.anchorX + Math.cos(ang) * r;
+                        gh.driftGoalZ = gh.anchorZ + Math.sin(ang) * r;
+                    }
+                } else {
+                    double[] v = HpGodHoverPolicy.stepHorizontalVelocity(gh.vx, gh.vz, gh.driftGoalX, gh.driftGoalZ, gh.posX, gh.posZ);
+                    gh.vx = v[0];
+                    gh.vz = v[1];
+                    if (Math.hypot(gh.driftGoalX - gh.posX, gh.driftGoalZ - gh.posZ) < 0.25) {
+                        gh.driftPauseTicks = 60 + java.util.concurrent.ThreadLocalRandom.current().nextInt(60);
+                    }
+                }
+                double[] np = applySafeGodStep(botLevel, gh.posX, gh.posY, gh.posZ, gh.vx, gh.vz);
+                gh.posX = np[0];
+                gh.posZ = np[2];
+                bot.setPos(gh.posX, gh.posY + bob, gh.posZ);
+                if (summoner != null && bot.distanceTo(summoner) <= 18.0) {
+                    faceTarget(bot, summoner);
+                }
             }
 
-            if ((serverTick % 4L) == 0L) {
+            if ((serverTick % 6L) == 0L) {
                 botLevel.sendParticles(
                         ParticleTypes.END_ROD,
                         bot.getX(), bot.getY() + 0.12, bot.getZ(),
-                        2, 0.24, 0.08, 0.24, 0.01
+                        2, 0.22, 0.08, 0.22, 0.01
                 );
             }
         }
+    }
+
+    private static double[] applySafeGodStep(ServerLevel level, double curX, double curY, double curZ, double vx, double vz) {
+        double nx = curX + vx;
+        double nz = curZ + vz;
+        if (isHoverSpaceClear(level, nx, curY, nz)) {
+            return new double[]{nx, curY, nz};
+        }
+        return new double[]{curX, curY, curZ};
     }
 
     public boolean walkMerchantTo(MinecraftServer server, String botName, String targetPlayerName) {
@@ -755,7 +1148,7 @@ public final class HumanAiManager {
         return false;
     }
 
-    private static void facePoint(ServerPlayer bot, double x, double y, double z) {
+    static void facePoint(ServerPlayer bot, double x, double y, double z) {
         double dx = x - bot.getX();
         double dy = y - bot.getEyeY();
         double dz = z - bot.getZ();
@@ -775,11 +1168,10 @@ public final class HumanAiManager {
             MerchantWalkState ws = merchantWalks.get(key);
             if (ws == null) continue;
             ws.remainingTicks--;
-            if (ws.unstuckCooldownTicks > 0) ws.unstuckCooldownTicks--;
-            if (ws.jumpCooldownTicks > 0) ws.jumpCooldownTicks--;
 
             ServerPlayer bot = findOnlinePlayer(server, key);
             if (bot == null || bot.isRemoved() || !bot.isAlive() || !(bot instanceof ServerPlayerInterface spi)) {
+                navigator.dismountAndRemoveTempMount(bot, ws.nav);
                 merchantWalks.remove(key);
                 continue;
             }
@@ -799,6 +1191,7 @@ public final class HumanAiManager {
                 pack.setForward(0.0f);
                 pack.setStrafing(0.0f);
                 pack.setSprinting(false);
+                navigator.dismountAndRemoveTempMount(bot, ws.nav);
                 merchantWalks.remove(key);
                 if (target != null) {
                     faceTarget(bot, target);
@@ -813,83 +1206,23 @@ public final class HumanAiManager {
                 continue;
             }
 
-            // Keep food at 17 so Merchants can briskly sprint over when summoned
             if (bot.getFoodData().getFoodLevel() < 17) {
                 bot.getFoodData().setFoodLevel(17);
             }
 
-            Vec3 curPos = bot.position();
-            if (ws.lastPos != null && curPos.distanceToSqr(ws.lastPos) < 0.004) {
-                ws.stuckTicks++;
-            } else {
-                ws.stuckTicks = 0;
-            }
-            ws.lastPos = curPos;
-
-            // Compute / refresh 3D A* path around walls, fences, trees, cliffs & water
-            BlockPos goalBlock = target.blockPosition();
-            boolean needRepath = ws.navPath.isEmpty()
-                    || ws.navIndex >= ws.navPath.size()
-                    || (serverTick - ws.lastPathTick) >= 12L
-                    || ws.lastPathGoal == null
-                    || ws.lastPathGoal.distSqr(goalBlock) > 6.25;
-            if (needRepath) {
-                ws.navPath = HumanPathfinder.findPath(level, bot.blockPosition(), goalBlock, 260);
-                ws.navIndex = 0;
-                ws.lastPathTick = serverTick;
-                ws.lastPathGoal = goalBlock;
-            }
-
-            // Advance reached waypoints
-            while (ws.navIndex < ws.navPath.size()) {
-                BlockPos wp = ws.navPath.get(ws.navIndex);
-                double hDist = Math.hypot((wp.getX() + 0.5) - bot.getX(), (wp.getZ() + 0.5) - bot.getZ());
-                if (hDist < 0.72 && Math.abs(wp.getY() - bot.getY()) <= 1.25) {
-                    ws.navIndex++;
-                } else {
-                    break;
+            boolean arrived = navigator.stepToward(
+                    bot, ws.nav, target.position(), 2.6, dist > 4.5, false, "", this, serverTick
+            );
+            String vTag = merchantBindings.get(key);
+            if (vTag != null) {
+                Villager backing = findBackingVillager(level, vTag, bot);
+                if (backing != null) {
+                    backing.setPos(bot.getX(), bot.getY() - 2.2, bot.getZ());
                 }
             }
-
-            // Capability-based Unstuck (Arcane Blink for Mages/Alchemists, Climb/Pillar/Vault for Craftsmen/Warriors!)
-            if (ws.stuckTicks >= 16 && ws.unstuckCooldownTicks == 0) {
-                HumanPathfinder.UnstuckAbility ability = HumanPathfinder.resolveAbility(bot.getScoreboardName(), null);
-                boolean ok = HumanPathfinder.executeUnstuck(bot, target.position(), ability, this, ws.stuckTicks >= 40);
-                if (ok) {
-                    ws.stuckTicks = 0;
-                    ws.unstuckCooldownTicks = (ability == HumanPathfinder.UnstuckAbility.CLIMB_PILLAR) ? 26 : 85;
-                    ws.navPath = List.of();
-                    ws.navIndex = 0;
-                    ws.lastPathTick = -100L;
-                    String vTag = merchantBindings.get(key);
-                    if (vTag != null) {
-                        Villager backing = findBackingVillager(level, vTag, bot);
-                        if (backing != null) {
-                            backing.setPos(bot.getX(), bot.getY() - 2.2, bot.getZ());
-                        }
-                    }
-                    continue;
-                }
-            }
-
-            Vec3 steerTarget = (ws.navIndex < ws.navPath.size())
-                    ? new Vec3(ws.navPath.get(ws.navIndex).getX() + 0.5, ws.navPath.get(ws.navIndex).getY() + 1.1, ws.navPath.get(ws.navIndex).getZ() + 0.5)
-                    : target.getEyePosition();
-
-            facePoint(bot, steerTarget.x, steerTarget.y, steerTarget.z);
-            if ((serverTick % 4L) == 0L) {
-                HumanPathfinder.tryOpenDoorOrGate(level, bot, bot.getYRot());
-            }
-
-            pack.setSneaking(false);
-            pack.setForward(1.0f);
-            pack.setStrafing(0.0f);
-            pack.setSprinting(dist > 4.5);
-
-            boolean stepUp = (ws.navIndex < ws.navPath.size()) && (ws.navPath.get(ws.navIndex).getY() > bot.getY() + 0.35);
-            if (bot.isInWater() || (bot.onGround() && ws.jumpCooldownTicks == 0 && (stepUp || bot.horizontalCollision))) {
-                pack.start(EntityPlayerActionPack.ActionType.JUMP, EntityPlayerActionPack.Action.once());
-                ws.jumpCooldownTicks = 7;
+            if (arrived) {
+                merchantWalks.remove(key);
+                faceTarget(bot, target);
             }
         }
     }
@@ -901,7 +1234,15 @@ public final class HumanAiManager {
             Entity entity,
             EntityHitResult hitResult
     ) {
-        if (world.isClientSide() || hand != InteractionHand.MAIN_HAND) {
+        if (world.isClientSide()) {
+            return InteractionResult.PASS;
+        }
+        if (entity instanceof LivingEntity le
+                && (KestrelScoutManager.isProtectedKestrelMount(le)
+                    || le.entityTags().contains(H0NavigatorPolicy.TEMP_MOUNT_TAG))) {
+            return InteractionResult.FAIL;
+        }
+        if (hand != InteractionHand.MAIN_HAND) {
             return InteractionResult.PASS;
         }
         if (!(player instanceof ServerPlayer sp) || !(entity instanceof ServerPlayer targetBot)) {
@@ -1155,6 +1496,174 @@ public final class HumanAiManager {
         return true;
     }
 
+    public String configureCompanionV2(
+            MinecraftServer server,
+            String botName,
+            String ownerName,
+            String roleRaw,
+            String tierRaw,
+            int ownerGearTier,
+            String modeRaw
+    ) {
+        if (server == null) return "ERR no_server";
+        ServerPlayer bot = findOnlinePlayer(server, botName);
+        ServerPlayer owner = findOnlinePlayer(server, ownerName);
+        if (bot == null || owner == null) return "ERR offline";
+        H5CompanionPolicy.Role role = H5CompanionPolicy.Role.parse(roleRaw);
+        H5CompanionPolicy.Tier tier = H5CompanionPolicy.Tier.parse(tierRaw);
+        int effGear = H5CompanionPolicy.effectiveGearTier(ownerGearTier, tier);
+        boolean guardMode = modeRaw != null && modeRaw.trim().equalsIgnoreCase("guard");
+        CombatStyle cs = switch (role) {
+            case GARRICK -> CombatStyle.LANCER;
+            case FINN -> CombatStyle.ARCHER;
+            case ELARA -> CombatStyle.CLERIC;
+            case SERA -> CombatStyle.KNIGHT;
+        };
+        HumanAiState state = active.get(bot.getScoreboardName().toLowerCase(Locale.ROOT));
+        if (state == null) {
+            state = attach(bot, cs, guardMode ? HumanAiState.Stance.COMPANION_GUARD : HumanAiState.Stance.COMPANION_FOLLOW, bot.position());
+        } else {
+            state.style = cs;
+        }
+        state.isCompanion = true;
+        state.ownerUuid = owner.getUUID();
+        state.ownerName = owner.getScoreboardName();
+        state.companionRole = role;
+        state.companionTier = tier;
+        state.companionGearTier = effGear;
+        state.stance = guardMode ? HumanAiState.Stance.COMPANION_GUARD : HumanAiState.Stance.COMPANION_FOLLOW;
+        if (guardMode) {
+            state.homePos = bot.position();
+        }
+        state.targetUuid = null;
+        state.targetName = null;
+        equipCompanionGear(bot, role, tier, effGear);
+        LOGGER.info("[MC1-HUMAN-AI] COMPANIONV2 {} owner={} role={} tier={} gear={} mode={}",
+                bot.getScoreboardName(), owner.getScoreboardName(), role.name(), tier.name(), effGear, state.stance.name());
+        return String.format(
+                Locale.ROOT,
+                "COMPANIONV2_OK bot=%s owner=%s role=%s tier=%s gear=%d mode=%s",
+                bot.getScoreboardName(), owner.getScoreboardName(), role.name(), tier.name(), effGear, state.stance.name()
+        );
+    }
+
+    public String upgradeCompanionGear(MinecraftServer server, String botName, String tierRaw, int ownerGearTier) {
+        if (server == null) return "ERR no_server";
+        ServerPlayer bot = findOnlinePlayer(server, botName);
+        if (bot == null) return "ERR offline";
+        HumanAiState state = active.get(bot.getScoreboardName().toLowerCase(Locale.ROOT));
+        if (state == null || !state.isCompanion) return "ERR not_companion";
+        H5CompanionPolicy.Tier tier = (tierRaw == null || tierRaw.isBlank())
+                ? state.companionTier
+                : H5CompanionPolicy.Tier.parse(tierRaw);
+        int effGear = H5CompanionPolicy.effectiveGearTier(ownerGearTier, tier);
+        state.companionTier = tier;
+        state.companionGearTier = effGear;
+        equipCompanionGear(bot, state.companionRole, tier, effGear);
+        return String.format(Locale.ROOT, "COMPANIONV2_GEAR bot=%s tier=%s gear=%d",
+                bot.getScoreboardName(), tier.name(), effGear);
+    }
+
+    public String companionV2Status(String botName) {
+        HumanAiState st = active.get((botName == null ? "" : botName).toLowerCase(Locale.ROOT));
+        if (st == null || !st.isCompanion) return "ERR not_companion";
+        return String.format(
+                Locale.ROOT,
+                "COMPANIONV2 bot=%s owner=%s role=%s tier=%s gear=%d mode=%s",
+                st.botName, st.ownerName == null ? "" : st.ownerName,
+                st.companionRole.name(), st.companionTier.name(), st.companionGearTier, st.stance.name()
+        );
+    }
+
+    private static void equipCompanionGear(
+            ServerPlayer bot,
+            H5CompanionPolicy.Role role,
+            H5CompanionPolicy.Tier tier,
+            int effGear
+    ) {
+        int g = Math.max(1, Math.min(H5CompanionPolicy.MAX_GEAR_TIER, effGear));
+        int bonus = H5CompanionPolicy.enchantLevelBonus(tier);
+        var reg = bot.level().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+
+        bot.getInventory().clearContent();
+        ItemStack head = new ItemStack(g >= 5 ? Items.NETHERITE_HELMET : (g >= 3 ? Items.DIAMOND_HELMET : (g == 2 ? Items.IRON_HELMET : Items.LEATHER_HELMET)));
+        ItemStack chest = new ItemStack(g >= 5 ? Items.NETHERITE_CHESTPLATE : (g >= 3 ? Items.DIAMOND_CHESTPLATE : (g == 2 ? Items.IRON_CHESTPLATE : Items.LEATHER_CHESTPLATE)));
+        ItemStack legs = new ItemStack(g >= 5 ? Items.NETHERITE_LEGGINGS : (g >= 3 ? Items.DIAMOND_LEGGINGS : (g == 2 ? Items.IRON_LEGGINGS : Items.LEATHER_LEGGINGS)));
+        ItemStack feet = new ItemStack(g >= 5 ? Items.NETHERITE_BOOTS : (g >= 3 ? Items.DIAMOND_BOOTS : (g == 2 ? Items.IRON_BOOTS : Items.LEATHER_BOOTS)));
+
+        int protLvl = Math.max(0, (g >= 5 ? 3 : (g >= 4 ? 2 : (g >= 3 ? 1 : 0))) + bonus);
+        if (protLvl > 0) {
+            applyEnchantLvl(head, reg, Enchantments.PROTECTION, protLvl);
+            applyEnchantLvl(chest, reg, Enchantments.PROTECTION, protLvl);
+            applyEnchantLvl(legs, reg, Enchantments.PROTECTION, protLvl);
+            applyEnchantLvl(feet, reg, Enchantments.PROTECTION, protLvl);
+        }
+        bot.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, head);
+        bot.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, chest);
+        bot.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, legs);
+        bot.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, feet);
+
+        ItemStack sword = new ItemStack(g >= 5 ? Items.NETHERITE_SWORD : (g >= 3 ? Items.DIAMOND_SWORD : (g == 2 ? Items.IRON_SWORD : Items.STONE_SWORD)));
+        int sharpLvl = Math.max(0, (g >= 5 ? 3 : (g >= 4 ? 2 : (g >= 3 ? 1 : 0))) + bonus);
+        if (sharpLvl > 0) {
+            applyEnchantLvl(sword, reg, Enchantments.SHARPNESS, sharpLvl);
+        }
+
+        switch (role) {
+            case SERA -> {
+                bot.getInventory().setItem(0, sword);
+                bot.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
+                bot.getInventory().setItem(2, new ItemStack(Items.GOLDEN_APPLE, tier == H5CompanionPolicy.Tier.ELITE ? 4 : 2));
+                bot.getInventory().setSelectedSlot(0);
+            }
+            case FINN -> {
+                ItemStack bow = new ItemStack(Items.BOW);
+                int powLvl = Math.max(0, (g >= 5 ? 3 : (g >= 3 ? 2 : (g == 2 ? 1 : 0))) + bonus);
+                if (powLvl > 0) {
+                    applyEnchantLvl(bow, reg, Enchantments.POWER, powLvl);
+                }
+                bot.getInventory().setItem(0, bow);
+                bot.getInventory().setItem(1, sword);
+                bot.getInventory().setItem(2, new ItemStack(Items.GOLDEN_APPLE, tier == H5CompanionPolicy.Tier.ELITE ? 3 : 2));
+                bot.getInventory().setItem(9, new ItemStack(Items.ARROW, 64));
+                bot.getInventory().setSelectedSlot(0);
+            }
+            case ELARA -> {
+                ItemStack mace = new ItemStack(g >= 3 ? Items.MACE : Items.IRON_SWORD);
+                bot.getInventory().setItem(0, mace);
+                bot.getInventory().setItem(1, net.minecraft.world.item.alchemy.PotionContents.createItemStack(
+                        Items.SPLASH_POTION, net.minecraft.world.item.alchemy.Potions.STRONG_HEALING));
+                bot.getInventory().setItem(2, net.minecraft.world.item.alchemy.PotionContents.createItemStack(
+                        Items.SPLASH_POTION, net.minecraft.world.item.alchemy.Potions.SWIFTNESS));
+                bot.getInventory().setItem(3, new ItemStack(Items.GOLDEN_APPLE, 2));
+                bot.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
+                bot.getInventory().setSelectedSlot(0);
+            }
+            case GARRICK -> {
+                ItemStack spear = new ItemStack(g >= 5 ? Items.NETHERITE_SPEAR : (g >= 3 ? Items.DIAMOND_SPEAR : (g == 2 ? Items.IRON_SPEAR : Items.STONE_SPEAR)));
+                applyEnchantLvl(spear, reg, Enchantments.LUNGE, Math.min(3, 1 + bonus));
+                ItemStack trident = new ItemStack(Items.TRIDENT);
+                applyEnchantLvl(trident, reg, Enchantments.LOYALTY, Math.min(3, 2 + bonus));
+                bot.getInventory().setItem(0, spear);
+                bot.getInventory().setItem(1, trident);
+                bot.getInventory().setItem(2, new ItemStack(Items.GOLDEN_APPLE, tier == H5CompanionPolicy.Tier.ELITE ? 4 : 2));
+                bot.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
+                bot.getInventory().setSelectedSlot(0);
+            }
+        }
+        bot.setHealth(bot.getMaxHealth());
+    }
+
+    private static void applyEnchantLvl(
+            ItemStack stack,
+            net.minecraft.core.Registry<net.minecraft.world.item.enchantment.Enchantment> reg,
+            net.minecraft.resources.ResourceKey<net.minecraft.world.item.enchantment.Enchantment> key,
+            int level
+    ) {
+        if (level <= 0) return;
+        reg.get(key).ifPresent(holder -> EnchantmentHelper.updateEnchantments(stack, m -> m.set(holder, level)));
+    }
+
     /** Safely place a temporary combat block (Cobweb/Water) and auto-clean it back to Air! */
     public boolean placeTempBlock(ServerLevel level, BlockPos pos, BlockState stateToPlace, int durationTicks) {
         BlockState existing = level.getBlockState(pos);
@@ -1209,6 +1718,16 @@ public final class HumanAiManager {
             return false;
         }
         state.stance = stance;
+        if (stance != HumanAiState.Stance.HOSTILE) {
+            state.combatPlacedBlocks.clear();
+            state.walkingAwayTicks = 0;
+            state.combatStartTick = -1L;
+            state.healRetreatsUsed = 0;
+            state.tacticsTriedMask = 0;
+            state.activeSituation = HpCombatPolicy.CounterSituation.NORMAL;
+            state.activeTactic = null;
+            state.testTargetUuid = null;
+        }
         if (target != null) {
             state.targetUuid = target.getUUID();
             state.targetName = target.getScoreboardName();
@@ -1218,6 +1737,36 @@ public final class HumanAiManager {
         }
         LOGGER.info("[MC1-HUMAN-AI] STANCE {} -> {} target={}",
                 bot.getScoreboardName(), stance.name(), target != null ? target.getScoreboardName() : "none");
+        return true;
+    }
+
+    /** OP-only QA seam: lets an isolated test server pit a non-duel hostile NPC against a Carpet fake player. */
+    public boolean setTestTarget(MinecraftServer server, String botName, String targetName) {
+        ServerPlayer bot = findOnlinePlayer(server, botName);
+        ServerPlayer target = findOnlinePlayer(server, targetName);
+        if (bot == null || target == null || bot == target || bot.level() != target.level()) {
+            return false;
+        }
+        HumanAiState state = active.get(bot.getScoreboardName().toLowerCase(Locale.ROOT));
+        if (state == null) {
+            return false;
+        }
+        state.stance = HumanAiState.Stance.HOSTILE;
+        state.duelMode = false;
+        state.targetUuid = target.getUUID();
+        state.targetName = target.getScoreboardName();
+        state.testTargetUuid = target.getUUID();
+        state.combatStartTick = -1L;
+        state.lastBotHitTick = -1L;
+        state.lastCombatDamageTick = -1L;
+        state.lastTargetWithin64Tick = -1L;
+        state.walkingAwayTicks = 0;
+        state.healRetreatsUsed = 0;
+        state.tacticsTriedMask = 0;
+        state.activeSituation = HpCombatPolicy.CounterSituation.NORMAL;
+        state.activeTactic = null;
+        state.combatPlacedBlocks.clear();
+        LOGGER.info("[MC1-HUMAN-AI] TEST_TARGET {} -> {}", bot.getScoreboardName(), target.getScoreboardName());
         return true;
     }
 
@@ -1233,6 +1782,10 @@ public final class HumanAiManager {
     public boolean detach(MinecraftServer server, String name) {
         String key = name.toLowerCase(Locale.ROOT);
         HumanAiState removed = active.remove(key);
+        if (removed != null) {
+            removed.combatPlacedBlocks.clear();
+        }
+        npcNavStates.remove(key);
         campManager.teardownCamp(key);
         clearMount(server, key);
         ServerPlayer bot = findOnlinePlayer(server, name);
@@ -1255,12 +1808,23 @@ public final class HumanAiManager {
         return new ArrayList<>(active.values());
     }
 
+    public boolean isManagedNpc(ServerPlayer player) {
+        if (player == null) {
+            return false;
+        }
+        String lower = player.getScoreboardName().toLowerCase(Locale.ROOT);
+        return active.containsKey(lower)
+                || merchantBindings.containsKey(lower)
+                || godHovers.containsKey(lower)
+                || builderManager.isManagedBuilder(lower)
+                || lower.equals("aetherion");
+    }
+
     public boolean isFakeOrManagedPlayer(ServerPlayer player) {
         if (player instanceof EntityPlayerMPFake) {
             return true;
         }
-        String lower = player.getScoreboardName().toLowerCase(Locale.ROOT);
-        return active.containsKey(lower) || merchantBindings.containsKey(lower) || godHovers.containsKey(lower) || lower.equals("aetherion");
+        return isManagedNpc(player);
     }
 
     // =========================================================================
@@ -1616,6 +2180,7 @@ public final class HumanAiManager {
 
     public void tick(MinecraftServer server) {
         serverTick++;
+        processPendingPlacements(server);
         if (serverTick % 20L == 0L) {
             tickPlayerActivities(server);
         }
@@ -1624,10 +2189,19 @@ public final class HumanAiManager {
         }
         tickGodHover(server);
         tickGodTrails(server);
+        // HP.4: Universal per-tick drowning guard runs BEFORE ALL per-type NPC ticks (incl. stationary merchants & Bram!)
+        tickUniversalWaterGuard(server);
         builderManager.tick(server);
+        workerManager.tick(server, serverTick);
+        miraManager.tick(server, serverTick);
+        tomasManager.tick(server, serverTick);
+        odetteManager.tick(server, serverTick);
+        dorinManager.tick(server, serverTick);
+        kestrelManager.tick(server, serverTick);
         tickBubbles(server);
         tickTempBlocks();
         campManager.tick();
+        navigator.tickDoorClosures(server, serverTick);
         tickMerchantWalk(server);
         tickMerchants(server);
         if (active.isEmpty()) {
@@ -1657,7 +2231,139 @@ public final class HumanAiManager {
     private static final long AFK_IDLE_TICKS = 180L * 20L;        // 3 minutes completely still
     private static final long AUTO_FARM_TICKS = 240L * 20L;       // 4 minutes inside <= 4-block radius (auto-clicker / AFK pool)
     private static final long MANUAL_AFK_WARMUP_TICKS = 10L * 20L;// 10s warm-up outside combat
-    private static final int SANCTUARY_BELL_RADIUS = 24;
+    /**
+     * HP.4: Universal per-tick drowning & water-exit guard for ALL managed NPCs
+     * (active roaming/companions, stationary or walking merchants, and Guild Builders — skipping God).
+     * Runs every single tick BEFORE per-type ticks so merchants (10-tick loop) never drown!
+     */
+    private void tickUniversalWaterGuard(MinecraftServer server) {
+        Set<String> allKeys = new java.util.HashSet<>();
+        allKeys.addAll(active.keySet());
+        allKeys.addAll(merchantBindings.keySet());
+        allKeys.addAll(builderManager.getActiveBuilderNames());
+        ServerPlayer idleBram = findOnlinePlayer(server, "bram");
+        if (idleBram instanceof EntityPlayerMPFake) {
+            allKeys.add("bram");
+        }
+        if (allKeys.isEmpty()) {
+            return;
+        }
+        for (String key : allKeys) {
+            if (godHovers.containsKey(key)) {
+                continue;
+            }
+            ServerPlayer bot = findOnlinePlayer(server, key);
+            if (bot == null || bot.isRemoved() || !bot.isAlive() || !(bot instanceof ServerPlayerInterface spi)) {
+                npcNavStates.remove(key);
+                continue;
+            }
+            NpcNavState ns = npcNavStates.computeIfAbsent(key, k -> new NpcNavState());
+            HumanAiState aiState = active.get(key);
+            NpcWaterHelper.WaterTracker wt = (aiState != null) ? aiState.waterTracker : ns.waterTracker;
+            EntityPlayerActionPack pack = spi.getActionPack();
+
+            boolean hasWb = NpcWaterHelper.hasWaterBreathing(bot);
+            boolean inWater = bot.isInWater();
+            if (!inWater || hasWb) {
+                if (ns.waterGuardActive) {
+                    ns.waterGuardActive = false;
+                    NpcWaterHelper.setSwimUp(bot, pack, wt, false);
+                    wt.clearDig(bot);
+                    wt.shoreGoal = null;
+                    if (aiState == null && !merchantWalks.containsKey(key)) {
+                        pack.setForward(0.0f);
+                        pack.setSprinting(false);
+                    }
+                }
+                continue;
+            }
+
+            boolean inCombat = false;
+            if (aiState != null) {
+                boolean compVsPvp = aiState.isCompanion && aiState.mobTargetUuid != null
+                        && isManagedHostileBotUuid(bot.level(), aiState.mobTargetUuid);
+                inCombat = HpBlinkPolicy.isNpcInCombat(
+                        aiState.stance == HumanAiState.Stance.HOSTILE,
+                        aiState.isCompanion,
+                        compVsPvp,
+                        serverTick,
+                        aiState.lastHitByRealPlayerTick
+                );
+            }
+            if (inCombat) {
+                // Combat bots run HP.1 air priority inside HumanAiController.tickHostile!
+                ns.waterGuardActive = false;
+                continue;
+            }
+
+            // Non-combat NPC in water: surface IMMEDIATELY (even at 100% air!) and head for nearest dry shore!
+            ns.waterGuardActive = true;
+            ServerLevel level = bot.level();
+            BlockPos headPos = BlockPos.containing(bot.getX(), bot.getEyeY(), bot.getZ());
+            NpcWaterHelper.AirEscapeResult airEsc = NpcWaterHelper.findAirEscape(level, headPos, this, 400, 16);
+            float airRatio = NpcWaterHelper.getAirRatio(bot);
+            HpSwimPolicy.AirDecision dec = HpSwimPolicy.evaluateAir(airRatio, true, false, airEsc.upwardBlocked(), false, wt.recoveringAir);
+            wt.recoveringAir = dec.recoveringAir();
+            NpcWaterHelper.setSwimUp(bot, pack, wt, true);
+
+            if (dec.action() == HpSwimPolicy.AirAction.EMERGENCY_BLINK) {
+                Vec3 safeSpot = NpcWaterHelper.findEmergencyAirSpot(level, bot.blockPosition(), 16);
+                if (safeSpot != null) {
+                    double d = safeSpot.distanceTo(bot.position());
+                    level.sendParticles(ParticleTypes.BUBBLE_POP, bot.getX(), bot.getY() + 1.0, bot.getZ(), 18, 0.4, 0.5, 0.4, 0.05);
+                    bot.setPos(safeSpot.x, safeSpot.y, safeSpot.z);
+                    bot.setDeltaMovement(Vec3.ZERO);
+                    bot.fallDistance = 0.0f;
+                    wt.clearDig(bot);
+                    wt.shoreGoal = null;
+                    recordTeleport(key, HpBlinkPolicy.TeleportMove.EMERGENCY_BLINK);
+                    if (aiState != null) {
+                        aiState.lastTeleportTick = serverTick;
+                        aiState.lastTeleportMove = HpBlinkPolicy.TeleportMove.EMERGENCY_BLINK;
+                    }
+                    LOGGER.info(String.format(
+                            Locale.ROOT,
+                            "[MC1-HUMAN-AI] TELEPORT %s move=AIR_EMERGENCY_BLINK combat=false cd_ticks=%d dist=%.1f tick=%d",
+                            bot.getScoreboardName(),
+                            HpBlinkPolicy.navCooldownTicks(HpBlinkPolicy.getConfiguredNavCooldownSeconds()),
+                            d,
+                            serverTick
+                    ));
+                }
+            } else if (dec.action() == HpSwimPolicy.AirAction.DIG_FOR_AIR && airEsc.digBlock() != null) {
+                NpcWaterHelper.tickProgressiveDig(bot, level, airEsc.digBlock(), wt, this, null);
+            } else {
+                wt.clearDig(bot);
+                if (wt.shoreRefreshTicks <= 0 || wt.shoreGoal == null) {
+                    Vec3 shore = NpcWaterHelper.findNearestDryShore(level, bot.blockPosition(), 16);
+                    wt.shoreGoal = (shore != null) ? BlockPos.containing(shore.x, shore.y, shore.z) : null;
+                    wt.shoreRefreshTicks = 20;
+                } else {
+                    wt.shoreRefreshTicks--;
+                }
+                if (wt.shoreGoal != null) {
+                    facePoint(bot, wt.shoreGoal.getX() + 0.5, bot.getEyeY(), wt.shoreGoal.getZ() + 0.5);
+                    pack.setForward(1.0f);
+                    pack.setStrafing(0.0f);
+                    pack.setSprinting(false);
+                } else if (airEsc.foundAir() && airEsc.firstStep() != null && !airEsc.firstStep().equals(headPos)) {
+                    facePoint(bot, airEsc.firstStep().getX() + 0.5, airEsc.firstStep().getY() + 0.5, airEsc.firstStep().getZ() + 0.5);
+                    pack.setForward(1.0f);
+                }
+            }
+
+            // Keep merchant backing villager synced so trading never desyncs while swimming out!
+            String vTag = merchantBindings.get(key);
+            if (vTag != null) {
+                Villager backing = findBackingVillager(level, vTag, bot);
+                if (backing != null && backing.distanceToSqr(bot.getX(), bot.getY() - 2.2, bot.getZ()) > 4.0) {
+                    backing.setPos(bot.getX(), bot.getY() - 2.2, bot.getZ());
+                }
+            }
+        }
+    }
+
+    static final int SANCTUARY_BELL_RADIUS = 24;
 
     public BlockPos findNearbyBell(ServerLevel level, BlockPos center, int radius) {
         if (level == null || center == null) return null;
@@ -1705,7 +2411,7 @@ public final class HumanAiManager {
         return false;
     }
 
-    private boolean isInCombatTicks(UUID uuid, long windowTicks) {
+    boolean isInCombatTicks(UUID uuid, long windowTicks) {
         long last = playerLastCombatTick.getOrDefault(uuid, -999999L);
         return (serverTick - last) >= 0L && (serverTick - last) < windowTicks;
     }
@@ -1800,7 +2506,7 @@ public final class HumanAiManager {
                 if (act.inSanctuary && !wasIn && (serverTick - act.lastSanctuaryNoticeTick) >= 2400L) {
                     act.lastSanctuaryNoticeTick = serverTick;
                     p.sendSystemMessage(
-                            net.minecraft.network.chat.Component.literal("🔔 Sanctuary Bell (24m) — Hostile NPC PvP spawns warded off!")
+                            net.minecraft.network.chat.Component.literal("🔔 Sanctuary Bell — new outlaw spawns warded off.")
                                     .withStyle(net.minecraft.ChatFormatting.GOLD),
                             true
                     );
@@ -1812,6 +2518,7 @@ public final class HumanAiManager {
     public void notePlayerChat(MinecraftServer server, String playerName) {
         ServerPlayer p = findOnlinePlayer(server, playerName);
         if (p == null) return;
+        playerLastNpcChatTick.put(p.getUUID(), serverTick);
         PlayerActivity act = playerActivities.get(p.getUUID());
         if (act != null) {
             act.lastMoveTick = serverTick;
@@ -1855,6 +2562,104 @@ public final class HumanAiManager {
                 true
         );
         return "AFK_WARMUP 10";
+    }
+
+    public boolean isPlayerAfkForBark(ServerPlayer player) {
+        if (player == null || isFakeOrManagedPlayer(player)) return true;
+        if (player.isRemoved() || !player.isAlive() || player.isSpectator()) return true;
+        PlayerActivity act = playerActivities.get(player.getUUID());
+        if (act == null) return false;
+        if (act.manualAfk) return true;
+        long idleTicks = serverTick - Math.max(act.lastMoveTick, act.lastChatTick);
+        long statTicks = serverTick - Math.max(act.anchorSinceTick, act.lastChatTick);
+        return idleTicks >= AFK_IDLE_TICKS || statTicks >= AUTO_FARM_TICKS;
+    }
+
+    public void flushCombatCues(ServerPlayer bot, HumanAiState state, ServerPlayer target) {
+        if (state.pendingTickCues.isEmpty()) {
+            return;
+        }
+        HtCombatBarkPolicy.CueCode picked = HtCombatBarkPolicy.pickHighestPriority(state.pendingTickCues);
+        state.pendingTickCues.clear();
+        if (picked == null || target == null || state.isCompanion || state.duelMode) {
+            return;
+        }
+        boolean fightActive = (state.stance == HumanAiState.Stance.HOSTILE) && bot.isAlive() && !bot.isRemoved();
+        boolean afk = isPlayerAfkForBark(target);
+        boolean dead = !target.isAlive() || target.isRemoved();
+        long pLastBark = playerLastBarkTick.getOrDefault(target.getUUID(), -100000L);
+        long pLastChat = playerLastNpcChatTick.getOrDefault(target.getUUID(), -100000L);
+        double roll = java.util.concurrent.ThreadLocalRandom.current().nextDouble();
+        if (!HtCombatBarkPolicy.canEmit(
+                picked,
+                serverTick,
+                state.lastBarkTick,
+                state.lastBarkCodeTick,
+                pLastBark,
+                pLastChat,
+                state.barkSeenMask,
+                HtCombatBarkPolicy.getConfiguredBarkSeconds(),
+                HtCombatBarkPolicy.isEnabled(),
+                fightActive,
+                afk,
+                dead,
+                false,
+                roll
+        )) {
+            return;
+        }
+        state.lastBarkTick = serverTick;
+        state.lastBarkCodeTick[picked.ordinal()] = serverTick;
+        state.barkSeenMask |= (1 << picked.ordinal());
+        playerLastBarkTick.put(target.getUUID(), serverTick);
+        LOGGER.info("[MC1-HUMAN-AI] COMBAT_CUE {} {} {}", state.botName, target.getScoreboardName(), picked.name());
+    }
+
+    public void maybeEmitCombatSnapshot(ServerPlayer bot, HumanAiState state, ServerPlayer target) {
+        if (bot == null || target == null || state.isCompanion || state.duelMode) {
+            return;
+        }
+        if (!HtCombatBarkPolicy.shouldEmitCombatSnapshot(serverTick, state.lastSnapshotEmitTick)) {
+            return;
+        }
+        state.lastSnapshotEmitTick = serverTick;
+        String weapon = target.getMainHandItem().isEmpty()
+                ? "none"
+                : BuiltInRegistries.ITEM.getKey(target.getMainHandItem().getItem()).getPath();
+        String biome = bot.level().getBiome(bot.blockPosition())
+                .unwrapKey()
+                .map(k -> k.identifier().getPath())
+                .orElse("plains");
+        String timePhase = bot.level().isBrightOutside() ? "day" : "night";
+        boolean raining = bot.level().isRaining();
+        int npcAllies = 0;
+        String sq = state.policy.squadId == null ? "" : state.policy.squadId;
+        if (!sq.isEmpty() && !sq.equalsIgnoreCase("none")) {
+            for (HumanAiState other : active.values()) {
+                if (other != state && sq.equals(other.policy.squadId)) {
+                    npcAllies++;
+                }
+            }
+        }
+        int playerAllies = 0;
+        for (ServerPlayer sp : bot.level().players()) {
+            if (sp != target && !isFakeOrManagedPlayer(sp) && sp.isAlive() && sp.distanceTo(target) <= 32.0) {
+                playerAllies++;
+            }
+        }
+        String json = state.telemetry.toSnapshotJson(
+                state.botName,
+                target.getScoreboardName(),
+                sq.equalsIgnoreCase("none") ? "" : sq,
+                serverTick,
+                weapon,
+                biome,
+                timePhase,
+                raining,
+                npcAllies,
+                playerAllies
+        );
+        LOGGER.info("[MC1-HUMAN-AI] COMBAT_SNAPSHOT {}", json);
     }
 
     public boolean isProtectedAfkTarget(ServerPlayer player) {
@@ -1922,6 +2727,27 @@ public final class HumanAiManager {
     // Damage & Death Hooks (Instant Provocation + Telemetry + Nemesis Victory!)
     // =========================================================================
     public void onAfterDamage(LivingEntity entity, DamageSource source, float baseDamage, float damageTaken, boolean blocked) {
+        if (companionV2Enabled && damageTaken > 0.0f && source != null
+                && source.getEntity() instanceof ServerPlayer ownerAtt && !isFakeOrManagedPlayer(ownerAtt)
+                && entity != null && entity != ownerAtt) {
+            boolean allowT = true;
+            if (entity instanceof ServerPlayer spT && !isFakeOrManagedPlayer(spT)) {
+                allowT = COMPANION_PVP_ENABLED && (entity.level() instanceof ServerLevel sl && sl.isPvpAllowed());
+            } else if (entity instanceof ServerPlayer spC) {
+                HumanAiState cSt = active.get(spC.getScoreboardName().toLowerCase(Locale.ROOT));
+                if (cSt != null && cSt.isCompanion) {
+                    allowT = false;
+                }
+            }
+            if (allowT) {
+                for (HumanAiState comp : active.values()) {
+                    if (comp.isCompanion && ownerAtt.getUUID().equals(comp.ownerUuid)) {
+                        comp.ownerAttackTargetUuid = entity.getUUID();
+                        comp.ownerAttackTargetTick = serverTick;
+                    }
+                }
+            }
+        }
         if (!(entity instanceof ServerPlayer victim)) {
             return;
         }
@@ -1973,12 +2799,18 @@ public final class HumanAiManager {
                                 attSt.botName, String.format(Locale.ROOT, "%.1f", damageTaken), victim.getScoreboardName());
                     }
                 }
-                if (attSt.duelMode && victim != botAttacker) {
+                if ((attSt.duelMode || (attSt.testTargetUuid != null && victim.getUUID().equals(attSt.testTargetUuid)))
+                        && victim != botAttacker) {
                     attSt.telemetry.markStart(serverTick);
                     attSt.telemetry.botDamageDealt += damageTaken;
                     attSt.telemetry.botHitsLanded++;
                     attSt.lastBotHitTick = serverTick;
+                    attSt.lastCombatDamageTick = serverTick;
                     attSt.unretaliatedDmgAccum = 0.0f;
+                    attSt.tacticRotationIdx = 0;
+                    attSt.tacticsTriedMask = 0;
+                    attSt.activeSituation = HpCombatPolicy.CounterSituation.NORMAL;
+                    attSt.activeTactic = null;
                 }
             }
         }
@@ -2010,10 +2842,23 @@ public final class HumanAiManager {
             if (victim.isOnFire()) {
                 botState.telemetry.usedFire = true;
             }
-            if ((serverTick - botState.lastBotHitTick) > 60L) {
-                botState.unretaliatedDmgAccum += damageTaken;
+            // HP.2 (P-4): track lava damage only when player recently hit/pushed NPC (within 4s / 80 ticks)
+            String mLowDmg = (msgId == null) ? "" : msgId.toLowerCase(Locale.ROOT);
+            if (mLowDmg.contains("lava") && (serverTick - botState.lastLavaKnockbackPlayerTick) <= 80L) {
+                botState.telemetry.lavaPushedDmg += damageTaken;
+            }
+            boolean fromDuelOpponent = (botState.duelMode
+                    || (botState.testTargetUuid != null && attacker != null && attacker.getUUID().equals(botState.testTargetUuid)))
+                    && attacker instanceof ServerPlayer;
+            if (attributedPlayer != null || fromDuelOpponent) {
+                botState.lastCombatDamageTick = serverTick;
+                if (botState.lastBotHitTick >= 0L && (serverTick - botState.lastBotHitTick) > 60L) {
+                    botState.unretaliatedDmgAccum += damageTaken;
+                }
             }
             if (attributedPlayer != null) {
+                botState.lastHitByRealPlayerTick = serverTick;
+                botState.lastLavaKnockbackPlayerTick = serverTick;
                 // Record active player retaliation against NPC (and cancel manual !afk if player attacks an NPC!)
                 PlayerActivity attAct = playerActivities.get(attributedPlayer.getUUID());
                 if (attAct != null) {
@@ -2027,6 +2872,10 @@ public final class HumanAiManager {
                 // Companions NEVER turn hostile on their own owner from accidental friendly fire!
                 if (botState.isCompanion && attributedPlayer.getUUID().equals(botState.ownerUuid)) {
                     return;
+                }
+                botState.consecutiveBotHits = 0;
+                if (damageTaken >= victim.getMaxHealth() * HtCombatBarkPolicy.BIG_HIT_HP_RATIO && victim.isAlive()) {
+                    botState.pendingTickCues.add(HtCombatBarkPolicy.CueCode.BIG_HIT);
                 }
                 if (!attributedPlayer.isCreative() && !attributedPlayer.isSpectator()) {
                     botState.telemetry.markStart(serverTick);
@@ -2109,9 +2958,8 @@ public final class HumanAiManager {
                             float newHp = Math.max(0.5f, victim.getHealth() - bonus);
                             victim.setHealth(newHp);
                             attributedPlayer.sendSystemMessage(
-                                    net.minecraft.network.chat.Component.literal(
-                                            String.format(Locale.ROOT, "✦ WEAKNESS EXPLOITED (%s)! +%.1f bonus dmg", wk.toUpperCase(Locale.ROOT), bonus)
-                                    ).withStyle(net.minecraft.ChatFormatting.GOLD),
+                                    net.minecraft.network.chat.Component.literal("✦ Weakness exploited!")
+                                            .withStyle(net.minecraft.ChatFormatting.GOLD),
                                     true
                             );
                         }
@@ -2123,6 +2971,7 @@ public final class HumanAiManager {
                 }
             } else if (attacker instanceof LivingEntity mobAttacker && attacker != victim) {
                 // ALL Roaming NPCs (PATROL, WARNING, HOSTILE, COMPANION) fight back when attacked by ANY mob/Golem!
+                // Companion fake-player damage is counted once here in playerOtherDmg (never playerMeleeDmg/playerRangedDmg).
                 botState.telemetry.playerOtherDmg += damageTaken;
                 if (!(mobAttacker instanceof ServerPlayer spOther && isFakeOrManagedPlayer(spOther))) {
                     botState.mobTargetUuid = mobAttacker.getUUID();
@@ -2142,7 +2991,17 @@ public final class HumanAiManager {
                     st.telemetry.botDamageDealt += damageTaken;
                     st.telemetry.botHitsLanded++;
                     st.lastBotHitTick = serverTick;
+                    st.lastCombatDamageTick = serverTick;
                     st.unretaliatedDmgAccum = 0.0f;
+                    st.tacticRotationIdx = 0;
+                    st.tacticsTriedMask = 0;
+                    st.activeSituation = HpCombatPolicy.CounterSituation.NORMAL;
+                    st.activeTactic = null;
+                    st.consecutiveBotHits++;
+                    if (st.consecutiveBotHits >= 3) {
+                        st.consecutiveBotHits = 0;
+                        st.pendingTickCues.add(HtCombatBarkPolicy.CueCode.COMBO);
+                    }
                 }
             }
             // Alert any Companion owned by this player to immediately defend them!
@@ -2157,6 +3016,8 @@ public final class HumanAiManager {
                     for (HumanAiState comp : active.values()) {
                         if (comp.isCompanion && victim.getUUID().equals(comp.ownerUuid)) {
                             comp.mobTargetUuid = threat.getUUID();
+                            comp.ownerAttackerUuid = threat.getUUID();
+                            comp.ownerAttackerTick = serverTick;
                         }
                     }
                 }
@@ -2164,15 +3025,55 @@ public final class HumanAiManager {
         }
     }
 
+    public void onAfterDeath(LivingEntity entity, DamageSource source) {
+        if (entity == null || source == null) return;
+        if (entity instanceof net.minecraft.world.entity.monster.Enemy
+                && !entity.entityTags().contains("mc1_from_spawner")
+                && source.getEntity() instanceof ServerPlayer killer
+                && !isFakeOrManagedPlayer(killer)) {
+            odetteManager.onPlayerHostileKill(killer, entity);
+        }
+    }
+
     public boolean onAllowDeath(LivingEntity entity, DamageSource source, float damageAmount) {
+        if (KestrelScoutManager.isProtectedKestrelMount(entity)
+                || entity.entityTags().contains(H0NavigatorPolicy.TEMP_MOUNT_TAG)) {
+            entity.ejectPassengers();
+            entity.discard();
+            return false;
+        }
         if (!(entity instanceof ServerPlayer dying)) {
             return true;
         }
 
         // Case A: Managed AI Fake Player died -> auto-revert temporary camp & mount + emit MATCH_REPORT + KILLED
         String key = dying.getScoreboardName().toLowerCase(Locale.ROOT);
+        // HP.4: Merchants, Companions & Builders can NEVER die from drowning — emergency blink to dry land!
+        boolean isDrowning = source.is(DamageTypeTags.IS_DROWNING) || dying.getAirSupply() <= 0;
+        HumanAiState maybeComp = active.get(key);
+        if (isDrowning && (merchantBindings.containsKey(key) || builderManager.isManagedBuilder(key)
+                || ("bram".equals(key) && dying instanceof EntityPlayerMPFake)
+                || (maybeComp != null && maybeComp.isCompanion))) {
+            Vec3 dry = NpcWaterHelper.findEmergencyAirSpot(dying.level(), dying.blockPosition(), 16);
+            if (dry == null && maybeComp != null) {
+                dry = maybeComp.homePos;
+            }
+            if (dry != null) {
+                dying.setPos(dry.x, dry.y, dry.z);
+                dying.setDeltaMovement(Vec3.ZERO);
+                dying.fallDistance = 0.0f;
+            }
+            dying.setHealth(Math.max(6.0f, dying.getMaxHealth() * 0.5f));
+            dying.setAirSupply(dying.getMaxAirSupply());
+            recordTeleport(key, HpBlinkPolicy.TeleportMove.EMERGENCY_BLINK);
+            LOGGER.info("[MC1-HUMAN-AI] TELEPORT {} move=DROWN_GUARD_RESCUE combat=false cd_ticks={} dist=0.0 tick={}",
+                    dying.getScoreboardName(), HpBlinkPolicy.navCooldownTicks(HpBlinkPolicy.getConfiguredNavCooldownSeconds()), serverTick);
+            return false;
+        }
+
         campManager.teardownCamp(key);
         discardMountInLevel(dying.level(), key);
+        npcNavStates.remove(key);
         HumanAiState state = active.remove(key);
         if (state != null) {
             String killer = "unknown";
@@ -2223,6 +3124,15 @@ public final class HumanAiManager {
                 spi.getActionPack().stopAll();
             }
 
+            // Alert surviving squadmates with ALLY_DOWN bark cue (HT.3)
+            String fallenSquad = state.policy.squadId;
+            if (!state.isCompanion && fallenSquad != null && !fallenSquad.isBlank() && !fallenSquad.equalsIgnoreCase("none")) {
+                for (HumanAiState mate : active.values()) {
+                    if (!mate.isCompanion && fallenSquad.equals(mate.policy.squadId)) {
+                        mate.pendingTickCues.add(HtCombatBarkPolicy.CueCode.ALLY_DOWN);
+                    }
+                }
+            }
             // Clear duelMode on any skirmish opponent that was dueling this bot!
             for (HumanAiState other : active.values()) {
                 if (other.duelMode && dying.getUUID().equals(other.targetUuid)) {
@@ -2322,9 +3232,9 @@ public final class HumanAiManager {
                 dying.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 80, 1));
                 dying.level().sendParticles(ParticleTypes.TOTEM_OF_UNDYING, dying.getX(), dying.getY() + 1.0, dying.getZ(), 42, 0.7, 0.9, 0.7, 0.15);
                 dying.sendSystemMessage(
-                        net.minecraft.network.chat.Component.literal("✦ Seraph Aetherion's Second Wind snatched thee from death's grasp! (-25 Divine Favor)")
+                        net.minecraft.network.chat.Component.literal("✦ Second Wind spared you from death.")
                                 .withStyle(net.minecraft.ChatFormatting.AQUA, net.minecraft.ChatFormatting.BOLD),
-                        false
+                        true
                 );
                 LOGGER.info("[MC1-HUMAN-AI] GOD_SECOND_WIND {}", dying.getScoreboardName());
                 return false;

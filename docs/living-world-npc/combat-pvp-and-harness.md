@@ -1,6 +1,6 @@
 # 03. Combat PvP 26.4.1, Thú Cưỡi, Harness Tự Học & Chống Cheese
 
-Tài liệu này đặc tả toàn bộ hệ thống chiến đấu thời gian thực 20 TPS ([HumanAiController.java](../../mods-src/mc1-human-ai/src/main/java/dev/nguyenngocminh/mc1/humanai/HumanAiController.java)), bộ tự học **Combat Harness v4.6** ([combat_harness.py](../../ai-director/src/combat_harness.py)), **Dynamic Elo** và cơ chế **Chống Cheese 3 Tầng**.
+Tài liệu này đặc tả toàn bộ hệ thống chiến đấu thời gian thực 20 TPS ([HumanAiController.java](../../mods-src/mc1-human-ai/src/main/java/dev/nguyenngocminh/mc1/humanai/HumanAiController.java)), bộ tự học **Combat Harness v4.6** ([combat_harness.py](../../ai-director/src/combat_harness.py)), **Dynamic Elo**, hệ thống **Lời thoại Giao tranh HT.3** ([combat_barks.py](../../ai-director/src/combat_barks.py), `HtCombatBarkPolicy.java`) và cơ chế **Chống Cheese 3 Tầng**.
 
 ---
 
@@ -102,11 +102,12 @@ Sau mỗi trận (`MATCH_REPORT`), `combat_harness.process_match_report()` chạ
 | Kịch bản Cheese của Người chơi | Tầng xử lý | Phản ứng thực tế trong code |
 |---|---|---|
 | Đặt Thuyền / Minecart nhốt Boss | **Tầng 1 (20 TPS)** | `bot.isPassenger()` (bỏ qua thú cưỡi `mc1_mount`) → lập tức `stopRiding()`, nhảy thoát và phá phương tiện bẫy nếu bị nhốt lại |
-| Nhốt hộp Cobble / Tuyết bột / Kẹt trần gây ngạt (`inWall` / `freeze`) | **Tầng 1 (20 TPS)** | Chỉ phá block **tự nhiên/tạm** trong whitelist (`cobblestone`, `dirt`, `gravel`, `sand`, `powder_snow`, `cobweb`...) — **tuyệt đối không phá công trình người chơi**; nếu bị nhốt bằng block bảo vệ → dùng Blink/Shadowstep/Retreat |
+| Nhốt hộp Cobble / Tuyết bột / Kẹt trần gây ngạt (`inWall` / `freeze`) | **Tầng 1 (20 TPS)** | Chỉ phá block **tự nhiên** trong whitelist (`dirt`, `stone`, `deepslate`, `ice`, `packed_ice`, `blue_ice`, `frosted_ice`, `clay`, `andesite`, `diorite`, `granite`, `tuff`, `calcite`, `dripstone`, `sandstone`, `mud`, `sand`, `gravel`, `powder_snow`, `cobweb`, lá cây... — KHÔNG phá `cobblestone` cũ hay công trình người chơi, KHÔNG phá trong vùng Chuông D6). Khối do người chơi đặt trong trận được xử lý riêng ở HP.2 |
+| Chết đuối / kẹt dưới băng hoặc trần đá (HP.1) | **Tầng 1 (20 TPS)** | Dùng `NpcWaterHelper.setSwimUp` với Carpet `Action.continuous()` (giữ phím nhảy nổi lên thật trong nước). Hơi `<= 40%` ưu tiên ngoi lên tới `80%`; `<= 20%` bị chặn trần tự BFS 400 ô (bán kính 16) tìm túi khí và đào khối tự nhiên theo tốc độ vanilla dưới nước (trừ vùng Chuông D6); `<= 10%` blink khẩn cấp lên ô thở được. NPC có `water_breathing` (Thalassa) bỏ qua giới hạn hơi. A* (ngân sách `1400` node, trọng số `1.05`, phạt bơi mặt nước `4.5`/ô) phạt nặng ô nước ngập đầu theo độ sâu (giới hạn `<= 8s` ngập) và bỏ qua mục tiêu lặn sâu nếu không thở nước được. `tickUniversalWaterGuard` và cứu đuối `onAllowDeath` bao gồm cả `Bram` khi đang đứng chờ |
 | Đánh lén bằng Sói nuôi / Iron Golem / Giường Nether / Crystal / TNT | **Tầng 1 (20 TPS)** | Quy trách nhiệm `TamableAnimal.getOwner()` (Sói) về chủ nhân; vụ nổ không rõ nguồn có 1 player trong `10m` → quy cho player đó; quét và đánh trả chủ động cả `Wolf` & `IronGolem` |
 | Hất NPC rơi xuống Void ở The End (Cần câu / Wind Charge) | **Tầng 1 (20 TPS)** | `VOID_BLINK_SAVE`: khi ở The End với `Y < 48` & `vy < -0.40` → dùng Ender Pearl / Void-Blink quay về mặt đất an toàn (`12s` cooldown) |
 | Ném thuốc độc / Wither / Slowness dài | **Tầng 1 + 2** | `MILK_CLEANSE`: tự uống `Milk Bucket` xóa sạch hiệu ứng bất lợi (`20s` cooldown) |
-| Bẫy khe tường 1 block không có đường ngắm (`noLosHits`) | **Tầng 3 (Offline Anomaly)** | Nhận `>= 34% HP` mà không đánh trúng ai trong `4s` → **Rút lui chiến thuật**; tái diễn lần 2 → **`DISENGAGE`** biến mất trong làn khói, không rơi đồ, tăng mạnh `grudge_score` |
+| Bẫy khe tường 1 block không có đường ngắm (`noLosHits`) | **Tầng 3 (HP.2 Counter-Tactics)** | Bỏ hẳn logout do không đánh trúng. Sau `4s` không trúng đòn, NPC phân loại 5 tình huống (thả diều, bị bắn xa, đứng trên cao, khe hẹp, bị nhốt) và xoay vòng cách đánh mỗi `6–10s`. Khối do người chơi đặt **trong trận** (ngoài vùng Chuông D6) bị phá trong tầm `5 block`. Rút lui hồi máu tối đa `1` lần/trận (`2` lần cho boss/mini-boss), tối đa `5s` khi `HP < 34%` và còn đồ hồi máu — và tự kết thúc rút lui để quay lại giao tranh ngay khi `HP >= 70%` hoặc đã dùng hết đồ hồi máu. Chỉ rời đi trung tính (`DISENGAGE_NEUTRAL`) khi 60s không còn ai trong `64m` hoặc 3 phút cả hai bên không gây sát thương sau khi đã thử hết cách. Thả diều và bắn tầm xa tính `fair_duel` |
 | Dụ mob/lava/rơi giết NPC lấy đồ | **Loot Guard (`onAllowDeath`)** | Chế độ `BASIC_ONLY` (chặn toàn bộ trang bị & đồ hiếm) hoặc `NONE` (0 đồ rơi) |
 
 ---
@@ -128,3 +129,12 @@ Ngăn chặn hoàn toàn tình trạng người chơi treo máy / chạy farm t�
 - Mỗi NPC PvP duy trì bảng đe dọa theo người chơi: cộng theo sát thương nhận, giảm **`-2%/s`** khi còn tầm nhìn (hoặc mất `<= 5s`), và giảm **`-10%/s`** khi mất tầm nhìn quá **`5s`**.
 - Chỉ đổi mục tiêu khi người khác vượt **`110%`** điểm đe dọa của mục tiêu hiện tại hoặc mục tiêu hiện tại không còn hợp lệ.
 - `alertSquadmates` đưa đồng đội vào `HOSTILE` và khởi tạo điểm đe dọa, **không** ép đổi mục tiêu nếu đồng đội đang đánh người chơi khác. Giữ nguyên **D5** (Bell không hủy truy đuổi).
+
+## 7. Cân bằng Blink & Dịch chuyển trong giao tranh (HP.3)
+- Mọi dạng dịch chuyển khi đang giao tranh dùng chung một cooldown (`lastTeleportTick` + `lastTeleportMove`), tính theo chiêu vừa thực hiện và nhân với `MC1_PVP_BLINK_COOLDOWN_PERCENT` (mặc định `100`, giới hạn `50..300`):
+  - `ARCANE_BLINK`: `20s`, `SHADOW_STEP`: `16s`, `EMERGENCY_BLINK`: `45s`, `VAULT`: `6s` (tối đa `3` khối), `VEXIA_SHADOW_BLINK`: `20s`, `ENDER_PEARL`: `20s`, `CHORUS_DODGE`: `18s`, `VOID_SAVE`: `60s`.
+- Blink vì kẹt trong giao tranh cần cố đi không tiến được `>= 2s`, cách mục tiêu `> 4.5` khối, tầm tối đa `8` khối, đáp cách mục tiêu `>= 5` khối. Đứng yên có chủ đích (kéo cung, nạp nỏ, giơ khiên, ăn) không cộng `stuckTicks`.
+- Báo trước `0.5s` (`10` tick) hạt + âm thanh ở chỗ đi, khóa ra đòn `0.75s` (`15` tick) sau khi đáp.
+- Vexia dùng `/humanai shadowblink` (cùng tầng `|dy| <= 2`, `6–10` khối, thay thế hoàn toàn `spreadplayers`).
+- Ngoài giao tranh dùng `MC1_NAV_BLINK_COOLDOWN_SECONDS` (mặc định `5`, giới hạn `2..30`), tối đa `12` khối, không cần báo trước hay khóa đòn. Vào trận sẽ xét lại thời điểm blink gần nhất theo bảng giao tranh.
+- **Chống đuối nước toàn cục (HP.4)**: chốt `tickUniversalWaterGuard` chạy mỗi tick TRƯỚC mọi vòng xử lý riêng (kể cả thương nhân đứng yên vốn chạy mỗi `10` tick, đồng đội, Bram). NPC ngoài giao tranh xuống nước sẽ nổi lên ngay và bơi vào bờ gần nhất; thương nhân, đồng đội và thợ xây không bao giờ chết đuối (tự blink thoát nếu gặp `IS_DROWNING`). Không chọn điểm spawn chìm trong nước (trừ NPC biển như Thalassa).

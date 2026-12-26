@@ -16,6 +16,7 @@ from typing import Any, Callable
 from .llm_brain import NpcDecision
 from .memory_store import normalize_fts_text as _strip_vi
 from .personality import evaluate_message_resonance, get_personality, is_guild_traitor
+from .quest_ledger import detect_quest_chat_intent
 
 
 @dataclass
@@ -454,6 +455,27 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
                 reputation_delta=0,
                 memory_note="",
             )
+
+    if _has_any(clean_msg, ("follow me", "come with me", "walk with me", "drift with me", "đi theo", "di theo", "theo ta", "theo tôi", "theo toi")):
+        is_vi = _is_vietnamese(msg)
+        return NpcDecision(
+            speech=(f"Ta sẽ lơ lửng theo sau ngươi, {player}." if is_vi else f"I shall drift at thy back, {player}."),
+            emotion="friendly",
+            tool="follow_player",
+            args={},
+            reputation_delta=0,
+            memory_note="",
+        )
+    if _has_any(clean_msg, ("stay here", "stay put", "wait here", "stop following", "ở lại", "o lai", "dừng lại", "dung lai", "đứng yên", "dung yen")):
+        is_vi = _is_vietnamese(msg)
+        return NpcDecision(
+            speech=(f"Ta sẽ tĩnh tại nơi này, {player}." if is_vi else f"I shall linger peacefully here, {player}."),
+            emotion="solemn",
+            tool="stay_here",
+            args={},
+            reputation_delta=0,
+            memory_note="",
+        )
 
     if _has_any(clean_msg, ("bell", "sanctuary", "safe zone", "afk", "auto farm", "autofarm", "chuông", "chuong", "vùng an toàn", "vung an toan", "an toàn", "treo máy", "treo may", "bảo vệ nhà", "bao ve nha")):
         return NpcDecision(
@@ -1142,6 +1164,31 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
     npc = ctx.npc_id
     p = ctx.player
     is_vi = _is_vietnamese(ctx.message)
+
+    # Shared bilingual quest ledger/guide/abandon intent detection (works for BOTH normal & low-rep!)
+    q_intent, q_npc_hint = detect_quest_chat_intent(ctx.message)
+    if q_intent == "abandon_quest":
+        return NpcDecision(
+            speech=("Ngươi chắc chắn muốn bỏ nhiệm vụ chứ?" if is_vi else "Are you sure you wish to drop that task?"),
+            emotion="solemn",
+            tool="abandon_quest",
+            args=({"npc_id": q_npc_hint} if q_npc_hint else {}),
+            reputation_delta=0,
+            memory_note="",
+        )
+    if q_intent in {"quest_info_list", "quest_info_where", "quest_info_guide"}:
+        mode = q_intent.replace("quest_info_", "")
+        args_info: dict[str, Any] = {"mode": mode}
+        if q_npc_hint:
+            args_info["npc_id"] = q_npc_hint
+        return NpcDecision(
+            speech=("Để ta xem sổ nhiệm vụ." if is_vi else "Let me check the quest ledger."),
+            emotion="friendly",
+            tool="quest_info",
+            args=args_info,
+            reputation_delta=0,
+            memory_note="",
+        )
 
     # Reputation lockout for known Guild traitors (always checks Valoria Guild rep, never Syndicate!)
     if is_guild_traitor(ctx.reputation):

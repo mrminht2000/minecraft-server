@@ -29,6 +29,7 @@ from typing import Any
 import httpx
 import yaml
 
+from .combat_barks import CombatBarkManager
 from .combat_harness import (
     ERA_LABELS,
     advance_world_era,
@@ -55,6 +56,94 @@ from .loot_and_combat import (
     trigger_merchant_retaliation,
 )
 from .memory_store import MemoryStore, NEMESIS_WEAKNESS_LABELS
+from .messages import MessageCatalog
+from .quest_ledger import (
+    QuestGuideBook,
+    compass_dir_and_dist,
+    detect_quest_chat_intent,
+    format_ledger_lines,
+    format_time_left,
+    is_abandon_confirm,
+    is_abandon_deny,
+)
+from .worker_chat import (
+    WorkerChatContext,
+    WorkerProactiveLimiter,
+    build_worker_return_summary,
+    detect_worker_chat_intent,
+    migrate_legacy_builders_dict,
+    parse_companion_renewal_turns,
+    parse_companion_tier,
+)
+from .worker_config import WorkerConfigCatalog
+
+REDEMPTION_QUEST_POOLS: dict[str, list[tuple[str, str, int, int, str]]] = {
+    "barnaby": [
+        ("deliver_item", "minecraft:white_wool", 12, 0, "Redemption: Deliver 12 White Wool to Barnaby the Peddler"),
+        ("deliver_item", "minecraft:leather", 12, 0, "Redemption: Deliver 12 Leather to Barnaby the Peddler"),
+    ],
+    "orin": [
+        ("deliver_item", "minecraft:iron_ingot", 8, 0, "Redemption: Deliver 8 Iron Ingots to Orin Ironforge"),
+        ("slay_bandit", "any", 1, 0, "Redemption: Slay 1 roaming brigand for Orin Ironforge"),
+    ],
+    "lyra": [
+        ("deliver_item", "minecraft:redstone", 16, 0, "Redemption: Deliver 16 Redstone Dust to Lyra Starweaver"),
+        ("deliver_item", "minecraft:amethyst_shard", 12, 0, "Redemption: Deliver 12 Amethyst Shards to Lyra Starweaver"),
+    ],
+    "aldric": [
+        ("deliver_item", "minecraft:paper", 24, 0, "Redemption: Deliver 24 Paper to Aldric the Chronicler"),
+        ("deliver_item", "minecraft:ink_sac", 8, 0, "Redemption: Deliver 8 Ink Sacs to Aldric the Chronicler"),
+    ],
+    "vesper": [
+        ("deliver_item", "minecraft:quartz", 16, 0, "Redemption: Deliver 16 Nether Quartz to Vesper"),
+        ("deliver_item", "minecraft:netherrack", 64, 0, "Redemption: Deliver 64 Netherrack to Vesper"),
+        ("deliver_item", "minecraft:magma_cream", 6, 0, "Redemption: Deliver 6 Magma Cream to Vesper"),
+    ],
+    "cedric": [
+        ("deliver_item", "minecraft:cobblestone", 32, 0, "Redemption: Deliver 32 Cobblestone to Master Cedric"),
+        ("deliver_item", "minecraft:clay_ball", 16, 0, "Redemption: Deliver 16 Clay Balls to Master Cedric"),
+    ],
+    "eldrin": [
+        ("deliver_item", "minecraft:lapis_lazuli", 16, 0, "Redemption: Deliver 16 Lapis Lazuli to Eldrin"),
+        ("deliver_item", "minecraft:amethyst_shard", 10, 0, "Redemption: Deliver 10 Amethyst Shards to Eldrin"),
+    ],
+    "thorne": [
+        ("deliver_item", "minecraft:arrow", 24, 0, "Redemption: Deliver 24 Arrows to Captain Thorne"),
+        ("slay_bandit", "any", 1, 0, "Redemption: Slay 1 roaming brigand for Captain Thorne"),
+    ],
+    "freya": [
+        ("deliver_item", "minecraft:wheat", 16, 0, "Redemption: Deliver 16 Wheat to Freya"),
+        ("deliver_item", "minecraft:apple", 6, 0, "Redemption: Deliver 6 Apples to Freya"),
+    ],
+    "xylar": [
+        ("deliver_item", "minecraft:end_stone", 32, 0, "Redemption: Deliver 32 End Stone to Xylar"),
+        ("deliver_item", "minecraft:chorus_fruit", 12, 0, "Redemption: Deliver 12 Chorus Fruit to Xylar"),
+    ],
+    "valen": [
+        ("deliver_item", "minecraft:iron_ingot", 10, 0, "Redemption: Deliver 10 Iron Ingots to Archon Valen"),
+        ("slay_bandit", "any", 1, 0, "Redemption: Slay 1 roaming brigand for Archon Valen"),
+    ],
+}
+
+REGULAR_QUEST_POOLS: dict[str, list[tuple[str, str, int, int, str]]] = {
+    "cedric": [
+        ("deliver_item", "minecraft:cobblestone", 32, 6, "Deliver 32 Cobblestone to Master Cedric"),
+        ("deliver_item", "minecraft:clay_ball", 16, 8, "Deliver 16 Clay Balls to Master Cedric"),
+        ("deliver_item", "minecraft:raw_copper", 16, 9, "Deliver 16 Raw Copper to Master Cedric"),
+    ],
+    "freya": [
+        ("deliver_item", "minecraft:wheat", 16, 6, "Deliver 16 Wheat to Freya the Harvestkeeper"),
+        ("deliver_item", "minecraft:pumpkin", 8, 7, "Deliver 8 Pumpkins to Freya the Harvestkeeper"),
+        ("deliver_item", "minecraft:apple", 6, 8, "Deliver 6 Apples to Freya the Harvestkeeper"),
+    ],
+    "lyra": [
+        ("deliver_item", "minecraft:redstone", 16, 7, "Deliver 16 Redstone Dust to Lyra Starweaver"),
+        ("deliver_item", "minecraft:amethyst_shard", 12, 9, "Deliver 12 Amethyst Shards to Lyra Starweaver"),
+    ],
+    "orin": [
+        ("slay_bandit", "any", 1, 10, "Slay any roaming brigand threatening Valoria"),
+    ],
+}
 from .personality import (
     bandit_aggro_profile,
     build_personality_prompt_block,
@@ -163,6 +252,11 @@ class ActiveRoamingNpc:
     is_companion: bool = False
     owner_player: str = ""
     companion_expires_at: float = 0.0
+    companion_tier: str = "veteran"
+    companion_gear_tier: int = 2
+    companion_unit_cost: int = 12
+    companion_prepaid_emeralds: int = 0
+    companion_low_warned: bool = False
     warned_players: set[str] = field(default_factory=set)
     skin_synced_players: set[str] = field(default_factory=set)
     combat_state: dict[str, Any] = field(default_factory=dict)
@@ -220,13 +314,29 @@ class WorldDirector:
         self.rcon = rcon
         self.memory = memory
         self.brain = brain
-        self.guardrails = GuardedActionExecutor(rcon, memory)
+        self.messages = MessageCatalog.load(
+            self.settings.personas_dir / "messages.yaml",
+            default_lang=self.settings.message_lang,
+        )
+        self.guardrails = GuardedActionExecutor(
+            rcon, memory, messages=self.messages, kestrel_enabled=self.settings.worker_kestrel
+        )
 
         # Load YAML personas
         self.god_cfg: dict[str, Any] = self._load_yaml("god_aetherion.yaml")
+        roaming_raw = self._load_yaml("roaming_npcs.yaml")
         self.roaming_cfgs: dict[str, dict[str, Any]] = {
-            item["id"]: item for item in self._load_yaml("roaming_npcs.yaml")["npcs"]
+            item["id"]: item for item in roaming_raw["npcs"]
         }
+        self.combat_bark_archetypes: dict[str, Any] = dict(roaming_raw.get("combat_bark_archetypes") or {})
+        self.combat_barks = CombatBarkManager(
+            rcon=rcon,
+            messages=self.messages,
+            archetypes=self.combat_bark_archetypes,
+            enabled=self.settings.combat_barks,
+            llm_enabled=self.settings.combat_bark_llm,
+            lang=self.settings.message_lang,
+        )
         self.role_cfgs: dict[str, dict[str, Any]] = {
             item["id"]: item for item in self._load_yaml("special_roles.yaml")["npcs"]
         }
@@ -249,11 +359,15 @@ class WorldDirector:
             if entry.get("skin_source")
         }
 
-        # Track all Carpet Fake Player names (God + Roaming + Custom-Skinned Merchants)
+        self.worker_catalog = WorkerConfigCatalog(self.settings.personas_dir / "workers.yaml")
+        self.worker_proactive = WorkerProactiveLimiter()
+
+        # Track all Carpet Fake Player names (God + Roaming + Custom-Skinned Merchants + Workers)
         self._managed_bot_names: set[str] = (
             {self.god_cfg["mc_name"].lower()}
             | {str(cfg.get("mc_name", nid)).lower() for nid, cfg in self.roaming_cfgs.items()}
             | {str(cfg.get("mc_name", nid)).lower() for nid, cfg in self.role_cfgs.items()}
+            | {str(ch.get("mc_name", cid)).lower() for cid, ch in self.worker_catalog.characters.items()}
         )
 
         # Runtime state
@@ -263,6 +377,8 @@ class WorldDirector:
         self.god_last_active: float = 0.0
         self.god_summoner: str | None = None
         self.god_dimension: str = "minecraft:overworld"
+        self.god_mode: str = "hover"
+        self.god_pos: tuple[float, float, float] | None = None
         self.active_roaming: dict[str, ActiveRoamingNpc] = {}
         self.active_roles: dict[str, ActiveRoleNpc] = {}
         self.active_trials: dict[str, ActiveAscensionTrial] = {}
@@ -288,6 +404,16 @@ class WorldDirector:
         self.npc_last_spawned_at: dict[str, float] = {}
         self._last_spawn_was_nemesis: bool = False
         self.active_builders: dict[str, dict[str, Any]] = {}  # owner_lower -> {tier, mc_name, expires_at}
+        self._active_workers: dict[str, dict[str, Any]] = {}  # worker_id_lower -> {mc_name, owner, worker_type, spawned_at}
+        self._worker_wake_queue: list[tuple[str, str, str]] = []
+        self._last_worker_spawn_at: float = -1e9
+        self._worker_pending_summaries: dict[str, list[WorkerChatContext]] = {}
+        self._worker_lock = asyncio.Lock()
+        self._pending_worker_confirms: dict[str, dict[str, Any]] = {}
+        self._odette_pending_offers: dict[str, dict[str, Any]] = {}
+        self._odette_daily_state: dict[str, dict[str, Any]] = {}
+        self._odette_completed_qids: set[str] = set()
+        self._mira_custom_cats: dict[str, list[str]] = self._load_mira_categories_json()
         self.post_death_grace_until: dict[str, float] = {}  # player_lower -> unix_ts (15m PvP spawn grace)
         self.afk_death_locks: dict[str, tuple[float, float, float]] = {}  # player_lower -> (x,y,z) frozen until active & moved > 10m
         self.chat_rate_limit: dict[str, float] = {}
@@ -307,6 +433,7 @@ class WorldDirector:
         self._trade_lock = asyncio.Lock()
         self._builder_lock = asyncio.Lock()
         self._companion_lock = asyncio.Lock()
+        self.paused_companions: dict[str, dict[str, Any]] = {}
         self._trial_lock = asyncio.Lock()
         self._quest_lock = asyncio.Lock()
         self._reflection_task: asyncio.Task[Any] | None = None
@@ -327,6 +454,11 @@ class WorldDirector:
         self._worker_last_interruption: dict[str, dict[str, Any]] = {}
         self._low_rep_nag_times: dict[tuple[str, str], list[float]] = {}
         self._redemption_hint_at: dict[tuple[str, str], float] = {}
+        self.quest_guides = QuestGuideBook(self.settings.personas_dir / "quest_guides.yaml")
+        self._pending_quest_abandon: dict[str, dict[str, Any]] = {}
+        self._raven_last_sent_at: dict[str, float] = {}
+        self._raven_last_check_at: float = 0.0
+        self._raven_bandit_ready_queue: list[tuple[str, int, str]] = []
         self._stop = asyncio.Event()
 
     def _record_reply_latency(self, received_at: float | None) -> None:
@@ -641,9 +773,80 @@ class WorldDirector:
                 + len(self.active_builders)
             ),
             "mspt": self._latest_mspt,
+            "bark_llm": self.combat_barks.metrics_llm_used,
+            "bark_static": self.combat_barks.metrics_static_used,
+            "bark_llm_dropped": self.combat_barks.metrics_llm_dropped,
         }
         log.info("METRICS %s", json.dumps(payload, separators=(",", ":")))
         return payload
+
+    async def _handle_combat_cue_async(self, bot_name: str, player: str, cue_code: str) -> None:
+        try:
+            active = self._find_active_roaming_by_bot(bot_name)
+            if not active or active.is_companion or active.stance != "hostile":
+                return
+            cfg = self.roaming_cfgs.get(active.npc_id)
+            if not cfg:
+                return
+            p_pos = self.player_positions.get(player)
+            snap_act = self._snapshot_activity.get(player.lower())
+            is_afk = bool(snap_act and snap_act.get("state") in {"AFK", "MANUAL_AFK", "AUTO_FARM"})
+            await self.combat_barks.dispatch_cue(
+                bot_name=bot_name,
+                player=player,
+                cue_code=cue_code,
+                active=active,
+                cfg=cfg,
+                player_pos=p_pos,
+                is_afk=is_afk,
+            )
+        except Exception as exc:  # noqa: BLE001
+            log.debug("_handle_combat_cue_async error: %s", exc)
+
+    async def _handle_combat_snapshot_async(self, raw_json: str) -> None:
+        try:
+            snap = json.loads(raw_json)
+            if not isinstance(snap, dict):
+                return
+            bot_name = str(snap.get("bot", "")).strip()
+            player = str(snap.get("player", "")).strip()
+            if not bot_name or not player:
+                return
+            active = self._find_active_roaming_by_bot(bot_name)
+            if not active or active.is_companion:
+                return
+            cfg = self.roaming_cfgs.get(active.npc_id)
+            if not cfg:
+                return
+            tactics = await self.memory.get_npc_tactics(active.npc_id, player)
+            nem = await self.memory.get_nemesis(active.npc_id, player)
+            dossier = await self.memory.get_player_dossier(player)
+            await self.combat_barks.maybe_predraft_for_snapshot(
+                brain=self.brain,
+                npc_id=active.npc_id,
+                cfg=cfg,
+                player=player,
+                squad_id=str(snap.get("squad", "") or active.squad_id),
+                snapshot=snap,
+                nemesis_rank=int(nem["rank"]) if nem else 0,
+                nemesis_weakness=str(nem.get("weakness", "")) if nem else "",
+                dossier_summary=str(dossier.get("summary", "")),
+                playstyle_tags=list(dossier.get("playstyle_tags") or []),
+                lesson_note=str(tactics.get("lesson_note", "")) if tactics else "",
+                wins=int(tactics.get("wins", 0)) if tactics else 0,
+                losses=int(tactics.get("losses", 0)) if tactics else 0,
+                online_players=set(self.online_players),
+            )
+        except Exception as exc:  # noqa: BLE001
+            log.debug("_handle_combat_snapshot_async error: %s", exc)
+
+    def _msg(self, key: str, *, lang: str | None = None, **kwargs: Any) -> str:
+        return self.messages.format(
+            key,
+            lang=lang,
+            picker=lambda pkey, opts: self._pick_variant("system", pkey, opts),
+            **kwargs,
+        )
 
     def _load_yaml(self, filename: str) -> dict[str, Any]:
         path = self.settings.personas_dir / filename
@@ -814,6 +1017,7 @@ class WorldDirector:
         """Sync offline whitelist/ops, RPG nameplate teams & soft-adopt live NPCs on zero-downtime AI reload!"""
         await self.sync_offline_whitelist_and_ops()
         await self._setup_npc_visual_teams()
+        await self._sync_worker_config_to_java()
         try:
             # Check who is currently online in MC: if real players + live NPCs exist,
             # soft-adopt active NPCs instead of killing them in front of players during AI rolling updates!
@@ -868,11 +1072,19 @@ class WorldDirector:
                             await self.rcon.command(f"humanai merchant {mc_name} mc1_role_{nid}")
                             adopted_roles += 1
 
-                saved_builders = await self.memory.get_kv("active_builders")
-                if isinstance(saved_builders, dict) and "bram" in live_bots:
-                    self.active_builders = {str(k).lower(): dict(v) for k, v in saved_builders.items() if isinstance(v, dict)}
+                if self.settings.bram_contract_v2:
+                    await self._migrate_legacy_builders_once()
+                else:
+                    saved_builders = await self.memory.get_kv("active_builders")
+                    if isinstance(saved_builders, dict) and "bram" in live_bots:
+                        self.active_builders = {str(k).lower(): dict(v) for k, v in saved_builders.items() if isinstance(v, dict)}
                 saved_comps = await self.memory.get_kv("active_companions")
                 saved_comps_map = saved_comps if isinstance(saved_comps, dict) else {}
+                saved_paused = await self.memory.get_kv("paused_companions")
+                if isinstance(saved_paused, dict):
+                    self.paused_companions = {
+                        str(k).lower(): dict(v) for k, v in saved_paused.items() if isinstance(v, dict)
+                    }
 
                 for nid, cfg in self.roaming_cfgs.items():
                     if nid == "bram":
@@ -892,7 +1104,7 @@ class WorldDirector:
                                 dimension=edim,
                                 tier=int(cfg.get("tier", 1)),
                                 is_bandit=is_bandit,
-                                stance="follow" if comp_meta else ("warning" if is_bandit else "friendly"),
+                                stance=str(comp_meta.get("stance", "follow")) if comp_meta else ("warning" if is_bandit else "friendly"),
                                 spawned_at=now,
                                 last_interaction=now,
                                 x=ex,
@@ -902,6 +1114,10 @@ class WorldDirector:
                                 is_companion=bool(comp_meta),
                                 owner_player=str(comp_meta.get("owner", "")) if comp_meta else "",
                                 companion_expires_at=float(comp_meta.get("expires_at", 0.0)) if comp_meta else 0.0,
+                                companion_tier=str(comp_meta.get("tier", "veteran")) if comp_meta else "veteran",
+                                companion_gear_tier=int(comp_meta.get("gear_tier", 2)) if comp_meta else 2,
+                                companion_unit_cost=int(comp_meta.get("unit_cost", 12)) if comp_meta else 12,
+                                companion_prepaid_emeralds=int(comp_meta.get("prepaid_emeralds", 0)) if comp_meta else 0,
                             )
                             adopted_roaming += 1
 
@@ -933,8 +1149,16 @@ class WorldDirector:
             for tag in ("mc1_roaming", "mc1_role", "mc1_guard", "mc1_minion", "mc1_probe", "mc1_bubble", "mc1_mount"):
                 await self.rcon.command(f"tp @e[tag={tag}] 0 -200 0")
                 await self.rcon.command(f"kill @e[tag={tag}]")
-            await self.memory.set_kv("active_builders", {})
+            if self.settings.bram_contract_v2:
+                await self._migrate_legacy_builders_once()
+            else:
+                await self.memory.set_kv("active_builders", {})
             await self.memory.set_kv("active_companions", {})
+            saved_paused_cold = await self.memory.get_kv("paused_companions")
+            if isinstance(saved_paused_cold, dict):
+                self.paused_companions = {
+                    str(k).lower(): dict(v) for k, v in saved_paused_cold.items() if isinstance(v, dict)
+                }
             saved_timers = await self.memory.get_kv("npc_last_spawned_at")
             if isinstance(saved_timers, dict):
                 self.npc_last_spawned_at = {str(k): float(v) for k, v in saved_timers.items()}
@@ -997,6 +1221,7 @@ class WorldDirector:
         await self.rcon.command(f"humanai mount {mc_name} {m_tag}")
 
     async def _despawn_roaming(self, active: ActiveRoamingNpc) -> None:
+        self.combat_barks.clear_fight(active.npc_id, squad_id=active.squad_id)
         self._active_skirmish_pairs = {
             p for p in self._active_skirmish_pairs if active.npc_id not in p
         }
@@ -1228,6 +1453,7 @@ class WorldDirector:
                     f"unless block ~ ~-1 ~ #minecraft:planks "
                     f"unless block ~ ~-1 ~ #minecraft:fences "
                     f"unless block ~ ~-1 ~ minecraft:water "
+                    f"unless block ~ ~ ~ minecraft:water "
                     f"unless block ~ ~-1 ~ minecraft:lava "
                     f"unless block ~ ~-1 ~ minecraft:air "
                     f"if block ~ ~1 ~ minecraft:air "
@@ -1258,6 +1484,21 @@ class WorldDirector:
     # =========================================================================
     # Event Handler from MinecraftLogWatcher
     # =========================================================================
+    @staticmethod
+    def _should_skip_roaming_idle_despawn(active: ActiveRoamingNpc) -> bool:
+        """HP.2 (P-6): never despawn an active hostile NPC for idle timeout during combat."""
+        return active.is_companion or active.stance == "hostile"
+
+    @staticmethod
+    def _neutral_leave_line(bot_display: str, target_p: str, reason: str, *, vi: bool = False) -> str:
+        if reason == "stalemate_3m":
+            if vi:
+                return f"Trận này chẳng ngã ngũ, {target_p}. Ta tạm lui bước — hẹn lần sau tái đấu."
+            return f"This clash finds no end, {target_p}. I take my leave for now — until we meet again."
+        if vi:
+            return f"Không còn thấy bóng {target_p} quanh đây. Ta tạm rút lui."
+        return f"No sign of {target_p} nearby. I will withdraw for now."
+    # =========================================================================
     async def handle_log_event(self, ev: LogEvent) -> None:
         # Handle instant server-side mod events from mc1-human-ai (<150ms latency!)
         if ev.kind == "merchant_assault":
@@ -1275,8 +1516,8 @@ class WorldDirector:
                         self.role_retaliation_cd[matched_id] = now_ts
                         rcfg = self.role_cfgs[matched_id]
                         epos = await self.get_role_pos(matched_id)
-                        new_rep = await self.memory.adjust_reputation(offender, -20)
-                        new_fav = await self.memory.adjust_divine_favor(offender, -15)
+                        await self.memory.adjust_reputation(offender, -20)
+                        await self.memory.adjust_divine_favor(offender, -15)
                         await self._sync_player_second_wind(offender)
                         await self._sync_player_traitor_tag(offender, force=True)
                         await self.memory.touch_relationship(matched_id, offender, trust_delta=-25)
@@ -1291,7 +1532,7 @@ class WorldDirector:
                             self.guards_despawn_at = now_ts + 90.0
                         await self.rcon.system_notice(
                             offender,
-                            f"Assaulting {rcfg['display_name']} cost you -20 Valoria Reputation (now {new_rep}) and revoked VIP privileges!",
+                            self._msg("guild_assault", npc=rcfg["display_name"]),
                             "red",
                         )
             return
@@ -1321,11 +1562,191 @@ class WorldDirector:
                 }
             return
 
-        if ev.kind == "npc_disengage":
-            bot_name = ev.text.strip()
+        if ev.kind == "worker_wake":
+            parts = ev.text.split("|", 1)
+            worker_id = parts[0].strip()
+            worker_type = parts[1].strip() if len(parts) > 1 else worker_id
+            if worker_id:
+                self._queue_worker_wake(worker_id, ev.player, worker_type)
+            return
+
+        if ev.kind == "worker_low_pay":
+            parts = ev.text.split("|", 1)
+            worker_id = parts[0].strip()
+            remaining = parts[1].strip() if len(parts) > 1 else "0"
+            if ev.player in self.online_players:
+                ch = self.worker_catalog.characters.get(worker_id.lower())
+                wname = str(ch.get("mc_name", worker_id.capitalize())) if ch else worker_id.capitalize()
+                msg = (
+                    f"{wname}: rương lương sắp hết (còn ~{remaining} Emerald)."
+                    if self.settings.message_lang == "vi"
+                    else f"{wname}: pay chest running low (~{remaining} Emeralds left)."
+                )
+                await self.rcon.system_notice(ev.player, msg, "gold")
+            return
+
+        if ev.kind == "worker_produce_full":
+            worker_id = ev.text.strip()
+            if ev.player in self.online_players:
+                ch = self.worker_catalog.characters.get(worker_id.lower())
+                wname = str(ch.get("mc_name", worker_id.capitalize())) if ch else worker_id.capitalize()
+                msg = (
+                    f"{wname}: rương nông sản đã đầy, tạm dừng thu hoạch để khỏi rơi đồ!"
+                    if self.settings.message_lang == "vi"
+                    else f"{wname}: produce chest is full — pausing harvest so nothing drops!"
+                )
+                await self.rcon.system_notice(ev.player, msg, "yellow")
+            return
+
+        if ev.kind == "odette_encounter":
+            parts = ev.text.split("|")
+            if len(parts) == 6:
+                await self._handle_odette_encounter(
+                    ev.player,
+                    fee=int(parts[0]),
+                    cap=int(parts[1]),
+                    tier=int(parts[2]),
+                    x=int(parts[3]),
+                    y=int(parts[4]),
+                    z=int(parts[5]),
+                )
+            return
+
+        if ev.kind == "odette_tier_up":
+            parts = ev.text.split("|")
+            if len(parts) == 3 and ev.player in self.online_players:
+                tier_n, fee_p, cap_n = parts[0], parts[1], parts[2]
+                cap_txt = (
+                    ("không giới hạn" if cap_n == "0" else f"{cap_n}/ngày")
+                    if self.settings.message_lang == "vi"
+                    else ("unlimited" if cap_n == "0" else f"{cap_n}/day")
+                )
+                msg = (
+                    f"Odette: đã lên bậc {tier_n}! Phí mới {fee_p}%, trần {cap_txt}."
+                    if self.settings.message_lang == "vi"
+                    else f"Odette: reached tier {tier_n}! New cut {fee_p}%, cap {cap_txt}."
+                )
+                await self.rcon.system_notice(ev.player, msg, "gold")
+            return
+
+        if ev.kind == "odette_paybox_full":
+            if ev.player in self.online_players:
+                msg = (
+                    "Odette: hộp lương đã đầy Emerald, tạm dừng bán để không mất đồ!"
+                    if self.settings.message_lang == "vi"
+                    else "Odette: paybox is full of Emeralds — pausing sales to stay safe!"
+                )
+                await self.rcon.system_notice(ev.player, msg, "yellow")
+            return
+
+        if ev.kind == "odette_stop_reason":
+            parts = ev.text.split("|", 1)
+            reason = parts[1] if len(parts) > 1 else "idle"
+            if ev.player in self.online_players:
+                msg = (
+                    f"Odette tạm nghỉ ({reason})."
+                    if self.settings.message_lang == "vi"
+                    else f"Odette is resting ({reason})."
+                )
+                await self.rcon.system_notice(ev.player, msg, "gold")
+            return
+
+        if ev.kind == "odette_quest_progress":
+            parts = ev.text.split("|", 1)
+            if len(parts) == 2:
+                qid, prog_s = parts[0], parts[1]
+                cur_s, _, req_s = prog_s.partition("/")
+                st = self._odette_daily_state.get(ev.player.lower())
+                if st and st.get("qid") == qid:
+                    st["progress"] = int(cur_s or "0")
+                    if int(cur_s or "0") >= int(req_s or "1"):
+                        await self._complete_odette_daily_quest(ev.player, qid)
+            return
+
+        if ev.kind == "dorin_stop_reason":
+            parts = ev.text.split("|")
+            reason = parts[1] if len(parts) > 1 else "paused"
+            if ev.player in self.online_players:
+                msg = (
+                    f"Dorin tạm dừng ({reason})."
+                    if self.settings.message_lang == "vi"
+                    else f"Dorin paused ({reason})."
+                )
+                await self.rcon.system_notice(ev.player, msg, "yellow")
+            return
+
+        if ev.kind == "dorin_torch_missing":
+            if ev.player in self.online_players:
+                msg = (
+                    "Dorin: rương vật tư hết đuốc — ta vẫn đào tiếp nhưng không cắm thêm đuốc."
+                    if self.settings.message_lang == "vi"
+                    else "Dorin: supply chest is out of torches — continuing without placing torches."
+                )
+                await self.rcon.system_notice(ev.player, msg, "yellow")
+            return
+
+        if ev.kind == "dorin_pickaxe_returned":
+            if ev.player in self.online_players:
+                msg = (
+                    "Dorin: cuốc của bạn còn dưới 5% độ bền nên ta đã trả lại rương."
+                    if self.settings.message_lang == "vi"
+                    else "Dorin: your pickaxe dropped below 5% durability — returned it to the chest."
+                )
+                await self.rcon.system_notice(ev.player, msg, "gold")
+            return
+
+        if ev.kind in {"kestrel_hint", "kestrel_map_given", "kestrel_trip_done", "kestrel_guide_arrived"}:
+            log.info("Kestrel event %s for %s: %s", ev.kind, ev.player, ev.text)
+            return
+
+        if ev.kind == "worker_idle_logout":
+            parts = ev.text.split("|", 1)
+            worker_id = parts[0].strip().lower()
+            info = self._active_workers.pop(worker_id, None)
+            ch = self.worker_catalog.characters.get(worker_id)
+            mc_name = str(info["mc_name"]) if info else (str(ch.get("mc_name", worker_id.capitalize())) if ch else worker_id.capitalize())
+            try:
+                await self.rcon.command(f"humanai worker unregister {mc_name}")
+            except Exception:  # noqa: BLE001
+                pass
+            await self.rcon.command(f"player {mc_name} kill")
+            return
+
+        if ev.kind == "builder_done":
+            parts = ev.text.split("|", 2)
+            bot_name = parts[0].strip() if len(parts) > 0 else "Bram"
+            mode_s = parts[1].strip() if len(parts) > 1 else "JOB"
+            ops_n = safe_int(parts[2], 0) if len(parts) > 2 else 0
+            if not any(op.lower() == ev.player.lower() for op in self.online_players):
+                pkey = ev.player.lower()
+                self._worker_pending_summaries.setdefault(pkey, []).append(
+                    WorkerChatContext(
+                        display_name=bot_name,
+                        worker_type="bram",
+                        units_done=ops_n,
+                        wages_paid=0,
+                        balance_remaining=0,
+                        last_stop_reason=f"done:{mode_s}",
+                    )
+                )
+            return
+
+        if ev.kind == "worker_expired":
+            log.info("Worker contract expired: %s", ev.text)
+            return
+
+        if ev.kind == "nav_rescue":
+            log.info("Navigator rescue triggered for %s (%s)", ev.player, ev.text)
+            return
+
+        if ev.kind == "npc_disengage_neutral":
+            parts = ev.text.split("|", 1)
+            bot_name = parts[0].strip()
+            reason = parts[1].strip() if len(parts) > 1 else "no_player_60s"
             target_p = ev.player.strip()
             active = self._find_active_roaming_by_bot(bot_name)
             if active:
+                self.combat_barks.clear_fight(active.npc_id, target_p, active.squad_id)
                 cfg = self.roaming_cfgs[active.npc_id]
                 self.active_roaming.pop(active.npc_id, None)
                 self._mark_roaming_spawn_clock(target_p, time.time(), set_global=True)
@@ -1335,14 +1756,39 @@ class WorldDirector:
                     active.display_name,
                     cfg["title"],
                     cfg["chat_color"],
-                    f"Cowardly cages won't claim my blade, {target_p}! Meet me on open ground next time!",
+                    self._neutral_leave_line(active.display_name, target_p or "traveler", reason, vi=False),
                     cfg["icon"],
                     to_player=target_p or None,
                     origin=active.mc_name,
                     radius=32,
                 )
                 await self._despawn_roaming(active)
-                log.info("Roaming NPC %s executed tactical disengage against cheese/cage from %s.", bot_name, target_p)
+                log.info("Roaming NPC %s withdrew neutrally (%s) from %s.", bot_name, reason, target_p)
+            return
+
+        if ev.kind == "npc_disengage":
+            bot_name = ev.text.strip()
+            target_p = ev.player.strip()
+            active = self._find_active_roaming_by_bot(bot_name)
+            if active:
+                self.combat_barks.clear_fight(active.npc_id, target_p, active.squad_id)
+                cfg = self.roaming_cfgs[active.npc_id]
+                self.active_roaming.pop(active.npc_id, None)
+                self._mark_roaming_spawn_clock(target_p, time.time(), set_global=True)
+                await self._persist_spawn_clocks()
+                await self.rcon.npc_say(
+                    target_p or "@a",
+                    active.display_name,
+                    cfg["title"],
+                    cfg["chat_color"],
+                    self._neutral_leave_line(active.display_name, target_p or "traveler", "stalemate_3m", vi=False),
+                    cfg["icon"],
+                    to_player=target_p or None,
+                    origin=active.mc_name,
+                    radius=32,
+                )
+                await self._despawn_roaming(active)
+                log.info("Roaming NPC %s withdrew neutrally (legacy disengage) from %s.", bot_name, target_p)
             return
 
         if ev.kind == "npc_killed":
@@ -1351,6 +1797,7 @@ class WorldDirector:
             loot_mode = raw_parts[1] if len(raw_parts) > 1 else "FULL"
             active = self._find_active_roaming_by_bot(bot_name)
             if active:
+                self.combat_barks.clear_fight(active.npc_id, ev.player or "", active.squad_id)
                 if len(raw_parts) >= 6:
                     try:
                         active.x = float(raw_parts[2])
@@ -1373,6 +1820,23 @@ class WorldDirector:
                 await self._drop_roaming_loot(active, killer, basic_only=(loot_mode == "BASIC_ONLY"))
             return
 
+        if ev.kind == "combat_cue":
+            parts = ev.text.split("|", 1)
+            bot_name = parts[0].strip()
+            cue_code = parts[1].strip() if len(parts) > 1 else ""
+            if bot_name and cue_code and ev.player:
+                task = asyncio.create_task(self._handle_combat_cue_async(bot_name, ev.player, cue_code))
+                self._aux_tasks.add(task)
+                task.add_done_callback(self._aux_tasks.discard)
+            return
+
+        if ev.kind == "combat_snapshot":
+            if self.settings.combat_barks and self.settings.combat_bark_llm:
+                task = asyncio.create_task(self._handle_combat_snapshot_async(ev.text))
+                self._aux_tasks.add(task)
+                task.add_done_callback(self._aux_tasks.discard)
+            return
+
         if ev.kind == "match_report":
             try:
                 report = json.loads(ev.text)
@@ -1383,10 +1847,10 @@ class WorldDirector:
                         self.memory, npc_id, cfg["display_name"], str(cfg.get("combat_style", "swordsman")), report
                     )
                     player = str(report.get("player", ""))
-                    if player and player != "unknown" and not report.get("won"):
-                        await self.rcon.system_notice(
-                            player,
-                            f"{cfg['display_name']} studied your fighting style (Adaptation Lv.{res['adaptation_level']}) — expect counter-tactics next time!",
+                    if player and player != "unknown" and not report.get("won") and res.get("adapted_up"):
+                        await self.rcon.action_bar(
+                            sanitize_player(player),
+                            self._msg("npc_adapted", npc=cfg["display_name"]),
                             "yellow",
                         )
                     # Trigger non-blocking Core LLM Strategic Reasoning right away if ANY provider (1->4) is online!
@@ -1398,14 +1862,18 @@ class WorldDirector:
         if ev.kind == "god_second_wind":
             saved_p = ev.player.strip()
             if saved_p:
-                new_fav = await self.memory.adjust_divine_favor(saved_p, -25)
+                await self.memory.adjust_divine_favor(saved_p, -25)
                 await self.memory.set_cooldown(f"god:secondwind:{saved_p.lower()}", 86400)  # 24h cooldown
                 await self.memory.log_world_event(
                     "god_second_wind",
                     f"Seraph Aetherion's Second Wind rescued {saved_p} from mortal peril!",
                     saved_p,
                 )
-                await self.rcon.action_bar(saved_p, f"✦ Second Wind triggered! Divine Favor -> {new_fav} (24h CD)", "aqua")
+                await self.rcon.action_bar(
+                    sanitize_player(saved_p),
+                    self._msg("second_wind"),
+                    "aqua",
+                )
             return
 
         if ev.kind == "npc_victory_afk":
@@ -1425,6 +1893,7 @@ class WorldDirector:
                 await self._persist_spawn_clocks(now_ts)
                 active = self._find_active_roaming_by_bot(bot_name)
                 if active and cfg:
+                    self.combat_barks.clear_fight(active.npc_id, victim, active.squad_id)
                     await self.rcon.npc_say(
                         victim,
                         active.display_name,
@@ -1440,8 +1909,7 @@ class WorldDirector:
                     await self._despawn_roaming(active)
                 await self.rcon.system_notice(
                     victim,
-                    "🛡 AFK DEATH GUARD ACTIVATED: Killer NPC withdrew (no spawn-camp, no Nemesis rank-up, no Elo penalty). "
-                    "Hostile PvP spawns paused until you return & move >10 blocks! Tip: Place a Bell (minecraft:bell) at your base/farm for a 24m Sanctuary Zone (blocks outlaw spawns; active fights still continue), or type '!afk' before stepping away.",
+                    self._msg("afk_death_guard"),
                     "aqua",
                 )
                 log.info("AFK-Death Guard triggered for %s (killer=%s withdrew cleanly; Nemesis/Elo skipped).", victim, bot_name)
@@ -1462,6 +1930,7 @@ class WorldDirector:
                     victim,
                 )
                 active = self._find_active_roaming_by_bot(bot_name)
+                self.combat_barks.clear_fight(npc_id, victim, active.squad_id if active else "")
                 origin = active.mc_name if active else victim
                 await self.rcon.npc_say(
                     victim,
@@ -1475,25 +1944,21 @@ class WorldDirector:
                     radius=36,
                     bubble_host=active.mc_name if active else None,
                 )
-                # Explicit Nemesis Rank-Up & Weakness Intel notification so players can strategize their rematch!
-                rk = int(nem["rank"])
-                wk_label = nem.get("weakness_label") or NEMESIS_WEAKNESS_LABELS.get(str(nem.get("weakness", "")), "")
-                wk_part = f" | ⚠ Weakness discovered: {wk_label}" if wk_label else ""
-                await self.rcon.command(
-                    f"execute at {sanitize_player(victim)} run playsound minecraft:entity.wither.spawn master {sanitize_player(victim)} ~ ~ ~ 0.35 1.3"
-                )
-                await self.rcon.system_notice(
-                    victim,
-                    f"⚔ NEMESIS PROMOTED! {cfg['display_name']} defeated you → Rank {rk} ('{nem['title_suffix']}')! "
-                    f"Gained +{rk * 4} Max HP, +{rk * 0.8:.1f} Armor, +{rk * 0.3:.1f} Damage{wk_part}. "
-                    f"Exploit their weakness to claim a Nemesis Revenge Bonus & Engraved Trophy! "
-                    f"(🛡 15m Post-Death Grace active — place a Bell at home for a 24m Sanctuary Zone that prevents new outlaw spawns!)",
-                    "red",
-                )
+                # Notify player via system notice ONLY when Nemesis rank actually increases (24h cap)!
+                if nem.get("rank_up"):
+                    wk_short = self.messages.weakness_phrase(str(nem.get("weakness", ""))) or "steel"
+                    await self.rcon.command(
+                        f"execute at {sanitize_player(victim)} run playsound minecraft:entity.wither.spawn master {sanitize_player(victim)} ~ ~ ~ 0.35 1.3"
+                    )
+                    await self.rcon.system_notice(
+                        victim,
+                        self._msg("nemesis_promoted", npc=cfg["display_name"], weakness=wk_short),
+                        "red",
+                    )
                 # If victim died during an active Ascension Trial, end the trial cleanly
                 for tid, tr in list(self.active_trials.items()):
                     if tr.player.lower() == victim.lower():
-                        await self._cancel_trial(tid, f"Ascension Trial {tr.tier} failed — {victim} fell in battle!")
+                        await self._cancel_trial(tid, self._msg("ascension_failed", player=victim))
             return
 
         if ev.player.lower() in self._managed_bot_names:
@@ -1507,9 +1972,14 @@ class WorldDirector:
             await self._sync_player_traitor_tag(ev.player, force=True)
             asyncio.create_task(self._send_welcome_guide_delayed(ev.player))
             asyncio.create_task(self._refresh_active_npc_skins_delayed())
+            await self._deliver_worker_join_notices(ev.player)
+            if self.settings.companion_v2:
+                await self._resume_companion_for_player(ev.player)
             return
 
         if ev.kind == "leave":
+            if self.settings.companion_v2:
+                await self._pause_companion_for_player(ev.player)
             self.online_players.discard(ev.player)
             self.player_positions.pop(ev.player, None)
             self.player_joined_at.pop(ev.player.lower(), None)
@@ -1533,7 +2003,7 @@ class WorldDirector:
                 and self.guardrails.register_sky_objection(ev.player)
             ):
                 asyncio.create_task(
-                    self.rcon.action_bar(ev.player, "✦ Objection recorded for the sky ritual.", "yellow")
+                    self.rcon.action_bar(ev.player, self._msg("sky_vote_recorded"), "yellow")
                 )
                 return
             p_key = ev.player.lower()
@@ -1859,26 +2329,22 @@ class WorldDirector:
         if lower in {"!afk", "!afk on", "@god afk", "god afk"}:
             res = await self.rcon.command(f"humanai afk {sanitize_player(player)} on")
             if res.startswith("AFK_WARMUP"):
-                await self.rcon.system_notice(
-                    player,
-                    "⏳ [AFK GUARD] Entering AFK protection in 10s — stay still & out of combat! (Stays active for auto-farms inside 5 blocks; auto-cancels if you walk >5m or attack an NPC.)",
-                    "aqua",
-                )
+                await self.rcon.action_bar(player, self._msg("afk_warmup"), "aqua")
             elif res == "AFK_ALREADY_ON":
-                await self.rcon.system_notice(player, "⏸ You are already in [AFK] protection (type '!afk off' or walk >5 blocks to resume).", "aqua")
+                await self.rcon.action_bar(player, self._msg("afk_already_on"), "aqua")
             elif res == "AFK_WARMING_UP":
-                await self.rcon.system_notice(player, "⏳ Your 10-second [AFK] warm-up is already ticking — hold still!", "yellow")
+                await self.rcon.action_bar(player, self._msg("afk_warming_up"), "yellow")
             elif res == "ERR in_combat":
-                await self.rcon.system_notice(player, "✖ Cannot activate !afk during combat! Survive 20s out of combat first.", "red")
+                await self.rcon.system_notice(player, self._msg("afk_err_combat"), "red")
             elif res == "ERR hostile_near":
-                await self.rcon.system_notice(player, "✖ Cannot activate !afk while a hostile NPC is within 48 blocks!", "red")
+                await self.rcon.system_notice(player, self._msg("afk_err_hostile"), "red")
             elif res.startswith("ERR cooldown"):
                 rem = res.split()[-1] if len(res.split()) >= 3 else "60"
-                await self.rcon.system_notice(player, f"⏳ !afk re-arm cooldown: wait {rem}s before enabling again.", "yellow")
+                await self.rcon.system_notice(player, self._msg("afk_err_cooldown", time=f"{rem}s"), "yellow")
             return
         if lower in {"!afk off", "!unafk", "!back"}:
             await self.rcon.command(f"humanai afk {sanitize_player(player)} off")
-            await self.rcon.system_notice(player, "✦ Welcome back! [AFK] protection disabled.", "green")
+            await self.rcon.action_bar(player, self._msg("afk_disabled"), "green")
             return
         if lower in {"!safe", "!sanctuary", "!bell"}:
             act = await self._query_player_activity(player)
@@ -1896,6 +2362,77 @@ class WorldDirector:
             )
             return
 
+        # Private Aldric's Quest Ledger commands (work even offline, absent Aldric, or rep <= -20!)
+        if lower == "!quests":
+            await self._show_quest_ledger(player)
+            return
+        if lower == "!quests off":
+            await self.memory.set_kv(f"quest_ravens:{player.lower()}", False)
+            await self.rcon.system_notice(player, self._msg("ravens_off"), "yellow")
+            return
+        if lower == "!quests on":
+            await self.memory.set_kv(f"quest_ravens:{player.lower()}", True)
+            await self.rcon.system_notice(player, self._msg("ravens_on"), "green")
+            return
+        if lower.startswith("!quests drop "):
+            target_tok = lower[len("!quests drop "):].strip().lstrip("@")
+            await self._handle_quest_drop_command(player, target_tok)
+            return
+
+        # Pending quest abandon confirmation (strictly scoped to the owning player, NPC scope & 30s TTL!)
+        pend_ab = self._pending_quest_abandon.get(player.lower())
+        if pend_ab is not None:
+            now_ab = time.time()
+            if now_ab > float(pend_ab.get("expires_at", 0.0)):
+                self._pending_quest_abandon.pop(player.lower(), None)
+            else:
+                scope_npc = str(pend_ab.get("scope_npc_id", "")).lower()
+                confirm_text = message
+                scope_ok = True
+                if scope_npc not in {"", "cmd"}:
+                    if lower.startswith(f"@{scope_npc}"):
+                        confirm_text = message[len(scope_npc) + 1:].strip()
+                    elif lower.startswith("@"):
+                        scope_ok = False
+                    else:
+                        sess = self._chat_sessions.get(player.lower())
+                        if sess and now_ab <= float(sess.get("expires_at", 0.0)):
+                            sess_npc = str(sess.get("npc_id", "")).lower()
+                            if sess_npc and sess_npc != scope_npc:
+                                scope_ok = False
+                elif lower.startswith("@"):
+                    scope_ok = False
+                if scope_ok and is_abandon_confirm(confirm_text):
+                    self._pending_quest_abandon.pop(player.lower(), None)
+                    q_rows = await self.memory.get_active_quests(player)
+                    q_match = next((r for r in q_rows if int(r["id"]) == int(pend_ab["quest_id"])), None)
+                    is_vi_ab = bool(pend_ab.get("is_vi"))
+                    if q_match and await self._abandon_quest_with_lock(player, q_match):
+                        done_msg = (
+                            f"Đã bỏ nhiệm vụ của {pend_ab['npc_name']}. Chờ 30 phút trước khi nhận việc mới từ NPC này."
+                            if is_vi_ab
+                            else f"Dropped your task from {pend_ab['npc_name']}. Wait 30m before taking another from them."
+                        )
+                        await self.rcon.system_notice(player, done_msg, "yellow")
+                    else:
+                        none_msg = (
+                            "Nhiệm vụ đó đã đóng rồi."
+                            if is_vi_ab
+                            else "That task is already closed."
+                        )
+                        await self.rcon.system_notice(player, none_msg, "gray")
+                    return
+                if scope_ok and is_abandon_deny(confirm_text):
+                    self._pending_quest_abandon.pop(player.lower(), None)
+                    is_vi_ab = bool(pend_ab.get("is_vi"))
+                    keep_msg = (
+                        f"Giữ lại nhiệm vụ của {pend_ab['npc_name']}."
+                        if is_vi_ab
+                        else f"Keeping your task from {pend_ab['npc_name']}."
+                    )
+                    await self.rcon.system_notice(player, keep_msg, "green")
+                    return
+
         # Check pending Astral Tether consent ('accept' / 'đồng ý' within 30s)
         if lower in {"accept", "yes", "agree", "dong y", "đồng ý", "chấp nhận", "chap nhan"}:
             if player.lower() in self.guardrails.pending_tethers:
@@ -1910,26 +2447,60 @@ class WorldDirector:
                 self._update_chat_session(player, "builder", "bram", message, time.time())
                 await self._handle_builder_chat(player, message, received_at=received_at)
                 return
-            await self.rcon.system_notice(
-                player,
-                "You have not hired Bram the Guild Builder yet — speak to Master Cedric the Architect ('hire builder') to summon him!",
-                "yellow",
-            )
+            await self.rcon.system_notice(player, self._msg("bram_not_hired"), "yellow")
             return
 
+        # Direct `@mira` / `@isolde` mention (H1 storage sorter, gated by AI_WORKER_MIRA)
+        if lower.startswith("@mira") or "@mira" in lower or lower.startswith("@isolde") or "@isolde" in lower:
+            await self._handle_mira_chat(player, message)
+            return
+
+        # Direct `@tomas` / `@alder` mention (H2 farmhand & herd tender, gated by AI_WORKER_TOMAS)
+        if lower.startswith("@tomas") or "@tomas" in lower or lower.startswith("@alder") or "@alder" in lower:
+            await self._handle_tomas_chat(player, message)
+            return
+
+        # Direct `@odette` / `@lucan` mention (HO merchant broker, gated by AI_WORKER_ODETTE)
+        if lower.startswith("@odette") or "@odette" in lower or lower.startswith("@lucan") or "@lucan" in lower:
+            await self._handle_odette_chat(player, message)
+            return
+
+        # Direct `@dorin` / `@brokk` mention (H3 tunnel miner, gated by AI_WORKER_DORIN)
+        if lower.startswith("@dorin") or "@dorin" in lower or lower.startswith("@brokk") or "@brokk" in lower:
+            await self._handle_dorin_chat(player, message)
+            return
+
+        # Direct `@kestrel` / `@wren` mention (H4 cartographer & scout, gated by AI_WORKER_KESTREL)
+        if lower.startswith("@kestrel") or "@kestrel" in lower or lower.startswith("@wren") or "@wren" in lower:
+            await self._handle_kestrel_chat(player, message)
+            return
+
+        # H5 Companion v2 direct prepaid renewal intent (`@sera gia hạn 3 tiếng`, `@finn extend 2 turns`)
+        if self.settings.companion_v2:
+            req_turns = parse_companion_renewal_turns(message)
+            if req_turns is not None and any(tag in lower for tag in ("@sera", "@finn", "@elara", "@garrick")):
+                comp = next(
+                    (a for a in self.active_roaming.values() if a.is_companion and a.owner_player.lower() == player.lower()),
+                    None,
+                )
+                if comp is not None:
+                    _, note = await self._prepay_companion_turns(player, comp, req_turns)
+                    await self.rcon.system_notice(player, note, "aqua")
+                    return
+
         # --- Minimal admin/setup helpers (regular players never need `!` prefixes!) ---
-        if lower in {"!npc", "!npc help"}:
+        if lower in {"!npc", "!npc help", "!guide"}:
             await self._send_help(player)
             return
         if lower == "!npc spawn_traders":
             if player.lower() not in {u.lower() for u in self.settings.ops_users}:
-                await self.rcon.system_notice(player, "Only server operators may summon Guild traders manually.", "red")
+                await self.rcon.system_notice(player, self._msg("ops_only_summon"), "red")
                 return
             await self.spawn_special_traders_at_player(player)
             return
         if lower.startswith("!npc spawn_roaming"):
             if player.lower() not in {u.lower() for u in self.settings.ops_users}:
-                await self.rcon.system_notice(player, "Only server operators may summon roaming NPCs manually.", "red")
+                await self.rcon.system_notice(player, self._msg("ops_only_summon"), "red")
                 return
             parts = lower.split()
             target_id = parts[2] if len(parts) >= 3 else None
@@ -2026,7 +2597,7 @@ class WorldDirector:
                 if not epos or self._dist((px, py, pz), epos) > earshot:
                     await self.rcon.system_notice(
                         player,
-                        f"Your voice fades into the wind — {cfg['display_name']} is not within earshot.",
+                        self._msg("npc_not_near", npc=cfg["display_name"]),
                     )
                     return
                 self.chat_rate_limit[player.lower()] = now
@@ -2044,7 +2615,7 @@ class WorldDirector:
                 if not active or not epos or self._dist((px, py, pz), epos) > earshot:
                     await self.rcon.system_notice(
                         player,
-                        f"Your voice fades into the wind — {cfg['display_name']} is nowhere nearby.",
+                        self._msg("npc_not_near", npc=cfg["display_name"]),
                     )
                     return
                 self.chat_rate_limit[player.lower()] = now
@@ -2076,7 +2647,7 @@ class WorldDirector:
                 if player.lower() in self.active_builders:
                     await self._handle_builder_chat(player, message, received_at=received_at)
                 else:
-                    await self.rcon.system_notice(player, "Speak to Master Cedric to hire Bram the Guild Builder for your own projects!", "yellow")
+                    await self.rcon.system_notice(player, self._msg("bram_not_hired"), "yellow")
             elif kind == "roaming" and npc_id in self.active_roaming:
                 await self._talk_to_roaming_npc(player, self.active_roaming[npc_id], message, received_at=received_at)
             elif kind == "role":
@@ -2221,12 +2792,27 @@ class WorldDirector:
                     f"execute in {dim} run playsound minecraft:block.beacon.activate master @a[distance=..40] {gx:.1f} {gy:.1f} {gz:.1f} 0.8 1.2"
                 )
                 self.god_active = True
+                self.god_mode = "hover"
+                self.god_pos = (gx, gy, gz)
                 log.info("Summoned Seraph Aetherion hovering near %s at %.1f %.1f %.1f (%s)", player, gx, gy, gz, dim)
             else:
-                if self.god_dimension != dim:
+                same_dim = (self.god_dimension == dim)
+                dist_to_god = 999.0
+                if same_dim and self.god_pos is not None:
+                    dist_to_god = math.dist((gx, gy, gz), self.god_pos)
+                if (not same_dim) or (dist_to_god > 24.0):
+                    # HP.5: >24m or cross-dimension -> relocate God to new summon anchor in HOVER mode!
                     await self.rcon.command(f"execute in {dim} run tp {mc_name} {gx:.1f} {gy:.1f} {gz:.1f}")
-                await self.rcon.command(f"effect give {mc_name} minecraft:glowing 300 0 true")
-                await self.rcon.command(f"humanai godhover {mc_name} {player}")
+                    await self.rcon.command(f"effect give {mc_name} minecraft:glowing 300 0 true")
+                    await self.rcon.command(f"humanai godhover {mc_name} {player}")
+                    self.god_pos = (gx, gy, gz)
+                    self.god_mode = "hover"
+                else:
+                    # HP.5: <=24m same dim -> stay put, stop drifting & face speaker for 10s!
+                    try:
+                        await self.rcon.command(f"humanai godtalk {mc_name} {player}")
+                    except Exception:  # noqa: BLE001
+                        pass
 
             self.god_last_active = now_ts
             self.god_summoner = player
@@ -2246,9 +2832,7 @@ class WorldDirector:
                 f"execute at {mc_name} run playsound minecraft:block.beacon.deactivate master @a[distance=..40] ~ ~ ~ 0.7 1.3"
             )
             if not silent:
-                await self.rcon.system_notice_near(
-                    mc_name, 36, "Seraph Aetherion's radiance fades back into the skies of Valoria."
-                )
+                await self.rcon.system_notice_near(mc_name, 36, self._msg("god_faded"))
             await self.rcon.command(f"kill @e[tag=mc1_bubble_{mc_name.lower()}]")
             await self.rcon.command(f"player {mc_name} kill")
         except Exception as exc:  # noqa: BLE001
@@ -2256,6 +2840,8 @@ class WorldDirector:
         finally:
             self.god_active = False
             self.god_summoner = None
+            self.god_mode = "hover"
+            self.god_pos = None
 
     async def _query_day_count(self) -> int:
         try:
@@ -2648,14 +3234,14 @@ class WorldDirector:
         if apply_rep and eff_rep != 0:
             await self.memory.adjust_reputation(player, eff_rep, faction=primary_fac)
 
-        # Notify player subtly on significant personality resonance or crossing a Bond milestone!
+        # Notify player subtly on crossing a Bond milestone (no internal trust score!)
         new_trust = int(rel_after.get("trust_score", 0))
         if old_trust < 25 <= new_trust:
-            await self.rcon.system_notice(player, f"✦ {npc_name} now views you as a Trusted Friend (Trust {new_trust:+d}) — loyalty discounts & better deals unlocked!", "gold")
+            await self.rcon.system_notice(player, self._msg("bond_trusted", npc=npc_name), "gold")
         elif old_trust < 50 <= new_trust:
-            await self.rcon.system_notice(player, f"✦ SWORN BOND! {npc_name} deeply trusts you (Trust {new_trust:+d}) — maximum friendship perks unlocked!", "aqua")
+            await self.rcon.system_notice(player, self._msg("bond_sworn", npc=npc_name), "aqua")
         elif old_trust > -20 >= new_trust:
-            await self.rcon.system_notice(player, f"⚠ {npc_name} now holds a Grudge against you (Trust {new_trust:+d}) — apologize or earn back their favor!", "red")
+            await self.rcon.system_notice(player, self._msg("bond_grudge", npc=npc_name), "red")
 
         if needs_consolidation:
             await self.memory.enqueue_reflection(npc_id, npc_name, player, {"trigger": "dialogue"}, job_type="memory")
@@ -2683,6 +3269,7 @@ class WorldDirector:
         return voters
 
     async def _talk_to_god(self, player: str, message: str, received_at: float | None = None) -> None:
+        self.combat_barks.note_player_npc_chat(player, time.time())
         is_physical = await self._summon_god_near(player)
         history = await self.memory.get_recent_turns("god_aetherion", player, limit=10)
         rep = await self.memory.get_reputation(player)
@@ -2691,6 +3278,8 @@ class WorldDirector:
         _, live_world = await self._build_live_world_snapshot(player, include_god_cds=True)
         live_world["divine_favor"] = favor
         live_world["favor_rank"] = self.memory.favor_rank(favor)
+        live_world["god_summoner"] = self.god_summoner or ""
+        live_world["god_physical"] = is_physical
         mem_block = await self._build_human_memory_block("god_aetherion", player, message)
 
         user_ctx = (
@@ -2736,6 +3325,14 @@ class WorldDirector:
         result = await self.guardrails.execute_god_tool(
             player, decision.tool, decision.args, live_world=live_world, message=message
         )
+        if result.executed:
+            if result.note.startswith("GOD_MODE_FOLLOW"):
+                self.god_mode = "follow"
+            elif result.note.startswith("GOD_MODE_HOVER"):
+                self.god_mode = "hover"
+                ppos_now = self.player_positions.get(player)
+                if ppos_now:
+                    self.god_pos = (ppos_now[0], ppos_now[1] + 2.4, ppos_now[2])
         await self._sync_player_second_wind(player)
         speech = decision.speech
         sys_note = ""
@@ -2833,7 +3430,7 @@ class WorldDirector:
         if newly_unlocked:
             era_label = ERA_LABELS.get(era, era)
             await self.memory.log_world_event("era_unlocked", f"{player} ushered Valoria into {era_label}!", player)
-            await self.rcon.system_notice("@a", f"Valoria has entered {era_label}! Stronger foes and trials await.", "gold")
+            await self.rcon.system_notice("@a", self._msg("era_entered", era=era_label), "gold")
 
         # Syndicate Hunter Pair: for undefeated masters (win_rate >= 85% over >= 5 duels) on Hard/Hardcore!
         world_diff = await self._query_world_difficulty()
@@ -3052,7 +3649,7 @@ class WorldDirector:
             dist_m = int(math.hypot(ex - px, ez - pz))
             await self.rcon.system_notice(
                 player,
-                f"⚔ A Bandit Scout ({cfg['display_name']}) has set up camp outside your walls to the {compass} (~{dist_m}m)!",
+                self._msg("bandit_scout_camp", npc=cfg["display_name"], dir=compass, dist=dist_m),
                 "gold",
             )
 
@@ -3066,10 +3663,9 @@ class WorldDirector:
 
         # Blend 50% of collective Faction Intel when another faction member already studied this player!
         faction = cfg.get("faction") or get_npc_faction(npc_id)
-        faction_hint = ""
         if faction and cfg.get("is_bandit", True):
             f_intel = await self.memory.get_faction_intel(faction, player)
-            policy, adapt_lvl, faction_hint = blend_with_faction_intel(policy, f_intel, adapt_lvl)
+            policy, adapt_lvl, _ = blend_with_faction_intel(policy, f_intel, adapt_lvl)
 
         if ascension_tier > 0:
             adapt_lvl = max(adapt_lvl, min(10, ascension_tier * 2))
@@ -3088,9 +3684,6 @@ class WorldDirector:
         nem_suffix = str(nem_rec["title_suffix"]) if nem_rec else ""
         nem_weakness = str(nem_rec.get("weakness", "")) if nem_rec else ""
         custom_taunt = str(tactics_rec["custom_taunt"]) if (tactics_rec and tactics_rec.get("custom_taunt")) else ""
-        if not custom_taunt and faction_hint:
-            base_enc = self._pick_variant(npc_id, "encounter_line", cfg.get("encounter_line"))
-            custom_taunt = f"{base_enc} ({faction_hint})"
 
         world_diff = await self._query_world_difficulty()
         player_wr = await self._get_player_win_rate(player)
@@ -3151,10 +3744,10 @@ class WorldDirector:
 
         if nem_weakness:
             await self.rcon.command(f"humanai weakness {mc_name} {nem_weakness}")
-            wk_lbl = NEMESIS_WEAKNESS_LABELS.get(nem_weakness, nem_weakness)
+            wk_short = self.messages.weakness_phrase(nem_weakness) or nem_weakness
             await self.rcon.system_notice(
                 player,
-                f"☠ NEMESIS APPROACHING: {cfg['display_name']}, {nem_suffix} (Rank {nem_rank})! ⚠ Weakness: {wk_lbl}",
+                self._msg("nemesis_approaching", npc=cfg["display_name"], weakness=wk_short),
                 "red",
             )
 
@@ -3271,10 +3864,7 @@ class WorldDirector:
         if spawned:
             self._mark_roaming_spawn_clock(player, cur_now, set_global=True)
             await self.rcon.system_notice_near(
-                player,
-                48,
-                f"An Endgame Valoria Raiding Squad ({len(spawned)} heroes: Vanguard, Duskshot & Acolyte) has arrived near @{player}!",
-                "red",
+                player, 48, self._msg("raiding_squad_arrived", player=player), "red"
             )
             return True
         return False
@@ -3291,7 +3881,7 @@ class WorldDirector:
         p = sanitize_player(player)
         for tr in self.active_trials.values():
             if tr.player.lower() == p.lower():
-                await self.rcon.system_notice(p, f"You already have an active Ascension Trial (Tier {tr.tier}) underway!", "yellow")
+                await self.rcon.system_notice(p, self._msg("ascension_active"), "yellow")
                 return
 
         pos = await self.get_player_pos(p)
@@ -3305,11 +3895,7 @@ class WorldDirector:
         highest = int(asc_rec["highest_tier"])
         tier = requested_tier if requested_tier is not None else min(5, highest + 1)
         if tier > highest + 1:
-            await self.rcon.system_notice(
-                p,
-                f"Clear Ascension Trial {highest + 1} first before challenging Tier {tier}!",
-                "yellow",
-            )
+            await self.rcon.system_notice(p, self._msg("ascension_locked"), "yellow")
             return
 
         rosters: dict[int, tuple[str, list[str]]] = {
@@ -3319,7 +3905,7 @@ class WorldDirector:
             4: ("Ascension IV: Embers & Void Dual Bosses", ["ignis", "valkyr"]),
             5: ("Ascension V (Mythic): Lord Malrec & Sovereign Guard", ["malrec", "vanguard", "acolyte"]),
         }
-        trial_title, member_ids = rosters[tier]
+        _trial_title, member_ids = rosters[tier]
         # Per-player, per-tier clear cooldown (default 24h; losing does not trigger cooldown!)
         cd_key = f"trial:{p.lower()}:{tier}"
         ok_cd, wait_s = await self.memory.check_cooldown(cd_key)
@@ -3327,9 +3913,7 @@ class WorldDirector:
             hrs = wait_s // 3600
             mins = (wait_s % 3600) // 60 + 1
             await self.rcon.system_notice(
-                p,
-                f"Ascension Trial Tier {tier} reward is on cooldown ({hrs}h {mins}m remaining).",
-                "yellow",
+                p, self._msg("ascension_cooldown", time=f"{hrs}h {mins}m"), "yellow"
             )
             return
 
@@ -3338,9 +3922,7 @@ class WorldDirector:
             existing = self.active_roaming.get(nid)
             if existing and (existing.trial_id or existing.stance == "hostile" or existing.squad_id):
                 await self.rcon.system_notice(
-                    p,
-                    f"Ascension Trial Tier {tier} cannot start right now — {existing.display_name} is already engaged elsewhere!",
-                    "yellow",
+                    p, self._msg("ascension_busy", npc=existing.display_name), "yellow"
                 )
                 return
 
@@ -3361,16 +3943,10 @@ class WorldDirector:
                 key=lambda a: a.last_interaction,
             )
             if len(evictable) < deficit:
-                if _is_vietnamese(message):
-                    msg = (
-                        f"Chưa thể mở Thử thách Ascension Bậc {tier} lúc này — số NPC lang thang đã chạm giới hạn "
-                        f"({len(current_non_comp)}/{self.settings.roaming_hard_cap}) và không đủ NPC rảnh để nhường chỗ."
-                    )
-                else:
-                    msg = (
-                        f"Ascension Trial Tier {tier} cannot start yet — active roaming NPCs are at the cap "
-                        f"({len(current_non_comp)}/{self.settings.roaming_hard_cap}) with active fights underway."
-                    )
+                msg = self._msg(
+                    "ascension_cap",
+                    lang=("vi" if _is_vietnamese(message) else None),
+                )
                 await self.rcon.system_notice(p, msg, "yellow")
                 return
             for victim_npc in evictable[:deficit]:
@@ -3406,11 +3982,7 @@ class WorldDirector:
                 spawned_ids.add(nid)
 
         if not spawned_ids:
-            await self.rcon.system_notice(
-                p,
-                "Could not find clean open ground around you for the Ascension Trial — move to an open clearing and try again!",
-                "yellow",
-            )
+            await self.rcon.system_notice(p, self._msg("ascension_no_ground"), "yellow")
             return
 
         self.active_trials[trial_id] = ActiveAscensionTrial(
@@ -3425,10 +3997,7 @@ class WorldDirector:
             f"execute at {p} run playsound minecraft:event.raid.horn master @a[distance=..48] ~ ~ ~ 0.9 0.9"
         )
         await self.rcon.system_notice_near(
-            p,
-            48,
-            f"⚔ {trial_title} has begun for @{p}! Defeat all {len(spawned_ids)} challenger(s) to claim Endgame spoils!",
-            "gold",
+            p, 48, self._msg("ascension_started", player=p), "gold"
         )
 
     async def _cancel_trial(self, trial_id: str, reason: str) -> None:
@@ -3446,7 +4015,7 @@ class WorldDirector:
         """Auto-close trials exceeding 20m or left with 0 living challengers for >= 30s."""
         for tid, tr in list(self.active_trials.items()):
             if (now - tr.started_at) >= 1200.0:
-                await self._cancel_trial(tid, f"Ascension Trial Tier {tr.tier} expired after 20 minutes.")
+                await self._cancel_trial(tid, self._msg("ascension_expired"))
                 continue
             any_alive = any(
                 (nid in self.active_roaming and self.active_roaming[nid].trial_id == tid)
@@ -3456,7 +4025,7 @@ class WorldDirector:
                 if tr.empty_since <= 0.0:
                     tr.empty_since = now
                 elif (now - tr.empty_since) >= 30.0:
-                    await self._cancel_trial(tid, f"Ascension Trial Tier {tr.tier} closed (challengers departed).")
+                    await self._cancel_trial(tid, self._msg("ascension_closed"))
             else:
                 tr.empty_since = 0.0
 
@@ -3509,7 +4078,7 @@ class WorldDirector:
         active.last_interaction = time.time()
 
         if provoked_innocent:
-            new_rep = await self.memory.adjust_reputation(target_player, -15)
+            await self.memory.adjust_reputation(target_player, -15)
             await self.memory.log_world_event(
                 "ally_attacked",
                 f"{target_player} attacked the friendly wayfarer {cfg['display_name']} (-15 Reputation)!",
@@ -3529,14 +4098,14 @@ class WorldDirector:
             )
             await self.rcon.system_notice(
                 target_player,
-                f"Attacking {cfg['display_name']} cost you -15 Valoria Reputation (now {new_rep})!",
+                self._msg("ally_attacked", npc=cfg["display_name"]),
                 "red",
             )
         else:
             await self.rcon.system_notice_near(
                 target,
                 32,
-                f"{cfg['display_name']} (Tier {cfg['tier']}) drew steel against @{target_player}!",
+                self._msg("npc_drew_steel", npc=cfg["display_name"], player=target_player),
                 "red",
             )
         log.info("Escalated human-AI roaming NPC %s to HOSTILE combat against %s", active.npc_id, target_player)
@@ -3631,6 +4200,9 @@ class WorldDirector:
                     f"execute at {sanitize_player(killer)} run playsound minecraft:entity.player.levelup master @a[distance=..32] ~ ~ ~ 0.7 1.35"
                 )
 
+        outcome_line: str = ""
+        outcome_color: str = "green"
+        outcome_near_radius: int = 0
         if basic_only and killer:
             if active.is_bandit:
                 rel_b_kill = await self.memory.get_relationship(active.npc_id, killer)
@@ -3642,11 +4214,8 @@ class WorldDirector:
                     int(rel_b_kill.get("trust_score", 0)),
                 )
                 await self.memory.adjust_grudge(active.npc_id, killer, g_shift, "left me to die to traps instead of fighting fair")
-            await self.rcon.system_notice(
-                killer,
-                f"{cfg['display_name']} fell to environment/mobs — only basic scraps dropped (finish NPCs directly with your own weapon to claim gear & rare relics!).",
-                "yellow",
-            )
+            outcome_line = self._msg("npc_wilds_death", npc=cfg["display_name"])
+            outcome_color = "yellow"
         elif not killer and dropped_labels:
             log.info(
                 "Dropped basic spoils for %s at (%.1f, %.1f, %.1f, %s): %s",
@@ -3678,7 +4247,7 @@ class WorldDirector:
             cleared_nem = await self.memory.clear_nemesis(active.npc_id, killer)
             if cleared_nem:
                 nrank = int(cleared_nem["rank"])
-                bonus_text = await grant_nemesis_revenge_bonus(self.rcon, killer, nrank, cfg["display_name"])
+                await grant_nemesis_revenge_bonus(self.rcon, killer, nrank, cfg["display_name"])
                 # Drop an engraved glowing Nemesis Trophy blade physically on the ground!
                 trophy_mat = "minecraft:diamond_sword" if nrank >= 3 else "minecraft:iron_sword"
                 trophy_name = f"Reclaimed {cleared_nem['title_suffix']}"
@@ -3701,18 +4270,15 @@ class WorldDirector:
                     f"{killer} avenged their defeat and slew Nemesis {cfg['display_name']} ({cleared_nem['title_suffix']})!",
                     killer,
                 )
-                await self.rcon.system_notice_near(
-                    killer,
-                    48,
-                    f"NEMESIS AVENGED! @{killer} slew {cfg['display_name']} ({cleared_nem['title_suffix']})! Bonus: {bonus_text} (+{rep_nem} Reputation)",
-                    "gold",
-                )
+                outcome_line = self._msg("nemesis_avenged", player=killer, npc=cfg["display_name"])
+                outcome_color = "gold"
+                outcome_near_radius = 48
 
         # Check Syndicate Hunter Pair Bounty completion (reward undefeated Hard/Hardcore masters!)
         if active.squad_id.startswith("hunter_") and killer and not basic_only:
             still_alive = any(a.squad_id == active.squad_id for a in self.active_roaming.values())
             if not still_alive:
-                h_rep = await self.memory.adjust_reputation(killer, 12)
+                await self.memory.adjust_reputation(killer, 12)
                 await self.rcon.command(f"give {sanitize_player(killer)} minecraft:golden_apple 1")
                 await self.rcon.command(f"give {sanitize_player(killer)} minecraft:emerald 6")
                 await self.rcon.command(
@@ -3723,12 +4289,10 @@ class WorldDirector:
                     f"{killer} vanquished a Shadow Syndicate Hunter Pair in open battle!",
                     killer,
                 )
-                await self.rcon.system_notice_near(
-                    killer,
-                    48,
-                    f"✦ HUNTER PAIR VANQUISHED! @{killer} defeated the Syndicate Bounty Hunters! Reward: Golden Apple + 6 Emeralds (+12 Guild Rep -> {h_rep})",
-                    "gold",
-                )
+                if not outcome_line:
+                    outcome_line = self._msg("hunter_pair_slain", player=killer)
+                    outcome_color = "gold"
+                    outcome_near_radius = 48
 
         # Check Active World Event (Merchant Ambush Rescue OR Crimson Hunt Double Bounty!)
         if self.active_world_event and active.npc_id in self.active_world_event.ambusher_ids:
@@ -3738,7 +4302,7 @@ class WorldDirector:
                 self.active_world_event = None
                 rescuer = killer or ev.player
                 if ev.kind == "crimson_hunt":
-                    new_rep = await self.memory.adjust_reputation(rescuer, 20, faction="valoria_guild")
+                    await self.memory.adjust_reputation(rescuer, 20, faction="valoria_guild")
                     await self.memory.adjust_divine_favor(rescuer, 12)
                     await self._sync_player_second_wind(rescuer)
                     await self.memory.log_world_event(
@@ -3751,21 +4315,14 @@ class WorldDirector:
                     await self.rcon.command(
                         f"execute at {sanitize_player(rescuer)} run playsound minecraft:ui.toast.challenge_complete master @a[distance=..48] ~ ~ ~ 0.9 1.0"
                     )
-                    await self.rcon.action_bar(
-                        sanitize_player(rescuer),
-                        f"✦ Valoria Knights +20 Rep (Total: {new_rep}) • Crimson Hunt Double Bounty!",
-                        "gold",
-                    )
-                    await self.rcon.system_notice_near(
-                        rescuer,
-                        56,
-                        f"✦ CRIMSON HUNT SHATTERED! @{rescuer} broke the nocturnal Syndicate raid! Double Bounty: 2 Diamonds + 8 Emeralds (+20 Valoria Knights Rep -> {new_rep})",
-                        "gold",
-                    )
+                    if not outcome_line:
+                        outcome_line = self._msg("crimson_hunt_cleared", player=rescuer)
+                        outcome_color = "gold"
+                        outcome_near_radius = 56
                 else:
                     m_cfg = self.role_cfgs.get(ev.merchant_id)
                     if m_cfg and ev.merchant_id in self.active_roles:
-                        new_rep = await self.memory.adjust_reputation(rescuer, 15, faction="valoria_guild")
+                        await self.memory.adjust_reputation(rescuer, 15, faction="valoria_guild")
                         await self.memory.adjust_divine_favor(rescuer, 10)
                         await self._sync_player_second_wind(rescuer)
                         await self.memory.touch_relationship(ev.merchant_id, rescuer, trust_delta=12)
@@ -3776,11 +4333,6 @@ class WorldDirector:
                         )
                         await self.rcon.command(
                             f"execute at {sanitize_player(rescuer)} run playsound minecraft:ui.toast.challenge_complete master @a[distance=..48] ~ ~ ~ 0.8 1.1"
-                        )
-                        await self.rcon.action_bar(
-                            sanitize_player(rescuer),
-                            f"✦ Merchant Guild +15 Rep (Total: {new_rep}) • +12 Trust with {m_cfg['display_name']}",
-                            "green",
                         )
                         await self.rcon.npc_say(
                             rescuer,
@@ -3794,12 +4346,10 @@ class WorldDirector:
                             radius=40,
                             bubble_host=str(m_cfg.get("mc_name", ev.merchant_id)),
                         )
-                        await self.rcon.system_notice_near(
-                            rescuer,
-                            48,
-                            f"✦ WORLD EVENT CLEARED! @{rescuer} rescued {m_cfg['display_name']} (+15 Guild Rep -> {new_rep}, +12 Trust)!",
-                            "gold",
-                        )
+                        if not outcome_line:
+                            outcome_line = self._msg("merchant_rescued", player=rescuer, npc=m_cfg["display_name"])
+                            outcome_color = "gold"
+                            outcome_near_radius = 48
 
         # Check Endgame Ascension Trial progress!
         if active.trial_id and active.trial_id in self.active_trials:
@@ -3813,7 +4363,7 @@ class WorldDirector:
                 if winner.lower() != tr.player.lower():
                     await self.memory.set_cooldown(f"trial:{winner.lower()}:{tr.tier}", cd_sec)
                 await self.memory.record_ascension_clear(winner, tr.tier)
-                rewards_txt = await grant_ascension_rewards(self.rcon, winner, tr.tier)
+                await grant_ascension_rewards(self.rcon, winner, tr.tier)
                 rep_bonus = 12 * tr.tier
                 await self.memory.adjust_reputation(winner, rep_bonus)
                 await self.memory.log_world_event(
@@ -3821,12 +4371,10 @@ class WorldDirector:
                     f"{winner} conquered Valoria Ascension Trial Tier {tr.tier}!",
                     winner,
                 )
-                await self.rcon.system_notice_near(
-                    winner,
-                    64,
-                    f"✦ ASCENSION TRIAL TIER {tr.tier} CONQUERED by @{winner}! Rewards: {rewards_txt} (+{rep_bonus} Reputation)",
-                    "gold",
-                )
+                if not outcome_line:
+                    outcome_line = self._msg("ascension_cleared", player=winner)
+                    outcome_color = "gold"
+                    outcome_near_radius = 64
 
         if active.is_companion:
             await self.rcon.npc_say(
@@ -3845,51 +4393,60 @@ class WorldDirector:
         if killer:
             if active.is_bandit:
                 await self.memory.record_bandit_kill(killer, active.npc_id, cfg["display_name"], active.tier)
+                await self._advance_odette_bandit_quest(killer)
                 updated_q = await self.memory.advance_bandit_quests(killer, active.npc_id)
                 for q in updated_q:
                     if int(q["progress"]) >= int(q["required_count"]):
                         if q.get("npc_id") == "god_aetherion":
-                            await self.memory.complete_quest(int(q["id"]))
-                            new_fav = await self.memory.adjust_divine_favor(killer, 15)
-                            await self._sync_player_second_wind(killer)
-                            await self.rcon.command(f"give {sanitize_player(killer)} minecraft:golden_apple 2")
-                            await self.rcon.command(f"give {sanitize_player(killer)} minecraft:emerald 8")
-                            await self.rcon.command(f"xp add {sanitize_player(killer)} 120 points")
-                            await self.rcon.system_notice(
-                                killer,
-                                f"✦ CELESTIAL DECREE FULFILLED! Seraph Aetherion rewards you: +15 Divine Favor ({new_fav}), 2x Golden Apple, 8 Emeralds & XP!",
-                                "aqua",
-                            )
+                            if await self.memory.complete_quest(int(q["id"]), player=killer):
+                                await self.memory.adjust_divine_favor(killer, 15)
+                                await self._sync_player_second_wind(killer)
+                                await self.rcon.command(f"give {sanitize_player(killer)} minecraft:golden_apple 2")
+                                await self.rcon.command(f"give {sanitize_player(killer)} minecraft:emerald 8")
+                                await self.rcon.command(f"xp add {sanitize_player(killer)} 120 points")
+                                if not outcome_line:
+                                    outcome_line = self._msg("quest_decree_fulfilled", player=killer)
+                                    outcome_color = "aqua"
                         else:
-                            await self.rcon.system_notice(
-                                killer,
-                                f"Quest ready to turn in to {q['npc_name']}: {q['summary']}!",
-                                "gold",
-                            )
+                            # Merchant quest-ready notice is delivered by Aldric's crow letter (HT.6), never here!
+                            self._raven_bandit_ready_queue.append((killer, int(q["id"]), str(q["npc_name"])))
                 # Orin Ironforge naturally visits soon after a bandit is slain to pay bounties!
                 if "orin" not in self.active_roles and "orin" not in self.priority_special_queue:
                     self.priority_special_queue.append("orin")
                 if active.tier >= 3 and "aldric" not in self.active_roles and "aldric" not in self.priority_special_queue:
                     self.priority_special_queue.append("aldric")
                 rep_gain = 3 * active.tier
-                new_rep = await self.memory.adjust_reputation(killer, rep_gain)
+                await self.memory.adjust_reputation(killer, rep_gain)
                 await self.memory.adjust_reputation(killer, 2, faction="wild_rangers")
                 await self.memory.log_world_event(
                     "bandit_defeated",
                     f"{killer} vanquished {cfg['display_name']} (Tier {active.tier}) in combat!",
                     killer,
                 )
-                loot_text = ", ".join(dropped_labels) if dropped_labels else "only battered scraps (no salvageable gear)"
-                await self.rcon.system_notice(
-                    killer,
-                    f"Spoils from {cfg['display_name']}: {loot_text} | +{rep_gain} Guild Rep (now {new_rep}). Tell Orin Ironforge to claim your bounty!",
-                    "green",
-                )
+                # HT.2: STRICTLY max 2 chat lines: 1 outcome line + 1 spoils line
+                final_outcome = outcome_line or self._msg("pvp_defeated", npc=cfg["display_name"])
+                if outcome_near_radius > 0:
+                    await self.rcon.system_notice_near(killer, outcome_near_radius, final_outcome, outcome_color)
+                else:
+                    await self.rcon.system_notice(killer, final_outcome, outcome_color)
+                if dropped_labels:
+                    spoils_txt = ", ".join(dropped_labels)
+                    await self.rcon.system_notice(
+                        killer,
+                        self._msg("spoils_received", npc=cfg["display_name"], items=spoils_txt),
+                        "green",
+                    )
+                else:
+                    await self.rcon.system_notice(
+                        killer,
+                        self._msg("spoils_scraps", npc=cfg["display_name"]),
+                        "green",
+                    )
             else:
                 # Non-hostile NPC died: ONLY penalize Reputation/Trust if directly killed by player (MODE=FULL)!
                 # Deaths caused by mobs, fall damage, lava, or other NPCs NEVER deduct player reputation or affinity.
                 if not basic_only:
-                    new_rep = await self.memory.adjust_reputation(killer, -15)
+                    await self.memory.adjust_reputation(killer, -15)
                     await self.memory.adjust_reputation(killer, -20, faction="wild_rangers")
                     await self.memory.adjust_divine_favor(killer, -15)
                     await self._sync_player_second_wind(killer)
@@ -3901,10 +4458,12 @@ class WorldDirector:
                     )
                     await self.rcon.system_notice(
                         killer,
-                        f"You slew {cfg['display_name']} (-15 Guild Rep, -20 Wild Rangers Rep). The realm will remember this.",
+                        self._msg("innocent_slain", npc=cfg["display_name"]),
                         "red",
                     )
                 else:
+                    if outcome_line:
+                        await self.rcon.system_notice(killer, outcome_line, outcome_color)
                     log.info(
                         "Non-hostile NPC %s died to non-player cause (MODE=BASIC_ONLY) — zero reputation/trust penalty for %s.",
                         cfg["display_name"], killer,
@@ -3913,6 +4472,7 @@ class WorldDirector:
     async def _talk_to_roaming_npc(
         self, player: str, active: ActiveRoamingNpc, message: str, received_at: float | None = None
     ) -> None:
+        self.combat_barks.note_player_npc_chat(player, time.time())
         cfg = self.roaming_cfgs[active.npc_id]
         active.last_interaction = time.time()
         if active.is_companion and active.companion_expires_at > 0:
@@ -4041,20 +4601,25 @@ class WorldDirector:
         if wants_roam_come and (not active.is_bandit or active.is_companion) and active.stance != "hostile":
             await self.rcon.command(f"humanai walkto {active.mc_name} {sanitize_player(player)}")
 
-        # Companion natural chat orders!
+        # Companion natural chat orders (actionbar per HT.1.6!)
         if active.is_companion:
+            if self.settings.companion_v2:
+                req_turns = parse_companion_renewal_turns(message)
+                if req_turns is not None:
+                    _, note = await self._prepay_companion_turns(player, active, req_turns)
+                    await self.rcon.system_notice(player, note, "aqua")
+                    return
             if decision.tool == "companion_guard":
                 active.stance = "guard"
                 await self.rcon.command(f"humanai companion {active.mc_name} {sanitize_player(player)} guard")
-                await self.rcon.system_notice(player, f"{cfg['display_name']} is now GUARDING this post.", "aqua")
+                await self.rcon.action_bar(player, self._msg("companion_guard", npc=cfg["display_name"]), "aqua")
             elif decision.tool == "companion_follow":
                 active.stance = "follow"
                 await self.rcon.command(f"humanai companion {active.mc_name} {sanitize_player(player)} follow")
-                await self.rcon.system_notice(player, f"{cfg['display_name']} is now FOLLOWING you.", "aqua")
+                await self.rcon.action_bar(player, self._msg("companion_follow", npc=cfg["display_name"]), "aqua")
             elif decision.tool == "companion_dismiss":
-                await self._despawn_roaming(active)
-                self.active_roaming.pop(active.npc_id, None)
-                await self.rcon.system_notice(player, f"{cfg['display_name']} returned to the Mercenary Guildhall.", "gray")
+                await self._dismiss_companion(active, refund=self.settings.companion_v2)
+                await self.rcon.action_bar(player, self._msg("companion_dismiss", npc=cfg["display_name"]), "gray")
             return
 
         if decision.tool == "escalate_combat" and active.is_bandit:
@@ -4074,7 +4639,7 @@ class WorldDirector:
                 can_stand_down = check_intimidation_yield(active.npc_id, gear_chk.gear_tier, rep)
             if can_stand_down:
                 await self.rcon.system_notice_near(
-                    active.mc_name, 28, f"{cfg['display_name']} slipped back into the forest mist."
+                    active.mc_name, 28, self._msg("bandit_slipped_away", npc=cfg["display_name"])
                 )
                 await self._despawn_roaming(active)
                 self.active_roaming.pop(active.npc_id, None)
@@ -4091,7 +4656,7 @@ class WorldDirector:
         p = sanitize_player(player)
         if not await self.guardrails.take_item(p, toll_item, toll_count):
             return False
-        syn_new = await self.memory.adjust_reputation(player, 4, faction="shadow_syndicate")
+        await self.memory.adjust_reputation(player, 4, faction="shadow_syndicate")
         rel_toll = await self.memory.get_relationship(active.npc_id, player)
         g_shift, _ = compute_grudge_shift(
             active.npc_id,
@@ -4114,7 +4679,7 @@ class WorldDirector:
             origin=active.mc_name,
             radius=28,
         )
-        await self.rcon.system_notice(player, f"Safe passage paid (+4 Shadow Syndicate Reputation: {syn_new}).", "gold")
+        await self.rcon.system_notice(player, self._msg("toll_paid"), "gold")
         await self._despawn_roaming(active)
         self.active_roaming.pop(active.npc_id, None)
         toll_label = toll_item.split(":")[-1].replace("_", " ")
@@ -4573,7 +5138,7 @@ class WorldDirector:
             return
         px, py, pz, dim = pos
         if dim != "minecraft:overworld":
-            await self.rcon.system_notice(player, "Stand in the Overworld to establish the Valoria Trading Outpost!")
+            await self.rcon.system_notice(player, self._msg("outpost_overworld_only"))
             return
 
         for npc_id, cfg in self.role_cfgs.items():
@@ -4612,11 +5177,7 @@ class WorldDirector:
                 mc_name=mc_name,
             )
 
-        await self.rcon.system_notice(
-            "@a",
-            "The 4 Valoria Guild NPCs (Barnaby, Orin, Lyra, Aldric) have arrived! Walk near them to speak naturally or right-click to browse wares.",
-            "gold",
-        )
+        await self.rcon.system_notice("@a", self._msg("traders_arrived"), "gold")
 
     @staticmethod
     def _format_merchant_wares_prompt(cfg: dict[str, Any]) -> str:
@@ -4650,7 +5211,7 @@ class WorldDirector:
     @staticmethod
     def _build_low_rep_tool_override(npc_id: str) -> str:
         """Code-generated tool list overriding persona tools when player Guild rep <= -20."""
-        tools = ["none", "offer_quest", "complete_quest"]
+        tools = ["none", "offer_quest", "complete_quest", "quest_info", "abandon_quest"]
         extra_bullet = ""
         if npc_id == "orin":
             tools.append("start_ascension_trial")
@@ -4664,6 +5225,8 @@ class WorldDirector:
             '  * {"tool": "none", "args": {}} — Refuse trade or talk in character.\n'
             '  * {"tool": "offer_quest", "args": {}} — When they ask for a task/job/redemption errand and hold no task from you.\n'
             '  * {"tool": "complete_quest", "args": {}} — When they say they finished or brought items for your active task.\n'
+            '  * {"tool": "quest_info", "args": {"mode": "list|where|guide"}} — When they ask what quests they have, where to turn in, or how to gather items.\n'
+            '  * {"tool": "abandon_quest", "args": {"npc_id": ""}} — Only if they explicitly ask to drop/abandon a quest (server asks confirmation).\n'
             f"{extra_bullet}"
             "- DO NOT invent quest items, counts, or rewards in your speech — the server announces exact quest details.\n"
             f'- RETURN STRICTLY JSON: {{"speech": "...", "emotion": "warning|solemn", "action": {{"tool": "{tool_union}", "args": {{}}}}, "reputation_delta": 0, "memory_note": "..."}}'
@@ -4858,6 +5421,7 @@ class WorldDirector:
     async def _talk_to_role_npc(
         self, player: str, npc_id: str, message: str, received_at: float | None = None
     ) -> None:
+        self.combat_barks.note_player_npc_chat(player, time.time())
         cfg = self.role_cfgs[npc_id]
         rep = await self.memory.get_reputation(player)
         is_traitor = is_guild_traitor(rep)
@@ -4915,7 +5479,7 @@ class WorldDirector:
                 )
                 await self.rcon.system_notice(
                     player,
-                    f"✦ SPECIAL DEAL UNLOCKED! {cfg['display_name']} offers you {special_deal['label']} (1 use today — buy via chat)!",
+                    self._msg("special_deal_unlocked", npc=cfg["display_name"], item=special_deal["label"]),
                     "gold",
                 )
 
@@ -4936,6 +5500,11 @@ class WorldDirector:
                 f"Active quest: {aq['summary']} "
                 f"(progress: {int(aq.get('progress', 0))}/{int(aq['required_count'])})\n"
             )
+        q_chat_intent, q_chat_npc_hint = detect_quest_chat_intent(message)
+        if q_chat_intent is not None or active_quests:
+            q_ground = await self._build_quest_grounding_block(player, npc_id, message)
+            if q_ground:
+                extra += f"{q_ground}\n"
 
         user_ctx = (
             f"Player: {player} (Valoria Reputation: {rep} - {self.memory.reputation_rank(rep)})\n"
@@ -4952,6 +5521,37 @@ class WorldDirector:
         )
         wares_rule = "" if is_traitor else self._format_merchant_wares_prompt(cfg)
         move_rule = "" if is_traitor else MERCHANT_MOVE_RULE
+        if npc_id == "barnaby" and self.settings.worker_mira and not is_traitor:
+            mira_rate = self.worker_catalog.get_price("mira", "stacks_per_emerald", 54)
+            wares_rule += (
+                f"\n- You may also offer hiring Mira the Royal Quartermaster ({mira_rate} stacks/Emerald) "
+                "using tool {\"tool\":\"hire_mira\",\"args\":{}} when the player asks for storage sorting help.\n"
+            )
+        if npc_id == "freya" and self.settings.worker_tomas and not is_traitor:
+            crop_rate = self.worker_catalog.get_price("tomas", "crops_per_emerald", 128)
+            animal_rate = self.worker_catalog.get_price("tomas", "animals_per_emerald", 16)
+            wares_rule += (
+                f"\n- You may also offer hiring Tomas the Harvestwarden ({crop_rate} crops/Emerald, {animal_rate} animals/Emerald) "
+                "using tool {\"tool\":\"hire_tomas\",\"args\":{}} when the player asks for farming or herd-tending help.\n"
+            )
+        if npc_id == "orin" and self.settings.worker_dorin and not is_traitor:
+            bpe = self.worker_catalog.get_price("dorin", "blocks_per_emerald", 128)
+            wares_rule += (
+                f"\n- You may also offer hiring Dorin Deepdelve ({bpe} blocks/Emerald, optional ore fees 16/8/1) "
+                "using tool {\"tool\":\"hire_dorin\",\"args\":{}} when the player asks for tunnel mining help.\n"
+            )
+        if npc_id == "aldric" and self.settings.worker_kestrel and not is_traitor:
+            wares_rule += (
+                "\n- You may also offer hiring Kestrel the Farstrider (scout hints 4E, explorer maps 10E+map, "
+                "treasure maps 12E+map, map fill 8E+map, guide escort 1E/500m) "
+                "using tool {\"tool\":\"hire_kestrel\",\"args\":{}} when the player asks for scouting, maps, or guidance.\n"
+            )
+        if npc_id == "thorne" and self.settings.companion_v2 and not is_traitor:
+            wares_rule += (
+                "\n- Companion v2 tiers (per 20m; 25% off at wild_rangers >= 15): "
+                "recruit=8E (6E discounted), veteran=16E (12E discounted), elite=32E (24E discounted). "
+                "Pass {\"companion_id\":\"sera|finn|elara|garrick\",\"tier\":\"recruit|veteran|elite\"} in hire_companion.\n"
+            )
         override_rule = self._build_low_rep_tool_override(npc_id) if is_traitor else ""
         try:
             decision = await self.brain.decide(
@@ -4993,10 +5593,18 @@ class WorldDirector:
             bubble_task.cancel()
 
         # Hard-gate tools in CODE for Guild traitors (rep <= -20): only safe dialogue/redemption tools allowed
-        _traitor_allowed_tools = {"none", "offer_quest", "complete_quest", "start_ascension_trial"}
+        _traitor_allowed_tools = {"none", "offer_quest", "complete_quest", "start_ascension_trial", "quest_info", "abandon_quest"}
         tool_name = str(decision.tool or "none").strip().lower()
         trade_note = ""
         low_msg = message.lower()
+
+        # Info-only quest questions MUST never trigger complete_quest or consume items!
+        if q_chat_intent in {"quest_info_list", "quest_info_where", "quest_info_guide"} and tool_name == "complete_quest":
+            tool_name = "quest_info"
+            decision.tool = "quest_info"
+            decision.args = {"mode": q_chat_intent.replace("quest_info_", "")}
+            if q_chat_npc_hint:
+                decision.args["npc_id"] = q_chat_npc_hint
 
         if is_traitor and tool_name not in _traitor_allowed_tools:
             log.info("Blocked forbidden tool %r for Guild traitor %s (rep=%d) at %s", tool_name, player, rep, npc_id)
@@ -5041,7 +5649,10 @@ class WorldDirector:
                     raw_comp = "finn"
                 else:
                     raw_comp = "sera"
-            ok, note = await self._hire_companion(player, raw_comp)
+            raw_tier = str(decision.args.get("tier", "")).strip().lower() if self.settings.companion_v2 else "veteran"
+            if self.settings.companion_v2 and raw_tier not in {"recruit", "veteran", "elite"}:
+                raw_tier = parse_companion_tier(message)
+            ok, note = await self._hire_companion(player, raw_comp, tier=raw_tier)
             trade_note = f" ({note})" if note else ""
             if not ok:
                 decision.speech = f"Hold fast, {player} — {note}"
@@ -5060,6 +5671,30 @@ class WorldDirector:
             if not ok:
                 decision.speech = f"Hold on, {player} — {note}"
                 trade_note = ""
+        elif tool_name == "hire_mira" and npc_id == "barnaby" and self.settings.worker_mira and not is_traitor:
+            ok, note = await self._hire_mira(player, via_barnaby=True)
+            trade_note = f" ({note})" if note else ""
+            if not ok:
+                decision.speech = f"Hold on, {player} — {note}"
+                trade_note = ""
+        elif tool_name == "hire_tomas" and npc_id == "freya" and self.settings.worker_tomas and not is_traitor:
+            ok, note = await self._hire_tomas(player, via_freya=True)
+            trade_note = f" ({note})" if note else ""
+            if not ok:
+                decision.speech = f"Hold on, {player} — {note}"
+                trade_note = ""
+        elif tool_name == "hire_dorin" and npc_id == "orin" and self.settings.worker_dorin and not is_traitor:
+            ok, note = await self._hire_dorin(player, via_orin=True)
+            trade_note = f" ({note})" if note else ""
+            if not ok:
+                decision.speech = f"Hold on, {player} — {note}"
+                trade_note = ""
+        elif tool_name == "hire_kestrel" and npc_id == "aldric" and self.settings.worker_kestrel and not is_traitor:
+            ok, note = await self._hire_kestrel(player, via_aldric=True)
+            trade_note = f" ({note})" if note else ""
+            if not ok:
+                decision.speech = f"Hold on, {player} — {note}"
+                trade_note = ""
         elif tool_name == "cleanse_curse" and npc_id == "eldrin" and not is_traitor:
             ok, note = await self._cleanse_curse(player)
             trade_note = f" ({note})" if note else ""
@@ -5074,6 +5709,24 @@ class WorldDirector:
             else:
                 decision.speech = self._quest_failure_speech(npc_id, player, q_reason, is_vi_msg, q_meta)
             trade_note = note or ""
+        elif tool_name == "quest_info":
+            is_vi_msg = _is_vietnamese(message)
+            info_mode = str(decision.args.get("mode", "")).strip().lower() if isinstance(decision.args, dict) else ""
+            if info_mode not in {"list", "where", "guide"}:
+                info_mode = q_chat_intent.replace("quest_info_", "") if (q_chat_intent and q_chat_intent.startswith("quest_info_")) else "list"
+            info_speech, send_ledger_lines = await self._handle_quest_info_tool(
+                player, npc_id, message, mode=info_mode, is_vi=is_vi_msg
+            )
+            decision.speech = info_speech
+            if send_ledger_lines:
+                await self.rcon.send_lines(sanitize_player(player), send_ledger_lines)
+        elif tool_name == "abandon_quest":
+            is_vi_msg = _is_vietnamese(message)
+            arg_hint = str(decision.args.get("npc_id", "")).strip().lower() if isinstance(decision.args, dict) else ""
+            ab_speech = await self._handle_abandon_quest_tool(
+                player, npc_id, hint=(arg_hint or q_chat_npc_hint), is_vi=is_vi_msg
+            )
+            decision.speech = ab_speech
         elif tool_name == "complete_quest":
             is_vi_msg = _is_vietnamese(message)
             rep_before_q = await self.memory.get_reputation(player, "valoria_guild")
@@ -5194,7 +5847,7 @@ class WorldDirector:
         )
         if auto_vip:
             await self.memory.set_kv(f"vip_{npc_id}:{player.lower()}", True)
-            await self.rcon.system_notice(player, f"{cfg['display_name']} unlocked secret VIP stock for you (buy via chat)!", "gold")
+            await self.rcon.system_notice(player, self._msg("vip_unlocked", npc=cfg["display_name"]), "gold")
         elif npc_id == "orin" and tool_name == "claim_bounty" and not is_traitor:
             await self._handle_bounty_claim(player)
         elif npc_id == "orin" and tool_name == "start_ascension_trial":
@@ -5223,12 +5876,14 @@ class WorldDirector:
         if p_key in self.active_builders:
             cur = self.active_builders[p_key]
             cur["tier"] = tier
-            cur["expires_at"] = time.time() + 1800.0
+            if not self.settings.bram_contract_v2:
+                cur["expires_at"] = time.time() + 1800.0
             await self.rcon.command(
                 f'give {p} minecraft:stick[minecraft:custom_name={{text:"Guild Surveyor\'s Wand",color:"gold",bold:true}},minecraft:enchantment_glint_override=true] 1'
             )
             await self._persist_active_builders()
-            return True, f"Upgraded Bram to {tier.title()} tier & refreshed Surveyor's Wand (30m)!"
+            suffix = "indefinite contract" if self.settings.bram_contract_v2 else "30m"
+            return True, f"Upgraded Bram to {tier.title()} tier & refreshed Surveyor's Wand ({suffix})!"
         if len(self.active_builders) >= 1:
             return False, "Bram the Guild Builder is currently working on another adventurer's project!"
 
@@ -5256,7 +5911,22 @@ class WorldDirector:
         await self.rcon.command(
             f'give {p} minecraft:stick[minecraft:custom_name={{text:"Guild Surveyor\'s Wand",color:"gold",bold:true}},minecraft:enchantment_glint_override=true] 1'
         )
-        self.active_builders[p_key] = {"owner": p, "tier": tier, "mc_name": "Bram", "expires_at": time.time() + 1800.0}
+        if self.settings.bram_contract_v2:
+            cid = f"bram-{p_key}"
+            await self.rcon.command(f"humanai worker create bram Bram {p}")
+            await self.rcon.command("humanai worker register Bram")
+            await self.rcon.command(
+                f"humanai worker placekit {cid} {int(round(px))} {int(round(py))} {int(round(pz))}"
+            )
+            self.active_builders[p_key] = {
+                "owner": p,
+                "tier": tier,
+                "mc_name": "Bram",
+                "v2": True,
+                "contract_id": cid,
+            }
+        else:
+            self.active_builders[p_key] = {"owner": p, "tier": tier, "mc_name": "Bram", "expires_at": time.time() + 1800.0}
         self._worker_last_interruption.pop("bram", None)
         await self._persist_active_builders()
         await self.memory.touch_relationship("cedric", player, trust_delta=4)
@@ -5267,6 +5937,7 @@ class WorldDirector:
         )
 
     async def _handle_builder_chat(self, player: str, message: str, received_at: float | None = None) -> None:
+        self.combat_barks.note_player_npc_chat(player, time.time())
         """Full natural LLM + Offline conversational interface for Guild Master Builder Bram!"""
         p = sanitize_player(player)
         p_key = p.lower()
@@ -5274,6 +5945,17 @@ class WorldDirector:
         if not info:
             return
         tier = str(info.get("tier", "journeyman"))
+        if self.settings.bram_contract_v2 and await self.get_player_pos("Bram") is None:
+            ppos = await self.get_player_pos(p) or self.player_positions.get(p)
+            if ppos:
+                bpx, bpy, bpz, bdim = ppos
+            else:
+                bpx, bpy, bpz, bdim = 0.0, 64.0, 0.0, "minecraft:overworld"
+            bram_skin = str(self.roaming_cfgs.get("bram", {}).get("skin_source", "lumberjack"))
+            await self._preseed_skinrestorer_file("Bram", bram_skin, npc_id="bram")
+            await self.rcon.command(f"player Bram spawn at {bpx + 2.0:.1f} {bpy:.1f} {bpz + 2.0:.1f} facing 0 0 in {bdim} in survival")
+            await self.rcon.command("humanai worker register Bram")
+            await self._apply_fake_player_skin("Bram", bram_skin, npc_id="bram")
         b_cfg = self.roaming_cfgs.get("bram", {
             "display_name": "Bram the Guild Builder",
             "title": "Royal Architect's Master Builder (Immortal)",
@@ -5355,6 +6037,13 @@ class WorldDirector:
 
         if tool == "dismiss_builder":
             await self.rcon.command("humanai builder cancel Bram")
+            if self.settings.bram_contract_v2:
+                cid = str(info.get("contract_id") or f"bram-{p_key}")
+                stop_res = await self.rcon.command(f"humanai worker stop {cid}")
+                m_ref = re.search(r"refund=(\d+)", stop_res or "")
+                if m_ref and int(m_ref.group(1)) > 0:
+                    await self._refund_emeralds_with_blocks(p, int(m_ref.group(1)))
+                await self.rcon.command("humanai worker unregister Bram")
             await self.rcon.command("player Bram kill")
             self.active_builders.pop(p_key, None)
             await self._persist_active_builders()
@@ -5542,20 +6231,1494 @@ class WorldDirector:
         val = re.sub(r"[^a-z0-9_-]", "", str(raw or "").strip().lower())[:32]
         return val or default
 
+    async def _migrate_legacy_builders_once(self) -> None:
+        if not self.settings.bram_contract_v2:
+            return
+        already = bool(await self.memory.get_kv("bram_v2_migrated", False))
+        legacy = await self.memory.get_kv("active_builders", {})
+        existing_v2 = await self.memory.get_kv("bram_v2_contracts", {})
+        merged, newly, done = migrate_legacy_builders_dict(legacy, existing_v2, already)
+        if merged:
+            self.active_builders = dict(merged)
+        if newly:
+            await self.memory.set_kv("bram_v2_contracts", merged)
+            await self.memory.set_kv("active_builders", {})
+            for pk in newly:
+                info = merged[pk]
+                owner = sanitize_player(str(info.get("owner") or pk))
+                mc_name = str(info.get("mc_name") or "Bram")
+                try:
+                    await self.rcon.command(f"humanai worker create bram {mc_name} {owner}")
+                    await self.rcon.command(f"humanai worker register {mc_name}")
+                except Exception as exc:  # noqa: BLE001
+                    log.debug("Legacy Bram v2 migration RCON note for %s: %s", pk, exc)
+        if done and not already:
+            await self.memory.set_kv("bram_v2_migrated", True)
+
     async def _persist_active_builders(self) -> None:
-        await self.memory.set_kv("active_builders", self.active_builders)
+        if self.settings.bram_contract_v2:
+            await self.memory.set_kv("bram_v2_contracts", self.active_builders)
+        else:
+            await self.memory.set_kv("active_builders", self.active_builders)
 
     async def _persist_active_companions(self) -> None:
         data = {
-            nid: {"owner": act.owner_player, "expires_at": act.companion_expires_at}
+            nid: {
+                "owner": act.owner_player,
+                "expires_at": act.companion_expires_at,
+                "tier": act.companion_tier,
+                "gear_tier": act.companion_gear_tier,
+                "unit_cost": act.companion_unit_cost,
+                "prepaid_emeralds": act.companion_prepaid_emeralds,
+                "stance": act.stance,
+            }
             for nid, act in self.active_roaming.items()
             if act.is_companion
         }
         await self.memory.set_kv("active_companions", data)
+        await self.memory.set_kv("paused_companions", dict(self.paused_companions))
+
+    async def _sync_worker_config_to_java(self) -> None:
+        """Push AI_WORKER_* settings and validated workers.yaml prices to Java (tolerant of old jars)."""
+        cfg_cmd = (
+            f"humanai worker config {self.settings.worker_mode} "
+            f"{self.settings.worker_rotate_minutes} "
+            f"{self.settings.worker_max_per_type} "
+            f"{self.settings.worker_max_online} "
+            f"{self.settings.worker_extra_price_percent} "
+            f"{self.settings.worker_extra_max_mspt:.1f}"
+        )
+        price_cmd = f"humanai worker syncprices {self.worker_catalog.to_java_sync_json()}"
+        mira_cats_cmd = (
+            f"humanai mira synccats {json.dumps(self._mira_custom_cats, separators=(',', ':'), sort_keys=True)}"
+        )
+        cmds: list[str] = [cfg_cmd, price_cmd, mira_cats_cmd]
+        if not self.settings.worker_tomas:
+            cmds.append("humanai tomas releaseall")
+        cmds.append(f"humanai odette flag {'true' if self.settings.worker_odette else 'false'}")
+        cmds.append(f"humanai odette synccfg {self.worker_catalog.to_odette_synccfg_str()}")
+        cmds.append(f"humanai dorin flag {'true' if self.settings.worker_dorin else 'false'}")
+        cmds.append(f"humanai dorin synccfg {self.worker_catalog.to_dorin_synccfg_str()}")
+        cmds.append(f"humanai kestrel flag {'true' if self.settings.worker_kestrel else 'false'}")
+        cmds.append(f"humanai companionv2 flag {'true' if self.settings.companion_v2 else 'false'}")
+        cmds.append(f"humanai builder flag {'true' if self.settings.bram_contract_v2 else 'false'}")
+        for cmd in cmds:
+            try:
+                resp = await self.rcon.command(cmd)
+                if "Unknown or incomplete command" in resp or "Incorrect argument" in resp:
+                    log.debug("Old JAR skipped worker sync cmd: %s", cmd)
+            except Exception as exc:  # noqa: BLE001
+                log.debug("Worker sync skipped (%s): %s", cmd, exc)
+
+    def _queue_worker_wake(self, worker_id: str, owner: str, worker_type: str) -> None:
+        key = (worker_id.strip().lower(), owner.strip().lower())
+        if not key[0]:
+            return
+        if any((w.lower(), o.lower()) == key for w, o, _ in self._worker_wake_queue):
+            return
+        self._worker_wake_queue.append((worker_id.strip(), owner.strip(), worker_type.strip()))
+
+    async def _tick_workers(self, now: float) -> None:
+        """Drain queued worker wake requests even with 0 real players online, spaced >= 10s apart."""
+        if not self._worker_wake_queue:
+            return
+        if (now - self._last_worker_spawn_at) < 10.0:
+            return
+        worker_id, owner, worker_type = self._worker_wake_queue.pop(0)
+        wid = worker_id.lower()
+        ch = self.worker_catalog.characters.get(wid)
+        mc_name = str(ch.get("mc_name", worker_id.capitalize())) if ch else worker_id.capitalize()
+        skin_source = str(ch.get("skin_source", "")) if ch else ""
+        await self._preseed_skinrestorer_file(mc_name, skin_source, npc_id=wid)
+        pos = self.player_positions.get(owner)
+        if pos:
+            x, y, z, dim = pos
+        else:
+            x, y, z, dim = 0.0, 64.0, 0.0, "minecraft:overworld"
+        await self.rcon.command(
+            f"player {mc_name} spawn at {x:.1f} {y:.1f} {z:.1f} facing 0 0 in {dim} in survival"
+        )
+        try:
+            await self.rcon.command(f"humanai worker register {mc_name}")
+        except Exception as exc:  # noqa: BLE001
+            log.debug("worker register skipped for %s: %s", mc_name, exc)
+        self._active_workers[wid] = {
+            "mc_name": mc_name,
+            "owner": owner,
+            "worker_type": worker_type,
+            "spawned_at": now,
+        }
+        self._last_worker_spawn_at = now
+        if self._get_pinned_skin(mc_name, skin_source, npc_id=wid):
+            asyncio.create_task(self._apply_fake_player_skin(mc_name, skin_source, npc_id=wid))
+
+    async def _deliver_worker_join_notices(self, player: str) -> None:
+        pkey = player.lower()
+        lang = self.settings.message_lang
+        pending = self._worker_pending_summaries.pop(pkey, [])
+        for ctx in pending:
+            await self.rcon.system_notice(player, build_worker_return_summary(ctx, lang), "aqua")
+        for cid in list(self.worker_catalog._pending_price_notices.keys()):
+            if cid.lower().endswith((f"-{pkey}", f":{pkey}")):
+                notice = self.worker_catalog.pop_price_notice_if_ready(cid, is_online=True, lang=lang)
+                if notice:
+                    await self.rcon.system_notice(player, notice, "gold")
+
+    def _load_mira_categories_json(self) -> dict[str, list[str]]:
+        path = self.settings.personas_dir / "mira_categories.yaml"
+        if not path.is_file():
+            return {}
+        try:
+            raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+            cats = raw.get("categories") if isinstance(raw, dict) else {}
+            inverted: dict[str, list[str]] = {}
+            if isinstance(cats, dict):
+                for cat, items in cats.items():
+                    if not isinstance(items, list):
+                        continue
+                    ck = str(cat).strip().lower()
+                    for item in items:
+                        ik = str(item).strip().lower()
+                        if ik:
+                            inverted.setdefault(ik, []).append(ck)
+            return inverted
+        except Exception as exc:  # noqa: BLE001
+            log.warning("Could not load mira_categories.yaml: %s", exc)
+            return {}
+
+    def _format_mira_extra_quote(self, lang: str = "en") -> str:
+        base = self.worker_catalog.get_price("mira", "stacks_per_emerald", 54)
+        mult = 1.0 + max(0, self.settings.worker_extra_price_percent) / 100.0
+        eff = max(1, int(base // mult))
+        if lang == "vi":
+            return f"Mira đang bận — bạn có thể chờ xoay vòng ({base} stack/E) hoặc thuê Isolde ngay ({eff} stack/E)."
+        return f"Mira is busy — wait in rotation ({base} stacks/E) or hire Isolde now ({eff} stacks/E)."
+
+    async def _hire_mira(
+        self,
+        player: str,
+        *,
+        via_barnaby: bool,
+        want_extra: bool = False,
+    ) -> tuple[bool, str]:
+        p = sanitize_player(player)
+        p_key = p.lower()
+        is_vi = self.settings.message_lang == "vi"
+        if not self.settings.worker_mira:
+            return False, "Mira hiện đang tắt." if is_vi else "Mira is currently disabled."
+        rep = await self.memory.get_reputation(p, "valoria_guild")
+        if is_guild_traitor(rep):
+            return (
+                False,
+                "Danh vọng Hội quá thấp để thuê thợ." if is_vi else "Guild standing is too low to hire workers.",
+            )
+        unlocked = bool(await self.memory.get_kv(f"worker_unlocked:mira:{p_key}"))
+        if not via_barnaby and not unlocked:
+            return (
+                False,
+                "Hãy gặp Barnaby để thuê Mira lần đầu trước nhé."
+                if is_vi else "Speak with Barnaby to unlock Mira for your first contract.",
+            )
+        async with self._worker_lock:
+            sel_raw = await self.rcon.command(f"humanai builder sel {p}")
+            m_sel = re.search(
+                r"dim=([a-z0-9_.:-]+)\s+pos1=(-?\d+),(-?\d+),(-?\d+)\s+pos2=(-?\d+),(-?\d+),(-?\d+)",
+                sel_raw,
+            )
+            if not m_sel:
+                return (
+                    False,
+                    "Hãy chọn vùng kho (tối đa 128×64×128) bằng Surveyor's Wand trước."
+                    if is_vi else "Select your storage zone (max 128x64x128) with the Surveyor's Wand first.",
+                )
+            dim = m_sel.group(1)
+            if dim != "minecraft:overworld":
+                return (
+                    False,
+                    "Mira chỉ làm việc trong Overworld." if is_vi else "Mira only works in the Overworld.",
+                )
+            x1, y1, z1 = int(m_sel.group(2)), int(m_sel.group(3)), int(m_sel.group(4))
+            x2, y2, z2 = int(m_sel.group(5)), int(m_sel.group(6)), int(m_sel.group(7))
+            if (abs(x2 - x1) + 1) > 128 or (abs(y2 - y1) + 1) > 64 or (abs(z2 - z1) + 1) > 128:
+                return (
+                    False,
+                    "Vùng kho vượt quá giới hạn 128×64×128."
+                    if is_vi else "Storage zone exceeds the 128x64x128 limit.",
+                )
+            wid = "isolde" if (want_extra and self.settings.worker_mode == "multiple") else "mira"
+            ch = self.worker_catalog.characters.get(wid) or {"mc_name": wid.capitalize(), "skin_source": "Elvenqueen"}
+            mc_name = str(ch["mc_name"])
+            skin_src = str(ch.get("skin_source", ""))
+            create_res = await self.rcon.command(f"humanai worker create mira {mc_name} {p}")
+            if create_res.startswith("ERR"):
+                return False, create_res
+            cid = f"mira-{p_key}"
+            z_res = await self.rcon.command(
+                f'humanai worker setzone {cid} "minecraft:overworld" {x1} {y1} {z1} {x2} {y2} {z2}'
+            )
+            if z_res.startswith("ERR"):
+                await self.rcon.command(f"humanai worker stop {cid}")
+                return False, z_res
+            px, py, pz = min(x1, x2), min(y1, y2), min(z1, z2)
+            await self.rcon.command(f"humanai worker placekit {cid} {px} {py} {pz}")
+            await self.rcon.command(f"humanai mira placedrop {cid} {px + 1} {py} {pz}")
+            await self.rcon.command(f"humanai mira start {cid}")
+            await self._preseed_skinrestorer_file(mc_name, skin_src, npc_id=wid)
+            await self.rcon.command(
+                f"player {mc_name} spawn at {px + 1.5:.1f} {py:.1f} {pz + 1.5:.1f} facing 0 0 in minecraft:overworld in survival"
+            )
+            await self.rcon.command(f"humanai worker register {mc_name}")
+            await self._apply_fake_player_skin(mc_name, skin_src, npc_id=wid)
+            self._active_workers[wid] = {
+                "mc_name": mc_name,
+                "owner": p,
+                "worker_type": "mira",
+                "contract_id": cid,
+                "spawned_at": time.time(),
+            }
+            if via_barnaby:
+                await self.memory.set_kv(f"worker_unlocked:mira:{p_key}", True)
+            rate = self.worker_catalog.get_price("mira", "stacks_per_emerald", 54)
+            msg = (
+                f"{mc_name} đã nhận hợp đồng ({rate} stack/Emerald) — bỏ Emerald vào rương lương cạnh rương đồ chung!"
+                if is_vi
+                else f"{mc_name} hired ({rate} stacks/Emerald) — drop Emeralds in the pay chest beside your drop chest!"
+            )
+            return True, msg
+
+    async def _handle_mira_chat(self, player: str, message: str) -> None:
+        p = sanitize_player(player)
+        p_key = p.lower()
+        is_vi = _is_vietnamese(message) or self.settings.message_lang == "vi"
+        lang = "vi" if is_vi else "en"
+        if not self.settings.worker_mira:
+            await self.rcon.system_notice(
+                p,
+                "Mira hiện đang tắt trên máy chủ." if is_vi else "Mira is currently disabled on this server.",
+                "yellow",
+            )
+            return
+        active_info = next(
+            (v for v in self._active_workers.values() if v.get("worker_type") == "mira" and str(v.get("owner", "")).lower() == p_key),
+            None,
+        )
+        cid = str(active_info.get("contract_id", f"mira-{p_key}")) if active_info else f"mira-{p_key}"
+        mc_name = str(active_info.get("mc_name", "Mira")) if active_info else "Mira"
+        intent = detect_worker_chat_intent(message)
+        now = time.time()
+
+        # Check player-scoped confirmation gate BEFORE any other action (player B cannot confirm A!)
+        pending = self._pending_worker_confirms.get(p_key)
+        if pending and now <= float(pending.get("expires_at", 0.0)):
+            if intent == "confirm_yes":
+                self._pending_worker_confirms.pop(p_key, None)
+                if pending.get("kind") == "propose_layout":
+                    applied = 0
+                    for x, y, z, cat in pending.get("proposals", []):
+                        await self.rcon.command(f"humanai mira labelpos {pending['contract_id']} {x} {y} {z} {cat}")
+                        applied += 1
+                    line = (
+                        f"Đã gắn biển cho {applied} rương theo đề xuất."
+                        if is_vi else f"Labeled {applied} chests per the approved layout."
+                    )
+                    await self.rcon.system_notice(p, line, "light_purple")
+                    return
+            elif intent == "confirm_no":
+                self._pending_worker_confirms.pop(p_key, None)
+                await self.rcon.system_notice(
+                    p,
+                    "Đã hủy đề xuất, chưa đổi biển rương nào." if is_vi else "Cancelled layout proposal; no signs changed.",
+                    "yellow",
+                )
+                return
+
+        if not active_info and intent not in {"ask_price"}:
+            ok, note = await self._hire_mira(p, via_barnaby=False)
+            await self.rcon.system_notice(p, note, "light_purple" if ok else "yellow")
+            return
+
+        if intent == "ask_price":
+            quote = self.worker_catalog.format_quote("mira", lang)
+            await self.rcon.system_notice(p, quote, "light_purple")
+            return
+        if intent == "propose_layout":
+            raw = await self.rcon.command(f"humanai mira propose {cid}")
+            props: list[tuple[int, int, int, str]] = []
+            if raw.startswith("PROPOSAL "):
+                body = raw[len("PROPOSAL "):].strip()
+                for part in body.split(";"):
+                    m_p = re.match(r"^(-?\d+),(-?\d+),(-?\d+)=(.+)$", part.strip())
+                    if m_p:
+                        props.append((int(m_p.group(1)), int(m_p.group(2)), int(m_p.group(3)), m_p.group(4).strip()))
+            if not props:
+                await self.rcon.system_notice(
+                    p,
+                    "Không có rương chưa đánh dấu nào cần đề xuất." if is_vi else "No unmarked chests need layout suggestions.",
+                    "light_purple",
+                )
+                return
+            self._pending_worker_confirms[p_key] = {
+                "kind": "propose_layout",
+                "contract_id": cid,
+                "proposals": props,
+                "expires_at": now + 60.0,
+            }
+            preview = ", ".join(f"({x},{y},{z})→{cat}" for x, y, z, cat in props[:6])
+            msg = (
+                f"Đề xuất: {preview}. Nhắn 'đồng ý' trong 60s để gắn biển hoặc 'thôi' để hủy."
+                if is_vi else f"Proposed: {preview}. Say 'yes' within 60s to label or 'no' to cancel."
+            )
+            await self.rcon.system_notice(p, msg, "light_purple")
+            return
+        if intent == "mark_drop_chest":
+            res = await self.rcon.command(f"humanai mira label {cid} {p} Đồ chung|Drop Chest")
+            await self.rcon.system_notice(
+                p,
+                f"Đã đánh dấu rương chung ({res})." if not res.startswith("ERR") else res,
+                "light_purple" if not res.startswith("ERR") else "red",
+            )
+            return
+        if intent == "label_chest":
+            res = await self.rcon.command(f"humanai mira label {cid} {p} {message[:60]}")
+            await self.rcon.system_notice(
+                p,
+                f"Đã gắn biển rương ({res})." if not res.startswith("ERR") else res,
+                "light_purple" if not res.startswith("ERR") else "red",
+            )
+            return
+        if intent == "pause":
+            res = await self.rcon.command(f"humanai worker pause {cid} owner")
+            await self.rcon.system_notice(p, f"{mc_name}: {res}", "light_purple")
+            return
+        if intent == "resume":
+            await self.rcon.command(f"humanai worker resume {cid}")
+            await self.rcon.command(f"humanai mira start {cid}")
+            await self.rcon.system_notice(p, f"{mc_name}: {'Đã làm tiếp.' if is_vi else 'Resuming sorting.'}", "light_purple")
+            return
+        if intent == "stop":
+            res = await self.rcon.command(f"humanai worker stop {cid}")
+            self._active_workers.pop(mc_name.lower(), None)
+            await self.rcon.system_notice(p, f"{mc_name}: {res}", "yellow")
+            return
+        st_raw = await self.rcon.command(f"humanai mira status {cid}")
+        await self.rcon.system_notice(p, st_raw, "light_purple")
+
+    def _format_tomas_extra_quote(self, lang: str = "en") -> str:
+        base_crops = self.worker_catalog.get_price("tomas", "crops_per_emerald", 128)
+        base_animals = self.worker_catalog.get_price("tomas", "animals_per_emerald", 16)
+        mult = 1.0 + max(0, self.settings.worker_extra_price_percent) / 100.0
+        eff_crops = max(1, int(base_crops // mult))
+        eff_animals = max(1, int(base_animals // mult))
+        if lang == "vi":
+            return (
+                f"Tomas đang bận — bạn có thể chờ xoay vòng ({base_crops} cây / {base_animals} thú mỗi E) "
+                f"hoặc thuê Alder ngay ({eff_crops} cây / {eff_animals} thú mỗi E)."
+            )
+        return (
+            f"Tomas is busy — wait in rotation ({base_crops} crops / {base_animals} animals per E) "
+            f"or hire Alder now ({eff_crops} crops / {eff_animals} animals per E)."
+        )
+
+    async def _hire_tomas(
+        self,
+        player: str,
+        *,
+        via_freya: bool,
+        want_extra: bool = False,
+    ) -> tuple[bool, str]:
+        p = sanitize_player(player)
+        p_key = p.lower()
+        is_vi = self.settings.message_lang == "vi"
+        if not self.settings.worker_tomas:
+            return False, "Tomas hiện đang tắt." if is_vi else "Tomas is currently disabled."
+        rep = await self.memory.get_reputation(p, "valoria_guild")
+        if is_guild_traitor(rep):
+            return (
+                False,
+                "Danh vọng Hội quá thấp để thuê thợ." if is_vi else "Guild standing is too low to hire workers.",
+            )
+        unlocked = bool(await self.memory.get_kv(f"worker_unlocked:tomas:{p_key}"))
+        if not via_freya and not unlocked:
+            return (
+                False,
+                "Hãy gặp Freya để thuê Tomas lần đầu trước nhé."
+                if is_vi else "Speak with Freya to unlock Tomas for your first contract.",
+            )
+        async with self._worker_lock:
+            sel_raw = await self.rcon.command(f"humanai builder sel {p}")
+            m_sel = re.search(
+                r"dim=([a-z0-9_.:-]+)\s+pos1=(-?\d+),(-?\d+),(-?\d+)\s+pos2=(-?\d+),(-?\d+),(-?\d+)",
+                sel_raw,
+            )
+            if not m_sel:
+                return (
+                    False,
+                    "Hãy chọn vùng ruộng (tối đa 64×16×64) bằng Surveyor's Wand trước."
+                    if is_vi else "Select your farm field (max 64x16x64) with the Surveyor's Wand first.",
+                )
+            dim = m_sel.group(1)
+            if dim != "minecraft:overworld":
+                return (
+                    False,
+                    "Tomas chỉ làm việc trong Overworld." if is_vi else "Tomas only works in the Overworld.",
+                )
+            x1, y1, z1 = int(m_sel.group(2)), int(m_sel.group(3)), int(m_sel.group(4))
+            x2, y2, z2 = int(m_sel.group(5)), int(m_sel.group(6)), int(m_sel.group(7))
+            if (abs(x2 - x1) + 1) > 64 or (abs(y2 - y1) + 1) > 16 or (abs(z2 - z1) + 1) > 64:
+                return (
+                    False,
+                    "Vùng ruộng vượt quá giới hạn 64×16×64."
+                    if is_vi else "Farm field exceeds the 64x16x64 limit.",
+                )
+            wid = "alder" if (want_extra and self.settings.worker_mode == "multiple") else "tomas"
+            ch = self.worker_catalog.characters.get(wid) or {"mc_name": wid.capitalize(), "skin_source": "Herbalist"}
+            mc_name = str(ch["mc_name"])
+            skin_src = str(ch.get("skin_source", ""))
+            create_res = await self.rcon.command(f"humanai worker create tomas {mc_name} {p}")
+            if create_res.startswith("ERR"):
+                return False, create_res
+            cid = f"tomas-{p_key}"
+            z_res = await self.rcon.command(
+                f'humanai worker setzone {cid} "minecraft:overworld" {x1} {y1} {z1} {x2} {y2} {z2}'
+            )
+            if z_res.startswith("ERR"):
+                await self.rcon.command(f"humanai worker stop {cid}")
+                return False, z_res
+            f_res = await self.rcon.command(f"humanai tomas addfield {cid} {x1} {y1} {z1} {x2} {y2} {z2}")
+            if f_res.startswith("ERR"):
+                await self.rcon.command(f"humanai worker stop {cid}")
+                return False, f_res
+            px, py, pz = min(x1, x2), min(y1, y2), min(z1, z2)
+            await self.rcon.command(f"humanai worker placekit {cid} {px} {py} {pz}")
+            await self.rcon.command(f"humanai tomas placechests {cid} {px + 1} {py} {pz}")
+            await self.rcon.command(f"humanai tomas start {cid}")
+            await self._preseed_skinrestorer_file(mc_name, skin_src, npc_id=wid)
+            await self.rcon.command(
+                f"player {mc_name} spawn at {px + 1.5:.1f} {py:.1f} {pz + 1.5:.1f} facing 0 0 in minecraft:overworld in survival"
+            )
+            await self.rcon.command(f"humanai worker register {mc_name}")
+            await self._apply_fake_player_skin(mc_name, skin_src, npc_id=wid)
+            self._active_workers[wid] = {
+                "mc_name": mc_name,
+                "owner": p,
+                "worker_type": "tomas",
+                "contract_id": cid,
+                "spawned_at": time.time(),
+            }
+            if via_freya:
+                await self.memory.set_kv(f"worker_unlocked:tomas:{p_key}", True)
+            crops_rate = self.worker_catalog.get_price("tomas", "crops_per_emerald", 128)
+            animals_rate = self.worker_catalog.get_price("tomas", "animals_per_emerald", 16)
+            msg = (
+                f"{mc_name} đã nhận hợp đồng ({crops_rate} cây / {animals_rate} thú mỗi Emerald) — bỏ Emerald vào rương lương cạnh rương nông sản!"
+                if is_vi
+                else f"{mc_name} hired ({crops_rate} crops / {animals_rate} animals per Emerald) — drop Emeralds in the pay chest beside your produce chest!"
+            )
+            return True, msg
+
+    async def _handle_tomas_chat(self, player: str, message: str) -> None:
+        p = sanitize_player(player)
+        p_key = p.lower()
+        is_vi = _is_vietnamese(message) or self.settings.message_lang == "vi"
+        lang = "vi" if is_vi else "en"
+        if not self.settings.worker_tomas:
+            await self.rcon.system_notice(
+                p,
+                "Tomas hiện đang tắt trên máy chủ." if is_vi else "Tomas is currently disabled on this server.",
+                "yellow",
+            )
+            return
+        active_info = next(
+            (v for v in self._active_workers.values() if v.get("worker_type") == "tomas" and str(v.get("owner", "")).lower() == p_key),
+            None,
+        )
+        cid = str(active_info.get("contract_id", f"tomas-{p_key}")) if active_info else f"tomas-{p_key}"
+        mc_name = str(active_info.get("mc_name", "Tomas")) if active_info else "Tomas"
+        intent = detect_worker_chat_intent(message)
+        now = time.time()
+
+        pending = self._pending_worker_confirms.get(p_key)
+        if pending and now <= float(pending.get("expires_at", 0.0)):
+            if intent == "confirm_yes":
+                if pending.get("kind") == "tomas_feeding_on":
+                    self._pending_worker_confirms.pop(p_key, None)
+                    res = await self.rcon.command(f"humanai tomas feeding {pending['contract_id']} true")
+                    line = (
+                        f"Đã bật cho thú ăn tự động ({res})."
+                        if is_vi else f"Enabled automatic animal feeding ({res})."
+                    )
+                    await self.rcon.system_notice(p, line, "green")
+                    return
+            elif intent == "confirm_no" and pending.get("kind") == "tomas_feeding_on":
+                self._pending_worker_confirms.pop(p_key, None)
+                await self.rcon.system_notice(
+                    p,
+                    "Đã hủy, chưa bật cho thú ăn." if is_vi else "Cancelled; animal feeding remains off.",
+                    "yellow",
+                )
+                return
+
+        if not active_info and intent not in {"ask_price"}:
+            ok, note = await self._hire_tomas(p, via_freya=False)
+            await self.rcon.system_notice(p, note, "green" if ok else "yellow")
+            return
+
+        if intent == "ask_price":
+            quote = self.worker_catalog.format_quote("tomas", lang)
+            if self.settings.worker_mode == "multiple":
+                quote = f"{quote} {self._format_tomas_extra_quote(lang)}"
+            await self.rcon.system_notice(p, quote, "green")
+            return
+        if intent == "bonemeal_off":
+            res = await self.rcon.command(f"humanai tomas bonemeal {cid} false")
+            msg = "Đã tắt dùng bone meal." if (is_vi and not res.startswith("ERR")) else ("Disabled bone meal." if not res.startswith("ERR") else res)
+            await self.rcon.system_notice(p, f"{mc_name}: {msg}", "green" if not res.startswith("ERR") else "red")
+            return
+        if intent == "bonemeal_on":
+            res = await self.rcon.command(f"humanai tomas bonemeal {cid} true")
+            msg = "Đã bật dùng bone meal từ rương vật tư." if (is_vi and not res.startswith("ERR")) else ("Enabled bone meal from supply chest." if not res.startswith("ERR") else res)
+            await self.rcon.system_notice(p, f"{mc_name}: {msg}", "green" if not res.startswith("ERR") else "red")
+            return
+        if intent == "feeding_off":
+            res = await self.rcon.command(f"humanai tomas feeding {cid} false")
+            msg = "Đã tắt cho thú ăn." if (is_vi and not res.startswith("ERR")) else ("Disabled animal feeding." if not res.startswith("ERR") else res)
+            await self.rcon.system_notice(p, f"{mc_name}: {msg}", "green" if not res.startswith("ERR") else "red")
+            return
+        if intent == "feeding_on":
+            self._pending_worker_confirms[p_key] = {
+                "kind": "tomas_feeding_on",
+                "contract_id": cid,
+                "expires_at": now + 60.0,
+            }
+            msg = (
+                "Cho thú ăn sẽ dùng nông sản trong rương (vẫn giữ hạt giống dự trữ, tối đa 24 con/loài). Nhắn 'đồng ý' trong 60s để bật hoặc 'thôi' để hủy."
+                if is_vi
+                else "Feeding animals uses crops from your chest (keeps seed reserve, cap 24 per species). Say 'yes' within 60s to enable or 'no' to cancel."
+            )
+            await self.rcon.system_notice(p, msg, "green")
+            return
+        if intent == "set_pen_cap":
+            m_cap = re.search(r"\b(\d{1,3})\b", message)
+            raw_cap = int(m_cap.group(1)) if m_cap else 24
+            cap = max(1, min(24, raw_cap))
+            res = await self.rcon.command(f"humanai tomas feeding {cid} true {cap}")
+            msg = (
+                f"Đã đặt giới hạn chuồng {cap} con/loài."
+                if (is_vi and not res.startswith("ERR"))
+                else (f"Set pen cap to {cap} animals per species." if not res.startswith("ERR") else res)
+            )
+            await self.rcon.system_notice(p, f"{mc_name}: {msg}", "green" if not res.startswith("ERR") else "red")
+            return
+        if intent == "add_field":
+            sel_raw = await self.rcon.command(f"humanai builder sel {p}")
+            m_sel = re.search(
+                r"dim=([a-z0-9_.:-]+)\s+pos1=(-?\d+),(-?\d+),(-?\d+)\s+pos2=(-?\d+),(-?\d+),(-?\d+)",
+                sel_raw,
+            )
+            if not m_sel or m_sel.group(1) != "minecraft:overworld":
+                await self.rcon.system_notice(
+                    p,
+                    "Hãy chọn vùng ruộng trong Overworld bằng Surveyor's Wand trước."
+                    if is_vi else "Select an Overworld farm field with the Surveyor's Wand first.",
+                    "yellow",
+                )
+                return
+            x1, y1, z1 = int(m_sel.group(2)), int(m_sel.group(3)), int(m_sel.group(4))
+            x2, y2, z2 = int(m_sel.group(5)), int(m_sel.group(6)), int(m_sel.group(7))
+            res = await self.rcon.command(f"humanai tomas addfield {cid} {x1} {y1} {z1} {x2} {y2} {z2}")
+            await self.rcon.system_notice(p, f"{mc_name}: {res}", "green" if not res.startswith("ERR") else "red")
+            return
+        if intent == "pause":
+            res = await self.rcon.command(f"humanai worker pause {cid} owner")
+            await self.rcon.system_notice(p, f"{mc_name}: {res}", "green")
+            return
+        if intent == "resume":
+            await self.rcon.command(f"humanai worker resume {cid}")
+            await self.rcon.command(f"humanai tomas start {cid}")
+            await self.rcon.system_notice(p, f"{mc_name}: {'Đã làm tiếp.' if is_vi else 'Resuming farm work.'}", "green")
+            return
+        if intent == "stop":
+            res = await self.rcon.command(f"humanai worker stop {cid}")
+            self._active_workers.pop(mc_name.lower(), None)
+            await self.rcon.system_notice(p, f"{mc_name}: {res}", "yellow")
+            return
+        st_raw = await self.rcon.command(f"humanai tomas status {cid}")
+        await self.rcon.system_notice(p, st_raw, "green")
+
+    async def _handle_odette_encounter(
+        self,
+        player: str,
+        *,
+        fee: int,
+        cap: int,
+        tier: int,
+        x: int,
+        y: int,
+        z: int,
+    ) -> None:
+        if not self.settings.worker_odette:
+            return
+        p = sanitize_player(player)
+        p_key = p.lower()
+        now = time.time()
+        # Prune expired offers before enforcing single active offer lock (HO.1)
+        for k_exp in [k for k, v in self._odette_pending_offers.items() if now > float(v.get("expires_at", 0.0))]:
+            self._odette_pending_offers.pop(k_exp, None)
+        # Only pitch one player at a time per HO.1
+        if self._odette_pending_offers and p_key not in self._odette_pending_offers:
+            return
+        ch = self.worker_catalog.characters.get("odette") or {"mc_name": "Odette", "skin_source": "Countess"}
+        mc_name = str(ch["mc_name"])
+        skin_src = str(ch.get("skin_source", "Countess"))
+        await self._preseed_skinrestorer_file(mc_name, skin_src, npc_id="odette")
+        sx, sy, sz = x + 12.0, float(y), z + 4.0
+        await self.rcon.command(
+            f"player {mc_name} spawn at {sx:.1f} {sy:.1f} {sz:.1f} facing 0 0 in minecraft:overworld in survival"
+        )
+        await self.rcon.command(f"humanai worker register {mc_name}")
+        await self._apply_fake_player_skin(mc_name, skin_src, npc_id="odette")
+        self._odette_pending_offers[p_key] = {
+            "player": p,
+            "fee": fee,
+            "cap": cap,
+            "tier": tier,
+            "x": x,
+            "y": y,
+            "z": z,
+            "expires_at": time.time() + 180.0,
+        }
+        is_vi = self.settings.message_lang == "vi"
+        cap_txt = (
+            ("không giới hạn" if cap <= 0 else str(cap))
+            if is_vi else ("no cap" if cap <= 0 else str(cap))
+        )
+        pitch = (
+            f"Ta bán hàng của ngươi cho dân làng. Ta lấy {fee}%, tối đa {cap_txt} Emerald mỗi ngày. Hợp tác chứ?"
+            if is_vi
+            else f"I sell your goods to the villagers. My cut is {fee}%, up to {cap_txt} emeralds a day. Shall we?"
+        )
+        await self.rcon.system_notice(p, pitch, "gold")
+
+    async def _despawn_greeting_odette_if_uncontracted(self) -> None:
+        if any(v.get("worker_type") == "odette" for v in self._active_workers.values()):
+            return
+        if self._odette_pending_offers:
+            return
+        ch = self.worker_catalog.characters.get("odette") or {"mc_name": "Odette"}
+        mc_name = str(ch["mc_name"])
+        try:
+            await self.rcon.command(f"humanai worker unregister {mc_name}")
+        except Exception:  # noqa: BLE001
+            pass
+        await self.rcon.command(f"player {mc_name} kill")
+
+    async def _tick_odette_offers(self, now: float) -> None:
+        expired_any = False
+        for p_key, offer in list(self._odette_pending_offers.items()):
+            if now <= float(offer.get("expires_at", 0.0)):
+                continue
+            self._odette_pending_offers.pop(p_key, None)
+            expired_any = True
+            player = str(offer.get("player", p_key))
+            await self.rcon.command(f"humanai odette cooldown {sanitize_player(player)} ignore")
+            is_vi = self.settings.message_lang == "vi"
+            await self.rcon.system_notice(
+                player,
+                "Odette: để khi khác vậy — ta sẽ quay lại sau 1 ngày game."
+                if is_vi else "Odette: perhaps another time — I'll return in a game day.",
+                "gold",
+            )
+        if expired_any:
+            await self._despawn_greeting_odette_if_uncontracted()
+
+    @staticmethod
+    def _parse_odette_sell_rule(message: str) -> tuple[str, int]:
+        low = (message or "").lower()
+        item_map = (
+            (("lúa mì", "lua mi", "wheat"), "minecraft:wheat"),
+            (("giấy", "giay", "paper"), "minecraft:paper"),
+            (("cà rốt", "ca rot", "carrot"), "minecraft:carrot"),
+            (("khoai tây", "khoai tay", "potato"), "minecraft:potato"),
+            (("mía", "mia", "sugar cane", "sugarcane"), "minecraft:sugar_cane"),
+            (("bí ngô", "bi ngo", "pumpkin"), "minecraft:pumpkin"),
+            (("dưa", "dua", "melon"), "minecraft:melon"),
+            (("thịt thối", "thit thoi", "rotten flesh"), "minecraft:rotten_flesh"),
+            (("que", "stick"), "minecraft:stick"),
+            (("than", "coal"), "minecraft:coal"),
+        )
+        item_id = ""
+        for kws, iid in item_map:
+            if any(k in low for k in kws):
+                item_id = iid
+                break
+        if not item_id:
+            m_raw = re.search(r"(minecraft:[a-z0-9_]+)", low)
+            if m_raw:
+                item_id = m_raw.group(1)
+        reserve = 0
+        m_stack = re.search(r"(?:chừa|chua|giữ|giu|keep|reserve)\s+(\d{1,4})\s*(stack|chồng|chong)?", low)
+        if m_stack:
+            n = int(m_stack.group(1))
+            reserve = n * 64 if m_stack.group(2) else n
+        return item_id, max(0, reserve)
+
+    async def _hire_odette(self, player: str) -> tuple[bool, str]:
+        p = sanitize_player(player)
+        p_key = p.lower()
+        is_vi = self.settings.message_lang == "vi"
+        if not self.settings.worker_odette:
+            return False, "Odette hiện đang tắt." if is_vi else "Odette is currently disabled."
+        rep = await self.memory.get_reputation(p, "valoria_guild")
+        if is_guild_traitor(rep):
+            return False, "Danh vọng Hội quá thấp." if is_vi else "Guild standing is too low."
+        async with self._worker_lock:
+            ch = self.worker_catalog.characters.get("odette") or {"mc_name": "Odette", "skin_source": "Countess"}
+            mc_name = str(ch["mc_name"])
+            skin_src = str(ch.get("skin_source", "Countess"))
+            create_res = await self.rcon.command(f"humanai worker create odette {mc_name} {p}")
+            if create_res.startswith("ERR") and "exists" not in create_res:
+                return False, create_res
+            cid = f"odette-{p_key}"
+            pos = self.player_positions.get(p) or (0.0, 64.0, 0.0, "minecraft:overworld")
+            px, py, pz = int(pos[0]), int(pos[1]), int(pos[2])
+            await self.rcon.command(
+                f'humanai worker setzone {cid} "minecraft:overworld" {px - 32} {py - 12} {pz - 32} {px + 32} {py + 20} {pz + 32}'
+            )
+            await self.rcon.command(f"humanai odette start {cid}")
+            await self._preseed_skinrestorer_file(mc_name, skin_src, npc_id="odette")
+            await self.rcon.command(
+                f"player {mc_name} spawn at {px + 1.5:.1f} {py:.1f} {pz + 1.5:.1f} facing 0 0 in minecraft:overworld in survival"
+            )
+            await self.rcon.command(f"humanai worker register {mc_name}")
+            await self._apply_fake_player_skin(mc_name, skin_src, npc_id="odette")
+            self._active_workers["odette"] = {
+                "mc_name": mc_name,
+                "owner": p,
+                "worker_type": "odette",
+                "contract_id": cid,
+                "spawned_at": time.time(),
+            }
+            await self.memory.set_kv(f"worker_unlocked:odette:{p_key}", True)
+            msg = (
+                "Odette đã nhận hợp đồng! Chỉ rương hàng và nói món được bán (ví dụ: '@odette bán lúa mì, chừa 2 stack')."
+                if is_vi else
+                "Odette hired! Point to your stock chest and say what to sell (e.g. '@odette sell wheat keep 2 stacks')."
+            )
+            return True, msg
+
+    @staticmethod
+    def _odette_daily_candidates(v_raw: str, *, gear_tier: int = 1) -> list[tuple[str, str, int, str]]:
+        vr = (v_raw or "").lower()
+        deliver_item, deliver_label = ("minecraft:bread", "bánh mì")
+        if "farmer" in vr:
+            deliver_item, deliver_label = ("minecraft:bread", "bánh mì")
+        elif "librarian" in vr:
+            deliver_item, deliver_label = ("minecraft:paper", "giấy")
+        elif "fletcher" in vr:
+            deliver_item, deliver_label = ("minecraft:stick", "que gỗ")
+        elif "cleric" in vr:
+            deliver_item, deliver_label = ("minecraft:rotten_flesh", "thịt thối")
+        elif any(p in vr for p in ("butcher", "toolsmith", "armorer", "weaponsmith")):
+            deliver_item, deliver_label = ("minecraft:coal", "than")
+        candidates: list[tuple[str, str, int, str]] = [
+            ("deliver_item", deliver_item, 32, f"Mang ta 32 {deliver_label} trước khi chợ tan"),
+            ("market_guard", "hostile", 8, "Hạ 8 quái quanh làng đêm nay"),
+        ]
+        if "farmer" in vr or "villagers none" in vr or "unknown" in vr:
+            candidates.append(("villager_trade", "farmer", 5, "Tự bán 5 lượt cho một Farmer"))
+        else:
+            candidates.append(("villager_trade", "any", 5, "Tự bán 5 lượt cho dân làng"))
+        if gear_tier >= 2:
+            candidates.append(("slay_bandit", "any", 1, "Đuổi một tên cướp trên đường"))
+        return candidates
+
+    async def _advance_odette_bandit_quest(self, killer: str) -> None:
+        p = sanitize_player(killer)
+        p_key = p.lower()
+        st = self._odette_daily_state.get(p_key) or await self.memory.get_kv(f"odette_daily:{p_key}")
+        if not isinstance(st, dict) or st.get("status") != "active" or st.get("quest_type") != "slay_bandit":
+            return
+        qid = str(st.get("qid", ""))
+        if not qid:
+            return
+        st["progress"] = int(st.get("progress", 0)) + 1
+        self._odette_daily_state[p_key] = st
+        await self.memory.set_kv(f"odette_daily:{p_key}", st)
+        if int(st["progress"]) >= int(st.get("required_count", 1)):
+            await self._complete_odette_daily_quest(p, qid)
+
+    async def _issue_odette_daily_quest(self, player: str, *, day_key: str | None = None, avoid_type: str = "") -> dict[str, Any] | None:
+        p = sanitize_player(player)
+        p_key = p.lower()
+        today = day_key or time.strftime("%Y-%m-%d", time.gmtime())
+        st = self._odette_daily_state.get(p_key) or await self.memory.get_kv(f"odette_daily:{p_key}") or {}
+        if st.get("day_key") == today and not avoid_type and st.get("qid"):
+            return st
+        last_type = avoid_type or str(st.get("last_type") or st.get("quest_type") or "")
+        # Inspect available villager professions in contract zone & player gear tier so impossible quests are never issued
+        cid = f"odette-{p_key}"
+        v_raw = await self.rcon.command(f"humanai odette villagers {cid}")
+        gear_tier = 1
+        try:
+            gear_prof = await inspect_player_gear(self.rcon, p)
+            gear_tier = int(getattr(gear_prof, "gear_tier", 1))
+        except Exception:  # noqa: BLE001
+            gear_tier = 1
+        candidates = self._odette_daily_candidates(v_raw, gear_tier=gear_tier)
+        filtered = [c for c in candidates if c[0] != last_type] or candidates
+        qtype, target, req, summary = filtered[0]
+        qid = f"odq-{p_key}-{today}-{int(time.time()) % 10000}"
+        new_st = {
+            "qid": qid,
+            "day_key": today,
+            "quest_type": qtype,
+            "target": target,
+            "required_count": req,
+            "progress": 0,
+            "reward_emeralds": 0,
+            "summary": summary,
+            "rerolled": bool(st.get("rerolled", False) if st.get("day_key") == today else False),
+            "last_type": qtype,
+            "status": "active",
+            "expires_at": time.time() + 86_400.0,
+        }
+        self._odette_daily_state[p_key] = new_st
+        await self.memory.set_kv(f"odette_daily:{p_key}", new_st)
+        try:
+            await self.rcon.command(f'humanai odette setquest {p} {qid} {qtype} "{target}" {req}')
+        except Exception:  # noqa: BLE001
+            pass
+        return new_st
+
+    async def _reroll_odette_daily_quest(self, player: str, *, day_key: str | None = None) -> dict[str, Any] | None:
+        p = sanitize_player(player)
+        p_key = p.lower()
+        today = day_key or time.strftime("%Y-%m-%d", time.gmtime())
+        st = self._odette_daily_state.get(p_key) or await self.memory.get_kv(f"odette_daily:{p_key}") or {}
+        if st.get("day_key") != today or not st.get("qid"):
+            return await self._issue_odette_daily_quest(p, day_key=today)
+        if st.get("rerolled"):
+            return None
+        prev_type = str(st.get("quest_type", ""))
+        st["rerolled"] = True
+        self._odette_daily_state[p_key] = st
+        new_q = await self._issue_odette_daily_quest(p, day_key=today, avoid_type=prev_type)
+        if new_q is not None:
+            new_q["rerolled"] = True
+            self._odette_daily_state[p_key] = new_q
+            await self.memory.set_kv(f"odette_daily:{p_key}", new_q)
+        return new_q
+
+    async def _complete_odette_daily_quest(self, player: str, qid: str) -> tuple[bool, str]:
+        p = sanitize_player(player)
+        p_key = p.lower()
+        if qid in self._odette_completed_qids:
+            return False, "already_credited"
+        persisted = await self.memory.get_kv(f"odette_done_qids:{p_key}") or []
+        if isinstance(persisted, list) and qid in persisted:
+            self._odette_completed_qids.add(qid)
+            return False, "already_credited"
+        self._odette_completed_qids.add(qid)
+        done_list = list(persisted) if isinstance(persisted, list) else []
+        done_list.append(qid)
+        await self.memory.set_kv(f"odette_done_qids:{p_key}", done_list[-60:])
+        res = await self.rcon.command(f"humanai odette completequest {p} {qid}")
+        st = self._odette_daily_state.get(p_key)
+        if st and st.get("qid") == qid:
+            st["status"] = "completed"
+            await self.memory.set_kv(f"odette_daily:{p_key}", st)
+        return True, res
+
+    async def _handle_odette_chat(self, player: str, message: str) -> None:
+        p = sanitize_player(player)
+        p_key = p.lower()
+        is_vi = _is_vietnamese(message) or self.settings.message_lang == "vi"
+        if not self.settings.worker_odette:
+            await self.rcon.system_notice(
+                p,
+                "Odette hiện đang tắt trên máy chủ." if is_vi else "Odette is currently disabled on this server.",
+                "yellow",
+            )
+            return
+        intent = detect_worker_chat_intent(message)
+        pending = self._odette_pending_offers.get(p_key)
+        if pending and time.time() <= float(pending.get("expires_at", 0.0)):
+            if intent == "confirm_yes":
+                self._odette_pending_offers.pop(p_key, None)
+                ok, note = await self._hire_odette(p)
+                await self.rcon.system_notice(p, note, "gold" if ok else "yellow")
+                return
+            if intent == "confirm_no":
+                self._odette_pending_offers.pop(p_key, None)
+                await self.rcon.command(f"humanai odette cooldown {p} decline")
+                await self._despawn_greeting_odette_if_uncontracted()
+                await self.rcon.system_notice(
+                    p,
+                    "Odette: hiểu rồi, ta xin phép lui. 3 ngày game nữa ta quay lại!"
+                    if is_vi else "Odette: understood, I'll take my leave and return in 3 game days!",
+                    "gold",
+                )
+                return
+
+        active_info = next(
+            (v for v in self._active_workers.values() if v.get("worker_type") == "odette" and str(v.get("owner", "")).lower() == p_key),
+            None,
+        )
+        if not active_info:
+            unlocked = bool(await self.memory.get_kv(f"worker_unlocked:odette:{p_key}"))
+            if unlocked:
+                ok, note = await self._hire_odette(p)
+                await self.rcon.system_notice(p, note, "gold" if ok else "yellow")
+                return
+            await self.rcon.system_notice(
+                p,
+                "Hãy tự giao dịch với dân làng thật để Odette tự tìm tới bạn trước nhé."
+                if is_vi else "Trade with a real villager first so Odette seeks you out.",
+                "gold",
+            )
+            return
+
+        cid = str(active_info.get("contract_id", f"odette-{p_key}"))
+        if intent == "allow_sell":
+            item_id, reserve = self._parse_odette_sell_rule(message)
+            if not item_id:
+                await self.rcon.system_notice(
+                    p,
+                    "Nói rõ món cần bán nhé (vd: lúa mì, giấy, cà rốt, khoai tây)."
+                    if is_vi else "Specify the item to sell (e.g. wheat, paper, carrot, potato).",
+                    "gold",
+                )
+                return
+            res = await self.rcon.command(f'humanai odette allow {cid} "{item_id}" {reserve}')
+            if "Incorrect argument" in res:
+                res = await self.rcon.command(f"humanai odette allow {cid} {item_id} {reserve}")
+            await self.rcon.system_notice(
+                p,
+                f"Đã cho phép bán {item_id}, chừa lại {reserve} cái ({res})."
+                if is_vi else f"Allowed selling {item_id}, keeping {reserve} ({res}).",
+                "gold",
+            )
+            return
+        if intent == "turn_in_quest":
+            st_q = self._odette_daily_state.get(p_key) or await self.memory.get_kv(f"odette_daily:{p_key}")
+            if not isinstance(st_q, dict) or st_q.get("status") != "active" or st_q.get("quest_type") != "deliver_item":
+                await self.rcon.system_notice(
+                    p,
+                    "Hiện không có đơn hàng gấp nào để giao."
+                    if is_vi else "No active delivery task to turn in right now.",
+                    "gold",
+                )
+                return
+            target_item = str(st_q.get("target", ""))
+            need = int(st_q.get("required_count", 32))
+            qid = str(st_q.get("qid", ""))
+            if not await self.guardrails.take_item(p, target_item, need):
+                await self.rcon.system_notice(
+                    p,
+                    f"Bạn chưa đủ {need}x {target_item} trong túi."
+                    if is_vi else f"You need {need}x {target_item} in your inventory.",
+                    "yellow",
+                )
+                return
+            st_q["progress"] = need
+            self._odette_daily_state[p_key] = st_q
+            await self._complete_odette_daily_quest(p, qid)
+            await self.rcon.system_notice(
+                p,
+                "Odette: đã nhận đủ hàng gấp — điểm thân mật đã được cộng (không thưởng Emerald)."
+                if is_vi else "Odette: delivery accepted — broker affinity credited (no Emerald reward).",
+                "gold",
+            )
+            return
+        if intent == "daily_quest":
+            q = await self._issue_odette_daily_quest(p)
+            msg = (
+                f"Nhiệm vụ hôm nay của Odette: {q['summary']} (0/{q['required_count']}, thưởng thân mật Odette)."
+                if is_vi else f"Odette's daily task: {q['summary']} (0/{q['required_count']}, broker affinity reward)."
+            )
+            await self.rcon.system_notice(p, msg, "gold")
+            return
+        if intent == "reroll_quest":
+            q = await self._reroll_odette_daily_quest(p)
+            if q is None:
+                await self.rcon.system_notice(
+                    p,
+                    "Hôm nay bạn đã đổi nhiệm vụ 1 lần rồi — hẹn sau 07:00 nhé!"
+                    if is_vi else "You've already rerolled today's task — reset at 00:00 UTC!",
+                    "yellow",
+                )
+                return
+            await self.rcon.system_notice(p, f"Nhiệm vụ mới: {q['summary']}", "gold")
+            return
+        if intent == "pause":
+            res = await self.rcon.command(f"humanai worker pause {cid} owner")
+            await self.rcon.system_notice(p, f"Odette: {res}", "gold")
+            return
+        if intent == "resume":
+            await self.rcon.command(f"humanai worker resume {cid}")
+            await self.rcon.command(f"humanai odette start {cid}")
+            await self.rcon.system_notice(p, "Odette: đã tiếp tục bán hàng." if is_vi else "Odette: resuming sales.", "gold")
+            return
+        if intent == "stop":
+            res = await self.rcon.command(f"humanai worker stop {cid}")
+            self._active_workers.pop("odette", None)
+            await self.rcon.system_notice(p, f"Odette: {res}", "yellow")
+            return
+        st_raw = await self.rcon.command(f"humanai odette status {cid}")
+        await self.rcon.system_notice(p, st_raw, "gold")
+
+    @staticmethod
+    def _parse_dorin_tunnel_request(message: str) -> tuple[str, str, int, str]:
+        raw = (message or "").replace("đ", "d").replace("Đ", "D")
+        low = "".join(ch for ch in unicodedata.normalize("NFKD", raw) if not unicodedata.combining(ch)).lower()
+        seg_type = "horizontal"
+        if any(k in low for k in ("stairs down", "stair down", "cau thang xuong", "di xuong", "xuong")):
+            seg_type = "stairs_down"
+        elif any(k in low for k in ("stairs up", "stair up", "cau thang len", "di len", "len")):
+            seg_type = "stairs_up"
+        direction = "north"
+        if any(k in low for k in ("south", "nam")):
+            direction = "south"
+        elif any(k in low for k in ("east", "dong")):
+            direction = "east"
+        elif any(k in low for k in ("west", "tay")):
+            direction = "west"
+        profile = "2x3"
+        m_prof = re.search(r"\b(1x2|2x3|3x3)\b", low)
+        if m_prof:
+            profile = m_prof.group(1)
+        length = 32
+        m_len = re.search(r"\b(\d{1,5})\s*(?:blocks?|khoi|buoc|m)?\b", low.replace(profile, " "))
+        if m_len:
+            length = int(m_len.group(1))
+        length = max(1, min(1024, length))
+        return seg_type, direction, length, profile
+
+    async def _hire_dorin(self, player: str, *, via_orin: bool = False) -> tuple[bool, str]:
+        p = sanitize_player(player)
+        p_key = p.lower()
+        is_vi = self.settings.message_lang == "vi"
+        if not self.settings.worker_dorin:
+            return False, "Dorin hiện đang tắt trên máy chủ." if is_vi else "Dorin is currently disabled on this server."
+        rep = await self.memory.get_reputation(p, "valoria_guild")
+        if is_guild_traitor(rep):
+            return False, "Danh vọng Hội quá thấp." if is_vi else "Guild standing is too low."
+        if not via_orin and not await self.memory.get_kv(f"worker_unlocked:dorin:{p_key}"):
+            return False, (
+                "Hãy gặp Orin để thuê Dorin lần đầu nhé."
+                if is_vi else "Speak with Orin first to unlock hiring Dorin."
+            )
+        async with self._worker_lock:
+            ch = self.worker_catalog.characters.get("dorin") or {"mc_name": "Dorin", "skin_source": "DwarvenSmith"}
+            mc_name = str(ch["mc_name"])
+            skin_src = str(ch.get("skin_source", "DwarvenSmith"))
+            create_res = await self.rcon.command(f"humanai worker create dorin {mc_name} {p}")
+            if create_res.startswith("ERR") and "exists" not in create_res:
+                return False, create_res
+            cid = f"dorin-{p_key}"
+            pos = self.player_positions.get(p) or (0.0, 64.0, 0.0, "minecraft:overworld")
+            px, py, pz = int(pos[0]), int(pos[1]), int(pos[2])
+            await self.rcon.command(f"humanai dorin setstart {cid} {px} {py} {pz}")
+            await self._preseed_skinrestorer_file(mc_name, skin_src, npc_id="dorin")
+            await self.rcon.command(
+                f"player {mc_name} spawn at {px + 1.5:.1f} {py:.1f} {pz + 1.5:.1f} facing 0 0 in minecraft:overworld in survival"
+            )
+            await self.rcon.command(f"humanai worker register {mc_name}")
+            await self._apply_fake_player_skin(mc_name, skin_src, npc_id="dorin")
+            self._active_workers["dorin"] = {
+                "mc_name": mc_name,
+                "owner": p,
+                "worker_type": "dorin",
+                "contract_id": cid,
+                "spawned_at": time.time(),
+            }
+            await self.memory.set_kv(f"worker_unlocked:dorin:{p_key}", True)
+            bpe = self.worker_catalog.get_price("dorin", "blocks_per_emerald", 128)
+            msg = (
+                f"Dorin đã nhận hợp đồng ({bpe} khối/Emerald, phí quặng tùy chọn 16/8/1)! "
+                "Nói kế hoạch hầm (vd: '@dorin đào hầm ngang 128 khối hướng bắc 2x3')."
+                if is_vi else
+                f"Dorin hired ({bpe} blocks/Emerald, optional ore fees 16/8/1)! "
+                "Describe your tunnel (e.g. '@dorin dig horizontal north 128 blocks 2x3')."
+            )
+            return True, msg
+
+    async def _handle_dorin_chat(self, player: str, message: str) -> None:
+        p = sanitize_player(player)
+        p_key = p.lower()
+        is_vi = _is_vietnamese(message) or self.settings.message_lang == "vi"
+        if not self.settings.worker_dorin:
+            await self.rcon.system_notice(
+                p,
+                "Dorin hiện đang tắt trên máy chủ." if is_vi else "Dorin is currently disabled on this server.",
+                "yellow",
+            )
+            return
+        intent = detect_worker_chat_intent(message)
+        pending = self._pending_worker_confirms.get(p_key)
+        if pending and pending.get("worker_type") == "dorin" and time.time() <= float(pending.get("expires_at", 0.0)):
+            if intent == "confirm_yes":
+                self._pending_worker_confirms.pop(p_key, None)
+                cid = str(pending["cid"])
+                seg_type, direction, length, profile = (
+                    pending["seg_type"], pending["direction"], int(pending["length"]), pending["profile"]
+                )
+                await self.rcon.command(f"humanai dorin addsegment {cid} {seg_type} {direction} {length} {profile}")
+                res = await self.rcon.command(f"humanai dorin start {cid}")
+                await self.rcon.system_notice(
+                    p,
+                    f"Dorin bắt đầu đào ({seg_type} {direction} {length} {profile}) — {res}."
+                    if is_vi else f"Dorin started ({seg_type} {direction} {length} {profile}) — {res}.",
+                    "gold",
+                )
+                return
+            if intent == "confirm_no":
+                self._pending_worker_confirms.pop(p_key, None)
+                await self.rcon.system_notice(
+                    p,
+                    "Dorin: đã hủy kế hoạch hầm." if is_vi else "Dorin: tunnel plan cancelled.",
+                    "gold",
+                )
+                return
+
+        active_info = next(
+            (v for v in self._active_workers.values() if v.get("worker_type") == "dorin" and str(v.get("owner", "")).lower() == p_key),
+            None,
+        )
+        if not active_info:
+            ok, note = await self._hire_dorin(p, via_orin=False)
+            await self.rcon.system_notice(p, note, "gold" if ok else "yellow")
+            return
+
+        cid = str(active_info.get("contract_id", f"dorin-{p_key}"))
+        if intent == "dig_tunnel":
+            seg_type, direction, length, profile = self._parse_dorin_tunnel_request(message)
+            w, h = (int(profile[0]), int(profile[2]))
+            est_blocks = length * w * (h + (1 if seg_type != "horizontal" else 0))
+            bpe = max(1, int(self.worker_catalog.get_price("dorin", "blocks_per_emerald", 128)))
+            est_em = (est_blocks + bpe - 1) // bpe
+            self._pending_worker_confirms[p_key] = {
+                "worker_type": "dorin",
+                "cid": cid,
+                "seg_type": seg_type,
+                "direction": direction,
+                "length": length,
+                "profile": profile,
+                "expires_at": time.time() + 60.0,
+            }
+            msg = (
+                f"Xác nhận hầm: {seg_type}, hướng {direction}, dài {length} khối, cỡ {profile} "
+                f"(~{est_blocks} khối, ước tính {est_em} Emerald). Mặc định để lộ quặng — nói 'được phép đào quặng' nếu muốn đào (16/8/1). Gõ '@dorin đồng ý' để bắt đầu."
+                if is_vi else
+                f"Confirm tunnel: {seg_type}, {direction}, {length} blocks, {profile} "
+                f"(~{est_blocks} blocks, est. {est_em} Emeralds). Ores stay exposed by default — say 'mine ores on' to opt in (16/8/1). Reply '@dorin yes' to start."
+            )
+            await self.rcon.system_notice(p, msg, "gold")
+            return
+        if intent == "mine_ores_on":
+            res = await self.rcon.command(f"humanai dorin mineores {cid} true")
+            await self.rcon.system_notice(p, f"Dorin: {res}", "gold")
+            return
+        if intent == "mine_ores_off":
+            res = await self.rcon.command(f"humanai dorin mineores {cid} false")
+            await self.rcon.system_notice(p, f"Dorin: {res}", "gold")
+            return
+        if intent == "discard_cobble_on":
+            res = await self.rcon.command(f"humanai dorin discardcobble {cid} true")
+            await self.rcon.system_notice(p, f"Dorin: {res}", "gold")
+            return
+        if intent == "discard_cobble_off":
+            res = await self.rcon.command(f"humanai dorin discardcobble {cid} false")
+            await self.rcon.system_notice(p, f"Dorin: {res}", "gold")
+            return
+        if intent == "pause":
+            res = await self.rcon.command(f"humanai worker pause {cid} owner")
+            await self.rcon.system_notice(p, f"Dorin: {res}", "gold")
+            return
+        if intent == "resume":
+            await self.rcon.command(f"humanai worker resume {cid}")
+            await self.rcon.command(f"humanai dorin start {cid}")
+            await self.rcon.system_notice(p, "Dorin: đã đào tiếp." if is_vi else "Dorin: resuming excavation.", "gold")
+            return
+        if intent == "stop":
+            res = await self.rcon.command(f"humanai worker stop {cid}")
+            self._active_workers.pop("dorin", None)
+            await self.rcon.system_notice(p, f"Dorin: {res}", "yellow")
+            return
+        st_raw = await self.rcon.command(f"humanai dorin status {cid}")
+        await self.rcon.system_notice(p, st_raw, "gold")
+
+    @staticmethod
+    def _kestrel_unlock_meta(target: str) -> tuple[str, int, str, str]:
+        t = (target or "").strip().lower()
+        if t in {"minecraft:monument", "minecraft:mansion", "minecraft:trial_chambers", "minecraft:ancient_city"}:
+            return (
+                "minecraft:story/mine_diamond",
+                30,
+                "Kestrel: that site is perilous — strike your own diamond vein first, or earn my trust (affinity 30).",
+                "Kestrel: nơi đó đầy hiểm nguy — hãy tự tay đào viên kim cương đầu tiên, hoặc thân thiết với ta hơn (độ thân 30).",
+            )
+        if t in {"minecraft:fortress", "minecraft:bastion_remnant"}:
+            return (
+                "minecraft:story/enter_the_nether",
+                40,
+                "Kestrel: brave the obsidian gate into the Nether yourself first, or build trust with me (affinity 40).",
+                "Kestrel: hãy tự mình bước qua cổng Nether trước đã, hoặc thân thiết với ta hơn (độ thân 40).",
+            )
+        if t == "minecraft:stronghold":
+            return (
+                "minecraft:nether/obtain_blaze_rod",
+                60,
+                "Kestrel: claim a blazing rod from the Nether flames first, or earn deeper trust (affinity 60).",
+                "Kestrel: hãy tự mình đoạt một thanh Blaze Rod ở Nether trước đã, hoặc thân thiết với ta hơn (độ thân 60).",
+            )
+        if t == "minecraft:end_city":
+            return (
+                "minecraft:end/kill_dragon",
+                80,
+                "Kestrel: slay the Ender Dragon yourself first before seeking the outer End cities, or earn my deepest trust (affinity 80).",
+                "Kestrel: hãy tự tay hạ Rồng Ender trước khi tìm tới thành phố ngoài cùng của The End, hoặc thân thiết với ta hơn (độ thân 80).",
+            )
+        return ("", 0, "", "")
+
+    @staticmethod
+    def _parse_kestrel_target(message: str, service: str) -> str:
+        raw = unicodedata.normalize("NFKD", (message or "").lower())
+        plain = "".join(ch for ch in raw if not unicodedata.combining(ch)).replace("đ", "d")
+        if service == "treasure_map":
+            return "minecraft:buried_treasure"
+        if service == "map_fill":
+            return "minecraft:overworld"
+        mapping: tuple[tuple[tuple[str, ...], str], ...] = (
+            (("end city", "thanh pho end"), "minecraft:end_city"),
+            (("stronghold", "phao dai end", "cong end"), "minecraft:stronghold"),
+            (("ancient city", "thanh pho co"), "minecraft:ancient_city"),
+            (("trial chamber", "trial chambers", "ham thu thach"), "minecraft:trial_chambers"),
+            (("mansion", "biet thu"), "minecraft:mansion"),
+            (("monument", "den bien", "ocean monument"), "minecraft:monument"),
+            (("bastion", "phao dai piglin"), "minecraft:bastion_remnant"),
+            (("fortress", "phao dai dia nguc"), "minecraft:fortress"),
+            (("buried treasure", "treasure", "kho bau"), "minecraft:buried_treasure"),
+            (("ruined portal", "cong do nat", "cong hong"), "minecraft:ruined_portal"),
+            (("shipwreck", "tau dam", "xac tau"), "minecraft:shipwreck"),
+            (("outpost", "tien don"), "minecraft:pillager_outpost"),
+            (("village desert", "lang sa mac"), "minecraft:village_desert"),
+            (("village savanna", "lang thao nguyen"), "minecraft:village_savanna"),
+            (("village snowy", "lang tuyet"), "minecraft:village_snowy"),
+            (("village taiga", "lang taiga"), "minecraft:village_taiga"),
+            (("village", "lang"), "minecraft:village_plains"),
+            (("cherry", "anh dao"), "biome:minecraft:cherry_grove"),
+            (("jungle", "rung ram"), "biome:minecraft:jungle"),
+            (("desert", "sa mac"), "biome:minecraft:desert"),
+            (("swamp", "dam lay"), "biome:minecraft:swamp"),
+            (("badlands", "mesa"), "biome:minecraft:badlands"),
+            (("pale garden",), "biome:minecraft:pale_garden"),
+            (("mushroom", "nam"), "biome:minecraft:mushroom_fields"),
+            (("deep dark",), "biome:minecraft:deep_dark"),
+            (("taiga",), "biome:minecraft:taiga"),
+            (("plains", "dong bang"), "biome:minecraft:plains"),
+        )
+        for keys, target in mapping:
+            if any(k in plain for k in keys):
+                return target
+        return "minecraft:village_plains"
+
+    async def _hire_kestrel(self, player: str, *, via_aldric: bool = False) -> tuple[bool, str]:
+        p = sanitize_player(player)
+        p_key = p.lower()
+        is_vi = self.settings.message_lang == "vi"
+        if not self.settings.worker_kestrel:
+            return False, "Kestrel hiện đang tắt trên máy chủ." if is_vi else "Kestrel is currently disabled on this server."
+        rep = await self.memory.get_reputation(p, "valoria_guild")
+        if is_guild_traitor(rep):
+            return False, "Danh vọng Hội quá thấp." if is_vi else "Guild standing is too low."
+        if not via_aldric and not await self.memory.get_kv(f"worker_unlocked:kestrel:{p_key}"):
+            return False, (
+                "Hãy gặp Aldric để thuê Kestrel lần đầu nhé."
+                if is_vi else "Speak with Aldric first to unlock hiring Kestrel."
+            )
+        async with self._worker_lock:
+            ch = self.worker_catalog.characters.get("kestrel") or {"mc_name": "Kestrel", "skin_source": "Cartographer"}
+            mc_name = str(ch["mc_name"])
+            skin_src = str(ch.get("skin_source", "Cartographer"))
+            pos = self.player_positions.get(p) or (0.0, 64.0, 0.0, "minecraft:overworld")
+            px, py, pz = float(pos[0]), float(pos[1]), float(pos[2])
+            await self._preseed_skinrestorer_file(mc_name, skin_src, npc_id="kestrel")
+            await self.rcon.command(
+                f"player {mc_name} spawn at {px + 1.5:.1f} {py:.1f} {pz + 1.5:.1f} facing 0 0 in minecraft:overworld in survival"
+            )
+            await self.rcon.command(f"humanai worker register {mc_name}")
+            await self._apply_fake_player_skin(mc_name, skin_src, npc_id="kestrel")
+            self._active_workers["kestrel"] = {
+                "mc_name": mc_name,
+                "owner": p,
+                "worker_type": "kestrel",
+                "contract_id": f"kestrel-{p_key}",
+                "spawned_at": time.time(),
+            }
+            await self.memory.set_kv(f"worker_unlocked:kestrel:{p_key}", True)
+            msg = (
+                "Kestrel đã sẵn sàng! Dò tin 4E, bản đồ chỉ đường 10E+bản đồ, kho báu 12E+bản đồ, "
+                "mở bản đồ 256×256 8E+bản đồ, dẫn đường 1E/500 khối."
+                if is_vi else
+                "Kestrel is ready! Scout hints 4E, explorer map 10E+map, treasure map 12E+map, "
+                "256×256 survey fill 8E+map, guide escort 1E/500 blocks."
+            )
+            return True, msg
+
+    async def _handle_kestrel_chat(self, player: str, message: str) -> None:
+        p = sanitize_player(player)
+        p_key = p.lower()
+        is_vi = _is_vietnamese(message) or self.settings.message_lang == "vi"
+        if not self.settings.worker_kestrel:
+            await self.rcon.system_notice(
+                p,
+                "Kestrel hiện đang tắt trên máy chủ." if is_vi else "Kestrel is currently disabled on this server.",
+                "yellow",
+            )
+            return
+        rep = await self.memory.get_reputation(p, "valoria_guild")
+        if is_guild_traitor(rep):
+            await self.rcon.system_notice(
+                p,
+                "Kestrel từ chối nhận chuyến khi danh vọng Hội quá thấp." if is_vi else "Kestrel refuses commissions while your Guild standing is too low.",
+                "red",
+            )
+            return
+        if not await self.memory.get_kv(f"worker_unlocked:kestrel:{p_key}"):
+            await self.rcon.system_notice(
+                p,
+                "Hãy gặp Aldric để mở khóa dịch vụ của Kestrel trước nhé."
+                if is_vi else "Speak with Aldric first to unlock Kestrel's scouting commissions.",
+                "yellow",
+            )
+            return
+
+        intent = detect_worker_chat_intent(message)
+        if intent == "ask_price":
+            msg = (
+                "Kestrel: Dò tin 4E | Bản đồ chỉ đường 10E+bản đồ | Kho báu 12E+bản đồ | Mở bản đồ 256×256 8E+bản đồ | Dẫn đường 1E/500m."
+                if is_vi else
+                "Kestrel: Scout hint 4E | Explorer map 10E+map | Treasure map 12E+map | 256×256 map fill 8E+map | Guide 1E/500m."
+            )
+            await self.rcon.system_notice(p, msg, "aqua")
+            return
+        if intent == "status":
+            lst = await self.rcon.command("humanai kestrel list")
+            await self.rcon.system_notice(p, f"Kestrel: {lst}", "aqua")
+            return
+        if intent not in {"scout_hint", "explorer_map", "treasure_map", "map_fill", "guide_escort"}:
+            msg = (
+                "Kestrel: Hãy nói rõ chuyến bạn muốn (vd: 'dò tin stronghold', 'vẽ bản đồ kho báu', 'mở bản đồ vùng này', 'dẫn đường tới làng')."
+                if is_vi else
+                "Kestrel: Tell me what commission you need (e.g. 'scout stronghold', 'treasure map', 'fill map', 'guide me to village')."
+            )
+            await self.rcon.system_notice(p, msg, "aqua")
+            return
+
+        service = "guide" if intent == "guide_escort" else intent
+        target = self._parse_kestrel_target(message, service)
+        cost_map = {
+            "scout_hint": 4,
+            "explorer_map": 10,
+            "treasure_map": 12,
+            "map_fill": 8,
+            "guide": 1,
+        }
+        cost = cost_map[service]
+        needs_map = service in {"explorer_map", "treasure_map", "map_fill"}
+
+        # 1. Check advancement / affinity BEFORE taking any Emeralds or empty map (fail-closed!)
+        has_adv = True
+        if service != "map_fill":
+            adv_id, req_aff, lore_en, lore_vi = self._kestrel_unlock_meta(target)
+            if req_aff > 0:
+                has_adv = False
+                try:
+                    adv_resp = await self.rcon.command(
+                        f"execute if entity @a[name={p},advancements={{{adv_id}=true}}]"
+                    )
+                    has_adv = "Test passed" in str(adv_resp or "")
+                except Exception:  # noqa: BLE001
+                    has_adv = False
+                aff = 0
+                try:
+                    aff_resp = await self.rcon.command(f"humanai kestrel affinity {p}")
+                    m_aff = re.search(r"value=(\d+)", str(aff_resp or ""))
+                    if m_aff:
+                        aff = int(m_aff.group(1))
+                except Exception:  # noqa: BLE001
+                    aff = 0
+                if not has_adv and aff < req_aff:
+                    await self.rcon.system_notice(p, lore_vi if is_vi else lore_en, "yellow")
+                    return
+
+        has_elytra = False
+        try:
+            el_resp = await self.rcon.command(
+                f"execute if entity @a[name={p},advancements={{minecraft:end/elytra=true}}]"
+            )
+            has_elytra = "Test passed" in str(el_resp or "")
+        except Exception:  # noqa: BLE001
+            has_elytra = False
+
+        # 2. Take required empty map + Emeralds upfront
+        if needs_map:
+            if not await self.guardrails.take_item(p, "minecraft:map", 1):
+                await self.rcon.system_notice(
+                    p,
+                    "Kestrel: cần 1 bản đồ trống trong túi đồ." if is_vi else "Kestrel: you need 1 empty map in your inventory.",
+                    "yellow",
+                )
+                return
+        if not await self.guardrails.take_item(p, "minecraft:emerald", cost):
+            if needs_map:
+                await self.rcon.command(f"give {p} minecraft:map 1")
+            await self.rcon.system_notice(
+                p,
+                f"Kestrel: cần {cost} Emerald trong túi đồ." if is_vi else f"Kestrel: you need {cost} Emeralds in your inventory.",
+                "yellow",
+            )
+            return
+
+        # 3. Dispatch; refund BOTH map & Emeralds immediately on any non-KESTREL_DISPATCH reply!
+        try:
+            resp = await self.rcon.command(
+                f'humanai kestrel dispatch {p} {service} "{target}" {str(has_adv).lower()} {str(has_elytra).lower()} {cost}'
+            )
+        except Exception as exc:  # noqa: BLE001
+            resp = f"ERR {exc}"
+
+        if not str(resp or "").startswith("KESTREL_DISPATCH"):
+            await self.rcon.command(f"give {p} minecraft:emerald {cost}")
+            if needs_map:
+                await self.rcon.command(f"give {p} minecraft:map 1")
+            err_msg = (
+                f"Kestrel: chưa thể xuất phát ({resp}) — đã hoàn lại đầy đủ {cost}E" + (" và 1 bản đồ." if needs_map else ".")
+                if is_vi else
+                f"Kestrel: could not depart ({resp}) — refunded {cost}E" + (" and 1 empty map." if needs_map else ".")
+            )
+            await self.rcon.system_notice(p, err_msg, "yellow")
+            return
+
+        m_mode = re.search(r"mode=(\S+)", resp)
+        m_dur = re.search(r"durSec=(\d+)", resp)
+        mode_s = m_mode.group(1) if m_mode else "FOOT_BOAT"
+        dur_s = int(m_dur.group(1)) if m_dur else 0
+        ok_msg = (
+            f"Kestrel đã lên đường ({service}, {mode_s}, dự kiến ~{max(1, dur_s // 60)} phút)."
+            if is_vi and dur_s > 0 else
+            f"Kestrel đã nhận chuyến ({service}, {mode_s})."
+            if is_vi else
+            f"Kestrel departed ({service}, {mode_s}, ETA ~{max(1, dur_s // 60)}m)."
+            if dur_s > 0 else
+            f"Kestrel accepted your commission ({service}, {mode_s})."
+        )
+        await self.rcon.system_notice(p, ok_msg, "aqua")
 
     async def _tick_builder_contracts(self, now: float) -> None:
-        """Enforce Bram contract expiration; extend +300s if actively WORKING (not PAUSED)."""
-        if not self.active_builders:
+        """Enforce legacy Bram 30m expiration; Bram v2 contracts are indefinite until stopped/7d unpaid in Java."""
+        if self.settings.bram_contract_v2 or not self.active_builders:
             return
         changed = False
         for owner_key, info in list(self.active_builders.items()):
@@ -5593,16 +7756,30 @@ class WorldDirector:
                 owner_name = str(info.get("owner") or owner_key)
                 if any(op.lower() == owner_key for op in self.online_players):
                     await self.rcon.system_notice(
-                        owner_name,
-                        "Bram the Guild Builder's contract ended — hire him again at Master Cedric's whenever needed!",
-                        "yellow",
+                        owner_name, self._msg("bram_contract_ended"), "yellow"
                     )
         if changed:
             await self._persist_active_builders()
 
     async def _charge_and_start_builder(self, player: str, fee: int, cmd: str) -> tuple[bool, str]:
-        """Atomically charge Emeralds before starting a builder job, refunding in full if start fails."""
+        """Atomically charge Emeralds (paybox first in v2, then inventory) and refund in full if start fails."""
         p = sanitize_player(player)
+        if self.settings.bram_contract_v2:
+            cid = f"bram-{p.lower()}"
+            c_res = await self.rcon.command(f"humanai worker charge {cid} {fee}")
+            if (c_res or "").startswith("PAID"):
+                res = await self.rcon.command(cmd)
+                if not (res or "").startswith("STARTED"):
+                    await self.rcon.command(f"humanai worker refund {cid} {fee}")
+                    return False, f"{res or 'ERR failed'} (credit refunded)"
+                return True, res
+            if not await self._take_emeralds_or_blocks(p, fee):
+                return False, f"requires {fee} Emeralds (paybox or inventory)."
+            res = await self.rcon.command(cmd)
+            if not (res or "").startswith("STARTED"):
+                await self._refund_emeralds_with_blocks(p, fee)
+                return False, f"{res or 'ERR failed'} (Emeralds refunded)"
+            return True, res
         if not await self.guardrails.take_item(p, "minecraft:emerald", fee):
             return False, f"requires {fee} Emeralds."
         res = await self.rcon.command(cmd)
@@ -5611,33 +7788,236 @@ class WorldDirector:
             return False, f"{res or 'ERR failed'} (Emeralds refunded)"
         return True, res
 
-    async def _hire_companion(self, player: str, companion_id: str) -> tuple[bool, str]:
-        async with self._companion_lock:
-            return await self._hire_companion_locked(player, companion_id)
+    @staticmethod
+    def _companion_v2_unit_cost(tier: str, wild_rangers_rep: int) -> int:
+        base_map = {"recruit": 8, "veteran": 16, "elite": 32}
+        base = base_map.get(tier, 16)
+        return (base * 75) // 100 if wild_rangers_rep >= 15 else base
 
-    async def _hire_companion_locked(self, player: str, companion_id: str) -> tuple[bool, str]:
+    async def _refund_emeralds_with_blocks(self, player: str, amount: int) -> None:
+        clean = max(0, int(amount))
+        if clean <= 0:
+            return
+        p = sanitize_player(player)
+        blocks, loose = divmod(clean, 9)
+        if blocks > 0:
+            await self.rcon.command(f"give {p} minecraft:emerald_block {blocks}")
+        if loose > 0:
+            await self.rcon.command(f"give {p} minecraft:emerald {loose}")
+
+    async def _take_emeralds_or_blocks(self, player: str, amount: int) -> bool:
+        """Charge exact Emerald value accepting loose Emeralds and/or Emerald Blocks (1 block = 9E) with change."""
+        need = max(0, int(amount))
+        if need <= 0:
+            return True
+        p = sanitize_player(player)
+        if await self.guardrails.take_item(p, "minecraft:emerald", need):
+            return True
+        loose = await self.guardrails._count_item(p, "minecraft:emerald")
+        blocks = await self.guardrails._count_item(p, "minecraft:emerald_block")
+        if loose + blocks * 9 < need:
+            return False
+        use_loose = min(loose, need)
+        rem = need - use_loose
+        use_blocks = (rem + 8) // 9
+        change = use_blocks * 9 - rem
+        if use_blocks > 0 and not await self.guardrails.take_item(p, "minecraft:emerald_block", use_blocks):
+            return False
+        if use_loose > 0 and not await self.guardrails.take_item(p, "minecraft:emerald", use_loose):
+            if use_blocks > 0:
+                await self.rcon.command(f"give {p} minecraft:emerald_block {use_blocks}")
+            return False
+        if change > 0:
+            await self.rcon.command(f"give {p} minecraft:emerald {change}")
+        return True
+
+    async def _prepay_companion_turns(self, player: str, act: ActiveRoamingNpc, req_turns: int) -> tuple[bool, str]:
+        is_vi = self.settings.message_lang == "vi"
+        cost = max(1, int(act.companion_unit_cost))
+        cur_turns = max(0, act.companion_prepaid_emeralds) // cost
+        headroom = max(0, 24 - cur_turns)
+        if headroom <= 0:
+            msg = (
+                f"{act.display_name}: đã đạt trần trả trước tối đa 24 lượt (8 giờ)."
+                if is_vi else f"{act.display_name}: already at the maximum 24 prepaid turns (8 hours)."
+            )
+            return False, msg
+        turns = max(1, min(int(req_turns), headroom))
+        needed = turns * cost
+        p = sanitize_player(player)
+        if not await self._take_emeralds_or_blocks(p, needed):
+            msg = (
+                f"{act.display_name}: cần {needed} Emerald (hoặc Emerald Block) cho {turns} lượt gia hạn ({turns * 20} phút)."
+                if is_vi else f"{act.display_name}: need {needed} Emeralds (or Emerald Blocks) for {turns} prepaid turn(s) ({turns * 20}m)."
+            )
+            return False, msg
+        act.companion_prepaid_emeralds += needed
+        act.companion_low_warned = False
+        await self._persist_active_companions()
+        msg = (
+            f"{act.display_name}: đã nạp trước {turns} lượt ({needed}E, tổng số dư {act.companion_prepaid_emeralds}E)."
+            if is_vi else f"{act.display_name}: prepaid {turns} turn(s) ({needed}E, balance {act.companion_prepaid_emeralds}E)."
+        )
+        return True, msg
+
+    async def _dismiss_companion(self, act: ActiveRoamingNpc, *, refund: bool = True) -> None:
+        if refund and act.companion_prepaid_emeralds > 0 and act.owner_player:
+            await self._refund_emeralds_with_blocks(act.owner_player, act.companion_prepaid_emeralds)
+            act.companion_prepaid_emeralds = 0
+        await self._despawn_roaming(act)
+        self.active_roaming.pop(act.npc_id, None)
+        await self._persist_active_companions()
+
+    async def _pause_companion_for_player(self, player: str) -> None:
+        p_key = player.lower()
+        act = next(
+            (a for a in list(self.active_roaming.values()) if a.is_companion and a.owner_player.lower() == p_key),
+            None,
+        )
+        if not act:
+            return
+        now = time.time()
+        rem = max(1.0, act.companion_expires_at - now) if act.companion_expires_at > 0 else 1200.0
+        self.paused_companions[p_key] = {
+            "npc_id": act.npc_id,
+            "owner": act.owner_player,
+            "remaining_sec": rem,
+            "tier": act.companion_tier,
+            "gear_tier": act.companion_gear_tier,
+            "unit_cost": act.companion_unit_cost,
+            "prepaid_emeralds": act.companion_prepaid_emeralds,
+            "stance": act.stance,
+        }
+        await self._despawn_roaming(act)
+        self.active_roaming.pop(act.npc_id, None)
+        await self._persist_active_companions()
+
+    async def _resume_companion_for_player(self, player: str) -> None:
+        p_key = player.lower()
+        meta = self.paused_companions.pop(p_key, None)
+        if not meta:
+            return
+        cid = str(meta.get("npc_id", "sera"))
+        cfg = self.roaming_cfgs.get(cid)
+        if not cfg:
+            return
+        p = sanitize_player(player)
+        pos = await self.get_player_pos(p)
+        if not pos:
+            self.paused_companions[p_key] = meta
+            return
+        px, py, pz, dim = pos
+        tier = str(meta.get("tier", "veteran"))
+        gear_tier = max(1, min(5, int(meta.get("gear_tier", 2))))
+        mode = str(meta.get("stance", "follow"))
+        gear = type("G", (), {"gear_tier": gear_tier})()
+        act = await self._spawn_adaptive_fake_player(
+            player=p,
+            cfg=cfg,
+            dim=dim,
+            anchor=(px, py, pz),
+            min_d=3,
+            max_d=8,
+            gear=gear,
+            forced_stance=mode,
+        )
+        if not act:
+            self.paused_companions[p_key] = meta
+            return
+        act.is_companion = True
+        act.owner_player = p
+        act.companion_tier = tier
+        act.companion_gear_tier = gear_tier
+        act.companion_unit_cost = int(meta.get("unit_cost", 16))
+        act.companion_prepaid_emeralds = int(meta.get("prepaid_emeralds", 0))
+        act.companion_expires_at = time.time() + float(meta.get("remaining_sec", 1200.0))
+        act.companion_low_warned = False
+        await self.rcon.command(f"humanai companion {act.mc_name} {p} {mode}")
+        try:
+            await self.rcon.command(f"humanai companionv2 config {act.mc_name} {p} {cid} {tier} {gear_tier} {mode}")
+        except Exception:  # noqa: BLE001
+            pass
+        await self._persist_active_companions()
+
+    async def _tick_companion_v2_expiry(self, active: ActiveRoamingNpc, now: float) -> bool:
+        """Handles low-balance reminder, prepaid renewal + gear upgrade, and clean expiry (NEVER auto-takes inventory)."""
+        if not active.is_companion or active.companion_expires_at <= 0:
+            return False
+        is_vi = self.settings.message_lang == "vi"
+        rem = active.companion_expires_at - now
+        if rem > 0:
+            if (
+                rem <= 180.0
+                and active.companion_prepaid_emeralds < active.companion_unit_cost
+                and not active.companion_low_warned
+                and active.owner_player
+            ):
+                active.companion_low_warned = True
+                warn = (
+                    f"{active.display_name}: sắp hết hợp đồng (~{max(1, int(rem // 60))} phút) — trả trước nếu muốn gia hạn."
+                    if is_vi else f"{active.display_name}: contract ending soon (~{max(1, int(rem // 60))}m) — prepay to renew."
+                )
+                await self.rcon.system_notice(active.owner_player, warn, "yellow")
+            return False
+
+        if active.companion_prepaid_emeralds >= active.companion_unit_cost:
+            active.companion_prepaid_emeralds -= active.companion_unit_cost
+            active.companion_expires_at = now + 1200.0
+            active.companion_low_warned = False
+            if active.owner_player:
+                g = await inspect_player_gear(self.rcon, sanitize_player(active.owner_player))
+                eff_new = max(1, min(5, int(g.gear_tier) + (-1 if active.companion_tier == "recruit" else 0)))
+                if eff_new > active.companion_gear_tier:
+                    active.companion_gear_tier = eff_new
+                    try:
+                        await self.rcon.command(
+                            f"humanai companionv2 gear {active.mc_name} {active.companion_tier} {eff_new}"
+                        )
+                    except Exception:  # noqa: BLE001
+                        pass
+                msg = (
+                    f"{active.display_name}: đã gia hạn thêm 20 phút từ số dư (còn {active.companion_prepaid_emeralds}E)."
+                    if is_vi else f"{active.display_name}: renewed for 20m from prepaid balance ({active.companion_prepaid_emeralds}E left)."
+                )
+                await self.rcon.system_notice(active.owner_player, msg, "aqua")
+            await self._persist_active_companions()
+            return False
+
+        await self._dismiss_companion(active, refund=True)
+        return True
+
+    async def _hire_companion(self, player: str, companion_id: str, *, tier: str = "veteran") -> tuple[bool, str]:
+        async with self._companion_lock:
+            return await self._hire_companion_locked(player, companion_id, tier=tier)
+
+    async def _hire_companion_locked(self, player: str, companion_id: str, *, tier: str = "veteran") -> tuple[bool, str]:
         cid = companion_id if companion_id in {"sera", "finn", "elara", "garrick"} else "sera"
         cfg = self.roaming_cfgs.get(cid)
         if not cfg:
             return False, "No such mercenary is available."
-        # Enforce safe concurrency: max 1 companion per player, max 2 server-wide
+        v2 = bool(self.settings.companion_v2)
+        norm_tier = tier if tier in {"recruit", "veteran", "elite"} else "veteran"
+        max_cap = 4 if v2 else 2
+        # Enforce safe concurrency: max 1 companion per player, max 4 server-wide in v2 (2 in v1)
         active_comps = [a for a in self.active_roaming.values() if a.is_companion]
-        if any(a.owner_player.lower() == player.lower() for a in active_comps):
+        if any(a.owner_player.lower() == player.lower() for a in active_comps) or (v2 and player.lower() in self.paused_companions):
             return False, "you already have an active mercenary companion at your side!"
-        if len(active_comps) >= 2:
+        total_comps = len(active_comps) + (len(self.paused_companions) if v2 else 0)
+        if total_comps >= max_cap:
             return False, "all Mercenary Guild companions are currently out on expeditions!"
-        if cid in self.active_roaming:
+        if cid in self.active_roaming or (v2 and any(m.get("npc_id") == cid for m in self.paused_companions.values())):
             return False, f"{cfg['display_name']} is already accompanying another adventurer."
 
         p = sanitize_player(player)
         ranger_rep = await self.memory.get_reputation(player, "wild_rangers")
-        cost = 8 if ranger_rep >= 15 else 12
+        cost = self._companion_v2_unit_cost(norm_tier, ranger_rep) if v2 else (8 if ranger_rep >= 15 else 12)
         pos = await self.get_player_pos(p)
         if not pos:
             return False, "could not locate you."
         px, py, pz, dim = pos
         gear = await inspect_player_gear(self.rcon, p)
-        if not await self.guardrails.take_item(p, "minecraft:emerald", cost):
+        charged = await (self._take_emeralds_or_blocks(p, cost) if v2 else self.guardrails.take_item(p, "minecraft:emerald", cost))
+        if not charged:
             return False, f"hiring {cfg['display_name']} costs {cost} Emeralds."
 
         act = await self._spawn_adaptive_fake_player(
@@ -5651,14 +8031,31 @@ class WorldDirector:
             forced_stance="follow",
         )
         if not act:
-            await self.rcon.command(f"give {p} minecraft:emerald {cost}")
+            if v2:
+                await self._refund_emeralds_with_blocks(p, cost)
+            else:
+                await self.rcon.command(f"give {p} minecraft:emerald {cost}")
             return False, "no clear ground nearby to summon your companion (Emeralds refunded)."
 
         act.is_companion = True
         act.owner_player = p
         act.companion_expires_at = time.time() + 1200.0  # 20 minutes
+        if v2:
+            eff_gear = max(1, min(5, int(gear.gear_tier) + (-1 if norm_tier == "recruit" else 0)))
+            act.companion_tier = norm_tier
+            act.companion_gear_tier = eff_gear
+            act.companion_unit_cost = cost
+            act.companion_prepaid_emeralds = 0
+            act.companion_low_warned = False
         await self._persist_active_companions()
         await self.rcon.command(f"humanai companion {act.mc_name} {p} follow")
+        if v2:
+            try:
+                await self.rcon.command(
+                    f"humanai companionv2 config {act.mc_name} {p} {cid} {norm_tier} {act.companion_gear_tier} follow"
+                )
+            except Exception:  # noqa: BLE001
+                pass
         await self.memory.adjust_reputation(player, 3, faction="wild_rangers")
         await self.memory.add_memory(
             cid, player, f"{player} hired {cfg['display_name']} from Captain Thorne for {cost} Emeralds.",
@@ -5747,6 +8144,16 @@ class WorldDirector:
                     f"Mỗi lúc một việc với ta thôi, {player} — xong nhiệm vụ đang giữ rồi tính tiếp.",
                 ],
             },
+            "abandon_cooldown": {
+                "en": [
+                    f"You dropped my last errand too recently, {player}. Wait {meta.get('time', '30m')} before asking again.",
+                    f"Easy, {player} — let the ink dry for {meta.get('time', '30m')} after abandoning my previous task.",
+                ],
+                "vi": [
+                    f"Ngươi vừa bỏ việc của ta xong, {player}. Chờ thêm {meta.get('time', '30m')} rồi quay lại xin nhé.",
+                    f"Đợi thêm {meta.get('time', '30m')} đã {player} — vừa bỏ nhiệm vụ của ta xong mà.",
+                ],
+            },
             "no_active_quest": {
                 "en": [
                     f"You don't have an active task from me right now, {player}.",
@@ -5782,6 +8189,15 @@ class WorldDirector:
                 else f"Active task: {existing[0]['summary']}"
             )
             return False, msg, "has_npc_quest", {"summary": existing[0]["summary"]}
+        ok_ab, rem_ab = await self.memory.check_cooldown(f"quest_abandon:{npc_id}:{player.lower()}")
+        if not ok_ab:
+            wait_txt = format_time_left(rem_ab, "vi" if is_vi else "en")
+            msg = (
+                f"Bạn vừa bỏ nhiệm vụ của NPC này — hãy chờ {wait_txt}."
+                if is_vi
+                else f"You recently dropped a task from this NPC — wait {wait_txt}."
+            )
+            return False, msg, "abandon_cooldown", {"time": wait_txt}
         rep = await self.memory.get_reputation(player, "valoria_guild")
         is_redemption = is_guild_traitor(rep)
         if is_redemption:
@@ -5793,75 +8209,9 @@ class WorldDirector:
                     else "You have already completed 3 quests for me today — come back tomorrow!"
                 )
                 return False, msg, "daily_cap", {}
-            redemption_pools: dict[str, list[tuple[str, str, int, int, str]]] = {
-                "barnaby": [
-                    ("deliver_item", "minecraft:white_wool", 12, 0, "Redemption: Deliver 12 White Wool to Barnaby the Peddler"),
-                    ("deliver_item", "minecraft:leather", 12, 0, "Redemption: Deliver 12 Leather to Barnaby the Peddler"),
-                ],
-                "orin": [
-                    ("deliver_item", "minecraft:iron_ingot", 8, 0, "Redemption: Deliver 8 Iron Ingots to Orin Ironforge"),
-                    ("slay_bandit", "any", 1, 0, "Redemption: Slay 1 roaming brigand for Orin Ironforge"),
-                ],
-                "lyra": [
-                    ("deliver_item", "minecraft:redstone", 16, 0, "Redemption: Deliver 16 Redstone Dust to Lyra Starweaver"),
-                    ("deliver_item", "minecraft:amethyst_shard", 12, 0, "Redemption: Deliver 12 Amethyst Shards to Lyra Starweaver"),
-                ],
-                "aldric": [
-                    ("deliver_item", "minecraft:paper", 24, 0, "Redemption: Deliver 24 Paper to Aldric the Chronicler"),
-                    ("deliver_item", "minecraft:ink_sac", 8, 0, "Redemption: Deliver 8 Ink Sacs to Aldric the Chronicler"),
-                ],
-                "vesper": [
-                    ("deliver_item", "minecraft:quartz", 16, 0, "Redemption: Deliver 16 Nether Quartz to Vesper"),
-                    ("deliver_item", "minecraft:netherrack", 64, 0, "Redemption: Deliver 64 Netherrack to Vesper"),
-                    ("deliver_item", "minecraft:magma_cream", 6, 0, "Redemption: Deliver 6 Magma Cream to Vesper"),
-                ],
-                "cedric": [
-                    ("deliver_item", "minecraft:cobblestone", 32, 0, "Redemption: Deliver 32 Cobblestone to Master Cedric"),
-                    ("deliver_item", "minecraft:clay_ball", 16, 0, "Redemption: Deliver 16 Clay Balls to Master Cedric"),
-                ],
-                "eldrin": [
-                    ("deliver_item", "minecraft:lapis_lazuli", 16, 0, "Redemption: Deliver 16 Lapis Lazuli to Eldrin"),
-                    ("deliver_item", "minecraft:amethyst_shard", 10, 0, "Redemption: Deliver 10 Amethyst Shards to Eldrin"),
-                ],
-                "thorne": [
-                    ("deliver_item", "minecraft:arrow", 24, 0, "Redemption: Deliver 24 Arrows to Captain Thorne"),
-                    ("slay_bandit", "any", 1, 0, "Redemption: Slay 1 roaming brigand for Captain Thorne"),
-                ],
-                "freya": [
-                    ("deliver_item", "minecraft:wheat", 16, 0, "Redemption: Deliver 16 Wheat to Freya"),
-                    ("deliver_item", "minecraft:apple", 6, 0, "Redemption: Deliver 6 Apples to Freya"),
-                ],
-                "xylar": [
-                    ("deliver_item", "minecraft:end_stone", 32, 0, "Redemption: Deliver 32 End Stone to Xylar"),
-                    ("deliver_item", "minecraft:chorus_fruit", 12, 0, "Redemption: Deliver 12 Chorus Fruit to Xylar"),
-                ],
-                "valen": [
-                    ("deliver_item", "minecraft:iron_ingot", 10, 0, "Redemption: Deliver 10 Iron Ingots to Archon Valen"),
-                    ("slay_bandit", "any", 1, 0, "Redemption: Slay 1 roaming brigand for Archon Valen"),
-                ],
-            }
-            pool = redemption_pools.get(npc_id)
+            pool = REDEMPTION_QUEST_POOLS.get(npc_id)
         else:
-            quest_pools: dict[str, list[tuple[str, str, int, int, str]]] = {
-                "cedric": [
-                    ("deliver_item", "minecraft:cobblestone", 32, 6, "Deliver 32 Cobblestone to Master Cedric"),
-                    ("deliver_item", "minecraft:clay_ball", 16, 8, "Deliver 16 Clay Balls to Master Cedric"),
-                    ("deliver_item", "minecraft:raw_copper", 16, 9, "Deliver 16 Raw Copper to Master Cedric"),
-                ],
-                "freya": [
-                    ("deliver_item", "minecraft:wheat", 16, 6, "Deliver 16 Wheat to Freya the Harvestkeeper"),
-                    ("deliver_item", "minecraft:pumpkin", 8, 7, "Deliver 8 Pumpkins to Freya the Harvestkeeper"),
-                    ("deliver_item", "minecraft:apple", 6, 8, "Deliver 6 Apples to Freya the Harvestkeeper"),
-                ],
-                "lyra": [
-                    ("deliver_item", "minecraft:redstone", 16, 7, "Deliver 16 Redstone Dust to Lyra Starweaver"),
-                    ("deliver_item", "minecraft:amethyst_shard", 12, 9, "Deliver 12 Amethyst Shards to Lyra Starweaver"),
-                ],
-                "orin": [
-                    ("slay_bandit", "any", 1, 10, "Slay any roaming brigand threatening Valoria"),
-                ],
-            }
-            pool = quest_pools.get(npc_id)
+            pool = REGULAR_QUEST_POOLS.get(npc_id)
         if not pool:
             return False, ("Hiện chưa có nhiệm vụ nào." if is_vi else "No tasks available right now."), "no_active_quest", {}
         qtype, target, req_cnt, reward, summary = random.choice(pool)
@@ -5920,6 +8270,7 @@ class WorldDirector:
                 else "You have already completed 3 quests for me today — come back tomorrow!"
             )
             return False, msg, "daily_cap", {}
+        taken_item: tuple[str, int] | None = None
         if q["quest_type"] == "deliver_item":
             need = int(q["required_count"])
             have = await self.guardrails._count_item(p, q["target"])
@@ -5932,6 +8283,7 @@ class WorldDirector:
                     else f"You need {need} {item_lbl} in your inventory (missing {missing})!"
                 )
                 return False, msg, "missing_items", {"missing": missing, "item": item_lbl}
+            taken_item = (str(q["target"]), need)
         elif q["quest_type"] == "slay_bandit":
             if int(q["progress"]) < int(q["required_count"]):
                 msg = (
@@ -5945,7 +8297,16 @@ class WorldDirector:
         rel_q = await self.memory.get_relationship(npc_id, player)
         bond_bonus = 0 if is_redemption else (2 if int(rel_q.get("trust_score", 0)) >= 50 else 0)
         reward = 0 if is_redemption else (int(q["reward_emeralds"]) + bond_bonus)
-        await self.memory.complete_quest(int(q["id"]))
+        completed = await self.memory.complete_quest(int(q["id"]), player=player)
+        if not completed:
+            if taken_item is not None:
+                await self.rcon.command(f"give {p} {taken_item[0]} {taken_item[1]}")
+            msg = (
+                "Nhiệm vụ này đã đóng rồi — đồ đã được hoàn lại."
+                if is_vi
+                else "That task was already closed — your items were returned."
+            )
+            return False, msg, "no_active_quest", {}
         await self.memory.set_cooldown(q_daily_key, 0)
         if reward > 0:
             await self.rcon.command(f"give {p} minecraft:emerald {reward}")
@@ -5989,12 +8350,8 @@ class WorldDirector:
         await self.rcon.command(
             f"execute at {p} run playsound minecraft:entity.player.levelup master {p} ~ ~ ~ 0.8 1.2"
         )
-        names = ", ".join(b["bandit_name"] for b in bounties)
         await self.rcon.system_notice_near(
-            p,
-            32,
-            f"Orin Ironforge awarded {total_emeralds} Emeralds to @{player} for slaying: {names}!",
-            "gold",
+            p, 32, self._msg("bounty_awarded", player=player, price=f"{total_emeralds} Emeralds"), "gold"
         )
 
     async def _execute_natural_trade(self, player: str, npc_id: str, trade_id: str) -> tuple[bool, str]:
@@ -6239,6 +8596,8 @@ class WorldDirector:
                 }
                 uuids = {self._offline_uuid_str(mc_name)}
             else:
+                if not skin_source or skin_source.upper().startswith("TBD_"):
+                    return
                 entry = await self._fetch_mojang_skin_entry(skin_source)
                 if not entry:
                     return
@@ -6300,23 +8659,63 @@ class WorldDirector:
             if self.active_builders:
                 bram_skin = str(self.roaming_cfgs.get("bram", {}).get("skin_source", "lumberjack"))
                 await self._apply_fake_player_skin("Bram", bram_skin, npc_id="bram")
+            for wid, winfo in list(self._active_workers.items()):
+                ch = self.worker_catalog.characters.get(wid)
+                wskin = str(ch.get("skin_source", "")) if ch else ""
+                if self._get_pinned_skin(winfo["mc_name"], wskin, npc_id=wid) or (
+                    wskin and not wskin.upper().startswith("TBD_")
+                ):
+                    await self._apply_fake_player_skin(winfo["mc_name"], wskin, npc_id=wid)
         except Exception as exc:  # noqa: BLE001
             log.debug("_refresh_active_npc_skins_delayed note: %s", exc)
+
+    async def _send_welcome_greeting(self, player: str) -> None:
+        p = sanitize_player(player)
+        p_low = p.lower()
+        welcomed = bool(await self.memory.get_kv(f"welcomed:{p_low}"))
+        if not welcomed:
+            await self.rcon.send_lines(p, self.messages.lines("welcome_new", player=p))
+            await self.memory.set_kv(f"welcomed:{p_low}", True)
+            return
+        lines = [self._msg("welcome_returning", player=p)]
+        # Add at most 1 noteworthy line: ready quest first, else active Nemesis
+        ready_npc = await self._find_first_ready_quest_npc(p)
+        if ready_npc:
+            lines.append(self._msg("welcome_note_quest_ready", npc=ready_npc))
+        else:
+            nems = await self.memory.get_active_nemeses_for_player(p)
+            for nem in nems:
+                cfg = self.roaming_cfgs.get(nem["npc_id"])
+                if cfg:
+                    wk_short = self.messages.weakness_phrase(str(nem.get("weakness", ""))) or "steel"
+                    lines.append(self._msg("welcome_note_nemesis", npc=cfg["display_name"], weakness=wk_short))
+                    break
+        await self.rcon.send_lines(p, lines)
+
+    async def _find_first_ready_quest_npc(self, player: str) -> str | None:
+        quests = await self.memory.get_active_quests(player)
+        for q in quests:
+            if q["quest_type"] == "slay_bandit" and int(q["progress"]) >= int(q["required_count"]):
+                return str(q["npc_name"])
+            if q["quest_type"] == "deliver_item":
+                have = await self.guardrails._count_item(player, str(q["target"]))
+                if have >= int(q["required_count"]):
+                    return str(q["npc_name"])
+        return None
 
     async def _send_welcome_guide_delayed(self, player: str) -> None:
         try:
             await asyncio.sleep(1.8)
             if player not in self.online_players:
                 return
-            await self._send_help(player)
+            await self._send_welcome_greeting(player)
         except Exception as exc:  # noqa: BLE001
             log.debug("welcome_guide note for %s: %s", player, exc)
 
     async def _send_help(self, player: str) -> None:
         p = sanitize_player(player)
-        rep = await self.memory.get_reputation(p)
-        rank = self.memory.reputation_rank(rep)
-        await self.rcon.send_welcome_guide(p, rep, rank)
+        guide = self.messages.lines("guide_lines")
+        await self.rcon.send_lines(p, guide[:8])
 
     # =========================================================================
     # Periodic World Director + Fast Tactical Combat & Retaliation Loop (3s)
@@ -6334,7 +8733,8 @@ class WorldDirector:
                 if not used_snap and tick_counter % 3 == 1:
                     await self.refresh_online_players()
 
-                if self.god_active and (now - self.god_last_active) >= self.settings.god_idle_timeout_sec:
+                god_timeout = 600 if self.god_mode == "follow" else self.settings.god_idle_timeout_sec
+                if self.god_active and (now - self.god_last_active) >= god_timeout:
                     await self.dismiss_god(silent=False)
                 elif self.god_active:
                     await self.rcon.command(
@@ -6347,6 +8747,8 @@ class WorldDirector:
                     self.guards_despawn_at = 0.0
 
                 self._maybe_emit_metrics(now)
+                await self._tick_workers(now)
+                await self._tick_odette_offers(now)
 
                 if not self.online_players:
                     self.first_player_seen_at = 0.0
@@ -6406,6 +8808,7 @@ class WorldDirector:
                             nearest_player,
                             nearest_dist,
                             active.combat_state,
+                            pvp_blink_cooldown_percent=self.settings.pvp_blink_cooldown_percent,
                         )
 
                     for p, (px, py, pz, pdim) in self.player_positions.items():
@@ -6450,25 +8853,31 @@ class WorldDirector:
                             if d <= trig_dist and (now - active.spawned_at) >= patience_sec:
                                 await self._escalate_roaming_to_combat(active, p)
 
-                    if active.is_companion and active.companion_expires_at > 0 and now >= active.companion_expires_at:
-                        await self.rcon.npc_say(
-                            active.owner_player or "@a",
-                            cfg["display_name"],
-                            cfg["title"],
-                            cfg["chat_color"],
-                            f"Our contract hour is up, {active.owner_player}! Fine fighting beside you — hire me again at Captain Thorne's anytime!",
-                            cfg["icon"],
-                            to_player=active.owner_player or None,
-                            origin=active.mc_name,
-                            radius=28,
-                            bubble_host=active.mc_name,
-                        )
-                        await self._despawn_roaming(active)
-                        self.active_roaming.pop(npc_id, None)
-                        await self._persist_active_companions()
-                        continue
+                    if active.is_companion and active.companion_expires_at > 0:
+                        if self.settings.companion_v2:
+                            if await self._tick_companion_v2_expiry(active, now):
+                                continue
+                        elif now >= active.companion_expires_at:
+                            await self.rcon.npc_say(
+                                active.owner_player or "@a",
+                                cfg["display_name"],
+                                cfg["title"],
+                                cfg["chat_color"],
+                                f"Our contract hour is up, {active.owner_player}! Fine fighting beside you — hire me again at Captain Thorne's anytime!",
+                                cfg["icon"],
+                                to_player=active.owner_player or None,
+                                origin=active.mc_name,
+                                radius=28,
+                                bubble_host=active.mc_name,
+                            )
+                            await self._despawn_roaming(active)
+                            self.active_roaming.pop(npc_id, None)
+                            await self._persist_active_companions()
+                            continue
 
-                    if (not active.is_companion) and (now - active.last_interaction) >= self.settings.roaming_despawn_idle_sec:
+                    if active.stance == "hostile" and nearest_player and nearest_dist <= 64.0:
+                        active.last_interaction = now
+                    if (not self._should_skip_roaming_idle_despawn(active)) and (now - active.last_interaction) >= self.settings.roaming_despawn_idle_sec:
                         await self._despawn_roaming(active)
                         self.active_roaming.pop(npc_id, None)
 
@@ -6550,17 +8959,392 @@ class WorldDirector:
                 if (now - self.last_banter_at) >= 180.0 and len(self.active_roles) >= 2:
                     await self._maybe_ambient_npc_banter(now)
 
-                # 5. Deferred low-priority LLM Strategic Reflection drain (non-blocking background task!)
+                # 5. Aldric's private crow letters (HT.6, 60s cadence + ready queue)
+                await self._tick_quest_ravens(now)
+
+                # 6. Deferred low-priority LLM Strategic Reflection drain (non-blocking background task!)
                 if tick_counter % 10 == 0:
                     self._kick_reflection()
 
-                # 6. Periodic SQLite snapshot backup (every 6h; retry in 5m on error) & daily prune (retry in 10m on error)
+                # 7. Periodic SQLite snapshot backup (every 6h; retry in 5m on error) & daily prune (retry in 10m on error)
                 await self._maybe_run_db_maintenance(now)
 
             except Exception as exc:  # noqa: BLE001
                 log.warning("World Director tick error: %s", exc)
 
             await asyncio.sleep(3.0)
+
+    async def _abandon_quest_with_lock(self, player: str, quest: dict[str, Any]) -> bool:
+        """Atomically abandon a quest under `_quest_lock` and start a 30m same-NPC cooldown (0 rep loss)."""
+        async with self._quest_lock:
+            ok = await self.memory.abandon_quest(player, int(quest["id"]))
+            if ok:
+                await self.memory.set_cooldown(f"quest_abandon:{quest['npc_id']}:{player.lower()}", 1800.0)
+            return ok
+
+    def _short_npc_name(self, npc_id: str, fallback_name: str = "") -> str:
+        if npc_id == "god_aetherion":
+            return "Seraph Aetherion"
+        cfg = self.role_cfgs.get(npc_id)
+        if cfg and cfg.get("mc_name"):
+            return str(cfg["mc_name"])
+        return fallback_name or npc_id.capitalize()
+
+    def _hired_workers_for(self, player: str) -> set[str]:
+        # Phase H1-H4 workers will register active contracts here; Bram is excluded from gathering hints.
+        return set()
+
+    def _npc_location_hint(self, player: str, npc_id: str, lang: str) -> tuple[str, int | None, str]:
+        """Return (formatted_location_text, distance_or_none, direction_str) from live positions."""
+        if npc_id == "god_aetherion":
+            return ("Gọi @god bất cứ lúc nào." if lang == "vi" else "Call @god anytime."), None, ""
+        active = self.active_roles.get(npc_id)
+        p_pos = self.player_positions.get(player)
+        if active and p_pos and p_pos[3] == active.dimension:
+            d_str, dist = compass_dir_and_dist((p_pos[0], p_pos[1], p_pos[2]), (active.x, active.y, active.z), lang=lang)
+            txt = f"Cách {dist} khối hướng {d_str}." if lang == "vi" else f"{dist} blocks {d_str}."
+            return txt, dist, d_str
+        return ("Đang đi xa." if lang == "vi" else "Away on the road."), None, ""
+
+    async def _resolve_quest_ledger_entries(self, player: str, lang: str) -> list[dict[str, Any]]:
+        """Build live ledger entries (re-counts player inventory right now!)."""
+        p = sanitize_player(player)
+        quests = await self.memory.get_active_quests(player)
+        now = time.time()
+        entries: list[dict[str, Any]] = []
+        for q in quests:
+            nid = str(q.get("npc_id", "")).lower()
+            qt = str(q.get("quest_type", ""))
+            tg = str(q.get("target", ""))
+            need = int(q.get("required_count", 1))
+            if qt == "deliver_item":
+                have = await self.guardrails._count_item(p, tg)
+                obj_lbl = tg.split(":")[-1].replace("_", " ")
+            else:
+                have = int(q.get("progress", 0))
+                obj_lbl = "tên cướp" if lang == "vi" else "brigand"
+            ready = have >= need
+            loc_txt, dist, d_str = self._npc_location_hint(player, nid, lang)
+            rew = int(q.get("reward_emeralds", 0))
+            if nid == "god_aetherion":
+                rew_txt = "15 Đức tin, 2 táo vàng, 8 emerald." if lang == "vi" else "15 Favor, 2 golden apples, 8 emeralds."
+            elif rew == 0:
+                rew_txt = "Danh vọng Guild." if lang == "vi" else "Guild rep."
+            else:
+                rew_txt = f"{rew} emerald." if lang == "vi" else f"{rew} emeralds."
+            exp_at = float(q.get("expires_at", 0.0) or 0.0)
+            exp_txt = (format_time_left(exp_at - now, lang) + ".") if exp_at > now else ""
+            entries.append({
+                "id": int(q["id"]),
+                "npc_id": nid,
+                "npc_name": str(q.get("npc_name", nid.capitalize())),
+                "npc_short": self._short_npc_name(nid, str(q.get("npc_name", ""))),
+                "quest_type": qt,
+                "target": tg,
+                "required_count": need,
+                "current_count": min(have, need),
+                "raw_count": have,
+                "objective_label": obj_lbl,
+                "ready": ready,
+                "location_txt": loc_txt,
+                "distance": dist,
+                "direction": d_str,
+                "reward_txt": rew_txt,
+                "expires_txt": exp_txt,
+                "self_only": bool(q.get("self_only", False)),
+            })
+        od_q = self._odette_daily_state.get(player.lower()) or await self.memory.get_kv(f"odette_daily:{player.lower()}")
+        if isinstance(od_q, dict) and od_q.get("status") == "active" and od_q.get("qid"):
+            entries.append({
+                "id": 0,
+                "npc_id": "odette",
+                "npc_name": "Odette the Broker",
+                "npc_short": "Odette",
+                "quest_type": str(od_q.get("quest_type", "villager_trade")),
+                "target": str(od_q.get("target", "")),
+                "required_count": int(od_q.get("required_count", 1)),
+                "current_count": int(od_q.get("progress", 0)),
+                "raw_count": int(od_q.get("progress", 0)),
+                "objective_label": str(od_q.get("target", "task")),
+                "ready": int(od_q.get("progress", 0)) >= int(od_q.get("required_count", 1)),
+                "location_txt": "làng/trading hall" if lang == "vi" else "village/trading hall",
+                "distance": 0.0,
+                "direction": "",
+                "reward_txt": "Thân mật Odette." if lang == "vi" else "Odette affinity.",
+                "expires_txt": "",
+                "self_only": True,
+            })
+        return entries
+
+    async def _show_quest_ledger(self, player: str) -> None:
+        lang = self.settings.message_lang if self.settings.message_lang in {"en", "vi"} else "en"
+        entries = await self._resolve_quest_ledger_entries(player, lang)
+        completed = await self.memory.count_completed_quests(player)
+        lines = format_ledger_lines(entries, completed, lang)
+        await self.rcon.send_lines(sanitize_player(player), lines)
+
+    def _arm_quest_abandon(self, player: str, quest: dict[str, Any], scope_npc_id: str, is_vi: bool) -> str:
+        npc_name = str(quest.get("npc_name", quest.get("npc_id", "NPC")))
+        self._pending_quest_abandon[player.lower()] = {
+            "quest_id": int(quest["id"]),
+            "npc_id": str(quest["npc_id"]),
+            "npc_name": npc_name,
+            "scope_npc_id": scope_npc_id,
+            "expires_at": time.time() + 30.0,
+            "is_vi": is_vi,
+        }
+        return (
+            f"Bạn chắc chắn muốn bỏ nhiệm vụ của {npc_name}? Gõ 'ừ' trong 30 giây để xác nhận (không mất danh vọng, chờ 30 phút mới nhận lại)."
+            if is_vi
+            else f"Drop your task from {npc_name}? Say 'yes' within 30s to confirm (no rep loss, 30m wait for them)."
+        )
+
+    async def _handle_quest_drop_command(self, player: str, target_tok: str) -> None:
+        lang = self.settings.message_lang if self.settings.message_lang in {"en", "vi"} else "en"
+        is_vi = lang == "vi"
+        quests = await self.memory.get_active_quests(player)
+        match = next(
+            (
+                q for q in quests
+                if target_tok in {str(q["npc_id"]).lower(), self._short_npc_name(str(q["npc_id"])).lower()}
+                or (target_tok and target_tok in str(q["npc_name"]).lower())
+            ),
+            None,
+        )
+        if not match:
+            msg = (
+                f"Không tìm thấy nhiệm vụ đang làm từ '{target_tok}'."
+                if is_vi
+                else f"No active task found from '{target_tok}'."
+            )
+            await self.rcon.system_notice(player, msg, "yellow")
+            return
+        prompt = self._arm_quest_abandon(player, match, scope_npc_id="cmd", is_vi=is_vi)
+        await self.rcon.system_notice(player, prompt, "yellow")
+
+    async def _build_quest_grounding_block(self, player: str, npc_id: str, message: str) -> str:
+        lang = "vi" if _is_vietnamese(message) else "en"
+        entries = await self._resolve_quest_ledger_entries(player, lang)
+        parts: list[str] = []
+        scoped = entries if npc_id == "aldric" else [e for e in entries if e["npc_id"] == npc_id]
+        if scoped:
+            parts.append("EXACT SERVER QUEST LEDGER (DO NOT alter any number, reward, or location):")
+            for e in scoped:
+                parts.append(
+                    f"- {e['npc_short']}: {e['current_count']}/{e['required_count']} {e['objective_label']} "
+                    f"({'READY' if e['ready'] else 'IN PROGRESS'}; {e['reward_txt']} {e['location_txt']})"
+                )
+        hinted_item = self.quest_guides.find_target_from_message(message)
+        if hinted_item:
+            parts.append(self.quest_guides.prompt_block(hinted_item[0], hinted_item[1], hired_workers=self._hired_workers_for(player)))
+        elif scoped:
+            q0 = scoped[0]
+            parts.append(
+                self.quest_guides.prompt_block(
+                    q0["quest_type"], q0["target"], hired_workers=self._hired_workers_for(player), self_only=bool(q0["self_only"])
+                )
+            )
+        return "\n".join(parts)
+
+    async def _handle_quest_info_tool(
+        self, player: str, npc_id: str, message: str, *, mode: str, is_vi: bool
+    ) -> tuple[str, list[str]]:
+        lang = "vi" if is_vi else "en"
+        entries = await self._resolve_quest_ledger_entries(player, lang)
+        own = next((e for e in entries if e["npc_id"] == npc_id), None)
+        hired = self._hired_workers_for(player)
+
+        if npc_id == "aldric":
+            if mode == "guide":
+                pair = self.quest_guides.find_target_from_message(message)
+                if not pair and entries:
+                    pair = (entries[0]["quest_type"], entries[0]["target"])
+                if not pair:
+                    return (
+                        ("Ta chưa thấy món nào để tra trong sổ. Hãy nói rõ tên vật phẩm hoặc hỏi người giao việc."
+                         if is_vi else "Name the item you seek, or ask the merchant who gave the errand."),
+                        [],
+                    )
+                tip = self.quest_guides.next_tip(player, pair[0], pair[1], lang, hired_workers=hired)
+                holder = next((e for e in entries if e["quest_type"] == pair[0] and e["target"] == pair[1]), None)
+                if holder and holder["npc_id"] != "aldric":
+                    tail = f" Hỏi {holder['npc_short']} để nghe chỉ dẫn kỹ hơn." if is_vi else f" Ask {holder['npc_short']} for finer tips."
+                    return (tip + tail, [])
+                return (tip, [])
+            completed = await self.memory.count_completed_quests(player)
+            lines = format_ledger_lines(entries, completed, lang)
+            speech = (
+                "Đây là toàn bộ ghi chép nhiệm vụ hiện tại của ngươi."
+                if is_vi
+                else "Here stands your full chronicle of active tasks."
+            )
+            return (speech, lines)
+
+        # Quest-giver NPC (detailed guide or own task status)
+        if mode == "guide":
+            pair = self.quest_guides.find_target_from_message(message)
+            if not pair and own:
+                pair = (own["quest_type"], own["target"])
+            if pair and (own or any(t == pair[1] for _qt, t, _c, _r, _s in REGULAR_QUEST_POOLS.get(npc_id, []) + REDEMPTION_QUEST_POOLS.get(npc_id, []))):
+                self_only = bool(own["self_only"]) if own else False
+                tip = self.quest_guides.next_tip(player, pair[0], pair[1], lang, hired_workers=hired, self_only=self_only)
+                return (tip, [])
+        if own:
+            completed = await self.memory.count_completed_quests(player)
+            lines = format_ledger_lines([own], completed, lang)
+            if mode == "where":
+                return (f"{own['npc_short']}: {own['location_txt']}", lines)
+            return (
+                f"Việc của ta hiện đạt {own['current_count']}/{own['required_count']} {own['objective_label']}."
+                if is_vi
+                else f"My task stands at {own['current_count']}/{own['required_count']} {own['objective_label']}.",
+                lines,
+            )
+
+        # Unrelated NPC politely directs to Aldric or the quest-giver
+        if entries:
+            givers = ", ".join(e["npc_short"] for e in entries[:2])
+            return (
+                (f"Ta không giữ sổ nhiệm vụ của người khác đâu, {player} — hãy hỏi Aldric hoặc {givers}."
+                 if is_vi else f"I keep no ledger of others' errands, {player} — ask Aldric or {givers}."),
+                [],
+            )
+        return (
+            (f"Hiện ta không có nhiệm vụ nào của ngươi, {player} — hãy hỏi Aldric hoặc gõ !quests."
+             if is_vi else f"I hold no task for you, {player} — ask Aldric or type !quests."),
+            [],
+        )
+
+    async def _handle_abandon_quest_tool(
+        self, player: str, npc_id: str, *, hint: str | None, is_vi: bool
+    ) -> str:
+        quests = await self.memory.get_active_quests(player)
+        if not quests:
+            return (
+                "Ngươi hiện chưa có nhiệm vụ nào để bỏ."
+                if is_vi
+                else "You hold no active task to drop."
+            )
+        if npc_id == "aldric":
+            if hint:
+                match = next((q for q in quests if str(q["npc_id"]).lower() == hint.lower()), None)
+                if match:
+                    return self._arm_quest_abandon(player, match, scope_npc_id="aldric", is_vi=is_vi)
+            if len(quests) == 1:
+                return self._arm_quest_abandon(player, quests[0], scope_npc_id="aldric", is_vi=is_vi)
+            names = ", ".join(self._short_npc_name(str(q["npc_id"]), str(q["npc_name"])) for q in quests)
+            return (
+                f"Ngươi muốn bỏ nhiệm vụ của ai? Hiện có: {names}."
+                if is_vi
+                else f"Which task should I cross out? Active: {names}."
+            )
+        own = next((q for q in quests if str(q["npc_id"]).lower() == npc_id), None)
+        if own:
+            return self._arm_quest_abandon(player, own, scope_npc_id=npc_id, is_vi=is_vi)
+        givers = ", ".join(self._short_npc_name(str(q["npc_id"]), str(q["npc_name"])) for q in quests[:2])
+        return (
+            f"Ta không hủy được việc do người khác giao, {player} — hãy hỏi Aldric hoặc {givers}."
+            if is_vi
+            else f"I cannot cancel another merchant's errand, {player} — ask Aldric or {givers}."
+        )
+
+    def _is_player_near_hostile_roaming(self, player: str, max_dist: float = 28.0) -> bool:
+        p_pos = self.player_positions.get(player)
+        if not p_pos:
+            return False
+        for act in self.active_roaming.values():
+            if act.stance == "hostile" and act.dimension == p_pos[3]:
+                if self._dist((p_pos[0], p_pos[1], p_pos[2]), (act.x, act.y, act.z)) <= max_dist:
+                    return True
+        return False
+
+    async def _tick_quest_ravens(self, now: float, *, force_item_check: bool = False) -> None:
+        """Send Aldric's private crow letters once per (quest_id, kind), deferred during combat/AFK."""
+        should_check_items = force_item_check or (now - self._raven_last_check_at) >= 60.0
+        if should_check_items:
+            self._raven_last_check_at = now
+        if not should_check_items and not self._raven_bandit_ready_queue:
+            return
+        lang = self.settings.message_lang if self.settings.message_lang in {"en", "vi"} else "en"
+
+        # Drain queued bandit-quest-ready notices first (if safe!)
+        kept_queue: list[tuple[str, int, str]] = []
+        for q_player, q_id, q_npc_name in self._raven_bandit_ready_queue:
+            if q_player not in self.online_players:
+                continue
+            p_low = q_player.lower()
+            if not await self.memory.get_kv(f"quest_ravens:{p_low}", True):
+                continue
+            snap_act = self._snapshot_activity.get(p_low)
+            if snap_act and (snap_act.get("state") in {"AFK", "MANUAL_AFK", "AUTO_FARM"} or snap_act.get("in_combat")):
+                kept_queue.append((q_player, q_id, q_npc_name))
+                continue
+            if self._is_player_near_hostile_roaming(q_player):
+                kept_queue.append((q_player, q_id, q_npc_name))
+                continue
+            dedup_key = f"raven_sent:{q_id}:ready"
+            if not await self.memory.get_kv(dedup_key, False):
+                await self.rcon.system_notice(q_player, self._msg("raven_ready", npc=q_npc_name), "aqua")
+                await self.memory.set_kv(dedup_key, True)
+                self._raven_last_sent_at[p_low] = now
+        self._raven_bandit_ready_queue = kept_queue
+
+        if not should_check_items:
+            return
+
+        for player in list(self.online_players):
+            p_low = player.lower()
+            if not await self.memory.get_kv(f"quest_ravens:{p_low}", True):
+                continue
+            snap_act = self._snapshot_activity.get(p_low)
+            if snap_act and (snap_act.get("state") in {"AFK", "MANUAL_AFK", "AUTO_FARM"} or snap_act.get("in_combat")):
+                continue
+            if self._is_player_near_hostile_roaming(player):
+                continue
+
+            entries = await self._resolve_quest_ledger_entries(player, lang)
+            if not entries:
+                continue
+            last_sent = self._raven_last_sent_at.get(p_low, 0.0)
+            for e in entries:
+                qid = e["id"]
+                npc_short = e["npc_short"]
+                q_rows = await self.memory.get_active_quests(player, npc_id=e["npc_id"])
+                exp_at = float(q_rows[0].get("expires_at", 0.0) or 0.0) if q_rows else 0.0
+                if exp_at > 0.0 and exp_at <= now:
+                    continue
+                # 1. 'ready' bypasses the 10-minute spacing rule
+                if e["ready"]:
+                    k_ready = f"raven_sent:{qid}:ready"
+                    if not await self.memory.get_kv(k_ready, False):
+                        await self.rcon.system_notice(player, self._msg("raven_ready", npc=npc_short), "aqua")
+                        await self.memory.set_kv(k_ready, True)
+                        self._raven_last_sent_at[p_low] = now
+                        last_sent = now
+                        continue
+                # 2. 'npc_near' (<= 64 blocks) & 'expiring_1h' obey 10-minute spacing
+                if (now - last_sent) < 600.0:
+                    continue
+                if e["distance"] is not None and int(e["distance"]) <= 64 and e["npc_id"] in self.active_roles:
+                    k_near = f"raven_sent:{qid}:npc_near"
+                    if not await self.memory.get_kv(k_near, False):
+                        await self.rcon.system_notice(
+                            player,
+                            self._msg("raven_npc_near", npc=npc_short, dist=int(e["distance"]), dir=e["direction"]),
+                            "aqua",
+                        )
+                        await self.memory.set_kv(k_near, True)
+                        self._raven_last_sent_at[p_low] = now
+                        last_sent = now
+                        continue
+                if exp_at > now and (exp_at - now) <= 3600.0:
+                    k_exp = f"raven_sent:{qid}:expiring_1h"
+                    if not await self.memory.get_kv(k_exp, False):
+                        await self.rcon.system_notice(player, self._msg("raven_expiring", npc=npc_short), "gold")
+                        await self.memory.set_kv(k_exp, True)
+                        self._raven_last_sent_at[p_low] = now
+                        last_sent = now
+                        continue
 
     async def _maybe_run_db_maintenance(self, now: float, backup_dir: Path | None = None) -> None:
         if (now - self._last_db_backup_at) >= 21600.0:
@@ -6614,10 +9398,7 @@ class WorldDirector:
                 f"execute at {sanitize_player(player)} run playsound minecraft:event.raid.horn master @a[distance=..64] ~ ~ ~ 0.8 0.9"
             )
             await self.rcon.system_notice_near(
-                player,
-                56,
-                f"☠ SYNDICATE BOUNTY HUNTERS! Your undefeated streak drew blood — {' & '.join(names)} have been dispatched to hunt @{player}!",
-                "red",
+                player, 56, self._msg("bounty_hunters", player=player), "red"
             )
             log.info("Dispatched Syndicate Hunter Pair %s against undefeated Hard/Hardcore master %s", names, player)
             return True
@@ -6741,9 +9522,7 @@ class WorldDirector:
                 )
                 await self.rcon.command(f"humanai duel {a.mc_name} {b.mc_name}")
                 await self.rcon.system_notice_near(
-                    near_p, 42,
-                    f"⚔ FACTION SKIRMISH! {ca['display_name']} is clashing with {cb['display_name']} nearby!",
-                    "yellow",
+                    near_p, 42, self._msg("faction_skirmish", npc=ca["display_name"], target=cb["display_name"]), "yellow"
                 )
                 log.info("Triggered live Faction Skirmish: %s vs %s near %s", a.mc_name, b.mc_name, near_p)
                 return
@@ -6818,16 +9597,11 @@ class WorldDirector:
                     )
                     compass = compass_direction(ex - px, ez - pz)
                     dist_m = int(math.hypot(ex - px, ez - pz))
-                    names = [self.roaming_cfgs[n]["display_name"] for n in spawned_ids]
                     await self.rcon.command(
                         f"execute at {sanitize_player(target_p)} run playsound minecraft:event.raid.horn master @a[distance=..64] ~ ~ ~ 0.8 0.85"
                     )
                     await self.rcon.system_notice_near(
-                        target_p,
-                        64,
-                        f"🩸 WORLD EVENT — CRIMSON HUNT! {' & '.join(names)} prowl to the {compass} (~{dist_m}m)! "
-                        f"Shatter their night raid for DOUBLE BOUNTY (2 Diamonds + 8 Emeralds + 20 Valoria Knights Rep)!",
-                        "red",
+                        target_p, 64, self._msg("crimson_hunt_start", dir=compass, dist=dist_m), "red"
                     )
                     # Celestial Omen: Aetherion warns devoted players (Favor >= 25) and grants brief Resistance I (45s)!
                     p_fav = await self.memory.get_divine_favor(target_p)
@@ -6882,16 +9656,11 @@ class WorldDirector:
                 )
                 compass = compass_direction(m1.x - px, m1.z - pz)
                 dist_m = int(math.hypot(m1.x - px, m1.z - pz))
-                n1 = self.role_cfgs[pair_m[0]]["display_name"]
-                n2 = self.role_cfgs[pair_m[1]]["display_name"]
                 await self.rcon.command(
                     f"execute at {sanitize_player(target_p)} run playsound minecraft:block.bell.use master @a[distance=..64] ~ ~ ~ 0.8 1.0"
                 )
                 await self.rcon.system_notice_near(
-                    target_p,
-                    64,
-                    f"✦ WORLD EVENT — GRAND CARAVAN! {n1} & {n2} have set up market stalls to the {compass} (~{dist_m}m) under Knight escort!",
-                    "aqua",
+                    target_p, 64, self._msg("grand_caravan_start", dir=compass, dist=dist_m), "aqua"
                 )
                 log.info("Started World Event 'grand_caravan' (%s) near %s", pair_m, target_p)
                 return
@@ -6948,11 +9717,7 @@ class WorldDirector:
             f"execute at {sanitize_player(target_p)} run playsound minecraft:event.raid.horn master @a[distance=..64] ~ ~ ~ 0.65 1.1"
         )
         await self.rcon.system_notice_near(
-            target_p,
-            64,
-            f"⚠ WORLD EVENT: {m_cfg['display_name']} is being ambushed by Outlaws to the {compass} (~{dist_m}m)! "
-            f"Defeat the bandits to earn +15 Guild Rep & a Special Deal!",
-            "gold",
+            target_p, 64, self._msg("merchant_ambush_start", npc=m_cfg["display_name"], dir=compass, dist=dist_m), "gold"
         )
         log.info("Started World Event 'merchant_ambush' (%s + %s) near %s", merch_id, spawned_ids_amb, target_p)
 

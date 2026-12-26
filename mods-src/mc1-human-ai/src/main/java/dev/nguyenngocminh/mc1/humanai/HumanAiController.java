@@ -105,6 +105,30 @@ public final class HumanAiController {
         if (state.companionBuffCooldownTicks > 0) state.companionBuffCooldownTicks--;
         if (state.milkCooldownTicks > 0) state.milkCooldownTicks--;
         if (state.voidSaveCooldownTicks > 0) state.voidSaveCooldownTicks--;
+        if (state.postBlinkAttackLockTicks > 0) state.postBlinkAttackLockTicks--;
+
+        // HP.3: Finish any pending combat blink telegraph (0.5s particles/sound -> teleport -> 0.75s attack lock!)
+        if (state.pendingBlinkTicks > 0) {
+            state.pendingBlinkTicks--;
+            if (state.pendingBlinkTicks == 0 && state.pendingBlinkLanding != null && state.pendingBlinkMove != HpBlinkPolicy.TeleportMove.NONE) {
+                HumanPathfinder.UnstuckPlan p = new HumanPathfinder.UnstuckPlan(state.pendingBlinkMove, state.pendingBlinkLanding, null);
+                Vec3 dest = state.pendingBlinkDest != null ? state.pendingBlinkDest : state.pendingBlinkLanding;
+                HpBlinkPolicy.TeleportMove applied = HumanPathfinder.applyUnstuckPlan(bot, dest, p, manager, true);
+                if (applied != HpBlinkPolicy.TeleportMove.NONE) {
+                    state.lastTeleportTick = serverTick;
+                    state.lastTeleportMove = applied;
+                    state.postBlinkAttackLockTicks = HpBlinkPolicy.POST_BLINK_ATTACK_LOCK_TICKS;
+                    state.navPath = List.of();
+                    state.navIndex = 0;
+                    state.lastPathTick = -100L;
+                    state.stuckTicks = 0;
+                }
+                state.pendingBlinkMove = HpBlinkPolicy.TeleportMove.NONE;
+                state.pendingBlinkLanding = null;
+                state.pendingBlinkDest = null;
+            }
+            return;
+        }
         if (state.emoteTicks > 0) {
             state.emoteTicks--;
             if (state.emoteTicks == 0) {
@@ -162,7 +186,9 @@ public final class HumanAiController {
         }
 
         if (bot.isInWater() || bot.isInLava()) {
-            triggerJump(pack, state, 2);
+            NpcWaterHelper.setSwimUp(bot, pack, state.waterTracker, true);
+        } else {
+            NpcWaterHelper.setSwimUp(bot, pack, state.waterTracker, false);
         }
 
         // Human-like Water MLG / Fire Extinguish (auto-cleaned after 1.1s, never ruins builds!)
@@ -200,13 +226,15 @@ public final class HumanAiController {
             }
         }
 
-        // v3.7 Anti-Void Guard in The End (never dies cheaply to fishing-rod / wind-charge knocks into the Void!)
-        if (state.voidSaveCooldownTicks == 0
+        // v3.7 / HP.3 Anti-Void Guard in The End (shared HP.3 cooldown: VOID_SAVE = 60s scaled)
+        if (HpBlinkPolicy.isTeleportReady(serverTick, state.lastTeleportTick, state.lastTeleportMove, true,
+                    HpBlinkPolicy.getConfiguredPvpCooldownPercent(), HpBlinkPolicy.getConfiguredNavCooldownSeconds())
                 && bot.level().dimension().equals(net.minecraft.world.level.Level.END)
                 && bot.getY() < 48.0
                 && bot.getDeltaMovement().y < -0.40) {
             Vec3 safeHome = HumanPathfinder.findSafeStandNear(bot.level(), state.homePos, state.homePos, 8.0);
             if (safeHome != null && safeHome.y >= 50.0) {
+                double dVoid = safeHome.distanceTo(bot.position());
                 int pearlSlot = findHotbarItem(bot, Items.ENDER_PEARL);
                 if (pearlSlot >= 0) {
                     bot.getInventory().getItem(pearlSlot).shrink(1);
@@ -216,8 +244,15 @@ public final class HumanAiController {
                 bot.resetFallDistance();
                 bot.teleportTo(safeHome.x, safeHome.y, safeHome.z);
                 bot.level().sendParticles(ParticleTypes.REVERSE_PORTAL, safeHome.x, safeHome.y + 1.0, safeHome.z, 24, 0.5, 0.8, 0.5, 0.12);
-                state.voidSaveCooldownTicks = 240; // 12s cooldown
-                HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] PVP_SKILL {} VOID_BLINK_SAVE", state.botName);
+                state.lastTeleportTick = serverTick;
+                state.lastTeleportMove = HpBlinkPolicy.TeleportMove.VOID_SAVE;
+                state.postBlinkAttackLockTicks = HpBlinkPolicy.POST_BLINK_ATTACK_LOCK_TICKS;
+                long cdVoid = HpBlinkPolicy.combatCooldownTicks(HpBlinkPolicy.TeleportMove.VOID_SAVE, HpBlinkPolicy.getConfiguredPvpCooldownPercent());
+                HumanAiManager.LOGGER.info(String.format(
+                        java.util.Locale.ROOT,
+                        "[MC1-HUMAN-AI] TELEPORT %s move=VOID_SAVE combat=true cd_ticks=%d dist=%.1f tick=%d",
+                        state.botName, cdVoid, dVoid, serverTick
+                ));
                 return;
             }
         }
@@ -227,13 +262,49 @@ public final class HumanAiController {
             tryOpenDoorAhead(bot, state, state.currentYaw);
         }
 
+        // HP.3 (P-11): Intentional stillness (drawing bow/crossbow/trident, shielding, eating, pause, look-focus) NEVER counts as stuck!
+        boolean intentionalStill = bot.isUsingItem()
+                || state.bowDrawTicks > 0
+                || state.crossbowChargeTicks > 0
+                || state.tridentChargeTicks > 0
+                || state.shieldTicks > 0
+                || state.isEatingGapple
+                || state.isEatingChorus
+                || state.pauseTicks > 0
+                || state.lookFocusTicks > 0;
         Vec3 curPos = bot.position();
-        if (curPos.distanceToSqr(state.lastPos) < 0.004) {
-            state.stuckTicks++;
-        } else {
+        boolean verticalMode = bot.isInWater() || bot.onClimbable();
+        if (intentionalStill) {
             state.stuckTicks = 0;
+            state.anchorStuckTicks = 0;
+            state.stuckAnchorPos = curPos;
+        } else {
+            if (state.lastPos != null && HpBlinkPolicy.isStuckStep(
+                    curPos.x - state.lastPos.x,
+                    curPos.y - state.lastPos.y,
+                    curPos.z - state.lastPos.z,
+                    verticalMode)) {
+                state.stuckTicks++;
+            } else {
+                state.stuckTicks = 0;
+            }
+            if (state.stuckAnchorPos == null || !HpBlinkPolicy.isWithinStuckAnchor(
+                    curPos.x - state.stuckAnchorPos.x,
+                    curPos.y - state.stuckAnchorPos.y,
+                    curPos.z - state.stuckAnchorPos.z,
+                    verticalMode)) {
+                state.stuckAnchorPos = curPos;
+                state.anchorStuckTicks = 0;
+            } else {
+                state.anchorStuckTicks++;
+            }
         }
         state.lastPos = curPos;
+
+        // HP.4: When universal per-tick water guard is swimming this non-combat NPC ashore, don't override movement!
+        if (manager != null && manager.isWaterGuardActive(state.botName)) {
+            return;
+        }
 
         switch (state.stance) {
             case HOSTILE -> tickHostile(bot, pack, state, manager, serverTick);
@@ -295,13 +366,17 @@ public final class HumanAiController {
     ) {
         ServerPlayer owner = (state.ownerUuid != null) ? findPlayerByUuid(bot, state.ownerUuid) : null;
         float hpRatio = bot.getHealth() / Math.max(1.0f, bot.getMaxHealth());
+        boolean v2 = manager.isCompanionV2Enabled();
+        if (v2 && state.companionTier == H5CompanionPolicy.Tier.ELITE && (state.tickAge % 15) == 0) {
+            bot.level().sendParticles(ParticleTypes.END_ROD, bot.getX(), bot.getY() + 1.0, bot.getZ(), 2, 0.25, 0.4, 0.25, 0.01);
+        }
 
         // Self-heal with Golden Apple if injured!
         if (state.isEatingGapple) {
             tickEatConsumable(bot, pack, state, owner != null ? owner : bot, 4.0);
             return;
         }
-        if (hpRatio < 0.50f) {
+        if (hpRatio < (v2 ? H5CompanionPolicy.LOW_HP_RETREAT_RATIO : 0.50f)) {
             int appleSlot = findHotbarItem(bot, Items.GOLDEN_APPLE);
             if (appleSlot >= 0) {
                 startEatConsumable(bot, pack, state, appleSlot, false);
@@ -320,9 +395,14 @@ public final class HumanAiController {
         LivingEntity threat = resolveCompanionThreat(bot, state, owner, manager);
         if (threat != null) {
             pack.setSneaking(false);
-            tickFightMob(bot, pack, state, threat);
+            if (v2 && (manager.getServerTick() - state.lastCompanionPosScoreTick) >= H5CompanionPolicy.TACTICAL_RESCORE_TICKS) {
+                state.lastCompanionPosScoreTick = manager.getServerTick();
+                state.companionTacticalPos = pickCompanionTacticalPos(bot, state, owner, threat, hpRatio);
+            }
+            tickFightMob(bot, pack, state, threat, owner, manager);
             return;
         }
+        state.companionTacticalPos = null;
 
         stopActiveCombatItems(bot, pack, state);
         syncNightTorch(bot, state);
@@ -356,7 +436,15 @@ public final class HumanAiController {
             return;
         }
         if (distOwner > 4.2) {
-            moveTowardPoint(bot, pack, state, manager, owner.position(), distOwner > 6.5);
+            if (v2) {
+                manager.getNavigator().stepToward(
+                        bot, state.navSession, owner.position(), 3.2, distOwner > 6.5, false,
+                        state.ownerName == null ? "" : state.ownerName.toLowerCase(java.util.Locale.ROOT),
+                        manager, manager.getServerTick()
+                );
+            } else {
+                moveTowardPoint(bot, pack, state, manager, owner.position(), distOwner > 6.5);
+            }
         } else {
             pack.setForward(0.0f);
             pack.setStrafing(0.0f);
@@ -371,6 +459,31 @@ public final class HumanAiController {
             ServerPlayer owner,
             HumanAiManager manager
     ) {
+        if (manager.isCompanionV2Enabled()) {
+            long nowT = manager.getServerTick();
+            if (state.ownerAttackTargetUuid != null && (nowT - state.ownerAttackTargetTick) <= 100L) {
+                Entity e = bot.level().getEntity(state.ownerAttackTargetUuid);
+                if (e instanceof LivingEntity le && le.isAlive() && !le.isRemoved() && bot.distanceTo(le) <= 22.0) {
+                    boolean ok = !(le instanceof ServerPlayer sp && !manager.isFakeOrManagedPlayer(sp))
+                            || (HumanAiManager.isCompanionPvpEnabled() && bot.level().isPvpAllowed());
+                    if (ok) {
+                        state.mobTargetUuid = le.getUUID();
+                        return le;
+                    }
+                }
+            }
+            if (state.ownerAttackerUuid != null && (nowT - state.ownerAttackerTick) <= 100L) {
+                Entity e = bot.level().getEntity(state.ownerAttackerUuid);
+                if (e instanceof LivingEntity le && le.isAlive() && !le.isRemoved() && bot.distanceTo(le) <= 22.0) {
+                    boolean ok = !(le instanceof ServerPlayer sp && !manager.isFakeOrManagedPlayer(sp))
+                            || (HumanAiManager.isCompanionPvpEnabled() && bot.level().isPvpAllowed());
+                    if (ok) {
+                        state.mobTargetUuid = le.getUUID();
+                        return le;
+                    }
+                }
+            }
+        }
         if (state.mobTargetUuid != null) {
             Entity e = bot.level().getEntity(state.mobTargetUuid);
             if (e instanceof LivingEntity le && le.isAlive() && !le.isRemoved() && bot.distanceTo(le) <= 22.0) {
@@ -490,16 +603,131 @@ public final class HumanAiController {
         return best;
     }
 
+    private static Vec3 pickCompanionTacticalPos(
+            ServerPlayer bot,
+            HumanAiState state,
+            ServerPlayer owner,
+            LivingEntity threat,
+            double hpRatio
+    ) {
+        ServerLevel level = bot.level();
+        Vec3 ownerPos = (owner != null && owner.level() == level) ? owner.position() : bot.position();
+        Vec3 threatPos = threat.position();
+        BlockPos base = bot.blockPosition();
+        List<Creeper> creepers = level.getEntitiesOfClass(
+                Creeper.class,
+                bot.getBoundingBox().inflate(H5CompanionPolicy.TACTICAL_SCAN_RADIUS + 4),
+                c -> c.isAlive() && (c.isIgnited() || c.getSwellDir() > 0)
+        );
+        Vec3 bestPos = null;
+        double bestScore = Double.NEGATIVE_INFINITY;
+        int r = H5CompanionPolicy.TACTICAL_SCAN_RADIUS;
+        for (int dx = -r; dx <= r; dx += 2) {
+            for (int dz = -r; dz <= r; dz += 2) {
+                if (dx * dx + dz * dz > r * r) continue;
+                for (int dy : new int[]{0, 1, -1, 2}) {
+                    BlockPos bp = base.offset(dx, dy, dz);
+                    if (!level.isLoaded(bp) || !HumanPathfinder.isWalkableStand(level, bp)) continue;
+                    boolean nearDanger = HumanPathfinder.isDangerousBlock(level.getBlockState(bp.below()))
+                            || !level.isLoaded(bp.below(4))
+                            || (level.getBlockState(bp.below(2)).isAir()
+                                && level.getBlockState(bp.below(3)).isAir()
+                                && level.getBlockState(bp.below(4)).isAir());
+                    if (!nearDanger) {
+                        for (int ox = -1; ox <= 1 && !nearDanger; ox++) {
+                            for (int oz = -1; oz <= 1 && !nearDanger; oz++) {
+                                if (level.getBlockState(bp.offset(ox, -1, oz)).is(Blocks.LAVA)) {
+                                    nearDanger = true;
+                                }
+                            }
+                        }
+                    }
+                    boolean nearCreeper = false;
+                    for (Creeper c : creepers) {
+                        if (c.distanceToSqr(bp.getX() + 0.5, bp.getY(), bp.getZ() + 0.5) <= 25.0) {
+                            nearCreeper = true;
+                            break;
+                        }
+                    }
+                    double sc = H5CompanionPolicy.scoreTacticalCell(
+                            state.companionRole,
+                            bp.getX() + 0.5, bp.getY(), bp.getZ() + 0.5,
+                            ownerPos.x, ownerPos.y, ownerPos.z,
+                            threatPos.x, threatPos.y, threatPos.z,
+                            bot.hasLineOfSight(threat),
+                            nearDanger,
+                            nearCreeper,
+                            hpRatio
+                    );
+                    if (sc > bestScore) {
+                        bestScore = sc;
+                        bestPos = new Vec3(bp.getX() + 0.5, bp.getY(), bp.getZ() + 0.5);
+                    }
+                    break;
+                }
+            }
+        }
+        return bestPos;
+    }
+
+    private static boolean isShotBlockedByAnyAlly(
+            ServerPlayer bot,
+            LivingEntity target,
+            ServerPlayer owner,
+            HumanAiManager manager
+    ) {
+        Vec3 start = bot.getEyePosition();
+        Vec3 end = target.getEyePosition();
+        if (owner != null && owner.isAlive() && owner.level() == bot.level()) {
+            Vec3 op = owner.position().add(0, owner.getBbHeight() * 0.5, 0);
+            if (H5CompanionPolicy.isLineOfFireBlockedByAlly(
+                    start.x, start.y, start.z, end.x, end.y, end.z,
+                    op.x, op.y, op.z, H5CompanionPolicy.FRIENDLY_FIRE_CORRIDOR_RADIUS)) {
+                return true;
+            }
+        }
+        if (manager != null) {
+            for (HumanAiState st : manager.listStates()) {
+                if (!st.isCompanion || st.key.equals(bot.getScoreboardName().toLowerCase(java.util.Locale.ROOT))) continue;
+                ServerPlayer ally = manager.findOnlinePlayer(bot.level().getServer(), st.botName);
+                if (ally == null || ally == bot || ally.level() != bot.level()) continue;
+                Vec3 ap = ally.position().add(0, ally.getBbHeight() * 0.5, 0);
+                if (H5CompanionPolicy.isLineOfFireBlockedByAlly(
+                        start.x, start.y, start.z, end.x, end.y, end.z,
+                        ap.x, ap.y, ap.z, H5CompanionPolicy.FRIENDLY_FIRE_CORRIDOR_RADIUS)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     private static void tickFightMob(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, LivingEntity mob) {
+        tickFightMob(bot, pack, state, mob, null, null);
+    }
+
+    private static void tickFightMob(
+            ServerPlayer bot,
+            EntityPlayerActionPack pack,
+            HumanAiState state,
+            LivingEntity mob,
+            ServerPlayer owner,
+            HumanAiManager manager
+    ) {
         double dist = bot.distanceTo(mob);
         float hpRatio = bot.getHealth() / Math.max(1.0f, bot.getMaxHealth());
+        boolean v2 = manager != null && manager.isCompanionV2Enabled();
 
         // Self-heal with Golden Apple if mobs chunked this NPC!
         if (state.isEatingGapple) {
+            if (v2 && hpRatio < H5CompanionPolicy.LOW_HP_RETREAT_RATIO && state.companionTacticalPos != null) {
+                manager.getNavigator().stepToward(bot, state.navSession, state.companionTacticalPos, 1.5, true, false,
+                        state.ownerName == null ? "" : state.ownerName.toLowerCase(java.util.Locale.ROOT), manager, manager.getServerTick());
+            }
             tickEatConsumable(bot, pack, state, mob, dist);
             return;
         }
-        if (hpRatio < 0.45f) {
+        if (hpRatio < (v2 ? H5CompanionPolicy.LOW_HP_RETREAT_RATIO : 0.45f)) {
             int appleSlot = findHotbarItem(bot, Items.GOLDEN_APPLE);
             if (appleSlot >= 0) {
                 startEatConsumable(bot, pack, state, appleSlot, false);
@@ -510,13 +738,30 @@ public final class HumanAiController {
 
         int bowSlot = findHotbarItem(bot, Items.BOW);
         if ((state.style.prefersBow || mob instanceof Creeper) && bowSlot >= 0 && hasArrowInInventory(bot) && dist >= 4.2) {
+            // H5 0-friendly-fire guard: never draw or release if owner/companion sits in line of fire!
+            if (v2 && isShotBlockedByAnyAlly(bot, mob, owner, manager)) {
+                if (bot.isUsingItem()) {
+                    bot.stopUsingItem();
+                }
+                state.bowDrawTicks = 0;
+                pack.setForward(0.0f);
+                pack.setStrafing(state.strafeDir * 0.9f);
+                pack.setSprinting(false);
+                smoothLookAt(bot, pack, state, mob.getEyePosition(), 22.0f);
+                return;
+            }
             if (bot.getInventory().getSelectedSlot() != bowSlot) {
                 bot.getInventory().setSelectedSlot(bowSlot);
             }
             smoothLookAt(bot, pack, state, mob.getEyePosition(), 22.0f);
-            pack.setForward(dist < 7.5 ? -0.85f : (dist > 15.0 ? 0.9f : 0.0f));
-            pack.setStrafing(state.strafeDir * 0.65f);
-            pack.setSprinting(false);
+            if (v2 && state.companionTacticalPos != null && bot.position().distanceTo(state.companionTacticalPos) > 1.8) {
+                manager.getNavigator().stepToward(bot, state.navSession, state.companionTacticalPos, 1.5, dist > 16.0, false,
+                        state.ownerName == null ? "" : state.ownerName.toLowerCase(java.util.Locale.ROOT), manager, manager.getServerTick());
+            } else {
+                pack.setForward(dist < 7.5 ? -0.85f : (dist > 15.0 ? 0.9f : 0.0f));
+                pack.setStrafing(state.strafeDir * 0.65f);
+                pack.setSprinting(false);
+            }
             if (!bot.isUsingItem()) {
                 if (state.bowCooldownTicks == 0 && bot.hasLineOfSight(mob)) {
                     bot.gameMode.useItem(bot, bot.level(), bot.getMainHandItem(), InteractionHand.MAIN_HAND);
@@ -525,7 +770,11 @@ public final class HumanAiController {
             } else {
                 state.bowDrawTicks++;
                 if (state.bowDrawTicks >= 18) {
-                    bot.releaseUsingItem();
+                    if (v2 && isShotBlockedByAnyAlly(bot, mob, owner, manager)) {
+                        bot.stopUsingItem();
+                    } else {
+                        bot.releaseUsingItem();
+                    }
                     state.bowDrawTicks = 0;
                     state.bowCooldownTicks = 8;
                 }
@@ -536,7 +785,14 @@ public final class HumanAiController {
         selectPrimarySlot(bot, false);
         smoothLookAt(bot, pack, state, mob.getEyePosition(), 24.0f);
         boolean isCreeper = mob instanceof Creeper;
-        if (isCreeper && dist < 3.6 && bot.getAttackStrengthScale(0.5f) < 0.85f) {
+        if (v2 && state.companionRole == H5CompanionPolicy.Role.ELARA && state.companionTacticalPos != null
+                && bot.position().distanceTo(state.companionTacticalPos) > 1.8) {
+            manager.getNavigator().stepToward(bot, state.navSession, state.companionTacticalPos, 1.5, false, false,
+                    state.ownerName == null ? "" : state.ownerName.toLowerCase(java.util.Locale.ROOT), manager, manager.getServerTick());
+        } else if (v2 && state.companionTacticalPos != null && dist > 4.2 && bot.position().distanceTo(state.companionTacticalPos) > 1.8) {
+            manager.getNavigator().stepToward(bot, state.navSession, state.companionTacticalPos, 1.5, true, false,
+                    state.ownerName == null ? "" : state.ownerName.toLowerCase(java.util.Locale.ROOT), manager, manager.getServerTick());
+        } else if (isCreeper && dist < 3.6 && bot.getAttackStrengthScale(0.5f) < 0.85f) {
             // Kite Creepers back immediately after hitting so they never detonate on the NPC!
             pack.setForward(-1.0f);
             pack.setStrafing(state.strafeDir * 0.5f);
@@ -595,6 +851,18 @@ public final class HumanAiController {
             return true;
         }
         pack.setSneaking(false);
+        if (!state.isCompanion && state.stance != HumanAiState.Stance.HOSTILE) {
+            boolean arrived = manager.getNavigator().stepToward(
+                    bot, state.navSession, reqTarget.position(), 2.7, dist > 4.5, false, "", manager, manager.getServerTick()
+            );
+            if (arrived) {
+                state.walkRequestTicks = 0;
+                state.walkRequestTargetUuid = null;
+                state.homePos = bot.position();
+                smoothLookAt(bot, pack, state, reqTarget.getEyePosition(), 14.0f);
+            }
+            return true;
+        }
         moveTowardPoint(bot, pack, state, manager, reqTarget.position(), dist > 4.5);
         return true;
     }
@@ -615,7 +883,7 @@ public final class HumanAiController {
                 || state.lastPathGoal == null
                 || state.lastPathGoal.distSqr(goalBlock) > 6.25;
         if (needRepath) {
-            state.navPath = HumanPathfinder.findPath(level, bot.blockPosition(), goalBlock, 260);
+            state.navPath = HumanPathfinder.findPath(level, bot.blockPosition(), goalBlock, 1400, NpcWaterHelper.hasWaterBreathing(bot));
             state.navIndex = 0;
             state.lastPathTick = state.tickAge;
             state.lastPathGoal = goalBlock;
@@ -631,17 +899,71 @@ public final class HumanAiController {
             }
         }
 
-        // Capability-based Unstuck when blocked by walls, fences, pits, or cliffs!
-        if (state.stuckTicks >= 16 && state.unstuckCooldownTicks == 0) {
+        // Capability-based Unstuck (HP.3/HP.4): shared cooldown, out-of-combat 5s/12m instant vs combat HP.3 table/8m/telegraph!
+        boolean inCombatNow = HpBlinkPolicy.isNpcInCombat(
+                state.stance == HumanAiState.Stance.HOSTILE,
+                state.isCompanion,
+                false,
+                state.tickAge,
+                -100000L
+        );
+        // Prefer real serverTick via manager when available for shared combat cooldowns
+        long nowTick = (manager != null) ? manager.getServerTick() : state.tickAge;
+        inCombatNow = HpBlinkPolicy.isNpcInCombat(
+                state.stance == HumanAiState.Stance.HOSTILE,
+                state.isCompanion,
+                state.isCompanion && state.mobTargetUuid != null && manager != null && manager.isManagedHostileBotUuid(bot.level(), state.mobTargetUuid),
+                nowTick,
+                state.lastHitByRealPlayerTick
+        );
+        boolean cdReady = HpBlinkPolicy.isTeleportReady(
+                nowTick, state.lastTeleportTick, state.lastTeleportMove, inCombatNow,
+                HpBlinkPolicy.getConfiguredPvpCooldownPercent(), HpBlinkPolicy.getConfiguredNavCooldownSeconds()
+        );
+        boolean intentionalPause = bot.isUsingItem() || state.shieldTicks > 0 || state.isEatingGapple || state.isEatingChorus;
+        int effectiveStuck = Math.max(state.stuckTicks, state.anchorStuckTicks);
+        boolean triggerMove = inCombatNow
+                ? HpBlinkPolicy.canCombatStuckBlink(intentionalPause, effectiveStuck, bot.position().distanceTo(dest), cdReady)
+                : HpBlinkPolicy.canNavBlink(intentionalPause, effectiveStuck, cdReady);
+        if (triggerMove) {
             HumanPathfinder.UnstuckAbility ability = HumanPathfinder.resolveAbility(bot.getScoreboardName(), state.style);
-            boolean ok = HumanPathfinder.executeUnstuck(bot, dest, ability, manager, state.stuckTicks >= 40);
-            if (ok) {
-                state.stuckTicks = 0;
-                state.unstuckCooldownTicks = (ability == HumanPathfinder.UnstuckAbility.CLIMB_PILLAR) ? 26 : 85;
-                state.navPath = List.of();
-                state.navIndex = 0;
-                state.lastPathTick = -100L;
-                return;
+            HumanPathfinder.UnstuckPlan plan = HumanPathfinder.planUnstuck(
+                    bot, dest, ability, inCombatNow, inCombatNow ? dest : null, state.navPath, cdReady, effectiveStuck >= 40
+            );
+            if (plan.move() != HpBlinkPolicy.TeleportMove.NONE && plan.landing() != null) {
+                if (inCombatNow && HpBlinkPolicy.isCombatBlinkMove(plan.move())) {
+                    state.pendingBlinkTicks = HpBlinkPolicy.COMBAT_TELEGRAPH_TICKS;
+                    state.pendingBlinkMove = plan.move();
+                    state.pendingBlinkLanding = plan.landing();
+                    state.pendingBlinkDest = dest;
+                    bot.level().sendParticles(ParticleTypes.PORTAL, bot.getX(), bot.getY() + 1.0, bot.getZ(), 18, 0.35, 0.6, 0.35, 0.08);
+                    bot.level().playSound(null, bot.getX(), bot.getY(), bot.getZ(),
+                            net.minecraft.sounds.SoundEvents.ENDERMAN_TELEPORT, net.minecraft.sounds.SoundSource.PLAYERS, 0.55f, 1.5f);
+                    state.stuckTicks = 0;
+                    state.anchorStuckTicks = 0;
+                    state.stuckAnchorPos = null;
+                    return;
+                }
+                HpBlinkPolicy.TeleportMove applied = HumanPathfinder.applyUnstuckPlan(bot, dest, plan, manager, inCombatNow);
+                if (applied != HpBlinkPolicy.TeleportMove.NONE) {
+                    if (applied != HpBlinkPolicy.TeleportMove.PILLAR_CLIMB) {
+                        state.lastTeleportTick = nowTick;
+                        state.lastTeleportMove = applied;
+                        if (!inCombatNow && manager != null) {
+                            manager.recordTeleport(state.key, applied);
+                        }
+                        if (inCombatNow) {
+                            state.postBlinkAttackLockTicks = HpBlinkPolicy.POST_BLINK_ATTACK_LOCK_TICKS;
+                        }
+                    }
+                    state.stuckTicks = 0;
+                    state.anchorStuckTicks = 0;
+                    state.stuckAnchorPos = null;
+                    state.navPath = List.of();
+                    state.navIndex = 0;
+                    state.lastPathTick = -100L;
+                    return;
+                }
             }
         }
 
@@ -672,7 +994,7 @@ public final class HumanAiController {
             pack.setSprinting(sprint);
             boolean stepUp = usingPath && (state.navPath.get(state.navIndex).getY() > bot.getY() + 0.35);
             if (bot.isInWater()) {
-                triggerJump(pack, state, 4);
+                NpcWaterHelper.setSwimUp(bot, pack, state.waterTracker, true);
             } else if (bot.onGround() && state.jumpCooldownTicks == 0 && (stepUp || bot.horizontalCollision)) {
                 triggerJump(pack, state, 7);
             } else {
@@ -739,7 +1061,7 @@ public final class HumanAiController {
             pack.setSneaking(false);
             pack.setForward(1.0f);
             pack.setSprinting(true);
-            triggerJump(pack, state, 3);
+            NpcWaterHelper.setSwimUp(bot, pack, state.waterTracker, true);
             return;
         }
 
@@ -812,15 +1134,85 @@ public final class HumanAiController {
         pack.setSneaking(false);
 
         ServerPlayer target = resolveCombatTarget(bot, state, manager);
+
+        // --- HP.2: Walking away neutrally after valid leave condition (60s no player within 64m, or 3m stalemate after all tactics) ---
+        if (state.walkingAwayTicks > 0) {
+            state.walkingAwayTicks--;
+            stopActiveCombatItems(bot, pack, state);
+            Vec3 awayDest;
+            if (target != null) {
+                Vec3 away = bot.position().subtract(target.position());
+                double norm = Math.max(0.01, Math.hypot(away.x, away.z));
+                awayDest = new Vec3(bot.getX() + (away.x / norm) * 18.0, bot.getY(), bot.getZ() + (away.z / norm) * 18.0);
+            } else {
+                awayDest = bot.position().add(16.0, 0.0, 0.0);
+            }
+            moveTowardPoint(bot, pack, state, manager, awayDest, true);
+            boolean outOfSight = (target == null) || (bot.distanceTo(target) >= 24.0 && !bot.hasLineOfSight(target));
+            if (state.walkingAwayTicks == 0 || outOfSight) {
+                String tgtName = (state.walkAwayTargetName != null && !state.walkAwayTargetName.isBlank())
+                        ? state.walkAwayTargetName
+                        : (target != null ? target.getScoreboardName() : "unknown");
+                String reason = (state.walkAwayReason != null && !state.walkAwayReason.isBlank())
+                        ? state.walkAwayReason : "no_player_60s";
+                HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] DISENGAGE_NEUTRAL {} FROM {} REASON {}", state.botName, tgtName, reason);
+                state.walkingAwayTicks = 0;
+                state.combatPlacedBlocks.clear();
+                state.combatStartTick = -1L;
+                state.healRetreatsUsed = 0;
+                state.tacticsTriedMask = 0;
+                state.activeSituation = HpCombatPolicy.CounterSituation.NORMAL;
+                state.activeTactic = null;
+                state.resetCombatBarkState();
+                state.stance = HumanAiState.Stance.WARNING;
+                state.targetUuid = null;
+                state.targetName = null;
+                state.duelMode = false;
+                state.testTargetUuid = null;
+            }
+            return;
+        }
+
+        // HP.2 (P-5): Initialize combat timestamps on first hostile tick so NPC is never treated as stale at tick 0
+        if (state.combatStartTick < 0L) {
+            state.combatStartTick = serverTick;
+            state.lastBotHitTick = serverTick;
+            state.lastCombatDamageTick = serverTick;
+            state.lastTargetWithin64Tick = serverTick;
+            state.resetCombatBarkState();
+        }
+
+        boolean anyCombatPlayer64 = hasCombatPlayerWithin64(bot, state, manager);
+        if (anyCombatPlayer64) {
+            state.lastTargetWithin64Tick = serverTick;
+        }
+        boolean allTried = (state.activeSituation != HpCombatPolicy.CounterSituation.NORMAL)
+                && HpCombatPolicy.allTacticsTried(state.activeSituation, state.tacticsTriedMask);
+        HpCombatPolicy.LeaveDecision leaveDec = HpCombatPolicy.evaluateLeaveCondition(
+                serverTick,
+                state.lastTargetWithin64Tick,
+                state.lastCombatDamageTick,
+                state.combatStartTick,
+                allTried,
+                anyCombatPlayer64
+        );
+        if (leaveDec != HpCombatPolicy.LeaveDecision.STAY && !state.duelMode) {
+            state.walkingAwayTicks = 120;
+            state.walkAwayTargetName = (state.targetName != null && !state.targetName.isBlank()) ? state.targetName : "unknown";
+            state.walkAwayReason = (leaveDec == HpCombatPolicy.LeaveDecision.LEAVE_NO_PLAYER) ? "no_player_60s" : "stalemate_3m";
+            return;
+        }
+
         if (target == null) {
             stopActiveCombatItems(bot, pack, state);
             pack.setForward(0.0f);
             pack.setStrafing(0.0f);
             pack.setSprinting(false);
+            if (!anyCombatPlayer64) {
+                // Wait out the 60s LEAVE_NO_PLAYER timer while staying vigilant — do NOT clear target history prematurely!
+                return;
+            }
             state.duelMode = false;
-            state.targetUuid = null;
-            state.targetName = null;
-            state.stance = HumanAiState.Stance.WARNING;
             return;
         }
 
@@ -855,78 +1247,208 @@ public final class HumanAiController {
             state.telemetry.sample(dist, heightDiff, target.isBlocking(), sprintingAway);
         }
 
-        // --- Priority A: Continue or start eating Golden Apple / Chorus Fruit ---
+        // HT.3 / HT.4: Detect combat bark cues, flush with rate limits, and emit COMBAT_SNAPSHOT (every 60s)
+        if (!state.duelMode && manager != null) {
+            tickCombatBarksAndSnapshot(bot, state, target, manager, serverTick, dist, heightDiff, hpRatio);
+        }
+
+        // --- Priority 0 (HP.1): Air-supply & surface priority overrides eating/shield/retreat ---
+        boolean hasWb = NpcWaterHelper.hasWaterBreathing(bot);
+        boolean inWater = bot.isInWater();
+        float airRatio = NpcWaterHelper.getAirRatio(bot);
+        if (inWater && !hasWb) {
+            BlockPos headPos = BlockPos.containing(bot.getX(), bot.getEyeY(), bot.getZ());
+            NpcWaterHelper.AirEscapeResult airEsc = NpcWaterHelper.findAirEscape(bot.level(), headPos, manager, 400, 16);
+            HpSwimPolicy.AirDecision airDec = HpSwimPolicy.evaluateAir(
+                    airRatio, true, true, airEsc.upwardBlocked(), false, state.waterTracker.recoveringAir
+            );
+            state.waterTracker.recoveringAir = airDec.recoveringAir();
+            if (airDec.action() == HpSwimPolicy.AirAction.EMERGENCY_BLINK) {
+                Vec3 airSpot = NpcWaterHelper.findEmergencyAirSpot(bot.level(), bot.blockPosition(), 16);
+                if (airSpot != null) {
+                    double dAir = airSpot.distanceTo(bot.position());
+                    bot.level().sendParticles(ParticleTypes.BUBBLE_POP, bot.getX(), bot.getY() + 1.0, bot.getZ(), 18, 0.4, 0.5, 0.4, 0.05);
+                    bot.setPos(airSpot.x, airSpot.y, airSpot.z);
+                    bot.setDeltaMovement(Vec3.ZERO);
+                    bot.fallDistance = 0.0f;
+                    state.waterTracker.clearDig(bot);
+                    // HP.1.2 / HP.3: bypasses cooldown when suffocating, then applies EMERGENCY_BLINK cooldown afterward!
+                    state.lastTeleportTick = serverTick;
+                    state.lastTeleportMove = HpBlinkPolicy.TeleportMove.EMERGENCY_BLINK;
+                    long cdAir = HpBlinkPolicy.combatCooldownTicks(HpBlinkPolicy.TeleportMove.EMERGENCY_BLINK, HpBlinkPolicy.getConfiguredPvpCooldownPercent());
+                    HumanAiManager.LOGGER.info(String.format(
+                            java.util.Locale.ROOT,
+                            "[MC1-HUMAN-AI] TELEPORT %s move=AIR_EMERGENCY_BLINK combat=true cd_ticks=%d dist=%.1f tick=%d",
+                            state.botName, cdAir, dAir, serverTick
+                    ));
+                }
+                NpcWaterHelper.setSwimUp(bot, pack, state.waterTracker, true);
+                return;
+            }
+            if (airDec.mustSurface()) {
+                stopActiveCombatItems(bot, pack, state);
+                NpcWaterHelper.setSwimUp(bot, pack, state.waterTracker, true);
+                if (airDec.action() == HpSwimPolicy.AirAction.DIG_FOR_AIR && airEsc.digBlock() != null) {
+                    NpcWaterHelper.tickProgressiveDig(bot, bot.level(), airEsc.digBlock(), state.waterTracker, manager, null);
+                } else {
+                    state.waterTracker.clearDig(bot);
+                    if (airEsc.foundAir() && airEsc.firstStep() != null && !airEsc.firstStep().equals(headPos)) {
+                        Vec3 step = Vec3.atCenterOf(airEsc.firstStep());
+                        smoothLookAt(bot, pack, state, step, 30.0f);
+                        pack.setForward(1.0f);
+                        pack.setSprinting(false);
+                    }
+                }
+                // Still strike back if target is right within melee reach while surfacing!
+                if (dist <= MELEE_REACH && bot.hasLineOfSight(target) && bot.getAttackStrengthScale(0.5f) >= 0.90f) {
+                    bot.attack(target);
+                    bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+                    bot.resetAttackStrengthTicker();
+                }
+                return;
+            }
+            state.waterTracker.clearDig(bot);
+        } else {
+            state.waterTracker.recoveringAir = false;
+            state.waterTracker.clearDig(bot);
+        }
+
+        // HP.1.7: Target deep underwater -> non-water-breathing NPCs hold on surface/shore and use ranged instead of diving!
+        if (!hasWb && NpcWaterHelper.isTargetDeepUnderwater(bot.level(), target)) {
+            if (bot.isInWater()) {
+                NpcWaterHelper.setSwimUp(bot, pack, state.waterTracker, true);
+                Vec3 shore = NpcWaterHelper.findNearestDryShore(bot.level(), bot.blockPosition(), 16);
+                if (shore != null) {
+                    moveTowardPoint(bot, pack, state, manager, shore, false);
+                    return;
+                }
+            }
+            int rangedBow = findHotbarItem(bot, Items.BOW);
+            if (rangedBow >= 0 && hasArrowInInventory(bot)) {
+                tickBowCombat(bot, pack, state, target, targetVel, dist, rangedBow);
+                return;
+            }
+            pack.setForward(0.0f);
+            pack.setStrafing(state.strafeDir * 0.45f);
+            pack.setSprinting(false);
+            smoothLookAt(bot, pack, state, target.getEyePosition(), state.style.combatTurnSpeedDeg);
+            return;
+        }
+
+        // --- Priority A: Continue active eating Golden Apple / Chorus Fruit ---
         if (state.isEatingGapple || state.isEatingChorus) {
-            tickEatConsumable(bot, pack, state, target, dist);
+            tickEatConsumable(bot, pack, state, target, dist, serverTick);
             return;
         }
         int maxAllowedGapples = state.style.maxGapples + (state.policy.adaptationLevel >= 3 ? 1 : 0);
+        boolean hasHealConsumable = (state.gapplesUsed < maxAllowedGapples && findHotbarItem(bot, Items.GOLDEN_APPLE) >= 0)
+                || (state.style.isCleric && findHotbarSplashPotion(bot, 1) >= 0);
+
+        // --- Priority A2 (HP.2): Bounded Heal-Retreat checked BEFORE starting a fresh Golden Apple! ---
+        if (state.retreatTicks > 0) {
+            if (!HpCombatPolicy.shouldContinueHealRetreat(state.retreatTicks, hpRatio, hasHealConsumable)) {
+                state.retreatTicks = 0;
+                state.coverTargetPos = null;
+            } else {
+                Vec3 escapeDest = state.coverTargetPos;
+                if (escapeDest == null) {
+                    escapeDest = findCoverPosition(bot, targetPos, 10);
+                    if (escapeDest == null) {
+                        Vec3 awayDir = bot.position().subtract(targetPos);
+                        double aNorm = Math.max(0.01, Math.hypot(awayDir.x, awayDir.z));
+                        escapeDest = new Vec3(
+                                bot.getX() + (awayDir.x / aNorm) * 10.0,
+                                bot.getY(),
+                                bot.getZ() + (awayDir.z / aNorm) * 10.0
+                        );
+                    }
+                    state.coverTargetPos = escapeDest;
+                }
+                moveTowardPoint(bot, pack, state, manager, escapeDest, true);
+                if (hpRatio < 0.70f && state.gapplesUsed < maxAllowedGapples && !state.isEatingGapple) {
+                    int appleSlot = findHotbarItem(bot, Items.GOLDEN_APPLE);
+                    if (appleSlot >= 0) {
+                        startEatConsumable(bot, pack, state, appleSlot, false);
+                    }
+                }
+                if (state.retreatTicks == 1) {
+                    state.coverTargetPos = null;
+                }
+                return;
+            }
+        }
+        boolean isBossOrMiniBoss = bot.getMaxHealth() >= 48.0f;
+        if (state.retreatCooldownTicks == 0
+                && HpCombatPolicy.canHealRetreat(hpRatio, hasHealConsumable, state.healRetreatsUsed, isBossOrMiniBoss)) {
+            state.healRetreatsUsed++;
+            state.retreatCount++;
+            state.telemetry.tacticalRetreatCount++;
+            state.retreatTicks = HpCombatPolicy.MAX_HEAL_RETREAT_TICKS; // <= 5s bounded heal-retreat to cover
+            state.retreatCooldownTicks = 240; // 12s cooldown
+            state.coverTargetPos = findCoverPosition(bot, targetPos, 10);
+            bot.level().sendParticles(ParticleTypes.LARGE_SMOKE, bot.getX(), bot.getY() + 1.0, bot.getZ(), 14, 0.4, 0.5, 0.4, 0.03);
+            return;
+        }
+
+        // --- Priority A (cont.): Start eating Golden Apple / Chorus Fruit outside retreat ---
         if (hpRatio < state.policy.gappleHpThreshold && state.gapplesUsed < maxAllowedGapples) {
             int appleSlot = findHotbarItem(bot, Items.GOLDEN_APPLE);
             if (appleSlot >= 0) {
                 startEatConsumable(bot, pack, state, appleSlot, false);
-                tickEatConsumable(bot, pack, state, target, dist);
+                tickEatConsumable(bot, pack, state, target, dist, serverTick);
                 return;
             }
         }
-        if (state.policy.useChorusDodge && hpRatio < 0.52f && dist < 4.2 && state.chorusCooldownTicks == 0) {
+        if (state.policy.useChorusDodge && hpRatio < 0.52f && dist < 4.2
+                && HpBlinkPolicy.isTeleportReady(serverTick, state.lastTeleportTick, state.lastTeleportMove, true,
+                        HpBlinkPolicy.getConfiguredPvpCooldownPercent(), HpBlinkPolicy.getConfiguredNavCooldownSeconds())) {
             int chorusSlot = findHotbarItem(bot, Items.CHORUS_FRUIT);
             if (chorusSlot >= 0) {
                 startEatConsumable(bot, pack, state, chorusSlot, true);
-                tickEatConsumable(bot, pack, state, target, dist);
+                tickEatConsumable(bot, pack, state, target, dist, serverTick);
                 return;
             }
         }
 
-        // --- Priority A2: Tactical Retreat & Recovery (when weak or heavily cheesed/caged!) ---
-        if (state.retreatTicks > 0) {
-            Vec3 awayDir = bot.position().subtract(targetPos);
-            double aNorm = Math.max(0.01, Math.hypot(awayDir.x, awayDir.z));
-            Vec3 escapeDest = new Vec3(
-                    bot.getX() + (awayDir.x / aNorm) * 14.0,
-                    bot.getY(),
-                    bot.getZ() + (awayDir.z / aNorm) * 14.0
-            );
-            moveTowardPoint(bot, pack, state, manager, escapeDest, true);
-            // Eat remaining Golden Apple while retreating to recover health/stamina
-            if (hpRatio < 0.65f && state.gapplesUsed < maxAllowedGapples && !state.isEatingGapple) {
-                int appleSlot = findHotbarItem(bot, Items.GOLDEN_APPLE);
-                if (appleSlot >= 0) {
-                    startEatConsumable(bot, pack, state, appleSlot, false);
+        // --- Priority A3 (HP.2): 5-Situation Rotating Counter-Tactic Engine (every 6-10s when no hit in >= 4s) ---
+        long ticksSinceHit = (state.lastBotHitTick >= 0L) ? Math.max(0L, serverTick - state.lastBotHitTick) : 0L;
+        boolean hasLosTarget = bot.hasLineOfSight(target);
+        boolean boxedInNow = isBoxedInAgainstTarget(bot, state, manager, target);
+        boolean narrowSlitNow = !boxedInNow && !hasLosTarget && isTargetBehindNarrowSlit(bot, target);
+        HpCombatPolicy.CounterSituation curSit = HpCombatPolicy.classifySituation(
+                ticksSinceHit, true, dist, heightDiff, hasLosTarget, narrowSlitNow, boxedInNow
+        );
+        if (curSit != HpCombatPolicy.CounterSituation.NORMAL) {
+            if (curSit != state.activeSituation) {
+                state.activeSituation = curSit;
+                state.tacticRotationIdx = 0;
+                state.tacticTimerTicks = 0;
+                state.activeTactic = HpCombatPolicy.pickCounterTactic(curSit, 0);
+                state.tacticsTriedMask |= HpCombatPolicy.tacticBit(curSit, 0);
+            } else {
+                state.tacticTimerTicks++;
+                if (state.tacticTimerTicks >= HpCombatPolicy.TACTIC_DEFAULT_TICKS) {
+                    state.tacticTimerTicks = 0;
+                    state.tacticRotationIdx++;
+                    state.activeTactic = HpCombatPolicy.pickCounterTactic(curSit, state.tacticRotationIdx);
+                    state.tacticsTriedMask |= HpCombatPolicy.tacticBit(curSit, state.tacticRotationIdx);
                 }
             }
-            return;
-        }
-        boolean heavilyCheesed = state.unretaliatedDmgAccum >= (bot.getMaxHealth() * 0.34f)
-                && (serverTick - state.lastBotHitTick) >= 80L;
-        boolean weakNeedRecovery = hpRatio < 0.34f && dist < 8.5 && state.retreatCooldownTicks == 0;
-        if ((heavilyCheesed || weakNeedRecovery) && state.retreatCooldownTicks == 0) {
-            state.retreatCount++;
-            state.telemetry.tacticalRetreatCount++;
-            // If permanently caged/cheesed twice without being able to land hits -> Tactical Disengage!
-            if (heavilyCheesed && state.retreatCount >= 2 && (serverTick - state.lastBotHitTick) >= 160L) {
-                state.telemetry.tacticalDisengage = true;
-                if (!state.telemetry.reportSent) {
-                    state.telemetry.reportSent = true;
-                    String json = state.telemetry.toJson(
-                            state.botName, target.getScoreboardName(), false, serverTick,
-                            countHotbarItem(bot, Items.GOLDEN_APPLE), state.policy.adaptationLevel
-                    );
-                    HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] MATCH_REPORT {}", json);
-                }
-                bot.level().sendParticles(ParticleTypes.LARGE_SMOKE, bot.getX(), bot.getY() + 1.0, bot.getZ(), 28, 0.6, 0.7, 0.6, 0.05);
-                HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] DISENGAGE {} FROM {}", state.botName, target.getScoreboardName());
-                state.retreatCooldownTicks = 600;
+            if (tickCounterTactic(bot, pack, state, manager, target, targetVel, dist, heightDiff)) {
                 return;
             }
-            state.retreatTicks = 65; // ~3.2s tactical withdrawal + recovery
-            state.retreatCooldownTicks = 240; // 12s cooldown
-            bot.level().sendParticles(ParticleTypes.LARGE_SMOKE, bot.getX(), bot.getY() + 1.0, bot.getZ(), 18, 0.5, 0.5, 0.5, 0.04);
-            target.sendSystemMessage(
-                    net.minecraft.network.chat.Component.literal("✦ " + state.botName + " retreats tactically to regroup!")
-                            .withStyle(net.minecraft.ChatFormatting.YELLOW),
-                    true
-            );
+        } else {
+            state.activeSituation = HpCombatPolicy.CounterSituation.NORMAL;
+            state.activeTactic = null;
+            state.tacticTimerTicks = 0;
+        }
+
+        // HP.3: Post-blink 0.75s (15 ticks) attack lock — move/strafe freely, do not fire attacks or skills!
+        if (state.postBlinkAttackLockTicks > 0) {
+            smoothLookAt(bot, pack, state, target.getEyePosition(), state.style.combatTurnSpeedDeg);
+            pack.setForward(dist > 6.0 ? 0.8f : 0.0f);
+            pack.setStrafing(state.strafeDir * 0.65f);
+            pack.setSprinting(false);
             return;
         }
 
@@ -1132,13 +1654,14 @@ public final class HumanAiController {
             }
         }
 
-        // --- Priority D: Predictive Ender Pearl Gap-Close / Anti-Pillar ---
+        // --- Priority D: Predictive Ender Pearl Gap-Close / Anti-Pillar (shared HP.3 cooldown) ---
         if (state.policy.useEnderPearl
-                && state.pearlCooldownTicks == 0
+                && HpBlinkPolicy.isTeleportReady(serverTick, state.lastTeleportTick, state.lastTeleportMove, true,
+                        HpBlinkPolicy.getConfiguredPvpCooldownPercent(), HpBlinkPolicy.getConfiguredNavCooldownSeconds())
                 && !bot.isUsingItem()
                 && ((dist >= 12.5 && dist <= 32.0) || (heightDiff >= 2.0 && dist <= 22.0))) {
             int pearlSlot = findHotbarItem(bot, Items.ENDER_PEARL);
-            if (pearlSlot >= 0 && tryThrowEnderPearl(bot, pack, state, target, dist, heightDiff, pearlSlot)) {
+            if (pearlSlot >= 0 && tryThrowEnderPearl(bot, pack, state, target, dist, heightDiff, pearlSlot, serverTick)) {
                 return;
             }
         }
@@ -1170,10 +1693,12 @@ public final class HumanAiController {
             }
         }
 
-        // --- Priority D4 (v3): Bait & Retreat against buffed/charging player ---
-        if (state.policy.baitAndRetreat && state.baitTicks == 0 && hpRatio < 0.66f && hpRatio > 0.42f && dist < 5.0
+        // --- Priority D4 (v3 / HP.2): Bait & Retreat ONLY within 5.0m and max 1/20s ---
+        if (state.policy.baitAndRetreat && state.baitTicks == 0 && hpRatio < 0.66f && hpRatio > 0.42f
+                && HpCombatPolicy.canBaitAndRetreat(dist, serverTick, state.lastBaitTick)
                 && target.isUsingItem() && ThreadLocalRandom.current().nextInt(25) == 0) {
             state.baitTicks = 28;
+            state.lastBaitTick = serverTick;
         }
         if (state.baitTicks > 0 && dist < 8.5) {
             smoothLookAt(bot, pack, state, target.getEyePosition(), state.style.combatTurnSpeedDeg);
@@ -1351,7 +1876,8 @@ public final class HumanAiController {
             ServerPlayer target,
             double dist,
             double heightDiff,
-            int pearlSlot
+            int pearlSlot,
+            long serverTick
     ) {
         ItemStack stack = bot.getInventory().getItem(pearlSlot);
         if (stack.isEmpty() || bot.getCooldowns().isOnCooldown(stack)) {
@@ -1376,7 +1902,14 @@ public final class HumanAiController {
         bot.getInventory().setSelectedSlot(pearlSlot);
         bot.gameMode.useItem(bot, bot.level(), bot.getMainHandItem(), InteractionHand.MAIN_HAND);
         bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-        state.pearlCooldownTicks = 240; // 12 seconds between pearls
+        state.lastTeleportTick = serverTick;
+        state.lastTeleportMove = HpBlinkPolicy.TeleportMove.ENDER_PEARL;
+        long cdPearl = HpBlinkPolicy.combatCooldownTicks(HpBlinkPolicy.TeleportMove.ENDER_PEARL, HpBlinkPolicy.getConfiguredPvpCooldownPercent());
+        HumanAiManager.LOGGER.info(String.format(
+                java.util.Locale.ROOT,
+                "[MC1-HUMAN-AI] TELEPORT %s move=ENDER_PEARL combat=true cd_ticks=%d dist=%.1f tick=%d",
+                state.botName, cdPearl, dist, serverTick
+        ));
         selectPrimarySlot(bot, state.style.prefersBow);
         return true;
     }
@@ -1400,6 +1933,10 @@ public final class HumanAiController {
     }
 
     private static void tickEatConsumable(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, LivingEntity target, double dist) {
+        tickEatConsumable(bot, pack, state, target, dist, state.tickAge);
+    }
+
+    private static void tickEatConsumable(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, LivingEntity target, double dist, long serverTick) {
         state.eatingTicks++;
 
         Vec3 away = bot.position().subtract(target.position());
@@ -1426,7 +1963,15 @@ public final class HumanAiController {
             if (state.isEatingGapple) {
                 state.gapplesUsed++;
             } else if (state.isEatingChorus) {
-                state.chorusCooldownTicks = 220;
+                state.lastTeleportTick = serverTick;
+                state.lastTeleportMove = HpBlinkPolicy.TeleportMove.CHORUS_DODGE;
+                state.postBlinkAttackLockTicks = HpBlinkPolicy.POST_BLINK_ATTACK_LOCK_TICKS;
+                long cdChorus = HpBlinkPolicy.combatCooldownTicks(HpBlinkPolicy.TeleportMove.CHORUS_DODGE, HpBlinkPolicy.getConfiguredPvpCooldownPercent());
+                HumanAiManager.LOGGER.info(String.format(
+                        java.util.Locale.ROOT,
+                        "[MC1-HUMAN-AI] TELEPORT %s move=CHORUS_DODGE combat=true cd_ticks=%d dist=%.1f tick=%d",
+                        state.botName, cdChorus, dist, serverTick
+                ));
             }
             state.isEatingGapple = false;
             state.isEatingChorus = false;
@@ -1633,14 +2178,38 @@ public final class HumanAiController {
             pack.setSprinting(false);
         }
 
-        if (state.stuckTicks >= 16 && state.unstuckCooldownTicks == 0) {
+        boolean meleeCdReady = HpBlinkPolicy.isTeleportReady(
+                nowMeleeTick(manager, state), state.lastTeleportTick, state.lastTeleportMove, true,
+                HpBlinkPolicy.getConfiguredPvpCooldownPercent(), HpBlinkPolicy.getConfiguredNavCooldownSeconds()
+        );
+        if (HpBlinkPolicy.canCombatStuckBlink(bot.isUsingItem() || state.shieldTicks > 0, state.stuckTicks, dist, meleeCdReady)) {
             HumanPathfinder.UnstuckAbility ability = HumanPathfinder.resolveAbility(bot.getScoreboardName(), state.style);
-            boolean ok = HumanPathfinder.executeUnstuck(bot, target.position(), ability, manager, state.stuckTicks >= 36);
-            if (ok) {
-                state.stuckTicks = 0;
-                state.unstuckCooldownTicks = (ability == HumanPathfinder.UnstuckAbility.CLIMB_PILLAR) ? 28 : 90;
-                state.navPath = List.of();
-                state.navIndex = 0;
+            HumanPathfinder.UnstuckPlan plan = HumanPathfinder.planUnstuck(
+                    bot, target.position(), ability, true, target.position(), state.navPath, meleeCdReady, state.stuckTicks >= 40
+            );
+            if (plan.move() != HpBlinkPolicy.TeleportMove.NONE && plan.landing() != null) {
+                if (HpBlinkPolicy.isCombatBlinkMove(plan.move())) {
+                    state.pendingBlinkTicks = HpBlinkPolicy.COMBAT_TELEGRAPH_TICKS;
+                    state.pendingBlinkMove = plan.move();
+                    state.pendingBlinkLanding = plan.landing();
+                    state.pendingBlinkDest = target.position();
+                    bot.level().sendParticles(ParticleTypes.PORTAL, bot.getX(), bot.getY() + 1.0, bot.getZ(), 18, 0.35, 0.6, 0.35, 0.08);
+                    bot.level().playSound(null, bot.getX(), bot.getY(), bot.getZ(),
+                            net.minecraft.sounds.SoundEvents.ENDERMAN_TELEPORT, net.minecraft.sounds.SoundSource.PLAYERS, 0.55f, 1.5f);
+                    state.stuckTicks = 0;
+                } else {
+                    HpBlinkPolicy.TeleportMove applied = HumanPathfinder.applyUnstuckPlan(bot, target.position(), plan, manager, true);
+                    if (applied != HpBlinkPolicy.TeleportMove.NONE) {
+                        if (applied != HpBlinkPolicy.TeleportMove.PILLAR_CLIMB) {
+                            state.lastTeleportTick = nowMeleeTick(manager, state);
+                            state.lastTeleportMove = applied;
+                            state.postBlinkAttackLockTicks = HpBlinkPolicy.POST_BLINK_ATTACK_LOCK_TICKS;
+                        }
+                        state.stuckTicks = 0;
+                        state.navPath = List.of();
+                        state.navIndex = 0;
+                    }
+                }
             } else if (bot.onGround() && state.jumpCooldownTicks == 0) {
                 triggerJump(pack, state, 12);
                 state.strafeDir = -state.strafeDir;
@@ -1667,10 +2236,106 @@ public final class HumanAiController {
                 if (!whiffed && breakingShield) {
                     state.shieldDisabledTargetTicks = 75;
                     state.telemetry.shieldBreaks++;
+                    state.pendingTickCues.add(HtCombatBarkPolicy.CueCode.COMBO);
                     selectPrimarySlot(bot, false);
                 }
             }
         }
+    }
+
+    private static void tickCombatBarksAndSnapshot(
+            ServerPlayer bot,
+            HumanAiState state,
+            ServerPlayer target,
+            HumanAiManager manager,
+            long serverTick,
+            double dist,
+            double heightDiff,
+            float hpRatio
+    ) {
+        if (target == null || manager.isFakeOrManagedPlayer(target)) {
+            return;
+        }
+        // Snapshot telemetry signals + 5-situation cues
+        boolean boxedNow = isBoxedInAgainstTarget(bot, state, manager, target);
+        if (boxedNow && !state.prevBoxedInForBark) {
+            state.telemetry.trappedCount++;
+        }
+        state.prevBoxedInForBark = boxedNow;
+        if (heightDiff >= 2.0 && dist <= 28.0) {
+            state.telemetry.highGroundTicks++;
+        }
+
+        if (state.activeSituation == HpCombatPolicy.CounterSituation.KITED
+                || state.activeSituation == HpCombatPolicy.CounterSituation.RANGED_OUTPACED) {
+            state.pendingTickCues.add(HtCombatBarkPolicy.CueCode.KITED);
+        } else if (state.activeSituation == HpCombatPolicy.CounterSituation.HIGH_GROUND) {
+            state.pendingTickCues.add(HtCombatBarkPolicy.CueCode.HIGH_GROUND);
+        } else if (state.activeSituation == HpCombatPolicy.CounterSituation.NARROW_SLIT) {
+            state.pendingTickCues.add(HtCombatBarkPolicy.CueCode.HIDING);
+        } else if (state.activeSituation == HpCombatPolicy.CounterSituation.BOXED_IN) {
+            state.pendingTickCues.add(HtCombatBarkPolicy.CueCode.TRAPPED);
+        }
+
+        // FLEEING / RETURNED
+        boolean noHitFromPlayer5s = (serverTick - state.lastHitByRealPlayerTick) >= HtCombatBarkPolicy.FLEE_TRIGGER_TICKS;
+        if (dist > HtCombatBarkPolicy.FLEE_MIN_DIST && noHitFromPlayer5s) {
+            state.fleeingTicks++;
+            if (state.fleeingTicks >= HtCombatBarkPolicy.FLEE_TRIGGER_TICKS) {
+                if (!state.wasFleeing) {
+                    state.wasFleeing = true;
+                    state.telemetry.fleeCount++;
+                }
+                state.pendingTickCues.add(HtCombatBarkPolicy.CueCode.FLEEING);
+            }
+        } else {
+            state.fleeingTicks = 0;
+            if (state.wasFleeing && dist <= HtCombatBarkPolicy.RETURN_MAX_DIST) {
+                state.wasFleeing = false;
+                state.pendingTickCues.add(HtCombatBarkPolicy.CueCode.RETURNED);
+            }
+        }
+
+        // SHIELDED (blocking continuously >= 4s)
+        if (target.isBlocking()) {
+            state.targetShieldedTicks++;
+            if (state.targetShieldedTicks >= HtCombatBarkPolicy.SHIELD_TRIGGER_TICKS) {
+                state.pendingTickCues.add(HtCombatBarkPolicy.CueCode.SHIELDED);
+            }
+        } else {
+            state.targetShieldedTicks = 0;
+        }
+
+        // PLAYER_HEALS (edge-triggered within 16m)
+        boolean healingNow = dist <= HtCombatBarkPolicy.PLAYER_HEAL_MAX_DIST
+                && target.isUsingItem()
+                && (target.getUseItem().is(Items.GOLDEN_APPLE)
+                || target.getUseItem().is(Items.ENCHANTED_GOLDEN_APPLE)
+                || target.getUseItem().is(Items.POTION));
+        if (healingNow && !state.targetWasHealing) {
+            state.telemetry.playerHealCount++;
+            state.pendingTickCues.add(HtCombatBarkPolicy.CueCode.PLAYER_HEALS);
+        }
+        state.targetWasHealing = healingNow;
+
+        // NPC_LOW (<30% HP)
+        if (hpRatio < HtCombatBarkPolicy.NPC_LOW_HP_RATIO && bot.isAlive()) {
+            state.pendingTickCues.add(HtCombatBarkPolicy.CueCode.NPC_LOW);
+        }
+
+        // LONG_FIGHT (every 3 minutes)
+        if (state.combatStartTick >= 0L) {
+            long fightAge = serverTick - state.combatStartTick;
+            long lastLong = (state.lastLongFightBarkTick >= 0L) ? state.lastLongFightBarkTick : state.combatStartTick;
+            if (fightAge >= HtCombatBarkPolicy.LONG_FIGHT_INTERVAL_TICKS
+                    && (serverTick - lastLong) >= HtCombatBarkPolicy.LONG_FIGHT_INTERVAL_TICKS) {
+                state.lastLongFightBarkTick = serverTick;
+                state.pendingTickCues.add(HtCombatBarkPolicy.CueCode.LONG_FIGHT);
+            }
+        }
+
+        manager.maybeEmitCombatSnapshot(bot, state, target);
+        manager.flushCombatCues(bot, state, target);
     }
 
     // =========================================================================
@@ -1742,14 +2407,17 @@ public final class HumanAiController {
 
     private static Vec3 pickSafeWaypoint(ServerPlayer bot, Vec3 homePos) {
         ServerLevel level = bot.level();
-        for (int i = 0; i < 8; i++) {
+        boolean allowWater = NpcWaterHelper.hasWaterBreathing(bot);
+        for (int i = 0; i < 12; i++) {
             double angle = ThreadLocalRandom.current().nextDouble(0, Math.PI * 2.0);
             double radius = 6.0 + ThreadLocalRandom.current().nextDouble(13.0);
             double wx = homePos.x + Math.cos(angle) * radius;
             double wz = homePos.z + Math.sin(angle) * radius;
             BlockPos foot = BlockPos.containing(wx, bot.getY(), wz);
-            if (!HumanPathfinder.isDangerousBlock(level.getBlockState(foot))
-                    && !HumanPathfinder.isDangerousBlock(level.getBlockState(foot.below()))) {
+            boolean safe = allowWater
+                    ? HumanPathfinder.isWalkableStand(level, foot)
+                    : HumanPathfinder.isDryWalkableStand(level, foot);
+            if (safe) {
                 return new Vec3(wx, bot.getY(), wz);
             }
         }
@@ -1810,26 +2478,7 @@ public final class HumanAiController {
     }
 
     private static boolean isNaturalTrapBlock(Block b) {
-        return b == Blocks.DIRT
-                || b == Blocks.COARSE_DIRT
-                || b == Blocks.GRASS_BLOCK
-                || b == Blocks.STONE
-                || b == Blocks.DEEPSLATE
-                || b == Blocks.SAND
-                || b == Blocks.RED_SAND
-                || b == Blocks.GRAVEL
-                || b == Blocks.POWDER_SNOW
-                || b == Blocks.COBWEB
-                || b == Blocks.NETHERRACK
-                || b == Blocks.END_STONE
-                || b == Blocks.OAK_LEAVES
-                || b == Blocks.SPRUCE_LEAVES
-                || b == Blocks.BIRCH_LEAVES
-                || b == Blocks.JUNGLE_LEAVES
-                || b == Blocks.ACACIA_LEAVES
-                || b == Blocks.DARK_OAK_LEAVES
-                || b == Blocks.MANGROVE_LEAVES
-                || b == Blocks.CHERRY_LEAVES;
+        return NpcWaterHelper.isNaturalDiggableBlock(b);
     }
 
     private static boolean tryBreakNaturalTrapBlocks(ServerPlayer bot, HumanAiState state, HumanAiManager manager) {
@@ -1867,6 +2516,9 @@ public final class HumanAiController {
     }
 
     private static void triggerJump(EntityPlayerActionPack pack, HumanAiState state, int cooldownTicks) {
+        if (state.waterTracker.swimUpActive) {
+            return;
+        }
         pack.start(EntityPlayerActionPack.ActionType.JUMP, EntityPlayerActionPack.Action.once());
         state.jumpCooldownTicks = cooldownTicks;
     }
@@ -2027,7 +2679,9 @@ public final class HumanAiController {
                 bot.getInventory().setSelectedSlot(healSlot);
                 bot.gameMode.useItem(bot, bot.level(), bot.getMainHandItem(), InteractionHand.MAIN_HAND);
                 bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-                state.companionHealCooldownTicks = 240; // 12s balanced cooldown
+                state.companionHealCooldownTicks = manager.isCompanionV2Enabled()
+                        ? state.companionTier.healCooldownTicks()
+                        : 240; // 12s balanced cooldown (v2 scales by tier: 320/220/140t)
                 owner.sendSystemMessage(
                         net.minecraft.network.chat.Component.literal("✦ " + state.botName + " tossed a Healing Draught at you!")
                                 .withStyle(net.minecraft.ChatFormatting.GREEN),
@@ -2098,6 +2752,245 @@ public final class HumanAiController {
         return false;
     }
 
+    private static boolean hasCombatPlayerWithin64(ServerPlayer bot, HumanAiState state, HumanAiManager manager) {
+        double maxSq = HpCombatPolicy.LEAVE_PLAYER_RADIUS * HpCombatPolicy.LEAVE_PLAYER_RADIUS;
+        for (ServerPlayer p : bot.level().players()) {
+            if (p == bot || !p.isAlive() || p.isRemoved() || p.isCreative() || p.isSpectator()) continue;
+            if (state.duelMode) {
+                if (p.getUUID().equals(state.targetUuid) && bot.distanceToSqr(p) <= maxSq) return true;
+                continue;
+            }
+            if (state.testTargetUuid != null && p.getUUID().equals(state.testTargetUuid)) {
+                if (bot.distanceToSqr(p) <= maxSq) return true;
+                continue;
+            }
+            if (manager.isFakeOrManagedPlayer(p)) continue;
+            if (bot.distanceToSqr(p) <= maxSq) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static Vec3 findCoverPosition(ServerPlayer bot, Vec3 threatPos, int radius) {
+        ServerLevel level = bot.level();
+        BlockPos origin = bot.blockPosition();
+        Vec3 best = null;
+        double bestScore = Double.MAX_VALUE;
+        for (int r = 3; r <= radius; r += 2) {
+            for (int dx = -r; dx <= r; dx += 2) {
+                for (int dz = -r; dz <= r; dz += 2) {
+                    if (Math.abs(dx) < r && Math.abs(dz) < r) continue;
+                    BlockPos cand = origin.offset(dx, 0, dz);
+                    if (!HumanPathfinder.isDryWalkableStand(level, cand)) continue;
+                    // Check if a solid block stands between cand eyes and threat eyes (simple cover ray step)
+                    Vec3 eye = new Vec3(cand.getX() + 0.5, cand.getY() + 1.5, cand.getZ() + 0.5);
+                    Vec3 dir = threatPos.add(0, 1.5, 0).subtract(eye);
+                    double len = dir.length();
+                    if (len < 3.0) continue;
+                    Vec3 step = eye.add(dir.scale(1.5 / len));
+                    if (blocksMovement(level, BlockPos.containing(step))) {
+                        double score = cand.distSqr(origin);
+                        if (score < bestScore) {
+                            bestScore = score;
+                            best = new Vec3(cand.getX() + 0.5, cand.getY() + 0.05, cand.getZ() + 0.5);
+                        }
+                    }
+                }
+            }
+            if (best != null) return best;
+        }
+        return null;
+    }
+
+    private static boolean isBoxedInAgainstTarget(
+            ServerPlayer bot, HumanAiState state, HumanAiManager manager, ServerPlayer target
+    ) {
+        if (findBreakableCageBlock(bot, state, manager, target) == null) {
+            return false;
+        }
+        ServerLevel level = bot.level();
+        BlockPos feet = bot.blockPosition();
+        int blockedSides = 0;
+        for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+            if (blocksMovement(level, feet.offset(d[0], 0, d[1])) || blocksMovement(level, feet.offset(d[0], 1, d[1]))) {
+                blockedSides++;
+            }
+        }
+        return blockedSides >= 3 || state.stuckTicks >= 20;
+    }
+
+    private static boolean isTargetBehindNarrowSlit(ServerPlayer bot, ServerPlayer target) {
+        ServerLevel level = bot.level();
+        Vec3 from = bot.getEyePosition();
+        Vec3 to = target.getEyePosition();
+        Vec3 diff = to.subtract(from);
+        double len = diff.length();
+        if (len < 2.0 || len > 24.0) return false;
+        Vec3 dir = diff.scale(1.0 / len);
+        int solidHits = 0;
+        int steps = Math.min(20, (int) Math.ceil(len));
+        for (int i = 1; i < steps; i++) {
+            BlockPos bp = BlockPos.containing(from.add(dir.scale(i)));
+            if (blocksMovement(level, bp)) {
+                solidHits++;
+            }
+        }
+        return solidHits >= 1 && solidHits <= 4;
+    }
+
+    private static BlockPos findBreakableCageBlock(
+            ServerPlayer bot, HumanAiState state, HumanAiManager manager, ServerPlayer target
+    ) {
+        ServerLevel level = bot.level();
+        if (manager != null && manager.isNearSanctuaryBell(level, bot.blockPosition(), 24)) {
+            return null; // D6: NEVER break blocks inside Sanctuary Bell zone!
+        }
+        BlockPos feet = bot.blockPosition();
+        BlockPos best = null;
+        double bestScore = Double.MAX_VALUE;
+        for (int dx = -4; dx <= 4; dx++) {
+            for (int dy = 0; dy <= 2; dy++) {
+                for (int dz = -4; dz <= 4; dz++) {
+                    BlockPos pos = feet.offset(dx, dy, dz);
+                    if (pos.distSqr(feet) > 25.0) continue; // <= 5 blocks
+                    BlockState bs = level.getBlockState(pos);
+                    if (bs.isAir() || bs.getCollisionShape(level, pos).isEmpty()) continue;
+                    if (!NpcWaterHelper.canSafelyDigCombatBlock(level, pos, bs, manager, state.combatPlacedBlocks)) {
+                        continue;
+                    }
+                    double score = pos.distToCenterSqr(target.getX(), target.getY() + 1.0, target.getZ())
+                            + pos.distSqr(feet) * 0.4;
+                    if (score < bestScore) {
+                        bestScore = score;
+                        best = pos;
+                    }
+                }
+            }
+        }
+        return best;
+    }
+
+    private static boolean tickCounterTactic(
+            ServerPlayer bot,
+            EntityPlayerActionPack pack,
+            HumanAiState state,
+            HumanAiManager manager,
+            ServerPlayer target,
+            Vec3 targetVel,
+            double dist,
+            double heightDiff
+    ) {
+        HpCombatPolicy.CounterTactic tac = state.activeTactic;
+        if (tac == null) return false;
+        switch (tac) {
+            case INTERCEPT_CUTOFF -> {
+                double lead = Math.min(10.0, dist * 0.55);
+                Vec3 intercept = target.position().add(targetVel.x * lead, 0.0, targetVel.z * lead);
+                moveTowardPoint(bot, pack, state, manager, intercept, true);
+                if (target.isUsingItem() && (target.getUseItem().is(Items.BOW) || target.getUseItem().is(Items.CROSSBOW))) {
+                    pack.setStrafing(state.strafeDir * 0.85f);
+                }
+                return true;
+            }
+            case SHIELD_AND_CLOSE -> {
+                moveTowardPoint(bot, pack, state, manager, target.position(), false);
+                if (bot.getOffhandItem().is(Items.SHIELD) && dist > 3.8 && !bot.isUsingItem()
+                        && (target.isUsingItem() || dist > 8.0)) {
+                    startShieldBlock(bot, pack, state, 18);
+                }
+                return dist > 3.8;
+            }
+            case RANGED_RETURN_FIRE -> {
+                int bowSlot = findHotbarItem(bot, Items.BOW);
+                if (bowSlot >= 0 && hasArrowInInventory(bot)) {
+                    tickBowCombat(bot, pack, state, target, targetVel, dist, bowSlot);
+                    return true;
+                }
+                // No bow -> fall through to SEEK_COVER_FLANK
+                Vec3 cov = findCoverPosition(bot, target.position(), 10);
+                if (cov != null) {
+                    moveTowardPoint(bot, pack, state, manager, cov, true);
+                    return true;
+                }
+                return false;
+            }
+            case SEEK_COVER_FLANK -> {
+                if (state.coverTargetPos == null || bot.position().distanceTo(state.coverTargetPos) < 1.8) {
+                    state.coverTargetPos = findCoverPosition(bot, target.position(), 12);
+                }
+                if (state.coverTargetPos != null) {
+                    moveTowardPoint(bot, pack, state, manager, state.coverTargetPos, true);
+                    return true;
+                }
+                // Flank laterally
+                Vec3 toT = target.position().subtract(bot.position());
+                double norm = Math.max(0.01, Math.hypot(toT.x, toT.z));
+                Vec3 flank = new Vec3(
+                        bot.getX() + (-toT.z / norm) * state.strafeDir * 8.0,
+                        bot.getY(),
+                        bot.getZ() + (toT.x / norm) * state.strafeDir * 8.0
+                );
+                moveTowardPoint(bot, pack, state, manager, flank, true);
+                return true;
+            }
+            case ELEVATION_COUNTER -> {
+                int bowSlot = findHotbarItem(bot, Items.BOW);
+                if (bowSlot >= 0 && hasArrowInInventory(bot)) {
+                    tickBowCombat(bot, pack, state, target, targetVel, dist, bowSlot);
+                    return true;
+                }
+                if (heightDiff >= 1.5 && state.policy.useWindCharge && state.windChargeCooldownTicks == 0) {
+                    int ws = findHotbarItem(bot, Items.WIND_CHARGE);
+                    if (ws >= 0 && tryUseWindCharge(bot, pack, state, target, heightDiff, ws)) {
+                        return true;
+                    }
+                }
+                // Pillar climb upward toward high-ground target
+                BlockPos feet = bot.blockPosition();
+                if (heightDiff > 1.0 && manager.placeTempBlock(bot.level(), feet, Blocks.OAK_PLANKS.defaultBlockState(), 140)) {
+                    bot.setPos(feet.getX() + 0.5, feet.getY() + 1.05, feet.getZ() + 0.5);
+                    bot.setDeltaMovement(0.0, 0.28, 0.0);
+                    return true;
+                }
+                moveTowardPoint(bot, pack, state, manager, target.position(), true);
+                return true;
+            }
+            case REPOSITION_OFF_LINE -> {
+                // Move laterally off the narrow slit firing line — never stand idle in front of a slit!
+                Vec3 toT = target.position().subtract(bot.position());
+                double norm = Math.max(0.01, Math.hypot(toT.x, toT.z));
+                Vec3 lateral = new Vec3(
+                        bot.getX() + (-toT.z / norm) * state.strafeDir * 6.0,
+                        bot.getY(),
+                        bot.getZ() + (toT.x / norm) * state.strafeDir * 6.0
+                );
+                moveTowardPoint(bot, pack, state, manager, lateral, true);
+                return true;
+            }
+            case BREAK_CAGE_BLOCKS -> {
+                BlockPos cagePos = findBreakableCageBlock(bot, state, manager, target);
+                if (cagePos != null) {
+                    boolean wasCombatPlaced = state.combatPlacedBlocks.contains(cagePos);
+                    smoothLookAt(bot, pack, state, Vec3.atCenterOf(cagePos), 36.0f);
+                    pack.setForward(0.0f);
+                    pack.setStrafing(0.0f);
+                    if (NpcWaterHelper.tickProgressiveDig(bot, bot.level(), cagePos, state.waterTracker, manager, state.combatPlacedBlocks)) {
+                        state.telemetry.trapBreakCount++;
+                        if (wasCombatPlaced) {
+                            state.telemetry.combatBoxBreaks++;
+                            state.combatPlacedBlocks.remove(cagePos);
+                        }
+                        state.stuckTicks = 0;
+                    }
+                    return true;
+                }
+                return false;
+            }
+        }
+        return false;
+    }
+
     private static ServerPlayer resolveCombatTarget(ServerPlayer bot, HumanAiState state, HumanAiManager manager) {
         ServerLevel level = bot.level();
         if (state.duelMode) {
@@ -2117,7 +3010,7 @@ public final class HumanAiController {
         java.util.Map<java.util.UUID, ServerPlayer> validMap = new java.util.HashMap<>();
         java.util.Set<java.util.UUID> validWithLos = new java.util.HashSet<>();
         for (ServerPlayer p : level.players()) {
-            if (isValidCombatTarget(bot, p, manager) && bot.distanceTo(p) <= MAX_AGGRO_RANGE) {
+            if (isValidCombatTarget(bot, p, manager, state) && bot.distanceTo(p) <= MAX_AGGRO_RANGE) {
                 validMap.put(p.getUUID(), p);
                 if (bot.hasLineOfSight(p)) {
                     validWithLos.add(p.getUUID());
@@ -2141,6 +3034,9 @@ public final class HumanAiController {
         }
 
         ServerPlayer nearest = findNearestRealPlayer(bot, MAX_AGGRO_RANGE, manager);
+        if (nearest == null && state.testTargetUuid != null) {
+            nearest = validMap.get(state.testTargetUuid);
+        }
         if (nearest != null) {
             state.targetUuid = nearest.getUUID();
             state.targetName = nearest.getScoreboardName();
@@ -2165,17 +3061,26 @@ public final class HumanAiController {
         return best;
     }
 
+    private static long nowMeleeTick(HumanAiManager manager, HumanAiState state) {
+        return manager != null ? manager.getServerTick() : state.tickAge;
+    }
+
     private static boolean isValidCombatTarget(ServerPlayer bot, ServerPlayer candidate, HumanAiManager manager) {
+        return isValidCombatTarget(bot, candidate, manager, null);
+    }
+
+    private static boolean isValidCombatTarget(ServerPlayer bot, ServerPlayer candidate, HumanAiManager manager, HumanAiState state) {
         if (candidate == bot || !candidate.isAlive() || candidate.isRemoved()) {
             return false;
         }
         if (candidate.isCreative() || candidate.isSpectator()) {
             return false;
         }
-        if (manager.isFakeOrManagedPlayer(candidate)) {
+        boolean isTestTarget = (state != null && state.testTargetUuid != null && candidate.getUUID().equals(state.testTargetUuid));
+        if (!isTestTarget && manager.isFakeOrManagedPlayer(candidate)) {
             return false;
         }
-        if (manager.isProtectedAfkTarget(candidate)) {
+        if (!isTestTarget && manager.isProtectedAfkTarget(candidate)) {
             return false;
         }
         return candidate.level() == bot.level();

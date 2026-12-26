@@ -43,10 +43,19 @@ public final class HumanAiState {
     public final TacticalPolicy policy;
     public final CombatTelemetry telemetry = new CombatTelemetry();
 
-    // Companion ownership (for Sera, Finn hired via Mercenary Guild)
+    // Companion ownership (for Sera, Finn, Elara, Garrick hired via Mercenary Guild)
     public boolean isCompanion;
     public UUID ownerUuid;
     public String ownerName;
+    public H5CompanionPolicy.Tier companionTier = H5CompanionPolicy.Tier.VETERAN;
+    public H5CompanionPolicy.Role companionRole = H5CompanionPolicy.Role.SERA;
+    public int companionGearTier = 2;
+    public UUID ownerAttackTargetUuid;
+    public long ownerAttackTargetTick = -1000L;
+    public UUID ownerAttackerUuid;
+    public long ownerAttackerTick = -1000L;
+    public Vec3 companionTacticalPos = null;
+    public long lastCompanionPosScoreTick = -100L;
 
     // Target tracking (player or hostile mob) + Phase I5 Threat Table
     public UUID targetUuid;
@@ -105,6 +114,8 @@ public final class HumanAiState {
     public int doorCooldownTicks;
     public int crouchEmoteTicks;
     public int stuckTicks;
+    public int anchorStuckTicks;
+    public Vec3 stuckAnchorPos;
     public Vec3 lastPos;
     public int tickAge;
 
@@ -114,7 +125,26 @@ public final class HumanAiState {
     public int retreatCount;
     public int trapBreakCooldownTicks;
     public long lastVehicleEscapeTick = -200L;
-    public long lastBotHitTick = 0L;
+    public long lastBotHitTick = -1L; // HP.2 (P-5): initialized to -1 (set on combat start, never 0!)
+    public long combatStartTick = -1L;
+    public long lastCombatDamageTick = -1L;
+    public long lastTargetWithin64Tick = -1L;
+    public long lastHitByRealPlayerTick = -100000L;
+    public long lastLavaKnockbackPlayerTick = -100000L;
+    public HpCombatPolicy.CounterSituation activeSituation = HpCombatPolicy.CounterSituation.NORMAL;
+    public HpCombatPolicy.CounterTactic activeTactic = null;
+    public int tacticRotationIdx = 0;
+    public int tacticTimerTicks = 0;
+    public int tacticsTriedMask = 0;
+    public Vec3 coverTargetPos = null;
+    public int healRetreatsUsed = 0;
+    public long lastBaitTick = -100000L;
+    public int walkingAwayTicks = 0;
+    public String walkAwayTargetName = "";
+    public String walkAwayReason = "";
+    public final Set<BlockPos> combatPlacedBlocks = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    public final NpcWaterHelper.WaterTracker waterTracker = new NpcWaterHelper.WaterTracker();
+    public final NpcNavigator.NavSession navSession = new NpcNavigator.NavSession();
     public float unretaliatedDmgAccum;
     public int emoteTicks;
     public String activeEmote = "";
@@ -136,10 +166,48 @@ public final class HumanAiState {
     public int companionHealCooldownTicks;
     public int companionBuffCooldownTicks;
     public boolean duelMode;
+    public UUID testTargetUuid;
 
     // v3.7 Anti-Magic Milk Cleanse & End Anti-Void Guard
     public int milkCooldownTicks;
     public int voidSaveCooldownTicks;
+
+    // HP.3 Shared Teleport Cooldown, Telegraph & Post-Blink Attack Lock
+    public long lastTeleportTick = -100000L;
+    public HpBlinkPolicy.TeleportMove lastTeleportMove = HpBlinkPolicy.TeleportMove.NONE;
+    public int pendingBlinkTicks = 0;
+    public HpBlinkPolicy.TeleportMove pendingBlinkMove = HpBlinkPolicy.TeleportMove.NONE;
+    public Vec3 pendingBlinkLanding = null;
+    public Vec3 pendingBlinkDest = null;
+    public int postBlinkAttackLockTicks = 0;
+
+    // HT.3 / HT.4 Combat Bark & Snapshot runtime state
+    public long lastBarkTick = -100000L;
+    public final long[] lastBarkCodeTick = new long[HtCombatBarkPolicy.CueCode.values().length];
+    public int barkSeenMask = 0;
+    public int fleeingTicks = 0;
+    public boolean wasFleeing = false;
+    public int targetShieldedTicks = 0;
+    public boolean targetWasHealing = false;
+    public int consecutiveBotHits = 0;
+    public long lastLongFightBarkTick = -1L;
+    public long lastSnapshotEmitTick = -1L;
+    public boolean prevBoxedInForBark = false;
+    public final Set<HtCombatBarkPolicy.CueCode> pendingTickCues = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    public void resetCombatBarkState() {
+        java.util.Arrays.fill(lastBarkCodeTick, -100000L);
+        barkSeenMask = 0;
+        fleeingTicks = 0;
+        wasFleeing = false;
+        targetShieldedTicks = 0;
+        targetWasHealing = false;
+        consecutiveBotHits = 0;
+        lastLongFightBarkTick = -1L;
+        lastSnapshotEmitTick = -1L;
+        prevBoxedInForBark = false;
+        pendingTickCues.clear();
+    }
 
     public HumanAiState(String botName, CombatStyle style, Stance stance, Vec3 homePos, float initialYaw, float initialPitch) {
         this.key = botName.toLowerCase(Locale.ROOT);
@@ -151,5 +219,6 @@ public final class HumanAiState {
         this.currentYaw = initialYaw;
         this.currentPitch = initialPitch;
         this.lastPos = homePos;
+        java.util.Arrays.fill(this.lastBarkCodeTick, -100000L);
     }
 }

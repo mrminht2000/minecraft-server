@@ -1,0 +1,105 @@
+package dev.nguyenngocminh.mc1.humanai;
+
+/**
+ * Pure Java policies for Bram v2 indefinite contracts, flat-fee paybox charges,
+ * Navigator ground-approach height, and offline idle logout (H6, BRAM_CONTRACT_V2).
+ */
+public final class H6BramPolicy {
+
+    /** 2-second grace period after finishing a job when the contract owner is offline. */
+    public static final long OFFLINE_IDLE_LOGOUT_TICKS = 40L;
+    public static final double SCAFFOLD_MAX_HDIST = 4.5;
+    public static final double SCAFFOLD_MIN_VDIFF = 3.2;
+    public static final int BUILDER_NO_PROGRESS_BLINK_TICKS = 80;
+
+    private H6BramPolicy() {}
+
+    /**
+     * Atomically deduct a flat Emerald quote from credit balance first, then loose Emeralds,
+     * then Emerald Blocks (1 block = 9 Emeralds) with exact change credited back to {@code pay.creditBalance}.
+     * On insufficient funds, neither {@code snap} nor {@code pay} is modified.
+     */
+    public static boolean deductFlatFeeFromChest(
+            H0WorkerPolicy.ChestInv snap,
+            H0WorkerPolicy.PayState pay,
+            int fee
+    ) {
+        if (fee <= 0) {
+            return true;
+        }
+        if (snap == null || pay == null) {
+            return false;
+        }
+        long available = (long) Math.max(0, pay.creditBalance) + (long) snap.totalEmeralds();
+        if (available < fee) {
+            return false;
+        }
+        int remaining = fee;
+        int usedCredit = Math.min(Math.max(0, pay.creditBalance), remaining);
+        pay.creditBalance -= usedCredit;
+        remaining -= usedCredit;
+
+        int usedLoose = Math.min(Math.max(0, snap.looseEmeralds), remaining);
+        snap.looseEmeralds -= usedLoose;
+        remaining -= usedLoose;
+
+        if (remaining > 0) {
+            int blocksNeeded = (remaining + 8) / 9;
+            snap.emeraldBlocks -= blocksNeeded;
+            int change = blocksNeeded * 9 - remaining;
+            pay.creditBalance += change;
+        }
+        pay.wagesPaid += fee;
+        return true;
+    }
+
+    /** Refund a previously charged flat quote back into contract credit balance. */
+    public static void refundFlatFee(H0WorkerPolicy.PayState pay, int fee) {
+        if (pay == null || fee <= 0) {
+            return;
+        }
+        pay.creditBalance += fee;
+        pay.wagesPaid = Math.max(0, pay.wagesPaid - fee);
+    }
+
+    /**
+     * Bram logs out automatically once idle with no active job while the owner is offline.
+     * While ANY job is active (including MOVE), Bram stays online even if the owner disconnects.
+     */
+    public static boolean shouldLogoutIdleBram(
+            boolean bramV2Enabled,
+            boolean hasActiveJob,
+            boolean ownerOnline,
+            long idleTicks
+    ) {
+        return bramV2Enabled && !hasActiveJob && !ownerOnline && idleTicks >= OFFLINE_IDLE_LOGOUT_TICKS;
+    }
+
+    /**
+     * Pick the first walkable Y offset downward from a target block (e.g. a high roof block)
+     * so NpcNavigator routes to the ground underneath where scaffolding climbing takes over.
+     */
+    public static int computeApproachGroundY(int goalY, boolean[] walkableBelow) {
+        if (walkableBelow == null || walkableBelow.length == 0) {
+            return goalY;
+        }
+        for (int d = 0; d < walkableBelow.length; d++) {
+            if (walkableBelow[d]) {
+                return goalY - d;
+            }
+        }
+        return goalY;
+    }
+
+    /** Only climb scaffolding once already within op horizontal reach (prevents walk-off loops). */
+    public static boolean shouldClimbScaffolding(double hDist, double vDiff) {
+        return vDiff > SCAFFOLD_MIN_VDIFF && hDist <= SCAFFOLD_MAX_HDIST;
+    }
+
+    /** Trigger shared out-of-combat builder blink when stuck or stalled past threshold and CD ready. */
+    public static boolean shouldTriggerBuilderBlink(int stuckTicks, int stuckNoProgressTicks, boolean navCdReady) {
+        return navCdReady
+                && (stuckTicks >= HpBlinkPolicy.NAV_STUCK_MIN_TICKS
+                || stuckNoProgressTicks >= BUILDER_NO_PROGRESS_BLINK_TICKS);
+    }
+}

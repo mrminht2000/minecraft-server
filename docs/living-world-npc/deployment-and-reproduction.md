@@ -36,6 +36,28 @@ AI_SPECIAL_HARD_CAP=4
 AI_SPECIAL_VISIT_INTERVAL_SEC=1080
 AI_SPECIAL_STAY_SEC=1200
 AI_GOD_IDLE_TIMEOUT_SEC=120
+MC1_MESSAGE_LANG=en
+MC1_COMBAT_BARKS=true
+MC1_COMBAT_BARK_LLM=true
+MC1_COMBAT_BARK_SECONDS=20
+
+# --- Worker System (H0 — tất cả cờ thợ mới mặc định tắt) ---
+AI_WORKER_MODE=rotate
+AI_WORKER_ROTATE_MINUTES=30
+AI_WORKER_MAX_PER_TYPE=2
+AI_WORKER_MAX_ONLINE=6
+AI_WORKER_EXTRA_PRICE_PERCENT=50
+AI_WORKER_EXTRA_MAX_MSPT=35
+AI_WORKER_MIRA=false
+AI_WORKER_TOMAS=false
+AI_WORKER_ODETTE=false
+AI_WORKER_DORIN=false
+AI_WORKER_KESTREL=false
+AI_COMPANION_V2=false
+BRAM_CONTRACT_V2=false
+# Mira categories YAML: ai-director/personas/mira_categories.yaml (synced via `humanai mira synccats`)
+# Tomas forced chunks: auto-released via `humanai tomas releaseall` when AI_WORKER_TOMAS=false
+# Odette broker config: configured in ai-director/personas/workers.yaml (synced via `humanai odette flag` & `synccfg`)
 
 # --- LLM Routing (Tùy chọn — bỏ trống vẫn chạy 100% Offline Brain) ---
 # 1. Primary fast local gateway (khuyến nghị alias no-think + shared prefix cache)
@@ -101,7 +123,8 @@ Kỳ vọng:
 - `MC1 Human AI 4.3.0 initialized (...)`
 - `MC1 Living World AI Director started | ... | personas=36`
 - `Connected & authenticated to RCON mc:25575`
-- Khi có người online, mỗi **5 phút** `ai-director` ghi một dòng số liệu `METRICS {json}` gồm `reply_ms_p50`, `reply_ms_p95`, `llm_ms_p50`, `llm_ms_p95`, `fallback_rate`, `rcon_cmds_per_min`, `rcon_ms_p95`, `players`, `npcs`, `mspt` (dùng `deque(maxlen=500)` trong RAM, **không** lưu DB, **không** chứa nội dung chat hay tên người chơi). Khi không có người online, dòng này không được ghi.
+- Khi có người online, mỗi **5 phút** `ai-director` ghi một dòng số liệu `METRICS {json}` gồm `reply_ms_p50`, `reply_ms_p95`, `llm_ms_p50`, `llm_ms_p95`, `fallback_rate`, `rcon_cmds_per_min`, `rcon_ms_p95`, `players`, `npcs`, `mspt`, `bark_llm`, `bark_static`, `bark_llm_dropped` (dùng `deque(maxlen=500)` trong RAM, **không** lưu DB, **không** chứa nội dung chat hay tên người chơi). Khi không có người online, dòng này không được ghi.
+- Dữ liệu hợp đồng thợ làm thuê được lưu nguyên tử tại `<world>/mc1-worker-contracts.nbt` cùng cơ chế `SaveGuard` với `mc1-builder-jobs.nbt` (tự động đi kèm backup world).
 
 ### Bước 6: Sao lưu & Khôi phục `memory.db`, World và Backup ngoài máy chủ (`rclone`)
 

@@ -159,6 +159,7 @@ public final class BuilderJobManager {
         long lastPathTick = -100L;
         BlockPos lastPathGoal;
         BlockPos lastSupplyChestPos;
+        final NpcNavigator.NavSession navSession = new NpcNavigator.NavSession();
 
         ActiveJob(String botName, String ownerName, String mode, String label, String tier, int ticksPerOp, BlockPos anchor, String dimId, BlockPos sourceCenter) {
             this.botName = botName;
@@ -190,10 +191,44 @@ public final class BuilderJobManager {
 
     private final Map<String, Selection> selections = new ConcurrentHashMap<>();
     private final Map<String, ActiveJob> activeJobs = new ConcurrentHashMap<>();
+    private HumanAiManager managerRef = null;
+
+    public void setManager(HumanAiManager mgr) {
+        this.managerRef = mgr;
+    }
+
+    public Set<String> getActiveBuilderNames() {
+        return new java.util.HashSet<>(activeJobs.keySet());
+    }
     private final Map<String, CachedEstimate> cachedEstimates = new ConcurrentHashMap<>();
     private final Map<String, Long> wandClickCooldown = new ConcurrentHashMap<>();
     private final Map<String, BellClaim> bellClaims = new ConcurrentHashMap<>();
+    private final Map<String, Long> bramIdleTicks = new ConcurrentHashMap<>();
+    private final Map<String, String> lastBramOwner = new ConcurrentHashMap<>();
+    private volatile boolean bramContractV2Enabled = "true".equalsIgnoreCase(System.getenv("BRAM_CONTRACT_V2"));
     private boolean loadedPersistedJobs = false;
+
+    public void setBramContractV2Enabled(boolean enabled) {
+        this.bramContractV2Enabled = enabled;
+    }
+
+    public boolean isBramContractV2Enabled() {
+        return bramContractV2Enabled;
+    }
+
+    public boolean hasActiveJob(String botName) {
+        return botName != null && activeJobs.containsKey(botName.toLowerCase(Locale.ROOT));
+    }
+
+    public boolean hasActiveJobForOwner(String ownerLower) {
+        if (ownerLower == null || ownerLower.isBlank()) return false;
+        for (ActiveJob job : activeJobs.values()) {
+            if (ownerLower.equalsIgnoreCase(job.ownerName)) {
+                return true;
+            }
+        }
+        return false;
+    }
     private boolean jobsStateDirty = false;
     private boolean bellClaimsDirty = false;
     private long tickCounter = 0L;
@@ -293,13 +328,13 @@ public final class BuilderJobManager {
                 if (existing != null) {
                     if (existing.ownerLower().equals(pKey)) {
                         sp.sendSystemMessage(
-                                Component.literal("✦ This Sanctuary Bell is already claimed by you (24-block builder zone).")
+                                Component.literal("✦ This Sanctuary Bell is already yours.")
                                         .withStyle(ChatFormatting.AQUA),
                                 true
                         );
                     } else {
                         sp.sendSystemMessage(
-                                Component.literal("✦ This Sanctuary Bell is already claimed by " + existing.ownerLower() + ".")
+                                Component.literal("✦ This Sanctuary Bell belongs to " + existing.ownerLower() + ".")
                                         .withStyle(ChatFormatting.RED),
                                 true
                         );
@@ -310,7 +345,7 @@ public final class BuilderJobManager {
                     saveBellClaims(sl.getServer());
                     sl.playSound(null, clickedBell, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.9f, 1.25f);
                     sp.sendSystemMessage(
-                            Component.literal("✦ Claimed Sanctuary Bell (24-block builder protection) for " + sp.getScoreboardName() + "!")
+                            Component.literal("✦ Sanctuary Bell claimed by " + sp.getScoreboardName() + ".")
                                     .withStyle(ChatFormatting.GOLD),
                             true
                     );
@@ -338,7 +373,7 @@ public final class BuilderJobManager {
         BlockPos clicked = hit.getBlockPos();
         if (clicked.distSqr(sp.blockPosition()) > 64.0 * 64.0) {
             sp.sendSystemMessage(
-                    Component.literal("✦ Selection corner must be within 64 blocks of you!")
+                    Component.literal("✦ Pick a corner closer to where you stand.")
                             .withStyle(ChatFormatting.RED),
                     true
             );
@@ -358,8 +393,8 @@ public final class BuilderJobManager {
             int vol = estimateVolume(sel);
             sp.level().playSound(null, clicked, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.9f, 1.35f);
             sp.sendSystemMessage(
-                    Component.literal("✦ Builder Pos2 set (" + clicked.getX() + "," + clicked.getY() + "," + clicked.getZ()
-                            + ") • Region: " + vol + " blocks! Say '@bram flatten' or '@bram move here'")
+                    Component.literal("✦ Corner 2 set (" + clicked.getX() + "," + clicked.getY() + "," + clicked.getZ()
+                            + ") — " + vol + " blocks marked.")
                             .withStyle(ChatFormatting.GOLD),
                     true
             );
@@ -369,8 +404,8 @@ public final class BuilderJobManager {
             sel.wireframeTicks = 300;
             sp.level().playSound(null, clicked, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.9f, 1.05f);
             sp.sendSystemMessage(
-                    Component.literal("✦ Builder Pos1 set (" + clicked.getX() + "," + clicked.getY() + "," + clicked.getZ()
-                            + ") — Right-Click 2nd corner (or Sneak+Click) for Pos2!")
+                    Component.literal("✦ Corner 1 set (" + clicked.getX() + "," + clicked.getY() + "," + clicked.getZ()
+                            + "). Mark the opposite corner next.")
                             .withStyle(ChatFormatting.AQUA),
                     true
             );
@@ -398,7 +433,7 @@ public final class BuilderJobManager {
         return dimId + "|" + pos.getX() + "," + pos.getY() + "," + pos.getZ();
     }
 
-    private String findOtherOwnerAt(ServerLevel level, BlockPos pos, String actorLower) {
+    String findOtherOwnerAt(ServerLevel level, BlockPos pos, String actorLower) {
         if (!BUILD_OWNERSHIP_ENABLED || bellClaims.isEmpty() || level == null || pos == null) return null;
         String dimId = level.dimension().identifier().toString();
         double maxSq = (double) BELL_CLAIM_RADIUS * BELL_CLAIM_RADIUS;
@@ -418,7 +453,7 @@ public final class BuilderJobManager {
         return null;
     }
 
-    private String findOtherOwnerInBox(ServerLevel level, BlockPos a, BlockPos b, String actorLower) {
+    String findOtherOwnerInBox(ServerLevel level, BlockPos a, BlockPos b, String actorLower) {
         if (!BUILD_OWNERSHIP_ENABLED || bellClaims.isEmpty() || level == null || a == null || b == null) return null;
         String dimId = level.dimension().identifier().toString();
         int minX = Math.min(a.getX(), b.getX()), maxX = Math.max(a.getX(), b.getX());
@@ -892,6 +927,8 @@ public final class BuilderJobManager {
             acquireMoveForcedChunks(level, job);
         }
         activeJobs.put(bKey, job);
+        lastBramOwner.put(bKey, owner.getScoreboardName());
+        bramIdleTicks.remove(bKey);
         if ("MOVE".equals(m)) {
             jobsStateDirty = true;
         } else {
@@ -909,7 +946,7 @@ public final class BuilderJobManager {
                 bot.getScoreboardName(), owner.getScoreboardName(), m, label, tier, job.totalOps, skippedOres);
         if (skippedOres > 0) {
             owner.sendSystemMessage(
-                    Component.literal("✦ Bram left " + skippedOres + " ore/ancient debris block(s) untouched for you to mine yourself.")
+                    Component.literal("✦ " + job.botName + " left " + skippedOres + " ore vein(s) untouched for you.")
                             .withStyle(ChatFormatting.AQUA),
                     false
             );
@@ -964,9 +1001,18 @@ public final class BuilderJobManager {
 
     public void onAfterWorldSave(MinecraftServer server, boolean flush, boolean force) {
         if (server == null) return;
-        long afterSaveStart = System.nanoTime();
         SaveGuard.SaveOutcome outcome = SaveGuard.flushSavedLevels(server, flush, force);
-        boolean hasSkippedActiveOrGuarded = outcome.hasSkippedGuardedLevel();
+        boolean ok = persistAfterSave(server, outcome, flush, force);
+        if (ok && !outcome.hasSkippedGuardedLevel()) {
+            SaveGuard.releaseLevels(server, outcome.savedLevels());
+        }
+    }
+
+    /** Persists builder state against a shared SaveGuard flush outcome (unified with WorkerContractManager). */
+    public boolean persistAfterSave(MinecraftServer server, SaveGuard.SaveOutcome outcome, boolean flush, boolean force) {
+        if (server == null) return true;
+        long afterSaveStart = System.nanoTime();
+        boolean hasSkippedActiveOrGuarded = outcome != null && outcome.hasSkippedGuardedLevel();
         boolean hasActiveMove = false;
         for (ActiveJob j : activeJobs.values()) {
             if (shouldGuardMode(j.mode)) {
@@ -974,7 +1020,7 @@ public final class BuilderJobManager {
             }
             if (!hasSkippedActiveOrGuarded) {
                 ServerLevel lvl = resolveLevel(server, j.dimId);
-                if (lvl != null && !outcome.savedLevels().contains(lvl.dimension())) {
+                if (lvl != null && outcome != null && !outcome.savedLevels().contains(lvl.dimension())) {
                     hasSkippedActiveOrGuarded = true;
                 }
             }
@@ -1001,10 +1047,7 @@ public final class BuilderJobManager {
                 }
             }
         }
-        if (ledgerOk && !hasSkippedActiveOrGuarded) {
-            SaveGuard.releaseLevels(server, outcome.savedLevels());
-        }
-        if (dirty && !hasSkippedActiveOrGuarded && (outcome.flushedGuarded() || hasActiveMove)) {
+        if (dirty && !hasSkippedActiveOrGuarded && ((outcome != null && outcome.flushedGuarded()) || hasActiveMove)) {
             long totalAfterSaveMs = (System.nanoTime() - afterSaveStart) / 1_000_000L;
             HumanAiManager.LOGGER.info(
                     "[MC1-HUMAN-AI] BUILDER_AUTOSAVE_TIMING flush={} force={} ledgerMs={} totalAfterSaveMs={}",
@@ -1014,6 +1057,7 @@ public final class BuilderJobManager {
         if (BUILD_OWNERSHIP_ENABLED && bellClaimsDirty) {
             saveBellClaims(server);
         }
+        return ledgerOk && !hasSkippedActiveOrGuarded;
     }
 
     public void onServerStopping(MinecraftServer server) {
@@ -1077,6 +1121,42 @@ public final class BuilderJobManager {
         }
         tickCounter++;
         tickWireframes(server);
+        if (bramContractV2Enabled) {
+            for (String candidate : new String[]{"bram", "rurik"}) {
+                ServerPlayer onlineB = findPlayer(server, candidate);
+                if (onlineB == null || onlineB.isRemoved() || activeJobs.containsKey(candidate)) {
+                    bramIdleTicks.remove(candidate);
+                    continue;
+                }
+                String ownerName = null;
+                if (managerRef != null && managerRef.getWorkerManager() != null) {
+                    for (WorkerContractManager.WorkerContract c : managerRef.getWorkerManager().allContracts()) {
+                        if ("bram".equals(c.workerType) && candidate.equalsIgnoreCase(c.workerId)) {
+                            ownerName = c.ownerName;
+                            break;
+                        }
+                    }
+                }
+                if (ownerName == null || ownerName.isBlank()) {
+                    ownerName = lastBramOwner.get(candidate);
+                }
+                boolean ownerOnline = (ownerName != null && !ownerName.isBlank() && findPlayer(server, ownerName) != null);
+                if (ownerOnline || ownerName == null || ownerName.isBlank()) {
+                    bramIdleTicks.remove(candidate);
+                    continue;
+                }
+                long idle = bramIdleTicks.merge(candidate, 1L, Long::sum);
+                if (H6BramPolicy.shouldLogoutIdleBram(true, false, false, idle)) {
+                    bramIdleTicks.remove(candidate);
+                    WorkerContractManager.unregisterWorkerIdentity(onlineB.getScoreboardName());
+                    HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] WORKER_IDLE_LOGOUT {} {} bram", candidate, ownerName);
+                    server.getCommands().performPrefixedCommand(
+                            server.createCommandSourceStack().withSuppressedOutput(),
+                            "player " + onlineB.getScoreboardName() + " kill"
+                    );
+                }
+            }
+        }
         if (activeJobs.isEmpty()) return;
 
         for (String bKey : new ArrayList<>(activeJobs.keySet())) {
@@ -1170,6 +1250,11 @@ public final class BuilderJobManager {
             return;
         }
 
+        // HP.4: Let universal per-tick water guard swim Bram cleanly onto dry shore before resuming build movement
+        if (managerRef != null && managerRef.isWaterGuardActive(job.botName)) {
+            return;
+        }
+
         // 2. Self-Defense against attacking Monsters (kites Creepers away from the build site!)
         Monster threat = findNearbyMonster(bot, 6.0);
         if (threat != null) {
@@ -1209,13 +1294,13 @@ public final class BuilderJobManager {
             ServerPlayer owner = findPlayer(server, job.ownerName);
             if (owner != null) {
                 owner.sendSystemMessage(
-                        Component.literal("✦ Guild Builder " + job.botName + " completed " + job.label + " (" + job.doneOps + " blocks)!")
+                        Component.literal("✦ " + job.botName + " finished " + job.label + ".")
                                 .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
                         false
                 );
                 if ("BLUEPRINT".equals(job.mode) || "MOVE".equals(job.mode)) {
                     owner.sendSystemMessage(
-                            Component.literal("🔔 Bram's Tip: Hang a Bell (minecraft:bell, sold by Master Cedric) inside to create a 24-block Sanctuary Zone that blocks new outlaw PvP spawns (active fights still continue)!")
+                            Component.literal("Hang a Bell inside to ward off new outlaw spawns.")
                                     .withStyle(ChatFormatting.YELLOW),
                             false
                     );
@@ -1245,10 +1330,19 @@ public final class BuilderJobManager {
         double hDist = Math.hypot(targetCenter.x - bot.getX(), targetCenter.z - bot.getZ());
         double vDiff = targetCenter.y - (bot.getY() + 1.0);
 
-        // 3. Scaffolding Climbing for high out-of-reach blocks (y > bot + 3.2)!
-        if (vDiff > 3.2 && hDist <= 5.5) {
+        // 3. Scaffolding Climbing for high out-of-reach blocks (only inside op horizontal reach to avoid walk-off loops!)
+        if (H6BramPolicy.shouldClimbScaffolding(hDist, vDiff)) {
+            double beforeY = bot.getY();
             climbWithScaffolding(bot, level, job, next.pos);
             vDiff = targetCenter.y - (bot.getY() + 1.0);
+            if (bot.getY() > beforeY + 0.1) {
+                pack.setForward(0.0f);
+                pack.setStrafing(0.0f);
+                pack.setSprinting(false);
+                if (Math.abs(vDiff) > 4.2) {
+                    return;
+                }
+            }
         }
 
         // 4. Move within reach using 3D A* Pathfinding + Anti-Stuck Recovery!
@@ -1276,9 +1370,9 @@ public final class BuilderJobManager {
                 ServerPlayer owner = findPlayer(server, job.ownerName);
                 if (owner != null) {
                     owner.sendSystemMessage(
-                            Component.literal("✦ Builder " + job.botName + " paused: target at ("
+                            Component.literal("✦ " + job.botName + " paused at ("
                                     + next.pos.getX() + "," + next.pos.getY() + "," + next.pos.getZ()
-                                    + ") belongs to " + ownedBy + "'s Sanctuary Bell.")
+                                    + "): " + ownedBy + "'s Bell protects it.")
                                     .withStyle(ChatFormatting.RED),
                             false
                     );
@@ -1292,8 +1386,8 @@ public final class BuilderJobManager {
             ServerPlayer owner = findPlayer(server, job.ownerName);
             if (owner != null) {
                 owner.sendSystemMessage(
-                        Component.literal("✦ Builder " + job.botName + " paused: protected block or container at ("
-                                + next.pos.getX() + "," + next.pos.getY() + "," + next.pos.getZ() + ")! Clear it or cancel.")
+                        Component.literal("✦ " + job.botName + " paused at ("
+                                + next.pos.getX() + "," + next.pos.getY() + "," + next.pos.getZ() + "): clear that block first.")
                                 .withStyle(ChatFormatting.RED),
                         false
                 );
@@ -1317,8 +1411,8 @@ public final class BuilderJobManager {
                 job.pauseReason = next.requiredItem.getDefaultInstance().getHoverName().getString();
                 if (owner != null) {
                     owner.sendSystemMessage(
-                            Component.literal("✦ Builder " + job.botName + " paused: needs more [" + job.pauseReason
-                                    + "] in your inventory or a nearby chest! Place materials & say '@bram resume'.")
+                            Component.literal("✦ " + job.botName + " needs more " + job.pauseReason
+                                    + ". Stock a chest and say '@bram resume'.")
                                     .withStyle(ChatFormatting.YELLOW),
                             false
                     );
@@ -1406,9 +1500,8 @@ public final class BuilderJobManager {
             job.progressNoticeTicks = 0;
             ServerPlayer owner = findPlayer(server, job.ownerName);
             if (owner != null) {
-                int pct = (job.totalOps > 0) ? (int) Math.round((job.doneOps * 100.0) / job.totalOps) : 100;
                 owner.sendSystemMessage(
-                        Component.literal("✦ " + job.botName + " [" + job.label + "]: " + job.doneOps + "/" + job.totalOps + " (" + pct + "%)")
+                        Component.literal("✦ " + job.botName + " [" + job.label + "]: " + job.doneOps + "/" + job.totalOps + " blocks")
                                 .withStyle(ChatFormatting.YELLOW),
                         true
                 );
@@ -1503,14 +1596,76 @@ public final class BuilderJobManager {
         }
         job.lastBotPos = cur;
 
-        // Anti-Stuck Recovery: immune to jumping in place or vertical bobbing against walls/scaffolding!
-        if (job.stuckTicks >= 30 || job.stuckNoProgressTicks >= 80) {
+        if (bramContractV2Enabled && managerRef != null && managerRef.getNavigator() != null) {
+            boolean[] walkableBelow = new boolean[13];
+            for (int d = 0; d < walkableBelow.length; d++) {
+                BlockPos below = goal.below(d);
+                walkableBelow[d] = level.isLoaded(below) && HumanPathfinder.isWalkableStand(level, below);
+            }
+            int approachY = H6BramPolicy.computeApproachGroundY(goal.getY(), walkableBelow);
+            Vec3 approachTarget = new Vec3(goal.getX() + 0.5, approachY, goal.getZ() + 0.5);
+            managerRef.getNavigator().stepToward(
+                    bot,
+                    job.navSession,
+                    approachTarget,
+                    3.6,
+                    cur.distanceTo(goalCenter) > 5.0,
+                    false,
+                    job.ownerName.toLowerCase(Locale.ROOT),
+                    managerRef,
+                    managerRef.getServerTick()
+            );
+            if (H6BramPolicy.shouldTriggerBuilderBlink(job.stuckTicks, job.stuckNoProgressTicks, managerRef.isNavBlinkReady(job.botName))) {
+                Vec3 goalVec = Vec3.atBottomCenterOf(goal);
+                Vec3 safe = HumanPathfinder.findSafeStandNear(level, goalVec, cur, HpBlinkPolicy.NAV_BLINK_MAX_RANGE, 0.0, null, true);
+                if (safe != null) {
+                    double dBlink = safe.distanceTo(cur);
+                    bot.setPos(safe.x, safe.y, safe.z);
+                    managerRef.recordTeleport(job.botName, HpBlinkPolicy.TeleportMove.EMERGENCY_BLINK);
+                    HumanAiManager.LOGGER.info(String.format(
+                            Locale.ROOT,
+                            "[MC1-HUMAN-AI] TELEPORT %s move=BUILDER_NAV_BLINK combat=false cd_ticks=%d dist=%.1f tick=%d",
+                            bot.getScoreboardName(),
+                            HpBlinkPolicy.navCooldownTicks(HpBlinkPolicy.getConfiguredNavCooldownSeconds()),
+                            dBlink,
+                            managerRef.getServerTick()
+                    ));
+                } else if (HumanPathfinder.isPassableCell(level, goal.above()) && HumanPathfinder.isPassableCell(level, goal.above(2))) {
+                    bot.setPos(goal.getX() + 0.5, goal.getY() + 1.05, goal.getZ() + 0.5);
+                }
+                bot.setDeltaMovement(Vec3.ZERO);
+                bot.fallDistance = 0.0f;
+                job.stuckTicks = 0;
+                job.stuckNoProgressTicks = 0;
+                job.stuckAnchorPos = bot.position();
+                job.bestGoalDistSqr = bot.position().distanceToSqr(goalCenter);
+                job.navSession.resetStuck();
+                job.navSession.noProgressTicks = 0;
+                job.navSession.resetPath();
+            }
+            return;
+        }
+
+        // Anti-Stuck Recovery (HP.4): shared out-of-combat blink (1.5s stuck, 5s CD, <=12m range, prefers navPath)
+        boolean navCdReady = (managerRef == null) || managerRef.isNavBlinkReady(job.botName);
+        if ((job.stuckTicks >= HpBlinkPolicy.NAV_STUCK_MIN_TICKS || job.stuckNoProgressTicks >= 80) && navCdReady) {
             Vec3 goalVec = Vec3.atBottomCenterOf(goal);
-            Vec3 safe = (cur.distanceToSqr(goalVec) <= 196.0)
-                    ? HumanPathfinder.findSafeStandNear(level, goalVec, goalVec, 3.0)
-                    : HumanPathfinder.findSafeStandNear(level, goalVec, cur, 8.0);
+            Vec3 safe = HumanPathfinder.findSafeStandNear(level, goalVec, cur, HpBlinkPolicy.NAV_BLINK_MAX_RANGE, 0.0, null, true);
             if (safe != null) {
+                double dBlink = safe.distanceTo(cur);
                 bot.setPos(safe.x, safe.y, safe.z);
+                if (managerRef != null) {
+                    managerRef.recordTeleport(job.botName, HpBlinkPolicy.TeleportMove.EMERGENCY_BLINK);
+                }
+                long tpTick = (managerRef != null) ? managerRef.getServerTick() : 0L;
+                HumanAiManager.LOGGER.info(String.format(
+                        Locale.ROOT,
+                        "[MC1-HUMAN-AI] TELEPORT %s move=BUILDER_NAV_BLINK combat=false cd_ticks=%d dist=%.1f tick=%d",
+                        bot.getScoreboardName(),
+                        HpBlinkPolicy.navCooldownTicks(HpBlinkPolicy.getConfiguredNavCooldownSeconds()),
+                        dBlink,
+                        tpTick
+                ));
             } else if (HumanPathfinder.isPassableCell(level, goal.above()) && HumanPathfinder.isPassableCell(level, goal.above(2))) {
                 bot.setPos(goal.getX() + 0.5, goal.getY() + 1.05, goal.getZ() + 0.5);
             }
@@ -1529,7 +1684,7 @@ public final class BuilderJobManager {
         if (job.navPath.isEmpty() || job.navIndex >= job.navPath.size()
                 || (tickCounter - job.lastPathTick) >= 24L
                 || job.lastPathGoal == null || job.lastPathGoal.distSqr(standGoal) > 9.0) {
-            job.navPath = HumanPathfinder.findPath(level, bot.blockPosition(), standGoal, 200);
+            job.navPath = HumanPathfinder.findPath(level, bot.blockPosition(), standGoal, 1400, NpcWaterHelper.hasWaterBreathing(bot));
             job.navIndex = 0;
             job.lastPathTick = tickCounter;
             job.lastPathGoal = standGoal;
@@ -1550,7 +1705,9 @@ public final class BuilderJobManager {
         pack.setForward(1.0f);
         pack.setStrafing(0.0f);
         pack.setSprinting(cur.distanceTo(stepPos) > 5.0);
-        if (stepPos.y > bot.getY() + 0.4 && bot.onGround()) {
+        if (bot.isInWater() || bot.isInLava()) {
+            pack.start(EntityPlayerActionPack.ActionType.JUMP, EntityPlayerActionPack.Action.continuous());
+        } else if (stepPos.y > bot.getY() + 0.4 && bot.onGround()) {
             pack.start(EntityPlayerActionPack.ActionType.JUMP, EntityPlayerActionPack.Action.once());
         }
     }
@@ -1811,7 +1968,7 @@ public final class BuilderJobManager {
                     job.botName, job.ownerName, stacks.size(), firstChestPos.getX(), firstChestPos.getY(), firstChestPos.getZ());
             if (owner != null) {
                 owner.sendSystemMessage(
-                        Component.literal("✦ Bram returned " + stacks.size() + " stack(s) of dismantled blocks into a chest at ("
+                        Component.literal("✦ " + job.botName + " stored dismantled blocks in a chest at ("
                                 + firstChestPos.getX() + "," + firstChestPos.getY() + "," + firstChestPos.getZ() + ").")
                                 .withStyle(ChatFormatting.GOLD),
                         false

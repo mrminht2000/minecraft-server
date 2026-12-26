@@ -77,6 +77,120 @@
 | **TC-F02** | **Mythic Trade Rep Gate & Anti-Chat-Trust-Farm** | Kiểm tra `min_rep >= 40` (`15%/ngày`) & trần `+3 trust / 10m` qua chat | Không thể mua Mythic khi `Rep < 40`; chat liên tục không thể farm trust vô hạn |
 | **TC-F03** | **Hiệu năng Server (MSPT) dưới tải cao** | Đo `/tick query` trong lúc chạy đồng thời PvP + Thú cưỡi + Builder đang xây + Guidance of Grace | `Average MSPT < 25ms` (`20.0 TPS` ổn định), `0` lỗi Exception trong `latest.log` |
 
+### Suite G — Thông Báo, Combat Bark & Sổ Nhiệm Vụ Aldric (Phase `HT`)
+
+| ID | Kịch bản kiểm thử | Cách thực hiện | Tiêu chí Đạt |
+|---|---|---|---|
+| **HT-1..HT-5** | **Catalog `messages.yaml`, ngôn ngữ EN/VI, ngắn gọn ≤ 90 ký tự, gộp actionbar, `!guide` ≤ 8 dòng** | `tests/test_phase_ht_messages.py` | Không chỉ số nội bộ/ALL-CAPS, đủ EN/VI, Nemesis kill ≤ 2 dòng |
+| **HT-6..HT-10** | **Rate limit Combat Bark (20s NPC / 60s code / 12s squad / 10s chat quiet / AFK), fallback 40..64m, `COMBAT_SNAPSHOT` 60s** | `HtCombatBarkPolicyTest` + `tests/test_phase_ht_barks.py` + `scripts/test-phase-ht.py` (guard fake player) | Đạt mọi giới hạn; live test trên `EntityPlayerMPFake` phát 0 cue/snapshot |
+| **HT-11** | **Duyệt giọng văn & nhịp nói trên client thật** | Chủ dự án đánh 3 trận thật | **chưa chạy** (chờ chủ dự án) |
+| **HT-12..HT-16** | **Pre-draft LLM cô lập, 3 lối đánh, chống injection, không ngắt mạch, validation & trần 4 lần/10m** | `tests/test_phase_ht_bark_llm.py` | Không lọt chat/memory vào prompt bark; câu lỗi bị loại; không trip circuit |
+| **HT-17..HT-27** | **Sổ `!quests` riêng tư, thư quạ bền vững, đếm live, bỏ nhiệm vụ 30s confirm + CD 30m, 100 race song song, 30 câu EN/VI, `quest_guides.yaml`** | `tests/test_phase_ht_quests.py` | Đạt 100% (0 double reward, 0 mất đồ, không lộ tọa độ PvP) |
+
+### Suite H — Nền Thợ Làm Thuê (`H0`: `NpcNavigator`, `ItemEscrow`, `WorkerContractManager`, `SaveGuard`, Skins)
+
+| ID | Kịch bản kiểm thử | Cách thực hiện | Tiêu chí Đạt |
+|---|---|---|---|
+| **H0-MIXIN** | **3 Mixin nạp sạch trên MC `26.4.1`** | `scripts/test-phase-h0.py` (`MIXIN-ZERO-ERR`) | `0` lỗi Mixin (`ChunkMapSaveGuardMixin`, `MobSetTargetMixin`, `PlayerListBroadcastMixin`) |
+| **H0-SILENT** | **Ẩn thông báo vào/ra của thợ đã đăng ký** | `SILENT-JOINLEAVE` | `0` dòng `joined the game` / `left the game` |
+| **H0-T2** | **Creeper trên nền đất (Hard) bỏ qua thợ** | `T2-CREEPER-SAFE` | `HP=20.0`, `abilities.invulnerable=1b`, Creeper còn sống & không nổ |
+| **H0-T3** | **Reset `Stats.TIME_SINCE_REST` & `0` Phantom** | `T3-NO-PHANTOMS` (đọc `players/stats/<uuid>.json`) | `play_time >= 400`, `0 <= time_since_rest <= 250`, `0` Phantom |
+| **H0-NAV** | **Vượt cổng rào, sông 4 block, hố 4m, vách thang 6m** | `NAV-OBSTACLES` (`humanai merchantwalk`) | Tới đích `<= 6.5m`, cổng đóng lại, `0` `mc1_mount` sót lại |
+| **H0-PAY** | **Trừ lương 1 Emerald/tick + `SaveGuard` qua `SIGKILL` (không `save-all`)** | `PAYCHEST-SIGKILL` (chờ 15s rồi `SIGKILL`) | `drift <= 1` (`chest + wages == baseline`) sau restart |
+| **H0-PAUSE** | **Pause server khi trống (`PAUSE_WHEN_EMPTY_SECONDS=20`)** | `EMPTY-PAUSE` | Log có `Server empty for 20 seconds, pausing` |
+| **H0-BENCH** | **Benchmark MSPT/RAM với 5 người + 0/3/6 thợ + 2 đồng đội** | `MSPT-RAM-BENCH` | `MSPT < 45ms`, ghi số RAM thực để chốt `AI_WORKER_MAX_ONLINE` |
+| **H0-SKINS** | **47 skin ký Mojang bất biến (36 cũ + 11 thợ mới)** | `test_pinned_skins.py` + duyệt ảnh `skin-candidates/` | 47 URL duy nhất, PNG hợp lệ, 10x preseed không gọi HTTP |
+
+### Suite I — Thợ Thủ Kho `Mira` / `Isolde` (`H1`, `AI_WORKER_MIRA=false`)
+
+| ID | Kịch bản kiểm thử | Cách thực hiện | Tiêu chí Đạt |
+|---|---|---|---|
+| **H1-BENCH50** | **50 kho ngẫu nhiên: quãng đường & bảo toàn component** | `H1MiraPlannerTest` | `50/50` kho `<=` 1-by-1, giảm trung bình `>= 50%`, `100%` bảo toàn |
+| **H1-CLEAN** | **Kho đã gọn không chuyển gì, không trừ tiền** | `scripts/test-phase-h1.py` (`H1-CLEAN-NOCHARGE`) | `moved=0`, `wages=0`, `pay_after=64`, `hasWork=false` |
+| **H1-WH40** | **40+ rương, 1.000 stack hỗn hợp + ItemFrame + Bundle + biển EN/VI** | `H1-40CHEST-1000STACKS` | `<= 12.000` tick, trùng `hash` SHA-256 item+component, `wages == ceil(moved/54)`, rương không nhãn/Ender/Hopper/Lò nguyên vẹn |
+| **H1-500** | **Quét chia lát 500 rương** | `H1-500CHEST-SCAN-MSPT` | `delta_mspt <= 5.0 ms` |
+| **H1-CONC** | **Chèn/rút đồ đồng thời khi Mira đang sắp xếp** | `H1-CONCURRENT-PLAYER-OPS` | `items_after == before + added - removed` |
+| **H1-CRASH** | **Crash giữa lúc cầm `escrow > 0` (chờ 15s, không `save-all`, `SIGKILL`)** | `H1-SIGKILL-CONSERVATION` | Trùng `hash` SHA-256 + `pay_drift <= 1` |
+
+### Suite J — Thợ Nông Trại & Chăn Nuôi `Tomas` / `Alder` (`H2`, `AI_WORKER_TOMAS=false`)
+
+| ID | Kịch bản kiểm thử | Cách thực hiện | Tiêu chí Đạt |
+|---|---|---|---|
+| **H2-POLICY** | **Giới hạn 8 ruộng `64×16×64` / `64` chunk, dự trữ hạt, trần chuồng `24`, đánh thức `64` cây / `30%`, ngủ yên khi server trống** | `H2TomasPolicyTest` | `47/47` assertions PASS |
+| **H2-MIXIN** | **4 Mixin nạp sạch trên MC `26.4.1` (gồm `FarmlandTrampleMixin`)** | `scripts/test-phase-h2.py` (`H2-MIXIN-ZERO-ERR`) | `0` lỗi Mixin |
+| **H2-CROPS** | **16 loại cây + ruộng `500` lúa mì + bể kính tảo bẹ + thả rơi Tomas từ `+3m`** | `H2-ALL-CROPS-ZERO-TRAMPLE` | `trampled=0`, `missing=[]`, `wheat_got=500`, `berry_post_age1=PASS`, `wages == ceil(harvested/128)` |
+| **H2-OFFLINE** | **0 người chơi thật online, cây lớn và `WORKER_WAKE` gọi Tomas vào gặt** | `H2-OFFLINE-3DAYS` | `wake_seen=true`, `wheat_got >= 40`, đồ vào đúng rương nông sản |
+| **H2-FULL** | **Rương nông sản đầy** | `H2-FULL-CHEST-NO-DROP` | `paused=true`, `reason=produce_full`, `0` vật phẩm rơi đất |
+| **H2-ANIMALS** | **Cho thú ăn opt-in & trần `24` con/loài trong chuồng có rào** | `H2-ANIMAL-OPTIN-AND-CAP24` | Tắt -> `0` ăn; `24` con -> `0` ăn; `4` con -> lai tạo bình thường |
+| **H2-CHUNKS** | **Nhả ép chunk khi dừng, `releaseall`, hoặc hết tiền (`unpaid`)** | `H2-CHUNK-CLEANUP` | `forcedcount == 0` ở cả 3 nhánh (gồm hợp đồng hết tiền) |
+| **H2-CRASH** | **Crash giữa vụ (`625` cây, chờ 15s không `save-all`, `SIGKILL`)** | `H2-SIGKILL-CONSERVATION` | `pay_drift <= 1`, hợp đồng còn nguyên, `forced_after == 0` |
+
+### Suite K — Người Môi Giới `Odette` / `Lucan` (`HO`, `AI_WORKER_ODETTE=false`)
+
+| ID | Kịch bản kiểm thử | Cách thực hiện | Tiêu chí Đạt |
+|---|---|---|---|
+| **HO-POLICY** | **10.000 giao dịch ngẫu nhiên qua 5 bậc, HO-19 miễn phí 64E, HO-1..HO-12, `clampModifiedCostCount`, `shouldLogoutOnStop`** | `HoOdettePolicyTest` | `10.084` assertions PASS, lệch phí `< 1.0` Emerald mỗi bậc |
+| **HO-MIXIN** | **7 Mixin nạp sạch trên MC `26.4.1` (gồm `VillagerTradeMixin`, `AbstractVillagerTradeMixin`, `MobSpawnReasonMixin`)** | `scripts/test-phase-ho.py` (`HO-MIXIN-ZERO-ERR`) | `0` lỗi Mixin |
+| **HO-1** | **200 lần kiểm khi chưa từng giao dịch dân làng thật (+ có merchant mod)** | `HO-1-NO-ENCOUNTER` | `enc_count == 0` |
+| **HO-2-3** | **Tự gặp tại cả sảnh giao dịch (`>= 3` dân làng có nghề trong `16m`) lẫn làng (`>= 5` giường chiếm trong `48m` qua `h.is(PoiTypes.HOME)`), cooldown từ chối/bỏ qua** | `HO-2-3-ENCOUNTER-COOLDOWNS` | Nêu đúng `fee=30 cap=32 tier=1`; cả 2 cooldown trả `cd=false` |
+| **HO-4-5-9-10-12-13** | **Bán khớp vanilla, giảm giá chữa Zombie Villager khi chủ offline (`specialPrice` hoàn về `0`), `0` orb XP, XP dân làng tăng, bỏ qua giao dịch mua & đồ enchant/đổi tên/shulker/giữ chỗ & dân làng hết lượt** | `HO-4-5-9-10-12-13-PARITY-GUARDS` | `slot0_left=16`, `emerald=1`, `bread=0`, `xp_orbs=Test failed`, `v_spec=0`, `v_oos_uses=12`, `sword/shulker/renamed` nguyên vẹn |
+| **HO-7-8** | **Trần ngày game `24.000` tick (`time add` không đặt lại trần; `tick sprint` qua mốc đặt lại); bậc 5 không trần (`cap=0`)** | `HO-7-8-DAILY-CAP` | Dừng tại `32`, giữ `32` sau `time add 14000`, reset sau `gt=24275` |
+| **HO-14-15-16-19** | **Cờ tắt chặn tự gặp; `MobSpawnReasonMixin` gắn `mc1_from_spawner` trên spawner thật; quái spawner `0` tiến độ / quái thường `+1`; `completequest` trùng + restart cộng đúng 1 lần; bậc 5 thưởng `64` Emerald miễn phí** | `HO-14-15-16-19-FLAG-QUEST-T5` | `spawner_tag_seen=true`, `prog: 0→1`, `feeFree=64` sau 3 lần gọi + restart |
+| **HO-11** | **Crash giữa lúc bán (`wheat_sold_pre > 0`, chờ `15s` không `save-all`, `SIGKILL`)** | `HO-11-SIGKILL` | `em_after <= wheat_sold_after`, không tạo Emerald khống |
+
+### Suite L — Thợ Đào Hầm `Dorin` / `Brokk` (`H3`, `AI_WORKER_DORIN=false`)
+
+| ID | Kịch bản kiểm thử | Cách thực hiện | Tiêu chí Đạt |
+|---|---|---|---|
+| **H3-POLICY** | **Chiều dài tối đa `1.024`, phí `128` khối/E, sổ tín dụng quặng `16/8/1`, chuỗi `Y 64→-54 + 500m`, đuốc mỗi `8` bước, mạch quặng `<=32 / <=6m`, ngưỡng trả cuốc `< 5%`, chất lỏng/cát sỏi** | `H3DorinPolicyTest` | `80/80` assertions PASS |
+| **H3-MIXIN** | **7 Mixin nạp sạch trên MC `26.4.1`** | `scripts/test-phase-h3.py` (`H3-MIXIN-ZERO-ERR`) | `0` lỗi Mixin |
+| **H3-CONS** | **Đào hầm đá `40` bước `2×3` (`240` khối, `discardcobble=false`)** | `H3-ITEM-CONSERVATION` | `cobble_out + escrow + (built - torches) == mined` (`240==240`), `wages=2`, `torches=5` |
+| **H3-500M** | **Cầu thang `Y 64 → Y -54` + hầm ngang `500` khối `2×3` qua túi nước, túi lava, hang trống (sàn + tường + trần), cột sỏi trần** | `H3-STAIRS-AND-500M-HAZARDS` | `618/618`, `0` nước/lava trong hầm, cầu thang đủ bề rộng, cầu hang + cả 2 lan can `cobblestone_wall`, đỡ trần sỏi, đuốc đúng nhịp |
+| **H3-ORES** | **Quặng opt-out (`mineores=false`) và opt-in (`mineores=true`)** | `H3-ORES-OPTOUT-AND-OPTIN` | Tắt -> `0` quặng/phí; Bật -> `oreC=1, oreM=1, oreR=1`, `oreWages=3`, lấp cobblestone |
+| **H3-STOP-PICK** | **Dừng trước khối nhà người chơi (`oak_planks`, `chest`); trả cuốc Kim cương `< 5%` độ bền** | `H3-PLAYER-BUILT-STOP-AND-PICKAXE` | `paused=true, reason=obstacle:player_built`, khối nguyên vẹn; `pickRet >= 1`, cuốc về rương vật tư ở `damage=1483/1561` |
+| **H3-CRASH** | **Restart giữa chừng + chờ `15s` (không `save-all`) `SIGKILL`** | `H3-RESTART-AND-SIGKILL` | `pay_drift <= 1`, không nhân bản đồ, `dorinActivePick` được lưu |
+
+### Suite M — Trinh Sát & Vẽ Bản Đồ `Kestrel` / `Wren` (`H4`, `AI_WORKER_KESTREL=false`)
+
+| ID | Kịch bản kiểm thử | Cách thực hiện | Tiêu chí Đạt |
+|---|---|---|---|
+| **H4-POLICY** | **`5` dịch vụ, mở khóa thành tựu/độ thân, dimension mapping, `5/9/30 m/s` kẹp `[180s, 1200s]`, sai số SHA-256 cố định `±150m`, hoàn `paid - 1`, giới hạn `locate` `60s`, tạm dừng `>40` MSPT, chờ `>24m`, blink tiến độ `120` tick** | `H4KestrelPolicyTest` | `72/72` assertions PASS |
+| **H4-PY** | **Bilingual intents, log parser, khóa 0 thu tiền, hoàn tiền khi `locate_cooldown`, mở khóa bằng `affinity`, fail-closed khi RCON lỗi, God chỉ định vị biome/làng khi cờ bật** | `tests/test_phase_h4_kestrel.py` | `11/11` OK, `pyflakes` sạch |
+| **H4-MIXIN** | **7 Mixin nạp sạch; `flag=false` chặn `dispatch`** | `scripts/test-phase-h4.py` (`H4-MIXIN-ZERO-ERR`) | `0` lỗi Mixin, trả `ERR flag_off` |
+| **H4-LOCKED** | **Mục tiêu khóa (`end_city`, `hasAdv=false`, `aff=0`) bị từ chối, `0` chuyến** | `H4-LOCKED-ZERO-CHARGE` | `ERR locked ...`, `KESTREL_COUNT=0` |
+| **H4-HINT-10X** | **Dò tin cùng công trình `10` lần liên tiếp** | `H4-HINT-10X-DETERMINISTIC` | `10/10` trả cùng `(dir, dist)`, bội số `100`, không lộ tọa độ |
+| **H4-RESTART** | **Restart server giữa chuyến còn `readyAt` tương lai** | `H4-RESTART-PERSIST` | Giữ nguyên bản ghi trong `mc1_kestrel_trips.dat`, trả `delivered=true` |
+| **H4-TREASURE** | **Bản đồ kho báu thật (`minecraft:buried_treasure`)** | `H4-TREASURE-MAP-REAL-LOOT` | Có `filled_map` dấu `RED_X`, rương thật giữ nguyên `LootTable` |
+| **H4-MAPFILL** | **Vẽ bản đồ `256×256` có giới hạn tốc độ** | `H4-MAP-FILL-THROTTLED` | Sau `4s` ở `20 TPS`: `1 <= cursor <= 14`; đạt `256/256` và nhận `filled_map` |
+| **H4-REFUND** | **Không tìm thấy công trình (`paid=4`)** | `H4-NOT-FOUND-REFUND` | Hoàn đúng `3` Emerald (`paid - 1`) |
+| **H4-MOUNT** | **Thú cưỡi `mc1_kestrel_mount` được bảo vệ** | `H4-MOUNT-PROTECTED` | `Invulnerable:1b`, `/kill` xóa sạch không rơi đồ |
+| **H4-GUIDE** | **Chờ khi chủ tụt `>24m` + dẫn đường `5× 2.000` khối qua đa địa hình** | `H4-GUIDE-5X-2000M-AND-WAIT` | Đứng yên (`<=2.5m`) khi chủ cách `35m`; `5/5` tới đích, `max_stuck_ticks <= 200` và `max_no_prog_ticks <= 200` |
+
+### Suite N — Đồng Đội Chiến Đấu v2 (`H5`, `AI_COMPANION_V2=false`)
+
+| ID | Kịch bản kiểm thử | Cách thực hiện | Tiêu chí Đạt |
+|---|---|---|---|
+| **H5-POLICY** | **Hạng `recruit`/`veteran`/`elite` (`8/16/32E`, giảm `25%` khi `wild_rangers >= 15`), trần trang bị bậc `5`, sổ trả trước `24` lượt, chấm điểm ô `12m` cho `4` vai trò, né vực/lava/creeper, chặn bắn đồng minh `3D LOS`, mô phỏng `200` trận mỗi hạng** | `H5CompanionPolicyTest` | `41/41` assertions PASS; tỉ lệ thắng tăng theo hạng và `elite <= 60.0%` khi chủ đứng yên |
+| **H5-PY** | **Bộ phân tích hạng/số lượt gia hạn EN/VI, trần `2` (tắt cờ) vs `4` (bật cờ), thanh toán bằng Emerald lẫn Emerald Block có thối lẻ, không tự rút tiền túi khi hết hạn, nâng trang bị khi gia hạn, hoàn đủ số dư khi hủy, tạm dừng/khôi phục khi chủ offline & qua soft-reload/khởi động lạnh** | `tests/test_phase_h5_companion.py` | `9/9` OK, `pyflakes` sạch |
+| **H5-MIXIN** | **7 Mixin nạp sạch; cờ `companionv2 flag` bật/tắt gọn** | `scripts/test-phase-h5.py` (`H5-MIXIN-ZERO-ERR`) | `0` lỗi Mixin, trả `COMPANIONV2_FLAG=false/true` |
+| **H5-FF** | **Chủ đứng chắn thẳng giữa `Finn` (Cung) và Zombie trong `160` tick (đã xóa miễn sát thương `60` tick sau đăng nhập)** | `H5-ZERO-FRIENDLY-FIRE-ARROWS` | `hp_after == hp_before` (`0` mũi tên trúng chủ) |
+| **H5-ROLES** | **Tắt tự hồi máu & xóa `saturation`, gây `10` sát thương trước khi triệu hồi `Elara`; sau đó cho `Garrick` tiếp cận cùng Zombie** | `H5-TACTICAL-ROLES-AND-HEAL` | `hp_low <= 10.5`, `hp_healed > hp_low`, `elara_pos.x <= 24.0`, `garrick_pos.x > 20.0` |
+| **H5-GEAR** | **Nâng cấp trang bị `Sera` khi gia hạn `2 → 4` và kiểm trần bậc `6 → 5` ở hạng `Elite`** | `H5-GEAR-UPGRADE-AND-CAP` | Có `iron_chestplate`, `diamond_chestplate`, `gear=5`, `netherite_chestplate` + `Protection IV` |
+| **H5-LOOT** | **Đồng đội `Sera` hạ `Riven` thù địch; sau đó tiêu diệt `Sera`** | `H5-NO-LOOT-BOOST-AND-NO-DROP` | `MODE` thuộc `{NONE, BASIC_ONLY}` (không `FULL`), `0` vật phẩm rơi sau khi giết `Sera` |
+| **H5-FOUR** | **`4` đồng đội (`Sera`, `Finn`, `Elara`, `Garrick`) cùng hoạt động cho `4` chủ riêng** | `H5-FOUR-CONCURRENT-COMPANIONS` | Đủ `4/4` trạng thái `COMPANIONV2` đồng thời |
+
+### Suite O — Thợ Xây `Bram` v2 (`H6`, `BRAM_CONTRACT_V2=false`)
+
+| ID | Kịch bản kiểm thử | Cách thực hiện | Tiêu chí Đạt |
+|---|---|---|---|
+| **H6-POLICY** | **Trừ báo giá trọn gói (`credit → Emerald lẻ → Emerald Block`), hoàn phí, ngưỡng logout rảnh khi chủ offline (`40` tick), hạ độ cao tiếp cận mái cao, cổng leo giàn giáo (`hDist <= 4.5 && vDiff > 3.2`), điều kiện `BUILDER_NAV_BLINK`** | `H6BramPolicyTest` | `33/33` assertions PASS |
+| **H6-PY** | **Tắt cờ giữ hợp đồng `30` phút cũ; bật cờ tạo hợp đồng không thời hạn + rương lương; trừ rương lương trước rồi mới trừ túi (có hoàn tiền khi start lỗi); chuyển đổi `active_builders` đúng `1` lần sống qua restart lạnh; tự triệu hồi khi chat `@bram` lúc rảnh & gửi tóm tắt `BUILDER_DONE` khi chủ vào lại** | `tests/test_phase_h6_bram.py` | `6/6` OK, `pyflakes` sạch |
+| **H6-MIXIN** | **7 Mixin nạp sạch; cờ `builder flag` bật/tắt gọn** | `scripts/test-phase-h6.py` (`H6-MIXIN-ZERO-ERR`) | `0` lỗi Mixin, trả `BRAM_V2_FLAG=false/true` |
+| **H6-PAYBOX** | **Rương lương có `2` Emerald Block (`18E`), trừ `14E`, kiểm hết rương + còn `credit=4`, từ chối `10E`, hoàn `14E`** | `H6-PAYBOX-FLAT-CHARGE-AND-REFUND` | `PAID fee=14 credit=4`, `ERR insufficient_funds`, `REFUNDED fee=14 credit=18` |
+| **H6-NAV-SCAF** | **Xây `watchtower` (`grandmaster`) qua `NpcNavigator` + leo giàn giáo lên `Y+9`** | `H6-NAVIGATOR-AND-SCAFFOLDING` | `IDLE`, có `lantern` ở `Y+9`, `0` giàn giáo sót lại |
+| **H6-OFFLINE** | **Ngắt kết nối `OwnerH6` ngay khi bắt đầu `MOVE`, chờ xong rồi chờ rảnh `>40` tick** | `H6-OFFLINE-MOVE-AND-IDLE-LOGOUT` | `src=0`, `dst=initial`, tự logout & ghi `WORKER_IDLE_LOGOUT` |
+| **H6-F1-F11** | **Tái kiểm toàn bộ `14` kịch bản `F-1, F-2, F-3, F-4, F-5, F-5b, F-6, F-7, F-7b, F-8, F-9, F-10, F-10b, F-11` trên cùng jar H6 cuối (`BRAM_MOVE_ENABLED=true`, `BRAM_CONTRACT_V2=true`)** | `scripts/test-bram-move-f3.py --base-y -60 --tick-rate 100 --confirm-non-production` | `14/14` **đạt**, `dupe=0, loss=0`, `exit 0` |
+
 ---
 
 ## 3. Quy Trình Dọn Sạch Bắt Buộc Sau Mọi Đợt Chạy QA

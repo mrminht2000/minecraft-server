@@ -21,6 +21,7 @@ Hệ thống chia tách 2 tuyến (Combo) độc lập để hội thoại real-
 2. **Multi-Key Round-Robin**: Mọi biến `*_API_KEY` hỗ trợ nhiều key cách nhau bằng dấu phẩy (`key1,key2,key3`), xoay vòng tự động và đặt cooldown theo header `Retry-After` khi gặp `HTTP 429`.
 3. **Independent Circuit Breaker**: Mỗi provider có bộ đếm lỗi độc lập; khi lỗi liên tiếp vượt ngưỡng → mở mạch (bỏ qua tạm thời trong `open_sec`) và tự thử hồi phục half-open sau khi hết cooldown.
 4. **Hỗ trợ song song 2 chuẩn API**: OpenAI-compatible (`/v1/chat/completions`) và Anthropic native (`/v1/messages`).
+5. **Soạn sẵn Lời thoại Giao tranh Cô lập (`draft_combat_barks`, HT.4)**: Khi nhận `COMBAT_SNAPSHOT` (lúc bắt đầu trận và mỗi `60s`), `ai-director` gọi riêng tuyến chat để soạn sẵn tối đa `16` câu (tối đa `4` lần/trận, cách nhau `>=90s`, dùng chung theo squad). Toàn server chỉ chạy `1` lần soạn cùng lúc, tự hủy nhường model ngay khi có chat người chơi thật, timeout `8s`, `max_tokens=400`, **không retry và không ghi vào circuit breaker** (chỉ giữ cooldown key khi HTTP `429`). Dữ liệu đầu vào **chỉ** lấy telemetry server (`CombatTelemetry`, `player_dossiers`, `npc_tactics.lesson_note`, điểm yếu Nemesis) — **cấm** đưa nguyên văn chat hoặc ký ức rút từ chat. Từng câu qua bộ lọc `validate_bark_batch` (`<=80` ký tự, 1 dòng, không chữ số/chỉ số/`%`/tên người chơi khác/từ cấm trong `messages.yaml`); dùng 1 lần rồi bỏ, hết trận xóa sạch. `METRICS` ghi thêm `bark_llm`, `bark_static`, `bark_llm_dropped`.
 
 ---
 
@@ -99,7 +100,7 @@ Dữ liệu lưu tại `/app/data/npc_memory.db` (bật `PRAGMA journal_mode=WAL
 | `reputation` | Danh vọng 4 phe (`valoria`, `merchant_guild`, `wild_rangers`, `shadow_syndicate`) | `PRIMARY KEY (player, faction)` |
 | `world_events` | Nhật ký sử thi thế giới (dùng cho Aldric kể chuyện & gossip giữa các NPC) | `idx_events_time(id DESC)` |
 | `bounties` | Danh sách chiến tích hạ bandit chờ nhận thưởng ở `Orin` | `id AUTOINCREMENT` |
-| `active_quests` | Nhiệm vụ động (`deliver_item`, `slay_bandit`...) của từng người chơi | `idx_quests_player_status(player, status)` |
+| `active_quests` | Nhiệm vụ động (`deliver_item`, `slay_bandit`...) của từng người chơi, hỗ trợ `expires_at`, hoàn thành/bỏ nguyên tử (`status = 'active'`) & sổ nhiệm vụ Aldric (HT.6) | `idx_quests_player_status(player, status)` |
 | `npc_tactics` | Bộ `policy_json`, `prev_policy_json`, `adaptation_level`, `wins/losses`, `best_fitness`, `custom_taunt` | `PRIMARY KEY (npc_id, player)` |
 | `match_history` | Toàn bộ lịch sử `MATCH_REPORT` + `policy_json` từng trận | `idx_match_hist_npc_player` |
 | `faction_intel` | Chia sẻ chiến thuật khắc chế & bài học chung cho cả phe đối với một người chơi | `PRIMARY KEY (faction, player)` |

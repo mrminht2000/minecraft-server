@@ -1,0 +1,59 @@
+# Extra category mappings for H1 Mira beyond vanilla item tags & built-in heuristics.
+# Format: category -> list of minecraft item IDs (synced to Java via `humanai mira synccats <json>`).
+
+categories:
+  wood:
+    - minecraft:oak_fence
+    - minecraft:spruce_fence
+    - minecraft:birch_fence
+    - minecraft:chest
+    - minecraft:barrel
+    - minecraft:crafting_table
+    - minecraft:ladder
+    - minecraft:oak_door
+    - minecraft:oak_trapdoor
+  stone:
+    - minecraft:smooth_stone
+    - minecraft:cobblestone_wall
+    - minecraft:stone_bricks
+    - minecraft:mossy_cobblestone
+    - minecraft:blackstone
+    - minecraft:polished_blackstone
+  ores:
+    - minecraft:lapis_ore
+    - minecraft:deepslate_lapis_ore
+    - minecraft:amethyst_shard
+    - minecraft:amethyst_block
+  redstone:
+    - minecraft:note_block
+    - minecraft:jukebox
+    - minecraft:daylight_detector
+    - minecraft:redstone_block
+    - minecraft:tripwire_hook
+  valuables:
+    - minecraft:netherite_ingot
+    - minecraft:netherite_scrap
+    - minecraft:netherite_upgrade_smithing_template
+    - minecraft:dragon_egg
+    - minecraft:music_disc_pigstep
+  food:
+    - minecraft:suspicious_stew
+    - minecraft:mushroom_stew
+    - minecraft:rabbit_stew
+    - minecraft:honey_bottle
+  brewing:
+    - minecraft:nether_wart
+    - minecraft:rabbit_foot
+    - minecraft:pufferfish
+    - minecraft:dragon_breath
+  mob_drops:
+    - minecraft:ender_pearl
+    - minecraft:blaze_rod
+    - minecraft:ghast_tear
+    - minecraft:shulker_shell
+    - minecraft:echo_shard
+  transport:
+    - minecraft:elytra
+    - minecraft:firework_rocket
+    - minecraft:compass
+    - minecraft:clock

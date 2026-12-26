@@ -1,0 +1,100 @@
+package dev.nguyenngocminh.mc1.humanai;
+
+/** Standalone pure-Java unit test suite for H6BramPolicy. */
+public final class H6BramPolicyTest {
+    private static int passed = 0;
+
+    private static void check(boolean cond, String msg) {
+        if (!cond) {
+            throw new AssertionError("FAIL: " + msg);
+        }
+        passed++;
+    }
+
+    public static void main(String[] args) {
+        // 1. Zero / negative fee is a no-op success
+        H0WorkerPolicy.ChestInv zSnap = new H0WorkerPolicy.ChestInv(3, 1);
+        H0WorkerPolicy.PayState zPay = new H0WorkerPolicy.PayState(5, 2, 0);
+        check(H6BramPolicy.deductFlatFeeFromChest(zSnap, zPay, 0), "zero fee returns true");
+        check(zSnap.looseEmeralds == 3 && zSnap.emeraldBlocks == 1 && zPay.creditBalance == 5 && zPay.wagesPaid == 2,
+                "zero fee does not mutate state");
+        check(!H6BramPolicy.deductFlatFeeFromChest(null, zPay, 5), "null snap returns false");
+        check(!H6BramPolicy.deductFlatFeeFromChest(zSnap, null, 5), "null pay returns false");
+
+        // 2. Credit-only payment
+        H0WorkerPolicy.ChestInv cSnap = new H0WorkerPolicy.ChestInv(0, 0);
+        H0WorkerPolicy.PayState cPay = new H0WorkerPolicy.PayState(20, 0, 0);
+        check(H6BramPolicy.deductFlatFeeFromChest(cSnap, cPay, 12), "credit-only fee succeeds");
+        check(cPay.creditBalance == 8 && cPay.wagesPaid == 12, "credit-only updates balance and wagesPaid");
+
+        // 3. Loose-only payment
+        H0WorkerPolicy.ChestInv lSnap = new H0WorkerPolicy.ChestInv(15, 0);
+        H0WorkerPolicy.PayState lPay = new H0WorkerPolicy.PayState(0, 3, 0);
+        check(H6BramPolicy.deductFlatFeeFromChest(lSnap, lPay, 10), "loose-only fee succeeds");
+        check(lSnap.looseEmeralds == 5 && lSnap.emeraldBlocks == 0 && lPay.creditBalance == 0 && lPay.wagesPaid == 13,
+                "loose-only deducts exact emeralds");
+
+        // 4. Block-only payment credits exact change
+        H0WorkerPolicy.ChestInv bSnap = new H0WorkerPolicy.ChestInv(0, 2);
+        H0WorkerPolicy.PayState bPay = new H0WorkerPolicy.PayState(0, 0, 0);
+        check(H6BramPolicy.deductFlatFeeFromChest(bSnap, bPay, 14), "block-only fee 14 from 2 blocks succeeds");
+        check(bSnap.emeraldBlocks == 0 && bSnap.looseEmeralds == 0 && bPay.creditBalance == 4 && bPay.wagesPaid == 14,
+                "block-only credits 4 change to creditBalance");
+
+        // 5. Mixed credit + loose + blocks
+        H0WorkerPolicy.ChestInv mSnap = new H0WorkerPolicy.ChestInv(3, 2); // 21E
+        H0WorkerPolicy.PayState mPay = new H0WorkerPolicy.PayState(2, 1, 0); // 2E credit -> total 23E
+        check(H6BramPolicy.deductFlatFeeFromChest(mSnap, mPay, 20), "mixed fee 20 from 2+3+18 succeeds");
+        // credit 2 -> 0 (rem 18), loose 3 -> 0 (rem 15), blocks needed = 2 (18E) -> 3 change
+        check(mSnap.looseEmeralds == 0 && mSnap.emeraldBlocks == 0 && mPay.creditBalance == 3 && mPay.wagesPaid == 21,
+                "mixed payment consumes credit, loose, blocks and credits exact change");
+
+        // 6. Insufficient funds leaves state untouched
+        H0WorkerPolicy.ChestInv iSnap = new H0WorkerPolicy.ChestInv(2, 1); // 11E
+        H0WorkerPolicy.PayState iPay = new H0WorkerPolicy.PayState(3, 7, 0); // 14E total
+        check(!H6BramPolicy.deductFlatFeeFromChest(iSnap, iPay, 15), "insufficient funds returns false");
+        check(iSnap.looseEmeralds == 2 && iSnap.emeraldBlocks == 1 && iPay.creditBalance == 3 && iPay.wagesPaid == 7,
+                "insufficient funds does not mutate snap or pay");
+
+        // 7. Refund flat fee
+        H6BramPolicy.refundFlatFee(bPay, 14);
+        check(bPay.creditBalance == 18 && bPay.wagesPaid == 0, "refund restores credit and reduces wagesPaid");
+        H6BramPolicy.refundFlatFee(bPay, 5);
+        check(bPay.creditBalance == 23 && bPay.wagesPaid == 0, "refund clamps wagesPaid at 0");
+        H6BramPolicy.refundFlatFee(bPay, 0);
+        check(bPay.creditBalance == 23, "zero refund is a no-op");
+
+        // 8. Offline idle logout policy
+        check(!H6BramPolicy.shouldLogoutIdleBram(false, false, false, 1000L), "flag off never logs out");
+        check(!H6BramPolicy.shouldLogoutIdleBram(true, true, false, 1000L), "active job keeps Bram online offline");
+        check(!H6BramPolicy.shouldLogoutIdleBram(true, false, true, 1000L), "owner online keeps Bram online");
+        check(!H6BramPolicy.shouldLogoutIdleBram(true, false, false, H6BramPolicy.OFFLINE_IDLE_LOGOUT_TICKS - 1),
+                "below grace period stays online");
+        check(H6BramPolicy.shouldLogoutIdleBram(true, false, false, H6BramPolicy.OFFLINE_IDLE_LOGOUT_TICKS),
+                "at grace period logs out when idle and owner offline");
+
+        // 9. Approach ground Y
+        check(H6BramPolicy.computeApproachGroundY(70, new boolean[]{true, false, true}) == 70, "ground level stays 70");
+        check(H6BramPolicy.computeApproachGroundY(78, new boolean[]{false, false, false, true, true}) == 75,
+                "roof level snaps down to first walkable floor");
+        check(H6BramPolicy.computeApproachGroundY(80, new boolean[]{false, false}) == 80, "none walkable falls back to goalY");
+        check(H6BramPolicy.computeApproachGroundY(80, null) == 80, "null array falls back to goalY");
+
+        // 10. Scaffolding reach gate (no walk-off loop when hDist > op reach)
+        check(!H6BramPolicy.shouldClimbScaffolding(5.0, 5.0), "hDist 5.0 > 4.5 does not climb scaffolding");
+        check(H6BramPolicy.shouldClimbScaffolding(4.5, 3.3), "hDist 4.5 and vDiff 3.3 climbs scaffolding");
+        check(!H6BramPolicy.shouldClimbScaffolding(2.0, 3.0), "vDiff 3.0 <= 3.2 does not climb scaffolding");
+
+        // 11. Builder v2 blink trigger
+        check(!H6BramPolicy.shouldTriggerBuilderBlink(50, 120, false), "cooldown blocks builder blink");
+        check(H6BramPolicy.shouldTriggerBuilderBlink(HpBlinkPolicy.NAV_STUCK_MIN_TICKS, 0, true),
+                "stuckTicks triggers builder blink when ready");
+        check(H6BramPolicy.shouldTriggerBuilderBlink(0, H6BramPolicy.BUILDER_NO_PROGRESS_BLINK_TICKS, true),
+                "stuckNoProgressTicks triggers builder blink when ready");
+        check(!H6BramPolicy.shouldTriggerBuilderBlink(HpBlinkPolicy.NAV_STUCK_MIN_TICKS - 1,
+                H6BramPolicy.BUILDER_NO_PROGRESS_BLINK_TICKS - 1, true),
+                "below thresholds does not blink");
+
+        System.out.println("PASS: H6BramPolicyTest (" + passed + " assertions)");
+    }
+}

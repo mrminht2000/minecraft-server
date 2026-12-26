@@ -133,9 +133,18 @@ def compute_offering_favor(kind: str, daily_index: int) -> int:
 class GuardedActionExecutor:
     """Validates and executes strictly whitelisted NPC actions."""
 
-    def __init__(self, rcon: AsyncRconClient, memory: MemoryStore) -> None:
+    def __init__(
+        self,
+        rcon: AsyncRconClient,
+        memory: MemoryStore,
+        messages: Any | None = None,
+        *,
+        kestrel_enabled: bool = False,
+    ) -> None:
         self.rcon = rcon
         self.memory = memory
+        self.messages = messages
+        self.kestrel_enabled = bool(kestrel_enabled)
         # Pending Astral Tether consent requests: target_lower -> (requester, expires_at, dim)
         self.pending_tethers: dict[str, tuple[str, float, str]] = {}
         # Active global sky-ritual objection vote (D8: dawn / clear weather)
@@ -235,20 +244,22 @@ class GuardedActionExecutor:
                     if vetoed:
                         await self.memory.set_cooldown(f"god:sky_retry:{vote.requester.lower()}", 600)
                         notice_msg = (
-                            f"✦ Seraph Aetherion's {ritual_lbl} ritual for {vote.requester} was cancelled by "
-                            f"Overworld objection ({len(vote.objectors)}/{vote.needed}). No daily charge spent "
-                            f"({vote.requester} may ask again in 10m)."
+                            self.messages.format("sky_vote_vetoed", ritual=ritual_lbl)
+                            if self.messages
+                            else f"✦ The {ritual_lbl} plea was halted by objection. Try again in 10m."
                         )
                         notice_color = "yellow"
                     else:
                         done_msg = await self._apply_sky_ritual(vote.tool, vote.requester)
-                        notice_msg = f"✦ {done_msg}"
+                        msg_key = "sky_cleared" if vote.tool == "set_weather_clear" else "sky_dawn"
+                        notice_msg = self.messages.format(msg_key) if self.messages else f"✦ {done_msg}"
                         notice_color = "aqua"
                 except Exception as exc:  # noqa: BLE001
                     log.warning("Sky ritual resolution failed for %s (%s): %s", vote.requester, vote.tool, exc)
                     notice_msg = (
-                        f"✦ Seraph Aetherion's {ritual_lbl} ritual for {vote.requester} faltered due to a "
-                        f"server error — no daily charge spent, please try again."
+                        self.messages.format("sky_vote_error", ritual=ritual_lbl)
+                        if self.messages
+                        else f"✦ The {ritual_lbl} ritual faltered. No charge spent — try again."
                     )
                     notice_color = "red"
                 finally:
@@ -396,6 +407,45 @@ class GuardedActionExecutor:
         if tool == "dismiss":
             return GuardedResult(True, "DISMISS_GOD")
 
+        # 1B (HP.5). Free hover/follow controls (summoner-only, bypass Forsaken favor block!)
+        if tool in {"follow_player", "stay_here"}:
+            lw = live_world or {}
+            summoner = str(lw.get("god_summoner") or "")
+            if not lw.get("god_physical", True):
+                return GuardedResult(
+                    False,
+                    "Ta đang ở xa, hãy gọi lại để ta hiện diện cạnh ngươi trước."
+                    if is_vi
+                    else "I speak only from afar just now; summon me near before bidding me move.",
+                )
+            if summoner and summoner.lower() != player.lower():
+                return GuardedResult(
+                    False,
+                    f"Ta đang hiện diện theo lời gọi của {summoner}, {player}."
+                    if is_vi
+                    else f"I currently attend {summoner}'s call, {player}.",
+                )
+            target_mode = "follow" if tool == "follow_player" else "hover"
+            try:
+                resp = await self.rcon.command(f"humanai godmode Aetherion {target_mode} {player}")
+                if resp and "unknown or incomplete command" in resp.lower():
+                    log.debug("Old jar does not support humanai godmode — skipping gracefully.")
+            except Exception as exc:  # noqa: BLE001
+                log.debug("godmode note: %s", exc)
+            if tool == "follow_player":
+                speech = (
+                    f"Ta sẽ lơ lửng theo sau ngươi, {player}. Nói 'ở lại đây' khi muốn ta dừng."
+                    if is_vi
+                    else f"I shall drift at thy back, {player}. Bid me 'stay here' when thou wish me to linger."
+                )
+                return GuardedResult(True, f"GOD_MODE_FOLLOW {player}", speech_override=speech)
+            speech = (
+                f"Ta sẽ tĩnh tại nơi này, {player}."
+                if is_vi
+                else f"I shall linger peacefully here, {player}."
+            )
+            return GuardedResult(True, f"GOD_MODE_HOVER {player}", speech_override=speech)
+
         # Divine Favor & Moral Judgment check!
         favor = await self.memory.get_divine_favor(player)
         cd_mult = 0.75 if favor >= 40 else 1.0  # Chosen (-25% regular blessing cooldowns!)
@@ -442,11 +492,18 @@ class GuardedActionExecutor:
                 self.active_sky_vote = vote
                 vote.task = asyncio.create_task(self._resolve_sky_vote(vote))
             disp_sec = max(1, int(round(wait_sec)))
-            await self.rcon.system_notice(
-                "@a",
-                f"✦ {player} asks Seraph Aetherion for {ritual_lbl} ({disp_sec}s). Overworld ACTIVE travelers: type 'không', 'phản đối', or 'no' to object ({needed} needed to cancel).",
-                "aqua",
+            prompt_msg = (
+                self.messages.format(
+                    "sky_vote_prompt",
+                    player=player,
+                    ritual=ritual_lbl,
+                    time=f"{disp_sec}s",
+                    needed=needed,
+                )
+                if self.messages
+                else f"✦ {player} asks for {ritual_lbl}. Say 'no' within {disp_sec}s to object ({needed} needed)."
             )
+            await self.rcon.system_notice("@a", prompt_msg, "aqua")
             vote_speech = (
                 f"Ta đang hỏi ý mọi người ở Overworld trong {disp_sec} giây, {player} — nếu không đủ phiếu phản đối, phép sẽ ứng nghiệm."
                 if is_vi
@@ -534,6 +591,11 @@ class GuardedActionExecutor:
                     spec = f"{kind}:{target}"
                 else:
                     return GuardedResult(False, "That destination lies beyond celestial sight.")
+            if self.kestrel_enabled and not (kind == "biome" or "village" in target):
+                return GuardedResult(
+                    False,
+                    "Celestial sight now yields landmark scouting to Kestrel the Scout — seek Kestrel (via Aldric) for dungeons and ruins.",
+                )
             key = f"god:locate:{player.lower()}"
             ok, wait = await self.memory.check_cooldown(key)
             if not ok:
@@ -691,11 +753,12 @@ class GuardedActionExecutor:
                 return GuardedResult(False, "Astral Tether requires 2 Ender Pearls + (8 Emeralds or 12 Gold Ingots).")
             t_name = str(tgt["name"])
             self.pending_tethers[t_name.lower()] = (player, time.time() + 30.0, str(tgt["dim"]))
-            await self.rcon.system_notice(
-                t_name,
-                f"✦ ASTRAL TETHER: @{player} asks Seraph Aetherion to teleport to your side! Type 'accept' in chat within 30s to consent.",
-                "aqua",
+            invite_msg = (
+                self.messages.format("astral_tether_invite", player=player)
+                if self.messages
+                else f"✦ {player} asks to tether to you. Say 'accept' within 30s to agree."
             )
+            await self.rcon.system_notice(t_name, invite_msg, "aqua")
             return GuardedResult(True, f"Sent Astral Tether request to @{t_name} (awaits their 'accept' within 30s • Cost: 8E/12G + 2 Pearls).")
 
         # 11. Divine Offering / Altar Tribute (tribute | haste | explore | absolution | mend) — D9 diminishing Favor

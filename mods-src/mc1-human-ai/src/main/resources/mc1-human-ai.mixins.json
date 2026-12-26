@@ -3,7 +3,13 @@
   "package": "dev.nguyenngocminh.mc1.humanai.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
-    "ChunkMapSaveGuardMixin"
+    "AbstractVillagerTradeMixin",
+    "ChunkMapSaveGuardMixin",
+    "FarmlandTrampleMixin",
+    "MobSetTargetMixin",
+    "MobSpawnReasonMixin",
+    "PlayerListBroadcastMixin",
+    "VillagerTradeMixin"
   ],
   "injectors": {
     "defaultRequire": 1

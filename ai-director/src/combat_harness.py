@@ -363,6 +363,24 @@ def build_adaptive_loadout(
     if policy.get("use_wind_charge") and "hotbar.8" not in hotbar:
         hotbar["hotbar.8"] = "minecraft:wind_charge 4"
 
+    # HP.2: Tier 2+ melee bandits carry an unenchanted backup Bow + 16 arrows so they can always answer kiting/pillars
+    if (
+        cfg.get("is_bandit", True)
+        and int(cfg.get("tier", 1)) >= 2
+        and cfg.get("combat_style") not in {"archer", "cleric"}
+        and not any(w in str(v) for v in hotbar.values() for w in ("bow", "crossbow", "trident"))
+    ):
+        bow_slot = next(
+            (s for s in ("hotbar.1", "hotbar.8", "hotbar.7", "hotbar.6", "hotbar.5", "hotbar.4", "hotbar.3") if s not in hotbar),
+            None,
+        )
+        if bow_slot:
+            hotbar[bow_slot] = "minecraft:bow"
+            if "inventory.0" not in hotbar:
+                hotbar["inventory.0"] = "minecraft:arrow 16"
+            elif "inventory.1" not in hotbar:
+                hotbar["inventory.1"] = "minecraft:arrow 16"
+
     # Golden Apples — placed AFTER all counter-loadout slots (water/milk/wind charges) so nothing overwrites them or potions!
     if cfg.get("combat_style") != "cleric":
         gapple_cap = int(dprof["gapple_cap"])
@@ -436,6 +454,7 @@ async def process_match_report(
         cur_policy = copy.deepcopy(base_defaults)
         prev_policy = None
 
+    prev_adapt = adapt
     old_policy_snapshot = copy.deepcopy(cur_policy)
     lessons: list[str] = []
     taunt = ""
@@ -536,13 +555,13 @@ async def process_match_report(
             cur_policy["gapple_hp"] = round(min(0.66, float(cur_policy["gapple_hp"]) + 0.07), 2)
             lessons.append(f"Fell with {unused_gapples} unused Golden Apple(s) -> raised heal threshold to {int(cur_policy['gapple_hp']*100)}%.")
 
-        # Harness v4: Granular Anti-Cheese & Unorthodox Attack Diagnostics (`dmgByType`, vehicle traps, no-LOS cheese!)
+        # Harness v4 (HP.2 P-7): Granular Anti-Cheese — kiting, ranged bow, drowning, fall, or neutral leave are FAIR DUEL!
         dmg_by_type = report.get("dmgByType") or {}
         vehicle_traps = int(report.get("vehicleTraps", 0))
-        no_los_hits = int(report.get("noLosHits", 0))
-        disengaged = bool(report.get("disengaged", False))
+        lava_pushed_dmg = float(report.get("lavaPushedDmg", 0.0))
+        combat_box_breaks = int(report.get("combatBoxBreaks", 0))
         explosion_dmg = sum(float(v) for k, v in dmg_by_type.items() if "explosion" in str(k).lower())
-        trap_dmg = sum(float(v) for k, v in dmg_by_type.items() if str(k).lower() in {"inwall", "freeze", "cramming", "lava", "fall", "drown", "cactus", "stalagmite"})
+        box_trap_dmg = sum(float(v) for k, v in dmg_by_type.items() if str(k).lower() in {"inwall", "freeze", "cramming"})
         magic_dmg = sum(float(v) for k, v in dmg_by_type.items() if any(m in str(k).lower() for m in ("magic", "wither", "poison", "dragon")))
         wolf_dmg = float(dmg_by_type.get("wolf_owner", 0.0))
 
@@ -550,19 +569,18 @@ async def process_match_report(
         grudge_delta = 8
         grudge_reason = "bested me in a fierce duel"
         if vehicle_traps > 0:
-            cur_policy["bait_and_retreat"] = True
             lessons.append(f"{player} attempted vehicle/boat trap ({vehicle_traps}x) -> staying agile & breaking vehicles.")
             grudge_event, grudge_delta, grudge_reason = "cheese", 28, "trapped me in a boat like a coward"
-        if trap_dmg >= 6.0 or no_los_hits >= 20 or disengaged:
+        if combat_box_breaks > 0 or box_trap_dmg >= 6.0 or lava_pushed_dmg >= 6.0:
             cur_policy["use_ender_pearl"] = True
-            cur_policy["bait_and_retreat"] = True
-            lessons.append(f"{player} used environmental/box cheese (trapDmg={trap_dmg:.1f}, noLos={no_los_hits}) -> unlocking Pearl escape & open-ground pressure.")
-            grudge_event, grudge_delta, grudge_reason = "cheese", max(grudge_delta, 32), "hid behind cowardly traps and walls"
+            lessons.append(
+                f"{player} used real box/lava trap cheese (boxBreaks={combat_box_breaks}, boxDmg={box_trap_dmg:.1f}, lavaPush={lava_pushed_dmg:.1f}) -> unlocking Pearl escape."
+            )
+            grudge_event, grudge_delta, grudge_reason = "cheese", max(grudge_delta, 32), "trapped me in a box or shoved me into lava"
             if not taunt:
-                taunt = f"Cowardly pits and walls won't hold me next time, {player} — fight in the open!"
+                taunt = f"Traps and lava pits won't hold me next time, {player} — fight in the open!"
         if explosion_dmg >= 8.0:
             cur_policy["use_crossbow_burst"] = True
-            cur_policy["bait_and_retreat"] = True
             lessons.append(f"{player} used explosive burst ({explosion_dmg:.1f} dmg: Bed/Crystal/TNT) -> keeping mid-range pressure.")
             if grudge_event != "cheese" or grudge_delta < 22:
                 grudge_event, grudge_delta, grudge_reason = "cheese", 22, "ambushed me with cheap explosives"
@@ -666,6 +684,7 @@ async def process_match_report(
     )
     return {
         "adaptation_level": adapt,
+        "adapted_up": adapt > prev_adapt,
         "fitness": fitness,
         "policy": cur_policy,
         "lesson": lesson_summary,

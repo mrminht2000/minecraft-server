@@ -1,0 +1,97 @@
+package dev.nguyenngocminh.mc1.humanai;
+
+import java.util.List;
+
+/**
+ * Pure Java RED->GREEN tests for H2 Tomas Farmhand & Herd Tender policy rules (zero MC deps).
+ */
+public final class H2TomasPolicyTest {
+
+    private static int passed = 0;
+
+    private static void check(String name, boolean cond) {
+        if (!cond) {
+            throw new AssertionError("FAIL: " + name);
+        }
+        passed++;
+    }
+
+    private static void checkEq(String name, Object expected, Object actual) {
+        if (expected == null ? actual != null : !expected.equals(actual)) {
+            throw new AssertionError("FAIL: " + name + " expected=" + expected + " actual=" + actual);
+        }
+        passed++;
+    }
+
+    public static void main(String[] args) {
+        // 1. Field dimensions (1..64 x 1..16 x 1..64)
+        check("field_min_1x1x1", H2TomasPolicy.isValidFieldDims(1, 1, 1));
+        check("field_max_64x16x64", H2TomasPolicy.isValidFieldDims(64, 16, 64));
+        check("field_zero_reject", !H2TomasPolicy.isValidFieldDims(0, 8, 8));
+        check("field_x_65_reject", !H2TomasPolicy.isValidFieldDims(65, 8, 8));
+        check("field_y_17_reject", !H2TomasPolicy.isValidFieldDims(16, 17, 16));
+        check("field_z_65_reject", !H2TomasPolicy.isValidFieldDims(16, 8, 65));
+
+        // 2. Max 8 fields & 64 distinct forced chunks
+        check("can_add_field_0_chunks_4", H2TomasPolicy.canAddField(0, 4));
+        check("can_add_field_7_chunks_64", H2TomasPolicy.canAddField(7, 64));
+        check("reject_field_8", !H2TomasPolicy.canAddField(8, 16));
+        check("reject_chunks_65", !H2TomasPolicy.canAddField(2, 65));
+
+        // Distinct chunk union count (overlapping fields do not double-count chunks)
+        H2TomasPolicy.FieldBox f1 = new H2TomasPolicy.FieldBox(0, 64, 0, 15, 68, 15);    // (0,0) = 1 chunk
+        H2TomasPolicy.FieldBox f2 = new H2TomasPolicy.FieldBox(8, 64, 8, 31, 68, 15);    // (0,0),(1,0) -> union=2 chunks
+        H2TomasPolicy.FieldBox f3 = new H2TomasPolicy.FieldBox(96, 64, 0, 127, 68, 31);  // 2x2=4 chunks -> union=6
+        checkEq("chunk_union_count_6", 6, H2TomasPolicy.countDistinctChunks(List.of(f1, f2, f3)));
+
+        // 3. Wake threshold (>= 64 mature OR >= 30% of planted)
+        check("wake_64_mature_small_pct", H2TomasPolicy.shouldWakeForHarvest(64, 500));
+        check("wake_30pct_small_field", H2TomasPolicy.shouldWakeForHarvest(3, 10));
+        check("no_wake_29pct_and_lt64", !H2TomasPolicy.shouldWakeForHarvest(29, 100));
+        check("no_wake_zero_planted", !H2TomasPolicy.shouldWakeForHarvest(0, 0));
+
+        // 4. Logout vs lone-server resting (spec H0.3 / H2)
+        check("stay_online_when_no_players_and_growing", !H2TomasPolicy.shouldLogoutWhenWaiting(0, true));
+        check("logout_when_real_players_online", H2TomasPolicy.shouldLogoutWhenWaiting(1, true));
+        check("logout_when_no_growing_crops", H2TomasPolicy.shouldLogoutWhenWaiting(0, false));
+
+        // 5. Pen cap (clamped 1..24) & opt-in feeding
+        checkEq("cap_clamp_low", 1, H2TomasPolicy.clampPenCap(0));
+        checkEq("cap_clamp_ok", 12, H2TomasPolicy.clampPenCap(12));
+        checkEq("cap_clamp_high", 24, H2TomasPolicy.clampPenCap(99));
+        check("feed_denied_when_opt_in_false", !H2TomasPolicy.canFeedSpecies(false, 2, 24));
+        check("feed_denied_at_cap_24", !H2TomasPolicy.canFeedSpecies(true, 24, 24));
+        check("feed_denied_at_custom_cap_12", !H2TomasPolicy.canFeedSpecies(true, 12, 12));
+        check("feed_allowed_below_cap", H2TomasPolicy.canFeedSpecies(true, 10, 12));
+
+        // 6. Seed reserve: never consume food needed to replant existing crops
+        checkEq("reserve_zero_if_stock_le_planted", 0, H2TomasPolicy.feedableFoodAvailable(20, 20));
+        checkEq("reserve_zero_if_stock_lt_planted", 0, H2TomasPolicy.feedableFoodAvailable(10, 30));
+        checkEq("reserve_excess_available", 15, H2TomasPolicy.feedableFoodAvailable(35, 20));
+
+        // 7. Bone meal eligibility (exact vanilla rules)
+        check("bm_wheat", H2TomasPolicy.isBonemealEligibleCrop("minecraft:wheat"));
+        check("bm_carrots", H2TomasPolicy.isBonemealEligibleCrop("minecraft:carrots"));
+        check("bm_potatoes", H2TomasPolicy.isBonemealEligibleCrop("minecraft:potatoes"));
+        check("bm_beetroots", H2TomasPolicy.isBonemealEligibleCrop("minecraft:beetroots"));
+        check("bm_cocoa", H2TomasPolicy.isBonemealEligibleCrop("minecraft:cocoa"));
+        check("bm_torchflower_crop", H2TomasPolicy.isBonemealEligibleCrop("minecraft:torchflower_crop"));
+        check("bm_pitcher_crop", H2TomasPolicy.isBonemealEligibleCrop("minecraft:pitcher_crop"));
+        check("bm_sweet_berry", H2TomasPolicy.isBonemealEligibleCrop("minecraft:sweet_berry_bush"));
+        check("bm_cave_vines", H2TomasPolicy.isBonemealEligibleCrop("minecraft:cave_vines"));
+        check("bm_bamboo", H2TomasPolicy.isBonemealEligibleCrop("minecraft:bamboo"));
+        check("bm_kelp", H2TomasPolicy.isBonemealEligibleCrop("minecraft:kelp"));
+        check("bm_reject_nether_wart", !H2TomasPolicy.isBonemealEligibleCrop("minecraft:nether_wart"));
+        check("bm_reject_sugar_cane", !H2TomasPolicy.isBonemealEligibleCrop("minecraft:sugar_cane"));
+        check("bm_reject_cactus", !H2TomasPolicy.isBonemealEligibleCrop("minecraft:cactus"));
+        check("bm_reject_melon", !H2TomasPolicy.isBonemealEligibleCrop("minecraft:melon"));
+        check("bm_reject_pumpkin", !H2TomasPolicy.isBonemealEligibleCrop("minecraft:pumpkin"));
+
+        // 8. ETA estimate clamp [1, 120]
+        checkEq("eta_min_1", 1, H2TomasPolicy.estimateNextWakeMinutes(1000L));
+        checkEq("eta_mid_15", 15, H2TomasPolicy.estimateNextWakeMinutes(15L * 60_000L));
+        checkEq("eta_max_120", 120, H2TomasPolicy.estimateNextWakeMinutes(500L * 60_000L));
+
+        System.out.println("PASS: H2TomasPolicyTest (" + passed + " assertions)");
+    }
+}

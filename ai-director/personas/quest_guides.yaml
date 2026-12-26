@@ -1,0 +1,281 @@
+# Grounded quest guidance for Aldric's Ledger and quest-giver NPCs (HT.6).
+# Every target in REGULAR_QUEST_POOLS, REDEMPTION_QUEST_POOLS, and Celestial Decree
+# must have an entry with >= 2 concise EN tips and >= 2 concise VI tips.
+# LLM may ONLY cite facts from this file (no invented recipes, coords, or bandit positions).
+
+guides:
+  "deliver_item:minecraft:white_wool":
+    label_en: "white wool"
+    label_vi: "len trắng"
+    tips_en:
+      - "Shear white sheep in plains or meadows to keep the flock for regrowth."
+      - "Craft shears from two iron ingots — shearing yields up to three wool per sheep."
+      - "Four string can also be crafted into one white wool on a crafting table."
+    tips_vi:
+      - "Dùng kéo cắt lông cừu trắng ở đồng bằng để đàn cừu mọc lại lông."
+      - "Ghép kéo từ hai thỏi sắt — cắt một con cừu được tới ba len mỗi lần."
+      - "Bốn sợi chỉ cũng ghép được thành một khối len trắng trên bàn chế tạo."
+
+  "deliver_item:minecraft:leather":
+    label_en: "leather"
+    label_vi: "da thuộc"
+    tips_en:
+      - "Hunt cows, horses, or hoglins; a Looting sword raises the leather dropped."
+      - "Keep a small wheat-fed cow pen so leather stays steady without roaming far."
+      - "Rabbit hide combines four-to-one into leather if you travel through deserts or snow."
+    tips_vi:
+      - "Săn bò, ngựa hoặc hoglin; kiếm có phù phép Looting sẽ rơi nhiều da hơn."
+      - "Nuôi vài con bò bằng lúa mì để lấy da đều đặn gần nhà."
+      - "Bốn mảnh da thỏ có thể ghép thành một tấm da thuộc khi đi qua sa mạc hay tuyết."
+
+  "deliver_item:minecraft:iron_ingot":
+    label_en: "iron ingot"
+    label_vi: "thỏi sắt"
+    worker_hint_id: "mira"
+    worker_hint_en: "You have Mira hired — she can mine iron ore nearby if you ask."
+    worker_hint_vi: "Bạn đang thuê Mira — có thể nhờ cô ấy đào quặng sắt gần đây."
+    tips_en:
+      - "Mine iron ore on stony mountain peaks or inside deepslate caves, then smelt raw iron."
+      - "Bring a stone pickaxe or better — Fortune increases raw iron from every ore block."
+      - "Coal, charcoal, or dried kelp blocks fuel a blast furnace twice as fast."
+    tips_vi:
+      - "Đào quặng sắt trên đỉnh núi đá hoặc trong hang sâu rồi nung quặng thô."
+      - "Dùng cúp đá trở lên — phù phép Fortune giúp rơi thêm quặng sắt thô."
+      - "Lò luyện kim nung sắt nhanh gấp đôi lò thường bằng than hoặc tảo bẹ khô."
+
+  "deliver_item:minecraft:redstone":
+    label_en: "redstone dust"
+    label_vi: "bột redstone"
+    worker_hint_id: "mira"
+    worker_hint_en: "You have Mira hired — she can gather ore veins while you explore."
+    worker_hint_vi: "Bạn đang thuê Mira — cô ấy có thể phụ đào mạch quặng gần đó."
+    tips_en:
+      - "Dig deep below Y=16, especially near bedrock, using an iron pickaxe or higher."
+      - "Fortune III boosts each redstone ore block substantially."
+      - "Watch for lava pockets and bring a water bucket when mining deep layers."
+    tips_vi:
+      - "Đào sâu dưới tầng Y=16, gần bedrock nhất là nhiều, bằng cúp sắt trở lên."
+      - "Phù phép Fortune III giúp tăng mạnh lượng bột redstone mỗi khối."
+      - "Cẩn thận túi dung nham ở tầng sâu — nhớ mang theo xô nước."
+
+  "deliver_item:minecraft:amethyst_shard":
+    label_en: "amethyst shard"
+    label_vi: "mảnh thạch anh tím"
+    tips_en:
+      - "Search underground or ocean floors for smooth basalt spheres housing amethyst geodes."
+      - "Break only fully grown clusters — never mine the budding amethyst blocks."
+      - "Any pickaxe harvests shards, and Fortune multiplies the drop count."
+    tips_vi:
+      - "Tìm các khối đá bazan nhẵn dưới lòng đất hoặc đáy biển để thấy động thạch anh tím."
+      - "Chỉ đập cụm tinh thể đã mọc lớn — đừng phá khối budding amethyst."
+      - "Dùng cúp bất kỳ để thu mảnh, và Fortune giúp rơi thêm nhiều mảnh hơn."
+
+  "deliver_item:minecraft:paper":
+    label_en: "paper"
+    label_vi: "giấy"
+    tips_en:
+      - "Gather sugar cane along rivers and beaches, then craft three canes in a row for paper."
+      - "Leave the bottom stalk planted in sand or dirt beside water so it grows back."
+      - "Shipwreck supply chests often hold spare paper if you explore coastlines."
+    tips_vi:
+      - "Thu hoạch mía dọc bờ sông hay bãi biển, rồi xếp ba cây mía ngang để làm giấy."
+      - "Chừa lại gốc mía sát nước trên cát hoặc đất để mía tự mọc lại."
+      - "Rương tiếp tế trên xác tàu đắm ven biển cũng hay có sẵn giấy."
+
+  "deliver_item:minecraft:ink_sac":
+    label_en: "ink sac"
+    label_vi: "túi mực"
+    tips_en:
+      - "Hunt ordinary squids in rivers and oceans — avoid glowing ones if you need black ink."
+      - "A Looting sword gives extra ink sacs from every squid."
+      - "Keep breathing room or a door pocket when hunting underwater so you never drown."
+    tips_vi:
+      - "Săn mực thường ở sông và biển — đừng nhầm với mực phát sáng nếu cần mực đen."
+      - "Kiếm có Looting giúp rơi thêm túi mực sau mỗi lần hạ."
+      - "Chú ý thanh hơi thở khi lặn xuống nước để tránh ngạt."
+
+  "deliver_item:minecraft:quartz":
+    label_en: "nether quartz"
+    label_vi: "thạch anh địa ngục"
+    worker_hint_id: "mira"
+    worker_hint_en: "You have Mira hired — she can mine quartz veins in safe tunnels if asked."
+    worker_hint_vi: "Bạn đang thuê Mira — có thể nhờ cô ấy đào mạch thạch anh trong hầm an toàn."
+    tips_en:
+      - "Enter the Nether and mine white quartz veins embedded in netherrack across most biomes."
+      - "Any wooden pickaxe or better works; Fortune multiplies the quartz shards gained."
+      - "Wear at least one piece of gold armor so piglins leave you alone while mining."
+    tips_vi:
+      - "Vào Nether và đào các mạch thạch anh trắng lộ trên netherrack ở hầu hết vùng đất."
+      - "Cúp gỗ trở lên đều đào được; phù phép Fortune tăng số thạch anh thu về."
+      - "Mặc ít nhất một món giáp vàng để piglin không quấy rầy lúc đào."
+
+  "deliver_item:minecraft:netherrack":
+    label_en: "netherrack"
+    label_vi: "đá địa ngục"
+    worker_hint_id: "mira"
+    worker_hint_en: "You have Mira hired — she can clear netherrack quickly for you."
+    worker_hint_vi: "Bạn đang thuê Mira — cô ấy có thể phụ đào netherrack rất nhanh."
+    tips_en:
+      - "Netherrack lines almost every cave and ceiling in the Nether and breaks rapidly."
+      - "An Efficiency pickaxe clears a full stack in seconds — mind hidden lava pockets."
+      - "Keep cobblestone handy for bridging above lava lakes."
+    tips_vi:
+      - "Netherrack phủ kín gần như mọi hang động trong Nether và rất dễ đào."
+      - "Cúp có Efficiency phá xong một chồng cực nhanh — cẩn thận túi dung nham ẩn."
+      - "Luôn mang theo đá cuội để bắc cầu qua hồ dung nham."
+
+  "deliver_item:minecraft:magma_cream":
+    label_en: "magma cream"
+    label_vi: "kem dung nham"
+    tips_en:
+      - "Hunt magma cubes in basalt deltas or Nether wastes; medium and large ones drop cream."
+      - "You can also craft magma cream by combining one blaze powder with one slimeball."
+      - "Fire Resistance potions or careful kiting keep magma cube swarms manageable."
+    tips_vi:
+      - "Săn magma cube ở vùng basalt delta hoặc đồng hoang Nether; con vừa và lớn rơi kem."
+      - "Cũng có thể ghép một bột quỷ lửa với một bóng slime để tạo kem dung nham."
+      - "Thuốc kháng lửa hoặc giữ khoảng cách giúp đối phó đàn magma cube an toàn."
+
+  "deliver_item:minecraft:cobblestone":
+    label_en: "cobblestone"
+    label_vi: "đá cuội"
+    worker_hint_id: "mira"
+    worker_hint_en: "You have Mira hired — she can quarry stone for you."
+    worker_hint_vi: "Bạn đang thuê Mira — cô ấy có thể đào đá cuội giúp bạn."
+    tips_en:
+      - "Mine plain stone just beneath grass or dirt with any pickaxe without Silk Touch."
+      - "A cobblestone generator using water and lava supplies endless stone safely at base."
+      - "An Efficiency pickaxe clears a stack in moments when digging a cellar or tunnel."
+    tips_vi:
+      - "Đào đá thường ngay dưới lớp đất cỏ bằng cúp không có Silk Touch."
+      - "Máy tạo đá cuội bằng nước và dung nham cho nguồn đá vô tận ngay tại nhà."
+      - "Cúp Efficiency giúp gom đủ một chồng đá rất nhanh khi đào hầm."
+
+  "deliver_item:minecraft:clay_ball":
+    label_en: "clay ball"
+    label_vi: "viên đất sét"
+    tips_en:
+      - "Look for pale grey patches along shallow riverbeds, swamps, and lush caves."
+      - "Break clay blocks with a shovel without Silk Touch to drop four clay balls each."
+      - "Lush caves hold thick clay terraces around shallow pools for fast gathering."
+    tips_vi:
+      - "Tìm các mảng xám nhạt dọc đáy sông nông, đầm lầy và hang tươi tốt."
+      - "Dùng xẻng không có Silk Touch đào khối đất sét để thu bốn viên mỗi khối."
+      - "Hang tươi tốt có nhiều bậc đất sét sát hồ nông nên gom rất nhanh."
+
+  "deliver_item:minecraft:lapis_lazuli":
+    label_en: "lapis lazuli"
+    label_vi: "lưu ly"
+    tips_en:
+      - "Mine lapis ore between Y=-32 and Y=32, peaking near Y=0 in caves."
+      - "Requires at least a stone pickaxe; Fortune boosts the yield of every ore block."
+      - "Look for blue speckles along wide cavern walls where ore veins stay exposed."
+    tips_vi:
+      - "Đào quặng lưu ly từ tầng Y=-32 tới Y=32, nhiều nhất quanh tầng Y=0."
+      - "Cần ít nhất cúp đá trở lên; phù phép Fortune tăng số lượng mỗi khối quặng."
+      - "Quan sát các đốm xanh trên vách hang lớn để thấy nhanh mạch lộ thiên."
+
+  "deliver_item:minecraft:arrow":
+    label_en: "arrow"
+    label_vi: "mũi tên"
+    tips_en:
+      - "Craft four arrows from one flint, one stick, and one feather arranged vertically."
+      - "Skeletons drop arrows at night; carry a shield to close in safely."
+      - "Gravel broken with a Fortune shovel yields flint swiftly for arrow making."
+    tips_vi:
+      - "Ghép bốn mũi tên từ một đá lửa, một que gỗ và một lông vũ xếp dọc."
+      - "Bộ xương rơi mũi tên ban đêm; giơ khiên khi áp sát cho an toàn."
+      - "Đào sỏi bằng xẻng Fortune để kiếm đá lửa nhanh khi làm mũi tên."
+
+  "deliver_item:minecraft:wheat":
+    label_en: "wheat"
+    label_vi: "lúa mì"
+    worker_hint_id: "tomas"
+    worker_hint_en: "You have Tomas hired — he can harvest and replant your wheat field."
+    worker_hint_vi: "Bạn đang thuê Tomas — anh ấy có thể gặt và gieo lại ruộng lúa mì."
+    tips_en:
+      - "Break tall grass for seeds, hoe moist farmland beside water, and wait for golden stalks."
+      - "Bone meal ripens wheat quickly if you need a small harvest in a hurry."
+      - "Villages often keep neat wheat plots and hay bales you can break into wheat."
+    tips_vi:
+      - "Đập cỏ cao lấy hạt giống, cuốc đất ẩm cạnh nước rồi chờ lúa ngả vàng."
+      - "Rắc bột xương lên mầm lúa nếu cần thu hoạch gấp vài bó."
+      - "Làng mạc thường có ruộng lúa sẵn và khối rơm có thể tách ra lúa mì."
+
+  "deliver_item:minecraft:apple":
+    label_en: "apple"
+    label_vi: "táo"
+    tips_en:
+      - "Break oak or dark oak leaves — letting leaves decay after chopping logs works too."
+      - "A Fortune hoe speeds leaf breaking and raises apple drop chances."
+      - "Plains villages and stronghold chests also tuck spare apples inside."
+    tips_vi:
+      - "Đập lá sồi hoặc sồi sẫm — để lá tự rụng sau khi chặt thân cây cũng ra táo."
+      - "Cuốc có Fortune giúp phá lá nhanh và tăng tỷ lệ rơi táo."
+      - "Rương ở làng đồng bằng cũng đôi khi có sẵn vài quả táo."
+
+  "deliver_item:minecraft:end_stone":
+    label_en: "end stone"
+    label_vi: "đá End"
+    tips_en:
+      - "Reach the End dimension through a stronghold portal and mine the pale ground."
+      - "Any pickaxe harvests end stone cleanly; Efficiency clears stacks fast."
+      - "Avoid eye contact with endermen while quarrying, or wear a carved pumpkin."
+    tips_vi:
+      - "Qua cổng pháo đài tới chiều không gian End để đào lớp đá vàng nhạt."
+      - "Cúp bất kỳ đều đào được đá End; Efficiency gom nhanh hơn nhiều."
+      - "Tránh nhìn thẳng vào mắt enderman lúc đào, hoặc đội bí ngô đã khoét."
+
+  "deliver_item:minecraft:chorus_fruit":
+    label_en: "chorus fruit"
+    label_vi: "quả chorus"
+    tips_en:
+      - "Cross the outer End islands beyond the main dragon island to find tall chorus trees."
+      - "Break the bottom chorus stem block and the whole branching tree collapses into fruit."
+      - "Eating chorus fruit teleports you briefly — keep safe ground around you."
+    tips_vi:
+      - "Ra các đảo ngoài của End để tìm những bụi cây chorus cao màu tím."
+      - "Chặt khối thân dưới cùng thì cả cây sẽ sụp xuống thành quả chorus."
+      - "Ăn quả chorus sẽ dịch chuyển ngẫu nhiên gần đó — đừng ăn sát vực thẳm."
+
+  "deliver_item:minecraft:raw_copper":
+    label_en: "raw copper"
+    label_vi: "đồng thô"
+    worker_hint_id: "mira"
+    worker_hint_en: "You have Mira hired — she can mine copper ore veins nearby."
+    worker_hint_vi: "Bạn đang thuê Mira — cô ấy có thể phụ đào mạch quặng đồng."
+    tips_en:
+      - "Copper veins sit densely in shallow caves and dripstone caverns from Y=0 to Y=96."
+      - "Use a stone pickaxe or higher; Fortune yields large piles of raw copper per block."
+      - "Leave copper unsmelted if the task asks for raw copper rather than ingots."
+    tips_vi:
+      - "Quặng đồng mọc dày trong hang nông và hang thạch nhũ từ Y=0 tới Y=96."
+      - "Dùng cúp đá trở lên; phù phép Fortune rơi rất nhiều đồng thô mỗi khối."
+      - "Đừng nung vội nếu nhiệm vụ yêu cầu đồng thô thay vì thỏi đồng."
+
+  "deliver_item:minecraft:pumpkin":
+    label_en: "pumpkin"
+    label_vi: "bí ngô"
+    worker_hint_id: "tomas"
+    worker_hint_en: "You have Tomas hired — he can tend and harvest pumpkin rows for you."
+    worker_hint_vi: "Bạn đang thuê Tomas — anh ấy có thể chăm và thu hoạch luống bí ngô."
+    tips_en:
+      - "Pumpkins grow wild in grassy plains and meadows. Keep the stem and it will fruit again."
+      - "An axe breaks pumpkins swiftly; craft seeds from one pumpkin to start a row at base."
+      - "Leave empty dirt or grass beside each planted stem so new pumpkins have room to sprout."
+    tips_vi:
+      - "Bí ngô mọc hoang ở đồng bằng cỏ xanh. Giữ lại thân dây để cây tự ra quả tiếp."
+      - "Dùng rìu thu hoạch rất nhanh; tách hạt từ một quả để trồng thành luống ở nhà."
+      - "Chừa ô đất trống ngay cạnh thân dây để quả mới có chỗ mọc lên."
+
+  "slay_bandit:any":
+    label_en: "roaming brigand"
+    label_vi: "tên cướp lang thang"
+    tips_en:
+      - "Bring a shield, steady food, and a ranged weapon before engaging roaming outlaws."
+      - "Watch for enemy lunges, break their shield with an axe, and exploit open terrain."
+      - "Outlaws prowl Valoria's roads outside Sanctuary Bells — prepare well before nightfall."
+    tips_vi:
+      - "Mang theo khiên, thức ăn tốt và cung tên trước khi chạm trán bọn cướp."
+      - "Dùng rìu phá khiên đối thủ, né đòn lao tới và chọn bãi đất thoáng khi giao đấu."
+      - "Cướp rình quanh đường ngoài vùng Bell an toàn — chuẩn bị kỹ trước khi trời tối."
