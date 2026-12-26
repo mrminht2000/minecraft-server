@@ -1,11 +1,15 @@
 package dev.nguyenngocminh.mc1.humanai;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Pure Java decision rules for HP.2 anti-run combat:
  * - 5-situation rotating counter-tactics after 4s (80 ticks) without landing a hit
  * - Bounded heal-retreat (HP < 34% AND consumable; 1 normal / 2 boss; <= 5s)
  * - bait_and_retreat gated to <= 5m and 20s cooldown
  * - Valid neutral leave conditions ONLY (NO cheese-logout!)
+ * - Which adjacent block a caged NPC may dig, pillar pacing, Water Breathing dive rule
  */
 public final class HpCombatPolicy {
 
@@ -28,6 +32,12 @@ public final class HpCombatPolicy {
         BREAK_CAGE_BLOCKS
     }
 
+    public enum PillarMove {
+        NONE,
+        WAIT,
+        PLACE
+    }
+
     public enum LeaveDecision {
         STAY,
         LEAVE_NO_PLAYER,
@@ -46,6 +56,10 @@ public final class HpCombatPolicy {
     public static final long LEAVE_NO_PLAYER_TICKS = 1200L;    // 60s
     public static final long LEAVE_STALEMATE_TICKS = 3600L;    // 3m
     public static final double LEAVE_PLAYER_RADIUS = 64.0;
+    public static final int BOXED_IN_SIDES = 3;
+    public static final int CAGE_STUCK_TICKS = 20;
+    public static final long PILLAR_STEP_TICKS = 8L;
+    public static final double DIVE_RISE_MIN = 0.5;
 
     private static final CounterTactic[] KITED_SEQ = {
             CounterTactic.INTERCEPT_CUTOFF,
@@ -142,6 +156,66 @@ public final class HpCombatPolicy {
         return (triedMask & full) == full;
     }
 
+    /** The 3-minute stalemate exit waits only for an open counter-tactic: none is open without a target or in NORMAL. */
+    public static boolean nothingLeftToTry(boolean hasTarget, CounterSituation situation, int triedMask) {
+        return !hasTarget || situation == CounterSituation.NORMAL || allTacticsTried(situation, triedMask);
+    }
+
+    /** A hit landed since the NPC started walking away: it goes back to the fight (D23). */
+    public static boolean shouldReturnToFight(long walkAwayStartTick, long lastCombatDamageTick) {
+        return lastCombatDamageTick >= walkAwayStartTick;
+    }
+
+    /**
+     * Offsets from the NPC's feet of the blocks touching its body that stand between it and the target,
+     * best first. Head level comes before feet level: it opens the line of sight and a step up.
+     */
+    public static List<int[]> cageDigOffsets(double toTargetX, double toTargetY, double toTargetZ) {
+        List<int[]> out = new ArrayList<>();
+        double ax = Math.abs(toTargetX);
+        double az = Math.abs(toTargetZ);
+        int[] up = {0, 2, 0};
+        boolean above = toTargetY >= 2.0;
+        if (above && toTargetY > Math.max(ax, az)) {
+            out.add(up);
+        }
+        int[] alongX = {(int) Math.signum(toTargetX), 0};
+        int[] alongZ = {0, (int) Math.signum(toTargetZ)};
+        for (int[] side : ax >= az ? new int[][]{alongX, alongZ} : new int[][]{alongZ, alongX}) {
+            if ((side[0] != 0 ? ax : az) >= 1.0) {
+                out.add(new int[]{side[0], 1, side[1]});
+                out.add(new int[]{side[0], 0, side[1]});
+            }
+        }
+        if (above && !out.contains(up)) {
+            out.add(up);
+        }
+        return out;
+    }
+
+    /** True for the 8 cells beside the NPC's feet/head and the one above its head. */
+    public static boolean isNextToBody(int dx, int dy, int dz) {
+        int side = Math.abs(dx) + Math.abs(dz);
+        return (side == 1 && (dy == 0 || dy == 1)) || (side == 0 && dy == 2);
+    }
+
+    /** Pre-existing natural blocks are dug only out of a real cage; blocks placed in this fight also when just stuck on them. */
+    public static boolean isBoxedIn(int blockedSides, int stuckTicks, boolean placedInThisFight) {
+        return blockedSides >= BOXED_IN_SIDES || (placedInThisFight && stuckTicks >= CAGE_STUCK_TICKS);
+    }
+
+    public static PillarMove pillarMove(double heightDiff, boolean headroomClear, long ticksSinceLastPillar) {
+        if (heightDiff <= 1.0 || !headroomClear) {
+            return PillarMove.NONE;
+        }
+        return ticksSinceLastPillar >= PILLAR_STEP_TICKS ? PillarMove.PLACE : PillarMove.WAIT;
+    }
+
+    /** A Water Breathing NPC chasing a target swims up only when the target is above it. */
+    public static boolean diverMustRise(double targetRise) {
+        return targetRise > DIVE_RISE_MIN;
+    }
+
     public static boolean canHealRetreat(float hpRatio, boolean hasConsumable, int retreatsUsed, boolean isBossOrMiniBoss) {
         if (!hasConsumable || hpRatio >= HEAL_RETREAT_HP_RATIO) {
             return false;
@@ -167,14 +241,14 @@ public final class HpCombatPolicy {
             long lastTargetWithin64Tick,
             long lastAnyDamageTick,
             long combatStartTick,
-            boolean exhaustedAllTactics,
+            boolean nothingLeftToTry,
             boolean anyCombatPlayerWithin64
     ) {
         if (!anyCombatPlayerWithin64 && lastTargetWithin64Tick >= 0L
                 && (serverTick - lastTargetWithin64Tick) >= LEAVE_NO_PLAYER_TICKS) {
             return LeaveDecision.LEAVE_NO_PLAYER;
         }
-        if (exhaustedAllTactics && lastAnyDamageTick >= 0L
+        if (nothingLeftToTry && lastAnyDamageTick >= 0L
                 && (serverTick - combatStartTick) >= LEAVE_STALEMATE_TICKS
                 && (serverTick - lastAnyDamageTick) >= LEAVE_STALEMATE_TICKS) {
             return LeaveDecision.LEAVE_STALEMATE;

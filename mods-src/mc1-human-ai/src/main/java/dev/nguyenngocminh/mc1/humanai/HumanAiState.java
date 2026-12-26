@@ -123,7 +123,6 @@ public final class HumanAiState {
     public int retreatTicks;
     public int retreatCooldownTicks;
     public int retreatCount;
-    public int trapBreakCooldownTicks;
     public long lastVehicleEscapeTick = -200L;
     public long lastBotHitTick = -1L; // HP.2 (P-5): initialized to -1 (set on combat start, never 0!)
     public long combatStartTick = -1L;
@@ -142,8 +141,15 @@ public final class HumanAiState {
     public int walkingAwayTicks = 0;
     public String walkAwayTargetName = "";
     public String walkAwayReason = "";
+    public long walkAwayStartTick = -1L;
+    public long lastPillarTick = -100000L;
+    public Vec3 combatShore = null;
+    public long combatShoreScanTick = -100000L;
     public final Set<BlockPos> combatPlacedBlocks = java.util.concurrent.ConcurrentHashMap.newKeySet();
     public final NpcWaterHelper.WaterTracker waterTracker = new NpcWaterHelper.WaterTracker();
+    // Separate dig progress: the air-supply block clears waterTracker every tick the NPC is not digging for air
+    public final NpcWaterHelper.WaterTracker cageDig = new NpcWaterHelper.WaterTracker();
+    public final NpcWaterHelper.WaterTracker trapDig = new NpcWaterHelper.WaterTracker();
     public final NpcNavigator.NavSession navSession = new NpcNavigator.NavSession();
     public float unretaliatedDmgAccum;
     public int emoteTicks;
@@ -186,13 +192,13 @@ public final class HumanAiState {
     public final long[] lastBarkCodeTick = new long[HtCombatBarkPolicy.CueCode.values().length];
     public int barkSeenMask = 0;
     public int fleeingTicks = 0;
+    public Vec3 fleeStartPos = null;
     public boolean wasFleeing = false;
     public int targetShieldedTicks = 0;
     public boolean targetWasHealing = false;
     public int consecutiveBotHits = 0;
     public long lastLongFightBarkTick = -1L;
     public long lastSnapshotEmitTick = -1L;
-    public Vec3 fleeStartPos = null;
     public boolean prevBoxedInForBark = false;
     public final Set<HtCombatBarkPolicy.CueCode> pendingTickCues = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
