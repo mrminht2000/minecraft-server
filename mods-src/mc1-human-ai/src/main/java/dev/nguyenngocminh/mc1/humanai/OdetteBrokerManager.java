@@ -3,7 +3,6 @@ package dev.nguyenngocminh.mc1.humanai;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -95,6 +94,7 @@ public final class OdetteBrokerManager {
         long lastVillagerTradeTick = -1000L;
         long lastLogoutEmitTick = -10000L;
         long nextScanTick = 0L;
+        long lastLookTick = -HoOdettePolicy.RESTOCK_WAIT_TICKS;
         long nextPayboxRetryTick = 0L;
         long lastDayBucket = -1L;
         boolean botWasOnline = false;
@@ -588,7 +588,6 @@ public final class OdetteBrokerManager {
                 tickResting(server, wm, c, st, serverTick);
                 continue;
             }
-            if (!wm.isActiveTurnForOwner("odette", c.ownerName)) continue;
             ServerLevel lvl = WorkerContractManager.resolveLevelPublic(server, c.dimId);
             if (lvl == null) continue;
             OdetteProfile prof = getOrCreateProfile(c.ownerName, c.ownerUuid);
@@ -598,20 +597,27 @@ public final class OdetteBrokerManager {
                 st.nextScanTick = 0L;
             }
             ServerPlayer bot = manager.findOnlinePlayer(server, c.workerId);
-            if (bot == null) {
+            if (bot == null || !wm.isActiveTurnForOwner("odette", c.ownerName)) {
+                // Contracts waiting for their turn look for work too, so that one without work does not hold the turn
                 st.botWasOnline = false;
                 st.target = null;
                 if (serverTick < st.nextScanTick) continue;
                 st.nextScanTick = serverTick + HoOdettePolicy.SCAN_INTERVAL_TICKS;
-                if (findBestSell(lvl, c, prof) != null) {
-                    st.lastStopReasonEmitted = "";
+                boolean canSell = findBestSell(lvl, c, prof) != null;
+                boolean visit = !canSell && HoOdettePolicy.shouldVisitToLook(
+                        maySellToday(c, prof), isStockLoaded(lvl, c), serverTick - st.lastLookTick);
+                setHasWork(wm, c, canSell || visit);
+                if ((canSell || visit) && bot == null && wm.isActiveTurnForOwner("odette", c.ownerName)) {
+                    if (canSell) st.lastStopReasonEmitted = "";
+                    else st.lastLookTick = serverTick;
                     HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] WORKER_WAKE {} {} odette", c.workerId, c.ownerName);
                 }
                 continue;
             }
             if (!st.botWasOnline) {
                 st.botWasOnline = true;
-                st.nextScanTick = 0L;
+                boolean justCameToLook = serverTick - st.lastLookTick < HoOdettePolicy.SCAN_INTERVAL_TICKS;
+                st.nextScanTick = justCameToLook || !isStockLoaded(lvl, c) ? serverTick + HoOdettePolicy.ARRIVAL_TICKS : 0L;
             }
             // Flush carried Emerald escrow to paybox first
             if (!flushEscrowToPaybox(lvl, wm, c)) {
@@ -626,12 +632,15 @@ public final class OdetteBrokerManager {
             }
             if (serverTick >= st.nextScanTick) {
                 st.nextScanTick = serverTick + HoOdettePolicy.SCAN_INTERVAL_TICKS;
+                st.lastLookTick = serverTick;
                 st.target = findBestSell(lvl, c, prof);
+                boolean loggedOut = false;
                 if (st.target == null) {
                     String reason = classifyNoTradeReason(lvl, c, prof);
-                    boolean loggedOut = emitStopAndMaybeLogout(c, st, reason, countRealPlayersOnline(server), serverTick);
+                    loggedOut = emitStopAndMaybeLogout(c, st, reason, countRealPlayersOnline(server), serverTick);
                     st.nextScanTick = serverTick + HoOdettePolicy.nextScanDelayTicks(reason, loggedOut);
                 }
+                setHasWork(wm, c, !loggedOut); // waiting in the village for a restock counts as work
             }
             TradeCandidate cand = st.target;
             if (cand == null) continue;
@@ -653,6 +662,22 @@ public final class OdetteBrokerManager {
                 flushEscrowToPaybox(lvl, wm, c);
             }
         }
+    }
+
+    private static void setHasWork(WorkerContractManager wm, WorkerContractManager.WorkerContract c, boolean hasWork) {
+        if (c.hasWork == hasWork) return;
+        c.hasWork = hasWork;
+        c.dirty = true;
+        wm.markDirty();
+    }
+
+    private boolean maySellToday(WorkerContractManager.WorkerContract c, OdetteProfile prof) {
+        int cap = HoOdettePolicy.tierForAffinity(prof.affinity, tiers).dailyCap();
+        return (cap <= 0 || prof.dailyGrossEarned < cap) && !c.odetteStockChests.isEmpty() && !c.odetteAllowlist.isEmpty();
+    }
+
+    private static boolean isStockLoaded(ServerLevel lvl, WorkerContractManager.WorkerContract c) {
+        return c.odetteStockChests.stream().allMatch(lvl::isLoaded);
     }
 
     private static void pause(WorkerContractManager wm, WorkerContractManager.WorkerContract c, String reason) {
@@ -1042,12 +1067,7 @@ public final class OdetteBrokerManager {
     }
 
     private static boolean isCleanSellableStack(ItemStack is) {
-        return !is.isEmpty()
-                && !is.isEnchanted()
-                && !is.isDamaged()
-                && !is.has(DataComponents.CUSTOM_NAME)
-                && !is.has(DataComponents.CONTAINER)
-                && !is.has(DataComponents.BUNDLE_CONTENTS);
+        return !is.isEmpty() && ItemStack.isSameItemSameComponents(is, new ItemStack(is.getItem()));
     }
 
     private record StockChest(Container cont, List<BlockPos> halves) {
