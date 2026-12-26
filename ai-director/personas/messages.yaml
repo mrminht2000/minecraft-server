@@ -280,12 +280,18 @@ messages:
   companion_dismiss:
     en: "{npc} returned to the guildhall."
     vi: "{npc} đã về hội quán."
+  companion_waiting:
+    en: "{npc} will join you when free, or say '@{target} dismiss' to get your Emeralds back."
+    vi: "{npc} sẽ tới khi rảnh, hoặc nói '@{target} dismiss' để hủy và nhận lại Emerald."
   npc_not_near:
     en: "Your voice fades — {npc} is not within earshot."
     vi: "Tiếng gọi tan vào gió — {npc} không ở gần đây."
   bram_not_hired:
     en: "Speak to Master Cedric to hire Bram before calling him."
     vi: "Hãy gặp Master Cedric thuê Bram trước khi gọi."
+  bram_busy_other:
+    en: "Bram is on another adventurer's project. Call him again once it is done."
+    vi: "Bram đang làm cho người khác. Hãy gọi lại khi ông ấy xong việc."
   bram_contract_ended:
     en: "Bram's contract ended. Visit Master Cedric to hire him again."
     vi: "Hợp đồng của Bram đã hết. Gặp Master Cedric để thuê lại."
@@ -944,6 +950,12 @@ messages:
   quests_raven_on:
     en: "Aldric's ravens will carry news to you again."
     vi: "Thư quạ của Aldric sẽ báo tin cho ngươi trở lại."
+  ledger_pending:
+    en: "The tally is not settled yet. Whatever is yours will reach you shortly."
+    vi: "Sổ sách chưa xong. Phần của ngươi sẽ tới tay ngay thôi."
+  ledger_retry:
+    en: "That hand-in did not go through. You kept your goods; try again."
+    vi: "Chưa nộp được. Đồ vẫn ở chỗ ngươi, hãy thử lại."
   quest_abandoned:
     en: "Task for {npc} abandoned. You may ask them again in 30m."
     vi: "Đã bỏ nhiệm vụ của {npc}. Có thể xin lại sau 30 phút."

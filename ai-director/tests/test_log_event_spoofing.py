@@ -65,7 +65,7 @@ class TestLogEventSpoofing(unittest.IsolatedAsyncioTestCase):
     async def _run_worker_events(self, *events: LogEvent, **overrides: bool) -> list[str]:
         director, mem, rcon, _ = await make_director(self.tmp_dir, settings_overrides=overrides)
         rcon.replies["humanai worker status mira-eve"] = "WORKER id=mira-eve type=mira worker=mira owner=Eve at=100,70,100"
-        director._worker_synced_epoch = 0  # settings already delivered: only the events may cause commands
+        director._worker_synced_epoch = director._worker_reconciled_epoch = 0  # settings already delivered: only the events may cause commands
         try:
             director.online_players = {"Eve"}
             director.player_positions["Eve"] = (100.0, 70.0, 100.0, "minecraft:overworld")

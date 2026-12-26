@@ -39,6 +39,7 @@ public final class HpGodHoverPolicy {
     public static final long VANISH_COOLDOWN_TICKS = 60L;       // 3s
     public static final int VANISH_HIDE_TICKS = 4;              // brief invisibility around TP
     public static final int TALKING_DURATION_TICKS = 200;       // 10s
+    public static final int FOLLOW_BLOCKED_TICKS = 60;          // 3s against a wall or floor
 
     private HpGodHoverPolicy() {
     }
@@ -109,6 +110,34 @@ public final class HpGodHoverPolicy {
             return true;
         }
         return distToGoal > VANISH_SLOW_DIST && playerHorizSpeed < PLAYER_SLOW_SPEED_THRESHOLD;
+    }
+
+    /** A wall or floor keeps God from drifting to the player: reappear next to them instead of passing through it. */
+    public static boolean shouldVanishPastObstacle(double distToGoal, int blockedTicks, long ticksSinceLastVanish) {
+        return distToGoal > 1.0
+                && blockedTicks >= FOLLOW_BLOCKED_TICKS
+                && ticksSinceLastVanish >= VANISH_COOLDOWN_TICKS;
+    }
+
+    /** While closer than MIN_PLAYER_CLEARANCE, aim straight away from the player (still at the normal drift speed). */
+    public static double[] keepClearOfPlayer(
+            double goalX,
+            double goalZ,
+            double curX,
+            double curZ,
+            double playerX,
+            double playerZ
+    ) {
+        double dx = curX - playerX;
+        double dz = curZ - playerZ;
+        double dist = Math.hypot(dx, dz);
+        if (!isTooCloseToPlayer(dist) || dist < 0.01) {
+            return new double[]{goalX, goalZ};
+        }
+        return new double[]{
+                playerX + (dx / dist) * FOLLOW_BEHIND_DIST,
+                playerZ + (dz / dist) * FOLLOW_BEHIND_DIST
+        };
     }
 
     /**

@@ -1808,6 +1808,13 @@ public final class HumanAiCommands {
                                     ctx.getSource().sendSuccess(() -> Component.literal("REGISTERED " + n), false);
                                     return 1;
                                 })
+                                .then(Commands.argument("workerId", StringArgument.word())
+                                        .executes(ctx -> {
+                                            String n = StringArgument.getString(ctx, "mcName");
+                                            WorkerContractManager.registerWorkerBot(n, StringArgument.getString(ctx, "workerId"));
+                                            ctx.getSource().sendSuccess(() -> Component.literal("REGISTERED " + n), false);
+                                            return 1;
+                                        }))
                         )
                 )
                 .then(Commands.literal("unregister")

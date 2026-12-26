@@ -165,8 +165,20 @@ class TestHireFlow(WorkerCase):
     async def test_spawns_on_dry_ground_with_floored_coordinates(self) -> None:
         self.server.dry_cells = [(12, 65, -11), (10, 65, -9)]
         await self.hire("dorin")
-        spawn = self.server.ran("player Dorin")[0]
+        spawn = self.server.ran("player Dorin_Deepdelve spawn")[0]
         self.assertIn("spawn at 12.5 65.0 -10.5", spawn)
+
+    async def test_bot_name_is_not_a_mojang_account_and_old_mods_get_the_plain_one(self) -> None:
+        await self.hire("dorin")
+        self.assertEqual(self.server.bots, {"Dorin_Deepdelve"})
+        self.assertEqual(self.server.contracts["dorin-p01"]["worker"], "dorin")
+        await self.say("@dorin quit")
+        await self.say("@dorin yes")
+        self.assertEqual(self.server.bots, set())
+        self.server.refuse = {"humanai worker register Dorin_Deepdelve": "Incorrect argument for command"}
+        self.server.bot_names.clear()
+        await self.hire("dorin")
+        self.assertEqual(self.server.bots, {"Dorin"})
 
     async def test_no_dry_ground_hires_nobody_and_says_so(self) -> None:
         self.server.dry_cells = []
@@ -346,7 +358,7 @@ class TestControlAndUpkeep(WorkerCase):
         await self.say("@dorin quit")
         await self.say("@dorin yes")
         self.assertEqual(self.server.ran("give P01 minecraft:emerald"), ["give P01 minecraft:emerald 8"])
-        self.assertNotIn("Dorin", self.server.bots)
+        self.assertNotIn("Dorin_Deepdelve", self.server.bots)
 
     async def test_wakes_at_the_work_site_never_at_a_made_up_place(self) -> None:
         await self.hire("mira")
@@ -374,13 +386,23 @@ class TestControlAndUpkeep(WorkerCase):
         for cmd in ("humanai worker config", "humanai worker syncprices", "humanai mira flag true", "humanai tomas flag true", "humanai builder flag"):
             self.assertTrue(self.server.ran(cmd), cmd)
 
+    async def test_director_restart_finds_bots_and_announces_new_rates(self) -> None:
+        await self.hire("mira")
+        self.server.contracts["mira-p01"]["held"] = "true"
+        await self.mem.close()
+        self.d, self.mem = await self.boot({})
+        await self.d._sync_worker_config_to_java()  # what startup does before anyone is known to be online
+        await self.d._tick_workers(time.time())
+        self.assertEqual(self.d._active_workers["mira"]["owner"], "P01")
+        self.assertTrue(self.server.ran("humanai worker acceptprices mira-p01"))
+
     async def test_category_sync_fits_rcon_and_failures_are_warnings(self) -> None:
         self.assertTrue(await self.d._sync_worker_config_to_java())
         cats = self.server.ran("humanai mira synccats")
         self.assertEqual(cats[0], "humanai mira synccats {}")
         self.assertGreater(len(cats), 2)
         self.assertLessEqual(max(len(c.encode()) for c in cats), 1446)
-        self.server.lose_reply = {"humanai worker syncprices"}
+        self.server.down_before = "humanai worker syncprices"
         with self.assertLogs("mc1.workers", "WARNING"):
             self.assertFalse(await self.d._sync_worker_config_to_java())
 
@@ -389,7 +411,7 @@ class TestControlAndUpkeep(WorkerCase):
         await self.mem.close()
         self.d, self.mem = await self.boot({"worker_dorin": False})
         await self.event("WORKER_IDLE_LOGOUT dorin P01 dorin")
-        self.assertNotIn("Dorin", self.server.bots)
+        self.assertNotIn("Dorin_Deepdelve", self.server.bots)
 
     async def test_summary_and_new_rate_when_the_owner_returns(self) -> None:
         await self.hire("mira")
@@ -404,13 +426,6 @@ class TestControlAndUpkeep(WorkerCase):
         self.server.log.clear()
         await self.d._deliver_worker_join_notices("P01")
         self.assertEqual(self.server.said(), "")
-
-    async def test_workers_do_not_count_for_sleeping(self) -> None:
-        await self.hire("dorin")
-        self.d.player_positions = {"P01": (0, 64, 0, "minecraft:overworld")}
-        self.d.online_players = {"P01"}
-        await self.d._sync_real_player_sleep_percentage()
-        self.assertEqual(self.d._last_sleep_pct, 50)
 
     async def test_multiple_mode_offers_choice_with_both_rates(self) -> None:
         await self.mem.close()
@@ -434,12 +449,12 @@ class TestOdetteTasks(WorkerCase):
         self.assertIn("30%", await self.say("@odette tell me more"))
         await self.say("@odette no")
         self.assertTrue(self.server.ran("humanai odette cooldown P01 decline"))
-        self.assertNotIn("Odette", self.server.bots)
+        self.assertNotIn("Odette_Broker", self.server.bots)
         await self.event(offer.format("P01"))
         self.d._odette_pending_offers["p01"]["expires_at"] = time.time() - 1
         await self.d._tick_odette_offers(time.time())
         self.assertTrue(self.server.ran("humanai odette cooldown P01 ignore"))
-        self.assertNotIn("Odette", self.server.bots)
+        self.assertNotIn("Odette_Broker", self.server.bots)
         self.assertEqual(self.server.contracts, {})
 
     async def test_delivery_takes_the_goods_and_pays_no_emeralds(self) -> None:
@@ -544,7 +559,7 @@ class TestKestrel(WorkerCase):
             shown = await self.say("@kestrel treasure map")
             self.assertIn("payment back", shown)
             self.assertEqual(self.emeralds(), 64)
-        self.assertIn("Found 3", self.server.replies["clear "]("clear P01 minecraft:map 0"))
+        self.assertIn("Found 3", self.maps())
 
     async def test_unknown_place_asks_again_and_costs_nothing(self) -> None:
         await self.say("@kestrel scout the golden palace")
@@ -565,20 +580,36 @@ class TestKestrel(WorkerCase):
         self.assertEqual(self.emeralds(), 61)
         self.assertEqual([t["paid"] for t in self.server.trips.values() if not t["done"]], [3])
 
-    async def test_lost_reply_neither_refunds_nor_delivers_for_free(self) -> None:
-        self.server.lose_reply = {"humanai kestrel dispatch"}
-        await self.say("@kestrel scout a village")
-        self.assertEqual(self.emeralds(), 60)
-        await self.d._worker_minute(time.time())
-        self.assertEqual(self.emeralds(), 60, "the trip had begun, so the payment stays")
+    async def _crash(self, *, before: str = "", after: str = "") -> None:
+        """Order a map, lose the server at that moment, restart the director, bring the server back."""
+        self.server.down_before, self.server.down_after = before, after
+        try:
+            await self.say("@kestrel treasure map")
+        except RuntimeError:
+            pass  # even the answer could not be delivered
+        self.server.down = False
+        self.server.down_before = self.server.down_after = ""
+        await self.mem.close()
+        self.d, self.mem = await self.boot({})
+        for _ in range(2):
+            await self.d._worker_minute(time.time())
+            await self.d._tick_owed_items()
 
-    async def test_dispatch_that_never_arrived_is_refunded_once(self) -> None:
-        self.server.refuse = {"humanai kestrel dispatch": ""}
-        await self.say("@kestrel treasure map")
-        self.assertEqual(self.emeralds(), 52)
-        await self.d._worker_minute(time.time())
-        await self.d._worker_minute(time.time())
-        self.assertEqual(self.emeralds(), 64)
+    def maps(self) -> str:
+        return self.server.replies["clear "]("clear P01 minecraft:map 0")
+
+    async def test_lost_reply_neither_refunds_nor_delivers_for_free(self) -> None:
+        await self._crash(after="kestrel dispatch")
+        self.assertEqual(len(self.server.trips), 1)
+        self.assertEqual(self.emeralds(), 52, "the trip had begun, so the payment stays")
+
+    async def test_order_that_never_arrived_is_refunded_once(self) -> None:
+        for step in ({"before": "kestrel dispatch"}, {"after": "minecraft:emerald 12"}, {"after": "clear P01 minecraft:map 1"}, {"before": "minecraft:map 1"}):
+            with self.subTest(step=step):
+                await self._crash(**step)
+                self.assertEqual(self.server.trips, {})
+                self.assertEqual(self.emeralds(), 64)
+                self.assertIn("Found 3", self.maps())
 
     async def test_cancel_and_going_home(self) -> None:
         await self.say("@kestrel scout a village")

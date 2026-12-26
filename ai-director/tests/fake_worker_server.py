@@ -17,10 +17,13 @@ class WorkerServer(FakeRcon):
         self.selection: dict[str, tuple[str, str]] = {}
         self.chest_in_sight: dict[str, str] = {}
         self.bots: set[str] = set()
+        self.bot_names: dict[str, str] = {}
         self.players = players
         self.dry_cells: list[tuple[int, int, int]] | None = None  # None: every cell is dry ground
         self.refuse: dict[str, str] = {}  # command prefix -> ERR reply
-        self.lose_reply: set[str] = set()  # command prefix: carried out, but the answer never arrives
+        self.down = False  # every command fails
+        self.down_before = ""  # the connection dies just before a command containing this ...
+        self.down_after = ""  # ... or right after it was carried out
         self.trips: dict[str, dict[str, Any]] = {}
         self.max_online = 6
         self.dist = 1200
@@ -28,12 +31,20 @@ class WorkerServer(FakeRcon):
         self.villagers = "VILLAGERS minecraft:farmer"
 
     async def command(self, cmd: str) -> str:
+        self.down = self.down or bool(self.down_before and self.down_before in cmd)
+        if self.down:
+            raise RuntimeError("connection lost")
+        reply = await super().command(cmd)
+        self.down = bool(self.down_after and self.down_after in cmd)
+        if self.down:
+            raise RuntimeError("reply lost")
+        return reply
+
+    def _reply(self, cmd: str) -> str:
         reply = self._answer(cmd)
         if reply is None:
-            return await super().command(cmd)
+            return super()._reply(cmd)
         self.log.append(cmd)
-        if any(cmd.startswith(p) for p in self.lose_reply):
-            raise RuntimeError("reply lost")
         return reply
 
     def ran(self, prefix: str) -> list[str]:
@@ -72,7 +83,7 @@ class WorkerServer(FakeRcon):
             if cid in self.contracts:
                 return f"ERR exists id={cid}"
             self.contracts[cid] = {
-                "id": cid, "type": w[1], "worker": w[2].split("_")[0].lower(), "bot": w[2], "owner": w[3], "mult": "1.00", "credit": 0,
+                "id": cid, "type": w[1], "worker": w[2], "owner": w[3], "mult": "1.00", "credit": 0,
                 "wages": 0, "escrow": 0, "paused": "false", "reason": "none", "unpaid": "false", "closing": "false",
                 "units": 0, "funds": 0, "has": set(), "turn": "true", "held": "false", "dim": "minecraft:overworld",
                 "at": "none", "zone": None, "allow": {}, "feeding": "false", "cap": 24, "chests": {},
@@ -87,6 +98,8 @@ class WorkerServer(FakeRcon):
             return f"WORKERS mode=rotate count={len(self.contracts)} maxOnline={self.max_online} online={len(self.bots)}"
         if op == "queue":
             return f"QUEUE type={w[1]} owner={w[2]} pos=1 etaMin=12"
+        if op == "register" and len(w) == 3:
+            self.bot_names[w[2]] = w[1]
         if op in {"config", "syncprices", "register", "unregister"}:
             return "OK"
         c = self.contracts.get(w[1])
@@ -96,7 +109,7 @@ class WorkerServer(FakeRcon):
             return "WORKER " + self._describe(c)
         if op == "stop":
             del self.contracts[w[1]]
-            self.bots.discard(c["bot"])
+            self.bots.discard(self._bot(c))
             return f"STOPPED id={w[1]} refund=0 items={c['escrow']} emeralds={c['credit']} escrow_left=0"
         if op in {"pause", "resume"}:
             c["paused"], c["reason"] = ("true", w[2]) if op == "pause" else ("false", "none")
@@ -124,10 +137,14 @@ class WorkerServer(FakeRcon):
             c["at"] = ",".join(pos)
         return f"CHEST_SET id={c['id']} role={role}"
 
+    def _bot(self, c: dict[str, Any]) -> str:
+        """The server finds a bot by its worker id, or by the name registered for that id."""
+        return self.bot_names.get(c["worker"], c["worker"].capitalize())
+
     def _describe(self, c: dict[str, Any]) -> str:
-        shown = {k: v for k, v in c.items() if k not in {"zone", "allow", "chests", "feeding", "cap", "bot", "plan"}}
+        shown = {k: v for k, v in c.items() if k not in {"zone", "allow", "chests", "feeding", "cap", "plan"}}
         shown["has"] = "+".join(sorted(c["has"])) or "none"
-        shown["online"] = str(c["bot"] in self.bots).lower()
+        shown["online"] = str(self._bot(c) in self.bots).lower()
         return " ".join(f"{k}={v}" for k, v in shown.items())
 
     # -- humanai <type> ...

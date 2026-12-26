@@ -50,6 +50,31 @@ public final class H2TomasPolicyTest {
         check("no_wake_29pct_and_lt64", !H2TomasPolicy.shouldWakeForHarvest(29, 100));
         check("no_wake_zero_planted", !H2TomasPolicy.shouldWakeForHarvest(0, 0));
 
+        // 3b. What a field count decides: args = mature, planted, anyRipe, upkeep, justStarted, online
+        check("needed_at_threshold_offline", H2TomasPolicy.hasWork(64, 500, true, false, false, false));
+        check("below_threshold_sleeps", !H2TomasPolicy.hasWork(5, 500, true, false, false, false));
+        check("below_threshold_rests_when_online", !H2TomasPolicy.hasWork(5, 500, true, false, false, true));
+        check("start_takes_the_few_ripe_ones", H2TomasPolicy.hasWork(5, 500, true, false, true, false));
+        check("start_with_nothing_to_do", !H2TomasPolicy.hasWork(0, 500, false, false, true, true));
+        check("upkeep_never_wakes_him", !H2TomasPolicy.hasWork(0, 500, false, true, false, false));
+        check("upkeep_done_while_there", H2TomasPolicy.hasWork(0, 500, false, true, false, true));
+
+        // 3c. He must stand near the crop: feet at (0.5, 64, 0.5), eyes 1.62 above
+        check("reach_next_to_him", H2TomasPolicy.inReach(0.5, 65.62, 0.5, 1, 64, 0));
+        check("reach_4_blocks", H2TomasPolicy.inReach(0.5, 65.62, 0.5, 4, 64, 0));
+        check("reach_not_5_blocks", !H2TomasPolicy.inReach(0.5, 65.62, 0.5, 5, 64, 0));
+        check("reach_not_across_field", !H2TomasPolicy.inReach(0.5, 65.62, 0.5, 0, 64, -20));
+        check("reach_cocoa_up_the_trunk", H2TomasPolicy.inReach(0.5, 65.62, 0.5, 1, 69, 0));
+        check("reach_not_treetop", !H2TomasPolicy.inReach(0.5, 65.62, 0.5, 1, 72, 0));
+
+        // 3d. Chunks kept loaded by an admin or by Bram are never claimed, so never released
+        check("claim_free_chunk", H2TomasPolicy.mayClaimChunk(false, false));
+        check("claim_not_admin_chunk", !H2TomasPolicy.mayClaimChunk(true, false));
+        check("claim_shared_with_other_contract", H2TomasPolicy.mayClaimChunk(true, true));
+
+        check("box_contains_corner", new H2TomasPolicy.FieldBox(4, 68, 4, 0, 64, 0).contains(4, 64, 0));
+        check("box_not_beside", !new H2TomasPolicy.FieldBox(4, 68, 4, 0, 64, 0).contains(5, 64, 0));
+
         // 4. Logout vs lone-server resting (spec H0.3 / H2)
         check("stay_online_when_no_players_and_growing", !H2TomasPolicy.shouldLogoutWhenWaiting(0, true));
         check("logout_when_real_players_online", H2TomasPolicy.shouldLogoutWhenWaiting(1, true));

@@ -66,6 +66,9 @@ public final class WorkerContractManager {
     /** Paid per unit of work, so a rate change must reach the owner before it applies (H0.6). */
     private static final Set<String> UNIT_PRICED_TYPES = Set.of("mira", "tomas", "dorin");
     private static final long SCAN_TICKS = 200L;
+    private static final Set<String> RELEASED_WORKER_NAMES = ConcurrentHashMap.newKeySet();
+    /** worker id -> in-game bot name, both lower case, for bots whose name differs from their id. */
+    private static final Map<String, String> BOT_NAMES = new ConcurrentHashMap<>();
 
     public static final class WorkerContract {
         public final String id;
@@ -188,12 +191,35 @@ public final class WorkerContractManager {
         return name != null && REGISTERED_WORKER_NAMES.contains(name.trim().toLowerCase(Locale.ROOT));
     }
 
+    public static List<String> registeredWorkerNames() {
+        return new ArrayList<>(REGISTERED_WORKER_NAMES);
+    }
+
     public static boolean isProtectedWorkerEntity(LivingEntity entity) {
-        if (!(entity instanceof ServerPlayer sp)) {
+        if (!(entity instanceof EntityPlayerMPFake bot)) {
             return false;
         }
-        String key = sp.getScoreboardName().toLowerCase(Locale.ROOT);
+        String key = bot.getScoreboardName().toLowerCase(Locale.ROOT);
         return PROTECTED_WORKER_NAMES.contains(key);
+    }
+
+    /** Registers a bot under a name of its own; contracts, commands and events keep using the worker id. */
+    public static void registerWorkerBot(String mcName, String workerId) {
+        registerWorkerIdentity(mcName);
+        BOT_NAMES.put(workerId.toLowerCase(Locale.ROOT), mcName.toLowerCase(Locale.ROOT));
+    }
+
+    /** The in-game name to look for when somebody asks for a worker id; every other name is returned as it is. */
+    public static String botName(String name) {
+        return name == null ? null : BOT_NAMES.getOrDefault(name.toLowerCase(Locale.ROOT), name);
+    }
+
+    public static String workerIdOf(String botName) {
+        String key = botName.toLowerCase(Locale.ROOT);
+        for (Map.Entry<String, String> e : BOT_NAMES.entrySet()) {
+            if (e.getValue().equals(key)) return e.getKey();
+        }
+        return key;
     }
 
     public static void registerWorkerIdentity(String mcName) {
@@ -201,14 +227,28 @@ public final class WorkerContractManager {
         String key = mcName.trim().toLowerCase(Locale.ROOT);
         REGISTERED_WORKER_NAMES.add(key);
         PROTECTED_WORKER_NAMES.add(key);
+        RELEASED_WORKER_NAMES.remove(key);
     }
 
     public static void unregisterWorkerIdentity(String mcName) {
         if (mcName == null || mcName.isBlank()) return;
         String key = mcName.trim().toLowerCase(Locale.ROOT);
         REGISTERED_WORKER_NAMES.remove(key);
-        PROTECTED_WORKER_NAMES.remove(key);
+        BOT_NAMES.values().remove(key);
+        if (PROTECTED_WORKER_NAMES.remove(key)) {
+            RELEASED_WORKER_NAMES.add(key); // tick() takes the invulnerability back
+        }
         VIEW_DISTANCE_APPLIED.remove(key);
+    }
+
+    private static void restoreNormalState(ServerPlayer player) {
+        if (player.isPermanentlyInvulnerable()) {
+            player.setPermanentlyInvulnerable(false);
+        }
+        if (player.getAbilities().invulnerable && !player.isCreative() && !player.isSpectator()) {
+            player.getAbilities().invulnerable = false;
+            player.onUpdateAbilities();
+        }
     }
 
     public int countOnlineWorkers(MinecraftServer server) {
@@ -301,9 +341,14 @@ public final class WorkerContractManager {
         return c.unpaidSinceMs != 0L && c.creditBalance <= 0;
     }
 
+    /** Dorin has nothing to do before he knows where to dig. */
+    private static boolean hasWork(WorkerContract c) {
+        return c.hasWork && !("dorin".equals(c.workerType) && c.dorinSegments.isEmpty());
+    }
+
     private boolean needsWorker(WorkerContract c) {
         return H0WorkerPolicy.needsWorker(
-                c.paused, isUnpaid(c), c.hasWork, isActiveTurnForOwner(c.workerType, c.ownerLower)
+                c.paused, isUnpaid(c), hasWork(c), isActiveTurnForOwner(c.workerType, c.ownerLower)
         );
     }
 
@@ -763,7 +808,7 @@ public final class WorkerContractManager {
 
     /**
      * Ends a contract for the owner at once. Whatever the worker still holds goes back through the closing state,
-     * including the balance, so a caller must never pay it back again: refund is always 0.
+     * including the balance, so refund is 0. Only Bram's balance is left to the caller, who also settles his jobs.
      */
     public synchronized String stopContract(MinecraftServer server, String id) {
         WorkerContract c = contracts.remove(id);
@@ -771,6 +816,8 @@ public final class WorkerContractManager {
             return "ERR not_found";
         }
         int items = c.escrow.auditTotalCount() + c.dorinActivePick.getCount();
+        int refund = "bram".equals(c.workerType) ? c.creditBalance : 0;
+        c.creditBalance -= refund;
         int emeralds = c.creditBalance;
         c.closing = true;
         c.paused = true;
@@ -786,8 +833,8 @@ public final class WorkerContractManager {
             finishClosing(server, c);
             logoutUnneededWorkers(server, System.currentTimeMillis(), c.workerId);
         }
-        return String.format(Locale.ROOT, "STOPPED id=%s refund=0 items=%d emeralds=%d escrow_left=%d",
-                c.id, items, emeralds, c.escrow.auditTotalCount());
+        return String.format(Locale.ROOT, "STOPPED id=%s refund=%d items=%d emeralds=%d escrow_left=%d",
+                c.id, refund, items, emeralds, c.escrow.auditTotalCount());
     }
 
     /** Hands back what is left and forgets the contract once nothing is owed any more. */
@@ -1149,9 +1196,6 @@ public final class WorkerContractManager {
 
     public synchronized String refundFlatFee(String id, int fee) {
         WorkerContract c = contracts.get(id);
-        for (WorkerContract closing : closingContracts) {
-            if (c == null && closing.id.equals(id)) c = closing; // paid out with the rest of the balance
-        }
         if (c == null) return "ERR not_found";
         if (fee <= 0) return "REFUNDED fee=0 credit=" + c.creditBalance;
         H0WorkerPolicy.PayState pay = new H0WorkerPolicy.PayState(c.creditBalance, c.wagesPaid, c.lowBalanceWarned ? 1 : 0);
@@ -1257,7 +1301,7 @@ public final class WorkerContractManager {
         List<H0WorkerPolicy.RotateSlot> slots = new ArrayList<>();
         for (WorkerContract c : contracts.values()) {
             if (!c.workerType.equals(own.workerType) || !c.workerId.equals(own.workerId)) continue;
-            slots.add(new H0WorkerPolicy.RotateSlot(c.ownerLower, !isUnpaid(c), c.hasWork && !c.paused));
+            slots.add(new H0WorkerPolicy.RotateSlot(c.ownerLower, !isUnpaid(c), hasWork(c) && !c.paused));
         }
         return slots;
     }
@@ -1292,6 +1336,12 @@ public final class WorkerContractManager {
                     VIEW_DISTANCE_APPLIED.remove(wName);
                     continue;
                 }
+                if (!(bot instanceof EntityPlayerMPFake)) {
+                    // A real player uses this name: drop the worker identity so they stay mortal and visible.
+                    HumanAiManager.LOGGER.warn("[MC1-HUMAN-AI] Worker name {} belongs to a real player, not protecting it", wName);
+                    unregisterWorkerIdentity(wName);
+                    continue;
+                }
                 if (!bot.isPermanentlyInvulnerable()) {
                     bot.setPermanentlyInvulnerable(true);
                 }
@@ -1309,6 +1359,13 @@ public final class WorkerContractManager {
                 if (serverTick % 200L == 0L) {
                     // H0.1 T3: prevent lone fake players from triggering Phantom spawns
                     bot.getStats().setValue(bot, Stats.CUSTOM.get(Stats.TIME_SINCE_REST), 0);
+                }
+            }
+            for (String name : new ArrayList<>(RELEASED_WORKER_NAMES)) {
+                ServerPlayer released = (manager != null) ? manager.findOnlinePlayer(server, name) : null;
+                if (released != null) {
+                    restoreNormalState(released);
+                    RELEASED_WORKER_NAMES.remove(name);
                 }
             }
         }
@@ -1425,7 +1482,8 @@ public final class WorkerContractManager {
     private synchronized void logoutUnneededWorkers(MinecraftServer server, long now, String stoppedWorkerId) {
         if (manager == null) return;
         for (String name : new ArrayList<>(REGISTERED_WORKER_NAMES)) {
-            if (SELF_MANAGED_WORKERS.contains(name) || manager.getTomasManager().mustStayOnline(server, name)) continue;
+            String id = workerIdOf(name);
+            if (SELF_MANAGED_WORKERS.contains(id) || manager.getTomasManager().mustStayOnline(server, id)) continue;
             if (!(manager.findOnlinePlayer(server, name) instanceof EntityPlayerMPFake bot)) {
                 unneededSinceMs.remove(name);
                 continue;
@@ -1433,7 +1491,7 @@ public final class WorkerContractManager {
             WorkerContract served = null;
             WorkerContract any = null;
             for (WorkerContract c : contracts.values()) {
-                if (!c.workerId.equals(name)) continue;
+                if (!c.workerId.equals(id)) continue;
                 any = c;
                 if (needsWorker(c)) served = c;
             }
@@ -1444,14 +1502,14 @@ public final class WorkerContractManager {
             }
             long since = unneededSinceMs.computeIfAbsent(name, k -> now);
             boolean switchedOff = any != null && disabledTypes.contains(any.workerType);
-            boolean justStopped = any == null && name.equals(stoppedWorkerId);
+            boolean justStopped = any == null && id.equals(stoppedWorkerId);
             if (!wrongSite && !switchedOff && !justStopped && !H0WorkerPolicy.shouldLogout(since, now, any != null)) {
                 continue;
             }
             if (wrongSite) served.lastWakeMs = 0L;
             unneededSinceMs.remove(name);
             HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] WORKER_IDLE_LOGOUT {} {} {}",
-                    name, any == null ? "none" : any.ownerName, any == null ? "none" : any.workerType);
+                    id, any == null ? "none" : any.ownerName, any == null ? "none" : any.workerType);
             server.getCommands().performPrefixedCommand(
                     server.createCommandSourceStack().withSuppressedOutput(),
                     "player " + bot.getScoreboardName() + " kill"

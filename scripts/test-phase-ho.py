@@ -33,6 +33,20 @@ import time
 from typing import Any
 
 
+PRODUCTION_CONTAINER = "minecraft-server-k9wwdh"
+
+
+def refuse_reason(host: str, container: str, confirmed: bool) -> str | None:
+    """Return why this run must not start, or None for a confirmed, local, isolated server."""
+    if not confirmed:
+        return "pass --confirm-non-production"
+    if host != "127.0.0.1":
+        return "only an isolated server on 127.0.0.1 is allowed"
+    if PRODUCTION_CONTAINER in container or container == "mc-1":
+        return "target container appears to be production"
+    return None
+
+
 class RconClient:
     def __init__(self, host: str, port: int, password: str, timeout: float = 20.0) -> None:
         self.host = host
@@ -581,6 +595,15 @@ def test_ho14_15_16_19_flag_quest_and_fee_free(rc: RconClient, container: str, h
     }
 
 
+def ho11_ok(wheat_sold_pre: int, em_pre: int, wheat_sold_after: int, em_after: int) -> bool:
+    """HO-11: no Emerald without its goods, and at most one trade lost unless everything rolled back."""
+    return (
+        wheat_sold_pre > 0  # Non-vacuous: trades actually happened before SIGKILL
+        and em_after <= wheat_sold_after
+        and ((em_pre - em_after) <= 1 or wheat_sold_after == 0)
+    )
+
+
 def test_ho11_sigkill_conservation(host: str, port: int, password: str, container: str) -> dict[str, Any]:
     rc = wait_rcon_ready(host, port, password)
     ox, oy, oz = 300, 200, 0
@@ -622,14 +645,8 @@ def test_ho11_sigkill_conservation(host: str, port: int, password: str, containe
     wheat_sold_after = 64 - wheat_after
     rc2.cmd(f"humanai worker stop {cid}")
     rc2.close()
-    ok = (
-        wheat_sold_pre > 0  # Non-vacuous assertion: trades actually happened before SIGKILL!
-        and em_after <= wheat_sold_after  # Never free Emeralds without stock deduction!
-        and wheat_after >= 0
-        and (em_pre - em_after) <= 1 or wheat_sold_after == 0  # Either rolled back cleanly or lost <=1 trade
-    )
     return {
-        "pass": ok,
+        "pass": ho11_ok(wheat_sold_pre, em_pre, wheat_sold_after, em_after),
         "wheat_pre": wheat_pre,
         "wheat_sold_pre": wheat_sold_pre,
         "em_pre": em_pre,
@@ -645,7 +662,12 @@ def main() -> int:
     ap.add_argument("--port", type=int, default=25599)
     ap.add_argument("--password", required=True)
     ap.add_argument("--container", required=True)
+    ap.add_argument("--confirm-non-production", action="store_true")
     args = ap.parse_args()
+    refused = refuse_reason(args.host, args.container, args.confirm_non_production)
+    if refused:
+        print(f"REFUSED: {refused}", file=sys.stderr)
+        return 2
 
     results: dict[str, Any] = {}
     rc = wait_rcon_ready(args.host, args.port, args.password)

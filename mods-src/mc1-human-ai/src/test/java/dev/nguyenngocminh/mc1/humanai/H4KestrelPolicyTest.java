@@ -1,5 +1,7 @@
 package dev.nguyenngocminh.mc1.humanai;
 
+import java.util.List;
+
 /**
  * Pure Java tests for H4 Kestrel Cartographer & Scout policy rules (zero Minecraft dependencies).
  */
@@ -99,6 +101,88 @@ public final class H4KestrelPolicyTest {
         check("god_allowed_village", H4KestrelPolicy.isAllowedForGodWhenKestrelOn("structure", "minecraft:village_plains"));
         check("god_blocked_endcity", !H4KestrelPolicy.isAllowedForGodWhenKestrelOn("structure", "minecraft:end_city"));
         check("god_blocked_monument", !H4KestrelPolicy.isAllowedForGodWhenKestrelOn("structure", "minecraft:monument"));
+
+        // 6. Dimension scaling 1:8, floor on negatives, no link with the End
+        String ow = "minecraft:overworld";
+        String nether = "minecraft:the_nether";
+        String end = "minecraft:the_end";
+        checkEq("scale_same", 803, H4KestrelPolicy.scaleCoord(803, ow, ow));
+        checkEq("scale_to_nether", 100, H4KestrelPolicy.scaleCoord(803, ow, nether));
+        checkEq("scale_to_nether_negative", -101, H4KestrelPolicy.scaleCoord(-803, ow, nether));
+        checkEq("scale_from_nether", -800, H4KestrelPolicy.scaleCoord(-100, nether, ow));
+        checkEq("scale_end", 0, H4KestrelPolicy.scaleCoord(5000, ow, end));
+        checkEq("scale_inside_end", 5000, H4KestrelPolicy.scaleCoord(5000, end, end));
+
+        // 7. Refund debt: a full inventory in the middle never pays twice or loses coins
+        checkEq("owed_all_taken", 0, H4KestrelPolicy.stillOwed(9, 9, 0));
+        checkEq("owed_part_taken", 4, H4KestrelPolicy.stillOwed(9, 9, 4));
+        checkEq("owed_none_taken", 9, H4KestrelPolicy.stillOwed(9, 9, 9));
+        checkEq("owed_second_stack", 30, H4KestrelPolicy.stillOwed(94, 64, 0));
+        checkEq("owed_bad_leftover", 9, H4KestrelPolicy.stillOwed(9, 9, 50));
+        int owed = 11;
+        int given = 0;
+        for (int room : new int[]{0, 3, 0, 0, 5, 64}) {
+            int took = Math.min(room, owed);
+            given += took;
+            owed = H4KestrelPolicy.stillOwed(owed, owed, owed - took);
+        }
+        checkEq("owed_total_given", 11, given);
+        checkEq("owed_nothing_left", 0, owed);
+        checkEq("prop_full", 4, H4KestrelPolicy.proportionalRefund(4, 2000, 2000));
+        checkEq("prop_half", 2, H4KestrelPolicy.proportionalRefund(4, 1000, 2000));
+        checkEq("prop_rounds_for_player", 1, H4KestrelPolicy.proportionalRefund(1, 1, 500));
+        checkEq("prop_done", 0, H4KestrelPolicy.proportionalRefund(4, 0, 2000));
+        checkEq("prop_never_more_than_paid", 4, H4KestrelPolicy.proportionalRefund(4, 9000, 2000));
+
+        // 8. Guide queue: offline owners are skipped, a running guide is not interrupted
+        H4KestrelPolicy.GuideSlot oldOffline = new H4KestrelPolicy.GuideSlot("a", false, 1L);
+        H4KestrelPolicy.GuideSlot oldOnline = new H4KestrelPolicy.GuideSlot("a", true, 1L);
+        H4KestrelPolicy.GuideSlot second = new H4KestrelPolicy.GuideSlot("b", true, 2L);
+        H4KestrelPolicy.GuideSlot third = new H4KestrelPolicy.GuideSlot("c", true, 3L);
+        checkEq("guide_skips_offline", "b", H4KestrelPolicy.nextGuide(List.of(third, oldOffline, second), null));
+        checkEq("guide_leaves_offline_current", "b", H4KestrelPolicy.nextGuide(List.of(oldOffline, second), "a"));
+        checkEq("guide_keeps_current", "b", H4KestrelPolicy.nextGuide(List.of(oldOnline, second), "b"));
+        checkEq("guide_fifo", "a", H4KestrelPolicy.nextGuide(List.of(second, oldOnline), null));
+        checkEq("guide_none", null, H4KestrelPolicy.nextGuide(List.of(oldOffline), "a"));
+        checkEq("guide_limit_2000", 30_000L, H4KestrelPolicy.guideTimeLimitTicks(2000));
+        checkEq("guide_limit_min", 6_000L, H4KestrelPolicy.guideTimeLimitTicks(0));
+        checkEq("guide_cost_config", 3, H4KestrelPolicy.guideCost(501, 250));
+
+        // 9. Idle logout, pruning, slow search
+        check("idle_no_trip_2399_stays", !H4KestrelPolicy.shouldIdleLogout(2399, false, true));
+        check("idle_no_trip_2400_leaves", H4KestrelPolicy.shouldIdleLogout(2400, false, false));
+        check("idle_trip_near_399_stays", !H4KestrelPolicy.shouldIdleLogout(399, true, false));
+        check("idle_trip_near_400_leaves", H4KestrelPolicy.shouldIdleLogout(400, true, false));
+        check("idle_trip_far_100_leaves", H4KestrelPolicy.shouldIdleLogout(100, true, true));
+        check("prune_open_never", !H4KestrelPolicy.canPrune(false, 0L, Long.MAX_VALUE));
+        check("prune_59m_keep", !H4KestrelPolicy.canPrune(true, 0L, 3_599_999L));
+        check("prune_1h", H4KestrelPolicy.canPrune(true, 0L, 3_600_000L));
+        check("locate_4999_ok", !H4KestrelPolicy.isLocateTooSlow(4_999L));
+        check("locate_5000_slow", H4KestrelPolicy.isLocateTooSlow(5_000L));
+
+        // 10. Player lines in both languages, never a raw id
+        for (boolean vi : new boolean[]{false, true}) {
+            for (String target : H4KestrelPolicy.KESTREL_STRUCTURES) {
+                String name = H4KestrelPolicy.placeName(vi, target);
+                check("place_not_raw_" + target, !name.contains(":") && !name.contains("_"));
+                if (vi) check("place_translated_" + target, !name.equals(H4KestrelPolicy.placeName(false, target)));
+            }
+            check("biome_not_raw", !H4KestrelPolicy.placeName(vi, "biome:minecraft:dark_forest").contains(":"));
+        }
+        checkEq("hint_en", "Kestrel: fortress lies roughly 300 blocks to the East in the Nether.", H4KestrelPolicy.text(false, "hint",
+                H4KestrelPolicy.placeName(false, "minecraft:fortress"), 300, "East", H4KestrelPolicy.dimensionSuffix(false, nether)));
+        checkEq("hint_vi", "Kestrel: sa mạc nằm cách chừng 300 khối về hướng Đông Bắc.", H4KestrelPolicy.text(true, "hint",
+                H4KestrelPolicy.placeName(true, "biome:minecraft:desert"), 300, H4KestrelPolicy.directionName(true, "Northeast"),
+                H4KestrelPolicy.dimensionSuffix(true, ow)));
+        checkEq("refund_text_en", "9 Emeralds and the empty map", H4KestrelPolicy.refundText(false, 9, true));
+        checkEq("refund_text_one", "1 Emerald", H4KestrelPolicy.refundText(false, 1, false));
+        for (String key : new String[]{"map", "arrived", "guide_wait", "not_found_none"}) {
+            check("text_one_arg_" + key, H4KestrelPolicy.text(true, key, "X").contains("X"));
+        }
+        for (String key : new String[]{"not_found", "guide_timeout", "cancelled", "guide_dimension"}) {
+            String line = H4KestrelPolicy.text(true, key, "X", "Y");
+            check("text_two_args_" + key, line.contains("X") && line.contains("Y"));
+        }
 
         System.out.println("PASS: H4KestrelPolicyTest (" + passed + " assertions)");
     }

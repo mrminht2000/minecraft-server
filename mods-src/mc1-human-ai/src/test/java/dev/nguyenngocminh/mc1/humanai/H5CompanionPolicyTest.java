@@ -102,6 +102,11 @@ public final class H5CompanionPolicyTest {
                 H5CompanionPolicy.Role.SERA, 10, 64, 0, 0, 64, 0, 0, 64, 0, true, false, false, 0.25);
         check("low_hp_retreats", lowHpFar > lowHpNear);
 
+        // 5b. Owner hitting a villager, pet or golem is not an order to kill it
+        check("assist_monster", H5CompanionPolicy.shouldAssistAgainstMob(true, false));
+        check("assist_neutral_attacker", H5CompanionPolicy.shouldAssistAgainstMob(false, true));
+        check("spare_villager_pet_golem", !H5CompanionPolicy.shouldAssistAgainstMob(false, false));
+
         // 6. Friendly-fire LOS corridor check
         check("ff_direct_blocked", H5CompanionPolicy.isLineOfFireBlockedByAlly(0, 65, 0, 14, 65, 0, 7, 65, 0, 1.35));
         check("ff_angled_blocked", H5CompanionPolicy.isLineOfFireBlockedByAlly(0, 65, 0, 14, 65, 0, 7, 65, 1.0, 1.35));

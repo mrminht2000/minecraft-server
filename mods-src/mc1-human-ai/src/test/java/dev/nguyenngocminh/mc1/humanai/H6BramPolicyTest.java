@@ -73,6 +73,20 @@ public final class H6BramPolicyTest {
         check(H6BramPolicy.shouldLogoutIdleBram(true, false, false, H6BramPolicy.OFFLINE_IDLE_LOGOUT_TICKS),
                 "at grace period logs out when idle and owner offline");
 
+        // 8b. Jobs survive an absent builder in v2; only a saved, waiting job of an offline owner steps aside
+        check(H6BramPolicy.keepJobWithoutBuilder(true, false), "v2 keeps the job while Bram is away");
+        check(H6BramPolicy.keepJobWithoutBuilder(false, true), "v1 keeps a job restored after a restart");
+        check(!H6BramPolicy.keepJobWithoutBuilder(false, false), "v1 still cancels and refunds when Bram vanishes");
+        check(H6BramPolicy.canParkJob(true, true, false, false, false), "waiting job of an absent owner is parked");
+        check(!H6BramPolicy.canParkJob(false, true, false, false, false), "v1 never parks");
+        check(!H6BramPolicy.canParkJob(true, false, false, false, false), "a running job is never interrupted");
+        check(!H6BramPolicy.canParkJob(true, true, true, false, false), "a job not on disk yet is not parked");
+        check(!H6BramPolicy.canParkJob(true, true, false, true, false), "own job stays: resume or cancel it");
+        check(!H6BramPolicy.canParkJob(true, true, false, false, true), "an online owner keeps his turn");
+        check(!H6BramPolicy.isFarFromSite(true, 48.0) && H6BramPolicy.isFarFromSite(true, 48.1),
+                "more than 48 blocks away counts as far");
+        check(H6BramPolicy.isFarFromSite(false, 1.0), "another dimension is always far");
+
         // 9. Approach ground Y
         check(H6BramPolicy.computeApproachGroundY(70, new boolean[]{true, false, true}) == 70, "ground level stays 70");
         check(H6BramPolicy.computeApproachGroundY(78, new boolean[]{false, false, false, true, true}) == 75,

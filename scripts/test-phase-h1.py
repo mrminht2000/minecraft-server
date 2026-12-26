@@ -11,6 +11,8 @@ Scenarios:
   4. H1-CONCURRENT-OPS      : Insert/remove stacks in active chests while Mira sorts -> 0 lost/dup.
   5. H1-SIGKILL-CONSERVATION: Mid-sort (escrow > 0), wait 15s (NO save-all!), SIGKILL, restart ->
                               exact conservation hash match + pay-chest drift <= 1.
+  6. H1-DESTINATIONS        : Misc chest beside the drop chest, nearly full stone chest, ordinary sign ->
+                              every stack in its planned chest, no repeated fee, new items found within 60s.
 """
 
 from __future__ import annotations
@@ -128,11 +130,16 @@ def parse_mspt(raw: str) -> float:
     return float(m.group(1)) if m else -1.0
 
 
-def count_chest_emeralds(raw: str) -> int:
+def count_items(raw: str, item_id: str) -> int:
     total = 0
-    for m in re.finditer(r"count:\s*(\d+)[^}]*id:\s*\"minecraft:emerald\"|id:\s*\"minecraft:emerald\"[^}]*count:\s*(\d+)", raw):
+    q = re.escape(f'"{item_id}"')
+    for m in re.finditer(rf"count:\s*(\d+)[^}}]*id:\s*{q}|id:\s*{q}[^}}]*count:\s*(\d+)", raw):
         total += int(m.group(1) or m.group(2))
     return total
+
+
+def count_chest_emeralds(raw: str) -> int:
+    return count_items(raw, "minecraft:emerald")
 
 
 def wait_mira_idle(rc: RconClient, cid: str, max_wall_sec: float = 90.0) -> dict[str, str]:
@@ -456,6 +463,62 @@ def test_concurrent_player_ops(rc: RconClient) -> dict[str, Any]:
     }
 
 
+def test_destinations(rc: RconClient) -> dict[str, Any]:
+    ox, oy, oz = -200, 64, -40
+    rc.cmd(f"forceload add {ox - 8} {oz - 8} {ox + 28} {oz + 12}")
+    rc.cmd(f"fill {ox - 2} {oy - 1} {oz - 2} {ox + 22} {oy - 1} {oz + 6} minecraft:stone")
+    rc.cmd(f"fill {ox - 2} {oy} {oz - 2} {ox + 22} {oy + 4} {oz + 6} minecraft:air")
+    cid = "mira-dest"
+    rc.cmd("humanai worker create mira Mira Dest")
+    rc.cmd(f'humanai worker setzone {cid} "minecraft:overworld" {ox - 2} {oy} {oz - 2} {ox + 22} {oy + 4} {oz + 6}')
+    pay, drop, misc, wood, stone, decoy = (ox + dx for dx in (0, 2, 4, 6, 16, 20))
+    for x in (pay, drop, misc, wood, stone, decoy):
+        rc.cmd(f"setblock {x} {oy} {oz} minecraft:chest")
+    rc.cmd(f"item replace block {pay} {oy} {oz} container.0 with minecraft:emerald 16")
+    rc.cmd(f'humanai worker setpaychest {cid} "minecraft:overworld" {pay} {oy} {oz}')
+    rc.cmd(f"humanai mira adddrop {cid} {drop} {oy} {oz}")
+    for x, lbl in ((misc, "linh tinh"), (wood, "gỗ"), (stone, "đá")):
+        rc.cmd(f"humanai mira labelpos {cid} {x} {oy} {oz} {lbl}")
+    # Ordinary sign: must not turn the chest into a drop chest or a destination
+    rc.cmd(f'setblock {decoy} {oy + 1} {oz} minecraft:oak_sign{{front_text:{{messages:["Phòng chung","Đồ đã xong","",""]}}}}')
+    rc.cmd(f"item replace block {decoy} {oy} {oz} container.0 with minecraft:oak_log 9")
+    # 4 free places for cobblestone, not enough for a full stack
+    for s in range(26):
+        rc.cmd(f"item replace block {stone} {oy} {oz} container.{s} with minecraft:stone 64")
+    rc.cmd(f"item replace block {stone} {oy} {oz} container.26 with minecraft:cobblestone 60")
+    for s, it in enumerate(("oak_log 16", "cobblestone 64", "slime_ball 5")):
+        rc.cmd(f"item replace block {drop} {oy} {oz} container.{s} with minecraft:{it}")
+
+    def have(x: int, item: str) -> int:
+        return count_items(rc.cmd(f"data get block {x} {oy} {oz} Items"), f"minecraft:{item}")
+
+    spawn_mira(rc, ox + 3, oy, oz + 3)
+    rc.cmd("tick rate 100")
+    rc.cmd(f"humanai mira start {cid}")
+    st = wait_mira_idle(rc, cid, 40.0)
+    placed = {
+        "wood_logs": have(wood, "oak_log"),
+        "misc_logs": have(misc, "oak_log"),
+        "misc_slime": have(misc, "slime_ball"),
+        "misc_cobble": have(misc, "cobblestone"),
+        "stone_cobble": have(stone, "cobblestone"),
+        "decoy_logs": have(decoy, "oak_log"),
+    }
+    # Finished: a stack thrown in now has to be noticed without any command
+    rc.cmd(f"item replace block {drop} {oy} {oz} container.0 with minecraft:oak_log 7")
+    deadline = time.time() + 40.0
+    late_logs = 0
+    while time.time() < deadline and late_logs != 23:
+        time.sleep(1.0)
+        late_logs = have(wood, "oak_log")
+    rc.cmd("tick rate 20")
+    despawn_mira(rc)
+    rc.cmd(f"humanai worker stop {cid}")
+    want = {"wood_logs": 16, "misc_logs": 0, "misc_slime": 5, "misc_cobble": 64, "stone_cobble": 60, "decoy_logs": 9}
+    ok = placed == want and st.get("moved") == "3" and st.get("wages") == "1" and late_logs == 23
+    return {"pass": ok, "placed": placed, "late_logs": late_logs, "status": st}
+
+
 def test_sigkill_conservation(
     rc: RconClient,
     host: str,
@@ -561,6 +624,7 @@ def main() -> int:
         report["H1-40CHEST-1000STACKS"] = test_40chest_1000stacks(rc)
         report["H1-500CHEST-SCAN-MSPT"] = test_500chest_scan_mspt(rc)
         report["H1-CONCURRENT-PLAYER-OPS"] = test_concurrent_player_ops(rc)
+        report["H1-DESTINATIONS"] = test_destinations(rc)
         report["H1-SIGKILL-CONSERVATION"], rc = test_sigkill_conservation(
             rc, args.host, args.port, args.password, args.container, Path(args.compose_dir)
         )

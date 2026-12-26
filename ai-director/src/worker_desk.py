@@ -124,6 +124,8 @@ class WorkerDeskMixin:
         self._last_worker_minute_at: float = 0.0
         self._last_worker_sync_try_at: float = -1e9
         self._worker_synced_epoch: int | None = None
+        self._worker_reconciled_epoch: int | None = None
+        self._own_bot_names = True
         self._worker_pending_summaries: dict[str, list[WorkerChatContext]] = {}
         self._worker_lock = asyncio.Lock()
         self._pending_worker_confirms: dict[str, dict[str, Any]] = {}
@@ -147,7 +149,8 @@ class WorkerDeskMixin:
         return self.worker_catalog.characters.get(wid) or {"id": wid, "mc_name": wid.capitalize()}
 
     def _worker_name(self, wid: str) -> str:
-        return str(self._worker_char(wid)["mc_name"])
+        """The bot's in-game name. A server mod that cannot map it to the worker id gets the id itself as name."""
+        return str(self._worker_char(wid)["mc_name"]) if self._own_bot_names else wid.capitalize()
 
     def _worker_first_name(self, wid: str) -> str:
         return str(self._worker_char(wid).get("display_name", wid.capitalize())).split()[0]
@@ -355,7 +358,7 @@ class WorkerDeskMixin:
             if extra and want_extra:
                 wid = extra
             try:
-                created = parse_record(await self._worker_cmd(f"humanai worker create {wtype} {self._worker_name(wid)} {p}"))
+                created = parse_record(await self._worker_cmd(f"humanai worker create {wtype} {wid} {p}"))
                 wid = created.get("worker", wid)
                 await self._set_up_contract(p, wtype, zone, spots[1:] or spots)
                 contract = await self._worker_contract(p, wtype)
@@ -485,8 +488,13 @@ class WorkerDeskMixin:
             skin = str(ch.get("skin_source", ""))
             await self._preseed_skinrestorer_file(name, skin, npc_id=wid)
             x, y, z, dim = pos
+            if name.lower() != wid:
+                reply = await self.rcon.command(f"humanai worker register {name} {wid}") or ""
+                if any(u in reply for u in _UNKNOWN_COMMAND):
+                    self._own_bot_names = False
+                    return await self._spawn_worker(wid, owner, wtype, pos)
             await self.rcon.command(f"player {name} spawn at {x + 0.5:.1f} {y:.1f} {z + 0.5:.1f} facing 0 0 in {dim} in survival")
-            await self.rcon.command(f"humanai worker register {name}")
+            await self.rcon.command(f"humanai worker register {name}{'' if name.lower() == wid else f' {wid}'}")
             await self.rcon.command(f"team join mc1_{wid} {name}")
             for slot in ("mainhand", "offhand"):
                 if ch.get(slot):
@@ -1227,21 +1235,18 @@ class WorkerDeskMixin:
         except Exception:  # noqa: BLE001
             return False
 
-    async def _kestrel_dispatch(self, p: str, service: str, target: str, cost: int) -> dict[str, str]:
+    async def _kestrel_dispatch_cmd(self, p: str, service: str, target: str, cost: int) -> str:
         adv_id, need, _, _ = self._kestrel_unlock_meta(target)
         adv = not need or await self._has_advancement_now(p, adv_id)
         elytra = await self._has_advancement_now(p, "minecraft:end/elytra")
-        trip = parse_record(await self._worker_cmd(
-            f'humanai kestrel dispatch {p} {service} "{target}" {str(adv).lower()} {str(elytra).lower()} {cost}'
-        ))
-        if "id" not in trip:
-            raise WorkerUnreachable("dispatch reply without a trip")
-        return trip
+        return f'humanai kestrel dispatch {p} {service} "{target}" {str(adv).lower()} {str(elytra).lower()} {cost}'
 
     async def _kestrel_guide_quote(self, p: str, target: str, lang: str) -> str:
         """Learn the distance from an unpaid trip that is called off at once, then name the full price."""
         async with self._worker_lock:
-            trip = await self._kestrel_dispatch(p, "guide", target, 0)
+            trip = parse_record(await self._worker_cmd(await self._kestrel_dispatch_cmd(p, "guide", target, 0)))
+            if "id" not in trip:
+                raise WorkerUnreachable("dispatch reply without a trip")
             await self._worker_cmd(f"humanai kestrel cancel {trip['id']}")
         if trip.get("found") == "false":
             return self._wmsg("kestrel_not_found", lang)
@@ -1253,53 +1258,60 @@ class WorkerDeskMixin:
 
     async def _kestrel_trip(self, p: str, service: str, target: str, cost: int, lang: str) -> str:
         """Take the payment, send her off, and give it back only when the trip surely did not start."""
-        needs_map = service in {"explorer_map", "treasure_map", "map_fill"}
+        price = [("minecraft:map", 1)] if service in {"explorer_map", "treasure_map", "map_fill"} else []
+        price.append(("minecraft:emerald", cost))
         await self._ensure_kestrel(p)
         async with self._worker_lock:
-            open_before = await self._kestrel_open_count()
-            if needs_map and not await self.guardrails.take_item(p, "minecraft:map", 1):
-                return self._wmsg("kestrel_need_map", lang)
-            if not await self.guardrails.take_item(p, "minecraft:emerald", cost):
-                if needs_map:
-                    await self.rcon.command(f"give {p} minecraft:map 1")
-                return self._wmsg("kestrel_need_emeralds", lang, cost=cost)
-            claim = {"player": p, "cost": cost, "map": needs_map, "open_before": open_before}
-            try:
-                trip = await self._kestrel_dispatch(p, service, target, cost)
-            except WorkerRefused as exc:
-                log.info("Kestrel did not depart for %s: %s", p, exc)
-                await self._refund_kestrel(claim)
-                return f"{self._refusal_line(exc, lang)} {self._wmsg('kestrel_refunded', lang)}"
-            except WorkerUnreachable as exc:
-                # The reply is lost, the trip may well have begun: neither refund nor forget, ask the server later.
-                log.warning("Kestrel dispatch for %s without an answer: %s", p, exc)
-                await self.memory.set_kv("kestrel_claims", [*(await self.memory.get_kv("kestrel_claims") or []), claim])
+            cmd = await self._kestrel_dispatch_cmd(p, service, target, cost)
+            # Written down before anything is taken, so a crash or a lost reply can always be settled later.
+            claim = {"player": p, "takes": [[self.memory.new_token(), i, n] for i, n in price], "trip": self.memory.new_token()}
+            await self.memory.set_kv("kestrel_claims", [*(await self.memory.get_kv("kestrel_claims") or []), claim])
+            for token, item, count in claim["takes"]:
+                got, _ = await self._run_once(token, f"clear {p} {item} {count}")
+                if got is None:
+                    return self._wmsg("kestrel_checking", lang)
+                if got < count:
+                    await self._settle_kestrel_claim(claim)
+                    if item == "minecraft:map":
+                        return self._wmsg("kestrel_need_map", lang)
+                    return self._wmsg("kestrel_need_emeralds", lang, cost=cost)
+            _, reply = await self._run_once(claim["trip"], cmd)
+            started = await self._settle_kestrel_claim(claim)
+            if started is None:
                 return self._wmsg("kestrel_checking", lang)
-            await self.memory.set_kv("kestrel_trips", {**(await self.memory.get_kv("kestrel_trips") or {}), trip["id"]: p.lower()})
+            if not started:
+                why = f"{self._refusal_line(WorkerRefused(reply), lang)} " if reply.startswith("ERR ") else ""
+                return why + self._wmsg("kestrel_refunded", lang)
+            trip = parse_record(reply)
+            if "id" in trip:
+                trips = await self.memory.get_kv("kestrel_trips") or {}
+                await self.memory.set_kv("kestrel_trips", {**trips, trip["id"]: p.lower()})
         minutes = int(trip.get("durSec", 0)) // 60
         return self._wmsg("kestrel_departed", lang, minutes=minutes) if minutes else self._wmsg("kestrel_accepted", lang)
 
-    async def _kestrel_open_count(self) -> int:
-        return int(parse_record(await self._worker_cmd("humanai kestrel list")).get("KESTREL_COUNT", 0))
-
-    async def _refund_kestrel(self, claim: dict[str, Any]) -> None:
-        await self._refund_emeralds_with_blocks(claim["player"], claim["cost"])
-        if claim["map"]:
-            await self.rcon.command(f"give {claim['player']} minecraft:map 1")
+    async def _settle_kestrel_claim(self, claim: dict[str, Any]) -> bool | None:
+        """Did the trip begin? If not, everything taken goes back. None: the server cannot say yet, the claim stays."""
+        started, _ = await self._run_once(claim["trip"])
+        taken = []
+        for token, item, _count in claim["takes"]:
+            got, _ = await self._run_once(token)
+            if started is None or got is None:
+                return None
+            if got and not started:
+                taken.append((item, got))
+        left = [c for c in await self.memory.get_kv("kestrel_claims") or [] if c["trip"] != claim["trip"]]
+        await self.memory.add_owed(claim["player"], taken, kv={"kestrel_claims": left})
+        await self._forget_ledger_tokens(claim["trip"], *(t[0] for t in claim["takes"]))
+        if taken:
+            await self._deliver_owed_items(claim["player"])
+        return bool(started)
 
     async def _settle_kestrel_claims(self) -> None:
-        """Payments whose dispatch reply was lost: one more open trip means it began, otherwise the money goes back."""
-        claims = await self.memory.get_kv("kestrel_claims") or []
-        online = {o.lower() for o in self.online_players}
-        for claim in list(claims):
-            if claim["player"].lower() not in online:
-                continue
+        for claim in await self.memory.get_kv("kestrel_claims") or []:
             async with self._worker_lock:
-                started = await self._kestrel_open_count() > claim["open_before"]
-                claims.remove(claim)
-                await self.memory.set_kv("kestrel_claims", claims)
-                if not started:
-                    await self._refund_kestrel(claim)
+                started = await self._settle_kestrel_claim(claim)
+            if started is None:
+                return
             await self._tell_owner(claim["player"], "kestrel", "kestrel_accepted" if started else "kestrel_refunded")
 
     async def _open_kestrel_trips(self, p: str = "") -> list[str]:
@@ -1452,10 +1464,13 @@ class WorkerDeskMixin:
 
     async def _tick_workers(self, now: float) -> None:
         """Worker upkeep; it also runs with no real player online, because workers go on working (D16)."""
-        if self._worker_synced_epoch != getattr(self.rcon, "connect_epoch", 0) and now - self._last_worker_sync_try_at >= 30.0:
+        epoch = getattr(self.rcon, "connect_epoch", 0)
+        if self._worker_synced_epoch != epoch and now - self._last_worker_sync_try_at >= 30.0:
             self._last_worker_sync_try_at = now
-            if await self._sync_worker_config_to_java():
-                await self._reconcile_workers()
+            await self._sync_worker_config_to_java()
+        if self._worker_reconciled_epoch != epoch and self._worker_synced_epoch == epoch:
+            self._worker_reconciled_epoch = epoch
+            await self._reconcile_workers()
         if self._worker_wake_queue and now - self._last_worker_spawn_at >= 10.0:
             await self._wake_next_worker(now)
         if self.online_players:
@@ -1590,6 +1605,7 @@ class WorkerDeskMixin:
                 ok = False
                 log.warning("Worker settings not delivered (%s): %s", cmd[:80], exc)
         if ok:
+            self._own_bot_names = True
             self._worker_synced_epoch = getattr(self.rcon, "connect_epoch", 0)
         return ok
 

@@ -3,7 +3,9 @@ package dev.nguyenngocminh.mc1.humanai;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -27,6 +29,66 @@ public final class H4KestrelPolicy {
     public static final double GUIDE_MIN_NET_PROGRESS = 2.0;
     public static final double LOGOUT_AWAY_DISTANCE = 128.0;
     public static final double RETURN_SPAWN_DISTANCE = 40.0;
+    public static final int NETHER_SCALE = 8;
+    public static final long LOCATE_BUDGET_MS = 5_000L;          // the caller's RCON gives up at 8 seconds
+    public static final long DELIVERED_KEEP_MS = 3_600_000L;
+    public static final int IDLE_LOGOUT_AWAY_TICKS = 100;
+    public static final int IDLE_LOGOUT_TRIP_TICKS = 400;
+
+    private static final String NETHER = "minecraft:the_nether";
+    private static final String END = "minecraft:the_end";
+    private static final boolean VIETNAMESE = "vi".equalsIgnoreCase(System.getenv("MC1_MESSAGE_LANG"));
+
+    /** Player-facing lines: key -> {English, Vietnamese}. */
+    private static final Map<String, String[]> TEXT = Map.ofEntries(
+            Map.entry("hint", new String[]{
+                    "Kestrel: %s lies roughly %s blocks to the %s%s.", "Kestrel: %s nằm cách chừng %s khối về hướng %s%s."}),
+            Map.entry("map", new String[]{
+                    "Kestrel: here is your map to %s.", "Kestrel: bản đồ tới %s của bạn đây."}),
+            Map.entry("map_fill", new String[]{
+                    "Kestrel: your map of the land is drawn.", "Kestrel: bản đồ vùng đất này đã vẽ xong."}),
+            Map.entry("full", new String[]{
+                    "Kestrel: your bags are full. Free a slot and I will hand it over.",
+                    "Kestrel: túi bạn đầy rồi. Dọn một ô trống, ta sẽ giao đồ."}),
+            Map.entry("not_found", new String[]{
+                    "Kestrel: I could not find %s. Here is %s back; I keep 1 for the road.",
+                    "Kestrel: ta không tìm thấy %s. Trả lại bạn %s, ta giữ 1 làm công đi."}),
+            Map.entry("not_found_none", new String[]{
+                    "Kestrel: I could not find %s. The Emerald paid for the road.",
+                    "Kestrel: ta không tìm thấy %s. Emerald kia là công đi."}),
+            Map.entry("guide_timeout", new String[]{
+                    "Kestrel: I cannot get us to %s. Here is %s back.", "Kestrel: ta không đưa bạn tới %s được. Trả lại bạn %s."}),
+            Map.entry("cancelled", new String[]{
+                    "Kestrel: the trip to %s is off. Here is %s back.", "Kestrel: đã hủy chuyến tới %s. Trả lại bạn %s."}),
+            Map.entry("arrived", new String[]{
+                    "Kestrel: we have arrived at %s.", "Kestrel: tới %s rồi."}),
+            Map.entry("guide_wait", new String[]{
+                    "Kestrel: I am waiting for you, to the %s.", "Kestrel: ta đang đợi bạn ở hướng %s."}),
+            Map.entry("guide_dimension", new String[]{
+                    "Kestrel: %s is %s. Meet me there and I will lead on.", "Kestrel: %s nằm %s. Hãy sang đó, ta sẽ dẫn tiếp."})
+    );
+
+    private static final Map<String, String> PLACES_VI = Map.ofEntries(
+            Map.entry("village_plains", "làng đồng bằng"), Map.entry("village_desert", "làng sa mạc"),
+            Map.entry("village_savanna", "làng thảo nguyên"), Map.entry("village_snowy", "làng tuyết"),
+            Map.entry("village_taiga", "làng taiga"), Map.entry("ruined_portal", "cổng đổ nát"),
+            Map.entry("shipwreck", "xác tàu đắm"), Map.entry("pillager_outpost", "tiền đồn cướp phá"),
+            Map.entry("buried_treasure", "kho báu chôn"), Map.entry("monument", "đền biển"),
+            Map.entry("mansion", "biệt thự rừng"), Map.entry("trial_chambers", "hầm thử thách"),
+            Map.entry("ancient_city", "thành phố cổ"), Map.entry("fortress", "pháo đài Nether"),
+            Map.entry("bastion_remnant", "tàn tích bastion"), Map.entry("stronghold", "thành trì cổng End"),
+            Map.entry("end_city", "thành phố End"), Map.entry("cherry_grove", "rừng anh đào"),
+            Map.entry("jungle", "rừng rậm"), Map.entry("desert", "sa mạc"), Map.entry("swamp", "đầm lầy"),
+            Map.entry("badlands", "vùng đất cằn"), Map.entry("pale_garden", "vườn nhợt nhạt"),
+            Map.entry("mushroom_fields", "đảo nấm"), Map.entry("deep_dark", "vùng tối sâu"),
+            Map.entry("taiga", "rừng taiga"), Map.entry("plains", "đồng bằng"),
+            Map.entry("guide_coords", "nơi bạn chọn")
+    );
+
+    private static final Map<String, String> DIRECTIONS_VI = Map.of(
+            "North", "Bắc", "Northeast", "Đông Bắc", "East", "Đông", "Southeast", "Đông Nam",
+            "South", "Nam", "Southwest", "Tây Nam", "West", "Tây", "Northwest", "Tây Bắc"
+    );
 
     public static final Set<String> KESTREL_STRUCTURES = Set.of(
             "minecraft:village_plains",
@@ -109,10 +171,7 @@ public final class H4KestrelPolicy {
             case EXPLORER_MAP -> DEFAULT_EXPLORER_MAP_PRICE;
             case TREASURE_MAP -> DEFAULT_TREASURE_MAP_PRICE;
             case MAP_FILL -> DEFAULT_MAP_FILL_PRICE;
-            case GUIDE -> {
-                int d = Math.max(1, guideDistanceBlocks);
-                yield (d + GUIDE_BLOCKS_PER_EMERALD - 1) / GUIDE_BLOCKS_PER_EMERALD;
-            }
+            case GUIDE -> guideCost(guideDistanceBlocks, GUIDE_BLOCKS_PER_EMERALD);
         };
     }
 
@@ -215,6 +274,109 @@ public final class H4KestrelPolicy {
         if (angle < 247.5) return "Southwest";
         if (angle < 292.5) return "West";
         return "Northwest";
+    }
+
+    public static boolean isVietnamese() {
+        return VIETNAMESE;
+    }
+
+    public static String text(boolean vi, String key, Object... args) {
+        return String.format(Locale.ROOT, TEXT.get(key)[vi ? 1 : 0], args);
+    }
+
+    public static String placeName(boolean vi, String target) {
+        String t = target == null ? "" : target;
+        String key = t.substring(t.lastIndexOf(':') + 1);
+        if (vi && PLACES_VI.containsKey(key)) return PLACES_VI.get(key);
+        return "guide_coords".equals(key) ? "your destination" : key.replace('_', ' ');
+    }
+
+    public static String directionName(boolean vi, String compass) {
+        return vi ? DIRECTIONS_VI.getOrDefault(compass, compass) : compass;
+    }
+
+    public static String dimensionName(boolean vi, String dimId) {
+        if (NETHER.equals(dimId)) return vi ? "trong Nether" : "in the Nether";
+        if (END.equals(dimId)) return vi ? "trong The End" : "in the End";
+        return vi ? "ở Overworld" : "in the Overworld";
+    }
+
+    /** " in the Nether" and so on, ready to append; empty for the Overworld. */
+    public static String dimensionSuffix(boolean vi, String dimId) {
+        return NETHER.equals(dimId) || END.equals(dimId) ? " " + dimensionName(vi, dimId) : "";
+    }
+
+    public static String refundText(boolean vi, int emeralds, boolean map) {
+        String coins = emeralds + (vi || emeralds == 1 ? " Emerald" : " Emeralds");
+        if (!map) return coins;
+        return coins + (vi ? " và bản đồ trống" : " and the empty map");
+    }
+
+    /**
+     * One horizontal coordinate of the same spot seen from another dimension: 8 Overworld blocks are 1 Nether block.
+     * The End has no such link, so a search into or out of it starts at the centre.
+     */
+    public static int scaleCoord(int v, String fromDim, String toDim) {
+        if (fromDim.equals(toDim)) return v;
+        if (END.equals(fromDim) || END.equals(toDim)) return 0;
+        if (NETHER.equals(toDim)) return Math.floorDiv(v, NETHER_SCALE);
+        if (NETHER.equals(fromDim)) return v * NETHER_SCALE;
+        return v;
+    }
+
+    /** What is still owed after offering `offered` items of which `leftover` did not fit. */
+    public static int stillOwed(int owed, int offered, int leftover) {
+        int taken = offered - Math.max(0, Math.min(offered, leftover));
+        return Math.max(0, owed - taken);
+    }
+
+    /** Share of the price for work not done, rounded up in the player's favour, never above what was paid. */
+    public static int proportionalRefund(int paidEmeralds, int remaining, int total) {
+        int paid = Math.max(0, paidEmeralds);
+        if (total <= 0) return paid;
+        long rem = Math.max(0, Math.min(total, remaining));
+        return (int) ((paid * rem + total - 1) / total);
+    }
+
+    public static int guideCost(int distanceBlocks, int blocksPerEmerald) {
+        int per = Math.max(1, blocksPerEmerald);
+        return (Math.max(1, distanceBlocks) + per - 1) / per;
+    }
+
+    /** Three times the walking time plus five minutes, counted only while the owner is online and this trip leads. */
+    public static long guideTimeLimitTicks(int distanceBlocks) {
+        long walkSec = Math.max(0, distanceBlocks) / TravelMode.FOOT_BOAT.blocksPerSec();
+        return 20L * (300L + 3L * walkSec);
+    }
+
+    public record GuideSlot(String id, boolean ownerOnline, long departAtMs) {
+    }
+
+    /** The trip Kestrel leads now: the current one while its owner is online, else the oldest whose owner is. */
+    public static String nextGuide(List<GuideSlot> open, String currentId) {
+        GuideSlot best = null;
+        for (GuideSlot s : open) {
+            if (!s.ownerOnline()) continue;
+            if (s.id().equals(currentId)) return currentId;
+            if (best == null || s.departAtMs() < best.departAtMs()
+                    || (s.departAtMs() == best.departAtMs() && s.id().compareTo(best.id()) < 0)) {
+                best = s;
+            }
+        }
+        return best == null ? null : best.id();
+    }
+
+    public static boolean shouldIdleLogout(int idleTicks, boolean tripOpen, boolean farFromPlayers) {
+        if (!tripOpen) return idleTicks >= H0WorkerPolicy.IDLE_LOGOUT_TICKS;
+        return idleTicks >= (farFromPlayers ? IDLE_LOGOUT_AWAY_TICKS : IDLE_LOGOUT_TRIP_TICKS);
+    }
+
+    public static boolean canPrune(boolean delivered, long deliveredAtMs, long nowMs) {
+        return delivered && nowMs - deliveredAtMs >= DELIVERED_KEEP_MS;
+    }
+
+    public static boolean isLocateTooSlow(long elapsedMs) {
+        return elapsedMs >= LOCATE_BUDGET_MS;
     }
 
     public static int refundIfNotFound(int paidEmeralds) {

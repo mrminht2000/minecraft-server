@@ -3,6 +3,9 @@ package dev.nguyenngocminh.mc1.humanai;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -12,6 +15,10 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
@@ -22,16 +29,22 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.ChestType;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Predicate;
 
 /**
  * Live Minecraft integration for H3 Dorin (and extra Brokk) Deep Tunnel Miner.
@@ -43,21 +56,39 @@ import java.util.concurrent.ConcurrentHashMap;
  *   walkable cobblestone stairs, torches every 8 blocks (warns & continues if supply chest lacks torches).
  * - Exact item conservation: dug drops go into ItemEscrow -> outputChest; sealing/bridging/stairs/railings
  *   consume real cobblestone from escrow -> supplyChest -> outputChest (stops cleanly on no_cobble / output_full).
- * - Pickaxe: unbreakable non-Fortune iron default, or supply-chest pickaxe returned at <5% durability.
+ * - Pickaxe: unbreakable non-Fortune iron default, or a better supply-chest pickaxe (real speed, Efficiency and
+ *   Unbreaking) returned at <5% durability.
  * - Opt-in ore vein mining (<=32 blocks, <=6 from tunnel, cobble backfill, integer 16/8/1 credit ledger).
- * - Stops BEFORE breaking isPlayerBuiltBlock / protected / chest / spawner / unapproved Bell zone.
+ * - Digs and replaces natural blocks only (H3DorinPolicy allowlist); anything else, a protected block or an
+ *   unapproved Bell zone stops him BEFORE the first change, or is passed within 8 blocks when the owner is offline.
+ * - Pay, output and supply chests stay loaded while he works; a chest that is not loaded is never "unpaid".
  * - SaveGuard applied to every broken/placed block and modified chest chunk.
  */
 public final class DorinMinerManager {
 
-    private static final int STEPS_PER_TICK = 1;
     private static final int MAX_FALLING_SCAN_HEIGHT = 12;
+    private static final int BELL_SCAN_MARGIN = 16; // farthest block one step (or its detour) can touch
+    private static final int CHEST_AWAY_REPORT_TICKS = 100;
+    private static final long UNPAID_RETRY_TICKS = 100L;
 
     private static final class DorinRuntime {
         List<H3DorinPolicy.TunnelStep> cachedSteps = List.of();
         int cachedSegHash = 0;
         String lastStopReason = "";
         final Set<BlockPos> tunnelAirSet = new HashSet<>();
+        final Map<String, Integer> oreReportedAtStep = new HashMap<>();
+        int digWait = 0;
+        int chestAwayTicks = 0;
+        long retryAtTick = 0L;
+        int detourUntilStep = 0;
+        boolean bellNear = false;
+    }
+
+    /** ceiling = sand/gravel to swap for cobblestone, seals = fluids to plug, floors = gaps to bridge. */
+    private record StepPlan(
+            Set<BlockPos> dig, Set<BlockPos> ceiling, Set<BlockPos> seals, Set<BlockPos> floors,
+            String obstacle, BlockPos obstacleAt
+    ) {
     }
 
     private final Map<String, DorinRuntime> runtimes = new ConcurrentHashMap<>();
@@ -202,6 +233,7 @@ public final class DorinMinerManager {
         manager.getWorkerManager().markDirty();
         DorinRuntime rt = runtimes.computeIfAbsent(c.id, k -> new DorinRuntime());
         rt.lastStopReason = "";
+        rt.retryAtTick = 0L;
         return "DORIN_STARTED id=" + c.id + " steps=" + getSteps(c, rt).size();
     }
 
@@ -222,59 +254,227 @@ public final class DorinMinerManager {
     }
 
     public void tick(MinecraftServer server, long serverTick) {
-        if (server == null || manager == null || !flagEnabled) return;
+        if (server == null || manager == null) return;
         WorkerContractManager wm = manager.getWorkerManager();
         for (WorkerContractManager.WorkerContract c : wm.allContracts()) {
-            if (!"dorin".equals(c.workerType) || c.paused || !c.hasWork) continue;
-            if (!"minecraft:overworld".equals(c.dimId)) continue;
-            if (!wm.isActiveTurnForOwner("dorin", c.ownerName)) continue;
+            if (!"dorin".equals(c.workerType)) continue;
             ServerLevel lvl = WorkerContractManager.resolveLevelPublic(server, c.dimId);
-            if (lvl == null || c.dorinStartPos == null || c.dorinSegments.isEmpty()) continue;
-
-            ServerPlayer bot = manager.findOnlinePlayer(server, c.workerId);
-            if (bot != null) {
-                bot.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 200, 0, true, false));
-            }
-
-            DorinRuntime rt = runtimes.computeIfAbsent(c.id, k -> new DorinRuntime());
-            List<H3DorinPolicy.TunnelStep> steps = getSteps(c, rt);
-            if (c.dorinStepIdx >= steps.size()) {
-                returnActivePickaxeIfAny(lvl, c);
-                flushEscrow(lvl, wm, c);
-                c.hasWork = false;
-                c.dirty = true;
-                wm.markDirty();
-                emitStopOnce(c, rt, "done");
-                HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] WORKER_IDLE_LOGOUT {} {} dorin", c.workerId, c.ownerName);
-                continue;
-            }
-
-            if (c.escrow.auditTotalCount() >= 512) {
-                if (!flushEscrow(lvl, wm, c)) continue;
-            }
-
-            if (bot == null) {
-                // Keep mining paused while bot is offline; WorkerContractManager wakes bot via WORKER_WAKE
-                continue;
-            }
-
-            for (int n = 0; n < STEPS_PER_TICK && c.dorinStepIdx < steps.size(); n++) {
-                H3DorinPolicy.TunnelStep step = steps.get(c.dorinStepIdx);
-                if (!processStep(server, lvl, wm, c, rt, bot, step)) {
-                    break;
-                }
-                c.dorinStepIdx++;
-                c.totalUnitsDone++;
-                c.dirty = true;
-                wm.markDirty();
-                // Keep Dorin visually advancing right on the tunnel floor
-                bot.setPos(step.floorX() + 0.5, step.floorY(), step.floorZ() + 0.5);
-            }
-            if (c.dorinStepIdx >= steps.size()) {
-                returnActivePickaxeIfAny(lvl, c);
-                flushEscrow(lvl, wm, c);
+            boolean working = flagEnabled && !c.paused && c.hasWork
+                    && lvl != null && "minecraft:overworld".equals(c.dimId)
+                    && c.dorinStartPos != null && !c.dorinSegments.isEmpty()
+                    && wm.isActiveTurnForOwner("dorin", c.ownerName);
+            if (working) {
+                tickContract(server, lvl, wm, c, serverTick);
+            } else if (!c.forcedChunkKeys.isEmpty()) {
+                wm.releaseContractForcedChunksSafely(server, c);
             }
         }
+    }
+
+    private void tickContract(
+            MinecraftServer server,
+            ServerLevel lvl,
+            WorkerContractManager wm,
+            WorkerContractManager.WorkerContract c,
+            long serverTick
+    ) {
+        ServerPlayer bot = manager.findOnlinePlayer(server, c.workerId);
+        DorinRuntime rt = runtimes.computeIfAbsent(c.id, k -> new DorinRuntime());
+        List<H3DorinPolicy.TunnelStep> steps = getSteps(c, rt);
+        boolean finished = c.dorinStepIdx >= steps.size();
+        if (bot == null && !finished) {
+            // Asleep: WorkerContractManager wakes him via WORKER_WAKE
+            if (!c.forcedChunkKeys.isEmpty()) wm.releaseContractForcedChunksSafely(server, c);
+            return;
+        }
+
+        boolean chestAway = false;
+        for (BlockPos p : chestPositions(c)) {
+            if (!isChestLoaded(lvl, p)) chestAway = true;
+        }
+        if (chestAway || serverTick % 20L == 0L) holdChestChunks(server, lvl, wm, c);
+        if (chestAway) {
+            // Never "unpaid": nobody can tell what is in a chest that is not loaded
+            if (++rt.chestAwayTicks >= CHEST_AWAY_REPORT_TICKS) emitStopOnce(c, rt, "chest_unloaded");
+            return;
+        }
+        rt.chestAwayTicks = 0;
+
+        if (finished) {
+            returnActivePickaxeIfAny(lvl, c);
+            if (!flushEscrow(lvl, wm, c, rt)) return; // hasWork stays true: the haul is still with him
+            c.hasWork = false;
+            c.dirty = true;
+            wm.markDirty();
+            emitStopOnce(c, rt, "done");
+            HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] WORKER_IDLE_LOGOUT {} {} dorin", c.workerId, c.ownerName);
+            return;
+        }
+
+        bot.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 200, 0, true, false));
+        if (bot.level() != lvl) return;
+        if (rt.digWait > 0) {
+            rt.digWait--;
+            return;
+        }
+        if (serverTick < rt.retryAtTick) return;
+        if (c.escrow.auditTotalCount() >= 512 && !flushEscrow(lvl, wm, c, rt)) return;
+
+        // Woken far from the face: go back to the last dug step so the chunks around it load
+        BlockPos stand = c.dorinStepIdx == 0 ? c.dorinStartPos : standPos(steps.get(c.dorinStepIdx - 1));
+        if (Math.sqrt(bot.blockPosition().distSqr(stand)) > 8.0) {
+            bot.setPos(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5);
+        }
+
+        H3DorinPolicy.TunnelStep step = steps.get(c.dorinStepIdx);
+        if (!processStep(server, lvl, wm, c, rt, bot, steps, step, serverTick)) return;
+        rt.lastStopReason = "";
+        c.dorinStepIdx++;
+        c.totalUnitsDone++;
+        c.dirty = true;
+        wm.markDirty();
+        // Keep Dorin visually advancing right on the tunnel floor
+        BlockPos here = standPos(step);
+        bot.setPos(here.getX() + 0.5, here.getY(), here.getZ() + 0.5);
+    }
+
+    private static BlockPos standPos(H3DorinPolicy.TunnelStep step) {
+        return new BlockPos(step.floorX(), step.standY(), step.floorZ());
+    }
+
+    private static List<BlockPos> chestPositions(WorkerContractManager.WorkerContract c) {
+        List<BlockPos> out = new ArrayList<>(3);
+        if (c.payChestPos != null) out.add(c.payChestPos);
+        if (c.dorinOutputChest != null) out.add(c.dorinOutputChest);
+        if (c.supplyChestPos != null) out.add(c.supplyChestPos);
+        return out;
+    }
+
+    /** Keeps his chests loaded while he works. Chunks somebody else already forced are never claimed, so never released. */
+    private void holdChestChunks(
+            MinecraftServer server, ServerLevel lvl, WorkerContractManager wm, WorkerContractManager.WorkerContract c
+    ) {
+        Map<Long, BlockPos> want = new HashMap<>();
+        for (BlockPos p : chestPositions(c)) {
+            for (BlockPos half : chestHalves(lvl, p)) {
+                want.put((((long) (half.getX() >> 4)) << 32) ^ ((half.getZ() >> 4) & 0xFFFFFFFFL), half);
+            }
+        }
+        if (!want.keySet().containsAll(c.forcedChunkKeys)) wm.releaseContractForcedChunksSafely(server, c);
+        var forced = lvl.getForceLoadedChunks();
+        for (Map.Entry<Long, BlockPos> e : want.entrySet()) {
+            if (forced.contains(ChunkPos.pack(e.getValue()))) continue;
+            lvl.setChunkForced(e.getValue().getX() >> 4, e.getValue().getZ() >> 4, true);
+            if (c.forcedChunkKeys.add(e.getKey())) {
+                c.dirty = true;
+                wm.markDirty();
+            }
+        }
+    }
+
+    private static List<BlockPos> chestHalves(ServerLevel lvl, BlockPos pos) {
+        if (lvl.isLoaded(pos)) {
+            BlockState bs = lvl.getBlockState(pos);
+            if (bs.getBlock() instanceof ChestBlock && bs.getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
+                return List.of(pos, pos.relative(ChestBlock.getConnectedDirection(bs)));
+            }
+        }
+        return List.of(pos);
+    }
+
+    private static boolean isChestLoaded(ServerLevel lvl, BlockPos pos) {
+        for (BlockPos half : chestHalves(lvl, pos)) {
+            if (!lvl.isLoaded(half)) return false;
+        }
+        return true;
+    }
+
+    /** Both halves of a double chest; null when it is not loaded, gone, or an unopened loot chest. */
+    private static Container openChest(ServerLevel lvl, BlockPos pos) {
+        if (pos == null || !isChestLoaded(lvl, pos)) return null;
+        for (BlockPos half : chestHalves(lvl, pos)) {
+            if (lvl.getBlockEntity(half) instanceof RandomizableContainerBlockEntity r && r.getLootTable() != null) return null;
+        }
+        BlockState bs = lvl.getBlockState(pos);
+        if (bs.getBlock() instanceof ChestBlock cb) return ChestBlock.getContainer(cb, bs, lvl, pos, true);
+        return lvl.getBlockEntity(pos) instanceof Container cont ? cont : null;
+    }
+
+    private static void markChest(ServerLevel lvl, BlockPos pos) {
+        for (BlockPos half : chestHalves(lvl, pos)) SaveGuard.markBlock(lvl, half);
+    }
+
+    private static boolean isFluid(BlockState bs) {
+        return bs.getBlock() instanceof LiquidBlock || !bs.getFluidState().isEmpty();
+    }
+
+    private static String blockId(BlockState bs) {
+        return BuiltInRegistries.BLOCK.getKey(bs.getBlock()).toString().toLowerCase(Locale.ROOT);
+    }
+
+    private static H3DorinPolicy.OverheadCell overheadCell(BlockState bs) {
+        if (bs.isAir()) return H3DorinPolicy.OverheadCell.AIR;
+        if (isFluid(bs)) return H3DorinPolicy.OverheadCell.FLUID;
+        return bs.getBlock() instanceof FallingBlock ? H3DorinPolicy.OverheadCell.FALLING : H3DorinPolicy.OverheadCell.SOLID;
+    }
+
+    /**
+     * Everything one step digs or replaces, checked for obstacles BEFORE the first block changes.
+     * Returns null while a needed chunk is not loaded (never sync-loads).
+     */
+    private StepPlan planStep(
+            ServerLevel lvl, WorkerContractManager.WorkerContract c, DorinRuntime rt, H3DorinPolicy.TunnelStep step
+    ) {
+        Set<BlockPos> dig = new LinkedHashSet<>();
+        for (H3DorinPolicy.Pos p : H3DorinPolicy.excavationBlocks(step)) {
+            BlockPos bp = new BlockPos(p.x(), p.y(), p.z());
+            if (!lvl.isLoaded(bp)) return null;
+            dig.add(bp);
+        }
+        int topY = step.baseY() + step.clearCells() - 1;
+        Set<BlockPos> ceiling = new LinkedHashSet<>();
+        Set<BlockPos> seals = new LinkedHashSet<>();
+        for (BlockPos bp : dig) {
+            for (Direction d : Direction.values()) {
+                BlockPos nb = bp.relative(d);
+                if (dig.contains(nb) || rt.tunnelAirSet.contains(nb)) continue;
+                if (!lvl.isLoaded(nb)) {
+                    if (nb.getY() == bp.getY()) return null;
+                    continue; // above or below the world
+                }
+                if (isFluid(lvl.getBlockState(nb))) seals.add(nb);
+            }
+            if (bp.getY() != topY) continue;
+            List<H3DorinPolicy.OverheadCell> up = new ArrayList<>();
+            for (int dy = 1; dy <= MAX_FALLING_SCAN_HEIGHT && lvl.isLoaded(bp.above(dy)); dy++) {
+                up.add(overheadCell(lvl.getBlockState(bp.above(dy))));
+                if (up.get(dy - 1) == H3DorinPolicy.OverheadCell.SOLID) break;
+            }
+            if (!up.isEmpty() && up.get(0) == H3DorinPolicy.OverheadCell.FALLING) ceiling.add(bp.above());
+            int hit = H3DorinPolicy.firstOverheadFluid(up);
+            if (hit >= 0) seals.add(bp.above(hit + 1));
+        }
+        Set<BlockPos> floors = new LinkedHashSet<>();
+        for (H3DorinPolicy.Pos fp : H3DorinPolicy.floorBlocks(step)) {
+            BlockPos fbp = new BlockPos(fp.x(), fp.y(), fp.z());
+            if (lvl.isLoaded(fbp) && !seals.contains(fbp)
+                    && lvl.getBlockState(fbp).getCollisionShape(lvl, fbp).isEmpty()) {
+                floors.add(fbp);
+            }
+        }
+
+        // One wide Bell scan per step; the exact per-block check only runs when a Bell is close
+        rt.bellNear = !c.dorinBellApproved && manager.isNearSanctuaryBell(
+                lvl, new BlockPos(step.floorX(), step.floorY(), step.floorZ()),
+                HumanAiManager.NPC_BLOCK_GUARD_RADIUS + BELL_SCAN_MARGIN
+        );
+        for (Set<BlockPos> group : List.of(dig, ceiling, seals, floors)) {
+            for (BlockPos bp : group) {
+                String reason = detectObstacle(lvl, c, rt, bp);
+                if (reason != null) return new StepPlan(dig, ceiling, seals, floors, reason, bp);
+            }
+        }
+        return new StepPlan(dig, ceiling, seals, floors, null, null);
     }
 
     private boolean processStep(
@@ -284,169 +484,97 @@ public final class DorinMinerManager {
             WorkerContractManager.WorkerContract c,
             DorinRuntime rt,
             ServerPlayer bot,
-            H3DorinPolicy.TunnelStep step
+            List<H3DorinPolicy.TunnelStep> steps,
+            H3DorinPolicy.TunnelStep step,
+            long serverTick
     ) {
-        List<H3DorinPolicy.Pos> excav = H3DorinPolicy.excavationBlocks(step);
-        // Ensure all needed chunks loaded (never sync-load)
-        for (H3DorinPolicy.Pos p : excav) {
-            BlockPos bp = new BlockPos(p.x(), p.y(), p.z());
-            if (!lvl.isLoaded(bp)) return false;
-            String obstacle = detectObstacle(lvl, c, bp);
-            if (obstacle != null) {
-                flushEscrow(lvl, wm, c);
-                pauseWithReason(wm, c, rt, "obstacle:" + obstacle, bp);
-                return false;
+        StepPlan plan = planStep(lvl, c, rt, step);
+        if (plan == null) return false;
+        if (plan.obstacle() != null) {
+            if (manager.findOnlinePlayer(server, c.ownerName) == null && takeDetour(lvl, wm, c, rt, steps)) return false;
+            flushEscrow(lvl, wm, c, rt);
+            pauseWithReason(wm, c, rt, "obstacle:" + plan.obstacle(), plan.obstacleAt());
+            return false;
+        }
+
+        // Seal every fluid that can reach the tunnel, then prop up sand/gravel, BEFORE digging
+        for (BlockPos bp : plan.seals()) {
+            if (!sealWithCobble(lvl, wm, c, rt, bp)) return false;
+        }
+        for (BlockPos bp : plan.ceiling()) {
+            if (!hasCobble(lvl, c)) return stopForCobble(lvl, wm, c, rt, bp);
+            breakAndCollectBlock(lvl, wm, c, rt, bot, bp);
+            if (!sealWithCobble(lvl, wm, c, rt, bp)) return false;
+        }
+        for (BlockPos bp : plan.dig()) {
+            if (isFluid(lvl.getBlockState(bp))) {
+                // Outside faces are sealed already, so the inside can be drained in one go
+                lvl.setBlock(bp, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                SaveGuard.markBlock(lvl, bp);
             }
         }
 
-        // First: inspect all 6 faces of every block we will excavate & seal any fluid/falling risks!
-        Set<BlockPos> excavSet = new HashSet<>();
-        for (H3DorinPolicy.Pos p : excav) {
-            excavSet.add(new BlockPos(p.x(), p.y(), p.z()));
-        }
-        // Check ceiling falling blocks (sand/gravel) and seal ceiling with cobblestone before digging underneath
-        int maxExcavY = Integer.MIN_VALUE;
-        for (BlockPos bp : excavSet) {
-            if (bp.getY() > maxExcavY) maxExcavY = bp.getY();
-        }
-        ItemStack pick = resolvePickaxe(lvl, c);
-        for (BlockPos bp : excavSet) {
-            if (bp.getY() != maxExcavY) continue;
-            BlockPos above = bp.above();
-            if (!lvl.isLoaded(above)) continue;
-            BlockState abs = lvl.getBlockState(above);
-            if (abs.getBlock() instanceof FallingBlock
-                    || H3DorinPolicy.isFallingBlockId(BuiltInRegistries.BLOCK.getKey(abs.getBlock()).toString())) {
-                // Seal any fluid directly above the falling block FIRST, then collect drop before placing cobble support
-                BlockPos aboveTop = above.above();
-                if (lvl.isLoaded(aboveTop)) {
-                    BlockState topBs = lvl.getBlockState(aboveTop);
-                    if (topBs.getBlock() instanceof LiquidBlock || !topBs.getFluidState().isEmpty()) {
-                        if (!sealWithCobble(lvl, wm, c, rt, aboveTop)) return false;
-                    }
-                }
-                if (!breakAndCollectBlock(lvl, wm, c, bot, above, abs, pick)) return false;
-                if (!sealWithCobble(lvl, wm, c, rt, above)) return false;
-            }
-            // Check up to MAX_FALLING_SCAN_HEIGHT for fluid pockets directly overhead
-            for (int dy = 1; dy <= MAX_FALLING_SCAN_HEIGHT; dy++) {
-                BlockPos high = bp.above(dy);
-                if (!lvl.isLoaded(high)) break;
-                BlockState hbs = lvl.getBlockState(high);
-                if (hbs.getBlock() instanceof LiquidBlock || !hbs.getFluidState().isEmpty()) {
-                    if (!sealWithCobble(lvl, wm, c, rt, high)) return false;
-                    break;
-                }
-            }
-        }
-
-        // Seal fluid blocks on all 6 faces BEFORE excavating!
-        for (BlockPos bp : excavSet) {
-            for (Direction d : Direction.values()) {
-                BlockPos nb = bp.relative(d);
-                if (excavSet.contains(nb) || rt.tunnelAirSet.contains(nb) || !lvl.isLoaded(nb)) continue;
-                BlockState nbs = lvl.getBlockState(nb);
-                if (nbs.getBlock() instanceof LiquidBlock || !nbs.getFluidState().isEmpty()) {
-                    if (!sealWithCobble(lvl, wm, c, rt, nb)) return false;
-                }
-            }
-        }
-
-        // Excavate each non-air block in step cross-section
-        for (BlockPos bp : excavSet) {
+        // Dig block by block: a block that takes time ends this call and the step resumes afterwards.
+        // Top-down, so sand and gravel inside the cross-section do not fall into cells already dug.
+        List<BlockPos> topDown = new ArrayList<>(plan.dig());
+        Collections.reverse(topDown);
+        for (BlockPos bp : topDown) {
             BlockState cur = lvl.getBlockState(bp);
             if (cur.isAir()) {
                 rt.tunnelAirSet.add(bp);
                 continue;
             }
-            if (cur.getBlock() instanceof LiquidBlock || !cur.getFluidState().isEmpty()) {
-                // Exterior 6 faces are already sealed with cobblestone -> clear interior fluid cleanly to air!
-                lvl.setBlock(bp, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-                SaveGuard.markBlock(lvl, bp);
-                rt.tunnelAirSet.add(bp);
-                continue;
+            if (step.isStair() && bp.getY() == step.baseY() && cur.is(Blocks.COBBLESTONE_STAIRS) && c.dorinSelfPlaced.contains(bp)) {
+                continue; // his own stair from before a no_cobble stop
             }
-            String blockId = BuiltInRegistries.BLOCK.getKey(cur.getBlock()).toString().toLowerCase(Locale.ROOT);
-            H3DorinPolicy.OreTier oreTier = H3DorinPolicy.classifyOreTier(blockId);
+            H3DorinPolicy.OreTier oreTier = H3DorinPolicy.classifyOreTier(blockId(cur));
             if (oreTier != H3DorinPolicy.OreTier.NONE) {
-                if (!c.dorinMineOres) {
-                    // Opt-out: leave ore untouched inside tunnel wall/box!
-                    continue;
-                }
-                if (!chargeAndMineOreBlock(server, lvl, wm, c, rt, bot, bp, cur, oreTier, pick)) {
-                    continue;
-                }
-                // After excavating an ore inside tunnel air space, do NOT backfill air space itself
-                rt.tunnelAirSet.add(bp);
-                continue;
+                // Opted out or cannot pay: leave the ore where it is
+                if (!c.dorinMineOres || !chargeAndMineOreBlock(server, lvl, wm, c, rt, bot, bp, oreTier)) continue;
+            } else {
+                if (!ensureBaseMiningCredit(server, lvl, wm, c, rt, serverTick)) return false;
+                breakAndCollectBlock(lvl, wm, c, rt, bot, bp);
+                c.paidUnitsRemaining--;
+                c.dorinBlocksMinedTotal++;
             }
-
-            // Deduct base mining fee per `blocksPerEmerald` blocks
-            if (!ensureBaseMiningCredit(server, wm, c, rt)) {
-                return false;
-            }
-            if (!breakAndCollectBlock(lvl, wm, c, bot, bp, cur, pick)) {
-                return false;
-            }
-            c.paidUnitsRemaining--;
-            c.dorinBlocksMinedTotal++;
             rt.tunnelAirSet.add(bp);
-            if (checkAndReturnWornPickaxe(lvl, c)) {
-                pick = resolvePickaxe(lvl, c);
-            }
+            if (rt.digWait > 0) return false;
         }
 
-        // Opt-in vein mining touching tunnel walls (<=32 blocks, <=6 Manhattan dist from tunnel)
-        if (c.dorinMineOres) {
-            for (BlockPos bp : excavSet) {
-                for (Direction d : Direction.values()) {
-                    BlockPos nb = bp.relative(d);
-                    if (excavSet.contains(nb) || rt.tunnelAirSet.contains(nb) || !lvl.isLoaded(nb)) continue;
-                    BlockState nbs = lvl.getBlockState(nb);
-                    String nid = BuiltInRegistries.BLOCK.getKey(nbs.getBlock()).toString().toLowerCase(Locale.ROOT);
-                    H3DorinPolicy.OreTier ot = H3DorinPolicy.classifyOreTier(nid);
-                    if (ot != H3DorinPolicy.OreTier.NONE) {
-                        mineTouchingVein(server, lvl, wm, c, rt, bot, nb, bp, pick);
-                    }
-                }
+        // Ore touching the tunnel walls: mine the vein when allowed, report what stays exposed
+        for (BlockPos bp : plan.dig()) {
+            for (Direction d : Direction.values()) {
+                BlockPos nb = bp.relative(d);
+                if (rt.tunnelAirSet.contains(nb) || !lvl.isLoaded(nb)) continue;
+                if (H3DorinPolicy.classifyOreTier(blockId(lvl.getBlockState(nb))) == H3DorinPolicy.OreTier.NONE) continue;
+                if (c.dorinMineOres) mineTouchingVein(server, lvl, wm, c, rt, bot, nb, bp);
+                reportExposedOre(server, lvl, c, rt, nb, step.stepIdx() + 1);
             }
         }
 
         // Floor / bridge over caves / railings / walkable cobblestone stairs
-        List<H3DorinPolicy.Pos> floors = H3DorinPolicy.floorBlocks(step);
-        boolean bridgedCave = false;
-        for (H3DorinPolicy.Pos fp : floors) {
-            BlockPos fbp = new BlockPos(fp.x(), fp.y(), fp.z());
-            if (!lvl.isLoaded(fbp)) continue;
-            BlockState fbs = lvl.getBlockState(fbp);
-            if (fbs.isAir() || fbs.getBlock() instanceof LiquidBlock || !fbs.getFluidState().isEmpty()) {
-                if (!sealWithCobble(lvl, wm, c, rt, fbp)) return false;
-                bridgedCave = true;
-            }
+        for (BlockPos bp : plan.floors()) {
+            if (lvl.getBlockState(bp).getCollisionShape(lvl, bp).isEmpty() && !sealWithCobble(lvl, wm, c, rt, bp)) return false;
         }
-        if (bridgedCave) {
+        if (!plan.floors().isEmpty()) {
             for (H3DorinPolicy.Pos rp : H3DorinPolicy.railingBlocks(step)) {
                 BlockPos rbp = new BlockPos(rp.x(), rp.y(), rp.z());
-                if (!lvl.isLoaded(rbp)) continue;
+                if (!lvl.isLoaded(rbp) || detectObstacle(lvl, c, rt, rbp) != null) continue;
                 BlockState rbs = lvl.getBlockState(rbp);
-                if (rbs.isAir() || rbs.getBlock() instanceof LiquidBlock) {
-                    if (!placeCobbleBlock(lvl, wm, c, rt, rbp, Blocks.COBBLESTONE_WALL.defaultBlockState())) {
-                        return false;
-                    }
+                if ((rbs.isAir() || rbs.getBlock() instanceof LiquidBlock)
+                        && !placeCobbleBlock(lvl, wm, c, rt, rbp, Blocks.COBBLESTONE_WALL.defaultBlockState())) {
+                    return false;
                 }
             }
         }
         if (step.isStair()) {
-            // Place cobblestone stairs across EVERY floor column so 2x3 / 3x3 stairs are walkable with 0 jumps!
-            Direction stairFacing = (step.stairDeltaY() < 0)
-                    ? toMcDir(step.dir()).getOpposite()
-                    : toMcDir(step.dir());
-            BlockState stairState = Blocks.COBBLESTONE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, stairFacing);
-            int sy = (step.stairDeltaY() < 0) ? step.floorY() : (step.floorY() - 1);
-            for (H3DorinPolicy.Pos fp : floors) {
-                BlockPos stairPos = new BlockPos(fp.x(), sy, fp.z());
-                if (lvl.isLoaded(stairPos) && lvl.getBlockState(stairPos).isAir()) {
-                    if (!placeCobbleBlock(lvl, wm, c, rt, stairPos, stairState)) return false;
+            // Stairs across EVERY column so 2x3 / 3x3 stairs are walkable with 0 jumps, facing uphill
+            Direction facing = (step.stairDeltaY() < 0) ? toMcDir(step.dir()).getOpposite() : toMcDir(step.dir());
+            BlockState stairState = Blocks.COBBLESTONE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, facing);
+            for (BlockPos bp : plan.dig()) {
+                if (bp.getY() == step.baseY() && lvl.getBlockState(bp).isAir()
+                        && !placeCobbleBlock(lvl, wm, c, rt, bp, stairState)) {
+                    return false;
                 }
             }
         }
@@ -454,13 +582,10 @@ public final class DorinMinerManager {
         // Torches every 8 blocks from supply chest (warn once & keep going if out of torches)
         if (H3DorinPolicy.shouldPlaceTorch(step.stepIdx())) {
             BlockPos torchPos = new BlockPos(step.floorX(), step.floorY(), step.floorZ());
-            if (lvl.isLoaded(torchPos) && lvl.getBlockState(torchPos).isAir()
+            if (lvl.getBlockState(torchPos).isAir()
                     && lvl.getBlockState(torchPos.below()).isFaceSturdy(lvl, torchPos.below(), Direction.UP)) {
-                if (takeOneFromSupply(lvl, c, Items.TORCH)) {
-                    lvl.setBlock(torchPos, Blocks.TORCH.defaultBlockState(), Block.UPDATE_ALL);
-                    SaveGuard.markBlock(lvl, torchPos);
-                    c.dorinSelfPlaced.add(torchPos.immutable());
-                    c.dorinBlocksBuiltTotal++;
+                if (takeOne(lvl, c.supplyChestPos, st -> st.is(Items.TORCH))) {
+                    putOwnBlock(lvl, wm, c, torchPos, Blocks.TORCH.defaultBlockState());
                 } else if (!c.dorinTorchWarned) {
                     c.dorinTorchWarned = true;
                     HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] DORIN_TORCH_MISSING {} {}", c.workerId, c.ownerName);
@@ -470,14 +595,17 @@ public final class DorinMinerManager {
         return true;
     }
 
-    private String detectObstacle(ServerLevel lvl, WorkerContractManager.WorkerContract c, BlockPos bp) {
-        if (c.dorinSelfPlaced.contains(bp)) return null;
+    /** Why Dorin may not dig, replace or build here; null when it is natural ground, his own work or open air. */
+    private String detectObstacle(ServerLevel lvl, WorkerContractManager.WorkerContract c, DorinRuntime rt, BlockPos bp) {
         BlockState bs = lvl.getBlockState(bp);
-        if (bs.isAir() || bs.getBlock() instanceof LiquidBlock) return null;
-        if (bs.getBlock() instanceof SpawnerBlock) return "spawner";
-        if (BuilderJobManager.isProtectedBlock(bs)) return "protected";
-        if (NpcCampManager.isPlayerBuiltBlock(bs.getBlock())) return "player_built";
-        if (!c.dorinBellApproved && manager.isNearSanctuaryBell(lvl, bp, HumanAiManager.SANCTUARY_BELL_RADIUS)) {
+        if (!bs.isAir()) {
+            if (bs.getBlock() instanceof SpawnerBlock) return "spawner";
+            if (BuilderJobManager.isProtectedBlock(bs)) return "protected";
+            String id = blockId(bs);
+            boolean own = c.dorinSelfPlaced.contains(bp) && H3DorinPolicy.isOwnMaterial(id);
+            if (!own && !H3DorinPolicy.isNaturalBlock(id)) return "player_built";
+        }
+        if (rt.bellNear && manager.isNearSanctuaryBell(lvl, bp, HumanAiManager.NPC_BLOCK_GUARD_RADIUS)) {
             return "bell_zone";
         }
         if (BuilderJobManager.isBuildOwnershipEnabled()) {
@@ -485,6 +613,61 @@ public final class DorinMinerManager {
             if (other != null) return "claimed:" + other;
         }
         return null;
+    }
+
+    /** Owner is offline: go around the obstacle when a clear way exists within 8 blocks. */
+    private boolean takeDetour(
+            ServerLevel lvl,
+            WorkerContractManager wm,
+            WorkerContractManager.WorkerContract c,
+            DorinRuntime rt,
+            List<H3DorinPolicy.TunnelStep> steps
+    ) {
+        int idx = c.dorinStepIdx;
+        if (idx < rt.detourUntilStep) return false; // no detour inside a detour
+        int x = c.dorinStartPos.getX(), y = c.dorinStartPos.getY(), z = c.dorinStartPos.getZ();
+        if (idx > 0) {
+            H3DorinPolicy.TunnelStep last = steps.get(idx - 1);
+            x = last.floorX();
+            y = last.floorY();
+            z = last.floorZ();
+        }
+        Map<List<Object>, Boolean> clear = new HashMap<>();
+        for (H3DorinPolicy.Detour detour : H3DorinPolicy.detourOptions(c.dorinSegments, idx)) {
+            boolean allClear = true;
+            for (H3DorinPolicy.TunnelStep s : H3DorinPolicy.generateTunnelSteps(x, y, z, detour.segments())) {
+                allClear = clear.computeIfAbsent(List.of(s.floorX(), s.floorZ(), s.dir()), k -> {
+                    StepPlan p = planStep(lvl, c, rt, s);
+                    return p != null && p.obstacle() == null;
+                });
+                if (!allClear) break;
+            }
+            if (!allClear) continue;
+            List<H3DorinPolicy.TunnelSegment> plan = H3DorinPolicy.withDetour(c.dorinSegments, idx, detour);
+            c.dorinSegments.clear();
+            c.dorinSegments.addAll(plan);
+            rt.detourUntilStep = idx + detour.steps();
+            c.dirty = true;
+            wm.markDirty();
+            HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] DORIN_DETOUR {} {} steps={}", c.workerId, c.ownerName, detour.steps());
+            return true;
+        }
+        return false;
+    }
+
+    private void reportExposedOre(
+            MinecraftServer server, ServerLevel lvl, WorkerContractManager.WorkerContract c, DorinRuntime rt, BlockPos at, int stepsIn
+    ) {
+        String id = blockId(lvl.getBlockState(at));
+        if (H3DorinPolicy.classifyOreTier(id) == H3DorinPolicy.OreTier.NONE) return; // mined
+        String kind = id.replace("deepslate_", "");
+        if (!H3DorinPolicy.shouldReportOre(rt.oreReportedAtStep.get(kind), stepsIn)) return;
+        rt.oreReportedAtStep.put(kind, stepsIn);
+        HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] DORIN_ORE_EXPOSED {} {} {} step={}", c.workerId, c.ownerName, kind, stepsIn);
+        ServerPlayer owner = manager.findOnlinePlayer(server, c.ownerName);
+        if (owner != null) {
+            owner.sendSystemMessage(Component.literal(H3DorinPolicy.oreExposedMessage(H4KestrelPolicy.isVietnamese(), kind, stepsIn)));
+        }
     }
 
     private void mineTouchingVein(
@@ -495,8 +678,7 @@ public final class DorinMinerManager {
             DorinRuntime rt,
             ServerPlayer bot,
             BlockPos seed,
-            BlockPos tunnelOrigin,
-            ItemStack pick
+            BlockPos tunnelOrigin
     ) {
         Deque<BlockPos> queue = new ArrayDeque<>();
         Set<BlockPos> visited = new HashSet<>();
@@ -509,36 +691,19 @@ public final class DorinMinerManager {
                     + Math.abs(cur.getY() - tunnelOrigin.getY())
                     + Math.abs(cur.getZ() - tunnelOrigin.getZ());
             if (!H3DorinPolicy.canMineVeinBlock(mined, dist) || !lvl.isLoaded(cur)) continue;
-            if (detectObstacle(lvl, c, cur) != null) continue;
-            BlockState bs = lvl.getBlockState(cur);
-            String id = BuiltInRegistries.BLOCK.getKey(bs.getBlock()).toString().toLowerCase(Locale.ROOT);
-            H3DorinPolicy.OreTier ot = H3DorinPolicy.classifyOreTier(id);
-            if (ot == H3DorinPolicy.OreTier.NONE) continue;
+            H3DorinPolicy.OreTier ot = H3DorinPolicy.classifyOreTier(blockId(lvl.getBlockState(cur)));
+            if (ot == H3DorinPolicy.OreTier.NONE || detectObstacle(lvl, c, rt, cur) != null) continue;
             // Check 6 faces for fluid before breaking ore vein block
-            boolean sealedOk = true;
             for (Direction d : Direction.values()) {
                 BlockPos nb = cur.relative(d);
-                if (!lvl.isLoaded(nb)) continue;
-                BlockState nbs = lvl.getBlockState(nb);
-                if (nbs.getBlock() instanceof LiquidBlock || !nbs.getFluidState().isEmpty()) {
-                    if (!sealWithCobble(lvl, wm, c, rt, nb)) {
-                        sealedOk = false;
-                        break;
-                    }
-                }
+                if (!lvl.isLoaded(nb) || !isFluid(lvl.getBlockState(nb))) continue;
+                if (detectObstacle(lvl, c, rt, nb) != null || !hasCobble(lvl, c)) return;
+                sealWithCobble(lvl, wm, c, rt, nb);
             }
-            if (!sealedOk) break;
-            if (!chargeAndMineOreBlock(server, lvl, wm, c, rt, bot, cur, bs, ot, pick)) {
-                break;
-            }
+            // The hole is filled again right away, so no cobblestone means the ore stays
+            if (!hasCobble(lvl, c) || !chargeAndMineOreBlock(server, lvl, wm, c, rt, bot, cur, ot)) return;
             mined++;
-            // Backfill excavated vein cavity with cobblestone so tunnel walls remain solid
-            if (consumeOneCobble(lvl, c)) {
-                lvl.setBlock(cur, Blocks.COBBLESTONE.defaultBlockState(), Block.UPDATE_ALL);
-                SaveGuard.markBlock(lvl, cur);
-                c.dorinSelfPlaced.add(cur.immutable());
-                c.dorinBlocksBuiltTotal++;
-            }
+            placeCobbleBlock(lvl, wm, c, rt, cur, Blocks.COBBLESTONE.defaultBlockState());
             for (Direction d : Direction.values()) {
                 BlockPos nb = cur.relative(d);
                 if (visited.add(nb) && !rt.tunnelAirSet.contains(nb)) {
@@ -556,9 +721,7 @@ public final class DorinMinerManager {
             DorinRuntime rt,
             ServerPlayer bot,
             BlockPos bp,
-            BlockState bs,
-            H3DorinPolicy.OreTier oreTier,
-            ItemStack pick
+            H3DorinPolicy.OreTier oreTier
     ) {
         H3DorinPolicy.OreFeeLedger ledger = new H3DorinPolicy.OreFeeLedger(
                 c.dorinCommonCredits, c.dorinMidCredits, c.dorinRareCredits
@@ -577,9 +740,7 @@ public final class DorinMinerManager {
         c.dorinCommonCredits = ledger.commonCredits;
         c.dorinMidCredits = ledger.midCredits;
         c.dorinRareCredits = ledger.rareCredits;
-        if (!breakAndCollectBlock(lvl, wm, c, bot, bp, bs, pick)) {
-            return false;
-        }
+        breakAndCollectBlock(lvl, wm, c, rt, bot, bp);
         switch (oreTier) {
             case COMMON -> c.dorinOresCommonTotal++;
             case MID -> c.dorinOresMidTotal++;
@@ -592,48 +753,63 @@ public final class DorinMinerManager {
 
     private boolean ensureBaseMiningCredit(
             MinecraftServer server,
+            ServerLevel lvl,
             WorkerContractManager wm,
             WorkerContractManager.WorkerContract c,
-            DorinRuntime rt
+            DorinRuntime rt,
+            long serverTick
     ) {
         if (c.paidUnitsRemaining > 0) return true;
         if (!wm.deductOneEmeraldUnit(server, c.id, 1.0)) {
-            flushEscrow(WorkerContractManager.resolveLevelPublic(server, c.dimId), wm, c);
+            flushEscrow(lvl, wm, c, rt);
             emitStopOnce(c, rt, "unpaid");
+            rt.retryAtTick = serverTick + UNPAID_RETRY_TICKS;
             return false;
         }
         c.paidUnitsRemaining = Math.max(1, (int) Math.floor(blocksPerEmerald / Math.max(1.0, c.priceMultiplier)));
         return true;
     }
 
-    private boolean breakAndCollectBlock(
+    private void breakAndCollectBlock(
             ServerLevel lvl,
             WorkerContractManager wm,
             WorkerContractManager.WorkerContract c,
+            DorinRuntime rt,
             ServerPlayer bot,
-            BlockPos bp,
-            BlockState bs,
-            ItemStack pick
+            BlockPos bp
     ) {
-        BlockEntity be = lvl.getBlockEntity(bp);
-        List<ItemStack> drops = Block.getDrops(bs, lvl, bp, be, bot, pick);
+        BlockState bs = lvl.getBlockState(bp);
+        ItemStack pick = resolvePickaxe(lvl, c);
+        double speed = H3DorinPolicy.digSpeed(
+                BuiltInRegistries.ITEM.getKey(pick.getItem()).toString(), enchantLevel(lvl, pick, Enchantments.EFFICIENCY), blockId(bs)
+        );
+        rt.digWait += H3DorinPolicy.digTicks(bs.getDestroySpeed(lvl, bp), speed);
+        List<ItemStack> drops = Block.getDrops(bs, lvl, bp, lvl.getBlockEntity(bp), bot, pick);
         lvl.setBlock(bp, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         SaveGuard.markBlock(lvl, bp);
         for (ItemStack drop : drops) {
             if (!drop.isEmpty()) {
-                if (c.dorinDiscardCobble && (drop.is(Items.COBBLESTONE) || drop.is(Items.COBBLED_DEEPSLATE))) {
+                if (c.dorinDiscardCobble && isCobble(drop)) {
                     // Keep enough cobble in escrow for sealing/bridging before discarding surplus!
                     if (countCobbleInEscrow(c) >= 128) continue;
                 }
                 c.escrow.add(drop);
             }
         }
-        if (pick.isDamageableItem() && !pick.isEmpty()) {
-            pick.setDamageValue(pick.getDamageValue() + 1);
+        if (!c.dorinActivePick.isEmpty() && c.dorinActivePick.isDamageableItem()
+                && H3DorinPolicy.spendsDurability(
+                        enchantLevel(lvl, c.dorinActivePick, Enchantments.UNBREAKING), ThreadLocalRandom.current().nextDouble())) {
+            c.dorinActivePick.setDamageValue(c.dorinActivePick.getDamageValue() + 1);
+            checkAndReturnWornPickaxe(lvl, c);
         }
         c.dirty = true;
         wm.markDirty();
-        return true;
+    }
+
+    private static int enchantLevel(ServerLevel lvl, ItemStack stack, ResourceKey<Enchantment> key) {
+        return lvl.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(key)
+                .map(holder -> EnchantmentHelper.getItemEnchantmentLevel(holder, stack))
+                .orElse(0);
     }
 
     private boolean sealWithCobble(
@@ -650,6 +826,7 @@ public final class DorinMinerManager {
         return true;
     }
 
+    /** Callers must have cleared pos with detectObstacle first. */
     private boolean placeCobbleBlock(
             ServerLevel lvl,
             WorkerContractManager wm,
@@ -658,39 +835,59 @@ public final class DorinMinerManager {
             BlockPos pos,
             BlockState state
     ) {
-        if (!consumeOneCobble(lvl, c)) {
-            flushEscrow(lvl, wm, c);
-            pauseWithReason(wm, c, rt, "no_cobble", pos);
-            return false;
+        if (c.escrow.consumeOne(DorinMinerManager::isCobble).isEmpty()
+                && !takeOne(lvl, c.supplyChestPos, DorinMinerManager::isCobble)
+                && !takeOne(lvl, c.dorinOutputChest, DorinMinerManager::isCobble)) {
+            return stopForCobble(lvl, wm, c, rt, pos);
         }
+        putOwnBlock(lvl, wm, c, pos, state);
+        return true;
+    }
+
+    private boolean stopForCobble(
+            ServerLevel lvl, WorkerContractManager wm, WorkerContractManager.WorkerContract c, DorinRuntime rt, BlockPos pos
+    ) {
+        flushEscrow(lvl, wm, c, rt);
+        pauseWithReason(wm, c, rt, "no_cobble", pos);
+        return false;
+    }
+
+    private static void putOwnBlock(
+            ServerLevel lvl, WorkerContractManager wm, WorkerContractManager.WorkerContract c, BlockPos pos, BlockState state
+    ) {
         lvl.setBlock(pos, state, Block.UPDATE_ALL);
         SaveGuard.markBlock(lvl, pos);
         c.dorinSelfPlaced.add(pos.immutable());
         c.dorinBlocksBuiltTotal++;
         c.dirty = true;
         wm.markDirty();
-        return true;
     }
 
-    private boolean consumeOneCobble(ServerLevel lvl, WorkerContractManager.WorkerContract c) {
-        ItemStack fromEscrow = c.escrow.consumeOne(st -> st.is(Items.COBBLESTONE) || st.is(Items.COBBLED_DEEPSLATE));
-        if (!fromEscrow.isEmpty()) return true;
-        if (c.supplyChestPos != null && takeCobbleFromChest(lvl, c.supplyChestPos)) return true;
-        if (c.dorinOutputChest != null && takeCobbleFromChest(lvl, c.dorinOutputChest)) return true;
+    private static boolean isCobble(ItemStack st) {
+        return st.is(Items.COBBLESTONE) || st.is(Items.COBBLED_DEEPSLATE);
+    }
+
+    private static boolean hasCobble(ServerLevel lvl, WorkerContractManager.WorkerContract c) {
+        if (countCobbleInEscrow(c) > 0) return true;
+        for (BlockPos pos : new BlockPos[]{c.supplyChestPos, c.dorinOutputChest}) {
+            Container cont = openChest(lvl, pos);
+            for (int i = 0; cont != null && i < cont.getContainerSize(); i++) {
+                if (isCobble(cont.getItem(i))) return true;
+            }
+        }
         return false;
     }
 
-    private static boolean takeCobbleFromChest(ServerLevel lvl, BlockPos pos) {
-        if (!lvl.isLoaded(pos)) return false;
-        BlockEntity be = lvl.getBlockEntity(pos);
-        if (!(be instanceof Container cont)) return false;
+    private static boolean takeOne(ServerLevel lvl, BlockPos chest, Predicate<ItemStack> wanted) {
+        Container cont = openChest(lvl, chest);
+        if (cont == null) return false;
         for (int i = 0; i < cont.getContainerSize(); i++) {
             ItemStack st = cont.getItem(i);
-            if (!st.isEmpty() && (st.is(Items.COBBLESTONE) || st.is(Items.COBBLED_DEEPSLATE))) {
+            if (!st.isEmpty() && wanted.test(st)) {
                 st.shrink(1);
                 if (st.isEmpty()) cont.setItem(i, ItemStack.EMPTY);
                 cont.setChanged();
-                SaveGuard.markBlock(lvl, pos);
+                markChest(lvl, chest);
                 return true;
             }
         }
@@ -700,63 +897,38 @@ public final class DorinMinerManager {
     private static int countCobbleInEscrow(WorkerContractManager.WorkerContract c) {
         int total = 0;
         for (ItemStack st : c.escrow.snapshot()) {
-            if (st.is(Items.COBBLESTONE) || st.is(Items.COBBLED_DEEPSLATE)) total += st.getCount();
+            if (isCobble(st)) total += st.getCount();
         }
         return total;
     }
 
-    private static boolean takeOneFromSupply(ServerLevel lvl, WorkerContractManager.WorkerContract c, net.minecraft.world.item.Item item) {
-        if (c.supplyChestPos == null || !lvl.isLoaded(c.supplyChestPos)) return false;
-        BlockEntity be = lvl.getBlockEntity(c.supplyChestPos);
-        if (!(be instanceof Container cont)) return false;
-        for (int i = 0; i < cont.getContainerSize(); i++) {
-            ItemStack st = cont.getItem(i);
-            if (!st.isEmpty() && st.is(item)) {
-                st.shrink(1);
-                if (st.isEmpty()) cont.setItem(i, ItemStack.EMPTY);
-                cont.setChanged();
-                SaveGuard.markBlock(lvl, c.supplyChestPos);
-                return true;
-            }
-        }
-        return false;
-    }
-
     private ItemStack resolvePickaxe(ServerLevel lvl, WorkerContractManager.WorkerContract c) {
         if (!c.dorinActivePick.isEmpty()) return c.dorinActivePick;
-        if (c.supplyChestPos != null && lvl.isLoaded(c.supplyChestPos)) {
-            BlockEntity be = lvl.getBlockEntity(c.supplyChestPos);
-            if (be instanceof Container cont) {
-                for (int i = 0; i < cont.getContainerSize(); i++) {
-                    ItemStack st = cont.getItem(i);
-                    if (!st.isEmpty() && st.is(ItemTags.PICKAXES)
-                            && !H3DorinPolicy.shouldReturnPickaxe(st.getDamageValue(), st.getMaxDamage())) {
-                        c.dorinActivePick = st.copy();
-                        c.dirty = true;
-                        manager.getWorkerManager().markDirty();
-                        cont.setItem(i, ItemStack.EMPTY);
-                        cont.setChanged();
-                        SaveGuard.markBlock(lvl, c.supplyChestPos);
-                        return c.dorinActivePick;
-                    }
-                }
+        Container cont = openChest(lvl, c.supplyChestPos);
+        for (int i = 0; cont != null && i < cont.getContainerSize(); i++) {
+            ItemStack st = cont.getItem(i);
+            if (!st.isEmpty() && st.is(ItemTags.PICKAXES)
+                    && H3DorinPolicy.isBetterPickaxe(BuiltInRegistries.ITEM.getKey(st.getItem()).toString(), st.isEnchanted())
+                    && !H3DorinPolicy.shouldReturnPickaxe(st.getDamageValue(), st.getMaxDamage())) {
+                c.dorinActivePick = st.copy();
+                c.dirty = true;
+                manager.getWorkerManager().markDirty();
+                cont.setItem(i, ItemStack.EMPTY);
+                cont.setChanged();
+                markChest(lvl, c.supplyChestPos);
+                return c.dorinActivePick;
             }
         }
         // Default unbreakable non-Fortune iron pickaxe
         return new ItemStack(Items.IRON_PICKAXE);
     }
 
-    private boolean checkAndReturnWornPickaxe(ServerLevel lvl, WorkerContractManager.WorkerContract c) {
-        if (c.dorinActivePick.isEmpty()) return false;
+    private void checkAndReturnWornPickaxe(ServerLevel lvl, WorkerContractManager.WorkerContract c) {
         if (H3DorinPolicy.shouldReturnPickaxe(c.dorinActivePick.getDamageValue(), c.dorinActivePick.getMaxDamage())) {
             returnActivePickaxeIfAny(lvl, c);
             c.dorinPickaxeReturns++;
-            c.dirty = true;
-            manager.getWorkerManager().markDirty();
             HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] DORIN_PICKAXE_RETURNED {} {}", c.workerId, c.ownerName);
-            return true;
         }
-        return false;
     }
 
     private void returnActivePickaxeIfAny(ServerLevel lvl, WorkerContractManager.WorkerContract c) {
@@ -766,40 +938,34 @@ public final class DorinMinerManager {
         c.dirty = true;
         manager.getWorkerManager().markDirty();
         BlockPos dst = c.supplyChestPos != null ? c.supplyChestPos : c.dorinOutputChest;
-        if (dst != null && lvl.isLoaded(dst)) {
-            BlockEntity be = lvl.getBlockEntity(dst);
-            if (be instanceof Container cont) {
-                List<ItemStack> rem = WorkerContractManager.depositIntoContainerPublic(cont, List.of(toReturn));
-                SaveGuard.markBlock(lvl, dst);
-                if (rem.isEmpty()) return;
-                toReturn = rem.get(0);
-            }
+        Container cont = openChest(lvl, dst);
+        if (cont != null) {
+            List<ItemStack> rem = WorkerContractManager.depositIntoContainerPublic(cont, List.of(toReturn));
+            markChest(lvl, dst);
+            if (rem.isEmpty()) return;
+            toReturn = rem.get(0);
         }
         c.escrow.add(toReturn);
     }
 
-    private boolean flushEscrow(ServerLevel lvl, WorkerContractManager wm, WorkerContractManager.WorkerContract c) {
-        if (lvl == null || c.escrow.isEmpty()) return true;
-        if (c.dorinOutputChest == null || !lvl.isLoaded(c.dorinOutputChest)) return false;
-        BlockEntity be = lvl.getBlockEntity(c.dorinOutputChest);
-        BlockState bs = lvl.getBlockState(c.dorinOutputChest);
-        Container cont = (bs.getBlock() instanceof ChestBlock cb)
-                ? ChestBlock.getContainer(cb, bs, lvl, c.dorinOutputChest, true)
-                : (be instanceof Container cc ? cc : null);
-        if (cont == null) return false;
-        List<ItemStack> rem = WorkerContractManager.depositIntoContainerPublic(cont, c.escrow.drainAll());
-        SaveGuard.markBlock(lvl, c.dorinOutputChest);
-        if (!rem.isEmpty()) {
-            for (ItemStack r : rem) c.escrow.add(r);
-            c.paused = true;
-            c.pauseReason = "output_full";
-            c.dirty = true;
-            wm.markDirty();
-            HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] DORIN_STOP_REASON {} {} output_full", c.workerId, c.ownerName);
+    /** True once nothing is left in escrow. A chest that is full or gone pauses the job; the items stay in escrow. */
+    private boolean flushEscrow(ServerLevel lvl, WorkerContractManager wm, WorkerContractManager.WorkerContract c, DorinRuntime rt) {
+        if (c.escrow.isEmpty()) return true;
+        if (c.dorinOutputChest != null && !isChestLoaded(lvl, c.dorinOutputChest)) return false;
+        Container cont = openChest(lvl, c.dorinOutputChest);
+        if (cont == null) {
+            pauseWithReason(wm, c, rt, "output_missing", c.dorinOutputChest != null ? c.dorinOutputChest : c.dorinStartPos);
             return false;
         }
+        List<ItemStack> rem = WorkerContractManager.depositIntoContainerPublic(cont, c.escrow.drainAll());
+        markChest(lvl, c.dorinOutputChest);
+        for (ItemStack r : rem) c.escrow.add(r);
         c.dirty = true;
         wm.markDirty();
+        if (!rem.isEmpty()) {
+            pauseWithReason(wm, c, rt, "output_full", c.dorinOutputChest);
+            return false;
+        }
         return true;
     }
 

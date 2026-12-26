@@ -70,6 +70,27 @@ public final class HpGodHoverPolicyTest {
         assertTrue(HpGodHoverPolicy.isTooCloseToPlayer(1.5), "1.5m too close");
         assertTrue(!HpGodHoverPolicy.isTooCloseToPlayer(2.1), "2.1m clear");
 
+        // 6b. A player walking into God: he drifts out to >= 2m, never faster than the cap, and does not run through them
+        double gx = 0.5, gz = 0.0, vx = 0.0, vz = 0.0, maxSpeed = 0.0;
+        for (int i = 0; i < 400; i++) {
+            double[] goal = HpGodHoverPolicy.keepClearOfPlayer(-3.5, 0.0, gx, gz, 0.0, 0.0);
+            double[] v = HpGodHoverPolicy.stepHorizontalVelocity(vx, vz, goal[0], goal[1], gx, gz);
+            vx = v[0];
+            vz = v[1];
+            maxSpeed = Math.max(maxSpeed, Math.hypot(vx, vz));
+            gx += vx;
+            gz += vz;
+        }
+        assertTrue(maxSpeed <= HpGodHoverPolicy.MAX_HORIZ_SPEED_PER_TICK + 1e-9, "clearance never exceeds the drift speed");
+        assertTrue(gx > 1.9, "drifts away from the player instead of through them (x=" + gx + ")");
+        assertClose(-3.5, HpGodHoverPolicy.keepClearOfPlayer(-3.5, 1.0, 5.0, 0.0, 0.0, 0.0)[0], 1e-9, "far enough: normal goal");
+
+        // 6c. Stuck behind a wall or floor: reappear, but only after 3s and never inside the vanish cooldown
+        assertTrue(HpGodHoverPolicy.shouldVanishPastObstacle(4.0, 60, 60L), "3s against a wall reappears beside the player");
+        assertTrue(!HpGodHoverPolicy.shouldVanishPastObstacle(4.0, 59, 60L), "not before 3s");
+        assertTrue(!HpGodHoverPolicy.shouldVanishPastObstacle(4.0, 60, 59L), "vanish cooldown still applies");
+        assertTrue(!HpGodHoverPolicy.shouldVanishPastObstacle(0.5, 600, 600L), "arrived: nothing to do");
+
         // 7. Constants
         assertEquals(200, HpGodHoverPolicy.TALKING_DURATION_TICKS, "talking pauses 10s (200 ticks)");
         assertEquals(4, HpGodHoverPolicy.VANISH_HIDE_TICKS, "vanish hides for 4 ticks");

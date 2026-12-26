@@ -1,19 +1,27 @@
 #!/usr/bin/env python3
 """Isolated live acceptance harness for Phase HP (HP-1 .. HP-16) against MC 26.4.1 via RCON.
 
-Usage:
-  python3 scripts/test-phase-hp.py --host 127.0.0.1 --port 25596 --password-file /path/pw --log /path/latest.log --mode baseline
-  python3 scripts/test-phase-hp.py --host 127.0.0.1 --port 25596 --password-file /path/pw --log /path/latest.log --mode full
+Runs only against an isolated server on 127.0.0.1 with --confirm-non-production.
+Exits non-zero when any criterion fails.
+
+Usage (common: --host 127.0.0.1 --port 25596 --password-file /path/pw --log /path/latest.log --confirm-non-production):
+  python3 scripts/test-phase-hp.py <common> --mode baseline
+  python3 scripts/test-phase-hp.py <common> --mode full
+  python3 scripts/test-phase-hp.py <common> --mode compare --container <isolated container>
+      --before-jar old.jar --after-jar new.jar --installed-jar /path/mods/mc1-human-ai-1.0.0.jar
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import re
+import shutil
 import socket
 import struct
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -26,6 +34,20 @@ TP_LOG_RE = re.compile(
 GAMETIME_RE = re.compile(r"time is (\d+)")
 DISENGAGE_RE = re.compile(r"\[MC1-HUMAN-AI\]\s+(DISENGAGE(?:_NEUTRAL)?)\s+(\S+)\s+FROM\s+(\S+)(?:\s+REASON\s+(\S+))?")
 TICK_RE = re.compile(r"\[Server thread/INFO\]:")
+MSPT_RE = re.compile(r"Average time per tick:\s*([0-9.]+)ms")
+MAX_WIN_RATE_SHIFT_PCT = 10.0  # HP-11: a larger shift must be reported to the reviewer before merging
+PRODUCTION_CONTAINER = "minecraft-server-k9wwdh"
+
+
+def refuse_reason(host: str, container: str, confirmed: bool) -> str | None:
+    """Return why this run must not start, or None for a confirmed, local, isolated server."""
+    if not confirmed:
+        return "pass --confirm-non-production"
+    if host != "127.0.0.1":
+        return "only an isolated server on 127.0.0.1 is allowed"
+    if PRODUCTION_CONTAINER in container or container == "mc-1":
+        return "target container appears to be production"
+    return None
 
 
 class Rcon:
@@ -298,6 +320,122 @@ def run_hp11_duels(
     rcon.cmd("tick rate 20")
     clear_loaded(rcon)
     return results
+
+
+def compare_win_rates(before: dict[str, dict], after: dict[str, dict]) -> dict:
+    """HP-11: NPC win rate per Tier before and after; fails on a shift above 10 points or a Tier without a result."""
+    tiers = {}
+    for label in sorted(set(before) | set(after)):
+        b, a = before.get(label, {}), after.get(label, {})
+        decided = all(r.get("a_wins", 0) + r.get("b_wins", 0) > 0 for r in (b, a))
+        delta = round(a["npc_win_rate_pct"] - b["npc_win_rate_pct"], 1) if decided else None
+        tiers[label] = {
+            "before_pct": b.get("npc_win_rate_pct"),
+            "after_pct": a.get("npc_win_rate_pct"),
+            "delta_points": delta,
+            "pass": delta is not None and abs(delta) <= MAX_WIN_RATE_SHIFT_PCT,
+        }
+    return {"tiers": tiers, "pass": bool(tiers) and all(t["pass"] for t in tiers.values())}
+
+
+def sample_mspt(rcon: Rcon, samples: int = 5) -> float | None:
+    """Mean of several `tick query` averages; each one covers the last 100 ticks (5 s at 20 TPS)."""
+    vals = []
+    for _ in range(samples):
+        time.sleep(5.0)
+        m = MSPT_RE.search(rcon.cmd("tick query") or "")
+        if m:
+            vals.append(float(m.group(1)))
+    return round(sum(vals) / len(vals), 2) if len(vals) == samples else None
+
+
+def test_mspt_unreachable_target(rcon: Rcon, mspt_limit: float) -> dict:
+    """A6: 4 hostile NPCs whose target stands in a sealed obsidian house (no path exists)."""
+    rcon.cmd("tick rate 20")
+    ensure_loaded(rcon, 496, 496, 544, 544)
+    rcon.cmd("fill 500 63 500 540 63 540 minecraft:stone")
+    rcon.cmd("fill 500 64 500 540 74 540 minecraft:air")
+    rcon.cmd("fill 518 63 518 522 67 522 minecraft:obsidian hollow")
+    spawn_bot(rcon, "SealedOpp", 520.5, 64.0, 520.5)
+    npcs = [("Garrett", 508.5, 508.5), ("Riven", 532.5, 508.5), ("Vexia", 508.5, 532.5), ("Kaelen", 532.5, 532.5)]
+    for name, x, z in npcs:
+        spawn_bot(rcon, name, x, 64.0, z)
+        equip_tier(rcon, name, 2)
+    idle = sample_mspt(rcon)
+    for name, _, _ in npcs:
+        cmd_ok(rcon, f"humanai attach {name} swordsman hostile")
+        cmd_ok(rcon, f"humanai testtarget {name} SealedOpp")
+    loaded = sample_mspt(rcon)
+    # Non-vacuous: all four must still be fighting a living target that is still sealed in
+    still_hostile = sum("HOSTILE" in (rcon.cmd(f"humanai status {name}") or "") for name, _, _ in npcs)
+    opp = get_pos(rcon, "SealedOpp")
+    sealed = opp is not None and abs(opp[0] - 520.5) < 1.6 and abs(opp[2] - 520.5) < 1.6
+    for name in [n for n, _, _ in npcs] + ["SealedOpp"]:
+        kill_bot(rcon, name)
+    clear_loaded(rcon)
+    return {
+        "mspt_idle": idle,
+        "mspt_4_hostile": loaded,
+        "mspt_limit": mspt_limit,
+        "still_hostile": still_hostile,
+        "target_still_sealed": sealed,
+        "pass": idle is not None and loaded is not None and loaded <= mspt_limit and still_hostile == 4 and sealed,
+    }
+
+
+def compare_input_error(before: Path, after: Path, installed: Path) -> str | None:
+    """Check the three jar paths of --mode compare before anything on the server is touched."""
+    for jar in (before, after, installed):
+        if jar.suffix != ".jar" or not jar.is_file():
+            return f"not a jar file: {jar}"
+    if (Path(__file__).resolve().parent.parent / "mods-custom") in installed.resolve().parents:
+        return "--installed-jar must be the isolated server's own mods folder, not mods-custom of this repository"
+    if installed.resolve() in (before.resolve(), after.resolve()):
+        return "--installed-jar is overwritten during the run, pass copies as --before-jar and --after-jar"
+    if hashlib.sha256(before.read_bytes()).digest() == hashlib.sha256(after.read_bytes()).digest():
+        return "--before-jar and --after-jar are the same build"
+    return None
+
+
+def restart_with_jar(rcon: Rcon, container: str, jar: Path, installed: Path) -> None:
+    rcon.close()
+    shutil.copyfile(jar, installed)
+    subprocess.run(["docker", "restart", container], check=True)
+    deadline = time.time() + 200.0
+    while True:
+        try:
+            if "players online" in rcon.cmd("list"):
+                break
+        except (OSError, RuntimeError):
+            rcon.close()
+        if time.time() > deadline:
+            raise RuntimeError("Server did not become RCON ready within 200s")
+        time.sleep(2.0)
+    prepare_world(rcon)
+
+
+def run_compare(rcon: Rcon, log_path: Path, args: argparse.Namespace) -> dict[str, dict]:
+    """HP-11 and the A6 MSPT load on both builds; the original jar is always put back."""
+    installed = Path(args.installed_jar)
+    original = installed.with_name(installed.name + ".hp11-original")
+    shutil.copyfile(installed, original)
+    duels: dict[str, dict] = {}
+    mspt: dict[str, dict] = {}
+    try:
+        for label, jar in (("before", args.before_jar), ("after", args.after_jar)):
+            restart_with_jar(rcon, args.container, Path(jar), installed)
+            duels[label] = run_hp11_duels(rcon, log_path, args.duels_per_tier)
+            try:
+                mspt[label] = test_mspt_unreachable_target(rcon, args.mspt_limit)
+            except RuntimeError as exc:  # an older build may not know every command
+                mspt[label] = {"pass": False, "error": str(exc)}
+    finally:
+        restart_with_jar(rcon, args.container, original, installed)
+        original.unlink()
+    return {
+        "HP-11": {**compare_win_rates(duels["before"], duels["after"]), "before": duels["before"], "after": duels["after"]},
+        "MSPT-4-HOSTILE": {"before": mspt["before"], "after": mspt["after"], "pass": mspt["after"]["pass"]},
+    }
 
 
 def build_tank(rcon: Rcon, ox: int, oz: int, roof_block: str | None = None, bell: bool = False, player_plank: bool = False) -> None:
@@ -615,17 +753,27 @@ def test_hp6(rcon: Rcon) -> dict:
             chk = rcon.cmd(f"execute if block 330 {wy} {wz} minecraft:cobblestone")
             if "Test passed" not in (chk or ""):
                 wall_broken += 1
+    # Escaping by blink alone is not enough: a cage block touching the NPC must really be gone
+    cage_broken = [
+        list(tgt) for _, _, tgt in placements
+        if tgt != (337, 66, 214)  # roof support, does not touch the NPC
+        and "Test passed" not in (rcon.cmd(f"execute if block {tgt[0]} {tgt[1]} {tgt[2]} minecraft:cobblestone") or "")
+    ]
     kill_bot(rcon, "Riven")
     kill_bot(rcon, "CageOpp")
     rcon.cmd("tick rate 20")
     return {
+        "adjacent_cage_blocks_broken": cage_broken,
         "player_placed_blocks": placed_ok,
         "expected_placed": len(placements),
         "failed_targets": failed_targets,
         "escape_ticks": gt1 - gt0,
         "escaped": escaped,
         "preexisting_wall_broken": wall_broken,
-        "pass": placed_ok == len(placements) and escaped and wall_broken == 0 and (gt1 - gt0) <= 320,
+        "pass": (
+            placed_ok == len(placements) and escaped and bool(cage_broken)
+            and wall_broken == 0 and (gt1 - gt0) <= 320
+        ),
     }
 
 
@@ -695,45 +843,64 @@ def test_hp10(rcon: Rcon) -> dict:
     return {"thalassa_y": pos[1] if pos else None, "stayed_underwater": stayed_under, "pass": stayed_under}
 
 
-def build_pool_8(rcon: Rcon, ox: int, oz: int) -> None:
-    """8-block deep open pool (water y=56..63, dry grass rim y=63 around outside)."""
+def build_pool_8(rcon: Rcon, ox: int, oz: int, rim: int = 0) -> None:
+    """8-block deep open pool (water y=56..63) whose grass rim stands `rim` blocks above the water."""
     ensure_loaded(rcon, ox - 8, oz - 8, ox + 8, oz + 8)
     rcon.cmd(f"fill {ox-5} 52 {oz-5} {ox+5} 72 {oz+5} minecraft:air")
     rcon.cmd(f"fill {ox-5} 52 {oz-5} {ox+5} 55 {oz+5} minecraft:stone")
-    rcon.cmd(f"fill {ox-5} 56 {oz-5} {ox+5} 63 {oz+5} minecraft:grass_block")
+    rcon.cmd(f"fill {ox-5} 56 {oz-5} {ox+5} {63+rim} {oz+5} minecraft:grass_block")
+    if rim:
+        rcon.cmd(f"fill {ox-2} 64 {oz-2} {ox+2} {63+rim} {oz+2} minecraft:air")
     rcon.cmd(f"fill {ox-2} 56 {oz-2} {ox+2} 63 {oz+2} minecraft:water")
+
+
+def on_pool_rim(pos: tuple[float, float, float], ox: int, oz: int, rim: int) -> bool:
+    """Standing on the rim, not just bobbing at the surface above the 5x5 water area."""
+    return pos[1] >= 63.9 + rim and max(abs(pos[0] - (ox + 0.5)), abs(pos[2] - (oz + 0.5))) > 2.2
 
 
 def test_hp12(rcon: Rcon) -> dict:
     rcon.cmd("tick rate 60")
     results = {}
     cases = [
-        ("Cedric", "merchant", "stationary"),
-        ("Cedric", "merchant", "moving"),
-        ("Rowan", "patrol", "stationary"),
-        ("Rowan", "patrol", "moving"),
-        ("Sera", "companion", "stationary"),
-        ("Sera", "companion", "moving"),
-        ("Bram", "builder", "stationary"),
-        ("Bram", "builder", "moving"),
+        ("Cedric", "merchant", "stationary", 0),
+        ("Cedric", "merchant", "moving", 0),
+        ("Rowan", "patrol", "stationary", 0),
+        ("Rowan", "patrol", "moving", 0),
+        ("Sera", "companion", "stationary", 0),
+        ("Sera", "companion", "moving", 0),
+        ("Bram", "builder", "stationary", 0),
+        ("Bram", "builder", "moving", 0),
+        ("Cedric", "merchant", "stationary", 2),
+        ("Rowan", "patrol", "moving", 2),
+        ("Sera", "companion", "stationary", 2),
+        ("Sera", "companion", "moving", 2),
+        ("Bram", "builder", "stationary", 2),
     ]
-    for idx, (name, role, motion) in enumerate(cases):
-        ox, oz = idx * 18, 260
-        build_pool_8(rcon, ox, oz)
+    for idx, (name, role, motion, rim) in enumerate(cases):
+        ox, oz = (idx % 8) * 18, 260 + (idx // 8) * 20
+        stand_y = 64.0 + rim
+        build_pool_8(rcon, ox, oz, rim)
         spawn_bot(rcon, name, ox + 0.5, 57.0, oz + 0.5)
         helper_name = None
         if role == "merchant":
             cmd_ok(rcon, f"humanai merchant {name} mc1_test_villager_{name}_{idx}")
             if motion == "moving":
                 helper_name = f"PoolGoal{idx}"
-                spawn_bot(rcon, helper_name, ox + 4.5, 64.0, oz + 0.5)
+                spawn_bot(rcon, helper_name, ox + 4.5, stand_y, oz + 0.5)
                 cmd_ok(rcon, f"humanai merchantwalk {name} {helper_name}")
         elif role == "patrol":
             gx = ox + 0.5 if motion == "stationary" else ox + 4.5
-            cmd_ok(rcon, f"humanai attach {name} archer patrol {gx} 64.0 {oz+0.5}")
+            cmd_ok(rcon, f"humanai attach {name} archer patrol {gx} {stand_y} {oz+0.5}")
         elif role == "companion":
-            gx = ox + 0.5 if motion == "stationary" else ox + 4.5
-            cmd_ok(rcon, f"humanai attach {name} knight patrol {gx} 64.0 {oz+0.5}")
+            # A real companion with an owner on the rim: guarding its spot, or following the owner
+            helper_name = f"PoolOwn{idx}"
+            spawn_bot(rcon, helper_name, ox + 4.5, stand_y, oz + 0.5)
+            cmd_ok(rcon, f"humanai attach {name} knight patrol {ox+0.5} {stand_y} {oz+0.5}")
+            mode = "guard" if motion == "stationary" else "follow"
+            res = cmd_ok(rcon, f"humanai companion {name} {helper_name} {mode}")
+            if "assigned to" not in res:
+                raise RuntimeError(f"HP-12 companion not assigned: {res!r}")
         else:
             if motion == "moving":
                 helper_name = f"BramOwn{idx}"
@@ -749,15 +916,14 @@ def test_hp12(rcon: Rcon) -> dict:
             pos = get_pos(rcon, name)
             last_pos = pos
             if pos is None:
-                ok = False
                 break
-            if pos[1] >= 63.9:
+            if on_pool_rim(pos, ox, oz, rim):
                 ok = True
                 break
             time.sleep(0.25)
-        results[f"{name}_{motion}"] = ok
+        results[f"{name}_{motion}_rim{rim}"] = ok
         if not ok:
-            print(f"[HP-12] {name}_{motion} FAILED last_pos={last_pos}", flush=True)
+            print(f"[HP-12] {name}_{motion}_rim{rim} FAILED last_pos={last_pos}", flush=True)
         if role == "builder" and motion == "moving":
             rcon.cmd(f"humanai builder cancel {name}")
         kill_bot(rcon, name)
@@ -765,6 +931,100 @@ def test_hp12(rcon: Rcon) -> dict:
             kill_bot(rcon, helper_name)
     rcon.cmd("tick rate 20")
     return {"npcs": results, "pass": all(results.values())}
+
+
+def count_blocks(rcon: Rcon, a: tuple[int, int, int], b: tuple[int, int, int], block: str) -> int:
+    total = 0
+    for x in range(a[0], b[0] + 1):
+        for y in range(a[1], b[1] + 1):
+            for z in range(a[2], b[2] + 1):
+                if "Test passed" in (rcon.cmd(f"execute if block {x} {y} {z} {block}") or ""):
+                    total += 1
+    return total
+
+
+def set_marker(rcon: Rcon, owner: str, pos: tuple[int, int, int], which: str) -> None:
+    want = f"{which.upper()} {pos[0]} {pos[1]} {pos[2]}"
+    for _ in range(5):
+        rcon.cmd(f"tp {owner} {pos[0]} {pos[1]} {pos[2]}")
+        res = cmd_ok(rcon, f"humanai builder marker {owner} {which}")
+        if res.startswith(want):
+            return
+    raise RuntimeError(f"Marker {which} landed on the wrong block: wanted {want!r}, got {res!r}")
+
+
+def wait_builder_idle(rcon: Rcon, bot: str, timeout: float) -> tuple[bool, str]:
+    deadline = time.time() + timeout
+    status = ""
+    while time.time() < deadline:
+        status = (rcon.cmd(f"humanai builder status {bot}") or "").strip()
+        if status.startswith("IDLE"):
+            return True, status
+        time.sleep(0.5)
+    return False, status
+
+
+def test_bram_underwater(rcon: Rcon) -> dict:
+    """A9: Bram must finish MOVE and BLUEPRINT whose blocks are under water, more than 4.6 blocks from any shore."""
+    # Production runs with BRAM_CONTRACT_V2=false
+    cmd_ok(rcon, "humanai builder flag false")
+    ensure_loaded(rcon, -4, 496, 48, 528)
+    rcon.cmd("fill 0 56 500 44 63 524 minecraft:stone")
+    rcon.cmd("fill 0 64 500 44 74 524 minecraft:air")
+    rcon.cmd("fill 2 60 502 42 63 522 minecraft:water")
+    owner, bot = "LakeOwner", "Bram"
+    spawn_bot(rcon, owner, 1.5, 64.0, 512.5)
+    rcon.cmd(f"effect give {owner} minecraft:water_breathing infinite 0 true")
+    bricks = "minecraft:stone_bricks"
+
+    # MOVE: a 5x3x4 block standing on the lake floor, 10 blocks along the lake
+    src_a, src_b = (10, 60, 510), (14, 62, 513)
+    dst_a, dst_b = (24, 60, 510), (28, 62, 513)
+    rcon.cmd(f"fill 10 60 510 14 62 513 {bricks}")
+    before = count_blocks(rcon, src_a, src_b, bricks)
+    set_marker(rcon, owner, src_a, "pos1")
+    set_marker(rcon, owner, src_b, "pos2")
+    set_marker(rcon, owner, dst_a, "dest")
+    rcon.cmd(f"tp {owner} 1.5 64.0 512.5")
+    spawn_bot(rcon, bot, 1.5, 64.0, 510.5)
+    started = cmd_ok(rcon, f"humanai builder start {bot} {owner} move grandmaster none north")
+    rcon.cmd("tick rate 100")
+    move_done, move_status = wait_builder_idle(rcon, bot, 180.0)
+    rcon.cmd("tick rate 20")
+    src_left = count_blocks(rcon, src_a, src_b, bricks)
+    dst_built = count_blocks(rcon, dst_a, dst_b, bricks)
+    move_ok = started.startswith("STARTED") and move_done and before == 60 and src_left == 0 and dst_built == before
+    if not move_done:
+        rcon.cmd(f"humanai builder cancel {bot}")
+
+    # BLUEPRINT: a wall on the lake floor, materials from a chest beside it (wall_segment = 109 bricks)
+    rcon.cmd("fill 10 60 505 40 63 519 minecraft:water")
+    rcon.cmd("setblock 14 60 510 minecraft:chest")
+    for slot in range(3):
+        rcon.cmd(f"item replace block 14 60 510 container.{slot} with {bricks} 64")
+    rcon.cmd(f"clear {owner}")
+    rcon.cmd(f"clear {bot}")
+    set_marker(rcon, owner, (18, 60, 510), "pos1")
+    rcon.cmd(f"tp {owner} 1.5 64.0 512.5")
+    rcon.cmd(f"tp {bot} 1.5 64.0 510.5")
+    started_bp = cmd_ok(rcon, f"humanai builder start {bot} {owner} blueprint grandmaster wall_segment north")
+    rcon.cmd("tick rate 100")
+    bp_done, bp_status = wait_builder_idle(rcon, bot, 180.0)
+    rcon.cmd("tick rate 20")
+    built = count_blocks(rcon, (18, 60, 510), (26, 65, 512), bricks)
+    chest_raw = rcon.cmd("data get block 14 60 510 Items") or ""
+    chest_left = sum(int(n) for n in re.findall(r"count:\s*(\d+)", chest_raw))
+    bp_ok = started_bp.startswith("STARTED") and bp_done and built == 109 and chest_left == 192 - 109
+    if not bp_done:
+        rcon.cmd(f"humanai builder cancel {bot}")
+    kill_bot(rcon, bot)
+    kill_bot(rcon, owner)
+    clear_loaded(rcon)
+    return {
+        "move": {"blocks": before, "src_left": src_left, "dst_built": dst_built, "status": move_status, "pass": move_ok},
+        "blueprint": {"built": built, "chest_left": chest_left, "status": bp_status, "pass": bp_ok},
+        "pass": move_ok and bp_ok,
+    }
 
 
 def test_hp13(rcon: Rcon) -> dict:
@@ -779,30 +1039,38 @@ def test_hp13(rcon: Rcon) -> dict:
     spawn_bot(rcon, "RiverGoal", 29.5, 64.0, 315.5)
     cmd_ok(rcon, "humanai merchant Cedric mc1_v_cedric_r")
     cmd_ok(rcon, "humanai merchantwalk Cedric RiverGoal")
-    max_z = 315.5
-    min_y = 64.0
-    t_end = time.time() + 10.0
-    while time.time() < t_end:
-        p = get_pos(rcon, "Cedric")
-        if p:
-            max_z = max(max_z, p[2])
-            min_y = min(min_y, p[1])
-        time.sleep(0.25)
+    bridge = watch_river_crossing(rcon, "Cedric", 15.0)
     # Remove bridge & verify swims surface instead of sinking
     rcon.cmd("fill 15 63 330 24 63 332 minecraft:water")
     rcon.cmd("tp Cedric 10.5 64.0 315.5")
     cmd_ok(rcon, "humanai merchantwalk Cedric RiverGoal")
-    swim_min_y = 64.0
-    t_end2 = time.time() + 8.0
-    while time.time() < t_end2:
-        p = get_pos(rcon, "Cedric")
-        if p:
-            swim_min_y = min(swim_min_y, p[1])
-        time.sleep(0.25)
+    swim = watch_river_crossing(rcon, "Cedric", 15.0)
     kill_bot(rcon, "Cedric")
     kill_bot(rcon, "RiverGoal")
     rcon.cmd("tick rate 20")
-    return {"used_bridge_max_z": round(max_z, 1), "min_y_bridge": round(min_y, 2), "swim_min_y": round(swim_min_y, 2), "pass": max_z >= 325.0 and swim_min_y >= 62.0}
+    return {
+        "bridge": bridge,
+        "swim": swim,
+        "pass": bridge["arrived"] and bridge["max_z"] >= 325.0 and swim["arrived"] and swim["min_y"] >= 62.0,
+    }
+
+
+def on_far_bank(pos: tuple[float, float, float]) -> bool:
+    """River water is x=15..24: arrived means standing on the ground beyond it."""
+    return pos[0] >= 25.0 and pos[1] >= 63.9
+
+
+def watch_river_crossing(rcon: Rcon, name: str, timeout: float) -> dict:
+    max_z, min_y, arrived = 315.5, 64.0, False
+    deadline = time.time() + timeout
+    while time.time() < deadline and not arrived:
+        p = get_pos(rcon, name)
+        if p:
+            max_z = max(max_z, p[2])
+            min_y = min(min_y, p[1])
+            arrived = on_far_bank(p)
+        time.sleep(0.25)
+    return {"arrived": arrived, "max_z": round(max_z, 1), "min_y": round(min_y, 2)}
 
 
 def test_hp14(rcon: Rcon, log_path: Path) -> dict:
@@ -1013,29 +1281,62 @@ def audit_hp9(duel_slices: list[tuple[str, str]], active_meta: dict | None = Non
     }
 
 
+def failed_criteria(report: dict[str, dict]) -> list[str]:
+    return [k for k, v in report.items() if not v.get("pass")]
+
+
+def finish(report: dict[str, dict]) -> int:
+    failed = failed_criteria(report)
+    print("=== FULL REPORT JSON ===")
+    print(json.dumps(report, indent=2))
+    print(f"FAILED: {', '.join(failed)}" if failed else "ALL PASSED", flush=True)
+    return 1 if failed else 0
+
+
+def prepare_world(rcon: Rcon) -> None:
+    rcon.cmd("gamerule spawn_mobs false")
+    rcon.cmd("gamerule advance_weather false")
+    rcon.cmd("gamerule doMobSpawning false")
+    rcon.cmd("gamerule doWeatherCycle false")
+    rcon.cmd("kill @e[type=!player]")
+    rcon.cmd("time set 6000")
+    rcon.cmd("weather clear")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=25596)
     ap.add_argument("--password-file", required=True)
     ap.add_argument("--log", required=True)
-    ap.add_argument("--mode", choices=["baseline", "full"], required=True)
+    ap.add_argument("--mode", choices=["baseline", "full", "compare"], required=True)
     ap.add_argument("--duels-per-tier", type=int, default=30)
     ap.add_argument("--skip-hp11", action="store_true")
+    ap.add_argument("--mspt-limit", type=float, default=35.0, help="Highest allowed MSPT with 4 hostile NPCs")
+    ap.add_argument("--container", default="", help="Isolated server container, restarted by --mode compare")
+    ap.add_argument("--before-jar", default="", help="Mod jar of the old build (--mode compare)")
+    ap.add_argument("--after-jar", default="", help="Mod jar of the new build (--mode compare)")
+    ap.add_argument("--installed-jar", default="", help="Mod jar inside the isolated server's mods folder (--mode compare)")
+    ap.add_argument("--confirm-non-production", action="store_true")
     args = ap.parse_args()
+    refused = refuse_reason(args.host, args.container, args.confirm_non_production)
+    if not refused and args.mode == "compare":
+        refused = (
+            compare_input_error(Path(args.before_jar), Path(args.after_jar), Path(args.installed_jar))
+            if args.container else "--mode compare needs --container"
+        )
+    if refused:
+        print(f"REFUSED: {refused}", file=sys.stderr)
+        return 2
 
     pw = Path(args.password_file).read_text(encoding="utf-8").strip()
     log_path = Path(args.log)
     rcon = Rcon(args.host, args.port, pw)
     rcon.connect()
     try:
-        rcon.cmd("gamerule spawn_mobs false")
-        rcon.cmd("gamerule advance_weather false")
-        rcon.cmd("gamerule doMobSpawning false")
-        rcon.cmd("gamerule doWeatherCycle false")
-        rcon.cmd("kill @e[type=!player]")
-        rcon.cmd("time set 6000")
-        rcon.cmd("weather clear")
+        if args.mode == "compare":
+            return finish(run_compare(rcon, log_path, args))
+        prepare_world(rcon)
 
         if args.mode == "baseline":
             hp11 = run_hp11_duels(rcon, log_path, args.duels_per_tier)
@@ -1065,13 +1366,19 @@ def main() -> int:
         print("HP-10:", report["HP-10"], flush=True)
         duel_slices: list[tuple[str, str]] = []
         if not args.skip_hp11:
-            report["HP-11-post"] = run_hp11_duels(rcon, log_path, args.duels_per_tier, duel_windows=duel_slices)
+            tiers = run_hp11_duels(rcon, log_path, args.duels_per_tier, duel_windows=duel_slices)
+            # Win rates are judged against the old build by --mode compare; here every Tier must at least produce results
+            report["HP-11-post"] = {"tiers": tiers, "pass": all(t["a_wins"] + t["b_wins"] > 0 for t in tiers.values())}
         active_meta, active_slice = test_hp9_active_combat_blinks(rcon, log_path)
         duel_slices.append(("active_hp9", active_slice))
         report["HP-12"] = test_hp12(rcon)
         print("HP-12:", report["HP-12"], flush=True)
         report["HP-13"] = test_hp13(rcon)
         print("HP-13:", report["HP-13"], flush=True)
+        report["BRAM-UNDERWATER"] = test_bram_underwater(rcon)
+        print("BRAM-UNDERWATER:", report["BRAM-UNDERWATER"], flush=True)
+        report["MSPT-4-HOSTILE"] = test_mspt_unreachable_target(rcon, args.mspt_limit)
+        print("MSPT-4-HOSTILE:", report["MSPT-4-HOSTILE"], flush=True)
         report["HP-14"] = test_hp14(rcon, log_path)
         print("HP-14:", report["HP-14"], flush=True)
         hp15, hp16 = test_hp15_and_hp16(rcon)
@@ -1082,9 +1389,7 @@ def main() -> int:
         clear_loaded(rcon)
         report["HP-9"] = audit_hp9(duel_slices, active_meta=active_meta)
         print("HP-9:", report["HP-9"], flush=True)
-        print("=== FULL REPORT JSON ===")
-        print(json.dumps(report, indent=2))
-        return 0
+        return finish(report)
     finally:
         rcon.close()
 

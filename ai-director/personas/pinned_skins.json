@@ -400,7 +400,7 @@
     "png_file": "ai-director/skins/alder.png"
   },
   "odette": {
-    "mc_name": "Odette",
+    "mc_name": "Odette_Broker",
     "display_name": "Odette the Broker",
     "skin_source": "Countess",
     "model": "slim",
@@ -420,7 +420,7 @@
     "png_file": "ai-director/skins/lucan.png"
   },
   "dorin": {
-    "mc_name": "Dorin",
+    "mc_name": "Dorin_Deepdelve",
     "display_name": "Dorin Deepdelve",
     "skin_source": "DwarvenSmith",
     "model": "classic",
