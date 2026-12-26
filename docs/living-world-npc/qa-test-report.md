@@ -247,3 +247,32 @@ Chạy trên server cô lập `/home/ubuntu/mc1-h0-probe` (`127.0.0.1:25598`, `-
 
 - **Dọn dẹp:** `H4_TEST_EXIT=0`, `TEARDOWN_OK`.
 - **Mục chưa chạy (giữ nguyên minh bạch):** `HP-17` (chủ dự án xem God trên client thật), `HT-11` (chủ dự án đánh 3 trận thật duyệt Combat Bark).
+
+---
+
+## 11. Báo Cáo Phase `H5` — Đồng Đội Chiến Đấu v2 (`feat/phase-h` • Jar SHA-256 `ec1a193b4c4a4ec08f00de24a893e0b32d852e26909cd65f82120dc52b22ef7a`)
+
+- **Final H5 Jar:** `mods-custom/mc1-human-ai-1.0.0.jar` (`461,642` bytes).
+- **Commits:** `78952c9` (`H5CompanionPolicy` + `H5CompanionPolicyTest` 41 assertions) → `6c7f381` (nối Java Companion v2: định vị `10t/12m`, chặn bắn đồng minh `0` friendly fire, scale trang bị, `/humanai companionv2`) → `ba09054` (Python hiring, trả trước Emerald/Block, tạm dừng offline, unit tests) → `a591ed8` (bỏ cộng đúp `playerOtherDmg` & chặn chủ vô tình gắn đồng đội làm `ownerAttackTargetUuid`) → `5ed99ed` (chấp nhận `minecraft:emerald_block` có thối lẻ cho cả thuê mới lẫn gia hạn + khôi phục `paused_companions` và các trường v2 khi reload) → final H5 jar, harness & báo cáo QA.
+- **Kiểm thử offline:**
+  - Java (`scripts/test-human-ai-java.sh`): **14/14 suites, 12,775 assertions PASS** (`H5CompanionPolicyTest`: `41` assertions; `[SIM-200] recruit=0.0% veteran=26.0% elite=56.5%` `<= 60.0%`).
+  - Python `pyflakes src tests`: **0 lỗi**.
+  - Python `tests/test_phase_h5_companion.py`: **9/9 OK**.
+  - Python full suite (`unittest discover -s tests -q`): **252/252 OK**.
+  - `docker compose --env-file .env.example config --quiet`: **exit 0**.
+- **Lỗi thật/harness bắt được & đã xử lý trong live acceptance:**
+  1. `HumanAiManager.onAfterDamage` cộng đúp sát thương đồng đội vào `playerOtherDmg` và chưa chặn chủ vô tình chọn đồng đội làm mục tiêu tấn công → đã sửa ở `a591ed8`.
+  2. Harness `scripts/test-phase-h5.py`: thêm polling `list` cho `spawn_bot`/`kill_bot`, giữ Zombie sống bằng `time set noon` + `iron_helmet` + `fire_resistance` + gamerule tắt quái/chu kỳ ngày đêm, đọc đúng định dạng log `MODE (\S+)`, tắt tự hồi máu & `saturation` khi kiểm `Elara` hồi máu, và `tick sprint 70` sau khi đăng nhập `OwnerH5` để xóa miễn sát thương `60` tick mặc định của Minecraft vanilla trước khi đo sát thương/chắn tên.
+- **Kiểm thử live server cô lập MC `26.4.1` (`scripts/test-phase-h5.py`, `127.0.0.1:25599`, `--cpus=1.5`, `--memory=3g`, `minecraft:flat`, không nối `dokploy-network`):**
+
+| ID | Kết quả | Bằng chứng đo trực tiếp |
+|---|---|---|
+| **H5-MIXIN-ZERO-ERR** | **Đạt** | `error_lines: []`, `flag_off: "COMPANIONV2_FLAG=false"`, `flag_on: "COMPANIONV2_FLAG=true"` |
+| **H5-ZERO-FRIENDLY-FIRE-ARROWS** | **Đạt** | `cfg: COMPANIONV2_OK bot=Finn owner=OwnerH5 role=FINN tier=VETERAN gear=3 mode=COMPANION_GUARD`, `hp_before: 20.0`, `hp_after: 20.0` |
+| **H5-TACTICAL-ROLES-AND-HEAL** | **Đạt** | `hp_low: 10.0`, `hp_healed: 18.0`, `elara_pos: [12.9, -60.0, -2.4]` (lùi sau chủ `x=20.5`), `garrick_pos: [29.0, -59.6, 1.9]` (áp sát Zombie `x=30.5`) |
+| **H5-GEAR-UPGRADE-AND-CAP** | **Đạt** | `has_iron: true`, `has_diamond: true`, `st6: "COMPANIONV2 bot=Sera owner=OwnerH5 role=SERA tier=ELITE gear=5 mode=COMPANION_FOLLOW"`, `has_neth: true`, `has_prot4: true` |
+| **H5-NO-LOOT-BOOST-AND-NO-DROP** | **Đạt** | `loot_mode: "NONE"`, `drops_after_kill: "Test failed"` (`0` vật phẩm rơi) |
+| **H5-FOUR-CONCURRENT-COMPANIONS** | **Đạt** | `4/4` `COMPANIONV2` đồng thời (`Sera`, `Finn`, `elara`, `Garrick` đều `mode=COMPANION_FOLLOW`) |
+
+- **Dọn dẹp & kiểm tra production:** `H5_TEST_EXIT=0`, `TEARDOWN_OK`; cả `6/6` container production giữ nguyên `StartedAt` và `restarts=0`.
+- **Mục chưa chạy (giữ nguyên minh bạch):** `HP-17` (chủ dự án xem God trên client thật), `HT-11` (chủ dự án đánh 3 trận thật duyệt Combat Bark).

@@ -166,6 +166,19 @@
 | **H4-MOUNT** | **Thú cưỡi `mc1_kestrel_mount` được bảo vệ** | `H4-MOUNT-PROTECTED` | `Invulnerable:1b`, `/kill` xóa sạch không rơi đồ |
 | **H4-GUIDE** | **Chờ khi chủ tụt `>24m` + dẫn đường `5× 2.000` khối qua đa địa hình** | `H4-GUIDE-5X-2000M-AND-WAIT` | Đứng yên (`<=2.5m`) khi chủ cách `35m`; `5/5` tới đích, `max_stuck_ticks <= 200` và `max_no_prog_ticks <= 200` |
 
+### Suite N — Đồng Đội Chiến Đấu v2 (`H5`, `AI_COMPANION_V2=false`)
+
+| ID | Kịch bản kiểm thử | Cách thực hiện | Tiêu chí Đạt |
+|---|---|---|---|
+| **H5-POLICY** | **Hạng `recruit`/`veteran`/`elite` (`8/16/32E`, giảm `25%` khi `wild_rangers >= 15`), trần trang bị bậc `5`, sổ trả trước `24` lượt, chấm điểm ô `12m` cho `4` vai trò, né vực/lava/creeper, chặn bắn đồng minh `3D LOS`, mô phỏng `200` trận mỗi hạng** | `H5CompanionPolicyTest` | `41/41` assertions PASS; tỉ lệ thắng tăng theo hạng và `elite <= 60.0%` khi chủ đứng yên |
+| **H5-PY** | **Bộ phân tích hạng/số lượt gia hạn EN/VI, trần `2` (tắt cờ) vs `4` (bật cờ), thanh toán bằng Emerald lẫn Emerald Block có thối lẻ, không tự rút tiền túi khi hết hạn, nâng trang bị khi gia hạn, hoàn đủ số dư khi hủy, tạm dừng/khôi phục khi chủ offline & qua soft-reload/khởi động lạnh** | `tests/test_phase_h5_companion.py` | `9/9` OK, `pyflakes` sạch |
+| **H5-MIXIN** | **7 Mixin nạp sạch; cờ `companionv2 flag` bật/tắt gọn** | `scripts/test-phase-h5.py` (`H5-MIXIN-ZERO-ERR`) | `0` lỗi Mixin, trả `COMPANIONV2_FLAG=false/true` |
+| **H5-FF** | **Chủ đứng chắn thẳng giữa `Finn` (Cung) và Zombie trong `160` tick (đã xóa miễn sát thương `60` tick sau đăng nhập)** | `H5-ZERO-FRIENDLY-FIRE-ARROWS` | `hp_after == hp_before` (`0` mũi tên trúng chủ) |
+| **H5-ROLES** | **Tắt tự hồi máu & xóa `saturation`, gây `10` sát thương trước khi triệu hồi `Elara`; sau đó cho `Garrick` tiếp cận cùng Zombie** | `H5-TACTICAL-ROLES-AND-HEAL` | `hp_low <= 10.5`, `hp_healed > hp_low`, `elara_pos.x <= 24.0`, `garrick_pos.x > 20.0` |
+| **H5-GEAR** | **Nâng cấp trang bị `Sera` khi gia hạn `2 → 4` và kiểm trần bậc `6 → 5` ở hạng `Elite`** | `H5-GEAR-UPGRADE-AND-CAP` | Có `iron_chestplate`, `diamond_chestplate`, `gear=5`, `netherite_chestplate` + `Protection IV` |
+| **H5-LOOT** | **Đồng đội `Sera` hạ `Riven` thù địch; sau đó tiêu diệt `Sera`** | `H5-NO-LOOT-BOOST-AND-NO-DROP` | `MODE` thuộc `{NONE, BASIC_ONLY}` (không `FULL`), `0` vật phẩm rơi sau khi giết `Sera` |
+| **H5-FOUR** | **`4` đồng đội (`Sera`, `Finn`, `Elara`, `Garrick`) cùng hoạt động cho `4` chủ riêng** | `H5-FOUR-CONCURRENT-COMPANIONS` | Đủ `4/4` trạng thái `COMPANIONV2` đồng thời |
+
 ---
 
 ## 3. Quy Trình Dọn Sạch Bắt Buộc Sau Mọi Đợt Chạy QA
