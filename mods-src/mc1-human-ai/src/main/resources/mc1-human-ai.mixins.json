@@ -4,14 +4,17 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "AbstractVillagerTradeMixin",
+    "ChunkMapLevelAccessor",
     "ChunkMapNpcSpawnMixin",
     "ChunkMapSaveGuardMixin",
     "FarmlandTrampleMixin",
+    "LocalMobCapMixin",
     "MobDespawnNpcMixin",
     "MobSetTargetMixin",
     "MobSpawnReasonMixin",
     "NaturalSpawnerNpcMixin",
     "PlayerListBroadcastMixin",
+    "SpawnStateMobCapMixin",
     "VillagerTradeMixin"
   ],
   "injectors": {

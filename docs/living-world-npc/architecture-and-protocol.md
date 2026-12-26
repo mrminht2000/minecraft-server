@@ -182,6 +182,11 @@ sequenceDiagram
 - **Ghế ngồi** là `item_display` rỗng mang tag `mc1_seat` + `mc1_mount`, bị xóa khi NPC đứng dậy/rời đi/chết/tắt server và được quét lại khi khởi động. Nếu không ngồi được thì NPC khom người nghỉ.
 - **Giới hạn CPU**: tối đa 1 quyết định/giây, 1 lượt quét `9x3x9`/`5s` mỗi NPC, tìm đường dùng chung ngân sách nút của `NpcNavigator`. Đặt `MC1_NPC_IDLE_LIFE=false` để tắt.
 
+### Mob farm khi nhiều người online (`PlayerMobCaps` + `PlayerMobCapPolicy`, `MC1_PLAYER_MOB_CAPS=true`)
+- **Vấn đề**: game dùng chung một trần quái cho mọi chunk quanh người chơi và đếm quái theo khoảng cách ngang, bỏ qua độ cao. Quái trong hang quanh người này vì vậy chiếm chỗ của mob farm người khác.
+- **Cách xử lý**: khi có từ `2` người chơi thật trong cùng dimension, mỗi người có trần quái thù địch riêng (`70`, theo `getMaxInstancesPerChunk`). Quái chỉ tính cho người chơi ở trong `128` khối, có tính độ cao. Tổng số quái không vượt `70 x số người chơi`. Một người chơi, hoặc nhiều người đứng cùng chỗ, thì số lượng như game gốc.
+- NPC không được tính là người chơi (`NpcSpawnNeutrality`). `/mobcaps` của ServerCore vẫn hiện số theo cách đếm của game gốc. Đặt `MC1_PLAYER_MOB_CAPS=false` để tắt.
+
 ---
 
 ## 8. Nền Hợp Đồng Thợ Làm Thuê, `ItemEscrow` & Hợp Nhất `SaveGuard` (Phase H0.3 / H0.4)
