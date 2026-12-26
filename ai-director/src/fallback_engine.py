@@ -16,7 +16,7 @@ from typing import Any, Callable
 from .llm_brain import NpcDecision
 from .memory_store import normalize_fts_text as _strip_vi
 from .personality import evaluate_message_resonance, get_personality, is_guild_traitor
-from .quest_ledger import detect_quest_chat_intent
+from .quest_ledger import detect_quest_chat_intent, is_quest_turn_in, names_quest
 
 
 @dataclass
@@ -1166,7 +1166,13 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
     is_vi = _is_vietnamese(ctx.message)
 
     # Shared bilingual quest ledger/guide/abandon intent detection (works for BOTH normal & low-rep!)
-    q_intent, q_npc_hint = detect_quest_chat_intent(ctx.message)
+    q_intent, q_npc_hint = detect_quest_chat_intent(ctx.message, has_active=bool(ctx.active_quest_summary))
+    if q_intent and q_intent != "abandon_quest" and not is_guild_traitor(ctx.reputation):
+        # A purchase or a bounty claim wins over a vague quest question.
+        wants_trade = _match_natural_trade(npc, msg, ctx.vip_unlocked) is not None and not ctx.active_quest_summary
+        wants_bounty = npc == "orin" and ctx.unclaimed_bounties > 0 and not names_quest(ctx.message)
+        if wants_trade or wants_bounty:
+            q_intent = None
     if q_intent == "abandon_quest":
         return NpcDecision(
             speech=("Ngươi chắc chắn muốn bỏ nhiệm vụ chứ?" if is_vi else "Are you sure you wish to drop that task?"),
@@ -1193,7 +1199,7 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
     # Reputation lockout for known Guild traitors (always checks Valoria Guild rep, never Syndicate!)
     if is_guild_traitor(ctx.reputation):
         # Quest turn-in / offer must still work offline so players can redeem themselves!
-        if _has_any(msg, ("brought", "finished", "completed", "done with quest", "done", "xong nhiệm vụ", "xong rồi", "xong roi", "mang tới rồi", "hoàn thành", "hoan thanh")):
+        if is_quest_turn_in(ctx.message) or _has_word(msg, ("done",)):
             return NpcDecision(
                 speech=(f"Để ta kiểm tra đồ ngươi mang tới, {p}." if is_vi else f"Let me inspect what you brought, {p}."),
                 emotion="warning",
@@ -1210,6 +1216,7 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
             "tăng danh vọng", "phụ việc", "làm gì để",
         )):
             if ctx.active_quest_summary:
+                # Mentioning the quest is not handing it in: never consume items here.
                 return NpcDecision(
                     speech=(
                         f"Ngươi đang giữ việc dở đấy, {p}: {ctx.active_quest_summary[:120]}."
@@ -1217,8 +1224,8 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
                         else f"Finish the task you already hold, {p}: {ctx.active_quest_summary[:120]}."
                     ),
                     emotion="warning",
-                    tool="complete_quest",
-                    args={},
+                    tool="quest_info",
+                    args={"mode": "list"},
                     reputation_delta=0,
                     memory_note="",
                 )
@@ -1329,13 +1336,22 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
         )
 
     # Quest completion / offer detection across Guild NPCs
+    if is_quest_turn_in(ctx.message):
+        return NpcDecision(
+            speech=f"Let us inspect what you brought, {p}!",
+            emotion="friendly",
+            tool="complete_quest",
+            args={},
+            reputation_delta=0,
+            memory_note="",
+        )
     if _has_word(msg, ("quest", "task", "errand", "work", "job", "nhiệm vụ", "việc gì")):
         if ctx.active_quest_summary:
             return NpcDecision(
                 speech=f"You already carry a Guild task, {p}: {ctx.active_quest_summary[:130]}. Bring back the goods when ready!",
                 emotion="friendly",
-                tool="complete_quest",
-                args={},
+                tool="quest_info",
+                args={"mode": "list"},
                 reputation_delta=0,
                 memory_note="",
             )
@@ -1348,15 +1364,6 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
                 reputation_delta=0,
                 memory_note="",
             )
-    if _has_any(msg, ("brought", "finished", "completed", "done with quest", "xong nhiệm vụ", "mang tới rồi", "hoàn thành")):
-        return NpcDecision(
-            speech=f"Let us inspect what you brought, {p}!",
-            emotion="friendly",
-            tool="complete_quest",
-            args={},
-            reputation_delta=0,
-            memory_note="",
-        )
 
     if npc == "thorne":
         if _has_any(msg, ("sera", "knight", "tank", "shield", "cận chiến")):

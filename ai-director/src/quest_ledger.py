@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import re
+import unicodedata
 from pathlib import Path
 from typing import Any
 
@@ -24,12 +25,14 @@ _QUEST_NPC_ALIASES: dict[str, tuple[str, ...]] = {
     "vesper": ("vesper",),
     "xylar": ("xylar",),
     "valen": ("valen",),
-    "god_aetherion": ("aetherion", "seraph", "god", "than"),
+    "god_aetherion": ("aetherion", "seraph", "god"),
 }
 
 _CONFIRM_EXACT: frozenset[str] = frozenset({
     "yes", "yeah", "yep", "confirm", "ok", "okay", "sure",
-    "u", "uh", "co", "dong y", "xac nhan", "chot", "bo di", "duoc",
+    "yes please", "oke", "okie",
+    "u", "uh", "co", "dong y", "xac nhan", "chot", "bo di", "duoc", "vang", "da", "da vang",
+    "u bo di", "uh bo di", "vang bo di", "dong y bo",
 })
 
 _DENY_EXACT: frozenset[str] = frozenset({
@@ -37,52 +40,153 @@ _DENY_EXACT: frozenset[str] = frozenset({
     "khong", "thoi", "huy", "giu lai", "dung",
 })
 
-_ABANDON_PHRASES: tuple[str, ...] = (
-    "abandon quest", "abandon my quest", "abandon task", "abandon this task",
-    "abandon", "drop quest", "drop my quest", "drop task", "drop this quest",
-    "drop the quest", "cancel quest", "cancel my quest", "cancel task",
-    "quit quest", "quit task", "skip task", "give up quest", "give up this task",
-    "bo nhiem vu", "huy nhiem vu", "bo viec nay", "bo viec", "huy viec",
-    "tu bo nhiem vu", "bo qua nhiem vu", "khong lam nhiem vu",
+_NPC = "|".join(a for aliases in _QUEST_NPC_ALIASES.values() for a in aliases)
+_EN_QUEST = r"(?:quests?|tasks?|errands?|decrees?)"
+
+# Words that name a quest. Without one of these (or a quest item), how/where/reward questions are ordinary chat.
+_QUEST_NOUN_RE = re.compile(rf"\b(?:{_EN_QUEST}|ledger|nhiem vu|sac lenh|viec (?:nay|do|cua))\b")
+
+_KEEP_RE = re.compile(
+    r"\b(?:not|never|don't|dont|won't|wont|can't|cannot|didn't)(?: [\w']+){0,3} (?:abandon|drop|cancel|quit|skip|give up)\b"
+    r"|\b(?:dung|khong|chua|chang)(?: (?:co|bao gio|muon|duoc|he|tu))* (?:bo|huy)\b"
+)
+
+_ABANDON_RES: tuple[re.Pattern[str], ...] = (
+    re.compile(rf"\b(?:abandon|drop(?! off)|cancel|quit|skip|give up)\b(?: [\w']+){{0,3}}? {_EN_QUEST}\b"),
+    re.compile(
+        rf"\b(?:don't|dont|do not|no longer) want (?!another|any|an?\b|more|new|to (?:fail|lose|miss))(?:[\w']+ ){{0,4}}?{_EN_QUEST}\b"
+    ),
+    re.compile(r"\b(?:bo|huy)(?: (?:qua|het|cai|luon|cac))* (?:nhiem vu|sac lenh|viec (?:nay|do|cua))\b"),
+    re.compile(r"\bkhong (?:muon )?(?:lam|theo) (?:cai )?(?:nhiem vu|sac lenh|viec nay)\b"),
+    re.compile(rf"\b(?:drop|abandon|cancel|quit|bo|huy) (?:nhiem vu |viec |cua |my )*(?:{_NPC})\b"),
 )
 
 _GUIDE_PATTERNS: tuple[re.Pattern[str], ...] = (
-    re.compile(r"\b(how|where)\s+(do\s+i|to|can\s+i)\s+(get|find|farm|mine|gather|obtain|craft|complete|finish)\b"),
+    re.compile(r"\b(how|where)\s+(do\s+i|to|can\s+i)\s+(get|find|farm|mine|gather|obtain|craft|complete|finish|do)\b"),
     re.compile(r"\b(guide|tip|tips|hint)\s+(for|on|about)\b"),
     re.compile(r"\b(kiem|tim|lay|thu\s+thap|dao)\b.{0,28}\b(o\s+dau|nhu\s+the\s+nao|the\s+nao|sao)\b"),
     re.compile(r"\b(?:lam\s+sao|lam\s+the\s+nao)\s+(?:de\s+)?(?:kiem|tim|lay|farm|dao|thu\s+thap|che\s+tao|hoan\s+thanh|lam\s+nhiem\s+vu|xong)\b"),
-    re.compile(r"\b(cach\s+kiem|cach\s+tim|cach\s+farm|cach\s+dao|huong\s+dan)\b"),
+    re.compile(r"\blam\s+(?:nhiem\s+vu|sac\s+lenh|viec)\b.{0,12}\b(?:the\s+nao|ra\s+sao|kieu\s+gi)\b"),
+    re.compile(r"\b(cach\s+kiem|cach\s+tim|cach\s+farm|cach\s+dao|cach\s+lam|huong\s+dan)\b"),
 )
 
 _WHERE_PATTERNS: tuple[re.Pattern[str], ...] = (
-    re.compile(r"\bwhere\s+(is|are)\s+(freya|cedric|orin|lyra|aldric|barnaby|eldrin|thorne|vesper|xylar|valen|aetherion|seraph|my\s+npc|the\s+npc)\b"),
+    re.compile(rf"\bwhere(?:'s| is| are)\s+(?:{_NPC}|my\s+npc|the\s+npc)\b"),
+    re.compile(rf"\bwhere\s+(?:do\s+i|can\s+i|to)\s+(?:find|meet|see)\s+(?:{_NPC})\b"),
     re.compile(r"\bwhere\s+(do\s+i|to|can\s+i|should\s+i)\s+(turn\s+in|hand\s+in|deliver|return|report)\b"),
     re.compile(r"\b(tra|nop|giao)\b.{0,24}\b(o\s+dau)\b"),
-    re.compile(r"\b(dang\s+o\s+dau|o\s+dau\s+roi|gap\s+o\s+dau)\b"),
+    re.compile(rf"\b(?:{_NPC})\b.{{0,12}}\bo\s+dau\b"),
 )
 
 _LIST_PATTERNS: tuple[re.Pattern[str], ...] = (
-    re.compile(r"\bwhat\s+are\s+my\s+(quests?|tasks?|errands?)\b"),
-    re.compile(r"\b(show|list|view|check|see)\s+(my\s+)?(active\s+)?(quests?|tasks?|ledger)\b"),
-    re.compile(r"\b(my\s+active\s+quests?|active\s+quests?|quest\s+list|quest\s+progress|quest\s+ledger)\b"),
-    re.compile(r"\bhow\s+many\s+.{0,24}\b(left|remaining|missing|more)\b"),
-    re.compile(r"\bwhat('s|\s+is)\s+(the\s+)?reward\b"),
-    re.compile(r"\bwhat\s+is\s+my\s+(quest|task|errand)\b"),
-    re.compile(r"\b(dang\s+co|co)\s+nhiem\s+vu\s+gi\b"),
-    re.compile(r"\bnhiem\s+vu\s+(cua\s+toi|dang\s+lam|hien\s+tai|con\s+lai)\b"),
-    re.compile(r"\b(con\s+)?thieu\s+bao\s+nhieu\b"),
+    re.compile(rf"\bwhat\s+(?:are|is)\s+my\s+(?:active\s+|current\s+)?{_EN_QUEST}\b"),
+    re.compile(rf"\b(?:what|which)\s+(?:active\s+|current\s+)?{_EN_QUEST}\s+(?:do|am|have)\s+i\b"),
+    re.compile(rf"\bdo\s+i\s+have\s+(?:any\s+|an?\s+)?(?:active\s+)?{_EN_QUEST}\b"),
+    re.compile(r"\b(show|list|view|check|see)\s+(me\s+)?(my\s+)?(active\s+|current\s+)?(quests?|tasks?|ledger)\b"),
+    re.compile(r"\b(active\s+quests?|quest\s+(?:list|progress|ledger|status|log))\b"),
+    re.compile(r"\b(?:dang\s+(?:co|lam|giu|nhan)|(?:toi|ta|minh|tao|em|tui)\s+(?:con\s+)?co)\s+(?:nhung\s+)?(?:nhiem\s+vu|viec)\s+(?:gi|nao)\b"),
+    re.compile(r"\bnhiem\s+vu\s+(cua\s+(?:toi|ta|minh|tao|em|tui)|dang\s+lam|hien\s+tai|con\s+lai)\b"),
     re.compile(r"\btien\s+do\s+nhiem\s+vu\b"),
-    re.compile(r"\b(thuong\s+gi|phan\s+thuong)\b"),
     re.compile(r"\b(xem\s+so|so\s+nhiem\s+vu|aldric'?s?\s+ledger)\b"),
 )
 
-_DROP_TARGET_RE = re.compile(r"\b(?:drop|abandon|cancel|quit|bo|huy)\s+(?:nhiem\s+vu\s+|viec\s+|my\s+)?([a-z0-9_]+)")
+# Too vague on their own: they count only next to a quest word, or while the player holds a quest.
+_BARE_LIST_PATTERNS: tuple[re.Pattern[str], ...] = (
+    re.compile(r"\bhow\s+many\b.{0,24}\b(left|remaining|missing|more)\b"),
+    re.compile(r"\bwhat(?:'s| is)\s+(?:the\s+|my\s+)?reward\b"),
+    re.compile(r"\bthieu\s+bao\s+nhieu\b"),
+    re.compile(r"\b(thuong\s+gi|phan\s+thuong)\b"),
+)
+
+_TURN_IN_RE = re.compile(
+    r"\b(?:here (?:is|are)|here's|brought|finished|completed|all done|done with"
+    rf"|{_EN_QUEST} (?:is )?(?:done|complete)|(?:turn|hand)(?:ing)? (?:it |them |this )?in"
+    r"|xong|hoan thanh|(?:mang|dem) (?:toi|den|du)|(?:nop|tra|giao) (?:nhiem vu|viec|do|hang)|day la|du roi)\b"
+)
+_NOT_TURN_IN_RE = re.compile(
+    r"\b(?:how|where|what|which|lam sao|the nao|o dau|cach|bao gio|khi nao)\b(?!(?:'s| is) (?:the |my )?reward)"
+    r"|\b(?:not|haven't|hasn't|didn't|can't|cannot|before i|chua|khong|sap)\b"
+)
+
+# (accented alias, needs a gathering verb right before it, quest type, target)
+_ITEM_ALIASES: tuple[tuple[str, bool, str, str], ...] = tuple(
+    sorted(
+        (
+            ("pumpkin", False, "deliver_item", "minecraft:pumpkin"),
+            ("bí ngô", False, "deliver_item", "minecraft:pumpkin"),
+            ("wheat", False, "deliver_item", "minecraft:wheat"),
+            ("lúa mì", False, "deliver_item", "minecraft:wheat"),
+            ("cobblestone", False, "deliver_item", "minecraft:cobblestone"),
+            ("đá cuội", False, "deliver_item", "minecraft:cobblestone"),
+            ("clay", False, "deliver_item", "minecraft:clay_ball"),
+            ("đất sét", False, "deliver_item", "minecraft:clay_ball"),
+            ("copper", False, "deliver_item", "minecraft:raw_copper"),
+            ("đồng", True, "deliver_item", "minecraft:raw_copper"),
+            ("quặng đồng", False, "deliver_item", "minecraft:raw_copper"),
+            ("apple", False, "deliver_item", "minecraft:apple"),
+            ("táo", True, "deliver_item", "minecraft:apple"),
+            ("redstone", False, "deliver_item", "minecraft:redstone"),
+            ("amethyst", False, "deliver_item", "minecraft:amethyst_shard"),
+            ("thạch anh tím", False, "deliver_item", "minecraft:amethyst_shard"),
+            ("iron", False, "deliver_item", "minecraft:iron_ingot"),
+            ("sắt", True, "deliver_item", "minecraft:iron_ingot"),
+            ("wool", False, "deliver_item", "minecraft:white_wool"),
+            ("len", True, "deliver_item", "minecraft:white_wool"),
+            ("leather", False, "deliver_item", "minecraft:leather"),
+            ("da thuộc", False, "deliver_item", "minecraft:leather"),
+            ("da", True, "deliver_item", "minecraft:leather"),
+            ("paper", False, "deliver_item", "minecraft:paper"),
+            ("giấy", False, "deliver_item", "minecraft:paper"),
+            ("ink", False, "deliver_item", "minecraft:ink_sac"),
+            ("mực", True, "deliver_item", "minecraft:ink_sac"),
+            ("quartz", False, "deliver_item", "minecraft:quartz"),
+            ("thạch anh", False, "deliver_item", "minecraft:quartz"),
+            ("netherrack", False, "deliver_item", "minecraft:netherrack"),
+            ("magma cream", False, "deliver_item", "minecraft:magma_cream"),
+            ("kem dung nham", False, "deliver_item", "minecraft:magma_cream"),
+            ("lapis", False, "deliver_item", "minecraft:lapis_lazuli"),
+            ("lưu ly", False, "deliver_item", "minecraft:lapis_lazuli"),
+            ("arrow", False, "deliver_item", "minecraft:arrow"),
+            ("mũi tên", False, "deliver_item", "minecraft:arrow"),
+            ("end stone", False, "deliver_item", "minecraft:end_stone"),
+            ("chorus", False, "deliver_item", "minecraft:chorus_fruit"),
+            ("bandit", False, "slay_bandit", "any"),
+            ("brigand", False, "slay_bandit", "any"),
+            ("outlaw", False, "slay_bandit", "any"),
+            ("cướp", False, "slay_bandit", "any"),
+        ),
+        key=lambda row: len(row[0]),
+        reverse=True,
+    )
+)
+_GATHER_VERBS = ("kiếm", "tìm", "lấy", "đào", "farm", "thu thập", "cần", "thiếu", "nộp")
 
 
 def _clean_plain(text: str) -> str:
     plain = _strip_vi(text or "")
     plain = re.sub(r"[^a-z0-9'\s]", " ", plain)
     return re.sub(r"\s+", " ", plain).strip()
+
+
+def _has_accents(text: str) -> bool:
+    return any(ord(ch) > 127 and ch.isalpha() for ch in text)
+
+
+def find_quest_item(raw_message: str) -> tuple[str, str] | None:
+    """Quest (type, target) named in the message; accented text is matched with its accents."""
+    raw = unicodedata.normalize("NFC", raw_message or "").lower()
+    accented = _has_accents(raw)
+    text = re.sub(r"[^\w\s]", " ", raw) if accented else _clean_plain(raw)
+    text = re.sub(r"\s+", " ", text)
+    norm = (lambda s: s) if accented else _clean_plain
+    verbs = "|".join(norm(v) for v in _GATHER_VERBS)
+    for alias, needs_verb, qtype, target in _ITEM_ALIASES:
+        if alias == "da" and not accented:
+            continue  # unaccented "da" may be leather, stone or "already"
+        prefix = rf"\b(?:{verbs})(?: \d+)? " if needs_verb else r"\b"
+        if re.search(rf"{prefix}{re.escape(norm(alias))}(?:s|es)?\b", text):
+            return qtype, target
+    return None
 
 
 def extract_quest_npc_hint(raw_message: str) -> str | None:
@@ -96,34 +200,46 @@ def extract_quest_npc_hint(raw_message: str) -> str | None:
     return None
 
 
-def detect_quest_chat_intent(raw_message: str) -> tuple[str | None, str | None]:
-    """Single shared EN/VI (accented & unaccented) quest intent detector for offline fallback & guards."""
+def is_quest_turn_in(raw_message: str) -> bool:
+    """True only for an explicit 'I finished / here is your item' statement, never for a question."""
+    plain = _clean_plain(raw_message)
+    return bool(_TURN_IN_RE.search(plain)) and not _NOT_TURN_IN_RE.search(plain)
+
+
+def names_quest(raw_message: str) -> bool:
+    return bool(_QUEST_NOUN_RE.search(_clean_plain(raw_message)))
+
+
+def detect_quest_chat_intent(raw_message: str, *, has_active: bool = True) -> tuple[str | None, str | None]:
+    """Shared EN/VI (accented & unaccented) quest intent detector for the offline fallback & guards.
+
+    Returns None for ordinary merchant chat (buying, hiring, bounties) and for turn-in statements.
+    """
     plain = _clean_plain(raw_message)
     if not plain:
         return None, None
-    # Ambiguous phrases MUST never trigger abandon!
-    if plain in {"thoi", "khoi", "met qua", "chan qua", "never mind", "nevermind", "forget it"}:
-        return None, None
-
     npc_hint = extract_quest_npc_hint(raw_message)
 
     # 1. Explicit abandon intent (always requires 30s server confirmation downstream!)
-    if any(re.search(rf"(?<![a-z0-9]){re.escape(ph)}(?![a-z0-9])", plain) for ph in _ABANDON_PHRASES):
-        return "abandon_quest", npc_hint
-    m_drop = _DROP_TARGET_RE.search(plain)
-    if m_drop and m_drop.group(1) in {a for al in _QUEST_NPC_ALIASES.values() for a in al}:
+    if not _KEEP_RE.search(plain) and any(pat.search(plain) for pat in _ABANDON_RES):
         return "abandon_quest", npc_hint
 
+    about_quest = names_quest(raw_message) or find_quest_item(raw_message) is not None
+
     # 2. How-to / where-to-find guide query
-    if any(pat.search(plain) for pat in _GUIDE_PATTERNS):
+    if about_quest and any(pat.search(plain) for pat in _GUIDE_PATTERNS):
         return "quest_info_guide", npc_hint
 
     # 3. Where is NPC / turn-in location query
     if any(pat.search(plain) for pat in _WHERE_PATTERNS):
         return "quest_info_where", npc_hint
 
-    # 4. Active quest list / missing count / reward query
+    # 4. Active quest list / missing count / reward query (never when the player is handing the quest in)
+    if is_quest_turn_in(raw_message):
+        return None, None
     if any(pat.search(plain) for pat in _LIST_PATTERNS):
+        return "quest_info_list", npc_hint
+    if (about_quest or has_active) and any(pat.search(plain) for pat in _BARE_LIST_PATTERNS):
         return "quest_info_list", npc_hint
 
     return None, None
@@ -232,55 +348,7 @@ class QuestGuideBook:
         return self._guides.get(self.key_for(quest_type, target))
 
     def find_target_from_message(self, raw_message: str) -> tuple[str, str] | None:
-        plain = _clean_plain(raw_message)
-        if not plain:
-            return None
-        extra_aliases: dict[str, tuple[str, str]] = {
-            "pumpkin": ("deliver_item", "minecraft:pumpkin"),
-            "bi ngo": ("deliver_item", "minecraft:pumpkin"),
-            "wheat": ("deliver_item", "minecraft:wheat"),
-            "lua mi": ("deliver_item", "minecraft:wheat"),
-            "cobblestone": ("deliver_item", "minecraft:cobblestone"),
-            "da cuoi": ("deliver_item", "minecraft:cobblestone"),
-            "clay": ("deliver_item", "minecraft:clay_ball"),
-            "dat set": ("deliver_item", "minecraft:clay_ball"),
-            "copper": ("deliver_item", "minecraft:raw_copper"),
-            "dong": ("deliver_item", "minecraft:raw_copper"),
-            "apple": ("deliver_item", "minecraft:apple"),
-            "tao": ("deliver_item", "minecraft:apple"),
-            "redstone": ("deliver_item", "minecraft:redstone"),
-            "amethyst": ("deliver_item", "minecraft:amethyst_shard"),
-            "thach anh tim": ("deliver_item", "minecraft:amethyst_shard"),
-            "iron": ("deliver_item", "minecraft:iron_ingot"),
-            "sat": ("deliver_item", "minecraft:iron_ingot"),
-            "wool": ("deliver_item", "minecraft:white_wool"),
-            "len": ("deliver_item", "minecraft:white_wool"),
-            "leather": ("deliver_item", "minecraft:leather"),
-            "da thuoc": ("deliver_item", "minecraft:leather"),
-            "paper": ("deliver_item", "minecraft:paper"),
-            "giay": ("deliver_item", "minecraft:paper"),
-            "ink": ("deliver_item", "minecraft:ink_sac"),
-            "muc": ("deliver_item", "minecraft:ink_sac"),
-            "quartz": ("deliver_item", "minecraft:quartz"),
-            "thach anh": ("deliver_item", "minecraft:quartz"),
-            "netherrack": ("deliver_item", "minecraft:netherrack"),
-            "magma cream": ("deliver_item", "minecraft:magma_cream"),
-            "kem dung nham": ("deliver_item", "minecraft:magma_cream"),
-            "lapis": ("deliver_item", "minecraft:lapis_lazuli"),
-            "luu ly": ("deliver_item", "minecraft:lapis_lazuli"),
-            "arrow": ("deliver_item", "minecraft:arrow"),
-            "mui ten": ("deliver_item", "minecraft:arrow"),
-            "end stone": ("deliver_item", "minecraft:end_stone"),
-            "chorus": ("deliver_item", "minecraft:chorus_fruit"),
-            "bandit": ("slay_bandit", "any"),
-            "brigand": ("slay_bandit", "any"),
-            "outlaw": ("slay_bandit", "any"),
-            "cuop": ("slay_bandit", "any"),
-        }
-        for alias, pair in sorted(extra_aliases.items(), key=lambda kv: len(kv[0]), reverse=True):
-            if re.search(rf"(?<![a-z0-9]){re.escape(alias)}(?![a-z0-9])", plain):
-                return pair
-        return None
+        return find_quest_item(raw_message)
 
     def next_tip(
         self,

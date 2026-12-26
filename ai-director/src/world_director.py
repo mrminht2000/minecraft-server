@@ -61,10 +61,12 @@ from .quest_ledger import (
     QuestGuideBook,
     compass_dir_and_dist,
     detect_quest_chat_intent,
+    extract_quest_npc_hint,
     format_ledger_lines,
     format_time_left,
     is_abandon_confirm,
     is_abandon_deny,
+    names_quest,
 )
 from .worker_chat import (
     WorkerChatContext,
@@ -1761,7 +1763,7 @@ class WorldDirector:
                     active.display_name,
                     cfg["title"],
                     cfg["chat_color"],
-                    self._neutral_leave_line(active.display_name, target_p or "traveler", reason, vi=False),
+                    self._neutral_leave_line(active.display_name, target_p or "traveler", reason, vi=self.settings.message_lang == "vi"),
                     cfg["icon"],
                     to_player=target_p or None,
                     origin=active.mc_name,
@@ -1786,7 +1788,7 @@ class WorldDirector:
                     active.display_name,
                     cfg["title"],
                     cfg["chat_color"],
-                    self._neutral_leave_line(active.display_name, target_p or "traveler", "stalemate_3m", vi=False),
+                    self._neutral_leave_line(active.display_name, target_p or "traveler", "stalemate_3m", vi=self.settings.message_lang == "vi"),
                     cfg["icon"],
                     to_player=target_p or None,
                     origin=active.mc_name,
@@ -2392,18 +2394,19 @@ class WorldDirector:
                 self._pending_quest_abandon.pop(player.lower(), None)
             else:
                 scope_npc = str(pend_ab.get("scope_npc_id", "")).lower()
+                scope_tag = "god" if scope_npc == "god_aetherion" else scope_npc
                 confirm_text = message
                 scope_ok = True
                 if scope_npc not in {"", "cmd"}:
-                    if lower.startswith(f"@{scope_npc}"):
-                        confirm_text = message[len(scope_npc) + 1:].strip()
+                    if lower.startswith(f"@{scope_tag}"):
+                        confirm_text = message[len(scope_tag) + 1:].strip()
                     elif lower.startswith("@"):
                         scope_ok = False
                     else:
                         sess = self._chat_sessions.get(player.lower())
                         if sess and now_ab <= float(sess.get("expires_at", 0.0)):
                             sess_npc = str(sess.get("npc_id", "")).lower()
-                            if sess_npc and sess_npc != scope_npc:
+                            if sess_npc and sess_npc not in {scope_npc, scope_tag}:
                                 scope_ok = False
                 elif lower.startswith("@"):
                     scope_ok = False
@@ -2437,6 +2440,9 @@ class WorldDirector:
                     )
                     await self.rcon.system_notice(player, keep_msg, "green")
                     return
+                # The player moved on: a later "ok" about something else must not drop the quest.
+                if not is_abandon_confirm(confirm_text):
+                    self._pending_quest_abandon.pop(player.lower(), None)
 
         # Check pending Astral Tether consent ('accept' / 'đồng ý' within 30s)
         if lower in {"accept", "yes", "agree", "dong y", "đồng ý", "chấp nhận", "chap nhan"}:
@@ -3273,6 +3279,22 @@ class WorldDirector:
                 voters.append(op)
         return voters
 
+    async def _god_quest_reply(self, player: str, message: str) -> str | None:
+        """Ledger answer when the player asks God about, or wants to drop, a quest (None = normal talk)."""
+        quests = await self.memory.get_active_quests(player)
+        intent, hint = detect_quest_chat_intent(message, has_active=bool(quests))
+        if intent is None or not (quests or names_quest(message)):
+            return None
+        is_vi = _is_vietnamese(message)
+        if intent == "abandon_quest":
+            return await self._handle_abandon_quest_tool(player, "god_aetherion", hint=hint, is_vi=is_vi)
+        speech, lines = await self._handle_quest_info_tool(
+            player, "god_aetherion", message, mode=intent.replace("quest_info_", ""), is_vi=is_vi
+        )
+        if lines:
+            await self.rcon.send_lines(sanitize_player(player), lines)
+        return speech
+
     async def _talk_to_god(self, player: str, message: str, received_at: float | None = None) -> None:
         self.combat_barks.note_player_npc_chat(player, time.time())
         is_physical = await self._summon_god_near(player)
@@ -3324,6 +3346,10 @@ class WorldDirector:
         finally:
             if bubble_task is not None:
                 bubble_task.cancel()
+
+        quest_reply = await self._god_quest_reply(player, message)
+        if quest_reply is not None:
+            decision.tool, decision.args, decision.speech = "none", {}, quest_reply
 
         if decision.tool in {"set_weather_clear", "set_time_day"}:
             live_world["overworld_active_voters"] = await self._get_overworld_active_voters(player)
@@ -5505,7 +5531,7 @@ class WorldDirector:
                 f"Active quest: {aq['summary']} "
                 f"(progress: {int(aq.get('progress', 0))}/{int(aq['required_count'])})\n"
             )
-        q_chat_intent, q_chat_npc_hint = detect_quest_chat_intent(message)
+        q_chat_intent, q_chat_npc_hint = detect_quest_chat_intent(message, has_active=bool(active_quests))
         if q_chat_intent is not None or active_quests:
             q_ground = await self._build_quest_grounding_block(player, npc_id, message)
             if q_ground:
@@ -5610,6 +5636,10 @@ class WorldDirector:
             decision.args = {"mode": q_chat_intent.replace("quest_info_", "")}
             if q_chat_npc_hint:
                 decision.args["npc_id"] = q_chat_npc_hint
+        elif q_chat_intent == "abandon_quest" and tool_name == "complete_quest":
+            tool_name = "abandon_quest"
+            decision.tool = "abandon_quest"
+            decision.args = {"npc_id": q_chat_npc_hint} if q_chat_npc_hint else {}
 
         if is_traitor and tool_name not in _traitor_allowed_tools:
             log.info("Blocked forbidden tool %r for Guild traitor %s (rep=%d) at %s", tool_name, player, rep, npc_id)
@@ -9121,6 +9151,7 @@ class WorldDirector:
                 q for q in quests
                 if target_tok in {str(q["npc_id"]).lower(), self._short_npc_name(str(q["npc_id"])).lower()}
                 or (target_tok and target_tok in str(q["npc_name"]).lower())
+                or (target_tok and extract_quest_npc_hint(target_tok) == str(q["npc_id"]).lower())
             ),
             None,
         )
@@ -9338,7 +9369,7 @@ class WorldDirector:
                 # 2. 'npc_near' (<= 64 blocks) & 'expiring_1h' obey 10-minute spacing
                 if (now - last_sent) < 600.0:
                     continue
-                if e["distance"] is not None and int(e["distance"]) <= 64 and e["npc_id"] in self.active_roles:
+                if e["ready"] and e["distance"] is not None and int(e["distance"]) <= 64 and e["npc_id"] in self.active_roles:
                     k_near = f"raven_sent:{qid}:npc_near"
                     if not await self.memory.get_kv(k_near, False):
                         await self.rcon.system_notice(

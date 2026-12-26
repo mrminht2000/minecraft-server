@@ -900,6 +900,9 @@ class GuardedActionExecutor:
             existing = await self.memory.get_active_quests(player, npc_id="god_aetherion")
             if existing:
                 return GuardedResult(True, f"Active Celestial Decree: {existing[0]['summary']}")
+            ok_ab, wait_ab = await self.memory.check_cooldown(f"quest_abandon:god_aetherion:{player.lower()}")
+            if not ok_ab:
+                return GuardedResult(False, f"Thou hast set aside my last decree — return in {wait_ab // 60 + 1}m.")
             d_key = f"god:decree:{player.lower()}"
             ok_d, _ = await self.memory.check_cooldown(d_key, daily_limit=2)
             if not ok_d:
