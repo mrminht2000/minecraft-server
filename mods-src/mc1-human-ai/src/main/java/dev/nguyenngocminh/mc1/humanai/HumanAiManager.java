@@ -130,6 +130,7 @@ public final class HumanAiManager {
         double vanishDestY;
         double vanishDestZ;
         boolean hasAnchor;
+        int blockedTicks;
 
         TrackedGodHover(String botName, UUID summonerUuid, String summonerName) {
             this.botName = botName;
@@ -752,6 +753,9 @@ public final class HumanAiManager {
 
         double[] safeAnchor = findCeilingSafeAnchor(bot.level(), bot.getX(), bot.getY(), bot.getZ());
         TrackedGodHover gh = godHovers.get(key);
+        // Calling God again must not cancel "follow me" for the player being followed; only "stay here" does.
+        boolean keepFollow = gh != null && gh.baseMode == HpGodHoverPolicy.GodMode.FOLLOW
+                && summoner != null && summoner.getUUID().equals(gh.summonerUuid);
         if (gh == null) {
             gh = new TrackedGodHover(
                     bot.getScoreboardName(),
@@ -767,8 +771,8 @@ public final class HumanAiManager {
                 gh.summonerName = summonerName;
             }
         }
-        gh.baseMode = HpGodHoverPolicy.GodMode.HOVER;
-        gh.mode = HpGodHoverPolicy.GodMode.HOVER;
+        gh.baseMode = keepFollow ? HpGodHoverPolicy.GodMode.FOLLOW : HpGodHoverPolicy.GodMode.HOVER;
+        gh.mode = gh.baseMode;
         gh.anchorX = safeAnchor[0];
         gh.anchorY = safeAnchor[1];
         gh.anchorZ = safeAnchor[2];
@@ -781,14 +785,17 @@ public final class HumanAiManager {
         gh.vz = 0.0;
         gh.driftPauseTicks = 60;
         gh.talkingTicks = 0;
+        if (gh.vanishTicksRemaining > 0) {
+            bot.setInvisible(false);
+        }
         gh.vanishTicksRemaining = 0;
         gh.hasAnchor = true;
         bot.setPos(gh.posX, gh.posY, gh.posZ);
         if (summoner != null && summoner.level() == bot.level()) {
             faceTarget(bot, summoner);
         }
-        LOGGER.info("[MC1-HUMAN-AI] GOD_HOVER {} mode=HOVER anchor=({},{},{}) summoner={}",
-                bot.getScoreboardName(), (int) gh.anchorX, (int) gh.anchorY, (int) gh.anchorZ, gh.summonerName);
+        LOGGER.info("[MC1-HUMAN-AI] GOD_HOVER {} mode={} anchor=({},{},{}) summoner={}",
+                bot.getScoreboardName(), gh.baseMode, (int) gh.anchorX, (int) gh.anchorY, (int) gh.anchorZ, gh.summonerName);
         return true;
     }
 
@@ -888,12 +895,47 @@ public final class HumanAiManager {
     }
 
     private static boolean isHoverSpaceClear(ServerLevel level, double x, double y, double z) {
-        BlockPos feet = BlockPos.containing(x, y, z);
-        BlockPos body = BlockPos.containing(x, y + 1.0, z);
-        BlockPos head = BlockPos.containing(x, y + 1.75, z);
-        return level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
-                && level.getBlockState(body).getCollisionShape(level, body).isEmpty()
-                && level.getBlockState(head).getCollisionShape(level, head).isEmpty();
+        return isColumnClear(level, x - 0.29, y, z - 0.29) && isColumnClear(level, x - 0.29, y, z + 0.29)
+                && isColumnClear(level, x + 0.29, y, z - 0.29) && isColumnClear(level, x + 0.29, y, z + 0.29);
+    }
+
+    private static boolean isColumnClear(ServerLevel level, double x, double y, double z) {
+        for (double dy : new double[]{0.0, 1.0, 1.75}) {
+            BlockPos bp = BlockPos.containing(x, y + dy, z);
+            if (!level.getBlockState(bp).getCollisionShape(level, bp).isEmpty()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Open spot behind the player on their side of any wall; otherwise any open spot around them. */
+    private static double[] pickFollowGoal(ServerLevel level, ServerPlayer player) {
+        double[] ft = HpGodHoverPolicy.computeFollowTarget(player.getX(), player.getY(), player.getZ(), player.getYRot());
+        double[] safe = findCeilingSafeAnchor(level, ft[0], player.getY(), ft[2]);
+        if (isHoverSpaceClear(level, safe[0], safe[1], safe[2]) && hasOpenLine(level, player.getEyePosition(), safe)) {
+            return safe;
+        }
+        Vec3 alt = pickSafeHoverGoal(level, player, Math.atan2(ft[2] - player.getZ(), ft[0] - player.getX()), 0.0);
+        return new double[]{alt.x, alt.y, alt.z};
+    }
+
+    private static boolean hasOpenLine(ServerLevel level, Vec3 eye, double[] feet) {
+        for (int i = 1; i <= 8; i++) {
+            double t = i / 8.0;
+            BlockPos bp = BlockPos.containing(
+                    eye.x + (feet[0] - eye.x) * t, eye.y + (feet[1] + 1.0 - eye.y) * t, eye.z + (feet[2] - eye.z) * t);
+            if (!level.getBlockState(bp).getCollisionShape(level, bp).isEmpty()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Applies the vertical bob unless it would push God into a floor or ceiling. */
+    private static void placeGod(ServerPlayer bot, TrackedGodHover gh, double bob) {
+        double y = isHoverSpaceClear(bot.level(), gh.posX, gh.posY + bob, gh.posZ) ? gh.posY + bob : gh.posY;
+        bot.setPos(gh.posX, y, gh.posZ);
     }
 
     private static Vec3 pickSafeHoverGoal(ServerLevel level, ServerPlayer target, double orbitAngle, double bob) {
@@ -992,7 +1034,7 @@ public final class HumanAiManager {
                 double[] nextPos = applySafeGodStep(botLevel, gh.posX, gh.posY, gh.posZ, gh.vx, gh.vz);
                 gh.posX = nextPos[0];
                 gh.posZ = nextPos[2];
-                bot.setPos(gh.posX, gh.posY + bob * 0.5, gh.posZ);
+                placeGod(bot, gh, bob * 0.5);
                 if (gh.talkSpeakerUuid != null) {
                     for (ServerPlayer p : botLevel.players()) {
                         if (p.getUUID().equals(gh.talkSpeakerUuid) && p.isAlive() && bot.distanceTo(p) <= HpGodHoverPolicy.RESUMMON_MOVE_DIST) {
@@ -1027,11 +1069,12 @@ public final class HumanAiManager {
             }
 
             if (gh.mode == HpGodHoverPolicy.GodMode.FOLLOW && summoner != null) {
-                double[] ft = HpGodHoverPolicy.computeFollowTarget(summoner.getX(), summoner.getY(), summoner.getZ(), summoner.getYRot());
-                double[] safeGoal = findCeilingSafeAnchor(botLevel, ft[0], summoner.getY(), ft[2]);
-                double distToGoal = Math.hypot(safeGoal[0] - gh.posX, safeGoal[2] - gh.posZ);
+                double[] safeGoal = pickFollowGoal(botLevel, summoner);
+                double distToGoal = new Vec3(safeGoal[0], safeGoal[1], safeGoal[2]).distanceTo(new Vec3(gh.posX, gh.posY, gh.posZ));
                 double pSpd = Math.hypot(summoner.getDeltaMovement().x, summoner.getDeltaMovement().z);
-                if (HpGodHoverPolicy.shouldLightVanish(HpGodHoverPolicy.GodMode.FOLLOW, distToGoal, pSpd, serverTick - gh.lastVanishTick)) {
+                long sinceVanish = serverTick - gh.lastVanishTick;
+                if (HpGodHoverPolicy.shouldLightVanish(HpGodHoverPolicy.GodMode.FOLLOW, distToGoal, pSpd, sinceVanish)
+                        || HpGodHoverPolicy.shouldVanishPastObstacle(distToGoal, gh.blockedTicks, sinceVanish)) {
                     botLevel.sendParticles(ParticleTypes.END_ROD, gh.posX, gh.posY + 1.0, gh.posZ, 22, 0.45, 0.65, 0.45, 0.05);
                     bot.removeEffect(MobEffects.GLOWING);
                     bot.setInvisible(true);
@@ -1040,24 +1083,30 @@ public final class HumanAiManager {
                     gh.vanishDestZ = safeGoal[2];
                     gh.vanishTicksRemaining = HpGodHoverPolicy.VANISH_HIDE_TICKS;
                     gh.lastVanishTick = serverTick;
+                    gh.blockedTicks = 0;
                     continue;
                 }
-                double[] v = HpGodHoverPolicy.stepHorizontalVelocity(gh.vx, gh.vz, safeGoal[0], safeGoal[2], gh.posX, gh.posZ);
+                // Keep >= 2m clearance from the summoner, drifting at the normal speed (never shoved aside in one tick)
+                double[] goalXz = HpGodHoverPolicy.keepClearOfPlayer(
+                        safeGoal[0], safeGoal[2], gh.posX, gh.posZ, summoner.getX(), summoner.getZ());
+                double[] v = HpGodHoverPolicy.stepHorizontalVelocity(gh.vx, gh.vz, goalXz[0], goalXz[1], gh.posX, gh.posZ);
                 gh.vx = v[0];
                 gh.vz = v[1];
                 double[] np = applySafeGodStep(botLevel, gh.posX, gh.posY, gh.posZ, gh.vx, gh.vz);
+                double nextY = gh.posY + (safeGoal[1] - gh.posY) * 0.08;
+                boolean canMoveY = Math.abs(nextY - gh.posY) > 0.002 && isHoverSpaceClear(botLevel, np[0], nextY, np[2]);
+                gh.blockedTicks = (canMoveY || np[0] != gh.posX || np[2] != gh.posZ) ? 0 : gh.blockedTicks + 1;
                 gh.posX = np[0];
                 gh.posZ = np[2];
-                gh.posY = gh.posY + (safeGoal[1] - gh.posY) * 0.08;
-                // Keep >= 2m clearance from summoner's face
-                if (HpGodHoverPolicy.isTooCloseToPlayer(Math.hypot(gh.posX - summoner.getX(), gh.posZ - summoner.getZ()))) {
-                    double dx = gh.posX - summoner.getX();
-                    double dz = gh.posZ - summoner.getZ();
-                    double norm = Math.max(0.01, Math.hypot(dx, dz));
-                    gh.posX = summoner.getX() + (dx / norm) * 2.1;
-                    gh.posZ = summoner.getZ() + (dz / norm) * 2.1;
+                if (canMoveY) {
+                    gh.posY = nextY;
                 }
-                bot.setPos(gh.posX, gh.posY + bob, gh.posZ);
+                // If the player leaves this dimension, God lingers here instead of drifting back to an old anchor
+                gh.anchorX = gh.posX;
+                gh.anchorZ = gh.posZ;
+                gh.driftGoalX = gh.posX;
+                gh.driftGoalZ = gh.posZ;
+                placeGod(bot, gh, bob);
                 faceTarget(bot, summoner);
             } else {
                 // HOVER mode: stay at summoned anchor! Gentle vertical bob + occasional slow <=0.4m/s drift within 4m radius
@@ -1094,7 +1143,7 @@ public final class HumanAiManager {
                 double[] np = applySafeGodStep(botLevel, gh.posX, gh.posY, gh.posZ, gh.vx, gh.vz);
                 gh.posX = np[0];
                 gh.posZ = np[2];
-                bot.setPos(gh.posX, gh.posY + bob, gh.posZ);
+                placeGod(bot, gh, bob);
                 if (summoner != null && bot.distanceTo(summoner) <= 18.0) {
                     faceTarget(bot, summoner);
                 }
@@ -1113,7 +1162,9 @@ public final class HumanAiManager {
     private static double[] applySafeGodStep(ServerLevel level, double curX, double curY, double curZ, double vx, double vz) {
         double nx = curX + vx;
         double nz = curZ + vz;
-        if (isHoverSpaceClear(level, nx, curY, nz)) {
+        // Already touching a wall (spawned beside one): the centre column alone decides, so God can drift free.
+        if (isHoverSpaceClear(level, nx, curY, nz)
+                || (!isHoverSpaceClear(level, curX, curY, curZ) && isColumnClear(level, nx, curY, nz))) {
             return new double[]{nx, curY, nz};
         }
         return new double[]{curX, curY, curZ};

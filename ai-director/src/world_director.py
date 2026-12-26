@@ -2853,6 +2853,13 @@ class WorldDirector:
                 self.god_pos = (gx, gy, gz)
                 log.info("Summoned Seraph Aetherion hovering near %s at %.1f %.1f %.1f (%s)", player, gx, gy, gz, dim)
             else:
+                follow_mode = self.god_mode == "follow"
+                keep_follow = follow_mode and (self.god_summoner or "").lower() == player.lower()
+                if follow_mode:
+                    # A following God has left the summon anchor: measure from where he is now
+                    here = await self.get_player_pos(mc_name)
+                    if here:
+                        self.god_pos, self.god_dimension = here[:3], here[3]
                 same_dim = (self.god_dimension == dim)
                 dist_to_god = 999.0
                 if same_dim and self.god_pos is not None:
@@ -2864,7 +2871,14 @@ class WorldDirector:
                     await self.rcon.command(f"humanai godhover {mc_name} {player}")
                     self.god_pos = (gx, gy, gz)
                     self.god_mode = "hover"
+                    if keep_follow:
+                        await self.rcon.command(f"humanai godmode {mc_name} follow {player}")
+                        self.god_mode = "follow"
                 else:
+                    if follow_mode and not keep_follow:
+                        # Another player may call him after 60s of silence: stop following the previous one
+                        await self.rcon.command(f"humanai godmode {mc_name} hover {player}")
+                        self.god_mode = "hover"
                     # HP.5: <=24m same dim -> stay put, stop drifting & face speaker for 10s!
                     try:
                         await self.rcon.command(f"humanai godtalk {mc_name} {player}")
