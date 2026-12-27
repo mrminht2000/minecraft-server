@@ -1,8 +1,8 @@
-# Hướng dẫn thử trên VPS: nhánh `refactor/english-replies`
+# Hướng dẫn thử trên VPS: nhánh `feat/dorin-caving`
 
 Dành cho agent thực thi trên VPS. Việc của bạn là chạy thử trên server test tách biệt và báo kết quả thật.
 
-**Trạng thái:** PR #22 tới #27 đã merge. Nhánh này thêm: NPC luôn trả lời tiếng Anh, 60 lỗi đã sửa (mục 2.8), tính năng mới (mục 2.9). Bắt đầu từ mục 0. Người viết code cập nhật file này trong nhánh mỗi khi có việc mới.
+**Trạng thái:** PR #22 tới #29 đã merge. Nhánh này thêm: Dorin đi hang (mục 2.11), người chơi chọn rương cho thợ (mục 2.12), tên NPC gọn (mục 2.13). Các mục 2.8 tới 2.10 đã vào `main` nhưng chưa được thử trên server thật. Bắt đầu từ mục 0. Người viết code cập nhật file này trong nhánh mỗi khi có việc mới.
 
 **Jar do CI build:** workflow `CI - Build Java Mod` build jar, chạy test Java, rồi tự commit `build(mod): jar for …` vào nhánh, kèm `MODS_SYNC_REV` mới. **Không commit jar build tay.** Thử tại chỗ bằng `scripts/build-human-ai-mod.sh`; xong thì trả file jar về như trong Git.
 
@@ -13,8 +13,8 @@ Dành cho agent thực thi trên VPS. Việc của bạn là chạy thử trên 
 3. Pyflakes, toàn bộ unittest, `docker compose config`.
 4. Khởi động server test với đủ mod trong `mods/server-mods.txt` và jar lấy từ nhánh: 0 lỗi mixin. Chạy `test_hp6` 2 lần, `test-phase-hp.py --mode full`: đạt hết.
 5. Jar và `ai-director` phải lên cùng nhau. Thử thêm hai cách lệch: jar mới với director của `main`, và jar của `main` với director mới. Khởi động được, trò chuyện được, không có vòng lặp lỗi trong log.
-6. Làm mục 2.8, 2.9, 2.10, 2.11, 2.12, rồi 2.5e, 2.5b tới 2.5d, cuối cùng mục 3. Mục 2.1 tới 2.7 đã đạt ở lượt trước thì chỉ chạy lại khi còn thời gian.
-7. Báo ngay khi mục 2.8 tới 2.12 xong, không đợi mục 3.
+6. Làm mục 2.13, 2.12, 2.11, rồi 2.8, 2.9, 2.10, rồi 2.5e, 2.5b tới 2.5d, cuối cùng mục 3. Mục 2.1 tới 2.7 đã đạt ở lượt trước thì chỉ chạy lại khi còn thời gian.
+7. Báo ngay khi mục 2.11 tới 2.13 xong, rồi báo tiếp sau 2.8 tới 2.10. Không đợi mục 3.
 
 ## 1. Build
 
@@ -289,6 +289,13 @@ Cần cả jar mới và director mới, bật Mira, Tomas, Dorin, Odette và `B
 11. Đập rương lương và rương đồ đào khi thợ đang làm, sau khi thuê hơn 20 phút: hỏi đúng rương bị mất, đợi thêm 20 phút. Chỉ rương mới: tự làm tiếp.
 12. Thế giới có hợp đồng và rương từ bản trước: vẫn chạy, vẫn "dọn rương đi" được, vẫn tự dọn khi hết hợp đồng.
 13. Jar cũ với director mới: "đặt rương ở đây" không đặt gì, chỉ dùng rương đang nhìn. Jar mới với director cũ: thuê Mira, Tomas, Odette khi đang nhìn một rương thì được, không nhìn thì bị từ chối bằng lời.
+
+### 2.13 Tên và khởi động
+1. Khởi động cả hai container. Log `ai-director` không có `Could not register project NPC names`, không có `The server refused the NPC name`. Trong 1 phút, `@god hello` có God.
+2. Gọi Odette và thuê Dorin: bảng Tab và tên trên đầu là `Odette`, `Dorin`, chữ đầu viết hoa, không có `_`. Đây là hai tên có tài khoản Mojang viết thường, nên phải thử khi server ra được Internet.
+3. Lần lượt cho mọi thương nhân, NPC PvP, đồng đội, thợ và God xuất hiện: tên trong `/list` viết đúng như trong `ai-director/personas`, skin đúng ngay khi hiện ra.
+4. Khởi động lại server, làm lại bước 2. `usercache.json` có NPC với UUID offline. Người chơi thật vào lại vẫn giữ đồ, vị trí, quyền op và whitelist.
+5. Thế giới từng có `Odette_Broker`, `Dorin_Deepdelve` đang làm việc: sau khi nâng cấp chỉ còn một Odette, một Dorin, hợp đồng và rương còn nguyên.
 
 ## 3. Thử sau, khi mục 2 đạt (bật từng cờ trên server test)
 
