@@ -23,7 +23,7 @@ public final class H0WorkerPolicy {
     public static final double MSPT_BRAKE_HIGH = 45.0;
     public static final long MSPT_BRAKE_HOLD_MS = 30_000L;
     public static final double MSPT_BRAKE_RESUME = 40.0;
-    /** Longer than Odette's 3-minute offer, so a greeting worker without a contract is not sent away mid-offer. */
+    /** For a bot nobody hired. Odette out greeting a player is exempt, see OdetteBrokerManager.isGreeting. */
     public static final long NO_CONTRACT_LOGOUT_MS = 4L * 60_000L;
     /** A worker this far outside the site of the contract it should serve is brought there by logout and wake. */
     public static final int WRONG_SITE_BLOCKS = 64;
@@ -337,6 +337,13 @@ public final class H0WorkerPolicy {
     /** A contract keeps its worker in the world only while there is paid work and it is its turn. */
     public static boolean needsWorker(boolean paused, boolean unpaid, boolean hasWork, boolean ownTurn) {
         return !paused && !unpaid && hasWork && ownTurn;
+    }
+
+    /** One game day after hiring: the owner fills the pay chest, picks goods or a route, and the worker waits for it. */
+    public static final long SETTLE_IN_MS = 20L * 60_000L;
+
+    public static boolean isSettlingIn(long hiredAtMs, long nowMs) {
+        return hiredAtMs > 0L && nowMs - hiredAtMs < SETTLE_IN_MS;
     }
 
     public static boolean shouldLogout(long unneededSinceMs, long nowMs, boolean hasContract) {

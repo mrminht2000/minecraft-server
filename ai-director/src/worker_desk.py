@@ -58,6 +58,7 @@ _HIRE_TOOLS = {
 }
 _BUILDER_NAMES = ("Bram", "builder", "a builder", "thợ xây", "thợ")
 _CONFIRM_SEC = 60.0
+_WAIT_SEC = 1200.0  # one game day: how long Odette waits for an answer and Kestrel for a trip
 _MAX_BLOCKS_FROM_ZONE = 48  # the mod sends a worker away beyond 64 blocks from the site (WRONG_SITE_BLOCKS)
 _UNKNOWN_COMMAND = ("Unknown or incomplete command", "Incorrect argument", " must not be ", "Expected ")
 # A server reply that slipped into a spoken line would look like this.
@@ -1006,12 +1007,15 @@ class WorkerDeskMixin:
         p = sanitize_player(player)
         now = time.time()
         self._odette_pending_offers = {k: v for k, v in self._odette_pending_offers.items() if now <= v["expires_at"]}
-        if self._odette_pending_offers and p.lower() not in self._odette_pending_offers:
+        if self._odette_pending_offers and (
+            p.lower() not in self._odette_pending_offers or self._worker_name("odette").lower() in await self._online_names()
+        ):
             return
         spots = await self._free_spots("minecraft:overworld", x, y, z, 8)
         if not spots or not await self._spawn_worker("odette", p, "odette", (*spots[-1], "minecraft:overworld")):
             return
-        self._odette_pending_offers[p.lower()] = {"player": p, "fee": fee, "cap": cap, "expires_at": now + 180.0}
+        self._odette_pending_offers[p.lower()] = {"player": p, "fee": fee, "cap": cap, "expires_at": now + _WAIT_SEC}
+        await self._save_odette_offers()
         lang = self._worker_lang()
         await self._worker_say(p, "odette", self._wmsg("odette_pitch", lang, fee=f"{fee}%", cap=self._cap_text(cap, lang)))
 
@@ -1020,9 +1024,11 @@ class WorkerDeskMixin:
         if offer and time.time() <= offer["expires_at"]:
             if intent == "confirm_yes" or is_hire_order(text, ("Odette",)):
                 self._odette_pending_offers.pop(p.lower(), None)
+                await self._save_odette_offers()
                 return (await self._hire_worker(p, "odette", via_merchant=True, lang=lang))[1]
             if intent == "confirm_no":
                 self._odette_pending_offers.pop(p.lower(), None)
+                await self._save_odette_offers()
                 await self.rcon.command(f"humanai odette cooldown {p} decline")
                 await self._worker_say(p, "odette", self._wmsg("odette_declined", lang))
                 await self._send_greeting_odette_away()
@@ -1031,6 +1037,10 @@ class WorkerDeskMixin:
         if not await self.memory.get_kv(f"worker_unlocked:odette:{p.lower()}"):
             return self._wmsg("meet_odette", lang)
         return await self._worker_without_contract(p, "odette", text, intent, lang)
+
+    async def _save_odette_offers(self) -> None:
+        """Kept over a restart of the director, so a waiting Odette still knows whom she asked."""
+        await self.memory.set_kv("odette_offers", self._odette_pending_offers)
 
     async def _send_greeting_odette_away(self) -> None:
         if self._odette_pending_offers:
@@ -1047,6 +1057,7 @@ class WorkerDeskMixin:
             if now <= offer["expires_at"]:
                 continue
             self._odette_pending_offers.pop(p_key, None)
+            await self._save_odette_offers()
             await self.rcon.command(f"humanai odette cooldown {offer['player']} ignore")
             await self._worker_say(offer["player"], "odette", self._wmsg("odette_ignored", self._worker_lang()))
             await self._send_greeting_odette_away()
@@ -1548,7 +1559,7 @@ class WorkerDeskMixin:
                 await self._push_odette_quest(sanitize_player(player), st)
         try:
             await self._settle_kestrel_claims()
-            idle = now - self._kestrel_last_busy_at >= 120.0
+            idle = now - self._kestrel_last_busy_at >= _WAIT_SEC
             if "kestrel" in self._active_workers and idle and not await self._open_kestrel_trips():
                 await self._logout_worker(self._worker_name("kestrel"))
         except (WorkerRefused, WorkerUnreachable) as exc:
@@ -1556,6 +1567,12 @@ class WorkerDeskMixin:
 
     async def _reconcile_workers(self) -> None:
         """After a restart on either side: learn which bots are here and tell owners about changed rates."""
+        if not self._odette_pending_offers:
+            self._odette_pending_offers = dict(await self.memory.get_kv("odette_offers") or {})
+            name = self._worker_name("odette")
+            for offer in self._odette_pending_offers.values():
+                if name.lower() in await self._online_names():
+                    self._active_workers["odette"] = {"mc_name": name, "owner": offer["player"], "worker_type": "odette"}
         try:
             contracts = await self._list_worker_contracts()
         except (WorkerRefused, WorkerUnreachable) as exc:

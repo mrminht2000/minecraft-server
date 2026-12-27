@@ -186,7 +186,9 @@ public final class H0WorkerPolicyTest {
                 && !H0WorkerPolicy.needsWorker(false, true, true, true) && !H0WorkerPolicy.needsWorker(false, false, false, true)
                 && !H0WorkerPolicy.needsWorker(false, false, true, false));
         check("logout_after_2_min", H0WorkerPolicy.shouldLogout(0L, 120_000L, true) && !H0WorkerPolicy.shouldLogout(0L, 119_999L, true));
-        check("greeting_worker_outlasts_a_3_min_offer", !H0WorkerPolicy.shouldLogout(0L, 180_000L, false) && H0WorkerPolicy.shouldLogout(0L, 240_000L, false));
+        check("new_worker_waits_a_game_day", H0WorkerPolicy.isSettlingIn(1L, 1_200_000L) && !H0WorkerPolicy.isSettlingIn(1L, 1_200_001L));
+        check("old_contract_has_no_waiting_day", !H0WorkerPolicy.isSettlingIn(0L, 5L));
+        check("bot_nobody_hired_leaves_after_4_min", !H0WorkerPolicy.shouldLogout(0L, 180_000L, false) && H0WorkerPolicy.shouldLogout(0L, 240_000L, false));
         check("wake_respects_cap_and_gap", H0WorkerPolicy.mayWake(5, 6, 300_000L) && !H0WorkerPolicy.mayWake(6, 6, 300_000L)
                 && !H0WorkerPolicy.mayWake(5, 6, 299_999L));
 

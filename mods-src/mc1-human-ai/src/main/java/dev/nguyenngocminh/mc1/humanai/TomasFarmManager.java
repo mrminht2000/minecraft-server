@@ -385,7 +385,7 @@ public final class TomasFarmManager {
             } else {
                 standStill(bot, c, st, serverTick);
             }
-            if (mustStayOnline(server, c.workerId)) {
+            if (mustStayOnline(server, c.workerId) || manager.getWorkerManager().isSettlingIn(c.workerId)) {
                 st.idleTicks = 0;
             } else if (++st.idleTicks >= H0WorkerPolicy.IDLE_LOGOUT_TICKS) {
                 st.idleTicks = 0;

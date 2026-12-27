@@ -366,8 +366,11 @@ public final class H4KestrelPolicy {
         return best == null ? null : best.id();
     }
 
+    /** One game day to decide on a trip. */
+    public static final int NO_TRIP_WAIT_TICKS = 24_000;
+
     public static boolean shouldIdleLogout(int idleTicks, boolean tripOpen, boolean farFromPlayers) {
-        if (!tripOpen) return idleTicks >= H0WorkerPolicy.IDLE_LOGOUT_TICKS;
+        if (!tripOpen) return idleTicks >= NO_TRIP_WAIT_TICKS;
         return idleTicks >= (farFromPlayers ? IDLE_LOGOUT_AWAY_TICKS : IDLE_LOGOUT_TRIP_TICKS);
     }
 

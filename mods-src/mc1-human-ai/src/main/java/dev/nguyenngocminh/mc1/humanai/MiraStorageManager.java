@@ -400,7 +400,7 @@ public final class MiraStorageManager {
                 continue;
             }
             if (++st.idleTicks == 1) stopWalking(manager.findOnlinePlayer(server, c.workerId), c, st, serverTick);
-            if (st.idleTicks >= H0WorkerPolicy.IDLE_LOGOUT_TICKS) {
+            if (st.idleTicks >= H0WorkerPolicy.IDLE_LOGOUT_TICKS && !wm.isSettlingIn(c.workerId)) {
                 st.idleTicks = 0;
                 HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] WORKER_IDLE_LOGOUT {} {} mira", c.workerId, c.ownerName);
             }

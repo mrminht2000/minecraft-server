@@ -741,8 +741,8 @@ messages:
     vi: "Ta không dùng bone meal nữa."
 
   worker_odette_pitch:
-    en: "I sell your goods to the villagers. My cut is {fee}, {cap}. Shall we?"
-    vi: "Ta bán hàng của ngươi cho dân làng. Ta lấy {fee}, {cap}. Hợp tác chứ?"
+    en: "I sell your goods to the villagers. My cut is {fee}, {cap}. Shall we?\nTake your time, I will wait here for a day."
+    vi: "Ta bán hàng của ngươi cho dân làng. Ta lấy {fee}, {cap}. Hợp tác chứ?\nCứ nghĩ kỹ, ta đợi ở đây một ngày."
   worker_odette_explain:
     en: "I take {fee} of what the villagers pay, {cap}.\nThe more we trade and the more errands you run, the smaller my cut. Shall we?"
     vi: "Ta lấy {fee} tiền dân làng trả, {cap}. Buôn bán và giúp ta nhiều thì phí càng giảm. Hợp tác chứ?"

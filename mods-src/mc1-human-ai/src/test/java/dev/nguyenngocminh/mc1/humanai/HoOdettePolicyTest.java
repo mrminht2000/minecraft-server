@@ -207,11 +207,11 @@ public final class HoOdettePolicyTest {
         for (String r : List.of("inactive_7d", "traitor", "manual", "mspt_brake", "")) {
             check("no_auto_resume_" + r, !HoOdettePolicy.resumesWhenPayboxHasRoom(r));
         }
-        check("paused_logs_out", HoOdettePolicy.shouldLogoutWhilePaused(true, false, 4_800L, 1_200L));
-        check("paused_offline_no_event", !HoOdettePolicy.shouldLogoutWhilePaused(false, false, 4_800L, 1_200L));
-        check("paused_bot_works_for_other_owner", !HoOdettePolicy.shouldLogoutWhilePaused(true, true, 4_800L, 1_200L));
-        check("paused_bot_is_greeting", !HoOdettePolicy.shouldLogoutWhilePaused(true, false, 4_799L, 1_200L));
-        check("paused_event_not_repeated_each_tick", !HoOdettePolicy.shouldLogoutWhilePaused(true, false, 4_800L, 1_199L));
+        check("paused_logs_out", HoOdettePolicy.shouldLogoutWhilePaused(true, false, HoOdettePolicy.GREETING_TICKS, 1_200L));
+        check("paused_offline_no_event", !HoOdettePolicy.shouldLogoutWhilePaused(false, false, HoOdettePolicy.GREETING_TICKS, 1_200L));
+        check("paused_bot_works_for_other_owner", !HoOdettePolicy.shouldLogoutWhilePaused(true, true, HoOdettePolicy.GREETING_TICKS, 1_200L));
+        check("paused_bot_is_greeting", !HoOdettePolicy.shouldLogoutWhilePaused(true, false, HoOdettePolicy.DAY_TICKS, 1_200L));
+        check("paused_event_not_repeated_each_tick", !HoOdettePolicy.shouldLogoutWhilePaused(true, false, HoOdettePolicy.GREETING_TICKS, 1_199L));
 
         // 15. Chests and villagers are re-read once a minute, 10 minutes after leaving to let villagers restock
         checkEq("scan_no_stock", 1_200L, HoOdettePolicy.nextScanDelayTicks("no_stock", true));

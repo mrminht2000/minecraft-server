@@ -166,8 +166,8 @@ public final class H4KestrelPolicyTest {
         checkEq("guide_cost_config", 3, H4KestrelPolicy.guideCost(501, 250));
 
         // 9. Idle logout, pruning, slow search
-        check("idle_no_trip_2399_stays", !H4KestrelPolicy.shouldIdleLogout(2399, false, true));
-        check("idle_no_trip_2400_leaves", H4KestrelPolicy.shouldIdleLogout(2400, false, false));
+        check("idle_no_trip_waits_a_game_day", !H4KestrelPolicy.shouldIdleLogout(23_999, false, true));
+        check("idle_no_trip_then_leaves", H4KestrelPolicy.shouldIdleLogout(24_000, false, false));
         check("idle_trip_near_399_stays", !H4KestrelPolicy.shouldIdleLogout(399, true, false));
         check("idle_trip_near_400_leaves", H4KestrelPolicy.shouldIdleLogout(400, true, false));
         check("idle_trip_far_100_leaves", H4KestrelPolicy.shouldIdleLogout(100, true, true));

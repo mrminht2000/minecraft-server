@@ -454,6 +454,15 @@ class TestOdetteTasks(WorkerCase):
         await self.event(offer.format("P02"))
         self.assertEqual(set(self.d._odette_pending_offers), {"p01"})
         self.assertIn("30%", await self.say("@odette tell me more"))
+        self.assertGreater(self.d._odette_pending_offers["p01"]["expires_at"], time.time() + 1190)
+        self.server.log.clear()
+        await self.event(offer.format("P01"))
+        self.assertEqual(self.server.said(), "", "she is still here, so she does not ask twice")
+        self.d._odette_pending_offers = {}
+        self.d._active_workers.clear()
+        await self.d._reconcile_workers()
+        self.assertEqual(set(self.d._odette_pending_offers), {"p01"}, "the offer survives a restart of the director")
+        self.assertIn("odette", self.d._active_workers)
         await self.say("@odette no")
         self.assertTrue(self.server.ran("humanai odette cooldown P01 decline"))
         self.assertNotIn("Odette_Broker", self.server.bots)
@@ -702,12 +711,14 @@ class TestKestrel(WorkerCase):
     async def test_cancel_and_going_home(self) -> None:
         await self.order("@kestrel scout a village")
         self.d._last_worker_minute_at = 0
-        await self.d._worker_minute(time.time() + 500)
+        await self.d._worker_minute(time.time() + 1300)
         self.assertIn("Kestrel", self.server.bots)
         await self.say("@kestrel cancel the trip")
         self.assertTrue(all(t["done"] for t in self.server.trips.values()))
         self.assertEqual(self.emeralds(), 60, "the server pays the rest back, not Python")
         await self.d._worker_minute(time.time() + 500)
+        self.assertIn("Kestrel", self.server.bots, "he waits a game day for the next trip")
+        await self.d._worker_minute(time.time() + 1300)
         self.assertNotIn("Kestrel", self.server.bots)
 
 
