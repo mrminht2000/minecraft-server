@@ -254,6 +254,7 @@ messages:
   worker_cap_left: "{left} more allowed today"
   worker_cap_none: "no limit today"
   worker_state_kestrel: "{count} of your trips are still under way."
+  worker_state_away: "I am out on the road."
   worker_state_kestrel_free: "No trip is under way."
   worker_state_kestrel_guide: "I lead you to the {place}, about {dist} blocks to go. Stay close to me."
   worker_state_kestrel_turn: "The way to the {place} is planned; I lead you as soon as I am with you."

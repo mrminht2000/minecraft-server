@@ -1584,8 +1584,8 @@ class WorkerDeskMixin:
 
     async def _kestrel_status(self, p: str) -> str:
         pos = await self.get_player_pos(self._worker_name("kestrel")) if "kestrel" in self._active_workers else None
-        lines = [self._where_line(pos) or self._wmsg("state_resting")]
         trips = await self._open_kestrel_trips(p)
+        lines = [self._where_line(pos) or self._wmsg("state_away" if trips else "state_resting")]
         for tid in trips[:2]:
             st = parse_record(await self._worker_cmd(f"humanai kestrel status {tid}"))
             place = self._place_name(st.get("target", ""))
