@@ -256,6 +256,7 @@ public final class MiraStorageManager {
         }
         BlockState bs = lvl.getBlockState(targetPos);
         if (!isAllowedContainer(bs)) return "ERR not_allowed_container";
+        if (manager.getWorkerManager().isPayChest(getContainerHalves(lvl, targetPos, bs))) return "ERR same_as_pay";
         List<String> labels = H1MiraPlanner.extractLabels(labelText);
         if (labels.isEmpty()) return "ERR no_label";
         if (BuilderJobManager.isBuildOwnershipEnabled()) {
@@ -406,7 +407,7 @@ public final class MiraStorageManager {
                     BlockPos canon = halves.get(0);
                     String key = posKey(canon);
                     if (!seenCanon.add(key)) continue;
-                    if (isPayChestHalves(c, halves)) continue;
+                    if (manager.getWorkerManager().isPayChest(halves)) continue;
                     Container cont = openContainer(lvl, canon);
                     if (cont == null) continue;
                     chestsSeen++;
@@ -662,7 +663,7 @@ public final class MiraStorageManager {
             return;
         }
         ScannedChest sc = new ScannedChest(key, canon, halves);
-        sc.isPayChest = isPayChestHalves(c, halves);
+        sc.isPayChest = manager.getWorkerManager().isPayChest(halves);
         for (BlockPos h : halves) {
             if (c.dropChests.contains(h)) {
                 sc.isDrop = true;
@@ -1131,14 +1132,6 @@ public final class MiraStorageManager {
             }
         }
         return null;
-    }
-
-    private static boolean isPayChestHalves(WorkerContractManager.WorkerContract c, List<BlockPos> halves) {
-        if (c.payChestPos == null) return false;
-        for (BlockPos h : halves) {
-            if (h.equals(c.payChestPos)) return true;
-        }
-        return false;
     }
 
     private static boolean isInsideBox(BlockPos p, BlockPos min, BlockPos max) {

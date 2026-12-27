@@ -15,6 +15,8 @@ class TestStatus(WorkerCase):
     async def test_every_worker_in_every_state_says_where_how_much_and_what_next(self) -> None:
         for wtype in WORKERS:
             await self.hire(wtype)
+        for wtype in WORKERS[:-1]:
+            self.equip(wtype)
         states = (
             ({}, "I am at "),
             ({"online": "false"}, "I am resting"),
@@ -37,11 +39,14 @@ class TestStatus(WorkerCase):
     async def test_numbers_of_each_trade(self) -> None:
         for wtype in ("tomas", "dorin", "odette"):
             await self.hire(wtype)
+            self.equip(wtype)
         self.server.contracts["tomas-p01"].update(units=512, funds=7, ripe=" planted=200 mature=40")
         shown = await self.say("@tomas status")
         for words in ("512 crops harvested; 7 Emeralds left", "40 of 200 plants are ripe", "as soon as enough crops are ripe"):
             self.assertIn(words, shown)
         self.server.contracts["tomas-p01"]["need"] = "no_seed"
+        self.assertIn("Which chest holds seeds", await self.say("@tomas status"), "he has no supply chest yet")
+        self.server.contracts["tomas-p01"]["has"].add("supply")
         self.assertIn("I am waiting: the field is bare", await self.say("@tomas status"))
         self.assertIn("tell me the way", await self.say("@dorin status"), "no task yet")
         await self.say("@dorin dig north 20")
@@ -91,6 +96,7 @@ class TestForget(WorkerCase):
 
     async def test_field_is_dropped_by_standing_in_it_and_the_last_one_only_after_a_yes(self) -> None:
         await self.hire("tomas")
+        self.equip("tomas")
         self.mark("30,64,0", "40,66,10")
         await self.say("@tomas add this field")
         await self.say("@tomas remove this field")
@@ -115,6 +121,7 @@ class TestForget(WorkerCase):
         await self.hire("tomas")
         c = self.server.contracts["tomas-p01"]
         c["chests"] = {"pay": "1,64,1", "produce": "3,64,1", "supply": "5,64,1"}
+        c["has"] |= set(c["chests"])
         self.server.look["P01"] = "5,64,1/6,64,1"
         self.assertIn("stays there", await self.say("@tomas stop using that chest"))
         self.assertNotIn("supply", c["chests"])
@@ -127,7 +134,7 @@ class TestForget(WorkerCase):
         self.assertIn("2: the produce chest at 3, 64, 1.", shown)
         self.assertIn("I stop until you show me another", await self.say("@tomas remove 1"))
         self.assertIn("pay", c["chests"])
-        self.assertIn("tell me it is the pay chest", await self.say("@tomas yes"))
+        self.assertIn("Which chest shall hold my pay?", await self.say("@tomas yes"))
         self.assertEqual(list(c["chests"]), ["produce"])
         self.assertIn("give me its number", await self.say("@tomas remove 9"))
 
@@ -135,6 +142,7 @@ class TestForget(WorkerCase):
         await self.hire("mira")
         c = self.server.contracts["mira-p01"]
         c["chests"] = {"pay": "1,64,1", "drop": "3,64,1"}
+        c["has"] |= set(c["chests"])
         c["label"] = "wood"
         self.assertIn("The label is gone", await self.say("@mira remove the label"))
         self.assertIn("no label of mine", await self.say("@mira bỏ rương này"))

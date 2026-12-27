@@ -6214,9 +6214,6 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             cid = f"bram-{p_key}"
             await self.rcon.command(f"humanai worker create bram Bram {p}")
             await self.rcon.command("humanai worker register Bram")
-            await self.rcon.command(
-                f"humanai worker placekit {cid} {int(round(px))} {int(round(py))} {int(round(pz))}"
-            )
             self.active_builders[p_key] = {
                 "owner": p,
                 "tier": tier,
@@ -6228,6 +6225,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             self.active_builders[p_key] = {"owner": p, "tier": tier, "mc_name": "Bram", "expires_at": time.time() + 1800.0}
         self._worker_last_interruption.pop("bram", None)
         await self._persist_active_builders()
+        if self.settings.bram_contract_v2 and (question := await self._bram_asks(p)):
+            await self._worker_say(p, "bram", question)
         await self.memory.touch_relationship("cedric", player, trust_delta=4)
         speed_lbl = {"apprentice": "0.8 blk/s", "journeyman": "1.7 blk/s", "grandmaster": "4.0 blk/s"}.get(tier, "1.7 blk/s")
         return True, (
@@ -6248,6 +6247,9 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         job = await self._bram_job()
         if not self._bram_is_taken(p_key, job) and (v2 or await self.get_player_pos("Bram") is None):
             await self._bring_bram(p, job[0])
+        if v2 and await self._bram_chest_turn(p, message):
+            self._record_reply_latency(received_at)
+            return
         b_cfg = self.roaming_cfgs.get("bram", {
             "display_name": "Bram the Guild Builder",
             "title": "Royal Architect's Master Builder (Immortal)",
@@ -6398,6 +6400,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             note = self._builder_status_text(status_raw or "")
             if job[0]:
                 more_lines = [ln for ln in await self._bram_missing_lines() if ln != self._msg("builder_all_there")]
+            if v2 and (question := await self._bram_asks(p)):
+                more_lines += question.split("\n")
         elif tool == "show_missing":
             more_lines = await self._bram_missing_lines() or [self._builder_status_text(status_raw or "")]
         elif tool == "show_outline":

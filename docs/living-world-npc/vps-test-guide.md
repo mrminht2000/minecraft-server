@@ -13,8 +13,8 @@ Dành cho agent thực thi trên VPS. Việc của bạn là chạy thử trên 
 3. Pyflakes, toàn bộ unittest, `docker compose config`.
 4. Khởi động server test với đủ mod trong `mods/server-mods.txt` và jar lấy từ nhánh: 0 lỗi mixin. Chạy `test_hp6` 2 lần, `test-phase-hp.py --mode full`: đạt hết.
 5. Jar và `ai-director` phải lên cùng nhau. Thử thêm hai cách lệch: jar mới với director của `main`, và jar của `main` với director mới. Khởi động được, trò chuyện được, không có vòng lặp lỗi trong log.
-6. Làm mục 2.8, 2.9, 2.10, 2.11, rồi 2.5e, 2.5b tới 2.5d, cuối cùng mục 3. Mục 2.1 tới 2.7 đã đạt ở lượt trước thì chỉ chạy lại khi còn thời gian.
-7. Báo ngay khi mục 2.8 tới 2.11 xong, không đợi mục 3.
+6. Làm mục 2.8, 2.9, 2.10, 2.11, 2.12, rồi 2.5e, 2.5b tới 2.5d, cuối cùng mục 3. Mục 2.1 tới 2.7 đã đạt ở lượt trước thì chỉ chạy lại khi còn thời gian.
+7. Báo ngay khi mục 2.8 tới 2.12 xong, không đợi mục 3.
 
 ## 1. Build
 
@@ -172,7 +172,7 @@ Thử cả khi LLM bật và tắt. Đếm Emerald và đồ trước, sau mỗi
 1. Dorin đang đào: "stop", "dừng", "đừng đào nữa" thì nghỉ; "continue" thì làm tiếp; "you're fired" phải hỏi lại.
 2. "@dorin dig stairs down to y 40", "yes": nhắc bỏ đá cuội và đuốc. Xong rồi nói "dig down to y 20": nhận.
 3. Hầm đi qua quặng và gần Bell: quặng trong lòng hầm vào rương; "@dorin status" rồi "yes" thì đào tiếp.
-4. Đập rương đồ đào khi Dorin đang làm, đặt rương mới rồi chỉ cho anh ta: tự làm tiếp.
+4. Đập rương đồ đào khi Dorin đang làm, đặt rương mới, nhìn vào nó rồi nói "this one": tự làm tiếp.
 5. Mira với kho chưa dán nhãn: được nhắc một lần. 64 Emerald: không báo sắp hết lương.
 6. Tomas với ruộng đã cuốc nhưng trống: báo thiếu hạt; bỏ hạt vào rương vật tư thì tự gieo.
 7. Odette chào ở làng, đi xa hơn 100 block rồi "yes": được gọi quay lại. Cho bán món không ai mua: nêu đúng lý do.
@@ -274,6 +274,22 @@ Bật `AI_WORKER_DORIN=true`, cần cả jar mới và director mới. Thuê Dor
 13. Đi hang hoặc đào hầm tới đủ 60 điểm (`humanai dorin cave status dorin-<tên>`, trường `bond`): báo cuốc mới một lần, quặng rơi nhiều hơn.
 14. Đo MSPT khi hai người đi hang lớn cùng Dorin và Brokk, và lúc tìm đường lên.
 
+### 2.12 Rương do người chơi chọn
+Cần cả jar mới và director mới, bật Mira, Tomas, Dorin, Odette và `BRAM_CONTRACT_V2=true`. Đếm Emerald và đồ trước, sau mỗi bước.
+1. Thuê từng thợ giữa nơi hoang vắng: không có rương hay biển nào tự mọc ra. Câu đầu tiên hỏi rương lương. Không nhìn rương mà nói "this one": được nhắc nhìn vào rương. "rương này được không?", "no": không chọn gì.
+2. Khởi động lại director, rồi cả server, khi chưa trả lời: `@dorin status` hỏi lại. Nhìn vào rương, nói "rương này": xác nhận kèm tọa độ, rồi hỏi rương tiếp theo.
+3. Trả lời khi đang nhìn: biển trên rương, barrel, nửa bên kia của rương đôi: nhận đúng rương. Rương loot chưa mở, rương lương của người khác: từ chối và nói lý do.
+4. "đặt rương ở đây" khi nhìn đất trống, cỏ, sát tường, dưới trần thấp, mặt nước, ruộng, trên một rương khác: chỉ đặt chỗ trống có nền cứng, rương và biển quay về phía bạn, không đè block nào. Rương thứ tư trong ngày: từ chối.
+5. Thuê thợ thứ hai gần đó: câu hỏi nêu tên và tọa độ rương của thợ thứ nhất. "dùng chung với Mira", "chung rương": nhận đúng rương đó.
+6. Ba thợ chung một rương có 5 Emerald và 1 Emerald Block, cùng làm: tổng lương đã trả + số dư + còn trong rương không đổi. Hết tiền: mỗi thợ báo một lần. Nạp lại: tự làm tiếp.
+7. "this is the pay chest for everyone" / "rương này trả lương cho tất cả": mọi thợ và Bram đổi rương, hợp đồng của người khác giữ nguyên.
+8. Lấy rương lương làm rương chung của Mira, và ngược lại: bị từ chối. Dán nhãn Mira rồi chọn rương đó làm rương lương cho Dorin: Mira không cất vào và không lấy Emerald ra.
+9. Hai thợ chung một rương do thợ đặt: cho một người nghỉ, rương còn. Cho người kia nghỉ khi rương rỗng: rương và biển biến mất. Còn đồ thì rương ở lại.
+10. "dọn rương đi" khi nhìn rương đó: còn đồ hoặc còn người dùng chung thì từ chối; rỗng thì dọn. Nhìn rương của bạn: từ chối.
+11. Đập rương lương và rương đồ đào khi thợ đang làm, sau khi thuê hơn 20 phút: hỏi đúng rương bị mất, đợi thêm 20 phút. Chỉ rương mới: tự làm tiếp.
+12. Thế giới có hợp đồng và rương từ bản trước: vẫn chạy, vẫn "dọn rương đi" được, vẫn tự dọn khi hết hợp đồng.
+13. Jar cũ với director mới: "đặt rương ở đây" không đặt gì, chỉ dùng rương đang nhìn. Jar mới với director cũ: thuê Mira, Tomas, Odette khi đang nhìn một rương thì được, không nhìn thì bị từ chối bằng lời.
+
 ## 3. Thử sau, khi mục 2 đạt (bật từng cờ trên server test)
 
 - **Đồng đội v2, Bram v2:** đồng đội chết, chủ thoát, director khởi động lại khi không ai online: số dư giữ nguyên. Bram chuyển nhà tới 50% thì khởi động lại riêng Minecraft, rồi riêng director: việc xong, tổng block không đổi.
@@ -282,8 +298,8 @@ Bật `AI_WORKER_DORIN=true`, cần cả jar mới và director mới. Thuê Dor
 ### Thuê thợ qua chat: bật `AI_WORKER_DORIN`, rồi lần lượt các thợ khác
 
 1. Hỏi Orin "anyone I can hire?": không có hợp đồng, không có bot. Nói "yes": Dorin hiện trên đất khô, tên `Dorin`. Làm lại khi đang bơi xa bờ: bị từ chối.
-2. "@dorin dig north 100 blocks" rồi "yes": rương đặt cạnh hầm, không đè block nào. Có Emerald thì bắt đầu đào.
-3. Khoanh kho bằng Wand, thuê Mira, chỉ một rương đôi có sẵn làm rương lương.
+2. Chỉ rương lương và rương đồ đào (mục 2.12), "@dorin dig north 100 blocks" rồi "yes": không có rương nào tự xuất hiện. Có Emerald thì bắt đầu đào.
+3. Khoanh kho bằng Wand, thuê Mira, nhìn vào một rương đôi có sẵn, nói "this one".
 4. Dừng Dorin khi đang giữ cuốc của bạn, các rương và túi đều đầy: cuốc còn nguyên qua khởi động lại, có chỗ thì trả.
 5. Lấy hết Emerald: thợ rời đi sau khoảng 2 phút, nạp lại thì quay về.
 6. Khởi động lại riêng Minecraft: cờ và giá được gửi lại. Tắt cờ: đồ được trả, bot rời server.
@@ -295,7 +311,7 @@ Bật `AI_WORKER_DORIN=true`, cần cả jar mới và director mới. Thuê Dor
 12. **Odette:** hết hàng rồi đi xa cho chunk đóng, có người chơi khác online: quay lại sau khoảng 10 phút, không sớm hơn, không lặp câu chat. Kim la bàn đã gắn Lodestone không bị bán.
 13. **Mira:** rương có biển người chơi tự ghi: từ chối dán nhãn, chữ giữ nguyên.
 14. Rương lương ở xa, hợp đồng chưa trả lương: sau mỗi lần Java nạp chunk để xem rương, và sau khi tắt server giữa lúc đó, `/forceload query` không còn chunk ấy.
-15. Đang chưa nạp chunk rương lương mà đặt hầm mới: rương cũ giữ nguyên, không có rương thứ hai. Thay rương được cấp bằng barrel rồi kết thúc hợp đồng: barrel còn nguyên.
+15. Đang chưa nạp chunk rương lương mà đặt hầm mới: rương cũ giữ nguyên. Đập rương thợ đã đặt, thay bằng barrel hoặc rương của mình đúng chỗ đó, chọn lại rồi kết thúc hợp đồng: barrel và rương còn nguyên.
 16. Bản build thử ném lỗi trong một hợp đồng Tomas (không commit): server không sập, chủ nhận một câu báo, hợp đồng của người khác vẫn chạy.
 
 ## 4. Luật an toàn

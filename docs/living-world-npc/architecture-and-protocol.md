@@ -208,14 +208,15 @@ sequenceDiagram
   - Reset `Stats.TIME_SINCE_REST` mỗi `200` tick (`T3`) và hạ `requestedViewDistance = 2` qua `updateOptions(ClientInformation)` (`T4`, tự xóa cờ khi offline/unregister để áp lại lúc respawn).
   - Chặn rương loot table (`RandomizableContainerBlockEntity`), khối `isProtectedBlock`, vùng ngoài Overworld (trừ `kestrel`), vùng Bell người khác khi `MC1_BUILD_OWNERSHIP=true`, và tạm dừng hợp đồng (giữ nguyên số dư) khi chủ mang tag `mc1_traitor`.
   - Định dạng ID hợp đồng dùng dấu gạch ngang (`H0WorkerPolicy.contractId`, ví dụ `mira-alice`) để gõ không cần ngoặc kép qua Brigadier `StringArgumentType.word()`; tham số `<dim>` của `setzone`/`setpaychest` cần đặt trong ngoặc kép (ví dụ `"minecraft:overworld"`).
-  - Lệnh RCON quản trị: `/humanai worker config|syncprices|acceptprices|register|unregister|create|list|sel|usechest|setchest|stop|pause|resume|setzone|setpaychest|placekit|paytick|status|queue|escrow`.
+  - Lệnh RCON quản trị: `/humanai worker config|syncprices|acceptprices|register|unregister|create|list|sel|usechest|setchest|stop|pause|resume|setzone|setpaychest|placechest|takechest|paytick|status|queue|escrow`.
+  - **Rương do người chơi chọn:** mod không tự đặt rương. `usechest <id> <role> <player>` dùng rương (hoặc biển trên rương) đang nhìn; `placechest <id> <role> <player>` đặt một rương kèm biển lên khối đang nhìn, tối đa 3 rương mỗi chủ mỗi ngày; `takechest <id> <player>` dọn rương mod đã đặt khi nó rỗng và không ai khác dùng. Vị trí các rương mod đã đặt nằm trong `kitChests` của `mc1-worker-contracts.nbt`. Rương lương không bao giờ là rương chung của Mira (`same_as_pay`, `same_as_drop`), và Mira không đụng vào rương lương của bất kỳ ai. `has=` chỉ nêu rương còn tồn tại. `placekit`, `placedrop`, `placechests` chỉ còn trả `ERR no_space` cho director cũ.
 
 ---
 
 ## 9. Thợ Thủ Kho `Mira` / `Isolde` (Phase H1)
 - **`H1MiraPlanner.java` (pure Java)**: vùng `<= 128×64×128`, phân tích biển EN/VI (`đồ chung`/`drop`, `linh tinh`/`misc`, danh mục đa ngôn ngữ), ưu tiên đích `ItemFrame/Bundle chính xác → biển danh mục → linh tinh`, không bao giờ rút từ rương chưa đánh dấu. Biển chỉ là nhãn khi cả dòng, hoặc cả mục trong danh sách `gỗ, đá`, đúng là một nhãn (giữ dấu tiếng Việt), nên biển thường như `Phòng chung` không bị hiểu thành phân loại. Chỗ trống tính theo số lượng món; đồ chỉ được cất vào rương đã lập kế hoạch (`TripLedger`), stack phải trả về thì không tính phí. `TripPlanner` chia việc lập kế hoạch qua nhiều tick (`2,5 ms`/tick). Gom cụm điểm đứng `4.5` block, xếp tối đa `36` stack ít điểm đứng nhất mỗi chuyến + Nearest-Neighbor + 2-Opt (`54.6%` giảm quãng đường trung bình trên 50 kho ngẫu nhiên).
 - **`MiraStorageManager.java`**: chỉ thao tác `Chest`, `Trapped Chest`, `Barrel` (bỏ qua Ender Chest, Shulker đã đặt, Hopper, lò và rương loot table). Quét chia lát `<= 24` rương/tick qua `LevelChunk.getBlockEntities()`. Đánh dấu `SaveGuard.markBlock` cho **cả hai nửa** rương đôi, chỉ gộp/xếp khi `getEntitiesWithContainerOpen().isEmpty()`. Trừ lương `1` Emerald mỗi `scaledUnitsPerEmerald(54, mult)` stack **thật sự di chuyển** (kho sạch không trừ tiền).
-- Lệnh RCON: `/humanai mira flag|synccats|start|rescan|status|adddrop|placedrop|label|labelpos|propose|audit`.
+- Lệnh RCON: `/humanai mira flag|synccats|start|rescan|status|adddrop|label|labelpos|propose|audit`.
 
 ---
 
@@ -223,7 +224,7 @@ sequenceDiagram
 - **`H2TomasPolicy.java` (pure Java)**: tối đa `8` ruộng (`<= 64×16×64`), tổng tối đa `64` chunk distinct, thức dậy khi `>= 64` cây chín hoặc `>= 30%` (dưới ngưỡng thì `hasWork=false`, không gọi dậy), giữ server không pause khi `0` người chơi online & còn cây đang lớn, trần chuồng `1..24`/loài, dự trữ hạt bằng số cây đang trồng.
 - **`FarmlandTrampleMixin`**: chặn dẫm hỏng đất ruộng cho mọi thợ đã đăng ký (`0` đất hỏng / `500+` cây).
 - **`TomasFarmManager.java`**: xử lý đủ 16 loại cây bằng `Block.getDrops` (giữ dây dưa/bí, cắt mía/tre/xương rồng/tảo bẹ từ đốt thứ 2 từ trên xuống), rương nông sản đầy không vứt đồ (`WORKER_PRODUCE_FULL`), bone meal tùy chọn, cho thú ăn opt-in, đứng cách cây tối đa `5` block mới gặt, chỉ lấy dưa/bí còn dính cuống và torchflower trên farmland, đối chiếu `forcedChunkKeys` ở tick đầu sau khi nạp hợp đồng, không nhận chunk do admin hoặc Bram ép, và nhả sạch khi `stop`/`releaseall`.
-- Lệnh RCON: `/humanai tomas addfield|clearfields|setproduce|setsupply|placechests|setpen|feeding|bonemeal|start|status|forcedcount|releaseall`.
+- Lệnh RCON: `/humanai tomas addfield|clearfields|setproduce|setsupply|setpen|feeding|bonemeal|start|status|forcedcount|releaseall`.
 
 ---
 

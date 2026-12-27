@@ -231,6 +231,24 @@ public final class H0WorkerPolicy {
         return issuedToday < MAX_PAY_CHEST_KITS_PER_DAY;
     }
 
+    /** A chest the mod put down goes again only when it is empty and no contract works with it. */
+    public static boolean takesKitAway(boolean isKit, boolean inUse, boolean empty) {
+        return isKit && !inUse && empty;
+    }
+
+    /** What the sign on such a chest says. Any worker of the owner may be paid from a pay chest, so it names only him. */
+    public static List<String> kitSign(String role, String workerId, String ownerName) {
+        String worker = workerId.toUpperCase(Locale.ROOT);
+        return switch (role) {
+            case "pay" -> List.of("Pay Chest", ownerName);
+            case "drop" -> List.of("Drop Chest", worker);
+            case "stock" -> List.of("For Sale", worker);
+            case "supply" -> List.of("Supply", worker);
+            case "output" -> List.of("Mined Goods", worker);
+            default -> List.of("Harvest", worker);
+        };
+    }
+
     public static int clampRotateMinutes(int minutes) {
         return Math.max(5, Math.min(240, minutes));
     }
