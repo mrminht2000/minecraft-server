@@ -40,6 +40,15 @@ public final class ThreatTable {
         return playerId == null ? 0.0 : threats.getOrDefault(playerId, 0.0);
     }
 
+    public void remove(UUID playerId) {
+        threats.remove(playerId);
+        noLosSeconds.remove(playerId);
+    }
+
+    public boolean isEmpty() {
+        return threats.isEmpty();
+    }
+
     public void clear() {
         threats.clear();
         noLosSeconds.clear();

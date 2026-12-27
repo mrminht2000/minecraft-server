@@ -412,6 +412,7 @@ public final class HumanAiController {
         // Priority 1: Defend owner / post against hostile bandits or vanilla monsters!
         LivingEntity threat = resolveCompanionThreat(bot, state, owner, manager);
         if (threat != null) {
+            state.lastCompanionThreatTick = manager.getServerTick();
             pack.setSneaking(false);
             if (v2 && (manager.getServerTick() - state.lastCompanionPosScoreTick) >= H5CompanionPolicy.TACTICAL_RESCORE_TICKS) {
                 state.lastCompanionPosScoreTick = manager.getServerTick();
@@ -421,6 +422,10 @@ public final class HumanAiController {
             return;
         }
         state.companionTacticalPos = null;
+        if (hpRatio < 1.0f && H5CompanionPolicy.healsNow(
+                manager.getServerTick() - state.lastCompanionThreatTick, state.tickAge)) {
+            bot.setHealth(Math.min(bot.getMaxHealth(), bot.getHealth() + H5CompanionPolicy.REST_HEAL));
+        }
 
         stopActiveCombatItems(bot, pack, state);
         syncNightTorch(bot, state);
@@ -577,7 +582,7 @@ public final class HumanAiController {
         List<Monster> mobs = bot.level().getEntitiesOfClass(
                 Monster.class,
                 bot.getBoundingBox().inflate(range),
-                m -> m.isAlive() && !m.isRemoved() && bot.hasLineOfSight(m)
+                m -> m.isAlive() && !m.isRemoved() && isRealThreat(m) && bot.hasLineOfSight(m)
         );
         LivingEntity best = null;
         double bestScore = Double.MAX_VALUE;
@@ -619,6 +624,12 @@ public final class HumanAiController {
             }
         }
         return best;
+    }
+
+    /** Endermen and Zombified Piglins count only once they are after a player or an NPC. */
+    private static boolean isRealThreat(Monster m) {
+        return m.getTarget() instanceof ServerPlayer || !H5CompanionPolicy.isNeutralMob(
+                net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()).getPath());
     }
 
     private static Vec3 pickCompanionTacticalPos(
@@ -776,7 +787,9 @@ public final class HumanAiController {
                 manager.getNavigator().stepToward(bot, state.navSession, state.companionTacticalPos, 1.5, dist > 16.0, false,
                         state.ownerName == null ? "" : state.ownerName.toLowerCase(java.util.Locale.ROOT), manager, manager.getServerTick());
             } else {
-                pack.setForward(dist < 7.5 ? -0.85f : (dist > 15.0 ? 0.9f : 0.0f));
+                float walk = dist < 7.5 ? -0.85f : (dist > 15.0 ? 0.9f : 0.0f);
+                float walkYaw = walk < 0.0f ? wrapDegrees(state.currentYaw + 180.0f) : state.currentYaw;
+                pack.setForward(walk != 0.0f && isHazardAhead(bot, walkYaw) ? 0.0f : walk);
                 pack.setStrafing(state.strafeDir * 0.65f);
                 pack.setSprinting(false);
             }
@@ -815,6 +828,15 @@ public final class HumanAiController {
             pack.setForward(-1.0f);
             pack.setStrafing(state.strafeDir * 0.5f);
             pack.setSprinting(false);
+        } else if (dist > 2.8 && isHazardAhead(bot, state.currentYaw)) {
+            // Lava, a drop or a wall: look for a way around, or let the mob come
+            if (manager != null) {
+                moveTowardPoint(bot, pack, state, manager, mob.position(), false);
+            } else {
+                pack.setForward(0.0f);
+                pack.setStrafing(0.0f);
+                pack.setSprinting(false);
+            }
         } else if (dist > 2.8) {
             pack.setForward(1.0f);
             pack.setStrafing(state.strafeDir * 0.3f);
@@ -1194,7 +1216,7 @@ public final class HumanAiController {
             }
             moveTowardPoint(bot, pack, state, manager, awayDest, true);
             boolean outOfSight = (target == null) || (bot.distanceTo(target) >= 24.0 && !bot.hasLineOfSight(target));
-            if (state.walkingAwayTicks == 0 || outOfSight) {
+            if (HpCombatPolicy.isWalkAwayDone(state.walkingAwayTicks, outOfSight, state.walkAwayReason)) {
                 String tgtName = (state.walkAwayTargetName != null && !state.walkAwayTargetName.isBlank())
                         ? state.walkAwayTargetName
                         : (target != null ? target.getScoreboardName() : "unknown");
@@ -1242,14 +1264,11 @@ public final class HumanAiController {
         if (state.duelMode && (target == null || leaveDec != HpCombatPolicy.LeaveDecision.STAY)) {
             // Opponent logged out, changed dimension, got away, or nobody can hit the other: same end as a won duel
             stopActiveCombatItems(bot, pack, state);
-            state.duelMode = false;
-            state.targetUuid = null;
-            state.targetName = null;
-            state.stance = HumanAiState.Stance.PATROL;
+            state.endDuel();
             return;
         }
         if (leaveDec != HpCombatPolicy.LeaveDecision.STAY) {
-            state.walkingAwayTicks = 120;
+            state.walkingAwayTicks = HpCombatPolicy.WALK_AWAY_TICKS;
             state.walkAwayStartTick = serverTick;
             state.walkAwayTargetName = (state.targetName != null && !state.targetName.isBlank()) ? state.targetName : "unknown";
             state.walkAwayReason = (leaveDec == HpCombatPolicy.LeaveDecision.LEAVE_NO_PLAYER) ? "no_player_60s" : "stalemate_3m";

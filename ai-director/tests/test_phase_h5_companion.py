@@ -205,6 +205,12 @@ class TestH5CompanionsV2(unittest.IsolatedAsyncioTestCase):
                 mock_take.assert_not_awaited()
                 self.assertTrue(any("humanai companionv2 gear Finn veteran 4" in c for c in rc.log), rc.log)
 
+                # Same gear again: the outfit is still refilled (apples, potions, arrows)
+                rc.log.clear()
+                a.companion_prepaid_emeralds, a.companion_expires_at = 16, time.time() - 5.0
+                await d._tick_companion_v2_expiry(a, time.time())
+                self.assertIn("humanai companionv2 gear Finn veteran 4", rc.log)
+
                 # Turn 2: expired with 0 balance -> farewell & despawn, ZERO take_item!
                 a.companion_expires_at = time.time() - 5.0
                 await d._tick_companion_v2_expiry(a, time.time())

@@ -1591,6 +1591,7 @@ public final class HumanAiManager {
             return false;
         }
         state.isCompanion = true;
+        state.duelMode = false; // the owner's order comes before a duel
         state.ownerUuid = owner.getUUID();
         state.ownerName = owner.getScoreboardName();
         state.stance = guardMode ? HumanAiState.Stance.COMPANION_GUARD : HumanAiState.Stance.COMPANION_FOLLOW;
@@ -1634,6 +1635,7 @@ public final class HumanAiManager {
             state.style = cs;
         }
         state.isCompanion = true;
+        state.duelMode = false; // the owner's order comes before a duel
         state.ownerUuid = owner.getUUID();
         state.ownerName = owner.getScoreboardName();
         state.companionRole = role;
@@ -1730,8 +1732,8 @@ public final class HumanAiManager {
                 if (powLvl > 0) {
                     applyEnchantLvl(bow, reg, Enchantments.POWER, powLvl);
                 }
-                bot.getInventory().setItem(0, bow);
-                bot.getInventory().setItem(1, sword);
+                bot.getInventory().setItem(0, sword); // melee uses slot 0, the bow is looked up by item
+                bot.getInventory().setItem(1, bow);
                 bot.getInventory().setItem(2, new ItemStack(Items.GOLDEN_APPLE, tier == H5CompanionPolicy.Tier.ELITE ? 3 : 2));
                 bot.getInventory().setItem(9, new ItemStack(Items.ARROW, 64));
                 bot.getInventory().setSelectedSlot(0);
@@ -1739,10 +1741,10 @@ public final class HumanAiManager {
             case ELARA -> {
                 ItemStack mace = new ItemStack(g >= 3 ? Items.MACE : Items.IRON_SWORD);
                 bot.getInventory().setItem(0, mace);
-                bot.getInventory().setItem(1, net.minecraft.world.item.alchemy.PotionContents.createItemStack(
-                        Items.SPLASH_POTION, net.minecraft.world.item.alchemy.Potions.STRONG_HEALING));
-                bot.getInventory().setItem(2, net.minecraft.world.item.alchemy.PotionContents.createItemStack(
-                        Items.SPLASH_POTION, net.minecraft.world.item.alchemy.Potions.SWIFTNESS));
+                bot.getInventory().setItem(1, potionStack(
+                        net.minecraft.world.item.alchemy.Potions.STRONG_HEALING, H5CompanionPolicy.HEAL_POTIONS));
+                bot.getInventory().setItem(2, potionStack(
+                        net.minecraft.world.item.alchemy.Potions.SWIFTNESS, H5CompanionPolicy.BUFF_POTIONS));
                 bot.getInventory().setItem(3, new ItemStack(Items.GOLDEN_APPLE, 2));
                 bot.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
                 bot.getInventory().setSelectedSlot(0);
@@ -1760,6 +1762,16 @@ public final class HumanAiManager {
             }
         }
         bot.setHealth(bot.getMaxHealth());
+    }
+
+    /** Splash potions do not stack by default: the stack carries its own limit. */
+    private static ItemStack potionStack(
+            net.minecraft.core.Holder<net.minecraft.world.item.alchemy.Potion> potion, int count
+    ) {
+        ItemStack stack = net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.SPLASH_POTION, potion);
+        stack.set(net.minecraft.core.component.DataComponents.MAX_STACK_SIZE, count);
+        stack.setCount(count);
+        return stack;
     }
 
     private static void applyEnchantLvl(
@@ -1826,6 +1838,7 @@ public final class HumanAiManager {
             return false;
         }
         state.stance = stance;
+        state.duelMode = false;
         if (stance != HumanAiState.Stance.HOSTILE) {
             state.combatPlacedBlocks.clear();
             state.walkingAwayTicks = 0;
@@ -2004,8 +2017,13 @@ public final class HumanAiManager {
         if (stA == null || stB == null) {
             return false;
         }
-        stA.duelMode = true;
-        stB.duelMode = true;
+        for (HumanAiState st : new HumanAiState[]{stA, stB}) {
+            if (st.duelMode) continue;
+            st.duelMode = true;
+            st.stanceBeforeDuel = st.stance;
+            st.targetUuidBeforeDuel = st.targetUuid;
+            st.targetNameBeforeDuel = st.targetName;
+        }
         stA.stance = HumanAiState.Stance.HOSTILE;
         stB.stance = HumanAiState.Stance.HOSTILE;
         stA.targetUuid = botB.getUUID();
@@ -3172,6 +3190,17 @@ public final class HumanAiManager {
                         }
                     }
                     HumanAiState.Stance oldStance = botState.stance;
+                    if (!botState.isCompanion && oldStance == HumanAiState.Stance.PATROL) {
+                        // Friendly NPC: a stray blow in a mob fight is forgiven once, the next one soon after is not
+                        boolean forgiven = HpCombatPolicy.isStrayHit(serverTick - botState.lastFriendlyWarningTick);
+                        botState.lastFriendlyWarningTick = serverTick;
+                        if (forgiven) {
+                            attributedPlayer.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                                    botState.botName + ": Mind your blade, friend! Strike me again and I strike back.")
+                                    .withStyle(net.minecraft.ChatFormatting.YELLOW));
+                            return;
+                        }
+                    }
                     if (!botState.isCompanion) {
                         botState.threatTable.addThreat(attributedPlayer.getUUID(), Math.max(0.5, damageTaken));
                         if (botState.targetUuid == null) {
@@ -3417,10 +3446,7 @@ public final class HumanAiManager {
             // Clear duelMode on any skirmish opponent that was dueling this bot!
             for (HumanAiState other : active.values()) {
                 if (other.duelMode && dying.getUUID().equals(other.targetUuid)) {
-                    other.duelMode = false;
-                    other.targetUuid = null;
-                    other.targetName = null;
-                    other.stance = HumanAiState.Stance.PATROL;
+                    other.endDuel();
                 }
             }
             String dimId = dying.level().dimension().identifier().toString();
@@ -3479,8 +3505,7 @@ public final class HumanAiManager {
                     }
                 }
             }
-            if (victor != null && !victor.telemetry.reportSent) {
-                victor.telemetry.reportSent = true;
+            if (victor != null) {
                 String victimName = dying.getScoreboardName();
                 double playerFightDmg = victor.telemetry.playerMeleeDmg + victor.telemetry.playerRangedDmg + victor.telemetry.playerOtherDmg;
                 PlayerActivity vAct = playerActivities.get(dying.getUUID());
@@ -3500,8 +3525,8 @@ public final class HumanAiManager {
                     LOGGER.info("[MC1-HUMAN-AI] MATCH_REPORT {}", json);
                     LOGGER.info("[MC1-HUMAN-AI] NPC_VICTORY {} OVER {}", victor.botName, victimName);
                 }
-            } else if (victor == null
-                    && !(src instanceof ServerPlayer)
+                endFightWith(dying.getUUID(), victimName, victor);
+            } else if (!(src instanceof ServerPlayer)
                     && !isBossDeathSource(source)
                     && secondWindArmed.remove(key)) {
                 // v3.9 Second Wind Miracle (ONLY for high-Devotion players vs non-PvP mob/fall/lava; NEVER vs Boss/PvP!)
@@ -3522,6 +3547,29 @@ public final class HumanAiManager {
             }
         }
         return true;
+    }
+
+    /** Everyone who fought this player with the victor walks away, unless another player really fights them. */
+    private void endFightWith(UUID fallen, String fallenName, HumanAiState victor) {
+        String squad = victor.policy.squadId;
+        for (HumanAiState st : active.values()) {
+            boolean sameSquad = squad != null && !squad.isBlank() && squad.equals(st.policy.squadId);
+            if (st.isCompanion || st.duelMode || st.stance != HumanAiState.Stance.HOSTILE
+                    || !(st == victor || sameSquad || fallen.equals(st.targetUuid))) {
+                continue;
+            }
+            st.threatTable.remove(fallen);
+            if (fallen.equals(st.targetUuid)) {
+                st.targetUuid = null;
+                st.targetName = null;
+            }
+            if (st.threatTable.isEmpty()) {
+                st.walkingAwayTicks = HpCombatPolicy.WALK_AWAY_TICKS;
+                st.walkAwayStartTick = serverTick + 1L; // the deadly blow itself does not call it back
+                st.walkAwayTargetName = fallenName;
+                st.walkAwayReason = HpCombatPolicy.LEAVE_AFTER_VICTORY;
+            }
+        }
     }
 
     private static boolean isBossDeathSource(DamageSource source) {

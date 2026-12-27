@@ -129,6 +129,8 @@ public final class HumanAiState {
     public long lastCombatDamageTick = -1L;
     public long lastTargetWithin64Tick = -1L;
     public long lastHitByRealPlayerTick = -100000L;
+    public long lastFriendlyWarningTick = -100000L; // a friendly NPC forgave a hit by a player
+    public long lastCompanionThreatTick = -100000L;
     public long lastLavaKnockbackPlayerTick = -100000L;
     public HpCombatPolicy.CounterSituation activeSituation = HpCombatPolicy.CounterSituation.NORMAL;
     public HpCombatPolicy.CounterTactic activeTactic = null;
@@ -173,6 +175,10 @@ public final class HumanAiState {
     public int companionHealCooldownTicks;
     public int companionBuffCooldownTicks;
     public boolean duelMode;
+    // What this NPC did before the duel; it goes back to it afterwards
+    public Stance stanceBeforeDuel = Stance.PATROL;
+    public UUID targetUuidBeforeDuel;
+    public String targetNameBeforeDuel;
     public UUID testTargetUuid;
 
     // v3.7 Anti-Magic Milk Cleanse & End Anti-Void Guard
@@ -202,6 +208,14 @@ public final class HumanAiState {
     public long lastSnapshotEmitTick = -1L;
     public boolean prevBoxedInForBark = false;
     public final Set<HtCombatBarkPolicy.CueCode> pendingTickCues = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** The duel is over: a companion guards its owner again, a bandit goes back to its standoff or fight. */
+    public void endDuel() {
+        duelMode = false;
+        stance = stanceBeforeDuel;
+        targetUuid = targetUuidBeforeDuel;
+        targetName = targetNameBeforeDuel;
+    }
 
     public void resetCombatBarkState() {
         java.util.Arrays.fill(lastBarkCodeTick, -100000L);

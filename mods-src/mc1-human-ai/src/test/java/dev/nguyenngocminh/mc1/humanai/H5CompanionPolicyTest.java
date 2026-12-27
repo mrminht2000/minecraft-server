@@ -30,6 +30,13 @@ public final class H5CompanionPolicyTest {
         checkEq("cost_veteran_disc", 12, H5CompanionPolicy.unitCost(H5CompanionPolicy.Tier.VETERAN, 15));
         checkEq("cost_elite_disc", 24, H5CompanionPolicy.unitCost(H5CompanionPolicy.Tier.ELITE, 40));
 
+        // 1b. Neutral mobs are left alone; rest heals slowly and only after 10 quiet seconds
+        check("neutral_enderman", H5CompanionPolicy.isNeutralMob("enderman") && H5CompanionPolicy.isNeutralMob("zombified_piglin"));
+        check("hostile_zombie", !H5CompanionPolicy.isNeutralMob("zombie") && !H5CompanionPolicy.isNeutralMob("piglin_brute"));
+        check("rest_heals", H5CompanionPolicy.healsNow(200L, 300));
+        check("no_heal_in_fight", !H5CompanionPolicy.healsNow(199L, 300));
+        check("no_heal_every_tick", !H5CompanionPolicy.healsNow(5000L, 301));
+
         // 2. Bilingual tier parsing
         checkEq("parse_rec_vi", H5CompanionPolicy.Tier.RECRUIT, H5CompanionPolicy.Tier.parse("tân binh"));
         checkEq("parse_vet_vi", H5CompanionPolicy.Tier.VETERAN, H5CompanionPolicy.Tier.parse("lão luyện"));
