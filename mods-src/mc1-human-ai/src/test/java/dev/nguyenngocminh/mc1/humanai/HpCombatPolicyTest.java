@@ -168,6 +168,14 @@ public final class HpCombatPolicyTest {
         assertTrue(HpCombatPolicy.isBoxedIn(1, 20, true), "stuck on a block placed in this fight -> dig");
         assertTrue(!HpCombatPolicy.isBoxedIn(1, 19, true), "not stuck long enough");
 
+        // 10b. HP-6: the stuck blink is ready after 2 s, digging starts after 4 s, so the blink has to wait for the dig
+        HpCombatPolicy.CounterSituation boxed = HpCombatPolicy.CounterSituation.BOXED_IN;
+        assertTrue(HpCombatPolicy.mustDigBeforeBlink(true, normal, 0), "caged, first 4 s -> no blink yet");
+        assertTrue(HpCombatPolicy.mustDigBeforeBlink(true, normal, 3), "rotation left over from another situation does not count");
+        assertTrue(HpCombatPolicy.mustDigBeforeBlink(true, boxed, 0), "digging -> no blink");
+        assertTrue(!HpCombatPolicy.mustDigBeforeBlink(true, boxed, 1), "a full digging turn did not help -> blink");
+        assertTrue(!HpCombatPolicy.mustDigBeforeBlink(false, normal, 0), "nothing diggable (obsidian, Bell zone) -> blink");
+
         // 11. A10: pillar needs headroom and at most one block per 8 ticks
         assertEquals(HpCombatPolicy.PillarMove.PLACE, HpCombatPolicy.pillarMove(3.0, true, 8L), "8 ticks -> next block");
         assertEquals(HpCombatPolicy.PillarMove.WAIT, HpCombatPolicy.pillarMove(3.0, true, 7L), "7 ticks -> wait on the pillar");

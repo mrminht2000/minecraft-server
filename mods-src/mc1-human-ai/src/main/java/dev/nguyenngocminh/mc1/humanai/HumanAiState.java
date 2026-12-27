@@ -149,6 +149,7 @@ public final class HumanAiState {
     public final NpcWaterHelper.WaterTracker waterTracker = new NpcWaterHelper.WaterTracker();
     // Separate dig progress: the air-supply block clears waterTracker every tick the NPC is not digging for air
     public final NpcWaterHelper.WaterTracker cageDig = new NpcWaterHelper.WaterTracker();
+    public boolean mustDigBeforeBlink; // recomputed every hostile tick, false in every other branch
     public final NpcWaterHelper.WaterTracker trapDig = new NpcWaterHelper.WaterTracker();
     public final NpcNavigator.NavSession navSession = new NpcNavigator.NavSession();
     public float unretaliatedDmgAccum;

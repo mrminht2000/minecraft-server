@@ -414,7 +414,8 @@ public final class NpcIdleLife {
                         return false;
                     }
                     bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-                    bot.level().playSound(null, s.target, bs.getSoundType().getHitSound(), SoundSource.BLOCKS, 0.25f, 0.9f);
+                    bs.getSounds(bot.level()).hitSound().ifPresent(sound ->
+                            bot.level().playSound(null, s.target, sound.value(), SoundSource.BLOCKS, 0.25f, 0.9f));
                 }
             }
             case SIT -> {

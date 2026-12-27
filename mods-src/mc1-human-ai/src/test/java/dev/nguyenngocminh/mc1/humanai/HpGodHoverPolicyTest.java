@@ -91,6 +91,12 @@ public final class HpGodHoverPolicyTest {
         assertTrue(!HpGodHoverPolicy.shouldVanishPastObstacle(4.0, 60, 59L), "vanish cooldown still applies");
         assertTrue(!HpGodHoverPolicy.shouldVanishPastObstacle(0.5, 600, 600L), "arrived: nothing to do");
 
+        // 6b. "Follow me" holds through a portal, "stay here" and talking do not
+        assertTrue(HpGodHoverPolicy.shouldFollowToOtherDimension(HpGodHoverPolicy.GodMode.FOLLOW, 60L), "follows into the Nether");
+        assertTrue(!HpGodHoverPolicy.shouldFollowToOtherDimension(HpGodHoverPolicy.GodMode.FOLLOW, 59L), "not every tick");
+        assertTrue(!HpGodHoverPolicy.shouldFollowToOtherDimension(HpGodHoverPolicy.GodMode.HOVER, 600L), "hovering stays");
+        assertTrue(!HpGodHoverPolicy.shouldFollowToOtherDimension(HpGodHoverPolicy.GodMode.TALKING, 600L), "finishes talking first");
+
         // 7. Constants
         assertEquals(200, HpGodHoverPolicy.TALKING_DURATION_TICKS, "talking pauses 10s (200 ticks)");
         assertEquals(4, HpGodHoverPolicy.VANISH_HIDE_TICKS, "vanish hides for 4 ticks");

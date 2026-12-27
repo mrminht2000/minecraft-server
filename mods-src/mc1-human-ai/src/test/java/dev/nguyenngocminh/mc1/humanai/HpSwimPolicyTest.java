@@ -147,6 +147,16 @@ public final class HpSwimPolicyTest {
         assertTrue(HpBlinkPolicy.canNavBlink(false, idle, true), "bobbing at a 2-high wall blinks after 1.5s");
         assertTrue(!HpBlinkPolicy.canNavBlink(false, idle, false), "but never before the nav cooldown ends");
 
+        // 10a. A wall 2 blocks high lifts the NPC out of the water for a few ticks at every bob
+        long lastWater = 0L;
+        for (long t = 1; t < 200; t++) {
+            if (t % 12 < 6) lastWater = t;
+            else assertTrue(HpSwimPolicy.isBobbing(t - lastWater, false, false), "a bob is not leaving the water");
+        }
+        assertTrue(!HpSwimPolicy.isBobbing(1L, true, false), "standing on the rim: out");
+        assertTrue(!HpSwimPolicy.isBobbing(1L, false, true), "picked up by a boat: out");
+        assertTrue(!HpSwimPolicy.isBobbing(21L, false, false), "climbing or falling for longer: out");
+
         // 10b. Hired workers: only walking or job progress keeps them in water, standing there with a contract does not
         assertTrue(!HpSwimPolicy.isWorkerBusy(100_000L, 100_000L), "hired, never started: leave the water");
         assertTrue(HpSwimPolicy.isWorkerBusy(39L, 100_000L), "walking to a chest across water");

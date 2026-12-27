@@ -64,6 +64,7 @@ public final class HumanAiController {
 
         EntityPlayerActionPack pack = spi.getActionPack();
         state.tickAge++;
+        state.mustDigBeforeBlink = false;
 
         if (state.tickAge % 20 == 0) {
             // Keep food at 17 (allows sprinting like a real player, while DISABLING infinite free food regen!
@@ -946,7 +947,7 @@ public final class HumanAiController {
         Vec3 foePos = inCombatNow ? opponentPos(bot, state) : null;
         double foeDist = (foePos != null) ? bot.position().distanceTo(foePos) : Double.MAX_VALUE;
         boolean triggerMove = inCombatNow
-                ? HpBlinkPolicy.canCombatStuckBlink(intentionalPause, effectiveStuck, foeDist, cdReady)
+                ? !state.mustDigBeforeBlink && HpBlinkPolicy.canCombatStuckBlink(intentionalPause, effectiveStuck, foeDist, cdReady)
                 : HpBlinkPolicy.canNavBlink(intentionalPause, effectiveStuck, cdReady);
         if (triggerMove) {
             HumanPathfinder.UnstuckAbility ability = HumanPathfinder.resolveAbility(bot.getScoreboardName(), state.style);
@@ -1297,6 +1298,8 @@ public final class HumanAiController {
 
         // One cage scan per tick, shared by the bark cues, the situation check and the digging tactic
         BlockPos cageBlock = findCageBlock(bot, state, manager, target);
+        state.mustDigBeforeBlink = HpCombatPolicy.mustDigBeforeBlink(
+                cageBlock != null, state.activeSituation, state.tacticRotationIdx);
 
         // HT.3 / HT.4: Detect combat bark cues, flush with rate limits, and emit COMBAT_SNAPSHOT (every 60s)
         if (!state.duelMode && manager != null) {
@@ -2175,7 +2178,8 @@ public final class HumanAiController {
                 nowMeleeTick(manager, state), state.lastTeleportTick, state.lastTeleportMove, true,
                 HpBlinkPolicy.getConfiguredPvpCooldownPercent(), HpBlinkPolicy.getConfiguredNavCooldownSeconds()
         );
-        if (HpBlinkPolicy.canCombatStuckBlink(bot.isUsingItem() || state.shieldTicks > 0, state.stuckTicks, dist, meleeCdReady)) {
+        if (!state.mustDigBeforeBlink
+                && HpBlinkPolicy.canCombatStuckBlink(bot.isUsingItem() || state.shieldTicks > 0, state.stuckTicks, dist, meleeCdReady)) {
             HumanPathfinder.UnstuckAbility ability = HumanPathfinder.resolveAbility(bot.getScoreboardName(), state.style);
             HumanPathfinder.UnstuckPlan plan = HumanPathfinder.planUnstuck(
                     bot, target.position(), ability, true, target.position(), state.navPath, meleeCdReady, state.stuckTicks >= 40
