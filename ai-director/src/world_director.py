@@ -8412,7 +8412,8 @@ class WorldDirector(WorkerDeskMixin):
 
     async def _maybe_faction_skirmish(self, now: float) -> None:
         """When rival-faction NPCs meet within 24m near a player, launch live banter + real NPC-vs-NPC combat!"""
-        lawful_ids = {"rowan", "vanguard", "sera", "garrick", "elara", "finn"}
+        # No PvP NPC here: Vanguard hunts players in the same squad as Duskshot, Riven, Vexia or Kaelen
+        lawful_ids = {"rowan", "sera", "garrick", "elara", "finn"}
         outlaw_ids = {"garrett", "riven", "vexia", "kaelen", "corvus", "duskshot", "malrec"}
         roaming = [a for a in self.active_roaming.values() if a.is_fake_player and not a.trial_id]
         for a in roaming:
