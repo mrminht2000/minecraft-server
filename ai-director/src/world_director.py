@@ -63,8 +63,9 @@ from .loot_and_combat import (
     run_tactical_combat_tick,
     trigger_merchant_retaliation,
 )
-from .memory_store import MemoryStore, NEMESIS_WEAKNESS_LABELS
+from .memory_store import MemoryStore, NEMESIS_WEAKNESS_LABELS, normalize_fts_text
 from .messages import MessageCatalog
+from .next_steps import NextStepsMixin, asks_for_advice
 from .quest_ledger import (
     QuestGuideBook,
     compass_dir_and_dist,
@@ -180,7 +181,7 @@ from .personality import (
     is_guild_traitor,
     scale_trust_and_rep,
 )
-from .rcon_client import AsyncRconClient, snbt_text
+from .rcon_client import QUIET_TAG, AsyncRconClient, snbt_text
 
 log = logging.getLogger("mc1.director")
 
@@ -333,7 +334,7 @@ class ActiveRoleNpc:
     skin_synced_players: set[str] = field(default_factory=set)
 
 
-class WorldDirector(WorkerDeskMixin):
+class WorldDirector(WorkerDeskMixin, NextStepsMixin):
     def __init__(
         self,
         settings: Settings,
@@ -2333,6 +2334,13 @@ class WorldDirector(WorkerDeskMixin):
             await self.rcon.command(f"humanai afk {sanitize_player(player)} off")
             await self.rcon.action_bar(player, self._msg("afk_disabled"), "green")
             return
+        m_quiet = re.fullmatch(r"!\s*(?:quiet|im lang)(?:\s+(on|off))?", normalize_fts_text(lower))
+        if m_quiet:
+            await self._toggle_quiet(player, m_quiet.group(1) or "")
+            return
+        if lower == "!next":
+            await self._show_next_steps(player, await self._next_steps(player))
+            return
         if lower in {"!safe", "!sanctuary", "!bell"}:
             act = await self._query_player_activity(player)
             bell_near = bool(act.get("sanctuary")) or await self._is_player_near_bell(player, time.time())
@@ -2637,6 +2645,17 @@ class WorldDirector(WorkerDeskMixin):
                 await self._handle_worker_chat(player, message, npc_id)
             elif kind == "role":
                 await self._talk_to_role_npc(player, npc_id, message, received_at=received_at)
+
+    async def _toggle_quiet(self, player: str, wanted: str) -> None:
+        """`!quiet`: the tag on the player is the switch, `rcon.listeners` leaves tagged players out of idle talk."""
+        p = sanitize_player(player)
+        quiet = wanted != "off"
+        if quiet:
+            added = (await self.rcon.command(f"tag {p} add {QUIET_TAG}") or "").startswith("Added")
+            quiet = added or wanted == "on"  # already quiet: the same word ends it
+        if not quiet:
+            await self.rcon.command(f"tag {p} remove {QUIET_TAG}")
+        await self.rcon.system_notice(p, self._msg("quiet_on" if quiet else "quiet_off"), "yellow" if quiet else "green")
 
     async def get_player_look_vec(self, player: str) -> tuple[float, float, float] | None:
         """Read player's live camera Rotation `[yaw, pitch]` and return 3D unit look vector."""
@@ -5605,6 +5624,13 @@ class WorldDirector(WorkerDeskMixin):
             extra += f"Active Special Deal for {player} (1 use today): {special_deal['label']} [trade_id={special_deal['trade_id']}] (was {special_deal['orig_cost']}, now {special_deal['deal_cost']}!)\n"
         guide_facts, guide_line = ("", "") if is_traitor else await self._guild_directory(npc_id, player, message)
         extra += guide_facts
+        advice: list[str] | None = None
+        if npc_id == "aldric" and asks_for_advice(message):
+            advice = await self._next_steps(player)
+            extra += (
+                "He asks what to do next. This list is shown to him right after your answer: "
+                f"{' | '.join(advice) or 'nothing pressing'}\nIntroduce it in one short sentence; add no other advice.\n"
+            )
         if active_quests:
             aq = active_quests[0]
             extra += (
@@ -5669,7 +5695,9 @@ class WorldDirector(WorkerDeskMixin):
                 history=history,
                 user_context=user_ctx,
                 fallback_speech=cfg["fallback_speech"],
-                fallback_fn=lambda: fallback_decide(
+                fallback_fn=lambda: NpcDecision(
+                    self._msg("next_intro", player=player), "friendly", "none", {}, 0, ""
+                ) if advice is not None else fallback_decide(
                     FallbackContext(
                         npc_id=npc_id,
                         player=player,
@@ -5702,6 +5730,9 @@ class WorldDirector(WorkerDeskMixin):
             )
         finally:
             bubble_task.cancel()
+
+        if advice is not None:  # a question about what to do orders nothing
+            decision.tool, decision.args = "none", {}
 
         # Hard-gate tools in CODE for Guild traitors (rep <= -20): only safe dialogue/redemption tools allowed
         _traitor_allowed_tools = {"none", "offer_quest", "complete_quest", "start_ascension_trial", "quest_info", "abandon_quest"}
@@ -5906,6 +5937,8 @@ class WorldDirector(WorkerDeskMixin):
             bubble_host=role_bubble,
         )
         self._record_reply_latency(received_at)
+        if advice is not None:
+            await self._show_next_steps(player, advice)
         clean_trade_note = self._humanize_system_note(trade_note)
         if clean_trade_note:
             await self.rcon.system_notice(player, clean_trade_note, "gold")
@@ -7204,6 +7237,10 @@ class WorldDirector(WorkerDeskMixin):
         chosen_pool = pools.get(reason, pools["no_active_quest"])
         return self._pick_variant(npc_id, f"qfail_{reason}", chosen_pool)
 
+    @staticmethod
+    def _quest_pool(npc_id: str, redemption: bool) -> list[tuple[str, str, int, int, str]]:
+        return (REDEMPTION_QUEST_POOLS if redemption else REGULAR_QUEST_POOLS).get(npc_id, [])
+
     async def _offer_dynamic_quest(self, player: str, npc_id: str, npc_name: str) -> tuple[bool, str]:
         ok, note, _reason, _meta = await self._offer_dynamic_quest_detailed(player, npc_id, npc_name)
         return ok, note
@@ -7230,7 +7267,7 @@ class WorldDirector(WorkerDeskMixin):
         if done_today >= 3:
             msg = "You have already completed 3 quests for me today — come back tomorrow!"
             return False, msg, "daily_cap", {}
-        pool = (REDEMPTION_QUEST_POOLS if is_redemption else REGULAR_QUEST_POOLS).get(npc_id)
+        pool = self._quest_pool(npc_id, is_redemption)
         if not pool:
             return False, ("No tasks available right now."), "no_active_quest", {}
         qtype, target, req_cnt, reward, summary = random.choice(pool)
