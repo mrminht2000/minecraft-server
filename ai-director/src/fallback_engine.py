@@ -15,7 +15,7 @@ from typing import Any, Callable
 from .llm_brain import NpcDecision
 from .personality import evaluate_message_resonance, get_personality, is_guild_traitor
 from .quest_ledger import detect_quest_chat_intent, is_quest_turn_in, names_quest
-from .worker_chat import mentions
+from .worker_chat import is_polite_request, is_question, mentions
 
 
 @dataclass
@@ -505,50 +505,41 @@ def _builder_fallback(player: str, msg: str, live_world: dict[str, Any] | None =
         return "north"
 
     def _pick_bp() -> str:
-        # Check player/admin custom .nbt blueprints FIRST (longest match first) so generic words like "nhà" never shadow them!
+        # Player/admin .nbt blueprints first (longest name first), so generic words like "nhà" never shadow them.
+        # Whole words only: "không" is not "kho", and the particle in "cảm ơn nha" is not "nhà".
         for cb in sorted(custom_bps, key=len, reverse=True):
-            if cb and (cb.lower() in low or cb.lower().replace("_", " ") in low):
+            if cb and mentions(low, cb, cb.replace("_", " ")):
                 return cb
-        # Check built-in aliases in longest-key-first order ("nhà kho" before "nhà", etc.)
-        aliases = [
-            ("storage_barn", "storage_barn"),
-            ("wall_segment", "wall_segment"),
-            ("watchtower", "watchtower"),
-            ("warehouse", "storage_barn"),
-            ("tháp canh", "watchtower"),
-            ("thap canh", "watchtower"),
-            ("nhà kho", "storage_barn"),
-            ("nha kho", "storage_barn"),
-            ("cottage", "cottage"),
-            ("nhà gỗ", "cottage"),
-            ("nha go", "cottage"),
-            ("storage", "storage_barn"),
-            ("bridge", "bridge"),
-            ("tower", "watchtower"),
-            ("house", "cottage"),
-            ("tường", "wall_segment"),
-            ("tuong", "wall_segment"),
-            ("barn", "storage_barn"),
-            ("wall", "wall_segment"),
-            ("tháp", "watchtower"),
-            ("thap", "watchtower"),
-            ("kho", "storage_barn"),
-            ("cầu", "bridge"),
-            ("cau", "bridge"),
-            ("nhà", "cottage"),
-            ("nha", "cottage"),
-        ]
-        for k, v in aliases:
-            if k in low:
+        for names, v in (
+            (("storage barn", "storage_barn", "nhà kho", "warehouse"), "storage_barn"),
+            (("wall segment", "wall_segment"), "wall_segment"),
+            (("watchtower", "watch tower", "tháp canh"), "watchtower"),
+            (("cottage", "nhà gỗ"), "cottage"),
+            (("bridge", "cầu"), "bridge"),
+            (("storage", "barn", "kho"), "storage_barn"),
+            (("tower", "tháp"), "watchtower"),
+            (("wall", "walls", "tường"), "wall_segment"),
+            (("house", "home", "nhà"), "cottage"),
+        ):
+            if mentions(low, *names):
                 return v
         return ""
 
-    if _has_any(low, ("dismiss", "goodbye", "bye", "you can go", "xong rồi", "xong roi", "xong việc", "xong viec", "về đi", "ve di", "nghỉ đi", "nghi di", "nghỉ ngơi", "nghi ngoi", "về nghỉ", "ve nghi")):
+    # "Why did you stop?" and "how do I cancel?" ask for news; only an order changes the job.
+    asks = is_question(msg) and not is_polite_request(msg)
+    paused = "PAUSED" in str(lw.get("job_status") or "")
+    if _has_any(low, ("dismiss", "goodbye", "bye", "you can go", "về đi", "ve di", "nghỉ đi", "nghi di", "nghỉ ngơi", "nghi ngoi", "về nghỉ", "ve nghi")) and not asks:
         return NpcDecision(f"Always a pleasure swinging the hammer for you, {player}! Returning to Master Cedric's Guildhall.", "friendly", "dismiss_builder", {}, 0, "")
-    if _has_any(low, ("stop", "cancel", "halt", "dừng lại", "dung lai", "hủy", "huy")):
-        return NpcDecision(f"Easy now — halting work and pulling down my scaffolding, {player}.", "friendly", "cancel_job", {}, 0, "")
-    if _has_any(low, ("resume", "continue", "keep going", "tiếp tục", "tiep tuc", "làm tiếp", "lam tiep")):
+    if mentions(low, "cancel", "abandon", "call it off", "hủy", "bỏ công trình", "bỏ dở") and not asks:
+        return NpcDecision(f"Giving up the whole job, {player}?", "friendly", "cancel_job", {}, 0, "")
+    if _has_any(low, ("resume", "continue", "keep going", "carry on", "tiếp tục", "tiep tuc", "làm tiếp", "lam tiep", "xây tiếp", "đi tiếp")) and not asks:
         return NpcDecision(f"Back to the stonework we go, {player}!", "friendly", "resume_job", {}, 0, "")
+    if paused and not asks and mentions(low, "done", "ready", "go ahead", "xong", "xong rồi", "sẵn sàng", "có rồi"):
+        return NpcDecision(f"Then back to the stonework we go, {player}!", "friendly", "resume_job", {}, 0, "")
+    if mentions(low, "stop", "halt", "pause", "wait", "hold on", "take a break", "dừng", "dừng lại", "tạm dừng", "tạm nghỉ", "khoan", "khoan đã", "chờ", "đợi") and not asks:
+        return NpcDecision(f"Tools down, {player}. Tell me when to go on.", "friendly", "pause_job", {}, 0, "")
+    if asks and mentions(low, "stop", "stopped", "pause", "paused", "cancel", "dừng", "nghỉ", "ngừng"):
+        return NpcDecision(f"Let me check my ledger for you, {player}...", "friendly", "check_status", {}, 0, "")
     if _has_any(low, ("status", "progress", "how far", "tiến độ", "tien do", "xong chưa", "xong chua")):
         return NpcDecision(f"Let me check my ledger for you, {player}...", "friendly", "check_status", {}, 0, "")
     if _has_any(low, ("wand", "stick", "measuring", "gậy đo", "gay do", "gậy", "gay", "chọn vùng", "chon vung", "chọn khu vực", "chon khu vuc", "đánh dấu", "danh dau", "how to select", "how do i select", "how do i mark")):
@@ -581,8 +572,8 @@ def _builder_fallback(player: str, msg: str, live_world: dict[str, Any] | None =
             f"Let me measure the crossing for you, {player}.", "friendly", "start_bridge",
             {"material": parse_bridge_material(msg)}, 0, "",
         )
-    is_question = _has_any(low, ("?", "what", "which", "recommend", "suggest", "how much", "cost", "price", "materials", "need", "cần gì", "can gi", "bao nhiêu", "bao nhieu", "mẫu nào", "mau nao", "có những", "co nhung", "làm được gì", "lam duoc gi", "gợi ý", "goi y", "tư vấn", "tu van", "báo giá", "bao gia", "vật liệu", "vat lieu"))
-    if is_question:
+    wants_info = _has_any(low, ("?", "what", "which", "recommend", "suggest", "how much", "cost", "price", "materials", "need", "cần gì", "can gi", "bao nhiêu", "bao nhieu", "mẫu nào", "mau nao", "có những", "co nhung", "làm được gì", "lam duoc gi", "gợi ý", "goi y", "tư vấn", "tu van", "báo giá", "bao gia", "vật liệu", "vat lieu"))
+    if wants_info:
         if bp and _has_any(low, ("cost", "price", "materials", "need", "how much", "cần", "can", "bao nhiêu", "bao nhieu", "báo giá", "bao gia", "vật liệu", "vat lieu")):
             return NpcDecision(f"Let me tally the stone, timber, and labor for '{bp}', {player}!", "friendly", "estimate_cost", {"mode": "blueprint", "blueprint": bp, "rotation": _pick_rot()}, 0, "")
         if _has_any(low, ("bell", "sanctuary", "safe", "afk", "chuông", "chuong", "an toàn", "an toan", "bảo vệ", "bao ve", "treo máy", "treo may")):
@@ -596,12 +587,15 @@ def _builder_fallback(player: str, msg: str, live_world: dict[str, Any] | None =
         return NpcDecision(f"I can flatten hills for your base, build 5 Guild designs (plus any saved .nbt structure rotated 4 ways!), or relocate an existing building — just tell me what you have in mind, {player}!", "friendly", "none", {}, 0, "")
 
     if _has_any(low, ("flatten", "clear", "level", "san phẳng", "san phang", "dọn đất", "don dat", "làm phẳng", "lam phang")):
-        m_rad = re.search(r"\b(\d{1,2})(?:\s*[x×]\s*\d{1,2})?\b", low)
+        m_rad = re.search(r"\b(\d{1,3})(?:\s*[x×]\s*\d{1,3})?\b", low)
         rad = int(m_rad.group(1)) if m_rad else 0
         return NpcDecision(f"Rolling up my sleeves to level the ground for you, {player}!", "friendly", "start_flatten", {"radius": rad}, 0, "")
     if _has_any(low, ("move", "relocate", "shift", "di chuyển", "di chuyen", "dời nhà", "doi nha", "chuyển nhà", "chuyen nha")):
         return NpcDecision(f"Careful hands and sturdy beams — let's relocate your structure, {player}!", "friendly", "start_move", {"here": _has_any(low, ("here", "đây", "day", "chỗ này", "cho nay"))}, 0, "")
-    if bp or _has_any(low, ("build", "construct", "xây", "xay")):
+    # A name alone is praise or small talk ("nice house!"), unless it is the whole message
+    if mentions(low, "build", "construct", "raise", "make", "put up", "xây", "dựng", "làm nhà", "cất nhà") or (
+        bp and re.sub(r"[\s_]+", " ", low).strip(" .!") == bp.replace("_", " ")
+    ):
         if bp:
             rot = _pick_rot()
             return NpcDecision(f"Fine choice, {player}! Preparing to raise '{bp}' facing {rot}!", "friendly", "start_blueprint", {"blueprint": bp, "rotation": rot}, 0, "")

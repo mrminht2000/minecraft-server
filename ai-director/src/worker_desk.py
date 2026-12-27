@@ -1701,6 +1701,9 @@ class WorkerDeskMixin:
         p = sanitize_player(player)
         for ctx in self._worker_pending_summaries.pop(p.lower(), []):
             await self._worker_say(p, "bram", self._wmsg("summary_bram", units=ctx.units_done))
+        paused = await self._paused_builder_news(p)
+        if paused:
+            await self._worker_say(p, "bram", paused)
         for wtype in await self.memory.get_kv(f"worker_expired:{p.lower()}") or []:
             await self._worker_say(p, wtype, self._wmsg("expired"))
         await self.memory.set_kv(f"worker_expired:{p.lower()}", [])

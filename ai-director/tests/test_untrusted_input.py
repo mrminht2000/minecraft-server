@@ -145,12 +145,16 @@ class TestPaidButInterrupted(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((ok, bag["minecraft:emerald"]), (False, 64))
 
     async def test_builder_is_refunded_only_if_the_job_did_not_begin(self) -> None:
-        for status, want in (("IDLE", (False, 64)), ("WORKING Blueprint:cottage 1/20 (5%)", (True, 56))):
-            with self.subTest(status=status):
-                director, bag, lost = await self._lose("humanai builder start", status)
-                ok, _ = await director._charge_and_start_builder("P01", 8, "humanai builder start Bram P01 cottage")
-                self.assertTrue(lost)
-                self.assertEqual((ok, bag["minecraft:emerald"]), want)
+        director, bag, lost = await self._lose("humanai builder start")
+        ok, _ = await director._charge_and_start_builder("P01", 8, "humanai builder start Bram P01 cottage")
+        self.assertTrue(lost)
+        self.assertEqual((ok, bag["minecraft:emerald"]), (False, 64))
+
+        director, bag, lost = await self._lose("data get storage mc1:ledger")  # started, but the answer got lost
+        ok, _ = await director._charge_and_start_builder("P01", 8, "humanai builder start Bram P01 cottage")
+        self.assertEqual((ok, bag["minecraft:emerald"]), (False, 56))
+        await director._tick_builder_contracts(0.0)
+        self.assertEqual((bag["minecraft:emerald"], await director.memory.get_kv("bram_charges")), (56, {}))
 
 
 class TestConsentWording(unittest.TestCase):

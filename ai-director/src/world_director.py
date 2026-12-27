@@ -72,17 +72,21 @@ from .quest_ledger import (
 from .worker_chat import (
     WorkerChatContext,
     is_consent,
+    is_refusal,
+    mentions,
     migrate_legacy_builders_dict,
     parse_companion_renewal_turns,
     parse_companion_tier,
 )
 from .worker_config import WorkerConfigCatalog
-from .worker_desk import WorkerDeskMixin
+from .worker_desk import _UNKNOWN_COMMAND, WorkerDeskMixin
 
 # A Bell keeps new PvP NPCs from appearing within this many blocks (D5: running fights continue).
 BELL_SPAWN_RADIUS = 64
 _BELL_SEARCH_LIMIT = 256.0  # vanilla `/locate poi` gives up beyond this distance
 COMPANION_RESUME_RETRY_SEC = 15.0
+_BUILDER_QUOTE_SEC = 1200.0  # long enough to fetch the materials; the mod remembers a bridge start as long (QUOTE_TICKS)
+_BUILDER_STARTS = {"start_flatten", "start_blueprint", "start_move", "start_bridge"}
 
 REDEMPTION_QUEST_POOLS: dict[str, list[tuple[str, str, int, int, str]]] = {
     "barnaby": [
@@ -456,7 +460,8 @@ class WorldDirector(WorkerDeskMixin):
         self._last_traitor_sync_at: float = 0.0
         self._chat_sessions: dict[str, dict[str, Any]] = {}
         self._worker_last_interruption: dict[str, dict[str, Any]] = {}
-        self._bridge_quotes: dict[str, dict[str, Any]] = {}
+        # player -> {tool, args, expires_at, fee, start}: a price or a question of Bram's that waits for a clear yes
+        self._builder_quotes: dict[str, dict[str, Any]] = {}
         self._low_rep_nag_times: dict[tuple[str, str], list[float]] = {}
         self._cold_emote_at: dict[tuple[str, str, str], float] = {}
         self._redemption_hint_at: dict[tuple[str, str], float] = {}
@@ -1094,7 +1099,7 @@ class WorldDirector(WorkerDeskMixin):
 
                 if not self.settings.bram_contract_v2:
                     saved_builders = await self.memory.get_kv("active_builders")
-                    if isinstance(saved_builders, dict) and "bram" in live_bots:
+                    if isinstance(saved_builders, dict) and ("bram" in live_bots or (await self._bram_job())[0]):
                         self.active_builders = {str(k).lower(): dict(v) for k, v in saved_builders.items() if isinstance(v, dict)}
 
                 for nid, cfg in self.roaming_cfgs.items():
@@ -1153,7 +1158,7 @@ class WorldDirector(WorkerDeskMixin):
 
             await self.rcon.command(f"humanai ungod {self.god_cfg['mc_name']}")
             await self.rcon.command(f"player {self.god_cfg['mc_name']} kill")
-            bram_working = self.settings.bram_contract_v2 and bool((await self._bram_job())[0])
+            bram_working = bool((await self._bram_job())[0])
             for nid, cfg in self.roaming_cfgs.items():
                 if nid == "bram" and bram_working:
                     continue
@@ -1168,7 +1173,10 @@ class WorldDirector(WorkerDeskMixin):
                 await self.rcon.command(f"tp @e[tag={tag}] 0 -200 0")
                 await self.rcon.command(f"kill @e[tag={tag}]")
             if not self.settings.bram_contract_v2:
-                await self.memory.set_kv("active_builders", {})
+                saved_builders = await self.memory.get_kv("active_builders")
+                if bram_working and isinstance(saved_builders, dict):  # a paid job goes on, so its contract does too
+                    self.active_builders = {str(k).lower(): dict(v) for k, v in saved_builders.items() if isinstance(v, dict)}
+                await self._persist_active_builders()
             await self.memory.set_kv("active_companions", {})
             saved_timers = await self.memory.get_kv("npc_last_spawned_at")
             if isinstance(saved_timers, dict):
@@ -1582,6 +1590,9 @@ class WorldDirector(WorkerDeskMixin):
             bot_name = parts[0].strip() if len(parts) > 0 else "Bram"
             mode_s = parts[1].strip() if len(parts) > 1 else "JOB"
             ops_n = safe_int(parts[2], 0) if len(parts) > 2 else 0
+            builder = self.active_builders.get(ev.player.lower())
+            if builder and builder.pop("job_fee", None) is not None:
+                await self._persist_active_builders()
             if not any(op.lower() == ev.player.lower() for op in self.online_players):
                 pkey = ev.player.lower()
                 self._worker_pending_summaries.setdefault(pkey, []).append(
@@ -2105,6 +2116,9 @@ class WorldDirector(WorkerDeskMixin):
             return "Construction resumed."
         if s.startswith("ERR "):
             code = s[4:].strip().split()[0].lower()
+            m_at = re.match(r"blocked_target (-?\d+) (-?\d+) (-?\d+)", s[4:].strip())
+            if m_at:
+                return f"A chest or another protected block stands in the way at ({', '.join(m_at.groups())}). Move it first."
             err_map = {
                 "offline": "Player or builder is not online.",
                 "no_selection": "Mark two corners with the Surveyor's Wand first.",
@@ -5903,8 +5917,8 @@ class WorldDirector(WorkerDeskMixin):
             return
         tier = str(info.get("tier", "journeyman"))
         v2 = self.settings.bram_contract_v2
-        job = await self._bram_job() if v2 else ("", False)
-        if v2 and not self._bram_is_taken(p_key, job):
+        job = await self._bram_job()
+        if not self._bram_is_taken(p_key, job) and (v2 or await self.get_player_pos("Bram") is None):
             await self._bring_bram(p, job[0])
         b_cfg = self.roaming_cfgs.get("bram", {
             "display_name": "Bram the Guild Builder",
@@ -5961,49 +5975,71 @@ class WorldDirector(WorkerDeskMixin):
         bubble_task = self._start_delayed_thinking_bubble(
             "Bram", b_cfg["display_name"], b_cfg["chat_color"], b_cfg["icon"]
         )
-        # A long bridge can cost a lot, so it starts only after a clear yes to the quote; anything else drops the quote
-        quoted = self._bridge_quotes.pop(p_key, None)
-        agreed = bool(quoted and time.time() <= quoted["expires_at"] and is_consent(message))
+        # Nothing is charged or given up before a clear yes to Bram's own question; anything else drops the question
+        quoted = self._builder_quotes.pop(p_key, None)
+        agreed: dict[str, Any] | None = None
         try:
-            decision = NpcDecision(
-                self._msg("builder_bridge_start"),
-                "friendly", "start_bridge", {}, 0, "",
-            ) if agreed else await self.brain.decide(
-                system_prompt=b_cfg["system_prompt"] + CONVERSATION_STYLE_RULE,
-                history=history,
-                user_context=user_ctx,
-                fallback_speech=b_cfg["fallback_speech"],
-                fallback_fn=lambda: fallback_decide(
-                    FallbackContext(
-                        npc_id="bram",
-                        player=player,
-                        message=message,
-                        live_world=live_world,
+            if quoted and is_refusal(message) and not (quoted["tool"] == "cancel_job" and mentions(message, "cancel", "hủy")):
+                decision = NpcDecision(self._msg("builder_quote_dropped"), "friendly", "none", {}, 0, "")
+            elif quoted and is_consent(message):
+                agreed = quoted if time.time() <= quoted["expires_at"] else None  # a late yes gets a fresh price
+                decision = NpcDecision(self._msg("builder_job_start"), "friendly", quoted["tool"], quoted["args"], 0, "")
+            else:
+                decision = await self.brain.decide(
+                    system_prompt=b_cfg["system_prompt"] + CONVERSATION_STYLE_RULE,
+                    history=history,
+                    user_context=user_ctx,
+                    fallback_speech=b_cfg["fallback_speech"],
+                    fallback_fn=lambda: fallback_decide(
+                        FallbackContext(
+                            npc_id="bram",
+                            player=player,
+                            message=message,
+                            live_world=live_world,
+                        ),
+                        b_cfg["fallback_speech"],
                     ),
-                    b_cfg["fallback_speech"],
-                ),
-            )
+                )
         finally:
             bubble_task.cancel()
 
         tool = (decision.tool or "none").strip().lower()
         args = decision.args if isinstance(decision.args, dict) else {}
         note = ""
-        more_mats: list[str] = []
+        more_lines: list[str] = []
         speech = decision.speech
-        if v2:
-            job = await self._bram_job()
-        own_job = job[0] in {"", p_key}
+        job = await self._bram_job()
+        # A job whose owner has no contract any more may be cleared away by whoever needs Bram
+        abandoned = job[0] not in {"", "?", *self.active_builders}
+        own_job = job[0] in {"", p_key} or abandoned
         taken = self._bram_is_taken(p_key, job)
-        if (taken and tool in {"start_flatten", "start_blueprint", "start_move", "start_bridge"}) or (
-            not own_job and tool in {"cancel_job", "resume_job"}
+        busy = taken or job[0] == p_key or abandoned
+        if (taken and not own_job and tool in _BUILDER_STARTS) or (
+            not own_job and (tool in {"cancel_job", "resume_job", "pause_job"} or (tool == "dismiss_builder" and info.get("job_fee")))
         ):
             tool = "none"
             speech = self._msg("bram_busy_other")
+        elif busy and tool in _BUILDER_STARTS:
+            tool = "none"
+            speech = self._msg("builder_one_job")
+        elif tool in {"cancel_job", "resume_job", "pause_job"} and not job[0]:
+            tool = "none"
+            speech = self._msg("builder_no_job")
+        elif tool in {"cancel_job", "dismiss_builder"} and own_job and job[0] and not agreed:
+            self._builder_quotes[p_key] = {"tool": tool, "args": {}, "expires_at": time.time() + 120.0}
+            tool = "none"
+            speech = self._msg("builder_confirm_cancel")
+        elif tool in {"cancel_job", "dismiss_builder"} and own_job and job[0]:
+            refund = await self._cancel_builder_job(p_key, own_fee=job[0] == p_key)
+            if refund is None:
+                tool = "none"
+                speech = self._msg("ledger_pending")
+            elif tool == "cancel_job":
+                speech = self._msg("builder_cancelled")
+            if refund:
+                note = f"+{refund}E for the part that was not built"
 
         if tool == "dismiss_builder":
-            if own_job:
-                await self.rcon.command("humanai builder cancel Bram")
             credit = await self._stop_bram_contract(str(info.get("contract_id") or f"bram-{p_key}")) if v2 else 0
             self.active_builders.pop(p_key, None)
             if v2:
@@ -6014,14 +6050,14 @@ class WorldDirector(WorkerDeskMixin):
                 if v2:
                     await self.rcon.command("humanai worker unregister Bram")
                 await self.rcon.command("player Bram kill")
-        elif tool == "cancel_job":
-            await self.rcon.command("humanai builder cancel Bram")
-            note = "Job halted & scaffolding cleared"
         elif tool == "resume_job":
-            res = await self.rcon.command("humanai builder resume Bram")
-            note = res
+            await self.rcon.command("humanai builder resume Bram")
+        elif tool == "pause_job":
+            res = await self.rcon.command("humanai builder pause Bram") or ""
+            if not res.startswith("PAUSED"):  # a server mod without this command
+                speech = self._msg("builder_cannot_pause" if any(u in res for u in _UNKNOWN_COMMAND) else "builder_no_job")
         elif tool == "check_status":
-            note = f"{tier.title()} • {status_raw}"
+            note = self._builder_status_text(status_raw or "")
         elif tool == "give_wand":
             async with self._builder_lock:
                 ok_wand, _ = await self.memory.check_cooldown(f"builder:wand:{p_key}", daily_limit=3)
@@ -6040,7 +6076,10 @@ class WorldDirector(WorkerDeskMixin):
             which = str(args.get("which", "pos1")).strip().lower()
             if which not in {"pos1", "pos2", "dest"}:
                 which = "pos1"
-            note = await self.rcon.command(f"humanai builder marker {p} {which}")
+            # The ground under the player, like a click with the wand; an older server mod knows only his feet
+            note = await self.rcon.command(f"humanai builder marker {p} {which.replace('pos', 'floor')}") or ""
+            if note.startswith("ERR unknown marker"):
+                note = await self.rcon.command(f"humanai builder marker {p} {which}")
         elif tool == "save_blueprint":
             bp_name = re.sub(r"[^a-z0-9_-]", "", str(args.get("name", "")).strip().lower())[:32]
             if not bp_name:
@@ -6057,91 +6096,14 @@ class WorldDirector(WorkerDeskMixin):
                 if not (res or "").startswith(("DELETED", "ERR")):
                     res = await self.rcon.command(f"humanai builder delete {bp_name}")
                 note = res
-        elif tool == "estimate_cost":
-            mode = self._sanitize_builder_mode(args.get("mode", "blueprint"))
-            bp = self._sanitize_builder_bp(args.get("blueprint", "none"), default="none")
-            rot = self._sanitize_builder_rotation(args.get("rotation", "north"))
-            est = await self.rcon.command(f"humanai builder estimate {p} {mode} {bp} {rot}")
-            m_ops = re.search(r"ops=(\d+)", est or "")
-            if m_ops:
-                ops = int(m_ops.group(1))
-                fee, disc = await self._compute_builder_fee(p, ops, tier)
-                mats = est.split("mats=", 1)[1] if "mats=" in (est or "") else "none"
-                kinds = mats.split(",")
-                note = f"{ops} blocks • Fee: {fee}E (-{disc}%) • Mats: {', '.join(kinds[:12])}"
-                for i in range(12, len(kinds), 12):  # large blueprints use over a hundred kinds of blocks
-                    more_mats.append(", ".join(kinds[i : i + 12]))
-            else:
-                speech, note = self._builder_estimate_error_speech(p, mode, bp, est)
-        elif tool == "start_flatten":
-            m_rad_arg = re.search(r"\d+", str(args.get("radius", 0) or 0))
-            rad = int(m_rad_arg.group(0)) if m_rad_arg else 0
-            if rad >= 2:
-                rad_c = max(2, min(15, rad // 2 if rad >= 6 else rad))
-                await self.rcon.command(f"humanai builder box {p} {rad_c} 8")
-            est = await self.rcon.command(f"humanai builder estimate {p} flatten none north")
-            m_ops = re.search(r"ops=(\d+)", est or "")
-            if not m_ops:
-                speech, note = self._builder_estimate_error_speech(p, "flatten", "none", est)
-            else:
-                ops = int(m_ops.group(1))
-                fee, disc = await self._compute_builder_fee(p, ops, tier)
-                ok_job, job_res = await self._charge_and_start_builder(
-                    p, fee, f"humanai builder start Bram {p} flatten {tier} none north"
-                )
-                if ok_job:
-                    note = f"-{fee}E (-{disc}%) • {job_res}"
-                else:
-                    speech = f"Hold on, {p} — I couldn't start leveling that ground right now."
-                    note = f"{self._humanize_system_note(job_res)} ({ops} blocks, {fee}E -{disc}%)"
-        elif tool == "start_bridge":
-            speech, note = await self._bridge_turn(p, tier, message, args, quoted if agreed else None, speech)
-        elif tool == "start_blueprint":
-            bp = self._sanitize_builder_bp(args.get("blueprint", ""), default="")
-            rot = self._sanitize_builder_rotation(args.get("rotation", "north"))
-            if not bp:
-                note = bp_list_raw
-                speech = f"Which design catches your eye, {p}?"
-            else:
-                est = await self.rcon.command(f"humanai builder estimate {p} blueprint {bp} {rot}")
-                m_ops = re.search(r"ops=(\d+)", est or "")
-                if not m_ops:
-                    speech, note = self._builder_estimate_error_speech(p, "blueprint", bp, est)
-                else:
-                    ops = int(m_ops.group(1))
-                    fee, disc = await self._compute_builder_fee(p, ops, tier)
-                    ok_job, job_res = await self._charge_and_start_builder(
-                        p, fee, f"humanai builder start Bram {p} blueprint {tier} {bp} {rot}"
-                    )
-                    if ok_job:
-                        note = f"-{fee}E (-{disc}%) • {job_res}"
-                    else:
-                        mats = ", ".join(est.split("mats=", 1)[1].split(",")[:12]) if "mats=" in (est or "") else ""
-                        speech = f"Hold on, {p} — I couldn't begin '{bp}' just yet."
-                        note = f"{self._humanize_system_note(job_res)} ({ops} blocks, {fee}E -{disc}%)" + (f" • Materials: {mats}" if mats else "")
-        elif tool == "start_move":
-            if not self.settings.bram_move_enabled:
+        elif tool == "estimate_cost" or tool in _BUILDER_STARTS:
+            if tool == "estimate_cost":
+                tool = "start_" + self._sanitize_builder_mode(args.get("mode", "blueprint"))
+                args = {**args, "here": False}
+            if tool == "start_move" and not self.settings.bram_move_enabled:
                 speech = f"Relocating existing structures is temporarily closed by the Guild while we upgrade our ledger, {p} — I can still flatten land or build blueprints!"
             else:
-                if args.get("here", True):
-                    await self.rcon.command(f"humanai builder marker {p} dest")
-                est = await self.rcon.command(f"humanai builder estimate {p} move none north")
-                m_ops = re.search(r"ops=(\d+)", est or "")
-                if not m_ops:
-                    speech, note = self._builder_estimate_error_speech(p, "move", "none", est)
-                else:
-                    ops = int(m_ops.group(1))
-                    fee, disc = await self._compute_builder_fee(p, ops, tier)
-                    ok_job, job_res = await self._charge_and_start_builder(
-                        p, fee, f"humanai builder start Bram {p} move {tier} none north"
-                    )
-                    if ok_job:
-                        note = f"-{fee}E (-{disc}%) • {job_res}"
-                    elif job_res.startswith("ERR protected_container") or job_res.startswith("ERR block_entity"):
-                        speech = f"Empty any chests, furnaces, or barrels inside that building first, {p}, so not a single coin is lost!"
-                    else:
-                        speech = f"Hold on, {p} — I couldn't begin relocating that structure right now."
-                        note = f"{self._humanize_system_note(job_res)} ({fee}E -{disc}%)"
+                speech, note, more_lines = await self._builder_turn(p, tier, tool, args, message, agreed, speech, ask=not busy)
 
         beside = tool != "dismiss_builder" and not taken
         await self.rcon.npc_say(
@@ -6153,46 +6115,140 @@ class WorldDirector(WorkerDeskMixin):
         clean_note = self._humanize_system_note(note)
         if clean_note:
             await self.rcon.system_notice(p, clean_note, "yellow")
-        for line in more_mats:
+        for line in more_lines:
             await self.rcon.system_notice(p, line, "yellow")
         await self._post_chat_memory_update(
             "bram", b_cfg["display_name"], player, message, speech, decision.memory_note,
             importance=5, tags=["builder", tier], pinned=False, trust_delta=0,
         )
 
-    async def _bridge_turn(
-        self, p: str, tier: str, message: str, args: dict[str, Any], agreed: dict[str, Any] | None, speech: str
-    ) -> tuple[str, str]:
-        """Quote a bridge between the two marks, or start the one just agreed on. Returns (speech, note)."""
-        material = agreed["material"] if agreed else (
-            parse_bridge_material(str(args.get("material", ""))) or parse_bridge_material(message) or "any_wood"
-        )
-        est = await self.rcon.command(f"humanai builder estimate {p} bridge {material} north") or ""
+    async def _builder_turn(
+        self, p: str, tier: str, tool: str, args: dict[str, Any], message: str,
+        agreed: dict[str, Any] | None, speech: str, *, ask: bool,
+    ) -> tuple[str, str, list[str]]:
+        """Name the price of a job, or start the one just agreed on. Returns (speech, note, more chat lines)."""
+        mode = tool.removeprefix("start_")
+        what, rot, size = "none", "north", ""
+        if mode == "bridge":
+            what = parse_bridge_material(str(args.get("material", ""))) or parse_bridge_material(message) or "any_wood"
+            args = {"material": what}
+        elif mode == "blueprint":
+            what = self._sanitize_builder_bp(args.get("blueprint", ""))
+            rot = self._sanitize_builder_rotation(args.get("rotation", "north"))
+            args = {"blueprint": what, "rotation": rot}
+            if what == "none":
+                return f"Which design catches your eye, {p}?", await self.rcon.command("humanai builder list") or "", []
+        elif mode == "flatten":
+            m_rad = re.search(r"\d+", str(args.get("radius", 0) or 0))
+            rad = int(m_rad.group(0)) if m_rad else 0
+            args = {}  # the marks stay where they are now, also when the player walks off before he says yes
+            if rad > 96:
+                return *self._builder_estimate_error_speech(p, mode, what, "ERR too_large"), []
+            if rad >= 2:
+                rad = min(47, rad // 2 if rad >= 6 else rad)
+                box = await self.rcon.command(f"humanai builder box {p} {rad} 8") or ""
+                if any(u in box for u in _UNKNOWN_COMMAND):  # an older server mod stops at 15
+                    box = await self.rcon.command(f"humanai builder box {p} {min(15, rad)} 8") or ""
+                size = box.split()[1] if box.startswith("BOX ") else ""
+        elif args.get("here", True):
+            await self.rcon.command(f"humanai builder marker {p} dest")
+            args = {"here": False}
+        est = await self.rcon.command(f"humanai builder estimate {p} {mode} {what} {rot}") or ""
         fields = dict(tok.split("=", 1) for tok in est.split() if "=" in tok)
-        if not est.startswith("ESTIMATE") or "ops" not in fields:
+        if not est.startswith("ESTIMATE") or not fields.get("ops", "").isdigit():
             code = est[4:].split()[0].lower() if est.startswith("ERR ") else ""
-            key = f"builder_bridge_{code}"
-            if key in self.messages.messages:
-                return self._msg(key), ""
-            return self._builder_estimate_error_speech(p, "bridge", "none", est)
+            if mode == "bridge" and f"builder_bridge_{code}" in self.messages.messages:
+                return self._msg(f"builder_bridge_{code}"), "", []
+            return *self._builder_estimate_error_speech(p, mode, what, est), []
         ops = int(fields["ops"])
         fee, disc = await self._compute_builder_fee(p, ops, tier)
-        if agreed and fee <= agreed["fee"]:
+        # Dearer or at another place than agreed: that needs a new yes
+        if agreed and fee <= agreed["fee"] and fields.get("start") == agreed["start"]:
             ok_job, job_res = await self._charge_and_start_builder(
-                p, fee, f"humanai builder start Bram {p} bridge {tier} {material} north"
+                p, fee, f"humanai builder start Bram {p} {mode} {tier} {what} {rot}"
             )
             if ok_job:
-                return speech, f"-{fee}E (-{disc}%) • {job_res}"
-            return self._msg("builder_bridge_failed"), self._humanize_system_note(job_res)
-        self._bridge_quotes[p.lower()] = {"material": material, "fee": fee, "expires_at": time.time() + 120.0}
+                return speech, f"-{fee}E (-{disc}%) • {job_res}", []
+            return self._msg("builder_job_failed"), self._humanize_system_note(job_res), []
+        if ask:
+            self._builder_quotes[p.lower()] = {
+                "tool": tool, "args": args, "fee": fee, "start": fields.get("start"), "expires_at": time.time() + _BUILDER_QUOTE_SEC,
+            }
+        # Placing takes the tier's time per block, walking about 5 blocks a second
         seconds = ops * {"apprentice": 24, "journeyman": 12, "grandmaster": 5}.get(tier, 12) / 20
-        mats = ", ".join(
-            f"{n} {item.replace('_', ' ')}" for item, _, n in (m.partition(":") for m in fields.get("mats", "").split(","))
+        seconds += safe_int(fields.get("walk"), 0) / 5.0
+        span = f"{max(1, round(seconds / 60))} min" if seconds < 5400 else f"{seconds / 3600:.1f} hours"
+        kinds = [
+            f"{n} {item.replace('_', ' ')}".strip()
+            for item, _, n in (m.partition(":") for m in fields.get("mats", "").split(",")) if item not in {"", "none"}
+        ]
+        quote = self._msg(
+            f"builder_{mode}_quote", name=what.replace("_", " ").capitalize(), blocks=ops, fee=fee, time=span,
+            length=fields.get("length", "?"), size=(fields.get("size") or size or "the marked ground").replace("x", " by "),
+            mats=", ".join(kinds), start=fields.get("start", "the first corner").replace(",", " "),
         )
-        return self._msg(
-            "builder_bridge_quote", length=fields.get("length", "?"), fee=fee, minutes=max(1, round(seconds / 60)),
-            mats=mats, start=fields.get("start", "?").replace(",", " "),
-        ), ""
+        more = [] if mode == "bridge" else [  # large blueprints use over a hundred kinds of blocks
+            ("Materials: " if i == 0 else "") + ", ".join(kinds[i : i + 12]) for i in range(0, len(kinds), 12)
+        ]
+        if safe_int(fields.get("left_out"), 0):
+            more.append(self._msg("builder_left_out", n=fields["left_out"]))
+        if safe_int(fields.get("liquids"), 0):
+            more.append(self._msg("builder_liquids"))
+        return (f"{quote}\n{self._msg('builder_quote_ask')}" if ask else quote), "", more
+
+    def _builder_status_text(self, status: str) -> str:
+        """`humanai builder status` in words: how far the job is and, when it rests, why and what to do."""
+        m = re.match(r"WORKING (\S+) (\d+)/(\d+) \((\d+)%\)(?: PAUSED:(.*))?", status)
+        if not m:
+            return self._msg("builder_no_job")
+        label, done, total, pct, reason = m.groups()
+        text = f"{re.sub(r'[:@_]|(?<=[a-z])(?=[A-Z])', ' ', label)}: {done} of {total} blocks ({pct}%)."
+        if reason is None:
+            return text
+        why, _, at = reason.strip().partition("@")
+        key = f"builder_paused_{why}"
+        if key not in self.messages.messages:
+            key = "builder_paused_material" if why and "_" not in why else "builder_paused_blocked_target"
+        return f"{text} {self._msg(key, item=why, at=at.replace(',', ' ') or 'the first corner')}"
+
+    async def _paused_builder_news(self, player: str) -> str:
+        """Why the job of this player rests, or "": told at login, because the pause itself may have gone unseen."""
+        p_key = player.lower()
+        if p_key not in self.active_builders:
+            return ""
+        try:
+            if await self._bram_job() != (p_key, True):
+                return ""
+            return self._builder_status_text(await self.rcon.command("humanai builder status Bram") or "")
+        except Exception as exc:  # noqa: BLE001
+            log.warning("No news about Bram's job for %s: %s", player, exc)
+            return ""
+
+    async def _cancel_builder_job(self, p_key: str, *, own_fee: bool) -> int | None:
+        """Give up Bram's job. Returns the Emeralds handed back, None when the server has not confirmed it."""
+        info = self.active_builders[p_key]
+        if not own_fee:
+            await self.rcon.command("humanai builder cancel Bram")
+            return 0
+        async with self._builder_lock:
+            if "cancel" not in info:
+                info["cancel"] = self.memory.new_token()
+                await self._persist_active_builders()  # before the job goes: a lost reply is settled by the tick
+            result, _ = await self._run_once(info["cancel"], "humanai builder cancel Bram")
+            return await self._settle_builder_cancel(p_key, result)
+
+    async def _settle_builder_cancel(self, p_key: str, result: int | None) -> int | None:
+        """The mod answers 1 + the unbuilt share in 1/10000. The fee leaves the contract and the refund enters the
+        ledger in one step, so the share is paid exactly once. An older mod answers 1: nothing to give back."""
+        if result is None:
+            return None
+        info = self.active_builders[p_key]
+        token = info.pop("cancel")
+        refund = safe_int(info.pop("job_fee", 0), 0) * (result - 1) // 10_000 if result else 0
+        kv_key = "bram_v2_contracts" if self.settings.bram_contract_v2 else "active_builders"
+        await self._refund_emeralds_with_blocks(str(info.get("owner") or p_key), refund, kv={kv_key: self.active_builders})
+        await self._forget_ledger_tokens(token)
+        return refund if result else None
 
     @classmethod
     def _builder_estimate_error_speech(cls, p: str, mode: str, bp: str, est: str | None) -> tuple[str, str]:
@@ -6211,6 +6267,8 @@ class WorldDirector(WorkerDeskMixin):
         if code == "block_entity":
             return f"There are chests, furnaces, or signs inside that selection, {p} — clear those out first so nothing is lost!", note
         if code == "nothing_to_do":
+            if mode == "blueprint":
+                return f"'{bp}' already stands here, {p} — nothing left for my hammer to do!", note
             return f"Looks already clear and level inside those marks, {p} — nothing left for my hammer to change!", note
         if code == "out_of_world":
             return f"'{bp}' would stick out of the top or bottom of the world here, {p} — mark a lower spot!", note
@@ -6227,7 +6285,7 @@ class WorldDirector(WorkerDeskMixin):
     @staticmethod
     def _sanitize_builder_mode(raw: Any) -> str:
         val = str(raw or "blueprint").strip().lower()
-        return val if val in {"blueprint", "flatten", "move"} else "blueprint"
+        return val if val in {"blueprint", "flatten", "move", "bridge"} else "blueprint"
 
     @staticmethod
     def _sanitize_builder_rotation(raw: Any) -> str:
@@ -6324,11 +6382,16 @@ class WorldDirector(WorkerDeskMixin):
         return fielded
 
     async def _tick_builder_contracts(self, now: float) -> None:
-        """Enforce legacy Bram 30m expiration; Bram v2 contracts are indefinite until stopped/7d unpaid in Java."""
+        """End a legacy 30m contract once no job is left, paused ones included; Bram v2 contracts are indefinite until stopped/7d unpaid in Java."""
         if self._builder_charges:
             async with self._builder_lock:
                 for entry in list(self._builder_charges.values()):
                     await self._settle_builder_charge(entry)
+        if any("cancel" in info for info in self.active_builders.values()):
+            async with self._builder_lock:
+                for owner_key, info in list(self.active_builders.items()):
+                    if "cancel" in info:
+                        await self._settle_builder_cancel(owner_key, (await self._run_once(info["cancel"]))[0])
         if self.settings.bram_contract_v2 or not self.active_builders:
             return
         changed = False
@@ -6347,12 +6410,6 @@ class WorldDirector(WorkerDeskMixin):
             expired = now >= float(info.get("expires_at", 0.0))
             if bpos is not None:
                 info["missing_streak"] = 0
-                if expired:
-                    st_raw = await self.rcon.command(f"humanai builder status {mc_name}")
-                    if "WORKING" in (st_raw or "") and "PAUSED" not in (st_raw or ""):
-                        info["expires_at"] = now + 300.0
-                        changed = True
-                        continue
             else:
                 streak = int(info.get("missing_streak", 0)) + 1
                 info["missing_streak"] = streak
@@ -6360,6 +6417,10 @@ class WorldDirector(WorkerDeskMixin):
                     continue
 
             if expired or int(info.get("missing_streak", 0)) >= 3:
+                if (await self.rcon.command(f"humanai builder status {mc_name}") or "WORKING").startswith("WORKING"):
+                    info.update(expires_at=now + 300.0, missing_streak=0)
+                    changed = True
+                    continue
                 await self.rcon.command(f"humanai builder cancel {mc_name}")
                 await self.rcon.command(f"player {mc_name} kill")
                 self.active_builders.pop(owner_key, None)
@@ -6374,56 +6435,39 @@ class WorldDirector(WorkerDeskMixin):
 
     async def _charge_and_start_builder(self, player: str, fee: int, cmd: str) -> tuple[bool, str]:
         """Atomically charge Emeralds (paybox first in v2, then inventory) and refund in full if start fails."""
-        p = sanitize_player(player)
-        if self.settings.bram_contract_v2:
-            async with self._builder_lock:
-                return await self._charge_and_start_builder_v2(p, fee, cmd)
-        if not await self.guardrails.take_item(p, "minecraft:emerald", fee):
-            return False, f"requires {fee} Emeralds."
-        try:
-            res = await self.rcon.command(cmd)
-        except Exception as exc:  # noqa: BLE001
-            log.warning("No reply to a paid builder start for %s: %s", p, exc)
-            working = await self._bram_working_after_outage()
-            if working is None:
-                return False, "I lost the word from the site. If I do not start soon, tell a server keeper."
-            res = "STARTED" if working else ""
-        if not (res or "").startswith("STARTED"):
-            await self._refund_loose_emeralds(p, fee)
-            return False, f"{res or 'ERR failed'} (Emeralds refunded)"
-        return True, res
+        async with self._builder_lock:
+            return await self._charge_and_start_builder_locked(sanitize_player(player), fee, cmd)
 
     async def _refund_loose_emeralds(self, player: str, amount: int) -> None:
         """Give back exactly what `take_item` took, noted in the ledger first so a lost connection only delays it."""
         await self.memory.add_owed(player, [("minecraft:emerald", amount)])
         await self._deliver_owed_items(player)
 
-    async def _bram_working_after_outage(self) -> bool | None:
-        """Whether the job began although its reply was lost; None while the server stays silent."""
-        for _ in range(3):
-            try:
-                return (await self.rcon.command("humanai builder status Bram") or "").startswith("WORKING")
-            except Exception:  # noqa: BLE001
-                await asyncio.sleep(3.0)
-        return None
-
-    async def _charge_and_start_builder_v2(self, p: str, fee: int, cmd: str) -> tuple[bool, str]:
+    async def _charge_and_start_builder_locked(self, p: str, fee: int, cmd: str) -> tuple[bool, str]:
+        v2 = self.settings.bram_contract_v2
+        if not v2 and not await self._take_emeralds_or_blocks(p, fee):
+            return False, f"requires {fee} Emeralds."
         entry: dict[str, Any] = {
-            "player": p, "fee": fee, "paybox": True,
+            "player": p, "fee": fee, "paybox": v2,
             **{step: self.memory.new_token() for step in ("charge", "start", "refund")},
         }
-        # Saved before any Emerald moves: if a reply is lost, `_tick_builder_contracts` settles it later.
+        # Saved before the job starts (v2: before any Emerald moves): `_tick_builder_contracts` settles a lost reply later.
         self._builder_charges[entry["start"]] = entry
         await self.memory.set_kv("bram_charges", self._builder_charges)
-        paid, _ = await self._run_once(entry["charge"], f"humanai worker charge bram-{p.lower()} {fee}")
-        if paid is None:
-            return False, self._msg("ledger_pending")
-        if not paid:
-            if not await self._take_emeralds_or_blocks(p, fee):
-                await self._settle_builder_charge(entry)
-                return False, f"requires {fee} Emeralds (paybox or inventory)."
-            entry["paybox"] = False
-            await self.memory.set_kv("bram_charges", self._builder_charges)
+        if v2:
+            paid, _ = await self._run_once(entry["charge"], f"humanai worker charge bram-{p.lower()} {fee}")
+            if paid is None:
+                return False, self._msg("ledger_pending")
+            if not paid:
+                if not await self._take_emeralds_or_blocks(p, fee):
+                    await self._settle_builder_charge(entry)
+                    return False, f"requires {fee} Emeralds (paybox or inventory)."
+                entry["paybox"] = False
+                await self.memory.set_kv("bram_charges", self._builder_charges)
+        info = self.active_builders.get(p.lower())
+        if info is not None:
+            info["job_fee"] = fee  # what a later cancel gives back in part
+            await self._persist_active_builders()
         started, res = await self._run_once(entry["start"], cmd)
         if started is None:
             return False, self._msg("ledger_pending")
@@ -6449,6 +6493,9 @@ class WorldDirector(WorkerDeskMixin):
             if credited:
                 owed = 0
         self._builder_charges.pop(entry["start"], None)
+        info = self.active_builders.get(p.lower())
+        if not started and info and info.pop("job_fee", None) is not None:
+            await self._persist_active_builders()
         await self._refund_emeralds_with_blocks(p, owed, kv={"bram_charges": self._builder_charges})
         await self._forget_ledger_tokens(entry["charge"], entry["start"], entry["refund"])
 
@@ -6484,7 +6531,8 @@ class WorldDirector(WorkerDeskMixin):
         await self.rcon.command(
             f"player Bram spawn at {ppos[0] + 2.0:.1f} {ppos[1]:.1f} {ppos[2] + 2.0:.1f} facing 0 0 in {ppos[3]} in survival"
         )
-        await self.rcon.command("humanai worker register Bram")
+        if self.settings.bram_contract_v2:
+            await self.rcon.command("humanai worker register Bram")
         await self._apply_fake_player_skin("Bram", bram_skin, npc_id="bram")
 
     async def _stop_bram_contract(self, contract_id: str) -> int:

@@ -463,7 +463,66 @@ class TestBramContract(_Case):
         self.assertEqual(self.wealth("P02"), 7)
         d.brain.decide = AsyncMock(return_value=NpcDecision("Aye.", "neutral", "cancel_job", {}, 0, ""))  # type: ignore[method-assign]
         await d._handle_builder_chat("P01", "@bram")
+        self.assertNotIn("humanai builder cancel Bram", rc.log)  # he asks first
+        await d._handle_builder_chat("P01", "@bram yes")
         self.assertIn("humanai builder cancel Bram", rc.log)
+
+    async def test_unbuilt_share_of_the_fee_is_returned_exactly_once(self) -> None:
+        for v2, fee_key in ((True, "bram_v2_contracts"), (False, "active_builders")):
+            for lost, back in (("", 15), ("cancel", 15), ("before", 0)):
+                with self.subTest(v2=v2, lost=lost):
+                    state = {"job": True}
+
+                    def cancel(_c: str, s: dict[str, bool] = state) -> str:
+                        s["job"] = False
+                        return "CANCELLED unbuilt=7500"
+
+                    rc = self.rcon(["P01"], {
+                        "humanai builder status ": lambda _c, s=state: "WORKING FlattenArea 5/20 (25%)" if s["job"] else "IDLE",
+                        "humanai builder audit ": "AUDIT bot=Bram paused=false owner=P01", "humanai builder cancel ": cancel,
+                    })
+                    d = self.director(rc, ("P01",), bram_contract_v2=v2)
+                    d.active_builders = {}
+                    self.bram(d, "P01")
+                    d.active_builders["p01"].update(job_fee=20, expires_at=time.time() + 900)
+                    before = self.wealth("P01")
+                    if lost == "before":  # the command never reached the server: the job and its fee stay
+                        real = rc.command
+
+                        async def command(cmd: str) -> str:
+                            if " run humanai builder cancel" in cmd:
+                                raise ConnectionError("gone")
+                            return await real(cmd)
+
+                        rc.command = command  # type: ignore[method-assign]
+                    elif lost:
+                        rc.lose, rc.down_after_loss = (lambda c: " run humanai builder cancel" in c), True
+                    await d._cancel_builder_job("p01", own_fee=True)
+                    rc.down = False
+                    d.active_builders = await self.mem.get_kv(fee_key)  # as after a restart
+                    for _ in range(3):
+                        await d._tick_builder_contracts(time.time())
+                        await d._tick_owed_items()
+                    self.assertEqual(self.wealth("P01") - before, back)
+                    self.assertEqual(d.active_builders["p01"].get("job_fee"), None if back else 20)
+                    self.assertNotIn("cancel", d.active_builders["p01"])
+
+    async def test_v1_job_outlives_the_contract_time_and_a_restart(self) -> None:
+        for status, stays in (("WORKING Blueprint:cottage 5/90 (6%) PAUSED:Oak Planks@1,64,2", True), ("IDLE", False)):
+            with self.subTest(status=status):
+                rc = self.rcon(["P01", "Bram"], {"humanai builder status ": status, "humanai builder audit ": "AUDIT owner=P01"})
+                d = self.director(rc, ("P01",), bram_contract_v2=False)
+                self.bram(d, "P01")
+                d.active_builders["p01"].update(expires_at=time.time() - 5, job_fee=9)
+                await d._persist_active_builders()
+                await d._tick_builder_contracts(time.time())
+                self.assertEqual("p01" in d.active_builders, stays)
+                self.assertEqual("player Bram kill" in rc.log, not stays)
+                rc = self.rcon([], {"humanai builder status ": status, "humanai builder audit ": "AUDIT owner=P01"})
+                d = self.director(rc, bram_contract_v2=False)
+                await self.start(d)  # nobody online
+                self.assertEqual(d.active_builders.get("p01", {}).get("job_fee"), 9 if stays else None)
+                self.assertEqual("player Bram kill" in rc.log, not stays)
 
     async def test_lost_stop_reply_still_returns_the_credit(self) -> None:
         state = {"open": True}
