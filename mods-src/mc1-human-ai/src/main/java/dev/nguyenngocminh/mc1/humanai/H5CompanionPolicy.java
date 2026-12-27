@@ -11,7 +11,6 @@ import java.util.Random;
 public final class H5CompanionPolicy {
 
     public static final int TURN_DURATION_SECONDS = 1200;
-    public static final int MAX_PREPAID_TURNS = 24;
     public static final int MAX_CONCURRENT_COMPANIONS = 4;
     public static final int MAX_GEAR_TIER = 5;
     public static final int WILD_RANGERS_DISCOUNT_REP = 15;
@@ -26,6 +25,11 @@ public final class H5CompanionPolicy {
     public static final int REST_HEAL_EVERY_TICKS = 100;
     public static final float REST_HEAL = 1.0f;       // half a heart every 5s
     public static final int EMERALDS_PER_BLOCK = 9;
+    public static final int MAX_LEVEL = 5;
+    /** Experience: a monster or a hostile PvP NPC beaten at the owner's side. Python owns levels and the daily cap. */
+    public static final int MOB_DEED = 5;
+    public static final int NPC_DEED = 50;
+    public static final double DEED_RANGE = 24.0;
 
     public enum Tier {
         RECRUIT(8, -1, 0, 320, 14),
@@ -103,14 +107,6 @@ public final class H5CompanionPolicy {
         }
     }
 
-    public record PrepaidResult(
-            int acceptedEmeralds,
-            int changeEmeralds,
-            int newBalanceEmeralds,
-            int totalTurnsAvailable
-    ) {
-    }
-
     private H5CompanionPolicy() {
     }
 
@@ -133,21 +129,47 @@ public final class H5CompanionPolicy {
         return (tier == Tier.ELITE) ? 1 : 0;
     }
 
-    public static int emeraldsFromBlocks(int emeralds, int emeraldBlocks) {
-        return Math.max(0, emeralds) + Math.max(0, emeraldBlocks) * EMERALDS_PER_BLOCK;
+    // --- Growth: what serving one owner for long teaches a companion (level 1..5, 1 = the plain tier) ---
+
+    public static int clampLevel(int level) {
+        return Math.max(1, Math.min(MAX_LEVEL, level));
     }
 
-    public static PrepaidResult addPrepaidBalance(int currentBalanceEmeralds, int offeredEmeralds, int unitCost) {
-        int cur = Math.max(0, currentBalanceEmeralds);
-        int offered = Math.max(0, offeredEmeralds);
-        int cost = Math.max(1, unitCost);
-        int maxBal = MAX_PREPAID_TURNS * cost;
-        int headroom = Math.max(0, maxBal - cur);
-        int accepted = Math.min(offered, headroom);
-        int change = offered - accepted;
-        int newBal = cur + accepted;
-        int turns = newBal / cost;
-        return new PrepaidResult(accepted, change, newBal, turns);
+    /** From level 3 even a recruit wears what its owner wears; beyond that it grows by enchantments. */
+    public static int effectiveGearTier(int ownerGearTier, Tier tier, int level) {
+        return effectiveGearTier(ownerGearTier, level >= 3 && tier == Tier.RECRUIT ? Tier.VETERAN : tier);
+    }
+
+    /** One more enchantment level at level 3 and 5, at most one above a fresh Elite. */
+    public static int enchantLevelBonus(Tier tier, int level) {
+        return Math.min(2, enchantLevelBonus(tier) + (clampLevel(level) - 1) / 2);
+    }
+
+    /** Extra golden apples and healing potions per turn: one more at level 2 and 4. */
+    public static int extraSupplies(int level) {
+        return clampLevel(level) / 2;
+    }
+
+    /** An experienced fighter eats a little before it is too late. */
+    public static float eatBelow(float base, int level) {
+        return base + 0.02f * (clampLevel(level) - 1);
+    }
+
+    public static int healCooldownTicks(int base, int level) {
+        return base * (100 - 6 * (clampLevel(level) - 1)) / 100;
+    }
+
+    public static int bowCooldownTicks(int level) {
+        return 9 - clampLevel(level);
+    }
+
+    /** Chance to jump into a blow for a critical hit; a newcomer never does. */
+    public static float critJumpChance(int level) {
+        return 0.10f * (clampLevel(level) - 1);
+    }
+
+    public static int emeraldsFromBlocks(int emeralds, int emeraldBlocks) {
+        return Math.max(0, emeralds) + Math.max(0, emeraldBlocks) * EMERALDS_PER_BLOCK;
     }
 
     /** Deducts one renewal turn from prepaid balance; returns -1 if insufficient (NEVER auto-charge inventory). */
@@ -274,9 +296,10 @@ public final class H5CompanionPolicy {
         return "enderman".equals(entityPath) || "zombified_piglin".equals(entityPath);
     }
 
-    /** Slow recovery while nothing threatens the companion or its owner. */
-    public static boolean healsNow(long ticksSinceThreat, int tickAge) {
-        return ticksSinceThreat >= REST_DELAY_TICKS && tickAge % REST_HEAL_EVERY_TICKS == 0;
+    /** Slow recovery while nothing threatens the companion or its owner; experience makes it quicker. */
+    public static boolean healsNow(long ticksSinceThreat, int tickAge, int level) {
+        return ticksSinceThreat >= REST_DELAY_TICKS
+                && tickAge % (REST_HEAL_EVERY_TICKS - 15 * (clampLevel(level) - 1)) == 0;
     }
 
     /** Returns true if ally at (ax,ay,az) lies inside the segment S->T corridor within allyRadius. */
@@ -306,14 +329,14 @@ public final class H5CompanionPolicy {
 
     /**
      * Deterministic solo-vs-matched-adversary combat simulation (owner stands completely idle).
-     * Guarantees win rate scales monotonically by tier while Elite remains <= 60%.
+     * Guarantees win rate scales monotonically by tier while a new Elite remains <= 60%.
      */
-    public static double simulateSoloWinRate(Tier tier, int ownerGearTier, int bouts, long seed) {
+    public static double simulateSoloWinRate(Tier tier, int level, int ownerGearTier, int bouts, long seed) {
         Tier t = (tier == null) ? Tier.VETERAN : tier;
         int n = Math.max(1, bouts);
         int advGear = Math.max(1, Math.min(MAX_GEAR_TIER, ownerGearTier));
-        int compGear = effectiveGearTier(advGear, t);
-        int enchBonus = enchantLevelBonus(t);
+        int compGear = effectiveGearTier(advGear, t, level);
+        int enchBonus = enchantLevelBonus(t, level);
         Random rng = new Random(seed + (t.ordinal() * 1009L) + (advGear * 31L));
 
         int wins = 0;
@@ -321,7 +344,7 @@ public final class H5CompanionPolicy {
             double compHp = 20.0 + compGear * 4.0;
             double compMaxHp = compHp;
             double advHp = 22.0 + advGear * 4.2;
-            int healsLeft = 2;
+            int healsLeft = 2 + extraSupplies(level);
             int nextHealTick = 0;
             int compSwingTick = t.reactionDelayTicks();
             int advSwingTick = 8;
@@ -330,7 +353,7 @@ public final class H5CompanionPolicy {
                 if (healsLeft > 0 && tick >= nextHealTick && compHp < compMaxHp * 0.45) {
                     compHp = Math.min(compMaxHp, compHp + 3.2 + enchBonus * 0.8);
                     healsLeft--;
-                    nextHealTick = tick + t.healCooldownTicks();
+                    nextHealTick = tick + healCooldownTicks(t.healCooldownTicks(), level);
                 }
                 if (tick >= compSwingTick) {
                     double base = 2.45 + compGear * 0.72 + enchBonus * 0.45;

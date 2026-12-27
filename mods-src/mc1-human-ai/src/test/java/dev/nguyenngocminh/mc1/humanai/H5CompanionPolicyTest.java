@@ -33,9 +33,9 @@ public final class H5CompanionPolicyTest {
         // 1b. Neutral mobs are left alone; rest heals slowly and only after 10 quiet seconds
         check("neutral_enderman", H5CompanionPolicy.isNeutralMob("enderman") && H5CompanionPolicy.isNeutralMob("zombified_piglin"));
         check("hostile_zombie", !H5CompanionPolicy.isNeutralMob("zombie") && !H5CompanionPolicy.isNeutralMob("piglin_brute"));
-        check("rest_heals", H5CompanionPolicy.healsNow(200L, 300));
-        check("no_heal_in_fight", !H5CompanionPolicy.healsNow(199L, 300));
-        check("no_heal_every_tick", !H5CompanionPolicy.healsNow(5000L, 301));
+        check("rest_heals", H5CompanionPolicy.healsNow(200L, 300, 1));
+        check("no_heal_in_fight", !H5CompanionPolicy.healsNow(199L, 300, 1));
+        check("no_heal_every_tick", !H5CompanionPolicy.healsNow(5000L, 301, 1));
 
         // 2. Bilingual tier parsing
         checkEq("parse_rec_vi", H5CompanionPolicy.Tier.RECRUIT, H5CompanionPolicy.Tier.parse("tân binh"));
@@ -53,12 +53,8 @@ public final class H5CompanionPolicyTest {
         checkEq("ench_vet", 0, H5CompanionPolicy.enchantLevelBonus(H5CompanionPolicy.Tier.VETERAN));
         checkEq("ench_eli", 1, H5CompanionPolicy.enchantLevelBonus(H5CompanionPolicy.Tier.ELITE));
 
-        // 4. Prepaid Emerald/Block ledger & 24-turn cap + refund
+        // 4. Prepaid Emerald/Block ledger + refund
         checkEq("blocks_to_em", 29, H5CompanionPolicy.emeraldsFromBlocks(2, 3));
-        H5CompanionPolicy.PrepaidResult capRes = H5CompanionPolicy.addPrepaidBalance(22 * 16, 5 * 16, 16);
-        checkEq("cap_accepted", 2 * 16, capRes.acceptedEmeralds());
-        checkEq("cap_change", 3 * 16, capRes.changeEmeralds());
-        checkEq("cap_turns", 24, capRes.totalTurnsAvailable());
         checkEq("renew_ok", 16, H5CompanionPolicy.consumeRenewal(32, 16));
         checkEq("renew_fail", -1, H5CompanionPolicy.consumeRenewal(15, 16));
         checkEq("refund_exact", 45, H5CompanionPolicy.refundOnDismiss(45));
@@ -122,14 +118,44 @@ public final class H5CompanionPolicyTest {
         check("ff_side_clear", !H5CompanionPolicy.isLineOfFireBlockedByAlly(0, 65, 0, 14, 65, 0, 7, 65, 3.0, 1.35));
 
         // 7. 200-bout solo simulation per tier (owner idle): winRate rises & Elite <= 60%!
-        double recWr = H5CompanionPolicy.simulateSoloWinRate(H5CompanionPolicy.Tier.RECRUIT, 3, 200, 42L);
-        double vetWr = H5CompanionPolicy.simulateSoloWinRate(H5CompanionPolicy.Tier.VETERAN, 3, 200, 42L);
-        double eliWr = H5CompanionPolicy.simulateSoloWinRate(H5CompanionPolicy.Tier.ELITE, 3, 200, 42L);
+        double recWr = H5CompanionPolicy.simulateSoloWinRate(H5CompanionPolicy.Tier.RECRUIT, 1, 3, 200, 42L);
+        double vetWr = H5CompanionPolicy.simulateSoloWinRate(H5CompanionPolicy.Tier.VETERAN, 1, 3, 200, 42L);
+        double eliWr = H5CompanionPolicy.simulateSoloWinRate(H5CompanionPolicy.Tier.ELITE, 1, 3, 200, 42L);
         System.out.printf("  [SIM-200] recruit=%.1f%% veteran=%.1f%% elite=%.1f%%%n",
                 recWr * 100.0, vetWr * 100.0, eliWr * 100.0);
         check("sim_rec_lt_vet", recWr < vetWr);
         check("sim_vet_lt_eli", vetWr < eliWr);
         check("sim_eli_le_60pct", eliWr <= 0.60);
+
+        // 8. Growth: never weaker than the plain tier, better with every level, bounded gear
+        for (H5CompanionPolicy.Tier t : H5CompanionPolicy.Tier.values()) {
+            for (int owner = 1; owner <= 5; owner++) {
+                checkEq("level1_gear_is_plain", H5CompanionPolicy.effectiveGearTier(owner, t),
+                        H5CompanionPolicy.effectiveGearTier(owner, t, 1));
+                for (int lvl = 2; lvl <= 5; lvl++) {
+                    int g = H5CompanionPolicy.effectiveGearTier(owner, t, lvl);
+                    check("gear_never_drops", g >= H5CompanionPolicy.effectiveGearTier(owner, t, lvl - 1) && g <= 5);
+                    check("ench_never_drops", H5CompanionPolicy.enchantLevelBonus(t, lvl)
+                            >= H5CompanionPolicy.enchantLevelBonus(t, lvl - 1) && H5CompanionPolicy.enchantLevelBonus(t, lvl) <= 2);
+                }
+            }
+            checkEq("level1_ench_is_plain", H5CompanionPolicy.enchantLevelBonus(t), H5CompanionPolicy.enchantLevelBonus(t, 1));
+        }
+        checkEq("level1_supplies", 0, H5CompanionPolicy.extraSupplies(1));
+        checkEq("level1_bow", 8, H5CompanionPolicy.bowCooldownTicks(1));
+        checkEq("level1_heal", 220, H5CompanionPolicy.healCooldownTicks(220, 1));
+        check("level1_no_crit", H5CompanionPolicy.critJumpChance(1) == 0.0f && H5CompanionPolicy.eatBelow(0.30f, 1) == 0.30f);
+        check("level5_quicker", H5CompanionPolicy.bowCooldownTicks(5) == 4 && H5CompanionPolicy.healCooldownTicks(140, 5) >= 100);
+        check("level5_rests_quicker", H5CompanionPolicy.healsNow(200L, 40, 5) && !H5CompanionPolicy.healsNow(200L, 40, 1));
+        checkEq("level_clamped", 5, H5CompanionPolicy.clampLevel(99));
+        for (H5CompanionPolicy.Tier t : H5CompanionPolicy.Tier.values()) {
+            for (int gear = 3; gear <= 5; gear += 2) {
+                double fresh = H5CompanionPolicy.simulateSoloWinRate(t, 1, gear, 200, 42L);
+                double grown = H5CompanionPolicy.simulateSoloWinRate(t, 5, gear, 200, 42L);
+                System.out.printf("  [SIM-200] %s gear=%d level1=%.1f%% level5=%.1f%%%n", t, gear, fresh * 100.0, grown * 100.0);
+                check("sim_level_helps", grown > fresh);
+            }
+        }
 
         System.out.println("PASS: H5CompanionPolicyTest (" + passed + " assertions)");
     }

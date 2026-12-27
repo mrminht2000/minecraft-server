@@ -238,11 +238,14 @@ class TestQuestTurnIn(_Case):
 
 
 class TestCompanionBalance(_Case):
-    async def test_death_refunds_even_when_the_give_is_lost(self) -> None:
+    async def test_dismissal_at_rest_refunds_even_when_the_give_is_lost(self) -> None:
         rc = self.rcon(["P01"])
         d = self.director(rc, ("P01",), companion_v2=True)
         self.companion(d, "sera", "P01", 300)
         await d.handle_log_event(LogEvent("npc_killed", "mob", "Sera|NONE"))
+        self.assertEqual(self.wealth("P01"), 0)
+        await d._handle_chat("P01", "@sera dismiss")
+        await d._handle_chat("P01", "@sera dismiss")
         self.assertEqual(self.wealth("P01"), 300)
         self.assertEqual((await self.mem.get_kv("paused_companions")), {})
         self.assertNotIn("sera", d.active_roaming)
@@ -251,7 +254,7 @@ class TestCompanionBalance(_Case):
         rc = self.rcon(["P02"], {"give P01": "No player was found"})
         d = self.director(rc, ("P02",), companion_v2=True)
         self.companion(d, "sera", "P01", 300)
-        await d.handle_log_event(LogEvent("npc_killed", "mob", "Sera|NONE"))
+        await d._dismiss_companion(d.active_roaming["sera"])
         self.assertEqual(self.wealth("P01"), 0)
         d2 = self.director(self.rcon(["P01"]), ("P01",), companion_v2=True)
         await d2._tick_owed_items()
@@ -294,7 +297,7 @@ class TestCompanionBalance(_Case):
         self.assertEqual((meta["prepaid_emeralds"], meta["tier"], meta["npc_id"]), (96, "elite", "sera"))
         self.assertAlmostEqual(meta["remaining_sec"], 500.0, delta=2.0)
 
-    async def test_flag_off_pays_every_balance_back_once(self) -> None:
+    async def test_flag_off_keeps_every_balance(self) -> None:
         now = time.time()
         await self.mem.set_kv("active_companions", {"sera": {"owner": "P01", "expires_at": now + 100, "prepaid_emeralds": 40}})
         await self.mem.set_kv("paused_companions", {"p02": {"npc_id": "finn", "owner": "P02", "prepaid_emeralds": 32}})
@@ -302,7 +305,10 @@ class TestCompanionBalance(_Case):
             d = self.director(self.rcon(["P01", "P02"]), ("P01", "P02"), companion_v2=False)
             await self.start(d)
             await d._tick_owed_items()
-        self.assertEqual((self.wealth("P01"), self.wealth("P02")), (40, 32))
+        self.assertEqual((self.wealth("P01"), self.wealth("P02")), (0, 0))
+        self.assertEqual({k: m["prepaid_emeralds"] for k, m in d.paused_companions.items()}, {"p01": 40, "p02": 32})
+        await d._handle_chat("P01", "@sera dismiss")
+        self.assertEqual(self.wealth("P01"), 40)
 
     async def test_failed_resume_retries_and_can_be_dismissed(self) -> None:
         rc = self.rcon(["P01"])

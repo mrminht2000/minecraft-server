@@ -1630,9 +1630,11 @@ public final class HumanAiManager {
         ServerPlayer bot = findOnlinePlayer(server, botName);
         ServerPlayer owner = findOnlinePlayer(server, ownerName);
         if (bot == null || owner == null) return "ERR offline";
+        HumanAiState state = active.get(bot.getScoreboardName().toLowerCase(Locale.ROOT));
         H5CompanionPolicy.Role role = H5CompanionPolicy.Role.parse(roleRaw);
         H5CompanionPolicy.Tier tier = H5CompanionPolicy.Tier.parse(tierRaw);
-        int effGear = H5CompanionPolicy.effectiveGearTier(ownerGearTier, tier);
+        int effGear = H5CompanionPolicy.effectiveGearTier(
+                ownerGearTier, tier, state == null ? 1 : state.companionLevel);
         boolean guardMode = modeRaw != null && modeRaw.trim().equalsIgnoreCase("guard");
         CombatStyle cs = switch (role) {
             case GARRICK -> CombatStyle.LANCER;
@@ -1640,7 +1642,6 @@ public final class HumanAiManager {
             case ELARA -> CombatStyle.CLERIC;
             case SERA -> CombatStyle.KNIGHT;
         };
-        HumanAiState state = active.get(bot.getScoreboardName().toLowerCase(Locale.ROOT));
         if (state == null) {
             state = attach(bot, cs, guardMode ? HumanAiState.Stance.COMPANION_GUARD : HumanAiState.Stance.COMPANION_FOLLOW, bot.position());
         } else {
@@ -1659,7 +1660,7 @@ public final class HumanAiManager {
         }
         state.targetUuid = null;
         state.targetName = null;
-        equipCompanionGear(bot, role, tier, effGear);
+        equipCompanionGear(bot, role, tier, effGear, state.companionLevel);
         LOGGER.info("[MC1-HUMAN-AI] COMPANIONV2 {} owner={} role={} tier={} gear={} mode={}",
                 bot.getScoreboardName(), owner.getScoreboardName(), role.name(), tier.name(), effGear, state.stance.name());
         return String.format(
@@ -1678,12 +1679,35 @@ public final class HumanAiManager {
         H5CompanionPolicy.Tier tier = (tierRaw == null || tierRaw.isBlank())
                 ? state.companionTier
                 : H5CompanionPolicy.Tier.parse(tierRaw);
-        int effGear = H5CompanionPolicy.effectiveGearTier(ownerGearTier, tier);
+        int effGear = H5CompanionPolicy.effectiveGearTier(ownerGearTier, tier, state.companionLevel);
         state.companionTier = tier;
         state.companionGearTier = effGear;
-        equipCompanionGear(bot, state.companionRole, tier, effGear);
+        equipCompanionGear(bot, state.companionRole, tier, effGear, state.companionLevel);
         return String.format(Locale.ROOT, "COMPANIONV2_GEAR bot=%s tier=%s gear=%d",
                 bot.getScoreboardName(), tier.name(), effGear);
+    }
+
+    /** What this companion learned with its owner. The outfit follows with the next `config` or `gear`. */
+    public String setCompanionLevel(String botName, int level) {
+        HumanAiState st = active.get((botName == null ? "" : botName).toLowerCase(Locale.ROOT));
+        if (st == null || !st.isCompanion) return "ERR not_companion";
+        st.companionLevel = H5CompanionPolicy.clampLevel(level);
+        return "COMPANIONV2_LEVEL bot=" + st.botName + " level=" + st.companionLevel;
+    }
+
+    /** A foe fell to a companion or its owner while both stood near: the companion learns from it. */
+    private void creditCompanions(LivingEntity victim, DamageSource source, int deed) {
+        if (!(source.getEntity() instanceof ServerPlayer killer) || !(victim.level() instanceof ServerLevel level)) return;
+        for (ServerPlayer p : level.players()) {
+            HumanAiState comp = active.get(p.getScoreboardName().toLowerCase(Locale.ROOT));
+            if (comp == null || !comp.isCompanion || comp.ownerUuid == null) continue;
+            Entity owner = level.getEntity(comp.ownerUuid);
+            if (owner != null && (killer == p || killer == owner)
+                    && p.distanceTo(victim) <= H5CompanionPolicy.DEED_RANGE
+                    && owner.distanceTo(victim) <= H5CompanionPolicy.DEED_RANGE) {
+                comp.companionDeeds += deed;
+            }
+        }
     }
 
     public String companionV2Status(String botName) {
@@ -1691,9 +1715,10 @@ public final class HumanAiManager {
         if (st == null || !st.isCompanion) return "ERR not_companion";
         return String.format(
                 Locale.ROOT,
-                "COMPANIONV2 bot=%s owner=%s role=%s tier=%s gear=%d mode=%s",
+                "COMPANIONV2 bot=%s owner=%s role=%s tier=%s gear=%d mode=%s level=%d deeds=%d",
                 st.botName, st.ownerName == null ? "" : st.ownerName,
-                st.companionRole.name(), st.companionTier.name(), st.companionGearTier, st.stance.name()
+                st.companionRole.name(), st.companionTier.name(), st.companionGearTier, st.stance.name(),
+                st.companionLevel, st.companionDeeds
         );
     }
 
@@ -1701,10 +1726,12 @@ public final class HumanAiManager {
             ServerPlayer bot,
             H5CompanionPolicy.Role role,
             H5CompanionPolicy.Tier tier,
-            int effGear
+            int effGear,
+            int level
     ) {
         int g = Math.max(1, Math.min(H5CompanionPolicy.MAX_GEAR_TIER, effGear));
-        int bonus = H5CompanionPolicy.enchantLevelBonus(tier);
+        int bonus = H5CompanionPolicy.enchantLevelBonus(tier, level);
+        int extra = H5CompanionPolicy.extraSupplies(level);
         var reg = bot.level().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
 
         bot.getInventory().clearContent();
@@ -1713,7 +1740,7 @@ public final class HumanAiManager {
         ItemStack legs = new ItemStack(g >= 5 ? Items.NETHERITE_LEGGINGS : (g >= 3 ? Items.DIAMOND_LEGGINGS : (g == 2 ? Items.IRON_LEGGINGS : Items.LEATHER_LEGGINGS)));
         ItemStack feet = new ItemStack(g >= 5 ? Items.NETHERITE_BOOTS : (g >= 3 ? Items.DIAMOND_BOOTS : (g == 2 ? Items.IRON_BOOTS : Items.LEATHER_BOOTS)));
 
-        int protLvl = Math.max(0, (g >= 5 ? 3 : (g >= 4 ? 2 : (g >= 3 ? 1 : 0))) + bonus);
+        int protLvl = Math.min(4, (g >= 5 ? 3 : (g >= 4 ? 2 : (g >= 3 ? 1 : 0))) + bonus);
         if (protLvl > 0) {
             applyEnchantLvl(head, reg, Enchantments.PROTECTION, protLvl);
             applyEnchantLvl(chest, reg, Enchantments.PROTECTION, protLvl);
@@ -1735,7 +1762,7 @@ public final class HumanAiManager {
             case SERA -> {
                 bot.getInventory().setItem(0, sword);
                 bot.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
-                bot.getInventory().setItem(2, new ItemStack(Items.GOLDEN_APPLE, tier == H5CompanionPolicy.Tier.ELITE ? 4 : 2));
+                bot.getInventory().setItem(2, new ItemStack(Items.GOLDEN_APPLE, (tier == H5CompanionPolicy.Tier.ELITE ? 4 : 2) + extra));
                 bot.getInventory().setSelectedSlot(0);
             }
             case FINN -> {
@@ -1746,7 +1773,7 @@ public final class HumanAiManager {
                 }
                 bot.getInventory().setItem(0, sword); // melee uses slot 0, the bow is looked up by item
                 bot.getInventory().setItem(1, bow);
-                bot.getInventory().setItem(2, new ItemStack(Items.GOLDEN_APPLE, tier == H5CompanionPolicy.Tier.ELITE ? 3 : 2));
+                bot.getInventory().setItem(2, new ItemStack(Items.GOLDEN_APPLE, (tier == H5CompanionPolicy.Tier.ELITE ? 3 : 2) + extra));
                 bot.getInventory().setItem(9, new ItemStack(Items.ARROW, 64));
                 bot.getInventory().setSelectedSlot(0);
             }
@@ -1754,10 +1781,10 @@ public final class HumanAiManager {
                 ItemStack mace = new ItemStack(g >= 3 ? Items.MACE : Items.IRON_SWORD);
                 bot.getInventory().setItem(0, mace);
                 bot.getInventory().setItem(1, potionStack(
-                        net.minecraft.world.item.alchemy.Potions.STRONG_HEALING, H5CompanionPolicy.HEAL_POTIONS));
+                        net.minecraft.world.item.alchemy.Potions.STRONG_HEALING, H5CompanionPolicy.HEAL_POTIONS + extra));
                 bot.getInventory().setItem(2, potionStack(
                         net.minecraft.world.item.alchemy.Potions.SWIFTNESS, H5CompanionPolicy.BUFF_POTIONS));
-                bot.getInventory().setItem(3, new ItemStack(Items.GOLDEN_APPLE, 2));
+                bot.getInventory().setItem(3, new ItemStack(Items.GOLDEN_APPLE, 2 + extra));
                 bot.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
                 bot.getInventory().setSelectedSlot(0);
             }
@@ -1768,7 +1795,7 @@ public final class HumanAiManager {
                 applyEnchantLvl(trident, reg, Enchantments.LOYALTY, Math.min(3, 2 + bonus));
                 bot.getInventory().setItem(0, spear);
                 bot.getInventory().setItem(1, trident);
-                bot.getInventory().setItem(2, new ItemStack(Items.GOLDEN_APPLE, tier == H5CompanionPolicy.Tier.ELITE ? 4 : 2));
+                bot.getInventory().setItem(2, new ItemStack(Items.GOLDEN_APPLE, (tier == H5CompanionPolicy.Tier.ELITE ? 4 : 2) + extra));
                 bot.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
                 bot.getInventory().setSelectedSlot(0);
             }
@@ -3348,6 +3375,9 @@ public final class HumanAiManager {
 
     public void onAfterDeath(LivingEntity entity, DamageSource source) {
         if (entity == null || source == null) return;
+        if (entity instanceof net.minecraft.world.entity.monster.Enemy && !entity.entityTags().contains("mc1_from_spawner")) {
+            creditCompanions(entity, source, H5CompanionPolicy.MOB_DEED);
+        }
         if (entity instanceof net.minecraft.world.entity.monster.Enemy
                 && !entity.entityTags().contains("mc1_from_spawner")
                 && source.getEntity() instanceof ServerPlayer killer
@@ -3455,6 +3485,9 @@ public final class HumanAiManager {
                         mate.pendingTickCues.add(HtCombatBarkPolicy.CueCode.ALLY_DOWN);
                     }
                 }
+            }
+            if (!state.isCompanion) {
+                creditCompanions(dying, source, H5CompanionPolicy.NPC_DEED);
             }
             // Clear duelMode on any skirmish opponent that was dueling this bot!
             for (HumanAiState other : active.values()) {
