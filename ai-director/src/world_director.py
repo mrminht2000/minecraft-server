@@ -86,6 +86,7 @@ from .worker_chat import (
     is_declining,
     is_doubtful,
     is_refusal,
+    asks_trial_status,
     is_trial_order,
     mentions,
     migrate_legacy_builders_dict,
@@ -93,6 +94,7 @@ from .worker_chat import (
     parse_companion_renewal_turns,
     parse_companion_tier,
 )
+from .spar_desk import SparMixin
 from .worker_config import WorkerConfigCatalog
 from .worker_desk import _CONFIRM_SEC, _UNKNOWN_COMMAND, WorkerDeskMixin, parse_record
 
@@ -104,6 +106,9 @@ COMPANION_REST_SEC = 600.0  # a fallen companion comes back after this
 # Experience for level 1..5: 1 per minute served, 5 per monster, 50 per hostile PvP NPC (counted by the mod)
 COMPANION_LEVEL_XP = (0, 300, 800, 1500, 2500)
 COMPANION_DAILY_XP = 500  # so neither a mob farm nor idling makes a master in a day
+TRIAL_SEC = 1200.0
+TRIAL_REMINDER_SEC = 180.0
+STANDOFF_SEC = 120.0  # a warning NPC nobody answers or fights leaves after this
 _BUILDER_QUOTE_SEC = 1200.0  # long enough to fetch the materials; the mod remembers a bridge start as long (QUOTE_TICKS)
 _BUILDER_STARTS = {"start_flatten", "start_blueprint", "start_move", "start_bridge"}
 
@@ -291,6 +296,7 @@ class ActiveRoamingNpc:
     companion_seen_at: float = 0.0  # last time the owner was online; the v2 contract clock stops there
     companion_deeds: int = 0  # the mod's count at the last look; -1 = not looked yet since this start
     companion_banked: bool = False  # v2 contract already moved to `paused_companions`
+    spar_player: str = ""  # here only for a practice duel with this player
     warned_players: set[str] = field(default_factory=set)
     warned_at: dict[str, float] = field(default_factory=dict)  # the patience of a standoff counts from here
     fight_target: str = ""  # the player this NPC fights; bystanders get none of its abilities
@@ -309,6 +315,8 @@ class ActiveAscensionTrial:
     started_at: float
     beaten: bool = False  # the player defeated at least one of them
     empty_since: float = 0.0
+    total: int = 0
+    reminded: bool = False
 
 
 @dataclass
@@ -341,7 +349,7 @@ class ActiveRoleNpc:
     skin_synced_players: set[str] = field(default_factory=set)
 
 
-class WorldDirector(WorkerDeskMixin, NextStepsMixin):
+class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin):
     def __init__(
         self,
         settings: Settings,
@@ -725,7 +733,7 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin):
     def _count_active_roaming_encounters(self) -> int:
         keys: set[tuple[str, str]] = set()
         for a in self.active_roaming.values():
-            if a.is_companion:
+            if a.is_companion or a.spar_player:
                 continue
             if a.trial_id:
                 keys.add(("trial", a.trial_id))
@@ -1072,6 +1080,7 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin):
             # Contracts made while the flag is off must be imported when it is turned on again.
             await self.memory.set_kv("bram_v2_migrated", False)
         try:
+            await self._end_spars_after_restart()
             # Check who is currently online in MC: if real players + live NPCs exist,
             # soft-adopt active NPCs instead of killing them in front of players during AI rolling updates!
             raw_list = await self.rcon.command("list")
@@ -1139,6 +1148,8 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin):
                         if epos:
                             ex, ey, ez, edim = epos
                             is_bandit = bool(cfg.get("is_bandit", True))
+                            if is_bandit:  # no event of the last run is known any more
+                                await self.rcon.command(f"humanai raid {mc_name} none")
                             comp_meta = saved_comps_map.get(nid) if isinstance(saved_comps_map.get(nid), dict) else None
                             self.active_roaming[nid] = ActiveRoamingNpc(
                                 npc_id=nid,
@@ -1551,6 +1562,16 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin):
         """HP.2 (P-6): never despawn an active hostile NPC for idle timeout during combat."""
         return active.is_companion or active.stance == "hostile"
 
+    def _standoff_is_over(self, active: ActiveRoamingNpc, now: float) -> bool:
+        """It warned somebody, and for two minutes nobody answered or fought it. An ambush of a merchant goes on."""
+        event = self.active_world_event
+        return (
+            active.is_bandit and active.stance == "warning" and bool(active.warned_players)
+            and (now - active.last_interaction) >= STANDOFF_SEC
+            and not any(p.lower() in self._player_chat_busy for p in active.warned_players)
+            and not (event and event.kind == "merchant_ambush" and active.npc_id in event.ambusher_ids)
+        )
+
     @staticmethod
     def _neutral_leave_line(bot_display: str, target_p: str, reason: str) -> str:
         if reason == "stalemate_3m":
@@ -1664,6 +1685,10 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin):
             log.info("Navigator rescue triggered for %s (%s)", ev.player, ev.text)
             return
 
+        if ev.kind == "spar_end":
+            await self._on_spar_end(ev)
+            return
+
         if ev.kind == "npc_disengage_neutral":
             parts = ev.text.split("|", 1)
             bot_name = parts[0].strip()
@@ -1747,6 +1772,9 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin):
                     log.info("Roaming NPC %s died without majority player damage (MODE=NONE -> no loot).", bot_name)
                     if active.npc_id in {"kaelen", "ignis", "malrec"}:
                         await self.rcon.command(f"kill @e[tag=mc1_{active.npc_id}_minion]")
+                    loser = killer if killer in self.online_players else self._ally_owner_near(active)
+                    if active.is_bandit and loser:
+                        await self.rcon.system_notice(loser, self._msg("spoils_none", npc=active.display_name), "yellow")
                     await self._settle_encounter_without_kill(active)
                     return
                 await self._drop_roaming_loot(active, killer, basic_only=(loot_mode == "BASIC_ONLY"))
@@ -2119,6 +2147,8 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin):
     async def _is_player_protected_from_pvp_spawn(self, player: str, now: float) -> tuple[bool, str]:
         """5-layer protection gate: 180s Join Grace, Post-Death Grace, AFK-Death Lock, Auto-AFK/Auto-Farm/!afk, & 64m Bell."""
         p_key = player.lower()
+        if self._spar_of(player):
+            return True, "practice_duel"
         joined_at = self.player_joined_at.get(p_key)
         if joined_at is not None and (now - joined_at) < 180.0:
             return True, "join_grace"
@@ -2542,6 +2572,13 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin):
                         for r in rels
                     )
                     await self.rcon.system_notice(player, f"Personal NPC Bonds ({player}): {summary}", "aqua")
+            return
+        if lower == "!spar" or lower.startswith("!spar "):
+            await self._handle_spar_command(player, lower.split()[1:])
+            return
+        trial = self._trial_of(player)
+        if trial and asks_trial_status(message) and (not lower.startswith(("@", "!")) or lower.startswith(("@valen", "@orin"))):
+            await self.rcon.system_notice(player, self._trial_text(trial, "ascension_progress"), "gold")
             return
         if lower == "!trial" or lower.startswith("!trial "):
             parts = lower.split()
@@ -3686,6 +3723,7 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin):
         trial_id: str = "",
         ascension_tier: int = 0,
         ignore_bell: bool = False,
+        spar_player: str = "",
     ) -> ActiveRoamingNpc | None:
         px, py, pz = anchor
         sx, sz = int(px), int(pz)
@@ -3710,7 +3748,7 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin):
             ang = random.uniform(0.0, math.tau)
             r_ocean = random.uniform(22.0, 34.0)
             epos = (px + math.cos(ang) * r_ocean, max(63.0, py), pz + math.sin(ang) * r_ocean)
-        if not epos and dim == "minecraft:overworld" and ascension_tier == 0:
+        if not epos and dim == "minecraft:overworld" and ascension_tier == 0 and not spar_player:
             # Anti-Spawn-Proofing: if player's base is slabbed/walled, scout camps outside the outer perimeter!
             epos = await self._place_on_safe_ground(dim, px, py, pz, 38, 62, probe_tag)
             base_edge_scout = epos is not None
@@ -3734,17 +3772,19 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin):
                 "gold",
             )
 
-        # Step 2: Load learned Combat Harness policy + Faction Hive-Mind Intel + Nemesis rank
-        tactics_rec = await self.memory.get_npc_tactics(npc_id, player)
-        nem_rec = await self.memory.get_nemesis(npc_id, player)
+        # Step 2: Load learned Combat Harness policy + Faction Hive-Mind Intel + Nemesis rank (none of it in a spar)
+        tactics_rec = None if spar_player else await self.memory.get_npc_tactics(npc_id, player)
+        nem_rec = None if spar_player else await self.memory.get_nemesis(npc_id, player)
         combat_style = str(cfg.get("combat_style", "swordsman"))
         base_pol = default_policy_for_style(combat_style)
         policy = {**base_pol, **tactics_rec["policy"]} if tactics_rec else base_pol
         adapt_lvl = int(tactics_rec["adaptation_level"]) if tactics_rec else 0
+        if spar_player:
+            adapt_lvl = 2 * (gear.gear_tier - 1)
 
         # Blend 50% of collective Faction Intel when another faction member already studied this player!
         faction = cfg.get("faction") or get_npc_faction(npc_id)
-        if faction and cfg.get("is_bandit", True):
+        if faction and cfg.get("is_bandit", True) and not spar_player:
             f_intel = await self.memory.get_faction_intel(faction, player)
             policy, adapt_lvl, _ = blend_with_faction_intel(policy, f_intel, adapt_lvl)
 
@@ -3766,8 +3806,8 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin):
         nem_weakness = str(nem_rec.get("weakness", "")) if nem_rec else ""
         custom_taunt = str(tactics_rec["custom_taunt"]) if (tactics_rec and tactics_rec.get("custom_taunt")) else ""
 
-        world_diff = await self._query_world_difficulty()
-        player_wr = await self._get_player_win_rate(player)
+        world_diff = "normal" if spar_player else await self._query_world_difficulty()
+        player_wr = None if spar_player else await self._get_player_win_rate(player)
         eq, hotbar, scaled_stats = build_adaptive_loadout(
             cfg,
             gear,
@@ -3837,11 +3877,11 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin):
             await self.rcon.command(f"effect give {mc_name} minecraft:dolphins_grace infinite 0 true")
 
         # Spawn themed, decorated mount if configured (auto-vanishes on death/despawn!)
-        if cfg.get("mount") and dim != "minecraft:the_end":
+        if cfg.get("mount") and dim != "minecraft:the_end" and not spar_player:
             await self._spawn_npc_mount(mc_name, cfg["mount"], ex, ey, ez, dim)
 
         # Build an authentic temporary wilderness camp for Bandits (auto-reverts 100% on death/despawn; never near player builds!)
-        if cfg.get("is_bandit", True) and dim == "minecraft:overworld" and ascension_tier == 0 and not squad_id and not cfg.get("allow_water_spawn"):
+        if cfg.get("is_bandit", True) and dim == "minecraft:overworld" and ascension_tier == 0 and not squad_id and not spar_player and not cfg.get("allow_water_spawn"):
             await self.rcon.command(f"humanai camp {mc_name} bandit")
 
         display_full = f"{cfg['display_name']}, {nem_suffix}" if nem_suffix else cfg["display_name"]
@@ -3870,10 +3910,12 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin):
             combat_state={"max_health": float(scaled_stats.get("max_health", hp))},
             equipment=eq,
             fight_target=player if init_stance == "hostile" else "",
+            spar_player=spar_player,
         )
         self.active_roaming[npc_id] = active
-        self._mark_roaming_spawn_clock(player, time.time(), set_global=True)
-        await self._persist_spawn_clocks()
+        if not spar_player:
+            self._mark_roaming_spawn_clock(player, time.time(), set_global=True)
+            await self._persist_spawn_clocks()
         log.info(
             "Spawned adaptive NPC '%s' (FakePlayer=%s, style=%s, %s, gearTier=%d, adapt=Lv.%d, nemesis=%d, squad=%s) at %.0f, %.0f, %.0f",
             display_full,
@@ -3964,8 +4006,11 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin):
         p = sanitize_player(player)
         for tr in self.active_trials.values():
             if tr.player.lower() == p.lower():
-                await self.rcon.system_notice(p, self._msg("ascension_active"), "yellow")
+                await self.rcon.system_notice(p, self._trial_text(tr, "ascension_progress"), "yellow")
                 return
+        if self._spar_of(p):
+            await self.rcon.system_notice(p, self._msg("spar_already"), "yellow")
+            return
 
         pos = await self.get_player_pos(p)
         if not pos:
@@ -4009,31 +4054,9 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin):
                 )
                 return
 
-        # Enforce AI_ROAMING_HARD_CAP: evict oldest non-combat roaming NPCs first; refuse verbally if still short.
-        needed_ids = {nid for nid in member_ids if nid in self.roaming_cfgs}
-        current_non_comp = [a for a in self.active_roaming.values() if not a.is_companion]
-        extra_needed = sum(1 for nid in needed_ids if nid not in self.active_roaming)
-        deficit = (len(current_non_comp) + extra_needed) - self.settings.roaming_hard_cap
-        if deficit > 0:
-            evictable = sorted(
-                (
-                    a for a in current_non_comp
-                    if a.npc_id not in needed_ids
-                    and not a.trial_id
-                    and not a.squad_id
-                    and a.stance != "hostile"
-                ),
-                key=lambda a: a.last_interaction,
-            )
-            if len(evictable) < deficit:
-                msg = self._msg(
-                    "ascension_cap",
-                )
-                await self.rcon.system_notice(p, msg, "yellow")
-                return
-            for victim_npc in evictable[:deficit]:
-                self.active_roaming.pop(victim_npc.npc_id, None)
-                await self._despawn_roaming(victim_npc)
+        if not await self._make_room_for({nid for nid in member_ids if nid in self.roaming_cfgs}):
+            await self.rcon.system_notice(p, self._msg("ascension_cap"), "yellow")
+            return
 
         gear = await inspect_player_gear(self.rcon, p)
         trial_id = f"trial_{p.lower()}_{tier}"
@@ -4074,12 +4097,46 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin):
             dimension=dim,
             remaining_npc_ids=spawned_ids,
             started_at=time.time(),
+            total=len(spawned_ids),
         )
         await self.rcon.command(
             f"execute at {p} run playsound minecraft:event.raid.horn master @a[distance=..48] ~ ~ ~ 0.9 0.9"
         )
         await self.rcon.system_notice_near(
             p, 48, self._msg("ascension_started", player=p), "gold"
+        )
+
+    async def _make_room_for(self, needed_ids: set[str]) -> bool:
+        """Enforce AI_ROAMING_HARD_CAP: evict oldest non-combat roaming NPCs first; False if still short."""
+        current_non_comp = [a for a in self.active_roaming.values() if not a.is_companion]
+        extra_needed = sum(1 for nid in needed_ids if nid not in self.active_roaming)
+        deficit = (len(current_non_comp) + extra_needed) - self.settings.roaming_hard_cap
+        if deficit > 0:
+            evictable = sorted(
+                (
+                    a for a in current_non_comp
+                    if a.npc_id not in needed_ids
+                    and not a.trial_id
+                    and not a.squad_id
+                    and a.stance != "hostile"
+                ),
+                key=lambda a: a.last_interaction,
+            )
+            if len(evictable) < deficit:
+                return False
+            for victim_npc in evictable[:deficit]:
+                self.active_roaming.pop(victim_npc.npc_id, None)
+                await self._despawn_roaming(victim_npc)
+        return True
+
+    def _trial_of(self, player: str) -> ActiveAscensionTrial | None:
+        return next((tr for tr in self.active_trials.values() if tr.player.lower() == player.lower()), None)
+
+    def _trial_text(self, tr: ActiveAscensionTrial, key: str) -> str:
+        minutes = max(1, math.ceil((tr.started_at + TRIAL_SEC - time.time()) / 60))
+        return self._msg(
+            key, down=tr.total - len(tr.remaining_npc_ids), total=tr.total,
+            time="1 minute" if minutes == 1 else f"{minutes} minutes",
         )
 
     async def _cancel_trial(self, trial_id: str, reason: str) -> None:
@@ -4096,9 +4153,12 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin):
     async def _cleanup_stale_trials(self, now: float) -> None:
         """Auto-close trials exceeding 20m or left with 0 living challengers for >= 30s."""
         for tid, tr in list(self.active_trials.items()):
-            if (now - tr.started_at) >= 1200.0:
+            if (now - tr.started_at) >= TRIAL_SEC:
                 await self._cancel_trial(tid, self._msg("ascension_expired"))
                 continue
+            if not tr.reminded and (now - tr.started_at) >= TRIAL_SEC - TRIAL_REMINDER_SEC:
+                tr.reminded = True
+                await self.rcon.system_notice(tr.player, self._trial_text(tr, "ascension_reminder"), "gold")
             any_alive = any(
                 (nid in self.active_roaming and self.active_roaming[nid].trial_id == tid)
                 for nid in tr.remaining_npc_ids
@@ -4231,6 +4291,14 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin):
             return f'{{id:"{item_id}",count:{count},components:{comp_snbt}}}'
         return f'{{id:"{spec}",count:{count}}}'
 
+    def _ally_owner_near(self, active: ActiveRoamingNpc, owner: str = "") -> str:
+        """Owner of a companion beside this NPC ("" = none): it gets the credit, the log does not name the real cause."""
+        return next((
+            a.owner_player for a in self.active_roaming.values()
+            if a.is_companion and a.dimension == active.dimension and owner.lower() in ("", a.owner_player.lower())
+            and self._dist((a.x, a.y, a.z), (active.x, active.y, active.z)) <= 24.0
+        ), "")
+
     async def _drop_roaming_loot(
         self, active: ActiveRoamingNpc, killer: str | None, *, basic_only: bool = False
     ) -> None:
@@ -4306,12 +4374,7 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin):
         outcome_color: str = "green"
         outcome_near_radius: int = 0
         if basic_only and killer:
-            # ponytail: a companion nearby gets the credit for the last blow, the log does not name the real cause
-            ally_near = any(
-                a.is_companion and a.owner_player.lower() == killer.lower() and a.dimension == active.dimension
-                and self._dist((a.x, a.y, a.z), (active.x, active.y, active.z)) <= 24.0
-                for a in self.active_roaming.values()
-            )
+            ally_near = self._ally_owner_near(active, killer)
             if active.is_bandit and not ally_near:
                 rel_b_kill = await self.memory.get_relationship(active.npc_id, killer)
                 g_shift, _ = compute_grudge_shift(
@@ -4442,7 +4505,8 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin):
                     killer,
                 )
                 # HT.2: STRICTLY max 2 chat lines: 1 outcome line + 1 spoils line
-                final_outcome = outcome_line or self._msg("pvp_defeated", npc=cfg["display_name"])
+                thin = anti_farm_mult < 1.0 and not has_rare_drop
+                final_outcome = outcome_line or self._msg("spoils_thin" if thin else "pvp_defeated", npc=cfg["display_name"])
                 if outcome_near_radius > 0:
                     await self.rcon.system_notice_near(killer, outcome_near_radius, final_outcome, outcome_color)
                 else:
@@ -4572,7 +4636,9 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin):
             tr.beaten = tr.beaten or beaten
             if left or not (tr.remaining_npc_ids or tr.beaten):
                 await self._cancel_trial(tr.trial_id, self._msg("ascension_closed"))
-            elif not tr.remaining_npc_ids:
+            elif tr.remaining_npc_ids:
+                await self.rcon.action_bar(tr.player, self._trial_text(tr, "ascension_progress"), "gold")
+            else:
                 self.active_trials.pop(active.trial_id, None)
                 winner = killer or tr.player
                 cd_sec = max(1, int(self.settings.trial_cooldown_sec))
@@ -4604,6 +4670,11 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin):
         cfg = self.roaming_cfgs[active.npc_id]
         active.last_interaction = time.time()
         if self._is_companion_of(active, player) and await self._handle_companion_desk(player, message, active):
+            return
+        if active.spar_player:
+            await self._talk_in_spar(player, active, message)
+            return
+        if active.is_bandit and active.stance != "hostile" and await self._spar_by_words(player, message, cfg, active.npc_id):
             return
         history = await self.memory.get_recent_turns(active.npc_id, player, limit=10)
         rep = await self.memory.get_reputation(player)
@@ -5545,6 +5616,8 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin):
     ) -> None:
         self.combat_barks.note_player_npc_chat(player, time.time())
         cfg = self.role_cfgs[npc_id]
+        if npc_id == "valen" and await self._spar_by_words(player, message, cfg):
+            return
         rep = await self.memory.get_reputation(player)
         is_traitor = is_guild_traitor(rep)
 
@@ -8007,6 +8080,9 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin):
                         continue
 
                     active.x, active.y, active.z = epos
+                    if active.spar_player:
+                        await self._tick_spar(active, now)
+                        continue
                     nearest_player, nearest_dist = self._nearest_player_in_dim(epos, active.dimension)
                     cfg = self.roaming_cfgs[npc_id]
                     target_sel = active.mc_name if active.is_fake_player else active.tag
@@ -8063,6 +8139,7 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin):
                             and active.stance == "warning"
                             and p in active.warned_players
                             and p.lower() not in self._player_chat_busy  # an answer is on its way
+                            and not self._spar_of(p)
                         ):
                             rel_b = await self.memory.get_relationship(active.npc_id, p)
                             patience_sec, trig_dist = bandit_aggro_profile(
@@ -8079,6 +8156,13 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin):
 
                     if active.stance == "hostile" and nearest_player and nearest_dist <= 64.0:
                         active.last_interaction = now
+                    if self._standoff_is_over(active, now):
+                        await self.rcon.system_notice_near(
+                            active.mc_name, 28, self._msg("bandit_slipped_away", npc=cfg["display_name"])
+                        )
+                        self.active_roaming.pop(npc_id, None)
+                        await self._despawn_roaming(active)
+                        continue
                     if (not self._should_skip_roaming_idle_despawn(active)) and (now - active.last_interaction) >= self.settings.roaming_despawn_idle_sec:
                         await self._despawn_roaming(active)
                         self.active_roaming.pop(npc_id, None)
@@ -8711,7 +8795,10 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin):
     async def _maybe_trigger_world_event(self, now: float) -> None:
         """Periodically spawn 1 of 3 rotating Overworld World Events (Merchant Ambush, Grand Caravan, Crimson Hunt)!"""
         if self.active_world_event and (now - self.active_world_event.started_at) >= 600.0:
-            self.active_world_event = None
+            over, self.active_world_event = self.active_world_event, None
+            for nid in over.ambusher_ids if over.kind == "merchant_ambush" else ():
+                if nid in self.active_roaming:
+                    await self.rcon.command(f"humanai raid {self.active_roaming[nid].mc_name} none")
         if self.active_world_event or self.active_trials:
             return
         if (now - self.first_player_seen_at) < 600.0:
@@ -8905,6 +8992,10 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin):
             y=m_act.y,
             z=m_act.z,
         )
+        # The bandits strike him until a player draws them away; he stands his ground and the mod keeps him alive
+        await self.rcon.command(f"attribute {m_act.mc_name} minecraft:knockback_resistance base set 1.0")
+        for bid in spawned_ids_amb:
+            await self.rcon.command(f"humanai raid {self.roaming_cfgs[bid].get('mc_name', bid)} {m_act.mc_name}")
         compass = compass_direction(m_act.x - px, m_act.z - pz)
         dist_m = int(math.hypot(m_act.x - px, m_act.z - pz))
         await self.rcon.command(

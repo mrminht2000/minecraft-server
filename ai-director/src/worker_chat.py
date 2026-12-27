@@ -208,6 +208,14 @@ def is_trial_order(message: str) -> bool:
     )
 
 
+def asks_trial_status(message: str) -> bool:
+    """ "how long left?", "how many are left?", "còn bao lâu nữa?" """
+    return bool(re.search(
+        r"\b(?:how long|how much time|time left|how many (?:are |foes |of them )?(?:left|remain|more)|bao lau|"
+        r"con (?:may|bao nhieu) (?:ten|nguoi|dua|phut|ke))\b", _clean(strip_tags(message))
+    ))
+
+
 # Wishes that change a contract, a sign or what may be sold. A question is never such a wish.
 CHANGING_INTENTS = frozenset({
     "mine_ores_on", "mine_ores_off", "discard_cobble_on", "discard_cobble_off", "bonemeal_on", "bonemeal_off",

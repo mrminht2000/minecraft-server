@@ -33,6 +33,11 @@ public final class HumanAiCommands {
     private HumanAiCommands() {
     }
 
+    private static int reply(CommandSourceStack source, String res) {
+        source.sendSuccess(() -> Component.literal(res), false);
+        return res.startsWith("ERR") ? 0 : 1;
+    }
+
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, HumanAiManager manager) {
         dispatcher.register(
                 Commands.literal("humanai")
@@ -479,6 +484,41 @@ public final class HumanAiCommands {
                                                     );
                                                     return ok ? 1 : 0;
                                                 })
+                                        )
+                                )
+                        )
+                        .then(Commands.literal("raid")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .then(Commands.argument("target", StringArgument.word())
+                                                .executes(ctx -> reply(ctx.getSource(), manager.setRaidTarget(
+                                                        ctx.getSource().getServer(),
+                                                        StringArgument.getString(ctx, "player"),
+                                                        StringArgument.getString(ctx, "target"))))
+                                        )
+                                )
+                        )
+                        .then(Commands.literal("spar")
+                                .then(Commands.literal("check")
+                                        .then(Commands.argument("player", StringArgument.word())
+                                                .executes(ctx -> reply(ctx.getSource(), manager.getSpars().check(
+                                                        ctx.getSource().getServer(), StringArgument.getString(ctx, "player"))))
+                                        )
+                                )
+                                .then(Commands.literal("start")
+                                        .then(Commands.argument("npc", StringArgument.word())
+                                                .then(Commands.argument("player", StringArgument.word())
+                                                        .executes(ctx -> reply(ctx.getSource(), manager.getSpars().start(
+                                                                ctx.getSource().getServer(),
+                                                                StringArgument.getString(ctx, "npc"),
+                                                                StringArgument.getString(ctx, "player"))))
+                                                )
+                                        )
+                                )
+                                .then(Commands.literal("stop")
+                                        .executes(ctx -> reply(ctx.getSource(), manager.getSpars().stop("")))
+                                        .then(Commands.argument("player", StringArgument.word())
+                                                .executes(ctx -> reply(ctx.getSource(), manager.getSpars().stop(
+                                                        StringArgument.getString(ctx, "player"))))
                                         )
                                 )
                         )

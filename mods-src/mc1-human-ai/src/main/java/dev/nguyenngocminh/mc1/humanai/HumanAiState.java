@@ -65,6 +65,7 @@ public final class HumanAiState {
     public final ThreatTable threatTable = new ThreatTable();
     public int threatDecayTickCounter;
     public UUID mobTargetUuid;
+    public UUID raidTargetUuid; // the merchant this bandit attacks during an ambush
     public int mobNoLosTicks;
     public Vec3 lastTargetPos;
 

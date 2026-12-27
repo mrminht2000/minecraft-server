@@ -358,6 +358,6 @@ class AsyncRconClient:
             "!afk / !afk off — rest safely while away from your keyboard.",
             "!quests — view Aldric's ledger of all active tasks and turn-ins.",
             "!rep • !bond • !nemesis • !era • !safe — inspect your detailed standings.",
-            "!trial — summon an Ascension Trial when you seek a harder test.",
+            "!trial — a harder test for spoils • !spar — a practice duel, nothing to lose.",
         ]
         await self.send_lines(player, lines)

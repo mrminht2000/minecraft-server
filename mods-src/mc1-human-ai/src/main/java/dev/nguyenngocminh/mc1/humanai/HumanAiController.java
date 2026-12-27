@@ -403,7 +403,8 @@ public final class HumanAiController {
         }
 
         // Priority 0B: Companion Healer/Buffer (e.g. Elara the Dawnmender) throws finite Splash Healing & Buff Potions at Owner!
-        if (state.style.isCleric && owner != null && owner.isAlive() && bot.level() == owner.level()) {
+        if (state.style.isCleric && owner != null && owner.isAlive() && bot.level() == owner.level()
+                && !manager.getSpars().isSparring(owner)) {
             if (tickCompanionClericSupport(bot, pack, state, owner, manager)) {
                 return;
             }
@@ -1125,9 +1126,16 @@ public final class HumanAiController {
         }
 
         // Defend immediately against ANY mob/monster attacking or creeping up (prevents mob-luring cheese!)
+        if (state.raidTargetUuid != null && state.mobTargetUuid == null) {
+            state.mobTargetUuid = state.raidTargetUuid;
+        }
         LivingEntity mobThreat = resolveMobThreat(bot, state, 7.5, null);
         if (mobThreat != null) {
             pack.setSneaking(false);
+            if (mobThreat.getUUID().equals(state.raidTargetUuid) && bot.distanceTo(mobThreat) > MELEE_REACH) {
+                moveTowardPoint(bot, pack, state, manager, mobThreat.position(), true);
+                return;
+            }
             tickFightMob(bot, pack, state, mobThreat);
             return;
         }

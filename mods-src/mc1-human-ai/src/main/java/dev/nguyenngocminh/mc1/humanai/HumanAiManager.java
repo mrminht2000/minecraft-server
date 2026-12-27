@@ -270,6 +270,11 @@ public final class HumanAiManager {
     private final KestrelScoutManager kestrelManager = new KestrelScoutManager();
     private final NpcNavigator navigator = new NpcNavigator();
     private final NpcIdleLife idleLife = new NpcIdleLife();
+    private final SparManager spars = new SparManager(this);
+
+    SparManager getSpars() {
+        return spars;
+    }
 
     public NpcNavigator getNavigator() {
         return navigator;
@@ -420,6 +425,7 @@ public final class HumanAiManager {
 
     public void onPlayerDisconnect(ServerPlayer player) {
         if (player == null) return;
+        spars.onDisconnect(player);
         UUID uid = player.getUUID();
         playerActivities.remove(uid);
         playerLastBarkTick.remove(uid);
@@ -522,6 +528,7 @@ public final class HumanAiManager {
     }
 
     public void onServerStopping(MinecraftServer server) {
+        spars.stop("");
         campManager.teardownAll();
         revertAllTempBlocks();
         idleLife.onServerStopping(server);
@@ -1861,7 +1868,7 @@ public final class HumanAiManager {
         for (ServerPlayer cand : self.level().players()) {
             if (cand == self || !cand.isAlive() || cand.isRemoved()) continue;
             HumanAiState st = active.get(cand.getScoreboardName().toLowerCase(Locale.ROOT));
-            if (st == null || st.isCompanion || st.stance != HumanAiState.Stance.HOSTILE) continue;
+            if (st == null || st.isCompanion || st.stance != HumanAiState.Stance.HOSTILE || spars.isSparring(cand)) continue;
             double dSq = self.distanceToSqr(cand);
             if (dSq < bestSq) {
                 bestSq = dSq;
@@ -1878,6 +1885,7 @@ public final class HumanAiManager {
         }
         state.stance = stance;
         state.duelMode = false;
+        endRaid(state);
         if (stance != HumanAiState.Stance.HOSTILE) {
             state.combatPlacedBlocks.clear();
             state.walkingAwayTicks = 0;
@@ -1898,6 +1906,31 @@ public final class HumanAiManager {
         LOGGER.info("[MC1-HUMAN-AI] STANCE {} -> {} target={}",
                 bot.getScoreboardName(), stance.name(), target != null ? target.getScoreboardName() : "none");
         return true;
+    }
+
+    /** Merchant ambush: this bandit strikes the merchant until a player draws it away. "none" ends the assault. */
+    public String setRaidTarget(MinecraftServer server, String botName, String merchantName) {
+        HumanAiState state = getState(botName);
+        if (state == null || state.isCompanion) return "ERR no_npc";
+        endRaid(state);
+        if (merchantName.equalsIgnoreCase("none")) return "RAID none";
+        ServerPlayer merchant = findOnlinePlayer(server, merchantName);
+        if (merchant == null || !merchantBindings.containsKey(merchant.getScoreboardName().toLowerCase(Locale.ROOT))) {
+            return "ERR no_merchant";
+        }
+        state.raidTargetUuid = merchant.getUUID();
+        return "RAID " + merchant.getScoreboardName();
+    }
+
+    private static void endRaid(HumanAiState state) {
+        if (state.raidTargetUuid != null && state.raidTargetUuid.equals(state.mobTargetUuid)) {
+            state.mobTargetUuid = null;
+        }
+        state.raidTargetUuid = null;
+    }
+
+    private boolean isRaided(ServerPlayer merchant) {
+        return active.values().stream().anyMatch(st -> merchant.getUUID().equals(st.raidTargetUuid));
     }
 
     /** OP-only QA seam: lets an isolated test server pit a non-duel hostile NPC against a Carpet fake player. */
@@ -2388,6 +2421,7 @@ public final class HumanAiManager {
             NpcSpawnNeutrality.keepRested(server.getPlayerList().getPlayers());
         }
         idleLife.tick(server, merchantBindings.keySet(), merchantWalks.keySet(), this, serverTick);
+        spars.tick();
         if (active.isEmpty()) {
             return;
         }
@@ -3054,8 +3088,15 @@ public final class HumanAiManager {
     // =========================================================================
     // Damage & Death Hooks (Instant Provocation + Telemetry + Nemesis Victory!)
     // =========================================================================
+    public boolean onAllowDamage(LivingEntity entity, DamageSource source, float amount) {
+        return spars.allowDamage(entity, source, amount);
+    }
+
     public void onAfterDamage(LivingEntity entity, DamageSource source, float baseDamage, float damageTaken, boolean blocked) {
-        if (companionV2Enabled && damageTaken > 0.0f && source != null
+        if (spars.isResting(entity)) {
+            return; // the blow that ended a practice duel
+        }
+        if (companionV2Enabled && damageTaken > 0.0f && source != null && !spars.isSparring(entity)
                 && source.getEntity() instanceof ServerPlayer ownerAtt && !isFakeOrManagedPlayer(ownerAtt)
                 && entity != null && entity != ownerAtt) {
             boolean allowT = true;
@@ -3166,7 +3207,9 @@ public final class HumanAiManager {
                     }
                 }
             }
-            if (attacker instanceof LivingEntity mobAttacker && attacker != victim && !attacker.entityTags().contains(GUARD_TAG) && !(attacker instanceof ServerPlayer spM && !isFakeOrManagedPlayer(spM))) {
+            // No ward against a bandit: it would kill him within seconds, before anybody could come to help
+            boolean npcFighter = attacker instanceof ServerPlayer spN && getState(spN.getScoreboardName()) != null;
+            if (!npcFighter && attacker instanceof LivingEntity mobAttacker && attacker != victim && !attacker.entityTags().contains(GUARD_TAG) && !(attacker instanceof ServerPlayer spM && !isFakeOrManagedPlayer(spM))) {
                 merchantMobThreats.put(victimKey, mobAttacker.getUUID());
             }
             return;
@@ -3249,6 +3292,7 @@ public final class HumanAiManager {
                         }
                     }
                     if (!botState.isCompanion && oldStance != HumanAiState.Stance.HOSTILE) {
+                        endRaid(botState); // the player has its attention now
                         botState.stance = HumanAiState.Stance.HOSTILE;
                         LOGGER.info("[MC1-HUMAN-AI] PROVOKED {} BY {} FROM {}",
                                 botState.botName, attributedPlayer.getScoreboardName(), oldStance.name());
@@ -3354,7 +3398,7 @@ public final class HumanAiManager {
             }
             // Alert any Companion owned by this player to immediately defend them!
             // Companions NEVER attack real players unless MC1_COMPANION_PVP=true AND server PvP is enabled!
-            if (attacker instanceof LivingEntity threat && threat != victim) {
+            if (attacker instanceof LivingEntity threat && threat != victim && !spars.isSparring(victim)) {
                 boolean allowTarget = true;
                 if (threat instanceof ServerPlayer spAtt && !isFakeOrManagedPlayer(spAtt)) {
                     boolean pvpAllowed = victim.level().isPvpAllowed();
@@ -3395,6 +3439,9 @@ public final class HumanAiManager {
         }
         if (!(entity instanceof ServerPlayer dying)) {
             return true;
+        }
+        if (spars.endsWithDeadlyBlow(dying, source)) {
+            return false;
         }
 
         // Case A: Managed AI Fake Player died -> auto-revert temporary camp & mount + emit MATCH_REPORT + KILLED
@@ -3517,6 +3564,11 @@ public final class HumanAiManager {
                 spi.getActionPack().stopAll();
             }
             return true;
+        }
+        if (merchantBindings.containsKey(key) && isRaided(dying)) {
+            // Bandits beat him badly but keep him alive: there is always time to come to his rescue
+            dying.setHealth(dying.getMaxHealth() * 0.25f);
+            return false;
         }
         if (merchantBindings.containsKey(key)) {
             dying.getInventory().clearContent();
