@@ -281,7 +281,7 @@ Bật `AI_WORKER_DORIN=true`, cần cả jar mới và director mới. Thuê Dor
 
 ### Thuê thợ qua chat: bật `AI_WORKER_DORIN`, rồi lần lượt các thợ khác
 
-1. Hỏi Orin "anyone I can hire?": không có hợp đồng, không có bot. Nói "yes": Dorin hiện trên đất khô, tên `Dorin_Deepdelve`. Làm lại khi đang bơi xa bờ: bị từ chối.
+1. Hỏi Orin "anyone I can hire?": không có hợp đồng, không có bot. Nói "yes": Dorin hiện trên đất khô, tên `Dorin`. Làm lại khi đang bơi xa bờ: bị từ chối.
 2. "@dorin dig north 100 blocks" rồi "yes": rương đặt cạnh hầm, không đè block nào. Có Emerald thì bắt đầu đào.
 3. Khoanh kho bằng Wand, thuê Mira, chỉ một rương đôi có sẵn làm rương lương.
 4. Dừng Dorin khi đang giữ cuốc của bạn, các rương và túi đều đầy: cuốc còn nguyên qua khởi động lại, có chỗ thì trả.

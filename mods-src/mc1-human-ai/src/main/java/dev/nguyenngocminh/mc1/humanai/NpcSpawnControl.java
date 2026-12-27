@@ -2,9 +2,11 @@ package dev.nguyenngocminh.mc1.humanai;
 
 import carpet.patches.EntityPlayerMPFake;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.NameAndId;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.storage.LevelResource;
 
@@ -72,10 +74,15 @@ public final class NpcSpawnControl {
 
     public void fakeSpawnFailed(String name) { spawning.failed(name); }
 
-    public boolean beginFakeSpawn(String name) {
+    public boolean beginFakeSpawn(MinecraftServer server, String name) {
         boolean fromDirector = name.equalsIgnoreCase(directorSpawnName);
         directorSpawnName = null;
-        return spawning.begin(name, reserved.contains(name.toLowerCase(Locale.ROOT)), fromDirector, policy);
+        boolean ours = reserved.contains(name.toLowerCase(Locale.ROOT));
+        if (!spawning.begin(name, ours, fromDirector, policy)) return false;
+        // Somebody at Mojang may own this name, written another way ("odette"): the server would look that account up
+        // and show its spelling. An offline entry in the name cache answers first, so our own spelling stays.
+        if (ours) server.services().nameToIdCache().add(new NameAndId(UUIDUtil.createOfflinePlayerUUID(name), name));
+        return true;
     }
 
     public boolean owns(ServerPlayer p) {
