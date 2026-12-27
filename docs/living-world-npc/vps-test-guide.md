@@ -106,6 +106,10 @@ Một ngày trong game là 20 phút.
 5. **Kestrel:** gọi tới mà không giao chuyến nào: đợi 20 phút.
 6. Đang có người dùng Odette bán hàng thì không có lời chào mới.
 
+### 2.5d Nói chuyện với thương nhân
+1. Danh vọng Guild từ -10 tới -19, nói 5 câu liên tiếp với Aldric: lùi lại nhiều nhất một lần, các câu sau đứng yên tại chỗ.
+2. Hỏi Aldric "who can I hire for mining?", "thuê Dorin", "Odette là ai?": trả lời đúng người, giá và nơi gặp. Không ai bị thuê, không mất Emerald. Thử cả khi LLM bật và tắt.
+
 ### 2.6 Script
 Các script `test-phase-*.py` nay bắt buộc `--confirm-non-production`, chỉ nhận 127.0.0.1 và từ chối container production. Chạy `test-phase-hp.py --mode full`, rồi `--mode compare --before-jar <jar cũ> --after-jar <jar mới>`.
 
