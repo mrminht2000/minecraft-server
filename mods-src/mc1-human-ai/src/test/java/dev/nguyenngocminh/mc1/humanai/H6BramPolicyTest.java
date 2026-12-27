@@ -81,10 +81,10 @@ public final class H6BramPolicyTest {
         check(H6BramPolicy.shouldLogoutIdleBram(true, false, false, H6BramPolicy.OFFLINE_IDLE_LOGOUT_TICKS),
                 "at grace period logs out when idle and owner offline");
 
-        // 8b. Jobs survive an absent builder in v2; only a saved, waiting job of an offline owner steps aside
-        check(H6BramPolicy.keepJobWithoutBuilder(true, false), "v2 keeps the job while Bram is away");
-        check(H6BramPolicy.keepJobWithoutBuilder(false, true), "v1 keeps a job restored after a restart");
-        check(!H6BramPolicy.keepJobWithoutBuilder(false, false), "v1 still cancels and refunds when Bram vanishes");
+        // 8b. A cancelled job returns its unbuilt share; only a saved, waiting job of an offline owner steps aside
+        check(H6BramPolicy.unbuiltShare(0, 55_431) == 10_000 && H6BramPolicy.unbuiltShare(5, 20) == 7_500, "unbuilt share is refunded");
+        check(H6BramPolicy.unbuiltShare(80_000, 80_000) == 0 && H6BramPolicy.unbuiltShare(9, 7) == 0 && H6BramPolicy.unbuiltShare(0, 0) == 0,
+                "nothing back for a finished or empty job");
         check(H6BramPolicy.canParkJob(true, true, false, false, false), "waiting job of an absent owner is parked");
         check(!H6BramPolicy.canParkJob(false, true, false, false, false), "v1 never parks");
         check(!H6BramPolicy.canParkJob(true, false, false, false, false), "a running job is never interrupted");

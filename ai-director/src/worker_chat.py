@@ -131,12 +131,17 @@ def strip_tags(message: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"@\w+[,:]?", " ", message or "")).strip()
 
 
+def _says_right(message: str) -> bool:
+    """ "đúng" (right). Without its accents it reads like "dừng" (stop)."""
+    return bool(re.fullmatch(r"(?:dạ |vâng |ừ )?đúng(?: rồi| vậy| thế)?(?: ạ)?", strip_tags(message).lower().strip(" .!")))
+
+
 def is_consent(message: str) -> bool:
     """True only for a message that is nothing but a clear yes."""
     if "?" in (message or ""):
         return False
     plain = _clean(strip_tags(message))
-    if plain in _YES:
+    if plain in _YES or _says_right(message):
         return True
     head = next((y for y in sorted(_YES, key=len, reverse=True) if plain.startswith(y + " ")), "")
     if not head:
@@ -151,7 +156,7 @@ def is_consent(message: str) -> bool:
 
 
 def is_refusal(message: str) -> bool:
-    return _clean(strip_tags(message)) in _NO
+    return _clean(strip_tags(message)) in _NO and not _says_right(message)
 
 
 def is_start_word(message: str) -> bool:

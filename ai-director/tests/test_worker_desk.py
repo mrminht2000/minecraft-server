@@ -17,6 +17,7 @@ from src.worker_chat import (
     detect_worker_chat_intent,
     is_consent,
     is_hire_order,
+    is_refusal,
     is_stop_order,
     parse_chest_label,
     parse_chest_role,
@@ -1023,8 +1024,11 @@ class TestNothingRawReachesPlayers(WorkerCase):
 
 class TestParsing(unittest.TestCase):
     def test_consent_and_orders(self) -> None:
-        for yes in ("yes", "ok", "ừ", "vâng ạ", "yes please", "đồng ý thuê luôn"):
+        for yes in ("yes", "ok", "ừ", "vâng ạ", "yes please", "đồng ý thuê luôn", "đúng", "đúng rồi"):
             self.assertTrue(is_consent(yes), yes)
+            self.assertFalse(is_refusal(yes), yes)
+        for no in ("dừng", "dung", "không"):
+            self.assertTrue(is_refusal(no), no)
         for no in ("ok?", "ok but how much", "được không", "not yet", "yes or no", "maybe"):
             self.assertFalse(is_consent(no), no)
         for order in ("hire Dorin", "thuê Dorin", "ta cần thuê Dorin", "please hire Dorin now"):

@@ -152,7 +152,10 @@ class FakeRcon(AsyncRconClient):
             reply = self._reply(inner)
             removed = re.match(r"Removed (\d+)", reply)
             failed = inner.startswith("clear ") or reply.startswith(("ERR", "No ", "Unknown"))
-            self.storage[path] = int(removed.group(1)) if removed else int(not failed)
+            cancelled = re.match(r"CANCELLED unbuilt=(\d+)", reply)  # the command's own result: 1 + the unbuilt share
+            self.storage[path] = (
+                int(removed.group(1)) if removed else 1 + int(cancelled.group(1)) if cancelled else int(not failed)
+            )
             return reply
         if cmd.startswith("data get storage "):
             path = cmd[len("data get storage "):]

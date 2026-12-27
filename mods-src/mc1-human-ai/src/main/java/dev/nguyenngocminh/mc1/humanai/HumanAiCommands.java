@@ -645,7 +645,7 @@ public final class HumanAiCommands {
                                 )
                                 .then(Commands.literal("box")
                                         .then(Commands.argument("player", StringArgument.word())
-                                                .then(Commands.argument("radiusXZ", IntegerArgument.integer(2, 15))
+                                                .then(Commands.argument("radiusXZ", IntegerArgument.integer(2, 47))
                                                         .then(Commands.argument("heightUp", IntegerArgument.integer(3, 18))
                                                                 .executes(ctx -> {
                                                                     String res = manager.getBuilderManager().setCenteredBox(
@@ -790,9 +790,18 @@ public final class HumanAiCommands {
                                 .then(Commands.literal("cancel")
                                         .then(Commands.argument("bot", StringArgument.word())
                                                 .executes(ctx -> {
-                                                    manager.getBuilderManager().cancelJob(ctx.getSource().getServer(), StringArgument.getString(ctx, "bot"));
-                                                    ctx.getSource().sendSuccess(() -> Component.literal("CANCELLED"), false);
-                                                    return 1;
+                                                    int unbuilt = manager.getBuilderManager().cancelJob(ctx.getSource().getServer(), StringArgument.getString(ctx, "bot"));
+                                                    ctx.getSource().sendSuccess(() -> Component.literal("CANCELLED unbuilt=" + unbuilt), false);
+                                                    return 1 + unbuilt; // the caller refunds this share; 1 alone means nothing
+                                                })
+                                        )
+                                )
+                                .then(Commands.literal("pause")
+                                        .then(Commands.argument("bot", StringArgument.word())
+                                                .executes(ctx -> {
+                                                    String res = manager.getBuilderManager().pauseJob(StringArgument.getString(ctx, "bot"));
+                                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                    return res.startsWith("ERR") ? 0 : 1;
                                                 })
                                         )
                                 )

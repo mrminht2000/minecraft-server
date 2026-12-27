@@ -98,12 +98,13 @@ public final class H6BramPolicy {
     /** Beyond this distance a returning Bram is put back at the building site instead of walking there. */
     public static final double SITE_RETURN_DISTANCE = 48.0;
 
-    /**
-     * A job whose builder is not in the world is kept when v2 is on (he logs out and is woken again) or when it was
-     * just restored after a server restart. Otherwise it is cancelled and its blocks are refunded.
-     */
-    public static boolean keepJobWithoutBuilder(boolean bramV2Enabled, boolean serverRestarted) {
-        return bramV2Enabled || serverRestarted;
+    /** A price stays good for 20 minutes, long enough to fetch the materials. Same as `_BUILDER_QUOTE_SEC` in Python. */
+    public static final long QUOTE_TICKS = 20L * 60L * 20L;
+
+    /** Part of a job that was not done when it was cancelled, in 1/10000: this share of the fee goes back. */
+    public static int unbuiltShare(int done, int total) {
+        if (total <= 0) return 0;
+        return (int) (Math.max(0L, (long) total - Math.max(0, done)) * 10_000L / total);
     }
 
     /** v2: only a waiting job of an offline owner, already written to disk, makes room for another player. */

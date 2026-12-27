@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 from src.config import Settings
-from src.fallback_engine import _builder_fallback, parse_bridge_material, wants_bridge
+from src.fallback_engine import _BRIDGE_MATERIALS, _builder_fallback, parse_bridge_material, wants_bridge
 from src.llm_brain import NpcDecision
 from src.log_watcher import parse_line_event
 from src.memory_store import MemoryStore
@@ -297,6 +297,150 @@ class TestH6BramV2(unittest.IsolatedAsyncioTestCase):
             self.assertIn("too high", text)
         finally:
             await mem.close()
+
+    async def _bram_chat(self, v2: bool, job: dict[str, str], inv: dict[str, dict[str, int]]):
+        """A hired Bram on a server that keeps `job["status"]`. Returns (director, rcon, turn)."""
+        replies = default_rcon_replies(players=["P01", "Bram"], inventories=inv)
+
+        def start(cmd: str) -> str:
+            job["status"] = f"WORKING Job:{cmd.split()[5]} 0/100 (0%)"
+            return "STARTED x ops=100"
+
+        def pause(_c: str) -> str:
+            job["status"] += " PAUSED:asked"
+            return "PAUSED x"
+
+        def cancel(_c: str) -> str:
+            job["status"] = "IDLE"
+            return "CANCELLED unbuilt=7500"
+
+        replies |= {
+            "humanai builder status ": lambda _c: job["status"], "humanai builder audit ": "AUDIT bot=Bram owner=P01",
+            "humanai builder list": "BLUEPRINTS builtin=cottage custom=old_mansion", "humanai builder start ": start,
+            "humanai builder pause ": pause, "humanai builder cancel ": cancel, "humanai builder resume ": "RESUMED x",
+            "humanai builder box ": lambda c: f"BOX {2 * int(c.split()[4]) + 1}x9x{2 * int(c.split()[4]) + 1} VOL 9",
+            "humanai worker charge ": "ERR insufficient_funds",
+        }
+        rc = FakeRcon(replies=replies)
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        d, mem, _ = await _make_h6_director(Path(tmp.name), bram_contract_v2=v2, rcon=rc)
+        self.addAsyncCleanup(mem.close)
+        d.brain = FakeBrain(decision=lambda **kw: kw["fallback_fn"]())
+        d.active_builders["p01"] = {"owner": "P01", "tier": "grandmaster", "mc_name": "Bram", "expires_at": time.time() + 900}
+        said: list[str] = []
+
+        async def say(*a, **_: object) -> None:
+            said.append(str(a[4]))
+
+        async def notice(*a, **_: object) -> None:
+            said.append(str(a[1]))
+
+        rc.npc_say, rc.system_notice = say, notice  # type: ignore[method-assign]
+
+        async def turn(text: str) -> tuple[str, list[str]]:
+            said.clear()
+            rc.log.clear()
+            await d._handle_builder_chat("P01", text)
+            return " ".join(said), [c.removeprefix("humanai builder ") for c in rc.log if c.startswith("humanai builder ")
+                                    and c.split()[2] not in {"status", "audit", "list"}]
+
+        return d, rc, turn
+
+    async def test_every_job_names_its_price_and_waits_for_a_yes(self) -> None:
+        for v2 in (False, True):
+            inv = {"P01": {"minecraft:emerald": 50, "minecraft:emerald_block": 10}}
+            job = {"status": "IDLE"}
+            d, rc, turn = await self._bram_chat(v2, job, inv)
+            rc.replies["humanai builder estimate "] = (
+                "ESTIMATE ops=1400 walk=36000 start=7,64,9 left_out=12 mats=" + ",".join(f"block_{i}:9" for i in range(14)))
+            text, cmds = await turn("@bram build old mansion")
+            self.assertEqual(cmds, ["estimate P01 blueprint old_mansion north"])
+            for part in ("100 Emerald", "2.1 hours", "7 64 9", "9 block 13", "12 chests", "Shall I start?"):
+                self.assertIn(part, text)
+            rc.replies["humanai builder estimate "] = "ESTIMATE ops=1400 walk=36000 start=99,64,9 mats=none"
+            _, cmds = await turn("@bram yes")
+            self.assertEqual(len(cmds), 1, "another place than agreed: he asks again")
+            d._builder_quotes["p01"]["expires_at"] = time.time() - 1
+            text, cmds = await turn("@bram đồng ý")
+            self.assertEqual((len(cmds), "Shall I start?" in text), (1, True), "a late yes gets a fresh price")
+            _, cmds = await turn("@bram ok")
+            self.assertEqual(cmds[-1], "start Bram P01 blueprint grandmaster old_mansion north")
+            self.assertEqual(inv["P01"]["minecraft:emerald"] + 9 * inv["P01"]["minecraft:emerald_block"], 40)
+            self.assertEqual(d.active_builders["p01"]["job_fee"], 100)
+            _, cmds = await turn("@bram flatten")
+            self.assertEqual(cmds, [], "one job at a time")
+
+    async def test_flatten_by_size_says_what_he_really_does(self) -> None:
+        d, rc, turn = await self._bram_chat(False, {"status": "IDLE"}, {"P01": {}})
+        rc.replies["humanai builder estimate "] = "ESTIMATE ops=500 walk=90 start=1,63,2 size=95x9x95 liquids=40 mats=none"
+        text, cmds = await turn("@bram san phẳng 96x96")
+        self.assertEqual(cmds, ["box P01 47 8", "estimate P01 flatten none north"])
+        self.assertIn("95 by 9 by 95", text)
+        self.assertIn("Water and lava stay", text)
+        self.assertEqual((await turn("@bram không"))[1], [])
+        self.assertEqual((await turn("@bram yes"))[1], [])
+        self.assertEqual((await turn("@bram flatten 200x200"))[1], [], "larger than any contract")
+        # An older server mod: 15 at most, and no size in the estimate
+        rc.replies["humanai builder estimate "] = "ESTIMATE ops=500 mats=none"
+        old = rc.replies["humanai builder box "]
+        rc.replies["humanai builder box "] = lambda c: old(c) if int(c.split()[4]) <= 15 else "Integer must not be more than 15, found 20"
+        text, cmds = await turn("@bram flatten 40x40")
+        self.assertEqual(cmds[:2], ["box P01 20 8", "box P01 15 8"])
+        self.assertIn("31 by 9 by 31", text)
+
+    async def test_stop_is_a_pause_and_giving_up_needs_a_yes(self) -> None:
+        for v2 in (False, True):
+            inv = {"P01": {"minecraft:emerald": 0, "minecraft:emerald_block": 0}}
+            job = {"status": "WORKING Job:x 25/100 (25%)"}
+            d, rc, turn = await self._bram_chat(v2, job, inv)
+            d.active_builders["p01"]["job_fee"] = 100
+            for text in ("@bram stop", "@bram dừng lại", "@bram tạm dừng"):
+                job["status"] = "WORKING Job:x 25/100 (25%)"
+                self.assertEqual((await turn(text))[1], ["pause Bram"], text)
+            self.assertIn("I rest as you asked", (await turn("@bram why did you stop?"))[0])
+            for text in ("@bram bỏ rương xong rồi", "@bram xong rồi, làm tiếp đi", "@bram the chest is ready", "@bram resume"):
+                self.assertEqual((await turn(text))[1], ["resume Bram"], text)
+            for text, word in (("@bram cancel", "no"), ("@bram về đi", "không")):
+                self.assertEqual((await turn(text))[1], [])
+                self.assertEqual((await turn(f"@bram {word}"))[1], [])
+            await turn("@bram hủy")
+            await turn("@bram yes")
+            self.assertIn("humanai builder cancel Bram", rc.log)
+            self.assertEqual(inv["P01"]["minecraft:emerald"] + 9 * inv["P01"]["minecraft:emerald_block"], 75)
+            self.assertNotIn("job_fee", d.active_builders["p01"])
+            self.assertIn("no job", (await turn("@bram resume"))[0])
+
+            job["status"] = "WORKING Job:x 25/100 (25%)"
+            rc.replies["humanai builder pause "] = "Unknown or incomplete command, see below for error"
+            self.assertIn("cannot rest", (await turn("@bram stop"))[0])
+
+    async def test_paused_job_is_explained_at_login(self) -> None:
+        d, rc, _ = await self._bram_chat(True, {"status": "WORKING Blueprint:old_mansion 9/90 (10%) PAUSED:Oak Planks@1,64,-2"}, {})
+        said: list[str] = []
+
+        async def say(*a, **_: object) -> None:
+            said.append(str(a[4]))
+
+        rc.npc_say = say  # type: ignore[method-assign]
+        await d._deliver_worker_join_notices("P01")
+        text = " ".join(said)
+        for part in ("Blueprint old mansion: 9 of 90", "Oak Planks", "1 64 -2"):
+            self.assertIn(part, text)
+
+    def test_small_talk_never_starts_a_job(self) -> None:
+        ctx = {"custom_blueprints": ["old_mansion"], "job_status": "IDLE"}
+        for text in ("khong", "không", "khoan đã", "chờ một khoảng", "cảm ơn nha", "cam on nha", "nhanh lên", "chờ chút nha",
+                     "nice house!", "you did great on the wall", "ok", "thanks"):
+            with self.subTest(text=text):
+                self.assertFalse(_builder_fallback("P01", text, ctx).tool.startswith("start_"))
+        for text, bp in (("xây nhà", "cottage"), ("xay nha kho", "storage_barn"), ("build a tower", "watchtower"), ("old mansion", "old_mansion")):
+            with self.subTest(text=text):
+                self.assertEqual(_builder_fallback("P01", text, ctx).args.get("blueprint"), bp)
+
+    def test_quoted_bridge_material_is_understood_again(self) -> None:
+        for name, _ in _BRIDGE_MATERIALS:
+            self.assertEqual(parse_bridge_material(name), name)
 
     def test_blueprint_files_with_spaces_are_understood(self) -> None:
         ctx = {"custom_blueprints": ["medium_house", "medium_house_2", "old_mansion"]}

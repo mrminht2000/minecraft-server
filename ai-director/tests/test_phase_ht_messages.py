@@ -52,6 +52,7 @@ WORST_CASE_KWARGS = {
     "req": "32",
     "mats": "61725 polished blackstone bricks, 1544 torch",
     "start": "-12345 319 -12345",
+    "name": "Japanese medium house",
     # Hired workers
     "rate": "128",
     "skill": "scouting",
