@@ -10,7 +10,7 @@ from .combat_harness import inspect_player_gear
 from .guardrails import sanitize_player
 from .personality import is_guild_traitor
 from .worker_chat import _clean, strip_tags
-from .worker_desk import _HIRED_THROUGH
+from .worker_desk import _COMPANIONS, _HIRED_THROUGH
 
 _THEN = r"(?: (?:next|now|first|today|here|then|bram|aldric))*$"
 _ADVICE = re.compile(
@@ -54,9 +54,8 @@ class NextStepsMixin:
             add("odette")
         tasks = await self._resolve_quest_ledger_entries(p)
         for task in tasks:
-            if task["ready"] and task["npc_id"] in {*near, "god_aetherion"}:
-                target = "god" if task["npc_id"] == "god_aetherion" else task["npc_id"]
-                add("task_ready", npc=task["npc_short"], target=target)
+            if task["ready"] and task["npc_id"] in near:  # God and Odette settle finished tasks by themselves
+                add("task_ready", task["npc_id"])
         contracts = await self._seen_contracts(p)
         for c in contracts:
             if c.get("unpaid") == "true" or (c.get("paused") == "true" and c.get("reason") != "owner"):
@@ -86,11 +85,12 @@ class NextStepsMixin:
                     add("hire", merchant, name=self._worker_first_name(hireling), skill=self._wmsg(f"skill_{hireling}"))
                     break
         gear = (await inspect_player_gear(self.rcon, p)).gear_tier
+        free = next((c for c in _COMPANIONS if c not in self.active_roaming), "")
         if (
-            "thorne" in near and not traitor and gear <= 3 and p_key not in self.paused_companions
+            free and "thorne" in near and not traitor and gear <= 3 and p_key not in self.paused_companions
             and not any(a.is_companion and a.owner_player.lower() == p_key for a in self.active_roaming.values())
         ):
-            add("companion", "thorne")
+            add("companion", "thorne", name=free.capitalize())
         trial = int((await self.memory.get_ascension(p))["highest_tier"]) + 1
         if (
             trial <= 5 and gear >= min(5, trial + 2) and not self.active_trials

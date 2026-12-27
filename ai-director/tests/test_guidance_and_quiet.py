@@ -126,6 +126,8 @@ class TestNextSteps(Case):
         self.assertTrue(is_quest_turn_in("my task is done"))
         dec = fallback_decide(FallbackContext("orin", "P01", "I claim my bounty", unclaimed_bounties=1), "")
         self.assertEqual(dec.tool, "claim_bounty")
+        dec = fallback_decide(FallbackContext("thorne", "P01", "can I hire Sera?"), "")
+        self.assertEqual(dec.tool, "hire_companion")  # only an offer: `_gate_hire` asks for a yes
         dec = fallback_decide(FallbackContext("god_aetherion", "P01", "where is the nearest village?"), "")
         self.assertEqual(dec.tool, "locate_hint")
 
