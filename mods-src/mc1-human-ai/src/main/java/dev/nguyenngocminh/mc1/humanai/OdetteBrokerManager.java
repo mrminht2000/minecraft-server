@@ -270,9 +270,16 @@ public final class OdetteBrokerManager {
 
     /** While she waits for a player's answer no contract may use her or send her home. */
     public boolean isGreeting(MinecraftServer server, String workerId) {
-        return "odette".equals(workerId)
+        return flagEnabled && "odette".equals(workerId)
                 && manager.getServerTick() - lastGreetingTick < HoOdettePolicy.GREETING_TICKS
                 && manager.findOnlinePlayer(server, workerId) != null;
+    }
+
+    /** The player said yes or no, or never answered. */
+    private void endGreeting(String playerLower) {
+        if (playerLower.equals(greetedPlayer)) {
+            lastGreetingTick = -HoOdettePolicy.GREETING_TICKS;
+        }
     }
 
     public String checkEncounter(MinecraftServer server, String playerName, boolean forceRoll) {
@@ -366,6 +373,7 @@ public final class OdetteBrokerManager {
                 ? (declineCooldownDays * HoOdettePolicy.DAY_TICKS)
                 : (ignoreCooldownDays * HoOdettePolicy.DAY_TICKS);
         prof.cooldownUntilTick = gt + delta;
+        endGreeting(prof.playerLower);
         profilesDirty = true;
         return "ODETTE_COOLDOWN player=" + playerName + " until=" + prof.cooldownUntilTick;
     }
@@ -450,9 +458,7 @@ public final class OdetteBrokerManager {
             prof.ownerUuid = c.ownerUuid;
             profilesDirty = true;
         }
-        if (c.ownerLower.equals(greetedPlayer)) {
-            lastGreetingTick = -HoOdettePolicy.GREETING_TICKS;
-        }
+        endGreeting(c.ownerLower);
         c.paused = false;
         c.pauseReason = "";
         c.hasWork = true;
