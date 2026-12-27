@@ -88,7 +88,7 @@ public final class WorkerContractManager {
         public int wagesPaid = 0;
         public boolean lowBalanceWarned = false;
         public long unpaidSinceMs = 0L;
-        public long hiredAtMs = 0L;
+        public long hiredAtMs = 0L; // or when its owner last sent for the worker
         public boolean paused = false;
         public String pauseReason = "";
         /** Ended for the owner, but items or Emeralds still have to be handed back. */
@@ -373,6 +373,16 @@ public final class WorkerContractManager {
     }
 
     /** True while somebody hired this worker less than a game day ago; it then waits for its owner to get ready. */
+    /** The owner sent for the worker: like a new hire it waits a game day for something to do. */
+    public synchronized String calledByOwner(String id) {
+        WorkerContract c = contracts.get(id);
+        if (c == null) return "ERR not_found";
+        c.hiredAtMs = System.currentTimeMillis();
+        c.dirty = true;
+        this.dirty = true;
+        return "CALLED id=" + id;
+    }
+
     public synchronized boolean isSettlingIn(String workerId) {
         long now = System.currentTimeMillis();
         return contracts.values().stream()

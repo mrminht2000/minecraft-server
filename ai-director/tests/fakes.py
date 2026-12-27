@@ -146,6 +146,9 @@ class FakeRcon(AsyncRconClient):
         if cmd == "humanai spawntoggle status" and cmd not in self.replies:
             return "SPAWNMODE off epoch=0 pending=false healthy=true"
         if cmd.startswith("humanai spawnnames ") and "humanai spawnnames " not in self.replies:
+            words = cmd.split(" ")[2:]
+            if len(words) != 1 or not re.fullmatch(r"[0-9A-Za-z_.+-]+", words[0]):  # what a vanilla "word" may hold
+                return "Expected whitespace to end one argument, but found trailing data"
             return "NPC_NAMES_OK"
         self.log.append(cmd)
         m = re.match(r"^execute unless data storage (\S+ \S+) (?:store result storage \S+ \S+ int 1 )?run (.+)$", cmd)

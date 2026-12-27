@@ -2392,6 +2392,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         if (self._spawn_suppressed or self._spawn_needs_startup) and not human_afk:
             if lower in {"!npc", "!npc help", "!guide"}:
                 await self._send_help(player)
+            elif lower.startswith(("@", "!")):
+                await self._tell_npcs_are_off(player)
             return
         # Any player chat resets passive AFK timer & clears post-AFK-death freeze
         self.afk_death_locks.pop(player.lower(), None)

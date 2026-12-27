@@ -57,6 +57,8 @@ messages:
   raven_expiring: "✦ A raven from Aldric: {npc} will not wait much longer."
   ravens_off: "Aldric's crow letters are now muted. Type !quests on to restore them."
   ravens_on: "Aldric's crow letters are active again."
+  npcs_switched_off: "No spirit answers: an operator has sent all NPCs away (!spawntoggle)."
+  npcs_not_ready: "The spirits of Valoria still slumber. If this lasts, tell a server keeper."
   quiet_on: "Idle talk and tidings fall silent for you. Type !quiet again to hear them."
   quiet_off: "The realm speaks freely to you once more."
   # What to do next (!next, or asking Aldric)
@@ -376,6 +378,8 @@ messages:
   worker_why_traitor: "the Guild forbids it until your standing recovers"
   worker_why_inactive_7d: "there was nothing to sell for a week"
   worker_why_daily_cap: "today's limit is reached"
+  worker_why_no_stock_chest: "you have not told me yet which chest and which goods to sell"
+  worker_why_closing: "our contract is over and I am handing back your things"
   worker_why_no_stock: "there is nothing left to sell"
   worker_why_no_buyer: "no villager around here buys the goods you let me sell"
   worker_why_no_labels: "no chest here has a label yet.\nLook at one and say 'this chest is for wood', or say 'propose a layout'"

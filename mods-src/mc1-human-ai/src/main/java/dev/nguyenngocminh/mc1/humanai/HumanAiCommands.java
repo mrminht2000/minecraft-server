@@ -1938,6 +1938,9 @@ public final class HumanAiCommands {
                                     ctx.getSource().sendSuccess(() -> Component.literal(res), false);
                                     return res.startsWith("ERR") ? 0 : 1;
                                 })))
+                .then(Commands.literal("called")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .executes(ctx -> doReply(ctx.getSource(), wm.calledByOwner(StringArgument.getString(ctx, "id"))))))
                 .then(Commands.literal("places")
                         .then(Commands.argument("id", StringArgument.word())
                                 .then(Commands.argument("player", StringArgument.word())

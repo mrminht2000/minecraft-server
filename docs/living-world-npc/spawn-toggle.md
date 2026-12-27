@@ -60,7 +60,9 @@ from someone else's Carpet bot: leave it untouched rather than deleting by name.
   epochs. Atomic rename failure leaves the running policy unchanged; corrupt/unreadable
   data fails closed.
 - `<world>/mc1-npc-names.txt` supplements the bundled names before Python starts.
-  `humanai spawnnames <csv>` validates and atomically saves configured names.
+  `humanai spawnnames <name>` validates one configured name and atomically saves it with the
+  others. The argument is a vanilla word, so it cannot hold a comma. A refused name is only logged.
+- While NPCs are off or not ready, `@name` and `!commands` get one line a minute that says so.
 - Status is `SPAWNMODE on|off epoch=N pending=true|false healthy=true|false`.
 - Director mutations are wrapped as `humanai npccommand <epoch> <command>`.
   Java validates mode/generation and dispatches in the same server-thread turn.
