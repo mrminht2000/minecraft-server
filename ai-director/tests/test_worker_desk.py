@@ -385,7 +385,7 @@ class TestHireFlow(WorkerCase):
         c.update(funds=5, labels=0)
         self.assertIn("this chest is for wood", await self.say("@mira status"))
         c["labels"] = 3
-        self.assertIn("Everything is in place", await self.say("@mira status"))
+        self.assertIn("whatever you put in the shared chest", await self.say("@mira status"))
         self.server.log.clear()
         await self.event("WORKER_STOP_REASON mira P01 no_labels")
         self.assertIn("I am waiting: no chest here has a label", self.server.said())

@@ -56,7 +56,7 @@ _INTENT_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("pause", ("pause", "hold on", "wait here", "go home", "take a rest", "take a break", "tam dung", "dung lai", "nghi mot chut", "nghi di")),
     ("resume", ("resume", "continue", "keep going", "keep working", "carry on", "back to work", "start again", "lam tiep", "tiep tuc",
                 "lam viec lai", "lam viec di", "bat dau lai")),
-    ("expand_zone", ("expand", "bigger area", "widen zone", "mo rong", "noi rong", "them vung")),
+    ("expand_zone", ("expand", "bigger area", "widen zone", "new area", "vung moi", "khu vuc moi", "mo rong", "noi rong", "them vung")),
     ("change_task", ("switch to", "change task", "do instead", "doi viec", "chuyen sang", "lam viec khac")),
     ("ask_price", ("how much", "cost", "price", "rate", "wage", "fee", "gia bao nhieu", "bao nhieu", "ton bao nhieu", "phi")),
     ("queue_status", ("queue", "wait", "turn", "hang cho", "bao lau", "thu may")),
@@ -212,7 +212,7 @@ def is_trial_order(message: str) -> bool:
 CHANGING_INTENTS = frozenset({
     "mine_ores_on", "mine_ores_off", "discard_cobble_on", "discard_cobble_off", "bonemeal_on", "bonemeal_off",
     "feeding_on", "feeding_off", "set_pen_cap", "set_pen", "add_field", "approve_bell", "label_chest",
-    "allow_sell", "revoke_sell", "reroll_quest", "expand_zone", "resume", "pause", "stop",
+    "allow_sell", "revoke_sell", "reroll_quest", "expand_zone", "resume", "pause", "stop", "forget_place",
 })
 
 
@@ -323,6 +323,92 @@ def parse_chest_role(message: str) -> str:
     if is_question(message) or not mentions(message, *_CHEST_WORDS):
         return ""
     return next((role for role, words in _CHEST_ROLES if mentions(message, *words)), "")
+
+
+@dataclass(frozen=True)
+class ForgetOrder:
+    kind: str  # chest | field | pen | area | label | "" when only a number was said, or "ruong" without accents
+    number: int  # its number in the worker's list, 0 when not said
+    role: str  # "the pay chest", "rương chung": found without looking at it
+
+
+_FORGET_NOUNS = {
+    "chest": r"chests?|barrel|box|paybox|hom|hop", "": r"ruong|thung", "pen": r"pen|paddock|chuong(?: thu| trai)?",
+    "field": r"field|farm|farmland|plot|nong trai", "area": r"zone|area|site|vung|khu(?: vuc)?", "label": r"labels?|signs?|nhan|bang|bien",
+}
+_FORGET_WORD = (
+    r"(?:this|that|the|my|your|our|these|pay|wages?|shared|inbox|drop|supply|supplies|output|produce|harvest|stock|goods|work|working|"
+    r"marked|animal|number|no|on|of|from|at|cai|chiec|thua|manh|so|luong|chung|do|hang|vat tu|nong san|dau ra|lam viec|nay|kia|tren|cua|o|\d{1,2})"
+)
+# The whole sentence has to be this order: "bỏ gỗ vào rương này", "if you remove this chest" and "don't forget it" are none.
+_FORGET = re.compile(
+    r"(?:(?:please|ok|okay|hey|no|now|just|well|and|then|(?:can|could|will|would) you|you (?:can|may|should|must)|"
+    r"i (?:want|need|d like|would like) you to|"
+    rf"hay|xin|nho|thoi|giup|lam on|ban|tu gio|gio|{_NAMES})\s+)*"
+    r"(?P<verb>remove|forget(?: about)?|delete|unmark|clear|take down|stop (?:using|tending|farming|working (?:on|in|at))|"
+    r"(?:don t|dont|do not|no longer) (?:use|tend|farm)|bo|xoa|go|go bo|quen|loai bo|bo qua|"
+    r"(?:dung|khong|ngung|thoi)(?: co)? (?:dung|xai|su dung|cham|cham soc|lam))"
+    rf"(?P<before>(?:\s+{_FORGET_WORD})*)\s+(?P<noun>{'|'.join(_FORGET_NOUNS.values())})(?P<after>(?:\s+(?:{_FORGET_WORD}|chests?|ruong|thung))*)"
+    r"(?:\s+(?:please|now|any ?more|for me|list|di|nhe|nha|nua|giup|toi|ta|minh|thoi|luon))*"
+)
+_FORGET_NUMBER = re.compile(r"(?:please )?(?:remove|forget|delete|bo|xoa)(?: number| no| so)? (\d{1,2})(?: please| di| nhe)?")
+_LIST_PLACES = re.compile(
+    r"(?:please )?(?:(?:list|show|show me|liet ke|danh sach|cho xem|xem)(?: (?:all|the|my|your|our|of|work|farm|cac|nhung|tat ca|danh sach))*"
+    r"|(?:what|which)(?: of)?(?: my)?) (?P<noun>chests|fields|places|areas|zones|pens|ruong|chuong|vung|khu vuc)\b(?P<rest>.*)"
+)
+
+
+def parse_forget_order(message: str) -> ForgetOrder | None:
+    """ "remove this field", "stop using that chest", "bỏ rương số 2", "remove 2"; None for everything else."""
+    text = strip_tags(message).lower()
+    plain = _clean(text)
+    m = _FORGET_NUMBER.fullmatch(plain)
+    if m:
+        return ForgetOrder("", int(m[1]), "")
+    m = _FORGET.fullmatch(plain)
+    if not m:
+        return None
+    verb, noun = m["verb"], m["noun"]
+    kind = next(k for k, words in _FORGET_NOUNS.items() if re.fullmatch(words, noun))
+    if verb in {"clear", "take down", "go"} and kind != "label":
+        return None  # "clear this chest" may mean its goods
+    if kind != "label" and re.search(r"\b(?:on|of|from|at|tren|o)\b", m["before"]):
+        return None  # "remove the goods from this chest"
+    if _strip_vi(text) != text:  # accents tell "đừng dùng" from "dùng" and a field from a chest
+        if (verb.startswith("dung") and not mentions(text, "đừng", "dừng")) or (verb == "bo" and "bỏ" not in text):
+            return None
+        kind = "field" if "ruộng" in text else "chest" if kind == "" else kind
+    number = re.search(r"\d+", m["before"] + m["after"])
+    role = parse_chest_role(message) if kind in {"chest", ""} else ""
+    return ForgetOrder(kind, int(number[0]) if number else 0, role)
+
+
+def parse_list_places(message: str) -> str | None:
+    """ "list my fields", "liệt kê rương": "chest", "field" or "" for everything; None when no list is wanted."""
+    text = strip_tags(message).lower()
+    m = _LIST_PLACES.fullmatch(_clean(text))
+    if not m or (re.match(r"(?:please )?(?:what|which)", m[0]) and not re.match(r" (?:do|are|have) (?:you|i|we)\b", m["rest"])):
+        return None
+    if m["noun"] == "ruong":
+        return "field" if "ruộng" in text else "chest" if "rương" in text else ""
+    return "chest" if m["noun"] == "chests" else "" if m["noun"] == "places" else "field"
+
+
+_NO_WAND = re.compile(
+    r"\b(?:lost|lose|broke|missing|misplaced|give me|hand me|get me|need|want|have|another|new|where is|where s)\b(?:\s+\w+){0,4}?\s+wand\b"
+    r"|\bwand (?:is|was|got) (?:lost|gone|missing|broken|burnt|stolen)\b|\bwand please\b"
+    r"|\b(?:mat|xin|dua|can|het|roi|muon|co|them|lam mat|cho)\b(?:\s+\w+){0,4}?\s+gay\b|\bgay\b.*\b(?:mat|bi mat|dau roi)\b"
+)
+_KEEPS_WAND = re.compile(
+    r"\b(?:no|don t|dont|do not) (?:need|want|give|hand)\b|(?<!can )(?<!may )(?<!could )\bi (?:already )?have (?:a|the|my|your|one|still)\b|\bstill have\b"
+    r"|\b(?:khong can|khong muon|khoi can|dung dua|da co|van con|ban|sell)\b"
+)
+
+
+def wants_wand(message: str) -> bool:
+    """ "I lost my wand", "can I have a wand?", "mất gậy rồi": it costs nothing, so a polite question counts as well."""
+    plain = _clean(strip_tags(message))
+    return bool(_NO_WAND.search(plain)) and not _KEEPS_WAND.search(plain)
 
 
 def parse_chest_label(message: str) -> list[str]:
@@ -489,8 +575,21 @@ def detect_worker_chat_intent(message: str) -> str:
         return "confirm_yes"
     if is_refusal(message):
         return "confirm_no"
+    if parse_forget_order(message):
+        return "forget_place"
+    if parse_list_places(message) is not None:
+        return "list_places"
+    if re.search(
+        r"\bwhere (?:are|r) (?:you|u)\b|\bwhat are you (?:doing|working on|up to)\b"
+        r"|\bhow (?:is|s|goes) (?:the |your |my )?(?:work|job|tunnel|digging|farm|harvest|field|sorting|trip|selling)\b"
+        r"|\bhow long (?:until|till|will|is left|left|more)\b", plain
+    ) or mentions(
+        message, "tới đâu rồi", "đến đâu rồi", "làm tới đâu", "làm đến đâu", "đang ở đâu", "đang làm gì", "ở đâu rồi", "ở đâu vậy",
+        "ở đâu đấy", "khi nào xong", "bao giờ xong", "bao lâu nữa",
+    ):
+        return "status"
     if not re.search(r"\b(?:gia|cost|price)\b", plain) and re.search(
-        r"\bhow (?:much|many)\b.*\b(?:left|remains?|remaining|earn|earned|made|dug|sorted|harvested|so far)\b|\bhow far\b"
+        r"\bhow (?:much|many)\b.*\b(?:left|remains?|remaining|earn|earned|made|dug|sorted|harvested|so far)\b|\bhow far\b(?! is the (?:nearest|closest|next))"
         r"|\bcon (?:lai )?bao nhieu\b|\b(?:duoc|xong|het) bao nhieu\b|\bbao nhieu\b.*\broi\b", plain
     ):
         return "status"

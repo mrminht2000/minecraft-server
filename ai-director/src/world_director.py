@@ -82,6 +82,7 @@ from .worker_chat import (
     parse_companion_order,
     parse_companion_renewal_turns,
     parse_companion_tier,
+    wants_wand,
 )
 from .worker_config import WorkerConfigCatalog
 from .worker_desk import _CONFIRM_SEC, _UNKNOWN_COMMAND, WorkerDeskMixin
@@ -6106,6 +6107,8 @@ class WorldDirector(WorkerDeskMixin):
             elif quoted and is_consent(message):
                 agreed = quoted if time.time() <= quoted["expires_at"] else None  # a late yes gets a fresh price
                 decision = NpcDecision(self._msg("builder_job_start"), "friendly", quoted["tool"], quoted["args"], 0, "")
+            elif wants_wand(message):
+                decision = NpcDecision("", "friendly", "give_wand", {}, 0, "")
             else:
                 decision = await self.brain.decide(
                     system_prompt=b_cfg["system_prompt"] + CONVERSATION_STYLE_RULE,
@@ -6181,17 +6184,7 @@ class WorldDirector(WorkerDeskMixin):
         elif tool == "check_status":
             note = self._builder_status_text(status_raw or "")
         elif tool == "give_wand":
-            async with self._builder_lock:
-                ok_wand, _ = await self.memory.check_cooldown(f"builder:wand:{p_key}", daily_limit=3)
-                if ok_wand:
-                    await self.rcon.command(
-                        f'give {p} minecraft:stick[minecraft:custom_name={{text:"Guild Surveyor\'s Wand",color:"gold",bold:true}},minecraft:enchantment_glint_override=true] 1'
-                    )
-                    await self.memory.set_cooldown(f"builder:wand:{p_key}", 0)
-                    note = "Given Guild Surveyor's Wand"
-                else:
-                    speech = f"I've already handed you 3 Surveyor's Wands today, {p} — ask again tomorrow!"
-                    note = "Daily Surveyor's Wand limit reached (3/3)"
+            speech = await self._give_surveyor_wand(p, asked=True)
         elif tool == "list_blueprints":
             note = bp_list_raw
         elif tool == "set_marker":

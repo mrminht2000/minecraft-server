@@ -599,7 +599,8 @@ public final class WorkerContractManager {
     private boolean forgetChest(MinecraftServer server, WorkerContract c, BlockPos pos) {
         ServerLevel lvl = resolveLevel(server, c.dimId);
         boolean near = lvl != null && lvl.isLoaded(pos);
-        List<BlockPos> halves = new ArrayList<>(near ? chestHalves(lvl, pos) : List.of(pos)); // List.of cannot be asked for null
+        List<BlockPos> halves = new ArrayList<>(); // an unmodifiable list cannot be asked for null
+        halves.addAll(near ? chestHalves(lvl, pos) : List.of(pos));
         boolean used = false;
         // The kit flags go too: from now on it is the owner's chest, never taken away when the contract ends
         if (halves.contains(c.payChestPos)) {
