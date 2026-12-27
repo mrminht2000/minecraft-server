@@ -118,7 +118,9 @@ Một ngày trong game là 20 phút.
 4. Cầu 300 block, chủ đứng yên ở bờ xuất phát: xong, rương ở bờ vẫn được dùng. Trong lúc xây khởi động lại riêng `mc` ở khoảng 50%: Bram quay lại đúng chỗ và làm tiếp. Xong việc thì `/forceload query` không còn chunk nào của cầu.
 5. Cầu gặp nhà ván gỗ của người chơi: không phá khối nào, dừng và báo tọa độ.
 6. Hỏi giá rồi nói chuyện khác, sau đó "yes": không xây, không mất Emerald.
-7. **Blueprint** khoảng 30.000 block: lưu bằng `@bram save`, xây ở chỗ khác tới 5% rồi khởi động lại `mc`: việc còn nguyên. Đo MSPT lúc báo giá, bắt đầu và lúc server tự lưu.
+7. **Blueprint lớn** trong `blueprints/`: `@bram blueprints` liệt kê đủ 10 file dạng `old_mansion`. Báo giá `black_pearl_ship` (55.656 block) và `large_spruce_house`: không lỗi, đo MSPT lúc báo giá, bắt đầu và lúc server tự lưu. Xây `large_spruce_house` tới khoảng 2% rồi khởi động lại `mc`: việc còn nguyên.
+   - Xây trọn `simple_house` với đủ vật liệu: biển treo tường, dây leo, đuốc, cửa, giường còn nguyên, không có món nào rơi dưới đất. Rương và lò trong mẫu: rương bị bỏ qua, lò rỗng.
+   - Mẫu tự lưu có gạch nửa ghép đôi, 4 nến, chậu cây, cửa: Bram lấy đúng 2 gạch nửa, 4 nến, 1 chậu và 1 cây, 1 cửa.
 8. Chạy lại F-1 tới F-11 (`MOVE`): như trước.
 
 ### 2.6 Script

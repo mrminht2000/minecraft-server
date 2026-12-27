@@ -10,8 +10,16 @@ public final class H6BramPolicy {
     public static final long OFFLINE_IDLE_LOGOUT_TICKS = 40L;
     public static final double SCAFFOLD_MAX_HDIST = 4.5;
     // MOVE keeps the smaller limits its save-and-restore bookkeeping was proven with
-    public static final int BUILD_MAX_WIDTH = 96, BUILD_MAX_HEIGHT = 72, BUILD_MAX_OPS = 40_000;
+    public static final int BUILD_MAX_WIDTH = 96, BUILD_MAX_HEIGHT = 72, BUILD_MAX_OPS = 80_000;
     public static final int MOVE_MAX_WIDTH = 32, MOVE_MAX_HEIGHT = 24, MOVE_MAX_OPS = 6_000;
+
+    /** Name a blueprint is asked for by: "Old Mansion.nbt" is old_mansion. */
+    public static String blueprintSlug(String name) {
+        if (name == null) return "";
+        String n = name.trim().toLowerCase(java.util.Locale.ROOT);
+        if (n.endsWith(".nbt")) n = n.substring(0, n.length() - 4);
+        return n.trim().replaceAll("\\s+", "_").replaceAll("[^a-z0-9_-]", "");
+    }
 
     public static boolean isRegionTooLarge(boolean move, int dx, int dy, int dz) {
         int width = move ? MOVE_MAX_WIDTH : BUILD_MAX_WIDTH;

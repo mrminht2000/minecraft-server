@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 from src.config import Settings
-from src.fallback_engine import parse_bridge_material, wants_bridge
+from src.fallback_engine import _builder_fallback, parse_bridge_material, wants_bridge
 from src.llm_brain import NpcDecision
 from src.log_watcher import parse_line_event
 from src.memory_store import MemoryStore
@@ -299,6 +299,12 @@ class TestH6BramV2(unittest.IsolatedAsyncioTestCase):
             self.assertIn("too high", text)
         finally:
             await mem.close()
+
+    def test_blueprint_files_with_spaces_are_understood(self) -> None:
+        ctx = {"custom_blueprints": ["medium_house", "medium_house_2", "old_mansion"]}
+        for text, bp in (("@bram build medium house 2", "medium_house_2"), ("@bram xây old mansion", "old_mansion")):
+            dec = _builder_fallback("P01", text, ctx)
+            self.assertEqual((dec.tool, dec.args["blueprint"]), ("start_blueprint", bp))
 
     def test_bridge_words(self) -> None:
         for text, bridge, material in (

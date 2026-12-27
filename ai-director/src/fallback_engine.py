@@ -582,7 +582,7 @@ def _builder_fallback(player: str, msg: str, live_world: dict[str, Any] | None =
     def _pick_bp() -> str:
         # Check player/admin custom .nbt blueprints FIRST (longest match first) so generic words like "nhà" never shadow them!
         for cb in sorted(custom_bps, key=len, reverse=True):
-            if cb and cb.lower() in low:
+            if cb and (cb.lower() in low or cb.lower().replace("_", " ") in low):
                 return cb
         # Check built-in aliases in longest-key-first order ("nhà kho" before "nhà", etc.)
         aliases = [

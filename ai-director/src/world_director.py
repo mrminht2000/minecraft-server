@@ -6058,6 +6058,7 @@ class WorldDirector(WorkerDeskMixin):
         tool = (decision.tool or "none").strip().lower()
         args = decision.args if isinstance(decision.args, dict) else {}
         note = ""
+        more_mats: list[str] = []
         speech = decision.speech
         if v2:
             job = await self._bram_job()
@@ -6138,7 +6139,10 @@ class WorldDirector(WorkerDeskMixin):
                 ops = int(m_ops.group(1))
                 fee, disc = await self._compute_builder_fee(p, ops, tier)
                 mats = est.split("mats=", 1)[1] if "mats=" in (est or "") else "none"
-                note = f"{ops} blocks • Fee: {fee}E (-{disc}%) • Mats: {mats}"
+                kinds = mats.split(",")
+                note = f"{ops} blocks • Fee: {fee}E (-{disc}%) • Mats: {', '.join(kinds[:12])}"
+                for i in range(12, len(kinds), 12):  # large blueprints use over a hundred kinds of blocks
+                    more_mats.append(", ".join(kinds[i : i + 12]))
             else:
                 speech, note = self._builder_estimate_error_speech(p, mode, bp, est)
         elif tool == "start_flatten":
@@ -6184,7 +6188,7 @@ class WorldDirector(WorkerDeskMixin):
                     if ok_job:
                         note = f"-{fee}E (-{disc}%) • {job_res}"
                     else:
-                        mats = est.split("mats=", 1)[1] if "mats=" in (est or "") else ""
+                        mats = ", ".join(est.split("mats=", 1)[1].split(",")[:12]) if "mats=" in (est or "") else ""
                         speech = f"Hold on, {p} — I couldn't begin '{bp}' just yet."
                         note = f"{self._humanize_system_note(job_res)} ({ops} blocks, {fee}E -{disc}%)" + (f" • Materials: {mats}" if mats else "")
         elif tool == "start_move":
@@ -6221,6 +6225,8 @@ class WorldDirector(WorkerDeskMixin):
         clean_note = self._humanize_system_note(note)
         if clean_note:
             await self.rcon.system_notice(p, clean_note, "yellow")
+        for line in more_mats:
+            await self.rcon.system_notice(p, line, "yellow")
         await self._post_chat_memory_update(
             "bram", b_cfg["display_name"], player, message, speech, decision.memory_note,
             importance=5, tags=["builder", tier], pinned=False, trust_delta=0,
@@ -6270,7 +6276,7 @@ class WorldDirector(WorkerDeskMixin):
         if code == "too_large":
             return f"That marked plot is too big for one Guild contract, {p} — trim the corners down a bit and I'll handle it!", note
         if code == "too_many_ops":
-            return f"That job goes over the 40,000-block contract cap (6,000 for moving a building), {p} — split it into two smaller sections!", note
+            return f"That job goes over the 80,000-block contract cap (6,000 for moving a building), {p} — split it into two smaller sections!", note
         if code == "wrong_dimension":
             return f"Your Surveyor's Wand marks are in another dimension, {p} — re-mark both corners here first!", note
         if code == "owned_by":
@@ -6279,6 +6285,8 @@ class WorldDirector(WorkerDeskMixin):
             return f"There are chests, furnaces, or signs inside that selection, {p} — clear those out first so nothing is lost!", note
         if code == "nothing_to_do":
             return f"Looks already clear and level inside those marks, {p} — nothing left for my hammer to change!", note
+        if code == "out_of_world":
+            return f"'{bp}' would stick out of the top or bottom of the world here, {p} — mark a lower spot!", note
         if code == "unknown_blueprint":
             return f"I don't have a blueprint named '{bp}' yet, {p} — ask to see my blueprints!", note
         if code == "offline":
@@ -6301,7 +6309,7 @@ class WorldDirector(WorkerDeskMixin):
 
     @staticmethod
     def _sanitize_builder_bp(raw: Any, default: str = "none") -> str:
-        val = re.sub(r"[^a-z0-9_-]", "", str(raw or "").strip().lower())[:32]
+        val = re.sub(r"[^a-z0-9_-]", "", re.sub(r"\s+", "_", str(raw or "").strip().lower()))[:32]
         return val or default
 
     async def _migrate_legacy_builders_once(self) -> None:

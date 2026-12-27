@@ -165,6 +165,8 @@ public final class BuilderJobManager {
         BridgePlan bridge; // BRIDGE: queued one column at a time, so the length does not matter
         String bridgeMaterial = "";
         int bridgeNext;
+        int waitingForSupport; // ops put back in a row because nothing holds them yet
+        int leftOut;
         final NpcNavigator.NavSession navSession = new NpcNavigator.NavSession();
 
         ActiveJob(String botName, String ownerName, String mode, String label, String tier, int ticksPerOp, BlockPos anchor, String dimId, BlockPos sourceCenter) {
@@ -653,8 +655,7 @@ public final class BuilderJobManager {
     }
 
     private static String sanitizeBlueprintName(String raw) {
-        if (raw == null) return "";
-        return raw.trim().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_-]", "");
+        return H6BramPolicy.blueprintSlug(raw);
     }
 
     public String listAllBlueprints() {
@@ -664,13 +665,11 @@ public final class BuilderJobManager {
             try (Stream<Path> st = Files.list(dir)) {
                 st.filter(p -> p.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".nbt"))
                         .sorted()
-                        .forEach(p -> {
-                            String fn = p.getFileName().toString();
-                            custom.add(fn.substring(0, fn.length() - 4));
-                        });
+                        .forEach(p -> custom.add(sanitizeBlueprintName(p.getFileName().toString())));
             } catch (Exception ignored) {
             }
         }
+        custom.remove("");
         return "BLUEPRINTS builtin=" + String.join(",", BUILTIN_BLUEPRINTS)
                 + " custom=" + (custom.isEmpty() ? "none" : String.join(",", custom));
     }
@@ -783,6 +782,14 @@ public final class BuilderJobManager {
         for (Path dir : List.of(RUNTIME_BP_DIR, BUNDLED_BP_DIR)) {
             Path p = dir.resolve(safe + ".nbt");
             if (Files.isRegularFile(p)) return p;
+            if (!Files.isDirectory(dir)) continue;
+            try (Stream<Path> st = Files.list(dir)) {
+                Path named = st.filter(f -> f.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".nbt")
+                        && safe.equals(sanitizeBlueprintName(f.getFileName().toString()))).sorted().findFirst().orElse(null);
+                if (named != null) return named;
+            } catch (Exception ex) {
+                HumanAiManager.LOGGER.warn("[MC1-HUMAN-AI] Cannot list blueprints in {}: {}", dir, ex.toString());
+            }
         }
         return null;
     }
@@ -812,6 +819,7 @@ public final class BuilderJobManager {
             List<BlockOp> ops = loadOrGenerateBlueprintOps(owner.level(), bpAnchor, blueprintName, rot);
             if (ops.isEmpty()) return "ERR unknown_blueprint";
             if (H6BramPolicy.isTooManyOps(false, ops.size())) return "ERR too_many_ops";
+            if (ops.stream().anyMatch(op -> owner.level().isOutsideBuildHeight(op.pos))) return "ERR out_of_world";
             String ownedBy = findOtherOwnerInOps(owner.level(), ops, oKey);
             if (ownedBy != null) return "ERR owned_by " + ownedBy;
             cachedEstimates.put(oKey, new CachedEstimate(
@@ -977,6 +985,7 @@ public final class BuilderJobManager {
             Rotation rot = parseRotation(rotationName);
             planned = cacheHit ? new ArrayList<>(cached.ops()) : loadOrGenerateBlueprintOps(level, anchor, blueprintName, rot);
             if (planned.isEmpty()) return "ERR unknown_blueprint";
+            if (planned.stream().anyMatch(op -> level.isOutsideBuildHeight(op.pos))) return "ERR out_of_world";
             label = "Blueprint:" + blueprintName + (rot == Rotation.NONE ? "" : "@" + rotationName);
         } else if (m.equals("MOVE")) {
             if (sel == null || sel.pos1 == null || sel.pos2 == null) return "ERR no_selection";
@@ -1479,6 +1488,13 @@ public final class BuilderJobManager {
                                 .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
                         false
                 );
+                if (job.leftOut > 0) {
+                    owner.sendSystemMessage(
+                            Component.literal("✦ " + job.leftOut + " piece(s) had nothing to hold them and were left out.")
+                                    .withStyle(ChatFormatting.YELLOW),
+                            false
+                    );
+                }
                 if ("BLUEPRINT".equals(job.mode) || "MOVE".equals(job.mode)) {
                     owner.sendSystemMessage(
                             Component.literal("Hang a Bell inside to ward off new outlaw spawns.")
@@ -1505,6 +1521,18 @@ public final class BuilderJobManager {
                 || (job.bridge != null && !next.targetState.isAir() && !level.getBlockState(next.pos).canBeReplaced())) {
             job.queue.pollFirst();
             job.doneOps++;
+            return;
+        }
+
+        // Signs, vines and the like come after what they hang on
+        if ("BLUEPRINT".equals(job.mode) && !next.targetState.canSurvive(level, next.pos)) {
+            job.queue.pollFirst();
+            if (++job.waitingForSupport <= job.queue.size()) {
+                job.queue.addLast(next);
+            } else {
+                job.doneOps++;
+                job.leftOut++;
+            }
             return;
         }
 
@@ -1695,6 +1723,7 @@ public final class BuilderJobManager {
         job.queue.pollFirst();
         job.doneOps++;
         job.opCooldown = job.ticksPerOp;
+        job.waitingForSupport = 0;
         job.stuckTicks = 0;
         job.stuckNoProgressTicks = 0;
         job.stuckGoalPos = null;
@@ -2888,8 +2917,7 @@ public final class BuilderJobManager {
                 ListTag posTag = bTag.getListOrEmpty("pos");
                 if (posTag.size() < 3) continue;
                 BlockPos rel = new BlockPos(posTag.getIntOr(0, 0), posTag.getIntOr(1, 0), posTag.getIntOr(2, 0));
-                Item req = st.getBlock().asItem();
-                rawOps.add(new BlockOp(rel, st, req != Items.AIR, req));
+                addPaidOps(rawOps, rel, st);
             }
             return applyRotationAndOffset(rawOps, origin, rot);
         } catch (Exception ex) {
@@ -2897,6 +2925,41 @@ public final class BuilderJobManager {
             return List.of();
         }
     }
+
+    /**
+     * One op per item the block costs a player: a double slab is two slabs, four candles are four, a potted plant is
+     * a pot and a plant. The second half of a door, bed or tall plant costs nothing.
+     */
+    private static void addPaidOps(List<BlockOp> ops, BlockPos rel, BlockState st) {
+        Block block = st.getBlock();
+        Item item = block.asItem();
+        if (isSecondaryMultiBlockPart(st)) {
+            ops.add(new BlockOp(rel, st, false, Items.AIR));
+            return;
+        }
+        if (block instanceof net.minecraft.world.level.block.FlowerPotBlock pot && block != Blocks.FLOWER_POT) {
+            ops.add(new BlockOp(rel, Blocks.FLOWER_POT.defaultBlockState(), true, Items.FLOWER_POT));
+            item = pot.getPotted().asItem();
+        } else if (block == Blocks.LAVA || block == Blocks.LAVA_CAULDRON) {
+            item = Items.LAVA_BUCKET;
+        } else if (block == Blocks.DIRT_PATH || block == Blocks.FARMLAND) {
+            item = Items.DIRT; // made from dirt with a tool
+        } else if (st.hasProperty(BlockStateProperties.SLAB_TYPE)
+                && st.getValue(BlockStateProperties.SLAB_TYPE) == net.minecraft.world.level.block.state.properties.SlabType.DOUBLE) {
+            ops.add(new BlockOp(rel, st.setValue(BlockStateProperties.SLAB_TYPE,
+                    net.minecraft.world.level.block.state.properties.SlabType.BOTTOM), true, item));
+        }
+        for (var prop : st.getProperties()) {
+            if (prop instanceof net.minecraft.world.level.block.state.properties.IntegerProperty count
+                    && STACKED_PIECES.contains(count.getName())) {
+                for (int n = 1; n < st.getValue(count); n++) ops.add(new BlockOp(rel, st.setValue(count, n), true, item));
+            }
+        }
+        ops.add(new BlockOp(rel, st, item != Items.AIR, item));
+    }
+
+    private static final Set<String> STACKED_PIECES =
+            Set.of("candles", "pickles", "eggs", "layers", "flower_amount", "segment_amount");
 
     private static List<BlockOp> applyRotationAndOffset(List<BlockOp> relOps, BlockPos origin, Rotation rot) {
         if (relOps.isEmpty()) return List.of();
@@ -3070,7 +3133,9 @@ public final class BuilderJobManager {
 
     private static String formatMats(Map<String, Integer> mats) {
         StringBuilder sb = new StringBuilder();
-        for (Map.Entry<String, Integer> e : mats.entrySet()) {
+        List<Map.Entry<String, Integer>> most = new ArrayList<>(mats.entrySet());
+        most.sort(Map.Entry.<String, Integer>comparingByValue().reversed());
+        for (Map.Entry<String, Integer> e : most) {
             if (!sb.isEmpty()) sb.append(',');
             sb.append(e.getKey()).append(':').append(e.getValue());
         }

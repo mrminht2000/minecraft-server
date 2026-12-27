@@ -84,7 +84,7 @@ class TestA5BramContract(unittest.IsolatedAsyncioTestCase):
                 await director._handle_builder_chat("P01", "estimate cabin")
                 est_cmds = [c for c in rcon.log if c.startswith("humanai builder estimate ")]
                 self.assertEqual(len(est_cmds), 1)
-                self.assertEqual(est_cmds[0], "humanai builder estimate P01 blueprint cabinopx north")
+                self.assertEqual(est_cmds[0], "humanai builder estimate P01 blueprint cabinop_x north")
                 self.assertNotIn("\n", est_cmds[0])
             finally:
                 await mem.close()
