@@ -1,5 +1,6 @@
 package dev.nguyenngocminh.mc1.humanai.mixin;
 
+import dev.nguyenngocminh.mc1.humanai.MerchantDesk;
 import dev.nguyenngocminh.mc1.humanai.OdetteBrokerManager;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
@@ -29,6 +30,9 @@ public abstract class AbstractVillagerTradeMixin {
     private void mc1$onNotifyTrade(MerchantOffer offer, CallbackInfo ci) {
         if (OdetteBrokerManager.isBrokerTradeInProgress()) {
             return;
+        }
+        if ((Object) this instanceof Villager v && this.tradingPlayer instanceof ServerPlayer sp) {
+            MerchantDesk.onTrade(v, sp, offer);
         }
         if ((Object) this instanceof Villager v
                 && !OdetteBrokerManager.isModMerchantVillager(v)

@@ -315,7 +315,7 @@ class WorkerDeskMixin:
         merchant = _HIRED_THROUGH.get(hireling)
         if not merchant:
             return line
-        where = self._npc_location_hint(player, merchant)[0]
+        where = self._merchant_whereabouts(player, merchant)
         return f"{line} {self._wmsg('guide_where', merchant=merchant.capitalize(), where=where)}"
 
     async def _guild_directory(self, npc_id: str, player: str, message: str) -> tuple[str, str]:
@@ -337,7 +337,7 @@ class WorkerDeskMixin:
             lines = [await self._hireling_line(h, player) for h in topics[:2]]
             for cfg in others:
                 nid = str(cfg["id"])
-                where = f" {self._npc_location_hint(player, nid)[0]}" if nid in self.role_cfgs else ""
+                where = f" {self._merchant_whereabouts(player, nid)}" if nid in self.role_cfgs else ""
                 lines.append(f"{cfg['display_name']}, {str(cfg['title']).split(' (')[0]}.{where}")
             return lines
 
