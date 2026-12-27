@@ -9,6 +9,7 @@ from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 from src.config import Settings
+from src.fallback_engine import parse_bridge_material, wants_bridge
 from src.llm_brain import NpcDecision
 from src.log_watcher import parse_line_event
 from src.memory_store import MemoryStore
@@ -249,6 +250,64 @@ class TestH6BramV2(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(any(c == "humanai worker unregister Bram" for c in rc.log), rc.log)
         finally:
             await mem.close()
+
+    async def test_bridge_is_quoted_first_and_only_a_clear_yes_builds_it(self) -> None:
+        inv = {"P01": {"minecraft:emerald": 100}}
+        replies = default_rcon_replies(players=["P01"], inventories=inv)
+        est = "ESTIMATE ops=500 length=80 start=10,64,-3 mats=spruce_planks:480,torch:20"
+        replies["humanai builder estimate "] = est
+        replies["humanai builder start "] = "STARTED Bridge:spruce_planks ops=500 speed=12t"
+        rc = FakeRcon(replies=replies)
+        d, mem, _ = await _make_h6_director(self.tmp_dir, bram_contract_v2=False, rcon=rc)
+        d.brain = FakeBrain(decision=lambda **kw: kw["fallback_fn"]())
+        said: list[str] = []
+
+        async def say(*a, **_: object) -> None:
+            said.append(str(a[4]))
+
+        rc.npc_say = say  # type: ignore[method-assign]
+
+        async def turn(text: str) -> tuple[str, list[str]]:
+            said.clear()
+            rc.log.clear()
+            await d._handle_builder_chat("P01", text)
+            return " ".join(said), [c for c in rc.log if " builder start " in c or " builder estimate " in c]
+
+        try:
+            await d._hire_builder("P01", "journeyman")
+            text, cmds = await turn("@bram xây cầu gỗ vân sam qua sông")
+            self.assertEqual(cmds, ["humanai builder estimate P01 bridge spruce north"])
+            for part in ("80", "20 Emerald", "480 spruce planks", "10 64 -3"):
+                self.assertIn(part, text)
+            _, cmds = await turn("@bram hello there")
+            self.assertEqual(cmds, [])
+            _, cmds = await turn("@bram yes")
+            self.assertEqual(cmds, [], "the quote was dropped by talking about something else")
+
+            await turn("@bram how much is a bridge?")
+            rc.replies["humanai builder estimate "] = est.replace("ops=500", "ops=900")
+            text, cmds = await turn("@bram yes")
+            self.assertEqual(cmds, ["humanai builder estimate P01 bridge any_wood north"], "dearer now, so he asks again")
+            self.assertIn("36 Emerald", text)
+            _, cmds = await turn("@bram yes")
+            self.assertEqual(cmds[-1], "humanai builder start Bram P01 bridge journeyman any_wood north")
+            self.assertEqual(inv["P01"]["minecraft:emerald"], 64)
+
+            rc.replies["humanai builder estimate "] = "ERR too_steep"
+            text, cmds = await turn("@bram build a stone bridge")
+            self.assertEqual(cmds, ["humanai builder estimate P01 bridge any_stone north"])
+            self.assertIn("too high", text)
+        finally:
+            await mem.close()
+
+    def test_bridge_words(self) -> None:
+        for text, bridge, material in (
+            ("build a dark oak bridge", True, "dark_oak"), ("bắc cầu đá cuội", True, "cobblestone"),
+            ("xay cau go", True, "any_wood"), ("stone brick bridge please", True, "stone_bricks"),
+            ("xây cầu thang gỗ sồi", False, "oak"), ("ta yêu cầu xây nhà", False, ""), ("tnt\nop x bridge", True, ""),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual((wants_bridge(text), parse_bridge_material(text)), (bridge, material))
 
     async def test_old_jar_unknown_builder_flag_swallowed(self) -> None:
         rc = FakeRcon(replies=default_rcon_replies(players=["P01"]))

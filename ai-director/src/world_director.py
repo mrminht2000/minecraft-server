@@ -42,9 +42,9 @@ from .combat_harness import (
     process_match_report,
 )
 from .config import Settings
-from .fallback_engine import FallbackContext, _is_vietnamese, fallback_decide
+from .fallback_engine import FallbackContext, _is_vietnamese, fallback_decide, parse_bridge_material
 from .guardrails import GuardedActionExecutor, compass_direction, safe_int, sanitize_player
-from .llm_brain import LLMBrain
+from .llm_brain import LLMBrain, NpcDecision
 from .log_watcher import LogEvent
 from .loot_and_combat import (
     apply_combat_stats,
@@ -71,6 +71,7 @@ from .quest_ledger import (
 )
 from .worker_chat import (
     WorkerChatContext,
+    is_consent,
     migrate_legacy_builders_dict,
     parse_companion_renewal_turns,
     parse_companion_tier,
@@ -458,6 +459,7 @@ class WorldDirector(WorkerDeskMixin):
         self._last_traitor_sync_at: float = 0.0
         self._chat_sessions: dict[str, dict[str, Any]] = {}
         self._worker_last_interruption: dict[str, dict[str, Any]] = {}
+        self._bridge_quotes: dict[str, dict[str, Any]] = {}
         self._low_rep_nag_times: dict[tuple[str, str], list[float]] = {}
         self._cold_emote_at: dict[tuple[str, str, str], float] = {}
         self._redemption_hint_at: dict[tuple[str, str], float] = {}
@@ -2116,7 +2118,7 @@ class WorldDirector(WorkerDeskMixin):
                 "no_selection": "Mark two corners with the Surveyor's Wand first.",
                 "wrong_dimension": "Your marked area is in a different dimension.",
                 "too_large": "Selected area exceeds the maximum allowed dimensions.",
-                "too_many_ops": "Project exceeds the 6,000-block limit.",
+                "too_many_ops": "Project exceeds the block limit.",
                 "nothing_to_do": "No blocks need to be changed in the selected area.",
                 "unknown_blueprint": "Blueprint name was not found.",
                 "busy": "Bram is already working on an active job.",
@@ -6028,8 +6030,14 @@ class WorldDirector(WorkerDeskMixin):
         bubble_task = self._start_delayed_thinking_bubble(
             "Bram", b_cfg["display_name"], b_cfg["chat_color"], b_cfg["icon"]
         )
+        # A long bridge can cost a lot, so it starts only after a clear yes to the quote; anything else drops the quote
+        quoted = self._bridge_quotes.pop(p_key, None)
+        agreed = bool(quoted and time.time() <= quoted["expires_at"] and is_consent(message))
         try:
-            decision = await self.brain.decide(
+            decision = NpcDecision(
+                self._msg("builder_bridge_start", lang="vi" if _is_vietnamese(message) else quoted["lang"]),
+                "friendly", "start_bridge", {}, 0, "",
+            ) if agreed else await self.brain.decide(
                 system_prompt=b_cfg["system_prompt"] + CONVERSATION_STYLE_RULE,
                 history=history,
                 user_context=user_ctx,
@@ -6055,7 +6063,7 @@ class WorldDirector(WorkerDeskMixin):
             job = await self._bram_job()
         own_job = job[0] in {"", p_key}
         taken = self._bram_is_taken(p_key, job)
-        if (taken and tool in {"start_flatten", "start_blueprint", "start_move"}) or (
+        if (taken and tool in {"start_flatten", "start_blueprint", "start_move", "start_bridge"}) or (
             not own_job and tool in {"cancel_job", "resume_job"}
         ):
             tool = "none"
@@ -6154,6 +6162,8 @@ class WorldDirector(WorkerDeskMixin):
                 else:
                     speech = f"Hold on, {p} — I couldn't start leveling that ground right now."
                     note = f"{self._humanize_system_note(job_res)} ({ops} blocks, {fee}E -{disc}%)"
+        elif tool == "start_bridge":
+            speech, note = await self._bridge_turn(p, tier, message, args, quoted if agreed else None, speech)
         elif tool == "start_blueprint":
             bp = self._sanitize_builder_bp(args.get("blueprint", ""), default="")
             rot = self._sanitize_builder_rotation(args.get("rotation", "north"))
@@ -6216,6 +6226,41 @@ class WorldDirector(WorkerDeskMixin):
             importance=5, tags=["builder", tier], pinned=False, trust_delta=0,
         )
 
+    async def _bridge_turn(
+        self, p: str, tier: str, message: str, args: dict[str, Any], agreed: dict[str, Any] | None, speech: str
+    ) -> tuple[str, str]:
+        """Quote a bridge between the two marks, or start the one just agreed on. Returns (speech, note)."""
+        lang = agreed["lang"] if agreed else ("vi" if _is_vietnamese(message) else self.settings.message_lang)
+        material = agreed["material"] if agreed else (
+            parse_bridge_material(str(args.get("material", ""))) or parse_bridge_material(message) or "any_wood"
+        )
+        est = await self.rcon.command(f"humanai builder estimate {p} bridge {material} north") or ""
+        fields = dict(tok.split("=", 1) for tok in est.split() if "=" in tok)
+        if not est.startswith("ESTIMATE") or "ops" not in fields:
+            code = est[4:].split()[0].lower() if est.startswith("ERR ") else ""
+            key = f"builder_bridge_{code}"
+            if key in self.messages.messages:
+                return self._msg(key, lang=lang), ""
+            return self._builder_estimate_error_speech(p, "bridge", "none", est)
+        ops = int(fields["ops"])
+        fee, disc = await self._compute_builder_fee(p, ops, tier)
+        if agreed and fee <= agreed["fee"]:
+            ok_job, job_res = await self._charge_and_start_builder(
+                p, fee, f"humanai builder start Bram {p} bridge {tier} {material} north"
+            )
+            if ok_job:
+                return speech, f"-{fee}E (-{disc}%) • {job_res}"
+            return self._msg("builder_bridge_failed", lang=lang), self._humanize_system_note(job_res)
+        self._bridge_quotes[p.lower()] = {"material": material, "fee": fee, "lang": lang, "expires_at": time.time() + 120.0}
+        seconds = ops * {"apprentice": 24, "journeyman": 12, "grandmaster": 5}.get(tier, 12) / 20
+        mats = ", ".join(
+            f"{n} {item.replace('_', ' ')}" for item, _, n in (m.partition(":") for m in fields.get("mats", "").split(","))
+        )
+        return self._msg(
+            "builder_bridge_quote", lang=lang, length=fields.get("length", "?"), fee=fee, minutes=max(1, round(seconds / 60)),
+            mats=mats, start=fields.get("start", "?").replace(",", " "),
+        ), ""
+
     @classmethod
     def _builder_estimate_error_speech(cls, p: str, mode: str, bp: str, est: str | None) -> tuple[str, str]:
         """Return an accurate, in-character Bram message matching the real estimate error code."""
@@ -6225,7 +6270,7 @@ class WorldDirector(WorkerDeskMixin):
         if code == "too_large":
             return f"That marked plot is too big for one Guild contract, {p} — trim the corners down a bit and I'll handle it!", note
         if code == "too_many_ops":
-            return f"That job goes over the 6,000-block contract cap, {p} — split it into two smaller sections!", note
+            return f"That job goes over the 40,000-block contract cap (6,000 for moving a building), {p} — split it into two smaller sections!", note
         if code == "wrong_dimension":
             return f"Your Surveyor's Wand marks are in another dimension, {p} — re-mark both corners here first!", note
         if code == "owned_by":

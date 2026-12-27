@@ -17,6 +17,7 @@ from .llm_brain import NpcDecision
 from .memory_store import normalize_fts_text as _strip_vi
 from .personality import evaluate_message_resonance, get_personality, is_guild_traitor
 from .quest_ledger import detect_quest_chat_intent, is_quest_turn_in, names_quest
+from .worker_chat import mentions
 
 
 @dataclass
@@ -522,6 +523,44 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
 # =============================================================================
 # 1B. GUILD MASTER BUILDER: Bram Natural Conversational Fallback (100% Offline)
 # =============================================================================
+# Bridge materials the mod knows (BridgePlan.java), most specific name first
+_BRIDGE_MATERIALS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("dark_oak", ("dark oak", "sồi sẫm", "sồi đen")),
+    ("pale_oak", ("pale oak", "sồi nhạt")),
+    ("oak", ("oak", "sồi")),
+    ("spruce", ("spruce", "vân sam", "thông")),
+    ("birch", ("birch", "bạch dương")),
+    ("jungle", ("jungle", "gỗ rừng")),
+    ("acacia", ("acacia", "gỗ keo")),
+    ("mangrove", ("mangrove", "gỗ đước")),
+    ("cherry", ("cherry", "anh đào")),
+    ("bamboo", ("bamboo", "tre")),
+    ("crimson", ("crimson",)),
+    ("warped", ("warped",)),
+    ("mossy_stone_bricks", ("mossy stone brick", "mossy stone bricks", "gạch đá rêu")),
+    ("mossy_cobblestone", ("mossy cobblestone", "đá cuội rêu")),
+    ("cobbled_deepslate", ("cobbled deepslate",)),
+    ("deepslate_bricks", ("deepslate", "deepslate brick", "deepslate bricks")),
+    ("polished_blackstone_bricks", ("blackstone", "đá đen")),
+    ("sandstone", ("sandstone", "sa thạch")),
+    ("stone_bricks", ("stone brick", "stone bricks", "gạch đá")),
+    ("cobblestone", ("cobblestone", "cobble", "đá cuội")),
+    ("bricks", ("brick", "bricks", "gạch")),
+    ("any_stone", ("stone", "rock", "đá")),
+    ("any_wood", ("wood", "wooden", "planks", "timber", "gỗ")),
+)
+
+
+def parse_bridge_material(text: str) -> str:
+    """One of the names above, or "" when the text names no material."""
+    return next((mat for mat, words in _BRIDGE_MATERIALS if mentions(text, *words)), "")
+
+
+def wants_bridge(message: str) -> bool:
+    low = re.sub(r"cầu thang|yêu cầu|cau thang|yeu cau", " ", message.lower())
+    return mentions(low, "bridge", "cầu", "cây cầu", "xây cầu", "bắc cầu", "làm cầu")
+
+
 def _builder_fallback(player: str, msg: str, live_world: dict[str, Any] | None = None) -> NpcDecision:
     clean = re.sub(r"^@?bram\b[:,]?\s*", "", msg.strip(), flags=re.IGNORECASE).strip()
     low = clean.lower()
@@ -612,6 +651,11 @@ def _builder_fallback(player: str, msg: str, live_world: dict[str, Any] | None =
         return NpcDecision("Setting the new foundation right here for relocation!", "friendly", "set_marker", {"which": "dest"}, 0, "")
 
     bp = _pick_bp()
+    if wants_bridge(msg) and bp in {"", "bridge"}:
+        return NpcDecision(
+            f"Let me measure the crossing for you, {player}.", "friendly", "start_bridge",
+            {"material": parse_bridge_material(msg)}, 0, "",
+        )
     is_question = _has_any(low, ("?", "what", "which", "recommend", "suggest", "how much", "cost", "price", "materials", "need", "cần gì", "can gi", "bao nhiêu", "bao nhieu", "mẫu nào", "mau nao", "có những", "co nhung", "làm được gì", "lam duoc gi", "gợi ý", "goi y", "tư vấn", "tu van", "báo giá", "bao gia", "vật liệu", "vat lieu"))
     if is_question:
         if bp and _has_any(low, ("cost", "price", "materials", "need", "how much", "cần", "can", "bao nhiêu", "bao nhieu", "báo giá", "bao gia", "vật liệu", "vat lieu")):

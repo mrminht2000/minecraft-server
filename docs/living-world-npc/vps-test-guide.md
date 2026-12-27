@@ -110,6 +110,17 @@ Một ngày trong game là 20 phút.
 1. Danh vọng Guild từ -10 tới -19, nói 5 câu liên tiếp với Aldric: lùi lại nhiều nhất một lần, các câu sau đứng yên tại chỗ.
 2. Hỏi Aldric "who can I hire for mining?", "thuê Dorin", "Odette là ai?": trả lời đúng người, giá và nơi gặp. Không ai bị thuê, không mất Emerald. Thử cả khi LLM bật và tắt.
 
+### 2.5e Bram: cầu, san đất vào rương, blueprint lớn
+Đo số vật phẩm trước và sau: tổng block đặt + còn trong rương + trong túi phải khớp.
+1. **San đất** 10×6×10 trên đồi có cây cỏ, có rương cạnh góc 1: mọi thứ rơi ra nằm trong rương, dưới đất không còn món nào. Đất đào lên không bị nhân đôi: đất trong rương + đất đã lấp = đất đào được.
+2. San đất không có rương: dừng trước khi phá khối đầu tiên, báo tọa độ. Đặt rương, `@bram resume`: làm tiếp. Làm lại với rương gần đầy: dừng khi đầy, không mất món nào.
+3. **Cầu gỗ** 40 block qua nước, hai bờ bằng nhau. **Cầu đá** 60 block chạy chéo, bờ kia cao hơn 20. Đi hết cầu không phải nhảy, lan can nối liền nhau, đi bộ sát mép không rơi. Bram không rơi xuống nước, không đi qua đi lại.
+4. Cầu 300 block, chủ đứng yên ở bờ xuất phát: xong, rương ở bờ vẫn được dùng. Trong lúc xây khởi động lại riêng `mc` ở khoảng 50%: Bram quay lại đúng chỗ và làm tiếp. Xong việc thì `/forceload query` không còn chunk nào của cầu.
+5. Cầu gặp nhà ván gỗ của người chơi: không phá khối nào, dừng và báo tọa độ.
+6. Hỏi giá rồi nói chuyện khác, sau đó "yes": không xây, không mất Emerald.
+7. **Blueprint** khoảng 30.000 block: lưu bằng `@bram save`, xây ở chỗ khác tới 5% rồi khởi động lại `mc`: việc còn nguyên. Đo MSPT lúc báo giá, bắt đầu và lúc server tự lưu.
+8. Chạy lại F-1 tới F-11 (`MOVE`): như trước.
+
 ### 2.6 Script
 Các script `test-phase-*.py` nay bắt buộc `--confirm-non-production`, chỉ nhận 127.0.0.1 và từ chối container production. Chạy `test-phase-hp.py --mode full`, rồi `--mode compare --before-jar <jar cũ> --after-jar <jar mới>`.
 
