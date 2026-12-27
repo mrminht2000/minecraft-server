@@ -231,6 +231,7 @@ public final class HumanAiManager {
     private final Map<String, String> merchantBindings = new ConcurrentHashMap<>();
     private final Map<String, UUID> merchantVillagerUuids = new ConcurrentHashMap<>();
     private final Map<String, UUID> merchantMobThreats = new ConcurrentHashMap<>();
+    private static final String GUARD_TAG = "mc1_guard"; // called by a struck merchant, never his target
     private final Map<String, Long> merchantLastPlayerHitTick = new ConcurrentHashMap<>();
     private final Map<String, Long> merchantLastAssaultEmitTick = new ConcurrentHashMap<>();
     private final Map<String, Long> workersRestUntilTick = new ConcurrentHashMap<>();
@@ -1382,6 +1383,17 @@ public final class HumanAiManager {
         if (backing == null) {
             return InteractionResult.PASS;
         }
+        // One customer at a time: a second one would close both trade windows
+        Player customer = backing.getTradingPlayer();
+        if (customer != null && customer != sp && customer.isAlive() && !customer.isRemoved()) {
+            faceTarget(targetBot, sp);
+            sp.sendSystemMessage(
+                    net.minecraft.network.chat.Component.literal("Serving " + customer.getScoreboardName() + ". One moment, friend.")
+                            .withStyle(net.minecraft.ChatFormatting.YELLOW),
+                    true
+            );
+            return InteractionResult.SUCCESS;
+        }
         // Keep backing villager directly beneath the merchant (within stillValid range) and open native Trade GUI!
         backing.setPos(targetBot.getX(), targetBot.getY() - 2.2, targetBot.getZ());
         faceTarget(targetBot, sp);
@@ -1467,7 +1479,7 @@ public final class HumanAiManager {
                 List<Monster> nearMobs = level.getEntitiesOfClass(
                         Monster.class,
                         bot.getBoundingBox().inflate(6.0),
-                        m -> m.isAlive() && !m.isRemoved() && bot.hasLineOfSight(m)
+                        m -> m.isAlive() && !m.isRemoved() && !m.entityTags().contains(GUARD_TAG) && bot.hasLineOfSight(m)
                 );
                 double bestMobDist = Double.MAX_VALUE;
                 for (Monster m : nearMobs) {
@@ -3101,14 +3113,15 @@ public final class HumanAiManager {
                 merchantLastPlayerHitTick.put(victimKey, serverTick);
                 if (!attributedPlayer.isCreative() && !attributedPlayer.isSpectator()) {
                     long lastEmit = merchantLastAssaultEmitTick.getOrDefault(victimKey, -1000L);
-                    if ((serverTick - lastEmit) >= 400L) {
+                    // Every blow is reported: the director warns first and punishes the second. A pet only follows its owner.
+                    if (!viaPet && (serverTick - lastEmit) >= 10L) {
                         merchantLastAssaultEmitTick.put(victimKey, serverTick);
                         LOGGER.info("[MC1-HUMAN-AI] MERCHANT_ASSAULT {} BY {}",
                                 victim.getScoreboardName(), attributedPlayer.getScoreboardName());
                     }
                 }
             }
-            if (attacker instanceof LivingEntity mobAttacker && attacker != victim && !(attacker instanceof ServerPlayer spM && !isFakeOrManagedPlayer(spM))) {
+            if (attacker instanceof LivingEntity mobAttacker && attacker != victim && !attacker.entityTags().contains(GUARD_TAG) && !(attacker instanceof ServerPlayer spM && !isFakeOrManagedPlayer(spM))) {
                 merchantMobThreats.put(victimKey, mobAttacker.getUUID());
             }
             return;

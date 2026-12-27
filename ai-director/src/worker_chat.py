@@ -135,6 +135,40 @@ def is_question(message: str) -> bool:
     )
 
 
+_ASKING = re.compile(
+    r"\b(?:what|how|why|which|who|where|when|if|whether|costs?|prices?|tell me|explain|about(?! to)|know|ask|wonder|want to sell|muon ban|"
+    r"bao nhieu|gia|la gi|nhu nao|the nao|lam sao|tai sao|vi sao|bao gio|khi nao|o dau|cho hoi|muon hoi)\b|\bgi$"
+)
+_DECLINING = re.compile(
+    r"^(?:(?:no|please|hey|but)\s+)*(?:don t|dont|do not|never)\b(?! have)"
+    r"|\b(?:don t|dont|do not|won t|wont|cannot|can t|not|never|no longer)\s+(?:\w+\s+)?"
+    r"(?:want|need|buy|afford|interested|ready|going|now|yet|sure)\b"
+    r"|\b(?:khong|chua|khoi|chang|dung)\s+(?:he\s+|co\s+)?(?:muon|can|mua|lay|thue|dam|san sang|du tien)\b"
+)
+
+
+def is_asking(message: str) -> bool:
+    """A question anywhere in the message, also without a question mark. Wider than is_question: use it before paying."""
+    return is_question(message) or bool(_ASKING.search(_clean(strip_tags(message))))
+
+
+def is_declining(message: str) -> bool:
+    """A no, alone or inside a sentence ("I don't want to buy", "đừng dịch chuyển")."""
+    text = strip_tags(message)
+    accented = _strip_vi(text.lower()) != text.lower()
+    return is_refusal(message) or bool(_DECLINING.search(_clean(text))) or (accented and mentions(text, "đừng"))
+
+
+def is_trial_order(message: str) -> bool:
+    """ "start trial", "accept the challenge", "trial 3"; merely talking about a trial starts none."""
+    plain = _clean(strip_tags(message))
+    return not is_asking(message) and not is_declining(message) and bool(
+        re.search(r"\b(?:start|begin|accept|open|enter|want|ready for|mo|nhan|vao|bat dau|muon)\s+(?:\w+\s+){0,3}?"
+                  r"(?:trial|challenge|thu thach)\b", plain)
+        or re.search(r"^(?:valen |orin )?(?:trial|tier|thu thach|bac)\s+[1-5]$", plain)
+    )
+
+
 # Wishes that change a contract, a sign or what may be sold. A question is never such a wish.
 CHANGING_INTENTS = frozenset({
     "mine_ores_on", "mine_ores_off", "discard_cobble_on", "discard_cobble_off", "bonemeal_on", "bonemeal_off",
@@ -176,6 +210,12 @@ def is_hire_order(message: str, names: tuple[str, ...]) -> bool:
 
 def mentions(message: str, *phrases: str) -> bool:
     """Whole-word search. Accents count when the player typed them, so "thanh" is not "than" and "năm" is not "nam"."""
+    return find_mention(message, *phrases) >= 0
+
+
+def find_mention(message: str, *phrases: str) -> int:
+    """Position of the first of these words in the message, or -1."""
+    found: list[int] = []
     raw = re.sub(r"\s+", " ", (message or "").lower())
     plain = _clean(message)
     accented = _strip_vi(raw) != raw
@@ -183,11 +223,13 @@ def mentions(message: str, *phrases: str) -> bool:
         low = ph.lower()
         has_accent = _strip_vi(low) != low
         hay, needle = (raw, low) if (accented and has_accent) else (plain, _clean(low))
-        if accented and not has_accent and re.search(rf"(?<!\w){re.escape(low)}(?!\w)", raw) is None:
+        in_raw = re.search(rf"(?<!\w){re.escape(low)}(?!\w)", raw)
+        if accented and not has_accent and in_raw is None:
             continue
-        if re.search(rf"(?<!\w){re.escape(needle)}(?!\w)", hay):
-            return True
-    return False
+        hit = re.search(rf"(?<!\w){re.escape(needle)}(?!\w)", hay)
+        if hit:
+            found.append((in_raw or hit).start())
+    return min(found, default=-1)
 
 
 # Who can be hired (key = worker type, "bram" or "companion"): names, then the work people ask for.
