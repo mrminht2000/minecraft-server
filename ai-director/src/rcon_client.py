@@ -46,6 +46,7 @@ _READONLY_PREFIXES = (
     "humanai builder status ",
     "humanai builder audit ",
     "humanai builder estimate ",
+    "humanai builder missing ",
     "humanai worker status",
     "humanai worker list",
     "humanai worker sel ",
@@ -64,6 +65,19 @@ def is_readonly_command(cmd: str) -> bool:
     if s.startswith("execute ") and " run locate " in s:
         return True
     return False
+
+
+# `!quiet` puts this scoreboard tag on a player. Vanilla keeps it, also after a death and over a restart.
+QUIET_TAG = "mc1_quiet"
+
+
+def listeners(target: str, ambient: bool) -> str:
+    """Who gets a line. `ambient` lines, said by nobody's wish, leave out players who asked for quiet."""
+    if not ambient:
+        return target
+    if not target.startswith("@"):
+        target = f"@a[name={target}]"
+    return f"{target[:-1]},tag=!{QUIET_TAG}]" if target.endswith("]") else f"{target}[tag=!{QUIET_TAG}]"
 
 
 class RconError(RuntimeError):
@@ -221,6 +235,7 @@ class AsyncRconClient:
         radius: int = 28,
         bubble_host: str | None = None,
         bubble_ticks: int = 140,
+        ambient: bool = False,
     ) -> None:
         """Send a localized, styled Fantasy NPC chat line (tagging `@to_player`)
         and optionally float a 3D chat bubble (`minecraft:text_display`) above the NPC's head!
@@ -248,10 +263,11 @@ class AsyncRconClient:
         components.append({"text": clean_msg, "color": "white"})
 
         payload = json.dumps(components, ensure_ascii=False)
+        near = listeners(f"@a[distance=..{int(radius)}]", ambient)
         if origin:
-            await self.command(f"execute at {origin} run tellraw @a[distance=..{int(radius)}] {payload}")
+            await self.command(f"execute at {origin} run tellraw {near} {payload}")
         else:
-            await self.command(f"tellraw {target} {payload}")
+            await self.command(f"tellraw {listeners(target, ambient)} {payload}")
 
         if bubble_host:
             await self.spawn_chat_bubble(
@@ -262,6 +278,7 @@ class AsyncRconClient:
                 message=clean_msg,
                 to_player=to_player,
                 duration_ticks=bubble_ticks,
+                seen_by=near if ambient else "",
             )
 
     async def spawn_chat_bubble(
@@ -274,6 +291,7 @@ class AsyncRconClient:
         *,
         to_player: str | None = None,
         duration_ticks: int = 140,
+        seen_by: str = "",
     ) -> None:
         """Spawn a sleek 3D floating chat bubble (`minecraft:text_display`) above an NPC
         and attach it to mc1-human-ai's 20 TPS tracker so it smoothly follows the NPC's head.
@@ -292,7 +310,7 @@ class AsyncRconClient:
         try:
             await self.command(f"kill @e[tag={bubble_tag}]")
             await self.command(
-                f'execute at {host_sel} run summon minecraft:text_display ~ ~2.35 ~ '
+                f'execute at {host_sel} {f"if entity {seen_by} " if seen_by else ""}run summon minecraft:text_display ~ ~2.35 ~ '
                 f'{{billboard:"center",line_width:210,background:-1341123556,shadow:1b,'
                 f'see_through:0b,view_range:0.55f,teleport_duration:2,'
                 f'Tags:["mc1_bubble","{bubble_tag}"],text:{text_snbt}}}'
@@ -301,16 +319,18 @@ class AsyncRconClient:
         except Exception as exc:  # noqa: BLE001
             log.debug("spawn_chat_bubble note for %s: %s", host_key, exc)
 
-    async def system_notice(self, target: str, text: str, color: str = "gray") -> None:
+    async def system_notice(self, target: str, text: str, color: str = "gray", *, ambient: bool = False) -> None:
         await self.tellraw(
-            target,
+            listeners(target, ambient),
             [
                 {"text": "[Valoria] ", "color": "gold", "bold": True},
                 {"text": text, "color": color, "italic": True},
             ],
         )
 
-    async def system_notice_near(self, origin: str, radius: int, text: str, color: str = "gray") -> None:
+    async def system_notice_near(
+        self, origin: str, radius: int, text: str, color: str = "gray", *, ambient: bool = False
+    ) -> None:
         payload = json.dumps(
             [
                 {"text": "[Valoria] ", "color": "gold", "bold": True},
@@ -318,7 +338,8 @@ class AsyncRconClient:
             ],
             ensure_ascii=False,
         )
-        await self.command(f"execute at {origin} run tellraw @a[distance=..{int(radius)}] {payload}")
+        near = listeners(f"@a[distance=..{int(radius)}]", ambient)
+        await self.command(f"execute at {origin} run tellraw {near} {payload}")
 
     async def send_lines(self, target: str, lines: list[str], color: str = "gray") -> None:
         """Send concise plain lines privately via /tellraw."""
