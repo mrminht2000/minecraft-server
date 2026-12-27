@@ -336,6 +336,91 @@ def parse_chest_role(message: str) -> str:
     return next((role for role, words in _CHEST_ROLES if mentions(message, *words)), "")
 
 
+# ------- which chest: "this one", "the same as Mira", "place a chest here", "for everyone", "take your chest away"
+_CREW = rf"(?:{_NAMES}|bram|rurik)"
+_PLEASE_VI = r"(?:di|nhe|nha|luon|giup|cho|toi|ta|minh|voi|ngay|thoi|a|do)"
+_PICK = re.compile(
+    r"(?:(?:please|ok|okay|yes|well|then|now|use|take|pick|choose|it s|its|it is|vang|u|roi|dung|xai|lay|chon|dua|la|o)\s+)*"
+    r"(?:(?:this|that)(?: (?:one|chest|box|barrel))?(?: (?:here|there))?|(?:right )?here|this is (?:it|the one|the chest)"
+    r"|(?:cai )?(?:ruong|thung|hom) (?:nay|do|kia)|cai (?:nay|do|kia)|day)"
+    rf"(?:\s+(?:please|then|will do|is fine|ne|nay|{_PLEASE_VI}))*"
+)
+_SAME = re.compile(
+    r"(?:(?:please|ok|okay|yes|well|then|now|use|take|share|pick|choose|put it in|vang|u|roi|dung|xai|lay|chon|cho|vao|cu|la)\s+)*(?:"
+    r"(?:the )?same(?: (?:pay )?(?:chest|one|box|barrel))?(?: (?:as|with|like) (?:{c}|before|(?:the )?others?|everyone|everybody))?(?: s)?(?: (?:chest|one|uses|has))*"
+    r"|(?:(?:a|the|one|his|her) )?(?:chest )?(?:with|like) {c}(?: s)?(?: chest)?|{c} s (?:pay )?(?:chest|one|box|barrel)"
+    r"|(?:cung )?chung(?: (?:mot|cai|ruong|thung|luong))*(?: (?:voi|cua|nhu))?(?: {c})?|ruong chung voi {c}"
+    r"|cung (?:mot )?(?:cai )?ruong(?: (?:voi|nhu|cua))?(?: {c})?|(?:cai )?ruong (?:luong )?cua {c}|(?:giong|nhu)(?: ruong)?(?: cua)? {c}"
+    rf")(?:\s+(?:please|then|too|{_PLEASE_VI}))*".replace("{c}", _CREW)
+)
+_PLACE = re.compile(
+    r"(?:(?:please|ok|okay|yes|well|then|now|just|(?:can|could|will|would) you|i want you to|hay|xin|nho|giup|lam on|vang|u|roi)\s+)*"
+    r"(?:(?:place|put|set|lay|give|make)(?: (?:down|up|out))?(?: (?:me|us))?|(?:dat|de)(?: (?:xuong|cho|giup|toi|ta|minh))*)"
+    r"(?: (?:a|an|one|the|your|another|new|my|mot|1|cai|chiec|them|moi))*"
+    r"(?P<role>(?: (?!nay\b|kia\b|this\b|that\b|in\b|into\b|on\b|label|sign)\w+){0,4}?) (?:chest|barrel|box|paybox|ruong|hom|thung)(?: moi)?(?P<after>(?: (?!nay\b|lam\b)\w+){0,6}?)"
+    r"(?: (?:down|here|there|right here|over there|on this block|where i (?:look|am looking)|xuong|(?:o )?(?:day|kia|do|cho nay|cho kia|cho nay ne)))*"
+    rf"(?:\s+(?:please|now|for me|for us|{_PLEASE_VI}))*"
+)
+_ITS_CHEST = r"(?:your|the|this|that|my)(?: \w+){0,2}? (?:chest|box)"
+_TAKE_AWAY = re.compile(
+    r"(?:(?:please|ok|okay|now|(?:can|could|will|would) you|hay|xin|nho|giup|lam on)\s+)*(?:"
+    rf"(?:(?:take|clear|carry|pack|put) (?:back|away|up|down)|pick up|get rid of|clean up) {_ITS_CHEST}"
+    rf"|(?:take|clear|carry|pack|put) {_ITS_CHEST} (?:away|back|down|up|with you)(?: again)?"
+    r"|(?:don|cat|dep|mang|thu don|thu hoi|thu)(?: dep)?(?: (?:cai|chiec|bo))* ruong(?: (?:luong|cua (?:ban|anh|co|nguoi|ong|em)|nay|kia|do|trong))*(?: di| ve| lai)*"
+    rf")(?:\s+(?:please|now|for me|from here|{_PLEASE_VI}))*"
+)
+_ALL_WORKERS = ("everyone", "everybody", "all of you", "you all", "each of you", "all workers", "all my workers", "all the workers", "every worker",
+                "all of them", "tất cả", "mọi người", "cả bọn", "cả nhóm", "cả đám", "mọi thợ", "các thợ", "từng người")
+_GETS_PAID = re.compile(
+    r"\b(?:take|takes|get|gets|draw|collect|receive)\b(?: \w+){0,2}? (?:pay|wages?|salary)\b(?: \w+){0,2}? (?:here|this|that)\b"
+    r"|\b(?:nhan|lay|lanh|linh) luong\b.* (?:day|nay)\b"
+)
+
+
+def _is_order_about_a_chest(message: str) -> bool:
+    # Without accents "dung chung" is "dùng chung" (share); only "dung dung" can mean "đừng dùng"
+    message = re.sub(r"^dung (?=chung|ruong|cai|thung)", "xai ", strip_tags(message).lower())
+    return not (is_doubtful(message) or (is_asking(message) and not is_polite_request(message)))
+
+
+def picks_chest(message: str) -> bool:
+    """ "this one", "rương này", "here": nothing but a word for what the player looks at."""
+    return _is_order_about_a_chest(message) and bool(_PICK.fullmatch(_clean(strip_tags(message))))
+
+
+def parse_same_chest(message: str) -> str | None:
+    """Whose chest to share: "the same as Mira" -> "mira", "the same chest" -> "", anything else -> None."""
+    plain = _clean(strip_tags(message))
+    if not _is_order_about_a_chest(message) or not _SAME.fullmatch(plain) or "chúng" in message.lower():
+        return None
+    named = re.search(rf"\b{_CREW}\b", plain)
+    return next((h for h, (names, _) in _HIRELINGS.items() if named and named[0] in names), "")
+
+
+def parse_place_chest(message: str) -> str | None:
+    """Role of the chest to put down: "place an output chest here" -> "output", "đặt rương ở đây" -> "". None: no such order."""
+    text = strip_tags(message).lower()
+    m = _PLACE.fullmatch(_clean(text))
+    if not m or is_doubtful(message) or (_strip_vi(text) != text and not mentions(text, "đặt", "để")) or "ruộng" in text:
+        return None
+    extra = f"{m['role']} {m['after']}".strip()
+    return next((r for r, words in _CHEST_ROLES if mentions(text, *words)), None) if extra else ""
+
+
+def is_pay_for_all(message: str) -> bool:
+    """ "this is the pay chest for everyone", "all of you take your pay here", "rương này trả lương cho tất cả"."""
+    text = strip_tags(message)
+    return _is_order_about_a_chest(message) and mentions(text, *_ALL_WORKERS) and (
+        parse_chest_role(text) == "pay" or bool(_GETS_PAID.search(_clean(text)))
+    )
+
+
+def takes_chest_away(message: str) -> bool:
+    """ "take your chest away", "dọn rương đi": the chest the worker once put down, not the goods in it."""
+    text = strip_tags(message).lower()
+    return bool(_TAKE_AWAY.fullmatch(_clean(text))) and not is_doubtful(message) and "ruộng" not in text
+
+
 @dataclass(frozen=True)
 class ForgetOrder:
     kind: str  # chest | field | pen | area | label | "" when only a number was said, or "ruong" without accents
@@ -611,7 +696,7 @@ def detect_worker_chat_intent(message: str) -> str:
     if re.search(r"\b(?:how much (?:do|does|is|are|would|for|to)|prices?|costs?|rates?|gia bao nhieu|gia ca|gia the nao|ton bao nhieu|bao nhieu tien|bao nhieu emerald)\b", plain):
         return "ask_price"
     role = parse_chest_role(message)
-    if role:
+    if role and not re.search(r"\b(?:don t|dont|do not|not|never|isn t)\b", plain) and not mentions(message, "đừng", "không", "chưa"):
         return "mark_drop_chest" if role == "drop" else "use_chest"
     if re.fullmatch(r"(?:please )?(?:stop|ngung|dung) (?:selling|ban)(?: (?:now|please|everything|anything|di|nua|lai|hang))*", plain):
         return "pause"

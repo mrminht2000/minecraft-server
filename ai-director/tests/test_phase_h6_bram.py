@@ -68,10 +68,10 @@ class TestH6BramV2(unittest.IsolatedAsyncioTestCase):
         finally:
             await mem.close()
 
-    async def test_v2_hire_creates_indefinite_contract_and_paybox_kit(self) -> None:
+    async def test_v2_hire_creates_indefinite_contract_and_places_no_chest(self) -> None:
         replies = default_rcon_replies(players=["P01"])
         replies["humanai worker create "] = "CREATED id=bram-p01 extra=false mult=1.00"
-        replies["humanai worker placekit "] = "KIT_PLACED id=bram-p01 used=1"
+        replies["humanai worker status bram-p01"] = "WORKER id=bram-p01 type=bram worker=bram owner=P01 has=none at=none"
         rc = FakeRcon(replies=replies)
         d, mem, _ = await _make_h6_director(self.tmp_dir, bram_contract_v2=True, rcon=rc)
         try:
@@ -81,7 +81,8 @@ class TestH6BramV2(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(ok)
             self.assertTrue(any("humanai worker create bram Bram P01" in c for c in rc.log), rc.log)
             self.assertTrue(any("humanai worker register Bram" in c for c in rc.log), rc.log)
-            self.assertTrue(any(c.startswith("humanai worker placekit bram-p01 ") for c in rc.log), rc.log)
+            self.assertFalse(any("worker placekit" in c or "worker placechest" in c for c in rc.log), rc.log)
+            self.assertTrue(any("tellraw" in c and "Which chest shall hold my pay?" in c for c in rc.log), rc.log)
             meta = d.active_builders["p01"]
             self.assertTrue(meta.get("v2"))
             self.assertEqual(meta.get("contract_id"), "bram-p01")
