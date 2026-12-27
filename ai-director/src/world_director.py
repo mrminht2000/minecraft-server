@@ -6784,6 +6784,7 @@ class WorldDirector(WorkerDeskMixin):
             balance = act.companion_prepaid_emeralds
         else:
             balance = meta["prepaid_emeralds"] = int(meta.get("prepaid_emeralds", 0)) + needed
+            meta.pop("told", None)  # if it is not free just now, say so again
             self._companion_resume_at[player.lower()] = 0.0
         await self._persist_active_companions()
         return True, f"{name}: prepaid {turns} turn(s) ({needed}E, balance {balance}E)."

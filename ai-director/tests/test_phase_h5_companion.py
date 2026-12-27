@@ -141,7 +141,7 @@ class TestH5CompanionsV2(unittest.IsolatedAsyncioTestCase):
         finally:
             await mem.close()
 
-    async def test_prepaid_renewal_blocks_cap_24_and_dismiss_refund(self) -> None:
+    async def test_prepaid_turns_have_no_ceiling_and_dismissal_refunds(self) -> None:
         d, mem, rc = await _make_h5_director(self.tmp_dir, companion_v2=True)
         try:
             a = _fake_spawn(d, "sera", "P01")
@@ -153,31 +153,23 @@ class TestH5CompanionsV2(unittest.IsolatedAsyncioTestCase):
             a.companion_prepaid_emeralds = 22 * 16
             a.companion_expires_at = time.time() + 600.0
 
-            # Request 5 turns (only 2 fit under 24-turn cap -> charge 2*16 = 32 = 3 blocks + 5 loose)
+            # 22 turns are paid already, 5 more are taken all the same
             taken: list[tuple[str, int]] = []
 
             async def fake_take(player: str, item: str, count: int) -> bool:
                 taken.append((item, count))
-                return item == "minecraft:emerald" and count == 32
+                return item == "minecraft:emerald" and count == 80
 
             with patch.object(d.guardrails, "take_item", new=fake_take):
                 ok, _ = await d._prepay_companion_turns("P01", a, 5)
                 self.assertTrue(ok)
-                self.assertEqual(a.companion_prepaid_emeralds, 24 * 16)
-                self.assertEqual(taken, [("minecraft:emerald", 32)])
+                self.assertEqual(a.companion_prepaid_emeralds, 27 * 16)
+                self.assertEqual(taken, [("minecraft:emerald", 80)])
 
-            # Already at cap 24 -> refused with zero charge
-            taken.clear()
-            with patch.object(d.guardrails, "take_item", new=fake_take):
-                ok_cap, _ = await d._prepay_companion_turns("P01", a, 1)
-                self.assertFalse(ok_cap)
-                self.assertEqual(taken, [])
-
-            # Dismiss refunds exact 384E = 42 blocks + 6 loose emeralds!
+            # Dismiss refunds exact 432E = 48 blocks
             rc.log.clear()
             await d._dismiss_companion(a)
-            self.assertTrue(any(c == "give P01 minecraft:emerald_block 42" for c in rc.log), rc.log)
-            self.assertTrue(any(c == "give P01 minecraft:emerald 6" for c in rc.log), rc.log)
+            self.assertTrue(any(c == "give P01 minecraft:emerald_block 48" for c in rc.log), rc.log)
             self.assertNotIn("sera", d.active_roaming)
         finally:
             await mem.close()
@@ -211,7 +203,7 @@ class TestH5CompanionsV2(unittest.IsolatedAsyncioTestCase):
                 await d._tick_companion_v2_expiry(a, time.time())
                 self.assertIn("humanai companionv2 gear Finn veteran 4", rc.log)
 
-                # Turn 2: expired with 0 balance -> farewell & despawn, ZERO take_item!
+                # Turn 2: expired with 0 balance -> it leaves, ZERO take_item!
                 a.companion_expires_at = time.time() - 5.0
                 await d._tick_companion_v2_expiry(a, time.time())
                 mock_take.assert_not_awaited()
@@ -315,8 +307,8 @@ class TestH5CompanionsV2(unittest.IsolatedAsyncioTestCase):
             a = _fake_spawn(d, "sera", "P01")
             a.is_companion, a.owner_player, a.companion_prepaid_emeralds = True, "P01", 32
             await d.handle_log_event(LogEvent("npc_killed", "env", "Sera|NONE"))
-            self.assertTrue(any("Contract over, 32 unspent" in c for c in rc.log), rc.log)
-            self.assertEqual(d.paused_companions, {})
+            self.assertTrue(any("rests ten minutes" in c for c in rc.log), rc.log)
+            self.assertEqual(d.paused_companions["p01"]["prepaid_emeralds"], 32)
         finally:
             await mem.close()
 

@@ -171,7 +171,7 @@
 
 | ID | Kịch bản kiểm thử | Cách thực hiện | Tiêu chí Đạt |
 |---|---|---|---|
-| **H5-POLICY** | **Hạng `recruit`/`veteran`/`elite` (`8/16/32E`, giảm `25%` khi `wild_rangers >= 15`), trần trang bị bậc `5`, sổ trả trước `24` lượt, chấm điểm ô `12m` cho `4` vai trò, né vực/lava/creeper, chặn bắn đồng minh `3D LOS`, mô phỏng `200` trận mỗi hạng** | `H5CompanionPolicyTest` | `41/41` assertions PASS; tỉ lệ thắng tăng theo hạng và `elite <= 60.0%` khi chủ đứng yên |
+| **H5-POLICY** | **Hạng `recruit`/`veteran`/`elite` (`8/16/32E`, giảm `25%` khi `wild_rangers >= 15`), trần trang bị bậc `5`, sổ trả trước, chấm điểm ô `12m` cho `4` vai trò, né vực/lava/creeper, chặn bắn đồng minh `3D LOS`, mô phỏng `200` trận mỗi hạng** | `H5CompanionPolicyTest` | `41/41` assertions PASS; tỉ lệ thắng tăng theo hạng và `elite <= 60.0%` khi chủ đứng yên |
 | **H5-PY** | **Bộ phân tích hạng/số lượt gia hạn EN/VI, trần `2` (tắt cờ) vs `4` (bật cờ), thanh toán bằng Emerald lẫn Emerald Block có thối lẻ, không tự rút tiền túi khi hết hạn, nâng trang bị khi gia hạn, hoàn đủ số dư khi hủy, tạm dừng/khôi phục khi chủ offline & qua soft-reload/khởi động lạnh** | `tests/test_phase_h5_companion.py` | `9/9` OK, `pyflakes` sạch |
 | **H5-MIXIN** | **7 Mixin nạp sạch; cờ `companionv2 flag` bật/tắt gọn** | `scripts/test-phase-h5.py` (`H5-MIXIN-ZERO-ERR`) | `0` lỗi Mixin, trả `COMPANIONV2_FLAG=false/true` |
 | **H5-FF** | **Chủ đứng chắn thẳng giữa `Finn` (Cung) và Zombie trong `160` tick (đã xóa miễn sát thương `60` tick sau đăng nhập)** | `H5-ZERO-FRIENDLY-FIRE-ARROWS` | `hp_after == hp_before` (`0` mũi tên trúng chủ) |
