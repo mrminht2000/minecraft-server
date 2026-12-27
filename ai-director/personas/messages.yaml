@@ -392,7 +392,7 @@ messages:
   worker_why_obstacle_spawner: "a monster spawner lies ahead{at}"
   worker_why_obstacle_claimed: "that ground belongs to someone else{at}"
   worker_why_obstacle_bell_zone: "a Bell guards the ground ahead{at}"
-  worker_why_obstacle_liquid: "water or lava lies behind the rock{at}, and I have no stone to hold it"
+  worker_why_obstacle_liquid: "water or lava lies behind it{at}.\nI have no stone to hold it"
   worker_why_obstacle_no_cobble: "there is a gap and I have no stone to fill it"
   worker_why_obstacle_reach: "I cannot get at it{at}"
   worker_why_obstacle_far: "you walked away from it"

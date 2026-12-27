@@ -107,7 +107,7 @@ public final class DorinCaveManager {
         boolean returning;
         int slice;
         final Map<BlockPos, Long> skipUntil = new HashMap<>();
-        final Set<BlockPos> known = new HashSet<>();
+        final Map<BlockPos, Long> known = new HashMap<>(); // rare ore -> when it may be told again
         final Deque<Mark> marks = new ArrayDeque<>();
         BlockPos lastTorch;
         boolean torchTold;
@@ -125,6 +125,7 @@ public final class DorinCaveManager {
         BlockPos stairFeet;
         H3DorinPolicy.Direction2D stairDir;
         int stairSteps;
+        int fallWait;
         final Set<BlockPos> stairRoom = new HashSet<>();
         final Set<BlockPos> stairBlocks = new HashSet<>();
 
@@ -243,8 +244,8 @@ public final class DorinCaveManager {
         ServerPlayer bot = botOf(server, c);
         boolean together = owner != null && bot != null && bot.level() == owner.level();
         if ("give".equals(order) || "giveall".equals(order)) {
-            if (owner == null || (c.caveTicksLeft > 0 && !(together && bot.distanceTo(owner) <= 8.0f))) return "ERR cave_far";
-            if (bot != null) emptyPack(c, bot);
+            if (!together || bot.distanceTo(owner) > 8.0f) return "ERR cave_far";
+            emptyPack(c, bot);
             int given = handOver(c, owner, "giveall".equals(order), false);
             return "CAVE_GAVE n=" + given + " left=" + countOre(c);
         }
@@ -320,6 +321,7 @@ public final class DorinCaveManager {
         ServerPlayer bot = server == null ? null : botOf(server, c);
         if (bot != null) {
             emptyPack(c, bot);
+            if (t != null) manager.getNavigator().dismountAndRemoveTempMount(bot, t.nav);
             KestrelScoutManager.standStill(bot);
         }
         int refund = CavePolicy.refund(c.caveFee, c.cavePaidMinutes, c.caveTicksLeft);
@@ -489,6 +491,11 @@ public final class DorinCaveManager {
             pack.setItem(i, ItemStack.EMPTY);
             c.dirty = true;
         }
+        ItemStack light = bot.getOffhandItem(); // torches thrown to him join the one he holds
+        if (light.getCount() > 1) {
+            c.escrow.add(light.split(light.getCount() - 1));
+            c.dirty = true;
+        }
     }
 
     private static String itemId(ItemStack st) {
@@ -563,6 +570,7 @@ public final class DorinCaveManager {
         t.dropWork();
         t.endWayUp();
         if (leading) t.mode = Mode.UP; // starts again from where the player is
+        manager.getNavigator().dismountAndRemoveTempMount(bot, t.nav); // a boat would pull him back
         KestrelScoutManager.standStill(bot);
         if (tick % 20L != 0L) return;
         Vec3 spot = HumanPathfinder.findSafeStandNear(bot.level(), owner.position(), owner.position(), 4.0, 1.2, owner.position(), true);
@@ -658,7 +666,7 @@ public final class DorinCaveManager {
                         continue;
                     }
                     CavePolicy.Find find = findOf(bs);
-                    if (find == CavePolicy.Find.NONE || (find == CavePolicy.Find.ORE ? !nearest : t.known.contains(p))) continue;
+                    if (find == CavePolicy.Find.NONE || (find == CavePolicy.Find.ORE ? !nearest : tick < t.known.getOrDefault(p, 0L))) continue;
                     boolean seen = isExposed(lvl, p) && p.equals(blockInView(bot, p));
                     if (find == CavePolicy.Find.ORE) {
                         if (!seen) continue;
@@ -882,7 +890,7 @@ public final class DorinCaveManager {
             BlockPos p, BlockState bs, boolean seen, long tick
     ) {
         List<BlockPos> vein = vein(lvl, p);
-        t.known.addAll(vein);
+        for (BlockPos v : vein) t.known.put(v, tick + CavePolicy.MARK_TICKS);
         if (t.marks.size() >= CavePolicy.MAX_MARKS) removeMark(server, t.marks.poll());
         UUID id = UUID.randomUUID();
         String ore = DorinMinerManager.blockId(bs);
@@ -1065,6 +1073,14 @@ public final class DorinCaveManager {
             }
             return;
         }
+        BlockPos head = t.stairFeet.above(2);
+        if (t.stairSteps == 0 && !lvl.getBlockState(head).getCollisionShape(lvl, head).isEmpty()) {
+            String why = makeSafe(lvl, c, bot, head, true); // a passage two blocks high: nobody could step up from here
+            if ("wait".equals(why)) waitForRoom(c, t, bot);
+            else if (why != null) stairsFailed(c, t, why);
+            else startDig(lvl, t, head);
+            return;
+        }
         List<BlockPos> cells = null;
         String problem = null;
         for (H3DorinPolicy.Direction2D dir : CavePolicy.stairDirections(t.stairDir)) {
@@ -1109,7 +1125,9 @@ public final class DorinCaveManager {
             layStep(lvl, c, base, t.stairDir);
             return;
         }
-        if (lvl.getBlockState(cells.get(0).above()).getBlock() instanceof FallingBlock) return; // it comes down in a moment
+        // Loose sand comes down in a moment; what still hangs after two seconds hangs for good
+        if (lvl.getBlockState(cells.get(0).above()).getBlock() instanceof FallingBlock && ++t.fallWait < 40) return;
+        t.fallWait = 0;
         t.stairRoom.addAll(cells.subList(0, 3));
         t.stairRoom.add(t.stairFeet);
         t.stairRoom.add(t.stairFeet.above());

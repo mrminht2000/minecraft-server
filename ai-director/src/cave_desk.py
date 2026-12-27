@@ -14,7 +14,9 @@ from typing import TYPE_CHECKING, Any
 from .guardrails import sanitize_player
 from .purchase_ledger import npc_purchase, transfer_purchase
 from .rcon_client import RconError
-from .worker_chat import _clean, asks_trial_status, is_doubtful, is_polite_request, is_question, is_stop_order, mentions, strip_tags
+from .worker_chat import (
+    _clean, asks_trial_status, is_asking, is_doubtful, is_polite_request, is_question, is_stop_order, mentions, strip_tags,
+)
 from .worker_desk import _UNKNOWN_COMMAND, WorkerRefused, WorkerUnreachable, parse_record
 
 if TYPE_CHECKING:
@@ -40,6 +42,7 @@ _GO = re.compile(
 _UP = re.compile(
     r"\b(?:take|bring|lead|guide|get|show|help)\s+(?:me|us)\b(?:\s+\w+){0,4}?\s+(?:up|out|surface|outside|top)\b"
     r"|\bhow (?:do|can) (?:i|we) get (?:out|up)\b|\bway (?:back )?(?:out|up)\b|\b(?:to|for|reach) the surface\b|\bget out of here\b"
+    r"|\b(?:leave|exit) (?:the |this )?caves?\b"
     r"|\b(?:len (?:tren )?mat dat|duong (?:ra|len)|loi (?:ra|len)|ra khoi hang|ra ngoai)\b"
     r"|\b(?:dua|dan)\s+(?:ta|toi|minh|chung (?:ta|minh)|bon ta)\s+(?:\w+\s+){0,2}?(?:len|ra)\b"
 )
@@ -59,14 +62,16 @@ _DIG = re.compile(
 _END = re.compile(
     r"^(?:(?:ok|okay|well|dorin|brokk|now)\s+)*(?:that s |thats |that is |it s )?enough(?: (?:dorin|brokk|for (?:today|now)|caving|now|please|thanks?|you))*$"
     r"|\b(?:enough|done|finished)(?: with)?(?: the| this)? (?:caving|cave|exploring|trip)\b"
-    r"|\b(?:stop|end|finish|quit|leave|cancel) (?:the |this |our |my )?(?:caving|cave|caves|trip|cave trip|exploring)\b"
-    r"|\bback to (?:work|digging|(?:the|your|my|our) tunnel)\b|\byou (?:can|may) (?:go|leave)\b|\bgo home\b"
+    r"|\b(?:stop|end|finish|quit|cancel) (?:the |this |our |my )?(?:caving|cave|caves|trip|cave trip|exploring)\b"
+    r"|\bback to (?:work|digging|(?:the|your|my|our) tunnel)\b|\byou (?:can|may) (?:go|leave)(?: now| home| back)?$|\bgo home\b"
+    r"|^(?:(?:thoi|ok|dorin)\s+)*du roi(?:\s+(?:dorin|nhe|nha|do|em|anh|ban))*$"
 )
 _END_VI = (
-    "về đi", "về làm việc", "về lại hầm", "về hầm", "quay lại làm việc", "quay lại hầm", "đủ rồi", "kết thúc chuyến", "thôi đi hang",
-    "nghỉ đi hang", "dừng đi hang", "không đi hang nữa",
+    "về đi", "về làm việc", "về lại hầm", "về hầm", "quay lại làm việc", "quay lại hầm", "kết thúc chuyến", "thôi đi hang",
+    "nghỉ đi hang", "dừng đi hang",
 )
-_STAY = re.compile(r"\b(?:wait|stay|stand|remain|hold)\s+(?:right )?(?:here|there|still|on)\b|^wait(?: for me)?$")
+_STAY = re.compile(r"\b(?:wait|stay|stand|remain|hold)\s+(?:right )?(?:here|there|still|on)\b"
+                   r"|^(?:please )?wait(?: for me| a (?:bit|moment|minute|second)| \d+ \w+)?(?: please)?$")
 _STAY_VI = ("đợi ở đây", "chờ ở đây", "đợi đây", "đứng đây", "đứng yên", "ở yên đây", "ở lại đây", "đợi ta", "đợi tôi", "chờ ta", "chờ tôi")
 _FOLLOW = ("follow", "come with me", "come here", "come along", "come on", "keep up", "let's go", "move on",
            "đi theo", "theo ta", "theo tôi", "theo mình", "lại đây", "đi tiếp", "đi thôi")
@@ -87,14 +92,27 @@ def parse_minutes(message: str) -> int | None:
     return _NUMBERS[m[1]] * 60 if m else None
 
 
+def _ends_trip(text: str, plain: str) -> bool:
+    """A clear end of the trip: no question ("khi nào về hầm?"), no refusal ("đừng về hầm")."""
+    if mentions(text, "không đi hang nữa"):
+        return True
+    if is_doubtful(text) or (is_asking(text) and not is_polite_request(text)):
+        return False
+    return mentions(text, *_END_VI) or bool(_END.search(plain))
+
+
 def parse_cave_order(message: str, intent: str, active: bool) -> str:
     """go | more | up | stay | halt | follow | give | giveall | dig | end | status, or "". Without a trip only go and give."""
     text = strip_tags(message)
     plain = _clean(text)
     refused = mentions(text, "no", "not", "never", "don't", "dont", "won't", "can't", "cannot", "không", "đừng", "chưa")
-    if active and not mentions(text, *_END_VI):
+    ends = _ends_trip(text, plain)
+    stays = not is_doubtful(text) and (bool(_STAY.search(plain)) or mentions(text, *_STAY_VI))
+    if active and not ends:
         if _UP.search(plain) and not refused:
             return "up"  # "way out?" from somebody who is lost is no small talk
+        if stays:
+            return "stay"
         if intent in {"status", "queue_status"} or asks_trial_status(text) or (
             is_question(text) and not is_polite_request(text) and mentions(text, *_ABOUT_TRIP)
         ):
@@ -112,13 +130,11 @@ def parse_cave_order(message: str, intent: str, active: bool) -> str:
             return "giveall" if _GIVE_ALL.search(plain) else "give"
     if not active:
         return ""
-    if mentions(text, *_END_VI) or (_END.search(plain) and not is_doubtful(text)):
+    if ends:
         return "end"
     if not is_doubtful(text):
         if _DIG.fullmatch(plain):
             return "dig"
-        if _STAY.search(plain) or mentions(text, *_STAY_VI):
-            return "stay"
         if intent == "resume" or mentions(text, *_FOLLOW):
             return "follow"
     return "halt" if intent == "pause" or is_stop_order(text) else ""
@@ -201,6 +217,9 @@ class CaveDeskMixin:
                     self._check_cave_refusal(reply)
                     return self._wmsg("cave_refunded")
         await self.memory.set_kv(f"cave_went:{p.lower()}", True)
+        here = self._active_workers.get(contract.get("worker", "dorin"))
+        if here:  # he may still stand here from another owner's work: untagged words are now this player's
+            here["owner"] = p
         return self._wmsg("cave_extended" if self._caving(contract) else "cave_started", minutes=minutes)
 
     @staticmethod
@@ -237,6 +256,8 @@ class CaveDeskMixin:
     async def _settle_cave_claims(self: WorldDirector) -> None:
         for claim in await self.memory.get_kv("cave_claims") or []:
             async with self._worker_lock:
+                if claim not in (await self.memory.get_kv("cave_claims") or []):
+                    continue  # settled while we waited for the lock
                 started = await self._settle_cave_claim(claim)
             if started is None:
                 return

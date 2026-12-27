@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import time
 import unittest
 
@@ -46,6 +47,17 @@ class TestCaveWords(unittest.TestCase):
         for text in ("don't take me up", "don't dig it", "should I dig it?", "did you give me the ore?", "is that enough?", "không về",
                      "dig north 100 blocks", "đào hầm hướng bắc 50 khối", "mine ores", "you're fired", "how much for another hour?"):
             self.assertNotIn(order(text), {"up", "dig", "give", "giveall", "end", "more", "follow", "go"}, text)
+
+    def test_the_trip_ends_only_when_the_player_says_so(self) -> None:
+        for text in ("khi nào về hầm?", "đừng về hầm", "không về hầm", "đuốc đủ rồi", "đủ rồi hả?", "you can go first", "you can go left",
+                     "you can leave the torches"):
+            self.assertNotEqual(order(text), "end", text)
+        for text in ("đủ rồi", "du roi nhe", "you can go now", "we're done caving", "I'm done caving", "không đi hang nữa", "về hầm đi"):
+            self.assertEqual(order(text), "end", text)
+        for text in ("wait for me", "wait", "wait 5 minutes", "đợi ta"):
+            self.assertEqual(order(text), "stay", text)
+        for text in ("let's leave the cave", "help me leave this cave"):
+            self.assertEqual(order(text), "up", text)
 
     def test_minutes(self) -> None:
         for text, want in (("for 40 minutes", 40), ("1 tiếng", 60), ("2h", 120), ("another hour", 60), ("nửa tiếng", 30), ("20 more minutes", 20),
@@ -232,6 +244,19 @@ class TestCaveTrip(CaveCase):
         return []
 
 
+class TestCaveClaims(CaveCase):
+    async def test_upkeep_that_read_the_list_too_early_refunds_nothing(self) -> None:
+        for key, settle in (("cave_claims", self.d._settle_cave_claims), ("kestrel_claims", self.d._settle_kestrel_claims)):
+            await self.mem.set_kv(key, [{"player": "P01", "fee": 6, "token": self.mem.new_token(), "trip": "t"}])
+            await self.d._worker_lock.acquire()
+            upkeep = asyncio.create_task(settle())
+            await asyncio.sleep(0.05)  # it holds the old list and waits for the lock
+            await self.mem.set_kv(key, [])  # the order itself has settled the claim meanwhile
+            self.d._worker_lock.release()
+            await upkeep
+            self.assertEqual(await self.mem.get_owed(), [], key)
+
+
 class TestCaveReports(CaveCase):
     async def tell(self, payload: str) -> str:
         before = len(self.server.log)
@@ -244,7 +269,7 @@ class TestCaveReports(CaveCase):
             "heard ancient_debris 1,14,3 below 4": "ancient debris at 1, 14, 3, right below you",
             "ending -": "Two minutes left", "no_torches -": "torches are used up", "full -": "pack is full", "turn -": "free now",
             "gave 130": "130 pieces", "dug -": "in my sack", "up_done -": "Here we are", "up_stairs -": "cut stairs", "crowded -": "Step back",
-            "dig_failed liquid 1,2,3": "water or lava lies behind the rock near 1, 2, 3", "dig_failed far 1,2,3": "walked away",
+            "dig_failed liquid 1,2,3": "water or lava lies behind it near 1, 2, 3", "dig_failed far 1,2,3": "walked away",
             "up_failed claimed:P02 1,2,3": "belongs to someone else", "up_failed no_cobble 1,2,3": "no stone to fill it",
             "up_failed bell_zone 1,2,3": "a Bell guards", "dig_failed player_built 1,2,3": "building stands", "up_lost 8,70,-3": "came in at 8, 70, -3",
             "over time refund=0 gave=5 left=0": "Our time is up",

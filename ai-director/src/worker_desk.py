@@ -1751,6 +1751,8 @@ class WorkerDeskMixin:
     async def _settle_kestrel_claims(self) -> None:
         for claim in await self.memory.get_kv("kestrel_claims") or []:
             async with self._worker_lock:
+                if claim not in (await self.memory.get_kv("kestrel_claims") or []):
+                    continue  # settled while we waited for the lock
                 started = await self._settle_kestrel_claim(claim)
             if started is None:
                 return
