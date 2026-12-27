@@ -45,7 +45,7 @@ guide_lines:
   - "!afk / !afk off — rest safely while away from your keyboard."
   - "!quests — view Aldric's ledger of all active tasks and turn-ins."
   - "!rep • !bond • !nemesis • !era • !safe — inspect your detailed standings."
-  - "!trial — summon an Ascension Trial when you seek a harder test."
+  - "!trial — a harder test for spoils • !spar — a practice duel, nothing to lose."
 
 messages:
   # --- HT.2 Core Benchmarks (verbatim EN + VI) ---
@@ -62,8 +62,8 @@ messages:
   nemesis_avenged: "⚔ {player} has broken {npc}. The grudge ends here."
   pvp_defeated: "{npc} falls. Orin Ironforge will pay for this deed."
   npc_adapted: "{npc} will remember how you fight."
-  npc_wilds_death: "{npc} fell to the wilds, leaving only scraps."
-  npc_ally_kill: "{npc} fell to your ally's blow, leaving only scraps."
+  npc_wilds_death: "{npc} fell to the wilds, leaving scraps. Most blows and the last must be your own."
+  npc_ally_kill: "{npc} fell to your ally, leaving scraps. Most blows and the last must be your own."
   innocent_slain: "You struck down {npc}, a friend. The realm will not forget."
   afk_death_guard: "A stranger's mercy spares you while you rest. No foe will come until you stir."
   bounty_hunters: "☠ Bounty hunters are coming for {player}."
@@ -73,6 +73,8 @@ messages:
   # --- Spoils & Combat Outcomes ---
   spoils_received: "Spoils from {npc}: {items}."
   spoils_scraps: "Spoils from {npc}: only battered scraps."
+  spoils_thin: "{npc} carried little, so soon after your last win. Rest 20 minutes for more."
+  spoils_none: "{npc} fell to other hands and left nothing. Strike most blows yourself."
   npc_drew_steel: "⚔ {npc} drew steel against {player}."
   bandit_scout_camp: "⚔ {npc} made camp to the {dir}, {dist} blocks outside your walls."
   bandit_slipped_away: "{npc} slipped back into the mist."
@@ -129,6 +131,8 @@ messages:
   ascension_started: "⚔ An Ascension Trial begins for {player}. Defeat every challenger!"
   ascension_cleared: "✦ {player} conquered the Ascension Trial and claimed its spoils."
   ascension_active: "You already face an active Ascension Trial."
+  ascension_progress: "⚔ {down} of {total} down, {time} left."
+  ascension_reminder: "The trial fades in {time}. {down} of {total} are down. Finish it!"
   ascension_locked: "Clear the earlier Ascension Trial before attempting this one."
   ascension_cooldown: "That trial's reward rests for {time}."
   ascension_busy: "{npc} is already engaged elsewhere. Try again soon."
@@ -137,6 +141,25 @@ messages:
   ascension_expired: "The Ascension Trial faded after twenty minutes."
   ascension_closed: "The Ascension Trial closed as its challengers withdrew."
   ascension_failed: "The Ascension Trial failed as {player} fell."
+
+  # --- Practice duels ---
+  spar_help: "!spar <name> <1-5> — a practice duel, 1 gentle, 5 merciless. You lose nothing."
+  spar_explained: "Steel for practice: nobody dies, nothing is lost. Say 'spar level 1' up to 5."
+  spar_begins: "Practice steel, {player}. No blood, no prize. Come at me!"
+  spar_banter: "Less talk, {player}, more steel! Say 'enough' if you yield."
+  spar_won: "Well fought, {player}! You had me there."
+  spar_lost: "Down you go, {player}. Dust yourself off and try me again."
+  spar_left: "Enough for today, {player}. We call it even."
+  spar_none: "You are in no practice duel. Try '!spar'."
+  spar_already: "You are in a practice duel already. Say '!spar stop' to end it."
+  spar_cooldown: "Catch your breath first. The next practice duel can begin in {time}."
+  spar_elsewhere: "{npc} walks the realm elsewhere right now. Choose another foe."
+  spar_crowded: "Too many fighters walk nearby. Ask for a practice duel again soon."
+  spar_no_ground: "There is no open ground here for a duel. Step outside and ask again."
+  spar_ground: "Stand on firm, dry ground first, then ask again."
+  spar_in_combat: "You are in a real fight. Settle that one first."
+  spar_gamemode: "A practice duel needs survival mode."
+  spar_unavailable: "Nobody can keep a practice duel safe in this realm yet, so there is none."
 
   # --- God & Sky Rituals ---
   second_wind: "✦ Second Wind spared you from death."

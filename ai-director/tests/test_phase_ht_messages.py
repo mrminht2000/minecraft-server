@@ -74,6 +74,8 @@ WORST_CASE_KWARGS = {
     "cap": "",
     "fee": "30",
     "left": "128",
+    "down": "2",
+    "total": "3",
     "at": "",
     "x": "-1234",
     "y": "64",

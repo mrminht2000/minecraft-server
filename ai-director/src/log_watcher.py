@@ -102,6 +102,9 @@ def parse_line_event(line: str) -> LogEvent | None:
         )
         if m_dis_n:
             return LogEvent("npc_disengage_neutral", m_dis_n.group(2), f"{m_dis_n.group(1)}|{m_dis_n.group(3)}")
+        m_spar = re.match(r"^SPAR_END\s+([A-Za-z0-9_]+)\s+VS\s+([A-Za-z0-9_]+)\s+(WON|LOST|LEFT)$", payload)
+        if m_spar:
+            return LogEvent("spar_end", m_spar.group(2), f"{m_spar.group(1)}|{m_spar.group(3)}")
         m_dis = re.match(r"^DISENGAGE\s+([A-Za-z0-9_]+)\s+FROM\s+([A-Za-z0-9_]+)$", payload)
         if m_dis:
             return LogEvent("npc_disengage", m_dis.group(2), m_dis.group(1))
