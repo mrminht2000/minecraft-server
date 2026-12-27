@@ -27,6 +27,6 @@ public abstract class NpcFakeSpawnMixin {
                                 ResourceKey<Level> dimension, GameType mode, boolean flying,
                                 CallbackInfoReturnable<Boolean> ci) {
         NpcSpawnControl control = NpcSpawnControl.INSTANCE;
-        if (control != null && !control.beginFakeSpawn(name)) ci.setReturnValue(false);
+        if (control != null && !control.beginFakeSpawn(server, name)) ci.setReturnValue(false);
     }
 }

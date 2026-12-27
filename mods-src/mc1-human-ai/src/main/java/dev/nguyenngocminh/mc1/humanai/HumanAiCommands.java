@@ -1181,25 +1181,6 @@ public final class HumanAiCommands {
     private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> buildDorinCommand(HumanAiManager manager) {
         DorinMinerManager dm = manager.getDorinManager();
         return Commands.literal("dorin")
-                .then(Commands.literal("placeoutput")
-                        .then(Commands.argument("id", StringArgument.word())
-                                .then(Commands.argument("x", IntegerArgument.integer())
-                                        .then(Commands.argument("y", IntegerArgument.integer())
-                                                .then(Commands.argument("z", IntegerArgument.integer())
-                                                        .executes(ctx -> {
-                                                            String res = manager.getWorkerManager().placeKit(
-                                                                    ctx.getSource().getServer(),
-                                                                    StringArgument.getString(ctx, "id"),
-                                                                    "output",
-                                                                    new net.minecraft.core.BlockPos(
-                                                                    IntegerArgument.getInteger(ctx, "x"),
-                                                                    IntegerArgument.getInteger(ctx, "y"),
-                                                                    IntegerArgument.getInteger(ctx, "z")
-                                                            )
-                                                            );
-                                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
-                                                            return res.startsWith("ERR") ? 0 : 1;
-                                                        }))))))
                 .then(Commands.literal("flag")
                         .then(Commands.argument("enabled", BooleanArgument.bool())
                                 .executes(ctx -> {
@@ -1326,6 +1307,7 @@ public final class HumanAiCommands {
                                             ctx.getSource().sendSuccess(() -> Component.literal(res), false);
                                             return res.startsWith("ERR") ? 0 : 1;
                                         }))))
+                .then(buildCaveCommand(manager.getCaveManager()))
                 .then(Commands.literal("start")
                         .then(Commands.argument("id", StringArgument.word())
                                 .executes(ctx -> {
@@ -1337,6 +1319,46 @@ public final class HumanAiCommands {
                         .then(Commands.argument("id", StringArgument.word())
                                 .executes(ctx -> {
                                     String res = dm.statusLine(StringArgument.getString(ctx, "id"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return res.startsWith("ERR") ? 0 : 1;
+                                })));
+    }
+
+    /** `cave start <id> <minutes> <fee> <paid>`: paid = the director already took the fee from the player's pack. */
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> buildCaveCommand(DorinCaveManager cave) {
+        return Commands.literal("cave")
+                .then(Commands.literal("start")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("minutes", IntegerArgument.integer(1, CavePolicy.MAX_MINUTES))
+                                        .then(Commands.argument("fee", IntegerArgument.integer(1, 10_000))
+                                                .then(Commands.argument("paid", BooleanArgument.bool())
+                                                        .executes(ctx -> {
+                                                            String res = cave.start(
+                                                                    ctx.getSource().getServer(),
+                                                                    StringArgument.getString(ctx, "id"),
+                                                                    IntegerArgument.getInteger(ctx, "minutes"),
+                                                                    IntegerArgument.getInteger(ctx, "fee"),
+                                                                    BooleanArgument.getBool(ctx, "paid")
+                                                            );
+                                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                            return res.startsWith("ERR") ? 0 : 1;
+                                                        }))))))
+                .then(Commands.literal("do")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("order", StringArgument.word())
+                                        .executes(ctx -> {
+                                            String res = cave.order(
+                                                    ctx.getSource().getServer(),
+                                                    StringArgument.getString(ctx, "id"),
+                                                    StringArgument.getString(ctx, "order")
+                                            );
+                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                            return res.startsWith("ERR") ? 0 : 1;
+                                        }))))
+                .then(Commands.literal("status")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .executes(ctx -> {
+                                    String res = cave.statusLine(ctx.getSource().getServer(), StringArgument.getString(ctx, "id"));
                                     ctx.getSource().sendSuccess(() -> Component.literal(res), false);
                                     return res.startsWith("ERR") ? 0 : 1;
                                 })));
@@ -1629,24 +1651,7 @@ public final class HumanAiCommands {
                                                             ctx.getSource().sendSuccess(() -> Component.literal(res), false);
                                                             return res.startsWith("ERR") ? 0 : 1;
                                                         }))))))
-                .then(Commands.literal("placechests")
-                        .then(Commands.argument("id", StringArgument.word())
-                                .then(Commands.argument("x", IntegerArgument.integer())
-                                        .then(Commands.argument("y", IntegerArgument.integer())
-                                                .then(Commands.argument("z", IntegerArgument.integer())
-                                                        .executes(ctx -> {
-                                                            String res = tm.placeFarmChests(
-                                                                    ctx.getSource().getServer(),
-                                                                    StringArgument.getString(ctx, "id"),
-                                                                    new net.minecraft.core.BlockPos(
-                                                                            IntegerArgument.getInteger(ctx, "x"),
-                                                                            IntegerArgument.getInteger(ctx, "y"),
-                                                                            IntegerArgument.getInteger(ctx, "z")
-                                                                    )
-                                                            );
-                                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
-                                                            return res.startsWith("ERR") ? 0 : 1;
-                                                        }))))))
+                .then(noChestOfItsOwn("placechests"))
                 .then(Commands.literal("setpen")
                         .then(Commands.argument("id", StringArgument.word())
                                 .then(Commands.argument("x1", IntegerArgument.integer())
@@ -1793,25 +1798,7 @@ public final class HumanAiCommands {
                                                             ctx.getSource().sendSuccess(() -> Component.literal(res), false);
                                                             return res.startsWith("ERR") ? 0 : 1;
                                                         }))))))
-                .then(Commands.literal("placedrop")
-                        .then(Commands.argument("id", StringArgument.word())
-                                .then(Commands.argument("x", IntegerArgument.integer())
-                                        .then(Commands.argument("y", IntegerArgument.integer())
-                                                .then(Commands.argument("z", IntegerArgument.integer())
-                                                        .executes(ctx -> {
-                                                            String res = wm.placeKit(
-                                                                    ctx.getSource().getServer(),
-                                                                    StringArgument.getString(ctx, "id"),
-                                                                    "drop",
-                                                                    new net.minecraft.core.BlockPos(
-                                                                            IntegerArgument.getInteger(ctx, "x"),
-                                                                            IntegerArgument.getInteger(ctx, "y"),
-                                                                            IntegerArgument.getInteger(ctx, "z")
-                                                                    )
-                                                            );
-                                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
-                                                            return res.startsWith("ERR") ? 0 : 1;
-                                                        }))))))
+                .then(noChestOfItsOwn("placedrop"))
                 .then(Commands.literal("label")
                         .then(Commands.argument("id", StringArgument.word())
                                 .then(Commands.argument("player", StringArgument.word())
@@ -1946,6 +1933,24 @@ public final class HumanAiCommands {
                                                     ctx.getSource().sendSuccess(() -> Component.literal(res), false);
                                                     return res.startsWith("ERR") ? 0 : 1;
                                                 })))))
+                .then(Commands.literal("placechest")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("role", StringArgument.word())
+                                        .then(Commands.argument("player", StringArgument.word())
+                                                .executes(ctx -> doReply(ctx.getSource(), wm.placeChest(
+                                                        ctx.getSource().getServer(),
+                                                        StringArgument.getString(ctx, "id"),
+                                                        StringArgument.getString(ctx, "role"),
+                                                        StringArgument.getString(ctx, "player")
+                                                )))))))
+                .then(Commands.literal("takechest")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .executes(ctx -> doReply(ctx.getSource(), wm.takeChest(
+                                                ctx.getSource().getServer(),
+                                                StringArgument.getString(ctx, "id"),
+                                                StringArgument.getString(ctx, "player")
+                                        ))))))
                 .then(Commands.literal("setchest")
                         .then(Commands.argument("id", StringArgument.word())
                                 .then(Commands.argument("role", StringArgument.word())
@@ -2150,30 +2155,7 @@ public final class HumanAiCommands {
                                 )
                         )
                 )
-                .then(Commands.literal("placekit")
-                        .then(Commands.argument("id", StringArgument.word())
-                                .then(Commands.argument("x", IntegerArgument.integer())
-                                        .then(Commands.argument("y", IntegerArgument.integer())
-                                                .then(Commands.argument("z", IntegerArgument.integer())
-                                                        .executes(ctx -> {
-                                                            String res = wm.placeKit(
-                                                                    ctx.getSource().getServer(),
-                                                                    StringArgument.getString(ctx, "id"),
-                                                                    "pay",
-                                                                    new net.minecraft.core.BlockPos(
-                                                                            IntegerArgument.getInteger(ctx, "x"),
-                                                                            IntegerArgument.getInteger(ctx, "y"),
-                                                                            IntegerArgument.getInteger(ctx, "z")
-                                                                    )
-                                                            );
-                                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
-                                                            return res.startsWith("ERR") ? 0 : 1;
-                                                        })
-                                                )
-                                        )
-                                )
-                        )
-                )
+                .then(noChestOfItsOwn("placekit"))
                 .then(Commands.literal("paytick")
                         .then(Commands.argument("id", StringArgument.word())
                                 .then(Commands.argument("unitsPerMin", DoubleArgument.doubleArg(0.1, 1000.0))
@@ -2257,6 +2239,12 @@ public final class HumanAiCommands {
     }
 
     /** The reply text is the answer; an "ERR ..." also counts as failure for `execute store`. */
+    /** An older director still asks for chests of the mod's choosing. "No room" makes it ask the player for one instead. */
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> noChestOfItsOwn(String name) {
+        return Commands.literal(name).then(Commands.argument("args", StringArgument.greedyString())
+                .executes(ctx -> doReply(ctx.getSource(), "ERR no_space")));
+    }
+
     private static int doReply(CommandSourceStack source, String reply) {
         source.sendSuccess(() -> Component.literal(reply), false);
         return reply.startsWith("ERR") ? 0 : 1;

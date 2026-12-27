@@ -208,14 +208,15 @@ sequenceDiagram
   - Reset `Stats.TIME_SINCE_REST` mỗi `200` tick (`T3`) và hạ `requestedViewDistance = 2` qua `updateOptions(ClientInformation)` (`T4`, tự xóa cờ khi offline/unregister để áp lại lúc respawn).
   - Chặn rương loot table (`RandomizableContainerBlockEntity`), khối `isProtectedBlock`, vùng ngoài Overworld (trừ `kestrel`), vùng Bell người khác khi `MC1_BUILD_OWNERSHIP=true`, và tạm dừng hợp đồng (giữ nguyên số dư) khi chủ mang tag `mc1_traitor`.
   - Định dạng ID hợp đồng dùng dấu gạch ngang (`H0WorkerPolicy.contractId`, ví dụ `mira-alice`) để gõ không cần ngoặc kép qua Brigadier `StringArgumentType.word()`; tham số `<dim>` của `setzone`/`setpaychest` cần đặt trong ngoặc kép (ví dụ `"minecraft:overworld"`).
-  - Lệnh RCON quản trị: `/humanai worker config|syncprices|acceptprices|register|unregister|create|list|sel|usechest|setchest|stop|pause|resume|setzone|setpaychest|placekit|paytick|status|queue|escrow`.
+  - Lệnh RCON quản trị: `/humanai worker config|syncprices|acceptprices|register|unregister|create|list|sel|usechest|setchest|stop|pause|resume|setzone|setpaychest|placechest|takechest|paytick|status|queue|escrow`.
+  - **Rương do người chơi chọn:** mod không tự đặt rương. `usechest <id> <role> <player>` dùng rương (hoặc biển trên rương) đang nhìn; `placechest <id> <role> <player>` đặt một rương kèm biển lên khối đang nhìn, tối đa 3 rương mỗi chủ mỗi ngày; `takechest <id> <player>` dọn rương mod đã đặt khi nó rỗng và không ai khác dùng. Vị trí các rương mod đã đặt nằm trong `kitChests` của `mc1-worker-contracts.nbt`. Rương lương không bao giờ là rương chung của Mira (`same_as_pay`, `same_as_drop`), và Mira không đụng vào rương lương của bất kỳ ai. `has=` chỉ nêu rương còn tồn tại. `placekit`, `placedrop`, `placechests` chỉ còn trả `ERR no_space` cho director cũ.
 
 ---
 
 ## 9. Thợ Thủ Kho `Mira` / `Isolde` (Phase H1)
 - **`H1MiraPlanner.java` (pure Java)**: vùng `<= 128×64×128`, phân tích biển EN/VI (`đồ chung`/`drop`, `linh tinh`/`misc`, danh mục đa ngôn ngữ), ưu tiên đích `ItemFrame/Bundle chính xác → biển danh mục → linh tinh`, không bao giờ rút từ rương chưa đánh dấu. Biển chỉ là nhãn khi cả dòng, hoặc cả mục trong danh sách `gỗ, đá`, đúng là một nhãn (giữ dấu tiếng Việt), nên biển thường như `Phòng chung` không bị hiểu thành phân loại. Chỗ trống tính theo số lượng món; đồ chỉ được cất vào rương đã lập kế hoạch (`TripLedger`), stack phải trả về thì không tính phí. `TripPlanner` chia việc lập kế hoạch qua nhiều tick (`2,5 ms`/tick). Gom cụm điểm đứng `4.5` block, xếp tối đa `36` stack ít điểm đứng nhất mỗi chuyến + Nearest-Neighbor + 2-Opt (`54.6%` giảm quãng đường trung bình trên 50 kho ngẫu nhiên).
 - **`MiraStorageManager.java`**: chỉ thao tác `Chest`, `Trapped Chest`, `Barrel` (bỏ qua Ender Chest, Shulker đã đặt, Hopper, lò và rương loot table). Quét chia lát `<= 24` rương/tick qua `LevelChunk.getBlockEntities()`. Đánh dấu `SaveGuard.markBlock` cho **cả hai nửa** rương đôi, chỉ gộp/xếp khi `getEntitiesWithContainerOpen().isEmpty()`. Trừ lương `1` Emerald mỗi `scaledUnitsPerEmerald(54, mult)` stack **thật sự di chuyển** (kho sạch không trừ tiền).
-- Lệnh RCON: `/humanai mira flag|synccats|start|rescan|status|adddrop|placedrop|label|labelpos|propose|audit`.
+- Lệnh RCON: `/humanai mira flag|synccats|start|rescan|status|adddrop|label|labelpos|propose|audit`.
 
 ---
 
@@ -223,7 +224,7 @@ sequenceDiagram
 - **`H2TomasPolicy.java` (pure Java)**: tối đa `8` ruộng (`<= 64×16×64`), tổng tối đa `64` chunk distinct, thức dậy khi `>= 64` cây chín hoặc `>= 30%` (dưới ngưỡng thì `hasWork=false`, không gọi dậy), giữ server không pause khi `0` người chơi online & còn cây đang lớn, trần chuồng `1..24`/loài, dự trữ hạt bằng số cây đang trồng.
 - **`FarmlandTrampleMixin`**: chặn dẫm hỏng đất ruộng cho mọi thợ đã đăng ký (`0` đất hỏng / `500+` cây).
 - **`TomasFarmManager.java`**: xử lý đủ 16 loại cây bằng `Block.getDrops` (giữ dây dưa/bí, cắt mía/tre/xương rồng/tảo bẹ từ đốt thứ 2 từ trên xuống), rương nông sản đầy không vứt đồ (`WORKER_PRODUCE_FULL`), bone meal tùy chọn, cho thú ăn opt-in, đứng cách cây tối đa `5` block mới gặt, chỉ lấy dưa/bí còn dính cuống và torchflower trên farmland, đối chiếu `forcedChunkKeys` ở tick đầu sau khi nạp hợp đồng, không nhận chunk do admin hoặc Bram ép, và nhả sạch khi `stop`/`releaseall`.
-- Lệnh RCON: `/humanai tomas addfield|clearfields|setproduce|setsupply|placechests|setpen|feeding|bonemeal|start|status|forcedcount|releaseall`.
+- Lệnh RCON: `/humanai tomas addfield|clearfields|setproduce|setsupply|setpen|feeding|bonemeal|start|status|forcedcount|releaseall`.
 
 ---
 
@@ -244,6 +245,9 @@ sequenceDiagram
 - **Rương:** chunk của rương lương, rương hàng, rương vật tư được giữ khi đang làm, chỉ nhả chunk do Dorin ép. Rương chưa nạp báo `chest_unloaded`, không báo `unpaid`. Mất rương hàng báo `output_missing`. Chỉ xong việc khi đồ đã vào rương hết.
 - Quặng lộ ở vách mà không đào thì báo một lần cho mỗi mạch (`DORIN_ORE_EXPOSED`).
 - Lệnh RCON (chuẩn MC `26.4.1` `BooleanArgument`/`IntegerArgument`/`StringArgument`): `/humanai dorin flag|synccfg|setstart|setoutput|setsupply|addsegment|clearsegments|mineores|discardcobble|approvebell|start|status`.
+- **Đi hang (`DorinCaveManager.java`, luật ở `CavePolicy.java`, lời thoại và tiền ở `cave_desk.py`):** thời gian, đuốc, phí và điểm vào hang nằm trong hợp đồng (`caveTicksLeft`, `caveTorches`, `caveFee`...), quặng trong `ItemEscrow`, độ thân trong `dorinBonds`; tất cả lưu cùng `mc1-worker-contracts.nbt`. Mỗi nửa giây quét 3 lát của vùng quanh Dorin; tìm đường lên là A* tối đa 120 ô mỗi tick trong ngân sách của `NpcNavigator`. Đổi dimension thì Dorin thoát rồi được gọi lại qua `WORKER_WAKE`.
+  - `/humanai dorin cave start <id> <minutes> <fee> <paid>` trừ phí và bắt đầu trong một tick (`paid=true`: director đã lấy tiền từ túi, khoản đó nằm trong `cave_claims` tới khi biết kết quả), `cave do <id> up|stay|halt|follow|dig|give|giveall|end|wait`, `cave status <id>`. Bản ghi hợp đồng có thêm `cave=<số phút còn lại>`; jar cũ không có trường này nên director không mời và không thu tiền.
+  - Sự kiện: `DORIN_CAVE <thợ> <chủ> <việc> <tham số>`. Khung đánh dấu là `block_display` mang tag `mc1_npc`, `mc1_probe`, `mc1_cave_mark`; khung mồ côi sau khi khởi động lại bị xóa lúc chunk nạp.
 
 ## 13. Trinh Sát & Vẽ Bản Đồ `Kestrel` / `Wren` (Phase H4)
 - **`H4KestrelPolicy.java` (pure Java)**: `5` dịch vụ (`scout_hint=4E`, `explorer_map=10E+bản đồ`, `treasure_map=12E+bản đồ`, `map_fill=8E+bản đồ`, `guide=1E/500m`), mở khóa bằng thành tựu HOẶC độ thân (`30/40/60/80`), ánh xạ dimension (Overworld/Nether/The End gồm `minecraft:end_city`), tốc độ `5/9/30 m/s` giới hạn chuyến `[180s, 1200s]`, sai số SHA-256 cố định `±150m` làm tròn `100m`, hoàn tiền `paid - 1` khi không tìm thấy, giới hạn `locate` toàn server `60s`, vẽ bản đồ `256×256` tối đa `2 chunk/s` và tạm nghỉ khi `MSPT > 40`.

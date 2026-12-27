@@ -88,6 +88,14 @@ class WorkerCase(unittest.IsolatedAsyncioTestCase):
             return await self.say("@odette yes", player)
         return await self.say(f"@{MERCHANTS[wtype]} hire {wtype.capitalize()}", player, tool=f"hire_{wtype}")
 
+    def equip(self, wtype: str, player: str = "P01") -> dict[str, Any]:
+        """The chests of the trade, as if the player had shown them already."""
+        c = self.server.contracts[f"{wtype}-{player.lower()}"]
+        for i, role in enumerate(("pay", {"mira": "drop", "tomas": "produce", "dorin": "output", "odette": "stock"}[wtype])):
+            c["chests"][role] = f"{20 + i},64,{len(wtype)}"
+            c["has"].add(role)
+        return c
+
 
 class TestHireConsent(WorkerCase):
     QUESTIONS = ("anyone I can hire?", "can I hire Dorin", "thuê được ai không", "giá bao nhiêu", "tell me about Dorin", "is Dorin any good?")
@@ -247,17 +255,25 @@ class TestHireFlow(WorkerCase):
     async def test_spawns_on_dry_ground_with_floored_coordinates(self) -> None:
         self.server.dry_cells = [(12, 65, -11), (10, 65, -9)]
         await self.hire("dorin")
-        spawn = self.server.ran("player Dorin_Deepdelve spawn")[0]
+        spawn = self.server.ran("player Dorin spawn")[0]
         self.assertIn("spawn at 12.5 65.0 -10.5", spawn)
 
-    async def test_bot_name_is_not_a_mojang_account_and_old_mods_get_the_plain_one(self) -> None:
+    async def test_every_npc_wears_its_own_plain_name(self) -> None:
+        cfgs = [*self.d.role_cfgs.values(), *self.d.roaming_cfgs.values(), self.d.god_cfg, *self.d.worker_catalog.characters.values()]
+        self.assertGreater(len(cfgs), 40)
+        for cfg in cfgs:
+            self.assertRegex(cfg["mc_name"], r"^[A-Z][a-z]+$")
+            self.assertIn(cfg["mc_name"], cfg["display_name"].split())
+
+    async def test_bot_name_may_differ_from_the_id_and_old_mods_get_the_plain_one(self) -> None:
+        self.d.worker_catalog.characters["dorin"]["mc_name"] = "Dorin_Smith"
         await self.hire("dorin")
-        self.assertEqual(self.server.bots, {"Dorin_Deepdelve"})
+        self.assertEqual(self.server.bots, {"Dorin_Smith"})
         self.assertEqual(self.server.contracts["dorin-p01"]["worker"], "dorin")
         await self.say("@dorin quit")
         await self.say("@dorin yes")
         self.assertEqual(self.server.bots, set())
-        self.server.refuse = {"humanai worker register Dorin_Deepdelve": "Incorrect argument for command"}
+        self.server.refuse = {"humanai worker register Dorin_Smith": "Incorrect argument for command"}
         self.server.bot_names.clear()
         await self.hire("dorin")
         self.assertEqual(self.server.bots, {"Dorin"})
@@ -278,12 +294,11 @@ class TestHireFlow(WorkerCase):
         await self.say("@mira start")
         c = self.server.contracts["mira-p01"]
         self.assertEqual(c["zone"], (0, 64, -20, 20, 70, 0))
-        self.assertEqual(c["has"], {"pay", "drop"})
+        self.assertEqual(c["has"], set(), "she puts down no chest of her own")
         self.assertIn("Mira", self.server.bots)
 
-    async def test_tomas_gets_field_chests_and_pen(self) -> None:
+    async def test_tomas_gets_a_pen(self) -> None:
         await self.hire("tomas")
-        self.assertEqual(self.server.contracts["tomas-p01"]["has"], {"pay", "produce", "supply"})
         await self.say("@tomas feed the animals")
         self.assertEqual(self.server.contracts["tomas-p01"]["feeding"], "false")
         self.mark("30,64,0", "40,66,10")
@@ -305,7 +320,6 @@ class TestHireFlow(WorkerCase):
     async def test_odette_from_offer_to_selling(self) -> None:
         await self.hire("odette")
         c = self.server.contracts["odette-p01"]
-        self.assertIn("pay", c["has"])
         self.server.chest_in_sight["P01"] = "11,64,-9"
         await self.say("@odette this is my stock chest")
         self.assertEqual(c["chests"]["stock"], "11,64,-9")
@@ -315,8 +329,9 @@ class TestHireFlow(WorkerCase):
         self.assertEqual(c["allow"], {})
 
     async def test_dorin_from_hire_to_digging_and_reattach_keeps_the_tunnel(self) -> None:
-        shown = await self.hire("dorin")
-        self.assertIn("tunnel", shown)
+        await self.hire("dorin")
+        self.equip("dorin")
+        self.assertIn("tunnel", await self.say("@dorin status"))
         shown = await self.say("@dorin đào cầu thang xuống Y -54, rồi hầm ngang 200 khối về hướng Bắc")
         self.assertIn("118", shown)
         self.assertIn("200", shown)
@@ -382,7 +397,7 @@ class TestHireFlow(WorkerCase):
 
     async def test_mira_asks_for_labels(self) -> None:
         await self.hire("mira")
-        c = self.server.contracts["mira-p01"]
+        c = self.equip("mira")
         c.update(funds=5, labels=0)
         self.assertIn("this chest is for wood", await self.say("@mira status"))
         c["labels"] = 3
@@ -411,18 +426,12 @@ class TestHireFlow(WorkerCase):
         self.assertIn("odette-p01", self.server.contracts)
 
     async def test_failed_setup_is_undone(self) -> None:
-        for cmd, wtype in (("worker setzone", "mira"), ("tomas addfield", "tomas"), ("worker placekit", "mira"), ("mira start", "mira")):
+        for cmd, wtype in (("worker setzone", "mira"), ("tomas addfield", "tomas"), ("mira start", "mira")):
             with self.subTest(cmd=cmd):
-                self.server.refuse = {f"humanai {cmd}": "ERR no_space" if "kit" in cmd else "ERR claimed_by:bob"}
+                self.server.refuse = {f"humanai {cmd}": "ERR claimed_by:bob"}
                 shown = await self.hire(wtype)
                 self.assertEqual((self.server.contracts, self.server.bots), ({}, set()))
                 self.assertIsNone(RAW.search(shown), shown)
-
-    async def test_existing_chest_replaces_a_kit_that_does_not_fit(self) -> None:
-        self.server.refuse = {"humanai worker placekit": "ERR kit_limit_3_per_day"}
-        self.server.chest_in_sight["P01"] = "9,64,-9"
-        await self.hire("mira")
-        self.assertEqual(self.server.contracts["mira-p01"]["chests"]["pay"], "9,64,-9")
 
     async def test_chest_tapped_with_the_wand(self) -> None:
         await self.hire("dorin")
@@ -509,7 +518,7 @@ class TestControlAndUpkeep(WorkerCase):
         await self.say("@dorin quit")
         await self.say("@dorin yes")
         self.assertEqual(self.server.ran("give P01 minecraft:emerald"), ["give P01 minecraft:emerald 8"])
-        self.assertNotIn("Dorin_Deepdelve", self.server.bots)
+        self.assertNotIn("Dorin", self.server.bots)
 
     async def test_wakes_at_the_work_site_never_at_a_made_up_place(self) -> None:
         await self.hire("mira")
@@ -562,7 +571,7 @@ class TestControlAndUpkeep(WorkerCase):
         await self.mem.close()
         self.d, self.mem = await self.boot({"worker_dorin": False})
         await self.event("WORKER_IDLE_LOGOUT dorin P01 dorin")
-        self.assertNotIn("Dorin_Deepdelve", self.server.bots)
+        self.assertNotIn("Dorin", self.server.bots)
 
     async def test_summary_and_new_rate_when_the_owner_returns(self) -> None:
         await self.hire("mira")
@@ -610,7 +619,7 @@ class TestControlAndUpkeep(WorkerCase):
         await self.hire("dorin")
         await self.say("@dorin dig north 20")
         await self.say("@dorin yes")
-        c = self.server.contracts["dorin-p01"]
+        c = self.equip("dorin")
         for reason, remedy in (("obstacle:player_built", True), ("no_cobble", True), ("output_missing", True), ("output_full", False)):
             with self.subTest(reason=reason):
                 self.server.log.clear()
@@ -676,12 +685,12 @@ class TestOdetteTasks(WorkerCase):
         self.assertIn("odette", self.d._active_workers)
         await self.say("@odette no")
         self.assertTrue(self.server.ran("humanai odette cooldown P01 decline"))
-        self.assertNotIn("Odette_Broker", self.server.bots)
+        self.assertNotIn("Odette", self.server.bots)
         await self.event(offer.format("P01"))
         self.d._odette_pending_offers["p01"]["expires_at"] = time.time() - 1
         await self.d._tick_odette_offers(time.time())
         self.assertTrue(self.server.ran("humanai odette cooldown P01 ignore"))
-        self.assertNotIn("Odette_Broker", self.server.bots)
+        self.assertNotIn("Odette", self.server.bots)
         self.assertEqual(self.server.contracts, {})
 
     async def test_delivery_takes_the_goods_and_pays_no_emeralds(self) -> None:

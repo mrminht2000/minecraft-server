@@ -30,8 +30,15 @@ class WorkerServer(FakeRcon):
         self.quests_done: list[str] = []
         self.villagers = "VILLAGERS minecraft:farmer"
         self.wands: set[str] = set()  # players who carry a Surveyor's Wand
+        self.floor_in_sight: dict[str, str] = {}  # player -> the free cell where a chest would stand
+        self.kits: set[str] = set()  # chests the mod put down, "x,y,z"
+        self.goods: set[str] = set()  # chests with something in them
+        self.gone: set[str] = set()  # broken chests
+        self.knows_chest_orders = True  # False: a server mod from before players chose the chests
         self.look: dict[str, str] = {}  # player -> the cells he looks at, "x,y,z/x,y,z" for a double chest
         self.feet: dict[str, str] = {}
+        self.knows_caving = True  # False: a server mod from before Dorin went caving
+        self.cave = {"fee": 0, "paid": 0, "ore": 0, "torches": 0, "bond": 10, "free": "true"}
 
     async def command(self, cmd: str) -> str:
         self.down = self.down or bool(self.down_before and self.down_before in cmd)
@@ -98,6 +105,8 @@ class WorkerServer(FakeRcon):
                 "at": "none", "zone": None, "allow": {}, "feeding": "false", "cap": 24, "chests": {},
                 "boxes": [],
             }
+            if w[1] == "dorin" and self.knows_caving:
+                self.contracts[cid]["cave"] = 0
             return f"CREATED id={cid} worker={self.contracts[cid]['worker']} extra=false mult=1.00"
         if op == "sel":
             sel = self.selection.get(w[1])
@@ -119,6 +128,8 @@ class WorkerServer(FakeRcon):
             return "WORKER " + self._describe(c)
         if op == "stop":
             del self.contracts[w[1]]
+            for at in c["chests"].values():
+                self._release(at)
             self.bots.discard(self._bot(c))
             return f"STOPPED id={w[1]} refund=0 items={c['escrow']} emeralds={c['credit']} escrow_left=0"
         if op == "called":
@@ -141,8 +152,26 @@ class WorkerServer(FakeRcon):
             c["zone"] = tuple(int(v) for v in w[3:9])
             c["at"] = ",".join(w[3:6])
             return f"ZONE_SET id={w[1]}"
-        if op == "placekit":
-            return self._chest(c, "pay", w[2:5])
+        if op in {"placechest", "takechest"} and not self.knows_chest_orders:
+            return "Unknown or incomplete command, see below for error"
+        if op == "placechest":
+            at = self.floor_in_sight.get(w[3])
+            if not at:
+                return "ERR no_space"
+            reply = self._chest(c, w[2], at.split(","))
+            self.kits.add(at)
+            return reply.replace("CHEST_SET", "CHEST_PLACED")
+        if op == "takechest":
+            at = self.chest_in_sight.get(w[2], "")
+            if at not in self.kits:
+                return "ERR no_kit_there"
+            if any(at in o["chests"].values() for o in self.contracts.values() if o is not c):
+                return "ERR kit_shared"
+            if at in self.goods:
+                return "ERR kit_not_empty"
+            self._forget(c, "chest", at)
+            self._release(at)
+            return f"CHEST_TAKEN id={w[1]} pos={at}"
         if op == "usechest":
             pos = self.chest_in_sight.get(w[3])
             return self._chest(c, w[2], pos.split(",")) if pos else "ERR no_chest_in_sight"
@@ -169,12 +198,25 @@ class WorkerServer(FakeRcon):
                 c["has"].discard("pen")
         return f"FORGOTTEN id={c['id']} kind={kind}" if gone else "ERR not_used"
 
+    def _release(self, at: str) -> None:
+        if at in self.kits - self.goods and not any(at in o["chests"].values() for o in self.contracts.values()):
+            self.kits.discard(at)
+
     def _chest(self, c: dict[str, Any], role: str, pos: list[str]) -> str:
+        at, crew = ",".join(pos), self.contracts.values()
+        if role == "drop" and any(o["chests"].get("pay") == at for o in crew):
+            return "ERR same_as_pay"
+        if role == "pay" and any(o["chests"].get("drop") == at for o in crew):
+            return "ERR same_as_drop"
+        if any(at in o["chests"].values() for o in crew if o["owner"] != c["owner"]):
+            return "ERR claimed_by:other"
+        old = c["chests"].get(role, "")
         c["has"].add(role)
-        c["chests"][role] = ",".join(pos)
+        c["chests"][role] = at
+        self._release(old)
         if c["at"] == "none":
             c["at"] = ",".join(pos)
-        return f"CHEST_SET id={c['id']} role={role}"
+        return f"CHEST_SET id={c['id']} role={role} pos={at}"
 
     def _bot(self, c: dict[str, Any]) -> str:
         """The server finds a bot by its worker id, or by the name registered for that id."""
@@ -184,7 +226,7 @@ class WorkerServer(FakeRcon):
         shown = {k: v for k, v in c.items() if k not in {"zone", "allow", "chests", "feeding", "cap", "plan", "boxes", "sales", "ripe"}}
         if c["type"] == "tomas" and "fields" not in c:
             shown["fields"] = sum(kind == "field" for kind, _ in c["boxes"])
-        shown["has"] = "+".join(sorted(c["has"])) or "none"
+        shown["has"] = "+".join(sorted(r for r in c["has"] if c["chests"].get(r) not in self.gone)) or "none"
         shown["online"] = str(self._bot(c) in self.bots).lower()
         return " ".join(f"{k}={v}" for k, v in shown.items())
 
@@ -198,8 +240,6 @@ class WorkerServer(FakeRcon):
             return "OK"
         if c is None:
             return "ERR not_found_or_not_mira"
-        if op == "placedrop":
-            return self._chest(c, "drop", w[2:5])
         if op == "label":
             c["label"] = " ".join(w[3:])
             return f"LABELED id={c['id']} drop=false misc=false cats=wood"
@@ -215,9 +255,6 @@ class WorkerServer(FakeRcon):
             return "OK"
         if c is None:
             return "ERR not_found_or_not_tomas"
-        if op == "placechests":
-            self._chest(c, "supply", w[2:5])
-            return self._chest(c, "produce", w[2:5])
         if op in {"addfield", "setpen"}:
             a, b = ([int(v) for v in w[i:i + 3]] for i in (2, 5))
             box = (*map(min, a, b), *map(max, a, b))
@@ -228,7 +265,41 @@ class WorkerServer(FakeRcon):
             c["feeding"], c["cap"] = w[2], int(w[3])
         return f"TOMAS id={c['id']} feeding={c['feeding']} cap={c['cap']} paused=false{c.get('ripe', '')}"
 
+    def _dorin_cave(self, w: list[str]) -> str:
+        """`humanai dorin cave start|do|status`: the pay chest pays from `funds`; time stands still."""
+        op, c, trip = w[0], self.contracts.get(w[1]), self.cave
+        if c is None:
+            return "ERR not_found"
+        if op == "status":
+            return (f"CAVE id={c['id']} minutes={c['cave']} torches={trip['torches']} ore={trip['ore']} bond={trip['bond']} "
+                    f"need=60 free={trip['free']}")
+        if op == "start":
+            minutes, fee, paid = int(w[2]), int(w[3]), w[4] == "true"
+            if not paid and c["funds"] < fee:
+                return f"ERR insufficient_funds need={fee} have={c['funds']}"
+            c["funds"] -= 0 if paid else fee
+            c["cave"] += minutes
+            trip.update(fee=trip["fee"] + fee, paid=trip["paid"] + minutes, torches=trip["torches"] + minutes // 20 * 128)
+            return f"CAVE_STARTED id={c['id']} minutes={c['cave']}"
+        order = w[2]
+        if order == "wait":
+            return f"CAVE_WAITS id={c['id']}"
+        if order in {"give", "giveall"}:
+            given, trip["ore"] = trip["ore"], 0
+            return f"CAVE_GAVE n={given} left=0"
+        if not c["cave"]:
+            return "ERR cave_none"
+        if order == "end":
+            refund, given = trip["fee"] * c["cave"] // trip["paid"], trip["ore"]
+            c["credit"] += refund
+            c["cave"] = 0
+            trip.update(fee=0, paid=0, ore=0, torches=0)
+            return f"CAVE_ENDED refund={refund} gave={given} left=0"
+        return f"CAVE_MODE mode={'stay' if order == 'halt' else order}"
+
     def _dorin(self, w: list[str], cmd: str) -> str:
+        if w[0] == "cave":
+            return self._dorin_cave(w[1:]) if self.knows_caving else "Unknown or incomplete command, see below for error"
         op, c = self._typed(w)
         if op in {"flag", "synccfg"}:
             return "OK"
@@ -242,8 +313,6 @@ class WorkerServer(FakeRcon):
         elif op == "addsegment":
             plan.append(tuple(w[2:6]))
             c["has"].add("plan")
-        elif op == "placeoutput":
-            return self._chest(c, "output", w[2:5])
         elif op == "start" and not plan:
             return "ERR missing_plan"
         return f"DORIN id={c['id']} step={c.get('step', '0/9' if plan else '0/0')}"

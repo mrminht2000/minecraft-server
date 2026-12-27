@@ -3,14 +3,12 @@ package dev.nguyenngocminh.mc1.humanai;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -29,9 +27,6 @@ import net.minecraft.world.level.block.PitcherCropBlock;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
-import net.minecraft.world.level.block.entity.SignBlockEntity;
-import net.minecraft.world.level.block.entity.SignText;
-import net.minecraft.world.level.block.entity.SignTextSlot;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.AABB;
@@ -62,7 +57,6 @@ public final class TomasFarmManager {
     private static final int WORK_ACTIONS_PER_TICK = 12;
     private static final int RESCAN_TICKS = 60 * 20;
     private static final int WALK_GIVE_UP_TICKS = 20 * 20;
-    private static final int CHEST_SPOT_RADIUS = 4;
     /** No neighbour updates and no drops: a crop that is two blocks tall must not break its own other half. */
     private static final int REPLACE_QUIETLY = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
 
@@ -207,54 +201,6 @@ public final class TomasFarmManager {
         c.dirty = true;
         manager.getWorkerManager().markDirty();
         return (produce ? "PRODUCE_SET" : "SUPPLY_SET") + " id=" + c.id + " pos=" + pos.getX() + "," + pos.getY() + "," + pos.getZ();
-    }
-
-    public String placeFarmChests(MinecraftServer server, String id, BlockPos origin) {
-        WorkerContractManager.WorkerContract c = getTomasContract(id);
-        if (c == null) return "ERR not_found_or_not_tomas";
-        ServerLevel lvl = WorkerContractManager.resolveLevelPublic(server, c.dimId);
-        if (lvl == null || !lvl.isLoaded(origin)) return "ERR unloaded";
-        BlockPos p1 = findChestSpot(lvl, c, origin);
-        if (p1 == null) return "ERR no_free_spot";
-        BlockPos p2 = p1.east();
-        if (BuilderJobManager.isBuildOwnershipEnabled()) {
-            String other = manager.getBuilderManager().findOtherOwnerInBox(lvl, p1, p2, c.ownerLower);
-            if (other != null) return "ERR claimed_by:" + other;
-        }
-        placeLabeledChest(lvl, p1, "Produce");
-        placeLabeledChest(lvl, p2, "Supply");
-        c.produceChestPos = p1;
-        c.supplyChestPos = p2;
-        c.produceKitPlaced = true;
-        c.supplyKitPlaced = true;
-        c.dirty = true;
-        manager.getWorkerManager().markDirty();
-        return "FARM_CHESTS_PLACED id=" + c.id;
-    }
-
-    /** Nearest spot with room for two chests and their signs, on solid ground outside the fields. Nothing is replaced. */
-    private static BlockPos findChestSpot(ServerLevel lvl, WorkerContractManager.WorkerContract c, BlockPos origin) {
-        BlockPos best = null;
-        for (int dx = -CHEST_SPOT_RADIUS; dx <= CHEST_SPOT_RADIUS; dx++) {
-            for (int dz = -CHEST_SPOT_RADIUS; dz <= CHEST_SPOT_RADIUS; dz++) {
-                for (int dy = -2; dy <= 2; dy++) {
-                    BlockPos p = origin.offset(dx, dy, dz);
-                    if (best != null && p.distSqr(origin) >= best.distSqr(origin)) continue;
-                    if (isFreeChestSpot(lvl, c, p) && isFreeChestSpot(lvl, c, p.east())) best = p;
-                }
-            }
-        }
-        return best;
-    }
-
-    private static boolean isFreeChestSpot(ServerLevel lvl, WorkerContractManager.WorkerContract c, BlockPos pos) {
-        if (!lvl.isLoaded(pos) || !lvl.getBlockState(pos).isAir() || !lvl.getBlockState(pos.above()).isAir()) return false;
-        BlockPos floor = pos.below();
-        if (!lvl.getBlockState(floor).isFaceSturdy(lvl, floor, Direction.UP)) return false;
-        for (H2TomasPolicy.FieldBox f : c.farmFields) {
-            if (f.contains(pos.getX(), pos.getY(), pos.getZ())) return false;
-        }
-        return true;
     }
 
     public String setPen(MinecraftServer server, String id, BlockPos a, BlockPos b) {
@@ -1221,26 +1167,6 @@ public final class TomasFarmManager {
         if (seed != null) st.plantedBySeed.merge(seed, 1, Integer::sum);
         if (b == Blocks.CARROTS) st.plantedBySeed.merge(Items.CARROT, 0, Integer::sum);
         if (b == Blocks.POTATOES) st.plantedBySeed.merge(Items.POTATO, 0, Integer::sum);
-    }
-
-    private static void placeLabeledChest(ServerLevel lvl, BlockPos pos, String label) {
-        lvl.setBlockAndUpdate(pos, Blocks.CHEST.defaultBlockState());
-        BlockPos sp = pos.above();
-        if (lvl.getBlockState(sp).isAir()) {
-            lvl.setBlockAndUpdate(sp, Blocks.OAK_SIGN.defaultBlockState());
-            if (lvl.getBlockEntity(sp) instanceof SignBlockEntity sb) {
-                List<Component> lines = List.of(
-                        Component.literal(label),
-                        Component.literal("Tomas"),
-                        Component.empty(),
-                        Component.empty()
-                );
-                sb.setText(new SignText(lines, lines, DyeColor.BLACK, false), SignTextSlot.FRONT);
-                sb.setChanged();
-                SaveGuard.markBlock(lvl, sp);
-            }
-        }
-        SaveGuard.markBlock(lvl, pos);
     }
 
     /** Keeps the fields (and the chests beside them) loaded. A chunk someone else keeps loaded is used but never claimed. */

@@ -421,7 +421,7 @@ public final class KestrelScoutManager {
         }
     }
 
-    private static void standStill(ServerPlayer bot) {
+    static void standStill(ServerPlayer bot) {
         if (bot instanceof carpet.fakes.ServerPlayerInterface spi) {
             var p = spi.getActionPack();
             p.setForward(0.0f);

@@ -1,8 +1,8 @@
-# Hướng dẫn thử trên VPS: nhánh `refactor/english-replies`
+# Hướng dẫn thử trên VPS: nhánh `feat/dorin-caving`
 
 Dành cho agent thực thi trên VPS. Việc của bạn là chạy thử trên server test tách biệt và báo kết quả thật.
 
-**Trạng thái:** PR #22 tới #27 đã merge. Nhánh này thêm: NPC luôn trả lời tiếng Anh, 60 lỗi đã sửa (mục 2.8), tính năng mới (mục 2.9). Bắt đầu từ mục 0. Người viết code cập nhật file này trong nhánh mỗi khi có việc mới.
+**Trạng thái:** PR #22 tới #29 đã merge. Nhánh này thêm: Dorin đi hang (mục 2.11), người chơi chọn rương cho thợ (mục 2.12), tên NPC gọn (mục 2.13). Các mục 2.8 tới 2.10 đã vào `main` nhưng chưa được thử trên server thật. Bắt đầu từ mục 0. Người viết code cập nhật file này trong nhánh mỗi khi có việc mới.
 
 **Jar do CI build:** workflow `CI - Build Java Mod` build jar, chạy test Java, rồi tự commit `build(mod): jar for …` vào nhánh, kèm `MODS_SYNC_REV` mới. **Không commit jar build tay.** Thử tại chỗ bằng `scripts/build-human-ai-mod.sh`; xong thì trả file jar về như trong Git.
 
@@ -13,8 +13,8 @@ Dành cho agent thực thi trên VPS. Việc của bạn là chạy thử trên 
 3. Pyflakes, toàn bộ unittest, `docker compose config`.
 4. Khởi động server test với đủ mod trong `mods/server-mods.txt` và jar lấy từ nhánh: 0 lỗi mixin. Chạy `test_hp6` 2 lần, `test-phase-hp.py --mode full`: đạt hết.
 5. Jar và `ai-director` phải lên cùng nhau. Thử thêm hai cách lệch: jar mới với director của `main`, và jar của `main` với director mới. Khởi động được, trò chuyện được, không có vòng lặp lỗi trong log.
-6. Làm mục 2.8, 2.9, 2.10, rồi 2.5e, 2.5b tới 2.5d, cuối cùng mục 3. Mục 2.1 tới 2.7 đã đạt ở lượt trước thì chỉ chạy lại khi còn thời gian.
-7. Báo ngay khi mục 2.8 tới 2.10 xong, không đợi mục 3.
+6. Làm mục 2.13, 2.12, 2.11, rồi 2.8, 2.9, 2.10, rồi 2.5e, 2.5b tới 2.5d, cuối cùng mục 3. Mục 2.1 tới 2.7 đã đạt ở lượt trước thì chỉ chạy lại khi còn thời gian.
+7. Báo ngay khi mục 2.11 tới 2.13 xong, rồi báo tiếp sau 2.8 tới 2.10. Không đợi mục 3.
 
 ## 1. Build
 
@@ -172,7 +172,7 @@ Thử cả khi LLM bật và tắt. Đếm Emerald và đồ trước, sau mỗi
 1. Dorin đang đào: "stop", "dừng", "đừng đào nữa" thì nghỉ; "continue" thì làm tiếp; "you're fired" phải hỏi lại.
 2. "@dorin dig stairs down to y 40", "yes": nhắc bỏ đá cuội và đuốc. Xong rồi nói "dig down to y 20": nhận.
 3. Hầm đi qua quặng và gần Bell: quặng trong lòng hầm vào rương; "@dorin status" rồi "yes" thì đào tiếp.
-4. Đập rương đồ đào khi Dorin đang làm, đặt rương mới rồi chỉ cho anh ta: tự làm tiếp.
+4. Đập rương đồ đào khi Dorin đang làm, đặt rương mới, nhìn vào nó rồi nói "this one": tự làm tiếp.
 5. Mira với kho chưa dán nhãn: được nhắc một lần. 64 Emerald: không báo sắp hết lương.
 6. Tomas với ruộng đã cuốc nhưng trống: báo thiếu hạt; bỏ hạt vào rương vật tư thì tự gieo.
 7. Odette chào ở làng, đi xa hơn 100 block rồi "yes": được gọi quay lại. Cho bán món không ai mua: nêu đúng lý do.
@@ -257,6 +257,50 @@ Phần này cần cả jar mới và director mới. Mục nào chỉ client th�
 7. Đang mở cửa sổ mua bán hoặc đang trả tiền thì `on`: không mất Emerald, không mất đồ, không nhân đôi.
 8. `on`, tắt director, bật lại, rồi `off`: như trên, không hoàn hai lần.
 
+### 2.11 Đi hang cùng Dorin
+Bật `AI_WORKER_DORIN=true`, cần cả jar mới và director mới. Thuê Dorin qua Orin trước. Đếm Emerald và đồ trước, sau mỗi bước. Khung sáng chỉ client thật mới thấy.
+1. `@dorin đi hang với tôi 1 tiếng`, rồi `no`: báo 18 Emerald, không mất gì. `@dorin how does caving work?`: không mất gì.
+2. `@dorin come caving with me`, `yes`, với rương lương có tiền, rồi với rương trống: lần sau trừ đúng 6 Emerald trong túi. Dorin tới cạnh bạn trong khoảng 20 giây, kể cả khi đang đào hầm ở xa.
+3. Vào hang tối: đuốc cắm thưa đều, không cắm hai lần một chỗ, không cắm trong nhà. Than, sắt, đồng lộ ra được đào cả mạch. Quặng trong vòng 24 block quanh Bell và quặng dưới chân bạn còn nguyên.
+4. Gặp kim cương: báo tọa độ một lần, khung sáng xuyên đá, Dorin không tự đào. `đào giúp ta`: đào hết mạch, khung biến mất. Trong Nether ở Y 15: nghe được ancient debris trong đá, đào được cạnh lava mà không có lava chảy ra.
+5. Chạy xa hơn 32 block, rơi xuống tầng dưới, chết rồi hồi sinh: Dorin theo kịp. Qua cổng Nether rồi quay lại: Dorin có mặt sau khoảng 20 giây, giờ không chạy lúc vắng mặt.
+6. Dưới sâu, có lối đi bộ: `đưa ta lên mặt đất` thì dẫn đi và chờ. Trong hốc kín: đào bậc thang, đi lên không phải nhảy khi có đá cuội. Đứng chắn ngay trước Dorin: anh ta chờ và nhắc. Bên dưới hồ: rẽ hướng khác hoặc dừng và nói lý do, nước không tràn. Trong Nether: dẫn về chỗ đã vào.
+7. `stop`, `wait here`, `follow me`, `how long left?`: đúng nghĩa. `@sera follow me` vẫn là của Sera.
+8. Túi đầy rồi `give me the ore`: không món nào rơi hay mất, phần còn lại vẫn ở chỗ Dorin. Vứt đuốc cho Dorin khi hết đuốc: anh ta dùng.
+9. Còn khoảng 15 phút, `that's enough`: trả quặng, 4 Emerald vào số dư, một lần. Việc đào hầm dở đi tiếp đúng chỗ. Làm lại nhưng thoát game 6 phút: vào lại được báo, hoàn một lần.
+10. Khởi động lại director, rồi cả server, giữa chuyến: vào lại trong 5 phút thì giờ, đuốc, quặng còn nguyên. Khung sáng cũ không còn.
+11. Hai người chung một Dorin: khi A đi hang, `@dorin status` của B báo chỗ trong hàng. B xin đi hang: được gọi khi tới lượt.
+12. Đang đi hang thì `!spawntoggle on`: Dorin và khung sáng biến mất, quặng và tiền chưa dùng về rương hoặc túi đúng một lần.
+13. Đi hang hoặc đào hầm tới đủ 60 điểm (`humanai dorin cave status dorin-<tên>`, trường `bond`): báo cuốc mới một lần, quặng rơi nhiều hơn.
+14. Đo MSPT khi hai người đi hang lớn cùng Dorin và Brokk, và lúc tìm đường lên.
+
+### 2.12 Rương do người chơi chọn
+Cần cả jar mới và director mới, bật Mira, Tomas, Dorin, Odette và `BRAM_CONTRACT_V2=true`. Đếm Emerald và đồ trước, sau mỗi bước.
+1. Thuê từng thợ giữa nơi hoang vắng: không có rương hay biển nào tự mọc ra. Câu đầu tiên hỏi rương lương. Không nhìn rương mà nói "this one": được nhắc nhìn vào rương. "rương này được không?", "no": không chọn gì.
+2. Khởi động lại director, rồi cả server, khi chưa trả lời: `@dorin status` hỏi lại. Nhìn vào rương, nói "rương này": xác nhận kèm tọa độ, rồi hỏi rương tiếp theo.
+3. Trả lời khi đang nhìn: biển trên rương, barrel, nửa bên kia của rương đôi: nhận đúng rương. Rương loot chưa mở, rương lương của người khác: từ chối và nói lý do.
+4. "đặt rương ở đây" khi nhìn đất trống, cỏ, sát tường, dưới trần thấp, mặt nước, ruộng, trên một rương khác: chỉ đặt chỗ trống có nền cứng, rương và biển quay về phía bạn, không đè block nào. Rương thứ tư trong ngày: từ chối.
+5. Thuê thợ thứ hai gần đó: câu hỏi nêu tên và tọa độ rương của thợ thứ nhất. "dùng chung với Mira", "chung rương": nhận đúng rương đó.
+6. Ba thợ chung một rương có 5 Emerald và 1 Emerald Block, cùng làm: tổng lương đã trả + số dư + còn trong rương không đổi. Hết tiền: mỗi thợ báo một lần. Nạp lại: tự làm tiếp.
+7. "this is the pay chest for everyone" / "rương này trả lương cho tất cả": mọi thợ và Bram đổi rương, hợp đồng của người khác giữ nguyên.
+8. Lấy rương lương làm rương chung của Mira, và ngược lại: bị từ chối. Dán nhãn Mira rồi chọn rương đó làm rương lương cho Dorin: Mira không cất vào và không lấy Emerald ra.
+9. Hai thợ chung một rương do thợ đặt: cho một người nghỉ, rương còn. Cho người kia nghỉ khi rương rỗng: rương và biển biến mất. Còn đồ thì rương ở lại.
+10. "dọn rương đi" khi nhìn rương đó: còn đồ hoặc còn người dùng chung thì từ chối; rỗng thì dọn. Nhìn rương của bạn: từ chối.
+11. Đập rương lương và rương đồ đào khi thợ đang làm, sau khi thuê hơn 20 phút: hỏi đúng rương bị mất, đợi thêm 20 phút. Chỉ rương mới: tự làm tiếp.
+12. Thế giới có hợp đồng và rương từ bản trước: vẫn chạy, vẫn "dọn rương đi" được, vẫn tự dọn khi hết hợp đồng.
+13. Jar cũ với director mới: "đặt rương ở đây" không đặt gì, chỉ dùng rương đang nhìn. Jar mới với director cũ: thuê Mira, Tomas, Odette khi đang nhìn một rương thì được, không nhìn thì bị từ chối bằng lời.
+
+14. Thuê Dorin ở Orin và Bram ở Cedric, nhìn vào rương rồi chỉ nói "this one" hoặc "rương này", không kèm `@tên`, có người khác đứng cạnh: đúng thợ đó nhận rương, thương nhân không trả lời thay.
+15. Đập rương chung của Mira và rương hàng của Odette sau khi thuê hơn 20 phút: hỏi đúng rương đó, đợi 20 phút rồi mới về.
+
+### 2.13 Tên và khởi động
+Cập nhật cả hai container cùng lúc.
+1. Khởi động cả hai container. Log `ai-director` không có `Could not register project NPC names`, không có `The server refused the NPC name`. Trong 1 phút, `@god hello` có God.
+2. Gọi Odette và thuê Dorin: bảng Tab và tên trên đầu là `Odette`, `Dorin`, chữ đầu viết hoa, không có `_`. Đây là hai tên có tài khoản Mojang viết thường, nên phải thử khi server ra được Internet.
+3. Lần lượt cho mọi thương nhân, NPC PvP, đồng đội, thợ và God xuất hiện: tên trong `/list` viết đúng như trong `ai-director/personas`, skin đúng ngay khi hiện ra.
+4. Khởi động lại server, làm lại bước 2. `usercache.json` có NPC với UUID offline. Người chơi thật vào lại vẫn giữ đồ, vị trí, quyền op và whitelist.
+5. Thế giới từng có `Odette_Broker`, `Dorin_Deepdelve` đang làm việc: sau khi nâng cấp chỉ còn một Odette, một Dorin, hợp đồng và rương còn nguyên.
+
 ## 3. Thử sau, khi mục 2 đạt (bật từng cờ trên server test)
 
 - **Đồng đội v2, Bram v2:** đồng đội chết, chủ thoát, director khởi động lại khi không ai online: số dư giữ nguyên. Bram chuyển nhà tới 50% thì khởi động lại riêng Minecraft, rồi riêng director: việc xong, tổng block không đổi.
@@ -264,9 +308,9 @@ Phần này cần cả jar mới và director mới. Mục nào chỉ client th�
 
 ### Thuê thợ qua chat: bật `AI_WORKER_DORIN`, rồi lần lượt các thợ khác
 
-1. Hỏi Orin "anyone I can hire?": không có hợp đồng, không có bot. Nói "yes": Dorin hiện trên đất khô, tên `Dorin_Deepdelve`. Làm lại khi đang bơi xa bờ: bị từ chối.
-2. "@dorin dig north 100 blocks" rồi "yes": rương đặt cạnh hầm, không đè block nào. Có Emerald thì bắt đầu đào.
-3. Khoanh kho bằng Wand, thuê Mira, chỉ một rương đôi có sẵn làm rương lương.
+1. Hỏi Orin "anyone I can hire?": không có hợp đồng, không có bot. Nói "yes": Dorin hiện trên đất khô, tên `Dorin`. Làm lại khi đang bơi xa bờ: bị từ chối.
+2. Chỉ rương lương và rương đồ đào (mục 2.12), "@dorin dig north 100 blocks" rồi "yes": không có rương nào tự xuất hiện. Có Emerald thì bắt đầu đào.
+3. Khoanh kho bằng Wand, thuê Mira, nhìn vào một rương đôi có sẵn, nói "this one".
 4. Dừng Dorin khi đang giữ cuốc của bạn, các rương và túi đều đầy: cuốc còn nguyên qua khởi động lại, có chỗ thì trả.
 5. Lấy hết Emerald: thợ rời đi sau khoảng 2 phút, nạp lại thì quay về.
 6. Khởi động lại riêng Minecraft: cờ và giá được gửi lại. Tắt cờ: đồ được trả, bot rời server.
@@ -278,7 +322,7 @@ Phần này cần cả jar mới và director mới. Mục nào chỉ client th�
 12. **Odette:** hết hàng rồi đi xa cho chunk đóng, có người chơi khác online: quay lại sau khoảng 10 phút, không sớm hơn, không lặp câu chat. Kim la bàn đã gắn Lodestone không bị bán.
 13. **Mira:** rương có biển người chơi tự ghi: từ chối dán nhãn, chữ giữ nguyên.
 14. Rương lương ở xa, hợp đồng chưa trả lương: sau mỗi lần Java nạp chunk để xem rương, và sau khi tắt server giữa lúc đó, `/forceload query` không còn chunk ấy.
-15. Đang chưa nạp chunk rương lương mà đặt hầm mới: rương cũ giữ nguyên, không có rương thứ hai. Thay rương được cấp bằng barrel rồi kết thúc hợp đồng: barrel còn nguyên.
+15. Đang chưa nạp chunk rương lương mà đặt hầm mới: rương cũ giữ nguyên. Đập rương thợ đã đặt, thay bằng barrel hoặc rương của mình đúng chỗ đó, chọn lại rồi kết thúc hợp đồng: barrel và rương còn nguyên.
 16. Bản build thử ném lỗi trong một hợp đồng Tomas (không commit): server không sập, chủ nhận một câu báo, hợp đồng của người khác vẫn chạy.
 
 ## 4. Luật an toàn

@@ -267,6 +267,7 @@ public final class HumanAiManager {
     private final TomasFarmManager tomasManager = new TomasFarmManager();
     private final OdetteBrokerManager odetteManager = new OdetteBrokerManager();
     private final DorinMinerManager dorinManager = new DorinMinerManager();
+    private final DorinCaveManager caveManager = new DorinCaveManager(this);
     private final KestrelScoutManager kestrelManager = new KestrelScoutManager();
     private final NpcNavigator navigator = new NpcNavigator();
     private final NpcIdleLife idleLife = new NpcIdleLife();
@@ -331,6 +332,10 @@ public final class HumanAiManager {
 
     public DorinMinerManager getDorinManager() {
         return dorinManager;
+    }
+
+    public DorinCaveManager getCaveManager() {
+        return caveManager;
     }
 
     public KestrelScoutManager getKestrelManager() {
@@ -1851,7 +1856,7 @@ public final class HumanAiManager {
         return stack;
     }
 
-    private static void applyEnchantLvl(
+    static void applyEnchantLvl(
             ItemStack stack,
             net.minecraft.core.Registry<net.minecraft.world.item.enchantment.Enchantment> reg,
             net.minecraft.resources.ResourceKey<net.minecraft.world.item.enchantment.Enchantment> key,
@@ -2449,6 +2454,7 @@ public final class HumanAiManager {
         tickWorkers("tomas", () -> tomasManager.tick(server, serverTick));
         tickWorkers("odette", () -> odetteManager.tick(server, serverTick));
         tickWorkers("dorin", () -> dorinManager.tick(server, serverTick));
+        tickWorkers("cave", () -> caveManager.tick(server, serverTick));
         tickWorkers("kestrel", () -> kestrelManager.tick(server, serverTick));
         tickBubbles(server);
         tickTempBlocks();

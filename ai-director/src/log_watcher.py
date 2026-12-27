@@ -149,6 +149,9 @@ def parse_line_event(line: str) -> LogEvent | None:
         if m_dsr:
             coords = m_dsr.group(5) or ""
             return LogEvent(f"{m_dsr.group(1).lower()}_stop_reason", m_dsr.group(3), f"{m_dsr.group(2)}|{m_dsr.group(4)}|{coords}")
+        m_dcv = re.match(r"^DORIN_CAVE\s+([A-Za-z0-9_]+)\s+([A-Za-z0-9_]+)\s+([a-z_]+)\s+([A-Za-z0-9_:=, -]+)$", payload)
+        if m_dcv:
+            return LogEvent("dorin_cave", m_dcv.group(2), f"{m_dcv.group(1)}|{m_dcv.group(3)}|{m_dcv.group(4)}")
         m_dtm = re.match(r"^DORIN_TORCH_MISSING\s+([A-Za-z0-9_]+)\s+([A-Za-z0-9_]+)$", payload)
         if m_dtm:
             return LogEvent("dorin_torch_missing", m_dtm.group(2), m_dtm.group(1))

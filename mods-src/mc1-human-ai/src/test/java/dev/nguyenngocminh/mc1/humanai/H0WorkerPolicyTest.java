@@ -91,6 +91,30 @@ public final class H0WorkerPolicyTest {
         check("unpaid_7d_expires", H0WorkerPolicy.isUnpaidExpired(1000L, 1000L + sevenDaysMs));
         check("kit_limit_allows_1_to_3", H0WorkerPolicy.canIssuePayChestKit(0) && H0WorkerPolicy.canIssuePayChestKit(2));
         check("kit_limit_blocks_4th", !H0WorkerPolicy.canIssuePayChestKit(3));
+        check("kit_goes_when_empty_and_unused", H0WorkerPolicy.takesKitAway(true, false, true));
+        check("kit_stays_while_shared", !H0WorkerPolicy.takesKitAway(true, true, true));
+        check("kit_stays_with_goods", !H0WorkerPolicy.takesKitAway(true, false, false));
+        check("own_chest_is_never_taken", !H0WorkerPolicy.takesKitAway(false, false, true));
+        for (String role : java.util.List.of("pay", "drop", "output", "produce", "stock", "supply")) {
+            H1MiraPlanner.SignRule rule = H1MiraPlanner.parseSignLabels(H0WorkerPolicy.kitSign(role, "dorin", "P01"));
+            check("kit_sign_sorts_nothing_" + role, rule.categories().isEmpty() && !rule.isMisc());
+        }
+
+        // Three workers share one chest: every Emerald is paid once, and the ones who get none are told so
+        H0WorkerPolicy.ChestInv shared = new H0WorkerPolicy.ChestInv(2, 1);
+        H0WorkerPolicy.PayState[] crew = {
+                new H0WorkerPolicy.PayState(0, 0, 0), new H0WorkerPolicy.PayState(0, 0, 0), new H0WorkerPolicy.PayState(0, 0, 0)
+        };
+        int refused = 0;
+        for (int round = 0; round < 12; round++) {
+            for (H0WorkerPolicy.PayState one : crew) {
+                if (!H0WorkerPolicy.deductOneEmerald(shared, one)) refused++;
+            }
+        }
+        checkEq("shared_chest_is_empty", 0, shared.totalEmeralds());
+        checkEq("shared_wages_are_exact", 11, crew[0].wagesPaid + crew[1].wagesPaid + crew[2].wagesPaid
+                + crew[0].creditBalance + crew[1].creditBalance + crew[2].creditBalance);
+        check("shared_chest_refuses_when_empty", refused > 0);
 
         // 4. Multiple multiplier math (floor units/E, ceil trip price, downward-only on quit)
         checkEq("mult_0_existing_is_1x", 1.0, H0WorkerPolicy.priceMultiplier(0, 50));

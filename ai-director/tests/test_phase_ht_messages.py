@@ -107,6 +107,8 @@ WORST_CASE_KWARGS = {
     "crops": "128",
     "ore": "diamond",
     "step": "1024",
+    "torches": "1152",
+    "cave": "6",
     # Companions
     "level": "5",
     "state": "lightly hurt",

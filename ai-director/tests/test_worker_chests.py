@@ -1,0 +1,470 @@
+"""The player chooses the chests of his workers: the question after the hire, sharing, putting one down and taking it away."""
+
+from __future__ import annotations
+
+import time
+import unittest
+from typing import Any
+
+from src.worker_chat import (
+    detect_worker_chat_intent, is_pay_for_all, parse_place_chest, parse_same_chest, picks_chest, takes_chest_away,
+)
+from tests.test_worker_desk import RAW, WorkerCase
+
+
+class ChestCase(WorkerCase):
+    def chests(self, wtype: str, player: str = "p01") -> dict[str, str]:
+        return self.server.contracts[f"{wtype}-{player}"]["chests"]
+
+    def look_at(self, at: str = "", player: str = "P01") -> None:
+        self.server.chest_in_sight.pop(player, None)
+        if at:
+            self.server.chest_in_sight[player] = at
+
+    async def restart(self, **extra: Any) -> None:
+        await self.mem.close()
+        self.d, self.mem = await self.boot(extra)
+
+
+class TestQuestionAfterTheHire(ChestCase):
+    async def test_nothing_is_chosen_for_the_player(self) -> None:
+        self.look_at("9,64,-9")
+        for wtype in ("mira", "tomas", "dorin", "odette"):
+            shown = await self.hire(wtype)
+            self.assertIn("Which chest shall hold my pay?", shown)
+            self.assertIn("place a chest here", shown)
+            self.assertEqual(self.chests(wtype), {}, "the chest in sight is not his yet")
+            self.assertIsNone(RAW.search(shown))
+        for word in ("placekit", "placedrop", "placechests", "placeoutput", "placechest", "usechest", "setchest"):
+            self.assertFalse(any(word in c for c in self.server.log), word)
+
+    async def test_a_bare_answer_takes_the_chest_in_sight_then_the_next_one_is_asked_for(self) -> None:
+        for wtype, role, asks in (("mira", "drop", "sort goods from"), ("tomas", "produce", "takes the harvest"),
+                                  ("dorin", "output", "takes what I dig"), ("odette", "stock", "goods to sell")):
+            for first, second in (("this one", "rương này"), ("yes", "đây"), ("cái này", "here")):
+                with self.subTest(worker=wtype, first=first):
+                    self.server.contracts.clear()
+                    self.server.bots.clear()
+                    await self.hire(wtype)
+                    self.look_at()
+                    self.assertIn("Look straight at the chest", await self.say(f"@{wtype} {first}"))
+                    self.look_at("9,64,-9")
+                    shown = await self.say(f"@{wtype} {first}")
+                    self.assertIn("I take my pay from the chest at 9, 64, -9.", shown)
+                    self.assertIn(asks, shown)
+                    self.look_at("12,64,-9")
+                    self.assertIn("12, 64, -9", await self.say(f"@{wtype} {second}"))
+                    self.assertEqual(self.chests(wtype), {"pay": "9,64,-9", role: "12,64,-9"})
+
+    async def test_the_answer_needs_no_name_right_after_the_hire(self) -> None:
+        for answer in ("this one", "rương này", "yes", "ngươi dùng rương này đi", "I choose this one", "you can use this chest"):
+            with self.subTest(answer=answer):
+                self.server.contracts.clear()
+                self.server.bots.clear()
+                await self.say("@orin hire Dorin")
+                await self.say("@orin yes")
+                self.look_at("9,64,-9")
+                self.assertIn("I take my pay from the chest at 9, 64, -9.", await self.say(answer))
+        # Long after the last word with any NPC, beside another player: words about a chest still find him, a bare yes does not
+        self.server.contracts["dorin-p01"]["chests"] = {}
+        self.d._chat_sessions.clear()
+        self.d._chest_asked_at = {"dorin-p01:pay": time.time() - 200.0}
+        self.assertEqual(await self.say("yes"), "")
+        self.assertIn("9, 64, -9", await self.say("this one"))
+        self.d._chest_asked_at = {"dorin-p01:output": time.time() - 400.0}
+        self.assertEqual(await self.say("this one"), "", "five minutes later it is talk among players again")
+
+    async def test_a_yes_long_after_the_question_or_in_a_cave_is_no_answer_to_it(self) -> None:
+        await self.hire("dorin")
+        self.look_at("9,64,-9")
+        self.d._chest_asked_at["dorin-p01:pay"] = time.time() - 600.0
+        await self.say("@dorin yes")
+        self.d._chest_asked_at["dorin-p01:pay"] = time.time()
+        self.server.contracts["dorin-p01"]["cave"] = 20
+        await self.say("@dorin ok")
+        self.assertEqual(self.chests("dorin"), {})
+
+    async def test_words_about_goods_and_wages_order_no_tunnel_and_no_new_chest(self) -> None:
+        await self.hire("dorin")
+        self.look_at("9,64,-9")
+        await self.say("@dorin this one")
+        for text in ("put everything you dig in this chest", "bỏ đồ đào vào rương này"):
+            self.chests("dorin").pop("output", None)
+            shown = await self.say(f"@dorin {text}")
+            self.assertEqual((self.chests("dorin").get("output"), "Say 'yes' and I dig" in shown), ("9,64,-9", False), text)
+        for text in ("để lương ở rương kia", "đặt lương vào rương đó", "để tiền lương vào rương kia"):
+            self.assertIsNone(parse_place_chest(text), text)
+        for text in ("đặt rương ở đây", "place an output chest here", "đặt rương để đựng đồ đào"):
+            self.assertIsNotNone(parse_place_chest(text), text)
+
+    async def test_same_as_before_moves_no_chosen_chest(self) -> None:
+        await self.hire("mira")
+        self.look_at("9,64,-9")
+        await self.say("@mira this one")
+        await self.hire("dorin")
+        for at in ("20,64,20", "21,64,20"):
+            self.look_at(at)
+            await self.say("@dorin this one")
+        for text in ("same as before", "same", "like Mira", "giống Mira"):
+            await self.say(f"@dorin {text}")
+            self.assertEqual(self.chests("dorin")["pay"], "20,64,20", text)
+        await self.say("@dorin share the chest with Mira")
+        self.assertEqual(self.chests("dorin")["pay"], "9,64,-9")
+
+    async def test_a_broken_goods_chest_is_asked_for(self) -> None:
+        for wtype, role, asks in (("mira", "drop", "sort goods from"), ("odette", "stock", "goods to sell")):
+            await self.hire(wtype)
+            self.look_at("9,64,-9" if wtype == "mira" else "30,64,30")
+            await self.say(f"@{wtype} this one")
+            self.server.log.clear()
+            kind = "WORKER_STOP_REASON" if wtype == "mira" else "ODETTE_STOP_REASON"
+            self.d._chest_asked_at.clear()
+            await self.event(f"{kind} {wtype} P01 {role}_missing")
+            self.assertIn(asks, "\n".join(self.server.log))
+
+    async def test_questions_refusals_and_other_talk_choose_nothing_and_keep_the_question_open(self) -> None:
+        await self.hire("dorin")
+        self.look_at("9,64,-9")
+        for line in ("this one?", "not this one", "no", "đừng dùng rương này", "rương này được không", "what a fine chest",
+                     "can I use the same chest as Mira?", "don't use this as the pay chest", "nice weather"):
+            with self.subTest(line=line):
+                await self.say(f"@dorin {line}")
+                self.assertEqual(self.chests("dorin"), {})
+        await self.restart()
+        self.assertIn("Which chest shall hold my pay?", await self.say("@dorin status"))
+        await self.say("@dorin yes")
+        self.assertEqual(self.chests("dorin"), {"pay": "9,64,-9"})
+
+    async def test_yes_answers_his_other_question_first(self) -> None:
+        await self.hire("dorin")
+        self.look_at("9,64,-9")
+        await self.say("@dorin dig north 20")
+        await self.say("@dorin yes")
+        self.assertTrue(self.server.contracts["dorin-p01"]["plan"])
+        self.assertEqual(self.chests("dorin"), {})
+        self.server.contracts["dorin-p01"].update(paused="true", reason="obstacle:bell_zone")
+        await self.say("@dorin yes")
+        self.assertEqual(self.chests("dorin"), {}, "that yes was for the Bell")
+
+    async def test_mira_still_hears_labels_while_the_question_is_open(self) -> None:
+        await self.hire("mira")
+        self.look_at("9,64,-9")
+        await self.say("@mira this chest is for wood")
+        self.assertEqual((self.server.contracts["mira-p01"]["label"], self.chests("mira")), ("wood", {}))
+        for line in ("where is the drop chest?", "don't use this as the drop chest", "is this the shared chest?"):
+            await self.say(f"@mira {line}")
+            self.assertEqual(self.chests("mira"), {}, line)
+
+    async def test_a_refused_chest_is_explained_and_not_taken(self) -> None:
+        await self.hire("dorin")
+        self.look_at("9,64,-9")
+        for code, words in (("loot_table_chest", "still untouched"), ("claimed_by:P02", "someone else"), ("too_far", "too far"),
+                            ("same_as_drop", "Mira empties"), ("no_chest_in_sight", "Look straight")):
+            self.server.refuse = {"humanai worker usechest": f"ERR {code}"}
+            self.assertIn(words, await self.say("@dorin this one"))
+        self.assertEqual(self.chests("dorin"), {})
+
+
+class TestSharing(ChestCase):
+    async def test_the_question_names_a_worker_whose_chest_can_be_shared(self) -> None:
+        await self.hire("mira")
+        self.chests("mira")["pay"] = "15,64,-9"
+        self.server.contracts["mira-p01"]["has"].add("pay")
+        self.assertIn("'the same as Mira' for 15, 64, -9", await self.hire("dorin"))
+        shown = await self.say("@dorin dùng chung với Mira")
+        self.assertIn("I take my pay from the chest at 15, 64, -9. I share it with Mira.", shown)
+        self.assertEqual(self.chests("dorin"), {"pay": "15,64,-9"})
+        self.assertIn("takes what I dig", shown)
+        self.assertIn("I share it with Mira", await self.say("@dorin the same chest"), "his own pay chest takes the ore too")
+        self.assertEqual(self.chests("dorin"), {"pay": "15,64,-9", "output": "15,64,-9"})
+
+    async def test_a_broken_far_or_foreign_pay_chest_is_not_offered(self) -> None:
+        await self.hire("mira", player="P02")
+        self.equip("mira", "P02")
+        self.assertNotIn("the same as", await self.hire("dorin"))
+        await self.hire("tomas")
+        self.equip("tomas")
+        self.server.gone.add(self.chests("tomas")["pay"])
+        self.assertNotIn("the same as", await self.say("@dorin status"))
+        self.assertIn("no such chest to share", await self.say("@dorin the same as Tomas"))
+        self.server.gone.clear()
+        self.assertIn("the same as Tomas", await self.say("@dorin status"))
+        self.server.contracts["dorin-p01"]["at"] = "900,64,900"
+        self.assertNotIn("the same as", await self.say("@dorin status"))
+
+    async def test_without_a_name_it_is_the_one_most_of_them_use(self) -> None:
+        for wtype, at in (("odette", "1,64,1"), ("mira", "5,64,5"), ("tomas", "5,64,5")):
+            await self.hire(wtype)
+            self.equip(wtype)["chests"]["pay"] = at
+        self.assertIn("the same as Mira", await self.hire("dorin"))
+        self.assertIn("I share it with Mira and Tomas.", await self.say("@dorin chung rương"))
+        self.assertEqual(self.chests("dorin")["pay"], "5,64,5")
+
+    async def test_the_second_one_of_a_trade_goes_by_his_own_name(self) -> None:
+        await self.d.rcon.command("humanai worker create mira isolde P01")
+        self.equip("mira")
+        self.assertIn("'the same as Isolde'", await self.hire("dorin"))
+        self.assertIn("I share it with Isolde", await self.say("@dorin the same as Isolde"))
+
+    async def test_goods_go_where_the_other_ones_goods_are(self) -> None:
+        for wtype in ("tomas", "mira"):
+            await self.hire(wtype)
+            self.equip(wtype)
+        await self.hire("dorin")
+        self.look_at("9,64,-9")
+        await self.say("@dorin this one")
+        await self.say("@dorin the same as Mira")
+        self.assertEqual(self.chests("dorin"), {"pay": "9,64,-9", "output": self.chests("mira")["drop"]}, "Mira sorts what Dorin digs")
+
+    async def test_mira_never_empties_a_pay_chest(self) -> None:
+        await self.hire("mira")
+        self.look_at("9,64,-9")
+        await self.say("@mira this one")
+        self.assertIn("Emeralds would be sorted away", await self.say("@mira the same chest"))
+        self.assertIn("Emeralds would be sorted away", await self.say("@mira this is the shared chest"))
+        self.look_at("12,64,-9")
+        await self.say("@mira this one")
+        await self.hire("dorin")
+        self.assertIn("Mira empties that chest", await self.say("@dorin this one"))
+        self.assertEqual((self.chests("mira"), self.chests("dorin")), ({"pay": "9,64,-9", "drop": "12,64,-9"}, {}))
+
+    async def test_naming_a_chest_to_one_changes_only_him_and_the_way_for_all_is_told_once(self) -> None:
+        for wtype in ("mira", "tomas", "dorin"):
+            await self.hire(wtype)
+            self.equip(wtype)
+        before = self.chests("mira")["pay"], self.chests("tomas")["pay"]
+        self.look_at("9,64,-9")
+        shown = await self.say("@dorin this is the pay chest")
+        self.assertIn("Another one pays Mira and Tomas. Say 'this is the pay chest for everyone'", shown)
+        self.assertEqual((self.chests("mira")["pay"], self.chests("tomas")["pay"]), before)
+        await self.restart()
+        self.look_at("10,64,-9")
+        self.assertNotIn("for everyone", await self.say("@dorin this is the pay chest"))
+
+    async def test_one_order_sets_it_for_all_his_contracts_and_nobody_elses(self) -> None:
+        await self.hire("mira", player="P02")
+        theirs = dict(self.equip("mira", "P02")["chests"])
+        for wtype in ("mira", "tomas", "dorin", "odette"):
+            await self.hire(wtype)
+            self.equip(wtype)
+        await self.d.rcon.command("humanai worker create bram bram P01")
+        for i, line in enumerate(("this is the pay chest for everyone", "all of you take your pay here", "rương này trả lương cho tất cả")):
+            at = f"{40 + i},64,-9"
+            self.look_at(at)
+            shown = await self.say(f"@dorin {line}")
+            for name in ("Dorin", "Mira", "Tomas", "Odette", "Bram"):
+                self.assertIn(name, shown)
+            self.assertEqual({self.chests(w)["pay"] for w in ("mira", "tomas", "dorin", "odette", "bram")}, {at})
+        self.assertEqual(self.chests("mira", "p02"), theirs)
+        self.look_at("50,64,-9")
+        await self.say("@dorin is this the pay chest for everyone?")
+        self.server.refuse = {"humanai worker setchest tomas-p01": "ERR too_far"}
+        self.assertIn("no use to Tomas", await self.say("@dorin this is the pay chest for everyone"))
+        self.assertEqual((self.chests("tomas")["pay"], self.chests("mira")["pay"]), ("42,64,-9", "50,64,-9"))
+
+
+class TestPutDownAndTakenAway(ChestCase):
+    async def test_a_chest_is_put_down_where_the_player_looks_for_what_is_missing(self) -> None:
+        await self.hire("dorin")
+        self.assertIn("No chest can stand there", await self.say("@dorin place a chest here"))
+        self.server.floor_in_sight["P01"] = "11,64,-9"
+        for line in ("where should I place a chest?", "don't place a chest here", "đừng đặt rương ở đây", "can you place a chest here?"):
+            await self.say(f"@dorin {line}")
+            self.assertEqual(self.server.kits, set(), line)
+        self.assertIn("takes what I dig", await self.say("@dorin đặt rương ở đây"))
+        self.server.floor_in_sight["P01"] = "13,64,-9"
+        await self.say("@dorin place a chest here")
+        self.assertEqual(self.chests("dorin"), {"pay": "11,64,-9", "output": "13,64,-9"})
+        self.server.floor_in_sight["P01"] = "15,64,-9"
+        self.assertIn("Name the one to replace", await self.say("@dorin place a chest here"))
+        await self.say("@dorin place an output chest here")
+        self.assertEqual((self.chests("dorin")["output"], self.server.kits), ("15,64,-9", {"11,64,-9", "15,64,-9"}))
+        self.server.refuse = {"humanai worker placechest": "ERR kit_limit_3_per_day"}
+        self.assertIn("enough new chests for you today", await self.say("@dorin place a pay chest here"))
+
+    async def test_an_older_mod_uses_the_chest_in_sight_and_never_puts_one_down(self) -> None:
+        self.server.knows_chest_orders = False
+        await self.hire("dorin")
+        self.assertIn("Look straight at the chest", await self.say("@dorin place a chest here"))
+        self.look_at("9,64,-9")
+        await self.say("@dorin place a chest here")
+        self.assertEqual(self.chests("dorin"), {"pay": "9,64,-9"})
+        shown = await self.say("@dorin take your chest away")
+        self.assertIsNone(RAW.search(shown), shown)
+        self.assertEqual(self.chests("dorin"), {"pay": "9,64,-9"})
+        self.assertFalse(any(w in c for c in self.server.log for w in ("placekit", "placeoutput")))
+
+    async def test_a_shared_chest_stays_until_the_last_one_leaves(self) -> None:
+        await self.hire("tomas")
+        await self.hire("dorin")
+        self.server.floor_in_sight["P01"] = "11,64,-9"
+        await self.say("@tomas place a chest here")
+        await self.say("@dorin the same as Tomas")
+        self.look_at("11,64,-9")
+        self.assertIn("Others still work with that chest", await self.say("@tomas take your chest away"))
+        await self.say("@tomas quit")
+        await self.say("@tomas yes")
+        self.assertEqual(self.server.kits, {"11,64,-9"}, "Dorin is still paid from it")
+        await self.restart()
+        self.assertEqual(self.chests("dorin")["pay"], "11,64,-9")
+        await self.say("@dorin quit")
+        await self.say("@dorin yes")
+        self.assertEqual(self.server.kits, set())
+
+    async def test_only_an_empty_chest_of_his_own_is_taken_away(self) -> None:
+        await self.hire("dorin")
+        self.server.floor_in_sight["P01"] = "11,64,-9"
+        await self.say("@dorin place a chest here")
+        self.look_at("9,64,-9")
+        self.assertIn("a chest that I put down", await self.say("@dorin take this chest away"))
+        self.look_at("11,64,-9")
+        self.server.goods.add("11,64,-9")
+        self.assertIn("still something in it", await self.say("@dorin dọn rương đi"))
+        self.assertEqual(self.chests("dorin"), {"pay": "11,64,-9"})
+        self.server.goods.clear()
+        shown = await self.say("@dorin dọn rương đi")
+        self.assertIn("The chest is gone again", shown)
+        self.assertIn("Which chest shall hold my pay?", shown)
+        self.assertEqual((self.chests("dorin"), self.server.kits), ({}, set()))
+
+
+class TestMissingChest(ChestCase):
+    async def test_a_stop_for_want_of_a_chest_asks_for_exactly_that_one(self) -> None:
+        for wtype in ("dorin", "tomas", "odette"):
+            await self.hire(wtype)
+            self.equip(wtype)
+        for wtype, role, event, words in (
+            ("dorin", "pay", "DORIN_STOP_REASON dorin P01 unpaid @1,2,3", "Which chest shall hold my pay?"),
+            ("dorin", "output", "DORIN_STOP_REASON dorin P01 output_missing @1,2,3", "takes what I dig"),
+            ("tomas", "produce", "WORKER_STOP_REASON tomas P01 produce_missing @1,2,3", "takes the harvest"),
+            ("odette", "pay", "ODETTE_STOP_REASON odette P01 no_paybox", "Which chest shall hold my pay?"),
+        ):
+            with self.subTest(event=event):
+                c = self.server.contracts[f"{wtype}-p01"]
+                self.server.gone = {c["chests"][role]}
+                c.update(paused="true", reason=event.split()[3])
+                self.server.log.clear()
+                self.d._chest_asked_at.clear()
+                await self.event(event)
+                await self.event(event)
+                self.assertEqual(self.server.said().count(words), 1, "asked a moment ago, so not again")
+                self.assertNotIn("is empty", self.server.said())
+                self.assertIn(words, await self.say(f"@{wtype} status"))
+                self.look_at("60,64,0")
+                await self.say(f"@{wtype} this one")
+                self.assertEqual(c["chests"][role], "60,64,0")
+                c.update(paused="false", reason="none")
+
+    async def test_an_empty_shared_chest_is_told_by_each_of_them_once(self) -> None:
+        for wtype in ("dorin", "tomas"):
+            await self.hire(wtype)
+            self.equip(wtype)["chests"]["pay"] = "5,64,5"
+        self.server.log.clear()
+        await self.event("DORIN_STOP_REASON dorin P01 unpaid @1,2,3")
+        await self.event("WORKER_STOP_REASON tomas P01 unpaid")
+        await self.d._worker_minute(time.time())
+        self.assertEqual(self.server.said().count("the pay chest is empty"), 2)
+
+
+class TestBram(ChestCase):
+    async def asyncSetUp(self) -> None:
+        await super().asyncSetUp()
+        await self.restart(bram_contract_v2=True)
+        await self.d._hire_builder("P01", "journeyman")
+
+    async def test_he_asks_takes_the_answer_and_keeps_his_prices_apart(self) -> None:
+        self.assertIn("Which chest shall hold my pay?", self.server.said())
+        self.look_at("9,64,-9")
+        self.d._builder_quotes["p01"] = {"tool": "start_blueprint", "args": {}, "expires_at": time.time() + 60}
+        await self.say("@bram here")
+        self.assertEqual(self.chests("bram"), {}, "with a price open that is no answer about the chest")
+        self.d._builder_quotes.clear()
+        await self.say("@bram nice house")
+        self.assertIn("9, 64, -9", await self.say("@bram this one"))
+        self.assertEqual(self.chests("bram"), {"pay": "9,64,-9"})
+        self.look_at("10,64,-9")
+        await self.say("@bram yes")
+        self.assertEqual(self.chests("bram"), {"pay": "9,64,-9"}, "nothing is open any more")
+        await self.hire("dorin")
+        self.assertIn("I share it with Bram", await self.say("@dorin the same as Bram"))
+
+    async def test_talk_without_a_chest_in_sight_goes_on_as_before(self) -> None:
+        calls = len(self.brain.calls)
+        await self.say("@bram yes")
+        self.assertEqual(len(self.brain.calls), calls + 1)
+
+
+class TestWords(unittest.TestCase):
+    def check(self, fn: Any, want: Any, *lines: str) -> None:
+        for line in lines:
+            self.assertEqual(fn(line), want, f"{fn.__name__}: {line}")
+
+    def test_this_one(self) -> None:
+        self.check(picks_chest, True, "this one", "This one!", "this chest", "here", "right here", "use this one", "use this chest",
+                   "that one please", "rương này", "ruong nay", "cái này", "cai nay", "đây", "đây nè", "dùng rương này",
+                   "dung ruong nay", "lấy cái này đi", "ok this one", "ở đây", "this is the one", "cái rương này nhé",
+                   "đúng, rương này", "rương kia", "thùng này")
+        self.check(picks_chest, False, "this one?", "not this one", "don't use this one", "đừng dùng rương này", "không phải rương này",
+                   "rương này?", "this chest is for wood", "this one is ugly", "wait here", "come here", "rương này đẹp quá",
+                   "rương này được không", "take this chest away", "here we go", "how about this one", "what is this",
+                   "dừng", "is this one ok", "rương này để gỗ", "remove this chest", "bỏ rương này", "no", "đừng", "today")
+
+    def test_the_same(self) -> None:
+        self.check(parse_same_chest, "mira", "the same as Mira", "same as mira", "same chest as Mira", "share with Mira", "use Mira's chest",
+                   "Mira's chest", "dùng chung với Mira", "chung với Mira", "dung chung voi mira", "chung rương với Mira",
+                   "rương của Mira", "giống Mira", "như Mira", "dùng rương của Mira đi", "the same as Isolde",
+                   "cùng rương với Mira", "dùng rương chung với Mira", "share a chest with Mira",
+                   "take the same chest as Mira")
+        self.check(parse_same_chest, "", "the same chest", "same chest", "the same", "same one", "the same as the others", "chung rương",
+                   "dùng chung", "dùng chung rương", "dùng chung một rương", "cùng rương", "use the same pay chest", "same",
+                   "use the same chest please", "chung rương luôn")
+        self.check(parse_same_chest, "bram", "same as Bram", "dùng chung với Bram")
+        self.check(parse_same_chest, None, "the same as yesterday", "is it the same chest as Mira?", "not the same chest",
+                   "đừng dùng chung với Mira", "can I use the same chest as Mira", "do you like Mira", "Mira", "same to you",
+                   "dùng chung được không", "rương chung", "đây là rương chung", "I like Mira", "chúng ta đi",
+                   "why the same chest")
+
+    def test_put_down(self) -> None:
+        self.check(parse_place_chest, "", "place a chest here", "place a chest", "put a chest here please", "put down a chest here",
+                   "đặt rương ở đây", "dat ruong o day", "đặt một cái rương ở đây đi", "đặt giúp tôi cái rương ở đây",
+                   "can you place a chest here?", "set a chest there", "để một rương ở đây",
+                   "đặt cho tôi một rương ở đây nhé", "give me a chest here", "please place a new chest here",
+                   "đặt rương mới ở chỗ này")
+        for role, lines in {
+            "output": ("place an output chest here", "đặt rương chứa đồ đào ở đây"), "drop": ("place a shared chest here",),
+            "pay": ("place the pay chest here", "đặt rương lương ở đây", "đặt rương trả lương ở đây"),
+            "stock": ("place a stock chest here",), "produce": ("đặt rương nông sản ở đây",), "supply": ("đặt rương vật tư ở đây",),
+        }.items():
+            self.check(parse_place_chest, role, *lines)
+        self.check(parse_place_chest, None, "don't place a chest here", "đừng đặt rương ở đây", "can I place a chest here?",
+                   "where should I place a chest?", "I placed a chest here", "put wood in this chest",
+                   "put a label on this chest", "đặt rương này làm rương lương", "set this chest as pay chest",
+                   "should I put a chest here", "đặt ruộng ở đây", "đặt rương ở đây được không",
+                   "place the wood in the chest", "đặt rương ở đâu", "đất ruộng ở đây", "bỏ gỗ vào rương này",
+                   "put the goods in the chest here", "tôi đặt rương ở đây rồi")
+
+    def test_everyone_and_away(self) -> None:
+        self.check(is_pay_for_all, True, "this is the pay chest for everyone", "all of you take your pay here", "rương này trả lương cho tất cả",
+                   "đây là rương lương cho mọi người", "everyone take your wages here", "ruong nay tra luong cho tat ca",
+                   "tất cả nhận lương ở đây", "mọi người lấy lương ở rương này", "this is the pay chest for all of you",
+                   "use this as the pay chest for all my workers")
+        self.check(is_pay_for_all, False, "is this the pay chest for everyone?", "this is the pay chest", "don't use this pay chest for everyone",
+                   "everyone is here", "where does everyone get their pay here", "đừng lấy lương cho tất cả ở đây",
+                   "this chest is for everyone", "all of you work well", "rương này trả lương cho tất cả được không",
+                   "tell everyone where the pay chest is")
+        self.check(takes_chest_away, True, "take your chest away", "dọn rương đi", "don ruong di", "take this chest away", "take away your chest",
+                   "get rid of your chest", "cất rương đi", "take your pay chest back", "dọn rương của ngươi đi",
+                   "can you take your chest away?", "dọn cái rương này đi", "take that chest down", "pick up your chest",
+                   "mang rương đi", "thu dọn rương đi")
+        self.check(takes_chest_away, False, "don't take your chest away", "đừng dọn rương", "take the wood away from this chest", "take this chest",
+                   "clear this chest", "dọn ruộng đi", "did you take the chest away?", "take your pay", "remove this chest",
+                   "why did you take my chest away", "dọn kho đi", "take goods from this chest")
+
+    def test_a_refusal_gives_a_chest_no_role(self) -> None:
+        for line in ("don't use this as the pay chest", "đừng dùng rương này làm rương lương", "this is not the pay chest", "đây không phải rương lương"):
+            self.assertEqual(detect_worker_chat_intent(line), "chat", line)
+        self.assertEqual(detect_worker_chat_intent("dùng rương này làm rương lương"), "use_chest")
+
+
+if __name__ == "__main__":
+    unittest.main()

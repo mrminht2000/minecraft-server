@@ -34,8 +34,10 @@ from .worker_chat import (
     build_worker_llm_context,
     detect_worker_chat_intent,
     hiring_topics,
+    is_chest_order,
     is_consent,
     is_hire_order,
+    is_pay_for_all,
     is_polite_request,
     is_question,
     is_refusal,
@@ -48,9 +50,13 @@ from .worker_chat import (
     parse_chest_role,
     parse_forget_order,
     parse_list_places,
+    parse_place_chest,
+    parse_same_chest,
     parse_sell_order,
     parse_tunnel_plan,
+    picks_chest,
     strip_tags,
+    takes_chest_away,
     wants_new_tunnel,
     wants_wand,
 )
@@ -85,7 +91,11 @@ _LOOK_DIRECTIONS = ("south", "west", "north", "east")
 # Stops that end only with a word from the owner, and reports of a worker that is not stopped but has nothing it can do.
 _NEEDS_CONTINUE = ("owner", "obstacle", "no_cobble", "output_missing", "inactive_7d", "error")
 _STUCK = ("no_labels", "no_room", "no_seed")
-_NO_ROOM = {"no_space": "no_space", "kit_limit_3_per_day": "kit_limit"}
+# The chest each trade needs besides the pay chest, and what a stop says about a chest that is not there.
+_TRADE_CHEST = {"mira": "drop", "tomas": "produce", "dorin": "output", "odette": "stock"}
+_STOP_CHEST = {"unpaid": "pay", "no_paybox": "pay", "produce_missing": "produce", "output_missing": "output", "no_seed": "supply",
+               "drop_missing": "drop", "stock_missing": "stock"}
+_GOODS = ("produce", "output", "drop", "stock")
 
 _KESTREL_PLACES: tuple[tuple[tuple[str, ...], str], ...] = (
     (("end city", "end cities", "thành phố end"), "minecraft:end_city"),
@@ -156,6 +166,8 @@ class WorkerDeskMixin:
         self._odette_daily_state: dict[str, dict[str, Any]] = {}
         self._kestrel_last_busy_at: float = 0.0
         self._worker_talk_at: dict[str, float] = {}
+        self._crew_names: dict[str, str] = {}  # "owner:type" -> name of the worker, as last listed
+        self._chest_asked_at: dict[str, float] = {}  # "contract:role" -> when the owner last heard that question
         self._odette_told_at: dict[str, float] = {}  # player -> when he last heard that her order is done
         self._mira_custom_cats: dict[str, list[str]] = self._load_mira_categories_json()
 
@@ -459,13 +471,13 @@ class WorkerDeskMixin:
                 self._arm_worker_confirm(p, wtype, "hire", seconds=600.0)
                 return False, f"{await self._give_surveyor_wand(p)} {problem}".strip()
             if self._blocks_from_zone(zone, x, y, z) > _MAX_BLOCKS_FROM_ZONE:
-                # His pay chest is placed near the player: far from the work he would only travel to and fro.
+                # He is hired where the player stands and shown his chests there: far from the work they would be of no use.
                 self._arm_worker_confirm(p, wtype, "hire", seconds=600.0)
                 return False, self._wmsg("zone_far")
         elif wtype == "odette":
             zone = self._odette_zone(site or [x, y, z])
 
-        spots = await self._free_spots(dim, x, y, z, 3)
+        spots = await self._free_spots(dim, x, y, z, 1)
         if not spots:
             return False, self._wmsg("no_ground")
 
@@ -480,19 +492,16 @@ class WorkerDeskMixin:
             try:
                 created = parse_record(await self._worker_cmd(f"humanai worker create {wtype} {wid} {p}"))
                 wid = created.get("worker", wid)
-                await self._set_up_contract(p, wtype, zone, spots[1:] or spots)
+                await self._set_up_contract(p, wtype, zone)
                 contract = await self._worker_contract(p, wtype)
             except (WorkerRefused, WorkerUnreachable) as exc:
                 log.warning("Hiring %s for %s failed, undoing it: %s", wtype, p, exc)
                 await self._undo_hire(p, wtype, wid)
-                code = exc.code if isinstance(exc, WorkerRefused) else ""
-                return False, self._wmsg(_NO_ROOM.get(code, "hire_failed"))
+                return False, self._wmsg("hire_failed")
             if contract and contract.get("turn") == "false":
                 return True, await self._at_work_line(p, contract, "hired")
         here = await self._spawn_worker(wid, p, wtype, (*spots[0], dim))
         nxt = await self._worker_next_step(contract) if contract else self._wmsg("next_trip")
-        if wtype == "mira" and contract and contract.get("labels") == "-1":  # her first count is still under way
-            nxt = f"{nxt} {self._wmsg('next_label')}"
         if not here:
             return True, self._wmsg("hired_later", next=nxt)
         return True, self._wmsg("hired", npc=self._worker_first_name(wid), next=nxt)
@@ -507,34 +516,16 @@ class WorkerDeskMixin:
         gaps = (max(min(a, b) - v, v - max(a, b), 0) for a, b, v in zip(zone[:3], zone[3:], (x, y, z)))
         return math.sqrt(sum(g * g for g in gaps))
 
-    async def _set_up_contract(
-        self, p: str, wtype: str, zone: tuple[int, ...] | None, spots: list[tuple[int, int, int]]
-    ) -> None:
+    async def _set_up_contract(self, p: str, wtype: str, zone: tuple[int, ...] | None) -> None:
+        """Without any chest: which ones to use is the player's choice, and the worker asks for them one by one."""
         cid = f"{wtype}-{p.lower()}"
         if zone:
             box = " ".join(str(v) for v in zone)
             await self._worker_cmd(f'humanai worker setzone {cid} "minecraft:overworld" {box}')
             if wtype == "tomas":
                 await self._worker_cmd(f"humanai tomas addfield {cid} {box}")
-        if wtype == "dorin":
-            return  # his chests are placed with the first tunnel plan, clear of the tunnel mouth
-        try:
-            await self._worker_cmd(f"humanai worker placekit {cid} {' '.join(str(v) for v in spots[0])}")
-        except WorkerRefused as exc:
-            if exc.code not in _NO_ROOM:
-                raise
-            try:  # the chest the player looks at will do as well
-                await self._worker_cmd(f"humanai worker usechest {cid} pay {p}")
-            except WorkerRefused:
-                raise exc from None
-        second = " ".join(str(v) for v in spots[-1])
-        kits = {"mira": f"humanai mira placedrop {cid} {second}", "tomas": f"humanai tomas placechests {cid} {second}"}
-        if wtype in kits:
-            try:
-                await self._worker_cmd(kits[wtype])
-            except WorkerRefused as exc:
-                log.info("No room for the second chest of %s (%s); the owner is asked to point at one.", cid, exc)
-        await self._worker_cmd(f"humanai {wtype} start {cid}")
+        if wtype != "dorin":  # he starts with his first tunnel plan
+            await self._worker_cmd(f"humanai {wtype} start {cid}")
 
     async def _undo_hire(self, p: str, wtype: str, wid: str) -> None:
         try:
@@ -772,10 +763,12 @@ class WorkerDeskMixin:
             return await self._worker_without_contract(p, wtype, text, intent)
 
         cid = contract["id"]
+        if line := await self._chest_turn(p, contract, text, intent):
+            return line
+        if wtype == "dorin" and (line := await self._cave_turn(p, contract, text, intent)):
+            return line
         if intent == "ask_price":
             return self._worker_quote(wtype)
-        if intent in {"use_chest", "mark_drop_chest"}:
-            return await self._use_chest(p, wtype, cid, parse_chest_role(text) or "drop")
         if intent == "list_places":
             return await self._list_places(p, cid, parse_list_places(text) or "")
         if intent == "forget_place" and (order := parse_forget_order(text)):
@@ -853,12 +846,111 @@ class WorkerDeskMixin:
         if kind == "feeding":
             await self._worker_cmd(f"humanai tomas feeding {cid} true {pending['cap']}")
             return self._wmsg("tomas_feeding_on")
+        if kind == "cave":
+            return await self._cave_go(p, contract, pending["minutes"], pending["cost"])
         return await self._dorin_dig(p, cid, contract, pending)
 
-    async def _use_chest(self, p: str, wtype: str, cid: str, role: str) -> str:
+    # ------------------------------------------------------------------ which chest: the player chooses
+
+    @staticmethod
+    def _missing_chest(contract: dict[str, str]) -> str:
+        """The chest the worker still has to be shown, the pay chest first. The open question is this and nothing else, so it
+        outlasts other talk and a restart. "" when he has them, or when an older server mod does not say."""
+        if "has" not in contract:
+            return ""
+        owned = contract["has"].split("+")
+        roles = ["pay", _TRADE_CHEST.get(contract["type"], "pay")]
+        if contract.get("need") == "no_seed" or contract.get("reason") == "no_seed":
+            roles.append("supply")
+        return next((r for r in roles if r not in owned), "")
+
+    async def _own_chests(self, owner: str) -> dict[str, dict[str, tuple[int, ...]]]:
+        """Worker type -> role -> position, for the chests of all this player's workers that are there."""
+        out: dict[str, dict[str, tuple[int, ...]]] = {}
+        for c in await self._list_worker_contracts():
+            if c.get("owner", "").lower() != owner.lower() or "has" not in c:
+                continue
+            self._crew_names[f"{owner.lower()}:{c['type']}"] = self._worker_first_name(c["worker"])
+            places, _, _ = await self._worker_places(sanitize_player(owner), c["id"])
+            owned = c["has"].split("+")
+            chests = [(r, q["at"]) for q in places if q["kind"] == "chest" for r in q["roles"] if r in owned]
+            out[c["type"]] = dict(reversed(chests))  # the first of several stock or shared chests
+        return out
+
+    @staticmethod
+    def _most_shared_pay_chest(own: dict[str, dict[str, tuple[int, ...]]], but: str) -> tuple[int, ...] | None:
+        used = [chests["pay"] for wtype, chests in own.items() if wtype != but and "pay" in chests]
+        return max(used, key=used.count, default=None)
+
+    def _crew(self, owner: str, wtypes: list[str]) -> str:
+        """ "Isolde, Tomas and Dorin": his own workers by name, which may be the second ones of their trade."""
+        names = [self._crew_names.get(f"{owner.lower()}:{t}") or self._worker_first_name(t) for t in wtypes]
+        return " and ".join([", ".join(names[:-1]), names[-1]] if len(names) > 1 else names)
+
+    def _just_asked(self, cid: str, role: str) -> bool:
+        return time.time() - self._chest_asked_at.get(f"{cid}:{role}", 0.0) < _CONFIRM_SEC
+
+    def _chest_asker(self, player: str, text: str) -> str:
+        """The worker who asked for a chest in the last five minutes ("yes": one minute), when the words answer that
+        without naming him."""
+        text = strip_tags(text)
+        if not (is_consent(text) or picks_chest(text) or parse_place_chest(text) is not None or parse_same_chest(text) is not None or is_pay_for_all(text)
+                or (is_chest_order(text) and parse_chest_role(text))):
+            return ""
+        patience = _CONFIRM_SEC if is_consent(text) else 300.0
+        asked = [(at, key) for key, at in self._chest_asked_at.items() if f"-{player.lower()}:" in key and time.time() - at < patience]
+        return max(asked)[1].split("-")[0] if asked else ""
+
+    async def _ask_chest(self, contract: dict[str, str], role: str) -> str:
+        """The question for one chest, with the choices there are right now."""
+        self._chest_asked_at[f"{contract['id']}:{role}"] = time.time()
+        if role == "pay":
+            try:
+                own = await self._own_chests(contract["owner"])
+            except (WorkerRefused, WorkerUnreachable) as exc:
+                log.info("Other pay chests of %s unknown: %s", contract["owner"], exc)
+                own = {}
+            at = self._most_shared_pay_chest(own, contract["type"])
+            site = contract.get("at", "none")
+            # 64 blocks from the site is as far as the mod lets a chest be, and a site is 128 blocks wide at most
+            if at and (site == "none" or all(abs(int(s) - a) <= 128 for s, a in zip(site.split(","), at))):
+                other = next(t for t, chests in own.items() if t != contract["type"] and chests.get("pay") == at)
+                return self._wmsg("next_pay_same", npc=self._crew(contract["owner"], [other]), x=at[0], y=at[1], z=at[2])
+        return self._wmsg(f"next_{role}")
+
+    async def _chest_turn(self, p: str, contract: dict[str, str], text: str, intent: str) -> str:
+        """Everything a player says to choose, put down or take away a chest; "" when it is about something else."""
+        wtype, cid = contract["type"], contract["id"]
+        wanted = self._missing_chest(contract)
+        place, same = parse_place_chest(text), parse_same_chest(text)
+        for_all, away = is_pay_for_all(text), takes_chest_away(text)
+        if (place is not None or for_all or away) and is_question(text):
+            return self._wmsg("say_plainly")
+        if away:
+            await self._worker_cmd(f"humanai worker takechest {cid} {p}")
+            contract = await self._worker_contract(p, wtype) or contract
+            return f"{self._wmsg('chest_away')} {await self._worker_next_step(contract)}"
+        if for_all:
+            return await self._pay_all_from(p, contract)
+        if place is not None:
+            role = place or wanted
+            return await self._place_chest(p, contract, role) if role else self._wmsg("which_chest")
+        # Without an open question only words about a chest move one: "same as before" may mean the tunnel
+        if same is not None and (wanted or mentions(text, "chest", "box", "barrel", "share", "rương", "thùng", "dùng chung", "xài chung")):
+            return await self._share_chest(p, contract, wanted or "pay", same)
+        # "yes" answers this question only while it is fresh, "this one" always
+        yes = intent == "confirm_yes" and self._just_asked(cid, wanted) and not self._caving(contract)
+        if wanted and (picks_chest(text) or (yes and not contract.get("reason", "").startswith("obstacle:bell_zone"))):
+            return await self._chest_taken(p, contract, wanted, await self._worker_cmd(f"humanai worker usechest {cid} {wanted} {p}"))
+        if intent in {"use_chest", "mark_drop_chest"} and is_chest_order(text):
+            role = parse_chest_role(text) or "drop"
+            return await self._chest_taken(p, contract, role, await self._show_chest(p, cid, role))
+        return ""
+
+    async def _show_chest(self, p: str, cid: str, role: str) -> str:
         """The chest in sight, or the one last tapped with the Surveyor's Wand, takes the role."""
         try:
-            await self._worker_cmd(f"humanai worker usechest {cid} {role} {p}")
+            return await self._worker_cmd(f"humanai worker usechest {cid} {role} {p}")
         except WorkerRefused as exc:
             if exc.code != "no_chest_in_sight":
                 raise
@@ -867,12 +959,108 @@ class WorkerDeskMixin:
             if tapped == "none" or sel.get("dim") != "minecraft:overworld":
                 raise
             try:
-                await self._worker_cmd(f"humanai worker setchest {cid} {role} {tapped.replace(',', ' ')}")
+                return await self._worker_cmd(f"humanai worker setchest {cid} {role} {tapped.replace(',', ' ')}")
             except WorkerRefused as tapped_exc:
                 raise (exc if tapped_exc.code in {"not_container", "unloaded"} else tapped_exc) from None
-        contract = await self._worker_contract(p, wtype)
-        nxt = await self._worker_next_step(contract) if contract else ""
-        return f"{self._wmsg(f'chest_set_{role}')} {nxt}".strip()
+
+    async def _place_chest(self, p: str, contract: dict[str, str], role: str) -> str:
+        try:
+            reply = await self._worker_cmd(f"humanai worker placechest {contract['id']} {role} {p}")
+        except WorkerUnreachable:  # an older server mod: the chest he looks at will do, but none appears by itself
+            reply = await self._worker_cmd(f"humanai worker usechest {contract['id']} {role} {p}")
+        return await self._chest_taken(p, contract, role, reply)
+
+    async def _share_chest(self, p: str, contract: dict[str, str], role: str, other: str) -> str:
+        """ "The same as Mira". For goods that is where Mira's goods are; without a name it is his own pay chest."""
+        own = await self._own_chests(p)
+        if role == "pay":
+            at = own.get(other, {}).get("pay") if other else self._most_shared_pay_chest(own, contract["type"])
+        else:
+            theirs = own.get(other or contract["type"], {})
+            at = next((theirs[r] for r in ((role, *_GOODS, "pay") if other else ("pay",)) if r in theirs), None)
+        if at is None:
+            return f"{self._wmsg('same_none')} {await self._ask_chest(contract, role)}"
+        reply = await self._worker_cmd(f"humanai worker setchest {contract['id']} {role} {at[0]} {at[1]} {at[2]}")
+        return await self._chest_taken(p, contract, role, reply)
+
+    async def _chest_taken(self, p: str, contract: dict[str, str], role: str, reply: str) -> str:
+        """Which chest it is now and who shares it, then the next thing he needs."""
+        wtype = contract["type"]
+        self._chest_asked_at.pop(f"{contract['id']}:{role}", None)
+        cell = parse_record(reply).get("pos", "?,?,?").split(",")
+        line = self._wmsg(f"chest_set_{role}", x=cell[0], y=cell[1], z=cell[2])
+        try:
+            own = await self._own_chests(p)
+        except (WorkerRefused, WorkerUnreachable) as exc:
+            log.info("Chests of %s not listed: %s", p, exc)
+            own = {}
+        at = ",".join(cell)
+        others = {t: [r for r, q in chests.items() if ",".join(str(v) for v in q[:3]) == at] for t, chests in own.items() if t != wtype}
+        if sharing := [t for t, roles in others.items() if roles]:
+            line = f"{line} {self._wmsg('chest_shared', names=self._crew(p, sharing))}"
+        elsewhere = [t for t in others if "pay" in own[t] and "pay" not in others[t]]
+        hint = f"pay_all_hint:{p.lower()}"
+        if role == "pay" and elsewhere and not await self.memory.get_kv(hint):
+            await self.memory.set_kv(hint, True)
+            line = f"{line} {self._wmsg('pay_all_hint', names=self._crew(p, elsewhere))}"
+        fresh = await self._worker_contract(p, wtype)
+        return f"{line} {await self._worker_next_step(fresh) if fresh else ''}".strip()
+
+    async def _pay_all_from(self, p: str, contract: dict[str, str]) -> str:
+        """One pay chest for every contract of this player at once. A worker it is no use to keeps his own."""
+        reply = await self._show_chest(p, contract["id"], "pay")
+        cell = parse_record(reply).get("pos", "?,?,?").split(",")
+        taken, refused = [contract["type"]], []
+        for c in await self._list_worker_contracts():
+            if c.get("owner", "").lower() != p.lower():
+                continue
+            self._crew_names[f"{p.lower()}:{c['type']}"] = self._worker_first_name(c["worker"])
+            if c["id"] == contract["id"]:
+                continue
+            try:
+                await self._worker_cmd(f"humanai worker setchest {c['id']} pay {' '.join(cell)}")
+                taken.append(c["type"])
+            except WorkerRefused as exc:
+                log.info("Shared pay chest refused for %s: %s", c["id"], exc)
+                refused.append(c["type"])
+        line = self._wmsg("pay_all", names=self._crew(p, taken), x=cell[0], y=cell[1], z=cell[2])
+        if refused:
+            line = f"{line} {self._wmsg('pay_all_not', names=self._crew(p, refused))}"
+        fresh = await self._worker_contract(p, contract["type"])
+        return f"{line} {await self._worker_next_step(fresh) if fresh else ''}".strip()
+
+    async def _bram_asks(self, p: str) -> str:
+        """Bram's question for a pay chest, or "" when he has one or nobody can tell. Without one the player's pack pays him."""
+        try:
+            contract = await self._worker_contract(p, "bram")
+            return await self._ask_chest(contract, "pay") if contract and self._missing_chest(contract) else ""
+        except WorkerUnreachable as exc:
+            log.info("Bram's contract with %s unknown: %s", p, exc)
+            return ""
+
+    async def _bram_chest_turn(self, p: str, message: str) -> bool:
+        """True when the message was about Bram's pay chest and has been answered."""
+        text = strip_tags(message)
+        intent = detect_worker_chat_intent(text)
+        # "yes" and "here" answer a price first, and may be plain talk about a building when he sees no chest
+        yes = intent == "confirm_yes" and self._just_asked(f"bram-{p.lower()}", "pay")
+        bare = (yes or picks_chest(text)) and p.lower() not in self._builder_quotes
+        if not (bare or parse_place_chest(text) is not None or parse_same_chest(text) is not None or is_pay_for_all(text)
+                or takes_chest_away(text) or (intent == "use_chest" and parse_chest_role(text) == "pay")):
+            return False
+        try:
+            contract = await self._worker_contract(p, "bram")
+            line = await self._chest_turn(p, contract, text, intent) if contract else ""
+        except WorkerRefused as exc:
+            if bare and exc.code == "no_chest_in_sight" and not mentions(text, "chest", "rương"):
+                return False
+            line = self._refusal_line(exc)
+        except WorkerUnreachable as exc:
+            log.warning("Bram's pay chest: server unreachable (%s)", exc)
+            return False
+        if line:
+            await self._worker_say(p, "bram", line)
+        return bool(line)
 
     # ------------------------------------------------------------------ chests, fields and areas: list them, let one go
 
@@ -986,7 +1174,8 @@ class WorkerDeskMixin:
             return self._wmsg("quote_tomas", crops=price("tomas", "crops_per_emerald", 128),
                               animals=price("tomas", "animals_per_emerald", 16))
         if wtype == "dorin":
-            return self._wmsg("quote_dorin", blocks=price("dorin", "blocks_per_emerald", 128), ores=self._ore_rates())
+            return self._wmsg("quote_dorin", blocks=price("dorin", "blocks_per_emerald", 128), ores=self._ore_rates(),
+                              cave=price("dorin", "caving_emeralds", 6))
         if wtype == "odette":
             return self._wmsg("quote_odette", fee=f"{self.worker_catalog.get_odette_tiers()[0]['fee_pct']}%")
         return self._wmsg(
@@ -999,14 +1188,17 @@ class WorkerDeskMixin:
         wtype, has = contract["type"], contract.get("has")
         if has is None:  # an older server mod does not say what is missing
             return self._wmsg("next_plan" if wtype == "dorin" else "next_funds")
-        if contract.get("paused") == "true" and (remedy := self._stop_remedy(contract.get("reason", ""))):
-            return remedy
+        reason = contract.get("reason", "")
         owned = has.split("+")
+        no_chest = reason in _STOP_CHEST and _STOP_CHEST[reason] not in owned
+        if contract.get("paused") == "true" and not no_chest and (remedy := self._stop_remedy(reason)):
+            return remedy
+        if missing := self._missing_chest(contract):
+            return await self._ask_chest(contract, missing)
+        if wtype == "bram":
+            return self._wmsg("next_none")
         if wtype == "dorin" and "plan" not in owned:
             return self._wmsg("next_plan")
-        for need in ("pay", {"mira": "drop", "tomas": "produce", "dorin": "output", "odette": "stock"}[wtype]):
-            if need not in owned:
-                return self._wmsg(f"next_{need}")
         if contract.get("fields") == "0" and "pen" not in owned:
             return self._wmsg("next_area")
         if wtype == "odette":
@@ -1024,6 +1216,13 @@ class WorkerDeskMixin:
         if reason == "no_zone":
             return self._wmsg("next_area")
         return self._wmsg("next_continue") if reason.split(":")[0] in _NEEDS_CONTINUE else ""
+
+    async def _stop_line(self, contract: dict[str, str] | None, reason: str, at: str = "") -> str:
+        """Why he stopped. For want of a chest it is the question for that one chest."""
+        role = _STOP_CHEST.get(reason)
+        if contract and role and role not in contract.get("has", role).split("+"):
+            return await self._ask_chest(contract, role)
+        return self._stopped_line(reason, at)
 
     def _stopped_line(self, reason: str, at: str = "") -> str:
         key = "state_stuck" if reason in _STUCK else "state_paused"
@@ -1057,8 +1256,8 @@ class WorkerDeskMixin:
         except (WorkerRefused, WorkerUnreachable):
             st = {}
         step, _, total = st.get("step", "").partition("/")
-        nxt = self._stopped_line(reason) if paused else await self._worker_next_step(contract)
-        if unpaid and not paused:
+        nxt = await self._stop_line(contract, reason) if paused else await self._worker_next_step(contract)
+        if unpaid and not paused and "pay" in contract.get("has", "pay").split("+"):
             nxt = self._wmsg("going_soon") if nxt == self._wmsg("next_none") else f"{self._wmsg('state_unpaid')} {nxt}"
         elif not paused and wtype == "dorin" and step and step == total != "0":
             nxt = self._wmsg("going_dorin_done")
@@ -1211,6 +1410,8 @@ class WorkerDeskMixin:
         parts = parse_tunnel_plan(text)
         if not parts or (intent != "dig_tunnel" and is_question(text)):
             return ""
+        if mentions(text, "chest", "rương", "thùng") and not any(q.length or q.direction or q.target_y is not None for q in parts):
+            return ""  # "put everything you dig in this chest" is no tunnel
         return await self._dorin_propose(p, contract, text, parts)
 
     async def _dorin_propose(self, p: str, contract: dict[str, str], text: str, parts: list[TunnelPart]) -> str:
@@ -1268,14 +1469,10 @@ class WorkerDeskMixin:
             await self._worker_cmd(f"humanai dorin setstart {cid} {at}")
         for kind, direction, length, profile in pending["plan"]:
             await self._worker_cmd(f"humanai dorin addsegment {cid} {kind} {direction} {length} {profile}")
-        if start:
-            for cmd in ("worker placekit", "dorin placeoutput"):
-                try:
-                    await self._worker_cmd(f"humanai {cmd} {cid} {at}")
-                except (WorkerRefused, WorkerUnreachable) as exc:
-                    log.info("No chest placed for %s (%s); the owner is asked to point at one.", cid, exc)
         await self._worker_cmd(f"humanai dorin start {cid}")
         contract = await self._worker_contract(p, "dorin") or contract
+        if self._caving(contract):
+            return self._wmsg("cave_tunnel_later")
         await self._bring_worker(p, contract)
         line = await self._at_work_line(p, contract, "dorin_started")
         stairs = any(kind != "horizontal" for kind, *_ in pending["plan"])
@@ -1744,6 +1941,8 @@ class WorkerDeskMixin:
     async def _settle_kestrel_claims(self) -> None:
         for claim in await self.memory.get_kv("kestrel_claims") or []:
             async with self._worker_lock:
+                if claim not in (await self.memory.get_kv("kestrel_claims") or []):
+                    continue  # settled while we waited for the lock
                 started = await self._settle_kestrel_claim(claim)
             if started is None:
                 return
@@ -1857,6 +2056,8 @@ class WorkerDeskMixin:
             await self._tell_stop(ev.player, wid, parts[1], parts[2])
         elif ev.kind == "worker_stop_reason":
             await self._tell_stop(ev.player, wid, parts[1], parts[2])
+        elif ev.kind == "dorin_cave":
+            await self._handle_cave_event(ev.player, wid, parts[1], parts[2])
         elif ev.kind == "dorin_torch_missing":
             await self._tell_owner(ev.player, wid, "torch_missing")
         elif ev.kind == "dorin_pickaxe_returned":
@@ -1878,8 +2079,19 @@ class WorkerDeskMixin:
             await self._worker_say(player, wid, self._wmsg(key, **kwargs))
 
     async def _tell_stop(self, player: str, wid: str, reason: str, at: str = "") -> None:
-        if player in self.online_players:
-            await self._worker_say(player, wid, self._stopped_line(reason, at))
+        if player not in self.online_players:
+            return
+        contract = None
+        if reason in _STOP_CHEST:
+            try:
+                contract = await self._worker_contract(player, str(self._worker_char(wid).get("worker_type", wid)))
+            except WorkerUnreachable as exc:
+                log.info("Contract of %s unknown: %s", player, exc)
+            role = _STOP_CHEST[reason]
+            if (contract and role not in contract.get("has", role).split("+")
+                    and self._just_asked(contract["id"], role)):
+                return  # he was asked for that very chest a moment ago, at the hire or with the tunnel plan
+        await self._worker_say(player, wid, await self._stop_line(contract, reason, at))
 
     async def _note_expired(self, contract_id: str) -> None:
         """Tell the owner now, or on the next visit."""
@@ -1945,6 +2157,7 @@ class WorkerDeskMixin:
             del self._odette_told_at[player.lower()]
             await self._tell_odette_done(player)  # an order that was done within a day of the last report
         try:
+            await self._settle_cave_claims()
             await self._settle_kestrel_claims()
             idle = now - self._kestrel_last_busy_at >= _WAIT_SEC
             if "kestrel" in self._active_workers and idle and not await self._open_kestrel_trips():
@@ -2013,6 +2226,7 @@ class WorkerDeskMixin:
         for wtype in await self.memory.get_kv(f"worker_expired:{p.lower()}") or []:
             await self._worker_say(p, wtype, self._wmsg("expired"))
         await self.memory.set_kv(f"worker_expired:{p.lower()}", [])
+        await self._tell_cave_news(p)
         for c in await self._seen_contracts(p):
             seen = await self.memory.get_kv(f"worker_seen:{c['id']}")
             units, wages = int(c["units"]), int(c["wages"])
@@ -2021,7 +2235,7 @@ class WorkerDeskMixin:
                     "summary", units=units - seen[0], what=self._wmsg(f"what_{c['type']}"), wages=max(0, wages - seen[1])))
             stopped = c.get("reason", "none") if c.get("paused") == "true" else "unpaid" if c.get("unpaid") == "true" else "owner"
             if stopped != "owner":  # it may have stopped while nobody was there to hear it
-                await self._worker_say(p, c["worker"], self._stopped_line(stopped))
+                await self._worker_say(p, c["worker"], await self._stop_line(c, stopped))
             if c["type"] == "odette":
                 await self._tell_odette_done(p)
             await self._announce_new_rate(p, c)

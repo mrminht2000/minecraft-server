@@ -1016,6 +1016,7 @@ public final class OdetteBrokerManager {
         if (c.odetteStockChests.isEmpty() || c.odetteAllowlist.isEmpty()) {
             return "no_stock_chest";
         }
+        if (c.odetteStockChests.stream().allMatch(p -> WorkerContractManager.isGone(lvl, p))) return "stock_missing";
         Map<String, Integer> totalCleanStock = countCleanStock(openStockChests(lvl, c));
         if (totalCleanStock.isEmpty()) {
             return "no_stock";

@@ -147,6 +147,10 @@ from someone else's Carpet bot: leave it untouched rather than deleting by name.
   unbuilt share only; while its result is unknown the switch stays pending.
 - A practice duel ends at once: the player gets back health, hunger and effects. Its
   five seconds of rest still run out while NPCs are switched off.
+- A caving trip with Dorin ends: unused full minutes become credit of the contract, which
+  is returned with the ore he carries like all worker holdings. A caving fee taken from the
+  player's pack whose start is unconfirmed (`cave_claims`) is resolved first and blocks the
+  acknowledgment while its result is unknown. The glowing marks of rare veins are removed.
 - Experience of hired companions (`companion_bonds`) is kept.
 - Offers, trials, wake queues, chat sessions and pending divine/build requests are
   discarded. No automatic re-hire or replay when OFF.

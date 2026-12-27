@@ -506,7 +506,7 @@ public final class H3DorinPolicy {
         return out;
     }
 
-    private static Direction2D turn(Direction2D dir, boolean right) {
+    static Direction2D turn(Direction2D dir, boolean right) {
         int dx = right ? dir.rightDx() : -dir.rightDx();
         int dz = right ? dir.rightDz() : -dir.rightDz();
         for (Direction2D d : Direction2D.values()) {

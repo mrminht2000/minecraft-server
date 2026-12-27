@@ -52,6 +52,7 @@ from .fallback_engine import (
     wants_outline,
 )
 from .purchase_ledger import npc_purchase, purchase_handoff_committed, refund_purchase, transfer_purchase
+from .cave_desk import CaveDeskMixin
 from .spawn_toggle import NpcCommandClient, SpawnToggleMixin, npc_accounting, npc_operation
 from .guardrails import GuardedActionExecutor, compass_direction, safe_int, sanitize_player
 from .llm_brain import LLMBrain, NpcDecision
@@ -354,7 +355,7 @@ class ActiveRoleNpc:
     skin_synced_players: set[str] = field(default_factory=set)
 
 
-class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
+class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
     def __init__(
         self,
         settings: Settings,
@@ -2706,6 +2707,17 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, NextStepsMixin, SparMixin
         #    Otherwise NPCs ignore the chat so players can talk freely to each other!
         # ---------------------------------------------------------------------
         if lower.startswith("@") or lower.startswith("!") or dim not in {"minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"}:
+            return
+
+        # He asked "which chest?": the player looks at a chest now, not at him, and answers without his name
+        asker = "" if player.lower() in self._pending_hire_offers else self._chest_asker(player, message)
+        if asker:
+            self.chat_rate_limit[player.lower()] = now
+            if asker == "bram":
+                await self._handle_builder_chat(player, message, received_at=received_at)
+            else:
+                self._update_chat_session(player, "worker", asker, message, now)
+                await self._handle_worker_chat(player, message, asker)
             return
 
         focused = await self._resolve_session_npc(player, (px, py, pz), dim, now)
@@ -6005,6 +6017,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, NextStepsMixin, SparMixin
             if ok:
                 decision.speech = self._msg("worker_on_the_way", npc=self._worker_first_name(wtype))
                 await self._worker_say(player, wtype, note)
+                self._update_chat_session(player, "worker", wtype, "", time.time())  # the next word is for him, not for the merchant
             else:
                 decision.speech = note
         elif tool_name == "cleanse_curse" and npc_id == "eldrin" and not is_traitor:
@@ -6213,9 +6226,6 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, NextStepsMixin, SparMixin
             cid = f"bram-{p_key}"
             await self.rcon.command(f"humanai worker create bram Bram {p}")
             await self.rcon.command("humanai worker register Bram")
-            await self.rcon.command(
-                f"humanai worker placekit {cid} {int(round(px))} {int(round(py))} {int(round(pz))}"
-            )
             self.active_builders[p_key] = {
                 "owner": p,
                 "tier": tier,
@@ -6227,6 +6237,9 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, NextStepsMixin, SparMixin
             self.active_builders[p_key] = {"owner": p, "tier": tier, "mc_name": "Bram", "expires_at": time.time() + 1800.0}
         self._worker_last_interruption.pop("bram", None)
         await self._persist_active_builders()
+        if self.settings.bram_contract_v2 and (question := await self._bram_asks(p)):
+            await self._worker_say(p, "bram", question)
+            self._update_chat_session(player, "builder", "bram", "", time.time())
         await self.memory.touch_relationship("cedric", player, trust_delta=4)
         speed_lbl = {"apprentice": "0.8 blk/s", "journeyman": "1.7 blk/s", "grandmaster": "4.0 blk/s"}.get(tier, "1.7 blk/s")
         return True, (
@@ -6247,6 +6260,9 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, NextStepsMixin, SparMixin
         job = await self._bram_job()
         if not self._bram_is_taken(p_key, job) and (v2 or await self.get_player_pos("Bram") is None):
             await self._bring_bram(p, job[0])
+        if v2 and await self._bram_chest_turn(p, message):
+            self._record_reply_latency(received_at)
+            return
         b_cfg = self.roaming_cfgs.get("bram", {
             "display_name": "Bram the Guild Builder",
             "title": "Royal Architect's Master Builder (Immortal)",
@@ -6397,6 +6413,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, NextStepsMixin, SparMixin
             note = self._builder_status_text(status_raw or "")
             if job[0]:
                 more_lines = [ln for ln in await self._bram_missing_lines() if ln != self._msg("builder_all_there")]
+            if v2 and (question := await self._bram_asks(p)):
+                more_lines += question.split("\n")
         elif tool == "show_missing":
             more_lines = await self._bram_missing_lines() or [self._builder_status_text(status_raw or "")]
         elif tool == "show_outline":

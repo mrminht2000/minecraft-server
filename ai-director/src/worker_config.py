@@ -15,7 +15,7 @@ _BUILTIN_DEFAULTS: dict[str, dict[str, int]] = {
     "mira": {"stacks_per_emerald": 54},
     "tomas": {"crops_per_emerald": 128, "animals_per_emerald": 16},
     "odette": {"fee_pct_default": 30, "fee_pct_trusted": 20, "fee_pct_sworn": 15},
-    "dorin": {"blocks_per_emerald": 128},
+    "dorin": {"blocks_per_emerald": 128, "caving_emeralds": 6},
     "kestrel": {
         "scout_hint_emeralds": 4,
         "explorer_map_emeralds": 10,
@@ -202,7 +202,8 @@ class WorkerConfigCatalog:
         )
 
     def to_java_sync_json(self) -> str:
-        payload = {wt: cfg["prices"] for wt, cfg in self.worker_types.items()}
+        # The caving fee is quoted and sent with each trip: as a rate here it would be announced as a changed wage.
+        payload = {wt: {k: v for k, v in cfg["prices"].items() if k != "caving_emeralds"} for wt, cfg in self.worker_types.items()}
         return json.dumps(payload, separators=(",", ":"), sort_keys=True)
 
     def to_dorin_synccfg_str(self) -> str:

@@ -84,6 +84,8 @@ class NextStepsMixin:
                 ):
                     add("hire", merchant, name=self._worker_first_name(hireling), skill=self._wmsg(f"skill_{hireling}"))
                     break
+        if any(c.get("cave") == "0" for c in contracts) and not await self.memory.get_kv(f"cave_went:{p_key}"):
+            add("caving")
         gear = (await inspect_player_gear(self.rcon, p)).gear_tier
         free = next((c for c in _COMPANIONS if c not in self.active_roaming and not self._companion_rests(c)), "")
         if (
