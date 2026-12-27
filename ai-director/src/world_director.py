@@ -44,6 +44,7 @@ from .combat_harness import (
 from .config import Settings
 from .spawn_toggle import NpcCommandClient, SpawnToggleMixin, npc_operation, npc_accounting
 from .fallback_engine import FallbackContext, _is_vietnamese, fallback_decide, parse_bridge_material
+from .purchase_ledger import npc_purchase, transfer_purchase, refund_purchase
 from .guardrails import GuardedActionExecutor, compass_direction, safe_int, sanitize_player
 from .llm_brain import LLMBrain, NpcDecision
 from .log_watcher import LogEvent
@@ -326,6 +327,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         rcon = self.rcon
         self._init_spawn_toggle()
         self.memory = memory
+        self.rcon.purchase_owner = self
         self.brain = brain
         self.messages = MessageCatalog.load(
             self.settings.personas_dir / "messages.yaml",
@@ -4721,6 +4723,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                 await self._despawn_roaming(active)
                 self.active_roaming.pop(active.npc_id, None)
 
+    @npc_purchase
     async def _try_pay_toll(self, player: str, active: ActiveRoamingNpc) -> bool:
         cfg = self.roaming_cfgs[active.npc_id]
         toll_item = cfg.get("toll_item")
@@ -6496,12 +6499,17 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         if changed:
             await self._persist_active_builders()
 
+    @npc_operation
     async def _charge_and_start_builder(self, player: str, fee: int, cmd: str) -> tuple[bool, str]:
         """Atomically charge Emeralds (paybox first in v2, then inventory) and refund in full if start fails."""
         p = sanitize_player(player)
         if self.settings.bram_contract_v2:
             async with self._builder_lock:
                 return await self._charge_and_start_builder_v2(p, fee, cmd)
+        return await self._charge_and_start_builder_legacy(p, fee, cmd)
+
+    @npc_purchase
+    async def _charge_and_start_builder_legacy(self, p: str, fee: int, cmd: str) -> tuple[bool, str]:
         if not await self.guardrails.take_item(p, "minecraft:emerald", fee):
             return False, f"requires {fee} Emeralds."
         try:
@@ -6519,7 +6527,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
 
     async def _refund_loose_emeralds(self, player: str, amount: int) -> None:
         """Give back exactly what `take_item` took, noted in the ledger first so a lost connection only delays it."""
-        await self.memory.add_owed(player, [("minecraft:emerald", amount)])
+        if not await refund_purchase(self):
+            await self.memory.add_owed(player, [("minecraft:emerald", amount)])
         await self._deliver_owed_items(player)
 
     async def _bram_working_after_outage(self) -> bool | None:
@@ -6543,11 +6552,9 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         if paid is None:
             return False, self._msg("ledger_pending")
         if not paid:
-            if not await self._take_emeralds_or_blocks(p, fee):
+            if not await self._pay_builder_inventory(p, fee, entry):
                 await self._settle_builder_charge(entry)
                 return False, f"requires {fee} Emeralds (paybox or inventory)."
-            entry["paybox"] = False
-            await self.memory.set_kv("bram_charges", self._builder_charges)
         started, res = await self._run_once(entry["start"], cmd)
         if started is None:
             return False, self._msg("ledger_pending")
@@ -6555,6 +6562,18 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         if started:
             return True, res or "STARTED"
         return False, f"{res or 'ERR failed'} ({'credit' if entry['paybox'] else 'Emeralds'} refunded)"
+
+    @npc_purchase
+    async def _pay_builder_inventory(self, p: str, fee: int, entry: dict[str, Any]) -> bool:
+        if not await self._take_emeralds_or_blocks(p, fee):
+            return False
+        entry["paybox"] = False
+        try:
+            await transfer_purchase(self, kv={"bram_charges": self._builder_charges})
+        except BaseException:
+            entry["paybox"] = True
+            raise
+        return True
 
     async def _settle_builder_charge(self, entry: dict[str, Any]) -> None:
         """Close a building charge: keep the fee if the job started, else give it back exactly once."""
@@ -6642,7 +6661,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
     ) -> None:
         """Note the refund in the ledger (with the `kv` state it came from), then hand it over; retried until confirmed."""
         items = self._emerald_stacks(amount)
-        if items or kv:
+        if not await refund_purchase(self, kv=kv) and (items or kv):
             await self.memory.add_owed(sanitize_player(player), items, kv=kv)
         if items:
             await self._deliver_owed_items(player)
@@ -6698,6 +6717,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                 await self._forget_ledger_tokens(row["token"])
 
     async def _tick_owed_items(self) -> None:
+        from .purchase_ledger import settle_purchases
+        await settle_purchases(self)
         rows = await self.memory.get_owed()
         if any(r["quest_id"] is not None for r in rows):
             await self._settle_quest_takes()
@@ -6735,6 +6756,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         async with self._companion_lock:
             return await self._prepay_companion_turns_locked(player, act, req_turns)
 
+    @npc_purchase
     async def _prepay_companion_turns_locked(
         self, player: str, act: ActiveRoamingNpc, req_turns: int
     ) -> tuple[bool, str]:
@@ -6763,7 +6785,11 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             return False, self._msg("companion_dismiss", npc=act.display_name)
         act.companion_prepaid_emeralds += needed
         act.companion_low_warned = False
-        await self._persist_active_companions()
+        try:
+            await transfer_purchase(self, kv=self._companion_state_kv())
+        except BaseException:
+            act.companion_prepaid_emeralds -= needed
+            raise
         msg = (
             f"{act.display_name}: đã nạp trước {turns} lượt ({needed}E, tổng số dư {act.companion_prepaid_emeralds}E)."
             if is_vi else f"{act.display_name}: prepaid {turns} turn(s) ({needed}E, balance {act.companion_prepaid_emeralds}E)."
@@ -6983,6 +7009,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         async with self._companion_lock:
             return await self._hire_companion_locked(player, companion_id, tier=tier)
 
+    @npc_purchase
     async def _hire_companion_locked(self, player: str, companion_id: str, *, tier: str = "veteran") -> tuple[bool, str]:
         cid = companion_id if companion_id in {"sera", "finn", "elara", "garrick"} else "sera"
         cfg = self.roaming_cfgs.get(cid)
@@ -7054,6 +7081,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         )
         return True, f"Hired {cfg['display_name']} for 20m (-{cost} Emeralds) • Say '@{cid} guard' or 'follow' anytime!"
 
+    @npc_purchase
     async def _cleanse_curse(self, player: str) -> tuple[bool, str]:
         """Eldrin removes Curse of Binding / Curse of Vanishing from held mainhand item for 8 Emeralds."""
         p = sanitize_player(player)
@@ -7404,6 +7432,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         async with self._trade_lock:
             return await self._execute_natural_trade_locked(player, npc_id, trade_id)
 
+    @npc_purchase
     async def _execute_natural_trade_locked(self, player: str, npc_id: str, trade_id: str) -> tuple[bool, str]:
         cfg = self.role_cfgs.get(npc_id)
         if not cfg:

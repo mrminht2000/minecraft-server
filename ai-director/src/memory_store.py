@@ -1098,6 +1098,7 @@ class MemoryStore:
             rows = await cur.fetchall()
         return [int(r["won"]) for r in rows]
 
+    @_atomic_write
     async def set_kv(self, key: str, value: Any) -> None:
         await self._put_kv(key, value)
         await self._db.commit()
@@ -1150,6 +1151,34 @@ class MemoryStore:
         tokens = await self._insert_owed(player, items, quest_id)
         await self._db.commit()
         return tokens
+
+    async def get_purchase_claims(self) -> list[tuple[str, dict[str, Any]]]:
+        assert self._db is not None
+        async with self._db.execute("SELECT key, value_json FROM kv_state WHERE key GLOB 'npc_purchase:*'") as cur:
+            return [(row["key"], json.loads(row["value_json"])) for row in await cur.fetchall()]
+
+    async def get_pending_odette_credits(self) -> list[tuple[str, dict[str, Any]]]:
+        assert self._db is not None
+        async with self._db.execute("SELECT key, value_json FROM kv_state WHERE key GLOB 'odette_daily:*'") as cur:
+            states = [(row["key"].split(":", 1)[1], json.loads(row["value_json"])) for row in await cur.fetchall()]
+        return [(player, state) for player, state in states if state.get("status") == "crediting"]
+
+    @_atomic_write
+    async def finish_purchase(self, key: str, refunds: list[tuple[str, str, int]], *, kv=None) -> None:
+        """Claim -> owed/contract transfer in one transaction; repeated recovery cannot mint refunds."""
+        assert self._db is not None
+        try:
+            claim = await self.get_kv(key)
+            if claim is not None:
+                for player, item, count in refunds:
+                    await self._insert_owed(player, [(item, count)])
+                await self._db.execute("DELETE FROM kv_state WHERE key = ?", (key,))
+            for state_key, value in (kv or {}).items():
+                await self._put_kv(state_key, value)
+            await self._db.commit()
+        except BaseException:
+            await self._db.rollback()
+            raise
 
     @_atomic_write
     async def cancel_spawn_contracts(self, epoch: int) -> None:

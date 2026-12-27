@@ -116,6 +116,13 @@ class NpcCommandClient(AsyncRconClient):
             raise RconError("NPC payment belongs to a removed population")
 
     async def command(self, cmd: str) -> str:
+        from .purchase_ledger import current_purchase
+        purchase = current_purchase()
+        if purchase is not None:
+            return await purchase.command(cmd, self._command)
+        return await self._command(cmd)
+
+    async def _command(self, cmd: str) -> str:
         control = cmd.startswith(("humanai spawntoggle ", "humanai spawnnames ", "humanai spawnack "))
         read_or_notice = is_readonly_command(cmd) or cmd.startswith(("tellraw ", "title ", "humanai afk ", "humanai notechat ", "gamerule players_sleeping_percentage "))
         if self.npc_epoch is not None and not control and not read_or_notice and not _maintenance.get():
@@ -133,6 +140,8 @@ class SpawnToggleMixin:
     def _init_spawn_toggle(self):
         self._spawn_toggle_lock = asyncio.Lock()
         self._spawn_capture_runtime = False
+        self._purchase_keys = set()
+        self._purchase_recovery_lock = asyncio.Lock()
         self._npc_condition = asyncio.Condition()
         self._npc_operations = set()
         self._npc_writer = None
@@ -161,6 +170,8 @@ class SpawnToggleMixin:
             if reply != "NPC_NAMES_OK":
                 self._spawn_suppressed = True
                 raise RconError("Could not register project NPC names: " + str(reply))
+            from .purchase_ledger import settle_purchases
+            await settle_purchases(self)
             self._spawn_initialized = True
         if self._spawn_suppressed:
             await self._settle_removed_population()
@@ -174,14 +185,20 @@ class SpawnToggleMixin:
             await self._persist_active_companions()
             await self._persist_active_builders()
             self._spawn_capture_runtime = False
+        from .purchase_ledger import settle_purchases
+        await settle_purchases(self)
         # Resolve any interrupted Bram charge before dropping its hire metadata. Existing
         # ledger tokens distinguish started work from unused credit even after disconnect.
         self._builder_charges = dict(await self.memory.get_kv("bram_charges") or {})
         with npc_maintenance():
+            await self._settle_quest_takes()
+            await self._settle_odette_credits()
             for entry in list(self._builder_charges.values()):
                 await self._settle_builder_charge(entry)
             for claim in list(await self.memory.get_kv("kestrel_claims") or []):
                 await self._settle_kestrel_claim(claim)
+        if any(row["quest_id"] is not None for row in await self.memory.get_owed()):
+            raise RconError("NPCs suppressed; interrupted quest payment settlement pending")
         if await self.memory.get_kv("kestrel_claims"):
             raise RconError("NPCs suppressed; interrupted Kestrel payment settlement pending")
         if self._builder_charges:

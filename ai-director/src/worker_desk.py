@@ -7,6 +7,7 @@ employer never takes control away from the owner. Players only ever see lines fr
 from __future__ import annotations
 
 from .spawn_toggle import npc_operation
+from .purchase_ledger import npc_purchase, transfer_purchase
 
 import asyncio
 import json
@@ -1317,6 +1318,14 @@ class WorkerDeskMixin:
         await self._save_odette_quest(p, st)
         return True
 
+    async def _settle_odette_credits(self) -> None:
+        """Profile-only idempotent credit; no worker/entity is created, even offline."""
+        for player, state in await self.memory.get_pending_odette_credits():
+            self._odette_daily_state[player.lower()] = state
+            if not await self._complete_odette_daily_quest(player, str(state["qid"])):
+                raise WorkerUnreachable("NPCs suppressed; Odette quest credit settlement pending")
+
+    @npc_purchase
     async def _deliver_odette_goods(self, p: str, lang: str) -> str:
         async with self._quest_lock:
             st = await self._odette_quest_state(p)
@@ -1325,7 +1334,15 @@ class WorkerDeskMixin:
             need, item = int(st["required_count"]), str(st["target"])
             if not await self.guardrails.take_item(p, item, need):
                 return self._wmsg("odette_missing_goods", lang, count=need, item=item.split(":")[-1].replace("_", " "))
-            st["progress"] = need
+            previous = dict(st)
+            st.update(progress=need, status="crediting")
+            try:
+                # The pending quest credit, not a disappearing NPC, owns the goods.
+                await transfer_purchase(self, kv={f"odette_daily:{p.lower()}": st})
+            except BaseException:
+                st.clear()
+                st.update(previous)
+                raise
             await self._complete_odette_daily_quest(p, str(st["qid"]))
             return self._wmsg("odette_delivered", lang)
 

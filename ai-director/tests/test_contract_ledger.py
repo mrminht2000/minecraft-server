@@ -348,10 +348,12 @@ class TestCompanionBalance(_Case):
         d = self.director(self.rcon(["P01"]), ("P01",), companion_v2=True)
         act = self.companion(d, "sera", "P01", 0)
 
-        async def leaves(*_a: Any) -> bool:
-            self.inv["P01"][EMERALD] -= 16
+        original_take = d._take_emeralds_or_blocks
+
+        async def leaves(*args: Any) -> bool:
+            charged = await original_take(*args)
             await d._despawn_roaming(act)
-            return True
+            return charged
 
         with patch.object(d, "_take_emeralds_or_blocks", new=leaves):
             ok, _ = await d._prepay_companion_turns("P01", act, 1)

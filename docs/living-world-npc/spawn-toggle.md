@@ -94,6 +94,33 @@ from someone else's Carpet bot: leave it untouched rather than deleting by name.
   at-most-once command ledger. Ambiguous results keep settlement pending and OFF blocked
   instead of dropping credit. Payment helpers admitted before ON finish their bounded
   change/partial-refund sequence; durable owed-item delivery remains available.
+- Complete paid operations (merchant exchange, cleansing, God offerings/recall/tether,
+  tolls, companion hire/prepayment, legacy builder charges and v2 inventory fallback,
+  and Odette goods delivery) journal inventory intents in SQLite under
+  `npc_purchase:<token>` **before** dispatch. Each debit/refund/delivery uses a
+  Minecraft result token. This journal grants **no** exemption to service/spawn/work
+  commands: ON still fences their continuation immediately.
+- A failed/interrupted operation resolves its recorded inventory results, subtracts
+  already-returned items/change, and atomically transfers remaining debits to durable
+  owed-item rows. Emerald blocks/change are normalized by value. Unknown results keep
+  the claim and block ON settlement acknowledgment/OFF; recovery queries/voids old
+  tokens, never replays a purchase or debit. Startup (even OFF) and normal owed-item
+  upkeep recover orphaned claims; active purchases are excluded. Refund delivery uses
+  the existing at-most-once owed-item protocol, including offline owners/lost replies.
+- Companion prepayments and Bram v2 inventory charges atomically transfer journal
+  ownership to their durable contract records before normal contract settlement owns
+  the refund. Odette delivery transfers to its persisted `crediting` quest state.
+  ON resolves that profile-only credit idempotently (also offline/after restart),
+  without retaking goods or spawning Odette; unconfirmed credit keeps OFF blocked.
+  Existing native worker, Kestrel and
+  ordinary quest-turn-in ledgers remain authoritative; they are not double-journaled.
+  ON also resolves pending ordinary quest debit tokens before acknowledgment; unknown
+  results keep suppression pending rather than losing a turn-in or declaring it settled.
+- Recovery is deliberately conservative: a service or non-currency item may already
+  have been delivered before an unrelated later exception/crash. In that case the
+  customer can receive a refund too; the service is never replayed. This favors no
+  player loss over charging for an unconfirmed complete operation, not an ACID
+  transaction spanning world state and SQLite.
 - Java workers (including Bram) enter closing/refund state. Borrowed tools, carried
   items and unused credit return through existing chests/owner inventory; anything
   undeliverable stays in durable closing escrow and retries without waking a worker.
@@ -122,7 +149,10 @@ safety and all auxiliary tag predicates. `NpcSpawnLifecycleTest` covers native r
 held across ON/OFF, duplicate epoch preservation, legacy/stamped unloaded auxiliaries,
 OFF restart, subsequent generations and version-1 migration. Python held-LLM tests
 assert Java ON/removal before release and stale spawn rejection; paid-operation tests
-assert partial refunds and durable/delivered refunds finish before acknowledgment. Run the full Java suite as described in
+assert partial refunds and durable/delivered refunds finish before acknowledgment.
+`tests.test_purchase_ledger` exercises real full-charge merchant/cleansing and multi-item
+offering/tether races, unknown debit blocking, restart recovery, lost refund replies,
+and companion/builder handoffs with inventory conservation. Run the full Java suite as described in
 [Deployment & Testing](deployment-and-reproduction.md).
 
 Before release, use an **isolated staging world**, not a live server, to verify actual

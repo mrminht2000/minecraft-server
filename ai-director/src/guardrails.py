@@ -18,6 +18,7 @@ from .fallback_engine import _is_vietnamese
 from .memory_store import MemoryStore
 from .rcon_client import AsyncRconClient
 from .spawn_toggle import npc_accounting
+from .purchase_ledger import npc_purchase
 
 log = logging.getLogger("mc1.guardrails")
 
@@ -327,6 +328,7 @@ class GuardedActionExecutor:
         except Exception as exc:  # noqa: BLE001
             log.debug("cast_guiding_trail note: %s", exc)
 
+    @npc_purchase
     async def complete_pending_tether(self, target_player: str) -> tuple[bool, str]:
         """Execute a consented Astral Tether teleport when the target player types 'accept'."""
         t_key = target_player.lower()
@@ -389,6 +391,7 @@ class GuardedActionExecutor:
         await self.memory.log_world_event("god_tether", f"Seraph Aetherion tethered {req_p} across Valoria to {tgt_p}.", req_p)
         return True, f"Astral Tether complete! {req_p} arrived beside {tgt_p} (-{cost_lbl}, Astral Exhaustion applied)."
 
+    @npc_purchase
     async def execute_god_tool(
         self,
         player: str,
