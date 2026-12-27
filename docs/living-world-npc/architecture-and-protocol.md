@@ -45,6 +45,8 @@ Tất cả lệnh được đăng ký tại [HumanAiCommands.java](../../mods-sr
 | `camp` | `<bot> <bandit\|merchant\|herald>` | Dựng công trình dã chiến tạm (bỏ qua nếu có công trình người chơi trong `12m`) |
 | `clearcamp` | `<bot>` | Hoàn nguyên 100% các block gốc của công trình tạm |
 | `merchant` / `unmerchant` | `<bot> <villagerTag>` | Gắn/gỡ AI tự vệ, đi dạo & bắt sự kiện tấn công cho Thương nhân (chặn mở GUI với người chơi mang tag `mc1_traitor` do `ai-director` đồng bộ mỗi 60s khi `Valoria Guild rep <= -20`) |
+| `merchantprice` | `<villagerTag> <player> <p1-p2-...> [<dealIndex> <dealPrice> <dealToken>]` | Giá riêng của người chơi trong cửa sổ giao dịch. Trả `PRICES set`, hoặc `PRICES deal_used` khi ưu đãi đã dùng trong cửa sổ |
+| `beds` | `<x> <y> <z> <radius 1..16>` | Giường có mái quanh một điểm: `BEDS x,y,z,<0/1 có người nằm> ...`, `ERR unloaded` khi chunk chưa nạp |
 | `merchantwalk` | `<bot> <target>` | Thương nhân đi lại gần người chơi gọi |
 | `godhover` / `ungod` | `<bot> <summoner>` | Khóa `noGravity=true`, `abilities.flying=true`, bay lượn 20 TPS an toàn trần/tường quanh người triệu hồi |
 | `godtrail` | `<player> <tx> <tz> <label>` | Vẽ dải **Guidance of Grace** vàng rực (`WAX_ON` + `FLAME` + `END_ROD` + `TOTEM_OF_UNDYING`) chạy 20 TPS liên tục `14 giây` bám theo người chơi + la bàn Action Bar |

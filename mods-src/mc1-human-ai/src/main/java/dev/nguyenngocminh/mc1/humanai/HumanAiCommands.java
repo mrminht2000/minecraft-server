@@ -285,6 +285,48 @@ public final class HumanAiCommands {
                                         })
                                 )
                         )
+                        .then(Commands.literal("merchantprice")
+                                .then(Commands.argument("villagerTag", StringArgument.word())
+                                        .then(Commands.argument("player", StringArgument.word())
+                                                .then(Commands.argument("prices", StringArgument.word())
+                                                        .executes(ctx -> doReply(ctx.getSource(), MerchantDesk.setQuote(
+                                                                StringArgument.getString(ctx, "villagerTag"),
+                                                                StringArgument.getString(ctx, "player"),
+                                                                StringArgument.getString(ctx, "prices"), -1, 0, "")))
+                                                        .then(Commands.argument("dealIndex", IntegerArgument.integer(0, 31))
+                                                                .then(Commands.argument("dealPrice", IntegerArgument.integer(1, 64))
+                                                                        .then(Commands.argument("dealToken", StringArgument.word())
+                                                                                .executes(ctx -> doReply(ctx.getSource(), MerchantDesk.setQuote(
+                                                                                        StringArgument.getString(ctx, "villagerTag"),
+                                                                                        StringArgument.getString(ctx, "player"),
+                                                                                        StringArgument.getString(ctx, "prices"),
+                                                                                        IntegerArgument.getInteger(ctx, "dealIndex"),
+                                                                                        IntegerArgument.getInteger(ctx, "dealPrice"),
+                                                                                        StringArgument.getString(ctx, "dealToken"))))
+                                                                        )
+                                                                )
+                                                        )
+                                                )
+                                        )
+                                )
+                        )
+                        .then(Commands.literal("beds")
+                                .then(Commands.argument("x", IntegerArgument.integer())
+                                        .then(Commands.argument("y", IntegerArgument.integer())
+                                                .then(Commands.argument("z", IntegerArgument.integer())
+                                                        .then(Commands.argument("radius", IntegerArgument.integer(1, 16))
+                                                                .executes(ctx -> doReply(ctx.getSource(), MerchantDesk.listBeds(
+                                                                        ctx.getSource().getLevel(),
+                                                                        new net.minecraft.core.BlockPos(
+                                                                                IntegerArgument.getInteger(ctx, "x"),
+                                                                                IntegerArgument.getInteger(ctx, "y"),
+                                                                                IntegerArgument.getInteger(ctx, "z")),
+                                                                        IntegerArgument.getInteger(ctx, "radius"))))
+                                                        )
+                                                )
+                                        )
+                                )
+                        )
                         .then(Commands.literal("merchantwalk")
                                 .then(Commands.argument("player", StringArgument.word())
                                         .then(Commands.argument("target", StringArgument.word())
@@ -2062,6 +2104,12 @@ public final class HumanAiCommands {
                                 })
                         )
                 );
+    }
+
+    /** The reply text is the answer; an "ERR ..." also counts as failure for `execute store`. */
+    private static int doReply(CommandSourceStack source, String reply) {
+        source.sendSuccess(() -> Component.literal(reply), false);
+        return reply.startsWith("ERR") ? 0 : 1;
     }
 
     private static int doAttach(

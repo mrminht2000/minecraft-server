@@ -57,6 +57,7 @@ from .loot_and_combat import (
     trigger_merchant_retaliation,
 )
 from .memory_store import MemoryStore, NEMESIS_WEAKNESS_LABELS
+from .guild_desk import GuildDeskMixin
 from .messages import MessageCatalog
 from .quest_ledger import (
     QuestGuideBook,
@@ -326,7 +327,7 @@ class ActiveRoleNpc:
     skin_synced_players: set[str] = field(default_factory=set)
 
 
-class WorldDirector(WorkerDeskMixin):
+class WorldDirector(WorkerDeskMixin, GuildDeskMixin):
     def __init__(
         self,
         settings: Settings,
@@ -426,6 +427,7 @@ class WorldDirector(WorkerDeskMixin):
         self._last_spawn_was_nemesis: bool = False
         self.active_builders: dict[str, dict[str, Any]] = {}  # owner_lower -> {tier, mc_name, expires_at}
         self._init_worker_desk()
+        self._init_guild_desk()
         self.post_death_grace_until: dict[str, float] = {}  # player_lower -> unix_ts (15m PvP spawn grace)
         self.afk_death_locks: dict[str, tuple[float, float, float]] = {}  # player_lower -> (x,y,z) frozen until active & moved > 10m
         self.chat_rate_limit: dict[str, float] = {}
@@ -724,6 +726,11 @@ class WorldDirector(WorkerDeskMixin):
 
     def _effective_special_cap(self, group_count: int) -> int:
         return min(self.settings.special_hard_cap, max(self.settings.special_max_active, 2, group_count))
+
+    def _visitor_slot_free(self) -> bool:
+        """Room for one more merchant on a visit. Those who live in the village take no slot."""
+        visitors = sum(1 for nid in self.active_roles if nid not in self._residents)
+        return visitors < self._effective_special_cap(len(cluster_players(self.player_positions, radius=96.0)))
 
     def _can_spawn_roaming(self, group_count: int, npc_needed: int = 1) -> bool:
         non_comp_count = sum(1 for a in self.active_roaming.values() if not a.is_companion)
@@ -1049,6 +1056,7 @@ class WorldDirector(WorkerDeskMixin):
         await self.memory.forgive_nemeses([nid for nid, c in self.roaming_cfgs.items() if not c.get("is_bandit", True)])
         # Paid contracts load before the first RCON query: a server that is still booting must not wipe them.
         saved_comps_map = await self._load_companion_contracts()
+        await self._load_guild_desk()
         self._builder_charges = dict(await self.memory.get_kv("bram_charges") or {})
         if self.settings.bram_contract_v2:
             await self._migrate_legacy_builders_once()
@@ -1103,7 +1111,7 @@ class WorldDirector(WorkerDeskMixin):
                                 x=rx,
                                 y=ry,
                                 z=rz,
-                                permanent=bool(cfg.get("permanent", False)),
+                                permanent=bool(cfg.get("permanent", False)) or nid in self._residents,
                                 mc_name=mc_name,
                             )
                             await self.rcon.command(f"humanai merchant {mc_name} mc1_role_{nid}")
@@ -1883,6 +1891,8 @@ class WorldDirector(WorkerDeskMixin):
             return
 
         if ev.player.lower() in self._managed_bot_names:
+            if ev.kind == "death":
+                await self._note_merchant_death(ev.player)
             return
 
         if ev.kind == "join":
@@ -2407,6 +2417,9 @@ class WorldDirector(WorkerDeskMixin):
                 await self.rcon.system_notice_near(player, 48, f"✦ {note_t}", "aqua" if ok_t else "red")
             return
 
+        if await self._handle_letter_chat(player, message):
+            return
+
         # Direct `@bram` mention (natural conversation & commands!)
         if lower.startswith("@bram") or "@bram" in lower or lower.startswith("bram "):
             if player.lower() in self.active_builders:
@@ -2565,10 +2578,7 @@ class WorldDirector(WorkerDeskMixin):
                 npc_dim = cfg.get("dimension", "minecraft:overworld")
                 epos = await self.get_role_pos(npc_id) if dim == npc_dim else None
                 if not epos or self._dist((px, py, pz), epos) > earshot:
-                    await self.rcon.system_notice(
-                        player,
-                        self._msg("npc_not_near", npc=cfg["display_name"]),
-                    )
+                    await self.rcon.system_notice(player, self._merchant_not_near(player, npc_id))
                     return
                 self.chat_rate_limit[player.lower()] = now
                 self._update_chat_session(player, "role", npc_id, message, now)
@@ -4963,6 +4973,7 @@ class WorldDirector(WorkerDeskMixin):
         deal = {
             "active": True,
             "used": False,
+            "token": self.memory.new_token(),  # the trade window reports its single use under this name
             "trade_id": chosen["id"],
             "discount_pct": eff_disc,
             "orig_cost": orig_cost,
@@ -5016,6 +5027,7 @@ class WorldDirector(WorkerDeskMixin):
         if cfg.get("offhand"):
             await self.rcon.command(f"item replace entity {mc_name} weapon.offhand with {cfg['offhand']}")
         await self.rcon.command(f"humanai merchant {mc_name} {tag}")
+        self._window_prices = {k: v for k, v in self._window_prices.items() if k[0] != npc_id}  # a new server knows none
         return mc_name
 
     async def _despawn_role_npc(self, npc_id: str, active_role: ActiveRoleNpc | None = None) -> None:
@@ -5153,12 +5165,11 @@ class WorldDirector(WorkerDeskMixin):
         ]
         if not eligible_players:
             return False
-        pos_subset_cap = {p: self.player_positions[p] for p, _ in eligible_players if p in self.player_positions}
-        group_cnt = len(cluster_players(pos_subset_cap, radius=96.0))
-        if len(self.active_roles) >= self._effective_special_cap(group_cnt):
+        if not self._visitor_slot_free():
             return False
+        taken = self._merchants_taken()
 
-        has_priority = any(nid not in self.active_roles for nid in self.priority_special_queue)
+        has_priority = any(nid not in taken for nid in self.priority_special_queue)
         if self._last_global_special_spawn_at > 0.0 and (now - self._last_global_special_spawn_at) < 60.0:
             return False
         if (now - self.first_player_seen_at) < self.settings.special_first_visit_delay_sec and self._last_global_special_spawn_at == 0.0:
@@ -5189,11 +5200,11 @@ class WorldDirector(WorkerDeskMixin):
             chosen_id: str | None = None
             used_priority_idx: int | None = None
 
-            if end_players and "xylar" in self.role_cfgs and "xylar" not in self.active_roles:
+            if end_players and "xylar" in self.role_cfgs and "xylar" not in taken:
                 target_cands = list(end_players)
                 random.shuffle(target_cands)
                 chosen_id = "xylar"
-            elif nether_players and "vesper" in self.role_cfgs and "vesper" not in self.active_roles:
+            elif nether_players and "vesper" in self.role_cfgs and "vesper" not in taken:
                 target_cands = list(nether_players)
                 random.shuffle(target_cands)
                 chosen_id = "vesper"
@@ -5201,7 +5212,7 @@ class WorldDirector(WorkerDeskMixin):
                 for q_idx, cand in enumerate(self.priority_special_queue):
                     if (
                         cand in self.role_cfgs
-                        and cand not in self.active_roles
+                        and cand not in taken
                         and self.role_cfgs[cand].get("dimension", "minecraft:overworld") == "minecraft:overworld"
                     ):
                         chosen_id = cand
@@ -5214,7 +5225,7 @@ class WorldDirector(WorkerDeskMixin):
                     candidates = []
                     weights = []
                     for nid, cfg in self.role_cfgs.items():
-                        if nid in self.active_roles or cfg.get("dimension", "minecraft:overworld") != "minecraft:overworld":
+                        if nid in taken or cfg.get("dimension", "minecraft:overworld") != "minecraft:overworld":
                             continue
                         pref = cfg.get("preferred_time", "any")
                         if pref == "night" and not is_night:
@@ -5261,40 +5272,44 @@ class WorldDirector(WorkerDeskMixin):
         for npc_id, cfg in self.role_cfgs.items():
             if cfg.get("dimension", "minecraft:overworld") != dim:
                 continue
-            tag = f"mc1_role_{npc_id}"
             ox, oy, oz = cfg.get("offset", [0, 0, 0])
-            tx, ty, tz = px + ox, py + oy, pz + oz
-            name_snbt = snbt_text(cfg["display_name"], cfg["chat_color"], bold=True)
-            recipes = self._build_villager_recipes_nbt(cfg.get("trades", []))
-
-            await self._despawn_role_npc(npc_id)
-            nbt = (
-                f'{{CustomName:{name_snbt},CustomNameVisible:0b,PersistenceRequired:1b,'
-                f'Silent:1b,NoAI:1b,NoGravity:1b,Invulnerable:1b,Xp:999,'
-                f'VillagerData:{{level:5,profession:"{cfg["profession"]}",type:"{cfg.get("villager_type", "minecraft:plains")}"}},'
-                f'Offers:{{Recipes:{recipes}}},Tags:["mc1_npc","mc1_role","{tag}"]}}'
-            )
-            await self.rcon.command(f"execute in {dim} run summon minecraft:villager {tx:.1f} {ty - 2.2:.1f} {tz:.1f} {nbt}")
-            await self.rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:invisibility infinite 0 true")
-            mc_name = await self._spawn_merchant_human_body(npc_id, cfg, tx, ty, tz, dim, tag)
-            await self.rcon.command(
-                f"execute at {mc_name} run particle minecraft:happy_villager ~ ~1.5 ~ 0.6 0.6 0.6 0.1 15 force"
-            )
-            self.active_roles[npc_id] = ActiveRoleNpc(
-                npc_id=npc_id,
-                display_name=cfg["display_name"],
-                tag=tag,
-                dimension=dim,
-                spawned_at=time.time(),
-                depart_at=0.0,
-                x=tx,
-                y=ty,
-                z=tz,
-                permanent=True,
-                mc_name=mc_name,
-            )
+            await self._place_role_npc(npc_id, px + ox, py + oy, pz + oz, dim)
 
         await self.rcon.system_notice("@a", self._msg("traders_arrived"), "gold")
+
+    async def _place_role_npc(self, npc_id: str, tx: float, ty: float, tz: float, dim: str) -> None:
+        """Put a merchant who stays at an exact spot, with fresh wares."""
+        cfg = self.role_cfgs[npc_id]
+        tag = f"mc1_role_{npc_id}"
+        name_snbt = snbt_text(cfg["display_name"], cfg["chat_color"], bold=True)
+        recipes = self._build_villager_recipes_nbt(cfg.get("trades", []))
+
+        await self._despawn_role_npc(npc_id)
+        nbt = (
+            f'{{CustomName:{name_snbt},CustomNameVisible:0b,PersistenceRequired:1b,'
+            f'Silent:1b,NoAI:1b,NoGravity:1b,Invulnerable:1b,Xp:999,'
+            f'VillagerData:{{level:5,profession:"{cfg["profession"]}",type:"{cfg.get("villager_type", "minecraft:plains")}"}},'
+            f'Offers:{{Recipes:{recipes}}},Tags:["mc1_npc","mc1_role","{tag}"]}}'
+        )
+        await self.rcon.command(f"execute in {dim} run summon minecraft:villager {tx:.1f} {ty - 2.2:.1f} {tz:.1f} {nbt}")
+        await self.rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:invisibility infinite 0 true")
+        mc_name = await self._spawn_merchant_human_body(npc_id, cfg, tx, ty, tz, dim, tag)
+        await self.rcon.command(
+            f"execute at {mc_name} run particle minecraft:happy_villager ~ ~1.5 ~ 0.6 0.6 0.6 0.1 15 force"
+        )
+        self.active_roles[npc_id] = ActiveRoleNpc(
+            npc_id=npc_id,
+            display_name=cfg["display_name"],
+            tag=tag,
+            dimension=dim,
+            spawned_at=time.time(),
+            depart_at=0.0,
+            x=tx,
+            y=ty,
+            z=tz,
+            permanent=True,
+            mc_name=mc_name,
+        )
 
     @staticmethod
     def _format_merchant_wares_prompt(cfg: dict[str, Any]) -> str:
@@ -5534,6 +5549,16 @@ class WorldDirector(WorkerDeskMixin):
         if active_role and not active_role.permanent:
             active_role.depart_at = max(active_role.depart_at, time.time() + 300.0)
 
+        home_line = await self._settling_line(player, npc_id, message)
+        if home_line:
+            await self.rcon.npc_say(
+                player, cfg["display_name"], cfg["title"], cfg["chat_color"], home_line, cfg["icon"],
+                to_player=player, origin=role_sel, radius=28, bubble_host=role_bubble,
+            )
+            return
+        if not is_traitor:
+            await self._sync_window_prices(npc_id, player, force=True)
+
         history = await self.memory.get_recent_turns(npc_id, player, limit=10)
         events = await self.memory.get_recent_events(limit=6)
         rel = await self.memory.get_relationship(npc_id, player)
@@ -5579,7 +5604,9 @@ class WorldDirector(WorkerDeskMixin):
                     "gold",
                 )
 
-        extra = ""
+        extra = "" if is_traitor else self._prices_note(npc_id, player, rel)
+        if npc_id in self._residents:
+            extra += "You live here in the players' village now, at their invitation.\n"
         if npc_id == "orin" and not is_traitor:
             extra += f"Unclaimed bandit bounties for {player}: {unclaimed_bounties}\n"
         elif npc_id == "aldric":
@@ -5722,6 +5749,9 @@ class WorldDirector(WorkerDeskMixin):
             decision.memory_tags = []
 
         # Nobody is hired because a language model said so: it takes a clear yes or an explicit order.
+        offer = self._pending_hire_offers.get(player.lower(), {})
+        told = is_consent(message) and offer.get("tool") == "execute_trade" and offer["npc_id"] == npc_id
+        told_price = int(offer["args"].get("price", 0)) if told else 0
         if not is_traitor:
             hire_args = decision.args if isinstance(decision.args, dict) else {}
             tool_name, decision.args, offer_speech = await self._gate_hire(player, npc_id, message, tool_name, hire_args)
@@ -5731,9 +5761,10 @@ class WorldDirector(WorkerDeskMixin):
         agreed = tool_name != decision.tool and is_consent(message)
         trial_tool = "start_trial" if npc_id == "valen" else "start_ascension_trial"
         idle_talk = decision.provider == "fallback" and not is_trial_order(message) and not agreed
+        price, list_price = await self._price_now(player, npc_id, decision.args) if tool_name == "execute_trade" else (0, 0)
         if tool_name in {"execute_trade", "cleanse_curse"} and not is_traitor and is_declining(message):
             tool_name, decision.speech = "none", self._msg("trade_declined", player=player)
-        elif tool_name in {"execute_trade", "cleanse_curse"} and not is_traitor and is_asking(message):
+        elif tool_name in {"execute_trade", "cleanse_curse"} and not is_traitor and (is_asking(message) or price > max(list_price, told_price)):
             args = decision.args if isinstance(decision.args, dict) else {}
             if tool_name == "cleanse_curse":
                 quotable, decision.speech = True, self._msg("cleanse_quote")
@@ -5743,7 +5774,7 @@ class WorldDirector(WorkerDeskMixin):
                 )
                 decision.speech = note if quotable else f"Easy there, {player} — {note}"
             if quotable:
-                self._offer_on_yes(player, npc_id, tool_name, args)
+                self._offer_on_yes(player, npc_id, tool_name, {**args, "price": price})  # more than this needs a new yes
             tool_name, decision.reputation_delta = "none", min(0, decision.reputation_delta)
         elif npc_id in {"valen", "orin"} and (
             (tool_name == trial_tool and (is_asking(message) or is_declining(message) or idle_talk))
@@ -7360,6 +7391,7 @@ class WorldDirector(WorkerDeskMixin):
         trades = list(cfg.get("trades", []))
         if vip_unlocked and cfg.get("vip_trades"):
             trades.extend(cfg.get("vip_trades", []))
+        await self._sync_window_prices(npc_id, player, force=True)  # today's deal may have been used in the window
 
         # Validate Mythic Champion daily stock strictly (Reputation >= 40, in stock today, advancement gate D7, limit 1/day!)
         mythic_offer, mythic_note = await self._get_daily_mythic_offer(npc_id, player, rep, syn_rep)
@@ -7381,23 +7413,12 @@ class WorldDirector(WorkerDeskMixin):
         today = self._today_key()
         deal_key = f"special_deal:{npc_id}:{player.lower()}:{today}"
         deal = await self.memory.get_kv(deal_key)
-        using_deal = bool(
-            isinstance(deal, dict)
-            and deal.get("active")
-            and not deal.get("used")
-            and deal.get("trade_id") == trade_id
-        )
-
         p = sanitize_player(player)
         rel_t = await self.memory.get_relationship(npc_id, player)
-        price_mult, price_note = compute_merchant_price_multiplier(npc_id, int(rel_t.get("trust_score", 0)), str(rel_t.get("mood", "neutral")))
         base_need = int(chosen["buy_count"])
-        if using_deal:
-            need = int(deal["deal_cost"])
-        elif is_mythic_req:
+        need, price_note, using_deal = self._ware_price(npc_id, chosen, rel_t, deal)
+        if is_mythic_req and not using_deal:
             need = base_need  # Mythic items keep strict base price unless Special Deal rolled
-        else:
-            need = max(1, min(64, int(round(base_need * price_mult))))
         if quote_only:
             item = re.sub(r"^\[\w+\] ", "", chosen["label"]).split(" (")[0].split(" — ")[0]
             coin = chosen["buy_item"].split(":")[-1].replace("_", " ").title()
@@ -7455,7 +7476,8 @@ class WorldDirector(WorkerDeskMixin):
 
         extra_txt = (" • " + " • ".join(notes)) if notes else ""
         rep_txt = f" • +{applied_rep} Reputation" if applied_rep > 0 else ""
-        return True, f"Received {chosen['label']}{extra_txt}{rep_txt}"
+        label = str(chosen["label"]).replace(f"({chosen['buy_count']} ", f"({need} ")
+        return True, f"Received {label}{extra_txt}{rep_txt}"
 
     @staticmethod
     def _offline_uuid_str(name: str) -> str:
@@ -7893,6 +7915,8 @@ class WorldDirector(WorkerDeskMixin):
                 await self._tick_companion_contracts(now)
                 await self._tick_builder_contracts(now)
                 await self._tick_owed_items()
+                await self._tick_letters(now)
+                await self._tick_window_prices()
 
                 # 2. Monitor Special Guild NPCs across Overworld, Nether & End (Human-Skinned Fake Players!)
                 for npc_id, cfg in self.role_cfgs.items():
@@ -7951,7 +7975,9 @@ class WorldDirector(WorkerDeskMixin):
 
                 # 3. MSPT load-shedding brake (G4) + Natural visiting schedule for Special Guild NPCs
                 mspt_paused, _ = await self._check_mspt_brake(now)
+                await self._tick_residents(now)
                 if not mspt_paused:
+                    await self._tick_quest_returns(now)
                     await self._maybe_spawn_natural_role_npc(now)
 
                 # 4. Spawn new Roaming NPC periodically (per-player 180s join grace checked inside _is_player_protected_from_pvp_spawn)
@@ -8015,6 +8041,11 @@ class WorldDirector(WorkerDeskMixin):
             d_str, dist = compass_dir_and_dist((p_pos[0], p_pos[1], p_pos[2]), (active.x, active.y, active.z))
             txt = f"{dist} blocks {d_str}."
             return txt, dist, d_str
+        if npc_id in self._residents and not active:
+            if p_pos and p_pos[3] == "minecraft:overworld":
+                d_str, dist = compass_dir_and_dist(p_pos[:3], tuple(self._residents[npc_id]["home"]))
+                return f"At home, {dist} blocks {d_str}.", dist, d_str
+            return "At home in the village.", None, ""
         return ("Away on the road."), None, ""
 
     async def _resolve_quest_ledger_entries(self, player: str) -> list[dict[str, Any]]:
@@ -8271,8 +8302,6 @@ class WorldDirector(WorkerDeskMixin):
 
         for player in list(self.online_players):
             p_low = player.lower()
-            if not await self.memory.get_kv(f"quest_ravens:{p_low}", True):
-                continue
             snap_act = self._snapshot_activity.get(p_low)
             if snap_act and (snap_act.get("state") in {"AFK", "MANUAL_AFK", "AUTO_FARM"} or snap_act.get("in_combat")):
                 continue
@@ -8280,7 +8309,8 @@ class WorldDirector(WorkerDeskMixin):
                 continue
 
             entries = await self._resolve_quest_ledger_entries(player)
-            if not entries:
+            self._note_finished_quests(player, entries)
+            if not entries or not await self.memory.get_kv(f"quest_ravens:{p_low}", True):
                 continue
             last_sent = self._raven_last_sent_at.get(p_low, 0.0)
             for e in entries:
@@ -8616,7 +8646,7 @@ class WorldDirector(WorkerDeskMixin):
         # Daytime World Event A (50%): GRAND VALORIA CARAVAN (2 Merchants + Escort Knight!)
         merch_pool = [
             mid for mid in ("lyra", "freya", "barnaby", "cedric", "aldric", "vesper")
-            if mid in self.role_cfgs and mid not in self.active_roles
+            if mid in self.role_cfgs and mid not in self._merchants_taken()
         ]
         if not is_night and len(merch_pool) >= 2 and (near_bell or random.random() < 0.50):
             self.last_world_event_at = now

@@ -1397,8 +1397,7 @@ public final class HumanAiManager {
         // Keep backing villager directly beneath the merchant (within stillValid range) and open native Trade GUI!
         backing.setPos(targetBot.getX(), targetBot.getY() - 2.2, targetBot.getZ());
         faceTarget(targetBot, sp);
-        backing.setTradingPlayer(sp);
-        backing.openTradingScreen(sp, backing.getDisplayName(), 5);
+        MerchantDesk.open(sp, backing, villagerTag);
         return InteractionResult.SUCCESS;
     }
 
@@ -1532,6 +1531,9 @@ public final class HumanAiManager {
             Villager backing = findBackingVillager(level, entry.getValue(), bot);
             if (backing != null && backing.distanceToSqr(bot.getX(), bot.getY() - 2.2, bot.getZ()) > 1.0) {
                 backing.setPos(bot.getX(), bot.getY() - 2.2, bot.getZ());
+            }
+            if (backing != null) {
+                MerchantDesk.refresh(backing, entry.getValue());
             }
         }
     }
