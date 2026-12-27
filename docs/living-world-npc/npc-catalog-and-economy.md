@@ -141,6 +141,13 @@ flowchart TD
 - **Trial và World Event nhiều đối thủ**: đối thủ chết vì lava, quái hay đồng đội vẫn tính là đã hạ, miễn người chơi tự hạ ít nhất `1`. Trial đóng ngay nếu có đối thủ bỏ đi.
 - **Sau khi hạ người chơi**, NPC đi khỏi, trừ khi có người chơi khác đang đánh nó. Rowan bỏ qua cú đánh trúng đầu tiên, đánh trả nếu bị đánh tiếp trong `10s`, và không bao giờ thành Nemesis.
 - **Ascension Trials (Tier I → V)**: Đội hình tinh nhuệ nhiều vai trò (Tank + Archer + Cleric), thưởng `+12 × Tier` Rep + gói Vanity/Endgame chuẩn Vanilla (từ Spire Trim + Gapple ở Tier I đến Heavy Core + Silence Trim + Enchanted Gapple + 2 Netherite Scrap + Vũ khí Mythic ở Tier V).
+  - Mỗi đối thủ ngã, thanh action bar báo "2 of 3 down" và thời gian còn lại; còn `3 phút` có một lời nhắc. Hỏi lúc nào cũng được: `!trial`, "how long left?", "còn bao lâu nữa?".
+- **Đấu tập (`!spar <tên> <1-5>`, `!spar` để xem danh sách, `!spar stop`)**: cũng gọi được bằng lời với Valen hoặc NPC PvP đứng cạnh ("spar with me", "đấu tập với Riven mức 2"). Mức `1–5` thay cho Gear Tier của người chơi trong `build_adaptive_loadout`; không dùng tactic đã học, Nemesis, Elo, thú cưỡi hay phép riêng của NPC.
+  - Không ai chết: ở đòn chí tử, mod kết thúc trận, trả lại máu, độ no và hiệu ứng lúc đầu trận (trừ thời gian đã trôi), không tốn Totem. Nếu gục vì lava, rơi hay chết đuối thì về chỗ bắt đầu; `5s` sau trận không ai bị thương. Rời chiều không gian, đi quá xa, thoát game, restart hoặc quá `5 phút`: hòa.
+  - Chỉ hai bên đánh được nhau; quái, người khác, thú nuôi và companion đứng ngoài. Không đồ, XP, danh vọng, bounty, Nemesis. Nghỉ `60s` giữa hai trận. Mod cũ không có lệnh `spar`: từ chối đấu.
+- **Lý do ít đồ**: dòng kết quả nói ngắn gọn vì sao (vừa thắng trong `20 phút`, bẫy hoặc companion kết liễu, người khác gây phần lớn sát thương) và cách được nhiều hơn.
+- **Đứng dọa hoặc đòi phí**: NPC PvP tự bỏ đi sau `2 phút` không ai trả lời hay đánh. NPC thân thiện vẫn ở một ngày game.
+- **Merchant Ambush**: hai tên cướp đánh thương nhân thật (`humanai raid`). Anh ta bị thương nhưng không chết khi còn bị cướp đánh; tên cướp nào bị người chơi đánh thì quay sang người đó. Không ai đến: sau `10 phút` chúng thôi đánh, thương nhân ở lại.
 
 ---
 
