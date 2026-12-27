@@ -8,7 +8,8 @@ import time
 import unittest
 from collections import Counter
 from pathlib import Path
-from unittest.mock import patch
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, patch
 
 from src.loot_and_combat import pvp_defeat_xp, roll_worn_gear
 from src.world_director import BELL_SPAWN_RADIUS, ActiveRoamingNpc
@@ -114,20 +115,73 @@ class TestDirectorBellAndLoot(unittest.IsolatedAsyncioTestCase):
         await director._is_player_near_bell("P01", now + 40)
         self.assertEqual(asked(), 2)
 
-    async def test_spawn_loop_skips_a_player_near_a_bell(self) -> None:
-        for blocks, spawned in ((60, []), (200, ["P01"])):
-            with self.subTest(blocks=blocks):
+    async def test_spawn_loop_offers_only_friendly_npcs_near_a_bell(self) -> None:
+        for blocks, mod_flag, friendly in ((60, False, True), (200, False, False), (200, True, True)):
+            with self.subTest(blocks=blocks, mod_flag=mod_flag):
                 director, _ = await self._director(self._found(blocks))
-                calls: list[str] = []
+                calls: list[tuple[str, bool]] = []
 
-                async def fake_spawn(player: str, **_: object) -> bool:
-                    calls.append(player)
+                async def fake_spawn(player: str, *, now: float, friendly_only: bool) -> bool:
+                    calls.append((player, friendly_only))
                     return True
 
                 director.spawn_roaming_near_player = fake_spawn
                 director._list_due_roaming_groups = lambda *_: _value([(["P01"], "P01", 1.0)])
+                director._is_player_protected_from_pvp_spawn = lambda *_, f=mod_flag: _value(
+                    (True, "sanctuary_bell(near)") if f else (False, ""))
                 await director._maybe_spawn_roaming_npc(time.time())
-                self.assertEqual(calls, spawned)
+                self.assertEqual(calls, [("P01", friendly)])
+
+    async def test_other_protections_still_stop_every_roaming_npc(self) -> None:
+        director, _ = await self._director(self._found(10))
+        director.spawn_roaming_near_player = AsyncMock(return_value=True)
+        director._list_due_roaming_groups = lambda *_: _value([(["P01"], "P01", 1.0)])
+        for reason in ("join_grace", "afk", "auto_farm", "post_death_grace(9s)"):
+            director._is_player_protected_from_pvp_spawn = lambda *_, r=reason: _value((True, r))
+            await director._maybe_spawn_roaming_npc(time.time())
+        director.spawn_roaming_near_player.assert_not_called()
+
+    async def test_friendly_only_picks_rowan_on_his_own_timer(self) -> None:
+        director, _ = await self._director(self._found(10))
+        picked: list[str] = []
+
+        async def fake_body(**kw):
+            picked.append(kw["cfg"]["id"])
+            return _npc(kw["cfg"]["id"], 2, bandit=False)
+
+        director._spawn_adaptive_fake_player = fake_body
+        now = time.time()
+        self.assertTrue(await director.spawn_roaming_near_player("P01", now=now, friendly_only=True))
+        self.assertFalse(await director.spawn_roaming_near_player("P01", now=now + 1200, friendly_only=True))
+        self.assertTrue(await director.spawn_roaming_near_player("P01", now=now + 2400, friendly_only=True))
+        self.assertEqual(picked, ["rowan", "rowan"])
+
+    async def test_only_the_caravan_comes_to_a_bell(self) -> None:
+        for daytime, visits, bodies in ((6000, 2, ["rowan"]), (15000, 0, [])):
+            for mod_flag in (True, False):
+                with self.subTest(daytime=daytime, mod_flag=mod_flag):
+                    director, _ = await self._director(self._found(10))
+                    director.first_player_seen_at = director.last_world_event_at = 0.0
+                    picked: list[str] = []
+                    merchants: list[str] = []
+
+                    async def fake_role(player: str, npc_id: str, **_: object) -> bool:
+                        merchants.append(npc_id)
+                        director.active_roles[npc_id] = SimpleNamespace(x=30.0, y=70.0, z=0.0)
+                        return True
+
+                    async def fake_body(**kw):
+                        picked.append(kw["cfg"]["id"])
+                        return _npc(kw["cfg"]["id"], 2)
+
+                    director.spawn_single_role_npc_near = fake_role
+                    director._spawn_adaptive_fake_player = fake_body
+                    director._query_daytime = lambda d=daytime: _value(d)
+                    director._is_player_protected_from_pvp_spawn = lambda *_, f=mod_flag: _value(
+                        (True, "sanctuary_bell(near)") if f else (False, ""))
+                    with patch("src.world_director.random.random", return_value=0.99):
+                        await director._maybe_trigger_world_event(5000.0)
+                    self.assertEqual((len(merchants), picked), (visits, bodies))
 
     async def test_npc_does_not_appear_inside_the_zone(self) -> None:
         async def spawn(**kw):
