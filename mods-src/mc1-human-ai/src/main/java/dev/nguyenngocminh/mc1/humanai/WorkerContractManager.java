@@ -24,6 +24,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
@@ -42,6 +43,7 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -83,12 +85,12 @@ public final class WorkerContractManager {
         public BlockPos zoneMin = null;
         public BlockPos zoneMax = null;
         public BlockPos payChestPos = null;
-        public boolean kitChestPlaced = false;
         public int creditBalance = 0;
         public int wagesPaid = 0;
         public boolean lowBalanceWarned = false;
         public long unpaidSinceMs = 0L;
         public long hiredAtMs = 0L; // or when its owner last sent for the worker
+        long chestAskedMs = 0L; // since when it is stopped for want of a chest; not saved
         public boolean paused = false;
         public String pauseReason = "";
         /** Ended for the owner, but items or Emeralds still have to be handed back. */
@@ -103,15 +105,12 @@ public final class WorkerContractManager {
         public int paidUnitsRemaining = 0;
         public int totalUnitsDone = 0;
         public final List<BlockPos> dropChests = new ArrayList<>();
-        public boolean dropChestKitPlaced = false;
         // H2 Tomas persisted fields
         public final List<H2TomasPolicy.FieldBox> farmFields = new ArrayList<>();
         public BlockPos penMin = null;
         public BlockPos penMax = null;
         public BlockPos produceChestPos = null;
         public BlockPos supplyChestPos = null;
-        public boolean produceKitPlaced = false;
-        public boolean supplyKitPlaced = false;
         public boolean useBoneMeal = true;
         public boolean feedingAllowed = false;
         public int penSpeciesCap = H2TomasPolicy.MAX_PEN_SPECIES_CAP;
@@ -134,7 +133,6 @@ public final class WorkerContractManager {
         public boolean dorinDiscardCobble = false;
         public boolean dorinBellApproved = false;
         public BlockPos dorinOutputChest = null;
-        public boolean outputKitPlaced = false;
         public int dorinBlocksMinedTotal = 0;
         public int dorinBlocksBuiltTotal = 0;
         public int dorinOresCommonTotal = 0;
@@ -198,6 +196,8 @@ public final class WorkerContractManager {
     private final Map<String, Long> caveWaitUntilMs = new ConcurrentHashMap<>();
     private final Map<String, H0WorkerPolicy.RotateScheduler> schedulers = new ConcurrentHashMap<>();
     private final Map<String, Integer> payChestKitsToday = new ConcurrentHashMap<>();
+    /** Chests this mod put down for an owner, whoever works with them now. */
+    private final Set<BlockPos> kitChests = new HashSet<>();
     private static final Set<String> VIEW_DISTANCE_APPLIED = ConcurrentHashMap.newKeySet();
     private volatile String kitDayUtc = LocalDate.now(ZoneOffset.UTC).toString();
     private volatile boolean dirty = false;
@@ -386,7 +386,8 @@ public final class WorkerContractManager {
     public synchronized boolean isSettlingIn(String workerId) {
         long now = System.currentTimeMillis();
         return contracts.values().stream()
-                .anyMatch(c -> c.workerId.equals(workerId) && H0WorkerPolicy.isSettlingIn(c.hiredAtMs, now));
+                .anyMatch(c -> c.workerId.equals(workerId)
+                        && (H0WorkerPolicy.isSettlingIn(c.hiredAtMs, now) || H0WorkerPolicy.isSettlingIn(c.chestAskedMs, now)));
     }
 
     private boolean needsWorker(WorkerContract c) {
@@ -497,6 +498,11 @@ public final class WorkerContractManager {
         return true;
     }
 
+    /** Never chosen, or broken since. A chest that is not loaded may well be there. */
+    private static boolean isGone(ServerLevel lvl, BlockPos pos) {
+        return pos == null || (isChestLoaded(lvl, pos) && openChest(lvl, pos) == null);
+    }
+
     /** Guards every chunk whose contents changed through {@link #openChest}. */
     public static void markChest(ServerLevel lvl, BlockPos pos) {
         for (BlockPos half : chestHalves(lvl, pos)) {
@@ -532,10 +538,25 @@ public final class WorkerContractManager {
         List<BlockPos> used = new ArrayList<>(c.dropChests);
         used.addAll(c.odetteStockChests);
         used.addAll(java.util.Arrays.asList(c.payChestPos, c.produceChestPos, c.supplyChestPos, c.dorinOutputChest));
-        for (BlockPos half : chestHalves(lvl, pos)) {
-            if (used.contains(half)) return true;
-        }
-        return false;
+        return halvesIfLoaded(lvl, pos).stream().anyMatch(used::contains);
+    }
+
+    private static List<BlockPos> halvesIfLoaded(ServerLevel lvl, BlockPos pos) {
+        return lvl != null && lvl.isLoaded(pos) ? chestHalves(lvl, pos) : List.of(pos);
+    }
+
+    /** True for a chest that pays anybody's wages: Emeralds in it are never sorted away. */
+    public synchronized boolean isPayChest(List<BlockPos> halves) {
+        return contracts.values().stream().anyMatch(c -> c.payChestPos != null && halves.contains(c.payChestPos));
+    }
+
+    private boolean isDropChest(List<BlockPos> halves) {
+        return contracts.values().stream().anyMatch(c -> c.dropChests.stream().anyMatch(halves::contains));
+    }
+
+    private static BlockPos blockInSight(ServerPlayer sp) {
+        HitResult hr = sp.pick(6.0, 0.0f, false);
+        return hr instanceof BlockHitResult bhr && hr.getType() == HitResult.Type.BLOCK ? bhr.getBlockPos() : null;
     }
 
     /** Uses the chest the owner is looking at for one role: pay, drop, stock, produce, supply or output. */
@@ -545,58 +566,53 @@ public final class WorkerContractManager {
         ServerPlayer sp = (manager == null) ? null : manager.findOnlinePlayer(server, playerName);
         if (sp == null) return "ERR player_offline";
         if (!sp.level().dimension().identifier().toString().equals(c.dimId)) return "ERR overworld_only";
-        HitResult hr = sp.pick(6.0, 0.0f, false);
-        if (!(hr instanceof BlockHitResult bhr) || hr.getType() != HitResult.Type.BLOCK) {
-            return "ERR no_chest_in_sight";
-        }
-        String res = setChest(server, id, role, bhr.getBlockPos());
+        BlockPos seen = blockInSight(sp);
+        if (seen == null) return "ERR no_chest_in_sight";
+        String res = setChest(server, id, role, MiraStorageManager.chestBehind(sp.level(), seen)); // or the sign on it
         return "ERR not_container".equals(res) ? "ERR no_chest_in_sight" : res;
     }
 
-    /** Uses an existing chest at pos for one role; the mod's own empty kit chest for that role is taken away again. */
+    /** Uses an existing chest at pos for one role; a chest the mod put down for that role before is taken away when empty. */
     public synchronized String setChest(MinecraftServer server, String id, String role, BlockPos pos) {
         WorkerContract c = contracts.get(id);
         if (c == null) return "ERR not_found";
         ServerLevel lvl = resolveLevel(server, c.dimId);
         String problem = chestProblem(lvl, c, pos);
         if (problem != null) return problem;
-        BlockPos oldKit = null;
+        List<BlockPos> halves = chestHalves(lvl, pos);
+        pos = Collections.min(halves); // two workers shown one half each of a double chest share it
+        if (!isChestInUse(lvl, pos)) kitChests.removeAll(halves); // left over and now chosen: it is the owner's own from here on
+        BlockPos old = null;
         String res;
         switch (role + "/" + c.workerType) {
             case "pay/mira", "pay/tomas", "pay/odette", "pay/dorin", "pay/bram" -> {
-                oldKit = c.kitChestPlaced ? c.payChestPos : null;
+                old = c.payChestPos;
                 res = setPayChest(server, id, c.dimId, pos);
-                if (!res.startsWith("ERR")) c.kitChestPlaced = false;
             }
-            case "drop/mira" -> {
-                if (c.payChestPos != null && chestHalves(lvl, pos).contains(c.payChestPos)) return "ERR same_as_pay";
-                res = addDropChest(server, id, pos);
-            }
+            case "drop/mira" -> res = addDropChest(server, id, pos);
             case "stock/odette" -> res = manager.getOdetteManager().addStockChest(server, id, pos);
             case "produce/tomas", "output/tomas" -> {
-                oldKit = c.produceKitPlaced ? c.produceChestPos : null;
+                old = c.produceChestPos;
                 res = manager.getTomasManager().setProduceChest(server, id, pos);
-                if (!res.startsWith("ERR")) c.produceKitPlaced = false;
             }
             case "supply/tomas" -> {
-                oldKit = c.supplyKitPlaced ? c.supplyChestPos : null;
+                old = c.supplyChestPos;
                 res = manager.getTomasManager().setSupplyChest(server, id, pos);
-                if (!res.startsWith("ERR")) c.supplyKitPlaced = false;
             }
-            case "supply/dorin" -> res = manager.getDorinManager().setSupplyChest(server, id, pos);
+            case "supply/dorin" -> {
+                old = c.supplyChestPos;
+                res = manager.getDorinManager().setSupplyChest(server, id, pos);
+            }
             case "output/dorin", "produce/dorin" -> {
-                oldKit = c.outputKitPlaced ? c.dorinOutputChest : null;
+                old = c.dorinOutputChest;
                 res = manager.getDorinManager().setOutputChest(server, id, pos);
-                if (!res.startsWith("ERR")) c.outputKitPlaced = false;
             }
             default -> {
                 return "ERR bad_role";
             }
         }
         if (res.startsWith("ERR")) return res;
-        if (oldKit != null && !chestHalves(lvl, pos).contains(oldKit) && !isChestInUse(oldKit)) {
-            removeKitChestIfEmpty(lvl, oldKit, true);
-        }
+        releaseKit(lvl, old, c.ownerLower);
         recountStoppedContract(server, c);
         return "CHEST_SET id=" + id + " role=" + role + " pos=" + coords(pos);
     }
@@ -614,10 +630,10 @@ public final class WorkerContractManager {
         if (sp != null && sp.level().dimension().identifier().toString().equals(c.dimId)) {
             ServerLevel lvl = sp.level();
             out.add("feet=" + coords(sp.blockPosition()));
-            HitResult hr = sp.pick(6.0, 0.0f, false);
-            if (hr instanceof BlockHitResult bhr && hr.getType() == HitResult.Type.BLOCK) {
+            BlockPos seen = blockInSight(sp);
+            if (seen != null) {
                 List<String> halves = new ArrayList<>();
-                for (BlockPos half : chestHalves(lvl, MiraStorageManager.chestBehind(lvl, bhr.getBlockPos()))) {
+                for (BlockPos half : chestHalves(lvl, MiraStorageManager.chestBehind(lvl, seen))) {
                     halves.add(coords(half));
                 }
                 out.add("look=" + String.join("/", halves));
@@ -683,28 +699,22 @@ public final class WorkerContractManager {
         List<BlockPos> halves = new ArrayList<>(); // an unmodifiable list cannot be asked for null
         halves.addAll(near ? chestHalves(lvl, pos) : List.of(pos));
         boolean used = false;
-        // The kit flags go too: from now on it is the owner's chest, never taken away when the contract ends
         if (halves.contains(c.payChestPos)) {
             c.payChestPos = null;
-            c.kitChestPlaced = false;
             used = true;
         }
         if (halves.contains(c.produceChestPos)) {
             c.produceChestPos = null;
-            c.produceKitPlaced = false;
             used = true;
         }
         if (halves.contains(c.dorinOutputChest)) {
             c.dorinOutputChest = null;
-            c.outputKitPlaced = false;
             used = true;
         }
         if (halves.contains(c.supplyChestPos)) {
             c.supplyChestPos = "dorin".equals(c.workerType) ? c.payChestPos : null; // his supplies come from there by default
-            c.supplyKitPlaced = false;
             used = true;
         }
-        if (!c.dropChests.isEmpty() && halves.contains(c.dropChests.get(0))) c.dropChestKitPlaced = false; // a kit is always first
         boolean sorted = c.dropChests.removeIf(halves::contains);
         used |= sorted | c.odetteStockChests.removeIf(halves::contains);
         if ("mira".equals(c.workerType) && manager != null) {
@@ -720,6 +730,7 @@ public final class WorkerContractManager {
         if (c == null) return "ERR not_found";
         String problem = chestProblem(resolveLevel(server, c.dimId), c, pos);
         if (problem != null) return problem;
+        if (isPayChest(halvesIfLoaded(resolveLevel(server, c.dimId), pos))) return "ERR same_as_pay";
         // Mira only sorts inside her zone, so a shared chest outside it would never be emptied.
         if (c.zoneMin != null && H0WorkerPolicy.distanceToBox(pos.getX(), pos.getY(), pos.getZ(), box(c.zoneMin, c.zoneMax)) > 0) {
             return "ERR outside_zone";
@@ -735,102 +746,99 @@ public final class WorkerContractManager {
     }
 
     /**
-     * Puts a labelled chest for one role (pay, drop or output) on the free floor cell nearest to {@code hint}.
-     * Never replaces a block that is not replaceable, and counts pay chests against the daily limit (H0.3).
+     * Puts one chest with a sign where the player looks: on top of that block, facing him. It never takes the place of
+     * another block, and an owner gets only a few a day (H0.3).
      */
-    public synchronized String placeKit(MinecraftServer server, String id, String role, BlockPos hint) {
+    public synchronized String placeChest(MinecraftServer server, String id, String role, String playerName) {
         WorkerContract c = contracts.get(id);
         if (c == null) return "ERR not_found";
-        ServerLevel lvl = resolveLevel(server, c.dimId);
-        BlockPos current = switch (role) {
-            case "pay" -> c.payChestPos;
-            case "drop" -> c.dropChests.isEmpty() ? null : c.dropChests.get(0);
-            case "output" -> c.dorinOutputChest;
-            default -> null;
-        };
-        if (current != null && !isChestLoaded(lvl, current)) {
-            return "ERR unloaded"; // it may well be there: a second kit would take its place
-        }
-        if (openChest(lvl, current) != null) {
-            return "KIT_KEPT id=" + id + " role=" + role + " pos=" + coords(current);
-        }
+        ServerPlayer sp = (manager == null) ? null : manager.findOnlinePlayer(server, playerName);
+        if (sp == null) return "ERR player_offline";
+        if (!sp.level().dimension().identifier().toString().equals(c.dimId)) return "ERR overworld_only";
+        ServerLevel lvl = sp.level();
+        BlockPos seen = blockInSight(sp);
+        if (seen == null) return "ERR no_space";
+        BlockPos pos = isReplaceable(lvl.getBlockState(seen)) ? seen.immutable() : seen.above(); // grass gives way, as for a player
         String today = LocalDate.now(ZoneOffset.UTC).toString();
         if (!today.equals(kitDayUtc)) {
             kitDayUtc = today;
             payChestKitsToday.clear();
         }
-        int used = payChestKitsToday.getOrDefault(c.ownerLower, 0);
-        if ("pay".equals(role) && !H0WorkerPolicy.canIssuePayChestKit(used)) {
-            return "ERR kit_limit_3_per_day";
+        if (!H0WorkerPolicy.canIssuePayChestKit(payChestKitsToday.getOrDefault(c.ownerLower, 0))) return "ERR kit_limit_3_per_day";
+        if (!isFreeSpot(lvl, pos) || tunnelMouth(c).contains(pos) || tunnelMouth(c).contains(pos.above())) return "ERR no_space";
+        BlockState before = lvl.getBlockState(pos);
+        Direction facing = sp.getDirection().getOpposite();
+        lvl.setBlockAndUpdate(pos, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, facing));
+        String res = setChest(server, id, role, pos);
+        if (res.startsWith("ERR")) {
+            lvl.setBlockAndUpdate(pos, before);
+            return res;
         }
-        if ("drop".equals(role) && c.zoneMin != null) {
-            hint = new BlockPos(
-                    Math.max(c.zoneMin.getX(), Math.min(c.zoneMax.getX(), hint.getX())),
-                    Math.max(c.zoneMin.getY(), Math.min(c.zoneMax.getY(), hint.getY())),
-                    Math.max(c.zoneMin.getZ(), Math.min(c.zoneMax.getZ(), hint.getZ())));
-        }
-        if (lvl == null || !lvl.isLoaded(hint)) return "ERR unloaded";
-        BlockPos pos = findFreeSpot(lvl, c, hint, "drop".equals(role));
-        if (pos == null) return "ERR no_space";
-        lvl.setBlockAndUpdate(pos, Blocks.CHEST.defaultBlockState());
+        kitChests.add(pos);
+        payChestKitsToday.merge(c.ownerLower, 1, Integer::sum);
         BlockPos signPos = pos.above();
-        lvl.setBlockAndUpdate(signPos, Blocks.OAK_SIGN.defaultBlockState());
+        // Sixteen directions from south over west, four of them for each side
+        lvl.setBlockAndUpdate(signPos, Blocks.OAK_SIGN.defaultBlockState()
+                .setValue(StandingSignBlock.ROTATION, facing.get2DDataValue() * 4));
         if (lvl.getBlockEntity(signPos) instanceof SignBlockEntity sign) {
-            List<Component> lines = switch (role) {
-                case "drop" -> List.of(Component.literal("Drop Chest"),
-                        Component.literal(c.workerId.toUpperCase(Locale.ROOT)), Component.empty(), Component.empty());
-                case "output" -> List.of(Component.literal("Mined Goods"),
-                        Component.literal(c.workerId.toUpperCase(Locale.ROOT)), Component.empty(), Component.empty());
-                default -> List.of(Component.literal(c.workerId.toUpperCase(Locale.ROOT)),
-                        Component.literal("Pay Chest"), Component.literal(c.ownerName), Component.empty());
-            };
+            List<String> text = H0WorkerPolicy.kitSign(role, c.workerId, c.ownerName);
+            List<Component> lines = List.of(Component.literal(text.get(0)), Component.literal(text.get(1)),
+                    Component.empty(), Component.empty());
             sign.setText(new net.minecraft.world.level.block.entity.SignText(
                     lines, lines, net.minecraft.world.item.DyeColor.BLACK, false
             ), SignTextSlot.FRONT);
             sign.setChanged();
         }
-        BlockPos imm = pos.immutable();
-        String prefix;
-        switch (role) {
-            case "drop" -> {
-                c.dropChests.add(0, imm);
-                c.dropChestKitPlaced = true;
-                c.hasWork = true;
-                prefix = "DROP_KIT_PLACED";
-            }
-            case "output" -> {
-                c.dorinOutputChest = imm;
-                c.outputKitPlaced = true;
-                prefix = "OUTPUT_KIT_PLACED";
-            }
-            default -> {
-                payChestKitsToday.put(c.ownerLower, ++used);
-                c.payChestPos = imm;
-                c.kitChestPlaced = true;
-                // Dorin takes torches, cobblestone and a better pickaxe from the pay chest unless told otherwise.
-                if ("dorin".equals(c.workerType) && c.supplyChestPos == null) c.supplyChestPos = imm;
-                prefix = "KIT_PLACED";
-            }
-        }
-        c.dirty = true;
         this.dirty = true;
         SaveGuard.markBlock(lvl, pos);
         SaveGuard.markBlock(lvl, signPos);
-        return prefix + " id=" + id + " used=" + used + " pos=" + coords(pos);
+        return "CHEST_PLACED id=" + id + " role=" + role + " pos=" + coords(pos);
     }
 
-    private BlockPos findFreeSpot(ServerLevel lvl, WorkerContract c, BlockPos hint, boolean insideZone) {
-        Set<BlockPos> tunnel = tunnelMouth(c);
-        for (int[] o : H0WorkerPolicy.nearestOffsets(6, 3)) {
-            BlockPos p = hint.offset(o[0], o[1], o[2]);
-            if (!isFreeSpot(lvl, p) || tunnel.contains(p) || tunnel.contains(p.above())) continue;
-            if (insideZone && c.zoneMin != null
-                    && H0WorkerPolicy.distanceToBox(p.getX(), p.getY(), p.getZ(), box(c.zoneMin, c.zoneMax)) > 0) continue;
-            if (BuilderJobManager.isBuildOwnershipEnabled() && manager != null
-                    && manager.getBuilderManager().findOtherOwnerAt(lvl, p, c.ownerLower) != null) continue;
-            return p;
+    /** Takes back the chest in sight that this mod once put down, when it is empty and nobody else works with it. */
+    public synchronized String takeChest(MinecraftServer server, String id, String playerName) {
+        WorkerContract c = contracts.get(id);
+        if (c == null) return "ERR not_found";
+        ServerPlayer sp = (manager == null) ? null : manager.findOnlinePlayer(server, playerName);
+        if (sp == null) return "ERR player_offline";
+        if (!sp.level().dimension().identifier().toString().equals(c.dimId)) return "ERR overworld_only";
+        ServerLevel lvl = sp.level();
+        BlockPos seen = blockInSight(sp);
+        BlockPos kit = seen == null ? null : kitAt(lvl, MiraStorageManager.chestBehind(lvl, seen));
+        if (kit == null || !lvl.getBlockState(kit).is(Blocks.CHEST)) return "ERR no_kit_there";
+        for (WorkerContract other : contracts.values()) {
+            if (other != c && usesChest(lvl, other, kit)) return "ERR kit_shared";
         }
-        return null;
+        if (!(lvl.getBlockEntity(kit) instanceof Container cont) || !cont.isEmpty()) return "ERR kit_not_empty";
+        forgetChest(server, c, kit);
+        releaseKit(lvl, kit, c.ownerLower);
+        c.dirty = true;
+        this.dirty = true;
+        return "CHEST_TAKEN id=" + id + " pos=" + coords(kit);
+    }
+
+    /** The mod's own half of the chest at pos, or null when somebody else built it. */
+    private BlockPos kitAt(ServerLevel lvl, BlockPos pos) {
+        return halvesIfLoaded(lvl, pos).stream().filter(kitChests::contains).findFirst().orElse(null);
+    }
+
+    /** Clears a chest of the mod's own away with its sign once nobody works with it and it is empty. */
+    private void releaseKit(ServerLevel lvl, BlockPos pos, String ownerLower) {
+        BlockPos kit = pos == null || lvl == null || !lvl.isLoaded(pos) ? null : kitAt(lvl, pos);
+        // A barrel or shulker box there now is the player's own, not the kit
+        boolean empty = kit != null && lvl.getBlockState(kit).is(Blocks.CHEST)
+                && lvl.getBlockEntity(kit) instanceof Container cont && cont.isEmpty();
+        if (!H0WorkerPolicy.takesKitAway(kit != null, kit != null && isChestInUse(lvl, kit), empty)) return;
+        kitChests.remove(kit);
+        payChestKitsToday.computeIfPresent(ownerLower, (k, n) -> Math.max(0, n - 1)); // a chest put down wrong costs nothing
+        this.dirty = true;
+        BlockPos sp = kit.above();
+        lvl.setBlockAndUpdate(kit, Blocks.AIR.defaultBlockState());
+        SaveGuard.markBlock(lvl, kit);
+        if (lvl.isLoaded(sp) && lvl.getBlockState(sp).is(Blocks.OAK_SIGN)) {
+            lvl.setBlockAndUpdate(sp, Blocks.AIR.defaultBlockState());
+            SaveGuard.markBlock(lvl, sp);
+        }
     }
 
     private static boolean isFreeSpot(ServerLevel lvl, BlockPos pos) {
@@ -1093,26 +1101,18 @@ public final class WorkerContractManager {
             return;
         }
         ServerLevel lvl = resolveLevel(server, c.dimId);
-        if (!isChestInUse(c.payChestPos)) removeKitChestIfEmpty(lvl, c.payChestPos, c.kitChestPlaced);
-        if (!isChestInUse(c.produceChestPos)) removeKitChestIfEmpty(lvl, c.produceChestPos, c.produceKitPlaced);
-        if (!isChestInUse(c.supplyChestPos)) removeKitChestIfEmpty(lvl, c.supplyChestPos, c.supplyKitPlaced);
-        if (!isChestInUse(c.dorinOutputChest)) removeKitChestIfEmpty(lvl, c.dorinOutputChest, c.outputKitPlaced);
-        if (!c.dropChests.isEmpty() && !isChestInUse(c.dropChests.get(0))) {
-            removeKitChestIfEmpty(lvl, c.dropChests.get(0), c.dropChestKitPlaced);
+        List<BlockPos> chests = new ArrayList<>(c.dropChests);
+        for (BlockPos pos : new BlockPos[]{c.payChestPos, c.produceChestPos, c.supplyChestPos, c.dorinOutputChest}) {
+            if (pos != null) chests.add(pos);
         }
+        for (BlockPos pos : chests) releaseKit(lvl, pos, c.ownerLower);
         closingContracts.remove(c);
         this.dirty = true;
         HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] WORKER_CLOSED {} {} {}", c.workerId, c.ownerName, c.workerType);
     }
 
-    private boolean isChestInUse(BlockPos pos) {
-        for (WorkerContract c : contracts.values()) {
-            if (pos != null && (pos.equals(c.payChestPos) || pos.equals(c.produceChestPos) || pos.equals(c.supplyChestPos)
-                    || pos.equals(c.dorinOutputChest) || c.dropChests.contains(pos) || c.odetteStockChests.contains(pos))) {
-                return true;
-            }
-        }
-        return false;
+    private boolean isChestInUse(ServerLevel lvl, BlockPos pos) {
+        return contracts.values().stream().anyMatch(c -> usesChest(lvl, c, pos));
     }
 
     /**
@@ -1231,21 +1231,6 @@ public final class WorkerContractManager {
         this.dirty = true;
     }
 
-    private static void removeKitChestIfEmpty(ServerLevel lvl, BlockPos pos, boolean isKit) {
-        if (lvl == null || pos == null || !isKit || !lvl.isLoaded(pos)) return;
-        BlockEntity be = lvl.getBlockEntity(pos);
-        // A barrel or shulker box there now is the player's own, not the kit
-        if (lvl.getBlockState(pos).is(Blocks.CHEST) && be instanceof Container cont && cont.isEmpty()) {
-            BlockPos sp = pos.above();
-            lvl.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
-            SaveGuard.markBlock(lvl, pos);
-            if (lvl.isLoaded(sp) && lvl.getBlockState(sp).is(Blocks.OAK_SIGN)) {
-                lvl.setBlockAndUpdate(sp, Blocks.AIR.defaultBlockState());
-                SaveGuard.markBlock(lvl, sp);
-            }
-        }
-    }
-
     public synchronized String pauseContract(String id, String reason) {
         WorkerContract c = contracts.get(id);
         if (c == null) return "ERR not_found";
@@ -1296,9 +1281,11 @@ public final class WorkerContractManager {
         if (!dimId.equals(c.dimId)) return "ERR overworld_only";
         String problem = chestProblem(resolveLevel(server, dimId), c, pos);
         if (problem != null) return problem;
+        if (isDropChest(halvesIfLoaded(resolveLevel(server, dimId), pos))) return "ERR same_as_drop";
+        BlockPos old = c.payChestPos;
         c.payChestPos = pos.immutable();
-        // As with a kit: without a supply chest of his own Dorin takes cobblestone and torches from the pay chest
-        if ("dorin".equals(c.workerType) && c.supplyChestPos == null) c.supplyChestPos = c.payChestPos;
+        // Without a supply chest of his own Dorin takes cobblestone, torches and a better pickaxe from the pay chest
+        if ("dorin".equals(c.workerType) && (c.supplyChestPos == null || c.supplyChestPos.equals(old))) c.supplyChestPos = c.payChestPos;
         c.dirty = true;
         this.dirty = true;
         return "PAYCHEST_SET id=" + id + " pos=" + pos.getX() + "," + pos.getY() + "," + pos.getZ();
@@ -1493,13 +1480,14 @@ public final class WorkerContractManager {
     }
 
     private String describe(MinecraftServer server, WorkerContract c) {
+        ServerLevel home = resolveLevel(server, c.dimId);
         List<String> has = new ArrayList<>();
-        if (c.payChestPos != null) has.add("pay");
-        if (!c.dropChests.isEmpty()) has.add("drop");
-        if (c.produceChestPos != null) has.add("produce");
-        if (c.supplyChestPos != null) has.add("supply");
-        if (c.dorinOutputChest != null) has.add("output");
-        if (!c.odetteStockChests.isEmpty()) has.add("stock");
+        if (!isGone(home, c.payChestPos)) has.add("pay");
+        if (c.dropChests.stream().anyMatch(p -> !isGone(home, p))) has.add("drop");
+        if (!isGone(home, c.produceChestPos)) has.add("produce");
+        if (!isGone(home, c.supplyChestPos)) has.add("supply");
+        if (!isGone(home, c.dorinOutputChest)) has.add("output");
+        if (c.odetteStockChests.stream().anyMatch(p -> !isGone(home, p))) has.add("stock");
         if (c.penMin != null) has.add("pen");
         if (!c.dorinSegments.isEmpty()) has.add("plan");
         int units = switch (c.workerType) {
@@ -1691,6 +1679,10 @@ public final class WorkerContractManager {
             runGuarded(c, () -> {
                 checkStanding(server, c);
                 recountStoppedContract(server, c);
+                boolean stopped = c.paused || c.unpaidSinceMs != 0L;
+                boolean waits = stopped && (c.pauseReason.endsWith("_missing") || isGone(resolveLevel(server, c.dimId), c.payChestPos));
+                if (!waits) c.chestAskedMs = 0L;
+                else if (c.chestAskedMs == 0L) c.chestAskedMs = now; // he stays a game day to be shown another one
                 return true;
             });
             if (!"odette".equals(c.workerType) && H0WorkerPolicy.isUnpaidExpired(c.unpaidSinceMs, now)) {
@@ -1998,6 +1990,13 @@ public final class WorkerContractManager {
                 kits.add(kt);
             }
             root.put("kitsToday", kits);
+            ListTag kitList = new ListTag();
+            for (BlockPos pos : kitChests) {
+                CompoundTag kt = new CompoundTag();
+                kt.putIntArray("pos", new int[]{pos.getX(), pos.getY(), pos.getZ()});
+                kitList.add(kt);
+            }
+            root.put("kitChests", kitList);
             ListTag looks = new ListTag();
             for (Map.Entry<String, FarLook> e : loadedForLook.entrySet()) {
                 BlockPos pos = e.getValue().pos();
@@ -2029,7 +2028,6 @@ public final class WorkerContractManager {
                 if (c.payChestPos != null) {
                     tag.putIntArray("payChestPos", new int[]{c.payChestPos.getX(), c.payChestPos.getY(), c.payChestPos.getZ()});
                 }
-                tag.putBoolean("kitChestPlaced", c.kitChestPlaced);
                 tag.putInt("creditBalance", c.creditBalance);
                 tag.putInt("wagesPaid", c.wagesPaid);
                 tag.putBoolean("lowBalanceWarned", c.lowBalanceWarned);
@@ -2039,13 +2037,11 @@ public final class WorkerContractManager {
                 tag.putString("pauseReason", c.pauseReason);
                 tag.putBoolean("closing", c.closing);
                 tag.putString("heldPrices", c.heldPrices);
-                tag.putBoolean("outputKitPlaced", c.outputKitPlaced);
                 tag.putDouble("priceMultiplier", c.priceMultiplier);
                 tag.putBoolean("hasWork", c.hasWork);
                 tag.putLong("lastWakeMs", c.lastWakeMs);
                 tag.putInt("paidUnitsRemaining", c.paidUnitsRemaining);
                 tag.putInt("totalUnitsDone", c.totalUnitsDone);
-                tag.putBoolean("dropChestKitPlaced", c.dropChestKitPlaced);
                 ListTag fieldsTag = new ListTag();
                 for (H2TomasPolicy.FieldBox fb : c.farmFields) {
                     CompoundTag ft = new CompoundTag();
@@ -2064,8 +2060,6 @@ public final class WorkerContractManager {
                 if (c.supplyChestPos != null) {
                     tag.putIntArray("supplyChestPos", new int[]{c.supplyChestPos.getX(), c.supplyChestPos.getY(), c.supplyChestPos.getZ()});
                 }
-                tag.putBoolean("produceKitPlaced", c.produceKitPlaced);
-                tag.putBoolean("supplyKitPlaced", c.supplyKitPlaced);
                 tag.putBoolean("useBoneMeal", c.useBoneMeal);
                 tag.putBoolean("feedingAllowed", c.feedingAllowed);
                 tag.putInt("penSpeciesCap", c.penSpeciesCap);
@@ -2204,6 +2198,12 @@ public final class WorkerContractManager {
                 CompoundTag kt = kits.getCompound(i).orElse(new CompoundTag());
                 payChestKitsToday.put(kt.getString("owner").orElse(""), kt.getInt("used").orElse(0));
             }
+            kitChests.clear();
+            ListTag kitList = root.getList("kitChests").orElse(new ListTag());
+            for (int i = 0; i < kitList.size(); i++) {
+                int[] at = kitList.getCompound(i).orElse(new CompoundTag()).getIntArray("pos").orElse(new int[0]);
+                if (at.length == 3) kitChests.add(new BlockPos(at[0], at[1], at[2]));
+            }
             CompoundTag bonds = root.getCompound("dorinBonds").orElse(new CompoundTag());
             for (String owner : bonds.keySet()) dorinBonds.put(owner, bonds.getInt(owner).orElse(0));
             ListTag list = root.getList("contracts").orElse(new ListTag());
@@ -2212,7 +2212,9 @@ public final class WorkerContractManager {
             int bad = 0;
             for (int i = 0; i < list.size(); i++) {
                 try {
-                    WorkerContract c = readContract(server, list.getCompound(i).orElse(new CompoundTag()));
+                    CompoundTag tag = list.getCompound(i).orElse(new CompoundTag());
+                    WorkerContract c = readContract(server, tag);
+                    readOldKits(c, tag);
                     if (c.closing) closingContracts.add(c);
                     else contracts.put(c.id, c);
                 } catch (Exception ex) {
@@ -2228,6 +2230,16 @@ public final class WorkerContractManager {
             HumanAiManager.LOGGER.warn("[MC1-HUMAN-AI] Failed loading worker contracts: {}", ex.toString());
             keepBadLedger(target, true);
         }
+    }
+
+    /** Ledgers from before the list of kit chests marked them on their contract. */
+    private void readOldKits(WorkerContract c, CompoundTag tag) {
+        if (tag.getBoolean("kitChestPlaced").orElse(false)) kitChests.add(c.payChestPos);
+        if (tag.getBoolean("outputKitPlaced").orElse(false)) kitChests.add(c.dorinOutputChest);
+        if (tag.getBoolean("produceKitPlaced").orElse(false)) kitChests.add(c.produceChestPos);
+        if (tag.getBoolean("supplyKitPlaced").orElse(false)) kitChests.add(c.supplyChestPos);
+        if (tag.getBoolean("dropChestKitPlaced").orElse(false) && !c.dropChests.isEmpty()) kitChests.add(c.dropChests.get(0));
+        kitChests.remove(null);
     }
 
     /** Chunks that were loaded for a look when the server went down; the world still has them marked as forced. */
@@ -2276,7 +2288,6 @@ public final class WorkerContractManager {
         if (cp.length == 3) {
             c.payChestPos = new BlockPos(cp[0], cp[1], cp[2]);
         }
-        c.kitChestPlaced = tag.getBoolean("kitChestPlaced").orElse(false);
         c.creditBalance = tag.getInt("creditBalance").orElse(0);
         c.wagesPaid = tag.getInt("wagesPaid").orElse(0);
         c.lowBalanceWarned = tag.getBoolean("lowBalanceWarned").orElse(false);
@@ -2286,13 +2297,11 @@ public final class WorkerContractManager {
         c.pauseReason = tag.getString("pauseReason").orElse("");
         c.closing = tag.getBoolean("closing").orElse(false);
         c.heldPrices = tag.getString("heldPrices").orElse("");
-        c.outputKitPlaced = tag.getBoolean("outputKitPlaced").orElse(false);
         c.priceMultiplier = Math.max(1.0, tag.getDouble("priceMultiplier").orElse(1.0));
         c.hasWork = tag.getBoolean("hasWork").orElse(true);
         c.lastWakeMs = tag.getLong("lastWakeMs").orElse(0L);
         c.paidUnitsRemaining = tag.getInt("paidUnitsRemaining").orElse(0);
         c.totalUnitsDone = tag.getInt("totalUnitsDone").orElse(0);
-        c.dropChestKitPlaced = tag.getBoolean("dropChestKitPlaced").orElse(false);
         c.farmFields.clear();
         ListTag fieldsTag = tag.getList("farmFields").orElse(new ListTag());
         for (int fi = 0; fi < fieldsTag.size(); fi++) {
@@ -2314,8 +2323,6 @@ public final class WorkerContractManager {
         if (prp.length == 3) c.produceChestPos = new BlockPos(prp[0], prp[1], prp[2]);
         int[] spp = tag.getIntArray("supplyChestPos").orElse(new int[0]);
         if (spp.length == 3) c.supplyChestPos = new BlockPos(spp[0], spp[1], spp[2]);
-        c.produceKitPlaced = tag.getBoolean("produceKitPlaced").orElse(false);
-        c.supplyKitPlaced = tag.getBoolean("supplyKitPlaced").orElse(false);
         c.useBoneMeal = tag.getBoolean("useBoneMeal").orElse(true);
         c.feedingAllowed = tag.getBoolean("feedingAllowed").orElse(false);
         c.penSpeciesCap = H2TomasPolicy.clampPenCap(tag.getInt("penSpeciesCap").orElse(H2TomasPolicy.MAX_PEN_SPECIES_CAP));
