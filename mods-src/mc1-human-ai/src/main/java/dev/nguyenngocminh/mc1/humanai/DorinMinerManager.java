@@ -283,7 +283,7 @@ public final class DorinMinerManager {
             MinecraftServer server, WorkerContractManager wm, WorkerContractManager.WorkerContract c, long serverTick
     ) {
         ServerLevel lvl = WorkerContractManager.resolveLevelPublic(server, c.dimId);
-        boolean working = flagEnabled && !c.paused && c.hasWork
+        boolean working = flagEnabled && !c.paused && c.hasWork && c.caveTicksLeft <= 0 // the tunnel rests during a caving trip
                 && lvl != null && "minecraft:overworld".equals(c.dimId)
                 && c.dorinStartPos != null && !c.dorinSegments.isEmpty()
                 && wm.isActiveTurnForOwner("dorin", c.ownerName);
@@ -428,15 +428,15 @@ public final class DorinMinerManager {
         for (BlockPos half : chestHalves(lvl, pos)) SaveGuard.markBlock(lvl, half);
     }
 
-    private static boolean isFluid(BlockState bs) {
+    static boolean isFluid(BlockState bs) {
         return bs.getBlock() instanceof LiquidBlock || !bs.getFluidState().isEmpty();
     }
 
-    private static String blockId(BlockState bs) {
+    static String blockId(BlockState bs) {
         return BuiltInRegistries.BLOCK.getKey(bs.getBlock()).toString().toLowerCase(Locale.ROOT);
     }
 
-    private static H3DorinPolicy.OverheadCell overheadCell(BlockState bs) {
+    static H3DorinPolicy.OverheadCell overheadCell(BlockState bs) {
         if (bs.isAir()) return H3DorinPolicy.OverheadCell.AIR;
         if (isFluid(bs)) return H3DorinPolicy.OverheadCell.FLUID;
         return bs.getBlock() instanceof FallingBlock ? H3DorinPolicy.OverheadCell.FALLING : H3DorinPolicy.OverheadCell.SOLID;
@@ -622,15 +622,22 @@ public final class DorinMinerManager {
 
     /** Why Dorin may not dig, replace or build here; null when it is natural ground, his own work or open air. */
     private String detectObstacle(ServerLevel lvl, WorkerContractManager.WorkerContract c, DorinRuntime rt, BlockPos bp) {
+        return detectObstacle(lvl, c, rt.bellNear, H3DorinPolicy::isNaturalBlock, bp);
+    }
+
+    /** The same for his caving trips, which know the blocks of the Nether too. */
+    String detectObstacle(
+            ServerLevel lvl, WorkerContractManager.WorkerContract c, boolean mindBells, Predicate<String> natural, BlockPos bp
+    ) {
         BlockState bs = lvl.getBlockState(bp);
         if (!bs.isAir()) {
             if (bs.getBlock() instanceof SpawnerBlock) return "spawner";
             if (BuilderJobManager.isProtectedBlock(bs)) return "protected";
             String id = blockId(bs);
             boolean own = c.dorinSelfPlaced.contains(bp) && H3DorinPolicy.isOwnMaterial(id);
-            if (!own && !H3DorinPolicy.isNaturalBlock(id)) return "player_built";
+            if (!own && !natural.test(id)) return "player_built";
         }
-        if (rt.bellNear && manager.isNearSanctuaryBell(lvl, bp, HumanAiManager.NPC_BLOCK_GUARD_RADIUS)) {
+        if (mindBells && manager.isNearSanctuaryBell(lvl, bp, HumanAiManager.NPC_BLOCK_GUARD_RADIUS)) {
             return "bell_zone";
         }
         if (BuilderJobManager.isBuildOwnershipEnabled()) {
@@ -641,7 +648,7 @@ public final class DorinMinerManager {
     }
 
     /** A placed block (rail, torch, sign, cane...) that would pop off when bp is dug, or null. */
-    private static BlockPos findAttachedBlock(
+    static BlockPos findAttachedBlock(
             ServerLevel lvl, WorkerContractManager.WorkerContract c, BlockPos bp, Set<BlockPos> alsoDug
     ) {
         for (Direction d : Direction.values()) {
@@ -805,6 +812,7 @@ public final class DorinMinerManager {
             rt.retryAtTick = serverTick + UNPAID_RETRY_TICKS;
             return false;
         }
+        wm.raiseDorinBond(c);
         c.paidUnitsRemaining = Math.max(1, (int) Math.floor(
                 wm.getSyncedPrice(c, "blocks_per_emerald", blocksPerEmerald) / Math.max(1.0, c.priceMultiplier)));
         return true;
@@ -892,7 +900,7 @@ public final class DorinMinerManager {
         return false;
     }
 
-    private static void putOwnBlock(
+    static void putOwnBlock(
             ServerLevel lvl, WorkerContractManager wm, WorkerContractManager.WorkerContract c, BlockPos pos, BlockState state
     ) {
         lvl.setBlock(pos, state, Block.UPDATE_ALL);
@@ -903,7 +911,7 @@ public final class DorinMinerManager {
         wm.markDirty();
     }
 
-    private static boolean isCobble(ItemStack st) {
+    static boolean isCobble(ItemStack st) {
         return st.is(Items.COBBLESTONE) || st.is(Items.COBBLED_DEEPSLATE);
     }
 
@@ -918,7 +926,7 @@ public final class DorinMinerManager {
         return false;
     }
 
-    private static boolean takeOne(ServerLevel lvl, BlockPos chest, Predicate<ItemStack> wanted) {
+    static boolean takeOne(ServerLevel lvl, BlockPos chest, Predicate<ItemStack> wanted) {
         Container cont = openChest(lvl, chest);
         if (cont == null) return false;
         for (int i = 0; i < cont.getContainerSize(); i++) {
@@ -1047,7 +1055,7 @@ public final class DorinMinerManager {
         return (c != null && "dorin".equals(c.workerType)) ? c : null;
     }
 
-    private static Direction toMcDir(H3DorinPolicy.Direction2D d) {
+    static Direction toMcDir(H3DorinPolicy.Direction2D d) {
         return switch (d) {
             case SOUTH -> Direction.SOUTH;
             case EAST -> Direction.EAST;

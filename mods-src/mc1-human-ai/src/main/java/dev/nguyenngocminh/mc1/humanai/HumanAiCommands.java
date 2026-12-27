@@ -1326,6 +1326,7 @@ public final class HumanAiCommands {
                                             ctx.getSource().sendSuccess(() -> Component.literal(res), false);
                                             return res.startsWith("ERR") ? 0 : 1;
                                         }))))
+                .then(buildCaveCommand(manager.getCaveManager()))
                 .then(Commands.literal("start")
                         .then(Commands.argument("id", StringArgument.word())
                                 .executes(ctx -> {
@@ -1337,6 +1338,46 @@ public final class HumanAiCommands {
                         .then(Commands.argument("id", StringArgument.word())
                                 .executes(ctx -> {
                                     String res = dm.statusLine(StringArgument.getString(ctx, "id"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return res.startsWith("ERR") ? 0 : 1;
+                                })));
+    }
+
+    /** `cave start <id> <minutes> <fee> <paid>`: paid = the director already took the fee from the player's pack. */
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> buildCaveCommand(DorinCaveManager cave) {
+        return Commands.literal("cave")
+                .then(Commands.literal("start")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("minutes", IntegerArgument.integer(1, CavePolicy.MAX_MINUTES))
+                                        .then(Commands.argument("fee", IntegerArgument.integer(1, 10_000))
+                                                .then(Commands.argument("paid", BooleanArgument.bool())
+                                                        .executes(ctx -> {
+                                                            String res = cave.start(
+                                                                    ctx.getSource().getServer(),
+                                                                    StringArgument.getString(ctx, "id"),
+                                                                    IntegerArgument.getInteger(ctx, "minutes"),
+                                                                    IntegerArgument.getInteger(ctx, "fee"),
+                                                                    BooleanArgument.getBool(ctx, "paid")
+                                                            );
+                                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                            return res.startsWith("ERR") ? 0 : 1;
+                                                        }))))))
+                .then(Commands.literal("do")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("order", StringArgument.word())
+                                        .executes(ctx -> {
+                                            String res = cave.order(
+                                                    ctx.getSource().getServer(),
+                                                    StringArgument.getString(ctx, "id"),
+                                                    StringArgument.getString(ctx, "order")
+                                            );
+                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                            return res.startsWith("ERR") ? 0 : 1;
+                                        }))))
+                .then(Commands.literal("status")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .executes(ctx -> {
+                                    String res = cave.statusLine(ctx.getSource().getServer(), StringArgument.getString(ctx, "id"));
                                     ctx.getSource().sendSuccess(() -> Component.literal(res), false);
                                     return res.startsWith("ERR") ? 0 : 1;
                                 })));

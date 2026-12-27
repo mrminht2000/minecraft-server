@@ -130,7 +130,7 @@ public final class NpcNavigator {
         return bs.getCollisionShape(level, pos).isEmpty();
     }
 
-    private static boolean isWalkableLoaded(ServerLevel level, BlockPos feet) {
+    static boolean isWalkableLoaded(ServerLevel level, BlockPos feet) {
         if (!level.isLoaded(feet) || !level.isLoaded(feet.above()) || !level.isLoaded(feet.below())) {
             return false;
         }
@@ -144,7 +144,7 @@ public final class NpcNavigator {
         return HumanPathfinder.isSolidSafeFloor(level, feet.below());
     }
 
-    private static BlockPos snapLoaded(ServerLevel level, BlockPos raw, int maxDy) {
+    static BlockPos snapLoaded(ServerLevel level, BlockPos raw, int maxDy) {
         if (!level.isLoaded(raw)) return null;
         if (isWalkableLoaded(level, raw)) return raw;
         for (int dy = 1; dy <= maxDy; dy++) {
@@ -299,7 +299,7 @@ public final class NpcNavigator {
         return (closest != startNode) ? reconstruct(closest) : List.of();
     }
 
-    private static BlockPos findStepLoaded(ServerLevel level, BlockPos from, int dx, int dz, boolean diag) {
+    static BlockPos findStepLoaded(ServerLevel level, BlockPos from, int dx, int dz, boolean diag) {
         BlockPos flat = from.offset(dx, 0, dz);
         if (isWalkableLoaded(level, flat)) return flat;
         BlockPos up1 = flat.above();

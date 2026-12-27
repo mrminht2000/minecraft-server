@@ -150,6 +150,14 @@ public final class WorkerContractManager {
         public final Set<BlockPos> dorinSelfPlaced = ConcurrentHashMap.newKeySet();
         public ItemStack dorinActivePick = ItemStack.EMPTY;
         public final ItemEscrow escrow = new ItemEscrow();
+        // Dorin's caving trip with his employer, see DorinCaveManager. No ticks left: no trip.
+        public int caveTicksLeft = 0;
+        public int cavePaidMinutes = 0;
+        public int caveFee = 0;
+        public int caveTorches = 0;
+        public String caveDim = "";          // where they are together ...
+        public BlockPos caveEntry = null;    // ... and where they came in
+        public boolean caveOreOwed = false;  // ore of an ended trip that he still carries
 
         public WorkerContract(String id, String workerType, String workerId, String ownerName) {
             this.id = id;
@@ -184,6 +192,10 @@ public final class WorkerContractManager {
     private final Map<String, Long> payChestLookAtMs = new ConcurrentHashMap<>();
     private final Map<String, FarLook> loadedForLook = new ConcurrentHashMap<>();
     private final Map<String, Long> lastErrorMs = new ConcurrentHashMap<>();
+    /** owner -> how well Dorin knows him; kept when the contract ends. */
+    private final Map<String, Integer> dorinBonds = new ConcurrentHashMap<>();
+    /** contract -> until when its owner stands in line for Dorin without tunnel work, to go caving. */
+    private final Map<String, Long> caveWaitUntilMs = new ConcurrentHashMap<>();
     private final Map<String, H0WorkerPolicy.RotateScheduler> schedulers = new ConcurrentHashMap<>();
     private final Map<String, Integer> payChestKitsToday = new ConcurrentHashMap<>();
     private static final Set<String> VIEW_DISTANCE_APPLIED = ConcurrentHashMap.newKeySet();
@@ -336,6 +348,8 @@ public final class WorkerContractManager {
     public synchronized boolean isActiveTurnForOwner(String workerType, String ownerName) {
         WorkerContract own = contracts.get(H0WorkerPolicy.contractId(workerType, ownerName));
         if (own == null || disabledTypes.contains(own.workerType)) return false;
+        WorkerContract trip = caveTripOfWorker(own);
+        if (trip != null) return trip == own; // paid time: nobody takes him away
         String active = schedulerFor(own).pickActive(buildSlots(own), System.currentTimeMillis());
         if (active == null) {
             return !own.paused && !isUnpaid(own);
@@ -366,8 +380,65 @@ public final class WorkerContractManager {
     }
 
     private boolean needsWorker(WorkerContract c) {
+        if (c.caveTicksLeft > 0) return true;
         return H0WorkerPolicy.needsWorker(
                 c.paused, isUnpaid(c), hasWork(c), isActiveTurnForOwner(c.workerType, c.ownerLower)
+        );
+    }
+
+    // ------------------------------------------------------------------ Dorin's caving trips (DorinCaveManager)
+
+    private WorkerContract caveTripOfWorker(WorkerContract own) {
+        for (WorkerContract c : contracts.values()) {
+            if (c.caveTicksLeft > 0 && c.workerId.equals(own.workerId)) return c;
+        }
+        return null;
+    }
+
+    /** True while the shared worker is on a trip or works for somebody else. */
+    public synchronized boolean servesAnother(WorkerContract own) {
+        WorkerContract trip = caveTripOfWorker(own);
+        if (trip != null) return trip != own;
+        String active = schedulerFor(own).pickActive(buildSlots(own), System.currentTimeMillis());
+        return active != null && !active.equals(own.ownerLower);
+    }
+
+    /** The owner wants to go caving but the worker is busy: he stands in line like one with a tunnel to dig. */
+    public void waitForCave(WorkerContract c, long ms) {
+        if (ms > 0L) caveWaitUntilMs.put(c.id, System.currentTimeMillis() + ms);
+        else caveWaitUntilMs.remove(c.id);
+    }
+
+    public boolean isWaitingForCave(WorkerContract c) {
+        return System.currentTimeMillis() < caveWaitUntilMs.getOrDefault(c.id, 0L);
+    }
+
+    /** Emeralds paid before anybody counted are the start. */
+    public int dorinBond(WorkerContract c) {
+        return dorinBonds.computeIfAbsent(c.ownerLower, k -> Math.max(0, c.wagesPaid));
+    }
+
+    public void raiseDorinBond(WorkerContract c) {
+        dorinBonds.put(c.ownerLower, dorinBond(c) + 1);
+        this.dirty = true;
+    }
+
+    /** Brings the worker to an employer in another dimension: he leaves the world, then he is called like one who slept. */
+    public void fetchWorker(MinecraftServer server, WorkerContract c) {
+        ServerPlayer bot = manager.findOnlinePlayer(server, c.workerId);
+        if (bot != null) {
+            logOut(server, bot, c.workerId, c.ownerName, c.workerType);
+            return;
+        }
+        c.lastWakeMs = System.currentTimeMillis();
+        HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] WORKER_WAKE {} {} {}", c.workerId, c.ownerName, c.workerType);
+    }
+
+    private static void logOut(MinecraftServer server, ServerPlayer bot, String workerId, String owner, String workerType) {
+        HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] WORKER_IDLE_LOGOUT {} {} {}", workerId, owner, workerType);
+        server.getCommands().performPrefixedCommand(
+                server.createCommandSourceStack().withSuppressedOutput(),
+                "player " + bot.getScoreboardName() + " kill"
         );
     }
 
@@ -843,11 +914,13 @@ public final class WorkerContractManager {
         } else {
             return null;
         }
-        if (lvl != null && lvl.isLoaded(base)) {
-            for (int[] o : H0WorkerPolicy.nearestOffsets(3, 2)) {
-                BlockPos p = base.offset(o[0], o[1], o[2]);
-                if (isFreeSpot(lvl, p)) return p;
-            }
+        return lvl != null && lvl.isLoaded(base) ? freeSpotNear(lvl, base) : base;
+    }
+
+    private static BlockPos freeSpotNear(ServerLevel lvl, BlockPos base) {
+        for (int[] o : H0WorkerPolicy.nearestOffsets(3, 2)) {
+            BlockPos p = base.offset(o[0], o[1], o[2]);
+            if (isFreeSpot(lvl, p)) return p;
         }
         return base;
     }
@@ -981,6 +1054,7 @@ public final class WorkerContractManager {
         if (c == null) {
             return "ERR not_found";
         }
+        if (manager != null) manager.getCaveManager().settle(server, c); // unused minutes become credit, returned below
         int items = c.escrow.auditTotalCount() + c.dorinActivePick.getCount();
         int refund = externalBramRefund && "bram".equals(c.workerType) ? c.creditBalance : 0;
         c.creditBalance -= refund;
@@ -1423,7 +1497,9 @@ public final class WorkerContractManager {
             case "dorin" -> c.dorinBlocksMinedTotal;
             default -> c.totalUnitsDone;
         };
-        BlockPos at = wakePosition(resolveLevel(server, c.dimId), c);
+        ServerPlayer caver = c.caveTicksLeft > 0 && manager != null ? DorinCaveManager.reachableOwner(manager, server, c) : null;
+        BlockPos at = caver != null ? freeSpotNear(caver.level(), caver.blockPosition())
+                : c.caveTicksLeft > 0 ? null : wakePosition(resolveLevel(server, c.dimId), c);
         String extra = "";
         if ("mira".equals(c.workerType) && manager != null) {
             extra = " labels=" + manager.getMiraManager().markedChests(c.id);
@@ -1432,6 +1508,7 @@ public final class WorkerContractManager {
         } else if ("tomas".equals(c.workerType)) {
             extra = " fields=" + c.farmFields.size();
         }
+        if ("dorin".equals(c.workerType)) extra += " cave=" + CavePolicy.minutesLeft(c.caveTicksLeft);
         String need = manager == null ? "" : switch (c.workerType) {
             case "mira" -> manager.getMiraManager().idleReason(c.id);
             case "tomas" -> manager.getTomasManager().idleReason(c.id);
@@ -1440,10 +1517,11 @@ public final class WorkerContractManager {
             default -> "";
         };
         if (!need.isEmpty()) extra += " need=" + need;
-        return contractLine(server, c, has, units, at) + extra;
+        String dim = caver != null ? caver.level().dimension().identifier().toString() : c.dimId;
+        return contractLine(server, c, has, units, at, dim) + extra;
     }
 
-    private String contractLine(MinecraftServer server, WorkerContract c, List<String> has, int units, BlockPos at) {
+    private String contractLine(MinecraftServer server, WorkerContract c, List<String> has, int units, BlockPos at, String dim) {
         return String.format(
                 Locale.ROOT,
                 "id=%s type=%s worker=%s owner=%s extra=%s mult=%.2f credit=%d wages=%d escrow=%d paused=%s"
@@ -1455,7 +1533,7 @@ public final class WorkerContractManager {
                 has.isEmpty() ? "none" : String.join("+", has),
                 !c.closing && isActiveTurnForOwner(c.workerType, c.ownerName),
                 manager != null && manager.findOnlinePlayer(server, c.workerId) != null,
-                !c.heldPrices.isEmpty(), c.dimId, at == null ? "none" : coords(at)
+                !c.heldPrices.isEmpty(), dim, at == null ? "none" : coords(at)
         );
     }
 
@@ -1469,6 +1547,11 @@ public final class WorkerContractManager {
         sched.pickActive(slots, now);
         int pos = sched.queuePosition(slots, ownerName);
         int eta = sched.etaMinutes(slots, ownerName, now);
+        WorkerContract trip = caveTripOfWorker(own);
+        if (trip != null && trip != own) { // the line only moves on after the trip
+            pos = Math.max(0, pos) + 1;
+            eta += CavePolicy.minutesLeft(trip.caveTicksLeft);
+        }
         return String.format(Locale.ROOT, "QUEUE type=%s owner=%s pos=%d etaMin=%d", typeKey, ownerName, pos, eta);
     }
 
@@ -1482,7 +1565,8 @@ public final class WorkerContractManager {
         List<H0WorkerPolicy.RotateSlot> slots = new ArrayList<>();
         for (WorkerContract c : contracts.values()) {
             if (!c.workerType.equals(own.workerType) || !c.workerId.equals(own.workerId)) continue;
-            slots.add(new H0WorkerPolicy.RotateSlot(c.ownerLower, !isUnpaid(c), hasWork(c) && !c.paused));
+            boolean waits = isWaitingForCave(c);
+            slots.add(new H0WorkerPolicy.RotateSlot(c.ownerLower, waits || !isUnpaid(c), waits || (hasWork(c) && !c.paused)));
         }
         return slots;
     }
@@ -1581,6 +1665,7 @@ public final class WorkerContractManager {
         for (WorkerContract c : contracts.values()) {
             if (disabledTypes.contains(c.workerType)) {
                 runGuarded(c, () -> {
+                    if (manager != null) manager.getCaveManager().settle(server, c);
                     releaseContractForcedChunksSafely(server, c);
                     return returnHoldings(server, c);
                 });
@@ -1770,16 +1855,12 @@ public final class WorkerContractManager {
             }
             if (wrongSite) served.lastWakeMs = 0L;
             unneededSinceMs.remove(name);
-            HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] WORKER_IDLE_LOGOUT {} {} {}",
-                    id, any == null ? "none" : any.ownerName, any == null ? "none" : any.workerType);
-            server.getCommands().performPrefixedCommand(
-                    server.createCommandSourceStack().withSuppressedOutput(),
-                    "player " + bot.getScoreboardName() + " kill"
-            );
+            logOut(server, bot, id, any == null ? "none" : any.ownerName, any == null ? "none" : any.workerType);
         }
     }
 
     private static boolean isAwayFromSite(ServerPlayer bot, WorkerContract c) {
+        if (c.caveTicksLeft > 0) return false; // DorinCaveManager keeps him with his employer
         if (!bot.level().dimension().identifier().toString().equals(c.dimId)) return true;
         List<int[]> boxes = siteBoxes(c);
         for (int[] b : boxes) {
@@ -1838,7 +1919,7 @@ public final class WorkerContractManager {
         double bestScore = -1.0;
         for (WorkerContract c : allContracts()) {
             ServerPlayer bot = (manager == null) ? null : manager.findOnlinePlayer(server, c.workerId);
-            if (bot == null || SELF_MANAGED_WORKERS.contains(c.workerId) || !needsWorker(c)) continue;
+            if (bot == null || SELF_MANAGED_WORKERS.contains(c.workerId) || !needsWorker(c) || c.caveTicksLeft > 0) continue;
             double nearest = 1.0e12;
             for (ServerPlayer sp : bot.level().players()) {
                 if (sp != bot && !manager.isFakeOrManagedPlayer(sp)) nearest = Math.min(nearest, sp.distanceToSqr(bot));
@@ -1917,6 +1998,9 @@ public final class WorkerContractManager {
                 looks.add(lt);
             }
             root.put("farLooks", looks);
+            CompoundTag bonds = new CompoundTag();
+            dorinBonds.forEach(bonds::putInt);
+            root.put("dorinBonds", bonds);
             ListTag list = new ListTag();
             List<WorkerContract> all = new ArrayList<>(closingContracts);
             all.addAll(contracts.values());
@@ -2068,6 +2152,15 @@ public final class WorkerContractManager {
                     tag.put("dorinActivePick", pickWrap.save(server.registryAccess()));
                 }
                 tag.put("escrow", c.escrow.save(server.registryAccess()));
+                tag.putInt("caveTicksLeft", c.caveTicksLeft);
+                tag.putInt("cavePaidMinutes", c.cavePaidMinutes);
+                tag.putInt("caveFee", c.caveFee);
+                tag.putInt("caveTorches", c.caveTorches);
+                tag.putString("caveDim", c.caveDim);
+                tag.putBoolean("caveOreOwed", c.caveOreOwed);
+                if (c.caveEntry != null) {
+                    tag.putIntArray("caveEntry", new int[]{c.caveEntry.getX(), c.caveEntry.getY(), c.caveEntry.getZ()});
+                }
                 list.add(tag);
             }
             root.put("contracts", list);
@@ -2101,6 +2194,8 @@ public final class WorkerContractManager {
                 CompoundTag kt = kits.getCompound(i).orElse(new CompoundTag());
                 payChestKitsToday.put(kt.getString("owner").orElse(""), kt.getInt("used").orElse(0));
             }
+            CompoundTag bonds = root.getCompound("dorinBonds").orElse(new CompoundTag());
+            for (String owner : bonds.keySet()) dorinBonds.put(owner, bonds.getInt(owner).orElse(0));
             ListTag list = root.getList("contracts").orElse(new ListTag());
             contracts.clear();
             closingContracts.clear();
@@ -2307,6 +2402,14 @@ public final class WorkerContractManager {
         pickWrap.load(tag.getList("dorinActivePick").orElse(new ListTag()), server.registryAccess());
         List<ItemStack> loadedPicks = pickWrap.drainAll();
         c.dorinActivePick = loadedPicks.isEmpty() ? ItemStack.EMPTY : loadedPicks.get(0);
+        c.caveTicksLeft = Math.max(0, tag.getInt("caveTicksLeft").orElse(0));
+        c.cavePaidMinutes = tag.getInt("cavePaidMinutes").orElse(0);
+        c.caveFee = tag.getInt("caveFee").orElse(0);
+        c.caveTorches = tag.getInt("caveTorches").orElse(0);
+        c.caveDim = tag.getString("caveDim").orElse("");
+        c.caveOreOwed = tag.getBoolean("caveOreOwed").orElse(false);
+        int[] cen = tag.getIntArray("caveEntry").orElse(new int[0]);
+        if (cen.length == 3) c.caveEntry = new BlockPos(cen[0], cen[1], cen[2]);
         return c;
     }
 
