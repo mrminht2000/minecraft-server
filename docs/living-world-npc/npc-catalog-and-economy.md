@@ -230,6 +230,7 @@ Toàn bộ bảng giá và 12 nhân vật thợ làm thuê (6 loại chính + 6 
 | `kestrel` | `Kestrel` | `Wren` | Aldric | `4` hỏi hướng, `10`/`12`/`8` + bản đồ trống, dẫn đường `1`/`500` khối | `AI_WORKER_KESTREL` |
 | `bram` | `Bram` | `Rurik` | Cedric | `40/25/14` khối/Emerald | `BRAM_CONTRACT_V2` |
 
+- **Hỏi ai cũng biết:** mọi thương nhân Hội trả lời được ai cho thuê ai, giá, có đang nhận việc không và thương nhân đó đang ở đâu (`_guild_directory`, lấy từ cấu hình và trạng thái thật). Thương nhân chỉ cho thuê thợ của chính mình; hỏi thợ của người khác thì được chỉ tới đúng người.
 - Giá trị sai hoặc `< 1` ghi `WARNING` nêu rõ tên trường và quay về mặc định.
 - Khi chủ dự án đổi giá và reload, `ai-director` đồng bộ xuống Java qua `humanai worker syncprices <json>`; người chơi đang online nhận thông báo ngay, người offline giữ giá cũ cho tới khi đăng nhập lại.
 - Cả 12 `mc_name` nằm trong `_managed_bot_names` nên không bị tính là người chơi thật trong ngủ, spawn hay `METRICS`.

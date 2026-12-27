@@ -459,6 +459,7 @@ class WorldDirector(WorkerDeskMixin):
         self._chat_sessions: dict[str, dict[str, Any]] = {}
         self._worker_last_interruption: dict[str, dict[str, Any]] = {}
         self._low_rep_nag_times: dict[tuple[str, str], list[float]] = {}
+        self._cold_emote_at: dict[tuple[str, str, str], float] = {}
         self._redemption_hint_at: dict[tuple[str, str], float] = {}
         self.quest_guides = QuestGuideBook(self.settings.personas_dir / "quest_guides.yaml")
         self._pending_quest_abandon: dict[str, dict[str, Any]] = {}
@@ -3099,6 +3100,22 @@ class WorldDirector(WorkerDeskMixin):
             f'<player_message speaker="{player}">{safe}</player_message>'
         )
 
+    async def _play_attitude_emote(self, npc_id: str, player: str, host: str, kind: str) -> None:
+        """Show the NPC's mood. A cold gesture comes once per conversation: repeated on every reply, "stepback" would
+        push the NPC away from the player and "offended" would keep turning its back."""
+        if kind in {"stepback", "offended", "threat"}:
+            key, now = (npc_id, player.lower(), kind), time.time()
+            repeated = (now - self._cold_emote_at.get(key, 0.0)) < 600.0
+            self._cold_emote_at[key] = now
+            if repeated:
+                if kind != "stepback":
+                    return
+                kind = "nod"
+        try:
+            await self.rcon.command(f"humanai emote {host} {kind} {sanitize_player(player)}")
+        except Exception:  # noqa: BLE001
+            pass
+
     async def _post_chat_memory_update(
         self,
         npc_id: str,
@@ -3157,10 +3174,7 @@ class WorldDirector(WorkerDeskMixin):
                 emote_kind = "applaud" if eff_trust >= 3 else "bow"
             elif apology_boost > 0:
                 emote_kind = "nod"
-            try:
-                await self.rcon.command(f"humanai emote {emote_host} {emote_kind} {sanitize_player(player)}")
-            except Exception:  # noqa: BLE001
-                pass
+            await self._play_attitude_emote(npc_id, player, emote_host, emote_kind)
 
         await self.memory.add_turn(npc_id, player, "user", user_msg)
         await self.memory.add_turn(npc_id, player, "assistant", reply)
@@ -3176,6 +3190,9 @@ class WorldDirector(WorkerDeskMixin):
         )
         if reaction.matched_likes or reaction.matched_dislikes or apology_boost > 0:
             await self.memory.set_relationship_mood(npc_id, player, reaction.resonance_mood_hint)
+        elif old_mood == "wary" and eff_trust > 0 and old_trust > -20:
+            # One disliked word made the NPC wary; a friendly talk makes up for it
+            await self.memory.set_relationship_mood(npc_id, player, "neutral")
         if npc_id in self.roaming_cfgs and self.roaming_cfgs[npc_id].get("is_bandit", True):
             cur_g = int(rel_before.get("grudge_score", 0))
             if reaction.matched_dislikes or eff_trust <= -2:
@@ -5513,6 +5530,8 @@ class WorldDirector(WorkerDeskMixin):
             extra += f"Today's Mythic Champion Offer: {mythic_note}\n"
         if special_deal and not is_traitor:
             extra += f"Active Special Deal for {player} (1 use today): {special_deal['label']} [trade_id={special_deal['trade_id']}] (was {special_deal['orig_cost']}, now {special_deal['deal_cost']}!)\n"
+        guide_facts, guide_line = ("", "") if is_traitor else await self._guild_directory(npc_id, player, message)
+        extra += guide_facts
         if active_quests:
             aq = active_quests[0]
             extra += (
@@ -5597,6 +5616,7 @@ class WorldDirector(WorkerDeskMixin):
                         mythic_offer_label=("" if is_traitor else (mythic_offer["label"] if mythic_offer else "")),
                         special_deal_id=("" if is_traitor else (special_deal["trade_id"] if special_deal else "")),
                         special_deal_label=("" if is_traitor else (special_deal["label"] if special_deal else "")),
+                        guide_line=guide_line,
                         low_rep_lines={
                             k: cfg[k]
                             for k in ("low_rep_scorned_en", "low_rep_scorned_vi", "low_rep_hated_en", "low_rep_hated_vi")
@@ -5822,10 +5842,7 @@ class WorldDirector(WorkerDeskMixin):
                 lr_emote = "offended"
             else:
                 lr_emote = "stepback"
-            try:
-                await self.rcon.command(f"humanai emote {role_mc} {lr_emote} {sanitize_player(player)}")
-            except Exception:  # noqa: BLE001
-                pass
+            await self._play_attitude_emote(npc_id, player, role_mc, lr_emote)
 
         # Pure chat for Guild traitors updates individual NPC trust, NEVER Guild reputation!
         await self._post_chat_memory_update(
@@ -6870,7 +6887,7 @@ class WorldDirector(WorkerDeskMixin):
 
         p = sanitize_player(player)
         ranger_rep = await self.memory.get_reputation(player, "wild_rangers")
-        cost = self._companion_v2_unit_cost(norm_tier, ranger_rep) if v2 else (8 if ranger_rep >= 15 else 12)
+        cost = self._companion_price(norm_tier, ranger_rep)
         pos = await self.get_player_pos(p)
         if not pos:
             return False, "could not locate you."

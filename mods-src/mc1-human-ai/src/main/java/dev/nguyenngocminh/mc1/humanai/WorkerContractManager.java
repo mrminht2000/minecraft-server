@@ -86,6 +86,7 @@ public final class WorkerContractManager {
         public int wagesPaid = 0;
         public boolean lowBalanceWarned = false;
         public long unpaidSinceMs = 0L;
+        public long hiredAtMs = 0L;
         public boolean paused = false;
         public String pauseReason = "";
         /** Ended for the owner, but items or Emeralds still have to be handed back. */
@@ -352,6 +353,13 @@ public final class WorkerContractManager {
     /** Dorin has nothing to do before he knows where to dig. */
     private static boolean hasWork(WorkerContract c) {
         return c.hasWork && !("dorin".equals(c.workerType) && c.dorinSegments.isEmpty());
+    }
+
+    /** True while somebody hired this worker less than a game day ago; it then waits for its owner to get ready. */
+    public synchronized boolean isSettlingIn(String workerId) {
+        long now = System.currentTimeMillis();
+        return contracts.values().stream()
+                .anyMatch(c -> c.workerId.equals(workerId) && H0WorkerPolicy.isSettlingIn(c.hiredAtMs, now));
     }
 
     private boolean needsWorker(WorkerContract c) {
@@ -838,6 +846,7 @@ public final class WorkerContractManager {
         WorkerContract c = new WorkerContract(id, typeKey, seat.workerId(), ownerName);
         c.isExtra = seat.extra();
         c.priceMultiplier = seat.multiplier();
+        c.hiredAtMs = System.currentTimeMillis();
         c.dirty = true;
         contracts.put(id, c);
         this.dirty = true;
@@ -1576,7 +1585,8 @@ public final class WorkerContractManager {
         if (manager == null) return;
         for (String name : new ArrayList<>(REGISTERED_WORKER_NAMES)) {
             String id = workerIdOf(name);
-            if (SELF_MANAGED_WORKERS.contains(id) || manager.getTomasManager().mustStayOnline(server, id)) continue;
+            if (SELF_MANAGED_WORKERS.contains(id) || manager.getTomasManager().mustStayOnline(server, id)
+                    || manager.getOdetteManager().isGreeting(server, id)) continue;
             if (!(manager.findOnlinePlayer(server, name) instanceof EntityPlayerMPFake bot)) {
                 unneededSinceMs.remove(name);
                 continue;
@@ -1596,7 +1606,8 @@ public final class WorkerContractManager {
             long since = unneededSinceMs.computeIfAbsent(name, k -> now);
             boolean switchedOff = any != null && disabledTypes.contains(any.workerType);
             boolean justStopped = any == null && id.equals(stoppedWorkerId);
-            if (!wrongSite && !switchedOff && !justStopped && !H0WorkerPolicy.shouldLogout(since, now, any != null)) {
+            if (!wrongSite && !switchedOff && !justStopped
+                    && (isSettlingIn(id) || !H0WorkerPolicy.shouldLogout(since, now, any != null))) {
                 continue;
             }
             if (wrongSite) served.lastWakeMs = 0L;
@@ -1771,6 +1782,7 @@ public final class WorkerContractManager {
                 tag.putInt("wagesPaid", c.wagesPaid);
                 tag.putBoolean("lowBalanceWarned", c.lowBalanceWarned);
                 tag.putLong("unpaidSinceMs", c.unpaidSinceMs);
+                tag.putLong("hiredAtMs", c.hiredAtMs);
                 tag.putBoolean("paused", c.paused);
                 tag.putString("pauseReason", c.pauseReason);
                 tag.putBoolean("closing", c.closing);
@@ -1996,6 +2008,7 @@ public final class WorkerContractManager {
         c.wagesPaid = tag.getInt("wagesPaid").orElse(0);
         c.lowBalanceWarned = tag.getBoolean("lowBalanceWarned").orElse(false);
         c.unpaidSinceMs = tag.getLong("unpaidSinceMs").orElse(0L);
+        c.hiredAtMs = tag.getLong("hiredAtMs").orElse(0L);
         c.paused = tag.getBoolean("paused").orElse(false);
         c.pauseReason = tag.getString("pauseReason").orElse("");
         c.closing = tag.getBoolean("closing").orElse(false);

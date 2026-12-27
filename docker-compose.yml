@@ -91,7 +91,7 @@ services:
 
       # --- Modrinth Automatic Mod Management (from Git) ---
       MODRINTH_PROJECTS: "@/extras/server-mods.txt"
-      MODS_SYNC_REV: "jar-bf9c62a17801"
+      MODS_SYNC_REV: "jar-588cb7961aa7"
       MODRINTH_DOWNLOAD_DEPENDENCIES: "required"
       # Needed because ScalableLux publishes under Modrinth's `alpha` release channel
       MODRINTH_ALLOWED_VERSION_TYPE: "alpha"
@@ -134,6 +134,12 @@ services:
       # --- Gameplay & Performance Tuning for ~4 Players ---
       MOTD: "${SERVER_MOTD:-MC1 Vanilla+ QoL}"
       MAX_PLAYERS: "${MC_MAX_PLAYERS:-40}"
+      # Optional client pack: shows the Bell zone as a bell instead of Luck. Players may decline it.
+      # An empty MC1_RESOURCE_PACK_URL turns it off. scripts/build-resource-pack.py writes the SHA-1.
+      RESOURCE_PACK: "${MC1_RESOURCE_PACK_URL-https://raw.githubusercontent.com/mrminht2000/minecraft-server/main/resourcepack/mc1-pack.zip}"
+      RESOURCE_PACK_SHA1: "3b220a8821f39a66c20859d1e1a691538e0dca97"
+      RESOURCE_PACK_ENFORCE: "FALSE"
+      RESOURCE_PACK_PROMPT: '{"text":"Optional: shows a bell icon while a Bell protects you."}'
       SEED: "${WORLD_SEED:-}"
       DIFFICULTY: "normal"
       MODE: "survival"

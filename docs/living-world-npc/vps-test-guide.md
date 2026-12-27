@@ -86,6 +86,30 @@ data get storage mc1:ledger tdemo
 2. Có Luck thật (`effect give <người chơi> luck 300`): icon và thời gian thật không bị ghi đè. Hero of the Village thật hiện riêng, cùng lúc với icon Bell.
 3. Có thương nhân, Bram và NPC khác online: số người cần ngủ đúng bằng số người chơi thật ở Overworld.
 
+### 2.5b Resource pack của Bell
+1. `python3 scripts/build-resource-pack.py --check` đạt. `docker compose config` không lỗi.
+2. Trên server test: `server.properties` có `resource-pack`, `resource-pack-sha1` khớp compose, `require-resource-pack=false`, `resource-pack-prompt` là JSON.
+3. Sau khi merge: tải URL trong `resource-pack` bằng curl, HTTP 200, `sha1sum` khớp `RESOURCE_PACK_SHA1`. Trước khi merge URL trả 404 là đúng.
+4. Đặt `MC1_RESOURCE_PACK_URL=` (để trống): `resource-pack` trống, server vẫn khởi động.
+5. Cần client thật, không có thì ghi "chưa chạy":
+   - Vào server lần đầu: có câu hỏi tải pack. Đồng ý rồi vào vùng Bell: thấy hình chuông, tên "Bell Sanctuary", tiếng Việt là "Vùng Bell".
+   - Từ chối: vẫn vào chơi được, vùng Bell hiện Luck.
+   - Khởi động lại `mc` khi đang chơi: qua phòng chờ rồi quay lại, hình chuông vẫn có, không bị kẹt ở màn hình tải.
+   - Hero of the Village thật vẫn giữ hình và tên gốc.
+
+### 2.5c NPC đợi người chơi
+Một ngày trong game là 20 phút.
+1. **Odette chào khách:** cho gặp một người chưa có hợp đồng, trong khi người khác đã thuê Odette mà chưa chỉ rương hàng. Odette đứng đợi 20 phút, không biến mất, không nhắc lại lời chào. Hết giờ thì nói một câu rồi đi.
+2. Đang đợi thì khởi động lại riêng `ai-director`: Odette vẫn đứng đó, "yes" vẫn thuê được.
+3. "no": Odette đi ngay. "yes": Odette ở lại ít nhất 20 phút dù chưa có rương hàng.
+4. **Mira, Tomas, Dorin:** thuê rồi không bỏ Emerald, không giao việc: vẫn ở lại 20 phút tính từ lúc thuê, sau đó đi trong khoảng 2 phút.
+5. **Kestrel:** gọi tới mà không giao chuyến nào: đợi 20 phút.
+6. Đang có người dùng Odette bán hàng thì không có lời chào mới.
+
+### 2.5d Nói chuyện với thương nhân
+1. Danh vọng Guild từ -10 tới -19, nói 5 câu liên tiếp với Aldric: lùi lại nhiều nhất một lần, các câu sau đứng yên tại chỗ.
+2. Hỏi Aldric "who can I hire for mining?", "thuê Dorin", "Odette là ai?": trả lời đúng người, giá và nơi gặp. Không ai bị thuê, không mất Emerald. Thử cả khi LLM bật và tắt.
+
 ### 2.6 Script
 Các script `test-phase-*.py` nay bắt buộc `--confirm-non-production`, chỉ nhận 127.0.0.1 và từ chối container production. Chạy `test-phase-hp.py --mode full`, rồi `--mode compare --before-jar <jar cũ> --after-jar <jar mới>`.
 

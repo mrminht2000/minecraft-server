@@ -31,7 +31,7 @@ public final class HoOdettePolicy {
     public static final long SCAN_INTERVAL_TICKS = 1_200L;     // chests and villagers are re-read once per minute
     public static final long RESTOCK_WAIT_TICKS = 12_000L;     // HO.4: 10 minutes for villagers to restock
     public static final long ARRIVAL_TICKS = 100L;             // chunks and villagers around her load first
-    public static final long GREETING_TICKS = 4_800L;          // 3 minute offer plus walking and answer time
+    public static final long GREETING_TICKS = 26_400L;         // one game day of waiting plus walking and answer time
     public static final int STACK_SIZE = 64;
 
     public record TierSpec(int tier, int minPoints, int feePct, int dailyCap) {

@@ -116,6 +116,7 @@ public final class OdetteBrokerManager {
     private HumanAiManager manager;
     private MinecraftServer profileServer;
     private long lastGreetingTick = -HoOdettePolicy.GREETING_TICKS;
+    private String greetedPlayer = "";
 
     public void setManager(HumanAiManager manager) {
         this.manager = manager;
@@ -267,6 +268,20 @@ public final class OdetteBrokerManager {
         );
     }
 
+    /** While she waits for a player's answer no contract may use her or send her home. */
+    public boolean isGreeting(MinecraftServer server, String workerId) {
+        return flagEnabled && "odette".equals(workerId)
+                && manager.getServerTick() - lastGreetingTick < HoOdettePolicy.GREETING_TICKS
+                && manager.findOnlinePlayer(server, workerId) != null;
+    }
+
+    /** The player said yes or no, or never answered. */
+    private void endGreeting(String playerLower) {
+        if (playerLower.equals(greetedPlayer)) {
+            lastGreetingTick = -HoOdettePolicy.GREETING_TICKS;
+        }
+    }
+
     public String checkEncounter(MinecraftServer server, String playerName, boolean forceRoll) {
         return checkEncounterInternal(server, playerName, forceRoll, false, true);
     }
@@ -284,6 +299,7 @@ public final class OdetteBrokerManager {
     ) {
         if (server == null || manager == null) return "ERR no_server";
         if (!flagEnabled) return "NO_ENCOUNTER reason=flag_off";
+        if (emitLog && manager.findOnlinePlayer(server, "odette") != null) return "NO_ENCOUNTER reason=busy";
         ServerPlayer sp = manager.findOnlinePlayer(server, playerName);
         if (sp == null || sp.isRemoved() || (!allowFakeForOpTest && manager.isFakeOrManagedPlayer(sp))) {
             return "NO_ENCOUNTER reason=offline";
@@ -340,6 +356,7 @@ public final class OdetteBrokerManager {
         );
         if (emitLog) {
             lastGreetingTick = manager.getServerTick();
+            greetedPlayer = prof.playerLower;
             HumanAiManager.LOGGER.info(
                     "[MC1-HUMAN-AI] ODETTE_ENCOUNTER {} fee={} cap={} tier={} x={} y={} z={}",
                     sp.getScoreboardName(), ts.feePct(), ts.dailyCap(), ts.tier(), p.getX(), p.getY(), p.getZ()
@@ -356,6 +373,7 @@ public final class OdetteBrokerManager {
                 ? (declineCooldownDays * HoOdettePolicy.DAY_TICKS)
                 : (ignoreCooldownDays * HoOdettePolicy.DAY_TICKS);
         prof.cooldownUntilTick = gt + delta;
+        endGreeting(prof.playerLower);
         profilesDirty = true;
         return "ODETTE_COOLDOWN player=" + playerName + " until=" + prof.cooldownUntilTick;
     }
@@ -440,6 +458,7 @@ public final class OdetteBrokerManager {
             prof.ownerUuid = c.ownerUuid;
             profilesDirty = true;
         }
+        endGreeting(c.ownerLower);
         c.paused = false;
         c.pauseReason = "";
         c.hasWork = true;
@@ -597,7 +616,7 @@ public final class OdetteBrokerManager {
                 st.nextScanTick = 0L;
             }
             ServerPlayer bot = manager.findOnlinePlayer(server, c.workerId);
-            if (bot == null || !wm.isActiveTurnForOwner("odette", c.ownerName)) {
+            if (bot == null || isGreeting(server, c.workerId) || !wm.isActiveTurnForOwner("odette", c.ownerName)) {
                 // Contracts waiting for their turn look for work too, so that one without work does not hold the turn
                 st.botWasOnline = false;
                 st.target = null;
@@ -712,7 +731,7 @@ public final class OdetteBrokerManager {
         boolean needed = flagEnabled && wm.allContracts().stream().anyMatch(
                 o -> "odette".equals(o.workerType) && !o.paused && o.workerId.equals(c.workerId)
         );
-        if (HoOdettePolicy.shouldLogoutWhilePaused(
+        if (!wm.isSettlingIn(c.workerId) && HoOdettePolicy.shouldLogoutWhilePaused(
                 manager.findOnlinePlayer(server, c.workerId) != null, needed,
                 serverTick - lastGreetingTick, serverTick - st.lastLogoutEmitTick
         )) {
@@ -1002,7 +1021,8 @@ public final class OdetteBrokerManager {
             st.lastStopReasonEmitted = reason;
             HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] ODETTE_STOP_REASON {} {} {}", c.workerId, c.ownerName, reason);
         }
-        boolean logout = HoOdettePolicy.shouldLogoutOnStop(reason, realPlayersOnline);
+        boolean logout = HoOdettePolicy.shouldLogoutOnStop(reason, realPlayersOnline)
+                && !manager.getWorkerManager().isSettlingIn(c.workerId);
         if (logout && (firstEmit || (serverTick - st.lastLogoutEmitTick) >= HoOdettePolicy.SCAN_INTERVAL_TICKS)) {
             emitLogout(c, st, serverTick);
         }

@@ -162,6 +162,84 @@ class TestHireConsent(WorkerCase):
         self.assertIn("dorin-p01", self.server.contracts)
 
 
+class TestGuildDirectory(WorkerCase):
+    """Every Guild merchant knows who hires out whom, and hires out only their own worker."""
+
+    async def test_other_merchants_worker_leads_to_the_right_merchant_and_hires_nobody(self) -> None:
+        cases = (
+            ("aldric", "who can I hire for mining?", "Orin", "128"), ("aldric", "hire Dorin", "Orin", "128"),
+            ("aldric", "ta muốn thuê thợ đào hầm", "Orin", "128"), ("aldric", "thuê Mira", "Barnaby", "54"),
+            ("orin", "hire Kestrel", "Aldric", "4"), ("barnaby", "thuê Bram", "Cedric", "công trình"),
+            ("freya", "can I hire Sera?", "Thorne", "12"), ("lyra", "who can build a house for me?", "Cedric", "project"),
+            ("thorne", "hire Tomas", "Freya", "128"), ("cedric", "thuê ai chăn nuôi được?", "Freya", "128"),
+        )
+        with patch.object(self.d, "_hire_companion") as comp, patch.object(self.d, "_hire_builder") as bld:
+            for merchant, text, through, price in cases:
+                for tool in ("none", "hire_kestrel", "hire_dorin", "hire_builder", "hire_companion"):
+                    with self.subTest(merchant=merchant, text=text, tool=tool):
+                        shown = await self.say(f"@{merchant} {text}", tool=tool)
+                        if "build" not in text or tool != "none":  # without a hire word the model answers, from the facts
+                            self.assertIn(through, shown)
+                            self.assertIn(price, shown)
+                        await self.say(f"@{merchant} yes")
+            comp.assert_not_called()
+            bld.assert_not_called()
+        self.assertEqual((self.server.contracts, self.server.bots), ({}, set()))
+
+    async def test_open_question_names_every_trade_and_keeps_the_own_offer(self) -> None:
+        for text, words in (("anyone I can hire?", ("Barnaby for storage", "Thorne for fighters", "Shall I send for her?")),
+                            ("ta thuê được ai không?", ("xếp kho thì gặp Barnaby", "đào hầm thì gặp Orin", "Ta gọi cô ấy nhé?"))):
+            shown = await self.say(f"@aldric {text}")
+            for w in words:
+                self.assertIn(w, shown)
+        await self.say("@aldric đồng ý")
+        self.assertIn("Kestrel", self.server.bots)
+
+    async def test_switched_off_worker_and_whereabouts(self) -> None:
+        await self.mem.close()
+        self.d, self.mem = await self.boot({"worker_dorin": False, "worker_kestrel": False})
+        self.assertIn("Dorin takes no work", await self.say("@aldric hire Dorin"))
+        shown = await self.say("@aldric anyone I can hire?")
+        self.assertNotIn("Orin", shown)
+        self.assertNotIn("me for", shown)
+        self.d.active_roles["barnaby"].x, self.d.active_roles["barnaby"].z = 10.7, -40.3
+        self.assertIn("30 blocks north", await self.say("@aldric hire Mira"))
+        del self.d.active_roles["barnaby"]
+        self.assertIn("Away on the road", await self.say("@aldric hire Mira"))
+
+    async def test_model_gets_facts_only_when_the_talk_is_about_someone(self) -> None:
+        seen: list[str] = []
+        real = self.brain.decide
+
+        async def spy(**kw: Any) -> NpcDecision:
+            seen.append(kw["user_context"])
+            return await real(**kw)
+
+        with patch.object(self.brain, "decide", new=spy):
+            await self.say("@aldric do you know Dorin?")
+            await self.say("@aldric where is Orin?")
+            await self.say("@aldric do you know Odette?")
+            await self.say("@aldric what a fine day")
+        self.assertIn("Dorin digs tunnels, 128 blocks per Emerald. Hire through Orin.", seen[0])
+        self.assertIn("Orin Ironforge", seen[1])
+        self.assertIn("near a village", seen[2])
+        self.assertNotIn("Guild Directory", seen[3])
+
+    async def test_answers_without_a_model_and_fits_one_chat_line(self) -> None:
+        async def offline(**kw: Any) -> NpcDecision:
+            return kw["fallback_fn"]()
+
+        with patch.object(self.brain, "decide", new=offline):
+            for merchant in (*MERCHANTS.values(), "thorne", "cedric"):
+                for text, word in (("who is Odette?", "villagers"), ("Odette là ai?", "dân làng"), ("where is Lyra?", "Starweaver"),
+                                   ("anyone I can hire?", "Thorne"), ("ta thuê được ai không?", "Cedric")):
+                    if (merchant, word) in {("thorne", "Thorne"), ("cedric", "Cedric")}:
+                        word = "me" if word == "Thorne" else "ta"
+                    with self.subTest(merchant=merchant, text=text), patch.object(self.d.rcon, "npc_say", wraps=self.d.rcon.npc_say) as spoken:
+                        self.assertIn(word, await self.say(f"@{merchant} {text}"))
+                        self.assertTrue(all(len(c.args[4]) <= 280 for c in spoken.call_args_list))
+
+
 class TestHireFlow(WorkerCase):
     async def test_spawns_on_dry_ground_with_floored_coordinates(self) -> None:
         self.server.dry_cells = [(12, 65, -11), (10, 65, -9)]
@@ -454,6 +532,15 @@ class TestOdetteTasks(WorkerCase):
         await self.event(offer.format("P02"))
         self.assertEqual(set(self.d._odette_pending_offers), {"p01"})
         self.assertIn("30%", await self.say("@odette tell me more"))
+        self.assertGreater(self.d._odette_pending_offers["p01"]["expires_at"], time.time() + 1190)
+        self.server.log.clear()
+        await self.event(offer.format("P01"))
+        self.assertEqual(self.server.said(), "", "she is still here, so she does not ask twice")
+        self.d._odette_pending_offers = {}
+        self.d._active_workers.clear()
+        await self.d._reconcile_workers()
+        self.assertEqual(set(self.d._odette_pending_offers), {"p01"}, "the offer survives a restart of the director")
+        self.assertIn("odette", self.d._active_workers)
         await self.say("@odette no")
         self.assertTrue(self.server.ran("humanai odette cooldown P01 decline"))
         self.assertNotIn("Odette_Broker", self.server.bots)
@@ -702,12 +789,14 @@ class TestKestrel(WorkerCase):
     async def test_cancel_and_going_home(self) -> None:
         await self.order("@kestrel scout a village")
         self.d._last_worker_minute_at = 0
-        await self.d._worker_minute(time.time() + 500)
+        await self.d._worker_minute(time.time() + 1300)
         self.assertIn("Kestrel", self.server.bots)
         await self.say("@kestrel cancel the trip")
         self.assertTrue(all(t["done"] for t in self.server.trips.values()))
         self.assertEqual(self.emeralds(), 60, "the server pays the rest back, not Python")
         await self.d._worker_minute(time.time() + 500)
+        self.assertIn("Kestrel", self.server.bots, "he waits a game day for the next trip")
+        await self.d._worker_minute(time.time() + 1300)
         self.assertNotIn("Kestrel", self.server.bots)
 
 
