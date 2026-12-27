@@ -562,7 +562,35 @@ public final class OdetteBrokerManager {
                 prof.dailyGrossEarned, prof.feeDebtCents, prof.feeFreeRemaining,
                 c.escrow.auditTotalCount(), c.odetteStockChests.size(), c.odetteAllowlist.size(),
                 c.paused, c.pauseReason.isEmpty() ? "none" : c.pauseReason
-        );
+        ) + " done=" + (c.odetteSales.done.isEmpty() ? "none" : c.odetteSales.done)
+                + " net=" + c.odetteSales.playerNet + " sold=" + c.odetteSales.goodsText() + goodsLeft(lvl, c);
+    }
+
+    /** The owner has heard that the order is done; the next sale begins a new one. */
+    public String markReported(String id) {
+        WorkerContractManager.WorkerContract c = getOdetteContract(id);
+        if (c == null) return "ERR not_found_or_not_odette";
+        c.odetteSales.told();
+        c.dirty = true;
+        manager.getWorkerManager().markDirty();
+        return "ODETTE_REPORTED id=" + c.id;
+    }
+
+    /** Why she sells nothing just now, "" while she does. */
+    public String idleReason(String contractId) {
+        OdetteState st = states.get(contractId);
+        return st == null ? "" : st.lastStopReasonEmitted;
+    }
+
+    /** Goods above the reserve that wait in the stock chests, or nothing when the chests cannot be counted now. */
+    private static String goodsLeft(ServerLevel lvl, WorkerContractManager.WorkerContract c) {
+        if (lvl == null || !isStockLoaded(lvl, c) || isStockInUse(lvl, c)) return "";
+        Map<String, Integer> stock = countCleanStock(openStockChests(lvl, c));
+        int left = 0;
+        for (Map.Entry<String, Integer> e : c.odetteAllowlist.entrySet()) {
+            left += Math.max(0, stock.getOrDefault(e.getKey(), 0) - e.getValue());
+        }
+        return " left=" + left;
     }
 
     public String listVillagerProfessions(MinecraftServer server, String id) {
@@ -653,9 +681,18 @@ public final class OdetteBrokerManager {
                 st.nextScanTick = serverTick + HoOdettePolicy.SCAN_INTERVAL_TICKS;
                 st.lastLookTick = serverTick;
                 st.target = findBestSell(lvl, c, prof);
+                if (st.target == null && isStockInUse(lvl, c)) {
+                    st.nextScanTick = serverTick + HoOdettePolicy.ARRIVAL_TICKS; // somebody is just filling a chest: not "sold out"
+                    continue;
+                }
                 boolean loggedOut = false;
                 if (st.target == null) {
                     String reason = classifyNoTradeReason(lvl, c, prof);
+                    if (c.odetteSales.finish(reason, isStockLoaded(lvl, c))) {
+                        st.lastStopReasonEmitted = ""; // the end of an order is news, whatever was said before
+                        c.dirty = true;
+                        wm.markDirty();
+                    }
                     loggedOut = emitStopAndMaybeLogout(c, st, reason, countRealPlayersOnline(server), serverTick);
                     st.nextScanTick = serverTick + HoOdettePolicy.nextScanDelayTicks(reason, loggedOut);
                 }
@@ -697,6 +734,11 @@ public final class OdetteBrokerManager {
 
     private static boolean isStockLoaded(ServerLevel lvl, WorkerContractManager.WorkerContract c) {
         return c.odetteStockChests.stream().allMatch(lvl::isLoaded);
+    }
+
+    private static boolean isStockInUse(ServerLevel lvl, WorkerContractManager.WorkerContract c) {
+        return c.odetteStockChests.stream().filter(lvl::isLoaded)
+                .anyMatch(p -> chestHalves(lvl, p).stream().anyMatch(h -> isChestOpenedByPlayer(lvl, h)));
     }
 
     private static void pause(WorkerContractManager wm, WorkerContractManager.WorkerContract c, String reason) {
@@ -892,6 +934,7 @@ public final class OdetteBrokerManager {
                     c.ownerName, newTier.tier(), newTier.feePct(), newTier.dailyCap()
             );
         }
+        c.odetteSales.sold(reqId, costCount, split.playerNet());
         c.odetteLastSaleMs = System.currentTimeMillis();
         c.dirty = true;
         wm.markDirty();

@@ -145,6 +145,26 @@ public final class TomasFarmManager {
         return "FIELD_ADDED id=" + c.id + " fields=" + c.farmFields.size() + " chunks=" + c.forcedChunkKeys.size();
     }
 
+    /** Stops tending the fields with this corner. What he carries stays with him; the count starts over without them. */
+    boolean removeField(MinecraftServer server, WorkerContractManager.WorkerContract c, BlockPos min) {
+        if (!c.farmFields.removeIf(f -> f.minX() == min.getX() && f.minY() == min.getY() && f.minZ() == min.getZ())) {
+            return false;
+        }
+        ServerLevel lvl = WorkerContractManager.resolveLevelPublic(server, c.dimId);
+        if (!c.paused && isFunded(c)) forceFieldChunks(lvl, c);
+        TomasState st = states.computeIfAbsent(c.id, k -> new TomasState());
+        st.workTarget = null;
+        st.workBelowThreshold |= c.hasWork;
+        beginFieldScan(lvl, c, st); // also empties the queues, so he takes nothing more from that field
+        return true;
+    }
+
+    /** "no_seed" while a field lies bare for want of seed. */
+    public String idleReason(String contractId) {
+        TomasState st = states.get(contractId);
+        return st != null && st.seedMissed ? "no_seed" : "";
+    }
+
     public String clearFields(MinecraftServer server, String id) {
         WorkerContractManager.WorkerContract c = getTomasContract(id);
         if (c == null) return "ERR not_found_or_not_tomas";

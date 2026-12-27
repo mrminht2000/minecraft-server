@@ -298,6 +298,52 @@ public final class MiraStorageManager {
                 + " drop=" + rule.isDropChest() + " misc=" + rule.isMisc() + " cats=" + String.join(",", rule.categories());
     }
 
+    /** Blanks her label on the chest the player looks at. The sign itself stays. */
+    public String unlabelLookedAtChest(MinecraftServer server, String contractId, String playerName) {
+        WorkerContractManager.WorkerContract c = getMiraContract(contractId);
+        if (c == null) return "ERR not_found_or_not_mira";
+        ServerPlayer sp = manager.findOnlinePlayer(server, playerName);
+        if (sp == null) return "ERR player_offline";
+        HitResult hr = sp.pick(6.0, 0.0f, false);
+        if (!(hr instanceof BlockHitResult bhr) || hr.getType() != HitResult.Type.BLOCK) return "ERR no_chest_in_sight";
+        ServerLevel lvl = sp.level();
+        if (!lvl.dimension().identifier().toString().equals(c.dimId)) return "ERR overworld_only";
+        BlockPos pos = chestBehind(lvl, bhr.getBlockPos());
+        if (!isAllowedContainer(lvl.getBlockState(pos))) return "ERR no_chest_in_sight";
+        if (c.zoneMin == null || !isInsideBox(pos, c.zoneMin, c.zoneMax)) return "ERR outside_zone";
+        return clearLabel(server, c, lvl, pos) ? "UNLABELED id=" + c.id : "ERR no_label_there";
+    }
+
+    /** The chest a sign belongs to, or the block itself when it is no sign. */
+    static BlockPos chestBehind(ServerLevel lvl, BlockPos pos) {
+        BlockState bs = lvl.getBlockState(pos);
+        if (bs.getBlock() instanceof WallSignBlock) return pos.relative(bs.getValue(WallSignBlock.FACING).getOpposite());
+        return bs.getBlock() instanceof SignBlock ? pos.below() : pos;
+    }
+
+    /** False when no sign at this chest is a label. Signs with other words are left alone. */
+    boolean clearLabel(MinecraftServer server, WorkerContractManager.WorkerContract c, ServerLevel lvl, BlockPos pos) {
+        boolean cleared = false;
+        for (BlockPos half : getContainerHalves(lvl, pos, lvl.getBlockState(pos))) {
+            SignBlockEntity sign = findSignForPos(lvl, half);
+            if (sign == null) continue;
+            List<String> lines = frontLines(sign);
+            if (lines.stream().allMatch(String::isBlank) || !H1MiraPlanner.mayRewriteSign(lines)) continue;
+            List<Component> blank = List.of(Component.empty(), Component.empty(), Component.empty(), Component.empty());
+            sign.setText(new SignText(blank, blank, DyeColor.BLACK, false), SignTextSlot.FRONT);
+            sign.setChanged();
+            SaveGuard.markBlock(lvl, sign.getBlockPos());
+            cleared = true;
+        }
+        if (cleared) recount(server, c);
+        return cleared;
+    }
+
+    /** Chests changed: look at them again. A load she carries is handed back first, as after a new label. */
+    void recount(MinecraftServer server, WorkerContractManager.WorkerContract c) {
+        if (c.zoneMin != null && !c.paused) beginScan(server, c, states.computeIfAbsent(c.id, k -> new MiraState()));
+    }
+
     public String proposeLayout(MinecraftServer server, String contractId) {
         WorkerContractManager.WorkerContract c = getMiraContract(contractId);
         if (c == null) return "ERR not_found_or_not_mira";
@@ -325,6 +371,12 @@ public final class MiraStorageManager {
     public int markedChests(String contractId) {
         MiraState st = states.get(contractId);
         return st == null ? -1 : st.markedChests;
+    }
+
+    /** Why goods stay in the shared chest, "" when none do. */
+    public String idleReason(String contractId) {
+        MiraState st = states.get(contractId);
+        return st == null ? "" : st.reportedIdle;
     }
 
     /** Exact `(itemId, componentPatch)` conservation audit across all allowed containers in zone + escrow. */
@@ -423,7 +475,7 @@ public final class MiraStorageManager {
             long serverTick,
             long deadline
     ) {
-        if (c.zoneMin == null || c.zoneMax == null) return false;
+        if ((c.zoneMin == null || c.zoneMax == null) && !c.paused) return false;
         ServerLevel lvl = WorkerContractManager.resolveLevelPublic(server, c.dimId);
         if (lvl == null) return false;
         MiraState st = states.computeIfAbsent(c.id, k -> new MiraState());

@@ -265,6 +265,12 @@ public final class DorinMinerManager {
         );
     }
 
+    /** What he waits for without being stopped, such as chests that are out of reach. */
+    public String idleReason(String contractId) {
+        DorinRuntime rt = runtimes.get(contractId);
+        return rt == null ? "" : rt.lastStopReason;
+    }
+
     public void tick(MinecraftServer server, long serverTick) {
         if (server == null || manager == null) return;
         WorkerContractManager wm = manager.getWorkerManager();
