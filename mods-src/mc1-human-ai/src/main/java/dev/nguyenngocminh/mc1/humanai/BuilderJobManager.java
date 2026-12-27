@@ -1100,6 +1100,7 @@ public final class BuilderJobManager {
         }
 
         String oKey = owner.getScoreboardName().toLowerCase(Locale.ROOT);
+        if (activeJobs.containsKey(bKey + PARKED_SEP + oKey)) return "ERR busy"; // the old job of this owner comes first
         Selection sel = selections.get(oKey);
         String m = mode.toUpperCase(Locale.ROOT);
         ServerLevel level = owner.level();
@@ -1479,9 +1480,16 @@ public final class BuilderJobManager {
             int parkedAt = bKey.indexOf(PARKED_SEP);
             if (parkedAt >= 0) {
                 String builderKey = bKey.substring(0, parkedAt);
-                if (!activeJobs.containsKey(builderKey) && findPlayer(server, job.ownerName) != null) {
+                if (findPlayer(server, job.ownerName) == null) continue;
+                ActiveJob front = activeJobs.get(builderKey);
+                String frontParked = front == null ? "" : builderKey + PARKED_SEP + front.ownerName.toLowerCase(Locale.ROOT);
+                // A resting job of an owner who left steps aside again for the one whose owner is here
+                if (front == null || (!activeJobs.containsKey(frontParked) && H6BramPolicy.canParkJob(
+                        bramContractV2Enabled, front.paused, front.dirty, false, findPlayer(server, front.ownerName) != null))) {
                     activeJobs.remove(bKey);
                     activeJobs.put(builderKey, job);
+                    if (front != null) activeJobs.put(frontParked, front);
+                    jobsStateDirty = true;
                 }
                 continue;
             }

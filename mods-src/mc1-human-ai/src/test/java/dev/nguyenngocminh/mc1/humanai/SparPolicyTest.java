@@ -31,6 +31,10 @@ public final class SparPolicyTest {
         eq(-1, SparPolicy.remainingEffectTicks(true, 0, 9999), "endless stays endless");
         eq(200, SparPolicy.remainingEffectTicks(false, 1200, 1000), "the time of the duel counts");
         eq(0, SparPolicy.remainingEffectTicks(false, 600, 1000), "no duel makes a potion last longer");
+
+        eq(6.0f, SparPolicy.healthAfter(true, 1.0f, 0.0f), "beaten: enough to walk away");
+        eq(1.0f, SparPolicy.healthAfter(false, 1.0f, 1.0f), "giving up heals nobody");
+        eq(18.0f, SparPolicy.healthAfter(false, 18.0f, 3.0f), "the duel costs no health");
         System.out.println("SparPolicyTest: " + checks + " assertions passed");
     }
 }

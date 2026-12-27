@@ -8,7 +8,7 @@ from unittest.mock import AsyncMock, patch
 
 from src.llm_brain import NpcDecision
 from src.log_watcher import LogEvent
-from src.worker_chat import asks_companion_status
+from src.worker_chat import asks_companion_status, ends_companion_contract
 from src.world_director import COMPANION_DAILY_XP, COMPANION_LEVEL_XP
 from tests.test_contract_ledger import BLOCK, EMERALD, _Case
 
@@ -22,8 +22,15 @@ class TestStatusWords(unittest.TestCase):
                     "how long will you stay", "mau con nhieu khong"):
             self.assertTrue(asks_companion_status(ask), ask)
         for other in ("follow me", "đi theo tôi", "how long have you been a knight?", "guard this post", "@sera dismiss",
-                      "where are we going?", "@sera extend 2 hours"):
+                      "where are we going?", "@sera extend 2 hours", "@sera what level should I mine diamonds at?",
+                      "where can I find golden apples?", "how do I brew a healing potion?"):
             self.assertFalse(asks_companion_status(other), other)
+
+    def test_a_kind_word_to_the_wounded_ends_no_contract(self) -> None:
+        for text in ("@sera dismiss", "@sera end the contract", "@sera hủy hợp đồng", "@sera cancel", "@sera hủy đi", "@sera refund"):
+            self.assertTrue(ends_companion_contract(text), text)
+        for text in ("@sera nghỉ đi", "@sera go home and rest", "@sera tạm biệt", "@sera cancel my trial", "@sera don't dismiss"):
+            self.assertFalse(ends_companion_contract(text), text)
 
 
 class TestCompanionGrowth(_Case):

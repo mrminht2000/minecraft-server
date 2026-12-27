@@ -513,6 +513,26 @@ class TestBramContract(_Case):
                     self.assertEqual(d.active_builders["p01"].get("job_fee"), None if back else 20)
                     self.assertNotIn("cancel", d.active_builders["p01"])
 
+    async def test_v1_refund_still_due_survives_a_director_restart(self) -> None:
+        for online in ((), ("P01",)):
+            with self.subTest(online=online):
+                rc = self.rcon(list(online), {"humanai builder status ": "IDLE"})
+                token = self.mem.new_token()
+                self.inv["P01"] = {}
+                rc.storage[f"mc1:ledger {token}"] = 1 + 10_000  # the job went away unbuilt, the answer never arrived
+                await self.mem.set_kv("active_builders", {
+                    "p01": {"owner": "P01", "mc_name": "Bram", "expires_at": time.time() + 900, "job_fee": 9, "cancel": token},
+                })
+                d = self.director(rc, online, bram_contract_v2=False)
+                await self.start(d)
+                before = self.wealth("P01")
+                rc.replies["list"] = "There are 1 of a max of 8 players online: P01"
+                d.online_players.add("P01")
+                for _ in range(3):
+                    await d._tick_builder_contracts(time.time())
+                    await d._tick_owed_items()
+                self.assertEqual(self.wealth("P01") - before, 9)
+
     async def test_v1_job_outlives_the_contract_time_and_a_restart(self) -> None:
         for status, stays in (("WORKING Blueprint:cottage 5/90 (6%) PAUSED:Oak Planks@1,64,2", True), ("IDLE", False)):
             with self.subTest(status=status):

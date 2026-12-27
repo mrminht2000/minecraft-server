@@ -29,6 +29,7 @@ final class SparManager {
         ServerLevel level;
         Vec3 startPos;
         float health;
+        float absorption;
         int food;
         float saturation;
         List<MobEffectInstance> effects;
@@ -68,6 +69,7 @@ final class SparManager {
         if (bot == null || st == null || st.isCompanion || bot.level() != p.level() || isSparring(bot)) {
             return "ERR no_opponent";
         }
+        if (bot.distanceTo(p) > SparPolicy.START_RANGE) return "ERR too_far"; // he in a cave, the NPC up on the grass
         Spar s = new Spar();
         s.player = p;
         s.bot = bot;
@@ -75,6 +77,7 @@ final class SparManager {
         s.level = p.level();
         s.startPos = p.position();
         s.health = p.getHealth();
+        s.absorption = p.getAbsorptionAmount();
         s.food = p.getFoodData().getFoodLevel();
         s.saturation = p.getFoodData().getSaturationLevel();
         s.effects = new ArrayList<>();
@@ -172,7 +175,7 @@ final class SparManager {
                 if (now - s.overTick >= SparPolicy.REST_TICKS) spars.remove(s.player.getUUID());
             } else if (s.player.isRemoved() || s.player.level() != s.level || s.player.isCreative() || s.player.isSpectator()
                     || s.bot.isRemoved() || manager.getState(s.state.botName) != s.state || !s.state.duelMode
-                    || now - s.startTick >= SparPolicy.MAX_TICKS) {
+                    || s.bot.distanceTo(s.player) > SparPolicy.LEASH || now - s.startTick >= SparPolicy.MAX_TICKS) {
                 // Left the realm or the fight, the NPC was sent away, or neither can win
                 finish(s, "LEFT", true);
             }
@@ -188,8 +191,7 @@ final class SparManager {
         s.bot.setHealth(s.bot.getMaxHealth());
 
         ServerPlayer p = s.player;
-        // At least three hearts, so that a player who began half dead can walk away
-        float health = Math.max(6.0f, Math.max(s.health, p.getHealth()));
+        float health = SparPolicy.healthAfter(result.equals("LOST"), s.health, p.getHealth());
         p.setHealth(health);
         p.removeAllEffects();
         for (MobEffectInstance e : s.effects) {
@@ -200,6 +202,7 @@ final class SparManager {
             }
         }
         p.setHealth(health); // again: an effect may have changed his most
+        p.setAbsorptionAmount(s.absorption); // given back as it was, not filled up by the effect
         p.getFoodData().setFoodLevel(Math.max(s.food, p.getFoodData().getFoodLevel()));
         p.getFoodData().setSaturation(Math.max(s.saturation, p.getFoodData().getSaturationLevel()));
         p.setAirSupply(p.getMaxAirSupply());

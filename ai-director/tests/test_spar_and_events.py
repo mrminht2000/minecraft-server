@@ -89,6 +89,14 @@ class TestSparWords(unittest.TestCase):
         self.assertFalse(asks_trial_status("long live the king"))
 
 
+class TestTrialWords(unittest.TestCase):
+    def test_other_how_long_questions_are_not_about_the_trial(self) -> None:
+        for text in ("how long left?", "còn bao lâu nữa", "how many are left?", "how much time do I have"):
+            self.assertTrue(asks_trial_status(text), text)
+        for text in ("how long will the tunnel take?", "bao lâu nữa thì xong hầm?", "how long does the job last"):
+            self.assertFalse(asks_trial_status(text), text)
+
+
 class TestSpar(Base):
     async def test_order_brings_a_safe_opponent_and_the_end_gives_nothing(self) -> None:
         await self.d._handle_chat("P01", "!spar garrett 3")
@@ -129,7 +137,7 @@ class TestSpar(Base):
 
     async def test_old_jar_and_refusals_never_bring_anybody(self) -> None:
         for reply, key in ((OLD_JAR, "spar_unavailable"), ("", "spar_unavailable"), ("ERR in_combat", "spar_in_combat"),
-                           ("ERR ground", "spar_ground")):
+                           ("ERR ground", "spar_ground"), ("ERR too_far", "spar_no_ground")):
             self.rcon.log.clear()
             self.rcon.replies["humanai spar check "] = reply
             await self.d._handle_chat("P01", "!spar riven 1")
@@ -140,6 +148,24 @@ class TestSpar(Base):
         await self.d._handle_chat("P01", "!spar riven 1")
         self.assertEqual(self.d.active_roaming, {}, "an opponent the mod does not control is sent away")
         self.assertIn("humanai detach Riven", self.rcon.log)
+
+    async def test_yielding_works_whoever_was_spoken_to_last_and_big_talk_ends_nothing(self) -> None:
+        await self.d._handle_chat("P01", "!spar garrett 1")
+        self.d._update_chat_session("P01", "role", "valen", "hello", time.time())
+        for word, ends in (("enough", True), ("i yield", True), ("stop", True), ("dừng lại", True),
+                           ("I will never surrender!", False), ("@garrett you are not good enough", False),
+                           ("đừng hòng ta đầu hàng", False), ("@garrett enough", True)):
+            self.rcon.log.clear()
+            await self.d._handle_chat("P01", word, bypass_cooldown=True)
+            self.assertEqual(bool(self.sent("humanai spar stop P01")), ends, word)
+
+    async def test_no_practice_with_somebody_who_waits_for_his_toll(self) -> None:
+        who = foe("garrett", stance="warning")
+        who.warned_players.add("P01")
+        self.d.active_roaming["garrett"] = who
+        await self.d.start_spar("P01", "garrett", 1)
+        self.assertTrue(self.said("spar_unsettled", npc=self.d.roaming_cfgs["garrett"]["display_name"]))
+        self.assertIs(self.d.active_roaming["garrett"], who)
 
     async def test_list_busy_and_far_opponents(self) -> None:
         for order in ("!spar", "!spar nobody 3", "!spar riven 9", "!spar rowan", "!spar @a[distance=..5] 1"):

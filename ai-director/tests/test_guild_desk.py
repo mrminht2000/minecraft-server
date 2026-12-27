@@ -70,6 +70,10 @@ class GuildCase(unittest.IsolatedAsyncioTestCase):
 
 
 class TestWords(unittest.TestCase):
+    def test_packing_goods_is_no_move(self) -> None:
+        self.assertEqual(parse_settling("can you pack up the diamonds?"), "")
+        self.assertEqual(parse_settling("please pack your things"), "leave")
+
     def test_calls(self) -> None:
         for text in ("invite Cedric", "please invite master Cedric", "gọi Cedric", "mời bác Cedric tới đây được không?",
                      "goi cedric den day", "Cedric ơi tới đây nhé", "can you invite Cedric?", "send a letter to Cedric"):
@@ -200,6 +204,33 @@ class TestLetters(GuildCase):
         self.d.first_player_seen_at = due = time.time() + 301.0
         await self.d._tick_letters(due + 5)
         self.assertIn("p01", self.d._letters)
+
+
+class TestLettersAmongOthers(GuildCase):
+    async def test_one_yes_answers_one_question_and_the_sender_hears_of_the_arrival(self) -> None:
+        self.d._pending_worker_confirms["p01"] = {"wtype": "dorin", "kind": "stop", "expires_at": time.time() + 60.0}
+        self.d._update_chat_session("P01", "worker", "dorin", "end the contract", time.time())
+        await self.say("invite Cedric")
+        self.assertNotIn("p01", self.d._pending_worker_confirms)
+        self.assertNotIn("p01", self.d._chat_sessions)
+        await self.say("yes")
+        self.assertEqual(self.coins(), 17)
+        self.d._letters["p01"]["arrive_at"] = 0.0
+
+        async def comes(_player: str, npc: str, **_kw: object) -> bool:
+            self.visit(npc)
+            return True
+
+        self.rcon.log.clear()
+        with patch.object(self.d, "spawn_single_role_npc_near", new=comes):
+            await self.d._tick_letters(time.time())
+        lines = [c for c in self.rcon.log if c.startswith("tellraw P01 ")]
+        self.assertTrue(any("answered your letter" in c for c in lines), self.rcon.log)
+
+    async def test_somebody_who_serves_already_needs_no_letter(self) -> None:
+        self.d.active_builders["p01"] = {"owner": "P01"}
+        self.assertIn("serves you already", await self.say("invite Bram"))
+        self.assertNotIn("serves you already", await self.say("invite Sera"))
 
 
 class TestResidents(GuildCase):
@@ -337,6 +368,23 @@ class TestQuestReturn(GuildCase):
         self.bags[player]["minecraft:clay_ball"] = 16
         return await self.mem.create_quest(player, npc, npc.capitalize(), "deliver_item", "minecraft:clay_ball", 16, 8, "Clay")
 
+    async def test_nobody_comes_for_a_task_handed_in_or_to_a_sleeper(self) -> None:
+        now = time.time()
+        qid = await self.quest("P01", "cedric")
+        spawn = AsyncMock(return_value=True)
+        with patch.object(self.d, "spawn_single_role_npc_near", new=spawn):
+            self.d._quest_returns = {("cedric", "P01"): qid}
+            self.d._snapshot_activity["p01"] = {"state": "AFK"}
+            await self.d._tick_quest_returns(now)
+            self.assertIn(("cedric", "P01"), self.d._quest_returns, "asked again when he is back")
+            self.d._snapshot_activity.clear()
+            self.d._quest_returns = {("cedric", "P01"): qid + 1}
+            await self.d._tick_quest_returns(now)
+            spawn.assert_not_awaited()
+            self.d._quest_returns = {("cedric", "P01"): qid}
+            await self.d._tick_quest_returns(now)
+            spawn.assert_awaited_once()
+
     async def test_he_comes_back_once_for_one_player_at_a_time(self) -> None:
         await self.quest("P01", "cedric")
         await self.quest("P02", "orin")
@@ -417,11 +465,17 @@ class TestRealPrices(GuildCase):
         self.assertTrue(self.sent()[-1].endswith("P01 6-5-4-10-2 0 4 t1"))
         ok, _ = await self.d._execute_natural_trade("P01", "barnaby", "saddle")
         self.assertEqual((ok, self.coins()), (True, 16))
+        self.assertTrue(self.sent()[-1].endswith("P01 6-5-4-10-2"), "the window offers the deal no more")
         await self.d._execute_natural_trade("P01", "barnaby", "saddle")
         self.assertEqual(self.coins(), 10)
 
+        await self.mem.set_kv(key, dict(deal, token="t3"))
+        await self.d._sync_window_prices("barnaby", "P01")
+        self.window = "PRICES deal_used"
+        await self.d._sync_window_prices("barnaby", "P01")  # the next look of the director, nobody has talked
+        self.assertTrue((await self.mem.get_kv(key))["used"])
+
         await self.mem.set_kv(key, dict(deal, token="t2"))
-        self.window = "PRICES deal_used"  # bought in the window a moment ago
         await self.d._execute_natural_trade("P01", "barnaby", "saddle")
         self.assertEqual(self.coins(), 4)
         self.assertTrue((await self.mem.get_kv(key))["used"])

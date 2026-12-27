@@ -209,8 +209,11 @@ def is_trial_order(message: str) -> bool:
 
 
 def asks_trial_status(message: str) -> bool:
-    """ "how long left?", "how many are left?", "còn bao lâu nữa?" """
-    return bool(re.search(
+    """ "how long left?", "how many are left?", "còn bao lâu nữa?"; not "how long will the tunnel take?" """
+    return not mentions(
+        message, "tunnel", "work", "job", "field", "crops", "build", "building", "house", "bridge", "trip", "map", "contract",
+        "take", "finish", "hầm", "ruộng", "xây", "nhà", "cầu", "bản đồ", "hợp đồng", "xong",
+    ) and bool(re.search(
         r"\b(?:how long|how much time|time left|how many (?:are |foes |of them )?(?:left|remain|more)|bao lau|"
         r"con (?:may|bao nhieu) (?:ten|nguoi|dua|phut|ke))\b", _clean(strip_tags(message))
     ))
@@ -410,12 +413,16 @@ _NO_WAND = re.compile(
 _KEEPS_WAND = re.compile(
     r"\b(?:no|don t|dont|do not) (?:need|want|give|hand)\b|(?<!can )(?<!may )(?<!could )\bi (?:already )?have (?:a|the|my|your|one|still)\b|\bstill have\b"
     r"|\b(?:khong can|khong muon|khoi can|dung dua|da co|van con|ban|sell)\b"
+    r"|\b(?:with|using|used|marked)\b.*\bwand\b|\bbang (?:\w+ )?gay\b"
 )
 
 
 def wants_wand(message: str) -> bool:
     """ "I lost my wand", "can I have a wand?", "mất gậy rồi": it costs nothing, so a polite question counts as well."""
-    plain = _clean(strip_tags(message))
+    text = strip_tags(message).lower()
+    plain = _clean(text)
+    if "wand" not in plain and "gậy" not in text and _strip_vi(text) != text:
+        return False  # "gãy" (broken) is another word
     return bool(_NO_WAND.search(plain)) and not _KEEPS_WAND.search(plain)
 
 
@@ -709,6 +716,16 @@ def parse_companion_order(message: str) -> str:
     return "follow" if mentions(message, "follow", "come", "with me", "đi theo", "theo tôi", "theo ta", "lại đây", "qua đây") else ""
 
 
+def ends_companion_contract(message: str) -> bool:
+    """Words that can only mean the contract, not a rest or some other thing to cancel."""
+    return not is_doubtful(message) and (
+        _clean(strip_tags(message)) in {"cancel", "huy", "huy di", "cho nghi"}
+        or mentions(message, "dismiss", "dismissed", "refund", "end contract", "end the contract", "end our contract",
+                    "cancel contract", "cancel the contract", "cancel our contract", "giải tán", "hủy hợp đồng", "huỷ hợp đồng",
+                    "kết thúc hợp đồng", "cho nghỉ việc")
+    )
+
+
 def parse_companion_renewal_turns(message: str) -> int | None:
     if is_doubtful(message):
         return None
@@ -725,14 +742,18 @@ def parse_companion_renewal_turns(message: str) -> int | None:
 
 _STATUS_WORDS = ("status", "how are you", "how long left", "how much longer", "how much time", "time left", "how is your health",
                  "trạng thái", "tình hình", "còn bao lâu", "bao lâu nữa", "sao rồi", "khỏe không", "ổn không")
-_STATUS_TOPICS = ("health", "hurt", "wounded", "apple", "apples", "potion", "potions", "balance", "paid", "level", "experience",
-                  "extend", "renew", "máu", "táo", "bình thuốc", "thuốc", "số dư", "cấp", "kinh nghiệm", "gia hạn", "bị thương")
+_STATUS_TOPICS = ("balance", "paid", "extend", "renew", "số dư", "gia hạn")
+# These count only when the question is about the companion: "where can I find golden apples?" is small talk
+_STATUS_OWN = ("health", "hurt", "wounded", "apple", "apples", "potion", "potions", "level", "experience",
+               "máu", "táo", "bình thuốc", "thuốc", "cấp", "kinh nghiệm", "bị thương")
+_ABOUT_YOU = ("you", "your", "left", "còn", "cô", "anh", "em", "bạn", "ngươi", "mấy")
 
 
 def asks_companion_status(message: str) -> bool:
     """ "@sera status", "how long left?", "máu còn nhiều không": a question about the companion itself."""
     text = strip_tags(message)
-    return mentions(text, *_STATUS_WORDS) or (is_asking(text) and mentions(text, *_STATUS_TOPICS)) or bool(
+    about_itself = mentions(text, *_STATUS_TOPICS) or (mentions(text, *_STATUS_OWN) and mentions(text, *_ABOUT_YOU))
+    return mentions(text, *_STATUS_WORDS) or (is_asking(text) and about_itself) or bool(
         re.search(r"\bhow long (?:do|are|will|can|have) (?:you|i|we) (?:still )?(?:have|got|stay|left|paid)", _clean(text))
     )
 

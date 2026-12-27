@@ -82,6 +82,7 @@ from .quest_ledger import (
 from .worker_chat import (
     WorkerChatContext,
     asks_companion_status,
+    ends_companion_contract,
     is_asking,
     is_consent,
     is_declining,
@@ -96,7 +97,7 @@ from .worker_chat import (
     parse_companion_tier,
     wants_wand,
 )
-from .spar_desk import SparMixin
+from .spar_desk import SparMixin, yields_spar
 from .worker_config import WorkerConfigCatalog
 from .worker_desk import _CONFIRM_SEC, _UNKNOWN_COMMAND, WorkerDeskMixin, parse_record
 
@@ -1144,9 +1145,7 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
                             adopted_roles += 1
 
                 if not self.settings.bram_contract_v2:
-                    saved_builders = await self.memory.get_kv("active_builders")
-                    if isinstance(saved_builders, dict) and ("bram" in live_bots or (await self._bram_job())[0]):
-                        self.active_builders = {str(k).lower(): dict(v) for k, v in saved_builders.items() if isinstance(v, dict)}
+                    await self._load_builders("bram" in live_bots or bool((await self._bram_job())[0]))
 
                 for nid, cfg in self.roaming_cfgs.items():
                     if nid == "bram":
@@ -1221,9 +1220,7 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
                 await self.rcon.command(f"tp @e[tag={tag}] 0 -200 0")
                 await self.rcon.command(f"kill @e[tag={tag}]")
             if not self.settings.bram_contract_v2:
-                saved_builders = await self.memory.get_kv("active_builders")
-                if bram_working and isinstance(saved_builders, dict):  # a paid job goes on, so its contract does too
-                    self.active_builders = {str(k).lower(): dict(v) for k, v in saved_builders.items() if isinstance(v, dict)}
+                await self._load_builders(bram_working)  # a paid job goes on, so its contract does too
                 await self._persist_active_builders()
             await self.memory.set_kv("active_companions", {})
             saved_timers = await self.memory.get_kv("npc_last_spawned_at")
@@ -1239,6 +1236,14 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
     # =========================================================================
     # Helpers: Query live Minecraft state via RCON
     # =========================================================================
+    async def _load_builders(self, bram_is_here: bool) -> None:
+        """Saved v1 contracts. Without Bram only those whose cancelled job still has to be paid back."""
+        saved = await self.memory.get_kv("active_builders")
+        self.active_builders = {
+            str(k).lower(): dict(v) for k, v in (saved.items() if isinstance(saved, dict) else ())
+            if isinstance(v, dict) and (bram_is_here or "cancel" in v)
+        }
+
     def _find_active_roaming_by_bot(self, bot_name: str) -> ActiveRoamingNpc | None:
         low = bot_name.lower()
         for active in self.active_roaming.values():
@@ -2589,6 +2594,10 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
             return
         if lower == "!spar" or lower.startswith("!spar "):
             await self._handle_spar_command(player, lower.split()[1:])
+            return
+        spar = self._spar_of(player)
+        if spar and not lower.startswith(("@", "!")) and yields_spar(message):  # whoever he talked to last
+            await self._talk_in_spar(player, spar, message)
             return
         trial = self._trial_of(player)
         if trial and asks_trial_status(message) and (not lower.startswith(("@", "!")) or lower.startswith(("@valen", "@orin"))):
@@ -7118,6 +7127,10 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
             if meta.get("rest_until"):
                 await self.rcon.system_notice(p, self._msg("companion_back", npc=act.display_name), "aqua")
 
+    def _companion_rests(self, cid: str) -> bool:
+        """Nobody else can hire a companion who mends wounds."""
+        return any(m["npc_id"] == cid and float(m.get("rest_until", 0.0)) > time.time() for m in self.paused_companions.values())
+
     def _companion_name(self, cid: Any) -> str:
         return str(self.roaming_cfgs.get(str(cid), {}).get("display_name", str(cid).capitalize()))
 
@@ -7247,9 +7260,8 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
             meta = self.paused_companions.get(player.lower())
             if not meta or f"@{meta.get('npc_id')}" not in lower_msg:
                 return False
-            if parse_companion_order(lower_msg) != "dismiss" and (
-                is_doubtful(lower_msg) or not mentions(lower_msg, "refund", "cancel", "cho nghỉ", "hủy", "huỷ")
-            ):
+            resting = time.time() < float(meta.get("rest_until", 0.0))  # "go home and rest" is no dismissal then
+            if not ends_companion_contract(lower_msg) and (resting or parse_companion_order(lower_msg) != "dismiss"):
                 await self.rcon.system_notice(player, self._companion_waiting_note(meta), "yellow")
                 return True
             name = self._companion_name(meta["npc_id"])
@@ -7339,7 +7351,7 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
         waiting = self.paused_companions.get(player.lower())
         if waiting and not self._companion_unpaid(waiting):
             return False, self._companion_waiting_note(waiting)
-        if any(m["npc_id"] == cid and float(m.get("rest_until", 0.0)) > time.time() for m in self.paused_companions.values()):
+        if self._companion_rests(cid):
             return False, self._msg("companion_wounded", npc=cfg["display_name"])
         # Contracts of absent owners hold no slot: their companion is free for others until they return.
         if len(active_comps) >= max_cap:
@@ -7644,6 +7656,7 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
 
     def _offer_on_yes(self, player: str, npc_id: str, tool: str, args: dict[str, Any]) -> None:
         """Like a hire offer: a plain yes to this NPC within a minute orders it, any other topic drops it."""
+        self._pending_worker_confirms.pop(player.lower(), None)  # one open question at a time: a second yes orders nothing
         self._pending_hire_offers[player.lower()] = {
             "npc_id": npc_id, "tool": tool, "args": dict(args), "expires_at": time.time() + _CONFIRM_SEC,
         }
@@ -7721,6 +7734,7 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
         if using_deal:
             deal["used"] = True
             await self.memory.set_kv(deal_key, deal)
+            await self._sync_window_prices(npc_id, player, force=True)  # the window must not offer it again
             notes.append(f"Special Deal -{deal['discount_pct']}% applied! Paid {need} instead of {deal['orig_cost']}")
         elif price_note and not is_mythic_req and need != base_need:
             notes.append(f"{price_note}: paid {need} instead of {base_need}")

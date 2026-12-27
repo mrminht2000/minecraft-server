@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING, Any
 from .combat_harness import PlayerGearProfile
 from .guardrails import sanitize_player
 from .worker_chat import (
-    _ASKING, _clean, is_declining, is_doubtful, is_polite_request, is_question, is_refusal, is_stop_order, mentions, strip_tags,
+    _ASKING, _clean, is_declining, is_doubtful, is_polite_request, is_question, is_stop_order, mentions, strip_tags,
 )
 
 if TYPE_CHECKING:
@@ -38,6 +38,11 @@ _LEAD = frozenset(
     "ta toi minh em anh chung muon cho hay nao xin di bat dau cung giup ong oi ngai lai nua".split()
 )
 _YIELD = ("yield", "surrender", "give up", "i give in", "enough", "end the spar", "đầu hàng", "chịu thua", "dừng lại", "đủ rồi")
+
+
+def yields_spar(message: str) -> bool:
+    """ "enough", "stop", "chịu thua"; "I will never surrender" is only big talk."""
+    return is_stop_order(message) or (mentions(message, *_YIELD) and not is_doubtful(message))
 
 
 def parse_spar(message: str, names: dict[str, str]) -> tuple[str, str, int] | None:
@@ -100,9 +105,7 @@ class SparMixin:
         return True
 
     async def _talk_in_spar(self: Any, player: str, active: ActiveRoamingNpc, message: str) -> None:
-        if active.spar_player.lower() == player.lower() and not is_question(message) and (
-            is_stop_order(message) or is_refusal(message) or mentions(message, *_YIELD)
-        ):
+        if active.spar_player.lower() == player.lower() and yields_spar(message):
             await self.rcon.command(f"humanai spar stop {sanitize_player(player)}")
             return
         await self._spar_say(active, player, "spar_banter")
@@ -148,6 +151,8 @@ class SparMixin:
         if there and (there.stance == "hostile" or there.trial_id or there.squad_id or there.spar_player
                       or (event and npc_id in event.ambusher_ids)):
             return self._msg("ascension_busy", npc=npc)
+        if there and there.stance == "warning" and p.lower() in {w.lower() for w in there.warned_players}:
+            return self._msg("spar_unsettled", npc=npc)  # no way around a toll
         if there and (there.dimension != pos[3] or self._dist(pos[:3], (there.x, there.y, there.z)) > _NEAR):
             return self._msg("spar_elsewhere", npc=npc)
         if not await self._make_room_for({npc_id}):
@@ -190,7 +195,8 @@ class SparMixin:
 
     def _spar_refusal(self: Any, reply: str) -> str:
         reason = reply[4:] if reply.startswith("ERR ") else ""
-        key = {"ground": "spar_ground", "in_combat": "spar_in_combat", "already": "spar_already", "gamemode": "spar_gamemode"}
+        key = {"ground": "spar_ground", "in_combat": "spar_in_combat", "already": "spar_already", "gamemode": "spar_gamemode",
+               "too_far": "spar_no_ground"}
         return self._msg(key.get(reason, "spar_unavailable"))
 
     async def _on_spar_end(self: Any, ev: LogEvent) -> None:

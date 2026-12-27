@@ -170,7 +170,7 @@ messages:
 
   # --- Practice duels ---
   spar_help: "!spar <name> <1-5> — a practice duel, 1 gentle, 5 merciless. You lose nothing."
-  spar_explained: "Steel for practice: nobody dies, nothing is lost. Say 'spar level 1' up to 5."
+  spar_explained: "Practice steel: nobody dies, nothing is lost. Say 'spar with Garrett level 1'."
   spar_begins: "Practice steel, {player}. No blood, no prize. Come at me!"
   spar_banter: "Less talk, {player}, more steel! Say 'enough' if you yield."
   spar_won: "Well fought, {player}! You had me there."
@@ -180,6 +180,7 @@ messages:
   spar_already: "You are in a practice duel already. Say '!spar stop' to end it."
   spar_cooldown: "Catch your breath first. The next practice duel can begin in {time}."
   spar_elsewhere: "{npc} walks the realm elsewhere right now. Choose another foe."
+  spar_unsettled: "{npc} still wants an answer from you. Settle that first."
   spar_crowded: "Too many fighters walk nearby. Ask for a practice duel again soon."
   spar_no_ground: "There is no open ground here for a duel. Step outside and ask again."
   spar_ground: "Stand on firm, dry ground first, then ask again."
@@ -219,6 +220,8 @@ messages:
   letter_hint: "Say 'invite {npc}' to send a letter."
   letter_quote: "A letter to {npc} costs {fee} Emeralds, a visit in a few minutes. Send it? (yes)"
   letter_sent: "Your letter flies to {npc}. Expect a visit in 2 to 5 minutes."
+  letter_arrived: "{npc} has answered your letter. {where}"
+  letter_serves_you: "{npc} serves you already. Say '@{target} come here'."
   letter_kept: "The letter stays unwritten."
   letter_no_coin: "A letter costs {fee} Emeralds. You carry too few."
   letter_on_the_way: "{npc} has a letter already and is on the road."

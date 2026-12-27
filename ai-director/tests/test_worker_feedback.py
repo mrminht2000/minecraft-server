@@ -221,6 +221,13 @@ class TestWand(WorkerCase):
 
 
 class TestWords(unittest.TestCase):
+    def test_a_wand_in_passing_is_no_wish_for_one(self) -> None:
+        for text in ("I lost my wand", "mất gậy rồi", "cho xin gay", "can I have a wand?"):
+            self.assertTrue(wants_wand(text), text)
+        for text in ("new area, marked with my wand", "expand, I have used the wand", "cây cầu này muốn gãy rồi, xây cầu mới đi",
+                     "vùng mới, đánh dấu bằng gậy rồi"):
+            self.assertFalse(wants_wand(text), text)
+
     def test_forget_orders(self) -> None:
         for text, kind, number, role in (
             ("remove this field", "field", 0, ""), ("forget this chest", "chest", 0, ""), ("stop using that chest", "chest", 0, ""),

@@ -56,7 +56,7 @@ _SETTLE = re.compile(
     r"\b(?:song|don|chuyen) (?:o |den |toi |ve |vao )?(?:o )?(?:day|lang)\b|\bdinh cu\b"
 )
 _MOVE_OUT = re.compile(
-    r"\bmove (?:out|away)\b|\bleave (?:us|our|my|the|this)\b|\b(?:leave|go away|go) for good\b|\bpack (?:up|your)\b|"
+    r"\bmove (?:out|away)\b|\bleave (?:us|our|my|the|this)\b|\b(?:leave|go away|go) for good\b|\bpack (?:up$|your (?:things|bags|stuff)\b)|"
     r"\byou (?:can|may|must|should|have to) (?:leave|go)\b|\b(?:don|chuyen) di\b|\broi (?:khoi )?(?:lang|day)\b|\bdi khoi (?:lang|day)\b"
 )
 
@@ -178,6 +178,7 @@ class GuildDeskMixin:
         line = await self._letter_problem(player, name)
         if not line:
             self._offer_on_yes(player, name, "letter", {})
+            self._chat_sessions.pop(player.lower(), None)  # the next bare "yes" or "no" is for the letter alone
             line = self._msg("letter_quote", npc=self._short_npc_name(name), fee=LETTER_FEE)
         await self.rcon.system_notice(player, line, "aqua")
         return True
@@ -187,6 +188,15 @@ class GuildDeskMixin:
         if name in {"god", "aetherion", "seraph"}:
             return self._msg("letter_god")
         topics = hiring_topics(name)
+        p_key = player.lower()
+        if (
+            any(a.npc_id == name and self._is_companion_of(a, player) for a in self.active_roaming.values())
+            or (name == "bram" and p_key in self.active_builders)
+            or any(c["type"] == name for c in await self._seen_contracts(player))
+        ):
+            return self._msg("letter_serves_you", npc=name.capitalize(), target=name)
+        if str((self.paused_companions.get(p_key) or {}).get("npc_id", "")) == name:
+            return self._companion_waiting_note(self.paused_companions[p_key])
         if topics:
             return await self._hireling_line(topics[0], player)
         cfg = self.roaming_cfgs.get(name)
@@ -266,6 +276,8 @@ class GuildDeskMixin:
         self._letters.pop(key, None)
         if not reason:
             await self.memory.set_kv("guild_letters", self._letters)
+            where = self._npc_location_hint(player, npc_id)[0]
+            await self.rcon.system_notice(player, self._msg("letter_arrived", npc=npc, where=where), "aqua")
             return
         # The letter goes and the refund is noted in one commit, so it is given back exactly once.
         await self._refund_emeralds_with_blocks(str(letter["player"]), int(letter["fee"]), kv={"guild_letters": self._letters})
@@ -290,6 +302,12 @@ class GuildDeskMixin:
         for (npc_id, player), quest_id in list(self._quest_returns.items()):
             pos = self.player_positions.get(player)
             if not pos or pos[3] != self.role_cfgs[npc_id].get("dimension", _OVERWORLD) or (pos[3] == _OVERWORLD and pos[1] < 52.0):
+                continue
+            act = self._snapshot_activity.get(player.lower()) or {}
+            if act.get("state") in {"AFK", "MANUAL_AFK", "AUTO_FARM"} or act.get("in_combat"):
+                continue
+            if all(int(q["id"]) != quest_id for q in await self.memory.get_active_quests(player, npc_id=npc_id)):
+                self._quest_returns.pop((npc_id, player), None)  # handed in or dropped meanwhile
                 continue
             if npc_id in self._merchants_taken() or now < self._merchant_away_until.get(npc_id, 0.0):
                 continue
@@ -484,10 +502,8 @@ class GuildDeskMixin:
         return f"Prices for {player} today, instead of the list prices: {', '.join(parts)}.\n" if parts else ""
 
     async def _sync_window_prices(self, npc_id: str, player: str, *, force: bool = False) -> None:
-        """Tell the trade window what this customer pays. The reply says when today's deal was used there.
-
-        ponytail: the reply is read on the next talk or trade, not at once; add a log event if the deal must show sooner.
-        """
+        """Tell the trade window what this customer pays. The reply says when today's deal was used there, so an open
+        deal is sent again on every look: the mod forgets a used one when the server restarts."""
         wares = self.role_cfgs[npc_id].get("trades") or []
         if npc_id not in self.active_roles or not wares:
             return
@@ -498,7 +514,7 @@ class GuildDeskMixin:
         on_deal = next((i for i, w in enumerate(wares) if self._ware_price(npc_id, w, rel, deal)[2]), None)
         if on_deal is not None:
             cmd += f" {on_deal} {deal['deal_cost']} {deal.get('token') or self._today_key()}"
-        if not force and self._window_prices.get((npc_id, player)) == cmd:
+        if not force and on_deal is None and self._window_prices.get((npc_id, player)) == cmd:
             return
         try:
             reply = await self.rcon.command(cmd)

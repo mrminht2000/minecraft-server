@@ -1054,7 +1054,7 @@ def _companion_fallback(ctx: FallbackContext, msg: str, default_speech: str = ""
             reputation_delta=0,
             memory_note="",
         )
-    if orders and _has_any(msg, ("dismiss", "rest", "farewell", "leave", "bye", "nghỉ đi", "về đi", "tạm biệt")):
+    if orders and _has_any(msg, ("dismiss", "farewell", "leave", "bye", "nghỉ đi", "về đi", "tạm biệt")):
         return NpcDecision(
             speech=f"It has been an honor fighting beside you, {p}. Call upon the Mercenary Guild whenever you need {name} again!",
             emotion="friendly",
@@ -1065,7 +1065,7 @@ def _companion_fallback(ctx: FallbackContext, msg: str, default_speech: str = ""
         )
     bond = "old friend" if ctx.familiarity in {"Familiar", "Confidant"} else "commander"
     return NpcDecision(
-        speech=default_speech or f"At your service, {bond} {p}! Tell {name} to follow you, guard this ground, or rest whenever you wish.",
+        speech=default_speech or f"At your service, {bond} {p}! Tell {name} to follow you or guard this ground.",
         emotion="friendly",
         tool="none",
         args={},

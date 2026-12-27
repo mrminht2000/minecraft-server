@@ -378,6 +378,8 @@ class WorkerDeskMixin:
             cost = self._companion_price(tier, rep)
             cid = args["companion_id"]
             npc = str(self.roaming_cfgs.get(cid, {}).get("display_name", cid.capitalize()))
+            if self._companion_rests(cid):
+                return self._msg("companion_wounded", npc=npc)
             return self._wmsg("offer_companion", npc=npc, cost=cost)
         if tool == "hire_mira":
             return self._wmsg("offer_mira", rate=price("mira", "stacks_per_emerald", 54))
@@ -720,6 +722,7 @@ class WorkerDeskMixin:
         await self._handle_worker_chat(player, message, "kestrel")
 
     def _arm_worker_confirm(self, p: str, wtype: str, kind: str, seconds: float = _CONFIRM_SEC, **data: Any) -> None:
+        self._pending_hire_offers.pop(p.lower(), None)
         self._pending_worker_confirms[p.lower()] = {"wtype": wtype, "kind": kind, "expires_at": time.time() + seconds, **data}
 
     async def _worker_turn(

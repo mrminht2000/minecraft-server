@@ -85,7 +85,7 @@ class NextStepsMixin:
                     add("hire", merchant, name=self._worker_first_name(hireling), skill=self._wmsg(f"skill_{hireling}"))
                     break
         gear = (await inspect_player_gear(self.rcon, p)).gear_tier
-        free = next((c for c in _COMPANIONS if c not in self.active_roaming), "")
+        free = next((c for c in _COMPANIONS if c not in self.active_roaming and not self._companion_rests(c)), "")
         if (
             free and "thorne" in near and not traitor and gear <= 3 and p_key not in self.paused_companions
             and not any(a.is_companion and a.owner_player.lower() == p_key for a in self.active_roaming.values())

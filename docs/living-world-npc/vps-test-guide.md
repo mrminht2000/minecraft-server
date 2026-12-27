@@ -209,6 +209,9 @@ Phần này cần cả jar mới và director mới. Mục nào chỉ client th�
 5. Thoát game, đổi dimension, hoặc khởi động lại server giữa trận: vào lại có máu và hiệu ứng như lúc đầu trận. Khởi động lại riêng director giữa trận: trận dừng, NPC rời đi.
 6. Jar cũ với director mới: `!spar` bị từ chối, không có NPC nào xuất hiện.
 7. Nói với Valen "đấu tập với Riven mức 2": bắt đầu. "đấu tập là gì?": chỉ giải thích.
+8. Đứng trong hang sâu dưới mặt đất gọi `!spar garrett 1`: bị từ chối, không có lúc nào được miễn sát thương. Đang đấu mà chạy xa hơn 40 block: trận hòa ngay, quái đánh được bạn trở lại.
+9. Còn nửa tim, `!spar` rồi `!spar stop`: máu không tăng.
+10. Nói chuyện với Valen rồi gõ "enough" không kèm tag: trận dừng. "I will never surrender!": trận tiếp tục.
 
 **Các NPC PvP khác**
 1. Hạ cùng một NPC hai lần trong 20 phút: có một dòng nói vì sao ít đồ.
@@ -218,7 +221,7 @@ Phần này cần cả jar mới và director mới. Mục nào chỉ client th�
 
 **Thương nhân**
 1. `mời Cedric tới` rồi `no`: không mất gì. Làm lại, `yes`: mất 3 Emerald, 2 tới 5 phút sau Cedric tới. Khởi động lại director khi thư đang đi: Cedric vẫn tới.
-2. Gửi thư rồi vào Nether hơn 5 phút: hoàn 3 Emerald đúng một lần.
+2. Gửi thư rồi vào Nether hơn 5 phút: hoàn 3 Emerald đúng một lần. Bật `!quiet` rồi mời: người gửi vẫn được báo khi thương nhân tới.
 3. Danh vọng Guild từ 15, nói `ở lại đây luôn đi`: đòi giường có mái trong 10 block. Đặt giường, nói lại, `yes`: ở lại hẳn.
 4. Đi xa hơn 96 block rồi quay lại, và khởi động lại cả hai container: thương nhân hiện lại gần nhà, chỉ có một người. Thương nhân khác vẫn ghé thăm bình thường.
 5. Phá giường: báo ngay. Đặt lại: ở lại. "dọn đi" rồi `yes`: rời đi.
@@ -239,7 +242,9 @@ Phần này cần cả jar mới và director mới. Mục nào chỉ client th�
 2. Báo giá `black_pearl_ship`: tối đa 12 loại và "And N more kinds". Đo MSPT lúc báo giá.
 3. San đất, cầu chéo, chuyển nhà: khung đúng chỗ, nhà chuyển hiện ở đích.
 4. `!next` và "@aldric giờ nên làm gì" với người mới và người đã mạnh: 2 tới 3 gợi ý hợp lý, thử đúng câu được gợi ý.
-5. `!quiet` rồi đánh một NPC cướp: hết câu khiêu khích, vẫn thấy cảnh báo, giá và phần thưởng. Chết rồi vào lại: vẫn giữ. `!im lặng`: mở lại.
+5. Chỉ khi `BRAM_CONTRACT_V2=true`: việc của A đang nghỉ, A thoát; B thuê, cho nghỉ rồi thoát; A vào lại: `@bram resume` làm tiếp được việc của A, không mất khối nào của cả hai.
+6. Kiểu v1: xác nhận hủy việc rồi tắt director ngay, bật lại: phí được hoàn đúng một lần.
+7. `!quiet` rồi đánh một NPC cướp: hết câu khiêu khích, vẫn thấy cảnh báo, giá và phần thưởng. Chết rồi vào lại: vẫn giữ. `!im lặng`: mở lại.
 
 ## 3. Thử sau, khi mục 2 đạt (bật từng cờ trên server test)
 
