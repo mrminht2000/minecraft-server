@@ -61,6 +61,7 @@ public final class NpcSpawnControl {
                 if (!n.matches("[A-Za-z0-9_]{1,16}")) return "ERR NPC_NAMES";
                 next.add(n.toLowerCase(Locale.ROOT));
             }
+            next.addAll(reserved); // the director sends one name at a time: keep those before it
             Path tmp = namesFile.resolveSibling(namesFile.getFileName() + ".tmp");
             Files.writeString(tmp, String.join(",", next));
             Files.move(tmp, namesFile, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
@@ -72,8 +73,9 @@ public final class NpcSpawnControl {
     public void fakeSpawnFailed(String name) { spawning.failed(name); }
 
     public boolean beginFakeSpawn(String name) {
-        return spawning.begin(name, reserved.contains(name.toLowerCase(Locale.ROOT)),
-                name.equalsIgnoreCase(directorSpawnName), policy);
+        boolean fromDirector = name.equalsIgnoreCase(directorSpawnName);
+        directorSpawnName = null;
+        return spawning.begin(name, reserved.contains(name.toLowerCase(Locale.ROOT)), fromDirector, policy);
     }
 
     public boolean owns(ServerPlayer p) {
@@ -203,12 +205,10 @@ public final class NpcSpawnControl {
                 spawnName = parts[1];
             }
         }
-        // Execute in the same server-thread turn as the policy check.
-        String previous = directorSpawnName;
+        // Same server-thread turn as the policy check, but a command given inside a command is queued and runs only
+        // after this method has returned: the name waits for `beginFakeSpawn`, and the next command replaces it.
         directorSpawnName = spawnName;
-        try {
-            source.getServer().getCommands().performPrefixedCommand(source, command);
-            return 1;
-        } finally { directorSpawnName = previous; }
+        source.getServer().getCommands().performPrefixedCommand(source, command);
+        return 1;
     }
 }

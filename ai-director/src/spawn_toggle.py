@@ -8,10 +8,14 @@ from __future__ import annotations
 import asyncio
 import contextvars
 import functools
+import logging
 import re
+import time
 from contextlib import contextmanager
 
 from .rcon_client import AsyncRconClient, RconError, is_readonly_command
+
+log = logging.getLogger("mc1.spawn_toggle")
 
 npc_generation = contextvars.ContextVar("npc_generation", default=None)
 _maintenance = contextvars.ContextVar("npc_maintenance", default=False)
@@ -149,6 +153,7 @@ class SpawnToggleMixin:
         self._spawn_pending = False
         self._spawn_initialized = False
         self._spawn_needs_startup = False
+        self._spawn_told_at: dict[str, float] = {}
 
     def _accept_spawn_status(self, reply: str):
         match = _MODE.fullmatch((reply or "").strip())
@@ -166,10 +171,12 @@ class SpawnToggleMixin:
     async def _sync_spawn_mode(self):
         self._accept_spawn_status(await self.rcon.command("humanai spawntoggle status"))
         if not self._spawn_initialized:
-            reply = await self.rcon.command("humanai spawnnames " + ",".join(sorted(self._managed_bot_names)))
-            if reply != "NPC_NAMES_OK":
-                self._spawn_suppressed = True
-                raise RconError("Could not register project NPC names: " + str(reply))
+            # One name per command: the argument is a single vanilla "word", and a comma ends a word. A refused name
+            # costs only that NPC (the mod brings the built-in names itself), never all of them.
+            for name in sorted(self._managed_bot_names):
+                reply = await self.rcon.raw.command(f"humanai spawnnames {name}")
+                if reply != "NPC_NAMES_OK":
+                    log.warning("The server refused the NPC name %s: %s", name, reply)
             from .purchase_ledger import settle_purchases
             await settle_purchases(self)
             self._spawn_initialized = True
@@ -240,6 +247,15 @@ class SpawnToggleMixin:
             self._accept_spawn_status(await self.rcon.command(f"humanai spawnack {epoch}"))
         with npc_maintenance():
             await self._deliver_owed_items()
+
+    async def _tell_npcs_are_off(self, player: str) -> None:
+        """Whoever calls an NPC in vain hears why, at most once a minute."""
+        now = time.time()
+        if now - self._spawn_told_at.get(player.lower(), 0.0) < 60.0:
+            return
+        self._spawn_told_at[player.lower()] = now
+        switched_off = self._spawn_initialized and self._spawn_suppressed
+        await self.rcon.system_notice(player, self._msg("npcs_switched_off" if switched_off else "npcs_not_ready"), "yellow")
 
     async def _handle_spawn_toggle(self, player: str, message: str):
         parts = message.lower().strip().split()

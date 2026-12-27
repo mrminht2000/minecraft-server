@@ -657,6 +657,8 @@ class WorkerDeskMixin:
             return
         pos = await self._worker_site(p, contract)
         if pos:
+            if "id" in contract:  # called by the owner: stays a game day, also without work (an older mod ignores this)
+                await self.rcon.command(f"humanai worker called {contract['id']}")
             await self._spawn_worker(contract.get("worker", contract["type"]), p, contract["type"], pos)
 
     async def _worker_site(self, owner: str, contract: dict[str, str]) -> tuple[float, float, float, str] | None:

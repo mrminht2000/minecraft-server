@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pathlib
 import re
 import tempfile
 import time
@@ -1020,6 +1021,26 @@ class TestNothingRawReachesPlayers(WorkerCase):
         call = self.brain.calls[-1]
         self.assertIn("77", call["user_context"])
         self.assertIn("Dorin", call["system_prompt"])
+
+
+class TestCalledWorkers(WorkerCase):
+    async def test_a_worker_the_owner_sends_for_is_told_to_stay(self) -> None:
+        for wtype in ("odette", "mira", "tomas", "dorin"):
+            await self.d._bring_worker("P01", {"id": f"{wtype}-p01", "type": wtype, "worker": wtype, "online": "false"})
+            log = self.server.log
+            called = log.index(f"humanai worker called {wtype}-p01")
+            self.assertTrue(any(c.startswith("player ") and " spawn at " in c for c in log[called:]), wtype)
+            log.clear()
+
+    async def test_every_stop_reason_of_the_mod_has_words_of_its_own(self) -> None:
+        src = pathlib.Path(__file__).resolve().parents[2] / "mods-src/mc1-human-ai/src/main/java"
+        java = "\n".join(p.read_text(encoding="utf-8") for p in src.rglob("*.java") if "Builder" not in p.name)
+        reasons = set(re.findall(r'(?:stopWithReason|reportReason|setPaused|pause|emitStopOnce)\([^;]*?"([a-z_0-9]+)"', java))
+        body = java[java.index("String classifyNoTradeReason"):]
+        reasons |= set(re.findall(r'return "([a-z_]+)"', body[:body.index("private double heroDiscount")]))
+        self.assertGreater(len(reasons), 12)
+        without = sorted(r for r in reasons if f"worker_why_{r}" not in self.d.messages.messages)
+        self.assertEqual(without, [], "the owner would only hear 'something is in my way'")
 
 
 class TestParsing(unittest.TestCase):

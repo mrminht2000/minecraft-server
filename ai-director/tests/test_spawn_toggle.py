@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -38,6 +39,9 @@ class SpawnServer(FakeRcon):
             if cmd == self.fail:
                 raise RconError("simulated transport failure")
             if cmd.startswith("humanai spawnnames "):
+                words = cmd.split(" ")[2:]
+                if len(words) != 1 or not re.fullmatch(r"[0-9A-Za-z_.+-]+", words[0]):  # what a vanilla "word" may hold
+                    return "Expected whitespace to end one argument, but found trailing data"
                 return "NPC_NAMES_OK"
             if cmd.startswith("humanai spawnack "):
                 if int(cmd.split()[-1]) != self.epoch:
@@ -68,6 +72,26 @@ class SpawnToggleTests(unittest.IsolatedAsyncioTestCase):
         # Tests deliberately do not invoke unrelated whitelist or skin/network setup.
         await self.d._sync_spawn_mode()
         npc_generation.set(None)
+
+    async def test_every_name_reaches_the_server_and_a_refused_one_stops_nobody_else(self):
+        sent = [c.split(" ", 2)[2] for c in self.server.log if c.startswith("humanai spawnnames ")]
+        self.assertEqual(set(sent), self.d._managed_bot_names)
+        self.assertFalse(self.d._spawn_suppressed)
+        self.d._spawn_initialized = False
+        original = self.server._reply
+        self.server._reply = lambda c: "ERR NPC_NAMES" if c == "humanai spawnnames riven" else original(c)
+        await self.d._sync_spawn_mode()
+        self.assertTrue(self.d._spawn_initialized)
+        self.assertFalse(self.d._spawn_suppressed)
+
+    async def test_a_call_in_vain_is_explained_once(self):
+        for ready, key in ((True, "npcs_switched_off"), (False, "npcs_not_ready")):
+            self.server.log.clear()
+            self.d._spawn_told_at.clear()
+            self.d._spawn_suppressed, self.d._spawn_initialized = True, ready
+            for line in ("@god are you there?", "@god hello", "good morning all"):
+                await self.d._handle_chat("P01", line)
+            self.assertEqual(sum(self.d._msg(key) in c for c in self.server.log), 1, key)
 
     async def test_bundled_names_cover_every_configured_npc(self):
         bundled = Path(__file__).resolve().parents[2] / 'mods-src/mc1-human-ai/src/main/resources/mc1-npc-names.txt'
