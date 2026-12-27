@@ -5530,6 +5530,8 @@ class WorldDirector(WorkerDeskMixin):
             extra += f"Today's Mythic Champion Offer: {mythic_note}\n"
         if special_deal and not is_traitor:
             extra += f"Active Special Deal for {player} (1 use today): {special_deal['label']} [trade_id={special_deal['trade_id']}] (was {special_deal['orig_cost']}, now {special_deal['deal_cost']}!)\n"
+        guide_facts, guide_line = ("", "") if is_traitor else await self._guild_directory(npc_id, player, message)
+        extra += guide_facts
         if active_quests:
             aq = active_quests[0]
             extra += (
@@ -5614,6 +5616,7 @@ class WorldDirector(WorkerDeskMixin):
                         mythic_offer_label=("" if is_traitor else (mythic_offer["label"] if mythic_offer else "")),
                         special_deal_id=("" if is_traitor else (special_deal["trade_id"] if special_deal else "")),
                         special_deal_label=("" if is_traitor else (special_deal["label"] if special_deal else "")),
+                        guide_line=guide_line,
                         low_rep_lines={
                             k: cfg[k]
                             for k in ("low_rep_scorned_en", "low_rep_scorned_vi", "low_rep_hated_en", "low_rep_hated_vi")
@@ -6884,7 +6887,7 @@ class WorldDirector(WorkerDeskMixin):
 
         p = sanitize_player(player)
         ranger_rep = await self.memory.get_reputation(player, "wild_rangers")
-        cost = self._companion_v2_unit_cost(norm_tier, ranger_rep) if v2 else (8 if ranger_rep >= 15 else 12)
+        cost = self._companion_price(norm_tier, ranger_rep)
         pos = await self.get_player_pos(p)
         if not pos:
             return False, "could not locate you."

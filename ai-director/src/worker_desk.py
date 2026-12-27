@@ -30,6 +30,7 @@ from .worker_chat import (
     asks_about_hiring,
     build_worker_llm_context,
     detect_worker_chat_intent,
+    hiring_topics,
     is_consent,
     is_hire_order,
     is_polite_request,
@@ -37,6 +38,7 @@ from .worker_chat import (
     is_refusal,
     is_sell_command,
     is_start_word,
+    looks_for_someone,
     mentions,
     parse_chest_label,
     parse_chest_role,
@@ -56,6 +58,7 @@ _HIRE_TOOLS = {
     "hire_mira": "barnaby", "hire_tomas": "freya", "hire_dorin": "orin", "hire_kestrel": "aldric",
     "hire_builder": "cedric", "hire_companion": "thorne",
 }
+_HIRED_THROUGH = {t.removeprefix("hire_").replace("builder", "bram"): m for t, m in _HIRE_TOOLS.items()}
 _BUILDER_NAMES = ("Bram", "builder", "a builder", "thợ xây", "thợ")
 _CONFIRM_SEC = 60.0
 _MAX_BLOCKS_FROM_ZONE = 48  # the mod sends a worker away beyond 64 blocks from the site (WRONG_SITE_BLOCKS)
@@ -234,6 +237,11 @@ class WorkerDeskMixin:
                 return "none", {}, self._wmsg("offer_kept", lang)
         own = next((t for t, merchant in _HIRE_TOOLS.items() if merchant == npc_id), "")
         wtype = own[len("hire_"):] if own[len("hire_"):] in _WORKER_TYPES else ""
+        _, elsewhere = await self._guild_directory(npc_id, player, message)
+        if elsewhere and (tool in _HIRE_TOOLS or (tool == "none" and asks_about_hiring(message))):
+            return "none", {}, elsewhere
+        if tool in _HIRE_TOOLS and tool != own:
+            return "none", {}, ""  # a merchant hires out nobody but their own worker, whatever the model says
         if not own or (tool != own and not (wtype and tool == "none" and asks_about_hiring(message))):
             return tool, args, ""
         if wtype and not self._is_worker_enabled(wtype):
@@ -253,7 +261,93 @@ class WorkerDeskMixin:
         self._pending_hire_offers[player.lower()] = {
             "npc_id": npc_id, "tool": own, "args": args, "expires_at": time.time() + _CONFIRM_SEC,
         }
-        return "none", {}, await self._hire_offer_line(player, own, args, lang)
+        offer_line = await self._hire_offer_line(player, own, args, lang)
+        if asks_about_hiring(message) and not hiring_topics(message):
+            offer_line = f"{self._for_hire_line(npc_id, lang, own=False)} {offer_line}"
+        return "none", {}, offer_line
+
+    # ------------------------------------------------------------------ who hires out whom
+
+    def _takes_work(self, hireling: str) -> bool:
+        return hireling in {"bram", "companion"} or self._is_worker_enabled(hireling)
+
+    def _companion_price(self, tier: str, ranger_rep: int) -> int:
+        return self._companion_v2_unit_cost(tier, ranger_rep) if self.settings.companion_v2 else (8 if ranger_rep >= 15 else 12)
+
+    def _for_hire_line(self, npc_id: str, lang: str, *, own: bool) -> str:
+        items = [
+            self._wmsg("guide_item", lang, skill=self._wmsg(f"skill_{h}", lang),
+                       merchant=self._wmsg("guide_me", lang) if m == npc_id else m.capitalize())
+            for h, m in _HIRED_THROUGH.items() if self._takes_work(h) and (own or m != npc_id)
+        ]
+        return self._wmsg("guide_list", lang, items=", ".join(items))
+
+    async def _hireling_line(self, hireling: str, player: str, lang: str) -> str:
+        price = self.worker_catalog.get_price
+        name = self._wmsg("guide_fighters", lang) if hireling == "companion" else self._worker_first_name(hireling)
+        if not self._takes_work(hireling):
+            return self._wmsg("off", lang, npc=name)
+        facts: dict[str, Any] = {}
+        if hireling == "mira":
+            facts = {"rate": price("mira", "stacks_per_emerald", 54)}
+        elif hireling == "tomas":
+            facts = {"rate": price("tomas", "crops_per_emerald", 128)}
+        elif hireling == "dorin":
+            facts = {"rate": price("dorin", "blocks_per_emerald", 128)}
+        elif hireling == "kestrel":
+            facts = {"rate": price("kestrel", "scout_hint_emeralds", 4), "map_rate": price("kestrel", "explorer_map_emeralds", 10)}
+        elif hireling == "odette":
+            facts = {"fee": f"{self.worker_catalog.get_odette_tiers()[0]['fee_pct']}%"}
+        elif hireling == "companion":
+            rep = await self.memory.get_reputation(player, "wild_rangers")
+            costs = sorted({self._companion_price(t, rep) for t in ("recruit", "elite")})
+            facts = {"cost": "-".join(str(c) for c in costs)}
+        line = self._wmsg(f"guide_{hireling}", lang, npc=name, **facts)
+        merchant = _HIRED_THROUGH.get(hireling)
+        if not merchant:
+            return line
+        where = self._npc_location_hint(player, merchant, lang)[0]
+        return f"{line} {self._wmsg('guide_where', lang, merchant=merchant.capitalize(), where=where)}"
+
+    async def _guild_directory(self, npc_id: str, player: str, message: str) -> tuple[str, str]:
+        """What a Guild merchant knows about hirelings and other NPCs, when the message is about them.
+
+        Returns facts for the prompt, and the line to speak when this merchant is not the one to deal with."""
+        lang = self._worker_lang(message)
+        text = strip_tags(message)
+        topics = hiring_topics(message)
+        hiring = asks_about_hiring(message)
+        own = next((h for h, m in _HIRED_THROUGH.items() if m == npc_id), "")
+        others = [
+            cfg for nid, cfg in (*self.role_cfgs.items(), *self.roaming_cfgs.items())
+            if nid not in {npc_id, "bram", *_COMPANIONS} and mentions(text, nid)
+        ][:2]
+        if not topics and not hiring and not others:
+            return "", ""
+
+        async def about(speak: str) -> list[str]:
+            lines = [await self._hireling_line(h, player, speak) for h in topics[:2]]
+            for cfg in others:
+                nid = str(cfg["id"])
+                where = f" {self._npc_location_hint(player, nid, speak)[0]}" if nid in self.role_cfgs else ""
+                lines.append(f"{cfg['display_name']}, {str(cfg['title']).split(' (')[0]}.{where}")
+            return lines
+
+        known = await about("en")
+        if not topics and not others:
+            known = [await self._hireling_line(h, player, "en") for h in (*_HIRED_THROUGH, "odette")]
+        facts = (
+            "Guild Directory (true right now; answer from it, add nothing, and never promise to send for somebody "
+            "another merchant hires out):\n- " + "\n- ".join(" ".join(k.split()) for k in known) + "\n"
+        )
+        if own in topics and self._takes_work(own):
+            return facts, ""
+        if topics or others:
+            # Naming someone in passing needs no answer about them; a question or a hire wish does
+            return facts, " ".join(await about(lang)) if is_question(message) or looks_for_someone(message) else ""
+        if own in _WORKER_TYPES and self._takes_work(own):
+            return facts, ""  # the offer names the others too
+        return facts, self._for_hire_line(npc_id, lang, own=True)
 
     @staticmethod
     def _companion_choice(args: dict[str, Any], low_msg: str) -> str:
@@ -273,7 +367,7 @@ class WorkerDeskMixin:
         if tool == "hire_companion":
             rep = await self.memory.get_reputation(player, "wild_rangers")
             tier = str(args.get("tier", "veteran")).lower()
-            cost = self._companion_v2_unit_cost(tier, rep) if self.settings.companion_v2 else (8 if rep >= 15 else 12)
+            cost = self._companion_price(tier, rep)
             cid = args["companion_id"]
             npc = str(self.roaming_cfgs.get(cid, {}).get("display_name", cid.capitalize()))
             return self._wmsg("offer_companion", lang, npc=npc, cost=cost)

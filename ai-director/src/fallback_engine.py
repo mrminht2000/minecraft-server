@@ -43,6 +43,7 @@ class FallbackContext:
     live_world: dict[str, Any] | None = None
     syndicate_rep: int | None = None
     low_rep_lines: dict[str, list[str]] | None = None
+    guide_line: str = ""  # answer about hirelings or other NPCs, ready to speak
     line_picker: Callable[[str, list[str]], str] | None = None
 
 
@@ -1173,6 +1174,8 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
         wants_bounty = npc == "orin" and ctx.unclaimed_bounties > 0 and not names_quest(ctx.message)
         if wants_trade or wants_bounty:
             q_intent = None
+    if q_intent != "abandon_quest" and ctx.guide_line and not ctx.active_quest_summary and not names_quest(ctx.message):
+        q_intent = None  # "where is Orin?" asks about Orin, not about a task
     if q_intent == "abandon_quest":
         return NpcDecision(
             speech=("Ngươi chắc chắn muốn bỏ nhiệm vụ chứ?" if is_vi else "Are you sure you wish to drop that task?"),
@@ -1271,6 +1274,11 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
             args={},
             reputation_delta=0,
             memory_note="",
+        )
+
+    if ctx.guide_line:
+        return NpcDecision(
+            speech=ctx.guide_line, emotion="friendly", tool="none", args={}, reputation_delta=0, memory_note="",
         )
 
     # Personality resonance check (works even 100% offline!)

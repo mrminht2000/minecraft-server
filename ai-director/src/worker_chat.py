@@ -190,6 +190,35 @@ def mentions(message: str, *phrases: str) -> bool:
     return False
 
 
+# Who can be hired (key = worker type, "bram" or "companion"): names, then the work people ask for.
+_HIRELINGS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
+    "mira": (("mira", "isolde"), ("storage", "storehouse", "warehouse", "sorting", "sort", "xếp kho", "xếp đồ", "dọn kho", "thủ kho")),
+    "tomas": (("tomas", "alder"), (
+        "farm", "farming", "farmer", "crops", "harvest", "herd", "nông trại", "làm ruộng", "trồng trọt", "thu hoạch", "chăn nuôi")),
+    "dorin": (("dorin", "brokk"), ("mine", "mining", "miner", "dig", "digging", "tunnel", "đào", "đào hầm", "thợ mỏ")),
+    "kestrel": (("kestrel", "wren"), ("scout", "scouting", "explorer", "guide", "trinh sát", "dẫn đường", "tìm đường")),
+    "odette": (("odette", "lucan"), ("broker", "sell my goods", "môi giới", "bán hàng")),
+    "bram": (("bram", "rurik"), ("build", "building", "builder", "construction", "thợ xây", "xây nhà", "xây")),
+    "companion": (("sera", "finn", "elara", "garrick"), (
+        "guard", "bodyguard", "fighter", "companion", "mercenary", "healer", "vệ sĩ", "bảo vệ", "đồng đội", "lính đánh thuê")),
+}
+
+
+def looks_for_someone(message: str) -> bool:
+    return asks_about_hiring(message) or bool(
+        re.search(r"\b(?:who|anyone|anybody|someone|somebody|ai)\b", _clean(strip_tags(message)))
+    )
+
+
+def hiring_topics(message: str) -> list[str]:
+    """The hirelings a message is about: named ones, or those doing the work somebody is wanted for."""
+    text = strip_tags(message)
+    named = [h for h, (names, _) in _HIRELINGS.items() if mentions(text, *names)]
+    if named or not looks_for_someone(message):
+        return named
+    return [h for h, (_, work) in _HIRELINGS.items() if mentions(text, *work)]
+
+
 _CHEST_WORDS = ("chest", "barrel", "box", "paybox", "rương", "hòm", "hộp", "thùng")
 _CHEST_ROLES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("drop", ("drop chest", "shared chest", "inbox chest", "rương chung", "đồ chung")),
