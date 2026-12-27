@@ -204,6 +204,11 @@ public final class HpCombatPolicy {
         return blockedSides >= BOXED_IN_SIDES || (placedInThisFight && stuckTicks >= CAGE_STUCK_TICKS);
     }
 
+    /** HP.2 #5: a caged NPC digs first. The stuck blink opens once a full digging turn did not get it out. */
+    public static boolean mustDigBeforeBlink(boolean boxedIn, CounterSituation active, int rotationIdx) {
+        return boxedIn && !(active == CounterSituation.BOXED_IN && rotationIdx > 0);
+    }
+
     public static PillarMove pillarMove(double heightDiff, boolean headroomClear, long ticksSinceLastPillar) {
         if (heightDiff <= 1.0 || !headroomClear) {
             return PillarMove.NONE;

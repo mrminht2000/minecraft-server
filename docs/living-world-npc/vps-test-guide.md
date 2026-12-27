@@ -4,21 +4,22 @@ Dành cho agent thực thi trên VPS. Việc của bạn là build, chạy thử
 
 Jar trong `mods-custom` đang là bản cũ (commit `6b55e9f`), nên mọi thay đổi Java sau đó chưa có trên production.
 
-**Trạng thái:** lượt 1 đã biên dịch được, đạt mục 1 và gần hết mục 2. Đang ở lượt 2, bắt đầu từ mục 0. Người viết code cập nhật file này trong PR mỗi khi có việc mới.
+**Trạng thái:** lượt 1 và lượt 2 đã đạt mục 1 và mục 2, trừ HP-6 và các phần cần client thật (mở GUI mua bán, icon Bell, Hero of the Village thật). Đang ở lượt 3, bắt đầu từ mục 0. Người viết code cập nhật file này trong PR mỗi khi có việc mới.
 
-## 0. Lượt 2: chỉ thử lại phần bị ảnh hưởng (PR #22, commit `4749de9`)
+## 0. Lượt 3: HP-6, rồi commit jar và làm mục 3
 
-Lượt 1 đã đạt mục 1 và gần hết mục 2. Hai lỗi HP-12 và 2.3.5 đã sửa trong `4749de9`. Python không đổi.
+Lượt 2 đạt HP-12, God, `!afk`, NPC đi dạo và Bram dưới nước. Không cần thử lại các mục đó.
 
-1. Build lại jar, chạy `scripts/test-human-ai-java.sh`, khởi động đủ mod: 0 lỗi mixin.
-2. `test-phase-hp.py --mode full`: 17/17, riêng HP-12 phải 13/13. Log có `SHORE_NAV_BLINK` ở các hồ thành cao 2 block.
-3. God "đi theo ta": qua cổng Nether rồi quay về, và người chơi chết rồi hồi sinh ở Overworld. Mỗi lần God có mặt cạnh người chơi trong khoảng 5 giây, không nằm trong khối, không nhảy qua lại. Ở chế độ đứng yên thì God không đi theo.
-4. Đồng đội được giao canh giữa hồ rộng hơn 16 block: không chết đuối, không bơi qua lại. Đồng đội đi theo chủ đang bơi: vẫn ở cạnh chủ.
-5. `-Dmc1.test.realPlayers` nay có hiệu lực cả với `!afk` và NPC đi dạo. Thử bằng bot: mục 2.2.1 (`!afk`) và 2.4, trừ phần mở GUI. Phân biệt chữ hoa, chữ thường.
-6. Bram dưới nước (2.3.1): chạy lại một lần.
-7. Đạt hết thì commit jar + SHA-256 vào PR #22, rồi làm mục 3.
+HP-6 trượt vì blink khi kẹt sẵn sàng sau 2 giây, còn đập khối chỉ bắt đầu sau 4 giây không đánh trúng. Đã sửa trong code: NPC bị nhốt phải đập khối trước. Blink chỉ mở lại khi hết một lượt đập 8 giây mà chưa ra, hoặc khi không có khối nào được phép đập. Script test giữ nguyên.
 
-Không cần chạy lại F-1 tới F-11, mob farm, sổ nợ, `--mode compare`.
+1. Build lại jar, chạy `scripts/test-human-ai-java.sh` (18/18), khởi động đủ mod: 0 lỗi mixin.
+2. Chạy riêng `test_hp6` 5 lần: đạt cả 5. `adjacent_cage_blocks_broken` phải có khối, tường có sẵn còn nguyên, `escape_ticks` không quá 320.
+3. Nhốt NPC như HP-6 nhưng trong vòng 24 block quanh Bell: 0 block bị phá, NPC vẫn ra được bằng blink khi mục tiêu cách hơn 4,5 block.
+4. Nhốt NPC bằng obsidian, ngoài vùng Bell: NPC vẫn ra được bằng blink khi mục tiêu cách hơn 4,5 block, không đứng kẹt mãi.
+5. `test-phase-hp.py --mode full`: 17/17.
+6. FLATTEN dưới nước, lần này có rương đất đủ dùng: xong 196/196. Lượt 2 tạm dừng vì thiếu đất là đúng thiết kế.
+7. Mục 1 tới 5 đạt thì commit jar + SHA-256, push vào nhánh, cập nhật PR #22. Mục 6 trượt thì ghi lại nhưng vẫn commit jar, vì FLATTEN không liên quan tới bản sửa này.
+8. Làm tiếp mục 3. Mọi cờ ở mục 3 đang tắt, nên lỗi ở đó không chặn jar: ghi lại rồi thử thợ kế tiếp.
 
 ## 1. Build
 
