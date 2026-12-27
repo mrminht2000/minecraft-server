@@ -269,6 +269,18 @@ public final class H3DorinPolicy {
         };
     }
 
+    /** Floor level at the end of the plan; every stair step changes it by one. */
+    public static int endY(int startY, List<TunnelSegment> segments) {
+        int y = startY;
+        for (TunnelSegment s : segments) y += s.type().dy() * s.length();
+        return y;
+    }
+
+    /** A finished tunnel may be forgotten once it takes up half the plan, so that a contract never runs out of segments. */
+    public static boolean mayForgetDug(int segments, int maxSegments, int stepsDone, int stepsTotal) {
+        return segments >= maxSegments / 2 && stepsDone >= stepsTotal;
+    }
+
     public static List<TunnelStep> generateTunnelSteps(int startX, int startY, int startZ, List<TunnelSegment> segments) {
         List<TunnelStep> out = new ArrayList<>();
         if (segments == null || segments.isEmpty()) return out;

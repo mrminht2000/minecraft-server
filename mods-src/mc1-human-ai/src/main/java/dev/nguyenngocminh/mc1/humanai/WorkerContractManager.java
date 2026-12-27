@@ -1094,6 +1094,8 @@ public final class WorkerContractManager {
         String problem = chestProblem(resolveLevel(server, dimId), c, pos);
         if (problem != null) return problem;
         c.payChestPos = pos.immutable();
+        // As with a kit: without a supply chest of his own Dorin takes cobblestone and torches from the pay chest
+        if ("dorin".equals(c.workerType) && c.supplyChestPos == null) c.supplyChestPos = c.payChestPos;
         c.dirty = true;
         this.dirty = true;
         return "PAYCHEST_SET id=" + id + " pos=" + pos.getX() + "," + pos.getY() + "," + pos.getZ();
@@ -1303,6 +1305,16 @@ public final class WorkerContractManager {
             default -> c.totalUnitsDone;
         };
         BlockPos at = wakePosition(resolveLevel(server, c.dimId), c);
+        String extra = "";
+        if ("mira".equals(c.workerType) && manager != null) {
+            extra = " labels=" + manager.getMiraManager().markedChests(c.id);
+        } else if ("dorin".equals(c.workerType) && c.dorinStartPos != null && !c.dorinSegments.isEmpty()) {
+            extra = " endy=" + H3DorinPolicy.endY(c.dorinStartPos.getY(), c.dorinSegments);
+        }
+        return contractLine(server, c, has, units, at) + extra;
+    }
+
+    private String contractLine(MinecraftServer server, WorkerContract c, List<String> has, int units, BlockPos at) {
         return String.format(
                 Locale.ROOT,
                 "id=%s type=%s worker=%s owner=%s extra=%s mult=%.2f credit=%d wages=%d escrow=%d paused=%s"
@@ -1500,6 +1512,11 @@ public final class WorkerContractManager {
     /** Pauses a contract and has its owner told why; the director puts the reason into words. */
     public void stopWithReason(WorkerContract c, String reason, BlockPos at) {
         setPaused(c, reason);
+        reportReason(c, reason, at);
+    }
+
+    /** Has the owner told why nothing happens, without stopping the contract: the worker goes on once that has changed. */
+    public void reportReason(WorkerContract c, String reason, BlockPos at) {
         HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] WORKER_STOP_REASON {} {} {}{}",
                 c.workerId, c.ownerName, reason, at == null ? "" : " @" + coords(at));
     }
@@ -1532,7 +1549,7 @@ public final class WorkerContractManager {
         BlockPos full = switch (c.pauseReason) {
             case "produce_full", "produce_missing" -> c.produceChestPos != null ? c.produceChestPos : c.payChestPos;
             case "paybox_full" -> c.payChestPos;
-            case "output_full" -> c.dorinOutputChest;
+            case "output_full", "output_missing" -> c.dorinOutputChest;
             default -> null;
         };
         Container cont = openChest(resolveLevel(server, c.dimId), full);

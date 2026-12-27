@@ -59,6 +59,10 @@ public final class H2TomasPolicy {
             "minecraft:kelp_plant"
     );
 
+    private static final Set<String> SOWABLE = Set.of(
+            "minecraft:wheat_seeds", "minecraft:carrot", "minecraft:potato", "minecraft:beetroot_seeds"
+    );
+
     private H2TomasPolicy() {
     }
 
@@ -161,6 +165,11 @@ public final class H2TomasPolicy {
 
     public static int feedableFoodAvailable(int chestStock, int plantedSameCrop) {
         return Math.max(0, chestStock - Math.max(0, plantedSameCrop));
+    }
+
+    /** Seeds Tomas sows on a field without a single plant. Anything rarer is planted by its owner first. */
+    public static boolean isSowable(String itemId) {
+        return itemId != null && SOWABLE.contains(itemId);
     }
 
     public static boolean isBonemealEligibleCrop(String blockId) {

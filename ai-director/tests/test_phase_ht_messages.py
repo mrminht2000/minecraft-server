@@ -83,6 +83,7 @@ WORST_CASE_KWARGS = {
     "labels": "redstone, ores",
     "plan": "",
     "size": "128x64x128",
+    "place": "buried treasure",
     "extra": "Isolde",
     "extra_rate": "36",
     "reserve": "128",

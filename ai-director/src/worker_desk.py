@@ -37,6 +37,7 @@ from .worker_chat import (
     is_refusal,
     is_sell_command,
     is_start_word,
+    is_stop_order,
     looks_for_someone,
     mentions,
     parse_chest_label,
@@ -72,6 +73,9 @@ _WAND = (
     "minecraft:enchantment_glint_override=true]"
 )
 _LOOK_DIRECTIONS = ("south", "west", "north", "east")
+# Stops that end only with a word from the owner, and reports of a worker that is not stopped but has nothing it can do.
+_NEEDS_CONTINUE = ("owner", "obstacle", "no_cobble", "output_missing", "inactive_7d", "error")
+_STUCK = ("no_labels", "no_room", "no_seed")
 _NO_ROOM = {"no_space": "no_space", "kit_limit_3_per_day": "kit_limit"}
 
 _KESTREL_PLACES: tuple[tuple[tuple[str, ...], str], ...] = (
@@ -92,6 +96,8 @@ _KESTREL_PLACES: tuple[tuple[tuple[str, ...], str], ...] = (
     (("snowy village", "village snowy", "làng tuyết"), "minecraft:village_snowy"),
     (("taiga village", "village taiga", "làng taiga"), "minecraft:village_taiga"),
     (("village", "làng"), "minecraft:village_plains"),
+    (("desert temple", "desert pyramid", "pyramid", "đền sa mạc", "kim tự tháp"), "minecraft:desert_pyramid"),
+    (("jungle temple", "jungle pyramid", "đền rừng", "đền rừng rậm"), "minecraft:jungle_pyramid"),
     (("cherry", "cherry grove", "anh đào"), "biome:minecraft:cherry_grove"),
     (("jungle", "rừng rậm"), "biome:minecraft:jungle"),
     (("desert", "sa mạc"), "biome:minecraft:desert"),
@@ -396,7 +402,7 @@ class WorkerDeskMixin:
         return await self._hire_worker(player, "kestrel", via_merchant=via_aldric)
 
     async def _hire_worker(
-        self, player: str, wtype: str, *, via_merchant: bool, want_extra: bool | None = None
+        self, player: str, wtype: str, *, via_merchant: bool, want_extra: bool | None = None, site: list[int] | None = None
     ) -> tuple[bool, str]:
         """Create (or simply reattach to) a contract. Returns (hired, line to speak); a failed step undoes everything."""
         p = sanitize_player(player)
@@ -410,7 +416,7 @@ class WorkerDeskMixin:
         await self.memory.set_kv(unlock_key, True)
         try:
             async with self._worker_lock:
-                return await self._hire_worker_locked(p, wtype, want_extra)
+                return await self._hire_worker_locked(p, wtype, want_extra, site)
         except WorkerUnreachable as exc:
             log.warning("Hiring %s for %s: server unreachable (%s)", wtype, p, exc)
             return False, self._wmsg("unreachable")
@@ -419,11 +425,13 @@ class WorkerDeskMixin:
         merchant = str(self.worker_catalog.worker_types[wtype]["hired_from"]).capitalize()
         return self._wmsg("meet_first", merchant=merchant, npc=self._worker_first_name(wtype))
 
-    async def _hire_worker_locked(self, p: str, wtype: str, want_extra: bool | None) -> tuple[bool, str]:
+    async def _hire_worker_locked(
+        self, p: str, wtype: str, want_extra: bool | None, site: list[int] | None = None
+    ) -> tuple[bool, str]:
         contract = await self._worker_contract(p, wtype) if wtype != "kestrel" else None
         if contract:
             await self._bring_worker(p, contract)
-            return True, self._wmsg("back", next=await self._worker_next_step(contract))
+            return True, await self._at_work_line(p, contract, "back")
 
         pos = await self.get_player_pos(p)
         if not pos:
@@ -443,7 +451,7 @@ class WorkerDeskMixin:
                 self._arm_worker_confirm(p, wtype, "hire", seconds=600.0)
                 return False, self._wmsg("zone_far")
         elif wtype == "odette":
-            zone = (x - 32, y - 12, z - 32, x + 32, y + 20, z + 32)
+            zone = self._odette_zone(site or [x, y, z])
 
         spots = await self._free_spots(dim, x, y, z, 3)
         if not spots:
@@ -467,11 +475,20 @@ class WorkerDeskMixin:
                 await self._undo_hire(p, wtype, wid)
                 code = exc.code if isinstance(exc, WorkerRefused) else ""
                 return False, self._wmsg(_NO_ROOM.get(code, "hire_failed"))
+            if contract and contract.get("turn") == "false":
+                return True, await self._at_work_line(p, contract, "hired")
         here = await self._spawn_worker(wid, p, wtype, (*spots[0], dim))
         nxt = await self._worker_next_step(contract) if contract else self._wmsg("next_trip")
+        if wtype == "mira" and contract and contract.get("labels") == "-1":  # her first count is still under way
+            nxt = f"{nxt} {self._wmsg('next_label')}"
         if not here:
             return True, self._wmsg("hired_later", next=nxt)
         return True, self._wmsg("hired", npc=self._worker_first_name(wid), next=nxt)
+
+    @staticmethod
+    def _odette_zone(at: list[int]) -> tuple[int, ...]:
+        x, y, z = at
+        return (x - 32, y - 12, z - 32, x + 32, y + 20, z + 32)
 
     @staticmethod
     def _blocks_from_zone(zone: tuple[int, ...], x: int, y: int, z: int) -> float:
@@ -704,6 +721,8 @@ class WorkerDeskMixin:
             if contract and is_polite_request(text):
                 return self._wmsg("say_plainly")
             intent = "broker_status" if intent == "allow_sell" else "chat"
+        if intent == "use_chest" and wtype == "mira" and parse_chest_role(text) != "pay":
+            intent = "label_chest"  # "this chest is for farm produce" names goods, not a role, when Mira hears it
         pending = self._pending_worker_confirms.get(p.lower())
         if pending and pending["wtype"] == wtype:
             # Marking corners takes a while and other questions come up meanwhile; any other open question is dropped.
@@ -719,6 +738,10 @@ class WorkerDeskMixin:
                     return await self._run_worker_confirm(p, wtype, contract, pending)
                 if intent == "confirm_no":
                     return self._wmsg("kept")
+            elif intent == "confirm_yes":
+                intent = "chat"  # a late yes answers the old question, not whatever is open now
+        if intent == "confirm_no" and is_stop_order(text):
+            intent = "pause"
         if wtype == "kestrel":
             return await self._kestrel_turn(p, text, intent)
         if not contract:
@@ -742,7 +765,7 @@ class WorkerDeskMixin:
                 await self._worker_cmd(f"humanai {wtype} start {cid}")
             contract = await self._worker_contract(p, wtype) or contract
             await self._bring_worker(p, contract)
-            return self._wmsg("resumed", next=await self._worker_next_step(contract))
+            return await self._at_work_line(p, contract, "resumed")
         if intent == "stop":
             self._arm_worker_confirm(p, wtype, "stop")
             return self._wmsg("ask_stop", items=contract.get("escrow", "0"), emeralds=contract.get("credit", "0"))
@@ -804,9 +827,7 @@ class WorkerDeskMixin:
         if kind == "feeding":
             await self._worker_cmd(f"humanai tomas feeding {cid} true {pending['cap']}")
             return self._wmsg("tomas_feeding_on")
-        if kind == "tunnel":
-            return await self._dorin_dig(p, cid, contract, pending)
-        return await self._dorin_bell_ok(cid)
+        return await self._dorin_dig(p, cid, contract, pending)
 
     async def _use_chest(self, p: str, wtype: str, cid: str, role: str) -> str:
         """The chest in sight, or the one last tapped with the Surveyor's Wand, takes the role."""
@@ -856,6 +877,8 @@ class WorkerDeskMixin:
         wtype, has = contract["type"], contract.get("has")
         if has is None:  # an older server mod does not say what is missing
             return self._wmsg("next_plan" if wtype == "dorin" else "next_funds")
+        if contract.get("paused") == "true" and (remedy := self._stop_remedy(contract.get("reason", ""))):
+            return remedy
         owned = has.split("+")
         if wtype == "dorin" and "plan" not in owned:
             return self._wmsg("next_plan")
@@ -865,7 +888,20 @@ class WorkerDeskMixin:
         if wtype == "odette":
             st = parse_record(await self._worker_cmd(f"humanai odette status {contract['id']}"))
             return self._wmsg("next_none" if int(st.get("allows", 0)) else "next_sell")
-        return self._wmsg("next_none" if int(contract.get("funds", 0)) > 0 else "next_funds")
+        steps = [] if int(contract.get("funds", 0)) > 0 else [self._wmsg("next_funds")]
+        if contract.get("labels") == "0":
+            steps.append(self._wmsg("next_label"))
+        return " ".join(steps) or self._wmsg("next_none")
+
+    def _stop_remedy(self, reason: str) -> str:
+        """What the owner has to say before a stopped worker goes on, or "" when it goes on by itself."""
+        if reason.startswith("obstacle:bell_zone"):
+            return self._wmsg("next_bell")
+        return self._wmsg("next_continue") if reason.split(":")[0] in _NEEDS_CONTINUE else ""
+
+    def _stopped_line(self, reason: str, at: str = "") -> str:
+        key = "state_stuck" if reason in _STUCK else "state_paused"
+        return f"{self._wmsg(key, why=self._why_text(reason, at))} {self._stop_remedy(reason)}".strip()
 
     def _why_text(self, reason: str, at: str = "") -> str:
         words = reason.split(":")
@@ -880,7 +916,7 @@ class WorkerDeskMixin:
     async def _worker_status(self, p: str, contract: dict[str, str]) -> str:
         wtype = contract["type"]
         if contract.get("paused") == "true":
-            return self._wmsg("state_paused", why=self._why_text(contract.get("reason", "other")))
+            return self._stopped_line(contract.get("reason", "other"))
         if wtype == "odette":
             st = parse_record(await self._worker_cmd(f"humanai odette status {contract['id']}"))
             cap, earned = int(st.get("cap", 0)), int(st.get("earnedToday", 0))
@@ -898,6 +934,13 @@ class WorkerDeskMixin:
             return await self._queue_line(p, wtype)
         busy = contract.get("online") == "true" and nxt == self._wmsg("next_none")
         return f"{self._wmsg('state_working' if busy else 'state_idle', **facts)} {nxt}"
+
+    async def _at_work_line(self, p: str, contract: dict[str, str], key: str) -> str:
+        """ "hired", "back" or "resumed", unless the worker serves another owner first: then the place in line."""
+        nxt = await self._worker_next_step(contract)
+        if contract.get("turn") == "false" and contract.get("unpaid") != "true":
+            return f"{await self._queue_line(p, contract['type'])} {nxt}"
+        return self._wmsg(key, npc=self._worker_first_name(contract.get("worker", contract["type"])), next=nxt)
 
     async def _queue_line(self, p: str, wtype: str) -> str:
         q = parse_record(await self._worker_cmd(f"humanai worker queue {wtype} {p}"))
@@ -952,10 +995,15 @@ class WorkerDeskMixin:
             labels = parse_chest_label(text)
             if not labels:
                 return self._wmsg("err_no_label")
-            res = parse_record(await self._worker_cmd(f"humanai mira label {cid} {p} {'|'.join(labels)}"))
-            if not res.get("cats") and res.get("misc") != "true" and res.get("drop") != "true":
-                return self._wmsg("mira_unknown_label")
-            return self._wmsg("mira_labelled", labels=", ".join(labels))
+            try:
+                res = parse_record(await self._worker_cmd(f"humanai mira label {cid} {p} {'|'.join(labels)}"))
+            except WorkerRefused as exc:
+                if exc.code != "no_label":
+                    raise
+                res = {}
+            known = [c.replace("_", " ") for c in res.get("cats", "").split(",") if c]
+            known += [word for key, word in (("misc", "everything else"), ("drop", "goods to sort")) if res.get(key) == "true"]
+            return self._wmsg("mira_labelled", labels=", ".join(known)) if known else self._wmsg("mira_unknown_label")
         if intent == "propose_layout":
             raw = await self._worker_cmd(f"humanai mira propose {cid}")
             plan = [(int(m[1]), int(m[2]), int(m[3]), m[4]) for m in re.finditer(r"(-?\d+),(-?\d+),(-?\d+)=([^;]+)", raw)]
@@ -1005,7 +1053,8 @@ class WorkerDeskMixin:
         if intent in {"discard_cobble_on", "discard_cobble_off"}:
             await self._worker_cmd(f"humanai dorin discardcobble {cid} {str(intent.endswith('on')).lower()}")
             return self._wmsg(f"dorin_cobble_{intent.rsplit('_', 1)[1]}")
-        if intent == "approve_bell":
+        at_bell = contract.get("paused") == "true" and contract.get("reason", "").startswith("obstacle:bell_zone")
+        if intent == "approve_bell" or (at_bell and intent == "confirm_yes"):
             return await self._dorin_bell_ok(cid)
         parts = parse_tunnel_plan(text)
         if not parts or (intent != "dig_tunnel" and is_question(text)):
@@ -1022,7 +1071,8 @@ class WorkerDeskMixin:
         if fresh and pos[3] != "minecraft:overworld":
             return self._wmsg("overworld_only")
         start = tuple(math.floor(v) for v in pos[:3])
-        y: int | None = start[1] if fresh else None
+        end_y = contract.get("endy", "")  # where the present tunnel ends; an older server mod does not say
+        y = start[1] if fresh else int(end_y) if end_y else None
         direction = next((q.direction for q in parts if q.direction), "") or await self._look_direction(p)
         profile = next((q.profile for q in parts if q.profile), "2x3")
         plan: list[tuple[str, str, int, str]] = []
@@ -1075,7 +1125,9 @@ class WorkerDeskMixin:
         await self._worker_cmd(f"humanai dorin start {cid}")
         contract = await self._worker_contract(p, "dorin") or contract
         await self._bring_worker(p, contract)
-        return self._wmsg("dorin_started", next=await self._worker_next_step(contract))
+        line = await self._at_work_line(p, contract, "dorin_started")
+        stairs = any(kind != "horizontal" for kind, *_ in pending["plan"])
+        return f"{line} {self._wmsg('dorin_need_cobble')}" if stairs else line
 
     async def _dorin_bell_ok(self, cid: str) -> str:
         await self._worker_cmd(f"humanai dorin approvebell {cid} true")
@@ -1100,7 +1152,9 @@ class WorkerDeskMixin:
         spots = await self._free_spots("minecraft:overworld", x, y, z, 8)
         if not spots or not await self._spawn_worker("odette", p, "odette", (*spots[-1], "minecraft:overworld")):
             return
-        self._odette_pending_offers[p.lower()] = {"player": p, "fee": fee, "cap": cap, "expires_at": now + _WAIT_SEC}
+        self._odette_pending_offers[p.lower()] = {
+            "player": p, "fee": fee, "cap": cap, "expires_at": now + _WAIT_SEC, "at": [x, y, z],
+        }
         await self._save_odette_offers()
         await self._worker_say(p, "odette", self._wmsg("odette_pitch", fee=f"{fee}%", cap=self._cap_text(cap)))
 
@@ -1108,9 +1162,14 @@ class WorkerDeskMixin:
         offer = self._odette_pending_offers.get(p.lower())
         if offer and time.time() <= offer["expires_at"]:
             if intent == "confirm_yes" or is_hire_order(text, ("Odette",)):
+                at = offer.get("at")  # she sells in the village where she asked, not where the player went meanwhile
+                pos = await self.get_player_pos(p) if at else None
+                if pos and (pos[3] != "minecraft:overworld" or self._blocks_from_zone(
+                        self._odette_zone(at), *(math.floor(v) for v in pos[:3])) > _MAX_BLOCKS_FROM_ZONE):
+                    return self._wmsg("odette_come_back", x=at[0], z=at[2])
                 self._odette_pending_offers.pop(p.lower(), None)
                 await self._save_odette_offers()
-                return (await self._hire_worker(p, "odette", via_merchant=True))[1]
+                return (await self._hire_worker(p, "odette", via_merchant=True, site=at))[1]
             if intent == "confirm_no":
                 self._odette_pending_offers.pop(p.lower(), None)
                 await self._save_odette_offers()
@@ -1166,9 +1225,15 @@ class WorkerDeskMixin:
             if not order.items:
                 return self._wmsg("odette_which_item")
             if intent == "revoke_sell":
+                gone = []
                 for item in order.items:
-                    await self._worker_cmd(f'humanai odette revoke {cid} "{item}"')
-                return self._wmsg("odette_revoked", items=self._goods_text(order.items))
+                    try:
+                        await self._worker_cmd(f'humanai odette revoke {cid} "{item}"')
+                        gone.append(item)
+                    except WorkerRefused as exc:
+                        if exc.code != "not_allowed":
+                            raise
+                return self._wmsg("odette_revoked", items=self._goods_text(tuple(gone))) if gone else self._wmsg("err_not_allowed")
             if not is_sell_command(text):
                 self._arm_worker_confirm(p, "odette", "sell", items=order.items, reserve=order.reserve)
                 return self._wmsg("odette_ask_sell", items=self._goods_text(order.items), reserve=order.reserve)
@@ -1327,8 +1392,10 @@ class WorkerDeskMixin:
         if intent in {"status", "queue_status"}:
             count = len(await self._open_kestrel_trips(p))
             return self._wmsg("state_kestrel", count=count) if count else self._wmsg("state_kestrel_free")
-        if intent in {"cancel_trip", "stop", "pause"}:
+        if intent in {"cancel_trip", "stop"} or (intent == "pause" and is_stop_order(text)) or mentions(text, "cancel", "hủy"):
             return await self._cancel_kestrel_trips(p)
+        if intent == "chat":
+            intent = self._kestrel_wish(text)
         if intent not in {"scout_hint", "explorer_map", "treasure_map", "map_fill", "guide_escort"}:
             await self._ensure_kestrel(p)
             return await self._worker_talk(p, "kestrel", None, text)
@@ -1345,7 +1412,23 @@ class WorkerDeskMixin:
         # Paid work always needs a yes: "I lost my treasure map" is not an order for a new one.
         self._arm_worker_confirm(p, "kestrel", "trip", service=service, target=target, cost=cost)
         key = "kestrel_cost" if service == "scout_hint" else "kestrel_cost_map"
-        return self._wmsg("kestrel_ask_trip", cost=self._wmsg(key, cost=cost))
+        ask = "kestrel_ask_chart" if service == "map_fill" else "kestrel_ask_trip"
+        return self._wmsg(ask, place=self._place_name(target), cost=self._wmsg(key, cost=cost))
+
+    @staticmethod
+    def _place_name(target: str) -> str:
+        """The server looks for a village of any kind when asked for this one."""
+        return "village" if target == "minecraft:village_plains" else target.split(":")[-1].replace("_", " ")
+
+    def _kestrel_wish(self, text: str) -> str:
+        """ "find me a village", "dẫn tôi đến làng": a known place and a verb are enough, for every trip is quoted first."""
+        if not self._parse_kestrel_target(text, "scout_hint"):
+            return "chat"
+        if mentions(text, "take me", "bring me", "walk me", "dẫn tôi", "dẫn ta", "dẫn mình", "dẫn đến", "đưa tôi", "đưa ta", "đưa mình"):
+            return "guide_escort"
+        if mentions(text, "map to", "map of", "draw", "bản đồ tới", "bản đồ đến"):
+            return "explorer_map"
+        return "scout_hint" if mentions(text, "find", "locate", "where", "nearest", "closest", "look for", "tìm", "ở đâu", "gần nhất") else "chat"
 
     async def _ensure_kestrel(self, p: str) -> None:
         await self._bring_worker(p, {"type": "kestrel"})
@@ -1387,7 +1470,7 @@ class WorkerDeskMixin:
         per = self.worker_catalog.get_price("kestrel", "guide_blocks_per_emerald", 500)
         cost = int(trip.get("price", 0)) or max(1, -(-dist // per))
         self._arm_worker_confirm(p, "kestrel", "trip", service="guide", target=target, cost=cost)
-        return self._wmsg("kestrel_guide", dist=dist, cost=cost)
+        return self._wmsg("kestrel_guide", place=self._place_name(target), dist=dist, cost=cost)
 
     async def _kestrel_trip(self, p: str, service: str, target: str, cost: int) -> str:
         """Take the payment, send her off, and give it back only when the trip surely did not start."""
@@ -1540,7 +1623,8 @@ class WorkerDeskMixin:
         elif ev.kind == "odette_paybox_full":
             await self._tell_stop(ev.player, wid, "paybox_full")
         elif ev.kind == "odette_stop_reason":
-            await self._tell_stop(ev.player, wid, parts[1])
+            if parts[1] != "no_stock_chest":  # the answer to the hire already said what she needs
+                await self._tell_stop(ev.player, wid, parts[1])
         elif ev.kind == "odette_quest_progress":
             st = await self._odette_quest_state(ev.player)
             cur, _, need = parts[1].partition("/")
@@ -1550,8 +1634,6 @@ class WorkerDeskMixin:
                 if int(cur) >= int(need):
                     await self._complete_odette_daily_quest(ev.player, parts[0])
         elif ev.kind == "dorin_stop_reason":
-            if parts[1].startswith("obstacle:bell_zone"):
-                self._arm_worker_confirm(sanitize_player(ev.player), "dorin", "bell", seconds=600.0)
             await self._tell_stop(ev.player, wid, parts[1], parts[2])
         elif ev.kind == "worker_stop_reason":
             await self._tell_stop(ev.player, wid, parts[1], parts[2])
@@ -1576,7 +1658,8 @@ class WorkerDeskMixin:
             await self._worker_say(player, wid, self._wmsg(key, **kwargs))
 
     async def _tell_stop(self, player: str, wid: str, reason: str, at: str = "") -> None:
-        await self._tell_owner(player, wid, "state_paused", why=self._why_text(reason, at))
+        if player in self.online_players:
+            await self._worker_say(player, wid, self._stopped_line(reason, at))
 
     async def _note_expired(self, contract_id: str) -> None:
         """Tell the owner now, or on the next visit."""
@@ -1710,6 +1793,9 @@ class WorkerDeskMixin:
             if seen and units > seen[0]:
                 await self._worker_say(p, c["worker"], self._wmsg(
                     "summary", units=units - seen[0], what=self._wmsg(f"what_{c['type']}"), wages=max(0, wages - seen[1])))
+            stopped = c.get("reason", "none") if c.get("paused") == "true" else "unpaid" if c.get("unpaid") == "true" else "owner"
+            if stopped != "owner":  # it may have stopped while nobody was there to hear it
+                await self._worker_say(p, c["worker"], self._stopped_line(stopped))
             await self._announce_new_rate(p, c)
         await self._remember_worker_progress(p)
 

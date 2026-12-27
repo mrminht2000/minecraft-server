@@ -44,7 +44,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -837,10 +836,12 @@ public final class KestrelScoutManager {
                 return pair != null ? pair.getFirst() : null;
             }
             Registry<Structure> reg = lvl.getServer().registryAccess().lookupOrThrow(Registries.STRUCTURE);
-            Identifier id = Identifier.parse(normTarget);
-            Optional<Holder.Reference<Structure>> ref = reg.get(ResourceKey.create(Registries.STRUCTURE, id));
-            if (ref.isEmpty()) return null;
-            return lvl.findNearestMapStructure(HolderSet.direct(ref.get()), origin, 100, skipKnown);
+            List<Holder<Structure>> wanted = new ArrayList<>();
+            for (String name : H4KestrelPolicy.structuresFor(normTarget)) {
+                reg.get(ResourceKey.create(Registries.STRUCTURE, Identifier.parse(name))).ifPresent(wanted::add);
+            }
+            if (wanted.isEmpty()) return null;
+            return lvl.findNearestMapStructure(HolderSet.direct(wanted), origin, 100, skipKnown);
         } catch (Exception ex) {
             HumanAiManager.LOGGER.warn("[MC1-HUMAN-AI] Kestrel locate failed for {}: {}", normTarget, ex.toString());
             return null;
