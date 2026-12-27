@@ -805,6 +805,28 @@ public final class HumanAiCommands {
                                                 })
                                         )
                                 )
+                                .then(Commands.literal("missing")
+                                        .then(Commands.argument("bot", StringArgument.word())
+                                                .executes(ctx -> {
+                                                    String res = manager.getBuilderManager().missingForJob(
+                                                            ctx.getSource().getServer(), StringArgument.getString(ctx, "bot")
+                                                    );
+                                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                    return res.startsWith("ERR") ? 0 : 1;
+                                                })
+                                        )
+                                )
+                                .then(Commands.literal("outline")
+                                        .then(Commands.argument("owner", StringArgument.word())
+                                                .executes(ctx -> {
+                                                    String res = manager.getBuilderManager().showOutline(
+                                                            ctx.getSource().getServer(), StringArgument.getString(ctx, "owner")
+                                                    );
+                                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                    return res.startsWith("ERR") ? 0 : 1;
+                                                })
+                                        )
+                                )
                                 .then(Commands.literal("status")
                                         .then(Commands.argument("bot", StringArgument.word())
                                                 .executes(ctx -> {

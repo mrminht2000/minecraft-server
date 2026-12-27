@@ -43,7 +43,14 @@ from .combat_harness import (
     process_match_report,
 )
 from .config import Settings
-from .fallback_engine import FallbackContext, fallback_decide, parse_bridge_material, unless_ordered
+from .fallback_engine import (
+    FallbackContext,
+    asks_missing,
+    fallback_decide,
+    parse_bridge_material,
+    unless_ordered,
+    wants_outline,
+)
 from .guardrails import GuardedActionExecutor, compass_direction, safe_int, sanitize_player
 from .llm_brain import LLMBrain, NpcDecision
 from .log_watcher import LogEvent
@@ -57,8 +64,9 @@ from .loot_and_combat import (
     run_tactical_combat_tick,
     trigger_merchant_retaliation,
 )
-from .memory_store import MemoryStore, NEMESIS_WEAKNESS_LABELS
+from .memory_store import MemoryStore, NEMESIS_WEAKNESS_LABELS, normalize_fts_text
 from .messages import MessageCatalog
+from .next_steps import NextStepsMixin, asks_for_advice
 from .quest_ledger import (
     QuestGuideBook,
     compass_dir_and_dist,
@@ -86,7 +94,7 @@ from .worker_chat import (
     parse_companion_tier,
 )
 from .worker_config import WorkerConfigCatalog
-from .worker_desk import _CONFIRM_SEC, _UNKNOWN_COMMAND, WorkerDeskMixin
+from .worker_desk import _CONFIRM_SEC, _UNKNOWN_COMMAND, WorkerDeskMixin, parse_record
 
 # A Bell keeps new PvP NPCs from appearing within this many blocks (D5: running fights continue).
 BELL_SPAWN_RADIUS = 64
@@ -179,7 +187,7 @@ from .personality import (
     is_guild_traitor,
     scale_trust_and_rep,
 )
-from .rcon_client import AsyncRconClient, snbt_text
+from .rcon_client import QUIET_TAG, AsyncRconClient, snbt_text
 
 log = logging.getLogger("mc1.director")
 
@@ -333,7 +341,7 @@ class ActiveRoleNpc:
     skin_synced_players: set[str] = field(default_factory=set)
 
 
-class WorldDirector(WorkerDeskMixin):
+class WorldDirector(WorkerDeskMixin, NextStepsMixin):
     def __init__(
         self,
         settings: Settings,
@@ -1679,6 +1687,7 @@ class WorldDirector(WorkerDeskMixin):
                         to_player=target_p or None,
                         origin=active.mc_name,
                         radius=32,
+                        ambient=True,
                     )
                 await self._despawn_roaming(active)
                 log.info("Roaming NPC %s withdrew neutrally (%s) from %s.", bot_name, reason, target_p)
@@ -1704,6 +1713,7 @@ class WorldDirector(WorkerDeskMixin):
                     to_player=target_p or None,
                     origin=active.mc_name,
                     radius=32,
+                    ambient=True,
                 )
                 await self._despawn_roaming(active)
                 log.info("Roaming NPC %s withdrew neutrally (legacy disengage) from %s.", bot_name, target_p)
@@ -1826,6 +1836,7 @@ class WorldDirector(WorkerDeskMixin):
                         to_player=victim,
                         origin=active.mc_name,
                         radius=40,
+                        ambient=True,
                     )
                     self.active_roaming.pop(active.npc_id, None)
                     await self._despawn_roaming(active)
@@ -1850,7 +1861,7 @@ class WorldDirector(WorkerDeskMixin):
                     await self.rcon.npc_say(
                         victim, cfg["display_name"], cfg["title"], cfg["chat_color"],
                         f"I never wished for this, {victim}. Let there be peace between us.",
-                        cfg["icon"], to_player=victim, origin=victim, radius=36,
+                        cfg["icon"], to_player=victim, origin=victim, radius=36, ambient=True,
                     )
                     return
                 nem = await self.memory.promote_nemesis(npc_id, victim)
@@ -1873,6 +1884,7 @@ class WorldDirector(WorkerDeskMixin):
                     origin=origin,
                     radius=36,
                     bubble_host=active.mc_name if active else None,
+                    ambient=True,
                 )
                 # Notify player via system notice ONLY when Nemesis rank actually increases (24h cap)!
                 if nem.get("rank_up"):
@@ -2331,6 +2343,13 @@ class WorldDirector(WorkerDeskMixin):
             await self.rcon.command(f"humanai afk {sanitize_player(player)} off")
             await self.rcon.action_bar(player, self._msg("afk_disabled"), "green")
             return
+        m_quiet = re.fullmatch(r"!\s*(?:quiet|im lang)(?:\s+(on|off))?", normalize_fts_text(lower))
+        if m_quiet:
+            await self._toggle_quiet(player, m_quiet.group(1) or "")
+            return
+        if lower == "!next":
+            await self._show_next_steps(player, await self._next_steps(player))
+            return
         if lower in {"!safe", "!sanctuary", "!bell"}:
             act = await self._query_player_activity(player)
             bell_near = bool(act.get("sanctuary")) or await self._is_player_near_bell(player, time.time())
@@ -2624,6 +2643,17 @@ class WorldDirector(WorkerDeskMixin):
                 await self._handle_worker_chat(player, message, npc_id)
             elif kind == "role":
                 await self._talk_to_role_npc(player, npc_id, message, received_at=received_at)
+
+    async def _toggle_quiet(self, player: str, wanted: str) -> None:
+        """`!quiet`: the tag on the player is the switch, `rcon.listeners` leaves tagged players out of idle talk."""
+        p = sanitize_player(player)
+        quiet = wanted != "off"
+        if quiet:
+            added = (await self.rcon.command(f"tag {p} add {QUIET_TAG}") or "").startswith("Added")
+            quiet = added or wanted == "on"  # already quiet: the same word ends it
+        if not quiet:
+            await self.rcon.command(f"tag {p} remove {QUIET_TAG}")
+        await self.rcon.system_notice(p, self._msg("quiet_on" if quiet else "quiet_off"), "yellow" if quiet else "green")
 
     async def get_player_look_vec(self, player: str) -> tuple[float, float, float] | None:
         """Read player's live camera Rotation `[yaw, pitch]` and return 3D unit look vector."""
@@ -3474,7 +3504,7 @@ class WorldDirector(WorkerDeskMixin):
         if newly_unlocked:
             era_label = ERA_LABELS.get(era, era)
             await self.memory.log_world_event("era_unlocked", f"{player} ushered Valoria into {era_label}!", player)
-            await self.rcon.system_notice("@a", self._msg("era_entered", era=era_label), "gold")
+            await self.rcon.system_notice("@a", self._msg("era_entered", era=era_label), "gold", ambient=True)
 
         # Syndicate Hunter Pair: for undefeated masters (win_rate >= 85% over >= 5 duels) on Hard/Hardcore!
         world_diff = await self._query_world_difficulty()
@@ -4310,6 +4340,7 @@ class WorldDirector(WorkerDeskMixin):
             to_player=killer,
             origin=killer if killer else None,
             radius=32,
+            ambient=True,
         )
 
         # Clean up any leftover boss minions on defeat
@@ -5133,6 +5164,7 @@ class WorldDirector(WorkerDeskMixin):
             radius=48,
             bubble_host=mc_name,
             bubble_ticks=160,
+            ambient=True,
         )
         log.info("Natural visit: spawned human-skinned %s (FakePlayer=%s, %s) at %.0f, %.0f, %.0f near %s", cfg["display_name"], mc_name, dim, epos[0], epos[1], epos[2], player)
         return True
@@ -5286,7 +5318,7 @@ class WorldDirector(WorkerDeskMixin):
                 mc_name=mc_name,
             )
 
-        await self.rcon.system_notice("@a", self._msg("traders_arrived"), "gold")
+        await self.rcon.system_notice("@a", self._msg("traders_arrived"), "gold", ambient=True)
 
     @staticmethod
     def _format_merchant_wares_prompt(cfg: dict[str, Any]) -> str:
@@ -5584,6 +5616,13 @@ class WorldDirector(WorkerDeskMixin):
             extra += f"Active Special Deal for {player} (1 use today): {special_deal['label']} [trade_id={special_deal['trade_id']}] (was {special_deal['orig_cost']}, now {special_deal['deal_cost']}!)\n"
         guide_facts, guide_line = ("", "") if is_traitor else await self._guild_directory(npc_id, player, message)
         extra += guide_facts
+        advice: list[str] | None = None
+        if npc_id == "aldric" and asks_for_advice(message):
+            advice = await self._next_steps(player)
+            extra += (
+                "He asks what to do next. This list is shown to him right after your answer: "
+                f"{' | '.join(advice) or 'nothing pressing'}\nIntroduce it in one short sentence; add no other advice.\n"
+            )
         if active_quests:
             aq = active_quests[0]
             extra += (
@@ -5648,7 +5687,9 @@ class WorldDirector(WorkerDeskMixin):
                 history=history,
                 user_context=user_ctx,
                 fallback_speech=cfg["fallback_speech"],
-                fallback_fn=lambda: fallback_decide(
+                fallback_fn=lambda: NpcDecision(
+                    self._msg("next_intro", player=player), "friendly", "none", {}, 0, ""
+                ) if advice is not None else fallback_decide(
                     FallbackContext(
                         npc_id=npc_id,
                         player=player,
@@ -5681,6 +5722,9 @@ class WorldDirector(WorkerDeskMixin):
             )
         finally:
             bubble_task.cancel()
+
+        if advice is not None:  # a question about what to do orders nothing
+            decision.tool, decision.args = "none", {}
 
         # Hard-gate tools in CODE for Guild traitors (rep <= -20): only safe dialogue/redemption tools allowed
         _traitor_allowed_tools = {"none", "offer_quest", "complete_quest", "start_ascension_trial", "quest_info", "abandon_quest"}
@@ -5885,6 +5929,8 @@ class WorldDirector(WorkerDeskMixin):
             bubble_host=role_bubble,
         )
         self._record_reply_latency(received_at)
+        if advice is not None:
+            await self._show_next_steps(player, advice)
         clean_trade_note = self._humanize_system_note(trade_note)
         if clean_trade_note:
             await self.rcon.system_notice(player, clean_trade_note, "gold")
@@ -6092,12 +6138,20 @@ class WorldDirector(WorkerDeskMixin):
         # Nothing is charged or given up before a clear yes to Bram's own question; anything else drops the question
         quoted = self._builder_quotes.pop(p_key, None)
         agreed: dict[str, Any] | None = None
+        to_start = quoted if quoted and quoted["tool"] in _BUILDER_STARTS else None
         try:
             if quoted and is_refusal(message) and not (quoted["tool"] == "cancel_job" and mentions(message, "cancel", "hủy")):
                 decision = NpcDecision(self._msg("builder_quote_dropped"), "friendly", "none", {}, 0, "")
             elif quoted and is_consent(message):
                 agreed = quoted if time.time() <= quoted["expires_at"] else None  # a late yes gets a fresh price
                 decision = NpcDecision(self._msg("builder_job_start"), "friendly", quoted["tool"], quoted["args"], 0, "")
+            elif asks_missing(message) and (to_start or job[0]):  # before the start: the same quote, counted afresh
+                again = (to_start["tool"], to_start["args"]) if to_start else ("show_missing", {})
+                decision = NpcDecision(self._msg("builder_tally"), "friendly", *again, 0, "")
+            elif wants_outline(message) and (to_start or job[0]):
+                if to_start:
+                    self._builder_quotes[p_key] = to_start
+                decision = NpcDecision(self._msg("builder_outline"), "friendly", "show_outline", {}, 0, "")
             else:
                 decision = await self.brain.decide(
                     system_prompt=b_cfg["system_prompt"] + CONVERSATION_STYLE_RULE,
@@ -6172,6 +6226,13 @@ class WorldDirector(WorkerDeskMixin):
                 speech = self._msg("builder_cannot_pause" if any(u in res for u in _UNKNOWN_COMMAND) else "builder_no_job")
         elif tool == "check_status":
             note = self._builder_status_text(status_raw or "")
+            if job[0]:
+                more_lines = [ln for ln in await self._bram_missing_lines() if ln != self._msg("builder_all_there")]
+        elif tool == "show_missing":
+            more_lines = await self._bram_missing_lines() or [self._builder_status_text(status_raw or "")]
+        elif tool == "show_outline":
+            if await self.rcon.command(f"humanai builder outline {p}") != "OUTLINE":
+                speech = self._msg("builder_no_outline")
         elif tool == "give_wand":
             async with self._builder_lock:
                 ok_wand, _ = await self.memory.check_cooldown(f"builder:wand:{p_key}", daily_limit=3)
@@ -6268,7 +6329,7 @@ class WorldDirector(WorkerDeskMixin):
             await self.rcon.command(f"humanai builder marker {p} dest")
             args = {"here": False}
         est = await self.rcon.command(f"humanai builder estimate {p} {mode} {what} {rot}") or ""
-        fields = dict(tok.split("=", 1) for tok in est.split() if "=" in tok)
+        fields = parse_record(est)
         if not est.startswith("ESTIMATE") or not fields.get("ops", "").isdigit():
             code = est[4:].split()[0].lower() if est.startswith("ERR ") else ""
             if mode == "bridge" and f"builder_bridge_{code}" in self.messages.messages:
@@ -6292,23 +6353,46 @@ class WorldDirector(WorkerDeskMixin):
         seconds = ops * {"apprentice": 24, "journeyman": 12, "grandmaster": 5}.get(tier, 12) / 20
         seconds += safe_int(fields.get("walk"), 0) / 5.0
         span = f"{max(1, round(seconds / 60))} min" if seconds < 5400 else f"{seconds / 3600:.1f} hours"
-        kinds = [
-            f"{n} {item.replace('_', ' ')}".strip()
-            for item, _, n in (m.partition(":") for m in fields.get("mats", "").split(",")) if item not in {"", "none"}
-        ]
+        kinds = self._material_kinds(fields.get("mats", ""))
         quote = self._msg(
             f"builder_{mode}_quote", name=what.replace("_", " ").capitalize(), blocks=ops, fee=fee, time=span,
             length=fields.get("length", "?"), size=(fields.get("size") or size or "the marked ground").replace("x", " by "),
             mats=", ".join(kinds), start=fields.get("start", "the first corner").replace(",", " "),
         )
-        more = [] if mode == "bridge" else [  # large blueprints use over a hundred kinds of blocks
+        missing = self._missing_lines(fields)
+        if fields.get("missing") == "none":
+            quote = quote.split("\n")[0]  # nothing to put into a chest any more
+        more = missing if missing or mode == "bridge" else [  # an older server mod only knows the full list
             ("Materials: " if i == 0 else "") + ", ".join(kinds[i : i + 12]) for i in range(0, len(kinds), 12)
         ]
         if safe_int(fields.get("left_out"), 0):
             more.append(self._msg("builder_left_out", n=fields["left_out"]))
         if safe_int(fields.get("liquids"), 0):
             more.append(self._msg("builder_liquids"))
+        if ask and "outline" in fields:
+            more.append(self._msg("builder_outline_hint"))
         return (f"{quote}\n{self._msg('builder_quote_ask')}" if ask else quote), "", more
+
+    @staticmethod
+    def _material_kinds(mats: str) -> list[str]:
+        return [
+            f"{n} {item.replace('_', ' ')}".strip()
+            for item, _, n in (m.partition(":") for m in mats.split(",")) if item not in {"", "none"}
+        ]
+
+    def _missing_lines(self, fields: dict[str, str]) -> list[str]:
+        """What the owner still has to bring, as the mod counted it; [] from an older mod, which cannot tell."""
+        if "missing" not in fields:
+            return []
+        kinds = self._material_kinds(fields["missing"])
+        if not kinds:
+            return [self._msg("builder_all_there")]
+        rest = safe_int(fields.get("missing_kinds"), 0) - len(kinds)
+        more = f" {self._msg('builder_missing_more', n=rest)}" if rest > 0 else ""
+        return [self._msg("builder_missing", items=", ".join(kinds)) + more]
+
+    async def _bram_missing_lines(self) -> list[str]:
+        return self._missing_lines(parse_record(await self.rcon.command("humanai builder missing Bram") or ""))
 
     def _builder_status_text(self, status: str) -> str:
         """`humanai builder status` in words: how far the job is and, when it rests, why and what to do."""
@@ -7275,6 +7359,10 @@ class WorldDirector(WorkerDeskMixin):
         chosen_pool = pools.get(reason, pools["no_active_quest"])
         return self._pick_variant(npc_id, f"qfail_{reason}", chosen_pool)
 
+    @staticmethod
+    def _quest_pool(npc_id: str, redemption: bool) -> list[tuple[str, str, int, int, str]]:
+        return (REDEMPTION_QUEST_POOLS if redemption else REGULAR_QUEST_POOLS).get(npc_id, [])
+
     async def _offer_dynamic_quest(self, player: str, npc_id: str, npc_name: str) -> tuple[bool, str]:
         ok, note, _reason, _meta = await self._offer_dynamic_quest_detailed(player, npc_id, npc_name)
         return ok, note
@@ -7301,7 +7389,7 @@ class WorldDirector(WorkerDeskMixin):
         if done_today >= 3:
             msg = "You have already completed 3 quests for me today — come back tomorrow!"
             return False, msg, "daily_cap", {}
-        pool = (REDEMPTION_QUEST_POOLS if is_redemption else REGULAR_QUEST_POOLS).get(npc_id)
+        pool = self._quest_pool(npc_id, is_redemption)
         if not pool:
             return False, ("No tasks available right now."), "no_active_quest", {}
         qtype, target, req_cnt, reward, summary = random.choice(pool)
@@ -7968,6 +8056,7 @@ class WorldDirector(WorkerDeskMixin):
                                 origin=target_sel,
                                 radius=28,
                                 bubble_host=active.mc_name,
+                                ambient=not active.is_bandit,
                             )
                         if (
                             active.is_bandit
@@ -8010,7 +8099,7 @@ class WorldDirector(WorkerDeskMixin):
                     epos = await self.get_role_pos(npc_id)
                     if not epos:
                         gone = self._msg("merchant_gone", npc=cfg["display_name"])
-                        await self.rcon.system_notice_near(f"@e[tag={active_role.tag},limit=1]", 48, gone)
+                        await self.rcon.system_notice_near(f"@e[tag={active_role.tag},limit=1]", 48, gone, ambient=True)
                         await self._despawn_role_npc(npc_id, active_role)
                         self.active_roles.pop(npc_id, None)
                         continue
@@ -8046,6 +8135,7 @@ class WorldDirector(WorkerDeskMixin):
                                 cfg["icon"],
                                 origin=mc_name,
                                 radius=48,
+                                ambient=True,
                             )
                             await self._despawn_role_npc(npc_id, active_role)
                             self.active_roles.pop(npc_id, None)
@@ -8530,6 +8620,7 @@ class WorldDirector(WorkerDeskMixin):
                             radius=32,
                             bubble_host=(r.mc_name or r.tag),
                             bubble_ticks=120,
+                            ambient=True,
                         )
             for comp in self.active_roaming.values():
                 if comp.is_companion and comp.owner_player and comp.dimension == "minecraft:overworld":
@@ -8547,6 +8638,7 @@ class WorldDirector(WorkerDeskMixin):
                             radius=28,
                             bubble_host=comp.mc_name,
                             bubble_ticks=100,
+                            ambient=True,
                         )
         elif phase == "dawn":
             for r in list(self.active_roles.values())[:1]:
@@ -8568,6 +8660,7 @@ class WorldDirector(WorkerDeskMixin):
                             radius=32,
                             bubble_host=(r.mc_name or r.tag),
                             bubble_ticks=120,
+                            ambient=True,
                         )
 
     async def _maybe_faction_skirmish(self, now: float) -> None:
@@ -8600,17 +8693,17 @@ class WorldDirector(WorkerDeskMixin):
                 await self.rcon.npc_say(
                     near_p, ca["display_name"], ca["title"], ca["chat_color"],
                     f"Halt, {cb['display_name']}! Your Iron Syndicate brigands have preyed on Valoria's roads long enough!",
-                    ca["icon"], origin=a.mc_name, radius=36, bubble_host=a.mc_name, bubble_ticks=100,
+                    ca["icon"], origin=a.mc_name, radius=36, bubble_host=a.mc_name, bubble_ticks=100, ambient=True,
                 )
                 await asyncio.sleep(1.5)
                 await self.rcon.npc_say(
                     near_p, cb["display_name"], cb["title"], cb["chat_color"],
                     f"Ha! Another lapdog of the Crown? Let's see how your steel holds, {ca['display_name']}!",
-                    cb["icon"], origin=b.mc_name, radius=36, bubble_host=b.mc_name, bubble_ticks=100,
+                    cb["icon"], origin=b.mc_name, radius=36, bubble_host=b.mc_name, bubble_ticks=100, ambient=True,
                 )
                 await self.rcon.command(f"humanai duel {a.mc_name} {b.mc_name}")
                 await self.rcon.system_notice_near(
-                    near_p, 42, self._msg("faction_skirmish", npc=ca["display_name"], target=cb["display_name"]), "yellow"
+                    near_p, 42, self._msg("faction_skirmish", npc=ca["display_name"], target=cb["display_name"]), "yellow", ambient=True
                 )
                 log.info("Triggered live Faction Skirmish: %s vs %s near %s", a.mc_name, b.mc_name, near_p)
                 return
@@ -8758,7 +8851,7 @@ class WorldDirector(WorkerDeskMixin):
                     f"execute at {sanitize_player(target_p)} run playsound minecraft:block.bell.use master @a[distance=..64] ~ ~ ~ 0.8 1.0"
                 )
                 await self.rcon.system_notice_near(
-                    target_p, 64, self._msg("grand_caravan_start", dir=compass, dist=dist_m), "aqua"
+                    target_p, 64, self._msg("grand_caravan_start", dir=compass, dist=dist_m), "aqua", ambient=True
                 )
                 log.info("Started World Event 'grand_caravan' (%s) near %s", pair_m, target_p)
                 return
@@ -8818,7 +8911,7 @@ class WorldDirector(WorkerDeskMixin):
             f"execute at {sanitize_player(target_p)} run playsound minecraft:event.raid.horn master @a[distance=..64] ~ ~ ~ 0.65 1.1"
         )
         await self.rcon.system_notice_near(
-            target_p, 64, self._msg("merchant_ambush_start", npc=m_cfg["display_name"], dir=compass, dist=dist_m), "gold"
+            target_p, 64, self._msg("merchant_ambush_start", npc=m_cfg["display_name"], dir=compass, dist=dist_m), "gold", ambient=True
         )
         log.info("Started World Event 'merchant_ambush' (%s + %s) near %s", merch_id, spawned_ids_amb, target_p)
 
@@ -8897,11 +8990,11 @@ class WorldDirector(WorkerDeskMixin):
                     origin_b = b.mc_name or f"@e[tag={b.tag},limit=1]"
                     await self.rcon.npc_say(
                         near_p, ca["display_name"], ca["title"], ca["chat_color"], line_a, ca["icon"],
-                        origin=origin_a, radius=24, bubble_host=(a.mc_name or a.tag), bubble_ticks=110,
+                        origin=origin_a, radius=24, bubble_host=(a.mc_name or a.tag), bubble_ticks=110, ambient=True,
                     )
                     await asyncio.sleep(2.2)
                     await self.rcon.npc_say(
                         near_p, cb["display_name"], cb["title"], cb["chat_color"], line_b, cb["icon"],
-                        origin=origin_b, radius=24, bubble_host=(b.mc_name or b.tag), bubble_ticks=110,
+                        origin=origin_b, radius=24, bubble_host=(b.mc_name or b.tag), bubble_ticks=110, ambient=True,
                     )
                     return

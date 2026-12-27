@@ -263,7 +263,7 @@ class TestPhaseHtBarks(unittest.IsolatedAsyncioTestCase):
                 now=time.time(),
             )
             self.assertIsNotNone(line_50)
-            self.assertTrue(any(c.startswith("tellraw P01 ") for c in fast_rcon.log), fast_rcon.log)
+            self.assertTrue(any(c.startswith("tellraw @a[name=P01,") for c in fast_rcon.log), fast_rcon.log)
 
             # Distance 70m -> dropped (> 64m)
             fast_rcon.log.clear()

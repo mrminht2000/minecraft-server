@@ -421,6 +421,7 @@ class CombatBarkManager:
                 radius=40,
                 bubble_host=bot_name,
                 bubble_ticks=90,
+                ambient=True,
             )
             if dist > 40.0:
                 await self.rcon.npc_say(
@@ -433,6 +434,7 @@ class CombatBarkManager:
                     to_player=player,
                     origin=None,
                     bubble_host=None,
+                    ambient=True,
                 )
 
         try:

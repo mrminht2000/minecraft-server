@@ -310,6 +310,7 @@ async def run_tactical_combat_tick(
                 origin=target,
                 radius=28,
                 bubble_host=target,
+                ambient=True,
             )
 
     # --- 2. Riven Nightstalker: Shadow Dash & Battle Surge ---
@@ -331,6 +332,7 @@ async def run_tactical_combat_tick(
                 origin=target,
                 radius=28,
                 bubble_host=target,
+                ambient=True,
             )
         elif 6.0 <= nearest_dist <= 15.0 and (now - last_ability) >= 12.0:
             state["last_ability_at"] = now
@@ -361,6 +363,7 @@ async def run_tactical_combat_tick(
                 origin=target,
                 radius=28,
                 bubble_host=target,
+                ambient=True,
             )
 
     # --- 4. Sir Kaelen the Fallen (Tier 4 Mini-Boss): Phase 2 Enrage + Oathbound Wraiths ---
@@ -393,6 +396,7 @@ async def run_tactical_combat_tick(
                 origin=target,
                 radius=34,
                 bubble_host=target,
+                ambient=True,
             )
         elif (now - last_ability) >= 14.0 and nearest_dist <= 10.0:
             state["last_ability_at"] = now
@@ -419,6 +423,7 @@ async def run_tactical_combat_tick(
                 origin=target,
                 radius=28,
                 bubble_host=target,
+                ambient=True,
             )
         elif nearest_dist <= 6.0 and (now - last_ability) >= 13.0:
             state["last_ability_at"] = now
@@ -453,6 +458,7 @@ async def run_tactical_combat_tick(
                 origin=target,
                 radius=34,
                 bubble_host=target,
+                ambient=True,
             )
         elif (now - last_ability) >= 12.0 and nearest_dist <= 12.0:
             state["last_ability_at"] = now
@@ -479,6 +485,7 @@ async def run_tactical_combat_tick(
                 origin=target,
                 radius=32,
                 bubble_host=target,
+                ambient=True,
             )
 
     # --- 8. Lord Malrec of the Outer Isles (The End Tier 5 Endgame Boss): Phase 2 Void Collapse ---
@@ -509,6 +516,7 @@ async def run_tactical_combat_tick(
                 origin=target,
                 radius=36,
                 bubble_host=target,
+                ambient=True,
             )
         elif (now - last_ability) >= 14.0 and nearest_dist <= 12.0:
             state["last_ability_at"] = now

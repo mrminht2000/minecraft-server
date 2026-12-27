@@ -16,6 +16,7 @@ from .llm_brain import NpcDecision
 from .personality import evaluate_message_resonance, get_personality, is_guild_traitor
 from .quest_ledger import detect_quest_chat_intent, is_quest_turn_in, names_quest
 from .worker_chat import (
+    _clean,
     find_mention,
     is_asking,
     is_consent,
@@ -24,6 +25,7 @@ from .worker_chat import (
     is_polite_request,
     is_question,
     mentions,
+    strip_tags,
 )
 
 
@@ -546,6 +548,34 @@ def wants_bridge(message: str) -> bool:
     return mentions(low, "bridge", "cầu", "cây cầu", "xây cầu", "bắc cầu", "làm cầu")
 
 
+_ASKS_MISSING = re.compile(
+    r"\b(?:what|which)\b(?! was| were)(?: \w+){0,4} (?:missing|lacking|short of|still need\w*)\b"
+    r"|\bwhat (?:else |more |materials |blocks )?(?:do|does) (?:i|you|he|it) need(?: now| to (?:bring|get|gather))?$"
+    r"|^(?:is|are|am i|do i)\b.*\b(?:missing|lacking|short)\b"
+    r"|(?<!khong )\bthieu (?:\w+ ){0,3}?(?:gi|nao|khong|bao nhieu)\b|\bcan them (?:\w+ )?gi\b"
+)
+_WANTS_OUTLINE = re.compile(
+    r"(?:(?:please|can you|could you|ok) )*(?:show|let me see)(?: (?:me|us|it|the|again|please|outline|frame|box|edges|area))*"
+    r"|cho (?:(?:toi|minh|em|ta|tui) )?xem(?: (?:lai|cai|khung|cong trinh|di|nhe|voi))*|(?:hien|bat) (?:lai )?(?:cai )?khung(?: \w+){0,2}"
+)
+
+
+def _to_bram(message: str) -> str:
+    return re.sub(r"^bram ", "", _clean(strip_tags(message)))
+
+
+def asks_missing(message: str) -> bool:
+    """ "what is missing?", "còn thiếu gì": which materials Bram still has to get."""
+    return bool(_ASKS_MISSING.search(_to_bram(message))) and not mentions(
+        message, "resume", "continue", "go on", "tiếp tục", "làm tiếp"
+    )
+
+
+def wants_outline(message: str) -> bool:
+    """ "show me", "cho xem khung", and nothing else: "show me your blueprints" is another wish."""
+    return bool(_WANTS_OUTLINE.fullmatch(_to_bram(message)))
+
+
 def _builder_fallback(player: str, msg: str, live_world: dict[str, Any] | None = None) -> NpcDecision:
     clean = re.sub(r"^@?bram\b[:,]?\s*", "", msg.strip(), flags=re.IGNORECASE).strip()
     low = clean.lower()
@@ -632,9 +662,9 @@ def _builder_fallback(player: str, msg: str, live_world: dict[str, Any] | None =
             f"Let me measure the crossing for you, {player}.", "friendly", "start_bridge",
             {"material": parse_bridge_material(msg)}, 0, "",
         )
-    wants_info = _has_any(low, ("?", "what", "which", "recommend", "suggest", "how much", "cost", "price", "materials", "need", "cần gì", "can gi", "bao nhiêu", "bao nhieu", "mẫu nào", "mau nao", "có những", "co nhung", "làm được gì", "lam duoc gi", "gợi ý", "goi y", "tư vấn", "tu van", "báo giá", "bao gia", "vật liệu", "vat lieu"))
+    wants_info = _has_any(low, ("?", "what", "which", "recommend", "suggest", "how much", "cost", "price", "materials", "need", "missing", "thiếu", "cần gì", "can gi", "bao nhiêu", "bao nhieu", "mẫu nào", "mau nao", "có những", "co nhung", "làm được gì", "lam duoc gi", "gợi ý", "goi y", "tư vấn", "tu van", "báo giá", "bao gia", "vật liệu", "vat lieu"))
     if wants_info:
-        if bp and _has_any(low, ("cost", "price", "materials", "need", "how much", "cần", "can", "bao nhiêu", "bao nhieu", "báo giá", "bao gia", "vật liệu", "vat lieu")):
+        if bp and _has_any(low, ("cost", "price", "materials", "need", "missing", "thiếu", "how much", "cần", "can", "bao nhiêu", "bao nhieu", "báo giá", "bao gia", "vật liệu", "vat lieu")):
             return NpcDecision(f"Let me tally the stone, timber, and labor for '{bp}', {player}!", "friendly", "estimate_cost", {"mode": "blueprint", "blueprint": bp, "rotation": _pick_rot()}, 0, "")
         if _has_any(low, ("bell", "sanctuary", "safe", "afk", "chuông", "chuong", "an toàn", "an toan", "bảo vệ", "bao ve", "treo máy", "treo may")):
             return NpcDecision(f"Pro architect tip, {player}: place a Bell (minecraft:bell) inside your base or farm — it creates a 64-block Sanctuary Zone that keeps new outlaw PvP spawns out (active fights still continue)! Master Cedric sells Bells too.", "friendly", "none", {}, 0, "")
