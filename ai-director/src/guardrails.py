@@ -14,7 +14,6 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
-from .fallback_engine import _is_vietnamese
 from .memory_store import MemoryStore
 from .rcon_client import AsyncRconClient
 
@@ -399,7 +398,6 @@ class GuardedActionExecutor:
         """Execute a strictly whitelisted Seraph Aetherion tool."""
         player = sanitize_player(player)
         tool = (tool or "none").strip().lower()
-        is_vi = _is_vietnamese(message)
         if tool in {"none", ""}:
             return GuardedResult(False, "")
 
@@ -414,16 +412,12 @@ class GuardedActionExecutor:
             if not lw.get("god_physical", True):
                 return GuardedResult(
                     False,
-                    "Ta đang ở xa, hãy gọi lại để ta hiện diện cạnh ngươi trước."
-                    if is_vi
-                    else "I speak only from afar just now; summon me near before bidding me move.",
+                    "I speak only from afar just now; summon me near before bidding me move.",
                 )
             if summoner and summoner.lower() != player.lower():
                 return GuardedResult(
                     False,
-                    f"Ta đang hiện diện theo lời gọi của {summoner}, {player}."
-                    if is_vi
-                    else f"I currently attend {summoner}'s call, {player}.",
+                    f"I currently attend {summoner}'s call, {player}.",
                 )
             target_mode = "follow" if tool == "follow_player" else "hover"
             try:
@@ -433,17 +427,9 @@ class GuardedActionExecutor:
             except Exception as exc:  # noqa: BLE001
                 log.debug("godmode note: %s", exc)
             if tool == "follow_player":
-                speech = (
-                    f"Ta sẽ lơ lửng theo sau ngươi, {player}. Nói 'ở lại đây' khi muốn ta dừng."
-                    if is_vi
-                    else f"I shall drift at thy back, {player}. Bid me 'stay here' when thou wish me to linger."
-                )
+                speech = f"I shall drift at thy back, {player}. Bid me 'stay here' when thou wish me to linger."
                 return GuardedResult(True, f"GOD_MODE_FOLLOW {player}", speech_override=speech)
-            speech = (
-                f"Ta sẽ tĩnh tại nơi này, {player}."
-                if is_vi
-                else f"I shall linger peacefully here, {player}."
-            )
+            speech = f"I shall linger peacefully here, {player}."
             return GuardedResult(True, f"GOD_MODE_HOVER {player}", speech_override=speech)
 
         # Divine Favor & Moral Judgment check!
@@ -505,9 +491,7 @@ class GuardedActionExecutor:
             )
             await self.rcon.system_notice("@a", prompt_msg, "aqua")
             vote_speech = (
-                f"Ta đang hỏi ý mọi người ở Overworld trong {disp_sec} giây, {player} — nếu không đủ phiếu phản đối, phép sẽ ứng nghiệm."
-                if is_vi
-                else f"I am asking the other travelers in the Overworld for {disp_sec} seconds, {player} — unless enough object, the ritual shall come to pass."
+                f"I am asking the other travelers in the Overworld for {disp_sec} seconds, {player} — unless enough object, the ritual shall come to pass."
             )
             return GuardedResult(
                 True,
@@ -782,17 +766,11 @@ class GuardedActionExecutor:
                 await self.memory.set_cooldown(key, 3600)
                 if fav_gain > 0:
                     fav_note = f"+{fav_gain} Divine Favor ({new_fav}, capped at 15)"
-                    abs_speech = (
-                        f"Tội lỗi của ngươi đã được gột rửa, {player} — nhận +{fav_gain} Đức Tin (hiện {new_fav}, trần 15) và xoa dịu {calmed} mối hiềm khích."
-                        if is_vi
-                        else f"Thy sins are washed away, {player} — +{fav_gain} Divine Favor (now {new_fav}, cap 15) and {calmed} grudge(s) calmed."
-                    )
+                    abs_speech = f"Thy sins are washed away, {player} — +{fav_gain} Divine Favor (now {new_fav}, cap 15) and {calmed} grudge(s) calmed."
                 else:
                     fav_note = f"+0 Divine Favor ({new_fav}, already at/above 15 cap)"
                     abs_speech = (
-                        f"Đức Tin của ngươi đã vượt trần Rửa Tội rồi, {player} — +0 Đức Tin (vẫn {new_fav}), nhưng danh vọng và {calmed} mối hiềm khích đã được xoa dịu."
-                        if is_vi
-                        else f"Thy standing is already past Absolution's grace, {player} — +0 Divine Favor (still {new_fav}), though thy reputation and grudges are eased."
+                        f"Thy standing is already past Absolution's grace, {player} — +0 Divine Favor (still {new_fav}), though thy reputation and grudges are eased."
                     )
                 return GuardedResult(
                     True,
@@ -819,12 +797,8 @@ class GuardedActionExecutor:
                 fav_gain = compute_offering_favor("mend", daily_n)
                 new_fav = await self.memory.adjust_divine_favor(player, fav_gain)
                 await self.memory.set_cooldown(key, 2700)
-                if is_vi:
-                    dim_hint = " Cống nạp lặp lại hôm nay giảm điểm — hãy nhận Sắc Lệnh Thiên Giới hoặc làm nhiệm vụ Valoria để nhận thêm Đức Tin." if fav_gain < 4 else ""
-                    mend_speech = f"Trang bị của ngươi đã được tu sửa, {player} — nhận +{fav_gain} Đức Tin (hiện {new_fav}).{dim_hint}"
-                else:
-                    dim_hint = " Repeated offerings yield less today — undertake a Celestial Decree or Valoria quest for greater Favor." if fav_gain < 4 else ""
-                    mend_speech = f"Thy steel is renewed, {player} — +{fav_gain} Divine Favor (now {new_fav}).{dim_hint}"
+                dim_hint = " Repeated offerings yield less today — undertake a Celestial Decree or Valoria quest for greater Favor." if fav_gain < 4 else ""
+                mend_speech = f"Thy steel is renewed, {player} — +{fav_gain} Divine Favor (now {new_fav}).{dim_hint}"
                 return GuardedResult(
                     True,
                     f"Mend Spark restored 35% durability ({m_res.replace('MENDED ', '')}, -{c_lbl}, +{fav_gain} Divine Favor -> {new_fav}).",
@@ -854,12 +828,8 @@ class GuardedActionExecutor:
                 new_fav = await self.memory.adjust_divine_favor(player, fav_gain)
                 await self.rcon.command(f"execute at {player} run particle minecraft:enchant ~ ~1.2 ~ 0.7 0.7 0.7 0.25 30 force")
                 await self.memory.set_cooldown(key, 1800)
-                if is_vi:
-                    dim_hint = " Cống nạp lặp lại hôm nay giảm điểm — hãy nhận Sắc Lệnh Thiên Giới hoặc làm nhiệm vụ Valoria để nhận thêm Đức Tin." if fav_gain < 4 else ""
-                    boon_speech = f"Lễ vật của ngươi đã được chấp thuận, {player} — ban {boon_lbl} và +{fav_gain} Đức Tin (hiện {new_fav}).{dim_hint}"
-                else:
-                    dim_hint = " Repeated offerings yield less today — undertake a Celestial Decree or Valoria quest for greater Favor." if fav_gain < 4 else ""
-                    boon_speech = f"Thy offering is accepted, {player} — {boon_lbl} and +{fav_gain} Divine Favor (now {new_fav}).{dim_hint}"
+                dim_hint = " Repeated offerings yield less today — undertake a Celestial Decree or Valoria quest for greater Favor." if fav_gain < 4 else ""
+                boon_speech = f"Thy offering is accepted, {player} — {boon_lbl} and +{fav_gain} Divine Favor (now {new_fav}).{dim_hint}"
                 return GuardedResult(
                     True,
                     f"Offering accepted (-{c_lbl}) -> {boon_lbl} & +{fav_gain} Divine Favor ({new_fav}).",
@@ -883,12 +853,8 @@ class GuardedActionExecutor:
             await self.rcon.command(f"effect give {player} minecraft:luck 300 0 true")
             await self.rcon.command(f"execute at {player} run particle minecraft:end_rod ~ ~1.2 ~ 0.6 0.6 0.6 0.06 24 force")
             await self.memory.set_cooldown(key, 900)
-            if is_vi:
-                dim_hint = " Cống nạp lặp lại hôm nay giảm điểm — hãy nhận Sắc Lệnh Thiên Giới hoặc làm nhiệm vụ Valoria để nhận thêm Đức Tin." if fav_gain < 8 else ""
-                trib_speech = f"Lễ vật cống nạp của ngươi đã được chứng giám, {player} — nhận +{fav_gain} Đức Tin (hiện {new_fav}) và Luck I.{dim_hint}"
-            else:
-                dim_hint = " Repeated offerings yield less today — undertake a Celestial Decree or Valoria quest for greater Favor." if fav_gain < 8 else ""
-                trib_speech = f"Thy tribute is weighed, {player} — +{fav_gain} Divine Favor (now {new_fav}) and Luck I.{dim_hint}"
+            dim_hint = " Repeated offerings yield less today — undertake a Celestial Decree or Valoria quest for greater Favor." if fav_gain < 8 else ""
+            trib_speech = f"Thy tribute is weighed, {player} — +{fav_gain} Divine Favor (now {new_fav}) and Luck I.{dim_hint}"
             return GuardedResult(
                 True,
                 f"Tribute accepted (-{c_lbl}) -> +{fav_gain} Divine Favor ({new_fav}) & Luck I (5m).",

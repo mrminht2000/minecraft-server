@@ -206,10 +206,8 @@ class TestQuestTurnIn(_Case):
     async def test_npc_never_denies_a_quest_that_is_still_being_settled(self) -> None:
         d = self.director(self.rcon(["P01"]), ("P01",))
         for reason in ("pending", "take_failed"):
-            for is_vi in (False, True):
-                said = d._quest_failure_speech("freya", "P01", reason, is_vi)
-                self.assertEqual(said, d._msg({"pending": "ledger_pending", "take_failed": "ledger_retry"}[reason],
-                                              lang="vi" if is_vi else "en"))
+            said = d._quest_failure_speech("freya", "P01", reason)
+            self.assertEqual(said, d._msg({"pending": "ledger_pending", "take_failed": "ledger_retry"}[reason]))
 
     async def test_refused_take_asks_to_try_again_instead_of_claiming_missing_items(self) -> None:
         rc = self.rcon(["P01"])

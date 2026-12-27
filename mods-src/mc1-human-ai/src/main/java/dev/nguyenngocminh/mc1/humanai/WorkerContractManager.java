@@ -583,10 +583,10 @@ public final class WorkerContractManager {
         lvl.setBlockAndUpdate(signPos, Blocks.OAK_SIGN.defaultBlockState());
         if (lvl.getBlockEntity(signPos) instanceof SignBlockEntity sign) {
             List<Component> lines = switch (role) {
-                case "drop" -> List.of(Component.literal("Drop Chest"), Component.literal("Đồ chung"),
-                        Component.literal(c.workerId.toUpperCase(Locale.ROOT)), Component.empty());
-                case "output" -> List.of(Component.literal("Mined Goods"), Component.literal("Đồ đào được"),
-                        Component.literal(c.workerId.toUpperCase(Locale.ROOT)), Component.empty());
+                case "drop" -> List.of(Component.literal("Drop Chest"),
+                        Component.literal(c.workerId.toUpperCase(Locale.ROOT)), Component.empty(), Component.empty());
+                case "output" -> List.of(Component.literal("Mined Goods"),
+                        Component.literal(c.workerId.toUpperCase(Locale.ROOT)), Component.empty(), Component.empty());
                 default -> List.of(Component.literal(c.workerId.toUpperCase(Locale.ROOT)),
                         Component.literal("Pay Chest"), Component.literal(c.ownerName), Component.empty());
             };

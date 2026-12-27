@@ -73,7 +73,6 @@ def _contains_banned_word(text: str, banned_words: list[str]) -> bool:
 def validate_bark_batch(
     raw_batch: dict[str, Any] | None,
     *,
-    lang: str,
     target_player: str,
     online_players: set[str],
     banned_words: list[str],
@@ -145,10 +144,9 @@ class CombatBarkManager:
         *,
         rcon: AsyncRconClient,
         messages: MessageCatalog,
-        archetypes: dict[str, dict[str, dict[str, list[str]]]],
+        archetypes: dict[str, dict[str, list[str]]],
         enabled: bool = True,
         llm_enabled: bool = True,
-        lang: str = "en",
         bark_timeout_sec: float = 2.0,
     ) -> None:
         self.rcon = rcon
@@ -156,7 +154,6 @@ class CombatBarkManager:
         self.archetypes = archetypes
         self.enabled = enabled
         self.llm_enabled = llm_enabled
-        self.lang = "vi" if str(lang).lower() == "vi" else "en"
         self.bark_timeout_sec = bark_timeout_sec
         self._last_two: dict[tuple[str, str], deque[str]] = {}
         self._last_player_chat_at: dict[str, float] = {}
@@ -190,14 +187,12 @@ class CombatBarkManager:
                 self._fight_drafts.pop(k, None)
 
     def _pick_static_line(self, npc_id: str, cfg: dict[str, Any], cue_code: str, player: str) -> str | None:
-        lang = self.lang
-        custom = (cfg.get("combat_lines") or {}).get(cue_code) or {}
-        pool = custom.get(lang) or custom.get("en")
+        custom = (cfg.get("combat_lines") or {}).get(cue_code)
+        pool = custom
         if not pool:
             arch = archetype_for_npc(npc_id, cfg)
             arch_map = self.archetypes.get(arch) or self.archetypes.get("knight") or {}
-            entry = arch_map.get(cue_code) or {}
-            pool = entry.get(lang) or entry.get("en") or []
+            pool = arch_map.get(cue_code)
         if not pool:
             return None
         hist = self._last_two.setdefault((npc_id.lower(), cue_code), deque(maxlen=2))
@@ -255,7 +250,7 @@ class CombatBarkManager:
         snapshot: dict[str, Any],
     ) -> tuple[str, str]:
         """Strictly server-recorded telemetry context (NO raw chat or chat-derived memories!)."""
-        lang_lbl = "Vietnamese (no digits, no stats, do NOT use 'hắn' or 'ả')" if self.lang == "vi" else "English (no digits, no stats)"
+        lang_lbl = "English (no digits, no stats)"
         sys_prompt = (
             f"Draft concise Western Fantasy in-character combat taunts for {npc_name} ({npc_archetype}).\n"
             f"Language: {lang_lbl}.\n"
@@ -278,7 +273,7 @@ class CombatBarkManager:
         ctx_obj = {
             "npc": npc_name,
             "nemesis_rank": nemesis_rank,
-            "nemesis_weakness": self.messages.weakness_phrase(nemesis_weakness, self.lang) if nemesis_weakness else "",
+            "nemesis_weakness": self.messages.weakness_phrase(nemesis_weakness) if nemesis_weakness else "",
             "record_npc_wins": wins,
             "record_npc_losses": losses,
             "dossier_summary": (dossier_summary or "")[:240],
@@ -353,10 +348,9 @@ class CombatBarkManager:
         if not isinstance(raw_batch, dict):
             self.metrics_llm_dropped += 1
             return False
-        banned = self.messages.banned_bark_words.get(self.lang, []) + self.messages.banned_bark_words.get("en", [])
+        banned = self.messages.banned_bark_words
         clean_batch = validate_bark_batch(
             raw_batch,
-            lang=self.lang,
             target_player=player,
             online_players=online_players,
             banned_words=banned,

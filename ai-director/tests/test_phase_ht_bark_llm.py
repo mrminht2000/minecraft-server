@@ -273,10 +273,9 @@ class TestPhaseHtBarkLlm(unittest.IsolatedAsyncioTestCase):
         }
         clean = validate_bark_batch(
             raw,
-            lang="en",
             target_player="Alice",
             online_players={"Alice", "Bob"},
-            banned_words=["idiot", "hắn", "ả"],
+            banned_words=["idiot"],
         )
         self.assertEqual(clean, {"KITED": ["Keep running, archer!"], "SHIELDED": ["Nice plank, turtle."]})
 
@@ -286,9 +285,9 @@ class TestPhaseHtBarkLlm(unittest.IsolatedAsyncioTestCase):
             "KITED", "FLEEING", "RETURNED", "HIGH_GROUND", "HIDING", "TRAPPED",
             "SHIELDED", "PLAYER_HEALS", "BIG_HIT", "COMBO", "NPC_LOW", "ALLY_DOWN", "LONG_FIGHT",
         ])}
-        capped = validate_bark_batch(big_all, lang="en", target_player="Alice", online_players={"Alice"}, banned_words=[])
+        capped = validate_bark_batch(big_all, target_player="Alice", online_players={"Alice"}, banned_words=[])
         self.assertEqual(sum(len(v) for v in capped.values()), 16)
-        self.assertEqual(sum(len(v) for v in validate_bark_batch(big, lang="en", target_player="Alice", online_players={"Alice"}, banned_words=[]).values()), 2)
+        self.assertEqual(sum(len(v) for v in validate_bark_batch(big, target_player="Alice", online_players={"Alice"}, banned_words=[]).values()), 2)
 
     async def test_ht16_ten_min_squad_capped_at_four_calls_and_metrics(self) -> None:
         director, mem, _, _ = await make_director(self.tmp_dir)

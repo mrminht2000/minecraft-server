@@ -42,7 +42,7 @@ from .combat_harness import (
     process_match_report,
 )
 from .config import Settings
-from .fallback_engine import FallbackContext, _is_vietnamese, fallback_decide, parse_bridge_material
+from .fallback_engine import FallbackContext, fallback_decide, parse_bridge_material
 from .guardrails import GuardedActionExecutor, compass_direction, safe_int, sanitize_player
 from .llm_brain import LLMBrain, NpcDecision
 from .log_watcher import LogEvent
@@ -225,7 +225,8 @@ CONVERSATION_STYLE_RULE = (
     "- Speak like a real character in live chat — NEVER write speeches, lists, or long explanations.\n"
     "- Keep `speech` strictly 1 short sentence (or 2 very brief punchy phrases): ~8-22 words, MAX 130 characters.\n"
     "- Stay vivid in Western Fantasy tone matching your personality (gruff, witty, solemn, sly, warm, or fierce).\n"
-    "- Answer directly; no filler greetings or repeating the player's question."
+    "- Answer directly; no filler greetings or repeating the player's question.\n"
+    "- Players may write in Vietnamese: understand it, but ALWAYS answer in English."
 )
 
 MERCHANT_MOVE_RULE = (
@@ -324,10 +325,7 @@ class WorldDirector(WorkerDeskMixin):
         self.rcon = rcon
         self.memory = memory
         self.brain = brain
-        self.messages = MessageCatalog.load(
-            self.settings.personas_dir / "messages.yaml",
-            default_lang=self.settings.message_lang,
-        )
+        self.messages = MessageCatalog.load(self.settings.personas_dir / "messages.yaml")
         self.guardrails = GuardedActionExecutor(
             rcon, memory, messages=self.messages, kestrel_enabled=self.settings.worker_kestrel
         )
@@ -345,7 +343,6 @@ class WorldDirector(WorkerDeskMixin):
             archetypes=self.combat_bark_archetypes,
             enabled=self.settings.combat_barks,
             llm_enabled=self.settings.combat_bark_llm,
-            lang=self.settings.message_lang,
         )
         self.role_cfgs: dict[str, dict[str, Any]] = {
             item["id"]: item for item in self._load_yaml("special_roles.yaml")["npcs"]
@@ -855,10 +852,9 @@ class WorldDirector(WorkerDeskMixin):
         except Exception as exc:  # noqa: BLE001
             log.debug("_handle_combat_snapshot_async error: %s", exc)
 
-    def _msg(self, key: str, *, lang: str | None = None, **kwargs: Any) -> str:
+    def _msg(self, key: str, **kwargs: Any) -> str:
         return self.messages.format(
             key,
-            lang=lang,
             picker=lambda pkey, opts: self._pick_variant("system", pkey, opts),
             **kwargs,
         )
@@ -1510,13 +1506,9 @@ class WorldDirector(WorkerDeskMixin):
         return active.is_companion or active.stance == "hostile"
 
     @staticmethod
-    def _neutral_leave_line(bot_display: str, target_p: str, reason: str, *, vi: bool = False) -> str:
+    def _neutral_leave_line(bot_display: str, target_p: str, reason: str) -> str:
         if reason == "stalemate_3m":
-            if vi:
-                return f"Trận này chẳng ngã ngũ, {target_p}. Ta tạm lui bước — hẹn lần sau tái đấu."
             return f"This clash finds no end, {target_p}. I take my leave for now — until we meet again."
-        if vi:
-            return f"Không còn thấy bóng {target_p} quanh đây. Ta tạm rút lui."
         return f"No sign of {target_p} nearby. I will withdraw for now."
     # =========================================================================
     async def handle_log_event(self, ev: LogEvent) -> None:
@@ -1625,7 +1617,7 @@ class WorldDirector(WorkerDeskMixin):
                     active.display_name,
                     cfg["title"],
                     cfg["chat_color"],
-                    self._neutral_leave_line(active.display_name, target_p or "traveler", reason, vi=self.settings.message_lang == "vi"),
+                    self._neutral_leave_line(active.display_name, target_p or "traveler", reason),
                     cfg["icon"],
                     to_player=target_p or None,
                     origin=active.mc_name,
@@ -1650,7 +1642,7 @@ class WorldDirector(WorkerDeskMixin):
                     active.display_name,
                     cfg["title"],
                     cfg["chat_color"],
-                    self._neutral_leave_line(active.display_name, target_p or "traveler", "stalemate_3m", vi=self.settings.message_lang == "vi"),
+                    self._neutral_leave_line(active.display_name, target_p or "traveler", "stalemate_3m"),
                     cfg["icon"],
                     to_player=target_p or None,
                     origin=active.mc_name,
@@ -2328,30 +2320,16 @@ class WorldDirector(WorkerDeskMixin):
                     self._pending_quest_abandon.pop(player.lower(), None)
                     q_rows = await self.memory.get_active_quests(player)
                     q_match = next((r for r in q_rows if int(r["id"]) == int(pend_ab["quest_id"])), None)
-                    is_vi_ab = bool(pend_ab.get("is_vi"))
                     if q_match and await self._abandon_quest_with_lock(player, q_match):
-                        done_msg = (
-                            f"Đã bỏ nhiệm vụ của {pend_ab['npc_name']}. Chờ 30 phút trước khi nhận việc mới từ NPC này."
-                            if is_vi_ab
-                            else f"Dropped your task from {pend_ab['npc_name']}. Wait 30m before taking another from them."
-                        )
+                        done_msg = f"Dropped your task from {pend_ab['npc_name']}. Wait 30m before taking another from them."
                         await self.rcon.system_notice(player, done_msg, "yellow")
                     else:
-                        none_msg = (
-                            "Nhiệm vụ đó đã đóng rồi."
-                            if is_vi_ab
-                            else "That task is already closed."
-                        )
+                        none_msg = "That task is already closed."
                         await self.rcon.system_notice(player, none_msg, "gray")
                     return
                 if scope_ok and is_abandon_deny(confirm_text):
                     self._pending_quest_abandon.pop(player.lower(), None)
-                    is_vi_ab = bool(pend_ab.get("is_vi"))
-                    keep_msg = (
-                        f"Giữ lại nhiệm vụ của {pend_ab['npc_name']}."
-                        if is_vi_ab
-                        else f"Keeping your task from {pend_ab['npc_name']}."
-                    )
+                    keep_msg = f"Keeping your task from {pend_ab['npc_name']}."
                     await self.rcon.system_notice(player, keep_msg, "green")
                     return
                 # The player moved on: a later "ok" about something else must not drop the quest.
@@ -3247,11 +3225,10 @@ class WorldDirector(WorkerDeskMixin):
         intent, hint = detect_quest_chat_intent(message, has_active=bool(quests))
         if intent is None or not (quests or names_quest(message)):
             return None
-        is_vi = _is_vietnamese(message)
         if intent == "abandon_quest":
-            return await self._handle_abandon_quest_tool(player, "god_aetherion", hint=hint, is_vi=is_vi)
+            return await self._handle_abandon_quest_tool(player, "god_aetherion", hint=hint)
         speech, lines = await self._handle_quest_info_tool(
-            player, "god_aetherion", message, mode=intent.replace("quest_info_", ""), is_vi=is_vi
+            player, "god_aetherion", message, mode=intent.replace("quest_info_", "")
         )
         if lines:
             await self.rcon.send_lines(sanitize_player(player), lines)
@@ -3959,7 +3936,6 @@ class WorldDirector(WorkerDeskMixin):
             if len(evictable) < deficit:
                 msg = self._msg(
                     "ascension_cap",
-                    lang=("vi" if _is_vietnamese(message) else None),
                 )
                 await self.rcon.system_notice(p, msg, "yellow")
                 return
@@ -4746,16 +4722,16 @@ class WorldDirector(WorkerDeskMixin):
         return "[" + ",".join(recipes) + "]"
 
     _MYTHIC_ADVANCEMENT_HINTS: dict[str, str] = {
-        "minecraft:nether/summon_wither": "hãy tự mình đối mặt Wither trước đã (summon and face the Wither yourself first)",
-        "minecraft:end/elytra": "hãy tự mình chinh phục End City và tìm đôi cánh trước đã (claim your own wings in an End City first)",
-        "minecraft:adventure/minecraft_trials_edition": "hãy tự mình chinh phục Trial Chambers trước đã (brave the Trial Chambers yourself first)",
+        "minecraft:nether/summon_wither": "summon and face the Wither yourself first",
+        "minecraft:end/elytra": "claim your own wings in an End City first",
+        "minecraft:adventure/minecraft_trials_edition": "brave the Trial Chambers yourself first",
     }
 
     @classmethod
     def _advancement_hint(cls, adv_id: str) -> str:
         return cls._MYTHIC_ADVANCEMENT_HINTS.get(
             adv_id,
-            "hãy tự mình vượt qua thử thách huyền thoại đó trước đã (prove yourself on that trial first)",
+            "prove yourself on that trial first",
         )
 
     async def _player_has_advancement(self, player: str, adv_id: str) -> bool:
@@ -5339,7 +5315,7 @@ class WorldDirector(WorkerDeskMixin):
         )
         style_hint = (
             f"Express this through your persona ({prof.archetype}; {prof.temperament}; {prof.speech_quirk}). "
-            "No profanity, no real-world insults (in-game deeds ONLY). Match the player's language (EN or VI). "
+            "No profanity, no real-world insults (in-game deeds ONLY). "
             "NEVER mention commands, IDs, or tool names."
         )
         parts = [tier_cue, reason_line, soften, nag, style_hint]
@@ -5372,21 +5348,15 @@ class WorldDirector(WorkerDeskMixin):
                 item_name = item_id.split(":")[-1].replace("_", " ")
                 have = await self.guardrails._count_item(p, item_id)
                 missing = max(0, need - have)
-                en = (
+                text = (
                     f"turn in my task ({item_name} ready)"
                     if missing == 0
                     else f"finish my task (missing {missing} {item_name})"
                 )
-                vi = (
-                    f"trả nhiệm vụ của ta (đã đủ {item_name})"
-                    if missing == 0
-                    else f"làm nốt nhiệm vụ của ta (còn thiếu {missing} {item_name})"
-                )
             else:
                 rem = max(0, int(q["required_count"]) - int(q.get("progress", 0)))
-                en = "turn in your bandit hunt task" if rem == 0 else f"slay {rem} roaming bandit for my task"
-                vi = "trả nhiệm vụ săn cướp cho ta" if rem == 0 else f"hạ {rem} tên cướp cho nhiệm vụ của ta"
-            opts.append({"kind": "complete_quest", "en": en, "vi": vi, "rep": 0})
+                text = "turn in your bandit hunt task" if rem == 0 else f"slay {rem} roaming bandit for my task"
+            opts.append({"kind": "complete_quest", "text": text, "rep": 0})
         else:
             # 2. New quest from this NPC if under daily cap (3/day/NPC) and active cap (2 total)
             all_active = await self.memory.get_active_quests(player)
@@ -5394,16 +5364,14 @@ class WorldDirector(WorkerDeskMixin):
             if len(all_active) < 2 and done_today < 3:
                 opts.append({
                     "kind": "offer_quest",
-                    "en": "take a redemption task from me (0 Emeralds, Guild Rep)",
-                    "vi": "nhận nhiệm vụ chuộc lỗi của ta (0 Emerald, tăng danh vọng Guild)",
+                    "text": "take a redemption task from me (0 Emeralds, Guild Rep)",
                     "rep": 0,
                 })
 
         # 3. Slay roaming bandits (+3 x tier)
         opts.append({
             "kind": "slay_bandit",
-            "en": "slay roaming bandits (+3 x tier Guild Rep)",
-            "vi": "hạ cướp lang thang (+3 x tier danh vọng Guild)",
+            "text": "slay roaming bandits (+3 x tier Guild Rep)",
             "rep": 3,
         })
 
@@ -5412,8 +5380,7 @@ class WorldDirector(WorkerDeskMixin):
         if ok_abs:
             opts.append({
                 "kind": "absolution",
-                "en": "God's Absolution rite (+20 Rep, 12 Emerald + 1 Golden Apple)",
-                "vi": "nghi thức chuộc tội của Thần (+20 danh vọng, 12 Emerald + 1 Táo vàng)",
+                "text": "God's Absolution rite (+20 Rep, 12 Emerald + 1 Golden Apple)",
                 "rep": 20,
             })
 
@@ -5422,8 +5389,7 @@ class WorldDirector(WorkerDeskMixin):
             ev_rep = 20 if self.active_world_event.kind == "crimson_hunt" else 15
             opts.append({
                 "kind": "world_event",
-                "en": f"help clear the active World Event (+{ev_rep} Rep)",
-                "vi": f"giải cứu trong sự kiện đang diễn ra (+{ev_rep} danh vọng)",
+                "text": f"help clear the active World Event (+{ev_rep} Rep)",
                 "rep": ev_rep,
             })
 
@@ -5437,24 +5403,15 @@ class WorldDirector(WorkerDeskMixin):
         self._redemption_hint_at[key] = now
         return True
 
-    def _rehabilitation_speech(self, npc_id: str, player: str, is_vi: bool) -> str:
-        if is_vi:
-            by_npc = {
-                "orin": f"Hừ... khá đấy {player}. Nợ cũ coi như xong, rèn gì cứ nói.",
-                "lyra": f"Ngọn đèn lại ấm rồi, {player}. Hội đã tha thứ cho bạn.",
-                "barnaby": f"Tuyệt vời! Sổ nợ gạch tên rồi {player}, quay lại làm ăn thôi!",
-                "aldric": f"Một chương chuộc lỗi đáng ghi sử, {player}. Hội đón bạn trở lại.",
-                "vesper": f"Án Guild gỡ rồi đấy {player}. Giờ thì vàng của ngươi lại có giá.",
-            }
-            return by_npc.get(npc_id, f"Được rồi {player}, Guild đã gỡ án cho bạn — ta lại sẵn sàng giao dịch.")
-        by_npc_en = {
+    def _rehabilitation_speech(self, npc_id: str, player: str) -> str:
+        by_npc = {
             "orin": f"Hmph... fair work, {player}. Your slate's clean — speak if you need steel.",
             "lyra": f"The lantern burns warm again, {player}. The Guild welcomes you back.",
             "barnaby": f"Splendid! Ledger cleared, {player} — let's talk proper coin again!",
             "aldric": f"A worthy chapter of redemption, {player}. The Guild restores your standing.",
             "vesper": f"The Guild's grudge is lifted, {player}. Your coin spends cleanly once more.",
         }
-        return by_npc_en.get(npc_id, f"Fair enough, {player} — your Guild standing is restored. We may trade again.")
+        return by_npc.get(npc_id, f"Fair enough, {player} — your Guild standing is restored. We may trade again.")
 
     async def _talk_to_role_npc(
         self, player: str, npc_id: str, message: str, received_at: float | None = None
@@ -5497,10 +5454,8 @@ class WorldDirector(WorkerDeskMixin):
         red_opts: list[dict[str, Any]] = []
         if is_traitor:
             red_opts = (await self.redemption_options(player, npc_id))[:2]
-            opt_lines = "; ".join(o["en"] for o in red_opts)
-            low_rep_block += (
-                f"ALLOWED REDEMPTION PATHS (max 2, cite ONLY these exact facts/numbers, invent NONE): {opt_lines}.\n"
-            )
+            opt_lines = "; ".join(o["text"] for o in red_opts)
+            low_rep_block += f"ALLOWED REDEMPTION PATHS (max 2, cite ONLY these exact facts/numbers, invent NONE): {opt_lines}.\n"
 
         # Daily Rare Mythic Champion Stock + High-Reputation Special Deal (disabled for Guild traitors)
         if is_traitor:
@@ -5582,7 +5537,7 @@ class WorldDirector(WorkerDeskMixin):
             )
         if npc_id == "aldric" and self.settings.worker_kestrel and not is_traitor:
             wares_rule += (
-                f"\n- You may also offer hiring Kestrel the Farstrider ({self._worker_quote('kestrel', 'en')}) "
+                f"\n- You may also offer hiring Kestrel the Farstrider ({self._worker_quote('kestrel')}) "
                 "using tool {\"tool\":\"hire_kestrel\",\"args\":{}} when the player asks for scouting, maps, or guidance.\n"
             )
         if npc_id == "thorne" and self.settings.companion_v2 and not is_traitor:
@@ -5621,7 +5576,7 @@ class WorldDirector(WorkerDeskMixin):
                         guide_line=guide_line,
                         low_rep_lines={
                             k: cfg[k]
-                            for k in ("low_rep_scorned_en", "low_rep_scorned_vi", "low_rep_hated_en", "low_rep_hated_vi")
+                            for k in ("low_rep_scorned", "low_rep_hated")
                             if isinstance(cfg.get(k), list)
                         },
                         line_picker=lambda key, opts: self._pick_variant(npc_id, key, opts),
@@ -5655,16 +5610,11 @@ class WorldDirector(WorkerDeskMixin):
             tool_name = "none"
             decision.tool = "none"
             tier_key = "low_rep_hated" if rep <= -50 else "low_rep_scorned"
-            lang_key = f"{tier_key}_{'vi' if _is_vietnamese(message) else 'en'}"
-            ref_pool = cfg.get(lang_key) if isinstance(cfg.get(lang_key), list) else []
+            ref_pool = cfg.get(tier_key) or []
             if ref_pool:
-                decision.speech = self._pick_variant(npc_id, lang_key, ref_pool).replace("{player}", player)
+                decision.speech = self._pick_variant(npc_id, tier_key, ref_pool).replace("{player}", player)
             else:
-                decision.speech = (
-                    f"Hội đang từ chối giao dịch với ngươi, {player} — xin việc chuộc lỗi đi."
-                    if _is_vietnamese(message)
-                    else f"The Guild refuses trade with you, {player} — ask for a redemption task instead."
-                )
+                decision.speech = f"The Guild refuses trade with you, {player} — ask for a redemption task instead."
             decision.memory_note = ""
             decision.memory_tags = []
 
@@ -5714,10 +5664,9 @@ class WorldDirector(WorkerDeskMixin):
                 trade_note = ""
         elif tool_name in {"hire_mira", "hire_tomas", "hire_dorin", "hire_kestrel"} and not is_traitor:
             wtype = tool_name[len("hire_"):]
-            w_lang = self._worker_lang(message)
-            ok, note = await self._hire_worker(player, wtype, via_merchant=True, lang=w_lang)
+            ok, note = await self._hire_worker(player, wtype, via_merchant=True)
             if ok:
-                decision.speech = self._msg("worker_on_the_way", lang=w_lang, npc=self._worker_first_name(wtype))
+                decision.speech = self._msg("worker_on_the_way", npc=self._worker_first_name(wtype))
                 await self._worker_say(player, wtype, note)
             else:
                 decision.speech = note
@@ -5728,65 +5677,51 @@ class WorldDirector(WorkerDeskMixin):
                 decision.speech = f"Steady now, {player} — {note}"
                 trade_note = ""
         elif tool_name == "offer_quest":
-            is_vi_msg = _is_vietnamese(message)
-            ok, note, q_reason, q_meta = await self._offer_dynamic_quest_detailed(player, npc_id, cfg["display_name"], is_vi=is_vi_msg)
+            ok, note, q_reason, q_meta = await self._offer_dynamic_quest_detailed(player, npc_id, cfg["display_name"])
             if ok:
                 self._reset_low_rep_nag(npc_id, player)
             else:
-                decision.speech = self._quest_failure_speech(npc_id, player, q_reason, is_vi_msg, q_meta)
+                decision.speech = self._quest_failure_speech(npc_id, player, q_reason, q_meta)
             trade_note = note or ""
         elif tool_name == "quest_info":
-            is_vi_msg = _is_vietnamese(message)
             info_mode = str(decision.args.get("mode", "")).strip().lower() if isinstance(decision.args, dict) else ""
             if info_mode not in {"list", "where", "guide"}:
                 info_mode = q_chat_intent.replace("quest_info_", "") if (q_chat_intent and q_chat_intent.startswith("quest_info_")) else "list"
             info_speech, send_ledger_lines = await self._handle_quest_info_tool(
-                player, npc_id, message, mode=info_mode, is_vi=is_vi_msg
+                player, npc_id, message, mode=info_mode
             )
             decision.speech = info_speech
             if send_ledger_lines:
                 await self.rcon.send_lines(sanitize_player(player), send_ledger_lines)
         elif tool_name == "abandon_quest":
-            is_vi_msg = _is_vietnamese(message)
             arg_hint = str(decision.args.get("npc_id", "")).strip().lower() if isinstance(decision.args, dict) else ""
             ab_speech = await self._handle_abandon_quest_tool(
-                player, npc_id, hint=(arg_hint or q_chat_npc_hint), is_vi=is_vi_msg
+                player, npc_id, hint=(arg_hint or q_chat_npc_hint)
             )
             decision.speech = ab_speech
         elif tool_name == "complete_quest":
-            is_vi_msg = _is_vietnamese(message)
             rep_before_q = await self.memory.get_reputation(player, "valoria_guild")
-            ok, note, q_reason, q_meta = await self._try_complete_quest_detailed(player, npc_id, cfg["display_name"], is_vi=is_vi_msg)
+            ok, note, q_reason, q_meta = await self._try_complete_quest_detailed(player, npc_id, cfg["display_name"])
             if ok:
                 self._reset_low_rep_nag(npc_id, player)
                 rep_after_q = await self.memory.get_reputation(player, "valoria_guild")
                 if is_guild_traitor(rep_before_q) and not is_guild_traitor(rep_after_q):
-                    decision.speech = self._rehabilitation_speech(npc_id, player, is_vi_msg)
+                    decision.speech = self._rehabilitation_speech(npc_id, player)
             else:
-                decision.speech = self._quest_failure_speech(npc_id, player, q_reason, is_vi_msg, q_meta)
+                decision.speech = self._quest_failure_speech(npc_id, player, q_reason, q_meta)
             trade_note = note or ""
         elif tool_name == "unlock_vip_discount" and cfg.get("vip_trades") and not is_traitor:
             rep_req = 15 if npc_id == "vesper" else 10
             rep_cur = syn_rep if npc_id == "vesper" else rep
             faction_lbl = "Shadow Syndicate" if npc_id == "vesper" else "Valoria Guild"
             if vip_unlocked:
-                if _is_vietnamese(message):
-                    decision.speech = f"Kho VIP đã mở sẵn cho ngươi rồi, {player} — cứ chọn món muốn mua đi!"
-                else:
-                    decision.speech = f"My VIP stock is already open to you, {player} — just name what you wish to buy!"
+                decision.speech = f"My VIP stock is already open to you, {player} — just name what you wish to buy!"
             elif rep_cur >= rep_req:
                 await self.memory.set_kv(f"vip_{npc_id}:{player.lower()}", True)
                 vip_unlocked = True
                 trade_note = f"{cfg['display_name']} unlocked secret VIP stock for you (buy via chat)!"
             else:
-                if _is_vietnamese(message):
-                    decision.speech = (
-                        f"Chưa đủ danh vọng {faction_lbl} ({rep_cur}/{rep_req}), {player} — ta chưa thể mở kho VIP được."
-                    )
-                else:
-                    decision.speech = (
-                        f"Your {faction_lbl} reputation is too low ({rep_cur}/{rep_req}), {player} — VIP stock stays locked."
-                    )
+                decision.speech = f"Your {faction_lbl} reputation is too low ({rep_cur}/{rep_req}), {player} — VIP stock stays locked."
 
         # Scheduled Trial Herald (`Archon Valen`): natural-language Ascension Trial activation (blocked for traitors!)
         wants_trial = (
@@ -5829,12 +5764,8 @@ class WorldDirector(WorkerDeskMixin):
             red_opts_after = (await self.redemption_options(player, npc_id))[:2]
             if red_opts_after:
                 needed = max(0, -19 - rep)
-                if _is_vietnamese(message):
-                    guide_opts = "; ".join(o["vi"] for o in red_opts_after)
-                    hint_msg = f"Danh vọng Guild: {rep} (còn thiếu {needed} để lên -19). Cách chuộc lỗi: {guide_opts}."
-                else:
-                    guide_opts = "; ".join(o["en"] for o in red_opts_after)
-                    hint_msg = f"Guild Rep: {rep} ({needed} needed to reach -19). Redeem: {guide_opts}."
+                guide_opts = "; ".join(o["text"] for o in red_opts_after)
+                hint_msg = f"Guild Rep: {rep} ({needed} needed to reach -19). Redeem: {guide_opts}."
                 await self.rcon.system_notice(player, hint_msg, "yellow")
         # Physical low-reputation attitude emote (never attacks player for low rep!)
         if low_rep_tier != "normal" and role_mc:
@@ -6035,7 +5966,7 @@ class WorldDirector(WorkerDeskMixin):
         agreed = bool(quoted and time.time() <= quoted["expires_at"] and is_consent(message))
         try:
             decision = NpcDecision(
-                self._msg("builder_bridge_start", lang="vi" if _is_vietnamese(message) else quoted["lang"]),
+                self._msg("builder_bridge_start"),
                 "friendly", "start_bridge", {}, 0, "",
             ) if agreed else await self.brain.decide(
                 system_prompt=b_cfg["system_prompt"] + CONVERSATION_STYLE_RULE,
@@ -6101,10 +6032,7 @@ class WorldDirector(WorkerDeskMixin):
                     await self.memory.set_cooldown(f"builder:wand:{p_key}", 0)
                     note = "Given Guild Surveyor's Wand"
                 else:
-                    if _is_vietnamese(message):
-                        speech = f"Hôm nay ta đã đưa đủ 3 cây Gậy Khảo Sát cho {p} rồi — ngày mai hãy xin thêm nhé!"
-                    else:
-                        speech = f"I've already handed you 3 Surveyor's Wands today, {p} — ask again tomorrow!"
+                    speech = f"I've already handed you 3 Surveyor's Wands today, {p} — ask again tomorrow!"
                     note = "Daily Surveyor's Wand limit reached (3/3)"
         elif tool == "list_blueprints":
             note = bp_list_raw
@@ -6236,7 +6164,6 @@ class WorldDirector(WorkerDeskMixin):
         self, p: str, tier: str, message: str, args: dict[str, Any], agreed: dict[str, Any] | None, speech: str
     ) -> tuple[str, str]:
         """Quote a bridge between the two marks, or start the one just agreed on. Returns (speech, note)."""
-        lang = agreed["lang"] if agreed else ("vi" if _is_vietnamese(message) else self.settings.message_lang)
         material = agreed["material"] if agreed else (
             parse_bridge_material(str(args.get("material", ""))) or parse_bridge_material(message) or "any_wood"
         )
@@ -6246,7 +6173,7 @@ class WorldDirector(WorkerDeskMixin):
             code = est[4:].split()[0].lower() if est.startswith("ERR ") else ""
             key = f"builder_bridge_{code}"
             if key in self.messages.messages:
-                return self._msg(key, lang=lang), ""
+                return self._msg(key), ""
             return self._builder_estimate_error_speech(p, "bridge", "none", est)
         ops = int(fields["ops"])
         fee, disc = await self._compute_builder_fee(p, ops, tier)
@@ -6256,14 +6183,14 @@ class WorldDirector(WorkerDeskMixin):
             )
             if ok_job:
                 return speech, f"-{fee}E (-{disc}%) • {job_res}"
-            return self._msg("builder_bridge_failed", lang=lang), self._humanize_system_note(job_res)
-        self._bridge_quotes[p.lower()] = {"material": material, "fee": fee, "lang": lang, "expires_at": time.time() + 120.0}
+            return self._msg("builder_bridge_failed"), self._humanize_system_note(job_res)
+        self._bridge_quotes[p.lower()] = {"material": material, "fee": fee, "expires_at": time.time() + 120.0}
         seconds = ops * {"apprentice": 24, "journeyman": 12, "grandmaster": 5}.get(tier, 12) / 20
         mats = ", ".join(
             f"{n} {item.replace('_', ' ')}" for item, _, n in (m.partition(":") for m in fields.get("mats", "").split(","))
         )
         return self._msg(
-            "builder_bridge_quote", lang=lang, length=fields.get("length", "?"), fee=fee, minutes=max(1, round(seconds / 60)),
+            "builder_bridge_quote", length=fields.get("length", "?"), fee=fee, minutes=max(1, round(seconds / 60)),
             mats=mats, start=fields.get("start", "?").replace(",", " "),
         ), ""
 
@@ -6682,24 +6609,17 @@ class WorldDirector(WorkerDeskMixin):
     async def _prepay_companion_turns_locked(
         self, player: str, act: ActiveRoamingNpc, req_turns: int
     ) -> tuple[bool, str]:
-        is_vi = self.settings.message_lang == "vi"
         cost = max(1, int(act.companion_unit_cost))
         cur_turns = max(0, act.companion_prepaid_emeralds) // cost
         headroom = max(0, 24 - cur_turns)
         if headroom <= 0:
-            msg = (
-                f"{act.display_name}: đã đạt trần trả trước tối đa 24 lượt (8 giờ)."
-                if is_vi else f"{act.display_name}: already at the maximum 24 prepaid turns (8 hours)."
-            )
+            msg = f"{act.display_name}: already at the maximum 24 prepaid turns (8 hours)."
             return False, msg
         turns = max(1, min(int(req_turns), headroom))
         needed = turns * cost
         p = sanitize_player(player)
         if not await self._take_emeralds_or_blocks(p, needed):
-            msg = (
-                f"{act.display_name}: cần {needed} Emerald (hoặc Emerald Block) cho {turns} lượt gia hạn ({turns * 20} phút)."
-                if is_vi else f"{act.display_name}: need {needed} Emeralds (or Emerald Blocks) for {turns} prepaid turn(s) ({turns * 20}m)."
-            )
+            msg = f"{act.display_name}: need {needed} Emeralds (or Emerald Blocks) for {turns} prepaid turn(s) ({turns * 20}m)."
             return False, msg
         if act.companion_banked:
             # The companion left while the Emeralds were being counted.
@@ -6708,10 +6628,7 @@ class WorldDirector(WorkerDeskMixin):
         act.companion_prepaid_emeralds += needed
         act.companion_low_warned = False
         await self._persist_active_companions()
-        msg = (
-            f"{act.display_name}: đã nạp trước {turns} lượt ({needed}E, tổng số dư {act.companion_prepaid_emeralds}E)."
-            if is_vi else f"{act.display_name}: prepaid {turns} turn(s) ({needed}E, balance {act.companion_prepaid_emeralds}E)."
-        )
+        msg = f"{act.display_name}: prepaid {turns} turn(s) ({needed}E, balance {act.companion_prepaid_emeralds}E)."
         return True, msg
 
     def _bank_companion(self, act: ActiveRoamingNpc) -> None:
@@ -6869,7 +6786,6 @@ class WorldDirector(WorkerDeskMixin):
             return True
         if not active.is_companion or active.companion_expires_at <= 0:
             return False
-        is_vi = self.settings.message_lang == "vi"
         rem = active.companion_expires_at - now
         if rem > 0:
             if (
@@ -6879,10 +6795,7 @@ class WorldDirector(WorkerDeskMixin):
                 and active.owner_player
             ):
                 active.companion_low_warned = True
-                warn = (
-                    f"{active.display_name}: sắp hết hợp đồng (~{max(1, int(rem // 60))} phút) — trả trước nếu muốn gia hạn."
-                    if is_vi else f"{active.display_name}: contract ending soon (~{max(1, int(rem // 60))}m) — prepay to renew."
-                )
+                warn = f"{active.display_name}: contract ending soon (~{max(1, int(rem // 60))}m) — prepay to renew."
                 await self.rcon.system_notice(active.owner_player, warn, "yellow")
             return False
 
@@ -6903,10 +6816,7 @@ class WorldDirector(WorkerDeskMixin):
                         )
                     except Exception:  # noqa: BLE001
                         pass
-                msg = (
-                    f"{active.display_name}: đã gia hạn thêm 20 phút từ số dư (còn {active.companion_prepaid_emeralds}E)."
-                    if is_vi else f"{active.display_name}: renewed for 20m from prepaid balance ({active.companion_prepaid_emeralds}E left)."
-                )
+                msg = f"{active.display_name}: renewed for 20m from prepaid balance ({active.companion_prepaid_emeralds}E left)."
                 await self.rcon.system_notice(active.owner_player, msg, "aqua")
             await self._persist_active_companions()
             return False
@@ -7012,144 +6922,82 @@ class WorldDirector(WorkerDeskMixin):
         npc_id: str,
         player: str,
         reason: str,
-        is_vi: bool,
         meta: dict[str, Any] | None = None,
     ) -> str:
         m = meta or {}
         missing = m.get("missing", 0)
         item = str(m.get("item", "items"))
-        lang = "vi" if is_vi else "en"
-        pools: dict[str, dict[str, list[str]]] = {
-            "pending": {"en": [self._msg("ledger_pending", lang="en")], "vi": [self._msg("ledger_pending", lang="vi")]},
-            "take_failed": {"en": [self._msg("ledger_retry", lang="en")], "vi": [self._msg("ledger_retry", lang="vi")]},
-            "missing_items": {
-                "en": [
-                    f"You're still short {missing} {item}, {player} — come back when your satchel is full.",
-                    f"Not enough yet, {player}. Bring {missing} more {item} to finish the task.",
-                ],
-                "vi": [
-                    f"Còn thiếu {missing} {item} nữa đấy, {player} — gom đủ rồi quay lại nhé.",
-                    f"Chưa đủ hàng đâu {player}, phải thêm {missing} {item} nữa mới xong việc.",
-                ],
-            },
-            "bandit_not_slain": {
-                "en": [
-                    f"You haven't dropped a roaming brigand yet, {player}. Come back once the deed is done.",
-                    f"No bandit scalp yet, {player} — hunt down a brigand first, then report back.",
-                ],
-                "vi": [
-                    f"Bạn chưa hạ tên cướp lang thang nào đâu, {player}. Xong việc rồi hãy quay lại.",
-                    f"Chưa có chiến tích cướp nào cả, {player} — đi hạ 1 tên cướp trước đi.",
-                ],
-            },
-            "daily_cap": {
-                "en": [
-                    f"That's already 3 tasks for me today, {player}. Come back tomorrow!",
-                    f"Ledger's full — you've hit your 3 daily tasks with me, {player}. Try again tomorrow.",
-                ],
-                "vi": [
-                    f"Hôm nay bạn đã xong đủ 3 nhiệm vụ của ta rồi, {player}. Mai quay lại nhé!",
-                    f"Hết 3 lượt nhiệm vụ hôm nay với ta rồi, {player} — ngày mai làm tiếp.",
-                ],
-            },
-            "max_active": {
-                "en": [
-                    f"You're already juggling 2 Guild tasks, {player}. Finish one before taking another!",
-                    f"Hands full, {player} — clear one of your 2 active tasks first.",
-                ],
-                "vi": [
-                    f"Bạn đang giữ 2 nhiệm vụ rồi, {player}. Xong bớt 1 việc rồi hẳn nhận thêm!",
-                    f"Không nhận thêm được đâu {player} — bạn đang ôm đủ 2 nhiệm vụ cùng lúc rồi.",
-                ],
-            },
-            "has_npc_quest": {
-                "en": [
-                    f"Finish the task I already gave you first, {player}.",
-                    f"One job at a time with me, {player} — complete your active errand first.",
-                ],
-                "vi": [
-                    f"Làm nốt nhiệm vụ ta đã giao trước đi đã, {player}.",
-                    f"Mỗi lúc một việc với ta thôi, {player} — xong nhiệm vụ đang giữ rồi tính tiếp.",
-                ],
-            },
-            "abandon_cooldown": {
-                "en": [
-                    f"You dropped my last errand too recently, {player}. Wait {m.get('time', '30m')} before asking again.",
-                    f"Easy, {player} — let the ink dry for {m.get('time', '30m')} after abandoning my previous task.",
-                ],
-                "vi": [
-                    f"Ngươi vừa bỏ việc của ta xong, {player}. Chờ thêm {m.get('time', '30m')} rồi quay lại xin nhé.",
-                    f"Đợi thêm {m.get('time', '30m')} đã {player} — vừa bỏ nhiệm vụ của ta xong mà.",
-                ],
-            },
-            "no_active_quest": {
-                "en": [
-                    f"You don't have an active task from me right now, {player}.",
-                    f"Nothing on my ledger for you yet, {player} — ask for a task first.",
-                ],
-                "vi": [
-                    f"Hiện bạn chưa có nhiệm vụ nào đang làm với ta cả, {player}.",
-                    f"Trong sổ chưa ghi việc nào cho bạn đâu, {player} — xin việc trước nhé.",
-                ],
-            },
+        pools: dict[str, list[str]] = {
+            "pending": [self._msg("ledger_pending")],
+            "take_failed": [self._msg("ledger_retry")],
+            "missing_items": [
+                f"You're still short {missing} {item}, {player} — come back when your satchel is full.",
+                f"Not enough yet, {player}. Bring {missing} more {item} to finish the task.",
+            ],
+            "bandit_not_slain": [
+                f"You haven't dropped a roaming brigand yet, {player}. Come back once the deed is done.",
+                f"No bandit scalp yet, {player} — hunt down a brigand first, then report back.",
+            ],
+            "daily_cap": [
+                f"That's already 3 tasks for me today, {player}. Come back tomorrow!",
+                f"Ledger's full — you've hit your 3 daily tasks with me, {player}. Try again tomorrow.",
+            ],
+            "max_active": [
+                f"You're already juggling 2 Guild tasks, {player}. Finish one before taking another!",
+                f"Hands full, {player} — clear one of your 2 active tasks first.",
+            ],
+            "has_npc_quest": [
+                f"Finish the task I already gave you first, {player}.",
+                f"One job at a time with me, {player} — complete your active errand first.",
+            ],
+            "abandon_cooldown": [
+                f"You dropped my last errand too recently, {player}. Wait {m.get('time', '30m')} before asking again.",
+                f"Easy, {player} — let the ink dry for {m.get('time', '30m')} after abandoning my previous task.",
+            ],
+            "no_active_quest": [
+                f"You don't have an active task from me right now, {player}.",
+                f"Nothing on my ledger for you yet, {player} — ask for a task first.",
+            ],
         }
-        chosen_pool = pools.get(reason, pools["no_active_quest"])[lang]
-        return self._pick_variant(npc_id, f"qfail_{reason}_{lang}", chosen_pool)
+        chosen_pool = pools.get(reason, pools["no_active_quest"])
+        return self._pick_variant(npc_id, f"qfail_{reason}", chosen_pool)
 
     async def _offer_dynamic_quest(self, player: str, npc_id: str, npc_name: str) -> tuple[bool, str]:
-        ok, note, _reason, _meta = await self._offer_dynamic_quest_detailed(player, npc_id, npc_name, is_vi=False)
+        ok, note, _reason, _meta = await self._offer_dynamic_quest_detailed(player, npc_id, npc_name)
         return ok, note
 
     async def _offer_dynamic_quest_detailed(
-        self, player: str, npc_id: str, npc_name: str, *, is_vi: bool = False
-    ) -> tuple[bool, str, str, dict[str, Any]]:
+        self, player: str, npc_id: str, npc_name: str) -> tuple[bool, str, str, dict[str, Any]]:
         async with self._quest_lock:
-            return await self._offer_dynamic_quest_locked(player, npc_id, npc_name, is_vi=is_vi)
+            return await self._offer_dynamic_quest_locked(player, npc_id, npc_name)
 
     async def _offer_dynamic_quest_locked(
-        self, player: str, npc_id: str, npc_name: str, *, is_vi: bool = False
-    ) -> tuple[bool, str, str, dict[str, Any]]:
+        self, player: str, npc_id: str, npc_name: str) -> tuple[bool, str, str, dict[str, Any]]:
         existing = await self.memory.get_active_quests(player, npc_id=npc_id)
         if existing:
-            msg = (
-                f"Nhiệm vụ đang làm: {existing[0]['summary']}"
-                if is_vi
-                else f"Active task: {existing[0]['summary']}"
-            )
+            msg = f"Active task: {existing[0]['summary']}"
             return False, msg, "has_npc_quest", {"summary": existing[0]["summary"]}
         ok_ab, rem_ab = await self.memory.check_cooldown(f"quest_abandon:{npc_id}:{player.lower()}")
         if not ok_ab:
-            wait_txt = format_time_left(rem_ab, "vi" if is_vi else "en")
-            msg = (
-                f"Bạn vừa bỏ nhiệm vụ của NPC này — hãy chờ {wait_txt}."
-                if is_vi
-                else f"You recently dropped a task from this NPC — wait {wait_txt}."
-            )
+            wait_txt = format_time_left(rem_ab)
+            msg = f"You recently dropped a task from this NPC — wait {wait_txt}."
             return False, msg, "abandon_cooldown", {"time": wait_txt}
         rep = await self.memory.get_reputation(player, "valoria_guild")
         is_redemption = is_guild_traitor(rep)
         if is_redemption:
             done_today = await self.memory.get_daily_count(f"quest_daily:{npc_id}:{player.lower()}")
             if done_today >= 3:
-                msg = (
-                    "Bạn đã hoàn thành đủ 3 nhiệm vụ của NPC này hôm nay — quay lại vào ngày mai!"
-                    if is_vi
-                    else "You have already completed 3 quests for me today — come back tomorrow!"
-                )
+                msg = "You have already completed 3 quests for me today — come back tomorrow!"
                 return False, msg, "daily_cap", {}
             pool = REDEMPTION_QUEST_POOLS.get(npc_id)
         else:
             pool = REGULAR_QUEST_POOLS.get(npc_id)
         if not pool:
-            return False, ("Hiện chưa có nhiệm vụ nào." if is_vi else "No tasks available right now."), "no_active_quest", {}
+            return False, ("No tasks available right now."), "no_active_quest", {}
         qtype, target, req_cnt, reward, summary = random.choice(pool)
         qid = await self.memory.create_quest(player, npc_id, npc_name, qtype, target, req_cnt, reward, summary)
         if qid is None:
-            msg = (
-                "Hãy hoàn thành bớt 1 trong 2 nhiệm vụ đang giữ trước!"
-                if is_vi
-                else "Finish one of your 2 active Guild quests first!"
-            )
+            msg = "Finish one of your 2 active Guild quests first!"
             return False, msg, "max_active", {}
         reward_lbl = "0 Emeralds — Guild Rep redemption" if reward == 0 else f"reward {reward} Emeralds"
         await self.memory.add_memory(
@@ -7157,42 +7005,32 @@ class WorldDirector(WorkerDeskMixin):
             importance=8, category="promise", tags=["quest", target.split(":")[-1]], pinned=True,
         )
         if reward == 0:
-            note = (
-                f"Nhiệm vụ chuộc lỗi mới: {summary} (Thưởng: 0 Emerald, tăng danh vọng Guild)"
-                if is_vi
-                else f"New Redemption Quest: {summary} (Reward: 0 Emeralds, Guild Rep)"
-            )
+            note = f"New Redemption Quest: {summary} (Reward: 0 Emeralds, Guild Rep)"
             return True, note, "ok", {}
-        note = (
-            f"Nhiệm vụ mới: {summary} (Thưởng: {reward} Emerald)"
-            if is_vi
-            else f"New Quest: {summary} (Reward: {reward} Emeralds)"
-        )
+        note = f"New Quest: {summary} (Reward: {reward} Emeralds)"
         return True, note, "ok", {}
 
     async def _try_complete_quest(self, player: str, npc_id: str, npc_name: str) -> tuple[bool, str]:
-        ok, note, _reason, _meta = await self._try_complete_quest_detailed(player, npc_id, npc_name, is_vi=False)
+        ok, note, _reason, _meta = await self._try_complete_quest_detailed(player, npc_id, npc_name)
         return ok, note
 
     async def _try_complete_quest_detailed(
-        self, player: str, npc_id: str, npc_name: str, *, is_vi: bool = False
-    ) -> tuple[bool, str, str, dict[str, Any]]:
+        self, player: str, npc_id: str, npc_name: str) -> tuple[bool, str, str, dict[str, Any]]:
         async with self._quest_lock:
-            return await self._try_complete_quest_locked(player, npc_id, npc_name, is_vi=is_vi)
+            return await self._try_complete_quest_locked(player, npc_id, npc_name)
 
     async def _try_complete_quest_locked(
-        self, player: str, npc_id: str, npc_name: str, *, is_vi: bool = False
-    ) -> tuple[bool, str, str, dict[str, Any]]:
+        self, player: str, npc_id: str, npc_name: str) -> tuple[bool, str, str, dict[str, Any]]:
         quests = await self.memory.get_active_quests(player, npc_id=npc_id)
         if not quests:
-            return False, ("Hiện chưa có nhiệm vụ nào với ta." if is_vi else "No active quest from me right now."), "no_active_quest", {}
+            return False, ("No active quest from me right now."), "no_active_quest", {}
         q = quests[0]
         p = sanitize_player(player)
-        pending = self._msg("ledger_pending", lang="vi" if is_vi else "en")
+        pending = self._msg("ledger_pending")
         for row in await self.memory.get_owed():
             if row["quest_id"] == q["id"]:
                 # An earlier turn-in lost its reply: finish that one, never take the items a second time.
-                settled = await self._settle_quest_take(row, is_vi=is_vi)
+                settled = await self._settle_quest_take(row)
                 if settled is None:
                     return False, pending, "pending", {}
                 if settled[0]:
@@ -7201,11 +7039,7 @@ class WorldDirector(WorkerDeskMixin):
         q_daily_key = f"quest_daily:{npc_id}:{player.lower()}"
         ok_q_day, _ = await self.memory.check_cooldown(q_daily_key, daily_limit=3)
         if not ok_q_day:
-            msg = (
-                "Bạn đã hoàn thành đủ 3 nhiệm vụ của NPC này hôm nay — quay lại vào ngày mai!"
-                if is_vi
-                else "You have already completed 3 quests for me today — come back tomorrow!"
-            )
+            msg = "You have already completed 3 quests for me today — come back tomorrow!"
             return False, msg, "daily_cap", {}
         if q["quest_type"] == "deliver_item":
             need = int(q["required_count"])
@@ -7217,34 +7051,24 @@ class WorldDirector(WorkerDeskMixin):
                 settled = await self._settle_quest_take(
                     {"token": token, "player": p, "item": q["target"], "count": need, "quest_id": q["id"]},
                     f"clear {p} {q['target']} {need}",
-                    is_vi=is_vi,
                 )
                 if settled is None:
                     return False, pending, "pending", {}
             if settled and settled[2] == "missing_items":
-                return False, self._msg("ledger_retry", lang="vi" if is_vi else "en"), "take_failed", {}
+                return False, self._msg("ledger_retry"), "take_failed", {}
             if not settled:
                 missing = max(1, need - have)
-                msg = (
-                    f"Còn thiếu {missing} {item_lbl} trong túi đồ (cần {need})!"
-                    if is_vi
-                    else f"You need {need} {item_lbl} in your inventory (missing {missing})!"
-                )
+                msg = f"You need {need} {item_lbl} in your inventory (missing {missing})!"
                 return False, msg, "missing_items", {"missing": missing, "item": item_lbl}
             return settled
         elif q["quest_type"] == "slay_bandit":
             if int(q["progress"]) < int(q["required_count"]):
-                msg = (
-                    "Hãy hạ 1 tên cướp lang thang trước, rồi quay lại trả nhiệm vụ!"
-                    if is_vi
-                    else "Vanquish a roaming brigand first, then return to claim your reward!"
-                )
+                msg = "Vanquish a roaming brigand first, then return to claim your reward!"
                 return False, msg, "bandit_not_slain", {}
-        return await self._close_quest(q, p, npc_id, is_vi=is_vi)
+        return await self._close_quest(q, p, npc_id)
 
     async def _settle_quest_take(
-        self, take: dict[str, Any], cmd: str = "", *, is_vi: bool = False
-    ) -> tuple[bool, str, str, dict[str, Any]] | None:
+        self, take: dict[str, Any], cmd: str = "") -> tuple[bool, str, str, dict[str, Any]] | None:
         """Finish a turn-in from its ledger row: close the quest, or give back what was taken. None: not confirmed yet."""
         got, _ = await self._run_once(take["token"], cmd)
         if got is None:
@@ -7252,7 +7076,7 @@ class WorldDirector(WorkerDeskMixin):
         q = await self.memory.get_quest(int(take["quest_id"]))
         result: tuple[bool, str, str, dict[str, Any]] = (False, "", "missing_items", {})
         if got >= int(take["count"]) and q:
-            result = await self._close_quest(q, take["player"], q["npc_id"], token=take["token"], is_vi=is_vi)
+            result = await self._close_quest(q, take["player"], q["npc_id"], token=take["token"])
         if not result[0]:
             await self.memory.add_owed(take["player"], [(take["item"], got)], replaces=take["token"])
             await self._deliver_owed_items(take["player"])
@@ -7264,14 +7088,14 @@ class WorldDirector(WorkerDeskMixin):
         async with self._quest_lock:
             for row in await self.memory.get_owed():
                 if row["quest_id"] is not None:
-                    settled = await self._settle_quest_take(row, is_vi=self.settings.message_lang == "vi")
+                    settled = await self._settle_quest_take(row)
                     if settled is None:
                         return
                     text = settled[1] or self._msg("ledger_retry")
                     await self.rcon.system_notice(row["player"], text, "gold")
 
     async def _close_quest(
-        self, q: dict[str, Any], player: str, npc_id: str, *, token: str = "", is_vi: bool = False
+        self, q: dict[str, Any], player: str, npc_id: str, *, token: str = ""
     ) -> tuple[bool, str, str, dict[str, Any]]:
         """Close the quest and book its reward in one DB commit, then pay it out."""
         p = sanitize_player(player)
@@ -7280,11 +7104,7 @@ class WorldDirector(WorkerDeskMixin):
         bond_bonus = 0 if is_redemption else (2 if int(rel_q.get("trust_score", 0)) >= 50 else 0)
         reward = 0 if is_redemption else (int(q["reward_emeralds"]) + bond_bonus)
         if not await self.memory.close_quest_owing(int(q["id"]), p, token, reward):
-            msg = (
-                "Nhiệm vụ này đã đóng rồi — đồ đã được hoàn lại."
-                if is_vi
-                else "That task was already closed — your items were returned."
-            )
+            msg = "That task was already closed — your items were returned."
             return False, msg, "no_active_quest", {}
         await self.memory.set_cooldown(f"quest_daily:{npc_id}:{player.lower()}", 0)
         eff_trust_q, eff_rep_q, fac_q = scale_trust_and_rep(npc_id, 4, 2)
@@ -7307,18 +7127,10 @@ class WorldDirector(WorkerDeskMixin):
         except Exception:  # noqa: BLE001
             pass
         if is_redemption:
-            note = (
-                f"Hoàn thành nhiệm vụ chuộc lỗi! +{eff_rep_q} danh vọng Guild (0 Emerald)"
-                if is_vi
-                else f"Redemption Quest Complete! +{eff_rep_q} Guild Rep (0 Emeralds)"
-            )
+            note = f"Redemption Quest Complete! +{eff_rep_q} Guild Rep (0 Emeralds)"
             return True, note, "ok", {}
-        bonus_txt = f" (gồm +{bond_bonus} thưởng gắn kết!)" if (is_vi and bond_bonus) else (f" (incl. +{bond_bonus} Sworn Bond bonus!)" if bond_bonus else "")
-        note = (
-            f"Hoàn thành nhiệm vụ! +{reward} Emerald{bonus_txt} & +{eff_rep_q} danh vọng"
-            if is_vi
-            else f"Quest Complete! +{reward} Emeralds{bonus_txt} & +{eff_rep_q} Rep"
-        )
+        bonus_txt = f" (incl. +{bond_bonus} Sworn Bond bonus!)" if bond_bonus else ""
+        note = f"Quest Complete! +{reward} Emeralds{bonus_txt} & +{eff_rep_q} Rep"
         return True, note, "ok", {}
 
     async def _handle_bounty_claim(self, player: str) -> None:
@@ -7359,7 +7171,7 @@ class WorldDirector(WorkerDeskMixin):
             if not mythic_offer or mythic_offer["id"] != trade_id:
                 req_adv = str(m_cfg.get("requires_advancement", "")).strip()
                 if req_adv and "UNWORTHY YET" in mythic_note:
-                    return False, f"Relic này chưa dành cho ngươi — {self._advancement_hint(req_adv)}."
+                    return False, f"This relic is not for you yet — {self._advancement_hint(req_adv)}."
                 return False, mythic_note or "that legendary relic is unavailable today or requires Champion of Valoria rank (Rep >= 40)."
             trades.append(mythic_offer)
 
@@ -7985,19 +7797,19 @@ class WorldDirector(WorkerDeskMixin):
         # Phase H1-H4 workers will register active contracts here; Bram is excluded from gathering hints.
         return set()
 
-    def _npc_location_hint(self, player: str, npc_id: str, lang: str) -> tuple[str, int | None, str]:
+    def _npc_location_hint(self, player: str, npc_id: str) -> tuple[str, int | None, str]:
         """Return (formatted_location_text, distance_or_none, direction_str) from live positions."""
         if npc_id == "god_aetherion":
-            return ("Gọi @god bất cứ lúc nào." if lang == "vi" else "Call @god anytime."), None, ""
+            return ("Call @god anytime."), None, ""
         active = self.active_roles.get(npc_id)
         p_pos = self.player_positions.get(player)
         if active and p_pos and p_pos[3] == active.dimension:
-            d_str, dist = compass_dir_and_dist((p_pos[0], p_pos[1], p_pos[2]), (active.x, active.y, active.z), lang=lang)
-            txt = f"Cách {dist} khối hướng {d_str}." if lang == "vi" else f"{dist} blocks {d_str}."
+            d_str, dist = compass_dir_and_dist((p_pos[0], p_pos[1], p_pos[2]), (active.x, active.y, active.z))
+            txt = f"{dist} blocks {d_str}."
             return txt, dist, d_str
-        return ("Đang đi xa." if lang == "vi" else "Away on the road."), None, ""
+        return ("Away on the road."), None, ""
 
-    async def _resolve_quest_ledger_entries(self, player: str, lang: str) -> list[dict[str, Any]]:
+    async def _resolve_quest_ledger_entries(self, player: str) -> list[dict[str, Any]]:
         """Build live ledger entries (re-counts player inventory right now!)."""
         p = sanitize_player(player)
         quests = await self.memory.get_active_quests(player)
@@ -8013,18 +7825,18 @@ class WorldDirector(WorkerDeskMixin):
                 obj_lbl = tg.split(":")[-1].replace("_", " ")
             else:
                 have = int(q.get("progress", 0))
-                obj_lbl = "tên cướp" if lang == "vi" else "brigand"
+                obj_lbl = "brigand"
             ready = have >= need
-            loc_txt, dist, d_str = self._npc_location_hint(player, nid, lang)
+            loc_txt, dist, d_str = self._npc_location_hint(player, nid)
             rew = int(q.get("reward_emeralds", 0))
             if nid == "god_aetherion":
-                rew_txt = "15 Đức tin, 2 táo vàng, 8 emerald." if lang == "vi" else "15 Favor, 2 golden apples, 8 emeralds."
+                rew_txt = "15 Favor, 2 golden apples, 8 emeralds."
             elif rew == 0:
-                rew_txt = "Danh vọng Guild." if lang == "vi" else "Guild rep."
+                rew_txt = "Guild rep."
             else:
-                rew_txt = f"{rew} emerald." if lang == "vi" else f"{rew} emeralds."
+                rew_txt = f"{rew} emeralds."
             exp_at = float(q.get("expires_at", 0.0) or 0.0)
-            exp_txt = (format_time_left(exp_at - now, lang) + ".") if exp_at > now else ""
+            exp_txt = (format_time_left(exp_at - now) + ".") if exp_at > now else ""
             entries.append({
                 "id": int(q["id"]),
                 "npc_id": nid,
@@ -8059,23 +7871,22 @@ class WorldDirector(WorkerDeskMixin):
                 "raw_count": int(od_q.get("progress", 0)),
                 "objective_label": str(od_q.get("target", "task")),
                 "ready": int(od_q.get("progress", 0)) >= int(od_q.get("required_count", 1)),
-                "location_txt": "làng/trading hall" if lang == "vi" else "village/trading hall",
+                "location_txt": "village/trading hall",
                 "distance": 0.0,
                 "direction": "",
-                "reward_txt": "Thân mật Odette." if lang == "vi" else "Odette affinity.",
+                "reward_txt": "Odette affinity.",
                 "expires_txt": "",
                 "self_only": True,
             })
         return entries
 
     async def _show_quest_ledger(self, player: str) -> None:
-        lang = self.settings.message_lang if self.settings.message_lang in {"en", "vi"} else "en"
-        entries = await self._resolve_quest_ledger_entries(player, lang)
+        entries = await self._resolve_quest_ledger_entries(player)
         completed = await self.memory.count_completed_quests(player)
-        lines = format_ledger_lines(entries, completed, lang)
+        lines = format_ledger_lines(entries, completed)
         await self.rcon.send_lines(sanitize_player(player), lines)
 
-    def _arm_quest_abandon(self, player: str, quest: dict[str, Any], scope_npc_id: str, is_vi: bool) -> str:
+    def _arm_quest_abandon(self, player: str, quest: dict[str, Any], scope_npc_id: str) -> str:
         npc_name = str(quest.get("npc_name", quest.get("npc_id", "NPC")))
         self._pending_quest_abandon[player.lower()] = {
             "quest_id": int(quest["id"]),
@@ -8083,17 +7894,10 @@ class WorldDirector(WorkerDeskMixin):
             "npc_name": npc_name,
             "scope_npc_id": scope_npc_id,
             "expires_at": time.time() + 30.0,
-            "is_vi": is_vi,
         }
-        return (
-            f"Bạn chắc chắn muốn bỏ nhiệm vụ của {npc_name}? Gõ 'ừ' trong 30 giây để xác nhận (không mất danh vọng, chờ 30 phút mới nhận lại)."
-            if is_vi
-            else f"Drop your task from {npc_name}? Say 'yes' within 30s to confirm (no rep loss, 30m wait for them)."
-        )
+        return f"Drop your task from {npc_name}? Say 'yes' within 30s to confirm (no rep loss, 30m wait for them)."
 
     async def _handle_quest_drop_command(self, player: str, target_tok: str) -> None:
-        lang = self.settings.message_lang if self.settings.message_lang in {"en", "vi"} else "en"
-        is_vi = lang == "vi"
         quests = await self.memory.get_active_quests(player)
         match = next(
             (
@@ -8105,19 +7909,14 @@ class WorldDirector(WorkerDeskMixin):
             None,
         )
         if not match:
-            msg = (
-                f"Không tìm thấy nhiệm vụ đang làm từ '{target_tok}'."
-                if is_vi
-                else f"No active task found from '{target_tok}'."
-            )
+            msg = f"No active task found from '{target_tok}'."
             await self.rcon.system_notice(player, msg, "yellow")
             return
-        prompt = self._arm_quest_abandon(player, match, scope_npc_id="cmd", is_vi=is_vi)
+        prompt = self._arm_quest_abandon(player, match, scope_npc_id="cmd")
         await self.rcon.system_notice(player, prompt, "yellow")
 
     async def _build_quest_grounding_block(self, player: str, npc_id: str, message: str) -> str:
-        lang = "vi" if _is_vietnamese(message) else "en"
-        entries = await self._resolve_quest_ledger_entries(player, lang)
+        entries = await self._resolve_quest_ledger_entries(player)
         parts: list[str] = []
         scoped = entries if npc_id == "aldric" else [e for e in entries if e["npc_id"] == npc_id]
         if scoped:
@@ -8140,10 +7939,9 @@ class WorldDirector(WorkerDeskMixin):
         return "\n".join(parts)
 
     async def _handle_quest_info_tool(
-        self, player: str, npc_id: str, message: str, *, mode: str, is_vi: bool
+        self, player: str, npc_id: str, message: str, *, mode: str
     ) -> tuple[str, list[str]]:
-        lang = "vi" if is_vi else "en"
-        entries = await self._resolve_quest_ledger_entries(player, lang)
+        entries = await self._resolve_quest_ledger_entries(player)
         own = next((e for e in entries if e["npc_id"] == npc_id), None)
         hired = self._hired_workers_for(player)
 
@@ -8154,23 +7952,18 @@ class WorldDirector(WorkerDeskMixin):
                     pair = (entries[0]["quest_type"], entries[0]["target"])
                 if not pair:
                     return (
-                        ("Ta chưa thấy món nào để tra trong sổ. Hãy nói rõ tên vật phẩm hoặc hỏi người giao việc."
-                         if is_vi else "Name the item you seek, or ask the merchant who gave the errand."),
+                        ("Name the item you seek, or ask the merchant who gave the errand."),
                         [],
                     )
-                tip = self.quest_guides.next_tip(player, pair[0], pair[1], lang, hired_workers=hired)
+                tip = self.quest_guides.next_tip(player, pair[0], pair[1], hired_workers=hired)
                 holder = next((e for e in entries if e["quest_type"] == pair[0] and e["target"] == pair[1]), None)
                 if holder and holder["npc_id"] != "aldric":
-                    tail = f" Hỏi {holder['npc_short']} để nghe chỉ dẫn kỹ hơn." if is_vi else f" Ask {holder['npc_short']} for finer tips."
+                    tail = f" Ask {holder['npc_short']} for finer tips."
                     return (tip + tail, [])
                 return (tip, [])
             completed = await self.memory.count_completed_quests(player)
-            lines = format_ledger_lines(entries, completed, lang)
-            speech = (
-                "Đây là toàn bộ ghi chép nhiệm vụ hiện tại của ngươi."
-                if is_vi
-                else "Here stands your full chronicle of active tasks."
-            )
+            lines = format_ledger_lines(entries, completed)
+            speech = "Here stands your full chronicle of active tasks."
             return (speech, lines)
 
         # Quest-giver NPC (detailed guide or own task status)
@@ -8180,17 +7973,15 @@ class WorldDirector(WorkerDeskMixin):
                 pair = (own["quest_type"], own["target"])
             if pair and (own or any(t == pair[1] for _qt, t, _c, _r, _s in REGULAR_QUEST_POOLS.get(npc_id, []) + REDEMPTION_QUEST_POOLS.get(npc_id, []))):
                 self_only = bool(own["self_only"]) if own else False
-                tip = self.quest_guides.next_tip(player, pair[0], pair[1], lang, hired_workers=hired, self_only=self_only)
+                tip = self.quest_guides.next_tip(player, pair[0], pair[1], hired_workers=hired, self_only=self_only)
                 return (tip, [])
         if own:
             completed = await self.memory.count_completed_quests(player)
-            lines = format_ledger_lines([own], completed, lang)
+            lines = format_ledger_lines([own], completed)
             if mode == "where":
                 return (f"{own['npc_short']}: {own['location_txt']}", lines)
             return (
-                f"Việc của ta hiện đạt {own['current_count']}/{own['required_count']} {own['objective_label']}."
-                if is_vi
-                else f"My task stands at {own['current_count']}/{own['required_count']} {own['objective_label']}.",
+                f"My task stands at {own['current_count']}/{own['required_count']} {own['objective_label']}.",
                 lines,
             )
 
@@ -8198,48 +7989,34 @@ class WorldDirector(WorkerDeskMixin):
         if entries:
             givers = ", ".join(e["npc_short"] for e in entries[:2])
             return (
-                (f"Ta không giữ sổ nhiệm vụ của người khác đâu, {player} — hãy hỏi Aldric hoặc {givers}."
-                 if is_vi else f"I keep no ledger of others' errands, {player} — ask Aldric or {givers}."),
+                (f"I keep no ledger of others' errands, {player} — ask Aldric or {givers}."),
                 [],
             )
         return (
-            (f"Hiện ta không có nhiệm vụ nào của ngươi, {player} — hãy hỏi Aldric hoặc gõ !quests."
-             if is_vi else f"I hold no task for you, {player} — ask Aldric or type !quests."),
+            (f"I hold no task for you, {player} — ask Aldric or type !quests."),
             [],
         )
 
     async def _handle_abandon_quest_tool(
-        self, player: str, npc_id: str, *, hint: str | None, is_vi: bool
+        self, player: str, npc_id: str, *, hint: str | None
     ) -> str:
         quests = await self.memory.get_active_quests(player)
         if not quests:
-            return (
-                "Ngươi hiện chưa có nhiệm vụ nào để bỏ."
-                if is_vi
-                else "You hold no active task to drop."
-            )
+            return "You hold no active task to drop."
         if npc_id == "aldric":
             if hint:
                 match = next((q for q in quests if str(q["npc_id"]).lower() == hint.lower()), None)
                 if match:
-                    return self._arm_quest_abandon(player, match, scope_npc_id="aldric", is_vi=is_vi)
+                    return self._arm_quest_abandon(player, match, scope_npc_id="aldric")
             if len(quests) == 1:
-                return self._arm_quest_abandon(player, quests[0], scope_npc_id="aldric", is_vi=is_vi)
+                return self._arm_quest_abandon(player, quests[0], scope_npc_id="aldric")
             names = ", ".join(self._short_npc_name(str(q["npc_id"]), str(q["npc_name"])) for q in quests)
-            return (
-                f"Ngươi muốn bỏ nhiệm vụ của ai? Hiện có: {names}."
-                if is_vi
-                else f"Which task should I cross out? Active: {names}."
-            )
+            return f"Which task should I cross out? Active: {names}."
         own = next((q for q in quests if str(q["npc_id"]).lower() == npc_id), None)
         if own:
-            return self._arm_quest_abandon(player, own, scope_npc_id=npc_id, is_vi=is_vi)
+            return self._arm_quest_abandon(player, own, scope_npc_id=npc_id)
         givers = ", ".join(self._short_npc_name(str(q["npc_id"]), str(q["npc_name"])) for q in quests[:2])
-        return (
-            f"Ta không hủy được việc do người khác giao, {player} — hãy hỏi Aldric hoặc {givers}."
-            if is_vi
-            else f"I cannot cancel another merchant's errand, {player} — ask Aldric or {givers}."
-        )
+        return f"I cannot cancel another merchant's errand, {player} — ask Aldric or {givers}."
 
     def _is_player_near_hostile_roaming(self, player: str, max_dist: float = 28.0) -> bool:
         p_pos = self.player_positions.get(player)
@@ -8258,7 +8035,6 @@ class WorldDirector(WorkerDeskMixin):
             self._raven_last_check_at = now
         if not should_check_items and not self._raven_bandit_ready_queue:
             return
-        lang = self.settings.message_lang if self.settings.message_lang in {"en", "vi"} else "en"
 
         # Drain queued bandit-quest-ready notices first (if safe!)
         kept_queue: list[tuple[str, int, str]] = []
@@ -8295,7 +8071,7 @@ class WorldDirector(WorkerDeskMixin):
             if self._is_player_near_hostile_roaming(player):
                 continue
 
-            entries = await self._resolve_quest_ledger_entries(player, lang)
+            entries = await self._resolve_quest_ledger_entries(player)
             if not entries:
                 continue
             last_sent = self._raven_last_sent_at.get(p_low, 0.0)

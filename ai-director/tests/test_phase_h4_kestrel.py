@@ -19,7 +19,6 @@ async def _make_h4_director(
     tmp_dir: Path,
     *,
     worker_kestrel: bool = True,
-    message_lang: str = "en",
     rcon: FakeRcon | None = None,
 ) -> tuple[WorldDirector, MemoryStore, FakeRcon]:
     settings = Settings(
@@ -30,7 +29,6 @@ async def _make_h4_director(
         whitelist_users={"P01", "AdminOp"},
         chat_cooldown_sec=0.0,
         worker_kestrel=worker_kestrel,
-        message_lang=message_lang,
     )
     mem = MemoryStore(settings.db_path)
     await mem.init()
@@ -114,7 +112,7 @@ class TestH4KestrelDirector(unittest.IsolatedAsyncioTestCase):
             return await orig_cmd(cmd)
 
         rc.command = fake_cmd  # type: ignore[method-assign]
-        d, mem, _ = await _make_h4_director(self.tmp_dir, worker_kestrel=True, message_lang="en", rcon=rc)
+        d, mem, _ = await _make_h4_director(self.tmp_dir, worker_kestrel=True, rcon=rc)
         try:
             await mem.set_kv("worker_unlocked:kestrel:p01", True)
             with patch.object(d.guardrails, "take_item", new=AsyncMock(return_value=True)) as mock_take:

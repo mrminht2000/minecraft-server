@@ -212,9 +212,9 @@ class TestLowRepReviewFixes(unittest.IsolatedAsyncioTestCase):
             rcon.log.clear()
             await director._talk_to_role_npc("P01", "orin", "cho tôi việc đi")
             npc_cap = [c for c in rcon.log if "execute at " in c and "tellraw " in c][-1]
-            sys_cap = [c for c in rcon.log if c.startswith("tellraw P01 ") and "Danh vọng" not in c][-1]
+            sys_cap = [c for c in rcon.log if c.startswith("tellraw P01 ") and "Guild Rep:" not in c][-1]
             self.assertIn("2", npc_cap)
-            self.assertIn("2 nhiệm vụ", sys_cap)
+            self.assertIn("2", sys_cap)
 
             # 4) Daily cap 3/day/NPC (VI)
             for _ in range(3):
@@ -222,9 +222,9 @@ class TestLowRepReviewFixes(unittest.IsolatedAsyncioTestCase):
             rcon.log.clear()
             await director._talk_to_role_npc("P01", "barnaby", "xin việc đi")
             npc_day = [c for c in rcon.log if "execute at " in c and "tellraw " in c][-1]
-            sys_day = [c for c in rcon.log if c.startswith("tellraw P01 ") and "Danh vọng" not in c][-1]
+            sys_day = [c for c in rcon.log if c.startswith("tellraw P01 ") and "Guild Rep:" not in c][-1]
             self.assertIn("3", npc_day)
-            self.assertIn("3 nhiệm vụ", sys_day)
+            self.assertIn("3", sys_day)
         finally:
             await mem.close()
 

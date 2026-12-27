@@ -10,7 +10,6 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
-import yaml
 
 from src.llm_brain import NpcDecision
 from src.log_watcher import parse_line_event
@@ -24,7 +23,7 @@ from src.worker_chat import (
 )
 from src.world_director import ActiveRoleNpc, WorldDirector
 from tests.fake_worker_server import WorkerServer
-from tests.fakes import PERSONAS_DIR, FakeBrain, make_director
+from tests.fakes import FakeBrain, make_director
 
 MERCHANTS = {"mira": "barnaby", "tomas": "freya", "dorin": "orin", "kestrel": "aldric"}
 ALL_FLAGS = {f"worker_{w}": True for w in ("mira", "tomas", "odette", "dorin", "kestrel")}
@@ -169,7 +168,7 @@ class TestGuildDirectory(WorkerCase):
         cases = (
             ("aldric", "who can I hire for mining?", "Orin", "128"), ("aldric", "hire Dorin", "Orin", "128"),
             ("aldric", "ta muốn thuê thợ đào hầm", "Orin", "128"), ("aldric", "thuê Mira", "Barnaby", "54"),
-            ("orin", "hire Kestrel", "Aldric", "4"), ("barnaby", "thuê Bram", "Cedric", "công trình"),
+            ("orin", "hire Kestrel", "Aldric", "4"), ("barnaby", "thuê Bram", "Cedric", "project"),
             ("freya", "can I hire Sera?", "Thorne", "12"), ("lyra", "who can build a house for me?", "Cedric", "project"),
             ("thorne", "hire Tomas", "Freya", "128"), ("cedric", "thuê ai chăn nuôi được?", "Freya", "128"),
         )
@@ -188,7 +187,7 @@ class TestGuildDirectory(WorkerCase):
 
     async def test_open_question_names_every_trade_and_keeps_the_own_offer(self) -> None:
         for text, words in (("anyone I can hire?", ("Barnaby for storage", "Thorne for fighters", "Shall I send for her?")),
-                            ("ta thuê được ai không?", ("xếp kho thì gặp Barnaby", "đào hầm thì gặp Orin", "Ta gọi cô ấy nhé?"))):
+                            ("ta thuê được ai không?", ("Barnaby for storage", "Orin for tunnels", "Shall I send for her?"))):
             shown = await self.say(f"@aldric {text}")
             for w in words:
                 self.assertIn(w, shown)
@@ -231,7 +230,7 @@ class TestGuildDirectory(WorkerCase):
 
         with patch.object(self.brain, "decide", new=offline):
             for merchant in (*MERCHANTS.values(), "thorne", "cedric"):
-                for text, word in (("who is Odette?", "villagers"), ("Odette là ai?", "dân làng"), ("where is Lyra?", "Starweaver"),
+                for text, word in (("who is Odette?", "villagers"), ("Odette là ai?", "villagers"), ("where is Lyra?", "Starweaver"),
                                    ("anyone I can hire?", "Thorne"), ("ta thuê được ai không?", "Cedric")):
                     if (merchant, word) in {("thorne", "Thorne"), ("cedric", "Cedric")}:
                         word = "me" if word == "Thorne" else "ta"
@@ -416,7 +415,7 @@ class TestControlAndUpkeep(WorkerCase):
         await self.hire("mira")
         self.server.refuse = {"humanai mira label": "ERR sign_in_use"}
         shown = await self.say("@mira rương này để gỗ và đá nhé")
-        self.assertIn("Xóa chữ đi", shown)
+        self.assertIn("clear", shown.lower())
 
     async def test_owner_keeps_control_after_director_restart_and_second_hirer(self) -> None:
         await self.hire("mira")
@@ -570,7 +569,7 @@ class TestOdetteTasks(WorkerCase):
             "qid": "q7", "day_key": "x", "status": "active", "quest_type": "slay_bandit", "target": "any",
             "required_count": 1, "progress": 0, "expires_at": time.time() + 999,
         })
-        self.assertTrue(any(e["npc_id"] == "odette" for e in await self.d._resolve_quest_ledger_entries("P01", "vi")))
+        self.assertTrue(any(e["npc_id"] == "odette" for e in await self.d._resolve_quest_ledger_entries("P01")))
         await self.d._advance_odette_bandit_quest("P01")
         self.assertEqual(self.server.quests_done, ["q7"])
         self.assertEqual(self.d._odette_daily_candidates("VILLAGERS none", gear_tier=1)[-1][0], "market_guard")
@@ -811,28 +810,20 @@ class TestNothingRawReachesPlayers(WorkerCase):
         "guide me to a village", "cancel trip", "switch to something else", "tình hình sao rồi", "nghỉ việc",
     )
 
-    async def _all_lines(self, lang: str) -> None:
-        await self.mem.close()
-        self.d, self.mem = await self.boot({"message_lang": lang})
+    async def test_every_intent_for_every_worker(self) -> None:
         for wtype in ("mira", "tomas", "odette", "dorin", "kestrel"):
             await self.hire(wtype)
         self.server.chest_in_sight["P01"] = "9,64,-9"
         broken = {f"humanai {t} ": "ERR some_internal_code id=7" for t in ("mira", "tomas", "odette", "dorin", "kestrel")}
-        outages = ({"humanai worker ": "ERR odd_code"}, {"humanai ": "Unknown or incomplete command"}) if lang == "en" else ()
+        outages = ({"humanai worker ": "ERR odd_code"}, {"humanai ": "Unknown or incomplete command"})
         for refuse in ({}, broken, *outages):
             self.server.refuse = refuse
             for wtype in ("mira", "tomas", "odette", "dorin", "kestrel"):
                 for line in self.LINES:
-                    with self.subTest(lang=lang, worker=wtype, line=line, refuse=list(refuse)):
+                    with self.subTest(worker=wtype, line=line, refuse=list(refuse)):
                         shown = await self.say(f"@{wtype} {line}")
                         self.assertTrue(shown, "every line gets an answer")
                         self.assertIsNone(RAW.search(shown), shown)
-
-    async def test_every_intent_for_every_worker_in_english(self) -> None:
-        await self._all_lines("en")
-
-    async def test_every_intent_for_every_worker_in_vietnamese(self) -> None:
-        await self._all_lines("vi")
 
     async def test_events_and_stop_reasons_are_sentences(self) -> None:
         for reason in ("output_full", "no_cobble", "done", "obstacle:claimed:Bob", "obstacle:player_built", "chest_unloaded", "brand_new_code"):
@@ -848,19 +839,15 @@ class TestNothingRawReachesPlayers(WorkerCase):
         for raw in ("_full", "obstacle", "claimed", "no_", "_code", "minecraft:diamond"):
             self.assertNotIn(raw, shown)
 
-    async def test_missing_chest_and_error_are_told_in_both_languages(self) -> None:
-        words = {"en": ("the produce chest near 1, 2, 3", "Say 'continue'"), "vi": ("rương nông sản gần 1, 2, 3", "Nói 'tiếp tục'")}
-        for lang, (chest, error) in words.items():
-            await self.mem.close()
-            self.d, self.mem = await self.boot({"message_lang": lang})
-            before = len(self.server.log)
-            await self.event("WORKER_STOP_REASON tomas P01 produce_missing @1,2,3")
-            await self.event("WORKER_STOP_REASON mira P01 error")
-            told = [c for c in self.server.log[before:] if "tellraw" in c]
-            self.assertEqual(len(told), 2)
-            self.assertIn(chest, told[0])
-            self.assertIn(error, told[1])
-            self.assertNotIn("_missing", told[0])
+    async def test_missing_chest_and_error_are_told(self) -> None:
+        before = len(self.server.log)
+        await self.event("WORKER_STOP_REASON tomas P01 produce_missing @1,2,3")
+        await self.event("WORKER_STOP_REASON mira P01 error")
+        told = [c for c in self.server.log[before:] if "tellraw" in c]
+        self.assertEqual(len(told), 2)
+        self.assertIn("the produce chest near 1, 2, 3", told[0])
+        self.assertIn("Say 'continue'", told[1])
+        self.assertNotIn("_missing", told[0])
 
     async def test_raw_text_from_the_language_model_is_replaced(self) -> None:
         await self.hire("dorin")
@@ -915,13 +902,6 @@ class TestParsing(unittest.TestCase):
         self.assertEqual([(p.kind, p.length, p.target_y, p.direction) for p in parts],
                          [("stairs_down", 0, -54, ""), ("horizontal", 200, None, "north")])
         self.assertEqual(parse_tunnel_plan("đào hầm năm mươi khối")[0].direction, "")
-
-    def test_worker_messages_exist_in_both_languages(self) -> None:
-        raw = yaml.safe_load((PERSONAS_DIR / "messages.yaml").read_text(encoding="utf-8"))["messages"]
-        for key, entry in raw.items():
-            if key.startswith("worker_"):
-                holes = [set(re.findall(r"{(\w+)}", entry[lang])) for lang in ("en", "vi")]
-                self.assertEqual(holes[0], holes[1], key)
 
 
 if __name__ == "__main__":

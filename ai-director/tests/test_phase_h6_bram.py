@@ -22,7 +22,6 @@ async def _make_h6_director(
     *,
     bram_contract_v2: bool = True,
     bram_move_enabled: bool = True,
-    message_lang: str = "en",
     rcon: FakeRcon | None = None,
 ) -> tuple[WorldDirector, MemoryStore, FakeRcon]:
     settings = Settings(
@@ -34,7 +33,6 @@ async def _make_h6_director(
         chat_cooldown_sec=0.0,
         bram_contract_v2=bram_contract_v2,
         bram_move_enabled=bram_move_enabled,
-        message_lang=message_lang,
     )
     mem = MemoryStore(settings.db_path)
     await mem.init()

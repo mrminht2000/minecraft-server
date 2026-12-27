@@ -9,12 +9,10 @@ from __future__ import annotations
 
 import random
 import re
-import unicodedata
 from dataclasses import dataclass
 from typing import Any, Callable
 
 from .llm_brain import NpcDecision
-from .memory_store import normalize_fts_text as _strip_vi
 from .personality import evaluate_message_resonance, get_personality, is_guild_traitor
 from .quest_ledger import detect_quest_chat_intent, is_quest_turn_in, names_quest
 from .worker_chat import mentions
@@ -48,85 +46,16 @@ class FallbackContext:
     line_picker: Callable[[str, list[str]], str] | None = None
 
 
+_WORD_ENDINGS = ("s", "es", "d", "ed", "ing", "er", "ers")
+
+
 def _has_any(text: str, keywords: tuple[str, ...]) -> bool:
-    plain = _strip_vi(text)
-    for k in keywords:
-        k_low = k.lower()
-        k_plain = _strip_vi(k)
-        # Use strict word boundaries for short tokens so e.g. "gỗ" ("go") NEVER matches "@god" or "good"!
-        if len(k_plain) <= 4 and k_plain.replace(" ", "").isalnum():
-            if re.search(rf"(?<![a-z0-9]){re.escape(k_low)}(?![a-z0-9])", text) or re.search(
-                rf"(?<![a-z0-9]){re.escape(k_plain)}(?![a-z0-9])", plain
-            ):
-                return True
-        else:
-            if (k_low in text) or (k_plain in plain):
-                return True
-    return False
+    """Whole words only, longer ones also as "guards", "cursed" or "guarding". Typed accents count, so "không" is
+    not "kho" and "giờ" is not "gió"."""
+    def forms(k: str) -> tuple[str, ...]:
+        return (k, *(k + end for end in _WORD_ENDINGS)) if len(k) >= 4 and k.isascii() else (k, f"{k}s")
 
-
-def _has_word(text: str, words: tuple[str, ...]) -> bool:
-    """Whole-word/phrase match on accent-stripped text, allowing optional plural 's'."""
-    plain = _strip_vi(text)
-    for w in words:
-        w_plain = _strip_vi(w).strip()
-        if w_plain and re.search(rf"(?<![a-z0-9]){re.escape(w_plain)}s?(?![a-z0-9])", plain):
-            return True
-    return False
-
-
-_VI_STRONG_PHRASES: tuple[str, ...] = (
-    "xin chao", "o dau", "o day", "the nao", "thu thach", "cong nap",
-    "troi sang", "troi quang", "troi mua", "het mua", "hoi mau",
-    "giup toi", "giup minh", "cho toi", "cho minh", "xay nha", "xay dung",
-    "don kho", "sap xep", "bao nhieu", "lai day", "di chuyen", "san phang",
-    "doi nha", "bo qua", "tha cho", "vung an toan", "bao ve", "danh du",
-    "phuoc lanh", "ban do", "ban hang", "mua hang", "mua ban", "nguoi choi",
-    "ve nha", "thue tho", "muon mua", "toi muon", "minh muon", "lam on",
-    "cam on", "tam biet", "ban oi", "than oi", "duoc khong", "khong can",
-    "co the", "dung lai", "nhu the", "bao gio", "tu bo", "an uong", "di ngu",
-    "ban la ai", "hom nay", "co gi moi", "mo kho", "met qua", "doi qua",
-    "cuu voi", "xin it", "xin do an",
-)
-
-_VI_STRONG_WORDS: frozenset[str] = frozenset({
-    "chao", "toi", "minh", "khong", "giup", "chuong", "thue", "xay", "duoc",
-    "nguoi", "troi", "vang", "cuoc", "ruong", "kiem", "giap", "chet", "giet",
-    "danh", "cuop", "thien", "phai", "nhung", "cua", "nhieu", "nhanh", "ngoc",
-    "nuoc", "tuong", "thap", "quang", "xong", "tiep", "phuoc", "lanh", "thach",
-    "chuyen", "phang", "ngay", "thang", "xuong", "muon", "truoc", "cung",
-    "nhau", "tuyet", "cuu", "voi", "giuong",
-})
-
-_VI_SOFT_WORDS: frozenset[str] = frozenset({
-    "nha", "kho", "mua", "mau", "cho", "di", "dau", "bac", "tay", "nam",
-    "lai", "vao", "het", "gia", "tien", "cau", "nhe", "vay", "sao", "cong",
-    "thoi", "nua", "cang", "vua", "roi", "xin", "cai",
-})
-
-_VI_COLLISION_WORDS: frozenset[str] = frozenset({
-    "ban", "to", "an", "day", "sang", "go", "da", "hang", "ve", "do", "hay",
-    "co", "em", "anh", "chi", "be", "den", "map", "may", "lam", "nay", "oi",
-    "dong", "lang", "lua", "don", "lo",
-})
-
-
-def _is_vietnamese(text: str) -> bool:
-    raw = unicodedata.normalize("NFC", (text or "")).lower()
-    if _strip_vi(raw) != raw:
-        return True
-    tokens = [tok.strip("'") for tok in re.findall(r"[a-z']+", raw) if tok.strip("'")]
-    if not tokens:
-        return False
-    padded = f" {' '.join(tokens)} "
-    if any(f" {phrase} " in padded for phrase in _VI_STRONG_PHRASES):
-        return True
-    if any(tok in _VI_STRONG_WORDS for tok in tokens):
-        return True
-    soft_count = sum(1 for tok in tokens if tok in _VI_SOFT_WORDS)
-    if soft_count >= 2:
-        return True
-    return soft_count >= 1 and any(tok in _VI_COLLISION_WORDS for tok in tokens)
+    return any(mentions(text, *forms(k)) if any(ch.isalnum() for ch in k) else k in text for k in keywords)
 
 
 def fallback_decide(ctx: FallbackContext, default_speech: str) -> NpcDecision:
@@ -146,8 +75,6 @@ def fallback_decide(ctx: FallbackContext, default_speech: str) -> NpcDecision:
         return _role_fallback(ctx, msg, default_speech)
 
     speech = default_speech
-    if _is_vietnamese(ctx.message) and not _is_vietnamese(speech):
-        speech = f"Chào {ctx.player}, ta đang nghe ngươi nói đây — cần chuyện gì cứ lên tiếng!"
     return NpcDecision(
         speech=speech,
         emotion="neutral",
@@ -459,9 +386,8 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
             )
 
     if _has_any(clean_msg, ("follow me", "come with me", "walk with me", "drift with me", "đi theo", "di theo", "theo ta", "theo tôi", "theo toi")):
-        is_vi = _is_vietnamese(msg)
         return NpcDecision(
-            speech=(f"Ta sẽ lơ lửng theo sau ngươi, {player}." if is_vi else f"I shall drift at thy back, {player}."),
+            speech=f"I shall drift at thy back, {player}.",
             emotion="friendly",
             tool="follow_player",
             args={},
@@ -469,9 +395,8 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
             memory_note="",
         )
     if _has_any(clean_msg, ("stay here", "stay put", "wait here", "stop following", "ở lại", "o lai", "dừng lại", "dung lai", "đứng yên", "dung yen")):
-        is_vi = _is_vietnamese(msg)
         return NpcDecision(
-            speech=(f"Ta sẽ tĩnh tại nơi này, {player}." if is_vi else f"I shall linger peacefully here, {player}."),
+            speech=f"I shall linger peacefully here, {player}.",
             emotion="solemn",
             tool="stay_here",
             args={},
@@ -698,7 +623,6 @@ def _builder_fallback(player: str, msg: str, live_world: dict[str, Any] | None =
 def _roaming_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> NpcDecision:
     npc = ctx.npc_id
     p = ctx.player
-    is_vi = _is_vietnamese(ctx.message)
 
     pay_words = (
         "take the iron", "here's the iron", "here is the iron", "here is the toll",
@@ -921,11 +845,7 @@ def _roaming_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") 
     if npc in {"vanguard", "duskshot", "acolyte"}:
         if _has_any(msg, hostile_words):
             return NpcDecision(
-                speech=(
-                    f"Giữ vững đội hình! Đội Thử Thách Valoria không lùi bước, {p}!"
-                    if is_vi
-                    else f"Hold the line! Valoria's Trial Squad yields to no one, {p}!"
-                ),
+                speech=f"Hold the line! Valoria's Trial Squad yields to no one, {p}!",
                 emotion="hostile",
                 tool="escalate_combat",
                 args={},
@@ -934,9 +854,7 @@ def _roaming_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") 
             )
         return NpcDecision(
             speech=(
-                f"Đứng nghiêm, {p} — Đội Thử Thách Valoria chỉ rút kiếm khi ngươi sẵn sàng giao đấu!"
-                if is_vi
-                else (default_speech or f"Stand ready, {p} — Valoria's Trial Squad awaits your challenge.")
+                default_speech or f"Stand ready, {p} — Valoria's Trial Squad awaits your challenge."
             ),
             emotion="warning",
             tool="none",
@@ -984,15 +902,6 @@ def _roaming_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") 
 
     # Friendly Rowan the Ranger (ONLY for rowan — never bleed into other roaming NPCs!)
     if npc == "rowan":
-        if is_vi:
-            return NpcDecision(
-                speech=f"Chào người bạn đường {p}! Ta là Rowan — nhớ thắp đuốc kỹ, bọn Riven và Vexia hay lảng vảng quanh rừng lúc chạng vạng lắm.",
-                emotion="friendly",
-                tool="none",
-                args={},
-                reputation_delta=1,
-                memory_note="",
-            )
         prefix = "Good to see my trusted ally" if ctx.familiarity in {"Familiar", "Confidant"} or ctx.trust_score >= 15 else "Good seeing a friendly face"
         return NpcDecision(
             speech=random.choice([
@@ -1010,18 +919,9 @@ def _roaming_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") 
     # All other roaming NPCs (biome specialists, squad members, Morrigan, Corvus, etc.) keep their OWN YAML persona voice!
     if _has_any(msg, hostile_words):
         return NpcDecision(
-            speech=(f"Ngươi muốn thử thép sao, {p}? Được thôi!" if is_vi else f"You want steel, {p}? Then draw your weapon!"),
+            speech=f"You want steel, {p}? Then draw your weapon!",
             emotion="hostile",
             tool="escalate_combat",
-            args={},
-            reputation_delta=0,
-            memory_note="",
-        )
-    if is_vi:
-        return NpcDecision(
-            speech=f"Chào {p}, ngươi đang đứng trước {npc.capitalize()} đấy — có chuyện gì thì nói rõ ra!",
-            emotion="warning",
-            tool="none",
             args={},
             reputation_delta=0,
             memory_note="",
@@ -1038,7 +938,6 @@ def _roaming_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") 
 
 def _companion_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> NpcDecision:
     p = ctx.player
-    is_vi = _is_vietnamese(ctx.message)
     comp_names = {
         "sera": "Sera",
         "finn": "Finn",
@@ -1048,11 +947,7 @@ def _companion_fallback(ctx: FallbackContext, msg: str, default_speech: str = ""
     name = comp_names.get(ctx.npc_id, ctx.npc_id.capitalize())
     if _has_any(msg, ("guard", "stay", "hold", "defend", "wait here", "canh", "đứng đây", "giữ nhà")):
         return NpcDecision(
-            speech=(
-                f"Rõ rồi, {p}! {name} sẽ giữ vững vị trí này và chặn mọi kẻ địch."
-                if is_vi
-                else f"Understood, {p}! {name} will hold this post and strike down any foe who dares approach."
-            ),
+            speech=f"Understood, {p}! {name} will hold this post and strike down any foe who dares approach.",
             emotion="solemn",
             tool="companion_guard",
             args={},
@@ -1061,11 +956,7 @@ def _companion_fallback(ctx: FallbackContext, msg: str, default_speech: str = ""
         )
     if _has_any(msg, ("follow", "come", "with me", "move", "đi theo", "theo tôi", "đi nào")):
         return NpcDecision(
-            speech=(
-                f"Theo sát ngay đây, {p}! {name} sẵn sàng yểm trợ ngươi."
-                if is_vi
-                else f"Right behind you, {p}! {name} is at your flank — lead the way."
-            ),
+            speech=f"Right behind you, {p}! {name} is at your flank — lead the way.",
             emotion="friendly",
             tool="companion_follow",
             args={},
@@ -1074,24 +965,11 @@ def _companion_fallback(ctx: FallbackContext, msg: str, default_speech: str = ""
         )
     if _has_any(msg, ("dismiss", "rest", "farewell", "leave", "bye", "nghỉ đi", "về đi", "tạm biệt")):
         return NpcDecision(
-            speech=(
-                f"Rất hân hạnh được sát cánh cùng ngươi, {p}. Cần thì cứ ghé Hội Lính Đánh Thuê gọi {name} nhé!"
-                if is_vi
-                else f"It has been an honor fighting beside you, {p}. Call upon the Mercenary Guild whenever you need {name} again!"
-            ),
+            speech=f"It has been an honor fighting beside you, {p}. Call upon the Mercenary Guild whenever you need {name} again!",
             emotion="friendly",
             tool="companion_dismiss",
             args={},
             reputation_delta=1,
-            memory_note="",
-        )
-    if is_vi:
-        return NpcDecision(
-            speech=f"{name} luôn sẵn sàng, {p}! Bảo ta đi theo, canh gác, hoặc nghỉ ngơi bất cứ lúc nào.",
-            emotion="friendly",
-            tool="none",
-            args={},
-            reputation_delta=0,
             memory_note="",
         )
     bond = "old friend" if ctx.familiarity in {"Familiar", "Confidant"} else "commander"
@@ -1208,7 +1086,6 @@ def _match_natural_trade(npc: str, msg: str, vip_unlocked: bool) -> tuple[str, s
 def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> NpcDecision:
     npc = ctx.npc_id
     p = ctx.player
-    is_vi = _is_vietnamese(ctx.message)
 
     # Shared bilingual quest ledger/guide/abandon intent detection (works for BOTH normal & low-rep!)
     q_intent, q_npc_hint = detect_quest_chat_intent(ctx.message, has_active=bool(ctx.active_quest_summary))
@@ -1222,7 +1099,7 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
         q_intent = None  # "where is Orin?" asks about Orin, not about a task
     if q_intent == "abandon_quest":
         return NpcDecision(
-            speech=("Ngươi chắc chắn muốn bỏ nhiệm vụ chứ?" if is_vi else "Are you sure you wish to drop that task?"),
+            speech="Are you sure you wish to drop that task?",
             emotion="solemn",
             tool="abandon_quest",
             args=({"npc_id": q_npc_hint} if q_npc_hint else {}),
@@ -1235,7 +1112,7 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
         if q_npc_hint:
             args_info["npc_id"] = q_npc_hint
         return NpcDecision(
-            speech=("Để ta xem sổ nhiệm vụ." if is_vi else "Let me check the quest ledger."),
+            speech="Let me check the quest ledger.",
             emotion="friendly",
             tool="quest_info",
             args=args_info,
@@ -1246,16 +1123,16 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
     # Reputation lockout for known Guild traitors (always checks Valoria Guild rep, never Syndicate!)
     if is_guild_traitor(ctx.reputation):
         # Quest turn-in / offer must still work offline so players can redeem themselves!
-        if is_quest_turn_in(ctx.message) or _has_word(msg, ("done",)):
+        if is_quest_turn_in(ctx.message) or _has_any(msg, ("done",)):
             return NpcDecision(
-                speech=(f"Để ta kiểm tra đồ ngươi mang tới, {p}." if is_vi else f"Let me inspect what you brought, {p}."),
+                speech=f"Let me inspect what you brought, {p}.",
                 emotion="warning",
                 tool="complete_quest",
                 args={},
                 reputation_delta=0,
                 memory_note="",
             )
-        if _has_word(msg, (
+        if _has_any(msg, (
             "quest", "task", "errand", "work", "job", "chore", "redeem",
             "what do i need to do", "how to raise rep", "how do i fix",
             "nhiệm vụ", "việc gì", "nhận việc", "xin việc", "làm việc",
@@ -1265,11 +1142,7 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
             if ctx.active_quest_summary:
                 # Mentioning the quest is not handing it in: never consume items here.
                 return NpcDecision(
-                    speech=(
-                        f"Ngươi đang giữ việc dở đấy, {p}: {ctx.active_quest_summary[:120]}."
-                        if is_vi
-                        else f"Finish the task you already hold, {p}: {ctx.active_quest_summary[:120]}."
-                    ),
+                    speech=f"Finish the task you already hold, {p}: {ctx.active_quest_summary[:120]}.",
                     emotion="warning",
                     tool="quest_info",
                     args={"mode": "list"},
@@ -1277,11 +1150,7 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
                     memory_note="",
                 )
             return NpcDecision(
-                speech=(
-                    f"Được thôi, {p} — nhận việc chuộc lỗi này đi, không có Emerald đâu."
-                    if is_vi
-                    else f"Fine, {p} — take this redemption task. Zero Emeralds, only Guild standing."
-                ),
+                speech=f"Fine, {p} — take this redemption task. Zero Emeralds, only Guild standing.",
                 emotion="warning",
                 tool="offer_quest",
                 args={},
@@ -1289,17 +1158,12 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
                 memory_note="",
             )
         tier_key = "low_rep_hated" if ctx.reputation <= -50 else "low_rep_scorned"
-        lang_key = f"{tier_key}_{'vi' if is_vi else 'en'}"
-        pool = (ctx.low_rep_lines or {}).get(lang_key) or []
+        pool = (ctx.low_rep_lines or {}).get(tier_key) or []
         if pool:
-            tmpl = ctx.line_picker(lang_key, pool) if ctx.line_picker else random.choice(pool)
+            tmpl = ctx.line_picker(tier_key, pool) if ctx.line_picker else random.choice(pool)
             speech = tmpl.replace("{player}", p)
         else:
-            speech = (
-                f"Hội đang quay lưng với ngươi, {p} — xin việc chuộc lỗi đi."
-                if is_vi
-                else f"The Guild scorns you, {p} — ask for a redemption task instead."
-            )
+            speech = f"The Guild scorns you, {p} — ask for a redemption task instead."
         return NpcDecision(
             speech=speech,
             emotion="warning",
@@ -1337,16 +1201,22 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
             reputation_delta=-2,
             memory_note=f"{p} offended {npc} by mentioning {reaction.matched_dislikes[0]}.",
         )
-    if reaction.matched_likes and not _has_any(msg, ("buy", "purchase", "mua", "quest", "nhiệm vụ", "discount", "vip", "hire", "thue", "curse", "trial")):
-        return NpcDecision(
-            speech=f"Hah, now you speak my language, {p}! Mentioning '{reaction.matched_likes[0]}' truly brightens my day — ask me anything or browse my wares!",
-            emotion="friendly",
-            tool="none",
-            args={},
-            reputation_delta=2,
-            memory_note=f"{p} bonded warmly with {npc} over {reaction.matched_likes[0]}.",
-        )
+    errand = _role_errand(ctx, msg, default_speech)
+    if errand.tool != "none" or not reaction.matched_likes:
+        return errand
+    return NpcDecision(
+        speech=f"Hah, now you speak my language, {p}! Mentioning '{reaction.matched_likes[0]}' truly brightens my day — ask me anything or browse my wares!",
+        emotion="friendly",
+        tool="none",
+        args={},
+        reputation_delta=2,
+        memory_note=f"{p} bonded warmly with {npc} over {reaction.matched_likes[0]}.",
+    )
 
+
+def _role_errand(ctx: FallbackContext, msg: str, default_speech: str) -> NpcDecision:
+    """What the player wants done: hiring, deals, trades, quests, services."""
+    p, npc = ctx.player, ctx.npc_id
     # Master Cedric: Hire Guild Master Builder (Bram — Apprentice / Journeyman / Grandmaster)
     if npc == "cedric" and _has_any(msg, ("hire builder", "builder", "bram", "thợ xây", "tho xay", "thuê thợ", "thue tho", "xây hộ", "xay ho", "san phẳng", "san phang")):
         tier = "journeyman"
@@ -1397,7 +1267,7 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
             reputation_delta=0,
             memory_note="",
         )
-    if _has_word(msg, ("quest", "task", "errand", "work", "job", "nhiệm vụ", "việc gì")):
+    if _has_any(msg, ("quest", "task", "errand", "work", "job", "nhiệm vụ", "việc gì")):
         if ctx.active_quest_summary:
             return NpcDecision(
                 speech=f"You already carry a Guild task, {p}: {ctx.active_quest_summary[:130]}. Bring back the goods when ready!",
@@ -1420,7 +1290,7 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
     if npc == "thorne":
         if _has_any(msg, ("sera", "knight", "tank", "shield", "cận chiến")):
             return NpcDecision(
-                speech=(f"Lựa chọn vững chắc đấy, {p}! Sera sẽ bảo vệ sườn cho ngươi với giá 12 Ngọc Lục Bảo!" if is_vi else f"A sturdy choice, {p}! Sera the Shieldmaiden shall guard your flank for 12 Emeralds — let her step forth!"),
+                speech=f"A sturdy choice, {p}! Sera the Shieldmaiden shall guard your flank for 12 Emeralds — let her step forth!",
                 emotion="friendly",
                 tool="hire_companion",
                 args={"companion_id": "sera"},
@@ -1429,7 +1299,7 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
             )
         if _has_any(msg, ("finn", "archer", "bow", "ranger", "cung")):
             return NpcDecision(
-                speech=(f"Mắt sắc bắn chuẩn, {p}! Finn sẽ đồng hành cùng ngươi với giá 12 Ngọc Lục Bảo!" if is_vi else f"Sharp eyes win battles, {p}! Finn the Pathfinder joins your expedition for 12 Emeralds!"),
+                speech=f"Sharp eyes win battles, {p}! Finn the Pathfinder joins your expedition for 12 Emeralds!",
                 emotion="friendly",
                 tool="hire_companion",
                 args={"companion_id": "finn"},
@@ -1438,7 +1308,7 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
             )
         if _has_any(msg, ("elara", "healer", "cleric", "buffer", "potion", "hồi máu", "hoi mau")):
             return NpcDecision(
-                speech=(f"Ánh bình minh che chở ngươi, {p}! Elara sẽ ném thuốc hồi máu & buff cho ngươi với giá 12 Ngọc Lục Bảo (8E nếu đủ danh vọng Ranger)!" if is_vi else f"Dawn's grace upon you, {p}! Elara the Dawnmender joins to heal and buff you for 12 Emeralds (8E with Ranger standing)!"),
+                speech=f"Dawn's grace upon you, {p}! Elara the Dawnmender joins to heal and buff you for 12 Emeralds (8E with Ranger standing)!",
                 emotion="friendly",
                 tool="hire_companion",
                 args={"companion_id": "elara"},
@@ -1447,7 +1317,7 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
             )
         if _has_any(msg, ("garrick", "lancer", "spear", "horse", "mount", "kỵ sĩ", "ky si", "thương", "ngựa")):
             return NpcDecision(
-                speech=(f"Kỵ binh xung phong, {p}! Garrick cưỡi chiến mã theo bảo vệ ngươi với giá 12 Ngọc Lục Bảo (8E nếu đủ danh vọng Ranger)!" if is_vi else f"Mount up, {p}! Garrick the Iron Lancer rides to your side for 12 Emeralds (8E with Ranger standing)!"),
+                speech=f"Mount up, {p}! Garrick the Iron Lancer rides to your side for 12 Emeralds (8E with Ranger standing)!",
                 emotion="friendly",
                 tool="hire_companion",
                 args={"companion_id": "garrick"},
@@ -1456,9 +1326,7 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
             )
         return NpcDecision(
             speech=(
-                f"Đội trưởng Thorne của Hội Lính Đánh Thuê đây, {p}! Ngươi muốn thuê Sera (Khiên), Finn (Cung), Elara (Hồi máu/Buff), hay Garrick (Kỵ sĩ)?"
-                if is_vi
-                else f"Captain Thorne of the Mercenary Guild, {p}! Hire Sera (Shield Tank), Finn (Archer Scout), Elara (Healer/Buffer), or Garrick (Mounted Lancer)!"
+                f"Captain Thorne of the Mercenary Guild, {p}! Hire Sera (Shield Tank), Finn (Archer Scout), Elara (Healer/Buffer), or Garrick (Mounted Lancer)!"
             ),
             emotion="friendly",
             tool="none",
@@ -1671,7 +1539,7 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
             board = ctx.death_leaderboard or []
             if not board:
                 return NpcDecision(
-                    speech=("Biên niên sử vẫn còn tinh khôi — chưa có anh hùng nào ngã xuống tại Valoria cả!" if is_vi else "My mortality ledger remains spotless — not a single hero has fallen in Valoria yet! Most admirable!"),
+                    speech="My mortality ledger remains spotless — not a single hero has fallen in Valoria yet! Most admirable!",
                     emotion="amused",
                     tool="none",
                     args={},
@@ -1680,7 +1548,7 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
                 )
             summary = ", ".join(f"{name} ({cnt}x)" for name, cnt in board[:4])
             return NpcDecision(
-                speech=(f"Theo Biên Niên Sử Valoria, số lần ngã xuống hiện là: {summary}." if is_vi else f"According to the Royal Chronicle of Valoria, the fallen tally stands thus: {summary}. May their future blades strike truer!"),
+                speech=f"According to the Royal Chronicle of Valoria, the fallen tally stands thus: {summary}. May their future blades strike truer!",
                 emotion="amused",
                 tool="none",
                 args={},
@@ -1701,9 +1569,7 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
             )
         return NpcDecision(
             speech=(
-                f"Chào {p}! Biên Niên Sử Hoàng Gia luôn ghi chép chiến công của ngươi — hỏi ta về bảng tử nạn, sự kiện gần đây, hay mua bản đồ nhé."
-                if is_vi
-                else f"Greetings, {p}! Valoria's Chronicle awaits great deeds. Ask me of fallen heroes, recent tales, or request maps, books, and rare Shulker Shells."
+                f"Greetings, {p}! Valoria's Chronicle awaits great deeds. Ask me of fallen heroes, recent tales, or request maps, books, and rare Shulker Shells."
             ),
             emotion="solemn",
             tool="none",
@@ -1712,15 +1578,6 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
             memory_note="",
         )
 
-    if is_vi:
-        return NpcDecision(
-            speech=f"Chào {p}! Cứ nói món hàng ngươi cần mua hoặc việc ngươi muốn nhờ ta nhé.",
-            emotion="friendly",
-            tool="none",
-            args={},
-            reputation_delta=0,
-            memory_note="",
-        )
     return NpcDecision(
         speech=default_speech or f"Greetings, {p}! Tell me what wares or aid you seek.",
         emotion="friendly",

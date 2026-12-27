@@ -92,7 +92,7 @@ data get storage mc1:ledger tdemo
 3. Sau khi merge: tải URL trong `resource-pack` bằng curl, HTTP 200, `sha1sum` khớp `RESOURCE_PACK_SHA1`. Trước khi merge URL trả 404 là đúng.
 4. Đặt `MC1_RESOURCE_PACK_URL=` (để trống): `resource-pack` trống, server vẫn khởi động.
 5. Cần client thật, không có thì ghi "chưa chạy":
-   - Vào server lần đầu: có câu hỏi tải pack. Đồng ý rồi vào vùng Bell: thấy hình chuông, tên "Bell Sanctuary", tiếng Việt là "Vùng Bell".
+   - Vào server lần đầu: có câu hỏi tải pack. Đồng ý rồi vào vùng Bell: thấy hình chuông, tên "Bell Sanctuary" (máy đặt tiếng Việt thì là "Vùng Bell").
    - Từ chối: vẫn vào chơi được, vùng Bell hiện Luck.
    - Khởi động lại `mc` khi đang chơi: qua phòng chờ rồi quay lại, hình chuông vẫn có, không bị kẹt ở màn hình tải.
    - Hero of the Village thật vẫn giữ hình và tên gốc.

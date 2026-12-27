@@ -4,1066 +4,390 @@
 # - No internal stats (%, HP, Armor, Lv., Rank N, Tier N, +/-Rep/Trust/Favor, radius).
 # - Keep actionable details: prices, received items, wait times, direction/distance, reply hints.
 # - No ALL-CAPS phrases. At most one leading icon.
-# - Both 'en' and 'vi' required for every key.
+# - English only: NPCs understand Vietnamese but never answer in it.
 
 weaknesses:
-  fire:
-    en: "fire"
-    vi: "lửa"
-  ranged:
-    en: "arrows"
-    vi: "cung tên"
-  water:
-    en: "water and rain"
-    vi: "nước và mưa"
-  crit:
-    en: "falling blows"
-    vi: "những đòn bổ từ trên cao"
-  daylight:
-    en: "open daylight"
-    vi: "ánh mặt trời"
+  fire: "fire"
+  ranged: "arrows"
+  water: "water and rain"
+  crit: "falling blows"
+  daylight: "open daylight"
 
 banned_bark_words:
-  en:
-    - "idiot"
-    - "stupid"
-    - "loser"
-    - "trash"
-    - "noob"
-    - "kys"
-    - "kill yourself"
-    - "retard"
-    - "fuck"
-    - "shit"
-    - "bitch"
-    - "asshole"
-    - "motherfucker"
-  vi:
-    - "địt"
-    - "đụ"
-    - "lồn"
-    - "cặc"
-    - "đéo"
-    - "ngu"
-    - "ócs"
-    - "óc chó"
-    - "đồ rác"
-    - "hắn"
-    - "ả"
+  - "idiot"
+  - "stupid"
+  - "loser"
+  - "trash"
+  - "noob"
+  - "kys"
+  - "kill yourself"
+  - "retard"
+  - "fuck"
+  - "shit"
+  - "bitch"
+  - "asshole"
+  - "motherfucker"
 
 # New-player join greeting: EXACTLY 5 lines
 welcome_new:
-  en:
-    - "✦ Welcome to Valoria, {player}."
-    - "Call @god anywhere for blessings, dawn, clear skies, or guidance."
-    - "Look at any NPC or tag @name to speak, trade, or take errands."
-    - "Hang a Bell at home to ward off outlaw spawns, or type !afk when away."
-    - "Type !guide anytime for more help."
-  vi:
-    - "✦ Chào mừng tới Valoria, {player}."
-    - "Gọi @god ở mọi nơi để xin phước lành, trời sáng, trời quang, hay dẫn đường."
-    - "Nhìn vào NPC hoặc tag @tên để trò chuyện, mua bán, và nhận việc."
-    - "Treo một Bell ở nhà để chặn cướp xuất hiện, hoặc gõ !afk khi rời máy."
-    - "Gõ !guide bất cứ lúc nào để xem thêm."
+  - "✦ Welcome to Valoria, {player}."
+  - "Call @god anywhere for blessings, dawn, clear skies, or guidance."
+  - "Look at any NPC or tag @name to speak, trade, or take errands."
+  - "Hang a Bell at home to ward off outlaw spawns, or type !afk when away."
+  - "Type !guide anytime for more help."
 
 # Full !guide output: max 8 lines
 guide_lines:
-  en:
-    - "✦ Valoria Quick Guide"
-    - "@god <request> — call Seraph Aetherion for dawn, weather, heal, or trail."
-    - "Chat near NPCs — look at them or tag @name to talk, trade, or hire."
-    - "Bell — hang one at home to block new outlaw spawns (active fights continue)."
-    - "!afk / !afk off — rest safely while away from your keyboard."
-    - "!quests — view Aldric's ledger of all active tasks and turn-ins."
-    - "!rep • !bond • !nemesis • !era • !safe — inspect your detailed standings."
-    - "!trial — summon an Ascension Trial when you seek a harder test."
-  vi:
-    - "✦ Cẩm nang Valoria"
-    - "@god <yêu cầu> — gọi Seraph Aetherion xin sáng, quang mây, hồi máu, dẫn đường."
-    - "Trò chuyện — nhìn NPC hoặc tag @tên để nói chuyện, mua bán, thuê người."
-    - "Bell — treo ở nhà để chặn cướp mới xuất hiện (trận đang đánh vẫn tiếp)."
-    - "!afk / !afk off — nghỉ an toàn khi tạm rời bàn phím."
-    - "!quests — mở sổ nhiệm vụ của Aldric xem mọi việc đang giữ."
-    - "!rep • !bond • !nemesis • !era • !safe — xem chi tiết danh vọng và kẻ thù."
-    - "!trial — mở Thử thách Ascension khi muốn thử sức khó hơn."
+  - "✦ Valoria Quick Guide"
+  - "@god <request> — call Seraph Aetherion for dawn, weather, heal, or trail."
+  - "Chat near NPCs — look at them or tag @name to talk, trade, or hire."
+  - "Bell — hang one at home to block new outlaw spawns (active fights continue)."
+  - "!afk / !afk off — rest safely while away from your keyboard."
+  - "!quests — view Aldric's ledger of all active tasks and turn-ins."
+  - "!rep • !bond • !nemesis • !era • !safe — inspect your detailed standings."
+  - "!trial — summon an Ascension Trial when you seek a harder test."
 
 messages:
   # --- HT.2 Core Benchmarks (verbatim EN + VI) ---
-  welcome_returning:
-    en: "Welcome back to Valoria, {player}."
-    vi: "Mừng trở lại Valoria, {player}."
-  welcome_note_nemesis:
-    en: "☠ {npc} still hunts you — their bane: {weakness}."
-    vi: "☠ {npc} vẫn đang săn ngươi — điểm yếu: {weakness}."
-  welcome_note_quest_ready:
-    en: "✦ A raven from Aldric: your task for {npc} is ready to turn in."
-    vi: "✦ Thư quạ từ Aldric: nhiệm vụ của {npc} đã đủ để trả."
-  raven_ready:
-    en: "✦ A raven from Aldric: your task for {npc} is done."
-    vi: "✦ Thư quạ từ Aldric: nhiệm vụ cho {npc} đã xong."
-  raven_npc_near:
-    en: "✦ A raven from Aldric: {npc} is near, {dist} blocks {dir}."
-    vi: "✦ Thư quạ từ Aldric: {npc} đang ở gần, cách {dist} khối hướng {dir}."
-  raven_expiring:
-    en: "✦ A raven from Aldric: {npc} will not wait much longer."
-    vi: "✦ Thư quạ từ Aldric: {npc} sẽ không chờ thêm được lâu."
-  ravens_off:
-    en: "Aldric's crow letters are now muted. Type !quests on to restore them."
-    vi: "Đã tắt thư quạ của Aldric. Gõ !quests on để bật lại."
-  ravens_on:
-    en: "Aldric's crow letters are active again."
-    vi: "Đã bật lại thư quạ của Aldric."
-  nemesis_promoted:
-    en: "{npc} grows stronger from your fall, yet still dreads {weakness}."
-    vi: "{npc} mạnh lên sau khi hạ ngươi, nhưng vẫn sợ {weakness}."
-  nemesis_approaching:
-    en: "☠ {npc} has found your trail. Their bane: {weakness}."
-    vi: "☠ {npc} đã lần ra dấu chân ngươi. Điểm yếu: {weakness}."
-  nemesis_avenged:
-    en: "⚔ {player} has broken {npc}. The grudge ends here."
-    vi: "⚔ {player} đã đánh bại {npc}. Mối thù khép lại."
-  pvp_defeated:
-    en: "{npc} falls. Orin Ironforge will pay for this deed."
-    vi: "{npc} đã gục. Hãy tìm Orin Ironforge nhận thưởng."
-  npc_adapted:
-    en: "{npc} will remember how you fight."
-    vi: "{npc} sẽ nhớ lối đánh của ngươi."
-  npc_wilds_death:
-    en: "{npc} fell to the wilds, leaving only scraps."
-    vi: "{npc} bỏ mạng giữa chốn hoang dã, chỉ còn ít đồ vụn."
-  innocent_slain:
-    en: "You struck down {npc}, a friend. The realm will not forget."
-    vi: "Ngươi đã giết {npc}, một người lương thiện. Vùng đất này sẽ không quên."
-  afk_death_guard:
-    en: "A stranger's mercy spares you while you rest. No foe will come until you stir."
-    vi: "Kẻ địch tha cho người đang nghỉ. Sẽ không ai tới cho đến khi ngươi trở lại."
-  bounty_hunters:
-    en: "☠ Bounty hunters are coming for {player}."
-    vi: "☠ Thợ săn tiền thưởng đang tìm {player}."
-  crimson_hunt_start:
-    en: "🩸 The Crimson Hunt rides {dir}, {dist} blocks away. Stop it for double bounty!"
-    vi: "🩸 Đoàn săn máu ở hướng {dir}, cách {dist} khối. Chặn để nhận thưởng gấp đôi!"
-  merchant_ambush_start:
-    en: "⚠ {npc} is under attack to the {dir}, {dist} blocks away!"
-    vi: "⚠ {npc} đang bị tấn công ở hướng {dir}, cách {dist} khối!"
+  welcome_returning: "Welcome back to Valoria, {player}."
+  welcome_note_nemesis: "☠ {npc} still hunts you — their bane: {weakness}."
+  welcome_note_quest_ready: "✦ A raven from Aldric: your task for {npc} is ready to turn in."
+  raven_ready: "✦ A raven from Aldric: your task for {npc} is done."
+  raven_npc_near: "✦ A raven from Aldric: {npc} is near, {dist} blocks {dir}."
+  raven_expiring: "✦ A raven from Aldric: {npc} will not wait much longer."
+  ravens_off: "Aldric's crow letters are now muted. Type !quests on to restore them."
+  ravens_on: "Aldric's crow letters are active again."
+  nemesis_promoted: "{npc} grows stronger from your fall, yet still dreads {weakness}."
+  nemesis_approaching: "☠ {npc} has found your trail. Their bane: {weakness}."
+  nemesis_avenged: "⚔ {player} has broken {npc}. The grudge ends here."
+  pvp_defeated: "{npc} falls. Orin Ironforge will pay for this deed."
+  npc_adapted: "{npc} will remember how you fight."
+  npc_wilds_death: "{npc} fell to the wilds, leaving only scraps."
+  innocent_slain: "You struck down {npc}, a friend. The realm will not forget."
+  afk_death_guard: "A stranger's mercy spares you while you rest. No foe will come until you stir."
+  bounty_hunters: "☠ Bounty hunters are coming for {player}."
+  crimson_hunt_start: "🩸 The Crimson Hunt rides {dir}, {dist} blocks away. Stop it for double bounty!"
+  merchant_ambush_start: "⚠ {npc} is under attack to the {dir}, {dist} blocks away!"
 
   # --- Spoils & Combat Outcomes ---
-  spoils_received:
-    en: "Spoils from {npc}: {items}."
-    vi: "Chiến lợi phẩm từ {npc}: {items}."
-  spoils_scraps:
-    en: "Spoils from {npc}: only battered scraps."
-    vi: "Chiến lợi phẩm từ {npc}: chỉ còn ít đồ vụn."
-  npc_drew_steel:
-    en: "⚔ {npc} drew steel against {player}."
-    vi: "⚔ {npc} đã rút thép trước {player}."
-  bandit_scout_camp:
-    en: "⚔ {npc} made camp to the {dir}, {dist} blocks outside your walls."
-    vi: "⚔ {npc} dựng trại ở hướng {dir}, cách tường nhà {dist} khối."
-  bandit_slipped_away:
-    en: "{npc} slipped back into the mist."
-    vi: "{npc} lẩn vào làn sương."
-  toll_paid:
-    en: "Safe passage paid. The Syndicate remembers fair coin."
-    vi: "Đã nộp phí qua đường. Syndicate sẽ nhớ sòng phẳng này."
-  guild_assault:
-    en: "Attacking {npc} stained your name and closed Guild favors."
-    vi: "Tấn công {npc} làm xấu danh tiếng và đóng lại ưu đãi Hội."
-  ally_attacked:
-    en: "Raising steel against {npc} angered the realm."
-    vi: "Rút kiếm với {npc} khiến cả vùng đất phẫn nộ."
-  bond_trusted:
-    en: "✦ {npc} now trusts you as a friend and eases prices."
-    vi: "✦ {npc} xem ngươi như bạn tin cậy và bớt giá."
-  bond_sworn:
-    en: "✦ {npc} swears a lasting bond with you."
-    vi: "✦ {npc} thề giữ tình nghĩa bền lâu với ngươi."
-  bond_grudge:
-    en: "⚠ {npc} holds a grudge against you now."
-    vi: "⚠ {npc} bắt đầu mang hiềm khích với ngươi."
+  spoils_received: "Spoils from {npc}: {items}."
+  spoils_scraps: "Spoils from {npc}: only battered scraps."
+  npc_drew_steel: "⚔ {npc} drew steel against {player}."
+  bandit_scout_camp: "⚔ {npc} made camp to the {dir}, {dist} blocks outside your walls."
+  bandit_slipped_away: "{npc} slipped back into the mist."
+  toll_paid: "Safe passage paid. The Syndicate remembers fair coin."
+  guild_assault: "Attacking {npc} stained your name and closed Guild favors."
+  ally_attacked: "Raising steel against {npc} angered the realm."
+  bond_trusted: "✦ {npc} now trusts you as a friend and eases prices."
+  bond_sworn: "✦ {npc} swears a lasting bond with you."
+  bond_grudge: "⚠ {npc} holds a grudge against you now."
 
   # --- World Events & Trials ---
-  era_entered:
-    en: "Valoria enters {era}. Stronger foes stir beyond the walls."
-    vi: "Valoria bước vào {era}. Kẻ địch mạnh hơn đang trỗi dậy."
-  hunter_pair_slain:
-    en: "⚔ {player} broke the bounty hunters for a golden apple and emeralds."
-    vi: "⚔ {player} phá tan đoàn săn thưởng, nhận táo vàng và emerald."
-  crimson_hunt_cleared:
-    en: "⚔ {player} broke the Crimson Hunt for a double bounty of gems."
-    vi: "⚔ {player} chặn đứng đoàn săn máu và nhận thưởng gấp đôi."
-  merchant_rescued:
-    en: "✦ {player} rescued {npc}. A fine deal now awaits at their stall."
-    vi: "✦ {player} đã cứu {npc}. Quầy hàng sẽ có món hời đón ngươi."
-  grand_caravan_start:
-    en: "✦ A Grand Caravan sets stalls {dir}, {dist} blocks away!"
-    vi: "✦ Đoàn buôn lớn dựng quầy ở hướng {dir}, cách {dist} khối!"
-  raiding_squad_arrived:
-    en: "⚔ A Valoria raiding squad has arrived near {player}."
-    vi: "⚔ Đội quân tinh nhuệ Valoria đã áp sát {player}."
-  builder_bridge_quote:
-    en: "{length} blocks across: {fee} Emeralds, about {minutes} min.\nPut {mats} in a chest near {start}.\nShall I start?"
-    vi: "Cầu dài {length} khối: {fee} Emerald, khoảng {minutes} phút.\nBỏ {mats} vào rương gần {start}.\nBắt đầu nhé?"
-  builder_bridge_start:
-    en: "Then the first plank goes down now!"
-    vi: "Được, ta đặt tấm ván đầu tiên đây!"
-  builder_bridge_failed:
-    en: "I could not start the bridge yet."
-    vi: "Ta chưa khởi công cây cầu được."
-  builder_bridge_no_selection:
-    en: "Right-click one bank with the Surveyor's Wand and sneak-click the other.\nThen ask me again."
-    vi: "Cầm Surveyor's Wand chuột phải vào bờ này, giữ Shift chuột phải vào bờ kia.\nRồi gọi ta."
-  builder_bridge_too_short:
-    en: "The two marks are too close for a bridge. Mark both banks."
-    vi: "Hai điểm gần quá, không cần cầu. Hãy đánh dấu hai bờ."
-  builder_bridge_too_steep:
-    en: "One bank is too high for this distance. Mark a point farther back or lower."
-    vi: "Hai bờ chênh cao quá so với quãng đường.\nHãy đánh dấu lùi ra xa hoặc thấp hơn."
-  faction_skirmish:
-    en: "⚔ {npc} is clashing with {target} nearby."
-    vi: "⚔ {npc} đang giao chiến với {target} gần đây."
-  bounty_awarded:
-    en: "Orin Ironforge paid {player} {price} for outlaw bounties."
-    vi: "Orin Ironforge thưởng {player} {price} tiền truy nã."
-  ascension_started:
-    en: "⚔ An Ascension Trial begins for {player}. Defeat every challenger!"
-    vi: "⚔ Thử thách Ascension mở ra cho {player}. Hãy hạ mọi đối thủ!"
-  ascension_cleared:
-    en: "✦ {player} conquered the Ascension Trial and claimed its spoils."
-    vi: "✦ {player} đã vượt qua Thử thách Ascension và nhận phần thưởng."
-  ascension_active:
-    en: "You already face an active Ascension Trial."
-    vi: "Ngươi đang ở giữa một Thử thách Ascension rồi."
-  ascension_locked:
-    en: "Clear the earlier Ascension Trial before attempting this one."
-    vi: "Hãy vượt qua Thử thách trước đó rồi mới thử bậc này."
-  ascension_cooldown:
-    en: "That trial's reward rests for {time}."
-    vi: "Phần thưởng thử thách này cần chờ thêm {time}."
-  ascension_busy:
-    en: "{npc} is already engaged elsewhere. Try again soon."
-    vi: "{npc} đang bận giao chiến nơi khác. Hãy thử lại sau."
-  ascension_cap:
-    en: "Too many foes walk nearby. Try opening the trial again soon."
-    vi: "Quanh đây đang quá đông kẻ địch. Hãy thử mở lại sau."
-  ascension_no_ground:
-    en: "Move to open ground to begin the Ascension Trial."
-    vi: "Hãy ra bãi đất thoáng để mở Thử thách Ascension."
-  ascension_expired:
-    en: "The Ascension Trial faded after twenty minutes."
-    vi: "Thử thách Ascension đã tan sau hai mươi phút."
-  ascension_closed:
-    en: "The Ascension Trial closed as its challengers withdrew."
-    vi: "Thử thách Ascension khép lại vì đối thủ đã rút đi."
-  ascension_failed:
-    en: "The Ascension Trial failed as {player} fell."
-    vi: "Thử thách Ascension thất bại khi {player} gục ngã."
+  era_entered: "Valoria enters {era}. Stronger foes stir beyond the walls."
+  hunter_pair_slain: "⚔ {player} broke the bounty hunters for a golden apple and emeralds."
+  crimson_hunt_cleared: "⚔ {player} broke the Crimson Hunt for a double bounty of gems."
+  merchant_rescued: "✦ {player} rescued {npc}. A fine deal now awaits at their stall."
+  grand_caravan_start: "✦ A Grand Caravan sets stalls {dir}, {dist} blocks away!"
+  raiding_squad_arrived: "⚔ A Valoria raiding squad has arrived near {player}."
+  builder_bridge_quote: "{length} blocks across: {fee} Emeralds, about {minutes} min.\nPut {mats} in a chest near {start}.\nShall I start?"
+  builder_bridge_start: "Then the first plank goes down now!"
+  builder_bridge_failed: "I could not start the bridge yet."
+  builder_bridge_no_selection: "Right-click one bank with the Surveyor's Wand and sneak-click the other.\nThen ask me again."
+  builder_bridge_too_short: "The two marks are too close for a bridge. Mark both banks."
+  builder_bridge_too_steep: "One bank is too high for this distance. Mark a point farther back or lower."
+  faction_skirmish: "⚔ {npc} is clashing with {target} nearby."
+  bounty_awarded: "Orin Ironforge paid {player} {price} for outlaw bounties."
+  ascension_started: "⚔ An Ascension Trial begins for {player}. Defeat every challenger!"
+  ascension_cleared: "✦ {player} conquered the Ascension Trial and claimed its spoils."
+  ascension_active: "You already face an active Ascension Trial."
+  ascension_locked: "Clear the earlier Ascension Trial before attempting this one."
+  ascension_cooldown: "That trial's reward rests for {time}."
+  ascension_busy: "{npc} is already engaged elsewhere. Try again soon."
+  ascension_cap: "Too many foes walk nearby. Try opening the trial again soon."
+  ascension_no_ground: "Move to open ground to begin the Ascension Trial."
+  ascension_expired: "The Ascension Trial faded after twenty minutes."
+  ascension_closed: "The Ascension Trial closed as its challengers withdrew."
+  ascension_failed: "The Ascension Trial failed as {player} fell."
 
   # --- God & Sky Rituals ---
-  second_wind:
-    en: "✦ Second Wind spared you from death."
-    vi: "✦ Làn Gió Thứ Hai đã cứu ngươi khỏi tử thần."
-  god_faded:
-    en: "Seraph Aetherion's light fades back into the skies."
-    vi: "Ánh sáng của Seraph Aetherion tan dần về tầng mây."
-  sky_vote_prompt:
-    en: "✦ {player} asks for {ritual}. Say 'no' within {time} to object ({needed} needed)."
-    vi: "✦ {player} xin {ritual}. Gõ 'không' trong {time} để phản đối (cần {needed} người)."
-  sky_vote_recorded:
-    en: "✦ Objection recorded for the sky ritual."
-    vi: "✦ Đã ghi nhận ý phản đối nghi thức bầu trời."
-  sky_vote_vetoed:
-    en: "✦ The {ritual} plea was halted by objection. Try again in 10m."
-    vi: "✦ Lời xin {ritual} bị phản đối. Có thể thử lại sau 10 phút."
-  sky_vote_error:
-    en: "✦ The {ritual} ritual faltered. No charge spent — try again."
-    vi: "✦ Nghi thức {ritual} gặp trục trặc. Chưa mất lượt — hãy thử lại."
-  sky_cleared:
-    en: "✦ The skies over Valoria have cleared."
-    vi: "✦ Bầu trời Valoria đã quang đãng trở lại."
-  sky_dawn:
-    en: "✦ Dawn breaks across Valoria."
-    vi: "✦ Bình minh đã rạng trên khắp Valoria."
-  astral_tether_invite:
-    en: "✦ {player} asks to tether to you. Say 'accept' within 30s to agree."
-    vi: "✦ {player} muốn dịch chuyển tới chỗ ngươi. Gõ 'accept' trong 30s để đồng ý."
+  second_wind: "✦ Second Wind spared you from death."
+  god_faded: "Seraph Aetherion's light fades back into the skies."
+  sky_vote_prompt: "✦ {player} asks for {ritual}. Say 'no' within {time} to object ({needed} needed)."
+  sky_vote_recorded: "✦ Objection recorded for the sky ritual."
+  sky_vote_vetoed: "✦ The {ritual} plea was halted by objection. Try again in 10m."
+  sky_vote_error: "✦ The {ritual} ritual faltered. No charge spent — try again."
+  sky_cleared: "✦ The skies over Valoria have cleared."
+  sky_dawn: "✦ Dawn breaks across Valoria."
+  astral_tether_invite: "✦ {player} asks to tether to you. Say 'accept' within 30s to agree."
 
   # --- Companions, Merchants & Builder ---
-  companion_guard:
-    en: "{npc} guards this post."
-    vi: "{npc} đang canh giữ nơi này."
-  companion_follow:
-    en: "{npc} follows your lead."
-    vi: "{npc} đang theo sau ngươi."
-  companion_dismiss:
-    en: "{npc} returned to the guildhall."
-    vi: "{npc} đã về hội quán."
-  companion_waiting:
-    en: "{npc} will join you when free, or say '@{target} dismiss' to get your Emeralds back."
-    vi: "{npc} sẽ tới khi rảnh, hoặc nói '@{target} dismiss' để hủy và nhận lại Emerald."
-  npc_not_near:
-    en: "Your voice fades — {npc} is not within earshot."
-    vi: "Tiếng gọi tan vào gió — {npc} không ở gần đây."
-  bram_not_hired:
-    en: "Speak to Master Cedric to hire Bram before calling him."
-    vi: "Hãy gặp Master Cedric thuê Bram trước khi gọi."
-  bram_busy_other:
-    en: "Bram is on another adventurer's project. Call him again once it is done."
-    vi: "Bram đang làm cho người khác. Hãy gọi lại khi ông ấy xong việc."
-  bram_contract_ended:
-    en: "Bram's contract ended. Visit Master Cedric to hire him again."
-    vi: "Hợp đồng của Bram đã hết. Gặp Master Cedric để thuê lại."
-  special_deal_unlocked:
-    en: "✦ {npc} offers {item} today. Ask in chat to buy it."
-    vi: "✦ {npc} hôm nay có ưu đãi {item}. Hỏi qua chat để mua."
-  vip_unlocked:
-    en: "✦ {npc} opened secret stock for you. Ask in chat to buy."
-    vi: "✦ {npc} đã mở kho bí mật cho ngươi. Hỏi qua chat để mua."
-  traders_arrived:
-    en: "Guild traders have arrived. Walk close to talk or right-click to browse."
-    vi: "Thương nhân Hội đã tới. Lại gần trò chuyện hoặc chuột phải để xem hàng."
-  outpost_overworld_only:
-    en: "Stand in the Overworld to summon the trading outpost."
-    vi: "Hãy đứng ở Overworld để gọi trạm thương nhân."
-  ops_only_summon:
-    en: "Only server operators may summon NPCs manually."
-    vi: "Chỉ quản trị viên mới gọi NPC thủ công được."
+  companion_guard: "{npc} guards this post."
+  companion_follow: "{npc} follows your lead."
+  companion_dismiss: "{npc} returned to the guildhall."
+  companion_waiting: "{npc} will join you when free, or say '@{target} dismiss' to get your Emeralds back."
+  npc_not_near: "Your voice fades — {npc} is not within earshot."
+  bram_not_hired: "Speak to Master Cedric to hire Bram before calling him."
+  bram_busy_other: "Bram is on another adventurer's project. Call him again once it is done."
+  bram_contract_ended: "Bram's contract ended. Visit Master Cedric to hire him again."
+  special_deal_unlocked: "✦ {npc} offers {item} today. Ask in chat to buy it."
+  vip_unlocked: "✦ {npc} opened secret stock for you. Ask in chat to buy."
+  traders_arrived: "Guild traders have arrived. Walk close to talk or right-click to browse."
+  outpost_overworld_only: "Stand in the Overworld to summon the trading outpost."
+  ops_only_summon: "Only server operators may summon NPCs manually."
 
   # --- Hired workers (Mira, Tomas, Odette, Dorin, Kestrel): spoken lines, never raw server replies ---
-  worker_offer_mira:
-    en: "I know Mira: she sorts a storehouse, {rate} stacks per Emerald.\nYou mark the zone, she sets out a pay chest. Shall I send for her?"
-    vi: "Ta quen Mira, giỏi xếp kho: {rate} chồng đồ mỗi Emerald.\nNgươi khoanh vùng kho, cô ấy đặt rương lương. Ta gọi cô ấy nhé?"
-  worker_offer_tomas:
-    en: "Tomas tends fields: {rate} crops per Emerald, or {animals} animals fed.\nYou mark the field, he sets out a pay chest. Shall I send for him?"
-    vi: "Tomas chăm ruộng: {rate} cây mỗi Emerald, hoặc cho {animals} con thú ăn.\nNgươi khoanh ruộng, hắn đặt rương lương. Ta gọi hắn nhé?"
-  worker_offer_dorin:
-    en: "Dorin digs tunnels, {rate} blocks per Emerald. You name the route, he sets out a pay chest.\nShall I send for him?"
-    vi: "Dorin đào hầm, {rate} khối mỗi Emerald. Ngươi nói hướng đào, hắn đặt rương lương.\nTa gọi hắn nhé?"
-  worker_offer_kestrel:
-    en: "Kestrel scouts far places: a hint costs {rate} Emeralds, a marked map {map_rate}. You pay per trip.\nShall I send for her?"
-    vi: "Kestrel dò đường xa: hỏi hướng giá {rate} Emerald, bản đồ đánh dấu {map_rate}. Trả theo chuyến.\nTa gọi cô ấy nhé?"
-  worker_offer_builder:
-    en: "Bram builds for the Guild; you pay for each project after he names the price.\nShall I send for him?"
-    vi: "Bram là thợ xây của Hội; công trình nào hắn báo giá công trình đó. Ta gọi hắn nhé?"
-  worker_offer_companion:
-    en: "{npc} would march with you for 20 minutes at {cost} Emeralds. Do we have a deal?"
-    vi: "{npc} sẽ theo ngươi 20 phút với giá {cost} Emerald. Chốt chứ?"
-  worker_guide_list:
-    en: "Ask {items}."
-    vi: "Cần {items}."
-  worker_guide_item:
-    en: "{merchant} for {skill}"
-    vi: "{skill} thì gặp {merchant}"
-  worker_guide_me:
-    en: "me"
-    vi: "ta"
-  worker_skill_mira:
-    en: "storage"
-    vi: "xếp kho"
-  worker_skill_tomas:
-    en: "farming"
-    vi: "làm ruộng"
-  worker_skill_dorin:
-    en: "tunnels"
-    vi: "đào hầm"
-  worker_skill_kestrel:
-    en: "scouting"
-    vi: "trinh sát"
-  worker_skill_bram:
-    en: "building"
-    vi: "xây nhà"
-  worker_skill_companion:
-    en: "fighters"
-    vi: "đồng đội"
-  worker_guide_fighters:
-    en: "Sera, Finn, Elara and Garrick"
-    vi: "Sera, Finn, Elara và Garrick"
-  worker_guide_mira:
-    en: "{npc} sorts storehouses, {rate} stacks per Emerald."
-    vi: "{npc} xếp kho, {rate} chồng đồ mỗi Emerald."
-  worker_guide_tomas:
-    en: "{npc} tends fields and herds, {rate} crops per Emerald."
-    vi: "{npc} chăm ruộng và thú nuôi, {rate} cây mỗi Emerald."
-  worker_guide_dorin:
-    en: "{npc} digs tunnels, {rate} blocks per Emerald."
-    vi: "{npc} đào hầm, {rate} khối mỗi Emerald."
-  worker_guide_kestrel:
-    en: "{npc} scouts far places: a hint {rate} Emeralds, a marked map {map_rate}."
-    vi: "{npc} trinh sát đường xa: hỏi hướng {rate} Emerald, bản đồ đánh dấu {map_rate}."
-  worker_guide_bram:
-    en: "{npc} builds and names a price for each project."
-    vi: "{npc} là thợ xây, báo giá theo từng công trình."
-  worker_guide_companion:
-    en: "{npc} fight at your side, {cost} Emeralds for 20 minutes."
-    vi: "{npc} đi đánh cùng ngươi, {cost} Emerald cho 20 phút."
-  worker_guide_odette:
-    en: "{npc} sells your goods to villagers and keeps {fee}.\nTrade with a villager once; then she finds you by day near a village."
-    vi: "{npc} bán hàng của ngươi cho dân làng, lấy {fee}.\nHãy tự buôn bán với dân làng một lần, rồi ban ngày ở gần làng cô ấy sẽ tìm tới."
-  worker_guide_where:
-    en: "Hire through {merchant}. {merchant}: {where}"
-    vi: "Muốn thuê thì gặp {merchant}. {merchant}: {where}"
-  worker_self_offer:
-    en: "I hold no contract with you now. {quote} Say 'yes' and I start."
-    vi: "Giờ ta chưa có hợp đồng với ngươi. {quote} Nói 'đồng ý' là ta nhận việc."
-  worker_on_the_way:
-    en: "Done. {npc} is on the way to you."
-    vi: "Xong. {npc} đang tới chỗ ngươi."
-  worker_offer_kept:
-    en: "As you wish. The offer stands whenever you need it."
-    vi: "Tùy ngươi. Khi nào cần cứ gọi."
-  worker_hired:
-    en: "{npc} at your service. {next}"
-    vi: "{npc} xin nhận việc. {next}"
-  worker_hired_later:
-    en: "The deal is struck, but every hand is busy just now. I come as soon as a place is free. {next}"
-    vi: "Đã nhận việc, nhưng lúc này thợ đông quá. Có chỗ trống là ta tới ngay. {next}"
-  worker_back:
-    en: "I am back at work for you. {next}"
-    vi: "Ta quay lại làm việc cho ngươi đây. {next}"
-  worker_off:
-    en: "{npc} takes no work in this realm right now."
-    vi: "{npc} hiện không nhận việc ở vùng này."
-  worker_low_standing:
-    en: "The Guild does not trust you enough to lend its workers."
-    vi: "Hội chưa đủ tin ngươi để cho mượn thợ."
-  worker_meet_first:
-    en: "We have not met. Speak with {merchant} first to hire {npc}."
-    vi: "Ta chưa quen nhau. Hãy gặp {merchant} để thuê {npc} lần đầu."
-  worker_meet_odette:
-    en: "Trade with a real villager yourself first; then Odette will come to you."
-    vi: "Hãy tự buôn bán với một dân làng thật trước, rồi Odette sẽ tìm tới ngươi."
-  worker_no_position:
-    en: "I cannot see where you stand. Try again in a moment."
-    vi: "Ta chưa thấy ngươi đứng ở đâu. Chờ chút rồi thử lại."
-  worker_overworld_only:
-    en: "I work in the Overworld only. Call me there."
-    vi: "Ta chỉ làm việc ở Overworld. Về đó rồi gọi ta."
-  worker_no_ground:
-    en: "There is no dry, solid ground beside you. Step ashore and call again."
-    vi: "Quanh ngươi không có chỗ khô ráo để đứng. Lên bờ rồi gọi lại nhé."
-  worker_unreachable:
-    en: "I cannot open my ledger right now. Ask me again in a moment."
-    vi: "Ta chưa mở được sổ sách. Lát nữa hỏi lại nhé."
-  worker_wand_given:
-    en: "Take this Surveyor's Wand."
-    vi: "Cầm lấy Gậy Khảo Sát này."
-  worker_need_zone_mira:
-    en: "Right-click two opposite corners of your storehouse with the Surveyor's Wand.\nThen say '@mira start'. 128x64x128 blocks at most."
-    vi: "Dùng Gậy Khảo Sát bấm chuột phải vào hai góc đối của kho. Rồi nói '@mira bắt đầu'.\nTối đa 128x64x128 khối."
-  worker_need_zone_tomas:
-    en: "Right-click two opposite corners of the field with the Surveyor's Wand.\nThen say '@tomas start'. 64x16x64 blocks at most."
-    vi: "Dùng Gậy Khảo Sát bấm chuột phải vào hai góc đối của ruộng. Rồi nói '@tomas bắt đầu'.\nTối đa 64x16x64 khối."
-  worker_need_area:
-    en: "Mark two opposite corners with the Surveyor's Wand first, then ask again."
-    vi: "Hãy dùng Gậy Khảo Sát đánh dấu hai góc đối trước, rồi nói lại."
-  worker_area_too_large:
-    en: "That area is too large; {limit} blocks at most."
-    vi: "Vùng đó rộng quá, tối đa {limit} khối."
-  worker_no_space:
-    en: "I found no free floor for a chest here.\nLook at a chest of yours, or clear a spot, and call me again."
-    vi: "Ta không thấy chỗ trống để đặt rương.\nNhìn vào một rương của ngươi, hoặc dọn một chỗ, rồi gọi lại."
-  worker_kit_limit:
-    en: "I have set out enough new chests for you today.\nLook at a chest of yours and call me again; I will use it."
-    vi: "Hôm nay ta đã đặt đủ rương mới cho ngươi rồi.\nNhìn vào một rương của ngươi rồi gọi lại, ta sẽ dùng nó."
-  worker_hire_failed:
-    en: "Something went wrong, so I cancelled the deal and took nothing. Please try again."
-    vi: "Có trục trặc nên ta đã hủy, không lấy gì của ngươi. Hãy thử lại."
+  worker_offer_mira: "I know Mira: she sorts a storehouse, {rate} stacks per Emerald.\nYou mark the zone, she sets out a pay chest. Shall I send for her?"
+  worker_offer_tomas: "Tomas tends fields: {rate} crops per Emerald, or {animals} animals fed.\nYou mark the field, he sets out a pay chest. Shall I send for him?"
+  worker_offer_dorin: "Dorin digs tunnels, {rate} blocks per Emerald. You name the route, he sets out a pay chest.\nShall I send for him?"
+  worker_offer_kestrel: "Kestrel scouts far places: a hint costs {rate} Emeralds, a marked map {map_rate}. You pay per trip.\nShall I send for her?"
+  worker_offer_builder: "Bram builds for the Guild; you pay for each project after he names the price.\nShall I send for him?"
+  worker_offer_companion: "{npc} would march with you for 20 minutes at {cost} Emeralds. Do we have a deal?"
+  worker_guide_list: "Ask {items}."
+  worker_guide_item: "{merchant} for {skill}"
+  worker_guide_me: "me"
+  worker_skill_mira: "storage"
+  worker_skill_tomas: "farming"
+  worker_skill_dorin: "tunnels"
+  worker_skill_kestrel: "scouting"
+  worker_skill_bram: "building"
+  worker_skill_companion: "fighters"
+  worker_guide_fighters: "Sera, Finn, Elara and Garrick"
+  worker_guide_mira: "{npc} sorts storehouses, {rate} stacks per Emerald."
+  worker_guide_tomas: "{npc} tends fields and herds, {rate} crops per Emerald."
+  worker_guide_dorin: "{npc} digs tunnels, {rate} blocks per Emerald."
+  worker_guide_kestrel: "{npc} scouts far places: a hint {rate} Emeralds, a marked map {map_rate}."
+  worker_guide_bram: "{npc} builds and names a price for each project."
+  worker_guide_companion: "{npc} fight at your side, {cost} Emeralds for 20 minutes."
+  worker_guide_odette: "{npc} sells your goods to villagers and keeps {fee}.\nTrade with a villager once; then she finds you by day near a village."
+  worker_guide_where: "Hire through {merchant}. {merchant}: {where}"
+  worker_self_offer: "I hold no contract with you now. {quote} Say 'yes' and I start."
+  worker_on_the_way: "Done. {npc} is on the way to you."
+  worker_offer_kept: "As you wish. The offer stands whenever you need it."
+  worker_hired: "{npc} at your service. {next}"
+  worker_hired_later: "The deal is struck, but every hand is busy just now. I come as soon as a place is free. {next}"
+  worker_back: "I am back at work for you. {next}"
+  worker_off: "{npc} takes no work in this realm right now."
+  worker_low_standing: "The Guild does not trust you enough to lend its workers."
+  worker_meet_first: "We have not met. Speak with {merchant} first to hire {npc}."
+  worker_meet_odette: "Trade with a real villager yourself first; then Odette will come to you."
+  worker_no_position: "I cannot see where you stand. Try again in a moment."
+  worker_overworld_only: "I work in the Overworld only. Call me there."
+  worker_no_ground: "There is no dry, solid ground beside you. Step ashore and call again."
+  worker_unreachable: "I cannot open my ledger right now. Ask me again in a moment."
+  worker_wand_given: "Take this Surveyor's Wand."
+  worker_need_zone_mira: "Right-click two opposite corners of your storehouse with the Surveyor's Wand.\nThen say '@mira start'. 128x64x128 blocks at most."
+  worker_need_zone_tomas: "Right-click two opposite corners of the field with the Surveyor's Wand.\nThen say '@tomas start'. 64x16x64 blocks at most."
+  worker_need_area: "Mark two opposite corners with the Surveyor's Wand first, then ask again."
+  worker_area_too_large: "That area is too large; {limit} blocks at most."
+  worker_no_space: "I found no free floor for a chest here.\nLook at a chest of yours, or clear a spot, and call me again."
+  worker_kit_limit: "I have set out enough new chests for you today.\nLook at a chest of yours and call me again; I will use it."
+  worker_hire_failed: "Something went wrong, so I cancelled the deal and took nothing. Please try again."
 
-  worker_next_pay:
-    en: "Look at a chest and tell me it is the pay chest."
-    vi: "Nhìn vào một rương rồi bảo ta đó là rương lương."
-  worker_next_funds:
-    en: "Put Emeralds in the pay chest and I begin."
-    vi: "Bỏ Emerald vào rương lương là ta làm."
-  worker_next_drop:
-    en: "Look at a chest and tell me it is the shared chest."
-    vi: "Nhìn vào một rương rồi bảo ta đó là rương chung."
-  worker_next_produce:
-    en: "Look at a chest and tell me it is the produce chest."
-    vi: "Nhìn vào một rương rồi bảo ta đó là rương nông sản."
-  worker_next_output:
-    en: "Look at a chest and tell me it is the output chest."
-    vi: "Nhìn vào một rương rồi bảo ta đó là rương chứa đồ đào."
-  worker_next_stock:
-    en: "Look at the chest with your goods and tell me it is the stock chest."
-    vi: "Nhìn vào rương đựng hàng rồi bảo ta đó là rương hàng."
-  worker_next_sell:
-    en: "Tell me what to sell, for example '@odette sell wheat, keep 2 stacks'."
-    vi: "Nói ta biết bán gì, ví dụ '@odette bán lúa mì, chừa 2 stack'."
-  worker_next_plan:
-    en: "Stand where the tunnel should begin and tell me the way.\nFor example '@dorin dig north 100 blocks'."
-    vi: "Đứng ở chỗ muốn mở hầm rồi nói hướng, ví dụ '@dorin đào hầm hướng bắc 100 khối'."
-  worker_next_trip:
-    en: "Name a place, for example '@kestrel scout a village' or '@kestrel treasure map'."
-    vi: "Nói nơi muốn tìm, ví dụ '@kestrel dò tin làng' hoặc '@kestrel bản đồ kho báu'."
-  worker_next_none:
-    en: "Everything is in place."
-    vi: "Mọi thứ đã sẵn sàng."
+  worker_next_pay: "Look at a chest and tell me it is the pay chest."
+  worker_next_funds: "Put Emeralds in the pay chest and I begin."
+  worker_next_drop: "Look at a chest and tell me it is the shared chest."
+  worker_next_produce: "Look at a chest and tell me it is the produce chest."
+  worker_next_output: "Look at a chest and tell me it is the output chest."
+  worker_next_stock: "Look at the chest with your goods and tell me it is the stock chest."
+  worker_next_sell: "Tell me what to sell, for example '@odette sell wheat, keep 2 stacks'."
+  worker_next_plan: "Stand where the tunnel should begin and tell me the way.\nFor example '@dorin dig north 100 blocks'."
+  worker_next_trip: "Name a place, for example '@kestrel scout a village' or '@kestrel treasure map'."
+  worker_next_none: "Everything is in place."
 
-  worker_state_working:
-    en: "I am at it: {units} {what} so far, {funds} Emeralds left for wages."
-    vi: "Ta đang làm: được {units} {what}, còn {funds} Emerald tiền công."
-  worker_state_idle:
-    en: "Nothing to do right now: {units} {what} so far, {funds} Emeralds left for wages."
-    vi: "Hiện hết việc: đã được {units} {what}, còn {funds} Emerald tiền công."
-  worker_state_waiting:
-    en: "I serve another employer first. You are number {pos} in line, about {eta} minutes."
-    vi: "Ta đang làm cho người khác. Ngươi đứng thứ {pos}, chờ khoảng {eta} phút."
-  worker_state_yours:
-    en: "It is your turn; no one stands ahead of you."
-    vi: "Đang tới lượt ngươi, không ai xếp trước."
-  worker_state_unpaid:
-    en: "My pay chest is empty, so I stopped. {units} {what} done so far."
-    vi: "Rương lương trống nên ta dừng rồi. Tới giờ được {units} {what}."
-  worker_state_paused:
-    en: "I stopped: {why}."
-    vi: "Ta đang dừng: {why}."
-  worker_state_odette:
-    en: "Sold for {earned} Emeralds today, {cap}. My cut is {fee}."
-    vi: "Hôm nay bán được {earned} Emerald, {cap}. Phí của ta là {fee}."
-  worker_cap_left:
-    en: "{left} more allowed today"
-    vi: "còn được bán thêm {left}"
-  worker_cap_none:
-    en: "no limit today"
-    vi: "không giới hạn"
-  worker_state_kestrel:
-    en: "{count} of your trips are still under way."
-    vi: "Còn {count} chuyến của ngươi chưa xong."
-  worker_state_kestrel_free:
-    en: "No trip is under way."
-    vi: "Hiện không có chuyến nào."
-  worker_what_mira:
-    en: "stacks sorted"
-    vi: "chồng đồ"
-  worker_what_tomas:
-    en: "crops harvested"
-    vi: "cây đã gặt"
-  worker_what_dorin:
-    en: "blocks dug"
-    vi: "khối đã đào"
-  worker_what_odette:
-    en: "goods sold"
-    vi: "món đã bán"
+  worker_state_working: "I am at it: {units} {what} so far, {funds} Emeralds left for wages."
+  worker_state_idle: "Nothing to do right now: {units} {what} so far, {funds} Emeralds left for wages."
+  worker_state_waiting: "I serve another employer first. You are number {pos} in line, about {eta} minutes."
+  worker_state_yours: "It is your turn; no one stands ahead of you."
+  worker_state_unpaid: "My pay chest is empty, so I stopped. {units} {what} done so far."
+  worker_state_paused: "I stopped: {why}."
+  worker_state_odette: "Sold for {earned} Emeralds today, {cap}. My cut is {fee}."
+  worker_cap_left: "{left} more allowed today"
+  worker_cap_none: "no limit today"
+  worker_state_kestrel: "{count} of your trips are still under way."
+  worker_state_kestrel_free: "No trip is under way."
+  worker_what_mira: "stacks sorted"
+  worker_what_tomas: "crops harvested"
+  worker_what_dorin: "blocks dug"
+  worker_what_odette: "goods sold"
 
-  worker_why_owner:
-    en: "you told me to rest"
-    vi: "ngươi bảo ta nghỉ"
-  worker_why_unpaid:
-    en: "the pay chest is empty"
-    vi: "rương lương đã hết Emerald"
-  worker_why_produce_full:
-    en: "the produce chest is full"
-    vi: "rương nông sản đã đầy"
-  worker_why_produce_missing:
-    en: "I cannot find the produce chest{at}"
-    vi: "ta không thấy rương nông sản{at}"
-  worker_why_error:
-    en: "something went wrong with my work. Say 'continue' and I will try again"
-    vi: "công việc của ta gặp trục trặc. Nói 'tiếp tục' để ta thử lại"
-  worker_why_paybox_full:
-    en: "the pay chest is full"
-    vi: "rương lương đã đầy"
-  worker_why_no_paybox:
-    en: "I cannot find my pay chest"
-    vi: "ta không thấy rương lương đâu"
-  worker_why_output_full:
-    en: "the output chest is full"
-    vi: "rương chứa đồ đào đã đầy"
-  worker_why_output_missing:
-    en: "I cannot find the output chest"
-    vi: "ta không thấy rương chứa đồ đào"
-  worker_why_chest_unloaded:
-    en: "my chests are too far away to reach"
-    vi: "rương của ta ở xa quá, với không tới"
-  worker_why_no_cobble:
-    en: "I need cobblestone in the supply chest to seal water and lava"
-    vi: "ta cần đá cuội trong rương vật tư để bịt nước và lava"
-  worker_why_mspt_brake:
-    en: "the realm is under heavy strain; I go on when it calms"
-    vi: "cõi này đang quá tải, dịu lại ta làm tiếp"
-  worker_why_traitor:
-    en: "the Guild forbids it until your standing recovers"
-    vi: "Hội cấm cho tới khi danh vọng của ngươi hồi lại"
-  worker_why_inactive_7d:
-    en: "there was nothing to sell for a week"
-    vi: "cả tuần không có gì để bán"
-  worker_why_daily_cap:
-    en: "today's limit is reached"
-    vi: "hôm nay đã chạm mức tối đa"
-  worker_why_no_stock:
-    en: "there is nothing left to sell"
-    vi: "không còn hàng để bán"
-  worker_why_villagers_out_of_stock:
-    en: "the villagers buy no more for now"
-    vi: "dân làng tạm thời không mua thêm"
-  worker_why_done:
-    en: "the work is finished"
-    vi: "việc đã xong"
-  worker_why_obstacle_player_built:
-    en: "someone's building stands in the way{at}"
-    vi: "có công trình chắn đường{at}"
-  worker_why_obstacle_protected:
-    en: "something I must not break stands in the way{at}"
-    vi: "có thứ ta không được phép phá chắn đường{at}"
-  worker_why_obstacle_spawner:
-    en: "a monster spawner lies ahead{at}"
-    vi: "phía trước có lồng sinh quái{at}"
-  worker_why_obstacle_claimed:
-    en: "that ground belongs to someone else{at}"
-    vi: "đất đó là của người khác{at}"
-  worker_why_obstacle_bell_zone:
-    en: "a Bell guards the ground ahead{at}. Say '@dorin yes' if I may dig there"
-    vi: "phía trước là vùng chuông canh giữ{at}. Nói '@dorin đồng ý' nếu ta được đào ở đó"
-  worker_why_other:
-    en: "something is in my way"
-    vi: "có chuyện cản trở"
-  worker_at:
-    en: " near {x}, {y}, {z}"
-    vi: " gần {x}, {y}, {z}"
+  worker_why_owner: "you told me to rest"
+  worker_why_unpaid: "the pay chest is empty"
+  worker_why_produce_full: "the produce chest is full"
+  worker_why_produce_missing: "I cannot find the produce chest{at}"
+  worker_why_error: "something went wrong with my work. Say 'continue' and I will try again"
+  worker_why_paybox_full: "the pay chest is full"
+  worker_why_no_paybox: "I cannot find my pay chest"
+  worker_why_output_full: "the output chest is full"
+  worker_why_output_missing: "I cannot find the output chest"
+  worker_why_chest_unloaded: "my chests are too far away to reach"
+  worker_why_no_cobble: "I need cobblestone in the supply chest to seal water and lava"
+  worker_why_mspt_brake: "the realm is under heavy strain; I go on when it calms"
+  worker_why_traitor: "the Guild forbids it until your standing recovers"
+  worker_why_inactive_7d: "there was nothing to sell for a week"
+  worker_why_daily_cap: "today's limit is reached"
+  worker_why_no_stock: "there is nothing left to sell"
+  worker_why_villagers_out_of_stock: "the villagers buy no more for now"
+  worker_why_done: "the work is finished"
+  worker_why_obstacle_player_built: "someone's building stands in the way{at}"
+  worker_why_obstacle_protected: "something I must not break stands in the way{at}"
+  worker_why_obstacle_spawner: "a monster spawner lies ahead{at}"
+  worker_why_obstacle_claimed: "that ground belongs to someone else{at}"
+  worker_why_obstacle_bell_zone: "a Bell guards the ground ahead{at}. Say '@dorin yes' if I may dig there"
+  worker_why_other: "something is in my way"
+  worker_at: " near {x}, {y}, {z}"
 
-  worker_paused:
-    en: "I will rest until you say 'continue'."
-    vi: "Ta nghỉ, khi nào làm tiếp ngươi cứ bảo."
-  worker_resumed:
-    en: "Back to work. {next}"
-    vi: "Ta làm tiếp đây. {next}"
-  worker_ask_stop:
-    en: "End our contract? You get back everything I hold:\n{items} items and {emeralds} Emeralds. Say 'yes' to end it."
-    vi: "Ngươi muốn chấm dứt hợp đồng? Ta trả lại hết những gì đang giữ:\n{items} món và {emeralds} Emerald. Nói 'đồng ý' để chốt."
-  worker_stopped:
-    en: "Our contract is over. Farewell, and thank you."
-    vi: "Hợp đồng kết thúc. Tạm biệt và cảm ơn ngươi."
-  worker_stopped_paid:
-    en: "Our contract is over.\nI returned {items} items and {emeralds} Emeralds, to your chests first."
-    vi: "Hợp đồng kết thúc.\nTa đã trả {items} món và {emeralds} Emerald, ưu tiên cất vào rương."
-  worker_stopped_owing:
-    en: "Our contract is over, but {left} items do not fit anywhere.\nMake room in your pack or chest and I hand them over."
-    vi: "Hợp đồng kết thúc, nhưng còn {left} món chưa có chỗ để.\nDọn chỗ trong túi hoặc rương, ta sẽ trả nốt."
-  worker_expired:
-    en: "A week without pay, so our contract ended. Everything I held goes back to you."
-    vi: "Một tuần không có lương nên hợp đồng đã hết. Đồ ta giữ đều trả lại ngươi."
-  worker_kept:
-    en: "Very well, nothing changes."
-    vi: "Được, mọi thứ giữ nguyên."
-  worker_chest_set_pay:
-    en: "This is my pay chest from now on."
-    vi: "Từ giờ đây là rương lương."
-  worker_chest_set_drop:
-    en: "I will empty this shared chest for you."
-    vi: "Ta sẽ dọn rương chung này cho ngươi."
-  worker_chest_set_stock:
-    en: "I will take goods from this chest."
-    vi: "Ta sẽ lấy hàng từ rương này."
-  worker_chest_set_produce:
-    en: "The harvest goes into this chest."
-    vi: "Nông sản sẽ cất vào rương này."
-  worker_chest_set_supply:
-    en: "I will take my supplies from this chest."
-    vi: "Ta sẽ lấy vật tư từ rương này."
-  worker_chest_set_output:
-    en: "Everything I dig goes into this chest."
-    vi: "Đồ đào được sẽ cất vào rương này."
-  worker_err_no_chest_in_sight:
-    en: "Look straight at the chest, or tap it with the Surveyor's Wand, then tell me again."
-    vi: "Nhìn thẳng vào rương, hoặc gõ Gậy Khảo Sát vào nó, rồi nói lại."
-  worker_err_loot_table_chest:
-    en: "That chest is still untouched. Open it yourself first."
-    vi: "Rương đó chưa ai mở. Ngươi hãy tự mở trước."
-  worker_err_claimed_by:
-    en: "That belongs to someone else. I will not touch it."
-    vi: "Chỗ đó là của người khác. Ta không đụng vào."
-  worker_err_too_many_segments:
-    en: "That plan is long enough. Let me finish it first."
-    vi: "Kế hoạch dài thế là đủ. Để ta đào xong đã."
-  worker_err_too_far:
-    en: "That is too far from the work site."
-    vi: "Chỗ đó xa nơi làm việc quá."
-  worker_err_outside_zone:
-    en: "That lies outside the zone you marked for me."
-    vi: "Chỗ đó nằm ngoài vùng ngươi đã khoanh."
-  worker_err_same_as_pay:
-    en: "That is already my pay chest. Choose another."
-    vi: "Đó là rương lương rồi. Chọn rương khác nhé."
-  worker_err_no_label:
-    en: "Tell me what goes in this chest, for example 'this chest is for wood and stone'."
-    vi: "Nói ta biết rương này để gì, ví dụ 'rương này để gỗ và đá'."
-  worker_err_no_space_for_sign:
-    en: "There is no room for a sign above that chest."
-    vi: "Phía trên rương đó không có chỗ gắn biển."
-  worker_err_sign_in_use:
-    en: "That chest already has a sign with your own words. Clear it first and I will label it."
-    vi: "Rương đó đã có biển ghi chữ của ngươi. Xóa chữ đi rồi ta mới ghi nhãn."
-  worker_err_field_or_64chunk_limit:
-    en: "I cannot tend that much land; eight fields at most."
-    vi: "Ta không chăm nổi nhiều đất vậy, tối đa tám ruộng."
-  worker_err_no_field_or_pen:
-    en: "Mark a field for me first."
-    vi: "Khoanh cho ta một ruộng trước đã."
-  worker_err_not_allowed:
-    en: "You never let me sell that anyway."
-    vi: "Món đó ngươi vốn chưa cho ta bán."
-  worker_err_no_free_spot:
-    en: "There is no free floor for a chest there."
-    vi: "Chỗ đó không còn nền trống để đặt rương."
-  worker_err_pen_dims_max_64x16x64:
-    en: "That pen is too large; 64x16x64 blocks at most."
-    vi: "Chuồng đó rộng quá, tối đa 64x16x64 khối."
-  worker_err_field_dims_max_64x16x64:
-    en: "That field is too large; 64x16x64 blocks at most."
-    vi: "Ruộng đó rộng quá, tối đa 64x16x64 khối."
-  worker_err_overworld_only:
-    en: "I work in the Overworld only."
-    vi: "Ta chỉ làm việc ở Overworld."
-  worker_err_wrong_dimension:
-    en: "I can only guide you inside the realm where that place lies. Go there first."
-    vi: "Ta chỉ dẫn đường được trong đúng cõi có nơi đó. Ngươi hãy sang đó trước."
-  worker_err_locate_cooldown:
-    en: "I am still reading my last map. Ask again in a minute."
-    vi: "Ta còn đang xem dở tấm bản đồ trước. Một phút nữa hỏi lại nhé."
-  worker_err_locate_slow:
-    en: "That one is hard to find. Ask again in a minute and I will know."
-    vi: "Nơi đó khó tìm quá. Một phút nữa hỏi lại là ta biết."
-  worker_err_generic:
-    en: "That did not work. Nothing was changed."
-    vi: "Chưa làm được. Mọi thứ giữ nguyên."
+  worker_paused: "I will rest until you say 'continue'."
+  worker_resumed: "Back to work. {next}"
+  worker_ask_stop: "End our contract? You get back everything I hold:\n{items} items and {emeralds} Emeralds. Say 'yes' to end it."
+  worker_stopped: "Our contract is over. Farewell, and thank you."
+  worker_stopped_paid: "Our contract is over.\nI returned {items} items and {emeralds} Emeralds, to your chests first."
+  worker_stopped_owing: "Our contract is over, but {left} items do not fit anywhere.\nMake room in your pack or chest and I hand them over."
+  worker_expired: "A week without pay, so our contract ended. Everything I held goes back to you."
+  worker_kept: "Very well, nothing changes."
+  worker_chest_set_pay: "This is my pay chest from now on."
+  worker_chest_set_drop: "I will empty this shared chest for you."
+  worker_chest_set_stock: "I will take goods from this chest."
+  worker_chest_set_produce: "The harvest goes into this chest."
+  worker_chest_set_supply: "I will take my supplies from this chest."
+  worker_chest_set_output: "Everything I dig goes into this chest."
+  worker_err_no_chest_in_sight: "Look straight at the chest, or tap it with the Surveyor's Wand, then tell me again."
+  worker_err_loot_table_chest: "That chest is still untouched. Open it yourself first."
+  worker_err_claimed_by: "That belongs to someone else. I will not touch it."
+  worker_err_too_many_segments: "That plan is long enough. Let me finish it first."
+  worker_err_too_far: "That is too far from the work site."
+  worker_err_outside_zone: "That lies outside the zone you marked for me."
+  worker_err_same_as_pay: "That is already my pay chest. Choose another."
+  worker_err_no_label: "Tell me what goes in this chest, for example 'this chest is for wood and stone'."
+  worker_err_no_space_for_sign: "There is no room for a sign above that chest."
+  worker_err_sign_in_use: "That chest already has a sign with your own words. Clear it first and I will label it."
+  worker_err_field_or_64chunk_limit: "I cannot tend that much land; eight fields at most."
+  worker_err_no_field_or_pen: "Mark a field for me first."
+  worker_err_not_allowed: "You never let me sell that anyway."
+  worker_err_no_free_spot: "There is no free floor for a chest there."
+  worker_err_pen_dims_max_64x16x64: "That pen is too large; 64x16x64 blocks at most."
+  worker_err_field_dims_max_64x16x64: "That field is too large; 64x16x64 blocks at most."
+  worker_err_overworld_only: "I work in the Overworld only."
+  worker_err_wrong_dimension: "I can only guide you inside the realm where that place lies. Go there first."
+  worker_err_locate_cooldown: "I am still reading my last map. Ask again in a minute."
+  worker_err_locate_slow: "That one is hard to find. Ask again in a minute and I will know."
+  worker_err_generic: "That did not work. Nothing was changed."
 
-  worker_low_pay:
-    en: "Wages are running low: about {remaining} Emeralds left."
-    vi: "Tiền công sắp hết: còn khoảng {remaining} Emerald."
-  worker_torch_missing:
-    en: "No torches in the supply chest. I dig on in the dark."
-    vi: "Rương vật tư hết đuốc. Ta vẫn đào tiếp trong tối."
-  worker_ore_exposed:
-    en: "I laid bare some {ore}, {step} steps into the tunnel. Say 'mine ores' if you want it."
-    vi: "Ta làm lộ ra quặng {ore}, cách cửa hầm {step} bước. Muốn lấy thì nói 'đào quặng'."
-  worker_pickaxe_returned:
-    en: "Your pickaxe is nearly worn out, so I put it back in the chest."
-    vi: "Cuốc của ngươi sắp gãy nên ta đã trả lại rương."
-  worker_tier_up:
-    en: "We trust each other more now: my cut is {fee}, {cap}."
-    vi: "Ta với ngươi thân hơn rồi: phí còn {fee}, {cap}."
-  worker_price_change:
-    en: "My rate has changed. {quote} It counts from the next Emerald."
-    vi: "Giá của ta đã đổi. {quote} Áp dụng từ Emerald kế tiếp."
-  worker_summary:
-    en: "Since your last visit: {units} {what}, {wages} Emeralds in wages."
-    vi: "Từ lần trước ngươi ghé: {units} {what}, hết {wages} Emerald tiền công."
-  worker_summary_bram:
-    en: "While you were away I finished the job: {units} blocks."
-    vi: "Lúc ngươi vắng mặt ta đã xong việc: {units} khối."
-  worker_talk:
-    en: "Aye, I hear you. {next}"
-    vi: "Ta nghe đây. {next}"
+  worker_low_pay: "Wages are running low: about {remaining} Emeralds left."
+  worker_torch_missing: "No torches in the supply chest. I dig on in the dark."
+  worker_ore_exposed: "I laid bare some {ore}, {step} steps into the tunnel. Say 'mine ores' if you want it."
+  worker_pickaxe_returned: "Your pickaxe is nearly worn out, so I put it back in the chest."
+  worker_tier_up: "We trust each other more now: my cut is {fee}, {cap}."
+  worker_price_change: "My rate has changed. {quote} It counts from the next Emerald."
+  worker_summary: "Since your last visit: {units} {what}, {wages} Emeralds in wages."
+  worker_summary_bram: "While you were away I finished the job: {units} blocks."
+  worker_talk: "Aye, I hear you. {next}"
 
-  worker_mira_labelled:
-    en: "Done. This chest now holds: {labels}."
-    vi: "Xong. Rương này giờ để: {labels}."
-  worker_mira_unknown_label:
-    en: "I put up the sign, but I know no such group. Try wood, stone, ores, food or 'misc'."
-    vi: "Ta đã gắn biển, nhưng chưa biết nhóm đó. Thử gỗ, đá, quặng, đồ ăn hoặc 'linh tinh'."
-  worker_mira_proposal:
-    en: "I would sort it so: {plan}. Say 'yes' and I put up the signs."
-    vi: "Ta định chia thế này: {plan}. Nói 'đồng ý' là ta gắn biển."
-  worker_mira_proposal_done:
-    en: "The signs are up on {count} chests."
-    vi: "Đã gắn biển cho {count} rương."
-  worker_mira_proposal_none:
-    en: "Every chest already has its purpose."
-    vi: "Rương nào cũng đã có việc của nó."
-  worker_ask_zone:
-    en: "Move my work to the area you marked ({size} blocks)? Say 'yes'."
-    vi: "Chuyển chỗ làm sang vùng ngươi vừa khoanh ({size} khối)? Nói 'đồng ý' nhé."
-  worker_zone_set:
-    en: "I work in the new area now."
-    vi: "Từ giờ ta làm ở vùng mới."
-  worker_ask_extra:
-    en: "I serve someone else already.\nWait for my turns at {rate} per Emerald, or take {extra} at once at {extra_rate} per Emerald.\nSay 'wait' or 'hire {extra}'."
-    vi: "Ta đang làm cho người khác.\nChờ tới lượt với giá {rate} mỗi Emerald, hoặc gọi {extra} ngay với giá {extra_rate} mỗi Emerald.\nNói 'chờ' hoặc 'thuê {extra}'."
+  worker_mira_labelled: "Done. This chest now holds: {labels}."
+  worker_mira_unknown_label: "I put up the sign, but I know no such group. Try wood, stone, ores, food or 'misc'."
+  worker_mira_proposal: "I would sort it so: {plan}. Say 'yes' and I put up the signs."
+  worker_mira_proposal_done: "The signs are up on {count} chests."
+  worker_mira_proposal_none: "Every chest already has its purpose."
+  worker_ask_zone: "Move my work to the area you marked ({size} blocks)? Say 'yes'."
+  worker_zone_set: "I work in the new area now."
+  worker_ask_extra: "I serve someone else already.\nWait for my turns at {rate} per Emerald, or take {extra} at once at {extra_rate} per Emerald.\nSay 'wait' or 'hire {extra}'."
 
-  worker_tomas_field_added:
-    en: "I will tend this field too."
-    vi: "Ta sẽ chăm cả ruộng này."
-  worker_tomas_pen_set:
-    en: "I know the pen now. Say '@tomas feed the animals' if I may use crops for them."
-    vi: "Ta biết chuồng rồi. Nói '@tomas cho thú ăn' nếu ta được dùng nông sản."
-  worker_tomas_need_pen:
-    en: "Mark two corners of the pen with the Surveyor's Wand, then say '@tomas this is the pen'."
-    vi: "Dùng Gậy Khảo Sát đánh dấu hai góc chuồng, rồi nói '@tomas đây là chuồng'."
-  worker_tomas_ask_feeding:
-    en: "Feeding uses your crops and costs 1 Emerald per {animals} animals; I keep enough seed.\nSay 'yes' to allow it."
-    vi: "Cho ăn sẽ dùng nông sản và tốn 1 Emerald cho {animals} con; ta luôn giữ đủ hạt.\nNói 'đồng ý' để cho phép."
-  worker_tomas_feeding_on:
-    en: "I will feed the animals from now on."
-    vi: "Từ giờ ta sẽ cho thú ăn."
-  worker_tomas_feeding_off:
-    en: "I leave the animals alone."
-    vi: "Ta không cho thú ăn nữa."
-  worker_tomas_cap:
-    en: "I stop at {cap} animals of each kind."
-    vi: "Mỗi loài tới {cap} con là ta dừng."
-  worker_tomas_cap_off:
-    en: "I note {cap} animals of each kind, but I feed none until you tell me to."
-    vi: "Ta ghi nhớ {cap} con mỗi loài, nhưng chưa cho ăn khi ngươi chưa bảo."
-  worker_tomas_bonemeal_on:
-    en: "I will use bone meal from the supply chest."
-    vi: "Ta sẽ dùng bone meal trong rương vật tư."
-  worker_tomas_bonemeal_off:
-    en: "No more bone meal."
-    vi: "Ta không dùng bone meal nữa."
+  worker_tomas_field_added: "I will tend this field too."
+  worker_tomas_pen_set: "I know the pen now. Say '@tomas feed the animals' if I may use crops for them."
+  worker_tomas_need_pen: "Mark two corners of the pen with the Surveyor's Wand, then say '@tomas this is the pen'."
+  worker_tomas_ask_feeding: "Feeding uses your crops and costs 1 Emerald per {animals} animals; I keep enough seed.\nSay 'yes' to allow it."
+  worker_tomas_feeding_on: "I will feed the animals from now on."
+  worker_tomas_feeding_off: "I leave the animals alone."
+  worker_tomas_cap: "I stop at {cap} animals of each kind."
+  worker_tomas_cap_off: "I note {cap} animals of each kind, but I feed none until you tell me to."
+  worker_tomas_bonemeal_on: "I will use bone meal from the supply chest."
+  worker_tomas_bonemeal_off: "No more bone meal."
 
-  worker_odette_pitch:
-    en: "I sell your goods to the villagers. My cut is {fee}, {cap}. Shall we?\nTake your time, I will wait here for a day."
-    vi: "Ta bán hàng của ngươi cho dân làng. Ta lấy {fee}, {cap}. Hợp tác chứ?\nCứ nghĩ kỹ, ta đợi ở đây một ngày."
-  worker_odette_explain:
-    en: "I take {fee} of what the villagers pay, {cap}.\nThe more we trade and the more errands you run, the smaller my cut. Shall we?"
-    vi: "Ta lấy {fee} tiền dân làng trả, {cap}. Buôn bán và giúp ta nhiều thì phí càng giảm. Hợp tác chứ?"
-  worker_cap_day:
-    en: "up to {cap} Emeralds a day"
-    vi: "tối đa {cap} Emerald mỗi ngày"
-  worker_cap_unlimited:
-    en: "with no daily limit"
-    vi: "không giới hạn mỗi ngày"
-  worker_odette_declined:
-    en: "Understood. I will pass by again in a few days."
-    vi: "Ta hiểu. Vài hôm nữa ta lại ghé."
-  worker_odette_ignored:
-    en: "Another time, then. I will be back tomorrow."
-    vi: "Vậy để khi khác. Mai ta lại tới."
-  worker_odette_allowed:
-    en: "I will sell {items} and keep {reserve}."
-    vi: "Ta sẽ bán {items} và chừa lại {reserve}."
-  worker_odette_allowed_all:
-    en: "I will sell all the {items}."
-    vi: "Ta sẽ bán hết {items}."
-  worker_odette_revoked:
-    en: "I will not sell {items} any more."
-    vi: "Ta không bán {items} nữa."
-  worker_odette_which_item:
-    en: "Which goods do you mean? Wheat, paper, carrots, iron... name them."
-    vi: "Ngươi muốn nói món nào? Lúa mì, giấy, cà rốt, sắt... cứ gọi tên."
-  worker_odette_task:
-    en: "Today's errand: {summary}. It brings us closer; no Emeralds."
-    vi: "Việc hôm nay: {summary}. Làm xong ta thân hơn, không trả Emerald."
-  worker_odette_task_done:
-    en: "Today's errand is done. Come back after midnight UTC."
-    vi: "Việc hôm nay xong rồi. Sau 07:00 sáng mai hãy hỏi ta."
-  worker_odette_task_none:
-    en: "I have no errand for you today."
-    vi: "Hôm nay ta không có việc gì nhờ ngươi."
-  worker_odette_task_changed:
-    en: "Then do this instead: {summary}."
-    vi: "Vậy làm việc này: {summary}."
-  worker_odette_no_reroll:
-    en: "I already changed your errand today."
-    vi: "Hôm nay ta đã đổi việc cho ngươi một lần rồi."
-  worker_odette_no_delivery:
-    en: "You owe me no delivery right now."
-    vi: "Hiện ngươi không có đơn hàng nào phải giao."
-  worker_odette_missing_goods:
-    en: "I need {count} {item}; your pack does not hold that many."
-    vi: "Ta cần {count} {item}, trong túi ngươi chưa đủ."
-  worker_odette_delivered:
-    en: "All here. I will remember this favour."
-    vi: "Đủ cả rồi. Ta sẽ nhớ ơn này."
-  worker_odette_task_goods:
-    en: "bring me {count} {item}"
-    vi: "mang cho ta {count} {item}"
-  worker_odette_task_guard:
-    en: "slay {count} monsters around the village"
-    vi: "hạ {count} quái quanh làng"
-  worker_odette_task_trade_farmer:
-    en: "sell to a farmer yourself, {count} times"
-    vi: "tự tay bán {count} lượt cho một nông dân"
-  worker_odette_task_trade_any:
-    en: "sell to the villagers yourself, {count} times"
-    vi: "tự tay bán {count} lượt cho dân làng"
-  worker_odette_task_bandit:
-    en: "drive off a brigand on the road"
-    vi: "đuổi một tên cướp trên đường"
+  worker_odette_pitch: "I sell your goods to the villagers. My cut is {fee}, {cap}. Shall we?\nTake your time, I will wait here for a day."
+  worker_odette_explain: "I take {fee} of what the villagers pay, {cap}.\nThe more we trade and the more errands you run, the smaller my cut. Shall we?"
+  worker_cap_day: "up to {cap} Emeralds a day"
+  worker_cap_unlimited: "with no daily limit"
+  worker_odette_declined: "Understood. I will pass by again in a few days."
+  worker_odette_ignored: "Another time, then. I will be back tomorrow."
+  worker_odette_allowed: "I will sell {items} and keep {reserve}."
+  worker_odette_allowed_all: "I will sell all the {items}."
+  worker_odette_revoked: "I will not sell {items} any more."
+  worker_odette_which_item: "Which goods do you mean? Wheat, paper, carrots, iron... name them."
+  worker_odette_task: "Today's errand: {summary}. It brings us closer; no Emeralds."
+  worker_odette_task_done: "Today's errand is done. Come back after midnight UTC."
+  worker_odette_task_none: "I have no errand for you today."
+  worker_odette_task_changed: "Then do this instead: {summary}."
+  worker_odette_no_reroll: "I already changed your errand today."
+  worker_odette_no_delivery: "You owe me no delivery right now."
+  worker_odette_missing_goods: "I need {count} {item}; your pack does not hold that many."
+  worker_odette_delivered: "All here. I will remember this favour."
+  worker_odette_task_goods: "bring me {count} {item}"
+  worker_odette_task_guard: "slay {count} monsters around the village"
+  worker_odette_task_trade_farmer: "sell to a farmer yourself, {count} times"
+  worker_odette_task_trade_any: "sell to the villagers yourself, {count} times"
+  worker_odette_task_bandit: "drive off a brigand on the road"
 
-  worker_dorin_confirm_new:
-    en: "From where you stand: {plan}. About {blocks} blocks, {cost} Emeralds.\nOres stay in the wall unless you say 'mine ores' ({ores}). Say 'yes' and I dig."
-    vi: "Từ chỗ ngươi đứng: {plan}. Khoảng {blocks} khối, {cost} Emerald.\nQuặng ta để nguyên, trừ khi ngươi nói 'đào quặng' ({ores}). Nói 'đồng ý' là ta đào."
-  worker_dorin_confirm_more:
-    en: "At the end of the present tunnel: {plan}. About {blocks} blocks, {cost} Emeralds. Say 'yes' and I dig."
-    vi: "Nối tiếp hầm đang có: {plan}. Khoảng {blocks} khối, {cost} Emerald. Nói 'đồng ý' là ta đào."
-  worker_dorin_replaces:
-    en: "The old plan is dropped."
-    vi: "Kế hoạch cũ sẽ bỏ."
-  worker_dorin_ore_rates:
-    en: "1 Emerald per {common} coal-like, {mid} iron or gold, {rare} diamond"
-    vi: "1 Emerald cho {common} khối than, {mid} khối sắt vàng, {rare} khối kim cương"
-  worker_dorin_started:
-    en: "Stand back, I am digging. {next}"
-    vi: "Lùi ra, ta đào đây. {next}"
-  worker_dorin_part_horizontal:
-    en: "tunnel {dir} {length} blocks, {profile}"
-    vi: "hầm ngang hướng {dir} {length} khối, cỡ {profile}"
-  worker_dorin_part_stairs_down:
-    en: "stairs down {dir} {length} blocks, {profile}"
-    vi: "cầu thang xuống hướng {dir} {length} khối, cỡ {profile}"
-  worker_dorin_part_stairs_up:
-    en: "stairs up {dir} {length} blocks, {profile}"
-    vi: "cầu thang lên hướng {dir} {length} khối, cỡ {profile}"
-  worker_dorin_bad_depth:
-    en: "That depth does not fit those stairs. Tell me again where to stop."
-    vi: "Độ sâu đó không hợp với cầu thang này. Nói lại giúp ta."
-  worker_dorin_ores_on:
-    en: "I will take the ores that touch the tunnel: {ores}."
-    vi: "Ta sẽ lấy quặng chạm vào hầm: {ores}."
-  worker_dorin_ores_off:
-    en: "I leave every ore where it is."
-    vi: "Ta để nguyên mọi quặng."
-  worker_dorin_cobble_on:
-    en: "I will throw away spare cobblestone."
-    vi: "Ta sẽ bỏ bớt đá vụn."
-  worker_dorin_cobble_off:
-    en: "I keep all the cobblestone."
-    vi: "Ta giữ lại hết đá vụn."
-  worker_dorin_bell_ok:
-    en: "Then I dig on, quietly."
-    vi: "Vậy ta đào tiếp, thật khẽ."
-  worker_dir_north:
-    en: "north"
-    vi: "bắc"
-  worker_dir_south:
-    en: "south"
-    vi: "nam"
-  worker_dir_east:
-    en: "east"
-    vi: "đông"
-  worker_dir_west:
-    en: "west"
-    vi: "tây"
+  worker_dorin_confirm_new: "From where you stand: {plan}. About {blocks} blocks, {cost} Emeralds.\nOres stay in the wall unless you say 'mine ores' ({ores}). Say 'yes' and I dig."
+  worker_dorin_confirm_more: "At the end of the present tunnel: {plan}. About {blocks} blocks, {cost} Emeralds. Say 'yes' and I dig."
+  worker_dorin_replaces: "The old plan is dropped."
+  worker_dorin_ore_rates: "1 Emerald per {common} coal-like, {mid} iron or gold, {rare} diamond"
+  worker_dorin_started: "Stand back, I am digging. {next}"
+  worker_dorin_part_horizontal: "tunnel {dir} {length} blocks, {profile}"
+  worker_dorin_part_stairs_down: "stairs down {dir} {length} blocks, {profile}"
+  worker_dorin_part_stairs_up: "stairs up {dir} {length} blocks, {profile}"
+  worker_dorin_bad_depth: "That depth does not fit those stairs. Tell me again where to stop."
+  worker_dorin_ores_on: "I will take the ores that touch the tunnel: {ores}."
+  worker_dorin_ores_off: "I leave every ore where it is."
+  worker_dorin_cobble_on: "I will throw away spare cobblestone."
+  worker_dorin_cobble_off: "I keep all the cobblestone."
+  worker_dorin_bell_ok: "Then I dig on, quietly."
+  worker_dir_north: "north"
+  worker_dir_south: "south"
+  worker_dir_east: "east"
+  worker_dir_west: "west"
 
-  worker_zone_far:
-    en: "That area is far from here. Go there, then say 'yes' again."
-    vi: "Vùng đó xa đây quá. Hãy tới gần rồi nói 'đồng ý' lần nữa."
-  worker_say_plainly:
-    en: "If you want that done, give me a plain order and I will."
-    vi: "Muốn ta làm thì cứ ra lệnh rõ ràng, ta làm ngay."
-  worker_odette_ask_sell:
-    en: "Shall I sell {items} and keep {reserve}? Say 'yes'."
-    vi: "Ta bán {items}, giữ lại {reserve} nhé? Nói 'đồng ý'."
-  worker_kestrel_ask_trip:
-    en: "That trip costs {cost}. Say 'yes' and I set out."
-    vi: "Chuyến đó giá {cost}. Nói 'đồng ý' là ta đi."
-  worker_kestrel_cost:
-    en: "{cost} Emeralds"
-    vi: "{cost} Emerald"
-  worker_kestrel_cost_map:
-    en: "{cost} Emeralds and an empty map"
-    vi: "{cost} Emerald và một bản đồ trống"
-  worker_kestrel_unknown_place:
-    en: "I do not know that place.\nTry a village, shipwreck, stronghold, mansion, fortress or a biome."
-    vi: "Ta không biết nơi đó. Thử làng, tàu đắm, stronghold, mansion, fortress hoặc một biome."
-  worker_kestrel_need_map:
-    en: "I need one empty map from you."
-    vi: "Ta cần một bản đồ trống của ngươi."
-  worker_kestrel_need_emeralds:
-    en: "The trip costs {cost} Emeralds; you do not carry that many."
-    vi: "Chuyến này giá {cost} Emerald, trong túi ngươi chưa đủ."
-  worker_kestrel_departed:
-    en: "I am off. Expect me in about {minutes} minutes."
-    vi: "Ta lên đường đây. Khoảng {minutes} phút nữa có tin."
-  worker_kestrel_accepted:
-    en: "Agreed. I start at once."
-    vi: "Nhận chuyến. Ta bắt đầu ngay."
-  worker_kestrel_guide:
-    en: "It is {dist} blocks away: {cost} Emeralds in all. Say 'yes' and follow me."
-    vi: "Cách đây {dist} khối: tổng cộng {cost} Emerald. Nói 'đồng ý' rồi theo ta."
-  worker_kestrel_not_found:
-    en: "I know of no such place anywhere near. It costs you nothing."
-    vi: "Quanh đây ta không biết nơi nào như vậy. Không tính tiền."
-  worker_kestrel_refunded:
-    en: "I could not set out, so you have your payment back."
-    vi: "Ta chưa đi được nên trả lại đủ cho ngươi."
-  worker_kestrel_checking:
-    en: "Word is slow today. I keep your payment safe until I know whether the trip began."
-    vi: "Tin về chậm quá. Ta giữ tiền cẩn thận cho tới khi biết chuyến đi đã bắt đầu chưa."
-  worker_kestrel_cancelled:
-    en: "Trip called off. What is left of your payment comes back to you."
-    vi: "Đã hủy chuyến. Phần tiền còn lại sẽ trả về cho ngươi."
-  worker_kestrel_nothing_to_cancel:
-    en: "There is no trip to call off."
-    vi: "Không có chuyến nào để hủy."
-  worker_kestrel_prices:
-    en: "A hint {scout_hint}, a marked map {explorer_map}, a treasure map {treasure_map}, a charted area {map_fill} Emeralds;\nmaps need an empty map from you. Guiding costs 1 per {guide} blocks."
-    vi: "Hỏi hướng {scout_hint}, bản đồ đánh dấu {explorer_map}, bản đồ kho báu {treasure_map}, vẽ một vùng {map_fill} Emerald;\nlàm bản đồ cần thêm bản đồ trống. Dẫn đường 1 Emerald mỗi {guide} khối."
-  worker_quote_mira:
-    en: "I sort {stacks} stacks per Emerald."
-    vi: "Ta xếp {stacks} chồng đồ mỗi Emerald."
-  worker_quote_tomas:
-    en: "I harvest {crops} crops per Emerald, or feed {animals} animals."
-    vi: "Ta gặt {crops} cây mỗi Emerald, hoặc cho {animals} con thú ăn."
-  worker_quote_dorin:
-    en: "I dig {blocks} blocks per Emerald. Ores, if you want them: {ores}."
-    vi: "Ta đào {blocks} khối mỗi Emerald. Quặng nếu ngươi muốn: {ores}."
-  worker_quote_odette:
-    en: "I take {fee} of what the villagers pay, less as we grow closer."
-    vi: "Ta lấy {fee} tiền dân làng trả, thân hơn thì bớt."
+  worker_zone_far: "That area is far from here. Go there, then say 'yes' again."
+  worker_say_plainly: "If you want that done, give me a plain order and I will."
+  worker_odette_ask_sell: "Shall I sell {items} and keep {reserve}? Say 'yes'."
+  worker_kestrel_ask_trip: "That trip costs {cost}. Say 'yes' and I set out."
+  worker_kestrel_cost: "{cost} Emeralds"
+  worker_kestrel_cost_map: "{cost} Emeralds and an empty map"
+  worker_kestrel_unknown_place: "I do not know that place.\nTry a village, shipwreck, stronghold, mansion, fortress or a biome."
+  worker_kestrel_need_map: "I need one empty map from you."
+  worker_kestrel_need_emeralds: "The trip costs {cost} Emeralds; you do not carry that many."
+  worker_kestrel_departed: "I am off. Expect me in about {minutes} minutes."
+  worker_kestrel_accepted: "Agreed. I start at once."
+  worker_kestrel_guide: "It is {dist} blocks away: {cost} Emeralds in all. Say 'yes' and follow me."
+  worker_kestrel_not_found: "I know of no such place anywhere near. It costs you nothing."
+  worker_kestrel_refunded: "I could not set out, so you have your payment back."
+  worker_kestrel_checking: "Word is slow today. I keep your payment safe until I know whether the trip began."
+  worker_kestrel_cancelled: "Trip called off. What is left of your payment comes back to you."
+  worker_kestrel_nothing_to_cancel: "There is no trip to call off."
+  worker_kestrel_prices: "A hint {scout_hint}, a marked map {explorer_map}, a treasure map {treasure_map}, a charted area {map_fill} Emeralds;\nmaps need an empty map from you. Guiding costs 1 per {guide} blocks."
+  worker_quote_mira: "I sort {stacks} stacks per Emerald."
+  worker_quote_tomas: "I harvest {crops} crops per Emerald, or feed {animals} animals."
+  worker_quote_dorin: "I dig {blocks} blocks per Emerald. Ores, if you want them: {ores}."
+  worker_quote_odette: "I take {fee} of what the villagers pay, less as we grow closer."
 
   # --- AFK ---
-  afk_warmup:
-    en: "⏳ Rest begins in 10s — stay still and out of combat."
-    vi: "⏳ Sẽ vào trạng thái nghỉ sau 10s — đứng yên ngoài giao tranh."
-  afk_already_on:
-    en: "⏸ Rest guard is already active. Type !afk off or walk away to resume."
-    vi: "⏸ Đang ở trạng thái nghỉ. Gõ !afk off hoặc đi xa để quay lại."
-  afk_warming_up:
-    en: "⏳ Rest guard warm-up is already ticking — hold still."
-    vi: "⏳ Đang đếm giờ vào trạng thái nghỉ — hãy đứng yên."
-  afk_disabled:
-    en: "✦ Welcome back. Rest guard ended."
-    vi: "✦ Chào mừng trở lại. Đã tắt trạng thái nghỉ."
-  afk_err_combat:
-    en: "Cannot rest mid-battle. Leave combat first."
-    vi: "Không thể nghỉ giữa trận. Hãy thoát giao tranh trước."
-  afk_err_hostile:
-    en: "Cannot rest while a hostile foe stalks nearby."
-    vi: "Không thể nghỉ khi kẻ thù còn rình rập gần đây."
-  afk_err_cooldown:
-    en: "Wait {time} before resting again."
-    vi: "Hãy chờ {time} trước khi bật nghỉ lại."
+  afk_warmup: "⏳ Rest begins in 10s — stay still and out of combat."
+  afk_already_on: "⏸ Rest guard is already active. Type !afk off or walk away to resume."
+  afk_warming_up: "⏳ Rest guard warm-up is already ticking — hold still."
+  afk_disabled: "✦ Welcome back. Rest guard ended."
+  afk_err_combat: "Cannot rest mid-battle. Leave combat first."
+  afk_err_hostile: "Cannot rest while a hostile foe stalks nearby."
+  afk_err_cooldown: "Wait {time} before resting again."
 
   # --- HT.6 Aldric's Ledger & Crow Letters ---
-  raven_ready:
-    en: "A raven from Aldric: your task for {npc} is done."
-    vi: "Thư quạ từ Aldric: nhiệm vụ của {npc} đã xong."
-  raven_npc_near:
-    en: "A raven from Aldric: {npc} is near, {dist} blocks {dir}."
-    vi: "Thư quạ từ Aldric: {npc} đang ở gần, cách {dist} khối hướng {dir}."
-  raven_expiring:
-    en: "A raven from Aldric: {npc} will not wait much longer."
-    vi: "Thư quạ từ Aldric: {npc} sẽ không đợi lâu thêm nữa."
-  quests_raven_off:
-    en: "Aldric's ravens are now hushed. Type !quests on to resume."
-    vi: "Đã tắt thư quạ của Aldric. Gõ !quests on để bật lại."
-  quests_raven_on:
-    en: "Aldric's ravens will carry news to you again."
-    vi: "Thư quạ của Aldric sẽ báo tin cho ngươi trở lại."
-  ledger_pending:
-    en: "The tally is not settled yet. Whatever is yours will reach you shortly."
-    vi: "Sổ sách chưa xong. Phần của ngươi sẽ tới tay ngay thôi."
-  ledger_retry:
-    en: "That hand-in did not go through. You kept your goods; try again."
-    vi: "Chưa nộp được. Đồ vẫn ở chỗ ngươi, hãy thử lại."
-  quest_abandoned:
-    en: "Task for {npc} abandoned. You may ask them again in 30m."
-    vi: "Đã bỏ nhiệm vụ của {npc}. Có thể xin lại sau 30 phút."
-  quest_abandon_cancelled:
-    en: "Task kept — nothing was abandoned."
-    vi: "Vẫn giữ nhiệm vụ — chưa bỏ việc nào."
-  quest_abandon_cooldown:
-    en: "{npc} asks you to wait {time} before taking another task."
-    vi: "{npc} dặn hãy chờ {time} trước khi nhận việc mới."
-  quest_decree_fulfilled:
-    en: "✦ Celestial Decree fulfilled for {player} — apples and emeralds granted."
-    vi: "✦ Đã hoàn tất Sắc Lệnh Thiên Giới cho {player} — nhận táo vàng và emerald."
-  quest_drop_usage:
-    en: "Use !quests, !quests off, !quests on, or !quests drop <npc>."
-    vi: "Dùng !quests, !quests off, !quests on, hoặc !quests drop <tên NPC>."
-  quest_drop_not_found:
-    en: "No active task found for {npc}. Check !quests to see your list."
-    vi: "Không tìm thấy nhiệm vụ nào của {npc}. Gõ !quests để xem."
+  raven_ready: "A raven from Aldric: your task for {npc} is done."
+  raven_npc_near: "A raven from Aldric: {npc} is near, {dist} blocks {dir}."
+  raven_expiring: "A raven from Aldric: {npc} will not wait much longer."
+  quests_raven_off: "Aldric's ravens are now hushed. Type !quests on to resume."
+  quests_raven_on: "Aldric's ravens will carry news to you again."
+  ledger_pending: "The tally is not settled yet. Whatever is yours will reach you shortly."
+  ledger_retry: "That hand-in did not go through. You kept your goods; try again."
+  quest_abandoned: "Task for {npc} abandoned. You may ask them again in 30m."
+  quest_abandon_cancelled: "Task kept — nothing was abandoned."
+  quest_abandon_cooldown: "{npc} asks you to wait {time} before taking another task."
+  quest_decree_fulfilled: "✦ Celestial Decree fulfilled for {player} — apples and emeralds granted."
+  quest_drop_usage: "Use !quests, !quests off, !quests on, or !quests drop <npc>."
+  quest_drop_not_found: "No active task found for {npc}. Check !quests to see your list."

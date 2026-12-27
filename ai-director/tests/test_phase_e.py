@@ -247,15 +247,15 @@ class TestE2Cleanups(unittest.IsolatedAsyncioTestCase):
         finally:
             await mem.close()
 
-    async def test_vip_unlock_unqualified_refusal_en_and_vi(self) -> None:
-        for npc_id, faction, req_rep, msg, is_vi in (
-            ("barnaby", "valoria_guild", 10, "unlock vip please", False),
-            ("barnaby", "valoria_guild", 10, "cho tôi mở kho VIP nhé", True),
-            ("vesper", "shadow_syndicate", 15, "open vip stock for me", False),
-            ("vesper", "shadow_syndicate", 15, "mở hàng VIP cho tôi đi", True),
-        ):
-            with self.subTest(npc=npc_id, is_vi=is_vi):
-                sub_dir = self.tmp_dir / f"{npc_id}_{'vi' if is_vi else 'en'}"
+    async def test_vip_unlock_unqualified_refusal_for_en_and_vi_requests(self) -> None:
+        for i, (npc_id, faction, req_rep, msg) in enumerate((
+            ("barnaby", "valoria_guild", 10, "unlock vip please"),
+            ("barnaby", "valoria_guild", 10, "cho tôi mở kho VIP nhé"),
+            ("vesper", "shadow_syndicate", 15, "open vip stock for me"),
+            ("vesper", "shadow_syndicate", 15, "mở hàng VIP cho tôi đi"),
+        )):
+            with self.subTest(npc=npc_id, msg=msg):
+                sub_dir = self.tmp_dir / f"{npc_id}_{i}"
                 sub_dir.mkdir(exist_ok=True)
                 brain = FakeBrain(
                     decision=NpcDecision(
@@ -279,10 +279,7 @@ class TestE2Cleanups(unittest.IsolatedAsyncioTestCase):
                     self.assertTrue(says, f"Expected refusal speech without claiming unlocked: {rcon.log}")
                     combined = " ".join(c for c in rcon.log if "tellraw " in c)
                     self.assertNotIn("VIP stock is unlocked", combined)
-                    if is_vi:
-                        self.assertIn("danh vọng", combined.lower())
-                    else:
-                        self.assertIn("reputation", combined.lower())
+                    self.assertIn("reputation", combined.lower())
 
                     # Now qualify and confirm unlock works
                     rcon.log.clear()
@@ -327,13 +324,13 @@ class TestE2Cleanups(unittest.IsolatedAsyncioTestCase):
             self.assertIn("3", en_reply)
             self.assertIn("today", en_reply)
 
-            # 5th call VI -> refused in Vietnamese
+            # 5th call, asked in Vietnamese -> refused in English
             rcon.log.clear()
             await director._handle_builder_chat("P01", "cho tôi thêm cây gậy nữa")
             self.assertEqual([c for c in rcon.log if c.startswith("give P01 minecraft:stick")], [])
             vi_reply = " ".join(c for c in rcon.log if "tellraw " in c).lower()
             self.assertIn("3", vi_reply)
-            self.assertIn("hôm nay", vi_reply)
+            self.assertIn("today", vi_reply)
         finally:
             await mem.close()
 

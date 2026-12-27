@@ -457,8 +457,8 @@ class WorkerProactiveLimiter:
         self._last_sent[key] = now
         return True
 
-    def format_template(self, char_cfg: dict[str, Any], units: int, lang: str = "en") -> str:
-        pool = char_cfg.get("proactive_vi" if lang == "vi" else "proactive_en") or []
+    def format_template(self, char_cfg: dict[str, Any], units: int) -> str:
+        pool = char_cfg.get("proactive") or []
         if not pool:
             return ""
         return str(pool[0]).format(units=max(0, int(units)))

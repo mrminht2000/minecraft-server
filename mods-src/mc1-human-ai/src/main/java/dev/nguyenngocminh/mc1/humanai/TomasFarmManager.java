@@ -197,8 +197,8 @@ public final class TomasFarmManager {
             String other = manager.getBuilderManager().findOtherOwnerInBox(lvl, p1, p2, c.ownerLower);
             if (other != null) return "ERR claimed_by:" + other;
         }
-        placeLabeledChest(lvl, p1, "Produce", "Nông sản");
-        placeLabeledChest(lvl, p2, "Supply", "Vật tư");
+        placeLabeledChest(lvl, p1, "Produce");
+        placeLabeledChest(lvl, p2, "Supply");
         c.produceChestPos = p1;
         c.supplyChestPos = p2;
         c.produceKitPlaced = true;
@@ -1167,16 +1167,16 @@ public final class TomasFarmManager {
         if (b == Blocks.POTATOES) st.plantedBySeed.merge(Items.POTATO, 0, Integer::sum);
     }
 
-    private static void placeLabeledChest(ServerLevel lvl, BlockPos pos, String en, String vi) {
+    private static void placeLabeledChest(ServerLevel lvl, BlockPos pos, String label) {
         lvl.setBlockAndUpdate(pos, Blocks.CHEST.defaultBlockState());
         BlockPos sp = pos.above();
         if (lvl.getBlockState(sp).isAir()) {
             lvl.setBlockAndUpdate(sp, Blocks.OAK_SIGN.defaultBlockState());
             if (lvl.getBlockEntity(sp) instanceof SignBlockEntity sb) {
                 List<Component> lines = List.of(
-                        Component.literal(en),
-                        Component.literal(vi),
+                        Component.literal(label),
                         Component.literal("Tomas"),
+                        Component.empty(),
                         Component.empty()
                 );
                 sb.setText(new SignText(lines, lines, DyeColor.BLACK, false), SignTextSlot.FRONT);

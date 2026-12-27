@@ -571,16 +571,15 @@ public final class KestrelScoutManager {
             return;
         }
 
-        boolean vi = H4KestrelPolicy.isVietnamese();
-        String place = H4KestrelPolicy.placeName(vi, t.target);
+        String place = H4KestrelPolicy.placeName(t.target);
         if (t.service == H4KestrelPolicy.ServiceType.SCOUT_HINT) {
             double dx = t.targetX - t.originX;
             double dz = t.targetZ - t.originZ;
             int realDist = (int) Math.round(Math.hypot(dx, dz));
             int fuzzy = H4KestrelPolicy.fuzzyRoundedDistance(t.ownerName, t.target, realDist);
             String dir = H4KestrelPolicy.compassDirection(dx, dz);
-            say(owner, H4KestrelPolicy.text(vi, "hint", place, fuzzy,
-                    H4KestrelPolicy.directionName(vi, dir), H4KestrelPolicy.dimensionSuffix(vi, t.dimId)));
+            say(owner, H4KestrelPolicy.text("hint", place, fuzzy,
+                    dir, H4KestrelPolicy.dimensionSuffix(t.dimId)));
             finishTrip(t, nowMs);
             affinity.merge(t.ownerLower, 5, Integer::sum);
             HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] KESTREL_HINT {} {} {} {}", t.id, t.ownerName, dir, fuzzy);
@@ -600,41 +599,40 @@ public final class KestrelScoutManager {
             dirty = true;
         }
         if (!give(owner, t.pendingMap.copy()).isEmpty()) {
-            notice(owner, t, nowMs, H4KestrelPolicy.text(vi, "full"));
+            notice(owner, t, nowMs, H4KestrelPolicy.text("full"));
             return;
         }
         finishTrip(t, nowMs);
-        say(owner, filled ? H4KestrelPolicy.text(vi, "map_fill") : H4KestrelPolicy.text(vi, "map", place));
+        say(owner, filled ? H4KestrelPolicy.text("map_fill") : H4KestrelPolicy.text("map", place));
         if (!filled) affinity.merge(t.ownerLower, 8, Integer::sum);
         HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] KESTREL_MAP_GIVEN {} {} {}", t.id, t.ownerName, filled ? "map_fill" : t.target);
     }
 
     private void payRefund(ServerPlayer owner, ScoutTrip t, long nowMs) {
-        boolean vi = H4KestrelPolicy.isVietnamese();
         while (t.refundOwed > 0) {
             int offered = Math.min(64, t.refundOwed);
             int leftover = give(owner, new ItemStack(Items.EMERALD, offered)).getCount();
             t.refundOwed = H4KestrelPolicy.stillOwed(t.refundOwed, offered, leftover);
             if (leftover < offered) dirty = true;
             if (leftover > 0) {
-                notice(owner, t, nowMs, H4KestrelPolicy.text(vi, "full"));
+                notice(owner, t, nowMs, H4KestrelPolicy.text("full"));
                 return;
             }
         }
         if (t.mapOwed) {
             if (!give(owner, new ItemStack(Items.MAP)).isEmpty()) {
-                notice(owner, t, nowMs, H4KestrelPolicy.text(vi, "full"));
+                notice(owner, t, nowMs, H4KestrelPolicy.text("full"));
                 return;
             }
             t.mapOwed = false;
         }
         finishTrip(t, nowMs);
         if (t.paidEmeralds == 0 && "cancelled".equals(t.closeReason)) return; // only asked for a price
-        String place = H4KestrelPolicy.placeName(vi, t.target);
+        String place = H4KestrelPolicy.placeName(t.target);
         boolean nothingBack = t.refundTotal == 0 && !t.mapReturned && "not_found".equals(t.closeReason);
         say(owner, nothingBack
-                ? H4KestrelPolicy.text(vi, "not_found_none", place)
-                : H4KestrelPolicy.text(vi, t.closeReason, place, H4KestrelPolicy.refundText(vi, t.refundTotal, t.mapReturned)));
+                ? H4KestrelPolicy.text("not_found_none", place)
+                : H4KestrelPolicy.text(t.closeReason, place, H4KestrelPolicy.refundText(t.refundTotal, t.mapReturned)));
         HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] KESTREL_TRIP_DONE {} {} {} refund={}", t.id, t.ownerName, t.closeReason, t.refundTotal);
     }
 
@@ -700,12 +698,11 @@ public final class KestrelScoutManager {
             closeWithRefund(server, t, "guide_timeout", guideRefund(t));
             return;
         }
-        boolean vi = H4KestrelPolicy.isVietnamese();
         ServerPlayer bot = manager.findOnlinePlayer(server, BOT_NAME);
         if (!t.dimId.equals(dimensionOf(owner))) {
             if (bot != null) standStill(bot);
-            notice(owner, t, nowMs, H4KestrelPolicy.text(vi, "guide_dimension",
-                    H4KestrelPolicy.placeName(vi, t.target), H4KestrelPolicy.dimensionName(vi, t.dimId)));
+            notice(owner, t, nowMs, H4KestrelPolicy.text("guide_dimension",
+                    H4KestrelPolicy.placeName(t.target), H4KestrelPolicy.dimensionName(t.dimId)));
             return;
         }
         if (bot == null) {
@@ -729,7 +726,7 @@ public final class KestrelScoutManager {
             // Wait patiently when player lags > 24m (SPEC H4)
             standStill(bot);
             String dir = H4KestrelPolicy.compassDirection(bot.getX() - owner.getX(), bot.getZ() - owner.getZ());
-            notice(owner, t, nowMs, H4KestrelPolicy.text(vi, "guide_wait", H4KestrelPolicy.directionName(vi, dir)));
+            notice(owner, t, nowMs, H4KestrelPolicy.text("guide_wait", dir));
             return;
         }
         double rem = Math.hypot((t.targetX + 0.5) - bot.getX(), (t.targetZ + 0.5) - bot.getZ());
@@ -737,7 +734,7 @@ public final class KestrelScoutManager {
         if (rem <= 6.0) {
             endGuide(server, t.id);
             finishTrip(t, nowMs);
-            say(owner, H4KestrelPolicy.text(vi, "arrived", H4KestrelPolicy.placeName(vi, t.target)));
+            say(owner, H4KestrelPolicy.text("arrived", H4KestrelPolicy.placeName(t.target)));
             HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] KESTREL_GUIDE_ARRIVED {} {}", t.id, t.ownerName);
             return;
         }

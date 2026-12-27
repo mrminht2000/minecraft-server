@@ -237,17 +237,11 @@ public final class HumanAiManager {
     private final Map<String, MerchantWalkState> merchantWalks = new ConcurrentHashMap<>();
     private final Map<String, UUID> mountBindings = new ConcurrentHashMap<>();
     private final Map<UUID, Integer> lastTraitorRefusalIdx = new ConcurrentHashMap<>();
-    private static final String[] TRAITOR_REFUSALS_EN = {
+    private static final String[] TRAITOR_REFUSALS = {
             "The Guild refuses to trade with you right now. Speak with me in chat to earn a redemption task.",
             "My stall stays shut to outcasts — talk to me in chat to work off your debt to the Guild.",
             "No bargains until your name is cleared. Chat with me for a redemption errand.",
             "Keep your coin for now; speak to me directly if you want a chance to redeem your standing.",
-    };
-    private static final String[] TRAITOR_REFUSALS_VI = {
-            "Hội từ chối giao dịch với bạn lúc này. Hãy nói chuyện với tôi trên khung chat để nhận việc chuộc lỗi.",
-            "Quầy hàng tạm đóng với người bị Hội quay lưng — chat với tôi để gỡ lại danh vọng nhé.",
-            "Chưa thể mua bán khi án chưa gỡ. Hãy trò chuyện với tôi để nhận nhiệm vụ chuộc tội.",
-            "Cất tiền lại đi; nói chuyện trực tiếp với tôi trên chat nếu bạn muốn sửa sai với Hội.",
     };
     private static final class PendingPlacement {
         final ServerLevel level;
@@ -1369,9 +1363,7 @@ public final class HumanAiManager {
         }
         if (sp.entityTags().contains("mc1_traitor")) {
             faceTarget(targetBot, sp);
-            String lang = sp.clientInformation().language();
-            boolean isVi = lang != null && lang.toLowerCase(Locale.ROOT).startsWith("vi");
-            String[] pool = isVi ? TRAITOR_REFUSALS_VI : TRAITOR_REFUSALS_EN;
+            String[] pool = TRAITOR_REFUSALS;
             int prev = lastTraitorRefusalIdx.getOrDefault(sp.getUUID(), -1);
             int idx = java.util.concurrent.ThreadLocalRandom.current().nextInt(pool.length);
             if (pool.length > 1 && idx == prev) {
@@ -2499,7 +2491,6 @@ public final class HumanAiManager {
     static final int SANCTUARY_BELL_RADIUS = 64;
     /** NPCs never break blocks on their own this close to a Bell (D6). */
     static final int NPC_BLOCK_GUARD_RADIUS = 24;
-    private static final boolean BELL_TEXT_VI = "vi".equalsIgnoreCase(System.getenv("MC1_MESSAGE_LANG"));
 
     /** Lets go of the swim and walk keys; whoever moves the NPC next this tick presses them again. */
     private static void releaseWaterGuard(ServerPlayer bot, EntityPlayerActionPack pack, NpcNavState ns, NpcWaterHelper.WaterTracker wt) {
@@ -2772,7 +2763,7 @@ public final class HumanAiManager {
                 showBellStatus(p, act.bellZone.isInside(), wasInside);
                 if (notice != BellZonePolicy.Notice.NONE) {
                     p.sendSystemMessage(
-                            net.minecraft.network.chat.Component.literal(BellZonePolicy.text(notice, BELL_TEXT_VI))
+                            net.minecraft.network.chat.Component.literal(BellZonePolicy.text(notice))
                                     .withStyle(net.minecraft.ChatFormatting.GOLD),
                             true
                     );

@@ -20,7 +20,6 @@ async def _make_h5_director(
     tmp_dir: Path,
     *,
     companion_v2: bool = True,
-    message_lang: str = "en",
     rcon: FakeRcon | None = None,
 ) -> tuple[WorldDirector, MemoryStore, FakeRcon]:
     settings = Settings(
@@ -31,7 +30,6 @@ async def _make_h5_director(
         whitelist_users={"P01", "P02", "P03", "P04", "AdminOp"},
         chat_cooldown_sec=0.0,
         companion_v2=companion_v2,
-        message_lang=message_lang,
     )
     mem = MemoryStore(settings.db_path)
     await mem.init()
