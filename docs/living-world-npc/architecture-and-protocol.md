@@ -67,7 +67,7 @@ Thay vì mở socket phụ, `mc1-human-ai` ghi các dòng log có tiền tố c�
 | Event Log từ Java | Regex / Payload | Xử lý phía `WorldDirector` |
 |---|---|---|
 | `PROVOKED <bot> BY <player> FROM <oldStance>` | Bắn khi NPC ở trạng thái `WARNING`/`PATROL` bị người chơi (hoặc Sói nuôi / vụ nổ gần đó) tấn công | Chuyển sang `HOSTILE`, phát thoại phản ứng, cập nhật ký ức & Grudge |
-| `MERCHANT_ASSAULT <bot> BY <player>` | Bắn khi Thương nhân bị người chơi tấn công | Trừ mạnh danh vọng `merchant_guild`, triệu hồi đội vệ binh phản công (không bao giờ phạt oan khi mob đánh!) |
+| `MERCHANT_ASSAULT <bot> BY <player>` | Bắn mỗi khi Thương nhân bị người chơi đánh (không tính thú nuôi) | Cú đầu: chỉ cảnh cáo. Cú thứ hai trong `10s`: trừ mạnh danh vọng `valoria_guild`, gọi vệ binh. Bỏ qua khi thương nhân đó đang bị cướp phục kích |
 | `KILLED <bot> BY <killer> MODE <FULL\|BASIC_ONLY\|NONE>` | Bắn trong `ServerLivingEntityEvents.ALLOW_DEATH` trước khi bot biến mất | Xác định chính xác chế độ rơi đồ, thưởng Nemesis/Trial/World Event/Bounty, ghi sử thi |
 | `NPC_VICTORY <bot> OVER <victim>` | Bắn khi NPC giết được người chơi trong giao tranh thật | Thăng hạng **Nemesis** (`Rank + 1`), gán 1 trong 5 điểm yếu ngẫu nhiên, kích hoạt **15 phút Post-Death Grace** |
 | `NPC_VICTORY_AFK <bot> OVER <victim>` | Bắn khi người chơi chết do NPC nhưng không phản kháng & bất động/AFK | **AFK-Death Guard**: NPC lập tức rút lui (chống spawn-camp), **không** tăng Nemesis/Grudge/Elo, khóa spawn PvP tới khi người chơi quay lại di chuyển `>10m` hoặc chat |
@@ -164,7 +164,7 @@ sequenceDiagram
 ## 6. Nhịp Spawn theo Nhóm Người chơi & Phanh theo Tải (`cluster_players` / `mspt` — Phase G1–G4)
 - Hàm thuần `cluster_players(positions, radius=96.0)` gom các người chơi cùng dimension và cách nhau `< radius` (tính bắc cầu) thành các nhóm độc lập. Nhờ đó, nhịp spawn mở rộng theo số nhóm thay vì một biến chung toàn server.
 - `humanai snapshot` bổ sung `mspt=<số>` trên dòng header (tương thích ngược với parser Python cũ). Phía `ai-director`, khi `mspt > 40` tạm dừng spawn mới; khi `mspt > 45` liên tục `30s` sẽ cho rời đi NPC roaming không giao tranh ở xa người chơi nhất. Khi thiếu `mspt` (chạy trên JAR cũ), phanh được bỏ qua.
-- **Gộp tin nhắn (Phase I2)**: Khi NPC đang trả lời tin đầu của người chơi, các tin kế tiếp được gộp thành **một** lượt tiếp theo (không thêm độ trễ cho tin đầu). Lệnh bắt đầu bằng `!`, `accept` của Astral Tether và phản đối bình minh/trời quang (`không`/`phản đối`/`no`) luôn chạy ngay qua luồng bypass, không bị gộp hay bỏ.
+- **Gộp tin nhắn (Phase I2)**: Khi NPC đang trả lời tin đầu của người chơi, các tin kế tiếp được gộp thành **một** lượt tiếp theo (không thêm độ trễ cho tin đầu). Lệnh bắt đầu bằng `!`, `accept` của Astral Tether và phản đối bình minh/trời quang (`không`/`phản đối`/`no`) luôn chạy ngay qua luồng bypass, không bị gộp hay bỏ. Tin gửi trong lúc chờ cooldown được trả lời khi hết cooldown. Câu hỏi hoặc lời từ chối không bao giờ mua hàng, trả phí cho God hay mở Trial: NPC báo giá, người chơi đáp `yes` hoặc ra lệnh rõ ràng thì mới thực hiện.
 
 ---
 

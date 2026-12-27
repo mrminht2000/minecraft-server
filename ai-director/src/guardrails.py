@@ -151,6 +151,14 @@ class GuardedActionExecutor:
         self._sky_vote_lock = asyncio.Lock()
         self.sky_vote_duration_sec: float = 20.0
 
+    def accepts_tether(self, player: str, message: str) -> bool:
+        """True for "accept" while an invitation is open. An old one is forgotten, so it cannot swallow a later word."""
+        invite = self.pending_tethers.get(player.lower())
+        if invite and time.time() > invite[1]:
+            del self.pending_tethers[player.lower()]
+            invite = None
+        return bool(invite) and message.strip().lower() in {"accept", "dong y", "đồng ý", "chấp nhận", "chap nhan"}
+
     def register_sky_objection(self, player: str) -> bool:
         """Record a deduplicated objection from an eligible Overworld ACTIVE voter."""
         vote = self.active_sky_vote
@@ -508,6 +516,10 @@ class GuardedActionExecutor:
             ok, wait = await self.memory.check_cooldown(key)
             if not ok:
                 return GuardedResult(False, f"Healing grace on cooldown ({wait // 60 + 1}m remaining).")
+            hp = re.search(r":\s*([\d.]+)f", await self.rcon.command(f"data get entity {player} Health") or "")
+            food = re.search(r":\s*(\d+)", await self.rcon.command(f"data get entity {player} foodLevel") or "")
+            if hp and food and float(hp.group(1)) >= 20.0 and int(food.group(1)) >= 20:
+                return GuardedResult(False, f"Thou art whole and well fed, {player}. I keep my grace for a darker hour.")
             await self.rcon.command(f"effect give {player} minecraft:instant_health 1 1 true")
             await self.rcon.command(f"effect give {player} minecraft:saturation 3 1 true")
             await self.rcon.command(
@@ -585,9 +597,9 @@ class GuardedActionExecutor:
             if not ok:
                 return GuardedResult(False, f"Celestial sight recharging ({wait // 60 + 1}m remaining).")
             resp = await self.rcon.command(f"execute at {player} run locate {kind} {target}")
-            await self.memory.set_cooldown(key, int(300 * cd_mult))
             m = re.search(r"[\[(](-?\d+),\s*~?(-?\d*),\s*(-?\d+)[\])]\s*\((\d+)\s*blocks", resp or "")
             if m:
+                await self.memory.set_cooldown(key, int(300 * cd_mult))
                 tx, tz, dist = int(m.group(1)), int(m.group(3)), m.group(4)
                 label = target.split(":")[1].replace("_", " ")
                 bearing = ""
@@ -873,7 +885,7 @@ class GuardedActionExecutor:
             ok_d, _ = await self.memory.check_cooldown(d_key, daily_limit=2)
             if not ok_d:
                 return GuardedResult(False, "Thou hast already received 2 Celestial Decrees today — return at tomorrow's dawn.")
-            await self.memory.create_quest(
+            quest_id = await self.memory.create_quest(
                 player=player,
                 npc_id="god_aetherion",
                 npc_name="Seraph Aetherion",
@@ -883,6 +895,8 @@ class GuardedActionExecutor:
                 reward_emeralds=8,
                 summary="Celestial Decree: Vanquish 1 Outlaw in fair battle (Reward: +15 Divine Favor, 2x Golden Apple, 8 Emeralds)",
             )
+            if quest_id is None:
+                return GuardedResult(False, "Thou carriest 2 tasks already. Finish or drop one, then ask for my Decree.")
             await self.memory.set_cooldown(d_key, 0)
             return GuardedResult(True, "Accepted Celestial Decree: Vanquish 1 Outlaw in fair battle (+15 Favor & 2x Golden Apple)!")
 

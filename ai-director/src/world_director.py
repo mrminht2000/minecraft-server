@@ -42,7 +42,7 @@ from .combat_harness import (
     process_match_report,
 )
 from .config import Settings
-from .fallback_engine import FallbackContext, fallback_decide, parse_bridge_material
+from .fallback_engine import FallbackContext, fallback_decide, parse_bridge_material, unless_ordered
 from .guardrails import GuardedActionExecutor, compass_direction, safe_int, sanitize_player
 from .llm_brain import LLMBrain, NpcDecision
 from .log_watcher import LogEvent
@@ -71,13 +71,17 @@ from .quest_ledger import (
 )
 from .worker_chat import (
     WorkerChatContext,
+    is_asking,
     is_consent,
+    is_declining,
+    is_trial_order,
+    mentions,
     migrate_legacy_builders_dict,
     parse_companion_renewal_turns,
     parse_companion_tier,
 )
 from .worker_config import WorkerConfigCatalog
-from .worker_desk import WorkerDeskMixin
+from .worker_desk import _CONFIRM_SEC, WorkerDeskMixin
 
 # A Bell keeps new PvP NPCs from appearing within this many blocks (D5: running fights continue).
 BELL_SPAWN_RADIUS = 64
@@ -403,6 +407,7 @@ class WorldDirector(WorkerDeskMixin):
         self.first_player_seen_at: float = 0.0
         self.priority_special_queue: list[str] = []
         self.role_retaliation_cd: dict[str, float] = {}
+        self._merchant_hit_at: dict[tuple[str, str], float] = {}  # (merchant, player) -> last blow
         self.guards_despawn_at: float = 0.0
         self.last_banter_at: float = 0.0
         self.last_skirmish_at: float = 0.0
@@ -1522,8 +1527,23 @@ class WorldDirector(WorkerDeskMixin):
                     if str(rcfg.get("mc_name", rid)).lower() == bot_name.lower():
                         matched_id = rid
                         break
+                ev_now = self.active_world_event
+                if matched_id and ev_now and ev_now.kind == "merchant_ambush" and ev_now.merchant_id == matched_id:
+                    return  # the rescuer fights right beside the merchant
                 if matched_id:
                     now_ts = time.time()
+                    hit_key = (matched_id, offender.lower())
+                    since_last_hit = now_ts - self._merchant_hit_at.get(hit_key, 0.0)
+                    self._merchant_hit_at[hit_key] = now_ts
+                    if since_last_hit > 10.0:  # one blow may be a slip: warn first
+                        rcfg = self.role_cfgs[matched_id]
+                        await self.rcon.npc_say(
+                            offender, rcfg["display_name"], rcfg["title"], rcfg["chat_color"],
+                            self._msg("merchant_warning", player=offender), rcfg["icon"],
+                            to_player=offender, origin=str(rcfg.get("mc_name", matched_id)),
+                            bubble_host=str(rcfg.get("mc_name", matched_id)),
+                        )
+                        return
                     if (now_ts - self.role_retaliation_cd.get(matched_id, 0.0)) >= 18.0:
                         self.role_retaliation_cd[matched_id] = now_ts
                         rcfg = self.role_cfgs[matched_id]
@@ -1863,20 +1883,21 @@ class WorldDirector(WorkerDeskMixin):
 
         if ev.kind == "chat":
             stripped_low = unicodedata.normalize("NFC", ev.text).strip().lower()
+            p_key = ev.player.lower()
             if (
                 self.guardrails.active_sky_vote is not None
-                and stripped_low in {"không", "phản đối", "no"}
+                and stripped_low.rstrip(".! ") in {"không", "khong", "phản đối", "phan doi", "no"}
                 and self.guardrails.register_sky_objection(ev.player)
             ):
                 asyncio.create_task(
                     self.rcon.action_bar(ev.player, self._msg("sky_vote_recorded"), "yellow")
                 )
-                return
-            p_key = ev.player.lower()
-            is_tether_accept = (
-                p_key in self.guardrails.pending_tethers
-                and stripped_low in {"accept", "yes", "agree", "dong y", "đồng ý", "chấp nhận", "chap nhan"}
-            )
+                if not any(p_key in asked for asked in (
+                    self._pending_hire_offers, self._pending_quest_abandon, self._pending_worker_confirms,
+                    self._odette_pending_offers, self._bridge_quotes,
+                )):
+                    return  # nobody else is waiting for this answer
+            is_tether_accept = self.guardrails.accepts_tether(ev.player, stripped_low)
             if stripped_low.startswith("!") or is_tether_accept:
                 task = asyncio.create_task(self._run_bypass_chat_task(ev.player, ev.text))
                 self._chat_tasks.add(task)
@@ -2076,7 +2097,7 @@ class WorldDirector(WorkerDeskMixin):
     def _humanize_system_note(raw: str) -> str:
         """Convert any raw internal RCON/builder codes into clean human-readable player notices."""
         s = (raw or "").strip()
-        if not s:
+        if not s or s.startswith("GOD_MODE_"):
             return ""
         # Strip outer parens if passed like "(...)"
         if s.startswith("(") and s.endswith(")"):
@@ -2144,6 +2165,12 @@ class WorldDirector(WorkerDeskMixin):
                         break
         if host:
             asyncio.create_task(self.rcon.command(f"humanai emote {host} nod {sanitize_player(player)}"))
+
+    async def _wait_out_cooldown(self, player: str, lower_msg: str) -> None:
+        left = self.settings.chat_cooldown_sec - (time.time() - self.chat_rate_limit.get(player.lower(), 0.0))
+        if left > 0:
+            await self._acknowledge_cooldown_nod(player, lower_msg)
+            await asyncio.sleep(min(left, self.settings.chat_cooldown_sec))
 
     _SESSION_FAREWELL_RE = re.compile(
         r"\b(bye|goodbye|farewell|see\s+you|later|tạm\s+biệt|tam\s+biet|chào\s+nhé|chao\s+nhe|hẹn\s+gặp\s+lại|hen\s+gap\s+lai|lui\s+đi|lui\s+di)\b",
@@ -2337,19 +2364,17 @@ class WorldDirector(WorkerDeskMixin):
                     self._pending_quest_abandon.pop(player.lower(), None)
 
         # Check pending Astral Tether consent ('accept' / 'đồng ý' within 30s)
-        if lower in {"accept", "yes", "agree", "dong y", "đồng ý", "chấp nhận", "chap nhan"}:
-            if player.lower() in self.guardrails.pending_tethers:
-                ok_t, note_t = await self.guardrails.complete_pending_tether(player)
-                if note_t:
-                    await self.rcon.system_notice_near(player, 48, f"✦ {note_t}", "aqua" if ok_t else "red")
-                return
+        if self.guardrails.accepts_tether(player, lower):
+            ok_t, note_t = await self.guardrails.complete_pending_tether(player)
+            if note_t:
+                await self.rcon.system_notice_near(player, 48, f"✦ {note_t}", "aqua" if ok_t else "red")
+            return
 
         # Direct `@bram` mention (natural conversation & commands!)
         if lower.startswith("@bram") or "@bram" in lower or lower.startswith("bram "):
             if player.lower() in self.active_builders:
-                if not bypass_cooldown and time.time() - self.chat_rate_limit.get(player.lower(), 0.0) < self.settings.chat_cooldown_sec:
-                    await self._acknowledge_cooldown_nod(player, lower)
-                    return
+                if not bypass_cooldown:
+                    await self._wait_out_cooldown(player, lower)
                 self.chat_rate_limit[player.lower()] = time.time()
                 self._update_chat_session(player, "builder", "bram", message, time.time())
                 await self._handle_builder_chat(player, message, received_at=received_at)
@@ -2472,11 +2497,10 @@ class WorldDirector(WorkerDeskMixin):
             await self.start_ascension_trial(player, requested_tier=req_tier)
             return
 
-        # Per-player chat cooldown for LLM calls: NPC visibly looks & nods instead of ignoring silently!
+        # Per-player chat cooldown for LLM calls: a quick follow-up is answered a moment later, never dropped
+        if not bypass_cooldown:
+            await self._wait_out_cooldown(player, lower)
         now = time.time()
-        if (not bypass_cooldown) and (now - self.chat_rate_limit.get(player.lower(), 0.0) < self.settings.chat_cooldown_sec):
-            await self._acknowledge_cooldown_nod(player, lower)
-            return
 
         # ---------------------------------------------------------------------
         # 1. NPC GOD (@god / @aetherion) — Explicit tag works from ANYWHERE!
@@ -3121,8 +3145,7 @@ class WorldDirector(WorkerDeskMixin):
 
         # Sincere apology softens an active grudge cleanly!
         apology_boost = 0
-        low_msg = user_msg.lower()
-        if old_trust < 0 and any(w in low_msg for w in ("sorry", "apologize", "forgive", "xin loi", "tha thu")):
+        if old_trust < 0 and mentions(user_msg, "sorry", "apologize", "apologies", "forgive", "xin lỗi", "tha thứ"):
             apology_boost = 5
             reaction.resonance_mood_hint = "wary" if old_trust <= -20 else "neutral"
 
@@ -3286,6 +3309,7 @@ class WorldDirector(WorkerDeskMixin):
             if bubble_task is not None:
                 bubble_task.cancel()
 
+        decision = unless_ordered(decision, player, message, paid_only=True)
         quest_reply = await self._god_quest_reply(player, message)
         if quest_reply is not None:
             decision.tool, decision.args, decision.speech = "none", {}, quest_reply
@@ -4344,18 +4368,34 @@ class WorldDirector(WorkerDeskMixin):
                         await self.rcon.command(
                             f"execute at {sanitize_player(rescuer)} run playsound minecraft:ui.toast.challenge_complete master @a[distance=..48] ~ ~ ~ 0.8 1.1"
                         )
+                        rescuer_rep = await self.memory.get_reputation(rescuer)
+                        gift_deal = None
+                        if not is_guild_traitor(rescuer_rep):
+                            gift_deal, _ = await self._get_or_roll_special_deal(
+                                ev.merchant_id, rescuer, rescuer_rep, False, None, gift=True
+                            )
+                        thanks = (
+                            "my finest Special Deal is yours today!" if gift_deal
+                            else "I shall speak well of you to the Guild!"
+                        )
                         await self.rcon.npc_say(
                             rescuer,
                             m_cfg["display_name"],
                             m_cfg["title"],
                             m_cfg["chat_color"],
-                            f"By the Light, {rescuer}, you saved my wares and my neck! Come speak to me — my finest Special Deal is yours!",
+                            f"By the Light, {rescuer}, you saved my wares and my neck — {thanks}",
                             m_cfg["icon"],
                             to_player=rescuer,
                             origin=str(m_cfg.get("mc_name", ev.merchant_id)),
                             radius=40,
                             bubble_host=str(m_cfg.get("mc_name", ev.merchant_id)),
                         )
+                        if gift_deal:
+                            await self.rcon.system_notice(
+                                rescuer,
+                                self._msg("special_deal_unlocked", npc=m_cfg["display_name"], item=gift_deal["label"]),
+                                "gold",
+                            )
                         if not outcome_line:
                             outcome_line = self._msg("merchant_rescued", player=rescuer, npc=m_cfg["display_name"])
                             outcome_color = "gold"
@@ -4800,27 +4840,29 @@ class WorldDirector(WorkerDeskMixin):
         rep: int,
         vip_unlocked: bool,
         mythic_offer: dict[str, Any] | None,
+        *,
+        gift: bool = False,
     ) -> tuple[dict[str, Any] | None, bool]:
-        """High-Reputation Special Deal: rolls once per (npc, player, day).
+        """High-Reputation Special Deal: rolls once per (npc, player, day); a `gift` always succeeds.
         Returns (deal_dict_or_none, newly_rolled_flag).
         """
-        if rep < 15:
-            return None, False
-
         today = self._today_key()
         kv_key = f"special_deal:{npc_id}:{player.lower()}:{today}"
         saved = await self.memory.get_kv(kv_key)
         if isinstance(saved, dict):
-            if not saved.get("active") or saved.get("used"):
+            if saved.get("active") and not saved.get("used"):
+                return saved, False
+            if not gift:
                 return None, False
-            return saved, False
+        if rep < 15 and not gift:
+            return None, False
 
         # Tiered chance & discount strictly rewarding higher Reputation + Personality Generosity & Personal Trust!
         rel = await self.memory.get_relationship(npc_id, player)
         trust = int(rel.get("trust_score", 0))
         mood = str(rel.get("mood", "neutral"))
         bonus_chance, bonus_disc = compute_special_deal_bonus(npc_id, trust, mood)
-        if bonus_chance <= -1.0:
+        if bonus_chance <= -1.0 and not gift:
             return None, False  # Active grudge blocks Special Deals!
 
         if rep >= 40:
@@ -4833,7 +4875,7 @@ class WorldDirector(WorkerDeskMixin):
         chance = min(0.92, base_chance + bonus_chance)
         disc_pct = min(40, disc_pct + bonus_disc)
 
-        if random.random() >= chance:
+        if not gift and random.random() >= chance:
             await self.memory.set_kv(kv_key, {"active": False, "used": False})
             return None, False
 
@@ -4939,7 +4981,7 @@ class WorldDirector(WorkerDeskMixin):
                 return float(mp.group(1)), float(mp.group(2)), float(mp.group(3))
         except Exception:  # noqa: BLE001
             pass
-        return await self.get_entity_pos(f"mc1_role_{npc_id}")
+        return None  # never the hidden trade villager: it outlives a slain merchant
 
     async def spawn_single_role_npc_near(
         self, player: str, npc_id: str, permanent: bool = False, *, now: float | None = None
@@ -5624,6 +5666,38 @@ class WorldDirector(WorkerDeskMixin):
             tool_name, decision.args, offer_speech = await self._gate_hire(player, npc_id, message, tool_name, hire_args)
             decision.speech = offer_speech or decision.speech
 
+        # Only an order buys, pays or starts a fight. A question is answered with the price, a yes to that is an order.
+        agreed = tool_name != decision.tool and is_consent(message)
+        trial_tool = "start_trial" if npc_id == "valen" else "start_ascension_trial"
+        idle_talk = decision.provider == "fallback" and not is_trial_order(message) and not agreed
+        if tool_name in {"execute_trade", "cleanse_curse"} and not is_traitor and is_declining(message):
+            tool_name, decision.speech = "none", self._msg("trade_declined", player=player)
+        elif tool_name in {"execute_trade", "cleanse_curse"} and not is_traitor and is_asking(message):
+            args = decision.args if isinstance(decision.args, dict) else {}
+            if tool_name == "cleanse_curse":
+                quotable, decision.speech = True, self._msg("cleanse_quote")
+            else:
+                quotable, note = await self._execute_natural_trade(
+                    player, npc_id, str(args.get("trade_id", "")).strip().lower(), quote_only=True
+                )
+                decision.speech = note if quotable else f"Easy there, {player} — {note}"
+            if quotable:
+                self._offer_on_yes(player, npc_id, tool_name, args)
+            tool_name, decision.reputation_delta = "none", min(0, decision.reputation_delta)
+        elif npc_id in {"valen", "orin"} and (
+            (tool_name == trial_tool and (is_asking(message) or is_declining(message) or idle_talk))
+            or (npc_id == "valen" and tool_name == "none" and idle_talk and not is_traitor
+                and mentions(message, "trial", "trials", "challenge", "challenges", "thử thách"))
+        ):
+            args = decision.args if isinstance(decision.args, dict) else {}
+            if is_declining(message):
+                decision.speech = self._msg("trial_declined", player=player)
+            else:
+                decision.speech = self._msg("trial_explained")
+                if not is_traitor:
+                    self._offer_on_yes(player, npc_id, trial_tool, args)
+            tool_name, decision.reputation_delta = "none", min(0, decision.reputation_delta)
+
         wants_come = (not is_traitor) and (
             tool_name == "come_here"
             or any(k in low_msg for k in ("come here", "come over", "step closer", "walk over", "lại đây", "lai day", "qua đây", "qua day", "đến đây", "den day"))
@@ -5635,6 +5709,8 @@ class WorldDirector(WorkerDeskMixin):
             tid = str(decision.args.get("trade_id", "")).strip().lower()
             ok, note = await self._execute_natural_trade(player, npc_id, tid)
             trade_note = f" ({note})" if note else ""
+            if agreed:
+                decision.speech = self._msg("trade_sealed", player=player)
             if not ok:
                 decision.speech = f"Easy there, {player} — {note}"
                 trade_note = ""
@@ -5727,11 +5803,10 @@ class WorldDirector(WorkerDeskMixin):
         wants_trial = (
             (not is_traitor)
             and npc_id == "valen"
-            and (
-                tool_name == "start_trial"
-                or any(k in low_msg for k in ("start trial", "accept trial", "begin trial", "challenge", "thử thách", "thu thach", "mở trial", "mo trial"))
-            )
+            and (tool_name == "start_trial" or is_trial_order(message))
         )
+        if agreed and tool_name == trial_tool:
+            decision.speech = self._msg("trial_sealed", player=player)
         if wants_trial:
             req_t = safe_int(decision.args.get("tier", 0), 0) if isinstance(decision.args, dict) else 0
             m_t = re.search(r"\b([1-5])\b", low_msg)
@@ -6984,14 +7059,11 @@ class WorldDirector(WorkerDeskMixin):
             return False, msg, "abandon_cooldown", {"time": wait_txt}
         rep = await self.memory.get_reputation(player, "valoria_guild")
         is_redemption = is_guild_traitor(rep)
-        if is_redemption:
-            done_today = await self.memory.get_daily_count(f"quest_daily:{npc_id}:{player.lower()}")
-            if done_today >= 3:
-                msg = "You have already completed 3 quests for me today — come back tomorrow!"
-                return False, msg, "daily_cap", {}
-            pool = REDEMPTION_QUEST_POOLS.get(npc_id)
-        else:
-            pool = REGULAR_QUEST_POOLS.get(npc_id)
+        done_today = await self.memory.get_daily_count(f"quest_daily:{npc_id}:{player.lower()}")
+        if done_today >= 3:
+            msg = "You have already completed 3 quests for me today — come back tomorrow!"
+            return False, msg, "daily_cap", {}
+        pool = (REDEMPTION_QUEST_POOLS if is_redemption else REGULAR_QUEST_POOLS).get(npc_id)
         if not pool:
             return False, ("No tasks available right now."), "no_active_quest", {}
         qtype, target, req_cnt, reward, summary = random.choice(pool)
@@ -7147,11 +7219,21 @@ class WorldDirector(WorkerDeskMixin):
             p, 32, self._msg("bounty_awarded", player=player, price=f"{total_emeralds} Emeralds"), "gold"
         )
 
-    async def _execute_natural_trade(self, player: str, npc_id: str, trade_id: str) -> tuple[bool, str]:
-        async with self._trade_lock:
-            return await self._execute_natural_trade_locked(player, npc_id, trade_id)
+    def _offer_on_yes(self, player: str, npc_id: str, tool: str, args: dict[str, Any]) -> None:
+        """Like a hire offer: a plain yes to this NPC within a minute orders it, any other topic drops it."""
+        self._pending_hire_offers[player.lower()] = {
+            "npc_id": npc_id, "tool": tool, "args": dict(args), "expires_at": time.time() + _CONFIRM_SEC,
+        }
 
-    async def _execute_natural_trade_locked(self, player: str, npc_id: str, trade_id: str) -> tuple[bool, str]:
+    async def _execute_natural_trade(
+        self, player: str, npc_id: str, trade_id: str, *, quote_only: bool = False
+    ) -> tuple[bool, str]:
+        async with self._trade_lock:
+            return await self._execute_natural_trade_locked(player, npc_id, trade_id, quote_only=quote_only)
+
+    async def _execute_natural_trade_locked(
+        self, player: str, npc_id: str, trade_id: str, *, quote_only: bool = False
+    ) -> tuple[bool, str]:
         cfg = self.role_cfgs.get(npc_id)
         if not cfg:
             return False, "Unknown merchant."
@@ -7200,6 +7282,10 @@ class WorldDirector(WorkerDeskMixin):
             need = base_need  # Mythic items keep strict base price unless Special Deal rolled
         else:
             need = max(1, min(64, int(round(base_need * price_mult))))
+        if quote_only:
+            item = re.sub(r"^\[\w+\] ", "", chosen["label"]).split(" (")[0].split(" — ")[0]
+            coin = chosen["buy_item"].split(":")[-1].replace("_", " ").title()
+            return True, self._msg("trade_quote", item=item, price=f"{need} {coin}{'s' if need != 1 else ''}")
         if not await self.guardrails.take_item(p, chosen["buy_item"], need):
             return False, f"you need {need} {chosen['buy_item'].split(':')[-1].replace('_', ' ')}(s){(' [' + price_note + ']') if (price_note and not using_deal and not is_mythic_req) else ''}."
         await self.rcon.command(f"give {p} {chosen['sell_item']} {int(chosen['sell_count'])}")
@@ -7697,6 +7783,8 @@ class WorldDirector(WorkerDeskMixin):
                         continue
                     epos = await self.get_role_pos(npc_id)
                     if not epos:
+                        gone = self._msg("merchant_gone", npc=cfg["display_name"])
+                        await self.rcon.system_notice_near(f"@e[tag={active_role.tag},limit=1]", 48, gone)
                         await self._despawn_role_npc(npc_id, active_role)
                         self.active_roles.pop(npc_id, None)
                         continue
