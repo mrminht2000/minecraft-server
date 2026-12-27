@@ -82,8 +82,8 @@ data get storage mc1:ledger tdemo
 5. Đặt `MC1_NPC_IDLE_LIFE=false`: như trước.
 
 ### 2.5 Bell và ngủ
-1. Vào vùng 64 block quanh Bell: có icon Hero of the Village và một dòng ngắn. Ra khỏi vùng: icon mất. Giá mua bán với dân làng không đổi.
-2. Có Hero of the Village thật: icon và thời gian thật không bị ghi đè.
+1. Vào vùng 64 block quanh Bell: có icon Luck và một dòng ngắn. Ra khỏi vùng: icon mất. `data get entity <người chơi> active_effects` không có Luck.
+2. Có Luck thật (`effect give <người chơi> luck 300`): icon và thời gian thật không bị ghi đè. Hero of the Village thật hiện riêng, cùng lúc với icon Bell.
 3. Có thương nhân, Bram và NPC khác online: số người cần ngủ đúng bằng số người chơi thật ở Overworld.
 
 ### 2.6 Script

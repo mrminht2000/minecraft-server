@@ -2783,16 +2783,16 @@ public final class HumanAiManager {
 
     /**
      * Shows a buff-like icon while the player is protected by a Bell. Only the client is told: the server never holds
-     * the effect, so prices and stats do not change. A real Hero of the Village effect is left alone.
+     * the effect, so stats do not change. Luck, because survival play never gives it; God's real Luck blessing is left alone.
      */
     private static void showBellStatus(ServerPlayer p, boolean inside, boolean wasInside) {
-        if ((!inside && !wasInside) || p.hasEffect(MobEffects.HERO_OF_THE_VILLAGE)) return;
+        if ((!inside && !wasInside) || p.hasEffect(MobEffects.LUCK)) return;
         p.connection.send(inside
                 ? new ClientboundUpdateMobEffectPacket(
                         p.getId(),
-                        new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE, BellZonePolicy.ICON_TICKS, 0, true, false, true),
+                        new MobEffectInstance(MobEffects.LUCK, BellZonePolicy.ICON_TICKS, 0, true, false, true),
                         false)
-                : new ClientboundRemoveMobEffectPacket(p.getId(), MobEffects.HERO_OF_THE_VILLAGE));
+                : new ClientboundRemoveMobEffectPacket(p.getId(), MobEffects.LUCK));
     }
 
     public void notePlayerChat(MinecraftServer server, String playerName) {
