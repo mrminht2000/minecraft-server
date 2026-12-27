@@ -55,6 +55,21 @@ def _atomic_write(fn):
     return wrapper
 
 
+async def await_owned_write(coro):
+    """Drain a bounded SQLite operation before propagating cancellation; never detach it."""
+    task = asyncio.create_task(coro)
+    cancelled = False
+    while not task.done():
+        try:
+            await asyncio.shield(task)
+        except asyncio.CancelledError:
+            cancelled = True
+    result = task.result()
+    if cancelled:
+        raise asyncio.CancelledError
+    return result
+
+
 class MemoryStore:
     def __init__(self, db_path: Path) -> None:
         self.db_path = db_path
@@ -1164,7 +1179,7 @@ class MemoryStore:
         return [(player, state) for player, state in states if state.get("status") == "crediting"]
 
     @_atomic_write
-    async def finish_purchase(self, key: str, refunds: list[tuple[str, str, int]], *, kv=None) -> None:
+    async def finish_purchase(self, key: str, refunds: list[tuple[str, str, int]], *, kv=None, committed=None) -> None:
         """Claim -> owed/contract transfer in one transaction; repeated recovery cannot mint refunds."""
         assert self._db is not None
         try:
@@ -1176,8 +1191,20 @@ class MemoryStore:
             for state_key, value in (kv or {}).items():
                 await self._put_kv(state_key, value)
             await self._db.commit()
+            if committed is not None:
+                committed()
         except BaseException:
-            await self._db.rollback()
+            async def resolve_outcome():
+                # aiosqlite executes queued COMMIT even if its waiter is cancelled.
+                # FIFO rollback/readback confirms which side owns the debit while
+                # _write_lock remains held. A failed await is not proof of rollback.
+                await self._db.rollback()
+                transferred = await self.get_kv(key) is None
+                for state_key, value in (kv or {}).items():
+                    transferred = transferred and await self.get_kv(state_key) == value
+                if transferred and committed is not None:
+                    committed()
+            await await_owned_write(resolve_outcome())
             raise
 
     @_atomic_write

@@ -112,6 +112,12 @@ from someone else's Carpet bot: leave it untouched rather than deleting by name.
   the refund. Odette delivery transfers to its persisted `crediting` quest state.
   ON resolves that profile-only credit idempotently (also offline/after restart),
   without retaking goods or spawning Odette; unconfirmed credit keeps OFF blocked.
+  The bounded SQLite ownership transfer stays owned through task cancellation.
+  If a COMMIT waiter is cancelled, serialized rollback/readback confirms the actual
+  outcome before runtime balances are reverted: committed companion credit, Bram
+  inventory-payment ownership and Odette crediting state remain authoritative. ON
+  still installs its fence promptly, but cannot overtake that unfinished handoff.
+  No LLM/chat handler or service/spawn command gains a cancellation shield.
   Existing native worker, Kestrel and
   ordinary quest-turn-in ledgers remain authoritative; they are not double-journaled.
   ON also resolves pending ordinary quest debit tokens before acknowledgment; unknown
@@ -152,7 +158,10 @@ assert Java ON/removal before release and stale spawn rejection; paid-operation 
 assert partial refunds and durable/delivered refunds finish before acknowledgment.
 `tests.test_purchase_ledger` exercises real full-charge merchant/cleansing and multi-item
 offering/tether races, unknown debit blocking, restart recovery, lost refund replies,
-and companion/builder handoffs with inventory conservation. Run the full Java suite as described in
+and companion/builder handoffs with inventory conservation. `tests.test_purchase_handoff`
+cancels actual tasks before/after SQLite COMMIT, then verifies ON/repeated recovery,
+Bram/Odette ownership and that repeated cancellation cannot detach a pending write.
+Run the full Java suite as described in
 [Deployment & Testing](deployment-and-reproduction.md).
 
 Before release, use an **isolated staging world**, not a live server, to verify actual

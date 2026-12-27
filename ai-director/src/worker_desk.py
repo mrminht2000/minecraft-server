@@ -7,7 +7,7 @@ employer never takes control away from the owner. Players only ever see lines fr
 from __future__ import annotations
 
 from .spawn_toggle import npc_operation
-from .purchase_ledger import npc_purchase, transfer_purchase
+from .purchase_ledger import npc_purchase, transfer_purchase, purchase_handoff_committed
 
 import asyncio
 import json
@@ -1340,8 +1340,9 @@ class WorkerDeskMixin:
                 # The pending quest credit, not a disappearing NPC, owns the goods.
                 await transfer_purchase(self, kv={f"odette_daily:{p.lower()}": st})
             except BaseException:
-                st.clear()
-                st.update(previous)
+                if not purchase_handoff_committed():
+                    st.clear()
+                    st.update(previous)
                 raise
             await self._complete_odette_daily_quest(p, str(st["qid"]))
             return self._wmsg("odette_delivered", lang)

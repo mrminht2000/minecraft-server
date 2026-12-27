@@ -11,6 +11,7 @@ import contextvars
 import functools
 import re
 
+from .memory_store import await_owned_write
 from .rcon_client import RconError
 from .spawn_toggle import npc_maintenance, npc_operation
 
@@ -32,6 +33,9 @@ class Purchase:
         self.record = record or {"commands": []}
         self.task = asyncio.current_task()
         self.closed = False
+
+    def committed(self):
+        self.closed = True
 
     async def command(self, command, dispatch):
         match = _ITEM.fullmatch(command)
@@ -91,7 +95,7 @@ class Purchase:
                 balances[key] = balances.get(key, 0) + quantity
         refunds = [(player, item, count) for (player, item), count in balances.items() if count > 0]
         if self.record["commands"] or kv:
-            await self.memory.finish_purchase(self.key, refunds, kv=kv)
+            await await_owned_write(self.memory.finish_purchase(self.key, refunds, kv=kv, committed=self.committed))
         self.closed = True
         # Tokens are removed only after the claim-to-owed/contract transfer committed.
         with npc_maintenance():
@@ -135,6 +139,12 @@ def npc_purchase(fn):
                 owner._purchase_keys.discard(purchase.key)
         return await admitted(director)
     return run
+
+
+def purchase_handoff_committed():
+    """Includes a closed purchase: cancellation must not undo its receiving runtime state."""
+    purchase = _current.get()
+    return purchase is not None and purchase.task is asyncio.current_task() and purchase.closed
 
 
 async def transfer_purchase(owner, *, kv):

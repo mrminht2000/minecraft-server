@@ -44,7 +44,7 @@ from .combat_harness import (
 from .config import Settings
 from .spawn_toggle import NpcCommandClient, SpawnToggleMixin, npc_operation, npc_accounting
 from .fallback_engine import FallbackContext, _is_vietnamese, fallback_decide, parse_bridge_material
-from .purchase_ledger import npc_purchase, transfer_purchase, refund_purchase
+from .purchase_ledger import npc_purchase, transfer_purchase, refund_purchase, purchase_handoff_committed
 from .guardrails import GuardedActionExecutor, compass_direction, safe_int, sanitize_player
 from .llm_brain import LLMBrain, NpcDecision
 from .log_watcher import LogEvent
@@ -6571,7 +6571,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         try:
             await transfer_purchase(self, kv={"bram_charges": self._builder_charges})
         except BaseException:
-            entry["paybox"] = True
+            if not purchase_handoff_committed():
+                entry["paybox"] = True
             raise
         return True
 
@@ -6788,7 +6789,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         try:
             await transfer_purchase(self, kv=self._companion_state_kv())
         except BaseException:
-            act.companion_prepaid_emeralds -= needed
+            if not purchase_handoff_committed():
+                act.companion_prepaid_emeralds -= needed
             raise
         msg = (
             f"{act.display_name}: đã nạp trước {turns} lượt ({needed}E, tổng số dư {act.companion_prepaid_emeralds}E)."
