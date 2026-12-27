@@ -26,6 +26,7 @@ public final class HpSwimPolicy {
     public static final long WORKER_JOB_WINDOW_TICKS = 200L;   // 10s since the last finished unit (slow digging)
     public static final double BUILD_REACH_HORIZ = 4.6;
     public static final double BUILD_REACH_VERT = 4.2;
+    public static final long BOB_TICKS = 20L;                  // a bob above the surface is over well within 1s
     public static final int MAX_SUBMERGED_STEPS = 12; // ~8 seconds of underwater swimming at ~1.5 blocks/s
 
     private HpSwimPolicy() {
@@ -52,9 +53,14 @@ public final class HpSwimPolicy {
         }
     }
 
-    /** A companion keeps its goal (and may stay in water) while its owner/post is out of leash range or in water itself. */
-    public static boolean companionKeepsGoal(double distToAnchor, double leash, boolean anchorInWater) {
-        return anchorInWater || distToAnchor > leash;
+    /** A companion keeps its goal (and may stay in water) while its owner/post is out of leash range or its owner swims. */
+    public static boolean companionKeepsGoal(double distToAnchor, double leash, boolean ownerInWater) {
+        return ownerInWater || distToAnchor > leash;
+    }
+
+    /** Lifted above the surface for a moment, e.g. at a pool wall: still leaving the water, not out of it. */
+    public static boolean isBobbing(long ticksSinceWater, boolean onGround, boolean riding) {
+        return ticksSinceWater <= BOB_TICKS && !onGround && !riding;
     }
 
     /** A hired worker is busy while it walks somewhere or its job advances; a mere contract does not count. */

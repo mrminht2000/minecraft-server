@@ -97,6 +97,11 @@ public final class HpGodHoverPolicy {
         return new double[]{tx, py + FOLLOW_HEIGHT_OFFSET, tz};
     }
 
+    /** "Follow me" also holds through a portal; the cooldown keeps a failed teleport from being retried every tick. */
+    public static boolean shouldFollowToOtherDimension(GodMode mode, long ticksSinceLastVanish) {
+        return mode == GodMode.FOLLOW && ticksSinceLastVanish >= VANISH_COOLDOWN_TICKS;
+    }
+
     public static boolean shouldLightVanish(
             GodMode mode,
             double distToGoal,

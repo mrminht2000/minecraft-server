@@ -211,6 +211,7 @@ public final class HumanAiManager {
         HpBlinkPolicy.TeleportMove lastTeleportMove = HpBlinkPolicy.TeleportMove.NONE;
         boolean waterGuardActive = false;
         boolean wasSwimming = false;
+        long lastInWaterTick = -100000L;
         int idleSubmergedTicks = 0;
         long lastWalkTick = -100000L;
         long lastJobProgressTick = -100000L;
@@ -1097,9 +1098,14 @@ public final class HumanAiManager {
             }
             if (summoner == null && gh.summonerName != null) {
                 ServerPlayer byName = findOnlinePlayer(server, gh.summonerName);
-                if (byName != null && byName.isAlive() && !byName.isRemoved() && byName.level() == botLevel) {
-                    summoner = byName;
-                    gh.summonerUuid = byName.getUUID();
+                if (byName != null && byName.isAlive() && !byName.isRemoved()) {
+                    if (byName.level() == botLevel) {
+                        summoner = byName;
+                        gh.summonerUuid = byName.getUUID();
+                    } else if (HpGodHoverPolicy.shouldFollowToOtherDimension(gh.mode, serverTick - gh.lastVanishTick)) {
+                        followToOtherDimension(server, bot, gh, byName);
+                        continue;
+                    }
                 }
             }
 
@@ -1138,7 +1144,7 @@ public final class HumanAiManager {
                 if (canMoveY) {
                     gh.posY = nextY;
                 }
-                // If the player leaves this dimension, God lingers here instead of drifting back to an old anchor
+                // If the player logs out, God lingers here instead of drifting back to an old anchor
                 gh.anchorX = gh.posX;
                 gh.anchorZ = gh.posZ;
                 gh.driftGoalX = gh.posX;
@@ -1194,6 +1200,23 @@ public final class HumanAiManager {
                 );
             }
         }
+    }
+
+    private void followToOtherDimension(MinecraftServer server, ServerPlayer bot, TrackedGodHover gh, ServerPlayer summoner) {
+        double[] goal = pickFollowGoal(summoner.level(), summoner);
+        bot.level().sendParticles(ParticleTypes.END_ROD, gh.posX, gh.posY + 1.0, gh.posZ, 22, 0.45, 0.65, 0.45, 0.05);
+        gh.lastVanishTick = serverTick;
+        gh.posX = gh.anchorX = gh.driftGoalX = goal[0];
+        gh.posY = gh.anchorY = goal[1];
+        gh.posZ = gh.anchorZ = gh.driftGoalZ = goal[2];
+        gh.vx = 0.0;
+        gh.vz = 0.0;
+        gh.blockedTicks = 0;
+        server.getCommands().performPrefixedCommand(
+                server.createCommandSourceStack().withSuppressedOutput(),
+                String.format(Locale.ROOT, "execute in %s run tp %s %.2f %.2f %.2f",
+                        summoner.level().dimension().identifier(), bot.getScoreboardName(), goal[0], goal[1], goal[2])
+        );
     }
 
     private static double[] applySafeGodStep(ServerLevel level, double curX, double curY, double curZ, double vx, double vz) {
@@ -1916,7 +1939,7 @@ public final class HumanAiManager {
     }
 
     public boolean isFakeOrManagedPlayer(ServerPlayer player) {
-        if (player instanceof EntityPlayerMPFake) {
+        if (NpcSpawnNeutrality.isNpc(player)) {
             return true;
         }
         return isManagedNpc(player);
@@ -2389,6 +2412,10 @@ public final class HumanAiManager {
             }
             if (!bot.isInWater() || NpcWaterHelper.hasWaterBreathing(bot)) {
                 ns.idleSubmergedTicks = 0;
+                if (ns.waterGuardActive && !NpcWaterHelper.hasWaterBreathing(bot) && !builderManager.isWorking(key)
+                        && HpSwimPolicy.isBobbing(serverTick - ns.lastInWaterTick, bot.onGround(), bot.isPassenger())) {
+                    continue; // letting go here would restart the no-progress count at every bob
+                }
                 if (ns.wasSwimming) {
                     ns.wasSwimming = false;
                     releaseWaterGuard(bot, pack, ns, wt);
@@ -2396,6 +2423,7 @@ public final class HumanAiManager {
                 continue;
             }
             ns.wasSwimming = true;
+            ns.lastInWaterTick = serverTick;
             if (builderManager.isWorking(key)) {
                 // Bram on a job is immortal and loses no air: BuilderJobManager steers him, also under water
                 if (ns.waterGuardActive) {
@@ -2519,11 +2547,15 @@ public final class HumanAiManager {
         }
         ServerPlayer owner = findFollowedOwner(bot, st);
         Vec3 anchor = (owner != null) ? owner.position() : st.homePos;
-        BlockPos anchorPos = BlockPos.containing(anchor);
-        boolean anchorInWater = bot.level().getBlockState(anchorPos).getFluidState().is(FluidTags.WATER)
-                || bot.level().getBlockState(anchorPos.below()).getFluidState().is(FluidTags.WATER);
         // Same leash as tickCompanion: 4.2 blocks to the owner, 7.5 to a guarded post
-        return HpSwimPolicy.companionKeepsGoal(bot.position().distanceTo(anchor), owner != null ? 4.2 : 7.5, anchorInWater);
+        return HpSwimPolicy.companionKeepsGoal(bot.position().distanceTo(anchor), owner != null ? 4.2 : 7.5,
+                owner != null && isWaterAt(bot.level(), anchor));
+    }
+
+    private static boolean isWaterAt(ServerLevel level, Vec3 feet) {
+        BlockPos pos = BlockPos.containing(feet);
+        return level.getBlockState(pos).getFluidState().is(FluidTags.WATER)
+                || level.getBlockState(pos.below()).getFluidState().is(FluidTags.WATER);
     }
 
     private static ServerPlayer findFollowedOwner(ServerPlayer bot, HumanAiState st) {
@@ -2541,7 +2573,14 @@ public final class HumanAiManager {
             if (st != null && st.isCompanion) {
                 // Leave on the owner's side, or the companion would cross back and forth
                 ServerPlayer owner = findFollowedOwner(bot, st);
-                shore = (owner != null) ? owner.position() : st.homePos;
+                if (owner == null && isWaterAt(level, st.homePos)) {
+                    // A post in the water moves to the shore, or the companion would swim back to it for ever
+                    Vec3 dry = NpcWaterHelper.findNearestDryShore(level, bot.blockPosition(), 16);
+                    if (dry != null) st.homePos = dry;
+                    shore = dry;
+                } else {
+                    shore = (owner != null) ? owner.position() : st.homePos;
+                }
             } else {
                 shore = NpcWaterHelper.findNearestDryShore(level, bot.blockPosition(), 16);
             }
