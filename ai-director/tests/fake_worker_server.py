@@ -121,6 +121,8 @@ class WorkerServer(FakeRcon):
             del self.contracts[w[1]]
             self.bots.discard(self._bot(c))
             return f"STOPPED id={w[1]} refund=0 items={c['escrow']} emeralds={c['credit']} escrow_left=0"
+        if op == "called":
+            return f"CALLED id={w[1]}"
         if op == "resume" and c["reason"] == "no_zone":
             return "ERR no_zone"
         if op == "places":
