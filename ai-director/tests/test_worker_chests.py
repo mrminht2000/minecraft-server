@@ -85,6 +85,9 @@ class TestQuestionAfterTheHire(ChestCase):
         self.look_at("9,64,-9")
         await self.say("@mira this chest is for wood")
         self.assertEqual((self.server.contracts["mira-p01"]["label"], self.chests("mira")), ("wood", {}))
+        for line in ("where is the drop chest?", "don't use this as the drop chest", "is this the shared chest?"):
+            await self.say(f"@mira {line}")
+            self.assertEqual(self.chests("mira"), {}, line)
 
     async def test_a_refused_chest_is_explained_and_not_taken(self) -> None:
         await self.hire("dorin")
@@ -131,6 +134,12 @@ class TestSharing(ChestCase):
         self.assertIn("I share it with Mira and Tomas.", await self.say("@dorin chung rương"))
         self.assertEqual(self.chests("dorin")["pay"], "5,64,5")
 
+    async def test_the_second_one_of_a_trade_goes_by_his_own_name(self) -> None:
+        await self.d.rcon.command("humanai worker create mira isolde P01")
+        self.equip("mira")
+        self.assertIn("'the same as Isolde'", await self.hire("dorin"))
+        self.assertIn("I share it with Isolde", await self.say("@dorin the same as Isolde"))
+
     async def test_goods_go_where_the_other_ones_goods_are(self) -> None:
         for wtype in ("tomas", "mira"):
             await self.hire(wtype)
@@ -160,7 +169,7 @@ class TestSharing(ChestCase):
         before = self.chests("mira")["pay"], self.chests("tomas")["pay"]
         self.look_at("9,64,-9")
         shown = await self.say("@dorin this is the pay chest")
-        self.assertIn("Mira and Tomas still use another. Say 'this is the pay chest for everyone'", shown)
+        self.assertIn("Another one pays Mira and Tomas. Say 'this is the pay chest for everyone'", shown)
         self.assertEqual((self.chests("mira")["pay"], self.chests("tomas")["pay"]), before)
         await self.restart()
         self.look_at("10,64,-9")
@@ -269,8 +278,10 @@ class TestMissingChest(ChestCase):
                 self.server.gone = {c["chests"][role]}
                 c.update(paused="true", reason=event.split()[3])
                 self.server.log.clear()
+                self.d._chest_asked_at.clear()
                 await self.event(event)
-                self.assertIn(words, self.server.said())
+                await self.event(event)
+                self.assertEqual(self.server.said().count(words), 1, "asked a moment ago, so not again")
                 self.assertNotIn("is empty", self.server.said())
                 self.assertIn(words, await self.say(f"@{wtype} status"))
                 self.look_at("60,64,0")

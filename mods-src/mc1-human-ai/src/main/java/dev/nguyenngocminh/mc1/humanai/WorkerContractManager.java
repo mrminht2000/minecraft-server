@@ -817,9 +817,11 @@ public final class WorkerContractManager {
         return "CHEST_TAKEN id=" + id + " pos=" + coords(kit);
     }
 
-    /** The mod's own half of the chest at pos, or null when somebody else built it. */
+    /** The mod's own half of the loaded chest at pos. Null for any other, also for one rebuilt there: that has no sign of ours. */
     private BlockPos kitAt(ServerLevel lvl, BlockPos pos) {
-        return halvesIfLoaded(lvl, pos).stream().filter(kitChests::contains).findFirst().orElse(null);
+        return chestHalves(lvl, pos).stream()
+                .filter(half -> kitChests.contains(half) && lvl.getBlockState(half.above()).is(Blocks.OAK_SIGN))
+                .findFirst().orElse(null);
     }
 
     /** Clears a chest of the mod's own away with its sign once nobody works with it and it is empty. */

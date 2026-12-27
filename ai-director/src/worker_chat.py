@@ -377,7 +377,8 @@ _GETS_PAID = re.compile(
 )
 
 
-def _is_order_about_a_chest(message: str) -> bool:
+def is_chest_order(message: str) -> bool:
+    """Neither a question nor a refusal, so it may choose a chest."""
     # Without accents "dung chung" is "dùng chung" (share); only "dung dung" can mean "đừng dùng"
     message = re.sub(r"^dung (?=chung|ruong|cai|thung)", "xai ", strip_tags(message).lower())
     return not (is_doubtful(message) or (is_asking(message) and not is_polite_request(message)))
@@ -385,13 +386,13 @@ def _is_order_about_a_chest(message: str) -> bool:
 
 def picks_chest(message: str) -> bool:
     """ "this one", "rương này", "here": nothing but a word for what the player looks at."""
-    return _is_order_about_a_chest(message) and bool(_PICK.fullmatch(_clean(strip_tags(message))))
+    return is_chest_order(message) and bool(_PICK.fullmatch(_clean(strip_tags(message))))
 
 
 def parse_same_chest(message: str) -> str | None:
     """Whose chest to share: "the same as Mira" -> "mira", "the same chest" -> "", anything else -> None."""
     plain = _clean(strip_tags(message))
-    if not _is_order_about_a_chest(message) or not _SAME.fullmatch(plain) or "chúng" in message.lower():
+    if not is_chest_order(message) or not _SAME.fullmatch(plain) or "chúng" in message.lower():
         return None
     named = re.search(rf"\b{_CREW}\b", plain)
     return next((h for h, (names, _) in _HIRELINGS.items() if named and named[0] in names), "")
@@ -410,7 +411,7 @@ def parse_place_chest(message: str) -> str | None:
 def is_pay_for_all(message: str) -> bool:
     """ "this is the pay chest for everyone", "all of you take your pay here", "rương này trả lương cho tất cả"."""
     text = strip_tags(message)
-    return _is_order_about_a_chest(message) and mentions(text, *_ALL_WORKERS) and (
+    return is_chest_order(message) and mentions(text, *_ALL_WORKERS) and (
         parse_chest_role(text) == "pay" or bool(_GETS_PAID.search(_clean(text)))
     )
 
