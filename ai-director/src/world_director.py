@@ -72,7 +72,9 @@ from .quest_ledger import (
 from .worker_chat import (
     WorkerChatContext,
     is_consent,
+    is_doubtful,
     migrate_legacy_builders_dict,
+    parse_companion_order,
     parse_companion_renewal_turns,
     parse_companion_tier,
 )
@@ -268,6 +270,8 @@ class ActiveRoamingNpc:
     companion_seen_at: float = 0.0  # last time the owner was online; the v2 contract clock stops there
     companion_banked: bool = False  # v2 contract already moved to `paused_companions`
     warned_players: set[str] = field(default_factory=set)
+    warned_at: dict[str, float] = field(default_factory=dict)  # the patience of a standoff counts from here
+    fight_target: str = ""  # the player this NPC fights; bystanders get none of its abilities
     skin_synced_players: set[str] = field(default_factory=set)
     combat_state: dict[str, Any] = field(default_factory=dict)
     equipment: dict[str, str] = field(default_factory=dict)  # what it really wears (loot source)
@@ -281,6 +285,7 @@ class ActiveAscensionTrial:
     dimension: str
     remaining_npc_ids: set[str]
     started_at: float
+    beaten: bool = False  # the player defeated at least one of them
     empty_since: float = 0.0
 
 
@@ -295,6 +300,7 @@ class ActiveWorldEvent:
     x: float
     y: float
     z: float
+    beaten: bool = False  # the player defeated at least one of them
 
 
 @dataclass
@@ -797,6 +803,7 @@ class WorldDirector(WorkerDeskMixin):
             active = self._find_active_roaming_by_bot(bot_name)
             if not active or active.is_companion or active.stance != "hostile":
                 return
+            active.fight_target = player  # the mod names the player it fights right now
             cfg = self.roaming_cfgs.get(active.npc_id)
             if not cfg:
                 return
@@ -1030,6 +1037,7 @@ class WorldDirector(WorkerDeskMixin):
         await self.sync_offline_whitelist_and_ops()
         await self._setup_npc_visual_teams()
         await self._sync_worker_config_to_java()
+        await self.memory.forgive_nemeses([nid for nid, c in self.roaming_cfgs.items() if not c.get("is_bandit", True)])
         # Paid contracts load before the first RCON query: a server that is still booting must not wipe them.
         saved_comps_map = await self._load_companion_contracts()
         self._builder_charges = dict(await self.memory.get_kv("bram_charges") or {})
@@ -1133,8 +1141,7 @@ class WorldDirector(WorkerDeskMixin):
                             if comp_meta:
                                 self.paused_companions.pop(str(comp_meta.get("owner", "")).lower(), None)
                             adopted_roaming += 1
-                if self.settings.companion_v2:
-                    await self._persist_active_companions()
+                await self._persist_active_companions()
 
                 for tag in ("mc1_probe", "mc1_bubble"):
                     await self.rcon.command(f"tp @e[tag={tag}] 0 -200 0")
@@ -1232,9 +1239,10 @@ class WorldDirector(WorkerDeskMixin):
         await self.rcon.command(f"humanai mount {mc_name} {m_tag}")
 
     async def _despawn_roaming(self, active: ActiveRoamingNpc) -> None:
-        if active.is_companion and self.settings.companion_v2 and not active.companion_banked:
+        if active.is_companion and not active.companion_banked:
             self._bank_companion(active)
             await self._persist_active_companions()
+        await self._settle_encounter_without_kill(active, left=True)
         self.combat_barks.clear_fight(active.npc_id, squad_id=active.squad_id)
         self._active_skirmish_pairs = {
             p for p in self._active_skirmish_pairs if active.npc_id not in p
@@ -1398,6 +1406,15 @@ class WorldDirector(WorkerDeskMixin):
                     nearest_dist = d
                     nearest_player = p
         return nearest_player, nearest_dist
+
+    def _fight_foe(
+        self, active: ActiveRoamingNpc, nearest: str | None, nearest_dist: float
+    ) -> tuple[str | None, float]:
+        """The player a hostile NPC fights and how far away he is; the nearest one only while that is unknown."""
+        pos = self.player_positions.get(active.fight_target)
+        if pos is None or pos[3] != active.dimension:
+            return nearest, nearest_dist
+        return active.fight_target, self._dist(pos[:3], (active.x, active.y, active.z))
 
     async def _place_on_safe_ground(
         self,
@@ -1612,17 +1629,18 @@ class WorldDirector(WorkerDeskMixin):
                 self.active_roaming.pop(active.npc_id, None)
                 self._mark_roaming_spawn_clock(target_p, time.time(), set_global=True)
                 await self._persist_spawn_clocks()
-                await self.rcon.npc_say(
-                    target_p or "@a",
-                    active.display_name,
-                    cfg["title"],
-                    cfg["chat_color"],
-                    self._neutral_leave_line(active.display_name, target_p or "traveler", reason),
-                    cfg["icon"],
-                    to_player=target_p or None,
-                    origin=active.mc_name,
-                    radius=32,
-                )
+                if reason != "victory":  # the victor already had the last word
+                    await self.rcon.npc_say(
+                        target_p or "@a",
+                        active.display_name,
+                        cfg["title"],
+                        cfg["chat_color"],
+                        self._neutral_leave_line(active.display_name, target_p or "traveler", reason),
+                        cfg["icon"],
+                        to_player=target_p or None,
+                        origin=active.mc_name,
+                        radius=32,
+                    )
                 await self._despawn_roaming(active)
                 log.info("Roaming NPC %s withdrew neutrally (%s) from %s.", bot_name, reason, target_p)
             return
@@ -1669,10 +1687,9 @@ class WorldDirector(WorkerDeskMixin):
                     except ValueError:
                         pass
                 self.active_roaming.pop(active.npc_id, None)
-                if active.is_companion and self.settings.companion_v2:
-                    async with self._companion_lock:
-                        self._bank_companion(active)
-                        await self._close_companion_contract(active.owner_player)
+                if active.is_companion:
+                    await self._companion_fell(active)
+                    return
                 # Give players in this group a full peaceful breather before the next Roaming NPC spawns!
                 killer = ev.player if (ev.player and ev.player not in {"unknown", "mob", "env"}) else None
                 self._mark_roaming_spawn_clock(ev.player, time.time(), set_global=True)
@@ -1681,6 +1698,7 @@ class WorldDirector(WorkerDeskMixin):
                     log.info("Roaming NPC %s died without majority player damage (MODE=NONE -> no loot).", bot_name)
                     if active.npc_id in {"kaelen", "ignis", "malrec"}:
                         await self.rcon.command(f"kill @e[tag=mc1_{active.npc_id}_minion]")
+                    await self._settle_encounter_without_kill(active)
                     return
                 await self._drop_roaming_loot(active, killer, basic_only=(loot_mode == "BASIC_ONLY"))
             return
@@ -1786,9 +1804,17 @@ class WorldDirector(WorkerDeskMixin):
             npc_id, cfg = self._find_roaming_cfg_by_bot(bot_name)
             if npc_id and cfg and victim and victim != "unknown":
                 self.post_death_grace_until[victim.lower()] = time.time() + 900.0  # 15m Post-Death Grace!
-                nem = await self.memory.promote_nemesis(npc_id, victim)
                 self._mark_roaming_spawn_clock(victim, time.time(), set_global=True)
                 await self._persist_spawn_clocks()
+                if not cfg.get("is_bandit", True):
+                    # A friend who had to defend himself never becomes a Nemesis.
+                    await self.rcon.npc_say(
+                        victim, cfg["display_name"], cfg["title"], cfg["chat_color"],
+                        f"I never wished for this, {victim}. Let there be peace between us.",
+                        cfg["icon"], to_player=victim, origin=victim, radius=36,
+                    )
+                    return
+                nem = await self.memory.promote_nemesis(npc_id, victim)
                 await self.memory.log_world_event(
                     "nemesis_promoted",
                     f"{cfg['display_name']} slew {victim} and rose as '{nem['title_suffix']}' (Nemesis Rank {nem['rank']})!",
@@ -1838,14 +1864,12 @@ class WorldDirector(WorkerDeskMixin):
             asyncio.create_task(self._send_welcome_guide_delayed(ev.player))
             asyncio.create_task(self._refresh_active_npc_skins_delayed())
             await self._deliver_worker_join_notices(ev.player)
-            if self.settings.companion_v2:
-                await self._resume_companion_for_player(ev.player)
+            await self._resume_companion_for_player(ev.player)
             return
 
         if ev.kind == "leave":
             await self._remember_worker_progress(ev.player)
-            if self.settings.companion_v2:
-                await self._pause_companion_for_player(ev.player)
+            await self._pause_companion_for_player(ev.player)
             self.online_players.discard(ev.player)
             self.player_positions.pop(ev.player, None)
             self.player_joined_at.pop(ev.player.lower(), None)
@@ -2394,8 +2418,8 @@ class WorldDirector(WorkerDeskMixin):
                     _, note = await self._prepay_companion_turns(player, comp, req_turns)
                     await self.rcon.system_notice(player, note, "aqua")
                     return
-            if await self._handle_waiting_companion_chat(player, lower):
-                return
+        if await self._handle_waiting_companion_chat(player, lower):
+            return
 
         # --- Minimal admin/setup helpers (regular players never need `!` prefixes!) ---
         if lower in {"!npc", "!npc help", "!guide"}:
@@ -2522,6 +2546,8 @@ class WorldDirector(WorkerDeskMixin):
                 active = self.active_roaming.get(npc_id)
                 epos = await self.get_roaming_pos(active) if (active and dim == active.dimension) else None
                 if not active or not epos or self._dist((px, py, pz), epos) > earshot:
+                    if active and await self._order_distant_companion(player, active, message):
+                        return
                     await self.rcon.system_notice(
                         player,
                         self._msg("npc_not_near", npc=cfg["display_name"]),
@@ -3634,7 +3660,7 @@ class WorldDirector(WorkerDeskMixin):
             if bell_dist is not None and bell_dist <= BELL_SPAWN_RADIUS:
                 log.info("Skipped spawning '%s': a Bell stands %.0f blocks from the spot.", npc_id, bell_dist)
                 return None
-        if base_edge_scout:
+        if base_edge_scout and cfg.get("is_bandit", True):
             compass = compass_direction(ex - px, ez - pz)
             dist_m = int(math.hypot(ex - px, ez - pz))
             await self.rcon.system_notice(
@@ -3778,6 +3804,7 @@ class WorldDirector(WorkerDeskMixin):
             trial_id=trial_id,
             combat_state={"max_health": float(scaled_stats.get("max_health", hp))},
             equipment=eq,
+            fight_target=player if init_stance == "hostile" else "",
         )
         self.active_roaming[npc_id] = active
         self._mark_roaming_spawn_clock(player, time.time(), set_global=True)
@@ -4065,6 +4092,7 @@ class WorldDirector(WorkerDeskMixin):
             f"execute at {target} run playsound minecraft:entity.ravager.roar master @a[distance=..32] ~ ~ ~ 0.6 1.2"
         )
         active.stance = "hostile"
+        active.fight_target = target_player
         active.last_interaction = time.time()
 
         if provoked_innocent:
@@ -4152,8 +4180,7 @@ class WorldDirector(WorkerDeskMixin):
                 anti_farm_mult = 0.5
             await self.memory.set_cooldown(farm_key, 1200)
 
-        # Only PvP NPCs leave their worn gear behind; friendly wayfarers and hired companions never do.
-        is_pvp = active.is_bandit and not active.is_companion
+        is_pvp = active.is_bandit  # only PvP NPCs leave their worn gear behind; friendly wayfarers never do
         drops = roll_loot_drops(
             cfg,
             anti_farm_multiplier=anti_farm_mult,
@@ -4214,7 +4241,13 @@ class WorldDirector(WorkerDeskMixin):
         outcome_color: str = "green"
         outcome_near_radius: int = 0
         if basic_only and killer:
-            if active.is_bandit:
+            # ponytail: a companion nearby gets the credit for the last blow, the log does not name the real cause
+            ally_near = any(
+                a.is_companion and a.owner_player.lower() == killer.lower() and a.dimension == active.dimension
+                and self._dist((a.x, a.y, a.z), (active.x, active.y, active.z)) <= 24.0
+                for a in self.active_roaming.values()
+            )
+            if active.is_bandit and not ally_near:
                 rel_b_kill = await self.memory.get_relationship(active.npc_id, killer)
                 g_shift, _ = compute_grudge_shift(
                     active.npc_id,
@@ -4224,7 +4257,7 @@ class WorldDirector(WorkerDeskMixin):
                     int(rel_b_kill.get("trust_score", 0)),
                 )
                 await self.memory.adjust_grudge(active.npc_id, killer, g_shift, "left me to die to traps instead of fighting fair")
-            outcome_line = self._msg("npc_wilds_death", npc=cfg["display_name"])
+            outcome_line = self._msg("npc_ally_kill" if ally_near else "npc_wilds_death", npc=cfg["display_name"])
             outcome_color = "yellow"
         elif not killer and dropped_labels:
             log.info(
@@ -4304,101 +4337,10 @@ class WorldDirector(WorkerDeskMixin):
                     outcome_color = "gold"
                     outcome_near_radius = 48
 
-        # Check Active World Event (Merchant Ambush Rescue OR Crimson Hunt Double Bounty!)
-        if self.active_world_event and active.npc_id in self.active_world_event.ambusher_ids:
-            ev = self.active_world_event
-            ev.ambusher_ids.discard(active.npc_id)
-            if not ev.ambusher_ids:
-                self.active_world_event = None
-                rescuer = killer or ev.player
-                if ev.kind == "crimson_hunt":
-                    await self.memory.adjust_reputation(rescuer, 20, faction="valoria_guild")
-                    await self.memory.adjust_divine_favor(rescuer, 12)
-                    await self._sync_player_second_wind(rescuer)
-                    await self.memory.log_world_event(
-                        "crimson_hunt_cleared",
-                        f"{rescuer} shattered a nocturnal Crimson Hunt raid (+20 Valoria Knights Rep)!",
-                        rescuer,
-                    )
-                    await self.rcon.command(f"give {sanitize_player(rescuer)} minecraft:diamond 2")
-                    await self.rcon.command(f"give {sanitize_player(rescuer)} minecraft:emerald 8")
-                    await self.rcon.command(
-                        f"execute at {sanitize_player(rescuer)} run playsound minecraft:ui.toast.challenge_complete master @a[distance=..48] ~ ~ ~ 0.9 1.0"
-                    )
-                    if not outcome_line:
-                        outcome_line = self._msg("crimson_hunt_cleared", player=rescuer)
-                        outcome_color = "gold"
-                        outcome_near_radius = 56
-                else:
-                    m_cfg = self.role_cfgs.get(ev.merchant_id)
-                    if m_cfg and ev.merchant_id in self.active_roles:
-                        await self.memory.adjust_reputation(rescuer, 15, faction="valoria_guild")
-                        await self.memory.adjust_divine_favor(rescuer, 10)
-                        await self._sync_player_second_wind(rescuer)
-                        await self.memory.touch_relationship(ev.merchant_id, rescuer, trust_delta=12)
-                        await self.memory.log_world_event(
-                            "merchant_rescued",
-                            f"{rescuer} rescued {m_cfg['display_name']} from a Bandit Ambush (+15 Guild Rep)!",
-                            rescuer,
-                        )
-                        await self.rcon.command(
-                            f"execute at {sanitize_player(rescuer)} run playsound minecraft:ui.toast.challenge_complete master @a[distance=..48] ~ ~ ~ 0.8 1.1"
-                        )
-                        await self.rcon.npc_say(
-                            rescuer,
-                            m_cfg["display_name"],
-                            m_cfg["title"],
-                            m_cfg["chat_color"],
-                            f"By the Light, {rescuer}, you saved my wares and my neck! Come speak to me — my finest Special Deal is yours!",
-                            m_cfg["icon"],
-                            to_player=rescuer,
-                            origin=str(m_cfg.get("mc_name", ev.merchant_id)),
-                            radius=40,
-                            bubble_host=str(m_cfg.get("mc_name", ev.merchant_id)),
-                        )
-                        if not outcome_line:
-                            outcome_line = self._msg("merchant_rescued", player=rescuer, npc=m_cfg["display_name"])
-                            outcome_color = "gold"
-                            outcome_near_radius = 48
-
-        # Check Endgame Ascension Trial progress!
-        if active.trial_id and active.trial_id in self.active_trials:
-            tr = self.active_trials[active.trial_id]
-            tr.remaining_npc_ids.discard(active.npc_id)
-            if not tr.remaining_npc_ids:
-                self.active_trials.pop(active.trial_id, None)
-                winner = killer or tr.player
-                cd_sec = max(1, int(self.settings.trial_cooldown_sec))
-                await self.memory.set_cooldown(f"trial:{tr.player.lower()}:{tr.tier}", cd_sec)
-                if winner.lower() != tr.player.lower():
-                    await self.memory.set_cooldown(f"trial:{winner.lower()}:{tr.tier}", cd_sec)
-                await self.memory.record_ascension_clear(winner, tr.tier)
-                await grant_ascension_rewards(self.rcon, winner, tr.tier)
-                rep_bonus = 12 * tr.tier
-                await self.memory.adjust_reputation(winner, rep_bonus)
-                await self.memory.log_world_event(
-                    "ascension_cleared",
-                    f"{winner} conquered Valoria Ascension Trial Tier {tr.tier}!",
-                    winner,
-                )
-                if not outcome_line:
-                    outcome_line = self._msg("ascension_cleared", player=winner)
-                    outcome_color = "gold"
-                    outcome_near_radius = 64
-
-        if active.is_companion:
-            await self.rcon.npc_say(
-                active.owner_player or "@a",
-                cfg["display_name"],
-                cfg["title"],
-                cfg["chat_color"],
-                self._pick_variant(active.npc_id, "death_line", cfg.get("death_line")),
-                cfg["icon"],
-                to_player=active.owner_player or None,
-                origin=active.owner_player or None,
-                radius=32,
-            )
-            return
+        group_outcome = await self._settle_encounter_member(active, killer, beaten=True)
+        if group_outcome and (basic_only or not outcome_line):
+            outcome_line, outcome_near_radius, _ = group_outcome
+            outcome_color = "gold"
 
         if killer:
             if active.is_bandit:
@@ -4478,6 +4420,100 @@ class WorldDirector(WorkerDeskMixin):
                         "Non-hostile NPC %s died to non-player cause (MODE=BASIC_ONLY) — zero reputation/trust penalty for %s.",
                         cfg["display_name"], killer,
                     )
+
+    async def _settle_encounter_member(
+        self, active: ActiveRoamingNpc, killer: str | None, *, beaten: bool = False, left: bool = False
+    ) -> tuple[str, int, str] | None:
+        """One foe of a world event or trial is out, however it went: count it, and close the encounter after the last.
+
+        `beaten`: the player defeated it. A foe that died another way counts as down, but some foe must be beaten.
+        `left`: it walked away, which ends a trial at once. Returns (notice, radius, winner) of a won encounter.
+        """
+        # Check Active World Event (Merchant Ambush Rescue OR Crimson Hunt Double Bounty!)
+        if self.active_world_event and active.npc_id in self.active_world_event.ambusher_ids:
+            ev = self.active_world_event
+            ev.ambusher_ids.discard(active.npc_id)
+            ev.beaten = ev.beaten or beaten
+            if not ev.ambusher_ids:
+                self.active_world_event = None
+                if not ev.beaten or not self.online_players:
+                    return None
+                rescuer = killer or ev.player
+                if ev.kind == "crimson_hunt":
+                    await self.memory.adjust_reputation(rescuer, 20, faction="valoria_guild")
+                    await self.memory.adjust_divine_favor(rescuer, 12)
+                    await self._sync_player_second_wind(rescuer)
+                    await self.memory.log_world_event(
+                        "crimson_hunt_cleared",
+                        f"{rescuer} shattered a nocturnal Crimson Hunt raid (+20 Valoria Knights Rep)!",
+                        rescuer,
+                    )
+                    await self.rcon.command(f"give {sanitize_player(rescuer)} minecraft:diamond 2")
+                    await self.rcon.command(f"give {sanitize_player(rescuer)} minecraft:emerald 8")
+                    await self.rcon.command(
+                        f"execute at {sanitize_player(rescuer)} run playsound minecraft:ui.toast.challenge_complete master @a[distance=..48] ~ ~ ~ 0.9 1.0"
+                    )
+                    return self._msg("crimson_hunt_cleared", player=rescuer), 56, rescuer
+                else:
+                    m_cfg = self.role_cfgs.get(ev.merchant_id)
+                    if m_cfg and ev.merchant_id in self.active_roles:
+                        await self.memory.adjust_reputation(rescuer, 15, faction="valoria_guild")
+                        await self.memory.adjust_divine_favor(rescuer, 10)
+                        await self._sync_player_second_wind(rescuer)
+                        await self.memory.touch_relationship(ev.merchant_id, rescuer, trust_delta=12)
+                        await self.memory.log_world_event(
+                            "merchant_rescued",
+                            f"{rescuer} rescued {m_cfg['display_name']} from a Bandit Ambush (+15 Guild Rep)!",
+                            rescuer,
+                        )
+                        await self.rcon.command(
+                            f"execute at {sanitize_player(rescuer)} run playsound minecraft:ui.toast.challenge_complete master @a[distance=..48] ~ ~ ~ 0.8 1.1"
+                        )
+                        await self.rcon.npc_say(
+                            rescuer,
+                            m_cfg["display_name"],
+                            m_cfg["title"],
+                            m_cfg["chat_color"],
+                            f"By the Light, {rescuer}, you saved my wares and my neck! Come speak to me — my finest Special Deal is yours!",
+                            m_cfg["icon"],
+                            to_player=rescuer,
+                            origin=str(m_cfg.get("mc_name", ev.merchant_id)),
+                            radius=40,
+                            bubble_host=str(m_cfg.get("mc_name", ev.merchant_id)),
+                        )
+                        return self._msg("merchant_rescued", player=rescuer, npc=m_cfg["display_name"]), 48, rescuer
+
+        # Check Endgame Ascension Trial progress!
+        if active.trial_id and active.trial_id in self.active_trials:
+            tr = self.active_trials[active.trial_id]
+            tr.remaining_npc_ids.discard(active.npc_id)
+            tr.beaten = tr.beaten or beaten
+            if left or not (tr.remaining_npc_ids or tr.beaten):
+                await self._cancel_trial(tr.trial_id, self._msg("ascension_closed"))
+            elif not tr.remaining_npc_ids:
+                self.active_trials.pop(active.trial_id, None)
+                winner = killer or tr.player
+                cd_sec = max(1, int(self.settings.trial_cooldown_sec))
+                await self.memory.set_cooldown(f"trial:{tr.player.lower()}:{tr.tier}", cd_sec)
+                if winner.lower() != tr.player.lower():
+                    await self.memory.set_cooldown(f"trial:{winner.lower()}:{tr.tier}", cd_sec)
+                await self.memory.record_ascension_clear(winner, tr.tier)
+                await grant_ascension_rewards(self.rcon, winner, tr.tier)
+                rep_bonus = 12 * tr.tier
+                await self.memory.adjust_reputation(winner, rep_bonus)
+                await self.memory.log_world_event(
+                    "ascension_cleared",
+                    f"{winner} conquered Valoria Ascension Trial Tier {tr.tier}!",
+                    winner,
+                )
+                return self._msg("ascension_cleared", player=winner), 64, winner
+        return None
+
+    async def _settle_encounter_without_kill(self, active: ActiveRoamingNpc, *, left: bool = False) -> None:
+        won = await self._settle_encounter_member(active, None, left=left)
+        if won:
+            line, radius, winner = won
+            await self.rcon.system_notice_near(winner, radius, line, "gold")
 
     async def _talk_to_roaming_npc(
         self, player: str, active: ActiveRoamingNpc, message: str, received_at: float | None = None
@@ -4575,6 +4611,18 @@ class WorldDirector(WorkerDeskMixin):
             toll_label = str(cfg.get("toll_item", "minecraft:iron_ingot")).split(":")[-1].replace("_", " ")
             decision.speech = f"Empty pockets, {player}? You don't have {need} {toll_label}s on you — stop wasting my time!"
 
+        if decision.tool == "stand_down" and active.is_bandit and not await self._lets_player_pass(active, player, rel, rep):
+            # Never promise a peace that is not kept: say what would buy it instead.
+            decision.tool = "none"
+            decision.emotion = "warning"
+            if cfg.get("toll_item") and int(cfg.get("toll_count", 0)) > 0:
+                toll_label = str(cfg["toll_item"]).split(":")[-1].replace("_", " ")
+                decision.speech = f"Fine words, {player}, but the road costs {toll_label}s. Pay the toll, or draw steel!"
+            elif active.stance == "hostile":
+                decision.speech = f"Too late for soft words, {player}! Steel ends this now!"
+            else:
+                decision.speech = f"Fine words, {player}, but they buy no peace. Keep your distance, or draw steel!"
+
         await self.rcon.npc_say(
             player,
             cfg["display_name"],
@@ -4631,32 +4679,32 @@ class WorldDirector(WorkerDeskMixin):
                 active.stance = "follow"
                 await self.rcon.command(f"humanai companion {active.mc_name} {sanitize_player(player)} follow")
                 await self.rcon.action_bar(player, self._msg("companion_follow", npc=cfg["display_name"]), "aqua")
-            elif decision.tool == "companion_dismiss":
-                await self._dismiss_companion(active, refund=self.settings.companion_v2)
+            elif decision.tool == "companion_dismiss" and not is_doubtful(message):
+                await self._dismiss_companion(active)
                 await self.rcon.action_bar(player, self._msg("companion_dismiss", npc=cfg["display_name"]), "gray")
             return
 
         if decision.tool == "escalate_combat" and active.is_bandit:
             await self._escalate_roaming_to_combat(active, player)
         elif decision.tool == "stand_down":
-            # Anti-Prompt-Injection Guard: Bandits only stand down via real intimidation, high trust/low grudge, or Syndicate standing!
-            g_chk = int(rel.get("grudge_score", 0))
-            t_chk = int(rel.get("trust_score", 0))
-            syn_chk = await self.memory.get_reputation(player, "shadow_syndicate")
-            can_stand_down = (
-                (not active.is_bandit)
-                or (g_chk <= 15 and (t_chk >= 12 or syn_chk >= 10 or rep >= 25))
-                or t_chk >= 35
+            await self.rcon.system_notice_near(
+                active.mc_name, 28, self._msg("bandit_slipped_away", npc=cfg["display_name"])
             )
-            if not can_stand_down and g_chk < 60:
-                gear_chk = await inspect_player_gear(self.rcon, player)
-                can_stand_down = check_intimidation_yield(active.npc_id, gear_chk.gear_tier, rep)
-            if can_stand_down:
-                await self.rcon.system_notice_near(
-                    active.mc_name, 28, self._msg("bandit_slipped_away", npc=cfg["display_name"])
-                )
-                await self._despawn_roaming(active)
-                self.active_roaming.pop(active.npc_id, None)
+            await self._despawn_roaming(active)
+            self.active_roaming.pop(active.npc_id, None)
+
+    async def _lets_player_pass(self, active: ActiveRoamingNpc, player: str, rel: dict[str, Any], rep: int) -> bool:
+        """Anti-prompt-injection: bandits yield only to real intimidation, trust without grudge, or good standing."""
+        grudge = int(rel.get("grudge_score", 0))
+        trust = int(rel.get("trust_score", 0))
+        if trust >= 35:
+            return True
+        if grudge <= 15 and (trust >= 12 or rep >= 25 or await self.memory.get_reputation(player, "shadow_syndicate") >= 10):
+            return True
+        if grudge >= 60:
+            return False
+        gear = await inspect_player_gear(self.rcon, player)
+        return check_intimidation_yield(active.npc_id, gear.gear_tier, rep)
 
     async def _try_pay_toll(self, player: str, active: ActiveRoamingNpc) -> bool:
         cfg = self.roaming_cfgs[active.npc_id]
@@ -6292,8 +6340,8 @@ class WorldDirector(WorkerDeskMixin):
     async def _load_companion_contracts(self) -> dict[str, dict[str, Any]]:
         """Load saved contracts and return the ones that were in the field, by NPC id.
 
-        v2: those are banked first, so a companion that is not found alive resumes later with its balance.
-        v1: prepaid Emeralds left over from v2 go back to their owners.
+        Those are banked first, so a companion that is not found alive resumes later with its time and balance.
+        v1 has no prepaid turns: Emeralds left over from v2 go back to their owners.
         """
         def _clean(raw: Any) -> dict[str, dict[str, Any]]:
             return {str(k): dict(v) for k, v in raw.items() if isinstance(v, dict)} if isinstance(raw, dict) else {}
@@ -6301,26 +6349,25 @@ class WorldDirector(WorkerDeskMixin):
         fielded = _clean(await self.memory.get_kv("active_companions"))
         paused = {k.lower(): v for k, v in _clean(await self.memory.get_kv("paused_companions")).items()}
         now = time.time()
-        if self.settings.companion_v2:
-            for nid, meta in fielded.items():
-                remaining = max(1.0, float(meta.get("expires_at", 0.0)) - float(meta.get("saved_at", now)))
-                meta["expires_at"] = now + remaining
-                owner = str(meta.get("owner", ""))
-                if owner:
-                    banked = {k: v for k, v in meta.items() if k not in {"expires_at", "saved_at"}}
-                    paused[owner.lower()] = {**banked, "npc_id": nid, "remaining_sec": remaining}
-            self.paused_companions = paused
-            await self.memory.add_owed("", [], kv={"active_companions": {}, "paused_companions": paused})
-            return fielded
-        self.paused_companions = {}
-        for meta in [*paused.values(), *fielded.values()]:
-            amount = int(meta.get("prepaid_emeralds", 0))
-            if amount > 0:
+        for nid, meta in fielded.items():
+            remaining = max(1.0, float(meta.get("expires_at", 0.0)) - float(meta.get("saved_at", now)))
+            meta["expires_at"] = now + remaining
+            owner = str(meta.get("owner", ""))
+            if owner:
+                banked = {k: v for k, v in meta.items() if k not in {"expires_at", "saved_at"}}
+                paused[owner.lower()] = {**banked, "npc_id": nid, "remaining_sec": remaining}
+        self.paused_companions = paused
+        await self.memory.add_owed("", [], kv={"active_companions": {}, "paused_companions": paused})
+        if not self.settings.companion_v2:
+            for meta in paused.values():
+                amount = int(meta.get("prepaid_emeralds", 0))
+                if amount > 0:
+                    meta["prepaid_emeralds"] = 0
+                    await self.memory.add_owed(
+                        str(meta.get("owner", "")), self._emerald_stacks(amount), kv={"paused_companions": paused},
+                    )
+            for meta in fielded.values():
                 meta["prepaid_emeralds"] = 0
-                await self.memory.add_owed(
-                    str(meta.get("owner", "")), self._emerald_stacks(amount),
-                    kv={"active_companions": fielded, "paused_companions": paused},
-                )
         return fielded
 
     async def _tick_builder_contracts(self, now: float) -> None:
@@ -6632,7 +6679,7 @@ class WorldDirector(WorkerDeskMixin):
         return True, msg
 
     def _bank_companion(self, act: ActiveRoamingNpc) -> None:
-        """Take a v2 companion off the field: its remaining time and prepaid Emeralds are kept for the owner.
+        """Take a companion off the field: its remaining time and prepaid Emeralds are kept for the owner.
 
         Every way a companion can leave goes through here; the caller then persists or closes the contract.
         """
@@ -6663,19 +6710,30 @@ class WorldDirector(WorkerDeskMixin):
                 str(meta["owner"]), int(meta.get("prepaid_emeralds", 0)), kv=self._companion_state_kv()
             )
 
-    async def _dismiss_companion(self, act: ActiveRoamingNpc, *, refund: bool = True) -> None:
+    async def _dismiss_companion(self, act: ActiveRoamingNpc) -> None:
         async with self._companion_lock:
-            await self._dismiss_companion_locked(act, refund=refund)
+            await self._dismiss_companion_locked(act)
 
-    async def _dismiss_companion_locked(self, act: ActiveRoamingNpc, *, refund: bool = True) -> None:
-        if refund:
+    async def _dismiss_companion_locked(self, act: ActiveRoamingNpc) -> None:
+        self._bank_companion(act)
+        await self._close_companion_contract(act.owner_player)
+        await self._despawn_roaming(act)
+
+    async def _companion_fell(self, act: ActiveRoamingNpc) -> None:
+        """A companion's death ends its contract; the owner hears it whoever struck the blow."""
+        async with self._companion_lock:
             self._bank_companion(act)
             await self._close_companion_contract(act.owner_player)
-            await self._despawn_roaming(act)
-            return
-        await self._despawn_roaming(act)
-        self.active_roaming.pop(act.npc_id, None)
-        await self._persist_active_companions()
+        cfg = self.roaming_cfgs[act.npc_id]
+        await self.rcon.npc_say(
+            act.owner_player, cfg["display_name"], cfg["title"], cfg["chat_color"],
+            self._pick_variant(act.npc_id, "death_line", cfg.get("death_line")), cfg["icon"],
+            to_player=act.owner_player, origin=act.owner_player, radius=32,
+        )
+        key = "companion_fell_refund" if act.companion_prepaid_emeralds > 0 else "companion_fell"
+        await self.rcon.system_notice(
+            act.owner_player, self._msg(key, npc=cfg["display_name"], count=act.companion_prepaid_emeralds), "yellow"
+        )
 
     async def _pause_companion_for_player(self, player: str) -> None:
         async with self._companion_lock:
@@ -6689,14 +6747,33 @@ class WorldDirector(WorkerDeskMixin):
             if act:
                 await self._despawn_roaming(act)
 
+    def _owner_changed_dimension(self, act: ActiveRoamingNpc) -> bool:
+        """A companion cannot use portals: one that follows is sent for again on the other side."""
+        pos = self.player_positions.get(act.owner_player)
+        return act.stance != "guard" and pos is not None and pos[3] != act.dimension
+
+    async def _order_distant_companion(self, player: str, act: ActiveRoamingNpc, message: str) -> bool:
+        """ "@sera follow" and "@sera dismiss" reach the owner's companion from anywhere."""
+        order = parse_companion_order(message) if act.is_companion and act.owner_player.lower() == player.lower() else ""
+        if order == "dismiss":
+            await self._dismiss_companion(act)
+        elif order == "follow":
+            act.stance = "follow"  # in another dimension the next tick brings it over
+            await self.rcon.command(f"humanai companion {act.mc_name} {sanitize_player(player)} follow")
+        else:
+            return False
+        await self.rcon.action_bar(player, self._msg(f"companion_{order}", npc=act.display_name), "aqua")
+        return True
+
     async def _bind_companion(self, act: ActiveRoamingNpc, mode: str) -> None:
-        """Hand a v2 companion to its owner in the mod. On failure the contract is banked and resumed later."""
+        """Hand a companion to its owner in the mod. On failure the contract is banked and resumed later."""
         order = f"{act.mc_name} {act.owner_player}"
         try:
             await self.rcon.command(f"humanai companion {order} {mode}")
-            await self.rcon.command(
-                f"humanai companionv2 config {order} {act.npc_id} {act.companion_tier} {act.companion_gear_tier} {mode}"
-            )
+            if self.settings.companion_v2:
+                await self.rcon.command(
+                    f"humanai companionv2 config {order} {act.npc_id} {act.companion_tier} {act.companion_gear_tier} {mode}"
+                )
         except Exception as exc:  # noqa: BLE001
             log.warning("Companion %s could not join %s yet: %s", act.npc_id, act.owner_player, exc)
             await self._despawn_roaming(act)
@@ -6766,8 +6843,6 @@ class WorldDirector(WorkerDeskMixin):
 
     async def _tick_companion_contracts(self, now: float) -> None:
         """Bring banked companions back to owners who are online, and save the contract clocks every minute."""
-        if not self.settings.companion_v2:
-            return
         for player in list(self.online_players):
             p_key = player.lower()
             if p_key in self.paused_companions and now >= self._companion_resume_at.get(p_key, 0.0):
@@ -6795,7 +6870,7 @@ class WorldDirector(WorkerDeskMixin):
                 and active.owner_player
             ):
                 active.companion_low_warned = True
-                warn = f"{active.display_name}: contract ending soon (~{max(1, int(rem // 60))}m) — prepay to renew."
+                warn = f"{active.display_name}: contract ending soon (~{max(1, int(rem // 60))}m) — say '@{active.npc_id} extend 1 hour' to renew."
                 await self.rcon.system_notice(active.owner_player, warn, "yellow")
             return False
 
@@ -6808,14 +6883,14 @@ class WorldDirector(WorkerDeskMixin):
                 g = await inspect_player_gear(self.rcon, sanitize_player(active.owner_player))
                 # The owner's own gear tier: the mod takes one off for a recruit.
                 gear_new = max(1, min(5, int(g.gear_tier)))
-                if gear_new > active.companion_gear_tier:
-                    active.companion_gear_tier = gear_new
-                    try:
-                        await self.rcon.command(
-                            f"humanai companionv2 gear {active.mc_name} {active.companion_tier} {gear_new}"
-                        )
-                    except Exception:  # noqa: BLE001
-                        pass
+                active.companion_gear_tier = max(gear_new, active.companion_gear_tier)
+                try:
+                    # Also without better gear: this refills apples, potions and arrows for the new turn.
+                    await self.rcon.command(
+                        f"humanai companionv2 gear {active.mc_name} {active.companion_tier} {active.companion_gear_tier}"
+                    )
+                except Exception:  # noqa: BLE001
+                    pass
                 msg = f"{active.display_name}: renewed for 20m from prepaid balance ({active.companion_prepaid_emeralds}E left)."
                 await self.rcon.system_notice(active.owner_player, msg, "aqua")
             await self._persist_active_companions()
@@ -6840,7 +6915,7 @@ class WorldDirector(WorkerDeskMixin):
         active_comps = [a for a in self.active_roaming.values() if a.is_companion]
         if any(a.owner_player.lower() == player.lower() for a in active_comps):
             return False, "you already have an active mercenary companion at your side!"
-        if v2 and player.lower() in self.paused_companions:
+        if player.lower() in self.paused_companions:
             return False, self._companion_waiting_note(self.paused_companions[player.lower()])
         # Contracts of absent owners hold no slot: their companion is free for others until they return.
         if len(active_comps) >= max_cap:
@@ -6881,17 +6956,11 @@ class WorldDirector(WorkerDeskMixin):
         act.is_companion = True
         act.owner_player = p
         act.companion_expires_at = time.time() + 1200.0  # 20 minutes
-        if v2:
-            act.companion_tier = norm_tier
-            act.companion_gear_tier = max(1, min(5, int(gear.gear_tier)))
-            act.companion_unit_cost = cost
-            act.companion_prepaid_emeralds = 0
-            act.companion_low_warned = False
+        act.companion_tier = norm_tier
+        act.companion_gear_tier = max(1, min(5, int(gear.gear_tier)))
+        act.companion_unit_cost = cost
         await self._persist_active_companions()
-        if v2:
-            await self._bind_companion(act, "follow")
-        else:
-            await self.rcon.command(f"humanai companion {act.mc_name} {p} follow")
+        await self._bind_companion(act, "follow")
         await self.memory.adjust_reputation(player, 3, faction="wild_rangers")
         await self.memory.add_memory(
             cid, player, f"{player} hired {cfg['display_name']} from Captain Thorne for {cost} Emeralds.",
@@ -7577,16 +7646,19 @@ class WorldDirector(WorkerDeskMixin):
 
                 # 1. Monitor Roaming NPCs across Overworld & Nether (Fake Players driven by mc1-human-ai)
                 for npc_id, active in list(self.active_roaming.items()):
-                    is_v2_companion = active.is_companion and self.settings.companion_v2
-                    if is_v2_companion:
+                    if active.is_companion:
                         if active.owner_player.lower() not in online_lower:
                             await self._pause_companion_for_player(active.owner_player)
                             continue
                         active.companion_seen_at = now
+                        if self._owner_changed_dimension(active):
+                            await self._pause_companion_for_player(active.owner_player)
+                            await self._resume_companion_for_player(active.owner_player)
+                            continue
                     epos = await self.get_roaming_pos(active)
                     if epos is None:
                         self.active_roaming.pop(npc_id, None)
-                        if is_v2_companion:
+                        if active.is_companion:
                             await self._despawn_roaming(active)
                         log.info("Roaming NPC %s despawned or vanished (no loot).", npc_id)
                         continue
@@ -7599,15 +7671,16 @@ class WorldDirector(WorkerDeskMixin):
                         aura = self._default_roaming_aura(npc_id, cfg)
                         await self.rcon.command(f"execute at {target_sel} run particle {aura} force")
 
-                    if active.stance == "hostile" and nearest_player and nearest_dist <= 28.0:
+                    foe, foe_dist = self._fight_foe(active, nearest_player, nearest_dist)
+                    if active.stance == "hostile" and foe and foe_dist <= 28.0:
                         await run_tactical_combat_tick(
                             self.rcon,
                             npc_id,
                             target_sel,
-                            cfg,
+                            {**cfg, "dimension": active.dimension},
                             epos,
-                            nearest_player,
-                            nearest_dist,
+                            foe,
+                            foe_dist,
                             active.combat_state,
                             pvp_blink_cooldown_percent=self.settings.pvp_blink_cooldown_percent,
                         )
@@ -7624,6 +7697,7 @@ class WorldDirector(WorkerDeskMixin):
                             )
                         if d <= 20.0 and p not in active.warned_players:
                             active.warned_players.add(p)
+                            active.warned_at[p] = now
                             active.last_interaction = now
                             enc_line = active.custom_taunt or self._pick_variant(
                                 npc_id, "encounter_line", cfg.get("encounter_line")
@@ -7644,6 +7718,7 @@ class WorldDirector(WorkerDeskMixin):
                             active.is_bandit
                             and active.stance == "warning"
                             and p in active.warned_players
+                            and p.lower() not in self._player_chat_busy  # an answer is on its way
                         ):
                             rel_b = await self.memory.get_relationship(active.npc_id, p)
                             patience_sec, trig_dist = bandit_aggro_profile(
@@ -7651,7 +7726,7 @@ class WorldDirector(WorkerDeskMixin):
                                 int(rel_b.get("trust_score", 0)),
                                 int(rel_b.get("grudge_score", 0)),
                             )
-                            if d <= trig_dist and (now - active.spawned_at) >= patience_sec:
+                            if d <= trig_dist and (now - active.warned_at.get(p, active.spawned_at)) >= patience_sec:
                                 await self._escalate_roaming_to_combat(active, p)
 
                     if active.is_companion and active.companion_expires_at > 0:
@@ -7671,9 +7746,7 @@ class WorldDirector(WorkerDeskMixin):
                                 radius=28,
                                 bubble_host=active.mc_name,
                             )
-                            await self._despawn_roaming(active)
-                            self.active_roaming.pop(npc_id, None)
-                            await self._persist_active_companions()
+                            await self._dismiss_companion(active)
                             continue
 
                     if active.stance == "hostile" and nearest_player and nearest_dist <= 64.0:
@@ -8268,6 +8341,10 @@ class WorldDirector(WorkerDeskMixin):
             for b in roaming:
                 if b.npc_id not in outlaw_ids or a.dimension != b.dimension:
                     continue
+                if b.stance == "hostile" or any(
+                    s.get("npc_id") == b.npc_id and now <= float(s.get("expires_at", 0.0)) for s in self._chat_sessions.values()
+                ):
+                    continue  # busy fighting or bargaining with a player
                 pair_key = (a.npc_id, b.npc_id)
                 if pair_key in self._active_skirmish_pairs:
                     continue

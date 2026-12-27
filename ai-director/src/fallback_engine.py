@@ -15,7 +15,7 @@ from typing import Any, Callable
 from .llm_brain import NpcDecision
 from .personality import evaluate_message_resonance, get_personality, is_guild_traitor
 from .quest_ledger import detect_quest_chat_intent, is_quest_turn_in, names_quest
-from .worker_chat import mentions
+from .worker_chat import is_consent, is_doubtful, mentions
 
 
 @dataclass
@@ -627,17 +627,24 @@ def _roaming_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") 
     pay_words = (
         "take the iron", "here's the iron", "here is the iron", "here is the toll",
         "here is the gold", "here is the emerald", "i'll pay", "i will pay", "pay you",
-        "pay the toll", "fine take it", "nộp phí", "trả phí", "trả sắt", "nộp sắt", "cầm lấy phí",
+        "pay the toll", "take it", "here you go", "here you are", "nộp phí", "trả phí", "trả sắt", "nộp sắt", "cầm lấy",
+        "đưa sắt", "sắt đây", "đây sắt", "vàng đây", "đây vàng",
     )
-    hostile_words = (
-        "no deal", "never pay", "fight me", "duel me", "shut up", "scram", "die!",
-        "attack you", "bring it", "không nộp", "không trả", "không đưa", "cút đi",
-        "đánh nhau", "chiến đi", "solo đi", "mơ đi", "chơi luôn",
+    refuse_words = (
+        "no deal", "never pay", "won't pay", "will not pay", "not paying", "shut up", "scram", "die!",
+        "không nộp", "không trả", "không đưa", "cút đi", "mơ đi",
     )
+    challenge_words = ("fight me", "duel me", "attack you", "bring it", "đánh nhau", "chiến đi", "solo đi", "chơi luôn")
+    # A question or a "don't" neither pays the toll nor starts a fight; a plain refusal to pay does start one.
+    doubtful = is_doubtful(ctx.message)
+    hostile = _has_any(msg, refuse_words) or (not doubtful and _has_any(msg, challenge_words))
+
+    def agrees(*more: str) -> bool:
+        return not doubtful and not hostile and (is_consent(ctx.message) or _has_any(msg, more))
     peaceful_words = ("mercy", "sorry", "peace", "retreat", "spare", "yield", "friend", "farewell", "bye", "tha", "xin lỗi", "lui", "hòa bình", "tạm biệt")
 
     if npc == "garrett":
-        if _has_any(msg, pay_words):
+        if agrees(*pay_words):
             return NpcDecision(
                 speech=f"Now you're talking sense, {p}! Hand over those 3 iron ingots and the road is yours!",
                 emotion="amused",
@@ -646,7 +653,7 @@ def _roaming_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") 
                 reputation_delta=0,
                 memory_note="",
             )
-        if _has_any(msg, hostile_words):
+        if hostile:
             return NpcDecision(
                 speech=f"Big words for a dead traveler, {p}! No iron? Then Garrett's blade will carve its own toll!",
                 emotion="hostile",
@@ -674,7 +681,7 @@ def _roaming_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") 
         )
 
     if npc == "riven":
-        if _has_any(msg, hostile_words):
+        if hostile:
             return NpcDecision(
                 speech=f"Talk is for tavern drunks, {p}. Draw your blade — Riven Nightstalker leaves no witnesses!",
                 emotion="hostile",
@@ -702,7 +709,7 @@ def _roaming_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") 
         )
 
     if npc == "vexia":
-        if _has_any(msg, hostile_words):
+        if hostile:
             return NpcDecision(
                 speech=f"Bold little prey, aren't you, {p}? Let's see how gracefully you dance around my arrows!",
                 emotion="hostile",
@@ -739,7 +746,7 @@ def _roaming_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") 
                 reputation_delta=1,
                 memory_note="",
             )
-        if _has_any(msg, hostile_words + ("yes", "accept", "ok", "ready", "đồng ý", "lên")):
+        if hostile or agrees("yes", "accept", "ok", "ready", "đồng ý", "lên"):
             return NpcDecision(
                 speech=f"Well met, brave {p}! By the ancient code of Valoria, raise thy steel and face Sir Kaelen!",
                 emotion="hostile",
@@ -758,8 +765,7 @@ def _roaming_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") 
         )
 
     if npc == "malakor":
-        gold_pay = ("gold", "take the gold", "pay", "here's 4", "tribute", "nộp vàng", "trả vàng", "cầm lấy")
-        if _has_any(msg, gold_pay):
+        if agrees(*pay_words, "gold", "pay", "here's 4", "tribute", "nộp vàng", "trả vàng", "đưa vàng"):
             return NpcDecision(
                 speech=f"Smart mortal, {p}! Hand over those 4 gold ingots and walk free through the ash!",
                 emotion="amused",
@@ -768,7 +774,7 @@ def _roaming_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") 
                 reputation_delta=0,
                 memory_note="",
             )
-        if _has_any(msg, hostile_words):
+        if hostile:
             return NpcDecision(
                 speech=f"No gold? Then Malakor's ashblade will carve its payment from your bones, {p}!",
                 emotion="hostile",
@@ -796,7 +802,7 @@ def _roaming_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") 
                 reputation_delta=0,
                 memory_note="",
             )
-        if _has_any(msg, hostile_words + ("yes", "accept", "ok", "ready", "trial", "đồng ý")):
+        if hostile or agrees("yes", "accept", "ok", "ready", "trial", "đồng ý"):
             return NpcDecision(
                 speech=f"Then let the cinders judge thy worth, {p}! Face Ignis the Cinder Lord!",
                 emotion="hostile",
@@ -824,7 +830,7 @@ def _roaming_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") 
                 reputation_delta=0,
                 memory_note="",
             )
-        if _has_any(msg, hostile_words + ("yes", "accept", "ok", "ready", "duel", "đồng ý")):
+        if hostile or agrees("yes", "accept", "ok", "ready", "duel", "đồng ý"):
             return NpcDecision(
                 speech=f"Then let the Outer Void witness thy mettle, {p}! Draw steel!",
                 emotion="hostile",
@@ -843,7 +849,7 @@ def _roaming_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") 
         )
 
     if npc in {"vanguard", "duskshot", "acolyte"}:
-        if _has_any(msg, hostile_words):
+        if hostile:
             return NpcDecision(
                 speech=f"Hold the line! Valoria's Trial Squad yields to no one, {p}!",
                 emotion="hostile",
@@ -873,7 +879,7 @@ def _roaming_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") 
             memory_note="",
         )
     if npc == "morrigan":
-        if _has_any(msg, hostile_words):
+        if hostile:
             return NpcDecision(
                 speech=f"Foolish mortal {p}! Taste my venom and cold iron beneath the moon!",
                 emotion="hostile",
@@ -917,7 +923,7 @@ def _roaming_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") 
         )
 
     # All other roaming NPCs (biome specialists, squad members, Morrigan, Corvus, etc.) keep their OWN YAML persona voice!
-    if _has_any(msg, hostile_words):
+    if hostile:
         return NpcDecision(
             speech=f"You want steel, {p}? Then draw your weapon!",
             emotion="hostile",
@@ -945,7 +951,8 @@ def _companion_fallback(ctx: FallbackContext, msg: str, default_speech: str = ""
         "garrick": "Garrick",
     }
     name = comp_names.get(ctx.npc_id, ctx.npc_id.capitalize())
-    if _has_any(msg, ("guard", "stay", "hold", "defend", "wait here", "canh", "đứng đây", "giữ nhà")):
+    orders = not is_doubtful(ctx.message)  # "don't leave me" is no dismissal
+    if orders and _has_any(msg, ("guard", "stay", "hold", "defend", "wait here", "canh", "đứng đây", "giữ nhà")):
         return NpcDecision(
             speech=f"Understood, {p}! {name} will hold this post and strike down any foe who dares approach.",
             emotion="solemn",
@@ -954,7 +961,7 @@ def _companion_fallback(ctx: FallbackContext, msg: str, default_speech: str = ""
             reputation_delta=0,
             memory_note="",
         )
-    if _has_any(msg, ("follow", "come", "with me", "move", "đi theo", "theo tôi", "đi nào")):
+    if orders and _has_any(msg, ("follow", "come", "with me", "move", "đi theo", "theo tôi", "đi nào")):
         return NpcDecision(
             speech=f"Right behind you, {p}! {name} is at your flank — lead the way.",
             emotion="friendly",
@@ -963,7 +970,7 @@ def _companion_fallback(ctx: FallbackContext, msg: str, default_speech: str = ""
             reputation_delta=0,
             memory_note="",
         )
-    if _has_any(msg, ("dismiss", "rest", "farewell", "leave", "bye", "nghỉ đi", "về đi", "tạm biệt")):
+    if orders and _has_any(msg, ("dismiss", "rest", "farewell", "leave", "bye", "nghỉ đi", "về đi", "tạm biệt")):
         return NpcDecision(
             speech=f"It has been an honor fighting beside you, {p}. Call upon the Mercenary Guild whenever you need {name} again!",
             emotion="friendly",

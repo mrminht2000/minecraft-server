@@ -230,12 +230,12 @@ class TestSkirmishSides(unittest.IsolatedAsyncioTestCase):
             pvp = [nid for nid, c in director.roaming_cfgs.items() if c.get("is_bandit", True)]
             self.assertIn("vanguard", pvp)
 
-            async def duels(ids: list[str]) -> list[str]:
+            async def duels(ids: list[str], stance: str = "warning") -> list[str]:
                 rcon.log.clear()
                 director._active_skirmish_pairs.clear()
                 director.active_roaming = {i: _npc(i, 3, bandit=i in pvp) for i in ids}
                 for act in director.active_roaming.values():
-                    act.is_fake_player, act.x, act.y, act.z = True, 5.0, 70.0, 0.0
+                    act.is_fake_player, act.x, act.y, act.z, act.stance = True, 5.0, 70.0, 0.0, stance
                 with patch("src.world_director.asyncio.sleep", new=AsyncMock()):
                     await director._maybe_faction_skirmish(time.time())
                 return [c for c in rcon.log if c.startswith("humanai duel")]
@@ -243,6 +243,9 @@ class TestSkirmishSides(unittest.IsolatedAsyncioTestCase):
             try:
                 self.assertEqual(await duels(pvp), [])
                 self.assertEqual(await duels(["rowan", "riven"]), ["humanai duel Rowan Riven"])
+                self.assertEqual(await duels(["rowan", "riven"], "hostile"), [], "a running fight with a player goes on")
+                director._update_chat_session("P01", "roaming", "riven", "let me pass", time.time())
+                self.assertEqual(await duels(["rowan", "riven"]), [], "nor is a bargain cut short")
             finally:
                 await mem.close()
 
