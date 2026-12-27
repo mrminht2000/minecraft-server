@@ -1389,6 +1389,13 @@ public final class HumanAiCommands {
                                             ctx.getSource().sendSuccess(() -> Component.literal(res), false);
                                             return res.startsWith("ERR") ? 0 : 1;
                                         }))))
+                .then(Commands.literal("reported")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .executes(ctx -> {
+                                    String res = om.markReported(StringArgument.getString(ctx, "id"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return res.startsWith("ERR") ? 0 : 1;
+                                })))
                 .then(Commands.literal("maxprice")
                         .then(Commands.argument("id", StringArgument.word())
                                 .then(Commands.argument("pct", IntegerArgument.integer(100, 500))
@@ -1754,6 +1761,18 @@ public final class HumanAiCommands {
                                                     ctx.getSource().sendSuccess(() -> Component.literal(res), false);
                                                     return res.startsWith("ERR") ? 0 : 1;
                                                 })))))
+                .then(Commands.literal("unlabel")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .executes(ctx -> {
+                                            String res = mm.unlabelLookedAtChest(
+                                                    ctx.getSource().getServer(),
+                                                    StringArgument.getString(ctx, "id"),
+                                                    StringArgument.getString(ctx, "player")
+                                            );
+                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                            return res.startsWith("ERR") ? 0 : 1;
+                                        }))))
                 .then(Commands.literal("labelpos")
                         .then(Commands.argument("id", StringArgument.word())
                                 .then(Commands.argument("x", IntegerArgument.integer())
@@ -1813,6 +1832,38 @@ public final class HumanAiCommands {
                                     ctx.getSource().sendSuccess(() -> Component.literal(res), false);
                                     return res.startsWith("ERR") ? 0 : 1;
                                 })))
+                .then(Commands.literal("places")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .executes(ctx -> {
+                                            String res = wm.placesLine(
+                                                    ctx.getSource().getServer(),
+                                                    StringArgument.getString(ctx, "id"),
+                                                    StringArgument.getString(ctx, "player")
+                                            );
+                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                            return res.startsWith("ERR") ? 0 : 1;
+                                        }))))
+                .then(Commands.literal("forget")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("kind", StringArgument.word())
+                                        .then(Commands.argument("x", IntegerArgument.integer())
+                                                .then(Commands.argument("y", IntegerArgument.integer())
+                                                        .then(Commands.argument("z", IntegerArgument.integer())
+                                                                .executes(ctx -> {
+                                                                    String res = wm.forgetPlace(
+                                                                            ctx.getSource().getServer(),
+                                                                            StringArgument.getString(ctx, "id"),
+                                                                            StringArgument.getString(ctx, "kind"),
+                                                                            new net.minecraft.core.BlockPos(
+                                                                                    IntegerArgument.getInteger(ctx, "x"),
+                                                                                    IntegerArgument.getInteger(ctx, "y"),
+                                                                                    IntegerArgument.getInteger(ctx, "z")
+                                                                            )
+                                                                    );
+                                                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                                    return res.startsWith("ERR") ? 0 : 1;
+                                                                })))))))
                 .then(Commands.literal("usechest")
                         .then(Commands.argument("id", StringArgument.word())
                                 .then(Commands.argument("role", StringArgument.word())

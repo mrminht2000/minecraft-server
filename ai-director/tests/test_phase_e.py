@@ -292,7 +292,7 @@ class TestE2Cleanups(unittest.IsolatedAsyncioTestCase):
                 finally:
                     await mem.close()
 
-    async def test_bram_give_wand_daily_limit_3_en_and_vi(self) -> None:
+    async def test_bram_hands_out_one_wand_and_no_second_one_right_after(self) -> None:
         brain = FakeBrain(
             decision=NpcDecision(
                 speech="Here is a fresh wand!",
@@ -311,26 +311,13 @@ class TestE2Cleanups(unittest.IsolatedAsyncioTestCase):
                 "mc_name": "Bram",
                 "expires_at": time.time() + 1800.0,
             }
-            for _ in range(3):
-                await director._handle_builder_chat("P01", "give me a wand")
-            wand_gives = [c for c in rcon.log if c.startswith("give P01 minecraft:stick")]
-            self.assertEqual(len(wand_gives), 3)
-
-            # 4th call EN -> refused
-            rcon.log.clear()
-            await director._handle_builder_chat("P01", "another wand please")
-            self.assertEqual([c for c in rcon.log if c.startswith("give P01 minecraft:stick")], [])
-            en_reply = " ".join(c for c in rcon.log if "tellraw " in c).lower()
-            self.assertIn("3", en_reply)
-            self.assertIn("today", en_reply)
-
-            # 5th call, asked in Vietnamese -> refused in English
-            rcon.log.clear()
-            await director._handle_builder_chat("P01", "cho tôi thêm cây gậy nữa")
-            self.assertEqual([c for c in rcon.log if c.startswith("give P01 minecraft:stick")], [])
-            vi_reply = " ".join(c for c in rcon.log if "tellraw " in c).lower()
-            self.assertIn("3", vi_reply)
-            self.assertIn("today", vi_reply)
+            await director._handle_builder_chat("P01", "give me a wand")
+            self.assertEqual(len([c for c in rcon.log if c.startswith("give P01 minecraft:stick")]), 1)
+            for line in ("another wand please", "cho tôi thêm cây gậy nữa"):
+                rcon.log.clear()
+                await director._handle_builder_chat("P01", line)
+                self.assertEqual([c for c in rcon.log if c.startswith("give P01 minecraft:stick")], [])
+                self.assertIn("ask again in 5 minutes", " ".join(c for c in rcon.log if "tellraw " in c))
         finally:
             await mem.close()
 

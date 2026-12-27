@@ -231,6 +231,25 @@ public final class HoOdettePolicyTest {
         checkEq("reason_too_few_for_a_trade", "no_stock", HoOdettePolicy.noTradeReason(false, true, true));
         check("no_buyer_goes_home", HoOdettePolicy.shouldLogoutOnStop("no_buyer", 0));
 
+        // 18. The end of an order is told once; the next sale begins a new one
+        HoOdettePolicy.SaleTally tally = new HoOdettePolicy.SaleTally();
+        check("nothing_sold_nothing_to_tell", !tally.finish("no_stock", true));
+        tally.sold("minecraft:wheat", 20, 1);
+        tally.sold("minecraft:wheat", 20, 0);
+        tally.sold("minecraft:paper", 24, 1);
+        check("unread_chest_is_not_sold_out", !tally.finish("no_stock", false));
+        check("no_buyer_is_not_the_end", !tally.finish("no_buyer", true));
+        check("sold_out_is_told", tally.finish("no_stock", true));
+        check("not_told_twice", !tally.finish("no_stock", true));
+        checkEq("tally_goods", "minecraft:paper*24,minecraft:wheat*40", tally.goodsText());
+        checkEq("tally_net", 2, tally.playerNet);
+        tally.told();
+        check("silent_after_the_report", !tally.finish("no_stock", true) && !tally.finish("daily_cap", true));
+        checkEq("goods_kept_for_status", 2, tally.goods.size());
+        tally.sold("minecraft:paper", 24, 1);
+        checkEq("new_order", "minecraft:paper*24", tally.goodsText());
+        check("cap_is_told_unread", tally.finish("daily_cap", false));
+
         System.out.println("PASS: HoOdettePolicyTest (" + passed + " assertions)");
     }
 }

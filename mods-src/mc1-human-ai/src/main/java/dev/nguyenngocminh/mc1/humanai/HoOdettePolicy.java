@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.function.Function;
 
 /**
@@ -396,6 +397,44 @@ public final class HoOdettePolicy {
         if (raw < 1L) return 1;
         if (raw > maxStack) return maxStack;
         return (int) raw;
+    }
+
+    /** What was sold for the present order, and whether the owner has heard that it is done. */
+    public static final class SaleTally {
+        public static final String TOLD = "told";
+        public final Map<String, Integer> goods = new TreeMap<>();
+        public int playerNet = 0;
+        /** "" while she sells, the reason once the order is done, "told" when its owner knows. */
+        public String done = "";
+
+        /** The first sale after a told report begins a new order. */
+        public void sold(String itemId, int count, int net) {
+            if (TOLD.equals(done)) {
+                goods.clear();
+                playerNet = 0;
+                done = "";
+            }
+            goods.merge(itemId, count, Integer::sum);
+            playerNet += net;
+        }
+
+        /** True once per order: nothing is left to sell, or the daily limit is reached, and something was sold. */
+        public boolean finish(String reason, boolean stockRead) {
+            boolean over = "daily_cap".equals(reason) || ("no_stock".equals(reason) && stockRead);
+            if (!over || goods.isEmpty() || TOLD.equals(done) || reason.equals(done)) return false;
+            done = reason;
+            return true;
+        }
+
+        public void told() {
+            if (!done.isEmpty()) done = TOLD;
+        }
+
+        public String goodsText() {
+            List<String> out = new ArrayList<>();
+            goods.forEach((item, n) -> out.add(item + "*" + n));
+            return out.isEmpty() ? "none" : String.join(",", out);
+        }
     }
 
     /** Why nothing was sold: a buyer is asleep or sold out, no goods are left, or nobody in the zone buys them. */
