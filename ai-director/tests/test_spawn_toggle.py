@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import AsyncMock
 
-from src.spawn_toggle import NpcCommandClient, npc_generation, npc_operation
+from src.spawn_toggle import npc_generation, npc_operation
 from src.rcon_client import RconError
 from src.world_director import WorldDirector
 from tests.fakes import FakeRcon, make_director
