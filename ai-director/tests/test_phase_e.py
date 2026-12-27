@@ -247,15 +247,15 @@ class TestE2Cleanups(unittest.IsolatedAsyncioTestCase):
         finally:
             await mem.close()
 
-    async def test_vip_unlock_unqualified_refusal_en_and_vi(self) -> None:
-        for npc_id, faction, req_rep, msg, is_vi in (
-            ("barnaby", "valoria_guild", 10, "unlock vip please", False),
-            ("barnaby", "valoria_guild", 10, "cho tôi mở kho VIP nhé", True),
-            ("vesper", "shadow_syndicate", 15, "open vip stock for me", False),
-            ("vesper", "shadow_syndicate", 15, "mở hàng VIP cho tôi đi", True),
-        ):
-            with self.subTest(npc=npc_id, is_vi=is_vi):
-                sub_dir = self.tmp_dir / f"{npc_id}_{'vi' if is_vi else 'en'}"
+    async def test_vip_unlock_unqualified_refusal_for_en_and_vi_requests(self) -> None:
+        for i, (npc_id, faction, req_rep, msg) in enumerate((
+            ("barnaby", "valoria_guild", 10, "unlock vip please"),
+            ("barnaby", "valoria_guild", 10, "cho tôi mở kho VIP nhé"),
+            ("vesper", "shadow_syndicate", 15, "open vip stock for me"),
+            ("vesper", "shadow_syndicate", 15, "mở hàng VIP cho tôi đi"),
+        )):
+            with self.subTest(npc=npc_id, msg=msg):
+                sub_dir = self.tmp_dir / f"{npc_id}_{i}"
                 sub_dir.mkdir(exist_ok=True)
                 brain = FakeBrain(
                     decision=NpcDecision(
@@ -279,10 +279,7 @@ class TestE2Cleanups(unittest.IsolatedAsyncioTestCase):
                     self.assertTrue(says, f"Expected refusal speech without claiming unlocked: {rcon.log}")
                     combined = " ".join(c for c in rcon.log if "tellraw " in c)
                     self.assertNotIn("VIP stock is unlocked", combined)
-                    if is_vi:
-                        self.assertIn("danh vọng", combined.lower())
-                    else:
-                        self.assertIn("reputation", combined.lower())
+                    self.assertIn("reputation", combined.lower())
 
                     # Now qualify and confirm unlock works
                     rcon.log.clear()
@@ -295,7 +292,7 @@ class TestE2Cleanups(unittest.IsolatedAsyncioTestCase):
                 finally:
                     await mem.close()
 
-    async def test_bram_give_wand_daily_limit_3_en_and_vi(self) -> None:
+    async def test_bram_hands_out_one_wand_and_no_second_one_right_after(self) -> None:
         brain = FakeBrain(
             decision=NpcDecision(
                 speech="Here is a fresh wand!",
@@ -314,26 +311,13 @@ class TestE2Cleanups(unittest.IsolatedAsyncioTestCase):
                 "mc_name": "Bram",
                 "expires_at": time.time() + 1800.0,
             }
-            for _ in range(3):
-                await director._handle_builder_chat("P01", "give me a wand")
-            wand_gives = [c for c in rcon.log if c.startswith("give P01 minecraft:stick")]
-            self.assertEqual(len(wand_gives), 3)
-
-            # 4th call EN -> refused
-            rcon.log.clear()
-            await director._handle_builder_chat("P01", "another wand please")
-            self.assertEqual([c for c in rcon.log if c.startswith("give P01 minecraft:stick")], [])
-            en_reply = " ".join(c for c in rcon.log if "tellraw " in c).lower()
-            self.assertIn("3", en_reply)
-            self.assertIn("today", en_reply)
-
-            # 5th call VI -> refused in Vietnamese
-            rcon.log.clear()
-            await director._handle_builder_chat("P01", "cho tôi thêm cây gậy nữa")
-            self.assertEqual([c for c in rcon.log if c.startswith("give P01 minecraft:stick")], [])
-            vi_reply = " ".join(c for c in rcon.log if "tellraw " in c).lower()
-            self.assertIn("3", vi_reply)
-            self.assertIn("hôm nay", vi_reply)
+            await director._handle_builder_chat("P01", "give me a wand")
+            self.assertEqual(len([c for c in rcon.log if c.startswith("give P01 minecraft:stick")]), 1)
+            for line in ("another wand please", "cho tôi thêm cây gậy nữa"):
+                rcon.log.clear()
+                await director._handle_builder_chat("P01", line)
+                self.assertEqual([c for c in rcon.log if c.startswith("give P01 minecraft:stick")], [])
+                self.assertIn("ask again in 5 minutes", " ".join(c for c in rcon.log if "tellraw " in c))
         finally:
             await mem.close()
 

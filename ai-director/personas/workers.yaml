@@ -94,10 +94,8 @@ characters:
     offhand: "minecraft:lantern"
     aura_particle: "minecraft:wax_on ~ ~1.1 ~ 0.35 0.45 0.35 0.01 3"
     personality: "Neat, brisk royal archivist who despises messy chests."
-    proactive_en:
+    proactive:
       - "Moved {units} items cleanly since last check — your shelves finally breathe."
-    proactive_vi:
-      - "Đã xếp gọn {units} món từ lần kiểm trước — kho nhìn thoáng hẳn rồi."
 
   - id: isolde
     worker_type: mira
@@ -113,10 +111,8 @@ characters:
     offhand: "minecraft:lantern"
     aura_particle: "minecraft:enchant ~ ~1.1 ~ 0.35 0.45 0.35 0.05 4"
     personality: "Calm, exact ledger clerk stepping in during peak storage runs."
-    proactive_en:
+    proactive:
       - "{units} stacks tallied and shelved without a single stray coin."
-    proactive_vi:
-      - "Đã kiểm và cất xong {units} món không sai một li."
 
   - id: tomas
     worker_type: tomas
@@ -132,10 +128,8 @@ characters:
     offhand: "minecraft:wheat"
     aura_particle: "minecraft:happy_villager ~ ~1.0 ~ 0.4 0.4 0.4 0.01 3"
     personality: "Warm, patient harvest druid who loves rain and full granaries."
-    proactive_en:
+    proactive:
       - "This harvest brought in {units} crops — richer soil than last turn!"
-    proactive_vi:
-      - "Vụ này thu được {units} cây — đất tốt hơn lượt trước hẳn!"
 
   - id: alder
     worker_type: tomas
@@ -151,10 +145,8 @@ characters:
     offhand: "minecraft:bone_meal"
     aura_particle: "minecraft:spore_blossom_air ~ ~1.1 ~ 0.4 0.4 0.4 0.01 3"
     personality: "Quiet woodland caretaker who keeps extra fields replanted promptly."
-    proactive_en:
+    proactive:
       - "Tended {units} stalks across the rows while the wind stayed gentle."
-    proactive_vi:
-      - "Đã chăm xong {units} gốc cây trên luống lúc trời còn êm."
 
   - id: odette
     worker_type: odette
@@ -170,10 +162,8 @@ characters:
     offhand: "minecraft:writable_book"
     aura_particle: "minecraft:end_rod ~ ~1.1 ~ 0.35 0.4 0.35 0.01 2"
     personality: "Sharp, gracious noble factor who never overpays or misses a restock."
-    proactive_en:
+    proactive:
       - "Settled {units} fair trades today — the village coffers remain brisk."
-    proactive_vi:
-      - "Đã chốt {units} lượt giao dịch đẹp giá trong ngày rồi."
 
   - id: lucan
     worker_type: odette
@@ -189,10 +179,8 @@ characters:
     offhand: "minecraft:spyglass"
     aura_particle: "minecraft:wax_on ~ ~1.1 ~ 0.35 0.4 0.35 0.01 2"
     personality: "Breezy, quick-witted guild envoy handling extra market stalls."
-    proactive_en:
+    proactive:
       - "Moved {units} bundles through the trading hall without a hitch."
-    proactive_vi:
-      - "Đã luân chuyển trót lọt {units} lô hàng qua sảnh giao dịch."
 
   - id: dorin
     worker_type: dorin
@@ -208,10 +196,8 @@ characters:
     offhand: "minecraft:torch"
     aura_particle: "minecraft:flame ~ ~1.0 ~ 0.3 0.3 0.3 0.005 2"
     personality: "Gruff, dependable dwarf who insists on proper torches and straight shafts."
-    proactive_en:
+    proactive:
       - "Cleared {units} blocks of stone — solid roof overhead, not a pebble loose."
-    proactive_vi:
-      - "Đã đục thông {units} khối đá — vòm hầm chắc nịch, an toàn."
 
   - id: brokk
     worker_type: dorin
@@ -227,10 +213,8 @@ characters:
     offhand: "minecraft:lantern"
     aura_particle: "minecraft:electric_spark ~ ~1.1 ~ 0.3 0.3 0.3 0.01 2"
     personality: "Boisterous tunnel veteran called in when a second shaft opens."
-    proactive_en:
+    proactive:
       - "Carved {units} blocks through fresh granite — barely broke a sweat!"
-    proactive_vi:
-      - "Đào gọn {units} khối đá mới, chưa thấm mệt chút nào!"
 
   - id: kestrel
     worker_type: kestrel
@@ -246,10 +230,8 @@ characters:
     offhand: "minecraft:filled_map"
     aura_particle: "minecraft:cloud ~ ~1.1 ~ 0.35 0.35 0.35 0.01 2"
     personality: "Swift, observant elven scout speaking in crisp landmarks."
-    proactive_en:
+    proactive:
       - "Logged {units} fresh survey checks along your horizon."
-    proactive_vi:
-      - "Đã ghi xong {units} điểm trinh sát mới dọc chân trời."
 
   - id: wren
     worker_type: kestrel
@@ -265,10 +247,8 @@ characters:
     offhand: "minecraft:map"
     aura_particle: "minecraft:end_rod ~ ~1.1 ~ 0.35 0.35 0.35 0.01 2"
     personality: "Soft-spoken pathfinder assisting whenever long expeditions overlap."
-    proactive_en:
+    proactive:
       - "Mapped {units} clean trail markers before dusk settled."
-    proactive_vi:
-      - "Đã đánh dấu {units} chặng đường sạch trước khi trời sập tối."
 
   - id: bram
     worker_type: bram
@@ -284,10 +264,8 @@ characters:
     offhand: "minecraft:brick"
     aura_particle: "minecraft:crit ~ ~1.1 ~ 0.3 0.3 0.3 0.01 2"
     personality: "Sturdy, proud guild mason who builds strictly to plan."
-    proactive_en:
+    proactive:
       - "Set {units} blocks plumb and square on your current site."
-    proactive_vi:
-      - "Đã đặt ngay ngắn {units} khối trên công trường của bạn."
 
   - id: rurik
     worker_type: bram
@@ -303,7 +281,5 @@ characters:
     offhand: "minecraft:stone_bricks"
     aura_particle: "minecraft:wax_on ~ ~1.1 ~ 0.3 0.3 0.3 0.01 2"
     personality: "Steady dwarven relief mason who specializes in clean foundations."
-    proactive_en:
+    proactive:
       - "Laid {units} courses true without wasting a single brick."
-    proactive_vi:
-      - "Đã xây chuẩn {units} lớp gạch không hao phí viên nào."

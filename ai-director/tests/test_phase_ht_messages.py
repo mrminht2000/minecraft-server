@@ -52,6 +52,7 @@ WORST_CASE_KWARGS = {
     "req": "32",
     "mats": "61725 polished blackstone bricks, 1544 torch",
     "start": "-12345 319 -12345",
+    "name": "Japanese medium house",
     # Hired workers
     "rate": "128",
     "skill": "scouting",
@@ -73,6 +74,8 @@ WORST_CASE_KWARGS = {
     "cap": "",
     "fee": "30",
     "left": "128",
+    "down": "2",
+    "total": "3",
     "at": "",
     "x": "-1234",
     "y": "64",
@@ -83,6 +86,7 @@ WORST_CASE_KWARGS = {
     "labels": "redstone, ores",
     "plan": "",
     "size": "128x64x128",
+    "place": "buried treasure",
     "extra": "Isolde",
     "extra_rate": "36",
     "reserve": "128",
@@ -103,6 +107,11 @@ WORST_CASE_KWARGS = {
     "crops": "128",
     "ore": "diamond",
     "step": "1024",
+    # Companions
+    "level": "5",
+    "state": "lightly hurt",
+    "apples": "10",
+    "potions": "10",
 }
 
 
@@ -117,36 +126,33 @@ class TestPhaseHtMessages(unittest.IsolatedAsyncioTestCase):
     def test_ht1_messages_catalog_audit_and_fallbacks(self) -> None:
         from src.messages import MessageCatalog
 
-        cat = MessageCatalog.load(PERSONAS_DIR / "messages.yaml", default_lang="en")
+        cat = MessageCatalog.load(PERSONAS_DIR / "messages.yaml")
         self.assertGreaterEqual(len(cat.messages), 25)
 
         for key, entry in cat.messages.items():
-            self.assertIn("en", entry, f"Missing 'en' in messages.{key}")
-            self.assertIn("vi", entry, f"Missing 'vi' in messages.{key}")
-            for lang in ("en", "vi"):
-                variants = entry[lang]
-                if isinstance(variants, str):
-                    variants = [variants]
-                self.assertTrue(variants, f"Empty {lang} variant list in messages.{key}")
-                for idx, raw in enumerate(variants):
-                    rendered = raw.format(**WORST_CASE_KWARGS)
-                    for ln in rendered.splitlines():
-                        self.assertLessEqual(
-                            len(ln),
-                            90,
-                            f"messages.{key}.{lang}[{idx}] too long ({len(ln)} chars): {ln!r}",
-                        )
-                        for pat in FORBIDDEN_STAT_PATTERNS:
-                            self.assertIsNone(
-                                pat.search(ln),
-                                f"messages.{key}.{lang}[{idx}] matched forbidden {pat.pattern!r}: {ln!r}",
-                            )
+            variants = entry
+            if isinstance(variants, str):
+                variants = [variants]
+            self.assertTrue(variants, f"Empty variant list in messages.{key}")
+            for idx, raw in enumerate(variants):
+                rendered = raw.format(**WORST_CASE_KWARGS)
+                for ln in rendered.splitlines():
+                    self.assertLessEqual(
+                        len(ln),
+                        90,
+                        f"messages.{key}[{idx}] too long ({len(ln)} chars): {ln!r}",
+                    )
+                    for pat in FORBIDDEN_STAT_PATTERNS:
                         self.assertIsNone(
-                            ALL_CAPS_PHRASE_RE.search(ln),
-                            f"messages.{key}.{lang}[{idx}] contains ALL-CAPS phrase: {ln!r}",
+                            pat.search(ln),
+                            f"messages.{key}[{idx}] matched forbidden {pat.pattern!r}: {ln!r}",
                         )
+                    self.assertIsNone(
+                        ALL_CAPS_PHRASE_RE.search(ln),
+                        f"messages.{key}[{idx}] contains ALL-CAPS phrase: {ln!r}",
+                    )
 
-        # Weakness short phrases (EN + VI, zero '%')
+        # Weakness short phrases (zero '%')
         expected_en = {
             "fire": "fire",
             "ranged": "arrows",
@@ -154,34 +160,20 @@ class TestPhaseHtMessages(unittest.IsolatedAsyncioTestCase):
             "crit": "falling blows",
             "daylight": "open daylight",
         }
-        expected_vi = {
-            "fire": "lửa",
-            "ranged": "cung tên",
-            "water": "nước và mưa",
-            "crit": "những đòn bổ từ trên cao",
-            "daylight": "ánh mặt trời",
-        }
         for code, phrase in expected_en.items():
-            self.assertEqual(cat.weakness_phrase(code, "en"), phrase)
-            self.assertNotIn("%", cat.weakness_phrase(code, "en"))
-        for code, phrase in expected_vi.items():
-            self.assertEqual(cat.weakness_phrase(code, "vi"), phrase)
-            self.assertNotIn("%", cat.weakness_phrase(code, "vi"))
+            self.assertEqual(cat.weakness_phrase(code), phrase)
+            self.assertNotIn("%", cat.weakness_phrase(code))
 
         # Missing key & missing placeholder fallback to EN + WARNING without crashing
         with self.assertLogs("mc1.messages", level=logging.WARNING):
-            res_missing = cat.format("nonexistent_key_xyz", lang="vi")
+            res_missing = cat.format("nonexistent_key_xyz")
         self.assertIsInstance(res_missing, str)
 
         with self.assertLogs("mc1.messages", level=logging.WARNING):
-            res_ph = cat.format("nemesis_promoted", lang="vi")  # missing {npc}, {weakness}
+            res_ph = cat.format("nemesis_promoted")  # missing {npc}, {weakness}
         self.assertTrue(res_ph)
 
-        # Banned bark words exist in both languages
-        self.assertIn("en", cat.banned_bark_words)
-        self.assertIn("vi", cat.banned_bark_words)
-        self.assertGreaterEqual(len(cat.banned_bark_words["en"]), 4)
-        self.assertGreaterEqual(len(cat.banned_bark_words["vi"]), 4)
+        self.assertGreaterEqual(len(cat.banned_bark_words), 4)
 
     async def test_ht2_nemesis_rank_up_only_notifies_when_rank_increases(self) -> None:
         from src.log_watcher import LogEvent
@@ -462,17 +454,14 @@ class TestPhaseHtMessages(unittest.IsolatedAsyncioTestCase):
         from src.config import Settings, load_settings
 
         s = Settings()
-        self.assertIn(s.message_lang, {"en", "vi"})
         self.assertIsInstance(s.combat_barks, bool)
         self.assertIsInstance(s.combat_bark_llm, bool)
         self.assertGreaterEqual(s.combat_bark_seconds, 10)
         self.assertLessEqual(s.combat_bark_seconds, 120)
 
-        with patch.dict("os.environ", {"MC1_MESSAGE_LANG": "VI", "MC1_COMBAT_BARK_SECONDS": "5"}):
+        with patch.dict("os.environ", {"MC1_COMBAT_BARK_SECONDS": "5"}):
             s_low = load_settings()
-            self.assertEqual(s_low.message_lang, "vi")
             self.assertEqual(s_low.combat_bark_seconds, 10)
-        with patch.dict("os.environ", {"MC1_MESSAGE_LANG": "jp", "MC1_COMBAT_BARK_SECONDS": "999"}):
+        with patch.dict("os.environ", {"MC1_COMBAT_BARK_SECONDS": "999"}):
             s_hi = load_settings()
-            self.assertEqual(s_hi.message_lang, "en")
             self.assertEqual(s_hi.combat_bark_seconds, 120)

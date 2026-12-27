@@ -19,7 +19,6 @@ async def _make_h3_director(
     tmp_dir: Path,
     *,
     worker_dorin: bool = True,
-    message_lang: str = "en",
     rcon: FakeRcon | None = None,
 ) -> tuple[WorldDirector, MemoryStore, FakeRcon]:
     settings = Settings(
@@ -30,7 +29,6 @@ async def _make_h3_director(
         whitelist_users={"P01", "P02", "AdminOp"},
         chat_cooldown_sec=0.0,
         worker_dorin=worker_dorin,
-        message_lang=message_lang,
     )
     mem = MemoryStore(settings.db_path)
     await mem.init()

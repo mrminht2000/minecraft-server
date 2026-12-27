@@ -65,7 +65,7 @@ class TestC2CleanDialogue(unittest.IsolatedAsyncioTestCase):
             rcon = FakeRcon(replies=default_rcon_replies())
             director, mem, _rcon, _brain = await make_director(pathlib.Path(td), rcon=rcon)
             try:
-                object.__setattr__(director.settings, "chat_cooldown_sec", 4.0)
+                object.__setattr__(director.settings, "chat_cooldown_sec", 0.3)
                 director.god_active = True
                 director.chat_rate_limit["p01"] = time.time()
                 rcon.log.clear()

@@ -177,29 +177,27 @@ public final class H4KestrelPolicyTest {
         check("locate_4999_ok", !H4KestrelPolicy.isLocateTooSlow(4_999L));
         check("locate_5000_slow", H4KestrelPolicy.isLocateTooSlow(5_000L));
 
-        // 10. Player lines in both languages, never a raw id
-        for (boolean vi : new boolean[]{false, true}) {
-            for (String target : H4KestrelPolicy.KESTREL_STRUCTURES) {
-                String name = H4KestrelPolicy.placeName(vi, target);
-                check("place_not_raw_" + target, !name.contains(":") && !name.contains("_"));
-                if (vi) check("place_translated_" + target, !name.equals(H4KestrelPolicy.placeName(false, target)));
-            }
-            check("biome_not_raw", !H4KestrelPolicy.placeName(vi, "biome:minecraft:dark_forest").contains(":"));
+        // 10. Player lines, never a raw id
+        for (String target : H4KestrelPolicy.KESTREL_STRUCTURES) {
+            String name = H4KestrelPolicy.placeName(target);
+            check("place_not_raw_" + target, !name.contains(":") && !name.contains("_"));
         }
-        checkEq("hint_en", "Kestrel: fortress lies roughly 300 blocks to the East in the Nether.", H4KestrelPolicy.text(false, "hint",
-                H4KestrelPolicy.placeName(false, "minecraft:fortress"), 300, "East", H4KestrelPolicy.dimensionSuffix(false, nether)));
-        checkEq("hint_vi", "Kestrel: sa mạc nằm cách chừng 300 khối về hướng Đông Bắc.", H4KestrelPolicy.text(true, "hint",
-                H4KestrelPolicy.placeName(true, "biome:minecraft:desert"), 300, H4KestrelPolicy.directionName(true, "Northeast"),
-                H4KestrelPolicy.dimensionSuffix(true, ow)));
-        checkEq("refund_text_en", "9 Emeralds and the empty map", H4KestrelPolicy.refundText(false, 9, true));
-        checkEq("refund_text_one", "1 Emerald", H4KestrelPolicy.refundText(false, 1, false));
+        check("biome_not_raw", !H4KestrelPolicy.placeName("biome:minecraft:dark_forest").contains(":"));
+        checkEq("hint_en", "Kestrel: fortress lies roughly 300 blocks to the East in the Nether.", H4KestrelPolicy.text("hint",
+                H4KestrelPolicy.placeName("minecraft:fortress"), 300, "East", H4KestrelPolicy.dimensionSuffix(nether)));
+        checkEq("refund_text_en", "9 Emeralds and the empty map", H4KestrelPolicy.refundText(9, true));
+        checkEq("refund_text_one", "1 Emerald", H4KestrelPolicy.refundText(1, false));
         for (String key : new String[]{"map", "arrived", "guide_wait", "not_found_none"}) {
-            check("text_one_arg_" + key, H4KestrelPolicy.text(true, key, "X").contains("X"));
+            check("text_one_arg_" + key, H4KestrelPolicy.text(key, "X").contains("X"));
         }
         for (String key : new String[]{"not_found", "guide_timeout", "cancelled", "guide_dimension"}) {
-            String line = H4KestrelPolicy.text(true, key, "X", "Y");
+            String line = H4KestrelPolicy.text(key, "X", "Y");
             check("text_two_args_" + key, line.contains("X") && line.contains("Y"));
         }
+
+        checkEq("any_village", 5, H4KestrelPolicy.structuresFor("minecraft:village_plains").size());
+        checkEq("one_kind_of_village", List.of("minecraft:village_desert"), H4KestrelPolicy.structuresFor("minecraft:village_desert"));
+        checkEq("any_village_name", "a village", H4KestrelPolicy.placeName("minecraft:village_plains"));
 
         System.out.println("PASS: H4KestrelPolicyTest (" + passed + " assertions)");
     }

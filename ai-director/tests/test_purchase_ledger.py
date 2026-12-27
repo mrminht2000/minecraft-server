@@ -34,7 +34,7 @@ class PurchaseServer(SpawnServer):
         return reply
 
 
-class PurchaseTests(unittest.IsolatedAsyncioTestCase):
+class PurchaseCase(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
@@ -79,6 +79,8 @@ class PurchaseTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(await self.mem.get_purchase_claims())
         return result[0]
 
+
+class PurchaseTests(PurchaseCase):
     async def test_real_cleanse_full_charge_across_on(self):
         result = await self.across_on(lambda: self.d._cleanse_curse("P01"))
         self.assertIsInstance(result, RconError)
@@ -109,7 +111,7 @@ class PurchaseTests(unittest.IsolatedAsyncioTestCase):
         state = dict(qid="delivery-1", status="active", quest_type="deliver_item", target="minecraft:wheat", required_count=16)
         await self.d._save_odette_quest("P01", state)
         self.server.replies["humanai odette completequest "] = "ERR save_failed"
-        await self.across_on(lambda: self.d._deliver_odette_goods("P01", "en"), pending=True)
+        await self.across_on(lambda: self.d._deliver_odette_goods("P01"), pending=True)
         self.assertEqual(self.bag["P01"]["minecraft:wheat"], 4)
         self.assertEqual((await self.mem.get_kv("odette_daily:p01"))["status"], "crediting")
         await self.d._handle_chat("AdminOp", "!spawntoggle off")

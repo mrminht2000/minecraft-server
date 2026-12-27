@@ -29,6 +29,9 @@ class WorkerServer(FakeRcon):
         self.dist = 1200
         self.quests_done: list[str] = []
         self.villagers = "VILLAGERS minecraft:farmer"
+        self.wands: set[str] = set()  # players who carry a Surveyor's Wand
+        self.look: dict[str, str] = {}  # player -> the cells he looks at, "x,y,z/x,y,z" for a double chest
+        self.feet: dict[str, str] = {}
 
     async def command(self, cmd: str) -> str:
         self.down = self.down or bool(self.down_before and self.down_before in cmd)
@@ -69,6 +72,12 @@ class WorkerServer(FakeRcon):
         if m:
             ok = self.dry_cells is None or (int(m[1]), int(m[2]), int(m[3])) in self.dry_cells
             return "Test passed" if ok else "Test failed"
+        if "Surveyor's Wand" in cmd and cmd.startswith(("clear ", "give ")):
+            player = cmd.split()[1]
+            if cmd.startswith("give "):
+                self.wands.add(player)
+                return "Gave 1 [Wand]"
+            return f"Found 1 matching item(s) on player {player}" if player in self.wands else f"No items were found on player {player}"
         if not cmd.startswith("humanai "):
             return None
         words = cmd.split()
@@ -87,6 +96,7 @@ class WorkerServer(FakeRcon):
                 "wages": 0, "escrow": 0, "paused": "false", "reason": "none", "unpaid": "false", "closing": "false",
                 "units": 0, "funds": 0, "has": set(), "turn": "true", "held": "false", "dim": "minecraft:overworld",
                 "at": "none", "zone": None, "allow": {}, "feeding": "false", "cap": 24, "chests": {},
+                "boxes": [],
             }
             return f"CREATED id={cid} worker={self.contracts[cid]['worker']} extra=false mult=1.00"
         if op == "sel":
@@ -111,6 +121,17 @@ class WorkerServer(FakeRcon):
             del self.contracts[w[1]]
             self.bots.discard(self._bot(c))
             return f"STOPPED id={w[1]} refund=0 items={c['escrow']} emeralds={c['credit']} escrow_left=0"
+        if op == "resume" and c["reason"] == "no_zone":
+            return "ERR no_zone"
+        if op == "places":
+            zone = [("area", c["zone"])] if c["zone"] and c["type"] in {"mira", "odette"} else []
+            return " ".join([
+                f"PLACES id={w[1]}", f"feet={self.feet.get(w[2], '900,64,900')}", f"look={self.look.get(w[2], '901,63,900')}",
+                *(f"{role}@{at}" for role, at in c["chests"].items()),
+                *(f"{kind}@{','.join(str(v) for v in box)}" for kind, box in (*c["boxes"], *zone)),
+            ])
+        if op == "forget":
+            return self._forget(c, w[2], ",".join(w[3:6]))
         if op in {"pause", "resume"}:
             c["paused"], c["reason"] = ("true", w[2]) if op == "pause" else ("false", "none")
             return f"{op.upper()}D id={w[1]}"
@@ -130,6 +151,22 @@ class WorkerServer(FakeRcon):
             return f"PRICES_ACCEPTED id={w[1]}"
         return "ERR bad_command"
 
+    def _forget(self, c: dict[str, Any], kind: str, at: str) -> str:
+        if kind == "chest":
+            gone = [role for role, pos in c["chests"].items() if pos == at]
+            for role in gone:
+                del c["chests"][role]
+                c["has"].discard(role)
+        elif kind == "area":
+            gone, c["zone"] = [c["zone"]], None
+            c.update(paused="true", reason="no_zone")
+        else:
+            gone = [b for b in c["boxes"] if b[0] == kind and ",".join(str(v) for v in b[1][:3]) == at]
+            c["boxes"] = [b for b in c["boxes"] if b not in gone]
+            if kind == "pen":
+                c["has"].discard("pen")
+        return f"FORGOTTEN id={c['id']} kind={kind}" if gone else "ERR not_used"
+
     def _chest(self, c: dict[str, Any], role: str, pos: list[str]) -> str:
         c["has"].add(role)
         c["chests"][role] = ",".join(pos)
@@ -142,7 +179,9 @@ class WorkerServer(FakeRcon):
         return self.bot_names.get(c["worker"], c["worker"].capitalize())
 
     def _describe(self, c: dict[str, Any]) -> str:
-        shown = {k: v for k, v in c.items() if k not in {"zone", "allow", "chests", "feeding", "cap", "plan"}}
+        shown = {k: v for k, v in c.items() if k not in {"zone", "allow", "chests", "feeding", "cap", "plan", "boxes", "sales", "ripe"}}
+        if c["type"] == "tomas" and "fields" not in c:
+            shown["fields"] = sum(kind == "field" for kind, _ in c["boxes"])
         shown["has"] = "+".join(sorted(c["has"])) or "none"
         shown["online"] = str(self._bot(c) in self.bots).lower()
         return " ".join(f"{k}={v}" for k, v in shown.items())
@@ -162,6 +201,8 @@ class WorkerServer(FakeRcon):
         if op == "label":
             c["label"] = " ".join(w[3:])
             return f"LABELED id={c['id']} drop=false misc=false cats=wood"
+        if op == "unlabel":
+            return f"UNLABELED id={c['id']}" if c.pop("label", None) else "ERR no_label_there"
         if op == "propose":
             return "PROPOSAL 1,64,1=wood;3,64,1=stone"
         return f"MIRA_{op.upper()} id={c['id']} phase=IDLE"
@@ -175,11 +216,15 @@ class WorkerServer(FakeRcon):
         if op == "placechests":
             self._chest(c, "supply", w[2:5])
             return self._chest(c, "produce", w[2:5])
+        if op in {"addfield", "setpen"}:
+            a, b = ([int(v) for v in w[i:i + 3]] for i in (2, 5))
+            box = (*map(min, a, b), *map(max, a, b))
+            c["boxes"].append(("field" if op == "addfield" else "pen", box))
         if op == "setpen":
             c["has"].add("pen")
         if op == "feeding":
             c["feeding"], c["cap"] = w[2], int(w[3])
-        return f"TOMAS id={c['id']} feeding={c['feeding']} cap={c['cap']} paused=false"
+        return f"TOMAS id={c['id']} feeding={c['feeding']} cap={c['cap']} paused=false{c.get('ripe', '')}"
 
     def _dorin(self, w: list[str], cmd: str) -> str:
         op, c = self._typed(w)
@@ -199,7 +244,7 @@ class WorkerServer(FakeRcon):
             return self._chest(c, "output", w[2:5])
         elif op == "start" and not plan:
             return "ERR missing_plan"
-        return f"DORIN id={c['id']} step=0/9"
+        return f"DORIN id={c['id']} step={c.get('step', '0/9' if plan else '0/0')}"
 
     def _odette(self, w: list[str], cmd: str) -> str:
         op, c = self._typed(w)
@@ -218,9 +263,11 @@ class WorkerServer(FakeRcon):
             return "ERR not_found_or_not_odette"
         if op == "allow":
             c["allow"][w[2].strip('"')] = int(w[3])
+        if op == "reported":
+            c["sales"] = c["sales"].replace("done=no_stock", "done=told").replace("done=daily_cap", "done=told")
         if op == "revoke" and c["allow"].pop(w[2].strip('"'), None) is None:
             return f"ERR not_allowed item={w[2]}"
-        return f"ODETTE id={c['id']} fee=30 cap=32 earnedToday=10 escrow=0 allows={len(c['allow'])} paused=false"
+        return f"ODETTE id={c['id']} fee=30 cap=32 earnedToday=10 escrow=0 allows={len(c['allow'])} paused=false{c.get('sales', '')}"
 
     def _kestrel(self, w: list[str], cmd: str) -> str:
         op = w[0]
@@ -243,4 +290,4 @@ class WorkerServer(FakeRcon):
                 return "ERR already_closed"
             trip["done"] = True
             return f"KESTREL_CANCELLED id={w[1]}"
-        return f"KESTREL id={w[1]} delivered={str(trip['done']).lower()}"
+        return f"KESTREL id={w[1]} delivered={str(trip['done']).lower()}{trip.get('more', '')}"

@@ -36,7 +36,15 @@ class TestA4SafePayments(unittest.IsolatedAsyncioTestCase):
                 ok, msg = await director._charge_and_start_builder("P01", 20, "humanai builder start Bram P01 flatten journeyman none north")
                 self.assertFalse(ok)
                 self.assertIn("refunded", msg)
-                self.assertEqual(inv["P01"]["minecraft:emerald"], 50)
+                self.assertEqual(inv["P01"]["minecraft:emerald"] + 9 * inv["P01"].get("minecraft:emerald_block", 0), 50)
+
+                # The largest blueprint costs more than an inventory of loose Emeralds: blocks count too
+                replies["humanai builder start "] = "STARTED x ops=9"
+                rcon.replies.update(replies)
+                inv["P01"].update({"minecraft:emerald": 10, "minecraft:emerald_block": 440})
+                ok, _ = await director._charge_and_start_builder("P01", 3960, "humanai builder start Bram P01 blueprint grandmaster x north")
+                self.assertTrue(ok)
+                self.assertEqual(inv["P01"]["minecraft:emerald"] + 9 * inv["P01"]["minecraft:emerald_block"], 10)
             finally:
                 await mem.close()
 

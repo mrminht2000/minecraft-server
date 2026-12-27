@@ -364,7 +364,7 @@ class TestK3DiminishingFavor(unittest.IsolatedAsyncioTestCase):
 
 
 class TestPr3ReviewFixes(unittest.IsolatedAsyncioTestCase):
-    async def test_god_speech_matches_en_vi_and_saves_actual_spoken_speech(self) -> None:
+    async def test_god_understands_vietnamese_answers_in_english_and_saves_what_was_spoken(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             inv = {"P01": {"minecraft:gold_ingot": 16}}
             rcon = FakeRcon(replies=default_rcon_replies(players=["P01", "V1"], inventories=inv))
@@ -374,14 +374,12 @@ class TestPr3ReviewFixes(unittest.IsolatedAsyncioTestCase):
                 director.online_players = {"P01", "V1"}
                 director.player_positions = {p: (0.5, 70.0, 0.5, "minecraft:overworld") for p in director.online_players}
 
-                # 1. Vietnamese tribute -> Vietnamese speech + actual spoken text stored in memory
+                # 1. Vietnamese tribute -> English speech + actual spoken text stored in memory
                 await director._talk_to_god("P01", "tôi muốn cống nạp vàng")
-                tellraws_vi = [c for c in rcon.log if "tellraw" in c and "Đức Tin" in c]
-                self.assertTrue(tellraws_vi, f"Expected Vietnamese tribute reply, got: {rcon.log}")
-                self.assertFalse(any("Thy tribute is weighed" in c for c in rcon.log if "tellraw" in c))
+                self.assertTrue(any("Thy tribute is weighed" in c for c in rcon.log if "tellraw" in c), rcon.log)
                 turns = await mem.get_recent_turns("god_aetherion", "P01", limit=4)
                 assistant_turns = [t["content"] for t in turns if t["role"] == "assistant"]
-                self.assertTrue(assistant_turns and "Đức Tin" in assistant_turns[-1])
+                self.assertTrue(assistant_turns and "Thy tribute is weighed" in assistant_turns[-1])
                 self.assertNotIn("Draft ignored.", assistant_turns[-1])
 
                 # 2. English dawn plea with voter -> English vote reply + actual spoken text stored in memory
@@ -393,7 +391,6 @@ class TestPr3ReviewFixes(unittest.IsolatedAsyncioTestCase):
                     any("I am asking the other travelers" in c for c in rcon.log if "tellraw" in c),
                     f"Expected English vote reply, got: {rcon.log}",
                 )
-                self.assertFalse(any("Ta đang hỏi ý" in c for c in rcon.log if "tellraw" in c))
                 turns2 = await mem.get_recent_turns("god_aetherion", "P01", limit=6)
                 assistant_turns2 = [t["content"] for t in turns2 if t["role"] == "assistant"]
                 self.assertTrue(assistant_turns2 and "I am asking the other travelers" in assistant_turns2[-1])

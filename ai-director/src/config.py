@@ -162,7 +162,6 @@ class Settings:
     bram_move_enabled: bool = _env_bool("BRAM_MOVE_ENABLED", False)
     pvp_blink_cooldown_percent: int = max(50, min(300, _env_int("MC1_PVP_BLINK_COOLDOWN_PERCENT", 100)))
     nav_blink_cooldown_seconds: int = max(2, min(30, _env_int("MC1_NAV_BLINK_COOLDOWN_SECONDS", 5)))
-    message_lang: str = "vi" if os.environ.get("MC1_MESSAGE_LANG", "en").strip().lower() == "vi" else "en"
     combat_barks: bool = _env_bool("MC1_COMBAT_BARKS", True)
     combat_bark_llm: bool = _env_bool("MC1_COMBAT_BARK_LLM", True)
     combat_bark_seconds: int = max(10, min(120, _env_int("MC1_COMBAT_BARK_SECONDS", 20)))
@@ -183,10 +182,8 @@ class Settings:
 
 
 def load_settings() -> Settings:
-    raw_lang = os.environ.get("MC1_MESSAGE_LANG", "en").strip().lower()
     raw_wmode = os.environ.get("AI_WORKER_MODE", "rotate").strip().lower()
     return Settings(
-        message_lang="vi" if raw_lang == "vi" else "en",
         combat_barks=_env_bool("MC1_COMBAT_BARKS", True),
         combat_bark_llm=_env_bool("MC1_COMBAT_BARK_LLM", True),
         combat_bark_seconds=max(10, min(120, _env_int("MC1_COMBAT_BARK_SECONDS", 20))),

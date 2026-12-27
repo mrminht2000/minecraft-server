@@ -188,6 +188,17 @@ public final class HpCombatPolicyTest {
         assertTrue(!HpCombatPolicy.diverMustRise(0.5), "bobbing at the same depth -> stay level");
         assertTrue(HpCombatPolicy.diverMustRise(1.0), "target above -> swim up");
 
+        // 13. After a victory the NPC walks away for the full time; otherwise it is gone once out of sight
+        assertTrue(!HpCombatPolicy.isWalkAwayDone(60, true, HpCombatPolicy.LEAVE_AFTER_VICTORY), "victor does not vanish on the spot");
+        assertTrue(HpCombatPolicy.isWalkAwayDone(0, false, HpCombatPolicy.LEAVE_AFTER_VICTORY), "victor leaves after its walk");
+        assertTrue(HpCombatPolicy.isWalkAwayDone(60, true, "stalemate_3m"), "out of sight -> gone");
+        assertTrue(!HpCombatPolicy.isWalkAwayDone(60, false, "stalemate_3m"), "still in sight -> keep walking");
+
+        // 14. A friendly NPC forgives a stray hit, not two within 10 seconds
+        assertTrue(HpCombatPolicy.isStrayHit(100000L), "first hit is forgiven");
+        assertTrue(!HpCombatPolicy.isStrayHit(200L), "second hit within 10 s is not");
+        assertTrue(HpCombatPolicy.isStrayHit(201L), "much later it is a stray hit again");
+
         System.out.println("PASS: HpCombatPolicyTest (" + passed + " assertions)");
     }
 }

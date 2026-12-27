@@ -1213,6 +1213,7 @@ class MemoryStore:
 
         Java settles workers/Bram escrow separately. Already-used companion time is not
         refunded (same as ordinary dismissal). Long-term progression/economy is untouched.
+        Letters on their way and the fee of a building job cut short are paid back as well.
         """
         assert self._db is not None
         try:
@@ -1231,7 +1232,20 @@ class MemoryStore:
                         blocks, loose = divmod(amount, 9)
                         await self._insert_owed(owner, [("minecraft:emerald_block", blocks), ("minecraft:emerald", loose)])
                 await self._put_kv(key, {})
-            for key in ("active_builders", "bram_v2_contracts", "odette_offers"):
+            fees: dict[str, int] = {}
+            for key in ("active_builders", "bram_v2_contracts"):  # never both for one job
+                for owner, info in (await self.get_kv(key, {}) or {}).items():
+                    owner = str(info.get("owner") or owner)
+                    fees[owner] = max(fees.get(owner, 0), int(info.get("job_fee") or 0))
+            for letter in (await self.get_kv("guild_letters", {}) or {}).values():
+                fees[str(letter["player"])] = fees.get(str(letter["player"]), 0) + int(letter["fee"])
+            for owner, amount in fees.items():
+                if amount > 0:
+                    if not re.fullmatch(r"[A-Za-z0-9_]{1,16}", owner):
+                        raise ValueError("Invalid refund owner")
+                    blocks, loose = divmod(amount, 9)
+                    await self._insert_owed(owner, [("minecraft:emerald_block", blocks), ("minecraft:emerald", loose)])
+            for key in ("active_builders", "bram_v2_contracts", "odette_offers", "guild_letters", "guild_residents"):
                 await self._put_kv(key, {})
             await self._put_kv("spawn_settled_epoch", epoch)
             await self._db.commit()
@@ -1399,6 +1413,13 @@ class MemoryStore:
         )
         await self._db.commit()
         return rec
+
+    async def forgive_nemeses(self, npc_ids: list[str]) -> None:
+        """Friendly NPCs hold no feud: drop the ones recorded before that rule existed."""
+        assert self._db is not None
+        marks = ",".join("?" * len(npc_ids))
+        await self._db.execute(f"UPDATE nemesis_records SET active = 0 WHERE active = 1 AND npc_id IN ({marks})", npc_ids)
+        await self._db.commit()
 
     # --- Deferred Reasoning Queue (Combat Harness + Deep Memory Consolidation) ---
     async def enqueue_reflection(

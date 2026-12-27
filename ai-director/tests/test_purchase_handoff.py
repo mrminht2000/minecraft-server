@@ -122,7 +122,7 @@ class HandoffTests(unittest.IsolatedAsyncioTestCase):
         self.server.replies["humanai odette completequest "] = "QUEST_CREDITED qid=handoff-1"
         state = self.cancel_at_commit(lambda kv: "odette_daily:p01" in kv)
         with self.assertRaises(asyncio.CancelledError):
-            await asyncio.create_task(self.d._deliver_odette_goods("P01", "en"))
+            await asyncio.create_task(self.d._deliver_odette_goods("P01"))
         self.assertTrue(state["fired"])
         self.assertEqual(self.d._odette_daily_state["p01"]["status"], "crediting")
         self.assertEqual((await self.mem.get_kv("odette_daily:p01"))["status"], "crediting")

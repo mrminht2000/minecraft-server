@@ -231,23 +231,18 @@ public final class HumanAiManager {
     private final Map<String, String> merchantBindings = new ConcurrentHashMap<>();
     private final Map<String, UUID> merchantVillagerUuids = new ConcurrentHashMap<>();
     private final Map<String, UUID> merchantMobThreats = new ConcurrentHashMap<>();
+    private static final String GUARD_TAG = "mc1_guard"; // called by a struck merchant, never his target
     private final Map<String, Long> merchantLastPlayerHitTick = new ConcurrentHashMap<>();
     private final Map<String, Long> merchantLastAssaultEmitTick = new ConcurrentHashMap<>();
     private final Map<String, Long> workersRestUntilTick = new ConcurrentHashMap<>();
     private final Map<String, MerchantWalkState> merchantWalks = new ConcurrentHashMap<>();
     private final Map<String, UUID> mountBindings = new ConcurrentHashMap<>();
     private final Map<UUID, Integer> lastTraitorRefusalIdx = new ConcurrentHashMap<>();
-    private static final String[] TRAITOR_REFUSALS_EN = {
+    private static final String[] TRAITOR_REFUSALS = {
             "The Guild refuses to trade with you right now. Speak with me in chat to earn a redemption task.",
             "My stall stays shut to outcasts — talk to me in chat to work off your debt to the Guild.",
             "No bargains until your name is cleared. Chat with me for a redemption errand.",
             "Keep your coin for now; speak to me directly if you want a chance to redeem your standing.",
-    };
-    private static final String[] TRAITOR_REFUSALS_VI = {
-            "Hội từ chối giao dịch với bạn lúc này. Hãy nói chuyện với tôi trên khung chat để nhận việc chuộc lỗi.",
-            "Quầy hàng tạm đóng với người bị Hội quay lưng — chat với tôi để gỡ lại danh vọng nhé.",
-            "Chưa thể mua bán khi án chưa gỡ. Hãy trò chuyện với tôi để nhận nhiệm vụ chuộc tội.",
-            "Cất tiền lại đi; nói chuyện trực tiếp với tôi trên chat nếu bạn muốn sửa sai với Hội.",
     };
     private static final class PendingPlacement {
         final ServerLevel level;
@@ -275,6 +270,12 @@ public final class HumanAiManager {
     private final KestrelScoutManager kestrelManager = new KestrelScoutManager();
     private final NpcNavigator navigator = new NpcNavigator();
     private final NpcIdleLife idleLife = new NpcIdleLife();
+    private final SparManager spars = new SparManager(this);
+
+    SparManager getSpars() {
+        return spars;
+    }
+
     public final NpcSpawnControl spawnControl = new NpcSpawnControl(this);
 
     /** Positive project registration, not merely a reserved persona name or any Carpet bot. */
@@ -286,6 +287,7 @@ public final class HumanAiManager {
     }
 
     public void cancelNpcWork(MinecraftServer server) {
+        spars.stop(""); // the player gets back what he had, before his opponent goes
         builderManager.cancelForSpawnToggle(server);
         workerManager.cancelForSpawnToggle(server);
         kestrelManager.cancelForSpawnToggle(server);
@@ -452,6 +454,7 @@ public final class HumanAiManager {
 
     public void onPlayerDisconnect(ServerPlayer player) {
         if (player == null) return;
+        spars.onDisconnect(player);
         UUID uid = player.getUUID();
         playerActivities.remove(uid);
         playerLastBarkTick.remove(uid);
@@ -554,6 +557,7 @@ public final class HumanAiManager {
     }
 
     public void onServerStopping(MinecraftServer server) {
+        spars.stop("");
         campManager.teardownAll();
         revertAllTempBlocks();
         idleLife.onServerStopping(server);
@@ -1396,9 +1400,7 @@ public final class HumanAiManager {
         }
         if (sp.entityTags().contains("mc1_traitor")) {
             faceTarget(targetBot, sp);
-            String lang = sp.clientInformation().language();
-            boolean isVi = lang != null && lang.toLowerCase(Locale.ROOT).startsWith("vi");
-            String[] pool = isVi ? TRAITOR_REFUSALS_VI : TRAITOR_REFUSALS_EN;
+            String[] pool = TRAITOR_REFUSALS;
             int prev = lastTraitorRefusalIdx.getOrDefault(sp.getUUID(), -1);
             int idx = java.util.concurrent.ThreadLocalRandom.current().nextInt(pool.length);
             if (pool.length > 1 && idx == prev) {
@@ -1417,11 +1419,21 @@ public final class HumanAiManager {
         if (backing == null) {
             return InteractionResult.PASS;
         }
+        // One customer at a time: a second one would close both trade windows
+        Player customer = backing.getTradingPlayer();
+        if (customer != null && customer != sp && customer.isAlive() && !customer.isRemoved()) {
+            faceTarget(targetBot, sp);
+            sp.sendSystemMessage(
+                    net.minecraft.network.chat.Component.literal("Serving " + customer.getScoreboardName() + ". One moment, friend.")
+                            .withStyle(net.minecraft.ChatFormatting.YELLOW),
+                    true
+            );
+            return InteractionResult.SUCCESS;
+        }
         // Keep backing villager directly beneath the merchant (within stillValid range) and open native Trade GUI!
         backing.setPos(targetBot.getX(), targetBot.getY() - 2.2, targetBot.getZ());
         faceTarget(targetBot, sp);
-        backing.setTradingPlayer(sp);
-        backing.openTradingScreen(sp, backing.getDisplayName(), 5);
+        MerchantDesk.open(sp, backing, villagerTag);
         return InteractionResult.SUCCESS;
     }
 
@@ -1502,7 +1514,7 @@ public final class HumanAiManager {
                 List<Monster> nearMobs = level.getEntitiesOfClass(
                         Monster.class,
                         bot.getBoundingBox().inflate(6.0),
-                        m -> m.isAlive() && !m.isRemoved() && bot.hasLineOfSight(m)
+                        m -> m.isAlive() && !m.isRemoved() && !m.entityTags().contains(GUARD_TAG) && bot.hasLineOfSight(m)
                 );
                 double bestMobDist = Double.MAX_VALUE;
                 for (Monster m : nearMobs) {
@@ -1555,6 +1567,9 @@ public final class HumanAiManager {
             Villager backing = findBackingVillager(level, entry.getValue(), bot);
             if (backing != null && backing.distanceToSqr(bot.getX(), bot.getY() - 2.2, bot.getZ()) > 1.0) {
                 backing.setPos(bot.getX(), bot.getY() - 2.2, bot.getZ());
+            }
+            if (backing != null) {
+                MerchantDesk.refresh(backing, entry.getValue());
             }
         }
     }
@@ -1626,6 +1641,7 @@ public final class HumanAiManager {
             return false;
         }
         state.isCompanion = true;
+        state.duelMode = false; // the owner's order comes before a duel
         state.ownerUuid = owner.getUUID();
         state.ownerName = owner.getScoreboardName();
         state.stance = guardMode ? HumanAiState.Stance.COMPANION_GUARD : HumanAiState.Stance.COMPANION_FOLLOW;
@@ -1652,9 +1668,11 @@ public final class HumanAiManager {
         ServerPlayer bot = findOnlinePlayer(server, botName);
         ServerPlayer owner = findOnlinePlayer(server, ownerName);
         if (bot == null || owner == null) return "ERR offline";
+        HumanAiState state = active.get(bot.getScoreboardName().toLowerCase(Locale.ROOT));
         H5CompanionPolicy.Role role = H5CompanionPolicy.Role.parse(roleRaw);
         H5CompanionPolicy.Tier tier = H5CompanionPolicy.Tier.parse(tierRaw);
-        int effGear = H5CompanionPolicy.effectiveGearTier(ownerGearTier, tier);
+        int effGear = H5CompanionPolicy.effectiveGearTier(
+                ownerGearTier, tier, state == null ? 1 : state.companionLevel);
         boolean guardMode = modeRaw != null && modeRaw.trim().equalsIgnoreCase("guard");
         CombatStyle cs = switch (role) {
             case GARRICK -> CombatStyle.LANCER;
@@ -1662,13 +1680,13 @@ public final class HumanAiManager {
             case ELARA -> CombatStyle.CLERIC;
             case SERA -> CombatStyle.KNIGHT;
         };
-        HumanAiState state = active.get(bot.getScoreboardName().toLowerCase(Locale.ROOT));
         if (state == null) {
             state = attach(bot, cs, guardMode ? HumanAiState.Stance.COMPANION_GUARD : HumanAiState.Stance.COMPANION_FOLLOW, bot.position());
         } else {
             state.style = cs;
         }
         state.isCompanion = true;
+        state.duelMode = false; // the owner's order comes before a duel
         state.ownerUuid = owner.getUUID();
         state.ownerName = owner.getScoreboardName();
         state.companionRole = role;
@@ -1680,7 +1698,7 @@ public final class HumanAiManager {
         }
         state.targetUuid = null;
         state.targetName = null;
-        equipCompanionGear(bot, role, tier, effGear);
+        equipCompanionGear(bot, role, tier, effGear, state.companionLevel);
         LOGGER.info("[MC1-HUMAN-AI] COMPANIONV2 {} owner={} role={} tier={} gear={} mode={}",
                 bot.getScoreboardName(), owner.getScoreboardName(), role.name(), tier.name(), effGear, state.stance.name());
         return String.format(
@@ -1699,12 +1717,35 @@ public final class HumanAiManager {
         H5CompanionPolicy.Tier tier = (tierRaw == null || tierRaw.isBlank())
                 ? state.companionTier
                 : H5CompanionPolicy.Tier.parse(tierRaw);
-        int effGear = H5CompanionPolicy.effectiveGearTier(ownerGearTier, tier);
+        int effGear = H5CompanionPolicy.effectiveGearTier(ownerGearTier, tier, state.companionLevel);
         state.companionTier = tier;
         state.companionGearTier = effGear;
-        equipCompanionGear(bot, state.companionRole, tier, effGear);
+        equipCompanionGear(bot, state.companionRole, tier, effGear, state.companionLevel);
         return String.format(Locale.ROOT, "COMPANIONV2_GEAR bot=%s tier=%s gear=%d",
                 bot.getScoreboardName(), tier.name(), effGear);
+    }
+
+    /** What this companion learned with its owner. The outfit follows with the next `config` or `gear`. */
+    public String setCompanionLevel(String botName, int level) {
+        HumanAiState st = active.get((botName == null ? "" : botName).toLowerCase(Locale.ROOT));
+        if (st == null || !st.isCompanion) return "ERR not_companion";
+        st.companionLevel = H5CompanionPolicy.clampLevel(level);
+        return "COMPANIONV2_LEVEL bot=" + st.botName + " level=" + st.companionLevel;
+    }
+
+    /** A foe fell to a companion or its owner while both stood near: the companion learns from it. */
+    private void creditCompanions(LivingEntity victim, DamageSource source, int deed) {
+        if (!(source.getEntity() instanceof ServerPlayer killer) || !(victim.level() instanceof ServerLevel level)) return;
+        for (ServerPlayer p : level.players()) {
+            HumanAiState comp = active.get(p.getScoreboardName().toLowerCase(Locale.ROOT));
+            if (comp == null || !comp.isCompanion || comp.ownerUuid == null) continue;
+            Entity owner = level.getEntity(comp.ownerUuid);
+            if (owner != null && (killer == p || killer == owner)
+                    && p.distanceTo(victim) <= H5CompanionPolicy.DEED_RANGE
+                    && owner.distanceTo(victim) <= H5CompanionPolicy.DEED_RANGE) {
+                comp.companionDeeds += deed;
+            }
+        }
     }
 
     public String companionV2Status(String botName) {
@@ -1712,9 +1753,10 @@ public final class HumanAiManager {
         if (st == null || !st.isCompanion) return "ERR not_companion";
         return String.format(
                 Locale.ROOT,
-                "COMPANIONV2 bot=%s owner=%s role=%s tier=%s gear=%d mode=%s",
+                "COMPANIONV2 bot=%s owner=%s role=%s tier=%s gear=%d mode=%s level=%d deeds=%d",
                 st.botName, st.ownerName == null ? "" : st.ownerName,
-                st.companionRole.name(), st.companionTier.name(), st.companionGearTier, st.stance.name()
+                st.companionRole.name(), st.companionTier.name(), st.companionGearTier, st.stance.name(),
+                st.companionLevel, st.companionDeeds
         );
     }
 
@@ -1722,10 +1764,12 @@ public final class HumanAiManager {
             ServerPlayer bot,
             H5CompanionPolicy.Role role,
             H5CompanionPolicy.Tier tier,
-            int effGear
+            int effGear,
+            int level
     ) {
         int g = Math.max(1, Math.min(H5CompanionPolicy.MAX_GEAR_TIER, effGear));
-        int bonus = H5CompanionPolicy.enchantLevelBonus(tier);
+        int bonus = H5CompanionPolicy.enchantLevelBonus(tier, level);
+        int extra = H5CompanionPolicy.extraSupplies(level);
         var reg = bot.level().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
 
         bot.getInventory().clearContent();
@@ -1734,7 +1778,7 @@ public final class HumanAiManager {
         ItemStack legs = new ItemStack(g >= 5 ? Items.NETHERITE_LEGGINGS : (g >= 3 ? Items.DIAMOND_LEGGINGS : (g == 2 ? Items.IRON_LEGGINGS : Items.LEATHER_LEGGINGS)));
         ItemStack feet = new ItemStack(g >= 5 ? Items.NETHERITE_BOOTS : (g >= 3 ? Items.DIAMOND_BOOTS : (g == 2 ? Items.IRON_BOOTS : Items.LEATHER_BOOTS)));
 
-        int protLvl = Math.max(0, (g >= 5 ? 3 : (g >= 4 ? 2 : (g >= 3 ? 1 : 0))) + bonus);
+        int protLvl = Math.min(4, (g >= 5 ? 3 : (g >= 4 ? 2 : (g >= 3 ? 1 : 0))) + bonus);
         if (protLvl > 0) {
             applyEnchantLvl(head, reg, Enchantments.PROTECTION, protLvl);
             applyEnchantLvl(chest, reg, Enchantments.PROTECTION, protLvl);
@@ -1756,7 +1800,7 @@ public final class HumanAiManager {
             case SERA -> {
                 bot.getInventory().setItem(0, sword);
                 bot.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
-                bot.getInventory().setItem(2, new ItemStack(Items.GOLDEN_APPLE, tier == H5CompanionPolicy.Tier.ELITE ? 4 : 2));
+                bot.getInventory().setItem(2, new ItemStack(Items.GOLDEN_APPLE, (tier == H5CompanionPolicy.Tier.ELITE ? 4 : 2) + extra));
                 bot.getInventory().setSelectedSlot(0);
             }
             case FINN -> {
@@ -1765,20 +1809,20 @@ public final class HumanAiManager {
                 if (powLvl > 0) {
                     applyEnchantLvl(bow, reg, Enchantments.POWER, powLvl);
                 }
-                bot.getInventory().setItem(0, bow);
-                bot.getInventory().setItem(1, sword);
-                bot.getInventory().setItem(2, new ItemStack(Items.GOLDEN_APPLE, tier == H5CompanionPolicy.Tier.ELITE ? 3 : 2));
+                bot.getInventory().setItem(0, sword); // melee uses slot 0, the bow is looked up by item
+                bot.getInventory().setItem(1, bow);
+                bot.getInventory().setItem(2, new ItemStack(Items.GOLDEN_APPLE, (tier == H5CompanionPolicy.Tier.ELITE ? 3 : 2) + extra));
                 bot.getInventory().setItem(9, new ItemStack(Items.ARROW, 64));
                 bot.getInventory().setSelectedSlot(0);
             }
             case ELARA -> {
                 ItemStack mace = new ItemStack(g >= 3 ? Items.MACE : Items.IRON_SWORD);
                 bot.getInventory().setItem(0, mace);
-                bot.getInventory().setItem(1, net.minecraft.world.item.alchemy.PotionContents.createItemStack(
-                        Items.SPLASH_POTION, net.minecraft.world.item.alchemy.Potions.STRONG_HEALING));
-                bot.getInventory().setItem(2, net.minecraft.world.item.alchemy.PotionContents.createItemStack(
-                        Items.SPLASH_POTION, net.minecraft.world.item.alchemy.Potions.SWIFTNESS));
-                bot.getInventory().setItem(3, new ItemStack(Items.GOLDEN_APPLE, 2));
+                bot.getInventory().setItem(1, potionStack(
+                        net.minecraft.world.item.alchemy.Potions.STRONG_HEALING, H5CompanionPolicy.HEAL_POTIONS + extra));
+                bot.getInventory().setItem(2, potionStack(
+                        net.minecraft.world.item.alchemy.Potions.SWIFTNESS, H5CompanionPolicy.BUFF_POTIONS));
+                bot.getInventory().setItem(3, new ItemStack(Items.GOLDEN_APPLE, 2 + extra));
                 bot.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
                 bot.getInventory().setSelectedSlot(0);
             }
@@ -1789,12 +1833,22 @@ public final class HumanAiManager {
                 applyEnchantLvl(trident, reg, Enchantments.LOYALTY, Math.min(3, 2 + bonus));
                 bot.getInventory().setItem(0, spear);
                 bot.getInventory().setItem(1, trident);
-                bot.getInventory().setItem(2, new ItemStack(Items.GOLDEN_APPLE, tier == H5CompanionPolicy.Tier.ELITE ? 4 : 2));
+                bot.getInventory().setItem(2, new ItemStack(Items.GOLDEN_APPLE, (tier == H5CompanionPolicy.Tier.ELITE ? 4 : 2) + extra));
                 bot.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
                 bot.getInventory().setSelectedSlot(0);
             }
         }
         bot.setHealth(bot.getMaxHealth());
+    }
+
+    /** Splash potions do not stack by default: the stack carries its own limit. */
+    private static ItemStack potionStack(
+            net.minecraft.core.Holder<net.minecraft.world.item.alchemy.Potion> potion, int count
+    ) {
+        ItemStack stack = net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.SPLASH_POTION, potion);
+        stack.set(net.minecraft.core.component.DataComponents.MAX_STACK_SIZE, count);
+        stack.setCount(count);
+        return stack;
     }
 
     private static void applyEnchantLvl(
@@ -1845,7 +1899,7 @@ public final class HumanAiManager {
         for (ServerPlayer cand : self.level().players()) {
             if (cand == self || !cand.isAlive() || cand.isRemoved()) continue;
             HumanAiState st = active.get(cand.getScoreboardName().toLowerCase(Locale.ROOT));
-            if (st == null || st.isCompanion || st.stance != HumanAiState.Stance.HOSTILE) continue;
+            if (st == null || st.isCompanion || st.stance != HumanAiState.Stance.HOSTILE || spars.isSparring(cand)) continue;
             double dSq = self.distanceToSqr(cand);
             if (dSq < bestSq) {
                 bestSq = dSq;
@@ -1861,6 +1915,8 @@ public final class HumanAiManager {
             return false;
         }
         state.stance = stance;
+        state.duelMode = false;
+        endRaid(state);
         if (stance != HumanAiState.Stance.HOSTILE) {
             state.combatPlacedBlocks.clear();
             state.walkingAwayTicks = 0;
@@ -1881,6 +1937,31 @@ public final class HumanAiManager {
         LOGGER.info("[MC1-HUMAN-AI] STANCE {} -> {} target={}",
                 bot.getScoreboardName(), stance.name(), target != null ? target.getScoreboardName() : "none");
         return true;
+    }
+
+    /** Merchant ambush: this bandit strikes the merchant until a player draws it away. "none" ends the assault. */
+    public String setRaidTarget(MinecraftServer server, String botName, String merchantName) {
+        HumanAiState state = getState(botName);
+        if (state == null || state.isCompanion) return "ERR no_npc";
+        endRaid(state);
+        if (merchantName.equalsIgnoreCase("none")) return "RAID none";
+        ServerPlayer merchant = findOnlinePlayer(server, merchantName);
+        if (merchant == null || !merchantBindings.containsKey(merchant.getScoreboardName().toLowerCase(Locale.ROOT))) {
+            return "ERR no_merchant";
+        }
+        state.raidTargetUuid = merchant.getUUID();
+        return "RAID " + merchant.getScoreboardName();
+    }
+
+    private static void endRaid(HumanAiState state) {
+        if (state.raidTargetUuid != null && state.raidTargetUuid.equals(state.mobTargetUuid)) {
+            state.mobTargetUuid = null;
+        }
+        state.raidTargetUuid = null;
+    }
+
+    private boolean isRaided(ServerPlayer merchant) {
+        return active.values().stream().anyMatch(st -> merchant.getUUID().equals(st.raidTargetUuid));
     }
 
     /** OP-only QA seam: lets an isolated test server pit a non-duel hostile NPC against a Carpet fake player. */
@@ -2039,8 +2120,13 @@ public final class HumanAiManager {
         if (stA == null || stB == null) {
             return false;
         }
-        stA.duelMode = true;
-        stB.duelMode = true;
+        for (HumanAiState st : new HumanAiState[]{stA, stB}) {
+            if (st.duelMode) continue;
+            st.duelMode = true;
+            st.stanceBeforeDuel = st.stance;
+            st.targetUuidBeforeDuel = st.targetUuid;
+            st.targetNameBeforeDuel = st.targetName;
+        }
         stA.stance = HumanAiState.Stance.HOSTILE;
         stB.stance = HumanAiState.Stance.HOSTILE;
         stA.targetUuid = botB.getUUID();
@@ -2338,6 +2424,7 @@ public final class HumanAiManager {
 
     public void tick(MinecraftServer server) {
         serverTick++;
+        spars.tick(); // also while NPCs are switched off: the rest after a duel, when nothing hurts him, must end
         if (spawnControl.policy.suppressed()) {
             if (serverTick % 20L == 0L) {
                 tickPlayerActivities(server);
@@ -2533,7 +2620,6 @@ public final class HumanAiManager {
     static final int SANCTUARY_BELL_RADIUS = 64;
     /** NPCs never break blocks on their own this close to a Bell (D6). */
     static final int NPC_BLOCK_GUARD_RADIUS = 24;
-    private static final boolean BELL_TEXT_VI = "vi".equalsIgnoreCase(System.getenv("MC1_MESSAGE_LANG"));
 
     /** Lets go of the swim and walk keys; whoever moves the NPC next this tick presses them again. */
     private static void releaseWaterGuard(ServerPlayer bot, EntityPlayerActionPack pack, NpcNavState ns, NpcWaterHelper.WaterTracker wt) {
@@ -2806,7 +2892,7 @@ public final class HumanAiManager {
                 showBellStatus(p, act.bellZone.isInside(), wasInside);
                 if (notice != BellZonePolicy.Notice.NONE) {
                     p.sendSystemMessage(
-                            net.minecraft.network.chat.Component.literal(BellZonePolicy.text(notice, BELL_TEXT_VI))
+                            net.minecraft.network.chat.Component.literal(BellZonePolicy.text(notice))
                                     .withStyle(net.minecraft.ChatFormatting.GOLD),
                             true
                     );
@@ -3040,8 +3126,15 @@ public final class HumanAiManager {
     // =========================================================================
     // Damage & Death Hooks (Instant Provocation + Telemetry + Nemesis Victory!)
     // =========================================================================
+    public boolean onAllowDamage(LivingEntity entity, DamageSource source, float amount) {
+        return spars.allowDamage(entity, source, amount);
+    }
+
     public void onAfterDamage(LivingEntity entity, DamageSource source, float baseDamage, float damageTaken, boolean blocked) {
-        if (companionV2Enabled && damageTaken > 0.0f && source != null
+        if (spars.isResting(entity)) {
+            return; // the blow that ended a practice duel
+        }
+        if (companionV2Enabled && damageTaken > 0.0f && source != null && !spars.isSparring(entity)
                 && source.getEntity() instanceof ServerPlayer ownerAtt && !isFakeOrManagedPlayer(ownerAtt)
                 && entity != null && entity != ownerAtt) {
             boolean allowT = true;
@@ -3144,14 +3237,17 @@ public final class HumanAiManager {
                 merchantLastPlayerHitTick.put(victimKey, serverTick);
                 if (!attributedPlayer.isCreative() && !attributedPlayer.isSpectator()) {
                     long lastEmit = merchantLastAssaultEmitTick.getOrDefault(victimKey, -1000L);
-                    if ((serverTick - lastEmit) >= 400L) {
+                    // Every blow is reported: the director warns first and punishes the second. A pet only follows its owner.
+                    if (!viaPet && (serverTick - lastEmit) >= 10L) {
                         merchantLastAssaultEmitTick.put(victimKey, serverTick);
                         LOGGER.info("[MC1-HUMAN-AI] MERCHANT_ASSAULT {} BY {}",
                                 victim.getScoreboardName(), attributedPlayer.getScoreboardName());
                     }
                 }
             }
-            if (attacker instanceof LivingEntity mobAttacker && attacker != victim && !(attacker instanceof ServerPlayer spM && !isFakeOrManagedPlayer(spM))) {
+            // No ward against a bandit: it would kill him within seconds, before anybody could come to help
+            boolean npcFighter = attacker instanceof ServerPlayer spN && getState(spN.getScoreboardName()) != null;
+            if (!npcFighter && attacker instanceof LivingEntity mobAttacker && attacker != victim && !attacker.entityTags().contains(GUARD_TAG) && !(attacker instanceof ServerPlayer spM && !isFakeOrManagedPlayer(spM))) {
                 merchantMobThreats.put(victimKey, mobAttacker.getUUID());
             }
             return;
@@ -3215,6 +3311,17 @@ public final class HumanAiManager {
                         }
                     }
                     HumanAiState.Stance oldStance = botState.stance;
+                    if (!botState.isCompanion && oldStance == HumanAiState.Stance.PATROL) {
+                        // Friendly NPC: a stray blow in a mob fight is forgiven once, the next one soon after is not
+                        boolean forgiven = HpCombatPolicy.isStrayHit(serverTick - botState.lastFriendlyWarningTick);
+                        botState.lastFriendlyWarningTick = serverTick;
+                        if (forgiven) {
+                            attributedPlayer.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                                    botState.botName + ": Mind your blade, friend! Strike me again and I strike back.")
+                                    .withStyle(net.minecraft.ChatFormatting.YELLOW));
+                            return;
+                        }
+                    }
                     if (!botState.isCompanion) {
                         botState.threatTable.addThreat(attributedPlayer.getUUID(), Math.max(0.5, damageTaken));
                         if (botState.targetUuid == null) {
@@ -3223,6 +3330,7 @@ public final class HumanAiManager {
                         }
                     }
                     if (!botState.isCompanion && oldStance != HumanAiState.Stance.HOSTILE) {
+                        endRaid(botState); // the player has its attention now
                         botState.stance = HumanAiState.Stance.HOSTILE;
                         LOGGER.info("[MC1-HUMAN-AI] PROVOKED {} BY {} FROM {}",
                                 botState.botName, attributedPlayer.getScoreboardName(), oldStance.name());
@@ -3328,7 +3436,7 @@ public final class HumanAiManager {
             }
             // Alert any Companion owned by this player to immediately defend them!
             // Companions NEVER attack real players unless MC1_COMPANION_PVP=true AND server PvP is enabled!
-            if (attacker instanceof LivingEntity threat && threat != victim) {
+            if (attacker instanceof LivingEntity threat && threat != victim && !spars.isSparring(victim)) {
                 boolean allowTarget = true;
                 if (threat instanceof ServerPlayer spAtt && !isFakeOrManagedPlayer(spAtt)) {
                     boolean pvpAllowed = victim.level().isPvpAllowed();
@@ -3349,6 +3457,9 @@ public final class HumanAiManager {
 
     public void onAfterDeath(LivingEntity entity, DamageSource source) {
         if (entity == null || source == null) return;
+        if (entity instanceof net.minecraft.world.entity.monster.Enemy && !entity.entityTags().contains("mc1_from_spawner")) {
+            creditCompanions(entity, source, H5CompanionPolicy.MOB_DEED);
+        }
         if (entity instanceof net.minecraft.world.entity.monster.Enemy
                 && !entity.entityTags().contains("mc1_from_spawner")
                 && source.getEntity() instanceof ServerPlayer killer
@@ -3366,6 +3477,9 @@ public final class HumanAiManager {
         }
         if (!(entity instanceof ServerPlayer dying)) {
             return true;
+        }
+        if (spars.endsWithDeadlyBlow(dying, source)) {
+            return false;
         }
 
         // Case A: Managed AI Fake Player died -> auto-revert temporary camp & mount + emit MATCH_REPORT + KILLED
@@ -3457,13 +3571,13 @@ public final class HumanAiManager {
                     }
                 }
             }
+            if (!state.isCompanion) {
+                creditCompanions(dying, source, H5CompanionPolicy.NPC_DEED);
+            }
             // Clear duelMode on any skirmish opponent that was dueling this bot!
             for (HumanAiState other : active.values()) {
                 if (other.duelMode && dying.getUUID().equals(other.targetUuid)) {
-                    other.duelMode = false;
-                    other.targetUuid = null;
-                    other.targetName = null;
-                    other.stance = HumanAiState.Stance.PATROL;
+                    other.endDuel();
                 }
             }
             String dimId = dying.level().dimension().identifier().toString();
@@ -3488,6 +3602,11 @@ public final class HumanAiManager {
                 spi.getActionPack().stopAll();
             }
             return true;
+        }
+        if (merchantBindings.containsKey(key) && isRaided(dying)) {
+            // Bandits beat him badly but keep him alive: there is always time to come to his rescue
+            dying.setHealth(dying.getMaxHealth() * 0.25f);
+            return false;
         }
         if (merchantBindings.containsKey(key)) {
             dying.getInventory().clearContent();
@@ -3522,8 +3641,7 @@ public final class HumanAiManager {
                     }
                 }
             }
-            if (victor != null && !victor.telemetry.reportSent) {
-                victor.telemetry.reportSent = true;
+            if (victor != null) {
                 String victimName = dying.getScoreboardName();
                 double playerFightDmg = victor.telemetry.playerMeleeDmg + victor.telemetry.playerRangedDmg + victor.telemetry.playerOtherDmg;
                 PlayerActivity vAct = playerActivities.get(dying.getUUID());
@@ -3543,8 +3661,8 @@ public final class HumanAiManager {
                     LOGGER.info("[MC1-HUMAN-AI] MATCH_REPORT {}", json);
                     LOGGER.info("[MC1-HUMAN-AI] NPC_VICTORY {} OVER {}", victor.botName, victimName);
                 }
-            } else if (victor == null
-                    && !(src instanceof ServerPlayer)
+                endFightWith(dying.getUUID(), victimName, victor);
+            } else if (!(src instanceof ServerPlayer)
                     && !isBossDeathSource(source)
                     && secondWindArmed.remove(key)) {
                 // v3.9 Second Wind Miracle (ONLY for high-Devotion players vs non-PvP mob/fall/lava; NEVER vs Boss/PvP!)
@@ -3565,6 +3683,29 @@ public final class HumanAiManager {
             }
         }
         return true;
+    }
+
+    /** Everyone who fought this player with the victor walks away, unless another player really fights them. */
+    private void endFightWith(UUID fallen, String fallenName, HumanAiState victor) {
+        String squad = victor.policy.squadId;
+        for (HumanAiState st : active.values()) {
+            boolean sameSquad = squad != null && !squad.isBlank() && squad.equals(st.policy.squadId);
+            if (st.isCompanion || st.duelMode || st.stance != HumanAiState.Stance.HOSTILE
+                    || !(st == victor || sameSquad || fallen.equals(st.targetUuid))) {
+                continue;
+            }
+            st.threatTable.remove(fallen);
+            if (fallen.equals(st.targetUuid)) {
+                st.targetUuid = null;
+                st.targetName = null;
+            }
+            if (st.threatTable.isEmpty()) {
+                st.walkingAwayTicks = HpCombatPolicy.WALK_AWAY_TICKS;
+                st.walkAwayStartTick = serverTick + 1L; // the deadly blow itself does not call it back
+                st.walkAwayTargetName = fallenName;
+                st.walkAwayReason = HpCombatPolicy.LEAVE_AFTER_VICTORY;
+            }
+        }
     }
 
     private static boolean isBossDeathSource(DamageSource source) {

@@ -377,7 +377,7 @@ class TestPhaseHtQuests(unittest.IsolatedAsyncioTestCase):
             await mem.close()
 
     async def test_ht24_quest_guides_complete_rotation_no_coords_and_worker_hint(self) -> None:
-        """HT-24: Every pool target + God decree has >=2 EN & >=2 VI tips, rotates, leaks no coords, respects self_only."""
+        """HT-24: Every pool target + God decree has >=2 tips, rotates, leaks no coords, respects self_only."""
         book = QuestGuideBook(Path(__file__).resolve().parent.parent / "personas" / "quest_guides.yaml")
         all_targets: set[tuple[str, str]] = {("slay_bandit", "any")}
         for pool in list(REGULAR_QUEST_POOLS.values()) + list(REDEMPTION_QUEST_POOLS.values()):
@@ -388,18 +388,17 @@ class TestPhaseHtQuests(unittest.IsolatedAsyncioTestCase):
             entry = book.get_guide(qtype, target)
             self.assertIsNotNone(entry, f"Missing quest guide for {(qtype, target)}")
             assert entry is not None
-            self.assertGreaterEqual(len(entry["tips_en"]), 2, f"<2 EN tips for {(qtype, target)}")
-            self.assertGreaterEqual(len(entry["tips_vi"]), 2, f"<2 VI tips for {(qtype, target)}")
+            self.assertGreaterEqual(len(entry["tips"]), 2, f"<2 tips for {(qtype, target)}")
 
         # Rotation without repeating last tip
-        t1 = book.next_tip("P01", "deliver_item", "minecraft:pumpkin", "en")
-        t2 = book.next_tip("P01", "deliver_item", "minecraft:pumpkin", "en")
+        t1 = book.next_tip("P01", "deliver_item", "minecraft:pumpkin")
+        t2 = book.next_tip("P01", "deliver_item", "minecraft:pumpkin")
         self.assertNotEqual(t1, t2, "Sequential guide tips must rotate without repeating")
 
         # Worker hint ONLY when that worker is hired and NOT self_only
-        no_hire = book.next_tip("P02", "deliver_item", "minecraft:wheat", "en", hired_workers=set(), self_only=False)
-        with_hire = book.next_tip("P03", "deliver_item", "minecraft:wheat", "en", hired_workers={"tomas"}, self_only=False)
-        self_only_tip = book.next_tip("P04", "deliver_item", "minecraft:wheat", "en", hired_workers={"tomas"}, self_only=True)
+        no_hire = book.next_tip("P02", "deliver_item", "minecraft:wheat", hired_workers=set(), self_only=False)
+        with_hire = book.next_tip("P03", "deliver_item", "minecraft:wheat", hired_workers={"tomas"}, self_only=False)
+        self_only_tip = book.next_tip("P04", "deliver_item", "minecraft:wheat", hired_workers={"tomas"}, self_only=True)
         self.assertNotIn("Tomas", no_hire)
         self.assertIn("Tomas", with_hire)
         self.assertNotIn("Tomas", self_only_tip)

@@ -137,6 +137,15 @@ from someone else's Carpet bot: leave it untouched rather than deleting by name.
   Already placed permanent construction is not rolled back.
 - Kestrel undelivered trips close with refunds: unused proportional guide fee;
   full paid fee for other undelivered services. Refund delivery does not wake Kestrel.
+- A letter to a merchant that is still on its way is cancelled and its fee returned.
+  Merchants who live in the village move out for good, like every other removed NPC;
+  players may invite them again after OFF.
+- The fee of a building job that is cut short comes back in full (`job_fee` in the
+  builder contract). A cancellation already under way is settled first, for the
+  unbuilt share only; while its result is unknown the switch stays pending.
+- A practice duel ends at once: the player gets back health, hunger and effects. Its
+  five seconds of rest still run out while NPCs are switched off.
+- Experience of hired companions (`companion_bonds`) is kept.
 - Offers, trials, wake queues, chat sessions and pending divine/build requests are
   discarded. No automatic re-hire or replay when OFF.
 

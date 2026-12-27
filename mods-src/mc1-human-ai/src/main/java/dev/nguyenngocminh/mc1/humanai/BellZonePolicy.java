@@ -36,10 +36,10 @@ public final class BellZonePolicy {
         return kind;
     }
 
-    public static String text(Notice kind, boolean vietnamese) {
+    public static String text(Notice kind) {
         return switch (kind) {
-            case ENTER -> vietnamese ? "🔔 Vùng Bell: cướp không xuất hiện ở đây." : "🔔 Bell zone: no new outlaws here.";
-            case LEAVE -> vietnamese ? "Bạn đã rời vùng Bell." : "You left the Bell zone.";
+            case ENTER -> "🔔 Bell zone: no new outlaws here.";
+            case LEAVE -> "You left the Bell zone.";
             case NONE -> "";
         };
     }

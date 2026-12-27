@@ -40,6 +40,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CommandBlock;
+import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.JigsawBlock;
 import net.minecraft.world.level.block.LightBlock;
@@ -49,6 +50,7 @@ import net.minecraft.world.level.block.StructureBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -98,6 +100,8 @@ public final class BuilderJobManager {
         public BlockPos pos1;
         public BlockPos pos2;
         public BlockPos dest;
+        BlockPos bridgeStart; // the bank named in the last bridge quote; walking to the other one does not move the job
+        long bridgeStartTick;
         public int wireframeTicks;
         public String dimId = "minecraft:overworld";
     }
@@ -165,6 +169,7 @@ public final class BuilderJobManager {
         BridgePlan bridge; // BRIDGE: queued one column at a time, so the length does not matter
         String bridgeMaterial = "";
         int bridgeNext;
+        int fallWatch; // ticks to wait for sand and gravel above the headroom of the current bridge column
         int waitingForSupport; // ops put back in a row because nothing holds them yet
         int leftOut;
         final NpcNavigator.NavSession navSession = new NpcNavigator.NavSession();
@@ -213,6 +218,7 @@ public final class BuilderJobManager {
         return names;
     }
     private final Map<String, CachedEstimate> cachedEstimates = new ConcurrentHashMap<>();
+    private final Map<String, Outline> outlines = new ConcurrentHashMap<>();
     private final Map<String, Long> wandClickCooldown = new ConcurrentHashMap<>();
     private final Map<String, BellClaim> bellClaims = new ConcurrentHashMap<>();
     private final Map<String, Long> bramIdleTicks = new ConcurrentHashMap<>();
@@ -314,7 +320,10 @@ public final class BuilderJobManager {
         return path.endsWith("_ore") || path.equals("ancient_debris");
     }
 
-    private record FlattenPlan(List<BlockOp> ops, int skippedOres) {}
+    private record FlattenPlan(List<BlockOp> ops, int skippedOres, int liquids) {}
+
+    /** leftOut: containers of the file that are not built, because their contents could not be paid for. */
+    private record BlueprintPlan(List<BlockOp> ops, int leftOut) {}
 
     /** True while Bram has a job that is not paused: he is immortal then, so water must not stop him. */
     public boolean isWorking(String botName) {
@@ -420,6 +429,7 @@ public final class BuilderJobManager {
         } else {
             sel.pos1 = clicked.immutable();
             sel.pos2 = null;
+            sel.bridgeStart = null;
             sel.wireframeTicks = 300;
             sp.level().playSound(null, clicked, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.9f, 1.05f);
             sp.sendSystemMessage(
@@ -588,13 +598,16 @@ public final class BuilderJobManager {
         if (pos.distSqr(sp.blockPosition()) > 64.0 * 64.0) {
             return "ERR too_far";
         }
-        switch (which.toLowerCase(Locale.ROOT)) {
-            case "pos1" -> {
+        String marker = which.toLowerCase(Locale.ROOT);
+        if (marker.startsWith("floor")) pos = pos.below(); // "beneath your boots": the ground itself, like a click with the wand
+        switch (marker) {
+            case "pos1", "floor1" -> {
                 sel.pos1 = pos;
+                sel.bridgeStart = null;
                 sel.wireframeTicks = 400;
                 return "POS1 " + pos.getX() + " " + pos.getY() + " " + pos.getZ();
             }
-            case "pos2" -> {
+            case "pos2", "floor2" -> {
                 sel.pos2 = pos;
                 sel.wireframeTicks = 500;
                 return "POS2 " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " VOL " + estimateVolume(sel);
@@ -612,9 +625,9 @@ public final class BuilderJobManager {
     public String setCenteredBox(MinecraftServer server, String playerName, int radiusXZ, int heightUp) {
         ServerPlayer sp = findPlayer(server, playerName);
         if (sp == null) return "ERR offline";
-        int r = Math.max(2, Math.min(15, radiusXZ));
+        int r = Math.max(2, Math.min((H6BramPolicy.BUILD_MAX_WIDTH - 1) / 2, radiusXZ));
         int h = Math.max(3, Math.min(18, heightUp));
-        BlockPos center = sp.blockPosition();
+        BlockPos center = sp.blockPosition().below(); // the ground becomes the floor, not a new layer on top of it
         String pKey = sp.getScoreboardName().toLowerCase(Locale.ROOT);
         Selection sel = selections.computeIfAbsent(pKey, k -> new Selection());
         sel.dimId = sp.level().dimension().identifier().toString();
@@ -805,8 +818,14 @@ public final class BuilderJobManager {
             BridgeOffer offer = planBridge(owner, sel, blueprintName);
             if (!offer.error().isEmpty()) return "ERR " + offer.error();
             BlockPos s = offer.start();
+            sel.bridgeStart = s;
+            sel.bridgeStartTick = tickCounter;
+            outlines.put(oKey, new Outline(ownerDim, BuildPreviewPolicy.bridge(offer.plan().toArray())));
+            Map<String, Integer> need = Map.of(offer.material().block(), offer.blocks(), "torch", offer.torches());
             return "ESTIMATE ops=" + (offer.blocks() + offer.torches()) + " length=" + offer.plan().columns()
+                    + " walk=" + offer.plan().columns()
                     + " start=" + s.getX() + "," + s.getY() + "," + s.getZ()
+                    + OUTLINE_FIELD + " " + BuildPreviewPolicy.missingField(need, supplies(owner.level(), owner, oKey, s))
                     + " mats=" + offer.material().block() + ":" + offer.blocks()
                     + (offer.torches() > 0 ? ",torch:" + offer.torches() : "");
         }
@@ -816,9 +835,11 @@ public final class BuilderJobManager {
             }
             Rotation rot = parseRotation(rotationName);
             BlockPos bpAnchor = (sel != null && sel.pos1 != null) ? sel.pos1 : owner.blockPosition().offset(2, 0, 2);
-            List<BlockOp> ops = loadOrGenerateBlueprintOps(owner.level(), bpAnchor, blueprintName, rot);
-            if (ops.isEmpty()) return "ERR unknown_blueprint";
-            if (H6BramPolicy.isTooManyOps(false, ops.size())) return "ERR too_many_ops";
+            BlueprintPlan plan = loadOrGenerateBlueprintOps(owner.level(), bpAnchor, blueprintName, rot);
+            if (plan.ops().isEmpty()) return "ERR unknown_blueprint";
+            if (H6BramPolicy.isTooManyOps(false, plan.ops().size())) return "ERR too_many_ops";
+            List<BlockOp> ops = withoutFinished(owner.level(), plan.ops());
+            if (ops.isEmpty()) return "ERR nothing_to_do";
             if (ops.stream().anyMatch(op -> owner.level().isOutsideBuildHeight(op.pos))) return "ERR out_of_world";
             String ownedBy = findOtherOwnerInOps(owner.level(), ops, oKey);
             if (ownedBy != null) return "ERR owned_by " + ownedBy;
@@ -828,7 +849,10 @@ public final class BuilderJobManager {
                     ops, 0, tickCounter
             ));
             Map<String, Integer> mats = summarizeMaterials(ops);
-            return "ESTIMATE ops=" + ops.size() + " mats=" + formatMats(mats);
+            outlines.put(oKey, new Outline(ownerDim, boxAround(plan.ops())));
+            return "ESTIMATE ops=" + ops.size() + " walk=" + walkingDistance(ops) + " start=" + coords(bpAnchor)
+                    + OUTLINE_FIELD + " " + missingMaterials(owner.level(), owner, oKey, bpAnchor, ops, new HashMap<>(), false)
+                    + (plan.leftOut() > 0 ? " left_out=" + plan.leftOut() : "") + " mats=" + formatMats(mats);
         }
         if (sel == null || sel.pos1 == null || sel.pos2 == null) {
             return "ERR no_selection";
@@ -848,6 +872,7 @@ public final class BuilderJobManager {
             return "ERR block_entity";
         }
         int skippedOres = 0;
+        int liquids = 0;
         List<BlockOp> ops;
         if (m.equals("move")) {
             ops = planMoveOps(owner.level(), sel, sel.dest != null ? sel.dest : owner.blockPosition().offset(2, 0, 2));
@@ -857,6 +882,7 @@ public final class BuilderJobManager {
             FlattenPlan fp = planFlattenOps(owner.level(), sel);
             ops = fp.ops();
             skippedOres = fp.skippedOres();
+            liquids = fp.liquids();
         }
         if (ops.isEmpty()) return "ERR nothing_to_do";
         if (H6BramPolicy.isTooManyOps(m.equals("move"), ops.size())) return "ERR too_many_ops";
@@ -867,7 +893,122 @@ public final class BuilderJobManager {
                 m.toUpperCase(Locale.ROOT), blueprintName == null ? "" : blueprintName, rotationName == null ? "north" : rotationName,
                 ownerDim, estAnchor, sel.pos1, sel.pos2, sel.dest, ops, skippedOres, tickCounter
         ));
-        return "ESTIMATE ops=" + ops.size() + " mats=none" + (skippedOres > 0 ? " skipped_ores=" + skippedOres : "");
+        outlines.put(oKey, new Outline(ownerDim, boxAround(ops)));
+        boolean needsFill = ops.stream().anyMatch(op -> op.consumeMaterial);
+        return "ESTIMATE ops=" + ops.size() + " walk=" + walkingDistance(ops) + " start=" + coords(estAnchor)
+                + " size=" + dx + "x" + dy + "x" + dz + (liquids > 0 ? " liquids=" + liquids : "") + OUTLINE_FIELD
+                + (needsFill ? " " + missingMaterials(owner.level(), owner, oKey, estAnchor, ops, new HashMap<>(), true) : "") + " mats=none"
+                + (skippedOres > 0 ? " skipped_ores=" + skippedOres : "");
+    }
+
+    // ------------------------------------------------------------------ preview: missing materials and outline
+
+    private static final String OUTLINE_FIELD = " outline=" + BuildPreviewPolicy.OUTLINE_TICKS / 20;
+
+    /** Glowing edges of the work last asked about; only its owner sees them. */
+    private static final class Outline {
+        final String dimId;
+        final List<double[]> points;
+        int ticks = BuildPreviewPolicy.OUTLINE_TICKS;
+
+        Outline(String dimId, List<double[]> points) {
+            this.dimId = dimId;
+            this.points = points;
+        }
+    }
+
+    public String showOutline(MinecraftServer server, String ownerName) {
+        ServerPlayer owner = findPlayer(server, ownerName);
+        Outline outline = owner == null ? null : outlines.get(owner.getScoreboardName().toLowerCase(Locale.ROOT));
+        if (outline == null || !outline.dimId.equals(owner.level().dimension().identifier().toString())) return "ERR no_outline";
+        outline.ticks = BuildPreviewPolicy.OUTLINE_TICKS;
+        return "OUTLINE";
+    }
+
+    private void tickOutlines(MinecraftServer server) {
+        if (tickCounter % BuildPreviewPolicy.OUTLINE_EVERY_TICKS != 0) return;
+        for (Map.Entry<String, Outline> entry : outlines.entrySet()) {
+            Outline outline = entry.getValue();
+            if (outline.ticks <= 0) continue;
+            outline.ticks -= BuildPreviewPolicy.OUTLINE_EVERY_TICKS;
+            ServerPlayer owner = findPlayer(server, entry.getKey());
+            if (owner == null || !outline.dimId.equals(owner.level().dimension().identifier().toString())) continue;
+            for (double[] p : outline.points) {
+                owner.level().sendParticles(owner, ParticleTypes.END_ROD, true, true, p[0], p[1], p[2], 1, 0, 0, 0, 0);
+            }
+        }
+    }
+
+    /** Box around the work. A moved building shows at its target only. */
+    private static List<double[]> boxAround(List<BlockOp> ops) {
+        boolean moves = ops.stream().anyMatch(op -> op.expectedPrevState != null && !op.targetState.isAir());
+        int[] min = {Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE}, max = {Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE};
+        for (BlockOp op : ops) {
+            if (moves && op.targetState.isAir()) continue;
+            int[] at = {op.pos.getX(), op.pos.getY(), op.pos.getZ()};
+            for (int k = 0; k < 3; k++) {
+                min[k] = Math.min(min[k], at[k]);
+                max[k] = Math.max(max[k], at[k]);
+            }
+        }
+        return BuildPreviewPolicy.box(min[0], min[1], min[2], max[0], max[1], max[2]);
+    }
+
+    /** What the owner still has to bring for the blocks Bram has not built yet. */
+    public String missingForJob(MinecraftServer server, String botName) {
+        ActiveJob job = activeJobs.get(botName.toLowerCase(Locale.ROOT));
+        ServerLevel level = job == null ? null : resolveLevel(server, job.dimId);
+        if (level == null) return "IDLE";
+        Map<String, Integer> need = new HashMap<>();
+        if (job.bridge != null) {
+            int[] rest = bridgeNeeds(level, job.bridge, job.bridgeNext);
+            need.put(job.bridgeMaterial, rest[0]);
+            need.put("torch", rest[1]);
+        }
+        return "MISSING " + missingMaterials(level, findPlayer(server, job.ownerName), job.ownerName.toLowerCase(Locale.ROOT),
+                job.anchor, job.queue, need, job.mode.equals("FLATTEN"));
+    }
+
+    /** Compares what these ops will really take with what {@link #consumeMaterialFromOwnerOrChest} would find. */
+    private String missingMaterials(ServerLevel level, ServerPlayer owner, String ownerLower, BlockPos anchor,
+                                    Iterable<BlockOp> ops, Map<String, Integer> need, boolean levelling) {
+        int dug = 0;
+        for (BlockOp op : ops) {
+            BlockState there = level.isLoaded(op.pos) ? level.getBlockState(op.pos) : Blocks.AIR.defaultBlockState();
+            if (op.targetState.isAir()) {
+                if (there.is(Blocks.DIRT) || there.is(Blocks.GRASS_BLOCK) || there.is(Blocks.STONE) || there.is(Blocks.COBBLESTONE)) dug++;
+                continue;
+            }
+            if (!op.consumeMaterial || op.requiredItem == null || op.requiredItem == Items.AIR) continue;
+            if (there.is(op.targetState.getBlock())
+                    && (pieces(there) >= pieces(op.targetState) || level.getBlockEntity(op.pos) != null)) continue; // stands or is only turned
+            need.merge(BuiltInRegistries.ITEM.getKey(op.requiredItem).getPath(), 1, Integer::sum);
+        }
+        if (need.isEmpty()) return "missing=none";
+        Map<String, Integer> have = supplies(level, owner, ownerLower, anchor);
+        // Levelling digs first, stores it, and fills holes with dirt or cobblestone
+        if (levelling) have.merge("dirt", dug + have.getOrDefault("cobblestone", 0), Integer::sum);
+        return BuildPreviewPolicy.missingField(need, have);
+    }
+
+    /** Item counts in the owner's inventory and in every container the builder takes from. */
+    private Map<String, Integer> supplies(ServerLevel level, ServerPlayer owner, String ownerLower, BlockPos anchor) {
+        List<Container> stores = new ArrayList<>();
+        if (owner != null) stores.add(owner.getInventory());
+        for (BlockPos p : BlockPos.betweenClosed(anchor.offset(-12, -4, -12), anchor.offset(12, 6, 12))) {
+            if (!(level.getBlockEntity(p) instanceof Container cont)) continue;
+            if (BUILD_OWNERSHIP_ENABLED && findOtherOwnerAt(level, p, ownerLower) != null) continue;
+            if (cont instanceof RandomizableContainerBlockEntity r && r.getLootTable() != null) continue; // looking would roll the loot
+            stores.add(cont);
+        }
+        Map<String, Integer> have = new HashMap<>();
+        for (Container store : stores) {
+            for (int i = 0; i < store.getContainerSize(); i++) {
+                ItemStack st = store.getItem(i);
+                if (!st.isEmpty()) have.merge(BuiltInRegistries.ITEM.getKey(st.getItem()).getPath(), st.getCount(), Integer::sum);
+            }
+        }
+        return have;
     }
 
     private record BridgeOffer(
@@ -879,28 +1020,37 @@ public final class BuilderJobManager {
         return key == null ? Blocks.AIR : BuiltInRegistries.BLOCK.getValue(key);
     }
 
-    /** Bridge between the two marked bank blocks. It starts at the bank nearer to the owner, where the chest stands. */
+    /** Bridge between the two marked bank blocks. It starts at the bank nearer to the owner when he asked for the price. */
     private BridgeOffer planBridge(ServerPlayer owner, Selection sel, String materialName) {
         ServerLevel level = owner.level();
         if (sel == null || sel.pos1 == null || sel.pos2 == null) return bridgeError("no_selection");
         if (!level.dimension().identifier().toString().equals(sel.dimId)) return bridgeError("wrong_dimension");
-        boolean fromFirst = owner.blockPosition().distSqr(sel.pos1) <= owner.blockPosition().distSqr(sel.pos2);
+        boolean quoted = sel.bridgeStart != null && tickCounter - sel.bridgeStartTick <= H6BramPolicy.QUOTE_TICKS
+                && (sel.bridgeStart.equals(sel.pos1) || sel.bridgeStart.equals(sel.pos2));
+        boolean fromFirst = quoted ? sel.bridgeStart.equals(sel.pos1)
+                : owner.blockPosition().distSqr(sel.pos1) <= owner.blockPosition().distSqr(sel.pos2);
         BlockPos a = fromFirst ? sel.pos1 : sel.pos2, b = fromFirst ? sel.pos2 : sel.pos1;
         BridgePlan plan = new BridgePlan(a.getX(), a.getY(), a.getZ(), b.getX(), b.getY(), b.getZ());
         if (!plan.problem().isEmpty()) return bridgeError(plan.problem());
         List<BridgePlan.Material> choice = BridgePlan.materials(materialName == null ? "" : materialName.toLowerCase(Locale.ROOT));
         if (choice.isEmpty()) return bridgeError("unknown_material");
+        int[] needs = bridgeNeeds(level, plan, 0);
+        return new BridgeOffer("", plan, mostPlentiful(owner, a, choice), a, needs[0], needs[1]);
+    }
+
+    /** Blocks and torches for the columns from this one on. */
+    private static int[] bridgeNeeds(ServerLevel level, BridgePlan plan, int fromColumn) {
         int blocks = 0, torches = 0;
-        for (int i = 0; i < plan.columns(); i++) {
+        for (int i = fromColumn; i < plan.columns(); i++) {
             for (BridgePlan.Cell c : plan.column(i)) {
                 if (c.kind() == BridgePlan.Kind.CLEAR) continue;
                 BlockPos p = new BlockPos(c.x(), c.y(), c.z());
-                if (level.isLoaded(p) && !level.getBlockState(p).canBeReplaced()) continue; // the ground carries it here
+                if (level.isLoaded(p) && !isPlant(level.getBlockState(p))) continue; // the ground carries it here
                 if (c.kind() == BridgePlan.Kind.TORCH) torches++;
                 else blocks++;
             }
         }
-        return new BridgeOffer("", plan, mostPlentiful(owner, a, choice), a, blocks, torches);
+        return new int[]{blocks, torches};
     }
 
     private static BridgeOffer bridgeError(String code) {
@@ -946,8 +1096,12 @@ public final class BuilderJobManager {
                 findPlayer(server, waiting.ownerName) != null)) {
             return "ERR busy";
         }
+        if (waiting != null && activeJobs.containsKey(bKey + PARKED_SEP + waiting.ownerName.toLowerCase(Locale.ROOT))) {
+            return "ERR busy"; // his owner already has a parked job, which would be lost
+        }
 
         String oKey = owner.getScoreboardName().toLowerCase(Locale.ROOT);
+        if (activeJobs.containsKey(bKey + PARKED_SEP + oKey)) return "ERR busy"; // the old job of this owner comes first
         Selection sel = selections.get(oKey);
         String m = mode.toUpperCase(Locale.ROOT);
         ServerLevel level = owner.level();
@@ -984,8 +1138,14 @@ public final class BuilderJobManager {
             anchor = cacheHit ? cached.anchor() : ((sel != null && sel.pos1 != null) ? sel.pos1 : owner.blockPosition().offset(3, 0, 3));
             sourceCenter = anchor;
             Rotation rot = parseRotation(rotationName);
-            planned = cacheHit ? new ArrayList<>(cached.ops()) : loadOrGenerateBlueprintOps(level, anchor, blueprintName, rot);
-            if (planned.isEmpty()) return "ERR unknown_blueprint";
+            if (cacheHit) {
+                planned = new ArrayList<>(cached.ops());
+            } else {
+                BlueprintPlan plan = loadOrGenerateBlueprintOps(level, anchor, blueprintName, rot);
+                if (plan.ops().isEmpty()) return "ERR unknown_blueprint";
+                planned = withoutFinished(level, plan.ops());
+                if (planned.isEmpty()) return "ERR nothing_to_do";
+            }
             if (planned.stream().anyMatch(op -> level.isOutsideBuildHeight(op.pos))) return "ERR out_of_world";
             label = "Blueprint:" + blueprintName + (rot == Rotation.NONE ? "" : "@" + rotationName);
         } else if (m.equals("MOVE")) {
@@ -1035,7 +1195,7 @@ public final class BuilderJobManager {
         // Physical safety guard (always active, independent of MC1_BUILD_OWNERSHIP):
         // never plan to overwrite protected blocks (bedrock, portals, spawners, vaults, beacons, shulkers) or any BlockEntity!
         for (BlockOp op : planned) {
-            if (!op.targetState.isAir() && isProtectedTarget(level, op.pos)) {
+            if (!op.targetState.isAir() && !stands(level, op) && isProtectedTarget(level, op.pos)) {
                 return "ERR blocked_target " + op.pos.getX() + " " + op.pos.getY() + " " + op.pos.getZ();
             }
         }
@@ -1060,6 +1220,7 @@ public final class BuilderJobManager {
             activeJobs.put(bKey + PARKED_SEP + waiting.ownerName.toLowerCase(Locale.ROOT), waiting);
         }
         activeJobs.put(bKey, job);
+        if (outlines.get(oKey) instanceof Outline shown) shown.ticks = 0;
         lastBramOwner.put(bKey, owner.getScoreboardName());
         bramIdleTicks.remove(bKey);
         if ("MOVE".equals(m)) {
@@ -1110,7 +1271,21 @@ public final class BuilderJobManager {
         for (String name : new ArrayList<>(activeJobs.keySet())) cancelJob(server, name);
     }
 
-    public void cancelJob(MinecraftServer server, String botName) {
+    public String pauseJob(String botName) {
+        ActiveJob job = activeJobs.get(botName.toLowerCase(Locale.ROOT));
+        if (job == null) return "ERR no_job";
+        if (!job.paused) {
+            job.paused = true;
+            job.pauseReason = "asked";
+        } else if ("server_restarted".equals(job.pauseReason)) {
+            job.restoredPauseReason = "asked";
+        }
+        job.dirty = true;
+        return "PAUSED " + job.label + " remaining=" + job.queue.size();
+    }
+
+    /** @return the share of the job that was not built, in 1/10000; 0 when there was no job. */
+    public int cancelJob(MinecraftServer server, String botName) {
         ActiveJob job = activeJobs.get(botName.toLowerCase(Locale.ROOT));
         if (job != null && server != null) {
             ServerPlayer bot = findPlayer(server, job.botName);
@@ -1133,6 +1308,7 @@ public final class BuilderJobManager {
                 savePersistedJobs(server);
             }
         }
+        return job == null ? 0 : H6BramPolicy.unbuiltShare(job.doneOps, job.totalOps);
     }
 
     public void onAfterWorldSave(MinecraftServer server) {
@@ -1272,6 +1448,7 @@ public final class BuilderJobManager {
         }
         tickCounter++;
         tickWireframes(server);
+        tickOutlines(server);
         if (bramContractV2Enabled) {
             for (String candidate : new String[]{"bram", "rurik"}) {
                 ServerPlayer onlineB = findPlayer(server, candidate);
@@ -1321,9 +1498,16 @@ public final class BuilderJobManager {
             int parkedAt = bKey.indexOf(PARKED_SEP);
             if (parkedAt >= 0) {
                 String builderKey = bKey.substring(0, parkedAt);
-                if (!activeJobs.containsKey(builderKey) && findPlayer(server, job.ownerName) != null) {
+                if (findPlayer(server, job.ownerName) == null) continue;
+                ActiveJob front = activeJobs.get(builderKey);
+                String frontParked = front == null ? "" : builderKey + PARKED_SEP + front.ownerName.toLowerCase(Locale.ROOT);
+                // A resting job of an owner who left steps aside again for the one whose owner is here
+                if (front == null || (!activeJobs.containsKey(frontParked) && H6BramPolicy.canParkJob(
+                        bramContractV2Enabled, front.paused, front.dirty, false, findPlayer(server, front.ownerName) != null))) {
                     activeJobs.remove(bKey);
                     activeJobs.put(builderKey, job);
+                    if (front != null) activeJobs.put(frontParked, front);
+                    jobsStateDirty = true;
                 }
                 continue;
             }
@@ -1334,25 +1518,10 @@ public final class BuilderJobManager {
             }
             ServerPlayer bot = findPlayer(server, job.botName);
             if (bot == null || bot.isRemoved()) {
-                if (H6BramPolicy.keepJobWithoutBuilder(bramContractV2Enabled, "server_restarted".equals(job.pauseReason))) {
-                    job.builderWasAway = true;
-                    continue;
-                }
-                activeJobs.remove(bKey);
-                ServerLevel lvl = resolveLevel(server, job.dimId);
-                if (lvl != null) {
-                    cleanupScaffolding(lvl, job);
-                    refundEscrowToChest(server, lvl, job);
-                    releaseMoveForcedChunks(lvl, job);
-                }
-                if ("MOVE".equals(job.mode)) {
-                    jobsStateDirty = true;
-                } else {
-                    savePersistedJobs(server);
-                }
+                job.builderWasAway = true; // the job is paid for: it waits until he is called back or cancelled
                 continue;
             }
-            if (bramContractV2Enabled && job.builderWasAway && !job.paused) {
+            if (job.builderWasAway && !job.paused) {
                 job.builderWasAway = false;
                 returnToSite(server, bot, job);
                 continue;
@@ -1463,6 +1632,10 @@ public final class BuilderJobManager {
             return;
         }
 
+        if (job.fallWatch > 0 && job.bridgeNext > 0 && (job.queue.isEmpty() || !job.queue.peekFirst().targetState.isAir())) {
+            watchHeadroom(level, job);
+            return;
+        }
         if (job.bridge != null && job.queue.isEmpty() && job.bridgeNext < job.bridge.columns()) {
             int[] mid = job.bridge.middle(job.bridgeNext);
             BlockPos ahead = new BlockPos(mid[0], mid[1], mid[2]);
@@ -1535,7 +1708,9 @@ public final class BuilderJobManager {
         if (next == null) return;
 
         // Skip no-op blocks instantly (already matching state!), and never build a bridge over somebody's block
-        if (level.getBlockState(next.pos).equals(next.targetState)
+        BlockState there = level.getBlockState(next.pos);
+        if (stands(level, next)
+                || ("BLUEPRINT".equals(job.mode) && there.is(next.targetState.getBlock()) && pieces(there) > pieces(next.targetState))
                 || (job.bridge != null && !next.targetState.isAir() && !level.getBlockState(next.pos).canBeReplaced())) {
             job.queue.pollFirst();
             job.doneOps++;
@@ -1640,7 +1815,9 @@ public final class BuilderJobManager {
 
         // 6. Strict Survival Material Consumption (Owner Inventory OR Nearby Supply Chest within 12m!)
         BlockState placing = next.targetState;
-        if (next.consumeMaterial && next.requiredItem != null && next.requiredItem != Items.AIR) {
+        // The same block turned or joined another way (a fence, a stair) is already paid for
+        boolean onlyTurned = "BLUEPRINT".equals(job.mode) && dug.is(next.targetState.getBlock()) && pieces(dug) == pieces(next.targetState);
+        if (next.consumeMaterial && !onlyTurned && next.requiredItem != null && next.requiredItem != Items.AIR) {
             ServerPlayer owner = findPlayer(server, job.ownerName);
             boolean paid = false;
             if (job.mode.equals("FLATTEN") && job.reclaimedFill > 0) {
@@ -1661,17 +1838,8 @@ public final class BuilderJobManager {
                 return;
             }
             if (!paid) {
-                job.paused = true;
-                job.pauseReason = next.requiredItem.getDefaultInstance().getHoverName().getString();
-                if (owner != null) {
-                    owner.sendSystemMessage(
-                            Component.literal("✦ " + job.botName + " needs more " + job.pauseReason
-                                    + ". Stock a chest and say '@bram resume'.")
-                                    .withStyle(ChatFormatting.YELLOW),
-                            false
-                    );
-                }
-                HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] BUILDER_PAUSED {} missing={}", job.botName, job.pauseReason);
+                String missing = next.requiredItem.getDefaultInstance().getHoverName().getString();
+                pauseAt(server, job, missing, job.anchor, "put more " + missing + " in a chest within 12 blocks of here");
                 logWorkerInterrupted(job, "missing_materials");
                 return;
             }
@@ -1793,12 +1961,19 @@ public final class BuilderJobManager {
             BlockPos p = new BlockPos(c.x(), c.y(), c.z());
             BlockState now = level.getBlockState(p);
             if (c.kind() == BridgePlan.Kind.CLEAR) {
+                if (now.getBlock() instanceof FallingBlock || level.getBlockState(p.above()).getBlock() instanceof FallingBlock) {
+                    job.fallWatch = FALL_WATCH_TICKS;
+                }
                 if (now.isAir() || now.getBlock() instanceof LiquidBlock) continue;
                 job.queue.add(new BlockOp(p, Blocks.AIR.defaultBlockState(), false, Items.AIR));
                 job.totalOps++;
                 continue;
             }
-            if (!now.canBeReplaced()) continue;
+            if (!isPlant(now)) continue;
+            if (!now.canBeReplaced()) {
+                job.queue.add(new BlockOp(p, Blocks.AIR.defaultBlockState(), false, Items.AIR));
+                job.totalOps++;
+            }
             Block block = switch (c.kind()) {
                 case SLAB -> blockById(m.slab());
                 case RAIL -> blockById(m.rail());
@@ -1810,9 +1985,76 @@ public final class BuilderJobManager {
         job.dirty = true;
     }
 
+    private static final int FALL_WATCH_TICKS = 20;
+
+    /** Sand and gravel slide into the headroom after it was dug: dig again until nothing has fallen for a second. */
+    private static void watchHeadroom(ServerLevel level, ActiveJob job) {
+        job.fallWatch--;
+        List<BlockOp> fallen = new ArrayList<>();
+        for (BridgePlan.Cell c : job.bridge.column(job.bridgeNext - 1)) {
+            BlockPos p = new BlockPos(c.x(), c.y(), c.z());
+            if (c.kind() == BridgePlan.Kind.CLEAR && level.getBlockState(p).getBlock() instanceof FallingBlock) {
+                fallen.add(new BlockOp(p, Blocks.AIR.defaultBlockState(), false, Items.AIR));
+            }
+        }
+        if (fallen.isEmpty()) return;
+        for (int i = fallen.size() - 1; i >= 0; i--) job.queue.addFirst(fallen.get(i)); // from the top down
+        job.totalOps += fallen.size();
+        job.fallWatch = FALL_WATCH_TICKS;
+        job.dirty = true;
+    }
+
+    /** Air, water and small plants: they carry no walkway, and nobody misses them. */
+    private static boolean isPlant(BlockState st) {
+        Block b = st.getBlock();
+        return st.canBeReplaced() || st.is(BlockTags.FLOWERS) || st.is(BlockTags.SAPLINGS)
+                || b == Blocks.LILY_PAD || b == Blocks.SUGAR_CANE || b == Blocks.CACTUS || b == Blocks.KELP || b == Blocks.KELP_PLANT
+                || b == Blocks.BAMBOO || b == Blocks.BAMBOO_SAPLING || b == Blocks.BROWN_MUSHROOM || b == Blocks.RED_MUSHROOM
+                || b == Blocks.SWEET_BERRY_BUSH;
+    }
+
     /** Terrain and plants only: anything a player may have built is left to its owner. */
     private static boolean isBridgeClearable(BlockState st) {
-        return st.canBeReplaced() || st.is(BlockTags.FLOWERS) || NpcWaterHelper.isNaturalDiggableBlock(st.getBlock());
+        return isPlant(st) || NpcWaterHelper.isNaturalDiggableBlock(st.getBlock());
+    }
+
+    /** True when the block an op wants is already there. A furnace or sign counts in any state, so it is never replaced. */
+    private static boolean stands(ServerLevel level, BlockOp op) {
+        BlockState now = level.getBlockState(op.pos);
+        return now.equals(op.targetState)
+                || (now.is(op.targetState.getBlock()) && level.getBlockEntity(op.pos) != null);
+    }
+
+    /** What is left of a blueprint of which a part already stands. Ops of one block (two slabs, four candles) follow each other. */
+    private static List<BlockOp> withoutFinished(ServerLevel level, List<BlockOp> ops) {
+        List<BlockOp> out = new ArrayList<>();
+        int to;
+        for (int from = 0; from < ops.size(); from = to) {
+            int todo = from;
+            for (to = from; to < ops.size() && ops.get(to).pos.equals(ops.get(from).pos); to++) {
+                if (stands(level, ops.get(to))) todo = to + 1;
+            }
+            out.addAll(ops.subList(todo, to));
+        }
+        return out;
+    }
+
+    /** Order in which the builder does not have to run back and forth across the site; ops of one block stay together. */
+    private static void sortForWalking(List<BlockOp> ops, int firstY) {
+        if (ops.isEmpty()) return;
+        int minX = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE;
+        for (BlockOp op : ops) {
+            minX = Math.min(minX, op.pos.getX());
+            maxX = Math.max(maxX, op.pos.getX());
+        }
+        BuildOrderPolicy order = new BuildOrderPolicy(minX, maxX, firstY);
+        ops.sort((a, b) -> order.compare(a.pos.getX(), a.pos.getY(), a.pos.getZ(), b.pos.getX(), b.pos.getY(), b.pos.getZ()));
+    }
+
+    private static int walkingDistance(List<BlockOp> ops) {
+        BuildOrderPolicy.Walk walk = new BuildOrderPolicy.Walk();
+        for (BlockOp op : ops) walk.to(op.pos.getX(), op.pos.getZ());
+        return (int) Math.ceil(walk.length());
     }
 
     /** Chests and barrels near the start of the job, each double chest once. */
@@ -2652,6 +2894,7 @@ public final class BuilderJobManager {
                     job.bridge = new BridgePlan(bridge[0], bridge[1], bridge[2], bridge[3], bridge[4], bridge[5]);
                     job.bridgeMaterial = jTag.getStringOr("bridgeMaterial", "oak_planks");
                     job.bridgeNext = jTag.getIntOr("bridgeNext", 0);
+                    job.fallWatch = FALL_WATCH_TICKS;
                 }
                 loadCompactQueue(jTag, job.queue, blockLookup);
                 ListTag qTag = jTag.getListOrEmpty("queue");
@@ -2804,6 +3047,7 @@ public final class BuilderJobManager {
     private static FlattenPlan planFlattenOps(ServerLevel level, Selection sel) {
         List<BlockOp> ops = new ArrayList<>();
         int skippedOres = 0;
+        int liquids = 0;
         int minX = Math.min(sel.pos1.getX(), sel.pos2.getX()), maxX = Math.max(sel.pos1.getX(), sel.pos2.getX());
         int minY = Math.min(sel.pos1.getY(), sel.pos2.getY()), maxY = Math.max(sel.pos1.getY(), sel.pos2.getY());
         int minZ = Math.min(sel.pos1.getZ(), sel.pos2.getZ()), maxZ = Math.max(sel.pos1.getZ(), sel.pos2.getZ());
@@ -2820,21 +3064,33 @@ public final class BuilderJobManager {
                         skippedOres++;
                         continue;
                     }
+                    if (isLiquid(level, p, st)) { // digging it changes nothing: it stays and costs nothing
+                        liquids++;
+                        continue;
+                    }
                     ops.add(new BlockOp(p, Blocks.AIR.defaultBlockState(), false, Items.AIR));
                 }
             }
         }
-        // Pass 2: Level floorY (fill air/water holes with dirt/cobblestone)
+        sortForWalking(ops, maxY);
+        // Pass 2: Level floorY (fill holes and puddles with dirt/cobblestone, but not the bed of a pond that stays)
+        List<BlockOp> fill = new ArrayList<>();
         for (int x = minX; x <= maxX; x++) {
             for (int z = minZ; z <= maxZ; z++) {
                 BlockPos p = new BlockPos(x, minY, z);
                 BlockState st = level.getBlockState(p);
-                if (st.isAir() || st.is(Blocks.WATER)) {
-                    ops.add(new BlockOp(p, Blocks.DIRT.defaultBlockState(), true, Items.DIRT));
+                if (st.canBeReplaced() && !isLiquid(level, p.above(), level.getBlockState(p.above()))) {
+                    fill.add(new BlockOp(p, Blocks.DIRT.defaultBlockState(), true, Items.DIRT));
                 }
             }
         }
-        return new FlattenPlan(ops, skippedOres);
+        sortForWalking(fill, minY);
+        ops.addAll(fill);
+        return new FlattenPlan(ops, skippedOres, liquids);
+    }
+
+    private static boolean isLiquid(ServerLevel level, BlockPos p, BlockState st) {
+        return !st.getFluidState().isEmpty() && st.getCollisionShape(level, p).isEmpty();
     }
 
     private static boolean isSecondaryMultiBlockPart(BlockState st) {
@@ -2904,7 +3160,7 @@ public final class BuilderJobManager {
         return dismantle;
     }
 
-    private List<BlockOp> loadOrGenerateBlueprintOps(ServerLevel level, BlockPos origin, String rawName, Rotation rot) {
+    private BlueprintPlan loadOrGenerateBlueprintOps(ServerLevel level, BlockPos origin, String rawName, Rotation rot) {
         // 1. Check custom / Git-mounted Vanilla Structure `.nbt` files first (zero restart needed!)
         Path nbtPath = findNbtBlueprintFile(rawName);
         if (nbtPath != null) {
@@ -2912,11 +3168,10 @@ public final class BuilderJobManager {
         }
         // 2. Fallback to built-in Fantasy blueprints (also supports 4-way rotation!)
         List<BlockOp> base = generateBlueprintOps(BlockPos.ZERO, rawName);
-        if (base.isEmpty()) return List.of();
-        return applyRotationAndOffset(base, origin, rot);
+        return new BlueprintPlan(applyRotationAndOffset(base, origin, rot), 0);
     }
 
-    private List<BlockOp> loadNbtBlueprintOps(ServerLevel level, BlockPos origin, Path nbtPath, Rotation rot) {
+    private BlueprintPlan loadNbtBlueprintOps(ServerLevel level, BlockPos origin, Path nbtPath, Rotation rot) {
         try {
             CompoundTag root = NbtIo.readCompressed(nbtPath, NbtAccounter.create(BLUEPRINT_NBT_BYTES));
             ListTag paletteTag = root.getListOrEmpty("palette");
@@ -2926,7 +3181,7 @@ public final class BuilderJobManager {
                     paletteTag = palettes.getListOrEmpty(0);
                 }
             }
-            if (paletteTag.isEmpty()) return List.of();
+            if (paletteTag.isEmpty()) return new BlueprintPlan(List.of(), 0);
 
             var blockLookup = level.holderLookup(Registries.BLOCK);
             List<BlockState> palette = new ArrayList<>(paletteTag.size());
@@ -2936,21 +3191,26 @@ public final class BuilderJobManager {
 
             ListTag blocksTag = root.getListOrEmpty("blocks");
             List<BlockOp> rawOps = new ArrayList<>(blocksTag.size());
+            int leftOut = 0;
             for (int i = 0; i < blocksTag.size(); i++) {
                 CompoundTag bTag = blocksTag.getCompoundOrEmpty(i);
                 int stateIdx = bTag.getIntOr("state", -1);
                 if (stateIdx < 0 || stateIdx >= palette.size()) continue;
                 BlockState st = palette.get(stateIdx);
-                if (st.isAir() || st.is(Blocks.STRUCTURE_VOID) || isProtectedBlock(st)) continue;
+                if (st.isAir() || st.is(Blocks.STRUCTURE_VOID)) continue;
+                if (isProtectedBlock(st)) {
+                    if (st.getBlock().asItem() != Items.AIR && !(st.getBlock() instanceof StructureBlock)) leftOut++;
+                    continue;
+                }
                 ListTag posTag = bTag.getListOrEmpty("pos");
                 if (posTag.size() < 3) continue;
                 BlockPos rel = new BlockPos(posTag.getIntOr(0, 0), posTag.getIntOr(1, 0), posTag.getIntOr(2, 0));
                 addPaidOps(rawOps, rel, st);
             }
-            return applyRotationAndOffset(rawOps, origin, rot);
+            return new BlueprintPlan(applyRotationAndOffset(rawOps, origin, rot), leftOut);
         } catch (Exception ex) {
             HumanAiManager.LOGGER.warn("[MC1-HUMAN-AI] Failed loading .nbt blueprint {}: {}", nbtPath.getFileName(), ex.toString());
-            return List.of();
+            return new BlueprintPlan(List.of(), 0);
         }
     }
 
@@ -2970,8 +3230,8 @@ public final class BuilderJobManager {
             item = pot.getPotted().asItem();
         } else if (block == Blocks.LAVA || block == Blocks.LAVA_CAULDRON) {
             item = Items.LAVA_BUCKET;
-        } else if (block == Blocks.DIRT_PATH || block == Blocks.FARMLAND) {
-            item = Items.DIRT; // made from dirt with a tool
+        } else if (block == Blocks.DIRT_PATH || block == Blocks.FARMLAND || block == Blocks.GRASS_BLOCK) {
+            item = Items.DIRT; // made from dirt with a tool, or overgrown in time
         } else if (st.hasProperty(BlockStateProperties.SLAB_TYPE)
                 && st.getValue(BlockStateProperties.SLAB_TYPE) == net.minecraft.world.level.block.state.properties.SlabType.DOUBLE) {
             ops.add(new BlockOp(rel, st.setValue(BlockStateProperties.SLAB_TYPE,
@@ -2988,6 +3248,19 @@ public final class BuilderJobManager {
 
     private static final Set<String> STACKED_PIECES =
             Set.of("candles", "pickles", "eggs", "layers", "flower_amount", "segment_amount");
+
+    /** Items one block is made of: two for a double slab, four for four candles, otherwise one. */
+    private static int pieces(BlockState st) {
+        if (st.hasProperty(BlockStateProperties.SLAB_TYPE)
+                && st.getValue(BlockStateProperties.SLAB_TYPE) == net.minecraft.world.level.block.state.properties.SlabType.DOUBLE) {
+            return 2;
+        }
+        for (var prop : st.getProperties()) {
+            if (prop instanceof net.minecraft.world.level.block.state.properties.IntegerProperty count
+                    && STACKED_PIECES.contains(count.getName())) return st.getValue(count);
+        }
+        return 1;
+    }
 
     private static List<BlockOp> applyRotationAndOffset(List<BlockOp> relOps, BlockPos origin, Rotation rot) {
         if (relOps.isEmpty()) return List.of();
@@ -3010,9 +3283,7 @@ public final class BuilderJobManager {
             BlockState rotState = (rot == Rotation.NONE) ? op.targetState : op.targetState.rotate(rot);
             finalOps.add(new BlockOp(worldPos, rotState, op.consumeMaterial, op.requiredItem));
         }
-        finalOps.sort(Comparator.comparingInt((BlockOp o) -> o.pos.getY())
-                .thenComparingInt(o -> o.pos.getX())
-                .thenComparingInt(o -> o.pos.getZ()));
+        sortForWalking(finalOps, origin.getY());
         return finalOps;
     }
 
@@ -3077,7 +3348,7 @@ public final class BuilderJobManager {
                         }
                     }
                 }
-                addOp(ops, origin.offset(3, 4, 3), Blocks.LANTERN);
+                addHangingLantern(ops, origin.offset(3, 4, 3));
             }
             case "storage_barn", "barn", "storage" -> {
                 // 9x6x7 Guild Storage Hall
@@ -3104,8 +3375,8 @@ public final class BuilderJobManager {
                         }
                     }
                 }
-                addOp(ops, origin.offset(2, 4, 3), Blocks.LANTERN);
-                addOp(ops, origin.offset(6, 4, 3), Blocks.LANTERN);
+                addHangingLantern(ops, origin.offset(2, 4, 3));
+                addHangingLantern(ops, origin.offset(6, 4, 3));
             }
             case "bridge" -> {
                 // 11x3x5 Arched Stone Bridge
@@ -3147,6 +3418,10 @@ public final class BuilderJobManager {
 
     private static void addOp(List<BlockOp> ops, BlockPos pos, Block block) {
         ops.add(new BlockOp(pos.immutable(), block.defaultBlockState(), true, block.asItem()));
+    }
+
+    private static void addHangingLantern(List<BlockOp> ops, BlockPos pos) {
+        ops.add(new BlockOp(pos.immutable(), Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true), true, Items.LANTERN));
     }
 
     private static Map<String, Integer> summarizeMaterials(List<BlockOp> ops) {

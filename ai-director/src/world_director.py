@@ -21,6 +21,7 @@ import re
 import time
 import unicodedata
 import uuid
+from bisect import bisect_right
 from collections import deque
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -42,9 +43,16 @@ from .combat_harness import (
     process_match_report,
 )
 from .config import Settings
-from .spawn_toggle import NpcCommandClient, SpawnToggleMixin, npc_operation, npc_accounting
-from .fallback_engine import FallbackContext, _is_vietnamese, fallback_decide, parse_bridge_material
-from .purchase_ledger import npc_purchase, transfer_purchase, refund_purchase, purchase_handoff_committed
+from .fallback_engine import (
+    FallbackContext,
+    asks_missing,
+    fallback_decide,
+    parse_bridge_material,
+    unless_ordered,
+    wants_outline,
+)
+from .purchase_ledger import npc_purchase, purchase_handoff_committed, refund_purchase, transfer_purchase
+from .spawn_toggle import NpcCommandClient, SpawnToggleMixin, npc_accounting, npc_operation
 from .guardrails import GuardedActionExecutor, compass_direction, safe_int, sanitize_player
 from .llm_brain import LLMBrain, NpcDecision
 from .log_watcher import LogEvent
@@ -58,8 +66,10 @@ from .loot_and_combat import (
     run_tactical_combat_tick,
     trigger_merchant_retaliation,
 )
-from .memory_store import MemoryStore, NEMESIS_WEAKNESS_LABELS
+from .guild_desk import GuildDeskMixin
+from .memory_store import MemoryStore, NEMESIS_WEAKNESS_LABELS, normalize_fts_text
 from .messages import MessageCatalog
+from .next_steps import NextStepsMixin, asks_for_advice
 from .quest_ledger import (
     QuestGuideBook,
     compass_dir_and_dist,
@@ -73,18 +83,39 @@ from .quest_ledger import (
 )
 from .worker_chat import (
     WorkerChatContext,
+    asks_companion_status,
+    ends_companion_contract,
+    is_asking,
     is_consent,
+    is_declining,
+    is_doubtful,
+    is_refusal,
+    asks_trial_status,
+    is_trial_order,
+    mentions,
     migrate_legacy_builders_dict,
+    parse_companion_order,
     parse_companion_renewal_turns,
     parse_companion_tier,
+    wants_wand,
 )
+from .spar_desk import SparMixin, yields_spar
 from .worker_config import WorkerConfigCatalog
-from .worker_desk import WorkerDeskMixin
+from .worker_desk import _CONFIRM_SEC, _UNKNOWN_COMMAND, WorkerDeskMixin, parse_record
 
 # A Bell keeps new PvP NPCs from appearing within this many blocks (D5: running fights continue).
 BELL_SPAWN_RADIUS = 64
 _BELL_SEARCH_LIMIT = 256.0  # vanilla `/locate poi` gives up beyond this distance
 COMPANION_RESUME_RETRY_SEC = 15.0
+COMPANION_REST_SEC = 600.0  # a fallen companion comes back after this
+# Experience for level 1..5: 1 per minute served, 5 per monster, 50 per hostile PvP NPC (counted by the mod)
+COMPANION_LEVEL_XP = (0, 300, 800, 1500, 2500)
+COMPANION_DAILY_XP = 500  # so neither a mob farm nor idling makes a master in a day
+TRIAL_SEC = 1200.0
+TRIAL_REMINDER_SEC = 180.0
+STANDOFF_SEC = 120.0  # a warning NPC nobody answers or fights leaves after this
+_BUILDER_QUOTE_SEC = 1200.0  # long enough to fetch the materials; the mod remembers a bridge start as long (QUOTE_TICKS)
+_BUILDER_STARTS = {"start_flatten", "start_blueprint", "start_move", "start_bridge"}
 
 REDEMPTION_QUEST_POOLS: dict[str, list[tuple[str, str, int, int, str]]] = {
     "barnaby": [
@@ -166,7 +197,7 @@ from .personality import (
     is_guild_traitor,
     scale_trust_and_rep,
 )
-from .rcon_client import AsyncRconClient, snbt_text
+from .rcon_client import QUIET_TAG, AsyncRconClient, snbt_text
 
 log = logging.getLogger("mc1.director")
 
@@ -227,7 +258,8 @@ CONVERSATION_STYLE_RULE = (
     "- Speak like a real character in live chat — NEVER write speeches, lists, or long explanations.\n"
     "- Keep `speech` strictly 1 short sentence (or 2 very brief punchy phrases): ~8-22 words, MAX 130 characters.\n"
     "- Stay vivid in Western Fantasy tone matching your personality (gruff, witty, solemn, sly, warm, or fierce).\n"
-    "- Answer directly; no filler greetings or repeating the player's question."
+    "- Answer directly; no filler greetings or repeating the player's question.\n"
+    "- Players may write in Vietnamese: understand it, but ALWAYS answer in English."
 )
 
 MERCHANT_MOVE_RULE = (
@@ -267,8 +299,12 @@ class ActiveRoamingNpc:
     companion_prepaid_emeralds: int = 0
     companion_low_warned: bool = False
     companion_seen_at: float = 0.0  # last time the owner was online; the v2 contract clock stops there
+    companion_deeds: int = 0  # the mod's count at the last look; -1 = not looked yet since this start
     companion_banked: bool = False  # v2 contract already moved to `paused_companions`
+    spar_player: str = ""  # here only for a practice duel with this player
     warned_players: set[str] = field(default_factory=set)
+    warned_at: dict[str, float] = field(default_factory=dict)  # the patience of a standoff counts from here
+    fight_target: str = ""  # the player this NPC fights; bystanders get none of its abilities
     skin_synced_players: set[str] = field(default_factory=set)
     combat_state: dict[str, Any] = field(default_factory=dict)
     equipment: dict[str, str] = field(default_factory=dict)  # what it really wears (loot source)
@@ -282,7 +318,10 @@ class ActiveAscensionTrial:
     dimension: str
     remaining_npc_ids: set[str]
     started_at: float
+    beaten: bool = False  # the player defeated at least one of them
     empty_since: float = 0.0
+    total: int = 0
+    reminded: bool = False
 
 
 @dataclass
@@ -296,6 +335,7 @@ class ActiveWorldEvent:
     x: float
     y: float
     z: float
+    beaten: bool = False  # the player defeated at least one of them
 
 
 @dataclass
@@ -314,7 +354,7 @@ class ActiveRoleNpc:
     skin_synced_players: set[str] = field(default_factory=set)
 
 
-class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
+class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
     def __init__(
         self,
         settings: Settings,
@@ -329,10 +369,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         self.memory = memory
         self.rcon.purchase_owner = self
         self.brain = brain
-        self.messages = MessageCatalog.load(
-            self.settings.personas_dir / "messages.yaml",
-            default_lang=self.settings.message_lang,
-        )
+        self.messages = MessageCatalog.load(self.settings.personas_dir / "messages.yaml")
         self.guardrails = GuardedActionExecutor(
             rcon, memory, messages=self.messages, kestrel_enabled=self.settings.worker_kestrel
         )
@@ -350,7 +387,6 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             archetypes=self.combat_bark_archetypes,
             enabled=self.settings.combat_barks,
             llm_enabled=self.settings.combat_bark_llm,
-            lang=self.settings.message_lang,
         )
         self.role_cfgs: dict[str, dict[str, Any]] = {
             item["id"]: item for item in self._load_yaml("special_roles.yaml")["npcs"]
@@ -411,6 +447,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         self.first_player_seen_at: float = 0.0
         self.priority_special_queue: list[str] = []
         self.role_retaliation_cd: dict[str, float] = {}
+        self._merchant_hit_at: dict[tuple[str, str], float] = {}  # (merchant, player) -> last blow
         self.guards_despawn_at: float = 0.0
         self.last_banter_at: float = 0.0
         self.last_skirmish_at: float = 0.0
@@ -420,6 +457,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         self._last_spawn_was_nemesis: bool = False
         self.active_builders: dict[str, dict[str, Any]] = {}  # owner_lower -> {tier, mc_name, expires_at}
         self._init_worker_desk()
+        self._init_guild_desk()
         self.post_death_grace_until: dict[str, float] = {}  # player_lower -> unix_ts (15m PvP spawn grace)
         self.afk_death_locks: dict[str, tuple[float, float, float]] = {}  # player_lower -> (x,y,z) frozen until active & moved > 10m
         self.chat_rate_limit: dict[str, float] = {}
@@ -441,6 +479,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         self._companion_lock = asyncio.Lock()
         self.paused_companions: dict[str, dict[str, Any]] = {}
         self._companion_resume_at: dict[str, float] = {}
+        self.companion_bonds: dict[str, dict[str, int]] = {}  # "owner:npc" -> experience
         self._companions_saved_at: float = 0.0
         self._builder_charges: dict[str, dict[str, Any]] = {}
         self._owed_lock = asyncio.Lock()
@@ -464,7 +503,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         self._last_traitor_sync_at: float = 0.0
         self._chat_sessions: dict[str, dict[str, Any]] = {}
         self._worker_last_interruption: dict[str, dict[str, Any]] = {}
-        self._bridge_quotes: dict[str, dict[str, Any]] = {}
+        # player -> {tool, args, expires_at, fee, start}: a price or a question of Bram's that waits for a clear yes
+        self._builder_quotes: dict[str, dict[str, Any]] = {}
         self._low_rep_nag_times: dict[tuple[str, str], list[float]] = {}
         self._cold_emote_at: dict[tuple[str, str, str], float] = {}
         self._redemption_hint_at: dict[tuple[str, str], float] = {}
@@ -702,7 +742,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
     def _count_active_roaming_encounters(self) -> int:
         keys: set[tuple[str, str]] = set()
         for a in self.active_roaming.values():
-            if a.is_companion:
+            if a.is_companion or a.spar_player:
                 continue
             if a.trial_id:
                 keys.add(("trial", a.trial_id))
@@ -717,6 +757,11 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
 
     def _effective_special_cap(self, group_count: int) -> int:
         return min(self.settings.special_hard_cap, max(self.settings.special_max_active, 2, group_count))
+
+    def _visitor_slot_free(self) -> bool:
+        """Room for one more merchant on a visit. Those who live in the village take no slot."""
+        visitors = sum(1 for nid in self.active_roles if nid not in self._residents)
+        return visitors < self._effective_special_cap(len(cluster_players(self.player_positions, radius=96.0)))
 
     def _can_spawn_roaming(self, group_count: int, npc_needed: int = 1) -> bool:
         non_comp_count = sum(1 for a in self.active_roaming.values() if not a.is_companion)
@@ -805,6 +850,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             active = self._find_active_roaming_by_bot(bot_name)
             if not active or active.is_companion or active.stance != "hostile":
                 return
+            active.fight_target = player  # the mod names the player it fights right now
             cfg = self.roaming_cfgs.get(active.npc_id)
             if not cfg:
                 return
@@ -860,10 +906,9 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         except Exception as exc:  # noqa: BLE001
             log.debug("_handle_combat_snapshot_async error: %s", exc)
 
-    def _msg(self, key: str, *, lang: str | None = None, **kwargs: Any) -> str:
+    def _msg(self, key: str, **kwargs: Any) -> str:
         return self.messages.format(
             key,
-            lang=lang,
             picker=lambda pkey, opts: self._pick_variant("system", pkey, opts),
             **kwargs,
         )
@@ -1051,6 +1096,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         await self.sync_offline_whitelist_and_ops()
         await self._setup_npc_visual_teams()
         await self._sync_worker_config_to_java()
+        await self.memory.forgive_nemeses([nid for nid, c in self.roaming_cfgs.items() if not c.get("is_bandit", True)])
+        await self._load_guild_desk()
         self._spawn_needs_startup = False
         self._builder_charges = dict(await self.memory.get_kv("bram_charges") or {})
         if self.settings.bram_contract_v2:
@@ -1059,6 +1106,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             # Contracts made while the flag is off must be imported when it is turned on again.
             await self.memory.set_kv("bram_v2_migrated", False)
         try:
+            await self._end_spars_after_restart()
             # Check who is currently online in MC: if real players + live NPCs exist,
             # soft-adopt active NPCs instead of killing them in front of players during AI rolling updates!
             raw_list = await self.rcon.command("list")
@@ -1106,16 +1154,14 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                                 x=rx,
                                 y=ry,
                                 z=rz,
-                                permanent=bool(cfg.get("permanent", False)),
+                                permanent=bool(cfg.get("permanent", False)) or nid in self._residents,
                                 mc_name=mc_name,
                             )
                             await self.rcon.command(f"humanai merchant {mc_name} mc1_role_{nid}")
                             adopted_roles += 1
 
                 if not self.settings.bram_contract_v2:
-                    saved_builders = await self.memory.get_kv("active_builders")
-                    if isinstance(saved_builders, dict) and "bram" in live_bots:
-                        self.active_builders = {str(k).lower(): dict(v) for k, v in saved_builders.items() if isinstance(v, dict)}
+                    await self._load_builders("bram" in live_bots or bool((await self._bram_job())[0]))
 
                 for nid, cfg in self.roaming_cfgs.items():
                     if nid == "bram":
@@ -1126,6 +1172,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                         if epos:
                             ex, ey, ez, edim = epos
                             is_bandit = bool(cfg.get("is_bandit", True))
+                            if is_bandit:  # no event of the last run is known any more
+                                await self.rcon.command(f"humanai raid {mc_name} none")
                             comp_meta = saved_comps_map.get(nid) if isinstance(saved_comps_map.get(nid), dict) else None
                             self.active_roaming[nid] = ActiveRoamingNpc(
                                 npc_id=nid,
@@ -1149,12 +1197,12 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                                 companion_gear_tier=int(comp_meta.get("gear_tier", 2)) if comp_meta else 2,
                                 companion_unit_cost=int(comp_meta.get("unit_cost", 12)) if comp_meta else 12,
                                 companion_prepaid_emeralds=int(comp_meta.get("prepaid_emeralds", 0)) if comp_meta else 0,
+                                companion_deeds=-1,
                             )
                             if comp_meta:
                                 self.paused_companions.pop(str(comp_meta.get("owner", "")).lower(), None)
                             adopted_roaming += 1
-                if self.settings.companion_v2:
-                    await self._persist_active_companions()
+                await self._persist_active_companions()
 
                 for tag in ("mc1_probe", "mc1_bubble"):
                     await self.rcon.command(f"tp @e[tag={tag}] 0 -200 0")
@@ -1173,7 +1221,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
 
             await self.rcon.command(f"humanai ungod {self.god_cfg['mc_name']}")
             await self.rcon.command(f"player {self.god_cfg['mc_name']} kill")
-            bram_working = self.settings.bram_contract_v2 and bool((await self._bram_job())[0])
+            bram_working = bool((await self._bram_job())[0])
             for nid, cfg in self.roaming_cfgs.items():
                 if nid == "bram" and bram_working:
                     continue
@@ -1188,7 +1236,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                 await self.rcon.command(f"tp @e[tag={tag}] 0 -200 0")
                 await self.rcon.command(f"kill @e[tag={tag}]")
             if not self.settings.bram_contract_v2:
-                await self.memory.set_kv("active_builders", {})
+                await self._load_builders(bram_working)  # a paid job goes on, so its contract does too
+                await self._persist_active_builders()
             await self.memory.set_kv("active_companions", {})
             saved_timers = await self.memory.get_kv("npc_last_spawned_at")
             if isinstance(saved_timers, dict):
@@ -1203,6 +1252,14 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
     # =========================================================================
     # Helpers: Query live Minecraft state via RCON
     # =========================================================================
+    async def _load_builders(self, bram_is_here: bool) -> None:
+        """Saved contracts. Without Bram only those whose cancelled job still has to be paid back."""
+        saved = await self.memory.get_kv("bram_v2_contracts" if self.settings.bram_contract_v2 else "active_builders")
+        self.active_builders = {
+            str(k).lower(): dict(v) for k, v in (saved.items() if isinstance(saved, dict) else ())
+            if isinstance(v, dict) and (bram_is_here or "cancel" in v)
+        }
+
     def _find_active_roaming_by_bot(self, bot_name: str) -> ActiveRoamingNpc | None:
         low = bot_name.lower()
         for active in self.active_roaming.values():
@@ -1254,9 +1311,10 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         await self.rcon.command(f"humanai mount {mc_name} {m_tag}")
 
     async def _despawn_roaming(self, active: ActiveRoamingNpc) -> None:
-        if active.is_companion and self.settings.companion_v2 and not active.companion_banked:
+        if active.is_companion and not active.companion_banked:
             self._bank_companion(active)
             await self._persist_active_companions()
+        await self._settle_encounter_without_kill(active, left=True)
         self.combat_barks.clear_fight(active.npc_id, squad_id=active.squad_id)
         self._active_skirmish_pairs = {
             p for p in self._active_skirmish_pairs if active.npc_id not in p
@@ -1421,6 +1479,15 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                     nearest_player = p
         return nearest_player, nearest_dist
 
+    def _fight_foe(
+        self, active: ActiveRoamingNpc, nearest: str | None, nearest_dist: float
+    ) -> tuple[str | None, float]:
+        """The player a hostile NPC fights and how far away he is; the nearest one only while that is unknown."""
+        pos = self.player_positions.get(active.fight_target)
+        if pos is None or pos[3] != active.dimension:
+            return nearest, nearest_dist
+        return active.fight_target, self._dist(pos[:3], (active.x, active.y, active.z))
+
     async def _place_on_safe_ground(
         self,
         dim: str,
@@ -1527,14 +1594,20 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         """HP.2 (P-6): never despawn an active hostile NPC for idle timeout during combat."""
         return active.is_companion or active.stance == "hostile"
 
+    def _standoff_is_over(self, active: ActiveRoamingNpc, now: float) -> bool:
+        """It warned somebody, and for two minutes nobody answered or fought it. An ambush of a merchant goes on."""
+        event = self.active_world_event
+        return (
+            active.is_bandit and active.stance == "warning" and bool(active.warned_players)
+            and (now - active.last_interaction) >= STANDOFF_SEC
+            and not any(p.lower() in self._player_chat_busy for p in active.warned_players)
+            and not (event and event.kind == "merchant_ambush" and active.npc_id in event.ambusher_ids)
+        )
+
     @staticmethod
-    def _neutral_leave_line(bot_display: str, target_p: str, reason: str, *, vi: bool = False) -> str:
+    def _neutral_leave_line(bot_display: str, target_p: str, reason: str) -> str:
         if reason == "stalemate_3m":
-            if vi:
-                return f"Trận này chẳng ngã ngũ, {target_p}. Ta tạm lui bước — hẹn lần sau tái đấu."
             return f"This clash finds no end, {target_p}. I take my leave for now — until we meet again."
-        if vi:
-            return f"Không còn thấy bóng {target_p} quanh đây. Ta tạm rút lui."
         return f"No sign of {target_p} nearby. I will withdraw for now."
     # =========================================================================
     @npc_operation
@@ -1551,8 +1624,23 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                     if str(rcfg.get("mc_name", rid)).lower() == bot_name.lower():
                         matched_id = rid
                         break
+                ev_now = self.active_world_event
+                if matched_id and ev_now and ev_now.kind == "merchant_ambush" and ev_now.merchant_id == matched_id:
+                    return  # the rescuer fights right beside the merchant
                 if matched_id:
                     now_ts = time.time()
+                    hit_key = (matched_id, offender.lower())
+                    since_last_hit = now_ts - self._merchant_hit_at.get(hit_key, 0.0)
+                    self._merchant_hit_at[hit_key] = now_ts
+                    if since_last_hit > 10.0:  # one blow may be a slip: warn first
+                        rcfg = self.role_cfgs[matched_id]
+                        await self.rcon.npc_say(
+                            offender, rcfg["display_name"], rcfg["title"], rcfg["chat_color"],
+                            self._msg("merchant_warning", player=offender), rcfg["icon"],
+                            to_player=offender, origin=str(rcfg.get("mc_name", matched_id)),
+                            bubble_host=str(rcfg.get("mc_name", matched_id)),
+                        )
+                        return
                     if (now_ts - self.role_retaliation_cd.get(matched_id, 0.0)) >= 18.0:
                         self.role_retaliation_cd[matched_id] = now_ts
                         rcfg = self.role_cfgs[matched_id]
@@ -1611,6 +1699,9 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             bot_name = parts[0].strip() if len(parts) > 0 else "Bram"
             mode_s = parts[1].strip() if len(parts) > 1 else "JOB"
             ops_n = safe_int(parts[2], 0) if len(parts) > 2 else 0
+            builder = self.active_builders.get(ev.player.lower())
+            if builder and builder.pop("job_fee", None) is not None:
+                await self._persist_active_builders()
             if not any(op.lower() == ev.player.lower() for op in self.online_players):
                 pkey = ev.player.lower()
                 self._worker_pending_summaries.setdefault(pkey, []).append(
@@ -1629,6 +1720,10 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             log.info("Navigator rescue triggered for %s (%s)", ev.player, ev.text)
             return
 
+        if ev.kind == "spar_end":
+            await self._on_spar_end(ev)
+            return
+
         if ev.kind == "npc_disengage_neutral":
             parts = ev.text.split("|", 1)
             bot_name = parts[0].strip()
@@ -1641,17 +1736,19 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                 self.active_roaming.pop(active.npc_id, None)
                 self._mark_roaming_spawn_clock(target_p, time.time(), set_global=True)
                 await self._persist_spawn_clocks()
-                await self.rcon.npc_say(
-                    target_p or "@a",
-                    active.display_name,
-                    cfg["title"],
-                    cfg["chat_color"],
-                    self._neutral_leave_line(active.display_name, target_p or "traveler", reason, vi=self.settings.message_lang == "vi"),
-                    cfg["icon"],
-                    to_player=target_p or None,
-                    origin=active.mc_name,
-                    radius=32,
-                )
+                if reason != "victory":  # the victor already had the last word
+                    await self.rcon.npc_say(
+                        target_p or "@a",
+                        active.display_name,
+                        cfg["title"],
+                        cfg["chat_color"],
+                        self._neutral_leave_line(active.display_name, target_p or "traveler", reason),
+                        cfg["icon"],
+                        to_player=target_p or None,
+                        origin=active.mc_name,
+                        radius=32,
+                        ambient=True,
+                    )
                 await self._despawn_roaming(active)
                 log.info("Roaming NPC %s withdrew neutrally (%s) from %s.", bot_name, reason, target_p)
             return
@@ -1671,11 +1768,12 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                     active.display_name,
                     cfg["title"],
                     cfg["chat_color"],
-                    self._neutral_leave_line(active.display_name, target_p or "traveler", "stalemate_3m", vi=self.settings.message_lang == "vi"),
+                    self._neutral_leave_line(active.display_name, target_p or "traveler", "stalemate_3m"),
                     cfg["icon"],
                     to_player=target_p or None,
                     origin=active.mc_name,
                     radius=32,
+                    ambient=True,
                 )
                 await self._despawn_roaming(active)
                 log.info("Roaming NPC %s withdrew neutrally (legacy disengage) from %s.", bot_name, target_p)
@@ -1698,10 +1796,9 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                     except ValueError:
                         pass
                 self.active_roaming.pop(active.npc_id, None)
-                if active.is_companion and self.settings.companion_v2:
-                    async with self._companion_lock:
-                        self._bank_companion(active)
-                        await self._close_companion_contract(active.owner_player)
+                if active.is_companion:
+                    await self._companion_fell(active)
+                    return
                 # Give players in this group a full peaceful breather before the next Roaming NPC spawns!
                 killer = ev.player if (ev.player and ev.player not in {"unknown", "mob", "env"}) else None
                 self._mark_roaming_spawn_clock(ev.player, time.time(), set_global=True)
@@ -1710,6 +1807,10 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                     log.info("Roaming NPC %s died without majority player damage (MODE=NONE -> no loot).", bot_name)
                     if active.npc_id in {"kaelen", "ignis", "malrec"}:
                         await self.rcon.command(f"kill @e[tag=mc1_{active.npc_id}_minion]")
+                    loser = killer if killer in self.online_players else self._ally_owner_near(active)
+                    if active.is_bandit and loser:
+                        await self.rcon.system_notice(loser, self._msg("spoils_none", npc=active.display_name), "yellow")
+                    await self._settle_encounter_without_kill(active)
                     return
                 await self._drop_roaming_loot(active, killer, basic_only=(loot_mode == "BASIC_ONLY"))
             return
@@ -1798,6 +1899,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                         to_player=victim,
                         origin=active.mc_name,
                         radius=40,
+                        ambient=True,
                     )
                     self.active_roaming.pop(active.npc_id, None)
                     await self._despawn_roaming(active)
@@ -1815,9 +1917,17 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             npc_id, cfg = self._find_roaming_cfg_by_bot(bot_name)
             if npc_id and cfg and victim and victim != "unknown":
                 self.post_death_grace_until[victim.lower()] = time.time() + 900.0  # 15m Post-Death Grace!
-                nem = await self.memory.promote_nemesis(npc_id, victim)
                 self._mark_roaming_spawn_clock(victim, time.time(), set_global=True)
                 await self._persist_spawn_clocks()
+                if not cfg.get("is_bandit", True):
+                    # A friend who had to defend himself never becomes a Nemesis.
+                    await self.rcon.npc_say(
+                        victim, cfg["display_name"], cfg["title"], cfg["chat_color"],
+                        f"I never wished for this, {victim}. Let there be peace between us.",
+                        cfg["icon"], to_player=victim, origin=victim, radius=36, ambient=True,
+                    )
+                    return
+                nem = await self.memory.promote_nemesis(npc_id, victim)
                 await self.memory.log_world_event(
                     "nemesis_promoted",
                     f"{cfg['display_name']} slew {victim} and rose as '{nem['title_suffix']}' (Nemesis Rank {nem['rank']})!",
@@ -1837,6 +1947,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                     origin=origin,
                     radius=36,
                     bubble_host=active.mc_name if active else None,
+                    ambient=True,
                 )
                 # Notify player via system notice ONLY when Nemesis rank actually increases (24h cap)!
                 if nem.get("rank_up"):
@@ -1856,6 +1967,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             return
 
         if ev.player.lower() in self._managed_bot_names:
+            if ev.kind == "death":
+                await self._note_merchant_death(ev.player)
             return
 
         if ev.kind == "join":
@@ -1867,14 +1980,12 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             asyncio.create_task(self._send_welcome_guide_delayed(ev.player))
             asyncio.create_task(self._refresh_active_npc_skins_delayed())
             await self._deliver_worker_join_notices(ev.player)
-            if self.settings.companion_v2:
-                await self._resume_companion_for_player(ev.player)
+            await self._resume_companion_for_player(ev.player)
             return
 
         if ev.kind == "leave":
             await self._remember_worker_progress(ev.player)
-            if self.settings.companion_v2:
-                await self._pause_companion_for_player(ev.player)
+            await self._pause_companion_for_player(ev.player)
             self.online_players.discard(ev.player)
             self.player_positions.pop(ev.player, None)
             self.player_joined_at.pop(ev.player.lower(), None)
@@ -1892,20 +2003,21 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
 
         if ev.kind == "chat":
             stripped_low = unicodedata.normalize("NFC", ev.text).strip().lower()
+            p_key = ev.player.lower()
             if (
                 self.guardrails.active_sky_vote is not None
-                and stripped_low in {"không", "phản đối", "no"}
+                and stripped_low.rstrip(".! ") in {"không", "khong", "phản đối", "phan doi", "no"}
                 and self.guardrails.register_sky_objection(ev.player)
             ):
                 asyncio.create_task(
                     self.rcon.action_bar(ev.player, self._msg("sky_vote_recorded"), "yellow")
                 )
-                return
-            p_key = ev.player.lower()
-            is_tether_accept = (
-                p_key in self.guardrails.pending_tethers
-                and stripped_low in {"accept", "yes", "agree", "dong y", "đồng ý", "chấp nhận", "chap nhan"}
-            )
+                if not any(p_key in asked for asked in (
+                    self._pending_hire_offers, self._pending_quest_abandon, self._pending_worker_confirms,
+                    self._odette_pending_offers, self._builder_quotes,
+                )):
+                    return  # nobody else is waiting for this answer
+            is_tether_accept = self.guardrails.accepts_tether(ev.player, stripped_low)
             if stripped_low.startswith("!") or is_tether_accept:
                 task = asyncio.create_task(self._run_bypass_chat_task(ev.player, ev.text))
                 self._chat_tasks.add(task)
@@ -2072,6 +2184,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
     async def _is_player_protected_from_pvp_spawn(self, player: str, now: float) -> tuple[bool, str]:
         """5-layer protection gate: 180s Join Grace, Post-Death Grace, AFK-Death Lock, Auto-AFK/Auto-Farm/!afk, & 64m Bell."""
         p_key = player.lower()
+        if self._spar_of(player):
+            return True, "practice_duel"
         joined_at = self.player_joined_at.get(p_key)
         if joined_at is not None and (now - joined_at) < 180.0:
             return True, "join_grace"
@@ -2105,7 +2219,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
     def _humanize_system_note(raw: str) -> str:
         """Convert any raw internal RCON/builder codes into clean human-readable player notices."""
         s = (raw or "").strip()
-        if not s:
+        if not s or s.startswith("GOD_MODE_"):
             return ""
         # Strip outer parens if passed like "(...)"
         if s.startswith("(") and s.endswith(")"):
@@ -2134,6 +2248,9 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             return "Construction resumed."
         if s.startswith("ERR "):
             code = s[4:].strip().split()[0].lower()
+            m_at = re.match(r"blocked_target (-?\d+) (-?\d+) (-?\d+)", s[4:].strip())
+            if m_at:
+                return f"A chest or another protected block stands in the way at ({', '.join(m_at.groups())}). Move it first."
             err_map = {
                 "offline": "Player or builder is not online.",
                 "no_selection": "Mark two corners with the Surveyor's Wand first.",
@@ -2173,6 +2290,12 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                         break
         if host:
             asyncio.create_task(self.rcon.command(f"humanai emote {host} nod {sanitize_player(player)}"))
+
+    async def _wait_out_cooldown(self, player: str, lower_msg: str) -> None:
+        left = self.settings.chat_cooldown_sec - (time.time() - self.chat_rate_limit.get(player.lower(), 0.0))
+        if left > 0:
+            await self._acknowledge_cooldown_nod(player, lower_msg)
+            await asyncio.sleep(min(left, self.settings.chat_cooldown_sec))
 
     _SESSION_FAREWELL_RE = re.compile(
         r"\b(bye|goodbye|farewell|see\s+you|later|tạm\s+biệt|tam\s+biet|chào\s+nhé|chao\s+nhe|hẹn\s+gặp\s+lại|hen\s+gap\s+lai|lui\s+đi|lui\s+di)\b",
@@ -2295,6 +2418,13 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             await self.rcon.command(f"humanai afk {sanitize_player(player)} off")
             await self.rcon.action_bar(player, self._msg("afk_disabled"), "green")
             return
+        m_quiet = re.fullmatch(r"!\s*(?:quiet|im lang)(?:\s+(on|off))?", normalize_fts_text(lower))
+        if m_quiet:
+            await self._toggle_quiet(player, m_quiet.group(1) or "")
+            return
+        if lower == "!next":
+            await self._show_next_steps(player, await self._next_steps(player))
+            return
         if lower in {"!safe", "!sanctuary", "!bell"}:
             act = await self._query_player_activity(player)
             bell_near = bool(act.get("sanctuary")) or await self._is_player_near_bell(player, time.time())
@@ -2357,30 +2487,16 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                     self._pending_quest_abandon.pop(player.lower(), None)
                     q_rows = await self.memory.get_active_quests(player)
                     q_match = next((r for r in q_rows if int(r["id"]) == int(pend_ab["quest_id"])), None)
-                    is_vi_ab = bool(pend_ab.get("is_vi"))
                     if q_match and await self._abandon_quest_with_lock(player, q_match):
-                        done_msg = (
-                            f"Đã bỏ nhiệm vụ của {pend_ab['npc_name']}. Chờ 30 phút trước khi nhận việc mới từ NPC này."
-                            if is_vi_ab
-                            else f"Dropped your task from {pend_ab['npc_name']}. Wait 30m before taking another from them."
-                        )
+                        done_msg = f"Dropped your task from {pend_ab['npc_name']}. Wait 30m before taking another from them."
                         await self.rcon.system_notice(player, done_msg, "yellow")
                     else:
-                        none_msg = (
-                            "Nhiệm vụ đó đã đóng rồi."
-                            if is_vi_ab
-                            else "That task is already closed."
-                        )
+                        none_msg = "That task is already closed."
                         await self.rcon.system_notice(player, none_msg, "gray")
                     return
                 if scope_ok and is_abandon_deny(confirm_text):
                     self._pending_quest_abandon.pop(player.lower(), None)
-                    is_vi_ab = bool(pend_ab.get("is_vi"))
-                    keep_msg = (
-                        f"Giữ lại nhiệm vụ của {pend_ab['npc_name']}."
-                        if is_vi_ab
-                        else f"Keeping your task from {pend_ab['npc_name']}."
-                    )
+                    keep_msg = f"Keeping your task from {pend_ab['npc_name']}."
                     await self.rcon.system_notice(player, keep_msg, "green")
                     return
                 # The player moved on: a later "ok" about something else must not drop the quest.
@@ -2388,19 +2504,20 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                     self._pending_quest_abandon.pop(player.lower(), None)
 
         # Check pending Astral Tether consent ('accept' / 'đồng ý' within 30s)
-        if lower in {"accept", "yes", "agree", "dong y", "đồng ý", "chấp nhận", "chap nhan"}:
-            if player.lower() in self.guardrails.pending_tethers:
-                ok_t, note_t = await self.guardrails.complete_pending_tether(player)
-                if note_t:
-                    await self.rcon.system_notice_near(player, 48, f"✦ {note_t}", "aqua" if ok_t else "red")
-                return
+        if self.guardrails.accepts_tether(player, lower):
+            ok_t, note_t = await self.guardrails.complete_pending_tether(player)
+            if note_t:
+                await self.rcon.system_notice_near(player, 48, f"✦ {note_t}", "aqua" if ok_t else "red")
+            return
+
+        if await self._handle_letter_chat(player, message):
+            return
 
         # Direct `@bram` mention (natural conversation & commands!)
         if lower.startswith("@bram") or "@bram" in lower or lower.startswith("bram "):
             if player.lower() in self.active_builders:
-                if not bypass_cooldown and time.time() - self.chat_rate_limit.get(player.lower(), 0.0) < self.settings.chat_cooldown_sec:
-                    await self._acknowledge_cooldown_nod(player, lower)
-                    return
+                if not bypass_cooldown:
+                    await self._wait_out_cooldown(player, lower)
                 self.chat_rate_limit[player.lower()] = time.time()
                 self._update_chat_session(player, "builder", "bram", message, time.time())
                 await self._handle_builder_chat(player, message, received_at=received_at)
@@ -2433,20 +2550,9 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             await self._handle_kestrel_chat(player, message)
             return
 
-        # H5 Companion v2 direct prepaid renewal intent (`@sera gia hạn 3 tiếng`, `@finn extend 2 turns`)
-        if self.settings.companion_v2:
-            req_turns = parse_companion_renewal_turns(message)
-            if req_turns is not None and any(tag in lower for tag in ("@sera", "@finn", "@elara", "@garrick")):
-                comp = next(
-                    (a for a in self.active_roaming.values() if a.is_companion and a.owner_player.lower() == player.lower()),
-                    None,
-                )
-                if comp is not None:
-                    _, note = await self._prepay_companion_turns(player, comp, req_turns)
-                    await self.rcon.system_notice(player, note, "aqua")
-                    return
-            if await self._handle_waiting_companion_chat(player, lower):
-                return
+        # Own companion: `@sera gia hạn 3 tiếng`, `@finn extend 2 turns`, `@sera status`, from anywhere
+        if await self._handle_companion_desk(player, message):
+            return
 
         # --- Minimal admin/setup helpers (regular players never need `!` prefixes!) ---
         if lower in {"!npc", "!npc help", "!guide"}:
@@ -2515,6 +2621,17 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                     )
                     await self.rcon.system_notice(player, f"Personal NPC Bonds ({player}): {summary}", "aqua")
             return
+        if lower == "!spar" or lower.startswith("!spar "):
+            await self._handle_spar_command(player, lower.split()[1:])
+            return
+        spar = self._spar_of(player)
+        if spar and not lower.startswith(("@", "!")) and yields_spar(message):  # whoever he talked to last
+            await self._talk_in_spar(player, spar, message)
+            return
+        trial = self._trial_of(player)
+        if trial and asks_trial_status(message) and (not lower.startswith(("@", "!")) or lower.startswith(("@valen", "@orin"))):
+            await self.rcon.system_notice(player, self._trial_text(trial, "ascension_progress"), "gold")
+            return
         if lower == "!trial" or lower.startswith("!trial "):
             parts = lower.split()
             req_tier: int | None = None
@@ -2523,11 +2640,10 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             await self.start_ascension_trial(player, requested_tier=req_tier)
             return
 
-        # Per-player chat cooldown for LLM calls: NPC visibly looks & nods instead of ignoring silently!
+        # Per-player chat cooldown for LLM calls: a quick follow-up is answered a moment later, never dropped
+        if not bypass_cooldown:
+            await self._wait_out_cooldown(player, lower)
         now = time.time()
-        if (not bypass_cooldown) and (now - self.chat_rate_limit.get(player.lower(), 0.0) < self.settings.chat_cooldown_sec):
-            await self._acknowledge_cooldown_nod(player, lower)
-            return
 
         # ---------------------------------------------------------------------
         # 1. NPC GOD (@god / @aetherion) — Explicit tag works from ANYWHERE!
@@ -2555,10 +2671,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                 npc_dim = cfg.get("dimension", "minecraft:overworld")
                 epos = await self.get_role_pos(npc_id) if dim == npc_dim else None
                 if not epos or self._dist((px, py, pz), epos) > earshot:
-                    await self.rcon.system_notice(
-                        player,
-                        self._msg("npc_not_near", npc=cfg["display_name"]),
-                    )
+                    await self.rcon.system_notice(player, self._merchant_not_near(player, npc_id))
                     return
                 self.chat_rate_limit[player.lower()] = now
                 self._update_chat_session(player, "role", npc_id, message, now)
@@ -2573,6 +2686,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                 active = self.active_roaming.get(npc_id)
                 epos = await self.get_roaming_pos(active) if (active and dim == active.dimension) else None
                 if not active or not epos or self._dist((px, py, pz), epos) > earshot:
+                    if active and await self._order_distant_companion(player, active, message):
+                        return
                     await self.rcon.system_notice(
                         player,
                         self._msg("npc_not_near", npc=cfg["display_name"]),
@@ -2614,6 +2729,17 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                 await self._handle_worker_chat(player, message, npc_id)
             elif kind == "role":
                 await self._talk_to_role_npc(player, npc_id, message, received_at=received_at)
+
+    async def _toggle_quiet(self, player: str, wanted: str) -> None:
+        """`!quiet`: the tag on the player is the switch, `rcon.listeners` leaves tagged players out of idle talk."""
+        p = sanitize_player(player)
+        quiet = wanted != "off"
+        if quiet:
+            added = (await self.rcon.command(f"tag {p} add {QUIET_TAG}") or "").startswith("Added")
+            quiet = added or wanted == "on"  # already quiet: the same word ends it
+        if not quiet:
+            await self.rcon.command(f"tag {p} remove {QUIET_TAG}")
+        await self.rcon.system_notice(p, self._msg("quiet_on" if quiet else "quiet_off"), "yellow" if quiet else "green")
 
     async def get_player_look_vec(self, player: str) -> tuple[float, float, float] | None:
         """Read player's live camera Rotation `[yaw, pitch]` and return 3D unit look vector."""
@@ -3175,8 +3301,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
 
         # Sincere apology softens an active grudge cleanly!
         apology_boost = 0
-        low_msg = user_msg.lower()
-        if old_trust < 0 and any(w in low_msg for w in ("sorry", "apologize", "forgive", "xin loi", "tha thu")):
+        if old_trust < 0 and mentions(user_msg, "sorry", "apologize", "apologies", "forgive", "xin lỗi", "tha thứ"):
             apology_boost = 5
             reaction.resonance_mood_hint = "wary" if old_trust <= -20 else "neutral"
 
@@ -3279,11 +3404,10 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         intent, hint = detect_quest_chat_intent(message, has_active=bool(quests))
         if intent is None or not (quests or names_quest(message)):
             return None
-        is_vi = _is_vietnamese(message)
         if intent == "abandon_quest":
-            return await self._handle_abandon_quest_tool(player, "god_aetherion", hint=hint, is_vi=is_vi)
+            return await self._handle_abandon_quest_tool(player, "god_aetherion", hint=hint)
         speech, lines = await self._handle_quest_info_tool(
-            player, "god_aetherion", message, mode=intent.replace("quest_info_", ""), is_vi=is_vi
+            player, "god_aetherion", message, mode=intent.replace("quest_info_", "")
         )
         if lines:
             await self.rcon.send_lines(sanitize_player(player), lines)
@@ -3341,6 +3465,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             if bubble_task is not None:
                 bubble_task.cancel()
 
+        decision = unless_ordered(decision, player, message, paid_only=True)
         quest_reply = await self._god_quest_reply(player, message)
         if quest_reply is not None:
             decision.tool, decision.args, decision.speech = "none", {}, quest_reply
@@ -3471,7 +3596,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         if newly_unlocked:
             era_label = ERA_LABELS.get(era, era)
             await self.memory.log_world_event("era_unlocked", f"{player} ushered Valoria into {era_label}!", player)
-            await self.rcon.system_notice("@a", self._msg("era_entered", era=era_label), "gold")
+            await self.rcon.system_notice("@a", self._msg("era_entered", era=era_label), "gold", ambient=True)
 
         # Syndicate Hunter Pair: for undefeated masters (win_rate >= 85% over >= 5 duels) on Hard/Hardcore!
         world_diff = await self._query_world_difficulty()
@@ -3654,6 +3779,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         trial_id: str = "",
         ascension_tier: int = 0,
         ignore_bell: bool = False,
+        spar_player: str = "",
     ) -> ActiveRoamingNpc | None:
         if self._spawn_suppressed:
             return None
@@ -3680,7 +3806,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             ang = random.uniform(0.0, math.tau)
             r_ocean = random.uniform(22.0, 34.0)
             epos = (px + math.cos(ang) * r_ocean, max(63.0, py), pz + math.sin(ang) * r_ocean)
-        if not epos and dim == "minecraft:overworld" and ascension_tier == 0:
+        if not epos and dim == "minecraft:overworld" and ascension_tier == 0 and not spar_player:
             # Anti-Spawn-Proofing: if player's base is slabbed/walled, scout camps outside the outer perimeter!
             epos = await self._place_on_safe_ground(dim, px, py, pz, 38, 62, probe_tag)
             base_edge_scout = epos is not None
@@ -3695,7 +3821,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             if bell_dist is not None and bell_dist <= BELL_SPAWN_RADIUS:
                 log.info("Skipped spawning '%s': a Bell stands %.0f blocks from the spot.", npc_id, bell_dist)
                 return None
-        if base_edge_scout:
+        if base_edge_scout and cfg.get("is_bandit", True):
             compass = compass_direction(ex - px, ez - pz)
             dist_m = int(math.hypot(ex - px, ez - pz))
             await self.rcon.system_notice(
@@ -3704,17 +3830,19 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                 "gold",
             )
 
-        # Step 2: Load learned Combat Harness policy + Faction Hive-Mind Intel + Nemesis rank
-        tactics_rec = await self.memory.get_npc_tactics(npc_id, player)
-        nem_rec = await self.memory.get_nemesis(npc_id, player)
+        # Step 2: Load learned Combat Harness policy + Faction Hive-Mind Intel + Nemesis rank (none of it in a spar)
+        tactics_rec = None if spar_player else await self.memory.get_npc_tactics(npc_id, player)
+        nem_rec = None if spar_player else await self.memory.get_nemesis(npc_id, player)
         combat_style = str(cfg.get("combat_style", "swordsman"))
         base_pol = default_policy_for_style(combat_style)
         policy = {**base_pol, **tactics_rec["policy"]} if tactics_rec else base_pol
         adapt_lvl = int(tactics_rec["adaptation_level"]) if tactics_rec else 0
+        if spar_player:
+            adapt_lvl = 2 * (gear.gear_tier - 1)
 
         # Blend 50% of collective Faction Intel when another faction member already studied this player!
         faction = cfg.get("faction") or get_npc_faction(npc_id)
-        if faction and cfg.get("is_bandit", True):
+        if faction and cfg.get("is_bandit", True) and not spar_player:
             f_intel = await self.memory.get_faction_intel(faction, player)
             policy, adapt_lvl, _ = blend_with_faction_intel(policy, f_intel, adapt_lvl)
 
@@ -3736,8 +3864,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         nem_weakness = str(nem_rec.get("weakness", "")) if nem_rec else ""
         custom_taunt = str(tactics_rec["custom_taunt"]) if (tactics_rec and tactics_rec.get("custom_taunt")) else ""
 
-        world_diff = await self._query_world_difficulty()
-        player_wr = await self._get_player_win_rate(player)
+        world_diff = "normal" if spar_player else await self._query_world_difficulty()
+        player_wr = None if spar_player else await self._get_player_win_rate(player)
         eq, hotbar, scaled_stats = build_adaptive_loadout(
             cfg,
             gear,
@@ -3807,11 +3935,11 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             await self.rcon.command(f"effect give {mc_name} minecraft:dolphins_grace infinite 0 true")
 
         # Spawn themed, decorated mount if configured (auto-vanishes on death/despawn!)
-        if cfg.get("mount") and dim != "minecraft:the_end":
+        if cfg.get("mount") and dim != "minecraft:the_end" and not spar_player:
             await self._spawn_npc_mount(mc_name, cfg["mount"], ex, ey, ez, dim)
 
         # Build an authentic temporary wilderness camp for Bandits (auto-reverts 100% on death/despawn; never near player builds!)
-        if cfg.get("is_bandit", True) and dim == "minecraft:overworld" and ascension_tier == 0 and not squad_id and not cfg.get("allow_water_spawn"):
+        if cfg.get("is_bandit", True) and dim == "minecraft:overworld" and ascension_tier == 0 and not squad_id and not spar_player and not cfg.get("allow_water_spawn"):
             await self.rcon.command(f"humanai camp {mc_name} bandit")
 
         display_full = f"{cfg['display_name']}, {nem_suffix}" if nem_suffix else cfg["display_name"]
@@ -3839,10 +3967,13 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             trial_id=trial_id,
             combat_state={"max_health": float(scaled_stats.get("max_health", hp))},
             equipment=eq,
+            fight_target=player if init_stance == "hostile" else "",
+            spar_player=spar_player,
         )
         self.active_roaming[npc_id] = active
-        self._mark_roaming_spawn_clock(player, time.time(), set_global=True)
-        await self._persist_spawn_clocks()
+        if not spar_player:
+            self._mark_roaming_spawn_clock(player, time.time(), set_global=True)
+            await self._persist_spawn_clocks()
         log.info(
             "Spawned adaptive NPC '%s' (FakePlayer=%s, style=%s, %s, gearTier=%d, adapt=Lv.%d, nemesis=%d, squad=%s) at %.0f, %.0f, %.0f",
             display_full,
@@ -3936,8 +4067,11 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         p = sanitize_player(player)
         for tr in self.active_trials.values():
             if tr.player.lower() == p.lower():
-                await self.rcon.system_notice(p, self._msg("ascension_active"), "yellow")
+                await self.rcon.system_notice(p, self._trial_text(tr, "ascension_progress"), "yellow")
                 return
+        if self._spar_of(p):
+            await self.rcon.system_notice(p, self._msg("spar_already"), "yellow")
+            return
 
         pos = await self.get_player_pos(p)
         if not pos:
@@ -3981,32 +4115,9 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                 )
                 return
 
-        # Enforce AI_ROAMING_HARD_CAP: evict oldest non-combat roaming NPCs first; refuse verbally if still short.
-        needed_ids = {nid for nid in member_ids if nid in self.roaming_cfgs}
-        current_non_comp = [a for a in self.active_roaming.values() if not a.is_companion]
-        extra_needed = sum(1 for nid in needed_ids if nid not in self.active_roaming)
-        deficit = (len(current_non_comp) + extra_needed) - self.settings.roaming_hard_cap
-        if deficit > 0:
-            evictable = sorted(
-                (
-                    a for a in current_non_comp
-                    if a.npc_id not in needed_ids
-                    and not a.trial_id
-                    and not a.squad_id
-                    and a.stance != "hostile"
-                ),
-                key=lambda a: a.last_interaction,
-            )
-            if len(evictable) < deficit:
-                msg = self._msg(
-                    "ascension_cap",
-                    lang=("vi" if _is_vietnamese(message) else None),
-                )
-                await self.rcon.system_notice(p, msg, "yellow")
-                return
-            for victim_npc in evictable[:deficit]:
-                self.active_roaming.pop(victim_npc.npc_id, None)
-                await self._despawn_roaming(victim_npc)
+        if not await self._make_room_for({nid for nid in member_ids if nid in self.roaming_cfgs}):
+            await self.rcon.system_notice(p, self._msg("ascension_cap"), "yellow")
+            return
 
         gear = await inspect_player_gear(self.rcon, p)
         trial_id = f"trial_{p.lower()}_{tier}"
@@ -4047,12 +4158,46 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             dimension=dim,
             remaining_npc_ids=spawned_ids,
             started_at=time.time(),
+            total=len(spawned_ids),
         )
         await self.rcon.command(
             f"execute at {p} run playsound minecraft:event.raid.horn master @a[distance=..48] ~ ~ ~ 0.9 0.9"
         )
         await self.rcon.system_notice_near(
             p, 48, self._msg("ascension_started", player=p), "gold"
+        )
+
+    async def _make_room_for(self, needed_ids: set[str]) -> bool:
+        """Enforce AI_ROAMING_HARD_CAP: evict oldest non-combat roaming NPCs first; False if still short."""
+        current_non_comp = [a for a in self.active_roaming.values() if not a.is_companion]
+        extra_needed = sum(1 for nid in needed_ids if nid not in self.active_roaming)
+        deficit = (len(current_non_comp) + extra_needed) - self.settings.roaming_hard_cap
+        if deficit > 0:
+            evictable = sorted(
+                (
+                    a for a in current_non_comp
+                    if a.npc_id not in needed_ids
+                    and not a.trial_id
+                    and not a.squad_id
+                    and a.stance != "hostile"
+                ),
+                key=lambda a: a.last_interaction,
+            )
+            if len(evictable) < deficit:
+                return False
+            for victim_npc in evictable[:deficit]:
+                self.active_roaming.pop(victim_npc.npc_id, None)
+                await self._despawn_roaming(victim_npc)
+        return True
+
+    def _trial_of(self, player: str) -> ActiveAscensionTrial | None:
+        return next((tr for tr in self.active_trials.values() if tr.player.lower() == player.lower()), None)
+
+    def _trial_text(self, tr: ActiveAscensionTrial, key: str) -> str:
+        minutes = max(1, math.ceil((tr.started_at + TRIAL_SEC - time.time()) / 60))
+        return self._msg(
+            key, down=tr.total - len(tr.remaining_npc_ids), total=tr.total,
+            time="1 minute" if minutes == 1 else f"{minutes} minutes",
         )
 
     async def _cancel_trial(self, trial_id: str, reason: str) -> None:
@@ -4069,9 +4214,12 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
     async def _cleanup_stale_trials(self, now: float) -> None:
         """Auto-close trials exceeding 20m or left with 0 living challengers for >= 30s."""
         for tid, tr in list(self.active_trials.items()):
-            if (now - tr.started_at) >= 1200.0:
+            if (now - tr.started_at) >= TRIAL_SEC:
                 await self._cancel_trial(tid, self._msg("ascension_expired"))
                 continue
+            if not tr.reminded and (now - tr.started_at) >= TRIAL_SEC - TRIAL_REMINDER_SEC:
+                tr.reminded = True
+                await self.rcon.system_notice(tr.player, self._trial_text(tr, "ascension_reminder"), "gold")
             any_alive = any(
                 (nid in self.active_roaming and self.active_roaming[nid].trial_id == tid)
                 for nid in tr.remaining_npc_ids
@@ -4130,6 +4278,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             f"execute at {target} run playsound minecraft:entity.ravager.roar master @a[distance=..32] ~ ~ ~ 0.6 1.2"
         )
         active.stance = "hostile"
+        active.fight_target = target_player
         active.last_interaction = time.time()
 
         if provoked_innocent:
@@ -4203,6 +4352,14 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             return f'{{id:"{item_id}",count:{count},components:{comp_snbt}}}'
         return f'{{id:"{spec}",count:{count}}}'
 
+    def _ally_owner_near(self, active: ActiveRoamingNpc, owner: str = "") -> str:
+        """Owner of a companion beside this NPC ("" = none): it gets the credit, the log does not name the real cause."""
+        return next((
+            a.owner_player for a in self.active_roaming.values()
+            if a.is_companion and a.dimension == active.dimension and owner.lower() in ("", a.owner_player.lower())
+            and self._dist((a.x, a.y, a.z), (active.x, active.y, active.z)) <= 24.0
+        ), "")
+
     async def _drop_roaming_loot(
         self, active: ActiveRoamingNpc, killer: str | None, *, basic_only: bool = False
     ) -> None:
@@ -4217,8 +4374,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                 anti_farm_mult = 0.5
             await self.memory.set_cooldown(farm_key, 1200)
 
-        # Only PvP NPCs leave their worn gear behind; friendly wayfarers and hired companions never do.
-        is_pvp = active.is_bandit and not active.is_companion
+        is_pvp = active.is_bandit  # only PvP NPCs leave their worn gear behind; friendly wayfarers never do
         drops = roll_loot_drops(
             cfg,
             anti_farm_multiplier=anti_farm_mult,
@@ -4279,7 +4435,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         outcome_color: str = "green"
         outcome_near_radius: int = 0
         if basic_only and killer:
-            if active.is_bandit:
+            ally_near = self._ally_owner_near(active, killer)
+            if active.is_bandit and not ally_near:
                 rel_b_kill = await self.memory.get_relationship(active.npc_id, killer)
                 g_shift, _ = compute_grudge_shift(
                     active.npc_id,
@@ -4289,7 +4446,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                     int(rel_b_kill.get("trust_score", 0)),
                 )
                 await self.memory.adjust_grudge(active.npc_id, killer, g_shift, "left me to die to traps instead of fighting fair")
-            outcome_line = self._msg("npc_wilds_death", npc=cfg["display_name"])
+            outcome_line = self._msg("npc_ally_kill" if ally_near else "npc_wilds_death", npc=cfg["display_name"])
             outcome_color = "yellow"
         elif not killer and dropped_labels:
             log.info(
@@ -4307,6 +4464,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             to_player=killer,
             origin=killer if killer else None,
             radius=32,
+            ambient=True,
         )
 
         # Clean up any leftover boss minions on defeat
@@ -4369,101 +4527,10 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                     outcome_color = "gold"
                     outcome_near_radius = 48
 
-        # Check Active World Event (Merchant Ambush Rescue OR Crimson Hunt Double Bounty!)
-        if self.active_world_event and active.npc_id in self.active_world_event.ambusher_ids:
-            ev = self.active_world_event
-            ev.ambusher_ids.discard(active.npc_id)
-            if not ev.ambusher_ids:
-                self.active_world_event = None
-                rescuer = killer or ev.player
-                if ev.kind == "crimson_hunt":
-                    await self.memory.adjust_reputation(rescuer, 20, faction="valoria_guild")
-                    await self.memory.adjust_divine_favor(rescuer, 12)
-                    await self._sync_player_second_wind(rescuer)
-                    await self.memory.log_world_event(
-                        "crimson_hunt_cleared",
-                        f"{rescuer} shattered a nocturnal Crimson Hunt raid (+20 Valoria Knights Rep)!",
-                        rescuer,
-                    )
-                    await self.rcon.command(f"give {sanitize_player(rescuer)} minecraft:diamond 2")
-                    await self.rcon.command(f"give {sanitize_player(rescuer)} minecraft:emerald 8")
-                    await self.rcon.command(
-                        f"execute at {sanitize_player(rescuer)} run playsound minecraft:ui.toast.challenge_complete master @a[distance=..48] ~ ~ ~ 0.9 1.0"
-                    )
-                    if not outcome_line:
-                        outcome_line = self._msg("crimson_hunt_cleared", player=rescuer)
-                        outcome_color = "gold"
-                        outcome_near_radius = 56
-                else:
-                    m_cfg = self.role_cfgs.get(ev.merchant_id)
-                    if m_cfg and ev.merchant_id in self.active_roles:
-                        await self.memory.adjust_reputation(rescuer, 15, faction="valoria_guild")
-                        await self.memory.adjust_divine_favor(rescuer, 10)
-                        await self._sync_player_second_wind(rescuer)
-                        await self.memory.touch_relationship(ev.merchant_id, rescuer, trust_delta=12)
-                        await self.memory.log_world_event(
-                            "merchant_rescued",
-                            f"{rescuer} rescued {m_cfg['display_name']} from a Bandit Ambush (+15 Guild Rep)!",
-                            rescuer,
-                        )
-                        await self.rcon.command(
-                            f"execute at {sanitize_player(rescuer)} run playsound minecraft:ui.toast.challenge_complete master @a[distance=..48] ~ ~ ~ 0.8 1.1"
-                        )
-                        await self.rcon.npc_say(
-                            rescuer,
-                            m_cfg["display_name"],
-                            m_cfg["title"],
-                            m_cfg["chat_color"],
-                            f"By the Light, {rescuer}, you saved my wares and my neck! Come speak to me — my finest Special Deal is yours!",
-                            m_cfg["icon"],
-                            to_player=rescuer,
-                            origin=str(m_cfg.get("mc_name", ev.merchant_id)),
-                            radius=40,
-                            bubble_host=str(m_cfg.get("mc_name", ev.merchant_id)),
-                        )
-                        if not outcome_line:
-                            outcome_line = self._msg("merchant_rescued", player=rescuer, npc=m_cfg["display_name"])
-                            outcome_color = "gold"
-                            outcome_near_radius = 48
-
-        # Check Endgame Ascension Trial progress!
-        if active.trial_id and active.trial_id in self.active_trials:
-            tr = self.active_trials[active.trial_id]
-            tr.remaining_npc_ids.discard(active.npc_id)
-            if not tr.remaining_npc_ids:
-                self.active_trials.pop(active.trial_id, None)
-                winner = killer or tr.player
-                cd_sec = max(1, int(self.settings.trial_cooldown_sec))
-                await self.memory.set_cooldown(f"trial:{tr.player.lower()}:{tr.tier}", cd_sec)
-                if winner.lower() != tr.player.lower():
-                    await self.memory.set_cooldown(f"trial:{winner.lower()}:{tr.tier}", cd_sec)
-                await self.memory.record_ascension_clear(winner, tr.tier)
-                await grant_ascension_rewards(self.rcon, winner, tr.tier)
-                rep_bonus = 12 * tr.tier
-                await self.memory.adjust_reputation(winner, rep_bonus)
-                await self.memory.log_world_event(
-                    "ascension_cleared",
-                    f"{winner} conquered Valoria Ascension Trial Tier {tr.tier}!",
-                    winner,
-                )
-                if not outcome_line:
-                    outcome_line = self._msg("ascension_cleared", player=winner)
-                    outcome_color = "gold"
-                    outcome_near_radius = 64
-
-        if active.is_companion:
-            await self.rcon.npc_say(
-                active.owner_player or "@a",
-                cfg["display_name"],
-                cfg["title"],
-                cfg["chat_color"],
-                self._pick_variant(active.npc_id, "death_line", cfg.get("death_line")),
-                cfg["icon"],
-                to_player=active.owner_player or None,
-                origin=active.owner_player or None,
-                radius=32,
-            )
-            return
+        group_outcome = await self._settle_encounter_member(active, killer, beaten=True)
+        if group_outcome and (basic_only or not outcome_line):
+            outcome_line, outcome_near_radius, _ = group_outcome
+            outcome_color = "gold"
 
         if killer:
             if active.is_bandit:
@@ -4499,7 +4566,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                     killer,
                 )
                 # HT.2: STRICTLY max 2 chat lines: 1 outcome line + 1 spoils line
-                final_outcome = outcome_line or self._msg("pvp_defeated", npc=cfg["display_name"])
+                thin = anti_farm_mult < 1.0 and not has_rare_drop
+                final_outcome = outcome_line or self._msg("spoils_thin" if thin else "pvp_defeated", npc=cfg["display_name"])
                 if outcome_near_radius > 0:
                     await self.rcon.system_notice_near(killer, outcome_near_radius, final_outcome, outcome_color)
                 else:
@@ -4544,14 +4612,131 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                         cfg["display_name"], killer,
                     )
 
+    async def _settle_encounter_member(
+        self, active: ActiveRoamingNpc, killer: str | None, *, beaten: bool = False, left: bool = False
+    ) -> tuple[str, int, str] | None:
+        """One foe of a world event or trial is out, however it went: count it, and close the encounter after the last.
+
+        `beaten`: the player defeated it. A foe that died another way counts as down, but some foe must be beaten.
+        `left`: it walked away, which ends a trial at once. Returns (notice, radius, winner) of a won encounter.
+        """
+        # Check Active World Event (Merchant Ambush Rescue OR Crimson Hunt Double Bounty!)
+        if self.active_world_event and active.npc_id in self.active_world_event.ambusher_ids:
+            ev = self.active_world_event
+            ev.ambusher_ids.discard(active.npc_id)
+            ev.beaten = ev.beaten or beaten
+            if not ev.ambusher_ids:
+                self.active_world_event = None
+                if not ev.beaten or not self.online_players:
+                    return None
+                rescuer = killer or ev.player
+                if ev.kind == "crimson_hunt":
+                    await self.memory.adjust_reputation(rescuer, 20, faction="valoria_guild")
+                    await self.memory.adjust_divine_favor(rescuer, 12)
+                    await self._sync_player_second_wind(rescuer)
+                    await self.memory.log_world_event(
+                        "crimson_hunt_cleared",
+                        f"{rescuer} shattered a nocturnal Crimson Hunt raid (+20 Valoria Knights Rep)!",
+                        rescuer,
+                    )
+                    await self.rcon.command(f"give {sanitize_player(rescuer)} minecraft:diamond 2")
+                    await self.rcon.command(f"give {sanitize_player(rescuer)} minecraft:emerald 8")
+                    await self.rcon.command(
+                        f"execute at {sanitize_player(rescuer)} run playsound minecraft:ui.toast.challenge_complete master @a[distance=..48] ~ ~ ~ 0.9 1.0"
+                    )
+                    return self._msg("crimson_hunt_cleared", player=rescuer), 56, rescuer
+                else:
+                    m_cfg = self.role_cfgs.get(ev.merchant_id)
+                    if m_cfg and ev.merchant_id in self.active_roles:
+                        await self.memory.adjust_reputation(rescuer, 15, faction="valoria_guild")
+                        await self.memory.adjust_divine_favor(rescuer, 10)
+                        await self._sync_player_second_wind(rescuer)
+                        await self.memory.touch_relationship(ev.merchant_id, rescuer, trust_delta=12)
+                        await self.memory.log_world_event(
+                            "merchant_rescued",
+                            f"{rescuer} rescued {m_cfg['display_name']} from a Bandit Ambush (+15 Guild Rep)!",
+                            rescuer,
+                        )
+                        await self.rcon.command(
+                            f"execute at {sanitize_player(rescuer)} run playsound minecraft:ui.toast.challenge_complete master @a[distance=..48] ~ ~ ~ 0.8 1.1"
+                        )
+                        gift_deal = None
+                        rescuer_rep = await self.memory.get_reputation(rescuer)
+                        if not is_guild_traitor(rescuer_rep):
+                            gift_deal, _ = await self._get_or_roll_special_deal(
+                                ev.merchant_id, rescuer, rescuer_rep, False, None, gift=True
+                            )
+                        thanks = (
+                            "my finest Special Deal is yours today!" if gift_deal
+                            else "I shall speak well of you to the Guild!"
+                        )
+                        await self.rcon.npc_say(
+                            rescuer,
+                            m_cfg["display_name"],
+                            m_cfg["title"],
+                            m_cfg["chat_color"],
+                            f"By the Light, {rescuer}, you saved my wares and my neck — {thanks}",
+                            m_cfg["icon"],
+                            to_player=rescuer,
+                            origin=str(m_cfg.get("mc_name", ev.merchant_id)),
+                            radius=40,
+                            bubble_host=str(m_cfg.get("mc_name", ev.merchant_id)),
+                        )
+                        if gift_deal:
+                            await self.rcon.system_notice(
+                                rescuer,
+                                self._msg("special_deal_unlocked", npc=m_cfg["display_name"], item=gift_deal["label"]),
+                                "gold",
+                            )
+                        return self._msg("merchant_rescued", player=rescuer, npc=m_cfg["display_name"]), 48, rescuer
+
+        # Check Endgame Ascension Trial progress!
+        if active.trial_id and active.trial_id in self.active_trials:
+            tr = self.active_trials[active.trial_id]
+            tr.remaining_npc_ids.discard(active.npc_id)
+            tr.beaten = tr.beaten or beaten
+            if left or not (tr.remaining_npc_ids or tr.beaten):
+                await self._cancel_trial(tr.trial_id, self._msg("ascension_closed"))
+            elif tr.remaining_npc_ids:
+                await self.rcon.action_bar(tr.player, self._trial_text(tr, "ascension_progress"), "gold")
+            else:
+                self.active_trials.pop(active.trial_id, None)
+                winner = killer or tr.player
+                cd_sec = max(1, int(self.settings.trial_cooldown_sec))
+                await self.memory.set_cooldown(f"trial:{tr.player.lower()}:{tr.tier}", cd_sec)
+                if winner.lower() != tr.player.lower():
+                    await self.memory.set_cooldown(f"trial:{winner.lower()}:{tr.tier}", cd_sec)
+                await self.memory.record_ascension_clear(winner, tr.tier)
+                await grant_ascension_rewards(self.rcon, winner, tr.tier)
+                rep_bonus = 12 * tr.tier
+                await self.memory.adjust_reputation(winner, rep_bonus)
+                await self.memory.log_world_event(
+                    "ascension_cleared",
+                    f"{winner} conquered Valoria Ascension Trial Tier {tr.tier}!",
+                    winner,
+                )
+                return self._msg("ascension_cleared", player=winner), 64, winner
+        return None
+
+    async def _settle_encounter_without_kill(self, active: ActiveRoamingNpc, *, left: bool = False) -> None:
+        won = await self._settle_encounter_member(active, None, left=left)
+        if won:
+            line, radius, winner = won
+            await self.rcon.system_notice_near(winner, radius, line, "gold")
+
     async def _talk_to_roaming_npc(
         self, player: str, active: ActiveRoamingNpc, message: str, received_at: float | None = None
     ) -> None:
         self.combat_barks.note_player_npc_chat(player, time.time())
         cfg = self.roaming_cfgs[active.npc_id]
         active.last_interaction = time.time()
-        if active.is_companion and active.companion_expires_at > 0 and not self.settings.companion_v2:
-            active.companion_expires_at = max(active.companion_expires_at, time.time() + 300.0)
+        if self._is_companion_of(active, player) and await self._handle_companion_desk(player, message, active):
+            return
+        if active.spar_player:
+            await self._talk_in_spar(player, active, message)
+            return
+        if active.is_bandit and active.stance != "hostile" and await self._spar_by_words(player, message, cfg, active.npc_id):
+            return
         history = await self.memory.get_recent_turns(active.npc_id, player, limit=10)
         rep = await self.memory.get_reputation(player)
         rel = await self.memory.get_relationship(active.npc_id, player)
@@ -4640,6 +4825,18 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             toll_label = str(cfg.get("toll_item", "minecraft:iron_ingot")).split(":")[-1].replace("_", " ")
             decision.speech = f"Empty pockets, {player}? You don't have {need} {toll_label}s on you — stop wasting my time!"
 
+        if decision.tool == "stand_down" and active.is_bandit and not await self._lets_player_pass(active, player, rel, rep):
+            # Never promise a peace that is not kept: say what would buy it instead.
+            decision.tool = "none"
+            decision.emotion = "warning"
+            if cfg.get("toll_item") and int(cfg.get("toll_count", 0)) > 0:
+                toll_label = str(cfg["toll_item"]).split(":")[-1].replace("_", " ")
+                decision.speech = f"Fine words, {player}, but the road costs {toll_label}s. Pay the toll, or draw steel!"
+            elif active.stance == "hostile":
+                decision.speech = f"Too late for soft words, {player}! Steel ends this now!"
+            else:
+                decision.speech = f"Fine words, {player}, but they buy no peace. Keep your distance, or draw steel!"
+
         await self.rcon.npc_say(
             player,
             cfg["display_name"],
@@ -4682,12 +4879,6 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
 
         # Companion natural chat orders (actionbar per HT.1.6!)
         if active.is_companion:
-            if self.settings.companion_v2:
-                req_turns = parse_companion_renewal_turns(message)
-                if req_turns is not None:
-                    _, note = await self._prepay_companion_turns(player, active, req_turns)
-                    await self.rcon.system_notice(player, note, "aqua")
-                    return
             if decision.tool == "companion_guard":
                 active.stance = "guard"
                 await self.rcon.command(f"humanai companion {active.mc_name} {sanitize_player(player)} guard")
@@ -4696,32 +4887,32 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                 active.stance = "follow"
                 await self.rcon.command(f"humanai companion {active.mc_name} {sanitize_player(player)} follow")
                 await self.rcon.action_bar(player, self._msg("companion_follow", npc=cfg["display_name"]), "aqua")
-            elif decision.tool == "companion_dismiss":
-                await self._dismiss_companion(active, refund=self.settings.companion_v2)
+            elif decision.tool == "companion_dismiss" and not is_doubtful(message):
+                await self._dismiss_companion(active)
                 await self.rcon.action_bar(player, self._msg("companion_dismiss", npc=cfg["display_name"]), "gray")
             return
 
         if decision.tool == "escalate_combat" and active.is_bandit:
             await self._escalate_roaming_to_combat(active, player)
         elif decision.tool == "stand_down":
-            # Anti-Prompt-Injection Guard: Bandits only stand down via real intimidation, high trust/low grudge, or Syndicate standing!
-            g_chk = int(rel.get("grudge_score", 0))
-            t_chk = int(rel.get("trust_score", 0))
-            syn_chk = await self.memory.get_reputation(player, "shadow_syndicate")
-            can_stand_down = (
-                (not active.is_bandit)
-                or (g_chk <= 15 and (t_chk >= 12 or syn_chk >= 10 or rep >= 25))
-                or t_chk >= 35
+            await self.rcon.system_notice_near(
+                active.mc_name, 28, self._msg("bandit_slipped_away", npc=cfg["display_name"])
             )
-            if not can_stand_down and g_chk < 60:
-                gear_chk = await inspect_player_gear(self.rcon, player)
-                can_stand_down = check_intimidation_yield(active.npc_id, gear_chk.gear_tier, rep)
-            if can_stand_down:
-                await self.rcon.system_notice_near(
-                    active.mc_name, 28, self._msg("bandit_slipped_away", npc=cfg["display_name"])
-                )
-                await self._despawn_roaming(active)
-                self.active_roaming.pop(active.npc_id, None)
+            await self._despawn_roaming(active)
+            self.active_roaming.pop(active.npc_id, None)
+
+    async def _lets_player_pass(self, active: ActiveRoamingNpc, player: str, rel: dict[str, Any], rep: int) -> bool:
+        """Anti-prompt-injection: bandits yield only to real intimidation, trust without grudge, or good standing."""
+        grudge = int(rel.get("grudge_score", 0))
+        trust = int(rel.get("trust_score", 0))
+        if trust >= 35:
+            return True
+        if grudge <= 15 and (trust >= 12 or rep >= 25 or await self.memory.get_reputation(player, "shadow_syndicate") >= 10):
+            return True
+        if grudge >= 60:
+            return False
+        gear = await inspect_player_gear(self.rcon, player)
+        return check_intimidation_yield(active.npc_id, gear.gear_tier, rep)
 
     @npc_purchase
     async def _try_pay_toll(self, player: str, active: ActiveRoamingNpc) -> bool:
@@ -4788,16 +4979,16 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         return "[" + ",".join(recipes) + "]"
 
     _MYTHIC_ADVANCEMENT_HINTS: dict[str, str] = {
-        "minecraft:nether/summon_wither": "hãy tự mình đối mặt Wither trước đã (summon and face the Wither yourself first)",
-        "minecraft:end/elytra": "hãy tự mình chinh phục End City và tìm đôi cánh trước đã (claim your own wings in an End City first)",
-        "minecraft:adventure/minecraft_trials_edition": "hãy tự mình chinh phục Trial Chambers trước đã (brave the Trial Chambers yourself first)",
+        "minecraft:nether/summon_wither": "summon and face the Wither yourself first",
+        "minecraft:end/elytra": "claim your own wings in an End City first",
+        "minecraft:adventure/minecraft_trials_edition": "brave the Trial Chambers yourself first",
     }
 
     @classmethod
     def _advancement_hint(cls, adv_id: str) -> str:
         return cls._MYTHIC_ADVANCEMENT_HINTS.get(
             adv_id,
-            "hãy tự mình vượt qua thử thách huyền thoại đó trước đã (prove yourself on that trial first)",
+            "prove yourself on that trial first",
         )
 
     async def _player_has_advancement(self, player: str, adv_id: str) -> bool:
@@ -4866,27 +5057,29 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         rep: int,
         vip_unlocked: bool,
         mythic_offer: dict[str, Any] | None,
+        *,
+        gift: bool = False,
     ) -> tuple[dict[str, Any] | None, bool]:
-        """High-Reputation Special Deal: rolls once per (npc, player, day).
+        """High-Reputation Special Deal: rolls once per (npc, player, day); a `gift` always succeeds.
         Returns (deal_dict_or_none, newly_rolled_flag).
         """
-        if rep < 15:
-            return None, False
-
         today = self._today_key()
         kv_key = f"special_deal:{npc_id}:{player.lower()}:{today}"
         saved = await self.memory.get_kv(kv_key)
         if isinstance(saved, dict):
-            if not saved.get("active") or saved.get("used"):
+            if saved.get("active") and not saved.get("used"):
+                return saved, False
+            if not gift:
                 return None, False
-            return saved, False
+        if rep < 15 and not gift:
+            return None, False
 
         # Tiered chance & discount strictly rewarding higher Reputation + Personality Generosity & Personal Trust!
         rel = await self.memory.get_relationship(npc_id, player)
         trust = int(rel.get("trust_score", 0))
         mood = str(rel.get("mood", "neutral"))
         bonus_chance, bonus_disc = compute_special_deal_bonus(npc_id, trust, mood)
-        if bonus_chance <= -1.0:
+        if bonus_chance <= -1.0 and not gift:
             return None, False  # Active grudge blocks Special Deals!
 
         if rep >= 40:
@@ -4899,7 +5092,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         chance = min(0.92, base_chance + bonus_chance)
         disc_pct = min(40, disc_pct + bonus_disc)
 
-        if random.random() >= chance:
+        if not gift and random.random() >= chance:
             await self.memory.set_kv(kv_key, {"active": False, "used": False})
             return None, False
 
@@ -4926,6 +5119,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         deal = {
             "active": True,
             "used": False,
+            "token": self.memory.new_token(),  # the trade window reports its single use under this name
             "trade_id": chosen["id"],
             "discount_pct": eff_disc,
             "orig_cost": orig_cost,
@@ -4979,6 +5173,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         if cfg.get("offhand"):
             await self.rcon.command(f"item replace entity {mc_name} weapon.offhand with {cfg['offhand']}")
         await self.rcon.command(f"humanai merchant {mc_name} {tag}")
+        self._window_prices = {k: v for k, v in self._window_prices.items() if k[0] != npc_id}  # a new server knows none
         return mc_name
 
     async def _despawn_role_npc(self, npc_id: str, active_role: ActiveRoleNpc | None = None) -> None:
@@ -5005,7 +5200,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                 return float(mp.group(1)), float(mp.group(2)), float(mp.group(3))
         except Exception:  # noqa: BLE001
             pass
-        return await self.get_entity_pos(f"mc1_role_{npc_id}")
+        return None  # never the hidden trade villager: it outlives a slain merchant
 
     @npc_operation
     async def spawn_single_role_npc_near(
@@ -5107,6 +5302,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             radius=48,
             bubble_host=mc_name,
             bubble_ticks=160,
+            ambient=True,
         )
         log.info("Natural visit: spawned human-skinned %s (FakePlayer=%s, %s) at %.0f, %.0f, %.0f near %s", cfg["display_name"], mc_name, dim, epos[0], epos[1], epos[2], player)
         return True
@@ -5119,12 +5315,11 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         ]
         if not eligible_players:
             return False
-        pos_subset_cap = {p: self.player_positions[p] for p, _ in eligible_players if p in self.player_positions}
-        group_cnt = len(cluster_players(pos_subset_cap, radius=96.0))
-        if len(self.active_roles) >= self._effective_special_cap(group_cnt):
+        if not self._visitor_slot_free():
             return False
+        taken = self._merchants_taken()
 
-        has_priority = any(nid not in self.active_roles for nid in self.priority_special_queue)
+        has_priority = any(nid not in taken for nid in self.priority_special_queue)
         if self._last_global_special_spawn_at > 0.0 and (now - self._last_global_special_spawn_at) < 60.0:
             return False
         if (now - self.first_player_seen_at) < self.settings.special_first_visit_delay_sec and self._last_global_special_spawn_at == 0.0:
@@ -5155,11 +5350,11 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             chosen_id: str | None = None
             used_priority_idx: int | None = None
 
-            if end_players and "xylar" in self.role_cfgs and "xylar" not in self.active_roles:
+            if end_players and "xylar" in self.role_cfgs and "xylar" not in taken:
                 target_cands = list(end_players)
                 random.shuffle(target_cands)
                 chosen_id = "xylar"
-            elif nether_players and "vesper" in self.role_cfgs and "vesper" not in self.active_roles:
+            elif nether_players and "vesper" in self.role_cfgs and "vesper" not in taken:
                 target_cands = list(nether_players)
                 random.shuffle(target_cands)
                 chosen_id = "vesper"
@@ -5167,7 +5362,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                 for q_idx, cand in enumerate(self.priority_special_queue):
                     if (
                         cand in self.role_cfgs
-                        and cand not in self.active_roles
+                        and cand not in taken
                         and self.role_cfgs[cand].get("dimension", "minecraft:overworld") == "minecraft:overworld"
                     ):
                         chosen_id = cand
@@ -5180,7 +5375,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                     candidates = []
                     weights = []
                     for nid, cfg in self.role_cfgs.items():
-                        if nid in self.active_roles or cfg.get("dimension", "minecraft:overworld") != "minecraft:overworld":
+                        if nid in taken or cfg.get("dimension", "minecraft:overworld") != "minecraft:overworld":
                             continue
                         pref = cfg.get("preferred_time", "any")
                         if pref == "night" and not is_night:
@@ -5230,40 +5425,44 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         for npc_id, cfg in self.role_cfgs.items():
             if cfg.get("dimension", "minecraft:overworld") != dim:
                 continue
-            tag = f"mc1_role_{npc_id}"
             ox, oy, oz = cfg.get("offset", [0, 0, 0])
-            tx, ty, tz = px + ox, py + oy, pz + oz
-            name_snbt = snbt_text(cfg["display_name"], cfg["chat_color"], bold=True)
-            recipes = self._build_villager_recipes_nbt(cfg.get("trades", []))
+            await self._place_role_npc(npc_id, px + ox, py + oy, pz + oz, dim)
 
-            await self._despawn_role_npc(npc_id)
-            nbt = (
-                f'{{CustomName:{name_snbt},CustomNameVisible:0b,PersistenceRequired:1b,'
-                f'Silent:1b,NoAI:1b,NoGravity:1b,Invulnerable:1b,Xp:999,'
-                f'VillagerData:{{level:5,profession:"{cfg["profession"]}",type:"{cfg.get("villager_type", "minecraft:plains")}"}},'
-                f'Offers:{{Recipes:{recipes}}},Tags:["mc1_npc","mc1_role","{tag}"]}}'
-            )
-            await self.rcon.command(f"execute in {dim} run summon minecraft:villager {tx:.1f} {ty - 2.2:.1f} {tz:.1f} {nbt}")
-            await self.rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:invisibility infinite 0 true")
-            mc_name = await self._spawn_merchant_human_body(npc_id, cfg, tx, ty, tz, dim, tag)
-            await self.rcon.command(
-                f"execute at {mc_name} run particle minecraft:happy_villager ~ ~1.5 ~ 0.6 0.6 0.6 0.1 15 force"
-            )
-            self.active_roles[npc_id] = ActiveRoleNpc(
-                npc_id=npc_id,
-                display_name=cfg["display_name"],
-                tag=tag,
-                dimension=dim,
-                spawned_at=time.time(),
-                depart_at=0.0,
-                x=tx,
-                y=ty,
-                z=tz,
-                permanent=True,
-                mc_name=mc_name,
-            )
+        await self.rcon.system_notice("@a", self._msg("traders_arrived"), "gold", ambient=True)
 
-        await self.rcon.system_notice("@a", self._msg("traders_arrived"), "gold")
+    async def _place_role_npc(self, npc_id: str, tx: float, ty: float, tz: float, dim: str) -> None:
+        """Put a merchant who stays at an exact spot, with fresh wares."""
+        cfg = self.role_cfgs[npc_id]
+        tag = f"mc1_role_{npc_id}"
+        name_snbt = snbt_text(cfg["display_name"], cfg["chat_color"], bold=True)
+        recipes = self._build_villager_recipes_nbt(cfg.get("trades", []))
+
+        await self._despawn_role_npc(npc_id)
+        nbt = (
+            f'{{CustomName:{name_snbt},CustomNameVisible:0b,PersistenceRequired:1b,'
+            f'Silent:1b,NoAI:1b,NoGravity:1b,Invulnerable:1b,Xp:999,'
+            f'VillagerData:{{level:5,profession:"{cfg["profession"]}",type:"{cfg.get("villager_type", "minecraft:plains")}"}},'
+            f'Offers:{{Recipes:{recipes}}},Tags:["mc1_npc","mc1_role","{tag}"]}}'
+        )
+        await self.rcon.command(f"execute in {dim} run summon minecraft:villager {tx:.1f} {ty - 2.2:.1f} {tz:.1f} {nbt}")
+        await self.rcon.command(f"effect give @e[tag={tag},limit=1] minecraft:invisibility infinite 0 true")
+        mc_name = await self._spawn_merchant_human_body(npc_id, cfg, tx, ty, tz, dim, tag)
+        await self.rcon.command(
+            f"execute at {mc_name} run particle minecraft:happy_villager ~ ~1.5 ~ 0.6 0.6 0.6 0.1 15 force"
+        )
+        self.active_roles[npc_id] = ActiveRoleNpc(
+            npc_id=npc_id,
+            display_name=cfg["display_name"],
+            tag=tag,
+            dimension=dim,
+            spawned_at=time.time(),
+            depart_at=0.0,
+            x=tx,
+            y=ty,
+            z=tz,
+            permanent=True,
+            mc_name=mc_name,
+        )
 
     @staticmethod
     def _format_merchant_wares_prompt(cfg: dict[str, Any]) -> str:
@@ -5387,7 +5586,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         )
         style_hint = (
             f"Express this through your persona ({prof.archetype}; {prof.temperament}; {prof.speech_quirk}). "
-            "No profanity, no real-world insults (in-game deeds ONLY). Match the player's language (EN or VI). "
+            "No profanity, no real-world insults (in-game deeds ONLY). "
             "NEVER mention commands, IDs, or tool names."
         )
         parts = [tier_cue, reason_line, soften, nag, style_hint]
@@ -5420,21 +5619,15 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                 item_name = item_id.split(":")[-1].replace("_", " ")
                 have = await self.guardrails._count_item(p, item_id)
                 missing = max(0, need - have)
-                en = (
+                text = (
                     f"turn in my task ({item_name} ready)"
                     if missing == 0
                     else f"finish my task (missing {missing} {item_name})"
                 )
-                vi = (
-                    f"trả nhiệm vụ của ta (đã đủ {item_name})"
-                    if missing == 0
-                    else f"làm nốt nhiệm vụ của ta (còn thiếu {missing} {item_name})"
-                )
             else:
                 rem = max(0, int(q["required_count"]) - int(q.get("progress", 0)))
-                en = "turn in your bandit hunt task" if rem == 0 else f"slay {rem} roaming bandit for my task"
-                vi = "trả nhiệm vụ săn cướp cho ta" if rem == 0 else f"hạ {rem} tên cướp cho nhiệm vụ của ta"
-            opts.append({"kind": "complete_quest", "en": en, "vi": vi, "rep": 0})
+                text = "turn in your bandit hunt task" if rem == 0 else f"slay {rem} roaming bandit for my task"
+            opts.append({"kind": "complete_quest", "text": text, "rep": 0})
         else:
             # 2. New quest from this NPC if under daily cap (3/day/NPC) and active cap (2 total)
             all_active = await self.memory.get_active_quests(player)
@@ -5442,16 +5635,14 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             if len(all_active) < 2 and done_today < 3:
                 opts.append({
                     "kind": "offer_quest",
-                    "en": "take a redemption task from me (0 Emeralds, Guild Rep)",
-                    "vi": "nhận nhiệm vụ chuộc lỗi của ta (0 Emerald, tăng danh vọng Guild)",
+                    "text": "take a redemption task from me (0 Emeralds, Guild Rep)",
                     "rep": 0,
                 })
 
         # 3. Slay roaming bandits (+3 x tier)
         opts.append({
             "kind": "slay_bandit",
-            "en": "slay roaming bandits (+3 x tier Guild Rep)",
-            "vi": "hạ cướp lang thang (+3 x tier danh vọng Guild)",
+            "text": "slay roaming bandits (+3 x tier Guild Rep)",
             "rep": 3,
         })
 
@@ -5460,8 +5651,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         if ok_abs:
             opts.append({
                 "kind": "absolution",
-                "en": "God's Absolution rite (+20 Rep, 12 Emerald + 1 Golden Apple)",
-                "vi": "nghi thức chuộc tội của Thần (+20 danh vọng, 12 Emerald + 1 Táo vàng)",
+                "text": "God's Absolution rite (+20 Rep, 12 Emerald + 1 Golden Apple)",
                 "rep": 20,
             })
 
@@ -5470,8 +5660,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             ev_rep = 20 if self.active_world_event.kind == "crimson_hunt" else 15
             opts.append({
                 "kind": "world_event",
-                "en": f"help clear the active World Event (+{ev_rep} Rep)",
-                "vi": f"giải cứu trong sự kiện đang diễn ra (+{ev_rep} danh vọng)",
+                "text": f"help clear the active World Event (+{ev_rep} Rep)",
                 "rep": ev_rep,
             })
 
@@ -5485,30 +5674,23 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         self._redemption_hint_at[key] = now
         return True
 
-    def _rehabilitation_speech(self, npc_id: str, player: str, is_vi: bool) -> str:
-        if is_vi:
-            by_npc = {
-                "orin": f"Hừ... khá đấy {player}. Nợ cũ coi như xong, rèn gì cứ nói.",
-                "lyra": f"Ngọn đèn lại ấm rồi, {player}. Hội đã tha thứ cho bạn.",
-                "barnaby": f"Tuyệt vời! Sổ nợ gạch tên rồi {player}, quay lại làm ăn thôi!",
-                "aldric": f"Một chương chuộc lỗi đáng ghi sử, {player}. Hội đón bạn trở lại.",
-                "vesper": f"Án Guild gỡ rồi đấy {player}. Giờ thì vàng của ngươi lại có giá.",
-            }
-            return by_npc.get(npc_id, f"Được rồi {player}, Guild đã gỡ án cho bạn — ta lại sẵn sàng giao dịch.")
-        by_npc_en = {
+    def _rehabilitation_speech(self, npc_id: str, player: str) -> str:
+        by_npc = {
             "orin": f"Hmph... fair work, {player}. Your slate's clean — speak if you need steel.",
             "lyra": f"The lantern burns warm again, {player}. The Guild welcomes you back.",
             "barnaby": f"Splendid! Ledger cleared, {player} — let's talk proper coin again!",
             "aldric": f"A worthy chapter of redemption, {player}. The Guild restores your standing.",
             "vesper": f"The Guild's grudge is lifted, {player}. Your coin spends cleanly once more.",
         }
-        return by_npc_en.get(npc_id, f"Fair enough, {player} — your Guild standing is restored. We may trade again.")
+        return by_npc.get(npc_id, f"Fair enough, {player} — your Guild standing is restored. We may trade again.")
 
     async def _talk_to_role_npc(
         self, player: str, npc_id: str, message: str, received_at: float | None = None
     ) -> None:
         self.combat_barks.note_player_npc_chat(player, time.time())
         cfg = self.role_cfgs[npc_id]
+        if npc_id == "valen" and await self._spar_by_words(player, message, cfg):
+            return
         rep = await self.memory.get_reputation(player)
         is_traitor = is_guild_traitor(rep)
 
@@ -5521,6 +5703,16 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         active_role = self.active_roles.get(npc_id)
         if active_role and not active_role.permanent:
             active_role.depart_at = max(active_role.depart_at, time.time() + 300.0)
+
+        home_line = await self._settling_line(player, npc_id, message)
+        if home_line:
+            await self.rcon.npc_say(
+                player, cfg["display_name"], cfg["title"], cfg["chat_color"], home_line, cfg["icon"],
+                to_player=player, origin=role_sel, radius=28, bubble_host=role_bubble,
+            )
+            return
+        if not is_traitor:
+            await self._sync_window_prices(npc_id, player, force=True)
 
         history = await self.memory.get_recent_turns(npc_id, player, limit=10)
         events = await self.memory.get_recent_events(limit=6)
@@ -5545,10 +5737,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         red_opts: list[dict[str, Any]] = []
         if is_traitor:
             red_opts = (await self.redemption_options(player, npc_id))[:2]
-            opt_lines = "; ".join(o["en"] for o in red_opts)
-            low_rep_block += (
-                f"ALLOWED REDEMPTION PATHS (max 2, cite ONLY these exact facts/numbers, invent NONE): {opt_lines}.\n"
-            )
+            opt_lines = "; ".join(o["text"] for o in red_opts)
+            low_rep_block += f"ALLOWED REDEMPTION PATHS (max 2, cite ONLY these exact facts/numbers, invent NONE): {opt_lines}.\n"
 
         # Daily Rare Mythic Champion Stock + High-Reputation Special Deal (disabled for Guild traitors)
         if is_traitor:
@@ -5569,7 +5759,9 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                     "gold",
                 )
 
-        extra = ""
+        extra = "" if is_traitor else self._prices_note(npc_id, player, rel)
+        if npc_id in self._residents:
+            extra += "You live here in the players' village now, at their invitation.\n"
         if npc_id == "orin" and not is_traitor:
             extra += f"Unclaimed bandit bounties for {player}: {unclaimed_bounties}\n"
         elif npc_id == "aldric":
@@ -5582,6 +5774,13 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             extra += f"Active Special Deal for {player} (1 use today): {special_deal['label']} [trade_id={special_deal['trade_id']}] (was {special_deal['orig_cost']}, now {special_deal['deal_cost']}!)\n"
         guide_facts, guide_line = ("", "") if is_traitor else await self._guild_directory(npc_id, player, message)
         extra += guide_facts
+        advice: list[str] | None = None
+        if npc_id == "aldric" and asks_for_advice(message):
+            advice = await self._next_steps(player)
+            extra += (
+                "He asks what to do next. This list is shown to him right after your answer: "
+                f"{' | '.join(advice) or 'nothing pressing'}\nIntroduce it in one short sentence; add no other advice.\n"
+            )
         if active_quests:
             aq = active_quests[0]
             extra += (
@@ -5630,7 +5829,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             )
         if npc_id == "aldric" and self.settings.worker_kestrel and not is_traitor:
             wares_rule += (
-                f"\n- You may also offer hiring Kestrel the Farstrider ({self._worker_quote('kestrel', 'en')}) "
+                f"\n- You may also offer hiring Kestrel the Farstrider ({self._worker_quote('kestrel')}) "
                 "using tool {\"tool\":\"hire_kestrel\",\"args\":{}} when the player asks for scouting, maps, or guidance.\n"
             )
         if npc_id == "thorne" and self.settings.companion_v2 and not is_traitor:
@@ -5646,7 +5845,9 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                 history=history,
                 user_context=user_ctx,
                 fallback_speech=cfg["fallback_speech"],
-                fallback_fn=lambda: fallback_decide(
+                fallback_fn=lambda: NpcDecision(
+                    self._msg("next_intro", player=player), "friendly", "none", {}, 0, ""
+                ) if advice is not None else fallback_decide(
                     FallbackContext(
                         npc_id=npc_id,
                         player=player,
@@ -5669,7 +5870,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                         guide_line=guide_line,
                         low_rep_lines={
                             k: cfg[k]
-                            for k in ("low_rep_scorned_en", "low_rep_scorned_vi", "low_rep_hated_en", "low_rep_hated_vi")
+                            for k in ("low_rep_scorned", "low_rep_hated")
                             if isinstance(cfg.get(k), list)
                         },
                         line_picker=lambda key, opts: self._pick_variant(npc_id, key, opts),
@@ -5679,6 +5880,9 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             )
         finally:
             bubble_task.cancel()
+
+        if advice is not None:  # a question about what to do orders nothing
+            decision.tool, decision.args = "none", {}
 
         # Hard-gate tools in CODE for Guild traitors (rep <= -20): only safe dialogue/redemption tools allowed
         _traitor_allowed_tools = {"none", "offer_quest", "complete_quest", "start_ascension_trial", "quest_info", "abandon_quest"}
@@ -5703,24 +5907,55 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             tool_name = "none"
             decision.tool = "none"
             tier_key = "low_rep_hated" if rep <= -50 else "low_rep_scorned"
-            lang_key = f"{tier_key}_{'vi' if _is_vietnamese(message) else 'en'}"
-            ref_pool = cfg.get(lang_key) if isinstance(cfg.get(lang_key), list) else []
+            ref_pool = cfg.get(tier_key) or []
             if ref_pool:
-                decision.speech = self._pick_variant(npc_id, lang_key, ref_pool).replace("{player}", player)
+                decision.speech = self._pick_variant(npc_id, tier_key, ref_pool).replace("{player}", player)
             else:
-                decision.speech = (
-                    f"Hội đang từ chối giao dịch với ngươi, {player} — xin việc chuộc lỗi đi."
-                    if _is_vietnamese(message)
-                    else f"The Guild refuses trade with you, {player} — ask for a redemption task instead."
-                )
+                decision.speech = f"The Guild refuses trade with you, {player} — ask for a redemption task instead."
             decision.memory_note = ""
             decision.memory_tags = []
 
         # Nobody is hired because a language model said so: it takes a clear yes or an explicit order.
+        offer = self._pending_hire_offers.get(player.lower(), {})
+        told = is_consent(message) and offer.get("tool") == "execute_trade" and offer["npc_id"] == npc_id
+        told_price = int(offer["args"].get("price", 0)) if told else 0
         if not is_traitor:
             hire_args = decision.args if isinstance(decision.args, dict) else {}
             tool_name, decision.args, offer_speech = await self._gate_hire(player, npc_id, message, tool_name, hire_args)
             decision.speech = offer_speech or decision.speech
+
+        # Only an order buys, pays or starts a fight. A question is answered with the price, a yes to that is an order.
+        agreed = tool_name != decision.tool and is_consent(message)
+        trial_tool = "start_trial" if npc_id == "valen" else "start_ascension_trial"
+        idle_talk = decision.provider == "fallback" and not is_trial_order(message) and not agreed
+        price, list_price = await self._price_now(player, npc_id, decision.args) if tool_name == "execute_trade" else (0, 0)
+        if tool_name in {"execute_trade", "cleanse_curse"} and not is_traitor and is_declining(message):
+            tool_name, decision.speech = "none", self._msg("trade_declined", player=player)
+        elif tool_name in {"execute_trade", "cleanse_curse"} and not is_traitor and (is_asking(message) or price > max(list_price, told_price)):
+            args = decision.args if isinstance(decision.args, dict) else {}
+            if tool_name == "cleanse_curse":
+                quotable, decision.speech = True, self._msg("cleanse_quote")
+            else:
+                quotable, note = await self._execute_natural_trade(
+                    player, npc_id, str(args.get("trade_id", "")).strip().lower(), quote_only=True
+                )
+                decision.speech = note if quotable else f"Easy there, {player} — {note}"
+            if quotable:
+                self._offer_on_yes(player, npc_id, tool_name, {**args, "price": price})  # more than this needs a new yes
+            tool_name, decision.reputation_delta = "none", min(0, decision.reputation_delta)
+        elif npc_id in {"valen", "orin"} and (
+            (tool_name == trial_tool and (is_asking(message) or is_declining(message) or idle_talk))
+            or (npc_id == "valen" and tool_name == "none" and idle_talk and not is_traitor
+                and mentions(message, "trial", "trials", "challenge", "challenges", "thử thách"))
+        ):
+            args = decision.args if isinstance(decision.args, dict) else {}
+            if is_declining(message):
+                decision.speech = self._msg("trial_declined", player=player)
+            else:
+                decision.speech = self._msg("trial_explained")
+                if not is_traitor:
+                    self._offer_on_yes(player, npc_id, trial_tool, args)
+            tool_name, decision.reputation_delta = "none", min(0, decision.reputation_delta)
 
         wants_come = (not is_traitor) and (
             tool_name == "come_here"
@@ -5733,6 +5968,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             tid = str(decision.args.get("trade_id", "")).strip().lower()
             ok, note = await self._execute_natural_trade(player, npc_id, tid)
             trade_note = f" ({note})" if note else ""
+            if agreed:
+                decision.speech = self._msg("trade_sealed", player=player)
             if not ok:
                 decision.speech = f"Easy there, {player} — {note}"
                 trade_note = ""
@@ -5762,10 +5999,9 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                 trade_note = ""
         elif tool_name in {"hire_mira", "hire_tomas", "hire_dorin", "hire_kestrel"} and not is_traitor:
             wtype = tool_name[len("hire_"):]
-            w_lang = self._worker_lang(message)
-            ok, note = await self._hire_worker(player, wtype, via_merchant=True, lang=w_lang)
+            ok, note = await self._hire_worker(player, wtype, via_merchant=True)
             if ok:
-                decision.speech = self._msg("worker_on_the_way", lang=w_lang, npc=self._worker_first_name(wtype))
+                decision.speech = self._msg("worker_on_the_way", npc=self._worker_first_name(wtype))
                 await self._worker_say(player, wtype, note)
             else:
                 decision.speech = note
@@ -5776,75 +6012,60 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                 decision.speech = f"Steady now, {player} — {note}"
                 trade_note = ""
         elif tool_name == "offer_quest":
-            is_vi_msg = _is_vietnamese(message)
-            ok, note, q_reason, q_meta = await self._offer_dynamic_quest_detailed(player, npc_id, cfg["display_name"], is_vi=is_vi_msg)
+            ok, note, q_reason, q_meta = await self._offer_dynamic_quest_detailed(player, npc_id, cfg["display_name"])
             if ok:
                 self._reset_low_rep_nag(npc_id, player)
             else:
-                decision.speech = self._quest_failure_speech(npc_id, player, q_reason, is_vi_msg, q_meta)
+                decision.speech = self._quest_failure_speech(npc_id, player, q_reason, q_meta)
             trade_note = note or ""
         elif tool_name == "quest_info":
-            is_vi_msg = _is_vietnamese(message)
             info_mode = str(decision.args.get("mode", "")).strip().lower() if isinstance(decision.args, dict) else ""
             if info_mode not in {"list", "where", "guide"}:
                 info_mode = q_chat_intent.replace("quest_info_", "") if (q_chat_intent and q_chat_intent.startswith("quest_info_")) else "list"
             info_speech, send_ledger_lines = await self._handle_quest_info_tool(
-                player, npc_id, message, mode=info_mode, is_vi=is_vi_msg
+                player, npc_id, message, mode=info_mode
             )
             decision.speech = info_speech
             if send_ledger_lines:
                 await self.rcon.send_lines(sanitize_player(player), send_ledger_lines)
         elif tool_name == "abandon_quest":
-            is_vi_msg = _is_vietnamese(message)
             arg_hint = str(decision.args.get("npc_id", "")).strip().lower() if isinstance(decision.args, dict) else ""
             ab_speech = await self._handle_abandon_quest_tool(
-                player, npc_id, hint=(arg_hint or q_chat_npc_hint), is_vi=is_vi_msg
+                player, npc_id, hint=(arg_hint or q_chat_npc_hint)
             )
             decision.speech = ab_speech
         elif tool_name == "complete_quest":
-            is_vi_msg = _is_vietnamese(message)
             rep_before_q = await self.memory.get_reputation(player, "valoria_guild")
-            ok, note, q_reason, q_meta = await self._try_complete_quest_detailed(player, npc_id, cfg["display_name"], is_vi=is_vi_msg)
+            ok, note, q_reason, q_meta = await self._try_complete_quest_detailed(player, npc_id, cfg["display_name"])
             if ok:
                 self._reset_low_rep_nag(npc_id, player)
                 rep_after_q = await self.memory.get_reputation(player, "valoria_guild")
                 if is_guild_traitor(rep_before_q) and not is_guild_traitor(rep_after_q):
-                    decision.speech = self._rehabilitation_speech(npc_id, player, is_vi_msg)
+                    decision.speech = self._rehabilitation_speech(npc_id, player)
             else:
-                decision.speech = self._quest_failure_speech(npc_id, player, q_reason, is_vi_msg, q_meta)
+                decision.speech = self._quest_failure_speech(npc_id, player, q_reason, q_meta)
             trade_note = note or ""
         elif tool_name == "unlock_vip_discount" and cfg.get("vip_trades") and not is_traitor:
             rep_req = 15 if npc_id == "vesper" else 10
             rep_cur = syn_rep if npc_id == "vesper" else rep
             faction_lbl = "Shadow Syndicate" if npc_id == "vesper" else "Valoria Guild"
             if vip_unlocked:
-                if _is_vietnamese(message):
-                    decision.speech = f"Kho VIP đã mở sẵn cho ngươi rồi, {player} — cứ chọn món muốn mua đi!"
-                else:
-                    decision.speech = f"My VIP stock is already open to you, {player} — just name what you wish to buy!"
+                decision.speech = f"My VIP stock is already open to you, {player} — just name what you wish to buy!"
             elif rep_cur >= rep_req:
                 await self.memory.set_kv(f"vip_{npc_id}:{player.lower()}", True)
                 vip_unlocked = True
                 trade_note = f"{cfg['display_name']} unlocked secret VIP stock for you (buy via chat)!"
             else:
-                if _is_vietnamese(message):
-                    decision.speech = (
-                        f"Chưa đủ danh vọng {faction_lbl} ({rep_cur}/{rep_req}), {player} — ta chưa thể mở kho VIP được."
-                    )
-                else:
-                    decision.speech = (
-                        f"Your {faction_lbl} reputation is too low ({rep_cur}/{rep_req}), {player} — VIP stock stays locked."
-                    )
+                decision.speech = f"Your {faction_lbl} reputation is too low ({rep_cur}/{rep_req}), {player} — VIP stock stays locked."
 
         # Scheduled Trial Herald (`Archon Valen`): natural-language Ascension Trial activation (blocked for traitors!)
         wants_trial = (
             (not is_traitor)
             and npc_id == "valen"
-            and (
-                tool_name == "start_trial"
-                or any(k in low_msg for k in ("start trial", "accept trial", "begin trial", "challenge", "thử thách", "thu thach", "mở trial", "mo trial"))
-            )
+            and (tool_name == "start_trial" or is_trial_order(message))
         )
+        if agreed and tool_name == trial_tool:
+            decision.speech = self._msg("trial_sealed", player=player)
         if wants_trial:
             req_t = safe_int(decision.args.get("tier", 0), 0) if isinstance(decision.args, dict) else 0
             m_t = re.search(r"\b([1-5])\b", low_msg)
@@ -5870,6 +6091,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             bubble_host=role_bubble,
         )
         self._record_reply_latency(received_at)
+        if advice is not None:
+            await self._show_next_steps(player, advice)
         clean_trade_note = self._humanize_system_note(trade_note)
         if clean_trade_note:
             await self.rcon.system_notice(player, clean_trade_note, "gold")
@@ -5877,12 +6100,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             red_opts_after = (await self.redemption_options(player, npc_id))[:2]
             if red_opts_after:
                 needed = max(0, -19 - rep)
-                if _is_vietnamese(message):
-                    guide_opts = "; ".join(o["vi"] for o in red_opts_after)
-                    hint_msg = f"Danh vọng Guild: {rep} (còn thiếu {needed} để lên -19). Cách chuộc lỗi: {guide_opts}."
-                else:
-                    guide_opts = "; ".join(o["en"] for o in red_opts_after)
-                    hint_msg = f"Guild Rep: {rep} ({needed} needed to reach -19). Redeem: {guide_opts}."
+                guide_opts = "; ".join(o["text"] for o in red_opts_after)
+                hint_msg = f"Guild Rep: {rep} ({needed} needed to reach -19). Redeem: {guide_opts}."
                 await self.rcon.system_notice(player, hint_msg, "yellow")
         # Physical low-reputation attitude emote (never attacks player for low rep!)
         if low_rep_tier != "normal" and role_mc:
@@ -6023,8 +6242,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             return
         tier = str(info.get("tier", "journeyman"))
         v2 = self.settings.bram_contract_v2
-        job = await self._bram_job() if v2 else ("", False)
-        if v2 and not self._bram_is_taken(p_key, job):
+        job = await self._bram_job()
+        if not self._bram_is_taken(p_key, job) and (v2 or await self.get_player_pos("Bram") is None):
             await self._bring_bram(p, job[0])
         b_cfg = self.roaming_cfgs.get("bram", {
             "display_name": "Bram the Guild Builder",
@@ -6081,49 +6300,81 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         bubble_task = self._start_delayed_thinking_bubble(
             "Bram", b_cfg["display_name"], b_cfg["chat_color"], b_cfg["icon"]
         )
-        # A long bridge can cost a lot, so it starts only after a clear yes to the quote; anything else drops the quote
-        quoted = self._bridge_quotes.pop(p_key, None)
-        agreed = bool(quoted and time.time() <= quoted["expires_at"] and is_consent(message))
+        # Nothing is charged or given up before a clear yes to Bram's own question; anything else drops the question
+        quoted = self._builder_quotes.pop(p_key, None)
+        agreed: dict[str, Any] | None = None
+        to_start = quoted if quoted and quoted["tool"] in _BUILDER_STARTS else None
         try:
-            decision = NpcDecision(
-                self._msg("builder_bridge_start", lang="vi" if _is_vietnamese(message) else quoted["lang"]),
-                "friendly", "start_bridge", {}, 0, "",
-            ) if agreed else await self.brain.decide(
-                system_prompt=b_cfg["system_prompt"] + CONVERSATION_STYLE_RULE,
-                history=history,
-                user_context=user_ctx,
-                fallback_speech=b_cfg["fallback_speech"],
-                fallback_fn=lambda: fallback_decide(
-                    FallbackContext(
-                        npc_id="bram",
-                        player=player,
-                        message=message,
-                        live_world=live_world,
+            if quoted and is_refusal(message) and not (quoted["tool"] == "cancel_job" and mentions(message, "cancel", "hủy")):
+                decision = NpcDecision(self._msg("builder_quote_dropped"), "friendly", "none", {}, 0, "")
+            elif quoted and is_consent(message):
+                agreed = quoted if time.time() <= quoted["expires_at"] else None  # a late yes gets a fresh price
+                decision = NpcDecision(self._msg("builder_job_start"), "friendly", quoted["tool"], quoted["args"], 0, "")
+            elif asks_missing(message) and (to_start or job[0]):  # before the start: the same quote, counted afresh
+                again = (to_start["tool"], to_start["args"]) if to_start else ("show_missing", {})
+                decision = NpcDecision(self._msg("builder_tally"), "friendly", *again, 0, "")
+            elif wants_outline(message) and (to_start or job[0]):
+                if to_start:
+                    self._builder_quotes[p_key] = to_start
+                decision = NpcDecision(self._msg("builder_outline"), "friendly", "show_outline", {}, 0, "")
+            elif wants_wand(message):
+                decision = NpcDecision("", "friendly", "give_wand", {}, 0, "")
+            else:
+                decision = await self.brain.decide(
+                    system_prompt=b_cfg["system_prompt"] + CONVERSATION_STYLE_RULE,
+                    history=history,
+                    user_context=user_ctx,
+                    fallback_speech=b_cfg["fallback_speech"],
+                    fallback_fn=lambda: fallback_decide(
+                        FallbackContext(
+                            npc_id="bram",
+                            player=player,
+                            message=message,
+                            live_world=live_world,
+                        ),
+                        b_cfg["fallback_speech"],
                     ),
-                    b_cfg["fallback_speech"],
-                ),
-            )
+                )
         finally:
             bubble_task.cancel()
 
         tool = (decision.tool or "none").strip().lower()
         args = decision.args if isinstance(decision.args, dict) else {}
         note = ""
-        more_mats: list[str] = []
+        more_lines: list[str] = []
         speech = decision.speech
-        if v2:
-            job = await self._bram_job()
-        own_job = job[0] in {"", p_key}
+        job = await self._bram_job()
+        # A job whose owner has no contract any more may be cleared away by whoever needs Bram
+        abandoned = job[0] not in {"", "?", *self.active_builders}
+        own_job = job[0] in {"", p_key} or abandoned
         taken = self._bram_is_taken(p_key, job)
-        if (taken and tool in {"start_flatten", "start_blueprint", "start_move", "start_bridge"}) or (
-            not own_job and tool in {"cancel_job", "resume_job"}
+        busy = taken or job[0] == p_key or abandoned
+        if (taken and not own_job and tool in _BUILDER_STARTS) or (
+            not own_job and (tool in {"cancel_job", "resume_job", "pause_job"} or (tool == "dismiss_builder" and info.get("job_fee")))
         ):
             tool = "none"
             speech = self._msg("bram_busy_other")
+        elif busy and tool in _BUILDER_STARTS:
+            tool = "none"
+            speech = self._msg("builder_one_job")
+        elif tool in {"cancel_job", "resume_job", "pause_job"} and not job[0]:
+            tool = "none"
+            speech = self._msg("builder_no_job")
+        elif tool in {"cancel_job", "dismiss_builder"} and own_job and job[0] and not agreed:
+            self._builder_quotes[p_key] = {"tool": tool, "args": {}, "expires_at": time.time() + 120.0}
+            tool = "none"
+            speech = self._msg("builder_confirm_cancel")
+        elif tool in {"cancel_job", "dismiss_builder"} and own_job and job[0]:
+            refund = await self._cancel_builder_job(p_key, own_fee=job[0] == p_key)
+            if refund is None:
+                tool = "none"
+                speech = self._msg("ledger_pending")
+            elif tool == "cancel_job":
+                speech = self._msg("builder_cancelled")
+            if refund:
+                note = f"+{refund}E for the part that was not built"
 
         if tool == "dismiss_builder":
-            if own_job:
-                await self.rcon.command("humanai builder cancel Bram")
             credit = await self._stop_bram_contract(str(info.get("contract_id") or f"bram-{p_key}")) if v2 else 0
             self.active_builders.pop(p_key, None)
             if v2:
@@ -6134,36 +6385,33 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                 if v2:
                     await self.rcon.command("humanai worker unregister Bram")
                 await self.rcon.command("player Bram kill")
-        elif tool == "cancel_job":
-            await self.rcon.command("humanai builder cancel Bram")
-            note = "Job halted & scaffolding cleared"
         elif tool == "resume_job":
-            res = await self.rcon.command("humanai builder resume Bram")
-            note = res
+            await self.rcon.command("humanai builder resume Bram")
+        elif tool == "pause_job":
+            res = await self.rcon.command("humanai builder pause Bram") or ""
+            if not res.startswith("PAUSED"):  # a server mod without this command
+                speech = self._msg("builder_cannot_pause" if any(u in res for u in _UNKNOWN_COMMAND) else "builder_no_job")
         elif tool == "check_status":
-            note = f"{tier.title()} • {status_raw}"
+            note = self._builder_status_text(status_raw or "")
+            if job[0]:
+                more_lines = [ln for ln in await self._bram_missing_lines() if ln != self._msg("builder_all_there")]
+        elif tool == "show_missing":
+            more_lines = await self._bram_missing_lines() or [self._builder_status_text(status_raw or "")]
+        elif tool == "show_outline":
+            if await self.rcon.command(f"humanai builder outline {p}") != "OUTLINE":
+                speech = self._msg("builder_no_outline")
         elif tool == "give_wand":
-            async with self._builder_lock:
-                ok_wand, _ = await self.memory.check_cooldown(f"builder:wand:{p_key}", daily_limit=3)
-                if ok_wand:
-                    await self.rcon.command(
-                        f'give {p} minecraft:stick[minecraft:custom_name={{text:"Guild Surveyor\'s Wand",color:"gold",bold:true}},minecraft:enchantment_glint_override=true] 1'
-                    )
-                    await self.memory.set_cooldown(f"builder:wand:{p_key}", 0)
-                    note = "Given Guild Surveyor's Wand"
-                else:
-                    if _is_vietnamese(message):
-                        speech = f"Hôm nay ta đã đưa đủ 3 cây Gậy Khảo Sát cho {p} rồi — ngày mai hãy xin thêm nhé!"
-                    else:
-                        speech = f"I've already handed you 3 Surveyor's Wands today, {p} — ask again tomorrow!"
-                    note = "Daily Surveyor's Wand limit reached (3/3)"
+            speech = await self._give_surveyor_wand(p, asked=True)
         elif tool == "list_blueprints":
             note = bp_list_raw
         elif tool == "set_marker":
             which = str(args.get("which", "pos1")).strip().lower()
             if which not in {"pos1", "pos2", "dest"}:
                 which = "pos1"
-            note = await self.rcon.command(f"humanai builder marker {p} {which}")
+            # The ground under the player, like a click with the wand; an older server mod knows only his feet
+            note = await self.rcon.command(f"humanai builder marker {p} {which.replace('pos', 'floor')}") or ""
+            if note.startswith("ERR unknown marker"):
+                note = await self.rcon.command(f"humanai builder marker {p} {which}")
         elif tool == "save_blueprint":
             bp_name = re.sub(r"[^a-z0-9_-]", "", str(args.get("name", "")).strip().lower())[:32]
             if not bp_name:
@@ -6180,91 +6428,14 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                 if not (res or "").startswith(("DELETED", "ERR")):
                     res = await self.rcon.command(f"humanai builder delete {bp_name}")
                 note = res
-        elif tool == "estimate_cost":
-            mode = self._sanitize_builder_mode(args.get("mode", "blueprint"))
-            bp = self._sanitize_builder_bp(args.get("blueprint", "none"), default="none")
-            rot = self._sanitize_builder_rotation(args.get("rotation", "north"))
-            est = await self.rcon.command(f"humanai builder estimate {p} {mode} {bp} {rot}")
-            m_ops = re.search(r"ops=(\d+)", est or "")
-            if m_ops:
-                ops = int(m_ops.group(1))
-                fee, disc = await self._compute_builder_fee(p, ops, tier)
-                mats = est.split("mats=", 1)[1] if "mats=" in (est or "") else "none"
-                kinds = mats.split(",")
-                note = f"{ops} blocks • Fee: {fee}E (-{disc}%) • Mats: {', '.join(kinds[:12])}"
-                for i in range(12, len(kinds), 12):  # large blueprints use over a hundred kinds of blocks
-                    more_mats.append(", ".join(kinds[i : i + 12]))
-            else:
-                speech, note = self._builder_estimate_error_speech(p, mode, bp, est)
-        elif tool == "start_flatten":
-            m_rad_arg = re.search(r"\d+", str(args.get("radius", 0) or 0))
-            rad = int(m_rad_arg.group(0)) if m_rad_arg else 0
-            if rad >= 2:
-                rad_c = max(2, min(15, rad // 2 if rad >= 6 else rad))
-                await self.rcon.command(f"humanai builder box {p} {rad_c} 8")
-            est = await self.rcon.command(f"humanai builder estimate {p} flatten none north")
-            m_ops = re.search(r"ops=(\d+)", est or "")
-            if not m_ops:
-                speech, note = self._builder_estimate_error_speech(p, "flatten", "none", est)
-            else:
-                ops = int(m_ops.group(1))
-                fee, disc = await self._compute_builder_fee(p, ops, tier)
-                ok_job, job_res = await self._charge_and_start_builder(
-                    p, fee, f"humanai builder start Bram {p} flatten {tier} none north"
-                )
-                if ok_job:
-                    note = f"-{fee}E (-{disc}%) • {job_res}"
-                else:
-                    speech = f"Hold on, {p} — I couldn't start leveling that ground right now."
-                    note = f"{self._humanize_system_note(job_res)} ({ops} blocks, {fee}E -{disc}%)"
-        elif tool == "start_bridge":
-            speech, note = await self._bridge_turn(p, tier, message, args, quoted if agreed else None, speech)
-        elif tool == "start_blueprint":
-            bp = self._sanitize_builder_bp(args.get("blueprint", ""), default="")
-            rot = self._sanitize_builder_rotation(args.get("rotation", "north"))
-            if not bp:
-                note = bp_list_raw
-                speech = f"Which design catches your eye, {p}?"
-            else:
-                est = await self.rcon.command(f"humanai builder estimate {p} blueprint {bp} {rot}")
-                m_ops = re.search(r"ops=(\d+)", est or "")
-                if not m_ops:
-                    speech, note = self._builder_estimate_error_speech(p, "blueprint", bp, est)
-                else:
-                    ops = int(m_ops.group(1))
-                    fee, disc = await self._compute_builder_fee(p, ops, tier)
-                    ok_job, job_res = await self._charge_and_start_builder(
-                        p, fee, f"humanai builder start Bram {p} blueprint {tier} {bp} {rot}"
-                    )
-                    if ok_job:
-                        note = f"-{fee}E (-{disc}%) • {job_res}"
-                    else:
-                        mats = ", ".join(est.split("mats=", 1)[1].split(",")[:12]) if "mats=" in (est or "") else ""
-                        speech = f"Hold on, {p} — I couldn't begin '{bp}' just yet."
-                        note = f"{self._humanize_system_note(job_res)} ({ops} blocks, {fee}E -{disc}%)" + (f" • Materials: {mats}" if mats else "")
-        elif tool == "start_move":
-            if not self.settings.bram_move_enabled:
+        elif tool == "estimate_cost" or tool in _BUILDER_STARTS:
+            if tool == "estimate_cost":
+                tool = "start_" + self._sanitize_builder_mode(args.get("mode", "blueprint"))
+                args = {**args, "here": False}
+            if tool == "start_move" and not self.settings.bram_move_enabled:
                 speech = f"Relocating existing structures is temporarily closed by the Guild while we upgrade our ledger, {p} — I can still flatten land or build blueprints!"
             else:
-                if args.get("here", True):
-                    await self.rcon.command(f"humanai builder marker {p} dest")
-                est = await self.rcon.command(f"humanai builder estimate {p} move none north")
-                m_ops = re.search(r"ops=(\d+)", est or "")
-                if not m_ops:
-                    speech, note = self._builder_estimate_error_speech(p, "move", "none", est)
-                else:
-                    ops = int(m_ops.group(1))
-                    fee, disc = await self._compute_builder_fee(p, ops, tier)
-                    ok_job, job_res = await self._charge_and_start_builder(
-                        p, fee, f"humanai builder start Bram {p} move {tier} none north"
-                    )
-                    if ok_job:
-                        note = f"-{fee}E (-{disc}%) • {job_res}"
-                    elif job_res.startswith("ERR protected_container") or job_res.startswith("ERR block_entity"):
-                        speech = f"Empty any chests, furnaces, or barrels inside that building first, {p}, so not a single coin is lost!"
-                    else:
-                        speech = f"Hold on, {p} — I couldn't begin relocating that structure right now."
-                        note = f"{self._humanize_system_note(job_res)} ({fee}E -{disc}%)"
+                speech, note, more_lines = await self._builder_turn(p, tier, tool, args, message, agreed, speech, ask=not busy)
 
         beside = tool != "dismiss_builder" and not taken
         await self.rcon.npc_say(
@@ -6276,47 +6447,163 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         clean_note = self._humanize_system_note(note)
         if clean_note:
             await self.rcon.system_notice(p, clean_note, "yellow")
-        for line in more_mats:
+        for line in more_lines:
             await self.rcon.system_notice(p, line, "yellow")
         await self._post_chat_memory_update(
             "bram", b_cfg["display_name"], player, message, speech, decision.memory_note,
             importance=5, tags=["builder", tier], pinned=False, trust_delta=0,
         )
 
-    async def _bridge_turn(
-        self, p: str, tier: str, message: str, args: dict[str, Any], agreed: dict[str, Any] | None, speech: str
-    ) -> tuple[str, str]:
-        """Quote a bridge between the two marks, or start the one just agreed on. Returns (speech, note)."""
-        lang = agreed["lang"] if agreed else ("vi" if _is_vietnamese(message) else self.settings.message_lang)
-        material = agreed["material"] if agreed else (
-            parse_bridge_material(str(args.get("material", ""))) or parse_bridge_material(message) or "any_wood"
-        )
-        est = await self.rcon.command(f"humanai builder estimate {p} bridge {material} north") or ""
-        fields = dict(tok.split("=", 1) for tok in est.split() if "=" in tok)
-        if not est.startswith("ESTIMATE") or "ops" not in fields:
+    async def _builder_turn(
+        self, p: str, tier: str, tool: str, args: dict[str, Any], message: str,
+        agreed: dict[str, Any] | None, speech: str, *, ask: bool,
+    ) -> tuple[str, str, list[str]]:
+        """Name the price of a job, or start the one just agreed on. Returns (speech, note, more chat lines)."""
+        mode = tool.removeprefix("start_")
+        what, rot, size = "none", "north", ""
+        if mode == "bridge":
+            what = parse_bridge_material(str(args.get("material", ""))) or parse_bridge_material(message) or "any_wood"
+            args = {"material": what}
+        elif mode == "blueprint":
+            what = self._sanitize_builder_bp(args.get("blueprint", ""))
+            rot = self._sanitize_builder_rotation(args.get("rotation", "north"))
+            args = {"blueprint": what, "rotation": rot}
+            if what == "none":
+                return f"Which design catches your eye, {p}?", await self.rcon.command("humanai builder list") or "", []
+        elif mode == "flatten":
+            m_rad = re.search(r"\d+", str(args.get("radius", 0) or 0))
+            rad = int(m_rad.group(0)) if m_rad else 0
+            args = {}  # the marks stay where they are now, also when the player walks off before he says yes
+            if rad > 96:
+                return *self._builder_estimate_error_speech(p, mode, what, "ERR too_large"), []
+            if rad >= 2:
+                rad = min(47, rad // 2 if rad >= 6 else rad)
+                box = await self.rcon.command(f"humanai builder box {p} {rad} 8") or ""
+                if any(u in box for u in _UNKNOWN_COMMAND):  # an older server mod stops at 15
+                    box = await self.rcon.command(f"humanai builder box {p} {min(15, rad)} 8") or ""
+                size = box.split()[1] if box.startswith("BOX ") else ""
+        elif args.get("here", True):
+            await self.rcon.command(f"humanai builder marker {p} dest")
+            args = {"here": False}
+        est = await self.rcon.command(f"humanai builder estimate {p} {mode} {what} {rot}") or ""
+        fields = parse_record(est)
+        if not est.startswith("ESTIMATE") or not fields.get("ops", "").isdigit():
             code = est[4:].split()[0].lower() if est.startswith("ERR ") else ""
-            key = f"builder_bridge_{code}"
-            if key in self.messages.messages:
-                return self._msg(key, lang=lang), ""
-            return self._builder_estimate_error_speech(p, "bridge", "none", est)
+            if mode == "bridge" and f"builder_bridge_{code}" in self.messages.messages:
+                return self._msg(f"builder_bridge_{code}"), "", []
+            return *self._builder_estimate_error_speech(p, mode, what, est), []
         ops = int(fields["ops"])
         fee, disc = await self._compute_builder_fee(p, ops, tier)
-        if agreed and fee <= agreed["fee"]:
+        # Dearer or at another place than agreed: that needs a new yes
+        if agreed and fee <= agreed["fee"] and fields.get("start") == agreed["start"]:
             ok_job, job_res = await self._charge_and_start_builder(
-                p, fee, f"humanai builder start Bram {p} bridge {tier} {material} north"
+                p, fee, f"humanai builder start Bram {p} {mode} {tier} {what} {rot}"
             )
             if ok_job:
-                return speech, f"-{fee}E (-{disc}%) • {job_res}"
-            return self._msg("builder_bridge_failed", lang=lang), self._humanize_system_note(job_res)
-        self._bridge_quotes[p.lower()] = {"material": material, "fee": fee, "lang": lang, "expires_at": time.time() + 120.0}
+                return speech, f"-{fee}E (-{disc}%) • {job_res}", []
+            return self._msg("builder_job_failed"), self._humanize_system_note(job_res), []
+        if ask:
+            self._builder_quotes[p.lower()] = {
+                "tool": tool, "args": args, "fee": fee, "start": fields.get("start"), "expires_at": time.time() + _BUILDER_QUOTE_SEC,
+            }
+        # Placing takes the tier's time per block, walking about 5 blocks a second
         seconds = ops * {"apprentice": 24, "journeyman": 12, "grandmaster": 5}.get(tier, 12) / 20
-        mats = ", ".join(
-            f"{n} {item.replace('_', ' ')}" for item, _, n in (m.partition(":") for m in fields.get("mats", "").split(","))
+        seconds += safe_int(fields.get("walk"), 0) / 5.0
+        span = f"{max(1, round(seconds / 60))} min" if seconds < 5400 else f"{seconds / 3600:.1f} hours"
+        kinds = self._material_kinds(fields.get("mats", ""))
+        quote = self._msg(
+            f"builder_{mode}_quote", name=what.replace("_", " ").capitalize(), blocks=ops, fee=fee, time=span,
+            length=fields.get("length", "?"), size=(fields.get("size") or size or "the marked ground").replace("x", " by "),
+            mats=", ".join(kinds), start=fields.get("start", "the first corner").replace(",", " "),
         )
-        return self._msg(
-            "builder_bridge_quote", lang=lang, length=fields.get("length", "?"), fee=fee, minutes=max(1, round(seconds / 60)),
-            mats=mats, start=fields.get("start", "?").replace(",", " "),
-        ), ""
+        missing = self._missing_lines(fields)
+        if fields.get("missing") == "none":
+            quote = quote.split("\n")[0]  # nothing to put into a chest any more
+        more = missing if missing or mode == "bridge" else [  # an older server mod only knows the full list
+            ("Materials: " if i == 0 else "") + ", ".join(kinds[i : i + 12]) for i in range(0, len(kinds), 12)
+        ]
+        if safe_int(fields.get("left_out"), 0):
+            more.append(self._msg("builder_left_out", n=fields["left_out"]))
+        if safe_int(fields.get("liquids"), 0):
+            more.append(self._msg("builder_liquids"))
+        if ask and "outline" in fields:
+            more.append(self._msg("builder_outline_hint"))
+        return (f"{quote}\n{self._msg('builder_quote_ask')}" if ask else quote), "", more
+
+    @staticmethod
+    def _material_kinds(mats: str) -> list[str]:
+        return [
+            f"{n} {item.replace('_', ' ')}".strip()
+            for item, _, n in (m.partition(":") for m in mats.split(",")) if item not in {"", "none"}
+        ]
+
+    def _missing_lines(self, fields: dict[str, str]) -> list[str]:
+        """What the owner still has to bring, as the mod counted it; [] from an older mod, which cannot tell."""
+        if "missing" not in fields:
+            return []
+        kinds = self._material_kinds(fields["missing"])
+        if not kinds:
+            return [self._msg("builder_all_there")]
+        rest = safe_int(fields.get("missing_kinds"), 0) - len(kinds)
+        more = f" {self._msg('builder_missing_more', n=rest)}" if rest > 0 else ""
+        return [self._msg("builder_missing", items=", ".join(kinds)) + more]
+
+    async def _bram_missing_lines(self) -> list[str]:
+        return self._missing_lines(parse_record(await self.rcon.command("humanai builder missing Bram") or ""))
+
+    def _builder_status_text(self, status: str) -> str:
+        """`humanai builder status` in words: how far the job is and, when it rests, why and what to do."""
+        m = re.match(r"WORKING (\S+) (\d+)/(\d+) \((\d+)%\)(?: PAUSED:(.*))?", status)
+        if not m:
+            return self._msg("builder_no_job")
+        label, done, total, pct, reason = m.groups()
+        text = f"{re.sub(r'[:@_]|(?<=[a-z])(?=[A-Z])', ' ', label)}: {done} of {total} blocks ({pct}%)."
+        if reason is None:
+            return text
+        why, _, at = reason.strip().partition("@")
+        key = f"builder_paused_{why}"
+        if key not in self.messages.messages:
+            key = "builder_paused_material" if why and "_" not in why else "builder_paused_blocked_target"
+        return f"{text} {self._msg(key, item=why, at=at.replace(',', ' ') or 'the first corner')}"
+
+    async def _paused_builder_news(self, player: str) -> str:
+        """Why the job of this player rests, or "": told at login, because the pause itself may have gone unseen."""
+        p_key = player.lower()
+        if p_key not in self.active_builders:
+            return ""
+        try:
+            if await self._bram_job() != (p_key, True):
+                return ""
+            return self._builder_status_text(await self.rcon.command("humanai builder status Bram") or "")
+        except Exception as exc:  # noqa: BLE001
+            log.warning("No news about Bram's job for %s: %s", player, exc)
+            return ""
+
+    async def _cancel_builder_job(self, p_key: str, *, own_fee: bool) -> int | None:
+        """Give up Bram's job. Returns the Emeralds handed back, None when the server has not confirmed it."""
+        info = self.active_builders[p_key]
+        if not own_fee:
+            await self.rcon.command("humanai builder cancel Bram")
+            return 0
+        async with self._builder_lock:
+            if "cancel" not in info:
+                info["cancel"] = self.memory.new_token()
+                await self._persist_active_builders()  # before the job goes: a lost reply is settled by the tick
+            result, _ = await self._run_once(info["cancel"], "humanai builder cancel Bram")
+            return await self._settle_builder_cancel(p_key, result)
+
+    async def _settle_builder_cancel(self, p_key: str, result: int | None) -> int | None:
+        """The mod answers 1 + the unbuilt share in 1/10000. The fee leaves the contract and the refund enters the
+        ledger in one step, so the share is paid exactly once. An older mod answers 1: nothing to give back."""
+        if result is None:
+            return None
+        info = self.active_builders[p_key]
+        token = info.pop("cancel")
+        refund = safe_int(info.pop("job_fee", 0), 0) * (result - 1) // 10_000 if result else 0
+        kv_key = "bram_v2_contracts" if self.settings.bram_contract_v2 else "active_builders"
+        await self._refund_emeralds_with_blocks(str(info.get("owner") or p_key), refund, kv={kv_key: self.active_builders})
+        await self._forget_ledger_tokens(token)
+        return refund if result else None
 
     @classmethod
     def _builder_estimate_error_speech(cls, p: str, mode: str, bp: str, est: str | None) -> tuple[str, str]:
@@ -6335,6 +6622,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         if code == "block_entity":
             return f"There are chests, furnaces, or signs inside that selection, {p} — clear those out first so nothing is lost!", note
         if code == "nothing_to_do":
+            if mode == "blueprint":
+                return f"'{bp}' already stands here, {p} — nothing left for my hammer to do!", note
             return f"Looks already clear and level inside those marks, {p} — nothing left for my hammer to change!", note
         if code == "out_of_world":
             return f"'{bp}' would stick out of the top or bottom of the world here, {p} — mark a lower spot!", note
@@ -6351,7 +6640,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
     @staticmethod
     def _sanitize_builder_mode(raw: Any) -> str:
         val = str(raw or "blueprint").strip().lower()
-        return val if val in {"blueprint", "flatten", "move"} else "blueprint"
+        return val if val in {"blueprint", "flatten", "move", "bridge"} else "blueprint"
 
     @staticmethod
     def _sanitize_builder_rotation(raw: Any) -> str:
@@ -6408,7 +6697,9 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             for nid, act in self.active_roaming.items()
             if act.is_companion and not act.companion_banked
         }
-        return {"active_companions": data, "paused_companions": dict(self.paused_companions)}
+        return {
+            "active_companions": data, "paused_companions": dict(self.paused_companions), "companion_bonds": self.companion_bonds,
+        }
 
     async def _persist_active_companions(self) -> None:
         await self.memory.add_owed("", [], kv=self._companion_state_kv())
@@ -6416,46 +6707,40 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
     async def _load_companion_contracts(self) -> dict[str, dict[str, Any]]:
         """Load saved contracts and return the ones that were in the field, by NPC id.
 
-        v2: those are banked first, so a companion that is not found alive resumes later with its balance.
-        v1: prepaid Emeralds left over from v2 go back to their owners.
+        Those are banked first, so a companion that is not found alive resumes later with its time and balance.
         """
         def _clean(raw: Any) -> dict[str, dict[str, Any]]:
             return {str(k): dict(v) for k, v in raw.items() if isinstance(v, dict)} if isinstance(raw, dict) else {}
 
+        self.companion_bonds = _clean(await self.memory.get_kv("companion_bonds"))
         fielded = _clean(await self.memory.get_kv("active_companions"))
         paused = {k.lower(): v for k, v in _clean(await self.memory.get_kv("paused_companions")).items()}
         now = time.time()
-        if self.settings.companion_v2:
-            for nid, meta in fielded.items():
-                remaining = max(1.0, float(meta.get("expires_at", 0.0)) - float(meta.get("saved_at", now)))
-                meta["expires_at"] = now + remaining
-                owner = str(meta.get("owner", ""))
-                if owner:
-                    banked = {k: v for k, v in meta.items() if k not in {"expires_at", "saved_at"}}
-                    paused[owner.lower()] = {**banked, "npc_id": nid, "remaining_sec": remaining}
-            self.paused_companions = paused
-            await self.memory.add_owed("", [], kv={"active_companions": {}, "paused_companions": paused})
-            return fielded
-        self.paused_companions = {}
-        for meta in [*paused.values(), *fielded.values()]:
-            amount = int(meta.get("prepaid_emeralds", 0))
-            if amount > 0:
-                meta["prepaid_emeralds"] = 0
-                await self.memory.add_owed(
-                    str(meta.get("owner", "")), self._emerald_stacks(amount),
-                    kv={"active_companions": fielded, "paused_companions": paused},
-                )
+        for nid, meta in fielded.items():
+            remaining = max(1.0, float(meta.get("expires_at", 0.0)) - float(meta.get("saved_at", now)))
+            meta["expires_at"] = now + remaining
+            owner = str(meta.get("owner", ""))
+            if owner:
+                banked = {k: v for k, v in meta.items() if k not in {"expires_at", "saved_at"}}
+                paused[owner.lower()] = {**banked, "npc_id": nid, "remaining_sec": remaining}
+        self.paused_companions = paused
+        await self.memory.add_owed("", [], kv={"active_companions": {}, "paused_companions": paused})
         return fielded
 
     @npc_operation
     async def _tick_builder_contracts(self, now: float) -> None:
-        """Enforce legacy Bram 30m expiration; Bram v2 contracts are indefinite until stopped/7d unpaid in Java."""
+        """End a legacy 30m contract once no job is left, paused ones included; Bram v2 contracts are indefinite until stopped/7d unpaid in Java."""
         if self._spawn_suppressed:
             return None
         if self._builder_charges:
             async with self._builder_lock:
                 for entry in list(self._builder_charges.values()):
                     await self._settle_builder_charge(entry)
+        if any("cancel" in info for info in self.active_builders.values()):
+            async with self._builder_lock:
+                for owner_key, info in list(self.active_builders.items()):
+                    if "cancel" in info:
+                        await self._settle_builder_cancel(owner_key, (await self._run_once(info["cancel"]))[0])
         if self.settings.bram_contract_v2 or not self.active_builders:
             return
         changed = False
@@ -6474,12 +6759,6 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             expired = now >= float(info.get("expires_at", 0.0))
             if bpos is not None:
                 info["missing_streak"] = 0
-                if expired:
-                    st_raw = await self.rcon.command(f"humanai builder status {mc_name}")
-                    if "WORKING" in (st_raw or "") and "PAUSED" not in (st_raw or ""):
-                        info["expires_at"] = now + 300.0
-                        changed = True
-                        continue
             else:
                 streak = int(info.get("missing_streak", 0)) + 1
                 info["missing_streak"] = streak
@@ -6487,6 +6766,10 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                     continue
 
             if expired or int(info.get("missing_streak", 0)) >= 3:
+                if (await self.rcon.command(f"humanai builder status {mc_name}") or "WORKING").startswith("WORKING"):
+                    info.update(expires_at=now + 300.0, missing_streak=0)
+                    changed = True
+                    continue
                 await self.rcon.command(f"humanai builder cancel {mc_name}")
                 await self.rcon.command(f"player {mc_name} kill")
                 self.active_builders.pop(owner_key, None)
@@ -6502,28 +6785,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
     @npc_operation
     async def _charge_and_start_builder(self, player: str, fee: int, cmd: str) -> tuple[bool, str]:
         """Atomically charge Emeralds (paybox first in v2, then inventory) and refund in full if start fails."""
-        p = sanitize_player(player)
-        if self.settings.bram_contract_v2:
-            async with self._builder_lock:
-                return await self._charge_and_start_builder_v2(p, fee, cmd)
-        return await self._charge_and_start_builder_legacy(p, fee, cmd)
-
-    @npc_purchase
-    async def _charge_and_start_builder_legacy(self, p: str, fee: int, cmd: str) -> tuple[bool, str]:
-        if not await self.guardrails.take_item(p, "minecraft:emerald", fee):
-            return False, f"requires {fee} Emeralds."
-        try:
-            res = await self.rcon.command(cmd)
-        except Exception as exc:  # noqa: BLE001
-            log.warning("No reply to a paid builder start for %s: %s", p, exc)
-            working = await self._bram_working_after_outage()
-            if working is None:
-                return False, "I lost the word from the site. If I do not start soon, tell a server keeper."
-            res = "STARTED" if working else ""
-        if not (res or "").startswith("STARTED"):
-            await self._refund_loose_emeralds(p, fee)
-            return False, f"{res or 'ERR failed'} (Emeralds refunded)"
-        return True, res
+        async with self._builder_lock:
+            return await self._charge_and_start_builder_locked(sanitize_player(player), fee, cmd)
 
     async def _refund_loose_emeralds(self, player: str, amount: int) -> None:
         """Give back exactly what `take_item` took, noted in the ledger first so a lost connection only delays it."""
@@ -6531,30 +6794,27 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             await self.memory.add_owed(player, [("minecraft:emerald", amount)])
         await self._deliver_owed_items(player)
 
-    async def _bram_working_after_outage(self) -> bool | None:
-        """Whether the job began although its reply was lost; None while the server stays silent."""
-        for _ in range(3):
-            try:
-                return (await self.rcon.command("humanai builder status Bram") or "").startswith("WORKING")
-            except Exception:  # noqa: BLE001
-                await asyncio.sleep(3.0)
-        return None
-
-    async def _charge_and_start_builder_v2(self, p: str, fee: int, cmd: str) -> tuple[bool, str]:
+    async def _charge_and_start_builder_locked(self, p: str, fee: int, cmd: str) -> tuple[bool, str]:
         entry: dict[str, Any] = {
             "player": p, "fee": fee, "paybox": True,
             **{step: self.memory.new_token() for step in ("charge", "start", "refund")},
         }
-        # Saved before any Emerald moves: if a reply is lost, `_tick_builder_contracts` settles it later.
-        self._builder_charges[entry["start"]] = entry
-        await self.memory.set_kv("bram_charges", self._builder_charges)
-        paid, _ = await self._run_once(entry["charge"], f"humanai worker charge bram-{p.lower()} {fee}")
-        if paid is None:
-            return False, self._msg("ledger_pending")
-        if not paid:
-            if not await self._pay_builder_inventory(p, fee, entry):
+        # Saved before the job starts (v2: before any Emerald moves): `_tick_builder_contracts` settles a lost reply later.
+        if self.settings.bram_contract_v2:
+            self._builder_charges[entry["start"]] = entry
+            await self.memory.set_kv("bram_charges", self._builder_charges)
+            paid, _ = await self._run_once(entry["charge"], f"humanai worker charge bram-{p.lower()} {fee}")
+            if paid is None:
+                return False, self._msg("ledger_pending")
+            if not paid and not await self._pay_builder_inventory(p, fee, entry):
                 await self._settle_builder_charge(entry)
                 return False, f"requires {fee} Emeralds (paybox or inventory)."
+        elif not await self._pay_builder_inventory(p, fee, entry):
+            return False, f"requires {fee} Emeralds."
+        info = self.active_builders.get(p.lower())
+        if info is not None:
+            info["job_fee"] = fee  # what a later cancel gives back in part
+            await self._persist_active_builders()
         started, res = await self._run_once(entry["start"], cmd)
         if started is None:
             return False, self._msg("ledger_pending")
@@ -6567,12 +6827,16 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
     async def _pay_builder_inventory(self, p: str, fee: int, entry: dict[str, Any]) -> bool:
         if not await self._take_emeralds_or_blocks(p, fee):
             return False
+        known = entry["start"] in self._builder_charges
         entry["paybox"] = False
+        self._builder_charges[entry["start"]] = entry
         try:
             await transfer_purchase(self, kv={"bram_charges": self._builder_charges})
         except BaseException:
             if not purchase_handoff_committed():
                 entry["paybox"] = True
+                if not known:
+                    self._builder_charges.pop(entry["start"], None)
             raise
         return True
 
@@ -6593,6 +6857,9 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             if credited:
                 owed = 0
         self._builder_charges.pop(entry["start"], None)
+        info = self.active_builders.get(p.lower())
+        if not started and info and info.pop("job_fee", None) is not None:
+            await self._persist_active_builders()
         await self._refund_emeralds_with_blocks(p, owed, kv={"bram_charges": self._builder_charges})
         await self._forget_ledger_tokens(entry["charge"], entry["start"], entry["refund"])
 
@@ -6631,7 +6898,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         await self.rcon.command(
             f"player Bram spawn at {ppos[0] + 2.0:.1f} {ppos[1]:.1f} {ppos[2] + 2.0:.1f} facing 0 0 in {ppos[3]} in survival"
         )
-        await self.rcon.command("humanai worker register Bram")
+        if self.settings.bram_contract_v2:
+            await self.rcon.command("humanai worker register Bram")
         await self._apply_fake_player_skin("Bram", bram_skin, npc_id="bram")
 
     async def _stop_bram_contract(self, contract_id: str) -> int:
@@ -6753,53 +7021,51 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             await self.rcon.command(f"give {p} minecraft:emerald {change}")
         return True
 
-    async def _prepay_companion_turns(self, player: str, act: ActiveRoamingNpc, req_turns: int) -> tuple[bool, str]:
+    async def _prepay_companion_turns(
+        self, player: str, act: ActiveRoamingNpc | None, req_turns: int
+    ) -> tuple[bool, str]:
+        """Pay turns ahead, without a ceiling: what is not used comes back on dismissal. No `act`: a banked contract."""
         async with self._companion_lock:
             return await self._prepay_companion_turns_locked(player, act, req_turns)
 
     @npc_purchase
     async def _prepay_companion_turns_locked(
-        self, player: str, act: ActiveRoamingNpc, req_turns: int
+        self, player: str, act: ActiveRoamingNpc | None, req_turns: int
     ) -> tuple[bool, str]:
-        is_vi = self.settings.message_lang == "vi"
-        cost = max(1, int(act.companion_unit_cost))
-        cur_turns = max(0, act.companion_prepaid_emeralds) // cost
-        headroom = max(0, 24 - cur_turns)
-        if headroom <= 0:
-            msg = (
-                f"{act.display_name}: đã đạt trần trả trước tối đa 24 lượt (8 giờ)."
-                if is_vi else f"{act.display_name}: already at the maximum 24 prepaid turns (8 hours)."
-            )
-            return False, msg
-        turns = max(1, min(int(req_turns), headroom))
-        needed = turns * cost
+        meta = None if act else self.paused_companions.get(player.lower())
+        if not act and not meta:
+            return False, self._msg("companion_none")
+        name = act.display_name if act else self._companion_name(meta["npc_id"])
+        turns = max(1, min(int(req_turns), 999))
+        needed = turns * max(1, int(act.companion_unit_cost if act else meta.get("unit_cost", 16)))
         p = sanitize_player(player)
         if not await self._take_emeralds_or_blocks(p, needed):
-            msg = (
-                f"{act.display_name}: cần {needed} Emerald (hoặc Emerald Block) cho {turns} lượt gia hạn ({turns * 20} phút)."
-                if is_vi else f"{act.display_name}: need {needed} Emeralds (or Emerald Blocks) for {turns} prepaid turn(s) ({turns * 20}m)."
-            )
-            return False, msg
-        if act.companion_banked:
+            return False, f"{name}: need {needed} Emeralds (or Emerald Blocks) for {turns} prepaid turn(s) ({turns * 20}m)."
+        if act and act.companion_banked:
             # The companion left while the Emeralds were being counted.
             await self._refund_emeralds_with_blocks(p, needed)
-            return False, self._msg("companion_dismiss", npc=act.display_name)
-        act.companion_prepaid_emeralds += needed
-        act.companion_low_warned = False
+            return False, self._msg("companion_dismiss", npc=name)
+        if act:
+            act.companion_prepaid_emeralds += needed
+            act.companion_low_warned = False
+            balance = act.companion_prepaid_emeralds
+        else:
+            balance = meta["prepaid_emeralds"] = int(meta.get("prepaid_emeralds", 0)) + needed
+            meta.pop("told", None)  # if it is not free just now, say so again
+            self._companion_resume_at[player.lower()] = 0.0
         try:
             await transfer_purchase(self, kv=self._companion_state_kv())
         except BaseException:
             if not purchase_handoff_committed():
-                act.companion_prepaid_emeralds -= needed
+                if act:
+                    act.companion_prepaid_emeralds -= needed
+                else:
+                    meta["prepaid_emeralds"] -= needed
             raise
-        msg = (
-            f"{act.display_name}: đã nạp trước {turns} lượt ({needed}E, tổng số dư {act.companion_prepaid_emeralds}E)."
-            if is_vi else f"{act.display_name}: prepaid {turns} turn(s) ({needed}E, balance {act.companion_prepaid_emeralds}E)."
-        )
-        return True, msg
+        return True, f"{name}: prepaid {turns} turn(s) ({needed}E, balance {balance}E)."
 
     def _bank_companion(self, act: ActiveRoamingNpc) -> None:
-        """Take a v2 companion off the field: its remaining time and prepaid Emeralds are kept for the owner.
+        """Take a companion off the field: its remaining time and prepaid Emeralds are kept for the owner.
 
         Every way a companion can leave goes through here; the caller then persists or closes the contract.
         """
@@ -6826,23 +7092,39 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         """End a banked contract and give its prepaid Emeralds back."""
         meta = self.paused_companions.pop(owner.lower(), None)
         if meta:
-            await self._refund_emeralds_with_blocks(
-                str(meta["owner"]), int(meta.get("prepaid_emeralds", 0)), kv=self._companion_state_kv()
+            # Never through `refund_purchase`: a new hire may be paid at this moment, and that is another debt.
+            owner = sanitize_player(str(meta["owner"]))
+            await self.memory.add_owed(
+                owner, self._emerald_stacks(int(meta.get("prepaid_emeralds", 0))), kv=self._companion_state_kv()
             )
+            await self._deliver_owed_items(owner)
 
-    async def _dismiss_companion(self, act: ActiveRoamingNpc, *, refund: bool = True) -> None:
+    async def _dismiss_companion(self, act: ActiveRoamingNpc) -> None:
         async with self._companion_lock:
-            await self._dismiss_companion_locked(act, refund=refund)
+            await self._dismiss_companion_locked(act)
 
-    async def _dismiss_companion_locked(self, act: ActiveRoamingNpc, *, refund: bool = True) -> None:
-        if refund:
-            self._bank_companion(act)
-            await self._close_companion_contract(act.owner_player)
-            await self._despawn_roaming(act)
-            return
+    async def _dismiss_companion_locked(self, act: ActiveRoamingNpc) -> None:
+        self._bank_companion(act)
+        await self._close_companion_contract(act.owner_player)
         await self._despawn_roaming(act)
-        self.active_roaming.pop(act.npc_id, None)
-        await self._persist_active_companions()
+
+    async def _companion_fell(self, act: ActiveRoamingNpc) -> None:
+        """A fallen companion rests, then comes back by itself; its contract time and balance wait with it."""
+        async with self._companion_lock:
+            self._bank_companion(act)
+            meta = self.paused_companions.get(act.owner_player.lower())
+            if not meta or meta["npc_id"] != act.npc_id:
+                return  # dismissed in the same moment
+            meta["rest_until"] = time.time() + COMPANION_REST_SEC
+            meta["stance"] = "follow"
+            await self._persist_active_companions()
+        cfg = self.roaming_cfgs[act.npc_id]
+        await self.rcon.npc_say(
+            act.owner_player, cfg["display_name"], cfg["title"], cfg["chat_color"],
+            self._pick_variant(act.npc_id, "death_line", cfg.get("death_line")), cfg["icon"],
+            to_player=act.owner_player, origin=act.owner_player, radius=32,
+        )
+        await self.rcon.system_notice(act.owner_player, self._msg("companion_fell", npc=cfg["display_name"]), "yellow")
 
     async def _pause_companion_for_player(self, player: str) -> None:
         async with self._companion_lock:
@@ -6856,14 +7138,34 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             if act:
                 await self._despawn_roaming(act)
 
+    def _owner_changed_dimension(self, act: ActiveRoamingNpc) -> bool:
+        """A companion cannot use portals: one that follows is sent for again on the other side."""
+        pos = self.player_positions.get(act.owner_player)
+        return act.stance != "guard" and pos is not None and pos[3] != act.dimension
+
+    async def _order_distant_companion(self, player: str, act: ActiveRoamingNpc, message: str) -> bool:
+        """ "@sera follow" and "@sera dismiss" reach the owner's companion from anywhere."""
+        order = parse_companion_order(message) if act.is_companion and act.owner_player.lower() == player.lower() else ""
+        if order == "dismiss":
+            await self._dismiss_companion(act)
+        elif order == "follow":
+            act.stance = "follow"  # in another dimension the next tick brings it over
+            await self.rcon.command(f"humanai companion {act.mc_name} {sanitize_player(player)} follow")
+        else:
+            return False
+        await self.rcon.action_bar(player, self._msg(f"companion_{order}", npc=act.display_name), "aqua")
+        return True
+
     async def _bind_companion(self, act: ActiveRoamingNpc, mode: str) -> None:
-        """Hand a v2 companion to its owner in the mod. On failure the contract is banked and resumed later."""
+        """Hand a companion to its owner in the mod. On failure the contract is banked and resumed later."""
         order = f"{act.mc_name} {act.owner_player}"
         try:
             await self.rcon.command(f"humanai companion {order} {mode}")
-            await self.rcon.command(
-                f"humanai companionv2 config {order} {act.npc_id} {act.companion_tier} {act.companion_gear_tier} {mode}"
-            )
+            await self.rcon.command(f"humanai companionv2 level {act.mc_name} {self._companion_level(act.owner_player, act.npc_id)}")
+            if self.settings.companion_v2:
+                await self.rcon.command(
+                    f"humanai companionv2 config {order} {act.npc_id} {act.companion_tier} {act.companion_gear_tier} {mode}"
+                )
         except Exception as exc:  # noqa: BLE001
             log.warning("Companion %s could not join %s yet: %s", act.npc_id, act.owner_player, exc)
             await self._despawn_roaming(act)
@@ -6875,7 +7177,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         async with self._companion_lock:
             p_key = player.lower()
             meta = self.paused_companions.get(p_key)
-            if not meta:
+            if not meta or time.time() < float(meta.get("rest_until", 0.0)) or self._companion_unpaid(meta):
                 return
             # The contract stays banked until its companion really stands there; a failed try is repeated later.
             self._companion_resume_at[p_key] = time.time() + COMPANION_RESUME_RETRY_SEC
@@ -6894,7 +7196,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                     anchor=pos[:3],
                     min_d=3,
                     max_d=8,
-                    gear=type("G", (), {"gear_tier": max(1, min(5, int(meta.get("gear_tier", 2))))})(),
+                    gear=self._companion_spawn_gear(p, cid, int(meta.get("gear_tier", 2))),
                     forced_stance=str(meta.get("stance", "follow")),
                 )
             if not act:
@@ -6913,11 +7215,135 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             act.companion_expires_at = act.companion_seen_at + float(meta.get("remaining_sec", 1200.0))
             await self._persist_active_companions()
             await self._bind_companion(act, str(meta.get("stance", "follow")))
+            if meta.get("rest_until"):
+                await self.rcon.system_notice(p, self._msg("companion_back", npc=act.display_name), "aqua")
+
+    def _companion_rests(self, cid: str) -> bool:
+        """Nobody else can hire a companion who mends wounds."""
+        return any(m["npc_id"] == cid and float(m.get("rest_until", 0.0)) > time.time() for m in self.paused_companions.values())
+
+    def _companion_name(self, cid: Any) -> str:
+        return str(self.roaming_cfgs.get(str(cid), {}).get("display_name", str(cid).capitalize()))
+
+    @staticmethod
+    def _companion_span(seconds: float) -> str:
+        minutes = math.ceil(max(0.0, seconds) / 60)
+        return f"{minutes // 60}h {minutes % 60}m" if minutes >= 60 else f"{minutes}m"
+
+    @staticmethod
+    def _companion_unpaid(meta: dict[str, Any]) -> bool:
+        """The paid time is used up: the contract sleeps until its owner pays on or ends it."""
+        return float(meta.get("remaining_sec", 1200.0)) <= 1.0 and int(meta.get("prepaid_emeralds", 0)) < int(
+            meta.get("unit_cost", 16)
+        )
 
     def _companion_waiting_note(self, meta: dict[str, Any]) -> str:
         cid = str(meta.get("npc_id", "sera"))
-        name = str(self.roaming_cfgs.get(cid, {}).get("display_name", cid.capitalize()))
-        return self._msg("companion_waiting", npc=name, target=cid)
+        rest = float(meta.get("rest_until", 0.0)) - time.time()
+        if rest > 0:
+            return self._msg("companion_resting", npc=self._companion_name(cid), target=cid, time=self._companion_span(rest))
+        key = "companion_unpaid" if self._companion_unpaid(meta) else "companion_waiting"
+        return self._msg(key, npc=self._companion_name(cid), target=cid)
+
+    async def _handle_companion_desk(self, player: str, message: str, act: ActiveRoamingNpc | None = None) -> bool:
+        """Paying ahead and asking how things stand. With an @tag it works from anywhere, also while the companion rests."""
+        meta = None
+        if act is None:
+            act = next((a for a in self.active_roaming.values() if self._is_companion_of(a, player)), None)
+            meta = None if act else self.paused_companions.get(player.lower())
+            cid = act.npc_id if act else str((meta or {}).get("npc_id", ""))
+            if not cid or not re.search(rf"@{cid}\b", message.lower()):
+                return False
+        turns = parse_companion_renewal_turns(message)
+        if turns is not None:
+            _, note = await self._prepay_companion_turns(player, act, turns)
+            await self.rcon.system_notice(player, note, "aqua")
+            return True
+        if asks_companion_status(message):
+            await self.rcon.system_notice(player, await self._companion_status(player, act, meta or {}), "aqua")
+            return True
+        return bool(meta) and await self._handle_waiting_companion_chat(player, message.lower())
+
+    @staticmethod
+    def _is_companion_of(act: ActiveRoamingNpc, player: str) -> bool:
+        return act.is_companion and act.owner_player.lower() == player.lower()
+
+    async def _companion_status(self, player: str, act: ActiveRoamingNpc | None, meta: dict[str, Any]) -> str:
+        """How the companion is, what it carries, and how long it is paid for."""
+        lines = []
+        if act:
+            cid, cost, balance = act.npc_id, act.companion_unit_cost, act.companion_prepaid_emeralds
+            left = act.companion_expires_at - time.time()
+            health = await get_entity_health(self.rcon, act.mc_name)
+            top = re.search(r" is ([\d.]+)", await self.rcon.command(f"attribute {act.mc_name} minecraft:max_health get") or "")
+            if health is not None and top:
+                ratio = health / max(1.0, float(top.group(1)))
+                state = next(w for floor, w in ((0.95, "unhurt"), (0.6, "lightly hurt"), (0.3, "hurt"), (-1.0, "badly hurt")) if ratio >= floor)
+                lines.append(self._msg("companion_status_health", npc=act.display_name, state=state))
+            apples = await self.guardrails._count_item(act.mc_name, "minecraft:golden_apple")
+            potions = await self.guardrails._count_item(act.mc_name, "minecraft:splash_potion")
+            lines.append(self._msg("companion_status_pack", apples=apples, potions=potions))
+        else:
+            cid, cost, balance = str(meta["npc_id"]), int(meta.get("unit_cost", 16)), int(meta.get("prepaid_emeralds", 0))
+            left = float(meta.get("remaining_sec", 0.0))
+            lines.append(self._companion_waiting_note(meta))
+        paid = max(0.0, left) + balance // max(1, cost) * 1200
+        lines.append(self._msg("companion_status_paid", time=self._companion_span(paid), count=balance, cost=cost))
+        lines.append(self._msg("companion_status_level", level=self._companion_level(player, cid), limit=len(COMPANION_LEVEL_XP)))
+        return "\n".join(lines)
+
+    # --- Growth: experience a companion keeps per owner, for good ---
+    def _companion_level(self, owner: str, cid: str) -> int:
+        return bisect_right(COMPANION_LEVEL_XP, self.companion_bonds.get(f"{owner.lower()}:{cid}", {}).get("xp", 0))
+
+    async def _companion_learns(self, act: ActiveRoamingNpc, now: float) -> None:
+        """Once a minute in the field: a point for the service and what the mod counted for beaten foes.
+
+        A mod that does not count them has no levels either, so nothing is learned with it.
+        """
+        reply = await self.rcon.command(f"humanai companionv2 status {act.mc_name}")
+        found = re.search(r"deeds=(\d+)", reply or "")
+        if not found or act.companion_banked:
+            return
+        total = int(found.group(1))
+        earned = 1 + (max(0, total - act.companion_deeds) if act.companion_deeds >= 0 else 0)
+        act.companion_deeds = total
+        level = self._companion_level(act.owner_player, act.npc_id)
+        bond = self.companion_bonds.setdefault(f"{act.owner_player.lower()}:{act.npc_id}", {"xp": 0, "day": 0, "today": 0})
+        if bond["day"] != int(now // 86400):
+            bond["day"], bond["today"] = int(now // 86400), 0
+        earned = min(earned, max(0, COMPANION_DAILY_XP - bond["today"]))
+        bond["xp"] += earned
+        bond["today"] += earned
+        grown = self._companion_level(act.owner_player, act.npc_id)
+        if grown > level:
+            await self._persist_active_companions()
+            await self._refit_companion(act)
+            await self.rcon.system_notice(
+                act.owner_player, self._msg("companion_level_up", npc=act.display_name, level=grown), "gold"
+            )
+
+    async def _refit_companion(self, act: ActiveRoamingNpc) -> None:
+        """Fresh apples, potions and arrows, and the outfit of its level."""
+        cmds = [f"humanai companionv2 level {act.mc_name} {self._companion_level(act.owner_player, act.npc_id)}"]
+        if self.settings.companion_v2:
+            cmds.append(f"humanai companionv2 gear {act.mc_name} {act.companion_tier} {act.companion_gear_tier}")
+        else:  # v1 dresses at the spawn, only the supplies are filled up here
+            cmds += [
+                f"item replace entity {act.mc_name} {slot} with {item}"
+                for slot, item in self.roaming_cfgs[act.npc_id].get("hotbar", {}).items()
+                if re.search(r"golden_apple|splash_potion|arrow", item)
+            ]
+        try:
+            for cmd in cmds:
+                await self.rcon.command(cmd)
+        except Exception as exc:  # noqa: BLE001
+            log.warning("Companion %s could not be refitted: %s", act.npc_id, exc)
+
+    def _companion_spawn_gear(self, owner: str, cid: str, gear_tier: int) -> Any:
+        """v1 has no outfit in the mod: from level 3 it is dressed one tier better at the spawn."""
+        better = not self.settings.companion_v2 and self._companion_level(owner, cid) >= 3
+        return type("G", (), {"gear_tier": max(1, min(5, gear_tier + better))})()
 
     async def _handle_waiting_companion_chat(self, player: str, lower_msg: str) -> bool:
         """`@sera dismiss` ends a contract whose companion is not in the field; anything else gets the reason."""
@@ -6925,12 +7351,12 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             meta = self.paused_companions.get(player.lower())
             if not meta or f"@{meta.get('npc_id')}" not in lower_msg:
                 return False
-            if not any(w in lower_msg for w in ("dismiss", "refund", "cancel", "nghỉ", "hủy", "huỷ", "tạm biệt")):
+            resting = time.time() < float(meta.get("rest_until", 0.0))  # "go home and rest" is no dismissal then
+            if not ends_companion_contract(lower_msg) and (resting or parse_companion_order(lower_msg) != "dismiss"):
                 await self.rcon.system_notice(player, self._companion_waiting_note(meta), "yellow")
                 return True
-            cid = str(meta["npc_id"])
+            name = self._companion_name(meta["npc_id"])
             await self._close_companion_contract(player)
-            name = str(self.roaming_cfgs.get(cid, {}).get("display_name", cid.capitalize()))
             await self.rcon.action_bar(player, self._msg("companion_dismiss", npc=name), "gray")
             return True
 
@@ -6939,18 +7365,19 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         """Bring banked companions back to owners who are online, and save the contract clocks every minute."""
         if self._spawn_suppressed:
             return None
-        if not self.settings.companion_v2:
-            return
         for player in list(self.online_players):
             p_key = player.lower()
             if p_key in self.paused_companions and now >= self._companion_resume_at.get(p_key, 0.0):
                 await self._resume_companion_for_player(player)
-        if (now - self._companions_saved_at) >= 60.0 and any(a.is_companion for a in self.active_roaming.values()):
+        fielded = [a for a in self.active_roaming.values() if a.is_companion]
+        if (now - self._companions_saved_at) >= 60.0 and fielded:
             self._companions_saved_at = now
+            for act in fielded:
+                await self._companion_learns(act, now)
             await self._persist_active_companions()
 
     async def _tick_companion_v2_expiry(self, active: ActiveRoamingNpc, now: float) -> bool:
-        """Handles low-balance reminder, prepaid renewal + gear upgrade, and clean expiry (NEVER auto-takes inventory)."""
+        """Handles low-balance reminder, prepaid renewal + gear upgrade, and the end of the paid time (NEVER auto-takes inventory)."""
         async with self._companion_lock:
             return await self._tick_companion_v2_expiry_locked(active, now)
 
@@ -6959,7 +7386,6 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             return True
         if not active.is_companion or active.companion_expires_at <= 0:
             return False
-        is_vi = self.settings.message_lang == "vi"
         rem = active.companion_expires_at - now
         if rem > 0:
             if (
@@ -6970,8 +7396,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             ):
                 active.companion_low_warned = True
                 warn = (
-                    f"{active.display_name}: sắp hết hợp đồng (~{max(1, int(rem // 60))} phút) — trả trước nếu muốn gia hạn."
-                    if is_vi else f"{active.display_name}: contract ending soon (~{max(1, int(rem // 60))}m) — prepay to renew."
+                    f"{active.display_name}: contract ending soon (~{max(1, int(rem // 60))}m) — "
+                    f"say '@{active.npc_id} extend 1 hour' ({3 * active.companion_unit_cost} Emeralds) to go on."
                 )
                 await self.rcon.system_notice(active.owner_player, warn, "yellow")
             return False
@@ -6985,23 +7411,19 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                 g = await inspect_player_gear(self.rcon, sanitize_player(active.owner_player))
                 # The owner's own gear tier: the mod takes one off for a recruit.
                 gear_new = max(1, min(5, int(g.gear_tier)))
-                if gear_new > active.companion_gear_tier:
-                    active.companion_gear_tier = gear_new
-                    try:
-                        await self.rcon.command(
-                            f"humanai companionv2 gear {active.mc_name} {active.companion_tier} {gear_new}"
-                        )
-                    except Exception:  # noqa: BLE001
-                        pass
-                msg = (
-                    f"{active.display_name}: đã gia hạn thêm 20 phút từ số dư (còn {active.companion_prepaid_emeralds}E)."
-                    if is_vi else f"{active.display_name}: renewed for 20m from prepaid balance ({active.companion_prepaid_emeralds}E left)."
-                )
+                active.companion_gear_tier = max(gear_new, active.companion_gear_tier)
+                # Also without better gear: this refills apples, potions and arrows for the new turn.
+                await self._refit_companion(active)
+                msg = f"{active.display_name}: renewed for 20m from prepaid balance ({active.companion_prepaid_emeralds}E left)."
                 await self.rcon.system_notice(active.owner_player, msg, "aqua")
             await self._persist_active_companions()
             return False
 
-        await self._dismiss_companion_locked(active)
+        # The contract itself goes on: paid again, the companion comes back wherever its owner is.
+        await self._despawn_roaming(active)
+        meta = self.paused_companions.get(active.owner_player.lower())
+        if meta:
+            await self.rcon.system_notice(active.owner_player, self._companion_waiting_note(meta), "yellow")
         return True
 
     @npc_operation
@@ -7024,8 +7446,11 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         active_comps = [a for a in self.active_roaming.values() if a.is_companion]
         if any(a.owner_player.lower() == player.lower() for a in active_comps):
             return False, "you already have an active mercenary companion at your side!"
-        if v2 and player.lower() in self.paused_companions:
-            return False, self._companion_waiting_note(self.paused_companions[player.lower()])
+        waiting = self.paused_companions.get(player.lower())
+        if waiting and not self._companion_unpaid(waiting):
+            return False, self._companion_waiting_note(waiting)
+        if self._companion_rests(cid):
+            return False, self._msg("companion_wounded", npc=cfg["display_name"])
         # Contracts of absent owners hold no slot: their companion is free for others until they return.
         if len(active_comps) >= max_cap:
             return False, "all Mercenary Guild companions are currently out on expeditions!"
@@ -7052,7 +7477,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                 anchor=(px, py, pz),
                 min_d=3,
                 max_d=8,
-                gear=gear,
+                gear=self._companion_spawn_gear(p, cid, int(gear.gear_tier)),
                 forced_stance="follow",
             )
         except Exception as exc:  # noqa: BLE001
@@ -7062,26 +7487,21 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             await (self._refund_emeralds_with_blocks(p, cost) if v2 else self._refund_loose_emeralds(p, cost))
             return False, "no clear ground nearby to summon your companion (Emeralds refunded)."
 
+        await self._close_companion_contract(player)  # an unpaid one makes way for the new
         act.is_companion = True
         act.owner_player = p
         act.companion_expires_at = time.time() + 1200.0  # 20 minutes
-        if v2:
-            act.companion_tier = norm_tier
-            act.companion_gear_tier = max(1, min(5, int(gear.gear_tier)))
-            act.companion_unit_cost = cost
-            act.companion_prepaid_emeralds = 0
-            act.companion_low_warned = False
+        act.companion_tier = norm_tier
+        act.companion_gear_tier = max(1, min(5, int(gear.gear_tier)))
+        act.companion_unit_cost = cost
         await self._persist_active_companions()
-        if v2:
-            await self._bind_companion(act, "follow")
-        else:
-            await self.rcon.command(f"humanai companion {act.mc_name} {p} follow")
+        await self._bind_companion(act, "follow")
         await self.memory.adjust_reputation(player, 3, faction="wild_rangers")
         await self.memory.add_memory(
             cid, player, f"{player} hired {cfg['display_name']} from Captain Thorne for {cost} Emeralds.",
             importance=7, category="social", tags=["hired", "companion", cid], pinned=True,
         )
-        return True, f"Hired {cfg['display_name']} for 20m (-{cost} Emeralds) • Say '@{cid} guard' or 'follow' anytime!"
+        return True, f"Hired {cfg['display_name']} for 20m (-{cost} Emeralds) • Say '@{cid} extend 1 hour' to pay ahead, or '@{cid} status'."
 
     @npc_purchase
     async def _cleanse_curse(self, player: str) -> tuple[bool, str]:
@@ -7107,144 +7527,83 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         npc_id: str,
         player: str,
         reason: str,
-        is_vi: bool,
         meta: dict[str, Any] | None = None,
     ) -> str:
         m = meta or {}
         missing = m.get("missing", 0)
         item = str(m.get("item", "items"))
-        lang = "vi" if is_vi else "en"
-        pools: dict[str, dict[str, list[str]]] = {
-            "pending": {"en": [self._msg("ledger_pending", lang="en")], "vi": [self._msg("ledger_pending", lang="vi")]},
-            "take_failed": {"en": [self._msg("ledger_retry", lang="en")], "vi": [self._msg("ledger_retry", lang="vi")]},
-            "missing_items": {
-                "en": [
-                    f"You're still short {missing} {item}, {player} — come back when your satchel is full.",
-                    f"Not enough yet, {player}. Bring {missing} more {item} to finish the task.",
-                ],
-                "vi": [
-                    f"Còn thiếu {missing} {item} nữa đấy, {player} — gom đủ rồi quay lại nhé.",
-                    f"Chưa đủ hàng đâu {player}, phải thêm {missing} {item} nữa mới xong việc.",
-                ],
-            },
-            "bandit_not_slain": {
-                "en": [
-                    f"You haven't dropped a roaming brigand yet, {player}. Come back once the deed is done.",
-                    f"No bandit scalp yet, {player} — hunt down a brigand first, then report back.",
-                ],
-                "vi": [
-                    f"Bạn chưa hạ tên cướp lang thang nào đâu, {player}. Xong việc rồi hãy quay lại.",
-                    f"Chưa có chiến tích cướp nào cả, {player} — đi hạ 1 tên cướp trước đi.",
-                ],
-            },
-            "daily_cap": {
-                "en": [
-                    f"That's already 3 tasks for me today, {player}. Come back tomorrow!",
-                    f"Ledger's full — you've hit your 3 daily tasks with me, {player}. Try again tomorrow.",
-                ],
-                "vi": [
-                    f"Hôm nay bạn đã xong đủ 3 nhiệm vụ của ta rồi, {player}. Mai quay lại nhé!",
-                    f"Hết 3 lượt nhiệm vụ hôm nay với ta rồi, {player} — ngày mai làm tiếp.",
-                ],
-            },
-            "max_active": {
-                "en": [
-                    f"You're already juggling 2 Guild tasks, {player}. Finish one before taking another!",
-                    f"Hands full, {player} — clear one of your 2 active tasks first.",
-                ],
-                "vi": [
-                    f"Bạn đang giữ 2 nhiệm vụ rồi, {player}. Xong bớt 1 việc rồi hẳn nhận thêm!",
-                    f"Không nhận thêm được đâu {player} — bạn đang ôm đủ 2 nhiệm vụ cùng lúc rồi.",
-                ],
-            },
-            "has_npc_quest": {
-                "en": [
-                    f"Finish the task I already gave you first, {player}.",
-                    f"One job at a time with me, {player} — complete your active errand first.",
-                ],
-                "vi": [
-                    f"Làm nốt nhiệm vụ ta đã giao trước đi đã, {player}.",
-                    f"Mỗi lúc một việc với ta thôi, {player} — xong nhiệm vụ đang giữ rồi tính tiếp.",
-                ],
-            },
-            "abandon_cooldown": {
-                "en": [
-                    f"You dropped my last errand too recently, {player}. Wait {m.get('time', '30m')} before asking again.",
-                    f"Easy, {player} — let the ink dry for {m.get('time', '30m')} after abandoning my previous task.",
-                ],
-                "vi": [
-                    f"Ngươi vừa bỏ việc của ta xong, {player}. Chờ thêm {m.get('time', '30m')} rồi quay lại xin nhé.",
-                    f"Đợi thêm {m.get('time', '30m')} đã {player} — vừa bỏ nhiệm vụ của ta xong mà.",
-                ],
-            },
-            "no_active_quest": {
-                "en": [
-                    f"You don't have an active task from me right now, {player}.",
-                    f"Nothing on my ledger for you yet, {player} — ask for a task first.",
-                ],
-                "vi": [
-                    f"Hiện bạn chưa có nhiệm vụ nào đang làm với ta cả, {player}.",
-                    f"Trong sổ chưa ghi việc nào cho bạn đâu, {player} — xin việc trước nhé.",
-                ],
-            },
+        pools: dict[str, list[str]] = {
+            "pending": [self._msg("ledger_pending")],
+            "take_failed": [self._msg("ledger_retry")],
+            "missing_items": [
+                f"You're still short {missing} {item}, {player} — come back when your satchel is full.",
+                f"Not enough yet, {player}. Bring {missing} more {item} to finish the task.",
+            ],
+            "bandit_not_slain": [
+                f"You haven't dropped a roaming brigand yet, {player}. Come back once the deed is done.",
+                f"No bandit scalp yet, {player} — hunt down a brigand first, then report back.",
+            ],
+            "daily_cap": [
+                f"That's already 3 tasks for me today, {player}. Come back tomorrow!",
+                f"Ledger's full — you've hit your 3 daily tasks with me, {player}. Try again tomorrow.",
+            ],
+            "max_active": [
+                f"You're already juggling 2 Guild tasks, {player}. Finish one before taking another!",
+                f"Hands full, {player} — clear one of your 2 active tasks first.",
+            ],
+            "has_npc_quest": [
+                f"Finish the task I already gave you first, {player}.",
+                f"One job at a time with me, {player} — complete your active errand first.",
+            ],
+            "abandon_cooldown": [
+                f"You dropped my last errand too recently, {player}. Wait {m.get('time', '30m')} before asking again.",
+                f"Easy, {player} — let the ink dry for {m.get('time', '30m')} after abandoning my previous task.",
+            ],
+            "no_active_quest": [
+                f"You don't have an active task from me right now, {player}.",
+                f"Nothing on my ledger for you yet, {player} — ask for a task first.",
+            ],
         }
-        chosen_pool = pools.get(reason, pools["no_active_quest"])[lang]
-        return self._pick_variant(npc_id, f"qfail_{reason}_{lang}", chosen_pool)
+        chosen_pool = pools.get(reason, pools["no_active_quest"])
+        return self._pick_variant(npc_id, f"qfail_{reason}", chosen_pool)
+
+    @staticmethod
+    def _quest_pool(npc_id: str, redemption: bool) -> list[tuple[str, str, int, int, str]]:
+        return (REDEMPTION_QUEST_POOLS if redemption else REGULAR_QUEST_POOLS).get(npc_id, [])
 
     async def _offer_dynamic_quest(self, player: str, npc_id: str, npc_name: str) -> tuple[bool, str]:
-        ok, note, _reason, _meta = await self._offer_dynamic_quest_detailed(player, npc_id, npc_name, is_vi=False)
+        ok, note, _reason, _meta = await self._offer_dynamic_quest_detailed(player, npc_id, npc_name)
         return ok, note
 
     async def _offer_dynamic_quest_detailed(
-        self, player: str, npc_id: str, npc_name: str, *, is_vi: bool = False
-    ) -> tuple[bool, str, str, dict[str, Any]]:
+        self, player: str, npc_id: str, npc_name: str) -> tuple[bool, str, str, dict[str, Any]]:
         async with self._quest_lock:
-            return await self._offer_dynamic_quest_locked(player, npc_id, npc_name, is_vi=is_vi)
+            return await self._offer_dynamic_quest_locked(player, npc_id, npc_name)
 
     async def _offer_dynamic_quest_locked(
-        self, player: str, npc_id: str, npc_name: str, *, is_vi: bool = False
-    ) -> tuple[bool, str, str, dict[str, Any]]:
+        self, player: str, npc_id: str, npc_name: str) -> tuple[bool, str, str, dict[str, Any]]:
         existing = await self.memory.get_active_quests(player, npc_id=npc_id)
         if existing:
-            msg = (
-                f"Nhiệm vụ đang làm: {existing[0]['summary']}"
-                if is_vi
-                else f"Active task: {existing[0]['summary']}"
-            )
+            msg = f"Active task: {existing[0]['summary']}"
             return False, msg, "has_npc_quest", {"summary": existing[0]["summary"]}
         ok_ab, rem_ab = await self.memory.check_cooldown(f"quest_abandon:{npc_id}:{player.lower()}")
         if not ok_ab:
-            wait_txt = format_time_left(rem_ab, "vi" if is_vi else "en")
-            msg = (
-                f"Bạn vừa bỏ nhiệm vụ của NPC này — hãy chờ {wait_txt}."
-                if is_vi
-                else f"You recently dropped a task from this NPC — wait {wait_txt}."
-            )
+            wait_txt = format_time_left(rem_ab)
+            msg = f"You recently dropped a task from this NPC — wait {wait_txt}."
             return False, msg, "abandon_cooldown", {"time": wait_txt}
         rep = await self.memory.get_reputation(player, "valoria_guild")
         is_redemption = is_guild_traitor(rep)
-        if is_redemption:
-            done_today = await self.memory.get_daily_count(f"quest_daily:{npc_id}:{player.lower()}")
-            if done_today >= 3:
-                msg = (
-                    "Bạn đã hoàn thành đủ 3 nhiệm vụ của NPC này hôm nay — quay lại vào ngày mai!"
-                    if is_vi
-                    else "You have already completed 3 quests for me today — come back tomorrow!"
-                )
-                return False, msg, "daily_cap", {}
-            pool = REDEMPTION_QUEST_POOLS.get(npc_id)
-        else:
-            pool = REGULAR_QUEST_POOLS.get(npc_id)
+        done_today = await self.memory.get_daily_count(f"quest_daily:{npc_id}:{player.lower()}")
+        if done_today >= 3:
+            msg = "You have already completed 3 quests for me today — come back tomorrow!"
+            return False, msg, "daily_cap", {}
+        pool = self._quest_pool(npc_id, is_redemption)
         if not pool:
-            return False, ("Hiện chưa có nhiệm vụ nào." if is_vi else "No tasks available right now."), "no_active_quest", {}
+            return False, ("No tasks available right now."), "no_active_quest", {}
         qtype, target, req_cnt, reward, summary = random.choice(pool)
         qid = await self.memory.create_quest(player, npc_id, npc_name, qtype, target, req_cnt, reward, summary)
         if qid is None:
-            msg = (
-                "Hãy hoàn thành bớt 1 trong 2 nhiệm vụ đang giữ trước!"
-                if is_vi
-                else "Finish one of your 2 active Guild quests first!"
-            )
+            msg = "Finish one of your 2 active Guild quests first!"
             return False, msg, "max_active", {}
         reward_lbl = "0 Emeralds — Guild Rep redemption" if reward == 0 else f"reward {reward} Emeralds"
         await self.memory.add_memory(
@@ -7252,42 +7611,32 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             importance=8, category="promise", tags=["quest", target.split(":")[-1]], pinned=True,
         )
         if reward == 0:
-            note = (
-                f"Nhiệm vụ chuộc lỗi mới: {summary} (Thưởng: 0 Emerald, tăng danh vọng Guild)"
-                if is_vi
-                else f"New Redemption Quest: {summary} (Reward: 0 Emeralds, Guild Rep)"
-            )
+            note = f"New Redemption Quest: {summary} (Reward: 0 Emeralds, Guild Rep)"
             return True, note, "ok", {}
-        note = (
-            f"Nhiệm vụ mới: {summary} (Thưởng: {reward} Emerald)"
-            if is_vi
-            else f"New Quest: {summary} (Reward: {reward} Emeralds)"
-        )
+        note = f"New Quest: {summary} (Reward: {reward} Emeralds)"
         return True, note, "ok", {}
 
     async def _try_complete_quest(self, player: str, npc_id: str, npc_name: str) -> tuple[bool, str]:
-        ok, note, _reason, _meta = await self._try_complete_quest_detailed(player, npc_id, npc_name, is_vi=False)
+        ok, note, _reason, _meta = await self._try_complete_quest_detailed(player, npc_id, npc_name)
         return ok, note
 
     async def _try_complete_quest_detailed(
-        self, player: str, npc_id: str, npc_name: str, *, is_vi: bool = False
-    ) -> tuple[bool, str, str, dict[str, Any]]:
+        self, player: str, npc_id: str, npc_name: str) -> tuple[bool, str, str, dict[str, Any]]:
         async with self._quest_lock:
-            return await self._try_complete_quest_locked(player, npc_id, npc_name, is_vi=is_vi)
+            return await self._try_complete_quest_locked(player, npc_id, npc_name)
 
     async def _try_complete_quest_locked(
-        self, player: str, npc_id: str, npc_name: str, *, is_vi: bool = False
-    ) -> tuple[bool, str, str, dict[str, Any]]:
+        self, player: str, npc_id: str, npc_name: str) -> tuple[bool, str, str, dict[str, Any]]:
         quests = await self.memory.get_active_quests(player, npc_id=npc_id)
         if not quests:
-            return False, ("Hiện chưa có nhiệm vụ nào với ta." if is_vi else "No active quest from me right now."), "no_active_quest", {}
+            return False, ("No active quest from me right now."), "no_active_quest", {}
         q = quests[0]
         p = sanitize_player(player)
-        pending = self._msg("ledger_pending", lang="vi" if is_vi else "en")
+        pending = self._msg("ledger_pending")
         for row in await self.memory.get_owed():
             if row["quest_id"] == q["id"]:
                 # An earlier turn-in lost its reply: finish that one, never take the items a second time.
-                settled = await self._settle_quest_take(row, is_vi=is_vi)
+                settled = await self._settle_quest_take(row)
                 if settled is None:
                     return False, pending, "pending", {}
                 if settled[0]:
@@ -7296,11 +7645,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         q_daily_key = f"quest_daily:{npc_id}:{player.lower()}"
         ok_q_day, _ = await self.memory.check_cooldown(q_daily_key, daily_limit=3)
         if not ok_q_day:
-            msg = (
-                "Bạn đã hoàn thành đủ 3 nhiệm vụ của NPC này hôm nay — quay lại vào ngày mai!"
-                if is_vi
-                else "You have already completed 3 quests for me today — come back tomorrow!"
-            )
+            msg = "You have already completed 3 quests for me today — come back tomorrow!"
             return False, msg, "daily_cap", {}
         if q["quest_type"] == "deliver_item":
             need = int(q["required_count"])
@@ -7312,34 +7657,24 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                 settled = await self._settle_quest_take(
                     {"token": token, "player": p, "item": q["target"], "count": need, "quest_id": q["id"]},
                     f"clear {p} {q['target']} {need}",
-                    is_vi=is_vi,
                 )
                 if settled is None:
                     return False, pending, "pending", {}
             if settled and settled[2] == "missing_items":
-                return False, self._msg("ledger_retry", lang="vi" if is_vi else "en"), "take_failed", {}
+                return False, self._msg("ledger_retry"), "take_failed", {}
             if not settled:
                 missing = max(1, need - have)
-                msg = (
-                    f"Còn thiếu {missing} {item_lbl} trong túi đồ (cần {need})!"
-                    if is_vi
-                    else f"You need {need} {item_lbl} in your inventory (missing {missing})!"
-                )
+                msg = f"You need {need} {item_lbl} in your inventory (missing {missing})!"
                 return False, msg, "missing_items", {"missing": missing, "item": item_lbl}
             return settled
         elif q["quest_type"] == "slay_bandit":
             if int(q["progress"]) < int(q["required_count"]):
-                msg = (
-                    "Hãy hạ 1 tên cướp lang thang trước, rồi quay lại trả nhiệm vụ!"
-                    if is_vi
-                    else "Vanquish a roaming brigand first, then return to claim your reward!"
-                )
+                msg = "Vanquish a roaming brigand first, then return to claim your reward!"
                 return False, msg, "bandit_not_slain", {}
-        return await self._close_quest(q, p, npc_id, is_vi=is_vi)
+        return await self._close_quest(q, p, npc_id)
 
     async def _settle_quest_take(
-        self, take: dict[str, Any], cmd: str = "", *, is_vi: bool = False
-    ) -> tuple[bool, str, str, dict[str, Any]] | None:
+        self, take: dict[str, Any], cmd: str = "") -> tuple[bool, str, str, dict[str, Any]] | None:
         """Finish a turn-in from its ledger row: close the quest, or give back what was taken. None: not confirmed yet."""
         got, _ = await self._run_once(take["token"], cmd)
         if got is None:
@@ -7347,7 +7682,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         q = await self.memory.get_quest(int(take["quest_id"]))
         result: tuple[bool, str, str, dict[str, Any]] = (False, "", "missing_items", {})
         if got >= int(take["count"]) and q:
-            result = await self._close_quest(q, take["player"], q["npc_id"], token=take["token"], is_vi=is_vi)
+            result = await self._close_quest(q, take["player"], q["npc_id"], token=take["token"])
         if not result[0]:
             await self.memory.add_owed(take["player"], [(take["item"], got)], replaces=take["token"])
             await self._deliver_owed_items(take["player"])
@@ -7359,14 +7694,14 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         async with self._quest_lock:
             for row in await self.memory.get_owed():
                 if row["quest_id"] is not None:
-                    settled = await self._settle_quest_take(row, is_vi=self.settings.message_lang == "vi")
+                    settled = await self._settle_quest_take(row)
                     if settled is None:
                         return
                     text = settled[1] or self._msg("ledger_retry")
                     await self.rcon.system_notice(row["player"], text, "gold")
 
     async def _close_quest(
-        self, q: dict[str, Any], player: str, npc_id: str, *, token: str = "", is_vi: bool = False
+        self, q: dict[str, Any], player: str, npc_id: str, *, token: str = ""
     ) -> tuple[bool, str, str, dict[str, Any]]:
         """Close the quest and book its reward in one DB commit, then pay it out."""
         p = sanitize_player(player)
@@ -7375,11 +7710,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         bond_bonus = 0 if is_redemption else (2 if int(rel_q.get("trust_score", 0)) >= 50 else 0)
         reward = 0 if is_redemption else (int(q["reward_emeralds"]) + bond_bonus)
         if not await self.memory.close_quest_owing(int(q["id"]), p, token, reward):
-            msg = (
-                "Nhiệm vụ này đã đóng rồi — đồ đã được hoàn lại."
-                if is_vi
-                else "That task was already closed — your items were returned."
-            )
+            msg = "That task was already closed — your items were returned."
             return False, msg, "no_active_quest", {}
         await self.memory.set_cooldown(f"quest_daily:{npc_id}:{player.lower()}", 0)
         eff_trust_q, eff_rep_q, fac_q = scale_trust_and_rep(npc_id, 4, 2)
@@ -7402,18 +7733,10 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         except Exception:  # noqa: BLE001
             pass
         if is_redemption:
-            note = (
-                f"Hoàn thành nhiệm vụ chuộc lỗi! +{eff_rep_q} danh vọng Guild (0 Emerald)"
-                if is_vi
-                else f"Redemption Quest Complete! +{eff_rep_q} Guild Rep (0 Emeralds)"
-            )
+            note = f"Redemption Quest Complete! +{eff_rep_q} Guild Rep (0 Emeralds)"
             return True, note, "ok", {}
-        bonus_txt = f" (gồm +{bond_bonus} thưởng gắn kết!)" if (is_vi and bond_bonus) else (f" (incl. +{bond_bonus} Sworn Bond bonus!)" if bond_bonus else "")
-        note = (
-            f"Hoàn thành nhiệm vụ! +{reward} Emerald{bonus_txt} & +{eff_rep_q} danh vọng"
-            if is_vi
-            else f"Quest Complete! +{reward} Emeralds{bonus_txt} & +{eff_rep_q} Rep"
-        )
+        bonus_txt = f" (incl. +{bond_bonus} Sworn Bond bonus!)" if bond_bonus else ""
+        note = f"Quest Complete! +{reward} Emeralds{bonus_txt} & +{eff_rep_q} Rep"
         return True, note, "ok", {}
 
     async def _handle_bounty_claim(self, player: str) -> None:
@@ -7430,12 +7753,23 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             p, 32, self._msg("bounty_awarded", player=player, price=f"{total_emeralds} Emeralds"), "gold"
         )
 
-    async def _execute_natural_trade(self, player: str, npc_id: str, trade_id: str) -> tuple[bool, str]:
+    def _offer_on_yes(self, player: str, npc_id: str, tool: str, args: dict[str, Any]) -> None:
+        """Like a hire offer: a plain yes to this NPC within a minute orders it, any other topic drops it."""
+        self._pending_worker_confirms.pop(player.lower(), None)  # one open question at a time: a second yes orders nothing
+        self._pending_hire_offers[player.lower()] = {
+            "npc_id": npc_id, "tool": tool, "args": dict(args), "expires_at": time.time() + _CONFIRM_SEC,
+        }
+
+    async def _execute_natural_trade(
+        self, player: str, npc_id: str, trade_id: str, *, quote_only: bool = False
+    ) -> tuple[bool, str]:
         async with self._trade_lock:
-            return await self._execute_natural_trade_locked(player, npc_id, trade_id)
+            return await self._execute_natural_trade_locked(player, npc_id, trade_id, quote_only=quote_only)
 
     @npc_purchase
-    async def _execute_natural_trade_locked(self, player: str, npc_id: str, trade_id: str) -> tuple[bool, str]:
+    async def _execute_natural_trade_locked(
+        self, player: str, npc_id: str, trade_id: str, *, quote_only: bool = False
+    ) -> tuple[bool, str]:
         cfg = self.role_cfgs.get(npc_id)
         if not cfg:
             return False, "Unknown merchant."
@@ -7446,6 +7780,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         trades = list(cfg.get("trades", []))
         if vip_unlocked and cfg.get("vip_trades"):
             trades.extend(cfg.get("vip_trades", []))
+        await self._sync_window_prices(npc_id, player, force=True)  # today's deal may have been used in the window
 
         # Validate Mythic Champion daily stock strictly (Reputation >= 40, in stock today, advancement gate D7, limit 1/day!)
         mythic_offer, mythic_note = await self._get_daily_mythic_offer(npc_id, player, rep, syn_rep)
@@ -7455,7 +7790,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             if not mythic_offer or mythic_offer["id"] != trade_id:
                 req_adv = str(m_cfg.get("requires_advancement", "")).strip()
                 if req_adv and "UNWORTHY YET" in mythic_note:
-                    return False, f"Relic này chưa dành cho ngươi — {self._advancement_hint(req_adv)}."
+                    return False, f"This relic is not for you yet — {self._advancement_hint(req_adv)}."
                 return False, mythic_note or "that legendary relic is unavailable today or requires Champion of Valoria rank (Rep >= 40)."
             trades.append(mythic_offer)
 
@@ -7467,23 +7802,16 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         today = self._today_key()
         deal_key = f"special_deal:{npc_id}:{player.lower()}:{today}"
         deal = await self.memory.get_kv(deal_key)
-        using_deal = bool(
-            isinstance(deal, dict)
-            and deal.get("active")
-            and not deal.get("used")
-            and deal.get("trade_id") == trade_id
-        )
-
         p = sanitize_player(player)
         rel_t = await self.memory.get_relationship(npc_id, player)
-        price_mult, price_note = compute_merchant_price_multiplier(npc_id, int(rel_t.get("trust_score", 0)), str(rel_t.get("mood", "neutral")))
         base_need = int(chosen["buy_count"])
-        if using_deal:
-            need = int(deal["deal_cost"])
-        elif is_mythic_req:
+        need, price_note, using_deal = self._ware_price(npc_id, chosen, rel_t, deal)
+        if is_mythic_req and not using_deal:
             need = base_need  # Mythic items keep strict base price unless Special Deal rolled
-        else:
-            need = max(1, min(64, int(round(base_need * price_mult))))
+        if quote_only:
+            item = re.sub(r"^\[\w+\] ", "", chosen["label"]).split(" (")[0].split(" — ")[0]
+            coin = chosen["buy_item"].split(":")[-1].replace("_", " ").title()
+            return True, self._msg("trade_quote", item=item, price=f"{need} {coin}{'s' if need != 1 else ''}")
         if not await self.guardrails.take_item(p, chosen["buy_item"], need):
             return False, f"you need {need} {chosen['buy_item'].split(':')[-1].replace('_', ' ')}(s){(' [' + price_note + ']') if (price_note and not using_deal and not is_mythic_req) else ''}."
         await self.rcon.command(f"give {p} {chosen['sell_item']} {int(chosen['sell_count'])}")
@@ -7506,6 +7834,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         if using_deal:
             deal["used"] = True
             await self.memory.set_kv(deal_key, deal)
+            await self._sync_window_prices(npc_id, player, force=True)  # the window must not offer it again
             notes.append(f"Special Deal -{deal['discount_pct']}% applied! Paid {need} instead of {deal['orig_cost']}")
         elif price_note and not is_mythic_req and need != base_need:
             notes.append(f"{price_note}: paid {need} instead of {base_need}")
@@ -7537,7 +7866,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
 
         extra_txt = (" • " + " • ".join(notes)) if notes else ""
         rep_txt = f" • +{applied_rep} Reputation" if applied_rep > 0 else ""
-        return True, f"Received {chosen['label']}{extra_txt}{rep_txt}"
+        label = str(chosen["label"]).replace(f"({chosen['buy_count']} ", f"({need} ")
+        return True, f"Received {label}{extra_txt}{rep_txt}"
 
     @staticmethod
     def _offline_uuid_str(name: str) -> str:
@@ -7876,21 +8206,27 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
 
         # 1. Monitor Roaming NPCs across Overworld & Nether (Fake Players driven by mc1-human-ai)
         for npc_id, active in list(self.active_roaming.items()):
-            is_v2_companion = active.is_companion and self.settings.companion_v2
-            if is_v2_companion:
+            if active.is_companion:
                 if active.owner_player.lower() not in online_lower:
                     await self._pause_companion_for_player(active.owner_player)
                     continue
                 active.companion_seen_at = now
+                if self._owner_changed_dimension(active):
+                    await self._pause_companion_for_player(active.owner_player)
+                    await self._resume_companion_for_player(active.owner_player)
+                    continue
             epos = await self.get_roaming_pos(active)
             if epos is None:
                 self.active_roaming.pop(npc_id, None)
-                if is_v2_companion:
+                if active.is_companion:
                     await self._despawn_roaming(active)
                 log.info("Roaming NPC %s despawned or vanished (no loot).", npc_id)
                 continue
 
             active.x, active.y, active.z = epos
+            if active.spar_player:
+                await self._tick_spar(active, now)
+                continue
             nearest_player, nearest_dist = self._nearest_player_in_dim(epos, active.dimension)
             cfg = self.roaming_cfgs[npc_id]
             target_sel = active.mc_name if active.is_fake_player else active.tag
@@ -7898,15 +8234,16 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                 aura = self._default_roaming_aura(npc_id, cfg)
                 await self.rcon.command(f"execute at {target_sel} run particle {aura} force")
 
-            if active.stance == "hostile" and nearest_player and nearest_dist <= 28.0:
+            foe, foe_dist = self._fight_foe(active, nearest_player, nearest_dist)
+            if active.stance == "hostile" and foe and foe_dist <= 28.0:
                 await run_tactical_combat_tick(
                     self.rcon,
                     npc_id,
                     target_sel,
-                    cfg,
+                    {**cfg, "dimension": active.dimension},
                     epos,
-                    nearest_player,
-                    nearest_dist,
+                    foe,
+                    foe_dist,
                     active.combat_state,
                     pvp_blink_cooldown_percent=self.settings.pvp_blink_cooldown_percent,
                 )
@@ -7923,6 +8260,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                     )
                 if d <= 20.0 and p not in active.warned_players:
                     active.warned_players.add(p)
+                    active.warned_at[p] = now
                     active.last_interaction = now
                     enc_line = active.custom_taunt or self._pick_variant(
                         npc_id, "encounter_line", cfg.get("encounter_line")
@@ -7938,11 +8276,14 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                         origin=target_sel,
                         radius=28,
                         bubble_host=active.mc_name,
+                        ambient=not active.is_bandit,
                     )
                 if (
                     active.is_bandit
                     and active.stance == "warning"
                     and p in active.warned_players
+                    and p.lower() not in self._player_chat_busy  # an answer is on its way
+                    and not self._spar_of(p)
                 ):
                     rel_b = await self.memory.get_relationship(active.npc_id, p)
                     patience_sec, trig_dist = bandit_aggro_profile(
@@ -7950,33 +8291,22 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                         int(rel_b.get("trust_score", 0)),
                         int(rel_b.get("grudge_score", 0)),
                     )
-                    if d <= trig_dist and (now - active.spawned_at) >= patience_sec:
+                    if d <= trig_dist and (now - active.warned_at.get(p, active.spawned_at)) >= patience_sec:
                         await self._escalate_roaming_to_combat(active, p)
 
             if active.is_companion and active.companion_expires_at > 0:
-                if self.settings.companion_v2:
-                    if await self._tick_companion_v2_expiry(active, now):
-                        continue
-                elif now >= active.companion_expires_at:
-                    await self.rcon.npc_say(
-                        active.owner_player or "@a",
-                        cfg["display_name"],
-                        cfg["title"],
-                        cfg["chat_color"],
-                        f"Our contract hour is up, {active.owner_player}! Fine fighting beside you — hire me again at Captain Thorne's anytime!",
-                        cfg["icon"],
-                        to_player=active.owner_player or None,
-                        origin=active.mc_name,
-                        radius=28,
-                        bubble_host=active.mc_name,
-                    )
-                    await self._despawn_roaming(active)
-                    self.active_roaming.pop(npc_id, None)
-                    await self._persist_active_companions()
+                if await self._tick_companion_v2_expiry(active, now):
                     continue
 
             if active.stance == "hostile" and nearest_player and nearest_dist <= 64.0:
                 active.last_interaction = now
+            if self._standoff_is_over(active, now):
+                await self.rcon.system_notice_near(
+                    active.mc_name, 28, self._msg("bandit_slipped_away", npc=cfg["display_name"])
+                )
+                self.active_roaming.pop(npc_id, None)
+                await self._despawn_roaming(active)
+                continue
             if (not self._should_skip_roaming_idle_despawn(active)) and (now - active.last_interaction) >= self.settings.roaming_despawn_idle_sec:
                 await self._despawn_roaming(active)
                 self.active_roaming.pop(npc_id, None)
@@ -7986,6 +8316,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         await self._tick_companion_contracts(now)
         await self._tick_builder_contracts(now)
         await self._tick_owed_items()
+        await self._tick_letters(now)
+        await self._tick_window_prices()
 
         # 2. Monitor Special Guild NPCs across Overworld, Nether & End (Human-Skinned Fake Players!)
         for npc_id, cfg in self.role_cfgs.items():
@@ -7996,6 +8328,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                 continue
             epos = await self.get_role_pos(npc_id)
             if not epos:
+                gone = self._msg("merchant_gone", npc=cfg["display_name"])
+                await self.rcon.system_notice_near(f"@e[tag={active_role.tag},limit=1]", 48, gone, ambient=True)
                 await self._despawn_role_npc(npc_id, active_role)
                 self.active_roles.pop(npc_id, None)
                 continue
@@ -8031,6 +8365,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                         cfg["icon"],
                         origin=mc_name,
                         radius=48,
+                        ambient=True,
                     )
                     await self._despawn_role_npc(npc_id, active_role)
                     self.active_roles.pop(npc_id, None)
@@ -8042,7 +8377,9 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
 
         # 3. MSPT load-shedding brake (G4) + Natural visiting schedule for Special Guild NPCs
         mspt_paused, _ = await self._check_mspt_brake(now)
+        await self._tick_residents(now)
         if not mspt_paused:
+            await self._tick_quest_returns(now)
             await self._maybe_spawn_natural_role_npc(now)
 
         # 4. Spawn new Roaming NPC periodically (per-player 180s join grace checked inside _is_player_protected_from_pvp_spawn)
@@ -8071,7 +8408,6 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         # 7. Periodic SQLite snapshot backup (every 6h; retry in 5m on error) & daily prune (retry in 10m on error)
         await self._maybe_run_db_maintenance(now)
 
-
     async def _abandon_quest_with_lock(self, player: str, quest: dict[str, Any]) -> bool:
         """Atomically abandon a quest under `_quest_lock` and start a 30m same-NPC cooldown (0 rep loss)."""
         async with self._quest_lock:
@@ -8092,19 +8428,24 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         # Phase H1-H4 workers will register active contracts here; Bram is excluded from gathering hints.
         return set()
 
-    def _npc_location_hint(self, player: str, npc_id: str, lang: str) -> tuple[str, int | None, str]:
+    def _npc_location_hint(self, player: str, npc_id: str) -> tuple[str, int | None, str]:
         """Return (formatted_location_text, distance_or_none, direction_str) from live positions."""
         if npc_id == "god_aetherion":
-            return ("Gọi @god bất cứ lúc nào." if lang == "vi" else "Call @god anytime."), None, ""
+            return ("Call @god anytime."), None, ""
         active = self.active_roles.get(npc_id)
         p_pos = self.player_positions.get(player)
         if active and p_pos and p_pos[3] == active.dimension:
-            d_str, dist = compass_dir_and_dist((p_pos[0], p_pos[1], p_pos[2]), (active.x, active.y, active.z), lang=lang)
-            txt = f"Cách {dist} khối hướng {d_str}." if lang == "vi" else f"{dist} blocks {d_str}."
+            d_str, dist = compass_dir_and_dist((p_pos[0], p_pos[1], p_pos[2]), (active.x, active.y, active.z))
+            txt = f"{dist} blocks {d_str}."
             return txt, dist, d_str
-        return ("Đang đi xa." if lang == "vi" else "Away on the road."), None, ""
+        if npc_id in self._residents and not active:
+            if p_pos and p_pos[3] == "minecraft:overworld":
+                d_str, dist = compass_dir_and_dist(p_pos[:3], tuple(self._residents[npc_id]["home"]))
+                return f"At home, {dist} blocks {d_str}.", dist, d_str
+            return "At home in the village.", None, ""
+        return ("Away on the road."), None, ""
 
-    async def _resolve_quest_ledger_entries(self, player: str, lang: str) -> list[dict[str, Any]]:
+    async def _resolve_quest_ledger_entries(self, player: str) -> list[dict[str, Any]]:
         """Build live ledger entries (re-counts player inventory right now!)."""
         p = sanitize_player(player)
         quests = await self.memory.get_active_quests(player)
@@ -8120,18 +8461,18 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                 obj_lbl = tg.split(":")[-1].replace("_", " ")
             else:
                 have = int(q.get("progress", 0))
-                obj_lbl = "tên cướp" if lang == "vi" else "brigand"
+                obj_lbl = "brigand"
             ready = have >= need
-            loc_txt, dist, d_str = self._npc_location_hint(player, nid, lang)
+            loc_txt, dist, d_str = self._npc_location_hint(player, nid)
             rew = int(q.get("reward_emeralds", 0))
             if nid == "god_aetherion":
-                rew_txt = "15 Đức tin, 2 táo vàng, 8 emerald." if lang == "vi" else "15 Favor, 2 golden apples, 8 emeralds."
+                rew_txt = "15 Favor, 2 golden apples, 8 emeralds."
             elif rew == 0:
-                rew_txt = "Danh vọng Guild." if lang == "vi" else "Guild rep."
+                rew_txt = "Guild rep."
             else:
-                rew_txt = f"{rew} emerald." if lang == "vi" else f"{rew} emeralds."
+                rew_txt = f"{rew} emeralds."
             exp_at = float(q.get("expires_at", 0.0) or 0.0)
-            exp_txt = (format_time_left(exp_at - now, lang) + ".") if exp_at > now else ""
+            exp_txt = (format_time_left(exp_at - now) + ".") if exp_at > now else ""
             entries.append({
                 "id": int(q["id"]),
                 "npc_id": nid,
@@ -8166,23 +8507,22 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                 "raw_count": int(od_q.get("progress", 0)),
                 "objective_label": str(od_q.get("target", "task")),
                 "ready": int(od_q.get("progress", 0)) >= int(od_q.get("required_count", 1)),
-                "location_txt": "làng/trading hall" if lang == "vi" else "village/trading hall",
+                "location_txt": "village/trading hall",
                 "distance": 0.0,
                 "direction": "",
-                "reward_txt": "Thân mật Odette." if lang == "vi" else "Odette affinity.",
+                "reward_txt": "Odette affinity.",
                 "expires_txt": "",
                 "self_only": True,
             })
         return entries
 
     async def _show_quest_ledger(self, player: str) -> None:
-        lang = self.settings.message_lang if self.settings.message_lang in {"en", "vi"} else "en"
-        entries = await self._resolve_quest_ledger_entries(player, lang)
+        entries = await self._resolve_quest_ledger_entries(player)
         completed = await self.memory.count_completed_quests(player)
-        lines = format_ledger_lines(entries, completed, lang)
+        lines = format_ledger_lines(entries, completed)
         await self.rcon.send_lines(sanitize_player(player), lines)
 
-    def _arm_quest_abandon(self, player: str, quest: dict[str, Any], scope_npc_id: str, is_vi: bool) -> str:
+    def _arm_quest_abandon(self, player: str, quest: dict[str, Any], scope_npc_id: str) -> str:
         npc_name = str(quest.get("npc_name", quest.get("npc_id", "NPC")))
         self._pending_quest_abandon[player.lower()] = {
             "quest_id": int(quest["id"]),
@@ -8190,17 +8530,10 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             "npc_name": npc_name,
             "scope_npc_id": scope_npc_id,
             "expires_at": time.time() + 30.0,
-            "is_vi": is_vi,
         }
-        return (
-            f"Bạn chắc chắn muốn bỏ nhiệm vụ của {npc_name}? Gõ 'ừ' trong 30 giây để xác nhận (không mất danh vọng, chờ 30 phút mới nhận lại)."
-            if is_vi
-            else f"Drop your task from {npc_name}? Say 'yes' within 30s to confirm (no rep loss, 30m wait for them)."
-        )
+        return f"Drop your task from {npc_name}? Say 'yes' within 30s to confirm (no rep loss, 30m wait for them)."
 
     async def _handle_quest_drop_command(self, player: str, target_tok: str) -> None:
-        lang = self.settings.message_lang if self.settings.message_lang in {"en", "vi"} else "en"
-        is_vi = lang == "vi"
         quests = await self.memory.get_active_quests(player)
         match = next(
             (
@@ -8212,19 +8545,14 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             None,
         )
         if not match:
-            msg = (
-                f"Không tìm thấy nhiệm vụ đang làm từ '{target_tok}'."
-                if is_vi
-                else f"No active task found from '{target_tok}'."
-            )
+            msg = f"No active task found from '{target_tok}'."
             await self.rcon.system_notice(player, msg, "yellow")
             return
-        prompt = self._arm_quest_abandon(player, match, scope_npc_id="cmd", is_vi=is_vi)
+        prompt = self._arm_quest_abandon(player, match, scope_npc_id="cmd")
         await self.rcon.system_notice(player, prompt, "yellow")
 
     async def _build_quest_grounding_block(self, player: str, npc_id: str, message: str) -> str:
-        lang = "vi" if _is_vietnamese(message) else "en"
-        entries = await self._resolve_quest_ledger_entries(player, lang)
+        entries = await self._resolve_quest_ledger_entries(player)
         parts: list[str] = []
         scoped = entries if npc_id == "aldric" else [e for e in entries if e["npc_id"] == npc_id]
         if scoped:
@@ -8247,10 +8575,9 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         return "\n".join(parts)
 
     async def _handle_quest_info_tool(
-        self, player: str, npc_id: str, message: str, *, mode: str, is_vi: bool
+        self, player: str, npc_id: str, message: str, *, mode: str
     ) -> tuple[str, list[str]]:
-        lang = "vi" if is_vi else "en"
-        entries = await self._resolve_quest_ledger_entries(player, lang)
+        entries = await self._resolve_quest_ledger_entries(player)
         own = next((e for e in entries if e["npc_id"] == npc_id), None)
         hired = self._hired_workers_for(player)
 
@@ -8261,23 +8588,18 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                     pair = (entries[0]["quest_type"], entries[0]["target"])
                 if not pair:
                     return (
-                        ("Ta chưa thấy món nào để tra trong sổ. Hãy nói rõ tên vật phẩm hoặc hỏi người giao việc."
-                         if is_vi else "Name the item you seek, or ask the merchant who gave the errand."),
+                        ("Name the item you seek, or ask the merchant who gave the errand."),
                         [],
                     )
-                tip = self.quest_guides.next_tip(player, pair[0], pair[1], lang, hired_workers=hired)
+                tip = self.quest_guides.next_tip(player, pair[0], pair[1], hired_workers=hired)
                 holder = next((e for e in entries if e["quest_type"] == pair[0] and e["target"] == pair[1]), None)
                 if holder and holder["npc_id"] != "aldric":
-                    tail = f" Hỏi {holder['npc_short']} để nghe chỉ dẫn kỹ hơn." if is_vi else f" Ask {holder['npc_short']} for finer tips."
+                    tail = f" Ask {holder['npc_short']} for finer tips."
                     return (tip + tail, [])
                 return (tip, [])
             completed = await self.memory.count_completed_quests(player)
-            lines = format_ledger_lines(entries, completed, lang)
-            speech = (
-                "Đây là toàn bộ ghi chép nhiệm vụ hiện tại của ngươi."
-                if is_vi
-                else "Here stands your full chronicle of active tasks."
-            )
+            lines = format_ledger_lines(entries, completed)
+            speech = "Here stands your full chronicle of active tasks."
             return (speech, lines)
 
         # Quest-giver NPC (detailed guide or own task status)
@@ -8287,17 +8609,15 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                 pair = (own["quest_type"], own["target"])
             if pair and (own or any(t == pair[1] for _qt, t, _c, _r, _s in REGULAR_QUEST_POOLS.get(npc_id, []) + REDEMPTION_QUEST_POOLS.get(npc_id, []))):
                 self_only = bool(own["self_only"]) if own else False
-                tip = self.quest_guides.next_tip(player, pair[0], pair[1], lang, hired_workers=hired, self_only=self_only)
+                tip = self.quest_guides.next_tip(player, pair[0], pair[1], hired_workers=hired, self_only=self_only)
                 return (tip, [])
         if own:
             completed = await self.memory.count_completed_quests(player)
-            lines = format_ledger_lines([own], completed, lang)
+            lines = format_ledger_lines([own], completed)
             if mode == "where":
                 return (f"{own['npc_short']}: {own['location_txt']}", lines)
             return (
-                f"Việc của ta hiện đạt {own['current_count']}/{own['required_count']} {own['objective_label']}."
-                if is_vi
-                else f"My task stands at {own['current_count']}/{own['required_count']} {own['objective_label']}.",
+                f"My task stands at {own['current_count']}/{own['required_count']} {own['objective_label']}.",
                 lines,
             )
 
@@ -8305,48 +8625,34 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         if entries:
             givers = ", ".join(e["npc_short"] for e in entries[:2])
             return (
-                (f"Ta không giữ sổ nhiệm vụ của người khác đâu, {player} — hãy hỏi Aldric hoặc {givers}."
-                 if is_vi else f"I keep no ledger of others' errands, {player} — ask Aldric or {givers}."),
+                (f"I keep no ledger of others' errands, {player} — ask Aldric or {givers}."),
                 [],
             )
         return (
-            (f"Hiện ta không có nhiệm vụ nào của ngươi, {player} — hãy hỏi Aldric hoặc gõ !quests."
-             if is_vi else f"I hold no task for you, {player} — ask Aldric or type !quests."),
+            (f"I hold no task for you, {player} — ask Aldric or type !quests."),
             [],
         )
 
     async def _handle_abandon_quest_tool(
-        self, player: str, npc_id: str, *, hint: str | None, is_vi: bool
+        self, player: str, npc_id: str, *, hint: str | None
     ) -> str:
         quests = await self.memory.get_active_quests(player)
         if not quests:
-            return (
-                "Ngươi hiện chưa có nhiệm vụ nào để bỏ."
-                if is_vi
-                else "You hold no active task to drop."
-            )
+            return "You hold no active task to drop."
         if npc_id == "aldric":
             if hint:
                 match = next((q for q in quests if str(q["npc_id"]).lower() == hint.lower()), None)
                 if match:
-                    return self._arm_quest_abandon(player, match, scope_npc_id="aldric", is_vi=is_vi)
+                    return self._arm_quest_abandon(player, match, scope_npc_id="aldric")
             if len(quests) == 1:
-                return self._arm_quest_abandon(player, quests[0], scope_npc_id="aldric", is_vi=is_vi)
+                return self._arm_quest_abandon(player, quests[0], scope_npc_id="aldric")
             names = ", ".join(self._short_npc_name(str(q["npc_id"]), str(q["npc_name"])) for q in quests)
-            return (
-                f"Ngươi muốn bỏ nhiệm vụ của ai? Hiện có: {names}."
-                if is_vi
-                else f"Which task should I cross out? Active: {names}."
-            )
+            return f"Which task should I cross out? Active: {names}."
         own = next((q for q in quests if str(q["npc_id"]).lower() == npc_id), None)
         if own:
-            return self._arm_quest_abandon(player, own, scope_npc_id=npc_id, is_vi=is_vi)
+            return self._arm_quest_abandon(player, own, scope_npc_id=npc_id)
         givers = ", ".join(self._short_npc_name(str(q["npc_id"]), str(q["npc_name"])) for q in quests[:2])
-        return (
-            f"Ta không hủy được việc do người khác giao, {player} — hãy hỏi Aldric hoặc {givers}."
-            if is_vi
-            else f"I cannot cancel another merchant's errand, {player} — ask Aldric or {givers}."
-        )
+        return f"I cannot cancel another merchant's errand, {player} — ask Aldric or {givers}."
 
     def _is_player_near_hostile_roaming(self, player: str, max_dist: float = 28.0) -> bool:
         p_pos = self.player_positions.get(player)
@@ -8365,7 +8671,6 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             self._raven_last_check_at = now
         if not should_check_items and not self._raven_bandit_ready_queue:
             return
-        lang = self.settings.message_lang if self.settings.message_lang in {"en", "vi"} else "en"
 
         # Drain queued bandit-quest-ready notices first (if safe!)
         kept_queue: list[tuple[str, int, str]] = []
@@ -8394,16 +8699,15 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
 
         for player in list(self.online_players):
             p_low = player.lower()
-            if not await self.memory.get_kv(f"quest_ravens:{p_low}", True):
-                continue
             snap_act = self._snapshot_activity.get(p_low)
             if snap_act and (snap_act.get("state") in {"AFK", "MANUAL_AFK", "AUTO_FARM"} or snap_act.get("in_combat")):
                 continue
             if self._is_player_near_hostile_roaming(player):
                 continue
 
-            entries = await self._resolve_quest_ledger_entries(player, lang)
-            if not entries:
+            entries = await self._resolve_quest_ledger_entries(player)
+            self._note_finished_quests(player, entries)
+            if not entries or not await self.memory.get_kv(f"quest_ravens:{p_low}", True):
                 continue
             last_sent = self._raven_last_sent_at.get(p_low, 0.0)
             for e in entries:
@@ -8547,6 +8851,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                             radius=32,
                             bubble_host=(r.mc_name or r.tag),
                             bubble_ticks=120,
+                            ambient=True,
                         )
             for comp in self.active_roaming.values():
                 if comp.is_companion and comp.owner_player and comp.dimension == "minecraft:overworld":
@@ -8564,6 +8869,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                             radius=28,
                             bubble_host=comp.mc_name,
                             bubble_ticks=100,
+                            ambient=True,
                         )
         elif phase == "dawn":
             for r in list(self.active_roles.values())[:1]:
@@ -8585,6 +8891,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                             radius=32,
                             bubble_host=(r.mc_name or r.tag),
                             bubble_ticks=120,
+                            ambient=True,
                         )
 
     async def _maybe_faction_skirmish(self, now: float) -> None:
@@ -8599,6 +8906,10 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             for b in roaming:
                 if b.npc_id not in outlaw_ids or a.dimension != b.dimension:
                     continue
+                if b.stance == "hostile" or any(
+                    s.get("npc_id") == b.npc_id and now <= float(s.get("expires_at", 0.0)) for s in self._chat_sessions.values()
+                ):
+                    continue  # busy fighting or bargaining with a player
                 pair_key = (a.npc_id, b.npc_id)
                 if pair_key in self._active_skirmish_pairs:
                     continue
@@ -8613,17 +8924,17 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                 await self.rcon.npc_say(
                     near_p, ca["display_name"], ca["title"], ca["chat_color"],
                     f"Halt, {cb['display_name']}! Your Iron Syndicate brigands have preyed on Valoria's roads long enough!",
-                    ca["icon"], origin=a.mc_name, radius=36, bubble_host=a.mc_name, bubble_ticks=100,
+                    ca["icon"], origin=a.mc_name, radius=36, bubble_host=a.mc_name, bubble_ticks=100, ambient=True,
                 )
                 await asyncio.sleep(1.5)
                 await self.rcon.npc_say(
                     near_p, cb["display_name"], cb["title"], cb["chat_color"],
                     f"Ha! Another lapdog of the Crown? Let's see how your steel holds, {ca['display_name']}!",
-                    cb["icon"], origin=b.mc_name, radius=36, bubble_host=b.mc_name, bubble_ticks=100,
+                    cb["icon"], origin=b.mc_name, radius=36, bubble_host=b.mc_name, bubble_ticks=100, ambient=True,
                 )
                 await self.rcon.command(f"humanai duel {a.mc_name} {b.mc_name}")
                 await self.rcon.system_notice_near(
-                    near_p, 42, self._msg("faction_skirmish", npc=ca["display_name"], target=cb["display_name"]), "yellow"
+                    near_p, 42, self._msg("faction_skirmish", npc=ca["display_name"], target=cb["display_name"]), "yellow", ambient=True
                 )
                 log.info("Triggered live Faction Skirmish: %s vs %s near %s", a.mc_name, b.mc_name, near_p)
                 return
@@ -8631,7 +8942,10 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
     async def _maybe_trigger_world_event(self, now: float) -> None:
         """Periodically spawn 1 of 3 rotating Overworld World Events (Merchant Ambush, Grand Caravan, Crimson Hunt)!"""
         if self.active_world_event and (now - self.active_world_event.started_at) >= 600.0:
-            self.active_world_event = None
+            over, self.active_world_event = self.active_world_event, None
+            for nid in over.ambusher_ids if over.kind == "merchant_ambush" else ():
+                if nid in self.active_roaming:
+                    await self.rcon.command(f"humanai raid {self.active_roaming[nid].mc_name} none")
         if self.active_world_event or self.active_trials:
             return
         if (now - self.first_player_seen_at) < 600.0:
@@ -8735,7 +9049,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         # Daytime World Event A (50%): GRAND VALORIA CARAVAN (2 Merchants + Escort Knight!)
         merch_pool = [
             mid for mid in ("lyra", "freya", "barnaby", "cedric", "aldric", "vesper")
-            if mid in self.role_cfgs and mid not in self.active_roles
+            if mid in self.role_cfgs and mid not in self._merchants_taken()
         ]
         if not is_night and len(merch_pool) >= 2 and (near_bell or random.random() < 0.50):
             self.last_world_event_at = now
@@ -8771,7 +9085,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                     f"execute at {sanitize_player(target_p)} run playsound minecraft:block.bell.use master @a[distance=..64] ~ ~ ~ 0.8 1.0"
                 )
                 await self.rcon.system_notice_near(
-                    target_p, 64, self._msg("grand_caravan_start", dir=compass, dist=dist_m), "aqua"
+                    target_p, 64, self._msg("grand_caravan_start", dir=compass, dist=dist_m), "aqua", ambient=True
                 )
                 log.info("Started World Event 'grand_caravan' (%s) near %s", pair_m, target_p)
                 return
@@ -8825,13 +9139,17 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             y=m_act.y,
             z=m_act.z,
         )
+        # The bandits strike him until a player draws them away; he stands his ground and the mod keeps him alive
+        await self.rcon.command(f"attribute {m_act.mc_name} minecraft:knockback_resistance base set 1.0")
+        for bid in spawned_ids_amb:
+            await self.rcon.command(f"humanai raid {self.roaming_cfgs[bid].get('mc_name', bid)} {m_act.mc_name}")
         compass = compass_direction(m_act.x - px, m_act.z - pz)
         dist_m = int(math.hypot(m_act.x - px, m_act.z - pz))
         await self.rcon.command(
             f"execute at {sanitize_player(target_p)} run playsound minecraft:event.raid.horn master @a[distance=..64] ~ ~ ~ 0.65 1.1"
         )
         await self.rcon.system_notice_near(
-            target_p, 64, self._msg("merchant_ambush_start", npc=m_cfg["display_name"], dir=compass, dist=dist_m), "gold"
+            target_p, 64, self._msg("merchant_ambush_start", npc=m_cfg["display_name"], dir=compass, dist=dist_m), "gold", ambient=True
         )
         log.info("Started World Event 'merchant_ambush' (%s + %s) near %s", merch_id, spawned_ids_amb, target_p)
 
@@ -8910,11 +9228,11 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
                     origin_b = b.mc_name or f"@e[tag={b.tag},limit=1]"
                     await self.rcon.npc_say(
                         near_p, ca["display_name"], ca["title"], ca["chat_color"], line_a, ca["icon"],
-                        origin=origin_a, radius=24, bubble_host=(a.mc_name or a.tag), bubble_ticks=110,
+                        origin=origin_a, radius=24, bubble_host=(a.mc_name or a.tag), bubble_ticks=110, ambient=True,
                     )
                     await asyncio.sleep(2.2)
                     await self.rcon.npc_say(
                         near_p, cb["display_name"], cb["title"], cb["chat_color"], line_b, cb["icon"],
-                        origin=origin_b, radius=24, bubble_host=(b.mc_name or b.tag), bubble_ticks=110,
+                        origin=origin_b, radius=24, bubble_host=(b.mc_name or b.tag), bubble_ticks=110, ambient=True,
                     )
                     return

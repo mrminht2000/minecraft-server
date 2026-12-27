@@ -140,6 +140,14 @@ public final class H2TomasPolicyTest {
         checkEq("eta_mid_15", 15, H2TomasPolicy.estimateNextWakeMinutes(15L * 60_000L));
         checkEq("eta_max_120", 120, H2TomasPolicy.estimateNextWakeMinutes(500L * 60_000L));
 
+        // 9. Sowing a bare field
+        for (String seed : List.of("wheat_seeds", "carrot", "potato", "beetroot_seeds")) {
+            check("sow_" + seed, H2TomasPolicy.isSowable("minecraft:" + seed));
+        }
+        for (String other : List.of("bone_meal", "wheat", "melon_seeds", "torchflower_seeds")) {
+            check("not_sown_" + other, !H2TomasPolicy.isSowable("minecraft:" + other));
+        }
+
         System.out.println("PASS: H2TomasPolicyTest (" + passed + " assertions)");
     }
 }

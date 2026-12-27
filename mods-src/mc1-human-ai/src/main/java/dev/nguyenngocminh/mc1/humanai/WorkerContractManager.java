@@ -66,6 +66,8 @@ public final class WorkerContractManager {
     /** Paid per unit of work, so a rate change must reach the owner before it applies (H0.6). */
     private static final Set<String> UNIT_PRICED_TYPES = Set.of("mira", "tomas", "dorin");
     private static final long SCAN_TICKS = 200L;
+    private static final Set<String> NEEDS_ZONE = Set.of("mira", "odette");
+    private static final String NO_ZONE = "no_zone";
     private static final Set<String> RELEASED_WORKER_NAMES = ConcurrentHashMap.newKeySet();
     /** worker id -> in-game bot name, both lower case, for bots whose name differs from their id. */
     private static final Map<String, String> BOT_NAMES = new ConcurrentHashMap<>();
@@ -122,6 +124,7 @@ public final class WorkerContractManager {
         public final Map<String, Integer> odetteAllowlist = new ConcurrentHashMap<>();
         public int odetteMaxPricePct = HoOdettePolicy.DEFAULT_MAX_PRICE_PCT;
         public long odetteLastSaleMs = 0L;
+        public final HoOdettePolicy.SaleTally odetteSales = new HoOdettePolicy.SaleTally();
         public String ownerUuid = "";
         // H3 Dorin persisted fields
         public BlockPos dorinStartPos = null;
@@ -485,7 +488,7 @@ public final class WorkerContractManager {
                 if (!res.startsWith("ERR")) c.kitChestPlaced = false;
             }
             case "drop/mira" -> {
-                if (chestHalves(lvl, pos).contains(c.payChestPos)) return "ERR same_as_pay";
+                if (c.payChestPos != null && chestHalves(lvl, pos).contains(c.payChestPos)) return "ERR same_as_pay";
                 res = addDropChest(server, id, pos);
             }
             case "stock/odette" -> res = manager.getOdetteManager().addStockChest(server, id, pos);
@@ -519,6 +522,116 @@ public final class WorkerContractManager {
 
     private static String coords(BlockPos pos) {
         return pos.getX() + "," + pos.getY() + "," + pos.getZ();
+    }
+
+    /** Everything the contract works with as "role@x,y,z", plus where the player stands and which chest he looks at. */
+    public synchronized String placesLine(MinecraftServer server, String id, String playerName) {
+        WorkerContract c = contracts.get(id);
+        if (c == null) return "ERR not_found";
+        List<String> out = new ArrayList<>(List.of("PLACES", "id=" + id));
+        ServerPlayer sp = (manager == null) ? null : manager.findOnlinePlayer(server, playerName);
+        if (sp != null && sp.level().dimension().identifier().toString().equals(c.dimId)) {
+            ServerLevel lvl = sp.level();
+            out.add("feet=" + coords(sp.blockPosition()));
+            HitResult hr = sp.pick(6.0, 0.0f, false);
+            if (hr instanceof BlockHitResult bhr && hr.getType() == HitResult.Type.BLOCK) {
+                List<String> halves = new ArrayList<>();
+                for (BlockPos half : chestHalves(lvl, MiraStorageManager.chestBehind(lvl, bhr.getBlockPos()))) {
+                    halves.add(coords(half));
+                }
+                out.add("look=" + String.join("/", halves));
+            }
+        }
+        if (c.payChestPos != null) out.add("pay@" + coords(c.payChestPos));
+        for (BlockPos p : c.dropChests) out.add("drop@" + coords(p));
+        for (BlockPos p : c.odetteStockChests) out.add("stock@" + coords(p));
+        if (c.produceChestPos != null) out.add("produce@" + coords(c.produceChestPos));
+        if (c.supplyChestPos != null) out.add("supply@" + coords(c.supplyChestPos));
+        if (c.dorinOutputChest != null) out.add("output@" + coords(c.dorinOutputChest));
+        for (H2TomasPolicy.FieldBox f : c.farmFields) {
+            out.add("field@" + f.minX() + "," + f.minY() + "," + f.minZ() + "," + f.maxX() + "," + f.maxY() + "," + f.maxZ());
+        }
+        if (c.penMin != null && c.penMax != null) out.add("pen@" + coords(c.penMin) + "," + coords(c.penMax));
+        if (NEEDS_ZONE.contains(c.workerType) && c.zoneMin != null && c.zoneMax != null) {
+            out.add("area@" + coords(c.zoneMin) + "," + coords(c.zoneMax));
+        }
+        return String.join(" ", out);
+    }
+
+    /**
+     * Stops using one chest (in every role it had), field, pen or work area. Nothing is moved: chests keep their goods,
+     * the worker keeps what he carries until he can put it down, and prepaid units stay paid.
+     */
+    public synchronized String forgetPlace(MinecraftServer server, String id, String kind, BlockPos pos) {
+        WorkerContract c = contracts.get(id);
+        if (c == null) return "ERR not_found";
+        boolean used = switch (kind) {
+            case "chest" -> forgetChest(server, c, pos);
+            case "field" -> manager != null && "tomas".equals(c.workerType) && forgetField(server, c, pos);
+            case "pen" -> pos.equals(c.penMin);
+            case "area" -> NEEDS_ZONE.contains(c.workerType) && pos.equals(c.zoneMin);
+            default -> false;
+        };
+        if (!used) return "ERR not_used";
+        if ("pen".equals(kind)) {
+            c.penMin = null;
+            c.penMax = null;
+            c.feedingAllowed = false;
+        } else if ("area".equals(kind)) {
+            c.zoneMin = null;
+            c.zoneMax = null;
+            setPaused(c, NO_ZONE); // Mira hands her load back while she is stopped
+        }
+        c.dirty = true;
+        this.dirty = true;
+        return "FORGOTTEN id=" + id + " kind=" + kind;
+    }
+
+    private boolean forgetField(MinecraftServer server, WorkerContract c, BlockPos min) {
+        if (!manager.getTomasManager().removeField(server, c, min)) return false;
+        if (min.equals(c.zoneMin)) { // the area marked at the hire was this field
+            c.zoneMin = null;
+            c.zoneMax = null;
+        }
+        return true;
+    }
+
+    private boolean forgetChest(MinecraftServer server, WorkerContract c, BlockPos pos) {
+        ServerLevel lvl = resolveLevel(server, c.dimId);
+        boolean near = lvl != null && lvl.isLoaded(pos);
+        List<BlockPos> halves = new ArrayList<>(); // an unmodifiable list cannot be asked for null
+        halves.addAll(near ? chestHalves(lvl, pos) : List.of(pos));
+        boolean used = false;
+        // The kit flags go too: from now on it is the owner's chest, never taken away when the contract ends
+        if (halves.contains(c.payChestPos)) {
+            c.payChestPos = null;
+            c.kitChestPlaced = false;
+            used = true;
+        }
+        if (halves.contains(c.produceChestPos)) {
+            c.produceChestPos = null;
+            c.produceKitPlaced = false;
+            used = true;
+        }
+        if (halves.contains(c.dorinOutputChest)) {
+            c.dorinOutputChest = null;
+            c.outputKitPlaced = false;
+            used = true;
+        }
+        if (halves.contains(c.supplyChestPos)) {
+            c.supplyChestPos = "dorin".equals(c.workerType) ? c.payChestPos : null; // his supplies come from there by default
+            c.supplyKitPlaced = false;
+            used = true;
+        }
+        if (!c.dropChests.isEmpty() && halves.contains(c.dropChests.get(0))) c.dropChestKitPlaced = false; // a kit is always first
+        boolean sorted = c.dropChests.removeIf(halves::contains);
+        used |= sorted | c.odetteStockChests.removeIf(halves::contains);
+        if ("mira".equals(c.workerType) && manager != null) {
+            boolean unlabelled = near && manager.getMiraManager().clearLabel(server, c, lvl, pos);
+            if (sorted && !unlabelled) manager.getMiraManager().recount(server, c);
+            used |= unlabelled;
+        }
+        return used;
     }
 
     public synchronized String addDropChest(MinecraftServer server, String id, BlockPos pos) {
@@ -583,10 +696,10 @@ public final class WorkerContractManager {
         lvl.setBlockAndUpdate(signPos, Blocks.OAK_SIGN.defaultBlockState());
         if (lvl.getBlockEntity(signPos) instanceof SignBlockEntity sign) {
             List<Component> lines = switch (role) {
-                case "drop" -> List.of(Component.literal("Drop Chest"), Component.literal("Đồ chung"),
-                        Component.literal(c.workerId.toUpperCase(Locale.ROOT)), Component.empty());
-                case "output" -> List.of(Component.literal("Mined Goods"), Component.literal("Đồ đào được"),
-                        Component.literal(c.workerId.toUpperCase(Locale.ROOT)), Component.empty());
+                case "drop" -> List.of(Component.literal("Drop Chest"),
+                        Component.literal(c.workerId.toUpperCase(Locale.ROOT)), Component.empty(), Component.empty());
+                case "output" -> List.of(Component.literal("Mined Goods"),
+                        Component.literal(c.workerId.toUpperCase(Locale.ROOT)), Component.empty(), Component.empty());
                 default -> List.of(Component.literal(c.workerId.toUpperCase(Locale.ROOT)),
                         Component.literal("Pay Chest"), Component.literal(c.ownerName), Component.empty());
             };
@@ -1062,6 +1175,7 @@ public final class WorkerContractManager {
     public synchronized String resumeContract(String id) {
         WorkerContract c = contracts.get(id);
         if (c == null) return "ERR not_found";
+        if (NO_ZONE.equals(c.pauseReason) && c.zoneMin == null) return "ERR no_zone";
         c.paused = false;
         c.pauseReason = "";
         c.unpaidSinceMs = 0L;
@@ -1099,6 +1213,8 @@ public final class WorkerContractManager {
         String problem = chestProblem(resolveLevel(server, dimId), c, pos);
         if (problem != null) return problem;
         c.payChestPos = pos.immutable();
+        // As with a kit: without a supply chest of his own Dorin takes cobblestone and torches from the pay chest
+        if ("dorin".equals(c.workerType) && c.supplyChestPos == null) c.supplyChestPos = c.payChestPos;
         c.dirty = true;
         this.dirty = true;
         return "PAYCHEST_SET id=" + id + " pos=" + pos.getX() + "," + pos.getY() + "," + pos.getZ();
@@ -1308,6 +1424,26 @@ public final class WorkerContractManager {
             default -> c.totalUnitsDone;
         };
         BlockPos at = wakePosition(resolveLevel(server, c.dimId), c);
+        String extra = "";
+        if ("mira".equals(c.workerType) && manager != null) {
+            extra = " labels=" + manager.getMiraManager().markedChests(c.id);
+        } else if ("dorin".equals(c.workerType) && c.dorinStartPos != null && !c.dorinSegments.isEmpty()) {
+            extra = " endy=" + H3DorinPolicy.endY(c.dorinStartPos.getY(), c.dorinSegments);
+        } else if ("tomas".equals(c.workerType)) {
+            extra = " fields=" + c.farmFields.size();
+        }
+        String need = manager == null ? "" : switch (c.workerType) {
+            case "mira" -> manager.getMiraManager().idleReason(c.id);
+            case "tomas" -> manager.getTomasManager().idleReason(c.id);
+            case "dorin" -> manager.getDorinManager().idleReason(c.id);
+            case "odette" -> manager.getOdetteManager().idleReason(c.id);
+            default -> "";
+        };
+        if (!need.isEmpty()) extra += " need=" + need;
+        return contractLine(server, c, has, units, at) + extra;
+    }
+
+    private String contractLine(MinecraftServer server, WorkerContract c, List<String> has, int units, BlockPos at) {
         return String.format(
                 Locale.ROOT,
                 "id=%s type=%s worker=%s owner=%s extra=%s mult=%.2f credit=%d wages=%d escrow=%d paused=%s"
@@ -1517,6 +1653,11 @@ public final class WorkerContractManager {
     /** Pauses a contract and has its owner told why; the director puts the reason into words. */
     public void stopWithReason(WorkerContract c, String reason, BlockPos at) {
         setPaused(c, reason);
+        reportReason(c, reason, at);
+    }
+
+    /** Has the owner told why nothing happens, without stopping the contract: the worker goes on once that has changed. */
+    public void reportReason(WorkerContract c, String reason, BlockPos at) {
         HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] WORKER_STOP_REASON {} {} {}{}",
                 c.workerId, c.ownerName, reason, at == null ? "" : " @" + coords(at));
     }
@@ -1549,7 +1690,7 @@ public final class WorkerContractManager {
         BlockPos full = switch (c.pauseReason) {
             case "produce_full", "produce_missing" -> c.produceChestPos != null ? c.produceChestPos : c.payChestPos;
             case "paybox_full" -> c.payChestPos;
-            case "output_full" -> c.dorinOutputChest;
+            case "output_full", "output_missing" -> c.dorinOutputChest;
             default -> null;
         };
         Container cont = openChest(resolveLevel(server, c.dimId), full);
@@ -1870,6 +2011,16 @@ public final class WorkerContractManager {
                     oAllow.add(at);
                 }
                 tag.put("odetteAllowlist", oAllow);
+                ListTag oSold = new ListTag();
+                for (Map.Entry<String, Integer> se : c.odetteSales.goods.entrySet()) {
+                    CompoundTag st = new CompoundTag();
+                    st.putString("item", se.getKey());
+                    st.putInt("count", se.getValue());
+                    oSold.add(st);
+                }
+                tag.put("odetteSold", oSold);
+                tag.putInt("odetteSoldNet", c.odetteSales.playerNet);
+                tag.putString("odetteDone", c.odetteSales.done);
                 if (c.dorinStartPos != null) {
                     tag.putIntArray("dorinStartPos", new int[]{c.dorinStartPos.getX(), c.dorinStartPos.getY(), c.dorinStartPos.getZ()});
                 }
@@ -2101,6 +2252,13 @@ public final class WorkerContractManager {
             String it = at.getString("item").orElse("");
             if (!it.isEmpty()) c.odetteAllowlist.put(it, Math.max(0, at.getInt("reserve").orElse(0)));
         }
+        ListTag oSold = tag.getList("odetteSold").orElse(new ListTag());
+        for (int oi = 0; oi < oSold.size(); oi++) {
+            CompoundTag st = oSold.getCompound(oi).orElse(null);
+            if (st != null) c.odetteSales.goods.put(st.getString("item").orElse(""), st.getInt("count").orElse(0));
+        }
+        c.odetteSales.playerNet = tag.getInt("odetteSoldNet").orElse(0);
+        c.odetteSales.done = tag.getString("odetteDone").orElse("");
         c.escrow.load(tag.getList("escrow").orElse(new ListTag()), server.registryAccess());
         int[] dsp = tag.getIntArray("dorinStartPos").orElse(new int[0]);
         if (dsp.length == 3) c.dorinStartPos = new BlockPos(dsp[0], dsp[1], dsp[2]);

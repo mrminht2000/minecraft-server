@@ -30,6 +30,7 @@ from openai import AsyncOpenAI
 from .config import Settings
 
 log = logging.getLogger("mc1.llm")
+_VIETNAMESE_LETTERS = re.compile("[ăđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]", re.IGNORECASE)
 
 THINK_BLOCK_RE = re.compile(r"<think>.*?</think>", re.DOTALL | re.IGNORECASE)
 JSON_FENCE_RE = re.compile(r"```(?:json)?\s*(\{.*?\})\s*```", re.DOTALL | re.IGNORECASE)
@@ -567,7 +568,10 @@ class LLMBrain:
             if llm_call_ms is not None:
                 self.metrics_llm_ms.append(max(0.0, llm_call_ms))
             self.metrics_fallback_outcomes.append(0)
-            return self._parse_decision(raw, fallback_speech, provider=provider)
+            decision = self._parse_decision(raw, fallback_speech, provider=provider)
+            if _VIETNAMESE_LETTERS.search(decision.speech or ""):  # NPCs understand Vietnamese but speak English
+                decision.speech = fallback_fn().speech if fallback_fn is not None else fallback_speech
+            return decision
 
         self.metrics_fallback_outcomes.append(1)
 

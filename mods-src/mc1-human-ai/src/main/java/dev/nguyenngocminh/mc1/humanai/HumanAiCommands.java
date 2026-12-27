@@ -39,6 +39,11 @@ public final class HumanAiCommands {
     private HumanAiCommands() {
     }
 
+    private static int reply(CommandSourceStack source, String res) {
+        source.sendSuccess(() -> Component.literal(res), false);
+        return res.startsWith("ERR") ? 0 : 1;
+    }
+
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, HumanAiManager manager) {
         dispatcher.register(
                 Commands.literal("humanai")
@@ -308,6 +313,48 @@ public final class HumanAiCommands {
                                         })
                                 )
                         )
+                        .then(Commands.literal("merchantprice")
+                                .then(Commands.argument("villagerTag", StringArgument.word())
+                                        .then(Commands.argument("player", StringArgument.word())
+                                                .then(Commands.argument("prices", StringArgument.word())
+                                                        .executes(ctx -> doReply(ctx.getSource(), MerchantDesk.setQuote(
+                                                                StringArgument.getString(ctx, "villagerTag"),
+                                                                StringArgument.getString(ctx, "player"),
+                                                                StringArgument.getString(ctx, "prices"), -1, 0, "")))
+                                                        .then(Commands.argument("dealIndex", IntegerArgument.integer(0, 31))
+                                                                .then(Commands.argument("dealPrice", IntegerArgument.integer(1, 64))
+                                                                        .then(Commands.argument("dealToken", StringArgument.word())
+                                                                                .executes(ctx -> doReply(ctx.getSource(), MerchantDesk.setQuote(
+                                                                                        StringArgument.getString(ctx, "villagerTag"),
+                                                                                        StringArgument.getString(ctx, "player"),
+                                                                                        StringArgument.getString(ctx, "prices"),
+                                                                                        IntegerArgument.getInteger(ctx, "dealIndex"),
+                                                                                        IntegerArgument.getInteger(ctx, "dealPrice"),
+                                                                                        StringArgument.getString(ctx, "dealToken"))))
+                                                                        )
+                                                                )
+                                                        )
+                                                )
+                                        )
+                                )
+                        )
+                        .then(Commands.literal("beds")
+                                .then(Commands.argument("x", IntegerArgument.integer())
+                                        .then(Commands.argument("y", IntegerArgument.integer())
+                                                .then(Commands.argument("z", IntegerArgument.integer())
+                                                        .then(Commands.argument("radius", IntegerArgument.integer(1, 16))
+                                                                .executes(ctx -> doReply(ctx.getSource(), MerchantDesk.listBeds(
+                                                                        ctx.getSource().getLevel(),
+                                                                        new net.minecraft.core.BlockPos(
+                                                                                IntegerArgument.getInteger(ctx, "x"),
+                                                                                IntegerArgument.getInteger(ctx, "y"),
+                                                                                IntegerArgument.getInteger(ctx, "z")),
+                                                                        IntegerArgument.getInteger(ctx, "radius"))))
+                                                        )
+                                                )
+                                        )
+                                )
+                        )
                         .then(Commands.literal("merchantwalk")
                                 .then(Commands.argument("player", StringArgument.word())
                                         .then(Commands.argument("target", StringArgument.word())
@@ -505,6 +552,41 @@ public final class HumanAiCommands {
                                         )
                                 )
                         )
+                        .then(Commands.literal("raid")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .then(Commands.argument("target", StringArgument.word())
+                                                .executes(ctx -> reply(ctx.getSource(), manager.setRaidTarget(
+                                                        ctx.getSource().getServer(),
+                                                        StringArgument.getString(ctx, "player"),
+                                                        StringArgument.getString(ctx, "target"))))
+                                        )
+                                )
+                        )
+                        .then(Commands.literal("spar")
+                                .then(Commands.literal("check")
+                                        .then(Commands.argument("player", StringArgument.word())
+                                                .executes(ctx -> reply(ctx.getSource(), manager.getSpars().check(
+                                                        ctx.getSource().getServer(), StringArgument.getString(ctx, "player"))))
+                                        )
+                                )
+                                .then(Commands.literal("start")
+                                        .then(Commands.argument("npc", StringArgument.word())
+                                                .then(Commands.argument("player", StringArgument.word())
+                                                        .executes(ctx -> reply(ctx.getSource(), manager.getSpars().start(
+                                                                ctx.getSource().getServer(),
+                                                                StringArgument.getString(ctx, "npc"),
+                                                                StringArgument.getString(ctx, "player"))))
+                                                )
+                                        )
+                                )
+                                .then(Commands.literal("stop")
+                                        .executes(ctx -> reply(ctx.getSource(), manager.getSpars().stop("")))
+                                        .then(Commands.argument("player", StringArgument.word())
+                                                .executes(ctx -> reply(ctx.getSource(), manager.getSpars().stop(
+                                                        StringArgument.getString(ctx, "player"))))
+                                        )
+                                )
+                        )
                         .then(Commands.literal("testtarget")
                                 .then(Commands.argument("player", StringArgument.word())
                                         .then(Commands.argument("target", StringArgument.word())
@@ -668,7 +750,7 @@ public final class HumanAiCommands {
                                 )
                                 .then(Commands.literal("box")
                                         .then(Commands.argument("player", StringArgument.word())
-                                                .then(Commands.argument("radiusXZ", IntegerArgument.integer(2, 15))
+                                                .then(Commands.argument("radiusXZ", IntegerArgument.integer(2, 47))
                                                         .then(Commands.argument("heightUp", IntegerArgument.integer(3, 18))
                                                                 .executes(ctx -> {
                                                                     String res = manager.getBuilderManager().setCenteredBox(
@@ -813,9 +895,40 @@ public final class HumanAiCommands {
                                 .then(Commands.literal("cancel")
                                         .then(Commands.argument("bot", StringArgument.word())
                                                 .executes(ctx -> {
-                                                    manager.getBuilderManager().cancelJob(ctx.getSource().getServer(), StringArgument.getString(ctx, "bot"));
-                                                    ctx.getSource().sendSuccess(() -> Component.literal("CANCELLED"), false);
-                                                    return 1;
+                                                    int unbuilt = manager.getBuilderManager().cancelJob(ctx.getSource().getServer(), StringArgument.getString(ctx, "bot"));
+                                                    ctx.getSource().sendSuccess(() -> Component.literal("CANCELLED unbuilt=" + unbuilt), false);
+                                                    return 1 + unbuilt; // the caller refunds this share; 1 alone means nothing
+                                                })
+                                        )
+                                )
+                                .then(Commands.literal("pause")
+                                        .then(Commands.argument("bot", StringArgument.word())
+                                                .executes(ctx -> {
+                                                    String res = manager.getBuilderManager().pauseJob(StringArgument.getString(ctx, "bot"));
+                                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                    return res.startsWith("ERR") ? 0 : 1;
+                                                })
+                                        )
+                                )
+                                .then(Commands.literal("missing")
+                                        .then(Commands.argument("bot", StringArgument.word())
+                                                .executes(ctx -> {
+                                                    String res = manager.getBuilderManager().missingForJob(
+                                                            ctx.getSource().getServer(), StringArgument.getString(ctx, "bot")
+                                                    );
+                                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                    return res.startsWith("ERR") ? 0 : 1;
+                                                })
+                                        )
+                                )
+                                .then(Commands.literal("outline")
+                                        .then(Commands.argument("owner", StringArgument.word())
+                                                .executes(ctx -> {
+                                                    String res = manager.getBuilderManager().showOutline(
+                                                            ctx.getSource().getServer(), StringArgument.getString(ctx, "owner")
+                                                    );
+                                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                    return res.startsWith("ERR") ? 0 : 1;
                                                 })
                                         )
                                 )
@@ -940,6 +1053,17 @@ public final class HumanAiCommands {
                                                     ctx.getSource().sendSuccess(() -> Component.literal(res), false);
                                                     return res.startsWith("ERR") ? 0 : 1;
                                                 })))))
+                .then(Commands.literal("level")
+                        .then(Commands.argument("bot", StringArgument.word())
+                                .then(Commands.argument("level", IntegerArgument.integer(1, H5CompanionPolicy.MAX_LEVEL))
+                                        .executes(ctx -> {
+                                            String res = manager.setCompanionLevel(
+                                                    StringArgument.getString(ctx, "bot"),
+                                                    IntegerArgument.getInteger(ctx, "level")
+                                            );
+                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                            return res.startsWith("ERR") ? 0 : 1;
+                                        }))))
                 .then(Commands.literal("status")
                         .then(Commands.argument("bot", StringArgument.word())
                                 .executes(ctx -> {
@@ -1330,6 +1454,13 @@ public final class HumanAiCommands {
                                             ctx.getSource().sendSuccess(() -> Component.literal(res), false);
                                             return res.startsWith("ERR") ? 0 : 1;
                                         }))))
+                .then(Commands.literal("reported")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .executes(ctx -> {
+                                    String res = om.markReported(StringArgument.getString(ctx, "id"));
+                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                    return res.startsWith("ERR") ? 0 : 1;
+                                })))
                 .then(Commands.literal("maxprice")
                         .then(Commands.argument("id", StringArgument.word())
                                 .then(Commands.argument("pct", IntegerArgument.integer(100, 500))
@@ -1695,6 +1826,18 @@ public final class HumanAiCommands {
                                                     ctx.getSource().sendSuccess(() -> Component.literal(res), false);
                                                     return res.startsWith("ERR") ? 0 : 1;
                                                 })))))
+                .then(Commands.literal("unlabel")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .executes(ctx -> {
+                                            String res = mm.unlabelLookedAtChest(
+                                                    ctx.getSource().getServer(),
+                                                    StringArgument.getString(ctx, "id"),
+                                                    StringArgument.getString(ctx, "player")
+                                            );
+                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                            return res.startsWith("ERR") ? 0 : 1;
+                                        }))))
                 .then(Commands.literal("labelpos")
                         .then(Commands.argument("id", StringArgument.word())
                                 .then(Commands.argument("x", IntegerArgument.integer())
@@ -1754,6 +1897,38 @@ public final class HumanAiCommands {
                                     ctx.getSource().sendSuccess(() -> Component.literal(res), false);
                                     return res.startsWith("ERR") ? 0 : 1;
                                 })))
+                .then(Commands.literal("places")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .executes(ctx -> {
+                                            String res = wm.placesLine(
+                                                    ctx.getSource().getServer(),
+                                                    StringArgument.getString(ctx, "id"),
+                                                    StringArgument.getString(ctx, "player")
+                                            );
+                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                            return res.startsWith("ERR") ? 0 : 1;
+                                        }))))
+                .then(Commands.literal("forget")
+                        .then(Commands.argument("id", StringArgument.word())
+                                .then(Commands.argument("kind", StringArgument.word())
+                                        .then(Commands.argument("x", IntegerArgument.integer())
+                                                .then(Commands.argument("y", IntegerArgument.integer())
+                                                        .then(Commands.argument("z", IntegerArgument.integer())
+                                                                .executes(ctx -> {
+                                                                    String res = wm.forgetPlace(
+                                                                            ctx.getSource().getServer(),
+                                                                            StringArgument.getString(ctx, "id"),
+                                                                            StringArgument.getString(ctx, "kind"),
+                                                                            new net.minecraft.core.BlockPos(
+                                                                                    IntegerArgument.getInteger(ctx, "x"),
+                                                                                    IntegerArgument.getInteger(ctx, "y"),
+                                                                                    IntegerArgument.getInteger(ctx, "z")
+                                                                            )
+                                                                    );
+                                                                    ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                                    return res.startsWith("ERR") ? 0 : 1;
+                                                                })))))))
                 .then(Commands.literal("usechest")
                         .then(Commands.argument("id", StringArgument.word())
                                 .then(Commands.argument("role", StringArgument.word())
@@ -2076,6 +2251,12 @@ public final class HumanAiCommands {
                                 })
                         )
                 );
+    }
+
+    /** The reply text is the answer; an "ERR ..." also counts as failure for `execute store`. */
+    private static int doReply(CommandSourceStack source, String reply) {
+        source.sendSuccess(() -> Component.literal(reply), false);
+        return reply.startsWith("ERR") ? 0 : 1;
     }
 
     private static int doAttach(

@@ -10,13 +10,15 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
-import yaml
 
 from src.llm_brain import NpcDecision
 from src.log_watcher import parse_line_event
 from src.worker_chat import (
+    detect_worker_chat_intent,
     is_consent,
     is_hire_order,
+    is_refusal,
+    is_stop_order,
     parse_chest_label,
     parse_chest_role,
     parse_sell_order,
@@ -24,7 +26,7 @@ from src.worker_chat import (
 )
 from src.world_director import ActiveRoleNpc, WorldDirector
 from tests.fake_worker_server import WorkerServer
-from tests.fakes import PERSONAS_DIR, FakeBrain, make_director
+from tests.fakes import FakeBrain, make_director
 
 MERCHANTS = {"mira": "barnaby", "tomas": "freya", "dorin": "orin", "kestrel": "aldric"}
 ALL_FLAGS = {f"worker_{w}": True for w in ("mira", "tomas", "odette", "dorin", "kestrel")}
@@ -169,7 +171,7 @@ class TestGuildDirectory(WorkerCase):
         cases = (
             ("aldric", "who can I hire for mining?", "Orin", "128"), ("aldric", "hire Dorin", "Orin", "128"),
             ("aldric", "ta muốn thuê thợ đào hầm", "Orin", "128"), ("aldric", "thuê Mira", "Barnaby", "54"),
-            ("orin", "hire Kestrel", "Aldric", "4"), ("barnaby", "thuê Bram", "Cedric", "công trình"),
+            ("orin", "hire Kestrel", "Aldric", "4"), ("barnaby", "thuê Bram", "Cedric", "project"),
             ("freya", "can I hire Sera?", "Thorne", "12"), ("lyra", "who can build a house for me?", "Cedric", "project"),
             ("thorne", "hire Tomas", "Freya", "128"), ("cedric", "thuê ai chăn nuôi được?", "Freya", "128"),
         )
@@ -188,7 +190,7 @@ class TestGuildDirectory(WorkerCase):
 
     async def test_open_question_names_every_trade_and_keeps_the_own_offer(self) -> None:
         for text, words in (("anyone I can hire?", ("Barnaby for storage", "Thorne for fighters", "Shall I send for her?")),
-                            ("ta thuê được ai không?", ("xếp kho thì gặp Barnaby", "đào hầm thì gặp Orin", "Ta gọi cô ấy nhé?"))):
+                            ("ta thuê được ai không?", ("Barnaby for storage", "Orin for tunnels", "Shall I send for her?"))):
             shown = await self.say(f"@aldric {text}")
             for w in words:
                 self.assertIn(w, shown)
@@ -231,7 +233,7 @@ class TestGuildDirectory(WorkerCase):
 
         with patch.object(self.brain, "decide", new=offline):
             for merchant in (*MERCHANTS.values(), "thorne", "cedric"):
-                for text, word in (("who is Odette?", "villagers"), ("Odette là ai?", "dân làng"), ("where is Lyra?", "Starweaver"),
+                for text, word in (("who is Odette?", "villagers"), ("Odette là ai?", "villagers"), ("where is Lyra?", "Starweaver"),
                                    ("anyone I can hire?", "Thorne"), ("ta thuê được ai không?", "Cedric")):
                     if (merchant, word) in {("thorne", "Thorne"), ("cedric", "Cedric")}:
                         word = "me" if word == "Thorne" else "ta"
@@ -341,8 +343,71 @@ class TestHireFlow(WorkerCase):
         await self.event("DORIN_STOP_REASON dorin P01 obstacle:bell_zone @1,60,-2")
         self.assertIn("Bell", self.server.said())
         self.assertFalse(self.server.ran("humanai dorin approvebell"))
+        self.server.contracts["dorin-p01"].update(paused="true", reason="obstacle:bell_zone")
+        self.assertIn("@dorin yes", await self.say("@dorin status"))
+        await self.mem.close()
+        self.d, self.mem = await self.boot({})
         await self.say("@dorin yes")
-        self.assertTrue(self.server.ran("humanai dorin approvebell dorin-p01 true"))
+        self.assertTrue(self.server.ran("humanai dorin approvebell dorin-p01 true"), "asking first or a restart loses nothing")
+
+    async def test_late_yes_to_another_question_does_not_open_the_bell_ground(self) -> None:
+        await self.hire("dorin")
+        self.server.contracts["dorin-p01"].update(paused="true", reason="obstacle:bell_zone")
+        await self.say("@dorin quit")
+        self.d._pending_worker_confirms["p01"]["expires_at"] = time.time() - 1
+        await self.say("@dorin yes")
+        self.assertFalse(self.server.ran("humanai dorin approvebell"))
+        self.assertIn("dorin-p01", self.server.contracts)
+
+    async def test_stairs_need_cobblestone_and_a_depth_works_from_the_end_of_a_tunnel(self) -> None:
+        await self.hire("dorin")
+        await self.say("@dorin dig north 20")
+        self.assertNotIn("cobblestone", await self.say("@dorin yes"))
+        c = self.server.contracts["dorin-p01"]
+        self.assertIn("new tunnel", await self.say("@dorin dig down to y 40"), "an older server mod does not say where it ends")
+        c["endy"] = 64
+        self.assertIn("24 blocks", await self.say("@dorin dig down to y 40"))
+        self.assertIn("cobblestone", await self.say("@dorin yes"))
+        self.assertEqual(c["plan"][-1][0::2], ("stairs_down", "24"))
+
+    async def test_second_employer_hears_his_place_in_line(self) -> None:
+        await self.hire("mira")
+        real = self.server._describe
+        self.server._describe = lambda c: real({**c, "turn": "false"} if c["owner"] == "P02" else c)
+        for shown in (await self.hire("mira", player="P02"), await self.say("@mira continue", player="P02")):
+            self.assertIn("number 1 in line", shown)
+            self.assertNotIn("at your service", shown)
+        self.assertEqual(self.d._active_workers["mira"]["owner"], "P01")
+
+    async def test_mira_asks_for_labels(self) -> None:
+        await self.hire("mira")
+        c = self.server.contracts["mira-p01"]
+        c.update(funds=5, labels=0)
+        self.assertIn("this chest is for wood", await self.say("@mira status"))
+        c["labels"] = 3
+        self.assertIn("whatever you put in the shared chest", await self.say("@mira status"))
+        self.server.log.clear()
+        await self.event("WORKER_STOP_REASON mira P01 no_labels")
+        self.assertIn("I am waiting: no chest here has a label", self.server.said())
+
+    async def test_odette_sells_where_she_asked(self) -> None:
+        await self.event("ODETTE_ENCOUNTER P01 fee=30 cap=32 tier=1 x=500 y=64 z=500")
+        shown = await self.say("@odette yes")
+        self.assertIn("near 500, 500", shown)
+        self.assertEqual(self.server.contracts, {})
+        with patch.object(self.d, "get_player_pos", new=self._at_village):
+            await self.say("@odette yes")
+        self.assertEqual(self.server.contracts["odette-p01"]["zone"], (468, 52, 468, 532, 84, 532))
+
+    @staticmethod
+    async def _at_village(_name: str) -> tuple[float, float, float, str]:
+        return 520.5, 64.0, 505.5, "minecraft:overworld"
+
+    async def test_odette_offer_from_before_the_update_still_works(self) -> None:
+        await self.event("ODETTE_ENCOUNTER P01 fee=30 cap=32 tier=1 x=500 y=64 z=500")
+        del self.d._odette_pending_offers["p01"]["at"]
+        await self.say("@odette yes")
+        self.assertIn("odette-p01", self.server.contracts)
 
     async def test_failed_setup_is_undone(self) -> None:
         for cmd, wtype in (("worker setzone", "mira"), ("tomas addfield", "tomas"), ("worker placekit", "mira"), ("mira start", "mira")):
@@ -416,7 +481,7 @@ class TestControlAndUpkeep(WorkerCase):
         await self.hire("mira")
         self.server.refuse = {"humanai mira label": "ERR sign_in_use"}
         shown = await self.say("@mira rương này để gỗ và đá nhé")
-        self.assertIn("Xóa chữ đi", shown)
+        self.assertIn("clear", shown.lower())
 
     async def test_owner_keeps_control_after_director_restart_and_second_hirer(self) -> None:
         await self.hire("mira")
@@ -524,6 +589,73 @@ class TestControlAndUpkeep(WorkerCase):
         self.assertEqual(self.server.contracts["mira-p02"]["worker"], "isolde")
 
 
+    async def test_stop_rests_and_only_a_yes_ends_the_contract(self) -> None:
+        await self.hire("dorin")
+        c = self.server.contracts["dorin-p01"]
+        await self.say("@dorin dig north 20")
+        await self.say("@dorin yes")
+        for line in ("stop", "dừng", "stop digging", "đừng đào nữa", "don't dig here", "stop the tunnel"):
+            with self.subTest(line=line):
+                await self.say("@dorin continue")
+                self.assertEqual(c["paused"], "false")
+                await self.say(f"@dorin {line}")
+                self.assertEqual((c["paused"], c["reason"], len(c["plan"])), ("true", "owner", 1))
+        for line in ("you're fired", "hủy hợp đồng"):
+            self.assertIn("End our contract?", await self.say(f"@dorin {line}"))
+        await self.say("@dorin no")
+        self.assertIn("dorin-p01", self.server.contracts)
+
+    async def test_a_stopped_worker_says_what_ends_the_stop(self) -> None:
+        await self.hire("dorin")
+        await self.say("@dorin dig north 20")
+        await self.say("@dorin yes")
+        c = self.server.contracts["dorin-p01"]
+        for reason, remedy in (("obstacle:player_built", True), ("no_cobble", True), ("output_missing", True), ("output_full", False)):
+            with self.subTest(reason=reason):
+                self.server.log.clear()
+                await self.event(f"DORIN_STOP_REASON dorin P01 {reason} @1,2,3")
+                self.assertEqual("'continue'" in self.server.said(), remedy)
+                c.update(paused="true", reason=reason)
+                self.assertEqual("'continue'" in await self.say("@dorin status"), remedy)
+        c.update(reason="output_missing")
+        self.server.chest_in_sight["P01"] = "9,64,-9"
+        self.assertIn("'continue'", await self.say("@dorin this is the output chest"), "still stopped, so not 'all in place'")
+
+    async def test_owner_learns_on_return_why_the_work_stopped(self) -> None:
+        await self.hire("dorin")
+        c = self.server.contracts["dorin-p01"]
+        c.update(paused="true", reason="output_full")
+        await self.d._deliver_worker_join_notices("P01")
+        self.assertIn("the output chest is full", self.server.said())
+        self.server.log.clear()
+        c.update(reason="owner")
+        await self.d._deliver_worker_join_notices("P01")
+        self.assertEqual(self.server.said(), "", "he knows that he told him to rest")
+
+    async def test_mira_labels_goods_and_repeats_only_known_groups(self) -> None:
+        await self.hire("mira")
+        c = self.server.contracts["mira-p01"]
+        shown = await self.say("@mira rương này để nông sản")
+        self.assertEqual(c["label"], "nông sản")
+        shown = await self.say("@mira this chest is for wood and diamonds")
+        self.assertIn("now holds: wood.", shown)
+        await self.say("@mira this is the wood chest")
+        self.assertEqual(c["label"], "wood")
+        self.server.refuse = {"humanai mira label": "ERR no_label"}
+        self.assertIn("item frame", await self.say("@mira this chest is for diamonds"))
+
+    async def test_odette_forgets_every_named_good_and_stays_quiet_right_after_the_hire(self) -> None:
+        await self.hire("odette")
+        await self.say("@odette sell carrots")
+        self.assertIn("carrot", await self.say("@odette don't sell wheat and carrots"))
+        self.assertEqual(self.server.contracts["odette-p01"]["allow"], {})
+        self.server.log.clear()
+        await self.event("ODETTE_STOP_REASON odette P01 no_stock_chest")
+        self.assertEqual(self.server.said(), "")
+        await self.event("ODETTE_STOP_REASON odette P01 no_buyer")
+        self.assertIn("no villager around here buys", self.server.said())
+
+
 class TestOdetteTasks(WorkerCase):
     async def test_offer_yes_no_silence_and_one_at_a_time(self) -> None:
         offer = "ODETTE_ENCOUNTER {} fee=30 cap=32 tier=1 x=10 y=64 z=-10"
@@ -570,7 +702,7 @@ class TestOdetteTasks(WorkerCase):
             "qid": "q7", "day_key": "x", "status": "active", "quest_type": "slay_bandit", "target": "any",
             "required_count": 1, "progress": 0, "expires_at": time.time() + 999,
         })
-        self.assertTrue(any(e["npc_id"] == "odette" for e in await self.d._resolve_quest_ledger_entries("P01", "vi")))
+        self.assertTrue(any(e["npc_id"] == "odette" for e in await self.d._resolve_quest_ledger_entries("P01")))
         await self.d._advance_odette_bandit_quest("P01")
         self.assertEqual(self.server.quests_done, ["q7"])
         self.assertEqual(self.d._odette_daily_candidates("VILLAGERS none", gear_tier=1)[-1][0], "market_guard")
@@ -739,6 +871,28 @@ class TestKestrel(WorkerCase):
                 self.assertEqual((self.emeralds(), self.server.trips), (64, {}))
         self.assertIn("Found 3", self.maps())
 
+    async def test_everyday_wishes_are_quoted_by_name(self) -> None:
+        for wish, target, said in (
+            ("find a village", "minecraft:village_plains", "nearest village"),
+            ("tìm làng gần nhất", "minecraft:village_plains", "nearest village"),
+            ("scout a desert temple", "minecraft:desert_pyramid", "nearest desert pyramid"),
+            ("where is the nearest jungle?", "biome:minecraft:jungle", "nearest jungle"),
+            ("make me a map to a shipwreck", "minecraft:shipwreck", "empty map"),
+            ("dẫn tôi đến làng", "minecraft:village_plains", "nearest village is 1200 blocks away"),
+        ):
+            with self.subTest(wish=wish):
+                self.assertIn(said, await self.say(f"@kestrel {wish}"))
+                self.assertEqual(self.d._pending_worker_confirms["p01"]["target"], target)
+                self.assertEqual(self.emeralds(), 64)
+                await self.say("@kestrel no")
+
+    async def test_stop_calls_the_trip_off_but_waiting_does_not(self) -> None:
+        await self.order("@kestrel scout a village")
+        await self.say("@kestrel wait here")
+        self.assertFalse(self.server.trips["kt-1"]["done"])
+        await self.say("@kestrel stop")
+        self.assertTrue(self.server.trips["kt-1"]["done"])
+
     async def test_question_gets_a_price_first(self) -> None:
         await self.say("@kestrel can you scout a village?")
         self.assertEqual(self.emeralds(), 64)
@@ -811,28 +965,20 @@ class TestNothingRawReachesPlayers(WorkerCase):
         "guide me to a village", "cancel trip", "switch to something else", "tình hình sao rồi", "nghỉ việc",
     )
 
-    async def _all_lines(self, lang: str) -> None:
-        await self.mem.close()
-        self.d, self.mem = await self.boot({"message_lang": lang})
+    async def test_every_intent_for_every_worker(self) -> None:
         for wtype in ("mira", "tomas", "odette", "dorin", "kestrel"):
             await self.hire(wtype)
         self.server.chest_in_sight["P01"] = "9,64,-9"
         broken = {f"humanai {t} ": "ERR some_internal_code id=7" for t in ("mira", "tomas", "odette", "dorin", "kestrel")}
-        outages = ({"humanai worker ": "ERR odd_code"}, {"humanai ": "Unknown or incomplete command"}) if lang == "en" else ()
+        outages = ({"humanai worker ": "ERR odd_code"}, {"humanai ": "Unknown or incomplete command"})
         for refuse in ({}, broken, *outages):
             self.server.refuse = refuse
             for wtype in ("mira", "tomas", "odette", "dorin", "kestrel"):
                 for line in self.LINES:
-                    with self.subTest(lang=lang, worker=wtype, line=line, refuse=list(refuse)):
+                    with self.subTest(worker=wtype, line=line, refuse=list(refuse)):
                         shown = await self.say(f"@{wtype} {line}")
                         self.assertTrue(shown, "every line gets an answer")
                         self.assertIsNone(RAW.search(shown), shown)
-
-    async def test_every_intent_for_every_worker_in_english(self) -> None:
-        await self._all_lines("en")
-
-    async def test_every_intent_for_every_worker_in_vietnamese(self) -> None:
-        await self._all_lines("vi")
 
     async def test_events_and_stop_reasons_are_sentences(self) -> None:
         for reason in ("output_full", "no_cobble", "done", "obstacle:claimed:Bob", "obstacle:player_built", "chest_unloaded", "brand_new_code"):
@@ -848,19 +994,15 @@ class TestNothingRawReachesPlayers(WorkerCase):
         for raw in ("_full", "obstacle", "claimed", "no_", "_code", "minecraft:diamond"):
             self.assertNotIn(raw, shown)
 
-    async def test_missing_chest_and_error_are_told_in_both_languages(self) -> None:
-        words = {"en": ("the produce chest near 1, 2, 3", "Say 'continue'"), "vi": ("rương nông sản gần 1, 2, 3", "Nói 'tiếp tục'")}
-        for lang, (chest, error) in words.items():
-            await self.mem.close()
-            self.d, self.mem = await self.boot({"message_lang": lang})
-            before = len(self.server.log)
-            await self.event("WORKER_STOP_REASON tomas P01 produce_missing @1,2,3")
-            await self.event("WORKER_STOP_REASON mira P01 error")
-            told = [c for c in self.server.log[before:] if "tellraw" in c]
-            self.assertEqual(len(told), 2)
-            self.assertIn(chest, told[0])
-            self.assertIn(error, told[1])
-            self.assertNotIn("_missing", told[0])
+    async def test_missing_chest_and_error_are_told(self) -> None:
+        before = len(self.server.log)
+        await self.event("WORKER_STOP_REASON tomas P01 produce_missing @1,2,3")
+        await self.event("WORKER_STOP_REASON mira P01 error")
+        told = [c for c in self.server.log[before:] if "tellraw" in c]
+        self.assertEqual(len(told), 2)
+        self.assertIn("the produce chest near 1, 2, 3", told[0])
+        self.assertIn("Say 'continue'", told[1])
+        self.assertNotIn("_missing", told[0])
 
     async def test_raw_text_from_the_language_model_is_replaced(self) -> None:
         await self.hire("dorin")
@@ -882,8 +1024,11 @@ class TestNothingRawReachesPlayers(WorkerCase):
 
 class TestParsing(unittest.TestCase):
     def test_consent_and_orders(self) -> None:
-        for yes in ("yes", "ok", "ừ", "vâng ạ", "yes please", "đồng ý thuê luôn"):
+        for yes in ("yes", "ok", "ừ", "vâng ạ", "yes please", "đồng ý thuê luôn", "đúng", "đúng rồi"):
             self.assertTrue(is_consent(yes), yes)
+            self.assertFalse(is_refusal(yes), yes)
+        for no in ("dừng", "dung", "không"):
+            self.assertTrue(is_refusal(no), no)
         for no in ("ok?", "ok but how much", "được không", "not yet", "yes or no", "maybe"):
             self.assertFalse(is_consent(no), no)
         for order in ("hire Dorin", "thuê Dorin", "ta cần thuê Dorin", "please hire Dorin now"):
@@ -910,18 +1055,32 @@ class TestParsing(unittest.TestCase):
         self.assertEqual(parse_chest_role("dùng rương này làm rương lương"), "pay")
         self.assertEqual(parse_chest_role("where is the pay chest?"), "")
 
+    def test_everyday_sentences(self) -> None:
+        for intent, lines in {
+            "pause": ("stop digging", "please stop", "dừng đào", "đừng đào nữa", "dung dao nua", "stop working", "ngừng bán", "go home"),
+            "stop": ("you're fired", "fire Dorin", "cancel the contract", "sa thải", "kết thúc hợp đồng"),
+            "resume": ("keep digging", "đào tiếp", "get back to work", "làm việc lại đi", "đừng dừng lại"),
+            "status": ("how much is left?", "còn bao nhiêu tiền", "how much did you earn?", "kiếm được bao nhiêu rồi"),
+            "ask_price": ("how much do you cost?", "giá bao nhiêu", "how much for a map"),
+            "mine_ores_on": ("take the ores", "mine all the ores", "lấy quặng đi"),
+            "mine_ores_off": ("leave the ores alone", "don't take the ores", "đừng lấy quặng"),
+            "feeding_on": ("feed the cows", "cho bò ăn", "cho gà ăn"),
+            "feeding_off": ("don't feed the cows", "đừng cho gà ăn", "leave the animals alone"),
+            "bonemeal_on": ("use bonemeal", "dùng bột xương"),
+            "bonemeal_off": ("don't use bonemeal", "đừng dùng bột xương"),
+            "daily_quest": ("give me a task", "có nhiệm vụ gì không"),
+        }.items():
+            for line in lines:
+                self.assertEqual(detect_worker_chat_intent(line), intent, line)
+        for line in ("đúng rồi", "dung roi", "don't stop", "why did you stop", "sao lại dừng", "stop at y 11", "leave 2 stacks of wheat"):
+            self.assertFalse(is_stop_order(line), line)
+            self.assertNotIn(detect_worker_chat_intent(line), {"pause", "stop"}, line)
+
     def test_tunnel_plans(self) -> None:
         parts = parse_tunnel_plan("đào cầu thang từ đây xuống Y -54, rồi hầm ngang 200 khối về hướng Bắc")
         self.assertEqual([(p.kind, p.length, p.target_y, p.direction) for p in parts],
                          [("stairs_down", 0, -54, ""), ("horizontal", 200, None, "north")])
         self.assertEqual(parse_tunnel_plan("đào hầm năm mươi khối")[0].direction, "")
-
-    def test_worker_messages_exist_in_both_languages(self) -> None:
-        raw = yaml.safe_load((PERSONAS_DIR / "messages.yaml").read_text(encoding="utf-8"))["messages"]
-        for key, entry in raw.items():
-            if key.startswith("worker_"):
-                holes = [set(re.findall(r"{(\w+)}", entry[lang])) for lang in ("en", "vi")]
-                self.assertEqual(holes[0], holes[1], key)
 
 
 if __name__ == "__main__":

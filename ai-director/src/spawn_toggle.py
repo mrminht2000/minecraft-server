@@ -190,11 +190,16 @@ class SpawnToggleMixin:
         # Resolve any interrupted Bram charge before dropping its hire metadata. Existing
         # ledger tokens distinguish started work from unused credit even after disconnect.
         self._builder_charges = dict(await self.memory.get_kv("bram_charges") or {})
+        if not self.active_builders:  # after a restart only the saved contracts know of a refund still due
+            await self._load_builders(True)
         with npc_maintenance():
             await self._settle_quest_takes()
             await self._settle_odette_credits()
             for entry in list(self._builder_charges.values()):
                 await self._settle_builder_charge(entry)
+            for owner_key, info in list(self.active_builders.items()):
+                if "cancel" in info:
+                    await self._settle_builder_cancel(owner_key, (await self._run_once(info["cancel"]))[0])
             for claim in list(await self.memory.get_kv("kestrel_claims") or []):
                 await self._settle_kestrel_claim(claim)
         if any(row["quest_id"] is not None for row in await self.memory.get_owed()):
@@ -203,6 +208,8 @@ class SpawnToggleMixin:
             raise RconError("NPCs suppressed; interrupted Kestrel payment settlement pending")
         if self._builder_charges:
             raise RconError("NPCs suppressed; interrupted Bram payment settlement pending")
+        if any("cancel" in info for info in self.active_builders.values()):
+            raise RconError("NPCs suppressed; interrupted Bram refund settlement pending")
         await self.memory.cancel_spawn_contracts(epoch)
         self.active_roaming.clear()
         self.active_roles.clear()
@@ -211,7 +218,11 @@ class SpawnToggleMixin:
         self._active_skirmish_pairs.clear()
         self._pending_hire_offers.clear()
         self._pending_worker_confirms.clear()
-        self._bridge_quotes.clear()
+        self._builder_quotes.clear()
+        self._letters.clear()
+        self._residents.clear()
+        self._quest_returns.clear()
+        self._window_prices.clear()
         self.guardrails.pending_tethers.clear()
         await self.guardrails.cancel_pending_sky_vote()
         self.active_builders.clear()

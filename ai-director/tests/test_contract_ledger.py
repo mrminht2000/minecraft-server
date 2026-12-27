@@ -206,10 +206,8 @@ class TestQuestTurnIn(_Case):
     async def test_npc_never_denies_a_quest_that_is_still_being_settled(self) -> None:
         d = self.director(self.rcon(["P01"]), ("P01",))
         for reason in ("pending", "take_failed"):
-            for is_vi in (False, True):
-                said = d._quest_failure_speech("freya", "P01", reason, is_vi)
-                self.assertEqual(said, d._msg({"pending": "ledger_pending", "take_failed": "ledger_retry"}[reason],
-                                              lang="vi" if is_vi else "en"))
+            said = d._quest_failure_speech("freya", "P01", reason)
+            self.assertEqual(said, d._msg({"pending": "ledger_pending", "take_failed": "ledger_retry"}[reason]))
 
     async def test_refused_take_asks_to_try_again_instead_of_claiming_missing_items(self) -> None:
         rc = self.rcon(["P01"])
@@ -240,11 +238,14 @@ class TestQuestTurnIn(_Case):
 
 
 class TestCompanionBalance(_Case):
-    async def test_death_refunds_even_when_the_give_is_lost(self) -> None:
+    async def test_dismissal_at_rest_refunds_even_when_the_give_is_lost(self) -> None:
         rc = self.rcon(["P01"])
         d = self.director(rc, ("P01",), companion_v2=True)
         self.companion(d, "sera", "P01", 300)
         await d.handle_log_event(LogEvent("npc_killed", "mob", "Sera|NONE"))
+        self.assertEqual(self.wealth("P01"), 0)
+        await d._handle_chat("P01", "@sera dismiss")
+        await d._handle_chat("P01", "@sera dismiss")
         self.assertEqual(self.wealth("P01"), 300)
         self.assertEqual((await self.mem.get_kv("paused_companions")), {})
         self.assertNotIn("sera", d.active_roaming)
@@ -253,7 +254,7 @@ class TestCompanionBalance(_Case):
         rc = self.rcon(["P02"], {"give P01": "No player was found"})
         d = self.director(rc, ("P02",), companion_v2=True)
         self.companion(d, "sera", "P01", 300)
-        await d.handle_log_event(LogEvent("npc_killed", "mob", "Sera|NONE"))
+        await d._dismiss_companion(d.active_roaming["sera"])
         self.assertEqual(self.wealth("P01"), 0)
         d2 = self.director(self.rcon(["P01"]), ("P01",), companion_v2=True)
         await d2._tick_owed_items()
@@ -296,7 +297,7 @@ class TestCompanionBalance(_Case):
         self.assertEqual((meta["prepaid_emeralds"], meta["tier"], meta["npc_id"]), (96, "elite", "sera"))
         self.assertAlmostEqual(meta["remaining_sec"], 500.0, delta=2.0)
 
-    async def test_flag_off_pays_every_balance_back_once(self) -> None:
+    async def test_flag_off_keeps_every_balance(self) -> None:
         now = time.time()
         await self.mem.set_kv("active_companions", {"sera": {"owner": "P01", "expires_at": now + 100, "prepaid_emeralds": 40}})
         await self.mem.set_kv("paused_companions", {"p02": {"npc_id": "finn", "owner": "P02", "prepaid_emeralds": 32}})
@@ -304,7 +305,10 @@ class TestCompanionBalance(_Case):
             d = self.director(self.rcon(["P01", "P02"]), ("P01", "P02"), companion_v2=False)
             await self.start(d)
             await d._tick_owed_items()
-        self.assertEqual((self.wealth("P01"), self.wealth("P02")), (40, 32))
+        self.assertEqual((self.wealth("P01"), self.wealth("P02")), (0, 0))
+        self.assertEqual({k: m["prepaid_emeralds"] for k, m in d.paused_companions.items()}, {"p01": 40, "p02": 32})
+        await d._handle_chat("P01", "@sera dismiss")
+        self.assertEqual(self.wealth("P01"), 40)
 
     async def test_failed_resume_retries_and_can_be_dismissed(self) -> None:
         rc = self.rcon(["P01"])
@@ -467,7 +471,86 @@ class TestBramContract(_Case):
         self.assertEqual(self.wealth("P02"), 7)
         d.brain.decide = AsyncMock(return_value=NpcDecision("Aye.", "neutral", "cancel_job", {}, 0, ""))  # type: ignore[method-assign]
         await d._handle_builder_chat("P01", "@bram")
+        self.assertNotIn("humanai builder cancel Bram", rc.log)  # he asks first
+        await d._handle_builder_chat("P01", "@bram yes")
         self.assertIn("humanai builder cancel Bram", rc.log)
+
+    async def test_unbuilt_share_of_the_fee_is_returned_exactly_once(self) -> None:
+        for v2, fee_key in ((True, "bram_v2_contracts"), (False, "active_builders")):
+            for lost, back in (("", 15), ("cancel", 15), ("before", 0)):
+                with self.subTest(v2=v2, lost=lost):
+                    state = {"job": True}
+
+                    def cancel(_c: str, s: dict[str, bool] = state) -> str:
+                        s["job"] = False
+                        return "CANCELLED unbuilt=7500"
+
+                    rc = self.rcon(["P01"], {
+                        "humanai builder status ": lambda _c, s=state: "WORKING FlattenArea 5/20 (25%)" if s["job"] else "IDLE",
+                        "humanai builder audit ": "AUDIT bot=Bram paused=false owner=P01", "humanai builder cancel ": cancel,
+                    })
+                    d = self.director(rc, ("P01",), bram_contract_v2=v2)
+                    d.active_builders = {}
+                    self.bram(d, "P01")
+                    d.active_builders["p01"].update(job_fee=20, expires_at=time.time() + 900)
+                    before = self.wealth("P01")
+                    if lost == "before":  # the command never reached the server: the job and its fee stay
+                        real = rc.command
+
+                        async def command(cmd: str) -> str:
+                            if " run humanai builder cancel" in cmd:
+                                raise ConnectionError("gone")
+                            return await real(cmd)
+
+                        rc.command = command  # type: ignore[method-assign]
+                    elif lost:
+                        rc.lose, rc.down_after_loss = (lambda c: " run humanai builder cancel" in c), True
+                    await d._cancel_builder_job("p01", own_fee=True)
+                    rc.down = False
+                    d.active_builders = await self.mem.get_kv(fee_key)  # as after a restart
+                    for _ in range(3):
+                        await d._tick_builder_contracts(time.time())
+                        await d._tick_owed_items()
+                    self.assertEqual(self.wealth("P01") - before, back)
+                    self.assertEqual(d.active_builders["p01"].get("job_fee"), None if back else 20)
+                    self.assertNotIn("cancel", d.active_builders["p01"])
+
+    async def test_v1_refund_still_due_survives_a_director_restart(self) -> None:
+        for online in ((), ("P01",)):
+            with self.subTest(online=online):
+                rc = self.rcon(list(online), {"humanai builder status ": "IDLE"})
+                token = self.mem.new_token()
+                self.inv["P01"] = {}
+                rc.storage[f"mc1:ledger {token}"] = 1 + 10_000  # the job went away unbuilt, the answer never arrived
+                await self.mem.set_kv("active_builders", {
+                    "p01": {"owner": "P01", "mc_name": "Bram", "expires_at": time.time() + 900, "job_fee": 9, "cancel": token},
+                })
+                d = self.director(rc, online, bram_contract_v2=False)
+                await self.start(d)
+                before = self.wealth("P01")
+                rc.replies["list"] = "There are 1 of a max of 8 players online: P01"
+                d.online_players.add("P01")
+                for _ in range(3):
+                    await d._tick_builder_contracts(time.time())
+                    await d._tick_owed_items()
+                self.assertEqual(self.wealth("P01") - before, 9)
+
+    async def test_v1_job_outlives_the_contract_time_and_a_restart(self) -> None:
+        for status, stays in (("WORKING Blueprint:cottage 5/90 (6%) PAUSED:Oak Planks@1,64,2", True), ("IDLE", False)):
+            with self.subTest(status=status):
+                rc = self.rcon(["P01", "Bram"], {"humanai builder status ": status, "humanai builder audit ": "AUDIT owner=P01"})
+                d = self.director(rc, ("P01",), bram_contract_v2=False)
+                self.bram(d, "P01")
+                d.active_builders["p01"].update(expires_at=time.time() - 5, job_fee=9)
+                await d._persist_active_builders()
+                await d._tick_builder_contracts(time.time())
+                self.assertEqual("p01" in d.active_builders, stays)
+                self.assertEqual("player Bram kill" in rc.log, not stays)
+                rc = self.rcon([], {"humanai builder status ": status, "humanai builder audit ": "AUDIT owner=P01"})
+                d = self.director(rc, bram_contract_v2=False)
+                await self.start(d)  # nobody online
+                self.assertEqual(d.active_builders.get("p01", {}).get("job_fee"), 9 if stays else None)
+                self.assertEqual("player Bram kill" in rc.log, not stays)
 
     async def test_lost_stop_reply_still_returns_the_credit(self) -> None:
         state = {"open": True}

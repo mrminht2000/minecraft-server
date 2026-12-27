@@ -394,7 +394,7 @@ public final class HumanAiController {
             tickEatConsumable(bot, pack, state, owner != null ? owner : bot, 4.0);
             return;
         }
-        if (hpRatio < (v2 ? H5CompanionPolicy.LOW_HP_RETREAT_RATIO : 0.50f)) {
+        if (hpRatio < H5CompanionPolicy.eatBelow(v2 ? 0.30f : 0.50f, state.companionLevel)) {
             int appleSlot = findHotbarItem(bot, Items.GOLDEN_APPLE);
             if (appleSlot >= 0) {
                 startEatConsumable(bot, pack, state, appleSlot, false);
@@ -403,7 +403,8 @@ public final class HumanAiController {
         }
 
         // Priority 0B: Companion Healer/Buffer (e.g. Elara the Dawnmender) throws finite Splash Healing & Buff Potions at Owner!
-        if (state.style.isCleric && owner != null && owner.isAlive() && bot.level() == owner.level()) {
+        if (state.style.isCleric && owner != null && owner.isAlive() && bot.level() == owner.level()
+                && !manager.getSpars().isSparring(owner)) {
             if (tickCompanionClericSupport(bot, pack, state, owner, manager)) {
                 return;
             }
@@ -412,6 +413,7 @@ public final class HumanAiController {
         // Priority 1: Defend owner / post against hostile bandits or vanilla monsters!
         LivingEntity threat = resolveCompanionThreat(bot, state, owner, manager);
         if (threat != null) {
+            state.lastCompanionThreatTick = manager.getServerTick();
             pack.setSneaking(false);
             if (v2 && (manager.getServerTick() - state.lastCompanionPosScoreTick) >= H5CompanionPolicy.TACTICAL_RESCORE_TICKS) {
                 state.lastCompanionPosScoreTick = manager.getServerTick();
@@ -421,6 +423,10 @@ public final class HumanAiController {
             return;
         }
         state.companionTacticalPos = null;
+        if (hpRatio < 1.0f && H5CompanionPolicy.healsNow(
+                manager.getServerTick() - state.lastCompanionThreatTick, state.tickAge, state.companionLevel)) {
+            bot.setHealth(Math.min(bot.getMaxHealth(), bot.getHealth() + H5CompanionPolicy.REST_HEAL));
+        }
 
         stopActiveCombatItems(bot, pack, state);
         syncNightTorch(bot, state);
@@ -577,7 +583,7 @@ public final class HumanAiController {
         List<Monster> mobs = bot.level().getEntitiesOfClass(
                 Monster.class,
                 bot.getBoundingBox().inflate(range),
-                m -> m.isAlive() && !m.isRemoved() && bot.hasLineOfSight(m)
+                m -> m.isAlive() && !m.isRemoved() && isRealThreat(m) && bot.hasLineOfSight(m)
         );
         LivingEntity best = null;
         double bestScore = Double.MAX_VALUE;
@@ -619,6 +625,12 @@ public final class HumanAiController {
             }
         }
         return best;
+    }
+
+    /** Endermen and Zombified Piglins count only once they are after a player or an NPC. */
+    private static boolean isRealThreat(Monster m) {
+        return m.getTarget() instanceof ServerPlayer || !H5CompanionPolicy.isNeutralMob(
+                net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()).getPath());
     }
 
     private static Vec3 pickCompanionTacticalPos(
@@ -745,7 +757,7 @@ public final class HumanAiController {
             tickEatConsumable(bot, pack, state, mob, dist);
             return;
         }
-        if (hpRatio < (v2 ? H5CompanionPolicy.LOW_HP_RETREAT_RATIO : 0.45f)) {
+        if (hpRatio < H5CompanionPolicy.eatBelow(v2 ? 0.30f : 0.45f, state.companionLevel)) {
             int appleSlot = findHotbarItem(bot, Items.GOLDEN_APPLE);
             if (appleSlot >= 0) {
                 startEatConsumable(bot, pack, state, appleSlot, false);
@@ -776,7 +788,9 @@ public final class HumanAiController {
                 manager.getNavigator().stepToward(bot, state.navSession, state.companionTacticalPos, 1.5, dist > 16.0, false,
                         state.ownerName == null ? "" : state.ownerName.toLowerCase(java.util.Locale.ROOT), manager, manager.getServerTick());
             } else {
-                pack.setForward(dist < 7.5 ? -0.85f : (dist > 15.0 ? 0.9f : 0.0f));
+                float walk = dist < 7.5 ? -0.85f : (dist > 15.0 ? 0.9f : 0.0f);
+                float walkYaw = walk < 0.0f ? wrapDegrees(state.currentYaw + 180.0f) : state.currentYaw;
+                pack.setForward(walk != 0.0f && isHazardAhead(bot, walkYaw) ? 0.0f : walk);
                 pack.setStrafing(state.strafeDir * 0.65f);
                 pack.setSprinting(false);
             }
@@ -794,7 +808,7 @@ public final class HumanAiController {
                         bot.releaseUsingItem();
                     }
                     state.bowDrawTicks = 0;
-                    state.bowCooldownTicks = 8;
+                    state.bowCooldownTicks = H5CompanionPolicy.bowCooldownTicks(state.companionLevel);
                 }
             }
             return;
@@ -815,6 +829,15 @@ public final class HumanAiController {
             pack.setForward(-1.0f);
             pack.setStrafing(state.strafeDir * 0.5f);
             pack.setSprinting(false);
+        } else if (dist > 2.8 && isHazardAhead(bot, state.currentYaw)) {
+            // Lava, a drop or a wall: look for a way around, or let the mob come
+            if (manager != null) {
+                moveTowardPoint(bot, pack, state, manager, mob.position(), false);
+            } else {
+                pack.setForward(0.0f);
+                pack.setStrafing(0.0f);
+                pack.setSprinting(false);
+            }
         } else if (dist > 2.8) {
             pack.setForward(1.0f);
             pack.setStrafing(state.strafeDir * 0.3f);
@@ -825,7 +848,14 @@ public final class HumanAiController {
             pack.setStrafing(state.strafeDir * 0.75f);
             pack.setSprinting(false);
         }
-        if (dist <= MELEE_REACH && bot.hasLineOfSight(mob) && bot.getAttackStrengthScale(0.5f) >= 0.90f) {
+        // An experienced companion times some blows as critical hits: jump early, strike on the way down
+        if (dist <= MELEE_REACH && bot.onGround() && state.jumpCooldownTicks == 0 && !isCreeper
+                && bot.getAttackStrengthScale(0.5f) >= 0.72f
+                && ThreadLocalRandom.current().nextFloat() < H5CompanionPolicy.critJumpChance(state.companionLevel)) {
+            triggerJump(pack, state, 15);
+        }
+        boolean risingForCrit = state.companionLevel > 1 && !bot.onGround() && bot.getDeltaMovement().y > 0.08;
+        if (dist <= MELEE_REACH && !risingForCrit && bot.hasLineOfSight(mob) && bot.getAttackStrengthScale(0.5f) >= 0.90f) {
             bot.attack(mob);
             bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
             bot.resetAttackStrengthTicker();
@@ -1096,9 +1126,16 @@ public final class HumanAiController {
         }
 
         // Defend immediately against ANY mob/monster attacking or creeping up (prevents mob-luring cheese!)
+        if (state.raidTargetUuid != null && state.mobTargetUuid == null) {
+            state.mobTargetUuid = state.raidTargetUuid;
+        }
         LivingEntity mobThreat = resolveMobThreat(bot, state, 7.5, null);
         if (mobThreat != null) {
             pack.setSneaking(false);
+            if (mobThreat.getUUID().equals(state.raidTargetUuid) && bot.distanceTo(mobThreat) > MELEE_REACH) {
+                moveTowardPoint(bot, pack, state, manager, mobThreat.position(), true);
+                return;
+            }
             tickFightMob(bot, pack, state, mobThreat);
             return;
         }
@@ -1194,7 +1231,7 @@ public final class HumanAiController {
             }
             moveTowardPoint(bot, pack, state, manager, awayDest, true);
             boolean outOfSight = (target == null) || (bot.distanceTo(target) >= 24.0 && !bot.hasLineOfSight(target));
-            if (state.walkingAwayTicks == 0 || outOfSight) {
+            if (HpCombatPolicy.isWalkAwayDone(state.walkingAwayTicks, outOfSight, state.walkAwayReason)) {
                 String tgtName = (state.walkAwayTargetName != null && !state.walkAwayTargetName.isBlank())
                         ? state.walkAwayTargetName
                         : (target != null ? target.getScoreboardName() : "unknown");
@@ -1242,14 +1279,11 @@ public final class HumanAiController {
         if (state.duelMode && (target == null || leaveDec != HpCombatPolicy.LeaveDecision.STAY)) {
             // Opponent logged out, changed dimension, got away, or nobody can hit the other: same end as a won duel
             stopActiveCombatItems(bot, pack, state);
-            state.duelMode = false;
-            state.targetUuid = null;
-            state.targetName = null;
-            state.stance = HumanAiState.Stance.PATROL;
+            state.endDuel();
             return;
         }
         if (leaveDec != HpCombatPolicy.LeaveDecision.STAY) {
-            state.walkingAwayTicks = 120;
+            state.walkingAwayTicks = HpCombatPolicy.WALK_AWAY_TICKS;
             state.walkAwayStartTick = serverTick;
             state.walkAwayTargetName = (state.targetName != null && !state.targetName.isBlank()) ? state.targetName : "unknown";
             state.walkAwayReason = (leaveDec == HpCombatPolicy.LeaveDecision.LEAVE_NO_PLAYER) ? "no_player_60s" : "stalemate_3m";
@@ -2739,9 +2773,9 @@ public final class HumanAiController {
                 bot.getInventory().setSelectedSlot(healSlot);
                 bot.gameMode.useItem(bot, bot.level(), bot.getMainHandItem(), InteractionHand.MAIN_HAND);
                 bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-                state.companionHealCooldownTicks = manager.isCompanionV2Enabled()
-                        ? state.companionTier.healCooldownTicks()
-                        : 240; // 12s balanced cooldown (v2 scales by tier: 320/220/140t)
+                state.companionHealCooldownTicks = H5CompanionPolicy.healCooldownTicks(
+                        manager.isCompanionV2Enabled() ? state.companionTier.healCooldownTicks() : 240,
+                        state.companionLevel); // 12s balanced cooldown (v2 scales by tier: 320/220/140t)
                 owner.sendSystemMessage(
                         net.minecraft.network.chat.Component.literal("✦ " + state.botName + " tossed a Healing Draught at you!")
                                 .withStyle(net.minecraft.ChatFormatting.GREEN),

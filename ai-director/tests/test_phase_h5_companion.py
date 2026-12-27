@@ -11,7 +11,7 @@ from unittest.mock import AsyncMock, patch
 from src.config import Settings
 from src.log_watcher import LogEvent
 from src.memory_store import MemoryStore
-from src.worker_chat import parse_companion_renewal_turns, parse_companion_tier
+from src.worker_chat import parse_companion_order, parse_companion_renewal_turns, parse_companion_tier
 from src.world_director import ActiveRoamingNpc, WorldDirector
 from tests.fakes import PERSONAS_DIR, FakeBrain, FakeRcon, default_rcon_replies
 
@@ -20,7 +20,6 @@ async def _make_h5_director(
     tmp_dir: Path,
     *,
     companion_v2: bool = True,
-    message_lang: str = "en",
     rcon: FakeRcon | None = None,
 ) -> tuple[WorldDirector, MemoryStore, FakeRcon]:
     settings = Settings(
@@ -31,7 +30,6 @@ async def _make_h5_director(
         whitelist_users={"P01", "P02", "P03", "P04", "AdminOp"},
         chat_cooldown_sec=0.0,
         companion_v2=companion_v2,
-        message_lang=message_lang,
     )
     mem = MemoryStore(settings.db_path)
     await mem.init()
@@ -74,6 +72,17 @@ class TestH5Parsers(unittest.TestCase):
         self.assertEqual(parse_companion_renewal_turns("gia hạn 4 lượt"), 4)
         self.assertEqual(parse_companion_renewal_turns("extend 5 turns"), 5)
         self.assertIsNone(parse_companion_renewal_turns("follow me"))
+        for one in ("@sera renew", "@sera gia hạn nhé", "@sera extend the contract"):
+            self.assertEqual(parse_companion_renewal_turns(one), 1, one)
+        for none in ("how much to extend 2 hours?", "don't renew 2 turns", "đừng gia hạn 2 lượt"):
+            self.assertIsNone(parse_companion_renewal_turns(none), none)
+
+    def test_orders_from_afar_need_clear_words(self) -> None:
+        for msg, want in (
+            ("@sera follow me", "follow"), ("@sera theo tôi", "follow"), ("@sera dismiss", "dismiss"), ("@sera nghỉ đi", "dismiss"),
+            ("@sera đừng theo tôi", ""), ("@sera should I dismiss you?", ""), ("@sera guard", ""), ("@sera how are you", ""),
+        ):
+            self.assertEqual(parse_companion_order(msg), want, msg)
 
 
 class TestH5CompanionsV2(unittest.IsolatedAsyncioTestCase):
@@ -132,7 +141,7 @@ class TestH5CompanionsV2(unittest.IsolatedAsyncioTestCase):
         finally:
             await mem.close()
 
-    async def test_prepaid_renewal_blocks_cap_24_and_dismiss_refund(self) -> None:
+    async def test_prepaid_turns_have_no_ceiling_and_dismissal_refunds(self) -> None:
         d, mem, rc = await _make_h5_director(self.tmp_dir, companion_v2=True)
         try:
             a = _fake_spawn(d, "sera", "P01")
@@ -144,31 +153,23 @@ class TestH5CompanionsV2(unittest.IsolatedAsyncioTestCase):
             a.companion_prepaid_emeralds = 22 * 16
             a.companion_expires_at = time.time() + 600.0
 
-            # Request 5 turns (only 2 fit under 24-turn cap -> charge 2*16 = 32 = 3 blocks + 5 loose)
+            # 22 turns are paid already, 5 more are taken all the same
             taken: list[tuple[str, int]] = []
 
             async def fake_take(player: str, item: str, count: int) -> bool:
                 taken.append((item, count))
-                return item == "minecraft:emerald" and count == 32
+                return item == "minecraft:emerald" and count == 80
 
             with patch.object(d.guardrails, "take_item", new=fake_take):
                 ok, _ = await d._prepay_companion_turns("P01", a, 5)
                 self.assertTrue(ok)
-                self.assertEqual(a.companion_prepaid_emeralds, 24 * 16)
-                self.assertEqual(taken, [("minecraft:emerald", 32)])
+                self.assertEqual(a.companion_prepaid_emeralds, 27 * 16)
+                self.assertEqual(taken, [("minecraft:emerald", 80)])
 
-            # Already at cap 24 -> refused with zero charge
-            taken.clear()
-            with patch.object(d.guardrails, "take_item", new=fake_take):
-                ok_cap, _ = await d._prepay_companion_turns("P01", a, 1)
-                self.assertFalse(ok_cap)
-                self.assertEqual(taken, [])
-
-            # Dismiss refunds exact 384E = 42 blocks + 6 loose emeralds!
+            # Dismiss refunds exact 432E = 48 blocks
             rc.log.clear()
-            await d._dismiss_companion(a, refund=True)
-            self.assertTrue(any(c == "give P01 minecraft:emerald_block 42" for c in rc.log), rc.log)
-            self.assertTrue(any(c == "give P01 minecraft:emerald 6" for c in rc.log), rc.log)
+            await d._dismiss_companion(a)
+            self.assertTrue(any(c == "give P01 minecraft:emerald_block 48" for c in rc.log), rc.log)
             self.assertNotIn("sera", d.active_roaming)
         finally:
             await mem.close()
@@ -196,7 +197,13 @@ class TestH5CompanionsV2(unittest.IsolatedAsyncioTestCase):
                 mock_take.assert_not_awaited()
                 self.assertTrue(any("humanai companionv2 gear Finn veteran 4" in c for c in rc.log), rc.log)
 
-                # Turn 2: expired with 0 balance -> farewell & despawn, ZERO take_item!
+                # Same gear again: the outfit is still refilled (apples, potions, arrows)
+                rc.log.clear()
+                a.companion_prepaid_emeralds, a.companion_expires_at = 16, time.time() - 5.0
+                await d._tick_companion_v2_expiry(a, time.time())
+                self.assertIn("humanai companionv2 gear Finn veteran 4", rc.log)
+
+                # Turn 2: expired with 0 balance -> it leaves, ZERO take_item!
                 a.companion_expires_at = time.time() - 5.0
                 await d._tick_companion_v2_expiry(a, time.time())
                 mock_take.assert_not_awaited()
@@ -233,6 +240,75 @@ class TestH5CompanionsV2(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(resumed.companion_prepaid_emeralds, 64)
             self.assertEqual(resumed.companion_tier, "elite")
             self.assertGreater(resumed.companion_expires_at - time.time(), 440.0)
+        finally:
+            await mem.close()
+
+    async def test_v1_contract_survives_a_relog_and_an_empty_server(self) -> None:
+        d, mem, rc = await _make_h5_director(self.tmp_dir, companion_v2=False)
+
+        async def fake_sp(**kw):
+            return _fake_spawn(d, kw["cfg"]["id"], kw["player"])
+
+        try:
+            for way in ("leave line", "empty server"):
+                a = _fake_spawn(d, "finn", "P01")
+                a.is_companion, a.owner_player, a.companion_expires_at = True, "P01", time.time() + 700.0
+                if way == "leave line":
+                    await d.handle_log_event(LogEvent("leave", "P01", "left"))
+                else:
+                    await d._despawn_roaming(a)
+                self.assertNotIn("finn", d.active_roaming, way)
+                rc.log.clear()
+                with patch.object(d, "_spawn_adaptive_fake_player", side_effect=fake_sp):
+                    await d.handle_log_event(LogEvent("join", "P01", "joined"))
+                back = d.active_roaming["finn"]
+                self.assertAlmostEqual(back.companion_expires_at - time.time(), 700.0, delta=10.0)
+                self.assertIn("humanai companion Finn P01 follow", rc.log)
+                self.assertFalse(any("companionv2 config" in c for c in rc.log), "v1 has no tiers in the mod")
+            # Its end is an end: nothing is kept for later
+            await d._dismiss_companion(back)
+            self.assertEqual(d.paused_companions, {})
+        finally:
+            await mem.close()
+
+    async def test_companion_is_sent_for_through_a_portal_unless_it_guards(self) -> None:
+        d, mem, _ = await _make_h5_director(self.tmp_dir)
+        try:
+            a = _fake_spawn(d, "sera", "P01")
+            a.is_companion, a.owner_player = True, "P01"
+            self.assertFalse(d._owner_changed_dimension(a))
+            d.player_positions["P01"] = (0.0, 70.0, 0.0, "minecraft:the_nether")
+            self.assertTrue(d._owner_changed_dimension(a))
+            a.stance = "guard"
+            self.assertFalse(d._owner_changed_dimension(a))
+        finally:
+            await mem.close()
+
+    async def test_owner_can_call_or_dismiss_a_companion_out_of_earshot(self) -> None:
+        d, mem, rc = await _make_h5_director(self.tmp_dir)
+        try:
+            a = _fake_spawn(d, "sera", "P01", dim="minecraft:the_nether")
+            a.is_companion, a.owner_player, a.stance, a.companion_expires_at = True, "P01", "guard", time.time() + 600.0
+            await d._handle_chat("P02", "@sera dismiss")
+            await d._handle_chat("P01", "@sera should I dismiss you?")
+            self.assertEqual((a.stance, "sera" in d.active_roaming), ("guard", True))
+            await d._handle_chat("P01", "@sera follow me")
+            self.assertEqual(a.stance, "follow")
+            self.assertIn("humanai companion Sera P01 follow", rc.log)
+            await d._handle_chat("P01", "@sera dismiss")
+            self.assertNotIn("sera", d.active_roaming)
+            self.assertEqual(d.paused_companions, {})
+        finally:
+            await mem.close()
+
+    async def test_companion_death_is_told_to_its_owner(self) -> None:
+        d, mem, rc = await _make_h5_director(self.tmp_dir)
+        try:
+            a = _fake_spawn(d, "sera", "P01")
+            a.is_companion, a.owner_player, a.companion_prepaid_emeralds = True, "P01", 32
+            await d.handle_log_event(LogEvent("npc_killed", "env", "Sera|NONE"))
+            self.assertTrue(any("rests ten minutes" in c for c in rc.log), rc.log)
+            self.assertEqual(d.paused_companions["p01"]["prepaid_emeralds"], 32)
         finally:
             await mem.close()
 

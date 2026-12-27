@@ -133,6 +133,12 @@ public final class H1MiraPlanner {
     private H1MiraPlanner() {
     }
 
+    /** Why goods stay in the shared chest when there is no trip to plan; "" when nothing waits there. */
+    public static String idleReason(int markedChests, boolean dropHasItems) {
+        if (!dropHasItems) return "";
+        return markedChests <= 0 ? "no_labels" : "no_room";
+    }
+
     public static boolean isValidMiraZone(int dx, int dy, int dz) {
         return dx >= 1 && dy >= 1 && dz >= 1
                 && dx <= MAX_ZONE_X && dy <= MAX_ZONE_Y && dz <= MAX_ZONE_Z;

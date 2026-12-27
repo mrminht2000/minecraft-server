@@ -132,6 +132,8 @@ public final class MiraStorageManager {
         long scanStartNs = 0L;
         int scansCompleted = 0;
         int stacksMovedTotal = 0;
+        int markedChests = -1; // not counted yet
+        String reportedIdle = "";
         final NpcNavigator.NavSession navSession = new NpcNavigator.NavSession();
     }
 
@@ -296,6 +298,52 @@ public final class MiraStorageManager {
                 + " drop=" + rule.isDropChest() + " misc=" + rule.isMisc() + " cats=" + String.join(",", rule.categories());
     }
 
+    /** Blanks her label on the chest the player looks at. The sign itself stays. */
+    public String unlabelLookedAtChest(MinecraftServer server, String contractId, String playerName) {
+        WorkerContractManager.WorkerContract c = getMiraContract(contractId);
+        if (c == null) return "ERR not_found_or_not_mira";
+        ServerPlayer sp = manager.findOnlinePlayer(server, playerName);
+        if (sp == null) return "ERR player_offline";
+        HitResult hr = sp.pick(6.0, 0.0f, false);
+        if (!(hr instanceof BlockHitResult bhr) || hr.getType() != HitResult.Type.BLOCK) return "ERR no_chest_in_sight";
+        ServerLevel lvl = sp.level();
+        if (!lvl.dimension().identifier().toString().equals(c.dimId)) return "ERR overworld_only";
+        BlockPos pos = chestBehind(lvl, bhr.getBlockPos());
+        if (!isAllowedContainer(lvl.getBlockState(pos))) return "ERR no_chest_in_sight";
+        if (c.zoneMin == null || !isInsideBox(pos, c.zoneMin, c.zoneMax)) return "ERR outside_zone";
+        return clearLabel(server, c, lvl, pos) ? "UNLABELED id=" + c.id : "ERR no_label_there";
+    }
+
+    /** The chest a sign belongs to, or the block itself when it is no sign. */
+    static BlockPos chestBehind(ServerLevel lvl, BlockPos pos) {
+        BlockState bs = lvl.getBlockState(pos);
+        if (bs.getBlock() instanceof WallSignBlock) return pos.relative(bs.getValue(WallSignBlock.FACING).getOpposite());
+        return bs.getBlock() instanceof SignBlock ? pos.below() : pos;
+    }
+
+    /** False when no sign at this chest is a label. Signs with other words are left alone. */
+    boolean clearLabel(MinecraftServer server, WorkerContractManager.WorkerContract c, ServerLevel lvl, BlockPos pos) {
+        boolean cleared = false;
+        for (BlockPos half : getContainerHalves(lvl, pos, lvl.getBlockState(pos))) {
+            SignBlockEntity sign = findSignForPos(lvl, half);
+            if (sign == null) continue;
+            List<String> lines = frontLines(sign);
+            if (lines.stream().allMatch(String::isBlank) || !H1MiraPlanner.mayRewriteSign(lines)) continue;
+            List<Component> blank = List.of(Component.empty(), Component.empty(), Component.empty(), Component.empty());
+            sign.setText(new SignText(blank, blank, DyeColor.BLACK, false), SignTextSlot.FRONT);
+            sign.setChanged();
+            SaveGuard.markBlock(lvl, sign.getBlockPos());
+            cleared = true;
+        }
+        if (cleared) recount(server, c);
+        return cleared;
+    }
+
+    /** Chests changed: look at them again. A load she carries is handed back first, as after a new label. */
+    void recount(MinecraftServer server, WorkerContractManager.WorkerContract c) {
+        if (c.zoneMin != null && !c.paused) beginScan(server, c, states.computeIfAbsent(c.id, k -> new MiraState()));
+    }
+
     public String proposeLayout(MinecraftServer server, String contractId) {
         WorkerContractManager.WorkerContract c = getMiraContract(contractId);
         if (c == null) return "ERR not_found_or_not_mira";
@@ -317,6 +365,18 @@ public final class MiraStorageManager {
             if (proposals.size() >= 12) break;
         }
         return "PROPOSAL " + String.join(";", proposals);
+    }
+
+    /** Labelled chests seen by the last complete scan; -1 before the first one. */
+    public int markedChests(String contractId) {
+        MiraState st = states.get(contractId);
+        return st == null ? -1 : st.markedChests;
+    }
+
+    /** Why goods stay in the shared chest, "" when none do. */
+    public String idleReason(String contractId) {
+        MiraState st = states.get(contractId);
+        return st == null ? "" : st.reportedIdle;
     }
 
     /** Exact `(itemId, componentPatch)` conservation audit across all allowed containers in zone + escrow. */
@@ -415,7 +475,7 @@ public final class MiraStorageManager {
             long serverTick,
             long deadline
     ) {
-        if (c.zoneMin == null || c.zoneMax == null) return false;
+        if ((c.zoneMin == null || c.zoneMax == null) && !c.paused) return false;
         ServerLevel lvl = WorkerContractManager.resolveLevelPublic(server, c.dimId);
         if (lvl == null) return false;
         MiraState st = states.computeIfAbsent(c.id, k -> new MiraState());
@@ -547,6 +607,7 @@ public final class MiraStorageManager {
                     if (st.fullScan) st.lastFullScanMs = System.currentTimeMillis();
                     st.lastScanDurationMs = (int) ((System.nanoTime() - st.scanStartNs) / 1_000_000L);
                     st.scansCompleted++;
+                    st.markedChests = (int) st.chests.values().stream().filter(sc -> sc.toRecord().isMarkedDestination()).count();
                     st.planner = null;
                     st.phase = c.escrow.isEmpty() ? Phase.PLANNING : Phase.IDLE;
                     return;
@@ -662,9 +723,15 @@ public final class MiraStorageManager {
             }
             st.phase = Phase.IDLE;
             // Part of the warehouse was not loaded: only a visit can tell whether there is work
-            if (bot != null || !st.scanSkippedChunks) setHasWork(c, false);
+            if (bot != null || !st.scanSkippedChunks) {
+                setHasWork(c, false);
+                String why = H1MiraPlanner.idleReason(st.markedChests, anyDropChestHasItems(lvl, c, st));
+                if (!why.isEmpty() && !why.equals(st.reportedIdle)) manager.getWorkerManager().reportReason(c, why, null);
+                st.reportedIdle = why;
+            }
             return;
         }
+        st.reportedIdle = "";
         setHasWork(c, true);
         st.currentPlan = plan;
         st.ledger.clear();
@@ -796,14 +863,9 @@ public final class MiraStorageManager {
                 if (c.paidUnitsRemaining <= 0) {
                     int baseRate = wm.getSyncedPrice(c, "stacks_per_emerald", 54);
                     int unitsPerEm = H0WorkerPolicy.effectiveUnitsPerEmerald(baseRate, c.priceMultiplier);
-                    if (!wm.deductOneEmeraldUnit(server, c.id, Math.max(1.0, unitsPerEm))) {
+                    if (!wm.deductOneEmeraldUnit(server, c.id, 1.0)) {
                         st.pendingSources.clear();
-                        if (c.escrow.isEmpty()) {
-                            c.paused = true;
-                            c.pauseReason = "unpaid";
-                            c.dirty = true;
-                            wm.markDirty();
-                        }
+                        if (c.escrow.isEmpty()) wm.stopWithReason(c, "unpaid", null);
                         break; // stacks already paid for are still delivered
                     }
                     c.paidUnitsRemaining = Math.max(1, unitsPerEm);

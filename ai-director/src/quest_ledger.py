@@ -256,7 +256,7 @@ def is_abandon_deny(raw_message: str) -> bool:
 
 
 def compass_dir_and_dist(
-    src: tuple[float, float, float], dst: tuple[float, float, float], lang: str = "en"
+    src: tuple[float, float, float], dst: tuple[float, float, float]
 ) -> tuple[str, int]:
     """Return cardinal/intercardinal direction from src to dst and rounded block distance."""
     dx = dst[0] - src[0]
@@ -265,29 +265,25 @@ def compass_dir_and_dist(
     # MC coords: -Z north, +Z south, +X east, -X west
     angle = math.degrees(math.atan2(dx, -dz)) % 360.0
     dirs_en = ("north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest")
-    dirs_vi = ("bắc", "đông bắc", "đông", "đông nam", "nam", "tây nam", "tây", "tây bắc")
     idx = int(((angle + 22.5) % 360.0) // 45.0)
-    return (dirs_vi[idx] if lang == "vi" else dirs_en[idx]), dist
+    return dirs_en[idx], dist
 
 
-def format_time_left(seconds: float, lang: str = "en") -> str:
+def format_time_left(seconds: float) -> str:
     sec = max(0, int(seconds))
     if sec >= 3600:
         h = max(1, (sec + 1800) // 3600)
-        return f"còn {h} giờ" if lang == "vi" else f"{h} hour{'s' if h != 1 else ''} left"
+        return f"{h} hour{'s' if h != 1 else ''} left"
     m = max(1, (sec + 30) // 60)
-    return f"còn {m} phút" if lang == "vi" else f"{m}m left"
+    return f"{m}m left"
 
 
-def format_ledger_lines(entries: list[dict[str, Any]], completed_count: int, lang: str = "en") -> list[str]:
+def format_ledger_lines(entries: list[dict[str, Any]], completed_count: int) -> list[str]:
     """Format private Aldric's Ledger lines (sorted ready-first, completed footer)."""
-    is_vi = lang == "vi"
-    lines = ["✦ Sổ nhiệm vụ của Aldric" if is_vi else "✦ Aldric's Ledger"]
+    lines = ["✦ Aldric's Ledger"]
     if not entries:
         lines.append(
-            "• Hiện chưa có nhiệm vụ nào đang làm."
-            if is_vi
-            else "• No active tasks right now."
+            "• No active tasks right now."
         )
     else:
         ordered = sorted(entries, key=lambda e: (not bool(e.get("ready")), int(e.get("id", 0))))
@@ -300,7 +296,7 @@ def format_ledger_lines(entries: list[dict[str, Any]], completed_count: int, lan
             obj_lbl = str(e.get("objective_label", "task"))
             if ready:
                 loc = str(e.get("location_txt", "")).strip()
-                ready_lbl = "Sẵn sàng!" if is_vi else "Ready!"
+                ready_lbl = "Ready!"
                 tail = f" {loc}" if loc else ""
                 lines.append(f"{icon} {npc_short}: {need} {obj_lbl} ({have}/{need}). {ready_lbl}{tail}")
             else:
@@ -316,7 +312,7 @@ def format_ledger_lines(entries: list[dict[str, Any]], completed_count: int, lan
                     parts.append(loc)
                 tail = f" {' '.join(parts)}" if parts else ""
                 lines.append(f"{icon} {npc_short}: {need} {obj_lbl} ({have}/{need}).{tail}")
-    lines.append(f"Đã hoàn thành: {completed_count}." if is_vi else f"Completed: {completed_count}.")
+    lines.append(f"Completed: {completed_count}.")
     return lines
 
 
@@ -355,32 +351,24 @@ class QuestGuideBook:
         player: str,
         quest_type: str,
         target: str,
-        lang: str = "en",
         *,
         hired_workers: set[str] | None = None,
         self_only: bool = False,
     ) -> str:
         entry = self.get_guide(quest_type, target)
         if not entry:
-            return (
-                "Ta chưa rõ cách kiếm món đó."
-                if lang == "vi"
-                else "I do not have reliable notes on gathering that."
-            )
-        tips_key = "tips_vi" if lang == "vi" else "tips_en"
-        tips = [str(t).strip() for t in (entry.get(tips_key) or []) if str(t).strip()]
-        if not tips:
-            tips = [str(t).strip() for t in (entry.get("tips_en") or []) if str(t).strip()]
+            return "I do not have reliable notes on gathering that."
+        tips = [str(t).strip() for t in (entry.get("tips") or []) if str(t).strip()]
         if not tips:
             return ""
-        key = (player.lower(), self.key_for(quest_type, target), lang)
+        key = (player.lower(), self.key_for(quest_type, target))
         prev_idx = self._last_tip_idx.get(key, -1)
         idx = (prev_idx + 1) % len(tips)
         self._last_tip_idx[key] = idx
         tip = tips[idx]
         worker_id = str(entry.get("worker_hint_id", "")).strip().lower()
         if worker_id and (not self_only) and hired_workers and worker_id in {w.lower() for w in hired_workers}:
-            hint_key = "worker_hint_vi" if lang == "vi" else "worker_hint_en"
+            hint_key = "worker_hint"
             wh = str(entry.get(hint_key, "")).strip()
             if wh:
                 tip = f"{tip} {wh}"
@@ -396,10 +384,8 @@ class QuestGuideBook:
     ) -> str:
         entry = self.get_guide(quest_type, target)
         if not entry:
-            return (
-                "QUEST GUIDE: No entry exists for this item/task — say you are unsure and DO NOT invent methods or coordinates."
-            )
-        tips = [str(t).strip() for t in (entry.get("tips_en") or []) if str(t).strip()]
+            return "QUEST GUIDE: No entry exists for this item/task — say you are unsure and DO NOT invent methods or coordinates."
+        tips = [str(t).strip() for t in (entry.get("tips") or []) if str(t).strip()]
         lines = [
             "QUEST GUIDE (GROUNDED — cite ONLY facts below; NEVER invent recipes, coordinates, or hidden bandit positions):"
         ]
@@ -407,7 +393,7 @@ class QuestGuideBook:
             lines.append(f"- {t}")
         worker_id = str(entry.get("worker_hint_id", "")).strip().lower()
         if worker_id and (not self_only) and hired_workers and worker_id in {w.lower() for w in hired_workers}:
-            wh = str(entry.get("worker_hint_en", "")).strip()
+            wh = str(entry.get("worker_hint", "")).strip()
             if wh:
                 lines.append(f"- {wh}")
         return "\n".join(lines)

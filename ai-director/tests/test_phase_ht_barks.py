@@ -32,7 +32,6 @@ CUE_CODES = (
 
 ARCHETYPES = ("rogue", "knight", "archer", "magic", "eldritch", "miniboss", "boss")
 
-FORBIDDEN_VI_PRONOUN_RE = re.compile(r"(?<!\w)(hắn|ả)(?!\w)", re.IGNORECASE)
 FORBIDDEN_STAT_RE = re.compile(r"%|\d|\bHP\b|\bArmor\b|Lv\.|\bRank\s*\d|\bTier\s*\d", re.IGNORECASE)
 
 
@@ -47,7 +46,7 @@ class TestPhaseHtBarks(unittest.IsolatedAsyncioTestCase):
     def test_roaming_yaml_combat_lines_audit(self) -> None:
         from src.messages import MessageCatalog
 
-        cat = MessageCatalog.load(PERSONAS_DIR / "messages.yaml", default_lang="en")
+        cat = MessageCatalog.load(PERSONAS_DIR / "messages.yaml")
         data = yaml.safe_load((PERSONAS_DIR / "roaming_npcs.yaml").read_text(encoding="utf-8"))
         archetypes = data.get("combat_bark_archetypes") or {}
 
@@ -56,48 +55,39 @@ class TestPhaseHtBarks(unittest.IsolatedAsyncioTestCase):
             for code in CUE_CODES:
                 self.assertIn(code, archetypes[arch], f"Missing {arch}.{code}")
                 min_lines = 4 if code in {"KITED", "FLEEING"} else 2
-                for lang in ("en", "vi"):
-                    lines = archetypes[arch][code].get(lang) or []
-                    self.assertGreaterEqual(
-                        len(lines),
-                        min_lines,
-                        f"{arch}.{code}.{lang} needs >= {min_lines} lines, got {len(lines)}",
+                lines = archetypes[arch][code]
+                self.assertGreaterEqual(
+                    len(lines),
+                    min_lines,
+                    f"{arch}.{code} needs >= {min_lines} lines, got {len(lines)}",
+                )
+                banned = set(cat.banned_bark_words)
+                for ln in lines:
+                    rendered = ln.replace("{player}", "").strip()
+                    self.assertLessEqual(
+                        len(rendered),
+                        80,
+                        f"{arch}.{code} >80 chars ({len(rendered)}): {ln!r}",
                     )
-                    banned = set(cat.banned_bark_words.get(lang, []))
-                    for ln in lines:
-                        rendered = ln.replace("{player}", "").strip()
-                        self.assertLessEqual(
-                            len(rendered),
-                            80,
-                            f"{arch}.{code}.{lang} >80 chars ({len(rendered)}): {ln!r}",
+                    self.assertIsNone(FORBIDDEN_STAT_RE.search(rendered), f"Stat/digit in {arch}.{code}: {ln!r}")
+                    low_ln = ln.lower()
+                    for bw in banned:
+                        self.assertIsNone(
+                            re.search(rf"(?<!\w){re.escape(bw)}(?!\w)", low_ln),
+                            f"Banned word {bw!r} in {ln!r}",
                         )
-                        self.assertIsNone(FORBIDDEN_STAT_RE.search(rendered), f"Stat/digit in {arch}.{code}.{lang}: {ln!r}")
-                        if lang == "vi":
-                            self.assertIsNone(FORBIDDEN_VI_PRONOUN_RE.search(ln), f"Forbidden VI pronoun in {arch}.{code}: {ln!r}")
-                        low_ln = ln.lower()
-                        for bw in banned:
-                            if bw in {"hắn", "ả"} and lang == "en":
-                                continue
-                            self.assertIsNone(
-                                re.search(rf"(?<!\w){re.escape(bw)}(?!\w)", low_ln),
-                                f"Banned word {bw!r} in {ln!r}",
-                            )
 
         # Audit any per-NPC bespoke combat_lines overrides too
         for npc in data.get("npcs") or []:
             cl = npc.get("combat_lines")
             if not cl:
                 continue
-            for code, langs in cl.items():
+            for code, lines in cl.items():
                 self.assertIn(code, CUE_CODES, f"{npc['id']}.combat_lines invalid code {code}")
-                for lang, lines in langs.items():
-                    self.assertIn(lang, {"en", "vi"})
-                    for ln in lines:
-                        rendered = ln.replace("{player}", "").strip()
-                        self.assertLessEqual(len(rendered), 80, f"{npc['id']}.{code}.{lang} >80 chars: {ln!r}")
-                        self.assertIsNone(FORBIDDEN_STAT_RE.search(rendered), f"Stat/digit in {npc['id']}.{code}.{lang}: {ln!r}")
-                        if lang == "vi":
-                            self.assertIsNone(FORBIDDEN_VI_PRONOUN_RE.search(ln), f"Forbidden VI pronoun in {npc['id']}.{code}: {ln!r}")
+                for ln in lines:
+                    rendered = ln.replace("{player}", "").strip()
+                    self.assertLessEqual(len(rendered), 80, f"{npc['id']}.{code} >80 chars: {ln!r}")
+                    self.assertIsNone(FORBIDDEN_STAT_RE.search(rendered), f"Stat/digit in {npc['id']}.{code}: {ln!r}")
 
     async def test_log_watcher_parses_combat_cue_and_snapshot(self) -> None:
         from src.log_watcher import LogEvent, MinecraftLogWatcher
@@ -273,7 +263,7 @@ class TestPhaseHtBarks(unittest.IsolatedAsyncioTestCase):
                 now=time.time(),
             )
             self.assertIsNotNone(line_50)
-            self.assertTrue(any(c.startswith("tellraw P01 ") for c in fast_rcon.log), fast_rcon.log)
+            self.assertTrue(any(c.startswith("tellraw @a[name=P01,") for c in fast_rcon.log), fast_rcon.log)
 
             # Distance 70m -> dropped (> 64m)
             fast_rcon.log.clear()
@@ -322,7 +312,7 @@ class TestPhaseHtBarks(unittest.IsolatedAsyncioTestCase):
             self.assertIsNotNone(bespoke)
             garrett_pool = [
                 ln.replace("{player}", "P01")
-                for ln in director.roaming_cfgs["garrett"]["combat_lines"]["KITED"]["en"]
+                for ln in director.roaming_cfgs["garrett"]["combat_lines"]["KITED"]
             ]
             self.assertIn(bespoke, garrett_pool, f"Expected bespoke Garrett line, got: {bespoke!r}")
 

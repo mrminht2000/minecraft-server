@@ -35,9 +35,7 @@ public final class BellZonePolicyTest {
         eq(true, BellZonePolicy.ICON_TICKS > 2 * 60, "icon must survive a late check");
 
         for (Notice n : new Notice[]{Notice.ENTER, Notice.LEAVE}) {
-            for (boolean vi : new boolean[]{true, false}) {
-                eq(true, !BellZonePolicy.text(n, vi).isBlank() && BellZonePolicy.text(n, vi).length() <= 60, n + " text");
-            }
+            eq(true, !BellZonePolicy.text(n).isBlank() && BellZonePolicy.text(n).length() <= 60, n + " text");
         }
         System.out.println("BellZonePolicyTest: " + checks + " assertions passed");
     }

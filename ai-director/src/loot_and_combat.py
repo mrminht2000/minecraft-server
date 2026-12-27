@@ -310,6 +310,7 @@ async def run_tactical_combat_tick(
                 origin=target,
                 radius=28,
                 bubble_host=target,
+                ambient=True,
             )
 
     # --- 2. Riven Nightstalker: Shadow Dash & Battle Surge ---
@@ -331,6 +332,7 @@ async def run_tactical_combat_tick(
                 origin=target,
                 radius=28,
                 bubble_host=target,
+                ambient=True,
             )
         elif 6.0 <= nearest_dist <= 15.0 and (now - last_ability) >= 12.0:
             state["last_ability_at"] = now
@@ -361,6 +363,7 @@ async def run_tactical_combat_tick(
                 origin=target,
                 radius=28,
                 bubble_host=target,
+                ambient=True,
             )
 
     # --- 4. Sir Kaelen the Fallen (Tier 4 Mini-Boss): Phase 2 Enrage + Oathbound Wraiths ---
@@ -393,6 +396,7 @@ async def run_tactical_combat_tick(
                 origin=target,
                 radius=34,
                 bubble_host=target,
+                ambient=True,
             )
         elif (now - last_ability) >= 14.0 and nearest_dist <= 10.0:
             state["last_ability_at"] = now
@@ -419,6 +423,7 @@ async def run_tactical_combat_tick(
                 origin=target,
                 radius=28,
                 bubble_host=target,
+                ambient=True,
             )
         elif nearest_dist <= 6.0 and (now - last_ability) >= 13.0:
             state["last_ability_at"] = now
@@ -431,15 +436,15 @@ async def run_tactical_combat_tick(
             state["phase2"] = True
             state["last_ability_at"] = now
             x, y, z = npc_pos
-            await rcon.command(f"execute in minecraft:the_nether run particle minecraft:soul_fire_flame {x:.1f} {y + 1:.1f} {z:.1f} 1.8 1.5 1.8 0.1 80 force")
-            await rcon.command(f"execute in minecraft:the_nether run playsound minecraft:entity.wither.spawn master @a[distance=..48] {x:.1f} {y:.1f} {z:.1f} 0.7 1.1")
+            await rcon.command(f"execute in {dim} run particle minecraft:soul_fire_flame {x:.1f} {y + 1:.1f} {z:.1f} 1.8 1.5 1.8 0.1 80 force")
+            await rcon.command(f"execute in {dim} run playsound minecraft:entity.wither.spawn master @a[distance=..48] {x:.1f} {y:.1f} {z:.1f} 0.7 1.1")
             await rcon.command(f"effect give {target} minecraft:strength 30 0 true")
             await rcon.command(f"effect give {target} minecraft:resistance 25 0 true")
             await rcon.command(f"effect give {target} minecraft:speed 25 0 true")
             cname = snbt_text("Cinder Sentinel", "gold", bold=False)
             for dx in (-3, 3):
                 await rcon.command(
-                    f'execute in minecraft:the_nether run summon minecraft:blaze {x + dx:.1f} {y + 1.5:.1f} {z:.1f} '
+                    f'execute in {dim} run summon minecraft:blaze {x + dx:.1f} {y + 1.5:.1f} {z:.1f} '
                     f'{{CustomName:{cname},CustomNameVisible:1b,Tags:["mc1_minion","mc1_ignis_minion"]}}'
                 )
             await rcon.npc_say(
@@ -453,6 +458,7 @@ async def run_tactical_combat_tick(
                 origin=target,
                 radius=34,
                 bubble_host=target,
+                ambient=True,
             )
         elif (now - last_ability) >= 12.0 and nearest_dist <= 12.0:
             state["last_ability_at"] = now
@@ -479,6 +485,7 @@ async def run_tactical_combat_tick(
                 origin=target,
                 radius=32,
                 bubble_host=target,
+                ambient=True,
             )
 
     # --- 8. Lord Malrec of the Outer Isles (The End Tier 5 Endgame Boss): Phase 2 Void Collapse ---
@@ -509,6 +516,7 @@ async def run_tactical_combat_tick(
                 origin=target,
                 radius=36,
                 bubble_host=target,
+                ambient=True,
             )
         elif (now - last_ability) >= 14.0 and nearest_dist <= 12.0:
             state["last_ability_at"] = now
