@@ -20,6 +20,8 @@ class SpawnServer(FakeRcon):
         self.epoch = 0
         self.pending = False
         self.fail = ""
+        self.installed = asyncio.Event()
+        self.live_npcs = {"Riven"}
 
     def status(self):
         return f"SPAWNMODE {'on' if self.on else 'off'} epoch={self.epoch} pending={str(self.pending).lower()} healthy=true"
@@ -49,6 +51,9 @@ class SpawnServer(FakeRcon):
                 self.on = mode == "on"
                 self.pending = self.on
                 self.epoch += 1
+                if self.on:
+                    self.live_npcs.clear()
+                    self.installed.set()
             return self.status()
         return super()._reply(cmd)
 
@@ -185,24 +190,37 @@ class SpawnToggleTests(unittest.IsolatedAsyncioTestCase):
         finally:
             npc_generation.reset(token)
 
-    async def test_toggle_waits_for_inflight_operation_then_removes_population(self):
+    async def test_on_fences_held_llm_before_draining_and_settling(self):
         started, release = asyncio.Event(), asyncio.Event()
-        @npc_operation
-        async def operation(d):
+        async def held_llm(*args, **kwargs):
             started.set()
             await release.wait()
+            return object()
+        self.d.brain.decide = AsyncMock(side_effect=held_llm)
+        @npc_operation
+        async def operation(d):
+            await d.brain.decide()
+            with self.assertRaises(RconError):
+                await d.rcon.command('player Riven spawn at 0 70 0')
             d.active_roles['merchant'] = object()
         work = asyncio.create_task(operation(self.d))
         await started.wait()
         toggle = asyncio.create_task(self.d._handle_chat('AdminOp', '!spawntoggle on'))
-        await asyncio.sleep(0)
-        self.assertFalse(toggle.done())
-        release.set()
+        try:
+            await asyncio.wait_for(self.server.installed.wait(), 1)
+            self.assertTrue(self.server.on)
+            self.assertEqual(self.server.live_npcs, set())
+            self.assertTrue(self.server.pending)
+            self.assertFalse(toggle.done())  # settlement, not suppression, awaits old work
+            await asyncio.wait_for(self.d._handle_chat('P01', '!spawntoggle status'), 1)
+            self.assertTrue(self.server.pending)
+        finally:
+            release.set()
         await asyncio.gather(work, toggle)
         self.assertEqual(self.d.active_roles, {})
-        self.assertTrue(self.server.on)
+        self.assertFalse(self.server.pending)
 
-    async def test_log_routed_toggle_waits_and_finishes(self):
+    async def test_log_routed_toggle_installs_before_held_work_finishes(self):
         from src.log_watcher import LogEvent
         started, release = asyncio.Event(), asyncio.Event()
         @npc_operation
@@ -213,13 +231,90 @@ class SpawnToggleTests(unittest.IsolatedAsyncioTestCase):
         work = asyncio.create_task(operation(self.d))
         await started.wait()
         routed = asyncio.create_task(self.d.handle_log_event(LogEvent('chat', 'AdminOp', '!spawntoggle on')))
-        await asyncio.sleep(0)
-        self.assertFalse(routed.done())
-        release.set()
+        try:
+            await asyncio.wait_for(self.server.installed.wait(), 1)
+            self.assertTrue(self.server.on)
+            self.assertFalse(work.done())
+        finally:
+            release.set()
         await asyncio.gather(work, routed)
         await asyncio.gather(*list(self.d._chat_tasks))
         self.assertTrue(self.server.on)
         self.assertEqual(self.d.active_roles, {})
+
+    async def test_admitted_partial_payment_refunds_after_prompt_on(self):
+        charged, release = asyncio.Event(), asyncio.Event()
+        raw = self.server.command
+        async def delayed(cmd):
+            if cmd == 'clear P01 minecraft:emerald 8':
+                charged.set()
+                await release.wait()
+                return 'Removed 3 items'
+            return await raw(cmd)
+        self.server.command = delayed
+        @npc_operation
+        async def payment(d):
+            self.assertFalse(await d.guardrails.take_item('P01', 'minecraft:emerald', 8))
+            with self.assertRaises(RconError):
+                await d.guardrails.take_item('P01', 'minecraft:emerald', 8)
+            await d.memory.set_kv('payment_finished', True)
+        work = asyncio.create_task(payment(self.d))
+        await charged.wait()
+        toggle = asyncio.create_task(self.d._handle_chat('AdminOp', '!spawntoggle on'))
+        try:
+            await asyncio.wait_for(self.server.installed.wait(), 1)
+            self.assertTrue(self.server.pending)
+            self.assertFalse(work.done())
+        finally:
+            release.set()
+        await asyncio.gather(work, toggle)
+        self.assertIn('give P01 minecraft:emerald 3', self.server.log)
+        self.assertTrue(await self.mem.get_kv('payment_finished'))
+        self.assertFalse(self.server.pending)
+
+    async def test_paid_operation_records_refund_before_ack(self):
+        started, release = asyncio.Event(), asyncio.Event()
+        @npc_operation
+        async def paid(d):
+            started.set()
+            await release.wait()
+            with self.assertRaises(RconError):
+                await d.rcon.command('player Riven spawn at 0 70 0')
+            await d._refund_loose_emeralds('OfflineOwner', 8)
+        work = asyncio.create_task(paid(self.d))
+        await started.wait()
+        toggle = asyncio.create_task(self.d._handle_chat('AdminOp', '!spawntoggle on'))
+        try:
+            await asyncio.wait_for(self.server.installed.wait(), 1)
+            self.assertTrue(self.server.pending)
+        finally:
+            release.set()
+        await asyncio.gather(work, toggle)
+        refunds = [i for i, cmd in enumerate(self.server.log) if 'run give OfflineOwner minecraft:emerald 8' in cmd]
+        self.assertEqual(len(refunds), 1)
+        self.assertLess(refunds[0], self.server.log.index('humanai spawnack 1'))
+        self.assertEqual(await self.mem.get_owed(), [])
+        self.assertFalse(self.server.pending)
+
+    async def test_interrupted_kestrel_payment_blocks_off_until_settled(self):
+        claim = {'player': 'P01', 'trip': 'trip_token', 'takes': []}
+        await self.mem.set_kv('kestrel_claims', [claim])
+        self.d._settle_kestrel_claim = AsyncMock(return_value=None)
+        await self.d._handle_chat('AdminOp', '!spawntoggle on')
+        self.assertTrue(self.server.on)
+        self.assertTrue(self.server.pending)
+        await self.d._handle_chat('AdminOp', '!spawntoggle off')
+        self.assertTrue(self.server.on)
+        self.assertTrue(self.server.pending)
+        async def finish(saved):
+            self.assertEqual(saved, claim)
+            await self.mem.add_owed('P01', [('minecraft:emerald', 8)], kv={'kestrel_claims': []})
+            return False
+        self.d._settle_kestrel_claim = AsyncMock(side_effect=finish)
+        await self.d._handle_chat('AdminOp', '!spawntoggle off')
+        self.assertFalse(self.server.on)
+        self.assertFalse(await self.mem.get_kv('kestrel_claims'))
+        self.d._settle_kestrel_claim.assert_awaited_once()
 
     async def test_ordinary_operations_remain_parallel(self):
         both = asyncio.Event()

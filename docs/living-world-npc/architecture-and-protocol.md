@@ -25,7 +25,7 @@ Tài liệu này đặc tả chi tiết kiến trúc 2 tầng (**Body Java 20 TP
 
 ### Global spawn suppression
 
-`!spawntoggle [on|off|status]` is backed by world-local Java persistence and a generation-fenced RCON facade. ON removes owned NPCs/merchants and cancels their active work; OFF permits only future spawning, never restores removed actors. `humanai spawntoggle`, `spawnnames <csv>`, `npccommand <epoch> <command>` and `spawnack <epoch>` retain the existing GAMEMASTER gate. Java loads policy before spawn hooks; Python handshakes before startup adoption. See [Spawn Toggle](spawn-toggle.md) for the exact status format, ownership predicates, settlement protocol and failure recovery.
+`!spawntoggle [on|off|status]` is backed by world-local Java persistence and a generation-fenced RCON facade. ON removes owned NPCs/merchants and cancels their active work; OFF permits only future spawning, never restores removed actors. `humanai spawntoggle`, `spawnnames <csv>`, `npccommand <epoch> <command>` and `spawnack <epoch>` retain the existing GAMEMASTER gate. Java loads policy before spawn hooks; Python handshakes before startup adoption. ON is fenced before draining long-running Python work. Carpet creation captures native request epochs; auxiliary scoreboard epoch tags and a persisted last-removal watermark reject unloaded old entities even after OFF/restart. See [Spawn Toggle](spawn-toggle.md) for the exact status format, ownership predicates, settlement protocol and failure recovery.
 
 
 Tất cả lệnh được đăng ký tại [HumanAiCommands.java](../../mods-src/mc1-human-ai/src/main/java/dev/nguyenngocminh/mc1/humanai/HumanAiCommands.java) (yêu cầu quyền OP/RCON level 2):

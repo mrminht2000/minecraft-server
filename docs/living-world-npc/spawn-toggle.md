@@ -36,18 +36,29 @@ Bram and worker wake/reconciliation. Help/status, human AFK and sleep-percentage
 maintenance remain available. OFF resumes normal scheduling and new hires: the same
 persona may appear later as a **new** encounter, not a restored actor.
 
-The toggle waits for in-flight director operations to finish before settlement;
-ordinary chat remains concurrent. Once Java accepts ON, owned loaded entities are
-removed in that server-thread operation; unloaded owned auxiliaries are removed
-when loaded. Delayed fake-player joins from an older generation are rejected even
-if OFF has already followed ON. An unmarked legacy bot cannot safely be distinguished
+Authenticated ON installs durable Java suppression/generation invalidation immediately,
+**before** waiting for NPC chat/LLM or other in-flight director operations. Existing
+loaded actors are removed in that server-thread operation. Settlement then drains old
+operations (rather than abandoning paid work), captures final balances and acknowledges
+completion. Already-admitted bounded payment/change helpers and durable refund delivery
+may finish; new payments and stale NPC mutations are rejected. Status stays readable
+while settlement is pending; OFF still waits for settlement. Ordinary chat remains concurrent.
+
+Unloaded owned auxiliaries are rejected on their next load **even after OFF and a
+restart**, using their persisted generation and the durable removal watermark. Native
+Carpet and director fake-create requests capture the original generation before async
+profile lookup; duplicate attempts cannot overwrite it. Delayed owned fake-player joins
+from an older generation are rejected even if OFF has already followed ON. An unmarked legacy bot cannot safely be distinguished
 from someone else's Carpet bot: leave it untouched rather than deleting by name.
 
 ## Persistence and Java/Python protocol
 
-- Java owns `<world>/mc1-spawn-mode.txt`: `1 on|off <generation> true|false`
-  (last field is settlement pending). A new world defaults OFF. Atomic rename failure
-  leaves the running policy unchanged; corrupt/unreadable data fails closed.
+- Java owns `<world>/mc1-spawn-mode.txt`: `2 on|off <generation> true|false <removal-generation>`
+  (boolean is settlement pending). ON advances both epochs; OFF retains the last removal
+  watermark. Version-1 files are read compatibly, inferring the last ON from their
+  generation; the next write upgrades atomically. A new world defaults OFF with zero
+  epochs. Atomic rename failure leaves the running policy unchanged; corrupt/unreadable
+  data fails closed.
 - `<world>/mc1-npc-names.txt` supplements the bundled names before Python starts.
   `humanai spawnnames <csv>` validates and atomically saves configured names.
 - Status is `SPAWNMODE on|off epoch=N pending=true|false healthy=true|false`.
@@ -56,7 +67,15 @@ from someone else's Carpet bot: leave it untouched rather than deleting by name.
   Detached Python tasks retain their original generation. Human utilities, notices,
   read-only queries and narrowly scoped ledger settlement are exempt.
 - Carpet `createFake` rejects configured NPC names while ON, including manual
-  `/player NAME spawn`. The entity-add/load hooks reject tagged auxiliaries.
+  `/player NAME spawn`. Allowed native requests also record an epoch, but names alone
+  do not grant ownership: native joins still require existing project ownership before
+  removal; director-created requests explicitly carry ownership intent.
+- Entity creation stamps scoped auxiliaries with vanilla-persisted scoreboard tag
+  `mc1_spawn_epoch_<generation>`. Chunk loads validate against the removal watermark
+  regardless of current ON/OFF; they never refresh a stale stamp. Legacy tagged entities
+  without a stamp are generation zero (preserved until the first removal, rejected
+  thereafter). Malformed/ambiguous scoped stamps fail closed; untagged vanilla entities
+  and human players remain unaffected. Fresh OFF-generation entities survive normal reload.
   Native worker creation, builder start/resume and Kestrel dispatch are also blocked.
 - Startup reads Java state **before** old cleanup/adoption/spawning. An unavailable
   server pauses NPC initialization and retries, preserving locally banked paid metadata.
@@ -71,8 +90,10 @@ from someone else's Carpet bot: leave it untouched rather than deleting by name.
   SQLite transaction that clears active/paused companion and builder/worker metadata.
   `spawn_settled_epoch` makes that transaction idempotent. Long-term NPC/personality,
   quest, reputation and other economy data stay intact.
-- Pending Bram payment tokens are resolved using the existing at-most-once command
-  ledger. Ambiguous payment results keep settlement pending instead of dropping credit.
+- Pending Bram payment tokens and Kestrel payment claims are resolved using the existing
+  at-most-once command ledger. Ambiguous results keep settlement pending and OFF blocked
+  instead of dropping credit. Payment helpers admitted before ON finish their bounded
+  change/partial-refund sequence; durable owed-item delivery remains available.
 - Java workers (including Bram) enter closing/refund state. Borrowed tools, carried
   items and unused credit return through existing chests/owner inventory; anything
   undeliverable stays in durable closing escrow and retries without waking a worker.
@@ -97,7 +118,11 @@ Run Python regressions with `PYTHONPATH=ai-director python -m unittest discover 
 `tests.test_spawn_toggle` covers auth, status purity, ON/OFF, no restore, automatic/manual
 entry points, restart, atomic refunds, failures, delayed generations and concurrency.
 `NpcSpawnPolicyTest` covers disk failures, persistence, stale epochs, human/unrelated-bot
-safety and all auxiliary tag predicates. Run the full Java suite as described in
+safety and all auxiliary tag predicates. `NpcSpawnLifecycleTest` covers native requests
+held across ON/OFF, duplicate epoch preservation, legacy/stamped unloaded auxiliaries,
+OFF restart, subsequent generations and version-1 migration. Python held-LLM tests
+assert Java ON/removal before release and stale spawn rejection; paid-operation tests
+assert partial refunds and durable/delivered refunds finish before acknowledgment. Run the full Java suite as described in
 [Deployment & Testing](deployment-and-reproduction.md).
 
 Before release, use an **isolated staging world**, not a live server, to verify actual

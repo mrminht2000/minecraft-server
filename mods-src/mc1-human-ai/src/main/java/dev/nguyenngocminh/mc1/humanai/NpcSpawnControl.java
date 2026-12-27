@@ -11,10 +11,8 @@ import net.minecraft.world.level.storage.LevelResource;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Set;
 
 /** Server-thread-only authority for director commands and scoped NPC removal. */
@@ -24,7 +22,8 @@ public final class NpcSpawnControl {
     private final HumanAiManager manager;
     public final NpcSpawnPolicy policy = new NpcSpawnPolicy();
     private final Set<String> reserved = new HashSet<>();
-    private final Map<String, Long> spawning = new HashMap<>();
+    private final NpcSpawnRequests spawning = new NpcSpawnRequests();
+    private String directorSpawnName;
     private Path namesFile;
     private boolean settled;
 
@@ -70,11 +69,11 @@ public final class NpcSpawnControl {
         } catch (Exception ex) { return "ERR NPC_NAMES " + ex.getMessage(); }
     }
 
-    public void fakeSpawnFailed(String name) { spawning.remove(name.toLowerCase(Locale.ROOT)); }
+    public void fakeSpawnFailed(String name) { spawning.failed(name); }
 
-    public boolean blocksFake(String name) {
-        return policy.suppressed() && (reserved.contains(name.toLowerCase(Locale.ROOT))
-                || spawning.containsKey(name.toLowerCase(Locale.ROOT)));
+    public boolean beginFakeSpawn(String name) {
+        return spawning.begin(name, reserved.contains(name.toLowerCase(Locale.ROOT)),
+                name.equalsIgnoreCase(directorSpawnName), policy);
     }
 
     public boolean owns(ServerPlayer p) {
@@ -87,12 +86,35 @@ public final class NpcSpawnControl {
         return NpcSpawnPolicy.ownedAuxiliary(e instanceof ServerPlayer, e.entityTags());
     }
 
+    /** addFreshEntity is creation, not chunk deserialization. Never refresh an old stamp. */
+    public boolean prepareAuxiliarySpawn(Entity e) {
+        if (!auxiliary(e)) return true;
+        if (policy.suppressed()) return false;
+        if (NpcSpawnPolicy.auxiliaryStamped(e.entityTags())) {
+            return policy.permitsAuxiliaryLoad(false, e.entityTags());
+        }
+        return e.addTag(policy.auxiliaryStamp());
+    }
+
+    /** Applies even while OFF: the removal watermark outlives chunks and restarts. */
+    public void entityLoaded(Entity e) {
+        if (!auxiliary(e)) return;
+        if (!policy.permitsAuxiliaryLoad(false, e.entityTags())) {
+            e.discard();
+        } else if (!NpcSpawnPolicy.auxiliaryStamped(e.entityTags()) && !e.addTag(policy.auxiliaryStamp())) {
+            e.discard();
+        }
+    }
+
     public void joined(ServerPlayer p) {
         if (!(p instanceof EntityPlayerMPFake fake)) return;
-        Long epoch = spawning.remove(p.getScoreboardName().toLowerCase(Locale.ROOT));
-        if (epoch != null) {
-            p.addTag(OWNED);
-            if (!policy.permits(epoch)) fake.kill(Component.literal("NPC spawn cancelled"));
+        NpcSpawnRequests.Request request = spawning.complete(p.getScoreboardName());
+        if (request != null) {
+            // Native requests capture time, not ownership by name. Persisted tags/
+            // registrations still establish ownership before any removal.
+            boolean owned = request.owned(owns(p));
+            if (owned) p.addTag(OWNED);
+            if (owned && request.stale(policy)) fake.kill(Component.literal("NPC spawn cancelled"));
         } else if (policy.suppressed() && owns(p)) {
             fake.kill(Component.literal("NPC spawning disabled"));
         }
@@ -161,6 +183,7 @@ public final class NpcSpawnControl {
             source.sendFailure(Component.literal("ERR NPC_SUPPRESSED_OR_STALE"));
             return 0;
         }
+        String spawnName = null;
         String[] parts = command.split(" ");
         if (parts.length >= 3 && parts[0].equals("player")) {
             ServerPlayer current = manager.findOnlinePlayer(source.getServer(), parts[1]);
@@ -173,15 +196,19 @@ public final class NpcSpawnControl {
                     source.sendFailure(Component.literal("ERR NPC_UNKNOWN_NAME"));
                     return 0;
                 }
-                if (spawning.containsKey(parts[1].toLowerCase(Locale.ROOT))) {
+                if (spawning.contains(parts[1])) {
                     source.sendFailure(Component.literal("ERR NPC_SPAWN_PENDING"));
                     return 0;
                 }
-                spawning.put(parts[1].toLowerCase(Locale.ROOT), epoch);
+                spawnName = parts[1];
             }
         }
         // Execute in the same server-thread turn as the policy check.
-        source.getServer().getCommands().performPrefixedCommand(source, command);
-        return 1;
+        String previous = directorSpawnName;
+        directorSpawnName = spawnName;
+        try {
+            source.getServer().getCommands().performPrefixedCommand(source, command);
+            return 1;
+        } finally { directorSpawnName = previous; }
     }
 }

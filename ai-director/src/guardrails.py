@@ -17,6 +17,7 @@ from typing import Any
 from .fallback_engine import _is_vietnamese
 from .memory_store import MemoryStore
 from .rcon_client import AsyncRconClient
+from .spawn_toggle import npc_accounting
 
 log = logging.getLogger("mc1.guardrails")
 
@@ -281,6 +282,7 @@ class GuardedActionExecutor:
         m = re.search(r"Found (\d+) matching", resp or "")
         return int(m.group(1)) if m else 0
 
+    @npc_accounting()
     async def take_item(self, player: str, item: str, n: int) -> bool:
         """Remove exactly n items, or nothing. The reply of `clear` is the source of truth."""
         if n <= 0:

@@ -28,8 +28,27 @@ def npc_maintenance():
         _maintenance.reset(token)
 
 
+def npc_accounting(*, refund=False):
+    """Finish a bounded item-only transaction after ON; never wrap spawning/work starts.
+
+    New payments check the current generation before admission. Once admitted, the
+    existing helper must finish its change/partial-refund sequence while settlement
+    waits for its enclosing operation. Durable owed-item delivery is always allowed.
+    """
+    def decorate(fn):
+        @functools.wraps(fn)
+        async def run(self, *args, **kwargs):
+            check = getattr(self.rcon, "check_payment_generation", None)
+            if not refund and not _maintenance.get() and check is not None:
+                check()
+            with npc_maintenance():
+                return await fn(self, *args, **kwargs)
+        return run
+    return decorate
+
+
 def npc_operation(fn):
-    """Concurrent ordinary operations; toggle/settlement waits exclusively for them to finish."""
+    """Concurrent operations; only settlement drains them. Toggle control never waits here."""
     @functools.wraps(fn)
     async def run(self, *args, **kwargs):
         task = asyncio.current_task()
@@ -40,7 +59,15 @@ def npc_operation(fn):
             event = args[0] if args else kwargs.get("ev")
             message = getattr(event, "text", "") if getattr(event, "kind", None) == "chat" else ""
         toggle = fn.__name__ in {"handle_log_event", "_handle_chat", "_handle_spawn_toggle"} and message.strip().lower().split()[:1] == ["!spawntoggle"]
-        exclusive = toggle or fn.__name__ == "_settle_removed_population"
+        if toggle:
+            return await fn(self, *args, **kwargs)
+        exclusive = fn.__name__ == "_settle_removed_population"
+        previous = npc_generation.get()
+        epoch = getattr(self.rcon, "npc_epoch", None)
+        if not exclusive and previous is not None and epoch is not None and previous != epoch:
+            # A stale child may be awaited by an active reader. Reject before waiting
+            # for the writer, otherwise reader -> child -> writer -> reader deadlocks.
+            raise RconError("NPC operation belongs to a removed population")
         async with self._npc_condition:
             while self._npc_writer is not None:
                 await self._npc_condition.wait()
@@ -78,9 +105,15 @@ class NpcCommandClient(AsyncRconClient):
     def __init__(self, raw):
         self.raw = raw
         self.npc_epoch = None
+        self.npc_suppressed = False
 
     def __getattr__(self, name):
         return getattr(self.raw, name)
+
+    def check_payment_generation(self):
+        epoch = npc_generation.get()
+        if self.npc_suppressed or (epoch is not None and self.npc_epoch is not None and epoch != self.npc_epoch):
+            raise RconError("NPC payment belongs to a removed population")
 
     async def command(self, cmd: str) -> str:
         control = cmd.startswith(("humanai spawntoggle ", "humanai spawnnames ", "humanai spawnack "))
@@ -98,6 +131,8 @@ class NpcCommandClient(AsyncRconClient):
 
 class SpawnToggleMixin:
     def _init_spawn_toggle(self):
+        self._spawn_toggle_lock = asyncio.Lock()
+        self._spawn_capture_runtime = False
         self._npc_condition = asyncio.Condition()
         self._npc_operations = set()
         self._npc_writer = None
@@ -110,8 +145,10 @@ class SpawnToggleMixin:
         match = _MODE.fullmatch((reply or "").strip())
         if not match or match[4] != "true":
             self._spawn_suppressed = True
+            self.rcon.npc_suppressed = True
             raise RconError("Spawn mode unavailable/unhealthy; matching Java mod required: " + str(reply))
         self._spawn_suppressed = match[1] == "on"
+        self.rcon.npc_suppressed = self._spawn_suppressed
         self._spawn_pending = match[3] == "true"
         self.rcon.npc_epoch = int(match[2])
         npc_generation.set(self.rcon.npc_epoch)
@@ -131,12 +168,22 @@ class SpawnToggleMixin:
     @npc_operation
     async def _settle_removed_population(self):
         epoch = self.rcon.npc_epoch
+        if self._spawn_capture_runtime:
+            # Old paid operations have now drained; capture their final balances, not
+            # a pre-fence snapshot. Startup settlement instead uses the saved records.
+            await self._persist_active_companions()
+            await self._persist_active_builders()
+            self._spawn_capture_runtime = False
         # Resolve any interrupted Bram charge before dropping its hire metadata. Existing
         # ledger tokens distinguish started work from unused credit even after disconnect.
         self._builder_charges = dict(await self.memory.get_kv("bram_charges") or {})
         with npc_maintenance():
             for entry in list(self._builder_charges.values()):
                 await self._settle_builder_charge(entry)
+            for claim in list(await self.memory.get_kv("kestrel_claims") or []):
+                await self._settle_kestrel_claim(claim)
+        if await self.memory.get_kv("kestrel_claims"):
+            raise RconError("NPCs suppressed; interrupted Kestrel payment settlement pending")
         if self._builder_charges:
             raise RconError("NPCs suppressed; interrupted Bram payment settlement pending")
         await self.memory.cancel_spawn_contracts(epoch)
@@ -166,7 +213,6 @@ class SpawnToggleMixin:
         with npc_maintenance():
             await self._deliver_owed_items()
 
-    @npc_operation
     async def _handle_spawn_toggle(self, player: str, message: str):
         parts = message.lower().strip().split()
         if not parts or parts[0] != "!spawntoggle":
@@ -180,18 +226,26 @@ class SpawnToggleMixin:
             return True
         try:
             # Status is read-only: never acknowledge/cancel contracts merely to display it.
-            self._accept_spawn_status(await self.rcon.command("humanai spawntoggle status"))
-            if mode != "status":
-                if mode == "toggle":
-                    mode = "off" if self._spawn_suppressed else "on"
-                if self._spawn_suppressed:
-                    await self._settle_removed_population()
-                if mode == "on" and not self._spawn_suppressed:
-                    await self._persist_active_companions()
-                    await self._persist_active_builders()
-                self._accept_spawn_status(await self.rcon.command(f"humanai spawntoggle {mode}"))
-                if self._spawn_suppressed:
-                    await self._settle_removed_population()
+            if mode == "status":
+                self._accept_spawn_status(await self.rcon.command("humanai spawntoggle status"))
+            else:
+                async with self._spawn_toggle_lock:
+                    self._accept_spawn_status(await self.rcon.command("humanai spawntoggle status"))
+                    if mode == "toggle":
+                        mode = "off" if self._spawn_suppressed else "on"
+                    if mode == "on":
+                        if not self._spawn_suppressed:
+                            self._spawn_capture_runtime = True
+                        # Install durable Java suppression NOW, before draining LLM/paid
+                        # operations. Their existing generation is fenced at the server.
+                        self._spawn_suppressed = True
+                        self.rcon.npc_suppressed = True
+                        self._accept_spawn_status(await self.rcon.command("humanai spawntoggle on"))
+                        await self._settle_removed_population()
+                    else:
+                        if self._spawn_suppressed:
+                            await self._settle_removed_population()
+                        self._accept_spawn_status(await self.rcon.command("humanai spawntoggle off"))
             note = ("ON — project NPCs removed; new NPC spawning blocked." if self._spawn_suppressed else
                     "OFF — normal future NPC spawning; removed NPCs are not restored.")
             if self._spawn_pending:
@@ -200,5 +254,6 @@ class SpawnToggleMixin:
         except Exception as exc:
             # A lost response is unknown, not a reason to retry a toggle or claim success.
             self._spawn_suppressed = True
+            self.rcon.npc_suppressed = True
             await self.rcon.system_notice(player, "Spawn toggle not confirmed; use !spawntoggle status. " + str(exc)[:180], "red")
         return True

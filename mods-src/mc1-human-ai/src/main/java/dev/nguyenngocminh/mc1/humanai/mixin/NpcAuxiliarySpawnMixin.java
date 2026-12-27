@@ -14,6 +14,6 @@ public abstract class NpcAuxiliarySpawnMixin {
     @Inject(method = "addFreshEntity", at = @At("HEAD"), cancellable = true)
     private void mc1$gate(Entity entity, CallbackInfoReturnable<Boolean> ci) {
         NpcSpawnControl c = NpcSpawnControl.INSTANCE;
-        if (c != null && c.policy.suppressed() && NpcSpawnControl.auxiliary(entity)) ci.setReturnValue(false);
+        if (c != null && !c.prepareAuxiliarySpawn(entity)) ci.setReturnValue(false);
     }
 }

@@ -42,7 +42,7 @@ from .combat_harness import (
     process_match_report,
 )
 from .config import Settings
-from .spawn_toggle import NpcCommandClient, SpawnToggleMixin, npc_operation
+from .spawn_toggle import NpcCommandClient, SpawnToggleMixin, npc_operation, npc_accounting
 from .fallback_engine import FallbackContext, _is_vietnamese, fallback_decide, parse_bridge_material
 from .guardrails import GuardedActionExecutor, compass_direction, safe_int, sanitize_player
 from .llm_brain import LLMBrain, NpcDecision
@@ -6680,6 +6680,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
             except Exception:  # noqa: BLE001
                 return
 
+    @npc_accounting(refund=True)
     async def _deliver_owed_items(self, player: str = "") -> None:
         """Hand owed items to online players (`player` counts as online), each ledger row exactly once."""
         async with self._owed_lock:
@@ -6703,6 +6704,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin):
         if rows:
             await self._deliver_owed_items()
 
+    @npc_accounting()
     async def _take_emeralds_or_blocks(self, player: str, amount: int) -> bool:
         """Charge exact Emerald value accepting loose Emeralds and/or Emerald Blocks (1 block = 9E) with change."""
         need = max(0, int(amount))
