@@ -56,6 +56,72 @@ class TestQuestionAfterTheHire(ChestCase):
                     self.assertIn("12, 64, -9", await self.say(f"@{wtype} {second}"))
                     self.assertEqual(self.chests(wtype), {"pay": "9,64,-9", role: "12,64,-9"})
 
+    async def test_the_answer_needs_no_name_right_after_the_hire(self) -> None:
+        for answer in ("this one", "rương này", "yes", "ngươi dùng rương này đi", "I choose this one", "you can use this chest"):
+            with self.subTest(answer=answer):
+                self.server.contracts.clear()
+                self.server.bots.clear()
+                await self.say("@orin hire Dorin")
+                await self.say("@orin yes")
+                self.look_at("9,64,-9")
+                self.assertIn("I take my pay from the chest at 9, 64, -9.", await self.say(answer))
+        # Long after the last word with any NPC, beside another player: words about a chest still find him, a bare yes does not
+        self.server.contracts["dorin-p01"]["chests"] = {}
+        self.d._chat_sessions.clear()
+        self.d._chest_asked_at = {"dorin-p01:pay": time.time() - 200.0}
+        self.assertEqual(await self.say("yes"), "")
+        self.assertIn("9, 64, -9", await self.say("this one"))
+        self.d._chest_asked_at = {"dorin-p01:output": time.time() - 400.0}
+        self.assertEqual(await self.say("this one"), "", "five minutes later it is talk among players again")
+
+    async def test_a_yes_long_after_the_question_or_in_a_cave_is_no_answer_to_it(self) -> None:
+        await self.hire("dorin")
+        self.look_at("9,64,-9")
+        self.d._chest_asked_at["dorin-p01:pay"] = time.time() - 600.0
+        await self.say("@dorin yes")
+        self.d._chest_asked_at["dorin-p01:pay"] = time.time()
+        self.server.contracts["dorin-p01"]["cave"] = 20
+        await self.say("@dorin ok")
+        self.assertEqual(self.chests("dorin"), {})
+
+    async def test_words_about_goods_and_wages_order_no_tunnel_and_no_new_chest(self) -> None:
+        await self.hire("dorin")
+        self.look_at("9,64,-9")
+        await self.say("@dorin this one")
+        for text in ("put everything you dig in this chest", "bỏ đồ đào vào rương này"):
+            self.chests("dorin").pop("output", None)
+            shown = await self.say(f"@dorin {text}")
+            self.assertEqual((self.chests("dorin").get("output"), "Say 'yes' and I dig" in shown), ("9,64,-9", False), text)
+        for text in ("để lương ở rương kia", "đặt lương vào rương đó", "để tiền lương vào rương kia"):
+            self.assertIsNone(parse_place_chest(text), text)
+        for text in ("đặt rương ở đây", "place an output chest here", "đặt rương để đựng đồ đào"):
+            self.assertIsNotNone(parse_place_chest(text), text)
+
+    async def test_same_as_before_moves_no_chosen_chest(self) -> None:
+        await self.hire("mira")
+        self.look_at("9,64,-9")
+        await self.say("@mira this one")
+        await self.hire("dorin")
+        for at in ("20,64,20", "21,64,20"):
+            self.look_at(at)
+            await self.say("@dorin this one")
+        for text in ("same as before", "same", "like Mira", "giống Mira"):
+            await self.say(f"@dorin {text}")
+            self.assertEqual(self.chests("dorin")["pay"], "20,64,20", text)
+        await self.say("@dorin share the chest with Mira")
+        self.assertEqual(self.chests("dorin")["pay"], "9,64,-9")
+
+    async def test_a_broken_goods_chest_is_asked_for(self) -> None:
+        for wtype, role, asks in (("mira", "drop", "sort goods from"), ("odette", "stock", "goods to sell")):
+            await self.hire(wtype)
+            self.look_at("9,64,-9" if wtype == "mira" else "30,64,30")
+            await self.say(f"@{wtype} this one")
+            self.server.log.clear()
+            kind = "WORKER_STOP_REASON" if wtype == "mira" else "ODETTE_STOP_REASON"
+            self.d._chest_asked_at.clear()
+            await self.event(f"{kind} {wtype} P01 {role}_missing")
+            self.assertIn(asks, "\n".join(self.server.log))
+
     async def test_questions_refusals_and_other_talk_choose_nothing_and_keep_the_question_open(self) -> None:
         await self.hire("dorin")
         self.look_at("9,64,-9")

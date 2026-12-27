@@ -372,6 +372,8 @@ messages:
   worker_why_paybox_full: "the pay chest is full"
   worker_why_no_paybox: "I cannot find my pay chest"
   worker_why_output_full: "the output chest is full"
+  worker_why_drop_missing: "I cannot find the shared chest"
+  worker_why_stock_missing: "I cannot find the chest with your goods"
   worker_why_output_missing: "I cannot find the output chest"
   worker_why_chest_unloaded: "my chests are too far away to reach"
   worker_why_no_cobble: "I need cobblestone for stairs and leaks.\nI take it from my supply chest, or from the pay chest if you chose no other"

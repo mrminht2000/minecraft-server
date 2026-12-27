@@ -93,7 +93,8 @@ _NEEDS_CONTINUE = ("owner", "obstacle", "no_cobble", "output_missing", "inactive
 _STUCK = ("no_labels", "no_room", "no_seed")
 # The chest each trade needs besides the pay chest, and what a stop says about a chest that is not there.
 _TRADE_CHEST = {"mira": "drop", "tomas": "produce", "dorin": "output", "odette": "stock"}
-_STOP_CHEST = {"unpaid": "pay", "no_paybox": "pay", "produce_missing": "produce", "output_missing": "output", "no_seed": "supply"}
+_STOP_CHEST = {"unpaid": "pay", "no_paybox": "pay", "produce_missing": "produce", "output_missing": "output", "no_seed": "supply",
+               "drop_missing": "drop", "stock_missing": "stock"}
 _GOODS = ("produce", "output", "drop", "stock")
 
 _KESTREL_PLACES: tuple[tuple[tuple[str, ...], str], ...] = (
@@ -886,6 +887,20 @@ class WorkerDeskMixin:
         names = [self._crew_names.get(f"{owner.lower()}:{t}") or self._worker_first_name(t) for t in wtypes]
         return " and ".join([", ".join(names[:-1]), names[-1]] if len(names) > 1 else names)
 
+    def _just_asked(self, cid: str, role: str) -> bool:
+        return time.time() - self._chest_asked_at.get(f"{cid}:{role}", 0.0) < _CONFIRM_SEC
+
+    def _chest_asker(self, player: str, text: str) -> str:
+        """The worker who asked for a chest in the last five minutes ("yes": one minute), when the words answer that
+        without naming him."""
+        text = strip_tags(text)
+        if not (is_consent(text) or picks_chest(text) or parse_place_chest(text) is not None or parse_same_chest(text) is not None or is_pay_for_all(text)
+                or (is_chest_order(text) and parse_chest_role(text))):
+            return ""
+        patience = _CONFIRM_SEC if is_consent(text) else 300.0
+        asked = [(at, key) for key, at in self._chest_asked_at.items() if f"-{player.lower()}:" in key and time.time() - at < patience]
+        return max(asked)[1].split("-")[0] if asked else ""
+
     async def _ask_chest(self, contract: dict[str, str], role: str) -> str:
         """The question for one chest, with the choices there are right now."""
         self._chest_asked_at[f"{contract['id']}:{role}"] = time.time()
@@ -920,10 +935,12 @@ class WorkerDeskMixin:
         if place is not None:
             role = place or wanted
             return await self._place_chest(p, contract, role) if role else self._wmsg("which_chest")
-        if same is not None:
+        # Without an open question only words about a chest move one: "same as before" may mean the tunnel
+        if same is not None and (wanted or mentions(text, "chest", "box", "barrel", "share", "rương", "thùng", "dùng chung", "xài chung")):
             return await self._share_chest(p, contract, wanted or "pay", same)
-        at_bell = contract.get("reason", "").startswith("obstacle:bell_zone")
-        if wanted and (picks_chest(text) or (intent == "confirm_yes" and not at_bell)):
+        # "yes" answers this question only while it is fresh, "this one" always
+        yes = intent == "confirm_yes" and self._just_asked(cid, wanted) and not self._caving(contract)
+        if wanted and (picks_chest(text) or (yes and not contract.get("reason", "").startswith("obstacle:bell_zone"))):
             return await self._chest_taken(p, contract, wanted, await self._worker_cmd(f"humanai worker usechest {cid} {wanted} {p}"))
         if intent in {"use_chest", "mark_drop_chest"} and is_chest_order(text):
             role = parse_chest_role(text) or "drop"
@@ -969,6 +986,7 @@ class WorkerDeskMixin:
     async def _chest_taken(self, p: str, contract: dict[str, str], role: str, reply: str) -> str:
         """Which chest it is now and who shares it, then the next thing he needs."""
         wtype = contract["type"]
+        self._chest_asked_at.pop(f"{contract['id']}:{role}", None)
         cell = parse_record(reply).get("pos", "?,?,?").split(",")
         line = self._wmsg(f"chest_set_{role}", x=cell[0], y=cell[1], z=cell[2])
         try:
@@ -1025,7 +1043,8 @@ class WorkerDeskMixin:
         text = strip_tags(message)
         intent = detect_worker_chat_intent(text)
         # "yes" and "here" answer a price first, and may be plain talk about a building when he sees no chest
-        bare = (intent == "confirm_yes" or picks_chest(text)) and p.lower() not in self._builder_quotes
+        yes = intent == "confirm_yes" and self._just_asked(f"bram-{p.lower()}", "pay")
+        bare = (yes or picks_chest(text)) and p.lower() not in self._builder_quotes
         if not (bare or parse_place_chest(text) is not None or parse_same_chest(text) is not None or is_pay_for_all(text)
                 or takes_chest_away(text) or (intent == "use_chest" and parse_chest_role(text) == "pay")):
             return False
@@ -1391,6 +1410,8 @@ class WorkerDeskMixin:
         parts = parse_tunnel_plan(text)
         if not parts or (intent != "dig_tunnel" and is_question(text)):
             return ""
+        if mentions(text, "chest", "rương", "thùng") and not any(q.length or q.direction or q.target_y is not None for q in parts):
+            return ""  # "put everything you dig in this chest" is no tunnel
         return await self._dorin_propose(p, contract, text, parts)
 
     async def _dorin_propose(self, p: str, contract: dict[str, str], text: str, parts: list[TunnelPart]) -> str:
@@ -2068,7 +2089,7 @@ class WorkerDeskMixin:
                 log.info("Contract of %s unknown: %s", player, exc)
             role = _STOP_CHEST[reason]
             if (contract and role not in contract.get("has", role).split("+")
-                    and time.time() - self._chest_asked_at.get(f"{contract['id']}:{role}", 0.0) < _CONFIRM_SEC):
+                    and self._just_asked(contract["id"], role)):
                 return  # he was asked for that very chest a moment ago, at the hire or with the tunnel plan
         await self._worker_say(player, wid, await self._stop_line(contract, reason, at))
 

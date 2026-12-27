@@ -455,6 +455,7 @@ public final class HoOdettePolicy {
         }
         return "daily_cap".equals(reason)
                 || "no_stock_chest".equals(reason)
+                || "stock_missing".equals(reason)
                 || "no_stock".equals(reason)
                 || "no_buyer".equals(reason)
                 || "paybox_full".equals(reason);

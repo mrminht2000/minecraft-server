@@ -324,7 +324,7 @@ _CHEST_ROLES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("pay", ("pay chest", "paybox", "pay box", "wage chest", "wages", "salary", "lương")),
     ("stock", ("stock chest", "stock", "goods chest", "goods", "rương hàng", "hàng bán", "hàng hóa")),
     ("supply", ("supply chest", "supply", "supplies", "vật tư")),
-    ("output", ("output chest", "output", "mined goods", "đầu ra", "đồ đào được", "chứa đồ đào")),
+    ("output", ("output chest", "output", "mined goods", "you dig", "you mine", "đầu ra", "đồ đào")),
     ("produce", ("produce chest", "produce", "harvest chest", "nông sản")),
 )
 
@@ -340,14 +340,15 @@ def parse_chest_role(message: str) -> str:
 _CREW = rf"(?:{_NAMES}|bram|rurik)"
 _PLEASE_VI = r"(?:di|nhe|nha|luon|giup|cho|toi|ta|minh|voi|ngay|thoi|a|do)"
 _PICK = re.compile(
-    r"(?:(?:please|ok|okay|yes|well|then|now|use|take|pick|choose|it s|its|it is|vang|u|roi|dung|xai|lay|chon|dua|la|o)\s+)*"
+    r"(?:(?:please|ok|okay|yes|well|then|now|use|take|pick|choose|it s|its|it is|let s|i|i d like|i want|you|you to|can|may|should|"
+    r"vang|u|roi|dung|xai|lay|chon|dua|la|o|hay|cu|toi|ta|minh|em|anh|ban|nguoi)\s+)*"
     r"(?:(?:this|that)(?: (?:one|chest|box|barrel))?(?: (?:here|there))?|(?:right )?here|this is (?:it|the one|the chest)"
     r"|(?:cai )?(?:ruong|thung|hom) (?:nay|do|kia)|cai (?:nay|do|kia)|day)"
     rf"(?:\s+(?:please|then|will do|is fine|ne|nay|{_PLEASE_VI}))*"
 )
 _SAME = re.compile(
     r"(?:(?:please|ok|okay|yes|well|then|now|use|take|share|pick|choose|put it in|vang|u|roi|dung|xai|lay|chon|cho|vao|cu|la)\s+)*(?:"
-    r"(?:the )?same(?: (?:pay )?(?:chest|one|box|barrel))?(?: (?:as|with|like) (?:{c}|before|(?:the )?others?|everyone|everybody))?(?: s)?(?: (?:chest|one|uses|has))*"
+    r"(?:the )?same(?: (?:pay )?(?:chest|one|box|barrel))?(?: (?:as|with|like) (?:{c}|(?:the )?others?|everyone|everybody))?(?: s)?(?: (?:chest|one|uses|has))*"
     r"|(?:(?:a|the|one|his|her) )?(?:chest )?(?:with|like) {c}(?: s)?(?: chest)?|{c} s (?:pay )?(?:chest|one|box|barrel)"
     r"|(?:cung )?chung(?: (?:mot|cai|ruong|thung|luong))*(?: (?:voi|cua|nhu))?(?: {c})?|ruong chung voi {c}"
     r"|cung (?:mot )?(?:cai )?ruong(?: (?:voi|nhu|cua))?(?: {c})?|(?:cai )?ruong (?:luong )?cua {c}|(?:giong|nhu)(?: ruong)?(?: cua)? {c}"
@@ -357,7 +358,7 @@ _PLACE = re.compile(
     r"(?:(?:please|ok|okay|yes|well|then|now|just|(?:can|could|will|would) you|i want you to|hay|xin|nho|giup|lam on|vang|u|roi)\s+)*"
     r"(?:(?:place|put|set|lay|give|make)(?: (?:down|up|out))?(?: (?:me|us))?|(?:dat|de)(?: (?:xuong|cho|giup|toi|ta|minh))*)"
     r"(?: (?:a|an|one|the|your|another|new|my|mot|1|cai|chiec|them|moi))*"
-    r"(?P<role>(?: (?!nay\b|kia\b|this\b|that\b|in\b|into\b|on\b|label|sign)\w+){0,4}?) (?:chest|barrel|box|paybox|ruong|hom|thung)(?: moi)?(?P<after>(?: (?!nay\b|lam\b)\w+){0,6}?)"
+    r"(?P<role>(?: (?!nay\b|kia\b|this\b|that\b|in\b|into\b|on\b|vao\b|trong\b|o\b|label|sign)\w+){0,4}?) (?:chest|barrel|box|paybox|ruong|hom|thung)(?: moi)?(?P<after>(?: (?!nay\b|lam\b)\w+){0,6}?)"
     r"(?: (?:down|here|there|right here|over there|on this block|where i (?:look|am looking)|xuong|(?:o )?(?:day|kia|do|cho nay|cho kia|cho nay ne)))*"
     rf"(?:\s+(?:please|now|for me|for us|{_PLEASE_VI}))*"
 )

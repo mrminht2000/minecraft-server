@@ -499,7 +499,7 @@ public final class WorkerContractManager {
     }
 
     /** Never chosen, or broken since. A chest that is not loaded may well be there. */
-    private static boolean isGone(ServerLevel lvl, BlockPos pos) {
+    static boolean isGone(ServerLevel lvl, BlockPos pos) {
         return pos == null || (isChestLoaded(lvl, pos) && openChest(lvl, pos) == null);
     }
 
@@ -670,6 +670,7 @@ public final class WorkerContractManager {
             default -> false;
         };
         if (!used) return "ERR not_used";
+        if ("chest".equals(kind)) releaseKit(resolveLevel(server, c.dimId), pos, c.ownerLower);
         if ("pen".equals(kind)) {
             c.penMin = null;
             c.penMax = null;
@@ -1104,6 +1105,7 @@ public final class WorkerContractManager {
         }
         ServerLevel lvl = resolveLevel(server, c.dimId);
         List<BlockPos> chests = new ArrayList<>(c.dropChests);
+        chests.addAll(c.odetteStockChests);
         for (BlockPos pos : new BlockPos[]{c.payChestPos, c.produceChestPos, c.supplyChestPos, c.dorinOutputChest}) {
             if (pos != null) chests.add(pos);
         }
@@ -1682,9 +1684,16 @@ public final class WorkerContractManager {
                 checkStanding(server, c);
                 recountStoppedContract(server, c);
                 boolean stopped = c.paused || c.unpaidSinceMs != 0L;
-                boolean waits = stopped && (c.pauseReason.endsWith("_missing") || isGone(resolveLevel(server, c.dimId), c.payChestPos));
-                if (!waits) c.chestAskedMs = 0L;
-                else if (c.chestAskedMs == 0L) c.chestAskedMs = now; // he stays a game day to be shown another one
+                ServerLevel lvl = resolveLevel(server, c.dimId);
+                List<BlockPos> goods = "mira".equals(c.workerType) ? c.dropChests : c.odetteStockChests;
+                boolean goodsGone = lvl != null && !goods.isEmpty() && goods.stream().allMatch(p -> isGone(lvl, p));
+                boolean waits = goodsGone || (stopped && (c.pauseReason.endsWith("_missing") || isGone(lvl, c.payChestPos)));
+                if (!waits) {
+                    c.chestAskedMs = 0L;
+                } else if (c.chestAskedMs == 0L) {
+                    c.chestAskedMs = now; // he stays a game day to be shown another one
+                    if (goodsGone && !stopped && "mira".equals(c.workerType)) reportReason(c, "drop_missing", null); // Odette tells it herself
+                }
                 return true;
             });
             if (!"odette".equals(c.workerType) && H0WorkerPolicy.isUnpaidExpired(c.unpaidSinceMs, now)) {

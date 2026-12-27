@@ -290,7 +290,11 @@ Cần cả jar mới và director mới, bật Mira, Tomas, Dorin, Odette và `B
 12. Thế giới có hợp đồng và rương từ bản trước: vẫn chạy, vẫn "dọn rương đi" được, vẫn tự dọn khi hết hợp đồng.
 13. Jar cũ với director mới: "đặt rương ở đây" không đặt gì, chỉ dùng rương đang nhìn. Jar mới với director cũ: thuê Mira, Tomas, Odette khi đang nhìn một rương thì được, không nhìn thì bị từ chối bằng lời.
 
+14. Thuê Dorin ở Orin và Bram ở Cedric, nhìn vào rương rồi chỉ nói "this one" hoặc "rương này", không kèm `@tên`, có người khác đứng cạnh: đúng thợ đó nhận rương, thương nhân không trả lời thay.
+15. Đập rương chung của Mira và rương hàng của Odette sau khi thuê hơn 20 phút: hỏi đúng rương đó, đợi 20 phút rồi mới về.
+
 ### 2.13 Tên và khởi động
+Cập nhật cả hai container cùng lúc.
 1. Khởi động cả hai container. Log `ai-director` không có `Could not register project NPC names`, không có `The server refused the NPC name`. Trong 1 phút, `@god hello` có God.
 2. Gọi Odette và thuê Dorin: bảng Tab và tên trên đầu là `Odette`, `Dorin`, chữ đầu viết hoa, không có `_`. Đây là hai tên có tài khoản Mojang viết thường, nên phải thử khi server ra được Internet.
 3. Lần lượt cho mọi thương nhân, NPC PvP, đồng đội, thợ và God xuất hiện: tên trong `/list` viết đúng như trong `ai-director/personas`, skin đúng ngay khi hiện ra.

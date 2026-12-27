@@ -2709,6 +2709,17 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         if lower.startswith("@") or lower.startswith("!") or dim not in {"minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"}:
             return
 
+        # He asked "which chest?": the player looks at a chest now, not at him, and answers without his name
+        asker = "" if player.lower() in self._pending_hire_offers else self._chest_asker(player, message)
+        if asker:
+            self.chat_rate_limit[player.lower()] = now
+            if asker == "bram":
+                await self._handle_builder_chat(player, message, received_at=received_at)
+            else:
+                self._update_chat_session(player, "worker", asker, message, now)
+                await self._handle_worker_chat(player, message, asker)
+            return
+
         focused = await self._resolve_session_npc(player, (px, py, pz), dim, now)
         if focused is None:
             look_vec = await self.get_player_look_vec(player)
@@ -6006,6 +6017,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             if ok:
                 decision.speech = self._msg("worker_on_the_way", npc=self._worker_first_name(wtype))
                 await self._worker_say(player, wtype, note)
+                self._update_chat_session(player, "worker", wtype, "", time.time())  # the next word is for him, not for the merchant
             else:
                 decision.speech = note
         elif tool_name == "cleanse_curse" and npc_id == "eldrin" and not is_traitor:
@@ -6227,6 +6239,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         await self._persist_active_builders()
         if self.settings.bram_contract_v2 and (question := await self._bram_asks(p)):
             await self._worker_say(p, "bram", question)
+            self._update_chat_session(player, "builder", "bram", "", time.time())
         await self.memory.touch_relationship("cedric", player, trust_delta=4)
         speed_lbl = {"apprentice": "0.8 blk/s", "journeyman": "1.7 blk/s", "grandmaster": "4.0 blk/s"}.get(tier, "1.7 blk/s")
         return True, (
