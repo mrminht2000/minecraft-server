@@ -926,6 +926,17 @@ public final class HumanAiCommands {
                                                     ctx.getSource().sendSuccess(() -> Component.literal(res), false);
                                                     return res.startsWith("ERR") ? 0 : 1;
                                                 })))))
+                .then(Commands.literal("level")
+                        .then(Commands.argument("bot", StringArgument.word())
+                                .then(Commands.argument("level", IntegerArgument.integer(1, H5CompanionPolicy.MAX_LEVEL))
+                                        .executes(ctx -> {
+                                            String res = manager.setCompanionLevel(
+                                                    StringArgument.getString(ctx, "bot"),
+                                                    IntegerArgument.getInteger(ctx, "level")
+                                            );
+                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                            return res.startsWith("ERR") ? 0 : 1;
+                                        }))))
                 .then(Commands.literal("status")
                         .then(Commands.argument("bot", StringArgument.word())
                                 .executes(ctx -> {

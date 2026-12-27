@@ -50,6 +50,8 @@ public final class HumanAiState {
     public H5CompanionPolicy.Tier companionTier = H5CompanionPolicy.Tier.VETERAN;
     public H5CompanionPolicy.Role companionRole = H5CompanionPolicy.Role.SERA;
     public int companionGearTier = 2;
+    public int companionLevel = 1;
+    public int companionDeeds; // experience from fights since this NPC was attached
     public UUID ownerAttackTargetUuid;
     public long ownerAttackTargetTick = -1000L;
     public UUID ownerAttackerUuid;

@@ -394,7 +394,7 @@ public final class HumanAiController {
             tickEatConsumable(bot, pack, state, owner != null ? owner : bot, 4.0);
             return;
         }
-        if (hpRatio < (v2 ? H5CompanionPolicy.LOW_HP_RETREAT_RATIO : 0.50f)) {
+        if (hpRatio < H5CompanionPolicy.eatBelow(v2 ? 0.30f : 0.50f, state.companionLevel)) {
             int appleSlot = findHotbarItem(bot, Items.GOLDEN_APPLE);
             if (appleSlot >= 0) {
                 startEatConsumable(bot, pack, state, appleSlot, false);
@@ -423,7 +423,7 @@ public final class HumanAiController {
         }
         state.companionTacticalPos = null;
         if (hpRatio < 1.0f && H5CompanionPolicy.healsNow(
-                manager.getServerTick() - state.lastCompanionThreatTick, state.tickAge)) {
+                manager.getServerTick() - state.lastCompanionThreatTick, state.tickAge, state.companionLevel)) {
             bot.setHealth(Math.min(bot.getMaxHealth(), bot.getHealth() + H5CompanionPolicy.REST_HEAL));
         }
 
@@ -756,7 +756,7 @@ public final class HumanAiController {
             tickEatConsumable(bot, pack, state, mob, dist);
             return;
         }
-        if (hpRatio < (v2 ? H5CompanionPolicy.LOW_HP_RETREAT_RATIO : 0.45f)) {
+        if (hpRatio < H5CompanionPolicy.eatBelow(v2 ? 0.30f : 0.45f, state.companionLevel)) {
             int appleSlot = findHotbarItem(bot, Items.GOLDEN_APPLE);
             if (appleSlot >= 0) {
                 startEatConsumable(bot, pack, state, appleSlot, false);
@@ -807,7 +807,7 @@ public final class HumanAiController {
                         bot.releaseUsingItem();
                     }
                     state.bowDrawTicks = 0;
-                    state.bowCooldownTicks = 8;
+                    state.bowCooldownTicks = H5CompanionPolicy.bowCooldownTicks(state.companionLevel);
                 }
             }
             return;
@@ -847,7 +847,14 @@ public final class HumanAiController {
             pack.setStrafing(state.strafeDir * 0.75f);
             pack.setSprinting(false);
         }
-        if (dist <= MELEE_REACH && bot.hasLineOfSight(mob) && bot.getAttackStrengthScale(0.5f) >= 0.90f) {
+        // An experienced companion times some blows as critical hits: jump early, strike on the way down
+        if (dist <= MELEE_REACH && bot.onGround() && state.jumpCooldownTicks == 0 && !isCreeper
+                && bot.getAttackStrengthScale(0.5f) >= 0.72f
+                && ThreadLocalRandom.current().nextFloat() < H5CompanionPolicy.critJumpChance(state.companionLevel)) {
+            triggerJump(pack, state, 15);
+        }
+        boolean risingForCrit = state.companionLevel > 1 && !bot.onGround() && bot.getDeltaMovement().y > 0.08;
+        if (dist <= MELEE_REACH && !risingForCrit && bot.hasLineOfSight(mob) && bot.getAttackStrengthScale(0.5f) >= 0.90f) {
             bot.attack(mob);
             bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
             bot.resetAttackStrengthTicker();
@@ -2758,9 +2765,9 @@ public final class HumanAiController {
                 bot.getInventory().setSelectedSlot(healSlot);
                 bot.gameMode.useItem(bot, bot.level(), bot.getMainHandItem(), InteractionHand.MAIN_HAND);
                 bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-                state.companionHealCooldownTicks = manager.isCompanionV2Enabled()
-                        ? state.companionTier.healCooldownTicks()
-                        : 240; // 12s balanced cooldown (v2 scales by tier: 320/220/140t)
+                state.companionHealCooldownTicks = H5CompanionPolicy.healCooldownTicks(
+                        manager.isCompanionV2Enabled() ? state.companionTier.healCooldownTicks() : 240,
+                        state.companionLevel); // 12s balanced cooldown (v2 scales by tier: 320/220/140t)
                 owner.sendSystemMessage(
                         net.minecraft.network.chat.Component.literal("✦ " + state.botName + " tossed a Healing Draught at you!")
                                 .withStyle(net.minecraft.ChatFormatting.GREEN),

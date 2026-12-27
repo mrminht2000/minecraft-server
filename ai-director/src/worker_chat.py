@@ -616,6 +616,20 @@ def parse_companion_renewal_turns(message: str) -> int | None:
     return 1 if re.fullmatch(r"(?:please )?(?:gia han|extend|renew)(?: (?:the |your |my )?contract| hop dong)?(?: please| nhe| di)?", plain) else None
 
 
+_STATUS_WORDS = ("status", "how are you", "how long left", "how much longer", "how much time", "time left", "how is your health",
+                 "trạng thái", "tình hình", "còn bao lâu", "bao lâu nữa", "sao rồi", "khỏe không", "ổn không")
+_STATUS_TOPICS = ("health", "hurt", "wounded", "apple", "apples", "potion", "potions", "balance", "paid", "level", "experience",
+                  "extend", "renew", "máu", "táo", "bình thuốc", "thuốc", "số dư", "cấp", "kinh nghiệm", "gia hạn", "bị thương")
+
+
+def asks_companion_status(message: str) -> bool:
+    """ "@sera status", "how long left?", "máu còn nhiều không": a question about the companion itself."""
+    text = strip_tags(message)
+    return mentions(text, *_STATUS_WORDS) or (is_asking(text) and mentions(text, *_STATUS_TOPICS)) or bool(
+        re.search(r"\bhow long (?:do|are|will|can|have) (?:you|i|we) (?:still )?(?:have|got|stay|left|paid)", _clean(text))
+    )
+
+
 def migrate_legacy_builders_dict(
     legacy: Any,
     existing_v2: Any,
