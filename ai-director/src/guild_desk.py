@@ -12,6 +12,7 @@ from typing import Any
 
 from .guardrails import sanitize_player
 from .memory_store import normalize_fts_text
+from .purchase_ledger import npc_purchase, purchase_handoff_committed, transfer_purchase
 from .personality import compute_merchant_price_multiplier, is_guild_traitor
 from .quest_ledger import format_time_left
 from .worker_chat import hiring_topics, is_consent, is_doubtful, is_refusal, strip_tags
@@ -230,15 +231,27 @@ class GuildDeskMixin:
             problem = await self._letter_problem(p, npc_id)
             if problem:
                 return problem
-            if not await self._take_emeralds_or_blocks(p, LETTER_FEE):
+            if not await self._pay_letter(p, npc_id):
                 return self._msg("letter_no_coin", fee=LETTER_FEE)
-            self._letters[p.lower()] = {
-                "player": p, "npc_id": npc_id, "fee": LETTER_FEE,
-                "arrive_at": time.time() + random.uniform(*_LETTER_TRAVEL_SEC),
-            }
-            await self.memory.set_kv("guild_letters", self._letters)
             await self.memory.set_cooldown(f"guild_letter:{p.lower()}", int(GAME_DAY_SEC))
         return self._msg("letter_sent", npc=self._short_npc_name(npc_id))
+
+    @npc_purchase
+    async def _pay_letter(self, p: str, npc_id: str) -> bool:
+        """The fee and the letter it pays for are saved in one step."""
+        if not await self._take_emeralds_or_blocks(p, LETTER_FEE):
+            return False
+        self._letters[p.lower()] = {
+            "player": p, "npc_id": npc_id, "fee": LETTER_FEE,
+            "arrive_at": time.time() + random.uniform(*_LETTER_TRAVEL_SEC),
+        }
+        try:
+            await transfer_purchase(self, kv={"guild_letters": self._letters})
+        except BaseException:
+            if not purchase_handoff_committed():
+                self._letters.pop(p.lower(), None)
+            raise
+        return True
 
     async def _tick_letters(self, now: float) -> None:
         for key, letter in list(self._letters.items()):

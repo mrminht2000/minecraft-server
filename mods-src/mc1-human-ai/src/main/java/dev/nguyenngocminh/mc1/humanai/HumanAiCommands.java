@@ -30,6 +30,12 @@ import java.util.stream.Collectors;
  */
 public final class HumanAiCommands {
 
+    private static int spawnModeReply(CommandSourceStack source, String reply) {
+        if (reply.startsWith("ERR")) { source.sendFailure(Component.literal(reply)); return 0; }
+        source.sendSuccess(() -> Component.literal(reply), false);
+        return 1;
+    }
+
     private HumanAiCommands() {
     }
 
@@ -42,6 +48,23 @@ public final class HumanAiCommands {
         dispatcher.register(
                 Commands.literal("humanai")
                         .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
+                        .then(Commands.literal("spawntoggle")
+                                .executes(ctx -> spawnModeReply(ctx.getSource(), manager.spawnControl.change(ctx.getSource().getServer(), "toggle")))
+                                .then(Commands.argument("mode", StringArgument.word())
+                                        .executes(ctx -> spawnModeReply(ctx.getSource(), manager.spawnControl.change(
+                                                ctx.getSource().getServer(), StringArgument.getString(ctx, "mode"))))))
+                        .then(Commands.literal("spawnack")
+                                .then(Commands.argument("epoch", StringArgument.word())
+                                        .executes(ctx -> spawnModeReply(ctx.getSource(), manager.spawnControl.acknowledge(
+                                                ctx.getSource().getServer(), Long.parseLong(StringArgument.getString(ctx, "epoch")))))))
+                        .then(Commands.literal("spawnnames")
+                                .then(Commands.argument("names", StringArgument.word())
+                                        .executes(ctx -> spawnModeReply(ctx.getSource(), manager.spawnControl.names(StringArgument.getString(ctx, "names"))))))
+                        .then(Commands.literal("npccommand")
+                                .then(Commands.argument("epoch", StringArgument.word())
+                                        .then(Commands.argument("command", StringArgument.greedyString())
+                                                .executes(ctx -> manager.spawnControl.execute(ctx.getSource(),
+                                                        Long.parseLong(StringArgument.getString(ctx, "epoch")), StringArgument.getString(ctx, "command"))))))
                         .then(Commands.literal("attach")
                                 .then(Commands.argument("player", StringArgument.word())
                                         .then(Commands.argument("style", StringArgument.word())

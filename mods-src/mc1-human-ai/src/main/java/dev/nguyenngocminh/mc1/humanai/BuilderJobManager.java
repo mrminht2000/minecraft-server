@@ -1081,6 +1081,7 @@ public final class BuilderJobManager {
     }
 
     public String startJob(MinecraftServer server, String botName, String ownerName, String mode, String tier, String blueprintName, String rotationName) {
+        if (managerRef != null && managerRef.spawnControl.policy.suppressed()) return "ERR NPC_SUPPRESSED_OR_STALE";
         ServerPlayer bot = findPlayer(server, botName);
         ServerPlayer owner = findPlayer(server, ownerName);
         if (bot == null || owner == null) return "ERR offline";
@@ -1249,11 +1250,25 @@ public final class BuilderJobManager {
     }
 
     public String resumeJob(String botName) {
+        if (managerRef != null && managerRef.spawnControl.policy.suppressed()) return "ERR NPC_SUPPRESSED_OR_STALE";
         ActiveJob job = activeJobs.get(botName.toLowerCase(Locale.ROOT));
         if (job == null) return "ERR no_job";
         job.paused = false;
         job.pauseReason = "";
         return "RESUMED " + job.label + " remaining=" + job.queue.size();
+    }
+
+    public void cancelForSpawnToggle(MinecraftServer server) {
+        if (!loadedPersistedJobs) {
+            loadedPersistedJobs = true;
+            loadPersistedJobs(server);
+            if (BUILD_OWNERSHIP_ENABLED) loadBellClaims(server);
+        }
+        for (ActiveJob job : activeJobs.values()) {
+            ServerPlayer bot = findPlayer(server, job.botName);
+            if (bot instanceof carpet.patches.EntityPlayerMPFake) bot.addTag(NpcSpawnControl.OWNED);
+        }
+        for (String name : new ArrayList<>(activeJobs.keySet())) cancelJob(server, name);
     }
 
     public String pauseJob(String botName) {
@@ -1271,19 +1286,22 @@ public final class BuilderJobManager {
 
     /** @return the share of the job that was not built, in 1/10000; 0 when there was no job. */
     public int cancelJob(MinecraftServer server, String botName) {
-        ActiveJob job = activeJobs.remove(botName.toLowerCase(Locale.ROOT));
+        ActiveJob job = activeJobs.get(botName.toLowerCase(Locale.ROOT));
         if (job != null && server != null) {
             ServerPlayer bot = findPlayer(server, job.botName);
-            if (bot != null && bot.getAbilities().invulnerable) {
+            if (bot instanceof carpet.patches.EntityPlayerMPFake && bot.getAbilities().invulnerable) {
                 bot.getAbilities().invulnerable = false;
                 bot.onUpdateAbilities();
             }
             ServerLevel lvl = resolveLevel(server, job.dimId);
+            if (lvl == null && !job.escrow.isEmpty()) throw new IllegalStateException("builder refund dimension unavailable");
             if (lvl != null) {
-                cleanupScaffolding(lvl, job);
                 refundEscrowToChest(server, lvl, job);
+                cleanupScaffolding(lvl, job);
                 releaseMoveForcedChunks(lvl, job);
             }
+            activeJobs.remove(botName.toLowerCase(Locale.ROOT));
+            jobsStateDirty = true;
             if ("MOVE".equals(job.mode)) {
                 jobsStateDirty = true;
             } else {
@@ -2589,8 +2607,6 @@ public final class BuilderJobManager {
                 }
             }
         }
-        job.escrow.clear();
-
         List<ItemStack> stacks = new ArrayList<>();
         for (ItemStack total : aggregated) {
             int rem = total.getCount();
@@ -2603,22 +2619,33 @@ public final class BuilderJobManager {
                 rem -= take;
             }
         }
-        if (stacks.isEmpty()) return;
-        int idx = 0;
-        BlockPos firstChestPos = null;
-        for (int chestNum = 0; idx < stacks.size() && chestNum < 16; chestNum++) {
-            BlockPos cPos = findFreeChestSpot(level, basePos.offset(chestNum, 0, 0));
+        if (stacks.isEmpty()) { job.escrow.clear(); return; }
+        // Preflight every refund chest; never overwrite blocks or truncate at sixteen chests.
+        List<BlockPos> refundChests = new ArrayList<>();
+        int chestCount = (stacks.size() + 26) / 27;
+        for (int i = 0; i < chestCount; i++) {
+            BlockPos pos = findFreeChestSpot(level, basePos.offset(i * 4, 0, 0));
+            if (pos == null) throw new IllegalStateException("no empty space for builder refund chests");
+            refundChests.add(pos);
+        }
+        List<Container> containers = new ArrayList<>();
+        BlockPos firstChestPos = refundChests.getFirst();
+        for (BlockPos cPos : refundChests) {
             level.setBlock(cPos, Blocks.CHEST.defaultBlockState(), 3);
             markSaveGuardBlock(job, level, cPos);
-            if (firstChestPos == null) firstChestPos = cPos;
-            BlockEntity be = level.getBlockEntity(cPos);
-            if (be instanceof Container cont) {
-                for (int slot = 0; slot < cont.getContainerSize() && idx < stacks.size(); slot++) {
-                    cont.setItem(slot, stacks.get(idx++));
-                }
-                cont.setChanged();
+            if (!(level.getBlockEntity(cPos) instanceof Container cont) || cont.getContainerSize() < 27) {
+                throw new IllegalStateException("builder refund container unavailable");
             }
+            containers.add(cont);
         }
+        int idx = 0;
+        for (Container cont : containers) {
+            for (int slot = 0; slot < cont.getContainerSize() && idx < stacks.size(); slot++) {
+                cont.setItem(slot, stacks.get(idx++));
+            }
+            cont.setChanged();
+        }
+        job.escrow.clear();
         if (firstChestPos != null) {
             HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] BUILDER_ESCROW_REFUND {} owner={} stacks={} chest=({},{},{})",
                     job.botName, job.ownerName, stacks.size(), firstChestPos.getX(), firstChestPos.getY(), firstChestPos.getZ());
@@ -2638,13 +2665,14 @@ public final class BuilderJobManager {
             for (int dx = 0; dx <= 3; dx++) {
                 for (int dz = 0; dz <= 3; dz++) {
                     BlockPos p = near.offset(dx, dy, dz);
-                    if (level.getBlockState(p).isAir() && level.getBlockEntity(p) == null) {
+                    if (!level.isOutsideBuildHeight(p) && level.getWorldBorder().isWithinBounds(p)
+                            && level.getBlockState(p).isAir() && level.getBlockEntity(p) == null) {
                         return p;
                     }
                 }
             }
         }
-        return near.above();
+        return null;
     }
 
     private Path getJobsPersistencePath(MinecraftServer server) {

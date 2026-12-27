@@ -51,6 +51,8 @@ from .fallback_engine import (
     unless_ordered,
     wants_outline,
 )
+from .purchase_ledger import npc_purchase, purchase_handoff_committed, refund_purchase, transfer_purchase
+from .spawn_toggle import NpcCommandClient, SpawnToggleMixin, npc_accounting, npc_operation
 from .guardrails import GuardedActionExecutor, compass_direction, safe_int, sanitize_player
 from .llm_brain import LLMBrain, NpcDecision
 from .log_watcher import LogEvent
@@ -352,7 +354,7 @@ class ActiveRoleNpc:
     skin_synced_players: set[str] = field(default_factory=set)
 
 
-class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
+class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
     def __init__(
         self,
         settings: Settings,
@@ -361,8 +363,11 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
         brain: LLMBrain,
     ) -> None:
         self.settings = settings
-        self.rcon = rcon
+        self.rcon = NpcCommandClient(rcon)
+        rcon = self.rcon
+        self._init_spawn_toggle()
         self.memory = memory
+        self.rcon.purchase_owner = self
         self.brain = brain
         self.messages = MessageCatalog.load(self.settings.personas_dir / "messages.yaml")
         self.guardrails = GuardedActionExecutor(
@@ -1074,15 +1079,26 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
             return "minecraft:glow ~ ~1.25 ~ 0.38 0.45 0.38 0.015 4"
         return "minecraft:smoke ~ ~1.0 ~ 0.35 0.45 0.35 0.01 4"
 
+    @npc_operation
     async def startup_cleanup(self) -> None:
         """Sync offline whitelist/ops, RPG nameplate teams & soft-adopt live NPCs on zero-downtime AI reload!"""
+        self._spawn_needs_startup = True
+        # Banking paid metadata is local and safe even before Minecraft answers.
+        saved_comps_map = await self._load_companion_contracts()
+        try:
+            await self._sync_spawn_mode()
+        except Exception as exc:
+            self._spawn_suppressed = True
+            log.warning("NPC startup waits for authoritative spawn mode: %s", exc)
+            return
+        if self._spawn_suppressed:
+            return
         await self.sync_offline_whitelist_and_ops()
         await self._setup_npc_visual_teams()
         await self._sync_worker_config_to_java()
         await self.memory.forgive_nemeses([nid for nid, c in self.roaming_cfgs.items() if not c.get("is_bandit", True)])
-        # Paid contracts load before the first RCON query: a server that is still booting must not wipe them.
-        saved_comps_map = await self._load_companion_contracts()
         await self._load_guild_desk()
+        self._spawn_needs_startup = False
         self._builder_charges = dict(await self.memory.get_kv("bram_charges") or {})
         if self.settings.bram_contract_v2:
             await self._migrate_legacy_builders_once()
@@ -1237,8 +1253,8 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
     # Helpers: Query live Minecraft state via RCON
     # =========================================================================
     async def _load_builders(self, bram_is_here: bool) -> None:
-        """Saved v1 contracts. Without Bram only those whose cancelled job still has to be paid back."""
-        saved = await self.memory.get_kv("active_builders")
+        """Saved contracts. Without Bram only those whose cancelled job still has to be paid back."""
+        saved = await self.memory.get_kv("bram_v2_contracts" if self.settings.bram_contract_v2 else "active_builders")
         self.active_builders = {
             str(k).lower(): dict(v) for k, v in (saved.items() if isinstance(saved, dict) else ())
             if isinstance(v, dict) and (bram_is_here or "cancel" in v)
@@ -1262,6 +1278,8 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
         self, mc_name: str, mount_cfg: dict[str, Any], x: float, y: float, z: float, dim: str
     ) -> None:
         """Spawn a themed, decorated, tamed & saddled mount for an NPC (auto-removed on death/despawn!)."""
+        if self._spawn_suppressed:
+            return None
         entity = str(mount_cfg.get("entity", "minecraft:horse"))
         m_tag = f"mc1_mount_{mc_name.lower()}"
         m_name = str(mount_cfg.get("name", f"{mc_name}'s Steed"))
@@ -1592,7 +1610,10 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
             return f"This clash finds no end, {target_p}. I take my leave for now — until we meet again."
         return f"No sign of {target_p} nearby. I will withdraw for now."
     # =========================================================================
+    @npc_operation
     async def handle_log_event(self, ev: LogEvent) -> None:
+        if self._spawn_suppressed and ev.kind != "chat":
+            return
         # Handle instant server-side mod events from mc1-human-ai (<150ms latency!)
         if ev.kind == "merchant_assault":
             bot_name = ev.text.strip()
@@ -2354,6 +2375,7 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
             return None
         return kind, npc_id
 
+    @npc_operation
     async def _handle_chat(
         self,
         player: str,
@@ -2363,6 +2385,13 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
         bypass_cooldown: bool = False,
     ) -> None:
         lower = message.lower().strip()
+        if await self._handle_spawn_toggle(player, message):
+            return
+        human_afk = lower in {"!afk", "!afk on", "@god afk", "god afk", "!afk off", "!unafk", "!back"}
+        if (self._spawn_suppressed or self._spawn_needs_startup) and not human_afk:
+            if lower in {"!npc", "!npc help", "!guide"}:
+                await self._send_help(player)
+            return
         # Any player chat resets passive AFK timer & clears post-AFK-death freeze
         self.afk_death_locks.pop(player.lower(), None)
         self._drop_stale_hire_offer(player, message)
@@ -2817,10 +2846,13 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
     # =========================================================================
     # 1. NPC GOD: Seraph Aetherion (Carpet Creative Fake Player + Guardrails)
     # =========================================================================
+    @npc_operation
     async def _summon_god_near(self, player: str) -> bool:
         """Summon or move Seraph Aetherion's physical manifestation.
         Returns False (ethereal voice mode) if God is already serving another player within 60s.
         """
+        if self._spawn_suppressed:
+            return False
         async with self._god_summon_lock:
             now_ts = time.time()
             if (
@@ -3526,9 +3558,12 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
                 return True
         return False
 
+    @npc_operation
     async def spawn_roaming_near_player(
         self, player: str, forced_id: str | None = None, *, now: float | None = None, friendly_only: bool = False
     ) -> bool:
+        if self._spawn_suppressed:
+            return False
         pos = await self.get_player_pos(player)
         if not pos:
             return False
@@ -3728,6 +3763,7 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
             return True
         return False
 
+    @npc_operation
     async def _spawn_adaptive_fake_player(
         self,
         *,
@@ -3745,6 +3781,8 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
         ignore_bell: bool = False,
         spar_player: str = "",
     ) -> ActiveRoamingNpc | None:
+        if self._spawn_suppressed:
+            return None
         px, py, pz = anchor
         sx, sz = int(px), int(pz)
         sy = int(min(114, max(36, py + 1))) if dim == "minecraft:the_nether" else int(max(64, py + 2))
@@ -4014,6 +4052,7 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
             return True
         return False
 
+    @npc_operation
     async def start_ascension_trial(
         self, player: str, requested_tier: int | None = None, *, message: str = ""
     ) -> None:
@@ -4023,6 +4062,8 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
     async def _start_ascension_trial_locked(
         self, player: str, requested_tier: int | None = None, *, message: str = ""
     ) -> None:
+        if self._spawn_suppressed:
+            return None
         p = sanitize_player(player)
         for tr in self.active_trials.values():
             if tr.player.lower() == p.lower():
@@ -4873,6 +4914,7 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
         gear = await inspect_player_gear(self.rcon, player)
         return check_intimidation_yield(active.npc_id, gear.gear_tier, rep)
 
+    @npc_purchase
     async def _try_pay_toll(self, player: str, active: ActiveRoamingNpc) -> bool:
         cfg = self.roaming_cfgs[active.npc_id]
         toll_item = cfg.get("toll_item")
@@ -5160,10 +5202,13 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
             pass
         return None  # never the hidden trade villager: it outlives a slain merchant
 
+    @npc_operation
     async def spawn_single_role_npc_near(
         self, player: str, npc_id: str, permanent: bool = False, *, now: float | None = None
     ) -> bool:
         """Naturally spawn a visiting Special Role NPC near a player in their dimension."""
+        if self._spawn_suppressed:
+            return False
         pos = await self.get_player_pos(player)
         if not pos:
             return False
@@ -5365,7 +5410,10 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
             self._mark_spawn_retry_backoff(target_group, self.special_retry_after, now, 300.0)
         return False
 
+    @npc_operation
     async def spawn_special_traders_at_player(self, player: str) -> None:
+        if self._spawn_suppressed:
+            return None
         pos = await self.get_player_pos(player)
         if not pos:
             return
@@ -6107,7 +6155,10 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
         final_fee = max(2, math.ceil(base * (100 - disc_pct) / 100.0))
         return final_fee, disc_pct
 
+    @npc_operation
     async def _hire_builder(self, player: str, tier: str) -> tuple[bool, str]:
+        if self._spawn_suppressed:
+            return (False, "NPC spawning is disabled.")
         async with self._builder_lock:
             return await self._hire_builder_locked(player, tier)
 
@@ -6676,8 +6727,11 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
         await self.memory.add_owed("", [], kv={"active_companions": {}, "paused_companions": paused})
         return fielded
 
+    @npc_operation
     async def _tick_builder_contracts(self, now: float) -> None:
         """End a legacy 30m contract once no job is left, paused ones included; Bram v2 contracts are indefinite until stopped/7d unpaid in Java."""
+        if self._spawn_suppressed:
+            return None
         if self._builder_charges:
             async with self._builder_lock:
                 for entry in list(self._builder_charges.values()):
@@ -6728,6 +6782,7 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
         if changed:
             await self._persist_active_builders()
 
+    @npc_operation
     async def _charge_and_start_builder(self, player: str, fee: int, cmd: str) -> tuple[bool, str]:
         """Atomically charge Emeralds (paybox first in v2, then inventory) and refund in full if start fails."""
         async with self._builder_lock:
@@ -6735,30 +6790,27 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
 
     async def _refund_loose_emeralds(self, player: str, amount: int) -> None:
         """Give back exactly what `take_item` took, noted in the ledger first so a lost connection only delays it."""
-        await self.memory.add_owed(player, [("minecraft:emerald", amount)])
+        if not await refund_purchase(self):
+            await self.memory.add_owed(player, [("minecraft:emerald", amount)])
         await self._deliver_owed_items(player)
 
     async def _charge_and_start_builder_locked(self, p: str, fee: int, cmd: str) -> tuple[bool, str]:
-        v2 = self.settings.bram_contract_v2
-        if not v2 and not await self._take_emeralds_or_blocks(p, fee):
-            return False, f"requires {fee} Emeralds."
         entry: dict[str, Any] = {
-            "player": p, "fee": fee, "paybox": v2,
+            "player": p, "fee": fee, "paybox": True,
             **{step: self.memory.new_token() for step in ("charge", "start", "refund")},
         }
         # Saved before the job starts (v2: before any Emerald moves): `_tick_builder_contracts` settles a lost reply later.
-        self._builder_charges[entry["start"]] = entry
-        await self.memory.set_kv("bram_charges", self._builder_charges)
-        if v2:
+        if self.settings.bram_contract_v2:
+            self._builder_charges[entry["start"]] = entry
+            await self.memory.set_kv("bram_charges", self._builder_charges)
             paid, _ = await self._run_once(entry["charge"], f"humanai worker charge bram-{p.lower()} {fee}")
             if paid is None:
                 return False, self._msg("ledger_pending")
-            if not paid:
-                if not await self._take_emeralds_or_blocks(p, fee):
-                    await self._settle_builder_charge(entry)
-                    return False, f"requires {fee} Emeralds (paybox or inventory)."
-                entry["paybox"] = False
-                await self.memory.set_kv("bram_charges", self._builder_charges)
+            if not paid and not await self._pay_builder_inventory(p, fee, entry):
+                await self._settle_builder_charge(entry)
+                return False, f"requires {fee} Emeralds (paybox or inventory)."
+        elif not await self._pay_builder_inventory(p, fee, entry):
+            return False, f"requires {fee} Emeralds."
         info = self.active_builders.get(p.lower())
         if info is not None:
             info["job_fee"] = fee  # what a later cancel gives back in part
@@ -6770,6 +6822,23 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
         if started:
             return True, res or "STARTED"
         return False, f"{res or 'ERR failed'} ({'credit' if entry['paybox'] else 'Emeralds'} refunded)"
+
+    @npc_purchase
+    async def _pay_builder_inventory(self, p: str, fee: int, entry: dict[str, Any]) -> bool:
+        if not await self._take_emeralds_or_blocks(p, fee):
+            return False
+        known = entry["start"] in self._builder_charges
+        entry["paybox"] = False
+        self._builder_charges[entry["start"]] = entry
+        try:
+            await transfer_purchase(self, kv={"bram_charges": self._builder_charges})
+        except BaseException:
+            if not purchase_handoff_committed():
+                entry["paybox"] = True
+                if not known:
+                    self._builder_charges.pop(entry["start"], None)
+            raise
+        return True
 
     async def _settle_builder_charge(self, entry: dict[str, Any]) -> None:
         """Close a building charge: keep the fee if the job started, else give it back exactly once."""
@@ -6811,8 +6880,11 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
         owner, paused = job
         return owner not in {"", p_key} and not (paused and owner not in {o.lower() for o in self.online_players})
 
+    @npc_operation
     async def _bring_bram(self, p: str, job_owner: str) -> None:
         """Bram comes to the contract holder who calls him, unless he is already near or busy with their job."""
+        if self._spawn_suppressed:
+            return None
         ppos = await self.get_player_pos(p) or self.player_positions.get(p)
         bpos = await self.get_player_pos("Bram")
         if not ppos or (
@@ -6858,7 +6930,7 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
     ) -> None:
         """Note the refund in the ledger (with the `kv` state it came from), then hand it over; retried until confirmed."""
         items = self._emerald_stacks(amount)
-        if items or kv:
+        if not await refund_purchase(self, kv=kv) and (items or kv):
             await self.memory.add_owed(sanitize_player(player), items, kv=kv)
         if items:
             await self._deliver_owed_items(player)
@@ -6896,6 +6968,7 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
             except Exception:  # noqa: BLE001
                 return
 
+    @npc_accounting(refund=True)
     async def _deliver_owed_items(self, player: str = "") -> None:
         """Hand owed items to online players (`player` counts as online), each ledger row exactly once."""
         async with self._owed_lock:
@@ -6913,12 +6986,15 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
                 await self._forget_ledger_tokens(row["token"])
 
     async def _tick_owed_items(self) -> None:
+        from .purchase_ledger import settle_purchases
+        await settle_purchases(self)
         rows = await self.memory.get_owed()
         if any(r["quest_id"] is not None for r in rows):
             await self._settle_quest_takes()
         if rows:
             await self._deliver_owed_items()
 
+    @npc_accounting()
     async def _take_emeralds_or_blocks(self, player: str, amount: int) -> bool:
         """Charge exact Emerald value accepting loose Emeralds and/or Emerald Blocks (1 block = 9E) with change."""
         need = max(0, int(amount))
@@ -6952,6 +7028,7 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
         async with self._companion_lock:
             return await self._prepay_companion_turns_locked(player, act, req_turns)
 
+    @npc_purchase
     async def _prepay_companion_turns_locked(
         self, player: str, act: ActiveRoamingNpc | None, req_turns: int
     ) -> tuple[bool, str]:
@@ -6976,7 +7053,15 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
             balance = meta["prepaid_emeralds"] = int(meta.get("prepaid_emeralds", 0)) + needed
             meta.pop("told", None)  # if it is not free just now, say so again
             self._companion_resume_at[player.lower()] = 0.0
-        await self._persist_active_companions()
+        try:
+            await transfer_purchase(self, kv=self._companion_state_kv())
+        except BaseException:
+            if not purchase_handoff_committed():
+                if act:
+                    act.companion_prepaid_emeralds -= needed
+                else:
+                    meta["prepaid_emeralds"] -= needed
+            raise
         return True, f"{name}: prepaid {turns} turn(s) ({needed}E, balance {balance}E)."
 
     def _bank_companion(self, act: ActiveRoamingNpc) -> None:
@@ -7007,9 +7092,12 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
         """End a banked contract and give its prepaid Emeralds back."""
         meta = self.paused_companions.pop(owner.lower(), None)
         if meta:
-            await self._refund_emeralds_with_blocks(
-                str(meta["owner"]), int(meta.get("prepaid_emeralds", 0)), kv=self._companion_state_kv()
+            # Never through `refund_purchase`: a new hire may be paid at this moment, and that is another debt.
+            owner = sanitize_player(str(meta["owner"]))
+            await self.memory.add_owed(
+                owner, self._emerald_stacks(int(meta.get("prepaid_emeralds", 0))), kv=self._companion_state_kv()
             )
+            await self._deliver_owed_items(owner)
 
     async def _dismiss_companion(self, act: ActiveRoamingNpc) -> None:
         async with self._companion_lock:
@@ -7082,7 +7170,10 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
             log.warning("Companion %s could not join %s yet: %s", act.npc_id, act.owner_player, exc)
             await self._despawn_roaming(act)
 
+    @npc_operation
     async def _resume_companion_for_player(self, player: str) -> None:
+        if self._spawn_suppressed:
+            return None
         async with self._companion_lock:
             p_key = player.lower()
             meta = self.paused_companions.get(p_key)
@@ -7269,8 +7360,11 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
             await self.rcon.action_bar(player, self._msg("companion_dismiss", npc=name), "gray")
             return True
 
+    @npc_operation
     async def _tick_companion_contracts(self, now: float) -> None:
         """Bring banked companions back to owners who are online, and save the contract clocks every minute."""
+        if self._spawn_suppressed:
+            return None
         for player in list(self.online_players):
             p_key = player.lower()
             if p_key in self.paused_companions and now >= self._companion_resume_at.get(p_key, 0.0):
@@ -7332,10 +7426,14 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
             await self.rcon.system_notice(active.owner_player, self._companion_waiting_note(meta), "yellow")
         return True
 
+    @npc_operation
     async def _hire_companion(self, player: str, companion_id: str, *, tier: str = "veteran") -> tuple[bool, str]:
+        if self._spawn_suppressed:
+            return (False, "NPC spawning is disabled.")
         async with self._companion_lock:
             return await self._hire_companion_locked(player, companion_id, tier=tier)
 
+    @npc_purchase
     async def _hire_companion_locked(self, player: str, companion_id: str, *, tier: str = "veteran") -> tuple[bool, str]:
         cid = companion_id if companion_id in {"sera", "finn", "elara", "garrick"} else "sera"
         cfg = self.roaming_cfgs.get(cid)
@@ -7405,6 +7503,7 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
         )
         return True, f"Hired {cfg['display_name']} for 20m (-{cost} Emeralds) • Say '@{cid} extend 1 hour' to pay ahead, or '@{cid} status'."
 
+    @npc_purchase
     async def _cleanse_curse(self, player: str) -> tuple[bool, str]:
         """Eldrin removes Curse of Binding / Curse of Vanishing from held mainhand item for 8 Emeralds."""
         p = sanitize_player(player)
@@ -7667,6 +7766,7 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
         async with self._trade_lock:
             return await self._execute_natural_trade_locked(player, npc_id, trade_id, quote_only=quote_only)
 
+    @npc_purchase
     async def _execute_natural_trade_locked(
         self, player: str, npc_id: str, trade_id: str, *, quote_only: bool = False
     ) -> tuple[bool, str]:
@@ -8023,6 +8123,8 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
         p = sanitize_player(player)
         guide = self.messages.lines("guide_lines")
         await self.rcon.send_lines(p, guide[:8])
+        if p.lower() in {u.lower() for u in self.settings.ops_users}:
+            await self.rcon.system_notice(p, "!spawntoggle [on|off|status] — ON removes NPCs; OFF allows future spawns.", "gold")
 
     # =========================================================================
     # Periodic World Director + Fast Tactical Combat & Retaliation Loop (3s)
@@ -8033,270 +8135,278 @@ class WorldDirector(WorkerDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
         while not self._stop.is_set():
             try:
                 tick_counter += 1
-                now = time.time()
-
-                # Refresh world snapshot in 1 RCON call (falls back to legacy list + per-player data get on old JAR)
-                used_snap = await self.refresh_world_snapshot()
-                if not used_snap and tick_counter % 3 == 1:
-                    await self.refresh_online_players()
-
-                god_timeout = 600 if self.god_mode == "follow" else self.settings.god_idle_timeout_sec
-                if self.god_active and (now - self.god_last_active) >= god_timeout:
-                    await self.dismiss_god(silent=False)
-                elif self.god_active:
-                    await self.rcon.command(
-                        f"execute at {self.god_cfg['mc_name']} run particle minecraft:end_rod ~ ~1.35 ~ 0.45 0.6 0.45 0.015 6 force"
-                    )
-
-                # Clean up expired Guild Guards after 90s
-                if self.guards_despawn_at > 0 and now >= self.guards_despawn_at:
-                    await self.rcon.command("kill @e[tag=mc1_guard]")
-                    self.guards_despawn_at = 0.0
-
-                self._maybe_emit_metrics(now)
-                await self._tick_workers(now)
-                await self._tick_odette_offers(now)
-
-                if not self.online_players:
-                    self.first_player_seen_at = 0.0
-                    # Despawn all active Fake Player Roaming NPCs when 0 real players are online
-                    # so MC server PAUSE_WHEN_EMPTY_SECONDS & mc-backup idle pause still work!
-                    if self.active_roaming:
-                        for nid, act in list(self.active_roaming.items()):
-                            await self._despawn_roaming(act)
-                            self.active_roaming.pop(nid, None)
-                        log.info("Despawned active Roaming Fake Players (server empty).")
-                    if self.active_roles:
-                        for nid, ract in list(self.active_roles.items()):
-                            await self._despawn_role_npc(nid, ract)
-                            self.active_roles.pop(nid, None)
-                        log.info("Despawned active Merchant Fake Players (server empty).")
-                    await asyncio.sleep(6.0)
-                    continue
-
-                if self.first_player_seen_at == 0.0:
-                    self.first_player_seen_at = now
-                online_lower = {op.lower() for op in self.online_players}
-                for op_key in online_lower:
-                    self.player_joined_at.setdefault(op_key, now)
-                for stale_key in [k for k in self.player_joined_at if k not in online_lower]:
-                    self.player_joined_at.pop(stale_key, None)
-
-                # Refresh online player coordinates (skipped when snapshot already populated them) & sync sleep %
-                if not used_snap:
-                    for p in list(self.online_players):
-                        await self.get_player_pos(p)
-                await self._sync_real_player_sleep_percentage()
-                await self._maybe_sync_traitor_tags(now)
-
-                # 1. Monitor Roaming NPCs across Overworld & Nether (Fake Players driven by mc1-human-ai)
-                for npc_id, active in list(self.active_roaming.items()):
-                    if active.is_companion:
-                        if active.owner_player.lower() not in online_lower:
-                            await self._pause_companion_for_player(active.owner_player)
-                            continue
-                        active.companion_seen_at = now
-                        if self._owner_changed_dimension(active):
-                            await self._pause_companion_for_player(active.owner_player)
-                            await self._resume_companion_for_player(active.owner_player)
-                            continue
-                    epos = await self.get_roaming_pos(active)
-                    if epos is None:
-                        self.active_roaming.pop(npc_id, None)
-                        if active.is_companion:
-                            await self._despawn_roaming(active)
-                        log.info("Roaming NPC %s despawned or vanished (no loot).", npc_id)
-                        continue
-
-                    active.x, active.y, active.z = epos
-                    if active.spar_player:
-                        await self._tick_spar(active, now)
-                        continue
-                    nearest_player, nearest_dist = self._nearest_player_in_dim(epos, active.dimension)
-                    cfg = self.roaming_cfgs[npc_id]
-                    target_sel = active.mc_name if active.is_fake_player else active.tag
-                    if nearest_player and nearest_dist <= 36.0:
-                        aura = self._default_roaming_aura(npc_id, cfg)
-                        await self.rcon.command(f"execute at {target_sel} run particle {aura} force")
-
-                    foe, foe_dist = self._fight_foe(active, nearest_player, nearest_dist)
-                    if active.stance == "hostile" and foe and foe_dist <= 28.0:
-                        await run_tactical_combat_tick(
-                            self.rcon,
-                            npc_id,
-                            target_sel,
-                            {**cfg, "dimension": active.dimension},
-                            epos,
-                            foe,
-                            foe_dist,
-                            active.combat_state,
-                            pvp_blink_cooldown_percent=self.settings.pvp_blink_cooldown_percent,
-                        )
-
-                    for p, (px, py, pz, pdim) in self.player_positions.items():
-                        if pdim != active.dimension:
-                            continue
-                        d = self._dist((px, py, pz), epos)
-                        if active.is_fake_player and d <= 48.0 and p not in active.skin_synced_players:
-                            active.skin_synced_players.add(p)
-                            src_skin = str(cfg.get("skin_source", active.mc_name))
-                            await self.rcon.command(
-                                self._skin_set_command(active.mc_name, src_skin, npc_id=active.npc_id)
-                            )
-                        if d <= 20.0 and p not in active.warned_players:
-                            active.warned_players.add(p)
-                            active.warned_at[p] = now
-                            active.last_interaction = now
-                            enc_line = active.custom_taunt or self._pick_variant(
-                                npc_id, "encounter_line", cfg.get("encounter_line")
-                            )
-                            await self.rcon.npc_say(
-                                p,
-                                active.display_name,
-                                cfg["title"],
-                                cfg["chat_color"],
-                                enc_line,
-                                cfg["icon"],
-                                to_player=p,
-                                origin=target_sel,
-                                radius=28,
-                                bubble_host=active.mc_name,
-                                ambient=not active.is_bandit,
-                            )
-                        if (
-                            active.is_bandit
-                            and active.stance == "warning"
-                            and p in active.warned_players
-                            and p.lower() not in self._player_chat_busy  # an answer is on its way
-                            and not self._spar_of(p)
-                        ):
-                            rel_b = await self.memory.get_relationship(active.npc_id, p)
-                            patience_sec, trig_dist = bandit_aggro_profile(
-                                active.npc_id,
-                                int(rel_b.get("trust_score", 0)),
-                                int(rel_b.get("grudge_score", 0)),
-                            )
-                            if d <= trig_dist and (now - active.warned_at.get(p, active.spawned_at)) >= patience_sec:
-                                await self._escalate_roaming_to_combat(active, p)
-
-                    if active.is_companion and active.companion_expires_at > 0:
-                        if await self._tick_companion_v2_expiry(active, now):
-                            continue
-
-                    if active.stance == "hostile" and nearest_player and nearest_dist <= 64.0:
-                        active.last_interaction = now
-                    if self._standoff_is_over(active, now):
-                        await self.rcon.system_notice_near(
-                            active.mc_name, 28, self._msg("bandit_slipped_away", npc=cfg["display_name"])
-                        )
-                        self.active_roaming.pop(npc_id, None)
-                        await self._despawn_roaming(active)
-                        continue
-                    if (not self._should_skip_roaming_idle_despawn(active)) and (now - active.last_interaction) >= self.settings.roaming_despawn_idle_sec:
-                        await self._despawn_roaming(active)
-                        self.active_roaming.pop(npc_id, None)
-
-                # 1B. Auto-close stale or orphaned Ascension Trials & enforce Bram contract expirations
-                await self._cleanup_stale_trials(now)
-                await self._tick_companion_contracts(now)
-                await self._tick_builder_contracts(now)
-                await self._tick_owed_items()
-                await self._tick_letters(now)
-                await self._tick_window_prices()
-
-                # 2. Monitor Special Guild NPCs across Overworld, Nether & End (Human-Skinned Fake Players!)
-                for npc_id, cfg in self.role_cfgs.items():
-                    mc_name = str(cfg.get("mc_name", npc_id.capitalize()))
-                    npc_dim = cfg.get("dimension", "minecraft:overworld")
-                    active_role = self.active_roles.get(npc_id)
-                    if not active_role:
-                        continue
-                    epos = await self.get_role_pos(npc_id)
-                    if not epos:
-                        gone = self._msg("merchant_gone", npc=cfg["display_name"])
-                        await self.rcon.system_notice_near(f"@e[tag={active_role.tag},limit=1]", 48, gone, ambient=True)
-                        await self._despawn_role_npc(npc_id, active_role)
-                        self.active_roles.pop(npc_id, None)
-                        continue
-                    active_role.x, active_role.y, active_role.z = epos
-                    # Sync custom Fantasy skin once when a player enters tracking range (<= 48 blocks)
-                    for p, (px, py, pz, pdim) in self.player_positions.items():
-                        if pdim == npc_dim and p not in active_role.skin_synced_players:
-                            if self._dist((px, py, pz), epos) <= 48.0:
-                                active_role.skin_synced_players.add(p)
-                                src_skin = str(cfg.get("skin_source", mc_name))
-                                await self.rcon.command(
-                                    self._skin_set_command(mc_name, src_skin, npc_id=npc_id)
-                                )
-                    _, nd_check = self._nearest_player_in_dim(epos, npc_dim)
-                    if nd_check <= 36.0 and cfg.get("aura_particle"):
-                        await self.rcon.command(f"execute at {mc_name} run particle {cfg['aura_particle']} force")
-                    if not active_role.permanent and now >= active_role.depart_at:
-                        if nd_check <= 6.0:
-                            active_role.depart_at = now + 90.0
-                        else:
-                            dep_line = self._pick_variant(
-                                npc_id,
-                                "departure_line",
-                                cfg.get("departure_line"),
-                                f"{cfg['display_name']} departs for distant lands.",
-                            )
-                            await self.rcon.npc_say(
-                                "@a",
-                                cfg["display_name"],
-                                cfg["title"],
-                                cfg["chat_color"],
-                                dep_line,
-                                cfg["icon"],
-                                origin=mc_name,
-                                radius=48,
-                                ambient=True,
-                            )
-                            await self._despawn_role_npc(npc_id, active_role)
-                            self.active_roles.pop(npc_id, None)
-                            log.info("Visiting Guild NPC %s departed gracefully.", npc_id)
-                            continue
-
-                    # Note: Merchant assault penalties are handled strictly via `MERCHANT_ASSAULT` events
-                    # from mc1-human-ai (fires ONLY when a REAL player strikes a Merchant — NEVER on mob/env/NPC damage!).
-
-                # 3. MSPT load-shedding brake (G4) + Natural visiting schedule for Special Guild NPCs
-                mspt_paused, _ = await self._check_mspt_brake(now)
-                await self._tick_residents(now)
-                if not mspt_paused:
-                    await self._tick_quest_returns(now)
-                    await self._maybe_spawn_natural_role_npc(now)
-
-                # 4. Spawn new Roaming NPC periodically (per-player 180s join grace checked inside _is_player_protected_from_pvp_spawn)
-                if not mspt_paused:
-                    await self._maybe_spawn_roaming_npc(now)
-
-                # 4B. Dynamic World Events (Merchant Ambush, Grand Caravan, Crimson Hunt) + Day/Night Routines!
-                if not mspt_paused:
-                    await self._maybe_trigger_world_event(now)
-                if tick_counter % 6 == 0:
-                    await self._tick_day_night_routines(now)
-
-                # 4C. Visible Faction Rivalries (NPC-vs-NPC live skirmish!) & Ambient Guild Banter
-                if (now - self.last_skirmish_at) >= 150.0 and len(self.active_roaming) >= 2:
-                    await self._maybe_faction_skirmish(now)
-                if (now - self.last_banter_at) >= 180.0 and len(self.active_roles) >= 2:
-                    await self._maybe_ambient_npc_banter(now)
-
-                # 5. Aldric's private crow letters (HT.6, 60s cadence + ready queue)
-                await self._tick_quest_ravens(now)
-
-                # 6. Deferred low-priority LLM Strategic Reflection drain (non-blocking background task!)
-                if tick_counter % 10 == 0:
-                    self._kick_reflection()
-
-                # 7. Periodic SQLite snapshot backup (every 6h; retry in 5m on error) & daily prune (retry in 10m on error)
-                await self._maybe_run_db_maintenance(now)
-
+                await self._sync_spawn_mode()
+                if self._spawn_needs_startup and not self._spawn_suppressed:
+                    await self.startup_cleanup()
+                await self._director_tick(tick_counter)
             except Exception as exc:  # noqa: BLE001
                 log.warning("World Director tick error: %s", exc)
-
             await asyncio.sleep(3.0)
+
+    @npc_operation
+    async def _director_tick(self, tick_counter: int) -> None:
+        if self._spawn_suppressed:
+            await self.refresh_world_snapshot()
+            await self._sync_real_player_sleep_percentage()
+            return
+        now = time.time()
+
+        # Refresh world snapshot in 1 RCON call (falls back to legacy list + per-player data get on old JAR)
+        used_snap = await self.refresh_world_snapshot()
+        if not used_snap and tick_counter % 3 == 1:
+            await self.refresh_online_players()
+
+        god_timeout = 600 if self.god_mode == "follow" else self.settings.god_idle_timeout_sec
+        if self.god_active and (now - self.god_last_active) >= god_timeout:
+            await self.dismiss_god(silent=False)
+        elif self.god_active:
+            await self.rcon.command(
+                f"execute at {self.god_cfg['mc_name']} run particle minecraft:end_rod ~ ~1.35 ~ 0.45 0.6 0.45 0.015 6 force"
+            )
+
+        # Clean up expired Guild Guards after 90s
+        if self.guards_despawn_at > 0 and now >= self.guards_despawn_at:
+            await self.rcon.command("kill @e[tag=mc1_guard]")
+            self.guards_despawn_at = 0.0
+
+        self._maybe_emit_metrics(now)
+        await self._tick_workers(now)
+        await self._tick_odette_offers(now)
+
+        if not self.online_players:
+            self.first_player_seen_at = 0.0
+            # Despawn all active Fake Player Roaming NPCs when 0 real players are online
+            # so MC server PAUSE_WHEN_EMPTY_SECONDS & mc-backup idle pause still work!
+            if self.active_roaming:
+                for nid, act in list(self.active_roaming.items()):
+                    await self._despawn_roaming(act)
+                    self.active_roaming.pop(nid, None)
+                log.info("Despawned active Roaming Fake Players (server empty).")
+            if self.active_roles:
+                for nid, ract in list(self.active_roles.items()):
+                    await self._despawn_role_npc(nid, ract)
+                    self.active_roles.pop(nid, None)
+                log.info("Despawned active Merchant Fake Players (server empty).")
+            return
+
+        if self.first_player_seen_at == 0.0:
+            self.first_player_seen_at = now
+        online_lower = {op.lower() for op in self.online_players}
+        for op_key in online_lower:
+            self.player_joined_at.setdefault(op_key, now)
+        for stale_key in [k for k in self.player_joined_at if k not in online_lower]:
+            self.player_joined_at.pop(stale_key, None)
+
+        # Refresh online player coordinates (skipped when snapshot already populated them) & sync sleep %
+        if not used_snap:
+            for p in list(self.online_players):
+                await self.get_player_pos(p)
+        await self._sync_real_player_sleep_percentage()
+        await self._maybe_sync_traitor_tags(now)
+
+        # 1. Monitor Roaming NPCs across Overworld & Nether (Fake Players driven by mc1-human-ai)
+        for npc_id, active in list(self.active_roaming.items()):
+            if active.is_companion:
+                if active.owner_player.lower() not in online_lower:
+                    await self._pause_companion_for_player(active.owner_player)
+                    continue
+                active.companion_seen_at = now
+                if self._owner_changed_dimension(active):
+                    await self._pause_companion_for_player(active.owner_player)
+                    await self._resume_companion_for_player(active.owner_player)
+                    continue
+            epos = await self.get_roaming_pos(active)
+            if epos is None:
+                self.active_roaming.pop(npc_id, None)
+                if active.is_companion:
+                    await self._despawn_roaming(active)
+                log.info("Roaming NPC %s despawned or vanished (no loot).", npc_id)
+                continue
+
+            active.x, active.y, active.z = epos
+            if active.spar_player:
+                await self._tick_spar(active, now)
+                continue
+            nearest_player, nearest_dist = self._nearest_player_in_dim(epos, active.dimension)
+            cfg = self.roaming_cfgs[npc_id]
+            target_sel = active.mc_name if active.is_fake_player else active.tag
+            if nearest_player and nearest_dist <= 36.0:
+                aura = self._default_roaming_aura(npc_id, cfg)
+                await self.rcon.command(f"execute at {target_sel} run particle {aura} force")
+
+            foe, foe_dist = self._fight_foe(active, nearest_player, nearest_dist)
+            if active.stance == "hostile" and foe and foe_dist <= 28.0:
+                await run_tactical_combat_tick(
+                    self.rcon,
+                    npc_id,
+                    target_sel,
+                    {**cfg, "dimension": active.dimension},
+                    epos,
+                    foe,
+                    foe_dist,
+                    active.combat_state,
+                    pvp_blink_cooldown_percent=self.settings.pvp_blink_cooldown_percent,
+                )
+
+            for p, (px, py, pz, pdim) in self.player_positions.items():
+                if pdim != active.dimension:
+                    continue
+                d = self._dist((px, py, pz), epos)
+                if active.is_fake_player and d <= 48.0 and p not in active.skin_synced_players:
+                    active.skin_synced_players.add(p)
+                    src_skin = str(cfg.get("skin_source", active.mc_name))
+                    await self.rcon.command(
+                        self._skin_set_command(active.mc_name, src_skin, npc_id=active.npc_id)
+                    )
+                if d <= 20.0 and p not in active.warned_players:
+                    active.warned_players.add(p)
+                    active.warned_at[p] = now
+                    active.last_interaction = now
+                    enc_line = active.custom_taunt or self._pick_variant(
+                        npc_id, "encounter_line", cfg.get("encounter_line")
+                    )
+                    await self.rcon.npc_say(
+                        p,
+                        active.display_name,
+                        cfg["title"],
+                        cfg["chat_color"],
+                        enc_line,
+                        cfg["icon"],
+                        to_player=p,
+                        origin=target_sel,
+                        radius=28,
+                        bubble_host=active.mc_name,
+                        ambient=not active.is_bandit,
+                    )
+                if (
+                    active.is_bandit
+                    and active.stance == "warning"
+                    and p in active.warned_players
+                    and p.lower() not in self._player_chat_busy  # an answer is on its way
+                    and not self._spar_of(p)
+                ):
+                    rel_b = await self.memory.get_relationship(active.npc_id, p)
+                    patience_sec, trig_dist = bandit_aggro_profile(
+                        active.npc_id,
+                        int(rel_b.get("trust_score", 0)),
+                        int(rel_b.get("grudge_score", 0)),
+                    )
+                    if d <= trig_dist and (now - active.warned_at.get(p, active.spawned_at)) >= patience_sec:
+                        await self._escalate_roaming_to_combat(active, p)
+
+            if active.is_companion and active.companion_expires_at > 0:
+                if await self._tick_companion_v2_expiry(active, now):
+                    continue
+
+            if active.stance == "hostile" and nearest_player and nearest_dist <= 64.0:
+                active.last_interaction = now
+            if self._standoff_is_over(active, now):
+                await self.rcon.system_notice_near(
+                    active.mc_name, 28, self._msg("bandit_slipped_away", npc=cfg["display_name"])
+                )
+                self.active_roaming.pop(npc_id, None)
+                await self._despawn_roaming(active)
+                continue
+            if (not self._should_skip_roaming_idle_despawn(active)) and (now - active.last_interaction) >= self.settings.roaming_despawn_idle_sec:
+                await self._despawn_roaming(active)
+                self.active_roaming.pop(npc_id, None)
+
+        # 1B. Auto-close stale or orphaned Ascension Trials & enforce Bram contract expirations
+        await self._cleanup_stale_trials(now)
+        await self._tick_companion_contracts(now)
+        await self._tick_builder_contracts(now)
+        await self._tick_owed_items()
+        await self._tick_letters(now)
+        await self._tick_window_prices()
+
+        # 2. Monitor Special Guild NPCs across Overworld, Nether & End (Human-Skinned Fake Players!)
+        for npc_id, cfg in self.role_cfgs.items():
+            mc_name = str(cfg.get("mc_name", npc_id.capitalize()))
+            npc_dim = cfg.get("dimension", "minecraft:overworld")
+            active_role = self.active_roles.get(npc_id)
+            if not active_role:
+                continue
+            epos = await self.get_role_pos(npc_id)
+            if not epos:
+                gone = self._msg("merchant_gone", npc=cfg["display_name"])
+                await self.rcon.system_notice_near(f"@e[tag={active_role.tag},limit=1]", 48, gone, ambient=True)
+                await self._despawn_role_npc(npc_id, active_role)
+                self.active_roles.pop(npc_id, None)
+                continue
+            active_role.x, active_role.y, active_role.z = epos
+            # Sync custom Fantasy skin once when a player enters tracking range (<= 48 blocks)
+            for p, (px, py, pz, pdim) in self.player_positions.items():
+                if pdim == npc_dim and p not in active_role.skin_synced_players:
+                    if self._dist((px, py, pz), epos) <= 48.0:
+                        active_role.skin_synced_players.add(p)
+                        src_skin = str(cfg.get("skin_source", mc_name))
+                        await self.rcon.command(
+                            self._skin_set_command(mc_name, src_skin, npc_id=npc_id)
+                        )
+            _, nd_check = self._nearest_player_in_dim(epos, npc_dim)
+            if nd_check <= 36.0 and cfg.get("aura_particle"):
+                await self.rcon.command(f"execute at {mc_name} run particle {cfg['aura_particle']} force")
+            if not active_role.permanent and now >= active_role.depart_at:
+                if nd_check <= 6.0:
+                    active_role.depart_at = now + 90.0
+                else:
+                    dep_line = self._pick_variant(
+                        npc_id,
+                        "departure_line",
+                        cfg.get("departure_line"),
+                        f"{cfg['display_name']} departs for distant lands.",
+                    )
+                    await self.rcon.npc_say(
+                        "@a",
+                        cfg["display_name"],
+                        cfg["title"],
+                        cfg["chat_color"],
+                        dep_line,
+                        cfg["icon"],
+                        origin=mc_name,
+                        radius=48,
+                        ambient=True,
+                    )
+                    await self._despawn_role_npc(npc_id, active_role)
+                    self.active_roles.pop(npc_id, None)
+                    log.info("Visiting Guild NPC %s departed gracefully.", npc_id)
+                    continue
+
+            # Note: Merchant assault penalties are handled strictly via `MERCHANT_ASSAULT` events
+            # from mc1-human-ai (fires ONLY when a REAL player strikes a Merchant — NEVER on mob/env/NPC damage!).
+
+        # 3. MSPT load-shedding brake (G4) + Natural visiting schedule for Special Guild NPCs
+        mspt_paused, _ = await self._check_mspt_brake(now)
+        await self._tick_residents(now)
+        if not mspt_paused:
+            await self._tick_quest_returns(now)
+            await self._maybe_spawn_natural_role_npc(now)
+
+        # 4. Spawn new Roaming NPC periodically (per-player 180s join grace checked inside _is_player_protected_from_pvp_spawn)
+        if not mspt_paused:
+            await self._maybe_spawn_roaming_npc(now)
+
+        # 4B. Dynamic World Events (Merchant Ambush, Grand Caravan, Crimson Hunt) + Day/Night Routines!
+        if not mspt_paused:
+            await self._maybe_trigger_world_event(now)
+        if tick_counter % 6 == 0:
+            await self._tick_day_night_routines(now)
+
+        # 4C. Visible Faction Rivalries (NPC-vs-NPC live skirmish!) & Ambient Guild Banter
+        if (now - self.last_skirmish_at) >= 150.0 and len(self.active_roaming) >= 2:
+            await self._maybe_faction_skirmish(now)
+        if (now - self.last_banter_at) >= 180.0 and len(self.active_roles) >= 2:
+            await self._maybe_ambient_npc_banter(now)
+
+        # 5. Aldric's private crow letters (HT.6, 60s cadence + ready queue)
+        await self._tick_quest_ravens(now)
+
+        # 6. Deferred low-priority LLM Strategic Reflection drain (non-blocking background task!)
+        if tick_counter % 10 == 0:
+            self._kick_reflection()
+
+        # 7. Periodic SQLite snapshot backup (every 6h; retry in 5m on error) & daily prune (retry in 10m on error)
+        await self._maybe_run_db_maintenance(now)
 
     async def _abandon_quest_with_lock(self, player: str, quest: dict[str, Any]) -> bool:
         """Atomically abandon a quest under `_quest_lock` and start a 30m same-NPC cooldown (0 rep loss)."""

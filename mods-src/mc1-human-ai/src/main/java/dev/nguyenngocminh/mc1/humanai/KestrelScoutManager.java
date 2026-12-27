@@ -191,6 +191,7 @@ public final class KestrelScoutManager {
             int paidEmeralds
     ) {
         if (server == null || manager == null) return "ERR no_server";
+        if (manager.spawnControl.policy.suppressed()) return "ERR NPC_SUPPRESSED_OR_STALE";
         if (!flagEnabled) return "ERR flag_off";
         String dimId = "minecraft:overworld";
         ServerLevel lvl = WorkerContractManager.resolveLevelPublic(server, dimId);
@@ -237,6 +238,7 @@ public final class KestrelScoutManager {
             int paidEmeralds
     ) {
         if (server == null || manager == null) return "ERR no_server";
+        if (manager.spawnControl.policy.suppressed()) return "ERR NPC_SUPPRESSED_OR_STALE";
         if (!flagEnabled) return "ERR flag_off";
         H4KestrelPolicy.ServiceType service = H4KestrelPolicy.parseService(serviceRaw);
         String target = H4KestrelPolicy.normalizeTarget(targetRaw);
@@ -349,6 +351,23 @@ public final class KestrelScoutManager {
     }
 
     /** Ends a trip early and pays back the part not done. The caller must not refund on its own. */
+    public void cancelForSpawnToggle(MinecraftServer server) {
+        for (ScoutTrip t : trips.values()) {
+            if (!t.delivered && t.closeReason.isEmpty()) {
+                ServerPlayer bot = manager.findOnlinePlayer(server, BOT_NAME);
+                if (bot instanceof carpet.patches.EntityPlayerMPFake) bot.addTag(NpcSpawnControl.OWNED);
+                int refund = t.service == H4KestrelPolicy.ServiceType.GUIDE ? guideRefund(t) : t.paidEmeralds;
+                closeWithRefund(server, t, "spawn_toggle", refund);
+            }
+        }
+    }
+
+    public void returnSuppressedHoldings(MinecraftServer server) {
+        for (ScoutTrip t : trips.values()) {
+            if (!t.closeReason.isEmpty()) deliverTripIfReady(server, t, System.currentTimeMillis());
+        }
+    }
+
     public String cancelTrip(MinecraftServer server, String tripId) {
         ScoutTrip t = trips.get(tripId);
         if (t == null) return "ERR not_found";
@@ -396,7 +415,7 @@ public final class KestrelScoutManager {
     private void stopLeading(MinecraftServer server, String tripId) {
         NpcNavigator.NavSession ns = guideSessions.remove(tripId);
         ServerPlayer bot = (ns == null || server == null) ? null : manager.findOnlinePlayer(server, BOT_NAME);
-        if (bot != null) {
+        if (bot instanceof carpet.patches.EntityPlayerMPFake) {
             manager.getNavigator().dismountAndRemoveTempMount(bot, ns);
             standStill(bot);
         }

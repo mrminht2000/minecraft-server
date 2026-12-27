@@ -263,7 +263,7 @@ class TestH6BramV2(unittest.IsolatedAsyncioTestCase):
         async def say(*a, **_: object) -> None:
             said.append(str(a[4]))
 
-        rc.npc_say = say  # type: ignore[method-assign]
+        d.rcon.npc_say = say  # type: ignore[method-assign]  # director command-gate facade
 
         async def turn(text: str) -> tuple[str, list[str]]:
             said.clear()
@@ -336,7 +336,7 @@ class TestH6BramV2(unittest.IsolatedAsyncioTestCase):
         async def notice(*a, **_: object) -> None:
             said.append(str(a[1]))
 
-        rc.npc_say, rc.system_notice = say, notice  # type: ignore[method-assign]
+        d.rcon.npc_say, d.rcon.system_notice = say, notice  # type: ignore[method-assign]
 
         async def turn(text: str) -> tuple[str, list[str]]:
             said.clear()
@@ -422,7 +422,7 @@ class TestH6BramV2(unittest.IsolatedAsyncioTestCase):
         async def say(*a, **_: object) -> None:
             said.append(str(a[4]))
 
-        rc.npc_say = say  # type: ignore[method-assign]
+        d.rcon.npc_say = say  # type: ignore[method-assign]
         await d._deliver_worker_join_notices("P01")
         text = " ".join(said)
         for part in ("Blueprint old mansion: 9 of 90", "Oak Planks", "1 64 -2"):

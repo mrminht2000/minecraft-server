@@ -55,6 +55,21 @@ def _atomic_write(fn):
     return wrapper
 
 
+async def await_owned_write(coro):
+    """Drain a bounded SQLite operation before propagating cancellation; never detach it."""
+    task = asyncio.create_task(coro)
+    cancelled = False
+    while not task.done():
+        try:
+            await asyncio.shield(task)
+        except asyncio.CancelledError:
+            cancelled = True
+    result = task.result()
+    if cancelled:
+        raise asyncio.CancelledError
+    return result
+
+
 class MemoryStore:
     def __init__(self, db_path: Path) -> None:
         self.db_path = db_path
@@ -1098,6 +1113,7 @@ class MemoryStore:
             rows = await cur.fetchall()
         return [int(r["won"]) for r in rows]
 
+    @_atomic_write
     async def set_kv(self, key: str, value: Any) -> None:
         await self._put_kv(key, value)
         await self._db.commit()
@@ -1150,6 +1166,92 @@ class MemoryStore:
         tokens = await self._insert_owed(player, items, quest_id)
         await self._db.commit()
         return tokens
+
+    async def get_purchase_claims(self) -> list[tuple[str, dict[str, Any]]]:
+        assert self._db is not None
+        async with self._db.execute("SELECT key, value_json FROM kv_state WHERE key GLOB 'npc_purchase:*'") as cur:
+            return [(row["key"], json.loads(row["value_json"])) for row in await cur.fetchall()]
+
+    async def get_pending_odette_credits(self) -> list[tuple[str, dict[str, Any]]]:
+        assert self._db is not None
+        async with self._db.execute("SELECT key, value_json FROM kv_state WHERE key GLOB 'odette_daily:*'") as cur:
+            states = [(row["key"].split(":", 1)[1], json.loads(row["value_json"])) for row in await cur.fetchall()]
+        return [(player, state) for player, state in states if state.get("status") == "crediting"]
+
+    @_atomic_write
+    async def finish_purchase(self, key: str, refunds: list[tuple[str, str, int]], *, kv=None, committed=None) -> None:
+        """Claim -> owed/contract transfer in one transaction; repeated recovery cannot mint refunds."""
+        assert self._db is not None
+        try:
+            claim = await self.get_kv(key)
+            if claim is not None:
+                for player, item, count in refunds:
+                    await self._insert_owed(player, [(item, count)])
+                await self._db.execute("DELETE FROM kv_state WHERE key = ?", (key,))
+            for state_key, value in (kv or {}).items():
+                await self._put_kv(state_key, value)
+            await self._db.commit()
+            if committed is not None:
+                committed()
+        except BaseException:
+            async def resolve_outcome():
+                # aiosqlite executes queued COMMIT even if its waiter is cancelled.
+                # FIFO rollback/readback confirms which side owns the debit while
+                # _write_lock remains held. A failed await is not proof of rollback.
+                await self._db.rollback()
+                transferred = await self.get_kv(key) is None
+                for state_key, value in (kv or {}).items():
+                    transferred = transferred and await self.get_kv(state_key) == value
+                if transferred and committed is not None:
+                    committed()
+            await await_owned_write(resolve_outcome())
+            raise
+
+    @_atomic_write
+    async def cancel_spawn_contracts(self, epoch: int) -> None:
+        """Cancel old population contracts + refund unused prepaid companion turns atomically.
+
+        Java settles workers/Bram escrow separately. Already-used companion time is not
+        refunded (same as ordinary dismissal). Long-term progression/economy is untouched.
+        Letters on their way and the fee of a building job cut short are paid back as well.
+        """
+        assert self._db is not None
+        try:
+            if await self.get_kv("spawn_settled_epoch") == epoch:
+                return
+            for key in ("active_companions", "paused_companions"):
+                records = await self.get_kv(key, {})
+                if not isinstance(records, dict):
+                    raise ValueError("Malformed companion contracts; refusing to discard them")
+                for meta in records.values():
+                    owner = str(meta.get("owner", ""))
+                    amount = int(meta.get("prepaid_emeralds", 0))
+                    if amount > 0:
+                        if not re.fullmatch(r"[A-Za-z0-9_]{1,16}", owner):
+                            raise ValueError("Invalid companion refund owner")
+                        blocks, loose = divmod(amount, 9)
+                        await self._insert_owed(owner, [("minecraft:emerald_block", blocks), ("minecraft:emerald", loose)])
+                await self._put_kv(key, {})
+            fees: dict[str, int] = {}
+            for key in ("active_builders", "bram_v2_contracts"):  # never both for one job
+                for owner, info in (await self.get_kv(key, {}) or {}).items():
+                    owner = str(info.get("owner") or owner)
+                    fees[owner] = max(fees.get(owner, 0), int(info.get("job_fee") or 0))
+            for letter in (await self.get_kv("guild_letters", {}) or {}).values():
+                fees[str(letter["player"])] = fees.get(str(letter["player"]), 0) + int(letter["fee"])
+            for owner, amount in fees.items():
+                if amount > 0:
+                    if not re.fullmatch(r"[A-Za-z0-9_]{1,16}", owner):
+                        raise ValueError("Invalid refund owner")
+                    blocks, loose = divmod(amount, 9)
+                    await self._insert_owed(owner, [("minecraft:emerald_block", blocks), ("minecraft:emerald", loose)])
+            for key in ("active_builders", "bram_v2_contracts", "odette_offers", "guild_letters", "guild_residents"):
+                await self._put_kv(key, {})
+            await self._put_kv("spawn_settled_epoch", epoch)
+            await self._db.commit()
+        except BaseException:
+            await self._db.rollback()
+            raise
 
     async def get_owed(self) -> list[dict[str, Any]]:
         assert self._db is not None

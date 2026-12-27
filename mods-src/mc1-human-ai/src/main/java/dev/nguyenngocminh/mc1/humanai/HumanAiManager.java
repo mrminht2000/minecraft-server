@@ -276,6 +276,35 @@ public final class HumanAiManager {
         return spars;
     }
 
+    public final NpcSpawnControl spawnControl = new NpcSpawnControl(this);
+
+    /** Positive project registration, not merely a reserved persona name or any Carpet bot. */
+    public boolean isRegisteredProjectNpc(ServerPlayer p) {
+        String key = p.getScoreboardName().toLowerCase(Locale.ROOT);
+        return active.containsKey(key) || merchantBindings.containsKey(key) || godHovers.containsKey(key)
+                || builderManager.isManagedBuilder(key) || WorkerContractManager.isRegisteredWorkerName(key)
+                || (p.getTeam() != null && p.getTeam().getName().startsWith("mc1_"));
+    }
+
+    public void cancelNpcWork(MinecraftServer server) {
+        spars.stop(""); // the player gets back what he had, before his opponent goes
+        builderManager.cancelForSpawnToggle(server);
+        workerManager.cancelForSpawnToggle(server);
+        kestrelManager.cancelForSpawnToggle(server);
+        campManager.teardownAll();
+        revertAllTempBlocks();
+        godTrails.clear();
+        secondWindArmed.clear();
+    }
+
+    public boolean npcSettlementSaved(MinecraftServer server) {
+        SaveGuard.SaveOutcome outcome = SaveGuard.flushSavedLevels(server, true, true);
+        return !outcome.hasSkippedGuardedLevel()
+                && builderManager.persistAfterSave(server, outcome, true, true)
+                && workerManager.persistAfterSave(server, outcome, true, true)
+                && kestrelManager.saveTrips(server);
+    }
+
     public NpcNavigator getNavigator() {
         return navigator;
     }
@@ -2395,6 +2424,14 @@ public final class HumanAiManager {
 
     public void tick(MinecraftServer server) {
         serverTick++;
+        spars.tick(); // also while NPCs are switched off: the rest after a duel, when nothing hurts him, must end
+        if (spawnControl.policy.suppressed()) {
+            if (serverTick % 20L == 0L) {
+                tickPlayerActivities(server);
+                spawnControl.tick(server);
+            }
+            return;
+        }
         processPendingPlacements(server);
         if (serverTick % 20L == 0L) {
             tickPlayerActivities(server);
@@ -2423,7 +2460,6 @@ public final class HumanAiManager {
             NpcSpawnNeutrality.keepRested(server.getPlayerList().getPlayers());
         }
         idleLife.tick(server, merchantBindings.keySet(), merchantWalks.keySet(), this, serverTick);
-        spars.tick();
         if (active.isEmpty()) {
             return;
         }

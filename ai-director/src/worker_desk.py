@@ -6,6 +6,9 @@ employer never takes control away from the owner. Players only ever see lines fr
 
 from __future__ import annotations
 
+from .spawn_toggle import npc_operation
+from .purchase_ledger import npc_purchase, transfer_purchase, purchase_handoff_committed
+
 import asyncio
 import json
 import logging
@@ -609,8 +612,11 @@ class WorkerDeskMixin:
         raw = await self.rcon.command("list") or ""
         return {n.strip().lower() for n in raw.split(":", 1)[-1].split(",") if n.strip()}
 
+    @npc_operation
     async def _spawn_worker(self, wid: str, owner: str, wtype: str, pos: tuple[float, float, float, str]) -> bool:
         """Bring the bot into the world at pos. False when every worker seat is taken; it is then called later."""
+        if self._spawn_suppressed:
+            return False
         name = self._worker_name(wid)
         if name.lower() not in await self._online_names():
             seats = parse_record(await self.rcon.command("humanai worker status") or "")
@@ -1539,6 +1545,14 @@ class WorkerDeskMixin:
         await self._save_odette_quest(p, st)
         return True
 
+    async def _settle_odette_credits(self) -> None:
+        """Profile-only idempotent credit; no worker/entity is created, even offline."""
+        for player, state in await self.memory.get_pending_odette_credits():
+            self._odette_daily_state[player.lower()] = state
+            if not await self._complete_odette_daily_quest(player, str(state["qid"])):
+                raise WorkerUnreachable("NPCs suppressed; Odette quest credit settlement pending")
+
+    @npc_purchase
     async def _deliver_odette_goods(self, p: str) -> str:
         async with self._quest_lock:
             st = await self._odette_quest_state(p)
@@ -1547,7 +1561,16 @@ class WorkerDeskMixin:
             need, item = int(st["required_count"]), str(st["target"])
             if not await self.guardrails.take_item(p, item, need):
                 return self._wmsg("odette_missing_goods", count=need, item=item.split(":")[-1].replace("_", " "))
-            st["progress"] = need
+            previous = dict(st)
+            st.update(progress=need, status="crediting")
+            try:
+                # The pending quest credit, not a disappearing NPC, owns the goods.
+                await transfer_purchase(self, kv={f"odette_daily:{p.lower()}": st})
+            except BaseException:
+                if not purchase_handoff_committed():
+                    st.clear()
+                    st.update(previous)
+                raise
             await self._complete_odette_daily_quest(p, str(st["qid"]))
             return self._wmsg("odette_delivered")
 
@@ -2041,7 +2064,7 @@ class WorkerDeskMixin:
         prefix = "humanai mira synccats "
         chunks: list[dict[str, list[str]]] = [{}]
         for item, cats in sorted(self._mira_custom_cats.items()):
-            if len((prefix + json.dumps({**chunks[-1], item: cats}, separators=(",", ":"))).encode()) > MAX_RCON_CMD_BYTES:
+            if len((prefix + json.dumps({**chunks[-1], item: cats}, separators=(",", ":"))).encode()) > MAX_RCON_CMD_BYTES - 64:
                 chunks.append({})
             chunks[-1][item] = cats
         return [prefix + "{}", *(prefix + json.dumps(c, separators=(",", ":")) for c in chunks if c)]

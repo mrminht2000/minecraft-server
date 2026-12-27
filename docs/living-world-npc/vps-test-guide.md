@@ -13,8 +13,8 @@ Dành cho agent thực thi trên VPS. Việc của bạn là chạy thử trên 
 3. Pyflakes, toàn bộ unittest, `docker compose config`.
 4. Khởi động server test với đủ mod trong `mods/server-mods.txt` và jar lấy từ nhánh: 0 lỗi mixin. Chạy `test_hp6` 2 lần, `test-phase-hp.py --mode full`: đạt hết.
 5. Jar và `ai-director` phải lên cùng nhau. Thử thêm hai cách lệch: jar mới với director của `main`, và jar của `main` với director mới. Khởi động được, trò chuyện được, không có vòng lặp lỗi trong log.
-6. Làm mục 2.8, 2.9, rồi 2.5e, 2.5b tới 2.5d, cuối cùng mục 3. Mục 2.1 tới 2.7 đã đạt ở lượt trước thì chỉ chạy lại khi còn thời gian.
-7. Báo ngay khi mục 2.8 và 2.9 xong, không đợi mục 3.
+6. Làm mục 2.8, 2.9, 2.10, rồi 2.5e, 2.5b tới 2.5d, cuối cùng mục 3. Mục 2.1 tới 2.7 đã đạt ở lượt trước thì chỉ chạy lại khi còn thời gian.
+7. Báo ngay khi mục 2.8 tới 2.10 xong, không đợi mục 3.
 
 ## 1. Build
 
@@ -245,6 +245,17 @@ Phần này cần cả jar mới và director mới. Mục nào chỉ client th�
 5. Chỉ khi `BRAM_CONTRACT_V2=true`: việc của A đang nghỉ, A thoát; B thuê, cho nghỉ rồi thoát; A vào lại: `@bram resume` làm tiếp được việc của A, không mất khối nào của cả hai.
 6. Kiểu v1: xác nhận hủy việc rồi tắt director ngay, bật lại: phí được hoàn đúng một lần.
 7. `!quiet` rồi đánh một NPC cướp: hết câu khiêu khích, vẫn thấy cảnh báo, giá và phần thưởng. Chết rồi vào lại: vẫn giữ. `!im lặng`: mở lại.
+
+### 2.10 `!spawntoggle` cùng các tính năng mới
+Đọc `docs/living-world-npc/spawn-toggle.md` trước. Người gõ lệnh phải có trong `OPS_USERS` của server test. Mỗi bước: `on`, chờ `!spawntoggle status` báo hết pending, kiểm tra, rồi `off`.
+1. Khởi động: 0 lỗi mixin (`NpcFakeSpawnMixin`, `NpcAuxiliarySpawnMixin`). Khi đang `off`: thương nhân, NPC PvP, đồng đội, Bram, God và từng loại thợ đều xuất hiện được, và có tag `mc1_owned` (`tag <tên> list`). Log không có `ERR NPC_`.
+2. Đang `!spar garrett 1` thì `on`: Garrett biến mất, máu trở lại như đầu trận. Sau khoảng 5 giây, quái và rơi từ cao gây sát thương bình thường.
+3. Thư mời đang đi thì `on`: hoàn 3 Emerald đúng một lần, thương nhân không tới sau khi `off`.
+4. Bram xây được khoảng nửa cottage thì `on`: phần đã xây còn nguyên, phí của việc đó được hoàn đúng một lần, giàn giáo được dọn.
+5. Có thương nhân ở lại làng thì `on` rồi `off`: anh ta không tự quay lại, mời lại được.
+6. Đồng đội còn số dư, và đồng đội đang nghỉ 10 phút: `on` thì số dư được hoàn đúng một lần. Thuê lại sau `off`: cấp vẫn còn.
+7. Đang mở cửa sổ mua bán hoặc đang trả tiền thì `on`: không mất Emerald, không mất đồ, không nhân đôi.
+8. `on`, tắt director, bật lại, rồi `off`: như trên, không hoàn hai lần.
 
 ## 3. Thử sau, khi mục 2 đạt (bật từng cờ trên server test)
 
