@@ -17,7 +17,8 @@ Nếu lượt 3 chưa chạy xong thì hoàn tất trước: `test_hp6` 5/5, nh�
    - Rowan tới được, mỗi lần cách nhau ít nhất 40 phút. Garrett, Riven và các NPC PvP khác không tới.
    - Ban ngày đoàn buôn tới được. Phục kích và săn đêm không xảy ra.
    - Đang AFK hoặc mới vào dưới 3 phút: Rowan và đoàn buôn cũng không tới.
-5. Đạt hết thì mở PR mới từ `release/jar-phase-h` vào `main`, kèm bảng kết quả. Báo ngay, rồi mới làm mục 3.
+5. NPC PvP không đánh nhau: gọi Vanguard, Duskshot, Riven, Vexia, Kaelen đứng gần nhau và gần người chơi thử trong 5 phút. Log không có `DUEL_START` giữa hai NPC PvP. Rowan gặp Riven thì vẫn đánh như trước.
+6. Đạt hết thì mở PR mới từ `release/jar-phase-h` vào `main`, kèm bảng kết quả. Báo ngay, rồi mới làm mục 3.
 
 ## 1. Build
 

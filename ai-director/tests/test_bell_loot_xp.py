@@ -220,6 +220,33 @@ class TestDirectorBellAndLoot(unittest.IsolatedAsyncioTestCase):
                 self.assertFalse(any("experience_orb" in c or "chestplate" in c for c in await log_for(act)))
 
 
+class TestSkirmishSides(unittest.IsolatedAsyncioTestCase):
+    async def test_pvp_npcs_never_duel_each_other_but_rowan_still_fights_them(self) -> None:
+        logging.disable(logging.CRITICAL)
+        self.addCleanup(logging.disable, logging.NOTSET)
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            director, mem, rcon, _ = await make_director(Path(tmp), rcon=FakeRcon(replies=default_rcon_replies(players=["P01"])))
+            director.player_positions["P01"] = (0.0, 70.0, 0.0, "minecraft:overworld")
+            pvp = [nid for nid, c in director.roaming_cfgs.items() if c.get("is_bandit", True)]
+            self.assertIn("vanguard", pvp)
+
+            async def duels(ids: list[str]) -> list[str]:
+                rcon.log.clear()
+                director._active_skirmish_pairs.clear()
+                director.active_roaming = {i: _npc(i, 3, bandit=i in pvp) for i in ids}
+                for act in director.active_roaming.values():
+                    act.is_fake_player, act.x, act.y, act.z = True, 5.0, 70.0, 0.0
+                with patch("src.world_director.asyncio.sleep", new=AsyncMock()):
+                    await director._maybe_faction_skirmish(time.time())
+                return [c for c in rcon.log if c.startswith("humanai duel")]
+
+            try:
+                self.assertEqual(await duels(pvp), [])
+                self.assertEqual(await duels(["rowan", "riven"]), ["humanai duel Rowan Riven"])
+            finally:
+                await mem.close()
+
+
 async def _value(v):
     return v
 
