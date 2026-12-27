@@ -20,6 +20,11 @@ public final class H5CompanionPolicy {
     public static final int TACTICAL_SCAN_RADIUS = 12;
     public static final double LOW_HP_RETREAT_RATIO = 0.30;
     public static final double FRIENDLY_FIRE_CORRIDOR_RADIUS = 1.35;
+    public static final int HEAL_POTIONS = 6;
+    public static final int BUFF_POTIONS = 4;
+    public static final long REST_DELAY_TICKS = 200L; // 10s without a threat
+    public static final int REST_HEAL_EVERY_TICKS = 100;
+    public static final float REST_HEAL = 1.0f;       // half a heart every 5s
     public static final int EMERALDS_PER_BLOCK = 9;
 
     public enum Tier {
@@ -262,6 +267,16 @@ public final class H5CompanionPolicy {
      */
     public static boolean shouldAssistAgainstMob(boolean isHostileMob, boolean targetsOwner) {
         return isHostileMob || targetsOwner;
+    }
+
+    /** Monsters that leave people alone until provoked: a companion must not start that fight. */
+    public static boolean isNeutralMob(String entityPath) {
+        return "enderman".equals(entityPath) || "zombified_piglin".equals(entityPath);
+    }
+
+    /** Slow recovery while nothing threatens the companion or its owner. */
+    public static boolean healsNow(long ticksSinceThreat, int tickAge) {
+        return ticksSinceThreat >= REST_DELAY_TICKS && tickAge % REST_HEAL_EVERY_TICKS == 0;
     }
 
     /** Returns true if ally at (ax,ay,az) lies inside the segment S->T corridor within allyRadius. */

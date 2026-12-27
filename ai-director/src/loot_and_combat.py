@@ -431,15 +431,15 @@ async def run_tactical_combat_tick(
             state["phase2"] = True
             state["last_ability_at"] = now
             x, y, z = npc_pos
-            await rcon.command(f"execute in minecraft:the_nether run particle minecraft:soul_fire_flame {x:.1f} {y + 1:.1f} {z:.1f} 1.8 1.5 1.8 0.1 80 force")
-            await rcon.command(f"execute in minecraft:the_nether run playsound minecraft:entity.wither.spawn master @a[distance=..48] {x:.1f} {y:.1f} {z:.1f} 0.7 1.1")
+            await rcon.command(f"execute in {dim} run particle minecraft:soul_fire_flame {x:.1f} {y + 1:.1f} {z:.1f} 1.8 1.5 1.8 0.1 80 force")
+            await rcon.command(f"execute in {dim} run playsound minecraft:entity.wither.spawn master @a[distance=..48] {x:.1f} {y:.1f} {z:.1f} 0.7 1.1")
             await rcon.command(f"effect give {target} minecraft:strength 30 0 true")
             await rcon.command(f"effect give {target} minecraft:resistance 25 0 true")
             await rcon.command(f"effect give {target} minecraft:speed 25 0 true")
             cname = snbt_text("Cinder Sentinel", "gold", bold=False)
             for dx in (-3, 3):
                 await rcon.command(
-                    f'execute in minecraft:the_nether run summon minecraft:blaze {x + dx:.1f} {y + 1.5:.1f} {z:.1f} '
+                    f'execute in {dim} run summon minecraft:blaze {x + dx:.1f} {y + 1.5:.1f} {z:.1f} '
                     f'{{CustomName:{cname},CustomNameVisible:1b,Tags:["mc1_minion","mc1_ignis_minion"]}}'
                 )
             await rcon.npc_say(

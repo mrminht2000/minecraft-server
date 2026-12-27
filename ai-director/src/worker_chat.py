@@ -182,6 +182,13 @@ def is_polite_request(message: str) -> bool:
     return bool(re.match(r"(?:can|could|would|will) you\b", _clean(strip_tags(message))))
 
 
+def is_doubtful(message: str) -> bool:
+    """A question or a "don't": never an order. "can you follow me?" still is one."""
+    return (is_question(message) and not is_polite_request(message)) or mentions(
+        message, "no", "not", "never", "don't", "dont", "won't", "can't", "cannot", "không", "đừng", "chưa"
+    )
+
+
 def is_sell_command(message: str) -> bool:
     """The sentence itself orders the sale ("sell wheat", "hãy bán lúa mì"), it does not just talk about selling."""
     return not is_question(message) and bool(re.match(
@@ -515,15 +522,28 @@ def parse_companion_tier(message: str) -> str:
     return "veteran"
 
 
+def parse_companion_order(message: str) -> str:
+    """ "follow" or "dismiss" when the message clearly orders it, for a companion too far away to talk to."""
+    if is_doubtful(message):
+        return ""
+    if mentions(message, "dismiss", "dismissed", "go home", "end contract", "end the contract", "nghỉ đi", "về đi", "giải tán",
+                "hủy hợp đồng", "tạm biệt"):
+        return "dismiss"
+    return "follow" if mentions(message, "follow", "come", "with me", "đi theo", "theo tôi", "theo ta", "lại đây", "qua đây") else ""
+
+
 def parse_companion_renewal_turns(message: str) -> int | None:
-    plain = _clean(message)
+    if is_doubtful(message):
+        return None
+    plain = _clean(strip_tags(message))
     m_hr = re.search(r"(?:gia han|extend|renew)\s+(\d+)\s*(?:tieng|gio|hours?|hrs?|h)\b", plain)
     if m_hr:
         return max(1, int(m_hr.group(1)) * 3)
     m_turn = re.search(r"(?:gia han|extend|renew)\s+(\d+)\s*(?:luot|turns?)?\b", plain)
     if m_turn:
         return max(1, int(m_turn.group(1)))
-    return None
+    # "@sera renew" alone: one turn
+    return 1 if re.fullmatch(r"(?:please )?(?:gia han|extend|renew)(?: (?:the |your |my )?contract| hop dong)?(?: please| nhe| di)?", plain) else None
 
 
 def migrate_legacy_builders_dict(

@@ -1312,6 +1312,13 @@ class MemoryStore:
         await self._db.commit()
         return rec
 
+    async def forgive_nemeses(self, npc_ids: list[str]) -> None:
+        """Friendly NPCs hold no feud: drop the ones recorded before that rule existed."""
+        assert self._db is not None
+        marks = ",".join("?" * len(npc_ids))
+        await self._db.execute(f"UPDATE nemesis_records SET active = 0 WHERE active = 1 AND npc_id IN ({marks})", npc_ids)
+        await self._db.commit()
+
     # --- Deferred Reasoning Queue (Combat Harness + Deep Memory Consolidation) ---
     async def enqueue_reflection(
         self,
