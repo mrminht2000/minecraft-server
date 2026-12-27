@@ -243,6 +243,16 @@ public final class H3DorinPolicyTest {
         check("no_detour_on_stairs", H3DorinPolicy.detourOptions(plan, 10).isEmpty());
         check("no_detour_past_end", H3DorinPolicy.detourOptions(flat, 20).isEmpty());
 
+        // 16. Going on from the end of a tunnel
+        checkEq("end_level_after_stairs", 54, H3DorinPolicy.endY(64, List.of(
+                new H3DorinPolicy.TunnelSegment(H3DorinPolicy.SegmentType.STAIRS_DOWN, H3DorinPolicy.Direction2D.NORTH, 12, H3DorinPolicy.Profile.P2X3),
+                new H3DorinPolicy.TunnelSegment(H3DorinPolicy.SegmentType.HORIZONTAL, H3DorinPolicy.Direction2D.NORTH, 40, H3DorinPolicy.Profile.P2X3),
+                new H3DorinPolicy.TunnelSegment(H3DorinPolicy.SegmentType.STAIRS_UP, H3DorinPolicy.Direction2D.NORTH, 2, H3DorinPolicy.Profile.P2X3))));
+        checkEq("end_level_matches_steps", plain.get(plain.size() - 1).floorY(), H3DorinPolicy.endY(5, flat));
+        check("finished_plan_is_forgotten_when_long", H3DorinPolicy.mayForgetDug(8, 16, 300, 300));
+        check("short_plan_is_kept", !H3DorinPolicy.mayForgetDug(7, 16, 300, 300));
+        check("running_plan_is_kept", !H3DorinPolicy.mayForgetDug(16, 16, 299, 300));
+
         System.out.println("PASS: H3DorinPolicyTest (" + passed + " assertions)");
     }
 }

@@ -170,6 +170,15 @@ public final class DorinMinerManager {
         WorkerContractManager.WorkerContract c = getDorinContract(id);
         if (c == null) return "ERR not_found_or_not_dorin";
         if (!H3DorinPolicy.isValidSegmentLength(length)) return "ERR bad_length_1_1024";
+        if (c.dorinStartPos != null && !c.dorinSegments.isEmpty()) {
+            List<H3DorinPolicy.TunnelStep> steps = getSteps(c, runtimes.computeIfAbsent(c.id, k -> new DorinRuntime()));
+            if (H3DorinPolicy.mayForgetDug(c.dorinSegments.size(), MAX_SEGMENTS, c.dorinStepIdx, steps.size())) {
+                H3DorinPolicy.TunnelStep last = steps.get(steps.size() - 1);
+                c.dorinStartPos = new BlockPos(last.floorX(), last.floorY(), last.floorZ());
+                c.dorinStepIdx = 0;
+                c.dorinSegments.clear();
+            }
+        }
         if (c.dorinSegments.size() >= MAX_SEGMENTS) return "ERR too_many_segments";
         H3DorinPolicy.SegmentType type = H3DorinPolicy.parseSegmentType(typeRaw);
         H3DorinPolicy.Direction2D dir = H3DorinPolicy.parseDirection(dirRaw);
@@ -542,16 +551,11 @@ public final class DorinMinerManager {
             if (step.isStair() && bp.getY() == step.baseY() && cur.is(Blocks.COBBLESTONE_STAIRS) && c.dorinSelfPlaced.contains(bp)) {
                 continue; // his own stair from before a no_cobble stop
             }
-            H3DorinPolicy.OreTier oreTier = H3DorinPolicy.classifyOreTier(blockId(cur));
-            if (oreTier != H3DorinPolicy.OreTier.NONE) {
-                // Opted out or cannot pay: leave the ore where it is
-                if (!c.dorinMineOres || !chargeAndMineOreBlock(server, lvl, wm, c, rt, bot, bp, oreTier)) continue;
-            } else {
-                if (!ensureBaseMiningCredit(server, lvl, wm, c, rt, serverTick)) return false;
-                breakAndCollectBlock(lvl, wm, c, rt, bot, bp);
-                c.paidUnitsRemaining--;
-                c.dorinBlocksMinedTotal++;
-            }
+            // Ore in the way is dug like stone, at the normal rate: a tunnel nobody can walk through helps no one
+            if (!ensureBaseMiningCredit(server, lvl, wm, c, rt, serverTick)) return false;
+            breakAndCollectBlock(lvl, wm, c, rt, bot, bp);
+            c.paidUnitsRemaining--;
+            c.dorinBlocksMinedTotal++;
             rt.tunnelAirSet.add(bp);
             if (rt.digWait > 0) return false;
         }

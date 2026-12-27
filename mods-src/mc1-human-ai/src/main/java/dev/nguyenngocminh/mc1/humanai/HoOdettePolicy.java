@@ -398,9 +398,15 @@ public final class HoOdettePolicy {
         return (int) raw;
     }
 
+    /** Why nothing was sold: a buyer is asleep or sold out, no goods are left, or nobody in the zone buys them. */
+    public static String noTradeReason(boolean buyerBusy, boolean goodsLeft, boolean buyerInZone) {
+        if (buyerBusy) return "villagers_out_of_stock";
+        return goodsLeft && !buyerInZone ? "no_buyer" : "no_stock";
+    }
+
     /**
      * HO.4 idle logout policy:
-     * - daily_cap, no_stock_chest, no_stock, paybox_full -> always logout so server can pause.
+     * - daily_cap, no_stock_chest, no_stock, no_buyer, paybox_full -> always logout so server can pause.
      * - villagers_out_of_stock -> logout if >=1 real player online; stay in village if 0 online
      *   so the server does not pause and villagers can restock.
      */
@@ -411,6 +417,7 @@ public final class HoOdettePolicy {
         return "daily_cap".equals(reason)
                 || "no_stock_chest".equals(reason)
                 || "no_stock".equals(reason)
+                || "no_buyer".equals(reason)
                 || "paybox_full".equals(reason);
     }
 

@@ -195,6 +195,10 @@ public final class H4KestrelPolicyTest {
             check("text_two_args_" + key, line.contains("X") && line.contains("Y"));
         }
 
+        checkEq("any_village", 5, H4KestrelPolicy.structuresFor("minecraft:village_plains").size());
+        checkEq("one_kind_of_village", List.of("minecraft:village_desert"), H4KestrelPolicy.structuresFor("minecraft:village_desert"));
+        checkEq("any_village_name", "a village", H4KestrelPolicy.placeName("minecraft:village_plains"));
+
         System.out.println("PASS: H4KestrelPolicyTest (" + passed + " assertions)");
     }
 }

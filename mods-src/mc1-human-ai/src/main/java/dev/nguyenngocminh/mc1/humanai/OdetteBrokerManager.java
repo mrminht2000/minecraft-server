@@ -979,6 +979,9 @@ public final class OdetteBrokerManager {
         }
         UUID ownerUuid = resolveOwnerUuid(lvl.getServer(), c, prof);
         double heroDiscount = heroDiscount(lvl.getServer(), c);
+        boolean goodsLeft = c.odetteAllowlist.entrySet().stream()
+                .anyMatch(e -> totalCleanStock.getOrDefault(e.getKey(), 0) > e.getValue());
+        boolean buyerInZone = false;
         boolean hasStockedOfferBlockedByVillager = false;
         for (Villager v : findZoneRealVillagers(lvl, c)) {
             if (v.isBaby()) continue;
@@ -988,6 +991,9 @@ public final class OdetteBrokerManager {
             for (MerchantOffer offer : offers) {
                 String resId = BuiltInRegistries.ITEM.getKey(offer.getResult().getItem()).toString().toLowerCase(Locale.ROOT);
                 if (!HoOdettePolicy.isSellOnlyEmeraldOffer(resId, offer.getItemCostB().isPresent())) continue;
+                String reqId = BuiltInRegistries.ITEM.getKey(offer.getItemCostA().item().value()).toString().toLowerCase(Locale.ROOT);
+                Integer reserve = c.odetteAllowlist.get(reqId);
+                buyerInZone |= reserve != null && totalCleanStock.getOrDefault(reqId, 0) > reserve;
                 int emOut = offer.getResult().getCount();
                 if (!HoOdettePolicy.canEarnGross(prof.dailyGrossEarned, emOut, ts.dailyCap())) continue;
                 int baseCount = offer.getBaseCostA().getCount();
@@ -996,7 +1002,6 @@ public final class OdetteBrokerManager {
                         baseCount, offer.getDemand(), offer.getPriceMultiplier(), diff, offer.getBaseCostA().getMaxStackSize()
                 );
                 if (!HoOdettePolicy.isPriceAcceptable(actualCount, baseCount, c.odetteMaxPricePct)) continue;
-                String reqId = BuiltInRegistries.ITEM.getKey(offer.getItemCostA().item().value()).toString().toLowerCase(Locale.ROOT);
                 int stock = totalCleanStock.getOrDefault(reqId, 0);
                 if (HoOdettePolicy.isItemEligibleForSale(reqId, false, false, false, false, c.odetteAllowlist, stock, actualCount)) {
                     if (v.isSleeping() || v.getTradingPlayer() != null || offer.isOutOfStock() || offer.getUses() >= offer.getMaxUses()) {
@@ -1005,7 +1010,7 @@ public final class OdetteBrokerManager {
                 }
             }
         }
-        return hasStockedOfferBlockedByVillager ? "villagers_out_of_stock" : "no_stock";
+        return HoOdettePolicy.noTradeReason(hasStockedOfferBlockedByVillager, goodsLeft, buyerInZone);
     }
 
     /** Returns whether Odette is asked to log out for this reason. */

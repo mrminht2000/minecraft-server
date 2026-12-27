@@ -14,8 +14,10 @@ from unittest.mock import patch
 from src.llm_brain import NpcDecision
 from src.log_watcher import parse_line_event
 from src.worker_chat import (
+    detect_worker_chat_intent,
     is_consent,
     is_hire_order,
+    is_stop_order,
     parse_chest_label,
     parse_chest_role,
     parse_sell_order,
@@ -340,8 +342,71 @@ class TestHireFlow(WorkerCase):
         await self.event("DORIN_STOP_REASON dorin P01 obstacle:bell_zone @1,60,-2")
         self.assertIn("Bell", self.server.said())
         self.assertFalse(self.server.ran("humanai dorin approvebell"))
+        self.server.contracts["dorin-p01"].update(paused="true", reason="obstacle:bell_zone")
+        self.assertIn("@dorin yes", await self.say("@dorin status"))
+        await self.mem.close()
+        self.d, self.mem = await self.boot({})
         await self.say("@dorin yes")
-        self.assertTrue(self.server.ran("humanai dorin approvebell dorin-p01 true"))
+        self.assertTrue(self.server.ran("humanai dorin approvebell dorin-p01 true"), "asking first or a restart loses nothing")
+
+    async def test_late_yes_to_another_question_does_not_open_the_bell_ground(self) -> None:
+        await self.hire("dorin")
+        self.server.contracts["dorin-p01"].update(paused="true", reason="obstacle:bell_zone")
+        await self.say("@dorin quit")
+        self.d._pending_worker_confirms["p01"]["expires_at"] = time.time() - 1
+        await self.say("@dorin yes")
+        self.assertFalse(self.server.ran("humanai dorin approvebell"))
+        self.assertIn("dorin-p01", self.server.contracts)
+
+    async def test_stairs_need_cobblestone_and_a_depth_works_from_the_end_of_a_tunnel(self) -> None:
+        await self.hire("dorin")
+        await self.say("@dorin dig north 20")
+        self.assertNotIn("cobblestone", await self.say("@dorin yes"))
+        c = self.server.contracts["dorin-p01"]
+        self.assertIn("new tunnel", await self.say("@dorin dig down to y 40"), "an older server mod does not say where it ends")
+        c["endy"] = 64
+        self.assertIn("24 blocks", await self.say("@dorin dig down to y 40"))
+        self.assertIn("cobblestone", await self.say("@dorin yes"))
+        self.assertEqual(c["plan"][-1][0::2], ("stairs_down", "24"))
+
+    async def test_second_employer_hears_his_place_in_line(self) -> None:
+        await self.hire("mira")
+        real = self.server._describe
+        self.server._describe = lambda c: real({**c, "turn": "false"} if c["owner"] == "P02" else c)
+        for shown in (await self.hire("mira", player="P02"), await self.say("@mira continue", player="P02")):
+            self.assertIn("number 1 in line", shown)
+            self.assertNotIn("at your service", shown)
+        self.assertEqual(self.d._active_workers["mira"]["owner"], "P01")
+
+    async def test_mira_asks_for_labels(self) -> None:
+        await self.hire("mira")
+        c = self.server.contracts["mira-p01"]
+        c.update(funds=5, labels=0)
+        self.assertIn("this chest is for wood", await self.say("@mira status"))
+        c["labels"] = 3
+        self.assertIn("Everything is in place", await self.say("@mira status"))
+        self.server.log.clear()
+        await self.event("WORKER_STOP_REASON mira P01 no_labels")
+        self.assertIn("I am waiting: no chest here has a label", self.server.said())
+
+    async def test_odette_sells_where_she_asked(self) -> None:
+        await self.event("ODETTE_ENCOUNTER P01 fee=30 cap=32 tier=1 x=500 y=64 z=500")
+        shown = await self.say("@odette yes")
+        self.assertIn("near 500, 500", shown)
+        self.assertEqual(self.server.contracts, {})
+        with patch.object(self.d, "get_player_pos", new=self._at_village):
+            await self.say("@odette yes")
+        self.assertEqual(self.server.contracts["odette-p01"]["zone"], (468, 52, 468, 532, 84, 532))
+
+    @staticmethod
+    async def _at_village(_name: str) -> tuple[float, float, float, str]:
+        return 520.5, 64.0, 505.5, "minecraft:overworld"
+
+    async def test_odette_offer_from_before_the_update_still_works(self) -> None:
+        await self.event("ODETTE_ENCOUNTER P01 fee=30 cap=32 tier=1 x=500 y=64 z=500")
+        del self.d._odette_pending_offers["p01"]["at"]
+        await self.say("@odette yes")
+        self.assertIn("odette-p01", self.server.contracts)
 
     async def test_failed_setup_is_undone(self) -> None:
         for cmd, wtype in (("worker setzone", "mira"), ("tomas addfield", "tomas"), ("worker placekit", "mira"), ("mira start", "mira")):
@@ -521,6 +586,73 @@ class TestControlAndUpkeep(WorkerCase):
         self.assertNotIn("mira-p02", self.server.contracts)
         await self.say("@mira hire Isolde", player="P02")
         self.assertEqual(self.server.contracts["mira-p02"]["worker"], "isolde")
+
+
+    async def test_stop_rests_and_only_a_yes_ends_the_contract(self) -> None:
+        await self.hire("dorin")
+        c = self.server.contracts["dorin-p01"]
+        await self.say("@dorin dig north 20")
+        await self.say("@dorin yes")
+        for line in ("stop", "dừng", "stop digging", "đừng đào nữa", "don't dig here", "stop the tunnel"):
+            with self.subTest(line=line):
+                await self.say("@dorin continue")
+                self.assertEqual(c["paused"], "false")
+                await self.say(f"@dorin {line}")
+                self.assertEqual((c["paused"], c["reason"], len(c["plan"])), ("true", "owner", 1))
+        for line in ("you're fired", "hủy hợp đồng"):
+            self.assertIn("End our contract?", await self.say(f"@dorin {line}"))
+        await self.say("@dorin no")
+        self.assertIn("dorin-p01", self.server.contracts)
+
+    async def test_a_stopped_worker_says_what_ends_the_stop(self) -> None:
+        await self.hire("dorin")
+        await self.say("@dorin dig north 20")
+        await self.say("@dorin yes")
+        c = self.server.contracts["dorin-p01"]
+        for reason, remedy in (("obstacle:player_built", True), ("no_cobble", True), ("output_missing", True), ("output_full", False)):
+            with self.subTest(reason=reason):
+                self.server.log.clear()
+                await self.event(f"DORIN_STOP_REASON dorin P01 {reason} @1,2,3")
+                self.assertEqual("'continue'" in self.server.said(), remedy)
+                c.update(paused="true", reason=reason)
+                self.assertEqual("'continue'" in await self.say("@dorin status"), remedy)
+        c.update(reason="output_missing")
+        self.server.chest_in_sight["P01"] = "9,64,-9"
+        self.assertIn("'continue'", await self.say("@dorin this is the output chest"), "still stopped, so not 'all in place'")
+
+    async def test_owner_learns_on_return_why_the_work_stopped(self) -> None:
+        await self.hire("dorin")
+        c = self.server.contracts["dorin-p01"]
+        c.update(paused="true", reason="output_full")
+        await self.d._deliver_worker_join_notices("P01")
+        self.assertIn("the output chest is full", self.server.said())
+        self.server.log.clear()
+        c.update(reason="owner")
+        await self.d._deliver_worker_join_notices("P01")
+        self.assertEqual(self.server.said(), "", "he knows that he told him to rest")
+
+    async def test_mira_labels_goods_and_repeats_only_known_groups(self) -> None:
+        await self.hire("mira")
+        c = self.server.contracts["mira-p01"]
+        shown = await self.say("@mira rương này để nông sản")
+        self.assertEqual(c["label"], "nông sản")
+        shown = await self.say("@mira this chest is for wood and diamonds")
+        self.assertIn("now holds: wood.", shown)
+        await self.say("@mira this is the wood chest")
+        self.assertEqual(c["label"], "wood")
+        self.server.refuse = {"humanai mira label": "ERR no_label"}
+        self.assertIn("item frame", await self.say("@mira this chest is for diamonds"))
+
+    async def test_odette_forgets_every_named_good_and_stays_quiet_right_after_the_hire(self) -> None:
+        await self.hire("odette")
+        await self.say("@odette sell carrots")
+        self.assertIn("carrot", await self.say("@odette don't sell wheat and carrots"))
+        self.assertEqual(self.server.contracts["odette-p01"]["allow"], {})
+        self.server.log.clear()
+        await self.event("ODETTE_STOP_REASON odette P01 no_stock_chest")
+        self.assertEqual(self.server.said(), "")
+        await self.event("ODETTE_STOP_REASON odette P01 no_buyer")
+        self.assertIn("no villager around here buys", self.server.said())
 
 
 class TestOdetteTasks(WorkerCase):
@@ -738,6 +870,28 @@ class TestKestrel(WorkerCase):
                 self.assertEqual((self.emeralds(), self.server.trips), (64, {}))
         self.assertIn("Found 3", self.maps())
 
+    async def test_everyday_wishes_are_quoted_by_name(self) -> None:
+        for wish, target, said in (
+            ("find a village", "minecraft:village_plains", "nearest village"),
+            ("tìm làng gần nhất", "minecraft:village_plains", "nearest village"),
+            ("scout a desert temple", "minecraft:desert_pyramid", "nearest desert pyramid"),
+            ("where is the nearest jungle?", "biome:minecraft:jungle", "nearest jungle"),
+            ("make me a map to a shipwreck", "minecraft:shipwreck", "empty map"),
+            ("dẫn tôi đến làng", "minecraft:village_plains", "nearest village is 1200 blocks away"),
+        ):
+            with self.subTest(wish=wish):
+                self.assertIn(said, await self.say(f"@kestrel {wish}"))
+                self.assertEqual(self.d._pending_worker_confirms["p01"]["target"], target)
+                self.assertEqual(self.emeralds(), 64)
+                await self.say("@kestrel no")
+
+    async def test_stop_calls_the_trip_off_but_waiting_does_not(self) -> None:
+        await self.order("@kestrel scout a village")
+        await self.say("@kestrel wait here")
+        self.assertFalse(self.server.trips["kt-1"]["done"])
+        await self.say("@kestrel stop")
+        self.assertTrue(self.server.trips["kt-1"]["done"])
+
     async def test_question_gets_a_price_first(self) -> None:
         await self.say("@kestrel can you scout a village?")
         self.assertEqual(self.emeralds(), 64)
@@ -896,6 +1050,27 @@ class TestParsing(unittest.TestCase):
         self.assertEqual(parse_chest_label("put redstone and ores in this chest"), ["redstone", "ores"])
         self.assertEqual(parse_chest_role("dùng rương này làm rương lương"), "pay")
         self.assertEqual(parse_chest_role("where is the pay chest?"), "")
+
+    def test_everyday_sentences(self) -> None:
+        for intent, lines in {
+            "pause": ("stop digging", "please stop", "dừng đào", "đừng đào nữa", "dung dao nua", "stop working", "ngừng bán", "go home"),
+            "stop": ("you're fired", "fire Dorin", "cancel the contract", "sa thải", "kết thúc hợp đồng"),
+            "resume": ("keep digging", "đào tiếp", "get back to work", "làm việc lại đi", "đừng dừng lại"),
+            "status": ("how much is left?", "còn bao nhiêu tiền", "how much did you earn?", "kiếm được bao nhiêu rồi"),
+            "ask_price": ("how much do you cost?", "giá bao nhiêu", "how much for a map"),
+            "mine_ores_on": ("take the ores", "mine all the ores", "lấy quặng đi"),
+            "mine_ores_off": ("leave the ores alone", "don't take the ores", "đừng lấy quặng"),
+            "feeding_on": ("feed the cows", "cho bò ăn", "cho gà ăn"),
+            "feeding_off": ("don't feed the cows", "đừng cho gà ăn", "leave the animals alone"),
+            "bonemeal_on": ("use bonemeal", "dùng bột xương"),
+            "bonemeal_off": ("don't use bonemeal", "đừng dùng bột xương"),
+            "daily_quest": ("give me a task", "có nhiệm vụ gì không"),
+        }.items():
+            for line in lines:
+                self.assertEqual(detect_worker_chat_intent(line), intent, line)
+        for line in ("đúng rồi", "dung roi", "don't stop", "why did you stop", "sao lại dừng", "stop at y 11", "leave 2 stacks of wheat"):
+            self.assertFalse(is_stop_order(line), line)
+            self.assertNotIn(detect_worker_chat_intent(line), {"pause", "stop"}, line)
 
     def test_tunnel_plans(self) -> None:
         parts = parse_tunnel_plan("đào cầu thang từ đây xuống Y -54, rồi hầm ngang 200 khối về hướng Bắc")

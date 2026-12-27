@@ -132,6 +132,8 @@ public final class MiraStorageManager {
         long scanStartNs = 0L;
         int scansCompleted = 0;
         int stacksMovedTotal = 0;
+        int markedChests = -1; // not counted yet
+        String reportedIdle = "";
         final NpcNavigator.NavSession navSession = new NpcNavigator.NavSession();
     }
 
@@ -317,6 +319,12 @@ public final class MiraStorageManager {
             if (proposals.size() >= 12) break;
         }
         return "PROPOSAL " + String.join(";", proposals);
+    }
+
+    /** Labelled chests seen by the last complete scan; -1 before the first one. */
+    public int markedChests(String contractId) {
+        MiraState st = states.get(contractId);
+        return st == null ? -1 : st.markedChests;
     }
 
     /** Exact `(itemId, componentPatch)` conservation audit across all allowed containers in zone + escrow. */
@@ -547,6 +555,7 @@ public final class MiraStorageManager {
                     if (st.fullScan) st.lastFullScanMs = System.currentTimeMillis();
                     st.lastScanDurationMs = (int) ((System.nanoTime() - st.scanStartNs) / 1_000_000L);
                     st.scansCompleted++;
+                    st.markedChests = (int) st.chests.values().stream().filter(sc -> sc.toRecord().isMarkedDestination()).count();
                     st.planner = null;
                     st.phase = c.escrow.isEmpty() ? Phase.PLANNING : Phase.IDLE;
                     return;
@@ -662,9 +671,15 @@ public final class MiraStorageManager {
             }
             st.phase = Phase.IDLE;
             // Part of the warehouse was not loaded: only a visit can tell whether there is work
-            if (bot != null || !st.scanSkippedChunks) setHasWork(c, false);
+            if (bot != null || !st.scanSkippedChunks) {
+                setHasWork(c, false);
+                String why = H1MiraPlanner.idleReason(st.markedChests, anyDropChestHasItems(lvl, c, st));
+                if (!why.isEmpty() && !why.equals(st.reportedIdle)) manager.getWorkerManager().reportReason(c, why, null);
+                st.reportedIdle = why;
+            }
             return;
         }
+        st.reportedIdle = "";
         setHasWork(c, true);
         st.currentPlan = plan;
         st.ledger.clear();
@@ -796,14 +811,9 @@ public final class MiraStorageManager {
                 if (c.paidUnitsRemaining <= 0) {
                     int baseRate = wm.getSyncedPrice(c, "stacks_per_emerald", 54);
                     int unitsPerEm = H0WorkerPolicy.effectiveUnitsPerEmerald(baseRate, c.priceMultiplier);
-                    if (!wm.deductOneEmeraldUnit(server, c.id, Math.max(1.0, unitsPerEm))) {
+                    if (!wm.deductOneEmeraldUnit(server, c.id, 1.0)) {
                         st.pendingSources.clear();
-                        if (c.escrow.isEmpty()) {
-                            c.paused = true;
-                            c.pauseReason = "unpaid";
-                            c.dirty = true;
-                            wm.markDirty();
-                        }
+                        if (c.escrow.isEmpty()) wm.stopWithReason(c, "unpaid", null);
                         break; // stacks already paid for are still delivered
                     }
                     c.paidUnitsRemaining = Math.max(1, unitsPerEm);

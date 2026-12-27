@@ -224,6 +224,13 @@ public final class HoOdettePolicyTest {
         check("no_visit_when_chests_are_readable", !HoOdettePolicy.shouldVisitToLook(true, true, 24_000L));
         check("no_visit_when_selling_is_over", !HoOdettePolicy.shouldVisitToLook(false, false, 24_000L));
 
+        // 17. Why nothing was sold
+        checkEq("reason_buyer_busy", "villagers_out_of_stock", HoOdettePolicy.noTradeReason(true, true, true));
+        checkEq("reason_nobody_buys_that", "no_buyer", HoOdettePolicy.noTradeReason(false, true, false));
+        checkEq("reason_sold_out", "no_stock", HoOdettePolicy.noTradeReason(false, false, false));
+        checkEq("reason_too_few_for_a_trade", "no_stock", HoOdettePolicy.noTradeReason(false, true, true));
+        check("no_buyer_goes_home", HoOdettePolicy.shouldLogoutOnStop("no_buyer", 0));
+
         System.out.println("PASS: HoOdettePolicyTest (" + passed + " assertions)");
     }
 }

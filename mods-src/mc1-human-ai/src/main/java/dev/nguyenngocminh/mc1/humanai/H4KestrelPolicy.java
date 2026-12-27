@@ -73,6 +73,16 @@ public final class H4KestrelPolicy {
             "minecraft:end_city"
     );
 
+    private static final List<String> VILLAGES = List.of(
+            "minecraft:village_plains", "minecraft:village_desert", "minecraft:village_savanna",
+            "minecraft:village_snowy", "minecraft:village_taiga"
+    );
+
+    /** Structures that answer a request: "a village" (asked for as the plains one) is a village of any kind. */
+    public static List<String> structuresFor(String target) {
+        return VILLAGES.get(0).equals(target) ? VILLAGES : List.of(target);
+    }
+
     public enum ServiceType {
         SCOUT_HINT,
         EXPLORER_MAP,
@@ -246,6 +256,7 @@ public final class H4KestrelPolicy {
     public static String placeName(String target) {
         String t = target == null ? "" : target;
         String key = t.substring(t.lastIndexOf(':') + 1);
+        if ("village_plains".equals(key)) return "a village";
         return "guide_coords".equals(key) ? "your destination" : key.replace('_', ' ');
     }
 

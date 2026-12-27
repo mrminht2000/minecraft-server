@@ -29,13 +29,13 @@ _INTENT_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("propose_layout", ("propose", "suggest layout", "storage layout", "de xuat", "chia kho", "sap xep lai kho")),
     ("label_chest", ("this chest", "ruong nay de", "ruong nay chua", "de o ruong nay", "in this chest")),
     ("set_pen_cap", ("gioi han chuong", "pen cap", "cap the pen", "cap pen", "max animals", "toi da chuong")),
-    ("bonemeal_off", ("don t use bone meal", "do not use bone meal", "no bone meal", "stop bone meal", "disable bone meal", "without bone meal", "bonemeal off", "dung dung bone meal", "khong dung bone meal", "ngung dung bone meal", "tat bone meal", "bo bone meal", "khong bon phan", "dung bon phan")),
-    ("bonemeal_on", ("use bone meal", "enable bone meal", "bonemeal on", "dung bone meal", "bon phan")),
-    ("feeding_off", ("stop feeding", "disable feeding", "don t feed", "do not feed", "no feeding", "ngung cho thu an", "dung cho thu an", "khong cho thu an", "tat cho thu an", "ngung cho an")),
+    ("bonemeal_off", ("don t use bone meal", "do not use bone meal", "no bone meal", "stop bone meal", "disable bone meal", "without bone meal", "bonemeal off", "no bonemeal", "stop using bone meal", "stop using bonemeal", "dung dung bone meal", "khong dung bone meal", "ngung dung bone meal", "tat bone meal", "bo bone meal", "khong bon phan", "dung bon phan")),
+    ("bonemeal_on", ("use bone meal", "use bonemeal", "enable bone meal", "bonemeal on", "dung bone meal", "bon phan", "bot xuong")),
+    ("feeding_off", ("stop feeding", "disable feeding", "don t feed", "do not feed", "no feeding", "leave the animals", "ngung cho thu an", "dung cho thu an", "khong cho thu an", "tat cho thu an", "ngung cho an")),
     ("feeding_on", ("feed the animals", "feed animals", "start feeding", "enable feeding", "cho thu an", "cho an thu", "nuoi thu")),
     ("add_field", ("add this field", "add field", "them ruong", "mo them ruong")),
-    ("mine_ores_off", ("don t mine ore", "do not mine ore", "no ores", "stop mining ore", "leave ores", "khong dao quang", "dung dao quang", "ngung dao quang", "de nguyen quang")),
-    ("mine_ores_on", ("mine ores", "mine ore", "dig ores", "allow ores", "dao quang", "duoc phep dao quang")),
+    ("mine_ores_off", ("don t mine ore", "do not mine ore", "no ores", "stop mining ore", "leave ores", "leave the ores", "khong dao quang", "dung dao quang", "ngung dao quang", "de nguyen quang")),
+    ("mine_ores_on", ("mine ores", "mine ore", "dig ores", "take ores", "collect ores", "allow ores", "dao quang", "lay quang")),
     ("discard_cobble_off", ("keep cobble", "keep cobblestone", "don t discard cobble", "giu da vun", "khong bo da")),
     ("discard_cobble_on", ("discard cobble", "drop cobble", "bo bot da vun", "bo da vun", "vut da vun")),
     ("dig_tunnel", ("dig tunnel", "dig stairs", "dig shaft", "dig north", "dig south", "dig east", "dig west", "excavate", "dao ham", "dao cau thang", "dao duong ham")),
@@ -46,12 +46,16 @@ _INTENT_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("scout_hint", ("scout", "do tin", "trinh sat", "tim duong", "do tham")),
     ("reroll_quest", ("reroll task", "reroll quest", "change quest", "new task instead", "doi viec khac", "doi nhiem vu", "doi viec")),
     ("turn_in_quest", ("turn in", "hand in", "deliver task", "deliver quest", "complete task", "complete quest", "nop nhiem vu", "tra nhiem vu", "nop hang", "giao hang", "hoan thanh nhiem vu")),
-    ("daily_quest", ("task today", "quest today", "daily task", "daily quest", "hom nay co viec", "co viec gi khong", "nhiem vu hom nay")),
+    ("daily_quest", ("task today", "quest today", "daily task", "daily quest", "hom nay co viec", "co viec gi khong", "nhiem vu hom nay", "a task", "any task", "any work", "errand", "co nhiem vu", "nhiem vu gi")),
     ("broker_status", ("sold today", "how much sold", "ban bao nhieu", "ban duoc gi", "daily cap", "hom nay ban bao nhieu", "ban duoc bao nhieu", "tran hom nay")),
     ("allow_sell", ("sell", "cho phep ban")),
-    ("stop", ("quit", "dismiss", "stop working", "leave", "fire you", "nghi viec", "thoi viec", "cho nghi", "tra do")),
-    ("pause", ("pause", "hold on", "wait here", "tam dung", "dung lai", "nghi mot chut")),
-    ("resume", ("resume", "continue", "keep going", "lam tiep", "tiep tuc")),
+    ("stop", ("quit", "dismiss", "leave my service", "you can leave", "you may leave", "fire you", "you re fired", "you are fired",
+              "cancel the contract", "cancel our contract", "cancel contract", "end the contract", "end our contract", "end contract",
+              "nghi viec", "thoi viec", "duoi viec", "sa thai", "huy hop dong", "ket thuc hop dong", "cham dut hop dong",
+              "cho nghi", "tra do")),
+    ("pause", ("pause", "hold on", "wait here", "go home", "take a rest", "take a break", "tam dung", "dung lai", "nghi mot chut", "nghi di")),
+    ("resume", ("resume", "continue", "keep going", "keep working", "carry on", "back to work", "start again", "lam tiep", "tiep tuc",
+                "lam viec lai", "lam viec di", "bat dau lai")),
     ("expand_zone", ("expand", "bigger area", "widen zone", "mo rong", "noi rong", "them vung")),
     ("change_task", ("switch to", "change task", "do instead", "doi viec", "chuyen sang", "lam viec khac")),
     ("ask_price", ("how much", "cost", "price", "rate", "wage", "fee", "gia bao nhieu", "bao nhieu", "ton bao nhieu", "phi")),
@@ -76,6 +80,36 @@ _NO = frozenset({
     "khong", "thoi", "huy", "thoi huy", "huy di", "thoi khong", "khong can", "khong thue", "de sau", "thoi de sau", "dung", "khoi",
 })
 _START = frozenset({"start", "begin", "done", "ready", "start work", "bat dau", "bat dau di", "xong", "xong roi", "san sang", "lam di"})
+
+_NAMES = r"mira|isolde|tomas|alder|odette|lucan|dorin|brokk|kestrel|wren"
+_POLITE = rf"(?:(?:please|ok|okay|hey|no|now|just|you|must|should|i|said|want|need|to|thoi|hay|xin|nay|{_NAMES})\s+)*"
+# "stop" and up to four more words; "stop at y 11" and "stop by" tell something else.
+_STOP_EN = re.compile(
+    _POLITE + r"(?:stop|halt)(?:\s+(?!(?:at|by|when|before|after|if|until|worrying|talking)\b)\w+){0,4}"
+    rf"|{_POLITE}(?:don t|dont|do not)\s+(?:work|harvest|sort|farm)(?:\s+(?:any ?more|now|today|for now))?"
+)
+_NO_DIG_EN = re.compile(r"\b(?:don t|dont|do not|never|no more)\s+(?:dig|digging|mine|mining|tunnel\w*)\b")
+_STOP_VI = re.compile(
+    r"^(?:(?!đừng|không|sao|vì|khi)\S+\s+){0,3}(?:dừng|ngừng|ngưng)(?:\s+(?!chưa|vậy)\S+){0,4}$"
+    r"|(?<!\w)(?:đừng|không cần|dừng|ngừng)(?:\s+có)?\s+đào(?!\w)|(?<!\w)(?:đừng(?:\s+\S+){1,3}|không\s+(?:đào|làm|xếp|gặt)(?:\s+\S+){0,2})\s+nữa(?!\w)"
+)
+_STOP_VI_PLAIN = re.compile(
+    _POLITE + r"(?:dung|ngung)(?:\s+(?:lai|di|dao|lam|viec|ngay|nua|tay|thoi|nhe|ham))*|.*\b(?:dung|khong can)\s+dao\b.*|.*\bkhong dao\b.*\bnua"
+)
+_ANOTHER_NO = re.compile(r"\b(?:feed\w*|bone ?meal|ores?|sell\w*|cobble\w*|thu an|ga an|bo an|bon phan|bot xuong|quang|ban|bo da)\b")
+
+
+def is_stop_order(message: str) -> bool:
+    """The worker shall stop what it is doing ("stop", "stop digging", "đừng đào nữa"), not just one habit of it."""
+    raw = re.sub(r"\s+", " ", strip_tags(message).lower()).strip(" .!")
+    plain = _clean(raw)
+    if re.search(r"\d", plain) or _ANOTHER_NO.search(plain):
+        return False
+    if _STOP_EN.fullmatch(plain) or _NO_DIG_EN.search(plain):
+        return True
+    # "đúng", "dùng", "đừng" and "dừng" are one word without accents, so accents decide as soon as there are any
+    return bool(_STOP_VI.search(raw) if _strip_vi(raw) != raw else _STOP_VI_PLAIN.fullmatch(plain))
+
 
 # Any of these makes a sentence a question, a doubt or a refusal, never an order to hire.
 _NOT_AN_ORDER = re.compile(
@@ -243,6 +277,8 @@ def parse_chest_label(message: str) -> list[str]:
     for pat in (
         r"(?:put|store|keep)\s+(.+?)\s+(?:in|into)\s+(?:this|that|the)\s+chest",
         r"(?:để|cất|bỏ|de|cat|bo)\s+(.+?)\s+(?:ở|vào|trong|o|vao)\s+(?:cái\s+)?(?:rương này|ruong nay)",
+        r"^this is (?:the|a|my|our)\s+(.+?)\s+(?:chest|box|barrel)$",
+        r"^(?:đây là|day la)\s+(?:cái\s+)?(?:rương|thùng|ruong|thung)\s+(.+)$",
         r"(?:this chest|rương này|ruong nay)\s*(?:is\s+)?(?:for|holds?|dùng để|để|chứa|đựng|cho|là|dung de|de|chua|dung|la)?\s*(?:để|đựng|chứa)?\s*(.+)$",
     ):
         m = re.search(pat, text, re.IGNORECASE)
@@ -367,7 +403,7 @@ def parse_tunnel_plan(message: str) -> list[TunnelPart]:
         up = mentions(rest, "up", "upward", "lên")
         stairs = mentions(rest, "stair", "stairs", "staircase", "cầu thang", "bậc thang")
         down = mentions(rest, "down", "downward", "shaft", "xuống") or (stairs and not up) or target_y is not None
-        level = mentions(rest, "tunnel", "corridor", "horizontal", "hầm", "ngang", "đường", "dig", "đào")
+        level = mentions(rest, "tunnel", "corridor", "horizontal", "hầm", "ngang", "đường", "dig", "digging", "đào")
         if not (up or down or level):
             if parts and (profile or direction or length):  # "..., 2x3, hướng bắc" describes the stretch before it
                 p = parts[-1]
@@ -382,6 +418,13 @@ def wants_new_tunnel(message: str) -> bool:
     return mentions(message, "new tunnel", "another tunnel", "from here", "start here", "right here", "hầm mới", "hầm khác", "ở đây", "từ đây", "tại đây")
 
 
+_FEED = re.compile(
+    r"\b(?:feed|breed) (?:(?:my|the|our|all|some|those|these) )*(?:animals?|cows?|chickens?|pigs?|sheep|rabbits?|horses?|goats?|herd|cattle)\b"
+    r"|\bcho (?:(?:con|may|dan|lu|cac) )*(?:bo|ga|heo|lon|cuu|tho|ngua|de|gia suc|vat nuoi) an\b"
+)
+_NEGATED = re.compile(r"(?<!\w)(?:don'?t|do not|stop|never|no more|đừng|không|ngừng|dừng|thôi|khong|ngung|dung cho|dung dao|dung lay)(?!\w)")
+
+
 def detect_worker_chat_intent(message: str) -> str:
     raw_low = (message or "").lower()
     message = strip_tags(message)
@@ -392,18 +435,25 @@ def detect_worker_chat_intent(message: str) -> str:
         return "confirm_yes"
     if is_refusal(message):
         return "confirm_no"
+    if not re.search(r"\b(?:gia|cost|price)\b", plain) and re.search(
+        r"\bhow (?:much|many)\b.*\b(?:left|remains?|remaining|earn|earned|made|dug|sorted|harvested|so far)\b|\bhow far\b"
+        r"|\bcon (?:lai )?bao nhieu\b|\b(?:duoc|xong|het) bao nhieu\b|\bbao nhieu\b.*\broi\b", plain
+    ):
+        return "status"
     if re.search(r"\b(?:how much (?:do|does|is|are|would|for|to)|prices?|costs?|rates?|gia bao nhieu|gia ca|gia the nao|ton bao nhieu|bao nhieu tien|bao nhieu emerald)\b", plain):
         return "ask_price"
     role = parse_chest_role(message)
     if role:
         return "mark_drop_chest" if role == "drop" else "use_chest"
+    if re.fullmatch(r"(?:please )?(?:stop|ngung|dung) (?:selling|ban)(?: (?:now|please|everything|anything|di|nua|lai|hang))*", plain):
+        return "pause"
     if _NO_SELL.search(plain):
         return "revoke_sell"
     if re.search(r"\bban\b", plain) and re.search(r"(?<!\w)bán(?!\w)|(?<!\w)ban(?!\w)", raw_low) and parse_sell_order(message).items:
         return "allow_sell"
     # Preserve Vietnamese diacritic negation (`đừng` vs `dùng` both fold to `dung` in ASCII)
-    if ("bone meal" in plain or "bonemeal" in plain or "bón phân" in raw_low) and any(
-        neg in raw_low for neg in ("đừng", "không", "ngừng", "tắt", "thôi", "bỏ")
+    if ("bone meal" in plain or "bonemeal" in plain or "bón phân" in raw_low or "bột xương" in raw_low) and any(
+        neg in raw_low for neg in ("đừng", "không", "ngừng", "tắt", "thôi", "bỏ", "don't", "do not", "stop")
     ):
         return "bonemeal_off"
     if ("cho thú ăn" in raw_low or "cho ăn thú" in raw_low or "nuôi thú" in raw_low) and any(
@@ -414,10 +464,25 @@ def detect_worker_chat_intent(message: str) -> str:
         neg in raw_low for neg in ("đừng", "không", "ngừng", "tắt", "thôi", "bỏ", "don't", "do not", "stop")
     ):
         return "mine_ores_off"
+    if re.search(r"đừng (?:dừng|ngừng|nghỉ)|\b(?:don't|do not) stop$", raw_low.strip(" .!")):
+        return "resume"
+    if is_stop_order(message):
+        return "pause"
+    if _FEED.search(plain):
+        return "feeding_off" if _NEGATED.search(raw_low) else "feeding_on"
+    if re.fullmatch(rf"(?:please )?fire (?:him|her|{_NAMES})", plain):
+        return "stop"
+    if re.search(r"\b(?:keep digging|dig on|dao tiep)\b", plain) and not any(p.length or p.direction for p in parse_tunnel_plan(message)):
+        return "resume"
+    if re.search(r"^this is (?:the|a|my|our) .+ (?:chest|box|barrel)$|^day la (?:cai )?(?:ruong|thung) .", plain):
+        return "label_chest"
+    short = re.sub(r"\b(?:(?:the|all|my|our|any|every|those|these|of) )+(?=ores?\b)", "", plain)  # "mine all the ores"
     for intent, phrases in _INTENT_RULES:
         for ph in phrases:
-            if re.search(rf"(?<![a-z0-9]){re.escape(ph)}(?![a-z0-9])", plain):
-                return intent
+            if re.search(rf"(?<![a-z0-9]){re.escape(ph)}(?![a-z0-9])", plain) or (
+                intent.startswith("mine_ores") and re.search(rf"\b{re.escape(ph)}\b", short)
+            ):
+                return "mine_ores_off" if intent == "mine_ores_on" and _NEGATED.search(raw_low) else intent
     return "chat"
 
 

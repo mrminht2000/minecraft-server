@@ -605,7 +605,14 @@ public final class H1MiraPlannerTest {
         System.out.println(String.format("  [BENCH-500] worst slice %.2f ms, %d slices", bestWorstMs, slices));
     }
 
+    private static void testIdleReason() {
+        checkEq("idle_nothing_waits", "", H1MiraPlanner.idleReason(0, false));
+        checkEq("idle_no_labels", "no_labels", H1MiraPlanner.idleReason(0, true));
+        checkEq("idle_no_room", "no_room", H1MiraPlanner.idleReason(3, true));
+    }
+
     public static void main(String[] args) {
+        testIdleReason();
         testOrdinarySignsAreNotLabels();
         testLabelsFromChat();
         testDeliveredToThePlannedChest();
