@@ -13,8 +13,8 @@ Dành cho agent thực thi trên VPS. Việc của bạn là chạy thử trên 
 3. Pyflakes, toàn bộ unittest, `docker compose config`.
 4. Khởi động server test với đủ mod trong `mods/server-mods.txt` và jar lấy từ nhánh: 0 lỗi mixin. Chạy `test_hp6` 2 lần, `test-phase-hp.py --mode full`: đạt hết.
 5. Jar và `ai-director` phải lên cùng nhau. Thử thêm hai cách lệch: jar mới với director của `main`, và jar của `main` với director mới. Khởi động được, trò chuyện được, không có vòng lặp lỗi trong log.
-6. Làm mục 2.8, 2.9, 2.10, rồi 2.5e, 2.5b tới 2.5d, cuối cùng mục 3. Mục 2.1 tới 2.7 đã đạt ở lượt trước thì chỉ chạy lại khi còn thời gian.
-7. Báo ngay khi mục 2.8 tới 2.10 xong, không đợi mục 3.
+6. Làm mục 2.8, 2.9, 2.10, 2.11, rồi 2.5e, 2.5b tới 2.5d, cuối cùng mục 3. Mục 2.1 tới 2.7 đã đạt ở lượt trước thì chỉ chạy lại khi còn thời gian.
+7. Báo ngay khi mục 2.8 tới 2.11 xong, không đợi mục 3.
 
 ## 1. Build
 
@@ -256,6 +256,23 @@ Phần này cần cả jar mới và director mới. Mục nào chỉ client th�
 6. Đồng đội còn số dư, và đồng đội đang nghỉ 10 phút: `on` thì số dư được hoàn đúng một lần. Thuê lại sau `off`: cấp vẫn còn.
 7. Đang mở cửa sổ mua bán hoặc đang trả tiền thì `on`: không mất Emerald, không mất đồ, không nhân đôi.
 8. `on`, tắt director, bật lại, rồi `off`: như trên, không hoàn hai lần.
+
+### 2.11 Đi hang cùng Dorin
+Bật `AI_WORKER_DORIN=true`, cần cả jar mới và director mới. Thuê Dorin qua Orin trước. Đếm Emerald và đồ trước, sau mỗi bước. Khung sáng chỉ client thật mới thấy.
+1. `@dorin đi hang với tôi 1 tiếng`, rồi `no`: báo 18 Emerald, không mất gì. `@dorin how does caving work?`: không mất gì.
+2. `@dorin come caving with me`, `yes`, với rương lương có tiền, rồi với rương trống: lần sau trừ đúng 6 Emerald trong túi. Dorin tới cạnh bạn trong khoảng 20 giây, kể cả khi đang đào hầm ở xa.
+3. Vào hang tối: đuốc cắm thưa đều, không cắm hai lần một chỗ, không cắm trong nhà. Than, sắt, đồng lộ ra được đào cả mạch. Quặng trong vòng 24 block quanh Bell và quặng dưới chân bạn còn nguyên.
+4. Gặp kim cương: báo tọa độ một lần, khung sáng xuyên đá, Dorin không tự đào. `đào giúp ta`: đào hết mạch, khung biến mất. Trong Nether ở Y 15: nghe được ancient debris trong đá, đào được cạnh lava mà không có lava chảy ra.
+5. Chạy xa hơn 32 block, rơi xuống tầng dưới, chết rồi hồi sinh: Dorin theo kịp. Qua cổng Nether rồi quay lại: Dorin có mặt sau khoảng 20 giây, giờ không chạy lúc vắng mặt.
+6. Dưới sâu, có lối đi bộ: `đưa ta lên mặt đất` thì dẫn đi và chờ. Trong hốc kín: đào bậc thang, đi lên không phải nhảy khi có đá cuội. Đứng chắn ngay trước Dorin: anh ta chờ và nhắc. Bên dưới hồ: rẽ hướng khác hoặc dừng và nói lý do, nước không tràn. Trong Nether: dẫn về chỗ đã vào.
+7. `stop`, `wait here`, `follow me`, `how long left?`: đúng nghĩa. `@sera follow me` vẫn là của Sera.
+8. Túi đầy rồi `give me the ore`: không món nào rơi hay mất, phần còn lại vẫn ở chỗ Dorin. Vứt đuốc cho Dorin khi hết đuốc: anh ta dùng.
+9. Còn khoảng 15 phút, `that's enough`: trả quặng, 4 Emerald vào số dư, một lần. Việc đào hầm dở đi tiếp đúng chỗ. Làm lại nhưng thoát game 6 phút: vào lại được báo, hoàn một lần.
+10. Khởi động lại director, rồi cả server, giữa chuyến: vào lại trong 5 phút thì giờ, đuốc, quặng còn nguyên. Khung sáng cũ không còn.
+11. Hai người chung một Dorin: khi A đi hang, `@dorin status` của B báo chỗ trong hàng. B xin đi hang: được gọi khi tới lượt.
+12. Đang đi hang thì `!spawntoggle on`: Dorin và khung sáng biến mất, quặng và tiền chưa dùng về rương hoặc túi đúng một lần.
+13. Đi hang hoặc đào hầm tới đủ 60 điểm (`humanai dorin cave status dorin-<tên>`, trường `bond`): báo cuốc mới một lần, quặng rơi nhiều hơn.
+14. Đo MSPT khi hai người đi hang lớn cùng Dorin và Brokk, và lúc tìm đường lên.
 
 ## 3. Thử sau, khi mục 2 đạt (bật từng cờ trên server test)
 

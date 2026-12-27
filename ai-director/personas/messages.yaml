@@ -581,7 +581,7 @@ messages:
   worker_cave_up_failed: "I cannot dig on: {why}.\nLead me to another spot and say 'take me up' again."
   worker_cave_up_lost: "I find no way on foot. We came in at {x}, {y}, {z}."
   worker_cave_crowded: "Step back a little, or I drop the rock on your toes."
-  worker_cave_fortune: "I know you well enough by now: today I bring my finest pickaxe. Expect more from every ore."
+  worker_cave_fortune: "I know you well enough by now: today I bring my finest pickaxe.\nExpect more from every ore."
   worker_cave_fortune_soon: "{minutes} more minutes in the deep together and I bring my finest pickaxe."
   worker_cave_fortune_now: "I carry my finest pickaxe for you."
   worker_cave_state: "{minutes} minutes left, {torches} torches, {count} pieces in my sack."

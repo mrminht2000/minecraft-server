@@ -1078,16 +1078,13 @@ public final class DorinCaveManager {
             if (problem == null) problem = why;
         }
         if (cells == null) {
-            event(c, "up_failed", problem + " " + t.stairFeet.getX() + "," + t.stairFeet.getY() + "," + t.stairFeet.getZ());
-            t.endWayUp();
+            stairsFailed(c, t, problem);
             return;
         }
         if (cells.stream().anyMatch(p -> isAtSomeonesFeet(lvl, p))) {
-            KestrelScoutManager.standStill(bot);
-            if (++t.crowdTicks == 100) event(c, "crowded", "-");
+            waitForRoom(c, t, bot);
             return;
         }
-        t.crowdTicks = 0;
         BlockPos base = cells.get(3);
         for (BlockPos p : cells) {
             BlockState bs = lvl.getBlockState(p);
@@ -1098,7 +1095,15 @@ public final class DorinCaveManager {
                 continue; // laid already, or a plain step because he has no stone for a stair
             }
             if (solid) {
-                if (makeSafe(lvl, c, bot, p, true) == null) startDig(lvl, t, p); // else the way is judged anew next tick
+                String why = makeSafe(lvl, c, bot, p, true);
+                if ("wait".equals(why)) {
+                    waitForRoom(c, t, bot);
+                } else if (why != null) {
+                    stairsFailed(c, t, why);
+                } else {
+                    t.crowdTicks = 0;
+                    startDig(lvl, t, p);
+                }
                 return;
             }
             layStep(lvl, c, base, t.stairDir);
@@ -1113,6 +1118,16 @@ public final class DorinCaveManager {
         bot.setPos(t.stairFeet.getX() + 0.5, t.stairFeet.getY(), t.stairFeet.getZ() + 0.5);
         bot.setDeltaMovement(Vec3.ZERO);
         if (++t.stairSteps % 6 == 0 && torchCount(c) > 0) hangTorch(lvl, c, t, bot, t.stairFeet.above());
+    }
+
+    private static void stairsFailed(WorkerContractManager.WorkerContract c, Trip t, String why) {
+        event(c, "up_failed", why + " " + t.stairFeet.getX() + "," + t.stairFeet.getY() + "," + t.stairFeet.getZ());
+        t.endWayUp();
+    }
+
+    private static void waitForRoom(WorkerContractManager.WorkerContract c, Trip t, ServerPlayer bot) {
+        KestrelScoutManager.standStill(bot);
+        if (++t.crowdTicks == 100) event(c, "crowded", "-");
     }
 
     private static boolean hasStone(WorkerContractManager.WorkerContract c) {
