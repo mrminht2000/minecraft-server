@@ -244,8 +244,8 @@ Toàn bộ bảng giá và 12 nhân vật thợ làm thuê (6 loại chính + 6 
 |---|---|---|---|---|---|
 | `mira` | `Mira` | `Isolde` | Barnaby | `54` chồng/Emerald | `AI_WORKER_MIRA` |
 | `tomas` | `Tomas` | `Alder` | Freya | `128` cây / `16` thú mỗi Emerald | `AI_WORKER_TOMAS` |
-| `odette` | `Odette_Broker` | `Lucan` | Tự gặp | `30%` (`20%` thân, `15%` gắn bó) | `AI_WORKER_ODETTE` |
-| `dorin` | `Dorin_Deepdelve` | `Brokk` | Orin | `128` khối/Emerald (+ quặng tùy chọn `16/8/1`) | `AI_WORKER_DORIN` |
+| `odette` | `Odette` | `Lucan` | Tự gặp | `30%` (`20%` thân, `15%` gắn bó) | `AI_WORKER_ODETTE` |
+| `dorin` | `Dorin` | `Brokk` | Orin | `128` khối/Emerald (+ quặng tùy chọn `16/8/1`) | `AI_WORKER_DORIN` |
 | `kestrel` | `Kestrel` | `Wren` | Aldric | `4` hỏi hướng, `10`/`12`/`8` + bản đồ trống, dẫn đường `1`/`500` khối | `AI_WORKER_KESTREL` |
 | `bram` | `Bram` | `Rurik` | Cedric | `40/25/14` khối/Emerald | `BRAM_CONTRACT_V2` |
 

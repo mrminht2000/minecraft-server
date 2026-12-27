@@ -247,17 +247,25 @@ class TestHireFlow(WorkerCase):
     async def test_spawns_on_dry_ground_with_floored_coordinates(self) -> None:
         self.server.dry_cells = [(12, 65, -11), (10, 65, -9)]
         await self.hire("dorin")
-        spawn = self.server.ran("player Dorin_Deepdelve spawn")[0]
+        spawn = self.server.ran("player Dorin spawn")[0]
         self.assertIn("spawn at 12.5 65.0 -10.5", spawn)
 
-    async def test_bot_name_is_not_a_mojang_account_and_old_mods_get_the_plain_one(self) -> None:
+    async def test_every_npc_wears_its_own_plain_name(self) -> None:
+        cfgs = [*self.d.role_cfgs.values(), *self.d.roaming_cfgs.values(), self.d.god_cfg, *self.d.worker_catalog.characters.values()]
+        self.assertGreater(len(cfgs), 40)
+        for cfg in cfgs:
+            self.assertRegex(cfg["mc_name"], r"^[A-Z][a-z]+$")
+            self.assertIn(cfg["mc_name"], cfg["display_name"].split())
+
+    async def test_bot_name_may_differ_from_the_id_and_old_mods_get_the_plain_one(self) -> None:
+        self.d.worker_catalog.characters["dorin"]["mc_name"] = "Dorin_Smith"
         await self.hire("dorin")
-        self.assertEqual(self.server.bots, {"Dorin_Deepdelve"})
+        self.assertEqual(self.server.bots, {"Dorin_Smith"})
         self.assertEqual(self.server.contracts["dorin-p01"]["worker"], "dorin")
         await self.say("@dorin quit")
         await self.say("@dorin yes")
         self.assertEqual(self.server.bots, set())
-        self.server.refuse = {"humanai worker register Dorin_Deepdelve": "Incorrect argument for command"}
+        self.server.refuse = {"humanai worker register Dorin_Smith": "Incorrect argument for command"}
         self.server.bot_names.clear()
         await self.hire("dorin")
         self.assertEqual(self.server.bots, {"Dorin"})
@@ -509,7 +517,7 @@ class TestControlAndUpkeep(WorkerCase):
         await self.say("@dorin quit")
         await self.say("@dorin yes")
         self.assertEqual(self.server.ran("give P01 minecraft:emerald"), ["give P01 minecraft:emerald 8"])
-        self.assertNotIn("Dorin_Deepdelve", self.server.bots)
+        self.assertNotIn("Dorin", self.server.bots)
 
     async def test_wakes_at_the_work_site_never_at_a_made_up_place(self) -> None:
         await self.hire("mira")
@@ -562,7 +570,7 @@ class TestControlAndUpkeep(WorkerCase):
         await self.mem.close()
         self.d, self.mem = await self.boot({"worker_dorin": False})
         await self.event("WORKER_IDLE_LOGOUT dorin P01 dorin")
-        self.assertNotIn("Dorin_Deepdelve", self.server.bots)
+        self.assertNotIn("Dorin", self.server.bots)
 
     async def test_summary_and_new_rate_when_the_owner_returns(self) -> None:
         await self.hire("mira")
@@ -676,12 +684,12 @@ class TestOdetteTasks(WorkerCase):
         self.assertIn("odette", self.d._active_workers)
         await self.say("@odette no")
         self.assertTrue(self.server.ran("humanai odette cooldown P01 decline"))
-        self.assertNotIn("Odette_Broker", self.server.bots)
+        self.assertNotIn("Odette", self.server.bots)
         await self.event(offer.format("P01"))
         self.d._odette_pending_offers["p01"]["expires_at"] = time.time() - 1
         await self.d._tick_odette_offers(time.time())
         self.assertTrue(self.server.ran("humanai odette cooldown P01 ignore"))
-        self.assertNotIn("Odette_Broker", self.server.bots)
+        self.assertNotIn("Odette", self.server.bots)
         self.assertEqual(self.server.contracts, {})
 
     async def test_delivery_takes_the_goods_and_pays_no_emeralds(self) -> None:

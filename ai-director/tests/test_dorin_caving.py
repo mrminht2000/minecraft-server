@@ -222,7 +222,7 @@ class TestCaveTrip(CaveCase):
         await self.event("WORKER_WAKE dorin P01 dorin")
         self.d._last_worker_spawn_at = 0.0
         await self.d._wake_next_worker(time.time())
-        self.assertIn("in minecraft:the_nether", self.server.ran("player Dorin_Deepdelve spawn")[-1])
+        self.assertIn("in minecraft:the_nether", self.server.ran("player Dorin spawn")[-1])
 
     async def test_old_server_mod(self) -> None:
         self.server.knows_caving = False

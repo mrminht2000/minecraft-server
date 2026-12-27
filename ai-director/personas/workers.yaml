@@ -153,7 +153,7 @@ characters:
   - id: odette
     worker_type: odette
     is_extra: false
-    mc_name: "Odette_Broker"  # same for "odette"
+    mc_name: "Odette"
     display_name: "Odette the Broker"
     title: "Noble Factor"
     skin_source: "Countess"
@@ -187,7 +187,7 @@ characters:
   - id: dorin
     worker_type: dorin
     is_extra: false
-    mc_name: "Dorin_Deepdelve"  # Mojang owns a lower-case "dorin", which the server would show instead
+    mc_name: "Dorin"
     display_name: "Dorin Deepdelve"
     title: "Dwarven Miner"
     skin_source: "DwarvenSmith"
