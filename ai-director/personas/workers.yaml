@@ -50,8 +50,10 @@ worker_types:
     hired_from: "orin"
     prices:
       blocks_per_emerald: 128
+      caving_emeralds: 6  # per 20 minutes in the caves with his employer, torches and all ore included
     defaults:
       blocks_per_emerald: 128
+      caving_emeralds: 6
 
   kestrel:
     hired_from: "aldric"

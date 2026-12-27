@@ -770,6 +770,8 @@ class WorkerDeskMixin:
             return await self._worker_without_contract(p, wtype, text, intent)
 
         cid = contract["id"]
+        if wtype == "dorin" and (line := await self._cave_turn(p, contract, text, intent)):
+            return line
         if intent == "ask_price":
             return self._worker_quote(wtype)
         if intent in {"use_chest", "mark_drop_chest"}:
@@ -851,6 +853,8 @@ class WorkerDeskMixin:
         if kind == "feeding":
             await self._worker_cmd(f"humanai tomas feeding {cid} true {pending['cap']}")
             return self._wmsg("tomas_feeding_on")
+        if kind == "cave":
+            return await self._cave_go(p, contract, pending["minutes"], pending["cost"])
         return await self._dorin_dig(p, cid, contract, pending)
 
     async def _use_chest(self, p: str, wtype: str, cid: str, role: str) -> str:
@@ -984,7 +988,8 @@ class WorkerDeskMixin:
             return self._wmsg("quote_tomas", crops=price("tomas", "crops_per_emerald", 128),
                               animals=price("tomas", "animals_per_emerald", 16))
         if wtype == "dorin":
-            return self._wmsg("quote_dorin", blocks=price("dorin", "blocks_per_emerald", 128), ores=self._ore_rates())
+            return self._wmsg("quote_dorin", blocks=price("dorin", "blocks_per_emerald", 128), ores=self._ore_rates(),
+                              cave=price("dorin", "caving_emeralds", 6))
         if wtype == "odette":
             return self._wmsg("quote_odette", fee=f"{self.worker_catalog.get_odette_tiers()[0]['fee_pct']}%")
         return self._wmsg(
@@ -1274,6 +1279,8 @@ class WorkerDeskMixin:
                     log.info("No chest placed for %s (%s); the owner is asked to point at one.", cid, exc)
         await self._worker_cmd(f"humanai dorin start {cid}")
         contract = await self._worker_contract(p, "dorin") or contract
+        if self._caving(contract):
+            return self._wmsg("cave_tunnel_later")
         await self._bring_worker(p, contract)
         line = await self._at_work_line(p, contract, "dorin_started")
         stairs = any(kind != "horizontal" for kind, *_ in pending["plan"])
@@ -1855,6 +1862,8 @@ class WorkerDeskMixin:
             await self._tell_stop(ev.player, wid, parts[1], parts[2])
         elif ev.kind == "worker_stop_reason":
             await self._tell_stop(ev.player, wid, parts[1], parts[2])
+        elif ev.kind == "dorin_cave":
+            await self._handle_cave_event(ev.player, wid, parts[1], parts[2])
         elif ev.kind == "dorin_torch_missing":
             await self._tell_owner(ev.player, wid, "torch_missing")
         elif ev.kind == "dorin_pickaxe_returned":
@@ -1943,6 +1952,7 @@ class WorkerDeskMixin:
             del self._odette_told_at[player.lower()]
             await self._tell_odette_done(player)  # an order that was done within a day of the last report
         try:
+            await self._settle_cave_claims()
             await self._settle_kestrel_claims()
             idle = now - self._kestrel_last_busy_at >= _WAIT_SEC
             if "kestrel" in self._active_workers and idle and not await self._open_kestrel_trips():
@@ -2011,6 +2021,7 @@ class WorkerDeskMixin:
         for wtype in await self.memory.get_kv(f"worker_expired:{p.lower()}") or []:
             await self._worker_say(p, wtype, self._wmsg("expired"))
         await self.memory.set_kv(f"worker_expired:{p.lower()}", [])
+        await self._tell_cave_news(p)
         for c in await self._seen_contracts(p):
             seen = await self.memory.get_kv(f"worker_seen:{c['id']}")
             units, wages = int(c["units"]), int(c["wages"])

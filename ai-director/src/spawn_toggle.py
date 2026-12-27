@@ -202,10 +202,14 @@ class SpawnToggleMixin:
                     await self._settle_builder_cancel(owner_key, (await self._run_once(info["cancel"]))[0])
             for claim in list(await self.memory.get_kv("kestrel_claims") or []):
                 await self._settle_kestrel_claim(claim)
+            for claim in list(await self.memory.get_kv("cave_claims") or []):
+                await self._settle_cave_claim(claim)
         if any(row["quest_id"] is not None for row in await self.memory.get_owed()):
             raise RconError("NPCs suppressed; interrupted quest payment settlement pending")
         if await self.memory.get_kv("kestrel_claims"):
             raise RconError("NPCs suppressed; interrupted Kestrel payment settlement pending")
+        if await self.memory.get_kv("cave_claims"):
+            raise RconError("NPCs suppressed; interrupted caving payment settlement pending")
         if self._builder_charges:
             raise RconError("NPCs suppressed; interrupted Bram payment settlement pending")
         if any("cancel" in info for info in self.active_builders.values()):

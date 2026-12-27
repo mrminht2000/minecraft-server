@@ -32,6 +32,8 @@ class WorkerServer(FakeRcon):
         self.wands: set[str] = set()  # players who carry a Surveyor's Wand
         self.look: dict[str, str] = {}  # player -> the cells he looks at, "x,y,z/x,y,z" for a double chest
         self.feet: dict[str, str] = {}
+        self.knows_caving = True  # False: a server mod from before Dorin went caving
+        self.cave = {"fee": 0, "paid": 0, "ore": 0, "torches": 0, "bond": 10, "free": "true"}
 
     async def command(self, cmd: str) -> str:
         self.down = self.down or bool(self.down_before and self.down_before in cmd)
@@ -98,6 +100,8 @@ class WorkerServer(FakeRcon):
                 "at": "none", "zone": None, "allow": {}, "feeding": "false", "cap": 24, "chests": {},
                 "boxes": [],
             }
+            if w[1] == "dorin" and self.knows_caving:
+                self.contracts[cid]["cave"] = 0
             return f"CREATED id={cid} worker={self.contracts[cid]['worker']} extra=false mult=1.00"
         if op == "sel":
             sel = self.selection.get(w[1])
@@ -226,7 +230,41 @@ class WorkerServer(FakeRcon):
             c["feeding"], c["cap"] = w[2], int(w[3])
         return f"TOMAS id={c['id']} feeding={c['feeding']} cap={c['cap']} paused=false{c.get('ripe', '')}"
 
+    def _dorin_cave(self, w: list[str]) -> str:
+        """`humanai dorin cave start|do|status`: the pay chest pays from `funds`; time stands still."""
+        op, c, trip = w[0], self.contracts.get(w[1]), self.cave
+        if c is None:
+            return "ERR not_found"
+        if op == "status":
+            return (f"CAVE id={c['id']} minutes={c['cave']} torches={trip['torches']} ore={trip['ore']} bond={trip['bond']} "
+                    f"need=60 free={trip['free']}")
+        if op == "start":
+            minutes, fee, paid = int(w[2]), int(w[3]), w[4] == "true"
+            if not paid and c["funds"] < fee:
+                return f"ERR insufficient_funds need={fee} have={c['funds']}"
+            c["funds"] -= 0 if paid else fee
+            c["cave"] += minutes
+            trip.update(fee=trip["fee"] + fee, paid=trip["paid"] + minutes, torches=trip["torches"] + minutes // 20 * 128)
+            return f"CAVE_STARTED id={c['id']} minutes={c['cave']}"
+        order = w[2]
+        if order == "wait":
+            return f"CAVE_WAITS id={c['id']}"
+        if order in {"give", "giveall"}:
+            given, trip["ore"] = trip["ore"], 0
+            return f"CAVE_GAVE n={given} left=0"
+        if not c["cave"]:
+            return "ERR cave_none"
+        if order == "end":
+            refund, given = trip["fee"] * c["cave"] // trip["paid"], trip["ore"]
+            c["credit"] += refund
+            c["cave"] = 0
+            trip.update(fee=0, paid=0, ore=0, torches=0)
+            return f"CAVE_ENDED refund={refund} gave={given} left=0"
+        return f"CAVE_MODE mode={'stay' if order == 'halt' else order}"
+
     def _dorin(self, w: list[str], cmd: str) -> str:
+        if w[0] == "cave":
+            return self._dorin_cave(w[1:]) if self.knows_caving else "Unknown or incomplete command, see below for error"
         op, c = self._typed(w)
         if op in {"flag", "synccfg"}:
             return "OK"
