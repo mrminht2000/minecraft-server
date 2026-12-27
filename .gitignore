@@ -12,6 +12,7 @@ dist/
 build/
 *.mrpack
 *.zip
+!resourcepack/mc1-pack.zip
 
 # Local editor / OS junk
 .DS_Store
