@@ -4,6 +4,7 @@ Validate server & client Modrinth mod lists against a target Minecraft version
 and package the client Vanilla+ QoL modpack into:
   1. dist/mc1-vanilla-qol-<mc_version>.mrpack  (Modrinth App / Prism Launcher)
   2. dist/mc1-vanilla-qol-<mc_version>-mods.zip (SKlauncher / TLauncher / manual)
+With --server-classpath it only downloads the jars that scripts/build-human-ai-mod.sh compiles against.
 
 Uses only Python 3 standard library (no pip install needed in CI).
 """
@@ -12,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import os
 import sys
@@ -24,6 +26,7 @@ from typing import Any
 
 MODRINTH_API = "https://api.modrinth.com/v2"
 FABRIC_META_API = "https://meta.fabricmc.net/v2/versions/loader"
+MOJANG_MANIFEST = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
 USER_AGENT = "mc1-nguyenngocminh-dev/ci-builder (https://github.com/mrminht2000/minecraft-server)"
 
 
@@ -37,7 +40,7 @@ def http_json(url: str) -> Any:
         raise RuntimeError(f"HTTP {exc.code} for {url}: {body[:200]}") from exc
 
 
-def http_download(url: str, expected_sha512: str | None = None) -> bytes:
+def http_download(url: str, expected_sha512: str | None = None, expected_sha1: str | None = None) -> bytes:
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=60) as resp:
         data = resp.read()
@@ -47,6 +50,8 @@ def http_download(url: str, expected_sha512: str | None = None) -> bytes:
             raise RuntimeError(
                 f"SHA-512 mismatch for {url}: expected {expected_sha512}, got {actual}"
             )
+    if expected_sha1 and hashlib.sha1(data).hexdigest() != expected_sha1:
+        raise RuntimeError(f"SHA-1 mismatch for {url}: expected {expected_sha1}")
     return data
 
 
@@ -260,6 +265,41 @@ def build_client_packages(
         print(f"[BUILT] {zip_path} (Ready to extract into .minecraft/ for TLauncher/SKlauncher)")
 
 
+def download_server_classpath(server_entries: list[tuple[str, str | None]], mc_version: str, out_dir: Path) -> None:
+    """Lay out the server, its libraries, Fabric Loader, Fabric API and Carpet the way a server data dir has them."""
+
+    def save(rel: str, data: bytes) -> None:
+        target = (out_dir / rel).resolve()
+        if not target.is_relative_to(out_dir.resolve()):
+            raise RuntimeError(f"Refusing to write outside {out_dir}: {rel}")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+
+    entry = next((v for v in http_json(MOJANG_MANIFEST)["versions"] if v["id"] == mc_version), None)
+    if entry is None:
+        raise SystemExit(f"Mojang does not list Minecraft {mc_version}")
+    server = json.loads(http_download(entry["url"], expected_sha1=entry["sha1"]))["downloads"]["server"]
+    with zipfile.ZipFile(io.BytesIO(http_download(server["url"], expected_sha1=server["sha1"]))) as bundle:
+        for name in bundle.namelist():
+            if name.endswith(".jar") and name.startswith(("META-INF/versions/", "META-INF/libraries/")):
+                save(name.removeprefix("META-INF/"), bundle.read(name))
+
+    loader = get_latest_fabric_loader(mc_version)
+    profile = http_json(f"{FABRIC_META_API}/{urllib.parse.quote(mc_version)}/{urllib.parse.quote(loader)}/server/json")
+    for lib in profile["libraries"]:
+        group, artifact, version = lib["name"].split(":")[:3]
+        path = f"{group.replace('.', '/')}/{artifact}/{version}/{artifact}-{version}.jar"
+        save(f"libraries/{path}", http_download(lib["url"].rstrip("/") + "/" + path, expected_sha1=lib.get("sha1")))
+
+    needed = {slug: pin for slug, pin in server_entries if slug in {"fabric-api", "carpet"}}
+    for slug in ("fabric-api", "carpet"):
+        version = resolve_mod_version(slug, needed.get(slug), mc_version)
+        file = primary_file(version)
+        save(f"mods/{file['filename']}", http_download(file["url"], file["hashes"]["sha512"]))
+        print(f"  [OK] {slug} -> {version['version_number']}")
+    print(f"[OK] Classpath for Minecraft {mc_version} + Fabric Loader {loader} in {out_dir}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Validate mods & build client modpack.")
     parser.add_argument("--mc-version", default=os.environ.get("MC_VERSION", "26.4.1"))
@@ -270,10 +310,14 @@ def main() -> None:
     parser.add_argument("--build-client", action="store_true")
     parser.add_argument("--build-zip", action="store_true")
     parser.add_argument("--non-strict", action="store_true")
+    parser.add_argument("--server-classpath", type=Path, help="Download the mod's compile classpath here and exit")
     args = parser.parse_args()
 
     strict = not args.non_strict
     server_entries = parse_mod_list(args.server_mods)
+    if args.server_classpath:
+        download_server_classpath(server_entries, args.mc_version, args.server_classpath)
+        return
     resolve_with_dependencies(server_entries, args.mc_version, "server", strict=strict)
 
     if args.build_client:

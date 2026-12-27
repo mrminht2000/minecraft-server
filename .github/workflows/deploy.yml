@@ -7,6 +7,7 @@ on:
       - "docker-compose.yml"
       - "mods/server-mods.txt"
       - "mods-custom/**"
+      - "mods-src/**"
       - "blueprints/**"
       - "limbo/**"
       - "proxy-plugins/**"
@@ -33,6 +34,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Check that the mod jar was built from this source
+        run: bash scripts/mod-jar-rev.sh --check
 
       - name: Setup Python 3
         uses: actions/setup-python@v5

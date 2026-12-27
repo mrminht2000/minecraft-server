@@ -1,25 +1,23 @@
-# Build jar và thử nhánh `release/jar-phase-h` (PR #22)
+# Build jar và thử nhánh `release/jar-phase-h`
 
-Dành cho agent thực thi trên VPS. Việc của bạn là build, chạy thử trên server test tách biệt và báo kết quả thật.
+Dành cho agent thực thi trên VPS. Việc của bạn là chạy thử trên server test tách biệt và báo kết quả thật.
 
-Jar trong `mods-custom` đang là bản cũ (commit `6b55e9f`), nên mọi thay đổi Java sau đó chưa có trên production.
+**Trạng thái:** PR #22 đã merge khi chưa có jar mới, nên production vẫn chạy jar cũ (`6b55e9f`). Jar mới vào `main` bằng một PR mới từ nhánh này. Đang ở lượt 4, bắt đầu từ mục 0. Người viết code cập nhật file này trong nhánh mỗi khi có việc mới.
 
-**Trạng thái:** lượt 1 và lượt 2 đã đạt mục 1 và mục 2, trừ HP-6 và các phần cần client thật (mở GUI mua bán, icon Bell, Hero of the Village thật). Đang ở lượt 3, bắt đầu từ mục 0. Người viết code cập nhật file này trong PR mỗi khi có việc mới.
+**Jar do CI build:** workflow `CI - Build Java Mod` build jar, chạy test Java, rồi tự commit `build(mod): jar for …` vào nhánh, kèm `MODS_SYNC_REV` mới. **Không commit jar build tay nữa.** Vẫn dùng `scripts/build-human-ai-mod.sh` để thử tại chỗ; xong thì trả file jar về như trong Git.
 
-## 0. Lượt 3: HP-6, rồi commit jar và làm mục 3
+## 0. Lượt 4: thử đúng jar do CI build
 
-Lượt 2 đạt HP-12, God, `!afk`, NPC đi dạo và Bram dưới nước. Không cần thử lại các mục đó.
+Nếu lượt 3 chưa chạy xong thì hoàn tất trước: `test_hp6` 5/5, nhốt trong vùng Bell, nhốt bằng obsidian, `test-phase-hp.py --mode full` 17/17, FLATTEN dưới nước có đủ đất.
 
-HP-6 trượt vì blink khi kẹt sẵn sàng sau 2 giây, còn đập khối chỉ bắt đầu sau 4 giây không đánh trúng. Đã sửa trong code: NPC bị nhốt phải đập khối trước. Blink chỉ mở lại khi hết một lượt đập 8 giây mà chưa ra, hoặc khi không có khối nào được phép đập. Script test giữ nguyên.
-
-1. Build lại jar, chạy `scripts/test-human-ai-java.sh` (18/18), khởi động đủ mod: 0 lỗi mixin.
-2. Chạy riêng `test_hp6` 5 lần: đạt cả 5. `adjacent_cage_blocks_broken` phải có khối, tường có sẵn còn nguyên, `escape_ticks` không quá 320.
-3. Nhốt NPC như HP-6 nhưng trong vòng 24 block quanh Bell: 0 block bị phá, NPC vẫn ra được bằng blink khi mục tiêu cách hơn 4,5 block.
-4. Nhốt NPC bằng obsidian, ngoài vùng Bell: NPC vẫn ra được bằng blink khi mục tiêu cách hơn 4,5 block, không đứng kẹt mãi.
-5. `test-phase-hp.py --mode full`: 17/17.
-6. FLATTEN dưới nước, lần này có rương đất đủ dùng: xong 196/196. Lượt 2 tạm dừng vì thiếu đất là đúng thiết kế.
-7. Mục 1 tới 5 đạt thì commit jar + SHA-256, push vào nhánh, cập nhật PR #22. Mục 6 trượt thì ghi lại nhưng vẫn commit jar, vì FLATTEN không liên quan tới bản sửa này.
-8. Làm tiếp mục 3. Mọi cờ ở mục 3 đang tắt, nên lỗi ở đó không chặn jar: ghi lại rồi thử thợ kế tiếp.
+1. `git fetch`, fast-forward. Phải có commit `build(mod): jar for …` của `github-actions[bot]`. Chưa có thì xem log của workflow, ghi lại lỗi và báo, không tự đẩy jar thay.
+2. `bash scripts/mod-jar-rev.sh --check` thành công. SHA-256 của jar khớp với nội dung commit.
+3. Khởi động server test với đủ 31 mod và **jar lấy từ nhánh**: 0 lỗi mixin. Chạy `test_hp6` 2 lần: đạt cả 2.
+4. Bell chỉ chặn NPC PvP. Người chơi thử đứng trong 64 block quanh Bell:
+   - Rowan tới được, mỗi lần cách nhau ít nhất 40 phút. Garrett, Riven và các NPC PvP khác không tới.
+   - Ban ngày đoàn buôn tới được. Phục kích và săn đêm không xảy ra.
+   - Đang AFK hoặc mới vào dưới 3 phút: Rowan và đoàn buôn cũng không tới.
+5. Đạt hết thì mở PR mới từ `release/jar-phase-h` vào `main`, kèm bảng kết quả. Báo ngay, rồi mới làm mục 3.
 
 ## 1. Build
 
@@ -145,8 +143,8 @@ Hỏi "thuê được ai?" thì không ai bị thuê và không mất Emerald. N
 
 ## 5. Bàn giao
 
-1. Commit jar mới vào `release/jar-phase-h`, ghi SHA-256.
-2. Cập nhật mô tả PR #22, không mở PR mới. Mô tả có bảng: mục thử, kết quả, số đo hoặc dòng log, và lỗi đã sửa kèm commit.
+1. Jar do CI commit. Báo cáo ghi SHA-256 của jar đã thử.
+2. Ghi kết quả vào mô tả PR. Không có `gh` thì gửi link compare và bảng để chủ repo dán. Bảng gồm: mục thử, kết quả, số đo hoặc dòng log, và lỗi đã sửa kèm commit.
 3. Mục nào chưa chạy thì ghi "chưa chạy" và lý do. Không ghi "đạt" cho việc chưa chạy.
 4. Mục nào trượt: ghi cách tái hiện và log, không tự đổi thiết kế.
 5. Mục 2 đạt mà mục 3 chưa xong: vẫn bàn giao được, ghi rõ phần còn thiếu. Mọi cờ ở mục 3 đang tắt.
