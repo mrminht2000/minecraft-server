@@ -113,6 +113,10 @@ print(f'Loaded OK: 1 God + {len(r)} Roaming + {len(s)} Special = {1+len(r)+len(s
 - **Khi chỉ sửa Python/YAML (`ai-director`)**: chỉ cần `docker compose up -d --build ai-director`. `startup_cleanup()` sẽ chạy **Soft-Reload Adoption**, giữ nguyên NPC đang sống trong game.
 - **Khi sửa Java Mod (`mc1-human-ai`)**: đẩy mã nguồn lên một nhánh. Workflow `CI - Build Java Mod` build jar, chạy test Java, rồi commit jar cùng `MODS_SYNC_REV` mới vào nhánh đó. **Chờ dấu xanh `mod-jar` rồi mới merge**; `main` có jar không khớp mã nguồn thì workflow deploy báo lỗi và không gọi Dokploy. `Mc1ReconnectPlugin` tự giữ người chơi trong `PicoLimbo` và đưa về lại server sau ~60s mà không bị văng ra menu.
 
+- **Khi sửa resource pack (`resourcepack/pack/`)**: chạy `python3 scripts/build-resource-pack.py` rồi commit cả zip và `docker-compose.yml`; CI báo lỗi nếu hai thứ không khớp nguồn. Client tải zip từ nhánh `main` qua `raw.githubusercontent.com`, nên pack mới chỉ có sau khi merge, và GitHub có thể trả bản cũ thêm vài phút.
+  - Pack đổi hình và tên của Luck thành chuông, "Bell Sanctuary" / "Vùng Bell". Người chơi được từ chối, khi đó vẫn thấy Luck. Lễ vật dâng God cho Luck thật 5 phút cũng hiện hình chuông.
+  - Tắt: đặt `MC1_RESOURCE_PACK_URL=` (để trống) trong `.env` rồi deploy lại. Khi đổi phiên bản Minecraft, sửa `min_format` và `max_format` trong `pack.mcmeta`.
+
 ### Bước 5: Kiểm tra Sức khỏe Dịch vụ
 ```bash
 docker ps --format "table {{.Names}}\t{{.Status}}"
