@@ -330,6 +330,60 @@ messages:
   worker_offer_companion:
     en: "{npc} would march with you for 20 minutes at {cost} Emeralds. Do we have a deal?"
     vi: "{npc} sẽ theo ngươi 20 phút với giá {cost} Emerald. Chốt chứ?"
+  worker_guide_list:
+    en: "Ask {items}."
+    vi: "Cần {items}."
+  worker_guide_item:
+    en: "{merchant} for {skill}"
+    vi: "{skill} thì gặp {merchant}"
+  worker_guide_me:
+    en: "me"
+    vi: "ta"
+  worker_skill_mira:
+    en: "storage"
+    vi: "xếp kho"
+  worker_skill_tomas:
+    en: "farming"
+    vi: "làm ruộng"
+  worker_skill_dorin:
+    en: "tunnels"
+    vi: "đào hầm"
+  worker_skill_kestrel:
+    en: "scouting"
+    vi: "trinh sát"
+  worker_skill_bram:
+    en: "building"
+    vi: "xây nhà"
+  worker_skill_companion:
+    en: "fighters"
+    vi: "đồng đội"
+  worker_guide_fighters:
+    en: "Sera, Finn, Elara and Garrick"
+    vi: "Sera, Finn, Elara và Garrick"
+  worker_guide_mira:
+    en: "{npc} sorts storehouses, {rate} stacks per Emerald."
+    vi: "{npc} xếp kho, {rate} chồng đồ mỗi Emerald."
+  worker_guide_tomas:
+    en: "{npc} tends fields and herds, {rate} crops per Emerald."
+    vi: "{npc} chăm ruộng và thú nuôi, {rate} cây mỗi Emerald."
+  worker_guide_dorin:
+    en: "{npc} digs tunnels, {rate} blocks per Emerald."
+    vi: "{npc} đào hầm, {rate} khối mỗi Emerald."
+  worker_guide_kestrel:
+    en: "{npc} scouts far places: a hint {rate} Emeralds, a marked map {map_rate}."
+    vi: "{npc} trinh sát đường xa: hỏi hướng {rate} Emerald, bản đồ đánh dấu {map_rate}."
+  worker_guide_bram:
+    en: "{npc} builds and names a price for each project."
+    vi: "{npc} là thợ xây, báo giá theo từng công trình."
+  worker_guide_companion:
+    en: "{npc} fight at your side, {cost} Emeralds for 20 minutes."
+    vi: "{npc} đi đánh cùng ngươi, {cost} Emerald cho 20 phút."
+  worker_guide_odette:
+    en: "{npc} sells your goods to villagers and keeps {fee}.\nTrade with a villager once; then she finds you by day near a village."
+    vi: "{npc} bán hàng của ngươi cho dân làng, lấy {fee}.\nHãy tự buôn bán với dân làng một lần, rồi ban ngày ở gần làng cô ấy sẽ tìm tới."
+  worker_guide_where:
+    en: "Hire through {merchant}. {merchant}: {where}"
+    vi: "Muốn thuê thì gặp {merchant}. {merchant}: {where}"
   worker_self_offer:
     en: "I hold no contract with you now. {quote} Say 'yes' and I start."
     vi: "Giờ ta chưa có hợp đồng với ngươi. {quote} Nói 'đồng ý' là ta nhận việc."

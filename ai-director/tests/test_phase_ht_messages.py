@@ -52,6 +52,8 @@ WORST_CASE_KWARGS = {
     "req": "32",
     # Hired workers
     "rate": "128",
+    "skill": "scouting",
+    "where": "Cách 999 khối hướng đông bắc.",
     "animals": "16",
     "map_rate": "10",
     "cost": "128",
