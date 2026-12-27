@@ -201,6 +201,24 @@ messages:
   raiding_squad_arrived:
     en: "⚔ A Valoria raiding squad has arrived near {player}."
     vi: "⚔ Đội quân tinh nhuệ Valoria đã áp sát {player}."
+  builder_bridge_quote:
+    en: "{length} blocks across: {fee} Emeralds, about {minutes} min.\nPut {mats} in a chest near {start}.\nShall I start?"
+    vi: "Cầu dài {length} khối: {fee} Emerald, khoảng {minutes} phút.\nBỏ {mats} vào rương gần {start}.\nBắt đầu nhé?"
+  builder_bridge_start:
+    en: "Then the first plank goes down now!"
+    vi: "Được, ta đặt tấm ván đầu tiên đây!"
+  builder_bridge_failed:
+    en: "I could not start the bridge yet."
+    vi: "Ta chưa khởi công cây cầu được."
+  builder_bridge_no_selection:
+    en: "Right-click one bank with the Surveyor's Wand and sneak-click the other.\nThen ask me again."
+    vi: "Cầm Surveyor's Wand chuột phải vào bờ này, giữ Shift chuột phải vào bờ kia.\nRồi gọi ta."
+  builder_bridge_too_short:
+    en: "The two marks are too close for a bridge. Mark both banks."
+    vi: "Hai điểm gần quá, không cần cầu. Hãy đánh dấu hai bờ."
+  builder_bridge_too_steep:
+    en: "One bank is too high for this distance. Mark a point farther back or lower."
+    vi: "Hai bờ chênh cao quá so với quãng đường.\nHãy đánh dấu lùi ra xa hoặc thấp hơn."
   faction_skirmish:
     en: "⚔ {npc} is clashing with {target} nearby."
     vi: "⚔ {npc} đang giao chiến với {target} gần đây."

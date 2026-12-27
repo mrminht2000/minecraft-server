@@ -50,6 +50,8 @@ WORST_CASE_KWARGS = {
     "hours": "3",
     "have": "16",
     "req": "32",
+    "mats": "61725 polished blackstone bricks, 1544 torch",
+    "start": "-12345 319 -12345",
     # Hired workers
     "rate": "128",
     "skill": "scouting",

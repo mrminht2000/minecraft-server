@@ -65,6 +65,14 @@ public final class H6BramPolicyTest {
         check(bPay.creditBalance == 23, "zero refund is a no-op");
 
         // 8. Offline idle logout policy
+        check(!H6BramPolicy.isRegionTooLarge(false, 96, 72, 96) && H6BramPolicy.isRegionTooLarge(false, 97, 1, 1)
+                && H6BramPolicy.isRegionTooLarge(false, 1, 73, 1), "building area up to 96x72x96");
+        check(!H6BramPolicy.isRegionTooLarge(true, 32, 24, 32) && H6BramPolicy.isRegionTooLarge(true, 33, 1, 1), "moving keeps 32x24x32");
+        check(!H6BramPolicy.isTooManyOps(false, 80_000) && H6BramPolicy.isTooManyOps(false, 80_001)
+                && H6BramPolicy.isTooManyOps(true, 6_001), "80,000 blocks to build, 6,000 to move");
+        check("medium_house_2".equals(H6BramPolicy.blueprintSlug("Medium House 2.nbt"))
+                && "windmill".equals(H6BramPolicy.blueprintSlug("windmill")) && H6BramPolicy.blueprintSlug("../").isEmpty(),
+                "file names with spaces and capitals can be asked for");
         check(!H6BramPolicy.shouldLogoutIdleBram(false, false, false, 1000L), "flag off never logs out");
         check(!H6BramPolicy.shouldLogoutIdleBram(true, true, false, 1000L), "active job keeps Bram online offline");
         check(!H6BramPolicy.shouldLogoutIdleBram(true, false, true, 1000L), "owner online keeps Bram online");
