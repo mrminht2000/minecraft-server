@@ -662,10 +662,14 @@ class WorldDirector(WorkerDeskMixin):
         if not self._can_spawn_roaming(roam_group_cnt, npc_needed=1):
             return False
         eligible_roam: list[str] = []
+        near_bell: set[str] = set()
         for cp in cand_roam:
-            prot, _reason = await self._is_player_protected_from_pvp_spawn(cp, now)
-            if not prot:
-                eligible_roam.append(cp)
+            prot, reason = await self._is_player_protected_from_pvp_spawn(cp, now)
+            if reason.startswith("sanctuary_bell"):
+                near_bell.add(cp)
+            elif prot:
+                continue
+            eligible_roam.append(cp)
         if not eligible_roam:
             return False
         due_groups = await self._list_due_roaming_groups(now, eligible_roam)
@@ -679,9 +683,9 @@ class WorldDirector(WorkerDeskMixin):
             else:
                 ordered_cands = [chosen_p]
             for cand_p in ordered_cands:
-                if await self._is_player_near_bell(cand_p, now):
-                    continue
-                if await self.spawn_roaming_near_player(cand_p, now=now):
+                # A Bell keeps PvP NPCs away, not the friendly ones
+                friendly_only = cand_p in near_bell or await self._is_player_near_bell(cand_p, now)
+                if await self.spawn_roaming_near_player(cand_p, now=now, friendly_only=friendly_only):
                     self._clear_spawn_retry_backoff(grp, self.roaming_retry_after)
                     return True
             self._mark_spawn_retry_backoff(grp, self.roaming_retry_after, now, 300.0)
@@ -3379,7 +3383,7 @@ class WorldDirector(WorkerDeskMixin):
         return False
 
     async def spawn_roaming_near_player(
-        self, player: str, forced_id: str | None = None, *, now: float | None = None
+        self, player: str, forced_id: str | None = None, *, now: float | None = None, friendly_only: bool = False
     ) -> bool:
         pos = await self.get_player_pos(player)
         if not pos:
@@ -3391,6 +3395,19 @@ class WorldDirector(WorkerDeskMixin):
             return False
 
         cur_now = float(now) if now is not None else time.time()
+        if friendly_only:
+            ready_friends = [
+                nid for nid, c in self.roaming_cfgs.items()
+                if not c.get("is_bandit", True)
+                and not c.get("squad_only", False)
+                and not c.get("companion_only", False)
+                and nid not in self.active_roaming
+                and c.get("dimension", "minecraft:overworld") == dim
+                and (cur_now - self.npc_last_spawned_at.get(nid, 0.0)) >= float(c.get("spawn_cooldown_sec", 2400.0))
+            ]
+            if not ready_friends:
+                return False
+            forced_id = random.choice(ready_friends)
         biome_id = await self._query_player_biome(player) if dim == "minecraft:overworld" else dim
 
         # Inspect player's live gear & advance World Era cleanly
@@ -8450,20 +8467,28 @@ class WorldDirector(WorkerDeskMixin):
             if pos[3] == "minecraft:overworld" and pos[1] >= 56.0
         ]
         ow_players: list[tuple[str, tuple[float, float, float, str]]] = []
+        bell_players: list[tuple[str, tuple[float, float, float, str]]] = []
         for p, pos in ow_players_raw:
-            prot, _reason = await self._is_player_protected_from_pvp_spawn(p, now)
-            if not prot:
+            prot, reason = await self._is_player_protected_from_pvp_spawn(p, now)
+            if reason.startswith("sanctuary_bell"):
+                bell_players.append((p, pos))
+            elif not prot:
                 ow_players.append((p, pos))
-        if not ow_players:
+        if not ow_players and not bell_players:
             return
         non_comp_count = sum(1 for a in self.active_roaming.values() if not a.is_companion)
         if non_comp_count + 2 > self.settings.roaming_hard_cap:
             return
-        target_p, (px, py, pz, dim) = self._pick_longest_unvisited_player(ow_players)
-        if await self._is_player_near_bell(target_p, now):
-            return
         daytime = await self._query_daytime()
         is_night = 12500 <= daytime <= 23200
+        # The caravan is the only event without PvP NPCs, so it is the only one a Bell lets through
+        candidates = ow_players if is_night else ow_players + bell_players
+        if not candidates:
+            return
+        target_p, (px, py, pz, dim) = self._pick_longest_unvisited_player(candidates)
+        near_bell = any(p == target_p for p, _ in bell_players) or await self._is_player_near_bell(target_p, now)
+        if near_bell and is_night:
+            return
         gear = await inspect_player_gear(self.rcon, target_p)
 
         # Nighttime World Event: CRIMSON HUNT (2-NPC nocturnal Syndicate Pack with Double Bounty!)
@@ -8534,7 +8559,7 @@ class WorldDirector(WorkerDeskMixin):
             mid for mid in ("lyra", "freya", "barnaby", "cedric", "aldric", "vesper")
             if mid in self.role_cfgs and mid not in self.active_roles
         ]
-        if not is_night and len(merch_pool) >= 2 and random.random() < 0.50:
+        if not is_night and len(merch_pool) >= 2 and (near_bell or random.random() < 0.50):
             self.last_world_event_at = now
             pair_m = random.sample(merch_pool, 2)
             ok1 = await self.spawn_single_role_npc_near(target_p, pair_m[0], permanent=False)
@@ -8572,6 +8597,9 @@ class WorldDirector(WorkerDeskMixin):
                 )
                 log.info("Started World Event 'grand_caravan' (%s) near %s", pair_m, target_p)
                 return
+
+        if near_bell:
+            return
 
         # Daytime/Default World Event B: MERCHANT AMBUSH RESCUE
         bandit_pool = [

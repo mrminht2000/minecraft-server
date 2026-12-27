@@ -426,7 +426,7 @@ class TestG2FailureBackoffAndDimensions(unittest.IsolatedAsyncioTestCase):
             cur_t = [1000.0]
             orig_spawn_roam = director.spawn_roaming_near_player
 
-            async def spy_spawn_roam(player, forced_id=None, *, now=None):
+            async def spy_spawn_roam(player, forced_id=None, *, now=None, **_):
                 if player == "Miner":
                     miner_attempts.append(float(now if now is not None else cur_t[0]))
                 return await orig_spawn_roam(player, forced_id=forced_id, now=now)
@@ -559,7 +559,7 @@ class TestG2FailureBackoffAndDimensions(unittest.IsolatedAsyncioTestCase):
             roam_targets: list[str] = []
             role_targets: list[str] = []
 
-            async def fake_roam(player, forced_id=None, *, now=None):
+            async def fake_roam(player, forced_id=None, *, now=None, **_):
                 roam_targets.append(player)
                 return positions[player][1] >= 52.0
 
@@ -620,7 +620,7 @@ class TestG2PerPlayerJoinGrace(unittest.IsolatedAsyncioTestCase):
 
                 spawned: list[str] = []
 
-                async def fake_spawn(p, forced_id=None, *, now=None):
+                async def fake_spawn(p, forced_id=None, *, now=None, **_):
                     spawned.append(p)
                     return True
 
