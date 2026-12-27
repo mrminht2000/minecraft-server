@@ -30,6 +30,43 @@ class TestLowRepDialogue(unittest.IsolatedAsyncioTestCase):
     async def asyncTearDown(self) -> None:
         self._tmp.cleanup()
 
+    async def test_cold_gestures_come_once_per_conversation(self) -> None:
+        for rep, mood, first, later in (
+            (0, "wary", "stepback", ["nod", "nod"]), (-15, "neutral", "stepback", ["nod", "nod"]),
+            (-25, "neutral", "offended", []), (-60, "neutral", "threat", []), (0, "neutral", "nod", ["nod", "nod"]),
+        ):
+            with self.subTest(rep=rep, mood=mood), tempfile.TemporaryDirectory() as tmp:
+                brain = FakeBrain(decision=NpcDecision("Hm.", "neutral", "none", {}, 0, ""))
+                director, mem, rcon, _ = await make_director(Path(tmp), brain=brain)
+
+                async def gestures(turns: int) -> list[str]:
+                    rcon.log.clear()
+                    for _ in range(turns):
+                        await director._talk_to_role_npc("P01", "aldric", "what is new today?")
+                    return [c.split()[3] for c in rcon.log if c.startswith("humanai emote")]
+
+                try:
+                    await mem.adjust_reputation("P01", rep, faction="valoria_guild")
+                    await mem.set_relationship_mood("aldric", "P01", mood)
+                    self.assertEqual(await gestures(3), [first, *later])
+                    director._cold_emote_at = {k: t - 601 for k, t in director._cold_emote_at.items()}
+                    director._low_rep_nag_times.clear()
+                    self.assertEqual(await gestures(1), [first], "a new conversation")
+                finally:
+                    await mem.close()
+
+    async def test_one_disliked_word_does_not_make_an_npc_wary_forever(self) -> None:
+        brain = FakeBrain(decision=NpcDecision("Hm.", "neutral", "none", {}, 0, ""))
+        director, mem, _, _ = await make_director(self.tmp_dir, brain=brain)
+        try:
+            await director._talk_to_role_npc("P01", "aldric", "that sounds boring")
+            self.assertEqual((await mem.get_relationship("aldric", "P01"))["mood"], "wary")
+            brain.decision = NpcDecision("Well said.", "friendly", "none", {}, 1, "")
+            await director._talk_to_role_npc("P01", "aldric", "good day to you")
+            self.assertEqual((await mem.get_relationship("aldric", "P01"))["mood"], "neutral")
+        finally:
+            await mem.close()
+
     async def test_offline_minus25_ten_queries_per_npc_no_consecutive_repeat(self) -> None:
         brain = FakeBrain(decision=lambda **kw: kw["fallback_fn"]())
         brain.is_ready = False

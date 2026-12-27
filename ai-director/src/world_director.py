@@ -459,6 +459,7 @@ class WorldDirector(WorkerDeskMixin):
         self._chat_sessions: dict[str, dict[str, Any]] = {}
         self._worker_last_interruption: dict[str, dict[str, Any]] = {}
         self._low_rep_nag_times: dict[tuple[str, str], list[float]] = {}
+        self._cold_emote_at: dict[tuple[str, str, str], float] = {}
         self._redemption_hint_at: dict[tuple[str, str], float] = {}
         self.quest_guides = QuestGuideBook(self.settings.personas_dir / "quest_guides.yaml")
         self._pending_quest_abandon: dict[str, dict[str, Any]] = {}
@@ -3099,6 +3100,22 @@ class WorldDirector(WorkerDeskMixin):
             f'<player_message speaker="{player}">{safe}</player_message>'
         )
 
+    async def _play_attitude_emote(self, npc_id: str, player: str, host: str, kind: str) -> None:
+        """Show the NPC's mood. A cold gesture comes once per conversation: repeated on every reply, "stepback" would
+        push the NPC away from the player and "offended" would keep turning its back."""
+        if kind in {"stepback", "offended", "threat"}:
+            key, now = (npc_id, player.lower(), kind), time.time()
+            repeated = (now - self._cold_emote_at.get(key, 0.0)) < 600.0
+            self._cold_emote_at[key] = now
+            if repeated:
+                if kind != "stepback":
+                    return
+                kind = "nod"
+        try:
+            await self.rcon.command(f"humanai emote {host} {kind} {sanitize_player(player)}")
+        except Exception:  # noqa: BLE001
+            pass
+
     async def _post_chat_memory_update(
         self,
         npc_id: str,
@@ -3157,10 +3174,7 @@ class WorldDirector(WorkerDeskMixin):
                 emote_kind = "applaud" if eff_trust >= 3 else "bow"
             elif apology_boost > 0:
                 emote_kind = "nod"
-            try:
-                await self.rcon.command(f"humanai emote {emote_host} {emote_kind} {sanitize_player(player)}")
-            except Exception:  # noqa: BLE001
-                pass
+            await self._play_attitude_emote(npc_id, player, emote_host, emote_kind)
 
         await self.memory.add_turn(npc_id, player, "user", user_msg)
         await self.memory.add_turn(npc_id, player, "assistant", reply)
@@ -3176,6 +3190,9 @@ class WorldDirector(WorkerDeskMixin):
         )
         if reaction.matched_likes or reaction.matched_dislikes or apology_boost > 0:
             await self.memory.set_relationship_mood(npc_id, player, reaction.resonance_mood_hint)
+        elif old_mood == "wary" and eff_trust > 0 and old_trust > -20:
+            # One disliked word made the NPC wary; a friendly talk makes up for it
+            await self.memory.set_relationship_mood(npc_id, player, "neutral")
         if npc_id in self.roaming_cfgs and self.roaming_cfgs[npc_id].get("is_bandit", True):
             cur_g = int(rel_before.get("grudge_score", 0))
             if reaction.matched_dislikes or eff_trust <= -2:
@@ -5822,10 +5839,7 @@ class WorldDirector(WorkerDeskMixin):
                 lr_emote = "offended"
             else:
                 lr_emote = "stepback"
-            try:
-                await self.rcon.command(f"humanai emote {role_mc} {lr_emote} {sanitize_player(player)}")
-            except Exception:  # noqa: BLE001
-                pass
+            await self._play_attitude_emote(npc_id, player, role_mc, lr_emote)
 
         # Pure chat for Guild traitors updates individual NPC trust, NEVER Guild reputation!
         await self._post_chat_memory_update(
