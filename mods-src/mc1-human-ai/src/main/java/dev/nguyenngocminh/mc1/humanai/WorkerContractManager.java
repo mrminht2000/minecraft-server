@@ -821,6 +821,7 @@ public final class WorkerContractManager {
             boolean ownerHasTraitorTag,
             int activeOnlineWorkers
     ) {
+        if (manager != null && manager.spawnControl.policy.suppressed()) return "ERR NPC_SUPPRESSED_OR_STALE";
         if (ownerHasTraitorTag) {
             return "ERR traitor";
         }
@@ -859,12 +860,16 @@ public final class WorkerContractManager {
      * including the balance, so refund is 0. Only Bram's balance is left to the caller, who also settles his jobs.
      */
     public synchronized String stopContract(MinecraftServer server, String id) {
+        return stopContract(server, id, true);
+    }
+
+    private synchronized String stopContract(MinecraftServer server, String id, boolean externalBramRefund) {
         WorkerContract c = contracts.remove(id);
         if (c == null) {
             return "ERR not_found";
         }
         int items = c.escrow.auditTotalCount() + c.dorinActivePick.getCount();
-        int refund = "bram".equals(c.workerType) ? c.creditBalance : 0;
+        int refund = externalBramRefund && "bram".equals(c.workerType) ? c.creditBalance : 0;
         c.creditBalance -= refund;
         int emeralds = c.creditBalance;
         c.closing = true;
@@ -1359,6 +1364,18 @@ public final class WorkerContractManager {
         }
         return true;
     }
+
+    public synchronized void cancelForSpawnToggle(MinecraftServer server) {
+        if (!loaded) { loadContracts(server); loaded = true; }
+        if (ledgerLocked) throw new IllegalStateException("worker ledger locked");
+        if (manager != null) for (WorkerContract c : contracts.values()) {
+            ServerPlayer bot = manager.findOnlinePlayer(server, c.workerId);
+            if (bot instanceof EntityPlayerMPFake) bot.addTag(NpcSpawnControl.OWNED);
+        }
+        for (String id : new ArrayList<>(contracts.keySet())) stopContract(server, id, false);
+    }
+
+    public void returnSuppressedHoldings(MinecraftServer server) { returnOwedHoldings(server); }
 
     public void tick(MinecraftServer server, long serverTick) {
         if (server == null) return;

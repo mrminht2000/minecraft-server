@@ -6,6 +6,8 @@ employer never takes control away from the owner. Players only ever see lines fr
 
 from __future__ import annotations
 
+from .spawn_toggle import npc_operation
+
 import asyncio
 import json
 import logging
@@ -588,8 +590,11 @@ class WorkerDeskMixin:
         raw = await self.rcon.command("list") or ""
         return {n.strip().lower() for n in raw.split(":", 1)[-1].split(",") if n.strip()}
 
+    @npc_operation
     async def _spawn_worker(self, wid: str, owner: str, wtype: str, pos: tuple[float, float, float, str]) -> bool:
         """Bring the bot into the world at pos. False when every worker seat is taken; it is then called later."""
+        if self._spawn_suppressed:
+            return False
         name = self._worker_name(wid)
         if name.lower() not in await self._online_names():
             seats = parse_record(await self.rcon.command("humanai worker status") or "")
@@ -1767,7 +1772,7 @@ class WorkerDeskMixin:
         prefix = "humanai mira synccats "
         chunks: list[dict[str, list[str]]] = [{}]
         for item, cats in sorted(self._mira_custom_cats.items()):
-            if len((prefix + json.dumps({**chunks[-1], item: cats}, separators=(",", ":"))).encode()) > MAX_RCON_CMD_BYTES:
+            if len((prefix + json.dumps({**chunks[-1], item: cats}, separators=(",", ":"))).encode()) > MAX_RCON_CMD_BYTES - 64:
                 chunks.append({})
             chunks[-1][item] = cats
         return [prefix + "{}", *(prefix + json.dumps(c, separators=(",", ":")) for c in chunks if c)]

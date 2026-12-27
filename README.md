@@ -67,6 +67,8 @@ Vanilla MC 26.4.1 Client (Zero Client Mods)
 
 ## 4. Lệnh & Tương tác nhanh trong game
 
+- **OP — `!spawntoggle [on|off|status]`:** ON xóa NPC/thương nhân của dự án và chặn spawn; OFF chỉ cho spawn mới, không khôi phục NPC đã xóa. Không tham số = đảo trạng thái; `status` chỉ đọc, mọi người dùng được. [Chi tiết & hoàn tiền](docs/living-world-npc/spawn-toggle.md).
+
 - **Trò chuyện tự nhiên (không cần gõ lệnh):** Nhìn thẳng vào NPC ở gần hoặc nhắc `@tên_npc` (`@god`, `@cedric`, `@bram`, `@riven`...).
 - **Lệnh tiện ích:** `!afk` / `!afk off` (bảo hộ treo máy/farm) • `!safe` (kiểm tra Sanctuary Bell & bảo hộ) • `!rep` (Danh vọng) • `!bond` (Thân mật NPC) • `!era` (Thời đại & Nemesis) • `!trial` (Ascension Trial) • `!npc help` (Hướng dẫn).
 

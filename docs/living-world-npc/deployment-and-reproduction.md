@@ -110,6 +110,7 @@ print(f'Loaded OK: 1 God + {len(r)} Roaming + {len(s)} Special = {1+len(r)+len(s
 ```
 
 ### Bước 4: Cập nhật không rớt kết nối (Zero-Disconnect Deploy)
+- **Spawn toggle:** release matching Java + Python together; back up `<world>/mc1-spawn-mode.txt`, `<world>/mc1-npc-names.txt` and SQLite with the world. ON bypasses soft-reload adoption and resumes pending settlement, not old population. See [feature contract and isolated staging checklist](spawn-toggle.md). New source tests: `tests.test_spawn_toggle` and `NpcSpawnPolicyTest`.
 - **Khi chỉ sửa Python/YAML (`ai-director`)**: chỉ cần `docker compose up -d --build ai-director`. `startup_cleanup()` sẽ chạy **Soft-Reload Adoption**, giữ nguyên NPC đang sống trong game.
 - **Khi sửa Java Mod (`mc1-human-ai`)**: đẩy mã nguồn lên một nhánh. Workflow `CI - Build Java Mod` build jar, chạy test Java, rồi commit jar cùng `MODS_SYNC_REV` mới vào nhánh đó. **Chờ dấu xanh `mod-jar` rồi mới merge**; `main` có jar không khớp mã nguồn thì workflow deploy báo lỗi và không gọi Dokploy. `Mc1ReconnectPlugin` tự giữ người chơi trong `PicoLimbo` và đưa về lại server sau ~60s mà không bị văng ra menu.
 

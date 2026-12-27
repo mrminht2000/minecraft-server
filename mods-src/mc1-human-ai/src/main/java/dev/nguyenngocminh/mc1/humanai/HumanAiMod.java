@@ -27,6 +27,12 @@ public final class HumanAiMod implements DedicatedServerModInitializer {
         );
 
         ServerTickEvents.END_SERVER_TICK.register(MANAGER::tick);
+        ServerLifecycleEvents.SERVER_STARTING.register(MANAGER.spawnControl::load);
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
+            if (MANAGER.spawnControl.policy.suppressed() && NpcSpawnControl.auxiliary(entity)) entity.discard();
+        });
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
+                MANAGER.spawnControl.joined(handler.getPlayer()));
         ServerLifecycleEvents.SERVER_STARTED.register(MANAGER::onServerStarted);
         ServerLifecycleEvents.BEFORE_SAVE.register(MANAGER::onBeforeWorldSave);
         ServerLifecycleEvents.AFTER_SAVE.register(MANAGER::onAfterWorldSave);

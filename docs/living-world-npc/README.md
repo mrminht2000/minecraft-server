@@ -22,6 +22,8 @@
 
 ---
 
+**Spawn suppression:** [`!spawntoggle [on|off|status]`](./spawn-toggle.md) — OP bật ON để xóa NPC hiện có và chặn spawn; OFF chỉ cho spawn mới, không phục hồi quần thể cũ. Gồm persistence, refund và kiểm thử an toàn.
+
 ## 2. Tổng quan Kiến trúc Hệ thống
 
 Hệ thống tách biệt triệt để **Thân thể thời gian thực (Body — Java 20 TPS)** khỏi **Bộ não chiến lược & hội thoại (Brain — Python Async + SQLite + LLM)**:

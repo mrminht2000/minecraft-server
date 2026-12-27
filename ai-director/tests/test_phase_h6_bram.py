@@ -265,7 +265,7 @@ class TestH6BramV2(unittest.IsolatedAsyncioTestCase):
         async def say(*a, **_: object) -> None:
             said.append(str(a[4]))
 
-        rc.npc_say = say  # type: ignore[method-assign]
+        d.rcon.npc_say = say  # type: ignore[method-assign]  # director command-gate facade
 
         async def turn(text: str) -> tuple[str, list[str]]:
             said.clear()

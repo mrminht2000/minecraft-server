@@ -275,6 +275,33 @@ public final class HumanAiManager {
     private final KestrelScoutManager kestrelManager = new KestrelScoutManager();
     private final NpcNavigator navigator = new NpcNavigator();
     private final NpcIdleLife idleLife = new NpcIdleLife();
+    public final NpcSpawnControl spawnControl = new NpcSpawnControl(this);
+
+    /** Positive project registration, not merely a reserved persona name or any Carpet bot. */
+    public boolean isRegisteredProjectNpc(ServerPlayer p) {
+        String key = p.getScoreboardName().toLowerCase(Locale.ROOT);
+        return active.containsKey(key) || merchantBindings.containsKey(key) || godHovers.containsKey(key)
+                || builderManager.isManagedBuilder(key) || WorkerContractManager.isRegisteredWorkerName(key)
+                || (p.getTeam() != null && p.getTeam().getName().startsWith("mc1_"));
+    }
+
+    public void cancelNpcWork(MinecraftServer server) {
+        builderManager.cancelForSpawnToggle(server);
+        workerManager.cancelForSpawnToggle(server);
+        kestrelManager.cancelForSpawnToggle(server);
+        campManager.teardownAll();
+        revertAllTempBlocks();
+        godTrails.clear();
+        secondWindArmed.clear();
+    }
+
+    public boolean npcSettlementSaved(MinecraftServer server) {
+        SaveGuard.SaveOutcome outcome = SaveGuard.flushSavedLevels(server, true, true);
+        return !outcome.hasSkippedGuardedLevel()
+                && builderManager.persistAfterSave(server, outcome, true, true)
+                && workerManager.persistAfterSave(server, outcome, true, true)
+                && kestrelManager.saveTrips(server);
+    }
 
     public NpcNavigator getNavigator() {
         return navigator;
@@ -2311,6 +2338,13 @@ public final class HumanAiManager {
 
     public void tick(MinecraftServer server) {
         serverTick++;
+        if (spawnControl.policy.suppressed()) {
+            if (serverTick % 20L == 0L) {
+                tickPlayerActivities(server);
+                spawnControl.tick(server);
+            }
+            return;
+        }
         processPendingPlacements(server);
         if (serverTick % 20L == 0L) {
             tickPlayerActivities(server);

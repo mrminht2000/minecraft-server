@@ -140,6 +140,13 @@ class FakeRcon(AsyncRconClient):
         self.storage: dict[str, int] = {}
 
     def _reply(self, cmd: str) -> str:
+        # New Java command envelope; legacy unit assertions keep observing the inner command.
+        if cmd.startswith("humanai npccommand "):
+            return self._reply(cmd.split(" ", 3)[3])
+        if cmd == "humanai spawntoggle status" and cmd not in self.replies:
+            return "SPAWNMODE off epoch=0 pending=false healthy=true"
+        if cmd.startswith("humanai spawnnames ") and "humanai spawnnames " not in self.replies:
+            return "NPC_NAMES_OK"
         self.log.append(cmd)
         m = re.match(r"^execute unless data storage (\S+ \S+) (?:store result storage \S+ \S+ int 1 )?run (.+)$", cmd)
         if m:

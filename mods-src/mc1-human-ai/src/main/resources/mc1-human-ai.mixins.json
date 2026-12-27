@@ -13,6 +13,8 @@
     "MobSetTargetMixin",
     "MobSpawnReasonMixin",
     "NaturalSpawnerNpcMixin",
+    "NpcFakeSpawnMixin",
+    "NpcAuxiliarySpawnMixin",
     "PlayerListBroadcastMixin",
     "SpawnStateMobCapMixin",
     "VillagerTradeMixin"

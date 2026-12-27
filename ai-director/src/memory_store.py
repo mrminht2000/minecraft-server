@@ -1151,6 +1151,38 @@ class MemoryStore:
         await self._db.commit()
         return tokens
 
+    @_atomic_write
+    async def cancel_spawn_contracts(self, epoch: int) -> None:
+        """Cancel old population contracts + refund unused prepaid companion turns atomically.
+
+        Java settles workers/Bram escrow separately. Already-used companion time is not
+        refunded (same as ordinary dismissal). Long-term progression/economy is untouched.
+        """
+        assert self._db is not None
+        try:
+            if await self.get_kv("spawn_settled_epoch") == epoch:
+                return
+            for key in ("active_companions", "paused_companions"):
+                records = await self.get_kv(key, {})
+                if not isinstance(records, dict):
+                    raise ValueError("Malformed companion contracts; refusing to discard them")
+                for meta in records.values():
+                    owner = str(meta.get("owner", ""))
+                    amount = int(meta.get("prepaid_emeralds", 0))
+                    if amount > 0:
+                        if not re.fullmatch(r"[A-Za-z0-9_]{1,16}", owner):
+                            raise ValueError("Invalid companion refund owner")
+                        blocks, loose = divmod(amount, 9)
+                        await self._insert_owed(owner, [("minecraft:emerald_block", blocks), ("minecraft:emerald", loose)])
+                await self._put_kv(key, {})
+            for key in ("active_builders", "bram_v2_contracts", "odette_offers"):
+                await self._put_kv(key, {})
+            await self._put_kv("spawn_settled_epoch", epoch)
+            await self._db.commit()
+        except BaseException:
+            await self._db.rollback()
+            raise
+
     async def get_owed(self) -> list[dict[str, Any]]:
         assert self._db is not None
         async with self._db.execute("SELECT * FROM owed_items ORDER BY created_at") as cur:
