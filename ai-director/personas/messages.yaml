@@ -432,6 +432,13 @@ messages:
   worker_pay_all_not: "It is no use to {names}, who keep their own."
   worker_pay_all_hint: "Another one pays {names}.\nSay 'this is the pay chest for everyone' to change that."
   worker_same_none: "There is no such chest to share yet."
+  worker_change_chest: "To give me another chest, look at it and say\n'this is the pay chest' or 'this is the {work}'."
+  worker_change_chest_bram: "To pay me from another chest, look at it and say 'this is the pay chest'."
+  worker_bram_any_chest: "I use any chest within 12 blocks of where I start,\nfor materials and for what I dig up."
+  worker_work_chest_mira: "shared chest"
+  worker_work_chest_tomas: "harvest chest"
+  worker_work_chest_dorin: "output chest"
+  worker_work_chest_odette: "goods chest"
   worker_which_chest: "I have the chests I need. Name the one to replace,\nfor example 'place a pay chest here'."
   worker_chest_away: "The chest is gone again, and its sign with it."
   # Letting go of a chest, field, pen or area
