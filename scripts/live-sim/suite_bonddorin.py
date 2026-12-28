@@ -9,7 +9,10 @@ CID = "dorin-simanna"
 
 
 def bond(sim):
-    return kv(sim.rcon("humanai worker bond dorin SimAnna"))
+    def ask():
+        got = kv(sim.rcon("humanai worker bond dorin SimAnna"))
+        return got if "points" in got else None  # replies of two RCON clients mix now and then
+    return sim.wait(ask, 5, 0.1) or {}
 
 
 def points(sim):
