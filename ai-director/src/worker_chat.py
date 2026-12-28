@@ -194,7 +194,7 @@ def is_question(message: str) -> bool:
         re.match(
             r"(?:can|could|would|will|should|may|do|does|did|have|has|had|is|are|was|were|what|how|who|where|when|why|which)\b", plain
         )
-        or re.search(r"\b(?:khong|bao nhieu|the nao|o dau|gi vay|bao gio|khi nao|lam sao|thi sao|ra sao|nhu nao|sao vay)$", plain)
+        or re.search(r"\b(?:khong|bao nhieu|the nao|cho nao|o dau|gi vay|bao gio|khi nao|lam sao|thi sao|ra sao|nhu nao|sao vay)$", plain)
         or re.search(r"\bmấy (?:block|khối|emerald|phút|giờ|tiếng|stack|bậc)\b|\bcó nguy hiểm\b", strip_tags(message).lower())
         or re.search(r"\bchưa$", strip_tags(message).lower().strip(" .!"))
     )
