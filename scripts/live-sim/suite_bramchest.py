@@ -23,6 +23,9 @@ def run(sim):
     talk(sim, p, "pay", "this one", "10, 64, 4")
     put(sim, PAY, ("emerald", 64))
     # a farmer changes his chest by plain words
+    at = sim.pos("Freya")
+    x, z = int(at[0]) + 6, int(at[2]) + 6
+    corners(sim, p, (x, G - 1, z), (x + 4, G - 1, z + 4))  # his field; without one he is not hired
     hire(sim, p, "tomas", "freya", "tomas")
     look_at_chest(sim, p, PAY)
     talk(sim, p, "tomas-pay", "this one", "10, 64, 4")
