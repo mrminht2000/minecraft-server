@@ -14,8 +14,9 @@ from tests.fakes import FakeRcon, default_rcon_replies, make_director
 from src.combat_harness import process_match_report
 from src.log_watcher import LogEvent, parse_line_event
 from src.memory_store import MemoryStore
+from src.loot_and_combat import announce_big_move
 from src.pvp_tricks import GAME_DAY, WEEK, gear_share, judge, known
-from src.world_director import ActiveRoamingNpc
+from src.world_director import ActiveRoamingNpc, WorldDirector
 
 DOOR = {"dmgByState": {"NO_LINE:player": 26.0, "CHASING:player": 4.0}, "states": {"NO_LINE": 40.0, "CHASING": 6.0, "CAN_HIT": 3.0}}
 FAIR = {"dmgByState": {"CAN_HIT:player": 24.0, "CHASING:arrow": 9.0}, "states": {"CAN_HIT": 20.0, "CHASING": 9.0}}
@@ -152,6 +153,17 @@ class Recording(unittest.IsolatedAsyncioTestCase):
             self.assertGreater(director.post_death_grace_until["p01"], time.time() + 1100)
         finally:
             await mem.close()
+
+    async def test_a_strong_move_hits_whom_the_mod_fights_not_who_passes_by(self) -> None:
+        cfg = {"display_name": "Vexia", "mc_name": "Vexia", "title": "", "chat_color": "red", "icon": ""}
+        for reply, struck in (("WARN_OK Vexia spell_snare AT P02", "P02"), ("WARN_OK Vexia spell_snare", "P01"), ("ERR traveller", None)):
+            rcon = FakeRcon(replies={"humanai warn ": reply})
+            state: dict = {}
+            told = await announce_big_move(rcon, "vexia", "Vexia", cfg, (0.0, 64.0, 0.0), "P01", state, "spell_snare")
+            self.assertEqual((told, state.get("big_move", {}).get("player")), (struck is not None, struck))
+
+    async def test_nobody_answers_the_challenge(self) -> None:
+        self.assertIn("P01", WorldDirector._neutral_leave_line("Riven", "P01", "unanswered"))
 
     async def test_a_draw_is_no_result_but_teaches(self) -> None:
         director, mem, _, _ = await make_director(self.dir, rcon=FakeRcon(replies=default_rcon_replies(players=["P01"])))

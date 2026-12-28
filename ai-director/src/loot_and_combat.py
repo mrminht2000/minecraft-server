@@ -306,6 +306,8 @@ async def announce_big_move(
     if reply.startswith("ERR"):
         state.pop("big_move", None)
         return False
+    if aimed := re.search(r" AT (\w+)$", reply):  # whom the mod fights; the nearest player may only be passing by
+        player = state["big_move"]["player"] = aimed[1]
     await rcon.action_bar(player, f"✦ {cfg.get('mc_name', cfg['display_name'])} {_WARN_TEXT[kind]}", "gold")
     if not reply.startswith("WARN_OK"):  # a mod without the wind-up: show it from here
         await rcon.command(f"execute at {target} run particle minecraft:witch ~ ~1 ~ 0.6 0.8 0.6 0.05 40 force")

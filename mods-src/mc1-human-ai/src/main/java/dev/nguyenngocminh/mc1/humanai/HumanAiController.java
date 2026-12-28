@@ -1230,6 +1230,11 @@ public final class HumanAiController {
         return p.isPassenger() || p.isFallFlying() || (p.isInWater() && !p.onGround());
     }
 
+    /** A traveller who has not fought it lately: it neither strikes nor casts at him. */
+    static boolean isLeftAlone(HumanAiState state, ServerPlayer target, long serverTick) {
+        return !state.duelMode && FightStatePolicy.leavesAlone(isTravelling(target), serverTick - state.lastBlowTick);
+    }
+
     /** Calls a traveller out and keeps level with him on dry ground. The fight starts when both stand on their feet. */
     private static void tickChallenge(
             ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, HumanAiManager manager, ServerPlayer target, long serverTick
@@ -1237,6 +1242,11 @@ public final class HumanAiController {
         double dist = bot.distanceTo(target);
         if (gotAway(state, target, dist, serverTick)) {
             walkAway(state, "got_away", serverTick);
+            return;
+        }
+        if (++state.challengeTicks >= FightStatePolicy.UNANSWERED_TICKS) {
+            state.challengeTicks = 0;
+            walkAway(state, "unanswered", serverTick);
             return;
         }
         if (serverTick - state.lastChallengeTick >= 600L && bot.hasLineOfSight(target)) {
@@ -1271,6 +1281,11 @@ public final class HumanAiController {
     }
 
     private static boolean gotAway(HumanAiState state, ServerPlayer target, double dist, long serverTick) {
+        if (!target.getUUID().equals(state.closestTo)) {
+            state.closestTo = target.getUUID();
+            state.closestDist = Double.MAX_VALUE;
+            state.challengeTicks = 0;
+        }
         if (dist < state.closestDist) {
             state.closestDist = dist;
             state.closestAt = target.position();
@@ -1392,11 +1407,10 @@ public final class HumanAiController {
             return;
         }
 
-        if (tickBigMoveWarning(bot, pack, state, target)) {
+        if (tickBigMoveWarning(bot, pack, state, target != null && isLeftAlone(state, target, serverTick) ? null : target)) {
             return;
         }
-        if (target != null && !state.duelMode && state.walkingAwayTicks == 0
-                && FightStatePolicy.leavesAlone(isTravelling(target), serverTick - state.lastBlowTick)) {
+        if (target != null && state.walkingAwayTicks == 0 && isLeftAlone(state, target, serverTick)) {
             tickChallenge(bot, pack, state, manager, target, serverTick);
             return;
         }

@@ -1662,6 +1662,8 @@ class WorldDirector(
 
     @staticmethod
     def _neutral_leave_line(bot_display: str, target_p: str, reason: str) -> str:
+        if reason == "unanswered":
+            return f"No answer, {target_p}? Then go in peace. I have better things to do than shout at travellers."
         if reason == "got_away":
             return f"Run along then, {target_p}. The road is yours."
         if reason == "stalemate_60s":
@@ -1807,7 +1809,7 @@ class WorldDirector(
                 self.active_roaming.pop(active.npc_id, None)
                 self._mark_roaming_spawn_clock(target_p, time.time(), set_global=True)
                 await self._persist_spawn_clocks()
-                if reason == "got_away" and target_p:  # the road is free for 20 minutes
+                if reason in {"got_away", "unanswered"} and target_p:  # the road is free for 20 minutes
                     until = self.post_death_grace_until.get(target_p.lower(), 0.0)
                     self.post_death_grace_until[target_p.lower()] = max(until, time.time() + 1200.0)
                 if reason not in {"victory", "mercy"}:  # the victor already had the last word

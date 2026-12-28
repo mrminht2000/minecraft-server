@@ -23,6 +23,10 @@ public final class MercyPolicyTest {
         eq(true, MercyPolicy.sparesNow(true, true, true, 0), "a deadly blow from more health");
         eq(false, MercyPolicy.sparesNow(true, false, true, 0), "somebody else's blow");
 
+        eq(true, MercyPolicy.stops(false, "wolves", "wolves"), "a squad mate without a promise stops too");
+        eq(false, MercyPolicy.stops(false, "", ""), "two loners are no squad");
+        eq(false, MercyPolicy.stops(false, "wolves", "ravens"), "somebody else's squad fights on");
+
         eq(MercyPolicy.Blow.IGNORED, MercyPolicy.blowByPlayer(false, 10), "already on its way");
         eq(MercyPolicy.Blow.REFUSES, MercyPolicy.blowByPlayer(false, 60), "an answer with the sword");
         eq(MercyPolicy.Blow.BETRAYS, MercyPolicy.blowByPlayer(true, 60), "a stab in the back");

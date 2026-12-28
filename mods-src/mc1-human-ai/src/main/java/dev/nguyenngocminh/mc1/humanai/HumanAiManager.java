@@ -264,6 +264,7 @@ public final class HumanAiManager {
 
     private final List<TrackedTempBlock> tempBlocks = new CopyOnWriteArrayList<>();
     private final List<PendingPlacement> pendingPlacements = new CopyOnWriteArrayList<>();
+    private final Map<Entity, UUID> npcTridents = new java.util.HashMap<>(); // thrown and still in the world, by their owner
     private final NpcCampManager campManager = new NpcCampManager();
     private final BuilderJobManager builderManager = new BuilderJobManager();
     private final WorkerContractManager workerManager = new WorkerContractManager();
@@ -445,8 +446,12 @@ public final class HumanAiManager {
         if (st.bigMove.isWindingUp()) {
             return "ERR busy";
         }
+        ServerPlayer foe = server.getPlayerList().getPlayer(st.targetUuid);
+        if (foe == null || HumanAiController.isLeftAlone(st, foe, serverTick)) {
+            return "ERR traveller";
+        }
         return HumanAiController.warnBefore(bot, st, ticks, kind) == BigMovePolicy.Phase.WAIT
-                ? "WARN_OK " + bot.getScoreboardName() + " " + kind : "ERR too_soon";
+                ? "WARN_OK " + bot.getScoreboardName() + " " + kind + " AT " + foe.getScoreboardName() : "ERR too_soon";
     }
 
     /** HP.3: Cave-safe same-Y-level Shadow Blink (6-10m from bot, >=5m from target; replaces spreadplayers!). */
@@ -2475,8 +2480,31 @@ public final class HumanAiManager {
         }
     }
 
+    /** What an NPC shoots or throws is part of its kit: nobody picks it up. A loyal trident still flies back to it. */
+    public void onProjectileLoaded(Entity e) {
+        if (e instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow a
+                && a.getOwner() instanceof ServerPlayer p && NpcSpawnNeutrality.isNpc(p)) {
+            a.pickup = net.minecraft.world.entity.projectile.arrow.AbstractArrow.Pickup.DISALLOWED;
+            if (a instanceof net.minecraft.world.entity.projectile.arrow.ThrownTrident) {
+                npcTridents.put(a, p.getUUID());
+            }
+        }
+    }
+
+    /** The trident of an NPC that died or left goes with it. */
+    private void clearTridents(MinecraftServer server) {
+        npcTridents.entrySet().removeIf(e -> {
+            ServerPlayer owner = server.getPlayerList().getPlayer(e.getValue());
+            if (!e.getKey().isRemoved() && (owner == null || !owner.isAlive())) {
+                e.getKey().discard();
+            }
+            return e.getKey().isRemoved();
+        });
+    }
+
     public void tick(MinecraftServer server) {
         serverTick++;
+        clearTridents(server);
         mercies.tick();
         spars.tick(); // also while NPCs are switched off: the rest after a duel, when nothing hurts him, must end
         if (spawnControl.policy.suppressed()) {

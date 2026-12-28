@@ -214,6 +214,8 @@ public final class HumanAiState {
     public long lastBlowTick = -100000L; // last blow between this NPC and a player, either way
     public double closestDist = Double.MAX_VALUE;
     public Vec3 closestAt = Vec3.ZERO; // where the enemy stood then
+    public UUID closestTo;             // and who that was: with a new enemy it starts anew
+    public int challengeTicks;         // how long a traveller did not answer its challenge
     public long lastChallengeTick = -100000L;
     public final FightSharePolicy shares = new FightSharePolicy();
     public final Set<String> mercyFor = new HashSet<>(); // players (lowercase) it would spare in this fight

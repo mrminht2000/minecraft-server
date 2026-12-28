@@ -66,7 +66,7 @@ Tất cả lệnh được đăng ký tại [HumanAiCommands.java](../../mods-sr
 | `activity` / `afk` / `notechat` | `<player> [on\|off]` | **Hệ thống Bảo hộ AFK / Auto-Farm & Sanctuary Bell 4 tầng**: trả về trạng thái `ACTIVE\|AFK\|AUTO_FARM\|MANUAL_AFK`, tọa độ Chuông gần nhất (`24 block`), bật/tắt `!afk` (10s warm-up ngoài giao tranh), đặt lại bộ đếm khi người chơi chat |
 | `trackbubble` | `<host> <bubbleTag> <ticks>` | Bám bong bóng chat `text_display` trên đầu NPC ở 20 TPS |
 | `testtarget` | `<bot> <target>` | Chỉ OP (phục vụ kiểm thử QA tự động): đặt một Carpet fake player làm mục tiêu `HOSTILE` với `duelMode=false` để kiểm chứng counter-tactics & điều kiện rời đi `60s`/`3m` giống trận thật (không dùng trên production). Kẹt được tính theo dịch chuyển ngang (`HpBlinkPolicy.isStuckStep`) kết hợp neo không tiến triển bán kính `1.5m` (`isWithinStuckAnchor`) khi không bơi/leo để cả nhảy tại chỗ lẫn đi qua đi lại trong phòng kín đều kích hoạt nav blink |
-| `warn` | `<bot> <ticks 10..60> <kind>` | Báo trước một đòn mạnh (tư thế, âm thanh, hạt). Trả `WARN_OK` hoặc lý do từ chối. Hủy khi NPC mất mục tiêu hoặc mất `>= 25%` máu tối đa (ít nhất `8`) trong lúc lấy đà; không có hai đòn mạnh liên tiếp |
+| `warn` | `<bot> <ticks 10..60> <kind>` | Báo trước một đòn mạnh (tư thế, âm thanh, hạt). Trả `WARN_OK <bot> <kind> AT <player>` hoặc lý do từ chối. Hủy khi NPC mất mục tiêu hoặc mất `>= 25%` máu tối đa (ít nhất `8`) trong lúc lấy đà; không có hai đòn mạnh liên tiếp |
 | `wary` | `<bot> <STATE-STATE-...>` | NPC đã biết các mẹo này của người chơi (xem `pvp_tricks`): nhận ra sau `3s` thay vì `8s`. Jar cũ không có lệnh này, Python bỏ qua lỗi |
 | `status` / `list` | `[<bot>]` | Kiểm tra trạng thái live của bot |
 

@@ -138,7 +138,8 @@ Sau mỗi trận (`MATCH_REPORT`), `combat_harness.process_match_report()` chạ
 - **Thưởng cho trận đánh một chiều**: lần đầu đủ, lần hai trong tuần một nửa trang bị, từ lần ba chỉ còn đồ vụn. **Đang tắt**; bật bằng `MC1_PVP_TRICK_PAYOUT=true` sau khi đã xem số liệu thật (log ghi `Trick victory over ...` cả khi tắt).
 
 ### 4.2 Người đang đi đường
-- Người chơi trên thuyền, đang bơi, bay hoặc cưỡi thú chỉ bị **thách đấu**, không bị đánh trước. Trận bắt đầu khi cả hai đứng được trên đất.
+- Người chơi trên thuyền, đang bơi, bay hoặc cưỡi thú chỉ bị **thách đấu**, không bị đánh trước. Trận bắt đầu khi cả hai đứng được trên đất. Không đáp lại trong `2 phút` thì NPC bỏ đi (`unanswered`); phép của đạo diễn cũng không nhắm vào họ (`warn` trả `ERR traveller`).
+- Đinh ba và tên NPC bắn ra không ai nhặt được; đinh ba đang bay biến mất cùng NPC khi nó chết hoặc rời đi.
 - NPC không ném đinh ba vào người ở dưới nước hoặc trên thuyền; trên cạn thì báo trước khoảng `1s`.
 - Người chơi đi xa quá `32 block` thì NPC bỏ cuộc, và `20 phút` sau đó không có ai chặn đường nữa.
 - Khi trận đã bắt đầu, trong `30s` sau đòn gần nhất nhảy lên thuyền không còn được miễn.

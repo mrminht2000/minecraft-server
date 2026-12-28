@@ -27,6 +27,11 @@ public final class MercyPolicy {
         return promised && itsDoing && (deadly || health <= SPARE_HEALTH);
     }
 
+    /** Who stops when one NPC spares somebody: everybody that promised it, and its squad, promise or not. */
+    public static boolean stops(boolean promised, String squad, String squadOfSparer) {
+        return promised || (squad != null && !squad.isBlank() && squad.equals(squadOfSparer));
+    }
+
     public static Blow blowByPlayer(boolean leaving, long ticksSince) {
         if (ticksSince < IN_FLIGHT_TICKS) {
             return Blow.IGNORED;

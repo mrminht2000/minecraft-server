@@ -29,6 +29,8 @@ public final class FightStatePolicy {
     public static final long SNIPING_TICKS = 200L;     // somebody who hit it within 10 s is no runaway
     public static final long ROAD_PEACE_TICKS = 600L;  // 30 s after the last blow travellers are left alone again
 
+    public static final int UNANSWERED_TICKS = 2400;   // 2 min: he goes his way, so does the NPC
+
     private FightStatePolicy() {
     }
 

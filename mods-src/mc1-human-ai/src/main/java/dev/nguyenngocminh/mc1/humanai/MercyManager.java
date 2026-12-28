@@ -71,7 +71,11 @@ final class MercyManager {
     }
 
     private static boolean isFoeOf(HumanAiState st, ServerPlayer player, String name) {
-        return st.stance == HumanAiState.Stance.HOSTILE && !st.isCompanion && !st.duelMode && st.mercyFor.contains(name)
+        return st.mercyFor.contains(name) && fights(st, player);
+    }
+
+    private static boolean fights(HumanAiState st, ServerPlayer player) {
+        return st.stance == HumanAiState.Stance.HOSTILE && !st.isCompanion && !st.duelMode
                 && (player.getUUID().equals(st.targetUuid) || st.threatTable.getThreat(player.getUUID()) > 0.0);
     }
 
@@ -81,7 +85,7 @@ final class MercyManager {
         m.bot = sparer.botName;
         m.since = manager.getServerTick();
         for (HumanAiState st : manager.listStates()) {
-            if (isFoeOf(st, player, name)) {
+            if (fights(st, player) && MercyPolicy.stops(st.mercyFor.contains(name), st.policy.squadId, sparer.policy.squadId)) {
                 m.bots.add(st.key);
                 st.sparing = player.getUUID();
                 st.pendingBlinkTicks = 0;
