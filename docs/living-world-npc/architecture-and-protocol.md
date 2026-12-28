@@ -66,6 +66,8 @@ Tất cả lệnh được đăng ký tại [HumanAiCommands.java](../../mods-sr
 | `activity` / `afk` / `notechat` | `<player> [on\|off]` | **Hệ thống Bảo hộ AFK / Auto-Farm & Sanctuary Bell 4 tầng**: trả về trạng thái `ACTIVE\|AFK\|AUTO_FARM\|MANUAL_AFK`, tọa độ Chuông gần nhất (`24 block`), bật/tắt `!afk` (10s warm-up ngoài giao tranh), đặt lại bộ đếm khi người chơi chat |
 | `trackbubble` | `<host> <bubbleTag> <ticks>` | Bám bong bóng chat `text_display` trên đầu NPC ở 20 TPS |
 | `testtarget` | `<bot> <target>` | Chỉ OP (phục vụ kiểm thử QA tự động): đặt một Carpet fake player làm mục tiêu `HOSTILE` với `duelMode=false` để kiểm chứng counter-tactics & điều kiện rời đi `60s`/`3m` giống trận thật (không dùng trên production). Kẹt được tính theo dịch chuyển ngang (`HpBlinkPolicy.isStuckStep`) kết hợp neo không tiến triển bán kính `1.5m` (`isWithinStuckAnchor`) khi không bơi/leo để cả nhảy tại chỗ lẫn đi qua đi lại trong phòng kín đều kích hoạt nav blink |
+| `warn` | `<bot> <ticks 10..60> <kind>` | Báo trước một đòn mạnh (tư thế, âm thanh, hạt). Trả `WARN_OK` hoặc lý do từ chối. Hủy khi NPC mất mục tiêu hoặc mất `>= 25%` máu tối đa (ít nhất `8`) trong lúc lấy đà; không có hai đòn mạnh liên tiếp |
+| `wary` | `<bot> <STATE-STATE-...>` | NPC đã biết các mẹo này của người chơi (xem `pvp_tricks`): nhận ra sau `3s` thay vì `8s`. Jar cũ không có lệnh này, Python bỏ qua lỗi |
 | `status` / `list` | `[<bot>]` | Kiểm tra trạng thái live của bot |
 
 ---
@@ -93,10 +95,16 @@ Thay vì mở socket phụ, `mc1-human-ai` ghi các dòng log có tiền tố c�
 | `GOD_SECOND_WIND <player>` | Bắn khi phép **Second Wind** của God cứu người chơi Đức Tin cao thoát chết trước quái thường/môi trường | Trừ `-25 Divine Favor`, đặt cooldown `24 giờ` và ghi sử thi thế giới |
 | `WORKER_INTERRUPTED <bot> owner=<owner> reason=<reason>` | Bắn (throttle `10s`) khi thợ bị mob cắt ngang hoặc tạm dừng (`mob_attack`, `missing_materials`, `wrong_dimension`) | Lưu `last_interruption` để đưa vào ngữ cảnh trả lời của thợ trong `2 phút` tiếp theo (Phase I4; hỗ trợ fallback từ `PAUSED:` trên JAR cũ) |
 | `MATCH_REPORT <json>` | JSON telemetry toàn trận đấu | Đưa vào `combat_harness.process_match_report()` (chạy offline ngay lập tức + xếp hàng `reflection_queue`) |
+| `MATCH_DRAW <reason> <json>` | Trận kết thúc không ai thắng (NPC rời đi). Cùng nội dung với `MATCH_REPORT` | Lưu vào `match_draws`, ghi mẹo đã dùng; không tính thắng thua, không đổi chiến thuật |
+| `SEES_THROUGH <bot> <player> <STATE>` | NPC nhận ra mình đang bị đánh từ chỗ không đánh trả được và thôi mắc bẫy | Chỉ để theo dõi |
+| `CHALLENGE <bot> TO <player>` | Người chơi đang chèo thuyền, bơi, bay hoặc cưỡi: NPC chỉ thách đấu (mỗi `30s`), không đánh trước | NPC nói một câu thách đấu |
+| `BIG_MOVE <bot> <kind> WARN\|LAND\|CANCEL` | Đòn mạnh được báo trước, ra đòn hoặc bị hủy | Chỉ để theo dõi |
 | `PVP_SKILL <bot> <skill> ...` | Audit log kỹ năng (`MACE_SMASH`, `SPEAR_STRIKE`, `TRIDENT_THROW`, `FIRE_CHARGE`, `MILK_CLEANSE`, `VOID_BLINK_SAVE`) | Theo dõi và kiểm thử đấu trường trực tiếp |
 | `BIG_MOVE <bot> <kind> WARN\|LAND\|CANCEL` | Đòn mạnh: lấy đà khoảng `1s` rồi mới đánh. Đòn của mod: `mace`, `spear`, `fire_charge`. Đòn của director bắt đầu bằng `humanai warn <bot> <ticks> <kind>`: `spell_snare` (Vexia), `spell_wraith` (Kaelen), `spell_cinder` (Malakor), `spell_sentinels`, `spell_ash` (Ignis), `spell_collapse`, `spell_dark` (Malrec) | `LAND`: Python áp hiệu ứng, chỉ lên người còn trong `5.5` khối. `CANCEL` (trúng đòn nặng, mất mục tiêu): bỏ. Mod cũ không có lệnh `warn`: Python tự báo bằng hạt, tiếng và chờ `1s` |
 | `COMBAT_CUE <bot> <player> <code>` | HT.3: 13 mã tình huống (`KITED`, `FLEEING`, `RETURNED`, `HIGH_GROUND`, `HIDING`, `TRAPPED`, `SHIELDED`, `PLAYER_HEALS`, `BIG_HIT`, `COMBO`, `NPC_LOW`, `ALLY_DOWN`, `LONG_FIGHT`), đã áp giới hạn nhịp `20s`/NPC, `60s`/mã, `12s`/squad, im `10s` sau chat, tắt với AFK/chết | Python chọn câu không lặp 2 lần gần nhất (ưu tiên câu LLM soạn sẵn, fallback tĩnh); jar mới + Python cũ bỏ qua dòng log lạ, jar cũ + Python mới NPC im lặng |
 | `COMBAT_SNAPSHOT <json>` | HT.4: telemetry thuần của trận (không có chat text), ghi lúc bắt đầu trận và mỗi `60s` | Python dùng để gọi LLM soạn sẵn câu thoại (tối đa `4` lần/trận, cách `>=90s`, dùng chung theo squad) |
+
+Các trường tùy chọn của `MATCH_REPORT`/`MATCH_DRAW` (jar cũ không có, Python coi như không biết): `states` (số giây NPC ở từng trạng thái), `dmgByState` (sát thương NPC nhận theo `"TRẠNG_THÁI:nguyên nhân"`, gồm cả đòn kết liễu), `pitSec`, `kill` (`type`, `state`, `dmg`). Trạng thái: `CAN_HIT`, `CHASING`, `NO_PATH`, `NO_LINE`, `HELD`, `TOO_FAR`, `BUSY_WITH_MOB`.
 
 ### Ví dụ payload `MATCH_REPORT` thực tế từ server
 ```json

@@ -387,6 +387,18 @@ public final class HumanAiCommands {
                                         )
                                 )
                         )
+                        .then(Commands.literal("wary")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .then(Commands.argument("tricks", StringArgument.word())
+                                                .executes(ctx -> {
+                                                    boolean ok = manager.makeWary(ctx.getSource().getServer(),
+                                                            StringArgument.getString(ctx, "player"), StringArgument.getString(ctx, "tricks"));
+                                                    ctx.getSource().sendSuccess(() -> Component.literal(ok ? "WARY_OK" : "ERR unmanaged"), false);
+                                                    return ok ? 1 : 0;
+                                                })
+                                        )
+                                )
+                        )
                         .then(Commands.literal("arena")
                                 .then(Commands.argument("x", IntegerArgument.integer())
                                         .then(Commands.argument("y", IntegerArgument.integer())

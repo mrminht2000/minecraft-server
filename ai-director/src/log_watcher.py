@@ -208,6 +208,12 @@ def parse_line_event(line: str) -> LogEvent | None:
             return LogEvent("fight_shares", "system", payload[len("FIGHT_SHARES ") :].strip())
         if payload.startswith("MATCH_REPORT "):
             return LogEvent("match_report", "system", payload[len("MATCH_REPORT ") :].strip())
+        m_chal = re.match(r"^CHALLENGE ([A-Za-z0-9_]+) TO ([A-Za-z0-9_]+)$", payload)
+        if m_chal:
+            return LogEvent("npc_challenge", m_chal.group(2), m_chal.group(1))
+        m_draw = re.match(r"^MATCH_DRAW (\w+) (\{.*\})$", payload)
+        if m_draw:
+            return LogEvent("match_draw", "system", f"{m_draw.group(1)}|{m_draw.group(2)}")
         m_cue = re.match(r"^COMBAT_CUE\s+([A-Za-z0-9_]+)\s+([A-Za-z0-9_]+)\s+([A-Z_]+)$", payload)
         if m_cue:
             return LogEvent("combat_cue", m_cue.group(2), f"{m_cue.group(1)}|{m_cue.group(3)}")

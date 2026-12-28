@@ -135,6 +135,7 @@ def fight(sim, rc, eyes, log, lane, name, npc, kit, skill, tweak, seed, style="m
         t1 = time.time()
         p.brain, p.move = None, (0.0, 0.0, False, False)
         p.stop_use()
+        time.sleep(0.5)             # the report is written right after the last blow
         rows = [r for r in trace if r[4] is not None]
         started = next((r[0] for r in rows if r[4] < (out["npc_hp"] or 0) - 0.1 or r[3] < 19.9), t0)
         fightrows = [r for r in rows if r[0] >= started]

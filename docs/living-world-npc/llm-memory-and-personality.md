@@ -106,6 +106,8 @@ Dữ liệu lưu tại `/app/data/npc_memory.db` (bật `PRAGMA journal_mode=WAL
 | `active_quests` | Nhiệm vụ động (`deliver_item`, `slay_bandit`...) của từng người chơi, hỗ trợ `expires_at`, hoàn thành/bỏ nguyên tử (`status = 'active'`) & sổ nhiệm vụ Aldric (HT.6) | `idx_quests_player_status(player, status)` |
 | `npc_tactics` | Bộ `policy_json`, `prev_policy_json`, `adaptation_level`, `wins/losses`, `best_fitness`, `custom_taunt` | `PRIMARY KEY (npc_id, player)` |
 | `match_history` | Toàn bộ lịch sử `MATCH_REPORT` + `policy_json` từng trận | `idx_match_hist_npc_player` |
+| `match_draws` | Các trận không ai thắng (`MATCH_DRAW`), giữ 500 trận gần nhất | `id AUTOINCREMENT` |
+| `pvp_tricks` | Mỗi lần người chơi dùng một mẹo đánh một chiều: ai, mẹo gì, với NPC và phe nào, có thắng không | `idx_pvp_tricks_player(player, used_at)` |
 | `faction_intel` | Chia sẻ chiến thuật khắc chế & bài học chung cho cả phe đối với một người chơi | `PRIMARY KEY (faction, player)` |
 | `nemesis_records` | Hồ sơ Nemesis (`rank`, `kills_on_player`, `title_suffix`, **`weakness`**, `active`) | `PRIMARY KEY (npc_id, player)` |
 | `ascension_records` | Tiến trình vượt ải Ascension Trial Tier I–V của người chơi | `PRIMARY KEY (player)` |

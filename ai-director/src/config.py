@@ -165,6 +165,7 @@ class Settings:
     nav_blink_cooldown_seconds: int = max(2, min(30, _env_int("MC1_NAV_BLINK_COOLDOWN_SECONDS", 5)))
     combat_barks: bool = _env_bool("MC1_COMBAT_BARKS", True)
     combat_bark_llm: bool = _env_bool("MC1_COMBAT_BARK_LLM", True)
+    pvp_trick_payout: bool = _env_bool("MC1_PVP_TRICK_PAYOUT", False)
     combat_bark_seconds: int = max(10, min(120, _env_int("MC1_COMBAT_BARK_SECONDS", 20)))
     # H0.6 Worker fleet configuration & milestone feature flags (ALL default OFF!)
     worker_mode: str = "multiple" if os.environ.get("AI_WORKER_MODE", "rotate").strip().lower() == "multiple" else "rotate"
@@ -187,6 +188,7 @@ def load_settings() -> Settings:
     return Settings(
         combat_barks=_env_bool("MC1_COMBAT_BARKS", True),
         combat_bark_llm=_env_bool("MC1_COMBAT_BARK_LLM", True),
+        pvp_trick_payout=_env_bool("MC1_PVP_TRICK_PAYOUT", False),
         combat_bark_seconds=max(10, min(120, _env_int("MC1_COMBAT_BARK_SECONDS", 20))),
         worker_mode="multiple" if raw_wmode == "multiple" else "rotate",
         worker_rotate_minutes=max(5, min(240, _env_int("AI_WORKER_ROTATE_MINUTES", 30))),

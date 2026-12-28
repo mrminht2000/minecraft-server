@@ -100,9 +100,11 @@ public final class HumanAiManager {
         final ServerLevel level;
         final BlockPos pos;
         final BlockState placedState;
+        final BlockState replacedState;
         int remainingTicks;
 
-        TrackedTempBlock(ServerLevel level, BlockPos pos, BlockState placedState, int remainingTicks) {
+        TrackedTempBlock(ServerLevel level, BlockPos pos, BlockState placedState, BlockState replacedState, int remainingTicks) {
+            this.replacedState = replacedState;
             this.level = level;
             this.pos = pos.immutable();
             this.placedState = placedState;
@@ -418,6 +420,21 @@ public final class HumanAiManager {
         return st != null && !st.isCompanion && st.stance == HumanAiState.Stance.HOSTILE;
     }
 
+    /** Tricks of this player the NPC has met or heard of: it sees through them in 3 s instead of 8. */
+    public boolean makeWary(MinecraftServer server, String botName, String tricks) {
+        ServerPlayer bot = findOnlinePlayer(server, botName);
+        HumanAiState st = bot == null ? null : active.get(bot.getScoreboardName().toLowerCase(Locale.ROOT));
+        if (st == null) {
+            return false;
+        }
+        for (FightStatePolicy.State s : FightStatePolicy.State.values()) {
+            if (("-" + tricks + "-").contains("-" + s.name() + "-")) {
+                st.patience.learn(s);
+            }
+        }
+        return true;
+    }
+
     /** The director's own strong moves (auras, summons): it applies the effect when the log says `BIG_MOVE <bot> <kind> LAND`. */
     public String warnBigMove(MinecraftServer server, String botName, String kind, int ticks) {
         ServerPlayer bot = findOnlinePlayer(server, botName);
@@ -604,7 +621,7 @@ public final class HumanAiManager {
             try {
                 BlockState cur = tb.level.getBlockState(tb.pos);
                 if (cur.is(tb.placedState.getBlock())) {
-                    tb.level.setBlockAndUpdate(tb.pos, Blocks.AIR.defaultBlockState());
+                    tb.level.setBlockAndUpdate(tb.pos, tb.replacedState);
                 }
             } catch (Exception ignored) {
             }
@@ -1900,13 +1917,13 @@ public final class HumanAiManager {
     /** Safely place a temporary combat block (Cobweb/Water) and auto-clean it back to Air! */
     public boolean placeTempBlock(ServerLevel level, BlockPos pos, BlockState stateToPlace, int durationTicks) {
         BlockState existing = level.getBlockState(pos);
-        if (!existing.isAir() || TrialArena.holds(level, pos)) {
+        if (!(existing.isAir() || existing.is(Blocks.WATER)) || TrialArena.holds(level, pos)) {
             return false;
         }
         if (!level.setBlockAndUpdate(pos, stateToPlace)) {
             return false;
         }
-        tempBlocks.add(new TrackedTempBlock(level, pos, stateToPlace, Math.clamp(durationTicks, 15, 260)));
+        tempBlocks.add(new TrackedTempBlock(level, pos, stateToPlace, existing, Math.clamp(durationTicks, 15, 260)));
         return true;
     }
 
@@ -1920,7 +1937,7 @@ public final class HumanAiManager {
                 try {
                     BlockState cur = tb.level.getBlockState(tb.pos);
                     if (cur.is(tb.placedState.getBlock())) {
-                        tb.level.setBlockAndUpdate(tb.pos, Blocks.AIR.defaultBlockState());
+                        tb.level.setBlockAndUpdate(tb.pos, tb.replacedState);
                     }
                 } catch (Exception ignored) {
                 }
@@ -3243,7 +3260,7 @@ public final class HumanAiManager {
         } else if (attacker instanceof TamableAnimal pet && pet.getOwner() instanceof ServerPlayer owner && !isFakeOrManagedPlayer(owner)) {
             attributedPlayer = owner;
             viaPet = true;
-        } else if (attacker == null && msgId != null && msgId.toLowerCase(Locale.ROOT).contains("explosion")) {
+        } else if (attacker == null && CombatTelemetry.isExplosion(msgId)) {
             ServerPlayer suspect = findNearestSurvivalPlayer(victim, 10.5);
             if (suspect != null) {
                 attributedPlayer = suspect;
@@ -3273,6 +3290,7 @@ public final class HumanAiManager {
                     attSt.telemetry.botDamageDealt += damageTaken;
                     attSt.telemetry.botHitsLanded++;
                     attSt.lastBotHitTick = serverTick;
+                    attSt.lastBlowTick = serverTick;
                     attSt.lastCombatDamageTick = serverTick;
                     attSt.unretaliatedDmgAccum = 0.0f;
                     attSt.tacticRotationIdx = 0;
@@ -3310,8 +3328,15 @@ public final class HumanAiManager {
         // Case 1: Victim is one of our AI Fake Players -> granular DamageType telemetry + anti-cheese + aggro!
         HumanAiState botState = active.get(victimKey);
         if (botState != null) {
-            botState.telemetry.recordDamageType(viaPet ? "wolf_owner" : msgId, damageTaken);
+            if (attacker instanceof ServerPlayer) {
+                botState.telemetry.struckFrom(attacker.distanceTo(victim));
+            }
+            botState.telemetry.recordDamage(viaPet ? "wolf_owner" : msgId, damageTaken);
             botState.bigMove.onHurt(damageTaken);
+            botState.patience.onHurt(botState.telemetry.state());
+            if (attributedPlayer != null || (attacker != null && attacker.getUUID().equals(botState.testTargetUuid))) {
+                botState.lastBlowTick = serverTick;
+            }
             countShare(botState, victim, attributedPlayer, attacker, damageTaken);
             if (victim.isOnFire()) {
                 botState.telemetry.usedFire = true;
@@ -3469,6 +3494,7 @@ public final class HumanAiManager {
                     st.telemetry.botDamageDealt += damageTaken;
                     st.telemetry.botHitsLanded++;
                     st.lastBotHitTick = serverTick;
+                    st.lastBlowTick = serverTick;
                     st.lastCombatDamageTick = serverTick;
                     st.unretaliatedDmgAccum = 0.0f;
                     st.tacticRotationIdx = 0;
@@ -3571,12 +3597,22 @@ public final class HumanAiManager {
             double playerDmg = state.telemetry.playerMeleeDmg + state.telemetry.playerRangedDmg;
             double otherDmg = state.telemetry.playerOtherDmg;
             // Include the lethal hit itself (ALLOW_DEATH fires before AFTER_DAMAGE)
-            double lethal = Math.max(0.0, damageAmount);
+            float lethal = FightStatePolicy.deadlyBlow(damageAmount, state.healthSeen);
+            if (src instanceof ServerPlayer) {
+                state.telemetry.struckFrom(src.distanceTo(dying));
+            }
+            state.telemetry.recordKill(source.type().msgId(), lethal);
             if (directPlayerKill) {
                 playerDmg += lethal;
                 killer = ((ServerPlayer) src).getScoreboardName();
+                if (source.getDirectEntity() != null && source.getDirectEntity() != src) {
+                    state.telemetry.playerRangedDmg += lethal;
+                } else {
+                    state.telemetry.playerMeleeDmg += lethal;
+                }
             } else {
                 otherDmg += lethal;
+                state.telemetry.playerOtherDmg += lethal;
                 if (state.targetName != null && !state.targetName.isBlank()) {
                     killer = state.targetName;
                 } else {
@@ -3706,6 +3742,10 @@ public final class HumanAiManager {
                     // AFK / Auto-Farm Death Guard: DO NOT emit MATCH_REPORT or promote Nemesis!
                     LOGGER.info("[MC1-HUMAN-AI] NPC_VICTORY_AFK {} OVER {}", victor.botName, victimName);
                 } else {
+                    if (src instanceof ServerPlayer) {
+                        victor.telemetry.botDamageDealt += Math.min(damageAmount, dying.getMaxHealth());
+                        victor.telemetry.botHitsLanded++;
+                    }
                     String json = victor.telemetry.toJson(
                             victor.botName, victimName, true, serverTick, 0, victor.policy.adaptationLevel
                     );

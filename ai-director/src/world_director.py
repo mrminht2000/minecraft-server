@@ -45,6 +45,7 @@ from .combat_harness import (
     process_match_report,
 )
 from .config import Settings
+from .pvp_tricks import gear_share as trick_gear_share, judge as judge_trick, known as known_tricks
 from .fallback_engine import (
     calls_god_over,
     FallbackContext,
@@ -358,6 +359,14 @@ class ActiveRoleNpc:
     skin_synced_players: set[str] = field(default_factory=set)
 
 
+# To somebody in a boat, swimming, gliding or riding: nobody is attacked on the way
+ROAD_CHALLENGES = (
+    "You there, {player}! Set foot on solid ground and face me, or pass in peace.",
+    "I do not strike at travellers, {player}. Stop and draw your blade, if you dare.",
+    "Come and stand before me, {player}! I shall wait... for a while.",
+)
+
+
 class WorldDirector(
     SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin, RankMixin, MercyMixin, TrialDeskMixin
 ):
@@ -387,6 +396,7 @@ class WorldDirector(
             item["id"]: item for item in roaming_raw["npcs"]
         }
         self.combat_bark_archetypes: dict[str, Any] = dict(roaming_raw.get("combat_bark_archetypes") or {})
+        self._trick_wins: dict[str, int] = {}  # NPC name -> wins by the same trick this week, from the report until the loot
         self.combat_barks = CombatBarkManager(
             rcon=rcon,
             messages=self.messages,
@@ -1620,9 +1630,42 @@ class WorldDirector(
             and not (event and event.kind == "merchant_ambush" and active.npc_id in event.ambusher_ids)
         )
 
+    async def _note_trick(self, npc_id: str, bot_name: str, player: str, report: dict[str, Any], *, player_won: bool) -> None:
+        """Remember how a one-sided fight was fought; `_trick_share` then knows what the victory is worth."""
+        self._trick_wins.pop(bot_name.lower(), None)
+        trick, unfair = judge_trick(report)
+        if not trick or player in {"", "unknown"}:
+            return
+        uses = await self.memory.add_pvp_trick(player, trick, npc_id, get_npc_faction(npc_id), player_won and unfair, time.time())
+        if player_won and unfair:
+            self._trick_wins[bot_name.lower()] = uses
+        log.info("Trick %s by %s against %s: whole fight=%s, wins this week=%d.", trick, player, npc_id, unfair, uses)
+
+    async def _trick_share(self, active: ActiveRoamingNpc, killer: str | None) -> float:
+        """1 = full gear. Only with MC1_PVP_TRICK_PAYOUT; until then the log shows what it would have been."""
+        uses = self._trick_wins.pop(active.mc_name.lower(), 0)
+        if not uses:
+            return 1.0
+        share = trick_gear_share(uses)
+        log.info("Trick victory over %s: gear share %.1f (%s).", active.npc_id, share, "paid so" if self.settings.pvp_trick_payout else "switched off")
+        if not self.settings.pvp_trick_payout:
+            return 1.0
+        if share == 1.0 and killer:
+            cfg = self.roaming_cfgs[active.npc_id]
+            await self.rcon.npc_say(
+                killer, active.display_name, cfg["title"], cfg["chat_color"],
+                f"Ha! Cleverly done, {killer}. I never saw it coming... but I shall next time.",
+                cfg["icon"], to_player=killer, origin=killer, radius=32, ambient=True,
+            )
+        return share
+
     @staticmethod
     def _neutral_leave_line(bot_display: str, target_p: str, reason: str) -> str:
-        if reason == "stalemate_3m":
+        if reason == "got_away":
+            return f"Run along then, {target_p}. The road is yours."
+        if reason == "stalemate_60s":
+            return f"I will not dance to your tune, {target_p}. Call it even, and meet me in the open next time."
+        if reason.startswith("stalemate"):
             return f"This clash finds no end, {target_p}. I take my leave for now — until we meet again."
         return f"No sign of {target_p} nearby. I will withdraw for now."
     # =========================================================================
@@ -1740,6 +1783,17 @@ class WorldDirector(
             await self._on_spar_end(ev)
             return
 
+        if ev.kind == "npc_challenge":
+            active = self._find_active_roaming_by_bot(ev.text)
+            if active:
+                cfg = self.roaming_cfgs[active.npc_id]
+                await self.rcon.npc_say(
+                    ev.player, active.display_name, cfg["title"], cfg["chat_color"],
+                    random.choice(ROAD_CHALLENGES).format(player=ev.player),
+                    cfg["icon"], to_player=ev.player, origin=active.mc_name, radius=40, ambient=True,
+                )
+            return
+
         if ev.kind == "npc_disengage_neutral":
             parts = ev.text.split("|", 1)
             bot_name = parts[0].strip()
@@ -1752,6 +1806,9 @@ class WorldDirector(
                 self.active_roaming.pop(active.npc_id, None)
                 self._mark_roaming_spawn_clock(target_p, time.time(), set_global=True)
                 await self._persist_spawn_clocks()
+                if reason == "got_away" and target_p:  # the road is free for 20 minutes
+                    until = self.post_death_grace_until.get(target_p.lower(), 0.0)
+                    self.post_death_grace_until[target_p.lower()] = max(until, time.time() + 1200.0)
                 if reason not in {"victory", "mercy"}:  # the victor already had the last word
                     await self.rcon.npc_say(
                         target_p or "@a",
@@ -1846,8 +1903,10 @@ class WorldDirector(
                 killer, portion, _ = verdicts[0]
                 for helper, part, _ in verdicts[1:]:
                     await self._pay_helper(active, helper, part)
+                trick_share = await self._trick_share(active, killer)
                 await self._drop_roaming_loot(
-                    active, killer, basic_only=portion == "little", share=PORTION[portion] if portion == "half" else 1.0,
+                    active, killer, basic_only=portion == "little" or trick_share == 0,
+                    share=(PORTION[portion] if portion == "half" else 1.0) * trick_share,
                     helped=len(verdicts) > 1,
                 )
                 if active.is_bandit and (employer := self._ally_owner_near(active)):
@@ -1883,6 +1942,7 @@ class WorldDirector(
                         self.memory, npc_id, cfg["display_name"], str(cfg.get("combat_style", "swordsman")), report
                     )
                     player = str(report.get("player", ""))
+                    await self._note_trick(npc_id, bot_name, player, report, player_won=not report.get("won"))
                     if player and player != "unknown" and not report.get("won") and res.get("adapted_up"):
                         await self.rcon.action_bar(
                             sanitize_player(player),
@@ -1893,6 +1953,19 @@ class WorldDirector(
                     self._kick_reflection()
             except Exception as exc:  # noqa: BLE001
                 log.debug("match_report parse error: %s", exc)
+            return
+
+        if ev.kind == "match_draw":
+            try:
+                reason, _, raw = ev.text.partition("|")
+                report = json.loads(raw)
+                bot_name, player = str(report.get("bot", "")), str(report.get("player", ""))
+                npc_id, cfg = self._find_roaming_cfg_by_bot(bot_name)
+                if npc_id and cfg and cfg.get("is_bandit", True) and report.get("dmgByType") and player not in {"", "unknown"}:
+                    await self.memory.record_match_draw(npc_id, player, reason, report)
+                    await self._note_trick(npc_id, bot_name, player, report, player_won=False)
+            except Exception as exc:  # noqa: BLE001
+                log.debug("match_draw parse error: %s", exc)
             return
 
         if ev.kind == "big_move":
@@ -4098,6 +4171,10 @@ class WorldDirector(
             f"{str(bool(policy.get('bait_and_retreat', False))).lower()} "
             f"{float(policy.get('flank_aggression', 0.35)):.2f}"
         )
+        if not spar_player:
+            wary = known_tricks(await self.memory.pvp_tricks_of(player), npc_id, faction or "", time.time())
+            if wary:
+                await self.rcon.command(f"humanai wary {mc_name} {'-'.join(wary)}")
         if ai_stance == "hostile":
             await self.rcon.command(f"humanai stance {mc_name} hostile {sanitize_player(player)}")
 

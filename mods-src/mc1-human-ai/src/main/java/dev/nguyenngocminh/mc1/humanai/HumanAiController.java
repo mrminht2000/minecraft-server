@@ -23,6 +23,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MaceItem;
 import net.minecraft.world.item.component.SwingAnimation;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
@@ -66,6 +67,7 @@ public final class HumanAiController {
 
         EntityPlayerActionPack pack = spi.getActionPack();
         state.tickAge++;
+        state.healthSeen = bot.getHealth() + bot.getAbsorptionAmount();
         state.mustDigBeforeBlink = false;
 
         if (state.tickAge % 20 == 0) {
@@ -268,7 +270,6 @@ public final class HumanAiController {
         boolean intentionalStill = bot.isUsingItem()
                 || state.bowDrawTicks > 0
                 || state.crossbowChargeTicks > 0
-                || state.tridentChargeTicks > 0
                 || state.shieldTicks > 0
                 || state.isEatingGapple
                 || state.isEatingChorus
@@ -1224,6 +1225,70 @@ public final class HumanAiController {
         }
     }
 
+    /** On the way by boat, on horseback, swimming or gliding. */
+    private static boolean isTravelling(ServerPlayer p) {
+        return p.isPassenger() || p.isFallFlying() || (p.isInWater() && !p.onGround());
+    }
+
+    /** Calls a traveller out and keeps level with him on dry ground. The fight starts when both stand on their feet. */
+    private static void tickChallenge(
+            ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, HumanAiManager manager, ServerPlayer target, long serverTick
+    ) {
+        double dist = bot.distanceTo(target);
+        if (gotAway(state, target, dist, serverTick)) {
+            walkAway(state, "got_away", serverTick);
+            return;
+        }
+        if (serverTick - state.lastChallengeTick >= 600L && bot.hasLineOfSight(target)) {
+            state.lastChallengeTick = serverTick;
+            HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] CHALLENGE {} TO {}", state.botName, target.getScoreboardName());
+        }
+        stopActiveCombatItems(bot, pack, state);
+        if (bot.isInWater()) {
+            if (serverTick - state.combatShoreScanTick >= 20L) {
+                state.combatShoreScanTick = serverTick;
+                state.combatShore = NpcWaterHelper.findNearestDryShore(bot.level(), bot.blockPosition(), 16);
+            }
+            NpcWaterHelper.setSwimUp(bot, pack, state.waterTracker, true);
+            if (state.combatShore != null) {
+                moveTowardPoint(bot, pack, state, manager, state.combatShore, false);
+            }
+            return;
+        }
+        smoothLookAt(bot, pack, state, target.getEyePosition(), state.style.combatTurnSpeedDeg);
+        boolean forward = dist > 9.0 && !isHazardAhead(bot, state.currentYaw) && !isWaterAhead(bot);
+        pack.setForward(forward ? 1.0f : 0.0f);
+        pack.setStrafing(0.0f);
+        pack.setSprinting(forward && dist > 16.0);
+        if (forward) {
+            tryObstacleJump(bot, pack, state, state.currentYaw);
+        }
+    }
+
+    private static boolean isWaterAhead(ServerPlayer bot) {
+        BlockPos ahead = NpcNavigator.stepAhead(bot, bot.getYRot());
+        return !bot.level().getBlockState(ahead).getFluidState().isEmpty() || !bot.level().getBlockState(ahead.below()).getFluidState().isEmpty();
+    }
+
+    private static boolean gotAway(HumanAiState state, ServerPlayer target, double dist, long serverTick) {
+        if (dist < state.closestDist) {
+            state.closestDist = dist;
+            state.closestAt = target.position();
+        }
+        return FightStatePolicy.gotAway(dist, state.closestDist, target.position().distanceTo(state.closestAt), serverTick - state.lastHitByRealPlayerTick);
+    }
+
+    private static boolean holdsBow(ServerPlayer p) {
+        return p.getMainHandItem().is(Items.BOW) || p.getMainHandItem().is(Items.CROSSBOW);
+    }
+
+    private static void walkAway(HumanAiState state, String reason, long serverTick) {
+        state.walkingAwayTicks = HpCombatPolicy.WALK_AWAY_TICKS;
+        state.walkAwayStartTick = serverTick + 1L;
+        state.walkAwayTargetName = (state.targetName != null && !state.targetName.isBlank()) ? state.targetName : "unknown";
+        state.walkAwayReason = reason;
+    }
+
     /**
      * Every strong move goes through here: ask each tick while it is wanted, hold its weapon, and strike on GO.
      * Meanwhile the NPC stands, bends its knees (or raises its hands for "spell_..."), roars and glows.
@@ -1257,6 +1322,9 @@ public final class HumanAiController {
         if (phase != BigMovePolicy.Phase.WAIT) {
             HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] BIG_MOVE {} {} {}", state.botName, kind,
                     phase == BigMovePolicy.Phase.GO ? "LAND" : "CANCEL");
+            if (kind.equals("trident")) {
+                throwTrident(bot, pack, state, phase == BigMovePolicy.Phase.GO ? target : null);
+            }
             return false;
         }
         boolean spell = kind.startsWith("spell");
@@ -1273,6 +1341,23 @@ public final class HumanAiController {
                     bot.getX(), bot.getY() + 1.0, bot.getZ(), 10, 0.5, 0.7, 0.5, 0.02);
         }
         return true;
+    }
+
+    /** Lets the raised trident fly at him, or lowers it (target null). */
+    private static void throwTrident(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, ServerPlayer target) {
+        state.tridentCooldownTicks = 105; // 5.25 s
+        if (target == null || !bot.getMainHandItem().is(Items.TRIDENT)) {
+            bot.stopUsingItem();
+            return;
+        }
+        double dist = bot.distanceTo(target);
+        Vec3 vel = state.lastTargetPos == null ? Vec3.ZERO : target.position().subtract(state.lastTargetPos);
+        smoothLookAt(bot, pack, state, target.getEyePosition().add(vel.scale(Math.min(7.0, dist * 0.32))).add(0, Math.min(2.2, dist * 0.08), 0), 90.0f);
+        bot.setYRot(state.currentYaw);
+        bot.setXRot(state.currentPitch);
+        bot.releaseUsingItem();
+        bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+        HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] PVP_SKILL {} TRIDENT_THROW target={}", state.botName, target.getScoreboardName());
     }
 
     // =========================================================================
@@ -1310,6 +1395,11 @@ public final class HumanAiController {
         if (tickBigMoveWarning(bot, pack, state, target)) {
             return;
         }
+        if (target != null && !state.duelMode && state.walkingAwayTicks == 0
+                && FightStatePolicy.leavesAlone(isTravelling(target), serverTick - state.lastBlowTick)) {
+            tickChallenge(bot, pack, state, manager, target, serverTick);
+            return;
+        }
 
         // D23: hit while walking away -> back to the fight
         if (state.walkingAwayTicks > 0
@@ -1338,6 +1428,11 @@ public final class HumanAiController {
                         : (target != null ? target.getScoreboardName() : "unknown");
                 String reason = (state.walkAwayReason != null && !state.walkAwayReason.isBlank())
                         ? state.walkAwayReason : "no_player_60s";
+                if (!state.telemetry.reportSent && !HpCombatPolicy.LEAVE_AFTER_VICTORY.equals(reason)) {
+                    state.telemetry.reportSent = true; // nobody won: its own line, so that no win or loss is counted
+                    HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] MATCH_DRAW {} {}", reason, state.telemetry.toJson(state.botName, tgtName, false,
+                            serverTick, countHotbarItem(bot, Items.GOLDEN_APPLE), state.policy.adaptationLevel));
+                }
                 HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] DISENGAGE_NEUTRAL {} FROM {} REASON {}", state.botName, tgtName, reason);
                 state.walkingAwayTicks = 0;
                 state.combatPlacedBlocks.clear();
@@ -1348,6 +1443,9 @@ public final class HumanAiController {
                 state.activeTactic = null;
                 state.resetCombatBarkState();
                 state.stance = HumanAiState.Stance.WARNING;
+                state.patience.reset();
+                state.badGround.clear();
+                state.closestDist = Double.MAX_VALUE;
                 state.targetUuid = null;
                 state.targetName = null;
                 state.duelMode = false;
@@ -1384,10 +1482,7 @@ public final class HumanAiController {
             return;
         }
         if (leaveDec != HpCombatPolicy.LeaveDecision.STAY) {
-            state.walkingAwayTicks = HpCombatPolicy.WALK_AWAY_TICKS;
-            state.walkAwayStartTick = serverTick;
-            state.walkAwayTargetName = (state.targetName != null && !state.targetName.isBlank()) ? state.targetName : "unknown";
-            state.walkAwayReason = (leaveDec == HpCombatPolicy.LeaveDecision.LEAVE_NO_PLAYER) ? "no_player_60s" : "stalemate_3m";
+            walkAway(state, (leaveDec == HpCombatPolicy.LeaveDecision.LEAVE_NO_PLAYER) ? "no_player_60s" : "stalemate_3m", serverTick);
             return;
         }
 
@@ -1411,11 +1506,18 @@ public final class HumanAiController {
         double dist = bot.distanceTo(target);
         double heightDiff = target.getY() - bot.getY();
         float hpRatio = bot.getHealth() / Math.max(1.0f, bot.getMaxHealth());
+        if (gotAway(state, target, dist, serverTick) && !state.duelMode && !state.patience.isRefusing()) {
+            walkAway(state, "got_away", serverTick);
+            return;
+        }
 
         // If a hostile mob is hitting this NPC right in their face while the player hangs back, fend off the mob!
         if (state.mobTargetUuid != null && dist > 6.5) {
             Entity me = bot.level().getEntity(state.mobTargetUuid);
             if (me instanceof LivingEntity mle && mle.isAlive() && !mle.isRemoved() && bot.distanceTo(mle) <= 4.0) {
+                if (state.tickAge % FightStatePolicy.SAMPLE_TICKS == 0) {
+                    state.telemetry.sampleState(FightStatePolicy.State.BUSY_WITH_MOB);
+                }
                 tickFightMob(bot, pack, state, mle);
                 return;
             }
@@ -1424,17 +1526,37 @@ public final class HumanAiController {
             }
         }
 
-        // Sample telemetry every 5 ticks (4 Hz) for Collective Self-Learning Harness v3
-        if (state.tickAge % 5 == 0) {
-            Vec3 toBot = bot.position().subtract(targetPos);
-            boolean sprintingAway = target.isSprinting() && dist >= 6.0 && targetVel.dot(toBot) < -0.05;
-            state.telemetry.sample(dist, heightDiff, target.isBlocking(), sprintingAway);
-        }
-
         // One cage scan per tick, shared by the bark cues, the situation check and the digging tactic
         BlockPos cageBlock = findCageBlock(bot, state, manager, target);
         state.mustDigBeforeBlink = HpCombatPolicy.mustDigBeforeBlink(
                 cageBlock != null, state.activeSituation, state.tacticRotationIdx);
+
+        // Every 5 ticks: can it hit back, and if not, why? Damage is booked under that answer.
+        if (state.tickAge % FightStatePolicy.SAMPLE_TICKS == 0) {
+            Vec3 toBot = bot.position().subtract(targetPos);
+            boolean sprintingAway = target.isSprinting() && dist >= 6.0 && targetVel.dot(toBot) < -0.05;
+            state.telemetry.sample(dist, heightDiff, target.isBlocking(), sprintingAway, heightDiff >= 1.6 && isInPit(bot));
+            boolean sees = canStrike(bot, target, dist);
+            boolean canShoot = hasArrowInInventory(bot)
+                    && (findHotbarItem(bot, Items.BOW) >= 0 || (state.policy.useCrossbowBurst && findHotbarItem(bot, Items.CROSSBOW) >= 0));
+            boolean held = cageBlock != null || isInTrapBlock(bot) || bot.isPassenger() && !isOwnMount(bot);
+            boolean wayOpen = isWayOpen(bot, state, manager, target, dist);
+            FightStatePolicy.State now = FightStatePolicy.classify(false, held, dist, sees, MELEE_REACH + 0.4,
+                    canShoot && bot.hasLineOfSight(target), wayOpen);
+            if (now == FightStatePolicy.State.TOO_FAR && !wayOpen && knowsArchersNest(state, target, dist)) {
+                now = FightStatePolicy.State.NO_PATH; // it does not walk into his field of fire again
+            }
+            state.telemetry.sampleState(now);
+            noteBadGround(bot, state, target, targetPos, serverTick);
+            boolean spoiled = state.badGround.stream().anyMatch(b -> b.distToCenterSqr(target.position()) <= 36.0);
+            if (state.patience.sample(now, spoiled, heightDiff >= 2.0, holdsBow(target))) {
+                state.waitSpot = pickWaitSpot(bot, state, target, serverTick);
+                state.waitSince = serverTick;
+                state.foundOut = false;
+                state.pendingTickCues.add(HtCombatBarkPolicy.CueCode.HIDING);
+                HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] SEES_THROUGH {} {} {}", state.botName, target.getScoreboardName(), now);
+            }
+        }
 
         // HT.3 / HT.4: Detect combat bark cues, flush with rate limits, and emit COMBAT_SNAPSHOT (every 60s)
         if (!state.duelMode && manager != null) {
@@ -1510,7 +1632,8 @@ public final class HumanAiController {
         }
         boolean isBossOrMiniBoss = bot.getMaxHealth() >= 48.0f;
         if (state.retreatCooldownTicks == 0
-                && HpCombatPolicy.canHealRetreat(hpRatio, hasHealConsumable, state.healRetreatsUsed, isBossOrMiniBoss)) {
+                && HpCombatPolicy.canHealRetreat(hpRatio, hasHealConsumable, state.healRetreatsUsed, isBossOrMiniBoss)
+                && (dist <= 16.0 || findCoverPosition(bot, targetPos, 10) != null)) { // from afar only behind something
             state.healRetreatsUsed++;
             state.retreatCount++;
             state.telemetry.tacticalRetreatCount++;
@@ -1539,6 +1662,18 @@ public final class HumanAiController {
                 tickEatConsumable(bot, pack, state, target, dist, serverTick);
                 return;
             }
+        }
+
+        if (tickClimbOut(bot, state, manager, target, serverTick) || tickLeaveBadGround(bot, pack, state, manager)
+                || tickRefuseBait(bot, pack, state, manager, target, dist, serverTick)) {
+            return;
+        }
+        if (dist > FightStatePolicy.BOW_RANGE) {
+            // A sniper: get to him. The usual turns (cover, return fire) only work within bow range
+            if (!weaveTo(bot, pack, state, target, dist, targetPos)) {
+                moveTowardPoint(bot, pack, state, manager, targetPos, true);
+            }
+            return;
         }
 
         // --- Priority A3 (HP.2): 5-Situation Rotating Counter-Tactic Engine (every 6-10s when no hit in >= 4s) ---
@@ -1591,7 +1726,7 @@ public final class HumanAiController {
         }
 
         // --- Priority C: Active Shield Blocking (yields to ready Trident/Fire-Charge counter-fire!) ---
-        if (state.shieldTicks > 0 && state.tridentChargeTicks == 0) {
+        if (state.shieldTicks > 0) {
             tickShieldBlock(bot, pack, state, target, dist);
             return;
         }
@@ -1600,7 +1735,6 @@ public final class HumanAiController {
                 || (state.fireChargeCooldownTicks == 0 && findHotbarItem(bot, Items.FIRE_CHARGE) >= 0));
         if ((state.style.usesShield || state.policy.adaptationLevel >= 2)
                 && state.shieldCooldownTicks == 0
-                && state.tridentChargeTicks == 0
                 && !hasReadyRangedCounter
                 && bot.getOffhandItem().is(Items.SHIELD)
                 && !bot.isUsingItem()) {
@@ -1748,32 +1882,17 @@ public final class HumanAiController {
             }
         }
 
-        // --- Priority D0d (v3.6): Enchanted Trident (Loyalty Throw & Rain/Water Riptide Dash!) ---
+        // --- Priority D0d: trident, raised for a second before it flies; never at somebody in the water or in a boat ---
         int tridentSlot = findHotbarItem(bot, Items.TRIDENT);
-        if (tridentSlot >= 0
-                && (state.tridentChargeTicks > 0 || (state.tridentCooldownTicks == 0 && !bot.isUsingItem() && dist >= 5.5 && dist <= 20.0 && bot.hasLineOfSight(target)))) {
+        if (tridentSlot >= 0 && state.tridentCooldownTicks == 0 && !bot.isUsingItem() && dist >= 5.5 && dist <= 20.0
+                && bot.hasLineOfSight(target) && !isTravelling(target)) {
             bot.getInventory().setSelectedSlot(tridentSlot);
-            Vec3 leadAim = target.getEyePosition().add(targetVel.scale(Math.min(7.0, dist * 0.32))).add(0, Math.min(2.2, dist * 0.08), 0);
-            smoothLookAt(bot, pack, state, leadAim, 32.0f);
-            pack.setForward(dist > 12.0 ? 0.85f : 0.25f);
-            pack.setStrafing(state.strafeDir * 0.70f);
-            pack.setSprinting(false);
-            if (state.tridentChargeTicks == 0) {
+            smoothLookAt(bot, pack, state, target.getEyePosition(), 32.0f);
+            if (warnBefore(bot, state, BigMovePolicy.DEFAULT_WARN_TICKS, "trident") == BigMovePolicy.Phase.WAIT) {
                 bot.gameMode.useItem(bot, bot.level(), bot.getMainHandItem(), InteractionHand.MAIN_HAND);
-                state.tridentChargeTicks = 1;
-            } else {
-                state.tridentChargeTicks++;
-                if (state.tridentChargeTicks >= 11) {
-                    bot.setYRot(state.currentYaw);
-                    bot.setXRot(state.currentPitch);
-                    bot.releaseUsingItem();
-                    bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-                    HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] PVP_SKILL {} TRIDENT_THROW target={}", state.botName, target.getScoreboardName());
-                    state.tridentChargeTicks = 0;
-                    state.tridentCooldownTicks = 105; // 5.25s cooldown
-                }
+                return;
             }
-            return;
+            selectPrimarySlot(bot, false);
         }
 
         // --- Priority D0e (v3.6): Finite Fire Charge Blast (pressures shields & flushes campers!) ---
@@ -1896,6 +2015,7 @@ public final class HumanAiController {
                 enemyPillaring
                         || (state.style.prefersBow && dist >= 3.4)
                         || (!state.style.prefersBow && dist >= 12.0 && dist <= 28.0)
+                        || (!state.wayOpen && dist >= 4.0 && serverTick - state.lastBlowTick <= 200L && bot.hasLineOfSight(target)) // fights from behind a fence
         );
         if (useBowNow) {
             tickBowCombat(bot, pack, state, target, targetVel, dist, bowSlot);
@@ -2387,7 +2507,7 @@ public final class HumanAiController {
             }
         }
 
-        if (dist <= effectiveReach && bot.hasLineOfSight(target)) {
+        if (dist <= effectiveReach && canStrike(bot, target, dist)) {
             float cd = bot.getAttackStrengthScale(0.5f);
             boolean fallingCrit = !bot.onGround() && bot.getDeltaMovement().y < -0.04;
             boolean risingForCrit = !bot.onGround() && bot.getDeltaMovement().y > 0.08 && dist < 3.0;
@@ -2579,9 +2699,228 @@ public final class HumanAiController {
         return true;
     }
 
+    /** Webs, powder snow, lava, a pit, or water while the enemy stands on land: after two seconds it moves the fight elsewhere. */
+    private static void noteBadGround(
+            ServerPlayer bot, HumanAiState state, ServerPlayer target, Vec3 targetPos, long serverTick
+    ) {
+        boolean pit = targetPos.y - bot.getY() >= 1.6 && isInPit(bot);
+        boolean bad = pit || isInTrapBlock(bot) || bot.isInLava()
+                || (bot.isInWater() && !target.isInWater() && !NpcWaterHelper.hasWaterBreathing(bot)
+                && serverTick - state.lastBlowTick <= 100L); // swimming across is no trouble as long as nobody makes use of it
+        state.badGroundTicks = bad ? state.badGroundTicks + FightStatePolicy.SAMPLE_TICKS : 0;
+        if (state.badGroundTicks < 40 || state.leaveGroundTicks > 0) {
+            return;
+        }
+        state.badGroundTicks = 0;
+        BlockPos here = bot.blockPosition();
+        if (state.badGround.stream().noneMatch(b -> b.distSqr(here) <= 16.0) && state.badGround.size() < 8) {
+            state.badGround.add(here.immutable());
+        }
+        if (!pit) { // out of a pit it climbs or digs as ever
+            state.leaveGroundTo = awayFrom(bot, targetPos, 13.0);
+            state.leaveGroundTicks = 100;
+        }
+    }
+
+    /** A dry place about so far from the enemy, on this side of him; straight away from him when there is no better one. */
+    private static Vec3 awayFrom(ServerPlayer bot, Vec3 threat, double distance) {
+        double dx = bot.getX() - threat.x;
+        double dz = bot.getZ() - threat.z;
+        double base = Math.atan2(dz, dx);
+        for (int i = 0; i < 9; i++) {
+            double a = base + (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * 0.35;
+            Vec3 want = new Vec3(threat.x + Math.cos(a) * distance, bot.getY(), threat.z + Math.sin(a) * distance);
+            Vec3 stand = !bot.level().isLoaded(BlockPos.containing(want)) ? null
+                    : HumanPathfinder.findSafeStandNear(bot.level(), want, want, 3.5, 0.0, null, true);
+            if (stand != null) {
+                return stand;
+            }
+        }
+        return new Vec3(threat.x + Math.cos(base) * distance, bot.getY(), threat.z + Math.sin(base) * distance);
+    }
+
+    private static boolean tickLeaveBadGround(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, HumanAiManager manager) {
+        if (state.leaveGroundTicks <= 0) {
+            return false;
+        }
+        state.leaveGroundTicks--;
+        if (isInTrapBlock(bot) || bot.position().distanceTo(state.leaveGroundTo) < 2.5) {
+            state.leaveGroundTicks = isInTrapBlock(bot) ? state.leaveGroundTicks : 0;
+            return false; // cut free first, or arrived
+        }
+        moveTowardPoint(bot, pack, state, manager, state.leaveGroundTo, true);
+        return true;
+    }
+
+    /** Nobody runs in a straight line before a bow: it zigzags across open ground. False where a path is needed. */
+    private static boolean weaveTo(
+            ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, ServerPlayer target, double dist, Vec3 dest
+    ) {
+        if (dist < 8.0 || !holdsBow(target) || state.stuckTicks > 5 || bot.isInWater() || bot.position().distanceTo(dest) < 5.0) {
+            return false;
+        }
+        if (--state.weaveTicks <= 0) {
+            state.weaveTicks = 12 + ThreadLocalRandom.current().nextInt(15);
+            state.weaveDir = -state.weaveDir;
+        }
+        float yaw = (float) (Math.toDegrees(Math.atan2(dest.z - bot.getZ(), dest.x - bot.getX())) - 90.0) + 50.0f * state.weaveDir;
+        BlockPos next = NpcNavigator.stepAhead(bot, yaw);
+        if (isHazardAhead(bot, yaw) || !bot.level().getBlockState(next.below()).getFluidState().isEmpty()) {
+            state.weaveDir = -state.weaveDir;
+            return false;
+        }
+        smoothLookYawPitch(bot, pack, state, yaw, 0.0f, 40.0f);
+        pack.setForward(1.0f);
+        pack.setStrafing(0.0f);
+        pack.setSprinting(true);
+        tryObstacleJump(bot, pack, state, state.currentYaw);
+        state.navPath = List.of();
+        state.navIndex = 0;
+        return true;
+    }
+
+    /** Out of his sight if there is anything to stand behind, out of his bow's reach if he shoots, else out of his arm's reach. */
+    private static Vec3 pickWaitSpot(ServerPlayer bot, HumanAiState state, ServerPlayer target, long serverTick) {
+        Vec3 cover = findCoverPosition(bot, target.position(), 13);
+        if (cover != null && cover.distanceTo(target.position()) >= 6.0 && !isClear(bot, cover.add(0.0, 1.5, 0.0), target.getEyePosition())) {
+            return cover;
+        }
+        return awayFrom(bot, target.position(), holdsBow(target) ? Math.max(64.0, bot.position().distanceTo(target.position()) + 14.0) : 10.0);
+    }
+
+    /** It does not take the bait: it waits until he comes out. Nobody hurt for a minute: a draw. */
+    private static boolean tickRefuseBait(
+            ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, HumanAiManager manager, ServerPlayer target, double dist, long serverTick
+    ) {
+        if (!state.patience.isRefusing() || state.waitSpot == null) {
+            return false;
+        }
+        if (serverTick - Math.max(state.waitSince, state.lastBlowTick)
+                >= (state.foundOut && dist > FightStatePolicy.BOW_RANGE ? FightStatePolicy.FOUND_OUT_TICKS : FightStatePolicy.DRAW_TICKS)) {
+            if (state.duelMode) {
+                state.endDuel();
+            } else {
+                walkAway(state, "stalemate_60s", serverTick);
+            }
+            return true;
+        }
+        if (state.lastHitByRealPlayerTick > state.waitSince) {
+            state.waitSince = serverTick; // found out here as well: further away
+            state.foundOut = true;
+            state.waitSpot = pickWaitSpot(bot, state, target, serverTick);
+        }
+        if (bot.position().distanceTo(state.waitSpot) > 1.8) {
+            if (!weaveTo(bot, pack, state, target, dist, state.waitSpot)) {
+                moveTowardPoint(bot, pack, state, manager, state.waitSpot, true);
+            }
+            return true;
+        }
+        pack.setForward(0.0f);
+        pack.setStrafing(0.0f);
+        pack.setSprinting(false);
+        smoothLookAt(bot, pack, state, target.getEyePosition(), 12.0f);
+        strikeIfInReach(bot, state, target, dist);
+        return true;
+    }
+
+    /** Out of water or off a plank onto a bank that is too high to climb: plank by plank, the way players do it. The planks vanish. */
+    private static boolean tickClimbOut(ServerPlayer bot, HumanAiState state, HumanAiManager manager, ServerPlayer target, long serverTick) {
+        BlockPos feet = bot.blockPosition();
+        ServerLevel level = bot.level();
+        boolean onPlank = bot.onGround() && serverTick - state.lastPillarTick <= 60L && level.getBlockState(feet.below()).is(Blocks.OAK_PLANKS);
+        if (state.stuckTicks < 15 || !(bot.isInWater() || onPlank) || serverTick - state.lastPillarTick < 10L) {
+            return false;
+        }
+        BlockPos at = bot.isInWater() && !level.getBlockState(feet.above()).getFluidState().isEmpty() ? feet.above() : feet;
+        boolean bank = false;
+        for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            bank |= blocksMovement(level, at.relative(d)) && !blocksMovement(level, at.relative(d).above(3));
+        }
+        if (!bank || blocksMovement(level, at.above()) || blocksMovement(level, at.above(2))
+                || !level.getBlockState(at.above()).getFluidState().isEmpty()
+                || !manager.placeTempBlock(level, at, Blocks.OAK_PLANKS.defaultBlockState(), 140)) {
+            return false;
+        }
+        state.lastPillarTick = serverTick;
+        bot.setPos(at.getX() + 0.5, at.getY() + 1.02, at.getZ() + 0.5);
+        bot.setDeltaMovement(Vec3.ZERO);
+        state.navPath = List.of();
+        state.navIndex = 0;
+        state.lastPathTick = -100L;
+        return true;
+    }
+
+    /** A clear line from the eyes to the enemy's head, chest or legs: what a player can hit through a gap, the NPC can hit too. */
+    private static boolean canStrike(ServerPlayer bot, ServerPlayer target, double dist) {
+        if (bot.hasLineOfSight(target)) {
+            return true;
+        }
+        return dist <= MELEE_REACH + 1.0
+                && (isClear(bot, target.position().add(0.0, 1.0, 0.0)) || isClear(bot, target.position().add(0.0, 0.25, 0.0)));
+    }
+
+    private static boolean isClear(ServerPlayer bot, Vec3 to) {
+        return isClear(bot, bot.getEyePosition(), to);
+    }
+
+    private static boolean isClear(ServerPlayer bot, Vec3 from, Vec3 to) {
+        return bot.level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, bot)).getType()
+                == net.minecraft.world.phys.HitResult.Type.MISS;
+    }
+
+    /** An archer in sight, and it knows archers behind fences and moats: worth a look from afar whether there is a way to him. */
+    private static boolean knowsArchersNest(HumanAiState state, ServerPlayer target, double dist) {
+        return dist <= MAX_AGGRO_RANGE && state.patience.knows(FightStatePolicy.State.NO_PATH) && holdsBow(target);
+    }
+
+    /** Is there a way to the enemy on foot? The answer of the search is kept for a second. */
+    private static boolean isWayOpen(ServerPlayer bot, HumanAiState state, HumanAiManager manager, ServerPlayer target, double dist) {
+        double low = Math.min(bot.getY(), target.getY()) + 0.6; // also while one of them jumps
+        boolean nest = knowsArchersNest(state, target, dist);
+        if (!nest && isDirectWaySafe(bot, state, target) && bot.hasLineOfSight(target)
+                && isClear(bot, new Vec3(bot.getX(), low, bot.getZ()), new Vec3(target.getX(), low, target.getZ()))) { // no fence between them
+            state.wayOpen = true;
+        } else if ((nest || dist <= FightStatePolicy.BOW_RANGE) && state.tickAge - state.wayTick >= 20) {
+            state.wayTick = state.tickAge;
+            List<BlockPos> way = manager.getNavigator().findPathLoadedOnly(bot.level(), bot.blockPosition(), target.blockPosition(),
+                    nest ? 1500 : 600, NpcWaterHelper.hasWaterBreathing(bot), null, manager.getServerTick());
+            BlockPos end = way.isEmpty() ? bot.blockPosition() : way.get(way.size() - 1);
+            // The search is content with a cell beside him, also on the other side of his wall
+            state.wayOpen = dist > FightStatePolicy.BOW_RANGE && end.distSqr(target.blockPosition()) > 144.0 // too long to be sure
+                    || end.distSqr(target.blockPosition()) <= 9.0 && Math.abs(end.getY() - target.getY()) <= 1.5
+                    && isClear(bot, Vec3.atBottomCenterOf(end).add(0.0, 1.5, 0.0), target.getEyePosition());
+        }
+        return state.wayOpen;
+    }
+
+    private static boolean isInTrapBlock(ServerPlayer bot) {
+        BlockState at = bot.level().getBlockState(bot.blockPosition());
+        return at.is(Blocks.COBWEB) || at.is(Blocks.POWDER_SNOW) || bot.level().getBlockState(bot.blockPosition().above()).is(Blocks.COBWEB);
+    }
+
+    private static boolean isOwnMount(ServerPlayer bot) {
+        return bot.getVehicle() != null && bot.getVehicle().entityTags().contains("mc1_mount");
+    }
+
+    /** Walls two blocks high within three blocks on at least three sides. */
+    private static boolean isInPit(ServerPlayer bot) {
+        ServerLevel level = bot.level();
+        int walls = 0;
+        for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            for (int i = 1; i <= 3; i++) {
+                BlockPos side = bot.blockPosition().relative(d, i);
+                if (blocksMovement(level, side)) {
+                    walls += blocksMovement(level, side.above()) ? 1 : 0;
+                    break;
+                }
+            }
+        }
+        return walls >= 3;
+    }
+
     private static void strikeIfInReach(ServerPlayer bot, HumanAiState state, ServerPlayer target, double dist) {
         if (state.postBlinkAttackLockTicks == 0 && dist <= MELEE_REACH
-                && bot.hasLineOfSight(target) && bot.getAttackStrengthScale(0.5f) >= 0.90f) {
+                && canStrike(bot, target, dist) && bot.getAttackStrengthScale(0.5f) >= 0.90f) {
             bot.attack(target);
             bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
             bot.resetAttackStrengthTicker();
@@ -3275,13 +3614,18 @@ public final class HumanAiController {
         return false;
     }
 
+    /** Whoever shoots at it from beyond its usual sight is found all the same. */
+    private static double aggroRange(HumanAiState state, HumanAiManager manager) {
+        return manager.getServerTick() - state.lastHitByRealPlayerTick <= FightStatePolicy.SNIPING_TICKS ? 2.0 * MAX_AGGRO_RANGE : MAX_AGGRO_RANGE;
+    }
+
     private static ServerPlayer resolveCombatTarget(ServerPlayer bot, HumanAiState state, HumanAiManager manager) {
         ServerLevel level = bot.level();
         if (state.duelMode) {
             if (state.targetUuid != null) {
                 for (ServerPlayer p : level.players()) {
                     boolean valid = p != bot && p.isAlive() && !p.isRemoved() && !p.isCreative() && !p.isSpectator() && p.level() == level;
-                    if (p.getUUID().equals(state.targetUuid) && valid && bot.distanceTo(p) <= MAX_AGGRO_RANGE) {
+                    if (p.getUUID().equals(state.targetUuid) && valid && bot.distanceTo(p) <= aggroRange(state, manager)) {
                         state.targetName = p.getScoreboardName();
                         return p;
                     }
@@ -3294,7 +3638,7 @@ public final class HumanAiController {
         java.util.Map<java.util.UUID, ServerPlayer> validMap = new java.util.HashMap<>();
         java.util.Set<java.util.UUID> validWithLos = new java.util.HashSet<>();
         for (ServerPlayer p : level.players()) {
-            if (isValidCombatTarget(bot, p, manager, state) && bot.distanceTo(p) <= MAX_AGGRO_RANGE) {
+            if (isValidCombatTarget(bot, p, manager, state) && bot.distanceTo(p) <= aggroRange(state, manager)) {
                 validMap.put(p.getUUID(), p);
                 if (bot.hasLineOfSight(p)) {
                     validWithLos.add(p.getUUID());
@@ -3317,7 +3661,7 @@ public final class HumanAiController {
             }
         }
 
-        ServerPlayer nearest = findNearestRealPlayer(bot, MAX_AGGRO_RANGE, manager);
+        ServerPlayer nearest = findNearestRealPlayer(bot, aggroRange(state, manager), manager);
         if (nearest == null && state.testTargetUuid != null) {
             nearest = validMap.get(state.testTargetUuid);
         }

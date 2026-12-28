@@ -460,8 +460,11 @@ async def process_match_report(
     sprinted_away = bool(report.get("sprintedAway", False))
     burst_dps = float(report.get("burstDps", 0.0))
 
+    # Time in a cage or behind a door is no achievement: only seconds in which it fought or gave chase count
+    states = report.get("states") or {}
+    fought = float(states.get("CAN_HIT", 0.0)) + float(states.get("CHASING", 0.0)) if states else duration
     fitness = round(
-        dmg_dealt * 2.0 + min(duration, 90.0) * 0.45 + (40.0 if bot_won else 0.0) - unused_gapples * 7.5,
+        dmg_dealt * 2.0 + min(fought, 90.0) * 0.45 + (40.0 if bot_won else 0.0) - unused_gapples * 7.5,
         2,
     )
 
@@ -588,8 +591,10 @@ async def process_match_report(
         vehicle_traps = int(report.get("vehicleTraps", 0))
         lava_pushed_dmg = float(report.get("lavaPushedDmg", 0.0))
         combat_box_breaks = int(report.get("combatBoxBreaks", 0))
-        explosion_dmg = sum(float(v) for k, v in dmg_by_type.items() if "explosion" in str(k).lower())
-        box_trap_dmg = sum(float(v) for k, v in dmg_by_type.items() if str(k).lower() in {"inwall", "freeze", "cramming"})
+        explosion_dmg = sum(
+            float(v) for k, v in dmg_by_type.items() if any(x in str(k).lower() for x in ("explosion", "badrespawnpoint"))  # beds, anchors
+        )
+        box_trap_dmg = sum(float(v) for k, v in dmg_by_type.items() if str(k).lower() in {"inwall", "cramming"})  # cold is no box
         magic_dmg = sum(float(v) for k, v in dmg_by_type.items() if any(m in str(k).lower() for m in ("magic", "wither", "poison", "dragon")))
         wolf_dmg = float(dmg_by_type.get("wolf_owner", 0.0))
 

@@ -30,13 +30,19 @@ public final class BigMovePolicyTest {
         eq("nor another one", no, m.ask("trident", 20, t + 79));
         eq("3 s later", wait, m.ask("trident", 20, t + 80));
 
-        m.onHurt(3.0f);
-        eq("a light blow does not stop it", wait, m.tick(true, true, 40.0f, t + 81));
-        m.onHurt(3.0f);
-        eq("15 percent of its health does", no, m.tick(true, true, 40.0f, t + 82));
+        m.onHurt(7.5f);
+        eq("one blow does not stop it, however little health it has", wait, m.tick(true, true, 24.0f, t + 81));
+        m.onHurt(1.0f);
+        eq("the next one on top does", no, m.tick(true, true, 24.0f, t + 82));
         eq("broken off", false, m.isWindingUp());
         eq("and it has to recover", no, m.ask("trident", 20, t + 90));
 
+        t += 200;
+        m.ask("mace", 20, t);
+        m.onHurt(20.0f);
+        eq("a boss takes more: a quarter of its health", wait, m.tick(true, true, 100.0f, t + 1));
+        m.onHurt(5.0f);
+        eq("and then staggers", no, m.tick(true, true, 100.0f, t + 2));
         t += 200;
         m.ask("mace", 20, t);
         eq("no target, no move", no, m.tick(false, false, 40.0f, t + 1));

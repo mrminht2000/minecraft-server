@@ -14,7 +14,8 @@ public final class BigMovePolicy {
     public static final long GAP_TICKS = 60L;           // 3 s of ordinary fighting between two strong moves
     public static final int GO_WINDOW_TICKS = 5;        // the move has to start right after the wind-up
     public static final int LOST_SIGHT_TICKS = 10;
-    public static final float STAGGER_HP_RATIO = 0.15f;
+    public static final float STAGGER_HP_RATIO = 0.25f;
+    public static final float STAGGER_MIN_DAMAGE = 8.0f; // with little health a quarter would be any single blow
 
     private String kind = "";
     private int ticksLeft;
@@ -70,7 +71,7 @@ public final class BigMovePolicy {
             return Phase.NO;
         }
         blindTicks = seesTarget ? 0 : blindTicks + 1;
-        if (!hasTarget || blindTicks > LOST_SIGHT_TICKS || damage >= maxHealth * STAGGER_HP_RATIO) {
+        if (!hasTarget || blindTicks > LOST_SIGHT_TICKS || damage >= Math.max(STAGGER_MIN_DAMAGE, maxHealth * STAGGER_HP_RATIO)) {
             cancel(now);
             return Phase.NO;
         }

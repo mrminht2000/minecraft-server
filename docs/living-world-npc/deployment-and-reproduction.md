@@ -39,6 +39,7 @@ AI_GOD_IDLE_TIMEOUT_SEC=120
 MC1_COMBAT_BARKS=true
 MC1_COMBAT_BARK_LLM=true
 MC1_COMBAT_BARK_SECONDS=20
+MC1_PVP_TRICK_PAYOUT=false
 
 # --- Worker System (H0 — tất cả cờ thợ mới mặc định tắt) ---
 AI_WORKER_MODE=rotate

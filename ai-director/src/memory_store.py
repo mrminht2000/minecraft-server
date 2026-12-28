@@ -247,6 +247,26 @@ class MemoryStore:
                 PRIMARY KEY (npc_id, player)
             );
 
+            CREATE TABLE IF NOT EXISTS pvp_tricks (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                player TEXT NOT NULL,
+                trick TEXT NOT NULL,
+                npc_id TEXT NOT NULL,
+                faction TEXT NOT NULL DEFAULT '',
+                won INTEGER NOT NULL DEFAULT 0,
+                used_at REAL NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_pvp_tricks_player ON pvp_tricks(player, used_at);
+
+            CREATE TABLE IF NOT EXISTS match_draws (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                npc_id TEXT NOT NULL,
+                player TEXT NOT NULL,
+                reason TEXT NOT NULL,
+                report_json TEXT NOT NULL,
+                created_at REAL NOT NULL
+            );
+
             CREATE TABLE IF NOT EXISTS faction_intel (
                 faction TEXT NOT NULL,
                 player TEXT NOT NULL,
@@ -1572,6 +1592,40 @@ class MemoryStore:
             for r in reversed(rows)
         ]
 
+    async def record_match_draw(self, npc_id: str, player: str, reason: str, report: dict[str, Any]) -> None:
+        """Nobody won. Kept apart from match_history, which only knows wins and losses."""
+        assert self._db is not None
+        await self._db.execute(
+            "INSERT INTO match_draws(npc_id, player, reason, report_json, created_at) VALUES (?, ?, ?, ?, ?)",
+            (npc_id.lower(), player.lower(), reason, json.dumps(report, ensure_ascii=False), time.time()),
+        )
+        await self._db.execute("DELETE FROM match_draws WHERE id NOT IN (SELECT id FROM match_draws ORDER BY id DESC LIMIT 500)")
+        await self._db.commit()
+
+    async def add_pvp_trick(self, player: str, trick: str, npc_id: str, faction: str, won: bool, now: float) -> int:
+        """Book one use of a trick; returns how often it won this player a fight in the last seven days, this one included."""
+        assert self._db is not None
+        await self._db.execute("DELETE FROM pvp_tricks WHERE used_at < ?", (now - 60 * 86400,))
+        await self._db.execute(
+            "INSERT INTO pvp_tricks(player, trick, npc_id, faction, won, used_at) VALUES (?, ?, ?, ?, ?, ?)",
+            (player.lower(), trick, npc_id.lower(), faction.lower(), 1 if won else 0, now),
+        )
+        await self._db.commit()
+        async with self._db.execute(
+            "SELECT COUNT(*) AS n FROM pvp_tricks WHERE player = ? AND trick = ? AND won = 1 AND used_at > ?",
+            (player.lower(), trick, now - 7 * 86400),
+        ) as cur:
+            row = await cur.fetchone()
+        return int(row["n"])
+
+    async def pvp_tricks_of(self, player: str) -> list[tuple[str, str, str, float]]:
+        assert self._db is not None
+        async with self._db.execute(
+            "SELECT trick, npc_id, faction, used_at FROM pvp_tricks WHERE player = ?", (player.lower(),)
+        ) as cur:
+            rows = await cur.fetchall()
+        return [(r["trick"], r["npc_id"], r["faction"], float(r["used_at"])) for r in rows]
+
     # --- PvP rank ladder and mercy ---
     async def load_ranks(self) -> dict[str, dict[str, Any]]:
         assert self._db is not None
@@ -1655,6 +1709,14 @@ class MemoryStore:
     ) -> dict[str, Any]:
         assert self._db is not None
         existing = await self.get_faction_intel(faction, player)
+        if existing:
+            # Every member adds what it learned; it does not wipe out what the others found out before
+            old = existing["shared_policy"]
+            shared_policy = {**old, **{
+                k: (v or old.get(k)) if isinstance(v, bool)
+                else type(v)((v + old[k]) / 2) if isinstance(v, (int, float)) and isinstance(old.get(k), (int, float)) else v
+                for k, v in shared_policy.items()
+            }}
         lessons = list(existing["shared_lessons"]) if existing else []
         if lesson:
             lessons.append(f"[{source_npc}] {lesson}"[:200])

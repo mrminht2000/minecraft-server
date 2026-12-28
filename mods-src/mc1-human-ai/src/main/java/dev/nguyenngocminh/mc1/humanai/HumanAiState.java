@@ -174,7 +174,6 @@ public final class HumanAiState {
     public int maceCooldownTicks;
     public int crossbowChargeTicks;
     public int shieldDisabledTargetTicks;
-    public int tridentChargeTicks;
     public int tridentCooldownTicks;
     public int fireChargeCooldownTicks;
     public int companionHealCooldownTicks;
@@ -199,6 +198,23 @@ public final class HumanAiState {
     public Vec3 pendingBlinkDest = null;
     public int postBlinkAttackLockTicks = 0;
     public final BigMovePolicy bigMove = new BigMovePolicy();
+    public float healthSeen; // at the start of this tick, before anybody struck
+    public int wayTick = -100; // tickAge of the last look for a way to the opponent
+    public boolean wayOpen = true;
+    public int weaveTicks = 0;
+    public float weaveDir = 1.0f;
+    public final FightStatePolicy.Patience patience = new FightStatePolicy.Patience();
+    public Vec3 waitSpot;              // where it waits while it refuses the bait
+    public long waitSince = -1L;
+    public boolean foundOut;           // was hit where it waits
+    public final List<BlockPos> badGround = new java.util.ArrayList<>(); // places of this fight where it could not fight
+    public int badGroundTicks;
+    public Vec3 leaveGroundTo;
+    public int leaveGroundTicks;
+    public long lastBlowTick = -100000L; // last blow between this NPC and a player, either way
+    public double closestDist = Double.MAX_VALUE;
+    public Vec3 closestAt = Vec3.ZERO; // where the enemy stood then
+    public long lastChallengeTick = -100000L;
     public final FightSharePolicy shares = new FightSharePolicy();
     public final Set<String> mercyFor = new HashSet<>(); // players (lowercase) it would spare in this fight
     public double soloHealth; // its health against one person, once somebody joined
