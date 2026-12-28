@@ -211,6 +211,7 @@ messages:
   companion_follow: "{npc} follows your lead."
   companion_ask_dismiss: "Shall {npc} leave for good? {time} of paid time would be lost.\nSay '@{target} yes' to end the contract."
   companion_stays: "{npc} stays at your side."
+  yes_needs_name: "If that was for {npc}, say '@{target} yes'."
   companion_dismiss: "{npc} returned to the guildhall."
   companion_waiting: "{npc} will join you when free. Say '@{target} dismiss' to end the contract."
   companion_none: "You have no companion under contract. Captain Thorne hires them out."

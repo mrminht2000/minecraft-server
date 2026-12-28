@@ -2757,6 +2757,11 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         # He asked "which chest?": the player looks at a chest now, not at him, and answers without his name
         alone = not self._has_other_real_player_near(player, (px, py, pz), dim) and not self._speaks_to_a_player(player, message)
         asker = "" if player.lower() in self._pending_hire_offers else self._asker(player, message, alone=alone)
+        if not asker and not alone and is_consent(message) and player.lower() not in self._pending_hire_offers and (
+            who := self._asker(player, message, alone=True)
+        ):  # with a friend beside the yes may be for him: say how to mean the NPC
+            await self.rcon.system_notice(player, self._msg("yes_needs_name", npc=who.capitalize(), target=who), "yellow")
+            return
         if asker:
             self.chat_rate_limit[player.lower()] = now
             if asker == "bram":

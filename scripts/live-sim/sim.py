@@ -126,7 +126,8 @@ class Sim:
 
     def game_sec(self) -> float:
         """World time in seconds at 20 ticks: measures work the same at any speed."""
-        return int(re.search(r"(\d+)", self.rcon("time query gametime"))[1]) / 20.0
+        m = self.wait(lambda: re.search(r"time is (\d+)", self.rcon("time query gametime")), 5, 0.1)  # replies of two RCON clients mix
+        return int(m[1]) / 20.0
 
     def wait(self, cond, timeout: float, step: float = 0.25):
         end = time.time() + timeout

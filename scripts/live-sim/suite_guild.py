@@ -103,8 +103,7 @@ def run(sim):
     stand(sim, p, 0.5, G, 50.5)
     t = time.time()
     p.say(f"!spar {second.lower()} 2")
-    sim.wait(lambda: sim.pos(second), 15)
-    time.sleep(4)
+    sim.wait(lambda: any("Come at me" in m for m in lines(p, t)), 15, 0.1)  # he is quick: at once, before he wins
     p.say("enough")
     time.sleep(5)
     sim.check("spar-stop", any("even" in m for m in lines(p, t)) and second not in sim.rcon("list"), [lines(p, t), sim.rcon("list")])

@@ -64,6 +64,16 @@ class TestDesk(WorkerCase):
         self.assertNotIn("dorin-p01", self.server.contracts)
         self.assertIn("mira-p01", self.server.contracts)
 
+    async def test_beside_a_friend_the_player_hears_that_yes_needs_the_name(self) -> None:
+        await self.hire("dorin")
+        await self.say("@dorin you're fired")
+        self.d._chat_sessions.clear()
+        with patch.object(self.d, "_has_other_real_player_near", return_value=True):
+            self.assertIn("say '@dorin yes'", await self.say("yes"))
+            self.assertIn("dorin-p01", self.server.contracts)
+            await self.say("@dorin yes")
+        self.assertNotIn("dorin-p01", self.server.contracts)
+
     async def test_a_bare_yes_answers_only_the_newest_question(self) -> None:
         d = self.d
         def dorin_asks() -> None:
