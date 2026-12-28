@@ -135,6 +135,7 @@ messages:
   builder_job_failed: "I could not start yet."
   builder_missing: "Still missing: {items}."
   builder_missing_more: "And {n} more kinds."
+  builder_far_site: "I would build at your marked corner {start}, {way}.\nTo have it where you stand, add 'here': '@bram build cottage here'."
   builder_saw_chests: "I looked into {n} chests near {start} ({way}) and your pack.\nOther chest? Look at it and say 'this is the material chest'."
   builder_saw_no_chest: "I see no chest within 12 blocks of {start}, {way}.\nLook at your chest and say 'this is the material chest'."
   builder_all_there: "Every material I need is here already."

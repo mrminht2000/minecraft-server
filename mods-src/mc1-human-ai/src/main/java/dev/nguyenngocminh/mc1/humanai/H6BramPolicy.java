@@ -37,7 +37,41 @@ public final class H6BramPolicy {
     public static final double SCAFFOLD_MIN_VDIFF = 3.2;
     public static final int BUILDER_NO_PROGRESS_BLINK_TICKS = 80;
 
+    /** Layers a digger takes along on one walk: from the floor of the cut he reaches the top of it without a scaffold. */
+    public static final int DIG_LAYERS_PER_PASS = 3;
+
+    /** Efficiency of his tools, worst to best: iron, iron, diamond, diamond, netherite. */
+    public static final int[] TOOL_EFFICIENCY = {0, 3, 3, 5, 5};
+
+    /** Vanilla: after a block that took time to break, the next one starts 5 ticks later. */
+    public static final int BREAK_PAUSE_TICKS = 5;
+
     private H6BramPolicy() {}
+
+    public static int toolLevel(String tier) {
+        return switch (tier == null ? "" : tier.toLowerCase(java.util.Locale.ROOT)) {
+            case "grandmaster", "master", "3" -> 3;
+            case "journeyman", "2" -> 1;
+            default -> 0;
+        };
+    }
+
+    /** Vanilla time to break a block. toolSpeed: what the tool does on this block, 1.0 when it is of no use. 1 = at once. */
+    public static int digTicks(double hardness, double toolSpeed, int efficiency, boolean rightTool) {
+        if (hardness <= 0.0) return 1;
+        double speed = toolSpeed > 1.0 && efficiency > 0 ? toolSpeed + efficiency * efficiency + 1.0 : Math.max(1.0, toolSpeed);
+        return Math.max(1, (int) Math.ceil(hardness * (rightTool ? 30.0 : 100.0) / speed - 1e-6));
+    }
+
+    /** Break time with the pause after it. */
+    public static int digCost(int digTicks) {
+        return digTicks <= 1 ? 1 : digTicks + BREAK_PAUSE_TICKS;
+    }
+
+    /** A scaffold he has left is taken down, the one he stands on or beside is not. */
+    public static boolean leftScaffold(double dx, double dz) {
+        return Math.max(Math.abs(dx), Math.abs(dz)) > 2.0;
+    }
 
     /**
      * Atomically deduct a flat Emerald quote from credit balance first, then loose Emeralds,
