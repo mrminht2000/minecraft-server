@@ -83,6 +83,28 @@ class MemoryTests(unittest.IsolatedAsyncioTestCase):
         await self.d._handle_builder_chat("P01", "@bram do you like the sea?")
         self.assertEqual(self.b.calls[-1]["history"], said)
 
+    async def test_bram_says_when_he_would_build_far_away(self) -> None:
+        at = {"start": "-41,63,0"}
+        for key in [k for k in self.server.replies if k.startswith(("humanai builder estimate", "humanai builder marker"))]:
+            del self.server.replies[key]
+        self.server.replies["humanai builder estimate"] = lambda _c: f"ESTIMATE ops=169 walk=10 start={at['start']} outline=1 missing=none mats=glass:3"
+        self.server.replies["humanai builder marker"] = lambda _c: at.update(start="1,69,1") or "MARKED"
+        self.d.player_positions["P01"] = (0.0, 70.0, 0.0, "minecraft:overworld")
+
+        async def told(text: str) -> tuple[str, list[str]]:
+            before = len(self.server.log)
+            await self.d._handle_builder_chat("P01", text)
+            new = self.server.log[before:]
+            return " ".join(new), [c for c in new if "marker" in c]
+
+        shown, marks = await told("@bram build cottage")
+        self.assertIn("-41 63 0, 42 blocks west", shown)
+        self.assertEqual(marks, [])
+        self.assertEqual((await told("@bram is anything missing here?"))[1], [], "a question moves no building")
+        shown, marks = await told("@bram xây cottage ở đây")
+        self.assertEqual(marks, ["humanai builder marker P01 floor1"])
+        self.assertNotIn("marked corner", shown)
+
     async def test_what_a_worker_reports_unasked_is_remembered(self) -> None:
         await self.d._worker_say("P01", "mira", "The chest is full.\nI stopped.")
         await self.d._worker_say("P01", "mira", "Nice weather.", ambient=True)
