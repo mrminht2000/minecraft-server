@@ -48,6 +48,7 @@ import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.world.level.block.StructureBlock;
+import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -3156,7 +3157,9 @@ public final class BuilderJobManager {
 
         // Pass 1: Clear blocks above floorY (top-down so trees/sand fall cleanly!)
         // Skip all ore blocks and Ancient Debris so FLATTEN cannot be exploited as a free silk-less quarry!
-        for (int y = maxY; y > minY; y--) {
+        // Grass, flowers and snow break by themselves with the block under them: no work of their own, and no charge
+        Set<BlockPos> goes = new java.util.HashSet<>();
+        for (int y = minY + 1; y <= maxY; y++) {
             for (int x = minX; x <= maxX; x++) {
                 for (int z = minZ; z <= maxZ; z++) {
                     BlockPos p = new BlockPos(x, y, z);
@@ -3170,6 +3173,9 @@ public final class BuilderJobManager {
                         liquids++;
                         continue;
                     }
+                    boolean falls = goes.contains(p.below()) && (st.getBlock() instanceof VegetationBlock || st.is(Blocks.SNOW));
+                    goes.add(p);
+                    if (falls) continue;
                     ops.add(new BlockOp(p, Blocks.AIR.defaultBlockState(), false, Items.AIR));
                 }
             }

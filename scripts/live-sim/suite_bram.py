@@ -143,13 +143,22 @@ def run(sim):
     talk(sim, p, "flatten-two-high-no", "@bram no")
     sim.rcon(f"setblock 110 {G} 10 air")
     sim.rcon(f"fill 100 {G + 4} 1 104 {G + 4} 1 oak_planks")  # a wall on the hill
+    # what grows on the hill goes with it, only the grass on the ground that stays is work of its own
+    plants = [(107, G + 4, 2, "poppy"), (107, G + 4, 4, "short_grass"), (107, G + 4, 6, "snow"), (108, G + 4, 6, "dandelion"), (110, G, 10, "short_grass")]
+    for x, y, z, what in plants:
+        sim.rcon(f"setblock {x} {y} {z} {what}")
+    sim.rcon(f"setblock 108 {G + 4} 3 rose_bush[half=lower]")
+    sim.rcon(f"setblock 108 {G + 5} 3 rose_bush[half=upper]")
     corners(sim, p, (99, G - 1, 0), (110, G - 1, 10))
     talk(sim, p, "flatten", "@bram san phẳng khu này", "12 by 9 by 11.*up to 8 blocks above.*5 of the blocks in there look built")
     t = time.time()
-    talk(sim, p, "flatten-yes", "@bram yes", "hammer|Agreed")
+    talk(sim, p, "flatten-yes", "@bram yes", r"\(406 blocks\)")
     sec, seen = wait_done(sim, 420)
     sim.check("flattened", all(sim.is_block(x, G + h, 5, "air") for x in (100, 104, 109) for h in (0, 3)), {"sec": sec, "track": seen[-4:], "chest": dict(chest(sim, *s4)), "said": lines(p, t)[-4:]})
     sim.check("dirt-kept", chest(sim, *s4)["dirt"] == 400, dict(chest(sim, *s4)))
+    left = [what for x, y, z, what in plants if not sim.is_block(x, y, z, "air")]
+    got = chest(sim, *s4)
+    sim.check("plants-went-along", not left and got["poppy"] == got["dandelion"] == got["rose_bush"] == 1, {"left": left, "chest": dict(got)})
 
     # A bridge across a pit
     fill(sim, 60, G - 4, 40, 90, G - 1, 52, "air")
