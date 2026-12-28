@@ -175,7 +175,10 @@ class GuildDeskMixin:
         if not invited and name in self.active_roles:
             npos = await self.get_role_pos(name)
             if npos and self.active_roles[name].dimension == pos[3] and self._dist(pos[:3], npos) <= 48.0:  # CALL_REACH
-                return False  # he hears it himself
+                if tags:
+                    return False  # he hears it himself
+                await self._handle_chat(player, f"@{name} {message}")  # "Cedric, come here" names him just as well
+                return True
         line = await self._letter_problem(player, name)
         if not line:
             self._offer_on_yes(player, name, "letter", {})

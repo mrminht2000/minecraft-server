@@ -28,6 +28,7 @@ from .worker_chat import (
     is_refusal,
     mentions,
     parse_companion_order,
+    parse_sell_order,
     strip_tags,
 )
 
@@ -437,7 +438,10 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
         (("campfire", "lửa trại"), "campfire", 1, "hearthfire"),
     ]
     for keys, item, count, label in item_map:
-        if _has_any(clean_msg, keys) or (item == "oak_log" and _has_accented(clean_msg, "gỗ")) or (item == "torch" and _has_accented(clean_msg, "đuốc")):
+        if _has_any(clean_msg, keys) or (item == "oak_log" and _has_accented(clean_msg, "gỗ")) or (
+            # "duoc" without accents is mostly "được" (can), but "cho toi duoc" asks for torches
+            item == "torch" and (_has_accented(clean_msg, "đuốc") or re.search(r"\b(?:cho|xin|can)(?: (?:toi|ta|minh|xin|them|it|\d+))* duoc$", clean_msg))
+        ):
             return NpcDecision(
                 speech=f"Accept these humble {label}, {player}, for the road ahead.",
                 emotion="friendly",
@@ -1218,22 +1222,38 @@ _WARES: dict[str, list[tuple[tuple[str, ...], str, str]]] = {
 
 _ASKS_SELLER = re.compile(
     r"\bwho (?:here )?(?:sells?|has|trades)\b|\bwhere (?:can|do|could|to|should) (?:i |we )?(?:buy|get|purchase)\b|\b(?:which|what) merchant\b"
-    r"|\bai (?:co |dang |o day )?ban\b|\bmua\b.*\b(?:o dau|cho nao|cua ai|gap ai)\b|\bban o (?:dau|cho nao)\b|\b(?:cho|noi)(?: nao)? (?:co )?(?:ban|mua)\b"
 )
+_ASKS_SELLER_BAN = re.compile(r"\bai (?:co |dang |o day )?ban\b|\bban o (?:dau|cho nao)\b|\b(?:cho|noi) (?:nao )?(?:co )?ban\b")
+_ASKS_SELLER_MUA = re.compile(r"\bmua\b.*\b(?:o dau|cho nao|cua ai|gap ai)\b|\b(?:cho|noi) (?:nao )?(?:co )?mua\b")
+
+
+def _asks_seller(text: str) -> bool:
+    """Accents decide where there are any: "bạn ở đâu" (you) sells nothing, and "mưa" is rain."""
+    plain = _clean(text)
+    return bool(
+        _ASKS_SELLER.search(plain) or (mentions(text, "bán") and _ASKS_SELLER_BAN.search(plain))
+        or (mentions(text, "mua") and _ASKS_SELLER_MUA.search(plain))
+    )
 
 
 def asks_buyer(message: str) -> bool:
-    """ "where can I sell iron?", "bán sắt ở đâu", "ai mua lúa": he has the goods. """
-    plain = _clean(strip_tags(message))
-    return not _ASKS_SELLER.search(plain) and bool(re.search(
-        r"\bwhere (?:can|do|could|to|should) (?:i |we )?sell\b|\bwho (?:buys?|wants)\b|\bai mua\b|\bban (?:\w+ )+(?:o dau|cho ai|cho nao)\b", plain
-    ))
+    """ "where can I sell iron?", "bán sắt ở đâu", "ai mua lúa": he has the goods."""
+    text = strip_tags(message)
+    plain = _clean(text)
+    if _asks_seller(text):
+        return False
+    if re.search(r"\bwhere (?:can|do|could|to|should) (?:i |we )?sell\b|\bwho buys?\b", plain) or (mentions(text, "mua") and re.search(r"\bai mua\b", plain)):
+        return True
+    named = bool(parse_sell_order(text).items)
+    # "ban" without accents is as often "bạn" (you), so only goods make it a sale
+    sells = "bán" in text.lower() or (named and mentions(text, "bán"))
+    return (named and bool(re.search(r"\bwho wants\b", plain))) or (sells and bool(re.search(r"\bban (?:\w+ )*(?:o dau|cho ai|cho nao)\b", plain)))
 
 
 def who_sells(message: str) -> dict[str, str]:
     """Merchant -> trade id for "who sells enchanted books?", "mua yên ngựa ở đâu"; {} for anything else. The longest
     word decides, so an enchanted book is no Book and Quill."""
-    if not _ASKS_SELLER.search(_clean(strip_tags(message))):
+    if not _asks_seller(strip_tags(message)):
         return {}
     text = strip_tags(message).lower()
     hits = [(max((len(k) for k in keys if _has_any(text, (k,))), default=0), npc, tid) for npc, wares in _WARES.items() for keys, tid, _ in wares]

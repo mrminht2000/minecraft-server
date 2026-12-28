@@ -77,6 +77,7 @@ _HIRE_TOOLS = {
     "hire_builder": "cedric", "hire_companion": "thorne",
 }
 _HIRED_THROUGH = {t.removeprefix("hire_").replace("builder", "bram"): m for t, m in _HIRE_TOOLS.items()}
+_INFO_INTENTS = frozenset({"chat", "status", "broker_status", "queue_status", "ask_price"})
 _ASKS_HOW = re.compile(r"^(?:how|lam sao|lam the nao|cach nao)\b|\b(?:lam sao|the nao)$")
 _HOW_TO = {  # "how do I add a second field?": the words and steps that do it
     "add_field": "next_area", "expand_zone": "next_area", "set_pen": "tomas_need_pen", "label_chest": "next_label",
@@ -779,7 +780,9 @@ class WorkerDeskMixin:
         if wants_wand(text):
             return await self._give_surveyor_wand(p, asked=True)
         intent = detect_worker_chat_intent(text)
-        if intent not in {"confirm_yes", "confirm_no"} and (
+        # Only words that order nothing can be about him, about the realm or about somebody else's trade
+        orders_nothing = intent in _INFO_INTENTS or (is_question(text) and (intent in CHANGING_INTENTS or not is_polite_request(text)))
+        if intent not in {"confirm_yes", "confirm_no"} and orders_nothing and (
             chat_topic(text) in {"job", "past", "struck"} or (is_question_like(text) and self.lore.rule(wid, text))
             or who_sells(text) or (asks_buyer(text) and wtype != "odette")
         ):

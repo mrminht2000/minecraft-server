@@ -23,7 +23,7 @@ _ABOUT_ME: tuple[tuple[str, re.Pattern[str]], ...] = tuple((k, re.compile(p)) fo
     ("wares", r"\b(?:ban|co) (?:nhung |cai )?(?:gi|mon gi|do gi)(?: ban)?(?: (?:vay|the|khong|day))?$|\bwhat (?:do|are) you (?:sell|selling|have|trade)\b|\bwares\b|\bfor sale\b"),
     ("job", r"\bwhy (?:do|are|did) you (?:attack|block|rob|stop|hunt|follow|hate)\w*\b|\bsao (?:\w+ )?(?:chan duong|danh|tan cong|cuop)\b|"
             r"\bwho (?:are|r) (?:you|u)\b|\bwhat (?:are|r) (?:you|u)$|\byour name\b|\babout yourself\b|\bintroduce yourself\b|\bwhat (?:do|can|could) you (?:do|build|offer)\b"
-            r"|\bhow (?:do|can|should) i use you\b|\bhow can you help\b|\bhow (?:does|do) (?:it|this|that|you) work\b|\byour (?:job|work|trade)\b"
+            r"|\bhow (?:do|can|should) i use you\b|\bhow can you help\b|\bhow (?:does|do) (?:it|this|that|you) work\b|\bwhat (?:is|s) your (?:job|work|trade)\b"
             rf"|\b{_YOU_VI} (?:la|ten) (?:ai|gi)\b|\bla ai (?:the|vay|day)\b|\b{_YOU_VI} la (?:boss|phu thuy|tho|linh)\b|\bten (?:la )?gi$"
             rf"|\b{_YOU_VI} (?:(?:co the|biet|dang|xay|nau|giup) )*(?:lam|giup|xay|nau|ban) (?:duoc |cho toi |cai )*(?:(?:nhung )?(?:gi|viec gi)|nghe gi)\b"
             r"|\bgiup (?:duoc )?gi\b|\blam (?:duoc )?(?:nhung )?gi(?: (?:vay|the|cho toi))?$|\blam nghe gi\b|\bgioi thieu\b|\bdung (?:\w+ )?(?:the nao|nhu the nao|lam sao)\b"),
@@ -173,8 +173,15 @@ def asks_weather(message: str) -> bool:
     ))
 
 
+# "đi nào" (come on), "quặng nào cũng lấy" (take any ore), "có gì báo tôi" (tell me if), "đừng đào quặng nào": no question
+_ASKS_NOTHING = re.compile(
+    r"\b(?:di|lai|thoi|toi|ta|minh|nhe|len|xuong|nhanh|tiep) nao\b|\b(?:nao|gi|sao) (?:cung|nua|thi|nay)\b|\b(?:co|can) gi (?:\w+ )?(?:bao|noi|goi)\b"
+    r"|\bkhong sao\b|^(?:thoi )?dung .*"
+)
+
+
 def is_question_like(text: str) -> bool:
-    return is_question(text) or bool(re.search(r"\b(?:gi|nao|sao|bao nhieu)\b", _clean(text)))
+    return is_question(text) or bool(re.search(r"\b(?:gi|nao|sao|bao nhieu)\b", _ASKS_NOTHING.sub(" ", _clean(text))))
 
 
 def chat_topic(message: str) -> str:

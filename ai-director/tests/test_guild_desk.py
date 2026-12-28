@@ -217,6 +217,8 @@ class TestLetters(GuildCase):
         self.assertEqual(await self.say("how are you?"), "", "nobody was called")
         self.assertNotIn("already in the land", await self.say("@orin come here"))
         self.assertTrue(self.walks())
+        self.assertIn("Orin Ironforge", await self.say("Orin, come here"))
+        self.assertTrue(self.walks(), "his bare name calls him as well")
         self.visit("orin", x=10.0)
         await self.say("@orin hello")
         self.assertEqual(self.walks(), [], "near enough to talk from there")

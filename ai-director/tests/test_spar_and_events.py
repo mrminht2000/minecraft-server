@@ -390,6 +390,23 @@ class TestStandoffAndAmbush(Base):
             self.assertEqual(self.d.last_world_event_at, now + 301.0)
         self.assertNotIn("vesper", asked, "she trades in the Nether")
 
+    async def test_a_merchant_without_bandits_uses_up_the_event(self) -> None:
+        self.d.first_player_seen_at = self.d.last_world_event_at = 1.0
+        now = time.time()
+
+        async def merchant(_player: str, npc_id: str, **_kw: object) -> bool:
+            self.d.active_roles[npc_id] = SimpleNamespace(x=30.0, y=70.0, z=0.0)
+            return True
+
+        with patch.object(self.d, "_is_player_protected_from_pvp_spawn", new=AsyncMock(return_value=(False, ""))), \
+                patch.object(self.d, "_is_player_near_bell", new=AsyncMock(return_value=False)), \
+                patch.object(self.d, "_spawn_adaptive_fake_player", new=AsyncMock(return_value=None)), \
+                patch.object(self.d, "spawn_single_role_npc_near", new=merchant), \
+                patch("src.world_director.random.random", return_value=0.9):
+            for later in (0.0, 301.0, 602.0):
+                await self.d._maybe_trigger_world_event(now + later)
+        self.assertEqual(len(self.d.active_roles), 1, "no second merchant every five minutes")
+
 
 if __name__ == "__main__":
     unittest.main()
