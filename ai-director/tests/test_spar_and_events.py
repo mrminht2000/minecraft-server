@@ -4,6 +4,7 @@ import pathlib
 import tempfile
 import time
 import unittest
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 from src.combat_harness import PlayerGearProfile
@@ -359,6 +360,35 @@ class TestStandoffAndAmbush(Base):
                     with patch.object(self.d, "role_cfgs", {}):
                         await self.d._maybe_trigger_world_event(time.time())
                     self.assertEqual({n for n, _ in met}, hunters)
+
+    async def test_an_event_that_brings_nobody_is_tried_again_soon(self) -> None:
+        self.d.first_player_seen_at = self.d.last_world_event_at = 1.0
+        asked: list[str] = []
+        ground = False
+
+        async def merchant(_player: str, npc_id: str, **_kw: object) -> bool:
+            asked.append(npc_id)
+            if ground:
+                self.d.active_roles[npc_id] = SimpleNamespace(x=30.0, y=70.0, z=0.0)
+            return ground
+
+        now = time.time()
+        with patch.object(self.d, "_is_player_protected_from_pvp_spawn", new=AsyncMock(return_value=(False, ""))), \
+                patch.object(self.d, "_is_player_near_bell", new=AsyncMock(return_value=False)), \
+                patch.object(self.d, "_spawn_adaptive_fake_player", new=AsyncMock(return_value=None)), \
+                patch.object(self.d, "spawn_single_role_npc_near", new=merchant), \
+                patch("src.world_director.random.random", return_value=0.0), \
+                patch("src.world_director.random.sample", side_effect=lambda pool, _n: list(pool)[-2:]):
+            await self.d._maybe_trigger_world_event(now)
+            self.assertIsNone(self.d.active_world_event)
+            tries = len(asked)
+            await self.d._maybe_trigger_world_event(now + 60.0)
+            self.assertEqual(len(asked), tries, "not on every tick")
+            ground = True
+            await self.d._maybe_trigger_world_event(now + 301.0)
+            self.assertEqual(self.d.active_world_event.kind, "grand_caravan")
+            self.assertEqual(self.d.last_world_event_at, now + 301.0)
+        self.assertNotIn("vesper", asked, "she trades in the Nether")
 
 
 if __name__ == "__main__":

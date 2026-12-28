@@ -9006,6 +9006,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         if near_bell and is_night:
             return
         gear = await inspect_player_gear(self.rcon, target_p)
+        self.last_world_event_at = now - 1200.0  # an attempt that brings nobody is repeated in 5 minutes, not in 25
 
         # Nighttime World Event: CRIMSON HUNT (2-NPC nocturnal Syndicate Pack with Double Bounty!)
         if is_night:
@@ -9015,7 +9016,6 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                 if nid in self.roaming_cfgs and nid not in self.active_roaming and int(self.roaming_cfgs[nid]["tier"]) <= max_tier
             ]
             if len(night_pool) >= 2:
-                self.last_world_event_at = now
                 chosen = random.sample(night_pool, 2)
                 squad_id = f"crimson_{int(now)}"
                 spawned_ids: set[str] = set()
@@ -9036,6 +9036,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                         spawned_ids.add(nid)
                         ex, ey, ez = act.x, act.y, act.z
                 if spawned_ids:
+                    self.last_world_event_at = now
                     self.active_world_event = ActiveWorldEvent(
                         event_id=squad_id,
                         kind="crimson_hunt",
@@ -9073,11 +9074,10 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
 
         # Daytime World Event A (50%): GRAND VALORIA CARAVAN (2 Merchants + Escort Knight!)
         merch_pool = [
-            mid for mid in ("lyra", "freya", "barnaby", "cedric", "aldric", "vesper")
+            mid for mid in ("lyra", "freya", "barnaby", "cedric", "aldric")
             if mid in self.role_cfgs and mid not in self._merchants_taken()
         ]
         if not is_night and len(merch_pool) >= 2 and (near_bell or random.random() < 0.50):
-            self.last_world_event_at = now
             pair_m = random.sample(merch_pool, 2)
             ok1 = await self.spawn_single_role_npc_near(target_p, pair_m[0], permanent=False)
             if ok1 and pair_m[0] in self.active_roles:
@@ -9095,6 +9095,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                         gear=gear,
                         forced_stance="patrol",
                     )
+                self.last_world_event_at = now
                 self.active_world_event = ActiveWorldEvent(
                     event_id=f"caravan_{int(now)}",
                     kind="grand_caravan",
@@ -9126,7 +9127,6 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         if not merch_pool or len(bandit_pool) < 1:
             return
 
-        self.last_world_event_at = now
         merch_id = random.choice(merch_pool)
         ok = await self.spawn_single_role_npc_near(target_p, merch_id, permanent=False)
         if not ok or merch_id not in self.active_roles:
@@ -9153,6 +9153,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         if not spawned_ids_amb:
             return
 
+        self.last_world_event_at = now
         self.active_world_event = ActiveWorldEvent(
             event_id=f"ambush_{int(now)}",
             kind="merchant_ambush",
