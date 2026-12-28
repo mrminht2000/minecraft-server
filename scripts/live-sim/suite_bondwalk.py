@@ -23,6 +23,7 @@ def watch(sim, name, done, limit):
     with sim.fast(3):
         while time.time() < end and not done():
             for _ in range(5):
+                time.sleep(0.1)  # the server mixes up the director's replies when somebody asks without a pause
                 pos = sim.pos(name)
                 low = min(low, pos[1]) if pos else low
     return round(sim.game_sec() - g, 1), low

@@ -34,6 +34,7 @@ def wages(sim, upto):
             before = points(sim)
             for _ in range(min(50, upto - before)):
                 sim.rcon(f"humanai worker paytick {CID} 1")
+                time.sleep(0.02)
             if points(sim) == before:
                 sim.check("wages-stop", False, contract(sim, CID))
                 return
