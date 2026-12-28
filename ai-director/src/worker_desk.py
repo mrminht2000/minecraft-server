@@ -30,6 +30,9 @@ from .lore import asks_weather, chat_topic, is_question_like
 from .personality import is_guild_traitor
 from .rcon_client import MAX_RCON_CMD_BYTES, QUIET_TAG, listed_names
 from .worker_chat import (
+    asks_about_chests,
+    chest_role_named,
+    moves_to_chest,
     WorkerProactiveLimiter,
     CHANGING_INTENTS,
     ForgetOrder,
@@ -1052,10 +1055,27 @@ class WorkerDeskMixin:
         yes = intent == "confirm_yes" and self._just_asked(cid, wanted) and not self._caving(contract)
         if wanted and (picks_chest(text) or (yes and not contract.get("reason", "").startswith("obstacle:bell_zone"))):
             return await self._chest_taken(p, contract, wanted, await self._worker_cmd(f"humanai worker usechest {cid} {wanted} {p}"))
+        work = _TRADE_CHEST.get(wtype, "pay")
+        if asks_about_chests(text):
+            lines = [] if wtype == "bram" and "pay" == wanted else [await self._list_places(p, cid, "chest")]
+            return "\n".join([*lines, *([self._wmsg("bram_any_chest")] if wtype == "bram" else []), self._change_chest_hint(wtype)])
+        which = f"{cid}:which"  # "đổi rương này" names no role: he asks, and "the pay chest" answers
+        open_question = time.time() - self._chest_asked_at.get(which, 0.0) < _CONFIRM_SEC
+        named = chest_role_named(text, work)
+        if moves_to_chest(text) or (open_question and named and is_chest_order(text) and len(text.split()) <= 6):
+            if not named and wtype != "bram":
+                self._chest_asked_at[which] = time.time()
+                return self._change_chest_hint(wtype)
+            self._chest_asked_at.pop(which, None)
+            role = named or "pay"
+            return await self._chest_taken(p, contract, role, await self._show_chest(p, cid, role))
         if intent in {"use_chest", "mark_drop_chest"} and is_chest_order(text):
             role = parse_chest_role(text) or "drop"
             return await self._chest_taken(p, contract, role, await self._show_chest(p, cid, role))
         return ""
+
+    def _change_chest_hint(self, wtype: str) -> str:
+        return self._wmsg("change_chest_bram" if wtype == "bram" else "change_chest", work=self._wmsg(f"work_chest_{wtype}") if wtype != "bram" else "")
 
     async def _show_chest(self, p: str, cid: str, role: str) -> str:
         """The chest in sight, or the one last tapped with the Surveyor's Wand, takes the role."""
@@ -1156,7 +1176,8 @@ class WorkerDeskMixin:
         yes = intent == "confirm_yes" and self._just_asked(f"bram-{p.lower()}", "pay")
         bare = (yes or picks_chest(text)) and p.lower() not in self._builder_quotes
         if not (bare or parse_place_chest(text) is not None or parse_same_chest(text) is not None or is_pay_for_all(text)
-                or takes_chest_away(text) or (intent == "use_chest" and parse_chest_role(text) == "pay")):
+                or takes_chest_away(text) or (intent == "use_chest" and parse_chest_role(text) == "pay")
+                or asks_about_chests(text) or moves_to_chest(text)):
             return False
         try:
             contract = await self._worker_contract(p, "bram")

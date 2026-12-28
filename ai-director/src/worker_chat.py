@@ -468,6 +468,44 @@ def takes_chest_away(message: str) -> bool:
     return bool(_TAKE_AWAY.fullmatch(_clean(text))) and not is_doubtful(message) and "ruộng" not in text
 
 
+_NOT_HIS_CHEST = ("treasure", "buried", "shipwreck", "loot", "ender chest", "kho báu", "tàu đắm", "rương ender")
+_WHICH_CHEST = re.compile(
+    r"\b(?:which|what|where)\b.*\b(?:chests?|barrels?|box|paybox)\b|\b(?:chests?|paybox)\b.*\b(?:which|where)\b"
+    r"|\b(?:ruong|thung|hom|hop)\b.*\b(?:o dau|cho nao|nao|la gi)\b"
+)
+_CHANGES_CHEST = re.compile(r"\b(?:change|switch|swap|replace|instead|new|another|doi|thay|chuyen|moi|khac)\b")
+_WORK_WORDS = ("work chest", "working chest", "work", "working", "làm việc", "công việc", "goods", "harvest", "shared", "hàng", "nông sản", "đồ đào", "chung")
+_PAY_WORDS = ("pay", "wages", "salary", "lương", "trả công", "tiền")
+
+
+def asks_about_chests(message: str) -> bool:
+    """ "which chest do you use?", "rương làm việc của bạn ở đâu": about the worker's own chests, not what to put in one."""
+    text = strip_tags(message)
+    return is_question_or_which(text) and mentions(text, *_CHEST_WORDS) and not mentions(text, *_NOT_HIS_CHEST, "put", "bỏ", "để gì", "đựng")
+
+
+def is_question_or_which(text: str) -> bool:
+    plain = _clean(text)
+    return bool(_WHICH_CHEST.search(plain)) and not re.search(r"\b(?:nao cung|di nao|nhe nao)\b", plain)
+
+
+def chest_role_named(message: str, work: str) -> str:
+    """Role of the chest in the player's words; `work` is what this worker calls his work chest."""
+    text = strip_tags(message)
+    named = next((role for role, words in _CHEST_ROLES if mentions(text, *words)), "")
+    return named or ("pay" if mentions(text, *_PAY_WORDS) else work if mentions(text, *_WORK_WORDS) else "")
+
+
+def moves_to_chest(message: str) -> bool:
+    """ "đổi rương này", "use this chest instead", "rương này là rương làm việc": a chest shall take over a role."""
+    text = strip_tags(message)
+    return is_chest_order(text) and mentions(text, *_CHEST_WORDS) and not mentions(text, *_NOT_HIS_CHEST) and (
+        bool(_CHANGES_CHEST.search(_clean(text))) or picks_chest(text)
+        or bool(re.search(r"\b(?:this|that) (?:chest|barrel|box) (?:is|shall be|will be)\b|\b(?:ruong|thung|hom) (?:nay|do|kia) (?:la|lam)\b|\bas (?:the|your|a) \w+ chest\b|\blam ruong\b", _clean(text))
+                and mentions(text, *_WORK_WORDS[:6]))
+    )
+
+
 @dataclass(frozen=True)
 class ForgetOrder:
     kind: str  # chest | field | pen | area | label | "" when only a number was said, or "ruong" without accents
