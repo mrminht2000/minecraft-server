@@ -6648,8 +6648,10 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             self._ask_builder(p, {
                 "tool": tool, "args": args, "fee": fee, "start": fields.get("start"), "expires_at": time.time() + _BUILDER_QUOTE_SEC,
             })
-        # Placing takes the tier's time per block, walking about 5 blocks a second
-        seconds = ops * {"apprentice": 24, "journeyman": 12, "grandmaster": 5}.get(tier, 12) / 20
+        # Placing takes the tier's time per block, digging what his tools need for it, walking about 5 blocks a second
+        dig = [int(t) for t in fields.get("dig", "").split("/") if t.isdigit()]  # an older server mod counts all alike
+        ticks = (safe_int(fields.get("place"), 0) if dig else ops) * {"apprentice": 24, "journeyman": 12, "grandmaster": 5}.get(tier, 12)
+        seconds = (ticks + (dig[{"apprentice": 0, "journeyman": 1, "grandmaster": 3}.get(tier, 1)] if len(dig) > 3 else 0)) / 20
         seconds += safe_int(fields.get("walk"), 0) / 5.0
         span = f"{max(1, round(seconds / 60))} min" if seconds < 5400 else f"{seconds / 3600:.1f} hours"
         kinds = self._material_kinds(fields.get("mats", ""))

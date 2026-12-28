@@ -119,6 +119,21 @@ public final class H6BramPolicyTest {
                 H6BramPolicy.BUILDER_NO_PROGRESS_BLINK_TICKS - 1, true),
                 "below thresholds does not blink");
 
+        // 12. Digging takes the vanilla time: dirt 0.5, stone 1.5, log 2, obsidian 50
+        check(H6BramPolicy.digTicks(0.5, 6, 0, true) == 3, "dirt, iron shovel");
+        check(H6BramPolicy.digTicks(0.5, 6, 3, true) == 1, "dirt breaks at once with Efficiency III");
+        check(H6BramPolicy.digTicks(1.5, 6, 0, true) == 8, "stone, iron pickaxe");
+        check(H6BramPolicy.digTicks(1.5, 9, 5, true) == 2, "stone, netherite Efficiency V");
+        check(H6BramPolicy.digTicks(50, 8, 0, true) == 188, "obsidian, diamond pickaxe");
+        check(H6BramPolicy.digTicks(1.5, 1, 5, false) == 150, "stone by hand: Efficiency does not help the wrong tool");
+        check(H6BramPolicy.digTicks(0, 1, 0, true) == 1, "a flower breaks at once");
+        check(H6BramPolicy.digCost(1) == 1 && H6BramPolicy.digCost(8) == 13, "a pause follows a block that took time");
+        check(H6BramPolicy.toolLevel("apprentice") == 0 && H6BramPolicy.toolLevel("Grandmaster") == 3 && H6BramPolicy.toolLevel(null) == 0,
+                "tools by tier");
+
+        // 13. Only a scaffold he has left comes down
+        check(!H6BramPolicy.leftScaffold(0.4, -2.0) && H6BramPolicy.leftScaffold(0, 2.6) && H6BramPolicy.leftScaffold(-3, 0), "left scaffold");
+
         System.out.println("PASS: H6BramPolicyTest (" + passed + " assertions)");
     }
 }
