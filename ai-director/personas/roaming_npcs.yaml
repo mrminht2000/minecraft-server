@@ -82,6 +82,9 @@ npcs:
     min_count: 1
     max_count: 3
     chance: 0.55
+  form_line:
+    good: "Slept well, ate better. My knife fair hums today!"
+    bad: "Ugh... slept in a ditch again. Mind my bad knee."
   encounter_line:
     - Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone!
     - Easy now, friend! Pay Garrett 3 iron ingots to cross clean, or we both spill good daylight!
@@ -212,6 +215,9 @@ npcs:
     min_count: 1
     max_count: 1
     chance: 0.15
+  form_line:
+    good: "My edge is fresh and so am I."
+    bad: "An old wound pulls tonight. Do not grow bold."
   encounter_line:
     - Who dares trespass on Riven Nightstalker's hunting ground? Draw your steel — I have no mercy for strays.
     - Another fool walking into my ambush. Ready your sword or bleed on the trail.
@@ -332,6 +338,9 @@ npcs:
     min_count: 2
     max_count: 4
     chance: 0.65
+  form_line:
+    good: "Steady hands today, darling. Pity for you."
+    bad: "The string bites my fingers today... count yourself lucky."
   encounter_line:
     - Well, well — a fresh target wandered into range. Let us see if you can outrun Vexia Duskbow's arrows.
     - Keep walking, darling — my string's already drawn and the wind favors my aim!
@@ -365,6 +374,7 @@ npcs:
   icon: ♛
   tier: 4
   difficulty: boss
+  comes_back_stronger: true
   spawn_weight: 8
   is_bandit: true
   initial_stance: warning
@@ -467,6 +477,9 @@ npcs:
     min_count: 3
     max_count: 5
     chance: 0.8
+  form_line:
+    good: "Tonight mine oath burns bright. Guard thyself well."
+    bad: "The old curse weighs upon mine arm this day."
   encounter_line:
     - Halt, mortal warrior! I am Sir Kaelen, bound to a shattered oath. Draw thy blade for an honorable duel — or yield the road!
     - Stay thy step, traveler. Sir Kaelen grants thee the honor of steel — fight well, or turn aside in peace.
@@ -663,6 +676,9 @@ npcs:
     min_count: 1
     max_count: 3
     chance: 0.45
+  form_line:
+    good: "Fresh from the forge! The ash sings in me!"
+    bad: "Bah... the fires burn low in me today."
   encounter_line:
     - Flesh of the Overworld! You walk upon Malakor's scorched wastes — offer 4 gold ingots in tribute, or burn upon my axe!
     - Hear that crackling heat? Four gold ingots keeps your hide cool in Malakor's domain!
@@ -689,6 +705,7 @@ npcs:
   icon: 🌋
   tier: 4
   difficulty: boss
+  comes_back_stronger: true
   spawn_weight: 35
   is_bandit: true
   initial_stance: warning
@@ -783,6 +800,9 @@ npcs:
     min_count: 1
     max_count: 2
     chance: 0.4
+  form_line:
+    good: "The furnace roars within me. Tremble!"
+    bad: "Mine embers are faint this hour... yet they still scorch."
   encounter_line:
     - Ash-walker... thou treadest upon the Throne of Embers. Face Ignis the Cinder Lord in trial by flame, or flee back to thy green world!
     - Bow before the furnace wind, mortal — or draw thy blade and prove thyself forged of truer iron!
@@ -817,6 +837,7 @@ npcs:
   icon: 🌌
   tier: 4
   difficulty: hard
+  comes_back_stronger: true
   spawn_weight: 65
   is_bandit: true
   initial_stance: warning
@@ -904,6 +925,9 @@ npcs:
     min_count: 1
     max_count: 2
     chance: 0.28
+  form_line:
+    good: "The Void pours strength into this blade."
+    bad: "The stars are dim... my shadow drags behind me."
   encounter_line:
     - A mortal drifts among the pale islands... The Void claims all interlopers, traveler — test your wings against Valkyr!
     - Starless silence breaks beneath thy boots. Draw blade before I blink behind thy shadow!
@@ -938,6 +962,7 @@ npcs:
   icon: 👁
   tier: 5
   difficulty: boss
+  comes_back_stronger: true
   spawn_weight: 35
   is_bandit: true
   initial_stance: warning
@@ -1026,6 +1051,9 @@ npcs:
     min_count: 1
     max_count: 2
     chance: 0.55
+  form_line:
+    good: "Never hath the Void lain so near my hand."
+    bad: "Even a sovereign tires of eternity, mortal."
   encounter_line:
     - Dragon-slayer! Thou hast shattered the Beast, yet the Outer Isles kneel to Lord Malrec alone. Prove thy Netherite worthy!
     - Behold the quiet throne of the End — step forward, Ascendant, and let Malrec measure thy strength!
@@ -1092,6 +1120,9 @@ npcs:
     min_count: 2
     max_count: 4
     chance: 0.7
+  form_line:
+    good: "Shield firm, spirits high!"
+    bad: "Long march, sore arm. The wall holds anyway."
   encounter_line:
     - Shields up! Hold the line and test this challenger's steel!
     - Lance leveled — none break the Vanguard's wall today!
@@ -1147,6 +1178,9 @@ npcs:
     min_count: 8
     max_count: 16
     chance: 0.8
+  form_line:
+    good: "Clear eyes, calm wind. Perfect."
+    bad: "Dust in my eye... typical."
   encounter_line:
     - Eyes on the target! Keep moving or catch my arrows!
     - High ground secured — dance if you can dodge Duskshot!
@@ -1201,6 +1235,9 @@ npcs:
     min_count: 1
     max_count: 1
     chance: 0.35
+  form_line:
+    good: "The light is strong with us today!"
+    bad: "I prayed all night... my hands still shake."
   encounter_line:
     - By dawn's grace, my brethren shall not fall today!
     - Stand beneath the light, squad — the Acolyte watches over you!
@@ -1292,6 +1329,9 @@ npcs:
     min_count: 2
     max_count: 5
     chance: 0.65
+  form_line:
+    good: "The moon is full in my veins tonight!"
+    bad: "The brew went sour, and so did my head..."
   encounter_line:
     - The night mist belongs to Morrigan, traveler! Step off this shadowed road — or taste my cobwebs and curses!
     - Care to wander alone past midnight? Morrigan's hexes love bold company!
@@ -1478,6 +1518,9 @@ npcs:
     min_count: 1
     max_count: 3
     chance: 0.55
+  form_line:
+    good: "There's a gale in my bones today!"
+    bad: "Salt in every joint... curse this damp."
   encounter_line:
     - The tide claims this road, landlubber — turn back or taste my storm-forged Trident!
     - Hear thunder on the wind? Corvus strikes before the squall hits!
@@ -1657,6 +1700,9 @@ npcs:
   - {item: minecraft:tide_armor_trim_smithing_template, min_count: 1, max_count: 1, chance: 0.14}
   - {item: minecraft:nautilus_shell, min_count: 1, max_count: 1, chance: 0.35}
   - {item: minecraft:prismarine_crystals, min_count: 3, max_count: 6, chance: 0.75}
+  form_line:
+    good: "Spring tide and a following wind. Fine day to win!"
+    bad: "No wind, no luck, no rum. Make it quick."
   encounter_line:
     - Ahoy, landlubber! These tides belong to Captain Thalassa — sail wide or feed the deep!
     - Salt spray and flashing bronze! Turn about for Thalassa, or draw steel!
@@ -1686,6 +1732,7 @@ npcs:
   icon: 🏜
   tier: 3
   difficulty: medium
+  pvp_health: 40
   spawn_weight: 26
   spawn_cooldown_sec: 1800
   is_bandit: true
@@ -1734,6 +1781,9 @@ npcs:
   - {item: minecraft:dune_armor_trim_smithing_template, min_count: 1, max_count: 1, chance: 0.16}
   - {item: minecraft:gold_ingot, min_count: 3, max_count: 6, chance: 0.75}
   - {item: minecraft:emerald, min_count: 2, max_count: 4, chance: 0.60}
+  form_line:
+    good: "The sun rides on my shoulder today!"
+    bad: "My waterskin ran dry two dunes ago..."
   encounter_line:
     - Out of the heat haze rides Zahir! Ride around him, or face my camel-mounted lance!
     - Every caravan across these dunes answers to the Mirage Blade — will you turn, or duel?
@@ -1813,6 +1863,9 @@ npcs:
   - {item: minecraft:wayfinder_armor_trim_smithing_template, min_count: 1, max_count: 1, chance: 0.15}
   - {item: minecraft:packed_ice, min_count: 8, max_count: 16, chance: 0.65}
   - {item: minecraft:emerald, min_count: 2, max_count: 4, chance: 0.65}
+  form_line:
+    good: "Hah! I wrestled a bear this morning and won!"
+    bad: "Too much mead last night... speak softly."
   encounter_line:
     - Hah! A warm-blooded traveler dares the frozen north! Test your shield against Bjorn's frost-axe!
     - Snow crunches under Rimehoof! Raise your steel and show a northern Jarl your worth!
@@ -1888,6 +1941,9 @@ npcs:
   - {item: minecraft:wild_armor_trim_smithing_template, min_count: 1, max_count: 1, chance: 0.16}
   - {item: minecraft:slime_ball, min_count: 2, max_count: 5, chance: 0.55}
   - {item: minecraft:emerald, min_count: 2, max_count: 4, chance: 0.70}
+  form_line:
+    good: "The jungle whispers every step you take."
+    bad: "A fever from the swamp... I still see two of you."
   encounter_line:
     - Shhh... you stepped beneath my canopy! Slip away quietly, or feel venom-tipped bolts!
     - Too loud for the undergrowth, traveler — turn back or outrun Kiana's crossbow!
@@ -1956,6 +2012,9 @@ npcs:
   - {item: minecraft:fermented_spider_eye, min_count: 1, max_count: 3, chance: 0.55}
   - {item: minecraft:slime_ball, min_count: 2, max_count: 5, chance: 0.65}
   - {item: minecraft:emerald, min_count: 2, max_count: 4, chance: 0.65}
+  form_line:
+    good: "My brew came out strong today. Very strong."
+    bad: "I tested the wrong mushroom. The trees are waving."
   encounter_line:
     - Hehehe... fresh test subject wading into my mire! Wade back out or sample my finest venom!
     - Don't step in the bubbles — Sylas hates muddy boots! Dry land or flasks, traveler?

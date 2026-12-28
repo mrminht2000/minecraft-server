@@ -83,6 +83,15 @@ def pvp_defeat_xp(tier: int, *, nemesis_rank: int = 0, multiplier: float = 1.0) 
     return max(1, int(base * (1.0 + 0.2 * max(0, min(5, nemesis_rank))) * multiplier))
 
 
+FORM_SHOWS = 0.03  # a day this good or bad is announced and can be seen
+GROUP_REWARD = {"easy": 0.8, "medium": 1.0, "hard": 1.2, "boss": 1.5}
+
+
+def form_reward(form: float) -> float:
+    """A strong day of the NPC pays up to a quarter more, a weak one as much less."""
+    return 1.0 + 3.0 * form
+
+
 def roll_worn_gear(equipment: dict[str, str], multiplier: float = 1.0) -> list[tuple[str, int, str]]:
     """Roll every piece the NPC is wearing on its own, so a full set is possible. Drops are battle-worn."""
     drops: list[tuple[str, int, str]] = []

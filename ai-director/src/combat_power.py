@@ -125,21 +125,32 @@ def raw_power(dps: float, health: float, armor: float, toughness: float, protect
 _UNIT = 100.0 / raw_power(6 * 1.6, 28.0, 15, 0, 0)
 
 
+def power_of(dps: float, health: float, armor: float, toughness: float, protection: float) -> float:
+    """raw_power on the scale where plain iron is 100."""
+    return _UNIT * raw_power(dps, health, armor, toughness, protection)
+
+
+def piece_points(material: str, piece: str) -> tuple[int, int]:
+    """(armour, toughness) of one piece; an unknown material protects nothing."""
+    points, tough, _ = _ARMOR.get(material, ((0, 0, 0, 0), 0, 0))
+    return points[_PIECES.index(piece)], tough
+
+
 def kit_power(worn: list[Item], hotbar: list[Item]) -> float:
     """Power of a player's worn armour, offhand and hotbar."""
     armor = toughness = protection = 0.0
     for it in worn:
         material, _, kind = it.id.rpartition("_")
         if kind in _PIECES and material in _ARMOR and not it.worn_out:
-            points, tough, _ = _ARMOR[material]
-            armor += points[_PIECES.index(kind)]
+            points, tough = piece_points(material, kind)
+            armor += points
             toughness += tough
             protection += it.enchants.get("protection", 0)
     ready = [i for i in (*worn, *hotbar) if not i.worn_out]
     dps = max((weapon_dps(i.id, i.enchants) for i in ready), default=0.0) or 4.0  # bare fists: 1 damage, 4 times a second
     heal = min(_MAX_HEAL, sum(_HEAL.get(i.id, 0.0) * i.count for i in ready))
     totem = _TOTEM_HP if any(i.id == "totem_of_undying" for i in ready) else 0.0
-    power = _UNIT * raw_power(dps, 20.0 + heal + totem, armor, toughness, protection)
+    power = power_of(dps, 20.0 + heal + totem, armor, toughness, protection)
     if not any(i.id == "shield" for i in ready):
         power *= 0.92
     if any(i.id in {"bow", "crossbow"} for i in ready) and any(i.id.endswith("arrow") for i in (*worn, *hotbar)):

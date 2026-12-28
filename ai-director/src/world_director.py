@@ -31,6 +31,8 @@ import httpx
 import yaml
 
 from .combat_barks import CombatBarkManager
+from .combat_kits import build_loadout, comfort_nudge, veteran_bonus
+from .combat_power import FORM_LIMIT
 from .combat_harness import (
     ERA_LABELS,
     advance_world_era,
@@ -61,7 +63,10 @@ from .llm_brain import LLMBrain, NpcDecision
 from .log_watcher import LogEvent
 from .lore import Lore
 from .loot_and_combat import (
+    FORM_SHOWS,
+    GROUP_REWARD,
     apply_combat_stats,
+    form_reward,
     get_entity_health,
     grant_ascension_rewards,
     grant_nemesis_revenge_bonus,
@@ -120,6 +125,7 @@ COMPANION_DAILY_XP = 500  # so neither a mob farm nor idling makes a master in a
 TRIAL_SEC = 1200.0
 TRIAL_REMINDER_SEC = 180.0
 RAIDING_SQUAD = ("vanguard", "duskshot", "acolyte")
+SQUAD_SHARE = 0.6  # of its power alone, for each NPC that fights in a group
 STANDOFF_SEC = 120.0  # a warning NPC nobody answers or fights leaves after this
 _BUILDER_QUOTE_SEC = 1200.0  # long enough to fetch the materials; the mod remembers a bridge start as long (QUOTE_TICKS)
 _BUILDER_STARTS = {"start_flatten", "start_blueprint", "start_move", "start_bridge"}
@@ -315,6 +321,8 @@ class ActiveRoamingNpc:
     skin_synced_players: set[str] = field(default_factory=set)
     combat_state: dict[str, Any] = field(default_factory=dict)
     equipment: dict[str, str] = field(default_factory=dict)  # what it really wears (loot source)
+    power: float = 0.0  # combat power of its kit (0 = scaled by gear tier)
+    form: float = 0.0  # -0.08..+0.08: a bad or a good day, visible to the player and part of the reward
 
 
 @dataclass
@@ -509,6 +517,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         self._snapshot_activity: dict[str, dict[str, Any]] = {}
         self._reply_latencies_ms: deque[float] = deque(maxlen=500)
         self._latest_mspt: float | None = None
+        self._power_seen: dict[str, list[tuple[float, float]]] = {}  # player -> (time, combat power) of the last ten minutes
         self._mspt_high_since: float = 0.0
         self._last_metrics_at: float = 0.0
         self._last_metrics_rcon_count: int = 0
@@ -3268,6 +3277,22 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             pass
         return self._world_difficulty_cache[1]
 
+    async def _note_player_power(self, player: str, now: float) -> None:
+        power = (await inspect_player_gear(self.rcon, sanitize_player(player))).power
+        seen = [s for s in self._power_seen.get(player.lower(), []) if s[0] > now - 600.0]
+        self._power_seen[player.lower()] = [*seen, (now, power)]
+
+    async def player_power(self, player: str) -> float:
+        """Combat power of the best kit of the last ten minutes: undressing before a fight changes nothing."""
+        await self._note_player_power(player, time.time())
+        return max(p for _, p in self._power_seen[player.lower()]) or 100.0
+
+    async def _sample_player_power(self, now: float) -> None:
+        """Every player once a minute, one of them per tick."""
+        due = next((p for p in sorted(self.online_players) if (self._power_seen.get(p.lower()) or [(0.0, 0.0)])[-1][0] <= now - 60.0), None)
+        if due and self.settings.pvp_power:
+            await self._note_player_power(due, now)
+
     async def _get_player_win_rate(self, player: str) -> float | None:
         wr, _ = await self._get_player_duel_stats(player)
         return wr
@@ -3865,6 +3890,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         ascension_tier: int = 0,
         ignore_bell: bool = False,
         spar_player: str = "",
+        share: float | None = None,
     ) -> ActiveRoamingNpc | None:
         if self._spawn_suppressed:
             return None
@@ -3949,18 +3975,32 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         nem_weakness = str(nem_rec.get("weakness", "")) if nem_rec else ""
         custom_taunt = str(tactics_rec["custom_taunt"]) if (tactics_rec and tactics_rec.get("custom_taunt")) else ""
 
-        world_diff = "normal" if spar_player else await self._query_world_difficulty()
-        player_wr = None if spar_player else await self._get_player_win_rate(player)
-        eq, hotbar, scaled_stats = build_adaptive_loadout(
-            cfg,
-            gear,
-            policy,
-            adaptation_level=adapt_lvl,
-            nemesis_rank=nem_rank,
-            ascension_tier=ascension_tier,
-            world_difficulty=world_diff,
-            player_win_rate=player_wr,
-        )
+        form = 0.0
+        if self.settings.pvp_power and cfg.get("difficulty") and not spar_player:
+            form = 0.0 if trial_id else round(random.uniform(-FORM_LIMIT, FORM_LIMIT), 3)
+            nudge = comfort_nudge(await self.memory.recent_results(player, limit=40))
+            veteran = veteran_bonus(cfg, int(tactics_rec["losses"]) if tactics_rec else 0)
+            eq, hotbar, scaled_stats = build_loadout(
+                cfg,
+                await self.player_power(player),
+                form=form,
+                nudge=(1 + nudge) * (1 + veteran) - 1,
+                share=share or (SQUAD_SHARE if squad_id else 1.0),
+                policy=policy,
+            )
+        else:
+            world_diff = "normal" if spar_player else await self._query_world_difficulty()
+            player_wr = None if spar_player else await self._get_player_win_rate(player)
+            eq, hotbar, scaled_stats = build_adaptive_loadout(
+                cfg,
+                gear,
+                policy,
+                adaptation_level=adapt_lvl,
+                nemesis_rank=nem_rank,
+                ascension_tier=ascension_tier,
+                world_difficulty=world_diff,
+                player_win_rate=player_wr,
+            )
 
         # Step 3: Pre-seed SkinRestorer texture + Spawn Carpet Fake Player in Survival mode + Adaptive Loadout
         skin_source = str(cfg.get("skin_source", mc_name))
@@ -4052,6 +4092,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             trial_id=trial_id,
             combat_state={"max_health": float(scaled_stats.get("max_health", hp))},
             equipment=eq,
+            power=float(scaled_stats.get("power", 0.0)),
+            form=form,
             fight_target=player if init_stance == "hostile" else "",
             spar_player=spar_player,
         )
@@ -4060,12 +4102,16 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             self._mark_roaming_spawn_clock(player, time.time(), set_global=True)
             await self._persist_spawn_clocks()
         log.info(
-            "Spawned adaptive NPC '%s' (FakePlayer=%s, style=%s, %s, gearTier=%d, adapt=Lv.%d, nemesis=%d, squad=%s) at %.0f, %.0f, %.0f",
+            "Spawned adaptive NPC '%s' (FakePlayer=%s, style=%s, %s, gearTier=%d, power=%.0f, form=%+.3f, tune=%+.3f, player=%s, adapt=Lv.%d, nemesis=%d, squad=%s) at %.0f, %.0f, %.0f",
             display_full,
             mc_name,
             combat_style,
             dim,
             gear.gear_tier,
+            active.power,
+            form,
+            float(scaled_stats.get("fine_tune", 0.0)),
+            player,
             adapt_lvl,
             nem_rank,
             squad_arg,
@@ -4099,7 +4145,13 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         for slot, item_spec in hotbar.items():
             await self.rcon.command(f"item replace entity {mc_name} {slot} with {item_spec}")
         eff_stats = dict(stats_cfg)
-        if "head" in equipment:
+        # Saved with the fake player, so what the last visit left has to go first
+        tune = float(eff_stats.get("fine_tune", 0.0))
+        for attr in ("attack_damage", "attack_speed"):
+            await self.rcon.command(f"attribute {mc_name} minecraft:{attr} modifier remove mc1:kit")
+            if tune:
+                await self.rcon.command(f"attribute {mc_name} minecraft:{attr} modifier add mc1:kit {tune:.3f} add_multiplied_total")
+        if "head" in equipment and "fine_tune" not in eff_stats:
             eff_stats["bonus_armor"] = float(eff_stats.get("bonus_armor", 0.0)) + 2.5
         await apply_combat_stats(self.rcon, mc_name, eff_stats, is_fake_player=True)
 
@@ -4228,6 +4280,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                 squad_id=squad_id,
                 trial_id=trial_id,
                 ascension_tier=tier,
+                share={1: 1.0, 2: SQUAD_SHARE}.get(len(member_ids), 0.45),
             )
             if act:
                 spawned_ids.add(nid)
@@ -4460,9 +4513,10 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             await self.memory.set_cooldown(farm_key, 1200)
 
         is_pvp = active.is_bandit  # only PvP NPCs leave their worn gear behind; friendly wayfarers never do
+        paid = form_reward(active.form) if active.power else 1.0
         drops = roll_loot_drops(
             cfg,
-            anti_farm_multiplier=anti_farm_mult,
+            anti_farm_multiplier=anti_farm_mult * paid * (GROUP_REWARD.get(str(cfg.get("difficulty")), 1.0) if active.power else 1.0),
             basic_only=basic_only,
             worn=(active.equipment or cfg.get("equipment")) if is_pvp else None,
         )
@@ -4472,7 +4526,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             xp = pvp_defeat_xp(
                 active.tier,
                 nemesis_rank=active.nemesis_rank,
-                multiplier=anti_farm_mult * (0.5 if basic_only else 1.0),
+                multiplier=anti_farm_mult * paid * (0.5 if basic_only else 1.0),
             )
             if void_risk:
                 await self.rcon.command(f"xp add {sanitize_player(killer)} {xp} points")
@@ -8373,6 +8427,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                 await self.get_player_pos(p)
         await self._sync_real_player_sleep_percentage()
         await self._maybe_sync_traitor_tags(now)
+        await self._sample_player_power(now)
 
         # 1. Monitor Roaming NPCs across Overworld & Nether (Fake Players driven by mc1-human-ai)
         for npc_id, active in list(self.active_roaming.items()):
@@ -8403,6 +8458,9 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             if nearest_player and nearest_dist <= 36.0:
                 aura = self._default_roaming_aura(npc_id, cfg)
                 await self.rcon.command(f"execute at {target_sel} run particle {aura} force")
+                if abs(active.form) >= FORM_SHOWS:  # sparks around a fresh fighter, sweat on a tired one
+                    sign = "enchanted_hit ~ ~1.1 ~ 0.4 0.6 0.4 0.1 12" if active.form > 0 else "falling_water ~ ~1.9 ~ 0.25 0.1 0.25 0 6"
+                    await self.rcon.command(f"execute at {target_sel} run particle minecraft:{sign} force")
 
             foe, foe_dist = self._fight_foe(active, nearest_player, nearest_dist)
             if active.stance == "hostile" and foe and foe_dist <= 28.0:
@@ -8435,6 +8493,10 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                     enc_line = active.custom_taunt or self._pick_variant(
                         npc_id, "encounter_line", cfg.get("encounter_line")
                     )
+                    if abs(active.form) >= FORM_SHOWS and cfg.get("form_line"):
+                        enc_line += " " + cfg["form_line"]["good" if active.form > 0 else "bad"]
+                        if active.stance == "warning":
+                            await self.rcon.command(f"humanai emote {active.mc_name} {'threat' if active.form > 0 else 'stepback'} {p}")
                     await self.rcon.npc_say(
                         p,
                         active.display_name,

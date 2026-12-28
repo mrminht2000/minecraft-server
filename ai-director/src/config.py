@@ -161,6 +161,7 @@ class Settings:
     trial_cooldown_sec: int = _env_int("AI_TRIAL_COOLDOWN_SEC", 86400)
     bram_move_enabled: bool = _env_bool("BRAM_MOVE_ENABLED", False)
     pvp_blink_cooldown_percent: int = max(50, min(300, _env_int("MC1_PVP_BLINK_COOLDOWN_PERCENT", 100)))
+    pvp_power: bool = _env_bool("MC1_PVP_POWER", True)  # false: PvP opponents are scaled by gear tier as before
     nav_blink_cooldown_seconds: int = max(2, min(30, _env_int("MC1_NAV_BLINK_COOLDOWN_SECONDS", 5)))
     combat_barks: bool = _env_bool("MC1_COMBAT_BARKS", True)
     combat_bark_llm: bool = _env_bool("MC1_COMBAT_BARK_LLM", True)

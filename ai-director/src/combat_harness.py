@@ -188,7 +188,7 @@ async def inspect_player_gear(rcon: AsyncRconClient, player: str) -> PlayerGearP
         eq = await rcon.command(f"data get entity {player} equipment")
         inv = await rcon.command(f"data get entity {player} Inventory")
     except Exception:  # noqa: BLE001
-        return PlayerGearProfile(1, False, False, False, False, False, False, 0, 0)
+        return PlayerGearProfile(1, False, False, False, False, False, False, 0, 0, power=0.0)  # 0 = not seen
 
     blob = f"{eq}\n{_hotbar_items(inv)}".lower()
     netherite_armor = sum(blob.count(f"minecraft:netherite_{p}") for p in ("helmet", "chestplate", "leggings", "boots"))
@@ -272,6 +272,66 @@ def _higher_era(a: str, b: str) -> str:
     return ERA_ORDER[max(ia, ib)]
 
 
+def counter_items(cfg: dict[str, Any], eq: dict[str, str], hotbar: dict[str, str], policy: dict[str, Any], effective_tier: int) -> None:
+    """What the NPC has learned to bring against this player: tricks, not strength. Fills free slots of `hotbar`."""
+    # Counter-Shield: Equip Shield-Breaking Axe in hotbar.3
+    if policy.get("axe_shield_break"):
+        axe = "minecraft:netherite_axe" if effective_tier >= 5 else ("minecraft:diamond_axe" if effective_tier >= 3 else "minecraft:iron_axe")
+        hotbar["hotbar.3"] = f'{axe}[minecraft:enchantments={{"minecraft:sharpness":2}}]'
+
+    # Counter-Bow / Anti-Pillar: Equip Ender Pearls in hotbar.4
+    if policy.get("use_ender_pearl"):
+        pearl_cnt = 3 if (cfg.get("combat_style") == "voidwalker" or effective_tier >= 5) else 2
+        hotbar["hotbar.4"] = f"minecraft:ender_pearl {pearl_cnt}"
+
+    # Counter-Pillar: Equip backup Bow + Arrows in hotbar.1 & inventory.0 for melee NPCs
+    if policy.get("anti_pillar_bow") and "hotbar.1" not in hotbar and cfg.get("combat_style") != "cleric":
+        pwr = 3 if effective_tier >= 4 else 2
+        hotbar["hotbar.1"] = f'minecraft:bow[minecraft:enchantments={{"minecraft:power":{pwr},"minecraft:punch":1}}]'
+        hotbar["inventory.0"] = "minecraft:arrow 48"
+
+    # v3/v4.5 Counter-Loadout items (Multishot Crossbow, Mace Smash + Wind Charge, Kinetic Spear, Cobweb, Water MLG)
+    if policy.get("use_crossbow_burst") and "hotbar.5" not in hotbar and cfg.get("combat_style") != "cleric":
+        hotbar["hotbar.5"] = 'minecraft:crossbow[minecraft:enchantments={"minecraft:multishot":1,"minecraft:quick_charge":2}]'
+        if "inventory.0" not in hotbar:
+            hotbar["inventory.0"] = "minecraft:arrow 32"
+    if policy.get("use_mace_smash") and "hotbar.5" not in hotbar and cfg.get("combat_style") not in {"cleric", "archer"}:
+        hotbar["hotbar.5"] = 'minecraft:mace[minecraft:enchantments={"minecraft:breach":2,"minecraft:density":1}]'
+        hotbar.setdefault("hotbar.8", "minecraft:wind_charge 4")
+    if policy.get("use_spear_charge") and "hotbar.6" not in hotbar and cfg.get("combat_style") not in {"cleric", "archer"}:
+        spear_mat = "minecraft:diamond_spear" if effective_tier >= 4 else "minecraft:iron_spear"
+        hotbar["hotbar.6"] = f'{spear_mat}[minecraft:enchantments={{"minecraft:lunge":1,"minecraft:sharpness":2}}]'
+    if policy.get("use_cobweb_trap") and "hotbar.6" not in hotbar:
+        hotbar["hotbar.6"] = "minecraft:cobweb 2"
+    if policy.get("use_water_mlg") and "hotbar.7" not in hotbar and cfg.get("dimension", "minecraft:overworld") != "minecraft:the_nether":
+        hotbar["hotbar.7"] = "minecraft:water_bucket 1"
+    if policy.get("use_milk_cleanse") and "hotbar.7" not in hotbar:
+        hotbar["hotbar.7"] = "minecraft:milk_bucket 1"
+    if policy.get("anti_swarm_kit") and "mainhand" in eq and "sword" in eq["mainhand"] and "sweeping_edge" not in eq["mainhand"]:
+        if "minecraft:enchantments={" in eq["mainhand"]:
+            eq["mainhand"] = eq["mainhand"].replace('minecraft:enchantments={', 'minecraft:enchantments={"minecraft:sweeping_edge":2,', 1)
+    if policy.get("use_wind_charge") and "hotbar.8" not in hotbar:
+        hotbar["hotbar.8"] = "minecraft:wind_charge 4"
+
+    # HP.2: Tier 2+ melee bandits carry an unenchanted backup Bow + 16 arrows so they can always answer kiting/pillars
+    if (
+        cfg.get("is_bandit", True)
+        and int(cfg.get("tier", 1)) >= 2
+        and cfg.get("combat_style") not in {"archer", "cleric"}
+        and not any(w in str(v) for v in hotbar.values() for w in ("bow", "crossbow", "trident"))
+    ):
+        bow_slot = next(
+            (s for s in ("hotbar.1", "hotbar.8", "hotbar.7", "hotbar.6", "hotbar.5", "hotbar.4", "hotbar.3") if s not in hotbar),
+            None,
+        )
+        if bow_slot:
+            hotbar[bow_slot] = "minecraft:bow"
+            if "inventory.0" not in hotbar:
+                hotbar["inventory.0"] = "minecraft:arrow 16"
+            elif "inventory.1" not in hotbar:
+                hotbar["inventory.1"] = "minecraft:arrow 16"
+
+
 def build_adaptive_loadout(
     cfg: dict[str, Any],
     gear: PlayerGearProfile,
@@ -347,63 +407,7 @@ def build_adaptive_loadout(
         if cfg.get("combat_style") != "archer":
             eq["mainhand"] = 'minecraft:diamond_sword[minecraft:enchantments={"minecraft:sharpness":2}]'
 
-    # 3. Counter-Loadout items driven directly by the Self-Learning Combat Harness policy!
-    # Counter-Shield: Equip Shield-Breaking Axe in hotbar.3
-    if policy.get("axe_shield_break"):
-        axe = "minecraft:netherite_axe" if effective_tier >= 5 else ("minecraft:diamond_axe" if effective_tier >= 3 else "minecraft:iron_axe")
-        hotbar["hotbar.3"] = f'{axe}[minecraft:enchantments={{"minecraft:sharpness":2}}]'
-
-    # Counter-Bow / Anti-Pillar: Equip Ender Pearls in hotbar.4
-    if policy.get("use_ender_pearl"):
-        pearl_cnt = 3 if (cfg.get("combat_style") == "voidwalker" or effective_tier >= 5) else 2
-        hotbar["hotbar.4"] = f"minecraft:ender_pearl {pearl_cnt}"
-
-    # Counter-Pillar: Equip backup Bow + Arrows in hotbar.1 & inventory.0 for melee NPCs
-    if policy.get("anti_pillar_bow") and "hotbar.1" not in hotbar and cfg.get("combat_style") != "cleric":
-        pwr = 3 if effective_tier >= 4 else 2
-        hotbar["hotbar.1"] = f'minecraft:bow[minecraft:enchantments={{"minecraft:power":{pwr},"minecraft:punch":1}}]'
-        hotbar["inventory.0"] = "minecraft:arrow 48"
-
-    # v3/v4.5 Counter-Loadout items (Multishot Crossbow, Mace Smash + Wind Charge, Kinetic Spear, Cobweb, Water MLG)
-    if policy.get("use_crossbow_burst") and "hotbar.5" not in hotbar and cfg.get("combat_style") != "cleric":
-        hotbar["hotbar.5"] = 'minecraft:crossbow[minecraft:enchantments={"minecraft:multishot":1,"minecraft:quick_charge":2}]'
-        if "inventory.0" not in hotbar:
-            hotbar["inventory.0"] = "minecraft:arrow 32"
-    if policy.get("use_mace_smash") and "hotbar.5" not in hotbar and cfg.get("combat_style") not in {"cleric", "archer"}:
-        hotbar["hotbar.5"] = 'minecraft:mace[minecraft:enchantments={"minecraft:breach":2,"minecraft:density":1}]'
-        hotbar.setdefault("hotbar.8", "minecraft:wind_charge 4")
-    if policy.get("use_spear_charge") and "hotbar.6" not in hotbar and cfg.get("combat_style") not in {"cleric", "archer"}:
-        spear_mat = "minecraft:diamond_spear" if effective_tier >= 4 else "minecraft:iron_spear"
-        hotbar["hotbar.6"] = f'{spear_mat}[minecraft:enchantments={{"minecraft:lunge":1,"minecraft:sharpness":2}}]'
-    if policy.get("use_cobweb_trap") and "hotbar.6" not in hotbar:
-        hotbar["hotbar.6"] = "minecraft:cobweb 2"
-    if policy.get("use_water_mlg") and "hotbar.7" not in hotbar and cfg.get("dimension", "minecraft:overworld") != "minecraft:the_nether":
-        hotbar["hotbar.7"] = "minecraft:water_bucket 1"
-    if policy.get("use_milk_cleanse") and "hotbar.7" not in hotbar:
-        hotbar["hotbar.7"] = "minecraft:milk_bucket 1"
-    if policy.get("anti_swarm_kit") and "mainhand" in eq and "sword" in eq["mainhand"] and "sweeping_edge" not in eq["mainhand"]:
-        if "minecraft:enchantments={" in eq["mainhand"]:
-            eq["mainhand"] = eq["mainhand"].replace('minecraft:enchantments={', 'minecraft:enchantments={"minecraft:sweeping_edge":2,', 1)
-    if policy.get("use_wind_charge") and "hotbar.8" not in hotbar:
-        hotbar["hotbar.8"] = "minecraft:wind_charge 4"
-
-    # HP.2: Tier 2+ melee bandits carry an unenchanted backup Bow + 16 arrows so they can always answer kiting/pillars
-    if (
-        cfg.get("is_bandit", True)
-        and int(cfg.get("tier", 1)) >= 2
-        and cfg.get("combat_style") not in {"archer", "cleric"}
-        and not any(w in str(v) for v in hotbar.values() for w in ("bow", "crossbow", "trident"))
-    ):
-        bow_slot = next(
-            (s for s in ("hotbar.1", "hotbar.8", "hotbar.7", "hotbar.6", "hotbar.5", "hotbar.4", "hotbar.3") if s not in hotbar),
-            None,
-        )
-        if bow_slot:
-            hotbar[bow_slot] = "minecraft:bow"
-            if "inventory.0" not in hotbar:
-                hotbar["inventory.0"] = "minecraft:arrow 16"
-            elif "inventory.1" not in hotbar:
-                hotbar["inventory.1"] = "minecraft:arrow 16"
+    counter_items(cfg, eq, hotbar, policy, effective_tier)
 
     # Golden Apples — placed AFTER all counter-loadout slots (water/milk/wind charges) so nothing overwrites them or potions!
     if cfg.get("combat_style") != "cleric":
