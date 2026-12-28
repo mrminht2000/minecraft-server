@@ -51,6 +51,7 @@ from .fallback_engine import (
     parse_bridge_material,
     unless_ordered,
     wants_outline,
+    who_sells,
 )
 from .purchase_ledger import npc_purchase, purchase_handoff_committed, refund_purchase, transfer_purchase
 from .cave_desk import CaveDeskMixin
@@ -4864,6 +4865,11 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         finally:
             bubble_task.cancel()
 
+        if decision.tool == "companion_dismiss" and self._is_companion_of(active, player) and not ends_companion_contract(message):
+            decision.tool = "none"
+            if not is_doubtful(message):
+                decision.speech = self._ask_dismissal(player, active)
+
         # Personality + Hidden Grudge Persuasion / Intimidation Check for roaming bandits!
         if active.is_bandit and active.stance == "warning" and decision.tool in {"none", "escalate_combat"}:
             low_m = message.lower()
@@ -6023,7 +6029,9 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         price, list_price = await self._price_now(player, npc_id, decision.args) if tool_name == "execute_trade" else (0, 0)
         if tool_name in {"execute_trade", "cleanse_curse"} and not is_traitor and is_declining(message):
             tool_name, decision.speech = "none", self._msg("trade_declined", player=player)
-        elif tool_name in {"execute_trade", "cleanse_curse"} and not is_traitor and (is_asking(message) or price > max(list_price, told_price)):
+        elif tool_name in {"execute_trade", "cleanse_curse"} and not is_traitor and (
+            is_asking(message) or who_sells(message) or price > max(list_price, told_price)  # "ai bán sắt" buys nothing yet
+        ):
             args = decision.args if isinstance(decision.args, dict) else {}
             if tool_name == "cleanse_curse":
                 quotable, decision.speech = True, self._msg("cleanse_quote")
@@ -7254,9 +7262,18 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         pos = self.player_positions.get(act.owner_player)
         return act.stance != "guard" and pos is not None and pos[3] != act.dimension
 
+    def _ask_dismissal(self, player: str, act: ActiveRoamingNpc) -> str:
+        """ "go home" or "bye" may mean little, and the running paid time does not come back: ask first."""
+        self._offer_on_yes(player, act.npc_id, "companion_dismiss", {})
+        left = self._companion_span(max(0.0, act.companion_expires_at - time.time()))
+        return self._msg("companion_ask_dismiss", npc=act.display_name, time=left, target=act.npc_id)
+
     async def _order_distant_companion(self, player: str, act: ActiveRoamingNpc, message: str) -> bool:
         """ "@sera follow" and "@sera dismiss" reach the owner's companion from anywhere."""
         order = parse_companion_order(message) if act.is_companion and act.owner_player.lower() == player.lower() else ""
+        if order == "dismiss" and not ends_companion_contract(message):
+            await self.rcon.system_notice(player, self._ask_dismissal(player, act), "yellow")
+            return True
         if order == "dismiss":
             await self._dismiss_companion(act)
         elif order == "follow":
@@ -7365,6 +7382,16 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             cid = act.npc_id if act else str((meta or {}).get("npc_id", ""))
             if not cid or not re.search(rf"@{cid}\b", message.lower()):
                 return False
+        offer = self._pending_hire_offers.get(player.lower(), {})
+        if act and offer.get("tool") == "companion_dismiss" and offer["npc_id"] == act.npc_id:
+            self._pending_hire_offers.pop(player.lower(), None)
+            if is_consent(message) and time.time() <= offer["expires_at"]:
+                await self._dismiss_companion(act)
+                await self.rcon.action_bar(player, self._msg("companion_dismiss", npc=act.display_name), "gray")
+                return True
+            if is_refusal(message):
+                await self.rcon.system_notice(player, self._msg("companion_stays", npc=act.display_name), "aqua")
+                return True
         turns = parse_companion_renewal_turns(message)
         if turns is not None:
             _, note = await self._prepay_companion_turns(player, act, turns)
@@ -9223,6 +9250,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                 spawned_ids_amb.add(bid)
 
         if not spawned_ids_amb:
+            self.last_world_event_at = now  # he stays as an ordinary visitor; no second one in 5 minutes
             return
 
         self.last_world_event_at = now

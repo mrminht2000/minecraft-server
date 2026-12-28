@@ -826,11 +826,19 @@ def parse_companion_tier(message: str) -> str:
     return "veteran"
 
 
+# "let's go home", "mình về nhà đi": both of us; "nghỉ được rồi, đánh tiếp": the rest is over
+_GOES_TOGETHER = re.compile(
+    r"\b(?:let s|let us|we|we ll|we should) (?:all |now )?(?:go|head|get) (?:back )?home\b|\b(?:minh|chung ta|chung minh|bon minh|tui minh|cung|cung nhau) ve\b"
+    r"|\b(?:danh|di|dao|lam) tiep\b|\bstay with me\b"
+)
+
+
 def parse_companion_order(message: str) -> str:
     """ "follow" or "dismiss" when the message clearly orders it, for a companion too far away to talk to."""
     if is_doubtful(message):
         return ""
-    if mentions(message, "dismiss", "dismissed", "go home", "end contract", "end the contract", "nghỉ đi", "nghỉ việc", "nghỉ được rồi", "về đi", "về nhà đi", "giải tán",
+    together = _GOES_TOGETHER.search(_clean(strip_tags(message)))
+    if not together and mentions(message, "dismiss", "dismissed", "go home", "end contract", "end the contract", "nghỉ đi", "nghỉ việc", "nghỉ được rồi", "về đi", "về nhà đi", "giải tán",
                 "hủy hợp đồng", "tạm biệt"):
         return "dismiss"
     return "follow" if mentions(message, "follow", "come", "with me", "đi theo", "theo tôi", "theo ta", "theo mình", "theo sát", "lại đây", "qua đây") else ""
@@ -842,7 +850,7 @@ def ends_companion_contract(message: str) -> bool:
         _clean(strip_tags(message)) in {"cancel", "huy", "huy di", "cho nghi"}
         or mentions(message, "dismiss", "dismissed", "refund", "end contract", "end the contract", "end our contract",
                     "cancel contract", "cancel the contract", "cancel our contract", "giải tán", "hủy hợp đồng", "huỷ hợp đồng",
-                    "kết thúc hợp đồng", "cho nghỉ việc")
+                    "kết thúc hợp đồng", "cho nghỉ việc", "nghỉ việc")
     )
 
 

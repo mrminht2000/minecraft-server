@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 from src.fallback_engine import FallbackContext, asks_buyer, fallback_decide, who_sells
-from src.lore import chat_topic
+from src.lore import chat_topic, is_question_like
 from src.worker_chat import detect_worker_chat_intent, is_refusal, parse_companion_order, spell_out
 from src.world_director import ActiveRoamingNpc, WorldDirector
 from tests.fakes import make_director
@@ -47,6 +47,12 @@ class TestWords(unittest.TestCase):
             self.assertTrue(is_refusal(text), text)
         self.assertFalse(is_refusal("không cần đào nữa"))
         self.assertEqual(parse_companion_order("nghỉ việc đi"), "dismiss")
+        for text in ("mình về nhà đi", "let's go home", "let us go home now", "thôi nghỉ được rồi, đánh tiếp nào"):
+            self.assertNotEqual(parse_companion_order(text), "dismiss", text)
+        for text in ("mở hạng nào", "độ sâu nào", "đào quặng gì", "sao thế"):
+            self.assertTrue(is_question_like(text), text)
+        for text in ("đi nào", "loại nào cũng được", "có gì báo tôi", "đừng đào quặng nào"):
+            self.assertFalse(is_question_like(text), text)
 
 
 class TestLore(unittest.IsolatedAsyncioTestCase):
@@ -112,6 +118,24 @@ class TestLore(unittest.IsolatedAsyncioTestCase):
         self.assertIn("I am Sera, your shield", call["system_prompt"])
         self.assertIn("Orin is the smith who pays bounties", call["system_prompt"])
         self.assertIn("16 for each 20 minutes; level 1 of 5", call["user_context"])
+
+    async def test_only_clear_words_or_a_yes_cost_the_paid_time(self) -> None:
+        self.d.online_players = {"P01"}
+        self.d.brain.decision = lambda **k: k["fallback_fn"]()
+        for text, answer, stays in (
+            ("go home", None, True), ("tối rồi, về nhà đi", "no", True), ("bye", "yes", False), ("về đi", "yes", False),
+            ("dismiss", None, False), ("nghỉ việc đi", None, False), ("mình về nhà đi", "yes", True), ("đi theo tôi", "yes", True),
+        ):
+            now = time.time()
+            act = ActiveRoamingNpc("sera", "Sera", "Sera the Shieldmaiden", "mc1_sera", "minecraft:overworld", 3, False, "follow", now, now, 0.5, 70, 0.5)
+            act.is_companion, act.owner_player, act.companion_expires_at, act.companion_unit_cost = True, "P01", now + 600, 16
+            self.d.active_roaming["sera"] = act
+            await self.d._handle_chat("P01", f"@sera {text}")
+            if answer:
+                self.assertIn("sera", self.d.active_roaming, f"{text}: asked first")
+                await self.d._handle_chat("P01", f"@sera {answer}")
+            self.assertEqual("sera" in self.d.active_roaming, stays, f"{text} / {answer}")
+            self.d._pending_hire_offers.clear()
 
 
 class TestUnaskedWords(WorkerCase):
@@ -303,6 +327,46 @@ class TestWorkersTalk(WorkerCase):
 
     async def test_help_shows_the_guide(self) -> None:
         self.assertIn("Valoria Quick Guide", await self.say("!help"))
+
+    async def test_orders_with_idle_words_in_them_are_carried_out(self) -> None:
+        for wtype in ("dorin", "tomas", "odette", "mira"):
+            await self.hire(wtype)
+            self.equip(wtype)
+            for text, op in (
+                ("stop your work", "pause"), ("pause your work", "pause"), ("tạm dừng công việc của bạn", "pause"), ("dừng lại nào", "pause"),
+                ("continue your work", "resume"), ("go back to your work, resume", "resume"), ("tiếp tục đi nào", "resume"),
+            ):
+                self.server.log.clear()
+                await self.say(f"@{wtype} {text}")
+                self.assertTrue(self.server.ran(f"humanai worker {op} {wtype}-p01"), f"{wtype}: {text}")
+            self.assertIn("End our contract?", await self.say(f"@{wtype} thanks for your work, end our contract"))
+            await self.say(f"@{wtype} no")
+        for text, on in (("đào quặng đi nào", "true"), ("đào quặng luôn, gặp quặng nào cũng lấy", "true"), ("đừng đào quặng nào nữa", "false"),
+                         ("mine ores, my trade is slow", "true")):
+            self.server.log.clear()
+            await self.say(f"@dorin {text}")
+            self.assertTrue(self.server.ran(f"humanai dorin mineores dorin-p01 {on}"), text)
+        for text in ("dig north 50 blocks and do your job", "đào hầm hướng bắc 50 block, có gì báo tôi", "đào xuống y 11, cần gì thì nói"):
+            self.assertIn("Say 'yes' and I dig", await self.say(f"@dorin {text}"), text)
+            await self.say("@dorin no")
+        for item, text in (("wheat", "bán lúa mì đi nào"), ("iron_ingot", "bán sắt cho dân làng nào cũng được")):
+            await self.say(f"@odette {text}")
+            self.assertTrue(self.server.ran(f'humanai odette allow odette-p01 "minecraft:{item}"'), text)
+
+    def test_you_are_no_ware(self) -> None:
+        for text in ("bạn đang ở đâu", "ban dang o dau", "bạn có biết làng ở đâu không", "ban co biet nha toi o dau khong", "bản đồ kho báu ở đâu",
+                     "bàn chế tạo để ở đâu", "who wants to fight?", "bạn cất sắt ở đâu", "cho bạn sắt này", "trời mưa ở đâu có sắt"):
+            self.assertFalse(asks_buyer(text), text)
+            self.assertEqual(who_sells(text), {}, text)
+        for text in ("bán sắt ở đâu", "ban sat o dau", "ai mua lúa mì", "who wants my wheat?", "bán cho ai bây giờ"):
+            self.assertTrue(asks_buyer(text), text)
+
+    async def test_asking_who_sells_it_buys_nothing(self) -> None:
+        for tool, text in (("execute_trade", "@orin ai bán sắt"), ("execute_trade", "@orin who sells iron")):
+            shown = await self.say(text, tool=tool, trade_id="iron_pack")
+            self.assertIn("Say 'yes'", shown)
+            self.assertFalse(self.server.ran("clear P01 minecraft:emerald 4"))
+            await self.say("@orin no")
 
     async def test_strangers_learn_the_price_and_where_to_go(self) -> None:
         self.d.active_roles.pop("orin")
