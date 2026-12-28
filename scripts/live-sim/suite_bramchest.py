@@ -34,12 +34,13 @@ def run(sim):
     talk(sim, p, "tomas-where", "@tomas bạn đang dùng rương nào?", "10, 64, 40")
     talk(sim, p, "tomas-which", "@tomas đổi rương này", "pay chest' or 'this is the harvest chest")
     talk(sim, p, "tomas-answer", "@tomas rương lương", "10, 64, 40")
-    # a chest full of goods where he does not look: he says so
+    # a chest full of goods where he does not look: he says so; the farmer's corner is no place for a house
     stand(sim, p, 44.5, G, 14.5)
-    got = talk(sim, p, "quote", "@bram build cottage", "no chest within 12 blocks|looked into 0")
+    talk(sim, p, "far-corner", "@bram build cottage", r"marked corner \d+ 63 \d+, \d+ blocks west")
+    got = talk(sim, p, "quote", "@bram build cottage here", "no chest within 12 blocks of 44 63 14|looked into 0", ban="marked corner")
     supply(sim, got, FAR)
-    talk(sim, p, "still-missing", "@bram còn thiếu gì?", "Still missing.*no chest within 12 blocks of 46 64 16, \\d+ blocks")
-    talk(sim, p, "looked-where", "@bram bạn đã tìm ở đâu?", "no chest within 12 blocks of 46 64 16")
+    talk(sim, p, "still-missing", "@bram còn thiếu gì?", "Still missing.*no chest within 12 blocks of 44 63 14, \\d+ block")
+    talk(sim, p, "looked-where", "@bram bạn đã tìm ở đâu?", "no chest within 12 blocks of 44 63 14")
     look_at_chest(sim, p, FAR)
     talk(sim, p, "name-it", "@bram rương này là rương vật liệu", "10, 64, 40")
     stand(sim, p, 44.5, G, 14.5)

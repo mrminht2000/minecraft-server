@@ -6610,6 +6610,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             args = {"blueprint": what, "rotation": rot}
             if what == "none":
                 return f"Which design catches your eye, {p}?", await self.rcon.command("humanai builder list") or "", []
+            if not agreed and mentions(message, "build", "construct", "xây", "dựng") and mentions(message, "here", "ở đây", "tại đây", "chỗ này"):
+                await self.rcon.command(f"humanai builder marker {p} floor1")  # else an old corner stays the place
         elif mode == "flatten":
             m_rad = re.search(r"\d+", str(args.get("radius", 0) or 0))
             rad = int(m_rad.group(0)) if m_rad else 0
@@ -6664,6 +6666,10 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         more = missing if missing or mode == "bridge" else [  # an older server mod only knows the full list
             ("Materials: " if i == 0 else "") + ", ".join(kinds[i : i + 12]) for i in range(0, len(kinds), 12)
         ]
+        if mode == "blueprint" and fields.get("start"):
+            far, way = self._way_to(fields["start"], p)
+            if far > 16:  # the corner of an older job, or of a farmer's field
+                more.insert(0, self._msg("builder_far_site", start=fields["start"].replace(",", " "), way=way))
         if safe_int(fields.get("left_out"), 0):
             more.append(self._msg("builder_left_out", n=fields["left_out"]))
         if safe_int(fields.get("liquids"), 0):
@@ -6694,14 +6700,21 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         rest = safe_int(fields.get("missing_kinds"), 0) - len(kinds)
         more = f" {self._msg('builder_missing_more', n=rest)}" if rest > 0 else ""
         lines = [self._msg("builder_missing", items=", ".join(kinds)) + more]
-        near = re.fullmatch(r"(-?\d+),(-?\d+),(-?\d+)", fields.get("near", ""))
-        if near:  # a chest he did not look into is the usual reason: say where he looked
-            x, y, z = (int(v) for v in near.groups())
-            pos = self.player_positions.get(player)
-            way = f"{round(self._dist(pos[:3], (x, y, z)))} blocks {compass_direction(x - pos[0], z - pos[2]).lower()}" if pos else f"at {x} {y} {z}"
+        if near := fields.get("near"):  # a chest he did not look into is the usual reason: say where he looked
             seen = safe_int(fields.get("chests"), 0)
-            lines.append(self._msg("builder_saw_chests" if seen else "builder_saw_no_chest", n=seen, start=f"{x} {y} {z}", way=way))
+            lines.append(self._msg(
+                "builder_saw_chests" if seen else "builder_saw_no_chest", n=seen, start=near.replace(",", " "), way=self._way_to(near, player)[1]
+            ))
         return lines
+
+    def _way_to(self, cell: str, player: str) -> tuple[int, str]:
+        """ "4,63,11" from where the player stands: 41, "41 blocks west"."""
+        x, y, z = (int(v) for v in cell.split(","))
+        pos = self.player_positions.get(player)
+        if not pos:
+            return 0, f"at {x} {y} {z}"
+        far = round(self._dist(pos[:3], (x, y, z)))
+        return far, f"{far} blocks {compass_direction(x - pos[0], z - pos[2]).lower()}"
 
     async def _bram_missing_lines(self, player: str) -> list[str]:
         return self._missing_lines(parse_record(await self.rcon.command("humanai builder missing Bram") or ""), player)
