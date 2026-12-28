@@ -779,6 +779,7 @@ class TestG3MerchantSpacingAndWorldEventCap(unittest.IsolatedAsyncioTestCase):
             director.online_players = {"P01"}
             director.first_player_seen_at = 0.0
             director.last_world_event_at = 0.0
+            director._rank("P01").level = 1
 
             def mk(nid: str) -> ActiveRoamingNpc:
                 return ActiveRoamingNpc(

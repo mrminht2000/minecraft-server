@@ -20,6 +20,8 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Monster;
@@ -272,6 +274,12 @@ public final class HumanAiManager {
     private final NpcNavigator navigator = new NpcNavigator();
     private final NpcIdleLife idleLife = new NpcIdleLife();
     private final SparManager spars = new SparManager(this);
+
+    private final MercyManager mercies = new MercyManager(this);
+
+    MercyManager getMercies() {
+        return mercies;
+    }
 
     SparManager getSpars() {
         return spars;
@@ -2452,6 +2460,7 @@ public final class HumanAiManager {
 
     public void tick(MinecraftServer server) {
         serverTick++;
+        mercies.tick();
         spars.tick(); // also while NPCs are switched off: the rest after a duel, when nothing hurts him, must end
         if (spawnControl.policy.suppressed()) {
             if (serverTick % 20L == 0L) {
@@ -3156,7 +3165,8 @@ public final class HumanAiManager {
     // Damage & Death Hooks (Instant Provocation + Telemetry + Nemesis Victory!)
     // =========================================================================
     public boolean onAllowDamage(LivingEntity entity, DamageSource source, float amount) {
-        return spars.allowDamage(entity, source, amount) && !isCompanionHittingFriend(entity, source);
+        return spars.allowDamage(entity, source, amount) && !isCompanionHittingFriend(entity, source)
+                && mercies.allowDamage(entity, source);
     }
 
     /** The sweep of a companion's sword or a stray arrow never hurts its employer, nor other people unless that is switched on. */
@@ -3302,6 +3312,7 @@ public final class HumanAiManager {
         if (botState != null) {
             botState.telemetry.recordDamageType(viaPet ? "wolf_owner" : msgId, damageTaken);
             botState.bigMove.onHurt(damageTaken);
+            countShare(botState, victim, attributedPlayer, attacker, damageTaken);
             if (victim.isOnFire()) {
                 botState.telemetry.usedFire = true;
             }
@@ -3355,6 +3366,7 @@ public final class HumanAiManager {
                             botState.telemetry.playerMeleeDmg += damageTaken;
                         }
                     }
+                    mercies.onBlow(botState, attributedPlayer);
                     HumanAiState.Stance oldStance = botState.stance;
                     if (!botState.isCompanion && oldStance == HumanAiState.Stance.PATROL) {
                         // Friendly NPC: a stray blow in a mob fight is forgiven once, the next one soon after is not
@@ -3421,6 +3433,7 @@ public final class HumanAiManager {
                         if (exploited && mult > 0.0f) {
                             float bonus = Math.min(8.0f, damageTaken * mult);
                             float newHp = Math.max(0.5f, victim.getHealth() - bonus);
+                            botState.shares.addOwn(attributedPlayer.getScoreboardName(), victim.getHealth() - newHp);
                             victim.setHealth(newHp);
                             attributedPlayer.sendSystemMessage(
                                     net.minecraft.network.chat.Component.literal("✦ Weakness exploited!")
@@ -3468,6 +3481,9 @@ public final class HumanAiManager {
                         st.pendingTickCues.add(HtCombatBarkPolicy.CueCode.COMBO);
                     }
                 }
+            }
+            if (victim.isAlive() && victim.getHealth() <= MercyPolicy.SPARE_HEALTH) {
+                mercies.spares(victim, source, false);
             }
             // Alert any Companion owned by this player to immediately defend them!
             // Companions NEVER attack real players unless MC1_COMPANION_PVP=true AND server PvP is enabled!
@@ -3615,6 +3631,11 @@ public final class HumanAiManager {
                     other.endDuel();
                 }
             }
+            HumanAiState ally = src instanceof ServerPlayer sp ? getState(sp.getScoreboardName()) : null;
+            boolean lastByAlly = ally != null && ally.isCompanion && ally.ownerName != null;
+            countShare(state, dying, directPlayerKill ? (ServerPlayer) src : null, src, state.shares.deadlyDamage(damageAmount));
+            LOGGER.info("[MC1-HUMAN-AI] FIGHT_SHARES {}", state.shares.toJson(
+                    state.botName, directPlayerKill ? killer : lastByAlly ? ally.ownerName : "", lastByAlly));
             String dimId = dying.level().dimension().identifier().toString();
             LOGGER.info(String.format(
                     Locale.ROOT,
@@ -3660,6 +3681,9 @@ public final class HumanAiManager {
             if (holdingTotem && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
                 return true;
             }
+            if (mercies.spares(dying, source, true)) {
+                return false;
+            }
             HumanAiState victor = null;
             Entity src = source.getEntity();
             if (src instanceof ServerPlayer killerBot) {
@@ -3678,15 +3702,7 @@ public final class HumanAiManager {
             }
             if (victor != null) {
                 String victimName = dying.getScoreboardName();
-                double playerFightDmg = victor.telemetry.playerMeleeDmg + victor.telemetry.playerRangedDmg + victor.telemetry.playerOtherDmg;
-                PlayerActivity vAct = playerActivities.get(dying.getUUID());
-                boolean wasStationaryOrAfk = vAct != null && (
-                        vAct.manualAfk
-                        || (serverTick - Math.max(vAct.lastLookTick, vAct.lastChatTick)) >= 30L * 20L
-                        || (serverTick - Math.max(vAct.anchorSinceTick, vAct.lastChatTick)) >= 120L * 20L
-                );
-                boolean unresponsiveDeath = playerFightDmg < 0.5 && wasStationaryOrAfk;
-                if (unresponsiveDeath) {
+                if (isUnresponsive(dying, victor)) {
                     // AFK / Auto-Farm Death Guard: DO NOT emit MATCH_REPORT or promote Nemesis!
                     LOGGER.info("[MC1-HUMAN-AI] NPC_VICTORY_AFK {} OVER {}", victor.botName, victimName);
                 } else {
@@ -3718,6 +3734,40 @@ public final class HumanAiManager {
             }
         }
         return true;
+    }
+
+    /** Away from the keyboard: he stood still and never struck back. */
+    boolean isUnresponsive(ServerPlayer p, HumanAiState foe) {
+        PlayerActivity act = playerActivities.get(p.getUUID());
+        double struck = foe.telemetry.playerMeleeDmg + foe.telemetry.playerRangedDmg + foe.telemetry.playerOtherDmg;
+        return struck < 0.5 && act != null && (
+                act.manualAfk
+                || (serverTick - Math.max(act.lastLookTick, act.lastChatTick)) >= 30L * 20L
+                || (serverTick - Math.max(act.anchorSinceTick, act.lastChatTick)) >= 120L * 20L
+        );
+    }
+
+    /** Whose damage this was; when one more person joins the fight, the NPC gets 40 % more health. */
+    private void countShare(HumanAiState st, ServerPlayer bot, ServerPlayer by, Entity attacker, double damage) {
+        if (st.isCompanion) return;
+        HumanAiState ally = by == null && attacker instanceof ServerPlayer sp ? getState(sp.getScoreboardName()) : null;
+        if (by != null && !by.isCreative()) {
+            if (st.shares.addOwn(by.getScoreboardName(), damage) && bot.isAlive()) {
+                AttributeInstance health = bot.getAttribute(Attributes.MAX_HEALTH);
+                if (health != null) {
+                    if (st.soloHealth <= 0.0) st.soloHealth = health.getBaseValue();
+                    double more = st.soloHealth * FightSharePolicy.HEALTH_PER_HELPER;
+                    health.setBaseValue(health.getBaseValue() + more);
+                    bot.setHealth(bot.getHealth() + (float) more);
+                    LOGGER.info("[MC1-HUMAN-AI] FIGHT_JOINED {} BY {}", st.botName, by.getScoreboardName());
+                }
+            }
+        } else if (ally != null && ally.isCompanion && ally.ownerName != null) {
+            st.shares.addAlly(ally.ownerName, damage);
+        } else {
+            st.shares.addOther(damage);
+        }
+        st.shares.setHealthLeft(bot.getHealth());
     }
 
     private void turnHostile(HumanAiState st, ServerPlayer by, float damage) {

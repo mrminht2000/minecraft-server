@@ -139,3 +139,12 @@ Ngăn chặn hoàn toàn tình trạng người chơi treo máy / chạy farm t�
 - Vexia dùng `/humanai shadowblink` (cùng tầng `|dy| <= 2`, `6–10` khối, thay thế hoàn toàn `spreadplayers`).
 - Ngoài giao tranh dùng `MC1_NAV_BLINK_COOLDOWN_SECONDS` (mặc định `5`, giới hạn `2..30`), tối đa `12` khối, không cần báo trước hay khóa đòn. Vào trận sẽ xét lại thời điểm blink gần nhất theo bảng giao tranh.
 - **Chống đuối nước toàn cục (HP.4)**: chốt `tickUniversalWaterGuard` chạy mỗi tick TRƯỚC mọi vòng xử lý riêng (kể cả thương nhân đứng yên vốn chạy mỗi `10` tick, đồng đội, Bram). NPC đang rảnh rơi xuống nước sẽ nổi lên ngay và bơi vào bờ gần nhất (đồng đội lên bờ phía chủ); `1.5` giây không tiến được, ví dụ hồ có thành cao, thì blink lên bờ (nghỉ `5` giây). NPC đang đi theo, được gọi hoặc đang đánh quái thì cứ bơi tiếp khi còn trên `40%` hơi. Thợ được thuê cũng theo luật này: đang đi hoặc đang làm thì làm tiếp, đứng không trong nước thì tự lên bờ. Bram đang có việc không bị kéo vào bờ và làm được cả dưới nước; thương nhân, đồng đội và thợ xây không bao giờ chết đuối (tự blink thoát nếu gặp `IS_DROWNING`). Không chọn điểm spawn chìm trong nước (trừ NPC biển như Thalassa).
+
+---
+
+## 7. Thang bậc, tha mạng và chia thưởng
+
+- **Bậc** (`pvp_ranks`): Recruit (nhóm Dễ), Warrior (+ Vừa), Veteran (+ Khó, lực chiến từ 190), Legend (+ Boss, từ 280). Lên bậc cần 2, 3, 3 trận thắng nhóm tương ứng; thắng cùng người khác tính theo phần sát thương tự gây. Không tụt bậc. Lần đầu chạy, bậc lấy từ `match_history`. Trial và đấu tập không tính.
+- **Ai xuất hiện**: rút nhóm theo tỉ lệ thắng 10 trận gần nhất, rồi mới áp dụng vùng, giờ, thời gian chờ và Nemesis bên trong nhóm. Thua 2 trận liền: 1 giờ chỉ có NPC thân thiện tới, lần sau nhóm dễ hơn một nấc. Boss chỉ gọi thách đấu từ xa (`accept` trong 1 phút). Crimson Hunt, tổ đội và phục kích dùng cùng luật, không có boss.
+- **Tha mạng**: xem bảng `mercy` trong tài liệu giao thức. Món đồ chuộc nằm trong `kv_state` (`pvp_ransom:<người chơi>`); thẻ `mc1_ransom_<mã>` trên người chơi được lưu cùng túi đồ, nên sau khi server bị kill vẫn biết món đồ đang ở đâu.
+- **Phần thưởng**: sát thương của mình + một nửa của đồng minh thuê: từ 35% đủ, 10–35% một nửa, dưới 10% một ít. Đồng minh ra đòn cuối cũng tính.

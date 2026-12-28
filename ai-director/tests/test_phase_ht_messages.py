@@ -39,6 +39,8 @@ WORST_CASE_KWARGS = {
     "count": "3",
     "needed": "2",
     "ritual": "clear skies",
+    "rank": "Warrior",
+    "group": "medium",
     "era": "The Diamond Age",
     "tier": "5",
     "target": "",
@@ -206,7 +208,8 @@ class TestPhaseHtMessages(unittest.IsolatedAsyncioTestCase):
             rcon.log.clear()
             await director.handle_log_event(LogEvent("npc_victory", "P01", "Garrett"))
             notices_2 = [c for c in rcon.log if c.startswith("tellraw P01 ") and "[Valoria]" in c]
-            self.assertEqual(notices_2, [], f"2nd death in 24h must send NO system notice, got: {notices_2}")
+            peace = [c for c in notices_2 if "Two defeats in a row" in c]
+            self.assertEqual(notices_2, peace, f"2nd death in 24h must send NO system notice, got: {notices_2}")
             npc_lines = [c for c in rcon.log if "execute at " in c and "tellraw " in c]
             self.assertTrue(npc_lines, "Expected NPC spoken victory line even without rank-up")
         finally:

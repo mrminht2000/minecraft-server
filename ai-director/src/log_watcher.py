@@ -199,6 +199,13 @@ def parse_line_event(line: str) -> LogEvent | None:
                 m_navr.group(1),
                 f"{m_navr.group(2)}|{m_navr.group(3)}|{m_navr.group(4)}|{m_navr.group(5)}",
             )
+        m_mercy = re.match(r"^MERCY ([A-Za-z0-9_]+) (SPARES) ([A-Za-z0-9_]+)$", payload) or re.match(
+            r"^(MERCY_(?:REFUSED|BETRAYED|BROKEN)) ([A-Za-z0-9_]+) BY ([A-Za-z0-9_]+)$", payload)
+        if m_mercy:
+            bot_name, what = (m_mercy[1], m_mercy[2]) if m_mercy[2] == "SPARES" else (m_mercy[2], m_mercy[1])
+            return LogEvent("mercy", m_mercy[3], f"{bot_name}|{what}")
+        if payload.startswith("FIGHT_SHARES "):
+            return LogEvent("fight_shares", "system", payload[len("FIGHT_SHARES ") :].strip())
         if payload.startswith("MATCH_REPORT "):
             return LogEvent("match_report", "system", payload[len("MATCH_REPORT ") :].strip())
         m_cue = re.match(r"^COMBAT_CUE\s+([A-Za-z0-9_]+)\s+([A-Za-z0-9_]+)\s+([A-Z_]+)$", payload)

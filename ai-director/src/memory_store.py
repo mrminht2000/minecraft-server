@@ -208,6 +208,23 @@ class MemoryStore:
             CREATE INDEX IF NOT EXISTS idx_match_hist_npc_player
                 ON match_history(npc_id, player, id DESC);
 
+            CREATE TABLE IF NOT EXISTS pvp_ranks (
+                player TEXT PRIMARY KEY,
+                level INTEGER NOT NULL,
+                progress REAL NOT NULL,
+                beaten TEXT NOT NULL,
+                recent TEXT NOT NULL,
+                peace_until REAL NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS pvp_mercy (
+                npc_id TEXT NOT NULL,
+                player TEXT NOT NULL,
+                spared_at REAL NOT NULL DEFAULT 0.0,
+                never_until REAL NOT NULL DEFAULT 0.0,
+                PRIMARY KEY(npc_id, player)
+            );
+
             CREATE VIRTUAL TABLE IF NOT EXISTS memories_fts USING fts5(
                 note,
                 npc_id UNINDEXED,
@@ -1554,6 +1571,60 @@ class MemoryStore:
             }
             for r in reversed(rows)
         ]
+
+    # --- PvP rank ladder and mercy ---
+    async def load_ranks(self) -> dict[str, dict[str, Any]]:
+        assert self._db is not None
+        async with self._db.execute("SELECT * FROM pvp_ranks") as cur:
+            rows = await cur.fetchall()
+        return {
+            r["player"]: {
+                "level": int(r["level"]), "progress": float(r["progress"]), "beaten": set(json.loads(r["beaten"])),
+                "recent": [bool(w) for w in json.loads(r["recent"])], "peace_until": float(r["peace_until"]),
+            }
+            for r in rows
+        }
+
+    @_atomic_write
+    async def save_ranks(self, ranks: dict[str, dict[str, Any]], *, kv: dict[str, Any] | None = None) -> None:
+        assert self._db is not None
+        for player, r in ranks.items():
+            await self._db.execute(
+                "INSERT OR REPLACE INTO pvp_ranks(player, level, progress, beaten, recent, peace_until) VALUES (?, ?, ?, ?, ?, ?)",
+                (player.lower(), r["level"], r["progress"], json.dumps(sorted(r["beaten"])), json.dumps(r["recent"]), r["peace_until"]),
+            )
+        for key, value in (kv or {}).items():
+            await self._put_kv(key, value)
+        await self._db.commit()
+
+    async def old_match_results(self) -> list[tuple[str, str, bool]]:
+        """(player, NPC, the player won) of every fight still on record, oldest first."""
+        assert self._db is not None
+        async with self._db.execute("SELECT player, npc_id, won FROM match_history ORDER BY id") as cur:
+            return [(str(r["player"]).lower(), str(r["npc_id"]), not r["won"]) for r in await cur.fetchall()]
+
+    async def get_mercy(self, npc_id: str, player: str) -> tuple[float, float]:
+        """(when this NPC last spared him, until when it never will)."""
+        assert self._db is not None
+        async with self._db.execute(
+            "SELECT spared_at, never_until FROM pvp_mercy WHERE npc_id = ? AND player = ?", (npc_id, player.lower())
+        ) as cur:
+            row = await cur.fetchone()
+        return (float(row["spared_at"]), float(row["never_until"])) if row else (0.0, 0.0)
+
+    @_atomic_write
+    async def set_mercy(self, npc_id: str, player: str, *, spared_at: float = 0.0, never_until: float = 0.0) -> None:
+        """Each time only moves forward."""
+        assert self._db is not None
+        await self._db.execute(
+            """
+            INSERT INTO pvp_mercy(npc_id, player, spared_at, never_until) VALUES (?, ?, ?, ?)
+            ON CONFLICT(npc_id, player) DO UPDATE SET
+                spared_at = max(spared_at, excluded.spared_at), never_until = max(never_until, excluded.never_until)
+            """,
+            (npc_id, player.lower(), spared_at, never_until),
+        )
+        await self._db.commit()
 
     # --- Faction Hive-Mind Combat Intelligence ---
     async def get_faction_intel(self, faction: str, player: str) -> dict[str, Any] | None:

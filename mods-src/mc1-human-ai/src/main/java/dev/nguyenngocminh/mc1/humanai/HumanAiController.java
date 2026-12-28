@@ -1292,6 +1292,16 @@ public final class HumanAiController {
             return;
         }
 
+        ServerPlayer spared = manager.getMercies().sparedBy(state);
+        if (spared != null) {
+            stopActiveCombatItems(bot, pack, state);
+            pack.setForward(0.0f);
+            pack.setStrafing(0.0f);
+            pack.setSprinting(false);
+            smoothLookAt(bot, pack, state, spared.getEyePosition(), state.style.combatTurnSpeedDeg);
+            return;
+        }
+
         if (tickBigMoveWarning(bot, pack, state, target)) {
             return;
         }

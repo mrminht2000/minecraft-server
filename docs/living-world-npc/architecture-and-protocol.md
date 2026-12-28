@@ -45,6 +45,8 @@ Tất cả lệnh được đăng ký tại [HumanAiCommands.java](../../mods-sr
 | `biome` | `<player>` | Trả về chính xác ID Biome MC 26.4.1 nơi người chơi đứng (`BIOME minecraft:desert`, `BIOME minecraft:deep_ocean`...) dùng cho hệ thống Biome-Aware Spawn |
 | `weakness` | `<bot> <fire\|ranged\|water\|crit\|daylight>` | Gắn điểm yếu Nemesis để Java cộng sát thương thưởng + hạt hiệu ứng khi bị khai thác |
 | `duel` | `<botA> <botB>` | Bật `duelMode = true` cho 2 NPC đánh nhau trực tiếp 20 TPS (dùng cho **Faction Skirmish** & **Live PvP Arena Test**) |
+| `mercy arm` | `<bot> <player>` | Director hứa trước: NPC này sẽ tha người chơi này. Không có lời hứa thì trận đấu diễn ra như bình thường. Trả `MERCY_ARMED` hoặc `ERR no_npc` |
+| `mercy leave` / `mercy fight` | `<player>` | Kết thúc lúc NPC đang chờ tiền chuộc: NPC bỏ đi, hoặc đánh tiếp. Quá 20 giây không có lệnh thì mod tự cho NPC đi |
 | `walkto` | `<bot> <targetPlayer>` | Kích hoạt lệnh đi tới người chơi bằng 3D A* Pathfinding |
 | `emote` | `<bot> <nod\|bow\|salute\|taunt\|wave> <target>` | Diễn hoạt cử chỉ cơ thể nhìn về phía người chơi |
 | `look` | `<bot> <target>` | Quay mặt tức thì về phía người chơi đang nói (Phase I3, duy trì `40 tick` khi không `HOSTILE`; bong bóng `"..."` chỉ hiện nếu LLM quá `1.2s`) |
@@ -77,6 +79,10 @@ Thay vì mở socket phụ, `mc1-human-ai` ghi các dòng log có tiền tố c�
 | `PROVOKED <bot> BY <player> FROM <oldStance>` | Bắn khi NPC ở trạng thái `WARNING`/`PATROL` bị người chơi (hoặc Sói nuôi / vụ nổ gần đó) tấn công | Chuyển sang `HOSTILE`, phát thoại phản ứng, cập nhật ký ức & Grudge |
 | `MERCHANT_ASSAULT <bot> BY <player>` | Bắn mỗi khi Thương nhân bị người chơi đánh (không tính thú nuôi) | Cú đầu: chỉ cảnh cáo. Cú thứ hai trong `10s`: trừ mạnh danh vọng `valoria_guild`, gọi vệ binh. Bỏ qua khi thương nhân đó đang bị cướp phục kích |
 | `KILLED <bot> BY <killer> MODE <FULL\|BASIC_ONLY\|NONE>` | Bắn trong `ServerLivingEntityEvents.ALLOW_DEATH` trước khi bot biến mất | Xác định chính xác chế độ rơi đồ, thưởng Nemesis/Trial/World Event/Bounty, ghi sử thi |
+| `FIGHT_SHARES {json}` | Ngay trước `KILLED`: `total`, `own` và `ally` theo tên người chơi, `last`, `lastAlly` | Chia thưởng và tính bậc theo sát thương (`pvp_ranks.py`). Jar cũ không gửi: dùng `MODE` như trước |
+| `FIGHT_JOINED <bot> BY <player>` | Người thứ 2 đến thứ 4 gây đủ 4 sát thương | Chỉ để theo dõi: mod đã cộng 40% máu cho NPC |
+| `MERCY <bot> SPARES <player>` | Người chơi còn 2 tim (hoặc vừa bị chặn đòn chết) và NPC đã hứa tha | Hỏi tiền chuộc (`mercy_desk.py`) |
+| `MERCY_REFUSED` / `MERCY_BETRAYED` / `MERCY_BROKEN <bot> BY <player>` | Đánh lại lúc đang hỏi / đánh lén sau khi được tha / người khác xen vào | Đánh tiếp; 3 ngày không tha; bỏ câu hỏi |
 | `NPC_VICTORY <bot> OVER <victim>` | Bắn khi NPC giết được người chơi trong giao tranh thật | Thăng hạng **Nemesis** (`Rank + 1`), gán 1 trong 5 điểm yếu ngẫu nhiên, kích hoạt **15 phút Post-Death Grace** |
 | `NPC_VICTORY_AFK <bot> OVER <victim>` | Bắn khi người chơi chết do NPC nhưng không phản kháng & bất động/AFK | **AFK-Death Guard**: NPC lập tức rút lui (chống spawn-camp), **không** tăng Nemesis/Grudge/Elo, khóa spawn PvP tới khi người chơi quay lại di chuyển `>10m` hoặc chat |
 | `SPAR_END <bot> VS <player> <WON\|LOST\|LEFT>` | Đấu tập kết thúc (người chơi thắng, thua hoặc hòa) sau lệnh `humanai spar start <bot> <player>`; `spar check <player>` trả `SPAR_READY` hoặc `ERR <lý do>`, `spar stop [player]` kết thúc | NPC nói một câu rồi rời đi; không `KILLED`, `NPC_VICTORY` hay `MATCH_REPORT` |

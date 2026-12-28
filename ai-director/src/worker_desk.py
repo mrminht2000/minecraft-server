@@ -458,7 +458,7 @@ class WorkerDeskMixin:
             npc = str(self.roaming_cfgs.get(cid, {}).get("display_name", cid.capitalize()))
             if self._companion_rests(cid):
                 return self._msg("companion_wounded", npc=npc)
-            return self._wmsg("offer_companion", npc=npc, cost=cost)
+            return f'{self._wmsg("offer_companion", npc=npc, cost=cost)}\n{self._msg("offer_companion_spoils")}'
         if tool == "hire_mira":
             return self._wmsg("offer_mira", rate=price("mira", "stacks_per_emerald", 54))
         if tool == "hire_tomas":

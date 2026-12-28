@@ -199,6 +199,10 @@ public final class HumanAiState {
     public Vec3 pendingBlinkDest = null;
     public int postBlinkAttackLockTicks = 0;
     public final BigMovePolicy bigMove = new BigMovePolicy();
+    public final FightSharePolicy shares = new FightSharePolicy();
+    public final Set<String> mercyFor = new HashSet<>(); // players (lowercase) it would spare in this fight
+    public double soloHealth; // its health against one person, once somebody joined
+    public UUID sparing; // it waits while this player decides about the ransom
 
     // HT.3 / HT.4 Combat Bark & Snapshot runtime state
     public long lastBarkTick = -100000L;

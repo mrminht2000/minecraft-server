@@ -109,6 +109,8 @@ from .worker_chat import (
     wants_wand,
     spell_out,
 )
+from .mercy_desk import MercyMixin
+from .pvp_ranks import PORTION, RankMixin
 from .spar_desk import SparMixin, yields_spar
 from .worker_config import WorkerConfigCatalog
 from .worker_desk import _CONFIRM_SEC, _UNKNOWN_COMMAND, WorkerDeskMixin, parse_record
@@ -318,6 +320,7 @@ class ActiveRoamingNpc:
     warned_players: set[str] = field(default_factory=set)
     warned_at: dict[str, float] = field(default_factory=dict)  # the patience of a standoff counts from here
     fight_target: str = ""  # the player this NPC fights; bystanders get none of its abilities
+    mercy_asked: set[str] = field(default_factory=set)  # players it was decided for whether it would spare them
     skin_synced_players: set[str] = field(default_factory=set)
     combat_state: dict[str, Any] = field(default_factory=dict)
     equipment: dict[str, str] = field(default_factory=dict)  # what it really wears (loot source)
@@ -369,7 +372,7 @@ class ActiveRoleNpc:
     skin_synced_players: set[str] = field(default_factory=set)
 
 
-class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin):
+class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin, RankMixin, MercyMixin):
     def __init__(
         self,
         settings: Settings,
@@ -478,6 +481,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         self._last_spawn_was_nemesis: bool = False
         self.active_builders: dict[str, dict[str, Any]] = {}  # owner_lower -> {tier, mc_name, expires_at}
         self._init_worker_desk()
+        self._init_ranks()
+        self._init_mercy()
         self._init_guild_desk()
         self.post_death_grace_until: dict[str, float] = {}  # player_lower -> unix_ts (15m PvP spawn grace)
         self.afk_death_locks: dict[str, tuple[float, float, float]] = {}  # player_lower -> (x,y,z) frozen until active & moved > 10m
@@ -735,7 +740,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         near_bell: set[str] = set()
         for cp in cand_roam:
             prot, reason = await self._is_player_protected_from_pvp_spawn(cp, now)
-            if reason.startswith("sanctuary_bell"):
+            if reason.startswith(("sanctuary_bell", "peace")):
                 near_bell.add(cp)
             elif prot:
                 continue
@@ -1122,6 +1127,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         await self._sync_worker_config_to_java()
         await self.memory.forgive_nemeses([nid for nid, c in self.roaming_cfgs.items() if not c.get("is_bandit", True)])
         await self._load_guild_desk()
+        await self._load_ranks()
         self._spawn_needs_startup = False
         self._builder_charges = dict(await self.memory.get_kv("bram_charges") or {})
         if self.settings.bram_contract_v2:
@@ -1746,7 +1752,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                 self.active_roaming.pop(active.npc_id, None)
                 self._mark_roaming_spawn_clock(target_p, time.time(), set_global=True)
                 await self._persist_spawn_clocks()
-                if reason != "victory":  # the victor already had the last word
+                if reason not in {"victory", "mercy"}:  # the victor already had the last word
                     await self.rcon.npc_say(
                         target_p or "@a",
                         active.display_name,
@@ -1789,6 +1795,18 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                 log.info("Roaming NPC %s withdrew neutrally (legacy disengage) from %s.", bot_name, target_p)
             return
 
+        if ev.kind == "mercy":
+            await self._on_mercy(ev)
+            return
+
+        if ev.kind == "fight_shares":
+            try:
+                shares = json.loads(ev.text)
+                self._fight_shares[str(shares["bot"]).lower()] = shares
+            except (ValueError, KeyError, TypeError) as exc:
+                log.warning("fight_shares parse error: %s", exc)
+            return
+
         if ev.kind == "npc_killed":
             raw_parts = ev.text.split("|")
             bot_name = raw_parts[0]
@@ -1813,16 +1831,23 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                 killer = ev.player if (ev.player and ev.player not in {"unknown", "mob", "env"}) else None
                 self._mark_roaming_spawn_clock(ev.player, time.time(), set_global=True)
                 await self._persist_spawn_clocks()
-                if loot_mode == "NONE":
+                verdicts = await self._judge_kill(active, bot_name, killer, loot_mode)
+                if not verdicts:
                     log.info("Roaming NPC %s died without majority player damage (MODE=NONE -> no loot).", bot_name)
                     if active.npc_id in {"kaelen", "ignis", "malrec"}:
                         await self.rcon.command(f"kill @e[tag=mc1_{active.npc_id}_minion]")
                     loser = killer if killer in self.online_players else self._ally_owner_near(active)
-                    if active.is_bandit and loser:
+                    if active.is_bandit and loser and not await self._was_spared(active.npc_id, loser):
                         await self.rcon.system_notice(loser, self._msg("spoils_none", npc=active.display_name), "yellow")
                     await self._settle_encounter_without_kill(active)
                     return
-                await self._drop_roaming_loot(active, killer, basic_only=(loot_mode == "BASIC_ONLY"))
+                killer, portion, _ = verdicts[0]
+                for helper, part, _ in verdicts[1:]:
+                    await self._pay_helper(active, helper, part)
+                await self._drop_roaming_loot(
+                    active, killer, basic_only=portion == "little", share=PORTION[portion] if portion == "half" else 1.0,
+                    helped=len(verdicts) > 1,
+                )
                 if active.is_bandit and (employer := self._ally_owner_near(active)):
                     self._companion_moment[employer.lower()] = ("won", time.time() + 90.0)
             return
@@ -1939,13 +1964,15 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                         cfg["icon"], to_player=victim, origin=victim, radius=36, ambient=True,
                     )
                     return
+                active = self._find_active_roaming_by_bot(bot_name)
+                if not (active and active.trial_id):
+                    await self.record_result(victim, npc_id, 0.0)
                 nem = await self.memory.promote_nemesis(npc_id, victim)
                 await self.memory.log_world_event(
                     "nemesis_promoted",
                     f"{cfg['display_name']} slew {victim} and rose as '{nem['title_suffix']}' (Nemesis Rank {nem['rank']})!",
                     victim,
                 )
-                active = self._find_active_roaming_by_bot(bot_name)
                 self.combat_barks.clear_fight(npc_id, victim, active.squad_id if active else "")
                 origin = active.mc_name if active else victim
                 await self.rcon.npc_say(
@@ -1985,6 +2012,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
 
         if ev.kind == "join":
             self.online_players.add(ev.player)
+            self._ransoms_checked.discard(ev.player.lower())
             self.player_joined_at[ev.player.lower()] = time.time()
             await self.memory.log_world_event("player_join", f"{ev.player} entered the realm of Valoria.", ev.player)
             await self._sync_player_second_wind(ev.player)
@@ -2228,6 +2256,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             return True, state.lower()
         if act.get("sanctuary"):
             return True, f"sanctuary_bell({act.get('bell', 'near')})"
+        if now < self._rank(player).peace_until:
+            return True, "peace"  # beaten twice in a row; friendly NPCs still come
         return False, ""
 
     @staticmethod
@@ -2508,6 +2538,9 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             await self._handle_quest_drop_command(player, target_tok)
             return
 
+        if await self._answer_ransom(player, message) or await self._answer_dare(player, message):
+            return
+
         # Pending quest abandon confirmation (strictly scoped to the owning player, NPC scope & 30s TTL!)
         pend_ab = self._pending_quest_abandon.get(player.lower())
         if pend_ab is not None:
@@ -2634,6 +2667,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                 f"Reputation ({player}) — Guild: {g_score} ({rank}) | Wild Rangers: {r_score} | Shadow Syndicate: {s_score} | Bounties: {bounties} | Active Quests: {len(quests)}",
                 "aqua",
             )
+            await self.rcon.system_notice(player, self._rank_text(player), "aqua")
             return
         if lower in {"!era", "!nemesis", "!status"}:
             await self._send_progression_status(player)
@@ -3665,17 +3699,12 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                 return True
         return False
 
-    async def _roaming_tier_gate(self, player: str, gear: Any) -> tuple[bool, int]:
-        """(undefeated master on Hard/Hardcore, highest PvP NPC tier this player may meet by World Era AND own gear)."""
+    async def _is_undefeated_master(self, player: str) -> bool:
         win_rate, duels = await self._get_player_duel_stats(player)
-        master = (
+        return (
             await self._query_world_difficulty() in {"hard", "hardcore"}
             and duels >= 5 and win_rate is not None and win_rate >= 0.85
         )
-        era = (await self.memory.get_kv("world_era")) or "iron"
-        era_tier = 2 if era == "iron" else (4 if era == "diamond" else 5)
-        cap = min(era_tier, int(gear.gear_tier) + 1)
-        return master, (min(5, cap + 1) if master else cap)
 
     @npc_operation
     async def spawn_roaming_near_player(
@@ -3693,6 +3722,9 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             return False
 
         cur_now = float(now) if now is not None else time.time()
+        if not forced_id and not friendly_only and (lead := await self._lead_of(player, cur_now)) != player:
+            player = lead
+            px, py, pz, dim = self.player_positions[player]
         if friendly_only:
             ready_friends = [
                 nid for nid, c in self.roaming_cfgs.items()
@@ -3719,16 +3751,16 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
 
         # Syndicate Hunter Pair: for undefeated masters (win_rate >= 85% over >= 5 duels) on Hard/Hardcore!
         world_diff = await self._query_world_difficulty()
-        is_undefeated_master, max_allowed_tier = await self._roaming_tier_gate(player, gear)
         if (
             not forced_id
-            and is_undefeated_master
+            and await self._is_undefeated_master(player)
             and dim == "minecraft:overworld"
             and py >= 52.0
             and not self.active_roaming
             and random.random() < (0.50 if world_diff == "hardcore" else 0.35)
         ):
-            return await self._spawn_syndicate_hunter_pair(player, dim, (px, py, pz), gear, now=cur_now)
+            if await self._spawn_syndicate_hunter_pair(player, dim, (px, py, pz), gear, now=cur_now):
+                return True
 
         # Natural Era IV Endgame Raiding Party (when >= 2 players are online in Overworld)
         if (
@@ -3738,12 +3770,11 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             and len(self.online_players) >= 2
             and not self.active_roaming
             and py >= 52.0
-            and all(int(self.roaming_cfgs[n]["tier"]) <= max_allowed_tier for n in RAIDING_SQUAD if n in self.roaming_cfgs)
+            and len(await self._may_ambush(player, RAIDING_SQUAD)) == len(RAIDING_SQUAD)
             and random.random() < 0.25
         ):
             return await self._spawn_endgame_raiding_squad(player, dim, (px, py, pz), gear, now=cur_now)
 
-        # A single Nemesis may come above the tier gate
         nemeses = await self.memory.get_active_nemeses_for_player(player)
         nem_ids = {n["npc_id"] for n in nemeses}
         bandit_ids = {nid for nid, c in self.roaming_cfgs.items() if c.get("is_bandit", True)}
@@ -3756,9 +3787,10 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             and not cfg.get("squad_only", False)
             and not cfg.get("companion_only", False)
             and cfg.get("dimension", "minecraft:overworld") == dim
-            and (int(cfg.get("tier", 1)) <= max_allowed_tier or nid in nem_ids or not cfg.get("is_bandit", True))
             and (not cfg.get("biomes") or self._biome_matches(biome_id, cfg["biomes"]))
         ]
+        if not forced_id:
+            all_candidates = await self.choose_opponent(player, all_candidates)
         if not all_candidates:
             return False
 
@@ -3826,6 +3858,13 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
 
         if dim == "minecraft:overworld" and py < 52.0 and not forced_id:
             return False
+        if self._group_of(cfg["id"]) == "boss" and not forced_id:  # a boss never comes unasked
+            self.npc_last_spawned_at[cfg["id"]] = cur_now
+            self._mark_roaming_spawn_clock(player, cur_now, set_global=True)
+            await self.memory.set_kv("npc_last_spawned_at", self.npc_last_spawned_at)
+            await self._persist_spawn_clocks(cur_now)
+            await self._dare(player, cfg)
+            return True
 
         # Blood-Feud Focus: if this PvP NPC holds >= 75 hidden grudge, they arrive HOSTILE and focused on this player!
         g_info = grudges.get(cfg["id"], {})
@@ -4098,6 +4137,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             spar_player=spar_player,
         )
         self.active_roaming[npc_id] = active
+        await self._promise_mercy(active, player)
         if not spar_player:
             self._mark_roaming_spawn_clock(player, time.time(), set_global=True)
             await self._persist_spawn_clocks()
@@ -4418,6 +4458,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         active.stance = "hostile"
         active.fight_target = target_player
         active.last_interaction = time.time()
+        await self._promise_mercy(active, target_player)
 
         if provoked_innocent:
             await self.memory.adjust_reputation(target_player, -15)
@@ -4498,25 +4539,25 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             and self._dist((a.x, a.y, a.z), (active.x, active.y, active.z)) <= 24.0
         ), "")
 
-    async def _drop_roaming_loot(
-        self, active: ActiveRoamingNpc, killer: str | None, *, basic_only: bool = False
-    ) -> None:
-        cfg = self.roaming_cfgs[active.npc_id]
+    def _foe_pay(self, active: ActiveRoamingNpc) -> tuple[float, float]:
+        """(loot, experience): a harder group and a good day of the foe pay more."""
+        if not active.power:
+            return 1.0, 1.0
+        form = form_reward(active.form)
+        return form * GROUP_REWARD.get(self._group_of(active.npc_id), 1.0), form
 
-        # Anti-farm diminishing returns: repeated kills within 20 minutes halve rare gear drop odds
-        anti_farm_mult = 1.0
-        if killer and not basic_only:
-            farm_key = f"farm_loot:{killer.lower()}"
-            ok, _ = await self.memory.check_cooldown(farm_key)
-            if not ok:
-                anti_farm_mult = 0.5
-            await self.memory.set_cooldown(farm_key, 1200)
+    async def _drop_roaming_loot(
+        self, active: ActiveRoamingNpc, killer: str | None, *, basic_only: bool = False, share: float = 1.0, helped: bool = False
+    ) -> None:
+        """`share`: how much of the spoils his part in the fight earned; `helped`: other people fought as well."""
+        cfg = self.roaming_cfgs[active.npc_id]
+        anti_farm_mult = await self._farm_multiplier(killer) if killer and not basic_only else 1.0
 
         is_pvp = active.is_bandit  # only PvP NPCs leave their worn gear behind; friendly wayfarers never do
-        paid = form_reward(active.form) if active.power else 1.0
+        loot_pay, xp_pay = self._foe_pay(active)
         drops = roll_loot_drops(
             cfg,
-            anti_farm_multiplier=anti_farm_mult * paid * (GROUP_REWARD.get(str(cfg.get("difficulty")), 1.0) if active.power else 1.0),
+            anti_farm_multiplier=anti_farm_mult * share * loot_pay,
             basic_only=basic_only,
             worn=(active.equipment or cfg.get("equipment")) if is_pvp else None,
         )
@@ -4526,7 +4567,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             xp = pvp_defeat_xp(
                 active.tier,
                 nemesis_rank=active.nemesis_rank,
-                multiplier=anti_farm_mult * paid * (0.5 if basic_only else 1.0),
+                multiplier=anti_farm_mult * xp_pay * (0.5 if basic_only else share),
             )
             if void_risk:
                 await self.rcon.command(f"xp add {sanitize_player(killer)} {xp} points")
@@ -4574,7 +4615,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         outcome_color: str = "green"
         outcome_near_radius: int = 0
         if basic_only and killer:
-            ally_near = self._ally_owner_near(active, killer)
+            ally_near = helped or self._ally_owner_near(active, killer)
             if active.is_bandit and not ally_near:
                 rel_b_kill = await self.memory.get_relationship(active.npc_id, killer)
                 g_shift, _ = compute_grudge_shift(
@@ -4615,7 +4656,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             await self.rcon.command("kill @e[tag=mc1_malrec_minion]")
 
         # Check Nemesis Revenge victory (ONLY on legitimate direct FULL kills!)
-        if killer and active.is_bandit and not basic_only:
+        if killer and active.is_bandit and not basic_only and share == 1.0:
             cleared_nem = await self.memory.clear_nemesis(active.npc_id, killer)
             if cleared_nem:
                 nrank = int(cleared_nem["rank"])
@@ -4707,7 +4748,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                 )
                 # HT.2: STRICTLY max 2 chat lines: 1 outcome line + 1 spoils line
                 thin = anti_farm_mult < 1.0 and not has_rare_drop
-                final_outcome = outcome_line or self._msg("spoils_thin" if thin else "pvp_defeated", npc=cfg["display_name"])
+                final_outcome = outcome_line or self._msg(
+                    "spoils_half" if share < 1.0 else "spoils_thin" if thin else "pvp_defeated", npc=cfg["display_name"])
                 if outcome_near_radius > 0:
                     await self.rcon.system_notice_near(killer, outcome_near_radius, final_outcome, outcome_color)
                 else:
@@ -8452,6 +8494,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             if active.spar_player:
                 await self._tick_spar(active, now)
                 continue
+            if self._npc_shows_mercy(npc_id):
+                continue
             nearest_player, nearest_dist = self._nearest_player_in_dim(epos, active.dimension)
             cfg = self.roaming_cfgs[npc_id]
             target_sel = active.mc_name if active.is_fake_player else active.tag
@@ -8463,6 +8507,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                     await self.rcon.command(f"execute at {target_sel} run particle minecraft:{sign} force")
 
             foe, foe_dist = self._fight_foe(active, nearest_player, nearest_dist)
+            if active.stance == "hostile" and foe:
+                await self._promise_mercy(active, foe)
             if active.stance == "hostile" and foe and foe_dist <= 28.0:
                 await run_tactical_combat_tick(
                     self.rcon,
@@ -8548,6 +8594,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         await self._tick_companion_contracts(now)
         await self._tick_builder_contracts(now)
         await self._tick_owed_items()
+        self._forget_mercies()
+        await self._tick_ransoms()
         await self._tick_letters(now)
         await self._tick_window_prices()
 
@@ -9006,8 +9054,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
     ) -> bool:
         """Dispatch a fair, coordinated 2-NPC Syndicate Hunter Pair against undefeated Hard/Hardcore masters!"""
         cur_now = float(now) if now is not None else time.time()
-        melee_pool = [nid for nid in ("vanguard", "riven", "kaelen") if nid in self.roaming_cfgs and nid not in self.active_roaming]
-        support_pool = [nid for nid in ("duskshot", "vexia", "acolyte") if nid in self.roaming_cfgs and nid not in self.active_roaming]
+        melee_pool = [n for n in await self._may_ambush(player, ("vanguard", "riven", "kaelen")) if n not in self.active_roaming]
+        support_pool = [n for n in await self._may_ambush(player, ("duskshot", "vexia", "acolyte")) if n not in self.active_roaming]
         if not melee_pool or not support_pool:
             return False
         pair_ids = [random.choice(melee_pool), random.choice(support_pool)]
@@ -9179,7 +9227,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         bell_players: list[tuple[str, tuple[float, float, float, str]]] = []
         for p, pos in ow_players_raw:
             prot, reason = await self._is_player_protected_from_pvp_spawn(p, now)
-            if reason.startswith("sanctuary_bell"):
+            if reason.startswith(("sanctuary_bell", "peace")):
                 bell_players.append((p, pos))
             elif not prot:
                 ow_players.append((p, pos))
@@ -9203,10 +9251,9 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
 
         # Nighttime World Event: CRIMSON HUNT (2-NPC nocturnal Syndicate Pack!)
         if is_night:
-            _, max_tier = await self._roaming_tier_gate(target_p, gear)
             night_pool = [
-                nid for nid in ("vexia", "kaelen", "corvus", "duskshot", "riven")
-                if nid in self.roaming_cfgs and nid not in self.active_roaming and int(self.roaming_cfgs[nid]["tier"]) <= max_tier
+                nid for nid in await self._may_ambush(target_p, ("vexia", "kaelen", "corvus", "duskshot", "riven"))
+                if nid not in self.active_roaming
             ]
             if len(night_pool) >= 2:
                 chosen = random.sample(night_pool, 2)
@@ -9313,10 +9360,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             return
 
         # Daytime/Default World Event B: MERCHANT AMBUSH RESCUE
-        bandit_pool = [
-            bid for bid in ("garrett", "riven")
-            if bid in self.roaming_cfgs and bid not in self.active_roaming
-        ]
+        bandit_pool = [bid for bid in await self._may_ambush(target_p, ("garrett", "riven")) if bid not in self.active_roaming]
         if not merch_pool or len(bandit_pool) < 1:
             return
 
@@ -9339,6 +9383,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                 max_d=12,
                 gear=gear,
                 forced_stance="warning",
+                share=SQUAD_SHARE if len(bandit_pool) > 1 else 1.0,
             )
             if act:
                 spawned_ids_amb.add(bid)

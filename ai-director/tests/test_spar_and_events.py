@@ -7,7 +7,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
-from src.combat_harness import PlayerGearProfile
+from src import combat_kits
 from src.log_watcher import LogEvent, parse_line_event
 from src.spar_desk import parse_spar
 from src.worker_chat import asks_trial_status
@@ -43,7 +43,7 @@ class Base(unittest.IsolatedAsyncioTestCase):
         self.addCleanup(nap.stop)
 
     def said(self, key: str, **kw: object) -> bool:
-        text = self.d.messages.format(key, **{"player": "P01", **kw})
+        text = self.d.messages.format(key, **{"player": "P01", **kw}).replace("\n", "\\n")  # as JSON writes it
         return any(text in c for c in self.rcon.log)
 
     def sent(self, start: str) -> list[str]:
@@ -272,6 +272,7 @@ class TestLowLoot(Base):
 
     async def test_one_reason_per_kill(self) -> None:
         npc = self.d.roaming_cfgs["garrett"]["display_name"]
+        self.d._rank("P01").level = 3  # a new rank is told in a line of its own
         self.assertEqual(len(await self.kill("FULL")), 2)
         self.assertTrue(self.said("pvp_defeated", npc=npc))
         self.assertEqual(len(await self.kill("FULL")), 2, "outcome and spoils, no third line")
@@ -311,11 +312,15 @@ class TestStandoffAndAmbush(Base):
         self.d.first_player_seen_at = 1.0
         self.d.last_world_event_at = 1.0
         self.d.role_cfgs = {"barnaby": self.d.role_cfgs["barnaby"]}
-        with patch.object(self.d, "_is_player_protected_from_pvp_spawn", new=AsyncMock(return_value=(False, ""))), \
+        self.d._rank("P01").level = self.d._rank("P02").level = 1
+        with patch.object(self.d, "player_power", new=AsyncMock(return_value=200.0)), \
+                patch.object(self.d, "_is_player_protected_from_pvp_spawn", new=AsyncMock(return_value=(False, ""))), \
                 patch.object(self.d, "_is_player_near_bell", new=AsyncMock(return_value=False)):
             await self.d._maybe_trigger_world_event(time.time())
             event = self.d.active_world_event
             self.assertEqual(event.kind, "merchant_ambush")
+            alone = combat_kits.build_loadout(self.d.roaming_cfgs["garrett"], 200.0)[2]["power"]
+            self.assertLess(self.d.active_roaming["garrett"].power, 0.8 * alone, "two at once, neither at full strength")
             self.assertEqual(
                 {c.split()[2] for c in self.sent("humanai raid") if c.endswith(" Barnaby")}, {"Garrett", "Riven"}
             )
@@ -329,7 +334,7 @@ class TestStandoffAndAmbush(Base):
         self.assertEqual(set(self.sent("humanai raid")), {"humanai raid Garrett none", "humanai raid Riven none"})
         self.assertIn("barnaby", self.d.active_roles)
 
-    async def test_squads_and_the_crimson_hunt_respect_the_tier_gate(self) -> None:
+    async def test_squads_and_the_crimson_hunt_respect_rank_and_power(self) -> None:
         self.d.first_player_seen_at = 1.0
         await self.mem.set_kv("world_era", "ascendant")  # another player got this far
         met: list[tuple[str, int]] = []
@@ -337,24 +342,21 @@ class TestStandoffAndAmbush(Base):
         async def body(**kw: object) -> None:
             met.append((kw["cfg"]["id"], kw.get("ascension_tier", 0)))  # type: ignore[index]
 
-        def wearing(tier: int):
-            return patch("src.world_director.inspect_player_gear", new=AsyncMock(
-                return_value=PlayerGearProfile(tier, False, False, False, False, False, False, 0, 0)))
-
         with patch.object(self.d, "_is_player_protected_from_pvp_spawn", new=AsyncMock(return_value=(False, ""))), \
                 patch.object(self.d, "_is_player_near_bell", new=AsyncMock(return_value=False)), \
                 patch.object(self.d, "_query_daytime", new=AsyncMock(return_value=18000)), \
                 patch.object(self.d, "_spawn_adaptive_fake_player", new=body), \
                 patch("src.world_director.random.random", return_value=0.0), \
                 patch("src.world_director.random.sample", side_effect=lambda pool, _n: list(pool)):
-            for tier, squad, hunters in (
-                (2, False, {"vexia", "corvus", "riven"}), (5, True, {"vexia", "kaelen", "corvus", "duskshot", "riven"}),
+            for rank, power, squad, hunters in (
+                (0, 480.0, False, set()), (2, 150.0, False, {"corvus", "riven"}), (3, 480.0, True, {"vexia", "corvus", "duskshot", "riven"}),
             ):
-                with self.subTest(tier=tier), wearing(tier):
+                with self.subTest(rank=rank), patch.object(self.d, "player_power", new=AsyncMock(return_value=power)):
+                    self.d._rank("P01").level = self.d._rank("P02").level = rank
                     met.clear()
                     await self.d.spawn_roaming_near_player("P01", now=time.time())
                     self.assertEqual(("vanguard", 3) in met, squad)
-                    self.assertTrue(met, "somebody still comes")
+                    self.assertTrue(met or self.d._boss_dares, "somebody still comes")
                     met.clear()
                     self.d.last_world_event_at = 0.0
                     with patch.object(self.d, "role_cfgs", {}):

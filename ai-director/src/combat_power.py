@@ -55,6 +55,7 @@ class Item:
     damage: int = 0
     slot: int | None = None
     enchants: dict[str, int] = field(default_factory=dict)
+    text: str = ""  # its data as the server wrote it
 
     @property
     def worn_out(self) -> bool:
@@ -90,6 +91,7 @@ def parse_items(nbt: str, depth: int) -> list[Item]:
                     items.append(Item(
                         m[1], int(count[1]) if count else 1, int(damage[1]) if damage else 0, int(slot[1]) if slot else None,
                         {k: int(v) for k, v in _LEVEL.findall(text) if k != "damage"},
+                        text,
                     ))
             level -= 1
     return items

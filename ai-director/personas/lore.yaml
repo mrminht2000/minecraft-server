@@ -332,6 +332,12 @@ realm:
   spar:
     triggers: ["spar", "practice duel", "đấu tập", "tập đánh", "đấu giao hữu"]
     fact: "In a practice duel nobody dies and nothing is won or lost. Say 'spar with Garrett level 1'."
+  duel_rank:
+    triggers: ["pvp rank", "my rank", "rank up", "raise my rank", "how do i become", "lên bậc", "bậc của tôi", "lên hạng pvp"]
+    fact: "Outlaws measure a fighter: Recruit, Warrior, Veteran, Legend. Beat foes of your own measure to rise, and harder ones come. '!rep' tells where you stand."
+  mercy:
+    triggers: ["mercy", "ransom", "took my", "get my item back", "tha mạng", "tiền chuộc", "lấy đồ của tôi", "lấy lại đồ"]
+    fact: "Most outlaws spare a beginner once a day, for a few Emeralds or one good item. Beat that outlaw later and the item is yours again. Bosses spare nobody."
   letter:
     triggers: ["call a merchant", "how do i call", "find a merchant", "send a letter", "gọi thương nhân", "mời thương nhân", "thương nhân ở đâu", "tìm thương nhân"]
     fact: "Say 'invite Cedric', or any other merchant: a letter for {letter} Emeralds brings him within minutes."
