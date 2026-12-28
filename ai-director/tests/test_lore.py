@@ -70,6 +70,9 @@ class TestLore(unittest.IsolatedAsyncioTestCase):
                 self.assertIn(topic, {*me, *d.lore.voices[me["voice"]]})
             self.assertLessEqual(max(len(d.lore._say(v)) for v in me.values()), 280, npc_id)  # npc_say cuts there
 
+        for me in d.lore.remarks.values():
+            self.assertEqual({k: len(v) >= 3 for k, v in me.items()}, {"won": True, "dusk": True})
+
     def test_numbers_come_from_the_configuration(self) -> None:
         block = self.d.lore.prompt_block("dorin")
         self.assertIn("within 64 blocks", block)
@@ -109,6 +112,95 @@ class TestLore(unittest.IsolatedAsyncioTestCase):
         self.assertIn("I am Sera, your shield", call["system_prompt"])
         self.assertIn("Orin is the smith who pays bounties", call["system_prompt"])
         self.assertIn("16 for each 20 minutes; level 1 of 5", call["user_context"])
+
+
+class TestUnaskedWords(WorkerCase):
+    async def asyncSetUp(self) -> None:
+        await super().asyncSetUp()
+        self.now = time.time() + 1000.0
+        self.fighting, self.quiet = False, False
+        self.server.replies["humanai activity "] = lambda _c: f"ACTIVITY state=ACTIVE in_combat={str(self.fighting).lower()} hostile_near=false"
+        self.server.replies["execute if entity @a[name=P01,tag=!mc1_quiet]"] = lambda _c: "Test failed" if self.quiet else "Test passed"
+
+    async def tick(self, dist: float, after: float = 3.0, state: str = "ACTIVE") -> str:
+        """One round of the director loop with P01 this far from everybody; returns what was said."""
+        self.now += after
+        self.d.player_positions = {"P01": (0.0, 64.0, 0.0, "minecraft:overworld")}
+        self.d._snapshot_bot_positions = {i["mc_name"].lower(): (dist, 64.0, 0.0, "minecraft:overworld") for i in self.d._active_workers.values()}
+        self.d._snapshot_activity = {"p01": {"state": state}}
+        before = len(self.server.log)
+        await self.d._tick_idle_words(self.now)
+        return "\n".join(c for c in self.server.log[before:] if "tellraw" in c)
+
+    async def working(self, wtype: str = "dorin") -> dict[str, object]:
+        """A worker that lacks nothing, and an owner who has seen 100 units of its work."""
+        await self.hire(wtype)
+        c = self.equip(wtype)
+        c.update(units=100, funds=20)
+        c["has"].add("plan")
+        await self.mem.set_kv(f"worker_seen:{c['id']}", [100, 0])
+        return c
+
+    async def test_a_returning_owner_hears_the_true_count_once(self) -> None:
+        c = await self.working()
+        self.assertEqual(await self.tick(5), "", "just hired beside him: no greeting")
+        self.assertEqual(await self.tick(80), "")
+        c["units"] = 164
+        said = await self.tick(5, after=400)
+        self.assertIn("64 blocks cleared since you last came", said)
+        self.assertIn("@a[name=P01,tag=!mc1_quiet]", said)
+        quiet_ticks = len(self.server.log)
+        self.assertEqual(await self.tick(5), "")
+        await self.tick(80)
+        self.assertEqual(await self.tick(5, after=60), "", "five minutes between two words")
+        self.assertEqual(len(self.server.log), quiet_ticks, "nobody to greet, nothing asked of the server")
+        await self.tick(80)
+        self.assertRegex(await self.tick(5, after=400), "Hmph|Aye")  # nothing new: a plain greeting
+
+    async def test_what_he_lacks_comes_first_and_one_worker_speaks_for_all(self) -> None:
+        (await self.working("tomas"))["units"] = 150
+        c = await self.working()
+        c.update(units=150, paused="true", reason="output_full")
+        self.d._active_workers = {k: self.d._active_workers[k] for k in ("dorin", "tomas")}
+        await self.tick(80)
+        self.assertIn("the output chest is full", await self.tick(5, after=400))
+        self.assertEqual(await self.tick(5, after=30), "")
+
+    async def test_silent_in_a_fight_for_the_afk_the_quiet_and_right_after_his_own_words(self) -> None:
+        await self.working()
+        await self.tick(80)
+        self.fighting = True
+        self.assertEqual(await self.tick(5, after=400), "")
+        self.fighting = False
+        self.quiet = True
+        self.assertEqual(await self.tick(5, after=20), "")
+        self.quiet = False
+        self.assertEqual(await self.tick(5, after=20, state="MANUAL_AFK"), "")
+        self.assertNotEqual(await self.tick(5, after=20), "", "the greeting was only put off")
+        await self.tick(80)
+        self.d._idle_words.note("dorin", "P01", self.now + 390)  # as every line of his does, a stop reason or a chest question
+        self.assertEqual(await self.tick(5, after=400), "")
+        self.assertFalse(self.d._idle_words.ready("dorin", "P01", self.now))
+
+    async def test_every_line_of_a_worker_starts_the_pause(self) -> None:
+        await self.working()
+        self.d._idle_words._last_sent.clear()
+        await self.d._tell_stop("P01", "dorin", "output_full")
+        self.assertFalse(self.d._idle_words.ready("dorin", "P01", time.time()))
+
+    async def test_a_companion_speaks_after_the_fight_not_in_it(self) -> None:
+        act = ActiveRoamingNpc("sera", "Sera", "Sera the Shieldmaiden", "mc1_sera", "minecraft:overworld", 3, False, "follow", 0, 0, 4, 64, 0)
+        act.is_companion, act.owner_player = True, "P01"
+        self.d.active_roaming["sera"] = act
+        self.assertEqual(await self.tick(5), "")
+        self.d._companion_moment["p01"] = ("won", self.now + 90)
+        self.fighting = True
+        self.assertEqual(await self.tick(5), "")
+        self.fighting = False
+        said = await self.tick(5, after=20)
+        self.assertTrue(any(line.split(",")[0] in said for line in self.d.lore.remarks["sera"]["won"]), said)
+        self.d._companion_moment["p01"] = ("dusk", self.now + 90)
+        self.assertEqual(await self.tick(5, after=60), "", "the same pause for companions")
 
 
 class TestWorkersTalk(WorkerCase):

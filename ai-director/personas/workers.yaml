@@ -97,7 +97,7 @@ characters:
     aura_particle: "minecraft:wax_on ~ ~1.1 ~ 0.35 0.45 0.35 0.01 3"
     personality: "Neat, brisk royal archivist who despises messy chests."
     proactive:
-      - "Moved {units} items cleanly since last check — your shelves finally breathe."
+      - "{units} stacks put away since you last looked — your shelves finally breathe."
 
   - id: isolde
     worker_type: mira
@@ -114,7 +114,7 @@ characters:
     aura_particle: "minecraft:enchant ~ ~1.1 ~ 0.35 0.45 0.35 0.05 4"
     personality: "Calm, exact ledger clerk stepping in during peak storage runs."
     proactive:
-      - "{units} stacks tallied and shelved without a single stray coin."
+      - "{units} stacks tallied and shelved since you last looked, not one astray."
 
   - id: tomas
     worker_type: tomas
@@ -131,7 +131,7 @@ characters:
     aura_particle: "minecraft:happy_villager ~ ~1.0 ~ 0.4 0.4 0.4 0.01 3"
     personality: "Warm, patient harvest druid who loves rain and full granaries."
     proactive:
-      - "This harvest brought in {units} crops — richer soil than last turn!"
+      - "{units} crops brought in since you last looked. The soil is kind to us!"
 
   - id: alder
     worker_type: tomas
@@ -148,7 +148,7 @@ characters:
     aura_particle: "minecraft:spore_blossom_air ~ ~1.1 ~ 0.4 0.4 0.4 0.01 3"
     personality: "Quiet woodland caretaker who keeps extra fields replanted promptly."
     proactive:
-      - "Tended {units} stalks across the rows while the wind stayed gentle."
+      - "{units} crops cut and carried since you last looked."
 
   - id: odette
     worker_type: odette
@@ -165,7 +165,7 @@ characters:
     aura_particle: "minecraft:end_rod ~ ~1.1 ~ 0.35 0.4 0.35 0.01 2"
     personality: "Sharp, gracious noble factor who never overpays or misses a restock."
     proactive:
-      - "Settled {units} fair trades today — the village coffers remain brisk."
+      - "{units} of your goods sold since we last spoke. The village coffers remain brisk."
 
   - id: lucan
     worker_type: odette
@@ -182,7 +182,7 @@ characters:
     aura_particle: "minecraft:wax_on ~ ~1.1 ~ 0.35 0.4 0.35 0.01 2"
     personality: "Breezy, quick-witted guild envoy handling extra market stalls."
     proactive:
-      - "Moved {units} bundles through the trading hall without a hitch."
+      - "{units} of your goods sold since we last spoke, and not a hitch."
 
   - id: dorin
     worker_type: dorin
@@ -199,7 +199,7 @@ characters:
     aura_particle: "minecraft:flame ~ ~1.0 ~ 0.3 0.3 0.3 0.005 2"
     personality: "Gruff, dependable dwarf who insists on proper torches and straight shafts."
     proactive:
-      - "Cleared {units} blocks of stone — solid roof overhead, not a pebble loose."
+      - "{units} blocks cleared since you last came. Solid roof overhead, not a pebble loose."
 
   - id: brokk
     worker_type: dorin
@@ -216,7 +216,7 @@ characters:
     aura_particle: "minecraft:electric_spark ~ ~1.1 ~ 0.3 0.3 0.3 0.01 2"
     personality: "Boisterous tunnel veteran called in when a second shaft opens."
     proactive:
-      - "Carved {units} blocks through fresh granite — barely broke a sweat!"
+      - "{units} blocks carved since you last came, and I barely broke a sweat!"
 
   - id: kestrel
     worker_type: kestrel

@@ -25,8 +25,9 @@ from .guardrails import sanitize_player
 from .log_watcher import LogEvent
 from .lore import chat_topic, is_question_like
 from .personality import is_guild_traitor
-from .rcon_client import MAX_RCON_CMD_BYTES
+from .rcon_client import MAX_RCON_CMD_BYTES, QUIET_TAG
 from .worker_chat import (
+    WorkerProactiveLimiter,
     CHANGING_INTENTS,
     ForgetOrder,
     TunnelPart,
@@ -177,6 +178,10 @@ class WorkerDeskMixin:
         self._crew_names: dict[str, str] = {}  # "owner:type" -> name of the worker, as last listed
         self._chest_asked_at: dict[str, float] = {}  # "contract:role" -> when the owner last heard that question
         self._odette_told_at: dict[str, float] = {}  # player -> when he last heard that her order is done
+        self._idle_words = WorkerProactiveLimiter()  # for workers and companions alike
+        self._near_at: dict[tuple[str, str], float] = {}  # (worker, owner) -> when they were last side by side, 0.0 = he was away
+        self._companion_moment: dict[str, tuple[str, float]] = {}  # owner -> ("won" or "dusk", worth a word until then)
+        self._idle_retry_at: dict[str, float] = {}  # owner -> not before this, he was fighting
         self._mira_custom_cats: dict[str, list[str]] = self._load_mira_categories_json()
 
     # ------------------------------------------------------------------ basics
@@ -202,10 +207,11 @@ class WorkerDeskMixin:
     def _wmsg(self, key: str, **kwargs: Any) -> str:
         return self._msg(f"worker_{key}", **kwargs)
 
-    async def _worker_say(self, player: str, wid: str, text: str) -> None:
+    async def _worker_say(self, player: str, wid: str, text: str, *, ambient: bool = False) -> None:
         """What the worker answers, seen by its employer only. Long answers become several chat lines, never a cut one."""
         ch = self._worker_char(wid)
         p = sanitize_player(player)
+        self._idle_words.note(wid, p, time.time())
         parts = [""]
         for sentence in re.split(r"\n|(?<=[.?!]) ", text):
             if parts[-1] and len(parts[-1]) + len(sentence) > 180:
@@ -215,7 +221,7 @@ class WorkerDeskMixin:
         for part in parts:
             await self.rcon.npc_say(
                 p, str(ch.get("display_name", ch["mc_name"])), str(ch.get("title", "")), str(ch.get("chat_color", "gold")),
-                part, str(ch.get("icon", "✦")), to_player=p, bubble_host=host,
+                part, str(ch.get("icon", "✦")), to_player=p, bubble_host=host, ambient=ambient,
             )
 
     async def _worker_cmd(self, cmd: str) -> str:
@@ -2158,9 +2164,94 @@ class WorkerDeskMixin:
                 aura, name = self._worker_char(wid).get("aura_particle"), info["mc_name"]
                 if aura:
                     await self.rcon.command(f"execute at {name} if entity @a[name=!{name},distance=..32] run particle {aura} force")
+        await self._tick_idle_words(now)
         if now - self._last_worker_minute_at >= 60.0:
             self._last_worker_minute_at = now
             await self._worker_minute(now)
+
+    # ------------------------------------------------------------------ a word nobody asked for
+
+    async def _open_to_talk(self, npc_id: str, player: str, dist: float, now: float) -> bool:
+        """The owner stands near, is awake, in no fight or talk and did not ask for quiet. Asks the server only when all
+        the snapshot knows is fine, so at most once in 15 seconds."""
+        p_key = player.lower()
+        if (
+            self._snapshot_activity.get(p_key, {}).get("state", "ACTIVE") != "ACTIVE" or p_key in self._player_chat_busy
+            or now < self._idle_retry_at.get(p_key, 0.0) or now - self.chat_rate_limit.get(p_key, 0.0) < 20.0
+            or self._is_player_near_hostile_roaming(player)
+        ):
+            return False
+        self._idle_retry_at[p_key] = now + 15.0
+        p = sanitize_player(player)
+        act = await self._query_player_activity(p, live=True)
+        if act["state"] != "ACTIVE" or "failed" in (await self.rcon.command(f"execute if entity @a[name={p},tag=!{QUIET_TAG}]") or ""):
+            return False
+        return self._idle_words.can_speak(npc_id, p, dist=dist, in_combat=act["in_combat"] or act["hostile_near"], now=now)
+
+    async def _tick_idle_words(self, now: float) -> None:
+        """A worker greets its returning owner; a companion has a word after a won fight or at dusk. Positions come from the
+        snapshot; an older server mod sends none, and then nobody speaks unasked."""
+        reach = self._idle_words.max_dist
+        for wid, info in list(self._active_workers.items()):
+            owner = next((o for o in self.online_players if o.lower() == info["owner"].lower()), "")
+            me, him, key = self._snapshot_bot_positions.get(info["mc_name"].lower()), self.player_positions.get(owner), (wid, info["owner"].lower())
+            if not me:
+                continue
+            dist = self._dist(me[:3], him[:3]) if him and him[3] == me[3] else math.inf
+            if dist > reach:
+                self._near_at.setdefault(key, 0.0)
+                continue
+            away = now - self._near_at.get(key, now)
+            if away >= self._idle_words.cooldown_sec and self._idle_words.ready(wid, owner, now):
+                if not await self._open_to_talk(wid, owner, dist, now):
+                    continue  # he is still owed the greeting
+                try:
+                    line = await self._greeting_line(owner, wid, info["worker_type"])
+                except (WorkerRefused, WorkerUnreachable) as exc:
+                    log.info("%s has no news for %s: %s", wid, owner, exc)
+                    line = ""
+                if line:
+                    await self._worker_say(owner, wid, line, ambient=True)
+                for other, o_key in list(self._near_at):  # one greeting for each return, however many work here
+                    if o_key == key[1]:
+                        self._near_at[(other, o_key)] = now
+            self._near_at[key] = now
+        for act in [a for a in self.active_roaming.values() if a.is_companion]:
+            kind, until = self._companion_moment.get(act.owner_player.lower(), ("", 0.0))
+            pos = self.player_positions.get(act.owner_player)
+            if now >= until:
+                self._companion_moment.pop(act.owner_player.lower(), None)
+            if now >= until or not pos or pos[3] != act.dimension:
+                continue
+            if await self._open_to_talk(act.npc_id, act.owner_player, self._dist(pos[:3], (act.x, act.y, act.z)), now):
+                del self._companion_moment[act.owner_player.lower()]
+                cfg, p = self.roaming_cfgs[act.npc_id], sanitize_player(act.owner_player)
+                line = self._pick_variant(act.npc_id, f"remark_{kind}", self.lore.remarks[act.npc_id][kind]).replace("{player}", p)
+                await self.rcon.npc_say(
+                    p, act.display_name, cfg["title"], cfg["chat_color"], line, cfg["icon"],
+                    to_player=p, bubble_host=act.mc_name, ambient=True,
+                )
+
+    async def _greeting_line(self, owner: str, wid: str, wtype: str) -> str:
+        """What he lacks, else what he did since the owner last heard of it, else a plain greeting."""
+        contract = await self._worker_contract(owner, wtype) if wtype != "kestrel" else None
+        if contract:
+            if self._caving(contract):
+                return ""  # they are on the road together
+            if contract.get("paused") == "true":
+                return await self._stop_line(contract, contract.get("reason", "other"))
+            step = await self._worker_next_step(contract)
+            if step != self._wmsg("next_none"):
+                return step
+            if contract.get("need"):
+                return self._wmsg("state_stuck", why=self._why_text(contract["need"]))
+            key, units = f"worker_seen:{contract['id']}", int(contract.get("units", 0))
+            seen = await self.memory.get_kv(key)
+            await self.memory.set_kv(key, [units, int(contract.get("wages", 0))])
+            line = self._idle_words.format_template(self._worker_char(wid), units - seen[0]) if seen and units > seen[0] else ""
+            if line:
+                return line
+        return self.lore.greeting(wid, sanitize_player(owner), self._pick_variant)
 
     async def _wake_next_worker(self, now: float) -> None:
         wid, owner, wtype = self._worker_wake_queue.pop(0)
