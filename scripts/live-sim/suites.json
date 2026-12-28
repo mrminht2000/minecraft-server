@@ -1,1 +1,1 @@
-[{"name": "smoke"}]
+[{"name": "nav_obstacles", "director": "off"}, {"name": "nav_hazards", "director": "off"}, {"name": "nav_pranks", "director": "off"}, {"name": "nav_follow", "director": "off"}, {"name": "nav_world", "level": "normal", "seed": "20261228", "director": "off"}]

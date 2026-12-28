@@ -2,6 +2,7 @@ package dev.nguyenngocminh.mc1.humanai;
 
 import carpet.fakes.ServerPlayerInterface;
 import carpet.helpers.EntityPlayerActionPack;
+import dev.nguyenngocminh.mc1.humanai.mixin.ActionPackMoveAccessor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -50,6 +51,7 @@ public final class HumanAiController {
     private static final double WARNING_RANGE = 22.0;
     private static final double PATROL_EYE_CONTACT_RANGE = 14.0;
     private static final double MELEE_REACH = 3.35;
+    private static final double CATCH_UP_DISTANCE = 8.0; // a companion this far behind sprint-jumps
 
     private HumanAiController() {
     }
@@ -259,7 +261,7 @@ public final class HumanAiController {
 
         // Open wooden doors & fence gates naturally when moving around villages/bases
         if (state.doorCooldownTicks == 0 && state.tickAge % 5 == 0) {
-            tryOpenDoorAhead(bot, state, state.currentYaw);
+            tryOpenDoorAhead(bot, state, manager, state.currentYaw);
         }
 
         // HP.3 (P-11): Intentional stillness (drawing bow/crossbow/trident, shielding, eating, pause, look-focus) NEVER counts as stuck!
@@ -273,7 +275,7 @@ public final class HumanAiController {
                 || state.pauseTicks > 0
                 || state.lookFocusTicks > 0;
         Vec3 curPos = bot.position();
-        boolean verticalMode = bot.isInWater() || bot.onClimbable();
+        boolean verticalMode = NpcNavigator.movesVertically(bot);
         if (intentionalStill) {
             state.stuckTicks = 0;
             state.anchorStuckTicks = 0;
@@ -324,6 +326,36 @@ public final class HumanAiController {
             case COMPANION_FOLLOW -> tickCompanion(bot, pack, state, manager, false);
             case COMPANION_GUARD -> tickCompanion(bot, pack, state, manager, true);
         }
+        if (manager == null || !manager.isWalkingNow(bot)) { // steps of a planned path are safe already and may lead down
+            keepFooting(bot, pack, state);
+        }
+    }
+
+    /** Circling, backing off and charging never end in lava or a pit. */
+    private static void keepFooting(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state) {
+        if (!bot.onGround() || bot.isPassenger() || bot.isInWater() || bot.isInLava()
+                || HumanPathfinder.isDangerousBlock(bot.level().getBlockState(bot.blockPosition().below()))) {
+            return;
+        }
+        ActionPackMoveAccessor keys = (ActionPackMoveAccessor) (Object) pack;
+        float f = keys.mc1$forward();
+        float s = keys.mc1$strafing();
+        if ((f == 0.0f && s == 0.0f) || !isUnsafeStep(bot, f, s)) {
+            return;
+        }
+        float[] safe = H0NavigatorPolicy.safeMove(f, s, new boolean[]{
+                true, isUnsafeStep(bot, f, -s), isUnsafeStep(bot, f, 0.0f), isUnsafeStep(bot, 0.0f, s)});
+        if (s != 0.0f && safe[1] == -s) {
+            state.strafeDir = -state.strafeDir;
+        }
+        pack.setForward(safe[0]);
+        pack.setStrafing(safe[1]);
+        pack.setSprinting(false);
+    }
+
+    private static boolean isUnsafeStep(ServerPlayer bot, float forward, float strafe) {
+        double yaw = bot.getYRot() - Math.toDegrees(Math.atan2(strafe, forward));
+        return NpcNavigator.isUnsafeGroundAhead(bot, yaw, 3);
     }
 
     // =========================================================================
@@ -461,6 +493,7 @@ public final class HumanAiController {
         }
         if (distOwner > 4.2) {
             if (v2) {
+                state.navSession.hurry = distOwner > CATCH_UP_DISTANCE;
                 manager.getNavigator().stepToward(
                         bot, state.navSession, owner.position(), 3.2, distOwner > 6.5, false,
                         state.ownerName == null ? "" : state.ownerName.toLowerCase(java.util.Locale.ROOT),
@@ -829,7 +862,7 @@ public final class HumanAiController {
             pack.setForward(-1.0f);
             pack.setStrafing(state.strafeDir * 0.5f);
             pack.setSprinting(false);
-        } else if (dist > 2.8 && isHazardAhead(bot, state.currentYaw)) {
+        } else if (dist > 2.8 && (isHazardAhead(bot, state.currentYaw) || !isDirectWaySafe(bot, state, mob))) {
             // Lava, a drop or a wall: look for a way around, or let the mob come
             if (manager != null) {
                 moveTowardPoint(bot, pack, state, manager, mob.position(), false);
@@ -926,29 +959,20 @@ public final class HumanAiController {
         ServerLevel level = bot.level();
         BlockPos goalBlock = BlockPos.containing(dest.x, dest.y, dest.z);
         boolean goalMoved = state.lastPathGoal == null || state.lastPathGoal.distSqr(goalBlock) > 6.25;
-        if (H0NavigatorPolicy.shouldRepath(
+        if (NpcNavigator.maySearch(bot, state.navPath, state.navIndex) && H0NavigatorPolicy.shouldRepath(
                 state.navPath.isEmpty(), goalMoved, state.tickAge - state.lastPathTick, state.key.hashCode())) {
-            List<BlockPos> path = HumanPathfinder.findPath(
-                    level, bot.blockPosition(), goalBlock, 1400, NpcWaterHelper.hasWaterBreathing(bot),
-                    manager.getNavigator().getGlobalBudget(), manager.getServerTick()
+            List<BlockPos> path = manager.getNavigator().findPathLoadedOnly(
+                    level, bot.blockPosition(), goalBlock, 1200, NpcWaterHelper.hasWaterBreathing(bot),
+                    null, manager.getServerTick()
             );
-            if (path != null) {
+            state.lastPathTick = state.tickAge;
+            if (!path.isEmpty() || state.navIndex >= state.navPath.size()) {
                 state.navPath = path;
                 state.navIndex = 0;
-                state.lastPathTick = state.tickAge;
                 state.lastPathGoal = goalBlock;
             }
         }
-
-        while (state.navIndex < state.navPath.size()) {
-            BlockPos wp = state.navPath.get(state.navIndex);
-            double hDist = Math.hypot((wp.getX() + 0.5) - bot.getX(), (wp.getZ() + 0.5) - bot.getZ());
-            if (hDist < 0.72 && Math.abs(wp.getY() - bot.getY()) <= 1.25) {
-                state.navIndex++;
-            } else {
-                break;
-            }
-        }
+        state.navIndex = NpcNavigator.advance(bot, state.navPath, state.navIndex);
 
         // Capability-based Unstuck (HP.3/HP.4): shared cooldown, out-of-combat 5s/12m instant vs combat HP.3 table/8m/telegraph!
         boolean inCombatNow = HpBlinkPolicy.isNpcInCombat(
@@ -1028,7 +1052,9 @@ public final class HumanAiController {
         double dx = steer.x - bot.getX();
         double dz = steer.z - bot.getZ();
         float yaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0);
-        smoothLookYawPitch(bot, pack, state, yaw, 0.0f, 18.0f);
+        // Fighters look back at their target every tick, so a slow turn would never end; on a ladder there is no time for one
+        smoothLookYawPitch(bot, pack, state, yaw, 0.0f,
+                bot.onClimbable() ? 180.0f : (state.navIndex < state.navPath.size() ? 60.0f : 18.0f));
 
         if (bot.isPassenger() && bot.getVehicle() instanceof LivingEntity mount && mount.entityTags().contains("mc1_mount")) {
             steerMountToward(bot, mount, steer, sprint);
@@ -1036,27 +1062,36 @@ public final class HumanAiController {
         }
 
         if (state.doorCooldownTicks == 0) {
-            if (HumanPathfinder.tryOpenDoorOrGate(level, bot, state.currentYaw)) {
+            if (manager.getNavigator().openAndTrackDoors(level, bot, state.currentYaw, manager.getServerTick())) {
                 state.doorCooldownTicks = 12;
             }
         }
 
         boolean usingPath = state.navIndex < state.navPath.size();
-        if (usingPath || !isHazardAhead(bot, state.currentYaw)) {
+        if (usingPath) {
+            manager.noteWalking(bot);
+            if (manager.getNavigator().takeStep(bot, pack, state.waterTracker, state.navPath, state.navIndex, sprint,
+                    state.isCompanion && bot.position().distanceTo(dest) > CATCH_UP_DISTANCE, state.waterTracker.swimUpActive, state.jumpCooldownTicks == 0, manager.getServerTick())) {
+                state.jumpCooldownTicks = 7;
+            }
+            if (Math.abs(wrapDegrees(yaw - state.currentYaw)) > 50.0f && bot.onGround()) {
+                pack.setForward(0.0f); // still turning: do not walk off a ledge meanwhile
+            }
+        } else if (!isHazardAhead(bot, state.currentYaw)) {
             pack.setForward(1.0f);
             pack.setStrafing(0.0f);
             pack.setSprinting(sprint);
-            boolean stepUp = usingPath && (state.navPath.get(state.navIndex).getY() > bot.getY() + 0.35);
-            if (!state.waterTracker.swimUpActive) {
-                if (bot.onGround() && state.jumpCooldownTicks == 0 && (stepUp || bot.horizontalCollision)) {
-                    triggerJump(pack, state, 7);
-                } else {
-                    tryObstacleJump(bot, pack, state, state.currentYaw);
-                }
+            if (bot.onGround() && state.jumpCooldownTicks == 0 && bot.horizontalCollision) {
+                triggerJump(pack, state, 7);
+            } else {
+                tryObstacleJump(bot, pack, state, state.currentYaw);
             }
         } else {
-            pack.setForward(0.25f);
-            pack.setStrafing(state.strafeDir * 0.85f);
+            // No way on foot. A fighter in sight of the enemy keeps moving, everybody else stands still, so that being stuck is noticed
+            Entity foe = state.stance == HumanAiState.Stance.HOSTILE && state.targetUuid != null ? level.getEntity(state.targetUuid) : null;
+            boolean fighting = foe != null && bot.hasLineOfSight(foe);
+            pack.setForward(fighting ? 0.25f : 0.0f);
+            pack.setStrafing(fighting ? state.strafeDir * 0.85f : 0.0f);
             pack.setSprinting(false);
         }
     }
@@ -1083,8 +1118,8 @@ public final class HumanAiController {
         }
     }
 
-    private static void tryOpenDoorAhead(ServerPlayer bot, HumanAiState state, float yawDeg) {
-        if (HumanPathfinder.tryOpenDoorOrGate(bot.level(), bot, yawDeg)) {
+    private static void tryOpenDoorAhead(ServerPlayer bot, HumanAiState state, HumanAiManager manager, float yawDeg) {
+        if (manager.getNavigator().openAndTrackDoors(bot.level(), bot, yawDeg, manager.getServerTick())) {
             state.doorCooldownTicks = 25;
         }
     }
@@ -2173,7 +2208,8 @@ public final class HumanAiController {
             pack.setForward(0.0f);
             pack.setStrafing(state.strafeDir * 0.75f);
         } else if (dist > (useSpearJab ? 4.55 : 4.2)) {
-            if (!bot.hasLineOfSight(target) || isHazardAhead(bot, state.currentYaw) || state.stuckTicks >= 12) {
+            if (!bot.hasLineOfSight(target) || isHazardAhead(bot, state.currentYaw) || state.stuckTicks >= 12
+                    || !isDirectWaySafe(bot, state, target)) {
                 moveTowardPoint(bot, pack, state, manager, target.position(), true);
             } else {
                 pack.setForward(1.0f);
@@ -2557,35 +2593,45 @@ public final class HumanAiController {
         }
     }
 
+    /** A wall, a danger or a deep drop one step ahead. */
     private static boolean isHazardAhead(ServerPlayer bot, float yawDeg) {
         ServerLevel level = bot.level();
-        double rad = Math.toRadians(yawDeg);
-        double fx = -Math.sin(rad);
-        double fz = Math.cos(rad);
-        double tx = bot.getX() + fx * 1.25;
-        double tz = bot.getZ() + fz * 1.25;
-        BlockPos aheadFeet = BlockPos.containing(tx, bot.getY() + 0.1, tz);
+        BlockPos aheadFeet = NpcNavigator.stepAhead(bot, yawDeg);
+        return (blocksMovement(level, aheadFeet) && blocksMovement(level, aheadFeet.above()))
+                || NpcNavigator.isUnsafeGroundAhead(bot, yawDeg, 4);
+    }
 
-        if (HumanPathfinder.isDangerousBlock(level.getBlockState(aheadFeet))
-                || HumanPathfinder.isDangerousBlock(level.getBlockState(aheadFeet.below()))) {
-            return true;
+    /** Is the ground on the straight line to the opponent safe, with room to weave? Looks again four times a second. */
+    private static boolean isDirectWaySafe(ServerPlayer bot, HumanAiState state, LivingEntity foe) {
+        if (state.tickAge - state.directWayTick < 5) {
+            return state.directWaySafe;
         }
-        if (blocksMovement(level, aheadFeet) && blocksMovement(level, aheadFeet.above())) {
-            return true;
-        }
-        boolean foundFloor = false;
-        for (int dy = 1; dy <= 4; dy++) {
-            BlockPos checkPos = aheadFeet.below(dy);
-            BlockState below = level.getBlockState(checkPos);
-            if (HumanPathfinder.isDangerousBlock(below)) {
-                return true;
+        state.directWayTick = state.tickAge;
+        state.directWaySafe = false;
+        double dx = foe.getX() - bot.getX();
+        double dz = foe.getZ() - bot.getZ();
+        double len = Math.max(0.01, Math.hypot(dx, dz));
+        double nx = dx / len;
+        double nz = dz / len;
+        BlockPos feet = bot.blockPosition();
+        for (int i = 1; i < Math.min(len, 12.0); i++) {
+            for (double side : new double[]{0.0, 0.8, -0.8}) {
+                BlockPos cell = BlockPos.containing(
+                        bot.getX() + nx * i - nz * side, feet.getY(), bot.getZ() + nz * i + nx * side);
+                if (side != 0.0 && blocksMovement(bot.level(), cell)) {
+                    continue; // a wall beside the way is no danger
+                }
+                BlockPos ground = NpcNavigator.groundNear(bot.level(), feet, cell);
+                if (ground == null) {
+                    return false;
+                }
+                if (side == 0.0) {
+                    feet = ground;
+                }
             }
-            if (blocksMovement(level, checkPos)) {
-                foundFloor = true;
-                break;
-            }
         }
-        return !foundFloor;
+        state.directWaySafe = true;
+        return true;
     }
 
     private static void tryBreakNaturalTrapBlocks(ServerPlayer bot, HumanAiState state, HumanAiManager manager) {
@@ -2996,7 +3042,8 @@ public final class HumanAiController {
             double heightDiff,
             BlockPos cageBlock
     ) {
-        HpCombatPolicy.CounterTactic tac = state.activeTactic;
+        HpCombatPolicy.CounterTactic tac = HpCombatPolicy.tacticUnderFire(
+                state.activeTactic, manager.getServerTick() - state.lastHitByRealPlayerTick, findHotbarItem(bot, Items.BOW) >= 0);
         if (tac == null) return false;
         switch (tac) {
             case INTERCEPT_CUTOFF -> {

@@ -1008,6 +1008,7 @@ public final class DorinCaveManager {
             }
             for (BlockPos n : next) {
                 if (!lvl.getBlockState(n.above()).getFluidState().isEmpty()) continue; // no diving
+                if (lvl.getBlockState(n.below()).is(Blocks.MAGMA_BLOCK)) continue;
                 double g = cur.g() + 1.0 + (lvl.getBlockState(n).getFluidState().isEmpty() ? 0.0 : 3.0);
                 if (g >= t.best.getOrDefault(n.asLong(), Double.MAX_VALUE)) continue;
                 t.best.put(n.asLong(), g);

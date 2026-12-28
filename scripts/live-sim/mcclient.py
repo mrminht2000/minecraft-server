@@ -8,6 +8,7 @@ Packet ids come from the server's own report (reports/packets.json), never from 
 from __future__ import annotations
 
 import json
+import math
 import socket
 import struct
 import threading
@@ -30,6 +31,11 @@ def varint(n: int) -> bytes:
 def mcstr(s: str) -> bytes:
     raw = s.encode("utf-8")
     return varint(len(raw)) + raw
+
+
+def java_text(raw: bytes) -> str:
+    """NBT strings are modified UTF-8: emoji arrive as two surrogates."""
+    return raw.decode("utf-8", "surrogatepass").encode("utf-16", "surrogatepass").decode("utf-16", "replace")
 
 
 class Buf:
@@ -68,13 +74,13 @@ class Buf:
             n = self.unpack("i")[0]
             return [self.unpack({7: "b", 11: "i", 12: "q"}[t])[0] for _ in range(n)]
         if t == 8:
-            return self.take(self.unpack("H")[0]).decode("utf-8", "replace")
+            return java_text(self.take(self.unpack("H")[0]))
         if t == 9:
             et, n = self.take(1)[0], self.unpack("i")[0]
             return [self.nbt(et) for _ in range(n)]
         out = {}
         while (ct := self.take(1)[0]) != 0:
-            key = self.take(self.unpack("H")[0]).decode("utf-8", "replace")
+            key = java_text(self.take(self.unpack("H")[0]))
             out[key] = self.nbt(ct)
         return out
 
@@ -105,10 +111,13 @@ class SimPlayer:
         self.names = {k: {v: n for n, v in ids.items()} for k, ids in self.ids.items()}
         self.state, self.threshold = "login", -1
         self.heard: list[tuple[float, str]] = []   # (time, text) of every chat line this player saw
-        self.pos = (0.0, 0.0, 0.0)
+        self.pos, self.rot = (0.0, 0.0, 0.0), (0.0, 0.0)
         self.health, self.deaths, self.unknown = 20.0, 0, []
         self.ready, self.closed, self.why = threading.Event(), False, ""
         self.lock = threading.Lock()
+        self.entities: dict[uuid.UUID, int] = {}   # what this client can see, for attack()
+        self.seq = 0
+        self.on_ground = True
 
     # --- wire -----------------------------------------------------------------------------------------------
     def _send(self, packet: str, body: bytes = b"") -> None:
@@ -184,6 +193,17 @@ class SimPlayer:
             self.why = self.why or repr(exc)
         self.closed = True
 
+    def _ticks(self) -> None:
+        """The server takes one position per client tick and ends the tick at client_tick_end."""
+        try:
+            while not self.closed:
+                time.sleep(0.05)
+                if self.state == "play":
+                    self._send("move_player_pos_rot", struct.pack(">dddffb", *self.pos, *self.rot, 1 if self.on_ground else 0))
+                    self._send("client_tick_end")
+        except OSError:
+            pass
+
     def _login_packet(self, name: str, buf: Buf) -> None:
         if name == "login_compression":
             self.threshold = buf.varint()
@@ -227,13 +247,14 @@ class SimPlayer:
             tid = buf.varint()
             x, y, z, _, _, _, yaw, pitch = buf.unpack("ddddddff")
             flags = buf.unpack("i")[0]
-            px, py, pz = self.pos
-            self.pos = (x + px * (flags & 1), y + py * (flags >> 1 & 1), z + pz * (flags >> 2 & 1))
-            self._send("accept_teleportation", varint(tid))
-            self._send("move_player_pos_rot", struct.pack(">dddffb", *self.pos, yaw, pitch, 1))
+            old = (*self.pos, *self.rot)
+            now = [v + old[i] * (flags >> i & 1) for i, v in enumerate((x, y, z, yaw, pitch))]
+            self.pos, self.rot = tuple(now[:3]), tuple(now[3:])
+            self._send("accept_teleportation", varint(tid) + struct.pack(">dddff", *now))
             if not self.ready.is_set():
                 if "player_loaded" in self.ids[("play", "serverbound")]:
                     self._send("player_loaded")
+                threading.Thread(target=self._ticks, daemon=True, name=f"tick-{self.name}").start()
                 self.ready.set()
         elif name == "set_health":
             self.health = buf.unpack("f")[0]
@@ -243,6 +264,9 @@ class SimPlayer:
                 self._send("client_command", varint(0))
                 if "player_loaded" in self.ids[("play", "serverbound")]:
                     self._send("player_loaded")
+        elif name == "add_entity":
+            eid = buf.varint()
+            self.entities[uuid.UUID(bytes=buf.take(16))] = eid
         elif name == "system_chat":
             text = plain(buf.nbt())
             overlay = buf.take(1)[0]
@@ -263,6 +287,31 @@ class SimPlayer:
 
     def command(self, text: str) -> None:
         self._send("chat_command", mcstr(text))
+
+    def look_at(self, x: float, y: float, z: float) -> None:
+        """Eyes on a point (sent with the next tick)."""
+        dx, dy, dz = x - self.pos[0], y - self.pos[1] - 1.62, z - self.pos[2]
+        self.rot = (math.degrees(math.atan2(-dx, dz)), -math.degrees(math.atan2(dy, math.hypot(dx, dz))))
+
+    def attack(self, target: uuid.UUID) -> bool:
+        """One hit, checked by the server for reach and cooldown like any player's hit. False = not in sight."""
+        eid = self.entities.get(target)
+        if eid is None:
+            return False
+        self._send("attack", varint(eid))
+        return True
+
+    def hotbar(self, slot: int) -> None:
+        self._send("set_carried_item", struct.pack(">h", slot))
+
+    def use(self, offhand: bool = False) -> None:
+        """Start using the held item: eat, block with a shield, draw a bow."""
+        self.seq += 1
+        self._send("use_item", varint(1 if offhand else 0) + varint(self.seq) + struct.pack(">ff", *self.rot))
+
+    def release(self) -> None:
+        self.seq += 1
+        self._send("player_action", varint(6) + bytes(8) + b"\x00" + varint(self.seq))
 
     def heard_since(self, t: float) -> list[str]:
         return [m for ts, m in list(self.heard) if ts >= t]

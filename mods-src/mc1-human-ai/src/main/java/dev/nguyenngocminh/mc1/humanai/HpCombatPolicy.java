@@ -133,6 +133,13 @@ public final class HpCombatPolicy {
         };
     }
 
+    /** Taking cover is an answer to being shot at. An opponent who only runs, or stands behind a house, is chased instead. */
+    public static CounterTactic tacticUnderFire(CounterTactic tactic, long ticksSinceHitByPlayer, boolean hasBow) {
+        boolean hides = tactic == CounterTactic.SEEK_COVER_FLANK || tactic == CounterTactic.REPOSITION_OFF_LINE
+                || (tactic == CounterTactic.RANGED_RETURN_FIRE && !hasBow);
+        return hides && ticksSinceHitByPlayer >= HpBlinkPolicy.IN_COMBAT_HIT_WINDOW_TICKS ? CounterTactic.INTERCEPT_CUTOFF : tactic;
+    }
+
     public static CounterTactic pickCounterTactic(CounterSituation situation, int rotationIdx) {
         CounterTactic[] seq = sequenceFor(situation);
         if (seq.length == 0) {

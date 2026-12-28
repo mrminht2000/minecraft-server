@@ -613,7 +613,7 @@ public final class NpcIdleLife {
         }
         double startDist = Math.hypot(s.bot.getX() - s.home.x, s.bot.getZ() - s.home.z);
         for (BlockPos cell : path) {
-            if (Math.abs(cell.getY() - prev.getY()) > 1
+            if (cell.distChessboard(prev) > 1 // a drop, or a jump over a gap
                     || !isWalkCell(level, cell)
                     || !NpcIdlePolicy.isWithinHome(cell.getX() + 0.5 - s.home.x, cell.getZ() + 0.5 - s.home.z, startDist)
                     || (isNarrow(level, cell) && !isAtHome(s, cell))) {

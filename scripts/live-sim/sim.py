@@ -16,6 +16,7 @@ import struct
 import sys
 import time
 import traceback
+import uuid
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -73,6 +74,7 @@ class Sim:
     # --- results -------------------------------------------------------------------------------------------
     def check(self, cid: str, ok: bool | None, detail: object = "") -> bool:
         """ok=None records a measurement without a verdict."""
+        ok = None if ok is None else bool(ok)
         self.results.append({"id": cid, "ok": ok, "detail": detail, "t": round(time.time() - self.t0, 1)})
         print({True: "PASS", False: "FAIL", None: "INFO"}[ok], cid, "|", str(detail)[:600], flush=True)
         self.save()
@@ -97,11 +99,15 @@ class Sim:
         m = re.search(rf"data: ({NUM})[a-zA-Z]?$", self.rcon(f"data get entity {name} {path}"))
         return float(m.group(1)) if m else None
 
+    def uuid(self, name: str) -> uuid.UUID | None:
+        m = re.search(r"\[I; (-?\d+), (-?\d+), (-?\d+), (-?\d+)\]", self.rcon(f"data get entity {name} UUID"))
+        return uuid.UUID(bytes=struct.pack(">4i", *map(int, m.groups()))) if m else None
+
     def is_block(self, x: int, y: int, z: int, block: str) -> bool:
         return "passed" in self.rcon(f"execute if block {x} {y} {z} {block}")
 
     def count(self, selector: str) -> int:
-        m = re.search(r"count: (\d+)", self.rcon(f"execute if entity {selector}"))
+        m = re.search(r"(?i)count: (\d+)", self.rcon(f"execute if entity {selector}"))
         return int(m.group(1)) if m else 0
 
     def mspt(self) -> float | None:

@@ -56,7 +56,9 @@ jobs:
           SEED: ${{ matrix.seed || '20261228' }}
           DIRECTOR: ${{ matrix.director || 'on' }}
         run: |
+          rm -rf sim-results/*   # old results of other suites would end up in this artifact and mix with theirs
           mkdir -p "${SIM_DATA}" "${SIM_OUT}" sim-ai && chmod -R 777 "${SIM_DATA}" sim-ai
+          exec > >(tee "${SIM_OUT}/setup.txt") 2>&1
           PW=$(openssl rand -hex 16); echo "::add-mask::${PW}"; echo "RCON_PASSWORD=${PW}" >> "${GITHUB_ENV}"
           grep -vE '^(RCON_PASSWORD|VELOCITY_SECRET|WORLD_SEED|WHITELIST_USERS|OPS_USERS)=' .env.example \
             | sed -E 's/^(AI_WORKER_(MIRA|TOMAS|ODETTE|DORIN|KESTREL)|AI_COMPANION_V2|BRAM_CONTRACT_V2|BRAM_MOVE_ENABLED|MC1_COMPANION_PVP)=.*/\1=true/' > .env
@@ -92,9 +94,8 @@ jobs:
           ${DC} exec -T mc rcon-cli list
           sudo chmod -R a+rwX "${SIM_DATA}"
           # Packet ids of this exact version, written by the server's own report generator
-          SRV=$(find "${SIM_DATA}" -maxdepth 3 -name '*server*.jar' -size +20M | head -1); echo "server jar: ${SRV}"
-          docker run --rm --user 0 -v "${SRV}:/s.jar:ro" -v "${RUNNER_TEMP}:/o" -w /tmp --entrypoint java itzg/minecraft-server:java25 \
-            -DbundlerMainClass=net.minecraft.data.Main -jar /s.jar --reports --output /o/gen > /dev/null
+          docker run --rm --user 0 -v "${SIM_DATA}:/d:ro" -v "${RUNNER_TEMP}:/o" -w /tmp --entrypoint bash itzg/minecraft-server:java25 -c \
+            'java -cp "$(find /d/versions /d/libraries -name "*.jar" | tr "\n" ":")" net.minecraft.data.Main --reports --output /o/gen | tail -5'
           cp "${RUNNER_TEMP}/gen/reports/packets.json" sim-results/packets.json
           if [ "${DIRECTOR}" = on ]; then ${DC} up -d --build --no-deps ai-director; sleep 15; fi
 

@@ -3,6 +3,7 @@ package dev.nguyenngocminh.mc1.humanai;
 import carpet.fakes.ServerPlayerInterface;
 import carpet.helpers.EntityPlayerActionPack;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -24,7 +25,9 @@ import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -60,6 +63,7 @@ public final class NpcNavigator {
         public UUID tempMountUuid = null;
         public boolean tempMountIsBoat = false;
         public Vec3 rescueAnchor = null;
+        public boolean hurry = false; // far behind: sprint jumps on straight ground
         public final NpcWaterHelper.WaterTracker waterTracker = new NpcWaterHelper.WaterTracker();
 
         public void resetPath() {
@@ -89,6 +93,7 @@ public final class NpcNavigator {
         final double g;
         final double f;
         final int submergedSteps;
+        final boolean noReturn; // behind a drop that nobody can jump back up
 
         Node(BlockPos pos, Node parent, double g, double f, int submergedSteps) {
             this.pos = pos;
@@ -96,8 +101,13 @@ public final class NpcNavigator {
             this.g = g;
             this.f = f;
             this.submergedSteps = submergedSteps;
+            this.noReturn = parent != null && (parent.noReturn || parent.pos.getY() - pos.getY() > 1);
         }
     }
+
+    private static final int MAX_DROP = 5; // costs an NPC one heart at most
+    private static final double CLIMB_SPEED = 0.1176; // a player on a ladder, blocks per tick
+    private static final double LOOK_AHEAD = 6.5; // how far a straight line may skip path cells
 
     private final H0NavigatorPolicy.TickNodeBudget globalBudget =
             new H0NavigatorPolicy.TickNodeBudget(H0NavigatorPolicy.DEFAULT_TICK_NODE_BUDGET);
@@ -141,7 +151,42 @@ public final class NpcNavigator {
         if (isClimbableBlock(feetState) || feetState.getFluidState().is(FluidTags.WATER)) {
             return !HumanPathfinder.isDangerousBlock(level.getBlockState(feet.below()));
         }
-        return HumanPathfinder.isSolidSafeFloor(level, feet.below());
+        return HumanPathfinder.isSolidSafeFloor(level, feet.below()) || level.getBlockState(feet.below()).is(Blocks.MAGMA_BLOCK);
+    }
+
+    /** Height of the ground an NPC stands on in this cell. Fences, walls and closed gates reach half a block higher. */
+    private static double groundTop(ServerLevel level, BlockPos feet) {
+        BlockPos below = feet.below();
+        VoxelShape floor = level.getBlockState(below).getCollisionShape(level, below);
+        BlockState at = level.getBlockState(feet);
+        boolean held = floor.isEmpty() || isClimbableBlock(at) || at.getFluidState().is(FluidTags.WATER);
+        return held ? feet.getY() : below.getY() + floor.max(Direction.Axis.Y);
+    }
+
+    /** Safe ground one step from `from` in this column: level, one up or one down. Null: a wall, a fence, a pit or a danger. */
+    static BlockPos groundNear(ServerLevel level, BlockPos from, BlockPos column) {
+        for (int dy : new int[]{0, 1, -1}) {
+            BlockPos feet = new BlockPos(column.getX(), from.getY() + dy, column.getZ());
+            if (isWalkableLoaded(level, feet)) {
+                boolean ok = !level.getBlockState(feet.below()).is(Blocks.MAGMA_BLOCK)
+                        && H0NavigatorPolicy.canRise(groundTop(level, from), groundTop(level, feet));
+                return ok ? feet : null;
+            }
+        }
+        return null;
+    }
+
+    /** Lava, fire, cactus... right beside the feet or beside the floor. */
+    private static boolean isHazardBeside(ServerLevel level, BlockPos feet) {
+        for (int i = 0; i < 4; i++) {
+            for (int dy = 0; dy >= -1; dy--) {
+                BlockPos side = feet.offset(DIRS_8[i][0], dy, DIRS_8[i][1]);
+                if (level.isLoaded(side) && HumanPathfinder.isDangerousBlock(level.getBlockState(side))) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     static BlockPos snapLoaded(ServerLevel level, BlockPos raw, int maxDy) {
@@ -185,13 +230,17 @@ public final class NpcNavigator {
         if (goal == null) {
             goal = snapLoaded(level, legGoal, 6);
         }
-        if (goal == null) {
-            for (int i = 0; i < 4; i++) {
-                goal = snapLoaded(level, legGoal.offset(DIRS_8[i][0], 0, DIRS_8[i][1]), 6);
-                if (goal != null) break;
-            }
+        for (int i = 0; i < 4 && goal == null; i++) {
+            goal = snapLoaded(level, legGoal.offset(DIRS_8[i][0], 0, DIRS_8[i][1]), 6);
         }
-        if (start == null || goal == null) {
+        if (goal == null) {
+            goal = legGoal; // in the air (a tower, a jump, a glider): get as close as the ground allows
+        }
+        for (int i = 0; i < DIRS_8.length && start == null; i++) {
+            BlockPos side = rawStart.offset(DIRS_8[i][0], 0, DIRS_8[i][1]);
+            start = isWalkableLoaded(level, side) ? side : null; // standing on the very edge of a block
+        }
+        if (start == null) {
             return List.of();
         }
         if (start.distManhattan(goal) <= 1) {
@@ -220,7 +269,7 @@ public final class NpcNavigator {
                 continue;
             }
             expanded++;
-            double h = heuristic(cur.pos, goal);
+            double h = heuristic(cur.pos, goal) + (cur.noReturn ? 8.0 : 0.0); // no jump into a pit just to stand a little closer
             if (h < closestH) {
                 closestH = h;
                 closest = cur;
@@ -233,12 +282,15 @@ public final class NpcNavigator {
             BlockState curBs = level.getBlockState(cur.pos);
             boolean curClimb = isClimbableBlock(curBs);
             boolean curWater = curBs.getFluidState().is(FluidTags.WATER);
-            if (curClimb || curWater) {
+            BlockState floorBs = level.getBlockState(cur.pos.below());
+            boolean wayDown = curClimb || isClimbableBlock(floorBs)
+                    || (floorBs.getBlock() instanceof TrapDoorBlock && isOpenablePassage(floorBs));
+            if (curClimb || curWater || wayDown) {
                 for (BlockPos vert : new BlockPos[]{cur.pos.above(), cur.pos.below()}) {
                     if (!level.isLoaded(vert) || !isWalkableLoaded(level, vert)) continue;
                     if (avoidCell != null && vert.equals(avoidCell)) continue;
-                    if (vert.getY() > cur.pos.getY() || curClimb) {
-                        double cost = curClimb ? H0NavigatorPolicy.climbableStepCost(true) : 1.35;
+                    if (vert.getY() > cur.pos.getY() ? (curClimb || curWater) : wayDown) {
+                        double cost = H0NavigatorPolicy.climbableStepCost(true);
                         int nextSub = (level.isLoaded(vert.above()) && level.getBlockState(vert.above()).getFluidState().is(FluidTags.WATER))
                                 ? (cur.submergedSteps + 1) : 0;
                         if (HpSwimPolicy.isSubmergedTooLong(nextSub, hasWaterBreathing)) continue;
@@ -263,14 +315,29 @@ public final class NpcNavigator {
                         continue;
                     }
                 }
-                BlockPos next = findStepLoaded(level, cur.pos, dx, dz, diag);
+                BlockPos next = findStepLoaded(level, cur.pos, dx, dz, diag, MAX_DROP);
+                if (!diag && !curWater && (next == null || next.getY() < cur.pos.getY())) {
+                    for (int gap = 1; gap <= H0NavigatorPolicy.MAX_LEAP_GAP; gap++) {
+                        double cost = leapCost(level, cur.pos, dx, dz, gap);
+                        if (cost < 0.0) break;
+                        if (Double.isInfinite(cost)) continue;
+                        BlockPos land = cur.pos.offset(dx * (gap + 1), 0, dz * (gap + 1));
+                        double ng = cur.g + cost;
+                        Double pg = bestG.get(land.asLong());
+                        if (!land.equals(avoidCell) && (pg == null || ng + 1e-4 < pg)) {
+                            bestG.put(land.asLong(), ng);
+                            open.add(new Node(land, cur, ng, ng + heuristic(land, goal) * 1.05, 0));
+                        }
+                        break;
+                    }
+                }
                 if (next == null) continue;
                 if (avoidCell != null && next.equals(avoidCell)) continue;
 
                 double stepCost = diag ? 1.414 : 1.0;
                 int dy = next.getY() - cur.pos.getY();
                 if (dy > 0) stepCost += 0.45;
-                else if (dy < 0) stepCost += 0.20 * (-dy);
+                else if (dy < 0) stepCost += 0.20 * (-dy) + (dy < -3 ? 16.0 : 0.0); // more than three blocks hurt
 
                 BlockState nFeet = level.getBlockState(next);
                 boolean feetW = nFeet.getFluidState().is(FluidTags.WATER);
@@ -286,6 +353,13 @@ public final class NpcNavigator {
                     stepCost += 0.35;
                 } else if (isClimbableBlock(nFeet)) {
                     stepCost += 0.35;
+                } else if (nFeet.is(Blocks.COBWEB) || level.getBlockState(next.above()).is(Blocks.COBWEB)) {
+                    stepCost += 8.0; // cutting through takes as long as eight steps
+                }
+                if (level.getBlockState(next.below()).is(Blocks.MAGMA_BLOCK)) {
+                    stepCost += 8.0; // hurts, but a few quick steps are better than no way at all
+                } else if (isHazardBeside(level, next)) {
+                    stepCost += 2.0;
                 }
 
                 double ng = cur.g + stepCost;
@@ -300,19 +374,55 @@ public final class NpcNavigator {
     }
 
     static BlockPos findStepLoaded(ServerLevel level, BlockPos from, int dx, int dz, boolean diag) {
+        return findStepLoaded(level, from, dx, dz, diag, 3);
+    }
+
+    private static BlockPos findStepLoaded(ServerLevel level, BlockPos from, int dx, int dz, boolean diag, int maxDrop) {
+        double top = groundTop(level, from);
         BlockPos flat = from.offset(dx, 0, dz);
-        if (isWalkableLoaded(level, flat)) return flat;
+        if (isWalkableLoaded(level, flat)) {
+            return H0NavigatorPolicy.canRise(top, groundTop(level, flat)) ? flat : null;
+        }
         BlockPos up1 = flat.above();
-        if (isPassableLoaded(level, from.above(2)) && isWalkableLoaded(level, up1)) return up1;
-        if (!diag) {
-            for (int drop = 1; drop <= 3; drop++) {
+        if (isPassableLoaded(level, from.above(2)) && isWalkableLoaded(level, up1)
+                && H0NavigatorPolicy.canRise(top, groundTop(level, up1))) {
+            return up1;
+        }
+        if (!diag && isPassableLoaded(level, flat) && isPassableLoaded(level, flat.above())) {
+            for (int drop = 1; drop <= maxDrop; drop++) {
                 BlockPos down = flat.below(drop);
-                if (isPassableLoaded(level, flat) && isPassableLoaded(level, flat.above()) && isWalkableLoaded(level, down)) {
-                    return down;
+                if (isWalkableLoaded(level, down)) {
+                    boolean badLanding = drop > 1 && (isHazardBeside(level, down)
+                            || level.getBlockState(down.below()).is(Blocks.POINTED_DRIPSTONE));
+                    return badLanding ? null : down;
+                }
+                if (!isPassableLoaded(level, down)) {
+                    return null; // e.g. a crust of magma over a cave
                 }
             }
         }
         return null;
+    }
+
+    /** Cost of a running jump over `gap` blocks, infinite when there is nothing to land on yet, negative when the way is blocked. */
+    private static double leapCost(ServerLevel level, BlockPos from, int dx, int dz, int gap) {
+        BlockPos over = from.offset(dx * gap, 0, dz * gap);
+        BlockPos land = over.offset(dx, 0, dz);
+        if (!isPassableLoaded(level, from.above(2)) || isWalkableLoaded(level, over)
+                || !isPassableLoaded(level, over) || !isPassableLoaded(level, over.above()) || !isPassableLoaded(level, over.above(2))) {
+            return -1.0;
+        }
+        if (!isWalkableLoaded(level, land) || !isPassableLoaded(level, land.above(2))
+                || groundTop(level, land) > groundTop(level, from) + 0.1) {
+            return Double.POSITIVE_INFINITY;
+        }
+        boolean lava = isHazardBeside(level, land);
+        for (int dy = 1; dy <= 4; dy++) {
+            BlockPos deep = over.below(dy);
+            lava |= level.isLoaded(deep) && HumanPathfinder.isDangerousBlock(level.getBlockState(deep));
+        }
+        double cost = H0NavigatorPolicy.leapCost(gap, lava);
+        return Double.isInfinite(cost) ? -1.0 : cost;
     }
 
     private static double heuristic(BlockPos a, BlockPos b) {
@@ -338,32 +448,161 @@ public final class NpcNavigator {
         double rad = Math.toRadians(yawDeg);
         double fx = -Math.sin(rad);
         double fz = Math.cos(rad);
-        String dimId = level.dimension().identifier().toString();
         boolean opened = false;
         for (double dist : new double[]{0.9, 1.4}) {
             for (double dy : new double[]{0.2, 1.1}) {
-                BlockPos ahead = BlockPos.containing(bot.getX() + fx * dist, bot.getY() + dy, bot.getZ() + fz * dist);
-                if (!level.isLoaded(ahead)) continue;
-                BlockState bs = level.getBlockState(ahead);
-                if (bs.getBlock() instanceof DoorBlock && bs.getBlock() != Blocks.IRON_DOOR
-                        && bs.hasProperty(DoorBlock.OPEN) && !bs.getValue(DoorBlock.OPEN)) {
-                    level.setBlock(ahead, bs.setValue(DoorBlock.OPEN, true), 10);
-                    doorCloses.recordOpened(dimId, ahead.getX(), ahead.getY(), ahead.getZ(), serverTick);
-                    opened = true;
-                } else if (bs.getBlock() instanceof FenceGateBlock
-                        && bs.hasProperty(FenceGateBlock.OPEN) && !bs.getValue(FenceGateBlock.OPEN)) {
-                    level.setBlock(ahead, bs.setValue(FenceGateBlock.OPEN, true), 10);
-                    doorCloses.recordOpened(dimId, ahead.getX(), ahead.getY(), ahead.getZ(), serverTick);
-                    opened = true;
-                } else if (bs.getBlock() instanceof TrapDoorBlock && bs.getBlock() != Blocks.IRON_TRAPDOOR
-                        && bs.hasProperty(TrapDoorBlock.OPEN) && !bs.getValue(TrapDoorBlock.OPEN)) {
-                    level.setBlock(ahead, bs.setValue(TrapDoorBlock.OPEN, true), 10);
-                    doorCloses.recordOpened(dimId, ahead.getX(), ahead.getY(), ahead.getZ(), serverTick);
-                    opened = true;
-                }
+                opened |= openPassage(level, BlockPos.containing(bot.getX() + fx * dist, bot.getY() + dy, bot.getZ() + fz * dist), serverTick);
             }
         }
         return opened;
+    }
+
+    private boolean openPassage(ServerLevel level, BlockPos pos, long serverTick) {
+        if (!level.isLoaded(pos)) return false;
+        BlockState bs = level.getBlockState(pos);
+        if (!isOpenablePassage(bs) || !bs.hasProperty(BlockStateProperties.OPEN) || bs.getValue(BlockStateProperties.OPEN)) {
+            return false;
+        }
+        level.setBlock(pos, bs.setValue(BlockStateProperties.OPEN, true), 10);
+        doorCloses.recordOpened(level.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ(), serverTick);
+        return true;
+    }
+
+    /**
+     * Keys for the next cell of a path, shared by every NPC on foot: walks, jumps up and over gaps, climbs, slides down,
+     * and slows down beside lava and in front of a drop. Returns true when a jump was started.
+     */
+    boolean takeStep(
+            ServerPlayer bot, EntityPlayerActionPack pack, NpcWaterHelper.WaterTracker keys,
+            List<BlockPos> path, int index, boolean sprint, boolean hurry, boolean swimUp, boolean jumpReady, long serverTick
+    ) {
+        ServerLevel level = bot.level();
+        BlockPos wp = index < path.size() ? path.get(index) : null;
+        double dx = wp == null ? 0.0 : wp.getX() + 0.5 - bot.getX();
+        double dz = wp == null ? 0.0 : wp.getZ() + 0.5 - bot.getZ();
+        double away = Math.hypot(dx, dz);
+        boolean lower = wp != null && wp.getY() < bot.getY() - 0.5;
+        boolean climbUp = wp != null && bot.onClimbable() && wp.getY() > bot.getY() + 0.05;
+        // Down a ladder: pushing against the shaft would climb it again. Falling onto the right cell: pushing on would leave it.
+        boolean swimming = bot.isInWater() || bot.isInLava();
+        boolean letDown = wp != null && !swimming && !bot.onGround()
+                && wp.getY() < bot.getY() - (bot.onClimbable() ? 0.1 : 1.3) && (bot.onClimbable() || away < 0.6);
+        boolean careful = wp != null && (isHazardBeside(level, wp) || wp.getY() <= bot.getY() - 1.9
+                || (index + 1 < path.size() && path.get(index + 1).getY() <= bot.getY() - 1.9));
+        if (wp != null && away < 1.6 && Math.abs(wp.getY() - bot.getY()) < 2.5) {
+            openPassage(level, wp, serverTick);
+            if (lower && away < 0.6 && openPassage(level, bot.blockPosition().below(), serverTick)) { // the trapdoor it stands on
+                return false;
+            }
+        }
+
+        pack.setSneaking(lower && away < 0.6 && (level.getBlockState(bot.blockPosition()).is(Blocks.SCAFFOLDING)
+                || level.getBlockState(bot.blockPosition().below()).is(Blocks.SCAFFOLDING)));
+        boolean noWay = wp == null && !swimming && isUnsafeGroundAhead(bot, bot.getYRot(), 3)
+                && !level.getBlockState(stepAhead(bot, bot.getYRot()).below()).getFluidState().is(FluidTags.WATER);
+        pack.setForward(noWay || letDown || (climbUp && away < 0.3) ? 0.0f : 1.0f);
+        pack.setStrafing(0.0f);
+        BlockPos from = index > 0 && index <= path.size() ? path.get(index - 1) : bot.blockPosition();
+        // A long jump needs the run-up. At an edge without a way a sprint would turn the next jump into a leap down
+        pack.setSprinting(!noWay && ((sprint && !careful) || (wp != null && from.distChessboard(wp) > 2)));
+
+        NpcWaterHelper.setSwimUp(bot, pack, keys, swimUp && swimming);
+        if (climbUp && !swimming) {
+            Vec3 v = bot.getDeltaMovement();
+            bot.setDeltaMovement(v.x, CLIMB_SPEED, v.z);
+            return false;
+        }
+        if (swimming || !bot.onGround()) {
+            return false;
+        }
+        boolean leap = away > 1.6 && !lower
+                && isGap(level, BlockPos.containing(bot.getX() + dx / away * 0.45, bot.getY() - 0.6, bot.getZ() + dz / away * 0.45));
+        boolean stepUp = wp != null && groundTop(level, wp) > bot.getY() + 0.65; // lower edges are walked up without a jump
+        // Only a clear, level line lets advance() pick a cell this far away: room for a sprint jump
+        boolean catchUp = hurry && sprint && !careful && !lower && !stepUp && away > 5.0 && away < LOOK_AHEAD + 1.0;
+        if (leap || (jumpReady && (stepUp || catchUp || bot.horizontalCollision))) {
+            pack.start(EntityPlayerActionPack.ActionType.JUMP, EntityPlayerActionPack.Action.once());
+            return true;
+        }
+        return false;
+    }
+
+    static BlockPos stepAhead(ServerPlayer bot, double yawDeg) {
+        double rad = Math.toRadians(yawDeg);
+        return BlockPos.containing(bot.getX() - Math.sin(rad) * 1.25, bot.getY() + 0.1, bot.getZ() + Math.cos(rad) * 1.25);
+    }
+
+    /** Something that hurts, or no floor within {@code reach} blocks below the feet, one step ahead. */
+    static boolean isUnsafeGroundAhead(ServerPlayer bot, double yawDeg, int reach) {
+        ServerLevel level = bot.level();
+        BlockPos ahead = stepAhead(bot, yawDeg);
+        for (int dy = 0; dy <= reach; dy++) {
+            BlockPos pos = ahead.below(dy);
+            BlockState bs = level.getBlockState(pos);
+            if (HumanPathfinder.isDangerousBlock(bs)) {
+                return true;
+            }
+            if (!bs.getCollisionShape(level, pos).isEmpty()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean isGap(ServerLevel level, BlockPos floor) {
+        return level.isLoaded(floor) && !HumanPathfinder.isSolidSafeFloor(level, floor);
+    }
+
+    /** False while in the air: a search from there would start in the gap below and turn the jump around. */
+    static boolean maySearch(ServerPlayer bot, List<BlockPos> path, int index) {
+        return index >= path.size() || bot.onGround() || bot.isInWater() || bot.isInLava() || bot.onClimbable();
+    }
+
+    /** Next cell to walk to: on once this one is reached (no corner is cut beside a hazard or a door), further on open ground. */
+    static int advance(ServerPlayer bot, List<BlockPos> path, int index) {
+        ServerLevel level = bot.level();
+        while (index < path.size()) {
+            BlockPos wp = path.get(index);
+            double away = Math.hypot(wp.getX() + 0.5 - bot.getX(), wp.getZ() + 0.5 - bot.getZ());
+            boolean tight = isHazardBeside(level, wp) || isOpenablePassage(level.getBlockState(wp))
+                    || (index + 1 < path.size() && isOpenablePassage(level.getBlockState(path.get(index + 1))));
+            if (away >= (tight ? 0.35 : 0.75) || Math.abs(wp.getY() - bot.getY()) > 1.25
+                    || (bot.onGround() && groundTop(level, wp) > bot.getY() + 0.65)) { // still below the step
+                break;
+            }
+            index++;
+        }
+        int far = index + 4;
+        return far < path.size() && isOpenLine(level, bot, path, index, far) ? far : index;
+    }
+
+    /** Straight, level and harmless from the NPC to a later cell: people do not follow a grid. */
+    private static boolean isOpenLine(ServerLevel level, ServerPlayer bot, List<BlockPos> path, int index, int far) {
+        BlockPos end = path.get(far);
+        for (int i = index; i < far; i++) {
+            if (path.get(i).getY() != end.getY()) return false;
+        }
+        double dx = end.getX() + 0.5 - bot.getX();
+        double dz = end.getZ() + 0.5 - bot.getZ();
+        double len = Math.hypot(dx, dz);
+        if (len > LOOK_AHEAD || len < 1.0 || bot.getY() < end.getY() - 0.6 || bot.getY() > end.getY() + 1.3) return false;
+        double top = groundTop(level, end);
+        for (double s = 0.5; s < len; s += 0.5) {
+            for (double side = -0.35; side < 0.5; side += 0.7) {
+                BlockPos cell = BlockPos.containing(bot.getX() + (dx * s - dz * side) / len, end.getY(), bot.getZ() + (dz * s + dx * side) / len);
+                BlockState at = level.isLoaded(cell) ? level.getBlockState(cell) : null;
+                if (at == null || !at.getFluidState().isEmpty() || at.is(Blocks.COBWEB) || isOpenablePassage(at) || isClimbableBlock(at)
+                        || !isWalkableLoaded(level, cell) || Math.abs(groundTop(level, cell) - top) > 0.6 || isHazardBeside(level, cell)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /** True while water or a ladder moves the NPC up and down; bobbing at the surface is no progress. */
+    static boolean movesVertically(ServerPlayer bot) {
+        return bot.onClimbable() || bot.isEyeInFluid(FluidTags.WATER);
     }
 
     /** Closes doors / fence gates / trapdoors previously opened by NPCs so livestock cannot escape. */
@@ -525,7 +764,7 @@ public final class NpcNavigator {
 
         // Stuck tracking reusing HpBlinkPolicy predicates
         Vec3 curPos = bot.position();
-        boolean verticalMode = bot.isInWater() || bot.onClimbable();
+        boolean verticalMode = movesVertically(bot);
         if (sess.lastPos != null && HpBlinkPolicy.isStuckStep(
                 curPos.x - sess.lastPos.x, curPos.y - sess.lastPos.y, curPos.z - sess.lastPos.z, verticalMode)) {
             sess.stuckTicks++;
@@ -546,7 +785,10 @@ public final class NpcNavigator {
         int effStuck = Math.max(sess.stuckTicks, sess.anchorStuckTicks);
         String botKey = bot.getScoreboardName().toLowerCase(Locale.ROOT);
         boolean blinkReady = manager.isNavBlinkReady(botKey);
-        H0NavigatorPolicy.UnstuckTier tier = H0NavigatorPolicy.selectUnstuckTier(effStuck, sess.unstuckTier, blinkReady, false);
+        // Climbing onto a temporary block does not help at the edge of a pit or lava, it only pushes the NPC in
+        boolean atEdge = effStuck >= H0NavigatorPolicy.STUCK_STEP_TICKS && bot.onGround()
+                && isUnsafeGroundAhead(bot, bot.getYRot(), 3);
+        H0NavigatorPolicy.UnstuckTier tier = H0NavigatorPolicy.selectUnstuckTier(effStuck, sess.unstuckTier, blinkReady, atEdge);
 
         if (tier != H0NavigatorPolicy.UnstuckTier.NONE) {
             if (executeUnstuckTier(bot, sess, goal, tier, ownerLower, manager, serverTick)) {
@@ -558,8 +800,8 @@ public final class NpcNavigator {
         BlockPos goalBlock = BlockPos.containing(goal);
         boolean goalMoved = sess.lastPathGoal == null || sess.lastPathGoal.distSqr(goalBlock) > 6.25;
         boolean legDone = !sess.navPath.isEmpty() && sess.navIndex >= sess.navPath.size();
-        if (legDone || H0NavigatorPolicy.shouldRepath(
-                sess.navPath.isEmpty(), goalMoved, serverTick - sess.lastPathTick, botKey.hashCode())) {
+        if (maySearch(bot, sess.navPath, sess.navIndex) && (legDone || H0NavigatorPolicy.shouldRepath(
+                sess.navPath.isEmpty(), goalMoved, serverTick - sess.lastPathTick, botKey.hashCode()))) {
             List<BlockPos> found = findPathLoadedOnly(
                     level, bot.blockPosition(), goalBlock, 1000,
                     NpcWaterHelper.hasWaterBreathing(bot), sess.avoidCell, serverTick
@@ -572,15 +814,7 @@ public final class NpcNavigator {
             }
         }
 
-        while (sess.navIndex < sess.navPath.size()) {
-            BlockPos wp = sess.navPath.get(sess.navIndex);
-            double hDist = Math.hypot((wp.getX() + 0.5) - bot.getX(), (wp.getZ() + 0.5) - bot.getZ());
-            if (hDist < 0.75 && Math.abs(wp.getY() - bot.getY()) <= 1.25) {
-                sess.navIndex++;
-            } else {
-                break;
-            }
-        }
+        sess.navIndex = advance(bot, sess.navPath, sess.navIndex);
 
         Vec3 steerTarget = (sess.navIndex < sess.navPath.size())
                 ? new Vec3(sess.navPath.get(sess.navIndex).getX() + 0.5, sess.navPath.get(sess.navIndex).getY() + 1.1, sess.navPath.get(sess.navIndex).getZ() + 0.5)
@@ -645,20 +879,9 @@ public final class NpcNavigator {
             openAndTrackDoors(level, bot, bot.getYRot(), serverTick);
         }
 
-        pack.setSneaking(false);
-        pack.setForward(1.0f);
-        pack.setStrafing(0.0f);
-        pack.setSprinting(sprint && dist > 4.5);
-
-        boolean stepUp = (sess.navIndex < sess.navPath.size()) && (sess.navPath.get(sess.navIndex).getY() > bot.getY() + 0.35);
-        if (bot.isInWater() || bot.isInLava()) {
-            NpcWaterHelper.setSwimUp(bot, pack, sess.waterTracker, true);
-        } else {
-            NpcWaterHelper.setSwimUp(bot, pack, sess.waterTracker, false);
-            if ((bot.onGround() || bot.onClimbable()) && sess.jumpCooldownTicks == 0 && (stepUp || bot.horizontalCollision || bot.onClimbable())) {
-                pack.start(EntityPlayerActionPack.ActionType.JUMP, EntityPlayerActionPack.Action.once());
-                sess.jumpCooldownTicks = 7;
-            }
+        if (takeStep(bot, pack, sess.waterTracker, sess.navPath, sess.navIndex, sprint && dist > 4.5, sess.hurry, true,
+                sess.jumpCooldownTicks == 0, serverTick)) {
+            sess.jumpCooldownTicks = 7;
         }
         return false;
     }

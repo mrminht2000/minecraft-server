@@ -363,6 +363,11 @@ public final class HumanAiManager {
         npcNavStates.computeIfAbsent(bot.getScoreboardName().toLowerCase(Locale.ROOT), k -> new NpcNavState()).lastWalkTick = serverTick;
     }
 
+    boolean isWalkingNow(ServerPlayer bot) {
+        NpcNavState ns = npcNavStates.get(bot.getScoreboardName().toLowerCase(Locale.ROOT));
+        return ns != null && ns.lastWalkTick == serverTick;
+    }
+
     public boolean isNavBlinkReady(String botName) {
         if (botName == null) return false;
         NpcNavState ns = npcNavStates.get(botName.toLowerCase(Locale.ROOT));

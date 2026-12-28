@@ -2315,16 +2315,12 @@ public final class BuilderJobManager {
         boolean goalMoved = job.lastPathGoal == null || job.lastPathGoal.distSqr(standGoal) > 9.0;
         if (H0NavigatorPolicy.shouldRepath(
                 job.navPath.isEmpty(), goalMoved, tickCounter - job.lastPathTick, job.botName.hashCode())) {
-            List<BlockPos> path = HumanPathfinder.findPath(level, bot.blockPosition(), standGoal, 1400,
+            job.navPath = managerRef.getNavigator().findPathLoadedOnly(level, bot.blockPosition(), standGoal, 1200,
                     NpcWaterHelper.hasWaterBreathing(bot) || NpcWaterHelper.isSubmergedHead(level, goal),
-                    managerRef == null ? null : managerRef.getNavigator().getGlobalBudget(),
-                    managerRef == null ? 0L : managerRef.getServerTick());
-            if (path != null) { // null: this tick's search budget is spent, keep the old path
-                job.navPath = path;
-                job.navIndex = 0;
-                job.lastPathTick = tickCounter;
-                job.lastPathGoal = standGoal;
-            }
+                    null, managerRef.getServerTick());
+            job.navIndex = 0;
+            job.lastPathTick = tickCounter;
+            job.lastPathGoal = standGoal;
         }
 
         Vec3 stepPos = Vec3.atBottomCenterOf(goal);
