@@ -3177,6 +3177,13 @@ public final class HumanAiManager {
             }
         }
         if (!(entity instanceof ServerPlayer victim)) {
+            if (entity != null && entity.entityTags().contains("mc1_mount") && source.getEntity() instanceof ServerPlayer by
+                    && !isFakeOrManagedPlayer(by) && !by.isCreative() && entity.getFirstPassenger() instanceof ServerPlayer rider) {
+                HumanAiState st = getState(rider.getScoreboardName());
+                if (st != null && st.stance == HumanAiState.Stance.WARNING) {
+                    turnHostile(st, by, damageTaken); // otherwise he sits there while somebody kills his horse
+                }
+            }
             return;
         }
         if (damageTaken <= 0.0f && !blocked) {
@@ -3337,17 +3344,7 @@ public final class HumanAiManager {
                         }
                     }
                     if (!botState.isCompanion) {
-                        botState.threatTable.addThreat(attributedPlayer.getUUID(), Math.max(0.5, damageTaken));
-                        if (botState.targetUuid == null) {
-                            botState.targetUuid = attributedPlayer.getUUID();
-                            botState.targetName = attributedPlayer.getScoreboardName();
-                        }
-                    }
-                    if (!botState.isCompanion && oldStance != HumanAiState.Stance.HOSTILE) {
-                        endRaid(botState); // the player has its attention now
-                        botState.stance = HumanAiState.Stance.HOSTILE;
-                        LOGGER.info("[MC1-HUMAN-AI] PROVOKED {} BY {} FROM {}",
-                                botState.botName, attributedPlayer.getScoreboardName(), oldStance.name());
+                        turnHostile(botState, attributedPlayer, damageTaken);
                     }
                     alertSquadmates(botState.policy.squadId, attributedPlayer);
 
@@ -3697,6 +3694,27 @@ public final class HumanAiManager {
             }
         }
         return true;
+    }
+
+    private void turnHostile(HumanAiState st, ServerPlayer by, float damage) {
+        st.threatTable.addThreat(by.getUUID(), Math.max(0.5, damage));
+        if (st.targetUuid == null) {
+            st.targetUuid = by.getUUID();
+            st.targetName = by.getScoreboardName();
+        }
+        if (st.stance != HumanAiState.Stance.HOSTILE) {
+            endRaid(st); // the player has its attention now
+            LOGGER.info("[MC1-HUMAN-AI] PROVOKED {} BY {} FROM {}", st.botName, by.getScoreboardName(), st.stance.name());
+            st.stance = HumanAiState.Stance.HOSTILE;
+        }
+    }
+
+    /** Monsters that a boss calls never turn on him or his allies (to them he is a player): they hunt the one he fights. */
+    public LivingEntity minionTarget(net.minecraft.world.entity.Mob mob, LivingEntity target) {
+        if (!(target instanceof ServerPlayer npc) || !mob.entityTags().contains("mc1_minion")) return target;
+        HumanAiState st = getState(npc.getScoreboardName());
+        if (st == null || st.isCompanion) return target;
+        return st.targetUuid == null ? null : mob.level().getPlayerByUUID(st.targetUuid);
     }
 
     /** Everyone who fought this player with the victor walks away, unless another player really fights them. */

@@ -204,14 +204,13 @@ from .personality import (
     is_guild_traitor,
     scale_trust_and_rep,
 )
-from .rcon_client import QUIET_TAG, AsyncRconClient, snbt_text
+from .rcon_client import QUIET_TAG, AsyncRconClient, listed_names, snbt_text
 
 log = logging.getLogger("mc1.director")
 
 POS_RE = re.compile(r"\[\s*(-?\d+(?:\.\d+)?)d?,\s*(-?\d+(?:\.\d+)?)d?,\s*(-?\d+(?:\.\d+)?)d?\s*\]")
 ROT_RE = re.compile(r"\[\s*(-?\d+(?:\.\d+)?)f?,\s*(-?\d+(?:\.\d+)?)f?\s*\]")
 DIM_RE = re.compile(r'"(minecraft:[a-z_]+)"')
-LIST_PLAYERS_RE = re.compile(r"online:\s*(.*)$")
 
 
 def _percentile(samples: list[float] | deque[float], pct: float) -> float | None:
@@ -1122,14 +1121,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             await self._end_spars_after_restart()
             # Check who is currently online in MC: if real players + live NPCs exist,
             # soft-adopt active NPCs instead of killing them in front of players during AI rolling updates!
-            raw_list = await self.rcon.command("list")
-            live_names: set[str] = set()
-            m_list = LIST_PLAYERS_RE.search(raw_list)
-            if m_list:
-                for token in m_list.group(1).split(","):
-                    name = token.strip()
-                    if name:
-                        live_names.add(name)
+            live_names = listed_names(await self.rcon.command("list"))
             live_lower = {n.lower() for n in live_names}
             live_real = {n for n in live_names if n.lower() not in self._managed_bot_names}
             live_bots = live_lower & self._managed_bot_names
@@ -1436,14 +1428,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
 
     async def refresh_online_players(self) -> set[str]:
         try:
-            resp = await self.rcon.command("list")
-            m = LIST_PLAYERS_RE.search(resp)
-            names: set[str] = set()
-            if m and m.group(1).strip():
-                for token in m.group(1).split(","):
-                    n = token.strip()
-                    if n and n.lower() not in self._managed_bot_names:
-                        names.add(n)
+            names = {n for n in listed_names(await self.rcon.command("list")) if n.lower() not in self._managed_bot_names}
             self.online_players = names
             return names
         except Exception as exc:  # noqa: BLE001
@@ -4493,8 +4478,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             )
             if is_gear_or_rare:
                 has_rare_drop = True
-            if killer and not basic_only and void_risk:
-                # Safe /give ONLY over The End Void so hard-earned End Boss loot never vanishes!
+            if killer and void_risk:
+                # Over the End void nothing lands: what the chat line promises goes straight to the player, scraps too
                 await self.rcon.command(f"give {killer} {item_spec} {count}")
             else:
                 # Physical Rarity-Glowing Item Drop on the ground so looting feels genuinely rewarding!

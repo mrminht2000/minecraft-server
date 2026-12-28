@@ -5,9 +5,12 @@
   "mixins": [
     "AbstractVillagerTradeMixin",
     "ActionPackMoveAccessor",
+    "AdvancementNpcMixin",
+    "AfkNpcMixin",
     "ChunkMapLevelAccessor",
     "ChunkMapNpcSpawnMixin",
     "ChunkMapSaveGuardMixin",
+    "ExperienceOrbNpcMixin",
     "FarmlandTrampleMixin",
     "LocalMobCapMixin",
     "MobDespawnNpcMixin",
@@ -16,8 +19,14 @@
     "NaturalSpawnerNpcMixin",
     "NpcFakeSpawnMixin",
     "NpcAuxiliarySpawnMixin",
+    "PatrolNpcMixin",
+    "PickupNpcMixin",
     "PlayerListBroadcastMixin",
+    "RandomPlayerNpcMixin",
+    "SculkShriekerNpcMixin",
     "SpawnStateMobCapMixin",
+    "TrialSpawnerNpcMixin",
+    "VillageSiegeNpcMixin",
     "VillagerTradeMixin"
   ],
   "injectors": {

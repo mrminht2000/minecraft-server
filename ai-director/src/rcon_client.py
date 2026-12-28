@@ -55,6 +55,11 @@ _READONLY_PREFIXES = (
 )
 
 
+def listed_names(reply: str | None) -> set[str]:
+    """Account names in the answer to `list`, without what a team or a mod puts in front ("[AFK] Anna", "✦ [God] Aetherion")."""
+    return {entry.split()[-1] for entry in (reply or "").partition("online:")[2].split(",") if entry.strip()}
+
+
 def is_readonly_command(cmd: str) -> bool:
     s = cmd.strip()
     if s in {"list", "difficulty", "humanai snapshot", "humanai builder list"}:

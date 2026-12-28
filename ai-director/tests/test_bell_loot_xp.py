@@ -231,6 +231,10 @@ class TestDirectorBellAndLoot(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(any("chestplate" in c for c in basic))
             for act in (_npc("rowan", 2, bandit=False), _npc("sera", 3, bandit=False, companion=True)):
                 self.assertFalse(any("experience_orb" in c or "chestplate" in c for c in await log_for(act)))
+            fallen = _npc("valkyr", 4)
+            fallen.dimension, fallen.y = "minecraft:the_end", -80.0
+            self.assertEqual(await log_for(fallen, basic=True), [], "nothing may be dropped into the void")
+            self.assertTrue(any(c.startswith("give P01 ") for c in rcon.log), "the scraps go to the player instead")
 
 
 class TestSkirmishSides(unittest.IsolatedAsyncioTestCase):

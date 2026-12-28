@@ -287,5 +287,8 @@ sequenceDiagram
 - `ChunkMapNpcSpawnMixin`: chunk chỉ có NPC ở gần không phải chunk sinh quái, và NPC không có phần giới hạn quái riêng (giống khán giả).
 - `NaturalSpawnerNpcMixin`: khoảng cách 24 và 128 block đo tới người chơi thật gần nhất. Sửa ở tham số của hai hàm kiểm tra vì Carpet đã `@Redirect` lệnh tính khoảng cách.
 - `MobDespawnNpcMixin`: quái biến mất theo khoảng cách tới người chơi thật.
-- Mỗi 200 tick đặt lại `TIME_SINCE_REST` cho mọi bot, nên Phantom không sinh vì NPC.
+- Mỗi 200 tick đặt lại `TIME_SINCE_REST` cho mọi bot, nên Phantom không sinh vì NPC. Essential Commands không coi NPC đứng yên là AFK (`AfkNpcMixin`).
+- NPC không nhận thành tựu, nên không hiện thông báo thành tựu của NPC (`AdvancementNpcMixin`).
+- Sự kiện chọn ngẫu nhiên một người chơi thì không bao giờ chọn NPC: đội tuần tra (`PatrolNpcMixin`), Wandering Trader và mèo hoang (`RandomPlayerNpcMixin`). NPC trong làng không gây zombie vây làng (`VillageSiegeNpcMixin`), giẫm Sculk Shrieker không gọi Warden (`SculkShriekerNpcMixin`), đứng cạnh trial spawner không kích hoạt và không làm tăng quái (`TrialSpawnerNpcMixin`).
+- NPC không nhặt đồ và kinh nghiệm dưới đất (`PickupNpcMixin`, `ExperienceOrbNpcMixin`), trừ thợ được thuê vẫn nhặt đồ (Dorin nhận đuốc bạn ném cho).
 - Lồng sinh quái (spawner block) vẫn hoạt động khi có NPC trong 16 block, như vanilla.

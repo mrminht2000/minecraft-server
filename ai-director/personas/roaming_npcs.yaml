@@ -2090,7 +2090,7 @@ combat_bark_archetypes:
       - "Stone bars cannot cage resolve, {player}."
     SHIELDED:
       - "Hiding behind oak? Lower it and strike!"
-      - "My axe hungers for stubborn shields."
+      - "Stubborn shields only tire the arm that holds them."
     PLAYER_HEALS:
       - "Mend your breath. I await your blade."
       - "Swallow gold while you still have time."
@@ -2099,7 +2099,7 @@ combat_bark_archetypes:
       - "By iron, that blow rang true!"
     COMBO:
       - "Pressing forward! Guard up, {player}!"
-      - "Feel the weight of knightly steel!"
+      - "Feel the weight of true steel!"
     NPC_LOW:
       - "I yield no ground while I breathe!"
       - "My plate bends, my oath stands!"

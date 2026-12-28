@@ -26,7 +26,7 @@ from .log_watcher import LogEvent
 from .fallback_engine import asks_buyer, who_sells
 from .lore import asks_weather, chat_topic, is_question_like
 from .personality import is_guild_traitor
-from .rcon_client import MAX_RCON_CMD_BYTES, QUIET_TAG
+from .rcon_client import MAX_RCON_CMD_BYTES, QUIET_TAG, listed_names
 from .worker_chat import (
     WorkerProactiveLimiter,
     CHANGING_INTENTS,
@@ -650,8 +650,7 @@ class WorkerDeskMixin:
     # ------------------------------------------------------------------ the bot itself
 
     async def _online_names(self) -> set[str]:
-        raw = await self.rcon.command("list") or ""
-        return {n.strip().lower() for n in raw.split(":", 1)[-1].split(",") if n.strip()}
+        return {n.lower() for n in listed_names(await self.rcon.command("list"))}
 
     @npc_operation
     async def _spawn_worker(self, wid: str, owner: str, wtype: str, pos: tuple[float, float, float, str]) -> bool:

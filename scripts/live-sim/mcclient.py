@@ -310,6 +310,7 @@ class SimPlayer:
         self._send("use_item", varint(1 if offhand else 0) + varint(self.seq) + struct.pack(">ff", *self.rot))
 
     def release(self) -> None:
+        """Stop using the item. RELEASE_USE_ITEM is 6 in 26.4.1; 5 is DROP_ITEM and throws the sword away."""
         self.seq += 1
         self._send("player_action", varint(6) + bytes(8) + b"\x00" + varint(self.seq))
 

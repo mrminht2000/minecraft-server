@@ -1,0 +1,248 @@
+"""Many fights of a simulated person against every PvP NPC, spawned by the director exactly as in production."""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+import random
+import re
+import threading
+import time
+
+from fighter import Eyes, Fighter, Human, LogTail, dress, reach
+from sim import Rcon
+
+FLOOR = 62          # feet height on the raised flat world (env/<suite>.env: SIM_GENERATOR)
+TIER = {"garrett": 1, "riven": 2, "vexia": 3, "morrigan": 3, "corvus": 3, "thalassa": 3, "zahir": 3, "bjorn": 3, "kiana": 3,
+        "sylas": 3, "kaelen": 4, "malakor": 3, "ignis": 4, "valkyr": 4, "malrec": 5}
+NETHER, END = ("malakor", "ignis"), ("valkyr", "malrec")
+GEAR = {"iron": 2, "iron+": 2, "diamond": 4, "netherite": 5}
+
+
+class Shared:
+    """One RCON connection for all threads: the server mixes the answers of commands that run at the same time."""
+
+    def __init__(self) -> None:
+        self.rc, self.lock = Rcon(os.environ["RCON_PASSWORD"]), threading.Lock()
+
+    def __call__(self, text: str) -> str:
+        with self.lock:
+            return self.rc(text)
+
+
+_shared: Shared | None = None
+
+
+def rcon() -> Shared:
+    global _shared
+    _shared = _shared or Shared()
+    return _shared
+
+
+def tasks(rounds: int, skills=(0.6,), kits=("iron", "diamond", "netherite"), ids=tuple(TIER)) -> list[tuple]:
+    out = [(n, k, s) for r in range(rounds) for n in ids for k in kits for s in skills if TIER[n] <= GEAR[k] + 1]
+    return out
+
+
+class Lane:
+    def __init__(self, i: int, dim: str) -> None:
+        self.i, self.dim = i, dim
+        self.x, self.y, self.z = {"overworld": (i * 260, FLOOR, 0), "the_nether": (i * 260, 90, 0), "the_end": (3000 + i * 260, 80, 0)}[dim]
+
+    def build(self, rc) -> None:
+        if self.dim == "overworld":
+            return
+        d, x, y, z, r = f"minecraft:{self.dim}", self.x, self.y, self.z, 47
+        rc(f"execute in {d} run forceload add {x - r} {z - r} {x + r} {z + r}")
+        for _ in range(30):
+            if "passed" in rc(f"execute in {d} if loaded {x + r} {y} {z + r} if loaded {x - r} {y} {z - r}"):
+                break
+            time.sleep(1)
+        floor = "minecraft:netherrack" if self.dim == "the_nether" else "minecraft:end_stone"
+        rc(f"execute in {d} run fill {x - r} {y - 1} {z - r} {x + r} {y - 1} {z + r} {floor}")
+        for dy in range(0, 12, 3):
+            rc(f"execute in {d} run fill {x - r} {y + dy} {z - r} {x + r} {y + dy + 2} {z + r} minecraft:air")
+
+
+def enter(sim, rc, lane: Lane, name: str) -> Fighter:
+    p = Fighter(name, sim.packets).join()
+    sim.players.append(p)
+    rc(f"gamemode survival {name}")
+    rc(f"execute in minecraft:{lane.dim} run tp {name} {lane.x + .5} {lane.y} {lane.z + .5}")
+    time.sleep(1.5)
+    p.floor = lane.y
+    return p
+
+
+def call_npc(sim, rc, eyes: Eyes, p: Fighter, npc: str, lane: Lane, dist: float = 9.0) -> str | None:
+    """Through the director's own operator command, then moved into the arena."""
+    bot, t = npc.capitalize(), time.time()
+    p.say(f"!npc spawn_roaming {npc}")
+    if not sim.wait(lambda: eyes.seen.get(bot, 0) > t + 0.3, 60):
+        return None
+    time.sleep(2.5)             # equipment and brain follow the body
+    rc(f"execute in minecraft:{lane.dim} run tp {bot} {lane.x + .5 + dist} {lane.y} {lane.z + .5}")
+    return bot
+
+
+def fight(sim, rc, eyes, log, lane, name, npc, kit, skill, tweak, seed, limit=200.0) -> dict:
+    rng = random.Random(seed)
+    p = enter(sim, rc, lane, name)
+    gaps = dress(rc, name, kit)
+    out = {"npc": npc, "kit": kit, "skill": skill, "tweak": tweak, "player": name}
+    try:
+        bot = call_npc(sim, rc, eyes, p, npc, lane)
+        if not bot:
+            return {**out, "end": "no_spawn"}
+        for attr, value in tweak.items():       # what if? e.g. {"attack_speed": 3.2}; vanilla base is 4
+            rc(f"attribute {bot} minecraft:{attr} base set {value}")
+        uid = Sim_uuid(rc, bot)
+        out["npc_hp"] = eyes.hp.get(bot)
+        out["gear"] = re.findall(r"minecraft:(\w+_(?:sword|axe|chestplate|leggings|boots|spear)|mace|trident|bow|crossbow|shield|totem\w*)",
+                                 rc(f"data get entity {bot} equipment") + rc(f"data get entity {bot} Inventory"))
+        time.sleep(1.0)
+        brain = Human(eyes, bot, uid, skill, rng, gaps)
+        t0, trace = time.time(), []
+        p.brain = brain
+        end = "timeout"
+        while time.time() - t0 < limit:
+            time.sleep(0.1)
+            now = time.time()
+            n, h = eyes.pos.get(bot), eyes.hp.get(bot)
+            if n:
+                trace.append((now, p.pos, n, p.health, h))
+            if p.deaths:
+                end = "npc_wins"
+                break
+            if log.since(t0, f"KILLED {bot} "):
+                end = "player_wins"
+                break
+            if log.since(t0, f"DISENGAGE_NEUTRAL {bot} "):
+                end = "npc_leaves"
+                break
+            if p.closed:
+                end = "client_lost " + p.why
+                break
+            if eyes.seen.get(bot, 0) < now - 5:
+                end = "npc_vanished"
+                break
+        t1 = time.time()
+        p.brain, p.move = None, (0.0, 0.0, False, False)
+        p.stop_use()
+        rows = [r for r in trace if r[4] is not None]
+        started = next((r[0] for r in rows if r[4] < (out["npc_hp"] or 0) - 0.1 or r[3] < 19.9), t0)
+        fightrows = [r for r in rows if r[0] >= started]
+        far = sum(reach(r[1], r[2]) > 3.5 for r in fightrows)
+        still = 0
+        for a, b in zip(fightrows, fightrows[20:]):
+            if math.dist(a[2], b[2]) < 0.3 and reach(b[1], b[2]) > 4:
+                still += 1
+        landed = [next((round(h[3] - r[4], 1) for r in rows if h[0] + 0.05 < r[0] < h[0] + 0.6 and h[3] and r[4] < h[3] - 0.05), 0) for h in brain.hits]
+        heal = sum(max(0.0, b[4] - a[4]) for a, b in zip(fightrows, fightrows[1:]))
+        rep = next((json.loads(ln.split("MATCH_REPORT ", 1)[1]) for ln in log.since(t0, "MATCH_REPORT", f'"bot":"{bot}"')), {})
+        tele = [re.search(r"move=(\S+)", ln)[1] for ln in log.since(t0, f"TELEPORT {bot} ")]
+        skills = [ln.split(f"PVP_SKILL {bot} ", 1)[1].split()[0] for ln in log.since(t0, f"PVP_SKILL {bot} ")]
+        killed = log.since(t0, f"KILLED {bot} ")
+        out.update(end=end, secs=round(t1 - started, 1), hp_left=round(p.health if end == "player_wins" else 0, 1),
+                   npc_left=round((rows[-1][4] if rows else 0) if end != "player_wins" else 0, 1), healed=round(heal, 1),
+                   far=round(far / max(1, len(fightrows)), 2), still=round(still / max(1, len(fightrows)), 2),
+                   tele=tele, skills=skills, swings=brain.swings, landed=landed, reaches=[h[1] for h in brain.hits], charge=[h[2] for h in brain.hits], eaten=brain.eaten, kicks=p.kicks,
+                   mode=re.search(r"MODE (\S+)", killed[0])[1] if killed else "", report=rep, brain_error=p.brain_error)
+        # afterwards: loot, words, and does it leave?
+        t2 = time.time()
+        gone = sim.wait(lambda: eyes.seen.get(bot, 0) < time.time() - 1.5, 25 if end != "timeout" else 0.1)
+        out["npc_gone_after"] = round(eyes.seen.get(bot, t2) - t1, 1) if gone else None
+        if end == "player_wins":
+            time.sleep(1.5)
+            sel = f"execute in minecraft:{lane.dim} positioned {p.pos[0]:.1f} {p.pos[1]:.1f} {p.pos[2]:.1f} as "
+            out["ground"] = re.findall(r'id: "minecraft:(\w+)"', rc(sel + "@e[type=item,distance=..16] run data get entity @s Item"))
+        out["heard"] = [m[:220] for m in p.heard_since(t0) if not m.startswith("[bar]")][:14]
+        return out
+    finally:
+        p.leave()
+        rc(f"execute as @e[type=item] in minecraft:{lane.dim} positioned {lane.x} {lane.y} {lane.z} if entity @s[distance=..80] run kill @s")
+
+
+def Sim_uuid(rc, name):
+    import struct
+    import uuid
+    m = re.search(r"\[I; (-?\d+), (-?\d+), (-?\d+), (-?\d+)\]", rc(f"data get entity {name} UUID"))
+    return uuid.UUID(bytes=struct.pack(">4i", *map(int, m.groups()))) if m else None
+
+
+def prepare(sim) -> None:
+    sim.rcon = rcon()
+    for g in ("spawn_mobs false", "advance_time false", "advance_weather false", "spawn_wandering_traders false", "spawn_patrols false"):
+        sim.rcon(f"gamerule {g}")
+    sim.rcon("time set 6000")
+    sim.check("floor", sim.wait(lambda: sim.is_block(0, FLOOR - 1, 0, "minecraft:grass_block") or not sim.rcon("forceload add 0 0"), 20),
+              sim.rcon(f"execute if loaded 0 {FLOOR - 1} 0"))
+
+
+def run_shard(sim, prefix: str, todo: list[tuple], lanes=("overworld",) * 9 + ("the_nether", "the_end"), minutes: float = 25) -> None:
+    prepare(sim)
+    eyes, log = Eyes(sim), LogTail(sim.log_path)
+    eyes.start(), log.start()
+    lock, busy, stop_at, counter = threading.Lock(), set(), time.time() + minutes * 60, iter(range(1, 999))
+    results: list[dict] = []
+    (sim.out / "fights.jsonl").write_text("")
+
+    def next_task(dim: str):
+        with lock:
+            for i, t in enumerate(todo):
+                where = "the_nether" if t[0] in NETHER else "the_end" if t[0] in END else "overworld"
+                if where == dim and t[0] not in busy:
+                    busy.add(t[0])
+                    return todo.pop(i), next(counter)
+        return None
+
+    def work(lane: Lane) -> None:
+        rc = rcon()
+        lane.build(rc)
+        while time.time() < stop_at:
+            got = next_task(lane.dim)
+            if not got:
+                if not any(True for t in todo):
+                    return
+                time.sleep(2)
+                continue
+            (npc, kit, skill, *more), n = got
+            bot = npc.capitalize()
+            try:
+                r = fight(sim, rc, eyes, log, lane, f"{prefix}{n:03d}", npc, kit, skill, more[0] if more else {}, n)
+            except Exception as exc:  # noqa: BLE001
+                r = {"npc": npc, "kit": kit, "skill": skill, "end": "crash", "error": repr(exc)}
+            if eyes.seen.get(bot, 0) > time.time() - 1:      # still here: the operator sends it away
+                rc(f"humanai detach {bot}")
+                rc(f"player {bot} kill")
+                time.sleep(5)
+            with lock:
+                busy.discard(npc)
+                results.append(r)
+                (sim.out / "fights.jsonl").open("a", encoding="utf-8").write(json.dumps(r, ensure_ascii=False) + "\n")
+                print(npc, kit, skill, r.get("end"), r.get("secs"), "hp", r.get("hp_left"), "npc", r.get("npc_left"), "/", r.get("npc_hp"), flush=True)
+
+    counts: dict[str, int] = {}
+    threads = []
+    for dim in lanes:
+        counts[dim] = counts.get(dim, -1) + 1
+        th = threading.Thread(target=work, args=(Lane(counts[dim], dim),), daemon=True)
+        threads.append(th)
+        th.start()
+        time.sleep(1)
+    ms = []
+    while any(t.is_alive() for t in threads):
+        time.sleep(15)
+        ms.append(sim.mspt())
+    sim.check("mspt", None, {"max": max(filter(None, ms), default=None), "all": ms[::4]})
+    sim.check("fights", len(results) > 10, len(results))
+    ends: dict[str, int] = {}
+    for r in results:
+        ends[r.get("end", "?")] = ends.get(r.get("end", "?"), 0) + 1
+    sim.check("ends", None, ends)
+    for key in sorted({(r["npc"], r["kit"], r["skill"]) for r in results}):
+        rs = [r for r in results if (r["npc"], r["kit"], r["skill"]) == key and r.get("end") in ("player_wins", "npc_wins", "timeout", "npc_leaves")]
+        if rs:
+            sim.check(" ".join(map(str, key)), None, {"n": len(rs), "win": round(sum(r["end"] == "player_wins" for r in rs) / len(rs), 2),
+                                                     "secs": sorted(r["secs"] for r in rs)[len(rs) // 2]})

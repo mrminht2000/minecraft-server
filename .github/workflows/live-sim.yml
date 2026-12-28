@@ -74,6 +74,7 @@ jobs:
                 RESOURCE_PACK: ""
                 RESOURCE_PACK_SHA1: ""
                 LEVEL_TYPE: "minecraft:${LEVEL}"
+                GENERATOR_SETTINGS: '\${SIM_GENERATOR:-}'
               volumes: !override
                 - ${SIM_DATA}:/data
                 - ./config:/config:ro
@@ -117,7 +118,10 @@ jobs:
         if: always()
         with:
           name: sim-${{ matrix.name }}
-          path: sim-results
+          # only its own folder: old results of the other suites would overwrite their new ones
+          path: |
+            sim-results/packets.json
+            sim-results/${{ matrix.name }}
 
   commit:
     needs: sim

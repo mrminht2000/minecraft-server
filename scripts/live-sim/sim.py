@@ -107,7 +107,7 @@ class Sim:
         return "passed" in self.rcon(f"execute if block {x} {y} {z} {block}")
 
     def count(self, selector: str) -> int:
-        m = re.search(r"(?i)count: (\d+)", self.rcon(f"execute if entity {selector}"))
+        m = re.search(r"Count: (\d+)", self.rcon(f"execute if entity {selector}"))
         return int(m.group(1)) if m else 0
 
     def mspt(self) -> float | None:
