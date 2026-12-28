@@ -8,7 +8,7 @@ import time
 import unittest
 from pathlib import Path
 
-from src.fallback_engine import FallbackContext, fallback_decide
+from src.fallback_engine import FallbackContext, fallback_decide, who_sells
 from src.lore import chat_topic
 from src.worker_chat import detect_worker_chat_intent, is_refusal, parse_companion_order, spell_out
 from src.world_director import ActiveRoamingNpc, WorldDirector
@@ -234,6 +234,53 @@ class TestWorkersTalk(WorkerCase):
     async def test_a_question_to_a_merchant_about_god_does_not_summon_him(self) -> None:
         await self.say("@aldric who is Aetherion?")
         self.assertFalse(self.d.god_active)
+
+    async def test_who_sells_it_comes_from_the_real_trades(self) -> None:
+        self.d.active_roles.pop("barnaby")
+        for text, seller, ware in (
+            ("ai bán sách phép?", "Eldrin", "Unbreaking III Tome (14 Emeralds)"), ("who sells enchanted books?", "Eldrin", "Efficiency IV Tome"),
+            ("mua yên ngựa ở đâu", "Barnaby", "Saddle (6 Emeralds)"), ("where can I buy a bell?", "Cedric", "10 Emeralds"),
+            ("ai bán totem", "Barnaby", "Totem of Undying (52 Emeralds). Only on rare days"),
+        ):
+            for npc in ("god_aetherion", "aldric", "dorin", "garrett"):
+                facts, line = await self.d._known_line(npc, "P01", text)
+                self.assertIn(f"{seller} sells: ", line, f"{npc}: {text}")
+                self.assertIn(ware, line)
+                self.assertIn(line, facts)
+                self.assertEqual(fallback_decide(FallbackContext(npc_id=npc, player="P01", message=text, lore_line=line), "x").speech, line)
+        self.assertIn("invite Barnaby", line)
+        self.assertIn("Xylar trades only in the End", self.d._who_sells_line("orin", "P01", "ai bán cánh elytra"))
+        for text in ("mua yên ngựa", "bán lúa mì đi", "where can I sell iron?", "who are you?"):
+            self.assertEqual(who_sells(text), {}, text)
+        await self.hire("odette")
+        self.equip("odette")
+        await self.say("@odette ai bán sách")  # a question, no leave to sell books
+        self.assertFalse(self.server.ran("humanai odette allow"))
+
+    async def test_god_carries_the_letter_too(self) -> None:
+        for npc in ("orin", "barnaby"):
+            self.d.active_roles.pop(npc)
+        self.assertIn("A letter to Orin", await self.say("@god mời orin tới đây"))
+        self.assertIn("A letter to Barnaby", await self.say("@god gọi Barnaby giúp tôi"))
+        self.assertIn("flies to Barnaby", await self.say("@god yes"))
+        self.assertFalse(self.d.god_active)
+
+    async def test_the_weather_is_the_real_one_and_the_lost_find_home(self) -> None:
+        asked = 'execute if predicate {"type":"minecraft:weather_check","raining":true}'
+        for reply, sky in (("Test passed", "Rain falls"), ("Test failed", "The sky is clear."), ("Failed to parse", "")):
+            self.server.replies[asked] = reply
+            self.d._sit_cache.clear()
+            for npc in ("god_aetherion", "garrett", "mira"):
+                line = (await self.d._known_line(npc, "P01", "trời hôm nay thế nào"))[1]
+                self.assertTrue(line.startswith(sky) and len(line) > 30, line)
+        for text in ("how is the weather?", "trời hôm nay thế nào", "is it raining?"):
+            self.assertEqual(fallback_decide(FallbackContext(npc_id="god_aetherion", player="P01", message=text, lore_line="SKY"), "").speech, "SKY")
+        self.assertEqual(fallback_decide(FallbackContext(npc_id="god_aetherion", player="P01", message="clear the storm", lore_line="SKY"), "").tool, "set_weather_clear")
+        for text in ("how do I get home?", "tôi bị lạc rồi"):
+            self.assertIn("recall me", (await self.d._known_line("god_aetherion", "P01", text))[1])
+
+    async def test_help_shows_the_guide(self) -> None:
+        self.assertIn("Valoria Quick Guide", await self.say("!help"))
 
     async def test_strangers_learn_the_price_and_where_to_go(self) -> None:
         self.d.active_roles.pop("orin")

@@ -23,7 +23,8 @@ import yaml
 from .combat_harness import inspect_player_gear
 from .guardrails import sanitize_player
 from .log_watcher import LogEvent
-from .lore import chat_topic, is_question_like
+from .fallback_engine import who_sells
+from .lore import asks_weather, chat_topic, is_question_like
 from .personality import is_guild_traitor
 from .rcon_client import MAX_RCON_CMD_BYTES, QUIET_TAG
 from .worker_chat import (
@@ -396,7 +397,27 @@ class WorkerDeskMixin:
         facts, guide = await self._guild_directory(npc_id, player, message)
         rep = await self.memory.get_reputation(player)
         rule = self.lore.rule(npc_id, message, standing=f"{rep}, {self.memory.reputation_rank(rep)}")
-        return facts, rule or guide or self.lore.talk(npc_id, player, message, self._pick_variant)
+        goods = self._who_sells_line(npc_id, player, message)
+        talk = self.lore.talk(npc_id, player, message, self._pick_variant)
+        if talk and (asks_weather(message) or chat_topic(message) == "weather"):
+            sky = (await self._build_live_world_snapshot(player))[1].get("sky", "")
+            talk = f"{sky} {talk}".strip()
+        return (f"{facts}Who sells it: {goods}\n" if goods else facts), goods or rule or guide or talk
+
+    def _who_sells_line(self, npc_id: str, player: str, message: str) -> str:
+        """ "Barnaby sells: Saddle (6 Emeralds). 40 blocks north.", from the real trades; "" when nobody was asked for."""
+        lines = []
+        for seller, tid in list(who_sells(message).items())[:2]:
+            cfg = self.role_cfgs[seller]
+            trades = [t for kind in ("trades", "mythic_trades", "vip_trades") for t in cfg.get(kind) or []]
+            wares = [str(t["label"]) for t in trades if (str(t["id"]).startswith(tid[:-1]) if tid.endswith("*") else t["id"] == tid)]
+            label = re.sub(r"\[\w+\] ", "", ", ".join(wares))
+            only = {"mythic": " Only on rare days, and to Champions of the Guild.", "vip": " Only from the secret stock."}.get(tid.split("_")[0], "")
+            name = self._short_npc_name(seller)
+            world = self._other_world(seller) if seller not in self.active_roles else ""
+            where = self._msg("letter_other_world", npc=name, place=world) if world else f"{name}: {self._merchant_whereabouts(player, seller)}"
+            lines.append(f"I sell: {label}.{only}" if seller == npc_id else f"{name} sells: {label}.{only} {where}")
+        return " ".join(lines)
 
     @staticmethod
     def _companion_choice(args: dict[str, Any], low_msg: str) -> str:
@@ -759,6 +780,7 @@ class WorkerDeskMixin:
         intent = detect_worker_chat_intent(text)
         if intent not in {"confirm_yes", "confirm_no"} and (
             chat_topic(text) in {"job", "past", "struck"} or (is_question_like(text) and self.lore.rule(wid, text))
+            or who_sells(text)
         ):
             intent = "chat"  # "what can you do?", "will you sell while I'm away?": about him, not an order or a progress report
         if intent in CHANGING_INTENTS and is_question(text):

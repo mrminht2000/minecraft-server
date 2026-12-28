@@ -37,7 +37,7 @@ _ABOUT_ME: tuple[tuple[str, re.Pattern[str]], ...] = tuple((k, re.compile(p)) fo
     ("feeling", r"\bhow (?:are|r) (?:you|u)\b|\bhow (?:was|is|s) (?:your|the) (?:day|night)\b|\bhow (?:is|s) (?:business|life|it going)\b|\bare you (?:ok|okay|happy|sad|tired|lonely|bored|angry|well)\b"
                 rf"|\b{_YOU_VI} (?:\w+ )?(?:thay the nao|co (?:khoe|met|vui|buon|co don|chan)|khoe khong|on khong)\b|\bkhoe khong\b|\bmet khong\b|\bbuon ngu\b"),
     ("food", r"\b(?:hungry|eat|food|drink|beer|ale|dinner|breakfast|lunch|cook)\b|\b(?:doi|an (?:gi|com|chua|banh|khong)|uong|bia|ruou|nau mon)\b"),
-    ("weather", r"\b(?:weather|rain|raining|rainy|sunny|snow|snowing|storm|cold today|hot today)\b|\btroi (?:\w+ )*(?:mua|nang|dep|nong|lanh|toi)\b|\bmua (?:roi|to|qua|hoai)\b|\b(?:nong|lanh) (?:qua|ghe|nhi|the)\b|\b(?:moon|starry|sunset|sunrise|trang (?:\w+ )*(?:dep|sang|tron))\b"),
+    ("weather", r"\b(?:weather|rain|raining|rainy|sunny|snow|snowing|storm|cold today|hot today)\b|\btroi (?:\w+ )*(?:mua|nang|dep|nong|lanh|toi)\b|\bmua (?:roi|to|qua|hoai)\b|\bthoi tiet\b|\btroi (?:\w+ )*(?:the nao|ra sao|sao)\b|\b(?:nong|lanh) (?:qua|ghe|nhi|the)\b|\b(?:moon|starry|sunset|sunrise|trang (?:\w+ )*(?:dep|sang|tron))\b"),
     ("insult", r"\b(?:stupid|useless|idiot|ugly|dumb|trash|noob|loser|coward|hate you|worthless|you suck|smell|crazy|madman)\b|\b(?:ngu|do ngu|do dien|khung|vo dung|luoi|xau (?:qua|the|vai|hoac)|do te|dang ghet|hen nhat)\b"),
     ("praise", r"\b(?:amazing|awesome|beautiful|handsome|good job|well done|great work|great job|nice (?!to|if)\w+|respect you|impressive|i like you|love you|you are (?:great|cool|strong|the best))\b"
                r"|\b(?:gioi (?:qua|that|the|ghe)|hay lam|gon qua|thom qua|dep (?:qua|the)|xinh|dep trai|dep gai|tuyet voi|lam tot lam|lam tot qua|qua gioi|ngau qua)\b"),
@@ -163,6 +163,14 @@ _OWN_TOPICS: dict[str, tuple[str, ...]] = {
     "materials": ("materials", "vật liệu", "nguyên liệu"),
     "follow": ("follow", "đi theo", "theo tôi", "theo ta"),
 }
+
+
+def asks_weather(message: str) -> bool:
+    """ "how is the weather?", "trời hôm nay thế nào": what it is, not a wish to change it."""
+    return bool(re.search(
+        r"\b(?:what|how) (?:is |s )?the weather\b|\bweather (?:like|today|now)\b|\bis it raining\b|\b(?:troi|thoi tiet) (?:\w+ )*(?:the nao|ra sao|sao)\b"
+        r"|\btroi (?:\w+ )*mua (?:khong|chua)$", _clean(strip_tags(message))
+    ))
 
 
 def is_question_like(text: str) -> bool:

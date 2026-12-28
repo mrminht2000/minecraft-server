@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from typing import Any, Callable
 
 from .llm_brain import NpcDecision
-from .lore import chat_topic
+from .lore import asks_weather, chat_topic
 from .personality import evaluate_message_resonance, get_personality, is_guild_traitor
 from .quest_ledger import detect_quest_chat_intent, is_quest_turn_in, names_quest
 from .worker_chat import (
@@ -129,8 +129,11 @@ def fallback_decide(ctx: FallbackContext, default_speech: str) -> NpcDecision:
     dec = _persona_decide(ctx, default_speech)
     scorned = ctx.low_rep_lines is not None and is_guild_traitor(ctx.reputation)
     # Orders, prices and refusals stand; where the persona has only its standing line, a real answer is better.
+    sellers = who_sells(ctx.message)
     if ctx.lore_line and dec.reputation_delta >= 0 and not scorned and (
-        dec.tool == "none" or (dec.tool == "list_blueprints" and chat_topic(ctx.message) == "past")
+        dec.tool == "none" or (dec.tool == "set_weather_clear" and asks_weather(ctx.message))
+        or (sellers and ctx.npc_id not in sellers and dec.tool != "quest_info")
+        or (dec.tool == "list_blueprints" and chat_topic(ctx.message) == "past")
     ):
         return NpcDecision(ctx.lore_line, dec.emotion, "none", {}, dec.reputation_delta, "")
     if ctx.npc_id == "god_aetherion":
@@ -1108,109 +1111,133 @@ _BUY_WORDS = ("buy", "purchase", "sell me", "i want", "i'll take", "give me", "t
 _PRICE_WORDS = ("how much", "cost", "price", "bao nhiêu", "giá")
 
 
+# Words for the merchants' wares -> trade id. `book_*`: any of his trades that begin so.
+_WARES: dict[str, list[tuple[tuple[str, ...], str, str]]] = {
+    "barnaby": [
+        (("totem", "bất tử"), "mythic_totem", "Totem of Undying"),
+        (("heart", "sea"), "vip_heart", "Heart of the Sea"),
+        (("sniffer", "egg"), "vip_sniffer", "Ancient Sniffer Egg"),
+        (("name tag", "nametag", "tag"), "vip_nametag", "Name Tag"),
+        (("name tag", "nametag", "tag"), "nametag", "Name Tag"),
+        (("saddle", "yên"), "saddle", "Saddle"),
+        (("slime",), "slime", "4x Slimeball"),
+        (("nautilus", "shell", "ốc"), "nautilus", "Nautilus Shell"),
+        (("moss", "rêu"), "moss", "8x Moss Block"),
+    ],
+    "orin": [
+        (("netherite upgrade", "upgrade", "nâng cấp netherite"), "mythic_netherite_upgrade", "Netherite Upgrade Template"),
+        (("anvil", "đe"), "anvil", "Forge Anvil"),
+        (("sentry",), "trim_sentry", "Sentry Armor Trim"),
+        (("dune",), "trim_dune", "Dune Armor Trim"),
+        (("iron", "sắt"), "iron_pack", "8x Forged Iron Ingots"),
+        (("coal", "than"), "coal_pack", "16x Forge Coal"),
+    ],
+    "lyra": [
+        (("ominous", "trial key", "chìa khóa"), "mythic_ominous_key", "Ominous Trial Key"),
+        (("xp", "exp", "experience", "enchant", "kinh nghiệm"), "xp_bottles", "6x Bottle o' Enchanting"),
+        (("wart", "nether wart"), "nether_wart", "4x Nether Wart"),
+        (("blaze", "quỷ lửa"), "blaze_powder", "2x Blaze Powder"),
+        (("glowstone", "phát sáng"), "glowstone", "8x Glowstone Dust"),
+        (("carrot", "cà rốt"), "gilded_carrot", "6x Golden Carrot"),
+    ],
+    "aldric": [
+        (("silence", "im lặng"), "mythic_silence_trim", "Silence Armor Trim"),
+        (("book", "quill", "sách"), "book_quill", "Book and Quill"),
+        (("map", "bản đồ"), "empty_map", "2x Empty Map"),
+        (("frame", "khung"), "glow_frame", "2x Glow Item Frame"),
+        (("shulker",), "shulker_shell", "Rare Shulker Shell"),
+    ],
+    "vesper": [
+        (("ancient debris", "debris", "mảnh cổ"), "mythic_ancient_debris", "2x Ancient Debris"),
+        (("wither", "skull", "đầu wither"), "vip_wither_skull", "Wither Skeleton Skull"),
+        (("ghast", "tear", "nước mắt"), "vip_ghast_tear", "2x Ghast Tear"),
+        (("crying", "khóc"), "crying_obsidian", "2x Crying Obsidian"),
+        (("obsidian", "hắc diện"), "obsidian", "4x Obsidian"),
+        (("magma", "cream"), "magma_cream", "2x Magma Cream"),
+        (("pearl", "ender"), "ender_pearls", "2x Ender Pearl"),
+        (("quartz", "thạch anh"), "quartz_pack", "16x Nether Quartz"),
+    ],
+    "cedric": [
+        (("sanctuary bell", "bell", "chuông", "chuong"), "sanctuary_bell", "Sanctuary Bell (64m Anti-Spawn Zone)"),
+        (("nether star", "sao nether", "beacon"), "mythic_nether_star", "Nether Star"),
+        (("froglight", "đèn ếch"), "froglight", "4x Ochre Froglight"),
+        (("scaffold", "giàn giáo"), "scaffolding", "16x Scaffolding"),
+        (("copper", "đồng"), "copper_blocks", "8x Copper Block"),
+        (("deepslate", "đá sâu"), "deepslate_bricks", "32x Deepslate Bricks"),
+        (("terracotta", "đất nung"), "terracotta", "32x Terracotta"),
+    ],
+    "eldrin": [
+        (("enchanted book", "enchantment book", "sách phép", "sách phù phép", "sách cường hóa", "tome"), "book_*", "enchanted tomes"),
+        (("mending", "sửa chữa"), "mythic_mending", "Mending Tome"),
+        (("unbreaking", "bền"), "book_unbreaking", "Unbreaking III Book"),
+        (("efficiency", "hiệu suất"), "book_efficiency", "Efficiency IV Book"),
+        (("protection", "bảo vệ"), "book_protection", "Protection III Book"),
+        (("feather", "rơi nhẹ"), "book_feather", "Feather Falling IV Book"),
+        (("lapis", "ngọc lưu ly"), "lapis_pack", "16x Lapis Lazuli"),
+    ],
+    "thorne": [
+        (("heavy core", "lõi nặng", "mace"), "mythic_heavy_core", "Heavy Core"),
+        (("wind charge", "gió"), "wind_charges", "8x Wind Charge"),
+        (("shield", "khiên"), "shield", "Guild Heater Shield"),
+        (("arrow", "mũi tên"), "arrows_pack", "32x War Arrows"),
+    ],
+    "freya": [
+        (("enchanted golden", "god apple", "notch apple", "táo phù phép"), "mythic_god_apple", "Enchanted Golden Apple"),
+        (("golden carrot", "cà rốt vàng"), "golden_carrots", "12x Golden Carrot"),
+        (("honey", "mật ong"), "honeycomb", "8x Honeycomb"),
+        (("lead", "dây dắt"), "leads", "4x Lead"),
+        (("cake", "bánh"), "cake", "Celebration Cake"),
+        (("sapling", "cherry", "cây"), "cherry_saplings", "4x Cherry Sapling"),
+    ],
+    "xylar": [
+        (("elytra", "cánh"), "mythic_elytra", "Void-Forged Elytra"),
+        (("rocket", "firework", "pháo hoa", "tên lửa"), "elytra_rockets", "16x Flight Rockets"),
+        (("end rod", "thanh end"), "end_rods", "8x End Rod"),
+        (("breath", "hơi rồng"), "dragon_breath", "4x Dragon's Breath"),
+        (("shulker",), "shulker_shell", "Shulker Shell"),
+        (("chorus",), "chorus_pack", "16x Chorus Fruit"),
+    ],
+    "valen": [
+        (("golden apple", "apple", "táo"), "trial_apple", "2x Golden Apple"),
+        (("pearl", "ender"), "trial_pearls", "4x Ender Pearl"),
+        (("arrow", "mũi tên"), "trial_arrows", "16x Spectral Arrow"),
+    ],
+}
+
+_ASKS_SELLER = re.compile(
+    r"\bwho (?:here )?(?:sells?|has|trades)\b|\bwhere (?:can|do|could|to|should) (?:i |we )?(?:buy|get|purchase)\b|\b(?:which|what) merchant\b"
+    r"|\bai (?:co |dang |o day )?ban\b|\bmua\b.*\b(?:o dau|cho nao|cua ai|gap ai)\b|\bban o (?:dau|cho nao)\b|\b(?:cho|noi)(?: nao)? (?:co )?(?:ban|mua)\b"
+)
+
+
+def who_sells(message: str) -> dict[str, str]:
+    """Merchant -> trade id for "who sells enchanted books?", "mua yên ngựa ở đâu"; {} for anything else. The longest
+    word decides, so an enchanted book is no Book and Quill."""
+    if not _ASKS_SELLER.search(_clean(strip_tags(message))):
+        return {}
+    text = strip_tags(message).lower()
+    hits = [(max((len(k) for k in keys if _has_any(text, (k,))), default=0), npc, tid) for npc, wares in _WARES.items() for keys, tid, _ in wares]
+    best = max(hits)[0]
+    return {npc: tid for size, npc, tid in hits if best and size == best}
+
+
 def _match_natural_trade(npc: str, msg: str, vip_unlocked: bool) -> tuple[str, str] | None:
     """Detect natural-language purchase intent ('buy a saddle', 'sell me an anvil', etc.)."""
     msg = " ".join(msg.split())
     buy_intent = _has_any(msg, _BUY_WORDS + _PRICE_WORDS) or (  # a question is only ever answered with the price
         is_asking(msg) and _has_any(msg, ("sell", "bán", "do you have", "in stock"))
     )
-    if not buy_intent:
+    sellers = who_sells(msg)
+    if not buy_intent or (sellers and npc not in sellers):
         return None
-
-    catalog: dict[str, list[tuple[tuple[str, ...], str, str]]] = {
-        "barnaby": [
-            (("totem", "bất tử"), "mythic_totem", "Totem of Undying"),
-            (("heart", "sea"), "vip_heart" if vip_unlocked else "", "Heart of the Sea"),
-            (("sniffer", "egg"), "vip_sniffer" if vip_unlocked else "", "Ancient Sniffer Egg"),
-            (("name tag", "nametag", "tag"), "vip_nametag" if vip_unlocked else "nametag", "Name Tag"),
-            (("saddle", "yên"), "saddle", "Saddle"),
-            (("slime",), "slime", "4x Slimeball"),
-            (("nautilus", "shell", "ốc"), "nautilus", "Nautilus Shell"),
-            (("moss", "rêu"), "moss", "8x Moss Block"),
-        ],
-        "orin": [
-            (("netherite upgrade", "upgrade", "nâng cấp netherite"), "mythic_netherite_upgrade", "Netherite Upgrade Template"),
-            (("anvil", "đe"), "anvil", "Forge Anvil"),
-            (("sentry",), "trim_sentry", "Sentry Armor Trim"),
-            (("dune",), "trim_dune", "Dune Armor Trim"),
-            (("iron", "sắt"), "iron_pack", "8x Forged Iron Ingots"),
-            (("coal", "than"), "coal_pack", "16x Forge Coal"),
-        ],
-        "lyra": [
-            (("ominous", "trial key", "chìa khóa"), "mythic_ominous_key", "Ominous Trial Key"),
-            (("xp", "exp", "experience", "enchant", "kinh nghiệm"), "xp_bottles", "6x Bottle o' Enchanting"),
-            (("wart", "nether wart"), "nether_wart", "4x Nether Wart"),
-            (("blaze", "quỷ lửa"), "blaze_powder", "2x Blaze Powder"),
-            (("glowstone", "phát sáng"), "glowstone", "8x Glowstone Dust"),
-            (("carrot", "cà rốt"), "gilded_carrot", "6x Golden Carrot"),
-        ],
-        "aldric": [
-            (("silence", "im lặng"), "mythic_silence_trim", "Silence Armor Trim"),
-            (("book", "quill", "sách"), "book_quill", "Book and Quill"),
-            (("map", "bản đồ"), "empty_map", "2x Empty Map"),
-            (("frame", "khung"), "glow_frame", "2x Glow Item Frame"),
-            (("shulker",), "shulker_shell", "Rare Shulker Shell"),
-        ],
-        "vesper": [
-            (("ancient debris", "debris", "mảnh cổ"), "mythic_ancient_debris", "2x Ancient Debris"),
-            (("wither", "skull", "đầu wither"), "vip_wither_skull" if vip_unlocked else "", "Wither Skeleton Skull"),
-            (("ghast", "tear", "nước mắt"), "vip_ghast_tear" if vip_unlocked else "", "2x Ghast Tear"),
-            (("crying", "khóc"), "crying_obsidian", "2x Crying Obsidian"),
-            (("obsidian", "hắc diện"), "obsidian", "4x Obsidian"),
-            (("magma", "cream"), "magma_cream", "2x Magma Cream"),
-            (("pearl", "ender"), "ender_pearls", "2x Ender Pearl"),
-            (("quartz", "thạch anh"), "quartz_pack", "16x Nether Quartz"),
-        ],
-        "cedric": [
-            (("sanctuary bell", "bell", "chuông", "chuong"), "sanctuary_bell", "Sanctuary Bell (64m Anti-Spawn Zone)"),
-            (("nether star", "sao nether", "beacon"), "mythic_nether_star", "Nether Star"),
-            (("froglight", "đèn ếch"), "froglight", "4x Ochre Froglight"),
-            (("scaffold", "giàn giáo"), "scaffolding", "16x Scaffolding"),
-            (("copper", "đồng"), "copper_blocks", "8x Copper Block"),
-            (("deepslate", "đá sâu"), "deepslate_bricks", "32x Deepslate Bricks"),
-            (("terracotta", "đất nung"), "terracotta", "32x Terracotta"),
-        ],
-        "eldrin": [
-            (("mending", "sửa chữa"), "mythic_mending", "Mending Tome"),
-            (("unbreaking", "bền"), "book_unbreaking", "Unbreaking III Book"),
-            (("efficiency", "hiệu suất"), "book_efficiency", "Efficiency IV Book"),
-            (("protection", "bảo vệ"), "book_protection", "Protection III Book"),
-            (("feather", "rơi nhẹ"), "book_feather", "Feather Falling IV Book"),
-            (("lapis", "ngọc lưu ly"), "lapis_pack", "16x Lapis Lazuli"),
-        ],
-        "thorne": [
-            (("heavy core", "lõi nặng", "mace"), "mythic_heavy_core", "Heavy Core"),
-            (("wind charge", "gió"), "wind_charges", "8x Wind Charge"),
-            (("shield", "khiên"), "shield", "Guild Heater Shield"),
-            (("arrow", "mũi tên"), "arrows_pack", "32x War Arrows"),
-        ],
-        "freya": [
-            (("enchanted golden", "god apple", "notch apple", "táo phù phép"), "mythic_god_apple", "Enchanted Golden Apple"),
-            (("golden carrot", "cà rốt vàng"), "golden_carrots", "12x Golden Carrot"),
-            (("honey", "mật ong"), "honeycomb", "8x Honeycomb"),
-            (("lead", "dây dắt"), "leads", "4x Lead"),
-            (("cake", "bánh"), "cake", "Celebration Cake"),
-            (("sapling", "cherry", "cây"), "cherry_saplings", "4x Cherry Sapling"),
-        ],
-        "xylar": [
-            (("elytra", "cánh"), "mythic_elytra", "Void-Forged Elytra"),
-            (("rocket", "firework", "pháo hoa", "tên lửa"), "elytra_rockets", "16x Flight Rockets"),
-            (("end rod", "thanh end"), "end_rods", "8x End Rod"),
-            (("breath", "hơi rồng"), "dragon_breath", "4x Dragon's Breath"),
-            (("shulker",), "shulker_shell", "Shulker Shell"),
-            (("chorus",), "chorus_pack", "16x Chorus Fruit"),
-        ],
-        "valen": [
-            (("golden apple", "apple", "táo"), "trial_apple", "2x Golden Apple"),
-            (("pearl", "ender"), "trial_pearls", "4x Ender Pearl"),
-            (("arrow", "mũi tên"), "trial_arrows", "16x Spectral Arrow"),
-        ],
-    }
 
     # The ware named first after the buying word is the wanted one: "buy rockets for my elytra", "mua than để nung sắt"
     after_verb = max(0, min((at for at in (find_mention(msg, *_forms(v)) for v in _BUY_WORDS) if at >= 0), default=0))
     for text in (msg[after_verb:], msg):
-        wares = [(find_mention(text, *(f for k in keys for f in _forms(k))), tid, label) for keys, tid, label in catalog.get(npc, []) if tid]
+        wares = [
+            (find_mention(text, *(f for k in keys for f in _forms(k))), tid, label) for keys, tid, label in _WARES.get(npc, [])
+            if not tid.endswith("*") and (vip_unlocked or not tid.startswith("vip_"))
+        ]
         named = [w for w in wares if w[0] >= 0]
         if named:
             _, tid, label = min(named, key=lambda w: w[0])
