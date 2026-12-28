@@ -410,6 +410,20 @@ public final class HumanAiManager {
         return st != null && !st.isCompanion && st.stance == HumanAiState.Stance.HOSTILE;
     }
 
+    /** The director's own strong moves (auras, summons): it applies the effect when the log says `BIG_MOVE <bot> <kind> LAND`. */
+    public String warnBigMove(MinecraftServer server, String botName, String kind, int ticks) {
+        ServerPlayer bot = findOnlinePlayer(server, botName);
+        HumanAiState st = bot == null ? null : active.get(bot.getScoreboardName().toLowerCase(Locale.ROOT));
+        if (st == null || st.stance != HumanAiState.Stance.HOSTILE || st.targetUuid == null) {
+            return "ERR no_fight";
+        }
+        if (st.bigMove.isWindingUp()) {
+            return "ERR busy";
+        }
+        return HumanAiController.warnBefore(bot, st, ticks, kind) == BigMovePolicy.Phase.WAIT
+                ? "WARN_OK " + bot.getScoreboardName() + " " + kind : "ERR too_soon";
+    }
+
     /** HP.3: Cave-safe same-Y-level Shadow Blink (6-10m from bot, >=5m from target; replaces spreadplayers!). */
     public String triggerShadowBlink(MinecraftServer server, String botName, String targetName) {
         ServerPlayer bot = findOnlinePlayer(server, botName);
@@ -3287,6 +3301,7 @@ public final class HumanAiManager {
         HumanAiState botState = active.get(victimKey);
         if (botState != null) {
             botState.telemetry.recordDamageType(viaPet ? "wolf_owner" : msgId, damageTaken);
+            botState.bigMove.onHurt(damageTaken);
             if (victim.isOnFire()) {
                 botState.telemetry.usedFire = true;
             }

@@ -198,6 +198,7 @@ public final class HumanAiState {
     public Vec3 pendingBlinkLanding = null;
     public Vec3 pendingBlinkDest = null;
     public int postBlinkAttackLockTicks = 0;
+    public final BigMovePolicy bigMove = new BigMovePolicy();
 
     // HT.3 / HT.4 Combat Bark & Snapshot runtime state
     public long lastBarkTick = -100000L;

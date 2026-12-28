@@ -387,6 +387,22 @@ public final class HumanAiCommands {
                                         )
                                 )
                         )
+                        .then(Commands.literal("warn")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .then(Commands.argument("ticks", IntegerArgument.integer(BigMovePolicy.MIN_WARN_TICKS, BigMovePolicy.MAX_WARN_TICKS))
+                                                .then(Commands.argument("kind", StringArgument.word())
+                                                        .executes(ctx -> {
+                                                            String res = manager.warnBigMove(ctx.getSource().getServer(),
+                                                                    StringArgument.getString(ctx, "player"),
+                                                                    StringArgument.getString(ctx, "kind"),
+                                                                    IntegerArgument.getInteger(ctx, "ticks"));
+                                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                            return res.startsWith("WARN_OK") ? 1 : 0;
+                                                        })
+                                                )
+                                        )
+                                )
+                        )
                         .then(Commands.literal("shadowblink")
                                 .then(Commands.argument("player", StringArgument.word())
                                         .then(Commands.argument("target", StringArgument.word())

@@ -1224,6 +1224,52 @@ public final class HumanAiController {
         }
     }
 
+    /**
+     * Every strong move goes through here: ask each tick while it is wanted, hold its weapon, and strike on GO.
+     * Meanwhile the NPC stands, bends its knees (or raises its hands for "spell_..."), roars and glows.
+     */
+    static BigMovePolicy.Phase warnBefore(ServerPlayer bot, HumanAiState state, int ticks, String kind) {
+        boolean winding = state.bigMove.isWindingUp();
+        BigMovePolicy.Phase phase = state.bigMove.ask(kind, ticks, state.tickAge);
+        if (phase == BigMovePolicy.Phase.WAIT && !winding) {
+            boolean spell = kind.startsWith("spell");
+            bot.level().playSound(null, bot.getX(), bot.getY(), bot.getZ(),
+                    spell ? net.minecraft.sounds.SoundEvents.EVOKER_PREPARE_ATTACK : net.minecraft.sounds.SoundEvents.RAVAGER_ROAR,
+                    net.minecraft.sounds.SoundSource.PLAYERS, 1.0f, spell ? 1.0f : 1.4f);
+            HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] BIG_MOVE {} {} WARN", state.botName, kind);
+        }
+        return phase;
+    }
+
+    /** One tick of the wind-up; true while the NPC does nothing else. */
+    private static boolean tickBigMoveWarning(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, ServerPlayer target) {
+        if (!state.bigMove.isWindingUp()) {
+            return false;
+        }
+        String kind = state.bigMove.kind();
+        BigMovePolicy.Phase phase = state.bigMove.tick(
+                target != null, target != null && bot.hasLineOfSight(target), bot.getMaxHealth(), state.tickAge);
+        if (phase != BigMovePolicy.Phase.WAIT) {
+            HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] BIG_MOVE {} {} {}", state.botName, kind,
+                    phase == BigMovePolicy.Phase.GO ? "LAND" : "CANCEL");
+            return false;
+        }
+        boolean spell = kind.startsWith("spell");
+        pack.setSneaking(!spell);
+        pack.setForward(0.0f);
+        pack.setStrafing(0.0f);
+        pack.setSprinting(false);
+        smoothLookAt(bot, pack, state, target.getEyePosition(), state.style.combatTurnSpeedDeg);
+        if (state.tickAge % 4 == 0) {
+            if (spell) {
+                bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+            }
+            bot.level().sendParticles(spell ? ParticleTypes.WITCH : ParticleTypes.CRIT,
+                    bot.getX(), bot.getY() + 1.0, bot.getZ(), 10, 0.5, 0.7, 0.5, 0.02);
+        }
+        return true;
+    }
+
     // =========================================================================
     // 3. HOSTILE STANCE (Adaptive PvP + Telemetry + Squad Support)
     // =========================================================================
@@ -1243,6 +1289,10 @@ public final class HumanAiController {
             if (target != null) {
                 state.lastTargetPos = target.position();
             }
+            return;
+        }
+
+        if (tickBigMoveWarning(bot, pack, state, target)) {
             return;
         }
 
