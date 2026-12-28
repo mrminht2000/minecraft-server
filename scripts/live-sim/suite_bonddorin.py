@@ -2,7 +2,7 @@
 
 import time
 
-from worklib import G, calm, chest, coins, contract, fill, ground, hire, kv, lines, look_at_chest, merchants, put, stand, talk
+from worklib import G, beside, calm, chest, coins, contract, fill, ground, hire, kv, lines, look_at_chest, merchants, put, stand, talk
 
 PAY, OUT, SUP = (84, G, 6), (86, G, 6), (88, G, 6)
 CID = "dorin-simanna"
@@ -28,9 +28,12 @@ def wages(sim, upto):
     """Real wages, one Emerald at a time from the pay chest."""
     with sim.fast(4):
         while points(sim) < upto:
-            for _ in range(min(50, upto - points(sim))):
-                if "PAID_1" not in sim.rcon(f"humanai worker paytick {CID} 1"):
-                    return
+            before = points(sim)
+            for _ in range(min(50, upto - before)):
+                sim.rcon(f"humanai worker paytick {CID} 1")
+            if points(sim) == before:
+                sim.check("wages-stop", False, contract(sim, CID))
+                return
 
 
 def pace(sim, sec=60):
@@ -63,6 +66,7 @@ def run(sim):
     put(sim, PAY, ("emerald_block", 192))
     put(sim, SUP, ("torch", 64), ("cobblestone", 192))
     talk(sim, p, "price-0", "@dorin how much do you cost?", "128 blocks per Emerald")
+    fortune(sim)  # as the director asks before each trip: his other count starts here
     wages(sim, 20)
 
     # A trip that is paid and given back brings no closeness, also not for a moment
@@ -99,6 +103,7 @@ def run(sim):
     sim.check("level-4", bond(sim)["level"] == "4", bond(sim))
     sim.check("fortune-keeps-its-own-count", fortune(sim) - f0 < 15, {"fortune": [f0, fortune(sim)], "paid": [paid0, points(sim)]})
     talk(sim, p, "price-4", "@dorin how much do you cost?", "160 blocks per Emerald")
+    beside(sim, p, "Orin")
     talk(sim, p, "orin-price-4", "@orin how much does a miner cost?", "160")
     talk(sim, p, "plan-4", "@dorin dig north 100 more blocks", "600 blocks, 4 Emeralds")
     talk(sim, p, "plan-4-yes", "@dorin yes", r"\w")

@@ -6,7 +6,7 @@ import time
 from suite_tomas import F1, ripen
 from suite_tomas import OUT as CROPS
 from suite_tomas import PAY as TPAY
-from worklib import G, calm, chest, contract, corners, fill, ground, hire, kv, look_at_chest, merchants, put, stand, talk
+from worklib import G, beside, calm, chest, contract, corners, fill, ground, hire, kv, look_at_chest, merchants, put, stand, talk
 
 PAY, DROP, WOOD = (60, G, 40), (62, G, 48), (91, G, 71)
 MIRA, TOMAS = "mira-simanna", "tomas-simanna"
@@ -36,11 +36,15 @@ def sort(sim, logs=640):
     return got
 
 
+def units(sim):
+    return int(contract(sim, TOMAS).get("units", 0))
+
+
 def harvest(sim, crops=250):
     sim.rcon(f"data remove block {CROPS[0]} {CROPS[1]} {CROPS[2]} Items")
     ripen(sim)
-    u = int(contract(sim, TOMAS)["units"])
-    return watch(sim, "Tomas", lambda: int(contract(sim, TOMAS)["units"]) >= u + crops, 240)
+    u = units(sim)
+    return watch(sim, "Tomas", lambda: units(sim) >= u + crops, 240)
 
 
 def run(sim):
@@ -86,7 +90,9 @@ def run(sim):
     fill(sim, x2 + 2, G - 9, z1 - 2, x2 + 8, G - 1, z2 + 2, "air")
     sim.rcon("gamerule random_tick_speed 0")
     ripen(sim)
-    hire(sim, p, "tomas", "freya", "tomas")
+    beside(sim, p, "Freya")
+    talk(sim, p, "tomas-offer", "@freya I would like to hire Tomas, what does it cost?", "128 crops")
+    talk(sim, p, "tomas-yes", "@freya yes", "far from here")  # Mira's area is still marked
     corners(sim, p, (x1, G - 1, z1), (x2, G - 1, z2))
     talk(sim, p, "tomas-start", "@tomas start", "chest")
     look_at_chest(sim, p, TPAY)
@@ -94,7 +100,7 @@ def run(sim):
     look_at_chest(sim, p, CROPS)
     talk(sim, p, "tomas-out", "@tomas this one", "-20, 64, 38")
     put(sim, TPAY, ("emerald_block", 192))
-    watch(sim, "Tomas", lambda: int(kv(sim.rcon(f"humanai tomas status {TOMAS}")).get("mature", 1) or 0) == 0 and int(contract(sim, TOMAS)["units"]) > 200, 200)
+    watch(sim, "Tomas", lambda: int(kv(sim.rcon(f"humanai tomas status {TOMAS}")).get("mature", 1) or 0) == 0 and units(sim) > 200, 200)
     slow = harvest(sim)
     sim.check("tomas-paid", "PAID" in sim.rcon(f"humanai worker charge {TOMAS} 1024"), sim.rcon("humanai worker bond tomas SimAnna"))
     watch(sim, "Tomas", lambda: int(kv(sim.rcon(f"humanai tomas status {TOMAS}")).get("mature", 1) or 0) == 0, 60)

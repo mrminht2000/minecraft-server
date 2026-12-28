@@ -150,6 +150,7 @@ public final class BuilderJobManager {
         int totalOps;
         int doneOps;
         int opCooldown;
+        int breakPause; // ticks after the block he is breaking
         final BondPolicy.Pace pace = new BondPolicy.Pace();
         int fee; // Emeralds paid for it, 0 when the director did not say
         BlockPos digPos; // the block he has begun to break
@@ -1174,10 +1175,13 @@ public final class BuilderJobManager {
     public int cancelPaidJob(MinecraftServer server, String botName) {
         ActiveJob job = activeJobs.get(botName.toLowerCase(Locale.ROOT));
         int unbuilt = cancelJob(server, botName);
-        if (job != null && managerRef != null) {
-            managerRef.getWorkerManager().countPaid(contractOf(job.ownerName), -(int) ((long) job.fee * unbuilt / 10_000L));
-        }
+        if (job != null) countRefund(job, unbuilt);
         return unbuilt;
+    }
+
+    /** Takes back what a share of the fee, in 1/10000, had counted. */
+    private void countRefund(ActiveJob job, int share) {
+        if (managerRef != null) managerRef.getWorkerManager().countPaid(contractOf(job.ownerName), -(int) ((long) job.fee * share / 10_000L));
     }
 
     public String startJob(MinecraftServer server, String botName, String ownerName, String mode, String tier, String blueprintName, String rotationName) {
@@ -1368,7 +1372,11 @@ public final class BuilderJobManager {
             ServerPlayer bot = findPlayer(server, job.botName);
             if (bot instanceof carpet.patches.EntityPlayerMPFake) bot.addTag(NpcSpawnControl.OWNED);
         }
-        for (String name : new ArrayList<>(activeJobs.keySet())) cancelJob(server, name);
+        for (String name : new ArrayList<>(activeJobs.keySet())) {
+            ActiveJob job = activeJobs.get(name);
+            cancelJob(server, name);
+            countRefund(job, 10_000); // the director pays the whole fee back
+        }
     }
 
     public String pauseJob(String botName) {
@@ -1921,7 +1929,10 @@ public final class BuilderJobManager {
                 if (job.tempScaffolding.contains(next.pos.above())) cleanupScaffolding(level, job, null); // it would fall apart
                 if (!bot.getMainHandItem().is(dig.tool().getItem())) bot.setItemSlot(EquipmentSlot.MAINHAND, dig.tool());
                 if (digTicks > 1) {
-                    job.opCooldown = job.pace.ticks(digTicks, bond) - 1;
+                    // Shortened as a whole: of two ticks to break and five to wait, each alone would lose too much to rounding
+                    int swing = digTicks - 1, whole = job.pace.ticks(swing + H6BramPolicy.BREAK_PAUSE_TICKS, bond);
+                    job.opCooldown = Math.max(1, whole * swing / (swing + H6BramPolicy.BREAK_PAUSE_TICKS));
+                    job.breakPause = whole - job.opCooldown;
                     bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
                     return;
                 }
@@ -2028,7 +2039,7 @@ public final class BuilderJobManager {
         bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
         job.queue.pollFirst();
         job.doneOps++;
-        job.opCooldown = digTicks == 1 ? 0 : job.pace.ticks(digTicks == 0 ? job.ticksPerOp : H6BramPolicy.BREAK_PAUSE_TICKS, bond);
+        job.opCooldown = digTicks == 0 ? job.pace.ticks(job.ticksPerOp, bond) : digTicks == 1 ? 0 : job.breakPause;
         job.digPos = null;
         job.waitingForSupport = 0;
         job.stuckTicks = 0;

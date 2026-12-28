@@ -40,7 +40,7 @@ def run(sim):
 
     # Two thin towers 14 apart: he has to climb for both
     for x in (30, 44):
-        fill(sim, x, G, 10, x, G + 8, 10, "dirt")
+        fill(sim, x, G, 10, x, G + 7, 10, "dirt")
     quote = level(sim, p, "towers", (28, G - 1, 8), (46, G - 1, 12), (27, G, 10))
     stand(sim, p, 37.5, G, 4.5)
     mark, first, t = sim.log_mark(), None, time.time()
@@ -50,10 +50,10 @@ def run(sim):
             first = scaffolds(sim, 26, 6, 34, 14)
         time.sleep(0.3)
     sec, seen = wait_done(sim, 180)
-    sim.check("towers-gone", all(sim.is_block(x, G + h, 10, "air") for x in (30, 44) for h in (0, 5, 8)), {"sec": sec, "quote": quote, "track": seen[-3:]})
+    sim.check("towers-gone", all(sim.is_block(x, G + h, 10, "air") for x in (30, 44) for h in (0, 5, 7)), {"sec": sec, "quote": quote, "track": seen[-3:]})
     sim.check("scaffold-taken-along", first is False, {"left at the first tower": first})
     sim.check("no-scaffold-left", not scaffolds(sim, 24, 4, 50, 16) and "passed" not in sim.rcon(f"execute if entity {SCAFFOLD_ITEM}"), "")
-    sim.check("dirt-once", chest(sim, 27, G, 10)["dirt"] == 18, dict(chest(sim, 27, G, 10)))
+    sim.check("dirt-once", chest(sim, 27, G, 10)["dirt"] == 16, dict(chest(sim, 27, G, 10)))
 
     # A hill of dirt on stone with a tree
     fill(sim, 52, G, 22, 71, G + 1, 41, "stone")

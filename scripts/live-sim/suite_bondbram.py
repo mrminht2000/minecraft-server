@@ -20,7 +20,10 @@ def money(sim):
 
 
 def hill(sim, high=3):
+    stand(sim, sim.players[0], 24.5, G, 4.5)  # not where the stone appears
     fill(sim, A[0], G, A[2], B[0], G + high - 1, B[2], "stone")
+    for c in (A, B):  # room to stand on the corners while marking them
+        fill(sim, c[0], G, c[2], c[0], G + high - 1, c[2], "air")
 
 
 def job(sim, p, cid):
@@ -31,7 +34,7 @@ def job(sim, p, cid):
     sim.wait(lambda: re.search(r"WORKING \S+ \d\d+/", sim.rcon("humanai builder status Bram")), 60, 0.3)
     held = sim.wait(lambda: re.search(r'id: "minecraft:(\w+_pickaxe)"', sim.rcon("data get entity Bram SelectedItem")), 60, 0.3)
     sec, seen = wait_done(sim, 400)
-    sim.check(f"{cid}-gone", all(sim.is_block(x, G + y, z, "air") for x in (A[0], B[0]) for y in (0, 2) for z in (A[2], B[2])), {"sec": sec, "track": seen[-3:]})
+    sim.check(f"{cid}-gone", all(sim.is_block(x, G + y, z, "air") for x in (A[0], 34, B[0]) for y in (0, 2) for z in (A[2] + 1, 14, B[2] - 1)), {"sec": sec, "track": seen[-3:]})
     return m0 - money(sim), sec, quote, held and held[1]
 
 
