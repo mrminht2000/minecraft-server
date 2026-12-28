@@ -1458,7 +1458,7 @@ public final class HumanAiController {
         }
         int maxAllowedGapples = state.style.maxGapples + (state.policy.adaptationLevel >= 3 ? 1 : 0);
         boolean hasHealConsumable = (state.gapplesUsed < maxAllowedGapples && findHotbarItem(bot, Items.GOLDEN_APPLE) >= 0)
-                || (state.style.isCleric && findHotbarSplashPotion(bot, 1) >= 0);
+                || (state.style.isCleric && findHotbarSplashPotion(bot, 1, true) >= 0);
 
         // --- Priority A2 (HP.2): Bounded Heal-Retreat checked BEFORE starting a fresh Golden Apple! ---
         if (state.retreatTicks > 0) {
@@ -1929,7 +1929,7 @@ public final class HumanAiController {
     ) {
         // 1. Check if any allied Fake Player in the same squad needs healing!
         if (state.potionCooldownTicks == 0) {
-            int healPotSlot = findHotbarSplashPotion(bot, 1); // hotbar.1 = ally heal/regen splash potion
+            int healPotSlot = findHotbarSplashPotion(bot, 1, true); // hotbar.1 = ally heal/regen splash potion
             ServerPlayer injuredAlly = manager.findMostInjuredSquadmate(bot, state.policy.squadId, 16.0);
             if (healPotSlot >= 0 && injuredAlly != null) {
                 Vec3 allyFeet = injuredAlly.position().add(0, 0.3, 0);
@@ -1941,9 +1941,20 @@ public final class HumanAiController {
                 state.potionCooldownTicks = 110; // 5.5s cooldown
                 return true;
             }
-            // 2. Otherwise throw debuff splash potion (hotbar.2) at enemy if within 4.5-11 blocks
-            int debuffSlot = findHotbarSplashPotion(bot, 2);
-            if (debuffSlot >= 0 && enemyDist >= 4.0 && enemyDist <= 11.5 && bot.hasLineOfSight(enemy)) {
+            // 2. Otherwise a harmful potion (hotbar.1 or 2) that the enemy does not feel yet, announced and thrown where he stands
+            int debuffSlot = findDebuffPotion(bot, enemy);
+            BigMovePolicy.Phase phase = debuffSlot >= 0 && enemyDist >= 4.0 && enemyDist <= 11.5 && bot.hasLineOfSight(enemy)
+                    ? warnBefore(bot, state, POTION_WARN_TICKS, "spell_potion") : BigMovePolicy.Phase.NO;
+            if (phase == BigMovePolicy.Phase.WAIT) {
+                bot.getInventory().setSelectedSlot(debuffSlot);
+                enemy.sendSystemMessage(
+                        net.minecraft.network.chat.Component.literal("✦ " + state.botName + " uncorks a bubbling vial!")
+                                .withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE),
+                        true
+                );
+                return true;
+            }
+            if (phase == BigMovePolicy.Phase.GO) {
                 Vec3 aim = enemy.position().add(0, 0.9 + enemyDist * 0.08, 0);
                 smoothLookAt(bot, pack, state, aim, 30.0f);
                 bot.getInventory().setSelectedSlot(debuffSlot);
@@ -1974,12 +1985,28 @@ public final class HumanAiController {
         return false;
     }
 
-    private static int findHotbarSplashPotion(ServerPlayer bot, int preferredSlot) {
-        ItemStack pref = bot.getInventory().getItem(preferredSlot);
-        if (!pref.isEmpty() && pref.is(Items.SPLASH_POTION)) {
-            return preferredSlot;
+    private static final int POTION_WARN_TICKS = 18;
+
+    private static int findHotbarSplashPotion(ServerPlayer bot, int slot, boolean helps) {
+        ItemStack pref = bot.getInventory().getItem(slot);
+        return pref.is(Items.SPLASH_POTION) && firstEffect(pref) != null
+                && firstEffect(pref).getEffect().value().isBeneficial() == helps ? slot : -1;
+    }
+
+    private static int findDebuffPotion(ServerPlayer bot, ServerPlayer enemy) {
+        for (int slot = 1; slot <= 2; slot++) {
+            if (findHotbarSplashPotion(bot, slot, false) >= 0
+                    && !enemy.hasEffect(firstEffect(bot.getInventory().getItem(slot)).getEffect())) {
+                return slot;
+            }
         }
         return -1;
+    }
+
+    private static net.minecraft.world.effect.MobEffectInstance firstEffect(ItemStack potion) {
+        var contents = potion.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
+        var effects = contents == null ? null : contents.getAllEffects().iterator();
+        return effects != null && effects.hasNext() ? effects.next() : null;
     }
 
     // =========================================================================
@@ -2840,7 +2867,13 @@ public final class HumanAiController {
         smoothLookAt(bot, pack, state, aim, 32.0f);
         Vec3 dir = aim.subtract(eyes).normalize();
         ServerLevel level = bot.level();
-        SmallFireball fb = new SmallFireball(level, bot, dir);
+        // Vanilla lights a fire where a player's fireball lands, whatever mob_griefing says: that burns houses
+        SmallFireball fb = new SmallFireball(level, bot, dir) {
+            @Override
+            protected void onHitBlock(net.minecraft.world.phys.BlockHitResult hit) {
+                level.sendParticles(ParticleTypes.FLAME, getX(), getY(), getZ(), 12, 0.2, 0.2, 0.2, 0.05);
+            }
+        };
         fb.setPos(eyes.x + dir.x * 0.8, eyes.y - 0.1, eyes.z + dir.z * 0.8);
         level.addFreshEntity(fb);
         level.sendParticles(ParticleTypes.FLAME, fb.getX(), fb.getY(), fb.getZ(), 8, 0.2, 0.2, 0.2, 0.04);
@@ -2864,7 +2897,7 @@ public final class HumanAiController {
         float ownerHp = owner.getHealth() / Math.max(1.0f, owner.getMaxHealth());
         // 1. Finite Splash Healing Potion (hotbar.1) when owner drops below 62% HP
         if (ownerHp < 0.62f && state.companionHealCooldownTicks == 0) {
-            int healSlot = findHotbarSplashPotion(bot, 1);
+            int healSlot = findHotbarSplashPotion(bot, 1, true);
             if (healSlot >= 0) {
                 smoothLookAt(bot, pack, state, owner.position().add(0, 0.35, 0), 30.0f);
                 bot.getInventory().setSelectedSlot(healSlot);
@@ -2885,7 +2918,7 @@ public final class HumanAiController {
         if (distOwner <= 9.0 && state.companionBuffCooldownTicks == 0) {
             LivingEntity threat = resolveCompanionThreat(bot, state, owner, manager);
             if (threat != null) {
-                int buffSlot = findHotbarSplashPotion(bot, 2);
+                int buffSlot = findHotbarSplashPotion(bot, 2, true);
                 if (buffSlot >= 0) {
                     smoothLookAt(bot, pack, state, owner.position().add(0, 0.35, 0), 30.0f);
                     bot.getInventory().setSelectedSlot(buffSlot);
