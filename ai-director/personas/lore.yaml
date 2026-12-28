@@ -15,6 +15,7 @@ npcs:
     past: "I kindled the first dawn over Valoria, and have kept count of every sunrise since."
     price: "My healing, wards and guidance cost nothing. To be borne home asks 4 Emeralds or 8 Gold; offerings are thine to choose."
     tasks: "I may set thee a Decree: slay one outlaw for Favor, golden apples and Emeralds. Say 'give me a decree'."
+    lost: "Say 'recall me' and I bear thee to thy bed for 4 Emeralds or 8 Gold. Or ask 'where is the nearest village?', and my light points the way."
     struck: "No mortal steel reaches me, child."
 
   garrett:
@@ -194,6 +195,7 @@ npcs:
     does: "scouts far places, draws maps and leads the way"
     job: "I find far places: name a village, stronghold or biome and I scout it, mark it on a map, or lead you there. You pay per trip."
     past: "I ran messages between elven watchtowers. The towers fell silent; my feet never did."
+    lost: "Lost? Say 'guide me to a village' and I lead you there. Or say '@god recall me': 4 Emeralds or 8 Gold, and you are in your bed."
     places: "Villages, shipwrecks, mansions, strongholds, fortresses, monuments, trial chambers and most biomes. Name one and I tell you the price."
     follow: "I lead, you follow. Say 'guide me to a village'."
   wren:
@@ -290,6 +292,9 @@ npcs:
 
 # Rules of the realm that any NPC can explain. `triggers`: words that make a question about it (English and Vietnamese).
 realm:
+  lost:
+    triggers: ["i am lost", "i'm lost", "im lost", "we are lost", "get home", "way home", "find my home", "find my bed", "bị lạc", "lạc đường", "lạc rồi", "đường về", "làm sao về nhà", "về nhà kiểu gì", "về nhà thế nào", "về nhà bằng cách nào"]
+    fact: "Say '@god recall me' and the Seraph carries you to your bed for 4 Emeralds or 8 Gold. '@god where am I' costs nothing."
   bell:
     triggers: ["bell", "bells", "chuông", "protect my base", "protect my home", "protect my house", "safe zone", "bảo vệ nhà", "cướp không tới", "cướp tới nhà", "cướp vào nhà", "stop bandits", "keep bandits away", "keep outlaws away"]
     fact: "A Bell keeps new outlaws from appearing within {bell_radius} blocks. It ends no fight already begun. Cedric sells one for {bell} Emeralds."

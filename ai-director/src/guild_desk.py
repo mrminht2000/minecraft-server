@@ -151,7 +151,7 @@ class GuildDeskMixin:
 
     async def _handle_letter_chat(self, player: str, message: str) -> bool:
         """ "invite Cedric", "mời Cedric tới", "@cedric come here" from afar, and the yes to the quoted fee."""
-        tags = {t.lower() for t in re.findall(r"@(\w+)", message)}
+        tags = {t.lower() for t in re.findall(r"@(\w+)", message)} - {"god", "aetherion"}  # "@god invite Orin" is the same wish
         offer = self._pending_hire_offers.get(player.lower())
         if offer and offer["tool"] == "letter" and (is_consent(message) or is_refusal(message)):
             self._pending_hire_offers.pop(player.lower(), None)

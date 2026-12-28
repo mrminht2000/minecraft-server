@@ -2406,7 +2406,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             return
         human_afk = lower in {"!afk", "!afk on", "@god afk", "god afk", "!afk off", "!unafk", "!back"}
         if (self._spawn_suppressed or self._spawn_needs_startup) and not human_afk:
-            if lower in {"!npc", "!npc help", "!guide"}:
+            if lower in {"!npc", "!npc help", "!guide", "!help"}:
                 await self._send_help(player)
             elif lower.startswith(("@", "!")):
                 await self._tell_npcs_are_off(player)
@@ -2574,7 +2574,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             return
 
         # --- Minimal admin/setup helpers (regular players never need `!` prefixes!) ---
-        if lower in {"!npc", "!npc help", "!guide"}:
+        if lower in {"!npc", "!npc help", "!guide", "!help"}:
             await self._send_help(player)
             return
         if lower == "!npc spawn_traders":
@@ -3116,9 +3116,11 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                 if npc_strs:
                     parts.append("ActiveNPCs=" + "; ".join(npc_strs[:6]))
 
-            rain = await self.rcon.command('execute if predicate {"condition":"minecraft:weather_check","raining":true}') or ""
+            rain = await self.rcon.command('execute if predicate {"type":"minecraft:weather_check","raining":true}') or ""
             if rain.startswith("Test "):
                 parts.append(f"Weather={'rain or storm' if 'passed' in rain else 'clear sky'}")
+                if pos and pos[3] == "minecraft:overworld":
+                    snap["sky"] = "Rain falls over the land." if "passed" in rain else "The sky is clear."
             hp_raw = await self.rcon.command(f"data get entity {p} Health")
             m_hp = re.search(r":\s*([\d.]+)f", hp_raw)
             if m_hp:
