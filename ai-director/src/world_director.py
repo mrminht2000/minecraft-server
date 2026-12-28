@@ -3573,7 +3573,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                 return True
         return False
 
-    async def _roaming_tier_gate(self, player: str, gear: PlayerGearProfile) -> tuple[bool, int]:
+    async def _roaming_tier_gate(self, player: str, gear: Any) -> tuple[bool, int]:
         """(undefeated master on Hard/Hardcore, highest PvP NPC tier this player may meet by World Era AND own gear)."""
         win_rate, duels = await self._get_player_duel_stats(player)
         master = (
