@@ -1052,8 +1052,10 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         for nid, cfg in self.roaming_cfgs.items():
             color = str(cfg.get("chat_color", "red"))
             icon = str(cfg.get("icon", "⚔"))
-            if not cfg.get("is_bandit", True):
-                role_lbl = "[Ally]" if nid in {"sera", "finn"} else "[Ranger]"
+            if nid == "bram":
+                role_lbl = "[Builder]"
+            elif not cfg.get("is_bandit", True):
+                role_lbl = "[Ally]" if nid in {"sera", "finn", "elara", "garrick"} else "[Ranger]"
             elif int(cfg.get("tier", 1)) >= 4:
                 role_lbl = "[Boss]" if nid in {"kaelen", "ignis", "malrec", "valkyr"} else "[Raider]"
             elif nid == "garrett":
@@ -2695,7 +2697,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             return
 
         # Fetch player's live position for all local/nearby NPC interactions (reuse fresh snapshot!)
-        pos = self.player_positions.get(player) if (now - self._snapshot_ts) < 5.0 else None
+        # Who names an NPC is measured where he stands right now: a few seconds ago he was still running up to it
+        pos = self.player_positions.get(player) if (now - self._snapshot_ts) < 5.0 and "@" not in lower else None
         if not pos:
             pos = await self.get_player_pos(player)
         if not pos:
@@ -5986,6 +5989,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         _traitor_allowed_tools = {"none", "offer_quest", "complete_quest", "start_ascension_trial", "quest_info", "abandon_quest"}
         tool_name = str(decision.tool or "none").strip().lower()
         trade_note = ""
+        worker_line = ("", "")  # what a worker says who was hired just now, after the merchant
         low_msg = message.lower()
 
         # Info-only quest questions MUST never trigger complete_quest or consume items!
@@ -6106,7 +6110,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             ok, note = await self._hire_worker(player, wtype, via_merchant=True)
             if ok:
                 decision.speech = self._msg("worker_on_the_way", npc=self._worker_first_name(wtype))
-                await self._worker_say(player, wtype, note)
+                worker_line = (wtype, note)
                 self._update_chat_session(player, "worker", wtype, "", time.time())  # the next word is for him, not for the merchant
             else:
                 decision.speech = note
@@ -6195,6 +6199,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             radius=self._voice_radius(player, active_role),
             bubble_host=role_bubble,
         )
+        if worker_line[0]:
+            await self._worker_say(player, *worker_line)
         self._record_reply_latency(received_at)
         if advice is not None:
             await self._show_next_steps(player, advice)
@@ -6612,7 +6618,9 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                 p, fee, f"humanai builder start Bram {p} {mode} {tier} {what} {rot}"
             )
             if ok_job:
-                return speech, f"-{fee}E (-{disc}%) • {job_res}", []
+                self._builder_quotes.pop(p.lower(), None)
+                return speech, f"-{fee}E{f' (-{disc}%)' if disc else ''} • {job_res}", []
+            self._builder_quotes[p.lower()] = agreed  # with the Emeralds or the chest in place a second yes is enough
             return self._msg("builder_job_failed"), self._humanize_system_note(job_res), []
         if ask:
             self._builder_quotes[p.lower()] = {
@@ -6920,7 +6928,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                 return False, self._msg("ledger_pending")
             if not paid and not await self._pay_builder_inventory(p, fee, entry):
                 await self._settle_builder_charge(entry)
-                return False, f"requires {fee} Emeralds (paybox or inventory)."
+                return False, self._msg("builder_no_coin", fee=fee)
         elif not await self._pay_builder_inventory(p, fee, entry):
             return False, f"requires {fee} Emeralds."
         info = self.active_builders.get(p.lower())

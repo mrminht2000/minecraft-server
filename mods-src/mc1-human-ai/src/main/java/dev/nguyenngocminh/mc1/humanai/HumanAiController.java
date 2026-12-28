@@ -661,7 +661,8 @@ public final class HumanAiController {
     }
 
     /** Endermen and Zombified Piglins count only once they are after a player or an NPC. */
-    private static boolean isRealThreat(Monster m) {
+    /** Neutral mobs count only once they are after somebody. */
+    static boolean isRealThreat(Monster m) {
         return m.getTarget() instanceof ServerPlayer || !H5CompanionPolicy.isNeutralMob(
                 net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()).getPath());
     }

@@ -419,7 +419,7 @@ def test_empty_pause(rc: RconClient, container: str) -> dict[str, Any]:
             n = tok.strip()
             if n:
                 rc.cmd(f"player {n} kill")
-    time.sleep(26.0)
+    time.sleep(75.0)  # PAUSE_WHEN_EMPTY_SECONDS is 60
     logs = docker_logs(container, tail=120)
     paused = "Server empty for" in logs and "pausing" in logs
     return {"pass": paused, "tail_match": [ln for ln in logs.splitlines() if "empty for" in ln][-3:]}

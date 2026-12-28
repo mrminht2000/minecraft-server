@@ -129,6 +129,7 @@ Ngăn chặn hoàn toàn tình trạng người chơi treo máy / chạy farm t�
 - Mỗi NPC PvP duy trì bảng đe dọa theo người chơi: cộng theo sát thương nhận, giảm **`-2%/s`** khi còn tầm nhìn (hoặc mất `<= 5s`), và giảm **`-10%/s`** khi mất tầm nhìn quá **`5s`**.
 - Chỉ đổi mục tiêu khi người khác vượt **`110%`** điểm đe dọa của mục tiêu hiện tại hoặc mục tiêu hiện tại không còn hợp lệ.
 - `alertSquadmates` đưa đồng đội vào `HOSTILE` và khởi tạo điểm đe dọa, **không** ép đổi mục tiêu nếu đồng đội đang đánh người chơi khác. Giữ nguyên **D5** (Bell không hủy truy đuổi).
+- Đồng đội thuê không gây sát thương cho chủ (đòn quét, tên lạc), và cho người chơi khác khi `MC1_COMPANION_PVP=false`.
 
 ## 7. Cân bằng Blink & Dịch chuyển trong giao tranh (HP.3)
 - Mọi dạng dịch chuyển khi đang giao tranh dùng chung một cooldown (`lastTeleportTick` + `lastTeleportMove`), tính theo chiêu vừa thực hiện và nhân với `MC1_PVP_BLINK_COOLDOWN_PERCENT` (mặc định `100`, giới hạn `50..300`):

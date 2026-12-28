@@ -66,6 +66,7 @@ public final class MiraStorageManager {
     private static final int MAX_OPEN_WAIT_TICKS = 6; // <= 10 ticks per chest open
     private static final long SCAN_AND_PLAN_NANOS_PER_TICK = 2_500_000L;
     private static final int DROP_WATCH_TICKS = 60 * 20;
+    private static final int DROP_WATCH_READY_TICKS = 5 * 20; // she stands there with nothing to do: new goods are noticed soon
     private static final int RETURN_RETRY_TICKS = 100;
 
     private enum Phase {
@@ -500,7 +501,8 @@ public final class MiraStorageManager {
             return false;
         }
         if (!c.hasWork && c.escrow.isEmpty()) {
-            if (++st.dropWatchTicks >= DROP_WATCH_TICKS) {
+            // What fitted nowhere last time is looked at once a minute only
+            if (++st.dropWatchTicks >= (bot != null && st.reportedIdle.isEmpty() ? DROP_WATCH_READY_TICKS : DROP_WATCH_TICKS)) {
                 st.dropWatchTicks = 0;
                 if (anyDropChestHasItems(lvl, c, st)) beginScan(server, c, st);
             }

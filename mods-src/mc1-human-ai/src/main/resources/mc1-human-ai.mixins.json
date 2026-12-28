@@ -10,6 +10,7 @@
     "ChunkMapLevelAccessor",
     "ChunkMapNpcSpawnMixin",
     "ChunkMapSaveGuardMixin",
+    "EndermanNpcMixin",
     "ExperienceOrbNpcMixin",
     "FarmlandTrampleMixin",
     "LocalMobCapMixin",

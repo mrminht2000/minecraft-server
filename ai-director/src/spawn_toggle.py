@@ -169,7 +169,14 @@ class SpawnToggleMixin:
         return match
 
     async def _sync_spawn_mode(self):
-        self._accept_spawn_status(await self.rcon.command("humanai spawntoggle status"))
+        # The server mixes up replies when another RCON client asks in the same moment. It is only a question: ask again, or
+        # everybody would hear for a while that all NPCs were sent away.
+        for _ in range(3):
+            reply = await self.rcon.command("humanai spawntoggle status")
+            if _MODE.fullmatch((reply or "").strip()):
+                break
+            await asyncio.sleep(0.1)
+        self._accept_spawn_status(reply)
         if not self._spawn_initialized:
             # One name per command: the argument is a single vanilla "word", and a comma ends a word. A refused name
             # costs only that NPC (the mod brings the built-in names itself), never all of them.

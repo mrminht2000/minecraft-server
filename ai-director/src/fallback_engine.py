@@ -726,6 +726,8 @@ def _builder_fallback(player: str, msg: str, live_world: dict[str, Any] | None =
             rot = _pick_rot()
             return NpcDecision(f"Fine choice, {player}! Preparing to raise '{bp}' facing {rot}!", "friendly", "start_blueprint", {"blueprint": bp, "rotation": rot}, 0, "")
         return NpcDecision(f"I'd love to build for you, {player} — let me show you our available blueprints first!", "friendly", "list_blueprints", {}, 0, "")
+    if _has_any(low, ("blueprint", "design", "bản vẽ", "ban ve", "mẫu nhà", "mau nha")):  # "show me your blueprints"
+        return NpcDecision(f"Let me unroll my Guild blueprint folio for you, {player}!", "friendly", "list_blueprints", {}, 0, "")
 
     return NpcDecision(
         f"Good day, {player}! Tell me if you want to browse blueprints, check material costs, flatten land, save a design, or start building — I'm all ears!",
@@ -1471,7 +1473,7 @@ def _role_errand(ctx: FallbackContext, msg: str, default_speech: str) -> NpcDeci
             reputation_delta=0,
             memory_note="",
         )
-    if _has_any(msg, ("quest", "task", "errand", "work", "job", "nhiệm vụ", "việc gì")):
+    if _has_any(msg, ("quest", "task", "errand", "work", "job", "nhiệm vụ", "việc gì")) and not re.search(r"\bhow do(?:es)?\b", msg):
         if ctx.active_quest_summary:
             return NpcDecision(
                 speech=f"You already carry a Guild task, {p}: {ctx.active_quest_summary[:130]}. Bring back the goods when ready!",

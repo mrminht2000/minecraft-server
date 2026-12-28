@@ -82,6 +82,7 @@ _NO = frozenset({
 })
 _START = frozenset({"start", "begin", "done", "ready", "start work", "bat dau", "bat dau di", "xong", "xong roi", "san sang", "lam di"})
 
+_CREW_NAMES = "bram|rurik|sera|finn|elara|garrick"
 _NAMES = r"mira|isolde|tomas|alder|odette|lucan|dorin|brokk|kestrel|wren"
 _POLITE = rf"(?:(?:please|ok|okay|hey|no|now|just|you|must|should|i|said|want|need|to|thoi|hay|xin|nay|{_NAMES})\s+)*"
 # "stop" and up to four more words; "stop at y 11" and "stop by" tell something else.
@@ -320,8 +321,9 @@ _HIRELINGS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "tomas": (("tomas", "alder"), (
         "farm", "farming", "farmer", "crops", "harvest", "herd", "nông trại", "làm ruộng", "trồng trọt", "thu hoạch", "chăn nuôi", "trồng lúa",
         "trồng cây", "nông dân", "làm vườn")),
-    "dorin": (("dorin", "brokk"), ("tunnels", "mine", "mining", "miner", "dig", "digging", "tunnel", "đào", "đào hầm", "thợ mỏ")),
-    "kestrel": (("kestrel", "wren"), ("scout", "scouting", "explorer", "guide", "trinh sát", "dẫn đường", "tìm đường")),
+    "dorin": (("dorin", "brokk"), ("tunnels", "mine", "mining", "miner", "dig", "digging", "tunnel", "caving", "cave", "đào", "đào hầm", "đi hang", "thợ mỏ")),
+    "kestrel": (("kestrel", "wren"), ("scout", "scouting", "explorer", "guide", "find a village", "find a place", "find a structure",
+                                      "trinh sát", "dẫn đường", "tìm đường", "tìm làng")),
     "odette": (("odette", "lucan"), ("broker", "sell my goods", "môi giới", "bán hàng")),
     "bram": (("bram", "rurik"), ("build", "building", "builder", "construction", "thợ xây", "xây nhà", "xây")),
     "companion": (("sera", "finn", "elara", "garrick"), (
@@ -330,10 +332,24 @@ _HIRELINGS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
 }
 
 
+# "How much does a miner cost?": a price for a person, not for a ware
+_PERSON = re.compile(
+    rf"\b(?:{_NAMES}|{_CREW_NAMES}|miner|digger|farmer|builder|scout|guide|guard|bodyguard|fighter|companion|mercenary|healer|broker"
+    r"|tho (?:mo|dao|xay)|thu kho|ve si|dong doi|linh danh thue|moi gioi)\b"
+)
+
+
 def looks_for_someone(message: str) -> bool:
+    plain = _clean(strip_tags(message))
     return asks_about_hiring(message) or bool(
-        re.search(r"\b(?:who|anyone|anybody|someone|somebody|ai|(?:can|tim|kiem|muon) (?:mot |1 |them |co )?(?:nguoi|tho))\b", _clean(strip_tags(message)))
+        re.search(r"\b(?:who|anyone|anybody|someone|somebody|ai|(?:can|tim|kiem|muon) (?:mot |1 |them |co )?(?:nguoi|tho))\b", plain)
+        or (_PERSON.search(plain) and re.search(r"\b(?:how much|costs?|price|bao nhieu|gia)\b", plain))
     )
+
+
+def asks_about_trade(message: str, worker_type: str) -> bool:
+    """ "How do you dig a tunnel?", said to the one whose work it is."""
+    return is_question(message) and mentions(strip_tags(message), *_HIRELINGS.get(worker_type, ((), ()))[1])
 
 
 def hiring_topics(message: str) -> list[str]:
@@ -680,7 +696,9 @@ def parse_tunnel_plan(message: str) -> list[TunnelPart]:
             continue
         kind = "stairs_up" if up and not down else "stairs_down" if down else "horizontal"
         parts.append(TunnelPart(kind, direction, length, profile, target_y))
-    return parts
+    # "new tunnel, dig north 40 blocks": the first words only say that it is another one
+    first = parts[0] if len(parts) > 1 else None
+    return parts[1:] if first and wants_new_tunnel(message) and not (first.length or first.direction or first.target_y) else parts
 
 
 def wants_new_tunnel(message: str) -> bool:

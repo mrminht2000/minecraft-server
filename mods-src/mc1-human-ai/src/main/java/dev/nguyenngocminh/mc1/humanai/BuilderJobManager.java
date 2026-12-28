@@ -14,6 +14,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -3048,7 +3049,8 @@ public final class BuilderJobManager {
         int skippedOres = 0;
         int liquids = 0;
         int minX = Math.min(sel.pos1.getX(), sel.pos2.getX()), maxX = Math.max(sel.pos1.getX(), sel.pos2.getX());
-        int minY = Math.min(sel.pos1.getY(), sel.pos2.getY()), maxY = Math.max(sel.pos1.getY(), sel.pos2.getY());
+        int minY = Math.min(sel.pos1.getY(), sel.pos2.getY());
+        int maxY = H6BramPolicy.flattenTop(minY, Math.max(sel.pos1.getY(), sel.pos2.getY()));
         int minZ = Math.min(sel.pos1.getZ(), sel.pos2.getZ()), maxZ = Math.max(sel.pos1.getZ(), sel.pos2.getZ());
 
         // Pass 1: Clear blocks above floorY (top-down so trees/sand fall cleanly!)
@@ -3173,6 +3175,10 @@ public final class BuilderJobManager {
     private BlueprintPlan loadNbtBlueprintOps(ServerLevel level, BlockPos origin, Path nbtPath, Rotation rot) {
         try {
             CompoundTag root = NbtIo.readCompressed(nbtPath, NbtAccounter.create(BLUEPRINT_NBT_BYTES));
+            if (root.contains("DataVersion")) { // a design of an older game: its blocks would all read as air
+                root = DataFixTypes.STRUCTURE.updateToCurrentVersion(
+                        level.getServer().getFixerUpper(), root, NbtUtils.getDataVersion(root));
+            }
             ListTag paletteTag = root.getListOrEmpty("palette");
             if (paletteTag.isEmpty()) {
                 ListTag palettes = root.getListOrEmpty("palettes");

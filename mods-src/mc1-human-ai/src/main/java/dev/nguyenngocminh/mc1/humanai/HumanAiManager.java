@@ -1527,7 +1527,8 @@ public final class HumanAiManager {
                 List<Monster> nearMobs = level.getEntitiesOfClass(
                         Monster.class,
                         bot.getBoundingBox().inflate(6.0),
-                        m -> m.isAlive() && !m.isRemoved() && !m.entityTags().contains(GUARD_TAG) && bot.hasLineOfSight(m)
+                        m -> m.isAlive() && !m.isRemoved() && !m.entityTags().contains(GUARD_TAG)
+                                && HumanAiController.isRealThreat(m) && bot.hasLineOfSight(m)
                 );
                 double bestMobDist = Double.MAX_VALUE;
                 for (Monster m : nearMobs) {
@@ -3141,7 +3142,15 @@ public final class HumanAiManager {
     // Damage & Death Hooks (Instant Provocation + Telemetry + Nemesis Victory!)
     // =========================================================================
     public boolean onAllowDamage(LivingEntity entity, DamageSource source, float amount) {
-        return spars.allowDamage(entity, source, amount);
+        return spars.allowDamage(entity, source, amount) && !isCompanionHittingFriend(entity, source);
+    }
+
+    /** The sweep of a companion's sword or a stray arrow never hurts its employer, nor other people unless that is switched on. */
+    private boolean isCompanionHittingFriend(LivingEntity entity, DamageSource source) {
+        if (source == null || !(entity instanceof ServerPlayer sp) || isFakeOrManagedPlayer(sp)
+                || !(source.getEntity() instanceof EntityPlayerMPFake bot)) return false;
+        HumanAiState st = active.get(bot.getScoreboardName().toLowerCase(Locale.ROOT));
+        return st != null && st.isCompanion && (!COMPANION_PVP_ENABLED || sp.getUUID().equals(st.ownerUuid));
     }
 
     public void onAfterDamage(LivingEntity entity, DamageSource source, float baseDamage, float damageTaken, boolean blocked) {

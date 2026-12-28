@@ -34,10 +34,10 @@ public final class NpcSpawnNeutrality {
         return level.players().stream().filter(p -> !isNpc(p)).toList();
     }
 
-    /** NPCs take neither experience nor items; hired workers may pick up items, that is how Dorin gets torches. */
+    /** NPCs take neither experience nor items: only Dorin may, that is how he gets torches. What others took would be lost. */
     public static boolean leavesOnGround(Player player, Entity entity) {
         return isNpc(player) && (entity instanceof ExperienceOrb || (entity instanceof ItemEntity
-                && !WorkerContractManager.isRegisteredWorkerName(player.getScoreboardName())));
+                && !java.util.Set.of("dorin", "brokk").contains(WorkerContractManager.workerIdOf(player.getScoreboardName()))));
     }
 
     /** Closest player who is neither an NPC nor a spectator, or null when there is none in this dimension. */

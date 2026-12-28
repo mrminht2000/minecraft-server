@@ -123,8 +123,10 @@ def parse_kv(raw: str) -> dict[str, str]:
 
 def parse_item_counts(raw: str) -> dict[str, int]:
     counts: dict[str, int] = {}
-    for m in re.finditer(r'count:\s*(\d+),\s*(?:Slot:\s*\d+b,\s*)?id:\s*"([^"]+)"', raw):
-        counts[m.group(2)] = counts.get(m.group(2), 0) + int(m.group(1))
+    for entry in re.findall(r"\{([^{}]+)\}", raw):  # the server names the fields in any order
+        item, count = re.search(r'id:\s*"([^"]+)"', entry), re.search(r"count:\s*(\d+)", entry)
+        if item and count:
+            counts[item.group(1)] = counts.get(item.group(1), 0) + int(count.group(1))
     return counts
 
 

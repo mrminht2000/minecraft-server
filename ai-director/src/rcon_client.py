@@ -271,6 +271,11 @@ class AsyncRconClient:
         near = listeners(f"@a[distance=..{int(radius)}]", ambient)
         if origin:
             await self.command(f"execute at {origin} run tellraw {near} {payload}")
+            if to_player and not ambient and not origin.startswith("@") and origin != to_player:
+                # The one who asked hears the answer from any distance: Bram may still be at the last building site
+                await self.command(
+                    f"execute as {to_player} at @s unless entity @a[name={origin},distance=..{int(radius)}] run tellraw @s {payload}"
+                )
         else:
             await self.command(f"tellraw {listeners(target, ambient)} {payload}")
 

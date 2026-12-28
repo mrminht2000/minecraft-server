@@ -118,6 +118,7 @@ class SimPlayer:
         self.entities: dict[uuid.UUID, int] = {}   # what this client can see, for attack()
         self.seq = 0
         self.on_ground = True
+        self.screen: tuple[int, int] | None = None   # (container id, state id) of the open window
 
     # --- wire -----------------------------------------------------------------------------------------------
     def _send(self, packet: str, body: bytes = b"") -> None:
@@ -271,6 +272,18 @@ class SimPlayer:
             text = plain(buf.nbt())
             overlay = buf.take(1)[0]
             self.heard.append((time.time(), ("[bar] " if overlay else "") + text))
+        elif name == "set_action_bar_text":
+            self.heard.append((time.time(), "[bar] " + plain(buf.nbt())))
+        elif name == "open_screen":
+            self.screen = (buf.varint(), 0)
+            buf.varint()
+            self.heard.append((time.time(), "[window] " + plain(buf.nbt())))
+        elif name == "container_set_content":
+            cid, state = buf.varint(), buf.varint()
+            if self.screen and self.screen[0] == cid:
+                self.screen = (cid, state)
+        elif name == "container_close":
+            self.screen = None
         elif name == "disguised_chat":
             self.heard.append((time.time(), plain(buf.nbt())))
         elif name == "start_configuration":
@@ -308,6 +321,38 @@ class SimPlayer:
         """Start using the held item: eat, block with a shield, draw a bow."""
         self.seq += 1
         self._send("use_item", varint(1 if offhand else 0) + varint(self.seq) + struct.pack(">ff", *self.rot))
+
+    def click_block(self, x: int, y: int, z: int, sneak: bool = False) -> None:
+        """Right-click the top of a block with the held item."""
+        self.seq += 1
+        if sneak:
+            self._send("player_input", b"\x20")
+        pos = ((x & 0x3FFFFFF) << 38) | ((z & 0x3FFFFFF) << 12) | (y & 0xFFF)
+        self._send("use_item_on", varint(0) + struct.pack(">Q", pos) + varint(1) + struct.pack(">fff", 0.5, 1.0, 0.5) + b"\x00\x00" + varint(self.seq))
+        if sneak:
+            self._send("player_input", b"\x00")
+
+    def interact(self, target: uuid.UUID) -> bool:
+        """Right-click an entity, for example to trade."""
+        eid = self.entities.get(target)
+        if eid is None:
+            return False
+        self._send("interact", varint(eid) + varint(0) + b"\x00" + b"\x00")  # the point as a packed vector: 0 = its origin
+        return True
+
+    def trade(self, index: int) -> bool:
+        """Pick an offer of the open trade window and shift-click its result."""
+        if not self.screen:
+            return False
+        self._send("select_trade", varint(index))
+        time.sleep(0.4)
+        self._send("container_click", varint(self.screen[0]) + varint(self.screen[1]) + struct.pack(">hb", 2, 0) + varint(1) + b"\x00\x00")
+        return True
+
+    def close_window(self) -> None:
+        if self.screen:
+            self._send("container_close", varint(self.screen[0]))
+            self.screen = None
 
     def release(self) -> None:
         """Stop using the item. RELEASE_USE_ITEM is 6 in 26.4.1; 5 is DROP_ITEM and throws the sword away."""

@@ -70,6 +70,7 @@ public final class H6BramPolicyTest {
         check(!H6BramPolicy.isRegionTooLarge(true, 32, 24, 32) && H6BramPolicy.isRegionTooLarge(true, 33, 1, 1), "moving keeps 32x24x32");
         check(!H6BramPolicy.isTooManyOps(false, 80_000) && H6BramPolicy.isTooManyOps(false, 80_001)
                 && H6BramPolicy.isTooManyOps(true, 6_001), "80,000 blocks to build, 6,000 to move");
+        check(H6BramPolicy.flattenTop(63, 63) == 71 && H6BramPolicy.flattenTop(63, 67) == 67, "corners on the ground take in the hill");
         check("medium_house_2".equals(H6BramPolicy.blueprintSlug("Medium House 2.nbt"))
                 && "windmill".equals(H6BramPolicy.blueprintSlug("windmill")) && H6BramPolicy.blueprintSlug("../").isEmpty(),
                 "file names with spaces and capitals can be asked for");

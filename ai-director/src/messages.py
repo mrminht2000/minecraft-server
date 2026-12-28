@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import logging
 import random
+import re
 from pathlib import Path
 from typing import Any, Callable
 
 import yaml
 
 log = logging.getLogger("mc1.messages")
+
+_ONE = re.compile(r"(?<![\w.,-])1 (Emerald|block|stack|crop|item|minute|piece|animal|turn|chest)s\b")
 
 
 def _fill(template: str, where: str, values: dict[str, Any]) -> str:
@@ -46,7 +49,7 @@ class MessageCatalog:
             log.warning("Missing message key %r in messages.yaml", key)
             return key.replace("_", " ").capitalize()
         template = picker(f"msg:{key}", variants) if picker is not None else random.choice(variants)
-        return _fill(template, f"message {key!r}", kwargs)
+        return _ONE.sub(r"1 \1", _fill(template, f"message {key!r}", kwargs))
 
     def lines(self, section: str, **kwargs: Any) -> list[str]:
         raw = self.welcome_new if section == "welcome_new" else self.guide_lines

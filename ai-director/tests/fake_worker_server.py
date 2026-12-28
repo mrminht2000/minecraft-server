@@ -69,7 +69,7 @@ class WorkerServer(FakeRcon):
             if cmd.startswith(prefix):
                 return reply
         if cmd == "list":
-            names = [*self.players, *sorted(self.bots)]
+            names = [*self.players, *(f"⛏ [Miner] {b}" for b in sorted(self.bots))]  # with the team prefix, as in the Tab list
             return f"There are {len(names)} of a max of 20 players online: {', '.join(names)}"
         m = re.match(r"player (\S+) (spawn|kill)", cmd)
         if m:
