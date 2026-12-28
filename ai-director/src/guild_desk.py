@@ -174,7 +174,7 @@ class GuildDeskMixin:
             return False
         if not invited and name in self.active_roles:
             npos = await self.get_role_pos(name)
-            if npos and self.active_roles[name].dimension == pos[3] and self._dist(pos[:3], npos) <= self.settings.nearby_chat_radius:
+            if npos and self.active_roles[name].dimension == pos[3] and self._dist(pos[:3], npos) <= 48.0:  # CALL_REACH
                 return False  # he hears it himself
         line = await self._letter_problem(player, name)
         if not line:
@@ -291,6 +291,7 @@ class GuildDeskMixin:
             await self.memory.set_kv("guild_letters", self._letters)
             where = self._npc_location_hint(player, npc_id)[0]
             await self.rcon.system_notice(player, self._msg("letter_arrived", npc=npc, where=where), "aqua")
+            await self._come_over(npc_id, player)
             return
         # The letter goes and the refund is noted in one commit, so it is given back exactly once.
         await self._refund_emeralds_with_blocks(str(letter["player"]), int(letter["fee"]), kv={"guild_letters": self._letters})

@@ -9,7 +9,7 @@ from unittest.mock import AsyncMock, patch
 from src.guild_desk import GAME_DAY_SEC, LETTER_FEE, RESIDENT_MAX, parse_call, parse_settling
 from src.llm_brain import NpcDecision
 from src.log_watcher import LogEvent
-from src.world_director import ActiveRoleNpc
+from src.world_director import ActiveRoamingNpc, ActiveRoleNpc, ActiveWorldEvent
 from tests.fakes import FakeRcon, default_rcon_replies, make_director
 
 OW = "minecraft:overworld"
@@ -196,6 +196,61 @@ class TestLetters(GuildCase):
         self.visit("cedric")
         await self.say("@cedric come here")
         self.assertTrue(any(c.startswith("humanai walkto Cedric P01") for c in self.rcon.log), "present: he walks over")
+
+    def walks(self) -> list[str]:
+        return [c for c in self.rcon.log if c.startswith("humanai walkto")]
+
+    async def test_called_by_name_across_the_yard_he_answers_and_comes(self) -> None:
+        self.visit("orin", x=30.0)
+        said = await self.say("@orin hello")
+        self.assertIn("Orin Ironforge", said)
+        self.assertNotIn("does not hear you", said)
+        self.assertIn("distance=..33", said, "the caller stands farther off than the usual 28 blocks")
+        self.assertEqual(self.walks(), ["humanai walkto Orin P01"])
+        self.online("P01")
+        self.assertIn("Orin Ironforge", await self.say("how are you?"), "the talk goes on while he walks")
+        self.visit("orin", x=6.0)
+        self.assertIn("Orin Ironforge", await self.say("how are you?"))
+        self.visit("orin", x=30.0)
+        self.assertEqual(await self.say("let us go"), "", "he has come; now walking off ends the talk")
+        self.d._chat_sessions.clear()
+        self.assertEqual(await self.say("how are you?"), "", "nobody was called")
+        self.assertNotIn("already in the land", await self.say("@orin come here"))
+        self.assertTrue(self.walks())
+        self.visit("orin", x=10.0)
+        await self.say("@orin hello")
+        self.assertEqual(self.walks(), [], "near enough to talk from there")
+        self.visit("orin", x=60.0)
+        self.assertIn("does not hear you", await self.say("@orin hello"))
+        self.assertEqual(self.walks(), [])
+
+    async def test_residents_and_merchants_under_attack_answer_from_where_they_are(self) -> None:
+        self.visit("orin", x=30.0)
+        self.d._residents["orin"] = {"bed": [30, 70, 0], "home": [30.0, 70.0, 0.5], "bedless": 0}
+        self.assertIn("Orin Ironforge", await self.say("@orin hello"))
+        self.assertEqual(self.walks(), [])
+        self.d._residents.clear()
+        self.d.active_world_event = ActiveWorldEvent("e", "merchant_ambush", "P01", "orin", {"garrett"}, 0.0, 30.0, 70.0, 0.5)
+        await self.say("@orin hello")
+        self.assertEqual(self.walks(), [])
+
+    async def test_a_friend_comes_too_but_no_outlaw(self) -> None:
+        for npc, friendly in (("rowan", True), ("garrett", False)):
+            cfg = self.d.roaming_cfgs[npc]
+            self.where[cfg["mc_name"]] = (30.0, 70.0, 0.5)
+            self.d.active_roaming[npc] = ActiveRoamingNpc(
+                npc, cfg["mc_name"], cfg["display_name"], f"mc1_{npc}", OW, 2, not friendly, "friendly" if friendly else "warning", 0, 0, 30.0, 70.0, 0.5)
+            said = await self.say(f"@{npc} hello")
+            self.assertEqual("not within earshot" in said, not friendly, said)
+            self.assertEqual(bool(self.walks()), friendly)
+
+    async def test_the_guest_walks_to_the_writer_of_the_letter(self) -> None:
+        await self.say("invite Cedric")
+        await self.say("yes")
+        self.d.first_player_seen_at = due = time.time() + 301.0
+        self.d.first_player_seen_at -= 1000.0
+        await self.d._tick_letters(due)
+        self.assertEqual(self.walks(), ["humanai walkto Cedric P01"])
 
     async def test_restart_with_an_empty_server_waits_for_the_sender(self) -> None:
         await self.say("invite Cedric")
