@@ -4498,10 +4498,11 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             cleared_nem = await self.memory.clear_nemesis(active.npc_id, killer)
             if cleared_nem:
                 nrank = int(cleared_nem["rank"])
-                await grant_nemesis_revenge_bonus(self.rcon, killer, nrank, cfg["display_name"])
+                relics = await grant_nemesis_revenge_bonus(self.rcon, killer, nrank, cfg["display_name"])
                 # Drop an engraved glowing Nemesis Trophy blade physically on the ground!
                 trophy_mat = "minecraft:diamond_sword" if nrank >= 3 else "minecraft:iron_sword"
                 trophy_name = f"Reclaimed {cleared_nem['title_suffix']}"
+                dropped_labels += [relics, trophy_name]
                 trophy_lore = f"Trophy claimed from {cfg['display_name']} (Rank {nrank}) by {killer}"
                 await self.rcon.command(
                     f'execute in {active.dimension} run summon minecraft:item {active.x:.2f} {active.y + 0.8:.2f} {active.z:.2f} '
@@ -4638,7 +4639,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         `beaten`: the player defeated it. A foe that died another way counts as down, but some foe must be beaten.
         `left`: it walked away, which ends a trial at once. Returns (notice, radius, winner) of a won encounter.
         """
-        # Check Active World Event (Merchant Ambush Rescue OR Crimson Hunt Double Bounty!)
+        # Check Active World Event (Merchant Ambush Rescue OR Crimson Hunt!)
         if self.active_world_event and active.npc_id in self.active_world_event.ambusher_ids:
             ev = self.active_world_event
             ev.ambusher_ids.discard(active.npc_id)
@@ -4725,7 +4726,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                 if winner.lower() != tr.player.lower():
                     await self.memory.set_cooldown(f"trial:{winner.lower()}:{tr.tier}", cd_sec)
                 await self.memory.record_ascension_clear(winner, tr.tier)
-                await grant_ascension_rewards(self.rcon, winner, tr.tier)
+                spoils = await grant_ascension_rewards(self.rcon, winner, tr.tier)
                 rep_bonus = 12 * tr.tier
                 await self.memory.adjust_reputation(winner, rep_bonus)
                 await self.memory.log_world_event(
@@ -4733,7 +4734,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                     f"{winner} conquered Valoria Ascension Trial Tier {tr.tier}!",
                     winner,
                 )
-                return self._msg("ascension_cleared", player=winner), 64, winner
+                return self._msg("ascension_cleared", player=winner, items=spoils), 64, winner
         return None
 
     async def _settle_encounter_without_kill(self, active: ActiveRoamingNpc, *, left: bool = False) -> None:
@@ -9008,7 +9009,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         gear = await inspect_player_gear(self.rcon, target_p)
         self.last_world_event_at = now - 1200.0  # an attempt that brings nobody is repeated in 5 minutes, not in 25
 
-        # Nighttime World Event: CRIMSON HUNT (2-NPC nocturnal Syndicate Pack with Double Bounty!)
+        # Nighttime World Event: CRIMSON HUNT (2-NPC nocturnal Syndicate Pack!)
         if is_night:
             _, max_tier = await self._roaming_tier_gate(target_p, gear)
             night_pool = [

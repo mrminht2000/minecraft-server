@@ -133,7 +133,7 @@ flowchart TD
 - **Ưu tiên bản địa theo Biome (`55%`)**: Khi người chơi đi vào Ocean, Desert, Tundra, Jungle hoặc Swamp và NPC bản địa đã hết cooldown riêng → `55%` cơ hội chạm trán đúng cư dân bản địa của vùng đất đó; riêng `Thalassa` hỗ trợ **`allow_water_spawn: true`** xuất hiện ngay trên mặt biển mở (`Y = 63`).
 - **Giới hạn đồng thời & An toàn địa hình**: Vẫn giữ trần `2` Roaming + `2` Special + `1` God + `2` Companion (không chiếm slot ngủ); chỉ spawn trên mặt đất thoáng (trừ Ocean NPC), kèm **Base-Edge Scout** nếu người chơi spawn-proof căn cứ.
 - **Lịch trình Ngày/Đêm, Faction Skirmish & 3 World Events xoay vòng (~25 phút/lần)**:
-  - **Grand Caravan** *(Ban ngày)*, **Merchant Ambush** *(Ban ngày)*, **Crimson Hunt** *(Ban đêm — Double Bounty)*.
+  - **Grand Caravan** *(Ban ngày)*, **Merchant Ambush** *(Ban ngày)*, **Crimson Hunt** *(Ban đêm, thưởng 2 Diamond + 8 Emerald)*.
 
 ---
 
