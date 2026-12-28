@@ -62,7 +62,6 @@ class TestQuestionAfterTheHire(ChestCase):
                 self.server.contracts.clear()
                 self.server.bots.clear()
                 await self.say("@orin hire Dorin")
-                await self.say("@orin yes")
                 self.look_at("9,64,-9")
                 self.assertIn("I take my pay from the chest at 9, 64, -9.", await self.say(answer))
         # Long after the last word with any NPC, beside another player: words about a chest still find him, a bare yes does not

@@ -46,7 +46,7 @@
 | ID | Kịch bản kiểm thử | Cách thực hiện | Tiêu chí Đạt |
 |---|---|---|---|
 | **TC-C01** | **Faction Skirmish (NPC Chính nghĩa vs Outlaw)** | Cho `Rowan` / `Vanguard` và `Garrett` / `Corvus` giao tranh trực tiếp qua `/humanai duel` | Hai phe thật sự chiến đấu 20 TPS (kiếm/cung/thương/trident), không kẹt stance, xuất `MATCH_REPORT` khi kết thúc |
-| **TC-C02** | **3 World Events Xoay vòng** | Kiểm tra logic `merchant_ambush`, `grand_caravan`, `crimson_hunt` theo `daytime` & thưởng Double Bounty / Action Bar Rep HUD | Ban đêm kích `crimson_hunt`, ban ngày luân phiên `grand_caravan` & `merchant_ambush`; hoàn thành cộng đúng Rep + Favor + Action Bar |
+| **TC-C02** | **3 World Events Xoay vòng** | Kiểm tra logic `merchant_ambush`, `grand_caravan`, `crimson_hunt` theo `daytime` & thưởng Crimson Hunt (2 Diamond + 8 Emerald) / Action Bar Rep HUD | Ban đêm kích `crimson_hunt`, ban ngày luân phiên `grand_caravan` & `merchant_ambush`; hoàn thành cộng đúng Rep + Favor + Action Bar |
 | **TC-C03** | **Day/Night Routines & Banter** | Xác minh chuyển pha `dawn` / `dusk` trong `_tick_day_night_routines` | Phát thoại đúng pha cho Thương nhân & Đồng minh, không spam lặp trong cùng pha |
 
 ### Suite D — Thần Hộ Mệnh (`Seraph Aetherion` v3.9)

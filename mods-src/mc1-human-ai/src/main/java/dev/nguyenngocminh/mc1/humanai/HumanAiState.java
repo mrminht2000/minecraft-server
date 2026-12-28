@@ -157,6 +157,8 @@ public final class HumanAiState {
     public boolean mustDigBeforeBlink; // recomputed every hostile tick, false in every other branch
     public final NpcWaterHelper.WaterTracker trapDig = new NpcWaterHelper.WaterTracker();
     public final NpcNavigator.NavSession navSession = new NpcNavigator.NavSession();
+    public int directWayTick = -100;    // tickAge of the last look at the ground between NPC and opponent
+    public boolean directWaySafe;
     public float unretaliatedDmgAccum;
     public int emoteTicks;
     public String activeEmote = "";

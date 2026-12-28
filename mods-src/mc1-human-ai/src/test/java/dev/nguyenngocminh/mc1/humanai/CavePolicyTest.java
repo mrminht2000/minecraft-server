@@ -31,6 +31,10 @@ public final class CavePolicyTest {
         eq(true, CavePolicy.isCaveWorld("minecraft:the_nether"), "the Nether");
         eq(false, CavePolicy.isCaveWorld("minecraft:the_end"), "not the End");
 
+        eq(true, CavePolicy.givesFill("minecraft:stone"), "stone leaves cobblestone to build with");
+        eq(true, CavePolicy.givesFill("minecraft:deepslate"), "deepslate too");
+        eq(false, CavePolicy.givesFill("minecraft:gravel"), "gravel holds nothing");
+
         // ore
         eq(CavePolicy.Find.ORE, CavePolicy.find("minecraft:deepslate_iron_ore"), "iron");
         eq(CavePolicy.Find.ORE, CavePolicy.find("minecraft:nether_quartz_ore"), "quartz");

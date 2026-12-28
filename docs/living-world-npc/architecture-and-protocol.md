@@ -179,6 +179,9 @@ sequenceDiagram
 
 ## 7. `NpcNavigator` Dùng Chung & Chống Kẹt 5 Bậc (Phase H0.2)
 - **`H0NavigatorPolicy` + `NpcNavigator`**: chia đường dài thành từng chặng `32–48` khối, chạy A* **chỉ trên chunk đã load** (`level.isLoaded`, không bao giờ ép load chunk đồng bộ), có ngân sách nút A* toàn cục mỗi tick (`2400` nút/tick).
+- **Một bộ tìm đường cho mọi NPC** (`NpcNavigator.findPathLoadedOnly` + `takeStep`; `HumanPathfinder` chỉ còn luật ô đứng được và thoát kẹt). Bậc cao hơn `1.2` khối (hàng rào, tường đá, cổng đóng) không tính là bậc bước lên; rơi tối đa `5` khối (hơn `3` thì tốn điểm), hố rộng `1–3` khối thì chạy nhảy qua (trên dung nham chỉ `1` khối); thang, dây leo, giàn giáo và cửa sập đi được cả lên lẫn xuống; magma và mạng nhện đi được nhưng tốn điểm; không đi sát dung nham khi còn đường khác, không chạy nhanh cạnh chỗ nguy hiểm hoặc trước mép rơi.
+- **Giữ chân khi đánh** (`HumanAiController.keepFooting`, `isDirectWaySafe`): NPC chỉ lao thẳng khi mặt đất tới đối thủ an toàn, nếu không thì đi theo đường A*; đi vòng, lùi hoặc né không bước xuống dung nham hay hố sâu hơn `2` khối. Chỉ tìm chỗ nấp khi bị người chơi đánh trúng trong `10s` gần nhất; người chỉ chạy hoặc đứng sau nhà thì bị đuổi theo.
+- **Đồng đội bị bỏ xa hơn `8` khối** thì vừa chạy vừa nhảy trên đoạn đường thẳng, giống người chơi.
 - **Địa hình & Đóng cửa tự động**: hỗ trợ thang, dây leo, scaffolding, cửa sập, slab, cầu thang, nước (tái dùng `NpcWaterHelper`/`HpSwimPolicy`), và tự đóng lại cửa gỗ/cổng rào/cửa sập sau `20` tick để gia súc không thoát.
 - **Phương tiện tạm (`mc1_mount`)**: ngoài giao tranh hỗ trợ bơi (`<16m`), thuyền (`>=16m` mặt nước thoáng), ngựa (`>=48m` đất bằng khi mở khóa), Elytra (`>=96m` cho Kestrel khi mở khóa); tự hủy khi xuống/kẹt/vào giao tranh/khởi động lại/tắt server.
 - **Thoát kẹt 5 bậc (`<= 200` tick / `10s`)**: (1) tính lại đường tránh ô kẹt → (2) nhảy/lách/mở cửa → (3) đặt khối tạm tự gỡ → (4) blink tới điểm kế tiếp trên đường đã tính → (5) blink về điểm neo và ghi log `[MC1-HUMAN-AI] NAV_RESCUE`. Bậc 4–5 tôn trọng cooldown `HpBlinkPolicy` và chặn blink vào vùng Bell người khác khi `MC1_BUILD_OWNERSHIP=true`.
@@ -284,5 +287,8 @@ sequenceDiagram
 - `ChunkMapNpcSpawnMixin`: chunk chỉ có NPC ở gần không phải chunk sinh quái, và NPC không có phần giới hạn quái riêng (giống khán giả).
 - `NaturalSpawnerNpcMixin`: khoảng cách 24 và 128 block đo tới người chơi thật gần nhất. Sửa ở tham số của hai hàm kiểm tra vì Carpet đã `@Redirect` lệnh tính khoảng cách.
 - `MobDespawnNpcMixin`: quái biến mất theo khoảng cách tới người chơi thật.
-- Mỗi 200 tick đặt lại `TIME_SINCE_REST` cho mọi bot, nên Phantom không sinh vì NPC.
+- Mỗi 200 tick đặt lại `TIME_SINCE_REST` cho mọi bot, nên Phantom không sinh vì NPC. Essential Commands không coi NPC đứng yên là AFK (`AfkNpcMixin`).
+- NPC không nhận thành tựu, nên không hiện thông báo thành tựu của NPC (`AdvancementNpcMixin`).
+- Sự kiện chọn ngẫu nhiên một người chơi thì không bao giờ chọn NPC: đội tuần tra (`PatrolNpcMixin`), Wandering Trader và mèo hoang (`RandomPlayerNpcMixin`). NPC trong làng không gây zombie vây làng (`VillageSiegeNpcMixin`), giẫm Sculk Shrieker không gọi Warden (`SculkShriekerNpcMixin`), đứng cạnh trial spawner không kích hoạt và không làm tăng quái (`TrialSpawnerNpcMixin`).
+- NPC không nhặt đồ và kinh nghiệm dưới đất (`PickupNpcMixin`, `ExperienceOrbNpcMixin`), trừ thợ được thuê vẫn nhặt đồ (Dorin nhận đuốc bạn ném cho).
 - Lồng sinh quái (spawner block) vẫn hoạt động khi có NPC trong 16 block, như vanilla.

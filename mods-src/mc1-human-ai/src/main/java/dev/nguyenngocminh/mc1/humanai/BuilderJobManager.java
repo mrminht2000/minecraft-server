@@ -14,6 +14,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -860,10 +861,12 @@ public final class BuilderJobManager {
         if (sel.dimId == null || !sel.dimId.equals(ownerDim)) {
             return "ERR wrong_dimension";
         }
-        String srcOwnedBy = findOtherOwnerInBox(owner.level(), sel.pos1, sel.pos2, oKey);
+        int floorY = Math.min(sel.pos1.getY(), sel.pos2.getY()), topY = Math.max(sel.pos1.getY(), sel.pos2.getY());
+        if (m.equals("flatten")) topY = H6BramPolicy.flattenTop(floorY, topY);
+        String srcOwnedBy = findOtherOwnerInBox(owner.level(), sel.pos1.atY(floorY), sel.pos2.atY(topY), oKey);
         if (srcOwnedBy != null) return "ERR owned_by " + srcOwnedBy;
         int dx = Math.abs(sel.pos2.getX() - sel.pos1.getX()) + 1;
-        int dy = Math.abs(sel.pos2.getY() - sel.pos1.getY()) + 1;
+        int dy = topY - floorY + 1;
         int dz = Math.abs(sel.pos2.getZ() - sel.pos1.getZ()) + 1;
         if (H6BramPolicy.isRegionTooLarge(m.equals("move"), dx, dy, dz)) {
             return "ERR too_large";
@@ -895,8 +898,11 @@ public final class BuilderJobManager {
         ));
         outlines.put(oKey, new Outline(ownerDim, boxAround(ops)));
         boolean needsFill = ops.stream().anyMatch(op -> op.consumeMaterial);
+        long built = m.equals("flatten") ? ops.stream().filter(op -> op.targetState.isAir()
+                && NpcCampManager.isPlayerBuiltBlock(owner.level().getBlockState(op.pos).getBlock())).count() : 0;
         return "ESTIMATE ops=" + ops.size() + " walk=" + walkingDistance(ops) + " start=" + coords(estAnchor)
-                + " size=" + dx + "x" + dy + "x" + dz + (liquids > 0 ? " liquids=" + liquids : "") + OUTLINE_FIELD
+                + " size=" + dx + "x" + dy + "x" + dz + (liquids > 0 ? " liquids=" + liquids : "")
+                + (built > 0 ? " built=" + built : "") + OUTLINE_FIELD
                 + (needsFill ? " " + missingMaterials(owner.level(), owner, oKey, estAnchor, ops, new HashMap<>(), true) : "") + " mats=none"
                 + (skippedOres > 0 ? " skipped_ores=" + skippedOres : "");
     }
@@ -2315,14 +2321,13 @@ public final class BuilderJobManager {
         boolean goalMoved = job.lastPathGoal == null || job.lastPathGoal.distSqr(standGoal) > 9.0;
         if (H0NavigatorPolicy.shouldRepath(
                 job.navPath.isEmpty(), goalMoved, tickCounter - job.lastPathTick, job.botName.hashCode())) {
-            List<BlockPos> path = HumanPathfinder.findPath(level, bot.blockPosition(), standGoal, 1400,
+            List<BlockPos> found = managerRef.getNavigator().findPathLoadedOnly(level, bot.blockPosition(), standGoal, 1200,
                     NpcWaterHelper.hasWaterBreathing(bot) || NpcWaterHelper.isSubmergedHead(level, goal),
-                    managerRef == null ? null : managerRef.getNavigator().getGlobalBudget(),
-                    managerRef == null ? 0L : managerRef.getServerTick());
-            if (path != null) { // null: this tick's search budget is spent, keep the old path
-                job.navPath = path;
+                    null, managerRef.getServerTick(), true); // this walker only presses forward: no gaps to jump
+            job.lastPathTick = tickCounter;
+            if (!found.isEmpty() || job.navIndex >= job.navPath.size()) { // empty may only mean that this tick's search budget is spent
+                job.navPath = found;
                 job.navIndex = 0;
-                job.lastPathTick = tickCounter;
                 job.lastPathGoal = standGoal;
             }
         }
@@ -3049,7 +3054,8 @@ public final class BuilderJobManager {
         int skippedOres = 0;
         int liquids = 0;
         int minX = Math.min(sel.pos1.getX(), sel.pos2.getX()), maxX = Math.max(sel.pos1.getX(), sel.pos2.getX());
-        int minY = Math.min(sel.pos1.getY(), sel.pos2.getY()), maxY = Math.max(sel.pos1.getY(), sel.pos2.getY());
+        int minY = Math.min(sel.pos1.getY(), sel.pos2.getY());
+        int maxY = H6BramPolicy.flattenTop(minY, Math.max(sel.pos1.getY(), sel.pos2.getY()));
         int minZ = Math.min(sel.pos1.getZ(), sel.pos2.getZ()), maxZ = Math.max(sel.pos1.getZ(), sel.pos2.getZ());
 
         // Pass 1: Clear blocks above floorY (top-down so trees/sand fall cleanly!)
@@ -3171,9 +3177,28 @@ public final class BuilderJobManager {
         return new BlueprintPlan(applyRotationAndOffset(base, origin, rot), 0);
     }
 
+    private record CachedDesign(java.nio.file.attribute.FileTime modified, BlueprintPlan design) {}
+
+    /** The last designs read, unrotated: a quote, its repeats and the start read a file of 50,000 blocks only once. */
+    private final Map<Path, CachedDesign> designs = new LinkedHashMap<>(8, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<Path, CachedDesign> eldest) {
+            return size() > 4;
+        }
+    };
+
     private BlueprintPlan loadNbtBlueprintOps(ServerLevel level, BlockPos origin, Path nbtPath, Rotation rot) {
         try {
+            var modified = Files.getLastModifiedTime(nbtPath);
+            CachedDesign known = designs.get(nbtPath);
+            if (known != null && known.modified().equals(modified)) {
+                return new BlueprintPlan(applyRotationAndOffset(known.design().ops(), origin, rot), known.design().leftOut());
+            }
             CompoundTag root = NbtIo.readCompressed(nbtPath, NbtAccounter.create(BLUEPRINT_NBT_BYTES));
+            if (root.contains("DataVersion")) { // a design of an older game: its blocks would all read as air
+                root = DataFixTypes.STRUCTURE.updateToCurrentVersion(
+                        level.getServer().getFixerUpper(), root, NbtUtils.getDataVersion(root));
+            }
             ListTag paletteTag = root.getListOrEmpty("palette");
             if (paletteTag.isEmpty()) {
                 ListTag palettes = root.getListOrEmpty("palettes");
@@ -3207,6 +3232,7 @@ public final class BuilderJobManager {
                 BlockPos rel = new BlockPos(posTag.getIntOr(0, 0), posTag.getIntOr(1, 0), posTag.getIntOr(2, 0));
                 addPaidOps(rawOps, rel, st);
             }
+            designs.put(nbtPath, new CachedDesign(modified, new BlueprintPlan(rawOps, leftOut)));
             return new BlueprintPlan(applyRotationAndOffset(rawOps, origin, rot), leftOut);
         } catch (Exception ex) {
             HumanAiManager.LOGGER.warn("[MC1-HUMAN-AI] Failed loading .nbt blueprint {}: {}", nbtPath.getFileName(), ex.toString());

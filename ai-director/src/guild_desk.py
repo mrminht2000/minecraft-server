@@ -151,7 +151,7 @@ class GuildDeskMixin:
 
     async def _handle_letter_chat(self, player: str, message: str) -> bool:
         """ "invite Cedric", "mời Cedric tới", "@cedric come here" from afar, and the yes to the quoted fee."""
-        tags = {t.lower() for t in re.findall(r"@(\w+)", message)}
+        tags = {t.lower() for t in re.findall(r"@(\w+)", message)} - {"god", "aetherion"}  # "@god invite Orin" is the same wish
         offer = self._pending_hire_offers.get(player.lower())
         if offer and offer["tool"] == "letter" and (is_consent(message) or is_refusal(message)):
             self._pending_hire_offers.pop(player.lower(), None)
@@ -174,8 +174,11 @@ class GuildDeskMixin:
             return False
         if not invited and name in self.active_roles:
             npos = await self.get_role_pos(name)
-            if npos and self.active_roles[name].dimension == pos[3] and self._dist(pos[:3], npos) <= self.settings.nearby_chat_radius:
-                return False  # he hears it himself
+            if npos and self.active_roles[name].dimension == pos[3] and self._dist(pos[:3], npos) <= 48.0:  # CALL_REACH
+                if tags:
+                    return False  # he hears it himself
+                await self._handle_chat(player, f"@{name} {message}")  # "Cedric, come here" names him just as well
+                return True
         line = await self._letter_problem(player, name)
         if not line:
             self._offer_on_yes(player, name, "letter", {})
@@ -291,6 +294,7 @@ class GuildDeskMixin:
             await self.memory.set_kv("guild_letters", self._letters)
             where = self._npc_location_hint(player, npc_id)[0]
             await self.rcon.system_notice(player, self._msg("letter_arrived", npc=npc, where=where), "aqua")
+            await self._come_over(npc_id, player)
             return
         # The letter goes and the refund is noted in one commit, so it is given back exactly once.
         await self._refund_emeralds_with_blocks(str(letter["player"]), int(letter["fee"]), kv={"guild_letters": self._letters})

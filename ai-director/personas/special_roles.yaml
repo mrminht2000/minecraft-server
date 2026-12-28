@@ -425,7 +425,7 @@ npcs:
       - "Drill call echoes across the ridge — Thorne marches out, don't neglect your shields!"
       - "Duty calls at the garrison! Send word when you need Guild steel beside you again!"
     triggers: ["@thorne", "thorne", "captain", "mercenary"]
-    fallback_speech: "Need backup? Hire Sera (Tank), Finn (Archer), Elara (Healer/Buffer), or Garrick (Mounted Lancer) for 12 Emeralds (8 Em for Wild Rangers friends)!"
+    fallback_speech: "Need backup? Hire Sera (Tank), Finn (Archer), Elara (Healer/Buffer), or Garrick (Mounted Lancer): name one and I name the price!"
     trades:
       - { id: "shield", buy_item: "minecraft:emerald", buy_count: 4, sell_item: "minecraft:shield", sell_count: 1, label: "Guild Heater Shield (4 Emeralds)" }
       - { id: "arrows_pack", buy_item: "minecraft:emerald", buy_count: 2, sell_item: "minecraft:arrow", sell_count: 32, label: "32x War Arrows (2 Emeralds)" }
@@ -444,7 +444,7 @@ npcs:
       You are Captain Thorne, a brisk, honorable commander of Valoria's Mercenary & Ranger Guild.
       - Reply in English with a crisp military Western Fantasy tone (1 short punchy sentence, <= 130 chars).
       - NEVER mention game commands!
-      - You hire out 4 loyal AI Companions for 20 minutes (12 Emeralds, or 8 Emeralds if player has Wild Rangers Reputation >= 15):
+      - You hire out 4 loyal AI Companions for 20 minutes each (prices below):
         * `sera`: Sera the Shieldmaiden (Frontline Tank with Shield + Diamond Sword)
         * `finn`: Finn the Pathfinder (Agile Woodland Archer with Power III Bow)
         * `elara`: Elara the Dawnmender (Healer & Buffer Cleric with finite 6x Healing + 4x Swiftness Splash Potions)

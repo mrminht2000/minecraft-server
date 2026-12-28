@@ -12,7 +12,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 from src.loot_and_combat import pvp_defeat_xp, roll_worn_gear
-from src.world_director import BELL_SPAWN_RADIUS, ActiveRoamingNpc
+from src.world_director import BELL_SPAWN_RADIUS, ActiveAscensionTrial, ActiveRoamingNpc
 from tests.fakes import FakeRcon, default_rcon_replies, make_director
 
 _LOCATE = "execute in minecraft:overworld positioned"
@@ -200,6 +200,19 @@ class TestDirectorBellAndLoot(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(await spawn(ascension_tier=3), "a raiding squad is an ordinary ambush")
         self.assertTrue(await spawn(ignore_bell=True), "an operator can still spawn by hand")
 
+    async def test_nemesis_and_trial_rewards_are_named(self) -> None:
+        director, rcon = await self._director()
+        await director.memory.promote_nemesis("vexia", "P01")
+        await director._drop_roaming_loot(_npc("vexia", 3), "P01")
+        spoils = next(c for c in rcon.log if c.startswith("tellraw P01") and "Spoils from" in c)
+        for reward in ("Golden Apple", "4x Emerald", "Reclaimed Bane of P01"):
+            self.assertIn(reward, spoils)
+        foe = _npc("kaelen", 4)
+        foe.trial_id = "t"
+        director.active_trials["t"] = ActiveAscensionTrial("t", "P01", 1, "minecraft:overworld", {"kaelen"}, 0.0, total=1)
+        line, _, _ = await director._settle_encounter_member(foe, "P01", beaten=True)
+        self.assertIn("won Spire Armor Trim, Golden Apple, 6x Emerald.", line)
+
     async def test_defeat_drops_orb_and_worn_gear_for_pvp_npcs_only(self) -> None:
         director, rcon = await self._director()
 
@@ -218,6 +231,10 @@ class TestDirectorBellAndLoot(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(any("chestplate" in c for c in basic))
             for act in (_npc("rowan", 2, bandit=False), _npc("sera", 3, bandit=False, companion=True)):
                 self.assertFalse(any("experience_orb" in c or "chestplate" in c for c in await log_for(act)))
+            fallen = _npc("valkyr", 4)
+            fallen.dimension, fallen.y = "minecraft:the_end", -80.0
+            self.assertEqual(await log_for(fallen, basic=True), [], "nothing may be dropped into the void")
+            self.assertTrue(any(c.startswith("give P01 ") for c in rcon.log), "the scraps go to the player instead")
 
 
 class TestSkirmishSides(unittest.IsolatedAsyncioTestCase):

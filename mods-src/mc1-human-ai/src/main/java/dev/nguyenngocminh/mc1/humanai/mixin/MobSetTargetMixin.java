@@ -1,5 +1,6 @@
 package dev.nguyenngocminh.mc1.humanai.mixin;
 
+import dev.nguyenngocminh.mc1.humanai.HumanAiMod;
 import dev.nguyenngocminh.mc1.humanai.WorkerContractManager;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -19,6 +20,6 @@ public abstract class MobSetTargetMixin {
         if (target != null && WorkerContractManager.isProtectedWorkerEntity(target)) {
             return null;
         }
-        return target;
+        return HumanAiMod.MANAGER.minionTarget((Mob) (Object) this, target);
     }
 }

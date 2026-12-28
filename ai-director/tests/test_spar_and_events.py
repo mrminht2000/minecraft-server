@@ -4,8 +4,10 @@ import pathlib
 import tempfile
 import time
 import unittest
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
+from src.combat_harness import PlayerGearProfile
 from src.log_watcher import LogEvent, parse_line_event
 from src.spar_desk import parse_spar
 from src.worker_chat import asks_trial_status
@@ -185,7 +187,7 @@ class TestSpar(Base):
     async def test_words_to_a_bandit_and_to_valen(self) -> None:
         self.d.active_roaming["garrett"] = foe("garrett")
         await self.d._talk_to_roaming_npc("P01", self.d.active_roaming["garrett"], "do you spar with travelers?")
-        self.assertTrue(self.said("spar_explained"))
+        self.assertTrue(self.said("spar_explained", npc="Garrett"))
         self.assertFalse(self.sent("humanai spar"))
         await self.d._talk_to_roaming_npc("P01", self.d.active_roaming["garrett"], "đấu tập với ta mức 4")
         self.assertEqual(self.d.active_roaming["garrett"].spar_player, "P01")
@@ -326,6 +328,84 @@ class TestStandoffAndAmbush(Base):
         self.assertIsNone(self.d.active_world_event)
         self.assertEqual(set(self.sent("humanai raid")), {"humanai raid Garrett none", "humanai raid Riven none"})
         self.assertIn("barnaby", self.d.active_roles)
+
+    async def test_squads_and_the_crimson_hunt_respect_the_tier_gate(self) -> None:
+        self.d.first_player_seen_at = 1.0
+        await self.mem.set_kv("world_era", "ascendant")  # another player got this far
+        met: list[tuple[str, int]] = []
+
+        async def body(**kw: object) -> None:
+            met.append((kw["cfg"]["id"], kw.get("ascension_tier", 0)))  # type: ignore[index]
+
+        def wearing(tier: int):
+            return patch("src.world_director.inspect_player_gear", new=AsyncMock(
+                return_value=PlayerGearProfile(tier, False, False, False, False, False, False, 0, 0)))
+
+        with patch.object(self.d, "_is_player_protected_from_pvp_spawn", new=AsyncMock(return_value=(False, ""))), \
+                patch.object(self.d, "_is_player_near_bell", new=AsyncMock(return_value=False)), \
+                patch.object(self.d, "_query_daytime", new=AsyncMock(return_value=18000)), \
+                patch.object(self.d, "_spawn_adaptive_fake_player", new=body), \
+                patch("src.world_director.random.random", return_value=0.0), \
+                patch("src.world_director.random.sample", side_effect=lambda pool, _n: list(pool)):
+            for tier, squad, hunters in (
+                (2, False, {"vexia", "corvus", "riven"}), (5, True, {"vexia", "kaelen", "corvus", "duskshot", "riven"}),
+            ):
+                with self.subTest(tier=tier), wearing(tier):
+                    met.clear()
+                    await self.d.spawn_roaming_near_player("P01", now=time.time())
+                    self.assertEqual(("vanguard", 3) in met, squad)
+                    self.assertTrue(met, "somebody still comes")
+                    met.clear()
+                    self.d.last_world_event_at = 0.0
+                    with patch.object(self.d, "role_cfgs", {}):
+                        await self.d._maybe_trigger_world_event(time.time())
+                    self.assertEqual({n for n, _ in met}, hunters)
+
+    async def test_an_event_that_brings_nobody_is_tried_again_soon(self) -> None:
+        self.d.first_player_seen_at = self.d.last_world_event_at = 1.0
+        asked: list[str] = []
+        ground = False
+
+        async def merchant(_player: str, npc_id: str, **_kw: object) -> bool:
+            asked.append(npc_id)
+            if ground:
+                self.d.active_roles[npc_id] = SimpleNamespace(x=30.0, y=70.0, z=0.0)
+            return ground
+
+        now = time.time()
+        with patch.object(self.d, "_is_player_protected_from_pvp_spawn", new=AsyncMock(return_value=(False, ""))), \
+                patch.object(self.d, "_is_player_near_bell", new=AsyncMock(return_value=False)), \
+                patch.object(self.d, "_spawn_adaptive_fake_player", new=AsyncMock(return_value=None)), \
+                patch.object(self.d, "spawn_single_role_npc_near", new=merchant), \
+                patch("src.world_director.random.random", return_value=0.0), \
+                patch("src.world_director.random.sample", side_effect=lambda pool, _n: list(pool)[-2:]):
+            await self.d._maybe_trigger_world_event(now)
+            self.assertIsNone(self.d.active_world_event)
+            tries = len(asked)
+            await self.d._maybe_trigger_world_event(now + 60.0)
+            self.assertEqual(len(asked), tries, "not on every tick")
+            ground = True
+            await self.d._maybe_trigger_world_event(now + 301.0)
+            self.assertEqual(self.d.active_world_event.kind, "grand_caravan")
+            self.assertEqual(self.d.last_world_event_at, now + 301.0)
+        self.assertNotIn("vesper", asked, "she trades in the Nether")
+
+    async def test_a_merchant_without_bandits_uses_up_the_event(self) -> None:
+        self.d.first_player_seen_at = self.d.last_world_event_at = 1.0
+        now = time.time()
+
+        async def merchant(_player: str, npc_id: str, **_kw: object) -> bool:
+            self.d.active_roles[npc_id] = SimpleNamespace(x=30.0, y=70.0, z=0.0)
+            return True
+
+        with patch.object(self.d, "_is_player_protected_from_pvp_spawn", new=AsyncMock(return_value=(False, ""))), \
+                patch.object(self.d, "_is_player_near_bell", new=AsyncMock(return_value=False)), \
+                patch.object(self.d, "_spawn_adaptive_fake_player", new=AsyncMock(return_value=None)), \
+                patch.object(self.d, "spawn_single_role_npc_near", new=merchant), \
+                patch("src.world_director.random.random", return_value=0.9):
+            for later in (0.0, 301.0, 602.0):
+                await self.d._maybe_trigger_world_event(now + later)
+        self.assertEqual(len(self.d.active_roles), 1, "no second merchant every five minutes")
 
 
 if __name__ == "__main__":

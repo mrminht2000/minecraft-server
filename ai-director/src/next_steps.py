@@ -17,7 +17,8 @@ _ADVICE = re.compile(
     rf"\bwhat (?:should|can|could|shall|do|must) i do{_THEN}|\bwhat to do{_THEN}|^what (?:now|next)$|\bwhat is next$"
     r"|\b(?:any|some|your|give me|need|want) (?:advice|counsel|suggestions?|ideas?)\b(?! (?:on|about|for)\b)"
     r"|\b(?:nen|phai|biet|gio|bay gio) lam gi(?: (?:tiep|tiep theo|bay gio|day|gio|nua|truoc|nhi|ta|a|vay|khong))*$"
-    r"|\blam gi (?:tiep|tiep theo|bay gio)(?: (?:day|nhi|ta|a|vay))*$"
+    r"|\bi (?:am|m) new\b|\bnew here\b|\bmoi (?:vao )?choi\b|\bmoi vao (?:game|server|day)\b"
+    r"|\blam gi (?:tiep|tiep theo|bay gio|truoc)(?: (?:day|nhi|ta|a|vay))*$"
     r"|\b(?:co|cho|xin)(?: \w+)? (?:loi khuyen|goi y)(?: (?:nao|gi|khong|di|nhe|voi))*$"
 )
 
@@ -95,10 +96,10 @@ class NextStepsMixin:
             add("companion", "thorne", name=free.capitalize())
         trial = int((await self.memory.get_ascension(p))["highest_tier"]) + 1
         if (
-            trial <= 5 and gear >= min(5, trial + 2) and not self.active_trials
+            trial <= 5 and gear >= 5 and not self.active_trials
             and (await self.memory.check_cooldown(f"trial:{p_key}:{trial}"))[0]
         ):
-            add("trial")
+            add("trial" if trial <= 2 else "trial_hard", tier="I" * trial if trial <= 3 else ("IV", "V")[trial - 4])
         if len(steps) < 2 and here == "minecraft:overworld" and (await self.memory.check_cooldown(f"god:locate:{p_key}"))[0]:
             add("village")
         return steps[:3]

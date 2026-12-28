@@ -99,6 +99,10 @@ class TestQuestChatReview(unittest.IsolatedAsyncioTestCase):
                 )
                 self.assertEqual(fallback_decide(ctx, "x").tool, want)
 
+    def test_the_one_spoken_to_is_not_the_one_asked_for(self) -> None:
+        self.assertEqual(detect_quest_chat_intent("@barnaby bạn quê ở đâu"), (None, None))
+        self.assertEqual(detect_quest_chat_intent("@barnaby where is Aldric?"), ("quest_info_where", "aldric"))
+
     def test_item_lookup_respects_accents(self) -> None:
         for msg, want in (
             ("tao kiếm da ở đâu", "minecraft:leather"),

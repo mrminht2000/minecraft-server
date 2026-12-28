@@ -55,6 +55,11 @@ _READONLY_PREFIXES = (
 )
 
 
+def listed_names(reply: str | None) -> set[str]:
+    """Account names in the answer to `list`, without what a team or a mod puts in front ("[AFK] Anna", "✦ [God] Aetherion")."""
+    return {entry.split()[-1] for entry in (reply or "").partition("online:")[2].split(",") if entry.strip()}
+
+
 def is_readonly_command(cmd: str) -> bool:
     s = cmd.strip()
     if s in {"list", "difficulty", "humanai snapshot", "humanai builder list"}:
@@ -266,6 +271,11 @@ class AsyncRconClient:
         near = listeners(f"@a[distance=..{int(radius)}]", ambient)
         if origin:
             await self.command(f"execute at {origin} run tellraw {near} {payload}")
+            if to_player and not ambient and not origin.startswith("@") and origin != to_player:
+                # The one who asked hears the answer from any distance: Bram may still be at the last building site
+                await self.command(
+                    f"execute as {to_player} at @s unless entity @a[name={origin},distance=..{int(radius)}] run tellraw @s {payload}"
+                )
         else:
             await self.command(f"tellraw {listeners(target, ambient)} {payload}")
 

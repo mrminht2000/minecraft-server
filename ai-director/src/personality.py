@@ -281,7 +281,7 @@ PERSONALITIES: dict[str, PersonalityProfile] = {
         greed=0.78, volatility=0.55, courage=0.90, primary_faction="shadow_syndicate",
         likes=("sea", "ocean", "trident", "gold", "treasure", "emerald", "biển", "kho báu"),
         dislikes=("coward", "trap", "landlubber", "cheat", "bẫy"),
-        speech_quirk="Dramatic nautical swagger; respects bold mariners and gladly accepts coin tolls.",
+        speech_quirk="Dramatic nautical swagger; respects bold mariners and despises beggars.",
     ),
     "zahir": PersonalityProfile(
         npc_id="zahir",
@@ -350,7 +350,7 @@ PERSONALITIES: dict[str, PersonalityProfile] = {
         temperament="Gentle, lyrical, deeply caring when players suffer hardship",
         warmth=0.92, trust_gain_mult=1.60, grudge_mult=1.45, rep_influence=1.2,
         greed=0.20, volatility=0.15, courage=0.55, primary_faction="valoria",
-        likes=("stars", "moon", "potion", "herb", "heal", "peace", "kind", "sao", "trăng", "thuốc", "hòa bình"),
+        likes=("stars", "moon", "potion", "herb", "heal", "peace", "kind", "ngôi sao", "những vì sao", "trăng", "thuốc", "hòa bình"),
         dislikes=("cruel", "slaughter", "hate", "ugly", "tàn nhẫn", "giết chóc"),
         speech_quirk="Soft, poetic starlight imagery; generously offers deals to gentle souls and grieves over player deaths.",
     ),

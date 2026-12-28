@@ -185,6 +185,33 @@ public final class H0NavigatorPolicy {
         return UnstuckTier.NONE;
     }
 
+    /** A jump lifts a player 1.25 blocks: enough for a block, not for a fence, a wall or a closed gate (1.5). */
+    public static boolean canRise(double fromTop, double toTop) {
+        return toTop - fromTop <= 1.2;
+    }
+
+    public static final int MAX_LEAP_GAP = 3;
+
+    /** Cost of a running jump over a gap of 1..3 blocks. Over lava only a single block is worth the risk. */
+    public static double leapCost(int gap, boolean overLava) {
+        if (gap < 1 || gap > MAX_LEAP_GAP || (overLava && gap > 1)) {
+            return Double.POSITIVE_INFINITY;
+        }
+        return 1.0 + gap * 3.0 + (overLava ? 8.0 : 0.0);
+    }
+
+    /**
+     * Feet stay on safe ground while circling an enemy: the other side first, then straight, then sideways, then not at all.
+     * unsafe: {as wanted, other side, straight only, sideways only}.
+     */
+    public static float[] safeMove(float forward, float strafe, boolean[] unsafe) {
+        if (!unsafe[0]) return new float[]{forward, strafe};
+        if (strafe != 0.0f && !unsafe[1]) return new float[]{forward, -strafe};
+        if (strafe != 0.0f && forward != 0.0f && !unsafe[2]) return new float[]{forward, 0.0f};
+        if (strafe != 0.0f && forward != 0.0f && !unsafe[3]) return new float[]{0.0f, strafe};
+        return new float[]{0.0f, 0.0f};
+    }
+
     public static double climbableStepCost(boolean isClimbable) {
         return isClimbable ? 1.35 : Double.POSITIVE_INFINITY;
     }

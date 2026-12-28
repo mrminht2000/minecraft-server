@@ -224,6 +224,8 @@ def parse_line_event(line: str) -> LogEvent | None:
     if not body or body.startswith("[✦") or body.startswith("[Valoria]"):
         return None
 
+    # A player who stood still for a while is shown as "[AFK] Anna", also while she talks and when she leaves
+    body = re.sub(r"^(<?)\[AFK\] ", r"\1", body)
     m_chat = re.match(r"^<([A-Za-z0-9_]{2,20})>\s+(.+)$", body)
     if m_chat:
         player, msg = m_chat.group(1), m_chat.group(2).strip()

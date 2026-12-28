@@ -269,10 +269,8 @@ class TestPr2ShouldFixRegressions(unittest.IsolatedAsyncioTestCase):
 
         dec_elara = fallback_decide(FallbackContext(npc_id="thorne", player="P01", message="hire elara"), "")
         dec_garrick = fallback_decide(FallbackContext(npc_id="thorne", player="P01", message="hire garrick"), "")
-        self.assertIn("12", dec_elara.speech)
-        self.assertNotIn("14", dec_elara.speech)
-        self.assertIn("12", dec_garrick.speech)
-        self.assertNotIn("16", dec_garrick.speech)
+        self.assertNotRegex(dec_elara.speech, r"\b\d+\b")  # the price depends on rank and standing: only the offer names it
+        self.assertNotRegex(dec_garrick.speech, r"\b\d+\b")  # the price depends on rank and standing: only the offer names it
 
         # Vesper offline VIP should check the reputation value passed in (now Syndicate rep from world_director)
         dec_no = fallback_decide(FallbackContext(npc_id="vesper", player="P01", message="vip deal", reputation=14), "")

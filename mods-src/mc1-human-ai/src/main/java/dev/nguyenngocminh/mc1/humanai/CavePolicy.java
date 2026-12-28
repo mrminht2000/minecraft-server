@@ -107,6 +107,12 @@ public final class CavePolicy {
                 .contains(H3DorinPolicy.normalizeBlockId(itemId));
     }
 
+    /** Rock that leaves such a piece when he digs it. */
+    public static boolean givesFill(String blockId) {
+        String id = H3DorinPolicy.normalizeBlockId(blockId);
+        return "minecraft:stone".equals(id) || "minecraft:deepslate".equals(id) || isFill(id);
+    }
+
     /** Monsters appear only without any light. The gap covers the moment before a new torch lights its surroundings. */
     public static boolean needsTorch(int blockLight, int skyLight, double distToLastTorch) {
         return blockLight == 0 && skyLight == 0 && distToLastTorch >= 7.0;

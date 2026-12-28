@@ -23,6 +23,10 @@ public final class H0NavigatorPolicyTest {
         passed++;
     }
 
+    private static void checkMove(String name, float forward, float strafe, float[] got) {
+        check(name, got[0] == forward && got[1] == strafe);
+    }
+
     public static void main(String[] args) {
         // 1. Multi-leg slicing: 32..48 block legs
         double[] shortGoal = H0NavigatorPolicy.computeSubGoal(0, 64, 0, 20, 64, 0, 40.0);
@@ -154,6 +158,23 @@ public final class H0NavigatorPolicyTest {
         check("moving_goal_repaths_at_5", H0NavigatorPolicy.shouldRepath(false, true, 5L, 0));
         check("steady_goal_waits_12", !H0NavigatorPolicy.shouldRepath(false, false, 11L, 0));
         check("steady_goal_repaths_at_12", H0NavigatorPolicy.shouldRepath(false, false, 12L, 0));
+
+        // 9. What legs can do: a block is climbed, a fence is not; gaps are jumped, lava only when it is one block wide
+        check("full_block_is_a_step", H0NavigatorPolicy.canRise(64.0, 65.0));
+        check("fence_is_not_a_step", !H0NavigatorPolicy.canRise(64.0, 65.5));
+        check("fence_from_a_slab_or_block_is_a_step", H0NavigatorPolicy.canRise(64.5, 65.5) && H0NavigatorPolicy.canRise(65.0, 65.5));
+        check("wider_gap_costs_more", H0NavigatorPolicy.leapCost(1, false) < H0NavigatorPolicy.leapCost(2, false)
+                && H0NavigatorPolicy.leapCost(2, false) < H0NavigatorPolicy.leapCost(3, false));
+        check("no_leap_over_four", Double.isInfinite(H0NavigatorPolicy.leapCost(4, false)));
+        check("lava_one_block_only", !Double.isInfinite(H0NavigatorPolicy.leapCost(1, true))
+                && Double.isInfinite(H0NavigatorPolicy.leapCost(2, true)));
+
+        // 10. Circling an enemy beside lava: other side, straight, sideways, stand still
+        checkMove("safe_as_wanted", 0.8f, 0.9f, H0NavigatorPolicy.safeMove(0.8f, 0.9f, new boolean[]{false, true, true, true}));
+        checkMove("other_side", 0.8f, -0.9f, H0NavigatorPolicy.safeMove(0.8f, 0.9f, new boolean[]{true, false, false, false}));
+        checkMove("straight", 0.8f, 0.0f, H0NavigatorPolicy.safeMove(0.8f, 0.9f, new boolean[]{true, true, false, false}));
+        checkMove("sideways", 0.0f, 0.9f, H0NavigatorPolicy.safeMove(0.8f, 0.9f, new boolean[]{true, true, true, false}));
+        checkMove("stand_still", 0.0f, 0.0f, H0NavigatorPolicy.safeMove(0.8f, 0.0f, new boolean[]{true, false, false, false}));
 
         System.out.println("PASS: H0NavigatorPolicyTest (" + passed + " assertions)");
     }

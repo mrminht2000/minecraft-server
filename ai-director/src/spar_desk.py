@@ -99,7 +99,8 @@ class SparMixin:
             return True
         host = str(cfg.get("mc_name", cfg["id"]))
         await self.rcon.npc_say(
-            player, cfg["display_name"], cfg["title"], cfg["chat_color"], self._msg("spar_explained"), cfg["icon"],
+            player, cfg["display_name"], cfg["title"], cfg["chat_color"],
+            self._msg("spar_explained", npc=self.roaming_cfgs.get(default_npc, {}).get("mc_name", "Garrett")), cfg["icon"],
             to_player=player, origin=host, bubble_host=host,
         )
         return True
@@ -136,12 +137,12 @@ class SparMixin:
             return self._msg("spar_already")
         if self._trial_of(p):
             return self._msg("ascension_active")
+        rested, wait = await self.memory.check_cooldown(f"spar:{p.lower()}")
+        if not rested:  # before the check: the last blows of that duel still count as a fight for a moment
+            return self._msg("spar_cooldown", time=f"{max(1, wait)} seconds")
         ready = await self.rcon.command(f"humanai spar check {p}")
         if ready != "SPAR_READY":
             return self._spar_refusal(ready)
-        rested, wait = await self.memory.check_cooldown(f"spar:{p.lower()}")
-        if not rested:
-            return self._msg("spar_cooldown", time=f"{max(1, wait)} seconds")
         pos = await self.get_player_pos(p)
         if not pos:
             return self._msg("spar_no_ground")

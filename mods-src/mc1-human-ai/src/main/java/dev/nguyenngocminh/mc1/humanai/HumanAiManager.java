@@ -363,6 +363,11 @@ public final class HumanAiManager {
         npcNavStates.computeIfAbsent(bot.getScoreboardName().toLowerCase(Locale.ROOT), k -> new NpcNavState()).lastWalkTick = serverTick;
     }
 
+    boolean isWalkingNow(ServerPlayer bot) {
+        NpcNavState ns = npcNavStates.get(bot.getScoreboardName().toLowerCase(Locale.ROOT));
+        return ns != null && ns.lastWalkTick == serverTick;
+    }
+
     public boolean isNavBlinkReady(String botName) {
         if (botName == null) return false;
         NpcNavState ns = npcNavStates.get(botName.toLowerCase(Locale.ROOT));
@@ -1280,6 +1285,9 @@ public final class HumanAiManager {
         if (bot.distanceTo(target) > 48.0f) return false;
 
         if (merchantBindings.containsKey(key)) {
+            // Nobody walks off while a customer has the trade window open
+            Villager backing = findBackingVillager(bot.level(), merchantBindings.get(key), bot);
+            if (backing != null && backing.getTradingPlayer() != null) return false;
             merchantWalks.put(key, new MerchantWalkState(target.getUUID(), 300, bot.position()));
             return true;
         }
@@ -1519,7 +1527,8 @@ public final class HumanAiManager {
                 List<Monster> nearMobs = level.getEntitiesOfClass(
                         Monster.class,
                         bot.getBoundingBox().inflate(6.0),
-                        m -> m.isAlive() && !m.isRemoved() && !m.entityTags().contains(GUARD_TAG) && bot.hasLineOfSight(m)
+                        m -> m.isAlive() && !m.isRemoved() && !m.entityTags().contains(GUARD_TAG)
+                                && HumanAiController.isRealThreat(m) && bot.hasLineOfSight(m)
                 );
                 double bestMobDist = Double.MAX_VALUE;
                 for (Monster m : nearMobs) {
@@ -3133,7 +3142,15 @@ public final class HumanAiManager {
     // Damage & Death Hooks (Instant Provocation + Telemetry + Nemesis Victory!)
     // =========================================================================
     public boolean onAllowDamage(LivingEntity entity, DamageSource source, float amount) {
-        return spars.allowDamage(entity, source, amount);
+        return spars.allowDamage(entity, source, amount) && !isCompanionHittingFriend(entity, source);
+    }
+
+    /** The sweep of a companion's sword or a stray arrow never hurts its employer, nor other people unless that is switched on. */
+    private boolean isCompanionHittingFriend(LivingEntity entity, DamageSource source) {
+        if (source == null || !(entity instanceof ServerPlayer sp) || isFakeOrManagedPlayer(sp)
+                || !(source.getEntity() instanceof EntityPlayerMPFake bot)) return false;
+        HumanAiState st = active.get(bot.getScoreboardName().toLowerCase(Locale.ROOT));
+        return st != null && st.isCompanion && (!COMPANION_PVP_ENABLED || sp.getUUID().equals(st.ownerUuid));
     }
 
     public void onAfterDamage(LivingEntity entity, DamageSource source, float baseDamage, float damageTaken, boolean blocked) {
@@ -3169,6 +3186,13 @@ public final class HumanAiManager {
             }
         }
         if (!(entity instanceof ServerPlayer victim)) {
+            if (entity != null && entity.entityTags().contains("mc1_mount") && source.getEntity() instanceof ServerPlayer by
+                    && !isFakeOrManagedPlayer(by) && !by.isCreative() && entity.getFirstPassenger() instanceof ServerPlayer rider) {
+                HumanAiState st = getState(rider.getScoreboardName());
+                if (st != null && st.stance == HumanAiState.Stance.WARNING) {
+                    turnHostile(st, by, damageTaken); // otherwise he sits there while somebody kills his horse
+                }
+            }
             return;
         }
         if (damageTaken <= 0.0f && !blocked) {
@@ -3329,17 +3353,7 @@ public final class HumanAiManager {
                         }
                     }
                     if (!botState.isCompanion) {
-                        botState.threatTable.addThreat(attributedPlayer.getUUID(), Math.max(0.5, damageTaken));
-                        if (botState.targetUuid == null) {
-                            botState.targetUuid = attributedPlayer.getUUID();
-                            botState.targetName = attributedPlayer.getScoreboardName();
-                        }
-                    }
-                    if (!botState.isCompanion && oldStance != HumanAiState.Stance.HOSTILE) {
-                        endRaid(botState); // the player has its attention now
-                        botState.stance = HumanAiState.Stance.HOSTILE;
-                        LOGGER.info("[MC1-HUMAN-AI] PROVOKED {} BY {} FROM {}",
-                                botState.botName, attributedPlayer.getScoreboardName(), oldStance.name());
+                        turnHostile(botState, attributedPlayer, damageTaken);
                     }
                     alertSquadmates(botState.policy.squadId, attributedPlayer);
 
@@ -3689,6 +3703,27 @@ public final class HumanAiManager {
             }
         }
         return true;
+    }
+
+    private void turnHostile(HumanAiState st, ServerPlayer by, float damage) {
+        st.threatTable.addThreat(by.getUUID(), Math.max(0.5, damage));
+        if (st.targetUuid == null) {
+            st.targetUuid = by.getUUID();
+            st.targetName = by.getScoreboardName();
+        }
+        if (st.stance != HumanAiState.Stance.HOSTILE) {
+            endRaid(st); // the player has its attention now
+            LOGGER.info("[MC1-HUMAN-AI] PROVOKED {} BY {} FROM {}", st.botName, by.getScoreboardName(), st.stance.name());
+            st.stance = HumanAiState.Stance.HOSTILE;
+        }
+    }
+
+    /** Monsters that a boss calls never turn on him or his allies (to them he is a player): they hunt the one he fights. */
+    public LivingEntity minionTarget(net.minecraft.world.entity.Mob mob, LivingEntity target) {
+        if (!(target instanceof ServerPlayer npc) || !mob.entityTags().contains("mc1_minion")) return target;
+        HumanAiState st = getState(npc.getScoreboardName());
+        if (st == null || st.isCompanion) return target;
+        return st.targetUuid == null ? null : mob.level().getPlayerByUUID(st.targetUuid);
     }
 
     /** Everyone who fought this player with the victor walks away, unless another player really fights them. */

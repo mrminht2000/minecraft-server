@@ -17,7 +17,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
  */
 public final class HumanAiMod implements DedicatedServerModInitializer {
 
-    private static final HumanAiManager MANAGER = new HumanAiManager();
+    public static final HumanAiManager MANAGER = new HumanAiManager();
 
     @Override
     public void onInitializeServer() {

@@ -68,6 +68,12 @@ public final class HpCombatPolicyTest {
         HpCombatPolicy.CounterTactic k2 = HpCombatPolicy.pickCounterTactic(HpCombatPolicy.CounterSituation.KITED, 2);
         assertTrue(k0 != k1, "KITED rotates from tactic 0 to 1");
         assertEquals(k0, HpCombatPolicy.pickCounterTactic(HpCombatPolicy.CounterSituation.KITED, 3), "KITED wraps after 3 tactics");
+        assertEquals(HpCombatPolicy.CounterTactic.SEEK_COVER_FLANK,
+                HpCombatPolicy.tacticUnderFire(HpCombatPolicy.CounterTactic.SEEK_COVER_FLANK, 60L, false), "cover while being shot at");
+        assertEquals(HpCombatPolicy.CounterTactic.INTERCEPT_CUTOFF,
+                HpCombatPolicy.tacticUnderFire(HpCombatPolicy.CounterTactic.SEEK_COVER_FLANK, 400L, false), "nobody shoots: chase");
+        assertEquals(HpCombatPolicy.CounterTactic.RANGED_RETURN_FIRE,
+                HpCombatPolicy.tacticUnderFire(HpCombatPolicy.CounterTactic.RANGED_RETURN_FIRE, 400L, true), "an archer still shoots");
         assertTrue(k2 != null, "KITED tactic 2 non-null");
         assertEquals(HpCombatPolicy.CounterTactic.BREAK_CAGE_BLOCKS,
                 HpCombatPolicy.pickCounterTactic(HpCombatPolicy.CounterSituation.BOXED_IN, 0),

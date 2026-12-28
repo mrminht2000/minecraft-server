@@ -900,7 +900,7 @@ public final class DorinCaveManager {
         server.getCommands().performPrefixedCommand(
                 server.createCommandSourceStack().withSuppressedOutput(),
                 String.format(Locale.ROOT, "execute in %s run summon minecraft:block_display %d.0 %d.0 %d.0 {UUID:[I;%d,%d,%d,%d],"
-                                + "Tags:[\"mc1_npc\",\"mc1_probe\",\"%s\"],Glowing:1b,block_state:{Name:\"%s\"},brightness:{sky:15,block:15}}",
+                                + "Tags:[\"mc1_npc\",\"mc1_probe\",\"%s\"],Glowing:1b,block_state:{id:\"%s\"},brightness:{sky:15,block:15}}",
                         dimOf(bot), p.getX(), p.getY(), p.getZ(), (int) (hi >> 32), (int) hi, (int) (lo >> 32), (int) lo, MARK_TAG, ore)
         );
         BlockPos o = owner.blockPosition();
@@ -1008,6 +1008,7 @@ public final class DorinCaveManager {
             }
             for (BlockPos n : next) {
                 if (!lvl.getBlockState(n.above()).getFluidState().isEmpty()) continue; // no diving
+                if (lvl.getBlockState(n.below()).is(Blocks.MAGMA_BLOCK)) continue;
                 double g = cur.g() + 1.0 + (lvl.getBlockState(n).getFluidState().isEmpty() ? 0.0 : 3.0);
                 if (g >= t.best.getOrDefault(n.asLong(), Double.MAX_VALUE)) continue;
                 t.best.put(n.asLong(), g);
@@ -1083,6 +1084,7 @@ public final class DorinCaveManager {
         }
         List<BlockPos> cells = null;
         String problem = null;
+        boolean needsStone = false;
         for (H3DorinPolicy.Direction2D dir : CavePolicy.stairDirections(t.stairDir)) {
             List<BlockPos> tryCells = stairCells(t.stairFeet, dir);
             String why = stairProblem(lvl, c, t, tryCells);
@@ -1092,6 +1094,12 @@ public final class DorinCaveManager {
                 break;
             }
             if (problem == null) problem = why;
+            needsStone |= "no_cobble".equals(why);
+        }
+        BlockPos rock = cells == null && needsStone ? rockWithinReach(lvl, c, t, bot) : null;
+        if (rock != null) { // he stands between walls of stone: a piece of them fills the gap
+            startDig(lvl, t, rock);
+            return;
         }
         if (cells == null) {
             stairsFailed(c, t, problem);
@@ -1136,6 +1144,21 @@ public final class DorinCaveManager {
         bot.setPos(t.stairFeet.getX() + 0.5, t.stairFeet.getY(), t.stairFeet.getZ() + 0.5);
         bot.setDeltaMovement(Vec3.ZERO);
         if (++t.stairSteps % 6 == 0 && torchCount(c) > 0) hangTorch(lvl, c, t, bot, t.stairFeet.above());
+    }
+
+    /** The nearest bare stone of a wall or ceiling around him that may be dug and gives something to build with, or null. */
+    private BlockPos rockWithinReach(ServerLevel lvl, WorkerContractManager.WorkerContract c, Trip t, ServerPlayer bot) {
+        BlockPos feet = t.stairFeet;
+        BlockPos best = null;
+        for (BlockPos p : BlockPos.betweenClosed(feet.offset(-4, 0, -4), feet.offset(4, 3, 4))) {
+            if (!lvl.isLoaded(p) || t.stairBlocks.contains(p) || (best != null && p.distSqr(feet) >= best.distSqr(feet))) continue;
+            BlockState bs = lvl.getBlockState(p);
+            if (!CavePolicy.givesFill(DorinMinerManager.blockId(bs))) continue;
+            boolean bare = false;
+            for (Direction d : Direction.values()) bare |= lvl.isLoaded(p.relative(d)) && lvl.getBlockState(p.relative(d)).isAir();
+            if (bare && makeSafe(lvl, c, bot, p, false) == null) best = p.immutable();
+        }
+        return best;
     }
 
     private static void stairsFailed(WorkerContractManager.WorkerContract c, Trip t, String why) {

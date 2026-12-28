@@ -37,7 +37,7 @@ flowchart TB
     subgraph BODY["Body — Java Mod (20 TPS in-process)"]
         MC --> MGR["HumanAiManager<br/>State • Mount • Loot Guard • Events"]
         MGR --> CTRL["HumanAiController<br/>PvP 26.4.1 • Reflexes • Emotes"]
-        CTRL --> ASTAR["HumanPathfinder (3D A*)"]
+        CTRL --> ASTAR["NpcNavigator (3D A*)"]
         MGR --> CAMP["NpcCampManager<br/>Auto-reverting Wilderness Camps"]
     end
 
@@ -90,7 +90,7 @@ minecraft-server/
 │   │       ├── HumanAiManager.java     # Registry, damage ratio guard, mounts, duels (136 symbols)
 │   │       ├── HumanAiState.java       # Per-bot 20 TPS state & timers (100 symbols)
 │   │       ├── HumanAiController.java  # Combat AI, PvP 26.4.1, reflexes, cleric (88 symbols)
-│   │       ├── HumanPathfinder.java    # Bounded 3D Grid A* + capability unstuck (52 symbols)
+│   │       ├── HumanPathfinder.java    # Cell rules + capability unstuck (3D A* lives in NpcNavigator)
 │   │       ├── BuilderJobManager.java  # 20 TPS Guild Master Builder (Flatten, 5 Blueprints, Move, Scaffolding)
 │   │       ├── NpcCampManager.java     # Auto-reverting bandit camps / merchant stalls (49 symbols)
 │   │       ├── CombatTelemetry.java    # Per-DamageType JSON telemetry emitter (33 symbols)

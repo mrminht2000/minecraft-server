@@ -55,7 +55,7 @@ class TestB8SnapshotPerformance(unittest.IsolatedAsyncioTestCase):
         rcon = FakeRcon(
             replies={
                 "humanai snapshot 1": "Unknown or incomplete command",
-                "list": "There are 2 of a max of 40 players online: P01, P02",
+                "list": "There are 3 of a max of 40 players online: [AFK] P01, P02, ✦ [God] Aetherion",
                 "data get entity P01 Pos": "P01 has the following entity data: [1.0d, 70.0d, 2.0d]",
                 "data get entity P01 Dimension": 'P01 has the following entity data: "minecraft:overworld"',
             }
@@ -67,7 +67,7 @@ class TestB8SnapshotPerformance(unittest.IsolatedAsyncioTestCase):
                 self.assertFalse(used)
                 self.assertFalse(director._snapshot_supported)
                 await director.refresh_online_players()
-                self.assertIn("P01", director.online_players)
+                self.assertEqual(director.online_players, {"P01", "P02"}, "a prefix is not part of the name, and NPCs are no players")
                 pos = await director.get_player_pos("P01")
                 self.assertIsNotNone(pos)
                 self.assertEqual(pos[3], "minecraft:overworld")
