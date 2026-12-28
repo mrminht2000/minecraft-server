@@ -332,7 +332,6 @@ async def run_tactical_combat_tick(
     Works seamlessly on both Carpet Fake Players (`Garrett`, `Kaelen`, ...) and entity selectors.
     """
     target = selector if (selector.startswith("@") or not selector.startswith("mc1_")) else f"@e[tag={selector},limit=1]"
-    dim = cfg.get("dimension", "minecraft:overworld")
     now = time.time()
     hp = await get_entity_health(rcon, target)
     if hp is None:

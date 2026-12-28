@@ -117,7 +117,7 @@ class TestTrials(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.foes(), {"duskshot", "acolyte"})
         await self.d.handle_log_event(LogEvent("death", "P01", "P01 was slain by Duskshot"))
         self.assertEqual(self.foes(), set())
-        self.assertTrue(self.said("P01 fell. Trial III waits at wave 2 of 2 (Duskshot and Acolyte) for 10 minutes."))
+        self.assertTrue(self.said("P01 fell.\\nTrial III waits at wave 2 of 2 (Duskshot and Acolyte) for 10 minutes."))
         await self.d.start_ascension_trial("P01")
         self.assertEqual(self.foes(), {"duskshot", "acolyte"})
         self.assertTrue(self.said("goes on at wave 2 of 2"))
@@ -135,6 +135,21 @@ class TestTrials(unittest.IsolatedAsyncioTestCase):
         await self.d.start_ascension_trial("P01", 3)
         self.assertEqual(self.foes(), {"vanguard"}, "after ten minutes it starts anew")
 
+    async def test_ranks_and_mercy_stay_out_and_a_wave_fought_again_pays_no_gear(self) -> None:
+        await self.unlock(1)
+        await self.d.start_ascension_trial("P01", 2)
+        await self.d._promise_mercy(self.d.active_roaming["vanguard"], "P01")
+        self.assertFalse(self.said("humanai mercy arm"))
+        with patch.object(self.d, "_drop_roaming_loot", wraps=self.d._drop_roaming_loot) as loot:
+            await self.kill("Vanguard")
+            self.assertFalse(loot.call_args.kwargs["basic_only"])
+            await self.d.handle_log_event(LogEvent("death", "P01", "P01 was slain by Duskshot"))
+            await self.d.handle_log_event(LogEvent("npc_victory", "P01", "Duskshot"))
+            await self.d.start_ascension_trial("P01")
+            await self.kill("Vanguard")
+            self.assertTrue(loot.call_args.kwargs["basic_only"])
+        self.assertEqual(self.d._rank("P01").recent, type(self.d._rank("P01"))().recent)
+
     async def test_walking_away_pauses_the_trial(self) -> None:
         await self.d.start_ascension_trial("P01", 1)
         self.d.player_positions["P01"] = (90.0, 70.0, 0.5, "minecraft:overworld")
@@ -143,6 +158,22 @@ class TestTrials(unittest.IsolatedAsyncioTestCase):
         await self.tick(11)
         self.assertFalse(self.foes())
         self.assertIsNotNone(self.d._waiting_trial("P01"))
+
+    async def test_a_fight_that_drifts_away_goes_on(self) -> None:
+        await self.d.start_ascension_trial("P01", 1)
+        self.d.player_positions["P01"] = (90.0, 70.0, 0.5, "minecraft:overworld")
+        self.d.active_roaming["kaelen"].x = 70.0
+        for after in (0, 11, 22):
+            await self.tick(after)
+        self.assertTrue(self.foes(), "he chases his foe, he does not run")
+        self.assertTrue(self.said("humanai arena 90 70 0 64 "), "no block changes where they fight now")
+
+    async def test_kill_counts_when_the_body_is_gone_before_the_news(self) -> None:
+        await self.d.start_ascension_trial("P01", 1)
+        with patch.object(self.d, "get_roaming_pos", return_value=None):
+            await self.d._director_tick(1)
+        await self.kill("Kaelen")
+        self.assertEqual((await self.mem.get_ascension("P01"))["highest_tier"], 1)
 
     async def test_prize_noted_before_a_crash_is_not_won_twice(self) -> None:
         await self.d.start_ascension_trial("P01", 1)

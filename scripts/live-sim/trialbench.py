@@ -68,6 +68,9 @@ def one(sim, rc, eyes, log, lane, name, tier, style, seed) -> dict:
             if any("conquered the Ascension Trial" in m for m in p.heard_since(t)):
                 end = "player_wins"
                 break
+            if t0 and any("waits at wave" in m for m in p.heard_since(t)):
+                end = "left"
+                break
             if not here and t0 is None and now - t > 45:
                 return {**out, "end": "no_trial", "heard": [m[:200] for m in p.heard_since(t)][-5:]}
             if tier in (1, 4, 5):

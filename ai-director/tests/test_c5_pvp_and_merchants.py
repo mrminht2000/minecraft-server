@@ -12,7 +12,8 @@ from src.fallback_engine import FallbackContext, fallback_decide
 from src.llm_brain import NpcDecision
 from src.log_watcher import LogEvent
 from src.loot_and_combat import trigger_merchant_retaliation
-from src.world_director import ActiveAscensionTrial, ActiveRoamingNpc, ActiveRoleNpc, ActiveWorldEvent
+from src.trial_desk import ActiveAscensionTrial
+from src.world_director import ActiveRoamingNpc, ActiveRoleNpc, ActiveWorldEvent
 from tests.fakes import FakeBrain, FakeRcon, default_rcon_replies, make_director
 
 

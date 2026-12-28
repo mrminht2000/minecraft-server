@@ -11,7 +11,8 @@ from src import combat_kits
 from src.log_watcher import LogEvent, parse_line_event
 from src.spar_desk import parse_spar
 from src.worker_chat import asks_trial_status
-from src.world_director import ActiveAscensionTrial, ActiveRoamingNpc
+from src.trial_desk import ActiveAscensionTrial
+from src.world_director import ActiveRoamingNpc
 from tests.fakes import FakeRcon, default_rcon_replies, make_director
 
 OLD_JAR = "Unknown or incomplete command, see below for error"

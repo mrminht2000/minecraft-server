@@ -103,10 +103,11 @@ def one(sim, p) -> None:
         return
     time.sleep(6)
     t = time.time()
-    for _ in range(12):         # to a third of his health: he calls one wraith
-        if (sim.num("Kaelen", "Health") or 0) < 16:
+    full = sim.num("Kaelen", "Health") or 24
+    for _ in range(40):         # to half of his health: he calls one wraith
+        if (sim.num("Kaelen", "Health") or 0) < full * 0.5:
             break
-        hit(sim, "Kaelen", "SimAnna", 14)
+        hit(sim, "Kaelen", "SimAnna", 6)
         time.sleep(0.6)
     sim.wait(lambda: sim.count("@e[tag=mc1_kaelen_minion]"), 25)
     time.sleep(3)
@@ -130,7 +131,7 @@ def two(sim, p) -> None:
     sim.check("two-alone", not sim.pos("Duskshot"))
     full, t = sim.num("Vanguard", "Health") or 40, time.time()
     while (sim.num("Vanguard", "Health") or 0) > full * 0.45 and time.time() < t + 30:
-        hit(sim, "Vanguard", "SimAnna", 8)
+        hit(sim, "Vanguard", "SimAnna", 5)
         time.sleep(0.6)
     t = time.time()
     sim.check("two-late-joins", comes(sim, "Duskshot", 15) and bool(sim.pos("Vanguard")), round(time.time() - t, 1))

@@ -25,8 +25,9 @@ TRIAL_REMINDER_SEC = 180.0
 TRIAL_WAITS_SEC = 600.0
 TRIAL_REST_SEC = 20.0
 _GROUND_RADIUS = 12  # what the opener looks at; the foes appear 14-24 blocks away
-_FIELD_RADIUS = 64  # further away from the start the player has left; no NPC changes a block in here
+_FIELD_RADIUS = 64  # further away from the middle the player has left; no NPC changes a block in here
 _AWAY_GRACE_SEC = 10.0
+_CHASE_REACH = 40.0  # as long as a foe is this near, the fight goes on wherever it leads
 _CREW_HEALTH = 0.4  # more health per further fighter
 _SAVES = "trial_saves"
 _ROMAN = ("", "I", "II", "III", "IV", "V")
@@ -89,6 +90,7 @@ class ActiveAscensionTrial:
     together: bool = False
     place: tuple[float, float, float] | None = None
     away_since: float = 0.0
+    looted: set[str] = field(default_factory=set)  # these gave their gear already, before a defeat
     crew: set[str] = field(default_factory=set)  # further fighters of this wave (lower case)
 
     @property
@@ -129,7 +131,10 @@ class TrialDeskMixin:
         await self.memory.set_kv(_SAVES, self._trial_saves)
 
     async def _note_wave(self: Any, tr: ActiveAscensionTrial, until: float = 0.0) -> dict[str, Any]:
-        save = {"player": tr.player, "tier": tr.tier, "wave": tr.wave, "together": tr.together, "until": until}
+        save = {
+            "player": tr.player, "tier": tr.tier, "wave": tr.wave, "together": tr.together, "until": until,
+            "looted": sorted(tr.looted),
+        }
         self._trial_saves[tr.player.lower()] = save
         await self._save_trials()
         return save
@@ -266,6 +271,7 @@ class TrialDeskMixin:
         tr = ActiveAscensionTrial(
             trial_id=f"trial_{p.lower()}_{tier}", player=p, tier=tier, dimension=dim, remaining_npc_ids=set(),
             started_at=time.time(), plan=plan, wave=wave, together=together, place=(px, py, pz),
+            looted=set(resumed.get("looted", ())) if resumed else set(),
         )
         self.active_trials[tr.trial_id] = tr
         await self._hold_ground(tr, TRIAL_SEC + 60)
@@ -368,6 +374,14 @@ class TrialDeskMixin:
         tr.total -= 1
         return False
 
+    def _trial_spoils_taken(self: Any, active: Any) -> bool:
+        """A wave fought again after a defeat pays no second set of gear."""
+        tr = self.active_trials.get(active.trial_id)
+        if not tr or active.npc_id in tr.looted:
+            return tr is not None
+        tr.looted.add(active.npc_id)
+        return False
+
     async def _settle_trial_foe(
         self: Any, tr: ActiveAscensionTrial, npc_id: str, *, beaten: bool, left: bool
     ) -> tuple[str, int, str] | None:
@@ -434,7 +448,7 @@ class TrialDeskMixin:
         if not tr:
             return
         save = await self._note_wave(tr, time.time() + TRIAL_WAITS_SEC)
-        await self.rcon.system_notice(tr.player, f"{reason} {self._trial_waits_text(save) if tr.plan else ''}".strip(), "red")
+        await self.rcon.system_notice(tr.player, f"{reason}\n{self._trial_waits_text(save) if tr.plan else ''}".strip(), "red")
         for nid in list(tr.remaining_npc_ids):
             act = self.active_roaming.get(nid)
             if act and act.trial_id == trial_id:
@@ -470,21 +484,35 @@ class TrialDeskMixin:
         for tid, tr in list(self.active_trials.items()):
             if now - tr.started_at >= TRIAL_SEC:
                 await self._pause_trial(tid, self._msg("ascension_expired"))
-            elif self._has_left(tr, now):
+            elif await self._has_left(tr, now):
                 await self._pause_trial(tid, self._msg("trial_left"))
             elif tr.next_at:
-                if now >= tr.next_at and not await self._open_wave(tr) and tid in self.active_trials:
+                if now < tr.next_at:
+                    continue
+                if not await self._make_room_for({n for n in (*tr.plan[tr.wave].foes, tr.plan[tr.wave].late) if n}):
+                    tr.next_at = now + 5.0  # the cap holds: the rest lasts until another fight nearby is over
+                elif not await self._open_wave(tr) and tid in self.active_trials:
                     await self._pause_trial(tid, self._msg("ascension_no_ground"))
             else:
                 await self._tick_wave(tr, now)
 
-    def _has_left(self: Any, tr: ActiveAscensionTrial, now: float) -> bool:
+    async def _has_left(self: Any, tr: ActiveAscensionTrial, now: float) -> bool:
+        """Far from the ground and from every foe. A fight that drifts takes the ground along."""
         if not tr.place:
             return False
         pos = next((v for k, v in self.player_positions.items() if k.lower() == tr.player.lower()), None)
-        if pos and pos[3] == tr.dimension and math.dist(pos[:3], tr.place) <= _FIELD_RADIUS:
-            tr.away_since = 0.0
-            return False
+        if pos and pos[3] == tr.dimension:
+            away = math.dist(pos[:3], tr.place)
+            if away > _FIELD_RADIUS / 2 and any(
+                a.trial_id == tr.trial_id and a.dimension == tr.dimension and math.dist(pos[:3], (a.x, a.y, a.z)) <= _CHASE_REACH
+                for a in self.active_roaming.values()
+            ):
+                await self._hold_ground(tr, 0)
+                tr.place, away = pos[:3], 0.0
+                await self._hold_ground(tr, tr.started_at + TRIAL_SEC + 60 - now)
+            if away <= _FIELD_RADIUS:
+                tr.away_since = 0.0
+                return False
         tr.away_since = tr.away_since or now
         return now - tr.away_since >= _AWAY_GRACE_SEC
 

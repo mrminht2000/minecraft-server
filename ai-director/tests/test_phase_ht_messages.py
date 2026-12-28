@@ -55,6 +55,13 @@ WORST_CASE_KWARGS = {
     "mats": "61725 polished blackstone bricks, 1544 torch",
     "start": "-12345 319 -12345",
     "name": "Japanese medium house",
+    # Trials
+    "foes": "Vanguard, joined by Duskshot at half health",
+    "prize": "Heavy Core, Enchanted Golden Apple, 2x Netherite Scrap",
+    "wave": "2",
+    "waves": "2",
+    "sec": "20",
+    "open": "59",
     # Hired workers
     "rate": "128",
     "skill": "scouting",

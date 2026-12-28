@@ -111,7 +111,7 @@ from .worker_chat import (
 )
 from .mercy_desk import MercyMixin
 from .pvp_ranks import PORTION, RankMixin
-from .trial_desk import ActiveAscensionTrial, TrialDeskMixin
+from .trial_desk import TrialDeskMixin
 from .spar_desk import SparMixin, yields_spar
 from .worker_config import WorkerConfigCatalog
 from .worker_desk import _CONFIRM_SEC, _UNKNOWN_COMMAND, WorkerDeskMixin, parse_record
@@ -324,6 +324,7 @@ class ActiveRoamingNpc:
     combat_state: dict[str, Any] = field(default_factory=dict)
     equipment: dict[str, str] = field(default_factory=dict)  # what it really wears (loot source)
     power: float = 0.0  # combat power of its kit (0 = scaled by gear tier)
+    missing_since: float = 0.0  # not found in the world since then
     form: float = 0.0  # -0.08..+0.08: a bad or a good day, visible to the player and part of the reward
 
 
@@ -1840,6 +1841,8 @@ class WorldDirector(
                         await self.rcon.system_notice(loser, self._msg("spoils_none", npc=active.display_name), "yellow")
                     await self._settle_encounter_without_kill(active)
                     return
+                if self._trial_spoils_taken(active):
+                    verdicts = [(p, "little", credit) for p, _, credit in verdicts]
                 killer, portion, _ = verdicts[0]
                 for helper, part, _ in verdicts[1:]:
                     await self._pay_helper(active, helper, part)
@@ -1970,7 +1973,7 @@ class WorldDirector(
                     )
                     return
                 active = self._find_active_roaming_by_bot(bot_name)
-                if not (active and active.trial_id):
+                if not (active and active.trial_id) and self._trial_fights.get(npc_id) != victim.lower():
                     await self.record_result(victim, npc_id, 0.0)
                 nem = await self.memory.promote_nemesis(npc_id, victim)
                 await self.memory.log_world_event(
@@ -8308,6 +8311,10 @@ class WorldDirector(
                     continue
             epos = await self.get_roaming_pos(active)
             if epos is None:
+                # Slain a moment ago, perhaps: its KILLED line is read a little later and needs it for the loot
+                active.missing_since = active.missing_since or now
+                if not active.is_companion and now - active.missing_since < 2.0:
+                    continue
                 self.active_roaming.pop(npc_id, None)
                 if active.is_companion:
                     await self._despawn_roaming(active)
@@ -8315,6 +8322,7 @@ class WorldDirector(
                 continue
 
             active.x, active.y, active.z = epos
+            active.missing_since = 0.0
             if active.spar_player:
                 await self._tick_spar(active, now)
                 continue

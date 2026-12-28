@@ -697,7 +697,7 @@ class TestG3TrialHardCap(unittest.IsolatedAsyncioTestCase):
                 await director.start_ascension_trial("P01", requested_tier=3)
                 self.assertEqual(len(director.active_trials), 1)
                 non_comp = [a for a in director.active_roaming.values() if not a.is_companion]
-                self.assertEqual(len(non_comp), 6)
+                self.assertEqual(len(non_comp), 4, "the second wave is not here yet, its places are free")
                 for evicted in ("i1", "i2", "i3"):
                     self.assertNotIn(evicted, director.active_roaming)
         finally:
