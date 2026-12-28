@@ -6643,7 +6643,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             return *self._builder_estimate_error_speech(p, mode, what, est), []
         ops = int(fields["ops"])
         fee, disc = await self._compute_builder_fee(p, ops, tier)
-        if agreed and ops <= agreed["ops"]:
+        if agreed and ops <= agreed.get("ops", 0):
             fee = min(fee, agreed["fee"])  # the price stands, whatever became of the discount since
         # Dearer or at another place than agreed: that needs a new yes
         if agreed and fee <= agreed["fee"] and fields.get("start") == agreed["start"]:
