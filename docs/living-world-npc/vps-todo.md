@@ -4,6 +4,8 @@ Dành cho agent thực thi trên VPS. Đây là những việc mà giả lập t
 
 Luật chung: mục 0 và mục 4 của [vps-test-guide.md](vps-test-guide.md). Không đổi gì trên production, không push hay merge vào `main`, không in mật khẩu, API key hay tên người chơi. Làm xong việc nào thì đánh dấu `[x]`, ghi ngày và kết quả thật ngay dưới việc đó. Chưa chạy thì ghi "chưa chạy" và lý do.
 
+**Chạy nhanh hơn:** với việc chỉ có NPC làm (đào, xây, làm ruộng, đi đường), dùng `tick rate 80` tới `160` trên server test, xong thì trả về `tick rate 20`. Trước khi tin kết quả, chạy `tick query`: MSPT phải thấp hơn 12,5 ms ở mức 80 và 6,25 ms ở mức 160. Không tăng khi có người chơi đang đánh nhau hoặc khi việc tính theo giờ thật của director (thư mời, thời gian chờ, giờ thuê, câu "yes" có hạn 60 giây).
+
 ## Ưu tiên 1: số liệu để cân bằng PvP
 
 - [ ] **Thống kê trận thật.** Chỉ đọc. Trong container `ai-director`, mở database ở chế độ chỉ đọc: `sqlite3.connect("file:/data/ai-director/memory.db?mode=ro", uri=True)`. Từ bảng `match_history`, tính:
