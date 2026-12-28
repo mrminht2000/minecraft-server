@@ -77,7 +77,8 @@ messages:
   next_hire: "{name} would do your {skill}. See {npc}, {where}.\nAsk '@{target} can I hire {name}?'"
   next_caving: "Dorin walks the caves at your side.\nSay '@dorin come caving with me' and he names the price."
   next_companion: "Do not fight alone. See Thorne, {where}.\nAsk '@thorne can I hire {name}?'"
-  next_trial: "Your steel is ready for a trial. Find open ground and say '!trial'."
+  next_trial: "Trial {tier} is a hard fight, even in your gear. Practise with '!spar',\nthen find open ground and say '!trial'."
+  next_trial_hard: "Trial {tier} is next, and few survive it alone.\nBring a friend and golden apples before you say '!trial'."
   next_village: "Villages trade and shelter you. Ask '@god where is the nearest village?'"
   nemesis_promoted: "{npc} grows stronger from your fall, yet still dreads {weakness}."
   nemesis_approaching: "☠ {npc} has found your trail. Their bane: {weakness}."
@@ -89,7 +90,7 @@ messages:
   innocent_slain: "You struck down {npc}, a friend. The realm will not forget."
   afk_death_guard: "A stranger's mercy spares you while you rest. No foe will come until you stir."
   bounty_hunters: "☠ Bounty hunters are coming for {player}."
-  crimson_hunt_start: "🩸 The Crimson Hunt rides {dir}, {dist} blocks away. Stop it for double bounty!"
+  crimson_hunt_start: "🩸 The Crimson Hunt rides {dir}, {dist} blocks away. Stop it for diamonds and emeralds!"
   merchant_ambush_start: "⚠ {npc} is under attack to the {dir}, {dist} blocks away!"
 
   # --- Spoils & Combat Outcomes ---
@@ -119,7 +120,7 @@ messages:
   # --- World Events & Trials ---
   era_entered: "Valoria enters {era}. Stronger foes stir beyond the walls."
   hunter_pair_slain: "⚔ {player} broke the bounty hunters for a golden apple and emeralds."
-  crimson_hunt_cleared: "⚔ {player} broke the Crimson Hunt for a double bounty of gems."
+  crimson_hunt_cleared: "⚔ {player} broke the Crimson Hunt for 2 diamonds and 8 emeralds."
   merchant_rescued: "✦ {player} rescued {npc}. A fine deal now awaits at their stall."
   grand_caravan_start: "✦ A Grand Caravan sets stalls {dir}, {dist} blocks away!"
   raiding_squad_arrived: "⚔ A Valoria raiding squad has arrived near {player}."
@@ -158,7 +159,7 @@ messages:
   faction_skirmish: "⚔ {npc} is clashing with {target} nearby."
   bounty_awarded: "Orin Ironforge paid {player} {price} for outlaw bounties."
   ascension_started: "⚔ An Ascension Trial begins for {player}. Defeat every challenger!"
-  ascension_cleared: "✦ {player} conquered the Ascension Trial and claimed its spoils."
+  ascension_cleared: "✦ {player} conquered the Ascension Trial and won {items}."
   ascension_active: "You already face an active Ascension Trial."
   ascension_progress: "⚔ {down} of {total} down, {time} left."
   ascension_reminder: "The trial fades in {time}. {down} of {total} are down. Finish it!"

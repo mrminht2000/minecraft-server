@@ -114,6 +114,7 @@ COMPANION_LEVEL_XP = (0, 300, 800, 1500, 2500)
 COMPANION_DAILY_XP = 500  # so neither a mob farm nor idling makes a master in a day
 TRIAL_SEC = 1200.0
 TRIAL_REMINDER_SEC = 180.0
+RAIDING_SQUAD = ("vanguard", "duskshot", "acolyte")
 STANDOFF_SEC = 120.0  # a warning NPC nobody answers or fights leaves after this
 _BUILDER_QUOTE_SEC = 1200.0  # long enough to fetch the materials; the mod remembers a bridge start as long (QUOTE_TICKS)
 _BUILDER_STARTS = {"start_flatten", "start_blueprint", "start_move", "start_bridge"}
@@ -3572,6 +3573,18 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                 return True
         return False
 
+    async def _roaming_tier_gate(self, player: str, gear: Any) -> tuple[bool, int]:
+        """(undefeated master on Hard/Hardcore, highest PvP NPC tier this player may meet by World Era AND own gear)."""
+        win_rate, duels = await self._get_player_duel_stats(player)
+        master = (
+            await self._query_world_difficulty() in {"hard", "hardcore"}
+            and duels >= 5 and win_rate is not None and win_rate >= 0.85
+        )
+        era = (await self.memory.get_kv("world_era")) or "iron"
+        era_tier = 2 if era == "iron" else (4 if era == "diamond" else 5)
+        cap = min(era_tier, int(gear.gear_tier) + 1)
+        return master, (min(5, cap + 1) if master else cap)
+
     @npc_operation
     async def spawn_roaming_near_player(
         self, player: str, forced_id: str | None = None, *, now: float | None = None, friendly_only: bool = False
@@ -3614,13 +3627,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
 
         # Syndicate Hunter Pair: for undefeated masters (win_rate >= 85% over >= 5 duels) on Hard/Hardcore!
         world_diff = await self._query_world_difficulty()
-        player_wr, duel_cnt = await self._get_player_duel_stats(player)
-        is_undefeated_master = (
-            world_diff in {"hard", "hardcore"}
-            and duel_cnt >= 5
-            and player_wr is not None
-            and player_wr >= 0.85
-        )
+        is_undefeated_master, max_allowed_tier = await self._roaming_tier_gate(player, gear)
         if (
             not forced_id
             and is_undefeated_master
@@ -3639,15 +3646,12 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             and len(self.online_players) >= 2
             and not self.active_roaming
             and py >= 52.0
+            and all(int(self.roaming_cfgs[n]["tier"]) <= max_allowed_tier for n in RAIDING_SQUAD if n in self.roaming_cfgs)
             and random.random() < 0.25
         ):
             return await self._spawn_endgame_raiding_squad(player, dim, (px, py, pz), gear, now=cur_now)
 
-        # Gate Roaming NPC Tier by BOTH World Era AND individual player's gear tier (Nemeses remain exempt!)
-        era_tier = 2 if era == "iron" else (4 if era == "diamond" else 5)
-        max_allowed_tier = min(era_tier, int(gear.gear_tier) + 1)
-        if is_undefeated_master:
-            max_allowed_tier = min(5, max_allowed_tier + 1)
+        # A single Nemesis may come above the tier gate
         nemeses = await self.memory.get_active_nemeses_for_player(player)
         nem_ids = {n["npc_id"] for n in nemeses}
         bandit_ids = {nid for nid, c in self.roaming_cfgs.items() if c.get("is_bandit", True)}
@@ -4041,7 +4045,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         cur_now = float(now) if now is not None else time.time()
         squad_id = f"raid_{int(cur_now) % 10000}"
         spawned: list[ActiveRoamingNpc] = []
-        for nid in ("vanguard", "duskshot", "acolyte"):
+        for nid in RAIDING_SQUAD:
             cfg = self.roaming_cfgs.get(nid)
             if cfg and nid not in self.active_roaming:
                 act = await self._spawn_adaptive_fake_player(
@@ -4494,10 +4498,11 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             cleared_nem = await self.memory.clear_nemesis(active.npc_id, killer)
             if cleared_nem:
                 nrank = int(cleared_nem["rank"])
-                await grant_nemesis_revenge_bonus(self.rcon, killer, nrank, cfg["display_name"])
+                relics = await grant_nemesis_revenge_bonus(self.rcon, killer, nrank, cfg["display_name"])
                 # Drop an engraved glowing Nemesis Trophy blade physically on the ground!
                 trophy_mat = "minecraft:diamond_sword" if nrank >= 3 else "minecraft:iron_sword"
                 trophy_name = f"Reclaimed {cleared_nem['title_suffix']}"
+                dropped_labels += [relics, trophy_name]
                 trophy_lore = f"Trophy claimed from {cfg['display_name']} (Rank {nrank}) by {killer}"
                 await self.rcon.command(
                     f'execute in {active.dimension} run summon minecraft:item {active.x:.2f} {active.y + 0.8:.2f} {active.z:.2f} '
@@ -4634,7 +4639,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         `beaten`: the player defeated it. A foe that died another way counts as down, but some foe must be beaten.
         `left`: it walked away, which ends a trial at once. Returns (notice, radius, winner) of a won encounter.
         """
-        # Check Active World Event (Merchant Ambush Rescue OR Crimson Hunt Double Bounty!)
+        # Check Active World Event (Merchant Ambush Rescue OR Crimson Hunt!)
         if self.active_world_event and active.npc_id in self.active_world_event.ambusher_ids:
             ev = self.active_world_event
             ev.ambusher_ids.discard(active.npc_id)
@@ -4721,7 +4726,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                 if winner.lower() != tr.player.lower():
                     await self.memory.set_cooldown(f"trial:{winner.lower()}:{tr.tier}", cd_sec)
                 await self.memory.record_ascension_clear(winner, tr.tier)
-                await grant_ascension_rewards(self.rcon, winner, tr.tier)
+                spoils = await grant_ascension_rewards(self.rcon, winner, tr.tier)
                 rep_bonus = 12 * tr.tier
                 await self.memory.adjust_reputation(winner, rep_bonus)
                 await self.memory.log_world_event(
@@ -4729,7 +4734,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                     f"{winner} conquered Valoria Ascension Trial Tier {tr.tier}!",
                     winner,
                 )
-                return self._msg("ascension_cleared", player=winner), 64, winner
+                return self._msg("ascension_cleared", player=winner, items=spoils), 64, winner
         return None
 
     async def _settle_encounter_without_kill(self, active: ActiveRoamingNpc, *, left: bool = False) -> None:
@@ -9002,15 +9007,16 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         if near_bell and is_night:
             return
         gear = await inspect_player_gear(self.rcon, target_p)
+        self.last_world_event_at = now - 1200.0  # an attempt that brings nobody is repeated in 5 minutes, not in 25
 
-        # Nighttime World Event: CRIMSON HUNT (2-NPC nocturnal Syndicate Pack with Double Bounty!)
+        # Nighttime World Event: CRIMSON HUNT (2-NPC nocturnal Syndicate Pack!)
         if is_night:
+            _, max_tier = await self._roaming_tier_gate(target_p, gear)
             night_pool = [
                 nid for nid in ("vexia", "kaelen", "corvus", "duskshot", "riven")
-                if nid in self.roaming_cfgs and nid not in self.active_roaming
+                if nid in self.roaming_cfgs and nid not in self.active_roaming and int(self.roaming_cfgs[nid]["tier"]) <= max_tier
             ]
             if len(night_pool) >= 2:
-                self.last_world_event_at = now
                 chosen = random.sample(night_pool, 2)
                 squad_id = f"crimson_{int(now)}"
                 spawned_ids: set[str] = set()
@@ -9031,6 +9037,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                         spawned_ids.add(nid)
                         ex, ey, ez = act.x, act.y, act.z
                 if spawned_ids:
+                    self.last_world_event_at = now
                     self.active_world_event = ActiveWorldEvent(
                         event_id=squad_id,
                         kind="crimson_hunt",
@@ -9068,11 +9075,10 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
 
         # Daytime World Event A (50%): GRAND VALORIA CARAVAN (2 Merchants + Escort Knight!)
         merch_pool = [
-            mid for mid in ("lyra", "freya", "barnaby", "cedric", "aldric", "vesper")
+            mid for mid in ("lyra", "freya", "barnaby", "cedric", "aldric")
             if mid in self.role_cfgs and mid not in self._merchants_taken()
         ]
         if not is_night and len(merch_pool) >= 2 and (near_bell or random.random() < 0.50):
-            self.last_world_event_at = now
             pair_m = random.sample(merch_pool, 2)
             ok1 = await self.spawn_single_role_npc_near(target_p, pair_m[0], permanent=False)
             if ok1 and pair_m[0] in self.active_roles:
@@ -9090,6 +9096,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                         gear=gear,
                         forced_stance="patrol",
                     )
+                self.last_world_event_at = now
                 self.active_world_event = ActiveWorldEvent(
                     event_id=f"caravan_{int(now)}",
                     kind="grand_caravan",
@@ -9121,7 +9128,6 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         if not merch_pool or len(bandit_pool) < 1:
             return
 
-        self.last_world_event_at = now
         merch_id = random.choice(merch_pool)
         ok = await self.spawn_single_role_npc_near(target_p, merch_id, permanent=False)
         if not ok or merch_id not in self.active_roles:
@@ -9148,6 +9154,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         if not spawned_ids_amb:
             return
 
+        self.last_world_event_at = now
         self.active_world_event = ActiveWorldEvent(
             event_id=f"ambush_{int(now)}",
             kind="merchant_ambush",
