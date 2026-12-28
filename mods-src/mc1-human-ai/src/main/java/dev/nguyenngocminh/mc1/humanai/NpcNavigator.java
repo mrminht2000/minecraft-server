@@ -212,6 +212,20 @@ public final class NpcNavigator {
             BlockPos avoidCell,
             long serverTick
     ) {
+        return findPathLoadedOnly(level, rawStart, rawGoal, maxNodes, hasWaterBreathing, avoidCell, serverTick, false);
+    }
+
+    /** onlyWalk: no jumps over gaps, no climbing down and no drop above 3, for callers that do not move with takeStep(). */
+    public List<BlockPos> findPathLoadedOnly(
+            ServerLevel level,
+            BlockPos rawStart,
+            BlockPos rawGoal,
+            int maxNodes,
+            boolean hasWaterBreathing,
+            BlockPos avoidCell,
+            long serverTick,
+            boolean onlyWalk
+    ) {
         if (level == null || rawStart == null || rawGoal == null) {
             return List.of();
         }
@@ -283,8 +297,8 @@ public final class NpcNavigator {
             boolean curClimb = isClimbableBlock(curBs);
             boolean curWater = curBs.getFluidState().is(FluidTags.WATER);
             BlockState floorBs = level.getBlockState(cur.pos.below());
-            boolean wayDown = curClimb || isClimbableBlock(floorBs)
-                    || (floorBs.getBlock() instanceof TrapDoorBlock && isOpenablePassage(floorBs));
+            boolean wayDown = !onlyWalk && (curClimb || isClimbableBlock(floorBs)
+                    || (floorBs.getBlock() instanceof TrapDoorBlock && isOpenablePassage(floorBs)));
             if (curClimb || curWater || wayDown) {
                 for (BlockPos vert : new BlockPos[]{cur.pos.above(), cur.pos.below()}) {
                     if (!level.isLoaded(vert) || !isWalkableLoaded(level, vert)) continue;
@@ -315,8 +329,8 @@ public final class NpcNavigator {
                         continue;
                     }
                 }
-                BlockPos next = findStepLoaded(level, cur.pos, dx, dz, diag, MAX_DROP);
-                if (!diag && !curWater && (next == null || next.getY() < cur.pos.getY())) {
+                BlockPos next = findStepLoaded(level, cur.pos, dx, dz, diag, onlyWalk ? 3 : MAX_DROP);
+                if (!onlyWalk && !diag && !curWater && (next == null || next.getY() < cur.pos.getY())) {
                     for (int gap = 1; gap <= H0NavigatorPolicy.MAX_LEAP_GAP; gap++) {
                         double cost = leapCost(level, cur.pos, dx, dz, gap);
                         if (cost < 0.0) break;
@@ -800,8 +814,9 @@ public final class NpcNavigator {
         BlockPos goalBlock = BlockPos.containing(goal);
         boolean goalMoved = sess.lastPathGoal == null || sess.lastPathGoal.distSqr(goalBlock) > 6.25;
         boolean legDone = !sess.navPath.isEmpty() && sess.navIndex >= sess.navPath.size();
-        if (maySearch(bot, sess.navPath, sess.navIndex) && (legDone || H0NavigatorPolicy.shouldRepath(
-                sess.navPath.isEmpty(), goalMoved, serverTick - sess.lastPathTick, botKey.hashCode()))) {
+        // At the end of a leg the next search still waits a moment: an unreachable goal would search every tick
+        if (maySearch(bot, sess.navPath, sess.navIndex) && H0NavigatorPolicy.shouldRepath(
+                sess.navPath.isEmpty(), goalMoved || legDone, serverTick - sess.lastPathTick, botKey.hashCode())) {
             List<BlockPos> found = findPathLoadedOnly(
                     level, bot.blockPosition(), goalBlock, 1000,
                     NpcWaterHelper.hasWaterBreathing(bot), sess.avoidCell, serverTick

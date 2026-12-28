@@ -2315,12 +2315,15 @@ public final class BuilderJobManager {
         boolean goalMoved = job.lastPathGoal == null || job.lastPathGoal.distSqr(standGoal) > 9.0;
         if (H0NavigatorPolicy.shouldRepath(
                 job.navPath.isEmpty(), goalMoved, tickCounter - job.lastPathTick, job.botName.hashCode())) {
-            job.navPath = managerRef.getNavigator().findPathLoadedOnly(level, bot.blockPosition(), standGoal, 1200,
+            List<BlockPos> found = managerRef.getNavigator().findPathLoadedOnly(level, bot.blockPosition(), standGoal, 1200,
                     NpcWaterHelper.hasWaterBreathing(bot) || NpcWaterHelper.isSubmergedHead(level, goal),
-                    null, managerRef.getServerTick());
-            job.navIndex = 0;
+                    null, managerRef.getServerTick(), true); // this walker only presses forward: no gaps to jump
             job.lastPathTick = tickCounter;
-            job.lastPathGoal = standGoal;
+            if (!found.isEmpty() || job.navIndex >= job.navPath.size()) { // empty may only mean that this tick's search budget is spent
+                job.navPath = found;
+                job.navIndex = 0;
+                job.lastPathGoal = standGoal;
+            }
         }
 
         Vec3 stepPos = Vec3.atBottomCenterOf(goal);

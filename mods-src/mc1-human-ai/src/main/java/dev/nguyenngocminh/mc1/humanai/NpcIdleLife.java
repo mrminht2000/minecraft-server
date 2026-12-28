@@ -598,7 +598,7 @@ public final class NpcIdleLife {
         ServerLevel level = s.bot.level();
         BlockPos prev = s.bot.blockPosition();
         List<BlockPos> path = new ArrayList<>(manager.getNavigator().findPathLoadedOnly(
-                level, prev, goal, PATH_NODES, false, null, tick
+                level, prev, goal, PATH_NODES, false, null, tick, true
         ));
         if (path.isEmpty()) {
             return false;
