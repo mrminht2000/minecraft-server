@@ -501,8 +501,8 @@ public final class NpcNavigator {
         boolean swimming = bot.isInWater() || bot.isInLava();
         boolean letDown = wp != null && !swimming && !bot.onGround()
                 && wp.getY() < bot.getY() - (bot.onClimbable() ? 0.1 : 1.3) && (bot.onClimbable() || away < 0.6);
-        boolean careful = wp != null && (isHazardBeside(level, wp) || wp.getY() <= bot.getY() - 1.9
-                || (index + 1 < path.size() && path.get(index + 1).getY() <= bot.getY() - 1.9));
+        boolean careful = wp == null || isHazardBeside(level, wp) || wp.getY() <= bot.getY() - 1.9
+                || (index + 1 < path.size() && path.get(index + 1).getY() <= bot.getY() - 1.9); // no plan yet: no sprint into the unknown
         if (wp != null && away < 1.6 && Math.abs(wp.getY() - bot.getY()) < 2.5) {
             openPassage(level, wp, serverTick);
             if (lower && away < 0.6 && openPassage(level, bot.blockPosition().below(), serverTick)) { // the trapdoor it stands on
