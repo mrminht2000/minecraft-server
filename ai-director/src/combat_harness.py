@@ -53,6 +53,8 @@ DIFFICULTY_PROFILES: dict[str, dict[str, float]] = {
 PROT_RE = re.compile(r'"minecraft:protection"\s*:\s*(\d+)')
 SHARP_RE = re.compile(r'"minecraft:sharpness"\s*:\s*(\d+)')
 POWER_RE = re.compile(r'"minecraft:power"\s*:\s*(\d+)')
+_NBT_TOKEN = re.compile(r'''"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[{}]''')
+_HOTBAR_SLOT = re.compile(r"\bSlot:\s*[0-8]b")
 
 
 @dataclass
@@ -159,6 +161,25 @@ def blend_with_faction_intel(
     return merged, effective_adapt, intel_hint
 
 
+def _hotbar_items(inventory: str) -> str:
+    """The items in slots 0-8 of an `Inventory` NBT list. The backpack, and what lies inside a box or bundle, is not in use."""
+    items: list[str] = []
+    depth = start = 0
+    for tok in _NBT_TOKEN.finditer(inventory):
+        if tok.group() == "{":
+            if depth == 0:
+                start = tok.start()
+            depth += 1
+        elif tok.group() == "}":
+            depth -= 1
+            if depth == 0:
+                items.append(inventory[start:tok.end()])
+    return "\n".join(
+        i for i in items
+        if _HOTBAR_SLOT.search(i) and "minecraft:container" not in i and "minecraft:bundle_contents" not in i
+    )
+
+
 async def inspect_player_gear(rcon: AsyncRconClient, player: str) -> PlayerGearProfile:
     """Inspect player's actual equipped armor & hotbar to scale NPC power fairly."""
     try:
@@ -167,7 +188,7 @@ async def inspect_player_gear(rcon: AsyncRconClient, player: str) -> PlayerGearP
     except Exception:  # noqa: BLE001
         return PlayerGearProfile(1, False, False, False, False, False, False, 0, 0)
 
-    blob = f"{eq}\n{inv}".lower()
+    blob = f"{eq}\n{_hotbar_items(inv)}".lower()
     netherite_armor = sum(blob.count(f"minecraft:netherite_{p}") for p in ("helmet", "chestplate", "leggings", "boots"))
     diamond_armor = sum(blob.count(f"minecraft:diamond_{p}") for p in ("helmet", "chestplate", "leggings", "boots"))
     iron_armor = sum(blob.count(f"minecraft:iron_{p}") for p in ("helmet", "chestplate", "leggings", "boots"))

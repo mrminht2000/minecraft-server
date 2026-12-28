@@ -5,8 +5,9 @@ from __future__ import annotations
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import AsyncMock
 
-from src.combat_harness import PlayerGearProfile, build_adaptive_loadout
+from src.combat_harness import PlayerGearProfile, build_adaptive_loadout, inspect_player_gear
 from src.memory_store import MemoryStore
 from tests.fakes import FakeRcon, default_rcon_replies, make_director
 
@@ -79,6 +80,25 @@ class TestA9DifficultyAndNemesis(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(director.npc_last_spawned_at.get("riven"), 12345.0)
             finally:
                 await mem.close()
+
+
+class TestGearInUse(unittest.IsolatedAsyncioTestCase):
+    async def test_only_worn_and_hotbar_gear_counts(self) -> None:
+        worn = '{head:{id:"minecraft:iron_helmet",count:1},chest:{id:"minecraft:iron_chestplate",count:1},offhand:{id:"minecraft:shield",count:1}}'
+
+        async def gear(*items: str):
+            rcon = AsyncMock()
+            rcon.command.side_effect = lambda c: worn if c.endswith(" equipment") else "P01 has the following entity data: [" + ", ".join(items) + "]"
+            return await inspect_player_gear(rcon, "P01")
+
+        sword = '{count:1,id:"minecraft:iron_sword",Slot:0b,components:{"minecraft:custom_name":"odd } name","minecraft:enchantments":{"minecraft:sharpness":2}}}'
+        base = await gear(sword)
+        self.assertEqual((base.gear_tier, base.max_weapon_ench, base.has_shield, base.has_totem), (2, 2, True, False))
+        spare = [f'{{Slot:{i}b,id:"minecraft:netherite_{p}",count:1}}' for i, p in ((9, "helmet"), (17, "chestplate"), (35, "sword"))]
+        box = ('{Slot:4b,id:"minecraft:shulker_box",count:1,components:{"minecraft:container":'
+               '[{slot:0,item:{id:"minecraft:diamond_chestplate",count:1}},{slot:1,item:{id:"minecraft:totem_of_undying",count:1}}]}}')
+        self.assertEqual(await gear(sword, *spare, box), base, "a full backpack makes nobody stronger")
+        self.assertTrue((await gear(sword, '{Slot:8b,id:"minecraft:netherite_sword",count:1}')).has_netherite)
 
 
 if __name__ == "__main__":
