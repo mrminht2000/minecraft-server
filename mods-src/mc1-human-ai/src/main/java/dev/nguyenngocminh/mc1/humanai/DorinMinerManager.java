@@ -78,6 +78,7 @@ public final class DorinMinerManager {
         final Set<BlockPos> tunnelAirSet = new HashSet<>();
         final Map<String, Integer> oreReportedAtStep = new HashMap<>();
         int digWait = 0;
+        final BondPolicy.Pace pace = new BondPolicy.Pace();
         int chestAwayTicks = 0;
         long retryAtTick = 0L;
         int detourUntilStep = 0;
@@ -812,9 +813,8 @@ public final class DorinMinerManager {
             rt.retryAtTick = serverTick + UNPAID_RETRY_TICKS;
             return false;
         }
-        wm.raiseDorinBond(c);
-        c.paidUnitsRemaining = Math.max(1, (int) Math.floor(
-                wm.getSyncedPrice(c, "blocks_per_emerald", blocksPerEmerald) / Math.max(1.0, c.priceMultiplier)));
+        wm.raiseFortune(c);
+        c.paidUnitsRemaining = wm.unitsPerEmerald(c, "blocks_per_emerald", blocksPerEmerald);
         return true;
     }
 
@@ -828,10 +828,12 @@ public final class DorinMinerManager {
     ) {
         BlockState bs = lvl.getBlockState(bp);
         ItemStack pick = resolvePickaxe(lvl, c);
-        double speed = H3DorinPolicy.digSpeed(
+        int bond = wm.bondLevel(c);
+        // The better of his own pickaxe and a borrowed one; what drops is up to the borrowed one
+        double speed = Math.max(BondPolicy.pickaxeSpeed(bond, blockId(bs)), H3DorinPolicy.digSpeed(
                 BuiltInRegistries.ITEM.getKey(pick.getItem()).toString(), enchantLevel(lvl, pick, Enchantments.EFFICIENCY), blockId(bs)
-        );
-        rt.digWait += H3DorinPolicy.digTicks(bs.getDestroySpeed(lvl, bp), speed);
+        ));
+        rt.digWait += rt.pace.ticks(H3DorinPolicy.digTicks(bs.getDestroySpeed(lvl, bp), speed), bond);
         List<ItemStack> drops = Block.getDrops(bs, lvl, bp, lvl.getBlockEntity(bp), bot, pick);
         lvl.setBlock(bp, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         SaveGuard.markBlock(lvl, bp);

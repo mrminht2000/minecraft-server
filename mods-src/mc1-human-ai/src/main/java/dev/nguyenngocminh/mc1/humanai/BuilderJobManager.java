@@ -150,6 +150,8 @@ public final class BuilderJobManager {
         int totalOps;
         int doneOps;
         int opCooldown;
+        final BondPolicy.Pace pace = new BondPolicy.Pace();
+        int fee; // Emeralds paid for it, 0 when the director did not say
         BlockPos digPos; // the block he has begun to break
         int stuckTicks;
         int stuckNoProgressTicks;
@@ -869,7 +871,7 @@ public final class BuilderJobManager {
             ));
             Map<String, Integer> mats = summarizeMaterials(ops);
             outlines.put(oKey, new Outline(ownerDim, boxAround(plan.ops())));
-            return "ESTIMATE ops=" + ops.size() + " walk=" + walkingDistance(ops) + workFields(owner.level(), ops) + " start=" + coords(bpAnchor)
+            return "ESTIMATE ops=" + ops.size() + " walk=" + walkingDistance(ops) + workFields(owner.level(), ops, bondLevel(oKey)) + " start=" + coords(bpAnchor)
                     + OUTLINE_FIELD + " " + missingMaterials(owner.level(), owner, oKey, bpAnchor, ops, new HashMap<>(), false)
                     + (plan.leftOut() > 0 ? " left_out=" + plan.leftOut() : "") + " mats=" + formatMats(mats);
         }
@@ -918,7 +920,7 @@ public final class BuilderJobManager {
         boolean needsFill = ops.stream().anyMatch(op -> op.consumeMaterial);
         long built = m.equals("flatten") ? ops.stream().filter(op -> op.targetState.isAir()
                 && NpcCampManager.isPlayerBuiltBlock(owner.level().getBlockState(op.pos).getBlock())).count() : 0;
-        return "ESTIMATE ops=" + ops.size() + " walk=" + walkingDistance(ops) + workFields(owner.level(), ops) + " start=" + coords(estAnchor)
+        return "ESTIMATE ops=" + ops.size() + " walk=" + walkingDistance(ops) + workFields(owner.level(), ops, bondLevel(oKey)) + " start=" + coords(estAnchor)
                 + " size=" + dx + "x" + dy + "x" + dz + (liquids > 0 ? " liquids=" + liquids : "")
                 + (built > 0 ? " built=" + built : "") + OUTLINE_FIELD
                 + (needsFill ? " " + missingMaterials(owner.level(), owner, oKey, estAnchor, ops, new HashMap<>(), true) : "") + " mats=none"
@@ -1143,6 +1145,39 @@ public final class BuilderJobManager {
             }
         }
         return best;
+    }
+
+    /** How close Bram and this owner are: his tools and his pace, see BondPolicy. */
+    private int bondLevel(String owner) {
+        return managerRef == null ? 0 : managerRef.getWorkerManager().bondLevel("bram", owner);
+    }
+
+    private WorkerContractManager.WorkerContract contractOf(String owner) {
+        return managerRef == null ? null : managerRef.getWorkerManager().getContract(H0WorkerPolicy.contractId("bram", owner));
+    }
+
+    /** Starts a job that is paid for. The pay chest has counted its Emeralds already, those from the owner's pack count here. */
+    public String startPaidJob(
+            MinecraftServer server, String botName, String ownerName, String mode, String tier, String blueprintName, String rotationName,
+            int fee, boolean fromPack
+    ) {
+        String res = startJob(server, botName, ownerName, mode, tier, blueprintName, rotationName);
+        if (res.startsWith("ERR")) return res;
+        ActiveJob job = activeJobs.get(botName.toLowerCase(Locale.ROOT));
+        job.fee = fee;
+        jobsStateDirty = true;
+        if (fromPack) managerRef.getWorkerManager().countPaid(contractOf(job.ownerName), fee);
+        return res;
+    }
+
+    /** The owner gives a job up. The director pays back the share that was not built, and that share counts no more. */
+    public int cancelPaidJob(MinecraftServer server, String botName) {
+        ActiveJob job = activeJobs.get(botName.toLowerCase(Locale.ROOT));
+        int unbuilt = cancelJob(server, botName);
+        if (job != null && managerRef != null) {
+            managerRef.getWorkerManager().countPaid(contractOf(job.ownerName), -(int) ((long) job.fee * unbuilt / 10_000L));
+        }
+        return unbuilt;
     }
 
     public String startJob(MinecraftServer server, String botName, String ownerName, String mode, String tier, String blueprintName, String rotationName) {
@@ -1876,16 +1911,17 @@ public final class BuilderJobManager {
         }
         // Breaking takes as long as it takes a player with the best tool for this block
         int digTicks = 0;
+        int bond = bondLevel(job.ownerName);
         if (next.targetState.isAir()) {
             double hardness = dug.getDestroySpeed(level, next.pos);
-            Dig dig = bestDig(dug, hardness, H6BramPolicy.toolLevel(job.tier), bot.getMainHandItem().getItem());
+            Dig dig = bestDig(dug, hardness, Math.max(H6BramPolicy.toolLevel(job.tier), bond), bot.getMainHandItem().getItem());
             digTicks = dig.ticks();
             if (!next.pos.equals(job.digPos)) {
                 job.digPos = next.pos;
                 if (job.tempScaffolding.contains(next.pos.above())) cleanupScaffolding(level, job, null); // it would fall apart
                 if (!bot.getMainHandItem().is(dig.tool().getItem())) bot.setItemSlot(EquipmentSlot.MAINHAND, dig.tool());
                 if (digTicks > 1) {
-                    job.opCooldown = digTicks - 1;
+                    job.opCooldown = job.pace.ticks(digTicks, bond) - 1;
                     bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
                     return;
                 }
@@ -1992,7 +2028,7 @@ public final class BuilderJobManager {
         bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
         job.queue.pollFirst();
         job.doneOps++;
-        job.opCooldown = digTicks == 0 ? job.ticksPerOp : digTicks == 1 ? 0 : H6BramPolicy.BREAK_PAUSE_TICKS;
+        job.opCooldown = digTicks == 1 ? 0 : job.pace.ticks(digTicks == 0 ? job.ticksPerOp : H6BramPolicy.BREAK_PAUSE_TICKS, bond);
         job.digPos = null;
         job.waitingForSupport = 0;
         job.stuckTicks = 0;
@@ -2152,25 +2188,27 @@ public final class BuilderJobManager {
         return best;
     }
 
-    /** " place=N dig=a/b/c/d/e": blocks to set, and the ticks all the digging takes at each tool level. */
-    private static String workFields(ServerLevel level, List<BlockOp> ops) {
+    /** " place=N dig=a/b/c/d/e": blocks to set, and the ticks all the digging takes for this owner at each tool level. */
+    private static String workFields(ServerLevel level, List<BlockOp> ops, int bond) {
         int place = 0;
-        long[] dig = new long[Tools.SETS.length];
-        Map<BlockState, int[]> known = new HashMap<>();
+        double[] dig = new double[Tools.SETS.length];
+        Map<BlockState, double[]> known = new HashMap<>();
         for (BlockOp op : ops) {
             if (!op.targetState.isAir()) {
                 place++;
                 continue;
             }
-            int[] cost = known.computeIfAbsent(level.getBlockState(op.pos), st -> {
-                int[] c = new int[dig.length];
+            double[] cost = known.computeIfAbsent(level.getBlockState(op.pos), st -> {
+                double[] c = new double[dig.length];
                 double hardness = st.getDestroySpeed(level, op.pos);
-                for (int i = 0; i < c.length; i++) c[i] = H6BramPolicy.digCost(bestDig(st, hardness, i, Items.AIR).ticks());
+                for (int i = 0; i < c.length; i++) c[i] = BondPolicy.workTicks(H6BramPolicy.digCost(bestDig(st, hardness, i, Items.AIR).ticks()), bond);
                 return c;
             });
             for (int i = 0; i < dig.length; i++) dig[i] += cost[i];
         }
-        return " place=" + place + " dig=" + dig[0] + "/" + dig[1] + "/" + dig[2] + "/" + dig[3] + "/" + dig[4];
+        StringBuilder out = new StringBuilder(" place=").append(place).append(" dig=");
+        for (int i = 0; i < dig.length; i++) out.append(i == 0 ? "" : "/").append(Math.round(dig[i]));
+        return out.toString();
     }
 
     /** Order in which the builder does not have to run back and forth across the site; ops of one block stay together. */
@@ -2933,6 +2971,7 @@ public final class BuilderJobManager {
                 jTag.putString("label", job.label);
                 jTag.putString("tier", job.tier);
                 jTag.putInt("ticksPerOp", job.ticksPerOp);
+                jTag.putInt("fee", job.fee);
                 jTag.putInt("ax", job.anchor.getX());
                 jTag.putInt("ay", job.anchor.getY());
                 jTag.putInt("az", job.anchor.getZ());
@@ -3064,6 +3103,7 @@ public final class BuilderJobManager {
                         new BlockPos(jTag.getIntOr("sx", 0), jTag.getIntOr("sy", 64), jTag.getIntOr("sz", 0))
                 );
                 job.totalOps = jTag.getIntOr("totalOps", 0);
+                job.fee = jTag.getIntOr("fee", 0);
                 job.doneOps = jTag.getIntOr("doneOps", 0);
                 job.reclaimedFill = jTag.getIntOr("reclaimedFill", 0);
                 job.paused = true;

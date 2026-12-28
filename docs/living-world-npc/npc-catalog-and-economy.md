@@ -268,6 +268,21 @@ Toàn bộ bảng giá và 12 nhân vật thợ làm thuê (6 loại chính + 6 
   - "Take your chest away" / "dọn rương đi" (đang nhìn vào rương): dọn rương thợ đã đặt nếu rỗng và không ai khác dùng. Hết hợp đồng thì rương đó cũng tự biến mất với cùng điều kiện.
 - **Hỏi tiến độ:** "status", "where are you?", "tới đâu rồi" luôn được trả lời ba ý: thợ đang ở đâu, đã làm được bao nhiêu, việc kế tiếp hoặc điều thợ cần (`_worker_status`).
 - **Bỏ bằng lời:** "remove this field", "forget this chest", "bỏ ruộng này", "bỏ rương này", "remove the label", "forget the work area" bỏ thứ đang nhìn hoặc đang đứng trong. "list my places" / "liệt kê rương" đánh số, rồi "remove 2" (luôn hỏi lại). Rương lương, rương cuối cùng cho một vai trò, ruộng cuối và khu vực làm việc cũng hỏi lại và nói rõ hậu quả. Đồ trong rương ở nguyên chỗ, thợ giữ đồ đang cầm. Lệnh mod: `humanai worker places|forget`, `humanai mira unlabel`.
+- **Độ thân với chủ (Mira, Tomas, Dorin, Bram):** điểm là số Emerald người chơi thật sự đã trả cho loại thợ đó, cộng qua mọi hợp đồng và giữ lại khi hết hợp đồng. Thời gian rảnh không tính; tiền được hoàn thì trừ lại. Mỗi người chơi có điểm riêng.
+
+  | Mức | Từ (Emerald) | Giá | Tốc độ | Đồ nghề của Bram, cuốc riêng của Dorin |
+  |---|---|---|---|---|
+  | 0 người lạ | `0` | | | như lúc thuê |
+  | 1 quen biết | `32` | `-5%` | `+10%` | sắt, Efficiency III |
+  | 2 cộng sự | `128` | `-10%` | `+20%` | kim cương, Efficiency III |
+  | 3 tin cậy | `384` | `-15%` | `+30%` | kim cương, Efficiency V |
+  | 4 gắn bó | `1024` | `-20%` | `+40%` | netherite, Efficiency V |
+
+  - Giá: Mira, Tomas, Dorin làm được nhiều đơn vị hơn cho mỗi Emerald (làm tròn xuống). Bram giảm phí công trình, cộng với giảm giá của Cedric tối đa `40%`. Phí quặng `16/8/1` và phí đi hang không đổi. Giá đã đồng ý thì không tăng nữa.
+  - Tốc độ: Bram đặt và phá khối nhanh hơn, dùng bộ đồ tốt hơn giữa cấp lúc thuê và mức thân; thời gian báo giá đã tính cả hai. Dorin đào nhanh hơn; cuốc riêng chỉ nhanh hơn, không thêm Fortune hay Silk Touch và không lấy được. Mira, Tomas đi nhanh hơn.
+  - Phí đi hang chỉ thành điểm khi chuyến đi kết thúc, sau khi trừ phần hoàn. Cuốc Fortune III của Dorin vẫn theo cách đếm riêng bên dưới.
+  - Thợ báo một câu khi lên mức (hoặc ở lần đăng nhập sau). "status", "how close are we?", "thân thiết tới đâu rồi?" cho biết mức hiện tại và còn thiếu bao nhiêu Emerald.
+  - Odette, Kestrel và đồng đội PvP giữ cách tính riêng của họ.
 - **Mất gậy:** nói "I lost my wand" / "mất gậy rồi" với bất kỳ thợ nào hoặc Bram. Chỉ đưa khi trong túi không còn gậy, cách nhau ít nhất 5 phút.
 - **Nghỉ việc:** hỏi xác nhận, sau đó đồ, cuốc mượn và số dư được trả vào rương hoặc túi. Chưa đủ chỗ thì giữ tới khi trả hết.
 - **H1 Mira / Isolde (`AI_WORKER_MIRA=false`):** thuê lần đầu qua Barnaby (tự mở khóa `worker_unlocked:mira:<player>` để gọi lại bằng `@mira` bất cứ đâu trong Overworld). Bảng ánh xạ danh mục phụ đặt tại `ai-director/personas/mira_categories.yaml` và đồng bộ xuống Java qua `humanai mira synccats <json>`. Đề xuất chia kho (`propose_layout`) luôn chờ chính chủ hợp đồng xác nhận trong 60s trước khi gắn biển.
@@ -277,5 +292,5 @@ Toàn bộ bảng giá và 12 nhân vật thợ làm thuê (6 loại chính + 6 
 - **Đi hang cùng Dorin:** ai đã thuê Dorin nói "come caving with me" / "đi hang với tôi [1 tiếng]", từ bất cứ đâu trong Overworld hoặc Nether. Giá `caving_emeralds` (mặc định `6E` mỗi 20 phút, gồm `128` đuốc và mọi quặng), trả từ số dư, rương lương, rồi tới túi người chơi; tối đa 3 giờ một lúc, "stay another 20 minutes" để thêm giờ. Giờ chỉ chạy khi hai người ở cùng nhau; phút nguyên chưa dùng được hoàn vào số dư hợp đồng đúng một lần. Việc đào hầm nghỉ trong lúc đó.
   - Dorin tự cắm đuốc chỗ tối và đào quặng lộ trong tầm mắt. Kim cương, Emerald, ancient debris thì chỉ báo và đánh dấu bằng khung sáng (tối đa 4, trong 5 phút); "dig it" / "đào giúp ta" mới đào. Không đào trong vòng 24 block quanh Bell, trong công trình, hay ngay dưới chân người chơi.
   - "take me up" / "đưa ta lên": tìm lối đi bộ ra trời, không có thì đào bậc thang. Trong Nether thì dẫn về chỗ đã vào. "stop", "wait here", "follow me", "give me the ore", "that's enough", "status".
-  - Độ thân: mỗi phút đi hang và mỗi Emerald tiền đào hầm là 1 điểm, giữ cả khi hết hợp đồng. Từ `60` điểm, Dorin dùng cuốc Fortune III của riêng mình.
+  - Cuốc Fortune: mỗi phút đi hang và mỗi Emerald tiền đào hầm là 1 điểm, đếm riêng với độ thân ở trên, giữ cả khi hết hợp đồng. Từ `60` điểm, Dorin dùng cuốc Fortune III của riêng mình.
 - **H4 Kestrel / Wren (`AI_WORKER_KESTREL=false`):** thuê lần đầu qua Aldric (tự mở khóa `worker_unlocked:kestrel:<player>` để gọi lại bằng `@kestrel`/`@wren`). `5` dịch vụ: **Dò tin** (`4E`, sai số SHA-256 cố định `±150m` làm tròn `100m`, không lộ tọa độ), **Bản đồ chỉ đường** (`10E + 1 bản đồ trống`), **Bản đồ kho báu** (`12E + 1 bản đồ trống`, dấu `RED_X` thật), **Mở bản đồ 256×256** (`8E + 1 bản đồ trống`, tối đa `2 chunk/s`, ngừng khi `MSPT > 40`), **Dẫn đường** (`1E / 500 khối`, đi thật qua `NpcNavigator`, chờ khi người chơi tụt `> 24m`). Mở khóa bằng **thành tựu HOẶC độ thân** (`monument/mansion/trial_chambers/ancient_city`: kim cương hoặc `30`; `fortress/bastion`: Nether hoặc `40`; `stronghold`: Blaze Rod hoặc `60`; `end_city`: hạ Rồng Ender hoặc `80`) — từ chối bằng lời gợi ý lore, **`0` Emerald** khi khóa, tự hoàn `paid - 1` khi không tìm thấy và hoàn đủ `100%` khi lỗi/cooldown lúc giao. Phương tiện quyết định thời gian khứ hồi (`5/9/30 m/s`, kẹp `[3m, 20m]`). Giới hạn `locate` toàn server `60s`, thú cưỡi `mc1_kestrel_mount` bất khả tương tác và hủy sạch không rơi đồ. Khi `AI_WORKER_KESTREL=true`, God chỉ định vị **biome** và **làng**.

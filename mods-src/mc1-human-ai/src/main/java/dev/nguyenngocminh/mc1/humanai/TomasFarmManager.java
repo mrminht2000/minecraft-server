@@ -438,6 +438,7 @@ public final class TomasFarmManager {
             ServerPlayer bot,
             long serverTick
     ) {
+        wm.setBondPace(bot, c);
         if (st.strollTarget != null) standStill(bot, c, st, serverTick);
         // Flush any carried escrow into produce chest BEFORE harvesting more
         if (!c.escrow.isEmpty() && !tryFlushEscrowToProduce(lvl, wm, c, st)) {
@@ -850,15 +851,14 @@ public final class TomasFarmManager {
             return true;
         }
 
-        // Charge 1 Emerald per effectiveUnitsPerEmerald(128, mult) crops strictly BEFORE mutating!
+        // Charge 1 Emerald per unitsPerEmerald crops strictly BEFORE mutating!
         if (c.paidUnitsRemaining <= 0) {
-            int base = wm.getSyncedPrice(c, "crops_per_emerald", 128);
-            int perEm = H0WorkerPolicy.effectiveUnitsPerEmerald(base, c.priceMultiplier);
+            int perEm = wm.unitsPerEmerald(c, "crops_per_emerald", 128);
             if (!wm.deductOneEmeraldUnit(server, c.id, 1.0)) {
                 pauseUnpaid(server, wm, c);
                 return false;
             }
-            c.paidUnitsRemaining = Math.max(1, perEm);
+            c.paidUnitsRemaining = perEm;
         }
 
         // Consume 1 seed/item from harvest drops (or supply chest) to replant
@@ -1047,16 +1047,15 @@ public final class TomasFarmManager {
             if (food == null) continue;
             if (checkOnly) return true;
 
-            // Feed 1 pair at a time, charging 1 Emerald per effectiveUnitsPerEmerald(16, mult) animals fed
+            // Feed 1 pair at a time, charging 1 Emerald per unitsPerEmerald animals fed
             for (int i = 0; i < 2; i++) {
                 if (c.feedUnitsRemaining <= 0) {
-                    int base = wm.getSyncedPrice(c, "animals_per_emerald", 16);
-                    int perEm = H0WorkerPolicy.effectiveUnitsPerEmerald(base, c.priceMultiplier);
+                    int perEm = wm.unitsPerEmerald(c, "animals_per_emerald", 16);
                     if (!wm.deductOneEmeraldUnit(server, c.id, 1.0)) {
                         pauseUnpaid(server, wm, c);
                         return fed;
                     }
-                    c.feedUnitsRemaining = Math.max(1, perEm);
+                    c.feedUnitsRemaining = perEm;
                 }
                 if (!takeItemFromChest(lvl, foodChest, food, 1)) break;
                 ready.get(i).setInLove(null);
