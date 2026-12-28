@@ -8,7 +8,7 @@ import time
 import unittest
 from pathlib import Path
 
-from src.fallback_engine import FallbackContext, fallback_decide, who_sells
+from src.fallback_engine import FallbackContext, asks_buyer, fallback_decide, who_sells
 from src.lore import chat_topic
 from src.worker_chat import detect_worker_chat_intent, is_refusal, parse_companion_order, spell_out
 from src.world_director import ActiveRoamingNpc, WorldDirector
@@ -278,6 +278,28 @@ class TestWorkersTalk(WorkerCase):
         self.assertEqual(fallback_decide(FallbackContext(npc_id="god_aetherion", player="P01", message="clear the storm", lore_line="SKY"), "").tool, "set_weather_clear")
         for text in ("how do I get home?", "tôi bị lạc rồi"):
             self.assertIn("recall me", (await self.d._known_line("god_aetherion", "P01", text))[1])
+
+    async def test_whoever_has_goods_is_sent_to_odette(self) -> None:
+        for text in ("where can I sell iron?", "bán sắt ở đâu", "ai mua lúa mì vậy"):
+            for npc in ("god_aetherion", "orin", "dorin"):
+                self.assertIn("Odette sells your goods", (await self.d._known_line(npc, "P01", text))[1], text)
+            self.assertEqual(fallback_decide(FallbackContext(npc_id="orin", player="P01", message=text, lore_line="KNOWN"), "").speech, "KNOWN")
+        self.assertFalse(asks_buyer("chuông bán ở đâu"))
+        self.assertTrue(who_sells("chuông bán ở đâu"))
+
+    async def test_god_comes_closer_when_told_to(self) -> None:
+        await self.say("@god hello")
+        for text in ("@god lại đây", "@god come here"):
+            self.server.log.clear()
+            await self.say(text)
+            self.assertTrue(any(" run tp Aetherion " in c for c in self.server.log), text)
+        self.server.log.clear()
+        await self.say("@god ở lại đây")
+        self.assertFalse(any(" run tp Aetherion " in c for c in self.server.log))
+        here = fallback_decide(FallbackContext(npc_id="god_aetherion", player="P01", message="@god come here", live_world={}), "")
+        away = fallback_decide(FallbackContext(npc_id="god_aetherion", player="P01", message="@god lại đây", live_world={"god_physical": False}), "")
+        self.assertIn("I am here", here.speech)
+        self.assertIn("another soul", away.speech)
 
     async def test_help_shows_the_guide(self) -> None:
         self.assertIn("Valoria Quick Guide", await self.say("!help"))

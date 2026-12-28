@@ -102,6 +102,12 @@ _WISH_RE = re.compile(
 )
 
 
+def calls_god_over(message: str) -> bool:
+    """ "come here", "lại đây"; "ở lại đây" (stay here) is the opposite."""
+    return not is_doubtful(message) and not mentions(message, "ở lại") and mentions(
+        message, "come here", "come to me", "come down", "come closer", "lại đây", "qua đây", "tới đây", "đến đây", "xuống đây", "lại gần")
+
+
 def unless_ordered(dec: NpcDecision, player: str, message: str, *, paid_only: bool = False) -> NpcDecision:
     """God acts on a wish, never on a question or a refusal: those get the terms and the words that order the power.
     "Can you heal me?" is a wish as long as the power is free."""
@@ -467,6 +473,12 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
                 memory_note="",
             )
 
+    if calls_god_over(msg):
+        return NpcDecision(
+            f"I am here, {player}. Say 'follow me' and I go with thee." if lw.get("god_physical", True)
+            else f"I stand beside another soul now, {player}. Here thou hast my voice alone; ask what thou wilt.",
+            "friendly", "none", {}, 0, "",
+        )
     if _has_any(clean_msg, ("follow me", "come with me", "walk with me", "drift with me", "đi theo", "di theo", "theo ta", "theo tôi", "theo toi")):
         return NpcDecision(
             speech=f"I shall drift at thy back, {player}.",
@@ -1210,6 +1222,14 @@ _ASKS_SELLER = re.compile(
 )
 
 
+def asks_buyer(message: str) -> bool:
+    """ "where can I sell iron?", "bán sắt ở đâu", "ai mua lúa": he has the goods. """
+    plain = _clean(strip_tags(message))
+    return not _ASKS_SELLER.search(plain) and bool(re.search(
+        r"\bwhere (?:can|do|could|to|should) (?:i |we )?sell\b|\bwho (?:buys?|wants)\b|\bai mua\b|\bban (?:\w+ )+(?:o dau|cho ai|cho nao)\b", plain
+    ))
+
+
 def who_sells(message: str) -> dict[str, str]:
     """Merchant -> trade id for "who sells enchanted books?", "mua yên ngựa ở đâu"; {} for anything else. The longest
     word decides, so an enchanted book is no Book and Quill."""
@@ -1228,7 +1248,7 @@ def _match_natural_trade(npc: str, msg: str, vip_unlocked: bool) -> tuple[str, s
         is_asking(msg) and _has_any(msg, ("sell", "bán", "do you have", "in stock"))
     )
     sellers = who_sells(msg)
-    if not buy_intent or (sellers and npc not in sellers):
+    if not buy_intent or (sellers and npc not in sellers) or asks_buyer(msg):
         return None
 
     # The ware named first after the buying word is the wanted one: "buy rockets for my elytra", "mua than để nung sắt"

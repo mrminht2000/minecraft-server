@@ -1280,6 +1280,9 @@ public final class HumanAiManager {
         if (bot.distanceTo(target) > 48.0f) return false;
 
         if (merchantBindings.containsKey(key)) {
+            // Nobody walks off while a customer has the trade window open
+            Villager backing = findBackingVillager(bot.level(), merchantBindings.get(key), bot);
+            if (backing != null && backing.getTradingPlayer() != null) return false;
             merchantWalks.put(key, new MerchantWalkState(target.getUUID(), 300, bot.position()));
             return true;
         }

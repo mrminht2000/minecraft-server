@@ -44,6 +44,7 @@ from .combat_harness import (
 )
 from .config import Settings
 from .fallback_engine import (
+    calls_god_over,
     FallbackContext,
     asks_missing,
     fallback_decide,
@@ -108,6 +109,7 @@ from .worker_desk import _CONFIRM_SEC, _UNKNOWN_COMMAND, WorkerDeskMixin, parse_
 
 # A Bell keeps new PvP NPCs from appearing within this many blocks (D5: running fights continue).
 BELL_SPAWN_RADIUS = 64
+CALL_REACH = 48.0  # a merchant or friend called by name hears it and walks over; the mod walks no farther
 _BELL_SEARCH_LIMIT = 256.0  # vanilla `/locate poi` gives up beyond this distance
 COMPANION_RESUME_RETRY_SEC = 15.0
 COMPANION_REST_SEC = 600.0  # a fallen companion comes back after this
@@ -2384,12 +2386,36 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             self._chat_sessions.pop(pk, None)
             return None
 
-        if not epos or self._dist(pos, epos) > 8.0:
+        friendly = kind == "role" or (kind == "roaming" and self._is_friendly(self.active_roaming[npc_id]))
+        if not epos or self._dist(pos, epos) > (CALL_REACH if friendly else 8.0):
             self._chat_sessions.pop(pk, None)
             return None
         if self._has_other_real_player_near(player, pos, dim, max_dist=12.0):
             return None
         return kind, npc_id
+
+    @staticmethod
+    def _is_friendly(act: ActiveRoamingNpc) -> bool:
+        return act.is_companion or (not act.is_bandit and act.stance != "hostile")
+
+    async def _come_over(self, npc_id: str, player: str) -> None:
+        """He walks to whoever called him, unless he lives here, is under attack or will not have this player near. The mod
+        itself keeps him where he is while a customer has his wares open."""
+        event = self.active_world_event
+        if (
+            npc_id in self._residents or (event and event.kind == "merchant_ambush" and event.merchant_id == npc_id)
+            or time.time() - self.role_retaliation_cd.get(npc_id, 0.0) < 90.0
+            or is_guild_traitor(await self.memory.get_reputation(player))
+        ):
+            return
+        cfg = self.role_cfgs.get(npc_id) or self.roaming_cfgs[npc_id]
+        await self.rcon.command(f"humanai walkto {cfg['mc_name']} {sanitize_player(player)}")
+
+    def _voice_radius(self, player: str, spot: ActiveRoleNpc | ActiveRoamingNpc | None) -> int:
+        """Far enough for the one he answers, who may have called from across the yard."""
+        pos = self.player_positions.get(player)
+        dist = self._dist(pos[:3], (spot.x, spot.y, spot.z)) if pos and spot and pos[3] == spot.dimension else 0.0
+        return max(28, min(int(CALL_REACH), int(dist)) + 4) if dist > 24.0 else 28
 
     @npc_operation
     async def _handle_chat(
@@ -2691,11 +2717,13 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             if f"@{npc_id}" in lower or any(t in lower for t in cfg["triggers"] if t.startswith("@")):
                 npc_dim = cfg.get("dimension", "minecraft:overworld")
                 epos = await self.get_role_pos(npc_id) if dim == npc_dim else None
-                if not epos or self._dist((px, py, pz), epos) > earshot:
+                if not epos or self._dist((px, py, pz), epos) > CALL_REACH:
                     await self.rcon.system_notice(player, self._merchant_not_near(player, npc_id))
                     return
                 self.chat_rate_limit[player.lower()] = now
                 self._update_chat_session(player, "role", npc_id, message, now)
+                if self._dist((px, py, pz), epos) > earshot:
+                    await self._come_over(npc_id, player)
                 await self._talk_to_role_npc(player, npc_id, message, received_at=received_at)
                 return
 
@@ -2706,9 +2734,10 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             if f"@{npc_id}" in lower:
                 active = self.active_roaming.get(npc_id)
                 epos = await self.get_roaming_pos(active) if (active and dim == active.dimension) else None
-                if not active or not epos or self._dist((px, py, pz), epos) > earshot:
-                    if active and await self._order_distant_companion(player, active, message):
-                        return
+                far = not active or not epos or self._dist((px, py, pz), epos) > earshot
+                if far and active and await self._order_distant_companion(player, active, message):
+                    return
+                if far and (not epos or not self._is_friendly(active) or self._dist((px, py, pz), epos) > CALL_REACH):
                     await self.rcon.system_notice(
                         player,
                         self._msg("npc_not_near", npc=cfg["display_name"]),
@@ -2716,6 +2745,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                     return
                 self.chat_rate_limit[player.lower()] = now
                 self._update_chat_session(player, "roaming", npc_id, message, now)
+                if far and not active.is_companion:  # those follow or guard as they were told
+                    await self._come_over(npc_id, player)
                 await self._talk_to_roaming_npc(player, active, message, received_at=received_at)
                 return
 
@@ -2758,10 +2789,16 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                 else:
                     await self.rcon.system_notice(player, self._msg("bram_not_hired", where=self._merchant_whereabouts(player, "cedric")), "yellow")
             elif kind == "roaming" and npc_id in self.active_roaming:
+                act = self.active_roaming[npc_id]
+                if not act.is_companion and self._dist((px, py, pz), (act.x, act.y, act.z)) > earshot:
+                    await self._come_over(npc_id, player)
                 await self._talk_to_roaming_npc(player, self.active_roaming[npc_id], message, received_at=received_at)
             elif kind == "worker":
                 await self._handle_worker_chat(player, message, npc_id)
             elif kind == "role":
+                role = self.active_roles.get(npc_id)
+                if role and self._dist((px, py, pz), (role.x, role.y, role.z)) > earshot:
+                    await self._come_over(npc_id, player)
                 await self._talk_to_role_npc(player, npc_id, message, received_at=received_at)
 
     def _speaks_to_a_player(self, player: str, message: str) -> bool:
@@ -2889,7 +2926,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
     # 1. NPC GOD: Seraph Aetherion (Carpet Creative Fake Player + Guardrails)
     # =========================================================================
     @npc_operation
-    async def _summon_god_near(self, player: str) -> bool:
+    async def _summon_god_near(self, player: str, *, come: bool = False) -> bool:
         """Summon or move Seraph Aetherion's physical manifestation.
         Returns False (ethereal voice mode) if God is already serving another player within 60s.
         """
@@ -2948,7 +2985,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                 dist_to_god = 999.0
                 if same_dim and self.god_pos is not None:
                     dist_to_god = math.dist((gx, gy, gz), self.god_pos)
-                if (not same_dim) or (dist_to_god > 24.0):
+                if (not same_dim) or (dist_to_god > 24.0) or (come and not keep_follow):
                     # HP.5: >24m or cross-dimension -> relocate God to new summon anchor in HOVER mode!
                     await self.rcon.command(f"execute in {dim} run tp {mc_name} {gx:.1f} {gy:.1f} {gz:.1f}")
                     await self.rcon.command(f"effect give {mc_name} minecraft:glowing 300 0 true")
@@ -3462,7 +3499,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
 
     async def _talk_to_god(self, player: str, message: str, received_at: float | None = None) -> None:
         self.combat_barks.note_player_npc_chat(player, time.time())
-        is_physical = await self._summon_god_near(player)
+        is_physical = await self._summon_god_near(player, come=calls_god_over(message))
         history = await self.memory.get_recent_turns("god_aetherion", player, limit=10)
         rep = await self.memory.get_reputation(player)
         favor = await self.memory.get_divine_favor(player)
@@ -4913,7 +4950,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             cfg["icon"],
             to_player=player,
             origin=active.mc_name,
-            radius=28,
+            radius=self._voice_radius(player, active),
             bubble_host=active.mc_name,
         )
         self._record_reply_latency(received_at)
@@ -5775,7 +5812,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         if home_line:
             await self.rcon.npc_say(
                 player, cfg["display_name"], cfg["title"], cfg["chat_color"], home_line, cfg["icon"],
-                to_player=player, origin=role_sel, radius=28, bubble_host=role_bubble,
+                to_player=player, origin=role_sel, radius=self._voice_radius(player, active_role), bubble_host=role_bubble,
             )
             return
         if not is_traitor:
@@ -6161,7 +6198,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             cfg["icon"],
             to_player=player,
             origin=role_sel,
-            radius=28,
+            radius=self._voice_radius(player, active_role),
             bubble_host=role_bubble,
         )
         self._record_reply_latency(received_at)

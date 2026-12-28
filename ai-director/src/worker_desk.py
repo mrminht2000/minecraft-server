@@ -23,7 +23,7 @@ import yaml
 from .combat_harness import inspect_player_gear
 from .guardrails import sanitize_player
 from .log_watcher import LogEvent
-from .fallback_engine import who_sells
+from .fallback_engine import asks_buyer, who_sells
 from .lore import asks_weather, chat_topic, is_question_like
 from .personality import is_guild_traitor
 from .rcon_client import MAX_RCON_CMD_BYTES, QUIET_TAG
@@ -398,6 +398,8 @@ class WorkerDeskMixin:
         rep = await self.memory.get_reputation(player)
         rule = self.lore.rule(npc_id, message, standing=f"{rep}, {self.memory.reputation_rank(rep)}")
         goods = self._who_sells_line(npc_id, player, message)
+        if asks_buyer(message) and npc_id != "odette":
+            goods = await self._hireling_line("odette", player)
         talk = self.lore.talk(npc_id, player, message, self._pick_variant)
         if talk and (asks_weather(message) or chat_topic(message) == "weather"):
             sky = (await self._build_live_world_snapshot(player))[1].get("sky", "")
@@ -780,7 +782,7 @@ class WorkerDeskMixin:
         intent = detect_worker_chat_intent(text)
         if intent not in {"confirm_yes", "confirm_no"} and (
             chat_topic(text) in {"job", "past", "struck"} or (is_question_like(text) and self.lore.rule(wid, text))
-            or who_sells(text)
+            or who_sells(text) or (asks_buyer(text) and wtype != "odette")
         ):
             intent = "chat"  # "what can you do?", "will you sell while I'm away?": about him, not an order or a progress report
         if intent in CHANGING_INTENTS and is_question(text):
