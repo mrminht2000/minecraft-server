@@ -6,6 +6,7 @@ import time
 import unittest
 from unittest.mock import AsyncMock, patch
 
+from src.combat_harness import PlayerGearProfile
 from src.log_watcher import LogEvent, parse_line_event
 from src.spar_desk import parse_spar
 from src.worker_chat import asks_trial_status
@@ -326,6 +327,38 @@ class TestStandoffAndAmbush(Base):
         self.assertIsNone(self.d.active_world_event)
         self.assertEqual(set(self.sent("humanai raid")), {"humanai raid Garrett none", "humanai raid Riven none"})
         self.assertIn("barnaby", self.d.active_roles)
+
+    async def test_squads_and_the_crimson_hunt_respect_the_tier_gate(self) -> None:
+        self.d.first_player_seen_at = 1.0
+        await self.mem.set_kv("world_era", "ascendant")  # another player got this far
+        met: list[tuple[str, int]] = []
+
+        async def body(**kw: object) -> None:
+            met.append((kw["cfg"]["id"], kw.get("ascension_tier", 0)))  # type: ignore[index]
+
+        def wearing(tier: int):
+            return patch("src.world_director.inspect_player_gear", new=AsyncMock(
+                return_value=PlayerGearProfile(tier, False, False, False, False, False, False, 0, 0)))
+
+        with patch.object(self.d, "_is_player_protected_from_pvp_spawn", new=AsyncMock(return_value=(False, ""))), \
+                patch.object(self.d, "_is_player_near_bell", new=AsyncMock(return_value=False)), \
+                patch.object(self.d, "_query_daytime", new=AsyncMock(return_value=18000)), \
+                patch.object(self.d, "_spawn_adaptive_fake_player", new=body), \
+                patch("src.world_director.random.random", return_value=0.0), \
+                patch("src.world_director.random.sample", side_effect=lambda pool, _n: list(pool)):
+            for tier, squad, hunters in (
+                (2, False, {"vexia", "corvus", "riven"}), (5, True, {"vexia", "kaelen", "corvus", "duskshot", "riven"}),
+            ):
+                with self.subTest(tier=tier), wearing(tier):
+                    met.clear()
+                    await self.d.spawn_roaming_near_player("P01", now=time.time())
+                    self.assertEqual(("vanguard", 3) in met, squad)
+                    self.assertTrue(met, "somebody still comes")
+                    met.clear()
+                    self.d.last_world_event_at = 0.0
+                    with patch.object(self.d, "role_cfgs", {}):
+                        await self.d._maybe_trigger_world_event(time.time())
+                    self.assertEqual({n for n, _ in met}, hunters)
 
 
 if __name__ == "__main__":

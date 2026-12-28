@@ -114,6 +114,7 @@ COMPANION_LEVEL_XP = (0, 300, 800, 1500, 2500)
 COMPANION_DAILY_XP = 500  # so neither a mob farm nor idling makes a master in a day
 TRIAL_SEC = 1200.0
 TRIAL_REMINDER_SEC = 180.0
+RAIDING_SQUAD = ("vanguard", "duskshot", "acolyte")
 STANDOFF_SEC = 120.0  # a warning NPC nobody answers or fights leaves after this
 _BUILDER_QUOTE_SEC = 1200.0  # long enough to fetch the materials; the mod remembers a bridge start as long (QUOTE_TICKS)
 _BUILDER_STARTS = {"start_flatten", "start_blueprint", "start_move", "start_bridge"}
@@ -3572,6 +3573,18 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                 return True
         return False
 
+    async def _roaming_tier_gate(self, player: str, gear: PlayerGearProfile) -> tuple[bool, int]:
+        """(undefeated master on Hard/Hardcore, highest PvP NPC tier this player may meet by World Era AND own gear)."""
+        win_rate, duels = await self._get_player_duel_stats(player)
+        master = (
+            await self._query_world_difficulty() in {"hard", "hardcore"}
+            and duels >= 5 and win_rate is not None and win_rate >= 0.85
+        )
+        era = (await self.memory.get_kv("world_era")) or "iron"
+        era_tier = 2 if era == "iron" else (4 if era == "diamond" else 5)
+        cap = min(era_tier, int(gear.gear_tier) + 1)
+        return master, (min(5, cap + 1) if master else cap)
+
     @npc_operation
     async def spawn_roaming_near_player(
         self, player: str, forced_id: str | None = None, *, now: float | None = None, friendly_only: bool = False
@@ -3614,13 +3627,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
 
         # Syndicate Hunter Pair: for undefeated masters (win_rate >= 85% over >= 5 duels) on Hard/Hardcore!
         world_diff = await self._query_world_difficulty()
-        player_wr, duel_cnt = await self._get_player_duel_stats(player)
-        is_undefeated_master = (
-            world_diff in {"hard", "hardcore"}
-            and duel_cnt >= 5
-            and player_wr is not None
-            and player_wr >= 0.85
-        )
+        is_undefeated_master, max_allowed_tier = await self._roaming_tier_gate(player, gear)
         if (
             not forced_id
             and is_undefeated_master
@@ -3639,15 +3646,12 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             and len(self.online_players) >= 2
             and not self.active_roaming
             and py >= 52.0
+            and all(int(self.roaming_cfgs[n]["tier"]) <= max_allowed_tier for n in RAIDING_SQUAD if n in self.roaming_cfgs)
             and random.random() < 0.25
         ):
             return await self._spawn_endgame_raiding_squad(player, dim, (px, py, pz), gear, now=cur_now)
 
-        # Gate Roaming NPC Tier by BOTH World Era AND individual player's gear tier (Nemeses remain exempt!)
-        era_tier = 2 if era == "iron" else (4 if era == "diamond" else 5)
-        max_allowed_tier = min(era_tier, int(gear.gear_tier) + 1)
-        if is_undefeated_master:
-            max_allowed_tier = min(5, max_allowed_tier + 1)
+        # A single Nemesis may come above the tier gate
         nemeses = await self.memory.get_active_nemeses_for_player(player)
         nem_ids = {n["npc_id"] for n in nemeses}
         bandit_ids = {nid for nid, c in self.roaming_cfgs.items() if c.get("is_bandit", True)}
@@ -4041,7 +4045,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         cur_now = float(now) if now is not None else time.time()
         squad_id = f"raid_{int(cur_now) % 10000}"
         spawned: list[ActiveRoamingNpc] = []
-        for nid in ("vanguard", "duskshot", "acolyte"):
+        for nid in RAIDING_SQUAD:
             cfg = self.roaming_cfgs.get(nid)
             if cfg and nid not in self.active_roaming:
                 act = await self._spawn_adaptive_fake_player(
@@ -9005,9 +9009,10 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
 
         # Nighttime World Event: CRIMSON HUNT (2-NPC nocturnal Syndicate Pack with Double Bounty!)
         if is_night:
+            _, max_tier = await self._roaming_tier_gate(target_p, gear)
             night_pool = [
                 nid for nid in ("vexia", "kaelen", "corvus", "duskshot", "riven")
-                if nid in self.roaming_cfgs and nid not in self.active_roaming
+                if nid in self.roaming_cfgs and nid not in self.active_roaming and int(self.roaming_cfgs[nid]["tier"]) <= max_tier
             ]
             if len(night_pool) >= 2:
                 self.last_world_event_at = now
