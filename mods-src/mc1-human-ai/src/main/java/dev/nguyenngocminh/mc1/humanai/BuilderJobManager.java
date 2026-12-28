@@ -429,6 +429,7 @@ public final class BuilderJobManager {
             sel.dest = null;
         }
         sel.dimId = curDim;
+        jobsStateDirty = true;
         if (sp.isShiftKeyDown() || (sel.pos1 != null && sel.pos2 == null && !sel.pos1.equals(clicked))) {
             sel.pos2 = clicked.immutable();
             sel.wireframeTicks = 500; // 25s wireframe preview!
@@ -613,6 +614,7 @@ public final class BuilderJobManager {
             sel.dest = null;
         }
         sel.dimId = curDim;
+        jobsStateDirty = true;
         BlockPos pos = sp.blockPosition().immutable();
         if (pos.distSqr(sp.blockPosition()) > 64.0 * 64.0) {
             return "ERR too_far";
@@ -653,6 +655,7 @@ public final class BuilderJobManager {
         sel.pos1 = center.offset(-r, 0, -r).immutable();
         sel.pos2 = center.offset(r, h, r).immutable();
         sel.wireframeTicks = 500;
+        jobsStateDirty = true;
         return "BOX " + (r * 2 + 1) + "x" + (h + 1) + "x" + (r * 2 + 1) + " VOL " + estimateVolume(sel);
     }
 
@@ -1576,7 +1579,7 @@ public final class BuilderJobManager {
                 }
                 continue;
             }
-            if (bramContractV2Enabled && "server_restarted".equals(job.pauseReason)) {
+            if ("server_restarted".equals(job.pauseReason)) { // he remembers his work and goes on with it unasked
                 job.pauseReason = job.restoredPauseReason;
                 job.paused = !job.pauseReason.isEmpty();
                 job.builderWasAway = true;
@@ -2918,6 +2921,15 @@ public final class BuilderJobManager {
         }
     }
 
+    private static void putCell(CompoundTag tag, String key, BlockPos p) {
+        if (p != null) tag.putIntArray(key, new int[]{p.getX(), p.getY(), p.getZ()});
+    }
+
+    private static BlockPos getCell(CompoundTag tag, String key) {
+        int[] at = tag.getIntArray(key).orElse(new int[0]);
+        return at.length == 3 ? new BlockPos(at[0], at[1], at[2]) : null;
+    }
+
     private boolean savePersistedJobs(MinecraftServer server) {
         if (server == null) return false;
         try {
@@ -3023,6 +3035,18 @@ public final class BuilderJobManager {
                 supplyList.add(sTag);
             });
             root.put("supply", supplyList);
+            ListTag marks = new ListTag();
+            selections.forEach((owner, sel) -> {
+                if (sel.dimId == null || (sel.pos1 == null && sel.dest == null)) return;
+                CompoundTag mTag = new CompoundTag();
+                mTag.putString("owner", owner);
+                mTag.putString("dim", sel.dimId);
+                putCell(mTag, "pos1", sel.pos1);
+                putCell(mTag, "pos2", sel.pos2);
+                putCell(mTag, "dest", sel.dest);
+                marks.add(mTag);
+            });
+            root.put("marks", marks);
             NbtIo.writeCompressed(root, tmp);
             Files.move(tmp, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
             return true;
@@ -3043,6 +3067,16 @@ public final class BuilderJobManager {
                 CompoundTag sTag = supplyList.getCompoundOrEmpty(i);
                 supplyChests.put(sTag.getStringOr("owner", ""), new SupplyChest(sTag.getStringOr("dim", ""),
                         new BlockPos(sTag.getIntOr("x", 0), sTag.getIntOr("y", 0), sTag.getIntOr("z", 0))));
+            }
+            ListTag marks = root.getListOrEmpty("marks");
+            for (int i = 0; i < marks.size(); i++) {
+                CompoundTag mTag = marks.getCompoundOrEmpty(i);
+                Selection sel = new Selection();
+                sel.dimId = mTag.getStringOr("dim", sel.dimId);
+                sel.pos1 = getCell(mTag, "pos1");
+                sel.pos2 = getCell(mTag, "pos2");
+                sel.dest = getCell(mTag, "dest");
+                selections.putIfAbsent(mTag.getStringOr("owner", ""), sel);
             }
             ListTag jobsList = root.getListOrEmpty("jobs");
             if (jobsList.isEmpty()) return;

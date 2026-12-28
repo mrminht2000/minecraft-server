@@ -88,6 +88,31 @@ class MemoryTests(unittest.IsolatedAsyncioTestCase):
         await self.d._worker_say("P01", "mira", "Nice weather.", ambient=True)
         self.assertEqual(await self.turns("mira"), [{"role": "assistant", "content": "The chest is full. I stopped."}])
 
+    async def test_an_open_question_outlives_a_restart(self) -> None:
+        plan = [("horizontal", "north", 20, "2x3")]
+        self.d._arm_worker_confirm("P01", "dorin", "tunnel", plan=plan, start=(1, 64, 2))
+        self.d._ask_builder("P01", {"tool": "start_flatten", "args": {}, "fee": 8, "start": "1,63,2", "expires_at": time.time() + 600})
+        self.d._pending_worker_confirms["p02"] = {"wtype": "mira", "kind": "hire", "at": 0.0, "expires_at": time.time() - 1}
+        await self.d._save_open_questions()
+        for asked in self.d._open_questions().values():
+            asked.clear()
+        await self.d._load_open_questions()
+        self.assertEqual(self.d._builder_quotes["p01"]["fee"], 8)
+        self.assertNotIn("p02", self.d._pending_worker_confirms, "too late is too late")
+        # a newer question had replaced the tunnel; asked last, it comes back as it was
+        self.d._arm_worker_confirm("P01", "dorin", "tunnel", plan=plan, start=(1, 64, 2))
+        await self.d._save_open_questions()
+        self.d._pending_worker_confirms.clear()
+        await self.d._load_open_questions()
+        self.assertEqual(self.d._pending_worker_confirms["p01"]["plan"], tuple(plan))
+        self.assertEqual(self.d._pending_worker_confirms["p01"]["start"], (1, 64, 2))
+        # answered: nothing to bring back
+        self.d._pending_worker_confirms.clear()
+        self.d._builder_quotes.clear()
+        await self.d._save_open_questions()
+        await self.d._load_open_questions()
+        self.assertEqual((self.d._pending_worker_confirms, self.d._builder_quotes), ({}, {}))
+
     async def test_a_line_said_twice_is_handed_on_once_and_old_talk_is_marked(self) -> None:
         for q in ("one", "two"):
             await self.mem.add_turn("orin", "P01", "user", q)

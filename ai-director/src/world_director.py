@@ -1114,6 +1114,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         await self._sync_worker_config_to_java()
         await self.memory.forgive_nemeses([nid for nid, c in self.roaming_cfgs.items() if not c.get("is_bandit", True)])
         await self._load_guild_desk()
+        await self._load_open_questions()
         self._spawn_needs_startup = False
         self._builder_charges = dict(await self.memory.get_kv("bram_charges") or {})
         if self.settings.bram_contract_v2:
@@ -2047,6 +2048,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
     async def _run_bypass_chat_task(self, player: str, text: str) -> None:
         try:
             await self._handle_chat(player, text)
+            await self._save_open_questions()
         except Exception as exc:  # noqa: BLE001
             log.exception("Bypass chat task failed for %s (%r): %s", player, text[:100], exc)
 
@@ -2066,6 +2068,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                             received_at=cur_received,
                             bypass_cooldown=is_coalesced,
                         )
+                        await self._save_open_questions()
                 except Exception as exc:  # noqa: BLE001
                     log.exception("Chat task failed for %s (%r): %s", player, cur_text[:100], exc)
                 if self._player_chat_buffer.get(p_key):
