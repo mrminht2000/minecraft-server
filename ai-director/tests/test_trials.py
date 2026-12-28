@@ -1,0 +1,269 @@
+"""Ascension Trials: waves, going on after a defeat, the place, all at once, more fighters, announced boss moves."""
+
+from __future__ import annotations
+
+import json
+import tempfile
+import time
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from src.combat_power import npc_power, ratio_for
+from src.log_watcher import LogEvent, parse_line_event
+from src.loot_and_combat import run_tactical_combat_tick
+from src.trial_desk import TRIAL_WAITS_SEC
+from src.world_director import ActiveRoamingNpc
+from tests.fakes import FakeRcon, default_rcon_replies, make_director
+
+GOOD = "ARENA columns=441 open=430 drop=0 lava=0 water=0 built=0 beds=0"
+ARENA = "execute in minecraft:overworld run humanai arena"
+
+
+class TestTrials(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self) -> None:
+        self.td = tempfile.TemporaryDirectory()
+        self.addCleanup(self.td.cleanup)
+        self.health: dict[str, float] = {}
+        await self.boot()
+
+    async def boot(self) -> None:
+        replies = default_rcon_replies()
+        base = replies["data get entity "]
+        replies["data get entity "] = lambda c: (
+            f"x has the following entity data: {self.health[c.split()[3]]}f"
+            if c.endswith("Health") and c.split()[3] in self.health else base(c)
+        )
+        replies[ARENA] = GOOD
+        self.d, self.mem, self.rcon, _ = await make_director(Path(self.td.name), rcon=FakeRcon(replies=replies))
+        self.addAsyncCleanup(self.mem.close)
+        self.d.player_positions = {"P01": (0.5, 70.0, 0.5, "minecraft:overworld")}
+        self.d.online_players = {"P01"}
+
+        self.shares: dict[str, float] = {}
+
+        async def spawn(*, player, cfg, trial_id="", squad_id="", forced_stance="", share=1.0, **_):
+            self.shares[cfg["id"]] = share
+            act = ActiveRoamingNpc(
+                cfg["id"], str(cfg["mc_name"]), cfg["display_name"], "", "minecraft:overworld", 3, True, forced_stance,
+                time.time(), time.time(), 0, 70, 0, squad_id=squad_id, trial_id=trial_id,
+                combat_state={"max_health": 40.0}, fight_target=player,
+            )
+            self.d.active_roaming[cfg["id"]] = act
+            return act
+
+        self.d._spawn_adaptive_fake_player = spawn
+
+    async def unlock(self, tier: int) -> None:
+        await self.mem.record_ascension_clear("P01", tier)
+
+    async def kill(self, name: str) -> None:
+        await self.d.handle_log_event(LogEvent("npc_killed", "P01", f"{name}|FULL"))
+
+    async def tick(self, after: float = 0.0) -> None:
+        await self.d._cleanup_stale_trials(time.time() + after)
+
+    def foes(self) -> set[str]:
+        return {n for n, a in self.d.active_roaming.items() if a.trial_id}
+
+    def said(self, text: str) -> bool:
+        return any(text in c for c in self.rcon.log)
+
+    async def test_second_foe_joins_at_half_health(self) -> None:
+        await self.unlock(1)
+        await self.d.start_ascension_trial("P01", 2)
+        self.assertTrue(self.said("Trial II: Vanguard, joined by Duskshot at half health"))
+        self.assertTrue(self.said("Tide Armor Trim"), "the prize is told before the fight")
+        self.health["Vanguard"] = 25.0
+        await self.tick()
+        self.assertEqual(self.foes(), {"vanguard"})
+        self.health["Vanguard"] = 19.0
+        await self.tick()
+        self.assertEqual(self.foes(), {"vanguard", "duskshot"})
+        await self.kill("Vanguard")
+        self.assertTrue(self.d.active_trials)
+        await self.kill("Duskshot")
+        self.assertFalse(self.d.active_trials)
+        self.assertEqual((await self.mem.get_ascension("P01"))["highest_tier"], 2)
+
+    async def test_second_foe_comes_even_when_the_first_falls_at_once(self) -> None:
+        await self.unlock(1)
+        await self.d.start_ascension_trial("P01", 2)
+        await self.kill("Vanguard")
+        self.assertEqual(self.foes(), {"duskshot"})
+
+    async def test_boss_waits_twenty_seconds_and_the_prize_is_paid_once(self) -> None:
+        await self.unlock(3)
+        await self.d.start_ascension_trial("P01", 4)
+        self.assertEqual(self.foes(), {"ignis"})
+        await self.kill("Ignis")
+        self.assertTrue(self.said("Wave 1 of 2 is down. Eat and mend: 20 seconds."))
+        self.assertTrue(self.d._awaited_in_trial("valkyr"), "no random visit takes him away")
+        await self.tick(15)
+        self.assertEqual(self.foes(), set())
+        await self.tick(21)
+        self.assertEqual(self.foes(), {"valkyr"})
+        await self.kill("Valkyr")
+        gives = [c for c in self.rcon.log if c == "give P01 minecraft:netherite_upgrade_smithing_template 1"]
+        self.assertEqual(len(gives), 1)
+        self.assertEqual(await self.mem.get_owed(), [])
+        self.assertFalse((await self.mem.check_cooldown("trial:p01:4"))[0])
+
+    async def test_lost_trial_goes_on_at_its_wave_also_after_a_restart(self) -> None:
+        await self.unlock(2)
+        await self.d.start_ascension_trial("P01", 3)
+        await self.kill("Vanguard")
+        await self.tick(1)
+        self.assertEqual(self.foes(), {"duskshot", "acolyte"})
+        await self.d.handle_log_event(LogEvent("death", "P01", "P01 was slain by Duskshot"))
+        self.assertEqual(self.foes(), set())
+        self.assertTrue(self.said("P01 fell. Trial III waits at wave 2 of 2 (Duskshot and Acolyte) for 10 minutes."))
+        await self.d.start_ascension_trial("P01")
+        self.assertEqual(self.foes(), {"duskshot", "acolyte"})
+        self.assertTrue(self.said("goes on at wave 2 of 2"))
+
+        await self.mem.close()  # killed in the middle of wave 2
+        await self.boot()
+        await self.d._load_trial_desk()
+        self.assertTrue(self.said("player Duskshot kill"))
+        await self.tick()
+        self.assertTrue(self.said("Trial III waits at wave 2 of 2"))
+        await self.d.start_ascension_trial("P01")
+        self.assertEqual(self.foes(), {"duskshot", "acolyte"})
+        await self.d._trial_player_fell("P01")
+        self.d._trial_saves["p01"]["until"] -= TRIAL_WAITS_SEC + 1
+        await self.d.start_ascension_trial("P01", 3)
+        self.assertEqual(self.foes(), {"vanguard"}, "after ten minutes it starts anew")
+
+    async def test_walking_away_pauses_the_trial(self) -> None:
+        await self.d.start_ascension_trial("P01", 1)
+        self.d.player_positions["P01"] = (90.0, 70.0, 0.5, "minecraft:overworld")
+        await self.tick()
+        self.assertTrue(self.foes(), "a moment outside is fine")
+        await self.tick(11)
+        self.assertFalse(self.foes())
+        self.assertIsNotNone(self.d._waiting_trial("P01"))
+
+    async def test_prize_noted_before_a_crash_is_not_won_twice(self) -> None:
+        await self.d.start_ascension_trial("P01", 1)
+        with patch.object(self.d, "_finish_win", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+            await self.d._win_trial(self.d._trial_of("P01"))
+        await self.mem.close()
+        await self.boot()
+        await self.d._load_trial_desk()
+        self.assertEqual((await self.mem.get_ascension("P01"))["highest_tier"], 1)
+        self.assertFalse((await self.mem.check_cooldown("trial:p01:1"))[0])
+        self.assertEqual(len(await self.mem.get_owed()), 3)
+
+    async def test_place_is_judged_and_the_answer_says_what_to_do(self) -> None:
+        for look, words in (
+            ("open=430 drop=0 lava=5 water=0 built=0 beds=0", "lava beside you"),
+            ("open=300 drop=40 lava=0 water=0 built=0 beds=0", "deep fall"),
+            ("open=200 drop=0 lava=0 water=200 built=0 beds=0", "Too much water"),
+            ("open=90 drop=0 lava=0 water=0 built=0 beds=0", "only 20 percent"),
+            ("open=430 drop=0 lava=0 water=0 built=30 beds=1", "start trial anyway"),
+        ):
+            self.rcon.log.clear()
+            self.rcon.replies[ARENA] = f"ARENA columns=441 {look}"
+            await self.d.start_ascension_trial("P01", 1)
+            self.assertTrue(self.said(words), words)
+            self.assertFalse(self.foes())
+        await self.d.start_ascension_trial("P01", 1, message="start trial here anyway")
+        self.assertEqual(self.foes(), {"kaelen"})
+        self.assertTrue(self.said("humanai arena 0 70 0 64 "), "no NPC changes a block on this ground")
+
+    async def test_older_mod_cannot_look_at_the_place(self) -> None:
+        self.rcon.replies[ARENA] = "Unknown or incomplete command"
+        await self.d.start_ascension_trial("P01", 1)
+        self.assertEqual(self.foes(), {"kaelen"})
+
+    async def test_all_at_once_pays_more(self) -> None:
+        await self.unlock(4)
+        await self.d.start_ascension_trial("P01", 5, message="trial 5 all at once")
+        self.assertEqual(self.foes(), {"vanguard", "acolyte", "malrec"})
+        for foe in ("Malrec", "Vanguard", "Acolyte"):
+            await self.kill(foe)
+        for item in ("heavy_core", "netherite_ingot", "Crownbreaker of P01"):
+            self.assertTrue(any("give P01" in c and item in c for c in self.rcon.log), item)
+
+    async def test_only_a_second_fighter_makes_foes_tougher(self) -> None:
+        for name in ("P02", "P03", "P04"):
+            self.d.player_positions[name] = (5.0, 70.0, 0.5, "minecraft:overworld")
+        state = {"P02": "ACTIVE in_combat=true", "P03": "ACTIVE in_combat=false", "P04": "AFK in_combat=true"}
+        self.rcon.replies["humanai activity "] = lambda c: f"ACTIVITY state={state[c.split()[2]]}"
+        await self.d.start_ascension_trial("P01", 1)
+        await self.tick()
+        await self.tick()
+        raised = [c for c in self.rcon.log if "attribute Kaelen minecraft:max_health" in c]
+        self.assertEqual(raised, ["attribute Kaelen minecraft:max_health base set 56.0"])
+
+    async def test_foes_are_built_for_the_target_of_the_trial_and_change_no_other_odds(self) -> None:
+        await self.unlock(3)
+        await self.d.start_ascension_trial("P01", 4)
+        await self.kill("Ignis")
+        await self.tick(21)
+        for nid in ("ignis", "valkyr"):  # one is a boss, the other only hard: the trial makes them equal
+            group = self.d.roaming_cfgs[nid]["difficulty"]
+            self.assertAlmostEqual(npc_power(309.0, group, share=self.shares[nid]) / 309.0, 0.82 * ratio_for(0.31), 2)
+        for won in (True, False):
+            await self.d.handle_log_event(LogEvent("match_report", "system", json.dumps({"bot": "Valkyr", "player": "P01", "won": won})))
+        self.assertEqual(await self.mem.recent_results("P01"), [])
+        self.d._trial_fights.clear()
+        await self.d.handle_log_event(LogEvent("match_report", "system", '{"bot": "Valkyr", "player": "P01", "won": true}'))
+        self.assertEqual(await self.mem.recent_results("P01"), [1])
+
+    async def test_god_opens_a_trial_where_the_player_stands(self) -> None:
+        for text in ("@god open the trial here", "@god mở trial ở đây"):
+            await self.d._handle_chat("P01", text)
+            self.assertEqual(self.foes(), {"kaelen"}, text)
+            await self.d._trial_player_fell("P01")
+
+    async def test_wishing_to_win_a_trial_opens_none(self) -> None:
+        for text in ("@god I want to win the trial", "@god how do I open a trial?", "@god tôi muốn thắng thử thách"):
+            await self.d._handle_chat("P01", text)
+            self.assertFalse(self.foes(), text)
+
+    async def test_absent_herald_is_called_by_letter(self) -> None:
+        await self.d._handle_chat("P01", "Valen, open a trial here")
+        self.assertFalse(self.foes())
+        self.assertEqual(self.d._pending_hire_offers["p01"]["tool"], "letter")
+
+    async def test_boss_effects_are_announced_and_missed_from_afar(self) -> None:
+        cfg = self.d.roaming_cfgs["malrec"]
+        self.d.active_roaming["malrec"] = act = await self.d._spawn_adaptive_fake_player(player="P01", cfg=cfg)
+        self.rcon.replies["humanai warn "] = "WARN_OK Malrec spell_dark"
+
+        async def ability() -> None:
+            self.rcon.log.clear()
+            await run_tactical_combat_tick(self.rcon, "malrec", "Malrec", cfg, (0, 70, 0), "P01", 3.0, act.combat_state)
+
+        self.health["Malrec"] = 40.0
+        await ability()
+        self.assertTrue(self.said("humanai warn Malrec 20 spell_dark"))
+        self.assertFalse(self.said("effect give"))
+        line = "[12:00:00] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec spell_dark LAND"
+        await self.d.handle_log_event(parse_line_event(line))
+        self.assertIn("execute at Malrec run effect give @a[name=P01,distance=..5.5] minecraft:darkness 4 0 false", self.rcon.log)
+        await self.d.handle_log_event(parse_line_event(line))
+        self.assertEqual(sum("darkness" in c for c in self.rcon.log), 1)
+
+        self.health["Malrec"] = 20.0  # a heavy blow breaks off the collapse, so he tries again
+        await ability()
+        await self.d.handle_log_event(parse_line_event(line.replace("spell_dark LAND", "spell_collapse CANCEL")))
+        self.assertFalse(self.said("levitation"))
+        await ability()
+        await self.d.handle_log_event(parse_line_event(line.replace("spell_dark", "spell_collapse")))
+        self.assertTrue(self.said("levitation"))
+
+    async def test_older_mod_still_warns_and_kaelen_calls_one_wraith(self) -> None:
+        cfg = self.d.roaming_cfgs["kaelen"]
+        self.health["Kaelen"] = 10.0
+        self.rcon.replies["humanai warn "] = "Unknown or incomplete command"
+        with patch("src.loot_and_combat.asyncio.sleep") as wait:
+            await run_tactical_combat_tick(self.rcon, "kaelen", "Kaelen", cfg, (0, 70, 0), "P01", 3.0, {"max_health": 40.0})
+        wait.assert_any_call(1.0)
+        self.assertEqual(sum("summon minecraft:skeleton" in c for c in self.rcon.log), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

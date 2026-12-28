@@ -49,11 +49,11 @@ class TestRoamingEncounters(unittest.IsolatedAsyncioTestCase):
             self.d.active_trials["t"] = ActiveAscensionTrial(
                 "t", "P01", 2, "minecraft:overworld", {"vanguard", "duskshot"}, time.time()
             )
-            with patch("src.world_director.grant_ascension_rewards", new=AsyncMock()) as reward:
-                for ev in events:
-                    await self.d.handle_log_event(ev)
+            before = (await self.d.memory.get_ascension("P01"))["total_clears"]
+            for ev in events:
+                await self.d.handle_log_event(ev)
             self.assertEqual(self.d.active_trials, {})
-            return reward.await_count == 1
+            return (await self.d.memory.get_ascension("P01"))["total_clears"] == before + 1
 
         lava, killed = LogEvent("npc_killed", "env", "Vanguard|NONE"), LogEvent("npc_killed", "P01", "Duskshot|FULL")
         self.assertTrue(await play(lava, killed))

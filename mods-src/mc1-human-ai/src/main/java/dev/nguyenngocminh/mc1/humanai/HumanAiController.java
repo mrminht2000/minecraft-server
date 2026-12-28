@@ -1241,6 +1241,11 @@ public final class HumanAiController {
         return phase;
     }
 
+    private static void sayBigMove(ServerPlayer target, HumanAiState state, String what) {
+        target.sendSystemMessage(net.minecraft.network.chat.Component.literal("✦ " + state.botName + what)
+                .withStyle(net.minecraft.ChatFormatting.GOLD), true);
+    }
+
     /** One tick of the wind-up; true while the NPC does nothing else. */
     private static boolean tickBigMoveWarning(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, ServerPlayer target) {
         if (!state.bigMove.isWindingUp()) {
@@ -1672,13 +1677,15 @@ public final class HumanAiController {
             int windSlotM = findHotbarItem(bot, Items.WIND_CHARGE);
             if (windSlotM >= 0 && hasOpenHeadroom(bot.level(), bot.blockPosition(), 5)) {
                 ItemStack wStack = bot.getInventory().getItem(windSlotM);
-                if (!wStack.isEmpty() && !bot.getCooldowns().isOnCooldown(wStack)) {
+                BigMovePolicy.Phase phase = wStack.isEmpty() || bot.getCooldowns().isOnCooldown(wStack)
+                        ? BigMovePolicy.Phase.NO : warnBefore(bot, state, BigMovePolicy.DEFAULT_WARN_TICKS, "mace");
+                if (phase == BigMovePolicy.Phase.WAIT) {
+                    bot.getInventory().setSelectedSlot(maceSlot);
+                    sayBigMove(target, state, " crouches for a Mace leap!");
+                    return;
+                }
+                if (phase == BigMovePolicy.Phase.GO) {
                     bot.level().sendParticles(ParticleTypes.GUST, bot.getX(), bot.getY() + 0.3, bot.getZ(), 5, 0.4, 0.2, 0.4, 0.05);
-                    target.sendSystemMessage(
-                            net.minecraft.network.chat.Component.literal("✦ " + state.botName + " leaps skyward with a Mace!")
-                                    .withStyle(net.minecraft.ChatFormatting.GOLD),
-                            true
-                    );
                     Vec3 toT = target.position().subtract(bot.position());
                     double hNorm = Math.max(0.01, Math.hypot(toT.x, toT.z));
                     state.currentYaw = (float) (Math.toDegrees(Math.atan2(toT.z, toT.x)) - 90.0);
@@ -1725,18 +1732,20 @@ public final class HumanAiController {
                 && dist >= 4.8 && dist <= 12.5
                 && bot.hasLineOfSight(target)
                 && !isHazardAhead(bot, state.currentYaw)) {
-            bot.getInventory().setSelectedSlot(spearSlot);
-            Vec3 aimPoint = new Vec3(target.getX(), target.getY() + target.getBbHeight() * 0.68, target.getZ());
-            smoothLookAt(bot, pack, state, aimPoint, 30.0f);
-            bot.gameMode.useItem(bot, bot.level(), bot.getMainHandItem(), InteractionHand.MAIN_HAND);
-            state.spearChargeTicks = 24; // 1.2s full kinetic Spear Charge!
-            state.spearChargeCooldownTicks = 115; // 5.75s cooldown
-            target.sendSystemMessage(
-                    net.minecraft.network.chat.Component.literal("✦ " + state.botName + " lowers their Spear to charge!")
-                            .withStyle(net.minecraft.ChatFormatting.YELLOW),
-                    true
-            );
-            return;
+            BigMovePolicy.Phase phase = warnBefore(bot, state, BigMovePolicy.DEFAULT_WARN_TICKS, "spear");
+            if (phase != BigMovePolicy.Phase.NO) {
+                bot.getInventory().setSelectedSlot(spearSlot);
+                if (phase == BigMovePolicy.Phase.WAIT) {
+                    sayBigMove(target, state, " lowers their Spear to charge!");
+                    return;
+                }
+                Vec3 aimPoint = new Vec3(target.getX(), target.getY() + target.getBbHeight() * 0.68, target.getZ());
+                smoothLookAt(bot, pack, state, aimPoint, 30.0f);
+                bot.gameMode.useItem(bot, bot.level(), bot.getMainHandItem(), InteractionHand.MAIN_HAND);
+                state.spearChargeTicks = 24; // 1.2s full kinetic Spear Charge!
+                state.spearChargeCooldownTicks = 115; // 5.75s cooldown
+                return;
+            }
         }
 
         // --- Priority D0d (v3.6): Enchanted Trident (Loyalty Throw & Rain/Water Riptide Dash!) ---
@@ -1771,10 +1780,16 @@ public final class HumanAiController {
         if (state.fireChargeCooldownTicks == 0
                 && !bot.isUsingItem()
                 && dist >= 4.0 && dist <= 18.0
-                && bot.hasLineOfSight(target)
-                && ThreadLocalRandom.current().nextInt(3) == 0) {
+                && bot.hasLineOfSight(target)) {
             int fcSlot = findHotbarItem(bot, Items.FIRE_CHARGE);
-            if (fcSlot >= 0 && tryLaunchFireCharge(bot, pack, state, target, fcSlot)) {
+            BigMovePolicy.Phase phase = fcSlot < 0 ? BigMovePolicy.Phase.NO
+                    : warnBefore(bot, state, BigMovePolicy.DEFAULT_WARN_TICKS, "fire_charge");
+            if (phase == BigMovePolicy.Phase.WAIT) {
+                bot.getInventory().setSelectedSlot(fcSlot);
+                sayBigMove(target, state, " kindles a Fire Charge!");
+                return;
+            }
+            if (phase == BigMovePolicy.Phase.GO && tryLaunchFireCharge(bot, pack, state, target, fcSlot)) {
                 HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] PVP_SKILL {} FIRE_CHARGE target={}", state.botName, target.getScoreboardName());
                 return;
             }
@@ -3107,7 +3122,7 @@ public final class HumanAiController {
             }
             // D6: never break blocks inside a Sanctuary Bell zone. The Bell scan is the expensive part, so it comes last.
             if (HpCombatPolicy.isBoxedIn(blockedSides, state.stuckTicks, state.combatPlacedBlocks.contains(pick))
-                    && !manager.isNearSanctuaryBell(level, pick, 24)) {
+                    && !TrialArena.holds(level, pick) && !manager.isNearSanctuaryBell(level, pick, 24)) {
                 return pick;
             }
         }

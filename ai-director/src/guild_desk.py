@@ -15,7 +15,7 @@ from .memory_store import normalize_fts_text
 from .purchase_ledger import npc_purchase, purchase_handoff_committed, transfer_purchase
 from .personality import compute_merchant_price_multiplier, is_guild_traitor
 from .quest_ledger import format_time_left
-from .worker_chat import hiring_topics, is_consent, is_doubtful, is_refusal, strip_tags
+from .worker_chat import hiring_topics, is_consent, is_doubtful, is_refusal, is_trial_order, strip_tags
 
 log = logging.getLogger("mc1.guild")
 
@@ -160,6 +160,8 @@ class GuildDeskMixin:
                 await self.rcon.system_notice(player, line, "aqua")
                 return True
         name, invited = parse_call(message)
+        if not name and is_trial_order(message) and (m := re.search(r"\b(valen|orin)\b", message.lower())):
+            name = m[1]  # "Valen, open a trial here": he hears it, or a letter goes to him
         if not name or not tags <= set(self.role_cfgs):
             return False
         if name == "*":
@@ -293,7 +295,10 @@ class GuildDeskMixin:
         if not reason:
             await self.memory.set_kv("guild_letters", self._letters)
             where = self._npc_location_hint(player, npc_id)[0]
-            await self.rcon.system_notice(player, self._msg("letter_arrived", npc=npc, where=where), "aqua")
+            line = self._msg("letter_arrived", npc=npc, where=where)
+            if npc_id in {"valen", "orin"}:
+                line += " " + self._msg("trial_choose_place")
+            await self.rcon.system_notice(player, line, "aqua")
             await self._come_over(npc_id, player)
             return
         # The letter goes and the refund is noted in one commit, so it is given back exactly once.

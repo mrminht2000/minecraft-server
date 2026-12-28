@@ -146,10 +146,25 @@ flowchart TD
   - **Kinh nghiệm**: hạ NPC PvP rơi `15/30/60/110/200` điểm theo Tier 1–5, `+20%` mỗi Nemesis Rank; `BASIC_ONLY` còn một nửa.
   - **Anti-Farm Cooldown** (áp cho cả đồ đang mặc và kinh nghiệm): Giết lại cùng NPC trong `20 phút` giảm `50%` tỷ lệ rơi trang bị.
 - **Nemesis System (Rank 1 → 4+)**: Mỗi lần NPC hạ gục player sẽ thăng Rank, nhận danh hiệu + 1 trong 5 điểm yếu (`fire`, `ranged`, `water`, `crit`, `daylight`). Khi player phục thù (`FULL`), luôn rơi vật lý **Nemesis Trophy phát sáng** + `+6 × Rank` Rep + gói Relic khắc tên theo Rank (từ *Rival's Fang* ở Rank 1 đến *Oathbreaker's Edge* / *Totem* / *12% Heavy Core* ở Rank 4+).
-- **Trial và World Event nhiều đối thủ**: đối thủ chết vì lava, quái hay đồng đội vẫn tính là đã hạ, miễn người chơi tự hạ ít nhất `1`. Trial đóng ngay nếu có đối thủ bỏ đi.
+- **Trial và World Event nhiều đối thủ**: đối thủ chết vì lava, quái hay đồng đội vẫn tính là đã hạ, miễn người chơi tự hạ ít nhất `1`. Trial tạm dừng nếu có đối thủ bỏ đi.
 - **Sau khi hạ người chơi**, NPC đi khỏi, trừ khi có người chơi khác đang đánh nó. Rowan bỏ qua cú đánh trúng đầu tiên, đánh trả nếu bị đánh tiếp trong `10s`, và không bao giờ thành Nemesis.
-- **Ascension Trials (Tier I → V)**: Đội hình tinh nhuệ nhiều vai trò (Tank + Archer + Cleric), thưởng `+12 × Tier` Rep + gói Vanity/Endgame chuẩn Vanilla (từ Spire Trim + Gapple ở Tier I đến Heavy Core + Silence Trim + Enchanted Gapple + 2 Netherite Scrap + Vũ khí Mythic ở Tier V).
-  - Mỗi đối thủ ngã, thanh action bar báo "2 of 3 down" và thời gian còn lại; còn `3 phút` có một lời nhắc. Hỏi lúc nào cũng được: `!trial`, "how long left?", "còn bao lâu nữa?".
+- **Ascension Trials (Tier I → V)** (`trial_desk.py`): thưởng `+12 × Tier` Rep + gói Endgame chuẩn Vanilla, trả qua sổ nợ (`owed_items`) nên chỉ trả đúng một lần, kể cả khi director bị tắt giữa chừng.
+
+  | Trial | Diễn biến | Mục tiêu thắng khi đánh một mình |
+  |---|---|---|
+  | I | Kaelen; còn 55% máu thì gọi **1** hồn ma | 50% |
+  | II | Vanguard; còn nửa máu (hoặc đã ngã) thì Duskshot vào | 44% |
+  | III | Vanguard, rồi Duskshot và Acolyte | 38% |
+  | IV | Ignis, nghỉ `20s`, Valkyr | 31% |
+  | V | Vanguard và Acolyte, nghỉ `20s`, Malrec | 25% |
+
+  - **Mở**: `!trial [bậc]`, Valen, Orin (đang ở gần, hoặc mời bằng thư), hay `@god open the trial here` / "mở trial ở đây". Trước trận nói rõ diễn biến và phần thưởng.
+  - **Địa điểm** là chỗ người chơi đứng. Người mở xem bán kính `12` khối (`humanai arena`): dung nham, vực, nước, quá chật thì từ chối và chỉ cách sửa. Có nhà hoặc giường trong `24` khối thì khuyên đi xa hơn; "start trial anyway" để vẫn đánh.
+  - Trong bán kính `64` khối NPC **không phá, không đặt khối nào** (cả mạng nhện, cầu ván, lửa của Fire Charge) cho tới khi Trial kết thúc.
+  - **Thua hoặc rời đi** (chết, đi quá `64` khối trong `10s`, thoát game): Trial chờ `10 phút` ở lượt đang dở; "start trial" để đánh tiếp, ở chỗ nào cũng được. Lượt đó bắt đầu lại từ đầu. Trạng thái nằm ở `kv_state: trial_saves`, còn nguyên sau khi director khởi động lại.
+  - **"all at once" / "tất cả cùng lúc"** (bậc II–V): mọi đối thủ vào cùng lúc, thưởng thêm: II `3` kim cương + `1` táo vàng, III `4` kim cương + `2` táo vàng, IV `2` Netherite Scrap, V `1` Netherite Ingot + `1` khối kim cương.
+  - **Đông người**: mỗi người *đang đánh* thêm (không tính chủ Trial) cho NPC `+40%` máu, tính ngay khi họ vào trận. Người đứng xem, AFK, spectator không tính. Không bao giờ bắt buộc đi đông. Phần thưởng và bậc thuộc về người mở.
+  - Action bar báo lượt, số đã hạ và thời gian còn lại; mỗi lần đánh tối đa `20 phút`, còn `3 phút` có một lời nhắc. Hỏi lúc nào cũng được: `!trial`, "how long left?", "còn bao lâu nữa?".
 - **Đấu tập (`!spar <tên> <1-5>`, `!spar` để xem danh sách, `!spar stop`)**: cũng gọi được bằng lời với Valen hoặc NPC PvP đứng cạnh ("spar with me", "đấu tập với Riven mức 2"). Mức `1–5` thay cho Gear Tier của người chơi trong `build_adaptive_loadout`; không dùng tactic đã học, Nemesis, Elo, thú cưỡi hay phép riêng của NPC.
   - Không ai chết: ở đòn chí tử, mod kết thúc trận, trả lại máu, độ no và hiệu ứng lúc đầu trận (trừ thời gian đã trôi), không tốn Totem. Nếu gục vì lava, rơi hay chết đuối thì về chỗ bắt đầu; `5s` sau trận không ai bị thương. Rời chiều không gian, đi quá xa, thoát game, restart hoặc quá `5 phút`: hòa.
   - Chỉ hai bên đánh được nhau; quái, người khác, thú nuôi và companion đứng ngoài. Không đồ, XP, danh vọng, bounty, Nemesis. Nghỉ `60s` giữa hai trận. Mod cũ không có lệnh `spar`: từ chối đấu.

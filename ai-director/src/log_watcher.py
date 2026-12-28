@@ -211,6 +211,9 @@ def parse_line_event(line: str) -> LogEvent | None:
         m_cue = re.match(r"^COMBAT_CUE\s+([A-Za-z0-9_]+)\s+([A-Za-z0-9_]+)\s+([A-Z_]+)$", payload)
         if m_cue:
             return LogEvent("combat_cue", m_cue.group(2), f"{m_cue.group(1)}|{m_cue.group(3)}")
+        m_big = re.match(r"^BIG_MOVE\s+([A-Za-z0-9_]+)\s+([a-z_]+)\s+(LAND|CANCEL)$", payload)
+        if m_big:
+            return LogEvent("big_move", "system", f"{m_big.group(1)}|{m_big.group(2)}|{m_big.group(3)}")
         if payload.startswith("COMBAT_SNAPSHOT "):
             return LogEvent("combat_snapshot", "system", payload[len("COMBAT_SNAPSHOT ") :].strip())
         return None

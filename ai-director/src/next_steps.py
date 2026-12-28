@@ -95,7 +95,9 @@ class NextStepsMixin:
         ):
             add("companion", "thorne", name=free.capitalize())
         trial = int((await self.memory.get_ascension(p))["highest_tier"]) + 1
-        if (
+        if self._waiting_trial(p):
+            add("trial_waits")
+        elif (
             trial <= 5 and gear >= 5 and not self.active_trials
             and (await self.memory.check_cooldown(f"trial:{p_key}:{trial}"))[0]
         ):

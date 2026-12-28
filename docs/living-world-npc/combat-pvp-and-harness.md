@@ -25,23 +25,27 @@ flowchart TD
 ## 2. Chi tiết Các Phong cách & Vũ khí PvP `26.4.1`
 
 ### 2.1 Wind-Charge + Mace Aerial Smash (`Ignis`, `Malrec`, Harness Unlock)
-1. Kiểm tra trần thoáng tối thiểu `5 block` (`hasOpenHeadroom`), cầm `minecraft:wind_charge`, cảnh báo action-bar (`"✦ <bot> leaps skyward with a Mace!"`) + hạt `GUST`.
+1. Kiểm tra trần thoáng tối thiểu `5 block` (`hasOpenHeadroom`), cầm `minecraft:wind_charge`, lấy đà `1s` (cúi người, tiếng gầm, hạt, action-bar `"✦ <bot> crouches for a Mace leap!"`), rồi mới bật lên với hạt `GUST`.
 2. Nhìn xuống `pitch = 86°`, phóng Wind Charge, tạo lực bật hướng mục tiêu, chuyển ngay sang `minecraft:mace` (`Breach` / `Density` / `Wind Burst`).
 3. Trên không trung, AI điều chỉnh quỹ đạo rơi áp sát mục tiêu; khi `MaceItem.canSmashAttack(bot)` hoặc `fallDistance > 1.5f` ở tầm `<= 4.6m` → giáng đòn smash thật + hiệu ứng `GUST_EMITTER_SMALL`.
 4. **Kết quả đo thực tế**: `Malrec` tự đạt thành tựu vanilla `[Who Needs Rockets?]` và giáng cú smash `18.8` sát thương xuyên giáp Kim cương.
 
 ### 2.2 Kinetic Spear Charge & Reach-Jab (`CombatStyle.LANCER`: `Vanguard`, `Kaelen`, `Sir Garrick`)
 - Nhận diện thương 26.4.1 qua tag `ItemTags.SPEARS` (tự tương thích cả thương modded).
-- Ở tầm `4.8–12.5m` (có đường ngắm thoáng), kích hoạt `useItem` giữ thương lao thẳng tốc độ cao (`spearChargeTicks = 24`, hồi chiêu `5.75s`, có thông báo telegraph).
+- Ở tầm `4.8–12.5m` (có đường ngắm thoáng), kích hoạt `useItem` giữ thương lao thẳng tốc độ cao (`spearChargeTicks = 24`, hồi chiêu `5.75s`, lấy đà `1s` trước khi lao).
 - Trong giao tranh cận chiến, tận dụng tầm với vượt trội (`4.35m` so với `3.35m` của kiếm) kết hợp enchant `minecraft:lunge`.
 
 ### 2.3 Enchanted Trident & Fire Charge (`Corvus`, `Sir Garrick`, `Ignis`)
 - **Trident (`Items.TRIDENT`)**: Giữ kéo đủ `11 tick`, khóa chính xác góc ngắm đón đầu (`leadAim`), buông ném (`releaseUsingItem`); với `Loyalty II` đinh ba tự bay về tay; hồi chiêu `5.25s`.
-- **Fire Charge (`Items.FIRE_CHARGE`)**: Tạo thực thể `SmallFireball(level, bot, dir)` thật, bắn phá khiên/ép góc người chơi đang cố thủ, **trừ số lượng thật** (`stack.shrink(1)`), hồi chiêu `6.5s`.
+- **Fire Charge (`Items.FIRE_CHARGE`)**: Tạo thực thể `SmallFireball(level, bot, dir)` thật, bắn phá khiên/ép góc người chơi đang cố thủ, **trừ số lượng thật** (`stack.shrink(1)`), hồi chiêu `6.5s`, lấy đà `1s`.
 - **Ưu tiên phản công**: Nếu Trident hoặc Fire Charge đang sẵn sàng ở tầm `5–19m`, NPC sẽ **phản công trước** rồi mới giơ khiên thủ tên trong lúc hồi chiêu.
 
 ### 2.4 Multishot Crossbow + Tipped Arrows (`Vexia`, `Duskshot`, Harness Unlock)
 - Kiểm tra `CrossbowItem.isCharged(xbow)` để nạp đạn đúng thời gian (`Quick Charge II`) rồi xả loạt **3 mũi tên tẩm hiệu ứng** (`Slowness` / `Weakness`), sau đó chuyển sang cung hoặc kiếm.
+
+### 2.4b Phép của boss: báo trước và né được
+- Hiệu ứng của Vexia, Malakor, Ignis, Malrec và lời gọi quái của Kaelen, Ignis, Malrec đi qua `humanai warn` (dòng log `BIG_MOVE`): NPC đứng yên giơ tay `1s`, action-bar nói phải làm gì, sau đó chỉ người còn trong `5.5` khối bị trúng. Chỉ bắt đầu khi người chơi ở trong `5` khối.
+- Gây `15%` máu tối đa trong lúc lấy đà thì đòn bị phá. Hai đòn mạnh cách nhau ít nhất `3s`.
 
 ### 2.5 Shield-Bait, Hit-Selecting & Squad Frontline Swap (Peel)
 - **Axe Shield-Break**: Khi đối thủ giơ khiên ở `<= 4.6m` → tự đổi rìu (`ItemTags.AXES`) chém vỡ khiên (`shieldDisabledTargetTicks = 100`) rồi lập tức đổi kiếm/chùy dồn sát thương.

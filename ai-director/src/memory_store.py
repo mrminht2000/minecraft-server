@@ -1121,10 +1121,10 @@ class MemoryStore:
         return json.loads(row["value_json"]) if row else default
 
     async def recent_results(self, player: str, limit: int = 12) -> list[int]:
-        """Return recent match outcomes (`won` = 1 if NPC won, 0 if player won) for Dynamic Elo."""
+        """Return recent match outcomes (`won` = 1 if NPC won, 0 if player won) for Dynamic Elo. Trials do not count: they are meant to be lost more often."""
         assert self._db is not None
         async with self._db.execute(
-            "SELECT won FROM match_history WHERE lower(player) = lower(?) ORDER BY id DESC LIMIT ?",
+            "SELECT won FROM match_history WHERE lower(player) = lower(?) AND report_json NOT LIKE '%\"trial\": true%' ORDER BY id DESC LIMIT ?",
             (player, max(1, int(limit))),
         ) as cur:
             rows = await cur.fetchall()

@@ -227,10 +227,12 @@ def is_declining(message: str) -> bool:
 def is_trial_order(message: str) -> bool:
     """ "start trial", "accept the challenge", "trial 3"; merely talking about a trial starts none."""
     plain = _clean(strip_tags(message))
+    if re.search(r"\b(?:win|beat|pass|finish|clear|watch|see|leave|stop|end|cancel|thang|vuot|xem|dung|ket thuc|huy)\b", plain):
+        return False
     return not is_asking(message) and not is_declining(message) and bool(
-        re.search(r"\b(?:start|begin|accept|open|enter|want|ready for|mo|nhan|vao|bat dau|muon)\s+(?:\w+\s+){0,3}?"
-                  r"(?:trial|challenge|thu thach)\b", plain)
-        or re.search(r"^(?:valen |orin )?(?:trial|tier|thu thach|bac)\s+[1-5]$", plain)
+        re.search(r"\b(?:start|begin|accept|open|enter|want|ready for|continue|resume|go on with|call|hold|"
+                  r"mo|nhan|vao|bat dau|muon|tiep tuc|goi)\s+(?:\w+\s+){0,3}?(?:trial|challenge|thu thach)\b", plain)
+        or re.search(r"^(?:valen |orin |god )?(?:trial|tier|thu thach|bac)\s+[1-5](?: (?:here|now|anyway|all at once|tat ca|o day|cung luc))*$", plain)
     )
 
 

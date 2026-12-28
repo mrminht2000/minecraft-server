@@ -251,7 +251,7 @@ class TestTrialProgress(Base):
         for ask in ("!trial", "how long left?"):
             self.rcon.log.clear()
             await self.d._handle_chat("P01", ask)
-            self.assertTrue(self.said("ascension_progress", down=2, total=3, time="16 minutes"), ask)
+            self.assertTrue(self.said("ascension_progress", down=2, total=3, wave=1, waves=1, time="16 minutes"), ask)
         self.rcon.log.clear()
         await self.d._handle_chat("P02", "how long left?")
         self.assertFalse(self.sent("tellraw"))

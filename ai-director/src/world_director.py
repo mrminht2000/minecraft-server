@@ -68,10 +68,10 @@ from .loot_and_combat import (
     apply_combat_stats,
     form_reward,
     get_entity_health,
-    grant_ascension_rewards,
     grant_nemesis_revenge_bonus,
     pvp_defeat_xp,
     roll_loot_drops,
+    land_big_move,
     run_tactical_combat_tick,
     trigger_merchant_retaliation,
 )
@@ -111,6 +111,7 @@ from .worker_chat import (
 )
 from .mercy_desk import MercyMixin
 from .pvp_ranks import PORTION, RankMixin
+from .trial_desk import ActiveAscensionTrial, TrialDeskMixin
 from .spar_desk import SparMixin, yields_spar
 from .worker_config import WorkerConfigCatalog
 from .worker_desk import _CONFIRM_SEC, _UNKNOWN_COMMAND, WorkerDeskMixin, parse_record
@@ -124,8 +125,6 @@ COMPANION_REST_SEC = 600.0  # a fallen companion comes back after this
 # Experience for level 1..5: 1 per minute served, 5 per monster, 50 per hostile PvP NPC (counted by the mod)
 COMPANION_LEVEL_XP = (0, 300, 800, 1500, 2500)
 COMPANION_DAILY_XP = 500  # so neither a mob farm nor idling makes a master in a day
-TRIAL_SEC = 1200.0
-TRIAL_REMINDER_SEC = 180.0
 RAIDING_SQUAD = ("vanguard", "duskshot", "acolyte")
 SQUAD_SHARE = 0.6  # of its power alone, for each NPC that fights in a group
 STANDOFF_SEC = 120.0  # a warning NPC nobody answers or fights leaves after this
@@ -329,20 +328,6 @@ class ActiveRoamingNpc:
 
 
 @dataclass
-class ActiveAscensionTrial:
-    trial_id: str
-    player: str
-    tier: int
-    dimension: str
-    remaining_npc_ids: set[str]
-    started_at: float
-    beaten: bool = False  # the player defeated at least one of them
-    empty_since: float = 0.0
-    total: int = 0
-    reminded: bool = False
-
-
-@dataclass
 class ActiveWorldEvent:
     event_id: str
     kind: str  # "merchant_ambush" | "grand_caravan" | "crimson_hunt"
@@ -372,7 +357,9 @@ class ActiveRoleNpc:
     skin_synced_players: set[str] = field(default_factory=set)
 
 
-class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin, RankMixin, MercyMixin):
+class WorldDirector(
+    SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin, RankMixin, MercyMixin, TrialDeskMixin
+):
     def __init__(
         self,
         settings: Settings,
@@ -456,7 +443,6 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         self.god_pos: tuple[float, float, float] | None = None
         self.active_roaming: dict[str, ActiveRoamingNpc] = {}
         self.active_roles: dict[str, ActiveRoleNpc] = {}
-        self.active_trials: dict[str, ActiveAscensionTrial] = {}
         self.active_world_event: ActiveWorldEvent | None = None
         self.last_world_event_at: float = 0.0
         self.roaming_spawn_times: dict[str, float] = {}
@@ -484,6 +470,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         self._init_ranks()
         self._init_mercy()
         self._init_guild_desk()
+        self._init_trial_desk()
         self.post_death_grace_until: dict[str, float] = {}  # player_lower -> unix_ts (15m PvP spawn grace)
         self.afk_death_locks: dict[str, tuple[float, float, float]] = {}  # player_lower -> (x,y,z) frozen until active & moved > 10m
         self.chat_rate_limit: dict[str, float] = {}
@@ -509,7 +496,6 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         self._companions_saved_at: float = 0.0
         self._builder_charges: dict[str, dict[str, Any]] = {}
         self._owed_lock = asyncio.Lock()
-        self._trial_lock = asyncio.Lock()
         self._quest_lock = asyncio.Lock()
         self._reflection_task: asyncio.Task[Any] | None = None
         self._last_db_backup_at: float = 0.0
@@ -896,6 +882,18 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         except Exception as exc:  # noqa: BLE001
             log.debug("_handle_combat_cue_async error: %s", exc)
 
+    async def _big_move_ended(self, bot_name: str, kind: str, outcome: str) -> None:
+        active = self._find_active_roaming_by_bot(bot_name)
+        pending = active.combat_state.get("big_move") if active else None
+        if not pending or pending["kind"] != kind:  # a move of the mod itself
+            return
+        active.combat_state.pop("big_move")
+        if outcome == "LAND":
+            await land_big_move(
+                self.rcon, active.npc_id, active.mc_name, {**self.roaming_cfgs[active.npc_id], "dimension": active.dimension},
+                await self.get_roaming_pos(active) or (active.x, active.y, active.z), pending["player"], active.combat_state, kind,
+            )
+
     async def _handle_combat_snapshot_async(self, raw_json: str) -> None:
         try:
             snap = json.loads(raw_json)
@@ -1128,6 +1126,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         await self.memory.forgive_nemeses([nid for nid, c in self.roaming_cfgs.items() if not c.get("is_bandit", True)])
         await self._load_guild_desk()
         await self._load_ranks()
+        await self._load_trial_desk()
         self._spawn_needs_startup = False
         self._builder_charges = dict(await self.memory.get_kv("bram_charges") or {})
         if self.settings.bram_contract_v2:
@@ -1874,6 +1873,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                 report = json.loads(ev.text)
                 bot_name = str(report.get("bot", ""))
                 npc_id, cfg = self._find_roaming_cfg_by_bot(bot_name)
+                if self._trial_fights.get(npc_id or "") == str(report.get("player", "")).lower():
+                    report["trial"] = True
                 if npc_id and cfg and cfg.get("is_bandit", True):
                     res = await process_match_report(
                         self.memory, npc_id, cfg["display_name"], str(cfg.get("combat_style", "swordsman")), report
@@ -1889,6 +1890,10 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                     self._kick_reflection()
             except Exception as exc:  # noqa: BLE001
                 log.debug("match_report parse error: %s", exc)
+            return
+
+        if ev.kind == "big_move":
+            await self._big_move_ended(*ev.text.split("|"))
             return
 
         if ev.kind == "god_second_wind":
@@ -1999,10 +2004,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                         self._msg("nemesis_promoted", npc=cfg["display_name"], weakness=wk_short),
                         "red",
                     )
-                # If victim died during an active Ascension Trial, end the trial cleanly
-                for tid, tr in list(self.active_trials.items()):
-                    if tr.player.lower() == victim.lower():
-                        await self._cancel_trial(tid, self._msg("ascension_failed", player=victim))
+                # If victim died during an active Ascension Trial, it waits for him at this wave
+                await self._trial_player_fell(victim)
             return
 
         if ev.player.lower() in self._managed_bot_names:
@@ -2038,6 +2041,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
 
         if ev.kind == "death":
             if ev.player in self.online_players:  # real players only; mobs and NPCs die in the same words
+                await self._trial_player_fell(ev.player)
                 await self.memory.log_world_event("player_death", ev.text, ev.player)
                 # Lyra Starweaver naturally visits sooner after a player suffers a tragic death
                 if "lyra" not in self.active_roles and "lyra" not in self.priority_special_queue:
@@ -2711,16 +2715,16 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         if spar and not lower.startswith(("@", "!")) and yields_spar(message):  # whoever he talked to last
             await self._talk_in_spar(player, spar, message)
             return
-        trial = self._trial_of(player)
+        trial = self._trial_status(player)
         if trial and asks_trial_status(message) and (not lower.startswith(("@", "!")) or lower.startswith(("@valen", "@orin"))):
-            await self.rcon.system_notice(player, self._trial_text(trial, "ascension_progress"), "gold")
+            await self.rcon.system_notice(player, trial, "gold")
             return
         if lower == "!trial" or lower.startswith("!trial "):
             parts = lower.split()
             req_tier: int | None = None
             if len(parts) >= 2 and parts[1].isdigit():
                 req_tier = max(1, min(5, int(parts[1])))
-            await self.start_ascension_trial(player, requested_tier=req_tier)
+            await self.start_ascension_trial(player, requested_tier=req_tier, message=message)
             return
 
         # Per-player chat cooldown for LLM calls: a quick follow-up is answered a moment later, never dropped
@@ -3555,6 +3559,9 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
     async def _talk_to_god(self, player: str, message: str, received_at: float | None = None) -> None:
         self.combat_barks.note_player_npc_chat(player, time.time())
         is_physical = await self._summon_god_near(player, come=calls_god_over(message))
+        if is_trial_order(message):
+            await self._open_trial_by_words(player, message, "god_aetherion")
+            return
         history = await self.memory.get_recent_turns("god_aetherion", player, limit=10)
         rep = await self.memory.get_reputation(player)
         favor = await self.memory.get_divine_favor(player)
@@ -3940,6 +3947,10 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             sy = int(max(50, py + 2))
 
         npc_id = cfg["id"]
+        if not trial_id:
+            if self._awaited_in_trial(npc_id):
+                return None
+            self._trial_fights.pop(npc_id, None)
         mc_name = str(cfg.get("mc_name", npc_id.capitalize()))
         tag = f"mc1_npc_{npc_id}"
         probe_tag = f"mc1_probe_{npc_id}"
@@ -4017,8 +4028,10 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         form = 0.0
         if self.settings.pvp_power and cfg.get("difficulty") and not spar_player:
             form = 0.0 if trial_id else round(random.uniform(-FORM_LIMIT, FORM_LIMIT), 3)
-            nudge = comfort_nudge(await self.memory.recent_results(player, limit=40))
-            veteran = veteran_bonus(cfg, int(tactics_rec["losses"]) if tactics_rec else 0)
+            nudge = veteran = 0.0
+            if not trial_id:  # a trial has targets of its own
+                nudge = comfort_nudge(await self.memory.recent_results(player, limit=40))
+                veteran = veteran_bonus(cfg, int(tactics_rec["losses"]) if tactics_rec else 0)
             eq, hotbar, scaled_stats = build_loadout(
                 cfg,
                 await self.player_power(player),
@@ -4229,122 +4242,6 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             return True
         return False
 
-    @npc_operation
-    async def start_ascension_trial(
-        self, player: str, requested_tier: int | None = None, *, message: str = ""
-    ) -> None:
-        async with self._trial_lock:
-            await self._start_ascension_trial_locked(player, requested_tier, message=message)
-
-    async def _start_ascension_trial_locked(
-        self, player: str, requested_tier: int | None = None, *, message: str = ""
-    ) -> None:
-        if self._spawn_suppressed:
-            return None
-        p = sanitize_player(player)
-        for tr in self.active_trials.values():
-            if tr.player.lower() == p.lower():
-                await self.rcon.system_notice(p, self._trial_text(tr, "ascension_progress"), "yellow")
-                return
-        if self._spar_of(p):
-            await self.rcon.system_notice(p, self._msg("spar_already"), "yellow")
-            return
-
-        pos = await self.get_player_pos(p)
-        if not pos:
-            return
-        px, py, pz, dim = pos
-        if dim not in {"minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"}:
-            return
-
-        asc_rec = await self.memory.get_ascension(p)
-        highest = int(asc_rec["highest_tier"])
-        tier = requested_tier if requested_tier is not None else min(5, highest + 1)
-        if tier > highest + 1:
-            await self.rcon.system_notice(p, self._msg("ascension_locked"), "yellow")
-            return
-
-        rosters: dict[int, tuple[str, list[str]]] = {
-            1: ("Ascension I: Oathbreaker's Reckoning", ["kaelen"]),
-            2: ("Ascension II: Steel & Shadow Duo", ["vanguard", "duskshot"]),
-            3: ("Ascension III: The Valoria Vanguard Squad", ["vanguard", "duskshot", "acolyte"]),
-            4: ("Ascension IV: Embers & Void Dual Bosses", ["ignis", "valkyr"]),
-            5: ("Ascension V (Mythic): Lord Malrec & Sovereign Guard", ["malrec", "vanguard", "acolyte"]),
-        }
-        _trial_title, member_ids = rosters[tier]
-        # Per-player, per-tier clear cooldown (default 24h; losing does not trigger cooldown!)
-        cd_key = f"trial:{p.lower()}:{tier}"
-        ok_cd, wait_s = await self.memory.check_cooldown(cd_key)
-        if not ok_cd:
-            hrs = wait_s // 3600
-            mins = (wait_s % 3600) // 60 + 1
-            await self.rcon.system_notice(
-                p, self._msg("ascension_cooldown", time=f"{hrs}h {mins}m"), "yellow"
-            )
-            return
-
-        # Reject if any required challenger is already busy in another Trial, Squad, or Hostile fight!
-        for nid in member_ids:
-            existing = self.active_roaming.get(nid)
-            if existing and (existing.trial_id or existing.stance == "hostile" or existing.squad_id):
-                await self.rcon.system_notice(
-                    p, self._msg("ascension_busy", npc=existing.display_name), "yellow"
-                )
-                return
-
-        if not await self._make_room_for({nid for nid in member_ids if nid in self.roaming_cfgs}):
-            await self.rcon.system_notice(p, self._msg("ascension_cap"), "yellow")
-            return
-
-        gear = await inspect_player_gear(self.rcon, p)
-        trial_id = f"trial_{p.lower()}_{tier}"
-        squad_id = f"sq_{p.lower()}_{tier}"
-
-        spawned_ids: set[str] = set()
-        for nid in member_ids:
-            cfg = self.roaming_cfgs.get(nid)
-            if not cfg:
-                continue
-            # Cleanly replace only idle/non-busy roaming instance
-            if nid in self.active_roaming:
-                await self._despawn_roaming(self.active_roaming.pop(nid))
-            act = await self._spawn_adaptive_fake_player(
-                player=p,
-                cfg=cfg,
-                dim=dim,
-                anchor=(px, py, pz),
-                min_d=14,
-                max_d=24,
-                gear=gear,
-                forced_stance="hostile",
-                squad_id=squad_id,
-                trial_id=trial_id,
-                ascension_tier=tier,
-                share={1: 1.0, 2: SQUAD_SHARE}.get(len(member_ids), 0.45),
-            )
-            if act:
-                spawned_ids.add(nid)
-
-        if not spawned_ids:
-            await self.rcon.system_notice(p, self._msg("ascension_no_ground"), "yellow")
-            return
-
-        self.active_trials[trial_id] = ActiveAscensionTrial(
-            trial_id=trial_id,
-            player=p,
-            tier=tier,
-            dimension=dim,
-            remaining_npc_ids=spawned_ids,
-            started_at=time.time(),
-            total=len(spawned_ids),
-        )
-        await self.rcon.command(
-            f"execute at {p} run playsound minecraft:event.raid.horn master @a[distance=..48] ~ ~ ~ 0.9 0.9"
-        )
-        await self.rcon.system_notice_near(
-            p, 48, self._msg("ascension_started", player=p), "gold"
-        )
-
     async def _make_room_for(self, needed_ids: set[str]) -> bool:
         """Enforce AI_ROAMING_HARD_CAP: evict oldest non-combat roaming NPCs first; False if still short."""
         current_non_comp = [a for a in self.active_roaming.values() if not a.is_companion]
@@ -4367,48 +4264,6 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                 self.active_roaming.pop(victim_npc.npc_id, None)
                 await self._despawn_roaming(victim_npc)
         return True
-
-    def _trial_of(self, player: str) -> ActiveAscensionTrial | None:
-        return next((tr for tr in self.active_trials.values() if tr.player.lower() == player.lower()), None)
-
-    def _trial_text(self, tr: ActiveAscensionTrial, key: str) -> str:
-        minutes = max(1, math.ceil((tr.started_at + TRIAL_SEC - time.time()) / 60))
-        return self._msg(
-            key, down=tr.total - len(tr.remaining_npc_ids), total=tr.total,
-            time="1 minute" if minutes == 1 else f"{minutes} minutes",
-        )
-
-    async def _cancel_trial(self, trial_id: str, reason: str) -> None:
-        tr = self.active_trials.pop(trial_id, None)
-        if not tr:
-            return
-        await self.rcon.system_notice_near(tr.player, 48, reason, "red")
-        for nid in list(tr.remaining_npc_ids):
-            act = self.active_roaming.get(nid)
-            if act and act.trial_id == trial_id:
-                self.active_roaming.pop(nid, None)
-                await self._despawn_roaming(act)
-
-    async def _cleanup_stale_trials(self, now: float) -> None:
-        """Auto-close trials exceeding 20m or left with 0 living challengers for >= 30s."""
-        for tid, tr in list(self.active_trials.items()):
-            if (now - tr.started_at) >= TRIAL_SEC:
-                await self._cancel_trial(tid, self._msg("ascension_expired"))
-                continue
-            if not tr.reminded and (now - tr.started_at) >= TRIAL_SEC - TRIAL_REMINDER_SEC:
-                tr.reminded = True
-                await self.rcon.system_notice(tr.player, self._trial_text(tr, "ascension_reminder"), "gold")
-            any_alive = any(
-                (nid in self.active_roaming and self.active_roaming[nid].trial_id == tid)
-                for nid in tr.remaining_npc_ids
-            )
-            if not any_alive:
-                if tr.empty_since <= 0.0:
-                    tr.empty_since = now
-                elif (now - tr.empty_since) >= 30.0:
-                    await self._cancel_trial(tid, self._msg("ascension_closed"))
-            else:
-                tr.empty_since = 0.0
 
     async def _send_progression_status(self, player: str) -> None:
         p = sanitize_player(player)
@@ -4874,30 +4729,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
 
         # Check Endgame Ascension Trial progress!
         if active.trial_id and active.trial_id in self.active_trials:
-            tr = self.active_trials[active.trial_id]
-            tr.remaining_npc_ids.discard(active.npc_id)
-            tr.beaten = tr.beaten or beaten
-            if left or not (tr.remaining_npc_ids or tr.beaten):
-                await self._cancel_trial(tr.trial_id, self._msg("ascension_closed"))
-            elif tr.remaining_npc_ids:
-                await self.rcon.action_bar(tr.player, self._trial_text(tr, "ascension_progress"), "gold")
-            else:
-                self.active_trials.pop(active.trial_id, None)
-                winner = killer or tr.player
-                cd_sec = max(1, int(self.settings.trial_cooldown_sec))
-                await self.memory.set_cooldown(f"trial:{tr.player.lower()}:{tr.tier}", cd_sec)
-                if winner.lower() != tr.player.lower():
-                    await self.memory.set_cooldown(f"trial:{winner.lower()}:{tr.tier}", cd_sec)
-                await self.memory.record_ascension_clear(winner, tr.tier)
-                spoils = await grant_ascension_rewards(self.rcon, winner, tr.tier)
-                rep_bonus = 12 * tr.tier
-                await self.memory.adjust_reputation(winner, rep_bonus)
-                await self.memory.log_world_event(
-                    "ascension_cleared",
-                    f"{winner} conquered Valoria Ascension Trial Tier {tr.tier}!",
-                    winner,
-                )
-                return self._msg("ascension_cleared", player=winner, items=spoils), 64, winner
+            return await self._settle_trial_foe(self.active_trials[active.trial_id], active.npc_id, beaten=beaten, left=left)
         return None
 
     async def _settle_encounter_without_kill(self, active: ActiveRoamingNpc, *, left: bool = False) -> None:
@@ -6160,7 +5992,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             else:
                 decision.speech = self._msg("trial_explained")
                 if not is_traitor:
-                    self._offer_on_yes(player, npc_id, trial_tool, args)
+                    self._offer_on_yes(player, npc_id, trial_tool, {**args, "words": message})
             tool_name, decision.reputation_delta = "none", min(0, decision.reputation_delta)
 
         wants_come = (not is_traitor) and (
@@ -6269,25 +6101,19 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             else:
                 decision.speech = f"Your {faction_lbl} reputation is too low ({rep_cur}/{rep_req}), {player} — VIP stock stays locked."
 
-        # Scheduled Trial Herald (`Archon Valen`): natural-language Ascension Trial activation (blocked for traitors!)
-        wants_trial = (
-            (not is_traitor)
-            and npc_id == "valen"
-            and (tool_name == "start_trial" or is_trial_order(message))
-        )
-        if agreed and tool_name == trial_tool:
-            decision.speech = self._msg("trial_sealed", player=player)
-        if wants_trial:
+        # Valen (not for traitors) and Orin open an Ascension Trial: they look at the place first and say what they find
+        if (npc_id == "valen" and not is_traitor and (tool_name == trial_tool or is_trial_order(message))) or (
+            npc_id == "orin" and tool_name == trial_tool
+        ):
+            words = str(decision.args.get("words", "")) if agreed and isinstance(decision.args, dict) else message
             req_t = safe_int(decision.args.get("tier", 0), 0) if isinstance(decision.args, dict) else 0
-            m_t = re.search(r"\b([1-5])\b", low_msg)
+            m_t = re.search(r"\b([1-5])\b", words)
             if req_t == 0 and m_t:
                 req_t = int(m_t.group(1))
-            asyncio.create_task(
-                self.start_ascension_trial(
-                    player, requested_tier=(req_t if 1 <= req_t <= 5 else None), message=message
-                )
+            await self.start_ascension_trial(
+                player, requested_tier=(req_t if 1 <= req_t <= 5 else None), message=words, host=npc_id
             )
-            trade_note = "Summoning Ascension Trial!"
+            return
 
         await self.rcon.npc_say(
             player,
@@ -6353,8 +6179,6 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             await self.rcon.system_notice(player, self._msg("vip_unlocked", npc=cfg["display_name"]), "gold")
         elif npc_id == "orin" and tool_name == "claim_bounty" and not is_traitor:
             await self._handle_bounty_claim(player)
-        elif npc_id == "orin" and tool_name == "start_ascension_trial":
-            await self.start_ascension_trial(player, message=message)
 
     async def _compute_builder_fee(self, player: str, ops: int, tier: str) -> tuple[int, int]:
         """Scale Emerald labor fee by block count, builder skill tier, and friendship with Master Cedric!"""

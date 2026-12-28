@@ -296,7 +296,7 @@ public final class NpcWaterHelper {
         if (bs.isAir() || bs.hasBlockEntity()) {
             return false;
         }
-        if (manager != null && manager.isNearSanctuaryBell(level, pos, 24)) {
+        if (TrialArena.holds(level, pos) || manager != null && manager.isNearSanctuaryBell(level, pos, 24)) {
             return false;
         }
         float speed = bs.getDestroySpeed(level, pos);
@@ -316,7 +316,7 @@ public final class NpcWaterHelper {
         if (bs.isAir() || bs.hasBlockEntity()) {
             return false;
         }
-        if (manager != null && manager.isNearSanctuaryBell(level, pos, 24)) {
+        if (TrialArena.holds(level, pos) || manager != null && manager.isNearSanctuaryBell(level, pos, 24)) {
             return false; // D6: NEVER break blocks inside Sanctuary Bell zone!
         }
         float speed = bs.getDestroySpeed(level, pos);

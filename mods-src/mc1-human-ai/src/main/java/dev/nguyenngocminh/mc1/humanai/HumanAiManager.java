@@ -1900,7 +1900,7 @@ public final class HumanAiManager {
     /** Safely place a temporary combat block (Cobweb/Water) and auto-clean it back to Air! */
     public boolean placeTempBlock(ServerLevel level, BlockPos pos, BlockState stateToPlace, int durationTicks) {
         BlockState existing = level.getBlockState(pos);
-        if (!existing.isAir()) {
+        if (!existing.isAir() || TrialArena.holds(level, pos)) {
             return false;
         }
         if (!level.setBlockAndUpdate(pos, stateToPlace)) {

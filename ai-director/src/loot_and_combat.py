@@ -12,6 +12,7 @@ Features:
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import random
 import re
@@ -273,6 +274,48 @@ async def apply_combat_stats(
         await rcon.command(f"effect give {target} minecraft:fire_resistance infinite 0 true")
 
 
+DODGE_RADIUS = 5.5  # who is further away when a strong move lands is not hit by it
+_AURA_REACH = 5.0
+_WARN_TICKS = 20
+_WARN_TEXT = {
+    "spell_snare": "weaves a shadow snare: step away!",
+    "spell_wraith": "calls a wraith!",
+    "spell_cinder": "heats his blade: step away!",
+    "spell_sentinels": "calls the fire!",
+    "spell_ash": "breathes ash: step away!",
+    "spell_collapse": "bends the ground beneath you: step away!",
+    "spell_dark": "gathers the dark: step away!",
+}
+
+
+async def announce_big_move(
+    rcon: AsyncRconClient, npc_id: str, target: str, cfg: dict[str, Any], npc_pos: tuple[float, float, float],
+    player: str, state: dict[str, Any], kind: str,
+) -> bool:
+    """Start the wind-up of about a second. The mod reports its end and only then `land_big_move` strikes."""
+    now = time.time()
+    pending = state.get("big_move")
+    if pending and now < pending["until"]:
+        return False
+    state["big_move"] = {"kind": kind, "player": player, "until": now + 6.0}
+    try:
+        reply = (await rcon.command(f"humanai warn {target} {_WARN_TICKS} {kind}") or "").strip()
+    except Exception as exc:  # noqa: BLE001
+        log.debug("Wind-up of %s: %s", kind, exc)
+        reply = "ERR"
+    if reply.startswith("ERR"):
+        state.pop("big_move", None)
+        return False
+    await rcon.action_bar(player, f"✦ {cfg.get('mc_name', cfg['display_name'])} {_WARN_TEXT[kind]}", "gold")
+    if not reply.startswith("WARN_OK"):  # a mod without the wind-up: show it from here
+        await rcon.command(f"execute at {target} run particle minecraft:witch ~ ~1 ~ 0.6 0.8 0.6 0.05 40 force")
+        await rcon.command(f"execute at {target} run playsound minecraft:entity.evoker.prepare_attack master @a[distance=..28] ~ ~ ~ 1 1")
+        await asyncio.sleep(_WARN_TICKS / 20)
+        state.pop("big_move", None)
+        await land_big_move(rcon, npc_id, target, cfg, npc_pos, player, state, kind)
+    return True
+
+
 async def run_tactical_combat_tick(
     rcon: AsyncRconClient,
     npc_id: str,
@@ -353,60 +396,14 @@ async def run_tactical_combat_tick(
         pct = max(50, min(300, int(pvp_blink_cooldown_percent)))
         vexia_cd = 20.0 * (pct / 100.0)
         if nearest_dist <= 4.5 and (now - last_ability) >= vexia_cd:
-            state["last_ability_at"] = now
-            try:
-                resp = await rcon.command(f"humanai shadowblink {target} {nearest_player}")
-                if resp and "unknown or incomplete command" in resp.lower():
-                    log.debug("Old jar does not support humanai shadowblink — skipping Vexia blink gracefully.")
-            except Exception as exc:  # noqa: BLE001
-                log.debug("Vexia shadowblink note: %s", exc)
-            await rcon.command(f"effect give {nearest_player} minecraft:slowness 4 1 false")
-            await rcon.npc_say(
-                nearest_player,
-                cfg["display_name"],
-                cfg["title"],
-                cfg["chat_color"],
-                "Too slow, darling! Shadows don't stand still for your sword!",
-                cfg["icon"],
-                to_player=nearest_player,
-                origin=target,
-                radius=28,
-                bubble_host=target,
-                ambient=True,
-            )
+            if await announce_big_move(rcon, npc_id, target, cfg, npc_pos, nearest_player, state, "spell_snare"):
+                state["last_ability_at"] = now
 
     # --- 4. Sir Kaelen the Fallen (Tier 4 Mini-Boss): Phase 2 Enrage + Oathbound Wraiths ---
     elif npc_id == "kaelen":
         if hp_pct <= 0.55 and not state.get("phase2"):
-            state["phase2"] = True
-            state["last_ability_at"] = now
-            x, y, z = npc_pos
-            await rcon.command(f"execute at {target} run particle minecraft:soul_fire_flame ~ ~1 ~ 1.5 1.5 1.5 0.08 65 force")
-            await rcon.command(f"execute at {target} run playsound minecraft:entity.wither.spawn master @a[distance=..48] ~ ~ ~ 0.6 1.3")
-            await rcon.command(f"effect give {target} minecraft:strength 25 0 true")
-            await rcon.command(f"effect give {target} minecraft:resistance 20 0 true")
-            await rcon.command(f"effect give {target} minecraft:speed 20 0 true")
-            wraith_name = snbt_text("Oathbound Wraith", "dark_gray", bold=False)
-            for dx in (-3, 3):
-                await rcon.command(
-                    f'execute in {dim} run summon minecraft:skeleton {x + dx:.1f} {y + 0.5:.1f} {z:.1f} '
-                    f'{{CustomName:{wraith_name},CustomNameVisible:1b,Tags:["mc1_minion","mc1_kaelen_minion"]}}'
-                )
-            await rcon.command('item replace entity @e[tag=mc1_kaelen_minion] armor.head with minecraft:chainmail_helmet')
-            await rcon.command('item replace entity @e[tag=mc1_kaelen_minion] weapon.mainhand with minecraft:iron_sword')
-            await rcon.npc_say(
-                nearest_player,
-                cfg["display_name"],
-                cfg["title"],
-                cfg["chat_color"],
-                "Thou hast earned the full fury of my broken oath! Rise, Oathbound Wraiths — test this warrior's mettle!",
-                cfg["icon"],
-                to_player=nearest_player,
-                origin=target,
-                radius=34,
-                bubble_host=target,
-                ambient=True,
-            )
+            if await announce_big_move(rcon, npc_id, target, cfg, npc_pos, nearest_player, state, "spell_wraith"):
+                state["last_ability_at"] = now
         elif (now - last_ability) >= 14.0 and nearest_dist <= 10.0:
             state["last_ability_at"] = now
             await rcon.command(f"execute at {target} run particle minecraft:flame ~ ~0.5 ~ 1.8 0.3 1.8 0.05 30 force")
@@ -434,45 +431,18 @@ async def run_tactical_combat_tick(
                 bubble_host=target,
                 ambient=True,
             )
-        elif nearest_dist <= 6.0 and (now - last_ability) >= 13.0:
-            state["last_ability_at"] = now
-            await rcon.command(f"execute at {target} run particle minecraft:flame ~ ~0.8 ~ 1.5 0.4 1.5 0.08 28 force")
-            await rcon.command(f"effect give {nearest_player} minecraft:weakness 5 0 false")
+        elif nearest_dist <= _AURA_REACH and (now - last_ability) >= 13.0:
+            if await announce_big_move(rcon, npc_id, target, cfg, npc_pos, nearest_player, state, "spell_cinder"):
+                state["last_ability_at"] = now
 
     # --- 6. Ignis the Cinder Lord (Nether Tier 4 Mini-Boss): Phase 2 Sovereign of Embers ---
     elif npc_id == "ignis":
         if hp_pct <= 0.55 and not state.get("phase2"):
-            state["phase2"] = True
-            state["last_ability_at"] = now
-            x, y, z = npc_pos
-            await rcon.command(f"execute in {dim} run particle minecraft:soul_fire_flame {x:.1f} {y + 1:.1f} {z:.1f} 1.8 1.5 1.8 0.1 80 force")
-            await rcon.command(f"execute in {dim} run playsound minecraft:entity.wither.spawn master @a[distance=..48] {x:.1f} {y:.1f} {z:.1f} 0.7 1.1")
-            await rcon.command(f"effect give {target} minecraft:strength 30 0 true")
-            await rcon.command(f"effect give {target} minecraft:resistance 25 0 true")
-            await rcon.command(f"effect give {target} minecraft:speed 25 0 true")
-            cname = snbt_text("Cinder Sentinel", "gold", bold=False)
-            for dx in (-3, 3):
-                await rcon.command(
-                    f'execute in {dim} run summon minecraft:blaze {x + dx:.1f} {y + 1.5:.1f} {z:.1f} '
-                    f'{{CustomName:{cname},CustomNameVisible:1b,Tags:["mc1_minion","mc1_ignis_minion"]}}'
-                )
-            await rcon.npc_say(
-                nearest_player,
-                cfg["display_name"],
-                cfg["title"],
-                cfg["chat_color"],
-                "The Throne of Embers awakens! Rise, Cinder Sentinels — reduce this intruder to ash!",
-                cfg["icon"],
-                to_player=nearest_player,
-                origin=target,
-                radius=34,
-                bubble_host=target,
-                ambient=True,
-            )
-        elif (now - last_ability) >= 12.0 and nearest_dist <= 12.0:
-            state["last_ability_at"] = now
-            await rcon.command(f"execute at {target} run particle minecraft:lava ~ ~1 ~ 1.6 0.6 1.6 0.1 35 force")
-            await rcon.command(f"effect give {nearest_player} minecraft:mining_fatigue 6 0 false")
+            if await announce_big_move(rcon, npc_id, target, cfg, npc_pos, nearest_player, state, "spell_sentinels"):
+                state["last_ability_at"] = now
+        elif (now - last_ability) >= 12.0 and nearest_dist <= _AURA_REACH:
+            if await announce_big_move(rcon, npc_id, target, cfg, npc_pos, nearest_player, state, "spell_ash"):
+                state["last_ability_at"] = now
 
     # --- 7. Valkyr the Voidwalker (The End Tier 4): Void Blink & Levitation Snare ---
     elif npc_id == "valkyr":
@@ -500,37 +470,133 @@ async def run_tactical_combat_tick(
     # --- 8. Lord Malrec of the Outer Isles (The End Tier 5 Endgame Boss): Phase 2 Void Collapse ---
     elif npc_id == "malrec":
         if hp_pct <= 0.55 and not state.get("phase2"):
-            state["phase2"] = True
-            state["last_ability_at"] = now
-            x, y, z = npc_pos
-            await rcon.command(f"execute in {dim} run particle minecraft:dragon_breath {x:.1f} {y + 1:.1f} {z:.1f} 2.0 1.5 2.0 0.08 90 force")
-            await rcon.command(f"execute in {dim} run playsound minecraft:entity.ender_dragon.growl master @a[distance=..48] {x:.1f} {y:.1f} {z:.1f} 0.7 1.1")
-            await rcon.command(f"effect give {target} minecraft:strength 30 0 true")
-            await rcon.command(f"effect give {target} minecraft:resistance 25 0 true")
-            await rcon.command(f"effect give {nearest_player} minecraft:levitation 2 1 false")
-            mname = snbt_text("Void Spawn", "dark_purple", bold=False)
-            for dx in (-2, 2):
-                await rcon.command(
-                    f'execute in {dim} run summon minecraft:endermite {x + dx:.1f} {y + 0.5:.1f} {z:.1f} '
-                    f'{{CustomName:{mname},CustomNameVisible:1b,Tags:["mc1_minion","mc1_malrec_minion"]}}'
-                )
-            await rcon.npc_say(
-                nearest_player,
-                cfg["display_name"],
-                cfg["title"],
-                cfg["chat_color"],
-                "Witness the Collapse of the Outer Isles! Gravity itself obeys Lord Malrec!",
-                cfg["icon"],
-                to_player=nearest_player,
-                origin=target,
-                radius=36,
-                bubble_host=target,
-                ambient=True,
+            if await announce_big_move(rcon, npc_id, target, cfg, npc_pos, nearest_player, state, "spell_collapse"):
+                state["last_ability_at"] = now
+        elif (now - last_ability) >= 14.0 and nearest_dist <= _AURA_REACH:
+            if await announce_big_move(rcon, npc_id, target, cfg, npc_pos, nearest_player, state, "spell_dark"):
+                state["last_ability_at"] = now
+
+
+async def land_big_move(
+    rcon: AsyncRconClient, npc_id: str, target: str, cfg: dict[str, Any], npc_pos: tuple[float, float, float],
+    player: str, state: dict[str, Any], kind: str,
+) -> None:
+    """The announced move happens now; whoever stepped out of its reach is not hit."""
+    dim = cfg.get("dimension", "minecraft:overworld")
+
+    async def strike(effect: str) -> None:
+        await rcon.command(f"execute at {target} run effect give @a[name={player},distance=..{DODGE_RADIUS}] {effect} false")
+
+    if kind == "spell_snare":
+        await strike("minecraft:slowness 4 1")
+        try:
+            await rcon.command(f"humanai shadowblink {target} {player}")
+        except Exception as exc:  # noqa: BLE001
+            log.debug("Vexia shadowblink note: %s", exc)
+        await rcon.npc_say(
+            player,
+            cfg["display_name"],
+            cfg["title"],
+            cfg["chat_color"],
+            "Too slow, darling! Shadows don't stand still for your sword!",
+            cfg["icon"],
+            to_player=player,
+            origin=target,
+            radius=28,
+            bubble_host=target,
+            ambient=True,
+        )
+    elif kind == "spell_wraith":
+        state["phase2"] = True
+        x, y, z = npc_pos
+        await rcon.command(f"execute at {target} run particle minecraft:soul_fire_flame ~ ~1 ~ 1.5 1.5 1.5 0.08 65 force")
+        await rcon.command(f"execute at {target} run playsound minecraft:entity.wither.spawn master @a[distance=..48] ~ ~ ~ 0.6 1.3")
+        await rcon.command(f"effect give {target} minecraft:strength 25 0 true")
+        await rcon.command(f"effect give {target} minecraft:resistance 20 0 true")
+        await rcon.command(f"effect give {target} minecraft:speed 20 0 true")
+        wraith_name = snbt_text("Oathbound Wraith", "dark_gray", bold=False)
+        await rcon.command(
+            f'execute in {dim} run summon minecraft:skeleton {x + 3:.1f} {y + 0.5:.1f} {z:.1f} '
+            f'{{CustomName:{wraith_name},CustomNameVisible:1b,Tags:["mc1_minion","mc1_kaelen_minion"]}}'
+        )
+        await rcon.command('item replace entity @e[tag=mc1_kaelen_minion] armor.head with minecraft:chainmail_helmet')
+        await rcon.command('item replace entity @e[tag=mc1_kaelen_minion] weapon.mainhand with minecraft:iron_sword')
+        await rcon.npc_say(
+            player,
+            cfg["display_name"],
+            cfg["title"],
+            cfg["chat_color"],
+            "Thou hast earned the full fury of my broken oath! Rise, Oathbound Wraith — test this warrior's mettle!",
+            cfg["icon"],
+            to_player=player,
+            origin=target,
+            radius=34,
+            bubble_host=target,
+            ambient=True,
+        )
+    elif kind == "spell_cinder":
+        await rcon.command(f"execute at {target} run particle minecraft:flame ~ ~0.8 ~ 1.5 0.4 1.5 0.08 28 force")
+        await strike("minecraft:weakness 5 0")
+    elif kind == "spell_sentinels":
+        state["phase2"] = True
+        x, y, z = npc_pos
+        await rcon.command(f"execute in {dim} run particle minecraft:soul_fire_flame {x:.1f} {y + 1:.1f} {z:.1f} 1.8 1.5 1.8 0.1 80 force")
+        await rcon.command(f"execute in {dim} run playsound minecraft:entity.wither.spawn master @a[distance=..48] {x:.1f} {y:.1f} {z:.1f} 0.7 1.1")
+        await rcon.command(f"effect give {target} minecraft:strength 30 0 true")
+        await rcon.command(f"effect give {target} minecraft:resistance 25 0 true")
+        await rcon.command(f"effect give {target} minecraft:speed 25 0 true")
+        cname = snbt_text("Cinder Sentinel", "gold", bold=False)
+        for dx in (-3, 3):
+            await rcon.command(
+                f'execute in {dim} run summon minecraft:blaze {x + dx:.1f} {y + 1.5:.1f} {z:.1f} '
+                f'{{CustomName:{cname},CustomNameVisible:1b,Tags:["mc1_minion","mc1_ignis_minion"]}}'
             )
-        elif (now - last_ability) >= 14.0 and nearest_dist <= 12.0:
-            state["last_ability_at"] = now
-            await rcon.command(f"execute at {target} run particle minecraft:portal ~ ~1 ~ 1.6 1.0 1.6 0.2 45 force")
-            await rcon.command(f"effect give {nearest_player} minecraft:darkness 4 0 false")
+        await rcon.npc_say(
+            player,
+            cfg["display_name"],
+            cfg["title"],
+            cfg["chat_color"],
+            "The Throne of Embers awakens! Rise, Cinder Sentinels — reduce this intruder to ash!",
+            cfg["icon"],
+            to_player=player,
+            origin=target,
+            radius=34,
+            bubble_host=target,
+            ambient=True,
+        )
+    elif kind == "spell_ash":
+        await rcon.command(f"execute at {target} run particle minecraft:lava ~ ~1 ~ 1.6 0.6 1.6 0.1 35 force")
+        await strike("minecraft:mining_fatigue 6 0")
+    elif kind == "spell_collapse":
+        state["phase2"] = True
+        x, y, z = npc_pos
+        await rcon.command(f"execute in {dim} run particle minecraft:dragon_breath {x:.1f} {y + 1:.1f} {z:.1f} 2.0 1.5 2.0 0.08 90 force")
+        await rcon.command(f"execute in {dim} run playsound minecraft:entity.ender_dragon.growl master @a[distance=..48] {x:.1f} {y:.1f} {z:.1f} 0.7 1.1")
+        await rcon.command(f"effect give {target} minecraft:strength 30 0 true")
+        await rcon.command(f"effect give {target} minecraft:resistance 25 0 true")
+        await strike("minecraft:levitation 2 1")
+        mname = snbt_text("Void Spawn", "dark_purple", bold=False)
+        for dx in (-2, 2):
+            await rcon.command(
+                f'execute in {dim} run summon minecraft:endermite {x + dx:.1f} {y + 0.5:.1f} {z:.1f} '
+                f'{{CustomName:{mname},CustomNameVisible:1b,Tags:["mc1_minion","mc1_malrec_minion"]}}'
+            )
+        await rcon.npc_say(
+            player,
+            cfg["display_name"],
+            cfg["title"],
+            cfg["chat_color"],
+            "Witness the Collapse of the Outer Isles! Gravity itself obeys Lord Malrec!",
+            cfg["icon"],
+            to_player=player,
+            origin=target,
+            radius=36,
+            bubble_host=target,
+            ambient=True,
+        )
+    elif kind == "spell_dark":
+        await rcon.command(f"execute at {target} run particle minecraft:portal ~ ~1 ~ 1.6 1.0 1.6 0.2 45 force")
+        await strike("minecraft:darkness 4 0")
 
 
 async def trigger_merchant_retaliation(
@@ -685,8 +751,8 @@ async def trigger_merchant_retaliation(
     await rcon.command(f"effect give @e[tag=mc1_role_{npc_id},limit=1] minecraft:instant_health 1 6 true")
 
 
-async def grant_ascension_rewards(rcon: AsyncRconClient, player: str, tier: int) -> str:
-    """Award balanced 100% Vanilla Endgame prestige rewards for clearing an Ascension Trial (I..V)."""
+def ascension_rewards(player: str, tier: int, together: bool = False) -> list[tuple[str, int, str]]:
+    """(item, count, label) for clearing an Ascension Trial; more when all its foes were fought at once."""
     reward_bundles: dict[int, list[tuple[str, int, str]]] = {
         1: [
             ("minecraft:spire_armor_trim_smithing_template", 1, "Spire Armor Trim"),
@@ -716,29 +782,21 @@ async def grant_ascension_rewards(rcon: AsyncRconClient, player: str, tier: int)
             ("minecraft:netherite_scrap", 2, "2x Netherite Scrap"),
         ],
     }
-    chosen = reward_bundles.get(max(1, min(5, tier)), reward_bundles[1])
-    labels = []
-    for item_spec, cnt, label in chosen:
-        await rcon.command(f"give {player} {item_spec} {cnt}")
-        labels.append(label)
-
-    # Tier V Mythic Commemorative Lore Trophy (standard Vanilla weapon w/ signed name & lore)
-    if tier >= 5:
+    extra: dict[int, list[tuple[str, int, str]]] = {
+        2: [("minecraft:diamond", 3, "3x Diamond"), ("minecraft:golden_apple", 1, "Golden Apple")],
+        3: [("minecraft:diamond", 4, "4x Diamond"), ("minecraft:golden_apple", 2, "2x Golden Apple")],
+        4: [("minecraft:netherite_scrap", 2, "2x Netherite Scrap")],
+        5: [("minecraft:netherite_ingot", 1, "Netherite Ingot"), ("minecraft:diamond_block", 1, "Block of Diamond")],
+    }
+    prize = list(reward_bundles[tier]) + (extra.get(tier, []) if together else [])
+    if tier >= 5:  # a commemorative vanilla weapon with a signed name
         relic_name = snbt_text(f"Crownbreaker of {player}", "gold", bold=True)
         relic_lore = snbt_text("Forged for conquering Valoria Ascension Trial V", "aqua", bold=False)
-        await rcon.command(
-            f'give {player} minecraft:netherite_sword[minecraft:custom_name={relic_name},'
-            f'minecraft:lore=[{relic_lore}],minecraft:enchantments={{"minecraft:sharpness":4,"minecraft:unbreaking":3}}] 1'
-        )
-        labels.append(f"Crownbreaker of {player}")
-
-    await rcon.command(
-        f"execute at {player} run playsound minecraft:ui.toast.challenge_complete master {player} ~ ~ ~ 0.9 1.0"
-    )
-    await rcon.command(
-        f"execute at {player} run particle minecraft:totem_of_undying ~ ~1.5 ~ 1.0 1.0 1.0 0.2 55 force"
-    )
-    return ", ".join(labels)
+        prize.append((
+            f"minecraft:netherite_sword[minecraft:custom_name={relic_name},minecraft:lore=[{relic_lore}],"
+            'minecraft:enchantments={"minecraft:sharpness":4,"minecraft:unbreaking":3}]', 1, f"Crownbreaker of {player}",
+        ))
+    return prize
 
 
 async def grant_nemesis_revenge_bonus(

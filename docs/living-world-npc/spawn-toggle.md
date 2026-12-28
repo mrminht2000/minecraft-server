@@ -152,7 +152,8 @@ from someone else's Carpet bot: leave it untouched rather than deleting by name.
   player's pack whose start is unconfirmed (`cave_claims`) is resolved first and blocks the
   acknowledgment while its result is unknown. The glowing marks of rare veins are removed.
 - Experience of hired companions (`companion_bonds`) is kept.
-- Offers, trials, wake queues, chat sessions and pending divine/build requests are
+- A running trial waits ten minutes at its wave, like a lost one.
+- Offers, wake queues, chat sessions and pending divine/build requests are
   discarded. No automatic re-hire or replay when OFF.
 
 These are existing SaveGuard/NBT and SQLite/command-ledger durability conventions,

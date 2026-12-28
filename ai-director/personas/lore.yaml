@@ -291,8 +291,8 @@ npcs:
     does: "is the herald who opens the Ascension Trials"
     job: "I am Valen, herald of the Ascension Trials. Say 'start trial' and I call foes to test thee; there are five, each harder."
     past: "I failed my own first trial. I returned the next morning. That is the whole secret."
-    trial: "The Ascension Trial has five steps, each harder: win trims, gems, and at the top a Heavy Core. Say 'start trial' and I open it."
-    trial_lost: "If thou fallest, the trial is over and thy goods lie where thou fell. Mend thy armor and try again as soon as thou wilt."
+    trial: "Five trials, each harder: trims, gems, at the top a Heavy Core. Stand where thou wouldst fight and say 'start trial'; I judge the ground first."
+    trial_lost: "If thou fallest, the trial waits ten minutes at the wave thou hadst reached. Fetch thy goods, then say 'start trial'."
 
 # Rules of the realm that any NPC can explain. `triggers`: words that make a question about it (English and Vietnamese).
 realm:
@@ -322,10 +322,13 @@ realm:
     fact: "Cedric, Freya, Lyra and Orin have paid tasks. Aldric keeps the ledger of those you took."
   trial:
     triggers: ["trial", "trials", "thử thách", "reward for tier", "phần thưởng bậc"]
-    fact: "An Ascension Trial has five steps, each harder: win trims, gems, and at the top a Heavy Core. Orin and Valen open them."
+    fact: "Five Ascension Trials, each harder: trims, gems, at the top a Heavy Core. Orin, Valen or Aetherion open one where you stand."
+  trial_waves:
+    triggers: ["how many waves", "what waves", "trial work", "all at once", "bao nhiêu lượt", "mấy lượt", "cùng một lúc"]
+    fact: "Trial foes come in waves, with a breath before a boss. Say 'start trial all at once' to meet them together for more."
   trial_lost:
     triggers: ["thua thì sao", "if i lose", "what if i fail", "nếu thua", "lỡ thua"]
-    fact: "Lose a trial and it simply ends. You may try again at once, but your goods lie where you fell."
+    fact: "Lose a trial and it waits ten minutes at the wave you reached. Fetch your goods, then say 'start trial'."
   danger:
     triggers: ["dangerous", "danger", "is it safe", "nguy hiểm", "có an toàn", "an toàn không"]
     fact: "Outlaws prowl by day and by night. Hang a Bell at home, keep ten paces from one who only threatens, and fight only what you can beat."

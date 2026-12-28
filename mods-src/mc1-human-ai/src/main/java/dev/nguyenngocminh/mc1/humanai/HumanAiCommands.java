@@ -387,6 +387,27 @@ public final class HumanAiCommands {
                                         )
                                 )
                         )
+                        .then(Commands.literal("arena")
+                                .then(Commands.argument("x", IntegerArgument.integer())
+                                        .then(Commands.argument("y", IntegerArgument.integer())
+                                                .then(Commands.argument("z", IntegerArgument.integer())
+                                                        .then(Commands.argument("radius", IntegerArgument.integer(4, 96))
+                                                                .executes(ctx -> doReply(ctx.getSource(), TrialArena.check(
+                                                                        ctx.getSource().getLevel(),
+                                                                        new net.minecraft.core.BlockPos(IntegerArgument.getInteger(ctx, "x"), IntegerArgument.getInteger(ctx, "y"), IntegerArgument.getInteger(ctx, "z")),
+                                                                        Math.min(24, IntegerArgument.getInteger(ctx, "radius")))))
+                                                                .then(Commands.argument("seconds", IntegerArgument.integer(0, 3600))
+                                                                        .executes(ctx -> doReply(ctx.getSource(), TrialArena.hold(
+                                                                                ctx.getSource().getLevel(),
+                                                                                new net.minecraft.core.BlockPos(IntegerArgument.getInteger(ctx, "x"), IntegerArgument.getInteger(ctx, "y"), IntegerArgument.getInteger(ctx, "z")),
+                                                                                IntegerArgument.getInteger(ctx, "radius"),
+                                                                                IntegerArgument.getInteger(ctx, "seconds"))))
+                                                                )
+                                                        )
+                                                )
+                                        )
+                                )
+                        )
                         .then(Commands.literal("warn")
                                 .then(Commands.argument("player", StringArgument.word())
                                         .then(Commands.argument("ticks", IntegerArgument.integer(BigMovePolicy.MIN_WARN_TICKS, BigMovePolicy.MAX_WARN_TICKS))
