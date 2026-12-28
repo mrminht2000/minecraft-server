@@ -1,0 +1,137 @@
+name: Live NPC simulation
+
+# Starts the real server (same image, mods and director as production, but an empty world and no secrets) and
+# lets real protocol clients play with the NPCs. Runs only on sim/** branches; results are committed to
+# sim-results/ on that branch. It never touches production.
+on:
+  push:
+    branches: ["sim/**"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live-sim-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      suites: ${{ steps.s.outputs.suites }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: s
+        run: echo "suites=$(python3 -c 'import json;print(json.dumps(json.load(open("scripts/live-sim/suites.json"))))')" >> "${GITHUB_OUTPUT}"
+
+  sim:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        include: ${{ fromJson(needs.plan.outputs.suites) }}
+    env:
+      SIM_DATA: ${{ github.workspace }}/sim-data
+      SIM_OUT: ${{ github.workspace }}/sim-results/${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build the jar when the source is newer
+        run: |
+          if ! bash scripts/mod-jar-rev.sh --check; then
+            python3 scripts/validate-and-build-pack.py --mc-version "$(grep -E '^MC_VERSION=' .env.example | cut -d= -f2)" \
+              --server-classpath "${RUNNER_TEMP}/cp"
+            MC_CLASSPATH_DIR="${RUNNER_TEMP}/cp" BUILD_CPUS=3 BUILD_MEM=4g bash scripts/build-human-ai-mod.sh
+          fi
+
+      - name: Start server and director
+        env:
+          LEVEL: ${{ matrix.level || 'flat' }}
+          SEED: ${{ matrix.seed || '20261228' }}
+          DIRECTOR: ${{ matrix.director || 'on' }}
+        run: |
+          mkdir -p "${SIM_DATA}" "${SIM_OUT}" sim-ai && chmod -R 777 "${SIM_DATA}" sim-ai
+          PW=$(openssl rand -hex 16); echo "::add-mask::${PW}"; echo "RCON_PASSWORD=${PW}" >> "${GITHUB_ENV}"
+          grep -vE '^(RCON_PASSWORD|VELOCITY_SECRET|WORLD_SEED|WHITELIST_USERS|OPS_USERS)=' .env.example \
+            | sed -E 's/^(AI_WORKER_(MIRA|TOMAS|ODETTE|DORIN|KESTREL)|AI_COMPANION_V2|BRAM_CONTRACT_V2|BRAM_MOVE_ENABLED|MC1_COMPANION_PVP)=.*/\1=true/' > .env
+          { echo "RCON_PASSWORD=${PW}"; echo "VELOCITY_SECRET=$(openssl rand -hex 16)"; echo "WORLD_SEED=${SEED}"; cat scripts/live-sim/env/${{ matrix.name }}.env 2>/dev/null || true; } >> .env
+          grep -vx 'fabricproxy-lite' mods/server-mods.txt > sim-mods.txt
+          cat > sim-compose.yml <<YML
+          services:
+            mc:
+              ports: !override ["127.0.0.1:25565:25565", "127.0.0.1:25575:25575"]
+              environment:
+                ENABLE_WHITELIST: "FALSE"
+                ENFORCE_WHITELIST: "FALSE"
+                RESOURCE_PACK: ""
+                RESOURCE_PACK_SHA1: ""
+                LEVEL_TYPE: "minecraft:${LEVEL}"
+              volumes: !override
+                - ${SIM_DATA}:/data
+                - ./config:/config:ro
+                - ./mods-custom:/mods:ro
+                - ./sim-mods.txt:/extras/server-mods.txt:ro
+                - ./blueprints:/extras/blueprints:ro
+            ai-director:
+              volumes: !override
+                - ${SIM_DATA}:/mc-data
+                - ./sim-ai:/data/ai-director
+          YML
+          docker network create dokploy-network || true
+          DC="docker compose -f docker-compose.yml -f sim-compose.yml"
+          ${DC} up -d mc
+          for i in $(seq 1 90); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' "$(${DC} ps -q mc)")" = healthy ] && break; sleep 5
+          done
+          ${DC} exec -T mc rcon-cli list
+          sudo chmod -R a+rwX "${SIM_DATA}"
+          # Packet ids of this exact version, written by the server's own report generator
+          SRV=$(find "${SIM_DATA}" -maxdepth 3 -name '*server*.jar' -size +20M | head -1); echo "server jar: ${SRV}"
+          docker run --rm --user 0 -v "${SRV}:/s.jar:ro" -v "${RUNNER_TEMP}:/o" -w /tmp --entrypoint java itzg/minecraft-server:java25 \
+            -DbundlerMainClass=net.minecraft.data.Main -jar /s.jar --reports --output /o/gen > /dev/null
+          cp "${RUNNER_TEMP}/gen/reports/packets.json" sim-results/packets.json
+          if [ "${DIRECTOR}" = on ]; then ${DC} up -d --build --no-deps ai-director; sleep 15; fi
+
+      - name: Run suite
+        timeout-minutes: 35
+        run: python3 scripts/live-sim/sim.py ${{ matrix.name }} | tee "${SIM_OUT}/run.txt"
+
+      - name: Collect logs
+        if: always()
+        run: |
+          DC="docker compose -f docker-compose.yml -f sim-compose.yml"
+          ${DC} logs --no-color --no-log-prefix ai-director 2>&1 | tail -3000 > "${SIM_OUT}/director.log" || true
+          sudo cat "${SIM_DATA}/logs/latest.log" 2>/dev/null | grep -v 'RCON' | tail -4000 > "${SIM_OUT}/server.log" || ${DC} logs --no-color mc | tail -300 > "${SIM_OUT}/server.log"
+          sudo cp "${SIM_DATA}"/crash-reports/*.txt "${SIM_OUT}/" 2>/dev/null || true
+          # Passwords of this throw-away server must not end up in the results either
+          sed -i "s/${RCON_PASSWORD:-none}/<hidden>/g" "${SIM_OUT}"/* || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sim-${{ matrix.name }}
+          path: sim-results
+
+  commit:
+    needs: sim
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/download-artifact@v4
+        with:
+          path: sim-results
+          pattern: sim-*
+          merge-multiple: true
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A sim-results && git commit -q -m "sim: results of ${GITHUB_SHA::7}" && git push origin "HEAD:refs/heads/${GITHUB_REF_NAME}"
