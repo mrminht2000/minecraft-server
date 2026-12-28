@@ -37,7 +37,7 @@ flowchart TD
 
 ### 2.3 Enchanted Trident & Fire Charge (`Corvus`, `Sir Garrick`, `Ignis`)
 - **Trident (`Items.TRIDENT`)**: Giữ kéo đủ `11 tick`, khóa chính xác góc ngắm đón đầu (`leadAim`), buông ném (`releaseUsingItem`); với `Loyalty II` đinh ba tự bay về tay; hồi chiêu `5.25s`.
-- **Fire Charge (`Items.FIRE_CHARGE`)**: Tạo thực thể `SmallFireball(level, bot, dir)` thật, bắn phá khiên/ép góc người chơi đang cố thủ, **trừ số lượng thật** (`stack.shrink(1)`), hồi chiêu `6.5s`, lấy đà `1s`.
+- **Fire Charge (`Items.FIRE_CHARGE`)**: Tạo thực thể `SmallFireball(level, bot, dir)` thật, bắn phá khiên/ép góc người chơi đang cố thủ, **trừ số lượng thật** (`stack.shrink(1)`), hồi chiêu `6.5s`, lấy đà `1s`. Cầu lửa của NPC không đốt khối nào (bản gốc đốt chỗ trúng, kể cả khi tắt `mob_griefing`).
 - **Ưu tiên phản công**: Nếu Trident hoặc Fire Charge đang sẵn sàng ở tầm `5–19m`, NPC sẽ **phản công trước** rồi mới giơ khiên thủ tên trong lúc hồi chiêu.
 
 ### 2.4 Multishot Crossbow + Tipped Arrows (`Vexia`, `Duskshot`, Harness Unlock)
@@ -76,7 +76,20 @@ flowchart TD
 
 ## 3. Tự Học Chiến Thuật (Combat Harness v4.6) & Dynamic Elo
 
-### 3.1 Đường cong Độ khó theo Thế giới + Dynamic Elo
+### 3.1 Lực chiến và nhóm độ khó (`MC1_PVP_POWER=true`, mặc định)
+Đối thủ PvP được trang bị theo **lực chiến** của người chơi ([combat_power.py](../../ai-director/src/combat_power.py)), không theo `gear_tier`. Bộ sắt trơn, kiếm sắt, khiên và 1 táo vàng là 100 điểm.
+
+- `player_power()` lấy bộ đồ mạnh nhất trong 10 phút gần đây (mỗi người được xem 1 lần mỗi phút), nên cởi giáp trước trận không có tác dụng.
+- Mục tiêu người chơi thắng theo nhóm (`difficulty` trong `roaming_npcs.yaml`): `easy` 70%, `medium` 58%, `hard` 45%, `boss` 35%. Độ khó của thế giới không đổi các mục tiêu này.
+- `build_loadout()` ([combat_kits.py](../../ai-director/src/combat_kits.py)) chọn trong các bộ soạn sẵn (9 mức giáp, 9 mức vũ khí, lệch nhau tối đa 1 mức), giữ đúng loại vũ khí của NPC, rồi chỉnh máu, sát thương và tốc độ đánh tối đa 10%. Chỉ người chơi yếu hơn bộ yếu nhất mới gặp đối thủ bị giảm nhiều hơn (tới 40%).
+- Số riêng của từng NPC trong `roaming_npcs.yaml`, lấy từ các trận đo trên server thật: `power_factor` (kỹ năng, tầm đánh, mánh), `pvp_health` (máu gốc, mặc định 24), `pvp_damage` (sát thương gốc khi cầm vũ khí tốt nhất, chỉ cho NPC có vũ khí quá nhẹ như giáo), `growth` (theo người chơi nhanh hay chậm). Đổi đòn đánh của một NPC thì phải đo lại các số này.
+- Đồ rơi là đồ NPC đang mặc.
+- **Phong độ** −8% tới +8% mỗi lần gặp: từ 3% trở lên có câu nói (`form_line`), động tác và hạt; phần thưởng tăng giảm theo.
+- **Chỉnh dần**: ngoài khoảng thắng 45–65% trong 10 trận gần nhất thì 2% mỗi trận, tối đa 8%; trong khoảng đó thì trở dần về 0.
+- NPC học bằng mánh và vật dụng, không cộng máu theo cấp thích nghi hay bậc Nemesis. Riêng Kaelen, Ignis, Valkyr, Malrec mạnh thêm tới 10% khi đã bị hạ nhiều lần.
+- Đấu tập, đồng đội được thuê và NPC thân thiện vẫn dùng cách tính cũ bên dưới. `MC1_PVP_POWER=false` đưa mọi NPC về cách cũ.
+
+### 3.1b Cách tính cũ: Độ khó theo Thế giới + Dynamic Elo
 | Độ khó thế giới | Tỉ lệ thắng mục tiêu của Player | Biên độ Dynamic Elo | Cơ chế chống "vô đối" ở Hard/Hardcore |
 |---|---:|---:|---|
 | `Easy` | **70%** | `±16%` | Scale chỉ số NPC dịu xuống khi người chơi mới chết nhiều |
@@ -162,7 +175,7 @@ Ngăn chặn hoàn toàn tình trạng người chơi treo máy / chạy farm t�
 
 ---
 
-## 7. Thang bậc, tha mạng và chia thưởng
+## 8. Thang bậc, tha mạng và chia thưởng
 
 - **Bậc** (`pvp_ranks`): Recruit (nhóm Dễ), Warrior (+ Vừa), Veteran (+ Khó, lực chiến từ 190), Legend (+ Boss, từ 280). Lên bậc cần 2, 3, 3 trận thắng nhóm tương ứng; thắng cùng người khác tính theo phần sát thương tự gây. Không tụt bậc. Lần đầu chạy, bậc lấy từ `match_history`. Trial và đấu tập không tính.
 - **Ai xuất hiện**: rút nhóm theo tỉ lệ thắng 10 trận gần nhất, rồi mới áp dụng vùng, giờ, thời gian chờ và Nemesis bên trong nhóm. Thua 2 trận liền: 1 giờ chỉ có NPC thân thiện tới, lần sau nhóm dễ hơn một nấc. Boss chỉ gọi thách đấu từ xa (`accept` trong 1 phút). Crimson Hunt, tổ đội và phục kích dùng cùng luật, không có boss.

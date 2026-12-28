@@ -15,6 +15,9 @@ from typing import Any
 from .combat_harness import counter_items
 from .combat_power import npc_power, piece_points, power_of, weapon_dps
 
+# Measured in 3,574 fights: at equal scores an NPC falls behind as the kits get better. `growth` of an NPC replaces it:
+# helpers of a fixed strength, like the wraiths of Kaelen, count for less against a better player
+GROWTH = {"sword": 0.015, "trident": 0.07, "axe": 0.13, "spear": 0.07}
 FINE_TUNE = 0.10  # health, damage and attack speed move by this share at most
 _WORN = ("chest", "legs", "feet")  # the helmet stays off so that the face is visible; its armour points count
 _PIECE = {"head": "helmet", "chest": "chestplate", "legs": "leggings", "feet": "boots"}
@@ -87,7 +90,7 @@ def _score(cfg: dict[str, Any], step: tuple[int, int], tune: float = 0.0) -> flo
         if slot in _WORN and material:
             toughness += tough
             prot += protection
-    dps = weapon_dps(*_split(weapon_at(cfg["equipment"]["mainhand"], weapon_step)))
+    dps = weapon_dps(*_split(weapon_at(cfg["equipment"]["mainhand"], weapon_step)), pvp_damage(cfg, weapon_step) - 1.0)
     health = pvp_health(cfg) * (1 + tune) + 8.0 * _apples(cfg, weapon_step)
     return power_of(dps * (1 + tune) ** 2, health, armor, toughness, prot)
 
@@ -96,10 +99,23 @@ def pvp_health(cfg: dict[str, Any]) -> float:
     return float(cfg.get("pvp_health", 24))
 
 
+def pvp_damage(cfg: dict[str, Any], weapon_step: int) -> float:
+    """Base damage under the weapon (a player has 1). `pvp_damage` is what it reaches with the best weapon: more only where
+    the weapon itself is too light for the best armour, like the spear."""
+    return round(1.0 + (float(cfg.get("pvp_damage", 1)) - 1.0) * weapon_step / 8, 1)
+
+
 def _apples(cfg: dict[str, Any], weapon_step: int) -> int:
     if weapon_step == 0:
         return 0
     return 1 if weapon_step < 4 or cfg.get("combat_style") in _ONE_APPLE else 2
+
+
+def npc_goal(cfg: dict[str, Any], player_power: float, *, group: str | None = None, form: float = 0.0, nudge: float = 0.0, share: float = 1.0) -> float:
+    """The power this NPC needs. `power_factor` is its own measured correction: skill, reach and tricks are not in the score."""
+    goal = npc_power(player_power, group or cfg["difficulty"], form=form, nudge=nudge, share=share)
+    kind = _split(cfg["equipment"]["mainhand"])[0].rpartition("_")[2]
+    return goal * float(cfg.get("power_factor", 1.0)) * (player_power / 309.0) ** float(cfg.get("growth", GROWTH[kind]))
 
 
 def build_loadout(
@@ -115,7 +131,7 @@ def build_loadout(
 ) -> tuple[dict[str, str], dict[str, str], dict[str, Any]]:
     """(equipment, hotbar, stats) of a PvP opponent for a player of this power. `stats["power"]` is what it really has,
     `stats["fine_tune"]` the share by which health, damage and attack speed were moved to get there."""
-    goal = npc_power(player_power, group or cfg["difficulty"], form=form, nudge=nudge, share=share) * float(cfg.get("power_factor", 1.0))
+    goal = npc_goal(cfg, player_power, group=group, form=form, nudge=nudge, share=share)
     ranked = sorted(_KITS, key=lambda k: abs(_score(cfg, k) / goal - 1.0))
     equal = [k for k in ranked[:3] if _score(cfg, k, -FINE_TUNE) <= goal <= _score(cfg, k, FINE_TUNE)] or ranked[:1]
     kit = random.Random(seed).choice(equal)
@@ -145,7 +161,7 @@ def build_loadout(
         **cfg,
         "max_health": round(pvp_health(cfg) * (1 + tune), 1),
         "bonus_armor": piece_points(_ARMOR_STEPS[armor_step][0][0], "helmet")[0],
-        "player_attack_damage": 1.0,
+        "player_attack_damage": pvp_damage(cfg, weapon_step),
         "fine_tune": tune,
         "power": round(_score(cfg, kit, tune), 1),
     }

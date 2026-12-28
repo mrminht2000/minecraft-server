@@ -90,6 +90,10 @@ jobs:
               volumes: !override
                 - ${SIM_DATA}:/mc-data
                 - ./sim-ai:/data/ai-director
+                - ./scripts/live-sim/director-clock:/simclock:ro
+              environment:
+                PYTHONPATH: /simclock
+                SIM_RATE: '\${SIM_RATE:-1}'
           YML
           docker network create dokploy-network || true
           DC="docker compose -f docker-compose.yml -f sim-compose.yml"
@@ -114,6 +118,7 @@ jobs:
         run: |
           DC="docker compose -f docker-compose.yml -f sim-compose.yml"
           ${DC} logs --no-color --no-log-prefix ai-director 2>&1 | tail -3000 > "${SIM_OUT}/director.log" || true
+          ${DC} logs --no-color --no-log-prefix ai-director 2>&1 | grep 'Spawned adaptive' > "${SIM_OUT}/spawns.log" || true
           sudo cat "${SIM_DATA}/logs/latest.log" 2>/dev/null | grep -v 'RCON' | tail -4000 > "${SIM_OUT}/server.log" || ${DC} logs --no-color mc | tail -300 > "${SIM_OUT}/server.log"
           sudo cp "${SIM_DATA}"/crash-reports/*.txt "${SIM_OUT}/" 2>/dev/null || true
           # Passwords of this throw-away server must not end up in the results either

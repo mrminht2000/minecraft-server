@@ -9,6 +9,7 @@ npcs:
   icon: 🗡
   tier: 1
   difficulty: easy
+  power_factor: 0.99
   spawn_weight: 35
   is_bandit: true
   initial_stance: warning
@@ -125,6 +126,7 @@ npcs:
   icon: ⚔
   tier: 2
   difficulty: medium
+  power_factor: 0.9
   spawn_weight: 30
   is_bandit: true
   initial_stance: warning
@@ -251,6 +253,7 @@ npcs:
   icon: 🏹
   tier: 3
   difficulty: hard
+  power_factor: 0.66
   spawn_weight: 20
   is_bandit: true
   initial_stance: warning
@@ -374,6 +377,10 @@ npcs:
   icon: ♛
   tier: 4
   difficulty: boss
+  power_factor: 1.33
+  growth: 0.22
+  pvp_damage: 5
+  pvp_health: 60
   comes_back_stronger: true
   spawn_weight: 8
   is_bandit: true
@@ -594,6 +601,9 @@ npcs:
   icon: 🔥
   tier: 3
   difficulty: medium
+  power_factor: 1.05
+  pvp_damage: 3
+  pvp_health: 34
   spawn_weight: 65
   is_bandit: true
   initial_stance: warning
@@ -705,6 +715,8 @@ npcs:
   icon: 🌋
   tier: 4
   difficulty: boss
+  power_factor: 1.15
+  pvp_health: 48
   comes_back_stronger: true
   spawn_weight: 35
   is_bandit: true
@@ -837,6 +849,8 @@ npcs:
   icon: 🌌
   tier: 4
   difficulty: hard
+  power_factor: 1.2
+  pvp_health: 36
   comes_back_stronger: true
   spawn_weight: 65
   is_bandit: true
@@ -962,6 +976,9 @@ npcs:
   icon: 👁
   tier: 5
   difficulty: boss
+  power_factor: 1.31
+  pvp_damage: 4
+  pvp_health: 60
   comes_back_stronger: true
   spawn_weight: 35
   is_bandit: true
@@ -1266,6 +1283,8 @@ npcs:
   icon: 🕸
   tier: 3
   difficulty: hard
+  power_factor: 1.09
+  pvp_health: 32
   spawn_weight: 22
   is_bandit: true
   initial_stance: warning
@@ -1472,6 +1491,9 @@ npcs:
   icon: 🔱
   tier: 3
   difficulty: medium
+  power_factor: 1.24
+  growth: 0.06
+  pvp_health: 36
   spawn_weight: 14
   is_bandit: true
   initial_stance: warning
@@ -1655,6 +1677,9 @@ npcs:
   icon: 🌊
   tier: 3
   difficulty: medium
+  power_factor: 1.28
+  pvp_damage: 5
+  pvp_health: 42
   spawn_weight: 26
   spawn_cooldown_sec: 1800
   is_bandit: true
@@ -1732,7 +1757,10 @@ npcs:
   icon: 🏜
   tier: 3
   difficulty: medium
-  pvp_health: 40
+  power_factor: 1.43
+  growth: -0.05
+  pvp_damage: 14
+  pvp_health: 60
   spawn_weight: 26
   spawn_cooldown_sec: 1800
   is_bandit: true
@@ -1816,6 +1844,9 @@ npcs:
   icon: ❄
   tier: 3
   difficulty: medium
+  power_factor: 1.1
+  pvp_damage: 3
+  pvp_health: 40
   spawn_weight: 26
   spawn_cooldown_sec: 1800
   is_bandit: true
@@ -1895,6 +1926,7 @@ npcs:
   icon: 🌿
   tier: 3
   difficulty: hard
+  power_factor: 0.67
   spawn_weight: 26
   spawn_cooldown_sec: 1800
   is_bandit: true
@@ -1974,6 +2006,8 @@ npcs:
   icon: 🧪
   tier: 3
   difficulty: easy
+  power_factor: 1.43
+  pvp_health: 40
   spawn_weight: 26
   spawn_cooldown_sec: 1800
   is_bandit: true

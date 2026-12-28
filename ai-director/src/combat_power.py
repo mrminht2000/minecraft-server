@@ -97,7 +97,8 @@ def parse_items(nbt: str, depth: int) -> list[Item]:
     return items
 
 
-def weapon_dps(item: str, enchants: dict[str, int]) -> float:
+def weapon_dps(item: str, enchants: dict[str, int], bonus: float = 0.0) -> float:
+    """`bonus`: damage of the arm that swings it, above a player's."""
     material, _, kind = item.rpartition("_")
     if kind == "sword" and material in _SWORD:
         damage, speed = _SWORD[material], 1.6
@@ -111,7 +112,7 @@ def weapon_dps(item: str, enchants: dict[str, int]) -> float:
         return 0.0
     sharp = enchants.get("sharpness", 0)
     fire = {0: 0.0, 1: 0.7}.get(enchants.get("fire_aspect", 0), 1.0)
-    return (damage + (0.5 * sharp + 0.5 if sharp else 0.0)) * speed + fire
+    return (damage + bonus + (0.5 * sharp + 0.5 if sharp else 0.0)) * speed + fire
 
 
 def let_through(hit: float, armor: float, toughness: float, protection: float) -> float:
