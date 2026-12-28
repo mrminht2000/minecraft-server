@@ -53,7 +53,7 @@ flowchart TB
         LLM -.->|"All LLMs Down"| FB["Offline Fallback Engine (100% playable)"]
     end
 
-    LLM -->|"chat_combo (<= 4.2s)"| GW["mllm-gateway (qwen4-35b-npc)<br/>Prefix Cache TTFT ~30-250ms"]
+    LLM -->|"chat_combo (<= 6s)"| GW["mllm-gateway (qwen4-35b-npc)<br/>Prefix Cache TTFT ~30-250ms"]
     LLM -->|"failover & reasoning_combo"| NR["9Router Container<br/>Claude / GPT / Gemini / Qwen Thinking"]
 ```
 
@@ -125,7 +125,7 @@ sequenceDiagram
     WD->>WD: Kiểm tra Focus (góc nhìn / @tag) & Rate-limit
     WD->>MC: Hiển thị bong bóng 3D "..." đang suy nghĩ
     WD->>MEM: Lấy FTS5 memories + Relationship + Grudge + Quests + World Context
-    alt Online (timeout <= 4.2s)
+    alt Online (timeout <= 6s)
         WD->>LLM: System Prompt cố định (Prefix Cache Hit) + Context + Schema
         LLM-->>WD: JSON {speech, emotion, action, reputation_delta, memory_note}
     else Timeout / Circuit Open / Offline
@@ -169,6 +169,6 @@ sequenceDiagram
 | Chỉ số | Giá trị đo thực tế | Ghi chú |
 |---|---|---|
 | **Server Tick Time (MSPT)** khi 2–3 Bot PvP cường độ cao (Ngựa + Wind Charge + Mace + Trident + Cleric) | **`6.5 – 9.6 ms`** (`20.0 TPS`, mục tiêu `< 50 ms`) | Đo trực tiếp bằng `/tick query` trong bài test Bot-vs-Bot |
-| **Chat Latency (Warm Prefix Cache, `qwen4-35b-npc`)** | **`1.1 – 1.6 giây`** (TTFT `30–250 ms`) | Trần cứng `4.2s`, quá ngưỡng tự chuyển Offline Brain |
+| **Chat Latency (Warm Prefix Cache, `qwen4-35b-npc`)** | **`1.1 – 1.6 giây`** (TTFT `30–250 ms`) | Trần cứng `6s`, quá ngưỡng tự chuyển Offline Brain |
 | **PicoLimbo RAM / CPU** | **`~700 KiB RAM` / `0.00% CPU`** | Giữ kết nối player không bị disconnect khi `mc-1` restart |
 | **Khả năng chịu lỗi (Resilience)** | **100% vận hành khi mất mọi LLM** | Offline Fallback Engine + Offline Harness Keep-or-Mutate |

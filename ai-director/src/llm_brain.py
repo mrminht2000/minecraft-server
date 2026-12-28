@@ -30,6 +30,12 @@ from openai import AsyncOpenAI
 from .config import Settings
 
 log = logging.getLogger("mc1.llm")
+# One slow answer is no outage: only so many in a row rest a provider, and briefly. A refused connection rests it at once.
+_SLOW_IN_A_ROW = 3
+_SLOW_REST_SEC = 20
+_CHAT_BUDGET_SEC = 6.0  # the player sees "..." over the NPC meanwhile
+_FIRST_SLOT_SEC = 3.4
+
 _VIETNAMESE_LETTERS = re.compile("[ăđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]", re.IGNORECASE)
 
 THINK_BLOCK_RE = re.compile(r"<think>.*?</think>", re.DOTALL | re.IGNORECASE)
@@ -75,6 +81,7 @@ class NpcDecision:
     provider: str = "fallback"
     memory_tags: list[str] | None = None
     pin_memory: bool = False
+    stock: bool = False  # the scripted standing line, said when nothing in the message was understood
 
 
 class _KeyAccount:
@@ -184,17 +191,18 @@ class _ProviderSlot:
         self.last_latency_ms = latency_ms
         self.last_error = ""
 
-    def record_failure(self, err: str) -> None:
+    def record_failure(self, err: str, *, slow: bool = False) -> None:
         self.last_error = err[:120]
         self.consecutive_failures += 1
-        if self.consecutive_failures >= self.fail_threshold:
-            self.circuit_open_until = time.time() + self.open_sec
+        rest = min(_SLOW_REST_SEC, self.open_sec) if slow else self.open_sec
+        if self.consecutive_failures >= (max(_SLOW_IN_A_ROW, self.fail_threshold) if slow else self.fail_threshold):
+            self.circuit_open_until = time.time() + rest
             log.warning(
                 "LLM slot [%s] unavailable (%d failures: %s). Circuit OPEN for %ds -> failing over.",
                 self.name,
                 self.consecutive_failures,
                 err[:100],
-                self.open_sec,
+                rest,
             )
         else:
             log.warning("LLM slot [%s] failed (%s); failing over to next slot in combo.", self.name, err[:100])
@@ -443,7 +451,10 @@ class LLMBrain:
         def fmt(combo: list[_ProviderSlot]) -> str:
             active = [f"{p.name}:{p.status_label()}" for p in combo if p.configured]
             return " -> ".join(active) if active else "none"
-        return f"CHAT[{fmt(self.chat_combo)}] || REASONING[{fmt(self.reasoning_combo)}]"
+        n, ms = len(self.metrics_fallback_outcomes), sorted(self.metrics_llm_ms)
+        share = f" | last {n} talks: {100 * (n - sum(self.metrics_fallback_outcomes)) // n}% by the model" if n else ""
+        slow = f", 95% within {ms[int(0.95 * (len(ms) - 1))] / 1000:.1f}s" if ms else ""
+        return f"CHAT[{fmt(self.chat_combo)}] || REASONING[{fmt(self.reasoning_combo)}]{share}{slow}"
 
     async def _route_combo(
         self,
@@ -480,7 +491,7 @@ class LLMBrain:
                 if rem < 0.5:
                     break
                 has_backup = idx < (len(avail_slots) - 1)
-                slot_timeout = min(2.4, rem) if has_backup else rem
+                slot_timeout = min(_FIRST_SLOT_SEC, rem) if has_backup else rem
             if is_local_chat:
                 self._local_chat_inflight += 1
             try:
@@ -500,7 +511,7 @@ class LLMBrain:
                 return raw, slot.name
             except asyncio.TimeoutError:
                 if slot_timeout is None or slot_timeout >= 2.0:
-                    slot.record_failure(f"slot timeout ({slot_timeout:.1f}s)" if slot_timeout else "slot timeout")
+                    slot.record_failure(f"slot timeout ({slot_timeout:.1f}s)" if slot_timeout else "slot timeout", slow=True)
                 else:
                     log.debug(
                         "LLM slot [%s] timed out under short remaining budget (%.2fs) — not penalizing circuit breaker.",
@@ -526,11 +537,13 @@ class LLMBrain:
         fallback_speech: str,
         fallback_fn: Callable[[], NpcDecision] | None = None,
     ) -> NpcDecision:
-        """Real-time NPC dialogue routed strictly through `chat_combo` with a hard 4.2s latency budget!
+        """Real-time NPC dialogue routed strictly through `chat_combo` within `_CHAT_BUDGET_SEC`.
         Never falls back to slow reasoning models — if chat slots exceed budget, uses instant scripted fallback.
         """
         raw: str | None = None
         provider = "offline"
+        if history and history[0]["role"] == "assistant":  # some model servers refuse a talk the NPC began
+            history = [{"role": "user", "content": "(walks up)"}, *history]
         t_start = time.monotonic()
         llm_call_ms: float | None = None
 
@@ -538,10 +551,10 @@ class LLMBrain:
         if self._active_bark_task is not None and not self._active_bark_task.done():
             self._active_bark_task.cancel()
 
-        async def _guarded_chat() -> tuple[str | None, str]:
+        async def _guarded_chat(user_context: str = user_context) -> tuple[str | None, str]:
             nonlocal llm_call_ms
             async with self._chat_sem:
-                rem_budget = max(0.1, 4.0 - (time.monotonic() - t_start))
+                rem_budget = max(0.1, _CHAT_BUDGET_SEC - (time.monotonic() - t_start))
                 call_t0 = time.monotonic()
                 res_raw, res_provider = await self._route_combo(
                     self.chat_combo,
@@ -558,18 +571,25 @@ class LLMBrain:
                 return res_raw, res_provider
 
         try:
-            raw, provider = await asyncio.wait_for(_guarded_chat(), timeout=4.2)
+            raw, provider = await asyncio.wait_for(_guarded_chat(), timeout=_CHAT_BUDGET_SEC + 0.2)
+            left = _CHAT_BUDGET_SEC - (time.monotonic() - t_start)
+            if raw is not None and left > 1.0 and _VIETNAMESE_LETTERS.search(self._parse_decision(raw, "").speech):
+                log.info("LLM [%s] answered in Vietnamese; asking once more for English.", provider)
+                raw, provider = await asyncio.wait_for(
+                    _guarded_chat(f"{user_context}\nYour answer must be in English. Vietnamese is not allowed."), timeout=left
+                )
         except asyncio.TimeoutError:
-            log.warning("Chat LLM exceeded 4.2s real-time latency budget -> using instant scripted fallback.")
+            log.warning("Chat LLM exceeded its %.1fs budget -> using instant scripted fallback.", _CHAT_BUDGET_SEC)
             raw, provider = None, "timeout_fallback"
         finally:
             self._active_chat_requests = max(0, self._active_chat_requests - 1)
         if raw is not None:
             if llm_call_ms is not None:
                 self.metrics_llm_ms.append(max(0.0, llm_call_ms))
-            self.metrics_fallback_outcomes.append(0)
             decision = self._parse_decision(raw, fallback_speech, provider=provider)
-            if _VIETNAMESE_LETTERS.search(decision.speech or ""):  # NPCs understand Vietnamese but speak English
+            foreign = bool(_VIETNAMESE_LETTERS.search(decision.speech or ""))  # NPCs understand Vietnamese but speak English
+            self.metrics_fallback_outcomes.append(int(foreign))
+            if foreign:
                 decision.speech = fallback_fn().speech if fallback_fn is not None else fallback_speech
             return decision
 

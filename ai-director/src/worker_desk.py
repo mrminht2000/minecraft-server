@@ -25,7 +25,7 @@ import yaml
 from .combat_harness import inspect_player_gear
 from .guardrails import sanitize_player
 from .log_watcher import LogEvent
-from .fallback_engine import asks_buyer, who_sells
+from .fallback_engine import asks_buyer, is_follow_up, who_sells
 from .lore import asks_weather, chat_topic, is_question_like
 from .personality import is_guild_traitor
 from .rcon_client import MAX_RCON_CMD_BYTES, QUIET_TAG, listed_names
@@ -233,6 +233,8 @@ class WorkerDeskMixin:
             parts[-1] = f"{parts[-1]} {sentence}".strip()
         if self._wmsg("next_funds") in text:
             self._funds_asked_at[f"{ch.get('worker_type', wid)}-{p.lower()}"] = time.time()
+        if not ambient:  # also what he reports unasked: "why?" is about that
+            await self.memory.add_turn(wid, p, "assistant", " ".join(text.split()))
         host = self._worker_name(wid) if wid in self._active_workers else None
         for part in parts:
             await self.rcon.npc_say(
@@ -412,13 +414,23 @@ class WorkerDeskMixin:
 
     async def _known_line(self, npc_id: str, player: str, message: str) -> tuple[str, str]:
         """Guild facts for the prompt, and what this NPC answers from its own knowledge or in small talk ("" for neither)."""
+        facts, line = await self._known_about(npc_id, player, message)
+        if line or not is_follow_up(message):
+            return facts, line
+        # "How much?" is about what he asked just before
+        before = [t["content"] for t in await self.memory.get_recent_turns(npc_id, player, limit=4) if t["role"] == "user"]
+        if not before or before[-1].startswith("("):  # long ago
+            return facts, line
+        return await self._known_about(npc_id, player, f"{before[-1]} {message}", small_talk=False)
+
+    async def _known_about(self, npc_id: str, player: str, message: str, *, small_talk: bool = True) -> tuple[str, str]:
         facts, guide = await self._guild_directory(npc_id, player, message)
         rep = await self.memory.get_reputation(player)
         rule = self.lore.rule(npc_id, message, standing=f"{rep}, {self.memory.reputation_rank(rep)}")
         goods = self._who_sells_line(npc_id, player, message)
         if asks_buyer(message) and npc_id != "odette":
             goods = await self._hireling_line("odette", player)
-        talk = self.lore.talk(npc_id, player, message, self._pick_variant)
+        talk = self.lore.talk(npc_id, player, message, self._pick_variant) if small_talk else ""
         if talk and (asks_weather(message) or chat_topic(message) == "weather"):
             sky = (await self._build_live_world_snapshot(player))[1].get("sky", "")
             talk = f"{sky} {talk}".strip()
@@ -775,6 +787,7 @@ class WorkerDeskMixin:
                 log.warning("Chat with %s: server unreachable (%s)", wtype, exc)
                 line = self._wmsg("unreachable")
             if line:
+                await self.memory.add_turn(wid, p, "user", text)
                 await self._worker_say(p, wid, line)
 
     async def _handle_mira_chat(self, player: str, message: str) -> None:
@@ -1185,6 +1198,7 @@ class WorkerDeskMixin:
             line = self._wmsg("bram_any_chest")
         else:
             return False
+        await self.memory.add_turn("bram", p, "user", text)
         await self._worker_say(p, "bram", line)
         return True
 
@@ -1210,6 +1224,7 @@ class WorkerDeskMixin:
             log.warning("Bram's pay chest: server unreachable (%s)", exc)
             return False
         if line:
+            await self.memory.add_turn("bram", p, "user", text)
             await self._worker_say(p, "bram", line)
         return bool(line)
 
@@ -1465,10 +1480,14 @@ class WorkerDeskMixin:
         if not answer and asks_about_trade(text, wtype):
             answer = f"{self._worker_quote(wtype)} {nxt}"
         fallback = answer or self._wmsg("talk", next=self._wmsg("talk_hint") if nxt == self._wmsg("next_none") else nxt)
-        now = time.time()
-        if now - self._worker_talk_at.get(p.lower(), 0.0) < self.settings.chat_cooldown_sec:
-            return fallback  # the same limit on language model calls as for every other NPC
-        self._worker_talk_at[p.lower()] = now
+        # The same limit on language model calls as for every other NPC: a quick follow-up waits for its answer, a
+        # flood gets the plain line
+        left = self.settings.chat_cooldown_sec - (time.time() - self._worker_talk_at.get(p.lower(), 0.0))
+        if left > self.settings.chat_cooldown_sec:
+            return fallback
+        self._worker_talk_at[p.lower()] = time.time() + max(0.0, left)
+        if left > 0:
+            await asyncio.sleep(left)
         c = contract or {}
         facts += build_worker_llm_context(WorkerChatContext(
             display_name=name, worker_type=wtype, units_done=int(c.get("units", 0)), wages_paid=int(c.get("wages", 0)),
@@ -1485,9 +1504,9 @@ class WorkerDeskMixin:
                 '{"speech":"...","emotion":"friendly","action":{"tool":"none","args":{}},"reputation_delta":0,"memory_note":""}.'
                 + CONVERSATION_STYLE_RULE
             ),
-            history=await self.memory.get_recent_turns(wid, p, limit=6),
+            history=await self.memory.get_recent_turns(wid, p, limit=10),
             user_context=(
-                f"{facts}\nRates: {self._worker_quote(wtype)}\nWhat the player should do next: {nxt}\n"
+                f"{facts}\nRates: {self._worker_quote(wtype)}\nWhat the player should do next (only if he asks about the work, and never twice): {nxt}\n"
                 f"{await self._build_human_memory_block(wid, p, text)}\n"
                 f"{self._format_player_message_data(p, text)}"
             ),
@@ -1496,7 +1515,7 @@ class WorkerDeskMixin:
         speech = " ".join((decision.speech or "").split())
         if not speech or _RAW_REPLY.search(speech):
             speech = fallback
-        await self._post_chat_memory_update(wid, name, p, text, speech, decision.memory_note, apply_rep=False)
+        await self._post_chat_memory_update(wid, name, p, text, speech, decision.memory_note, apply_rep=False, record=False)
         return speech
 
     # ------------------------------------------------------------------ Mira

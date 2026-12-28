@@ -40,26 +40,28 @@ class TestA7LlmFailover(unittest.IsolatedAsyncioTestCase):
         backup = _MockSlot("backup", delay=0.05, reply='{"speech": "Backup answered cleanly!", "emotion": "friendly", "action": {"tool": "none", "args": {}}}', fail_threshold=2)
         brain.chat_combo = [primary, backup]
 
-        # Call 1: primary times out at ~2.4s -> backup responds well within 4.2s, failure count = 1
+        # Call 1: primary times out -> backup responds within the budget, failure count = 1
         t0 = time.monotonic()
         dec1 = await brain.decide("sys", [], "hello", "Fallback.")
         dt1 = time.monotonic() - t0
-        self.assertLess(dt1, 4.2)
+        self.assertLess(dt1, 6.0)
         self.assertEqual(dec1.provider, "backup")
         self.assertEqual(dec1.speech, "Backup answered cleanly!")
         self.assertEqual(primary.consecutive_failures, 1)
 
-        # Call 2: primary times out again -> circuit OPENS (consecutive_failures == 2)
-        dec2 = await brain.decide("sys", [], "hello2", "Fallback.")
-        self.assertEqual(dec2.provider, "backup")
-        self.assertGreaterEqual(primary.consecutive_failures, 2)
+        # A slow answer or two is no outage; the third in a row rests the provider, briefly
+        for word in ("hello2", "hello2b"):
+            self.assertTrue(primary.is_available())
+            self.assertEqual((await brain.decide("sys", [], word, "Fallback.")).provider, "backup")
+        self.assertFalse(primary.is_available())
+        self.assertLessEqual(primary.circuit_open_until - time.time(), 20.0)
 
-        # Call 3: primary circuit is OPEN -> skipped immediately (< 0.5s)!
+        # Call 4: primary circuit is OPEN -> skipped immediately (< 0.5s)!
         t2 = time.monotonic()
         dec3 = await brain.decide("sys", [], "hello3", "Fallback.")
         self.assertLess(time.monotonic() - t2, 0.5)
         self.assertEqual(dec3.provider, "backup")
-        self.assertEqual(primary.invocations, 2)
+        self.assertEqual(primary.invocations, 3)
 
     async def test_truncated_json_never_spoken_raw(self) -> None:
         dec1 = LLMBrain._parse_decision('{"speech": "Ah, a fine', "Safe fallback.")

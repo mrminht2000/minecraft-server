@@ -5,6 +5,7 @@ from __future__ import annotations
 import pathlib
 import re
 import tempfile
+import asyncio
 import time
 import unittest
 from pathlib import Path
@@ -814,11 +815,15 @@ class TestTalkIsNotAnOrder(WorkerCase):
 
     async def test_language_model_is_limited_like_for_other_npcs(self) -> None:
         await self.hire("dorin")
-        object.__setattr__(self.d.settings, "chat_cooldown_sec", 5.0)
+        object.__setattr__(self.d.settings, "chat_cooldown_sec", 0.5)
         self.brain.calls.clear()
-        for _ in range(6):
-            await self.say("@dorin nice weather today")
-        self.assertEqual(len(self.brain.calls), 1)
+        t0 = time.monotonic()
+        await self.say("@dorin nice weather today")
+        await self.say("@dorin and the sea?")  # a quick follow-up is answered, only later
+        self.assertEqual(len(self.brain.calls), 2)
+        self.assertGreaterEqual(time.monotonic() - t0, 0.45)
+        await asyncio.gather(*(self.say("@dorin nice weather today") for _ in range(6)))
+        self.assertLessEqual(len(self.brain.calls), 4, "a flood of messages is no flood of model calls")
 
     async def test_finn_instead_of_sera(self) -> None:
         async def ok(*_a: Any, **_k: Any) -> tuple[bool, str]:

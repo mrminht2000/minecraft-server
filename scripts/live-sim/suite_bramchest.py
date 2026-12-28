@@ -22,11 +22,21 @@ def run(sim):
     look_at_chest(sim, p, PAY)
     talk(sim, p, "pay", "this one", "10, 64, 4")
     put(sim, PAY, ("emerald", 64))
+    # a farmer changes his chest by plain words
+    hire(sim, p, "tomas", "freya", "tomas")
+    look_at_chest(sim, p, PAY)
+    talk(sim, p, "tomas-pay", "this one", "10, 64, 4")
+    look_at_chest(sim, p, FAR)
+    talk(sim, p, "tomas-change", "@tomas rương này là rương làm việc", "10, 64, 40")
+    talk(sim, p, "tomas-where", "@tomas bạn đang dùng rương nào?", "10, 64, 40")
+    talk(sim, p, "tomas-which", "@tomas đổi rương này", "pay chest' or 'this is the harvest chest")
+    talk(sim, p, "tomas-answer", "@tomas rương lương", "10, 64, 40")
     # a chest full of goods where he does not look: he says so
     stand(sim, p, 44.5, G, 14.5)
     got = talk(sim, p, "quote", "@bram build cottage", "no chest within 12 blocks|looked into 0")
     supply(sim, got, FAR)
     talk(sim, p, "still-missing", "@bram còn thiếu gì?", "Still missing.*no chest within 12 blocks of 46 64 16, \\d+ blocks")
+    talk(sim, p, "looked-where", "@bram bạn đã tìm ở đâu?", "no chest within 12 blocks of 46 64 16")
     look_at_chest(sim, p, FAR)
     talk(sim, p, "name-it", "@bram rương này là rương vật liệu", "10, 64, 40")
     stand(sim, p, 44.5, G, 14.5)
@@ -52,12 +62,7 @@ def run(sim):
     sim.check("corners-on-the-ground", sel.get("pos1") == f"60,{G - 1},0" and sel.get("pos2") == f"70,{G - 1},10", sel)
     talk(sim, p, "flatten", "@bram san phẳng khu này", "Levelling 11 by 9 by 11", ban="Still missing")
     talk(sim, p, "flatten-no", "@bram no")
-    # a farmer changes his chest by plain words
-    hire(sim, p, "tomas", "freya", "tomas")
-    look_at_chest(sim, p, PAY)
-    talk(sim, p, "tomas-pay", "this one", "10, 64, 4")
-    look_at_chest(sim, p, FAR)
-    talk(sim, p, "tomas-change", "@tomas rương này là rương làm việc", "10, 64, 40")
-    talk(sim, p, "tomas-where", "@tomas bạn đang dùng rương nào?", "10, 64, 40")
-    talk(sim, p, "tomas-which", "@tomas đổi rương này", "pay chest' or 'this is the harvest chest")
-    talk(sim, p, "tomas-answer", "@tomas rương lương", "10, 64, 40")
+    # nobody answers three questions with the same words
+    beside(sim, p, "Orin")
+    heard = [" ".join(talk(sim, p, f"orin-{i}", f"@orin {q}")) for i, q in enumerate(("chào bạn", "bạn bán giáp gì vậy?", "tôi đang xây nhà", "tell me more", "bạn không hiểu ý tôi à?"))]
+    sim.check("no-line-twice", len(set(heard)) == len(heard), heard)
