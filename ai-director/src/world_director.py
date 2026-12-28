@@ -6362,7 +6362,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         job = await self._bram_job()
         if not self._bram_is_taken(p_key, job) and (v2 or await self.get_player_pos("Bram") is None):
             await self._bring_bram(p, job[0])
-        if v2 and await self._bram_chest_turn(p, message):
+        if await self._bram_materials_turn(p, message) or (v2 and await self._bram_chest_turn(p, message)):
             self._record_reply_latency(received_at)
             return
         b_cfg = self.roaming_cfgs.get("bram", {
@@ -6516,11 +6516,11 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         elif tool == "check_status":
             note = self._builder_status_text(status_raw or "")
             if job[0]:
-                more_lines = [ln for ln in await self._bram_missing_lines() if ln != self._msg("builder_all_there")]
+                more_lines = [ln for ln in await self._bram_missing_lines(p) if ln != self._msg("builder_all_there")]
             if v2 and (question := await self._bram_asks(p)):
                 more_lines += question.split("\n")
         elif tool == "show_missing":
-            more_lines = await self._bram_missing_lines() or [self._builder_status_text(status_raw or "")]
+            more_lines = await self._bram_missing_lines(p) or [self._builder_status_text(status_raw or "")]
         elif tool == "show_outline":
             if await self.rcon.command(f"humanai builder outline {p}") != "OUTLINE":
                 speech = self._msg("builder_no_outline")
@@ -6646,7 +6646,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             length=fields.get("length", "?"), size=(fields.get("size") or size or "the marked ground").replace("x", " by "),
             mats=", ".join(kinds), start=fields.get("start", "the first corner").replace(",", " "),
         )
-        missing = self._missing_lines(fields)
+        missing = self._missing_lines(fields, p)
         if fields.get("missing") == "none":
             quote = quote.split("\n")[0]  # nothing to put into a chest any more
         more = missing if missing or mode == "bridge" else [  # an older server mod only knows the full list
@@ -6672,7 +6672,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             for item, _, n in (m.partition(":") for m in mats.split(",")) if item not in {"", "none"}
         ]
 
-    def _missing_lines(self, fields: dict[str, str]) -> list[str]:
+    def _missing_lines(self, fields: dict[str, str], player: str) -> list[str]:
         """What the owner still has to bring, as the mod counted it; [] from an older mod, which cannot tell."""
         if "missing" not in fields:
             return []
@@ -6681,10 +6681,18 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             return [self._msg("builder_all_there")]
         rest = safe_int(fields.get("missing_kinds"), 0) - len(kinds)
         more = f" {self._msg('builder_missing_more', n=rest)}" if rest > 0 else ""
-        return [self._msg("builder_missing", items=", ".join(kinds)) + more]
+        lines = [self._msg("builder_missing", items=", ".join(kinds)) + more]
+        near = re.fullmatch(r"(-?\d+),(-?\d+),(-?\d+)", fields.get("near", ""))
+        if near:  # a chest he did not look into is the usual reason: say where he looked
+            x, y, z = (int(v) for v in near.groups())
+            pos = self.player_positions.get(player)
+            way = f"{round(self._dist(pos[:3], (x, y, z)))} blocks {compass_direction(x - pos[0], z - pos[2]).lower()}" if pos else f"at {x} {y} {z}"
+            seen = safe_int(fields.get("chests"), 0)
+            lines.append(self._msg("builder_saw_chests" if seen else "builder_saw_no_chest", n=seen, start=f"{x} {y} {z}", way=way))
+        return lines
 
-    async def _bram_missing_lines(self) -> list[str]:
-        return self._missing_lines(parse_record(await self.rcon.command("humanai builder missing Bram") or ""))
+    async def _bram_missing_lines(self, player: str) -> list[str]:
+        return self._missing_lines(parse_record(await self.rcon.command("humanai builder missing Bram") or ""), player)
 
     def _builder_status_text(self, status: str) -> str:
         """`humanai builder status` in words: how far the job is and, when it rests, why and what to do."""

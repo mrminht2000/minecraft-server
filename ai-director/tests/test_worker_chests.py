@@ -5,9 +5,10 @@ from __future__ import annotations
 import time
 import unittest
 from typing import Any
+from unittest.mock import patch
 
 from src.worker_chat import (
-    asks_about_chests, detect_worker_chat_intent, is_pay_for_all, moves_to_chest, parse_place_chest, parse_same_chest, picks_chest, takes_chest_away,
+    asks_about_chests, detect_worker_chat_intent, is_pay_for_all, moves_to_chest, names_material_chest, parse_place_chest, parse_same_chest, picks_chest, takes_chest_away,
 )
 from tests.test_worker_desk import RAW, WorkerCase
 
@@ -496,6 +497,27 @@ class TestAskingAndChanging(WorkerCase):
             self.assertEqual(await self.acts(f"@tomas {q}"), [], q)
             self.assertIn("'this is the pay chest' or", self.said, q)
         self.assertEqual(await self.acts("@tomas rương lương"), ["usechest tomas-p01 pay P01"], "the answer needs no more words")
+
+    async def test_bram_takes_the_material_chest_he_is_shown_and_says_where_he_looked(self) -> None:
+        for text in ("this is the material chest", "rương này là rương vật liệu", "đổi rương làm việc sang rương này", "use this chest for materials"):
+            self.assertTrue(names_material_chest(text), text)
+        for text in ("which chest is for materials?", "this is the pay chest", "I put the materials in the chest", "đừng dùng rương vật liệu này"):
+            self.assertFalse(names_material_chest(text), text)
+        sent: list[str] = []
+
+        async def server(cmd: str, **_: Any) -> str:
+            sent.append(cmd)
+            return "SUPPLY pos=40,64,9" if cmd == "humanai builder supply P01" else ""
+        with patch.object(self.d.rcon, "command", new=server):
+            self.assertTrue(await self.d._bram_materials_turn("P01", "@bram rương này là rương vật liệu"))
+            self.assertFalse(await self.d._bram_materials_turn("P01", "@bram this is the pay chest"))
+        self.assertTrue(any("40, 64, 9" in c for c in sent))
+        self.d.player_positions["P01"] = (40.0, 64.0, 0.0, "minecraft:overworld")
+        lines = self.d._missing_lines({"missing": "oak_planks:80", "missing_kinds": "1", "chests": "0", "near": "0,64,0"}, "P01")
+        self.assertEqual(lines[0], "Still missing: 80 oak planks.")
+        self.assertIn("no chest within 12 blocks of 0 64 0, 40 blocks west", lines[1])
+        self.assertIn("into 2 chests", self.d._missing_lines({"missing": "torch:3", "chests": "2", "near": "0,64,0"}, "P01")[1])
+        self.assertEqual(len(self.d._missing_lines({"missing": "torch:3"}, "P01")), 1, "an older server mod does not say")
 
     def test_other_chests_are_none_of_his_business(self) -> None:
         for text in ("rương kho báu ở đâu?", "where is the buried treasure chest?", "what should I put in this chest?", "bỏ gì vào rương này?"):

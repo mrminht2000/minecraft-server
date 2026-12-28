@@ -33,6 +33,7 @@ from .worker_chat import (
     asks_about_chests,
     chest_role_named,
     moves_to_chest,
+    names_material_chest,
     WorkerProactiveLimiter,
     CHANGING_INTENTS,
     ForgetOrder,
@@ -1063,11 +1064,11 @@ class WorkerDeskMixin:
         open_question = time.time() - self._chest_asked_at.get(which, 0.0) < _CONFIRM_SEC
         named = chest_role_named(text, work)
         if moves_to_chest(text) or (open_question and named and is_chest_order(text) and len(text.split()) <= 6):
-            if not named and wtype != "bram":
+            if not named:
                 self._chest_asked_at[which] = time.time()
                 return self._change_chest_hint(wtype)
             self._chest_asked_at.pop(which, None)
-            role = named or "pay"
+            role = "pay" if wtype == "bram" else named
             return await self._chest_taken(p, contract, role, await self._show_chest(p, cid, role))
         if intent in {"use_chest", "mark_drop_chest"} and is_chest_order(text):
             role = parse_chest_role(text) or "drop"
@@ -1167,6 +1168,25 @@ class WorkerDeskMixin:
         except WorkerUnreachable as exc:
             log.info("Bram's contract with %s unknown: %s", p, exc)
             return ""
+
+    async def _bram_materials_turn(self, p: str, message: str) -> bool:
+        """True when the player named the chest Bram takes his materials from, or asked about his chests."""
+        text = strip_tags(message)
+        if names_material_chest(text):
+            try:
+                cell = parse_record(await self._worker_cmd(f"humanai builder supply {p}")).get("pos", "?,?,?").split(",")
+                line = self._wmsg("bram_materials", x=cell[0], y=cell[1], z=cell[2])
+            except WorkerRefused as exc:
+                line = self._refusal_line(exc)
+            except WorkerUnreachable as exc:
+                log.warning("Bram's material chest: server unreachable (%s)", exc)
+                return False
+        elif asks_about_chests(text) and not self.settings.bram_contract_v2:
+            line = self._wmsg("bram_any_chest")
+        else:
+            return False
+        await self._worker_say(p, "bram", line)
+        return True
 
     async def _bram_chest_turn(self, p: str, message: str) -> bool:
         """True when the message was about Bram's pay chest and has been answered."""

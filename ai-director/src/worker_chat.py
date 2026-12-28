@@ -494,6 +494,17 @@ def chest_role_named(message: str, work: str) -> str:
     return named or ("pay" if mentions(text, *_PAY_WORDS) else work if mentions(text, *_WORK_WORDS) else "")
 
 
+_MATERIAL_WORDS = ("material", "materials", "supply", "supplies", "build with", "building", "vật liệu", "nguyên liệu", "vật tư", "đồ xây", "làm việc", "work")
+
+
+def names_material_chest(message: str) -> bool:
+    """ "this is the material chest", "đổi rương vật liệu sang rương này", said to a builder."""
+    text = strip_tags(message)
+    return is_chest_order(text) and mentions(text, *_CHEST_WORDS) and mentions(text, *_MATERIAL_WORDS) and bool(
+        re.search(r"\b(?:this|that|here|nay|do|kia|day|sang)\b", _clean(text))
+    )
+
+
 def moves_to_chest(message: str) -> bool:
     """ "đổi rương này", "use this chest instead", "rương này là rương làm việc": a chest shall take over a role."""
     text = strip_tags(message)
