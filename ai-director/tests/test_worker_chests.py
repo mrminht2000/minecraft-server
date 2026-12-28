@@ -7,7 +7,7 @@ import unittest
 from typing import Any
 
 from src.worker_chat import (
-    detect_worker_chat_intent, is_pay_for_all, parse_place_chest, parse_same_chest, picks_chest, takes_chest_away,
+    asks_about_chests, detect_worker_chat_intent, is_pay_for_all, moves_to_chest, parse_place_chest, parse_same_chest, picks_chest, takes_chest_away,
 )
 from tests.test_worker_desk import RAW, WorkerCase
 
@@ -463,6 +463,46 @@ class TestWords(unittest.TestCase):
         for line in ("don't use this as the pay chest", "đừng dùng rương này làm rương lương", "this is not the pay chest", "đây không phải rương lương"):
             self.assertEqual(detect_worker_chat_intent(line), "chat", line)
         self.assertEqual(detect_worker_chat_intent("dùng rương này làm rương lương"), "use_chest")
+
+
+class TestAskingAndChanging(WorkerCase):
+    """How players really ask about a worker's chests and give him another one."""
+
+    async def acts(self, text: str) -> list[str]:
+        before = len(self.server.log)
+        self.said = await self.say(text)
+        return [c.split("worker ", 1)[1] for c in self.server.log[before:] if "worker usechest" in c]
+
+    async def test_he_names_his_chests_and_how_to_change_them(self) -> None:
+        await self.hire("tomas")
+        await self.d._worker_cmd("humanai worker setchest tomas-p01 pay 10 64 10")
+        for q in ("rương làm việc của bạn ở đâu?", "bạn đang dùng rương nào", "rương lương ở đâu", "which chest do you use?", "what is the work chest?"):
+            self.assertEqual(await self.acts(f"@tomas {q}"), [], q)
+            self.assertIn("10, 64, 10", self.said, q)
+            self.assertIn("this is the harvest chest", self.said, q)
+
+    async def test_the_chest_in_sight_takes_over(self) -> None:
+        await self.hire("tomas")
+        await self.d._worker_cmd("humanai worker setchest tomas-p01 pay 10 64 10")
+        for q in ("rương này là rương làm việc", "đổi rương làm việc sang rương này", "this is the harvest chest"):
+            self.assertEqual(await self.acts(f"@tomas {q}"), ["usechest tomas-p01 produce P01"], q)
+        self.assertEqual(await self.acts("@tomas đổi rương lương sang rương này"), ["usechest tomas-p01 pay P01"])
+
+    async def test_without_a_role_he_asks_which_one(self) -> None:
+        await self.hire("tomas")
+        for role in ("pay", "produce"):
+            await self.d._worker_cmd(f"humanai worker setchest tomas-p01 {role} 10 64 10")
+        for q in ("đổi rương này", "dùng rương mới này", "use this chest instead", "change chest"):
+            self.assertEqual(await self.acts(f"@tomas {q}"), [], q)
+            self.assertIn("'this is the pay chest' or", self.said, q)
+        self.assertEqual(await self.acts("@tomas rương lương"), ["usechest tomas-p01 pay P01"], "the answer needs no more words")
+
+    def test_other_chests_are_none_of_his_business(self) -> None:
+        for text in ("rương kho báu ở đâu?", "where is the buried treasure chest?", "what should I put in this chest?", "bỏ gì vào rương này?"):
+            self.assertFalse(asks_about_chests(text), text)
+            self.assertFalse(moves_to_chest(text), text)
+        for text in ("đừng đổi rương", "don't change the chest", "should I change the chest?"):
+            self.assertFalse(moves_to_chest(text), text)
 
 
 if __name__ == "__main__":

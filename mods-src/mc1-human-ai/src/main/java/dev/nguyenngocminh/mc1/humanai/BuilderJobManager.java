@@ -399,7 +399,11 @@ public final class BuilderJobManager {
         }
         wandClickCooldown.put(pKey, tickCounter);
 
+        // On grass, a flower or thin snow the ground below is meant: else the floor of a levelling lies in the air and has to be filled
         BlockPos clicked = hit.getBlockPos();
+        for (int i = 0; i < 2 && isGroundCover(level.getBlockState(clicked)); i++) {
+            clicked = clicked.below();
+        }
         if (clicked.distSqr(sp.blockPosition()) > 64.0 * 64.0) {
             sp.sendSystemMessage(
                     Component.literal("✦ Pick a corner closer to where you stand.")
@@ -444,6 +448,11 @@ public final class BuilderJobManager {
             sl.sendParticles(ParticleTypes.WAX_ON, clicked.getX() + 0.5, clicked.getY() + 1.05, clicked.getZ() + 0.5, 10, 0.3, 0.3, 0.3, 0.02);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    private static boolean isGroundCover(BlockState st) {
+        return !st.isAir() && st.getFluidState().isEmpty()
+                && (st.canBeReplaced() || st.is(net.minecraft.tags.BlockTags.FLOWERS));
     }
 
     public void onBlockBroken(Level level, BlockPos pos, BlockState state) {
