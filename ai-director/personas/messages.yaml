@@ -475,7 +475,7 @@ messages:
   worker_same_none: "There is no such chest to share yet."
   worker_change_chest: "To give me another chest, look at it and say\n'this is the pay chest' or 'this is the {work}'."
   worker_change_chest_bram: "To pay me from another chest, look at it and say 'this is the pay chest'."
-  worker_bram_any_chest: "Materials I take from any chest within 12 blocks of where I start, and what I dig up goes there too."
+  worker_bram_any_chest: "I use any chest within 12 blocks of where I start,\nfor materials and for what I dig up."
   worker_work_chest_mira: "shared chest"
   worker_work_chest_tomas: "harvest chest"
   worker_work_chest_dorin: "output chest"
