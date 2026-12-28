@@ -23,6 +23,7 @@ import yaml
 from .combat_harness import inspect_player_gear
 from .guardrails import sanitize_player
 from .log_watcher import LogEvent
+from .lore import chat_topic, is_question_like
 from .personality import is_guild_traitor
 from .rcon_client import MAX_RCON_CMD_BYTES
 from .worker_chat import (
@@ -30,10 +31,12 @@ from .worker_chat import (
     ForgetOrder,
     TunnelPart,
     WorkerChatContext,
+    _clean,
     asks_about_hiring,
     build_worker_llm_context,
     detect_worker_chat_intent,
     hiring_topics,
+    is_asking,
     is_chest_order,
     is_consent,
     is_hire_order,
@@ -72,6 +75,11 @@ _HIRE_TOOLS = {
     "hire_builder": "cedric", "hire_companion": "thorne",
 }
 _HIRED_THROUGH = {t.removeprefix("hire_").replace("builder", "bram"): m for t, m in _HIRE_TOOLS.items()}
+_ASKS_HOW = re.compile(r"^(?:how|lam sao|lam the nao|cach nao)\b|\b(?:lam sao|the nao)$")
+_HOW_TO = {  # "how do I add a second field?": the words and steps that do it
+    "add_field": "next_area", "expand_zone": "next_area", "set_pen": "tomas_need_pen", "label_chest": "next_label",
+    "allow_sell": "next_sell", "pause": "how_pause", "resume": "next_continue", "stop": "how_stop",
+}
 _BUILDER_NAMES = ("Bram", "builder", "a builder", "thợ xây", "thợ")
 _CONFIRM_SEC = 60.0
 _WAIT_SEC = 1200.0  # one game day: how long Odette waits for an answer and Kestrel for a trip
@@ -261,12 +269,18 @@ class WorkerDeskMixin:
                 return "none", {}, self._wmsg("offer_kept")
         own = next((t for t, merchant in _HIRE_TOOLS.items() if merchant == npc_id), "")
         wtype = own[len("hire_"):] if own[len("hire_"):] in _WORKER_TYPES else ""
+        if (tool in _HIRE_TOOLS or (tool == "none" and asks_about_hiring(message))) and is_asking(message) and (
+            line := self.lore.rule(npc_id, message)
+        ):
+            return "none", {}, line  # "what if Sera dies?", "how long can I hire her?": no wish to hire
         _, elsewhere = await self._guild_directory(npc_id, player, message)
         if elsewhere and (tool in _HIRE_TOOLS or (tool == "none" and asks_about_hiring(message))):
             return "none", {}, elsewhere
         if tool in _HIRE_TOOLS and tool != own:
             return "none", {}, ""  # a merchant hires out nobody but their own worker, whatever the model says
-        if not own or (tool != own and not (wtype and tool == "none" and asks_about_hiring(message))):
+        hireling = wtype or {"hire_builder": "bram", "hire_companion": "companion"}.get(own, "")
+        wanted_here = looks_for_someone(message) and hireling in hiring_topics(message)  # "is there anyone to sort my chests?"
+        if not own or (tool != own and not (tool == "none" and (wanted_here or (wtype and asks_about_hiring(message))))):
             return tool, args, ""
         if wtype and not self._is_worker_enabled(wtype):
             return "none", args, ""
@@ -338,22 +352,20 @@ class WorkerDeskMixin:
 
         Returns facts for the prompt, and the line to speak when this merchant is not the one to deal with."""
         text = strip_tags(message)
-        topics = hiring_topics(message)
+        topics = [t for t in hiring_topics(message) if t != npc_id and not (t == "companion" and npc_id in _COMPANIONS and mentions(text, npc_id))]
         hiring = asks_about_hiring(message)
         own = next((h for h, m in _HIRED_THROUGH.items() if m == npc_id), "")
-        others = [
-            cfg for nid, cfg in (*self.role_cfgs.items(), *self.roaming_cfgs.items())
-            if nid not in {npc_id, "bram", *_COMPANIONS} and mentions(text, nid)
-        ][:2]
+        others = [nid for nid in self.lore.npcs if nid not in {npc_id, *_WORKER_TYPES, "bram", *_COMPANIONS} and mentions(text, nid.split("_")[-1])][:2]
         if not topics and not hiring and not others:
             return "", ""
 
         async def about() -> list[str]:
             lines = [await self._hireling_line(h, player) for h in topics[:2]]
-            for cfg in others:
-                nid = str(cfg["id"])
+            for nid in others:
                 where = f" {self._merchant_whereabouts(player, nid)}" if nid in self.role_cfgs else ""
-                lines.append(f"{cfg['display_name']}, {str(cfg['title']).split(' (')[0]}.{where}")
+                cfg = {**self.role_cfgs, **self.roaming_cfgs, "god_aetherion": self.god_cfg}.get(nid)
+                name = cfg["display_name"] if cfg else self._worker_name(nid)
+                lines.append(f"{name} {self.lore.about(nid)}.{where}")
             return lines
 
         known = await about()
@@ -367,10 +379,18 @@ class WorkerDeskMixin:
             return facts, ""
         if topics or others:
             # Naming someone in passing needs no answer about them; a question or a hire wish does
-            return facts, " ".join(await about()) if is_question(message) or looks_for_someone(message) else ""
+            asked = is_question(message) or looks_for_someone(message) or mentions(text, "tell me about", "kể về", "nói về")
+            return facts, " ".join(await about()) if asked else ""
         if own in _WORKER_TYPES and self._takes_work(own):
             return facts, ""  # the offer names the others too
         return facts, self._for_hire_line(npc_id, own=True)
+
+    async def _known_line(self, npc_id: str, player: str, message: str) -> tuple[str, str]:
+        """Guild facts for the prompt, and what this NPC answers from its own knowledge or in small talk ("" for neither)."""
+        facts, guide = await self._guild_directory(npc_id, player, message)
+        rep = await self.memory.get_reputation(player)
+        rule = self.lore.rule(npc_id, message, standing=f"{rep}, {self.memory.reputation_rank(rep)}")
+        return facts, rule or guide or self.lore.talk(npc_id, player, message, self._pick_variant)
 
     @staticmethod
     def _companion_choice(args: dict[str, Any], low_msg: str) -> str:
@@ -436,7 +456,7 @@ class WorkerDeskMixin:
             return False, self._wmsg("low_standing")
         unlock_key = f"worker_unlocked:{wtype}:{p.lower()}"
         if not via_merchant and not await self.memory.get_kv(unlock_key):
-            return False, self._meet_first_line(wtype)
+            return False, self._meet_first_line(p, wtype)
         await self.memory.set_kv(unlock_key, True)
         try:
             async with self._worker_lock:
@@ -445,9 +465,10 @@ class WorkerDeskMixin:
             log.warning("Hiring %s for %s: server unreachable (%s)", wtype, p, exc)
             return False, self._wmsg("unreachable")
 
-    def _meet_first_line(self, wtype: str) -> str:
-        merchant = str(self.worker_catalog.worker_types[wtype]["hired_from"]).capitalize()
-        return self._wmsg("meet_first", merchant=merchant, npc=self._worker_first_name(wtype))
+    def _meet_first_line(self, player: str, wtype: str) -> str:
+        merchant = str(self.worker_catalog.worker_types[wtype]["hired_from"])
+        line = self._wmsg("meet_first", merchant=merchant.capitalize(), npc=self._worker_first_name(wtype))
+        return f"{line} {merchant.capitalize()}: {self._merchant_whereabouts(player, merchant)}"
 
     async def _hire_worker_locked(
         self, p: str, wtype: str, want_extra: bool | None, site: list[int] | None = None
@@ -730,7 +751,13 @@ class WorkerDeskMixin:
         if wants_wand(text):
             return await self._give_surveyor_wand(p, asked=True)
         intent = detect_worker_chat_intent(text)
+        if intent not in {"confirm_yes", "confirm_no"} and (
+            chat_topic(text) in {"job", "past", "struck"} or (is_question_like(text) and self.lore.rule(wid, text))
+        ):
+            intent = "chat"  # "what can you do?", "will you sell while I'm away?": about him, not an order or a progress report
         if intent in CHANGING_INTENTS and is_question(text):
+            if contract and _ASKS_HOW.search(_clean(text)) and (how := _HOW_TO.get(intent)):
+                return self._wmsg(how)
             if contract and is_polite_request(text):
                 return self._wmsg("say_plainly")
             intent = "broker_status" if intent == "allow_sell" else "chat"
@@ -803,7 +830,7 @@ class WorkerDeskMixin:
 
     async def _worker_without_contract(self, p: str, wtype: str, text: str, intent: str) -> str:
         if not await self.memory.get_kv(f"worker_unlocked:{wtype}:{p.lower()}"):
-            return self._meet_first_line(wtype)
+            return self._meet_first_line(p, wtype) if intent != "ask_price" else await self._hireling_line(wtype, p)
         if is_start_word(text) or is_hire_order(text, (self._worker_first_name(wtype),)):
             return (await self._hire_worker(p, wtype, via_merchant=False))[1]
         if intent == "ask_price":
@@ -1307,28 +1334,32 @@ class WorkerDeskMixin:
         wtype = str(ch.get("worker_type", wid))
         name = str(ch.get("display_name", wid))
         nxt = await self._worker_next_step(contract) if contract else self._wmsg("next_trip")
-        fallback = self._wmsg("talk", next=nxt)
+        facts, answer = await self._known_line(wid, p, text)
+        fallback = answer or self._wmsg("talk", next=self._wmsg("talk_hint") if nxt == self._wmsg("next_none") else nxt)
         now = time.time()
         if now - self._worker_talk_at.get(p.lower(), 0.0) < self.settings.chat_cooldown_sec:
             return fallback  # the same limit on language model calls as for every other NPC
         self._worker_talk_at[p.lower()] = now
         c = contract or {}
-        facts = build_worker_llm_context(WorkerChatContext(
+        facts += build_worker_llm_context(WorkerChatContext(
             display_name=name, worker_type=wtype, units_done=int(c.get("units", 0)), wages_paid=int(c.get("wages", 0)),
             balance_remaining=max(0, int(c.get("funds", 0))),
             last_stop_reason=self._why_text(c["reason"]) if c.get("reason", "none") != "none" else "",
         ))
         decision = await self.brain.decide(
             system_prompt=(
+                self.lore.prompt_block(wid) +
                 f"You are {name}, {ch.get('title', 'worker')} of Valoria, hired by the player. {ch.get('personality', '')} "
-                f"Speak {'English'}. State only the facts given below; never invent numbers, "
-                "never promise an action. Reply as JSON "
+                "Speak English. About work, wages and the realm state only the facts given here; never invent numbers, "
+                "never promise an action. Small talk about yourself, the day or the weather is welcome: answer it, do not turn it "
+                "into work. Reply as JSON "
                 '{"speech":"...","emotion":"friendly","action":{"tool":"none","args":{}},"reputation_delta":0,"memory_note":""}.'
                 + CONVERSATION_STYLE_RULE
             ),
             history=await self.memory.get_recent_turns(wid, p, limit=6),
             user_context=(
                 f"{facts}\nRates: {self._worker_quote(wtype)}\nWhat the player should do next: {nxt}\n"
+                f"{await self._build_human_memory_block(wid, p, text)}\n"
                 f"{self._format_player_message_data(p, text)}"
             ),
             fallback_speech=fallback,
@@ -1408,9 +1439,12 @@ class WorkerDeskMixin:
         if intent == "approve_bell" or (at_bell and intent == "confirm_yes"):
             return await self._dorin_bell_ok(cid)
         parts = parse_tunnel_plan(text)
-        if not parts or (intent != "dig_tunnel" and is_question(text)):
+        exact = any(q.length or q.direction or q.target_y is not None for q in parts)
+        if not parts or intent in {"status", "ask_price"} or (
+            intent != "dig_tunnel" and (is_question(text) or (is_question_like(text) and not exact))
+        ):
             return ""
-        if mentions(text, "chest", "rương", "thùng") and not any(q.length or q.direction or q.target_y is not None for q in parts):
+        if mentions(text, "chest", "rương", "thùng") and not exact:
             return ""  # "put everything you dig in this chest" is no tunnel
         return await self._dorin_propose(p, contract, text, parts)
 
@@ -1779,7 +1813,7 @@ class WorkerDeskMixin:
         if is_guild_traitor(await self.memory.get_reputation(p, "valoria_guild")):
             return self._wmsg("low_standing")
         if not await self.memory.get_kv(f"worker_unlocked:kestrel:{p.lower()}"):
-            return self._meet_first_line("kestrel")
+            return self._meet_first_line(p, "kestrel") if intent != "ask_price" else await self._hireling_line("kestrel", p)
         if intent == "ask_price":
             return self._worker_quote("kestrel")
         if intent in {"status", "queue_status"}:

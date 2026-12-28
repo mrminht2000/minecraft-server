@@ -99,7 +99,8 @@ class SparMixin:
             return True
         host = str(cfg.get("mc_name", cfg["id"]))
         await self.rcon.npc_say(
-            player, cfg["display_name"], cfg["title"], cfg["chat_color"], self._msg("spar_explained"), cfg["icon"],
+            player, cfg["display_name"], cfg["title"], cfg["chat_color"],
+            self._msg("spar_explained", npc=self.roaming_cfgs.get(default_npc, {}).get("mc_name", "Garrett")), cfg["icon"],
             to_player=player, origin=host, bubble_host=host,
         )
         return True

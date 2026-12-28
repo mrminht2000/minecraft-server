@@ -27,21 +27,22 @@ _INTENT_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("approve_bell", ("approve bell", "dig under the bell", "dig near the bell", "cho dao gan chuong", "cho dao vung chuong", "duoc dao vung chuong")),
     ("set_pen", ("this is the pen", "set pen", "set the pen", "animal pen here", "chuong thu day", "day la chuong", "chon chuong", "dat chuong")),
     ("propose_layout", ("propose", "suggest layout", "storage layout", "de xuat", "chia kho", "sap xep lai kho")),
-    ("label_chest", ("this chest", "ruong nay de", "ruong nay chua", "de o ruong nay", "in this chest")),
+    ("label_chest", ("this chest", "label a chest", "label chests", "label the chest", "dan nhan", "ruong nay de", "ruong nay chua", "de o ruong nay", "in this chest")),
     ("set_pen_cap", ("gioi han chuong", "pen cap", "cap the pen", "cap pen", "max animals", "toi da chuong")),
     ("bonemeal_off", ("don t use bone meal", "do not use bone meal", "no bone meal", "stop bone meal", "disable bone meal", "without bone meal", "bonemeal off", "no bonemeal", "stop using bone meal", "stop using bonemeal", "dung dung bone meal", "khong dung bone meal", "ngung dung bone meal", "tat bone meal", "bo bone meal", "khong bon phan", "dung bon phan")),
     ("bonemeal_on", ("use bone meal", "use bonemeal", "enable bone meal", "bonemeal on", "dung bone meal", "bon phan", "bot xuong")),
     ("feeding_off", ("stop feeding", "disable feeding", "don t feed", "do not feed", "no feeding", "leave the animals", "ngung cho thu an", "dung cho thu an", "khong cho thu an", "tat cho thu an", "ngung cho an")),
     ("feeding_on", ("feed the animals", "feed animals", "start feeding", "enable feeding", "cho thu an", "cho an thu", "nuoi thu")),
-    ("add_field", ("add this field", "add field", "them ruong", "mo them ruong")),
+    ("add_field", ("add this field", "add field", "add a field", "add another field", "add a second field", "second field", "them ruong", "mo them ruong")),
     ("mine_ores_off", ("don t mine ore", "do not mine ore", "no ores", "stop mining ore", "leave ores", "leave the ores", "khong dao quang", "dung dao quang", "ngung dao quang", "de nguyen quang")),
-    ("mine_ores_on", ("mine ores", "mine ore", "dig ores", "take ores", "collect ores", "allow ores", "dao quang", "lay quang")),
+    ("mine_ores_on", ("mine ores", "mine ore", "dig ores", "take ores", "collect ores", "allow ores", "dao quang", "lay quang", "dao luon quang", "dao ca quang", "lay luon quang", "lay ca quang")),
     ("discard_cobble_off", ("keep cobble", "keep cobblestone", "don t discard cobble", "giu da vun", "khong bo da")),
-    ("discard_cobble_on", ("discard cobble", "drop cobble", "bo bot da vun", "bo da vun", "vut da vun")),
+    ("discard_cobble_on", ("discard cobble", "drop cobble", "bo bot da vun", "bo da vun", "vut da vun", "vut da cuoi", "vut bot da", "bo bot da cuoi")),
     ("dig_tunnel", ("dig tunnel", "dig stairs", "dig shaft", "dig north", "dig south", "dig east", "dig west", "excavate", "dao ham", "dao cau thang", "dao duong ham")),
     ("treasure_map", ("buried treasure map", "treasure map", "ban do kho bau", "ve ban do kho bau", "kho bau chon")),
+    ("map_fill", ("fill map", "chart area", "survey map", "map fill", "mo ban do", "ve ban do vung", "khao sat vung", "ve ban do quanh day",
+                  "ve ban do khu nay", "ban do quanh day", "map around here", "map of this area", "map this area", "chart the land")),
     ("explorer_map", ("explorer map", "structure map", "ban do chi duong", "ve ban do chi duong", "ve ban do")),
-    ("map_fill", ("fill map", "chart area", "survey map", "map fill", "mo ban do", "ve ban do vung", "khao sat vung")),
     ("guide_escort", ("guide me", "escort me", "lead me to", "dan duong", "di cung toi")),
     ("scout_hint", ("scout", "do tin", "trinh sat", "tim duong", "do tham")),
     ("reroll_quest", ("reroll task", "reroll quest", "change quest", "new task instead", "doi viec khac", "doi nhiem vu", "doi viec")),
@@ -52,10 +53,10 @@ _INTENT_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("stop", ("quit", "dismiss", "leave my service", "you can leave", "you may leave", "fire you", "you re fired", "you are fired",
               "cancel the contract", "cancel our contract", "cancel contract", "end the contract", "end our contract", "end contract",
               "nghi viec", "thoi viec", "duoi viec", "sa thai", "huy hop dong", "ket thuc hop dong", "cham dut hop dong",
-              "cho nghi", "tra do")),
-    ("pause", ("pause", "hold on", "wait here", "go home", "take a rest", "take a break", "tam dung", "dung lai", "nghi mot chut", "nghi di")),
+              "cho nghi", "tra do", "don t need you any more", "don t need you anymore", "khong can co nua", "khong can anh nua", "khong can ong nua", "khong can bac nua")),
+    ("pause", ("pause", "hold on", "wait here", "go home", "take a rest", "take a break", "tam dung", "dung lai", "nghi mot chut", "nghi di", "nghi tay", "nghi chut", "nghi mot lat")),
     ("resume", ("resume", "continue", "keep going", "keep working", "carry on", "back to work", "start again", "lam tiep", "tiep tuc",
-                "lam viec lai", "lam viec di", "bat dau lai")),
+                "lam viec lai", "lam viec di", "lam lai di", "bat dau lai")),
     ("expand_zone", ("expand", "bigger area", "widen zone", "new area", "vung moi", "khu vuc moi", "mo rong", "noi rong", "them vung")),
     ("change_task", ("switch to", "change task", "do instead", "doi viec", "chuyen sang", "lam viec khac")),
     ("ask_price", ("how much", "cost", "price", "rate", "wage", "fee", "gia bao nhieu", "bao nhieu", "ton bao nhieu", "phi")),
@@ -120,6 +121,22 @@ _NOT_AN_ORDER = re.compile(
 _HIRE_VERB = r"(?:hire|recruit|employ|thue|tuyen)"
 
 
+_SLANG = {
+    "ko": "không", "kg": "không", "hok": "không", "hông": "không", "hem": "không", "dc": "được", "đc": "được", "bn": "bao nhiêu",
+    "nhiu": "nhiêu", "ntn": "như thế nào", "thik": "thích",
+}
+
+
+def spell_out(message: str) -> str:
+    """ "bán dc bao nhiu ko" in full words. The added accents would tell the matchers that a message without any has some."""
+    low = (message or "").lower()
+    accented = _strip_vi(low) != low
+    return re.sub(
+        r"(?<![\w@])(?:" + "|".join(_SLANG) + r")(?!\w)",
+        lambda m: _SLANG[m[0].lower()] if accented else _strip_vi(_SLANG[m[0].lower()]), message or "", flags=re.IGNORECASE,
+    )
+
+
 def _clean(text: str) -> str:
     plain = _strip_vi(text or "")
     plain = re.sub(r"[^a-z0-9\s]", " ", plain)
@@ -155,8 +172,15 @@ def is_consent(message: str) -> bool:
     return True
 
 
+_NO_VI = re.compile(  # "thôi khỏi", "thôi không cần đâu", "không mua nữa": nothing but words of refusal
+    r"(?:a|o|um|uh|oh|well) (?:thoi|khong|no)|(?:thoi|khong|no) (?:nham|mac qua|dat qua|de sau|cam on|sorry|wrong|too expensive)(?: roi)?|(?:mac qua|dat qua|nham roi|too expensive) (?:thoi|khong|no)"
+    r"|(?:(?:thoi|khoi|khong|huy|no|nah)\s+)+(?:thoi|khoi|can|mua|thue|lay|dau|nua|nhe|nha|a|cam on|thanks|thank you)(?:\s+(?:dau|nua|nhe|nha|a|cam on))*"
+)
+
+
 def is_refusal(message: str) -> bool:
-    return _clean(strip_tags(message)) in _NO and not _says_right(message)
+    plain = _clean(strip_tags(message))
+    return (plain in _NO or bool(_NO_VI.fullmatch(plain))) and not _says_right(message)
 
 
 def is_start_word(message: str) -> bool:
@@ -169,7 +193,8 @@ def is_question(message: str) -> bool:
         re.match(
             r"(?:can|could|would|will|should|may|do|does|did|have|has|had|is|are|was|were|what|how|who|where|when|why|which)\b", plain
         )
-        or re.search(r"\b(?:khong|bao nhieu|the nao|o dau|gi vay|bao gio|khi nao)$", plain)
+        or re.search(r"\b(?:khong|bao nhieu|the nao|o dau|gi vay|bao gio|khi nao|lam sao|thi sao|ra sao|nhu nao|sao vay)$", plain)
+        or re.search(r"\bmấy (?:block|khối|emerald|phút|giờ|tiếng|stack|bậc)\b|\bcó nguy hiểm\b", strip_tags(message).lower())
         or re.search(r"\bchưa$", strip_tags(message).lower().strip(" .!"))
     )
 
@@ -291,21 +316,23 @@ def find_mention(message: str, *phrases: str) -> int:
 
 # Who can be hired (key = worker type, "bram" or "companion"): names, then the work people ask for.
 _HIRELINGS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
-    "mira": (("mira", "isolde"), ("storage", "storehouse", "warehouse", "sorting", "sort", "xếp kho", "xếp đồ", "dọn kho", "thủ kho")),
+    "mira": (("mira", "isolde"), ("storage", "storehouse", "warehouse", "sorting", "sort", "xếp kho", "xếp rương", "xếp đồ", "dọn kho", "thủ kho")),
     "tomas": (("tomas", "alder"), (
-        "farm", "farming", "farmer", "crops", "harvest", "herd", "nông trại", "làm ruộng", "trồng trọt", "thu hoạch", "chăn nuôi")),
-    "dorin": (("dorin", "brokk"), ("mine", "mining", "miner", "dig", "digging", "tunnel", "đào", "đào hầm", "thợ mỏ")),
+        "farm", "farming", "farmer", "crops", "harvest", "herd", "nông trại", "làm ruộng", "trồng trọt", "thu hoạch", "chăn nuôi", "trồng lúa",
+        "trồng cây", "nông dân", "làm vườn")),
+    "dorin": (("dorin", "brokk"), ("tunnels", "mine", "mining", "miner", "dig", "digging", "tunnel", "đào", "đào hầm", "thợ mỏ")),
     "kestrel": (("kestrel", "wren"), ("scout", "scouting", "explorer", "guide", "trinh sát", "dẫn đường", "tìm đường")),
     "odette": (("odette", "lucan"), ("broker", "sell my goods", "môi giới", "bán hàng")),
     "bram": (("bram", "rurik"), ("build", "building", "builder", "construction", "thợ xây", "xây nhà", "xây")),
     "companion": (("sera", "finn", "elara", "garrick"), (
-        "guard", "bodyguard", "fighter", "companion", "mercenary", "healer", "vệ sĩ", "bảo vệ", "đồng đội", "lính đánh thuê")),
+        "guard", "bodyguard", "fighter", "companion", "mercenary", "healer", "fight for me", "fights", "vệ sĩ", "bảo vệ", "đồng đội",
+        "lính đánh thuê", "đánh nhau", "đánh giỏi", "archer", "cung thủ", "hồi máu", "chữa thương")),
 }
 
 
 def looks_for_someone(message: str) -> bool:
     return asks_about_hiring(message) or bool(
-        re.search(r"\b(?:who|anyone|anybody|someone|somebody|ai)\b", _clean(strip_tags(message)))
+        re.search(r"\b(?:who|anyone|anybody|someone|somebody|ai|(?:can|tim|kiem|muon) (?:mot |1 |them |co )?(?:nguoi|tho))\b", _clean(strip_tags(message)))
     )
 
 
@@ -645,7 +672,7 @@ def parse_tunnel_plan(message: str) -> list[TunnelPart]:
         up = mentions(rest, "up", "upward", "lên")
         stairs = mentions(rest, "stair", "stairs", "staircase", "cầu thang", "bậc thang")
         down = mentions(rest, "down", "downward", "shaft", "xuống") or (stairs and not up) or target_y is not None
-        level = mentions(rest, "tunnel", "corridor", "horizontal", "hầm", "ngang", "đường", "dig", "digging", "đào")
+        level = mentions(rest, "tunnel", "corridor", "horizontal", "hầm", "ngang", "đường", "dig", "digging", "đào", "đổi hướng")
         if not (up or down or level):
             if parts and (profile or direction or length):  # "..., 2x3, hướng bắc" describes the stretch before it
                 p = parts[-1]
@@ -684,7 +711,9 @@ def detect_worker_chat_intent(message: str) -> str:
     if re.search(
         r"\bwhere (?:are|r) (?:you|u)\b|\bwhat are you (?:doing|working on|up to)\b"
         r"|\bhow (?:is|s|goes) (?:the |your |my )?(?:work|job|tunnel|digging|farm|harvest|field|sorting|trip|selling)\b"
-        r"|\bhow long (?:until|till|will|is left|left|more)\b", plain
+        r"|\bhow long (?:until|till|will|is left|left|more)\b"
+        r"|\bwhy (?:did you stop|have you stopped|are you (?:not|just|still|standing|idle|waiting|doing nothing)|aren t you|don t you work)\b"
+        r"|\bsao (?:\w+ )?(?:dung (?:roi|lai|im|yen)|khong lam|chua lam|nghi (?:roi|the))\b", plain
     ) or mentions(
         message, "tới đâu rồi", "đến đâu rồi", "làm tới đâu", "làm đến đâu", "đang ở đâu", "đang làm gì", "ở đâu rồi", "ở đâu vậy",
         "ở đâu đấy", "khi nào xong", "bao giờ xong", "bao lâu nữa",
@@ -692,10 +721,11 @@ def detect_worker_chat_intent(message: str) -> str:
         return "status"
     if not re.search(r"\b(?:gia|cost|price)\b", plain) and re.search(
         r"\bhow (?:much|many)\b.*\b(?:left|remains?|remaining|earn|earned|made|dug|sorted|harvested|so far)\b|\bhow far\b(?! is the (?:nearest|closest|next))"
-        r"|\bcon (?:lai )?bao nhieu\b|\b(?:duoc|xong|het) bao nhieu\b|\bbao nhieu\b.*\broi\b", plain
+        r"|\bcon (?:lai )?bao nhieu\b|\b(?:duoc|xong) bao nhieu\b|\bbao nhieu\b.*\broi\b", plain
     ):
         return "status"
-    if re.search(r"\b(?:how much (?:do|does|is|are|would|for|to)|prices?|costs?|rates?|gia bao nhieu|gia ca|gia the nao|ton bao nhieu|bao nhieu tien|bao nhieu emerald)\b", plain):
+    if re.search(r"\bgia (?:sao|ca|tien|bao nhieu)\b|\btinh tien (?:sao|the nao|ra sao)\b|\bluong (?:\w+ )?(?:the nao|bao nhieu|sao)\b|\bper emerald\b|\b(?:1|one|mot) emerald\b.*\bbao nhieu\b|\bemerald (?:\w+ ){1,3}may\b|\bbao nhieu (?:mot |1 )?(?:ngay|gio|tieng)\b|\b(?:het|mat|ton) bao nhieu\b(?!.*\b(?:roi|da)\b)|\bper (?:crop|block|stack|hour|day)\b"
+                 r"|\b(?:how much (?:do|does|is|are|would|for|to)|prices?|costs?|rates?|gia bao nhieu|gia ca|gia the nao|ton bao nhieu|bao nhieu tien|bao nhieu emerald)\b", plain):
         return "ask_price"
     role = parse_chest_role(message)
     if role and not re.search(r"\b(?:don t|dont|do not|not|never|isn t)\b", plain) and not mentions(message, "đừng", "không", "chưa"):
@@ -797,10 +827,10 @@ def parse_companion_order(message: str) -> str:
     """ "follow" or "dismiss" when the message clearly orders it, for a companion too far away to talk to."""
     if is_doubtful(message):
         return ""
-    if mentions(message, "dismiss", "dismissed", "go home", "end contract", "end the contract", "nghỉ đi", "về đi", "giải tán",
+    if mentions(message, "dismiss", "dismissed", "go home", "end contract", "end the contract", "nghỉ đi", "nghỉ việc", "nghỉ được rồi", "về đi", "về nhà đi", "giải tán",
                 "hủy hợp đồng", "tạm biệt"):
         return "dismiss"
-    return "follow" if mentions(message, "follow", "come", "with me", "đi theo", "theo tôi", "theo ta", "lại đây", "qua đây") else ""
+    return "follow" if mentions(message, "follow", "come", "with me", "đi theo", "theo tôi", "theo ta", "theo mình", "theo sát", "lại đây", "qua đây") else ""
 
 
 def ends_companion_contract(message: str) -> bool:
@@ -823,13 +853,16 @@ def parse_companion_renewal_turns(message: str) -> int | None:
     m_turn = re.search(r"(?:gia han|extend|renew)\s+(\d+)\s*(?:luot|turns?)?\b", plain)
     if m_turn:
         return max(1, int(m_turn.group(1)))
+    m_stay = re.search(r"\bo (?:them|lai them) (\d+) (?:luot|turns?)\b", plain)
+    if m_stay:
+        return max(1, int(m_stay.group(1)))
     # "@sera renew" alone: one turn
     return 1 if re.fullmatch(r"(?:please )?(?:gia han|extend|renew)(?: (?:the |your |my )?contract| hop dong)?(?: please| nhe| di)?", plain) else None
 
 
 _STATUS_WORDS = ("status", "how are you", "how long left", "how much longer", "how much time", "time left", "how is your health",
-                 "trạng thái", "tình hình", "còn bao lâu", "bao lâu nữa", "sao rồi", "khỏe không", "ổn không")
-_STATUS_TOPICS = ("balance", "paid", "extend", "renew", "số dư", "gia hạn")
+                 "trạng thái", "tình hình", "còn bao lâu", "bao lâu nữa", "hết hạn", "sao rồi", "khỏe không", "ổn không")
+_STATUS_TOPICS = ("balance", "paid", "extend", "renew", "số dư", "gia hạn", "do you cost", "price", "bao nhiêu tiền", "giá bao nhiêu")
 # These count only when the question is about the companion: "where can I find golden apples?" is small talk
 _STATUS_OWN = ("health", "hurt", "wounded", "apple", "apples", "potion", "potions", "level", "experience",
                "máu", "táo", "bình thuốc", "thuốc", "cấp", "kinh nghiệm", "bị thương")
