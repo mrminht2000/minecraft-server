@@ -541,6 +541,15 @@ public final class WorkerContractManager {
         return halvesIfLoaded(lvl, pos).stream().anyMatch(used::contains);
     }
 
+    /** Name of another player whose worker uses this chest, or null. */
+    public synchronized String otherOwnerOf(ServerLevel lvl, BlockPos pos, String ownerLower) {
+        String dimId = lvl.dimension().identifier().toString();
+        for (WorkerContract c : contracts.values()) {
+            if (!c.ownerLower.equals(ownerLower) && c.dimId.equals(dimId) && usesChest(lvl, c, pos)) return c.ownerName;
+        }
+        return null;
+    }
+
     private static List<BlockPos> halvesIfLoaded(ServerLevel lvl, BlockPos pos) {
         return lvl != null && lvl.isLoaded(pos) ? chestHalves(lvl, pos) : List.of(pos);
     }
@@ -554,7 +563,7 @@ public final class WorkerContractManager {
         return contracts.values().stream().anyMatch(c -> c.dropChests.stream().anyMatch(halves::contains));
     }
 
-    private static BlockPos blockInSight(ServerPlayer sp) {
+    static BlockPos blockInSight(ServerPlayer sp) {
         HitResult hr = sp.pick(6.0, 0.0f, false);
         return hr instanceof BlockHitResult bhr && hr.getType() == HitResult.Type.BLOCK ? bhr.getBlockPos() : null;
     }

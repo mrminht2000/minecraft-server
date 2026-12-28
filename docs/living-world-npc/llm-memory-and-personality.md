@@ -6,11 +6,11 @@ Tài liệu này mô tả đầy đủ kiến trúc trí tuệ của NPC: **9Rou
 
 ## 1. Kiến trúc LLM Dual-Combo & Failover ([llm_brain.py](../../ai-director/src/llm_brain.py))
 
-Hệ thống chia tách 2 tuyến (Combo) độc lập để hội thoại real-time luôn dưới `4.2s` trong khi phân tích chiến thuật sâu dùng model suy luận mạnh nhất ở nền:
+Hệ thống chia tách 2 tuyến (Combo) độc lập để hội thoại real-time luôn dưới `6s` trong khi phân tích chiến thuật sâu dùng model suy luận mạnh nhất ở nền:
 
 | Combo | Mục đích | Chuỗi ưu tiên (Failover) | Ngân sách độ trễ |
 |---|---|---|---|
-| **`chat_combo`** | Hội thoại in-game thời gian thực | `1. qwen4-35b-npc` (mllm-gateway local GPU, no-think) → `2. 9router combo-chat` (Claude / GPT / Gemini free & paid pools) → `3. Offline Fallback Engine` | **Cứng `<= 4.2s`** (trên thực tế warm cache `1.1–1.6s`) |
+| **`chat_combo`** | Hội thoại in-game thời gian thực | `1. qwen4-35b-npc` (mllm-gateway local GPU, no-think) → `2. 9router combo-chat` (Claude / GPT / Gemini free & paid pools) → `3. Offline Fallback Engine` | **Cứng `<= 6s`** (trên thực tế warm cache `1.1–1.6s`) |
 | **`reasoning_combo`** | Phân tích sau trận (`CombatHarness`) & Nén ký ức (`Memory Consolidation`) | `1. 9router combo-reasoning` → `2. qwen4-35B-A3B` (thinking) → `3. qwen4-35b-npc` → `4. Offline Optimizer` | Chạy nền bất đồng bộ qua `reflection_queue` (không ảnh hưởng chat) |
 
 ### Cơ chế tối ưu độ trễ & độ ổn định
@@ -81,7 +81,10 @@ Cài đặt tại [fallback_engine.py](../../ai-director/src/fallback_engine.py)
 - **Lời tự nói (`_tick_idle_words`, không LLM)**: khi chủ quay lại sau ít nhất 5 phút, một thợ gần đó nói một câu: đang thiếu gì hoặc vì sao dừng, nếu không thì đã làm được bao nhiêu từ lần trước, nếu không có gì mới thì chào. Đồng đội nói một câu sau khi hạ cướp hoặc lúc chạng vạng (`remarks` trong lore.yaml). Mỗi NPC cách nhau ít nhất 5 phút, trong 16 block, im lặng khi chủ đang đánh, AFK, đang trò chuyện hoặc bật `!quiet`. Vị trí lấy từ snapshot có sẵn, chỉ hỏi server khi sắp nói.
 - Chữ viết tắt (`ko`, `dc`, `bn`, `nhiu`...) được viết đủ trước khi phân tích (`spell_out`). Câu nói với người chơi khác (`Steve ơi ...`) không còn bị NPC đang ở trước mặt trả lời.
 - Dùng đúng văn phong Fantasy theo từng `npc_id` và `PersonalityProfile`, kết hợp dữ liệu thời gian thực (giờ trong game, danh vọng, danh sách hàng bán hôm nay, nhiệm vụ đang mở).
-- Khi `chat_combo` vượt `4.2s` hoặc mọi provider đều down, chuyển mượt sang Offline Brain — người chơi **không bao giờ bị kẹt hội thoại hoặc mất chức năng**.
+- Khi `chat_combo` vượt `6s` hoặc mọi provider đều down, chuyển mượt sang Offline Brain — người chơi **không bao giờ bị kẹt hội thoại hoặc mất chức năng**.
+- **AI chậm không phải AI chết**: slot đầu có `3.4s`. Chậm 3 lần liền thì nghỉ `20s`; chỉ lỗi thật (từ chối kết nối, 5xx) mới nghỉ `MLLM_CIRCUIT_OPEN_SEC`. AI trả lời tiếng Việt thì được hỏi lại một lần bằng tiếng Anh, vẫn sai mới dùng câu soạn sẵn. `!llm` cho biết bao nhiêu % câu trả lời là của AI và thời gian trả lời.
+- **Trí nhớ hội thoại**: mọi câu NPC nói với chủ đều được ghi (rương, vật liệu, báo giá, danh sách hiện bên dưới, báo cáo thợ tự nói), trừ lời tự nói. Câu NPC lặp lại chỉ đưa cho AI một lần; lượt cũ hơn 15 phút được ghi rõ là bao lâu trước.
+- **Không AI vẫn theo được câu chuyện**: "why?", "how much?", "ở đâu?" được hiểu theo câu hỏi trước. Câu giới thiệu hàng chỉ nói khi người chơi hỏi hàng; không hiểu thì NPC nói thẳng là không hiểu, không câu nào lặp lại trong cùng cuộc nói chuyện.
 - **Phiên trò chuyện (Phase I1)**: Sau khi gọi `@tên` hoặc nhìn vào NPC một lần, trong **`45s`** và bán kính **`8 block`** (thương nhân hoặc NPC thân thiện được gọi `@tên` từ xa: tới **`48 block`** trong lúc họ đang đi tới) người chơi nói tiếp không cần tag hay nhìn lại. Gọi `@tên` thương nhân hoặc NPC thân thiện trong `48 block` thì họ trả lời và đi tới; cư dân, người đang bị cướp vây và người đang giao dịch trả lời tại chỗ. Khách tới theo thư tự đi tới người gửi. Phiên kết thúc khi đi xa, hết giờ, nói lời chào tạm biệt, hoặc gọi NPC khác. Nếu có người chơi thật khác trong **`12 block`**, hệ thống tạm quay về luật cũ (`@tên` hoặc nhìn trực tiếp) để không chen ngang.
 - **God phục vụ đa người chơi (Phase I6)**: God hiện thân vật lý bên cạnh người gọi đầu tiên. Nếu người chơi khác gọi `@god` trong vòng **`60s`** kể từ lần cuối hiện thân phục vụ người trước, họ nhận lời đáp riêng dạng âm vang (đủ mọi quyền năng, giá và cooldown tương đương) mà **không kéo hay giải tán thân hình God** đang ở cạnh người đầu.
 - **Đa dạng câu thoại cố định & Tán gẫu ngữ cảnh (Phase I7)**: `encounter_line`, `death_line` (24 NPC `roaming_npcs.yaml`), `arrival_line`, `departure_line` (11 vai trò `special_roles.yaml`) nhận cả chuỗi đơn lẫn danh sách `>= 3` biến thể, chọn qua `_pick_variant` để không lặp lại câu liền trước (không gọi LLM). `_maybe_ambient_npc_banter` đọc 12 mẫu từ [ambient_banter.yaml](../../ai-director/personas/ambient_banter.yaml) (`any`/`day`/`night`/`event`, đã bỏ mẫu trời mưa không có truy vấn thời tiết thật); mẫu `event` chỉ được dùng khi `world_events` có sự kiện thật trong vòng `30 phút` gần đây.

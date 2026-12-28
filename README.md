@@ -29,7 +29,7 @@ Vanilla MC 26.4.1 Client (Zero Client Mods)
                       `ai-director` Sidecar (Python 3.12 Async)
                         ├─ WorldDirector, Personality & Hidden Grudge, Dynamic Elo & CombatHarness v4.6
                         ├─ SQLite WAL + FTS5 Memory (15 bảng)
-                        ├─ 9Router Dual-Combo LLM Router (chat_combo <= 4.2s / reasoning_combo nền)
+                        ├─ 9Router Dual-Combo LLM Router (chat_combo <= 6s / reasoning_combo nền)
                         │    • Primary: `mllm-gateway` (`qwen4-35b-npc`, Prefix Cache)
                         │    • Failover: `9router` container (Claude / GPT / Gemini / Qwen Thinking)
                         └─ 100% Offline Fallback Brain (song ngữ Anh/Việt, phủ đủ 36/36 NPC)

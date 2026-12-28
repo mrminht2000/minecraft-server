@@ -156,7 +156,7 @@ class TestPr2MustFixRegressions(unittest.IsolatedAsyncioTestCase):
             director, mem, _, _ = await make_director(pathlib.Path(td))
             try:
                 brain = LLMBrain(director.settings)
-                slot = _SlowHealthySlot(delay=1.6)
+                slot = _SlowHealthySlot(delay=2.3)
                 brain.chat_combo = [slot]
                 brain._chat_sem = asyncio.Semaphore(4)
 

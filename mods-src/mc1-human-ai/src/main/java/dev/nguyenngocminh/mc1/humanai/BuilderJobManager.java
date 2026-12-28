@@ -250,6 +250,11 @@ public final class BuilderJobManager {
         return false;
     }
     private boolean jobsStateDirty = false;
+
+    private record SupplyChest(String dimId, BlockPos pos) {}
+
+    /** The chest an owner named for the materials, used up to 64 blocks from the start of the work. */
+    private final Map<String, SupplyChest> supplyChests = new ConcurrentHashMap<>();
     private boolean bellClaimsDirty = false;
     private long tickCounter = 0L;
 
@@ -835,7 +840,7 @@ public final class BuilderJobManager {
             return "ESTIMATE ops=" + (offer.blocks() + offer.torches()) + " length=" + offer.plan().columns()
                     + " walk=" + offer.plan().columns()
                     + " start=" + s.getX() + "," + s.getY() + "," + s.getZ()
-                    + OUTLINE_FIELD + " " + BuildPreviewPolicy.missingField(need, supplies(owner.level(), owner, oKey, s))
+                    + OUTLINE_FIELD + " " + BuildPreviewPolicy.missingField(need, supplies(owner.level(), owner, oKey, s)) + searched(owner.level(), oKey, s)
                     + " mats=" + offer.material().block() + ":" + offer.blocks()
                     + (offer.torches() > 0 ? ",torch:" + offer.torches() : "");
         }
@@ -1003,19 +1008,60 @@ public final class BuilderJobManager {
         Map<String, Integer> have = supplies(level, owner, ownerLower, anchor);
         // Levelling digs first, stores it, and fills holes with dirt or cobblestone
         if (levelling) have.merge("dirt", dug + have.getOrDefault("cobblestone", 0), Integer::sum);
-        return BuildPreviewPolicy.missingField(need, have);
+        return BuildPreviewPolicy.missingField(need, have) + searched(level, ownerLower, anchor);
     }
 
-    /** Item counts in the owner's inventory and in every container the builder takes from. */
-    private Map<String, Integer> supplies(ServerLevel level, ServerPlayer owner, String ownerLower, BlockPos anchor) {
-        List<Container> stores = new ArrayList<>();
-        if (owner != null) stores.add(owner.getInventory());
+    /** Where he looked for materials, so that the owner learns when his chest was not among them. */
+    private String searched(ServerLevel level, String ownerLower, BlockPos anchor) {
+        return " chests=" + stores(level, ownerLower, anchor).size() + " near=" + coords(anchor);
+    }
+
+    /** The owner names the chest in sight for the materials. */
+    public String setSupplyChest(MinecraftServer server, String ownerName) {
+        ServerPlayer owner = findPlayer(server, ownerName);
+        if (owner == null) return "ERR player_offline";
+        ServerLevel level = owner.level();
+        BlockPos seen = WorkerContractManager.blockInSight(owner);
+        BlockPos pos = seen == null ? null : MiraStorageManager.chestBehind(level, seen); // or the sign on it
+        if (WorkerContractManager.openChest(level, pos) == null) return "ERR no_chest_in_sight";
+        String key = owner.getScoreboardName().toLowerCase(Locale.ROOT);
+        String other = findOtherOwnerAt(level, pos, key);
+        if (other == null && managerRef != null) other = managerRef.getWorkerManager().otherOwnerOf(level, pos, key);
+        if (other != null) return "ERR claimed_by:" + other;
+        supplyChests.put(key, new SupplyChest(level.dimension().identifier().toString(), pos.immutable()));
+        jobsStateDirty = true;
+        return "SUPPLY pos=" + coords(pos);
+    }
+
+    /** The named chest, or null when there is none, it is gone, or stands too far from this work. */
+    private BlockPos namedSupply(ServerLevel level, BlockPos anchor, String ownerLower) {
+        SupplyChest named = supplyChests.get(ownerLower);
+        return named != null && named.dimId().equals(level.dimension().identifier().toString()) && named.pos().distSqr(anchor) <= 64.0 * 64.0
+                && WorkerContractManager.openChest(level, named.pos()) != null ? named.pos() : null;
+    }
+
+    /** Every container the builder takes from: the named chest, then all within 12 blocks of the start. */
+    private List<Container> stores(ServerLevel level, String ownerLower, BlockPos anchor) {
+        Map<BlockPos, Container> stores = new java.util.LinkedHashMap<>();
+        BlockPos named = namedSupply(level, anchor, ownerLower);
+        if (named != null) {
+            for (BlockPos half : WorkerContractManager.chestHalves(level, named)) {
+                if (level.getBlockEntity(half) instanceof Container cont) stores.put(half.immutable(), cont);
+            }
+        }
         for (BlockPos p : BlockPos.betweenClosed(anchor.offset(-12, -4, -12), anchor.offset(12, 6, 12))) {
             if (!(level.getBlockEntity(p) instanceof Container cont)) continue;
             if (BUILD_OWNERSHIP_ENABLED && findOtherOwnerAt(level, p, ownerLower) != null) continue;
             if (cont instanceof RandomizableContainerBlockEntity r && r.getLootTable() != null) continue; // looking would roll the loot
-            stores.add(cont);
+            stores.put(p.immutable(), cont);
         }
+        return new ArrayList<>(stores.values());
+    }
+
+    /** Item counts in the owner's inventory and in every container the builder takes from. */
+    private Map<String, Integer> supplies(ServerLevel level, ServerPlayer owner, String ownerLower, BlockPos anchor) {
+        List<Container> stores = stores(level, ownerLower, anchor);
+        if (owner != null) stores.add(owner.getInventory());
         Map<String, Integer> have = new HashMap<>();
         for (Container store : stores) {
             for (int i = 0; i < store.getContainerSize(); i++) {
@@ -2076,6 +2122,11 @@ public final class BuilderJobManager {
     private List<BlockPos> findStoreChests(ServerLevel level, BlockPos anchor, String ownerLower) {
         List<BlockPos> out = new ArrayList<>();
         Set<BlockPos> halves = new java.util.HashSet<>();
+        BlockPos named = namedSupply(level, anchor, ownerLower);
+        if (named != null) {
+            halves.addAll(WorkerContractManager.chestHalves(level, named));
+            out.add(named);
+        }
         for (BlockPos p : BlockPos.betweenClosed(anchor.offset(-12, -4, -12), anchor.offset(12, 6, 12))) {
             BlockState st = level.getBlockState(p);
             if (!st.is(Blocks.CHEST) && !st.is(Blocks.TRAPPED_CHEST) && !st.is(Blocks.BARREL)) continue;
@@ -2458,6 +2509,21 @@ public final class BuilderJobManager {
                 }
             }
         }
+        BlockPos named = namedSupply(level, job.anchor, ownerLower);
+        if (named != null) {
+            for (BlockPos half : WorkerContractManager.chestHalves(level, named)) {
+                if (level.getBlockEntity(half) instanceof Container cont) {
+                    for (int i = 0; i < cont.getContainerSize(); i++) {
+                        ItemStack st = cont.getItem(i);
+                        if (!st.isEmpty() && st.is(item)) {
+                            st.shrink(1);
+                            cont.setChanged();
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
         // Fast path: check last known supply chest first before scanning 12-block radius!
         if (job.lastSupplyChestPos != null && job.lastSupplyChestPos.distSqr(job.anchor) <= 225.0) {
             if (!BUILD_OWNERSHIP_ENABLED || findOtherOwnerAt(level, job.lastSupplyChestPos, ownerLower) == null) {
@@ -2545,6 +2611,10 @@ public final class BuilderJobManager {
         Set<Long> needed = new LinkedHashSet<>();
         if (job.sourceCenter != null) needed.add(ChunkPos.pack(job.sourceCenter));
         if (job.anchor != null) needed.add(ChunkPos.pack(job.anchor));
+        SupplyChest named = supplyChests.get(job.ownerName.toLowerCase(Locale.ROOT));
+        if (named != null && job.anchor != null && named.dimId().equals(job.dimId) && named.pos().distSqr(job.anchor) <= 64.0 * 64.0) {
+            needed.add(ChunkPos.pack(named.pos()));
+        }
         if (job.bridge != null) { // only the chests at the start; the builder keeps the rest loaded himself
             for (int cx = -12; cx <= 12; cx += 12) {
                 for (int cz = -12; cz <= 12; cz += 12) needed.add(ChunkPos.pack(job.anchor.offset(cx, 0, cz)));
@@ -2862,6 +2932,17 @@ public final class BuilderJobManager {
                 jobsList.add(jTag);
             }
             root.put("jobs", jobsList);
+            ListTag supplyList = new ListTag();
+            supplyChests.forEach((owner, chest) -> {
+                CompoundTag sTag = new CompoundTag();
+                sTag.putString("owner", owner);
+                sTag.putString("dim", chest.dimId());
+                sTag.putInt("x", chest.pos().getX());
+                sTag.putInt("y", chest.pos().getY());
+                sTag.putInt("z", chest.pos().getZ());
+                supplyList.add(sTag);
+            });
+            root.put("supply", supplyList);
             NbtIo.writeCompressed(root, tmp);
             Files.move(tmp, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
             return true;
@@ -2877,6 +2958,12 @@ public final class BuilderJobManager {
         if (!Files.isRegularFile(target)) return;
         try {
             CompoundTag root = NbtIo.readCompressed(target, NbtAccounter.create(JOBS_NBT_BYTES));
+            ListTag supplyList = root.getListOrEmpty("supply");
+            for (int i = 0; i < supplyList.size(); i++) {
+                CompoundTag sTag = supplyList.getCompoundOrEmpty(i);
+                supplyChests.put(sTag.getStringOr("owner", ""), new SupplyChest(sTag.getStringOr("dim", ""),
+                        new BlockPos(sTag.getIntOr("x", 0), sTag.getIntOr("y", 0), sTag.getIntOr("z", 0))));
+            }
             ListTag jobsList = root.getListOrEmpty("jobs");
             if (jobsList.isEmpty()) return;
             var blockLookup = server.overworld().holderLookup(Registries.BLOCK);

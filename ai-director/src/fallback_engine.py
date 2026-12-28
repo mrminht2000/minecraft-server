@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import random
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Callable
 
 from .llm_brain import NpcDecision
@@ -60,6 +60,7 @@ class FallbackContext:
     guide_line: str = ""  # answer about hirelings or other NPCs, ready to speak
     lore_line: str = ""  # answer about the realm or the NPC itself, or small talk, ready to speak
     line_picker: Callable[[str, list[str]], str] | None = None
+    history: list[dict[str, str]] | None = None  # the talk so far
 
 
 _WORD_ENDINGS = ("s", "es", "d", "ed", "ing", "er", "ers")
@@ -131,8 +132,55 @@ def unless_ordered(dec: NpcDecision, player: str, message: str, *, paid_only: bo
     return dec
 
 
+# Nobody hears a sales pitch twice, nor as the answer to something else: an NPC who is lost says so
+_UNCLEAR = [
+    "You have lost me, {p}. Say it in other words?",
+    "I am not sure what you mean, {p}. Name the thing or the person, and I will tell you what I know.",
+    "I have no good answer to that, {p}. Ask me about my trade, or about somebody you seek.",
+    "That goes over my head, {p}. Try me with a shorter question.",
+]
+_UNCLEAR_GOD = [
+    "Thy meaning is veiled to me, {p}. Speak it plainly.",
+    "I hear thee, {p}, yet not what thou seekest. Name a place, a soul or a blessing.",
+    "Say it in other words, {p}, and I shall listen again.",
+]
+_COMPLAINT = re.compile(
+    r"\b(?:you (?:dont|do not|didnt|did not) (?:understand|get|listen)|(?:not|isnt) what i (?:asked|said|meant)|repeat\w*|same (?:thing|answer|line)"
+    r"|khong hieu|chang hieu|khong phai y|lap lai|lap di lap lai|noi lai mai|tra loi sai|khong dung cau hoi)\b"
+)
+_FOLLOW_UP = re.compile(
+    r"\b(?:why|how|where|when|which|what about|tell me more|tai sao|vi sao|sao|bao nhieu|gia|dau|cai nao|khi nao|"
+    r"bao gio|the nao)\b|^(?:the )?con\b"
+)
+
+
+def is_follow_up(message: str) -> bool:
+    """ "why?", "giá bao nhiêu?", "where is it": too short to be understood without what was said before."""
+    text = _clean(strip_tags(message))
+    return len(text.split()) <= 6 and bool(_FOLLOW_UP.search(text))
+
+
 def fallback_decide(ctx: FallbackContext, default_speech: str) -> NpcDecision:
     """Produce an in-character response + action without LLM, matching English or Vietnamese."""
+    dec = _scripted_decide(ctx, default_speech)
+    said = "\n".join(t["content"] for t in ctx.history or [] if t["role"] == "assistant")
+    asks_wares = mentions(ctx.message, "sell", "wares", "goods", "buy", "price", "trade", "bán", "mua", "giá", "hàng")
+    before = [t["content"] for t in ctx.history or [] if t["role"] == "user"]
+    if dec.stock and before and is_follow_up(ctx.message) and is_asking(ctx.message):  # "how much?" after "I need a saddle"
+        again = _scripted_decide(replace(ctx, message=f"{before[-1]} {ctx.message}"), default_speech)
+        if again.tool == "execute_trade":  # the director names the price: a question buys nothing
+            return again
+    if said and dec.stock and (dec.speech in said or not asks_wares):
+        if _COMPLAINT.search(_clean(strip_tags(ctx.message))) and "Forgive me" not in said:
+            dec.speech = f"Forgive me, {ctx.player}. Ask me one thing at a time: a ware, a price, a place or a name."
+            return dec
+        pool = _UNCLEAR_GOD if ctx.npc_id == "god_aetherion" else _UNCLEAR
+        fresh = [s for s in pool if s.replace("{p}", ctx.player) not in said] or pool
+        dec.speech = (ctx.line_picker("unclear", fresh) if ctx.line_picker else random.choice(fresh)).replace("{p}", ctx.player)
+    return dec
+
+
+def _scripted_decide(ctx: FallbackContext, default_speech: str) -> NpcDecision:
     dec = _persona_decide(ctx, default_speech)
     scorned = ctx.low_rep_lines is not None and is_guild_traitor(ctx.reputation)
     # Orders, prices and refusals stand; where the persona has only its standing line, a real answer is better.
@@ -531,6 +579,7 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
         )
 
     return NpcDecision(
+        stock=True,
         speech=random.choice([
             f"Speak thy need plainly, {player} — counsel, guidance, or a humble blessing?",
             f"Peace unto thee, {player}. Ask of time, friends, landmarks, or survival.",
@@ -589,6 +638,12 @@ _ASKS_MISSING = re.compile(
     r"|\bwhat (?:else |more |materials |blocks )?(?:do|does) (?:i|you|he|it) need(?: now| to (?:bring|get|gather))?$"
     r"|^(?:is|are|am i|do i)\b.*\b(?:missing|lacking|short)\b"
     r"|(?<!khong )\bthieu (?:\w+ ){0,3}?(?:gi|nao|khong|bao nhieu)\b|\bcan them (?:\w+ )?gi\b"
+    r"|\b(?:how (?:much|many)|why)\b.*\b(?:missing|lacking|short|need)\b|\bstill (?:missing|short|lacking)\b"
+    r"|\b(?:sao|van|bao|cu) (?:\w+ ){0,3}?thieu\b|\bwhere (?:did|do|are|have) you look\w*\b|\btim (?:\w+ ){0,3}?(?:dau|ruong nao)\b"
+)
+_HAS_IT_ALL = re.compile(
+    r"\b(?:gave|given|put|have|got|brought|there is|its)\b.*\b(?:everything|enough|all)\b|\bnothing is missing\b"
+    r"|\b(?:du roi|da du|du het|du ca|du do|du nguyen lieu|du vat lieu|khong thieu)\b"
 )
 _WANTS_OUTLINE = re.compile(
     r"(?:(?:please|can you|could you|ok) )*(?:show|let me see)(?: (?:me|us|it|the|again|please|outline|frame|box|edges|area))*"
@@ -605,6 +660,11 @@ def asks_missing(message: str) -> bool:
     return bool(_ASKS_MISSING.search(_to_bram(message))) and not mentions(
         message, "resume", "continue", "go on", "tiếp tục", "làm tiếp"
     )
+
+
+def has_it_all(message: str) -> bool:
+    """ "I already gave you everything", "trong rương đủ rồi": worth counting again."""
+    return bool(_HAS_IT_ALL.search(_to_bram(message)))
 
 
 def wants_outline(message: str) -> bool:
@@ -710,7 +770,7 @@ def _builder_fallback(player: str, msg: str, live_world: dict[str, Any] | None =
             return NpcDecision(f"Let me unroll my Guild blueprint folio for you, {player}!", "friendly", "list_blueprints", {}, 0, "")
         if _has_any(low, ("cost", "price", "how much", "bao nhiêu", "báo giá")):
             return NpcDecision(f"Let me estimate the blocks and Emeralds for your marked area, {player}.", "friendly", "estimate_cost", {"mode": "flatten", "blueprint": "none", "rotation": "north"}, 0, "")
-        return NpcDecision(f"I can flatten hills for your base, build 5 Guild designs (plus any saved .nbt structure rotated 4 ways!), or relocate an existing building — just tell me what you have in mind, {player}!", "friendly", "none", {}, 0, "")
+        return NpcDecision(f"I can flatten hills for your base, build 5 Guild designs (plus any saved .nbt structure rotated 4 ways!), or relocate an existing building — just tell me what you have in mind, {player}!", "friendly", "none", {}, 0, "", stock=True)
 
     if _has_any(low, ("flatten", "clear", "level", "san phẳng", "san phang", "dọn đất", "don dat", "làm phẳng", "lam phang")):
         m_rad = re.search(r"\b(\d{1,3})(?:\s*[x×]\s*\d{1,3})?\b", low)
@@ -736,6 +796,7 @@ def _builder_fallback(player: str, msg: str, live_world: dict[str, Any] | None =
         {},
         0,
         "",
+        stock=True,
     )
 
 
@@ -1065,6 +1126,7 @@ def _roaming_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") 
         default_speech = f"Keep your purse, {p}. I take no toll: give me room and walk on, or draw steel!"
     return NpcDecision(
         speech=default_speech or f"State your business clearly, {p}.",
+        stock=not pays,
         emotion="warning",
         tool="none",
         args={},
@@ -1114,6 +1176,7 @@ def _companion_fallback(ctx: FallbackContext, msg: str, default_speech: str = ""
     bond = "old friend" if ctx.familiarity in {"Familiar", "Confidant"} else "commander"
     return NpcDecision(
         speech=default_speech or f"At your service, {bond} {p}! Tell {name} to follow you or guard this ground.",
+        stock=True,
         emotion="friendly",
         tool="none",
         args={},
@@ -1531,6 +1594,7 @@ def _role_errand(ctx: FallbackContext, msg: str, default_speech: str) -> NpcDeci
                 memory_note="",
             )
         return NpcDecision(
+            stock=True,
             speech=(
                 f"Captain Thorne of the Mercenary Guild, {p}! Hire Sera (Shield Tank), Finn (Archer Scout), Elara (Healer/Buffer), or Garrick (Mounted Lancer)!"
             ),
@@ -1553,6 +1617,7 @@ def _role_errand(ctx: FallbackContext, msg: str, default_speech: str) -> NpcDeci
             )
         return NpcDecision(
             speech=f"Arcane greetings, {p}. I offer Unbreaking III, Efficiency IV, Protection III, Feather Falling IV, Lapis, and Curse Cleansing!",
+            stock=True,
             emotion="solemn",
             tool="none",
             args={},
@@ -1564,6 +1629,7 @@ def _role_errand(ctx: FallbackContext, msg: str, default_speech: str) -> NpcDeci
         greet = "Welcome back, master builder" if ctx.familiarity in {"Familiar", "Confidant"} else "Well met, architect"
         return NpcDecision(
             speech=f"{greet} {p}! I supply Deepslate Bricks, Terracotta, Copper, Froglights, and Scaffolding — or ask me for a builder's quest!",
+            stock=True,
             emotion="friendly",
             tool="none",
             args={},
@@ -1574,6 +1640,7 @@ def _role_errand(ctx: FallbackContext, msg: str, default_speech: str) -> NpcDeci
     if npc == "freya":
         return NpcDecision(
             speech=f"Warm hearth and full baskets, {p}! I trade Golden Carrots, Honeycomb, Leads, Cherry Saplings, and Cakes — or ask for a harvest errand!",
+            stock=True,
             emotion="friendly",
             tool="none",
             args={},
@@ -1584,6 +1651,7 @@ def _role_errand(ctx: FallbackContext, msg: str, default_speech: str) -> NpcDeci
     if npc == "xylar":
         return NpcDecision(
             speech=f"Beyond the dragon's sky, trade endures, {p}. Ask for Elytra Rockets, End Rods, Dragon's Breath, Shulker Shells, or Chorus Fruit!",
+            stock=True,
             emotion="solemn",
             tool="none",
             args={},
@@ -1629,6 +1697,7 @@ def _role_errand(ctx: FallbackContext, msg: str, default_speech: str) -> NpcDeci
                 memory_note="",
             )
         return NpcDecision(
+            stock=True,
             speech=random.choice([
                 f"Welcome, {p}! I carry Saddles, Name Tags, Slimeballs, Nautilus Shells, and Moss — right-click me or tell me what you'd like to buy!",
                 f"Finest curiosities across the seven seas, {p}! Try haggling with Barnaby if you're after my secret VIP stock!",
@@ -1660,6 +1729,7 @@ def _role_errand(ctx: FallbackContext, msg: str, default_speech: str) -> NpcDeci
                 memory_note="",
             )
         return NpcDecision(
+            stock=True,
             speech=random.choice([
                 f"Hmph, {p}! Need an Anvil, rare Sentry/Dune Armor Trims, or forged iron? Just say what you need — or bring down Riven or Sir Kaelen for bounty coin!",
                 f"Don't wander into twilight with a dull blade, {p}. Right-click me or tell me what steel you seek from my forge.",
@@ -1687,6 +1757,7 @@ def _role_errand(ctx: FallbackContext, msg: str, default_speech: str) -> NpcDeci
                 memory_note="",
             )
         return NpcDecision(
+            stock=True,
             speech=random.choice([
                 f"The constellations shine kindly upon thee, {p}. Ask me for XP bottles, Nether Wart, Blaze Powder, Glowstone, or Golden Carrots whenever thou hast need.",
                 f"Every vial holds a spark of Valoria's magic, {p}. Prepare thy draughts well before descending into the Nether.",
@@ -1728,6 +1799,7 @@ def _role_errand(ctx: FallbackContext, msg: str, default_speech: str) -> NpcDeci
                 memory_note="",
             )
         return NpcDecision(
+            stock=True,
             speech=random.choice([
                 f"Welcome to the Pit's finest stall, {p}. Obsidian, Crying Obsidian, Ender Pearls, Magma Cream, and Quartz — all traded for Gold Ingots!",
                 f"Lost your portal flint or short on Pearls, {p}? Right-click me or simply name the Nether ware you wish to buy!",
@@ -1766,6 +1838,7 @@ def _role_errand(ctx: FallbackContext, msg: str, default_speech: str) -> NpcDeci
         if recent:
             highlights = " | ".join(e["summary"] for e in recent[:2])
             return NpcDecision(
+                stock=not mentions(msg, "news", "new", "recent", "recently", "happened", "tale", "tales", "tin tức", "tin", "có gì mới", "chuyện gì"),
                 speech=f"The freshest ink in Valoria's Chronicle reads: {highlights[:210]}",
                 emotion="solemn",
                 tool="none",
@@ -1774,6 +1847,7 @@ def _role_errand(ctx: FallbackContext, msg: str, default_speech: str) -> NpcDeci
                 memory_note="",
             )
         return NpcDecision(
+            stock=True,
             speech=(
                 f"Greetings, {p}! Valoria's Chronicle awaits great deeds. Ask me of fallen heroes, recent tales, or request maps, books, and rare Shulker Shells."
             ),
@@ -1786,6 +1860,7 @@ def _role_errand(ctx: FallbackContext, msg: str, default_speech: str) -> NpcDeci
 
     return NpcDecision(
         speech=default_speech or f"Greetings, {p}! Tell me what wares or aid you seek.",
+        stock=True,
         emotion="friendly",
         tool="none",
         args={},
