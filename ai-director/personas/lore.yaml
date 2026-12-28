@@ -239,6 +239,7 @@ npcs:
     does: "is the smith who pays bounties for outlaws, sells anvils and armor trims, and hires out Dorin the miner"
     job: "Orin Ironforge, smith. I sell steel, pay bounties for outlaws, open Ascension Trials, and lend you Dorin if you need a tunnel."
     past: "Outlaws burned my first forge. I built the second one bigger, and put a price on their heads."
+    bounty: "I pay 3 Emeralds for a petty outlaw and up to 15 for the mightiest. Say 'I claim my bounty' and I count it out."
   lyra:
     voice: warm
     does: "sells experience bottles and brewing goods"
@@ -250,6 +251,7 @@ npcs:
     does: "keeps the Chronicle and the quest ledger, sells maps and books, and hires out Kestrel the scout"
     job: "I am Aldric, chronicler. Ask me for your tasks, what to do next, or who fell and how. I also sell maps and send for Kestrel the scout."
     past: "I was sent to copy one page of Valoria's history. That was forty years and eleven volumes ago."
+    tasks: "Cedric, Freya, Lyra and Orin have paid tasks. I keep the ledger of those you took."
   vesper:
     voice: rogue
     does: "trades in the Nether for gold"
@@ -261,6 +263,7 @@ npcs:
     does: "is the architect who sells Bells and building stone, and hires out Bram the builder"
     job: "Master Cedric, architect. I sell fine stone and Bells, give building errands, and send you Bram when you need a builder."
     past: "My first tower leaned. My master made me sleep in it for a year. None has leaned since."
+    bell: "A Bell keeps new outlaws from appearing within {bell_radius} blocks, though it ends no fight already begun. I sell one for {bell} Emeralds."
     discount: "Bram works cheaper for my friends: up to 30 percent off. Do my errands, trade with me and keep a good name."
   eldrin:
     voice: solemn
@@ -288,6 +291,7 @@ npcs:
     does: "is the herald who opens the Ascension Trials"
     job: "I am Valen, herald of the Ascension Trials. Say 'start trial' and I call foes to test thee; there are five, each harder."
     past: "I failed my own first trial. I returned the next morning. That is the whole secret."
+    trial: "The Ascension Trial has five steps, each harder: win trims, gems, and at the top a Heavy Core. Say 'start trial' and I open it."
     trial_lost: "If thou fallest, the trial is over and thy goods lie where thou fell. Mend thy armor and try again as soon as thou wilt."
 
 # Rules of the realm that any NPC can explain. `triggers`: words that make a question about it (English and Vietnamese).

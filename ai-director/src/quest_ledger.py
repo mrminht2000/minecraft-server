@@ -215,6 +215,7 @@ def detect_quest_chat_intent(raw_message: str, *, has_active: bool = True) -> tu
 
     Returns None for ordinary merchant chat (buying, hiring, bounties) and for turn-in statements.
     """
+    raw_message = re.sub(r"^\s*@\w+", "", raw_message)  # whom he speaks to: "@barnaby bạn quê ở đâu" is not "where is Barnaby"
     plain = _clean_plain(raw_message)
     if not plain:
         return None, None
