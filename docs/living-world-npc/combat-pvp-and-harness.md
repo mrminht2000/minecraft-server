@@ -131,9 +131,9 @@ Sau mỗi trận (`MATCH_REPORT`), `combat_harness.process_match_report()` chạ
 
 ### 4.1 Đánh một chiều: nhận ra, trả lời, ghi nhớ
 - **Sổ trạng thái**: mỗi `5 tick` NPC tự xếp mình vào một trạng thái (`FightStatePolicy`): đánh được, đang đuổi, không có đường, không có tầm nhìn, bị giữ, quá xa, đang bận với mob. Mọi sát thương nhận vào được ghi theo trạng thái lúc đó.
-- **Hết kiên nhẫn**: bị thương mà không đánh trả được suốt `8s` (cột cao `16s`) thì NPC thôi mắc bẫy: lùi ra chỗ khuất tầm nhìn và chờ. Người chơi bước ra thì đánh tiếp; `60s` không ai trúng đòn thì hòa.
-- **Trả lời khác**: bắn tỉa ngoài `28 block` thì NPC áp sát (đuổi tới `84 block` khi vừa bị bắn); đứng trong lava, mạng nhện, nước hoặc mép hố thì rời chỗ đó trước; bờ hào cao hơn mặt nước thì đặt ván tạm để leo lên (ván tự biến mất, nước trở lại).
-- **Ghi nhớ** (`pvp_tricks.py`): NPC từng bị mẹo đó nhận ra sau `3s`. Cùng phe biết sau một ngày trong game, NPC khác chỉ biết khi mẹo đã dùng khoảng `3` lần. Mỗi tuần trí nhớ giảm một nửa.
+- **Hết kiên nhẫn**: bị thương mà không đánh trả được suốt `8s` (cột cao `16s`) thì NPC thôi mắc bẫy: lùi ra chỗ khuất tầm nhìn (trước cung thủ: ngoài `64 block`) và chờ. Người chơi bước ra thì đánh tiếp; `60s` không ai trúng đòn thì hòa, bị bắn tiếp ở chỗ chờ thì `8s` yên là rời đi. Mỗi đòn trúng làm NPC nhận ra sớm hơn `2s`. Vật cản mà không ai gây hại từ đó thì NPC thử `30s`.
+- **Trả lời khác**: bắn tỉa ngoài `28 block` thì NPC áp sát (đuổi tới `84 block` khi vừa bị bắn); chạy tới hoặc lùi trước cung thì chạy zigzag; không có đường tới mà có cung thì bắn trả; đứng trong lava, mạng nhện, hoặc bị đánh khi đang ở dưới nước thì rời chỗ đó trước (hố thì trèo hoặc đào ra như cũ); bờ hào cao hơn mặt nước thì đặt ván tạm để leo lên (ván tự biến mất, nước trở lại).
+- **Ghi nhớ** (`pvp_tricks.py`): NPC từng bị mẹo đó nhận ra sau `3s`, với cung thủ thì ngay lập tức, kể cả từ `42 block`. Cùng phe biết sau một ngày trong game, NPC khác chỉ biết khi mẹo đã dùng khoảng `3` lần. Mỗi tuần trí nhớ giảm một nửa.
 - **Phán quyết**: một trận là đánh một chiều khi hơn `60%` sát thương đến từ các trạng thái không đánh trả được **và** NPC chỉ đánh được dưới `25%` thời gian. Vừa chạy vừa bắn, khiên, totem, bổ nhào bằng mace không bị tính.
 - **Thưởng cho trận đánh một chiều**: lần đầu đủ, lần hai trong tuần một nửa trang bị, từ lần ba chỉ còn đồ vụn. **Đang tắt**; bật bằng `MC1_PVP_TRICK_PAYOUT=true` sau khi đã xem số liệu thật (log ghi `Trick victory over ...` cả khi tắt).
 
