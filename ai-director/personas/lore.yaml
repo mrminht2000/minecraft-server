@@ -376,6 +376,21 @@ struck:
   worker: "The Guild's ward keeps its workers safe: no beast and no fall can end me. I keep working."
   merchant: "Strike me twice and the Guild's guards come, your good name goes, and no merchant trades with you."
 
+# A companion's own word to its employer, now and then: after an outlaw fell, and at nightfall.
+remarks:
+  sera:
+    won: ["Cleanly done, {player}. My shield arm hardly noticed.", "They will think twice about this road now.", "Catch your breath, {player}. That one is behind us."]
+    dusk: ["Night is falling, {player}. Stay on my shield side.", "Dusk already. I would feel better with a torch in your hand.", "The dark brings company, {player}. I am ready for it."]
+  finn:
+    won: ["Ha! Did you see that, {player}? Songs have been written about less!", "Another one down. Mind the arrows, I want those back.", "Nice work, {player}! We make a fine pair."]
+    dusk: ["Sun's going, {player}. My eyes are good, but not that good!", "Hear the crickets? When they stop, duck.", "Evening, {player}. First to spot a Creeper gets the good bread."]
+  elara:
+    won: ["It is over, {player}. Let me look at you: any cuts?", "I am glad you still stand, {player}.", "May that one find some peace now. Rest a moment, {player}."]
+    dusk: ["The light is leaving, {player}. Keep close, so I can reach you.", "Night comes. Eat something before we go on, {player}.", "I never liked the dark. It is easier with you here, {player}."]
+  garrick:
+    won: ["A fine tilt, {player}! The crowd would be on its feet.", "Down goes the challenger! Well ridden, all of us.", "Honor served, {player}. Destrier wants an apple for that."]
+    dusk: ["Evening falls, {player}. A knight rides on, but with a lantern.", "Destrier smells the night coming. Stay near us, {player}.", "The lists close at dusk, {player}. The monsters never heard of it."]
+
 # Small talk, by voice
 voices:
   solemn:

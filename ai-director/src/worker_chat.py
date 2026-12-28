@@ -797,14 +797,17 @@ class WorkerProactiveLimiter:
         self.max_dist = max_dist
         self._last_sent: dict[tuple[str, str], float] = {}
 
+    def ready(self, worker_id: str, player: str, now: float) -> bool:
+        return now - self._last_sent.get((worker_id.lower(), player.lower()), -1e12) >= self.cooldown_sec
+
+    def note(self, worker_id: str, player: str, now: float) -> None:
+        """It just said something, for whatever reason: the pause counts from here."""
+        self._last_sent[(worker_id.lower(), player.lower())] = now
+
     def can_speak(self, worker_id: str, player: str, *, dist: float, in_combat: bool, now: float) -> bool:
-        if in_combat or dist > self.max_dist:
+        if in_combat or dist > self.max_dist or not self.ready(worker_id, player, now):
             return False
-        key = (worker_id.lower(), player.lower())
-        last = self._last_sent.get(key, -1e12)
-        if (now - last) < self.cooldown_sec:
-            return False
-        self._last_sent[key] = now
+        self.note(worker_id, player, now)
         return True
 
     def format_template(self, char_cfg: dict[str, Any], units: int) -> str:

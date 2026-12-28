@@ -56,6 +56,7 @@ class Lore:
         self.voices: dict[str, dict[str, list[str]]] = data["voices"]
         self._passage: dict[str, str] = data["passage"]
         self._struck: dict[str, str] = data["struck"]
+        self.remarks: dict[str, dict[str, list[str]]] = data["remarks"]
         self._cfgs = cfgs
         self._facts = facts
 
@@ -118,6 +119,9 @@ class Lore:
         if topic in {"job", "past"}:
             return self._say(me[topic])
         return pick(npc_id, f"talk_{topic}", self.voices[me["voice"]][topic]).replace("{player}", player)
+
+    def greeting(self, npc_id: str, player: str, pick: Callable[[str, str, list[str]], str]) -> str:
+        return pick(npc_id, "talk_greet", self.voices[self.npcs[npc_id]["voice"]]["greet"]).replace("{player}", player)
 
     def about(self, npc_id: str) -> str:
         """ "robs travelers on the road ...": the end of a sentence that begins with the name."""

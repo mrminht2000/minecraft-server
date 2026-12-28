@@ -1824,6 +1824,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                     await self._settle_encounter_without_kill(active)
                     return
                 await self._drop_roaming_loot(active, killer, basic_only=(loot_mode == "BASIC_ONLY"))
+                if active.is_bandit and (employer := self._ally_owner_near(active)):
+                    self._companion_moment[employer.lower()] = ("won", time.time() + 90.0)
             return
 
         if ev.kind == "combat_cue":
@@ -2002,6 +2004,9 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             self.player_joined_at.pop(ev.player.lower(), None)
             self._synced_traitor_tag.pop(ev.player.lower(), None)
             self._chat_sessions.pop(ev.player.lower(), None)
+            for wid, owner in self._near_at:
+                if owner == ev.player.lower():
+                    self._near_at[(wid, owner)] = 0.0
             return
 
         if ev.kind == "death":
@@ -2121,9 +2126,9 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         for p in list(self.online_players):
             await self._sync_player_traitor_tag(p)
 
-    async def _query_player_activity(self, player: str) -> dict[str, Any]:
+    async def _query_player_activity(self, player: str, *, live: bool = False) -> dict[str, Any]:
         """Query native 20 TPS AFK / Auto-Farm / 24m Sanctuary Bell telemetry from mc1-human-ai."""
-        if (time.time() - self._snapshot_ts) < 5.0:
+        if not live and (time.time() - self._snapshot_ts) < 5.0:  # the snapshot does not know who fights
             cached = self._snapshot_activity.get(player.lower())
             if cached is not None:
                 return dict(cached)
@@ -8936,22 +8941,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                         )
             for comp in self.active_roaming.values():
                 if comp.is_companion and comp.owner_player and comp.dimension == "minecraft:overworld":
-                    ccfg = self.roaming_cfgs.get(comp.npc_id)
-                    if ccfg:
-                        await self.rcon.npc_say(
-                            comp.owner_player,
-                            comp.display_name,
-                            ccfg["title"],
-                            ccfg["chat_color"],
-                            f"Nightfall approaches, {comp.owner_player}. Stay close — I'll watch our flanks!",
-                            ccfg["icon"],
-                            to_player=comp.owner_player,
-                            origin=comp.mc_name,
-                            radius=28,
-                            bubble_host=comp.mc_name,
-                            bubble_ticks=100,
-                            ambient=True,
-                        )
+                    self._companion_moment.setdefault(comp.owner_player.lower(), ("dusk", now + 90.0))
         elif phase == "dawn":
             for r in list(self.active_roles.values())[:1]:
                 if r.dimension != "minecraft:overworld":
