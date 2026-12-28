@@ -345,7 +345,7 @@ realm:
     triggers: ["cave trip", "caving", "đi hang", "go into the caves", "xuống hang"]
     fact: "Dorin goes caving with his employer: {cave} Emeralds for 20 minutes, torches and all ore included. He finds rich veins and the way out."
   fighters:
-    triggers: ["difference between", "which companion", "compare", "khác nhau", "ai mạnh hơn", "nên thuê ai", "who should i hire", "which one should i"]
+    triggers: ["difference between", "which companion", "compare", "khác nhau", "khác sera", "khác finn", "khác elara", "khác garrick", "ai mạnh hơn", "nên thuê ai", "who should i hire", "which one should i"]
     fact: "Sera holds the line with a shield, Finn shoots, Elara heals, and Garrick rides with a lance. Alone against monsters, take Sera or Elara."
   fighter_ranks:
     triggers: ["ranks", "tiers", "what tiers", "những hạng nào", "hạng nào", "mấy hạng"]

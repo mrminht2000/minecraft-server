@@ -1,8 +1,10 @@
-# Hướng dẫn thử trên VPS: nhánh `feat/dorin-caving`
+# Hướng dẫn thử trên VPS
 
 Dành cho agent thực thi trên VPS. Việc của bạn là chạy thử trên server test tách biệt và báo kết quả thật.
 
-**Trạng thái:** PR #22 tới #29 đã merge. Nhánh này thêm: Dorin đi hang (mục 2.11), người chơi chọn rương cho thợ (mục 2.12), tên NPC gọn (mục 2.13). Các mục 2.8 tới 2.10 đã vào `main` nhưng chưa được thử trên server thật. Bắt đầu từ mục 0. Người viết code cập nhật file này trong nhánh mỗi khi có việc mới.
+**Bắt đầu từ [vps-todo.md](vps-todo.md)**: việc nào giả lập trên GitHub đã làm thì không cần làm lại ở đây. File này là bản mô tả chi tiết từng mục.
+
+**Trạng thái:** PR #22 tới #30 đã merge. Nhánh `fix/npc-live-review` đã chạy phần lớn mục 2.5d, 2.5e, 2.8 tới 2.13 trên server thật trong CI (`scripts/live-sim/`). PR #30 đã thêm: Dorin đi hang (mục 2.11), người chơi chọn rương cho thợ (mục 2.12), tên NPC gọn (mục 2.13). Các mục 2.8 tới 2.10 đã vào `main` nhưng chưa được thử trên server thật. Bắt đầu từ mục 0. Người viết code cập nhật file này trong nhánh mỗi khi có việc mới.
 
 **Jar do CI build:** workflow `CI - Build Java Mod` build jar, chạy test Java, rồi tự commit `build(mod): jar for …` vào nhánh, kèm `MODS_SYNC_REV` mới. **Không commit jar build tay.** Thử tại chỗ bằng `scripts/build-human-ai-mod.sh`; xong thì trả file jar về như trong Git.
 

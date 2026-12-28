@@ -375,6 +375,7 @@ class TestWorkersTalk(WorkerCase):
 
     async def test_a_wish_for_help_brings_an_offer_and_a_question_about_fighters_none(self) -> None:
         self.assertIn("Shall I send for her?", await self.say("@barnaby có ai xếp kho không"))
-        shown = await self.say("@thorne what is the difference between Sera and Finn?", tool="hire_companion")
-        self.assertIn("Finn shoots", shown)
-        self.assertEqual(self.d._pending_hire_offers, {})
+        for question in ("what is the difference between Sera and Finn?", "Sera khác Finn chỗ nào"):
+            shown = await self.say(f"@thorne {question}", tool="hire_companion")
+            self.assertIn("Finn shoots", shown)
+            self.assertEqual(self.d._pending_hire_offers, {})
