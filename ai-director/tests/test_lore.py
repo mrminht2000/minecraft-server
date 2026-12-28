@@ -1,0 +1,155 @@
+"""What NPCs know and say: one lore file grounds the language model's prompt and answers for it when it is away."""
+
+from __future__ import annotations
+
+import re
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+from src.fallback_engine import FallbackContext, fallback_decide
+from src.lore import chat_topic
+from src.worker_chat import detect_worker_chat_intent, is_refusal, parse_companion_order, spell_out
+from src.world_director import ActiveRoamingNpc, WorldDirector
+from tests.fakes import make_director
+from tests.test_worker_desk import WorkerCase
+
+VIETNAMESE = re.compile("[ăâđêôơưàáảãạèéẻẽẹìíỉĩịòóỏõọùúủũụỳýỷỹỵ]", re.IGNORECASE)
+
+
+class TestWords(unittest.TestCase):
+    def test_small_talk_topics(self) -> None:
+        for text, topic in (
+            ("chào cô", "greet"), ("hey there", "greet"), ("cảm ơn nha", "thanks"), ("ty", "thanks"), ("kể chuyện cười đi", "joke"),
+            ("trời mưa rồi", "weather"), ("đói không", "food"), ("mày xấu quá", "insult"), ("good job", "praise"),
+            ("where are you from?", "past"), ("ông làm thợ mỏ lâu chưa", "past"), ("bạn làm được gì", "job"), ("who r u", "job"),
+            ("what happens if you die?", "struck"), ("let me pass please", "passage"), ("bán gì vậy", "wares"),
+        ):
+            self.assertEqual(chat_topic(text), topic, text)
+        for text in ("dig north 100 blocks", "bán lúa mì", "xếp hai đội ra hai bên", "status"):
+            self.assertEqual(chat_topic(text), "", text)
+
+    def test_chat_spelling(self) -> None:
+        self.assertEqual(spell_out("bạn làm dc gì ko"), "bạn làm được gì không")
+        self.assertEqual(spell_out("ban lam dc gi ko"), "ban lam duoc gi khong")  # no accents where the player types none
+        self.assertEqual(spell_out("@ko look at the kiosk"), "@ko look at the kiosk")
+
+    def test_worker_words(self) -> None:
+        for text, intent in (
+            ("đào 100 block hết bao nhiêu", "ask_price"), ("giá sao vậy", "ask_price"), ("đào luôn quặng nhé", "mine_ores_on"),
+            ("vứt đá cuội đi", "discard_cobble_on"), ("nghỉ tay chút đi", "pause"), ("làm lại đi", "resume"),
+            ("vẽ bản đồ quanh đây", "map_fill"), ("sao dừng rồi", "status"), ("thu hoạch được bao nhiêu rồi", "status"),
+            ("vẽ bản đồ tới làng", "explorer_map"),
+        ):
+            self.assertEqual(detect_worker_chat_intent(text), intent, text)
+        for text in ("thôi khỏi", "thôi không cần đâu", "không mua nữa"):
+            self.assertTrue(is_refusal(text), text)
+        self.assertFalse(is_refusal("không cần đào nữa"))
+        self.assertEqual(parse_companion_order("nghỉ việc đi"), "dismiss")
+
+
+class TestLore(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.d, self.mem, _, _ = await make_director(Path(self._tmp.name))
+
+    async def asyncTearDown(self) -> None:
+        await self.mem.close()
+        self._tmp.cleanup()
+
+    def test_everybody_has_a_voice_and_every_line_fits_and_is_english(self) -> None:
+        d: WorldDirector = self.d
+        everybody = {"god_aetherion", *d.roaming_cfgs, *d.role_cfgs, *d.worker_catalog.characters}
+        self.assertEqual(everybody - set(d.lore.npcs), set())
+        for npc_id, me in d.lore.npcs.items():
+            for text in (d.lore.prompt_block(npc_id), *me.values()):
+                self.assertIsNone(VIETNAMESE.search(text), text)
+                self.assertNotIn("{", d.lore._say(text))
+            for topic in ("job", "past", "joke", "thanks", "feeling", "food", "weather", "insult", "praise", "opinion", "bye", "greet"):
+                self.assertIn(topic, {*me, *d.lore.voices[me["voice"]]})
+            self.assertLessEqual(max(len(d.lore._say(v)) for v in me.values()), 280, npc_id)  # npc_say cuts there
+
+    def test_numbers_come_from_the_configuration(self) -> None:
+        block = self.d.lore.prompt_block("dorin")
+        self.assertIn("within 64 blocks", block)
+        self.assertIn("Cedric sells one for 10 Emeralds", block)
+        self.assertIn(f"{self.d.worker_catalog.get_price('dorin', 'caving_emeralds', 6)} Emeralds for 20 minutes", block)
+        self.assertIn("Orin pays 12 Emeralds for me", self.d.lore.struck("kaelen"))
+
+    def test_no_outlaw_asks_for_a_toll_it_cannot_take(self) -> None:
+        for npc_id, cfg in self.d.roaming_cfgs.items():
+            if not cfg.get("toll_item"):
+                said = " ".join([*(cfg.get("encounter_line") or []), cfg["fallback_speech"]])
+                self.assertIsNone(re.search(r"\b(?:coin|toll|tribute|pay|emeralds)\b", said, re.IGNORECASE), f"{npc_id}: {said}")
+
+    async def test_a_real_answer_beats_the_standing_line_but_never_an_order(self) -> None:
+        def ask(npc: str, text: str, line: str = "KNOWN") -> str:
+            return fallback_decide(FallbackContext(npc_id=npc, player="P01", message=text, lore_line=line), "Standing line.").speech
+
+        self.assertEqual(ask("riven", "hello"), "KNOWN")
+        self.assertEqual(ask("riven", "hello", ""), "Step out of my woods, P01, before my steel drinks crimson. One more step and we fight.")
+        for npc, order in (("riven", "fight me"), ("garrett", "i'll pay"), ("barnaby", "buy a saddle"), ("sera", "follow me"), ("god_aetherion", "heal me")):
+            self.assertNotEqual(ask(npc, order), "KNOWN", npc)
+
+    async def test_words_to_another_player_are_not_for_the_npc_in_sight(self) -> None:
+        self.d.online_players = {"P01", "Steve"}
+        for text in ("Steve ơi đi đào không", "Steve, wait for me", "lát vào lại nha Steve", "hey Steve come here"):
+            self.assertTrue(self.d._speaks_to_a_player("P01", text), text)
+        for text in ("where is Steve?", "Steve ở đâu", "take me to Steve", "do you know Steve", "hello"):
+            self.assertFalse(self.d._speaks_to_a_player("P01", text), text)
+
+    async def test_the_prompt_knows_the_npc_the_realm_and_the_companions_contract(self) -> None:
+        now = time.time()
+        act = ActiveRoamingNpc("sera", "Sera", "Sera the Shieldmaiden", "mc1_sera", "minecraft:overworld", 3, False, "follow", now, now, 0, 70, 0)
+        act.is_companion, act.owner_player, act.companion_expires_at, act.companion_unit_cost = True, "P01", now + 600, 16
+        self.d.active_roaming["sera"] = act
+        await self.d._talk_to_roaming_npc("P01", act, "tell me about the war")
+        call = self.d.brain.calls[-1]
+        self.assertIn("I am Sera, your shield", call["system_prompt"])
+        self.assertIn("Orin is the smith who pays bounties", call["system_prompt"])
+        self.assertIn("16 for each 20 minutes; level 1 of 5", call["user_context"])
+
+
+class TestWorkersTalk(WorkerCase):
+    async def test_questions_about_him_are_answered_and_change_nothing(self) -> None:
+        await self.hire("dorin")
+        self.equip("dorin")
+        for text, answer in (
+            ("@dorin đào tới đâu rồi", "blocks dug"), ("@dorin đào kim cương ở độ sâu nào", "y -59"),
+            ("@dorin 1 emerald đào được mấy block", "128 blocks per Emerald"), ("@dorin what can you do?", "I dig tunnels"), ("@dorin do you work when I'm offline?", "as long as their pay lasts"),
+            ("@dorin tell me a joke", None), ("@dorin who is Mira?", "sorts storehouses"),
+        ):
+            self.brain.decision = None
+            calls = len(self.brain.calls)
+            shown = await self.say(text)
+            if len(self.brain.calls) > calls:  # talk goes to the model; this is what is said without it
+                shown = self.brain.calls[-1]["fallback_speech"]
+            self.assertIn(answer or "", shown, text)
+            self.assertNotIn("I do not quite follow you", shown, text)
+            self.assertNotIn("Say 'yes' and I dig", shown, text)
+        prompt = self.brain.calls[-1]
+        self.assertIn("Two hundred years under stone", prompt["system_prompt"])
+        self.assertIn("Live Scene:", prompt["user_context"])
+
+    async def test_asking_how_to_add_a_field_adds_none(self) -> None:
+        await self.hire("tomas")
+        self.equip("tomas")
+        for text in ("@tomas muốn thêm ruộng thì làm sao", "@tomas how do i add a second field?"):
+            self.assertIn("Mark two corners with the Surveyor's Wand", await self.say(text))
+        self.assertFalse(self.server.ran("humanai tomas addfield tomas-p01 -"))
+
+    async def test_a_question_to_a_merchant_about_god_does_not_summon_him(self) -> None:
+        await self.say("@aldric who is Aetherion?")
+        self.assertFalse(self.d.god_active)
+
+    async def test_strangers_learn_the_price_and_where_to_go(self) -> None:
+        self.d.active_roles.pop("orin")
+        self.assertIn("128 blocks per Emerald", await self.say("@dorin how much?"))
+        self.assertIn("invite Orin", await self.say("@dorin hello"))
+
+    async def test_a_wish_for_help_brings_an_offer_and_a_question_about_fighters_none(self) -> None:
+        self.assertIn("Shall I send for her?", await self.say("@barnaby có ai xếp kho không"))
+        shown = await self.say("@thorne what is the difference between Sera and Finn?", tool="hire_companion")
+        self.assertIn("Finn shoots", shown)
+        self.assertEqual(self.d._pending_hire_offers, {})

@@ -17,7 +17,8 @@ _ADVICE = re.compile(
     rf"\bwhat (?:should|can|could|shall|do|must) i do{_THEN}|\bwhat to do{_THEN}|^what (?:now|next)$|\bwhat is next$"
     r"|\b(?:any|some|your|give me|need|want) (?:advice|counsel|suggestions?|ideas?)\b(?! (?:on|about|for)\b)"
     r"|\b(?:nen|phai|biet|gio|bay gio) lam gi(?: (?:tiep|tiep theo|bay gio|day|gio|nua|truoc|nhi|ta|a|vay|khong))*$"
-    r"|\blam gi (?:tiep|tiep theo|bay gio)(?: (?:day|nhi|ta|a|vay))*$"
+    r"|\bi (?:am|m) new\b|\bnew here\b|\bmoi (?:vao )?choi\b|\bmoi vao (?:game|server|day)\b"
+    r"|\blam gi (?:tiep|tiep theo|bay gio|truoc)(?: (?:day|nhi|ta|a|vay))*$"
     r"|\b(?:co|cho|xin)(?: \w+)? (?:loi khuyen|goi y)(?: (?:nao|gi|khong|di|nhe|voi))*$"
 )
 

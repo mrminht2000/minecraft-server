@@ -109,7 +109,7 @@ messages:
   trade_declined: "As you wish, {player}. My wares can wait."
   trade_sealed: "Done, {player}! Use it well."
   cleanse_quote: "The rite costs 8 Emeralds. Hold the cursed item and say 'yes'."
-  trial_explained: "I call foes to test your steel. Say 'start trial' or 'trial 1' when ready."
+  trial_explained: "I call foes to test your steel: five trials, each harder, each with a finer prize.\nSay 'start trial' or 'trial 1' when ready."
   trial_declined: "No shame in waiting, {player}. The trial will keep."
   trial_sealed: "Then draw your blade, {player}. Your challengers come!"
   ally_attacked: "Raising steel against {npc} angered the realm."
@@ -174,7 +174,7 @@ messages:
 
   # --- Practice duels ---
   spar_help: "!spar <name> <1-5> — a practice duel, 1 gentle, 5 merciless. You lose nothing."
-  spar_explained: "Practice steel: nobody dies, nothing is lost. Say 'spar with Garrett level 1'."
+  spar_explained: "Practice steel: nobody dies, nothing is lost. Say 'spar with {npc} level 1'."
   spar_begins: "Practice steel, {player}. No blood, no prize. Come at me!"
   spar_banter: "Less talk, {player}, more steel! Say 'enough' if you yield."
   spar_won: "Well fought, {player}! You had me there."
@@ -255,7 +255,7 @@ messages:
   bed_gone: "My bed is gone! Give me one under a roof soon, or I must leave you."
   bed_back: "A bed again! Thank you, I stay."
   bed_leaving: "No bed, no home. I take the road again. Farewell, friends."
-  bram_not_hired: "Speak to Master Cedric to hire Bram before calling him."
+  bram_not_hired: "Speak to Master Cedric to hire Bram first.\nCedric: {where}"
   bram_busy_other: "Bram is on another adventurer's project. Call him again once it is done."
   bram_contract_ended: "Bram's contract ended. Visit Master Cedric to hire him again."
   special_deal_unlocked: "✦ {npc} offers {item} today. Ask in chat to buy it."
@@ -327,6 +327,8 @@ messages:
   worker_next_none: "Everything is in place."
   worker_next_label: "Look at a chest and say 'this chest is for wood',\nor say 'propose a layout' and I choose."
   worker_next_area: "Mark two corners with the Surveyor's Wand, then say 'new area'."
+  worker_how_pause: "Say 'stop' and I rest; say 'continue' and I go on."
+  worker_how_stop: "Say 'end our contract', then 'yes'. You get back all I hold for you."
   worker_next_continue: "Say 'continue' when I may go on."
   worker_next_bell: "Say '@dorin yes' if I may dig there."
 
@@ -502,7 +504,8 @@ messages:
   worker_price_change: "My rate has changed. {quote} It counts from the next Emerald."
   worker_summary: "Since your last visit: {units} {what}, {wages} Emeralds in wages."
   worker_summary_bram: "While you were away I finished the job: {units} blocks."
-  worker_talk: "Aye, I hear you. {next}"
+  worker_talk: "I do not quite follow you. {next}"
+  worker_talk_hint: "Ask 'what can you do?' or 'status'."
 
   worker_mira_labelled: "Done. This chest now holds: {labels}."
   worker_mira_unknown_label: "I know no such group. Try wood, stone, ores, food or 'misc'.\nFor a single item, hang it in an item frame on the chest."

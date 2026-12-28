@@ -187,7 +187,7 @@ class TestSpar(Base):
     async def test_words_to_a_bandit_and_to_valen(self) -> None:
         self.d.active_roaming["garrett"] = foe("garrett")
         await self.d._talk_to_roaming_npc("P01", self.d.active_roaming["garrett"], "do you spar with travelers?")
-        self.assertTrue(self.said("spar_explained"))
+        self.assertTrue(self.said("spar_explained", npc="Garrett"))
         self.assertFalse(self.sent("humanai spar"))
         await self.d._talk_to_roaming_npc("P01", self.d.active_roaming["garrett"], "đấu tập với ta mức 4")
         self.assertEqual(self.d.active_roaming["garrett"].spar_player, "P01")

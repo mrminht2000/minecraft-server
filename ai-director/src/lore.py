@@ -1,0 +1,177 @@
+"""What every NPC knows about itself, the others and the realm, and its small talk (`personas/lore.yaml`).
+
+The same facts serve twice: as grounding in the language model's prompt, and as the spoken answer without one."""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+from typing import Any, Callable
+
+import yaml
+
+from .worker_chat import _clean, is_question, mentions, strip_tags
+
+_YOU_VI = r"(?:ban|co|chi|anh|ong|ngai|bac|cu|thay|nguoi|may|than|ngươi|ba|chu|em)"
+# Topics about the NPC itself and small talk, first match wins. Read on text without accents and punctuation.
+_ABOUT_ME: tuple[tuple[str, re.Pattern[str]], ...] = tuple((k, re.compile(p)) for k, p in (
+    ("passage", r"\b(?:let me (?:pass|go|through)|(?:don t|dont|do not|no) (?:want (?:to|any) )?(?:fight|trouble)|in peace|spare me|toll|tribute|immunity|leave me alone|pay you)\b"
+                r"|\b(?:khong (?:muon )?danh|cho (?:toi |ta |minh )?qua|de (?:toi|ta) di|tha cho|tranh duong|dinh chien|lo phi)\b"),
+    ("struck", r"\bif (?:you die|you (?:get|are) (?:killed|slain|hurt)|i (?:hit|kill|beat|strike|attack|slay) you)\b|\bwhen you die\b|\bwhat do you drop\b|\byou drop\b"
+               r"|\b(?:reward|get) (?:for|if) (?:winning|beating you|i (?:win|beat you))\b"
+               rf"|\b{_YOU_VI} nga xuong\b|\bdanh (?:thang|bai) {_YOU_VI}\b|\bgiet (?:duoc )?{_YOU_VI}\b|\b{_YOU_VI} (?:ma )?(?:chet|gap quai|bi giet)\b"),
+    ("wares", r"\b(?:ban|co) (?:nhung |cai )?(?:gi|mon gi|do gi)(?: ban)?(?: (?:vay|the|khong|day))?$|\bwhat (?:do|are) you (?:sell|selling|have|trade)\b|\bwares\b|\bfor sale\b"),
+    ("job", r"\bwhy (?:do|are|did) you (?:attack|block|rob|stop|hunt|follow|hate)\w*\b|\bsao (?:\w+ )?(?:chan duong|danh|tan cong|cuop)\b|"
+            r"\bwho (?:are|r) (?:you|u)\b|\bwhat (?:are|r) (?:you|u)$|\byour name\b|\babout yourself\b|\bintroduce yourself\b|\bwhat (?:do|can|could) you (?:do|build|offer)\b"
+            r"|\bhow (?:do|can|should) i use you\b|\bhow can you help\b|\bhow (?:does|do) (?:it|this|that|you) work\b|\byour (?:job|work|trade)\b"
+            rf"|\b{_YOU_VI} (?:la|ten) (?:ai|gi)\b|\bla ai (?:the|vay|day)\b|\b{_YOU_VI} la (?:boss|phu thuy|tho|linh)\b|\bten (?:la )?gi$"
+            rf"|\b{_YOU_VI} (?:(?:co the|biet|dang|xay|nau|giup) )*(?:lam|giup|xay|nau|ban) (?:duoc |cho toi |cai )*(?:(?:nhung )?(?:gi|viec gi)|nghe gi)\b"
+            r"|\bgiup (?:duoc )?gi\b|\blam (?:duoc )?(?:nhung )?gi(?: (?:vay|the|cho toi))?$|\blam nghe gi\b|\bgioi thieu\b|\bdung (?:\w+ )?(?:the nao|nhu the nao|lam sao)\b"),
+    ("past", r"\byour (?:past|story|childhood)\b|\bhow did you (?:become|get here|end up|start)\b|\bwhere (?:are|do) you (?:from|come from)\b|\bbefore this\b|\bwhere (?:did you (?:learn|grow)|do you live|is your home)\b|\bsinh ra o\b"
+             r"|\bhow long have you\b|\bwhy did you become\b|\bhow old are you\b|\bhave you (?:ever|seen|been)\b|\bwhat happened to you\b"
+             rf"|\bqua khu\b|\btu dau (?:toi|den)\b|\blau chua\b|\bbao nhieu tuoi\b|\bsong bao lau\b|\bxay ra voi {_YOU_VI}\b|\btung (?:\w+ )+chua\b|\b{_YOU_VI} que o\b"),
+    ("family", r"\b(?:married|wife|husband|girlfriend|boyfriend|(?:any|your) (?:friends?|family|kids|children|brothers?|sisters?))\b|\b(?:nguoi yeu|vo con|co vo|co chong|gia dinh|ban be)\b"),
+    ("comfort", r"\bi (?:am|m|feel) (?:so |very |really )?(?:sad|bored|lonely|tired|down|scared)\b|\b(?:toi|minh|tui|em|ta) (?:dang )?(?:buon|chan|met|so|co don)\b|\bchan (?:qua|ghe|the)\b|\bbuon qua\b"),
+    ("joke", r"\bjokes?\b|\bfunny\b|\bmake me laugh\b|\bchuyen (?:cuoi|vui|hai)\b|\bke chuyen\b"),
+    ("thanks", r"\bthanks?\b|\bthank (?:you|u)\b|^(?:ty|thx|tks|tysm)\b|\bcam on\b|\bcam ta\b"),
+    ("feeling", r"\bhow (?:are|r) (?:you|u)\b|\bhow (?:was|is|s) (?:your|the) (?:day|night)\b|\bhow (?:is|s) (?:business|life|it going)\b|\bare you (?:ok|okay|happy|sad|tired|lonely|bored|angry|well)\b"
+                rf"|\b{_YOU_VI} (?:\w+ )?(?:thay the nao|co (?:khoe|met|vui|buon|co don|chan)|khoe khong|on khong)\b|\bkhoe khong\b|\bmet khong\b|\bbuon ngu\b"),
+    ("food", r"\b(?:hungry|eat|food|drink|beer|ale|dinner|breakfast|lunch|cook)\b|\b(?:doi|an (?:gi|com|chua|banh|khong)|uong|bia|ruou|nau mon)\b"),
+    ("weather", r"\b(?:weather|rain|raining|rainy|sunny|snow|snowing|storm|cold today|hot today)\b|\btroi (?:\w+ )*(?:mua|nang|dep|nong|lanh|toi)\b|\bmua (?:roi|to|qua|hoai)\b|\b(?:nong|lanh) (?:qua|ghe|nhi|the)\b|\b(?:moon|starry|sunset|sunrise|trang (?:\w+ )*(?:dep|sang|tron))\b"),
+    ("insult", r"\b(?:stupid|useless|idiot|ugly|dumb|trash|noob|loser|coward|hate you|worthless|you suck|smell|crazy|madman)\b|\b(?:ngu|do ngu|do dien|khung|vo dung|luoi|xau (?:qua|the|vai|hoac)|do te|dang ghet|hen nhat)\b"),
+    ("praise", r"\b(?:amazing|awesome|beautiful|handsome|good job|well done|great work|great job|nice (?!to|if)\w+|respect you|impressive|i like you|love you|you are (?:great|cool|strong|the best))\b"
+               r"|\b(?:gioi (?:qua|that|the|ghe)|hay lam|gon qua|thom qua|dep (?:qua|the)|xinh|dep trai|dep gai|tuyet voi|lam tot lam|lam tot qua|qua gioi|ngau qua)\b"),
+    ("opinion", rf"\b(?:do you (?:like|love|enjoy|fear|prefer)|are you afraid|your favou?rite|what do you (?:like|think|love|fear))\b|\b{_YOU_VI} (?:co )?(?:thich|so|giau)\b"),
+    ("bye", r"\b(?:bye|goodbye|farewell|see (?:you|ya|u)|good night|gotta go)\b|\btam biet\b|\bhen gap lai\b|\bdi day\b|\bngu ngon\b"),
+    ("greet", r"^(?:(?:oh|hey|well) )?(?:hi|hello|hey|yo|hail|ahoy|greetings|howdy|sup|good (?:morning|evening|day|afternoon)|well met)\b|^(?:xin |kinh )?chao\b|^(?:alo|e)\b$"),
+))
+# Without its accents these are other words: "đói" (hungry) is not "đôi", "ngủ" (sleep) is not "ngu".
+_REAL_WORD = {"insult": ("ngủ", "ngũ", "ngự", "xấu hổ"), "comfort": ("chân", "chặn", "bạn"), "food": ("đôi", "đối", "đợi", "đội", "mua ăn")}
+
+
+class Lore:
+    def __init__(self, data: dict[str, Any], cfgs: dict[str, dict[str, Any]], facts: dict[str, Any]) -> None:
+        self.npcs: dict[str, dict[str, str]] = data["npcs"]
+        self.realm: dict[str, dict[str, Any]] = data["realm"]
+        self.voices: dict[str, dict[str, list[str]]] = data["voices"]
+        self._passage: dict[str, str] = data["passage"]
+        self._struck: dict[str, str] = data["struck"]
+        self._cfgs = cfgs
+        self._facts = facts
+
+    @classmethod
+    def load(cls, path: Path, cfgs: dict[str, dict[str, Any]], facts: dict[str, Any]) -> Lore:
+        return cls(yaml.safe_load(path.read_text(encoding="utf-8")), cfgs, facts)
+
+    def _say(self, text: str, **more: Any) -> str:
+        return text.format_map({**self._facts, **more})
+
+    def struck(self, npc_id: str) -> str:
+        """What happens when this NPC is beaten."""
+        own, cfg = self.npcs[npc_id].get("struck"), self._cfgs.get(npc_id, {})
+        if own:
+            return own
+        if npc_id == "bram" or not cfg:
+            kind = "worker"
+        elif "Companion" in str(cfg.get("title", "")):
+            kind = "fighter"
+        elif "trades" in cfg:
+            kind = "merchant"
+        else:
+            kind = "outlaw" if cfg.get("is_bandit", True) else "friend"
+        gear = [str(g["item"]).split(":")[-1].split("[")[0].replace("_", " ") for g in cfg.get("gear_drops") or []]
+        return self._say(self._struck[kind], gear=", ".join(gear[:4]) or "what I wear", bounty=3 * int(cfg.get("tier") or 1))
+
+    def rule(self, npc_id: str, message: str, **live: Any) -> str:
+        """The fact this question is about, in the NPC's own words where it has some; "" when it is about no rule."""
+        text = strip_tags(message)
+        me = self.npcs.get(npc_id)
+        if me is None:
+            return ""
+        for topic, words in _OWN_TOPICS.items():
+            if topic in me and (topic in {"follow", "heal"} or is_question_like(text)) and mentions(text, *words):
+                return self._say(me[topic], **live)
+        for topic, entry in self.realm.items():
+            if mentions(text, *entry["triggers"]):
+                return self._say(me.get(topic) or entry["fact"], **live)
+        return ""
+
+    def talk(self, npc_id: str, player: str, message: str, pick: Callable[[str, str, list[str]], str]) -> str:
+        """An answer to a question about the NPC itself, or to small talk; "" for anything else."""
+        me = self.npcs.get(npc_id)
+        topic = chat_topic(message)
+        if me is None or not topic:
+            return ""
+        if topic == "struck":
+            return self.struck(npc_id)
+        if topic == "passage":
+            cfg = self._cfgs.get(npc_id, {})
+            if "tier" not in cfg or not cfg.get("is_bandit", True) or "Companion" in str(cfg.get("title", "")):
+                return ""
+            toll = f"{cfg['toll_count']} {str(cfg['toll_item']).split(':')[-1].replace('_', ' ')}s" if cfg.get("toll_item") else ""
+            return self._say(self._passage["toll" if toll else "free"], toll=toll)
+        if topic == "wares":
+            trades = self._cfgs.get(npc_id, {}).get("trades") or []
+            if trades:
+                return f"I sell: {', '.join(str(t['label']) for t in trades)}."
+            topic = "job"
+        if topic in {"job", "past"}:
+            return self._say(me[topic])
+        return pick(npc_id, f"talk_{topic}", self.voices[me["voice"]][topic]).replace("{player}", player)
+
+    def about(self, npc_id: str) -> str:
+        """ "robs travelers on the road ...": the end of a sentence that begins with the name."""
+        return self.npcs.get(npc_id, {}).get("does", "")
+
+    def prompt_block(self, npc_id: str) -> str:
+        me = self.npcs.get(npc_id)
+        if me is None:
+            return ""
+        own = [self._say(v) for k, v in me.items() if k not in {"voice", "does", "job", "past", "struck"}]
+        # The part all NPCs share comes first, so the model server can reuse its cached start of the prompt.
+        return "\n".join([
+            "KNOWLEDGE (true; use only what answers the player, in your own voice, and never invent numbers beyond it):",
+            "Realm: " + " ".join(self._say(e["fact"]) for e in self.realm.values()),
+            "People: " + "; ".join(f"{n.split('_')[-1].capitalize()} {v['does']}" for n, v in self.npcs.items()) + ".",
+            f"You: {self._say(me['job'])} {' '.join(own)}".rstrip(),
+            f"Your past: {me['past']}",
+            f"Your end: {self.struck(npc_id)}",
+            "", "",
+        ])
+
+
+# Questions only some NPCs have an answer to (their own key in lore.yaml)
+_OWN_TOPICS: dict[str, tuple[str, ...]] = {
+    "price": ("how much", "price", "cost", "giá", "bao nhiêu tiền", "tốn"),
+    "heal": ("heal", "hồi máu", "chữa", "cứu"),
+    "crops": ("what crops", "which crops", "what can you grow", "what do you grow", "cây gì", "trồng gì", "trồng được"),
+    "ores": ("ore", "ores", "quặng"),
+    "seed": ("seed", "seeds", "hạt giống"),
+    "lava": ("lava", "dung nham"),
+    "output": ("where do you put", "where does the", "đồ đào được", "để ở đâu", "bỏ ở đâu", "cất ở đâu"),
+    "torch": ("torch", "torches", "đuốc"),
+    "depth": ("diamond", "diamonds", "kim cương", "how deep", "độ sâu", "sâu bao nhiêu"),
+    "places": ("what places", "which places", "where can you", "những nơi nào", "những chỗ nào", "những đâu"),
+    "sellable": ("what can you sell", "what do you sell", "which goods", "bán được gì", "bán những gì", "bán gì"),
+    "brew": ("brew", "pha thuốc", "potion", "nấu thuốc"),
+    "curse": ("curse", "cursed", "nguyền"),
+    "vip": ("vip", "secret", "hàng hiếm", "hàng cấm", "bí mật"),
+    "materials": ("materials", "vật liệu", "nguyên liệu"),
+    "follow": ("follow", "đi theo", "theo tôi", "theo ta"),
+}
+
+
+def is_question_like(text: str) -> bool:
+    return is_question(text) or bool(re.search(r"\b(?:gi|nao|sao|bao nhieu)\b", _clean(text)))
+
+
+def chat_topic(message: str) -> str:
+    """ "past", "joke", "weather" ...: what small talk this is, or "" for none."""
+    text = strip_tags(message)
+    plain = _clean(text)
+    low = text.lower()
+    for topic, pattern in _ABOUT_ME:
+        if pattern.search(plain) and not any(w in low for w in _REAL_WORD.get(topic, ())):
+            return topic
+    return ""
+
