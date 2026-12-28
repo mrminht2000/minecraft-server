@@ -153,8 +153,12 @@ class TestNextSteps(Case):
     async def test_trial_only_when_strong_and_not_beaten_today(self) -> None:
         self.assertNotIn("!trial", " ".join(await self.d._next_steps("P01")))
         self.gear(*(f"minecraft:diamond_{x}" for x in ("helmet", "chestplate", "leggings", "boots", "sword")))
-        self.assertIn("!trial", " ".join(await self.d._next_steps("P01")))
-        await self.mem.set_cooldown("trial:p01:1", 3600)
+        self.assertNotIn("!trial", " ".join(await self.d._next_steps("P01")), "Kaelen would only make him a Nemesis")
+        self.gear(*(f"minecraft:netherite_{x}" for x in ("helmet", "chestplate", "leggings", "boots", "sword")))
+        self.assertIn("Trial I is a hard fight", " ".join(await self.d._next_steps("P01")))
+        await self.mem.record_ascension_clear("P01", 3)
+        self.assertIn("Trial IV is next, and few survive it alone", " ".join(await self.d._next_steps("P01")))
+        await self.mem.set_cooldown("trial:p01:4", 3600)
         self.assertNotIn("!trial", " ".join(await self.d._next_steps("P01")))
 
     async def test_traitor_is_told_how_to_make_amends(self) -> None:
