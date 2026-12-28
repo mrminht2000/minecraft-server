@@ -50,7 +50,7 @@ class TestI1Session(unittest.IsolatedAsyncioTestCase):
             director._snapshot_bot_positions["barnaby"] = (3.5, 70.0, 0.5, "minecraft:overworld")
             director._snapshot_ts = time.time()
 
-            # 1st message tags @barnaby -> opens 45s/8m session
+            # 1st message tags @barnaby -> opens a 45s session
             await director._handle_chat("P01", "@barnaby hello there")
             # Next 4 messages WITHOUT @barnaby or gaze -> all routed to Barnaby!
             for idx in range(4):
@@ -62,9 +62,9 @@ class TestI1Session(unittest.IsolatedAsyncioTestCase):
             await director._handle_chat("P01", "private chat with friend")
             self.assertEqual(len(brain.calls), 5)
 
-            # Move P02 away, move P01 > 8m from Barnaby -> session ends!
+            # Move P02 away, move P01 out of call (> 48m) -> session ends!
             director.player_positions["P02"] = (50.5, 70.0, 0.5, "minecraft:overworld")
-            director.player_positions["P01"] = (13.0, 70.0, 0.5, "minecraft:overworld")
+            director.player_positions["P01"] = (60.0, 70.0, 0.5, "minecraft:overworld")
             await director._handle_chat("P01", "too far now")
             self.assertEqual(len(brain.calls), 5)
 
