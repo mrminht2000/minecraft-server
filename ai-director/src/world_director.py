@@ -2325,7 +2325,10 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         if self._SESSION_FAREWELL_RE.search(message or ""):
             self._chat_sessions.pop(pk, None)
             return
-        self._chat_sessions[pk] = {"kind": kind, "npc_id": npc_id, "expires_at": now + 45.0}
+        old = self._chat_sessions.get(pk) or {}
+        self._chat_sessions[pk] = {
+            "kind": kind, "npc_id": npc_id, "expires_at": now + 45.0, "coming": bool(old.get("coming")) and old["npc_id"] == npc_id,
+        }
 
     def _has_other_real_player_near(
         self, player: str, pos: tuple[float, float, float], dim: str, max_dist: float = 12.0
@@ -2386,10 +2389,12 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             self._chat_sessions.pop(pk, None)
             return None
 
-        friendly = kind == "role" or (kind == "roaming" and self._is_friendly(self.active_roaming[npc_id]))
-        if not epos or self._dist(pos, epos) > (CALL_REACH if friendly else 8.0):
+        # Walking off ends a talk; one who was called from afar is heard while he is on his way
+        if not epos or self._dist(pos, epos) > (CALL_REACH if sess.get("coming") else 8.0):
             self._chat_sessions.pop(pk, None)
             return None
+        if self._dist(pos, epos) <= 8.0:
+            sess["coming"] = False
         if self._has_other_real_player_near(player, pos, dim, max_dist=12.0):
             return None
         return kind, npc_id
@@ -2408,6 +2413,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             or is_guild_traitor(await self.memory.get_reputation(player))
         ):
             return
+        if (sess := self._chat_sessions.get(player.lower())) and sess["npc_id"] == npc_id:
+            sess["coming"] = True
         cfg = self.role_cfgs.get(npc_id) or self.roaming_cfgs[npc_id]
         await self.rcon.command(f"humanai walkto {cfg['mc_name']} {sanitize_player(player)}")
 
@@ -2789,16 +2796,10 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                 else:
                     await self.rcon.system_notice(player, self._msg("bram_not_hired", where=self._merchant_whereabouts(player, "cedric")), "yellow")
             elif kind == "roaming" and npc_id in self.active_roaming:
-                act = self.active_roaming[npc_id]
-                if not act.is_companion and self._dist((px, py, pz), (act.x, act.y, act.z)) > earshot:
-                    await self._come_over(npc_id, player)
                 await self._talk_to_roaming_npc(player, self.active_roaming[npc_id], message, received_at=received_at)
             elif kind == "worker":
                 await self._handle_worker_chat(player, message, npc_id)
             elif kind == "role":
-                role = self.active_roles.get(npc_id)
-                if role and self._dist((px, py, pz), (role.x, role.y, role.z)) > earshot:
-                    await self._come_over(npc_id, player)
                 await self._talk_to_role_npc(player, npc_id, message, received_at=received_at)
 
     def _speaks_to_a_player(self, player: str, message: str) -> bool:
