@@ -450,14 +450,28 @@ class MemoryStore:
         assert self._db is not None
         async with self._db.execute(
             """
-            SELECT role, content FROM conversations
+            SELECT role, content, created_at FROM conversations
             WHERE npc_id = ? AND player = ?
             ORDER BY id DESC LIMIT ?
             """,
             (npc_id, player.lower(), limit),
         ) as cur:
             rows = await cur.fetchall()
-        return [{"role": r["role"], "content": r["content"]} for r in reversed(rows)]
+        turns: list[dict[str, str]] = []
+        said: set[str] = set()
+        for r in rows:  # newest first
+            text = str(r["content"])
+            if r["role"] == "assistant":
+                if text in said:
+                    continue  # a line he sees twice in the talk so far, the language model says a third time
+                said.add(text)
+            elif (age := int((time.time() - float(r["created_at"])) // 60)) >= 15:
+                text = f"({f'{age} minutes' if age < 120 else f'{age // 60} hours'} ago) {text}"
+            if turns and turns[-1]["role"] == r["role"]:
+                turns[-1]["content"] = f"{text}\n{turns[-1]['content']}"
+            else:
+                turns.append({"role": r["role"], "content": text})
+        return turns[::-1]
 
     # --- Long-Term Episodic Memories (Bilingual NFD FTS5 + Categories + Pinned + Recency) ---
     async def add_memory(

@@ -982,6 +982,12 @@ public final class HumanAiCommands {
                                                 })
                                         )
                                 )
+                                .then(Commands.literal("supply")
+                                        .then(Commands.argument("owner", StringArgument.word())
+                                                .executes(ctx -> reply(ctx.getSource(), manager.getBuilderManager().setSupplyChest(
+                                                        ctx.getSource().getServer(), StringArgument.getString(ctx, "owner"))))
+                                        )
+                                )
                                 .then(Commands.literal("missing")
                                         .then(Commands.argument("bot", StringArgument.word())
                                                 .executes(ctx -> {
