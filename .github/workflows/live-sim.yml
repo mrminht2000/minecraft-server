@@ -8,7 +8,7 @@ on:
     branches: ["sim/**"]
 
 permissions:
-  contents: write
+  contents: read   # only the last job, which runs no mods, may write
 
 concurrency:
   group: live-sim-${{ github.ref }}
@@ -21,6 +21,8 @@ jobs:
       suites: ${{ steps.s.outputs.suites }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - id: s
         run: echo "suites=$(python3 -c 'import json;print(json.dumps(json.load(open("scripts/live-sim/suites.json"))))')" >> "${GITHUB_OUTPUT}"
 
@@ -36,8 +38,11 @@ jobs:
     env:
       SIM_DATA: ${{ github.workspace }}/sim-data
       SIM_OUT: ${{ github.workspace }}/sim-results/${{ matrix.name }}
+      SUITE: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -62,7 +67,7 @@ jobs:
           PW=$(openssl rand -hex 16); echo "::add-mask::${PW}"; echo "RCON_PASSWORD=${PW}" >> "${GITHUB_ENV}"
           grep -vE '^(RCON_PASSWORD|VELOCITY_SECRET|WORLD_SEED|WHITELIST_USERS|OPS_USERS)=' .env.example \
             | sed -E 's/^(AI_WORKER_(MIRA|TOMAS|ODETTE|DORIN|KESTREL)|AI_COMPANION_V2|BRAM_CONTRACT_V2|BRAM_MOVE_ENABLED|MC1_COMPANION_PVP)=.*/\1=true/' > .env
-          { echo "RCON_PASSWORD=${PW}"; echo "VELOCITY_SECRET=$(openssl rand -hex 16)"; echo "WORLD_SEED=${SEED}"; cat scripts/live-sim/env/${{ matrix.name }}.env 2>/dev/null || true; } >> .env
+          { echo "RCON_PASSWORD=${PW}"; echo "VELOCITY_SECRET=$(openssl rand -hex 16)"; echo "WORLD_SEED=${SEED}"; cat "scripts/live-sim/env/${SUITE}.env" 2>/dev/null || true; } >> .env
           grep -vx 'fabricproxy-lite' mods/server-mods.txt > sim-mods.txt
           cat > sim-compose.yml <<YML
           services:
@@ -102,7 +107,7 @@ jobs:
 
       - name: Run suite
         timeout-minutes: 35
-        run: python3 scripts/live-sim/sim.py ${{ matrix.name }} | tee "${SIM_OUT}/run.txt"
+        run: python3 scripts/live-sim/sim.py "${SUITE}" | tee "${SIM_OUT}/run.txt"
 
       - name: Collect logs
         if: always()
@@ -127,6 +132,8 @@ jobs:
     needs: sim
     if: always()
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
         with:
