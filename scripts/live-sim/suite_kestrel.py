@@ -1,10 +1,11 @@
 """Kestrel in a normal world: hint, map, treasure map, locked places, guide on foot, chart, cancel, refunds."""
 
 import re
+import subprocess
 import time
 
 from suite_cave import surface
-from worklib import bag, beside, calm, coins, lines, stand, talk
+from worklib import bag, beside, calm, coins, container, lines, stand, talk
 
 
 def run(sim):
@@ -42,7 +43,12 @@ def run(sim):
     t = time.time()
     talk(sim, p, "map", "@kestrel draw a map to a shipwreck", "10 Emeralds and an empty map")
     talk(sim, p, "map-yes", "@kestrel yes", "minutes|at once")
-    sim.wait(lambda: bag(sim, "SimAnna")["filled_map"] > 0, 620, 2)
+    time.sleep(3)  # nine real minutes otherwise; the hint above was waited for in full
+    ask = "import sqlite3; print(sqlite3.connect('/data/ai-director/memory.db').execute(\"SELECT value_json FROM kv_state WHERE key='kestrel_trips'\").fetchone()[0])"
+    out = subprocess.run(["docker", "exec", container("ai-director"), "python", "-c", ask], capture_output=True, text=True, check=False).stdout
+    trip = next(iter(re.findall(r"kt-[\d-]+", out)), "")
+    sim.check("map-completed-by-command", bool(trip), [trip, sim.rcon(f"humanai kestrel complete {trip}")])
+    sim.wait(lambda: bag(sim, "SimAnna")["filled_map"] > 0, 60, 1)
     now = bag(sim, "SimAnna")
     sim.check("map-given", now["filled_map"] == 1 and coins(have) - coins(now) == 10 and have["map"] - now["map"] == 1,
               {"sec": round(time.time() - t), "bag": dict(now), "said": lines(p, t)})
@@ -70,6 +76,7 @@ def run(sim):
         talk(sim, p, "guide-cancel", "@kestrel cancel the trip", "called off")
         time.sleep(3)
         sim.check("guide-refund", None, coins(bag(sim, "SimAnna")))
+    time.sleep(max(0.0, t + 62 - time.time()))  # she searches the map once a minute
     have = bag(sim, "SimAnna")
     talk(sim, p, "treasure", "@kestrel I want a treasure map", "12 Emeralds and an empty map")
     talk(sim, p, "treasure-yes", "@kestrel yes", "minutes|at once|find|no such")

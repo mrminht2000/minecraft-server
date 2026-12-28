@@ -83,6 +83,7 @@ def run(sim):
     op.say("!npc spawn_traders")
     sim.wait(lambda: "Valen" in sim.rcon("list"), 60, 1)
     time.sleep(3)
+    sim.rcon(f"tp SimOp {x + 0.5} {y + 30} {z - 60}")  # with a friend beside, a bare yes is meant for him
     pay = (x + 7, y, z - 7)
     sim.rcon(f"setblock {pay[0]} {pay[1]} {pay[2]} chest[facing=south]")
     stand(sim, p, x + 0.5, y, z + 1.5)

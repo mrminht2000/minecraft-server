@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import time
 import unittest
 from unittest.mock import AsyncMock, patch
@@ -62,6 +63,68 @@ class TestDesk(WorkerCase):
         await self.say("yes")
         self.assertNotIn("dorin-p01", self.server.contracts)
         self.assertIn("mira-p01", self.server.contracts)
+
+    async def test_a_bare_yes_answers_only_the_newest_question(self) -> None:
+        d = self.d
+        def dorin_asks() -> None:
+            d._arm_worker_confirm("P01", "dorin", "stop")
+        def bram_asks() -> None:
+            d._ask_builder("P01", {"tool": "start_flatten", "args": {}, "expires_at": time.time() + 1200.0})
+        dorin_asks()
+        self.assertEqual(d._asker("P01", "yes", alone=True), "dorin")
+        self.assertEqual(d._asker("P01", "yes", alone=False), "", "a friend beside him may be meant")
+        d._chat_sessions["p01"] = {"kind": "role", "npc_id": "barnaby", "expires_at": time.time() + 40.0}
+        self.assertEqual(d._asker("P01", "yes", alone=True), "", "he talks with Barnaby now")
+        d._chat_sessions.clear()
+        d._chest_asked_at["mira-p01:pay"] = time.time()
+        bram_asks()
+        self.assertEqual(d._asker("P01", "yes", alone=True), "bram")
+        self.assertNotIn("p01", d._pending_worker_confirms, "the tunnel is off the table")
+        d._builder_quotes.pop("p01")
+        self.assertEqual(d._asker("P01", "yes", alone=True), "", "a second yes orders nothing older")
+        self.assertEqual(d._asker("P01", "this one", alone=False), "mira", "words about a chest still find her")
+        bram_asks()
+        dorin_asks()
+        self.assertEqual(d._asker("P01", "yes", alone=True), "dorin")
+        d._pending_worker_confirms.clear()
+        self.assertEqual(d._asker("P01", "yes", alone=True), "")
+        self.assertIn("p01", d._builder_quotes, "'@bram yes' still orders for 20 minutes")
+
+    async def test_a_stop_report_waits_for_the_answer_and_blocks_nobody(self) -> None:
+        await self.hire("dorin")
+        self.equip("dorin")
+        before = len(self.server.log)
+        with self.d._answers("P01"):
+            await self.event("DORIN_STOP_REASON dorin P01 output_full")
+            self.assertFalse([c for c in self.server.log[before:] if "tellraw" in c])
+        await asyncio.sleep(0.3)
+        self.assertIn("output chest is full", " ".join(self.server.log[before:]))
+
+    async def test_an_empty_purse_named_only_in_a_prompt_was_not_said(self) -> None:
+        await self.hire("dorin")
+        self.equip("dorin")["funds"] = 0
+        await self.d._worker_next_step(await self.d._worker_contract("P01", "dorin"))
+        self.assertEqual(self.d._funds_asked_at, {})
+        await self.d._worker_say("P01", "dorin", self.d._wmsg("next_funds"))
+        self.assertIn("dorin-p01", self.d._funds_asked_at)
+
+    async def test_a_waiting_companion_is_not_sent_away_by_a_soft_word(self) -> None:
+        def waits() -> None:
+            self.d.paused_companions["p01"] = {"npc_id": "sera", "owner": "P01", "remaining_sec": 900.0, "prepaid_emeralds": 0,
+                                               "unit_cost": 16, "tier": "veteran", "gear_tier": 2, "stance": "follow"}
+        self.d._companion_resume_at["p01"] = time.time() + 1000.0
+        for soft in ("@sera về nhà đi", "@sera go home"):
+            waits()
+            self.assertIn("15m of paid time would be lost", await self.say(soft), soft)
+            self.assertIn("p01", self.d.paused_companions)
+        await self.say("@sera no")
+        self.assertIn("p01", self.d.paused_companions)
+        await self.say("@sera go home")
+        await self.say("@sera yes")
+        self.assertNotIn("p01", self.d.paused_companions)
+        waits()
+        await self.say("@sera dismiss")
+        self.assertNotIn("p01", self.d.paused_companions, "a clear word acts at once")
 
     async def test_corners_on_the_ground_take_in_what_stands_on_it(self) -> None:
         self.mark("0,63,0", "20,63,20")

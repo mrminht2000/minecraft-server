@@ -26,7 +26,8 @@ def goods(c):
 
 
 def idle(sim, limit=240):
-    return sim.wait(lambda: "phase=IDLE" in sim.rcon("humanai mira status mira-simanna") and not chest(sim, *DROP), limit, 1)
+    with sim.fast(4):
+        return sim.wait(lambda: "phase=IDLE" in sim.rcon("humanai mira status mira-simanna") and not chest(sim, *DROP), limit, 1)
 
 
 def run(sim):
@@ -55,8 +56,9 @@ def run(sim):
     talk(sim, p, "status-working", "@mira status")
     sim.wait(lambda: sum(chest(sim, *DROP).values()) < sum(x for _, x in GOODS), 60, 0.5)
     first = time.time() - t
+    g = sim.game_sec()
     ok = idle(sim)
-    took = time.time() - t
+    took = first + sim.game_sec() - g
     c = contract(sim, "mira-simanna")
     after = held(sim)
     sim.check("sorted", bool(ok), {"first_move_sec": round(first, 1), "all_sec": round(took), "stacks": n, "per_hour": round(n * 3600 / took), "contract": c})
@@ -90,7 +92,8 @@ def run(sim):
         sim.rcon(f"item replace block {STORE['misc'][0]} {G} {STORE['misc'][2]} container.{s} with feather 64")
     put(sim, DROP, ("bread", 64))
     t = time.time()
-    time.sleep(45)
+    with sim.fast(4):
+        time.sleep(14)
     sim.check("no-room-told", None, lines(p, t))
     talk(sim, p, "no-room-status", "@mira status", "room|fits")
     sim.rcon(f"data remove block {STORE['food'][0]} {G} {STORE['food'][2]} Items")
@@ -101,7 +104,8 @@ def run(sim):
     sim.rcon(f"data remove block {STORE['stone'][0]} {G} {STORE['stone'][2]} Items")
     put(sim, DROP, ("cobblestone", 1700))
     t = time.time()
-    time.sleep(60)
+    with sim.fast(4):
+        time.sleep(18)
     sim.check("empty-pay", None, [lines(p, t), contract(sim, "mira-simanna"), dict(chest(sim, *DROP)), dict(chest(sim, *STORE["stone"])), sim.rcon("humanai mira status mira-simanna")])
     talk(sim, p, "empty-pay-status", "@mira status")
 

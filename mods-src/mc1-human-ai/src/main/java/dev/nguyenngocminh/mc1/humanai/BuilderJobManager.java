@@ -861,10 +861,12 @@ public final class BuilderJobManager {
         if (sel.dimId == null || !sel.dimId.equals(ownerDim)) {
             return "ERR wrong_dimension";
         }
-        String srcOwnedBy = findOtherOwnerInBox(owner.level(), sel.pos1, sel.pos2, oKey);
+        int floorY = Math.min(sel.pos1.getY(), sel.pos2.getY()), topY = Math.max(sel.pos1.getY(), sel.pos2.getY());
+        if (m.equals("flatten")) topY = H6BramPolicy.flattenTop(floorY, topY);
+        String srcOwnedBy = findOtherOwnerInBox(owner.level(), sel.pos1.atY(floorY), sel.pos2.atY(topY), oKey);
         if (srcOwnedBy != null) return "ERR owned_by " + srcOwnedBy;
         int dx = Math.abs(sel.pos2.getX() - sel.pos1.getX()) + 1;
-        int dy = Math.abs(sel.pos2.getY() - sel.pos1.getY()) + 1;
+        int dy = topY - floorY + 1;
         int dz = Math.abs(sel.pos2.getZ() - sel.pos1.getZ()) + 1;
         if (H6BramPolicy.isRegionTooLarge(m.equals("move"), dx, dy, dz)) {
             return "ERR too_large";
@@ -896,8 +898,11 @@ public final class BuilderJobManager {
         ));
         outlines.put(oKey, new Outline(ownerDim, boxAround(ops)));
         boolean needsFill = ops.stream().anyMatch(op -> op.consumeMaterial);
+        long built = m.equals("flatten") ? ops.stream().filter(op -> op.targetState.isAir()
+                && NpcCampManager.isPlayerBuiltBlock(owner.level().getBlockState(op.pos).getBlock())).count() : 0;
         return "ESTIMATE ops=" + ops.size() + " walk=" + walkingDistance(ops) + " start=" + coords(estAnchor)
-                + " size=" + dx + "x" + dy + "x" + dz + (liquids > 0 ? " liquids=" + liquids : "") + OUTLINE_FIELD
+                + " size=" + dx + "x" + dy + "x" + dz + (liquids > 0 ? " liquids=" + liquids : "")
+                + (built > 0 ? " built=" + built : "") + OUTLINE_FIELD
                 + (needsFill ? " " + missingMaterials(owner.level(), owner, oKey, estAnchor, ops, new HashMap<>(), true) : "") + " mats=none"
                 + (skippedOres > 0 ? " skipped_ores=" + skippedOres : "");
     }
@@ -3172,8 +3177,23 @@ public final class BuilderJobManager {
         return new BlueprintPlan(applyRotationAndOffset(base, origin, rot), 0);
     }
 
+    private record CachedDesign(java.nio.file.attribute.FileTime modified, BlueprintPlan design) {}
+
+    /** The last designs read, unrotated: a quote, its repeats and the start read a file of 50,000 blocks only once. */
+    private final Map<Path, CachedDesign> designs = new LinkedHashMap<>(8, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<Path, CachedDesign> eldest) {
+            return size() > 4;
+        }
+    };
+
     private BlueprintPlan loadNbtBlueprintOps(ServerLevel level, BlockPos origin, Path nbtPath, Rotation rot) {
         try {
+            var modified = Files.getLastModifiedTime(nbtPath);
+            CachedDesign known = designs.get(nbtPath);
+            if (known != null && known.modified().equals(modified)) {
+                return new BlueprintPlan(applyRotationAndOffset(known.design().ops(), origin, rot), known.design().leftOut());
+            }
             CompoundTag root = NbtIo.readCompressed(nbtPath, NbtAccounter.create(BLUEPRINT_NBT_BYTES));
             if (root.contains("DataVersion")) { // a design of an older game: its blocks would all read as air
                 root = DataFixTypes.STRUCTURE.updateToCurrentVersion(
@@ -3212,6 +3232,7 @@ public final class BuilderJobManager {
                 BlockPos rel = new BlockPos(posTag.getIntOr(0, 0), posTag.getIntOr(1, 0), posTag.getIntOr(2, 0));
                 addPaidOps(rawOps, rel, st);
             }
+            designs.put(nbtPath, new CachedDesign(modified, new BlueprintPlan(rawOps, leftOut)));
             return new BlueprintPlan(applyRotationAndOffset(rawOps, origin, rot), leftOut);
         } catch (Exception ex) {
             HumanAiManager.LOGGER.warn("[MC1-HUMAN-AI] Failed loading .nbt blueprint {}: {}", nbtPath.getFileName(), ex.toString());

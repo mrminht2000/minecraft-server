@@ -14,9 +14,9 @@ public final class H6BramPolicy {
     public static final int MOVE_MAX_WIDTH = 32, MOVE_MAX_HEIGHT = 24, MOVE_MAX_OPS = 6_000;
 
     /** Name a blueprint is asked for by: "Old Mansion.nbt" is old_mansion. */
-    /** Both corners clicked on the ground around a hill: the hill between them is meant, 8 blocks up as with "flatten 40x40". */
+    /** Both corners at one height mark the ground around a hill: the hill is meant, 8 blocks up as with "flatten 40x40". */
     public static int flattenTop(int floorY, int topY) {
-        return topY - floorY <= 1 ? floorY + 8 : topY;
+        return topY == floorY ? floorY + 8 : topY;
     }
 
     public static String blueprintSlug(String name) {

@@ -141,6 +141,8 @@ messages:
   builder_outline_hint: "Its edges glow for you now. Say 'show me' to see them again."
   builder_no_outline: "I have measured nothing here that I could show you."
   builder_left_out: "{n} chests, barrels and the like are left out. Set them yourself."
+  builder_clears: "Everything up to {n} blocks above that ground goes too, trees and walls included."
+  builder_built: "{n} of the blocks in there look built by hand. Mark a smaller ground if they shall stay."
   builder_liquids: "Water and lava stay as they are and cost nothing."
   builder_one_job: "One job at a time! Say resume, or cancel the one I have."
   builder_no_job: "I have no job at hand."

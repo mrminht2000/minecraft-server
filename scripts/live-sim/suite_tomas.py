@@ -64,29 +64,33 @@ def run(sim):
     sim.check("first-crop-sec", bool(first), round(time.time() - t, 1))
     talk(sim, p, "status-busy", "@tomas status", r"\d+ crops harvested")
     # five minutes of full work: the field is ripened again as soon as he is nearly through
-    t, u0 = time.time(), int(contract(sim, "tomas-simanna").get("units", 0))
-    while time.time() - t < 300:
-        st = kv(sim.rcon("humanai tomas status tomas-simanna"))
-        if int(st.get("mature", 0) or 0) < 20:
-            ripen(sim)
-        time.sleep(3)
+    g, u0 = sim.game_sec(), int(contract(sim, "tomas-simanna").get("units", 0))
+    with sim.fast(4):
+        while sim.game_sec() - g < 300:
+            st = kv(sim.rcon("humanai tomas status tomas-simanna"))
+            if int(st.get("mature", 0) or 0) < 20:
+                ripen(sim)
+            time.sleep(1)
     c = contract(sim, "tomas-simanna")
     done = int(c.get("units", 0)) - u0
     sim.check("output", done > 0, {"crops_in_5_min": done, "per_hour": done * 12, "wages": c.get("wages"), "st": st, "pos": sim.pos("Tomas")})
     sim.check("money", money0 == coins(chest(sim, *PAY)) + int(c["wages"]) + int(c["credit"]), [money0, coins(chest(sim, *PAY)), c.get("wages"), c.get("credit")])
     out = chest(sim, *OUT)
     sim.check("harvest", {"wheat", "carrot", "potato", "beetroot"} <= set(out), dict(out))
-    sim.wait(lambda: int(kv(sim.rcon("humanai tomas status tomas-simanna")).get("mature", 1) or 0) == 0, 200, 2)
-    time.sleep(10)
+    sim.rcon(f"data remove block {OUT[0]} {G} {OUT[2]} Items")  # full by now
+    with sim.fast(4):
+        sim.wait(lambda: int(kv(sim.rcon("humanai tomas status tomas-simanna")).get("mature", 1) or 0) == 0, 60, 1)
+        time.sleep(4)
     left = {k: cells(sim, k) for k in KINDS}
     bare = [(x, z) for x in range(x1, x2 + 1) for i in range(4) for z in range(z1 + i * 4, z1 + i * 4 + 3)
             if x != x1 + 12 and not sim.is_block(x, G - 1, z, "farmland")]
     sim.check("soil-not-trampled", len(bare) <= 3, {"under crops": bare, "all": soil(sim)})
     sim.rcon(f"data remove block {OUT[0]} {G} {OUT[2]} Items")
     ripen(sim)
-    t, u = time.time(), int(contract(sim, "tomas-simanna")["units"])
-    sim.wait(lambda: int(contract(sim, "tomas-simanna")["units"]) >= u + 250, 200, 0.5)
-    sim.check("one-harvest", int(contract(sim, "tomas-simanna")["units"]) >= u + 250, {"crops": 288, "sec_from_ripe": round(time.time() - t, 1)})
+    g, u = sim.game_sec(), int(contract(sim, "tomas-simanna")["units"])
+    with sim.fast(4):
+        sim.wait(lambda: int(contract(sim, "tomas-simanna")["units"]) >= u + 250, 200, 0.5)
+    sim.check("one-harvest", int(contract(sim, "tomas-simanna")["units"]) >= u + 250, {"crops": 288, "sec_from_ripe": round(sim.game_sec() - g, 1)})
     sim.rcon(f"data remove block {OUT[0]} {G} {OUT[2]} Items")
     put(sim, OUT, ("wheat", 128))
     sim.check("replanted", sum(left.values()) >= 24 * 12, left)
@@ -122,7 +126,8 @@ def run(sim):
     sim.rcon("weather rain")
     ripen(sim)
     u = int(contract(sim, "tomas-simanna")["units"])
-    time.sleep(60)
+    with sim.fast(4):
+        time.sleep(18)
     sim.check("works-at-night-in-rain", int(contract(sim, "tomas-simanna")["units"]) > u, contract(sim, "tomas-simanna"))
     sim.rcon(f"summon zombie {x1 + 5} {G} {z1 + 3} {{PersistenceRequired:1b}}")
     time.sleep(20)
@@ -137,7 +142,8 @@ def run(sim):
         sim.rcon(f"item replace block {OUT[0]} {G} {OUT[2]} container.{s} with dirt 64")
     ripen(sim)
     t = time.time()
-    time.sleep(50)
+    with sim.fast(4):
+        time.sleep(20)
     sim.check("full-chest-told", any("full" in m for m in lines(p, t)), lines(p, t))
     talk(sim, p, "full-chest-status", "@tomas status", "full")
     sim.check("nothing-on-the-ground", not dropped(sim), dict(dropped(sim)))

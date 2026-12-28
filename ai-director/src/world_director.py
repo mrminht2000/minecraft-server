@@ -2755,7 +2755,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             return
 
         # He asked "which chest?": the player looks at a chest now, not at him, and answers without his name
-        asker = "" if player.lower() in self._pending_hire_offers else self._chest_asker(player, message)
+        alone = not self._has_other_real_player_near(player, (px, py, pz), dim) and not self._speaks_to_a_player(player, message)
+        asker = "" if player.lower() in self._pending_hire_offers else self._asker(player, message, alone=alone)
         if asker:
             self.chat_rate_limit[player.lower()] = now
             if asker == "bram":
@@ -4871,7 +4872,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         if decision.tool == "companion_dismiss" and self._is_companion_of(active, player) and not ends_companion_contract(message):
             decision.tool = "none"
             if not is_doubtful(message):
-                decision.speech = self._ask_dismissal(player, active)
+                decision.speech = self._ask_dismissal(player, active.npc_id, active.companion_expires_at - time.time())
 
         # Personality + Hidden Grudge Persuasion / Intimidation Check for roaming bandits!
         if active.is_bandit and active.stance == "warning" and decision.tool in {"none", "escalate_combat"}:
@@ -6477,7 +6478,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             tool = "none"
             speech = self._msg("builder_no_job")
         elif tool in {"cancel_job", "dismiss_builder"} and own_job and job[0] and not agreed:
-            self._builder_quotes[p_key] = {"tool": tool, "args": {}, "expires_at": time.time() + 120.0}
+            self._ask_builder(p, {"tool": tool, "args": {}, "expires_at": time.time() + 120.0})
             tool = "none"
             speech = self._msg("builder_confirm_cancel")
         elif tool in {"cancel_job", "dismiss_builder"} and own_job and job[0]:
@@ -6572,6 +6573,10 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             importance=5, tags=["builder", tier], pinned=False, trust_delta=0,
         )
 
+    def _ask_builder(self, player: str, question: dict[str, Any]) -> None:
+        self._new_question(player)
+        self._builder_quotes[player.lower()] = {**question, "at": time.time()}
+
     async def _builder_turn(
         self, p: str, tier: str, tool: str, args: dict[str, Any], message: str,
         agreed: dict[str, Any] | None, speech: str, *, ask: bool,
@@ -6620,12 +6625,12 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             if ok_job:
                 self._builder_quotes.pop(p.lower(), None)
                 return speech, f"-{fee}E{f' (-{disc}%)' if disc else ''} • {job_res}", []
-            self._builder_quotes[p.lower()] = agreed  # with the Emeralds or the chest in place a second yes is enough
+            self._ask_builder(p, agreed)  # with the Emeralds or the chest in place a second yes is enough
             return self._msg("builder_job_failed"), self._humanize_system_note(job_res), []
         if ask:
-            self._builder_quotes[p.lower()] = {
+            self._ask_builder(p, {
                 "tool": tool, "args": args, "fee": fee, "start": fields.get("start"), "expires_at": time.time() + _BUILDER_QUOTE_SEC,
-            }
+            })
         # Placing takes the tier's time per block, walking about 5 blocks a second
         seconds = ops * {"apprentice": 24, "journeyman": 12, "grandmaster": 5}.get(tier, 12) / 20
         seconds += safe_int(fields.get("walk"), 0) / 5.0
@@ -6646,6 +6651,11 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             more.append(self._msg("builder_left_out", n=fields["left_out"]))
         if safe_int(fields.get("liquids"), 0):
             more.append(self._msg("builder_liquids"))
+        above = safe_int((fields.get("size") or "").split("x")[1] if fields.get("size", "").count("x") == 2 else 0, 0) - 1
+        if mode == "flatten" and above > 0:
+            more.append(self._msg("builder_clears", n=above))
+        if safe_int(fields.get("built"), 0):
+            more.append(self._msg("builder_built", n=fields["built"]))
         if ask and "outline" in fields:
             more.append(self._msg("builder_outline_hint"))
         return (f"{quote}\n{self._msg('builder_quote_ask')}" if ask else quote), "", more
@@ -7270,17 +7280,17 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         pos = self.player_positions.get(act.owner_player)
         return act.stance != "guard" and pos is not None and pos[3] != act.dimension
 
-    def _ask_dismissal(self, player: str, act: ActiveRoamingNpc) -> str:
+    def _ask_dismissal(self, player: str, cid: str, seconds_left: float) -> str:
         """ "go home" or "bye" may mean little, and the running paid time does not come back: ask first."""
-        self._offer_on_yes(player, act.npc_id, "companion_dismiss", {})
-        left = self._companion_span(max(0.0, act.companion_expires_at - time.time()))
-        return self._msg("companion_ask_dismiss", npc=act.display_name, time=left, target=act.npc_id)
+        self._offer_on_yes(player, cid, "companion_dismiss", {})
+        left = self._companion_span(max(0.0, seconds_left))
+        return self._msg("companion_ask_dismiss", npc=self._companion_name(cid), time=left, target=cid)
 
     async def _order_distant_companion(self, player: str, act: ActiveRoamingNpc, message: str) -> bool:
         """ "@sera follow" and "@sera dismiss" reach the owner's companion from anywhere."""
         order = parse_companion_order(message) if act.is_companion and act.owner_player.lower() == player.lower() else ""
         if order == "dismiss" and not ends_companion_contract(message):
-            await self.rcon.system_notice(player, self._ask_dismissal(player, act), "yellow")
+            await self.rcon.system_notice(player, self._ask_dismissal(player, act.npc_id, act.companion_expires_at - time.time()), "yellow")
             return True
         if order == "dismiss":
             await self._dismiss_companion(act)
@@ -7391,14 +7401,19 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             if not cid or not re.search(rf"@{cid}\b", message.lower()):
                 return False
         offer = self._pending_hire_offers.get(player.lower(), {})
-        if act and offer.get("tool") == "companion_dismiss" and offer["npc_id"] == act.npc_id:
+        cid = act.npc_id if act else str(meta["npc_id"]) if meta else ""
+        if cid and offer.get("tool") == "companion_dismiss" and offer["npc_id"] == cid:
             self._pending_hire_offers.pop(player.lower(), None)
             if is_consent(message) and time.time() <= offer["expires_at"]:
-                await self._dismiss_companion(act)
-                await self.rcon.action_bar(player, self._msg("companion_dismiss", npc=act.display_name), "gray")
+                if act:
+                    await self._dismiss_companion(act)
+                else:  # it waits or rests
+                    async with self._companion_lock:
+                        await self._close_companion_contract(player)
+                await self.rcon.action_bar(player, self._msg("companion_dismiss", npc=self._companion_name(cid)), "gray")
                 return True
             if is_refusal(message):
-                await self.rcon.system_notice(player, self._msg("companion_stays", npc=act.display_name), "aqua")
+                await self.rcon.system_notice(player, self._msg("companion_stays", npc=self._companion_name(cid)), "aqua")
                 return True
         turns = parse_companion_renewal_turns(message)
         if turns is not None:
@@ -7500,6 +7515,10 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             resting = time.time() < float(meta.get("rest_until", 0.0))  # "go home and rest" is no dismissal then
             if not ends_companion_contract(lower_msg) and (resting or parse_companion_order(lower_msg) != "dismiss"):
                 await self.rcon.system_notice(player, self._companion_waiting_note(meta), "yellow")
+                return True
+            if not ends_companion_contract(lower_msg) and not self._companion_unpaid(meta):
+                line = self._ask_dismissal(player, str(meta["npc_id"]), float(meta.get("remaining_sec", 0.0)))
+                await self.rcon.system_notice(player, line, "yellow")
                 return True
             name = self._companion_name(meta["npc_id"])
             await self._close_companion_contract(player)
@@ -7901,7 +7920,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
 
     def _offer_on_yes(self, player: str, npc_id: str, tool: str, args: dict[str, Any]) -> None:
         """Like a hire offer: a plain yes to this NPC within a minute orders it, any other topic drops it."""
-        self._pending_worker_confirms.pop(player.lower(), None)  # one open question at a time: a second yes orders nothing
+        self._new_question(player)
         self._pending_hire_offers[player.lower()] = {
             "npc_id": npc_id, "tool": tool, "args": dict(args), "expires_at": time.time() + _CONFIRM_SEC,
         }

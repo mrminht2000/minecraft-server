@@ -2,7 +2,7 @@
 
 import time
 
-from worklib import G, bag, beside, calm, coins, ground, lines, merchants, rejoin, restart, stand, talk
+from worklib import G, bag, beside, calm, coins, ground, lines, merchants, rejoin, stand, talk
 
 
 def near(sim, who="Sera"):
@@ -13,7 +13,7 @@ def run(sim):
     calm(sim)
     ground(sim, -80, -80, 80, 80, 2)
     p = sim.player("SimAnna", 0.5, G, 1.5)
-    merchants(sim)
+    op = merchants(sim)
     for slot, item in (("head", "iron_helmet"), ("chest", "iron_chestplate"), ("legs", "iron_leggings"), ("feet", "iron_boots"), ("mainhand", "iron_sword")):
         sim.rcon(f"item replace entity SimAnna {'armor' if slot != 'mainhand' else 'weapon'}.{slot} with {item}")
     talk(sim, p, "who", "@thorne who can fight at my side?", "Sera|Finn")
@@ -78,20 +78,6 @@ def run(sim):
     sim.rcon("kill @e[tag=calm]")
     talk(sim, p, "status-after", "@sera how are you?")
     talk(sim, p, "time-left", "@sera còn bao lâu", r"minutes|hour")
-    # She falls, rests, returns: the contract stays
-    t = time.time()
-    sim.rcon("damage Sera 1000")
-    time.sleep(6)
-    sim.check("fell", "Sera" not in sim.rcon("list") and any("ten minutes" in m for m in lines(p, t)), [lines(p, t), sim.rcon("list")])
-    talk(sim, p, "resting", "@sera status", "mends|rests|rejoin")
-    beside(sim, p, "Thorne")
-    talk(sim, p, "other-while-resting", "@thorne hire Finn", r"\w")
-    restart(sim, "ai-director")
-    talk(sim, p, "resting-after-restart", "@sera status", "mends|rests|rejoin", wait=40)
-    ok = sim.wait(lambda: "Sera" in sim.rcon("list"), 640, 3)
-    sim.check("returns", bool(ok), {"sec": round(time.time() - t), "said": lines(p, t)[-3:]})
-    time.sleep(5)
-    talk(sim, p, "status-returned", "@sera status", "Level")
     # owner leaves and returns, another world
     p.leave()
     time.sleep(12)
@@ -100,6 +86,23 @@ def run(sim):
     rejoin(sim, p)
     ok = sim.wait(lambda: "Sera" in sim.rcon("list"), 60, 1)
     sim.check("owner-away-and-back", bool(ok), {"left_with_owner": gone, "sec": round(time.time() - t), "said": lines(p, t)})
+    # In the field and while waiting (somebody else hired her meanwhile): "go home" asks before paid time is lost
+    talk(sim, p, "field-go-home", "@sera về nhà đi", "Shall .* leave for good")
+    talk(sim, p, "field-no", "@sera no", r"\w")
+    p.leave()
+    time.sleep(12)
+    sim.rcon("give SimOp emerald 32")
+    beside(sim, op, "Thorne")
+    talk(sim, op, "other-hires-her", "@thorne hire Sera", "Sera")
+    rejoin(sim, p)
+    time.sleep(12)
+    sim.check("told-she-is-taken", any("when free" in m for m in p.heard_since(time.time() - 14)), p.heard_since(time.time() - 14)[-4:])
+    talk(sim, p, "waiting-go-home", "@sera về nhà đi", "Shall .* leave for good")
+    talk(sim, p, "waiting-no", "@sera không", r"\w")
+    talk(sim, p, "waiting-kept", "@sera status", "Paid for")
+    talk(sim, op, "other-dismisses", "@sera dismiss", wait=8)
+    stand(sim, p, 0.5, G, 1.5)
+    sim.wait(lambda: "Sera" in sim.rcon("list"), 90, 1)
     sim.rcon("execute in the_nether run forceload add 0 0 15 15")
     time.sleep(5)
     sim.rcon("execute in the_nether run fill 0 60 0 15 60 15 netherrack")

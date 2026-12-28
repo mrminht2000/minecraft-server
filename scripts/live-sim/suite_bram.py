@@ -34,16 +34,17 @@ def supply(sim, read, *chests):
 
 
 def wait_done(sim, limit):
-    t = time.time()
+    t, g = time.time(), sim.game_sec()
     seen = []
-    while time.time() - t < limit:
-        s = job(sim)
-        if not seen or seen[-1][1] != s[:160]:
-            seen.append([round(time.time() - t), s[:160]])
-        if "IDLE" in s.upper() or "NO_JOB" in s.upper() or "none" in s.lower() or "DONE" in s.upper():
-            break
-        time.sleep(3)
-    return round(time.time() - t), seen
+    with sim.fast(4):
+        while time.time() - t < limit:
+            s = job(sim)
+            if not seen or seen[-1][1] != s[:160]:
+                seen.append([round(sim.game_sec() - g), s[:160]])
+            if "IDLE" in s.upper() or "NO_JOB" in s.upper() or "none" in s.lower() or "DONE" in s.upper():
+                break
+            time.sleep(1)
+    return round(sim.game_sec() - g), seen
 
 
 def run(sim):
@@ -94,6 +95,24 @@ def run(sim):
     sim.check("left-goods", None, [given, dict(chest(sim, *STORE)), dict(chest(sim, *STORE2)), dict(dropped(sim))])
     got = talk(sim, p, "again", "@bram build cottage", r"\w")
 
+    # Dorin asks, then Bram names a price: a bare yes is Bram's alone
+    beside(sim, p, "Orin")
+    talk(sim, p, "dorin-hire", "@orin hire Dorin", "chest")
+    look_at_chest(sim, p, PAY)
+    talk(sim, p, "dorin-pay", "@dorin this one", "30, 64, 10")
+    talk(sim, p, "dorin-out", "@dorin the same chest", "tunnel should begin")
+    stand(sim, p, 60.5, G, -20.5)
+    talk(sim, p, "dorin-asks", "@dorin dig north 20 blocks", "Say 'yes' and I dig")
+    talk(sim, p, "bram-quotes", "@bram build storage_barn", "Shall I start")
+    got = talk(sim, p, "bare-yes", "yes", r"\w")
+    time.sleep(3)
+    c = contract(sim, "dorin-simanna")
+    sim.check("yes-is-for-bram", any("Bram" in m for m in got) and "plan" not in c.get("has", "") and c.get("wages") == "0", [got, c])
+    talk(sim, p, "bram-cancel-any", "@bram cancel")
+    talk(sim, p, "bram-cancel-yes", "@bram yes")
+    talk(sim, p, "dorin-fire", "@dorin you're fired", "End our contract")
+    talk(sim, p, "dorin-fire-yes", "@dorin yes", "over")
+
     # Cancel in the middle
     stand(sim, p, 80.5, G, 14.5)
     s3 = (78, G, 12)
@@ -105,7 +124,8 @@ def run(sim):
     supply(sim, got, s3)
     m0 = coins(chest(sim, *PAY)) + coins(bag(sim, "SimAnna")) + int(contract(sim, "bram-simanna").get("credit", 0))
     talk(sim, p, "tower-yes", "@bram yes", "hammer|Agreed")
-    time.sleep(40)
+    with sim.fast(4):
+        time.sleep(10)
     talk(sim, p, "cancel", "@bram hủy", "unfinished")
     talk(sim, p, "cancel-yes", "@bram yes", r"stands|lay the hammer")
     time.sleep(2)
@@ -117,8 +137,14 @@ def run(sim):
     s4 = (98, G, 4)
     sim.rcon(f"setblock {s4[0]} {s4[1]} {s4[2]} barrel")
     talk(sim, p, "wand", "@bram I lost my wand", "Wand")
+    sim.rcon(f"setblock 110 {G} 10 stone")
+    corners(sim, p, (99, G - 1, 0), (110, G, 10))
+    talk(sim, p, "flatten-two-high", "@bram san phẳng khu này", "12 by 2 by 11.*up to 1 blocks? above")
+    talk(sim, p, "flatten-two-high-no", "@bram no")
+    sim.rcon(f"setblock 110 {G} 10 air")
+    sim.rcon(f"fill 100 {G + 4} 1 104 {G + 4} 1 oak_planks")  # a wall on the hill
     corners(sim, p, (99, G - 1, 0), (110, G - 1, 10))
-    talk(sim, p, "flatten", "@bram san phẳng khu này", "Emeralds")
+    talk(sim, p, "flatten", "@bram san phẳng khu này", "12 by 9 by 11.*up to 8 blocks above.*5 of the blocks in there look built")
     t = time.time()
     talk(sim, p, "flatten-yes", "@bram yes", "hammer|Agreed")
     sec, seen = wait_done(sim, 420)
@@ -147,6 +173,12 @@ def run(sim):
     sim.check("bridge", not walkway, {"holes": walkway, "sec": sec, "track": seen[-5:], "said": lines(p, t)[-5:]})
     stand(sim, p, 0.5, G, 60.5)
     m = sim.mspt()
+    cost = []
+    for _ in range(3):
+        t = time.time()
+        sim.rcon("humanai builder estimate SimAnna blueprint mega_house north")
+        cost.append(round(time.time() - t, 2))
+    sim.check("design-read-once", cost[1] < cost[0], {"seconds for three estimates": cost})
     t = time.time()
     talk(sim, p, "ship", "@bram build black pearl ship", "Emeralds", wait=30)
     sim.check("ship-lag", None, {"slowest": [ln[-120:] for ln in sim.log_lines("Can't keep up")][-2:], "sec": round(time.time() - t, 1)})

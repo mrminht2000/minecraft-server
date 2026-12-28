@@ -16,6 +16,8 @@ import math
 import random
 import re
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 from typing import Any
 
 import yaml
@@ -181,6 +183,8 @@ class WorkerDeskMixin:
         self._kestrel_last_busy_at: float = 0.0
         self._worker_talk_at: dict[str, float] = {}
         self._crew_names: dict[str, str] = {}  # "owner:type" -> name of the worker, as last listed
+        self._asked_last_at: dict[str, float] = {}  # player -> when anybody last asked him something a bare "yes" may answer
+        self._answering: set[str] = set()  # players a worker is answering right now
         self._funds_asked_at: dict[str, float] = {}  # contract -> when the owner last heard that the pay chest is empty
         self._chest_asked_at: dict[str, float] = {}  # "contract:role" -> when the owner last heard that question
         self._odette_told_at: dict[str, float] = {}  # player -> when he last heard that her order is done
@@ -223,6 +227,8 @@ class WorkerDeskMixin:
             if parts[-1] and len(parts[-1]) + len(sentence) > 180:
                 parts.append("")
             parts[-1] = f"{parts[-1]} {sentence}".strip()
+        if self._wmsg("next_funds") in text:
+            self._funds_asked_at[f"{ch.get('worker_type', wid)}-{p.lower()}"] = time.time()
         host = self._worker_name(wid) if wid in self._active_workers else None
         for part in parts:
             await self.rcon.npc_say(
@@ -308,6 +314,7 @@ class WorkerDeskMixin:
             names = (self._worker_first_name(wtype),) if wtype else _BUILDER_NAMES
         if is_hire_order(message, names):
             return own, args, ""
+        self._new_question(player)
         self._pending_hire_offers[player.lower()] = {
             "npc_id": npc_id, "tool": own, "args": args, "expires_at": time.time() + _CONFIRM_SEC,
         }
@@ -495,8 +502,9 @@ class WorkerDeskMixin:
             return False, self._meet_first_line(p, wtype)
         await self.memory.set_kv(unlock_key, True)
         try:
-            async with self._worker_lock:
-                return await self._hire_worker_locked(p, wtype, want_extra, site)
+            with self._answers(p):
+                async with self._worker_lock:
+                    return await self._hire_worker_locked(p, wtype, want_extra, site)
         except WorkerUnreachable as exc:
             log.warning("Hiring %s for %s: server unreachable (%s)", wtype, p, exc)
             return False, self._wmsg("unreachable")
@@ -749,20 +757,21 @@ class WorkerDeskMixin:
             await self._worker_say(p, wtype, self._wmsg("off", npc=self._worker_first_name(wtype)))
             return
         self._update_chat_session(p, "worker", wtype, message, time.time())
-        wid = wtype
-        try:
-            contract = await self._worker_contract(p, wtype) if wtype != "kestrel" else None
-            wid = contract.get("worker", wtype) if contract else wtype
-            if wid in self._active_workers:
-                await self._face_player_immediately(self._worker_name(wid), p)
-            line = await self._worker_turn(p, wtype, wid, contract, text)
-        except WorkerRefused as exc:
-            line = self._refusal_line(exc)
-        except WorkerUnreachable as exc:
-            log.warning("Chat with %s: server unreachable (%s)", wtype, exc)
-            line = self._wmsg("unreachable")
-        if line:
-            await self._worker_say(p, wid, line)
+        with self._answers(p):
+            wid = wtype
+            try:
+                contract = await self._worker_contract(p, wtype) if wtype != "kestrel" else None
+                wid = contract.get("worker", wtype) if contract else wtype
+                if wid in self._active_workers:
+                    await self._face_player_immediately(self._worker_name(wid), p)
+                line = await self._worker_turn(p, wtype, wid, contract, text)
+            except WorkerRefused as exc:
+                line = self._refusal_line(exc)
+            except WorkerUnreachable as exc:
+                log.warning("Chat with %s: server unreachable (%s)", wtype, exc)
+                line = self._wmsg("unreachable")
+            if line:
+                await self._worker_say(p, wid, line)
 
     async def _handle_mira_chat(self, player: str, message: str) -> None:
         await self._handle_worker_chat(player, message, "mira")
@@ -779,8 +788,30 @@ class WorkerDeskMixin:
     async def _handle_kestrel_chat(self, player: str, message: str) -> None:
         await self._handle_worker_chat(player, message, "kestrel")
 
+    def _new_question(self, player: str) -> None:
+        """A bare "yes" answers the newest question only, whoever asked it. Bram's quote alone outlives a newer one: he
+        gives the player 20 minutes to fetch the materials, but then needs his name with the yes."""
+        key = player.lower()
+        self._asked_last_at[key] = time.time()
+        self._pending_worker_confirms.pop(key, None)
+        self._pending_hire_offers.pop(key, None)
+        if key in self._builder_quotes:
+            self._builder_quotes[key]["at"] = 0.0
+
+    @contextmanager
+    def _answers(self, player: str) -> Iterator[None]:
+        """While it lasts, what a worker reports to this player waits: the answer may say it already."""
+        key = player.lower()
+        outer = key not in self._answering
+        self._answering.add(key)
+        try:
+            yield
+        finally:
+            if outer:
+                self._answering.discard(key)
+
     def _arm_worker_confirm(self, p: str, wtype: str, kind: str, seconds: float = _CONFIRM_SEC, **data: Any) -> None:
-        self._pending_hire_offers.pop(p.lower(), None)
+        self._new_question(p)
         now = time.time()
         self._pending_worker_confirms[p.lower()] = {"wtype": wtype, "kind": kind, "at": now, "expires_at": now + seconds, **data}
 
@@ -959,21 +990,25 @@ class WorkerDeskMixin:
     def _just_asked(self, cid: str, role: str) -> bool:
         return time.time() - self._chest_asked_at.get(f"{cid}:{role}", 0.0) < _CONFIRM_SEC
 
-    def _chest_asker(self, player: str, text: str) -> str:
-        """The worker who asked for a chest in the last five minutes ("yes": one minute), when the words answer that
-        without naming him."""
-        text = strip_tags(text)
-        asked = [(at, key) for key, at in self._chest_asked_at.items() if f"-{player.lower()}:" in key]
-        open_question = self._pending_worker_confirms.get(player.lower())
-        if open_question and (is_consent(text) or is_refusal(text)):
-            at = float(open_question.get("at", 0.0))
-            if time.time() - at < _CONFIRM_SEC and at >= max(asked, default=(0.0, ""))[0]:
-                return str(open_question["wtype"])
-        if not (is_consent(text) or picks_chest(text) or parse_place_chest(text) is not None or parse_same_chest(text) is not None or is_pay_for_all(text)
+    def _asker(self, player: str, text: str, *, alone: bool) -> str:
+        """The worker, or Bram, whose question these words answer without naming him: words about a chest for five minutes,
+        a bare yes or no for one, and only when nobody else can be meant (`alone`: no other player beside)."""
+        text, key, now = strip_tags(text), player.lower(), time.time()
+        asked = [(at, k) for k, at in self._chest_asked_at.items() if f"-{key}:" in k]
+        if is_consent(text) or is_refusal(text):
+            confirm, quote = self._pending_worker_confirms.get(key), self._builder_quotes.get(key)
+            questions = [(float(confirm.get("at", 0.0)), str(confirm["wtype"]))] if confirm else []
+            questions += [(float(quote.get("at", 0.0)), "bram")] if quote else []
+            if is_consent(text):
+                questions += [(at, k.split("-")[0]) for at, k in asked if at >= self._asked_last_at.get(key, 0.0)]
+            at, who = max(questions, default=(0.0, ""))
+            session = self._chat_sessions.get(key)
+            elsewhere = session and now <= float(session["expires_at"]) and session["npc_id"] != who
+            return who if alone and not elsewhere and now - at < _CONFIRM_SEC else ""
+        if not (picks_chest(text) or parse_place_chest(text) is not None or parse_same_chest(text) is not None or is_pay_for_all(text)
                 or (is_chest_order(text) and parse_chest_role(text))):
             return ""
-        patience = _CONFIRM_SEC if is_consent(text) else 300.0
-        asked = [(at, key) for at, key in asked if time.time() - at < patience]
+        asked = [(at, k) for at, k in asked if now - at < 300.0]
         return max(asked)[1].split("-")[0] if asked else ""
 
     async def _ask_chest(self, contract: dict[str, str], role: str) -> str:
@@ -1280,8 +1315,6 @@ class WorkerDeskMixin:
             st = parse_record(await self._worker_cmd(f"humanai odette status {contract['id']}"))
             return self._wmsg("next_none" if int(st.get("allows", 0)) else "next_sell")
         steps = [] if int(contract.get("funds", 0)) > 0 else [self._wmsg("next_funds")]
-        if steps:
-            self._funds_asked_at[contract["id"]] = time.time()
         if contract.get("labels") == "0":
             steps.append(self._wmsg("next_label"))
         return " ".join(steps) or self._wmsg("next_none")
@@ -2178,8 +2211,11 @@ class WorkerDeskMixin:
     async def _tell_stop(self, player: str, wid: str, reason: str, at: str = "") -> None:
         if player not in self.online_players:
             return
-        async with self._worker_lock:
-            pass  # the answer to a hire going on right now comes first, it may ask for that very chest
+        if player.lower() in self._answering:  # the log goes on meanwhile: chat and other events wait for nobody
+            task = asyncio.create_task(self._tell_stop_after_answer(player, wid, reason, at))
+            self._chat_tasks.add(task)
+            task.add_done_callback(self._chat_tasks.discard)
+            return
         contract = None
         cid = f"{self._worker_char(wid).get('worker_type', wid)}-{player.lower()}"
         if reason == "unpaid" and time.time() - self._funds_asked_at.get(cid, 0.0) < _CONFIRM_SEC:
@@ -2194,6 +2230,11 @@ class WorkerDeskMixin:
                     and self._just_asked(contract["id"], role)):
                 return  # he was asked for that very chest a moment ago, at the hire or with the tunnel plan
         await self._worker_say(player, wid, await self._stop_line(contract, reason, at))
+
+    async def _tell_stop_after_answer(self, player: str, wid: str, reason: str, at: str) -> None:
+        while player.lower() in self._answering:
+            await asyncio.sleep(0.1)
+        await self._tell_stop(player, wid, reason, at)
 
     async def _note_expired(self, contract_id: str) -> None:
         """Tell the owner now, or on the next visit."""

@@ -17,6 +17,7 @@ import sys
 import time
 import traceback
 import uuid
+from contextlib import contextmanager
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -113,6 +114,19 @@ class Sim:
     def mspt(self) -> float | None:
         m = re.search(r"Average time per tick: ([0-9.]+)", self.rcon("tick query"))
         return float(m.group(1)) if m else None
+
+    @contextmanager
+    def fast(self, times: int = 4):
+        """The world runs faster while only NPCs work. Not for anything timed by the director's clock or by real milliseconds."""
+        self.rcon(f"tick rate {20 * times}")
+        try:
+            yield
+        finally:
+            self.rcon("tick rate 20")
+
+    def game_sec(self) -> float:
+        """World time in seconds at 20 ticks: measures work the same at any speed."""
+        return int(re.search(r"(\d+)", self.rcon("time query gametime"))[1]) / 20.0
 
     def wait(self, cond, timeout: float, step: float = 0.25):
         end = time.time() + timeout
