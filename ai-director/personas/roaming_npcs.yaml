@@ -8,6 +8,7 @@ npcs:
   chat_color: yellow
   icon: 🗡
   tier: 1
+  difficulty: easy
   spawn_weight: 35
   is_bandit: true
   initial_stance: warning
@@ -120,6 +121,7 @@ npcs:
   chat_color: red
   icon: ⚔
   tier: 2
+  difficulty: medium
   spawn_weight: 30
   is_bandit: true
   initial_stance: warning
@@ -242,6 +244,7 @@ npcs:
   chat_color: dark_purple
   icon: 🏹
   tier: 3
+  difficulty: hard
   spawn_weight: 20
   is_bandit: true
   initial_stance: warning
@@ -361,6 +364,7 @@ npcs:
   chat_color: dark_red
   icon: ♛
   tier: 4
+  difficulty: boss
   spawn_weight: 8
   is_bandit: true
   initial_stance: warning
@@ -576,6 +580,7 @@ npcs:
   chat_color: gold
   icon: 🔥
   tier: 3
+  difficulty: medium
   spawn_weight: 65
   is_bandit: true
   initial_stance: warning
@@ -683,6 +688,7 @@ npcs:
   chat_color: dark_red
   icon: 🌋
   tier: 4
+  difficulty: boss
   spawn_weight: 35
   is_bandit: true
   initial_stance: warning
@@ -810,6 +816,7 @@ npcs:
   chat_color: light_purple
   icon: 🌌
   tier: 4
+  difficulty: hard
   spawn_weight: 65
   is_bandit: true
   initial_stance: warning
@@ -930,6 +937,7 @@ npcs:
   chat_color: dark_purple
   icon: 👁
   tier: 5
+  difficulty: boss
   spawn_weight: 35
   is_bandit: true
   initial_stance: warning
@@ -1051,6 +1059,7 @@ npcs:
   chat_color: red
   icon: 🛡
   tier: 4
+  difficulty: hard
   spawn_weight: 0
   is_bandit: true
   initial_stance: hostile
@@ -1109,6 +1118,7 @@ npcs:
   chat_color: dark_purple
   icon: 🏹
   tier: 4
+  difficulty: hard
   spawn_weight: 0
   is_bandit: true
   initial_stance: hostile
@@ -1164,6 +1174,7 @@ npcs:
   chat_color: aqua
   icon: ✚
   tier: 4
+  difficulty: hard
   spawn_weight: 0
   is_bandit: true
   initial_stance: hostile
@@ -1217,6 +1228,7 @@ npcs:
   chat_color: dark_purple
   icon: 🕸
   tier: 3
+  difficulty: hard
   spawn_weight: 22
   is_bandit: true
   initial_stance: warning
@@ -1419,6 +1431,7 @@ npcs:
   chat_color: dark_aqua
   icon: 🔱
   tier: 3
+  difficulty: medium
   spawn_weight: 14
   is_bandit: true
   initial_stance: warning
@@ -1598,6 +1611,7 @@ npcs:
   chat_color: dark_aqua
   icon: 🌊
   tier: 3
+  difficulty: medium
   spawn_weight: 26
   spawn_cooldown_sec: 1800
   is_bandit: true
@@ -1671,6 +1685,7 @@ npcs:
   chat_color: yellow
   icon: 🏜
   tier: 3
+  difficulty: medium
   spawn_weight: 26
   spawn_cooldown_sec: 1800
   is_bandit: true
@@ -1750,6 +1765,7 @@ npcs:
   chat_color: aqua
   icon: ❄
   tier: 3
+  difficulty: medium
   spawn_weight: 26
   spawn_cooldown_sec: 1800
   is_bandit: true
@@ -1825,6 +1841,7 @@ npcs:
   chat_color: green
   icon: 🌿
   tier: 3
+  difficulty: hard
   spawn_weight: 26
   spawn_cooldown_sec: 1800
   is_bandit: true
@@ -1900,6 +1917,7 @@ npcs:
   chat_color: dark_green
   icon: 🧪
   tier: 3
+  difficulty: easy
   spawn_weight: 26
   spawn_cooldown_sec: 1800
   is_bandit: true

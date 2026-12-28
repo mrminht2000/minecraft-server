@@ -26,6 +26,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from .llm_brain import LLMBrain
+from .combat_power import kit_power, parse_items
 from .memory_store import MemoryStore
 from .personality import compute_grudge_shift
 from .rcon_client import AsyncRconClient
@@ -68,6 +69,7 @@ class PlayerGearProfile:
     has_totem: bool
     max_prot: int
     max_weapon_ench: int
+    power: float = 100.0  # combat_power.kit_power: what decides how strong a PvP opponent is
 
 
 NPC_FACTION_MAP: dict[str, str] = {
@@ -238,6 +240,7 @@ async def inspect_player_gear(rcon: AsyncRconClient, player: str) -> PlayerGearP
         has_totem=has_totem,
         max_prot=max_prot,
         max_weapon_ench=max_ench,
+        power=kit_power(parse_items(eq, 2), [i for i in parse_items(inv, 1) if i.slot is not None and 0 <= i.slot <= 8]),
     )
 
 
