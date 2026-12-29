@@ -6754,6 +6754,8 @@ class WorldDirector(
             fields["free"] = "true"
         sods = safe_int(fields.get("sods"), 0)  # grass turned into dirt is his own wish: it takes time, no Emeralds
         fee, disc = await self._compute_builder_fee(p, ops - sods, tier)
+        if sods and sods == ops:
+            fee = 0
         if agreed and ops <= agreed.get("ops", 0):
             fee = min(fee, agreed["fee"])  # the price stands, whatever became of the discount since
         # Dearer or at another place than agreed: that needs a new yes
@@ -6763,7 +6765,7 @@ class WorldDirector(
             )
             if ok_job:
                 self._builder_quotes.pop(p.lower(), None)
-                price = f"-{fee}E{f' (-{disc}%)' if disc else ''}" if not free else "No charge"
+                price = f"-{fee}E{f' (-{disc}%)' if disc else ''}" if fee and not free else "No charge"
                 return speech, f"{price} • {job_res}", []
             self._ask_builder(p, agreed)  # with the Emeralds or the chest in place a second yes is enough
             return self._msg("builder_job_failed"), self._humanize_system_note(job_res), []

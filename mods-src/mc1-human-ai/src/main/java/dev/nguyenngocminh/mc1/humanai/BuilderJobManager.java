@@ -154,6 +154,7 @@ public final class BuilderJobManager {
         int breakPause; // ticks after the block he is breaking
         final BondPolicy.Pace pace = new BondPolicy.Pace();
         int sods; // of totalOps: grass turned into dirt, which nobody pays for
+        final List<BlockPos> laid = new ArrayList<>(); // where he did that: grass creeps back while he works beside it
         int fee; // Emeralds paid for it, 0 when the director did not say
         boolean free; // an operator's job: no fee, and what is missing is built all the same
         BlockPos digPos; // the block he has begun to break
@@ -1863,6 +1864,9 @@ public final class BuilderJobManager {
                 releaseMoveForcedChunks(level, job);
             }
             cleanupScaffolding(level, job, null);
+            for (BlockPos p : job.laid) {
+                if (level.isLoaded(p) && level.getBlockState(p).is(Blocks.GRASS_BLOCK)) level.setBlock(p, Blocks.DIRT.defaultBlockState(), 3);
+            }
             pack.stopAll();
             if (bot.getAbilities().invulnerable) {
                 bot.getAbilities().invulnerable = false;
@@ -2138,7 +2142,10 @@ public final class BuilderJobManager {
             if (bot.blockPosition().equals(next.pos) || bot.blockPosition().above().equals(next.pos)) {
                 bot.setPos(bot.getX(), next.pos.getY() + 1.05, bot.getZ());
             }
-            if (sod) level.levelEvent(2001, next.pos, Block.getId(dug)); // the sod breaks, its earth stays
+            if (sod) {
+                level.levelEvent(2001, next.pos, Block.getId(dug)); // the sod breaks, its earth stays
+                job.laid.add(next.pos);
+            }
             BlockPos under = next.pos.below();
             if ("BLUEPRINT".equals(job.mode) && level.getBlockState(under).is(Blocks.GRASS_BLOCK) && placing.isCollisionShapeFullBlock(level, next.pos)) {
                 level.setBlock(under, Blocks.DIRT.defaultBlockState(), 3); // no grass lives under a building

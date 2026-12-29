@@ -430,6 +430,17 @@ class TestH6BramV2(unittest.IsolatedAsyncioTestCase):
         for part in ("100 Emeralds", "becomes plain dirt", "took down the camp"):
             self.assertIn(part, text)
 
+    async def test_grass_alone_is_free(self) -> None:
+        inv = {"P01": {"minecraft:emerald": 9}}
+        for v2 in (False, True):
+            _, rc, turn = await self._bram_chat(v2, {"status": "IDLE"}, inv)
+            rc.replies["humanai builder estimate "] = "ESTIMATE ops=6 start=7,64,9 size=20x9x20 sods=6 mats=none"
+            self.assertIn("0 Emeralds", (await turn("@bram flatten"))[0])
+            text, cmds = await turn("@bram yes")
+            self.assertEqual(cmds[-1], "start Bram P01 flatten grandmaster none north")
+            self.assertIn("No charge", text)
+            self.assertEqual(inv["P01"], {"minecraft:emerald": 9})
+
     async def test_he_takes_down_a_camp_when_asked(self) -> None:
         d, rc, turn = await self._bram_chat(True, {"status": "IDLE"}, {"P01": {}})
         rc.replies["humanai builder clearcamps "] = "CAMPS 1"
