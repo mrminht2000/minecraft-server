@@ -50,6 +50,19 @@ public final class BuildOrderPolicyTest {
         strips(house, 83, 62);
         check("digging starts at the top", house.get(0)[1] == 62 && house.get(house.size() - 1)[1] == 60);
 
+        // Three layers dug on one walk, at every step from the top down
+        List<int[]> hill = site(32, 9, 32);
+        BuildOrderPolicy one = new BuildOrderPolicy(-40, -9, 68), three = new BuildOrderPolicy(-40, -9, 68, 3);
+        hill.sort((a, b) -> one.compare(a[0], a[1], a[2], b[0], b[1], b[2]));
+        double layers = walk(hill);
+        hill.sort((a, b) -> three.compare(a[0], a[1], a[2], b[0], b[1], b[2]));
+        check("a third of the way: " + walk(hill) + " instead of " + layers, walk(hill) < layers * 0.4);
+        java.util.Map<String, Integer> last = new java.util.HashMap<>();
+        for (int[] c : hill) {
+            Integer above = last.put(c[0] + "," + c[2], c[1]);
+            check("top down in every column", above == null || above == c[1] + 1);
+        }
+
         // Two ops of one block (a double slab) keep their order
         List<int[]> pair = new ArrayList<>(List.of(new int[]{5, 60, 5, 1}, new int[]{0, 60, 0, 0}, new int[]{5, 60, 5, 2}));
         strips(pair, 96, 60);
