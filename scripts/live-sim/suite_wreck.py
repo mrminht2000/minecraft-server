@@ -18,8 +18,12 @@ def run(sim):
     p.say("!npc spawn_roaming thalassa")
     sim.check("she-comes", sim.wait(lambda: sim.pos("Thalassa"), 40, 0.5) is not None, sim.pos("Thalassa"))
     time.sleep(4)
-    at = sim.pos("Thalassa") or sim.pos("SimOp")
-    sim.rcon(f"tp SimOp {at[0] + 5:.1f} {at[1]:.1f} {at[2]:.1f}")
+    for _ in range(4):  # she swims and drifts
+        at = sim.pos("Thalassa") or sim.pos("SimOp")
+        sim.rcon(f"tp SimOp {at[0] + 5:.1f} {at[1]:.1f} {at[2]:.1f}")
+        time.sleep(1)
+        if sim.dist(sim.pos("Thalassa") or at, sim.pos("SimOp") or (0, 0, 0)) < 12:
+            break
     said = talk(sim, p, "asks", "@thalassa do you know a shipwreck near here?", r"blocks to the", wait=25)
     told = re.search(r"(\d+) blocks to the (\w+)", " ".join(said))
     raw = sim.rcon("humanai wreck SimOp")       # from the cache: no second search

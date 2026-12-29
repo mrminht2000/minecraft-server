@@ -139,6 +139,7 @@ def hidden_kit(sim, p):
 
 def wins(sim, p):
     db("DELETE FROM pvp_mercy")
+    db("DELETE FROM match_history")  # after all those defeats the foes would ease off, and count for less
     for n in (1, 2):
         reset(sim, p)
         mark, t = sim.log_mark(), time.time()
