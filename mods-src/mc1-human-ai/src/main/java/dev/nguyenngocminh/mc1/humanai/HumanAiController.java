@@ -1662,7 +1662,9 @@ public final class HumanAiController {
             state.telemetry.sampleState(now);
             noteBadGround(bot, state, target, targetPos, serverTick);
             boolean spoiled = state.badGround.stream().anyMatch(b -> b.distToCenterSqr(target.position()) <= 36.0);
-            if (state.patience.sample(now, spoiled, heightDiff >= 2.0, holdsBow(target))) {
+            if (mayLeaveCave(bot, state, manager, target.position())) {
+                state.patience.reset(); // down in a cave and left alone: he looks for the way up before he gives up on anybody
+            } else if (state.patience.sample(now, spoiled, heightDiff >= 2.0, holdsBow(target))) {
                 state.waitSpot = pickWaitSpot(bot, state, target, serverTick);
                 state.waitSince = serverTick;
                 state.foundOut = false;
