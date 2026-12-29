@@ -2,10 +2,10 @@
 
 import time
 
-from suite_bram import job, wait_done
+from suite_bram import job
 from suite_opfree import hired
 from suite_villagers import at, summon
-from worklib import G, bag, calm, chest, coins, contract, corners, fill, ground, kv, look_at_chest, merchants, put, rejoin, restart, stand, talk
+from worklib import G, bag, calm, chest, coins, contract, corners, fill, ground, look_at_chest, merchants, put, rejoin, restart, stand, talk
 
 PAY = (10, G, 4)
 ODETTE, DORIN = "odette-simanna", "dorin-simanna"

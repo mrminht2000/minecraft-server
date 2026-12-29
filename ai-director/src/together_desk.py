@@ -2,7 +2,7 @@
 
 Together (MC1_PLAY_TOGETHER, on unless told otherwise) every hired NPC serves all players: anybody gives orders, shows
 chests, takes Dorin caving and lets Odette move villagers. Apart, each player has his own. In both, only the player who
-hired an NPC, or an operator, ends the contract, and what is left goes back to who paid.
+hired an NPC, or an operator, ends the contract, and what is left is his.
 Quests, reputation, ranks and Kestrel's trips are always each player's own.
 """
 

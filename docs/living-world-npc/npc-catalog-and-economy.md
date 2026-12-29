@@ -333,7 +333,8 @@ Toàn bộ bảng giá và 12 nhân vật thợ làm thuê (6 loại chính + 6 
   | Chiến lợi phẩm PvP | góp từ 10% sát thương nhận đủ | phần lớn sát thương nhận đủ, còn lại một nửa |
   | God chỉ đường tới người chơi khác | tọa độ và vệt sáng | hướng và khoảng cách làm tròn 100m |
 
-  - Giống nhau ở cả hai chế độ: chỉ người thuê hoặc OP cho NPC nghỉ việc; tiền hoàn trả về người đã trả; nhiệm vụ, danh vọng, hạng PvP, hồi chiêu Trial và chuyến của Kestrel là của từng người.
+  - Giống nhau ở cả hai chế độ: chỉ người thuê hoặc OP cho NPC nghỉ việc, đồ và số dư về người thuê; nhiệm vụ, danh vọng, hạng PvP, hồi chiêu Trial và chuyến của Kestrel là của từng người.
+  - Hủy công trình của Bram: phần phí chưa xây trả về người đã trả (rương lương thì về người thuê). Phần hoàn của chuyến đi hang và chuyển Villager vào số dư chung của hợp đồng.
   - Bạn của người thuê được hưởng độ thân của hợp đồng đó, và tiền họ trả cũng cộng vào đó. Tin của thợ tới người thuê và người vừa ra lệnh; cả hai vắng thì tới mọi người đang online.
   - `BRAM_MOVE_ENABLED=false` tắt việc dời công trình với mọi người, ở cả hai chế độ.
 - **Độ thân với chủ (Mira, Tomas, Dorin, Bram):** điểm là số Emerald người chơi thật sự đã trả cho loại thợ đó, cộng qua mọi hợp đồng và giữ lại khi hết hợp đồng. Thời gian rảnh không tính; tiền được hoàn thì trừ lại. Mỗi người chơi có điểm riêng.
