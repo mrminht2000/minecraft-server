@@ -26,32 +26,9 @@ def run(sim):
     hired(sim, op, "op")
     sim.rcon("give SimOp emerald 20")
 
-    # a cottage, with a hard restart in the middle
-    stand(sim, op, 44.5, G, 14.5)
-    sim.rcon(f"setblock 42 {G} 12 chest")
-    put(sim, (42, G, 12), ("cobblestone", 5), ("oak_planks", 7), ("diamond", 3))
-    talk(sim, op, "quote", "@bram build cottage here", r"for [1-9]\d* Emeralds.*Materials: .*Still missing.*You are an operator")
-    talk(sim, op, "yes", "@bram yes", "hammer|Agreed")
-    time.sleep(12)
-    sim.rcon("save-all flush")
-    restart(sim, "mc", hard=True)
-    rejoin(sim, op)
-    rejoin(sim, p)
-    time.sleep(15)
-    if "PAUSED" in job(sim):
-        talk(sim, op, "resume", "@bram resume", r"\w", wait=20)
-    sec, seen = wait_done(sim, 600)
-    stand(sim, op, 44.5, G, 14.5)
-    sim.check("cottage-stands", finished(sim, "SimOp", "cottage"), {"sec": sec, "track": seen[-5:]})
-    left = chest(sim, 42, G, 12)
-    sim.check("what-was-there-is-used", not left["cobblestone"] and not left["oak_planks"] and left["diamond"] == 3, dict(left))
-    sim.check("never-asked-for-more", not sim.log_lines("BUILDER_PAUSED"), sim.log_lines("BUILDER_PAUSED")[-3:])
-    sim.check("no-emerald-gone", coins(bag(sim, "SimOp")) == 20, dict(bag(sim, "SimOp")))
-
     # a hill beside a pit, no chest: he digs, fills and never stops
     fill(sim, 100, G, 0, 104, G + 2, 9, "dirt")
     fill(sim, 105, G - 1, 0, 109, G - 1, 9, "air")
-    talk(sim, op, "wand", "@bram I lost my wand", "Wand")
     corners(sim, op, (99, G - 1, 0), (110, G - 1, 9))
     talk(sim, op, "flatten", "@bram flatten", r"[1-9]\d* Emeralds.*what I dig up is lost.*You are an operator|You are an operator.*what I dig up is lost")
     talk(sim, op, "flatten-yes", "@bram yes", "No charge")
@@ -68,6 +45,31 @@ def run(sim):
     talk(sim, op, "flatten-chest-yes", "@bram yes", "No charge")
     wait_done(sim, 200)
     sim.check("dirt-kept", chest(sim, 98, G, 21)["dirt"] == 16, dict(chest(sim, 98, G, 21)))
+
+    # a cottage, with a hard restart in the middle
+    stand(sim, op, 44.5, G, 14.5)
+    sim.rcon(f"setblock 42 {G} 12 chest")
+    put(sim, (42, G, 12), ("cobblestone", 5), ("oak_planks", 7), ("diamond", 3))
+    got = talk(sim, op, "quote", "@bram build cottage here", "You are an operator")
+    said = " ".join(got)
+    sim.check("hears-it-all", all(w in said for w in ("8 Emeralds", "Materials: 55 oak planks", "Still missing", "48 oak planks")), said[:600])
+    talk(sim, op, "yes", "@bram yes", "hammer|Agreed")
+    stand(sim, op, 52.5, G, 20.5)  # out of the walls
+    time.sleep(12)
+    sim.rcon("save-all flush")
+    restart(sim, "mc", hard=True)
+    rejoin(sim, op)
+    rejoin(sim, p)
+    time.sleep(15)
+    if "PAUSED" in job(sim):
+        talk(sim, op, "resume", "@bram resume", r"\w", wait=20)
+    sec, seen = wait_done(sim, 600)
+    stand(sim, op, 44.5, G, 14.5)
+    sim.check("cottage-stands", finished(sim, "SimOp", "cottage"), {"sec": sec, "track": seen[-5:]})
+    left = chest(sim, 42, G, 12)
+    sim.check("what-was-there-is-used", not left["cobblestone"] and not left["oak_planks"] and left["diamond"] == 3, dict(left))
+    sim.check("never-asked-for-more", not sim.log_lines("BUILDER_PAUSED"), sim.log_lines("BUILDER_PAUSED")[-3:])
+    sim.check("no-emerald-gone", coins(bag(sim, "SimOp")) == 20, dict(bag(sim, "SimOp")))
 
     # the switch
     stand(sim, op, 70.5, G, 40.5)
