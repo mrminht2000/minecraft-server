@@ -512,7 +512,9 @@ public final class MiraStorageManager {
         if (!wm.isActiveTurnForOwner("mira", c.ownerName)) return false;
         // H1: Never perform telekinetic chest transfers while the worker bot is offline.
         if (bot == null) return false;
-        if (wm.isQuietDistance(bot) && serverTick % 5L != 0L) return true;
+        wm.setBondPace(bot, c);
+        // Nobody near: she steers less often, but never walks farther without looking than at her usual pace
+        if (wm.isQuietDistance(bot) && serverTick % (wm.bondLevel(c) > 0 ? 3L : 5L) != 0L) return true;
 
         switch (st.phase) {
             case IDLE -> {
@@ -864,14 +866,13 @@ public final class MiraStorageManager {
                 if (slot < 0) continue; // a player took it meanwhile
                 // Pay-per-unit strictly BEFORE taking item! Never charges when nothing moves.
                 if (c.paidUnitsRemaining <= 0) {
-                    int baseRate = wm.getSyncedPrice(c, "stacks_per_emerald", 54);
-                    int unitsPerEm = H0WorkerPolicy.effectiveUnitsPerEmerald(baseRate, c.priceMultiplier);
+                    int unitsPerEm = wm.unitsPerEmerald(c, "stacks_per_emerald", 54);
                     if (!wm.deductOneEmeraldUnit(server, c.id, 1.0)) {
                         st.pendingSources.clear();
                         if (c.escrow.isEmpty()) wm.stopWithReason(c, "unpaid", null);
                         break; // stacks already paid for are still delivered
                     }
-                    c.paidUnitsRemaining = Math.max(1, unitsPerEm);
+                    c.paidUnitsRemaining = unitsPerEm;
                 }
                 // Never more than planned: only that much room was put aside at the destination
                 ItemStack stack = cont.getItem(slot);
