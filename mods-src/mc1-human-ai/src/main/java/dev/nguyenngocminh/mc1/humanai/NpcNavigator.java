@@ -764,6 +764,8 @@ public final class NpcNavigator {
                 if (serverTick - way.routeTick <= H0NavigatorPolicy.WAY_OUT_STALL_TICKS) {
                     return WayStep.ROUTE;
                 }
+                HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] NAV_WAY {} stalled at={} step={}/{} from={} to={}", bot.getScoreboardName(),
+                        bot.position(), index, path.size(), path.get(Math.max(0, index - 1)).toShortString(), path.get(index).toShortString());
             } else if (path == way.route) { // out
                 way.seekTick = -100000L;
                 way.lost.reset();

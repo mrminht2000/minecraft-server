@@ -114,8 +114,8 @@ public final class H0NavigatorPolicy {
     public static final int LOST_TICKS = 100;             // 5s without getting nearer: the way leads somewhere else
     public static final int LOST_STUCK_TICKS = 60;        // standing at the end of a path that does not get there
     public static final int LOST_RESCUE_TICKS = 400;      // 20s
-    public static final int WAY_OUT_NODES = 20_000;
-    public static final int WAY_OUT_NODES_PER_TICK = 200; // of one NPC
+    public static final int WAY_OUT_NODES = 60_000;
+    public static final int WAY_OUT_NODES_PER_TICK = 500; // of one NPC
     public static final int WAY_OUT_TICK_BUDGET = 1000;   // of all NPCs, taken from the shared budget
     public static final int WAY_OUT_THINK_TICKS = 160;
     public static final int WAY_OUT_RETRY_TICKS = 600;

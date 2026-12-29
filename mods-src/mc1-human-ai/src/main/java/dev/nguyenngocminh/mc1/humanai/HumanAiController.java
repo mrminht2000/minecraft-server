@@ -379,7 +379,9 @@ public final class HumanAiController {
         if (tickWalkRequestIfActive(bot, pack, state, manager)) {
             return;
         }
-        if (bot.getY() < state.homePos.y - FELL_BELOW_HOME) {
+        double belowHome = state.homePos.y - bot.getY();
+        state.goingHome = state.goingHome ? belowHome > 1.0 : belowHome > FELL_BELOW_HOME;
+        if (state.goingHome) {
             pack.setSneaking(false);
             moveTowardPoint(bot, pack, state, manager, state.homePos, false);
             return;
@@ -1546,6 +1548,13 @@ public final class HumanAiController {
                 tickEatConsumable(bot, pack, state, target, dist, serverTick);
                 return;
             }
+        }
+
+        // On the way out of a cave, nobody in sight: no tactic interrupts it
+        if (state.navSession.way.busy()) {
+            stopActiveCombatItems(bot, pack, state);
+            moveTowardPoint(bot, pack, state, manager, targetPos, true);
+            return;
         }
 
         // --- Priority A3 (HP.2): 5-Situation Rotating Counter-Tactic Engine (every 6-10s when no hit in >= 4s) ---

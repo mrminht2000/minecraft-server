@@ -40,6 +40,7 @@ public final class HumanAiState {
     public CombatStyle style;
     public Stance stance;
     public Vec3 homePos;
+    boolean goingHome = false; // fell far below it
     public final TacticalPolicy policy;
     public final CombatTelemetry telemetry = new CombatTelemetry();
 

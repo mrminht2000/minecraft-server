@@ -89,7 +89,7 @@ def batch(sim, spots, mover, serial):
         row.append(f"{q.ln['name']} {'STUCK' if res['t'] is None else round(res['t'])}[{''.join(m[0] for m in res['tp'][:12]) or 'h' * min(4, res['hops'])}]")
         finish(sim, q, mover)
     print(f"== {mover}: " + " | ".join(row), flush=True)
-    sim.check(f"mspt:{mover}", None, dict(busy=busy[:30]))
+    sim.check(f"mspt:{mover}", None, dict(max=max(b[0] for b in busy), p99=max(b[1] or 0 for b in busy), busy=busy[:12]))
     time.sleep(2)
 
 

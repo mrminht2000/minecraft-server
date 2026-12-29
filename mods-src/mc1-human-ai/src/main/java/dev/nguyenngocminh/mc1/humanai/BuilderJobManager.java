@@ -1800,7 +1800,8 @@ public final class BuilderJobManager {
         double vDiff = targetCenter.y - (bot.getY() + 1.0);
 
         // 3. Scaffolding Climbing for high out-of-reach blocks (only inside op horizontal reach to avoid walk-off loops!)
-        if (H6BramPolicy.shouldClimbScaffolding(hDist, vDiff) && !job.navSession.way.busy()) {
+        if (H6BramPolicy.shouldClimbScaffolding(hDist, vDiff) && !job.navSession.way.busy()
+                && isOpenUpTo(level, bot.blockPosition(), next.pos.getY() - 3)) {
             double beforeY = bot.getY();
             climbWithScaffolding(bot, level, job, next.pos);
             vDiff = targetCenter.y - (bot.getY() + 1.0);
@@ -2280,6 +2281,15 @@ public final class BuilderJobManager {
                 e -> e.isAlive() && e.getAge() == 0 && e.getOwner() == null)) {
             if (storeItems(level, job, List.of(e.getItem()))) e.discard();
         }
+    }
+
+    /** Room for scaffolds and his head: under a floor or the roof of a cave they lead nowhere. */
+    private static boolean isOpenUpTo(ServerLevel level, BlockPos feet, int topY) {
+        for (BlockPos p = feet.above(); p.getY() <= topY; p = p.above()) {
+            BlockState st = level.getBlockState(p);
+            if (!st.isAir() && !st.is(Blocks.SCAFFOLDING)) return false;
+        }
+        return true;
     }
 
     private void climbWithScaffolding(ServerPlayer bot, ServerLevel level, ActiveJob job, BlockPos target) {
