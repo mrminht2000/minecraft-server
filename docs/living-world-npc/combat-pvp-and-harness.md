@@ -42,7 +42,7 @@ flowchart TD
 
 ### 2.4 Crossbow + Tipped Arrows (`Vexia`, `Kiana`, `Duskshot`; Multishot chỉ còn ở Harness Unlock)
 - Kiểm tra `CrossbowItem.isCharged(xbow)` để nạp đạn đúng thời gian (`Quick Charge II`) rồi xả loạt **3 mũi tên tẩm hiệu ứng** (`Slowness` / `Weakness`), sau đó chuyển sang cung hoặc kiếm.
-- **Cung thủ PvP** (`Vexia`, `Kiana`, `Duskshot`): nỏ bắn từng mũi, cung không có Punch. Cứ `3` phát thì quỳ gối nạp tên `3s` (action-bar `"✦ <bot> kneels to reload!"`, tiếng ống tên): lúc đó người chơi áp sát được. Ở gần hơn `4.2m` thì rút kiếm thay vì quỳ. `Vexia` và `Kiana` có khiên, chỉ giơ lên khi người chơi kéo cung.
+- **Cung thủ PvP** (`Vexia`, `Kiana`, `Duskshot`): nỏ bắn từng mũi, cung không có Punch. Cứ `3` phát (trong Ascension Trial: `6` phát) thì quỳ gối nạp tên `3s` (action-bar `"✦ <bot> kneels to reload!"`, tiếng ống tên): lúc đó người chơi áp sát được. Ở gần hơn `4.2m` thì rút kiếm thay vì quỳ. `Vexia` và `Kiana` có khiên, chỉ giơ lên khi người chơi kéo cung.
 
 ### 2.4b Phép của boss: báo trước và né được
 - Hiệu ứng của Vexia, Malakor, Ignis, Malrec và lời gọi quái của Kaelen, Ignis, Malrec đi qua `humanai warn` (dòng log `BIG_MOVE`): NPC đứng yên giơ tay `1s`, action-bar nói phải làm gì, sau đó chỉ người còn trong `5.5` khối bị trúng. Chỉ bắt đầu khi người chơi ở trong `5` khối.

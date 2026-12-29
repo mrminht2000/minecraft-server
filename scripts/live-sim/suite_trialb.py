@@ -4,4 +4,4 @@ from trialbench import run_trials
 
 
 def run(sim) -> None:
-    run_trials(sim, (3,), way="duel")
+    run_trials(sim, (5, 4,), way="waves")

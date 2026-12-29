@@ -2623,10 +2623,12 @@ public final class HumanAiController {
     }
 
     private static final int ARCHER_SHOTS = 3;
+    private static final int ARCHER_SHOTS_TRIAL = 6; // the same kneel, half as often: with three nobody ever lost to Duskshot
     private static final int ARCHER_RELOAD_TICKS = 60;
 
     private static void countArcherShot(ServerPlayer bot, HumanAiState state, ServerPlayer target) {
-        if (!state.style.prefersBow || ++state.archerShots < ARCHER_SHOTS) {
+        int shots = TrialArena.holds(bot.level(), bot.blockPosition()) ? ARCHER_SHOTS_TRIAL : ARCHER_SHOTS;
+        if (!state.style.prefersBow || ++state.archerShots < shots) {
             return;
         }
         state.archerShots = 0;
