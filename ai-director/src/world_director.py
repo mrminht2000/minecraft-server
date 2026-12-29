@@ -6682,10 +6682,14 @@ class WorldDirector(
                     speech = f"Mark both corners with your Surveyor's Wand first, {p}, and I'll archive '{bp_name}' right away!"
         elif tool == "delete_blueprint":
             bp_name = re.sub(r"[^a-z0-9_-]", "", str(args.get("name", "")).strip().lower())[:32]
-            if bp_name:
+            if bp_name not in custom_bps:  # also when a language model took other words for a name
+                speech = self._msg("blueprint_unknown", name=bp_name or "that")
+            elif not agreed:
+                self._ask_builder(p, {"tool": tool, "args": {"name": bp_name}, "expires_at": time.time() + 120.0})
+                speech = self._msg("blueprint_ask_delete", name=bp_name.replace("_", " "))
+            else:
+                speech = self._msg("blueprint_deleting", name=bp_name.replace("_", " "))
                 res = await self.rcon.command(f"humanai builder delete {bp_name} {p}")
-                if not (res or "").startswith(("DELETED", "ERR")):
-                    res = await self.rcon.command(f"humanai builder delete {bp_name}")
                 note = res
         elif tool == "estimate_cost" or tool in _BUILDER_STARTS:
             if tool == "estimate_cost":

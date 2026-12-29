@@ -8,7 +8,7 @@ from typing import Any
 from unittest.mock import patch
 
 from src.worker_chat import (
-    adds_chest,
+    adds_chest, parse_forget_order,
     asks_about_chests, detect_worker_chat_intent, is_pay_for_all, moves_to_chest, names_material_chest, parse_place_chest, parse_same_chest, picks_chest, takes_chest_away,
 )
 from tests.test_worker_desk import RAW, WorkerCase
@@ -389,6 +389,50 @@ class TestBram(ChestCase):
         await self.hire("dorin")
         self.assertIn("I share it with Bram", await self.say("@dorin the same as Bram"))
 
+    async def three_chests(self) -> None:
+        for role, at in (("pay", "9 64 -9"), ("supply", "20 64 1"), ("supply+", "22 64 1")):
+            await self.d._worker_cmd(f"humanai worker setchest bram-p01 {role} {at}")
+
+    async def test_he_lets_all_his_chests_go_and_no_design(self) -> None:
+        for text in ("remove all chests", "bỏ hết rương đi", "xóa tất cả rương", "delete all chest", "remove all"):
+            await self.three_chests()
+            before = len(self.server.log)
+            said = await self.say(f"@bram {text}")
+            for part in ("9, 64, -9", "20, 64, 1", "22, 64, 1", "let go of all 3"):
+                self.assertIn(part, said, text)
+            self.assertEqual(len(self.chests("bram")), 3, "not before the yes")
+            self.assertIn("I let go of 3", await self.say("@bram yes"), text)
+            self.assertEqual(self.chests("bram"), {}, text)
+            self.assertFalse([c for c in self.server.log[before:] if "builder delete" in c], text)
+
+    async def test_he_lets_one_chest_go(self) -> None:
+        await self.three_chests()
+        self.server.look["P01"] = "20,64,1"
+        self.assertIn("I no longer use the supply chest", await self.say("@bram bỏ rương này đi"))
+        self.assertNotIn("20,64,1", self.chests("bram").values())
+        said = await self.say("@bram remove the pay chest")
+        self.assertIn("take my pay from your pack", said)
+        self.assertIn("nothing changes", await self.say("@bram no"))
+        self.assertIn("9,64,-9", self.chests("bram").values())
+        self.server.look["P01"] = "90,64,1"
+        said = await self.say("@bram bỏ rương cũ đi")  # which one? he lists them
+        self.assertIn("22, 64, 1", said)
+        self.assertIn("Say 'remove 2'", said)
+        await self.say("@bram remove 2")
+        self.assertIn("I no longer use", await self.say("@bram yes"))
+        self.assertEqual(list(self.chests("bram").values()), ["9,64,-9"])
+
+    async def test_a_design_is_thrown_away_only_by_its_name_and_after_a_yes(self) -> None:
+        self.server.replies["humanai builder list"] = "BLUEPRINTS builtin=cottage custom=brick_shed"
+        self.server.replies["humanai builder delete"] = "DELETED brick_shed"
+        for tool_name in ("all", "chests", "tower"):  # whatever a language model makes of the words
+            said = await self.say("@bram throw that away", tool="delete_blueprint", name=tool_name)
+            self.assertIn("threw nothing away", said, tool_name)
+        self.assertIn("for good? Say 'yes'", await self.say("@bram delete brick_shed", tool="delete_blueprint", name="brick_shed"))
+        self.assertEqual(self.server.ran("humanai builder delete"), [])
+        await self.say("@bram yes")
+        self.assertEqual(self.server.ran("humanai builder delete"), ["humanai builder delete brick_shed P01"])
+
     async def test_talk_without_a_chest_in_sight_goes_on_as_before(self) -> None:
         calls = len(self.brain.calls)
         await self.say("@bram yes")
@@ -519,6 +563,29 @@ class TestAskingAndChanging(WorkerCase):
             self.assertIn("Seeds and poisonous potatoes go into", self.said, q)
         self.assertIn("this is the seed chest", await self.say("@tomas which chest do you use?"))
         self.assertIn("the seed chest at", self.said + self.server.said())
+
+    async def test_all_chests_of_a_worker_go_at_once(self) -> None:
+        for wtype, text in (("tomas", "remove all chests"), ("dorin", "bỏ tất cả rương"), ("mira", "bỏ hết rương đi")):
+            await self.hire(wtype)
+            role = {"tomas": "produce", "dorin": "output", "mira": "drop"}[wtype]
+            await self.d._worker_cmd(f"humanai worker setchest {wtype}-p01 pay 10 64 10")
+            await self.d._worker_cmd(f"humanai worker setchest {wtype}-p01 {role} 12 64 10")
+            self.assertIn("let go of all 2", await self.say(f"@{wtype} {text}"))
+            self.assertIn("I let go of 2", await self.say(f"@{wtype} yes"), wtype)
+            self.assertEqual(self.server.contracts[f"{wtype}-p01"]["chests"], {}, wtype)
+
+    async def test_all_of_one_kind(self) -> None:
+        await self.hire("tomas")
+        for role, x in (("pay", 10), ("produce", 12), ("produce+", 14), ("supply", 16)):
+            await self.d._worker_cmd(f"humanai worker setchest tomas-p01 {role} {x} 64 10")
+        self.assertIn("let go of all 2", await self.say("@tomas remove all produce chests"))
+        await self.say("@tomas yes")
+        self.assertEqual(sorted(self.server.contracts["tomas-p01"]["chests"].values()), ["10,64,10", "16,64,10"])
+
+    def test_what_is_no_order_to_let_chests_go(self) -> None:
+        for text in ("don't remove all chests", "should I remove the old chest?", "remove all the wheat from this chest", "bỏ hết đồ vào rương",
+                     "I removed all chests", "đừng bỏ rương", "clear all chests", "remove all blueprints"):
+            self.assertIsNone(parse_forget_order(text), text)
 
     async def test_other_trades_take_more_chests_too(self) -> None:
         for wtype, role, want in (("dorin", "output", "output+"), ("odette", "stock", "stock"), ("odette", "pay", "pay+")):

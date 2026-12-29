@@ -998,6 +998,8 @@ class WorkerDeskMixin:
             return self._wmsg("zone_set")
         if kind == "forget":
             return await self._forget_place(p, wtype, cid, pending["place"])
+        if kind == "forget_all":
+            return await self._forget_all(p, wtype, cid, pending["places"])
         if kind == "sell":
             return await self._odette_allow(cid, contract, pending["items"], pending["reserve"])
         if kind == "propose":
@@ -1276,19 +1278,35 @@ class WorkerDeskMixin:
         return True
 
     async def _bram_chest_turn(self, p: str, message: str) -> bool:
-        """True when the message was about Bram's pay chest and has been answered."""
+        """True when the message was about Bram's chests and has been answered."""
         text = strip_tags(message)
         intent = detect_worker_chat_intent(text)
+        pending = self._pending_worker_confirms.get(p.lower())
+        answers = bool(pending and pending["wtype"] == "bram" and (is_consent(text) or is_refusal(text)))
+        order, listed = parse_forget_order(text), parse_list_places(text)
+        if order and order.kind not in {"chest", ""}:
+            order = None
         # "yes" and "here" answer a price first, and may be plain talk about a building when he sees no chest
         yes = intent == "confirm_yes" and self._just_asked(f"bram-{p.lower()}", "pay")
         bare = (yes or picks_chest(text)) and p.lower() not in self._builder_quotes
-        if not (bare or parse_place_chest(text) is not None or parse_same_chest(text) is not None or is_pay_for_all(text)
+        if not (answers or order or listed == "chest" or bare or parse_place_chest(text) is not None or parse_same_chest(text) is not None or is_pay_for_all(text)
                 or takes_chest_away(text) or (intent == "use_chest" and parse_chest_role(text) == "pay")
                 or asks_about_chests(text) or moves_to_chest(text)):
             return False
         try:
             contract = await self._worker_contract(p, "bram")
-            line = await self._chest_turn(p, contract, text, intent) if contract else ""
+            if not contract:
+                line = ""
+            elif answers and pending:
+                self._pending_worker_confirms.pop(p.lower(), None)
+                late = time.time() > pending["expires_at"]
+                line = self._wmsg("kept") if late or is_refusal(text) else await self._run_worker_confirm(p, "bram", contract, pending)
+            elif order:
+                line = await self._forget_order(p, "bram", contract["id"], order)
+            elif listed == "chest":
+                line = await self._list_places(p, contract["id"], "chest")
+            else:
+                line = await self._chest_turn(p, contract, text, intent)
         except WorkerRefused as exc:
             if bare and exc.code == "no_chest_in_sight" and not mentions(text, "chest", "rương"):
                 return False
@@ -1380,17 +1398,44 @@ class WorkerDeskMixin:
             places, look, feet = await self._worker_places(p, cid)
         except WorkerUnreachable:
             return self._wmsg("places_unknown")
+        if order.every:
+            kinds = _LAND if order.kind == "area" else (order.kind or "chest",)
+            found = [q for q in places if q["kind"] in kinds and (not order.role or order.role in q["roles"])]
+            if not found:
+                return self._wmsg("places_none")
+            self._arm_worker_confirm(p, wtype, "forget_all", places=found)
+            named = [self._wmsg("place_item", n=n, **self._place_facts(q)) for n, q in enumerate(places, 1) if q in found]
+            return "\n".join([*named, self._wmsg("ask_forget_all", count=len(found))])
         place = self._pick_place(order, places, look, feet)
         if place is None:
             if wtype == "mira" and look and not order.role and order.kind in {"chest", "label", ""} and not order.number:
                 await self._worker_cmd(f"humanai mira unlabel {cid} {p}")  # one of the chests she only fills
                 return self._wmsg("mira_unlabelled")
-            return self._wmsg("forget_where")
+            return "\n".join([self._wmsg("forget_where"), *([await self._list_places(p, cid, "chest" if order.kind == "chest" else "")] if places else [])])
         follows = self._what_follows(place, places)
+        if wtype == "bram" and follows == "forget_pay":
+            follows = "forget_pay_bram"
         if not follows and not order.number:
             return await self._forget_place(p, wtype, cid, place)
         self._arm_worker_confirm(p, wtype, "forget", place=place)
         return self._wmsg("ask_forget", next=self._wmsg(follows) if follows else "", **self._place_facts(place))
+
+    async def _forget_all(self, p: str, wtype: str, cid: str, places: list[dict[str, Any]]) -> str:
+        """Lets go of all these places. One that is gone meanwhile is no reason to keep the others."""
+        gone = 0
+        for place in places:
+            try:
+                await self._worker_cmd(f"humanai worker forget {cid} {place['kind']} {' '.join(str(v) for v in place['at'][:3])}")
+                gone += 1
+            except WorkerRefused as exc:
+                if exc.code != "not_used":
+                    raise
+        done = self._wmsg("forgot_all", count=gone)
+        if wtype == "bram":
+            return f"{done}\n{self._wmsg('bram_any_chest')}"  # he still finds one beside his work
+        contract = await self._worker_contract(p, wtype)
+        nxt = await self._worker_next_step(contract) if contract else ""
+        return done if nxt == self._wmsg("next_none") else f"{done} {nxt}".strip()
 
     async def _forget_place(self, p: str, wtype: str, cid: str, place: dict[str, Any]) -> str:
         await self._worker_cmd(f"humanai worker forget {cid} {place['kind']} {' '.join(str(v) for v in place['at'][:3])}")

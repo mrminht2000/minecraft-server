@@ -751,7 +751,7 @@ def _builder_fallback(player: str, msg: str, live_world: dict[str, Any] | None =
         r"(?:delete|remove|xóa|xoa)(?:\s+(?:the|my|blueprint|bản vẽ|ban ve|mẫu|mau))*\s+([a-z0-9_-]{2,32})\b",
         low,
     )
-    if m_del and m_del.group(1) not in {"blueprint", "mẫu", "bản"}:
+    if m_del and m_del.group(1) in custom_bps:  # only a design by its name: "remove all chests" is none
         return NpcDecision(f"Clearing '{m_del.group(1)}' from the blueprint shelf, {player}.", "solemn", "delete_blueprint", {"name": m_del.group(1)}, 0, "")
 
     if _has_any(low, ("pos1", "first corner", "góc 1", "goc 1", "điểm 1", "diem 1")):

@@ -559,6 +559,7 @@ class ForgetOrder:
     kind: str  # chest | field | pen | area | label | "" when only a number was said, or "ruong" without accents
     number: int  # its number in the worker's list, 0 when not said
     role: str  # "the pay chest", "rương chung": found without looking at it
+    every: bool = False  # "all chests", "bỏ hết rương"
 
 
 _FORGET_NOUNS = {
@@ -567,6 +568,7 @@ _FORGET_NOUNS = {
 }
 _FORGET_WORD = (
     r"(?:this|that|the|my|your|our|these|pay|wages?|shared|inbox|drop|supply|supplies|output|produce|harvest|stock|goods|work|working|"
+    r"all|every|both|old|other|unused|materials?|building|seeds?|tat ca|toan bo|het|ca|moi|cac|nhung|cu|vat lieu|nguyen lieu|hat giong|"
     r"marked|animal|number|no|on|of|from|at|cai|chiec|thua|manh|so|luong|chung|do|hang|vat tu|nong san|dau ra|lam viec|nay|kia|tren|cua|o|\d{1,2})"
 )
 # The whole sentence has to be this order: "bỏ gỗ vào rương này", "if you remove this chest" and "don't forget it" are none.
@@ -579,6 +581,9 @@ _FORGET = re.compile(
     r"(?:dung|khong|ngung|thoi)(?: co)? (?:dung|xai|su dung|cham|cham soc|lam))"
     rf"(?P<before>(?:\s+{_FORGET_WORD})*)\s+(?P<noun>{'|'.join(_FORGET_NOUNS.values())})(?P<after>(?:\s+(?:{_FORGET_WORD}|chests?|ruong|thung))*)"
     r"(?:\s+(?:please|now|any ?more|for me|list|di|nhe|nha|nua|giup|toi|ta|minh|thoi|luon))*"
+)
+_FORGET_ALL = re.compile(
+    r"(?:please )?(?:remove|forget|delete|bo|xoa|go)(?: (?:it|them))? (?:all|everything|tat ca|toan bo|het)(?: (?:of )?(?:them|it|those))?(?: (?:please|di|nhe|nha|luon))*"
 )
 _FORGET_NUMBER = re.compile(r"(?:please )?(?:remove|forget|delete|bo|xoa)(?: number| no| so)? (\d{1,2})(?: please| di| nhe)?")
 _LIST_PLACES = re.compile(
@@ -594,12 +599,14 @@ def parse_forget_order(message: str) -> ForgetOrder | None:
     m = _FORGET_NUMBER.fullmatch(plain)
     if m:
         return ForgetOrder("", int(m[1]), "")
+    if _FORGET_ALL.fullmatch(plain):
+        return ForgetOrder("chest", 0, "", True)
     m = _FORGET.fullmatch(plain)
     if not m:
         return None
     verb, noun = m["verb"], m["noun"]
     kind = next(k for k, words in _FORGET_NOUNS.items() if re.fullmatch(words, noun))
-    if verb in {"clear", "take down", "go"} and kind != "label":
+    if verb in {"clear", "take down", "go"} and kind != "label" and not mentions(text, "gỡ"):
         return None  # "clear this chest" may mean its goods
     if kind != "label" and re.search(r"\b(?:on|of|from|at|tren|o)\b", m["before"]):
         return None  # "remove the goods from this chest"
@@ -608,8 +615,11 @@ def parse_forget_order(message: str) -> ForgetOrder | None:
             return None
         kind = "field" if "ruộng" in text else "chest" if kind == "" else kind
     number = re.search(r"\d+", m["before"] + m["after"])
-    role = parse_chest_role(message) if kind in {"chest", ""} else ""
-    return ForgetOrder(kind, int(number[0]) if number else 0, role)
+    role = parse_chest_role(re.sub(r"\bchests\b", "chest", text)) if kind in {"chest", ""} else ""
+    if not role and kind in {"chest", ""} and mentions(text, "material", "materials", "building", "vật liệu", "nguyên liệu"):
+        role = "supply"
+    every = mentions(text, "all", "every", "both", "tất cả", "toàn bộ", "hết", "mọi", "cả")
+    return ForgetOrder(kind, int(number[0]) if number else 0, role, every)
 
 
 def parse_list_places(message: str) -> str | None:
