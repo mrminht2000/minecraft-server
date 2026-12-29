@@ -86,6 +86,8 @@ WORST_CASE_KWARGS = {
     "cap": "",
     "fee": "30",
     "left": "128",
+    "failed": "10",
+    "refund": "150",
     "down": "2",
     "total": "3",
     "at": "",
