@@ -178,6 +178,7 @@ public final class BuilderJobManager {
         String bridgeMaterial = "";
         int bridgeNext;
         int fallWatch; // ticks to wait for sand and gravel above the headroom of the current bridge column
+        long threatTicks; // for how long a monster has been at him
         BlockOp stalledOn; // the op he is at ...
         long stalledSince; // ... and since when; a rest or a fight does not count
         int waitingForSupport; // ops put back in a row because nothing holds them yet
@@ -1823,7 +1824,8 @@ public final class BuilderJobManager {
 
         // 2. Self-Defense against attacking Monsters (kites Creepers away from the build site!)
         Monster threat = findNearbyMonster(bot, 6.0);
-        if (threat != null) {
+        if (threat == null) job.threatTicks = 0;
+        else if (H6BramPolicy.fightsNow(job.threatTicks++)) {
             job.stalledOn = null;
             logWorkerInterrupted(job, "mob_attack");
             fightMobThreat(bot, pack, threat);
