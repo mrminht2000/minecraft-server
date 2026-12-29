@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 
 /**
@@ -44,6 +45,7 @@ public final class HumanAiMod implements DedicatedServerModInitializer {
         ServerLivingEntityEvents.AFTER_DEATH.register(MANAGER::onAfterDeath);
         UseEntityCallback.EVENT.register(MANAGER::onUseEntity);
         UseBlockCallback.EVENT.register(MANAGER::onUseBlock);
+        UseItemCallback.EVENT.register((player, level, hand) -> MANAGER.getBuilderManager().catalog.onUseItem(player, level, hand));
         PlayerBlockBreakEvents.AFTER.register(MANAGER::onBlockBroken);
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
                 MANAGER.onPlayerDisconnect(handler.getPlayer())

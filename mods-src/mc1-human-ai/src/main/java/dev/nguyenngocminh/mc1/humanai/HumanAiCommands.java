@@ -44,7 +44,30 @@ public final class HumanAiCommands {
         return res.startsWith("ERR") ? 0 : 1;
     }
 
+    /** The clicks in Bram's catalogue. Open to every player: they show things to him who clicks and cost nothing. */
+    private static void registerCatalog(CommandDispatcher<CommandSourceStack> dispatcher, HumanAiManager manager) {
+        BlueprintCatalog catalog = manager.getBuilderManager().catalog;
+        dispatcher.register(Commands.literal("catalog")
+                .then(Commands.literal("open")
+                        .executes(ctx -> catalogClick(ctx.getSource(), p -> catalog.open(p, "")))
+                        .then(Commands.argument("design", StringArgument.word())
+                                .executes(ctx -> catalogClick(ctx.getSource(), p -> catalog.open(p, StringArgument.getString(ctx, "design"))))))
+                .then(Commands.literal("pictures")
+                        .then(Commands.argument("design", StringArgument.word())
+                                .executes(ctx -> catalogClick(ctx.getSource(), p -> catalog.showPictures(p, StringArgument.getString(ctx, "design"))))))
+                .then(Commands.literal("price")
+                        .then(Commands.argument("design", StringArgument.word())
+                                .executes(ctx -> catalogClick(ctx.getSource(), p -> catalog.price(p, StringArgument.getString(ctx, "design")))))));
+    }
+
+    private static int catalogClick(CommandSourceStack source, java.util.function.Consumer<net.minecraft.server.level.ServerPlayer> click) {
+        if (source.getPlayer() == null) return 0;
+        click.accept(source.getPlayer());
+        return 1;
+    }
+
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, HumanAiManager manager) {
+        registerCatalog(dispatcher, manager);
         dispatcher.register(
                 Commands.literal("humanai")
                         .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
@@ -1062,6 +1085,17 @@ public final class HumanAiCommands {
                                                                 ctx.getSource().getServer(), StringArgument.getString(ctx, "owner"), true))))
                                         )
                                 )
+                                .then(Commands.literal("catalog")
+                                        .then(Commands.argument("owner", StringArgument.word())
+                                                .then(Commands.argument("cedric", IntegerArgument.integer(0, 100))
+                                                        .executes(ctx -> doReply(ctx.getSource(), manager.getBuilderManager().catalog.give(
+                                                                manager.findOnlinePlayer(ctx.getSource().getServer(), StringArgument.getString(ctx, "owner")),
+                                                                IntegerArgument.getInteger(ctx, "cedric"), "")))
+                                                        .then(Commands.argument("filter", StringArgument.greedyString())
+                                                                .executes(ctx -> doReply(ctx.getSource(), manager.getBuilderManager().catalog.give(
+                                                                        manager.findOnlinePlayer(ctx.getSource().getServer(), StringArgument.getString(ctx, "owner")),
+                                                                        IntegerArgument.getInteger(ctx, "cedric"), StringArgument.getString(ctx, "filter")))))))
+                                )
                                 .then(Commands.literal("clearcamps")
                                         .then(Commands.argument("owner", StringArgument.word())
                                                 .executes(ctx -> doReply(ctx.getSource(), manager.getBuilderManager().clearCampsNear(
@@ -1525,6 +1559,34 @@ public final class HumanAiCommands {
     private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> buildOdetteCommand(HumanAiManager manager) {
         OdetteBrokerManager om = manager.getOdetteManager();
         return Commands.literal("odette")
+                .then(Commands.literal("move")
+                        .then(Commands.literal("begin")
+                                .then(Commands.argument("id", StringArgument.word())
+                                        .then(Commands.argument("player", StringArgument.word())
+                                                .executes(ctx -> doReply(ctx.getSource(), manager.getVillagerMoves().begin(
+                                                        ctx.getSource().getServer(), StringArgument.getString(ctx, "id"),
+                                                        StringArgument.getString(ctx, "player")))))))
+                        .then(Commands.literal("quote")
+                                .then(Commands.argument("id", StringArgument.word())
+                                        .then(Commands.argument("player", StringArgument.word())
+                                                .executes(ctx -> doReply(ctx.getSource(), manager.getVillagerMoves().quote(
+                                                        ctx.getSource().getServer(), StringArgument.getString(ctx, "id"),
+                                                        StringArgument.getString(ctx, "player")))))))
+                        .then(Commands.literal("cancel")
+                                .then(Commands.argument("id", StringArgument.word())
+                                        .then(Commands.argument("player", StringArgument.word())
+                                                .executes(ctx -> doReply(ctx.getSource(), manager.getVillagerMoves().cancel(
+                                                        ctx.getSource().getServer(), StringArgument.getString(ctx, "id"),
+                                                        StringArgument.getString(ctx, "player")))))))
+                        .then(Commands.literal("start")
+                                .then(Commands.argument("id", StringArgument.word())
+                                        .then(Commands.argument("player", StringArgument.word())
+                                                .then(Commands.argument("fee", IntegerArgument.integer(1, 100000))
+                                                        .then(Commands.argument("paid", BooleanArgument.bool())
+                                                                .executes(ctx -> doReply(ctx.getSource(), manager.getVillagerMoves().start(
+                                                                        ctx.getSource().getServer(), StringArgument.getString(ctx, "id"),
+                                                                        StringArgument.getString(ctx, "player"), IntegerArgument.getInteger(ctx, "fee"),
+                                                                        BooleanArgument.getBool(ctx, "paid"))))))))))
                 .then(Commands.literal("flag")
                         .then(Commands.argument("enabled", BooleanArgument.bool())
                                 .executes(ctx -> {

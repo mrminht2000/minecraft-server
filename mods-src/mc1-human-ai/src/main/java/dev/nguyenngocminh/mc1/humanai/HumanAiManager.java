@@ -264,6 +264,12 @@ public final class HumanAiManager {
     private final List<TrackedTempBlock> tempBlocks = new CopyOnWriteArrayList<>();
     private final List<PendingPlacement> pendingPlacements = new CopyOnWriteArrayList<>();
     private final Map<Entity, UUID> npcTridents = new java.util.HashMap<>(); // thrown and still in the world, by their owner
+    private final VillagerMoveManager villagerMoves = new VillagerMoveManager(this);
+
+    public VillagerMoveManager getVillagerMoves() {
+        return villagerMoves;
+    }
+
     private final NpcCampManager campManager = new NpcCampManager();
     private final BuilderJobManager builderManager = new BuilderJobManager();
     private final WorkerContractManager workerManager = new WorkerContractManager();
@@ -515,6 +521,8 @@ public final class HumanAiManager {
     public void onPlayerDisconnect(ServerPlayer player) {
         if (player == null) return;
         spars.onDisconnect(player);
+        builderManager.catalog.onDisconnect(player);
+        villagerMoves.onDisconnect(player);
         UUID uid = player.getUUID();
         playerActivities.remove(uid);
         playerLastBarkTick.remove(uid);
@@ -646,6 +654,10 @@ public final class HumanAiManager {
     }
 
     public InteractionResult onUseBlock(Player player, Level level, InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
+        if (!level.isClientSide() && hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer pointing) {
+            InteractionResult place = villagerMoves.onUseBlock(pointing, hit); // the wand marks a place, not a corner
+            if (place != InteractionResult.PASS) return place;
+        }
         InteractionResult res = builderManager.onUseBlock(player, level, hand, hit);
         if (res == InteractionResult.PASS && !level.isClientSide() && level instanceof ServerLevel sl
                 && player instanceof ServerPlayer sp && !isManagedNpc(sp)
@@ -1466,6 +1478,10 @@ public final class HumanAiManager {
         }
         if (hand != InteractionHand.MAIN_HAND) {
             return InteractionResult.PASS;
+        }
+        if (player instanceof ServerPlayer pointing) {
+            InteractionResult picked = villagerMoves.onUseEntity(pointing, entity);
+            if (picked != InteractionResult.PASS) return picked;
         }
         if (!(player instanceof ServerPlayer sp) || !(entity instanceof ServerPlayer targetBot)) {
             return InteractionResult.PASS;
@@ -2641,6 +2657,7 @@ public final class HumanAiManager {
         tickWorkers("glow", () -> workerManager.glow.tick(server));
         tickWorkers("mira", () -> miraManager.tick(server, serverTick));
         tickWorkers("tomas", () -> tomasManager.tick(server, serverTick));
+        tickWorkers("villagers", () -> villagerMoves.tick(server, serverTick));
         tickWorkers("odette", () -> odetteManager.tick(server, serverTick));
         tickWorkers("dorin", () -> dorinManager.tick(server, serverTick));
         tickWorkers("cave", () -> caveManager.tick(server, serverTick));

@@ -620,6 +620,10 @@ public final class OdetteBrokerManager {
         for (WorkerContractManager.WorkerContract c : wm.allContracts()) {
             if (!"odette".equals(c.workerType)) continue;
             OdetteState st = states.computeIfAbsent(c.id, k -> new OdetteState());
+            if (manager.getVillagerMoves().isMoving(c)) { // that is paid for: her trade waits
+                st.target = null;
+                continue;
+            }
             if (flagEnabled) {
                 long clock = HoOdettePolicy.inactivityClock(c.paused, c.odetteLastSaleMs, nowMs);
                 if (clock != c.odetteLastSaleMs) {
