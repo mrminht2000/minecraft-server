@@ -1,4 +1,4 @@
-"""The Old Trading Hall, east"."""
+"""The Old Trading Hall, facing east."""
 
 from halllib import build
 

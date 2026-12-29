@@ -38,6 +38,10 @@ def build(sim, rot, hill=False, limit=1500):
                 track.append([now, sim.pos("Bram")])
                 break
             time.sleep(1)
+    left = sim.count("@e[type=item,nbt={Item:{id:\"minecraft:scaffolding\"}}]")
+    sim.check("no-scaffold-items", left == 0, left)
+    log = {k: len(sim.log_lines(k)) for k in ("BUILDER_PERCH", "BUILDER_REACHED_OVER", "BUILDER_SCAFFOLD", "NAV_BLINK")}
+    sim.check("how", None, [log, sim.log_lines("BUILDER_REACHED_OVER")[:5]])
     stalls = [ln.split("BUILDER_STALLED")[1] for ln in sim.log_lines("BUILDER_STALLED")]
     sim.check("built", now is None, {"last": last, "stands": track, "stalls": stalls[-6:], "count": len(stalls)})
     sim.check("no-long-stop", not any(int(re.search(r"sec=(\d+)", s)[1]) >= 59 for s in stalls), stalls[:12])
