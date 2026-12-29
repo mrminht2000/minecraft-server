@@ -159,6 +159,9 @@ public final class NpcNavigator {
             new H0NavigatorPolicy.TickNodeBudget(H0NavigatorPolicy.DEFAULT_TICK_NODE_BUDGET);
     private final H0NavigatorPolicy.TickNodeBudget wayOutBudget =
             new H0NavigatorPolicy.TickNodeBudget(H0NavigatorPolicy.WAY_OUT_TICK_BUDGET);
+    private long seekersTick = 0L;
+    private int seekers = 0; // who runs a big search in this tick
+    private int seekersBefore = 0;
     private boolean reached = false; // findPathLoadedOnly: the last path leads all the way to its goal
     private final H0NavigatorPolicy.DoorCloseTracker doorCloses =
             new H0NavigatorPolicy.DoorCloseTracker(H0NavigatorPolicy.DEFAULT_DOOR_CLOSE_DELAY_TICKS);
@@ -773,7 +776,13 @@ public final class NpcNavigator {
             way.route = null;
         }
         if (way.search != null) {
-            int nodes = Math.min(H0NavigatorPolicy.WAY_OUT_NODES_PER_TICK, wayOutBudget.remaining(serverTick));
+            if (serverTick != seekersTick) {
+                seekersBefore = seekers;
+                seekers = 0;
+                seekersTick = serverTick;
+            }
+            seekers++;
+            int nodes = H0NavigatorPolicy.wayOutShare(seekersBefore, wayOutBudget.remaining(serverTick));
             boolean more = way.search.expanded < H0NavigatorPolicy.WAY_OUT_NODES
                     && serverTick - way.seekTick < H0NavigatorPolicy.WAY_OUT_THINK_TICKS;
             if (more && globalBudget.tryConsume(serverTick, nodes) && wayOutBudget.tryConsume(serverTick, nodes)) {

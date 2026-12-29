@@ -195,6 +195,8 @@ public final class H0NavigatorPolicyTest {
                 && !H0NavigatorPolicy.shouldSeekWayOut(99, 59, 600) && !H0NavigatorPolicy.shouldSeekWayOut(400, 200, 599));
         check("climb_two_to_forty", Double.isInfinite(H0NavigatorPolicy.climbCost(1)) && Double.isInfinite(H0NavigatorPolicy.climbCost(41))
                 && H0NavigatorPolicy.climbCost(20) < H0NavigatorPolicy.climbCost(30));
+        check("seekers_share_the_budget", H0NavigatorPolicy.wayOutShare(0, 1000) == 500 && H0NavigatorPolicy.wayOutShare(12, 1000) == 83
+                && H0NavigatorPolicy.wayOutShare(3, 20) == 20);
         check("big_search_leaves_room_for_the_others", H0NavigatorPolicy.WAY_OUT_TICK_BUDGET * 2 < H0NavigatorPolicy.DEFAULT_TICK_NODE_BUDGET);
 
         System.out.println("PASS: H0NavigatorPolicyTest (" + passed + " assertions)");

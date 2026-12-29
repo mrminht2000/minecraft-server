@@ -93,6 +93,28 @@ def batch(sim, spots, mover, serial):
     time.sleep(2)
 
 
+def crowd(sim, spots, n=12):
+    """A dozen big searches at the same time."""
+    names = [who(f"Many{i}") for i in range(n)]
+    for i, name in enumerate(names):
+        (x, y, z), _ = spots[i % len(spots)]
+        sim.rcon(f"player {name} spawn at {x}.5 {y} {z}.5 facing 0 0 in minecraft:overworld in survival")
+    sim.wait(lambda: all(m in sim.rcon("list") for m in names), 10)
+    time.sleep(10)
+    idle, mark = tick99(sim), sim.log_mark()
+    for i, name in enumerate(names):
+        sim.rcon(f"humanai merchant {name} sim_{name}")
+        sim.rcon(f"humanai walkto {name} {who(f'Goal{i % len(spots)}')}")
+    busy = []
+    for _ in range(25):
+        time.sleep(1)
+        busy.append(tick99(sim))
+    ways = [ln.split("NAV_WAY ")[1][-40:] for ln in sim.log_lines("NAV_WAY", mark)]
+    sim.check("crowd-mspt", max(b[0] for b in busy) < idle[0] + 8, dict(npcs=n, idle=idle, avg_max=max(b[0] for b in busy), p99_max=max(b[1] or 0 for b in busy), ways=ways, busy=busy))
+    for name in names:
+        dismiss(sim, name, "W")
+
+
 def run(sim):
     setup(sim, ((0, 300, 0, 300),))
     sim.player("Watcher", 40.5, 200, 40.5)      # somebody has to be online
@@ -121,3 +143,4 @@ def run(sim):
         sim.rcon(f"humanai companionv2 flag {'false' if mover == 'C1' else 'true'}")
         sim.case(batch, found, mover, serial)
         serial += 10
+    sim.case(crowd, found[1:4])

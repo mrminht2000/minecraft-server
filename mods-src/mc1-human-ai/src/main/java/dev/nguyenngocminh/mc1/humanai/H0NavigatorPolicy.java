@@ -127,6 +127,11 @@ public final class H0NavigatorPolicy {
         return height < 2 || height > MAX_CLIMB ? Double.POSITIVE_INFINITY : 100.0 + height * 3.0;
     }
 
+    /** Everybody who searches in a tick gets the same part of the budget, otherwise the last in line would get nothing. */
+    public static int wayOutShare(int seekers, int remaining) {
+        return Math.min(Math.min(WAY_OUT_NODES_PER_TICK, remaining), WAY_OUT_TICK_BUDGET / Math.max(1, seekers));
+    }
+
     /** When the short search leads nowhere and it is time for the big one. */
     public static boolean shouldSeekWayOut(int lostTicks, int stuckTicks, long ticksSinceLastSeek) {
         return ticksSinceLastSeek >= WAY_OUT_RETRY_TICKS && (lostTicks >= LOST_TICKS || stuckTicks >= LOST_STUCK_TICKS);
