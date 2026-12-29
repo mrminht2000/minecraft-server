@@ -63,7 +63,7 @@ def run(sim):
     (sim.out / "pictures.bin").write_bytes(b"".join(c for _, c in p.maps))
     # and of every other design, not only of this one
     poor, every = {}, b""
-    names = sorted(set(re.findall(r"[a-z0-9_]+", " ".join(re.findall(r"(?:builtin|custom)=(\S*)", sim.rcon("humanai builder blueprints"))))))
+    names = sorted(set(re.findall(r"[a-z0-9_]+", " ".join(re.findall(r"(?:builtin|custom)=(\S*)", sim.rcon("humanai builder list"))))))
     for name in names:
         n = len(p.maps)
         p.command(f"catalog pictures {name}")
