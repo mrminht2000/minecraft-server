@@ -32,7 +32,7 @@ class TestCatalog(TestH6BramV2):
         rc.replies["humanai builder catalog "] = "CATALOG none n=12 shown=0"
         said, cmds = await turn("@bram catalog castle")
         self.assertEqual(cmds, ["catalog P01 0 castle"])
-        self.assertIn("None of my 12 designs", said)
+        self.assertIn("no 'castle' among them", said)
         rc.replies["humanai builder catalog "] = "Unknown or incomplete command, see below for error"
         self.assertIn("old_mansion", (await turn("@bram show me your blueprints"))[0], "an older server mod has no book")
 

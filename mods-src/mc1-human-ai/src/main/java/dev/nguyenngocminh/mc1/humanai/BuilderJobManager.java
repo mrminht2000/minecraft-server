@@ -659,9 +659,10 @@ public final class BuilderJobManager {
             return "ERR too_far";
         }
         String marker = which.toLowerCase(Locale.ROOT);
-        if (marker.startsWith("floor")) pos = pos.below(); // "beneath your boots": the ground itself, like a click with the wand
+        if (marker.startsWith("floor") || marker.equals("site")) pos = pos.below(); // "beneath your boots": the ground itself, like a click with the wand
         switch (marker) {
-            case "pos1", "floor1" -> {
+            case "pos1", "floor1", "site" -> { // "build here": the next click of the wand marks a new ground, not its other corner
+                sel.built = marker.equals("site");
                 sel.pos1 = pos;
                 sel.bridgeStart = null;
                 sel.wireframeTicks = 400;

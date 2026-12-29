@@ -48,7 +48,8 @@ def run(sim):
         summon(sim, n, 0 if n == 1 else 80)
     p = sim.player("SimAnna", 6.5, G, -3.5)
     sim.rcon(f"setblock {PAY[0]} {PAY[1]} {PAY[2]} chest[facing=south]")
-    sim.rcon("humanai worker create odette odette SimAnna false 1.0")
+    got = sim.rcon("humanai worker create odette odette SimAnna")
+    sim.check("contract", got.startswith("CREATED"), got)
     sim.rcon(f'humanai worker setzone {CID} "minecraft:overworld" -5 {G - 1} -10 20 {G + 5} 12')
     look_at_chest(sim, p, PAY)
     talk(sim, p, "pay", "@odette this is the pay chest", "10, 64, -6")
@@ -134,7 +135,7 @@ def run(sim):
 
     # a neighbour's Odette does not take them
     thief = sim.player("SimBob", 6.5, G, -20.5)
-    sim.rcon("humanai worker create odette odette SimBob false 1.0")
+    sim.rcon("humanai worker create odette odette SimBob")
     sim.rcon(f"give SimBob {WAND}")
     summon(sim, 1, 80)
     sim.rcon("humanai odette move begin odette-simbob SimBob")

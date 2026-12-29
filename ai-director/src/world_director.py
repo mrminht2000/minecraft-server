@@ -6734,7 +6734,7 @@ class WorldDirector(
             if what == "none":
                 return f"Which design catches your eye, {p}?", await self.rcon.command("humanai builder list") or "", []
             if not agreed and mentions(message, "build", "construct", "xây", "dựng") and mentions(message, "here", "ở đây", "tại đây", "chỗ này"):
-                await self.rcon.command(f"humanai builder marker {p} floor1")  # else an old corner stays the place
+                await self.rcon.command(f"humanai builder marker {p} site")  # else an old corner stays the place
         elif mode == "flatten":
             m_rad = re.search(r"\d+", str(args.get("radius", 0) or 0))
             rad = int(m_rad.group(0)) if m_rad else 0

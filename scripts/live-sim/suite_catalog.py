@@ -71,10 +71,11 @@ def run(sim):
     time.sleep(1)
     text = book(sim, "SimAnna")
     sim.check("filtered", "Mega House" in text and "Watchtower" not in text, text[:600])
-    talk(sim, p, "no-such", "@bram catalog spaceship", "None of my 15 designs")
+    talk(sim, p, "no-such", "@bram catalog spaceship", "no .spaceship. among them")
     fill(sim, 40, G, 40, 43, G + 2, 43, "bricks")
     corners(sim, p, (40, G - 1, 40), (43, G + 2, 43))
-    sim.check("saved", "SAVED" in sim.rcon("humanai builder save SimAnna brick_shed"))
+    got = sim.rcon("humanai builder save SimAnna brick_shed")
+    sim.check("saved", "SAVED" in got, [got, sim.rcon("humanai worker sel SimAnna")])
     talk(sim, p, "all-again", "@bram catalog", "catalogue already")
     for slot in range(9):
         if "mc1_catalog" in sim.rcon(f"data get entity SimAnna Inventory[{{Slot:{slot}b}}]"):
