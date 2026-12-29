@@ -188,6 +188,28 @@ class TestSharedCompanion(_Case):
         self.assertIn("sera", d.active_roaming)
 
 
+    async def test_his_own_waiting_contract_goes_before_a_friends(self) -> None:
+        for waiting in ("sera", "finn"):
+            with self.subTest(waiting=waiting):
+                rc = self.rcon(["P01", "P02"])
+                d = self.director(rc, ("P01", "P02"), companion_v2=True, play_together=True)
+                act = self.companion(d, "sera", "P01", 48, left=600.0)
+                d.paused_companions["p02"] = {
+                    "npc_id": waiting, "owner": "P02", "remaining_sec": 900.0, "tier": "veteran", "gear_tier": 2, "unit_cost": 16, "prepaid_emeralds": 32, "stance": "follow",
+                }
+                await d._handle_chat("P02", f"@{waiting} về nhà đi")
+                said = " ".join(c for c in rc.log if c.startswith("tellraw P02"))
+                self.assertIn("leave for good", said)
+                self.assertNotIn("Only P01", said)
+                self.inv["P02"] = {"minecraft:emerald": 64}
+                await d._handle_chat("P02", f"@{waiting} extend 1 turn")
+                self.assertEqual(act.companion_prepaid_emeralds, 48, "nothing is paid into the friend's contract")
+                await d._handle_chat("P02", f"@{waiting} dismiss")
+                await d._handle_chat("P02", f"@{waiting} yes")
+                self.assertNotIn("p02", d.paused_companions)
+                self.assertIn("sera", d.active_roaming)
+
+
 class TestSharedSpoilsAndSight(unittest.IsolatedAsyncioTestCase):
     def test_a_real_part_in_the_kill_gives_full_spoils_and_rank_stays_fair(self) -> None:
         shares = {"total": 100.0, "last": "Ann", "own": {"Ann": 78.0, "Bob": 15.0, "Cat": 7.0}, "ally": {}}

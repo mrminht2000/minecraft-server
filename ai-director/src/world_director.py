@@ -7608,11 +7608,14 @@ class WorldDirector(
         """Paying ahead and asking how things stand. With an @tag it works from anywhere, also while the companion rests."""
         meta = None
         if act is None:
-            mine = [a for a in self.active_roaming.values() if self._is_companion_of(a, player)]
-            act = next((a for a in mine if re.search(rf"@{a.npc_id}\b", message.lower())), next(iter(mine), None))
-            meta = None if act else self.paused_companions.get(player.lower())
-            cid = act.npc_id if act else str((meta or {}).get("npc_id", ""))
-            if not cid or not re.search(rf"@{cid}\b", message.lower()):
+            called = [a for a in self.active_roaming.values() if self._is_companion_of(a, player) and re.search(rf"@{a.npc_id}\b", message.lower())]
+            called.sort(key=lambda a: a.owner_player.lower() != player.lower())
+            own = self.paused_companions.get(player.lower())
+            if own and re.search(rf"@{own.get('npc_id')}\b", message.lower()) and not (called and called[0].owner_player.lower() == player.lower()):
+                meta = own  # his own contract, also while she serves a friend: his Emeralds are in it
+            elif called:
+                act = called[0]
+            else:
                 return False
         offer = self._pending_hire_offers.get(player.lower(), {})
         cid = act.npc_id if act else str(meta["npc_id"]) if meta else ""
