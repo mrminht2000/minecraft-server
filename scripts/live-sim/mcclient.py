@@ -120,6 +120,9 @@ class SimPlayer:
         self.seq = 0
         self.on_ground = True
         self.sparks: list[tuple[float, float, float]] = []   # where particles were shown to this player
+        self.books, self.maps = 0, []   # how often a book opened; (map id, colours) of every picture sent
+        self.seen: dict[int, int] = {}   # entity id -> entity type of everything this client was told about
+        self.gone: list[int] = []
         self.screen: tuple[int, int] | None = None   # (container id, state id) of the open window
 
     # --- wire -----------------------------------------------------------------------------------------------
@@ -270,6 +273,18 @@ class SimPlayer:
         elif name == "add_entity":
             eid = buf.varint()
             self.entities[uuid.UUID(bytes=buf.take(16))] = eid
+            self.seen[eid] = buf.varint()
+        elif name == "remove_entities":
+            self.gone += [buf.varint() for _ in range(buf.varint())]
+        elif name == "open_book":
+            self.books += 1
+        elif name == "map_item_data":
+            mid, _, _ = buf.varint(), buf.take(1), buf.take(1)
+            if not buf.take(1)[0]:  # no signs on it
+                width = buf.take(1)[0]
+                if width:
+                    height, _, _ = buf.take(3)
+                    self.maps.append((mid, buf.take(buf.varint())))
         elif name == "level_particles":
             # where the position stands in the packet differs between versions: the first three numbers near the player are it
             for at in range(min(24, len(buf.d) - 24)):
@@ -331,13 +346,13 @@ class SimPlayer:
         self.seq += 1
         self._send("use_item", varint(1 if offhand else 0) + varint(self.seq) + struct.pack(">ff", *self.rot))
 
-    def click_block(self, x: int, y: int, z: int, sneak: bool = False) -> None:
-        """Right-click the top of a block with the held item."""
+    def click_block(self, x: int, y: int, z: int, sneak: bool = False, face: int = 1) -> None:
+        """Right-click a block with the held item: its top, or another side (2 north, 3 south, 4 west, 5 east)."""
         self.seq += 1
         if sneak:
             self._send("player_input", b"\x20")
         pos = ((x & 0x3FFFFFF) << 38) | ((z & 0x3FFFFFF) << 12) | (y & 0xFFF)
-        self._send("use_item_on", varint(0) + struct.pack(">Q", pos) + varint(1) + struct.pack(">fff", 0.5, 1.0, 0.5) + b"\x00\x00" + varint(self.seq))
+        self._send("use_item_on", varint(0) + struct.pack(">Q", pos) + varint(face) + struct.pack(">fff", 0.5, 1.0, 0.5) + b"\x00\x00" + varint(self.seq))
         if sneak:
             self._send("player_input", b"\x00")
 
@@ -348,6 +363,9 @@ class SimPlayer:
             return False
         self._send("interact", varint(eid) + varint(0) + b"\x00" + b"\x00")  # the point as a packed vector: 0 = its origin
         return True
+
+    def sneak(self, on: bool) -> None:
+        self._send("player_input", bytes([0x20 if on else 0]))
 
     def trade(self, index: int) -> bool:
         """Pick an offer of the open trade window and shift-click its result."""

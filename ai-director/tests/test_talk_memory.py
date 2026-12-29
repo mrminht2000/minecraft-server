@@ -102,7 +102,7 @@ class MemoryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(marks, [])
         self.assertEqual((await told("@bram is anything missing here?"))[1], [], "a question moves no building")
         shown, marks = await told("@bram xây cottage ở đây")
-        self.assertEqual(marks, ["humanai builder marker P01 floor1"])
+        self.assertEqual(marks, ["humanai builder marker P01 site"])
         self.assertNotIn("marked corner", shown)
 
     async def test_what_a_worker_reports_unasked_is_remembered(self) -> None:

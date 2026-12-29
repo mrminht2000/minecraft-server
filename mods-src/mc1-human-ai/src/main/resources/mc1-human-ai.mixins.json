@@ -10,7 +10,9 @@
     "ChunkMapLevelAccessor",
     "ChunkMapNpcSpawnMixin",
     "ChunkMapSaveGuardMixin",
+    "DisplayBillboardAccessor",
     "EndermanNpcMixin",
+    "EntityFlagsAccessor",
     "ExperienceOrbNpcMixin",
     "FarmlandTrampleMixin",
     "LocalMobCapMixin",
@@ -27,6 +29,7 @@
     "SculkShriekerNpcMixin",
     "SmallFireballNpcMixin",
     "SpawnStateMobCapMixin",
+    "TextDisplayAccessor",
     "TrialSpawnerNpcMixin",
     "VillageSiegeNpcMixin",
     "VillagerTradeMixin"

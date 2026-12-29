@@ -200,6 +200,7 @@ class WorkerDeskMixin:
         self._asked_last_at: dict[str, float] = {}  # player -> when anybody last asked him something a bare "yes" may answer
         self._answering: set[str] = set()  # players a worker is answering right now
         self._funds_asked_at: dict[str, float] = {}  # contract -> when the owner last heard that the pay chest is empty
+        self._villager_choices: dict[str, float] = {}  # player -> since when he points out villagers to Odette
         self._chest_asked_at: dict[str, float] = {}  # "contract:role" -> when the owner last heard that question
         self._odette_told_at: dict[str, float] = {}  # player -> when he last heard that her order is done
         self._idle_words = WorkerProactiveLimiter()  # for workers and companions alike
@@ -920,6 +921,8 @@ class WorkerDeskMixin:
             return await self._worker_without_contract(p, wtype, text, intent)
 
         cid = contract["id"]
+        if wtype == "odette" and (line := await self._villager_turn(p, cid, text)):  # "ready" and "yes" belong to it while he points
+            return line
         if line := await self._chest_turn(p, contract, text, intent):
             return line
         if wtype == "dorin" and (line := await self._cave_turn(p, contract, text, intent)):
@@ -1004,6 +1007,8 @@ class WorkerDeskMixin:
         if kind == "feeding":
             await self._worker_cmd(f"humanai tomas feeding {cid} true {pending['cap']}")
             return self._wmsg("tomas_feeding_on")
+        if kind == "villagers":
+            return await self._villagers_go(p, cid, pending["cost"])
         if kind == "cave":
             return await self._cave_go(p, contract, pending["minutes"], pending["cost"])
         return await self._dorin_dig(p, cid, contract, pending)
@@ -2385,6 +2390,8 @@ class WorkerDeskMixin:
             await self._tell_stop(ev.player, wid, parts[1], parts[2])
         elif ev.kind == "dorin_cave":
             await self._handle_cave_event(ev.player, wid, parts[1], parts[2])
+        elif ev.kind == "odette_move":
+            await self._handle_villager_event(ev.player, wid, parts[1])
         elif ev.kind == "dorin_torch_missing":
             await self._tell_owner(ev.player, wid, "torch_missing")
         elif ev.kind == "dorin_pickaxe_returned":
@@ -2652,6 +2659,7 @@ class WorkerDeskMixin:
             await self._worker_say(p, wtype, self._wmsg("expired"))
         await self.memory.set_kv(f"worker_expired:{p.lower()}", [])
         await self._tell_cave_news(p)
+        await self._tell_villager_news(p)
         if p.lower() in self.active_builders:
             await self._tell_bond(p, "bram", "bram")
         for c in await self._seen_contracts(p):

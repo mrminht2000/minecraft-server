@@ -193,40 +193,46 @@ class CaveDeskMixin:
 
     async def _cave_go(self: WorldDirector, p: str, contract: dict[str, str], minutes: int, cost: int) -> str:
         """After the yes. The mod takes the fee from credit or pay chest and starts in one step; else the player pays."""
-        cmd = f"humanai dorin cave start {contract['id']} {minutes} {cost}"
-        async with self._worker_lock:
-            token = self.memory.new_token()
-            started, reply = await self._run_once(token, f"{cmd} false")
-            if started is None:
-                return self._wmsg("cave_checking")
-            await self._forget_ledger_tokens(token)
-            if not started:
-                self._check_cave_refusal(reply, pays_himself=True)
-                claim = {"player": p, "fee": cost, "token": self.memory.new_token()}
-                try:
-                    if not await self._pay_cave_from_pack(claim):
-                        return self._wmsg("cave_need_emeralds", cost=cost)
-                except RconError as exc:  # whatever was taken is paid back by the purchase journal
-                    log.warning("Payment of %s for caving is unclear: %s", p, exc)
-                    return self._wmsg("cave_checking")
-                _, reply = await self._run_once(claim["token"], f"{cmd} true")
-                started = await self._settle_cave_claim(claim)
-                if started is None:
-                    return self._wmsg("cave_checking")
-                if not started:
-                    self._check_cave_refusal(reply)
-                    return self._wmsg("cave_refunded")
+        if refusal := await self._pay_and_start(p, cost, f"humanai dorin cave start {contract['id']} {minutes} {cost}", "cave", "dorin"):
+            return refusal
         await self.memory.set_kv(f"cave_went:{p.lower()}", True)
         here = self._active_workers.get(contract.get("worker", "dorin"))
         if here:  # he may still stand here from another owner's work: untagged words are now this player's
             here["owner"] = p
         return self._wmsg("cave_extended" if self._caving(contract) else "cave_started", minutes=minutes)
 
+    async def _pay_and_start(self: WorldDirector, p: str, cost: int, cmd: str, words: str, wtype: str) -> str:
+        """Starts something that has its price: from credit or pay chest in one step with the start, else from the player's
+        pack. "" when it began, otherwise the line that says why not; nothing is charged then."""
+        async with self._worker_lock:
+            token = self.memory.new_token()
+            started, reply = await self._run_once(token, f"{cmd} false")
+            if started is None:
+                return self._wmsg(f"{words}_checking")
+            await self._forget_ledger_tokens(token)
+            if not started:
+                self._check_cave_refusal(reply, pays_himself=True)
+                claim = {"player": p, "fee": cost, "token": self.memory.new_token(), "wtype": wtype}
+                try:
+                    if not await self._pay_cave_from_pack(claim):
+                        return self._wmsg(f"{words}_need_emeralds", cost=cost)
+                except RconError as exc:  # whatever was taken is paid back by the purchase journal
+                    log.warning("Payment of %s to %s is unclear: %s", p, wtype, exc)
+                    return self._wmsg(f"{words}_checking")
+                _, reply = await self._run_once(claim["token"], f"{cmd} true")
+                started = await self._settle_cave_claim(claim)
+                if started is None:
+                    return self._wmsg(f"{words}_checking")
+                if not started:
+                    self._check_cave_refusal(reply)
+                    return self._wmsg(f"{words}_refunded")
+        return ""
+
     @staticmethod
     def _check_cave_refusal(reply: str, *, pays_himself: bool = False) -> None:
         """Raises for a "no" that has its own explanation. A pay chest that cannot pay is none: then the player does."""
         if any(u in reply for u in _UNKNOWN_COMMAND):
-            raise WorkerUnreachable("the server mod does not know caving")
+            raise WorkerUnreachable("the server mod does not know this order")
         if reply.startswith("ERR"):
             refusal = WorkerRefused(reply)
             if not (pays_himself and refusal.code in _NO_COIN):
@@ -261,7 +267,9 @@ class CaveDeskMixin:
                 started = await self._settle_cave_claim(claim)
             if started is None:
                 return
-            await self._tell_owner(claim["player"], "dorin", "cave_follow" if started else "cave_refunded")
+            wtype = claim.get("wtype", "dorin")
+            yes, no = ("villagers_going", "villagers_refunded") if wtype == "odette" else ("cave_follow", "cave_refunded")
+            await self._tell_owner(claim["player"], wtype, yes if started else no)
 
     # ------------------------------------------------------------------ what Dorin reports
 

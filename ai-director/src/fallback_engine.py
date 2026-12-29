@@ -775,7 +775,7 @@ def _builder_fallback(player: str, msg: str, live_world: dict[str, Any] | None =
             return NpcDecision(f"Pro architect tip, {player}: place a Bell (minecraft:bell) inside your base or farm — it creates a 64-block Sanctuary Zone that keeps new outlaw PvP spawns out (active fights still continue)! Master Cedric sells Bells too.", "friendly", "none", {}, 0, "")
         if _has_any(low, ("starter", "cozy", "recommend", "suggest", "gợi ý", "goi y", "đầu game", "dau game", "hợp làm nhà", "nhà nhỏ")):
             return NpcDecision(f"For a fine starter home, {player}, I recommend my Medieval Cottage (7x6x7) — hang a Bell inside to block outlaw PvP spawns within 64m! Ask me its material cost anytime.", "friendly", "none", {}, 0, "")
-        if _has_any(low, ("blueprint", "design", "list", "mẫu", "mau", "bản vẽ", "ban ve", "công trình", "cong trinh", "xây được gì", "xay duoc gi")):
+        if _has_any(low, ("blueprint", "catalog", "catalogue", "design", "list", "mẫu", "mau", "bản vẽ", "ban ve", "công trình", "cong trinh", "xây được gì", "xay duoc gi")):
             return NpcDecision(f"Let me unroll my Guild blueprint folio for you, {player}!", "friendly", "list_blueprints", {}, 0, "")
         if _has_any(low, ("cost", "price", "how much", "bao nhiêu", "báo giá")):
             return NpcDecision(f"Let me estimate the blocks and Emeralds for your marked area, {player}.", "friendly", "estimate_cost", {"mode": "flatten", "blueprint": "none", "rotation": "north"}, 0, "")
@@ -795,7 +795,7 @@ def _builder_fallback(player: str, msg: str, live_world: dict[str, Any] | None =
             rot = _pick_rot()
             return NpcDecision(f"Fine choice, {player}! Preparing to raise '{bp}' facing {rot}!", "friendly", "start_blueprint", {"blueprint": bp, "rotation": rot}, 0, "")
         return NpcDecision(f"I'd love to build for you, {player} — let me show you our available blueprints first!", "friendly", "list_blueprints", {}, 0, "")
-    if _has_any(low, ("blueprint", "design", "bản vẽ", "ban ve", "mẫu nhà", "mau nha")):  # "show me your blueprints"
+    if _has_any(low, ("blueprint", "catalog", "catalogue", "folio", "design", "bản vẽ", "ban ve", "mẫu nhà", "mau nha")):  # "show me your blueprints"
         return NpcDecision(f"Let me unroll my Guild blueprint folio for you, {player}!", "friendly", "list_blueprints", {}, 0, "")
 
     return NpcDecision(

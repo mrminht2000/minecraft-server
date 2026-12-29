@@ -659,9 +659,10 @@ public final class BuilderJobManager {
             return "ERR too_far";
         }
         String marker = which.toLowerCase(Locale.ROOT);
-        if (marker.startsWith("floor")) pos = pos.below(); // "beneath your boots": the ground itself, like a click with the wand
+        if (marker.startsWith("floor") || marker.equals("site")) pos = pos.below(); // "beneath your boots": the ground itself, like a click with the wand
         switch (marker) {
-            case "pos1", "floor1" -> {
+            case "pos1", "floor1", "site" -> { // "build here": the next click of the wand marks a new ground, not its other corner
+                sel.built = marker.equals("site");
                 sel.pos1 = pos;
                 sel.bridgeStart = null;
                 sel.wireframeTicks = 400;
@@ -1238,7 +1239,7 @@ public final class BuilderJobManager {
     }
 
     /** How close Bram and this owner are: his tools and his pace, see BondPolicy. */
-    private int bondLevel(String owner) {
+    int bondLevel(String owner) {
         return managerRef == null ? 0 : managerRef.getWorkerManager().bondLevel("bram", owner);
     }
 
@@ -1652,6 +1653,7 @@ public final class BuilderJobManager {
         tickCounter++;
         tickWireframes(server);
         tickOutlines(server);
+        catalog.tick(server);
         if (bramContractV2Enabled) {
             for (String candidate : new String[]{"bram", "rurik"}) {
                 ServerPlayer onlineB = findPlayer(server, candidate);
@@ -3690,6 +3692,75 @@ public final class BuilderJobManager {
         }
     };
 
+    final BlueprintCatalog catalog = new BlueprintCatalog(this);
+
+    /** Every design by name with a number that changes when its file does. Safe on any thread. */
+    Map<String, Long> blueprintStamps() {
+        Map<String, Long> out = new HashMap<>();
+        for (String name : BUILTIN_BLUEPRINTS) out.put(name, 0L);
+        for (Path dir : List.of(BUNDLED_BP_DIR, RUNTIME_BP_DIR)) { // a file of the players goes before one of the server
+            if (!Files.isDirectory(dir)) continue;
+            try (Stream<Path> st = Files.list(dir)) {
+                for (Path p : st.filter(f -> f.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".nbt")).toList()) {
+                    String slug = sanitizeBlueprintName(p.getFileName().toString());
+                    if (!slug.isEmpty()) out.put(slug, Files.getLastModifiedTime(p).toMillis() * 31 + Files.size(p));
+                }
+            } catch (Exception ex) {
+                HumanAiManager.LOGGER.warn("[MC1-HUMAN-AI] Cannot list blueprints in {}: {}", dir, ex.toString());
+            }
+        }
+        return out;
+    }
+
+    private static final int MAX_DRAWN_CELLS = 16_000_000;
+
+    /** Size, blocks, materials and pictures of a design; null when it cannot be read. Safe on any thread. */
+    BlueprintCatalog.Design describe(ServerLevel level, String slug) {
+        Path file = findNbtBlueprintFile(slug);
+        BlueprintPlan plan;
+        try {
+            plan = file != null ? readDesign(level, file) : new BlueprintPlan(generateBlueprintOps(BlockPos.ZERO, slug), 0);
+        } catch (Exception ex) {
+            HumanAiManager.LOGGER.warn("[MC1-HUMAN-AI] Failed loading .nbt blueprint {}: {}", slug, ex.toString());
+            return null;
+        }
+        if (plan.ops().isEmpty()) return null;
+        BlockPos min = plan.ops().get(0).pos, max = min;
+        for (BlockOp op : plan.ops()) {
+            min = BlockPos.min(min, op.pos);
+            max = BlockPos.max(max, op.pos);
+        }
+        int sx = max.getX() - min.getX() + 1, sy = max.getY() - min.getY() + 1, sz = max.getZ() - min.getZ() + 1;
+        byte[][] pictures = {};
+        if ((long) sx * sy * sz <= MAX_DRAWN_CELLS) {
+            short[] cells = new short[sx * sy * sz];
+            Map<BlockState, Integer> known = new HashMap<>();
+            List<BlueprintPainter.Look> looks = new ArrayList<>();
+            for (BlockOp op : plan.ops()) {
+                int look = known.computeIfAbsent(op.targetState, st -> {
+                    looks.add(lookOf(st));
+                    return looks.size();
+                });
+                cells[BlueprintPainter.index(sx, sz, op.pos.getX() - min.getX(), op.pos.getY() - min.getY(), op.pos.getZ() - min.getZ())] = (short) look;
+            }
+            BlueprintPainter painter = new BlueprintPainter(sx, sy, sz, cells, looks.toArray(new BlueprintPainter.Look[0]));
+            pictures = new byte[4][];
+            for (int corner = 0; corner < 4; corner++) pictures[corner] = painter.paint(corner);
+        }
+        List<BlockOp> walked = applyRotationAndOffset(plan.ops(), BlockPos.ZERO, Rotation.NONE);
+        return new BlueprintCatalog.Design(slug, sx, sy, sz, plan.ops().size(), walkingDistance(walked), plan.leftOut(), summarizeMaterials(plan.ops()), pictures);
+    }
+
+    private static BlueprintPainter.Look lookOf(BlockState st) {
+        var world = net.minecraft.world.level.EmptyBlockGetter.INSTANCE;
+        var shape = st.getShape(world, BlockPos.ZERO);
+        int color = st.getMapColor(world, BlockPos.ZERO).id;
+        if (color == 0 && st.getBlock().getDescriptionId().contains("glass")) color = net.minecraft.world.level.material.MapColor.ICE.id;
+        if (shape.isEmpty()) return new BlueprintPainter.Look(st.getFluidState().isEmpty() ? 0 : color, 0, 0, 0, 1, 1, 1);
+        AABB b = shape.bounds();
+        return new BlueprintPainter.Look(color, b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ);
+    }
+
     private BlueprintPlan loadNbtBlueprintOps(ServerLevel level, BlockPos origin, Path nbtPath, Rotation rot) {
         try {
             var modified = Files.getLastModifiedTime(nbtPath);
@@ -3697,50 +3768,56 @@ public final class BuilderJobManager {
             if (known != null && known.modified().equals(modified)) {
                 return new BlueprintPlan(applyRotationAndOffset(known.design().ops(), origin, rot), known.design().leftOut());
             }
-            CompoundTag root = NbtIo.readCompressed(nbtPath, NbtAccounter.create(BLUEPRINT_NBT_BYTES));
-            if (root.contains("DataVersion")) { // a design of an older game: its blocks would all read as air
-                root = DataFixTypes.STRUCTURE.updateToCurrentVersion(
-                        level.getServer().getFixerUpper(), root, NbtUtils.getDataVersion(root));
-            }
-            ListTag paletteTag = root.getListOrEmpty("palette");
-            if (paletteTag.isEmpty()) {
-                ListTag palettes = root.getListOrEmpty("palettes");
-                if (!palettes.isEmpty()) {
-                    paletteTag = palettes.getListOrEmpty(0);
-                }
-            }
-            if (paletteTag.isEmpty()) return new BlueprintPlan(List.of(), 0);
-
-            var blockLookup = level.holderLookup(Registries.BLOCK);
-            List<BlockState> palette = new ArrayList<>(paletteTag.size());
-            for (int i = 0; i < paletteTag.size(); i++) {
-                palette.add(NbtUtils.readBlockState(blockLookup, paletteTag.getCompoundOrEmpty(i)));
-            }
-
-            ListTag blocksTag = root.getListOrEmpty("blocks");
-            List<BlockOp> rawOps = new ArrayList<>(blocksTag.size());
-            int leftOut = 0;
-            for (int i = 0; i < blocksTag.size(); i++) {
-                CompoundTag bTag = blocksTag.getCompoundOrEmpty(i);
-                int stateIdx = bTag.getIntOr("state", -1);
-                if (stateIdx < 0 || stateIdx >= palette.size()) continue;
-                BlockState st = palette.get(stateIdx);
-                if (st.isAir() || st.is(Blocks.STRUCTURE_VOID)) continue;
-                if (isProtectedBlock(st)) {
-                    if (st.getBlock().asItem() != Items.AIR && !(st.getBlock() instanceof StructureBlock)) leftOut++;
-                    continue;
-                }
-                ListTag posTag = bTag.getListOrEmpty("pos");
-                if (posTag.size() < 3) continue;
-                BlockPos rel = new BlockPos(posTag.getIntOr(0, 0), posTag.getIntOr(1, 0), posTag.getIntOr(2, 0));
-                addPaidOps(rawOps, rel, st);
-            }
-            designs.put(nbtPath, new CachedDesign(modified, new BlueprintPlan(rawOps, leftOut)));
-            return new BlueprintPlan(applyRotationAndOffset(rawOps, origin, rot), leftOut);
+            BlueprintPlan design = readDesign(level, nbtPath);
+            if (!design.ops().isEmpty()) designs.put(nbtPath, new CachedDesign(modified, design));
+            return new BlueprintPlan(applyRotationAndOffset(design.ops(), origin, rot), design.leftOut());
         } catch (Exception ex) {
             HumanAiManager.LOGGER.warn("[MC1-HUMAN-AI] Failed loading .nbt blueprint {}: {}", nbtPath.getFileName(), ex.toString());
             return new BlueprintPlan(List.of(), 0);
         }
+    }
+
+    /** The blocks of a design file as Bram builds them, not turned. */
+    private static BlueprintPlan readDesign(ServerLevel level, Path nbtPath) throws java.io.IOException {
+        CompoundTag root = NbtIo.readCompressed(nbtPath, NbtAccounter.create(BLUEPRINT_NBT_BYTES));
+        if (root.contains("DataVersion")) { // a design of an older game: its blocks would all read as air
+            root = DataFixTypes.STRUCTURE.updateToCurrentVersion(
+                    level.getServer().getFixerUpper(), root, NbtUtils.getDataVersion(root));
+        }
+        ListTag paletteTag = root.getListOrEmpty("palette");
+        if (paletteTag.isEmpty()) {
+            ListTag palettes = root.getListOrEmpty("palettes");
+            if (!palettes.isEmpty()) {
+                paletteTag = palettes.getListOrEmpty(0);
+            }
+        }
+        if (paletteTag.isEmpty()) return new BlueprintPlan(List.of(), 0);
+
+        var blockLookup = level.holderLookup(Registries.BLOCK);
+        List<BlockState> palette = new ArrayList<>(paletteTag.size());
+        for (int i = 0; i < paletteTag.size(); i++) {
+            palette.add(NbtUtils.readBlockState(blockLookup, paletteTag.getCompoundOrEmpty(i)));
+        }
+
+        ListTag blocksTag = root.getListOrEmpty("blocks");
+        List<BlockOp> rawOps = new ArrayList<>(blocksTag.size());
+        int leftOut = 0;
+        for (int i = 0; i < blocksTag.size(); i++) {
+            CompoundTag bTag = blocksTag.getCompoundOrEmpty(i);
+            int stateIdx = bTag.getIntOr("state", -1);
+            if (stateIdx < 0 || stateIdx >= palette.size()) continue;
+            BlockState st = palette.get(stateIdx);
+            if (st.isAir() || st.is(Blocks.STRUCTURE_VOID)) continue;
+            if (isProtectedBlock(st)) {
+                if (st.getBlock().asItem() != Items.AIR && !(st.getBlock() instanceof StructureBlock)) leftOut++;
+                continue;
+            }
+            ListTag posTag = bTag.getListOrEmpty("pos");
+            if (posTag.size() < 3) continue;
+            BlockPos rel = new BlockPos(posTag.getIntOr(0, 0), posTag.getIntOr(1, 0), posTag.getIntOr(2, 0));
+            addPaidOps(rawOps, rel, st);
+        }
+        return new BlueprintPlan(rawOps, leftOut);
     }
 
     /**

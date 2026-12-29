@@ -126,6 +126,8 @@ public final class WorkerContractManager {
         public final Set<Long> forcedChunkKeys = ConcurrentHashMap.newKeySet();
         // HO Odette persisted fields
         public final List<BlockPos> odetteStockChests = new ArrayList<>();
+        /** Villagers she still has to bring somewhere else, paid for already. */
+        final List<VillagerMoveManager.Move> villagerMoves = new ArrayList<>();
         public final Map<String, Integer> odetteAllowlist = new ConcurrentHashMap<>();
         public int odetteMaxPricePct = HoOdettePolicy.DEFAULT_MAX_PRICE_PCT;
         public long odetteLastSaleMs = 0L;
@@ -441,7 +443,7 @@ public final class WorkerContractManager {
     }
 
     private boolean needsWorker(WorkerContract c) {
-        if (c.caveTicksLeft > 0) return true;
+        if (c.caveTicksLeft > 0 || !c.villagerMoves.isEmpty()) return true;
         return H0WorkerPolicy.needsWorker(
                 c.paused, isUnpaid(c), hasWork(c), isActiveTurnForOwner(c.workerType, c.ownerLower)
         );
@@ -1235,6 +1237,7 @@ public final class WorkerContractManager {
             return "ERR not_found";
         }
         if (manager != null) manager.getCaveManager().settle(server, c); // unused minutes become credit, returned below
+        if (manager != null) manager.getVillagerMoves().giveUp(server, c, false);
         int items = c.escrow.auditTotalCount() + c.dorinActivePick.getCount();
         int refund = externalBramRefund && "bram".equals(c.workerType) ? c.creditBalance : 0;
         c.creditBalance -= refund;
@@ -2263,6 +2266,14 @@ public final class WorkerContractManager {
                 c.moreChests.forEach((role, chests) -> moreTag.putIntArray(role,
                         chests.stream().flatMapToInt(p -> java.util.stream.IntStream.of(p.getX(), p.getY(), p.getZ())).toArray()));
                 tag.put("moreChests", moreTag);
+                ListTag movesTag = new ListTag();
+                for (VillagerMoveManager.Move m : c.villagerMoves) {
+                    CompoundTag mt = new CompoundTag();
+                    mt.putString("villager", m.villager().toString());
+                    mt.putIntArray("way", new int[]{m.from().getX(), m.from().getY(), m.from().getZ(), m.to().getX(), m.to().getY(), m.to().getZ(), m.fee()});
+                    movesTag.add(mt);
+                }
+                tag.put("villagerMoves", movesTag);
                 tag.putString("ownerUuid", c.ownerUuid == null ? "" : c.ownerUuid);
                 tag.putInt("odetteMaxPricePct", c.odetteMaxPricePct);
                 tag.putLong("odetteLastSaleMs", c.odetteLastSaleMs);
@@ -2547,6 +2558,13 @@ public final class WorkerContractManager {
                     dt.getInt("y").orElse(0),
                     dt.getInt("z").orElse(0)
             ));
+        }
+        ListTag movesTag = tag.getListOrEmpty("villagerMoves");
+        for (int i = 0; i < movesTag.size(); i++) {
+            CompoundTag mt = movesTag.getCompoundOrEmpty(i);
+            int[] way = mt.getIntArray("way").orElse(new int[0]);
+            if (way.length == 7) c.villagerMoves.add(new VillagerMoveManager.Move(java.util.UUID.fromString(mt.getStringOr("villager", "")),
+                    new BlockPos(way[0], way[1], way[2]), new BlockPos(way[3], way[4], way[5]), way[6]));
         }
         CompoundTag moreTag = tag.getCompoundOrEmpty("moreChests");
         for (String role : List.of("pay", "produce", "output", "seeds", "supply")) {

@@ -63,7 +63,7 @@ def run(sim):
     look_at_chest(sim, p, PAY)
     talk(sim, p, "pay", "this one", "30, 64, 10")
     talk(sim, p, "what-do-you-build", "@bram what can you build?", "blueprints")
-    talk(sim, p, "designs", "@bram show me your blueprints", "cottage|watchtower")
+    talk(sim, p, "designs", "@bram show me your blueprints", "catalogue")
     sim.check("blueprint-files", None, [sim.rcon("humanai builder list"), sim.rcon("humanai builder estimate SimAnna blueprint simple_house north")[:300],
               sim.rcon("humanai builder estimate SimAnna blueprint black_pearl_ship north")[:300]])
     stand(sim, p, 44.5, G, 14.5)

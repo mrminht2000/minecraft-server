@@ -46,6 +46,11 @@ public final class BuildPreviewPolicy {
                 new double[]{maxX + 1 - minX, 0, 0}, new double[]{0, 0, maxZ + 1 - minZ}, new double[]{0, 1, 0}, 0.34);
     }
 
+    /** Where somebody shall stand: one block wide, two high. */
+    public static List<double[]> standBox(int x, int y, int z) {
+        return edges(new double[]{x + 0.05, y + 0.05, z + 0.05}, new double[]{0.9, 0, 0}, new double[]{0, 0, 0.9}, new double[]{0, 1.9, 0}, 0.3);
+    }
+
     /** Outline of a bridge: a slanted bar from bank to bank, five wide with its rails. */
     public static List<double[]> bridge(int[] ends) {
         int dx = ends[3] - ends[0], dy = ends[4] - ends[1], dz = ends[5] - ends[2];
