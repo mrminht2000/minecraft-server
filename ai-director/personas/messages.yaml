@@ -224,7 +224,7 @@ messages:
   builder_no_outline: "I have measured nothing here that I could show you."
   blueprint_unknown: "No saved design is called '{name}', so I threw nothing away.\nSay 'catalog' to see their names."
   blueprint_ask_delete: "Throw the design '{name}' away for good? Say 'yes'."
-  blueprint_deleting: "I look for '{name}' on the shelf. Only who saved a design can have it thrown away."
+  blueprint_deleting: "I look for '{name}' on the shelf.\nOnly who saved a design can have it thrown away."
   catalog_given: "Here is my catalogue, {count} designs in it. Click a name for size, price and pictures."
   catalog_held: "You have my catalogue already. It now shows all {count} designs, the newest too."
   catalog_filtered: "I turned my catalogue to '{name}': {count} designs.\nAsk for 'catalog' to see them all."

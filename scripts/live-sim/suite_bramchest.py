@@ -1,7 +1,6 @@
 """Bram and the chest the player names for the materials, far from the start; corners clicked on grass; other workers' chests."""
 
 import re
-import time
 
 from suite_bram import supply, wait_done
 from worklib import G, beside, calm, chest, corners, ground, hire, look_at_chest, merchants, put, stand, talk
