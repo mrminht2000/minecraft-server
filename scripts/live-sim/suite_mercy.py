@@ -3,7 +3,7 @@
 import time
 
 from novicelib import arena, beaten, call, db, gone, heard, provoke, reset, slay, strike
-from worklib import bag, coins, dropped, talk
+from worklib import bag, coins, dropped, rejoin, talk
 
 
 def lost(sim, p, npc, emeralds):
@@ -103,6 +103,40 @@ def boss(sim, p):
     gone(sim, "kaelen")
 
 
+def dies_or_leaves_during_the_talk(sim, p):
+    for npc, how in (("sylas", "dies"), ("kiana", "leaves")):
+        end, _, _, t = lost(sim, p, npc, 5)
+        time.sleep(2)
+        if how == "dies":
+            sim.rcon(f"damage {p.name} 1000 minecraft:lava")
+        else:
+            p.leave()
+        time.sleep(17)
+        if how == "leaves":
+            rejoin(sim, p)
+        time.sleep(2)
+        sim.check(f"who-{how}-pays-nothing", end == "spared" and coins(bag(sim, p.name)) == 5, {"end": end, "coins": coins(bag(sim, p.name)), "said": heard(p, t)[-4:]})
+        sim.check(f"npc-goes-when-he-{how}", gone(sim, npc, 40), sim.log_lines("DISENGAGE_NEUTRAL", 0)[-1:])
+
+
+def hidden_kit(sim, p):
+    """Called naked, then netherite for the fight."""
+    db("DELETE FROM pvp_mercy")
+    reset(sim, p)
+    sim.rcon(f"clear {p.name}")
+    before = db("SELECT level, progress FROM pvp_ranks WHERE player = 'simop'")
+    mark, t = sim.log_mark(), time.time()
+    if not call(sim, p, "garrett"):
+        return
+    for slot, piece in (("head", "helmet"), ("chest", "chestplate"), ("legs", "leggings"), ("feet", "boots")):
+        sim.rcon(f"item replace entity {p.name} armor.{slot} with minecraft:netherite_{piece}")
+    sim.rcon(f"item replace entity {p.name} weapon.mainhand with minecraft:netherite_sword")
+    line = slay(sim, p, "garrett", mark)
+    time.sleep(3)
+    after = db("SELECT level, progress FROM pvp_ranks WHERE player = 'simop'")
+    sim.check("hidden-kit-wins-no-credit", bool(line) and before == after and any("far weaker fighter" in m for m in heard(p, t)), [before, after, heard(p, t)[-4:]])
+
+
 def wins(sim, p):
     db("DELETE FROM pvp_mercy")
     for n in (1, 2):
@@ -118,5 +152,5 @@ def wins(sim, p):
 
 def run(sim):
     p = arena(sim)
-    for part in (pays, silent, empty, refuses, refuses_with_the_sword, betrays, boss, wins):
+    for part in (pays, silent, empty, refuses, refuses_with_the_sword, betrays, boss, dies_or_leaves_during_the_talk, hidden_kit, wins):
         sim.case(part, p)

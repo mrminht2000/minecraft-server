@@ -611,6 +611,36 @@ public final class HumanAiCommands {
                                         )
                                 )
                         )
+                        .then(Commands.literal("yield")
+                                .then(Commands.argument("npc", StringArgument.word())
+                                        .then(Commands.argument("percent", IntegerArgument.integer(0, 90))
+                                                .executes(ctx -> reply(ctx.getSource(), manager.setYield(
+                                                        StringArgument.getString(ctx, "npc"), IntegerArgument.getInteger(ctx, "percent")))))))
+                        .then(Commands.literal("peaceful")
+                                .then(Commands.argument("npc", StringArgument.word())
+                                        .then(Commands.argument("on", BooleanArgument.bool())
+                                                .executes(ctx -> reply(ctx.getSource(), manager.setPeaceful(
+                                                        StringArgument.getString(ctx, "npc"), BooleanArgument.getBool(ctx, "on")))))))
+                        .then(Commands.literal("endfight")
+                                .then(Commands.argument("npc", StringArgument.word())
+                                        .then(Commands.argument("reason", StringArgument.word())
+                                                .executes(ctx -> reply(ctx.getSource(), manager.endFight(ctx.getSource().getServer(),
+                                                        StringArgument.getString(ctx, "npc"), StringArgument.getString(ctx, "reason")))))))
+                        .then(Commands.literal("race")
+                                .then(Commands.literal("start")
+                                        .then(Commands.argument("npc", StringArgument.word())
+                                                .then(Commands.argument("player", StringArgument.word())
+                                                        .executes(ctx -> reply(ctx.getSource(), manager.getRaces().start(ctx.getSource().getServer(),
+                                                                StringArgument.getString(ctx, "npc"), StringArgument.getString(ctx, "player")))))))
+                                .then(Commands.literal("stop")
+                                        .executes(ctx -> reply(ctx.getSource(), manager.getRaces().stop("")))
+                                        .then(Commands.argument("player", StringArgument.word())
+                                                .executes(ctx -> reply(ctx.getSource(), manager.getRaces().stop(
+                                                        StringArgument.getString(ctx, "player")))))))
+                        .then(Commands.literal("wreck")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .executes(ctx -> reply(ctx.getSource(), manager.getKestrelManager().findWreck(
+                                                ctx.getSource().getServer(), StringArgument.getString(ctx, "player"))))))
                         .then(Commands.literal("mercy")
                                 .then(Commands.literal("arm")
                                         .then(Commands.argument("npc", StringArgument.word())
@@ -646,8 +676,15 @@ public final class HumanAiCommands {
                                                 .then(Commands.argument("player", StringArgument.word())
                                                         .executes(ctx -> reply(ctx.getSource(), manager.getSpars().start(
                                                                 ctx.getSource().getServer(),
-                                                                StringArgument.getString(ctx, "npc"),
-                                                                StringArgument.getString(ctx, "player"))))
+                                                                StringArgument.getString(ctx, "player"),
+                                                                StringArgument.getString(ctx, "npc"))))
+                                                        .then(Commands.argument("second", StringArgument.word())
+                                                                .executes(ctx -> reply(ctx.getSource(), manager.getSpars().start(
+                                                                        ctx.getSource().getServer(),
+                                                                        StringArgument.getString(ctx, "player"),
+                                                                        StringArgument.getString(ctx, "npc"),
+                                                                        StringArgument.getString(ctx, "second"))))
+                                                        )
                                                 )
                                         )
                                 )

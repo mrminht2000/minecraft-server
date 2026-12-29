@@ -16,7 +16,7 @@ from tests.fakes import make_director
 
 CFGS = {n["id"]: n for n in yaml.safe_load((Path(__file__).parents[1] / "personas" / "roaming_npcs.yaml").read_text(encoding="utf-8"))["npcs"]}
 FIGHTERS = [c for c in CFGS.values() if c.get("difficulty")]
-KIND = {"bjorn": "axe", "malakor": "axe", "zahir": "spear", "thalassa": "trident"}
+KIND = {"talon": "axe", "brute": "axe", "bjorn": "axe", "malakor": "axe", "zahir": "spear", "thalassa": "trident"}
 
 
 def gear(power: float) -> PlayerGearProfile:

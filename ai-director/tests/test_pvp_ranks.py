@@ -145,7 +145,7 @@ class TestDirector(Base):
                     self.d.last_world_event_at = self.d.active_world_event = None or 0.0
                     self.d.active_roles.clear()
                     await self.d._maybe_trigger_world_event(5000.0)
-        self.assertEqual(set(met), {"garrett", "rowan"})
+        self.assertEqual(set(met), {"garrett", "pip", "rowan"})
         self.assertFalse(self.d._boss_dares)
 
     async def test_a_group_is_met_for_its_strongest_member(self) -> None:
@@ -165,7 +165,7 @@ class TestDirector(Base):
     async def boss_calls(self) -> None:
         self.d._rank("P01").level = 3
         self.d._rank("P01").recent = [True] * 10
-        self.d.player_positions["P02"] = (900.0, 70.0, 0.0, "minecraft:overworld")
+        self.d.online_players = {"P01"}
         self.rcon.log.clear()
         with patch.object(self.d, "choose_opponent", new=AsyncMock(return_value=[self.d.roaming_cfgs["kaelen"]])):
             self.assertTrue(await self.d.spawn_roaming_near_player("P01"))
@@ -188,11 +188,52 @@ class TestDirector(Base):
 
     async def test_beside_a_friend_a_bare_yes_is_not_for_the_boss(self) -> None:
         await self.boss_calls()
-        self.d.player_positions["P02"] = (3.0, 70.0, 0.0, "minecraft:overworld")
-        await self.d._handle_chat("P01", "yes", bypass_cooldown=True)
-        self.assertNotIn("kaelen", self.d.active_roaming)
+        self.d.online_players.add("P02")
+        self.d.player_positions["P02"] = (900.0, 70.0, 0.0, "minecraft:overworld")
+        for word in ("ok", "yes"):  # the chat reaches everybody, however far
+            await self.d._handle_chat("P01", word, bypass_cooldown=True)
+            self.assertNotIn("kaelen", self.d.active_roaming)
         await self.d._handle_chat("P01", "@kaelen yes", bypass_cooldown=True)
         self.assertIn("kaelen", self.d.active_roaming)
+
+    async def test_at_home_an_accepted_boss_stays_away_and_says_why(self) -> None:
+        home = {"humanai activity ": "ACTIVITY state=ACTIVE idle_sec=0 stationary_sec=0 in_combat=false hostile_near=false sanctuary=true bell=1,2,3 responded=false"}
+        away = {"humanai activity ": home["humanai activity "].replace("ACTIVE", "AFK").replace("sanctuary=true", "sanctuary=false")}
+        for replies, peace, why in ((home, 0.0, "bell"), (away, 0.0, "rest"), ({}, 3600.0, "peace")):
+            with self.subTest(why), patch.dict(self.rcon.replies, replies):
+                await self.boss_calls()
+                self.d._rank("P01").peace_until = time.time() + peace
+                self.d._bell_probe.clear()
+                await self.d._handle_chat("P01", "accept", bypass_cooldown=True)
+                self.assertNotIn("kaelen", self.d.active_roaming)
+                self.assertTrue(self.said(f"boss_dare_{why}", npc=self.d.roaming_cfgs["kaelen"]["display_name"]))
+        self.d._rank("P01").peace_until = 0.0
+        self.rcon.replies["execute in minecraft:overworld positioned"] = "The nearest minecraft:meeting is at [5, 70, 5] (7 blocks away)"
+        await self.boss_calls()
+        self.d._bell_probe.clear()
+        await self.d._handle_chat("P01", "accept", bypass_cooldown=True)
+        self.assertNotIn("kaelen", self.d.active_roaming, "the mod does not know this Bell yet, the server does")
+
+    async def test_better_things_put_on_for_the_fight_cost_spoils_and_credit(self) -> None:
+        for wears, progress, message in ((120.0, 1.0, False), (160.0, 0.62, True), (480.0, 0.0, True)):
+            with self.subTest(wears), patch.object(self.d, "player_power", new=AsyncMock(return_value=wears)):
+                self.d.ranks.clear()
+                self.rcon.log.clear()
+                act = self.d.active_roaming["garrett"] = foe("garrett", stance="hostile")
+                act.built_for, act.power = 100.0, 60.0
+                await self.d.handle_log_event(LogEvent("npc_killed", "P01", "Garrett|FULL"))
+                self.assertAlmostEqual(self.d._rank("P01").progress, progress, 1)
+                name = self.d.roaming_cfgs["garrett"]["display_name"]
+                self.assertEqual(self.said("spoils_hidden_kit", npc=name), message)
+                self.assertFalse(self.said("npc_wilds_death", npc=name) or self.said("spoils_half", npc=name), "no other reason is given")
+                self.assertEqual((await self.mem.get_relationship("garrett", "P01"))["grudge_score"], 0, "it was no trap")
+
+    async def test_the_kit_is_looked_at_when_the_fight_begins(self) -> None:
+        act = self.d.active_roaming["garrett"] = foe("garrett")
+        act.built_for = 100.0
+        self.d._power_seen.clear()
+        await self.d.handle_log_event(LogEvent("npc_provoked", "P01", "Garrett|WARNING"))
+        self.assertTrue(self.d._power_seen.get("p01"))
 
     async def test_everybody_is_paid_for_his_own_share(self) -> None:
         with patch("src.loot_and_combat.random.random", return_value=0.0), patch("src.world_director.random.random", return_value=0.0):

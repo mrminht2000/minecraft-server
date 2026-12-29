@@ -45,6 +45,11 @@ Tất cả lệnh được đăng ký tại [HumanAiCommands.java](../../mods-sr
 | `biome` | `<player>` | Trả về chính xác ID Biome MC 26.4.1 nơi người chơi đứng (`BIOME minecraft:desert`, `BIOME minecraft:deep_ocean`...) dùng cho hệ thống Biome-Aware Spawn |
 | `weakness` | `<bot> <fire\|ranged\|water\|crit\|daylight>` | Gắn điểm yếu Nemesis để Java cộng sát thương thưởng + hạt hiệu ứng khi bị khai thác |
 | `duel` | `<botA> <botB>` | Bật `duelMode = true` cho 2 NPC đánh nhau trực tiếp 20 TPS (dùng cho **Faction Skirmish** & **Live PvP Arena Test**) |
+| `yield` | `<bot> <0-90>` | NPC xin thua khi còn ngần ấy phần trăm máu |
+| `endfight` | `<bot> <surrender\|fled>` | Người còn lại của một cặp đầu hàng hoặc bỏ chạy |
+| `peaceful` | `<bot> <true\|false>` | NPC đến mời đấu: đòn đánh vào không gây sát thương mà báo `DUEL_STRUCK` |
+| `race start` / `race stop` | `<bot> <player>` / `[<player>]` | Đua thuyền: `RACE_STARTED marks=5`, `ERR no_boat`, `ERR no_water`, `ERR in_combat` |
+| `wreck` | `<player>` | Xác tàu gần nhất: `WRECK x z`, `ERR locate_cooldown sec=n`, `ERR not_found` |
 | `mercy arm` | `<bot> <player>` | Director hứa trước: NPC này sẽ tha người chơi này. Không có lời hứa thì trận đấu diễn ra như bình thường. Trả `MERCY_ARMED` hoặc `ERR no_npc` |
 | `mercy leave` / `mercy fight` | `<player>` | Kết thúc lúc NPC đang chờ tiền chuộc: NPC bỏ đi, hoặc đánh tiếp. Quá 20 giây không có lệnh thì mod tự cho NPC đi |
 | `walkto` | `<bot> <targetPlayer>` | Kích hoạt lệnh đi tới người chơi bằng 3D A* Pathfinding |
@@ -82,6 +87,10 @@ Thay vì mở socket phụ, `mc1-human-ai` ghi các dòng log có tiền tố c�
 | `MERCHANT_ASSAULT <bot> BY <player>` | Bắn mỗi khi Thương nhân bị người chơi đánh (không tính thú nuôi) | Cú đầu: chỉ cảnh cáo. Cú thứ hai trong `10s`: trừ mạnh danh vọng `valoria_guild`, gọi vệ binh. Bỏ qua khi thương nhân đó đang bị cướp phục kích |
 | `KILLED <bot> BY <killer> MODE <FULL\|BASIC_ONLY\|NONE>` | Bắn trong `ServerLivingEntityEvents.ALLOW_DEATH` trước khi bot biến mất | Xác định chính xác chế độ rơi đồ, thưởng Nemesis/Trial/World Event/Bounty, ghi sử thi |
 | `FIGHT_SHARES {json}` | Ngay trước `KILLED`: `total`, `own` và `ally` theo tên người chơi, `last`, `lastAlly` | Chia thưởng và tính bậc theo sát thương (`pvp_ranks.py`). Jar cũ không gửi: dùng `MODE` như trước |
+| `SURRENDERED <bot> TO <player> MODE ... AT x y z DIM d` | NPC xin thua, không chết | Thưởng và bậc như khi hạ gục; sau đó NPC đi (`DISENGAGE_NEUTRAL ... REASON surrender`) |
+| `DUEL_STRUCK <bot> BY <player>` | Đánh vào NPC đang mời đấu | Bắt đầu trận đấu tập |
+| `SPAR_OUT <bot> VS <player>` | Đấu tập hai chọi một: một người đã thua, người kia đánh tiếp | Chỉ để theo dõi |
+| `RACE_END <bot> VS <player> <WON\|LOST\|LEFT>` | Đua thuyền kết thúc | Thưởng lần thắng đầu mỗi ngày |
 | `FIGHT_JOINED <bot> BY <player>` | Người thứ 2 đến thứ 4 gây đủ 4 sát thương | Chỉ để theo dõi: mod đã cộng 40% máu cho NPC |
 | `MERCY <bot> SPARES <player>` | Người chơi còn 2 tim (hoặc vừa bị chặn đòn chết) và NPC đã hứa tha | Hỏi tiền chuộc (`mercy_desk.py`) |
 | `MERCY_REFUSED` / `MERCY_BETRAYED` / `MERCY_BROKEN <bot> BY <player>` | Đánh lại lúc đang hỏi / đánh lén sau khi được tha / người khác xen vào | Đánh tiếp; 3 ngày không tha; bỏ câu hỏi |

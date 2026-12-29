@@ -220,6 +220,13 @@ public final class HumanAiState {
     public int challengeTicks;         // how long a traveller did not answer its challenge
     public long lastChallengeTick = -100000L;
     public final FightSharePolicy shares = new FightSharePolicy();
+    public int blowTicks;            // in the leap of an announced blow
+    public int blowCooldownTicks;
+    public Vec3 blowAim;             // where he strikes: fixed just before the leap, so whoever steps aside is missed
+    public int windedTicks;          // out of breath or off balance: he does nothing
+    public float yieldShare;         // gives up at this share of his health; 0 = never
+    public boolean surrendered;      // beaten and walking off: nobody hurts him, he hurts nobody
+    public boolean peaceful;         // came to offer a duel: a blow is an answer, not a wound
     public final Set<String> mercyFor = new HashSet<>(); // players (lowercase) it would spare in this fight
     public double soloHealth; // its health against one person, once somebody joined
     public UUID sparing; // it waits while this player decides about the ransom

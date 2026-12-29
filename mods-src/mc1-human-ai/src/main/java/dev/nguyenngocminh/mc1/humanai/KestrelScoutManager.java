@@ -277,31 +277,13 @@ public final class KestrelScoutManager {
         } else {
             // Every treasure map leads to a chest no earlier map led to, so its answer is used once, never shared
             boolean fresh = service == H4KestrelPolicy.ServiceType.TREASURE_MAP;
-            LocateCacheKey ck = new LocateCacheKey(dimId, fresh ? target + "#fresh" : target, ox >> 8, oz >> 8);
-            LocateCacheVal cv = fresh ? locateCache.remove(ck) : locateCache.get(ck);
-            if (cv != null && (nowMs - cv.cachedAtMs()) < 3_600_000L) {
-                found = cv.found();
-                tx = cv.x();
-                ty = cv.y();
-                tz = cv.z();
-            } else {
-                if (!H4KestrelPolicy.canRunLocate(lastLocateMs, nowMs)) {
-                    long remSec = Math.max(1L, (H4KestrelPolicy.GLOBAL_LOCATE_COOLDOWN_MS - (nowMs - lastLocateMs)) / 1000L);
-                    return "ERR locate_cooldown sec=" + remSec;
-                }
-                lastLocateMs = nowMs;
-                BlockPos hit = locateStructureSafe(lvl, target, new BlockPos(ox, oy, oz), fresh);
-                if (hit != null) {
-                    found = true;
-                    tx = hit.getX();
-                    ty = Math.max(lvl.getMinY() + 2, hit.getY());
-                    tz = hit.getZ();
-                }
-                boolean tooSlow = H4KestrelPolicy.isLocateTooSlow(System.currentTimeMillis() - nowMs);
-                if (!fresh || tooSlow) locateCache.put(ck, new LocateCacheVal(found, tx, ty, tz, nowMs));
-                // The caller may have given up and refunded already: start no trip, answer from the cache next time
-                if (tooSlow) return "ERR locate_slow";
-            }
+            StringBuilder refused = new StringBuilder();
+            LocateCacheVal cv = locate(lvl, dimId, target, new BlockPos(ox, oy, oz), fresh, nowMs, refused);
+            if (cv == null) return refused.toString();
+            found = cv.found();
+            tx = cv.x();
+            ty = cv.y();
+            tz = cv.z();
         }
 
         int dist = (int) Math.round(Math.hypot(tx - ox, tz - oz));
@@ -331,6 +313,42 @@ public final class KestrelScoutManager {
                 tid, service.name(), target, dimId, found, dist, mode.name(), durSec, trip.readyAtMs, charge,
                 service == H4KestrelPolicy.ServiceType.GUIDE && found ? guidePrice(dist) : charge
         );
+    }
+
+    /** From the cache, or one search a minute for the whole server. null: `refused` says why. */
+    private LocateCacheVal locate(
+            ServerLevel lvl, String dimId, String target, BlockPos from, boolean fresh, long nowMs, StringBuilder refused
+    ) {
+        LocateCacheKey ck = new LocateCacheKey(dimId, fresh ? target + "#fresh" : target, from.getX() >> 8, from.getZ() >> 8);
+        LocateCacheVal cv = fresh ? locateCache.remove(ck) : locateCache.get(ck);
+        if (cv != null && (nowMs - cv.cachedAtMs()) < 3_600_000L) return cv;
+        if (!H4KestrelPolicy.canRunLocate(lastLocateMs, nowMs)) {
+            refused.append("ERR locate_cooldown sec=").append(
+                    Math.max(1L, (H4KestrelPolicy.GLOBAL_LOCATE_COOLDOWN_MS - (nowMs - lastLocateMs)) / 1000L));
+            return null;
+        }
+        lastLocateMs = nowMs;
+        BlockPos hit = locateStructureSafe(lvl, target, from, fresh);
+        LocateCacheVal found = hit == null ? new LocateCacheVal(false, from.getX(), from.getY(), from.getZ(), nowMs)
+                : new LocateCacheVal(true, hit.getX(), Math.max(lvl.getMinY() + 2, hit.getY()), hit.getZ(), nowMs);
+        boolean tooSlow = H4KestrelPolicy.isLocateTooSlow(System.currentTimeMillis() - nowMs);
+        if (!fresh || tooSlow) locateCache.put(ck, found);
+        if (tooSlow) { // the caller may have given up and refunded already: answered from the cache next time
+            refused.append("ERR locate_slow");
+            return null;
+        }
+        return found;
+    }
+
+    /** The nearest shipwreck, with the same cache and the same limit as every other search. */
+    String findWreck(MinecraftServer server, String playerName) {
+        ServerPlayer p = manager.findOnlinePlayer(server, playerName);
+        if (p == null) return "ERR offline";
+        if (!"minecraft:overworld".equals(dimensionOf(p))) return "ERR wrong_dimension";
+        StringBuilder refused = new StringBuilder();
+        LocateCacheVal at = locate(p.level(), "minecraft:overworld", H4KestrelPolicy.normalizeTarget("shipwreck"), p.blockPosition(),
+                false, System.currentTimeMillis(), refused);
+        return at == null ? refused.toString() : at.found() ? "WRECK " + at.x() + " " + at.z() : "ERR not_found";
     }
 
     private String newTripId(long nowMs) {

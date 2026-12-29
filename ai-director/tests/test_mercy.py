@@ -62,6 +62,7 @@ class MercyCase(Base):
 
     async def asyncSetUp(self) -> None:
         await super().asyncSetUp()
+        self.d.online_players = {"P01"}
         self.items: list[str] = [SWORD]
         self.emeralds = 0
         self.tags: set[str] = set()
@@ -164,6 +165,32 @@ class TestTalk(MercyCase):
             await self.say(word)
             self.assertEqual(self.sent("humanai mercy"), ["humanai mercy fight P01"], word)
         self.assertEqual((self.emeralds, self.d._rank("P01").recent), (5, []), "the fight is not over yet")
+
+    async def test_with_others_in_the_chat_a_bare_yes_or_no_is_not_for_the_npc(self) -> None:
+        self.emeralds = 5
+        await self.spared()
+        self.d.online_players.add("P02")
+        for word in ("ok", "no", "yes"):
+            await self.say(word)
+            self.assertTrue(self.d._mercies["p01"].asked, word)
+        await self.say("give")
+        self.assertEqual(self.emeralds, 0)
+
+    async def test_dying_or_leaving_ends_the_talk_and_nothing_is_taken(self) -> None:
+        for event in (LogEvent("death", "P01", "P01 tried to swim in lava"), LogEvent("leave", "P01", ""), LogEvent("npc_victory", "P01", "Garrett")):
+            with self.subTest(event.kind):
+                self.emeralds, self.d._rank("P01").recent = 5, []
+                self.d.online_players.add("P01")
+                await self.spared()
+                timer = self.d._mercies["p01"].timer
+                await self.d.handle_log_event(event)
+                await asyncio.gather(timer, return_exceptions=True)
+                self.assertTrue(timer.cancelled())
+                await self.say("give")
+                self.assertEqual(self.emeralds, 5)
+                self.assertEqual(self.d._rank("P01").recent, [False], "one defeat, not two")
+                self.assertIn("humanai mercy leave P01", self.rcon.log)
+                self.d._mercies.clear()
 
     async def test_other_words_are_no_answer(self) -> None:
         self.emeralds = 5

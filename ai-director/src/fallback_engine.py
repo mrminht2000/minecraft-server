@@ -206,7 +206,7 @@ def _persona_decide(ctx: FallbackContext, default_speech: str) -> NpcDecision:
         return _builder_fallback(ctx.player, ctx.message, ctx.live_world)
     if npc in {"sera", "finn", "elara", "garrick"}:
         return _companion_fallback(ctx, msg, default_speech)
-    if npc in {"garrett", "riven", "vexia", "kaelen", "rowan", "malakor", "ignis", "valkyr", "malrec", "vanguard", "duskshot", "acolyte", "morrigan", "corvus", "thalassa", "zahir", "bjorn", "kiana", "sylas"}:
+    if npc in {"garrett", "riven", "vexia", "kaelen", "rowan", "malakor", "ignis", "valkyr", "malrec", "vanguard", "duskshot", "acolyte", "morrigan", "corvus", "thalassa", "zahir", "bjorn", "kiana", "sylas", "pip", "rosalind", "talon", "brute", "doc"}:
         return _roaming_fallback(ctx, msg, default_speech)
     if npc in {"barnaby", "orin", "lyra", "aldric", "vesper", "cedric", "eldrin", "thorne", "freya", "xylar", "valen"}:
         return _role_fallback(ctx, msg, default_speech)

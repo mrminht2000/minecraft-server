@@ -62,11 +62,11 @@ async def _make_real_skin_director(tmp_dir: Path) -> tuple[WorldDirector, Memory
 
 
 class TestPinnedSkinsManifest(unittest.TestCase):
-    def test_all_47_npcs_have_unique_signed_pinned_entries_and_valid_pngs(self) -> None:
+    def test_all_52_npcs_have_unique_signed_pinned_entries_and_valid_pngs(self) -> None:
         self.assertTrue(PINNED_PATH.is_file(), "pinned_skins.json must exist")
         manifest = json.loads(PINNED_PATH.read_text(encoding="utf-8"))
         npcs = _all_yaml_npcs()
-        self.assertEqual(len(npcs), 47)
+        self.assertEqual(len(npcs), 52)
         seen_urls: set[str] = set()
         for npc_id, mc_name, skin_source in npcs:
             self.assertIn(npc_id, manifest, f"Missing pinned skin for {npc_id}")
@@ -75,15 +75,19 @@ class TestPinnedSkinsManifest(unittest.TestCase):
             self.assertEqual(entry["skin_source"].lower(), skin_source.lower(), f"Mismatch skin_source for {npc_id}")
             self.assertIn(entry["model"], ("classic", "slim"))
             url = entry["texture_url"]
-            self.assertTrue(url.startswith("https://textures.minecraft.net/texture/"), f"Bad URL for {npc_id}: {url}")
+            if entry.get("drawn"):  # own artwork: SkinRestorer has it signed from the repository
+                self.assertTrue(url.endswith(f"/ai-director/skins/{npc_id}.png"), url)
+                self.assertTrue(skin_source.startswith("TBD_"), "never looked up as somebody's account")
+            else:
+                self.assertTrue(url.startswith("https://textures.minecraft.net/texture/"), f"Bad URL for {npc_id}: {url}")
+                self.assertTrue(entry.get("value"), f"Empty value for {npc_id}")
+                self.assertTrue(entry.get("signature"), f"Empty signature for {npc_id}")
             self.assertNotIn(url, seen_urls, f"Duplicate texture_url for {npc_id}: {url}")
             seen_urls.add(url)
-            self.assertTrue(entry.get("value"), f"Empty value for {npc_id}")
-            self.assertTrue(entry.get("signature"), f"Empty signature for {npc_id}")
             png_path = SKINS_DIR / f"{npc_id}.png"
             self.assertTrue(png_path.is_file(), f"Missing PNG {png_path}")
             self.assertEqual(png_path.read_bytes()[:8], b"\x89PNG\r\n\x1a\n", f"Invalid PNG header for {npc_id}")
-        self.assertEqual(len(seen_urls), 47)
+        self.assertEqual(len(seen_urls), 52)
 
 
 class TestPinnedSkinsRuntime(unittest.IsolatedAsyncioTestCase):

@@ -17,9 +17,9 @@ class TestC3OfflineFallback(unittest.TestCase):
                 out.append((npc["id"], npc["display_name"], npc["fallback_speech"]))
         return out
 
-    def test_all_36_npcs_with_5_en_vi_greetings_never_misidentify_or_attack_or_charge(self):
+    def test_all_npcs_with_5_en_vi_greetings_never_misidentify_or_attack_or_charge(self):
         npcs = self._load_all_36_npcs()
-        self.assertEqual(len(npcs), 36, f"Expected 36 NPCs in YAML, found {len(npcs)}")
+        self.assertEqual(len(npcs), 41, f"Expected 41 NPCs in YAML, found {len(npcs)}")
 
         greetings = [
             "hello",

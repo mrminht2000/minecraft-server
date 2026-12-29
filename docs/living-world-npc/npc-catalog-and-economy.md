@@ -45,6 +45,21 @@ Chỉ xuất hiện khi người chơi khám phá đúng nhóm Biome tương ứ
 | `kiana` | Kiana the Canopy Stalker | `jungle`, `bamboo` | `archer` | 34 | Cơ động cao (`Feather Falling IV`, Ender Pearl, Cobweb) | **Multishot Crossbow** + **Tipped Poison Arrows** + Punch Bow | **Crossbow `14%`**, Iron Sword `12%`, **Wild Trim `16%`**, Slimeball `55%` |
 | `sylas` | Sylas the Bog Alchemist | `swamp`, `mangrove`, `dark_forest` | `hexblade` | 36 | Tự giải độc bằng **Milk Bucket** + `Depth Strider II` | **4x Splash Poison + 4x Splash Slowness** + Iron Sword + Shield | Iron Sword `12%`, Glowstone `70%`, Fermented Spider Eye `55%`, Slimeball `65%` |
 
+### 1.2C NPC có cách đánh riêng (5 NPC, `src/cast_desk.py`)
+
+| ID | Tên | Ở đâu | Nhóm | Cách đánh | Ghi chú |
+|---|---|---|---|---|---|
+| `pip` | Pip the Runaway Squire | `plains`, `forest`, `meadow`, ban ngày | Dễ | Giơ kiếm 1 giây, nhảy tới chém một nhát, thở dốc 2 giây | Còn 25% máu thì xin thua và đi. Người mới gặp đầu tiên. Chỉ thưởng lần thắng đầu mỗi ngày |
+| `rosalind` | Lady Rosalind Vane | Overworld | Vừa | Kiếm và khiên | Mời đấu trước; `no` hoặc im lặng thì đi, `yes` hoặc một nhát chém thì bắt đầu. Không ai chết (`SparManager`). Có tính bậc. Thưởng lần thắng đầu mỗi ngày |
+| `talon` | Talon of the High Crags | Vùng núi | Khó | Khuỵu gối 1 giây, nhảy, giáng mace; trượt thì hở 1,5 giây | Đòn giáng có trần: giáp sắt đủ máu vẫn sống. Không rơi mace |
+| `brute` + `doc` | Brute, Doc | Overworld | Khó | Brute báo trước nhát rìu; Doc báo trước lọ thuốc hồi máu | Luôn đi cùng nhau, tổng sức bằng một NPC. Một người gục thì người kia đầu hàng |
+
+**Đi cùng nhau** (khoảng 15% số lần, không dành cho Recruit và người vừa thua hai trận): Garrett + Riven, Riven + Vexia, Sylas + Morrigan, Rosalind + Pip (chỉ đấu tập). Mỗi lúc một người đánh gần. Garrett, Vexia và Sylas bỏ chạy khi bạn gục. Kaelen, Zahir, Bjorn luôn đi một mình.
+
+**Thuyền trưởng Thalassa**: rủ người đang ngồi thuyền đua qua năm mốc sáng (`block_display`, không đặt khối), thắng lần đầu mỗi ngày được 6 Emerald, prismarine crystal và nautilus shell. Hỏi cô về `shipwreck`: cô chỉ hướng tới xác tàu gần nhất (30 phút một lần, dùng chung giới hạn tìm kiếm với Kestrel) và chờ ở đó để đấu.
+
+**Skin** của năm NPC này do `scripts/draw-npc-skins.py` vẽ, không lấy của người chơi nào. Chúng chưa có chữ ký Mojang: SkinRestorer xin chữ ký từ địa chỉ trong `pinned_skins.json`, nên chỉ hiện đúng sau khi ảnh có trên nhánh `main`.
+
 ### 1.3 Đồng Minh Thuê 4 Vai Trò (4 NPC — thuê qua `Captain Thorne`)
 Chi phí: **`8 Emeralds`** (`wild_rangers >= 15`) hoặc **`12 Emeralds`**, thời hạn **20 phút**, giới hạn `1/player` & `2/server`, khẩu lệnh `@tên follow` / `guard` / `come here`:
 - **`sera` (Tanker)**: Diamond Sword + Shield + 3 Gapple + Water Bucket (`40 HP`).

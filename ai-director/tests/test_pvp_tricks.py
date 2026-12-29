@@ -132,7 +132,7 @@ class Recording(unittest.IsolatedAsyncioTestCase):
             self.dir, rcon=FakeRcon(replies=default_rcon_replies(players=["P01"])), settings_overrides={"pvp_trick_payout": True})
         director.online_players = {"P01"}
         try:
-            self.assertEqual(await self._kill(director, 3), [(False, 1.0), (False, 0.5), (True, 0.0)])
+            self.assertEqual(await self._kill(director, 3), [(False, 1.0), (False, 0.5), (True, 1.0)], "from the third time on only scraps")
             self.assertTrue(any("Cleverly done" in c for c in rcon.log), "the first time he admires it")
             director.active_roaming["riven"] = riven()
             await director.handle_log_event(LogEvent("match_report", "system", json.dumps(report(**FAIR))))

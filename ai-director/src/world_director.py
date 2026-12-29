@@ -111,6 +111,7 @@ from .worker_chat import (
     wants_wand,
     spell_out,
 )
+from .cast_desk import LEAVING_SEC, PRACTICE_PAIR, CastMixin
 from .mercy_desk import MercyMixin
 from .pvp_ranks import PORTION, RankMixin
 from .trial_desk import TrialDeskMixin, trial_tier, trial_way
@@ -321,6 +322,10 @@ class ActiveRoamingNpc:
     warned_players: set[str] = field(default_factory=set)
     warned_at: dict[str, float] = field(default_factory=dict)  # the patience of a standoff counts from here
     fight_target: str = ""  # the player this NPC fights; bystanders get none of its abilities
+    built_for: float = 0.0  # combat power of the player it was equipped for
+    overdressed: set[str] = field(default_factory=set)  # who fought it in far better things than it was equipped for
+    offered: str = ""  # the player he asked for a duel or a race
+    no_spoils: bool = False  # he goes because his partner fell; that one paid already
     mercy_asked: set[str] = field(default_factory=set)  # players it was decided for whether it would spare them
     skin_synced_players: set[str] = field(default_factory=set)
     combat_state: dict[str, Any] = field(default_factory=dict)
@@ -369,7 +374,8 @@ ROAD_CHALLENGES = (
 
 
 class WorldDirector(
-    SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin, RankMixin, MercyMixin, TrialDeskMixin
+    SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin, RankMixin, MercyMixin, TrialDeskMixin,
+    CastMixin,
 ):
     def __init__(
         self,
@@ -481,6 +487,7 @@ class WorldDirector(
         self._init_worker_desk()
         self._init_ranks()
         self._init_mercy()
+        self._init_cast()
         self._init_guild_desk()
         self._init_trial_desk()
         self.post_death_grace_until: dict[str, float] = {}  # player_lower -> unix_ts (15m PvP spawn grace)
@@ -1813,7 +1820,7 @@ class WorldDirector(
                 if reason in {"got_away", "unanswered"} and target_p:  # the road is free for 20 minutes
                     until = self.post_death_grace_until.get(target_p.lower(), 0.0)
                     self.post_death_grace_until[target_p.lower()] = max(until, time.time() + 1200.0)
-                if reason not in {"victory", "mercy"}:  # the victor already had the last word
+                if reason not in {"victory", "mercy", "surrender", "fled"}:  # the victor already had the last word
                     await self.rcon.npc_say(
                         target_p or "@a",
                         active.display_name,
@@ -1868,7 +1875,19 @@ class WorldDirector(
                 log.warning("fight_shares parse error: %s", exc)
             return
 
-        if ev.kind == "npc_killed":
+        if ev.kind == "race_end":
+            await self._on_race_end(ev)
+            return
+
+        if ev.kind == "duel_struck":
+            struck = self._find_active_roaming_by_bot(ev.text)
+            if struck and self.roaming_cfgs[struck.npc_id].get("offers_duel"):
+                self._offers.pop(ev.player.lower(), None)
+                struck.offered = struck.offered or ev.player
+                await self._begin_duel(struck, ev.player)
+            return
+
+        if ev.kind in {"npc_killed", "npc_surrendered"}:
             raw_parts = ev.text.split("|")
             bot_name = raw_parts[0]
             loot_mode = raw_parts[1] if len(raw_parts) > 1 else "FULL"
@@ -1884,15 +1903,21 @@ class WorldDirector(
                             active.dimension = raw_parts[5]
                     except ValueError:
                         pass
-                self.active_roaming.pop(active.npc_id, None)
+                if ev.kind == "npc_surrendered":
+                    await self._gave_up(active)  # he walks off; the mod tells when he is gone
+                else:
+                    self.active_roaming.pop(active.npc_id, None)
                 if active.is_companion:
                     await self._companion_fell(active)
                     return
+                await self._mate_falls(active)
                 # Give players in this group a full peaceful breather before the next Roaming NPC spawns!
                 killer = ev.player if (ev.player and ev.player not in {"unknown", "mob", "env"}) else None
                 self._mark_roaming_spawn_clock(ev.player, time.time(), set_global=True)
                 await self._persist_spawn_clocks()
                 verdicts = await self._judge_kill(active, bot_name, killer, loot_mode)
+                if active.no_spoils:
+                    return
                 if not verdicts:
                     log.info("Roaming NPC %s died without majority player damage (MODE=NONE -> no loot).", bot_name)
                     if active.npc_id in {"kaelen", "ignis", "malrec"}:
@@ -1904,12 +1929,16 @@ class WorldDirector(
                     return
                 verdicts = await self._trial_spoils(active, verdicts)
                 killer, portion, _ = verdicts[0]
+                daily = bool(self.roaming_cfgs[active.npc_id].get("daily_win"))
                 for helper, part, _ in verdicts[1:]:
-                    await self._pay_helper(active, helper, part)
+                    if not daily or await self._first_win_today(active.npc_id, helper):
+                        await self._pay_helper(active, helper, part)
                 trick_share = await self._trick_share(active, killer)
+                share = (PORTION[portion] if portion == "half" else 1.0) * (trick_share or 1.0)
+                if daily and not await self._first_win_today(active.npc_id, killer):
+                    share = 0.0
                 await self._drop_roaming_loot(
-                    active, killer, basic_only=portion == "little" or trick_share == 0,
-                    share=(PORTION[portion] if portion == "half" else 1.0) * trick_share,
+                    active, killer, basic_only=portion == "little" or trick_share == 0, share=share,
                     helped=len(verdicts) > 1,
                 )
                 if active.is_bandit and (employer := self._ally_owner_near(active)):
@@ -2049,6 +2078,7 @@ class WorldDirector(
                     )
                     return
                 active = self._find_active_roaming_by_bot(bot_name)
+                await self._end_ransom_talk(victim, counted=True)
                 if not (active and active.trial_id) and self._trial_fights.get(npc_id) != victim.lower():
                     await self.record_result(victim, npc_id, 0.0)
                 nem = await self.memory.promote_nemesis(npc_id, victim)
@@ -2106,6 +2136,7 @@ class WorldDirector(
             return
 
         if ev.kind == "leave":
+            await self._end_ransom_talk(ev.player)
             await self._remember_worker_progress(ev.player)
             await self._pause_companion_for_player(ev.player)
             self.online_players.discard(ev.player)
@@ -2120,6 +2151,7 @@ class WorldDirector(
 
         if ev.kind == "death":
             if ev.player in self.online_players:  # real players only; mobs and NPCs die in the same words
+                await self._end_ransom_talk(ev.player)
                 await self._trial_player_fell(ev.player)
                 await self.memory.log_world_event("player_death", ev.text, ev.player)
                 # Lyra Starweaver naturally visits sooner after a player suffers a tragic death
@@ -2513,7 +2545,7 @@ class WorldDirector(
 
     @staticmethod
     def _is_friendly(act: ActiveRoamingNpc) -> bool:
-        return act.is_companion or (not act.is_bandit and act.stance != "hostile")
+        return act.is_companion or act.stance == "friendly" or (not act.is_bandit and act.stance != "hostile")
 
     async def _come_over(self, npc_id: str, player: str) -> None:
         """He walks to whoever called him, unless he lives here, is under attack or will not have this player near. The mod
@@ -2624,7 +2656,7 @@ class WorldDirector(
             return
 
         if await self._answer_ransom(player, message) or await self._answer_dare(player, message) or (
-            await self._answer_trial_way(player, message)
+            await self._answer_trial_way(player, message) or await self._answer_offer(player, message)
         ):
             return
 
@@ -2739,7 +2771,8 @@ class WorldDirector(
                 return
             parts = lower.split()
             target_id = parts[2] if len(parts) >= 3 else None
-            await self.spawn_roaming_near_player(player, forced_id=target_id)
+            partner = parts[3] if len(parts) >= 4 and parts[3] in self.roaming_cfgs else ""
+            await self.spawn_roaming_near_player(player, forced_id=target_id, partner=partner)
             return
         if lower == "!rep":
             reps = await self.memory.get_all_reputations(player)
@@ -3801,8 +3834,11 @@ class WorldDirector(
 
     @npc_operation
     async def spawn_roaming_near_player(
-        self, player: str, forced_id: str | None = None, *, now: float | None = None, friendly_only: bool = False
+        self, player: str, forced_id: str | None = None, *, now: float | None = None, friendly_only: bool = False, partner: str = "",
+        ignore_bell: bool | None = None,
     ) -> bool:
+        """`ignore_bell`: only an operator's own call does (the default when an NPC is named)."""
+        ignore_bell = forced_id is not None if ignore_bell is None else ignore_bell
         if self._spawn_suppressed:
             return False
         pos = await self.get_player_pos(player)
@@ -3932,6 +3968,10 @@ class WorldDirector(
                     w = float(c.get("spawn_weight", 20))
                     if c.get("preferred_time") == "night":
                         w = w * 1.8 if is_night else max(3.0, w * 0.25)
+                    elif c.get("preferred_time") == "day":
+                        w = max(3.0, w * 0.25) if is_night else w * 1.8
+                    if c.get("greets_recruits") and self.player_rank(player) == 0 and not self._rank(player).recent:
+                        w *= 6.0  # the first foe of anybody new
                     # Anti-Starvation Bonus: the longer an NPC hasn't appeared, the stronger its fair pull (up to 2.4x!)
                     last_seen = self.npc_last_spawned_at.get(c["id"], 0.0)
                     wait_min = 90.0 if last_seen <= 0.0 else min(90.0, max(0.0, (cur_now - last_seen) / 60.0))
@@ -3967,6 +4007,8 @@ class WorldDirector(
 
         min_d = 22 if dim in {"minecraft:the_nether", "minecraft:the_end"} else self.settings.roaming_min_dist
         max_d = 44 if dim in {"minecraft:the_nether", "minecraft:the_end"} else self.settings.roaming_max_dist
+        partner = partner if partner and partner not in self.active_roaming else await self._partner_for(player, cfg["id"], forced_id is not None)
+        squad_id = f"duo_{int(cur_now)}" if partner else ""
         act = await self._spawn_adaptive_fake_player(
             player=player,
             cfg=cfg,
@@ -3976,11 +4018,26 @@ class WorldDirector(
             max_d=max_d,
             gear=gear,
             forced_stance=forced_st,
-            squad_id="",
+            squad_id=squad_id,
+            share=self._pair_share(cfg["id"], partner) if partner else None,
             trial_id="",
             ascension_tier=0,
-            ignore_bell=forced_id is not None,
+            ignore_bell=ignore_bell,
         )
+        if act and partner:
+            second = await self._spawn_adaptive_fake_player(
+                player=player, cfg=self.roaming_cfgs[partner], dim=dim, anchor=(act.x, act.y, act.z), min_d=2, max_d=5, gear=gear,
+                forced_stance=forced_st or act.stance, squad_id=squad_id, share=self._pair_share(cfg["id"], partner), ignore_bell=ignore_bell,
+            )
+            if second is None:  # alone he is only half a foe
+                self.active_roaming.pop(cfg["id"], None)
+                await self._despawn_roaming(act)
+                act = None
+            else:
+                self.npc_last_spawned_at[partner] = cur_now
+                if PRACTICE_PAIR == (cfg["id"], partner):
+                    second.offered = player
+                    await self.rcon.command(f"humanai peaceful {second.mc_name} true")
         if act:
             is_nem_spawn = cfg["id"] in nem_ids
             self.npc_last_spawned_at[cfg["id"]] = cur_now
@@ -4111,16 +4168,17 @@ class WorldDirector(
         nem_weakness = str(nem_rec.get("weakness", "")) if nem_rec else ""
         custom_taunt = str(tactics_rec["custom_taunt"]) if (tactics_rec and tactics_rec.get("custom_taunt")) else ""
 
-        form = 0.0
+        form = built_for = 0.0
         if self.settings.pvp_power and cfg.get("difficulty") and not spar_player:
             form = 0.0 if trial_id else round(random.uniform(-FORM_LIMIT, FORM_LIMIT), 3)
             nudge = veteran = 0.0
+            built_for = await self.player_power(player)
             if not trial_id:  # a trial has targets of its own
                 nudge = comfort_nudge(await self.memory.recent_results(player, limit=40))
                 veteran = veteran_bonus(cfg, int(tactics_rec["losses"]) if tactics_rec else 0)
             eq, hotbar, scaled_stats = build_loadout(
                 cfg,
-                await self.player_power(player),
+                built_for,
                 form=form,
                 nudge=(1 + nudge) * (1 + veteran) - 1,
                 share=share or (SQUAD_SHARE if squad_id else 1.0),
@@ -4235,11 +4293,13 @@ class WorldDirector(
             combat_state={"max_health": float(scaled_stats.get("max_health", hp))},
             equipment=eq,
             power=float(scaled_stats.get("power", 0.0)),
+            built_for=built_for,
             form=form,
             fight_target=player if init_stance == "hostile" else "",
             spar_player=spar_player,
         )
         self.active_roaming[npc_id] = active
+        await self._cast_arrives(active)
         await self._promise_mercy(active, player)
         if not spar_player:
             self._mark_roaming_spawn_clock(player, time.time(), set_global=True)
@@ -4389,6 +4449,9 @@ class WorldDirector(
         if active.stance == "hostile":
             return
         cfg = self.roaming_cfgs[active.npc_id]
+        if cfg.get("offers_duel"):  # harsh words or not, she only fights by agreement
+            await self._begin_duel(active, target_player)
+            return
         target = active.mc_name if active.is_fake_player else f"@e[tag={active.tag},limit=1]"
 
         if active.is_fake_player and not already_hostile_in_mod:
@@ -4404,6 +4467,8 @@ class WorldDirector(
         active.fight_target = target_player
         active.last_interaction = time.time()
         await self._promise_mercy(active, target_player)
+        if active.built_for:
+            await self.player_power(target_player)  # what he wears at the first blow; looked at again when the fight is over
 
         if provoked_innocent:
             await self.memory.adjust_reputation(target_player, -15)
@@ -4505,10 +4570,10 @@ class WorldDirector(
             anti_farm_multiplier=anti_farm_mult * share * loot_pay,
             basic_only=basic_only,
             worn=(active.equipment or cfg.get("equipment")) if is_pvp else None,
-        )
+        ) if share > 0.0 else []
         dropped_labels: list[str] = []
         void_risk = active.dimension == "minecraft:the_end" and active.y < 35.0
-        if is_pvp and killer:
+        if is_pvp and killer and share > 0.0:
             xp = pvp_defeat_xp(
                 active.tier,
                 nemesis_rank=active.nemesis_rank,
@@ -4561,7 +4626,8 @@ class WorldDirector(
         outcome_near_radius: int = 0
         if basic_only and killer:
             ally_near = helped or self._ally_owner_near(active, killer)
-            if active.is_bandit and not ally_near:
+            overdressed = killer.lower() in active.overdressed
+            if active.is_bandit and not ally_near and not overdressed:
                 rel_b_kill = await self.memory.get_relationship(active.npc_id, killer)
                 g_shift, _ = compute_grudge_shift(
                     active.npc_id,
@@ -4571,7 +4637,8 @@ class WorldDirector(
                     int(rel_b_kill.get("trust_score", 0)),
                 )
                 await self.memory.adjust_grudge(active.npc_id, killer, g_shift, "left me to die to traps instead of fighting fair")
-            outcome_line = self._msg("npc_ally_kill" if ally_near else "npc_wilds_death", npc=cfg["display_name"])
+            outcome_line = self._msg(
+                "spoils_hidden_kit" if overdressed else "npc_ally_kill" if ally_near else "npc_wilds_death", npc=cfg["display_name"])
             outcome_color = "yellow"
         elif not killer and dropped_labels:
             log.info(
@@ -4584,7 +4651,8 @@ class WorldDirector(
             cfg["display_name"],
             cfg["title"],
             cfg["chat_color"],
-            self._pick_variant(active.npc_id, "death_line", cfg.get("death_line")),
+            self._pick_variant(active.npc_id, "surrender_line", cfg.get("surrender_line")) if active.stance == "leaving"
+            else self._pick_variant(active.npc_id, "death_line", cfg.get("death_line")),
             cfg["icon"],
             to_player=killer,
             origin=killer if killer else None,
@@ -4660,7 +4728,8 @@ class WorldDirector(
 
         if killer:
             if active.is_bandit:
-                await self.memory.record_bandit_kill(killer, active.npc_id, cfg["display_name"], active.tier)
+                if share > 0.0:
+                    await self.memory.record_bandit_kill(killer, active.npc_id, cfg["display_name"], active.tier)
                 await self._advance_odette_bandit_quest(killer)
                 updated_q = await self.memory.advance_bandit_quests(killer, active.npc_id)
                 for q in updated_q:
@@ -4694,12 +4763,15 @@ class WorldDirector(
                 # HT.2: STRICTLY max 2 chat lines: 1 outcome line + 1 spoils line
                 thin = anti_farm_mult < 1.0 and not has_rare_drop
                 final_outcome = outcome_line or self._msg(
-                    "spoils_half" if share < 1.0 else "spoils_thin" if thin else "pvp_defeated", npc=cfg["display_name"])
+                    "spoils_daily" if share == 0.0 else "spoils_hidden_kit" if killer.lower() in active.overdressed
+                    else "spoils_half" if share < 1.0 and helped else "spoils_thin" if thin else "pvp_defeated", npc=cfg["display_name"])
                 if outcome_near_radius > 0:
                     await self.rcon.system_notice_near(killer, outcome_near_radius, final_outcome, outcome_color)
                 else:
                     await self.rcon.system_notice(killer, final_outcome, outcome_color)
-                if dropped_labels:
+                if share == 0.0:
+                    pass
+                elif dropped_labels:
                     spoils_txt = ", ".join(dropped_labels)
                     await self.rcon.system_notice(
                         killer,
@@ -4838,6 +4910,8 @@ class WorldDirector(
             return
         if active.spar_player:
             await self._talk_in_spar(player, active, message)
+            return
+        if await self._sea_talk(player, active, message):
             return
         if active.is_bandit and active.stance != "hostile" and await self._spar_by_words(player, message, cfg, active.npc_id):
             return
@@ -8439,7 +8513,12 @@ class WorldDirector(
             if active.spar_player:
                 await self._tick_spar(active, now)
                 continue
-            if self._npc_shows_mercy(npc_id):
+            if self._npc_shows_mercy(npc_id) or active.stance == "racing":
+                continue
+            if active.stance == "leaving":
+                if now - active.last_interaction > LEAVING_SEC:
+                    self.active_roaming.pop(npc_id, None)
+                    await self._despawn_roaming(active)
                 continue
             nearest_player, nearest_dist = self._nearest_player_in_dim(epos, active.dimension)
             cfg = self.roaming_cfgs[npc_id]
@@ -8499,8 +8578,11 @@ class WorldDirector(
                         origin=target_sel,
                         radius=28,
                         bubble_host=active.mc_name,
-                        ambient=not active.is_bandit,
+                        ambient=not active.is_bandit or bool(cfg.get("offers_duel")),
                     )
+                    await self._make_offer(active, p)
+                elif npc_id == "thalassa" and not active.offered and d <= 20.0:
+                    await self._make_offer(active, p)  # he may take to his boat only after she greeted him
                 if (
                     active.is_bandit
                     and active.stance == "warning"
@@ -8540,6 +8622,8 @@ class WorldDirector(
         await self._tick_builder_contracts(now)
         await self._tick_owed_items()
         self._forget_mercies()
+        await self._tick_offers(now)
+        await self._tick_wrecks(now)
         await self._tick_ransoms()
         await self._tick_letters(now)
         await self._tick_window_prices()

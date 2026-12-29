@@ -106,7 +106,7 @@ def pvp_damage(cfg: dict[str, Any], weapon_step: int) -> float:
 
 
 def _apples(cfg: dict[str, Any], weapon_step: int) -> int:
-    if weapon_step == 0:
+    if weapon_step == 0 or cfg.get("combat_style") == "squire":
         return 0
     return 1 if weapon_step < 4 or cfg.get("combat_style") in _ONE_APPLE else 2
 

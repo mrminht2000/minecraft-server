@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING, Any
 from .combat_power import Item, parse_items, weapon_dps
 from .guardrails import sanitize_player
 from .purchase_ledger import npc_purchase, transfer_purchase
-from .worker_chat import _clean, is_consent, is_declining, strip_tags
+from .worker_chat import _clean, is_consent, is_declining, is_refusal, strip_tags
 
 if TYPE_CHECKING:
     from .log_watcher import LogEvent
@@ -198,6 +198,8 @@ class MercyMixin:
         if m is None or not m.asked or not self._is_said_to(message, m.npc_id):
             return False
         plain = _clean(strip_tags(message))
+        if (is_consent(message) or is_refusal(message)) and not self._is_for_npc(player, message):
+            return False  # a plain yes or no may be for somebody else in the chat; 'give' and 'refuse' are not
         gives = is_consent(message) or bool(_GIVE.match(plain))
         if is_declining(message) or _REFUSE.match(plain):
             gives = False
@@ -230,6 +232,20 @@ class MercyMixin:
         except Exception as exc:  # noqa: BLE001
             log.warning("Ransom of %s not settled: %s", player, exc)
         await self._part(player, m)
+
+    async def _end_ransom_talk(self: Any, player: str, *, counted: bool = False) -> None:
+        """He died of something else or left the realm while the NPC waited: nothing is taken any more.
+        `counted`: his defeat is written down elsewhere."""
+        m = self._mercies.get(player.lower())
+        if m is None or not m.asked:
+            return
+        m.asked = False
+        if m.timer:
+            m.timer.cancel()
+        if counted:
+            await self.rcon.command(f"humanai mercy leave {sanitize_player(player)}")
+        else:
+            await self._part(player, m)
 
     async def _part(self: Any, player: str, m: Mercy) -> None:
         """He lives and the NPC leaves: a lost fight, and the same quiet time as after a death."""

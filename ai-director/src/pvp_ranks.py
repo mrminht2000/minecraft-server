@@ -32,6 +32,7 @@ DARE_SEC = 60.0
 # chance of each group by the share of the last ten fights won: below 45 %, up to 65 %, above
 _LOSING, _EVEN, _WINNING = (65, 30, 5, 0), (30, 45, 22, 3), (15, 37, 40, 8)
 FULL_SHARE, HALF_SHARE = 0.35, 0.10
+HIDDEN_KIT = 1.25  # stronger than this against the power the NPC was equipped for: less spoils and credit
 PORTION = {"full": 1.0, "half": 0.5, "little": 0.25}
 
 
@@ -207,6 +208,10 @@ class RankMixin:
         tags = re.findall(r"@(\w+)", message.lower())
         return not tags or npc_id in tags or str(self.roaming_cfgs[npc_id].get("mc_name", npc_id)).lower() in tags
 
+    def _is_for_npc(self: Any, player: str, message: str) -> bool:
+        """The chat reaches everybody: with another player online a bare yes or no needs the NPC's name."""
+        return "@" in message or not any(p.lower() != player.lower() for p in self.online_players)
+
     async def _answer_dare(self: Any, player: str, message: str) -> bool:
         dare = self._boss_dares.get(player.lower())
         if dare is None:
@@ -216,14 +221,19 @@ class RankMixin:
             return False
         if not self._is_said_to(message, dare["npc_id"]) or not (is_consent(message) or is_refusal(message)):
             return False
-        pos = self.player_positions.get(player)
-        if "accept" not in message.lower() and "@" not in message and pos and self._has_other_real_player_near(player, pos[:3], pos[3]):
-            return False  # that yes may be for a friend
+        if "accept" not in message.lower() and not self._is_for_npc(player, message):
+            return False
         self._boss_dares.pop(player.lower(), None)
         cfg = self.roaming_cfgs[dare["npc_id"]]
         if is_refusal(message):
             await self._say_from(cfg, player, "boss_dare_refused")
-        elif await self.spawn_roaming_near_player(player, forced_id=dare["npc_id"]):
+            return True
+        # He may have gone home since he was called: a Bell, an hour of peace or a rest protects him there as ever
+        protected, reason = await self._is_player_protected_from_pvp_spawn(player, time.time())
+        if protected or await self._is_player_near_bell(player, time.time()):
+            why = "peace" if reason == "peace" else "bell" if not protected or reason.startswith("sanctuary_bell") else "rest"
+            await self.rcon.system_notice(player, self._msg(f"boss_dare_{why}", npc=cfg["display_name"]), "yellow")
+        elif await self.spawn_roaming_near_player(player, forced_id=dare["npc_id"], ignore_bell=False):
             await self._say_from(cfg, player, "boss_dare_taken")
         else:
             await self.rcon.system_notice(player, self._msg("boss_dare_no_ground", npc=cfg["display_name"]), "yellow")
@@ -236,6 +246,8 @@ class RankMixin:
     ) -> list[tuple[str, str, float]]:
         """The verdicts of this kill, without those the NPC had spared in this fight: they get nothing."""
         shares = self._fight_shares.pop(bot_name.lower(), None)
+        if active.no_spoils:
+            return []
         if not active.is_bandit:
             return kill_verdicts(None, killer, mode)
         verdicts = kill_verdicts(shares, killer, mode)
@@ -244,15 +256,29 @@ class RankMixin:
             if await self._was_spared(active.npc_id, p):
                 await self.rcon.system_notice(p, self._msg("spoils_spared", npc=active.display_name), "yellow")
                 continue
+            fair = await self._fair_share(active, p)
+            if fair < 1.0:
+                portion, credit = ("half", credit * fair) if fair >= 0.5 and portion != "little" else ("little", 0.0)
+                active.overdressed.add(p.lower())
             out.append((p, portion, credit))
-            if not active.trial_id and credit > 0.0:
+            # A pair is one meeting: it counts when nobody of it fights on
+            if not active.trial_id and credit > 0.0 and not self._mates_of(active):
                 await self.record_result(p, active.npc_id, credit)
             if portion == "full":
                 await self._return_ransom(p, active.npc_id)
         return out
 
+    async def _fair_share(self: Any, active: ActiveRoamingNpc, player: str) -> float:
+        """1 = he fought about as strong as the NPC was equipped for; less when he put on much better things for the fight."""
+        if not active.built_for:
+            return 1.0
+        ratio = active.built_for / max(1.0, await self.player_power(player))
+        return 1.0 if ratio >= 1.0 / HIDDEN_KIT else ratio
+
     async def _pay_helper(self: Any, active: ActiveRoamingNpc, player: str, portion: str) -> None:
         """Everybody beside the one who struck last: spoils of his own, straight into his hands."""
+        if player.lower() in active.overdressed:
+            await self.rcon.system_notice(player, self._msg("spoils_hidden_kit", npc=active.display_name), "yellow")
         rested = await self._farm_multiplier(player) if portion != "little" else 1.0
         part = PORTION[portion]
         p = sanitize_player(player)

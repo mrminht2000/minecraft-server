@@ -75,7 +75,7 @@ def parse_line_event(line: str) -> LogEvent | None:
             bot_name, attacker, old_stance = m_prov.group(1), m_prov.group(2), m_prov.group(3)
             return LogEvent("npc_provoked", attacker, f"{bot_name}|{old_stance}")
         m_kill = re.match(
-            r"^KILLED\s+([A-Za-z0-9_]+)\s+BY\s+([A-Za-z0-9_]+)"
+            r"^(?:KILLED|SURRENDERED)\s+([A-Za-z0-9_]+)\s+(?:BY|TO)\s+([A-Za-z0-9_]+)"
             r"(?:\s+MODE\s+(FULL|BASIC_ONLY|NONE))?"
             r"(?:\s+AT\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+DIM\s+([a-z0-9_.:-]+))?$",
             payload,
@@ -86,7 +86,13 @@ def parse_line_event(line: str) -> LogEvent | None:
                 text = f"{bot_name}|{mode}|{m_kill.group(4)}|{m_kill.group(5)}|{m_kill.group(6)}|{m_kill.group(7)}"
             else:
                 text = f"{bot_name}|{mode}"
-            return LogEvent("npc_killed", killer, text)
+            return LogEvent("npc_surrendered" if payload.startswith("SURRENDERED") else "npc_killed", killer, text)
+        m_struck = re.match(r"^DUEL_STRUCK ([A-Za-z0-9_]+) BY ([A-Za-z0-9_]+)$", payload)
+        if m_struck:
+            return LogEvent("duel_struck", m_struck[2], m_struck[1])
+        m_race = re.match(r"^RACE_END ([A-Za-z0-9_]+) VS ([A-Za-z0-9_]+) (WON|LOST|LEFT)$", payload)
+        if m_race:
+            return LogEvent("race_end", m_race[2], f"{m_race[1]}|{m_race[3]}")
         m_vic_afk = re.match(r"^NPC_VICTORY_AFK\s+([A-Za-z0-9_]+)\s+OVER\s+([A-Za-z0-9_]+)$", payload)
         if m_vic_afk:
             return LogEvent("npc_victory_afk", m_vic_afk.group(2), m_vic_afk.group(1))
