@@ -91,7 +91,7 @@ services:
 
       # --- Modrinth Automatic Mod Management (from Git) ---
       MODRINTH_PROJECTS: "@/extras/server-mods.txt"
-      MODS_SYNC_REV: "jar-f8e9f7e8139e"
+      MODS_SYNC_REV: "jar-71ce086dedee"
       MODRINTH_DOWNLOAD_DEPENDENCIES: "required"
       # Needed because ScalableLux publishes under Modrinth's `alpha` release channel
       MODRINTH_ALLOWED_VERSION_TYPE: "alpha"
@@ -149,6 +149,7 @@ services:
       VIEW_DISTANCE: "${VIEW_DISTANCE:-10}"
       SIMULATION_DISTANCE: "${SIMULATION_DISTANCE:-7}"
       MC1_BUILD_OWNERSHIP: "${MC1_BUILD_OWNERSHIP:-false}"
+      MC1_BRAM_OP_FREE: "${MC1_BRAM_OP_FREE:-true}"
       MC1_COMPANION_PVP: "${MC1_COMPANION_PVP:-false}"
       MC1_PVP_BLINK_COOLDOWN_PERCENT: "${MC1_PVP_BLINK_COOLDOWN_PERCENT:-100}"
       MC1_NAV_BLINK_COOLDOWN_SECONDS: "${MC1_NAV_BLINK_COOLDOWN_SECONDS:-5}"

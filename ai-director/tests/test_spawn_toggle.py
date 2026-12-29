@@ -85,13 +85,23 @@ class SpawnToggleTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.d._spawn_suppressed)
 
     async def test_a_call_in_vain_is_explained_once(self):
-        for ready, key in ((True, "npcs_switched_off"), (False, "npcs_not_ready")):
+        for ready, known, key in ((True, True, "npcs_switched_off"), (False, True, "npcs_not_ready"), (True, False, "npcs_not_ready")):
             self.server.log.clear()
             self.d._spawn_told_at.clear()
-            self.d._spawn_suppressed, self.d._spawn_initialized = True, ready
+            self.d._spawn_suppressed, self.d._spawn_initialized, self.d._spawn_known = True, ready, known
             for line in ("@god are you there?", "@god hello", "good morning all"):
                 await self.d._handle_chat("P01", line)
             self.assertEqual(sum(self.d._msg(key) in c for c in self.server.log), 1, key)
+
+    async def test_an_unreadable_answer_is_not_an_operators_order(self):
+        await self.d._sync_spawn_mode()
+        original = self.server._reply
+        self.server._reply = lambda c: "" if c == "humanai spawntoggle status" else original(c)
+        with self.assertRaises(Exception):
+            await self.d._sync_spawn_mode()
+        self.assertTrue(self.d._spawn_suppressed)
+        await self.d._handle_chat("P01", "@god are you there?")
+        self.assertFalse(any(self.d._msg("npcs_switched_off") in c for c in self.server.log))
 
     async def test_bundled_names_cover_every_configured_npc(self):
         bundled = Path(__file__).resolve().parents[2] / 'mods-src/mc1-human-ai/src/main/resources/mc1-npc-names.txt'

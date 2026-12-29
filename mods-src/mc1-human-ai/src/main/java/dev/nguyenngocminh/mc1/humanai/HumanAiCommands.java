@@ -842,6 +842,15 @@ public final class HumanAiCommands {
                                                 })
                                         )
                                 )
+                                .then(Commands.literal("opfree")
+                                        .then(Commands.argument("enabled", BooleanArgument.bool())
+                                                .executes(ctx -> {
+                                                    boolean en = BooleanArgument.getBool(ctx, "enabled");
+                                                    manager.getBuilderManager().setOperatorsBuildFree(en);
+                                                    return reply(ctx.getSource(), "BRAM_OP_FREE=" + en);
+                                                })
+                                        )
+                                )
                                 .then(Commands.literal("marker")
                                         .then(Commands.argument("player", StringArgument.word())
                                                 .then(Commands.argument("which", StringArgument.word())
@@ -985,6 +994,16 @@ public final class HumanAiCommands {
                                                                                             ctx.getSource().sendSuccess(() -> Component.literal(res), false);
                                                                                             return res.startsWith("ERR") ? 0 : 1;
                                                                                         })
+                                                                                        .then(Commands.literal("free")
+                                                                                                .executes(ctx -> doReply(ctx.getSource(), manager.getBuilderManager().startFreeJob(
+                                                                                                        ctx.getSource().getServer(),
+                                                                                                        StringArgument.getString(ctx, "bot"),
+                                                                                                        StringArgument.getString(ctx, "owner"),
+                                                                                                        StringArgument.getString(ctx, "mode"),
+                                                                                                        StringArgument.getString(ctx, "tier"),
+                                                                                                        StringArgument.getString(ctx, "blueprint"),
+                                                                                                        StringArgument.getString(ctx, "rotation")
+                                                                                                ))))
                                                                                         .then(Commands.argument("fee", IntegerArgument.integer(1, 100000))
                                                                                                 .then(Commands.argument("fromPack", BooleanArgument.bool())
                                                                                                         .executes(ctx -> doReply(ctx.getSource(), manager.getBuilderManager().startPaidJob(

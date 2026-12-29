@@ -153,6 +153,7 @@ public final class BuilderJobManager {
         int breakPause; // ticks after the block he is breaking
         final BondPolicy.Pace pace = new BondPolicy.Pace();
         int fee; // Emeralds paid for it, 0 when the director did not say
+        boolean free; // an operator's job: no fee, and what is missing is built all the same
         BlockPos digPos; // the block he has begun to break
         int stuckTicks;
         int stuckNoProgressTicks;
@@ -232,6 +233,25 @@ public final class BuilderJobManager {
 
     public void setBramContractV2Enabled(boolean enabled) {
         this.bramContractV2Enabled = enabled;
+    }
+
+    /** Levelling and building cost an operator no Emeralds, and missing materials never stop the work. */
+    private volatile boolean operatorsBuildFree = !"false".equalsIgnoreCase(System.getenv("MC1_BRAM_OP_FREE"));
+
+    public void setOperatorsBuildFree(boolean enabled) {
+        this.operatorsBuildFree = enabled;
+    }
+
+    /** Starts a job of an operator. Who is one the director knows (OPS_USERS): the server reads ops.json only when it starts. */
+    public String startFreeJob(
+            MinecraftServer server, String botName, String ownerName, String mode, String tier, String blueprintName, String rotationName
+    ) {
+        if (!operatorsBuildFree || !H6BramPolicy.canBeFree(mode)) return "ERR op_free_off";
+        String res = startJob(server, botName, ownerName, mode, tier, blueprintName, rotationName);
+        if (res.startsWith("ERR")) return res;
+        activeJobs.get(botName.toLowerCase(Locale.ROOT)).free = true;
+        jobsStateDirty = true;
+        return res;
     }
 
     public boolean isBramContractV2Enabled() {
@@ -831,6 +851,11 @@ public final class BuilderJobManager {
     public String estimateJob(MinecraftServer server, String ownerName, String mode, String blueprintName, String rotationName) {
         ServerPlayer owner = findPlayer(server, ownerName);
         if (owner == null) return "ERR offline";
+        String res = estimate(owner, mode, blueprintName, rotationName);
+        return res.startsWith("ESTIMATE") && operatorsBuildFree && H6BramPolicy.canBeFree(mode) ? res + " op_free=true" : res;
+    }
+
+    private String estimate(ServerPlayer owner, String mode, String blueprintName, String rotationName) {
         String ownerDim = owner.level().dimension().identifier().toString();
         String oKey = owner.getScoreboardName().toLowerCase(Locale.ROOT);
         Selection sel = selections.get(oKey);
@@ -991,7 +1016,7 @@ public final class BuilderJobManager {
             need.put(job.bridgeMaterial, rest[0]);
             need.put("torch", rest[1]);
         }
-        return "MISSING " + missingMaterials(level, findPlayer(server, job.ownerName), job.ownerName.toLowerCase(Locale.ROOT),
+        return "MISSING" + (job.free ? " free=true " : " ") + missingMaterials(level, findPlayer(server, job.ownerName), job.ownerName.toLowerCase(Locale.ROOT),
                 job.anchor, job.queue, need, job.mode.equals("FLATTEN"));
     }
 
@@ -1938,7 +1963,7 @@ public final class BuilderJobManager {
                 }
             }
         }
-        if (digs && !storeItems(level, job, Block.getDrops(dug, level, next.pos, null, null, ItemStack.EMPTY))) {
+        if (digs && !storeItems(level, job, Block.getDrops(dug, level, next.pos, null, null, ItemStack.EMPTY)) && !job.free) {
             pauseAt(server, job, job.storeChests.isEmpty() ? "no_chest" : "chest_full", job.anchor,
                     job.storeChests.isEmpty() ? "place a chest within 12 blocks of here for what gets dug up" : "the chests here are full");
             return;
@@ -1963,6 +1988,7 @@ public final class BuilderJobManager {
                 placing = Blocks.COBBLESTONE.defaultBlockState();
                 paid = true;
             }
+            paid |= job.free; // what is there was used first
             if (!paid && job.bridge != null && next.requiredItem == Items.TORCH) {
                 job.queue.pollFirst(); // lights are optional
                 job.doneOps++;
@@ -2928,6 +2954,7 @@ public final class BuilderJobManager {
                 jTag.putString("tier", job.tier);
                 jTag.putInt("ticksPerOp", job.ticksPerOp);
                 jTag.putInt("fee", job.fee);
+                jTag.putBoolean("free", job.free);
                 jTag.putInt("ax", job.anchor.getX());
                 jTag.putInt("ay", job.anchor.getY());
                 jTag.putInt("az", job.anchor.getZ());
@@ -3082,6 +3109,7 @@ public final class BuilderJobManager {
                 );
                 job.totalOps = jTag.getIntOr("totalOps", 0);
                 job.fee = jTag.getIntOr("fee", 0);
+                job.free = jTag.getBooleanOr("free", false);
                 job.doneOps = jTag.getIntOr("doneOps", 0);
                 job.reclaimedFill = jTag.getIntOr("reclaimedFill", 0);
                 job.paused = true;

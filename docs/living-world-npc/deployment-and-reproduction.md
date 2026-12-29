@@ -55,6 +55,7 @@ AI_WORKER_DORIN=false
 AI_WORKER_KESTREL=false
 AI_COMPANION_V2=false
 BRAM_CONTRACT_V2=false
+MC1_BRAM_OP_FREE=true
 # Mira categories YAML: ai-director/personas/mira_categories.yaml (synced via `humanai mira synccats`)
 # Tomas forced chunks: auto-released via `humanai tomas releaseall` when AI_WORKER_TOMAS=false
 # Odette broker config: configured in ai-director/personas/workers.yaml (synced via `humanai odette flag` & `synccfg`)
