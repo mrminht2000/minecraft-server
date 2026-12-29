@@ -6742,24 +6742,24 @@ class WorldDirector(
                 return self._msg(f"builder_bridge_{code}"), "", []
             return *self._builder_estimate_error_speech(p, mode, what, est), []
         ops = int(fields["ops"])
-        free = fields.get("free") == "true"  # the mod's word: an operator pays nothing and brings nothing
-        fee, disc = (0, 0) if free else await self._compute_builder_fee(p, ops, tier)
-        if agreed and agreed["fee"] and ops <= agreed.get("ops", 0):
+        free = fields.get("free") == "true"  # the mod's word: an operator hears the price and pays nothing
+        fee, disc = await self._compute_builder_fee(p, ops, tier)
+        if agreed and ops <= agreed.get("ops", 0):
             fee = min(fee, agreed["fee"])  # the price stands, whatever became of the discount since
         # Dearer or at another place than agreed: that needs a new yes
-        if agreed and fee <= agreed["fee"] and fields.get("start") == agreed["start"]:
+        if agreed and (free or (fee <= agreed["fee"] and not agreed.get("free"))) and fields.get("start") == agreed["start"]:
             ok_job, job_res = await self._charge_and_start_builder(
-                p, fee, f"humanai builder start Bram {p} {mode} {tier} {what} {rot}"
+                p, 0 if free else fee, f"humanai builder start Bram {p} {mode} {tier} {what} {rot}"
             )
             if ok_job:
                 self._builder_quotes.pop(p.lower(), None)
-                price = f"-{fee}E{f' (-{disc}%)' if disc else ''}" if fee else "No charge"
+                price = f"-{fee}E{f' (-{disc}%)' if disc else ''}" if not free else "No charge"
                 return speech, f"{price} • {job_res}", []
             self._ask_builder(p, agreed)  # with the Emeralds or the chest in place a second yes is enough
             return self._msg("builder_job_failed"), self._humanize_system_note(job_res), []
         if ask:
             self._ask_builder(p, {
-                "tool": tool, "args": args, "fee": fee, "ops": ops, "start": fields.get("start"), "expires_at": time.time() + _BUILDER_QUOTE_SEC,
+                "tool": tool, "args": args, "fee": fee, "free": free, "ops": ops, "start": fields.get("start"), "expires_at": time.time() + _BUILDER_QUOTE_SEC,
             })
         # Placing takes the tier's time per block, less for a friend; digging what his tools need for it, as the mod counted
         # it for this player; walking about 5 blocks a second
@@ -6776,14 +6776,16 @@ class WorldDirector(
             length=fields.get("length", "?"), size=(fields.get("size") or size or "the marked ground").replace("x", " by "),
             mats=", ".join(kinds), start=fields.get("start", "the first corner").replace(",", " "),
         )
-        missing = [self._msg("builder_free")] if free else self._missing_lines(fields, p)
-        if free or fields.get("missing") == "none":
+        missing = self._missing_lines(fields, p)
+        if fields.get("missing") == "none":
             quote = quote.split("\n")[0]  # nothing to put into a chest any more
         more = missing if missing or mode == "bridge" else [  # an older server mod only knows the full list
             ("Materials: " if i == 0 else "") + ", ".join(kinds[i : i + 12]) for i in range(0, len(kinds), 12)
         ]
         if free and mode != "blueprint":
-            more.append(self._msg("builder_free_dug", start=fields.get("start", "the start").replace(",", " ")))
+            more.append(self._msg("builder_free_dug"))
+        if free and "missing" not in fields:  # nothing to fill or build, so the count did not say it
+            more.append(self._msg("builder_free"))
         if mode == "blueprint" and fields.get("start"):
             far, way = self._way_to(fields["start"], p)
             if far > 16:  # the corner of an older job, or of a farmer's field
@@ -6813,8 +6815,9 @@ class WorldDirector(
         if "missing" not in fields:
             return []
         kinds = self._material_kinds(fields["missing"])
+        free = [self._msg("builder_free")] if fields.get("free") == "true" else []
         if not kinds:
-            return [self._msg("builder_all_there")]
+            return [self._msg("builder_all_there"), *free]
         rest = safe_int(fields.get("missing_kinds"), 0) - len(kinds)
         more = f" {self._msg('builder_missing_more', n=rest)}" if rest > 0 else ""
         lines = [self._msg("builder_missing", items=", ".join(kinds)) + more]
@@ -6823,7 +6826,7 @@ class WorldDirector(
             lines.append(self._msg(
                 "builder_saw_chests" if seen else "builder_saw_no_chest", n=seen, start=near.replace(",", " "), way=self._way_to(near, player)[1]
             ))
-        return lines
+        return lines + free
 
     def _way_to(self, cell: str, player: str) -> tuple[int, str]:
         """ "4,63,11" from where the player stands: 41, "41 blocks west"."""

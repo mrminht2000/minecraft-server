@@ -372,17 +372,15 @@ class TestH6BramV2(unittest.IsolatedAsyncioTestCase):
             _, cmds = await turn("@bram flatten")
             self.assertEqual(cmds, [], "one job at a time")
 
-    async def test_an_operator_pays_nothing_and_brings_nothing(self) -> None:
+    async def test_an_operator_hears_it_all_and_pays_nothing(self) -> None:
         for v2 in (False, True):
             inv = {"P01": {"minecraft:emerald": 50}}
             d, rc, turn = await self._bram_chat(v2, {"status": "IDLE"}, inv)
             rc.replies["humanai builder estimate "] = (
                 "ESTIMATE ops=1400 start=7,64,9 size=20x9x20 missing=dirt:90 chests=0 near=7,64,9 mats=none free=true")
             text, _ = await turn("@bram flatten")
-            for part in ("0 Emeralds", "no materials", "is lost unless a chest", "Shall I start?"):
+            for part in ("100 Emeralds", "Still missing: 90 dirt", "I see no chest", "You are an operator: no Emeralds", "Shall I start?"):
                 self.assertIn(part, text)
-            for part in ("Still missing", "I need a chest", "I see no chest"):
-                self.assertNotIn(part, text)
             rc.log.clear()
             text, cmds = await turn("@bram yes")
             self.assertEqual(cmds[-1], "start Bram P01 flatten grandmaster none north")
@@ -400,6 +398,7 @@ class TestH6BramV2(unittest.IsolatedAsyncioTestCase):
         text, cmds = await turn("@bram yes")
         self.assertFalse(any(c.startswith("start") for c in cmds), cmds)
         self.assertIn("100 Emeralds", text)
+        self.assertNotIn("operator", text)
         self.assertEqual(inv["P01"], {"minecraft:emerald": 200})
 
     async def test_flatten_by_size_says_what_he_really_does(self) -> None:

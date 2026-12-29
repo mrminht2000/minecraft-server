@@ -156,7 +156,7 @@ public final class BuilderJobManager {
         int breakPause; // ticks after the block he is breaking
         final BondPolicy.Pace pace = new BondPolicy.Pace();
         int fee; // Emeralds paid for it, 0 when the director did not say
-        boolean free; // an operator's job: nothing is paid and no material is taken
+        boolean free; // an operator's job: no fee, and what is missing is built all the same
         BlockPos digPos; // the block he has begun to break
         int stuckTicks;
         int stuckNoProgressTicks;
@@ -238,7 +238,7 @@ public final class BuilderJobManager {
         this.bramContractV2Enabled = enabled;
     }
 
-    /** Levelling and building cost an operator neither Emeralds nor materials. */
+    /** Levelling and building cost an operator no Emeralds, and missing materials never stop the work. */
     private volatile boolean operatorsBuildFree = !"false".equalsIgnoreCase(System.getenv("MC1_BRAM_OP_FREE"));
 
     public void setOperatorsBuildFree(boolean enabled) {
@@ -1007,14 +1007,13 @@ public final class BuilderJobManager {
         ActiveJob job = activeJobs.get(botName.toLowerCase(Locale.ROOT));
         ServerLevel level = job == null ? null : resolveLevel(server, job.dimId);
         if (level == null) return "IDLE";
-        if (job.free) return "MISSING missing=none";
         Map<String, Integer> need = new HashMap<>();
         if (job.bridge != null) {
             int[] rest = bridgeNeeds(level, job.bridge, job.bridgeNext);
             need.put(job.bridgeMaterial, rest[0]);
             need.put("torch", rest[1]);
         }
-        return "MISSING " + missingMaterials(level, findPlayer(server, job.ownerName), job.ownerName.toLowerCase(Locale.ROOT),
+        return "MISSING" + (job.free ? " free=true " : " ") + missingMaterials(level, findPlayer(server, job.ownerName), job.ownerName.toLowerCase(Locale.ROOT),
                 job.anchor, job.queue, need, job.mode.equals("FLATTEN"));
     }
 
@@ -1972,7 +1971,7 @@ public final class BuilderJobManager {
         BlockState placing = next.targetState;
         // The same block turned or joined another way (a fence, a stair) is already paid for
         boolean onlyTurned = "BLUEPRINT".equals(job.mode) && dug.is(next.targetState.getBlock()) && pieces(dug) == pieces(next.targetState);
-        if (next.consumeMaterial && !job.free && !onlyTurned && next.requiredItem != null && next.requiredItem != Items.AIR) {
+        if (next.consumeMaterial && !onlyTurned && next.requiredItem != null && next.requiredItem != Items.AIR) {
             ServerPlayer owner = findPlayer(server, job.ownerName);
             boolean paid = false;
             if (job.mode.equals("FLATTEN") && job.reclaimedFill > 0) {
@@ -1987,6 +1986,7 @@ public final class BuilderJobManager {
                 placing = Blocks.COBBLESTONE.defaultBlockState();
                 paid = true;
             }
+            paid |= job.free; // what is there was used first
             if (!paid && job.bridge != null && next.requiredItem == Items.TORCH) {
                 job.queue.pollFirst(); // lights are optional
                 job.doneOps++;
