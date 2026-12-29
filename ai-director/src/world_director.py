@@ -88,6 +88,7 @@ from .quest_ledger import (
 )
 from .worker_chat import (
     WorkerChatContext,
+    asks_bond,
     asks_companion_status,
     ends_companion_contract,
     is_asking,
@@ -107,7 +108,7 @@ from .worker_chat import (
 )
 from .spar_desk import SparMixin, yields_spar
 from .worker_config import WorkerConfigCatalog
-from .worker_desk import _CONFIRM_SEC, _UNKNOWN_COMMAND, WorkerDeskMixin, parse_record
+from .worker_desk import _CONFIRM_SEC, _MAX_BRAM_DISCOUNT, _UNKNOWN_COMMAND, BRAM_TOOLS, WorkerDeskMixin, parse_record
 
 # A Bell keeps new PvP NPCs from appearing within this many blocks (D5: running fights continue).
 BELL_SPAWN_RADIUS = 64
@@ -5927,27 +5928,26 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         wares_rule = "" if is_traitor else self._format_merchant_wares_prompt(cfg)
         move_rule = "" if is_traitor else MERCHANT_MOVE_RULE
         if npc_id == "barnaby" and self.settings.worker_mira and not is_traitor:
-            mira_rate = self.worker_catalog.get_price("mira", "stacks_per_emerald", 54)
+            mira_rate = (await self._unit_rates(player, "mira"))["stacks_per_emerald"]
             wares_rule += (
                 f"\n- You may also offer hiring Mira the Royal Quartermaster ({mira_rate} stacks/Emerald) "
                 "using tool {\"tool\":\"hire_mira\",\"args\":{}} when the player asks for storage sorting help.\n"
             )
         if npc_id == "freya" and self.settings.worker_tomas and not is_traitor:
-            crop_rate = self.worker_catalog.get_price("tomas", "crops_per_emerald", 128)
-            animal_rate = self.worker_catalog.get_price("tomas", "animals_per_emerald", 16)
+            rates = await self._unit_rates(player, "tomas")
             wares_rule += (
-                f"\n- You may also offer hiring Tomas the Harvestwarden ({crop_rate} crops/Emerald, {animal_rate} animals/Emerald) "
+                f"\n- You may also offer hiring Tomas the Harvestwarden ({rates['crops_per_emerald']} crops/Emerald, {rates['animals_per_emerald']} animals/Emerald) "
                 "using tool {\"tool\":\"hire_tomas\",\"args\":{}} when the player asks for farming or herd-tending help.\n"
             )
         if npc_id == "orin" and self.settings.worker_dorin and not is_traitor:
-            bpe = self.worker_catalog.get_price("dorin", "blocks_per_emerald", 128)
+            bpe = (await self._unit_rates(player, "dorin"))["blocks_per_emerald"]
             wares_rule += (
                 f"\n- You may also offer hiring Dorin Deepdelve ({bpe} blocks/Emerald, optional ore fees 16/8/1) "
                 "using tool {\"tool\":\"hire_dorin\",\"args\":{}} when the player asks for tunnel mining help.\n"
             )
         if npc_id == "aldric" and self.settings.worker_kestrel and not is_traitor:
             wares_rule += (
-                f"\n- You may also offer hiring Kestrel the Farstrider ({self._worker_quote('kestrel')}) "
+                f"\n- You may also offer hiring Kestrel the Farstrider ({await self._worker_quote(player, 'kestrel')}) "
                 "using tool {\"tool\":\"hire_kestrel\",\"args\":{}} when the player asks for scouting, maps, or guidance.\n"
             )
         if npc_id == "thorne" and not is_traitor:
@@ -6275,16 +6275,18 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             await self.start_ascension_trial(player, message=message)
 
     async def _compute_builder_fee(self, player: str, ops: int, tier: str) -> tuple[int, int]:
-        """Scale Emerald labor fee by block count, builder skill tier, and friendship with Master Cedric!"""
+        """Emerald labor fee by block count and skill tier, less for friends of Master Cedric and of Bram himself."""
         per_em = {"apprentice": 40.0, "journeyman": 25.0, "grandmaster": 14.0}.get(tier, 25.0)
         min_fee = {"apprentice": 4, "journeyman": 8, "grandmaster": 14}.get(tier, 8)
         base = max(min_fee, math.ceil(max(1, ops) / per_em))
+        disc_pct = min(_MAX_BRAM_DISCOUNT, await self._cedric_discount(player) + (await self._bond(player, "bram")).get("off", 0))
+        return max(2, -(-base * (100 - disc_pct) // 100)), disc_pct
+
+    async def _cedric_discount(self, player: str) -> int:
         rel = await self.memory.get_relationship("cedric", player)
         rep = await self.memory.get_reputation(player)
         trust = int(rel.get("trust_score", 0))
-        disc_pct = 30 if (trust >= 40 or rep >= 40) else (20 if (trust >= 20 or rep >= 20) else (10 if trust >= 10 else 0))
-        final_fee = max(2, math.ceil(base * (100 - disc_pct) / 100.0))
-        return final_fee, disc_pct
+        return 30 if (trust >= 40 or rep >= 40) else (20 if (trust >= 20 or rep >= 20) else (10 if trust >= 10 else 0))
 
     @npc_operation
     async def _hire_builder(self, player: str, tier: str) -> tuple[bool, str]:
@@ -6357,9 +6359,10 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             await self._worker_say(p, "bram", question)
             self._update_chat_session(player, "builder", "bram", "", time.time())
         await self.memory.touch_relationship("cedric", player, trust_delta=4)
-        speed_lbl = {"apprentice": "0.8 blk/s", "journeyman": "1.7 blk/s", "grandmaster": "4.0 blk/s"}.get(tier, "1.7 blk/s")
+        fast = (await self._bond(p, "bram")).get("fast", 0)
+        blocks_sec = {"apprentice": 0.8, "journeyman": 1.7, "grandmaster": 4.0}.get(tier, 1.7) * (100 + fast) / 100
         return True, (
-            f"Bram ({tier.title()}, {speed_lbl}) arrived! Right-click corners with Surveyor's Wand, then say "
+            f"Bram ({tier.title()}, {blocks_sec:.1f} blk/s) arrived! Right-click corners with Surveyor's Wand, then say "
             f"'@bram flatten', '@bram blueprints', '@bram build watchtower', or '@bram move here'!"
         )
 
@@ -6388,10 +6391,11 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             "system_prompt": "You are Bram the Guild Master Builder.",
         })
 
-        # Gather rich live builder context (blueprint catalog, job status, Cedric friendship discount)
+        # Gather rich live builder context (blueprint catalog, job status, discount)
         bp_list_raw = await self.rcon.command("humanai builder list")
         status_raw = await self.rcon.command("humanai builder status Bram")
         _, disc_pct = await self._compute_builder_fee(p, 100, tier)
+        bond_line = await self._bond_line(p, "bram")
         custom_bps: list[str] = []
         m_cust = re.search(r"custom=([^\s]+)", bp_list_raw or "")
         if m_cust and m_cust.group(1) != "none":
@@ -6423,7 +6427,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         user_ctx = (
             f"Player: {player}\n"
             f"Live Builder Context:\n"
-            f"- Current Tier: {tier.title()} | Cedric Friendship Discount: -{disc_pct}%\n"
+            f"- Current Tier: {tier.title()} | Discount for this player: -{disc_pct}%\n"
+            f"- How close you and the player are: {bond_line or 'unknown'}\n"
             f"- Current Job Status: {status_raw}\n"
             f"{inter_line}"
             f"- Available Blueprints: {bp_list_raw}\n"
@@ -6454,6 +6459,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                 decision = NpcDecision(self._msg("builder_outline"), "friendly", "show_outline", {}, 0, "")
             elif wants_wand(message):
                 decision = NpcDecision("", "friendly", "give_wand", {}, 0, "")
+            elif bond_line and asks_bond(message):
+                decision = NpcDecision(bond_line, "friendly", "none", {}, 0, "")
             else:
                 decision = await self.brain.decide(
                     system_prompt=self.lore.prompt_block("bram") + b_cfg["system_prompt"] + CONVERSATION_STYLE_RULE,
@@ -6534,6 +6541,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
                 more_lines = [ln for ln in await self._bram_missing_lines(p) if ln != self._msg("builder_all_there")]
             if v2 and (question := await self._bram_asks(p)):
                 more_lines += question.split("\n")
+            if bond_line:
+                more_lines.append(bond_line)
         elif tool == "show_missing":
             more_lines = await self._bram_missing_lines(p) or [self._builder_status_text(status_raw or "")]
         elif tool == "show_outline":
@@ -6639,6 +6648,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             return *self._builder_estimate_error_speech(p, mode, what, est), []
         ops = int(fields["ops"])
         fee, disc = await self._compute_builder_fee(p, ops, tier)
+        if agreed and ops <= agreed.get("ops", 0):
+            fee = min(fee, agreed["fee"])  # the price stands, whatever became of the discount since
         # Dearer or at another place than agreed: that needs a new yes
         if agreed and fee <= agreed["fee"] and fields.get("start") == agreed["start"]:
             ok_job, job_res = await self._charge_and_start_builder(
@@ -6651,12 +6662,15 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             return self._msg("builder_job_failed"), self._humanize_system_note(job_res), []
         if ask:
             self._ask_builder(p, {
-                "tool": tool, "args": args, "fee": fee, "start": fields.get("start"), "expires_at": time.time() + _BUILDER_QUOTE_SEC,
+                "tool": tool, "args": args, "fee": fee, "ops": ops, "start": fields.get("start"), "expires_at": time.time() + _BUILDER_QUOTE_SEC,
             })
-        # Placing takes the tier's time per block, digging what his tools need for it, walking about 5 blocks a second
+        # Placing takes the tier's time per block, less for a friend; digging what his tools need for it, as the mod counted
+        # it for this player; walking about 5 blocks a second
+        bond = await self._bond(p, "bram")
         dig = [int(t) for t in fields.get("dig", "").split("/") if t.isdigit()]  # an older server mod counts all alike
         ticks = (safe_int(fields.get("place"), 0) if dig else ops) * {"apprentice": 24, "journeyman": 12, "grandmaster": 5}.get(tier, 12)
-        seconds = (ticks + (dig[{"apprentice": 0, "journeyman": 1, "grandmaster": 3}.get(tier, 1)] if len(dig) > 3 else 0)) / 20
+        ticks = ticks * 100 / (100 + bond.get("fast", 0))
+        seconds = (ticks + (dig[max(BRAM_TOOLS.get(tier, 1), bond.get("level", 0))] if len(dig) > 4 else 0)) / 20
         seconds += safe_int(fields.get("walk"), 0) / 5.0
         span = f"{max(1, round(seconds / 60))} min" if seconds < 5400 else f"{seconds / 3600:.1f} hours"
         kinds = self._material_kinds(fields.get("mats", ""))
@@ -6972,6 +6986,7 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
             "player": p, "fee": fee, "paybox": True,
             **{step: self.memory.new_token() for step in ("charge", "start", "refund")},
         }
+        counts = bool(await self._bond(p, "bram"))  # the mod keeps count of what Bram was paid and what went back
         # Saved before the job starts (v2: before any Emerald moves): `_tick_builder_contracts` settles a lost reply later.
         if self.settings.bram_contract_v2:
             self._builder_charges[entry["start"]] = entry
@@ -6988,6 +7003,8 @@ class WorldDirector(SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsM
         if info is not None:
             info["job_fee"] = fee  # what a later cancel gives back in part
             await self._persist_active_builders()
+        if counts:
+            cmd = f"{cmd} {fee} {str(not entry['paybox']).lower()}"
         started, res = await self._run_once(entry["start"], cmd)
         if started is None:
             return False, self._msg("ledger_pending")

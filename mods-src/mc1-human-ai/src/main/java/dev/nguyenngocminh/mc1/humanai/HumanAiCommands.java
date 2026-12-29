@@ -876,6 +876,19 @@ public final class HumanAiCommands {
                                                                                             ctx.getSource().sendSuccess(() -> Component.literal(res), false);
                                                                                             return res.startsWith("ERR") ? 0 : 1;
                                                                                         })
+                                                                                        .then(Commands.argument("fee", IntegerArgument.integer(1, 100000))
+                                                                                                .then(Commands.argument("fromPack", BooleanArgument.bool())
+                                                                                                        .executes(ctx -> doReply(ctx.getSource(), manager.getBuilderManager().startPaidJob(
+                                                                                                                ctx.getSource().getServer(),
+                                                                                                                StringArgument.getString(ctx, "bot"),
+                                                                                                                StringArgument.getString(ctx, "owner"),
+                                                                                                                StringArgument.getString(ctx, "mode"),
+                                                                                                                StringArgument.getString(ctx, "tier"),
+                                                                                                                StringArgument.getString(ctx, "blueprint"),
+                                                                                                                StringArgument.getString(ctx, "rotation"),
+                                                                                                                IntegerArgument.getInteger(ctx, "fee"),
+                                                                                                                BooleanArgument.getBool(ctx, "fromPack")
+                                                                                                        )))))
                                                                                 )
                                                                         )
                                                                 )
@@ -895,7 +908,7 @@ public final class HumanAiCommands {
                                 .then(Commands.literal("cancel")
                                         .then(Commands.argument("bot", StringArgument.word())
                                                 .executes(ctx -> {
-                                                    int unbuilt = manager.getBuilderManager().cancelJob(ctx.getSource().getServer(), StringArgument.getString(ctx, "bot"));
+                                                    int unbuilt = manager.getBuilderManager().cancelPaidJob(ctx.getSource().getServer(), StringArgument.getString(ctx, "bot"));
                                                     ctx.getSource().sendSuccess(() -> Component.literal("CANCELLED unbuilt=" + unbuilt), false);
                                                     return 1 + unbuilt; // the caller refunds this share; 1 alone means nothing
                                                 })
@@ -1890,6 +1903,13 @@ public final class HumanAiCommands {
                                     ctx.getSource().sendSuccess(() -> Component.literal(res), false);
                                     return res.startsWith("ERR") ? 0 : 1;
                                 })))
+                .then(Commands.literal("bond")
+                        .then(Commands.argument("workerType", StringArgument.word())
+                                .then(Commands.argument("owner", StringArgument.word())
+                                        .executes(ctx -> doReply(ctx.getSource(), wm.bondLine(
+                                                StringArgument.getString(ctx, "workerType"),
+                                                StringArgument.getString(ctx, "owner")
+                                        ))))))
                 .then(Commands.literal("called")
                         .then(Commands.argument("id", StringArgument.word())
                                 .executes(ctx -> doReply(ctx.getSource(), wm.calledByOwner(StringArgument.getString(ctx, "id"))))))

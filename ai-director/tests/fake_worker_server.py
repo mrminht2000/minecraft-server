@@ -8,6 +8,9 @@ from typing import Any
 from tests.fakes import FakeRcon, default_rcon_replies
 
 
+BOND_FROM = (0, 32, 128, 384, 1024)
+
+
 class WorkerServer(FakeRcon):
     """Answers `humanai worker|mira|tomas|odette|dorin|kestrel ...` from state; everything else like FakeRcon."""
 
@@ -38,6 +41,8 @@ class WorkerServer(FakeRcon):
         self.look: dict[str, str] = {}  # player -> the cells he looks at, "x,y,z/x,y,z" for a double chest
         self.feet: dict[str, str] = {}
         self.knows_caving = True  # False: a server mod from before Dorin went caving
+        self.knows_bonds = True  # False: a server mod from before workers knew their employers
+        self.bonds: dict[str, int] = {}  # "type:owner" -> Emeralds paid
         self.cave = {"fee": 0, "paid": 0, "ore": 0, "torches": 0, "bond": 10, "free": "true"}
 
     async def command(self, cmd: str) -> str:
@@ -121,6 +126,14 @@ class WorkerServer(FakeRcon):
             self.bot_names[w[2]] = w[1]
         if op in {"config", "syncprices", "register", "unregister"}:
             return "OK"
+        if op == "bond":
+            if not self.knows_bonds:
+                return "Unknown or incomplete command, see below for error"
+            points = self.bonds.get(f"{w[1]}:{w[2].lower()}", 0)
+            level = sum(points >= n for n in BOND_FROM[1:])
+            c = self.contracts.get(f"{w[1]}-{w[2].lower()}")
+            return (f"BOND type={w[1]} owner={w[2]} points={points} level={level} off={5 * level} fast={10 * level} "
+                    f"next={BOND_FROM[level + 1] if level < 4 else 0} mult={round(100 * float(c['mult'])) if c else 100}")
         c = self.contracts.get(w[1])
         if c is None:
             return "ERR not_found"

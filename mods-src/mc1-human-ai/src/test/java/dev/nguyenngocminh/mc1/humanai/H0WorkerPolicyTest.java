@@ -120,10 +120,10 @@ public final class H0WorkerPolicyTest {
         checkEq("mult_0_existing_is_1x", 1.0, H0WorkerPolicy.priceMultiplier(0, 50));
         checkEq("mult_1_existing_is_1_5x", 1.5, H0WorkerPolicy.priceMultiplier(1, 50));
         checkEq("mult_2_existing_is_2x", 2.0, H0WorkerPolicy.priceMultiplier(2, 50));
-        checkEq("units_128_at_1x", 128, H0WorkerPolicy.effectiveUnitsPerEmerald(128, 1.0));
-        checkEq("units_128_at_1_5x_is_85", 85, H0WorkerPolicy.effectiveUnitsPerEmerald(128, 1.5));
-        checkEq("units_128_at_2x_is_64", 64, H0WorkerPolicy.effectiveUnitsPerEmerald(128, 2.0));
-        checkEq("units_floor_never_zero", 1, H0WorkerPolicy.effectiveUnitsPerEmerald(1, 5.0));
+        checkEq("units_128_at_1x", 128, BondPolicy.unitsPerEmerald(128, 1.0, 0));
+        checkEq("units_128_at_1_5x_is_85", 85, BondPolicy.unitsPerEmerald(128, 1.5, 0));
+        checkEq("units_128_at_2x_is_64", 64, BondPolicy.unitsPerEmerald(128, 2.0, 0));
+        checkEq("units_floor_never_zero", 1, BondPolicy.unitsPerEmerald(1, 5.0, 0));
         checkEq("trip_price_ceil_1_5x", 5, H0WorkerPolicy.effectiveTripCost(3, 1.5)); // 4.5 -> 5
         checkEq("trip_price_1x", 3, H0WorkerPolicy.effectiveTripCost(3, 1.0));
         checkEq("recalc_only_decreases", 1.0, H0WorkerPolicy.recalcDownwardOnly(1.5, 1.0));
