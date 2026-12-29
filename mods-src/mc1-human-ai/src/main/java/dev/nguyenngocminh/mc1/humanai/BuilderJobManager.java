@@ -152,6 +152,7 @@ public final class BuilderJobManager {
         int opCooldown;
         int breakPause; // ticks after the block he is breaking
         final BondPolicy.Pace pace = new BondPolicy.Pace();
+        int sods; // of totalOps: grass turned into dirt, which nobody pays for
         int fee; // Emeralds paid for it, 0 when the director did not say
         boolean free; // an operator's job: no fee, and what is missing is built all the same
         BlockPos digPos; // the block he has begun to break
@@ -1391,6 +1392,7 @@ public final class BuilderJobManager {
         );
         job.queue.addAll(planned);
         job.totalOps = planned.size();
+        job.sods = (int) planned.stream().filter(BuilderJobManager::laysSod).count();
         if (offer != null) {
             job.bridge = offer.plan();
             job.bridgeMaterial = offer.material().block();
@@ -1497,7 +1499,11 @@ public final class BuilderJobManager {
                 savePersistedJobs(server);
             }
         }
-        return job == null ? 0 : H6BramPolicy.unbuiltShare(job.doneOps, job.totalOps);
+        if (job == null) return 0;
+        // The grass comes last and is free: when only that is left, all the paid work is done
+        int paid = job.sods > 0 ? job.totalOps - job.sods : 0;
+        return paid > 0 ? H6BramPolicy.unbuiltShare(paid - (int) job.queue.stream().filter(op -> !laysSod(op)).count(), paid)
+                : H6BramPolicy.unbuiltShare(job.doneOps, job.totalOps);
     }
 
     public void onAfterWorldSave(MinecraftServer server) {
@@ -3121,6 +3127,7 @@ public final class BuilderJobManager {
                 jTag.putString("tier", job.tier);
                 jTag.putInt("ticksPerOp", job.ticksPerOp);
                 jTag.putInt("fee", job.fee);
+                jTag.putInt("sods", job.sods);
                 jTag.putBoolean("free", job.free);
                 jTag.putInt("ax", job.anchor.getX());
                 jTag.putInt("ay", job.anchor.getY());
@@ -3277,6 +3284,7 @@ public final class BuilderJobManager {
                 job.totalOps = jTag.getIntOr("totalOps", 0);
                 job.fee = jTag.getIntOr("fee", 0);
                 job.free = jTag.getBooleanOr("free", false);
+                job.sods = jTag.getIntOr("sods", 0);
                 job.doneOps = jTag.getIntOr("doneOps", 0);
                 job.reclaimedFill = jTag.getIntOr("reclaimedFill", 0);
                 job.paused = true;

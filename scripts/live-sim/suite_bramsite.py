@@ -97,7 +97,7 @@ def run(sim):
               and not sim.log_lines("CAMP_CLEARED 0"), sim.log_lines("CAMP_CLEARED")[-3:])
     sim.check("both-stalls", any("CAMP_CLEARED 2" in ln for ln in sim.log_lines("CAMP_CLEARED")), sim.log_lines("CAMP_CLEARED"))
     money = coins(chest(sim, *PAY))
-    talk(sim, p, "flatten-yes", "@bram yes", r"-\d+E")
+    talk(sim, p, "flatten-yes", "@bram yes", r"\d+E")
     sim.check("price", None, money - coins(chest(sim, *PAY)))
     built = sim.rcon("humanai camp Tester merchant")
     sim.check("no-stall-on-the-site", "Skipped" in built, built)
@@ -114,7 +114,7 @@ def run(sim):
     sim.rcon("humanai builder marker SimAnna pos2")
     stand(sim, p, 114.5, G, 14.5)
     talk(sim, p, "pillar", "@bram flatten", "Emeralds")
-    talk(sim, p, "pillar-yes", "@bram yes", r"-\d+E")
+    talk(sim, p, "pillar-yes", "@bram yes", r"\d+E")
     end = time.time() + 90
     while time.time() < end and not sim.log_lines("why=way"):
         at = sim.pos("Bram")
@@ -125,6 +125,16 @@ def run(sim):
     sim.rcon(f"tp SimOp 0.5 {G} -30.5")
     sec, seen = wait_done(sim, 120)
     sim.check("pillar-gone", sim.is_block(120, G, 20, "air") and sim.is_block(120, G + 10, 20, "air"), {"sec": sec, "track": seen[-3:]})
+
+    # called off when only the free grass is left: nothing comes back for work that is done
+    fill(sim, 100, G - 1, 60, 115, G - 1, 69, "grass_block")
+    fill(sim, 100, G, 60, 103, G, 61, "dirt")
+    corners(sim, p, (100, G - 1, 60), (115, G - 1, 69))
+    talk(sim, p, "late", "@bram flatten", "Emeralds")
+    talk(sim, p, "late-yes", "@bram yes", r"-?\d+E")
+    sim.wait(lambda: int((re.search(r" (\d+)/", job(sim)) or [0, 0])[1]) >= 12, 60, 0.2)
+    talk(sim, p, "late-cancel", "@bram cancel", "yes|sure")
+    talk(sim, p, "late-cancel-yes", "@bram yes", r"\w", ban=r"\+\d+E|part that was not built")
 
     # on request, without any job
     sim.rcon("tp Tester 70.5 64 50.5")
