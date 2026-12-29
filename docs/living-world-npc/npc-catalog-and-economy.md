@@ -184,7 +184,7 @@ flowchart TD
   - **Ba cách đánh** (bậc II–V). Người chơi chưa nói thì người mở hỏi; "yes" là theo lượt. Cách đã chọn được nhớ cùng Trial, nên thua, rời đi hay khởi động lại đều đánh tiếp đúng cách đó:
     - **Theo lượt** ("in waves", "in turns", "luân phiên", "theo đợt"): như bảng trên.
     - **Đánh tay đôi** ("one on one", "1v1", "từng người một", "đánh tay đôi", "1 chọi 1"): từng đối thủ một, nghỉ `20s` trước mỗi người, không ai vào giữa chừng. Thưởng và mục tiêu thắng như theo lượt, sức từng đối thủ tính riêng (`DUEL_SHARE`). Bậc IV hai cách này giống nhau nên chỉ hỏi "one on one" hay "all at once".
-    - **Tất cả cùng lúc** ("all at once", "tất cả cùng lúc"): thưởng thêm: II `3` kim cương + `1` táo vàng, III `4` kim cương + `2` táo vàng, IV `2` Netherite Scrap, V `1` Netherite Ingot + `1` khối kim cương.
+    - **Tất cả cùng lúc** ("all at once", "tất cả cùng lúc"): thưởng thêm: II `3` kim cương + `1` táo vàng, III `4` kim cương + `2` táo vàng, IV `2` Netherite Scrap, V `1` Netherite Ingot + `1` khối kim cương. Bậc V nên đi từ 2 người: đánh một mình khi giả lập thua cả 20 trận, và người mở nói trước điều này.
     - Thời gian chờ `24 giờ` sau khi thắng và luật "trang bị một lần mỗi ngày" tính chung cho cả ba cách.
   - **Đông người**: mod thêm cho từng NPC `40%` máu gốc khi có thêm một người thật sự đánh nó (từ `4` sát thương), kể cả NPC vào sau như Duskshot. Người đứng xem, AFK, spectator không tính. Không bao giờ bắt buộc đi đông. Phần thưởng và bậc thuộc về người mở.
   - Action bar báo lượt, số đã hạ và thời gian còn lại; mỗi lần đánh tối đa `20 phút`, còn `3 phút` có một lời nhắc. Hỏi lúc nào cũng được: `!trial`, "how long left?", "còn bao lâu nữa?".

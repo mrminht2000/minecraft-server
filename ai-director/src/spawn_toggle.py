@@ -150,6 +150,7 @@ class SpawnToggleMixin:
         self._npc_operations = set()
         self._npc_writer = None
         self._spawn_suppressed = False  # startup must handshake before any gameplay action
+        self._spawn_known = False  # the server itself said on or off; otherwise NPCs only wait
         self._spawn_pending = False
         self._spawn_initialized = False
         self._spawn_needs_startup = False
@@ -157,7 +158,8 @@ class SpawnToggleMixin:
 
     def _accept_spawn_status(self, reply: str):
         match = _MODE.fullmatch((reply or "").strip())
-        if not match or match[4] != "true":
+        self._spawn_known = bool(match and match[4] == "true")
+        if not self._spawn_known:
             self._spawn_suppressed = True
             self.rcon.npc_suppressed = True
             raise RconError("Spawn mode unavailable/unhealthy; matching Java mod required: " + str(reply))
@@ -171,6 +173,7 @@ class SpawnToggleMixin:
     async def _sync_spawn_mode(self):
         # The server mixes up replies when another RCON client asks in the same moment. It is only a question: ask again, or
         # everybody would hear for a while that all NPCs were sent away.
+        self._spawn_known = False
         for _ in range(3):
             reply = await self.rcon.command("humanai spawntoggle status")
             if _MODE.fullmatch((reply or "").strip()):
@@ -265,7 +268,7 @@ class SpawnToggleMixin:
         if now - self._spawn_told_at.get(player.lower(), 0.0) < 60.0:
             return
         self._spawn_told_at[player.lower()] = now
-        switched_off = self._spawn_initialized and self._spawn_suppressed
+        switched_off = self._spawn_initialized and self._spawn_suppressed and self._spawn_known
         await self.rcon.system_notice(player, self._msg("npcs_switched_off" if switched_off else "npcs_not_ready"), "yellow")
 
     async def _handle_spawn_toggle(self, player: str, message: str):

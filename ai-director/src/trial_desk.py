@@ -61,7 +61,7 @@ TRIAL_SHARE: dict[int, dict[str, float]] = {
 
 # One on one: each alone, 20 s of rest between. Measured apart: the golden apples are gone when the last one comes.
 DUEL_SHARE: dict[int, dict[str, float]] = {
-    2: {"vanguard": 0.52, "duskshot": 0.71},
+    2: {"vanguard": 0.52, "duskshot": 0.72},
     3: {"vanguard": 0.57, "duskshot": 0.73, "acolyte": 0.50},
     4: TRIAL_SHARE[4],  # these two never came together
     5: {"vanguard": 0.46, "acolyte": 0.46, "malrec": 0.69},
@@ -298,7 +298,7 @@ class TrialDeskMixin:
             self._trial_asked[p.lower()] = {"tier": tier, "words": message, "host": host, "at": time.time()}
             # In IV the two never come together, so waves and one on one are the same there
             key = "trial_one_or_all" if trial_plan(tier, DUEL) == TRIALS[tier] else "trial_which_way"
-            await refuse(key, tier=_ROMAN[tier], foes=self._wave_names(Wave(tuple(foes))))
+            await self._opener_says(host, p, self._msg(key, tier=_ROMAN[tier], foes=self._wave_names(Wave(tuple(foes)))) + self._friend_hint(tier))
             return
         way = resumed["way"] if resumed else way or WAVES
         plan = trial_plan(tier, way)
@@ -332,13 +332,17 @@ class TrialDeskMixin:
                 "trial_opens", tier=_ROMAN[tier], foes=", then ".join(self._wave_names(w) for w in plan),
                 prize=", ".join(label for _, _, label in ascension_rewards(p, tier, way == TOGETHER)),
             )
-        await self._opener_says(host, p, text, "gold")
+        await self._opener_says(host, p, text + (self._friend_hint(tier) if way == TOGETHER else ""), "gold")
         if not await self._open_wave(tr):
             self.active_trials.pop(tr.trial_id, None)
             await self._hold_ground(tr, 0)
             await refuse("ascension_no_ground")
             return
         await self.rcon.command(f"execute at {p} run playsound minecraft:event.raid.horn master @a[distance=..48] ~ ~ ~ 0.9 0.9")
+
+    def _friend_hint(self: Any, tier: int) -> str:
+        """Alone nobody won trial V all at once in 20 measured fights. It stays that hard; he should know."""
+        return "\n" + self._msg("trial_bring_friend") if tier == 5 else ""
 
     async def _open_trial_by_words(self: Any, player: str, message: str, host: str) -> None:
         await self.start_ascension_trial(player, trial_tier(message), message=message, host=host)

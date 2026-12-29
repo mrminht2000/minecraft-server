@@ -181,6 +181,7 @@ messages:
   trial_unseen: "I lost sight of you for a moment. Ask again."
   trial_which_way: "Trial {tier}: {foes}.\nIn waves, one on one with a rest between, or all at once for a larger prize?"
   trial_one_or_all: "Trial {tier}: {foes}.\nOne on one with a rest between, or all at once for a larger prize?"
+  trial_bring_friend: "All at once is best with two fighters or more."
   trial_one_foe: "Trial I has only one foe. 'All at once' is for trials II to V."
   trial_choose_place: "Stand where you want to fight and say 'start trial'."
   trial_place_lava: "There is lava beside you. Fall in and your goods burn.\nWalk 15 blocks away from it and ask again."

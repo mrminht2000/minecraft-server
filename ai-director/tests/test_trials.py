@@ -235,6 +235,7 @@ class TestTrials(unittest.IsolatedAsyncioTestCase):
         await self.unlock(4)
         await self.d.start_ascension_trial("P01", 5, message="trial 5 all at once")
         self.assertEqual(self.foes(), {"vanguard", "acolyte", "malrec"})
+        self.assertTrue(self.said("best with two fighters or more"))
         for foe in ("Malrec", "Vanguard", "Acolyte"):
             await self.kill(foe)
         for item in ("heavy_core", "netherite_ingot", "Crownbreaker of P01"):
@@ -273,6 +274,7 @@ class TestTrials(unittest.IsolatedAsyncioTestCase):
         await self.d._handle_chat("P01", "!trial 5")
         self.assertFalse(self.foes())
         self.assertTrue(self.said("In waves, one on one with a rest between, or all at once"))
+        self.assertTrue(self.said("best with two fighters or more"))
         await self.d._handle_chat("P01", "đánh tay đôi nhé")
         for k, foe in enumerate(("vanguard", "acolyte", "malrec")):
             if k:
