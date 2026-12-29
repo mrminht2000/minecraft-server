@@ -13,12 +13,12 @@ public final class H6BramPolicy {
     public static final int BUILD_MAX_WIDTH = 96, BUILD_MAX_HEIGHT = 72, BUILD_MAX_OPS = 80_000;
     public static final int MOVE_MAX_WIDTH = 32, MOVE_MAX_HEIGHT = 24, MOVE_MAX_OPS = 6_000;
 
-    /** Name a blueprint is asked for by: "Old Mansion.nbt" is old_mansion. */
     /** Both corners at one height mark the ground around a hill: the hill is meant, 8 blocks up as with "flatten 40x40". */
     public static int flattenTop(int floorY, int topY) {
         return topY == floorY ? floorY + 8 : topY;
     }
 
+    /** Name a blueprint is asked for by: "Old Mansion.nbt" is old_mansion. */
     public static String blueprintSlug(String name) {
         if (name == null) return "";
         String n = name.trim().toLowerCase(java.util.Locale.ROOT);
@@ -52,6 +52,41 @@ public final class H6BramPolicy {
             case "flatten", "blueprint", "bridge" -> true;
             default -> false;
         };
+    }
+
+    /** Between two grumbles, and how long a player must not have stirred before he counts as absent and is moved aside. */
+    public static final long GRUMBLE_TICKS = 200L;
+
+    private static final java.util.List<String> GRUMBLES_PLACE = java.util.List.of(
+            "Step aside, please. A block goes where you stand.",
+            "Still there? I cannot build through you.",
+            "Do you want to be part of this wall? Move, please.",
+            "My mortar is drying while you stand there. Off with you!");
+    private static final java.util.List<String> GRUMBLES_WAY = java.util.List.of(
+            "You are in my way. Let me through, please.",
+            "I have to get past you. A step to the side, if you please.",
+            "Folk in the way, all day long. Let a builder do his work!");
+    private static final java.util.List<String> GRUMBLES_ASIDE = java.util.List.of(
+            "Asleep on my building site? Rest over there. I have work to do.",
+            "Nobody home? Then stand over here and let me build.");
+
+    public static String grumble(int nth, boolean onTheWay) {
+        java.util.List<String> lines = onTheWay ? GRUMBLES_WAY : GRUMBLES_PLACE;
+        return lines.get(nth % lines.size());
+    }
+
+    public static String asideLine(int nth) {
+        return GRUMBLES_ASIDE.get(nth % GRUMBLES_ASIDE.size());
+    }
+
+    /** Nobody is moved without having been asked first. */
+    public static boolean movesAside(int asked, long stillTicks) {
+        return asked > 0 && stillTicks >= GRUMBLE_TICKS;
+    }
+
+    /** A block that would stand in a player is put off behind the others. False: only such blocks are left, so he waits. */
+    public static boolean putsOff(boolean anyOrder, int putOffInARow, int left) {
+        return anyOrder && putOffInARow < left;
     }
 
     private H6BramPolicy() {}

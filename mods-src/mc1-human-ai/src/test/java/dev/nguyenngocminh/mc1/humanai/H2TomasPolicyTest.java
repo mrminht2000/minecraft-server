@@ -148,6 +148,14 @@ public final class H2TomasPolicyTest {
             check("not_sown_" + other, !H2TomasPolicy.isSowable("minecraft:" + other));
         }
 
+        // 10. What goes into the chest for seeds
+        for (String seed : List.of("wheat_seeds", "beetroot_seeds", "melon_seeds", "torchflower_seeds", "poisonous_potato")) {
+            check("apart_" + seed, H2TomasPolicy.goesWithSeeds("minecraft:" + seed));
+        }
+        for (String crop : List.of("wheat", "potato", "carrot", "pitcher_plant", "nether_wart")) {
+            check("harvest_" + crop, !H2TomasPolicy.goesWithSeeds("minecraft:" + crop));
+        }
+
         System.out.println("PASS: H2TomasPolicyTest (" + passed + " assertions)");
     }
 }

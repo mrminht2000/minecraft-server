@@ -137,6 +137,18 @@ public final class H6BramPolicyTest {
         // 13. Only a scaffold he has left comes down
         check(!H6BramPolicy.leftScaffold(0.4, -2.0) && H6BramPolicy.leftScaffold(0, 2.6) && H6BramPolicy.leftScaffold(-3, 0), "left scaffold");
 
+        // 14. A block that would stand in a player comes later; when only such blocks are left he waits
+        check(H6BramPolicy.putsOff(true, 0, 2) && H6BramPolicy.putsOff(true, 1, 2) && !H6BramPolicy.putsOff(true, 2, 2), "puts off, then waits");
+        check(!H6BramPolicy.movesAside(0, 9999) && !H6BramPolicy.movesAside(1, 199) && H6BramPolicy.movesAside(1, 200),
+                "only who was asked and has not stirred for ten seconds is moved");
+        for (int i = 0; i < 9; i++) {
+            for (String line : java.util.List.of(H6BramPolicy.grumble(i, true), H6BramPolicy.grumble(i, false), H6BramPolicy.asideLine(i))) {
+                check(line.length() <= 90 && line.chars().allMatch(ch -> ch < 128), "short and English: " + line);
+            }
+        }
+        check(!H6BramPolicy.grumble(0, false).equals(H6BramPolicy.grumble(1, false)), "never the same twice in a row");
+        check(!H6BramPolicy.putsOff(false, 0, 9), "a bridge and a moved building keep their order");
+
         System.out.println("PASS: H6BramPolicyTest (" + passed + " assertions)");
     }
 }

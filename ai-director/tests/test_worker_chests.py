@@ -8,6 +8,7 @@ from typing import Any
 from unittest.mock import patch
 
 from src.worker_chat import (
+    adds_chest,
     asks_about_chests, detect_worker_chat_intent, is_pay_for_all, moves_to_chest, names_material_chest, parse_place_chest, parse_same_chest, picks_chest, takes_chest_away,
 )
 from tests.test_worker_desk import RAW, WorkerCase
@@ -488,6 +489,67 @@ class TestAskingAndChanging(WorkerCase):
         for q in ("rương này là rương làm việc", "đổi rương làm việc sang rương này", "this is the harvest chest"):
             self.assertEqual(await self.acts(f"@tomas {q}"), ["usechest tomas-p01 produce P01"], q)
         self.assertEqual(await self.acts("@tomas đổi rương lương sang rương này"), ["usechest tomas-p01 pay P01"])
+
+    async def test_one_more_chest_is_added_not_exchanged(self) -> None:
+        await self.hire("tomas")
+        for role in ("pay", "produce"):
+            await self.d._worker_cmd(f"humanai worker setchest tomas-p01 {role} 10 64 10")
+        for q in ("this chest too", "use this chest as well", "dùng thêm rương này", "rương này nữa", "rương này cũng là rương nông sản",
+                  "put the harvest in this chest too", "add another chest here"):
+            self.assertEqual((await self.acts(f"@tomas {q}"))[:1], ["usechest tomas-p01 produce+ P01"], q)
+            self.assertIn("I use the chest at", self.said, q)
+        self.assertEqual(await self.acts("@tomas rương vật tư này nữa"), ["usechest tomas-p01 supply P01"], "the first of its kind")
+        self.assertEqual(await self.acts("@tomas this is a supply chest too"), ["usechest tomas-p01 supply+ P01"])
+
+    async def test_a_full_chest_asks_for_another(self) -> None:
+        await self.hire("tomas")
+        for role in ("pay", "produce"):
+            await self.d._worker_cmd(f"humanai worker setchest tomas-p01 {role} 10 64 10")
+        self.server.contracts["tomas-p01"].update(paused="true", reason="produce_full")
+        self.assertIn("say 'this chest too'", await self.say("@tomas status"))
+        self.assertEqual(await self.acts("@tomas this one"), ["usechest tomas-p01 produce+ P01"])
+
+    async def test_seeds_get_a_chest_of_their_own_when_the_player_wants_it(self) -> None:
+        await self.hire("tomas")
+        for role in ("pay", "produce"):
+            await self.d._worker_cmd(f"humanai worker setchest tomas-p01 {role} 10 64 10")
+        for q in ("this is the seed chest", "this chest is for seeds and poisonous potatoes", "bỏ hạt giống vào rương này",
+                  "rương này để hạt giống và khoai tây độc", "put the seeds in this chest too"):
+            self.assertEqual(await self.acts(f"@tomas {q}"), ["usechest tomas-p01 seeds P01"], q)
+            self.assertIn("Seeds and poisonous potatoes go into", self.said, q)
+        self.assertIn("this is the seed chest", await self.say("@tomas which chest do you use?"))
+        self.assertIn("the seed chest at", self.said + self.server.said())
+
+    async def test_other_trades_take_more_chests_too(self) -> None:
+        for wtype, role, want in (("dorin", "output", "output+"), ("odette", "stock", "stock"), ("odette", "pay", "pay+")):
+            if f"{wtype}-p01" not in self.server.contracts:
+                await self.hire(wtype)
+            for r in ("pay", role):
+                await self.d._worker_cmd(f"humanai worker setchest {wtype}-p01 {r} 10 64 10")
+            words = "this is a pay chest too" if role == "pay" else "this chest too"
+            self.assertEqual(await self.acts(f"@{wtype} {words}"), [f"usechest {wtype}-p01 {want} P01"], wtype)
+
+    def test_news_about_goods_adds_no_chest(self) -> None:
+        for text in ("I also put wood in this chest", "tôi cũng bỏ gỗ vào rương này", "is this chest yours too?", "don't use this chest too",
+                     "đổi rương này nữa", "use this chest instead", "add this field", "dùng rương này", "use another chest"):
+            self.assertFalse(adds_chest(text), text)
+
+    async def test_the_chest_he_looks_at_glows_while_a_worker_asks(self) -> None:
+        await self.hire("tomas")
+        self.assertIn("humanai worker glow P01", self.server.log)
+        await self.d._worker_cmd("humanai worker setchest tomas-p01 pay 10 64 10")
+        await self.say("@tomas which chest do you use?")
+        self.assertIn("humanai worker glow P01 tomas-p01", self.server.log)
+        self.server.refuse = {"humanai worker glow": "Unknown or incomplete command, see below for error"}
+        self.assertIn("10, 64, 10", await self.say("@tomas which chest do you use?"), "an older server mod shows no light")
+
+    async def test_bram_takes_more_material_chests(self) -> None:
+        self.server.replies["humanai builder supply"] = "SUPPLY pos=40,64,9 count=2"
+        for text, want in (("this chest too", " also"), ("dùng thêm rương vật liệu này", " also"), ("this is the material chest", "")):
+            before = len(self.server.log)
+            self.assertTrue(await self.d._bram_materials_turn("P01", f"@bram {text}"), text)
+            self.assertIn(f"humanai builder supply P01{want}", self.server.log[before:], text)
+        self.assertFalse(await self.d._bram_materials_turn("P01", "@bram this is the pay chest too"))
 
     async def test_without_a_role_he_asks_which_one(self) -> None:
         await self.hire("tomas")

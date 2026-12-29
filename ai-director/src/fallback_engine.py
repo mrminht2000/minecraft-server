@@ -672,6 +672,15 @@ def wants_outline(message: str) -> bool:
     return bool(_WANTS_OUTLINE.fullmatch(_to_bram(message)))
 
 
+def clears_camps(message: str) -> bool:
+    """ "tear down that stall", "dọn trại này đi": a camp, stall or shrine that NPCs put up. Bram asks nothing for it."""
+    message = re.sub(r"\bdỡ\b", "phá", (message or "").lower())  # without its accent it reads like a question with "do"
+    return not is_doubtful(message) and mentions(
+        message, "tear down", "take down", "clear", "remove", "destroy", "demolish", "dismantle", "get rid of", "clean up",
+        "phá", "dỡ", "dọn", "xóa", "gỡ", "dẹp", "tháo", "phá hủy",
+    ) and mentions(message, "camp", "camps", "stall", "stalls", "shrine", "trại", "lều", "quầy", "sạp", "gian hàng", "công trình tạm")
+
+
 def _builder_fallback(player: str, msg: str, live_world: dict[str, Any] | None = None) -> NpcDecision:
     clean = re.sub(r"^@?bram\b[:,]?\s*", "", msg.strip(), flags=re.IGNORECASE).strip()
     low = clean.lower()

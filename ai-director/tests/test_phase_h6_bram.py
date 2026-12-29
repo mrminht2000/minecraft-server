@@ -385,7 +385,7 @@ class TestH6BramV2(unittest.IsolatedAsyncioTestCase):
                 self.assertIn(part, text)
             rc.log.clear()
             text, cmds = await turn("@bram yes")
-            self.assertEqual(cmds[-1], "start Bram P01 flatten grandmaster none north free")
+            self.assertEqual(cmds[-1], "start Bram P01 flatten grandmaster none north free 100")
             self.assertIn("No charge", text)
             self.assertEqual(inv["P01"], {"minecraft:emerald": 50})
             self.assertFalse(any("worker charge" in c or "refund" in c for c in rc.log), rc.log)
@@ -422,6 +422,36 @@ class TestH6BramV2(unittest.IsolatedAsyncioTestCase):
         self.assertIn("100 Emeralds", text)
         self.assertNotIn("operator", text)
         self.assertEqual(inv["P01"], {"minecraft:emerald": 200})
+
+    async def test_grass_costs_no_emeralds_and_a_camp_is_mentioned(self) -> None:
+        d, rc, turn = await self._bram_chat(False, {"status": "IDLE"}, {"P01": {"minecraft:emerald": 200}})
+        rc.replies["humanai builder estimate "] = "ESTIMATE ops=1800 start=7,64,9 size=20x9x20 sods=400 camps=1 mats=none"
+        text, _ = await turn("@bram flatten")
+        for part in ("100 Emeralds", "becomes plain dirt", "took down the camp"):
+            self.assertIn(part, text)
+
+    async def test_grass_alone_is_free(self) -> None:
+        inv = {"P01": {"minecraft:emerald": 9}}
+        for v2 in (False, True):
+            _, rc, turn = await self._bram_chat(v2, {"status": "IDLE"}, inv)
+            rc.replies["humanai builder estimate "] = "ESTIMATE ops=6 start=7,64,9 size=20x9x20 sods=6 mats=none"
+            self.assertIn("0 Emeralds", (await turn("@bram flatten"))[0])
+            text, cmds = await turn("@bram yes")
+            self.assertEqual(cmds[-1], "start Bram P01 flatten grandmaster none north")
+            self.assertIn("No charge", text)
+            self.assertEqual(inv["P01"], {"minecraft:emerald": 9})
+
+    async def test_he_takes_down_a_camp_when_asked(self) -> None:
+        d, rc, turn = await self._bram_chat(True, {"status": "IDLE"}, {"P01": {}})
+        rc.replies["humanai builder clearcamps "] = "CAMPS 1"
+        for text in ("tear down that stall", "remove this camp please", "dọn trại này đi", "phá hủy công trình tạm này", "dỡ cái quầy đó"):
+            said, cmds = await turn(f"@bram {text}")
+            self.assertEqual(cmds, ["clearcamps P01"], text)
+            self.assertIn("took down the camp", said, text)
+        rc.replies["humanai builder clearcamps "] = "CAMPS 0"
+        self.assertIn("no camp or stall", (await turn("@bram clear the camp"))[0])
+        for text in ("don't touch the camp", "is that your camp?", "đừng phá trại", "nice camp"):
+            self.assertNotIn("clearcamps P01", (await turn(f"@bram {text}"))[1], text)
 
     async def test_flatten_by_size_says_what_he_really_does(self) -> None:
         d, rc, turn = await self._bram_chat(False, {"status": "IDLE"}, {"P01": {}})

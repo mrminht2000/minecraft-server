@@ -109,6 +109,8 @@ public final class WorkerContractManager {
         public int paidUnitsRemaining = 0;
         public int totalUnitsDone = 0;
         public final List<BlockPos> dropChests = new ArrayList<>();
+        /** By role: chests besides the first one, used when that is full, and Tomas's chests for "seeds". */
+        public final Map<String, List<BlockPos>> moreChests = new ConcurrentHashMap<>();
         // H2 Tomas persisted fields
         public final List<H2TomasPolicy.FieldBox> farmFields = new ArrayList<>();
         public BlockPos penMin = null;
@@ -169,7 +171,50 @@ public final class WorkerContractManager {
             this.ownerLower = ownerName.toLowerCase(Locale.ROOT);
             this.lastActiveMs = System.currentTimeMillis();
         }
+
+        private BlockPos firstChest(String role) {
+            return switch (role) {
+                case "pay" -> payChestPos;
+                case "produce" -> produceChestPos;
+                case "output" -> dorinOutputChest;
+                case "supply" -> supplyChestPos;
+                default -> null;
+            };
+        }
+
+        /** All chests with this role in the order they are used. */
+        public List<BlockPos> chests(String role) {
+            List<BlockPos> out = new ArrayList<>(singletonOrEmpty(firstChest(role)));
+            out.addAll(moreChests.getOrDefault(role, List.of()));
+            return out;
+        }
+
+        /** Where Tomas puts the harvest: without a chest of its own into the pay chest. */
+        public List<BlockPos> harvestChests() {
+            List<BlockPos> own = chests("produce");
+            return own.isEmpty() ? singletonOrEmpty(payChestPos) : own;
+        }
+
+        /** The next chest of this role moves up when the first one is given up. */
+        private BlockPos nextChest(String role) {
+            List<BlockPos> more = moreChests.get(role);
+            return more == null || more.isEmpty() ? null : more.remove(0);
+        }
+
+        /** Every chest the contract works with, each once. */
+        public Set<BlockPos> allChests() {
+            Set<BlockPos> out = new LinkedHashSet<>(dropChests);
+            out.addAll(odetteStockChests);
+            for (String role : List.of("produce", "output", "seeds", "supply", "pay")) out.addAll(chests(role));
+            return out;
+        }
     }
+
+    /** Roles that take more than one chest. Shared and stock chests are lists of their own. */
+    private static final Set<String> SEVERAL = Set.of(
+            "produce/tomas", "seeds/tomas", "supply/tomas", "output/dorin", "supply/dorin", "pay/odette");
+    private static final int MAX_MORE_CHESTS = 15;
+    final ChestGlow glow = new ChestGlow();
 
     /** A far pay chest whose chunk was loaded for one scan. */
     private record FarLook(String dimId, BlockPos pos) {
@@ -596,10 +641,7 @@ public final class WorkerContractManager {
 
     /** True when the contract works with this chest or with the other half of it. */
     private static boolean usesChest(ServerLevel lvl, WorkerContract c, BlockPos pos) {
-        List<BlockPos> used = new ArrayList<>(c.dropChests);
-        used.addAll(c.odetteStockChests);
-        used.addAll(java.util.Arrays.asList(c.payChestPos, c.produceChestPos, c.supplyChestPos, c.dorinOutputChest));
-        return halvesIfLoaded(lvl, pos).stream().anyMatch(used::contains);
+        return halvesIfLoaded(lvl, pos).stream().anyMatch(c.allChests()::contains);
     }
 
     /** Name of another player whose worker uses this chest, or null. */
@@ -617,7 +659,7 @@ public final class WorkerContractManager {
 
     /** True for a chest that pays anybody's wages: Emeralds in it are never sorted away. */
     public synchronized boolean isPayChest(List<BlockPos> halves) {
-        return contracts.values().stream().anyMatch(c -> c.payChestPos != null && halves.contains(c.payChestPos));
+        return contracts.values().stream().anyMatch(c -> c.chests("pay").stream().anyMatch(halves::contains));
     }
 
     private boolean isDropChest(List<BlockPos> halves) {
@@ -642,7 +684,27 @@ public final class WorkerContractManager {
         return "ERR not_container".equals(res) ? "ERR no_chest_in_sight" : res;
     }
 
-    /** Uses an existing chest at pos for one role; a chest the mod put down for that role before is taken away when empty. */
+    /** The chest in this player's sight glows for a minute; with a contract, all its chests do for some seconds. */
+    public synchronized String glow(MinecraftServer server, String playerName, String id) {
+        ServerPlayer sp = (manager == null) ? null : manager.findOnlinePlayer(server, playerName);
+        if (sp == null) return "ERR player_offline";
+        if (id == null) {
+            glow.aim(sp);
+            return "GLOW aim";
+        }
+        WorkerContract c = contracts.get(id);
+        if (c == null) return "ERR not_found";
+        if (!sp.level().dimension().identifier().toString().equals(c.dimId)) return "ERR overworld_only";
+        Set<BlockPos> chests = c.allChests();
+        if ("bram".equals(c.workerType)) chests.addAll(manager.getBuilderManager().supplyChestsOf(c.ownerLower, c.dimId));
+        glow.show(sp, chests);
+        return "GLOW " + chests.size();
+    }
+
+    /**
+     * Uses an existing chest at pos for one role; a chest the mod put down for that role before is taken away when empty.
+     * "produce+" adds the chest to those the role has already.
+     */
     public synchronized String setChest(MinecraftServer server, String id, String role, BlockPos pos) {
         WorkerContract c = contracts.get(id);
         if (c == null) return "ERR not_found";
@@ -654,7 +716,12 @@ public final class WorkerContractManager {
         if (!isChestInUse(lvl, pos)) kitChests.removeAll(halves); // left over and now chosen: it is the owner's own from here on
         BlockPos old = null;
         String res;
-        switch (role + "/" + c.workerType) {
+        boolean more = role.endsWith("+") || "seeds".equals(role);
+        String plain = role.endsWith("+") ? role.substring(0, role.length() - 1) : role;
+        boolean adds = more && SEVERAL.contains(plain + "/" + c.workerType) && ("seeds".equals(plain) || c.firstChest(plain) != null);
+        if (more && !adds && !"seeds".equals(plain) && c.firstChest(plain) != null) return "ERR one_chest_only";
+        switch (adds ? "more" : plain + "/" + c.workerType) {
+            case "more" -> res = addMoreChest(c, plain, halves, pos);
             case "pay/mira", "pay/tomas", "pay/odette", "pay/dorin", "pay/bram" -> {
                 old = c.payChestPos;
                 res = setPayChest(server, id, c.dimId, pos);
@@ -682,9 +749,25 @@ public final class WorkerContractManager {
             }
         }
         if (res.startsWith("ERR")) return res;
+        if (!adds && c.moreChests.get(plain) != null) c.moreChests.get(plain).removeIf(halves::contains); // it is the first one now
         releaseKit(lvl, old, c.ownerLower);
         recountStoppedContract(server, c);
+        ServerPlayer owner = manager.findOnlinePlayer(server, c.ownerName);
+        if (owner != null && owner.level() == lvl) glow.show(owner, List.of(pos));
         return "CHEST_SET id=" + id + " role=" + role + " pos=" + coords(pos);
+    }
+
+    private String addMoreChest(WorkerContract c, String role, List<BlockPos> halves, BlockPos pos) {
+        if ("pay".equals(role) && isDropChest(halves)) return "ERR same_as_drop";
+        if (c.chests(role).stream().noneMatch(halves::contains)) {
+            List<BlockPos> more = c.moreChests.computeIfAbsent(role, k -> new java.util.concurrent.CopyOnWriteArrayList<>());
+            if (more.size() >= MAX_MORE_CHESTS) return "ERR too_many_chests";
+            more.add(pos.immutable());
+        }
+        c.hasWork = true;
+        c.dirty = true;
+        this.dirty = true;
+        return "ADDED";
     }
 
     private static String coords(BlockPos pos) {
@@ -709,12 +792,15 @@ public final class WorkerContractManager {
                 out.add("look=" + String.join("/", halves));
             }
         }
-        if (c.payChestPos != null) out.add("pay@" + coords(c.payChestPos));
+        for (BlockPos p : c.chests("pay")) out.add("pay@" + coords(p));
         for (BlockPos p : c.dropChests) out.add("drop@" + coords(p));
         for (BlockPos p : c.odetteStockChests) out.add("stock@" + coords(p));
-        if (c.produceChestPos != null) out.add("produce@" + coords(c.produceChestPos));
-        if (c.supplyChestPos != null) out.add("supply@" + coords(c.supplyChestPos));
-        if (c.dorinOutputChest != null) out.add("output@" + coords(c.dorinOutputChest));
+        for (String role : List.of("produce", "seeds", "supply", "output")) {
+            for (BlockPos p : c.chests(role)) out.add(role + "@" + coords(p));
+        }
+        if ("bram".equals(c.workerType) && manager != null) {
+            for (BlockPos p : manager.getBuilderManager().supplyChestsOf(c.ownerLower, c.dimId)) out.add("supply@" + coords(p));
+        }
         for (H2TomasPolicy.FieldBox f : c.farmFields) {
             out.add("field@" + f.minX() + "," + f.minY() + "," + f.minZ() + "," + f.maxX() + "," + f.maxY() + "," + f.maxZ());
         }
@@ -770,22 +856,25 @@ public final class WorkerContractManager {
         List<BlockPos> halves = new ArrayList<>(); // an unmodifiable list cannot be asked for null
         halves.addAll(near ? chestHalves(lvl, pos) : List.of(pos));
         boolean used = false;
+        for (List<BlockPos> more : c.moreChests.values()) used |= more.removeIf(halves::contains);
         if (halves.contains(c.payChestPos)) {
-            c.payChestPos = null;
+            c.payChestPos = c.nextChest("pay");
             used = true;
         }
         if (halves.contains(c.produceChestPos)) {
-            c.produceChestPos = null;
+            c.produceChestPos = c.nextChest("produce");
             used = true;
         }
         if (halves.contains(c.dorinOutputChest)) {
-            c.dorinOutputChest = null;
+            c.dorinOutputChest = c.nextChest("output");
             used = true;
         }
         if (halves.contains(c.supplyChestPos)) {
-            c.supplyChestPos = "dorin".equals(c.workerType) ? c.payChestPos : null; // his supplies come from there by default
+            c.supplyChestPos = c.nextChest("supply");
+            if (c.supplyChestPos == null && "dorin".equals(c.workerType)) c.supplyChestPos = c.payChestPos; // the default
             used = true;
         }
+        if ("bram".equals(c.workerType) && manager != null) used |= manager.getBuilderManager().forgetSupply(c.ownerLower, c.dimId, halves);
         boolean sorted = c.dropChests.removeIf(halves::contains);
         used |= sorted | c.odetteStockChests.removeIf(halves::contains);
         if ("mira".equals(c.workerType) && manager != null) {
@@ -852,7 +941,7 @@ public final class WorkerContractManager {
         lvl.setBlockAndUpdate(signPos, Blocks.OAK_SIGN.defaultBlockState()
                 .setValue(StandingSignBlock.ROTATION, facing.get2DDataValue() * 4));
         if (lvl.getBlockEntity(signPos) instanceof SignBlockEntity sign) {
-            List<String> text = H0WorkerPolicy.kitSign(role, c.workerId, c.ownerName);
+            List<String> text = H0WorkerPolicy.kitSign(role.replace("+", ""), c.workerId, c.ownerName);
             List<Component> lines = List.of(Component.literal(text.get(0)), Component.literal(text.get(1)),
                     Component.empty(), Component.empty());
             sign.setText(new net.minecraft.world.level.block.entity.SignText(
@@ -1174,12 +1263,7 @@ public final class WorkerContractManager {
             return;
         }
         ServerLevel lvl = resolveLevel(server, c.dimId);
-        List<BlockPos> chests = new ArrayList<>(c.dropChests);
-        chests.addAll(c.odetteStockChests);
-        for (BlockPos pos : new BlockPos[]{c.payChestPos, c.produceChestPos, c.supplyChestPos, c.dorinOutputChest}) {
-            if (pos != null) chests.add(pos);
-        }
-        for (BlockPos pos : chests) releaseKit(lvl, pos, c.ownerLower);
+        for (BlockPos pos : c.allChests()) releaseKit(lvl, pos, c.ownerLower);
         closingContracts.remove(c);
         this.dirty = true;
         HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] WORKER_CLOSED {} {} {}", c.workerId, c.ownerName, c.workerType);
@@ -1208,17 +1292,15 @@ public final class WorkerContractManager {
             c.dirty = true;
             this.dirty = true;
             try {
-                depositIntoChests(lvl, singletonOrEmpty(c.payChestPos), money);
+                depositIntoChests(lvl, c.chests("pay"), money);
             } finally {
                 for (ItemStack left : money.drainAll()) c.escrow.add(left);
             }
         }
         if (c.escrow.isEmpty()) return true;
-        Set<BlockPos> chests = new LinkedHashSet<>(c.dropChests);
-        chests.addAll(singletonOrEmpty(c.produceChestPos));
-        chests.addAll(singletonOrEmpty(c.dorinOutputChest));
-        chests.addAll(singletonOrEmpty(c.supplyChestPos));
-        chests.addAll(singletonOrEmpty(c.payChestPos));
+        Set<BlockPos> chests = c.allChests();
+        c.odetteStockChests.forEach(chests::remove); // what she holds is to be kept, not sold
+        chests.addAll(c.chests("pay"));
         depositIntoChests(lvl, chests, c.escrow);
         ServerPlayer owner = (manager == null) ? null : manager.findOnlinePlayer(server, c.ownerName);
         if (owner != null && owner.isAlive() && !owner.isCreative() && !owner.isSpectator()) {
@@ -1238,6 +1320,17 @@ public final class WorkerContractManager {
 
     private static List<BlockPos> singletonOrEmpty(BlockPos pos) {
         return pos == null ? List.of() : List.of(pos);
+    }
+
+    /**
+     * Puts the goods into the first of these chests that has room, then the next. "" when all is put away, "wait" when one
+     * of them is not loaded, "missing" when none is there, "full" otherwise.
+     */
+    static String putAway(ServerLevel lvl, Collection<BlockPos> chests, ItemEscrow goods) {
+        depositIntoChests(lvl, chests, goods);
+        if (goods.isEmpty()) return "";
+        if (chests.stream().anyMatch(p -> !isChestLoaded(lvl, p))) return "wait";
+        return chests.stream().allMatch(p -> openChest(lvl, p) == null) ? "missing" : "full";
     }
 
     private static void depositIntoChests(ServerLevel lvl, Collection<BlockPos> chests, ItemEscrow items) {
@@ -1561,11 +1654,10 @@ public final class WorkerContractManager {
     private String describe(MinecraftServer server, WorkerContract c) {
         ServerLevel home = resolveLevel(server, c.dimId);
         List<String> has = new ArrayList<>();
-        if (!isGone(home, c.payChestPos)) has.add("pay");
+        for (String role : List.of("pay", "produce", "seeds", "supply", "output")) {
+            if (c.chests(role).stream().anyMatch(p -> !isGone(home, p))) has.add(role);
+        }
         if (c.dropChests.stream().anyMatch(p -> !isGone(home, p))) has.add("drop");
-        if (!isGone(home, c.produceChestPos)) has.add("produce");
-        if (!isGone(home, c.supplyChestPos)) has.add("supply");
-        if (!isGone(home, c.dorinOutputChest)) has.add("output");
         if (c.odetteStockChests.stream().anyMatch(p -> !isGone(home, p))) has.add("stock");
         if (c.penMin != null) has.add("pen");
         if (!c.dorinSegments.isEmpty()) has.add("plan");
@@ -1860,18 +1952,20 @@ public final class WorkerContractManager {
             return;
         }
         if (!c.paused) return;
-        BlockPos full = switch (c.pauseReason) {
-            case "produce_full", "produce_missing" -> c.produceChestPos != null ? c.produceChestPos : c.payChestPos;
-            case "paybox_full" -> c.payChestPos;
-            case "output_full", "output_missing" -> c.dorinOutputChest;
-            default -> null;
+        List<BlockPos> full = switch (c.pauseReason) {
+            case "produce_full", "produce_missing" -> c.harvestChests();
+            case "paybox_full" -> c.chests("pay");
+            case "output_full", "output_missing" -> c.chests("output");
+            default -> List.of();
         };
-        Container cont = openChest(resolveLevel(server, c.dimId), full);
-        for (int i = 0; cont != null && i < cont.getContainerSize(); i++) {
-            if (cont.getItem(i).isEmpty()) {
-                setPaused(c, null);
-                c.lastWakeMs = 0L;
-                return;
+        for (BlockPos pos : full) {
+            Container cont = openChest(resolveLevel(server, c.dimId), pos);
+            for (int i = 0; cont != null && i < cont.getContainerSize(); i++) {
+                if (cont.getItem(i).isEmpty()) {
+                    setPaused(c, null);
+                    c.lastWakeMs = 0L;
+                    return;
+                }
             }
         }
     }
@@ -2165,6 +2259,10 @@ public final class WorkerContractManager {
                     dropsTag.add(dpos);
                 }
                 tag.put("dropChests", dropsTag);
+                CompoundTag moreTag = new CompoundTag();
+                c.moreChests.forEach((role, chests) -> moreTag.putIntArray(role,
+                        chests.stream().flatMapToInt(p -> java.util.stream.IntStream.of(p.getX(), p.getY(), p.getZ())).toArray()));
+                tag.put("moreChests", moreTag);
                 tag.putString("ownerUuid", c.ownerUuid == null ? "" : c.ownerUuid);
                 tag.putInt("odetteMaxPricePct", c.odetteMaxPricePct);
                 tag.putLong("odetteLastSaleMs", c.odetteLastSaleMs);
@@ -2449,6 +2547,13 @@ public final class WorkerContractManager {
                     dt.getInt("y").orElse(0),
                     dt.getInt("z").orElse(0)
             ));
+        }
+        CompoundTag moreTag = tag.getCompoundOrEmpty("moreChests");
+        for (String role : List.of("pay", "produce", "output", "seeds", "supply")) {
+            int[] at = moreTag.getIntArray(role).orElse(new int[0]);
+            List<BlockPos> chests = new java.util.concurrent.CopyOnWriteArrayList<>();
+            for (int i = 0; i + 2 < at.length; i += 3) chests.add(new BlockPos(at[i], at[i + 1], at[i + 2]));
+            if (!chests.isEmpty()) c.moreChests.put(role, chests);
         }
         c.ownerUuid = tag.getString("ownerUuid").orElse("");
         c.odetteMaxPricePct = Math.max(100, Math.min(500, tag.getInt("odetteMaxPricePct").orElse(HoOdettePolicy.DEFAULT_MAX_PRICE_PCT)));

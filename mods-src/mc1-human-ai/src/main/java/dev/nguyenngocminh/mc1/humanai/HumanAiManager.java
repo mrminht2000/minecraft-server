@@ -749,7 +749,13 @@ public final class HumanAiManager {
 
     public boolean buildCamp(MinecraftServer server, String botName, String campType) {
         ServerPlayer bot = findOnlinePlayer(server, botName);
-        return bot != null && campManager.buildCampNear(bot, campType);
+        // Not in the middle of a building site: the camp would stand in Bram's way and be put back into his work
+        return bot != null && !builderManager.worksNear(bot.level(), bot.blockPosition(), 8) && campManager.buildCampNear(bot, campType);
+    }
+
+    /** Takes down the camps and stalls that NPCs put up in this box. */
+    int clearCamps(ServerLevel level, BlockPos a, BlockPos b) {
+        return campManager.clearInside(level, a, b);
     }
 
     public void clearCamp(String botName) {
@@ -2632,6 +2638,7 @@ public final class HumanAiManager {
         tickUniversalWaterGuard(server);
         builderManager.tick(server);
         tickWorkers("contracts", () -> workerManager.tick(server, serverTick));
+        tickWorkers("glow", () -> workerManager.glow.tick(server));
         tickWorkers("mira", () -> miraManager.tick(server, serverTick));
         tickWorkers("tomas", () -> tomasManager.tick(server, serverTick));
         tickWorkers("odette", () -> odetteManager.tick(server, serverTick));

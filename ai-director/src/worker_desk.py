@@ -30,6 +30,7 @@ from .lore import asks_weather, chat_topic, is_question_like
 from .personality import is_guild_traitor
 from .rcon_client import MAX_RCON_CMD_BYTES, QUIET_TAG, listed_names
 from .worker_chat import (
+    adds_chest,
     asks_about_chests,
     chest_role_named,
     moves_to_chest,
@@ -120,6 +121,10 @@ _TRADE_CHEST = {"mira": "drop", "tomas": "produce", "dorin": "output", "odette":
 _STOP_CHEST = {"unpaid": "pay", "no_paybox": "pay", "produce_missing": "produce", "output_missing": "output", "no_seed": "supply",
                "drop_missing": "drop", "stock_missing": "stock"}
 _GOODS = ("produce", "output", "drop", "stock")
+# Chests of which a trade may have several, one after the other; a "+" behind the role adds one. Those in _LISTS always add.
+_SEVERAL = {"tomas": ("produce", "supply"), "dorin": ("output", "supply"), "odette": ("pay",)}
+_LISTS = {"mira": ("drop",), "odette": ("stock",), "tomas": ("seeds",)}
+_FULL_CHEST = {"produce_full": "produce", "output_full": "output", "paybox_full": "pay"}
 
 _KESTREL_PLACES: tuple[tuple[tuple[str, ...], str], ...] = (
     (("end city", "end cities", "thành phố end"), "minecraft:end_city"),
@@ -1013,7 +1018,7 @@ class WorkerDeskMixin:
             return ""
         owned = contract["has"].split("+")
         roles = ["pay", _TRADE_CHEST.get(contract["type"], "pay")]
-        if contract.get("need") == "no_seed" or contract.get("reason") == "no_seed":
+        if "no_seed" in {contract.get("need"), contract.get("reason")} and "seeds" not in owned:  # he sows from that one too
             roles.append("supply")
         return next((r for r in roles if r not in owned), "")
 
@@ -1059,13 +1064,21 @@ class WorkerDeskMixin:
             elsewhere = session and now <= float(session["expires_at"]) and session["npc_id"] != who
             return who if alone and not elsewhere and now - at < _CONFIRM_SEC else ""
         if not (picks_chest(text) or parse_place_chest(text) is not None or parse_same_chest(text) is not None or is_pay_for_all(text)
-                or (is_chest_order(text) and parse_chest_role(text))):
+                or adds_chest(text) or (is_chest_order(text) and parse_chest_role(text))):
             return ""
         asked = [(at, k) for at, k in asked if now - at < 300.0]
         return max(asked)[1].split("-")[0] if asked else ""
 
+    async def _glow(self, player: str, cid: str = "") -> None:
+        """For a minute the chest he looks at glows, for his eyes only; with a contract, all its chests do for ten seconds."""
+        try:
+            await self._worker_cmd(f"humanai worker glow {player} {cid}".strip())
+        except (WorkerRefused, WorkerUnreachable) as exc:
+            log.debug("No glow for %s: %s", player, exc)
+
     async def _ask_chest(self, contract: dict[str, str], role: str) -> str:
         """The question for one chest, with the choices there are right now."""
+        await self._glow(contract["owner"])
         self._chest_asked_at[f"{contract['id']}:{role}"] = self._note_question(contract["owner"])
         if role == "pay":
             try:
@@ -1087,6 +1100,7 @@ class WorkerDeskMixin:
         wanted = self._missing_chest(contract)
         place, same = parse_place_chest(text), parse_same_chest(text)
         for_all, away = is_pay_for_all(text), takes_chest_away(text)
+        work, owned, added = _TRADE_CHEST.get(wtype, "pay"), contract.get("has", "").split("+"), adds_chest(text)
         if (place is not None or for_all or away) and is_question(text):
             return self._wmsg("say_plainly")
         if away:
@@ -1096,7 +1110,9 @@ class WorkerDeskMixin:
         if for_all:
             return await self._pay_all_from(p, contract)
         if place is not None:
-            role = place or wanted
+            role = place or wanted or (work if added else "")
+            if added and role in owned and role in _SEVERAL.get(wtype, ()):
+                role += "+"
             return await self._place_chest(p, contract, role) if role else self._wmsg("which_chest")
         # Without an open question only words about a chest move one: "same as before" may mean the tunnel
         if same is not None and (wanted or mentions(text, "chest", "box", "barrel", "share", "rương", "thùng", "dùng chung", "xài chung")):
@@ -1105,7 +1121,14 @@ class WorkerDeskMixin:
         yes = intent == "confirm_yes" and self._just_asked(cid, wanted) and not self._caving(contract)
         if wanted and (picks_chest(text) or (yes and not contract.get("reason", "").startswith("obstacle:bell_zone"))):
             return await self._chest_taken(p, contract, wanted, await self._worker_cmd(f"humanai worker usechest {cid} {wanted} {p}"))
-        work = _TRADE_CHEST.get(wtype, "pay")
+        full = _FULL_CHEST.get(contract.get("reason", "")) if contract.get("paused") == "true" else None
+        if (added and not (wtype == "mira" and parse_chest_label(text))) or (full and picks_chest(text)):
+            role = chest_role_named(text, "") or full or work
+            if role == "seeds" and wanted == "supply":
+                role = "supply"
+            if role in (*_SEVERAL.get(wtype, ()), *_LISTS.get(wtype, ())):
+                plus = "+" if role in owned and role not in _LISTS.get(wtype, ()) else ""
+                return await self._chest_taken(p, contract, role + plus, await self._show_chest(p, cid, role + plus))
         if asks_about_chests(text):
             lines = [] if wtype == "bram" and "pay" == wanted else [await self._list_places(p, cid, "chest")]
             return "\n".join([*lines, *([self._wmsg("bram_any_chest")] if wtype == "bram" else []), self._change_chest_hint(wtype)])
@@ -1115,17 +1138,23 @@ class WorkerDeskMixin:
         if moves_to_chest(text) or (open_question and named and is_chest_order(text) and len(text.split()) <= 6):
             if not named:
                 self._chest_asked_at[which] = self._note_question(p)
+                await self._glow(p)
                 return self._change_chest_hint(wtype)
             self._chest_asked_at.pop(which, None)
             role = "pay" if wtype == "bram" else named
             return await self._chest_taken(p, contract, role, await self._show_chest(p, cid, role))
         if intent in {"use_chest", "mark_drop_chest"} and is_chest_order(text):
             role = parse_chest_role(text) or "drop"
+            if role == "seeds":
+                if wtype != "tomas":
+                    return ""  # goods for Odette, not a chest of hers
+                role = wanted if wanted == "supply" else role  # he asked where the seeds are
             return await self._chest_taken(p, contract, role, await self._show_chest(p, cid, role))
         return ""
 
     def _change_chest_hint(self, wtype: str) -> str:
-        return self._wmsg("change_chest_bram" if wtype == "bram" else "change_chest", work=self._wmsg(f"work_chest_{wtype}") if wtype != "bram" else "")
+        change = self._wmsg("change_chest_bram" if wtype == "bram" else "change_chest", work=self._wmsg(f"work_chest_{wtype}") if wtype != "bram" else "")
+        return "\n".join([change, self._wmsg("more_chests"), *([self._wmsg("seed_chest_hint")] if wtype == "tomas" else [])])
 
     async def _show_chest(self, p: str, cid: str, role: str) -> str:
         """The chest in sight, or the one last tapped with the Surveyor's Wand, takes the role."""
@@ -1166,9 +1195,10 @@ class WorkerDeskMixin:
     async def _chest_taken(self, p: str, contract: dict[str, str], role: str, reply: str) -> str:
         """Which chest it is now and who shares it, then the next thing he needs."""
         wtype = contract["type"]
+        added, role = role.endswith("+"), role.rstrip("+")
         self._chest_asked_at.pop(f"{contract['id']}:{role}", None)
         cell = parse_record(reply).get("pos", "?,?,?").split(",")
-        line = self._wmsg(f"chest_set_{role}", x=cell[0], y=cell[1], z=cell[2])
+        line = self._wmsg("chest_added" if added else f"chest_set_{role}", x=cell[0], y=cell[1], z=cell[2])
         try:
             own = await self._own_chests(p)
         except (WorkerRefused, WorkerUnreachable) as exc:
@@ -1219,12 +1249,14 @@ class WorkerDeskMixin:
             return ""
 
     async def _bram_materials_turn(self, p: str, message: str) -> bool:
-        """True when the player named the chest Bram takes his materials from, or asked about his chests."""
+        """True when the player named a chest Bram takes his materials from, or asked about his chests."""
         text = strip_tags(message)
-        if names_material_chest(text):
+        also = adds_chest(text) and parse_place_chest(text) is None and parse_chest_role(text) != "pay"
+        if also or names_material_chest(text):
             try:
-                cell = parse_record(await self._worker_cmd(f"humanai builder supply {p}")).get("pos", "?,?,?").split(",")
-                line = self._wmsg("bram_materials", x=cell[0], y=cell[1], z=cell[2])
+                reply = await self._worker_cmd(f"humanai builder supply {p}{' also' if also else ''}")
+                cell = parse_record(reply).get("pos", "?,?,?").split(",")
+                line = self._wmsg("bram_materials_also" if also else "bram_materials", x=cell[0], y=cell[1], z=cell[2])
             except WorkerRefused as exc:
                 line = self._refusal_line(exc)
             except WorkerUnreachable as exc:
@@ -1298,6 +1330,8 @@ class WorkerDeskMixin:
         shown = [(n, q) for n, q in enumerate(places, 1) if not which or (which == "chest") == (q["kind"] == "chest")]
         if not shown:
             return self._wmsg("places_none")
+        if which != "field":
+            await self._glow(p, cid)
         return "\n".join([*(self._wmsg("place_item", n=n, **self._place_facts(q)) for n, q in shown), self._wmsg("places_hint", n=shown[-1][0])])
 
     @staticmethod
@@ -1480,6 +1514,8 @@ class WorkerDeskMixin:
             return self._wmsg("next_bell")
         if reason == "no_zone":
             return self._wmsg("next_area")
+        if reason in _FULL_CHEST:
+            return self._wmsg("next_full")
         return self._wmsg("next_continue") if reason.split(":")[0] in _NEEDS_CONTINUE else ""
 
     async def _stop_line(self, contract: dict[str, str] | None, reason: str, at: str = "") -> str:

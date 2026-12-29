@@ -119,6 +119,7 @@ class SimPlayer:
         self.entities: dict[uuid.UUID, int] = {}   # what this client can see, for attack()
         self.seq = 0
         self.on_ground = True
+        self.sparks: list[tuple[float, float, float]] = []   # where particles were shown to this player
         self.screen: tuple[int, int] | None = None   # (container id, state id) of the open window
 
     # --- wire -----------------------------------------------------------------------------------------------
@@ -269,6 +270,13 @@ class SimPlayer:
         elif name == "add_entity":
             eid = buf.varint()
             self.entities[uuid.UUID(bytes=buf.take(16))] = eid
+        elif name == "level_particles":
+            # where the position stands in the packet differs between versions: the first three numbers near the player are it
+            for at in range(min(24, len(buf.d) - 24)):
+                xyz = struct.unpack_from(">ddd", buf.d, at)
+                if all(abs(v - w) < 64 and abs(v) > 1e-9 for v, w in zip(xyz, self.pos)):
+                    self.sparks.append(xyz)
+                    break
         elif name == "system_chat":
             text = plain(buf.nbt())
             overlay = buf.take(1)[0]

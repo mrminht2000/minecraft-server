@@ -172,6 +172,11 @@ public final class H2TomasPolicy {
         return itemId != null && SOWABLE.contains(itemId);
     }
 
+    /** What the owner may keep apart from the harvest: seeds and poisonous potatoes. */
+    public static boolean goesWithSeeds(String itemId) {
+        return itemId != null && (itemId.endsWith("_seeds") || itemId.equals("minecraft:poisonous_potato"));
+    }
+
     public static boolean isBonemealEligibleCrop(String blockId) {
         if (blockId == null || blockId.isBlank()) {
             return false;

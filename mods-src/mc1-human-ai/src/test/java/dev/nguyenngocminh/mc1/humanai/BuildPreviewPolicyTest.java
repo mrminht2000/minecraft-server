@@ -36,6 +36,10 @@ public final class BuildPreviewPolicyTest {
         check("on the edges", large.stream().allMatch(p -> (p[0] == -48 || p[0] == 48 ? 1 : 0) + (p[2] == -48 || p[2] == 48 ? 1 : 0)
                 + (Math.abs(p[1] - 60.1) < 1e-9 || Math.abs(p[1] - 132) < 1e-9 ? 1 : 0) >= 2));
 
+        List<double[]> chest = BuildPreviewPolicy.chestBox(4, 64, 7, 5, 7);
+        check("around both halves of a chest", range(chest, 0)[0] == 4 && range(chest, 0)[1] == 6 && range(chest, 2)[1] == 8
+                && Math.abs(range(chest, 1)[1] - 65.02) < 1e-9 && chest.size() > 40 && chest.size() < 100);
+
         List<double[]> west = BuildPreviewPolicy.bridge(new int[]{10, 64, 5, -10, 60, 8});
         check("bridge covers both banks", range(west, 0)[0] == -10 && range(west, 0)[1] == 11);
         check("bridge follows its slope", range(west, 1)[0] < 61 && range(west, 1)[1] > 66);

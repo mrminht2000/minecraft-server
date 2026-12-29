@@ -50,6 +50,7 @@ from .fallback_engine import (
     calls_god_over,
     FallbackContext,
     asks_missing,
+    clears_camps,
     has_it_all,
     fallback_decide,
     parse_bridge_material,
@@ -6554,6 +6555,8 @@ class WorldDirector(
                 decision = NpcDecision(self._msg("builder_outline"), "friendly", "show_outline", {}, 0, "")
             elif wants_wand(message):
                 decision = NpcDecision("", "friendly", "give_wand", {}, 0, "")
+            elif clears_camps(message):
+                decision = NpcDecision("", "friendly", "clear_camps", {}, 0, "")
             elif bond_line and asks_bond(message):
                 decision = NpcDecision(bond_line, "friendly", "none", {}, 0, "")
             else:
@@ -6645,6 +6648,9 @@ class WorldDirector(
                 speech = self._msg("builder_no_outline")
         elif tool == "give_wand":
             speech = await self._give_surveyor_wand(p, asked=True)
+        elif tool == "clear_camps":
+            gone = re.fullmatch(r"CAMPS (\d+)", (await self.rcon.command(f"humanai builder clearcamps {p}") or "").strip())
+            speech = self._msg("builder_camps_gone" if gone and int(gone[1]) else "builder_no_camp")
         elif tool == "list_blueprints":
             note = bp_list_raw
         elif tool == "set_marker":
@@ -6746,17 +6752,20 @@ class WorldDirector(
         free = fields.get("op_free") == "true" and p.lower() in {u.lower() for u in self.settings.ops_users}
         if free:
             fields["free"] = "true"
-        fee, disc = await self._compute_builder_fee(p, ops, tier)
+        sods = safe_int(fields.get("sods"), 0)  # grass turned into dirt is his own wish: it takes time, no Emeralds
+        fee, disc = await self._compute_builder_fee(p, ops - sods, tier)
+        if sods and sods == ops:
+            fee = 0
         if agreed and ops <= agreed.get("ops", 0):
             fee = min(fee, agreed["fee"])  # the price stands, whatever became of the discount since
         # Dearer or at another place than agreed: that needs a new yes
         if agreed and (free or (fee <= agreed["fee"] and not agreed.get("free"))) and fields.get("start") == agreed["start"]:
             ok_job, job_res = await self._charge_and_start_builder(
-                p, 0 if free else fee, f"humanai builder start Bram {p} {mode} {tier} {what} {rot}{' free' if free else ''}"
+                p, 0 if free else fee, f"humanai builder start Bram {p} {mode} {tier} {what} {rot}{f' free {fee}' if free else ''}"
             )
             if ok_job:
                 self._builder_quotes.pop(p.lower(), None)
-                price = f"-{fee}E{f' (-{disc}%)' if disc else ''}" if not free else "No charge"
+                price = f"-{fee}E{f' (-{disc}%)' if disc else ''}" if fee and not free else "No charge"
                 return speech, f"{price} • {job_res}", []
             self._ask_builder(p, agreed)  # with the Emeralds or the chest in place a second yes is enough
             return self._msg("builder_job_failed"), self._humanize_system_note(job_res), []
@@ -6801,6 +6810,10 @@ class WorldDirector(
         above = safe_int((fields.get("size") or "").split("x")[1] if fields.get("size", "").count("x") == 2 else 0, 0) - 1
         if mode == "flatten" and above > 0:
             more.append(self._msg("builder_clears", n=above))
+        if sods:
+            more.append(self._msg("builder_sods"))
+        if safe_int(fields.get("camps"), 0):
+            more.append(self._msg("builder_camps_gone"))
         if safe_int(fields.get("built"), 0):
             more.append(self._msg("builder_built", n=fields["built"]))
         if ask and "outline" in fields:

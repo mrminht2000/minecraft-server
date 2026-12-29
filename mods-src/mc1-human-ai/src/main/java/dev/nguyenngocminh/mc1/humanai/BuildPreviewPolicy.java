@@ -40,6 +40,12 @@ public final class BuildPreviewPolicy {
                 new double[]{maxX + 1 - minX, 0, 0}, new double[]{0, 0, maxZ + 1 - minZ}, new double[]{0, maxY + 0.9 - minY, 0});
     }
 
+    /** Close outline of one chest, or of both halves of a double one. */
+    public static List<double[]> chestBox(int minX, int y, int minZ, int maxX, int maxZ) {
+        return edges(new double[]{minX, y + 0.02, minZ},
+                new double[]{maxX + 1 - minX, 0, 0}, new double[]{0, 0, maxZ + 1 - minZ}, new double[]{0, 1, 0}, 0.34);
+    }
+
     /** Outline of a bridge: a slanted bar from bank to bank, five wide with its rails. */
     public static List<double[]> bridge(int[] ends) {
         int dx = ends[3] - ends[0], dy = ends[4] - ends[1], dz = ends[5] - ends[2];
@@ -53,8 +59,11 @@ public final class BuildPreviewPolicy {
 
     /** Points along the twelve edges of the body that u, v and w span from one corner. */
     private static List<double[]> edges(double[] corner, double[] u, double[] v, double[] w) {
+        return edges(corner, u, v, w, Math.max(1.0, 4 * (length(u) + length(v) + length(w)) / OUTLINE_POINTS));
+    }
+
+    private static List<double[]> edges(double[] corner, double[] u, double[] v, double[] w, double step) {
         double[][] sides = {u, v, w};
-        double step = Math.max(1.0, 4 * (length(u) + length(v) + length(w)) / OUTLINE_POINTS);
         List<double[]> out = new ArrayList<>();
         for (int s = 0; s < 3; s++) {
             double[] a = sides[(s + 1) % 3], b = sides[(s + 2) % 3];
