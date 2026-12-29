@@ -177,7 +177,12 @@ public final class BuilderJobManager {
         int fallWatch; // ticks to wait for sand and gravel above the headroom of the current bridge column
         int waitingForSupport; // ops put back in a row because nothing holds them yet
         int waitingForRoom; // the same because a player stands there
-        long stepAsideTick = -H6BramPolicy.STEP_ASIDE_TICKS;
+        UUID blocker; // the player who stands in his way, where he stood and looked, and since when
+        Vec3 blockerAt = Vec3.ZERO;
+        float blockerYaw, blockerPitch;
+        long blockerSince;
+        int grumbles;
+        long grumbledTick = -H6BramPolicy.GRUMBLE_TICKS;
         int leftOut;
         final NpcNavigator.NavSession navSession = new NpcNavigator.NavSession();
 
@@ -2172,24 +2177,79 @@ public final class BuilderJobManager {
         return op.requiredItem == Items.DIRT && (there.is(Blocks.GRASS_BLOCK) || there.is(Blocks.DIRT));
     }
 
-    /** Never builds into a player: he would suffocate. Asks him to step aside now and then. NPCs find out by themselves. */
+    /** Never builds into a player: he would suffocate. False once he has made room, or was moved. */
     private boolean isPlayerInTheWay(ServerLevel level, ServerPlayer bot, ActiveJob job, BlockOp op) {
         var shape = op.targetState.getCollisionShape(level, op.pos);
-        if (shape.isEmpty()) return false;
-        AABB room = shape.bounds().move(op.pos).deflate(0.01);
+        ServerPlayer player = shape.isEmpty() ? null : playerIn(level, bot, shape.bounds().move(op.pos).deflate(0.01));
+        return player != null && !dealWithBlocker(level, bot, job, player, false);
+    }
+
+    /** A real player in this space. NPCs are no matter: they walk on by themselves. */
+    private static ServerPlayer playerIn(ServerLevel level, ServerPlayer bot, AABB room) {
         for (ServerPlayer player : level.players()) {
-            if (player == bot || player instanceof carpet.patches.EntityPlayerMPFake || player.isSpectator()
-                    || !player.getBoundingBox().intersects(room)) continue;
-            if (tickCounter - job.stepAsideTick >= H6BramPolicy.STEP_ASIDE_TICKS) {
-                job.stepAsideTick = tickCounter;
-                HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] BUILDER_STEP_ASIDE {} player={} at ({},{},{})",
-                        job.botName, player.getScoreboardName(), op.pos.getX(), op.pos.getY(), op.pos.getZ());
-                player.sendSystemMessage(Component.literal("✦ " + job.botName + ": Step aside, please. A block goes where you stand.")
-                        .withStyle(ChatFormatting.YELLOW), false);
+            if (player != bot && !(player instanceof carpet.patches.EntityPlayerMPFake) && !player.isSpectator() && player.isAlive()
+                    && player.getBoundingBox().intersects(room)) return player;
+        }
+        return null;
+    }
+
+    /**
+     * A player keeps him from working or from getting on: he grumbles at him now and then. Somebody who neither walked nor
+     * looked around since the first grumble is not at his keyboard, so Bram moves him to safe ground close by.
+     * True when that was done.
+     */
+    private boolean dealWithBlocker(ServerLevel level, ServerPlayer bot, ActiveJob job, ServerPlayer player, boolean onTheWay) {
+        boolean known = player.getUUID().equals(job.blocker);
+        boolean still = known && player.position().distanceToSqr(job.blockerAt) < 1.0
+                && player.getYRot() == job.blockerYaw && player.getXRot() == job.blockerPitch;
+        if (!still) {
+            if (!known) job.grumbles = 0;
+            job.blocker = player.getUUID();
+            job.blockerAt = player.position();
+            job.blockerYaw = player.getYRot();
+            job.blockerPitch = player.getXRot();
+            job.blockerSince = tickCounter;
+        }
+        if (H6BramPolicy.movesAside(job.grumbles, tickCounter - job.blockerSince) && !player.isPassenger() && !player.isSleeping()) {
+            BlockPos aside = placeAside(level, job, player.blockPosition());
+            if (aside != null) {
+                grumble(job, player, H6BramPolicy.asideLine(job.doneOps), "aside");
+                bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+                player.teleportTo(aside.getX() + 0.5, aside.getY(), aside.getZ() + 0.5);
+                player.fallDistance = 0.0f;
+                level.playSound(null, aside, SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.7f, 0.9f);
+                job.blocker = null;
+                return true;
             }
-            return true;
+        }
+        if (tickCounter - job.grumbledTick >= H6BramPolicy.GRUMBLE_TICKS) {
+            grumble(job, player, H6BramPolicy.grumble(job.grumbles++, onTheWay), onTheWay ? "way" : "place");
         }
         return false;
+    }
+
+    private void grumble(ActiveJob job, ServerPlayer player, String line, String why) {
+        job.grumbledTick = tickCounter;
+        HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] BUILDER_GRUMBLE {} player={} why={}", job.botName, player.getScoreboardName(), why);
+        player.sendSystemMessage(Component.literal("✦ " + job.botName + ": " + line).withStyle(ChatFormatting.YELLOW), false);
+    }
+
+    /** The nearest dry, solid ground within ten blocks where nothing is built or dug any more; better under the open sky than in a house. */
+    private static BlockPos placeAside(ServerLevel level, ActiveJob job, BlockPos from) {
+        Set<BlockPos> busy = new java.util.HashSet<>();
+        for (BlockOp op : job.queue) {
+            if (op.pos.closerThan(from, 16)) busy.add(op.pos);
+        }
+        BlockPos best = null;
+        double bestScore = Double.MAX_VALUE;
+        for (BlockPos p : BlockPos.betweenClosed(from.offset(-10, -4, -10), from.offset(10, 4, 10))) {
+            double score = p.distSqr(from) + (level.canSeeSky(p) ? 0 : 1000);
+            if (score >= bestScore || p.distSqr(from) < 4 || busy.contains(p) || busy.contains(p.above()) || busy.contains(p.below())
+                    || !HumanPathfinder.isDryWalkableStand(level, p)) continue;
+            best = p.immutable();
+            bestScore = score;
+        }
+        return best;
     }
 
     private static void pauseAt(MinecraftServer server, ActiveJob job, String reason, BlockPos at, String hint) {
@@ -2476,6 +2536,9 @@ public final class BuilderJobManager {
         if (!hasSupportBelow) {
             return;
         }
+        // One step up his body needs the cell above him and the one after that
+        ServerPlayer overhead = playerIn(level, bot, new AABB(scafBase).move(0, 1, 0).expandTowards(0, 1, 0).deflate(0.05));
+        if (overhead != null && !dealWithBlocker(level, bot, job, overhead, true)) return;
         if (level.getBlockState(scafBase).isAir()) {
             level.setBlock(scafBase, Blocks.SCAFFOLDING.defaultBlockState(), 3);
             markSaveGuardBlock(job, level, scafBase);
@@ -2558,6 +2621,10 @@ public final class BuilderJobManager {
             }
         }
         job.lastBotPos = cur;
+        if (job.stuckTicks >= 15) {
+            ServerPlayer blocker = playerIn(level, bot, bot.getBoundingBox().inflate(0.4, 0.0, 0.4).expandTowards(0, 0.5, 0));
+            if (blocker != null) dealWithBlocker(level, bot, job, blocker, true);
+        }
 
         boolean[] walkableBelow = new boolean[H6BramPolicy.BUILD_MAX_HEIGHT + 1];
         for (int d = 0; d < walkableBelow.length; d++) {

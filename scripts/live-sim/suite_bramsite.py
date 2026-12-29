@@ -53,19 +53,28 @@ def run(sim):
     sim.check("all-there", any("here already" in m for m in got), got)
     before = [sum(chest(sim, *c).values()) for c in (ONE, TWO)]
 
-    # he starts on the very corner of the house and does not move
-    corner = (64.5, G, 14.5)
-    stand(sim, p, *corner)
+    # he starts on the very corner of the house, stays there and looks about: Bram grumbles, builds the rest and waits
+    stand(sim, p, 64.5, G, 14.5)
     talk(sim, p, "yes", "@bram yes", "hammer|Agreed")
     sim.rcon("gamemode survival SimAnna")
-    sec, seen = wait_done(sim, 200)
-    sim.check("waits-for-me", "WORKING" in job(sim), {"job": job(sim), "sec": sec, "track": seen[-3:]})
-    sim.check("the-rest-stands", int((re.search(r" (\d+)/", job(sim)) or [0, 0])[1]) > 100, job(sim))
+    end, turn = time.time() + 100, 0
+    with sim.fast(4):
+        while time.time() < end:
+            turn += 1
+            p.look_at(64.5 + (-1) ** turn, G + 1, 20.5)
+            time.sleep(0.7)
+    track = [job(sim)]
+    sim.check("waits-for-me", "WORKING" in track[0] and sim.dist(sim.pos("SimAnna"), (64.5, G, 14.5)) < 1, [track, sim.pos("SimAnna")])
+    sim.check("the-rest-stands", int((re.search(r" (\d+)/", track[0]) or [0, 0])[1]) > 100, track)
     sim.check("not-walled-in", health(sim, "SimAnna") == 20 and sim.is_block(64, G, 14, "air") and sim.is_block(64, G + 1, 14, "air"), health(sim, "SimAnna"))
-    asked = [m for _, m in p.heard if "Step aside" in m]
-    sim.check("asks-me", 1 <= len(asked) <= 60, [len(asked), asked[:2]])
-    stand(sim, p, 56.5, G, 8.5)
-    sec, seen = wait_done(sim, 200)
+    said = [m for _, m in p.heard if "Bram:" in m]
+    sim.check("grumbles", len(set(said)) >= 3 and not any("Asleep" in m or "Nobody home" in m for m in said), [len(said), sorted(set(said))])
+
+    # now he is away from the keyboard: moved to safe ground, and the house gets done
+    sec, seen = wait_done(sim, 120)
+    at = sim.pos("SimAnna")
+    sim.check("moved-aside", 1.5 < sim.dist(at, (64.5, G, 14.5)) < 15 and abs(at[1] - G) < 1.1 and health(sim, "SimAnna") == 20, [at, health(sim, "SimAnna")])
+    sim.check("says-so", any("Asleep" in m or "Nobody home" in m for _, m in p.heard), [m for _, m in p.heard if "Bram:" in m][-2:])
     sim.check("done-once-i-am-gone", finished(sim, "SimAnna", "cottage"), {"sec": sec, "track": seen[-3:]})
     after = [sum(chest(sim, *c).values()) for c in (ONE, TWO)]
     sim.check("took-from-both", all(a < b for a, b in zip(after, before)), [before, after])
@@ -96,6 +105,26 @@ def run(sim):
     sim.check("grass-is-dirt", grass(sim, 90, 0, 105, 9, "dirt") == 160, {"dirt": grass(sim, 90, 0, 105, 9, "dirt"), "sec": sec, "track": seen[-3:]})
     sim.check("grass-beside-it-stays", grass(sim, 90, 11, 105, 11) == 16)
     talk(sim, p, "once-more", "@bram flatten", "already|nothing|level", ban="Shall I start")
+
+    # somebody stands on his scaffold: he cannot get up and grumbles
+    fill(sim, 120, G, 20, 120, G + 11, 20, "dirt")
+    corners(sim, p, (119, G - 1, 19), (121, G - 1, 21))
+    sim.rcon(f"tp SimAnna 120.5 {G + 12} 20.5")
+    time.sleep(1)
+    sim.rcon("humanai builder marker SimAnna pos2")
+    stand(sim, p, 114.5, G, 14.5)
+    talk(sim, p, "pillar", "@bram flatten", "Emeralds")
+    talk(sim, p, "pillar-yes", "@bram yes", r"-\d+E")
+    end = time.time() + 90
+    while time.time() < end and not sim.log_lines("why=way"):
+        at = sim.pos("Bram")
+        if at and at[1] > G + 0.9:
+            sim.rcon(f"tp SimOp {at[0]} {at[1] + 1.2} {at[2]}")
+        time.sleep(0.3)
+    sim.check("grumbles-on-the-scaffold", bool(sim.log_lines("why=way")), [sim.log_lines("BUILDER_GRUMBLE")[-3:], sim.pos("Bram"), sim.pos("SimOp")])
+    sim.rcon(f"tp SimOp 0.5 {G} -30.5")
+    sec, seen = wait_done(sim, 120)
+    sim.check("pillar-gone", sim.is_block(120, G, 20, "air") and sim.is_block(120, G + 10, 20, "air"), {"sec": sec, "track": seen[-3:]})
 
     # on request, without any job
     sim.rcon("tp Tester 70.5 64 50.5")

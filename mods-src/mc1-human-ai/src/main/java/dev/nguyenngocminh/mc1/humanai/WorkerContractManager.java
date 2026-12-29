@@ -758,6 +758,7 @@ public final class WorkerContractManager {
     }
 
     private String addMoreChest(WorkerContract c, String role, List<BlockPos> halves, BlockPos pos) {
+        if ("pay".equals(role) && isDropChest(halves)) return "ERR same_as_drop";
         if (c.chests(role).stream().noneMatch(halves::contains)) {
             List<BlockPos> more = c.moreChests.computeIfAbsent(role, k -> new java.util.concurrent.CopyOnWriteArrayList<>());
             if (more.size() >= MAX_MORE_CHESTS) return "ERR too_many_chests";

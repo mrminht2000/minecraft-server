@@ -54,8 +54,35 @@ public final class H6BramPolicy {
         };
     }
 
-    /** Seconds between two requests to step aside. */
-    public static final long STEP_ASIDE_TICKS = 200L;
+    /** Between two grumbles, and how long a player must not have stirred before he counts as absent and is moved aside. */
+    public static final long GRUMBLE_TICKS = 200L;
+
+    private static final java.util.List<String> GRUMBLES_PLACE = java.util.List.of(
+            "Step aside, please. A block goes where you stand.",
+            "Still there? I cannot build through you.",
+            "Do you want to be part of this wall? Move, please.",
+            "My mortar is drying while you stand there. Off with you!");
+    private static final java.util.List<String> GRUMBLES_WAY = java.util.List.of(
+            "You are in my way. Let me through, please.",
+            "I have to get past you. A step to the side, if you please.",
+            "Folk in the way, all day long. Let a builder do his work!");
+    private static final java.util.List<String> GRUMBLES_ASIDE = java.util.List.of(
+            "Asleep on my building site? Rest over there. I have work to do.",
+            "Nobody home? Then stand over here and let me build.");
+
+    public static String grumble(int nth, boolean onTheWay) {
+        java.util.List<String> lines = onTheWay ? GRUMBLES_WAY : GRUMBLES_PLACE;
+        return lines.get(nth % lines.size());
+    }
+
+    public static String asideLine(int nth) {
+        return GRUMBLES_ASIDE.get(nth % GRUMBLES_ASIDE.size());
+    }
+
+    /** Nobody is moved without having been asked first. */
+    public static boolean movesAside(int asked, long stillTicks) {
+        return asked > 0 && stillTicks >= GRUMBLE_TICKS;
+    }
 
     /** A block that would stand in a player is put off behind the others. False: only such blocks are left, so he waits. */
     public static boolean putsOff(boolean anyOrder, int putOffInARow, int left) {
