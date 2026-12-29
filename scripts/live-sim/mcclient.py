@@ -271,7 +271,12 @@ class SimPlayer:
             eid = buf.varint()
             self.entities[uuid.UUID(bytes=buf.take(16))] = eid
         elif name == "level_particles":
-            self.sparks.append(buf.unpack("??ddd")[2:])
+            # where the position stands in the packet differs between versions: the first three numbers near the player are it
+            for at in range(min(24, len(buf.d) - 24)):
+                xyz = struct.unpack_from(">ddd", buf.d, at)
+                if all(abs(v - w) < 64 and abs(v) > 1e-9 for v, w in zip(xyz, self.pos)):
+                    self.sparks.append(xyz)
+                    break
         elif name == "system_chat":
             text = plain(buf.nbt())
             overlay = buf.take(1)[0]
