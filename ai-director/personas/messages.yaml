@@ -224,7 +224,7 @@ messages:
   builder_no_outline: "I have measured nothing here that I could show you."
   catalog_given: "Here is my catalogue, {count} designs in it. Click a name for size, price and pictures."
   catalog_held: "You have my catalogue already. It now shows all {count} designs, the newest too."
-  catalog_filtered: "I turned my catalogue to '{name}': {count} designs. Ask for 'catalog' to see them all."
+  catalog_filtered: "I turned my catalogue to '{name}': {count} designs.\nAsk for 'catalog' to see them all."
   catalog_none: "None of my {count} designs is called '{name}'. Say 'catalog' to see them all."
   builder_sods: "Grass on the marked ground becomes plain dirt. That costs no Emeralds."
   builder_camps_gone: "I took down the camp other folk had left here."
