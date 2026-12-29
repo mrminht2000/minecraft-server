@@ -50,5 +50,5 @@ def build(sim, design, rot="north", *, size=(60, 60), hill=False, limit=2400, ti
     left = sim.count("@e[type=item,nbt={Item:{id:\"minecraft:scaffolding\"}}]")
     sim.check(f"{design}-no-scaffold-items", left == 0, left)
     again = sim.rcon(f"humanai builder estimate SimOp blueprint {design} {rot}")
-    m = re.search(r"ops=(\d+)", again)  # leaves fall, vines and grass grow, water runs: a few may differ
-    sim.check(f"{design}-complete", "nothing_to_do" in again or bool(m and last and int(m[1]) <= last[1] * 0.03), again[:400])
+    m = re.search(r"ops=(\d+)", again)  # leaves fall, vines and grass grow, water runs, fences join: a few may differ
+    sim.check(f"{design}-complete", "nothing_to_do" in again or bool(m and last and int(m[1]) <= max(20, last[1] * 0.03)), again[:400])
