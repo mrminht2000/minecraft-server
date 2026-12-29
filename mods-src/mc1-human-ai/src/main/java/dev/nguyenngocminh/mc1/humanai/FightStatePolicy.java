@@ -31,6 +31,8 @@ public final class FightStatePolicy {
 
     public static final int UNANSWERED_TICKS = 2400;   // 2 min: he goes his way, so does the NPC
 
+    public static final int OFF_THE_HORSE_TICKS = 60;     // 3 s
+
     private FightStatePolicy() {
     }
 
@@ -99,6 +101,14 @@ public final class FightStatePolicy {
             sniped = false;
             struck = false;
         }
+    }
+
+    /**
+     * A horse gets round no corner and through no door. One sample of the rider: how long the enemy near him has been out of
+     * sight, sightings taken off again. From OFF_THE_HORSE_TICKS on he goes on on foot.
+     */
+    public static int blindRide(int soFar, boolean sees, double dist) {
+        return Math.max(0, soFar + (sees || dist > WAS_CLOSE ? -SAMPLE_TICKS : SAMPLE_TICKS));
     }
 
     /** He was close, went off (moved: how far from where they were closest) and does not shoot: let him go. */

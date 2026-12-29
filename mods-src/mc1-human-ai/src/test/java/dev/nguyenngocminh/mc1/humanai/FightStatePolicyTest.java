@@ -107,6 +107,13 @@ public final class FightStatePolicyTest {
         }
         eq("trees and corners are no trick", false, fair.isRefusing());
 
+        int blind = 0;
+        for (int i = 0; i < 12; i++) {
+            blind = FightStatePolicy.blindRide(blind, false, 11.0);
+        }
+        eq("three seconds behind a house: off the horse", true, blind >= FightStatePolicy.OFF_THE_HORSE_TICKS);
+        eq("he sees him again", 55, FightStatePolicy.blindRide(blind, true, 11.0));
+        eq("far away he rides on", 0, FightStatePolicy.blindRide(0, false, 40.0));
         eq("he got away", true, FightStatePolicy.gotAway(33.0, 6.0, 30.0, 300L));
         eq("a sniper did not", false, FightStatePolicy.gotAway(45.0, 6.0, 40.0, 100L));
         eq("the NPC itself went away", false, FightStatePolicy.gotAway(40.0, 6.0, 1.0, 100000L));

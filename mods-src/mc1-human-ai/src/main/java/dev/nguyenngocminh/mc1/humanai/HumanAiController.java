@@ -1065,6 +1065,10 @@ public final class HumanAiController {
                 bot.onClimbable() ? 180.0f : (state.navIndex < state.navPath.size() ? 60.0f : 18.0f));
 
         if (bot.isPassenger() && bot.getVehicle() instanceof LivingEntity mount && mount.entityTags().contains("mc1_mount")) {
+            if (Math.max(state.stuckTicks, state.anchorStuckTicks) >= FightStatePolicy.OFF_THE_HORSE_TICKS) {
+                getOffTheHorse(bot, state, manager); // it wants to go somewhere and the horse does not
+                return;
+            }
             steerMountToward(bot, mount, steer, sprint);
             return;
         }
@@ -1571,6 +1575,10 @@ public final class HumanAiController {
             boolean canShoot = hasArrowInInventory(bot)
                     && (findHotbarItem(bot, Items.BOW) >= 0 || (state.policy.useCrossbowBurst && findHotbarItem(bot, Items.CROSSBOW) >= 0));
             boolean held = cageBlock != null || isInTrapBlock(bot) || bot.isPassenger() && !isOwnMount(bot);
+            state.blindRideTicks = isOwnMount(bot) ? FightStatePolicy.blindRide(state.blindRideTicks, bot.hasLineOfSight(target), dist) : 0;
+            if (state.blindRideTicks >= FightStatePolicy.OFF_THE_HORSE_TICKS) {
+                getOffTheHorse(bot, state, manager);
+            }
             boolean wayOpen = isWayOpen(bot, state, manager, target, dist);
             FightStatePolicy.State now = FightStatePolicy.classify(false, held, dist, sees, MELEE_REACH + 0.4,
                     canShoot && bot.hasLineOfSight(target), wayOpen);
@@ -3436,6 +3444,15 @@ public final class HumanAiController {
             }
         }
         return -1;
+    }
+
+    private static void getOffTheHorse(ServerPlayer bot, HumanAiState state, HumanAiManager manager) {
+        HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] DISMOUNTED {} at {}", state.botName, bot.blockPosition().toShortString());
+        manager.clearMount(bot.level().getServer(), state.botName);
+        state.stuckTicks = 0;
+        state.anchorStuckTicks = 0;
+        state.navPath = List.of();
+        state.lastPathTick = -100L;
     }
 
     private static void steerMountToward(ServerPlayer rider, LivingEntity mount, Vec3 dest, boolean gallop) {

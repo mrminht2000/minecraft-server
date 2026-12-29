@@ -114,6 +114,8 @@ class LogTail(threading.Thread):
     def run(self) -> None:
         rest = b""
         while not self.stop:
+            if self.path.stat().st_size < self.at:      # a new file since midnight
+                self.at, rest = 0, b""
             with self.path.open("rb") as fh:
                 fh.seek(self.at)
                 chunk = fh.read()

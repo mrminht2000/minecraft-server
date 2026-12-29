@@ -203,6 +203,7 @@ public final class HumanAiState {
     public float healthSeen; // at the start of this tick, before anybody struck
     public int wayTick = -100; // tickAge of the last look for a way to the opponent
     public boolean wayOpen = true;
+    public int blindRideTicks; // on its horse, the enemy near but out of sight
     public int weaveTicks = 0;
     public float weaveDir = 1.0f;
     public final FightStatePolicy.Patience patience = new FightStatePolicy.Patience();

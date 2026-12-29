@@ -1,4 +1,4 @@
-"""At least 100 ordinary fights: none of them may be judged a trick. Half of the players fight with the blade, half keep their distance with a bow."""
+"""At least 100 ordinary fights: none of them may be judged a trick. A third of the players fight with the blade, a third shoot first, a third run backwards and shoot."""
 
 import json
 
@@ -36,26 +36,24 @@ class Kiter(Human):
 
 def run(sim):
     npcs = ("garrett", "riven", "vexia", "morrigan", "corvus", "bjorn", "zahir", "sylas", "kiana")
-    tasks = [(n, k, s, {}) for _ in range(9) for s in (0.6, 0.61) for n in npcs for k in ("iron+", "diamond") if duel.TIER[n] <= duel.GEAR[k] + 1]
-    plain, dress = duel.Human, duel.dress
+    styles = ("melee", "bow", "kite")
+    tasks = [(n, k, 0.6, {}, s) for _ in range(9) for s in styles for n in npcs for k in ("iron+", "diamond") if duel.TIER[n] <= duel.GEAR[k] + 1]
+    dress = duel.dress
 
-    def brain(eyes, bot, uid, skill, rng, gaps):
-        return (Kiter if skill == 0.61 else plain)(eyes, bot, uid, skill, rng, gaps)
-
-    def armed(rc, name, kit, weapon=None):
-        got = dress(rc, name, kit, weapon)
+    def armed(rc, name, kit, **more):
+        got = dress(rc, name, kit, **more)
         rc(f"item replace entity {name} hotbar.2 with minecraft:bow[minecraft:enchantments={{\"minecraft:power\":2,\"minecraft:infinity\":1}}]")
         rc(f"item replace entity {name} inventory.0 with minecraft:arrow 64")
         return got
 
-    duel.Human, duel.dress = brain, armed
+    duel.STYLES["kite"], duel.dress = Kiter, armed
     duel.run_shard(sim, "Fa", tasks, ("overworld",) * 9, minutes=11)
     rows = [json.loads(ln) for ln in (sim.out / "fights.jsonl").read_text(encoding="utf-8").splitlines()]
     done = [r for r in rows if r.get("report")]
     bad = [r for r in done if judge(r["report"])[1]]
-    sim.check("false-alarms", len(bad) <= 2 and len(done) >= 60, {"fights": len(done), "kiters": sum(r["skill"] == 0.61 for r in done), "judged": [
-        (r["npc"], r["kit"], r["skill"], r["end"], r["report"].get("dmgByState"), r["report"].get("states")) for r in bad]})
+    sim.check("false-alarms", len(bad) <= 2 and len(done) >= 100, {"fights": len(done), "styles": {s: sum(r["style"] == s for r in done) for s in styles}, "judged": [
+        (r["npc"], r["kit"], r["style"], r["end"], r["report"].get("dmgByState"), r["report"].get("states")) for r in bad]})
     seen = [r for r in done if judge(r["report"])[0]]
     sim.check("some-one-sided-damage", None, {"n": len(seen), "which": [(r["npc"], judge(r["report"])[0], r["report"]["dmgByState"]) for r in seen][:12]})
-    wins = {s: [r["end"] == "player_wins" for r in done if r["skill"] == s] for s in (0.6, 0.61)}
+    wins = {s: [r["end"] == "player_wins" for r in done if r["style"] == s] for s in styles}
     sim.check("wins", None, {k: (sum(v), len(v)) for k, v in wins.items()})
