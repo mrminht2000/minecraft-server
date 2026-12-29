@@ -94,7 +94,7 @@ def run(sim):
     sim.check("cobble-untouched", stock["cobblestone"] == 64, dict(stock))
     sim.check("fee", None, {"net": s.get("net"), "pay": coins(pay), "contract": contract(sim, CID), "vil": sim.rcon("humanai odette villagers " + CID)[:600]})
     talk(sim, p, "status-2", "@odette status", r"\w")
-    talk(sim, p, "nobody-buys", "@odette sell cobblestone", r"No villager buys")
+    talk(sim, p, "nobody-buys", "@odette sell cobblestone", r"no villager who buys")
     time.sleep(20)
     talk(sim, p, "nobody-buys-status", "@odette status")
     talk(sim, p, "revoke", "@odette stop selling sticks", "not sell stick")

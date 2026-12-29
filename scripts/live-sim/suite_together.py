@@ -87,6 +87,7 @@ def run(sim):
 
     # Binh has Bram build; Anna halts it, Binh goes on, Anna gives it up: the rest of the fee is hers, she paid
     corners(sim, binh, (60, G - 1, 0), (79, G - 1, 19))
+    stand(sim, binh, 56.5, G, -3.5)  # not where the hill comes
     fill(sim, 60, G, 0, 79, G + 2, 19, "dirt")
     sim.rcon(f"setblock 58 {G} 1 chest")
     before = coins(chest(sim, *PAY))

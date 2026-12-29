@@ -676,7 +676,7 @@ class WorkerDeskMixin:
             return self._wmsg("wand_kept") if asked else ""
         allowed, wait = await self.memory.check_cooldown(key)
         if not allowed:
-            return self._wmsg("wand_wait", minutes=wait // 60 + 1) if asked else ""
+            return self._wmsg("wand_wait", minutes=wait // 60 + 1)  # also unasked: he is about to be told to use it
         await self.rcon.command(f"give {p} {_WAND} 1")
         await self.memory.set_cooldown(key, _WAND_WAIT_SEC)
         return self._wmsg("wand_given")
