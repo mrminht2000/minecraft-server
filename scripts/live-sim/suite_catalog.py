@@ -61,6 +61,23 @@ def run(sim):
     sim.check("four-frames", len(new) == 4 and len(set(new.values())) == 1, new)
     sim.check("nothing-in-the-world", sim.count("@e[type=item_frame]") == 0)
     (sim.out / "pictures.bin").write_bytes(b"".join(c for _, c in p.maps))
+    # and of every other design, not only of this one
+    poor, every = {}, b""
+    names = sorted(set(re.findall(r"[a-z0-9_]+", " ".join(re.findall(r"(?:builtin|custom)=(\S*)", sim.rcon("humanai builder blueprints"))))))
+    for name in names:
+        n = len(p.maps)
+        p.command(f"catalog pictures {name}")
+        sim.wait(lambda: len(p.maps) >= n + 4, 5, 0.25)
+        got = [c for _, c in p.maps[n:]]
+        drawn = [round(100 * sum(b != 0 for b in c) / len(c)) for c in got]
+        every += name.encode().ljust(64) + b"".join(got).ljust(4 * 16384, b"\0")
+        print("PICTURES", name, drawn, [len(set(c)) for c in got], flush=True)
+        if len(got) != 4 or min(drawn, default=0) < 10:
+            poor[name] = drawn
+        time.sleep(0.5)
+    (sim.out / "pictures-all.bin").write_bytes(every)
+    sim.check("every-design-has-pictures", len(names) >= 15 and not poor, [len(names), poor])
+    new = {k: v for k, v in p.seen.items() if k not in before and k not in p.gone}
     with sim.fast(4):
         time.sleep(18)
     sim.check("gone-after-a-minute", set(new) <= set(p.gone), [sorted(new), p.gone[-6:]])
