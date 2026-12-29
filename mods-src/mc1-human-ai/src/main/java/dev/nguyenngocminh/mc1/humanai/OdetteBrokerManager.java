@@ -326,7 +326,7 @@ public final class OdetteBrokerManager {
         String actSummary = manager.getPlayerActivitySummary(server, sp.getScoreboardName());
         boolean notAfk = !actSummary.contains("state=AFK") && !actSummary.contains("state=MANUAL_AFK");
         boolean outOfCombat = !manager.isInCombatTicks(sp.getUUID(), 600L);
-        boolean noActive = (findContractForOwner(prof.playerLower) == null);
+        boolean noActive = manager.getWorkerManager().contractFor("odette", prof.playerLower) == null; // his own or a friend's
         boolean notTraitor = !sp.entityTags().contains("mc1_traitor");
         double avgMspt = server.getAverageTickTimeNanos() / 1_000_000.0;
         boolean serverNotHeavy = avgMspt < manager.getWorkerManager().getExtraMaxMspt();
@@ -497,11 +497,13 @@ public final class OdetteBrokerManager {
             if (!saveProfiles(profileServer)) return "ERR save_failed qid=" + questId.trim();
             return "QUEST_ALREADY_CREDITED qid=" + questId + " affinity=" + prof.affinity + " feeFree=" + prof.feeFreeRemaining;
         }
-        HoOdettePolicy.TierSpec cur = HoOdettePolicy.tierForAffinity(prof.affinity, tiers);
+        WorkerContractManager.WorkerContract served = manager == null ? null : manager.getWorkerManager().contractFor("odette", prof.playerLower);
+        OdetteProfile gains = served == null ? prof : getOrCreateProfile(served.ownerName, served.ownerUuid); // his own, or the friend's whose Odette it is
+        HoOdettePolicy.TierSpec cur = HoOdettePolicy.tierForAffinity(gains.affinity, tiers);
         if (cur.tier() >= 5) {
-            prof.feeFreeRemaining += HoOdettePolicy.TIER5_QUEST_FEE_FREE_EMERALDS;
+            gains.feeFreeRemaining += HoOdettePolicy.TIER5_QUEST_FEE_FREE_EMERALDS;
         } else {
-            prof.affinity = HoOdettePolicy.applyAffinityGain(prof.affinity, HoOdettePolicy.questRewardForTier(cur.tier()));
+            gains.affinity = HoOdettePolicy.applyAffinityGain(gains.affinity, HoOdettePolicy.questRewardForTier(cur.tier()));
         }
         if (questId.trim().equals(prof.activeQuestId)) {
             prof.activeQuestId = "";
@@ -512,11 +514,11 @@ public final class OdetteBrokerManager {
         }
         profilesDirty = true;
         if (!saveProfiles(profileServer)) return "ERR save_failed qid=" + questId.trim();
-        HoOdettePolicy.TierSpec after = HoOdettePolicy.tierForAffinity(prof.affinity, tiers);
+        HoOdettePolicy.TierSpec after = HoOdettePolicy.tierForAffinity(gains.affinity, tiers);
         return String.format(
                 Locale.ROOT,
                 "QUEST_CREDITED qid=%s affinity=%d tier=%d fee=%d cap=%d feeFree=%d",
-                questId.trim(), prof.affinity, after.tier(), after.feePct(), after.dailyCap(), prof.feeFreeRemaining
+                questId.trim(), gains.affinity, after.tier(), after.feePct(), after.dailyCap(), gains.feeFreeRemaining
         );
     }
 

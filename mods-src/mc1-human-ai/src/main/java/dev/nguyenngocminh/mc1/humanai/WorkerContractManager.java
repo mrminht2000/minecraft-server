@@ -161,6 +161,7 @@ public final class WorkerContractManager {
         public int cavePaidMinutes = 0;
         public int caveFee = 0;
         public int caveTorches = 0;
+        public String caveWith = "";         // whom he follows when it is not his employer
         public String caveDim = "";          // where they are together ...
         public BlockPos caveEntry = null;    // ... and where they came in
         public boolean caveOreOwed = false;  // ore of an ended trip that he still carries
@@ -376,6 +377,13 @@ public final class WorkerContractManager {
         return contracts.get(id);
     }
 
+    /** The player's own contract of this kind; among friends any other will do when he has none. */
+    public synchronized WorkerContract contractFor(String workerType, String owner) {
+        WorkerContract own = contracts.get(H0WorkerPolicy.contractId(workerType, owner));
+        if (own != null || !PlayTogether.on()) return own;
+        return contracts.values().stream().filter(c -> c.workerType.equals(workerType)).findFirst().orElse(null);
+    }
+
     /** Contracts that may work now. Closing contracts and switched-off worker types are not listed. */
     public synchronized Collection<WorkerContract> allContracts() {
         List<WorkerContract> out = new ArrayList<>(contracts.values());
@@ -516,10 +524,11 @@ public final class WorkerContractManager {
     public synchronized String bondLine(String workerType, String owner) {
         String type = workerType.toLowerCase(Locale.ROOT);
         if (!BondPolicy.WORKERS.contains(type)) return "ERR no_bond";
-        int level = bondLevel(type, owner);
-        WorkerContract c = contracts.get(H0WorkerPolicy.contractId(type, owner));
+        WorkerContract c = contractFor(type, owner); // friends of his employer are served like him
+        String employer = c == null ? owner : c.ownerLower;
+        int level = bondLevel(type, employer);
         return String.format(Locale.ROOT, "BOND type=%s owner=%s points=%d level=%d off=%d fast=%d next=%d mult=%d",
-                type, owner, bonds.getOrDefault(type + ":" + owner.toLowerCase(Locale.ROOT), 0), level,
+                type, owner, bonds.getOrDefault(type + ":" + employer.toLowerCase(Locale.ROOT), 0), level,
                 BondPolicy.priceOff(level), BondPolicy.faster(level), BondPolicy.nextAt(level),
                 Math.round((c == null ? 1.0 : c.priceMultiplier) * 100.0));
     }
@@ -633,7 +642,7 @@ public final class WorkerContractManager {
             if (other != null) return "ERR claimed_by:" + other;
         }
         for (WorkerContract other : contracts.values()) {
-            if (!other.ownerLower.equals(c.ownerLower) && other.dimId.equals(c.dimId) && usesChest(lvl, other, pos)) {
+            if (PlayTogether.keepsApart(other.ownerLower, c.ownerLower) && other.dimId.equals(c.dimId) && usesChest(lvl, other, pos)) {
                 return "ERR claimed_by:" + other.ownerName;
             }
         }
@@ -650,7 +659,7 @@ public final class WorkerContractManager {
     public synchronized String otherOwnerOf(ServerLevel lvl, BlockPos pos, String ownerLower) {
         String dimId = lvl.dimension().identifier().toString();
         for (WorkerContract c : contracts.values()) {
-            if (!c.ownerLower.equals(ownerLower) && c.dimId.equals(dimId) && usesChest(lvl, c, pos)) return c.ownerName;
+            if (PlayTogether.keepsApart(c.ownerLower, ownerLower) && c.dimId.equals(dimId) && usesChest(lvl, c, pos)) return c.ownerName;
         }
         return null;
     }
@@ -682,7 +691,9 @@ public final class WorkerContractManager {
         if (!sp.level().dimension().identifier().toString().equals(c.dimId)) return "ERR overworld_only";
         BlockPos seen = blockInSight(sp);
         if (seen == null) return "ERR no_chest_in_sight";
-        String res = setChest(server, id, role, MiraStorageManager.chestBehind(sp.level(), seen)); // or the sign on it
+        BlockPos chest = MiraStorageManager.chestBehind(sp.level(), seen); // or the sign on it
+        String res = setChest(server, id, role, chest);
+        if (!res.startsWith("ERR")) glow.show(sp, List.of(chest)); // he who shows it may not be the employer
         return "ERR not_container".equals(res) ? "ERR no_chest_in_sight" : res;
     }
 
@@ -1680,7 +1691,7 @@ public final class WorkerContractManager {
         } else if ("tomas".equals(c.workerType)) {
             extra = " fields=" + c.farmFields.size();
         }
-        if ("dorin".equals(c.workerType)) extra += " cave=" + CavePolicy.minutesLeft(c.caveTicksLeft);
+        if ("dorin".equals(c.workerType)) extra += (c.caveWith.isEmpty() ? "" : " cavewith=" + c.caveWith) + " cave=" + CavePolicy.minutesLeft(c.caveTicksLeft);
         String need = manager == null ? "" : switch (c.workerType) {
             case "mira" -> manager.getMiraManager().idleReason(c.id);
             case "tomas" -> manager.getTomasManager().idleReason(c.id);
@@ -2356,6 +2367,7 @@ public final class WorkerContractManager {
                 tag.putInt("caveFee", c.caveFee);
                 tag.putInt("caveTorches", c.caveTorches);
                 tag.putString("caveDim", c.caveDim);
+                tag.putString("caveWith", c.caveWith);
                 tag.putBoolean("caveOreOwed", c.caveOreOwed);
                 if (c.caveEntry != null) {
                     tag.putIntArray("caveEntry", new int[]{c.caveEntry.getX(), c.caveEntry.getY(), c.caveEntry.getZ()});
@@ -2653,6 +2665,7 @@ public final class WorkerContractManager {
         c.caveFee = tag.getInt("caveFee").orElse(0);
         c.caveTorches = tag.getInt("caveTorches").orElse(0);
         c.caveDim = tag.getString("caveDim").orElse("");
+        c.caveWith = tag.getString("caveWith").orElse("");
         c.caveOreOwed = tag.getBoolean("caveOreOwed").orElse(false);
         int[] cen = tag.getIntArray("caveEntry").orElse(new int[0]);
         if (cen.length == 3) c.caveEntry = new BlockPos(cen[0], cen[1], cen[2]);

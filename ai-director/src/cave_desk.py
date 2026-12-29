@@ -154,6 +154,9 @@ class CaveDeskMixin:
         if "cave" not in contract:
             return self._wmsg("cave_unavailable") if order == "go" else ""
         cid = contract["id"]
+        mate = contract.get("cavewith", contract.get("owner", p))
+        if self._caving(contract) and mate.lower() != p.lower() and order != "status":
+            return self._wmsg("cave_with_other", owner=mate)
         if order in {"go", "more"}:
             return await self._cave_quote(p, contract, parse_minutes(text))
         if order == "status":
@@ -184,7 +187,7 @@ class CaveDeskMixin:
                 return self._wmsg("err_cave_world")
             if st.get("free") == "false":
                 await self._worker_cmd(f"humanai dorin cave do {cid} wait")
-                return f"{await self._queue_line(p, 'dorin')} {self._wmsg('cave_wait')}"
+                return f"{await self._queue_line(contract.get('owner', p), 'dorin')} {self._wmsg('cave_wait')}"
         percent = round(100 * max(1.0, float(contract.get("mult", 1))))  # a second miner costs more
         price = self.worker_catalog.get_price("dorin", "caving_emeralds", 6)
         cost = -(-price * (want // PERIOD_MIN) * percent // 100)
@@ -193,7 +196,8 @@ class CaveDeskMixin:
 
     async def _cave_go(self: WorldDirector, p: str, contract: dict[str, str], minutes: int, cost: int) -> str:
         """After the yes. The mod takes the fee from credit or pay chest and starts in one step; else the player pays."""
-        if refusal := await self._pay_and_start(p, cost, f"humanai dorin cave start {contract['id']} {minutes} {cost}", "cave", "dorin"):
+        mate = f" {p}" if contract.get("owner", p).lower() != p.lower() else ""  # not his employer: he has to be told whom to follow
+        if refusal := await self._pay_and_start(p, cost, f"humanai dorin cave start {contract['id']} {minutes} {cost}", "cave", "dorin", mate):
             return refusal
         await self.memory.set_kv(f"cave_went:{p.lower()}", True)
         here = self._active_workers.get(contract.get("worker", "dorin"))
@@ -201,12 +205,12 @@ class CaveDeskMixin:
             here["owner"] = p
         return self._wmsg("cave_extended" if self._caving(contract) else "cave_started", minutes=minutes)
 
-    async def _pay_and_start(self: WorldDirector, p: str, cost: int, cmd: str, words: str, wtype: str) -> str:
+    async def _pay_and_start(self: WorldDirector, p: str, cost: int, cmd: str, words: str, wtype: str, tail: str = "") -> str:
         """Starts something that has its price: from credit or pay chest in one step with the start, else from the player's
         pack. "" when it began, otherwise the line that says why not; nothing is charged then."""
         async with self._worker_lock:
             token = self.memory.new_token()
-            started, reply = await self._run_once(token, f"{cmd} false")
+            started, reply = await self._run_once(token, f"{cmd} false{tail}")
             if started is None:
                 return self._wmsg(f"{words}_checking")
             await self._forget_ledger_tokens(token)
@@ -219,7 +223,7 @@ class CaveDeskMixin:
                 except RconError as exc:  # whatever was taken is paid back by the purchase journal
                     log.warning("Payment of %s to %s is unclear: %s", p, wtype, exc)
                     return self._wmsg(f"{words}_checking")
-                _, reply = await self._run_once(claim["token"], f"{cmd} true")
+                _, reply = await self._run_once(claim["token"], f"{cmd} true{tail}")
                 started = await self._settle_cave_claim(claim)
                 if started is None:
                     return self._wmsg(f"{words}_checking")

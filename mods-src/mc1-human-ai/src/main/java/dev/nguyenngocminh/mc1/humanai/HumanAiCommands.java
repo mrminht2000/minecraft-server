@@ -71,6 +71,13 @@ public final class HumanAiCommands {
         dispatcher.register(
                 Commands.literal("humanai")
                         .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
+                        .then(Commands.literal("together")
+                                .executes(ctx -> doReply(ctx.getSource(), "TOGETHER " + PlayTogether.on()))
+                                .then(Commands.argument("on", BooleanArgument.bool())
+                                        .executes(ctx -> {
+                                            PlayTogether.set(BooleanArgument.getBool(ctx, "on"));
+                                            return doReply(ctx.getSource(), "TOGETHER " + PlayTogether.on());
+                                        })))
                         .then(Commands.literal("spawntoggle")
                                 .executes(ctx -> spawnModeReply(ctx.getSource(), manager.spawnControl.change(ctx.getSource().getServer(), "toggle")))
                                 .then(Commands.argument("mode", StringArgument.word())
@@ -1516,7 +1523,12 @@ public final class HumanAiCommands {
                                 })));
     }
 
-    /** `cave start <id> <minutes> <fee> <paid>`: paid = the director already took the fee from the player's pack. */
+    private static int startCave(com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx, DorinCaveManager cave, String with) {
+        return doReply(ctx.getSource(), cave.start(ctx.getSource().getServer(), StringArgument.getString(ctx, "id"),
+                IntegerArgument.getInteger(ctx, "minutes"), IntegerArgument.getInteger(ctx, "fee"), BooleanArgument.getBool(ctx, "paid"), with));
+    }
+
+    /** `cave start <id> <minutes> <fee> <paid> [with]`: paid = the director already took the fee from the pack of him who asked. */
     private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> buildCaveCommand(DorinCaveManager cave) {
         return Commands.literal("cave")
                 .then(Commands.literal("start")
@@ -1524,17 +1536,9 @@ public final class HumanAiCommands {
                                 .then(Commands.argument("minutes", IntegerArgument.integer(1, CavePolicy.MAX_MINUTES))
                                         .then(Commands.argument("fee", IntegerArgument.integer(1, 10_000))
                                                 .then(Commands.argument("paid", BooleanArgument.bool())
-                                                        .executes(ctx -> {
-                                                            String res = cave.start(
-                                                                    ctx.getSource().getServer(),
-                                                                    StringArgument.getString(ctx, "id"),
-                                                                    IntegerArgument.getInteger(ctx, "minutes"),
-                                                                    IntegerArgument.getInteger(ctx, "fee"),
-                                                                    BooleanArgument.getBool(ctx, "paid")
-                                                            );
-                                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
-                                                            return res.startsWith("ERR") ? 0 : 1;
-                                                        }))))))
+                                                        .executes(ctx -> startCave(ctx, cave, null))
+                                                        .then(Commands.argument("with", StringArgument.word())
+                                                                .executes(ctx -> startCave(ctx, cave, StringArgument.getString(ctx, "with")))))))))
                 .then(Commands.literal("do")
                         .then(Commands.argument("id", StringArgument.word())
                                 .then(Commands.argument("order", StringArgument.word())

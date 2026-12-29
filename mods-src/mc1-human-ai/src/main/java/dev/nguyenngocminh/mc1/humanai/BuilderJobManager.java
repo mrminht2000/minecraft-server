@@ -209,7 +209,7 @@ public final class BuilderJobManager {
     private static final boolean BUILD_OWNERSHIP_ENABLED = "true".equalsIgnoreCase(System.getenv("MC1_BUILD_OWNERSHIP"));
 
     public static boolean isBuildOwnershipEnabled() {
-        return BUILD_OWNERSHIP_ENABLED;
+        return BUILD_OWNERSHIP_ENABLED && !PlayTogether.on();
     }
 
     private record BellClaim(String dimId, BlockPos pos, String ownerLower) {}
@@ -522,7 +522,7 @@ public final class BuilderJobManager {
     }
 
     String findOtherOwnerAt(ServerLevel level, BlockPos pos, String actorLower) {
-        if (!BUILD_OWNERSHIP_ENABLED || bellClaims.isEmpty() || level == null || pos == null) return null;
+        if (!isBuildOwnershipEnabled() || bellClaims.isEmpty() || level == null || pos == null) return null;
         String dimId = level.dimension().identifier().toString();
         double maxSq = (double) BELL_CLAIM_RADIUS * BELL_CLAIM_RADIUS;
         for (Iterator<Map.Entry<String, BellClaim>> it = bellClaims.entrySet().iterator(); it.hasNext(); ) {
@@ -542,7 +542,7 @@ public final class BuilderJobManager {
     }
 
     String findOtherOwnerInBox(ServerLevel level, BlockPos a, BlockPos b, String actorLower) {
-        if (!BUILD_OWNERSHIP_ENABLED || bellClaims.isEmpty() || level == null || a == null || b == null) return null;
+        if (!isBuildOwnershipEnabled() || bellClaims.isEmpty() || level == null || a == null || b == null) return null;
         String dimId = level.dimension().identifier().toString();
         int minX = Math.min(a.getX(), b.getX()), maxX = Math.max(a.getX(), b.getX());
         int minY = Math.min(a.getY(), b.getY()), maxY = Math.max(a.getY(), b.getY());
@@ -570,7 +570,7 @@ public final class BuilderJobManager {
     }
 
     private String findOtherOwnerInOps(ServerLevel level, List<BlockOp> ops, String actorLower) {
-        if (!BUILD_OWNERSHIP_ENABLED || bellClaims.isEmpty() || level == null || ops == null || ops.isEmpty()) return null;
+        if (!isBuildOwnershipEnabled() || bellClaims.isEmpty() || level == null || ops == null || ops.isEmpty()) return null;
         int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
         int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
         for (BlockOp op : ops) {
@@ -839,7 +839,7 @@ public final class BuilderJobManager {
         if (!Files.isRegularFile(target)) return "ERR not_found";
         if (requesterName != null && !requesterName.isBlank()) {
             String author = readBlueprintAuthor(target);
-            if (author.isEmpty() || !author.equals(requesterName.trim().toLowerCase(Locale.ROOT))) {
+            if (PlayTogether.keepsApart(author, requesterName.trim())) {
                 return "ERR not_author";
             }
         }
@@ -1111,7 +1111,10 @@ public final class BuilderJobManager {
         if (other != null) return "ERR claimed_by:" + other;
         String dimId = level.dimension().identifier().toString();
         List<SupplyChest> named = supplyChests.computeIfAbsent(key, k -> new java.util.concurrent.CopyOnWriteArrayList<>());
-        if (!besides) named.clear();
+        if (!besides) {
+            named.clear();
+            if (PlayTogether.on()) supplyChests.values().forEach(List::clear); // one set of chests for all
+        }
         List<BlockPos> halves = WorkerContractManager.chestHalves(level, pos);
         named.removeIf(s -> s.dimId().equals(dimId) && (halves.contains(s.pos()) || WorkerContractManager.isGone(level, s.pos())));
         if (named.size() >= MAX_SUPPLY_CHESTS) return "ERR too_many_chests";
@@ -1122,12 +1125,17 @@ public final class BuilderJobManager {
     }
 
     public List<BlockPos> supplyChestsOf(String ownerLower, String dimId) {
-        return supplyChests.getOrDefault(ownerLower, List.of()).stream().filter(s -> s.dimId().equals(dimId)).map(SupplyChest::pos).toList();
+        List<SupplyChest> named = new ArrayList<>(supplyChests.getOrDefault(ownerLower, List.of()));
+        if (PlayTogether.on()) supplyChests.values().forEach(named::addAll);
+        return named.stream().filter(s -> s.dimId().equals(dimId)).map(SupplyChest::pos).distinct().toList();
     }
 
     boolean forgetSupply(String ownerLower, String dimId, List<BlockPos> halves) {
-        List<SupplyChest> named = supplyChests.get(ownerLower);
-        boolean gone = named != null && named.removeIf(s -> s.dimId().equals(dimId) && halves.contains(s.pos()));
+        boolean gone = false;
+        for (Map.Entry<String, List<SupplyChest>> e : supplyChests.entrySet()) {
+            if (PlayTogether.keepsApart(e.getKey(), ownerLower)) continue;
+            gone |= e.getValue().removeIf(s -> s.dimId().equals(dimId) && halves.contains(s.pos()));
+        }
         jobsStateDirty |= gone;
         return gone;
     }
@@ -1240,11 +1248,13 @@ public final class BuilderJobManager {
 
     /** How close Bram and this owner are: his tools and his pace, see BondPolicy. */
     int bondLevel(String owner) {
-        return managerRef == null ? 0 : managerRef.getWorkerManager().bondLevel("bram", owner);
+        if (managerRef == null) return 0;
+        WorkerContractManager.WorkerContract c = contractOf(owner); // friends of his employer are served like him
+        return managerRef.getWorkerManager().bondLevel("bram", c == null ? owner : c.ownerLower);
     }
 
     private WorkerContractManager.WorkerContract contractOf(String owner) {
-        return managerRef == null ? null : managerRef.getWorkerManager().getContract(H0WorkerPolicy.contractId("bram", owner));
+        return managerRef == null ? null : managerRef.getWorkerManager().contractFor("bram", owner);
     }
 
     /** Starts a job that is paid for. The pay chest has counted its Emeralds already, those from the owner's pack count here. */
@@ -3731,22 +3741,23 @@ public final class BuilderJobManager {
             max = BlockPos.max(max, op.pos);
         }
         int sx = max.getX() - min.getX() + 1, sy = max.getY() - min.getY() + 1, sz = max.getZ() - min.getZ() + 1;
-        byte[][] pictures = {};
-        if ((long) sx * sy * sz <= MAX_DRAWN_CELLS) {
-            short[] cells = new short[sx * sy * sz];
-            Map<BlockState, Integer> known = new HashMap<>();
-            List<BlueprintPainter.Look> looks = new ArrayList<>();
-            for (BlockOp op : plan.ops()) {
-                int look = known.computeIfAbsent(op.targetState, st -> {
-                    looks.add(lookOf(st));
-                    return looks.size();
-                });
-                cells[BlueprintPainter.index(sx, sz, op.pos.getX() - min.getX(), op.pos.getY() - min.getY(), op.pos.getZ() - min.getZ())] = (short) look;
-            }
-            BlueprintPainter painter = new BlueprintPainter(sx, sy, sz, cells, looks.toArray(new BlueprintPainter.Look[0]));
-            pictures = new byte[4][];
-            for (int corner = 0; corner < 4; corner++) pictures[corner] = painter.paint(corner);
+        byte[][] pictures = new byte[4][];
+        int step = 1; // a huge design is drawn coarser: one cell for so many blocks each way
+        while ((long) (sx / step + 1) * (sy / step + 1) * (sz / step + 1) > MAX_DRAWN_CELLS) step++;
+        int dx = (sx - 1) / step + 1, dy = (sy - 1) / step + 1, dz = (sz - 1) / step + 1;
+        short[] cells = new short[dx * dy * dz];
+        Map<BlockState, Integer> known = new HashMap<>();
+        List<BlueprintPainter.Look> looks = new ArrayList<>();
+        for (BlockOp op : plan.ops()) {
+            int look = known.computeIfAbsent(op.targetState, st -> {
+                looks.add(lookOf(st));
+                return looks.size();
+            });
+            cells[BlueprintPainter.index(dx, dz, (op.pos.getX() - min.getX()) / step, (op.pos.getY() - min.getY()) / step,
+                    (op.pos.getZ() - min.getZ()) / step)] = (short) look;
         }
+        BlueprintPainter painter = new BlueprintPainter(dx, dy, dz, cells, looks.toArray(new BlueprintPainter.Look[0]));
+        for (int corner = 0; corner < 4; corner++) pictures[corner] = painter.paint(corner);
         List<BlockOp> walked = applyRotationAndOffset(plan.ops(), BlockPos.ZERO, Rotation.NONE);
         return new BlueprintCatalog.Design(slug, sx, sy, sz, plan.ops().size(), walkingDistance(walked), plan.leftOut(), summarizeMaterials(plan.ops()), pictures);
     }

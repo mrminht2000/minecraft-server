@@ -197,7 +197,7 @@ class GuildDeskMixin:
         p_key = player.lower()
         if (
             any(a.npc_id == name and self._is_companion_of(a, player) for a in self.active_roaming.values())
-            or (name == "bram" and p_key in self.active_builders)
+            or (name == "bram" and self._bram_boss(player))
             or any(c["type"] == name for c in await self._seen_contracts(player))
         ):
             return self._msg("letter_serves_you", npc=name.capitalize(), target=name)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from difflib import get_close_matches
 from typing import Any
 
 from .memory_store import normalize_fts_text as _strip_vi
@@ -35,7 +36,7 @@ _INTENT_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("feeding_on", ("feed the animals", "feed animals", "start feeding", "enable feeding", "cho thu an", "cho an thu", "nuoi thu")),
     ("add_field", ("add this field", "add field", "add a field", "add another field", "add a second field", "second field", "them ruong", "mo them ruong")),
     ("mine_ores_off", ("don t mine ore", "do not mine ore", "no ores", "stop mining ore", "leave ores", "leave the ores", "khong dao quang", "dung dao quang", "ngung dao quang", "de nguyen quang")),
-    ("mine_ores_on", ("mine ores", "mine ore", "dig ores", "take ores", "collect ores", "allow ores", "dao quang", "lay quang", "dao luon quang", "dao ca quang", "lay luon quang", "lay ca quang")),
+    ("mine_ores_on", ("mine ores", "mine ore", "dig ores", "take ores", "collect ores", "allow ores", "dao quang", "lay quang", "dao luon quang", "dao ca quang", "dao het quang", "dao tat ca quang", "lay het quang", "mine everything", "lay luon quang", "lay ca quang")),
     ("discard_cobble_off", ("keep cobble", "keep cobblestone", "don t discard cobble", "giu da vun", "khong bo da")),
     ("discard_cobble_on", ("discard cobble", "drop cobble", "bo bot da vun", "bo da vun", "vut da vun", "vut da cuoi", "vut bot da", "bo bot da cuoi")),
     ("dig_tunnel", ("dig tunnel", "dig stairs", "dig shaft", "dig north", "dig south", "dig east", "dig west", "excavate", "dao ham", "dao cau thang", "dao duong ham")),
@@ -60,7 +61,7 @@ _INTENT_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("expand_zone", ("expand", "bigger area", "widen zone", "new area", "vung moi", "khu vuc moi", "mo rong", "noi rong", "them vung")),
     ("change_task", ("switch to", "change task", "do instead", "doi viec", "chuyen sang", "lam viec khac")),
     ("ask_price", ("how much", "cost", "price", "rate", "wage", "fee", "gia bao nhieu", "bao nhieu", "ton bao nhieu", "phi")),
-    ("queue_status", ("queue", "wait", "turn", "hang cho", "bao lau", "thu may")),
+    ("queue_status", ("queue", "wait", "my turn", "your turn", "whose turn", "turn is it", "hang cho", "bao lau", "thu may")),
     ("status", ("status", "progress", "balance", "done", "tien do", "con bao nhieu", "so du", "lam duoc")),
 )
 
@@ -559,6 +560,7 @@ class ForgetOrder:
     kind: str  # chest | field | pen | area | label | "" when only a number was said, or "ruong" without accents
     number: int  # its number in the worker's list, 0 when not said
     role: str  # "the pay chest", "rương chung": found without looking at it
+    every: bool = False  # "all chests", "bỏ hết rương"
 
 
 _FORGET_NOUNS = {
@@ -567,6 +569,7 @@ _FORGET_NOUNS = {
 }
 _FORGET_WORD = (
     r"(?:this|that|the|my|your|our|these|pay|wages?|shared|inbox|drop|supply|supplies|output|produce|harvest|stock|goods|work|working|"
+    r"all|every|both|old|other|unused|materials?|building|seeds?|tat ca|toan bo|het|ca|moi|cac|nhung|cu|vat lieu|nguyen lieu|hat giong|"
     r"marked|animal|number|no|on|of|from|at|cai|chiec|thua|manh|so|luong|chung|do|hang|vat tu|nong san|dau ra|lam viec|nay|kia|tren|cua|o|\d{1,2})"
 )
 # The whole sentence has to be this order: "bỏ gỗ vào rương này", "if you remove this chest" and "don't forget it" are none.
@@ -579,6 +582,9 @@ _FORGET = re.compile(
     r"(?:dung|khong|ngung|thoi)(?: co)? (?:dung|xai|su dung|cham|cham soc|lam))"
     rf"(?P<before>(?:\s+{_FORGET_WORD})*)\s+(?P<noun>{'|'.join(_FORGET_NOUNS.values())})(?P<after>(?:\s+(?:{_FORGET_WORD}|chests?|ruong|thung))*)"
     r"(?:\s+(?:please|now|any ?more|for me|list|di|nhe|nha|nua|giup|toi|ta|minh|thoi|luon))*"
+)
+_FORGET_ALL = re.compile(
+    r"(?:please )?(?:remove|forget|delete|bo|xoa|go)(?: (?:it|them))? (?:all|everything|tat ca|toan bo|het)(?: (?:of )?(?:them|it|those))?(?: (?:please|di|nhe|nha|luon))*"
 )
 _FORGET_NUMBER = re.compile(r"(?:please )?(?:remove|forget|delete|bo|xoa)(?: number| no| so)? (\d{1,2})(?: please| di| nhe)?")
 _LIST_PLACES = re.compile(
@@ -594,12 +600,14 @@ def parse_forget_order(message: str) -> ForgetOrder | None:
     m = _FORGET_NUMBER.fullmatch(plain)
     if m:
         return ForgetOrder("", int(m[1]), "")
+    if _FORGET_ALL.fullmatch(plain):
+        return ForgetOrder("chest", 0, "", True)
     m = _FORGET.fullmatch(plain)
     if not m:
         return None
     verb, noun = m["verb"], m["noun"]
     kind = next(k for k, words in _FORGET_NOUNS.items() if re.fullmatch(words, noun))
-    if verb in {"clear", "take down", "go"} and kind != "label":
+    if verb in {"clear", "take down", "go"} and kind != "label" and not mentions(text, "gỡ"):
         return None  # "clear this chest" may mean its goods
     if kind != "label" and re.search(r"\b(?:on|of|from|at|tren|o)\b", m["before"]):
         return None  # "remove the goods from this chest"
@@ -608,8 +616,11 @@ def parse_forget_order(message: str) -> ForgetOrder | None:
             return None
         kind = "field" if "ruộng" in text else "chest" if kind == "" else kind
     number = re.search(r"\d+", m["before"] + m["after"])
-    role = parse_chest_role(message) if kind in {"chest", ""} else ""
-    return ForgetOrder(kind, int(number[0]) if number else 0, role)
+    role = parse_chest_role(re.sub(r"\bchests\b", "chest", text)) if kind in {"chest", ""} else ""
+    if not role and kind in {"chest", ""} and mentions(text, "material", "materials", "building", "vật liệu", "nguyên liệu"):
+        role = "supply"
+    every = mentions(text, "all", "every", "both", "tất cả", "toàn bộ", "hết", "mọi", "cả")
+    return ForgetOrder(kind, int(number[0]) if number else 0, role, every)
 
 
 def parse_list_places(message: str) -> str | None:
@@ -651,6 +662,8 @@ def parse_chest_label(message: str) -> list[str]:
         r"(?:put|store|keep)\s+(.+?)\s+(?:in|into)\s+(?:this|that|the)\s+chest",
         r"(?:để|cất|bỏ|de|cat|bo)\s+(.+?)\s+(?:ở|vào|trong|o|vao)\s+(?:cái\s+)?(?:rương này|ruong nay)",
         r"^this is (?:the|a|my|our)\s+(.+?)\s+(?:chest|box|barrel)$",
+        r"^(?:please\s+)?(?:put|store|keep)\s+(.+?)\s+(?:in\s+)?here$",
+        r"^(?:để|cất|de|cat)\s+(.+?)\s+(?:vào\s+|ở\s+|vao\s+|o\s+)?(?:đây|day)$",
         r"^(?:đây là|day la)\s+(?:cái\s+)?(?:rương|thùng|ruong|thung)\s+(.+)$",
         r"(?:this chest|rương này|ruong nay)\s*(?:is\s+)?(?:for|holds?|dùng để|để|chứa|đựng|cho|là|dung de|de|chua|dung|la)?\s*(?:để|đựng|chứa)?\s*(.+)$",
     ):
@@ -661,6 +674,7 @@ def parse_chest_label(message: str) -> list[str]:
         return []
     out: list[str] = []
     for part in re.split(r"\s*(?:,|/|;|&|\+|\bvà\b|\bva\b|\band\b|\bvới\b)\s*", m.group(1), flags=re.IGNORECASE):
+        part = re.sub(r"^(?:(?:all|every|any|my|the|our|of|only|just|tất cả|mọi|các|những|toàn bộ|hết|chỉ|tat ca|cac|toan bo)\s+)+", "", part.strip(), flags=re.IGNORECASE)
         word = re.sub(r"\s+(?:nhé|nha|đi|thôi|giúp ta|giúp tôi|please|only|nhe|di)$", "", part.strip(), flags=re.IGNORECASE)
         if word:
             out.append(word[:15])
@@ -704,6 +718,46 @@ _SELLABLE: tuple[tuple[tuple[str, ...], str], ...] = (
 )
 # Without accents these read as other words ("to", "than", "da"), so they count only in accented text.
 _ACCENTS_NEEDED = frozenset({"tơ", "chỉ", "bí", "da", "than", "que", "mía", "dưa"})
+_CROPS = ("wheat", "carrot", "potato", "beetroot", "pumpkin", "melon", "sugar_cane", "sweet_berries", "nether_wart")
+_MEATS = ("chicken", "porkchop", "beef", "mutton", "rabbit")
+_FISH = ("cod", "salmon")
+# People name a kind of goods more often than each of them: "sell all crops", "bán hết nông sản"
+_GROUPS: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = (
+    (("crop", "crops", "harvest", "harvests", "produce", "farm goods", "farm stuff", "farm products", "farm produce", "nông sản", "hoa màu",
+      "mùa màng", "cây trồng", "đồ nông trại"), _CROPS),
+    (("vegetable", "vegetables", "veggies", "rau củ quả", "rau củ", "rau"), ("carrot", "potato", "beetroot", "pumpkin")),
+    (("fruit", "fruits", "trái cây", "hoa quả"), ("melon", "sweet_berries")),
+    (("meat", "meats", "thịt"), _MEATS),
+    (("fish", "fishes", "cá"), _FISH),
+    (("food", "foods", "đồ ăn", "thức ăn", "thực phẩm"), (*_MEATS, *_FISH, "carrot", "potato", "beetroot", "melon", "sweet_berries")),
+    (("ore", "ores", "mineral", "minerals", "khoáng sản", "quặng"), ("coal", "iron_ingot", "gold_ingot", "diamond", "quartz")),
+    (("metal", "metals", "ingot", "ingots", "kim loại"), ("iron_ingot", "gold_ingot")),
+    (("mob drop", "mob drops", "mob loot", "monster drops", "monster loot", "đồ rơi từ quái", "đồ quái", "đồ rơi"),
+     ("rotten_flesh", "string", "feather", "leather", "rabbit_hide", "ink_sac")),
+)
+ALL_GOODS = tuple(f"minecraft:{iid}" for _, iid in _SELLABLE)
+_GOODS_NAMES = sorted(
+    [(n, (iid,), False) for ns, iid in _SELLABLE for n in ns] + [(n, iids, True) for ns, iids in _GROUPS for n in ns], key=lambda x: -len(x[0])
+)
+_ONE_WORD_NAMES = {n: (iids, group) for n, iids, group in _GOODS_NAMES if n.isascii() and " " not in n and len(n) >= 5}
+# "sell everything", "bán hết đồ trong rương đi": these words and nothing that he would not know
+_EVERY = re.compile(r"\b(?:everything|anything|all|whatever|stuff|things|goods|rest|others|het|tat ca|toan bo|moi thu|nhung gi|do|hang)\b")
+_ABOUT_ALL = re.compile(
+    r"\b(?:everything|anything|all|whatever|what|stuff|things|goods|rest|others|sell|con|khac|please|now|ok|okay|yes|my|your|the|of|it|them|in|from|chest|box|that|this|villagers?|"
+    r"buys?|you|i|we|can|have|want|to|for|emeralds?|away|out|off|just|go|ahead|and|keep|leave|spare|at|least|\d+|stacks?|"
+    r"ban|het|tat|ca|moi|thu|toan|bo|do|hang|trong|o|ruong|di|nhe|nha|giup|cho|toi|ta|minh|luon|sach|nhung|gi|dan|lang|mua|co the|cac|hay|so|nay|kho|"
+    r"lay|giu|lai|chua|chong|duoc|roi)\b"
+)
+_EXCEPT = re.compile(
+    r"(?<!\w)(?:except(?: for)?|excluding|(?<=anything )but|(?<=everything )but|(?<=all )but|but (?:not|don'?t sell|do not sell|never)|but keep|and keep|other than|apart from|aside from|besides|without|"
+    r"ngoại trừ|ngoai tru|trừ(?: ra)?|tru|nhưng (?:không|đừng|giữ|chừa)(?: bán| lại)?|mà (?:không|đừng)(?: bán)?|, ?(?:đừng|không) bán|"
+    r"(?:giữ|chừa|để) lại)(?!\w)"
+)
+_KEEP_FIRST = re.compile(  # "keep the diamonds and sell the rest", "đừng bán vàng, bán hết còn lại"
+    r"^(?:(?:please|ok|okay|hãy)\s+)*(?:keep|don'?t sell|do not sell|never sell|(?:giữ|chừa|để)(?: lại)?|đừng bán|không bán)\s+(?!\d)(.+?)[\s,;.]*"
+    r"(?:\b(?:and|but|then|rồi|nhưng|còn|thì|và)\s+)?((?:sell|bán)(?!\w).*)$"
+)
+_ONLY = re.compile(r"(?<!\w)(?:only|nothing but|nothing except|chỉ (?=bán)|chi (?=ban))(?!\w)|(?<!\w)chỉ(?= (?:được )?bán)")
 _NO_SELL = re.compile(
     r"\b(?:don t|dont|do not|stop|no longer|never|dung|khong|thoi|ngung|ngung lai|cam)\s+(?:cho\s+|phep\s+|co\s+|duoc\s+)*(?:sell|selling|ban)\b"
 )
@@ -714,26 +768,59 @@ class SellOrder:
     items: tuple[str, ...]  # minecraft:... ids, empty when no known item was named
     revoke: bool
     reserve: int
+    every: bool = False  # everything there is, without `kept`
+    only: bool = False  # these and nothing else
+    kept: tuple[str, ...] = ()
+    grouped: bool = False  # a kind of goods was named, not each of them
+
+
+def _goods_in(text: str) -> tuple[list[str], bool, str]:
+    """The goods named here, whether by their kind, and the words that are left."""
+    rest = text.lower()
+    accented = _strip_vi(rest) != rest
+    items: list[str] = []
+    grouped = False
+    # Longest name first; a matched name is taken out so "thịt thỏ" is not also "da"/"thỏ" of another item.
+    for name, iids, group in _GOODS_NAMES:
+        if (accented or name not in _ACCENTS_NEEDED) and mentions(rest, name):
+            items += [f"minecraft:{i}" for i in iids if f"minecraft:{i}" not in items]
+            grouped |= group
+            rest = re.sub(rf"(?<!\w){re.escape(name)}(?!\w)", " , ", rest)
+            rest = rest if _strip_vi(name) == name else re.sub(rf"(?<!\w){re.escape(_strip_vi(name))}(?!\w)", " , ", rest)
+    for iid in re.findall(r"minecraft:[a-z0-9_]+", rest):
+        if iid not in items:
+            items.append(iid)
+    for word in re.findall(r"[a-z]{5,}", re.sub(r"minecraft:\S+", " ", rest)):  # "carots", "potatos"
+        if near := get_close_matches(word, _ONE_WORD_NAMES, 1, 0.88):
+            iids, group = _ONE_WORD_NAMES[near[0]]
+            items += [f"minecraft:{i}" for i in iids if f"minecraft:{i}" not in items]
+            grouped |= group
+            rest = rest.replace(word, " , ")
+    return items, grouped, rest
 
 
 def parse_sell_order(message: str) -> SellOrder:
     text = strip_tags(message)
     plain = _clean(text)
-    # Longest name first; a matched name is taken out so "thịt thỏ" is not also "da"/"thỏ" of another item.
-    names = sorted(((n, iid) for ns, iid in _SELLABLE for n in ns), key=lambda x: -len(x[0]))
-    rest = text.lower()
-    accented = _strip_vi(rest) != rest
-    items: list[str] = []
-    for name, iid in names:
-        if (accented or name not in _ACCENTS_NEEDED) and mentions(rest, name):
-            full = f"minecraft:{iid}"
-            if full not in items:
-                items.append(full)
-            rest = re.sub(rf"(?<!\w){re.escape(name)}(?!\w)", " , ", rest)
-            rest = rest if _strip_vi(name) == name else re.sub(rf"(?<!\w){re.escape(_strip_vi(name))}(?!\w)", " , ", rest)
-    for iid in re.findall(r"minecraft:[a-z0-9_]+", text.lower()):
-        if iid not in items:
-            items.append(iid)
+    revoke = bool(_NO_SELL.search(plain))
+    text = re.sub(r"\bnothing (?:except|but)\b", "only", text, flags=re.IGNORECASE)
+    head, kept = text, []
+    if first := _KEEP_FIRST.match(text.lower()):
+        text, revoke = first[2], False
+        head, kept = text, _goods_in(first[1])[0]
+    for cut in _EXCEPT.finditer(text.lower()):  # "everything except diamonds", but "and keep 64" is a number to keep
+        tail = text[cut.end():]
+        if re.search(r"\b(?:sell|selling|ban)\b", _clean(text[:cut.start()])) and not re.match(r"\s*(?:lại\s+)?(?:\d|(?:a|one|at least|một|ít nhất)\b)", tail.lower()):
+            head, kept = text[:cut.start()], [*kept, *_goods_in(tail)[0]]
+            break
+    only = bool(_ONLY.search(head.lower()))
+    items, grouped, rest = _goods_in(_ONLY.sub(" ", head.lower()))
+    if revoke and kept:  # "sell nothing except wheat"
+        return SellOrder(tuple(kept), False, 0, only=True)
+    every = not items and not revoke and bool(_EVERY.search(_clean(rest))) and not _ABOUT_ALL.sub("", _clean(rest)).strip()
+    if every:
+        items = list(ALL_GOODS)
+    items = [i for i in items if i not in kept]
     reserve = 0
     m = re.search(
         r"\b(?:chua|giu|de lai|keep|reserve|leave|spare)\s+(?:lai\s+|at least\s+|it nhat\s+)?(\d{1,5}|a|one|mot)\s*(stacks?|chong)?\b", plain
@@ -741,7 +828,7 @@ def parse_sell_order(message: str) -> SellOrder:
     if m:
         n = int(m.group(1)) if m.group(1).isdigit() else 1
         reserve = n * 64 if m.group(2) else n
-    return SellOrder(tuple(items), bool(_NO_SELL.search(plain)), min(reserve, 100_000))
+    return SellOrder(tuple(items), revoke, min(reserve, 100_000), every, only and bool(items), tuple(kept), grouped)
 
 
 @dataclass(frozen=True)
@@ -775,7 +862,7 @@ def parse_tunnel_plan(message: str) -> list[TunnelPart]:
         direction = next((d for d, words in _DIRECTIONS if mentions(rest, *words)), "")
         up = mentions(rest, "up", "upward", "lên")
         stairs = mentions(rest, "stair", "stairs", "staircase", "cầu thang", "bậc thang")
-        down = mentions(rest, "down", "downward", "shaft", "xuống") or (stairs and not up) or target_y is not None
+        down = mentions(rest, "down", "downward", "deeper", "shaft", "xuống", "sâu hơn", "sâu xuống") or (stairs and not up) or target_y is not None
         level = mentions(rest, "tunnel", "corridor", "horizontal", "hầm", "ngang", "đường", "dig", "digging", "đào", "đổi hướng")
         if not (up or down or level):
             if parts and (profile or direction or length):  # "..., 2x3, hướng bắc" describes the stretch before it
@@ -800,6 +887,24 @@ _FEED = re.compile(
 _NEGATED = re.compile(r"(?<!\w)(?:don'?t|do not|stop|never|no more|đừng|không|ngừng|dừng|thôi|khong|ngung|dung cho|dung dao|dung lay)(?!\w)")
 
 
+# "sort everything", "thu hoạch hết đi": his daily work, so he goes on with it
+_DAILY_WORK = re.compile(
+    r"(?:(?:please|ok|okay|now|go|and|hay|start|can you|could you)\s+)*(?:sort|sorting|tidy|organi[sz]e|clean|arrange|harvest|harvesting|reap|don|don dep|sap xep|phan loai|thu hoach|gat)"
+    r"(?:\s+(?:up|out|all|everything|it|my|the|our|of|storage|storehouse|warehouse|stuff|things|items|goods|chests?|crops?|fields?|wheat|now|please|"
+    r"kho|do|dac|lai|het|tat|ca|ruong|hom|nong|san|lua|di|nhe|nha|giup|toi|ta|minh|cho|moi|thu))+"
+)
+_ORE_DEPTH = (("diamond", "diamonds", "kim cương"), -58), (("redstone", "đá đỏ"), -58), (("gold", "vàng"), -16), (("lapis",), 0), (("iron", "sắt"), 16), (("copper", "đồng"), 48)
+_WANTS_ORE = re.compile(r"\b(?:dig|mine|find|search|tunnel|stairs?|staircase|dao|tim(?! thay)|kiem)\b")
+
+
+def ore_depth(message: str) -> int | None:
+    """ "dig for diamonds", "đào sắt": the height where there is most of it; None when no ore is wanted."""
+    text = strip_tags(message)
+    if is_doubtful(text) or not _WANTS_ORE.search(_clean(text)):
+        return None
+    return next((y for words, y in _ORE_DEPTH if mentions(text, *words)), None)
+
+
 def detect_worker_chat_intent(message: str) -> str:
     raw_low = (message or "").lower()
     message = strip_tags(message)
@@ -812,6 +917,8 @@ def detect_worker_chat_intent(message: str) -> str:
         return "confirm_no"
     if parse_forget_order(message):
         return "forget_place"
+    if _DAILY_WORK.fullmatch(plain) and not mentions(message, "đừng", "don't") and not plain.startswith("sap xep lai kho"):
+        return "resume"
     if parse_list_places(message) is not None:
         return "list_places"
     if re.search(
@@ -865,6 +972,8 @@ def detect_worker_chat_intent(message: str) -> str:
         return "stop"
     if re.search(r"\b(?:keep digging|dig on|dao tiep)\b", plain) and not any(p.length or p.direction for p in parse_tunnel_plan(message)):
         return "resume"
+    if re.search(r"^(?:please )?(?:put|store|keep) .+ here$|^(?:cất|để) .+ (?:đây)$", plain if raw_low.isascii() else re.sub(r"@\w+\s*", "", raw_low).strip(" .!")) and parse_chest_label(message):
+        return "label_chest"
     if re.search(r"^this is (?:the|a|my|our) .+ (?:chest|box|barrel)$|^day la (?:cai )?(?:ruong|thung) .", plain):
         return "label_chest"
     short = re.sub(r"\b(?:(?:the|all|my|our|any|every|those|these|of) )+(?=ores?\b)", "", plain)  # "mine all the ores"
@@ -947,7 +1056,7 @@ def parse_companion_order(message: str) -> str:
     if not together and mentions(message, "dismiss", "dismissed", "go home", "end contract", "end the contract", "nghỉ đi", "nghỉ việc", "nghỉ được rồi", "về đi", "về nhà đi", "giải tán",
                 "hủy hợp đồng", "tạm biệt"):
         return "dismiss"
-    return "follow" if mentions(message, "follow", "come", "with me", "đi theo", "theo tôi", "theo ta", "theo mình", "theo sát", "lại đây", "qua đây") else ""
+    return "follow" if mentions(message, "follow", "come", "with me", "protect me", "defend me", "cover me", "bảo vệ tôi", "bảo vệ ta", "bảo vệ mình", "đi theo", "theo tôi", "theo ta", "theo mình", "theo sát", "lại đây", "qua đây") else ""
 
 
 def ends_companion_contract(message: str) -> bool:

@@ -88,6 +88,7 @@ public final class BlueprintCatalog {
         return t;
     });
     private long tick;
+    private int nextMap;
 
     BlueprintCatalog(BuilderJobManager builder) {
         this.builder = builder;
@@ -105,8 +106,12 @@ public final class BlueprintCatalog {
                 for (Map.Entry<String, Long> file : there.entrySet()) {
                     Drawn known = designs.get(file.getKey());
                     if (known != null && known.stamp() == file.getValue()) continue;
-                    Design design = builder.describe(server.overworld(), file.getKey());
-                    if (design != null) designs.put(file.getKey(), new Drawn(file.getValue(), design));
+                    try {
+                        Design design = builder.describe(server.overworld(), file.getKey());
+                        if (design != null) designs.put(file.getKey(), new Drawn(file.getValue(), design));
+                    } catch (Exception ex) { // the others are still drawn
+                        HumanAiManager.LOGGER.warn("[MC1-HUMAN-AI] Catalogue not complete: {} {}", file.getKey(), ex.toString());
+                    }
                 }
             } catch (Exception ex) {
                 HumanAiManager.LOGGER.warn("[MC1-HUMAN-AI] Catalogue not complete: {}", ex.toString());
@@ -293,7 +298,8 @@ public final class BlueprintCatalog {
         List<BlockPos> cells = cells(corner, facing);
         int[] ids = new int[cells.size()];
         for (int i = 0; i < ids.length; i++) {
-            MapId map = new MapId(PICTURE_MAP_ID + i);
+            MapId map = new MapId(PICTURE_MAP_ID + nextMap); // never one just shown: some client mods keep the old drawing
+            nextMap = (nextMap + 1) % 256;
             player.connection.send(new ClientboundMapItemDataPacket(map, (byte) 0, true, Optional.empty(),
                     Optional.of(new MapItemSavedData.MapPatch(0, 0, BlueprintPainter.SIZE, BlueprintPainter.SIZE, design.pictures()[i]))));
             ItemFrame frame = new ItemFrame(player.level(), cells.get(i), facing.getOpposite());

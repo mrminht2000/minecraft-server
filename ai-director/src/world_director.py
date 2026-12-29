@@ -120,6 +120,7 @@ from .pvp_ranks import PORTION, RankMixin
 from .trial_desk import TrialDeskMixin, trial_tier, trial_way
 from .spar_desk import SparMixin, yields_spar
 from .worker_config import WorkerConfigCatalog
+from .together_desk import TogetherMixin
 from .villager_desk import VillagerDeskMixin
 from .worker_desk import _CONFIRM_SEC, _MAX_BRAM_DISCOUNT, _UNKNOWN_COMMAND, BRAM_TOOLS, WorkerDeskMixin, parse_record
 
@@ -380,7 +381,7 @@ ROAD_CHALLENGES = (
 
 
 class WorldDirector(
-    SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, VillagerDeskMixin, CatalogDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin, RankMixin, MercyMixin, TrialDeskMixin,
+    SpawnToggleMixin, TogetherMixin, WorkerDeskMixin, CaveDeskMixin, VillagerDeskMixin, CatalogDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin, RankMixin, MercyMixin, TrialDeskMixin,
     CastMixin,
 ):
     def __init__(
@@ -490,6 +491,7 @@ class WorldDirector(
         self._active_skirmish_pairs: set[tuple[str, str]] = set()
         self.npc_last_spawned_at: dict[str, float] = {}
         self._last_spawn_was_nemesis: bool = False
+        self.together: bool = self.settings.play_together  # hired NPCs serve everybody, see together_desk
         self.active_builders: dict[str, dict[str, Any]] = {}  # owner_lower -> {tier, mc_name, expires_at}
         self._init_worker_desk()
         self._init_ranks()
@@ -1148,6 +1150,7 @@ class WorldDirector(
             return
         await self.sync_offline_whitelist_and_ops()
         await self._setup_npc_visual_teams()
+        await self._load_together()
         await self._sync_worker_config_to_java()
         await self.memory.forgive_nemeses([nid for nid, c in self.roaming_cfgs.items() if not c.get("is_bandit", True)])
         await self._load_guild_desk()
@@ -1782,8 +1785,8 @@ class WorldDirector(
             bot_name = parts[0].strip() if len(parts) > 0 else "Bram"
             mode_s = parts[1].strip() if len(parts) > 1 else "JOB"
             ops_n = safe_int(parts[2], 0) if len(parts) > 2 else 0
-            builder = self.active_builders.get(ev.player.lower())
-            if builder and builder.pop("job_fee", None) is not None:
+            builder = self.active_builders.get(self._job_boss(ev.player.lower()))
+            if builder and self._end_job(builder)[0] is not None:
                 await self._persist_active_builders()
             if not any(op.lower() == ev.player.lower() for op in self.online_players):
                 pkey = ev.player.lower()
@@ -2455,7 +2458,7 @@ class WorldDirector(
         host: str | None = None
         if any(trig in lower_msg for trig in self.god_cfg["summon_triggers"]) and self.god_active:
             host = self.god_cfg["mc_name"]
-        elif "@bram" in lower_msg and player.lower() in self.active_builders:
+        elif "@bram" in lower_msg and self._bram_boss(player):
             host = "Bram"
         else:
             for npc_id, cfg in self.role_cfgs.items():
@@ -2528,7 +2531,7 @@ class WorldDirector(
                 return None
             epos = await self.get_roaming_pos(act)
         elif kind == "builder":
-            if pk not in self.active_builders:
+            if not self._bram_boss(player):
                 self._chat_sessions.pop(pk, None)
                 return None
             epos = await self.get_player_pos("Bram")
@@ -2536,7 +2539,7 @@ class WorldDirector(
                 epos = (epos[0], epos[1], epos[2])
         elif kind == "worker":
             for info in self._active_workers.values():
-                if info["worker_type"] == npc_id and info["owner"].lower() == pk:
+                if info["worker_type"] == npc_id and (self.together or info["owner"].lower() == pk):
                     wpos = await self.get_player_pos(info["mc_name"])
                     epos = wpos[:3] if wpos and wpos[3] == dim else None
         elif kind == "god":
@@ -2733,7 +2736,7 @@ class WorldDirector(
 
         # Direct `@bram` mention (natural conversation & commands!)
         if lower.startswith("@bram") or "@bram" in lower or lower.startswith("bram "):
-            if player.lower() in self.active_builders:
+            if self._bram_boss(player):
                 if not bypass_cooldown:
                     await self._wait_out_cooldown(player, lower)
                 self.chat_rate_limit[player.lower()] = time.time()
@@ -2775,6 +2778,8 @@ class WorldDirector(
         # --- Minimal admin/setup helpers (regular players never need `!` prefixes!) ---
         if lower in {"!npc", "!npc help", "!guide", "!help"}:
             await self._send_help(player)
+            return
+        if await self._handle_together(player, lower):
             return
         if lower == "!npc spawn_traders":
             if player.lower() not in {u.lower() for u in self.settings.ops_users}:
@@ -2962,7 +2967,7 @@ class WorldDirector(
             if kind == "god":
                 await self._talk_to_god(player, message, received_at=received_at)
             elif kind == "builder":
-                if player.lower() in self.active_builders:
+                if self._bram_boss(player):
                     await self._handle_builder_chat(player, message, received_at=received_at)
                 else:
                     await self.rcon.system_notice(player, self._msg("bram_not_hired", where=self._merchant_whereabouts(player, "cedric")), "yellow")
@@ -3249,7 +3254,7 @@ class WorldDirector(
             return cached[1]
 
         parts: list[str] = []
-        snap: dict[str, Any] = {"other_players": [], "active_npcs": []}
+        snap: dict[str, Any] = {"other_players": [], "active_npcs": [], "together": self.together}
         try:
             # Reuse fresh world snapshot to avoid ~47 RCON calls on God chat!
             if (now - self._snapshot_ts) >= 5.0 or not self._snapshot_supported:
@@ -3294,7 +3299,7 @@ class WorldDirector(
                     })
                     if odim == dim:
                         approx_dist = max(100, int(round(dist / 100.0) * 100))
-                        other_strs.append(f"{op} (~{approx_dist}m {bearing})")
+                        other_strs.append(f"{op} ({dist}m {bearing}, X={int(ox)} Z={int(oz)})" if self.together else f"{op} (~{approx_dist}m {bearing})")
                     else:
                         odim_lbl = odim.split(":")[-1].replace("_", " ").title()
                         other_strs.append(f"{op} (in {odim_lbl})")
@@ -3303,7 +3308,7 @@ class WorldDirector(
                 # Active NPCs (Roaming + Visiting Merchants) with exact distance & bearing
                 npc_strs: list[str] = []
                 for nid, act in list(self.active_roaming.items()):
-                    if act.is_companion and act.owner_player.lower() != player.lower():
+                    if act.is_companion and not self._is_companion_of(act, player):
                         continue  # walks beside another player, whose exact position is private
                     dist = int(round(self._dist((px, py, pz), (act.x, act.y, act.z))))
                     bearing = compass_direction(act.x - px, act.z - pz)
@@ -4956,8 +4961,8 @@ class WorldDirector(
         if self._is_companion_of(active, player):
             left = max(0.0, active.companion_expires_at - time.time())
             guild_facts += (
-                f"Your contract with {player}: paid for {self._companion_span(left)} more, {active.companion_prepaid_emeralds} Emeralds "
-                f"paid ahead, {active.companion_unit_cost} for each 20 minutes; level {self._companion_level(player, active.npc_id)} "
+                f"Your contract with {active.owner_player}: paid for {self._companion_span(left)} more, {active.companion_prepaid_emeralds} Emeralds "
+                f"paid ahead, {active.companion_unit_cost} for each 20 minutes; level {self._companion_level(active.owner_player, active.npc_id)} "
                 f"of {len(COMPANION_LEVEL_XP)}.\n"
             )
 
@@ -4999,7 +5004,10 @@ class WorldDirector(
         finally:
             bubble_task.cancel()
 
-        if decision.tool == "companion_dismiss" and self._is_companion_of(active, player) and not ends_companion_contract(message):
+        if decision.tool == "companion_dismiss" and self._is_companion_of(active, player) and not self._may_end(active.owner_player, player):
+            decision.tool = "none"
+            decision.speech = self._msg("only_employer", owner=active.owner_player)
+        elif decision.tool == "companion_dismiss" and self._is_companion_of(active, player) and not ends_companion_contract(message):
             decision.tool = "none"
             if not is_doubtful(message):
                 decision.speech = self._ask_dismissal(player, active.npc_id, active.companion_expires_at - time.time())
@@ -5094,8 +5102,8 @@ class WorldDirector(
             emote_host=active.mc_name,
         )
 
-        # A hired companion takes orders only from whoever paid for them.
-        if active.is_companion and active.owner_player.lower() != player.lower():
+        # A hired companion takes orders only from whoever paid for them, or from all who play together.
+        if active.is_companion and not self._is_companion_of(active, player):
             return
 
         # Natural "come here" movement for friendly Roaming NPCs & Companions using 3D A* Pathfinding!
@@ -5111,11 +5119,11 @@ class WorldDirector(
         if active.is_companion:
             if decision.tool == "companion_guard":
                 active.stance = "guard"
-                await self.rcon.command(f"humanai companion {active.mc_name} {sanitize_player(player)} guard")
+                await self.rcon.command(f"humanai companion {active.mc_name} {sanitize_player(active.owner_player)} guard")
                 await self.rcon.action_bar(player, self._msg("companion_guard", npc=cfg["display_name"]), "aqua")
             elif decision.tool == "companion_follow":
                 active.stance = "follow"
-                await self.rcon.command(f"humanai companion {active.mc_name} {sanitize_player(player)} follow")
+                await self.rcon.command(f"humanai companion {active.mc_name} {sanitize_player(active.owner_player)} follow")
                 await self.rcon.action_bar(player, self._msg("companion_follow", npc=cfg["display_name"]), "aqua")
             elif decision.tool == "companion_dismiss" and not is_doubtful(message):
                 await self._dismiss_companion(active)
@@ -6402,8 +6410,8 @@ class WorldDirector(
         """Summon Bram the Immortal Guild Master Builder via Master Cedric & hand player a Surveyor's Wand."""
         p = sanitize_player(player)
         p_key = p.lower()
-        if p_key in self.active_builders:
-            cur = self.active_builders[p_key]
+        if boss := self._bram_boss(p):
+            cur = self.active_builders[boss]
             cur["tier"] = tier
             if not self.settings.bram_contract_v2:
                 cur["expires_at"] = time.time() + 1800.0
@@ -6474,7 +6482,8 @@ class WorldDirector(
         """Full natural LLM + Offline conversational interface for Guild Master Builder Bram!"""
         p = sanitize_player(player)
         p_key = p.lower()
-        info = self.active_builders.get(p_key)
+        boss = self._bram_boss(p)
+        info = self.active_builders.get(boss)
         if not info:
             return
         tier = str(info.get("tier", "journeyman"))
@@ -6594,11 +6603,15 @@ class WorldDirector(
         speech = decision.speech
         job = await self._bram_job()
         # A job whose owner has no contract any more may be cleared away by whoever needs Bram
-        abandoned = job[0] not in {"", "?", *self.active_builders}
-        own_job = job[0] in {"", p_key} or abandoned
+        payer = self._job_boss(job[0])  # under whose contract it runs
+        abandoned = job[0] not in {"", "?"} and not payer
+        own_job = not job[0] or payer == boss or abandoned or (self.together and tool != "dismiss_builder")
         taken = self._bram_is_taken(p_key, job)
-        busy = taken or job[0] == p_key or abandoned
-        if (taken and not own_job and tool in _BUILDER_STARTS) or (
+        busy = taken or payer == boss or abandoned or (self.together and bool(job[0]))
+        if tool == "dismiss_builder" and not self._may_end(str(info.get("owner") or boss), p):
+            tool = "none"
+            speech = self._msg("only_employer", owner=info.get("owner") or boss)
+        elif (taken and not own_job and tool in _BUILDER_STARTS) or (
             not own_job and (tool in {"cancel_job", "resume_job", "pause_job"} or (tool == "dismiss_builder" and info.get("job_fee")))
         ):
             tool = "none"
@@ -6614,7 +6627,7 @@ class WorldDirector(
             tool = "none"
             speech = self._msg("builder_confirm_cancel")
         elif tool in {"cancel_job", "dismiss_builder"} and own_job and job[0]:
-            refund = await self._cancel_builder_job(p_key, own_fee=job[0] == p_key)
+            refund = await self._cancel_builder_job(payer or boss, own_fee=bool(payer))
             if refund is None:
                 tool = "none"
                 speech = self._msg("ledger_pending")
@@ -6624,10 +6637,10 @@ class WorldDirector(
                 note = f"+{refund}E for the part that was not built"
 
         if tool == "dismiss_builder":
-            credit = await self._stop_bram_contract(str(info.get("contract_id") or f"bram-{p_key}")) if v2 else 0
-            self.active_builders.pop(p_key, None)
+            credit = await self._stop_bram_contract(str(info.get("contract_id") or f"bram-{boss}")) if v2 else 0
+            self.active_builders.pop(boss, None)
             if v2:
-                await self._refund_emeralds_with_blocks(p, credit, kv={"bram_v2_contracts": self.active_builders})
+                await self._refund_emeralds_with_blocks(sanitize_player(str(info.get("owner") or p)), credit, kv={"bram_v2_contracts": self.active_builders})
             else:
                 await self._persist_active_builders()
             if own_job:
@@ -6682,10 +6695,14 @@ class WorldDirector(
                     speech = f"Mark both corners with your Surveyor's Wand first, {p}, and I'll archive '{bp_name}' right away!"
         elif tool == "delete_blueprint":
             bp_name = re.sub(r"[^a-z0-9_-]", "", str(args.get("name", "")).strip().lower())[:32]
-            if bp_name:
+            if bp_name not in custom_bps:  # also when a language model took other words for a name
+                speech = self._msg("blueprint_unknown", name=bp_name or "that")
+            elif not agreed:
+                self._ask_builder(p, {"tool": tool, "args": {"name": bp_name}, "expires_at": time.time() + 120.0})
+                speech = self._msg("blueprint_ask_delete", name=bp_name.replace("_", " "))
+            else:
+                speech = self._msg("blueprint_deleting", name=bp_name.replace("_", " "))
                 res = await self.rcon.command(f"humanai builder delete {bp_name} {p}")
-                if not (res or "").startswith(("DELETED", "ERR")):
-                    res = await self.rcon.command(f"humanai builder delete {bp_name}")
                 note = res
         elif tool == "estimate_cost" or tool in _BUILDER_STARTS:
             if tool == "estimate_cost":
@@ -6885,7 +6902,7 @@ class WorldDirector(
     async def _paused_builder_news(self, player: str) -> str:
         """Why the job of this player rests, or "": told at login, because the pause itself may have gone unseen."""
         p_key = player.lower()
-        if p_key not in self.active_builders:
+        if not self._bram_boss(player):
             return ""
         try:
             if await self._bram_job() != (p_key, True):
@@ -6915,9 +6932,10 @@ class WorldDirector(
             return None
         info = self.active_builders[p_key]
         token = info.pop("cancel")
-        refund = safe_int(info.pop("job_fee", 0), 0) * (result - 1) // 10_000 if result else 0
+        fee, payer = self._end_job(info) if result else (0, "")
+        refund = safe_int(fee, 0) * (result - 1) // 10_000 if result else 0
         kv_key = "bram_v2_contracts" if self.settings.bram_contract_v2 else "active_builders"
-        await self._refund_emeralds_with_blocks(str(info.get("owner") or p_key), refund, kv={kv_key: self.active_builders})
+        await self._refund_emeralds_with_blocks(payer or str(info.get("owner") or p_key), refund, kv={kv_key: self.active_builders})
         await self._forget_ledger_tokens(token)
         return refund if result else None
 
@@ -7111,8 +7129,9 @@ class WorldDirector(
         await self._deliver_owed_items(player)
 
     async def _charge_and_start_builder_locked(self, p: str, fee: int, cmd: str) -> tuple[bool, str]:
+        boss = self._bram_boss(p) or p.lower()  # whose contract and pay chest it is
         entry: dict[str, Any] = {
-            "player": p, "fee": fee, "paybox": fee > 0,
+            "player": p, "boss": boss, "fee": fee, "paybox": fee > 0,
             **{step: self.memory.new_token() for step in ("charge", "start", "refund")},
         }
         counts = bool(await self._bond(p, "bram"))  # the mod keeps count of what Bram was paid and what went back
@@ -7122,7 +7141,7 @@ class WorldDirector(
             await self.memory.set_kv("bram_charges", self._builder_charges)
             paid = 1
             if fee:
-                paid, _ = await self._run_once(entry["charge"], f"humanai worker charge bram-{p.lower()} {fee}")
+                paid, _ = await self._run_once(entry["charge"], f"humanai worker charge bram-{boss} {fee}")
             if paid is None:
                 return False, self._msg("ledger_pending")
             if not paid and not await self._pay_builder_inventory(p, fee, entry):
@@ -7130,9 +7149,14 @@ class WorldDirector(
                 return False, self._msg("builder_no_coin", fee=fee)
         elif fee and not await self._pay_builder_inventory(p, fee, entry):
             return False, f"requires {fee} Emeralds."
-        info = self.active_builders.get(p.lower())
+        info = self.active_builders.get(boss)
         if info is not None:
+            self._end_job(info)
             info["job_fee"] = fee  # what a later cancel gives back in part
+            if boss != p.lower():  # a friend of his employer
+                info["job_by"] = p.lower()
+                if not entry["paybox"]:
+                    info["job_payer"] = p
             await self._persist_active_builders()
         if counts and fee:
             cmd = f"{cmd} {fee} {str(not entry['paybox']).lower()}"
@@ -7164,6 +7188,7 @@ class WorldDirector(
     async def _settle_builder_charge(self, entry: dict[str, Any]) -> None:
         """Close a building charge: keep the fee if the job started, else give it back exactly once."""
         p, fee = str(entry["player"]), int(entry["fee"])
+        boss = str(entry.get("boss") or p.lower())
         paid: int | None = 1
         if entry["paybox"]:
             paid, _ = await self._run_once(entry["charge"])
@@ -7172,14 +7197,14 @@ class WorldDirector(
             return
         owed = fee if paid and not started else 0
         if owed and entry["paybox"]:
-            credited, _ = await self._run_once(entry["refund"], f"humanai worker refund bram-{p.lower()} {fee}")
+            credited, _ = await self._run_once(entry["refund"], f"humanai worker refund bram-{boss} {fee}")
             if credited is None:
                 return
             if credited:
                 owed = 0
         self._builder_charges.pop(entry["start"], None)
-        info = self.active_builders.get(p.lower())
-        if not started and info and info.pop("job_fee", None) is not None:
+        info = self.active_builders.get(boss)
+        if not started and info and self._end_job(info)[0] is not None:
             await self._persist_active_builders()
         await self._refund_emeralds_with_blocks(p, owed, kv={"bram_charges": self._builder_charges})
         await self._forget_ledger_tokens(entry["charge"], entry["start"], entry["refund"])
@@ -7479,7 +7504,10 @@ class WorldDirector(
 
     async def _order_distant_companion(self, player: str, act: ActiveRoamingNpc, message: str) -> bool:
         """ "@sera follow" and "@sera dismiss" reach the owner's companion from anywhere."""
-        order = parse_companion_order(message) if act.is_companion and act.owner_player.lower() == player.lower() else ""
+        order = parse_companion_order(message) if self._is_companion_of(act, player) else ""
+        if order == "dismiss" and not self._may_end(act.owner_player, player):
+            await self.rcon.system_notice(player, self._msg("only_employer", owner=act.owner_player), "yellow")
+            return True
         if order == "dismiss" and not ends_companion_contract(message):
             await self.rcon.system_notice(player, self._ask_dismissal(player, act.npc_id, act.companion_expires_at - time.time()), "yellow")
             return True
@@ -7487,7 +7515,7 @@ class WorldDirector(
             await self._dismiss_companion(act)
         elif order == "follow":
             act.stance = "follow"  # in another dimension the next tick brings it over
-            await self.rcon.command(f"humanai companion {act.mc_name} {sanitize_player(player)} follow")
+            await self.rcon.command(f"humanai companion {act.mc_name} {sanitize_player(act.owner_player)} follow")
         else:
             return False
         await self.rcon.action_bar(player, self._msg(f"companion_{order}", npc=act.display_name), "aqua")
@@ -7586,7 +7614,8 @@ class WorldDirector(
         """Paying ahead and asking how things stand. With an @tag it works from anywhere, also while the companion rests."""
         meta = None
         if act is None:
-            act = next((a for a in self.active_roaming.values() if self._is_companion_of(a, player)), None)
+            mine = [a for a in self.active_roaming.values() if self._is_companion_of(a, player)]
+            act = next((a for a in mine if re.search(rf"@{a.npc_id}\b", message.lower())), next(iter(mine), None))
             meta = None if act else self.paused_companions.get(player.lower())
             cid = act.npc_id if act else str((meta or {}).get("npc_id", ""))
             if not cid or not re.search(rf"@{cid}\b", message.lower()):
@@ -7616,9 +7645,8 @@ class WorldDirector(
             return True
         return bool(meta) and await self._handle_waiting_companion_chat(player, message.lower())
 
-    @staticmethod
-    def _is_companion_of(act: ActiveRoamingNpc, player: str) -> bool:
-        return act.is_companion and act.owner_player.lower() == player.lower()
+    def _is_companion_of(self, act: ActiveRoamingNpc, player: str) -> bool:
+        return act.is_companion and (self.together or act.owner_player.lower() == player.lower())
 
     async def _companion_status(self, player: str, act: ActiveRoamingNpc | None, meta: dict[str, Any]) -> str:
         """How the companion is, what it carries, and how long it is paid for."""
@@ -8481,6 +8509,7 @@ class WorldDirector(
         await self.rcon.send_lines(p, guide[:8])
         if p.lower() in {u.lower() for u in self.settings.ops_users}:
             await self.rcon.system_notice(p, "!spawntoggle [on|off|status] — ON removes NPCs; OFF allows future spawns.", "gold")
+            await self.rcon.system_notice(p, self._msg("together_help"), "gold")
 
     # =========================================================================
     # Periodic World Director + Fast Tactical Combat & Retaliation Loop (3s)

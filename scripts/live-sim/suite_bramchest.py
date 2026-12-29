@@ -1,7 +1,6 @@
 """Bram and the chest the player names for the materials, far from the start; corners clicked on grass; other workers' chests."""
 
 import re
-import time
 
 from suite_bram import supply, wait_done
 from worklib import G, beside, calm, chest, corners, ground, hire, look_at_chest, merchants, put, stand, talk
@@ -66,6 +65,22 @@ def run(sim):
     sim.check("corners-on-the-ground", sel.get("pos1") == f"60,{G - 1},0" and sel.get("pos2") == f"70,{G - 1},10", sel)
     talk(sim, p, "flatten", "@bram san phẳng khu này", "Levelling 11 by 9 by 11", ban="Still missing")
     talk(sim, p, "flatten-no", "@bram no")
+    # he lets chests go, one or all of them, and never takes that for a design
+    designs = sim.rcon("humanai builder list")
+    places = lambda: re.findall(r"(\w+)@([-\d,]+)", sim.rcon("humanai worker places bram-simanna SimAnna"))  # noqa: E731
+    look_at_chest(sim, p, PAY)
+    talk(sim, p, "too", "@bram this chest too", "10, 64, 4 too")
+    sim.check("three-roles", len(places()) == 3, places())
+    look_at_chest(sim, p, FAR)
+    talk(sim, p, "one-goes", "@bram bỏ rương này đi", "I no longer use the supply chest")
+    sim.check("one-less", ("supply", "10,64,40") not in places() and len(places()) == 2, places())
+    talk(sim, p, "all-ask", "@bram remove all chests", "10, 64, 4.*let go of all 1|let go of all")
+    sim.check("not-before-the-yes", len(places()) == 2, places())
+    talk(sim, p, "all-go", "@bram yes", "I let go of")
+    sim.check("none-left", not places(), places())
+    talk(sim, p, "tomas-all", "@tomas bỏ hết rương đi", "let go of all")
+    talk(sim, p, "tomas-all-yes", "@tomas yes", "I let go of")
+    sim.check("designs-untouched", sim.rcon("humanai builder list") == designs and not sim.log_lines("DELETED"), designs[:200])
     # nobody answers three questions with the same words
     beside(sim, p, "Orin")
     heard = [" ".join(talk(sim, p, f"orin-{i}", f"@orin {q}")) for i, q in enumerate(("chào bạn", "bạn bán giáp gì vậy?", "tôi đang xây nhà", "tell me more", "bạn không hiểu ý tôi à?"))]

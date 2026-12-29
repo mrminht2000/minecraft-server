@@ -751,7 +751,7 @@ def _builder_fallback(player: str, msg: str, live_world: dict[str, Any] | None =
         r"(?:delete|remove|xóa|xoa)(?:\s+(?:the|my|blueprint|bản vẽ|ban ve|mẫu|mau))*\s+([a-z0-9_-]{2,32})\b",
         low,
     )
-    if m_del and m_del.group(1) not in {"blueprint", "mẫu", "bản"}:
+    if m_del and m_del.group(1) in custom_bps:  # only a design by its name: "remove all chests" is none
         return NpcDecision(f"Clearing '{m_del.group(1)}' from the blueprint shelf, {player}.", "solemn", "delete_blueprint", {"name": m_del.group(1)}, 0, "")
 
     if _has_any(low, ("pos1", "first corner", "góc 1", "goc 1", "điểm 1", "diem 1")):
@@ -781,7 +781,7 @@ def _builder_fallback(player: str, msg: str, live_world: dict[str, Any] | None =
             return NpcDecision(f"Let me estimate the blocks and Emeralds for your marked area, {player}.", "friendly", "estimate_cost", {"mode": "flatten", "blueprint": "none", "rotation": "north"}, 0, "")
         return NpcDecision(f"I can flatten hills for your base, build 5 Guild designs (plus any saved .nbt structure rotated 4 ways!), or relocate an existing building — just tell me what you have in mind, {player}!", "friendly", "none", {}, 0, "", stock=True)
 
-    if _has_any(low, ("flatten", "clear", "level", "san phẳng", "san phang", "dọn đất", "don dat", "làm phẳng", "lam phang")):
+    if _has_any(low, ("flatten", "clear", "level", "demolish", "tear down", "knock down", "destroy", "fill this hole", "fill the hole", "fill in", "phá", "đập bỏ", "lấp", "san phẳng", "san phang", "dọn đất", "don dat", "làm phẳng", "lam phang")):
         m_rad = re.search(r"\b(\d{1,3})(?:\s*[x×]\s*\d{1,3})?\b", low)
         rad = int(m_rad.group(1)) if m_rad else 0
         return NpcDecision(f"Rolling up my sleeves to level the ground for you, {player}!", "friendly", "start_flatten", {"radius": rad}, 0, "")
@@ -791,6 +791,8 @@ def _builder_fallback(player: str, msg: str, live_world: dict[str, Any] | None =
     if mentions(low, "build", "construct", "raise", "make", "put up", "xây", "dựng", "làm nhà", "cất nhà") or (
         bp and re.sub(r"[\s_]+", " ", low).strip(" .!") == bp.replace("_", " ")
     ):
+        if mentions(low, "biggest", "largest", "smallest", "tiniest", "cheapest", "best", "to nhất", "lớn nhất", "nhỏ nhất", "bé nhất", "rẻ nhất", "đẹp nhất"):
+            return NpcDecision(f"My catalogue shows the size and price of each, {player}. Pick the one you like!", "friendly", "list_blueprints", {}, 0, "")
         if bp:
             rot = _pick_rot()
             return NpcDecision(f"Fine choice, {player}! Preparing to raise '{bp}' facing {rot}!", "friendly", "start_blueprint", {"blueprint": bp, "rotation": rot}, 0, "")
@@ -1324,6 +1326,18 @@ def asks_buyer(message: str) -> bool:
     return (named and bool(re.search(r"\bwho wants\b", plain))) or (sells and bool(re.search(r"\bban (?:\w+ )*(?:o dau|cho ai|cho nao)\b", plain)))
 
 
+def sells_to_merchant(message: str) -> bool:
+    """ "buy my crops", "mua sắt của tôi đi", "I want to sell wheat": he offers goods, he does not want any."""
+    text = strip_tags(message)
+    plain = _clean(text)
+    return bool(
+        re.search(r"\bbuy(?:ing)? (?:(?:all|some|any|up|of) )*(?:my|our)\b|\bbuy(?:ing)?\b.*\b(?:from me|from us|i have|i ve got)\b|\b(?:i|we) (?:want|d like|would like|need|wish|have \w+) to sell\b|\bsell (?:you|it to you|them to you)\b", plain)
+        or (mentions(text, "mua") and re.search(r"\bmua\b.*\b(?:cua|cho) (?:toi|ta|minh|em|anh)\b(?! \w)", plain) and not re.search(r"\b(?:muon|can|cho toi|cho ta) mua\b", plain)
+            and mentions(text, "của", "hết", "tất cả"))
+        or re.search(r"(?<!\w)(?:tôi|ta|mình|em|anh) (?:muốn |cần )?bán(?!\w)", text.lower())
+    )
+
+
 def who_sells(message: str) -> dict[str, str]:
     """Merchant -> trade id for "who sells enchanted books?", "mua yên ngựa ở đâu"; {} for anything else. The longest
     word decides, so an enchanted book is no Book and Quill."""
@@ -1342,7 +1356,7 @@ def _match_natural_trade(npc: str, msg: str, vip_unlocked: bool) -> tuple[str, s
         is_asking(msg) and _has_any(msg, ("sell", "bán", "do you have", "in stock"))
     )
     sellers = who_sells(msg)
-    if not buy_intent or (sellers and npc not in sellers) or asks_buyer(msg):
+    if not buy_intent or (sellers and npc not in sellers) or asks_buyer(msg) or sells_to_merchant(msg):
         return None
 
     # The ware named first after the buying word is the wanted one: "buy rockets for my elytra", "mua than để nung sắt"
@@ -1362,6 +1376,8 @@ def _match_natural_trade(npc: str, msg: str, vip_unlocked: bool) -> tuple[str, s
 def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> NpcDecision:
     npc = ctx.npc_id
     p = ctx.player
+    if sells_to_merchant(ctx.message):
+        return NpcDecision(f"I only sell, {p}. Odette takes your goods to the villagers and brings you their Emeralds.", "friendly", "none", {}, 0, "")
 
     # Shared bilingual quest ledger/guide/abandon intent detection (works for BOTH normal & low-rep!)
     q_intent, q_npc_hint = detect_quest_chat_intent(ctx.message, has_active=bool(ctx.active_quest_summary))
