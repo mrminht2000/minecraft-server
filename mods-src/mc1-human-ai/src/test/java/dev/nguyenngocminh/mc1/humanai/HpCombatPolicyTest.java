@@ -195,6 +195,9 @@ public final class HpCombatPolicyTest {
         assertTrue(HpCombatPolicy.diverMustRise(1.0), "target above -> swim up");
 
         // 13. After a victory the NPC walks away for the full time; otherwise it is gone once out of sight
+        assertTrue(HpCombatPolicy.holdsTheField(HpCombatPolicy.VICTORY_WAIT_TICKS, HpCombatPolicy.LEAVE_AFTER_VICTORY), "victor waits for revenge");
+        assertTrue(!HpCombatPolicy.holdsTheField(HpCombatPolicy.WALK_AWAY_TICKS, HpCombatPolicy.LEAVE_AFTER_VICTORY), "then he goes");
+        assertTrue(!HpCombatPolicy.holdsTheField(2000, "stalemate_3m"), "nobody else waits");
         assertTrue(!HpCombatPolicy.isWalkAwayDone(60, true, HpCombatPolicy.LEAVE_AFTER_VICTORY), "victor does not vanish on the spot");
         assertTrue(HpCombatPolicy.isWalkAwayDone(0, false, HpCombatPolicy.LEAVE_AFTER_VICTORY), "victor leaves after its walk");
         assertTrue(HpCombatPolicy.isWalkAwayDone(60, true, "stalemate_3m"), "out of sight -> gone");

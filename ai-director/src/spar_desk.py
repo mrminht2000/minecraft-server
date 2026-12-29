@@ -205,6 +205,9 @@ class SparMixin:
         active = self._find_active_roaming_by_bot(bot_name)
         if active is None or active.spar_player.lower() != ev.player.lower():
             return
+        if active.offered:
+            await self._duel_ends(active, result)
+            return
         self.active_roaming.pop(active.npc_id, None)
         await self.memory.set_cooldown(f"spar:{ev.player.lower()}", SPAR_COOLDOWN_SEC)
         key = {"WON": "spar_won", "LOST": "spar_lost"}.get(result, "spar_left")

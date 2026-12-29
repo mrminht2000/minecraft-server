@@ -387,6 +387,55 @@ public final class HumanAiCommands {
                                         )
                                 )
                         )
+                        .then(Commands.literal("wary")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .then(Commands.argument("tricks", StringArgument.word())
+                                                .executes(ctx -> {
+                                                    boolean ok = manager.makeWary(ctx.getSource().getServer(),
+                                                            StringArgument.getString(ctx, "player"), StringArgument.getString(ctx, "tricks"));
+                                                    ctx.getSource().sendSuccess(() -> Component.literal(ok ? "WARY_OK" : "ERR unmanaged"), false);
+                                                    return ok ? 1 : 0;
+                                                })
+                                        )
+                                )
+                        )
+                        .then(Commands.literal("arena")
+                                .then(Commands.argument("x", IntegerArgument.integer())
+                                        .then(Commands.argument("y", IntegerArgument.integer())
+                                                .then(Commands.argument("z", IntegerArgument.integer())
+                                                        .then(Commands.argument("radius", IntegerArgument.integer(4, 96))
+                                                                .executes(ctx -> doReply(ctx.getSource(), TrialArena.check(
+                                                                        ctx.getSource().getLevel(),
+                                                                        new net.minecraft.core.BlockPos(IntegerArgument.getInteger(ctx, "x"), IntegerArgument.getInteger(ctx, "y"), IntegerArgument.getInteger(ctx, "z")),
+                                                                        Math.min(24, IntegerArgument.getInteger(ctx, "radius")))))
+                                                                .then(Commands.argument("seconds", IntegerArgument.integer(0, 3600))
+                                                                        .executes(ctx -> doReply(ctx.getSource(), TrialArena.hold(
+                                                                                ctx.getSource().getLevel(),
+                                                                                new net.minecraft.core.BlockPos(IntegerArgument.getInteger(ctx, "x"), IntegerArgument.getInteger(ctx, "y"), IntegerArgument.getInteger(ctx, "z")),
+                                                                                IntegerArgument.getInteger(ctx, "radius"),
+                                                                                IntegerArgument.getInteger(ctx, "seconds"))))
+                                                                )
+                                                        )
+                                                )
+                                        )
+                                )
+                        )
+                        .then(Commands.literal("warn")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .then(Commands.argument("ticks", IntegerArgument.integer(BigMovePolicy.MIN_WARN_TICKS, BigMovePolicy.MAX_WARN_TICKS))
+                                                .then(Commands.argument("kind", StringArgument.word())
+                                                        .executes(ctx -> {
+                                                            String res = manager.warnBigMove(ctx.getSource().getServer(),
+                                                                    StringArgument.getString(ctx, "player"),
+                                                                    StringArgument.getString(ctx, "kind"),
+                                                                    IntegerArgument.getInteger(ctx, "ticks"));
+                                                            ctx.getSource().sendSuccess(() -> Component.literal(res), false);
+                                                            return res.startsWith("WARN_OK") ? 1 : 0;
+                                                        })
+                                                )
+                                        )
+                                )
+                        )
                         .then(Commands.literal("shadowblink")
                                 .then(Commands.argument("player", StringArgument.word())
                                         .then(Commands.argument("target", StringArgument.word())
@@ -562,6 +611,59 @@ public final class HumanAiCommands {
                                         )
                                 )
                         )
+                        .then(Commands.literal("yield")
+                                .then(Commands.argument("npc", StringArgument.word())
+                                        .then(Commands.argument("percent", IntegerArgument.integer(0, 90))
+                                                .executes(ctx -> reply(ctx.getSource(), manager.setYield(
+                                                        StringArgument.getString(ctx, "npc"), IntegerArgument.getInteger(ctx, "percent")))))))
+                        .then(Commands.literal("peaceful")
+                                .then(Commands.argument("npc", StringArgument.word())
+                                        .then(Commands.argument("on", BooleanArgument.bool())
+                                                .executes(ctx -> reply(ctx.getSource(), manager.setPeaceful(
+                                                        StringArgument.getString(ctx, "npc"), BooleanArgument.getBool(ctx, "on")))))))
+                        .then(Commands.literal("endfight")
+                                .then(Commands.argument("npc", StringArgument.word())
+                                        .then(Commands.argument("reason", StringArgument.word())
+                                                .executes(ctx -> reply(ctx.getSource(), manager.endFight(ctx.getSource().getServer(),
+                                                        StringArgument.getString(ctx, "npc"), StringArgument.getString(ctx, "reason")))))))
+                        .then(Commands.literal("race")
+                                .then(Commands.literal("start")
+                                        .then(Commands.argument("npc", StringArgument.word())
+                                                .then(Commands.argument("player", StringArgument.word())
+                                                        .executes(ctx -> reply(ctx.getSource(), manager.getRaces().start(ctx.getSource().getServer(),
+                                                                StringArgument.getString(ctx, "npc"), StringArgument.getString(ctx, "player")))))))
+                                .then(Commands.literal("stop")
+                                        .executes(ctx -> reply(ctx.getSource(), manager.getRaces().stop("")))
+                                        .then(Commands.argument("player", StringArgument.word())
+                                                .executes(ctx -> reply(ctx.getSource(), manager.getRaces().stop(
+                                                        StringArgument.getString(ctx, "player")))))))
+                        .then(Commands.literal("wreck")
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .executes(ctx -> reply(ctx.getSource(), manager.getKestrelManager().findWreck(
+                                                ctx.getSource().getServer(), StringArgument.getString(ctx, "player"))))))
+                        .then(Commands.literal("mercy")
+                                .then(Commands.literal("arm")
+                                        .then(Commands.argument("npc", StringArgument.word())
+                                                .then(Commands.argument("player", StringArgument.word())
+                                                        .executes(ctx -> reply(ctx.getSource(), manager.getMercies().arm(
+                                                                StringArgument.getString(ctx, "npc"),
+                                                                StringArgument.getString(ctx, "player"))))
+                                                )
+                                        )
+                                )
+                                .then(Commands.literal("leave")
+                                        .then(Commands.argument("player", StringArgument.word())
+                                                .executes(ctx -> reply(ctx.getSource(), manager.getMercies().end(
+                                                        StringArgument.getString(ctx, "player"), true)))
+                                        )
+                                )
+                                .then(Commands.literal("fight")
+                                        .then(Commands.argument("player", StringArgument.word())
+                                                .executes(ctx -> reply(ctx.getSource(), manager.getMercies().end(
+                                                        StringArgument.getString(ctx, "player"), false)))
+                                        )
+                                )
+                        )
                         .then(Commands.literal("spar")
                                 .then(Commands.literal("check")
                                         .then(Commands.argument("player", StringArgument.word())
@@ -574,8 +676,15 @@ public final class HumanAiCommands {
                                                 .then(Commands.argument("player", StringArgument.word())
                                                         .executes(ctx -> reply(ctx.getSource(), manager.getSpars().start(
                                                                 ctx.getSource().getServer(),
-                                                                StringArgument.getString(ctx, "npc"),
-                                                                StringArgument.getString(ctx, "player"))))
+                                                                StringArgument.getString(ctx, "player"),
+                                                                StringArgument.getString(ctx, "npc"))))
+                                                        .then(Commands.argument("second", StringArgument.word())
+                                                                .executes(ctx -> reply(ctx.getSource(), manager.getSpars().start(
+                                                                        ctx.getSource().getServer(),
+                                                                        StringArgument.getString(ctx, "player"),
+                                                                        StringArgument.getString(ctx, "npc"),
+                                                                        StringArgument.getString(ctx, "second"))))
+                                                        )
                                                 )
                                         )
                                 )

@@ -168,10 +168,6 @@ public final class BuilderJobManager {
         long lastInterruptLogTick = -1000L;
         boolean dirty = true;
         Vec3 lastBotPos;
-        List<BlockPos> navPath = List.of();
-        int navIndex;
-        long lastPathTick = -100L;
-        BlockPos lastPathGoal;
         BlockPos lastSupplyChestPos;
         List<BlockPos> storeChests = List.of(); // where dug items go, looked up again when full or gone
         BridgePlan bridge; // BRIDGE: queued one column at a time, so the length does not matter
@@ -1847,7 +1843,8 @@ public final class BuilderJobManager {
         double vDiff = targetCenter.y - (bot.getY() + 1.0);
 
         // 3. Scaffolding Climbing for high out-of-reach blocks (only inside op horizontal reach to avoid walk-off loops!)
-        if (H6BramPolicy.shouldClimbScaffolding(hDist, vDiff)) {
+        if (H6BramPolicy.shouldClimbScaffolding(hDist, vDiff) && !job.navSession.way.busy()
+                && isOpenUpTo(level, bot.blockPosition(), next.pos.getY() - 3)) {
             double beforeY = bot.getY();
             climbWithScaffolding(bot, level, job, next.pos);
             vDiff = targetCenter.y - (bot.getY() + 1.0);
@@ -2335,6 +2332,15 @@ public final class BuilderJobManager {
         }
     }
 
+    /** Room for scaffolds and his head: under a floor or the roof of a cave they lead nowhere. */
+    private static boolean isOpenUpTo(ServerLevel level, BlockPos feet, int topY) {
+        for (BlockPos p = feet.above(); p.getY() <= topY; p = p.above()) {
+            BlockState st = level.getBlockState(p);
+            if (!st.isAir() && !st.is(Blocks.SCAFFOLDING)) return false;
+        }
+        return true;
+    }
+
     private void climbWithScaffolding(ServerPlayer bot, ServerLevel level, ActiveJob job, BlockPos target) {
         BlockPos scafBase = bot.blockPosition();
         BlockState below = level.getBlockState(scafBase.below());
@@ -2425,123 +2431,53 @@ public final class BuilderJobManager {
         }
         job.lastBotPos = cur;
 
-        if (bramContractV2Enabled && managerRef != null && managerRef.getNavigator() != null) {
-            boolean[] walkableBelow = new boolean[H6BramPolicy.BUILD_MAX_HEIGHT + 1];
-            for (int d = 0; d < walkableBelow.length; d++) {
-                BlockPos below = goal.below(d);
-                walkableBelow[d] = level.isLoaded(below) && HumanPathfinder.isWalkableStand(level, below);
-                if (walkableBelow[d]) break; // the first one counts
-            }
-            int approachY = H6BramPolicy.computeApproachGroundY(goal.getY(), walkableBelow);
-            Vec3 approachTarget = new Vec3(goal.getX() + 0.5, approachY, goal.getZ() + 0.5);
-            managerRef.getNavigator().stepToward(
-                    bot,
-                    job.navSession,
-                    approachTarget,
-                    job.bridge != null ? 0.8 : 3.6,
-                    cur.distanceTo(goalCenter) > 5.0,
-                    false,
-                    job.ownerName.toLowerCase(Locale.ROOT),
-                    managerRef,
-                    managerRef.getServerTick()
-            );
-            swimToward(bot, pack, job, nextStepY(job.navSession.navPath, job.navSession.navIndex, approachY));
-            if (H6BramPolicy.shouldTriggerBuilderBlink(job.stuckTicks, job.stuckNoProgressTicks, managerRef.isNavBlinkReady(job.botName))) {
-                Vec3 safe = pickBlinkSpot(level, goal, cur);
-                if (safe != null) {
-                    double dBlink = safe.distanceTo(cur);
-                    bot.setPos(safe.x, safe.y, safe.z);
-                    managerRef.recordTeleport(job.botName, HpBlinkPolicy.TeleportMove.EMERGENCY_BLINK);
-                    HumanAiManager.LOGGER.info(String.format(
-                            Locale.ROOT,
-                            "[MC1-HUMAN-AI] TELEPORT %s move=BUILDER_NAV_BLINK combat=false cd_ticks=%d dist=%.1f tick=%d",
-                            bot.getScoreboardName(),
-                            HpBlinkPolicy.navCooldownTicks(HpBlinkPolicy.getConfiguredNavCooldownSeconds()),
-                            dBlink,
-                            managerRef.getServerTick()
-                    ));
-                } else if (HumanPathfinder.isPassableCell(level, goal.above()) && HumanPathfinder.isPassableCell(level, goal.above(2))) {
-                    bot.setPos(goal.getX() + 0.5, goal.getY() + 1.05, goal.getZ() + 0.5);
-                }
-                bot.setDeltaMovement(Vec3.ZERO);
-                bot.fallDistance = 0.0f;
-                job.stuckTicks = 0;
-                job.stuckNoProgressTicks = 0;
-                job.stuckAnchorPos = bot.position();
-                job.bestGoalDistSqr = bot.position().distanceToSqr(goalCenter);
-                job.navSession.resetStuck();
-                job.navSession.noProgressTicks = 0;
-                job.navSession.resetPath();
-            }
-            return;
+        boolean[] walkableBelow = new boolean[H6BramPolicy.BUILD_MAX_HEIGHT + 1];
+        for (int d = 0; d < walkableBelow.length; d++) {
+            BlockPos below = goal.below(d);
+            walkableBelow[d] = level.isLoaded(below) && HumanPathfinder.isWalkableStand(level, below);
+            // The first one counts, but not one under the ground: a cave below the site is no place to work from
+            if (walkableBelow[d] || (d > 0 && !HumanPathfinder.isPassableCell(level, below)
+                    && !NpcNavigator.isClimbableBlock(level.getBlockState(below)))) break;
         }
-
-        // Anti-Stuck Recovery (HP.4): shared out-of-combat blink (1.5s stuck, 5s CD, <=12m range, prefers navPath)
-        boolean navCdReady = (managerRef == null) || managerRef.isNavBlinkReady(job.botName);
-        if ((job.stuckTicks >= HpBlinkPolicy.NAV_STUCK_MIN_TICKS || job.stuckNoProgressTicks >= 80) && navCdReady) {
-            Vec3 safe = pickBlinkSpot(level, goal, cur);
-            if (safe != null) {
-                double dBlink = safe.distanceTo(cur);
-                bot.setPos(safe.x, safe.y, safe.z);
-                if (managerRef != null) {
-                    managerRef.recordTeleport(job.botName, HpBlinkPolicy.TeleportMove.EMERGENCY_BLINK);
-                }
-                long tpTick = (managerRef != null) ? managerRef.getServerTick() : 0L;
-                HumanAiManager.LOGGER.info(String.format(
-                        Locale.ROOT,
-                        "[MC1-HUMAN-AI] TELEPORT %s move=BUILDER_NAV_BLINK combat=false cd_ticks=%d dist=%.1f tick=%d",
-                        bot.getScoreboardName(),
-                        HpBlinkPolicy.navCooldownTicks(HpBlinkPolicy.getConfiguredNavCooldownSeconds()),
-                        dBlink,
-                        tpTick
-                ));
-            } else if (HumanPathfinder.isPassableCell(level, goal.above()) && HumanPathfinder.isPassableCell(level, goal.above(2))) {
-                bot.setPos(goal.getX() + 0.5, goal.getY() + 1.05, goal.getZ() + 0.5);
-            }
-            bot.setDeltaMovement(Vec3.ZERO);
-            bot.fallDistance = 0.0f;
+        int approachY = H6BramPolicy.computeApproachGroundY(goal.getY(), walkableBelow);
+        Vec3 approachTarget = new Vec3(goal.getX() + 0.5, approachY, goal.getZ() + 0.5);
+        job.navSession.way.climber = () -> climbWithScaffolding(bot, level, job, goal);
+        managerRef.getNavigator().stepToward(
+                bot,
+                job.navSession,
+                approachTarget,
+                job.bridge != null ? 0.8 : 3.6,
+                cur.distanceTo(goalCenter) > 5.0,
+                false,
+                job.ownerName.toLowerCase(Locale.ROOT),
+                managerRef,
+                managerRef.getServerTick()
+        );
+        swimToward(bot, pack, job, nextStepY(job.navSession.navPath, job.navSession.navIndex, approachY));
+        if (H6BramPolicy.shouldTriggerBuilderBlink(job.stuckTicks, job.stuckNoProgressTicks, managerRef.isNavBlinkReady(job.botName))
+                && !job.navSession.way.undecided(managerRef.getServerTick())) {
             job.stuckTicks = 0;
             job.stuckNoProgressTicks = 0;
+            Vec3 safe = pickBlinkSpot(level, goal, cur);
+            if (safe == null) {
+                return; // no spot in range brings him nearer: the navigator gets him to the site
+            }
+            bot.setPos(safe.x, safe.y, safe.z);
+            managerRef.recordTeleport(job.botName, HpBlinkPolicy.TeleportMove.EMERGENCY_BLINK);
+            HumanAiManager.LOGGER.info(String.format(
+                    Locale.ROOT,
+                    "[MC1-HUMAN-AI] TELEPORT %s move=BUILDER_NAV_BLINK combat=false cd_ticks=%d dist=%.1f tick=%d",
+                    bot.getScoreboardName(),
+                    HpBlinkPolicy.navCooldownTicks(HpBlinkPolicy.getConfiguredNavCooldownSeconds()),
+                    safe.distanceTo(cur),
+                    managerRef.getServerTick()
+            ));
+            bot.setDeltaMovement(Vec3.ZERO);
+            bot.fallDistance = 0.0f;
             job.stuckAnchorPos = bot.position();
             job.bestGoalDistSqr = bot.position().distanceToSqr(goalCenter);
-            job.navPath = List.of();
-            return;
-        }
-
-        // Compute 3D A* path cleanly
-        BlockPos standGoal = goal;
-        boolean goalMoved = job.lastPathGoal == null || job.lastPathGoal.distSqr(standGoal) > 9.0;
-        if (H0NavigatorPolicy.shouldRepath(
-                job.navPath.isEmpty(), goalMoved, tickCounter - job.lastPathTick, job.botName.hashCode())) {
-            List<BlockPos> found = managerRef.getNavigator().findPathLoadedOnly(level, bot.blockPosition(), standGoal, 1200,
-                    NpcWaterHelper.hasWaterBreathing(bot) || NpcWaterHelper.isSubmergedHead(level, goal),
-                    null, managerRef.getServerTick(), true); // this walker only presses forward: no gaps to jump
-            job.lastPathTick = tickCounter;
-            if (!found.isEmpty() || job.navIndex >= job.navPath.size()) { // empty may only mean that this tick's search budget is spent
-                job.navPath = found;
-                job.navIndex = 0;
-                job.lastPathGoal = standGoal;
-            }
-        }
-
-        Vec3 stepPos = Vec3.atBottomCenterOf(goal);
-        if (!job.navPath.isEmpty() && job.navIndex < job.navPath.size()) {
-            BlockPos wp = job.navPath.get(job.navIndex);
-            if (Math.hypot(wp.getX() + 0.5 - bot.getX(), wp.getZ() + 0.5 - bot.getZ()) < 1.1) {
-                job.navIndex++;
-            }
-            if (job.navIndex < job.navPath.size()) {
-                stepPos = Vec3.atBottomCenterOf(job.navPath.get(job.navIndex));
-            }
-        }
-
-        lookAt(bot, pack, new Vec3(stepPos.x, bot.getEyeY(), stepPos.z));
-        pack.setForward(1.0f);
-        pack.setStrafing(0.0f);
-        pack.setSprinting(cur.distanceTo(stepPos) > 5.0);
-        swimToward(bot, pack, job, stepPos.y);
-        if (!bot.isInWater() && !bot.isInLava() && stepPos.y > bot.getY() + 0.4 && bot.onGround()) {
-            pack.start(EntityPlayerActionPack.ActionType.JUMP, EntityPlayerActionPack.Action.once());
+            job.navSession.resetStuck();
+            job.navSession.resetPath();
         }
     }
 
@@ -2557,7 +2493,7 @@ public final class BuilderJobManager {
 
     /**
      * Dry ground near the block if it can be reached from there. Otherwise a flooded stand right beside the block:
-     * a dry spot out of reach would send Bram back into the water again and again.
+     * a dry spot out of reach would send Bram back into the water again and again. Null: nothing in range is nearer.
      */
     private static Vec3 pickBlinkSpot(ServerLevel level, BlockPos goal, Vec3 cur) {
         Vec3 goalVec = Vec3.atBottomCenterOf(goal);
@@ -2571,10 +2507,7 @@ public final class BuilderJobManager {
             Vec3 beside = HumanPathfinder.findSafeStandNear(level, goalVec, goalVec, 3.0);
             return (beside != null) ? beside : dry;
         }
-        if (dry != null && dry.distanceToSqr(goalVec) < cur.distanceToSqr(goalVec) - 1.0) {
-            return dry;
-        }
-        return HumanPathfinder.findSafeStandNear(level, goalVec, cur, range);
+        return dry != null && dry.distanceToSqr(goalVec) < cur.distanceToSqr(goalVec) - 1.0 ? dry : null;
     }
 
     private void fightMobThreat(ServerPlayer bot, EntityPlayerActionPack pack, Monster mob) {

@@ -680,7 +680,7 @@ class TestG3TrialHardCap(unittest.IsolatedAsyncioTestCase):
                 patch.object(director, "_spawn_adaptive_fake_player", side_effect=fake_spawn),
             ):
                 rcon.log.clear()
-                await director.start_ascension_trial("P01", requested_tier=3, message="mở thử thách")
+                await director.start_ascension_trial("P01", requested_tier=3, message="mở thử thách theo đợt")
                 self.assertEqual(len(director.active_trials), 0)
                 self.assertEqual(len(director.active_roaming), 6)
                 self.assertTrue(any("too many foes" in c.lower() for c in rcon.log), f"Expected refusal: {rcon.log}")
@@ -694,10 +694,10 @@ class TestG3TrialHardCap(unittest.IsolatedAsyncioTestCase):
                     "i2": mk("i2", "patrol", 2.0),
                     "i3": mk("i3", "warning", 3.0),
                 }
-                await director.start_ascension_trial("P01", requested_tier=3)
+                await director.start_ascension_trial("P01", requested_tier=3, message="in waves")
                 self.assertEqual(len(director.active_trials), 1)
                 non_comp = [a for a in director.active_roaming.values() if not a.is_companion]
-                self.assertEqual(len(non_comp), 6)
+                self.assertEqual(len(non_comp), 4, "the second wave is not here yet, its places are free")
                 for evicted in ("i1", "i2", "i3"):
                     self.assertNotIn(evicted, director.active_roaming)
         finally:
@@ -779,6 +779,7 @@ class TestG3MerchantSpacingAndWorldEventCap(unittest.IsolatedAsyncioTestCase):
             director.online_players = {"P01"}
             director.first_player_seen_at = 0.0
             director.last_world_event_at = 0.0
+            director._rank("P01").level = 1
 
             def mk(nid: str) -> ActiveRoamingNpc:
                 return ActiveRoamingNpc(

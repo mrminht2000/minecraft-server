@@ -14,7 +14,13 @@ public enum CombatStyle {
     VOIDWALKER(false, false, false, 2, 0.42f, 14, 26, 26.0f, 0.10f, 0.05f),
     CLERIC(false, false, true, 2, 0.20f, 22, 36, 22.0f, 0.18f, 0.10f),
     HEXBLADE(false, false, true, 2, 0.36f, 15, 28, 25.0f, 0.15f, 0.08f),
-    LANCER(false, true, false, 2, 0.34f, 18, 32, 24.0f, 0.14f, 0.07f);
+    LANCER(false, true, false, 2, 0.34f, 18, 32, 24.0f, 0.14f, 0.07f),
+    /** Only one announced leaping blow at a time, then out of breath (Pip). */
+    SQUIRE(false, false, false, 0, 0.0f, 26, 44, 20.0f, 0.10f, 0.05f),
+    /** A plain axe fighter with an announced heavy blow (Brute). */
+    BRUISER(false, false, false, 2, 0.20f, 24, 40, 20.0f, 0.16f, 0.12f),
+    /** Crouches, leaps and comes down with the mace; open for a moment after a miss (Talon). */
+    SMASHER(false, false, false, 2, 0.30f, 18, 34, 25.0f, 0.14f, 0.08f);
 
     public final boolean prefersBow;
     public final boolean usesShield;
@@ -63,6 +69,9 @@ public enum CombatStyle {
             case "voidwalker", "ender", "void" -> VOIDWALKER;
             case "cleric", "healer", "acolyte", "support" -> CLERIC;
             case "hexblade", "witch", "morrigan", "warlock" -> HEXBLADE;
+            case "squire" -> SQUIRE;
+            case "bruiser" -> BRUISER;
+            case "smasher" -> SMASHER;
             case "lancer", "spear", "spearman", "pikeman" -> LANCER;
             default -> SWORDSMAN;
         };

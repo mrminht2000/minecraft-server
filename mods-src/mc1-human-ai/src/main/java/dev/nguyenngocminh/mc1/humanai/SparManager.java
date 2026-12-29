@@ -24,8 +24,8 @@ import java.util.concurrent.ConcurrentHashMap;
 final class SparManager {
     private static final class Spar {
         ServerPlayer player;
-        ServerPlayer bot;
-        HumanAiState state;
+        final Map<ServerPlayer, HumanAiState> foes = new java.util.LinkedHashMap<>(); // still standing: one, or a pair
+        final List<ServerPlayer> out = new ArrayList<>(); // of a pair the one who is beaten already
         ServerLevel level;
         Vec3 startPos;
         float health;
@@ -60,20 +60,21 @@ final class SparManager {
         return "SPAR_READY";
     }
 
-    String start(MinecraftServer server, String botName, String playerName) {
+    String start(MinecraftServer server, String playerName, String... botNames) {
         String ready = check(server, playerName);
         if (!ready.equals("SPAR_READY")) return ready;
         ServerPlayer p = manager.findOnlinePlayer(server, playerName);
-        ServerPlayer bot = manager.findOnlinePlayer(server, botName);
-        HumanAiState st = manager.getState(botName);
-        if (bot == null || st == null || st.isCompanion || bot.level() != p.level() || isSparring(bot)) {
-            return "ERR no_opponent";
-        }
-        if (bot.distanceTo(p) > SparPolicy.START_RANGE) return "ERR too_far"; // he in a cave, the NPC up on the grass
         Spar s = new Spar();
+        for (String botName : botNames) {
+            ServerPlayer bot = manager.findOnlinePlayer(server, botName);
+            HumanAiState st = manager.getState(botName);
+            if (bot == null || st == null || st.isCompanion || bot.level() != p.level() || isSparring(bot)) {
+                return "ERR no_opponent";
+            }
+            if (bot.distanceTo(p) > SparPolicy.START_RANGE) return "ERR too_far"; // he in a cave, the NPC up on the grass
+            s.foes.put(bot, st);
+        }
         s.player = p;
-        s.bot = bot;
-        s.state = st;
         s.level = p.level();
         s.startPos = p.position();
         s.health = p.getHealth();
@@ -86,14 +87,16 @@ final class SparManager {
         }
         s.startTick = manager.getServerTick();
         spars.put(p.getUUID(), s);
-        st.stanceBeforeDuel = HumanAiState.Stance.PATROL;
-        st.targetUuidBeforeDuel = null;
-        st.targetNameBeforeDuel = null;
-        st.duelMode = true;
-        st.targetUuid = p.getUUID();
-        st.targetName = p.getScoreboardName();
-        st.stance = HumanAiState.Stance.HOSTILE;
-        HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] SPAR_START {} VS {}", st.botName, p.getScoreboardName());
+        for (HumanAiState st : s.foes.values()) {
+            st.stanceBeforeDuel = HumanAiState.Stance.PATROL;
+            st.targetUuidBeforeDuel = null;
+            st.targetNameBeforeDuel = null;
+            st.duelMode = true;
+            st.targetUuid = p.getUUID();
+            st.targetName = p.getScoreboardName();
+            st.stance = HumanAiState.Stance.HOSTILE;
+            HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] SPAR_START {} VS {}", st.botName, p.getScoreboardName());
+        }
         return "SPAR_STARTED";
     }
 
@@ -102,8 +105,9 @@ final class SparManager {
         List<String> bots = new ArrayList<>();
         for (Spar s : spars.values()) {
             if (s.overTick < 0L && (playerName.isEmpty() || s.player.getScoreboardName().equalsIgnoreCase(playerName))) {
+                s.foes.values().forEach(st -> bots.add(st.botName));
+                s.out.forEach(b -> bots.add(b.getScoreboardName()));
                 finish(s, "LEFT", true);
-                bots.add(s.state.botName);
             }
         }
         return ("SPAR_STOPPED " + String.join(",", bots)).trim();
@@ -111,14 +115,14 @@ final class SparManager {
 
     boolean isSparring(Entity e) {
         for (Spar s : spars.values()) {
-            if (s.overTick < 0L && (e == s.player || e == s.bot)) return true;
+            if (s.overTick < 0L && (e == s.player || s.foes.containsKey(e))) return true;
         }
         return false;
     }
 
     boolean isResting(Entity e) {
         for (Spar s : spars.values()) {
-            if (s.overTick >= 0L && (e == s.player || e == s.bot)) return true;
+            if (s.out.contains(e) || (s.overTick >= 0L && (e == s.player || s.foes.containsKey(e)))) return true;
         }
         return false;
     }
@@ -136,8 +140,12 @@ final class SparManager {
             }
         }
         for (Spar s : spars.values()) {
-            if (s.overTick < 0L && !SparPolicy.allowsDamage(s.player.getUUID(), s.bot.getUUID(), victim.getUUID(),
-                    attacker == null ? null : attacker.getUUID())) {
+            if (s.overTick >= 0L) continue;
+            if (s.out.contains(attacker) || (s.foes.containsKey(victim) && s.foes.containsKey(attacker) && victim != attacker)) {
+                return false; // beaten already, or two partners in each other's way
+            }
+            ServerPlayer foe = s.foes.keySet().stream().filter(b -> b == victim || b == attacker).findFirst().orElse(s.foes.keySet().iterator().next());
+            if (!SparPolicy.allowsDamage(s.player.getUUID(), foe.getUUID(), victim.getUUID(), attacker == null ? null : attacker.getUUID())) {
                 return false;
             }
         }
@@ -149,11 +157,19 @@ final class SparManager {
         for (Spar s : spars.values()) {
             if (s.overTick >= 0L) continue;
             if (dying == s.player) {
-                finish(s, "LOST", source.getEntity() == s.bot);
+                finish(s, "LOST", s.foes.containsKey(source.getEntity()));
                 return true;
             }
-            if (dying == s.bot) {
-                finish(s, "WON", true);
+            if (s.foes.containsKey(dying)) {
+                if (s.foes.size() > 1) {
+                    HumanAiState st = s.foes.remove(dying);
+                    s.out.add((ServerPlayer) dying);
+                    st.endDuel();
+                    dying.setHealth(dying.getMaxHealth());
+                    HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] SPAR_OUT {} VS {}", st.botName, s.player.getScoreboardName());
+                } else {
+                    finish(s, "WON", true);
+                }
                 return true;
             }
         }
@@ -174,8 +190,9 @@ final class SparManager {
             if (s.overTick >= 0L) {
                 if (now - s.overTick >= SparPolicy.REST_TICKS) spars.remove(s.player.getUUID());
             } else if (s.player.isRemoved() || s.player.level() != s.level || s.player.isCreative() || s.player.isSpectator()
-                    || s.bot.isRemoved() || manager.getState(s.state.botName) != s.state || !s.state.duelMode
-                    || s.bot.distanceTo(s.player) > SparPolicy.LEASH || now - s.startTick >= SparPolicy.MAX_TICKS) {
+                    || s.foes.entrySet().stream().anyMatch(f -> f.getKey().isRemoved() || manager.getState(f.getValue().botName) != f.getValue()
+                            || !f.getValue().duelMode || f.getKey().distanceTo(s.player) > SparPolicy.LEASH)
+                    || now - s.startTick >= SparPolicy.MAX_TICKS) {
                 // Left the realm or the fight, the NPC was sent away, or neither can win
                 finish(s, "LEFT", true);
             }
@@ -185,10 +202,12 @@ final class SparManager {
     private void finish(Spar s, String result, boolean byOpponent) {
         long now = manager.getServerTick();
         s.overTick = now;
-        s.state.endDuel();
-        s.state.threatTable.clear();
-        s.state.mobTargetUuid = null;
-        s.bot.setHealth(s.bot.getMaxHealth());
+        s.foes.forEach((bot, st) -> {
+            st.endDuel();
+            st.threatTable.clear();
+            st.mobTargetUuid = null;
+            bot.setHealth(bot.getMaxHealth());
+        });
 
         ServerPlayer p = s.player;
         float health = SparPolicy.healthAfter(result.equals("LOST"), s.health, p.getHealth());
@@ -215,6 +234,6 @@ final class SparManager {
         p.resetFallDistance();
         p.clearFire();
         HumanAiManager.LOGGER.info(String.format(Locale.ROOT, "[MC1-HUMAN-AI] SPAR_END %s VS %s %s",
-                s.state.botName, p.getScoreboardName(), result));
+                s.foes.values().iterator().next().botName, p.getScoreboardName(), result));
     }
 }

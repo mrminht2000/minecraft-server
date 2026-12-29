@@ -231,7 +231,7 @@ class SpawnToggleMixin:
         await self.memory.cancel_spawn_contracts(epoch)
         self.active_roaming.clear()
         self.active_roles.clear()
-        self.active_trials.clear()
+        await self._park_trials()
         self.active_world_event = None
         self._active_skirmish_pairs.clear()
         self._pending_hire_offers.clear()

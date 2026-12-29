@@ -12,7 +12,8 @@ from src.fallback_engine import FallbackContext, fallback_decide
 from src.llm_brain import NpcDecision
 from src.log_watcher import LogEvent
 from src.loot_and_combat import trigger_merchant_retaliation
-from src.world_director import ActiveAscensionTrial, ActiveRoamingNpc, ActiveRoleNpc, ActiveWorldEvent
+from src.trial_desk import ActiveAscensionTrial
+from src.world_director import ActiveRoamingNpc, ActiveRoleNpc, ActiveWorldEvent
 from tests.fakes import FakeBrain, FakeRcon, default_rcon_replies, make_director
 
 
@@ -49,11 +50,11 @@ class TestRoamingEncounters(unittest.IsolatedAsyncioTestCase):
             self.d.active_trials["t"] = ActiveAscensionTrial(
                 "t", "P01", 2, "minecraft:overworld", {"vanguard", "duskshot"}, time.time()
             )
-            with patch("src.world_director.grant_ascension_rewards", new=AsyncMock()) as reward:
-                for ev in events:
-                    await self.d.handle_log_event(ev)
+            before = (await self.d.memory.get_ascension("P01"))["total_clears"]
+            for ev in events:
+                await self.d.handle_log_event(ev)
             self.assertEqual(self.d.active_trials, {})
-            return reward.await_count == 1
+            return (await self.d.memory.get_ascension("P01"))["total_clears"] == before + 1
 
         lava, killed = LogEvent("npc_killed", "env", "Vanguard|NONE"), LogEvent("npc_killed", "P01", "Duskshot|FULL")
         self.assertTrue(await play(lava, killed))

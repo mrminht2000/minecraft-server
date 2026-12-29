@@ -208,6 +208,23 @@ class MemoryStore:
             CREATE INDEX IF NOT EXISTS idx_match_hist_npc_player
                 ON match_history(npc_id, player, id DESC);
 
+            CREATE TABLE IF NOT EXISTS pvp_ranks (
+                player TEXT PRIMARY KEY,
+                level INTEGER NOT NULL,
+                progress REAL NOT NULL,
+                beaten TEXT NOT NULL,
+                recent TEXT NOT NULL,
+                peace_until REAL NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS pvp_mercy (
+                npc_id TEXT NOT NULL,
+                player TEXT NOT NULL,
+                spared_at REAL NOT NULL DEFAULT 0.0,
+                never_until REAL NOT NULL DEFAULT 0.0,
+                PRIMARY KEY(npc_id, player)
+            );
+
             CREATE VIRTUAL TABLE IF NOT EXISTS memories_fts USING fts5(
                 note,
                 npc_id UNINDEXED,
@@ -228,6 +245,26 @@ class MemoryStore:
                 last_consolidated_at INTEGER NOT NULL DEFAULT 0,
                 last_seen_at REAL NOT NULL DEFAULT 0.0,
                 PRIMARY KEY (npc_id, player)
+            );
+
+            CREATE TABLE IF NOT EXISTS pvp_tricks (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                player TEXT NOT NULL,
+                trick TEXT NOT NULL,
+                npc_id TEXT NOT NULL,
+                faction TEXT NOT NULL DEFAULT '',
+                won INTEGER NOT NULL DEFAULT 0,
+                used_at REAL NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_pvp_tricks_player ON pvp_tricks(player, used_at);
+
+            CREATE TABLE IF NOT EXISTS match_draws (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                npc_id TEXT NOT NULL,
+                player TEXT NOT NULL,
+                reason TEXT NOT NULL,
+                report_json TEXT NOT NULL,
+                created_at REAL NOT NULL
             );
 
             CREATE TABLE IF NOT EXISTS faction_intel (
@@ -1118,10 +1155,10 @@ class MemoryStore:
         return json.loads(row["value_json"]) if row else default
 
     async def recent_results(self, player: str, limit: int = 12) -> list[int]:
-        """Return recent match outcomes (`won` = 1 if NPC won, 0 if player won) for Dynamic Elo."""
+        """Return recent match outcomes (`won` = 1 if NPC won, 0 if player won) for Dynamic Elo. Trials do not count: they are meant to be lost more often."""
         assert self._db is not None
         async with self._db.execute(
-            "SELECT won FROM match_history WHERE lower(player) = lower(?) ORDER BY id DESC LIMIT ?",
+            "SELECT won FROM match_history WHERE lower(player) = lower(?) AND report_json NOT LIKE '%\"trial\": true%' ORDER BY id DESC LIMIT ?",
             (player, max(1, int(limit))),
         ) as cur:
             rows = await cur.fetchall()
@@ -1569,6 +1606,94 @@ class MemoryStore:
             for r in reversed(rows)
         ]
 
+    async def record_match_draw(self, npc_id: str, player: str, reason: str, report: dict[str, Any]) -> None:
+        """Nobody won. Kept apart from match_history, which only knows wins and losses."""
+        assert self._db is not None
+        await self._db.execute(
+            "INSERT INTO match_draws(npc_id, player, reason, report_json, created_at) VALUES (?, ?, ?, ?, ?)",
+            (npc_id.lower(), player.lower(), reason, json.dumps(report, ensure_ascii=False), time.time()),
+        )
+        await self._db.execute("DELETE FROM match_draws WHERE id NOT IN (SELECT id FROM match_draws ORDER BY id DESC LIMIT 500)")
+        await self._db.commit()
+
+    async def add_pvp_trick(self, player: str, trick: str, npc_id: str, faction: str, won: bool, now: float) -> int:
+        """Book one use of a trick; returns how often it won this player a fight in the last seven days, this one included."""
+        assert self._db is not None
+        await self._db.execute("DELETE FROM pvp_tricks WHERE used_at < ?", (now - 60 * 86400,))
+        await self._db.execute(
+            "INSERT INTO pvp_tricks(player, trick, npc_id, faction, won, used_at) VALUES (?, ?, ?, ?, ?, ?)",
+            (player.lower(), trick, npc_id.lower(), faction.lower(), 1 if won else 0, now),
+        )
+        await self._db.commit()
+        async with self._db.execute(
+            "SELECT COUNT(*) AS n FROM pvp_tricks WHERE player = ? AND trick = ? AND won = 1 AND used_at > ?",
+            (player.lower(), trick, now - 7 * 86400),
+        ) as cur:
+            row = await cur.fetchone()
+        return int(row["n"])
+
+    async def pvp_tricks_of(self, player: str) -> list[tuple[str, str, str, float]]:
+        assert self._db is not None
+        async with self._db.execute(
+            "SELECT trick, npc_id, faction, used_at FROM pvp_tricks WHERE player = ?", (player.lower(),)
+        ) as cur:
+            rows = await cur.fetchall()
+        return [(r["trick"], r["npc_id"], r["faction"], float(r["used_at"])) for r in rows]
+
+    # --- PvP rank ladder and mercy ---
+    async def load_ranks(self) -> dict[str, dict[str, Any]]:
+        assert self._db is not None
+        async with self._db.execute("SELECT * FROM pvp_ranks") as cur:
+            rows = await cur.fetchall()
+        return {
+            r["player"]: {
+                "level": int(r["level"]), "progress": float(r["progress"]), "beaten": set(json.loads(r["beaten"])),
+                "recent": [bool(w) for w in json.loads(r["recent"])], "peace_until": float(r["peace_until"]),
+            }
+            for r in rows
+        }
+
+    @_atomic_write
+    async def save_ranks(self, ranks: dict[str, dict[str, Any]], *, kv: dict[str, Any] | None = None) -> None:
+        assert self._db is not None
+        for player, r in ranks.items():
+            await self._db.execute(
+                "INSERT OR REPLACE INTO pvp_ranks(player, level, progress, beaten, recent, peace_until) VALUES (?, ?, ?, ?, ?, ?)",
+                (player.lower(), r["level"], r["progress"], json.dumps(sorted(r["beaten"])), json.dumps(r["recent"]), r["peace_until"]),
+            )
+        for key, value in (kv or {}).items():
+            await self._put_kv(key, value)
+        await self._db.commit()
+
+    async def old_match_results(self) -> list[tuple[str, str, bool]]:
+        """(player, NPC, the player won) of every fight still on record, oldest first."""
+        assert self._db is not None
+        async with self._db.execute("SELECT player, npc_id, won FROM match_history ORDER BY id") as cur:
+            return [(str(r["player"]).lower(), str(r["npc_id"]), not r["won"]) for r in await cur.fetchall()]
+
+    async def get_mercy(self, npc_id: str, player: str) -> tuple[float, float]:
+        """(when this NPC last spared him, until when it never will)."""
+        assert self._db is not None
+        async with self._db.execute(
+            "SELECT spared_at, never_until FROM pvp_mercy WHERE npc_id = ? AND player = ?", (npc_id, player.lower())
+        ) as cur:
+            row = await cur.fetchone()
+        return (float(row["spared_at"]), float(row["never_until"])) if row else (0.0, 0.0)
+
+    @_atomic_write
+    async def set_mercy(self, npc_id: str, player: str, *, spared_at: float = 0.0, never_until: float = 0.0) -> None:
+        """Each time only moves forward."""
+        assert self._db is not None
+        await self._db.execute(
+            """
+            INSERT INTO pvp_mercy(npc_id, player, spared_at, never_until) VALUES (?, ?, ?, ?)
+            ON CONFLICT(npc_id, player) DO UPDATE SET
+                spared_at = max(spared_at, excluded.spared_at), never_until = max(never_until, excluded.never_until)
+            """,
+            (npc_id, player.lower(), spared_at, never_until),
+        )
+        await self._db.commit()
+
     # --- Faction Hive-Mind Combat Intelligence ---
     async def get_faction_intel(self, faction: str, player: str) -> dict[str, Any] | None:
         assert self._db is not None
@@ -1598,6 +1723,14 @@ class MemoryStore:
     ) -> dict[str, Any]:
         assert self._db is not None
         existing = await self.get_faction_intel(faction, player)
+        if existing:
+            # Every member adds what it learned; it does not wipe out what the others found out before
+            old = existing["shared_policy"]
+            shared_policy = {**old, **{
+                k: (v or old.get(k)) if isinstance(v, bool)
+                else type(v)((v + old[k]) / 2) if isinstance(v, (int, float)) and isinstance(old.get(k), (int, float)) else v
+                for k, v in shared_policy.items()
+            }}
         lessons = list(existing["shared_lessons"]) if existing else []
         if lesson:
             lessons.append(f"[{source_npc}] {lesson}"[:200])

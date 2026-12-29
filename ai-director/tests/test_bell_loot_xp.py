@@ -12,7 +12,8 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 from src.loot_and_combat import pvp_defeat_xp, roll_worn_gear
-from src.world_director import BELL_SPAWN_RADIUS, ActiveAscensionTrial, ActiveRoamingNpc
+from src.trial_desk import ActiveAscensionTrial
+from src.world_director import BELL_SPAWN_RADIUS, ActiveRoamingNpc
 from tests.fakes import FakeRcon, default_rcon_replies, make_director
 
 _LOCATE = "execute in minecraft:overworld positioned"

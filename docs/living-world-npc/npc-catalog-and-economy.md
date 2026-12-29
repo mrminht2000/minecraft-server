@@ -45,6 +45,21 @@ Chỉ xuất hiện khi người chơi khám phá đúng nhóm Biome tương ứ
 | `kiana` | Kiana the Canopy Stalker | `jungle`, `bamboo` | `archer` | 34 | Cơ động cao (`Feather Falling IV`, Ender Pearl, Cobweb) | **Multishot Crossbow** + **Tipped Poison Arrows** + Punch Bow | **Crossbow `14%`**, Iron Sword `12%`, **Wild Trim `16%`**, Slimeball `55%` |
 | `sylas` | Sylas the Bog Alchemist | `swamp`, `mangrove`, `dark_forest` | `hexblade` | 36 | Tự giải độc bằng **Milk Bucket** + `Depth Strider II` | **4x Splash Poison + 4x Splash Slowness** + Iron Sword + Shield | Iron Sword `12%`, Glowstone `70%`, Fermented Spider Eye `55%`, Slimeball `65%` |
 
+### 1.2C NPC có cách đánh riêng (5 NPC, `src/cast_desk.py`)
+
+| ID | Tên | Ở đâu | Nhóm | Cách đánh | Ghi chú |
+|---|---|---|---|---|---|
+| `pip` | Pip the Runaway Squire | `plains`, `forest`, `meadow`, ban ngày | Dễ | Giơ kiếm 1 giây, nhảy tới chém một nhát, thở dốc 2 giây | Còn 25% máu thì xin thua và đi. Người mới gặp đầu tiên. Chỉ thưởng lần thắng đầu mỗi ngày |
+| `rosalind` | Lady Rosalind Vane | Overworld | Vừa | Kiếm và khiên | Mời đấu trước; `no` hoặc im lặng thì đi, `yes` hoặc một nhát chém thì bắt đầu. Không ai chết (`SparManager`). Có tính bậc. Thưởng lần thắng đầu mỗi ngày |
+| `talon` | Talon of the High Crags | Vùng núi | Khó | Khuỵu gối 1 giây, nhảy, giáng mace; trượt thì hở 1,5 giây | Đòn giáng có trần: giáp sắt đủ máu vẫn sống. Không rơi mace |
+| `brute` + `doc` | Brute, Doc | Overworld | Khó | Brute báo trước nhát rìu; Doc báo trước lọ thuốc hồi máu | Luôn đi cùng nhau, tổng sức bằng một NPC. Một người gục thì người kia đầu hàng |
+
+**Đi cùng nhau** (khoảng 15% số lần, không dành cho Recruit và người vừa thua hai trận): Garrett + Riven, Riven + Vexia, Sylas + Morrigan, Rosalind + Pip (chỉ đấu tập). Mỗi lúc một người đánh gần. Garrett, Vexia và Sylas bỏ chạy khi bạn gục. Kaelen, Zahir, Bjorn luôn đi một mình.
+
+**Thuyền trưởng Thalassa**: rủ người đang ngồi thuyền đua qua năm mốc sáng (`block_display`, không đặt khối), thắng lần đầu mỗi ngày được 6 Emerald, prismarine crystal và nautilus shell. Hỏi cô về `shipwreck`: cô chỉ hướng tới xác tàu gần nhất (30 phút một lần, dùng chung giới hạn tìm kiếm với Kestrel) và chờ ở đó để đấu.
+
+**Skin** của năm NPC này do `scripts/draw-npc-skins.py` vẽ, không lấy của người chơi nào. Chúng chưa có chữ ký Mojang: SkinRestorer xin chữ ký từ địa chỉ trong `pinned_skins.json`, nên chỉ hiện đúng sau khi ảnh có trên nhánh `main`.
+
 ### 1.3 Đồng Minh Thuê 4 Vai Trò (4 NPC — thuê qua `Captain Thorne`)
 Chi phí: **`8 Emeralds`** (`wild_rangers >= 15`) hoặc **`12 Emeralds`**, thời hạn **20 phút**, giới hạn `1/player` & `2/server`, khẩu lệnh `@tên follow` / `guard` / `come here`:
 - **`sera` (Tanker)**: Diamond Sword + Shield + 3 Gapple + Water Bucket (`40 HP`).
@@ -150,10 +165,29 @@ flowchart TD
   - **Kinh nghiệm**: hạ NPC PvP rơi `15/30/60/110/200` điểm theo Tier 1–5, `+20%` mỗi Nemesis Rank; `BASIC_ONLY` còn một nửa.
   - **Anti-Farm Cooldown** (áp cho cả đồ đang mặc và kinh nghiệm): Giết lại cùng NPC trong `20 phút` giảm `50%` tỷ lệ rơi trang bị.
 - **Nemesis System (Rank 1 → 4+)**: Mỗi lần NPC hạ gục player sẽ thăng Rank, nhận danh hiệu + 1 trong 5 điểm yếu (`fire`, `ranged`, `water`, `crit`, `daylight`). Khi player phục thù (`FULL`), luôn rơi vật lý **Nemesis Trophy phát sáng** + `+6 × Rank` Rep + gói Relic khắc tên theo Rank (từ *Rival's Fang* ở Rank 1 đến *Oathbreaker's Edge* / *Totem* / *12% Heavy Core* ở Rank 4+).
-- **Trial và World Event nhiều đối thủ**: đối thủ chết vì lava, quái hay đồng đội vẫn tính là đã hạ, miễn người chơi tự hạ ít nhất `1`. Trial đóng ngay nếu có đối thủ bỏ đi.
+- **Trial và World Event nhiều đối thủ**: đối thủ chết vì lava, quái hay đồng đội vẫn tính là đã hạ, miễn người chơi tự hạ ít nhất `1`. Trial tạm dừng nếu có đối thủ bỏ đi.
 - **Sau khi hạ người chơi**, NPC đi khỏi, trừ khi có người chơi khác đang đánh nó. Rowan bỏ qua cú đánh trúng đầu tiên, đánh trả nếu bị đánh tiếp trong `10s`, và không bao giờ thành Nemesis.
-- **Ascension Trials (Tier I → V)**: Đội hình tinh nhuệ nhiều vai trò (Tank + Archer + Cleric), thưởng `+12 × Tier` Rep + gói Vanity/Endgame chuẩn Vanilla (từ Spire Trim + Gapple ở Tier I đến Heavy Core + Silence Trim + Enchanted Gapple + 2 Netherite Scrap + Vũ khí Mythic ở Tier V).
-  - Mỗi đối thủ ngã, thanh action bar báo "2 of 3 down" và thời gian còn lại; còn `3 phút` có một lời nhắc. Hỏi lúc nào cũng được: `!trial`, "how long left?", "còn bao lâu nữa?".
+- **Ascension Trials (Tier I → V)** (`trial_desk.py`): thưởng `+12 × Tier` Rep + gói Endgame chuẩn Vanilla, trả qua sổ nợ (`owed_items`) nên chỉ trả đúng một lần, kể cả khi director bị tắt giữa chừng.
+
+  | Trial | Diễn biến | Mục tiêu thắng khi đánh một mình |
+  |---|---|---|
+  | I | Kaelen; còn 55% máu thì gọi **1** hồn ma | 50% |
+  | II | Vanguard; còn nửa máu (hoặc đã ngã) thì Duskshot vào | 44% |
+  | III | Vanguard, rồi Duskshot và Acolyte | 38% |
+  | IV | Ignis, nghỉ `20s`, Valkyr | 31% |
+  | V | Vanguard và Acolyte, nghỉ `20s`, Malrec | 25% |
+
+  - **Mở**: `!trial [bậc]`, Valen, Orin (đang ở gần, hoặc mời bằng thư), hay `@god open the trial here` / "mở trial ở đây". Trước trận nói rõ diễn biến và phần thưởng.
+  - **Địa điểm** là chỗ người chơi đứng. Người mở xem bán kính `12` khối (`humanai arena`): dung nham, vực, nước, quá chật thì từ chối và chỉ cách sửa. Có nhà hoặc giường trong `24` khối thì khuyên đi xa hơn; "start trial anyway" để vẫn đánh.
+  - Trong bán kính `64` khối NPC **không phá, không đặt khối nào** (cả mạng nhện, cầu ván, lửa của Fire Charge) cho tới khi Trial kết thúc.
+  - **Thua hoặc rời đi** (chết, thoát game, hoặc `10s` ở xa hơn `64` khối mà không còn đối thủ nào trong `40` khối; trận đánh trôi đi thì sân đi theo): Trial chờ `10 phút` ở lượt đang dở; "start trial" để đánh tiếp, ở chỗ nào cũng được. Lượt đó bắt đầu lại từ đầu. Trong Trial mỗi NPC chỉ để lại trang bị cho cùng một người chơi `1` lần trong `24 giờ`, dù mở lại bậc nào. Trạng thái nằm ở `kv_state: trial_saves`, còn nguyên sau khi director khởi động lại.
+  - **Ba cách đánh** (bậc II–V). Người chơi chưa nói thì người mở hỏi; "yes" là theo lượt. Cách đã chọn được nhớ cùng Trial, nên thua, rời đi hay khởi động lại đều đánh tiếp đúng cách đó:
+    - **Theo lượt** ("in waves", "in turns", "luân phiên", "theo đợt"): như bảng trên.
+    - **Đánh tay đôi** ("one on one", "1v1", "từng người một", "đánh tay đôi", "1 chọi 1"): từng đối thủ một, nghỉ `20s` trước mỗi người, không ai vào giữa chừng. Thưởng và mục tiêu thắng như theo lượt, sức từng đối thủ tính riêng (`DUEL_SHARE`). Bậc IV hai cách này giống nhau nên chỉ hỏi "one on one" hay "all at once".
+    - **Tất cả cùng lúc** ("all at once", "tất cả cùng lúc"): thưởng thêm: II `3` kim cương + `1` táo vàng, III `4` kim cương + `2` táo vàng, IV `2` Netherite Scrap, V `1` Netherite Ingot + `1` khối kim cương.
+    - Thời gian chờ `24 giờ` sau khi thắng và luật "trang bị một lần mỗi ngày" tính chung cho cả ba cách.
+  - **Đông người**: mod thêm cho từng NPC `40%` máu gốc khi có thêm một người thật sự đánh nó (từ `4` sát thương), kể cả NPC vào sau như Duskshot. Người đứng xem, AFK, spectator không tính. Không bao giờ bắt buộc đi đông. Phần thưởng và bậc thuộc về người mở.
+  - Action bar báo lượt, số đã hạ và thời gian còn lại; mỗi lần đánh tối đa `20 phút`, còn `3 phút` có một lời nhắc. Hỏi lúc nào cũng được: `!trial`, "how long left?", "còn bao lâu nữa?".
 - **Đấu tập (`!spar <tên> <1-5>`, `!spar` để xem danh sách, `!spar stop`)**: cũng gọi được bằng lời với Valen hoặc NPC PvP đứng cạnh ("spar with me", "đấu tập với Riven mức 2"). Mức `1–5` thay cho Gear Tier của người chơi trong `build_adaptive_loadout`; không dùng tactic đã học, Nemesis, Elo, thú cưỡi hay phép riêng của NPC.
   - Không ai chết: ở đòn chí tử, mod kết thúc trận, trả lại máu, độ no và hiệu ứng lúc đầu trận (trừ thời gian đã trôi), không tốn Totem. Nếu gục vì lava, rơi hay chết đuối thì về chỗ bắt đầu; `5s` sau trận không ai bị thương. Rời chiều không gian, đi quá xa, thoát game, restart hoặc quá `5 phút`: hòa.
   - Chỉ hai bên đánh được nhau; quái, người khác, thú nuôi và companion đứng ngoài. Không đồ, XP, danh vọng, bounty, Nemesis. Nghỉ `60s` giữa hai trận. Mod cũ không có lệnh `spar`: từ chối đấu.

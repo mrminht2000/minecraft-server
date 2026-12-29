@@ -25,23 +25,28 @@ flowchart TD
 ## 2. Chi tiết Các Phong cách & Vũ khí PvP `26.4.1`
 
 ### 2.1 Wind-Charge + Mace Aerial Smash (`Ignis`, `Malrec`, Harness Unlock)
-1. Kiểm tra trần thoáng tối thiểu `5 block` (`hasOpenHeadroom`), cầm `minecraft:wind_charge`, cảnh báo action-bar (`"✦ <bot> leaps skyward with a Mace!"`) + hạt `GUST`.
+1. Kiểm tra trần thoáng tối thiểu `5 block` (`hasOpenHeadroom`), cầm `minecraft:wind_charge`, lấy đà `1s` (cúi người, tiếng gầm, hạt, action-bar `"✦ <bot> crouches for a Mace leap!"`), rồi mới bật lên với hạt `GUST`.
 2. Nhìn xuống `pitch = 86°`, phóng Wind Charge, tạo lực bật hướng mục tiêu, chuyển ngay sang `minecraft:mace` (`Breach` / `Density` / `Wind Burst`).
 3. Trên không trung, AI điều chỉnh quỹ đạo rơi áp sát mục tiêu; khi `MaceItem.canSmashAttack(bot)` hoặc `fallDistance > 1.5f` ở tầm `<= 4.6m` → giáng đòn smash thật + hiệu ứng `GUST_EMITTER_SMALL`.
 4. **Kết quả đo thực tế**: `Malrec` tự đạt thành tựu vanilla `[Who Needs Rockets?]` và giáng cú smash `18.8` sát thương xuyên giáp Kim cương.
 
 ### 2.2 Kinetic Spear Charge & Reach-Jab (`CombatStyle.LANCER`: `Vanguard`, `Kaelen`, `Sir Garrick`)
 - Nhận diện thương 26.4.1 qua tag `ItemTags.SPEARS` (tự tương thích cả thương modded).
-- Ở tầm `4.8–12.5m` (có đường ngắm thoáng), kích hoạt `useItem` giữ thương lao thẳng tốc độ cao (`spearChargeTicks = 24`, hồi chiêu `5.75s`, có thông báo telegraph).
+- Ở tầm `4.8–12.5m` (có đường ngắm thoáng), kích hoạt `useItem` giữ thương lao thẳng tốc độ cao (`spearChargeTicks = 24`, hồi chiêu `5.75s`, lấy đà `1s` trước khi lao).
 - Trong giao tranh cận chiến, tận dụng tầm với vượt trội (`4.35m` so với `3.35m` của kiếm) kết hợp enchant `minecraft:lunge`.
 
 ### 2.3 Enchanted Trident & Fire Charge (`Corvus`, `Sir Garrick`, `Ignis`)
 - **Trident (`Items.TRIDENT`)**: Giữ kéo đủ `11 tick`, khóa chính xác góc ngắm đón đầu (`leadAim`), buông ném (`releaseUsingItem`); với `Loyalty II` đinh ba tự bay về tay; hồi chiêu `5.25s`.
-- **Fire Charge (`Items.FIRE_CHARGE`)**: Tạo thực thể `SmallFireball(level, bot, dir)` thật, bắn phá khiên/ép góc người chơi đang cố thủ, **trừ số lượng thật** (`stack.shrink(1)`), hồi chiêu `6.5s`.
+- **Fire Charge (`Items.FIRE_CHARGE`)**: Tạo thực thể `SmallFireball(level, bot, dir)` thật, bắn phá khiên/ép góc người chơi đang cố thủ, **trừ số lượng thật** (`stack.shrink(1)`), hồi chiêu `6.5s`, lấy đà `1s`. Cầu lửa của NPC không đốt khối nào (bản gốc đốt chỗ trúng, kể cả khi tắt `mob_griefing`).
 - **Ưu tiên phản công**: Nếu Trident hoặc Fire Charge đang sẵn sàng ở tầm `5–19m`, NPC sẽ **phản công trước** rồi mới giơ khiên thủ tên trong lúc hồi chiêu.
 
-### 2.4 Multishot Crossbow + Tipped Arrows (`Vexia`, `Duskshot`, Harness Unlock)
+### 2.4 Crossbow + Tipped Arrows (`Vexia`, `Kiana`, `Duskshot`; Multishot chỉ còn ở Harness Unlock)
 - Kiểm tra `CrossbowItem.isCharged(xbow)` để nạp đạn đúng thời gian (`Quick Charge II`) rồi xả loạt **3 mũi tên tẩm hiệu ứng** (`Slowness` / `Weakness`), sau đó chuyển sang cung hoặc kiếm.
+- **Cung thủ PvP** (`Vexia`, `Kiana`, `Duskshot`): nỏ bắn từng mũi, cung không có Punch. Cứ `3` phát (trong Ascension Trial: `6` phát) thì quỳ gối nạp tên `3s` (action-bar `"✦ <bot> kneels to reload!"`, tiếng ống tên): lúc đó người chơi áp sát được. Ở gần hơn `4.2m` thì rút kiếm thay vì quỳ. `Vexia` và `Kiana` có khiên, chỉ giơ lên khi người chơi kéo cung.
+
+### 2.4b Phép của boss: báo trước và né được
+- Hiệu ứng của Vexia, Malakor, Ignis, Malrec và lời gọi quái của Kaelen, Ignis, Malrec đi qua `humanai warn` (dòng log `BIG_MOVE`): NPC đứng yên giơ tay `1s`, action-bar nói phải làm gì, sau đó chỉ người còn trong `5.5` khối bị trúng. Chỉ bắt đầu khi người chơi ở trong `5` khối.
+- Gây `15%` máu tối đa trong lúc lấy đà thì đòn bị phá. Hai đòn mạnh cách nhau ít nhất `3s`.
 
 ### 2.5 Shield-Bait, Hit-Selecting & Squad Frontline Swap (Peel)
 - **Axe Shield-Break**: Khi đối thủ giơ khiên ở `<= 4.6m` → tự đổi rìu (`ItemTags.AXES`) chém vỡ khiên (`shieldDisabledTargetTicks = 100`) rồi lập tức đổi kiếm/chùy dồn sát thương.
@@ -72,7 +77,22 @@ flowchart TD
 
 ## 3. Tự Học Chiến Thuật (Combat Harness v4.6) & Dynamic Elo
 
-### 3.1 Đường cong Độ khó theo Thế giới + Dynamic Elo
+### 3.1 Lực chiến và nhóm độ khó (`MC1_PVP_POWER=true`, mặc định)
+Đối thủ PvP được trang bị theo **lực chiến** của người chơi ([combat_power.py](../../ai-director/src/combat_power.py)), không theo `gear_tier`. Bộ sắt trơn, kiếm sắt, khiên và 1 táo vàng là 100 điểm.
+
+- `player_power()` lấy bộ đồ mạnh nhất trong 10 phút gần đây (mỗi người được xem 1 lần mỗi phút), nên cởi giáp trước trận không có tác dụng.
+- Mục tiêu người chơi thắng theo nhóm (`difficulty` trong `roaming_npcs.yaml`): `easy` 70%, `medium` 58%, `hard` 45%, `boss` 35%. Độ khó của thế giới không đổi các mục tiêu này.
+- `build_loadout()` ([combat_kits.py](../../ai-director/src/combat_kits.py)) chọn trong các bộ soạn sẵn (9 mức giáp, 9 mức vũ khí, lệch nhau tối đa 1 mức), giữ đúng loại vũ khí của NPC, rồi chỉnh máu, sát thương và tốc độ đánh tối đa 10%. Chỉ người chơi yếu hơn bộ yếu nhất mới gặp đối thủ bị giảm nhiều hơn (tới 40%).
+- Số riêng của từng NPC trong `roaming_npcs.yaml`, lấy từ các trận đo trên server thật: `power_factor` (kỹ năng, tầm đánh, mánh), `pvp_health` (máu gốc, mặc định 24), `pvp_damage` (sát thương gốc khi cầm vũ khí tốt nhất, chỉ cho NPC có vũ khí quá nhẹ như giáo), `growth` (theo người chơi nhanh hay chậm). Đổi đòn đánh của một NPC thì phải đo lại các số này.
+- Đồ rơi là đồ NPC đang mặc.
+- **Phong độ** −8% tới +8% mỗi lần gặp: từ 3% trở lên có câu nói (`form_line`), động tác và hạt; phần thưởng tăng giảm theo.
+- **Trả thù**: hạ được người chơi rồi, NPC đứng lại chỗ đó **2 phút** (`VICTORY_WAIT_TICKS`), không đánh người chơi nào trước (chỉ tự vệ trước quái). Người vừa thua hoặc đồng đội đánh thì trận đấu tiếp tục, NPC không được hồi máu giữa chừng. Hết giờ NPC mới đi. Đánh một thành viên của nhóm thì cả nhóm đánh lại. Trial và người chơi AFK không áp dụng.
+- **Giúp người đang thua**: thua NPC từ trận thứ 3 liên tiếp thì NPC dễ và trung bình yếu đi 10%, mỗi trận thua thêm 10%, tối đa 30%; thắng một trận thì bớt một bậc (`beginner_help`, tính từ lịch sử nên khởi động lại không mất). Đồ rơi, kinh nghiệm và điểm hạng giảm cùng tỷ lệ. Khó, boss và Trial không đổi. Thua mà giơ khiên dưới 5% thời gian thì NPC nhắc một câu, nhiều nhất 30 phút một lần.
+- **Chỉnh dần**: ngoài khoảng thắng 45–65% trong 10 trận gần nhất thì 2% mỗi trận, tối đa 8%; trong khoảng đó thì trở dần về 0.
+- NPC học bằng mánh và vật dụng, không cộng máu theo cấp thích nghi hay bậc Nemesis. Riêng Kaelen, Ignis, Valkyr, Malrec mạnh thêm tới 10% khi đã bị hạ nhiều lần.
+- Đấu tập, đồng đội được thuê và NPC thân thiện vẫn dùng cách tính cũ bên dưới. `MC1_PVP_POWER=false` đưa mọi NPC về cách cũ.
+
+### 3.1b Cách tính cũ: Độ khó theo Thế giới + Dynamic Elo
 | Độ khó thế giới | Tỉ lệ thắng mục tiêu của Player | Biên độ Dynamic Elo | Cơ chế chống "vô đối" ở Hard/Hardcore |
 |---|---:|---:|---|
 | `Easy` | **70%** | `±16%` | Scale chỉ số NPC dịu xuống khi người chơi mới chết nhiều |
@@ -112,6 +132,23 @@ Sau mỗi trận (`MATCH_REPORT`), `combat_harness.process_match_report()` chạ
 
 ---
 
+### 4.1 Đánh một chiều: nhận ra, trả lời, ghi nhớ
+- **Sổ trạng thái**: mỗi `5 tick` NPC tự xếp mình vào một trạng thái (`FightStatePolicy`): đánh được, đang đuổi, không có đường, không có tầm nhìn, bị giữ, quá xa, đang bận với mob. Mọi sát thương nhận vào được ghi theo trạng thái lúc đó.
+- **Hết kiên nhẫn**: bị thương mà không đánh trả được suốt `8s` (cột cao `16s`) thì NPC thôi mắc bẫy: lùi ra chỗ khuất tầm nhìn (trước cung thủ: ngoài `64 block`) và chờ. Người chơi bước ra thì đánh tiếp; `60s` không ai trúng đòn thì hòa, bị bắn tiếp ở chỗ chờ thì `8s` yên là rời đi. Mỗi đòn trúng làm NPC nhận ra sớm hơn `2s`. Vật cản mà không ai gây hại từ đó thì NPC thử `30s`.
+- **Trả lời khác**: bắn tỉa ngoài `28 block` thì NPC áp sát (đuổi tới `84 block` khi vừa bị bắn); chạy tới hoặc lùi trước cung thì chạy zigzag; không có đường tới mà có cung thì bắn trả; đứng trong lava, mạng nhện, hoặc bị đánh khi đang ở dưới nước thì rời chỗ đó trước (hố thì trèo hoặc đào ra như cũ); bờ hào cao hơn mặt nước thì đặt ván tạm để leo lên (ván tự biến mất, nước trở lại).
+- **Ghi nhớ** (`pvp_tricks.py`): NPC từng bị mẹo đó nhận ra sau `3s`, với cung thủ thì ngay lập tức, kể cả từ `42 block`. Cùng phe biết sau một ngày trong game, NPC khác chỉ biết khi mẹo đã dùng khoảng `3` lần. Mỗi tuần trí nhớ giảm một nửa.
+- **Phán quyết**: một trận là đánh một chiều khi hơn `60%` sát thương đến từ các trạng thái không đánh trả được **và** NPC chỉ đánh được dưới `25%` thời gian. Vừa chạy vừa bắn, khiên, totem, bổ nhào bằng mace không bị tính.
+- **Thưởng cho trận đánh một chiều**: lần đầu đủ, lần hai trong tuần một nửa trang bị, từ lần ba chỉ còn đồ vụn. **Đang tắt**; bật bằng `MC1_PVP_TRICK_PAYOUT=true` sau khi đã xem số liệu thật (log ghi `Trick victory over ...` cả khi tắt).
+
+### 4.2 Người đang đi đường
+- Người chơi trên thuyền, đang bơi, bay hoặc cưỡi thú chỉ bị **thách đấu**, không bị đánh trước. Trận bắt đầu khi cả hai đứng được trên đất. Không đáp lại trong `2 phút` thì NPC bỏ đi (`unanswered`); phép của đạo diễn cũng không nhắm vào họ (`warn` trả `ERR traveller`).
+- Đinh ba và tên NPC bắn ra không ai nhặt được; đinh ba đang bay biến mất cùng NPC khi nó chết hoặc rời đi.
+- NPC không ném đinh ba vào người ở dưới nước hoặc trên thuyền; trên cạn thì báo trước khoảng `1s`.
+- Người chơi đi xa quá `32 block` thì NPC bỏ cuộc, và `20 phút` sau đó không có ai chặn đường nữa.
+- Khi trận đã bắt đầu, trong `30s` sau đòn gần nhất nhảy lên thuyền không còn được miễn.
+
+---
+
 ## 5. Bảo Vệ Người Chơi AFK, Auto-Farm & Vùng An Toàn Sanctuary Bell (v4.2)
 
 Ngăn chặn hoàn toàn tình trạng người chơi treo máy / chạy farm tự động bị NPC PvP giết liên tục, đồng thời chặn tuyệt đối việc giả AFK giữa trận để lách combat:
@@ -139,3 +176,12 @@ Ngăn chặn hoàn toàn tình trạng người chơi treo máy / chạy farm t�
 - Vexia dùng `/humanai shadowblink` (cùng tầng `|dy| <= 2`, `6–10` khối, thay thế hoàn toàn `spreadplayers`).
 - Ngoài giao tranh dùng `MC1_NAV_BLINK_COOLDOWN_SECONDS` (mặc định `5`, giới hạn `2..30`), tối đa `12` khối, không cần báo trước hay khóa đòn. Vào trận sẽ xét lại thời điểm blink gần nhất theo bảng giao tranh.
 - **Chống đuối nước toàn cục (HP.4)**: chốt `tickUniversalWaterGuard` chạy mỗi tick TRƯỚC mọi vòng xử lý riêng (kể cả thương nhân đứng yên vốn chạy mỗi `10` tick, đồng đội, Bram). NPC đang rảnh rơi xuống nước sẽ nổi lên ngay và bơi vào bờ gần nhất (đồng đội lên bờ phía chủ); `1.5` giây không tiến được, ví dụ hồ có thành cao, thì blink lên bờ (nghỉ `5` giây). NPC đang đi theo, được gọi hoặc đang đánh quái thì cứ bơi tiếp khi còn trên `40%` hơi. Thợ được thuê cũng theo luật này: đang đi hoặc đang làm thì làm tiếp, đứng không trong nước thì tự lên bờ. Bram đang có việc không bị kéo vào bờ và làm được cả dưới nước; thương nhân, đồng đội và thợ xây không bao giờ chết đuối (tự blink thoát nếu gặp `IS_DROWNING`). Không chọn điểm spawn chìm trong nước (trừ NPC biển như Thalassa).
+
+---
+
+## 8. Thang bậc, tha mạng và chia thưởng
+
+- **Bậc** (`pvp_ranks`): Recruit (nhóm Dễ), Warrior (+ Vừa), Veteran (+ Khó, lực chiến từ 190), Legend (+ Boss, từ 280). Lên bậc cần 2, 3, 3 trận thắng nhóm tương ứng; thắng cùng người khác tính theo phần sát thương tự gây. Không tụt bậc. Lần đầu chạy, bậc lấy từ `match_history`. Trial và đấu tập không tính.
+- **Ai xuất hiện**: rút nhóm theo tỉ lệ thắng 10 trận gần nhất, rồi mới áp dụng vùng, giờ, thời gian chờ và Nemesis bên trong nhóm. Thua 2 trận liền: 1 giờ chỉ có NPC thân thiện tới, lần sau nhóm dễ hơn một nấc. Boss chỉ gọi thách đấu từ xa (`accept` trong 1 phút). Crimson Hunt, tổ đội và phục kích dùng cùng luật, không có boss.
+- **Tha mạng**: xem bảng `mercy` trong tài liệu giao thức. Món đồ chuộc nằm trong `kv_state` (`pvp_ransom:<người chơi>`); thẻ `mc1_ransom_<mã>` trên người chơi được lưu cùng túi đồ, nên sau khi server bị kill vẫn biết món đồ đang ở đâu.
+- **Phần thưởng**: sát thương của mình + một nửa của đồng minh thuê: từ 35% đủ, 10–35% một nửa, dưới 10% một ít. Đồng minh ra đòn cuối cũng tính.

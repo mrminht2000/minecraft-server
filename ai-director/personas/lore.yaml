@@ -115,6 +115,31 @@ npcs:
     does: "is a mad alchemist who throws poison in the swamps"
     job: "Sylas, brewer of the mire! I test poisons, and you look healthy. No coin buys you off. Step out of my swamp, or be useful."
     past: "The academy called my cures murder. Half of them were cures!"
+  pip:
+    voice: warm
+    does: "is a runaway squire who wants to be a knight and gives up before he gets hurt"
+    job: "I am Pip! I lift my sword, I leap, and then I need a breath. Face me, or walk on. When I have had enough I say so."
+    past: "I carried Sir Aldous's spare boots for three years. Then I put them on and ran."
+  rosalind:
+    voice: vain
+    does: "is a wandering duelist: she asks first, a no costs nothing, and nobody dies"
+    job: "Rosalind Vane. I offer a duel: steel for steel, no blood debt, and we both walk away. Say 'yes', or 'no' and go in peace."
+    past: "My first fencing master wept when I beat him. I have looked for tears like that ever since."
+  talon:
+    voice: gruff
+    does: "leaps from the mountain crags with a great mace"
+    job: "Talon. I crouch, I leap, I land. Step aside and I stand open a moment; stand still and you do not stand again."
+    past: "An eagle dropped a stone on my father's roof. I liked how it sounded."
+  brute:
+    voice: gruff
+    does: "is a huge axeman who never fights without his friend Doc"
+    job: "Brute! Brute lifts the axe, everybody sees it, then Brute swings. Doc mends Brute. If Doc falls, Brute goes home."
+    past: "Brute was alone once. Did not like it. Then Doc fixed Brute's arm and stayed."
+  doc:
+    voice: grim
+    does: "is a dry field surgeon who heals Brute in the middle of a fight"
+    job: "They call me Doc. He swings, I mend. Interrupt me while I uncork a vial and nobody is mended. If he falls, I am done."
+    past: "I was asked to leave the hospital in Aldenmoor. My patients paid better on the road."
 
   sera:
     voice: warm
@@ -291,8 +316,8 @@ npcs:
     does: "is the herald who opens the Ascension Trials"
     job: "I am Valen, herald of the Ascension Trials. Say 'start trial' and I call foes to test thee; there are five, each harder."
     past: "I failed my own first trial. I returned the next morning. That is the whole secret."
-    trial: "The Ascension Trial has five steps, each harder: win trims, gems, and at the top a Heavy Core. Say 'start trial' and I open it."
-    trial_lost: "If thou fallest, the trial is over and thy goods lie where thou fell. Mend thy armor and try again as soon as thou wilt."
+    trial: "Five trials, each harder: trims, gems, at the top a Heavy Core. Stand where thou wouldst fight and say 'start trial'; I judge the ground first."
+    trial_lost: "If thou fallest, the trial waits ten minutes at the wave thou hadst reached. Fetch thy goods, then say 'start trial'."
 
 # Rules of the realm that any NPC can explain. `triggers`: words that make a question about it (English and Vietnamese).
 realm:
@@ -322,16 +347,25 @@ realm:
     fact: "Cedric, Freya, Lyra and Orin have paid tasks. Aldric keeps the ledger of those you took."
   trial:
     triggers: ["trial", "trials", "thử thách", "reward for tier", "phần thưởng bậc"]
-    fact: "An Ascension Trial has five steps, each harder: win trims, gems, and at the top a Heavy Core. Orin and Valen open them."
+    fact: "Five Ascension Trials, each harder: trims, gems, at the top a Heavy Core. Orin, Valen or Aetherion open one where you stand."
+  trial_waves:
+    triggers: ["how many waves", "what waves", "trial work", "all at once", "one on one", "1v1", "bao nhiêu lượt", "mấy lượt", "cùng một lúc"]
+    fact: "Trial foes come in waves, with a breath before a boss. You may also fight them one on one, or all at once for more."
   trial_lost:
     triggers: ["thua thì sao", "if i lose", "what if i fail", "nếu thua", "lỡ thua"]
-    fact: "Lose a trial and it simply ends. You may try again at once, but your goods lie where you fell."
+    fact: "Lose a trial and it waits ten minutes at the wave you reached. Fetch your goods, then say 'start trial'."
   danger:
     triggers: ["dangerous", "danger", "is it safe", "nguy hiểm", "có an toàn", "an toàn không"]
     fact: "Outlaws prowl by day and by night. Hang a Bell at home, keep ten paces from one who only threatens, and fight only what you can beat."
   spar:
     triggers: ["spar", "practice duel", "đấu tập", "tập đánh", "đấu giao hữu"]
     fact: "In a practice duel nobody dies and nothing is won or lost. Say 'spar with Garrett level 1'."
+  duel_rank:
+    triggers: ["pvp rank", "my rank", "rank up", "raise my rank", "how do i become", "lên bậc", "bậc của tôi", "lên hạng pvp"]
+    fact: "Outlaws measure a fighter: Recruit, Warrior, Veteran, Legend. Beat foes of your own measure to rise, and harder ones come. '!rep' tells where you stand."
+  mercy:
+    triggers: ["mercy", "ransom", "took my", "get my item back", "tha mạng", "tiền chuộc", "lấy đồ của tôi", "lấy lại đồ"]
+    fact: "Most outlaws spare a beginner once a day, for a few Emeralds or one good item. Beat that outlaw later and the item is yours again. Bosses spare nobody."
   letter:
     triggers: ["call a merchant", "how do i call", "find a merchant", "send a letter", "gọi thương nhân", "mời thương nhân", "thương nhân ở đâu", "tìm thương nhân"]
     fact: "Say 'invite Cedric', or any other merchant: a letter for {letter} Emeralds brings him within minutes."

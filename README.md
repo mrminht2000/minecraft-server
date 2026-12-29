@@ -39,10 +39,10 @@ Vanilla MC 26.4.1 Client (Zero Client Mods)
 
 ## 2. Tính năng nổi bật của Hệ thống Living World NPC (`v4.3.0`)
 
-- **36 AI NPC đa dạng (100% server-side, Skin Fantasy + Bong bóng chat 3D trên đầu):**
+- **41 AI NPC đa dạng (100% server-side, Skin Fantasy + Bong bóng chat 3D trên đầu):**
   - **1 NPC God (`Seraph Aetherion`)**: Bay lơ lửng quanh người chơi, nắm ngữ cảnh thực tế (giờ game, tọa độ người chơi/NPC khác), dẫn đường bằng dải ánh sáng vàng 20 TPS (**Guidance of Grace**), dịch chuyển có trả giá & chống lạm dụng (**Astral Recall / Astral Tether**), Cống nạp (**Divine Offering**), Sắc lệnh (**Celestial Decree**), **Divine Favor** & phép **Second Wind**.
   - **11 Thương nhân & Hội trưởng (`special_roles.yaml`)**: Giao dịch chuẩn kinh tế Vanilla+, mặc cả VIP, mở khóa hàng **Mythic** (`Mending`, `Nether Star`, `Ancient Debris`...) theo danh vọng cao, săn thưởng Bounty, nhận Quest, giải nguyền (`Eldrin`), thuê đồng minh (`Captain Thorne`), thuê Thợ Xây (`Master Cedric`), mua **Sanctuary Bell** (`10 Emeralds`).
-  - **24 Roaming / PvP / Biome / Boss / Squad / Đồng minh & Thợ Xây (`roaming_npcs.yaml`)**:
+  - **29 Roaming / PvP / Biome / Boss / Squad / Đồng minh & Thợ Xây (`roaming_npcs.yaml`)**:
     - Cơ chế spawn công bằng theo **timer độc lập từng NPC** + thưởng chống đói lượt + **5 NPC theo Biome** (Ocean, Desert cưỡi Lạc đà, Tundra cưỡi Chiến mã, Jungle, Swamp).
     - **PvP 26.4.1 & Tự học (`CombatHarness v4.6`)**: Dynamic Elo mục tiêu `45%` (Hard) / `35%` (Hardcore), vòng lặp Keep-or-Mutate offline + suy luận LLM nền, Nemesis có điểm yếu riêng, Chỉ số Hận thù Ẩn (`grudge_score`), phòng thủ chống cheese 3 tầng & Loot Guard (`FULL` / `BASIC_ONLY` / `NONE`).
     - **Thợ Xây Hội Hoàng Gia `Bram`**: Bất tử, thuê từ `Master Cedric` (3 cấp tốc độ + chiết khấu thân mật), giao tiếp **hoàn toàn tự nhiên Anh/Việt** (nhìn thẳng vào Bram hoặc tag `@bram`), dùng Gậy đo đạc chọn vùng, san phẳng, xây 5 mẫu sẵn + **thư viện `.nbt` động** (tương thích Litematica / Structure Block, lưu trực tiếp từ thế giới, xoay 4 hướng), di chuyển công trình, tự leo giàn giáo & đánh quái tự vệ.

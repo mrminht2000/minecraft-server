@@ -7,17 +7,18 @@ import math
 import os
 import random
 import re
+import sys
 import threading
-import time
 
-from fighter import Eyes, Fighter, Human, LogTail, dress, reach
+import gametime as time
+from fighter import STYLES, Eyes, Fighter, LogTail, dress, reach
 from sim import Rcon
 
 FLOOR = 62          # feet height on the raised flat world (env/<suite>.env: SIM_GENERATOR)
 TIER = {"garrett": 1, "riven": 2, "vexia": 3, "morrigan": 3, "corvus": 3, "thalassa": 3, "zahir": 3, "bjorn": 3, "kiana": 3,
         "sylas": 3, "kaelen": 4, "malakor": 3, "ignis": 4, "valkyr": 4, "malrec": 5}
 NETHER, END = ("malakor", "ignis"), ("valkyr", "malrec")
-GEAR = {"iron": 2, "iron+": 2, "diamond": 4, "netherite": 5}
+GEAR = {"iron": 2, "iron+": 3, "diamond": 4, "netherite": 5}
 
 
 class Shared:
@@ -69,6 +70,7 @@ def enter(sim, rc, lane: Lane, name: str) -> Fighter:
     p = Fighter(name, sim.packets).join()
     sim.players.append(p)
     rc(f"gamemode survival {name}")
+    rc(f"tag {name} add sim")
     rc(f"execute in minecraft:{lane.dim} run tp {name} {lane.x + .5} {lane.y} {lane.z + .5}")
     time.sleep(1.5)
     p.floor = lane.y
@@ -86,29 +88,32 @@ def call_npc(sim, rc, eyes: Eyes, p: Fighter, npc: str, lane: Lane, dist: float 
     return bot
 
 
-def fight(sim, rc, eyes, log, lane, name, npc, kit, skill, tweak, seed, limit=200.0) -> dict:
+def fight(sim, rc, eyes, log, lane, name, npc, kit, skill, tweak, seed, style="melee", cell="", limit=200.0) -> dict:
     rng = random.Random(seed)
     p = enter(sim, rc, lane, name)
-    gaps = dress(rc, name, kit)
-    out = {"npc": npc, "kit": kit, "skill": skill, "tweak": tweak, "player": name}
+    bow = style == "bow"
+    gaps = dress(rc, name, tweak.get("spawn_as", kit), bow=bow)      # spawn_as: what the director sees when it equips the NPC
+    out = {"npc": npc, "kit": kit, "skill": skill, "tweak": tweak, "player": name, "style": style, "cell": cell, "rate": time.scale}
     try:
         bot = call_npc(sim, rc, eyes, p, npc, lane)
         if not bot:
             return {**out, "end": "no_spawn"}
-        for attr, value in tweak.items():       # what if? e.g. {"attack_speed": 3.2}; vanilla base is 4
-            rc(f"attribute {bot} minecraft:{attr} base set {value}")
+        if "spawn_as" in tweak:
+            gaps = dress(rc, name, kit, bow=bow)
+        out["attr"] = change(rc, bot, tweak)
         uid = Sim_uuid(rc, bot)
         out["npc_hp"] = eyes.hp.get(bot)
         out["gear"] = re.findall(r"minecraft:(\w+_(?:sword|axe|chestplate|leggings|boots|spear)|mace|trident|bow|crossbow|shield|totem\w*)",
                                  rc(f"data get entity {bot} equipment") + rc(f"data get entity {bot} Inventory"))
         time.sleep(1.0)
-        brain = Human(eyes, bot, uid, skill, rng, gaps)
+        brain, during, steps0 = STYLES[style](eyes, bot, uid, skill, rng, gaps), extras(rc, bot, tweak), (p.steps, time.time())
         t0, trace = time.time(), []
         p.brain = brain
         end = "timeout"
         while time.time() - t0 < limit:
             time.sleep(0.1)
             now = time.time()
+            during()
             n, h = eyes.pos.get(bot), eyes.hp.get(bot)
             if n:
                 trace.append((now, p.pos, n, p.health, h))
@@ -130,6 +135,7 @@ def fight(sim, rc, eyes, log, lane, name, npc, kit, skill, tweak, seed, limit=20
         t1 = time.time()
         p.brain, p.move = None, (0.0, 0.0, False, False)
         p.stop_use()
+        time.sleep(0.5)             # the report is written right after the last blow
         rows = [r for r in trace if r[4] is not None]
         started = next((r[0] for r in rows if r[4] < (out["npc_hp"] or 0) - 0.1 or r[3] < 19.9), t0)
         fightrows = [r for r in rows if r[0] >= started]
@@ -149,6 +155,9 @@ def fight(sim, rc, eyes, log, lane, name, npc, kit, skill, tweak, seed, limit=20
                    far=round(far / max(1, len(fightrows)), 2), still=round(still / max(1, len(fightrows)), 2),
                    tele=tele, skills=skills, swings=brain.swings, landed=landed, reaches=[h[1] for h in brain.hits], charge=[h[2] for h in brain.hits], eaten=brain.eaten, kicks=p.kicks,
                    mode=re.search(r"MODE (\S+)", killed[0])[1] if killed else "", report=rep, brain_error=p.brain_error)
+        out["late"] = [round(sorted(p.late)[int(len(p.late) * q)] * 20, 2) for q in (0.5, 0.9, 0.99)]     # ticks
+        out["client_tps"] = round((p.steps - steps0[0]) / (t1 - steps0[1]), 1)
+        out["shots"], out["blocked"] = getattr(brain, "shots", 0), brain.blocked
         # afterwards: loot, words, and does it leave?
         t2 = time.time()
         gone = sim.wait(lambda: eyes.seen.get(bot, 0) < time.time() - 1.5, 25 if end != "timeout" else 0.1)
@@ -164,11 +173,67 @@ def fight(sim, rc, eyes, log, lane, name, npc, kit, skill, tweak, seed, limit=20
         rc(f"execute as @e[type=item] in minecraft:{lane.dim} positioned {lane.x} {lane.y} {lane.z} if entity @s[distance=..80] run kill @s")
 
 
+def change(rc, bot: str, tweak: dict) -> dict:
+    """{"attack_speed": -0.5} = half as many blows. Factors on the final value, so every weapon changes alike."""
+    seen = {}
+    for attr in ("attack_speed", "attack_damage", "max_health", "movement_speed"):
+        rc(f"attribute {bot} minecraft:{attr} modifier remove sim:{attr}")     # it is saved with the NPC and comes back with him
+        if attr in tweak:
+            rc(f"attribute {bot} minecraft:{attr} modifier add sim:{attr} {tweak[attr]} add_multiplied_total")
+            m = re.search(r" is (-?[\d.]+)", rc(f"attribute {bot} minecraft:{attr} modifier value get sim:{attr}"))
+            seen[attr] = round(float(m[1]), 2) if m else None
+    for slot, item in tweak.get("items", {}).items():
+        rc(f"item replace entity {bot} {slot} with {item}")
+    if tweak.get("max_health", 0) > 0:
+        rc(f"effect give {bot} minecraft:instant_health 1 6 true")
+        time.sleep(0.3)
+    return seen
+
+
+def extras(rc, bot: str, tweak: dict):
+    """What the source would have to do itself, imitated from outside while the fight runs."""
+    state = {"at": 0.0, "arrows": None, "back": 0.0, "n": 0}
+
+    def step() -> None:
+        now = time.time()
+        if now - state["at"] < 0.25:
+            return
+        state["at"] = now
+        if tweak.get("no_wraith"):
+            rc("kill @e[tag=mc1_kaelen_minion]")
+        elif tweak.get("one_wraith") and "Count: 2" in rc("execute if entity @e[tag=mc1_kaelen_minion]"):
+            rc("kill @e[tag=mc1_kaelen_minion,limit=1]")
+        if tweak.get("pause"):          # after four shots the bow is away for 2.5 s
+            if state["back"]:
+                if now >= state["back"]:
+                    rc(f"item replace entity {bot} hotbar.1 from entity {bot} inventory.20")
+                    rc(f"item replace entity {bot} inventory.20 with minecraft:air")
+                    rc(f"item replace entity {bot} hotbar.5 from entity {bot} inventory.21")
+                    rc(f"item replace entity {bot} inventory.21 with minecraft:air")
+                    state["back"] = 0.0
+                return
+            m = re.search(r"Found (\d+)", rc(f"clear {bot} minecraft:arrow 0"))
+            left = int(m[1]) if m else 0
+            if state["arrows"] is None:
+                state["arrows"] = left
+            if state["arrows"] - left >= 4:
+                state["arrows"], state["back"] = left, now + 2.5
+                for slot, kept in (("hotbar.1", "inventory.20"), ("hotbar.5", "inventory.21")):
+                    rc(f"item replace entity {bot} {kept} from entity {bot} {slot}")
+                    rc(f"item replace entity {bot} {slot} with minecraft:air")
+    return step if any(tweak.get(k) for k in ("one_wraith", "no_wraith", "pause")) else (lambda: None)
+
+
 def Sim_uuid(rc, name):
     import struct
     import uuid
     m = re.search(r"\[I; (-?\d+), (-?\d+), (-?\d+), (-?\d+)\]", rc(f"data get entity {name} UUID"))
     return uuid.UUID(bytes=struct.pack(">4i", *map(int, m.groups()))) if m else None
+
+
+def _clock(sim) -> tuple[int, float] | None:
+    m = re.search(r"time is (\d+)", sim.rcon("time query gametime"))
+    return (int(m[1]), time.real()) if m else None
 
 
 def prepare(sim) -> None:
@@ -180,11 +245,14 @@ def prepare(sim) -> None:
               sim.rcon(f"execute if loaded 0 {FLOOR - 1} 0"))
 
 
-def run_shard(sim, prefix: str, todo: list[tuple], lanes=("overworld",) * 9 + ("the_nether", "the_end"), minutes: float = 25) -> None:
+def run_shard(sim, prefix: str, todo: list[tuple], lanes=("overworld",) * 9 + ("the_nether", "the_end"), minutes: float = 25,
+              more=(), rate: float = 1) -> None:
+    sys.setswitchinterval(0.0005)     # 5 ms by default: half a tick at four times the speed
     prepare(sim)
+    time.set_rate(sim.rcon, rate)
     eyes, log = Eyes(sim), LogTail(sim.log_path)
     eyes.start(), log.start()
-    lock, busy, stop_at, counter = threading.Lock(), set(), time.time() + minutes * 60, iter(range(1, 999))
+    lock, busy, stop_at, counter = threading.Lock(), set(), time.real() + minutes * 60, iter(range(1, 999))
     results: list[dict] = []
     (sim.out / "fights.jsonl").write_text("")
 
@@ -200,17 +268,17 @@ def run_shard(sim, prefix: str, todo: list[tuple], lanes=("overworld",) * 9 + ("
     def work(lane: Lane) -> None:
         rc = rcon()
         lane.build(rc)
-        while time.time() < stop_at:
+        while time.real() < stop_at:
             got = next_task(lane.dim)
             if not got:
                 if not any(True for t in todo):
                     return
-                time.sleep(2)
+                time.real_sleep(2)
                 continue
-            (npc, kit, skill, *more), n = got
+            (npc, kit, skill, *rest), n = got
             bot = npc.capitalize()
             try:
-                r = fight(sim, rc, eyes, log, lane, f"{prefix}{n:03d}", npc, kit, skill, more[0] if more else {}, n)
+                r = fight(sim, rc, eyes, log, lane, f"{prefix}{n:03d}", npc, kit, skill, rest[0] if rest else {}, n, *rest[1:])
             except Exception as exc:  # noqa: BLE001
                 r = {"npc": npc, "kit": kit, "skill": skill, "end": "crash", "error": repr(exc)}
             if eyes.seen.get(bot, 0) > time.time() - 1:      # still here: the operator sends it away
@@ -231,11 +299,26 @@ def run_shard(sim, prefix: str, todo: list[tuple], lanes=("overworld",) * 9 + ("
         threads.append(th)
         th.start()
         time.sleep(1)
-    ms = []
+    for k, extra in enumerate(more):       # other kinds of fights in lanes of their own: extra(sim, rc, eyes, log, lane, stop_at, save)
+        def save(r: dict) -> None:
+            with lock:
+                results.append(r)
+                (sim.out / "fights.jsonl").open("a", encoding="utf-8").write(json.dumps(r, ensure_ascii=False) + "\n")
+        th = threading.Thread(target=extra, args=(sim, rcon(), eyes, log, Lane(-3 - 2 * k, "overworld"), stop_at, save), daemon=True)
+        threads.append(th)
+        th.start()
+    ms, tps = [], []
     while any(t.is_alive() for t in threads):
-        time.sleep(15)
+        a = _clock(sim)
+        time.real_sleep(15)
+        b = _clock(sim)
         ms.append(sim.mspt())
+        if a and b:
+            tps.append(round((b[0] - a[0]) / (b[1] - a[1]), 1))
     sim.check("mspt", None, {"max": max(filter(None, ms), default=None), "all": ms[::4]})
+    sim.check("server ticks per second", min(tps, default=0) > 19 * rate, {"target": 20 * rate, "min": min(tps, default=0), "all": tps[::4]})
+    lag = sorted(eyes.lag) or [0.0]
+    sim.check("ticks until an answer", None, {q: round(lag[int(len(lag) * q)] * 20, 2) for q in (0.5, 0.9, 0.99)})
     sim.check("fights", len(results) > 10, len(results))
     ends: dict[str, int] = {}
     for r in results:

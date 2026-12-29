@@ -112,6 +112,10 @@ public final class NpcSpawnControl {
             e.discard(); // left over from before a restart, or from a chunk that was not loaded when its time was up
             return;
         }
+        if (e.entityTags().contains(BoatRaceManager.TAG) && !manager.getRaces().isOwn(e.getUUID())) {
+            e.discard();
+            return;
+        }
         if (!policy.permitsAuxiliaryLoad(false, e.entityTags())) {
             e.discard();
         } else if (!NpcSpawnPolicy.auxiliaryStamped(e.entityTags()) && !e.addTag(policy.auxiliaryStamp())) {

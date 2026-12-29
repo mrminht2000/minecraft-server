@@ -45,6 +45,13 @@ Tất cả lệnh được đăng ký tại [HumanAiCommands.java](../../mods-sr
 | `biome` | `<player>` | Trả về chính xác ID Biome MC 26.4.1 nơi người chơi đứng (`BIOME minecraft:desert`, `BIOME minecraft:deep_ocean`...) dùng cho hệ thống Biome-Aware Spawn |
 | `weakness` | `<bot> <fire\|ranged\|water\|crit\|daylight>` | Gắn điểm yếu Nemesis để Java cộng sát thương thưởng + hạt hiệu ứng khi bị khai thác |
 | `duel` | `<botA> <botB>` | Bật `duelMode = true` cho 2 NPC đánh nhau trực tiếp 20 TPS (dùng cho **Faction Skirmish** & **Live PvP Arena Test**) |
+| `yield` | `<bot> <0-90>` | NPC xin thua khi còn ngần ấy phần trăm máu |
+| `endfight` | `<bot> <surrender\|fled>` | Người còn lại của một cặp đầu hàng hoặc bỏ chạy |
+| `peaceful` | `<bot> <true\|false>` | NPC đến mời đấu: đòn đánh vào không gây sát thương mà báo `DUEL_STRUCK` |
+| `race start` / `race stop` | `<bot> <player>` / `[<player>]` | Đua thuyền: `RACE_STARTED marks=5`, `ERR no_boat`, `ERR no_water`, `ERR in_combat` |
+| `wreck` | `<player>` | Xác tàu gần nhất: `WRECK x z`, `ERR locate_cooldown sec=n`, `ERR not_found` |
+| `mercy arm` | `<bot> <player>` | Director hứa trước: NPC này sẽ tha người chơi này. Không có lời hứa thì trận đấu diễn ra như bình thường. Trả `MERCY_ARMED` hoặc `ERR no_npc` |
+| `mercy leave` / `mercy fight` | `<player>` | Kết thúc lúc NPC đang chờ tiền chuộc: NPC bỏ đi, hoặc đánh tiếp. Quá 20 giây không có lệnh thì mod tự cho NPC đi |
 | `walkto` | `<bot> <targetPlayer>` | Kích hoạt lệnh đi tới người chơi bằng 3D A* Pathfinding |
 | `emote` | `<bot> <nod\|bow\|salute\|taunt\|wave> <target>` | Diễn hoạt cử chỉ cơ thể nhìn về phía người chơi |
 | `look` | `<bot> <target>` | Quay mặt tức thì về phía người chơi đang nói (Phase I3, duy trì `40 tick` khi không `HOSTILE`; bong bóng `"..."` chỉ hiện nếu LLM quá `1.2s`) |
@@ -64,6 +71,8 @@ Tất cả lệnh được đăng ký tại [HumanAiCommands.java](../../mods-sr
 | `activity` / `afk` / `notechat` | `<player> [on\|off]` | **Hệ thống Bảo hộ AFK / Auto-Farm & Sanctuary Bell 4 tầng**: trả về trạng thái `ACTIVE\|AFK\|AUTO_FARM\|MANUAL_AFK`, tọa độ Chuông gần nhất (`24 block`), bật/tắt `!afk` (10s warm-up ngoài giao tranh), đặt lại bộ đếm khi người chơi chat |
 | `trackbubble` | `<host> <bubbleTag> <ticks>` | Bám bong bóng chat `text_display` trên đầu NPC ở 20 TPS |
 | `testtarget` | `<bot> <target>` | Chỉ OP (phục vụ kiểm thử QA tự động): đặt một Carpet fake player làm mục tiêu `HOSTILE` với `duelMode=false` để kiểm chứng counter-tactics & điều kiện rời đi `60s`/`3m` giống trận thật (không dùng trên production). Kẹt được tính theo dịch chuyển ngang (`HpBlinkPolicy.isStuckStep`) kết hợp neo không tiến triển bán kính `1.5m` (`isWithinStuckAnchor`) khi không bơi/leo để cả nhảy tại chỗ lẫn đi qua đi lại trong phòng kín đều kích hoạt nav blink |
+| `warn` | `<bot> <ticks 10..60> <kind>` | Báo trước một đòn mạnh (tư thế, âm thanh, hạt). Trả `WARN_OK <bot> <kind> AT <player>` hoặc lý do từ chối. Hủy khi NPC mất mục tiêu hoặc mất `>= 25%` máu tối đa (ít nhất `8`) trong lúc lấy đà; không có hai đòn mạnh liên tiếp |
+| `wary` | `<bot> <STATE-STATE-...>` | NPC đã biết các mẹo này của người chơi (xem `pvp_tricks`): nhận ra sau `3s` thay vì `8s`. Jar cũ không có lệnh này, Python bỏ qua lỗi |
 | `status` / `list` | `[<bot>]` | Kiểm tra trạng thái live của bot |
 
 ---
@@ -77,6 +86,14 @@ Thay vì mở socket phụ, `mc1-human-ai` ghi các dòng log có tiền tố c�
 | `PROVOKED <bot> BY <player> FROM <oldStance>` | Bắn khi NPC ở trạng thái `WARNING`/`PATROL` bị người chơi (hoặc Sói nuôi / vụ nổ gần đó) tấn công | Chuyển sang `HOSTILE`, phát thoại phản ứng, cập nhật ký ức & Grudge |
 | `MERCHANT_ASSAULT <bot> BY <player>` | Bắn mỗi khi Thương nhân bị người chơi đánh (không tính thú nuôi) | Cú đầu: chỉ cảnh cáo. Cú thứ hai trong `10s`: trừ mạnh danh vọng `valoria_guild`, gọi vệ binh. Bỏ qua khi thương nhân đó đang bị cướp phục kích |
 | `KILLED <bot> BY <killer> MODE <FULL\|BASIC_ONLY\|NONE>` | Bắn trong `ServerLivingEntityEvents.ALLOW_DEATH` trước khi bot biến mất | Xác định chính xác chế độ rơi đồ, thưởng Nemesis/Trial/World Event/Bounty, ghi sử thi |
+| `FIGHT_SHARES {json}` | Ngay trước `KILLED`: `total`, `own` và `ally` theo tên người chơi, `last`, `lastAlly` | Chia thưởng và tính bậc theo sát thương (`pvp_ranks.py`). Jar cũ không gửi: dùng `MODE` như trước |
+| `SURRENDERED <bot> TO <player> MODE ... AT x y z DIM d` | NPC xin thua, không chết | Thưởng và bậc như khi hạ gục; sau đó NPC đi (`DISENGAGE_NEUTRAL ... REASON surrender`) |
+| `DUEL_STRUCK <bot> BY <player>` | Đánh vào NPC đang mời đấu | Bắt đầu trận đấu tập |
+| `SPAR_OUT <bot> VS <player>` | Đấu tập hai chọi một: một người đã thua, người kia đánh tiếp | Chỉ để theo dõi |
+| `RACE_END <bot> VS <player> <WON\|LOST\|LEFT>` | Đua thuyền kết thúc | Thưởng lần thắng đầu mỗi ngày |
+| `FIGHT_JOINED <bot> BY <player>` | Người thứ 2 đến thứ 4 gây đủ 4 sát thương | Chỉ để theo dõi: mod đã cộng 40% máu cho NPC |
+| `MERCY <bot> SPARES <player>` | Người chơi còn 2 tim (hoặc vừa bị chặn đòn chết) và NPC đã hứa tha | Hỏi tiền chuộc (`mercy_desk.py`) |
+| `MERCY_REFUSED` / `MERCY_BETRAYED` / `MERCY_BROKEN <bot> BY <player>` | Đánh lại lúc đang hỏi / đánh lén sau khi được tha / người khác xen vào | Đánh tiếp; 3 ngày không tha; bỏ câu hỏi |
 | `NPC_VICTORY <bot> OVER <victim>` | Bắn khi NPC giết được người chơi trong giao tranh thật | Thăng hạng **Nemesis** (`Rank + 1`), gán 1 trong 5 điểm yếu ngẫu nhiên, kích hoạt **15 phút Post-Death Grace** |
 | `NPC_VICTORY_AFK <bot> OVER <victim>` | Bắn khi người chơi chết do NPC nhưng không phản kháng & bất động/AFK | **AFK-Death Guard**: NPC lập tức rút lui (chống spawn-camp), **không** tăng Nemesis/Grudge/Elo, khóa spawn PvP tới khi người chơi quay lại di chuyển `>10m` hoặc chat |
 | `SPAR_END <bot> VS <player> <WON\|LOST\|LEFT>` | Đấu tập kết thúc (người chơi thắng, thua hoặc hòa) sau lệnh `humanai spar start <bot> <player>`; `spar check <player>` trả `SPAR_READY` hoặc `ERR <lý do>`, `spar stop [player]` kết thúc | NPC nói một câu rồi rời đi; không `KILLED`, `NPC_VICTORY` hay `MATCH_REPORT` |
@@ -87,9 +104,16 @@ Thay vì mở socket phụ, `mc1-human-ai` ghi các dòng log có tiền tố c�
 | `GOD_SECOND_WIND <player>` | Bắn khi phép **Second Wind** của God cứu người chơi Đức Tin cao thoát chết trước quái thường/môi trường | Trừ `-25 Divine Favor`, đặt cooldown `24 giờ` và ghi sử thi thế giới |
 | `WORKER_INTERRUPTED <bot> owner=<owner> reason=<reason>` | Bắn (throttle `10s`) khi thợ bị mob cắt ngang hoặc tạm dừng (`mob_attack`, `missing_materials`, `wrong_dimension`) | Lưu `last_interruption` để đưa vào ngữ cảnh trả lời của thợ trong `2 phút` tiếp theo (Phase I4; hỗ trợ fallback từ `PAUSED:` trên JAR cũ) |
 | `MATCH_REPORT <json>` | JSON telemetry toàn trận đấu | Đưa vào `combat_harness.process_match_report()` (chạy offline ngay lập tức + xếp hàng `reflection_queue`) |
+| `MATCH_DRAW <reason> <json>` | Trận kết thúc không ai thắng (NPC rời đi). Cùng nội dung với `MATCH_REPORT` | Lưu vào `match_draws`, ghi mẹo đã dùng; không tính thắng thua, không đổi chiến thuật |
+| `SEES_THROUGH <bot> <player> <STATE>` | NPC nhận ra mình đang bị đánh từ chỗ không đánh trả được và thôi mắc bẫy | Chỉ để theo dõi |
+| `CHALLENGE <bot> TO <player>` | Người chơi đang chèo thuyền, bơi, bay hoặc cưỡi: NPC chỉ thách đấu (mỗi `30s`), không đánh trước | NPC nói một câu thách đấu |
+| `DISMOUNTED <bot> at <x, y, z>` | NPC cưỡi thú mất dấu đối thủ ở gần, hoặc đứng yên một chỗ khi muốn đi, quá `3s` (ngựa không qua được góc nhà, cửa hẹp): bỏ thú cưỡi, đi bộ tiếp | Chỉ để theo dõi |
 | `PVP_SKILL <bot> <skill> ...` | Audit log kỹ năng (`MACE_SMASH`, `SPEAR_STRIKE`, `TRIDENT_THROW`, `FIRE_CHARGE`, `MILK_CLEANSE`, `VOID_BLINK_SAVE`) | Theo dõi và kiểm thử đấu trường trực tiếp |
+| `BIG_MOVE <bot> <kind> WARN\|LAND\|CANCEL` | Đòn mạnh: lấy đà khoảng `1s` rồi mới đánh. Đòn của mod: `mace`, `spear`, `fire_charge`. Đòn của director bắt đầu bằng `humanai warn <bot> <ticks> <kind>`: `spell_snare` (Vexia), `spell_wraith` (Kaelen), `spell_cinder` (Malakor), `spell_sentinels`, `spell_ash` (Ignis), `spell_collapse`, `spell_dark` (Malrec) | `LAND`: Python áp hiệu ứng, chỉ lên người còn trong `5.5` khối. `CANCEL` (trúng đòn nặng, mất mục tiêu): bỏ. Mod cũ không có lệnh `warn`: Python tự báo bằng hạt, tiếng và chờ `1s` |
 | `COMBAT_CUE <bot> <player> <code>` | HT.3: 13 mã tình huống (`KITED`, `FLEEING`, `RETURNED`, `HIGH_GROUND`, `HIDING`, `TRAPPED`, `SHIELDED`, `PLAYER_HEALS`, `BIG_HIT`, `COMBO`, `NPC_LOW`, `ALLY_DOWN`, `LONG_FIGHT`), đã áp giới hạn nhịp `20s`/NPC, `60s`/mã, `12s`/squad, im `10s` sau chat, tắt với AFK/chết | Python chọn câu không lặp 2 lần gần nhất (ưu tiên câu LLM soạn sẵn, fallback tĩnh); jar mới + Python cũ bỏ qua dòng log lạ, jar cũ + Python mới NPC im lặng |
 | `COMBAT_SNAPSHOT <json>` | HT.4: telemetry thuần của trận (không có chat text), ghi lúc bắt đầu trận và mỗi `60s` | Python dùng để gọi LLM soạn sẵn câu thoại (tối đa `4` lần/trận, cách `>=90s`, dùng chung theo squad) |
+
+Các trường tùy chọn của `MATCH_REPORT`/`MATCH_DRAW` (jar cũ không có, Python coi như không biết): `states` (số giây NPC ở từng trạng thái), `dmgByState` (sát thương NPC nhận theo `"TRẠNG_THÁI:nguyên nhân"`, gồm cả đòn kết liễu), `pitSec`, `kill` (`type`, `state`, `dmg`). Trạng thái: `CAN_HIT`, `CHASING`, `NO_PATH`, `NO_LINE`, `HELD`, `TOO_FAR`, `BUSY_WITH_MOB`.
 
 ### Ví dụ payload `MATCH_REPORT` thực tế từ server
 ```json
@@ -185,6 +209,7 @@ sequenceDiagram
 - **Địa hình & Đóng cửa tự động**: hỗ trợ thang, dây leo, scaffolding, cửa sập, slab, cầu thang, nước (tái dùng `NpcWaterHelper`/`HpSwimPolicy`), và tự đóng lại cửa gỗ/cổng rào/cửa sập sau `20` tick để gia súc không thoát.
 - **Phương tiện tạm (`mc1_mount`)**: ngoài giao tranh hỗ trợ bơi (`<16m`), thuyền (`>=16m` mặt nước thoáng), ngựa (`>=48m` đất bằng khi mở khóa), Elytra (`>=96m` cho Kestrel khi mở khóa); tự hủy khi xuống/kẹt/vào giao tranh/khởi động lại/tắt server.
 - **Thoát kẹt 5 bậc (`<= 200` tick / `10s`)**: (1) tính lại đường tránh ô kẹt → (2) nhảy/lách/mở cửa → (3) đặt khối tạm tự gỡ → (4) blink tới điểm kế tiếp trên đường đã tính → (5) blink về điểm neo và ghi log `[MC1-HUMAN-AI] NAV_RESCUE`. Bậc 4–5 tôn trọng cooldown `HpBlinkPolicy` và chặn blink vào vùng Bell người khác khi `MC1_BUILD_OWNERSHIP=true`.
+- **Tự thoát hang (`NpcNavigator.wayOut`, số liệu ở `H0NavigatorPolicy`)**: khi đường tìm được không tới đích và NPC `5s` không lại gần đích hơn (đích tự di chuyển thì không tính; đứng kẹt thì chỉ `3s`), NPC đứng lại và tìm một lối ra thật với tối đa `60000` ô, rải đều `500` ô/tick mỗi NPC và `1000` ô/tick cho tất cả. Có lối đi bộ thì đi hết lối đó, kể cả lúc đầu phải đi xa đích; không có mà phía trên là trời trống (tối đa `40` khối) thì leo lên: Bram bằng giàn giáo rồi tự dỡ, NPC khác bằng khối gỗ tạm tự biến mất. Bế tắc `20s` thì dịch chuyển tới cạnh đích (`NAV_RESCUE`). Không đào khối nào. Khi đang đánh nhau thì không tìm lối ra; NPC thù địch chỉ tìm khi không thấy người chơi và không bị đánh trong `10s`, và khi dịch chuyển thì đáp cách người chơi ít nhất `5` khối. Log: `NAV_WAY <tên> steps= cells= ticks=` (`steps=0` là không có lối).
 - Đã nối vào thương nhân (`tickMerchantWalk`) và NPC lang thang thân thiện ngoài giao tranh (`HumanAiController`). Đồng đội và Bram sẽ chuyển sang ở `H5` / `H6`.
 
 ### NPC sinh động khi rảnh (`NpcIdleLife` + `NpcIdlePolicy`, `MC1_NPC_IDLE_LIFE=true`)

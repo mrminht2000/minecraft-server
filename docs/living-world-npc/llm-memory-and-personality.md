@@ -57,7 +57,7 @@ LLM **không bao giờ** có quyền gõ lệnh Minecraft trực tiếp. Mọi h
 | `hire_companion` | `Captain Thorne` | Kiểm tra giới hạn `1/player`, `2/server`, trừ thật `8–12 Emeralds`, triệu hồi `sera`/`finn`/`elara`/`garrick` |
 | `offer_quest` / `claim_bounty` | `Cedric`, `Freya`, `Orin` | Xác thực tiến độ thật trong SQLite trước khi phát thưởng |
 | `cleanse_curse` | `Eldrin` | Trừ thật `8 Emeralds`, kiểm tra vật phẩm đang cầm có `binding_curse`/`vanishing_curse` |
-| `start_ascension_trial` | `Archon Valen`, `Orin` | Kiểm tra cooldown & không có Trial đang chạy |
+| `start_ascension_trial` | `Archon Valen`, `Orin` (God: nhận bằng lời, không qua LLM) | Kiểm tra bậc, cooldown, Trial đang chạy và **địa điểm**; người được hỏi tự nói lý do từ chối |
 | `guide_trail` / `locate_hint` | `Seraph Aetherion` (God) | Sửa chuẩn regex `[x, y, z]` MC 26.4.1; phóng dải **Guidance of Grace** vàng rực 20 TPS kéo dài `14s` bám theo player + la bàn Action Bar (`locate_hint` CD `5m`) |
 | `astral_recall` | `Seraph Aetherion` (God) | Teleport về Giường/Respawn Anchor/Spawn sau `3s` channeling (CD `45m`, tối đa `2/ngày`, phí `4E` hoặc `8G`, cấm dùng khi đang combat `15s`, phạt **Astral Exhaustion**: Hunger II `25s`, Weakness `20s`, Nausea `6s`) |
 | `astral_tether` | `Seraph Aetherion` (God) | Teleport tới người chơi thật khác (cần người kia gõ `accept` trong `30s`, cấm combat `15s` cả 2 bên, chặn nhảy xuyên End, CD `60m`, tối đa `2/ngày`, phí `2 Pearl + 8E/12G`, phạt Slowness/Weakness/Hunger + `3 tim` sát thương phép không gây chết) |
@@ -109,6 +109,8 @@ Dữ liệu lưu tại `/app/data/npc_memory.db` (bật `PRAGMA journal_mode=WAL
 | `active_quests` | Nhiệm vụ động (`deliver_item`, `slay_bandit`...) của từng người chơi, hỗ trợ `expires_at`, hoàn thành/bỏ nguyên tử (`status = 'active'`) & sổ nhiệm vụ Aldric (HT.6) | `idx_quests_player_status(player, status)` |
 | `npc_tactics` | Bộ `policy_json`, `prev_policy_json`, `adaptation_level`, `wins/losses`, `best_fitness`, `custom_taunt` | `PRIMARY KEY (npc_id, player)` |
 | `match_history` | Toàn bộ lịch sử `MATCH_REPORT` + `policy_json` từng trận | `idx_match_hist_npc_player` |
+| `match_draws` | Các trận không ai thắng (`MATCH_DRAW`), giữ 500 trận gần nhất | `id AUTOINCREMENT` |
+| `pvp_tricks` | Mỗi lần người chơi dùng một mẹo đánh một chiều: ai, mẹo gì, với NPC và phe nào, có thắng không | `idx_pvp_tricks_player(player, used_at)` |
 | `faction_intel` | Chia sẻ chiến thuật khắc chế & bài học chung cho cả phe đối với một người chơi | `PRIMARY KEY (faction, player)` |
 | `nemesis_records` | Hồ sơ Nemesis (`rank`, `kills_on_player`, `title_suffix`, **`weakness`**, `active`) | `PRIMARY KEY (npc_id, player)` |
 | `ascension_records` | Tiến trình vượt ải Ascension Trial Tier I–V của người chơi | `PRIMARY KEY (player)` |

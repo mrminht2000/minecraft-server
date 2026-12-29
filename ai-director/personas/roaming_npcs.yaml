@@ -8,7 +8,10 @@ npcs:
   chat_color: yellow
   icon: 🗡
   tier: 1
+  difficulty: easy
+  power_factor: 0.99
   spawn_weight: 35
+  mate_falls: flee
   is_bandit: true
   initial_stance: warning
   toll_item: minecraft:iron_ingot
@@ -81,6 +84,9 @@ npcs:
     min_count: 1
     max_count: 3
     chance: 0.55
+  form_line:
+    good: "Slept well, ate better. My knife fair hums today!"
+    bad: "Ugh... slept in a ditch again. Mind my bad knee."
   encounter_line:
     - Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone!
     - Easy now, friend! Pay Garrett 3 iron ingots to cross clean, or we both spill good daylight!
@@ -120,6 +126,8 @@ npcs:
   chat_color: red
   icon: ⚔
   tier: 2
+  difficulty: medium
+  power_factor: 0.91
   spawn_weight: 30
   is_bandit: true
   initial_stance: warning
@@ -210,6 +218,9 @@ npcs:
     min_count: 1
     max_count: 1
     chance: 0.15
+  form_line:
+    good: "My edge is fresh and so am I."
+    bad: "An old wound pulls tonight. Do not grow bold."
   encounter_line:
     - Who dares trespass on Riven Nightstalker's hunting ground? Draw your steel — I have no mercy for strays.
     - Another fool walking into my ambush. Ready your sword or bleed on the trail.
@@ -242,7 +253,12 @@ npcs:
   chat_color: dark_purple
   icon: 🏹
   tier: 3
+  difficulty: hard
+  power_factor: 1.23
+  pvp_damage: 2
+  pvp_health: 40
   spawn_weight: 20
+  mate_falls: flee
   is_bandit: true
   initial_stance: warning
   max_health: 32
@@ -259,10 +275,11 @@ npcs:
     legs: minecraft:leather_leggings
     feet: minecraft:iron_boots
     mainhand: minecraft:iron_sword[minecraft:enchantments={"minecraft:sharpness":1}]
+    offhand: minecraft:shield
   hotbar:
-    hotbar.1: minecraft:bow[minecraft:enchantments={"minecraft:power":3,"minecraft:punch":1}]
+    hotbar.1: minecraft:bow[minecraft:enchantments={"minecraft:power":3}]
     hotbar.2: minecraft:golden_apple 1
-    hotbar.5: minecraft:crossbow[minecraft:enchantments={"minecraft:multishot":1,"minecraft:quick_charge":2}]
+    hotbar.5: minecraft:crossbow[minecraft:enchantments={"minecraft:quick_charge":2}]
     inventory.0: minecraft:tipped_arrow[minecraft:potion_contents={potion:"minecraft:slowness"}] 16
     inventory.1: minecraft:arrow 48
   gear_drops:
@@ -329,6 +346,9 @@ npcs:
     min_count: 2
     max_count: 4
     chance: 0.65
+  form_line:
+    good: "Steady hands today, darling. Pity for you."
+    bad: "The string bites my fingers today... count yourself lucky."
   encounter_line:
     - Well, well — a fresh target wandered into range. Let us see if you can outrun Vexia Duskbow's arrows.
     - Keep walking, darling — my string's already drawn and the wind favors my aim!
@@ -361,6 +381,12 @@ npcs:
   chat_color: dark_red
   icon: ♛
   tier: 4
+  difficulty: boss
+  power_factor: 1.33
+  growth: 0.22
+  pvp_damage: 5
+  pvp_health: 60
+  comes_back_stronger: true
   spawn_weight: 8
   is_bandit: true
   initial_stance: warning
@@ -463,6 +489,9 @@ npcs:
     min_count: 3
     max_count: 5
     chance: 0.8
+  form_line:
+    good: "Tonight mine oath burns bright. Guard thyself well."
+    bad: "The old curse weighs upon mine arm this day."
   encounter_line:
     - Halt, mortal warrior! I am Sir Kaelen, bound to a shattered oath. Draw thy blade for an honorable duel — or yield the road!
     - Stay thy step, traveler. Sir Kaelen grants thee the honor of steel — fight well, or turn aside in peace.
@@ -576,6 +605,10 @@ npcs:
   chat_color: gold
   icon: 🔥
   tier: 3
+  difficulty: medium
+  power_factor: 1.09
+  pvp_damage: 3
+  pvp_health: 34
   spawn_weight: 65
   is_bandit: true
   initial_stance: warning
@@ -658,6 +691,9 @@ npcs:
     min_count: 1
     max_count: 3
     chance: 0.45
+  form_line:
+    good: "Fresh from the forge! The ash sings in me!"
+    bad: "Bah... the fires burn low in me today."
   encounter_line:
     - Flesh of the Overworld! You walk upon Malakor's scorched wastes — offer 4 gold ingots in tribute, or burn upon my axe!
     - Hear that crackling heat? Four gold ingots keeps your hide cool in Malakor's domain!
@@ -683,6 +719,11 @@ npcs:
   chat_color: dark_red
   icon: 🌋
   tier: 4
+  difficulty: boss
+  growth: 0.25
+  power_factor: 1.09
+  pvp_health: 48
+  comes_back_stronger: true
   spawn_weight: 35
   is_bandit: true
   initial_stance: warning
@@ -777,6 +818,9 @@ npcs:
     min_count: 1
     max_count: 2
     chance: 0.4
+  form_line:
+    good: "The furnace roars within me. Tremble!"
+    bad: "Mine embers are faint this hour... yet they still scorch."
   encounter_line:
     - Ash-walker... thou treadest upon the Throne of Embers. Face Ignis the Cinder Lord in trial by flame, or flee back to thy green world!
     - Bow before the furnace wind, mortal — or draw thy blade and prove thyself forged of truer iron!
@@ -810,6 +854,10 @@ npcs:
   chat_color: light_purple
   icon: 🌌
   tier: 4
+  difficulty: hard
+  power_factor: 1.11
+  pvp_health: 36
+  comes_back_stronger: true
   spawn_weight: 65
   is_bandit: true
   initial_stance: warning
@@ -897,6 +945,9 @@ npcs:
     min_count: 1
     max_count: 2
     chance: 0.28
+  form_line:
+    good: "The Void pours strength into this blade."
+    bad: "The stars are dim... my shadow drags behind me."
   encounter_line:
     - A mortal drifts among the pale islands... The Void claims all interlopers, traveler — test your wings against Valkyr!
     - Starless silence breaks beneath thy boots. Draw blade before I blink behind thy shadow!
@@ -930,6 +981,11 @@ npcs:
   chat_color: dark_purple
   icon: 👁
   tier: 5
+  difficulty: boss
+  power_factor: 1.29
+  pvp_damage: 4
+  pvp_health: 60
+  comes_back_stronger: true
   spawn_weight: 35
   is_bandit: true
   initial_stance: warning
@@ -1018,6 +1074,9 @@ npcs:
     min_count: 1
     max_count: 2
     chance: 0.55
+  form_line:
+    good: "Never hath the Void lain so near my hand."
+    bad: "Even a sovereign tires of eternity, mortal."
   encounter_line:
     - Dragon-slayer! Thou hast shattered the Beast, yet the Outer Isles kneel to Lord Malrec alone. Prove thy Netherite worthy!
     - Behold the quiet throne of the End — step forward, Ascendant, and let Malrec measure thy strength!
@@ -1051,6 +1110,7 @@ npcs:
   chat_color: red
   icon: 🛡
   tier: 4
+  difficulty: hard
   spawn_weight: 0
   is_bandit: true
   initial_stance: hostile
@@ -1083,6 +1143,9 @@ npcs:
     min_count: 2
     max_count: 4
     chance: 0.7
+  form_line:
+    good: "Shield firm, spirits high!"
+    bad: "Long march, sore arm. The wall holds anyway."
   encounter_line:
     - Shields up! Hold the line and test this challenger's steel!
     - Lance leveled — none break the Vanguard's wall today!
@@ -1109,6 +1172,7 @@ npcs:
   chat_color: dark_purple
   icon: 🏹
   tier: 4
+  difficulty: hard
   spawn_weight: 0
   is_bandit: true
   initial_stance: hostile
@@ -1126,9 +1190,9 @@ npcs:
     feet: minecraft:diamond_boots[minecraft:enchantments={"minecraft:protection":2,"minecraft:feather_falling":3}]
     mainhand: minecraft:diamond_sword[minecraft:enchantments={"minecraft:sharpness":2}]
   hotbar:
-    hotbar.1: minecraft:bow[minecraft:enchantments={"minecraft:power":4,"minecraft:punch":1}]
+    hotbar.1: minecraft:bow[minecraft:enchantments={"minecraft:power":4}]
     hotbar.2: minecraft:golden_apple 2
-    hotbar.5: minecraft:crossbow[minecraft:enchantments={"minecraft:multishot":1,"minecraft:quick_charge":2}]
+    hotbar.5: minecraft:crossbow[minecraft:enchantments={"minecraft:quick_charge":2}]
     inventory.0: minecraft:tipped_arrow[minecraft:potion_contents={potion:"minecraft:weakness"}] 20
     inventory.1: minecraft:arrow 48
   gear_drops: []
@@ -1137,6 +1201,9 @@ npcs:
     min_count: 8
     max_count: 16
     chance: 0.8
+  form_line:
+    good: "Clear eyes, calm wind. Perfect."
+    bad: "Dust in my eye... typical."
   encounter_line:
     - Eyes on the target! Keep moving or catch my arrows!
     - High ground secured — dance if you can dodge Duskshot!
@@ -1164,6 +1231,7 @@ npcs:
   chat_color: aqua
   icon: ✚
   tier: 4
+  difficulty: hard
   spawn_weight: 0
   is_bandit: true
   initial_stance: hostile
@@ -1190,6 +1258,9 @@ npcs:
     min_count: 1
     max_count: 1
     chance: 0.35
+  form_line:
+    good: "The light is strong with us today!"
+    bad: "I prayed all night... my hands still shake."
   encounter_line:
     - By dawn's grace, my brethren shall not fall today!
     - Stand beneath the light, squad — the Acolyte watches over you!
@@ -1217,6 +1288,9 @@ npcs:
   chat_color: dark_purple
   icon: 🕸
   tier: 3
+  difficulty: hard
+  power_factor: 1.06
+  pvp_health: 32
   spawn_weight: 22
   is_bandit: true
   initial_stance: warning
@@ -1280,6 +1354,9 @@ npcs:
     min_count: 2
     max_count: 5
     chance: 0.65
+  form_line:
+    good: "The moon is full in my veins tonight!"
+    bad: "The brew went sour, and so did my head..."
   encounter_line:
     - The night mist belongs to Morrigan, traveler! Step off this shadowed road — or taste my cobwebs and curses!
     - Care to wander alone past midnight? Morrigan's hexes love bold company!
@@ -1419,6 +1496,10 @@ npcs:
   chat_color: dark_aqua
   icon: 🔱
   tier: 3
+  difficulty: medium
+  power_factor: 1.24
+  growth: 0.06
+  pvp_health: 36
   spawn_weight: 14
   is_bandit: true
   initial_stance: warning
@@ -1465,6 +1546,9 @@ npcs:
     min_count: 1
     max_count: 3
     chance: 0.55
+  form_line:
+    good: "There's a gale in my bones today!"
+    bad: "Salt in every joint... curse this damp."
   encounter_line:
     - The tide claims this road, landlubber — turn back or taste my storm-forged Trident!
     - Hear thunder on the wind? Corvus strikes before the squall hits!
@@ -1598,6 +1682,10 @@ npcs:
   chat_color: dark_aqua
   icon: 🌊
   tier: 3
+  difficulty: medium
+  power_factor: 1.23
+  pvp_damage: 5
+  pvp_health: 42
   spawn_weight: 26
   spawn_cooldown_sec: 1800
   is_bandit: true
@@ -1643,6 +1731,9 @@ npcs:
   - {item: minecraft:tide_armor_trim_smithing_template, min_count: 1, max_count: 1, chance: 0.14}
   - {item: minecraft:nautilus_shell, min_count: 1, max_count: 1, chance: 0.35}
   - {item: minecraft:prismarine_crystals, min_count: 3, max_count: 6, chance: 0.75}
+  form_line:
+    good: "Spring tide and a following wind. Fine day to win!"
+    bad: "No wind, no luck, no rum. Make it quick."
   encounter_line:
     - Ahoy, landlubber! These tides belong to Captain Thalassa — sail wide or feed the deep!
     - Salt spray and flashing bronze! Turn about for Thalassa, or draw steel!
@@ -1671,6 +1762,11 @@ npcs:
   chat_color: yellow
   icon: 🏜
   tier: 3
+  difficulty: medium
+  power_factor: 1.43
+  growth: -0.05
+  pvp_damage: 14
+  pvp_health: 60
   spawn_weight: 26
   spawn_cooldown_sec: 1800
   is_bandit: true
@@ -1719,6 +1815,9 @@ npcs:
   - {item: minecraft:dune_armor_trim_smithing_template, min_count: 1, max_count: 1, chance: 0.16}
   - {item: minecraft:gold_ingot, min_count: 3, max_count: 6, chance: 0.75}
   - {item: minecraft:emerald, min_count: 2, max_count: 4, chance: 0.60}
+  form_line:
+    good: "The sun rides on my shoulder today!"
+    bad: "My waterskin ran dry two dunes ago..."
   encounter_line:
     - Out of the heat haze rides Zahir! Ride around him, or face my camel-mounted lance!
     - Every caravan across these dunes answers to the Mirage Blade — will you turn, or duel?
@@ -1750,6 +1849,10 @@ npcs:
   chat_color: aqua
   icon: ❄
   tier: 3
+  difficulty: medium
+  power_factor: 1.12
+  pvp_damage: 3
+  pvp_health: 40
   spawn_weight: 26
   spawn_cooldown_sec: 1800
   is_bandit: true
@@ -1797,6 +1900,9 @@ npcs:
   - {item: minecraft:wayfinder_armor_trim_smithing_template, min_count: 1, max_count: 1, chance: 0.15}
   - {item: minecraft:packed_ice, min_count: 8, max_count: 16, chance: 0.65}
   - {item: minecraft:emerald, min_count: 2, max_count: 4, chance: 0.65}
+  form_line:
+    good: "Hah! I wrestled a bear this morning and won!"
+    bad: "Too much mead last night... speak softly."
   encounter_line:
     - Hah! A warm-blooded traveler dares the frozen north! Test your shield against Bjorn's frost-axe!
     - Snow crunches under Rimehoof! Raise your steel and show a northern Jarl your worth!
@@ -1825,6 +1931,9 @@ npcs:
   chat_color: green
   icon: 🌿
   tier: 3
+  difficulty: hard
+  power_factor: 1.05
+  pvp_health: 34
   spawn_weight: 26
   spawn_cooldown_sec: 1800
   is_bandit: true
@@ -1843,11 +1952,12 @@ npcs:
     legs: minecraft:iron_leggings[minecraft:enchantments={"minecraft:protection":2}]
     feet: minecraft:iron_boots[minecraft:enchantments={"minecraft:feather_falling":4,"minecraft:protection":2}]
     mainhand: minecraft:iron_sword[minecraft:enchantments={"minecraft:sharpness":3}]
+    offhand: minecraft:shield
   hotbar:
-    hotbar.1: minecraft:bow[minecraft:enchantments={"minecraft:power":2,"minecraft:punch":1}]
+    hotbar.1: minecraft:bow[minecraft:enchantments={"minecraft:power":2}]
     hotbar.2: minecraft:golden_apple 2
     hotbar.4: minecraft:ender_pearl 2
-    hotbar.5: minecraft:crossbow[minecraft:enchantments={"minecraft:multishot":1,"minecraft:quick_charge":2}]
+    hotbar.5: minecraft:crossbow[minecraft:enchantments={"minecraft:quick_charge":2}]
     hotbar.6: minecraft:cobweb 2
     inventory.0: minecraft:tipped_arrow[minecraft:potion_contents={potion:"minecraft:poison"}] 20
     inventory.1: minecraft:arrow 32
@@ -1871,6 +1981,9 @@ npcs:
   - {item: minecraft:wild_armor_trim_smithing_template, min_count: 1, max_count: 1, chance: 0.16}
   - {item: minecraft:slime_ball, min_count: 2, max_count: 5, chance: 0.55}
   - {item: minecraft:emerald, min_count: 2, max_count: 4, chance: 0.70}
+  form_line:
+    good: "The jungle whispers every step you take."
+    bad: "A fever from the swamp... I still see two of you."
   encounter_line:
     - Shhh... you stepped beneath my canopy! Slip away quietly, or feel venom-tipped bolts!
     - Too loud for the undergrowth, traveler — turn back or outrun Kiana's crossbow!
@@ -1900,8 +2013,12 @@ npcs:
   chat_color: dark_green
   icon: 🧪
   tier: 3
+  difficulty: easy
+  power_factor: 1.41
+  pvp_health: 40
   spawn_weight: 26
   spawn_cooldown_sec: 1800
+  mate_falls: flee
   is_bandit: true
   initial_stance: warning
   max_health: 36
@@ -1920,7 +2037,7 @@ npcs:
     mainhand: minecraft:iron_sword[minecraft:enchantments={"minecraft:sharpness":3}]
     offhand: minecraft:shield
   hotbar:
-    hotbar.1: minecraft:splash_potion[minecraft:max_stack_size=8,minecraft:potion_contents={potion:"minecraft:poison"}] 4
+    hotbar.1: minecraft:splash_potion[minecraft:max_stack_size=8,minecraft:potion_contents={custom_color:5149489,custom_effects:[{id:"minecraft:poison",duration:160}]}] 4
     hotbar.2: minecraft:splash_potion[minecraft:max_stack_size=8,minecraft:potion_contents={potion:"minecraft:slowness"}] 4
     hotbar.4: minecraft:golden_apple 2
     hotbar.7: minecraft:milk_bucket 1
@@ -1938,6 +2055,9 @@ npcs:
   - {item: minecraft:fermented_spider_eye, min_count: 1, max_count: 3, chance: 0.55}
   - {item: minecraft:slime_ball, min_count: 2, max_count: 5, chance: 0.65}
   - {item: minecraft:emerald, min_count: 2, max_count: 4, chance: 0.65}
+  form_line:
+    good: "My brew came out strong today. Very strong."
+    bad: "I tested the wrong mushroom. The trees are waving."
   encounter_line:
     - Hehehe... fresh test subject wading into my mire! Wade back out or sample my finest venom!
     - Don't step in the bubbles — Sylas hates muddy boots! Dry land or flasks, traveler?
@@ -1953,6 +2073,409 @@ npcs:
     RETURN STRICTLY JSON:
     {"speech": "...", "emotion": "warning|amused|hostile", "action": {"tool": "none|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}'
 
+- id: pip
+  mc_name: Pip
+  skin_source: TBD_PIP
+  combat_style: squire
+  dimension: minecraft:overworld
+  biomes:
+  - plains
+  - forest
+  - meadow
+  display_name: Pip the Runaway Squire
+  title: Runaway Squire (Tier 1 • Eager)
+  chat_color: green
+  icon: 🗡
+  tier: 1
+  difficulty: easy
+  spawn_weight: 30
+  spawn_cooldown_sec: 1800
+  preferred_time: day
+  power_factor: 1.88
+  growth: 0.0
+  pvp_health: 70
+  greets_recruits: true
+  yields_at: 25
+  daily_win: true
+  is_bandit: true
+  initial_stance: warning
+  max_health: 22
+  player_move_speed: 0.102
+  player_attack_damage: 1.0
+  knockback_resistance: 0.0
+  bonus_armor: 1.0
+  triggers:
+  - '@pip'
+  - pip
+  equipment:
+    head: minecraft:leather_helmet
+    chest: minecraft:leather_chestplate
+    legs: minecraft:leather_leggings
+    feet: minecraft:leather_boots
+    mainhand: minecraft:stone_sword
+  hotbar: {}
+  gear_drops:
+  - item: minecraft:iron_sword
+    chance: 0.12
+    min_durability_pct: 0.25
+    max_durability_pct: 0.6
+    max_enchants: 1
+    enchant_pool:
+    - {id: minecraft:unbreaking, min_level: 1, max_level: 2, chance: 0.7}
+  - item: minecraft:shield
+    chance: 0.15
+    min_durability_pct: 0.3
+    max_durability_pct: 0.7
+    max_enchants: 1
+    enchant_pool:
+    - {id: minecraft:unbreaking, min_level: 1, max_level: 1, chance: 0.5}
+  misc_drops:
+  - {item: minecraft:bread, min_count: 2, max_count: 4, chance: 0.80}
+  - {item: minecraft:iron_ingot, min_count: 1, max_count: 3, chance: 0.55}
+  - {item: minecraft:arrow, min_count: 4, max_count: 8, chance: 0.50}
+  - {item: minecraft:emerald, min_count: 1, max_count: 2, chance: 0.50}
+  form_line:
+    good: "I practised on a fence post all morning. I won!"
+    bad: "I ate a whole pie before this. Bad idea."
+  encounter_line:
+    - Halt! I am Sir... well, just Pip. But I shall be a knight, and thou shalt be my first foe! Watch my sword!
+    - Aha, a real opponent! I warn thee, I always shout before I strike. Wait, should I have told thee that?
+    - En garde! My master says I leap too far and breathe too hard. Prove him wrong with me!
+  surrender_line:
+    - I yield, I yield! Puff... that was the best fight of my life!
+    - Mercy! Puff... keep the bread, I have eaten enough of it!
+    - Enough! Thou hast won fair. I shall tell my master I tripped.
+  death_line:
+    - Oof... tell my master... I almost had him...
+    - So this is what losing feels like... ow...
+    - Puff... I should have practised more...
+  fallback_speech: I am Pip, and one day a knight! Stand and face me, or walk on, and I shall count it as my win!
+  system_prompt: 'You are Pip, a runaway squire of about seventeen who dreams of knighthood: brave, clumsy, honest, always out of breath (Tier 1 Squire).
+    - Reply in English with a cheerful, breathless fantasy tone (1 short sentence, <= 130 chars).
+    - Never mention game commands. Allowed tools: `none`, `escalate_combat`, `stand_down`.
+    RETURN STRICTLY JSON:
+    {"speech": "...", "emotion": "amused|warning|hostile", "action": {"tool": "none|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}'
+  combat_lines:
+    BIG_HIT:
+      - "Ow! My master never hits that hard!"
+      - "That one counted, {player}!"
+    NPC_LOW:
+      - "Puff... my arms are made of porridge..."
+      - "Is it always this long, a fight?"
+- id: rosalind
+  mc_name: Rosalind
+  skin_source: TBD_ROSALIND
+  combat_style: swordsman
+  dimension: minecraft:overworld
+  display_name: Lady Rosalind Vane
+  title: Duelist of the Open Road (Tier 3 • Honorable)
+  chat_color: light_purple
+  icon: ⚔
+  tier: 3
+  difficulty: medium
+  spawn_weight: 24
+  spawn_cooldown_sec: 2400
+  power_factor: 0.92
+  growth: 0.0
+  offers_duel: true
+  daily_win: true
+  is_bandit: true
+  initial_stance: friendly
+  max_health: 32
+  player_move_speed: 0.105
+  player_attack_damage: 1.5
+  knockback_resistance: 0.15
+  bonus_armor: 2.0
+  triggers:
+  - '@rosalind'
+  - rosalind
+  equipment:
+    head: minecraft:iron_helmet
+    chest: minecraft:iron_chestplate
+    legs: minecraft:iron_leggings
+    feet: minecraft:iron_boots
+    mainhand: minecraft:iron_sword[minecraft:enchantments={"minecraft:sharpness":1}]
+    offhand: minecraft:shield
+  hotbar:
+    hotbar.2: minecraft:golden_apple 1
+  gear_drops:
+  - item: minecraft:iron_sword
+    chance: 0.14
+    min_durability_pct: 0.3
+    max_durability_pct: 0.65
+    max_enchants: 2
+    enchant_pool:
+    - {id: minecraft:sharpness, min_level: 1, max_level: 3, chance: 0.8}
+    - {id: minecraft:sweeping_edge, min_level: 1, max_level: 2, chance: 0.5}
+  misc_drops:
+  - {item: minecraft:emerald, min_count: 2, max_count: 4, chance: 0.80}
+  - {item: minecraft:experience_bottle, min_count: 1, max_count: 3, chance: 0.60}
+  - {item: minecraft:rose_bush, min_count: 1, max_count: 1, chance: 0.70}
+  - {item: minecraft:golden_apple, min_count: 1, max_count: 1, chance: 0.15}
+  form_line:
+    good: "My wrist is light today. Mind thyself."
+    bad: "Forgive me, I slept in the saddle. My guard is low."
+  encounter_line:
+    - Well met! I am Lady Rosalind. I collect good duels, not lives. Wilt thou cross blades with me? Nobody dies.
+    - Hold, traveler! No harm meant. I seek an honest duel to the last breath but one. Art thou willing?
+    - A fair day for it! One duel, steel for steel, and we both walk away. What sayest thou?
+  duel_won:
+    - Beautifully done, {player}! I shall boast of losing to thee.
+    - Touched, and touched again! The day is thine, {player}.
+  duel_lost:
+    - Up with thee, {player}. That was closer than it felt. Again, another day?
+    - Mine, this time. Thou hast a good eye, {player}. Teach thy feet to follow it.
+  duel_refused:
+    - As thou wilt, {player}. No shame in a quiet road. Farewell!
+    - Another day, then. The offer keeps better than bread.
+  death_line:
+    - So... not every road is honest...
+    - I asked for a duel... not for this...
+    - Remember me kinder than this, stranger...
+  fallback_speech: A duel, traveler? Steel for steel, and we both walk away. Say 'yes' and draw, or 'no' and go in peace.
+  system_prompt: 'You are Lady Rosalind Vane, a gracious wandering duelist who only fights by agreement and never kills (Tier 3 Duelist).
+    - Reply in English with a warm, courtly fantasy tone (1 short sentence, <= 130 chars).
+    - Never mention game commands. A duel starts only when the player says yes. Allowed tools: `none`, `stand_down`.
+    RETURN STRICTLY JSON:
+    {"speech": "...", "emotion": "friendly|amused", "action": {"tool": "none|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}'
+  combat_lines:
+    BIG_HIT:
+      - "Oh, well struck, {player}!"
+      - "That shall leave a fine mark!"
+    NPC_LOW:
+      - "Now it becomes interesting!"
+      - "Press on, {player}, do not spare me!"
+- id: talon
+  mc_name: Talon
+  skin_source: TBD_TALON
+  combat_style: smasher
+  dimension: minecraft:overworld
+  biomes:
+  - windswept
+  - peaks
+  - slopes
+  - stony
+  - cherry_grove
+  display_name: Talon of the High Crags
+  title: Crag Breaker (Tier 4 • Mountains)
+  chat_color: gray
+  icon: 🔨
+  tier: 4
+  difficulty: hard
+  power_factor: 0.95
+  growth: 0.1
+  pvp_health: 32
+  spawn_weight: 26
+  spawn_cooldown_sec: 1800
+  is_bandit: true
+  initial_stance: warning
+  max_health: 42
+  player_move_speed: 0.108
+  player_attack_damage: 2.2
+  knockback_resistance: 0.35
+  bonus_armor: 3.0
+  triggers:
+  - '@talon'
+  - talon
+  equipment:
+    head: minecraft:iron_helmet[minecraft:enchantments={"minecraft:protection":2}]
+    chest: minecraft:iron_chestplate[minecraft:enchantments={"minecraft:protection":2}]
+    legs: minecraft:iron_leggings[minecraft:enchantments={"minecraft:protection":2}]
+    feet: minecraft:iron_boots[minecraft:enchantments={"minecraft:protection":2,"minecraft:feather_falling":4}]
+    mainhand: minecraft:iron_axe[minecraft:enchantments={"minecraft:sharpness":2}]
+  hotbar:
+    hotbar.2: minecraft:golden_apple 2
+    hotbar.5: minecraft:mace
+  gear_drops:
+  - item: minecraft:diamond_boots
+    chance: 0.12
+    min_durability_pct: 0.22
+    max_durability_pct: 0.52
+    max_enchants: 2
+    enchant_pool:
+    - {id: minecraft:feather_falling, min_level: 2, max_level: 4, chance: 0.9}
+    - {id: minecraft:protection, min_level: 1, max_level: 3, chance: 0.6}
+  misc_drops:
+  - {item: minecraft:wind_charge, min_count: 4, max_count: 10, chance: 0.75}
+  - {item: minecraft:breeze_rod, min_count: 1, max_count: 2, chance: 0.35}
+  - {item: minecraft:emerald, min_count: 3, max_count: 6, chance: 0.70}
+  - {item: minecraft:feather, min_count: 3, max_count: 8, chance: 0.60}
+  form_line:
+    good: "The wind is with me. Look up, little one."
+    bad: "My knees ache. The rock was harder last night."
+  encounter_line:
+    - Small thing, you stand where I land. Move your feet, or I shall come down on them.
+    - You climbed far to be flattened. I crouch, I leap, you break. Go down while you can walk.
+    - The crags are mine. Hear the wind hold its breath? That is me, about to jump.
+  death_line:
+    - The ground... it finally hit back...
+    - Falling... I always knew it would be the last one...
+    - You stepped aside... nobody steps aside...
+  fallback_speech: I leap, you break. Go down from my crags, or look up and be quick!
+  system_prompt: 'You are Talon, a terse mountain fighter who leaps from the crags with a great mace (Tier 4 Crag Breaker).
+    - Reply in English with a blunt, windswept fantasy tone (1 short sentence, <= 130 chars).
+    - Never mention game commands. Allowed tools: `none`, `escalate_combat`, `stand_down`.
+    RETURN STRICTLY JSON:
+    {"speech": "...", "emotion": "warning|hostile", "action": {"tool": "none|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}'
+  combat_lines:
+    BIG_HIT:
+      - "Hm. That one had weight."
+      - "Good arm. Slow feet?"
+    NPC_LOW:
+      - "The crag... still stands..."
+      - "One more leap. One is enough."
+- id: brute
+  mc_name: Brute
+  skin_source: TBD_BRUTE
+  combat_style: bruiser
+  dimension: minecraft:overworld
+  display_name: Brute
+  title: Half of a Bad Pair (Tier 3 • Loud)
+  chat_color: dark_red
+  icon: 🪓
+  tier: 3
+  difficulty: hard
+  spawn_weight: 22
+  spawn_cooldown_sec: 2400
+  power_factor: 1.27
+  growth: 0.05
+  pvp_health: 78
+  partner: doc
+  mate_falls: surrender
+  is_bandit: true
+  initial_stance: warning
+  max_health: 38
+  player_move_speed: 0.104
+  player_attack_damage: 2.0
+  knockback_resistance: 0.35
+  bonus_armor: 2.5
+  triggers:
+  - '@brute'
+  - brute
+  equipment:
+    head: minecraft:chainmail_helmet
+    chest: minecraft:iron_chestplate
+    legs: minecraft:chainmail_leggings
+    feet: minecraft:iron_boots
+    mainhand: minecraft:iron_axe[minecraft:enchantments={"minecraft:sharpness":1}]
+  hotbar:
+    hotbar.2: minecraft:golden_apple 1
+  gear_drops:
+  - item: minecraft:iron_axe
+    chance: 0.14
+    min_durability_pct: 0.2
+    max_durability_pct: 0.55
+    max_enchants: 2
+    enchant_pool:
+    - {id: minecraft:sharpness, min_level: 1, max_level: 3, chance: 0.8}
+    - {id: minecraft:efficiency, min_level: 2, max_level: 3, chance: 0.5}
+  misc_drops:
+  - {item: minecraft:cooked_porkchop, min_count: 2, max_count: 5, chance: 0.75}
+  - {item: minecraft:iron_ingot, min_count: 2, max_count: 5, chance: 0.60}
+  - {item: minecraft:emerald, min_count: 2, max_count: 4, chance: 0.60}
+  form_line:
+    good: "Brute ate two pigs. Brute feels great!"
+    bad: "Brute's tooth hurts. Doc says wait. Brute hates wait."
+  encounter_line:
+    - Doc! DOC! Look, a small one! Can Brute hit it? Doc says count to ten first. Brute only counts to three.
+    - Brute swings, Doc mends. That is the plan. Brute likes the plan!
+    - You go away, or Brute lifts the axe. Everybody sees when Brute lifts the axe. Nobody leaves.
+  surrender_line:
+    - Doc? DOC! No... Brute stops. You win. Brute carries Doc home.
+    - Brute puts the axe down. No fun without Doc.
+  death_line:
+    - Doc... it hurts... fix it...
+    - Brute... needs a nap...
+    - Tell Doc... good plan... bad luck...
+  fallback_speech: Brute swings, Doc mends! Go away, small one, or Brute lifts the axe!
+  system_prompt: 'You are Brute, a huge, simple, loyal axeman who does nothing without his friend Doc and speaks of himself as Brute (Tier 3).
+    - Reply in English with short, childlike, loud sentences (1 sentence, <= 130 chars).
+    - Never mention game commands. Allowed tools: `none`, `escalate_combat`, `stand_down`.
+    RETURN STRICTLY JSON:
+    {"speech": "...", "emotion": "warning|amused|hostile", "action": {"tool": "none|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}'
+  combat_lines:
+    BIG_HIT:
+      - "OW! Doc, it bites!"
+      - "Brute felt that one!"
+    NPC_LOW:
+      - "Doc! Brute is leaking!"
+      - "Doc... the red stuff again..."
+- id: doc
+  mc_name: Doc
+  skin_source: TBD_DOC
+  combat_style: cleric
+  dimension: minecraft:overworld
+  display_name: Doc
+  title: The Clever Half (Tier 3 • Dry)
+  chat_color: white
+  icon: ⚗
+  tier: 3
+  difficulty: hard
+  spawn_weight: 0
+  squad_only: true
+  power_factor: 1.27
+  growth: 0.05
+  pvp_health: 52
+  partner: brute
+  mate_falls: surrender
+  is_bandit: true
+  initial_stance: warning
+  max_health: 28
+  player_move_speed: 0.104
+  player_attack_damage: 1.2
+  knockback_resistance: 0.1
+  bonus_armor: 1.5
+  triggers:
+  - '@doc'
+  - doc
+  equipment:
+    head: minecraft:leather_helmet
+    chest: minecraft:chainmail_chestplate
+    legs: minecraft:leather_leggings
+    feet: minecraft:chainmail_boots
+    mainhand: minecraft:iron_sword
+  hotbar:
+    hotbar.1: minecraft:splash_potion[minecraft:max_stack_size=8,minecraft:potion_contents={potion:"minecraft:healing"}] 4
+  gear_drops:
+  - item: minecraft:chainmail_chestplate
+    chance: 0.12
+    min_durability_pct: 0.25
+    max_durability_pct: 0.55
+    max_enchants: 1
+    enchant_pool:
+    - {id: minecraft:protection, min_level: 1, max_level: 2, chance: 0.7}
+  misc_drops:
+  - {item: minecraft:glistering_melon_slice, min_count: 1, max_count: 3, chance: 0.65}
+  - {item: minecraft:paper, min_count: 3, max_count: 8, chance: 0.60}
+  - {item: minecraft:nether_wart, min_count: 2, max_count: 4, chance: 0.45}
+  - {item: minecraft:emerald, min_count: 2, max_count: 4, chance: 0.60}
+  form_line:
+    good: "Steady hands and a full bag. Regrettable, for you."
+    bad: "I packed the wrong bag. These are cough drops."
+  encounter_line:
+    - Kindly leave. My colleague gets excited, and I am the one who has to sew.
+    - A word of professional advice, walk on. He swings, I mend, and you do not enjoy it.
+    - Do forgive Brute. He means every bit of it. The road is that way.
+  surrender_line:
+    - Down he goes. No, no, I do not fight. I yield. Pass me that bandage?
+    - That concludes my medical opinion. You win. Let me see to him.
+  death_line:
+    - Physician... heal thyself... how tiresome...
+    - Brute... the blue bottle... no, the other blue one...
+    - My diagnosis... is poor...
+  fallback_speech: He swings, I mend. My advice is to walk on, before he notices you.
+  system_prompt: 'You are Doc, a dry, clever field surgeon who travels with the huge axeman Brute and keeps him alive (Tier 3).
+    - Reply in English with a dry, tired wit (1 sentence, <= 130 chars).
+    - Never mention game commands. Allowed tools: `none`, `escalate_combat`, `stand_down`.
+    RETURN STRICTLY JSON:
+    {"speech": "...", "emotion": "warning|amused|hostile", "action": {"tool": "none|escalate_combat|stand_down", "args": {}}, "reputation_delta": 0, "memory_note": "..."}'
+  combat_lines:
+    BIG_HIT:
+      - "Not the surgeon, {player}! Manners!"
+      - "That will want stitches. Mine."
+    NPC_LOW:
+      - "I appear to be my own patient."
+      - "Brute! A little help, if you please!"
 - id: bram
   mc_name: Bram
   skin_source: lumberjack

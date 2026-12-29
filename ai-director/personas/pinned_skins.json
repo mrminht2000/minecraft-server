@@ -468,5 +468,50 @@
     "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODIxMTIwMDA3MSwKICAicHJvZmlsZUlkIiA6ICI1Y2JjZGVjYTZhMWM0NmJjODdiMWQ1YmVmNGNjOGM4YyIsCiAgInByb2ZpbGVOYW1lIiA6ICJGb3JnZU1hc3RlciIsCiAgInNpZ25hdHVyZVJlcXVpcmVkIiA6IHRydWUsCiAgInRleHR1cmVzIiA6IHsKICAgICJTS0lOIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS9jOWY0ZTQ4NmY3OTYzMzk2NTc5N2I5Nzc0NjI4ZWEyZGNiNTY0ODJmMWVmMDNkZDk0MjZlOGM0YThmOWZmZDZjIgogICAgfQogIH0KfQ==",
     "signature": "GazFUXRdDKTivkHKTpbmMHhS2j5FUhfUZIWj1/IC8CD2JzYA5jJmNFgM3Zb5QndhbCCGDG1KLK8Z0qXoiYmL4In+AyUVOJkYvAELKGEV1aCapS3cMSPzMKF3begTsKfygK68oYgROj3vn/lwIfm+R3Xqnx7O+iWAX4d8kNuHNyXN4rj8jK2qY5gVRgFG8aUgf/3OT4mZJ67mKW7niIuHlDwBnd19E62BRC0r6Ae1hEHOc3mBjM6rtR5p5zdCwOGWDT059ugJ8frFf0FOA1RugzAFkIr86BL2pm2Q8c1WV9wDs+AwIPPQBJfKK/ibPqB/Ch1Cb7vmcSGKvqYl+4OO185Hsp15xQcf6DwF/BtQltfuftUyQLg/46mPjoe+ZWlkG/YnLl2Z54QNi2vAJYcARO6AmTsD+8T0S5N4ZyMyVxCuH1+qHMYaMU2+zB5D8F792SsiFXgCZglpAQpJDSfxe/W7XmhPdCgws5s5PzsD+TIwiLDEWQefpMYeHR45Y7zvZDNEHfY0Xx++pDteshcPe7epXM4CvhLjJEZSe6bN7P1Wbzj85eAzD1+P2MBrYXw12m0dO/hPCtnX83ur1VFDqaeq2Lslt665FhrawHOIi9ZX9N8zsUZfc7gSUoZeczugM7oZ0N3MdRQW6ZW35L796Rmiv0ulGjrYOfIKJaOosqY=",
     "png_file": "ai-director/skins/rurik.png"
+  },
+  "pip": {
+    "mc_name": "Pip",
+    "display_name": "Pip the Runaway Squire",
+    "skin_source": "TBD_PIP",
+    "model": "classic",
+    "texture_url": "https://raw.githubusercontent.com/mrminht2000/minecraft-server/main/ai-director/skins/pip.png",
+    "drawn": true,
+    "png_file": "skins/pip.png"
+  },
+  "rosalind": {
+    "mc_name": "Rosalind",
+    "display_name": "Lady Rosalind Vane",
+    "skin_source": "TBD_ROSALIND",
+    "model": "classic",
+    "texture_url": "https://raw.githubusercontent.com/mrminht2000/minecraft-server/main/ai-director/skins/rosalind.png",
+    "drawn": true,
+    "png_file": "skins/rosalind.png"
+  },
+  "talon": {
+    "mc_name": "Talon",
+    "display_name": "Talon of the High Crags",
+    "skin_source": "TBD_TALON",
+    "model": "classic",
+    "texture_url": "https://raw.githubusercontent.com/mrminht2000/minecraft-server/main/ai-director/skins/talon.png",
+    "drawn": true,
+    "png_file": "skins/talon.png"
+  },
+  "brute": {
+    "mc_name": "Brute",
+    "display_name": "Brute",
+    "skin_source": "TBD_BRUTE",
+    "model": "classic",
+    "texture_url": "https://raw.githubusercontent.com/mrminht2000/minecraft-server/main/ai-director/skins/brute.png",
+    "drawn": true,
+    "png_file": "skins/brute.png"
+  },
+  "doc": {
+    "mc_name": "Doc",
+    "display_name": "Doc",
+    "skin_source": "TBD_DOC",
+    "model": "classic",
+    "texture_url": "https://raw.githubusercontent.com/mrminht2000/minecraft-server/main/ai-director/skins/doc.png",
+    "drawn": true,
+    "png_file": "skins/doc.png"
   }
 }

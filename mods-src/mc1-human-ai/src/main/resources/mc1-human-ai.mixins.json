@@ -25,6 +25,7 @@
     "PlayerListBroadcastMixin",
     "RandomPlayerNpcMixin",
     "SculkShriekerNpcMixin",
+    "SmallFireballNpcMixin",
     "SpawnStateMobCapMixin",
     "TrialSpawnerNpcMixin",
     "VillageSiegeNpcMixin",

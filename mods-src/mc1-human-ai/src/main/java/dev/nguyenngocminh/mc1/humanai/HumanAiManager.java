@@ -20,6 +20,8 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Monster;
@@ -98,9 +100,11 @@ public final class HumanAiManager {
         final ServerLevel level;
         final BlockPos pos;
         final BlockState placedState;
+        final BlockState replacedState;
         int remainingTicks;
 
-        TrackedTempBlock(ServerLevel level, BlockPos pos, BlockState placedState, int remainingTicks) {
+        TrackedTempBlock(ServerLevel level, BlockPos pos, BlockState placedState, BlockState replacedState, int remainingTicks) {
+            this.replacedState = replacedState;
             this.level = level;
             this.pos = pos.immutable();
             this.placedState = placedState;
@@ -152,7 +156,6 @@ public final class HumanAiManager {
             this.remainingTicks = remainingTicks;
             this.nav.lastPos = startPos;
             this.nav.stuckAnchorPos = startPos;
-            this.nav.rescueAnchor = startPos;
         }
     }
 
@@ -260,6 +263,7 @@ public final class HumanAiManager {
 
     private final List<TrackedTempBlock> tempBlocks = new CopyOnWriteArrayList<>();
     private final List<PendingPlacement> pendingPlacements = new CopyOnWriteArrayList<>();
+    private final Map<Entity, UUID> npcTridents = new java.util.HashMap<>(); // thrown and still in the world, by their owner
     private final NpcCampManager campManager = new NpcCampManager();
     private final BuilderJobManager builderManager = new BuilderJobManager();
     private final WorkerContractManager workerManager = new WorkerContractManager();
@@ -272,6 +276,18 @@ public final class HumanAiManager {
     private final NpcNavigator navigator = new NpcNavigator();
     private final NpcIdleLife idleLife = new NpcIdleLife();
     private final SparManager spars = new SparManager(this);
+
+    private final MercyManager mercies = new MercyManager(this);
+
+    private final BoatRaceManager races = new BoatRaceManager(this);
+
+    BoatRaceManager getRaces() {
+        return races;
+    }
+
+    MercyManager getMercies() {
+        return mercies;
+    }
 
     SparManager getSpars() {
         return spars;
@@ -288,6 +304,7 @@ public final class HumanAiManager {
     }
 
     public void cancelNpcWork(MinecraftServer server) {
+        races.stop("");
         spars.stop(""); // the player gets back what he had, before his opponent goes
         builderManager.cancelForSpawnToggle(server);
         workerManager.cancelForSpawnToggle(server);
@@ -408,6 +425,39 @@ public final class HumanAiManager {
         if (!(e instanceof ServerPlayer sp)) return false;
         HumanAiState st = active.get(sp.getScoreboardName().toLowerCase(Locale.ROOT));
         return st != null && !st.isCompanion && st.stance == HumanAiState.Stance.HOSTILE;
+    }
+
+    /** Tricks of this player the NPC has met or heard of: it sees through them in 3 s instead of 8. */
+    public boolean makeWary(MinecraftServer server, String botName, String tricks) {
+        ServerPlayer bot = findOnlinePlayer(server, botName);
+        HumanAiState st = bot == null ? null : active.get(bot.getScoreboardName().toLowerCase(Locale.ROOT));
+        if (st == null) {
+            return false;
+        }
+        for (FightStatePolicy.State s : FightStatePolicy.State.values()) {
+            if (("-" + tricks + "-").contains("-" + s.name() + "-")) {
+                st.patience.learn(s);
+            }
+        }
+        return true;
+    }
+
+    /** The director's own strong moves (auras, summons): it applies the effect when the log says `BIG_MOVE <bot> <kind> LAND`. */
+    public String warnBigMove(MinecraftServer server, String botName, String kind, int ticks) {
+        ServerPlayer bot = findOnlinePlayer(server, botName);
+        HumanAiState st = bot == null ? null : active.get(bot.getScoreboardName().toLowerCase(Locale.ROOT));
+        if (st == null || st.stance != HumanAiState.Stance.HOSTILE || st.targetUuid == null) {
+            return "ERR no_fight";
+        }
+        if (st.bigMove.isWindingUp()) {
+            return "ERR busy";
+        }
+        ServerPlayer foe = server.getPlayerList().getPlayer(st.targetUuid);
+        if (foe == null || HumanAiController.isLeftAlone(st, foe, serverTick)) {
+            return "ERR traveller";
+        }
+        return HumanAiController.warnBefore(bot, st, ticks, kind) == BigMovePolicy.Phase.WAIT
+                ? "WARN_OK " + bot.getScoreboardName() + " " + kind + " AT " + foe.getScoreboardName() : "ERR too_soon";
     }
 
     /** HP.3: Cave-safe same-Y-level Shadow Blink (6-10m from bot, >=5m from target; replaces spreadplayers!). */
@@ -568,6 +618,7 @@ public final class HumanAiManager {
 
     public void onServerStopping(MinecraftServer server) {
         spars.stop("");
+        races.stop("");
         campManager.teardownAll();
         revertAllTempBlocks();
         idleLife.onServerStopping(server);
@@ -582,7 +633,7 @@ public final class HumanAiManager {
             try {
                 BlockState cur = tb.level.getBlockState(tb.pos);
                 if (cur.is(tb.placedState.getBlock())) {
-                    tb.level.setBlockAndUpdate(tb.pos, Blocks.AIR.defaultBlockState());
+                    tb.level.setBlockAndUpdate(tb.pos, tb.replacedState);
                 }
             } catch (Exception ignored) {
             }
@@ -1288,13 +1339,20 @@ public final class HumanAiManager {
             // Nobody walks off while a customer has the trade window open
             Villager backing = findBackingVillager(bot.level(), merchantBindings.get(key), bot);
             if (backing != null && backing.getTradingPlayer() != null) return false;
+            MerchantWalkState walk = merchantWalks.get(key);
+            if (walk != null && target.getUUID().equals(walk.targetUuid)) {
+                walk.remainingTicks = 300; // asked again: he keeps what he knows about the way
+                return true;
+            }
             merchantWalks.put(key, new MerchantWalkState(target.getUUID(), 300, bot.position()));
             return true;
         }
         HumanAiState state = active.get(key);
         if (state != null) {
+            boolean again = state.walkRequestTicks > 0 && target.getUUID().equals(state.walkRequestTargetUuid);
             state.walkRequestTargetUuid = target.getUUID();
             state.walkRequestTicks = 300;
+            if (again) return true;
             state.navPath = List.of();
             state.navIndex = 0;
             state.lastPathTick = -100L;
@@ -1322,7 +1380,7 @@ public final class HumanAiManager {
         for (String key : new ArrayList<>(merchantWalks.keySet())) {
             MerchantWalkState ws = merchantWalks.get(key);
             if (ws == null) continue;
-            ws.remainingTicks--;
+            if (!ws.nav.way.busy()) ws.remainingTicks--;
 
             ServerPlayer bot = findOnlinePlayer(server, key);
             if (bot == null || bot.isRemoved() || !bot.isAlive() || !(bot instanceof ServerPlayerInterface spi)) {
@@ -1878,13 +1936,13 @@ public final class HumanAiManager {
     /** Safely place a temporary combat block (Cobweb/Water) and auto-clean it back to Air! */
     public boolean placeTempBlock(ServerLevel level, BlockPos pos, BlockState stateToPlace, int durationTicks) {
         BlockState existing = level.getBlockState(pos);
-        if (!existing.isAir()) {
+        if (!(existing.isAir() || existing.is(Blocks.WATER)) || TrialArena.holds(level, pos)) {
             return false;
         }
         if (!level.setBlockAndUpdate(pos, stateToPlace)) {
             return false;
         }
-        tempBlocks.add(new TrackedTempBlock(level, pos, stateToPlace, Math.clamp(durationTicks, 15, 260)));
+        tempBlocks.add(new TrackedTempBlock(level, pos, stateToPlace, existing, Math.clamp(durationTicks, 15, 260)));
         return true;
     }
 
@@ -1898,7 +1956,7 @@ public final class HumanAiManager {
                 try {
                     BlockState cur = tb.level.getBlockState(tb.pos);
                     if (cur.is(tb.placedState.getBlock())) {
-                        tb.level.setBlockAndUpdate(tb.pos, Blocks.AIR.defaultBlockState());
+                        tb.level.setBlockAndUpdate(tb.pos, tb.replacedState);
                     }
                 } catch (Exception ignored) {
                 }
@@ -2104,6 +2162,95 @@ public final class HumanAiManager {
         return false;
     }
 
+    /** True: the other one of his pair is at close range now. */
+    boolean waitsForMate(ServerPlayer bot, HumanAiState st, long tick) {
+        ServerPlayer mate = pairMate(bot, st);
+        if (mate == null) return false;
+        HumanAiState other = getState(mate.getScoreboardName());
+        return SquadPolicy.waits(st.key, bot.getHealth() / bot.getMaxHealth(), backs(st),
+                other.key, mate.getHealth() / mate.getMaxHealth(), backs(other), tick);
+    }
+
+    /** In a pair with somebody else, and it is his turn. */
+    boolean isInFront(ServerPlayer bot, HumanAiState st) {
+        return pairMate(bot, st) != null && !waitsForMate(bot, st, serverTick);
+    }
+
+    private static boolean backs(HumanAiState st) {
+        return st.style.prefersBow || st.style == CombatStyle.CLERIC;
+    }
+
+    private ServerPlayer pairMate(ServerPlayer bot, HumanAiState st) {
+        String squad = st.policy.squadId;
+        if (squad == null || !squad.startsWith(SquadPolicy.PAIR)) return null;
+        for (ServerPlayer p : bot.level().players()) {
+            HumanAiState other = p == bot || !p.isAlive() ? null : getState(p.getScoreboardName());
+            if (other != null && squad.equals(other.policy.squadId) && !other.surrendered && other.walkingAwayTicks == 0
+                    && other.stance == HumanAiState.Stance.HOSTILE && p.distanceTo(bot) < 40.0) {
+                return p;
+            }
+        }
+        return null;
+    }
+
+    String setYield(String botName, int percent) {
+        HumanAiState st = getState(botName);
+        if (st == null) return "ERR no_npc";
+        st.yieldShare = Math.max(0, Math.min(90, percent)) / 100.0f;
+        return "YIELD_SET";
+    }
+
+    String setPeaceful(String botName, boolean on) {
+        HumanAiState st = getState(botName);
+        if (st == null) return "ERR no_npc";
+        st.peaceful = on;
+        return "PEACEFUL " + on;
+    }
+
+    /** The director ends his part of the fight: he gives up (`surrender`) or takes to his heels. */
+    String endFight(MinecraftServer server, String botName, String reason) {
+        ServerPlayer bot = findOnlinePlayer(server, botName);
+        HumanAiState st = getState(botName);
+        if (bot == null || st == null || st.surrendered) return "ERR no_npc";
+        if (reason.equals("surrender")) {
+            surrender(st, bot, null, false);
+        } else {
+            walkOff(st, st.targetName, reason);
+        }
+        return "FIGHT_ENDED";
+    }
+
+    /** Beaten without dying: the same report as a kill, then he walks off and nothing touches him any more. */
+    private void surrender(HumanAiState st, ServerPlayer bot, ServerPlayer by, boolean lastByAlly) {
+        st.surrendered = true;
+        boolean fair = st.telemetry.playerMeleeDmg + st.telemetry.playerRangedDmg > st.telemetry.playerOtherDmg;
+        String winner = by != null ? by.getScoreboardName() : st.targetName == null || st.targetName.isBlank() ? "unknown" : st.targetName;
+        if (!st.telemetry.reportSent && !winner.equals("unknown")) {
+            st.telemetry.reportSent = true;
+            LOGGER.info("[MC1-HUMAN-AI] MATCH_REPORT {}", st.telemetry.toJson(st.botName, winner, false, serverTick,
+                    HumanAiController.countHotbarItem(bot, Items.GOLDEN_APPLE), st.policy.adaptationLevel));
+        }
+        LOGGER.info("[MC1-HUMAN-AI] FIGHT_SHARES {}", st.shares.toJson(st.botName, by == null ? "" : winner, lastByAlly));
+        LOGGER.info(String.format(Locale.ROOT, "[MC1-HUMAN-AI] SURRENDERED %s TO %s MODE %s AT %.2f %.2f %.2f DIM %s",
+                st.botName, winner, fair ? "FULL" : "BASIC_ONLY", bot.getX(), bot.getY(), bot.getZ(),
+                bot.level().dimension().identifier().toString()));
+        bot.stopRiding();
+        bot.getInventory().clearContent();
+        bot.clearFire();
+        walkOff(st, winner, "surrender");
+    }
+
+    private void walkOff(HumanAiState st, String from, String reason) {
+        st.blowTicks = 0;
+        st.windedTicks = 0;
+        st.maceLeapTicks = 0;
+        st.walkingAwayTicks = HpCombatPolicy.WALK_AWAY_TICKS;
+        st.walkAwayStartTick = serverTick + 1L;
+        st.walkAwayTargetName = from == null ? "" : from;
+        st.walkAwayReason = reason;
+        st.stance = HumanAiState.Stance.HOSTILE; // the walk away is part of that state
+    }
+
     /** Squad Frontline Swap: returns an injured/retreating squadmate who needs a teammate to peel/intercept! */
     public ServerPlayer findRetreatingSquadmate(ServerPlayer self, String squadId, double maxRange) {
         if (squadId == null || squadId.isBlank()) {
@@ -2158,6 +2305,7 @@ public final class HumanAiManager {
         for (HumanAiState st : active.values()) {
             if (squadId.equals(st.policy.squadId)) {
                 st.threatTable.seedIfAbsent(attacker.getUUID(), 1.0);
+                if (HpCombatPolicy.LEAVE_AFTER_VICTORY.equals(st.walkAwayReason)) st.walkingAwayTicks = 0; // one struck, all fight
                 // Phase I5: alert squadmates to HOSTILE without hijacking an already valid target!
                 if (st.stance != HumanAiState.Stance.HOSTILE || st.targetUuid == null) {
                     st.targetUuid = attacker.getUUID();
@@ -2436,8 +2584,33 @@ public final class HumanAiManager {
         }
     }
 
+    /** What an NPC shoots or throws is part of its kit: nobody picks it up. A loyal trident still flies back to it. */
+    public void onProjectileLoaded(Entity e) {
+        if (e instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow a
+                && a.getOwner() instanceof ServerPlayer p && NpcSpawnNeutrality.isNpc(p)) {
+            a.pickup = net.minecraft.world.entity.projectile.arrow.AbstractArrow.Pickup.DISALLOWED;
+            if (a instanceof net.minecraft.world.entity.projectile.arrow.ThrownTrident) {
+                npcTridents.put(a, p.getUUID());
+            }
+        }
+    }
+
+    /** The trident of an NPC that died or left goes with it. */
+    private void clearTridents(MinecraftServer server) {
+        npcTridents.entrySet().removeIf(e -> {
+            ServerPlayer owner = server.getPlayerList().getPlayer(e.getValue());
+            if (!e.getKey().isRemoved() && (owner == null || !owner.isAlive())) {
+                e.getKey().discard();
+            }
+            return e.getKey().isRemoved();
+        });
+    }
+
     public void tick(MinecraftServer server) {
         serverTick++;
+        clearTridents(server);
+        mercies.tick();
+        races.tick();
         spars.tick(); // also while NPCs are switched off: the rest after a duel, when nothing hurts him, must end
         if (spawnControl.policy.suppressed()) {
             if (serverTick % 20L == 0L) {
@@ -3142,7 +3315,22 @@ public final class HumanAiManager {
     // Damage & Death Hooks (Instant Provocation + Telemetry + Nemesis Victory!)
     // =========================================================================
     public boolean onAllowDamage(LivingEntity entity, DamageSource source, float amount) {
-        return spars.allowDamage(entity, source, amount) && !isCompanionHittingFriend(entity, source);
+        return spars.allowDamage(entity, source, amount) && !isCompanionHittingFriend(entity, source)
+                && mercies.allowDamage(entity, source) && !isOutOfTheFight(entity, source);
+    }
+
+    /** Who has given up is left alone by everybody; who came to offer a duel takes a blow as the answer. */
+    private boolean isOutOfTheFight(LivingEntity entity, DamageSource source) {
+        if (!(entity instanceof ServerPlayer bot) || !(bot instanceof EntityPlayerMPFake)) return false;
+        HumanAiState st = getState(bot.getScoreboardName());
+        if (st == null) return false;
+        if (st.surrendered) return !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
+        if (!st.peaceful || spars.isSparring(bot) || !(source.getEntity() instanceof ServerPlayer by) || isFakeOrManagedPlayer(by)) return false;
+        if (serverTick - st.lastFriendlyWarningTick > 40L) {
+            st.lastFriendlyWarningTick = serverTick;
+            LOGGER.info("[MC1-HUMAN-AI] DUEL_STRUCK {} BY {}", st.botName, by.getScoreboardName());
+        }
+        return true;
     }
 
     /** The sweep of a companion's sword or a stray arrow never hurts its employer, nor other people unless that is switched on. */
@@ -3219,7 +3407,7 @@ public final class HumanAiManager {
         } else if (attacker instanceof TamableAnimal pet && pet.getOwner() instanceof ServerPlayer owner && !isFakeOrManagedPlayer(owner)) {
             attributedPlayer = owner;
             viaPet = true;
-        } else if (attacker == null && msgId != null && msgId.toLowerCase(Locale.ROOT).contains("explosion")) {
+        } else if (attacker == null && CombatTelemetry.isExplosion(msgId)) {
             ServerPlayer suspect = findNearestSurvivalPlayer(victim, 10.5);
             if (suspect != null) {
                 attributedPlayer = suspect;
@@ -3249,6 +3437,7 @@ public final class HumanAiManager {
                     attSt.telemetry.botDamageDealt += damageTaken;
                     attSt.telemetry.botHitsLanded++;
                     attSt.lastBotHitTick = serverTick;
+                    attSt.lastBlowTick = serverTick;
                     attSt.lastCombatDamageTick = serverTick;
                     attSt.unretaliatedDmgAccum = 0.0f;
                     attSt.tacticRotationIdx = 0;
@@ -3286,7 +3475,25 @@ public final class HumanAiManager {
         // Case 1: Victim is one of our AI Fake Players -> granular DamageType telemetry + anti-cheese + aggro!
         HumanAiState botState = active.get(victimKey);
         if (botState != null) {
-            botState.telemetry.recordDamageType(viaPet ? "wolf_owner" : msgId, damageTaken);
+            if (attacker instanceof ServerPlayer) {
+                botState.telemetry.struckFrom(attacker.distanceTo(victim));
+            }
+            botState.telemetry.recordDamage(viaPet ? "wolf_owner" : msgId, damageTaken);
+            botState.bigMove.onHurt(damageTaken);
+            botState.patience.onHurt(botState.telemetry.state());
+            if (attributedPlayer != null || (attacker != null && attacker.getUUID().equals(botState.testTargetUuid))) {
+                botState.lastBlowTick = serverTick;
+            }
+            countShare(botState, victim, attributedPlayer, attacker, damageTaken);
+            if (botState.yieldShare > 0.0f && !botState.surrendered && !spars.isSparring(victim) && victim.isAlive()
+                    && victim.getHealth() <= victim.getMaxHealth() * botState.yieldShare) {
+                ServerPlayer by = attributedPlayer != null ? attributedPlayer : employerOf(attacker);
+                if (by != null) { // booked here, because the rest of this method is skipped
+                    botState.telemetry.playerMeleeDmg += attributedPlayer != null ? damageTaken : 0.0f;
+                    surrender(botState, victim, by, attributedPlayer == null);
+                    return;
+                }
+            }
             if (victim.isOnFire()) {
                 botState.telemetry.usedFire = true;
             }
@@ -3340,6 +3547,7 @@ public final class HumanAiManager {
                             botState.telemetry.playerMeleeDmg += damageTaken;
                         }
                     }
+                    mercies.onBlow(botState, attributedPlayer);
                     HumanAiState.Stance oldStance = botState.stance;
                     if (!botState.isCompanion && oldStance == HumanAiState.Stance.PATROL) {
                         // Friendly NPC: a stray blow in a mob fight is forgiven once, the next one soon after is not
@@ -3406,6 +3614,7 @@ public final class HumanAiManager {
                         if (exploited && mult > 0.0f) {
                             float bonus = Math.min(8.0f, damageTaken * mult);
                             float newHp = Math.max(0.5f, victim.getHealth() - bonus);
+                            botState.shares.addOwn(attributedPlayer.getScoreboardName(), victim.getHealth() - newHp);
                             victim.setHealth(newHp);
                             attributedPlayer.sendSystemMessage(
                                     net.minecraft.network.chat.Component.literal("✦ Weakness exploited!")
@@ -3441,6 +3650,7 @@ public final class HumanAiManager {
                     st.telemetry.botDamageDealt += damageTaken;
                     st.telemetry.botHitsLanded++;
                     st.lastBotHitTick = serverTick;
+                    st.lastBlowTick = serverTick;
                     st.lastCombatDamageTick = serverTick;
                     st.unretaliatedDmgAccum = 0.0f;
                     st.tacticRotationIdx = 0;
@@ -3453,6 +3663,9 @@ public final class HumanAiManager {
                         st.pendingTickCues.add(HtCombatBarkPolicy.CueCode.COMBO);
                     }
                 }
+            }
+            if (victim.isAlive() && victim.getHealth() <= MercyPolicy.SPARE_HEALTH) {
+                mercies.spares(victim, source, false);
             }
             // Alert any Companion owned by this player to immediately defend them!
             // Companions NEVER attack real players unless MC1_COMPANION_PVP=true AND server PvP is enabled!
@@ -3502,6 +3715,20 @@ public final class HumanAiManager {
             return false;
         }
 
+        HumanAiState givesUp = getState(dying.getScoreboardName());
+        if (givesUp != null && givesUp.yieldShare > 0.0f && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            ServerPlayer by = source.getEntity() instanceof ServerPlayer p && !isFakeOrManagedPlayer(p) ? p : null;
+            ServerPlayer lord = by == null ? employerOf(source.getEntity()) : by;
+            if (lord != null) {
+                double lethal = givesUp.shares.deadlyDamage(damageAmount);
+                countShare(givesUp, dying, by, source.getEntity(), lethal);
+                givesUp.telemetry.playerMeleeDmg += by != null ? (float) lethal : 0.0f;
+                dying.setHealth(1.0f);
+                surrender(givesUp, dying, lord, by == null);
+                return false;
+            }
+        }
+
         // Case A: Managed AI Fake Player died -> auto-revert temporary camp & mount + emit MATCH_REPORT + KILLED
         String key = dying.getScoreboardName().toLowerCase(Locale.ROOT);
         // HP.4: Merchants, Companions & Builders can NEVER die from drowning — emergency blink to dry land!
@@ -3540,12 +3767,22 @@ public final class HumanAiManager {
             double playerDmg = state.telemetry.playerMeleeDmg + state.telemetry.playerRangedDmg;
             double otherDmg = state.telemetry.playerOtherDmg;
             // Include the lethal hit itself (ALLOW_DEATH fires before AFTER_DAMAGE)
-            double lethal = Math.max(0.0, damageAmount);
+            float lethal = FightStatePolicy.deadlyBlow(damageAmount, state.healthSeen);
+            if (src instanceof ServerPlayer) {
+                state.telemetry.struckFrom(src.distanceTo(dying));
+            }
+            state.telemetry.recordKill(source.type().msgId(), lethal);
             if (directPlayerKill) {
                 playerDmg += lethal;
                 killer = ((ServerPlayer) src).getScoreboardName();
+                if (source.getDirectEntity() != null && source.getDirectEntity() != src) {
+                    state.telemetry.playerRangedDmg += lethal;
+                } else {
+                    state.telemetry.playerMeleeDmg += lethal;
+                }
             } else {
                 otherDmg += lethal;
+                state.telemetry.playerOtherDmg += lethal;
                 if (state.targetName != null && !state.targetName.isBlank()) {
                     killer = state.targetName;
                 } else {
@@ -3600,6 +3837,11 @@ public final class HumanAiManager {
                     other.endDuel();
                 }
             }
+            HumanAiState ally = src instanceof ServerPlayer sp ? getState(sp.getScoreboardName()) : null;
+            boolean lastByAlly = ally != null && ally.isCompanion && ally.ownerName != null;
+            countShare(state, dying, directPlayerKill ? (ServerPlayer) src : null, src, state.shares.deadlyDamage(damageAmount));
+            LOGGER.info("[MC1-HUMAN-AI] FIGHT_SHARES {}", state.shares.toJson(
+                    state.botName, directPlayerKill ? killer : lastByAlly ? ally.ownerName : "", lastByAlly));
             String dimId = dying.level().dimension().identifier().toString();
             LOGGER.info(String.format(
                     Locale.ROOT,
@@ -3645,6 +3887,9 @@ public final class HumanAiManager {
             if (holdingTotem && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
                 return true;
             }
+            if (mercies.spares(dying, source, true)) {
+                return false;
+            }
             HumanAiState victor = null;
             Entity src = source.getEntity();
             if (src instanceof ServerPlayer killerBot) {
@@ -3663,18 +3908,14 @@ public final class HumanAiManager {
             }
             if (victor != null) {
                 String victimName = dying.getScoreboardName();
-                double playerFightDmg = victor.telemetry.playerMeleeDmg + victor.telemetry.playerRangedDmg + victor.telemetry.playerOtherDmg;
-                PlayerActivity vAct = playerActivities.get(dying.getUUID());
-                boolean wasStationaryOrAfk = vAct != null && (
-                        vAct.manualAfk
-                        || (serverTick - Math.max(vAct.lastLookTick, vAct.lastChatTick)) >= 30L * 20L
-                        || (serverTick - Math.max(vAct.anchorSinceTick, vAct.lastChatTick)) >= 120L * 20L
-                );
-                boolean unresponsiveDeath = playerFightDmg < 0.5 && wasStationaryOrAfk;
-                if (unresponsiveDeath) {
+                if (isUnresponsive(dying, victor)) {
                     // AFK / Auto-Farm Death Guard: DO NOT emit MATCH_REPORT or promote Nemesis!
                     LOGGER.info("[MC1-HUMAN-AI] NPC_VICTORY_AFK {} OVER {}", victor.botName, victimName);
                 } else {
+                    if (src instanceof ServerPlayer) {
+                        victor.telemetry.botDamageDealt += Math.min(damageAmount, dying.getMaxHealth());
+                        victor.telemetry.botHitsLanded++;
+                    }
                     String json = victor.telemetry.toJson(
                             victor.botName, victimName, true, serverTick, 0, victor.policy.adaptationLevel
                     );
@@ -3703,6 +3944,47 @@ public final class HumanAiManager {
             }
         }
         return true;
+    }
+
+    /** The person for whom this hired companion fights, if he is online. */
+    private ServerPlayer employerOf(Entity attacker) {
+        HumanAiState ally = attacker instanceof ServerPlayer sp ? getState(sp.getScoreboardName()) : null;
+        return ally == null || !ally.isCompanion || ally.ownerUuid == null || !(attacker.level() instanceof ServerLevel level) ? null
+                : level.getServer().getPlayerList().getPlayer(ally.ownerUuid);
+    }
+
+    /** Away from the keyboard: he stood still and never struck back. */
+    boolean isUnresponsive(ServerPlayer p, HumanAiState foe) {
+        PlayerActivity act = playerActivities.get(p.getUUID());
+        double struck = foe.telemetry.playerMeleeDmg + foe.telemetry.playerRangedDmg + foe.telemetry.playerOtherDmg;
+        return struck < 0.5 && act != null && (
+                act.manualAfk
+                || (serverTick - Math.max(act.lastLookTick, act.lastChatTick)) >= 30L * 20L
+                || (serverTick - Math.max(act.anchorSinceTick, act.lastChatTick)) >= 120L * 20L
+        );
+    }
+
+    /** Whose damage this was; when one more person joins the fight, the NPC gets 40 % more health. */
+    private void countShare(HumanAiState st, ServerPlayer bot, ServerPlayer by, Entity attacker, double damage) {
+        if (st.isCompanion) return;
+        HumanAiState ally = by == null && attacker instanceof ServerPlayer sp ? getState(sp.getScoreboardName()) : null;
+        if (by != null && !by.isCreative()) {
+            if (st.shares.addOwn(by.getScoreboardName(), damage) && bot.isAlive()) {
+                AttributeInstance health = bot.getAttribute(Attributes.MAX_HEALTH);
+                if (health != null) {
+                    if (st.soloHealth <= 0.0) st.soloHealth = health.getBaseValue();
+                    double more = st.soloHealth * FightSharePolicy.HEALTH_PER_HELPER;
+                    health.setBaseValue(health.getBaseValue() + more);
+                    bot.setHealth(bot.getHealth() + (float) more);
+                    LOGGER.info("[MC1-HUMAN-AI] FIGHT_JOINED {} BY {}", st.botName, by.getScoreboardName());
+                }
+            }
+        } else if (ally != null && ally.isCompanion && ally.ownerName != null) {
+            st.shares.addAlly(ally.ownerName, damage);
+        } else {
+            st.shares.addOther(damage);
+        }
+        st.shares.setHealthLeft(bot.getHealth());
     }
 
     private void turnHostile(HumanAiState st, ServerPlayer by, float damage) {
@@ -3741,7 +4023,7 @@ public final class HumanAiManager {
                 st.targetName = null;
             }
             if (st.threatTable.isEmpty()) {
-                st.walkingAwayTicks = HpCombatPolicy.WALK_AWAY_TICKS;
+                st.walkingAwayTicks = HpCombatPolicy.VICTORY_WAIT_TICKS + HpCombatPolicy.WALK_AWAY_TICKS;
                 st.walkAwayStartTick = serverTick + 1L; // the deadly blow itself does not call it back
                 st.walkAwayTargetName = fallenName;
                 st.walkAwayReason = HpCombatPolicy.LEAVE_AFTER_VICTORY;

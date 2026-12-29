@@ -36,6 +36,13 @@ public final class CombatTelemetry {
     public float lavaPushedDmg;
     public int combatBoxBreaks;
 
+    // Why it could or could not hit back: samples by state, damage by "state:cause", the last blow
+    private final int[] stateSamples = new int[FightStatePolicy.State.values().length];
+    private final Map<String, Float> damageByState = new java.util.TreeMap<>();
+    private FightStatePolicy.State state = FightStatePolicy.State.CAN_HIT;
+    private String kill = "";
+    private int pitSamples;
+
     // HT.4 Live Combat Snapshot signals
     public int fleeCount;
     public int playerHealCount;
@@ -48,16 +55,57 @@ public final class CombatTelemetry {
         }
     }
 
-    public void recordDamageType(String msgId, float amount) {
+    /** Beds and respawn anchors explode as "badRespawnPoint". */
+    public static boolean isExplosion(String msgId) {
+        String m = msgId == null ? "" : msgId.toLowerCase(Locale.ROOT);
+        return m.contains("explosion") || m.contains("badrespawnpoint");
+    }
+
+    private static String cause(String msgId) {
+        return (msgId == null || msgId.isBlank()) ? "other" : msgId.toLowerCase(Locale.ROOT);
+    }
+
+    public void sampleState(FightStatePolicy.State now) {
+        state = now;
+        stateSamples[now.ordinal()]++;
+    }
+
+    /** A blow from so far away, also before it had seen anybody. */
+    public void struckFrom(double dist) {
+        if (dist > FightStatePolicy.BOW_RANGE) {
+            state = FightStatePolicy.State.TOO_FAR;
+        }
+    }
+
+    public FightStatePolicy.State state() {
+        return state;
+    }
+
+    public void recordDamage(String msgId, float amount) {
         if (amount <= 0.0f) return;
-        String key = (msgId == null || msgId.isBlank()) ? "other" : msgId.toLowerCase(Locale.ROOT);
-        damageByType.merge(key, amount, Float::sum);
+        damageByType.merge(cause(msgId), amount, Float::sum);
+        damageByState.merge(state.name() + ":" + cause(msgId), amount, Float::sum);
+    }
+
+    /** The deadly blow: it reaches no after-damage event. */
+    public void recordKill(String msgId, float amount) {
+        recordDamage(msgId, amount);
+        kill = String.format(Locale.ROOT, ",\"kill\":{\"type\":\"%s\",\"state\":\"%s\",\"dmg\":%.1f}", esc(cause(msgId)), state.name(), amount);
     }
 
     public void sample(double dist, double heightDiff, boolean playerBlocking, boolean playerSprintingAway) {
+        sample(dist, heightDiff, playerBlocking, playerSprintingAway, false);
+    }
+
+    /** inPit: the NPC sits in a hole, so the player above it stands on no pillar. */
+    public void sample(double dist, double heightDiff, boolean playerBlocking, boolean playerSprintingAway, boolean inPit) {
         samples++;
         sumDist += dist;
-        sumHeightDiff += heightDiff;
+        if (inPit) {
+            pitSamples++;
+        } else {
+            sumHeightDiff += heightDiff;
+        }
         if (playerBlocking) {
             playerShieldBlockTicks++;
         }
@@ -77,14 +125,12 @@ public final class CombatTelemetry {
         double totalTaken = playerMeleeDmg + playerRangedDmg + playerOtherDmg;
         double burstDps = totalTaken / Math.max(1.0, durationSec);
 
-        StringBuilder dmgMap = new StringBuilder("{");
-        boolean first = true;
-        for (Map.Entry<String, Float> e : damageByType.entrySet()) {
-            if (!first) dmgMap.append(',');
-            first = false;
-            dmgMap.append('"').append(esc(e.getKey())).append("\":").append(String.format(Locale.ROOT, "%.1f", e.getValue()));
+        Map<String, Float> seconds = new java.util.TreeMap<>();
+        for (FightStatePolicy.State s : FightStatePolicy.State.values()) {
+            if (stateSamples[s.ordinal()] > 0) {
+                seconds.put(s.name(), stateSamples[s.ordinal()] * FightStatePolicy.SAMPLE_TICKS / 20.0f);
+            }
         }
-        dmgMap.append('}');
 
         return String.format(
                 Locale.ROOT,
@@ -94,7 +140,8 @@ public final class CombatTelemetry {
                         + "\"usedFire\":%s,\"sprintedAway\":%s,\"burstDps\":%.2f,\"adapt\":%d,"
                         + "\"dmgByType\":%s,\"vehicleTraps\":%d,\"trapBreaks\":%d,\"retreats\":%d,"
                         + "\"noLosHits\":%d,\"disengaged\":%s,\"maceSmashes\":%d,\"spearHits\":%d,\"shieldBreaks\":%d,"
-                        + "\"lavaPushedDmg\":%.1f,\"combatBoxBreaks\":%d}",
+                        + "\"lavaPushedDmg\":%.1f,\"combatBoxBreaks\":%d,"
+                        + "\"states\":%s,\"dmgByState\":%s,\"pitSec\":%.1f%s}",
                 esc(botName),
                 esc(playerName),
                 botWon ? "true" : "false",
@@ -112,7 +159,7 @@ public final class CombatTelemetry {
                 sprintedAway ? "true" : "false",
                 burstDps,
                 adaptLvl,
-                dmgMap.toString(),
+                json(damageByType),
                 vehicleTrapCount,
                 trapBreakCount,
                 tacticalRetreatCount,
@@ -122,7 +169,11 @@ public final class CombatTelemetry {
                 spearHits,
                 shieldBreaks,
                 lavaPushedDmg,
-                combatBoxBreaks
+                combatBoxBreaks,
+                json(seconds),
+                json(damageByState),
+                pitSamples * FightStatePolicy.SAMPLE_TICKS / 20.0,
+                kill
         );
     }
 
@@ -142,7 +193,7 @@ public final class CombatTelemetry {
                 ? Math.max(0.0, (currentTick - startTick) / 20.0)
                 : 0.0;
         double avgDist = samples > 0 ? (sumDist / samples) : 0.0;
-        double shieldSec = playerShieldBlockTicks / 20.0;
+        double shieldSec = playerShieldBlockTicks * FightStatePolicy.SAMPLE_TICKS / 20.0; // one sample every 5 ticks
         double highGroundSec = highGroundTicks / 20.0;
         return String.format(
                 Locale.ROOT,
@@ -172,6 +223,15 @@ public final class CombatTelemetry {
                 Math.max(0, npcAllies),
                 Math.max(0, playerAllies)
         );
+    }
+
+    private static String json(Map<String, Float> values) {
+        StringBuilder out = new StringBuilder("{");
+        for (Map.Entry<String, Float> e : values.entrySet()) {
+            out.append(out.length() > 1 ? "," : "").append('"').append(esc(e.getKey())).append("\":")
+                    .append(String.format(Locale.ROOT, "%.1f", e.getValue()));
+        }
+        return out.append('}').toString();
     }
 
     private static String esc(String s) {

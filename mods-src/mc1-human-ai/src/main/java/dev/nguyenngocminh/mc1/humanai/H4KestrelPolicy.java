@@ -26,6 +26,7 @@ public final class H4KestrelPolicy {
     public static final double MAP_FILL_PAUSE_MSPT = 40.0;
     public static final double GUIDE_WAIT_DISTANCE = 24.0;
     public static final int GUIDE_NO_PROGRESS_BLINK_TICKS = 120;
+    public static final int GUIDE_LONG_WAY_TICKS = 180; // his employer waits: no way around takes longer than this
     public static final double GUIDE_MIN_NET_PROGRESS = 2.0;
     public static final double LOGOUT_AWAY_DISTANCE = 128.0;
     public static final double RETURN_SPAWN_DISTANCE = 40.0;

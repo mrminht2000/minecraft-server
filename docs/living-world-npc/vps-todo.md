@@ -14,6 +14,8 @@ Luật chung: mục 0 và mục 4 của [vps-test-guide.md](vps-test-guide.md). 
   - khoảng thời gian của dữ liệu, số trận trong 14 ngày gần nhất.
 - [ ] **Người chơi thường mặc gì.** Đếm dòng `Spawned adaptive NPC` trong log của `ai-director` theo `gearTier`.
 - [ ] **Độ khó hiện tại** của world (lệnh `difficulty`).
+- [ ] **Trận đánh một chiều.** Đếm các lần NPC nhận ra mình bị đánh từ chỗ không thể đánh trả (mục 3 của [combat-pvp-and-harness.md](combat-pvp-and-harness.md)): bao nhiêu lần, có lần nào oan không. Chỉ báo số. Chủ dự án quyết định có bật `MC1_PVP_TRICK_PAYOUT` hay không.
+- [ ] **Ascension Trial.** Tỉ lệ thắng theo từng bậc và cách đánh. Trial IV cần xem kỹ nhất vì số giả lập dao động nhiều.
 - [ ] So số thật với bảng giả lập mà người viết code gửi kèm. Lệch quá 15 điểm thì báo, chưa đổi số nào.
 
 ## Ưu tiên 2: những thứ cần LLM thật

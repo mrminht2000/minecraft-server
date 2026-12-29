@@ -86,7 +86,7 @@ class Purchase:
                     raise RconError("Purchase inventory outcome unknown; settlement pending")
                 entry["result"] = result
             if refund:
-                item = entry["item"].split("[", 1)[0]
+                item = entry["item"]  # with its data: what comes back is the same thing
                 quantity = result if entry["kind"] == "clear" else -(entry["count"] if result else 0)
                 # Returning blocks after change was delivered would mint money.
                 if item == "minecraft:emerald_block":

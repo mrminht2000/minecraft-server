@@ -12,9 +12,10 @@ import math
 import socket
 import struct
 import threading
-import time
 import uuid
 import zlib
+
+import gametime as time
 
 
 def varint(n: int) -> bytes:
@@ -295,7 +296,7 @@ class SimPlayer:
     # --- what a person does ---------------------------------------------------------------------------------
     def say(self, text: str) -> None:
         """Unsigned chat line, exactly what an offline-mode client sends."""
-        now = int(time.time() * 1000)
+        now = int(time.real() * 1000)
         self._send("chat", mcstr(text[:256]) + struct.pack(">qq", now, 0) + b"\x00" + varint(0) + b"\x00\x00\x00" + b"\x01")
 
     def command(self, text: str) -> None:

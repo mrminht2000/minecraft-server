@@ -18,7 +18,7 @@ class TestHarnessSmoke(unittest.IsolatedAsyncioTestCase):
             director, mem, rcon, _ = await make_director(Path(td))
             try:
                 self.assertEqual(director.god_cfg["id"], "god_aetherion")
-                self.assertEqual(len(director.roaming_cfgs), 24)
+                self.assertEqual(len(director.roaming_cfgs), 29)
                 self.assertEqual(len(director.role_cfgs), 11)
                 res = await rcon.command("list")
                 self.assertIn("P01", res)
