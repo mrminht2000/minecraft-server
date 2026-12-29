@@ -75,13 +75,14 @@ def run(sim):
     # Binh has a villager of Anna's market moved, from the one pay chest
     for n in range(2):
         summon(sim, n, 80)
+        sim.rcon(f"fill {3 + 4 * n} {G} 29 {5 + 4 * n} {G} 31 oak_fence outline")  # or he strolls out of the market
         sim.rcon(f"tp @e[type=villager,tag=v{n}] {4 + 4 * n}.5 {G} 30.5")
     before = coins(chest(sim, *PAY))
     said = move(sim, binh, "odette", 0, (30, G - 1, 10))
     sim.check("no-refusal", "trades for" not in said, said[:300])
     talk(sim, binh, "odette-ready", "@odette ready", "1 villager|for 5 Emeralds")
     talk(sim, binh, "odette-yes", "@odette yes", r"\w")
-    there = sim.wait(lambda: abs(at(sim, 0)[0] - 30.5) < 1.2 and abs(at(sim, 0)[2] - 10.5) < 1.2, 90, 2)
+    there = sim.wait(lambda: abs(at(sim, 0)[0] - 30.5) < 5 and abs(at(sim, 0)[2] - 10.5) < 5, 90, 0.5)  # he walks about at once
     sim.check("villager-moved", bool(there), at(sim, 0))
     sim.check("odette-paid-from-the-chest", paid(sim, before) == 5, paid(sim, before))
 
@@ -134,6 +135,8 @@ def run(sim):
     got = sim.rcon("humanai worker create odette lucan SimBinh")
     refused = sim.rcon(f"humanai worker setchest odette-simbinh pay {PAY[0]} {PAY[1]} {PAY[2]}")
     sim.check("anna's-chest-is-hers", "claimed_by:SimAnna" in refused, [got, refused])
+    pos = at(sim, 1)
+    sim.check("still-in-anna's-market", -5 <= pos[0] <= 21 and 20 <= pos[2] <= 41, pos)
     said = move(sim, binh, "lucan", 1, (34, G - 1, 10))
     sim.check("anna's-villager-is-hers", "trades for SimAnna" in said, said[:400])
     restart(sim, "ai-director")
