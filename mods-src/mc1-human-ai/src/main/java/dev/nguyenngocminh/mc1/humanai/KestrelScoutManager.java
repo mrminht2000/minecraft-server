@@ -763,7 +763,7 @@ public final class KestrelScoutManager {
         } else {
             ns.noProgressTicks++;
         }
-        if (H4KestrelPolicy.shouldGuideProgressBlink(ns.noProgressTicks)) {
+        if (H4KestrelPolicy.shouldGuideProgressBlink(ns.noProgressTicks) && !ns.way.busy()) {
             manager.getNavigator().dismountAndRemoveTempMount(bot, ns);
             ServerLevel lvl = bot.level();
             double ux = ((t.targetX + 0.5) - bot.getX()) / Math.max(1e-6, rem);

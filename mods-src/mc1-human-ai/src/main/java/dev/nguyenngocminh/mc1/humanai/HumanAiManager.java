@@ -152,7 +152,6 @@ public final class HumanAiManager {
             this.remainingTicks = remainingTicks;
             this.nav.lastPos = startPos;
             this.nav.stuckAnchorPos = startPos;
-            this.nav.rescueAnchor = startPos;
         }
     }
 
@@ -1288,13 +1287,20 @@ public final class HumanAiManager {
             // Nobody walks off while a customer has the trade window open
             Villager backing = findBackingVillager(bot.level(), merchantBindings.get(key), bot);
             if (backing != null && backing.getTradingPlayer() != null) return false;
+            MerchantWalkState walk = merchantWalks.get(key);
+            if (walk != null && target.getUUID().equals(walk.targetUuid)) {
+                walk.remainingTicks = 300; // asked again: he keeps what he knows about the way
+                return true;
+            }
             merchantWalks.put(key, new MerchantWalkState(target.getUUID(), 300, bot.position()));
             return true;
         }
         HumanAiState state = active.get(key);
         if (state != null) {
+            boolean again = state.walkRequestTicks > 0 && target.getUUID().equals(state.walkRequestTargetUuid);
             state.walkRequestTargetUuid = target.getUUID();
             state.walkRequestTicks = 300;
+            if (again) return true;
             state.navPath = List.of();
             state.navIndex = 0;
             state.lastPathTick = -100L;
@@ -1322,7 +1328,7 @@ public final class HumanAiManager {
         for (String key : new ArrayList<>(merchantWalks.keySet())) {
             MerchantWalkState ws = merchantWalks.get(key);
             if (ws == null) continue;
-            ws.remainingTicks--;
+            if (!ws.nav.way.busy()) ws.remainingTicks--;
 
             ServerPlayer bot = findOnlinePlayer(server, key);
             if (bot == null || bot.isRemoved() || !bot.isAlive() || !(bot instanceof ServerPlayerInterface spi)) {

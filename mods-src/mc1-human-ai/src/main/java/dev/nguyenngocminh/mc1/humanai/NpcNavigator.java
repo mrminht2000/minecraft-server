@@ -26,6 +26,7 @@ import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -65,6 +66,7 @@ public final class NpcNavigator {
         public Vec3 rescueAnchor = null;
         public boolean hurry = false; // far behind: sprint jumps on straight ground
         public final NpcWaterHelper.WaterTracker waterTracker = new NpcWaterHelper.WaterTracker();
+        final WayOut way = new WayOut();
 
         public void resetPath() {
             navPath = List.of();
@@ -80,6 +82,49 @@ public final class NpcNavigator {
             unstuckTier = 0;
             avoidCell = null;
         }
+    }
+
+    /** Out of a cave: the big search for a way that first leads away from the goal, then the walk along it. */
+    static final class WayOut {
+        private final H0NavigatorPolicy.LostMeter lost = new H0NavigatorPolicy.LostMeter();
+        Runnable climber = null; // sets his own block and stands him on it; null: temporary planks
+        private boolean openEnd = false; // the last short search did not get to the goal
+        private PathSearch search = null;
+        private List<BlockPos> route = null;
+        private BlockPos seekGoal = null;
+        private int routeIndex = 0;
+        private double routeTop = 0.0;
+        private long routeTick = 0L;
+        private long seekTick = -100000L;
+        private long climbTick = 0L;
+
+        List<BlockPos> route() {
+            return route;
+        }
+
+        /** Nobody else may move or teleport him now. */
+        boolean busy() {
+            return search != null || route != null;
+        }
+
+        /** The short search does not get there, and the big one has not said yet that there is no other way. */
+        boolean undecided(long serverTick) {
+            return busy() || (openEnd && serverTick - seekTick >= H0NavigatorPolicy.WAY_OUT_RETRY_TICKS);
+        }
+
+        void reset() {
+            lost.reset();
+            search = null;
+            route = null;
+            openEnd = false;
+        }
+    }
+
+    enum WayStep {
+        NONE,   // walk on as usual
+        THINK,  // stand still, the search is running
+        ROUTE,  // follow WayOut.route, no other search and no blink
+        RESCUE  // nothing works
     }
 
     private static final int[][] DIRS_8 = {
@@ -107,10 +152,14 @@ public final class NpcNavigator {
 
     private static final int MAX_DROP = 5; // costs an NPC one heart at most
     private static final double CLIMB_SPEED = 0.1176; // a player on a ladder, blocks per tick
+    private static final int CLIMB_BLOCK_TICKS = 7;
     private static final double LOOK_AHEAD = 6.5; // how far a straight line may skip path cells
 
     private final H0NavigatorPolicy.TickNodeBudget globalBudget =
             new H0NavigatorPolicy.TickNodeBudget(H0NavigatorPolicy.DEFAULT_TICK_NODE_BUDGET);
+    private final H0NavigatorPolicy.TickNodeBudget wayOutBudget =
+            new H0NavigatorPolicy.TickNodeBudget(H0NavigatorPolicy.WAY_OUT_TICK_BUDGET);
+    private boolean reached = false; // findPathLoadedOnly: the last path leads all the way to its goal
     private final H0NavigatorPolicy.DoorCloseTracker doorCloses =
             new H0NavigatorPolicy.DoorCloseTracker(H0NavigatorPolicy.DEFAULT_DOOR_CLOSE_DELAY_TICKS);
 
@@ -226,6 +275,7 @@ public final class NpcNavigator {
             long serverTick,
             boolean onlyWalk
     ) {
+        reached = false;
         if (level == null || rawStart == null || rawGoal == null) {
             return List.of();
         }
@@ -238,49 +288,83 @@ public final class NpcNavigator {
                 rawGoal.getX(), rawGoal.getY(), rawGoal.getZ(),
                 H0NavigatorPolicy.DEFAULT_LEG_LEN
         );
-        BlockPos legGoal = BlockPos.containing(sub[0], sub[1], sub[2]);
-        BlockPos start = snapLoaded(level, rawStart, 2);
-        BlockPos goal = snapLoaded(level, legGoal, 3);
-        if (goal == null) {
-            goal = snapLoaded(level, legGoal, 6);
-        }
-        for (int i = 0; i < 4 && goal == null; i++) {
-            goal = snapLoaded(level, legGoal.offset(DIRS_8[i][0], 0, DIRS_8[i][1]), 6);
-        }
-        if (goal == null) {
-            goal = legGoal; // in the air (a tower, a jump, a glider): get as close as the ground allows
-        }
-        for (int i = 0; i < DIRS_8.length && start == null; i++) {
-            BlockPos side = rawStart.offset(DIRS_8[i][0], 0, DIRS_8[i][1]);
-            start = isWalkableLoaded(level, side) ? side : null; // standing on the very edge of a block
-        }
+        BlockPos start = standOf(level, rawStart);
+        BlockPos goal = standNear(level, BlockPos.containing(sub[0], sub[1], sub[2]));
         if (start == null) {
             return List.of();
         }
         if (start.distManhattan(goal) <= 1) {
+            reached = true;
             return List.of(goal);
         }
-
-        PriorityQueue<Node> open = new PriorityQueue<>(Comparator.comparingDouble(n -> n.f));
-        Map<Long, Double> bestG = new HashMap<>(cap);
-        double startH = heuristic(start, goal);
-        int startSub = NpcWaterHelper.isSubmergedHead(level, start) ? 1 : 0;
-        Node startNode = new Node(start, null, 0.0, startH, startSub);
-        open.add(startNode);
-        bestG.put(start.asLong(), 0.0);
-
-        Node closest = startNode;
-        double closestH = startH;
-        int expanded = 0;
-
-        while (!open.isEmpty() && expanded < cap) {
-            if (expanded >= 160 && (expanded % 80 == 0) && !globalBudget.tryConsume(serverTick, 80)) {
+        PathSearch search = new PathSearch(level, start, goal, hasWaterBreathing, avoidCell, onlyWalk, false);
+        while (search.expanded < cap) {
+            if (search.expanded >= 160 && (search.expanded % 80 == 0) && !globalBudget.tryConsume(serverTick, 80)) {
                 break;
+            }
+            if (!search.step()) {
+                break;
+            }
+        }
+        reached = search.found != null;
+        return reconstruct(reached ? search.found : search.closest);
+    }
+
+    /** Where an NPC stands, also on the very edge of a block. */
+    private static BlockPos standOf(ServerLevel level, BlockPos raw) {
+        BlockPos start = snapLoaded(level, raw, 2);
+        for (int i = 0; i < DIRS_8.length && start == null; i++) {
+            BlockPos side = raw.offset(DIRS_8[i][0], 0, DIRS_8[i][1]);
+            start = isWalkableLoaded(level, side) ? side : null;
+        }
+        return start;
+    }
+
+    private static BlockPos standNear(ServerLevel level, BlockPos raw) {
+        BlockPos goal = snapLoaded(level, raw, 6);
+        for (int i = 0; i < 4 && goal == null; i++) {
+            goal = snapLoaded(level, raw.offset(DIRS_8[i][0], 0, DIRS_8[i][1]), 6);
+        }
+        return goal != null ? goal : raw; // in the air (a tower, a jump, a glider): get as close as the ground allows
+    }
+
+    /** A* that can stop after any cell and go on in a later tick. */
+    private static final class PathSearch {
+        private final ServerLevel level;
+        private final BlockPos goal;
+        private final BlockPos avoidCell;
+        private final boolean hasWaterBreathing;
+        private final boolean onlyWalk;
+        private final boolean climbs; // may go straight up under the open sky, on blocks he sets himself
+        private final PriorityQueue<Node> open = new PriorityQueue<>(Comparator.comparingDouble(n -> n.f));
+        private final Map<Long, Double> bestG = new HashMap<>(1200);
+        private Node closest;
+        private double closestH;
+        private Node found = null;
+        private int expanded = 0;
+
+        PathSearch(ServerLevel level, BlockPos start, BlockPos goal, boolean hasWaterBreathing, BlockPos avoidCell, boolean onlyWalk, boolean climbs) {
+            this.level = level;
+            this.goal = goal;
+            this.avoidCell = avoidCell;
+            this.hasWaterBreathing = hasWaterBreathing;
+            this.onlyWalk = onlyWalk;
+            this.climbs = climbs;
+            closestH = heuristic(start, goal);
+            closest = new Node(start, null, 0.0, closestH, NpcWaterHelper.isSubmergedHead(level, start) ? 1 : 0);
+            open.add(closest);
+            bestG.put(start.asLong(), 0.0);
+        }
+
+        /** Looks at one more cell. False when the goal is found or everything has been seen. */
+        boolean step() {
+            if (open.isEmpty()) {
+                return false;
             }
             Node cur = open.poll();
             Double rec = bestG.get(cur.pos.asLong());
             if (rec != null && cur.g > rec + 1e-4) {
-                continue;
+                return true;
             }
             expanded++;
             double h = heuristic(cur.pos, goal) + (cur.noReturn ? 8.0 : 0.0); // no jump into a pit just to stand a little closer
@@ -289,7 +373,11 @@ public final class NpcNavigator {
                 closest = cur;
             }
             if (cur.pos.distSqr(goal) <= 2.25) {
-                return reconstruct(cur);
+                found = cur;
+                return false;
+            }
+            if (climbs) {
+                addClimbs(cur);
             }
 
             // Vertical climbables (ladder, vine, scaffolding) & water swim-up
@@ -383,8 +471,45 @@ public final class NpcNavigator {
                     open.add(new Node(next, cur, ng, ng + heuristic(next, goal) * 1.05, nextSub));
                 }
             }
+            return true;
         }
-        return (closest != startNode) ? reconstruct(closest) : List.of();
+
+        private void addClimbs(Node cur) {
+            BlockPos at = cur.pos;
+            if (!level.getBlockState(at).isAir() || !HumanPathfinder.isSolidSafeFloor(level, at.below())
+                    || level.getHeight(Heightmap.Types.MOTION_BLOCKING, at.getX(), at.getZ()) > at.getY()) {
+                return;
+            }
+            for (int i = 0; i < 4; i++) {
+                int x = at.getX() + DIRS_8[i][0];
+                int z = at.getZ() + DIRS_8[i][1];
+                if (!level.isLoaded(new BlockPos(x, at.getY(), z))) continue;
+                BlockPos rim = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+                double ng = cur.g + H0NavigatorPolicy.climbCost(rim.getY() - at.getY());
+                if (Double.isInfinite(ng) || !isWalkableLoaded(level, rim)) continue;
+                Double pg = bestG.get(rim.asLong());
+                if (pg == null || ng + 1e-4 < pg) {
+                    bestG.put(rim.asLong(), ng);
+                    open.add(new Node(rim, cur, ng, ng + heuristic(rim, goal) * 1.05, 0));
+                }
+            }
+        }
+
+        /** From the first cell to the goal; when the search ended early, up the best shaft it has seen. Empty: no way. */
+        List<BlockPos> wayOut() {
+            Node end = found;
+            for (Node n : end == null ? open : List.<Node>of()) {
+                if (n.parent != null && n.pos.getY() - n.parent.pos.getY() > 1 && (end == null || n.f < end.f)) end = n;
+            }
+            if (end == null) {
+                return List.of();
+            }
+            List<BlockPos> path = reconstruct(end);
+            Node first = end;
+            while (first.parent != null) first = first.parent;
+            path.add(0, first.pos);
+            return path;
+        }
     }
 
     static BlockPos findStepLoaded(ServerLevel level, BlockPos from, int dx, int dz, boolean diag) {
@@ -619,6 +744,133 @@ public final class NpcNavigator {
         return bot.onClimbable() || bot.isEyeInFluid(FluidTags.WATER);
     }
 
+    /**
+     * One tick of looking for and following the way out of a cave, for every walker. {@code path} and {@code index} are what he follows now;
+     * on ROUTE he has to follow {@code way.route}.
+     */
+    WayStep wayOut(ServerPlayer bot, WayOut way, List<BlockPos> path, int index, Vec3 goal, int stuckTicks, long serverTick) {
+        Vec3 at = bot.position();
+        if (!way.openEnd) {
+            way.lost.reset(); // a detour is no reason to worry while the way is known
+        }
+        way.lost.update(at.x, at.y, at.z, goal.x, goal.y, goal.z);
+        if (way.route != null) {
+            if (path == way.route && index < path.size()) {
+                if (index > way.routeIndex || at.y > way.routeTop + 0.5) {
+                    way.routeIndex = index;
+                    way.routeTop = at.y;
+                    way.routeTick = serverTick;
+                }
+                if (serverTick - way.routeTick <= H0NavigatorPolicy.WAY_OUT_STALL_TICKS) {
+                    return WayStep.ROUTE;
+                }
+            } else if (path == way.route) { // out
+                way.seekTick = -100000L;
+                way.lost.reset();
+            }
+            way.route = null;
+        }
+        if (way.search != null) {
+            int nodes = Math.min(H0NavigatorPolicy.WAY_OUT_NODES_PER_TICK, wayOutBudget.remaining(serverTick));
+            boolean more = way.search.expanded < H0NavigatorPolicy.WAY_OUT_NODES
+                    && serverTick - way.seekTick < H0NavigatorPolicy.WAY_OUT_THINK_TICKS;
+            if (more && globalBudget.tryConsume(serverTick, nodes) && wayOutBudget.tryConsume(serverTick, nodes)) {
+                for (int i = 0; i < nodes && more; i++) more = way.search.step();
+            }
+            if (more) {
+                return WayStep.THINK;
+            }
+            List<BlockPos> found = way.search.wayOut();
+            HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] NAV_WAY {} steps={} cells={} ticks={}",
+                    bot.getScoreboardName(), found.size(), way.search.expanded, serverTick - way.seekTick);
+            way.search = null;
+            if (!found.isEmpty()) {
+                way.route = found;
+                way.routeIndex = 0;
+                way.routeTop = at.y;
+                way.routeTick = serverTick;
+                return WayStep.ROUTE;
+            }
+        }
+        if (!way.openEnd || bot.isPassenger()) {
+            return WayStep.NONE;
+        }
+        BlockPos goalBlock = BlockPos.containing(goal);
+        long sinceSeek = way.seekGoal != null && way.seekGoal.distSqr(goalBlock) > 256.0 ? Long.MAX_VALUE : serverTick - way.seekTick;
+        if (H0NavigatorPolicy.shouldSeekWayOut(way.lost.ticks(), stuckTicks, sinceSeek) && maySearch(bot, path, index)) {
+            BlockPos start = standOf(bot.level(), bot.blockPosition());
+            way.seekTick = serverTick;
+            way.seekGoal = goalBlock;
+            if (start != null) {
+                way.search = new PathSearch(bot.level(), start, wayOutGoal(bot.level(), start, goalBlock),
+                        NpcWaterHelper.hasWaterBreathing(bot), null, false, true);
+                return WayStep.THINK;
+            }
+        }
+        return way.lost.ticks() >= H0NavigatorPolicy.LOST_RESCUE_TICKS ? WayStep.RESCUE : WayStep.NONE;
+    }
+
+    /** Notes what the short search that just ran has brought. True when its path leads all the way. */
+    boolean foundWay(WayOut way, boolean onRoute) {
+        if (!onRoute || reached) {
+            way.openEnd = !reached;
+        }
+        return reached;
+    }
+
+    /** The goal itself, or for a long journey the open ground on the way there. */
+    private static BlockPos wayOutGoal(ServerLevel level, BlockPos start, BlockPos goal) {
+        double[] sub = H0NavigatorPolicy.computeSubGoal(start.getX(), start.getY(), start.getZ(), goal.getX(), goal.getY(), goal.getZ(),
+                H0NavigatorPolicy.MAX_LEG_LEN);
+        BlockPos leg = BlockPos.containing(sub[0], sub[1], sub[2]);
+        if ((leg.getX() == goal.getX() && leg.getZ() == goal.getZ()) || level.dimensionType().hasCeiling()) {
+            return standNear(level, leg);
+        }
+        return level.isLoaded(leg)
+                ? new BlockPos(leg.getX(), level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, leg.getX(), leg.getZ()), leg.getZ()) : leg;
+    }
+
+    void standStill(ServerPlayer bot, EntityPlayerActionPack pack, NpcWaterHelper.WaterTracker keys) {
+        pack.setForward(0.0f);
+        pack.setStrafing(0.0f);
+        pack.setSprinting(false);
+        NpcWaterHelper.setSwimUp(bot, pack, keys, bot.isInWater() || bot.isInLava());
+    }
+
+    /** Straight up to the next cell of the way out, block by block. True while he is at it. */
+    boolean climb(ServerPlayer bot, EntityPlayerActionPack pack, NavSession sess, List<BlockPos> path, int index, HumanAiManager manager, long serverTick) {
+        if (path != sess.way.route || index < 1 || index >= path.size()) {
+            return false;
+        }
+        BlockPos base = path.get(index - 1);
+        BlockPos rim = path.get(index);
+        double x = base.getX() + 0.5;
+        double z = base.getZ() + 0.5;
+        if (rim.getY() - base.getY() < 2 || bot.getY() > rim.getY() - 0.3 || Math.hypot(x - bot.getX(), z - bot.getZ()) > 1.2) {
+            return false;
+        }
+        standStill(bot, pack, sess.waterTracker);
+        if (serverTick - sess.way.climbTick < CLIMB_BLOCK_TICKS || !(bot.onGround() || bot.onClimbable())) {
+            return true;
+        }
+        sess.way.climbTick = serverTick;
+        ServerLevel level = bot.level();
+        BlockPos feet = new BlockPos(base.getX(), bot.blockPosition().getY(), base.getZ());
+        if (!isPassableLoaded(level, feet.above(2))) {
+            return true; // somebody closed the shaft: given up after a while
+        }
+        bot.setPos(x, bot.getY(), z);
+        if (sess.way.climber != null) {
+            sess.way.climber.run();
+        } else if (manager.placeTempBlock(level, feet, Blocks.OAK_PLANKS.defaultBlockState(), 160)) {
+            bot.setPos(x, feet.getY() + 1.02, z);
+            bot.setDeltaMovement(Vec3.ZERO);
+            bot.fallDistance = 0.0f;
+            level.sendParticles(ParticleTypes.CLOUD, x, feet.getY() + 1.0, z, 4, 0.2, 0.1, 0.2, 0.02);
+        }
+        return true;
+    }
+
     /** Closes doors / fence gates / trapdoors previously opened by NPCs so livestock cannot escape. */
     public void tickDoorClosures(MinecraftServer server, long serverTick) {
         if (server == null) return;
@@ -756,7 +1008,6 @@ public final class NpcNavigator {
         ServerLevel level = bot.level();
         if (sess.jumpCooldownTicks > 0) sess.jumpCooldownTicks--;
         if (sess.mountCooldownTicks > 0) sess.mountCooldownTicks--;
-        if (sess.rescueAnchor == null) sess.rescueAnchor = goal;
 
         double dist = bot.position().distanceTo(goal);
         if (dist <= stopDist) {
@@ -798,6 +1049,30 @@ public final class NpcNavigator {
 
         int effStuck = Math.max(sess.stuckTicks, sess.anchorStuckTicks);
         String botKey = bot.getScoreboardName().toLowerCase(Locale.ROOT);
+        switch (wayOut(bot, sess.way, sess.navPath, sess.navIndex, goal, effStuck, serverTick)) {
+            case THINK -> {
+                standStill(bot, pack, sess.waterTracker);
+                return false;
+            }
+            case ROUTE -> {
+                if (sess.navPath != sess.way.route) {
+                    dismountAndRemoveTempMount(bot, sess);
+                    sess.navPath = sess.way.route;
+                    sess.navIndex = 0;
+                    sess.lastPathGoal = BlockPos.containing(goal);
+                }
+                sess.resetStuck();
+                effStuck = 0;
+            }
+            case RESCUE -> {
+                if (manager.isNavBlinkReady(botKey) && rescue(bot, sess, goal, ownerLower, manager)) {
+                    return false;
+                }
+            }
+            case NONE -> {
+            }
+        }
+        boolean onRoute = sess.navPath == sess.way.route;
         boolean blinkReady = manager.isNavBlinkReady(botKey);
         // Climbing onto a temporary block does not help at the edge of a pit or lava, it only pushes the NPC in
         boolean atEdge = effStuck >= H0NavigatorPolicy.STUCK_STEP_TICKS && bot.onGround()
@@ -815,14 +1090,15 @@ public final class NpcNavigator {
         boolean goalMoved = sess.lastPathGoal == null || sess.lastPathGoal.distSqr(goalBlock) > 6.25;
         boolean legDone = !sess.navPath.isEmpty() && sess.navIndex >= sess.navPath.size();
         // At the end of a leg the next search still waits a moment: an unreachable goal would search every tick
-        if (maySearch(bot, sess.navPath, sess.navIndex) && H0NavigatorPolicy.shouldRepath(
+        // On the way out only a goal that has moved is worth another look, and only a path that gets there replaces the way
+        if (maySearch(bot, sess.navPath, sess.navIndex) && (!onRoute || (goalMoved && serverTick % 40L == 0L)) && H0NavigatorPolicy.shouldRepath(
                 sess.navPath.isEmpty(), goalMoved || legDone, serverTick - sess.lastPathTick, botKey.hashCode())) {
             List<BlockPos> found = findPathLoadedOnly(
                     level, bot.blockPosition(), goalBlock, 1000,
                     NpcWaterHelper.hasWaterBreathing(bot), sess.avoidCell, serverTick
             );
             sess.lastPathTick = serverTick; // also after an empty result, so a failing search does not repeat every tick
-            if (!found.isEmpty() || legDone) {
+            if (foundWay(sess.way, onRoute) || (!onRoute && (!found.isEmpty() || legDone))) {
                 sess.navPath = found;
                 sess.navIndex = 0;
                 sess.lastPathGoal = goalBlock;
@@ -894,6 +1170,9 @@ public final class NpcNavigator {
             openAndTrackDoors(level, bot, bot.getYRot(), serverTick);
         }
 
+        if (climb(bot, pack, sess, sess.navPath, sess.navIndex, manager, serverTick)) {
+            return false;
+        }
         if (takeStep(bot, pack, sess.waterTracker, sess.navPath, sess.navIndex, sprint && dist > 4.5, sess.hurry, true,
                 sess.jumpCooldownTicks == 0, serverTick)) {
             sess.jumpCooldownTicks = 7;
@@ -975,36 +1254,53 @@ public final class NpcNavigator {
             }
             case RESCUE_BLINK -> {
                 sess.unstuckTier = 5;
-                dismountAndRemoveTempMount(bot, sess);
-                Vec3 anchor = (sess.rescueAnchor != null) ? sess.rescueAnchor : goal;
-                BlockPos targetPos = snapLoaded(level, BlockPos.containing(anchor), 3);
-                if (targetPos == null || isBlockedByOwnership(level, targetPos, ownerLower, manager)) {
-                    targetPos = snapLoaded(level, bot.blockPosition(), 3);
-                }
-                if (targetPos != null && !isBlockedByOwnership(level, targetPos, ownerLower, manager)) {
-                    level.sendParticles(ParticleTypes.END_ROD, bot.getX(), bot.getY() + 1.0, bot.getZ(), 10, 0.3, 0.5, 0.3, 0.02);
-                    bot.setPos(targetPos.getX() + 0.5, targetPos.getY() + 0.05, targetPos.getZ() + 0.5);
-                    bot.setDeltaMovement(Vec3.ZERO);
-                    bot.fallDistance = 0.0f;
-                    level.playSound(null, targetPos.getX(), targetPos.getY(), targetPos.getZ(),
-                            SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.55f, 1.15f);
-                    HumanAiManager.LOGGER.info(String.format(
-                            Locale.ROOT,
-                            "[MC1-HUMAN-AI] NAV_RESCUE %s x=%d y=%d z=%d dim=%s",
-                            bot.getScoreboardName(), targetPos.getX(), targetPos.getY(), targetPos.getZ(),
-                            level.dimension().identifier()
-                    ));
-                    manager.recordTeleport(botKey, HpBlinkPolicy.TeleportMove.EMERGENCY_BLINK);
-                    sess.resetStuck();
-                    sess.resetPath();
-                    return true;
-                }
-                return false;
+                return rescue(bot, sess, sess.rescueAnchor != null ? sess.rescueAnchor : goal, ownerLower, manager);
             }
             default -> {
                 return false;
             }
         }
+    }
+
+    /** Dry ground beside the anchor, never inside the person there. */
+    private static BlockPos rescueSpot(ServerLevel level, BlockPos anchor) {
+        for (int[] d : DIRS_8) {
+            BlockPos side = snapLoaded(level, anchor.offset(d[0], 0, d[1]), 1);
+            if (side != null && HumanPathfinder.isDryWalkableStand(level, side) && !isHazardBeside(level, side)) {
+                return side;
+            }
+        }
+        BlockPos spot = snapLoaded(level, anchor, 3);
+        return spot != null && HumanPathfinder.isDryWalkableStand(level, spot) ? spot : null;
+    }
+
+    boolean rescue(ServerPlayer bot, NavSession sess, Vec3 anchor, String ownerLower, HumanAiManager manager) {
+        ServerLevel level = bot.level();
+        dismountAndRemoveTempMount(bot, sess);
+        BlockPos targetPos = rescueSpot(level, BlockPos.containing(anchor));
+        if (targetPos == null || isBlockedByOwnership(level, targetPos, ownerLower, manager)) {
+            targetPos = snapLoaded(level, bot.blockPosition(), 3);
+        }
+        if (targetPos == null || isBlockedByOwnership(level, targetPos, ownerLower, manager)) {
+            return false;
+        }
+        level.sendParticles(ParticleTypes.END_ROD, bot.getX(), bot.getY() + 1.0, bot.getZ(), 10, 0.3, 0.5, 0.3, 0.02);
+        bot.setPos(targetPos.getX() + 0.5, targetPos.getY() + 0.05, targetPos.getZ() + 0.5);
+        bot.setDeltaMovement(Vec3.ZERO);
+        bot.fallDistance = 0.0f;
+        level.playSound(null, targetPos.getX(), targetPos.getY(), targetPos.getZ(),
+                SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.55f, 1.15f);
+        HumanAiManager.LOGGER.info(String.format(
+                Locale.ROOT,
+                "[MC1-HUMAN-AI] NAV_RESCUE %s x=%d y=%d z=%d dim=%s",
+                bot.getScoreboardName(), targetPos.getX(), targetPos.getY(), targetPos.getZ(),
+                level.dimension().identifier()
+        ));
+        manager.recordTeleport(bot.getScoreboardName(), HpBlinkPolicy.TeleportMove.EMERGENCY_BLINK);
+        sess.resetStuck();
+        sess.resetPath();
+        sess.way.reset();
+        return true;
     }
 
     public static ServerLevel findLevel(MinecraftServer server, ResourceKey<Level> dim) {
