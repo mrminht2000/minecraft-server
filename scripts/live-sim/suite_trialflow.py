@@ -125,6 +125,24 @@ def one(sim, p) -> None:
 
 def two(sim, p) -> None:
     got = says(sim, p, "!trial", "Trial II")
+    sim.check("two-asks-which-way", "In waves, one on one" in got, got)
+    got = says(sim, p, "1v1", "Prize")
+    sim.check("two-duel-told", "Vanguard, then Duskshot" in got, got)
+    comes(sim, "Vanguard")
+    time.sleep(3)
+    full = sim.num("Vanguard", "Health") or 24
+    for _ in range(30):
+        if (sim.num("Vanguard", "Health") or 0) < full * 0.45:
+            break
+        hit(sim, "Vanguard", "SimAnna", 4)
+        time.sleep(0.6)
+    time.sleep(7)
+    sim.check("two-duel-nobody-joins", not sim.pos("Duskshot") and bool(sim.pos("Vanguard")), sim.num("Vanguard", "Health"))
+    t = time.time()
+    place(sim, p, 300, 0)
+    sim.check("two-duel-waits", bool(sim.wait(lambda: heard(p, t, "waits at foe 1 of 2"), 40)), p.heard_since(t)[-3:])
+    place(sim, p, 0, 0)
+    got = says(sim, p, "!trial 2 in waves", "Trial II: ")
     sim.check("two-told", "joined by Duskshot at half health" in got and "Prize" in got, got)
     sim.check("two-first", comes(sim, "Vanguard"))
     time.sleep(8)
@@ -141,7 +159,7 @@ def two(sim, p) -> None:
 
 
 def three(sim, p) -> None:
-    got = says(sim, p, "@god open trial 3 here", "Trial III")
+    got = says(sim, p, "@god open trial 3 here in waves", "Trial III")
     sim.check("three-told", "Vanguard, then Duskshot and Acolyte" in got, got)
     comes(sim, "Vanguard")
     time.sleep(3)
@@ -167,7 +185,7 @@ def three(sim, p) -> None:
 
 
 def four(sim, p) -> None:
-    says(sim, p, "!trial 4", "Trial IV")
+    says(sim, p, "!trial 4 in waves", "Trial IV")
     comes(sim, "Ignis")
     # ash: whoever stands near when it lands is hit, whoever stepped away is not
     seen = {"near": [], "away": []}
@@ -210,16 +228,20 @@ def five(sim, p) -> None:
     sim.rcon("effect give SimBen minecraft:resistance infinite 4 true")
     watcher = sim.player("SimCara", -6.5, F, -6.5)
     sim.rcon("gamemode spectator SimCara")
-    says(sim, p, "!trial 5", "Trial V")
+    for slot, item in (("head", "helmet"), ("chest", "chestplate"), ("legs", "leggings"), ("feet", "boots")):
+        sim.rcon(f"item replace entity SimAnna armor.{slot} with minecraft:netherite_{item}")
+    sim.rcon("item replace entity SimAnna hotbar.0 with minecraft:netherite_sword")
+    says(sim, p, "!trial 5 in waves", "Trial V")
     comes(sim, "Vanguard")
     comes(sim, "Acolyte")
     time.sleep(6)
     health = lambda foe: float((re.search(r"is ([\d.]+)", sim.rcon(f"attribute {foe} minecraft:max_health get")) or [0, 0])[1])  # noqa: E731
     before = health("Vanguard")
-    end = time.time() + 14
-    while time.time() < end:
-        friend.look(0, 0) if hasattr(friend, "look") else None
-        hit(sim, "Vanguard", "SimBen", 1)
+    hit(sim, "Vanguard", "SimAnna", 8)      # she fights first, so he is the second
+    time.sleep(0.8)
+    end = time.time() + 20
+    while time.time() < end and health("Vanguard") == before:
+        hit(sim, "Vanguard", "SimBen", 4)
         time.sleep(0.6)
     after = health("Vanguard")
     sim.check("five-friend-counts-watcher-not", abs(after - before * 1.4) < 1, [before, after])

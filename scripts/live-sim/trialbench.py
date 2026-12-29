@@ -42,14 +42,17 @@ class Minions:
                 return
 
 
-def one(sim, rc, eyes, log, lane, name, tier, style, seed) -> dict:
+WAY = {"waves": "in waves", "duel": "one on one", "together": "all at once"}
+
+
+def one(sim, rc, eyes, log, lane, name, tier, style, seed, way="waves", scale=1.0) -> dict:
     kit = KIT[tier]
     p = enter(sim, rc, lane, name)
-    out = {"npc": f"trial{tier}", "cell": f"trial {tier}", "kit": kit, "skill": 0.6, "style": style, "player": name}
+    out = {"npc": f"trial{tier}", "cell": f"trial {tier} {way}", "kit": kit, "way": way, "scale": scale, "skill": 0.6, "style": style, "player": name}
     try:
         gaps, t = dress(rc, name, kit, bow=style == "bow"), time.time()
         time.sleep(1.0)
-        p.say(f"!trial {tier}")
+        p.say(f"!trial {tier} {WAY[way]}")
         ids, brain, end, t0, first = {}, None, "timeout", None, None
         minions, low, waves = Minions(rc, f"{tier}x{seed}x"), {}, []
         while time.time() - t < 420:
@@ -69,7 +72,7 @@ def one(sim, rc, eyes, log, lane, name, tier, style, seed) -> dict:
                 end = "player_wins"
                 break
             if t0 and any("waits at wave" in m for m in p.heard_since(t)):
-                end = "left"
+                end = "npc_wins" if any(f"{name} fell" in m for m in p.heard_since(t)) else "left"
                 break
             if not here and t0 is None and now - t > 45:
                 return {**out, "end": "no_trial", "heard": [m[:200] for m in p.heard_since(t)][-5:]}
@@ -106,23 +109,33 @@ def one(sim, rc, eyes, log, lane, name, tier, style, seed) -> dict:
                 rc(f"player {b} kill")
 
 
-def loop(tier: int, shift: int):
+def loop(tier: int, shift: int, way: str = "waves", scale: float = 1.0):
     def lane_loop(sim, rc, eyes, log, lane, stop_at, save) -> None:
         eyes.mobs = True
         for k in range(1, 99):
             if time.real() > stop_at:
                 return
             try:
-                save(one(sim, rc, eyes, log, lane, name_of(sim.suite, tier, k), tier, HUMANS[(k + shift) % 3], k * 7 + ord(sim.suite[-1])))
+                save(one(sim, rc, eyes, log, lane, name_of(sim.suite, tier, k), tier, HUMANS[(k + shift) % 3], k * 7 + ord(sim.suite[-1]), way, scale))
             except Exception as exc:  # noqa: BLE001
                 save({"npc": f"trial{tier}", "cell": f"trial {tier}", "kit": KIT[tier], "skill": 0.6, "end": "crash", "error": repr(exc)})
                 time.sleep(5)
     return lane_loop
 
 
-def run_trials(sim, tiers: tuple[int, ...], minutes: float = 14) -> None:
+def run_trials(sim, tiers: tuple[int, ...], minutes: float = 14, way: str = "waves", scale: float = 1.0) -> None:
+    """`scale` tries another strength on this machine only: several side by side show where the target lies."""
     rows = ",".join(f"{name_of(sim.suite, t, k)}:{t - 1}".lower() for t in tiers for k in range(1, 99))
     sim.check("unlocked", None, sh(
         f"docker exec {box('ai-director')} python -c \"import sqlite3,os;c=sqlite3.connect(os.environ['AI_DB_PATH'],timeout=20);"
         f"[c.execute('INSERT OR IGNORE INTO ascension_records VALUES (?,?,1,0)',(r.split(':')[0],int(r.split(':')[1]))) for r in '{rows}'.split(',')];c.commit();print('ok')\""))
-    run_shard(sim, "Tr", [], (), minutes, [loop(t, ord(sim.suite[-1])) for t in tiers])
+    if scale != 1.0:
+        director, table = box("ai-director"), "DUEL_SHARE" if way == "duel" else "TRIAL_SHARE"
+        code = (f"import src.trial_desk as t;open(t.__file__,'a').write('\\nfor _t in {tiers}:\\n    "
+                f"{table}[_t] = {{k: v * {scale} for k, v in {table}[_t].items()}}\\n');print('ok')")
+        done = sh(f'docker exec {director} python -c "{code}"')
+        sh(f"docker restart {director}")
+        time.real_sleep(20)
+        shown = sh(f'docker exec {director} python -c "import src.trial_desk as t;print({{k: t.{table}[k] for k in {tiers}}})"')
+        sim.check("scale", done.endswith("ok"), {"scale": scale, "shares": shown[-200:]})
+    run_shard(sim, "Tr", [], (), minutes, [loop(t, ord(sim.suite[-1]), way, scale) for t in tiers])

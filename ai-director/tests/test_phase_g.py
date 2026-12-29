@@ -680,7 +680,7 @@ class TestG3TrialHardCap(unittest.IsolatedAsyncioTestCase):
                 patch.object(director, "_spawn_adaptive_fake_player", side_effect=fake_spawn),
             ):
                 rcon.log.clear()
-                await director.start_ascension_trial("P01", requested_tier=3, message="mở thử thách")
+                await director.start_ascension_trial("P01", requested_tier=3, message="mở thử thách theo đợt")
                 self.assertEqual(len(director.active_trials), 0)
                 self.assertEqual(len(director.active_roaming), 6)
                 self.assertTrue(any("too many foes" in c.lower() for c in rcon.log), f"Expected refusal: {rcon.log}")
@@ -694,7 +694,7 @@ class TestG3TrialHardCap(unittest.IsolatedAsyncioTestCase):
                     "i2": mk("i2", "patrol", 2.0),
                     "i3": mk("i3", "warning", 3.0),
                 }
-                await director.start_ascension_trial("P01", requested_tier=3)
+                await director.start_ascension_trial("P01", requested_tier=3, message="in waves")
                 self.assertEqual(len(director.active_trials), 1)
                 non_comp = [a for a in director.active_roaming.values() if not a.is_companion]
                 self.assertEqual(len(non_comp), 4, "the second wave is not here yet, its places are free")

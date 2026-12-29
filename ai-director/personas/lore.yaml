@@ -324,8 +324,8 @@ realm:
     triggers: ["trial", "trials", "thử thách", "reward for tier", "phần thưởng bậc"]
     fact: "Five Ascension Trials, each harder: trims, gems, at the top a Heavy Core. Orin, Valen or Aetherion open one where you stand."
   trial_waves:
-    triggers: ["how many waves", "what waves", "trial work", "all at once", "bao nhiêu lượt", "mấy lượt", "cùng một lúc"]
-    fact: "Trial foes come in waves, with a breath before a boss. Say 'start trial all at once' to meet them together for more."
+    triggers: ["how many waves", "what waves", "trial work", "all at once", "one on one", "1v1", "bao nhiêu lượt", "mấy lượt", "cùng một lúc"]
+    fact: "Trial foes come in waves, with a breath before a boss. You may also fight them one on one, or all at once for more."
   trial_lost:
     triggers: ["thua thì sao", "if i lose", "what if i fail", "nếu thua", "lỡ thua"]
     fact: "Lose a trial and it waits ten minutes at the wave you reached. Fetch your goods, then say 'start trial'."

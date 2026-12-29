@@ -61,6 +61,8 @@ WORST_CASE_KWARGS = {
     "foes": "Vanguard, joined by Duskshot at half health",
     "prize": "Heavy Core, Enchanted Golden Apple, 2x Netherite Scrap",
     "wave": "2",
+    "step": "wave",
+    "Step": "Wave",
     "waves": "2",
     "sec": "20",
     "open": "59",

@@ -12,7 +12,8 @@ from unittest.mock import patch
 from src.combat_power import npc_power, ratio_for
 from src.log_watcher import LogEvent, parse_line_event
 from src.loot_and_combat import run_tactical_combat_tick
-from src.trial_desk import TRIAL_WAITS_SEC
+from src.trial_desk import TRIAL_SHARE, TRIAL_WAITS_SEC, trial_tier, trial_way
+from src.worker_chat import is_trial_order
 from src.world_director import ActiveRoamingNpc
 from tests.fakes import FakeRcon, default_rcon_replies, make_director
 
@@ -71,7 +72,7 @@ class TestTrials(unittest.IsolatedAsyncioTestCase):
 
     async def test_second_foe_joins_at_half_health(self) -> None:
         await self.unlock(1)
-        await self.d.start_ascension_trial("P01", 2)
+        await self.d.start_ascension_trial("P01", 2, message="in waves")
         self.assertTrue(self.said("Trial II: Vanguard, joined by Duskshot at half health"))
         self.assertTrue(self.said("Tide Armor Trim"), "the prize is told before the fight")
         self.health["Vanguard"] = 25.0
@@ -88,13 +89,13 @@ class TestTrials(unittest.IsolatedAsyncioTestCase):
 
     async def test_second_foe_comes_even_when_the_first_falls_at_once(self) -> None:
         await self.unlock(1)
-        await self.d.start_ascension_trial("P01", 2)
+        await self.d.start_ascension_trial("P01", 2, message="in waves")
         await self.kill("Vanguard")
         self.assertEqual(self.foes(), {"duskshot"})
 
     async def test_boss_waits_twenty_seconds_and_the_prize_is_paid_once(self) -> None:
         await self.unlock(3)
-        await self.d.start_ascension_trial("P01", 4)
+        await self.d.start_ascension_trial("P01", 4, message="in waves")
         self.assertEqual(self.foes(), {"ignis"})
         await self.kill("Ignis")
         self.assertTrue(self.said("Wave 1 of 2 is down. Eat and mend: 20 seconds."))
@@ -111,7 +112,7 @@ class TestTrials(unittest.IsolatedAsyncioTestCase):
 
     async def test_lost_trial_goes_on_at_its_wave_also_after_a_restart(self) -> None:
         await self.unlock(2)
-        await self.d.start_ascension_trial("P01", 3)
+        await self.d.start_ascension_trial("P01", 3, message="in waves")
         await self.kill("Vanguard")
         await self.tick(1)
         self.assertEqual(self.foes(), {"duskshot", "acolyte"})
@@ -132,12 +133,12 @@ class TestTrials(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.foes(), {"duskshot", "acolyte"})
         await self.d._trial_player_fell("P01")
         self.d._trial_saves["p01"]["until"] -= TRIAL_WAITS_SEC + 1
-        await self.d.start_ascension_trial("P01", 3)
+        await self.d.start_ascension_trial("P01", 3, message="in waves")
         self.assertEqual(self.foes(), {"vanguard"}, "after ten minutes it starts anew")
 
-    async def test_ranks_and_mercy_stay_out_and_a_wave_fought_again_pays_no_gear(self) -> None:
+    async def test_ranks_and_mercy_stay_out_and_a_foe_leaves_its_gear_once_a_day(self) -> None:
         await self.unlock(1)
-        await self.d.start_ascension_trial("P01", 2)
+        await self.d.start_ascension_trial("P01", 2, message="in waves")
         await self.d._promise_mercy(self.d.active_roaming["vanguard"], "P01")
         self.assertFalse(self.said("humanai mercy arm"))
         with patch.object(self.d, "_drop_roaming_loot", wraps=self.d._drop_roaming_loot) as loot:
@@ -145,9 +146,12 @@ class TestTrials(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(loot.call_args.kwargs["basic_only"])
             await self.d.handle_log_event(LogEvent("death", "P01", "P01 was slain by Duskshot"))
             await self.d.handle_log_event(LogEvent("npc_victory", "P01", "Duskshot"))
-            await self.d.start_ascension_trial("P01")
-            await self.kill("Vanguard")
-            self.assertTrue(loot.call_args.kwargs["basic_only"])
+            for order in ("start trial", "trial 2 all at once", "trial 2 1v1", "trial 2 in waves"):  # going on, other ways, anew
+                self.d._trial_saves.pop("p01", None) if order == "trial 2 in waves" else None
+                await self.d.start_ascension_trial("P01", 2, message=order)
+                await self.kill("Vanguard")
+                self.assertTrue(loot.call_args.kwargs["basic_only"], order)
+                await self.d._trial_player_fell("P01")
         self.assertEqual(self.d._rank("P01").recent, type(self.d._rank("P01"))().recent)
 
     async def test_walking_away_pauses_the_trial(self) -> None:
@@ -203,6 +207,15 @@ class TestTrials(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.foes(), {"kaelen"})
         self.assertTrue(self.said("humanai arena 0 70 0 64 "), "no NPC changes a block on this ground")
 
+    async def test_an_order_is_never_met_with_silence(self) -> None:
+        with patch.object(self.d, "get_player_pos", side_effect=[None, (0.5, 70.0, 0.5, "minecraft:overworld")] * 2):
+            await self.d.start_ascension_trial("P01", 1)
+        self.assertEqual(self.foes(), {"kaelen"})
+        await self.d._trial_player_fell("P01")
+        with patch.object(self.d, "get_player_pos", return_value=None):
+            await self.d.start_ascension_trial("P01", 1)
+        self.assertTrue(self.said("Ask again"))
+
     async def test_older_mod_cannot_look_at_the_place(self) -> None:
         self.rcon.replies[ARENA] = "Unknown or incomplete command"
         await self.d.start_ascension_trial("P01", 1)
@@ -217,31 +230,86 @@ class TestTrials(unittest.IsolatedAsyncioTestCase):
         for item in ("heavy_core", "netherite_ingot", "Crownbreaker of P01"):
             self.assertTrue(any("give P01" in c and item in c for c in self.rcon.log), item)
 
-    async def test_only_a_second_fighter_makes_foes_tougher(self) -> None:
-        for name in ("P02", "P03", "P04"):
-            self.d.player_positions[name] = (5.0, 70.0, 0.5, "minecraft:overworld")
-        state = {"P02": "ACTIVE in_combat=true", "P03": "ACTIVE in_combat=false", "P04": "AFK in_combat=true"}
-        self.rcon.replies["humanai activity "] = lambda c: f"ACTIVITY state={state[c.split()[2]]}"
-        await self.d.start_ascension_trial("P01", 1)
+    async def test_half_health_follows_what_the_mod_added_for_a_helper(self) -> None:
+        """The mod alone raises the health for further fighters; doing it here as well made 1.96 times of it."""
+        await self.unlock(1)
+        self.rcon.replies["attribute Vanguard minecraft:max_health get"] = "Base value of attribute Max Health for entity Vanguard is 56.0"
+        await self.d.start_ascension_trial("P01", 2, message="in waves")
+        self.health["Vanguard"] = 29.0
         await self.tick()
+        self.assertEqual(self.foes(), {"vanguard"})
+        self.health["Vanguard"] = 28.0
         await self.tick()
-        raised = [c for c in self.rcon.log if "attribute Kaelen minecraft:max_health" in c]
-        self.assertEqual(raised, ["attribute Kaelen minecraft:max_health base set 56.0"])
+        self.assertEqual(self.foes(), {"vanguard", "duskshot"})
+        self.assertFalse(self.said("max_health base set"))
 
     async def test_foes_are_built_for_the_target_of_the_trial_and_change_no_other_odds(self) -> None:
         await self.unlock(3)
-        await self.d.start_ascension_trial("P01", 4)
+        await self.d.start_ascension_trial("P01", 4, message="in waves")
         await self.kill("Ignis")
         await self.tick(21)
         for nid in ("ignis", "valkyr"):  # one is a boss, the other only hard: the trial makes them equal
             group = self.d.roaming_cfgs[nid]["difficulty"]
-            self.assertAlmostEqual(npc_power(309.0, group, share=self.shares[nid]) / 309.0, 0.82 * ratio_for(0.31), 2)
+            self.assertAlmostEqual(npc_power(309.0, group, share=self.shares[nid]) / 309.0, TRIAL_SHARE[4][nid] * ratio_for(0.31), 2)
         for won in (True, False):
             await self.d.handle_log_event(LogEvent("match_report", "system", json.dumps({"bot": "Valkyr", "player": "P01", "won": won})))
         self.assertEqual(await self.mem.recent_results("P01"), [])
         self.d._trial_fights.clear()
         await self.d.handle_log_event(LogEvent("match_report", "system", '{"bot": "Valkyr", "player": "P01", "won": true}'))
         self.assertEqual(await self.mem.recent_results("P01"), [1])
+
+    async def test_opener_asks_which_way_and_one_on_one_brings_them_one_by_one(self) -> None:
+        await self.unlock(4)
+        await self.d._handle_chat("P01", "!trial 5")
+        self.assertFalse(self.foes())
+        self.assertTrue(self.said("In waves, one on one with a rest between, or all at once"))
+        await self.d._handle_chat("P01", "đánh tay đôi nhé")
+        for k, foe in enumerate(("vanguard", "acolyte", "malrec")):
+            if k:
+                self.assertTrue(self.said(f"Foe {k} of 3 is down. Eat and mend: 20 seconds."))
+                await self.tick(15)
+                self.assertEqual(self.foes(), set(), "a rest before everybody")
+                await self.tick(21)
+            self.assertEqual(self.foes(), {foe})
+            if foe == "acolyte":  # lost and restarted: the same way, the same foe
+                await self.d._trial_player_fell("P01")
+                await self.mem.close()
+                await self.boot()
+                await self.d._load_trial_desk()
+                await self.d._handle_chat("P01", "!trial")
+                self.assertEqual(self.foes(), {foe})
+                self.assertTrue(self.said("goes on at foe 2 of 3"))
+            await self.kill(foe.capitalize())
+        self.assertTrue(any("Crownbreaker" in c for c in self.rcon.log))
+        self.assertFalse(any("netherite_ingot" in c for c in self.rcon.log), "the larger prize is for all at once")
+
+    async def test_words_for_the_way_and_the_number_of_the_trial(self) -> None:
+        for text, tier, way in (
+            ("!trial 3 1v1", 3, "duel"), ("start trial 1 vs 1", None, "duel"), ("trial 2 one at a time", 2, "duel"),
+            ("mở trial 3 lần lượt từng người", 3, "duel"), ("từng người một", None, "duel"), ("đánh tay đôi", None, "duel"),
+            ("1 chọi 1", None, "duel"), ("duel them", None, "duel"), ("one on one", None, "duel"),
+            ("trial 5 in waves", 5, "waves"), ("in turns", None, "waves"), ("luân phiên", None, "waves"), ("theo đợt", None, "waves"),
+            ("trial 4 all at once", 4, "together"), ("tất cả cùng lúc", None, "together"), ("start trial 2 here", 2, ""),
+        ):
+            self.assertEqual((trial_tier(text), trial_way(text)), (tier, way), text)
+        for text in ("trial 3 1v1", "trial 3 one on one", "trial 2 theo đợt", "mở trial 3 1v1 ở đây"):
+            self.assertTrue(is_trial_order(text), text)
+
+    async def test_other_talk_and_a_no_after_the_question_open_nothing(self) -> None:
+        await self.unlock(1)
+        await self.d.start_ascension_trial("P01", 2)
+        for text in ("what is one on one?", "nice weather"):
+            await self.d._handle_chat("P01", text)
+            self.assertFalse(self.foes(), text)
+        await self.d._handle_chat("P01", "no")
+        self.assertTrue(self.said("The trial will keep"))
+        await self.d._handle_chat("P01", "one on one")
+        self.assertFalse(self.foes(), "the question is closed")
+        await self.d.start_ascension_trial("P01", 2)
+        await self.d._handle_chat("P01", "yes")
+        self.assertEqual(self.foes(), {"vanguard"})
+        self.assertTrue(self.said("joined by Duskshot at half health"), "a plain yes takes the waves")
+        await self.d.start_ascension_trial("P01", 1)
 
     async def test_god_opens_a_trial_where_the_player_stands(self) -> None:
         for text in ("@god open the trial here", "@god mở trial ở đây"):

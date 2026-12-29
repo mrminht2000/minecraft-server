@@ -113,7 +113,7 @@ from .worker_chat import (
 )
 from .mercy_desk import MercyMixin
 from .pvp_ranks import PORTION, RankMixin
-from .trial_desk import TrialDeskMixin
+from .trial_desk import TrialDeskMixin, trial_tier, trial_way
 from .spar_desk import SparMixin, yields_spar
 from .worker_config import WorkerConfigCatalog
 from .worker_desk import _CONFIRM_SEC, _UNKNOWN_COMMAND, WorkerDeskMixin, parse_record
@@ -1902,8 +1902,7 @@ class WorldDirector(
                         await self.rcon.system_notice(loser, self._msg("spoils_none", npc=active.display_name), "yellow")
                     await self._settle_encounter_without_kill(active)
                     return
-                if self._trial_spoils_taken(active):
-                    verdicts = [(p, "little", credit) for p, _, credit in verdicts]
+                verdicts = await self._trial_spoils(active, verdicts)
                 killer, portion, _ = verdicts[0]
                 for helper, part, _ in verdicts[1:]:
                     await self._pay_helper(active, helper, part)
@@ -2624,7 +2623,9 @@ class WorldDirector(
             await self._handle_quest_drop_command(player, target_tok)
             return
 
-        if await self._answer_ransom(player, message) or await self._answer_dare(player, message):
+        if await self._answer_ransom(player, message) or await self._answer_dare(player, message) or (
+            await self._answer_trial_way(player, message)
+        ):
             return
 
         # Pending quest abandon confirmation (strictly scoped to the owning player, NPC scope & 30s TTL!)
@@ -2802,11 +2803,7 @@ class WorldDirector(
             await self.rcon.system_notice(player, trial, "gold")
             return
         if lower == "!trial" or lower.startswith("!trial "):
-            parts = lower.split()
-            req_tier: int | None = None
-            if len(parts) >= 2 and parts[1].isdigit():
-                req_tier = max(1, min(5, int(parts[1])))
-            await self.start_ascension_trial(player, requested_tier=req_tier, message=message)
+            await self._open_trial_by_words(player, message, "")
             return
 
         # Per-player chat cooldown for LLM calls: a quick follow-up is answered a moment later, never dropped
@@ -6201,12 +6198,11 @@ class WorldDirector(
             npc_id == "orin" and tool_name == trial_tool
         ):
             words = str(decision.args.get("words", "")) if agreed and isinstance(decision.args, dict) else message
-            req_t = safe_int(decision.args.get("tier", 0), 0) if isinstance(decision.args, dict) else 0
-            m_t = re.search(r"\b([1-5])\b", words)
-            if req_t == 0 and m_t:
-                req_t = int(m_t.group(1))
+            req_t = trial_tier(words)
+            if req_t is None and not trial_way(words) and isinstance(decision.args, dict):  # it may take "1 vs 1" for a tier
+                req_t = safe_int(decision.args.get("tier", 0), 0)
             await self.start_ascension_trial(
-                player, requested_tier=(req_t if 1 <= req_t <= 5 else None), message=words, host=npc_id
+                player, requested_tier=(req_t if req_t in range(1, 6) else None), message=words, host=npc_id
             )
             return
 

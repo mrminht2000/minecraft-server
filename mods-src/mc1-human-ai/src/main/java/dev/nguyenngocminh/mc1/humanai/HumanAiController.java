@@ -1291,6 +1291,9 @@ public final class HumanAiController {
             state.closestDist = dist;
             state.closestAt = target.position();
         }
+        if (TrialArena.holds(target.level(), target.blockPosition())) {
+            return false; // the director knows when somebody left his trial; stepping back to eat is no flight
+        }
         return FightStatePolicy.gotAway(dist, state.closestDist, target.position().distanceTo(state.closestAt), serverTick - state.lastHitByRealPlayerTick);
     }
 

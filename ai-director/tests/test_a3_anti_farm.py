@@ -45,11 +45,11 @@ class TestA3AntiFarm(unittest.IsolatedAsyncioTestCase):
                 # Unlock Tier 2 & 3 for P01 & P02 and verify overlapping roster conflict is rejected
                 await mem.record_ascension_clear("P01", 2)
                 await mem.record_ascension_clear("P02", 2)
-                await director.start_ascension_trial("P01", requested_tier=2)
+                await director.start_ascension_trial("P01", requested_tier=2, message="in waves")
                 self.assertEqual(len(director.active_trials), 1)
                 p01_tid = next(iter(director.active_trials))
                 # P02 tries Tier 3 which shares vanguard & duskshot -> must be rejected without hijacking P01!
-                await director.start_ascension_trial("P02", requested_tier=3)
+                await director.start_ascension_trial("P02", requested_tier=3, message="in waves")
                 self.assertEqual(list(director.active_trials.keys()), [p01_tid])
                 self.assertEqual(director.active_roaming["vanguard"].trial_id, p01_tid)
             finally:

@@ -10,7 +10,7 @@ import asyncio
 import math
 import re
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any
 
 from .combat_harness import inspect_player_gear
@@ -19,6 +19,7 @@ from .guardrails import sanitize_player
 from .loot_and_combat import ascension_rewards, get_entity_health
 from .memory_store import normalize_fts_text
 from .spawn_toggle import npc_operation
+from .worker_chat import is_asking, is_consent, is_declining, is_refusal, is_trial_order, strip_tags
 
 TRIAL_SEC = 1200.0
 TRIAL_REMINDER_SEC = 180.0
@@ -28,7 +29,7 @@ _GROUND_RADIUS = 12  # what the opener looks at; the foes appear 14-24 blocks aw
 _FIELD_RADIUS = 64  # further away from the middle the player has left; no NPC changes a block in here
 _AWAY_GRACE_SEC = 10.0
 _CHASE_REACH = 40.0  # as long as a foe is this near, the fight goes on wherever it leads
-_CREW_HEALTH = 0.4  # more health per further fighter
+TRIAL_GEAR_SEC = 86400
 _SAVES = "trial_saves"
 _ROMAN = ("", "I", "II", "III", "IV", "V")
 
@@ -36,21 +37,44 @@ _ROMAN = ("", "I", "II", "III", "IV", "V")
 @dataclass(frozen=True)
 class Wave:
     foes: tuple[str, ...]
-    share: float  # strength of each foe here; 1.0 = alone it would hold the player to TRIAL_WIN
     late: str = ""  # joins when the first foe is at half health
     rest: float = 0.0  # seconds to breathe before this wave
 
 
 TRIALS: dict[int, tuple[Wave, ...]] = {
-    1: (Wave(("kaelen",), 0.95),),
-    2: (Wave(("vanguard",), 0.63, late="duskshot"),),
-    3: (Wave(("vanguard",), 0.60), Wave(("duskshot", "acolyte"), 0.46)),
-    4: (Wave(("ignis",), 0.82), Wave(("valkyr",), 0.82, rest=TRIAL_REST_SEC)),
-    5: (Wave(("vanguard", "acolyte"), 0.47), Wave(("malrec",), 0.82, rest=TRIAL_REST_SEC)),
+    1: (Wave(("kaelen",)),),
+    2: (Wave(("vanguard",), late="duskshot"),),
+    3: (Wave(("vanguard",)), Wave(("duskshot", "acolyte"))),
+    4: (Wave(("ignis",)), Wave(("valkyr",), rest=TRIAL_REST_SEC)),
+    5: (Wave(("vanguard", "acolyte")), Wave(("malrec",), rest=TRIAL_REST_SEC)),
 }
 TRIAL_WIN = {1: 0.50, 2: 0.44, 3: 0.38, 4: 0.31, 5: 0.25}  # how often a fair player alone should win
+# Strength of each foe there; 1.0 = by the formula it alone would hold him to TRIAL_WIN. Set by measured trials.
+TRIAL_SHARE: dict[int, dict[str, float]] = {
+    1: {"kaelen": 1.055},
+    2: {"vanguard": 0.59, "duskshot": 0.48},
+    3: {"vanguard": 0.61, "duskshot": 0.47, "acolyte": 0.47},
+    4: {"ignis": 0.64, "valkyr": 0.64},
+    5: {"vanguard": 0.42, "acolyte": 0.42, "malrec": 0.76},
+}
 
-_TOGETHER = re.compile(r"\b(?:all (?:at once|together|of them)|(?:all )?at the same time|tat ca|cung (?:mot )?luc|mot luot)\b")
+# One on one: each alone, 20 s of rest between. Measured apart: the golden apples are gone when the last one comes.
+DUEL_SHARE: dict[int, dict[str, float]] = {
+    2: {"vanguard": 0.52, "duskshot": 0.44},
+    3: {"vanguard": 0.57, "duskshot": 0.45, "acolyte": 0.50},
+    4: TRIAL_SHARE[4],  # these two never came together
+    5: {"vanguard": 0.46, "acolyte": 0.46, "malrec": 0.69},
+}
+
+WAVES, DUEL, TOGETHER = "waves", "duel", "together"
+_WAYS = (  # the first that matches: "all of them one by one" is one on one
+    (DUEL, re.compile(
+        r"\b(?:one (?:on|vs|versus) one|1 ?(?:on|vs?|versus|choi) ?1|one (?:at a time|by one)|duel(?: them)?|"
+        r"(?:tung|lan luot) (?:nguoi|ten|dua)|(?:danh )?tay doi|mot choi mot|mot (?:doi|chong) mot)\b")),
+    (TOGETHER, re.compile(r"\b(?:all (?:at once|together|of them)|(?:all )?at the same time|tat ca|cung (?:mot )?luc|mot luot)\b")),
+    (WAVES, re.compile(r"\b(?:in )?(?:waves?|turns)\b|\b(?:luan phien|(?:theo|tung) dot)\b")),
+)
+_ANSWER_SEC = 60.0
 _ANYWAY = re.compile(r"\b(?:anyway|regardless|cu mo|van mo|ke no|mac ke)\b")
 
 
@@ -58,16 +82,32 @@ def _plain(message: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", normalize_fts_text(message or "")).strip()
 
 
-def trial_plan(tier: int, together: bool = False) -> tuple[Wave, ...]:
+def trial_way(message: str) -> str:
+    """How the player wants to fight, "" when he did not say."""
+    plain = _plain(message)
+    return next((way for way, words in _WAYS if words.search(plain)), "")
+
+
+def trial_tier(message: str) -> int | None:
+    """The trial he names; the ones of "1 vs 1" are no number of a trial."""
+    plain = re.sub(r"\b1 ?(?:on|vs?|versus|choi) ?1\b", " ", _plain(message))
+    m = re.search(r"\b([1-5])\b", plain)
+    return int(m[1]) if m else None
+
+
+def trial_plan(tier: int, way: str = WAVES) -> tuple[Wave, ...]:
     plan = TRIALS[tier]
-    if not together:
-        return plan
-    return (Wave(tuple(n for w in plan for n in (*w.foes, w.late) if n), 1.0),)
+    foes = [n for w in plan for n in (*w.foes, w.late) if n]
+    if way == TOGETHER:
+        return (Wave(tuple(foes)),)
+    if way == DUEL:
+        return tuple(Wave((n,), rest=TRIAL_REST_SEC if k else 0.0) for k, n in enumerate(foes))
+    return plan
 
 
-def foe_share(tier: int, npc_id: str, difficulty: str) -> float:
+def foe_share(tier: int, npc_id: str, difficulty: str, way: str = WAVES) -> float:
     """`share` for build_loadout: it knows only the target of the NPC's own group, a trial has its own."""
-    share = next(w.share for w in TRIALS[tier] if npc_id in (*w.foes, w.late))
+    share = (DUEL_SHARE if way == DUEL and tier in DUEL_SHARE else TRIAL_SHARE)[tier][npc_id]
     return share * ratio_for(TRIAL_WIN[tier]) / ratio_for(TARGET_WIN[difficulty])
 
 
@@ -87,11 +127,9 @@ class ActiveAscensionTrial:
     wave: int = 0
     late: str = ""
     next_at: float = 0.0  # resting until then
-    together: bool = False
+    way: str = WAVES
     place: tuple[float, float, float] | None = None
     away_since: float = 0.0
-    looted: set[str] = field(default_factory=set)  # these gave their gear already, before a defeat
-    crew: set[str] = field(default_factory=set)  # further fighters of this wave (lower case)
 
     @property
     def last_wave(self) -> bool:
@@ -104,14 +142,16 @@ class TrialDeskMixin:
     def _init_trial_desk(self: Any) -> None:
         self.active_trials: dict[str, ActiveAscensionTrial] = {}
         self._trial_lock = asyncio.Lock()
+        self._trial_asked: dict[str, dict[str, Any]] = {}  # player (lower case) -> the order that still lacks its way
         self._trial_fights: dict[str, str] = {}  # npc_id -> player of its last trial; those fights change no odds elsewhere
-        # player (lower case) -> {player, tier, wave, together, until}; until 0 = being fought, "won" = prize noted
+        # player (lower case) -> {player, tier, wave, way, until}; until 0 = being fought, "won" = prize noted
         self._trial_saves: dict[str, dict[str, Any]] = {}
 
     async def _load_trial_desk(self: Any) -> None:
         """After a restart nobody leads the foes any more: they go, and the trial waits at its wave."""
         self._trial_saves = {
-            k: s for k, s in dict(await self.memory.get_kv(_SAVES) or {}).items() if int(s.get("tier", 0)) in TRIALS
+            k: s for k, s in dict(await self.memory.get_kv(_SAVES) or {}).items()
+            if int(s.get("tier", 0)) in TRIALS and (s.get("won") or s.get("way") in (WAVES, DUEL, TOGETHER))
         }
         for key, save in list(self._trial_saves.items()):
             if save.get("won"):
@@ -131,10 +171,7 @@ class TrialDeskMixin:
         await self.memory.set_kv(_SAVES, self._trial_saves)
 
     async def _note_wave(self: Any, tr: ActiveAscensionTrial, until: float = 0.0) -> dict[str, Any]:
-        save = {
-            "player": tr.player, "tier": tr.tier, "wave": tr.wave, "together": tr.together, "until": until,
-            "looted": sorted(tr.looted),
-        }
+        save = {"player": tr.player, "tier": tr.tier, "wave": tr.wave, "way": tr.way, "until": until}
         self._trial_saves[tr.player.lower()] = save
         await self._save_trials()
         return save
@@ -163,11 +200,11 @@ class TrialDeskMixin:
         return self._trial_waits_text(save) if save else ""
 
     def _trial_waits_text(self: Any, save: dict[str, Any]) -> str:
-        plan = trial_plan(int(save["tier"]), bool(save["together"]))
+        plan = trial_plan(int(save["tier"]), save["way"])
         left = max(1, math.ceil((save["until"] - time.time()) / 60))
         return self._msg(
             "trial_waits", tier=_ROMAN[int(save["tier"])], wave=int(save["wave"]) + 1, waves=len(plan),
-            foes=self._wave_names(plan[int(save["wave"])]), time="1 minute" if left == 1 else f"{left} minutes",
+            foes=self._wave_names(plan[int(save["wave"])]), **self._step(save["way"]), time="1 minute" if left == 1 else f"{left} minutes",
         )
 
     def _trial_text(self: Any, tr: ActiveAscensionTrial, key: str) -> str:
@@ -176,8 +213,12 @@ class TrialDeskMixin:
             return self._msg("trial_next", sec=max(1, round(tr.next_at - time.time())), foes=self._wave_names(tr.plan[tr.wave]))
         return self._msg(
             key, down=tr.total - len(tr.remaining_npc_ids), total=tr.total, wave=tr.wave + 1, waves=max(1, len(tr.plan)),
-            time="1 minute" if minutes == 1 else f"{minutes} minutes",
+            time="1 minute" if minutes == 1 else f"{minutes} minutes", **self._step(tr.way),
         )
+
+    @staticmethod
+    def _step(way: str) -> dict[str, str]:
+        return {"step": "foe", "Step": "Foe"} if way == DUEL else {"step": "wave", "Step": "Wave"}
 
     def _wave_names(self: Any, wave: Wave) -> str:
         names = [self._foe_name(n) for n in wave.foes]
@@ -226,15 +267,16 @@ class TrialDeskMixin:
         if self._spar_of(p):
             await refuse("spar_already")
             return
-        pos = await self.get_player_pos(p)
-        if not pos:
+        pos = await self.get_player_pos(p) or await self.get_player_pos(p)
+        if not pos:  # the server's answer got lost twice: better a word than silence
+            await refuse("trial_unseen")
             return
         px, py, pz, dim = pos
         if dim not in {"minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"}:
             return
 
         plain = _plain(message)
-        together = bool(_TOGETHER.search(plain))
+        way = trial_way(message)
         highest = int((await self.memory.get_ascension(p))["highest_tier"])
         save = self._waiting_trial(p)
         tier = requested_tier or (int(save["tier"]) if save else min(5, highest + 1))
@@ -245,12 +287,20 @@ class TrialDeskMixin:
         if not ok_cd:
             await refuse("ascension_cooldown", time=f"{wait_s // 3600}h {(wait_s % 3600) // 60 + 1}m")
             return
-        if together and len(trial_plan(tier, True)[0].foes) < 2:
+        foes = [n for w in trial_plan(tier, DUEL) for n in w.foes]
+        if way == TOGETHER and len(foes) < 2:
             await refuse("trial_one_foe")
             return
-        resumed = save if save and int(save["tier"]) == tier and (not together or save["together"]) else None
-        together = together or bool(resumed and resumed["together"])
-        plan = trial_plan(tier, together)
+        resumed = save if save and int(save["tier"]) == tier and way in ("", save["way"]) else None
+        if not way and not resumed and len(foes) > 1:
+            self._new_question(p)
+            self._trial_asked[p.lower()] = {"tier": tier, "words": message, "host": host, "at": time.time()}
+            # In IV the two never come together, so waves and one on one are the same there
+            key = "trial_one_or_all" if trial_plan(tier, DUEL) == TRIALS[tier] else "trial_which_way"
+            await refuse(key, tier=_ROMAN[tier], foes=self._wave_names(Wave(tuple(foes))))
+            return
+        way = resumed["way"] if resumed else way or WAVES
+        plan = trial_plan(tier, way)
         wave = int(resumed["wave"]) if resumed else 0
 
         # Reject if any required challenger is already busy in another Trial, Squad, or Hostile fight!
@@ -270,17 +320,16 @@ class TrialDeskMixin:
 
         tr = ActiveAscensionTrial(
             trial_id=f"trial_{p.lower()}_{tier}", player=p, tier=tier, dimension=dim, remaining_npc_ids=set(),
-            started_at=time.time(), plan=plan, wave=wave, together=together, place=(px, py, pz),
-            looted=set(resumed.get("looted", ())) if resumed else set(),
+            started_at=time.time(), plan=plan, wave=wave, way=way, place=(px, py, pz),
         )
         self.active_trials[tr.trial_id] = tr
         await self._hold_ground(tr, TRIAL_SEC + 60)
         if resumed:
-            text = self._msg("trial_resumed", tier=_ROMAN[tier], wave=wave + 1, waves=len(plan), foes=self._wave_names(plan[wave]))
+            text = self._msg("trial_resumed", tier=_ROMAN[tier], wave=wave + 1, waves=len(plan), foes=self._wave_names(plan[wave]), **self._step(way))
         else:
             text = self._msg(
                 "trial_opens", tier=_ROMAN[tier], foes=", then ".join(self._wave_names(w) for w in plan),
-                prize=", ".join(label for _, _, label in ascension_rewards(p, tier, together)),
+                prize=", ".join(label for _, _, label in ascension_rewards(p, tier, way == TOGETHER)),
             )
         await self._opener_says(host, p, text, "gold")
         if not await self._open_wave(tr):
@@ -291,8 +340,31 @@ class TrialDeskMixin:
         await self.rcon.command(f"execute at {p} run playsound minecraft:event.raid.horn master @a[distance=..48] ~ ~ ~ 0.9 0.9")
 
     async def _open_trial_by_words(self: Any, player: str, message: str, host: str) -> None:
-        tier = re.search(r"\b([1-5])\b", message)
-        await self.start_ascension_trial(player, int(tier[1]) if tier else None, message=message, host=host)
+        await self.start_ascension_trial(player, trial_tier(message), message=message, host=host)
+
+    async def _answer_trial_way(self: Any, player: str, message: str) -> bool:
+        """ "One on one", "in waves", "all at once" after the opener asked; a plain yes takes the waves."""
+        asked = self._trial_asked.get(player.lower())
+        if asked is None:
+            return False
+        if time.time() - asked["at"] > _ANSWER_SEC or self._asked_last_at.get(player.lower(), 0.0) > asked["at"]:
+            self._trial_asked.pop(player.lower(), None)
+            return False
+        tags = set(re.findall(r"@(\w+)", message.lower())) - {"god", "aetherion", "valen", "orin"}
+        yes, no = is_consent(message), is_refusal(message)
+        way = WAVES if yes else trial_way(message)
+        if tags or is_trial_order(message) or is_asking(message) or not (way or no) or len(strip_tags(message).split()) > 8:
+            return False  # a new order, a question or other talk
+        pos = self.player_positions.get(player)
+        if (yes or no) and "@" not in message and pos and self._has_other_real_player_near(player, pos[:3], pos[3]):
+            return False  # that yes may be for a friend
+        self._trial_asked.pop(player.lower(), None)
+        if no or is_declining(message):
+            await self._opener_says(asked["host"], player, self._msg("trial_declined", player=player))
+            return True
+        words = {DUEL: "one on one", TOGETHER: "all at once", WAVES: "in waves"}[way]
+        await self.start_ascension_trial(player, asked["tier"], message=f"{asked['words']} {words}", host=asked["host"])
+        return True
 
     def _awaited_in_trial(self: Any, npc_id: str) -> bool:
         return any(npc_id in w.foes or npc_id == w.late for tr in self.active_trials.values() for w in tr.plan[tr.wave:])
@@ -329,7 +401,6 @@ class TrialDeskMixin:
         wave = tr.plan[tr.wave]
         tr.next_at, tr.empty_since, tr.beaten, tr.late = 0.0, 0.0, False, wave.late
         tr.remaining_npc_ids, tr.total = set(wave.foes), len(wave.foes)
-        tr.crew &= {c.lower() for c in await self._fighters_near(tr)} if tr.crew else set()
         await self._note_wave(tr)
         for nid in wave.foes:
             if not await self._bring_foe(tr, nid):
@@ -349,15 +420,13 @@ class TrialDeskMixin:
             anchor=pos[:3] if pos and pos[3] == tr.dimension else tr.place, min_d=14, max_d=24,
             gear=await inspect_player_gear(self.rcon, tr.player), forced_stance="hostile",
             squad_id=f"sq_{tr.player.lower()}_{tr.tier}", trial_id=tr.trial_id, ascension_tier=tr.tier,
-            share=foe_share(tr.tier, npc_id, str(self.roaming_cfgs[npc_id].get("difficulty", "hard"))),
+            share=foe_share(tr.tier, npc_id, str(self.roaming_cfgs[npc_id].get("difficulty", "hard")), tr.way),
         )
         self._trial_fights[npc_id] = tr.player.lower()
         if act and tr.trial_id not in self.active_trials:  # he fell or left while this one was on the way
             self.active_roaming.pop(npc_id, None)
             await self._despawn_roaming(act)
             return False
-        if act and tr.crew:
-            await self._toughen(act, len(tr.crew), heal_all=True)
         return act is not None
 
     async def _late_foe_joins(self: Any, tr: ActiveAscensionTrial) -> bool:
@@ -374,13 +443,20 @@ class TrialDeskMixin:
         tr.total -= 1
         return False
 
-    def _trial_spoils_taken(self: Any, active: Any) -> bool:
-        """A wave fought again after a defeat pays no second set of gear."""
-        tr = self.active_trials.get(active.trial_id)
-        if not tr or active.npc_id in tr.looted:
-            return tr is not None
-        tr.looted.add(active.npc_id)
-        return False
+    async def _trial_spoils(self: Any, active: Any, verdicts: list[tuple[str, str, float]]) -> list[tuple[str, str, float]]:
+        """In trials an NPC leaves its gear to the same player once a day, however often he opens one. Noted before it is
+        paid, so a crash in between costs a piece of gear instead of giving it twice."""
+        if not active.trial_id:
+            return verdicts
+        out = []
+        for player, portion, credit in verdicts:
+            key = f"trial_gear:{player.lower()}:{active.npc_id}"
+            if (await self.memory.check_cooldown(key))[0]:
+                await self.memory.set_cooldown(key, TRIAL_GEAR_SEC)
+            else:
+                portion = "little"
+            out.append((player, portion, credit))
+        return out
 
     async def _settle_trial_foe(
         self: Any, tr: ActiveAscensionTrial, npc_id: str, *, beaten: bool, left: bool
@@ -411,7 +487,7 @@ class TrialDeskMixin:
         key = "trial_wave_rest" if nxt.rest else "trial_wave_now"
         await self.rcon.system_notice(
             tr.player,
-            self._msg(key, wave=tr.wave, waves=len(tr.plan), sec=int(nxt.rest), foes=self._wave_names(nxt)), "gold",
+            self._msg(key, wave=tr.wave, waves=len(tr.plan), sec=int(nxt.rest), foes=self._wave_names(nxt), **self._step(tr.way)), "gold",
         )
         return None
 
@@ -420,7 +496,7 @@ class TrialDeskMixin:
         self.active_trials.pop(tr.trial_id, None)
         await self._sweep_minions(tr)
         await self._hold_ground(tr, 0)
-        prize = ascension_rewards(tr.player, tr.tier, tr.together)
+        prize = ascension_rewards(tr.player, tr.tier, tr.way == TOGETHER)
         save = {"player": tr.player, "tier": tr.tier, "won": True}
         self._trial_saves[tr.player.lower()] = save
         await self.memory.add_owed(tr.player, [(item, count) for item, count, _ in prize], kv={_SAVES: self._trial_saves})
@@ -532,30 +608,7 @@ class TrialDeskMixin:
         tr.empty_since = 0.0
         if tr.late:
             hp = await get_entity_health(self.rcon, foes[0].mc_name)
-            if hp is not None and hp <= 0.5 * float(foes[0].combat_state.get("max_health", 40.0)):
+            # The mod raises it by 40% for every further fighter, so ask instead of remembering
+            full = re.search(r" is (\d+(?:\.\d+)?)", await self.rcon.command(f"attribute {foes[0].mc_name} minecraft:max_health get") or "")
+            if hp is not None and hp <= 0.5 * float(full[1] if full else foes[0].combat_state.get("max_health", 40.0)):
                 await self._late_foe_joins(tr)
-        joined = {c.lower() for c in await self._fighters_near(tr)} - tr.crew
-        if joined:
-            tr.crew |= joined
-            for act in foes:
-                await self._toughen(act, len(tr.crew))
-
-    async def _fighters_near(self: Any, tr: ActiveAscensionTrial) -> list[str]:
-        """Others who fight here. Who only watches, is away from the keyboard or a spectator does not count."""
-        out = []
-        for name, (x, y, z, dim) in list(self.player_positions.items()):
-            if not tr.place or name.lower() == tr.player.lower() or dim != tr.dimension or math.dist((x, y, z), tr.place) > 48.0:
-                continue
-            act = await self.rcon.command(f"humanai activity {sanitize_player(name)}") or ""
-            if "state=ACTIVE" in act and "in_combat=true" in act:
-                out.append(name)
-        return out
-
-    async def _toughen(self: Any, act: Any, extra: int, *, heal_all: bool = False) -> None:
-        """+40% of its own health for each further fighter; what it gained it also has."""
-        base = float(act.combat_state.setdefault("solo_health", float(act.combat_state.get("max_health", 40.0))))
-        before, after = float(act.combat_state.get("max_health", base)), base * (1.0 + _CREW_HEALTH * extra)
-        act.combat_state["max_health"] = after
-        await self.rcon.command(f"attribute {act.mc_name} minecraft:max_health base set {after:.1f}")
-        power = max(0, (math.ceil if heal_all else round)(math.log2(max(4.0, after - before) / 4.0)))  # it heals 4 x 2^power
-        await self.rcon.command(f"effect give {act.mc_name} minecraft:instant_health 1 {power} true")
