@@ -111,7 +111,7 @@ from .worker_chat import (
     wants_wand,
     spell_out,
 )
-from .cast_desk import LEAVING_SEC, PRACTICE_PAIR, CastMixin
+from .cast_desk import LEAVING_SEC, PRACTICE_PAIR, RACE_LOST_SEC, CastMixin
 from .mercy_desk import MercyMixin
 from .pvp_ranks import PORTION, RankMixin
 from .trial_desk import TrialDeskMixin, trial_tier, trial_way
@@ -324,6 +324,7 @@ class ActiveRoamingNpc:
     fight_target: str = ""  # the player this NPC fights; bystanders get none of its abilities
     built_for: float = 0.0  # combat power of the player it was equipped for
     overdressed: set[str] = field(default_factory=set)  # who fought it in far better things than it was equipped for
+    paid_today: set[str] = field(default_factory=set)  # who had bounty and gear of this trial foe before, today
     offered: str = ""  # the player he asked for a duel or a race
     no_spoils: bool = False  # he goes because his partner fell; that one paid already
     mercy_asked: set[str] = field(default_factory=set)  # players it was decided for whether it would spare them
@@ -396,6 +397,7 @@ class WorldDirector(
         self.guardrails = GuardedActionExecutor(
             rcon, memory, messages=self.messages, kestrel_enabled=self.settings.worker_kestrel
         )
+        self.guardrails.on_question = self._note_question
 
         # Load YAML personas
         self.god_cfg: dict[str, Any] = self._load_yaml("god_aetherion.yaml")
@@ -1147,6 +1149,7 @@ class WorldDirector(
         await self._load_guild_desk()
         await self._load_ranks()
         await self._load_trial_desk()
+        self._wrecks = dict(await self.memory.get_kv("wrecks") or {})
         await self._load_open_questions()
         self._spawn_needs_startup = False
         self._builder_charges = dict(await self.memory.get_kv("bram_charges") or {})
@@ -1226,7 +1229,7 @@ class WorldDirector(
                                 dimension=edim,
                                 tier=int(cfg.get("tier", 1)),
                                 is_bandit=is_bandit,
-                                stance=str(comp_meta.get("stance", "follow")) if comp_meta else ("warning" if is_bandit else "friendly"),
+                                stance=str(comp_meta.get("stance", "follow")) if comp_meta else ("warning" if is_bandit and not cfg.get("offers_duel") else "friendly"),
                                 spawned_at=now,
                                 last_interaction=now,
                                 x=ex,
@@ -4006,7 +4009,7 @@ class WorldDirector(
         g_info = grudges.get(cfg["id"], {})
         g_score = int(g_info.get("grudge_score", 0))
         g_reasons = g_info.get("grudge_reasons") or []
-        forced_st = "hostile" if (cfg.get("is_bandit", True) and g_score >= 75) else None
+        forced_st = "hostile" if (cfg.get("is_bandit", True) and g_score >= 75 and not cfg.get("offers_duel")) else None
 
         min_d = 22 if dim in {"minecraft:the_nether", "minecraft:the_end"} else self.settings.roaming_min_dist
         max_d = 44 if dim in {"minecraft:the_nether", "minecraft:the_end"} else self.settings.roaming_max_dist
@@ -4744,7 +4747,8 @@ class WorldDirector(
 
         if killer:
             if active.is_bandit:
-                if share > 0.0:
+                paid = killer.lower() in active.paid_today  # a trial foe met again: no second bounty, no second thanks
+                if share > 0.0 and not paid:
                     await self.memory.record_bandit_kill(killer, active.npc_id, cfg["display_name"], active.tier)
                 await self._advance_odette_bandit_quest(killer)
                 updated_q = await self.memory.advance_bandit_quests(killer, active.npc_id)
@@ -4769,8 +4773,9 @@ class WorldDirector(
                 if active.tier >= 3 and "aldric" not in self.active_roles and "aldric" not in self.priority_special_queue:
                     self.priority_special_queue.append("aldric")
                 rep_gain = 3 * active.tier
-                await self.memory.adjust_reputation(killer, rep_gain)
-                await self.memory.adjust_reputation(killer, 2, faction="wild_rangers")
+                if not paid:
+                    await self.memory.adjust_reputation(killer, rep_gain)
+                    await self.memory.adjust_reputation(killer, 2, faction="wild_rangers")
                 await self.memory.log_world_event(
                     "bandit_defeated",
                     f"{killer} vanquished {cfg['display_name']} (Tier {active.tier}) in combat!",
@@ -8529,6 +8534,8 @@ class WorldDirector(
             if active.spar_player:
                 await self._tick_spar(active, now)
                 continue
+            if active.stance == "racing" and now - active.last_interaction > RACE_LOST_SEC:
+                active.stance, active.last_interaction = "friendly", now  # the mod's word that it is over never came
             if self._npc_shows_mercy(npc_id) or active.stance == "racing":
                 continue
             if active.stance == "leaving":
@@ -8602,6 +8609,7 @@ class WorldDirector(
                 if (
                     active.is_bandit
                     and active.stance == "warning"
+                    and not cfg.get("offers_duel")  # she waits for a yes
                     and p in active.warned_players
                     and p.lower() not in self._player_chat_busy  # an answer is on its way
                     and not self._spar_of(p)
@@ -8849,6 +8857,7 @@ class WorldDirector(
 
     def _arm_quest_abandon(self, player: str, quest: dict[str, Any], scope_npc_id: str) -> str:
         npc_name = str(quest.get("npc_name", quest.get("npc_id", "NPC")))
+        self._note_question(player)
         self._pending_quest_abandon[player.lower()] = {
             "quest_id": int(quest["id"]),
             "npc_id": str(quest["npc_id"]),

@@ -455,6 +455,7 @@ class TrialDeskMixin:
                 await self.memory.set_cooldown(key, TRIAL_GEAR_SEC)
             else:
                 portion = "little"
+                active.paid_today.add(player.lower())
             out.append((player, portion, credit))
         return out
 

@@ -12,7 +12,7 @@ import math
 import re
 import time
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Callable
 
 from .memory_store import MemoryStore
 from .rcon_client import AsyncRconClient
@@ -148,6 +148,7 @@ class GuardedActionExecutor:
         self.kestrel_enabled = bool(kestrel_enabled)
         # Pending Astral Tether consent requests: target_lower -> (requester, expires_at, dim)
         self.pending_tethers: dict[str, tuple[str, float, str]] = {}
+        self.on_question: Callable[[str], None] = lambda player: None  # told whom somebody has just asked for a yes
         # Active global sky-ritual objection vote (D8: dawn / clear weather)
         self.active_sky_vote: SkyVoteState | None = None
         self._sky_vote_lock = asyncio.Lock()
@@ -754,6 +755,7 @@ class GuardedActionExecutor:
                 return GuardedResult(False, "Astral Tether requires 2 Ender Pearls + (8 Emeralds or 12 Gold Ingots).")
             t_name = str(tgt["name"])
             self.pending_tethers[t_name.lower()] = (player, time.time() + 30.0, str(tgt["dim"]))
+            self.on_question(t_name)
             invite_msg = (
                 self.messages.format("astral_tether_invite", player=player)
                 if self.messages

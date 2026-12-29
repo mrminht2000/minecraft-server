@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Any
 from .guardrails import compass_direction, sanitize_player
 from .loot_and_combat import pvp_defeat_xp, roll_loot_drops
 from .rcon_client import QUIET_TAG
-from .worker_chat import _clean, is_consent, is_declining, strip_tags
+from .worker_chat import _clean, is_consent, is_declining, is_refusal, strip_tags
 
 if TYPE_CHECKING:
     from .log_watcher import LogEvent
@@ -32,6 +32,7 @@ WRECK_SEC = 1500.0
 WRECK_REST_SEC = 1800
 WRECK_NEAR = 40.0
 LEAVING_SEC = 40.0  # the mod tells when somebody who gave up is out of sight; past this its line got lost
+RACE_LOST_SEC = 240.0  # the mod ends every race after three minutes
 RACE_PRIZE = (("minecraft:emerald", 6), ("minecraft:prismarine_crystals", 4), ("minecraft:nautilus_shell", 1))
 
 _RACE = re.compile(r"\b(?:rac(?:e|ing)|regatta|dua thuyen|dua ghe|dua voi)\b")
@@ -137,7 +138,11 @@ class CastMixin:
         if active is None or time.time() - offer["at"] > OFFER_SEC or self._asked_last_at.get(player.lower(), 0.0) > offer["at"]:
             self._offers.pop(player.lower(), None)
             return False
-        no = is_declining(message)
+        if offer["kind"] == "race" and active.stance in {"hostile", "leaving"}:  # too late for games
+            self._offers.pop(player.lower(), None)
+            return False
+        named = active.npc_id in message.lower()
+        no = is_declining(message) if named else is_refusal(message)  # "don't dig the ores" is for a worker
         if not self._is_said_to(message, active.npc_id) or not (no or is_consent(message)):
             return False
         if not self._is_for_npc(player, message):
@@ -197,7 +202,7 @@ class CastMixin:
             await self._cast_say(active, player, "duel_won")
             fair = await self._fair_share(active, player)
             if fair >= 0.5:
-                await self.record_result(player, active.npc_id, fair)
+                await self.record_result(player, active.npc_id, fair * (1.0 - active.eased))
             if fair < 1.0:
                 await self.rcon.system_notice(player, self._msg("spoils_hidden_kit", npc=active.display_name), "yellow")
             if await self._first_win_today(active.npc_id, player):
@@ -289,6 +294,7 @@ class CastMixin:
         await self.memory.set_cooldown(f"wreck:{player.lower()}", WRECK_REST_SEC)
         x, z = int(at[1]), int(at[2])
         self._wrecks[player.lower()] = {"player": player, "x": x, "z": z, "until": time.time() + WRECK_SEC}
+        await self.memory.set_kv("wrecks", self._wrecks)
         pos = await self.get_player_pos(player)
         dist, way = (int(math.hypot(x - pos[0], z - pos[2])), compass_direction(x - pos[0], z - pos[2])) if pos else (0, "")
         await self._cast_say(active, player, "wreck_told", dir=way, dist=dist)
@@ -298,10 +304,11 @@ class CastMixin:
         """Keeps the way before his eyes; at the wreck the captain waits for him."""
         for low, w in list(self._wrecks.items()):
             pos = self.player_positions.get(w["player"])
-            if now > w["until"] or w["player"] not in self.online_players:
+            if now > w["until"]:
                 self._wrecks.pop(low, None)
+                await self.memory.set_kv("wrecks", self._wrecks)
                 continue
-            if not pos or pos[3] != "minecraft:overworld":
+            if w["player"] not in self.online_players or not pos or pos[3] != "minecraft:overworld":
                 continue
             dx, dz = w["x"] - pos[0], w["z"] - pos[2]
             dist = math.hypot(dx, dz)
@@ -309,6 +316,7 @@ class CastMixin:
                 await self.rcon.action_bar(w["player"], self._msg("wreck_way", dir=compass_direction(dx, dz), dist=int(dist)), "aqua")
                 continue
             self._wrecks.pop(low, None)
+            await self.memory.set_kv("wrecks", self._wrecks)
             await self.rcon.system_notice(w["player"], self._msg("wreck_reached"), "aqua")
             protected, _ = await self._is_player_protected_from_pvp_spawn(w["player"], now)
             there = self.active_roaming.get("thalassa")

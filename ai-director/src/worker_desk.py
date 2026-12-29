@@ -806,11 +806,16 @@ class WorkerDeskMixin:
     async def _handle_kestrel_chat(self, player: str, message: str) -> None:
         await self._handle_worker_chat(player, message, "kestrel")
 
+    def _note_question(self, player: str) -> float:
+        """Somebody asks him something: a bare "yes" is not for an older question any more, which stays open for its name."""
+        self._asked_last_at[player.lower()] = now = time.time()
+        return now
+
     def _new_question(self, player: str) -> None:
         """A bare "yes" answers the newest question only, whoever asked it. Bram's quote alone outlives a newer one: he
         gives the player 20 minutes to fetch the materials, but then needs his name with the yes."""
         key = player.lower()
-        self._asked_last_at[key] = time.time()
+        self._note_question(key)
         self._pending_worker_confirms.pop(key, None)
         self._pending_hire_offers.pop(key, None)
         if key in self._builder_quotes:
@@ -1053,7 +1058,7 @@ class WorkerDeskMixin:
 
     async def _ask_chest(self, contract: dict[str, str], role: str) -> str:
         """The question for one chest, with the choices there are right now."""
-        self._chest_asked_at[f"{contract['id']}:{role}"] = time.time()
+        self._chest_asked_at[f"{contract['id']}:{role}"] = self._note_question(contract["owner"])
         if role == "pay":
             try:
                 own = await self._own_chests(contract["owner"])
@@ -1101,7 +1106,7 @@ class WorkerDeskMixin:
         named = chest_role_named(text, work)
         if moves_to_chest(text) or (open_question and named and is_chest_order(text) and len(text.split()) <= 6):
             if not named:
-                self._chest_asked_at[which] = time.time()
+                self._chest_asked_at[which] = self._note_question(p)
                 return self._change_chest_hint(wtype)
             self._chest_asked_at.pop(which, None)
             role = "pay" if wtype == "bram" else named

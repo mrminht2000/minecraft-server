@@ -112,6 +112,59 @@ class TestRosalind(CastCase):
         self.assertEqual(len(self.sent("humanai spar start")), 1)
         self.assertFalse(self.sent("humanai stance"))
 
+    async def test_a_newer_question_of_anybody_takes_the_bare_yes(self) -> None:
+        ask = {
+            "quest": lambda: self.d._arm_quest_abandon("P01", {"id": 1, "npc_id": "orin", "npc_name": "Orin"}, "cmd"),
+            "tether": lambda: self.d.guardrails.on_question("P01"),
+        }
+        for what, question in ask.items():
+            with self.subTest(what):
+                await self.meet()
+                time.sleep(0.02)
+                question()
+                await self.say("yes")
+                self.assertFalse(self.sent("humanai spar start"))
+        await self.meet()
+        time.sleep(0.02)
+        with patch.object(self.d, "_own_chests", new=AsyncMock(return_value={})):
+            await self.d._ask_chest({"id": "dorin-p01", "type": "dorin", "owner": "P01", "worker": "dorin"}, "pay")
+        self.assertFalse(await self.d._answer_offer("P01", "yes"))
+
+    async def test_an_order_to_a_worker_does_not_send_her_away(self) -> None:
+        await self.meet()
+        self.assertFalse(await self.d._answer_offer("P01", "don't dig the ores"))
+        self.assertIn("rosalind", self.d.active_roaming)
+        self.assertTrue(await self.d._answer_offer("P01", "@rosalind don't"))
+        self.assertNotIn("rosalind", self.d.active_roaming)
+
+    async def test_she_never_comes_or_grows_hostile_by_herself(self) -> None:
+        met: dict[str, object] = {}
+
+        async def body(**kw: object) -> None:
+            met[kw["cfg"]["id"]] = kw["forced_stance"]  # type: ignore[index]
+
+        for npc in ("rosalind", "garrett"):
+            await self.mem.adjust_grudge(npc, "P01", 90, "words")
+            with patch.object(self.d, "_spawn_adaptive_fake_player", new=body):
+                await self.d.spawn_roaming_near_player("P01", forced_id=npc)
+        self.assertEqual((met["rosalind"] or "", met["garrett"]), ("", "hostile"), "a feud makes others hostile, not her")
+        await self.meet()
+        act = self.d.active_roaming["rosalind"]
+        act.stance = "warning"  # as the last version adopted her after a restart
+        act.warned_players.add("P01")
+        act.warned_at["P01"] = time.time() - 500
+        self.d.player_positions["P01"] = (5.0, 70.0, 1.0, "minecraft:overworld")
+        self.d._stop.clear()
+        await self.one_tick()
+        self.assertFalse(self.sent("humanai spar start"))
+
+    async def test_an_eased_duel_counts_less(self) -> None:
+        await self.meet()
+        self.d.active_roaming["rosalind"].eased = 0.3
+        await self.say("yes")
+        await self.end("WON")
+        self.assertEqual(self.d._rank("P01").progress, 0.7)
+
     async def test_two_against_one_in_practice(self) -> None:
         await self.meet("pip")
         self.assertTrue(self.said("duel_pair_how", npc="Rosalind", name="Pip"))
@@ -244,6 +297,20 @@ class TestSea(CastCase):
             self.assertEqual(len([c for c in self.rcon.log if "run give P01 " in c]), 3 if n == 1 else 0)
         self.assertEqual(act.stance, "friendly")
 
+    async def test_no_race_out_of_a_real_fight_and_none_without_end(self) -> None:
+        self.rcon.replies["data get entity P01 RootVehicle"] = 'P01 has the following entity data: "minecraft:oak_boat"'
+        act = self.here("thalassa")
+        await self.d._make_offer(act, "P01")
+        act.stance = "hostile"
+        await self.say("yes")
+        self.assertFalse(self.sent("humanai race start"))
+        self.assertEqual(act.stance, "hostile")
+        for ago, stance in ((200, "racing"), (241, "friendly")):
+            act.stance, act.last_interaction = "racing", time.time() - ago
+            self.d._stop.clear()
+            await self.one_tick()
+            self.assertEqual(act.stance, stance, "the line that ends a race got lost")
+
     async def test_no_race_without_a_boat(self) -> None:
         self.rcon.replies["humanai race start "] = "ERR no_boat"
         act = self.here("thalassa")
@@ -267,6 +334,10 @@ class TestSea(CastCase):
         self.d._rank("P01").level = 1
         await self.say("@thalassa do you know a shipwreck?")
         self.assertTrue(self.said("wreck_told", dir="NE", dist=500) or any("500 blocks" in c for c in self.rcon.log))
+        self.assertEqual(await self.mem.get_kv("wrecks"), self.d._wrecks, "kept over a restart")
+        self.d.online_players = set()
+        await self.d._tick_wrecks(time.time())
+        self.d.online_players = {"P01"}
         await self.d._tick_wrecks(time.time())
         self.assertTrue(any("actionbar" in c and "500 blocks" in c for c in self.rcon.log))
         self.d.player_positions["P01"] = (290.0, 63.0, -390.0, "minecraft:overworld")

@@ -70,6 +70,16 @@ class TestTrials(unittest.IsolatedAsyncioTestCase):
     def said(self, text: str) -> bool:
         return any(text in c for c in self.rcon.log)
 
+    async def test_the_same_foe_brings_one_bounty_a_day(self) -> None:
+        await self.unlock(2)
+        for way in ("in waves", "one on one", "in waves"):
+            await self.d.start_ascension_trial("P01", 3, message=way)
+            self.assertIn("vanguard", self.foes(), way)
+            await self.kill("Vanguard")
+            tr = self.d._trial_of("P01")
+            await self.d._pause_trial(tr.trial_id, "")
+        self.assertEqual(await self.mem.count_unclaimed_bounties("P01"), 1)
+
     async def test_second_foe_joins_at_half_health(self) -> None:
         await self.unlock(1)
         await self.d.start_ascension_trial("P01", 2, message="in waves")
