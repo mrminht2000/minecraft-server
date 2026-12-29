@@ -104,6 +104,7 @@ messages:
 
   # --- PvP rank, mercy and ransom, a boss that calls from afar ---
   rank_up: "⚔ You are a {rank} now. From here on {group} foes may seek you out."
+  shield_hint: "You hardly raised a shield, {player}. Lift it between your blows, and you will last longer."
   peace_begins: "Two defeats in a row. No foe will seek you for an hour,\nand the next will be an easier one."
   mercy_ask:
     - "Look at thee, {player}, barely standing. I do not butcher beginners.\nHand over {price}, and I walk away."

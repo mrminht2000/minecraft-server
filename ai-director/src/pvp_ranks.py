@@ -263,7 +263,7 @@ class RankMixin:
             out.append((p, portion, credit))
             # A pair is one meeting: it counts when nobody of it fights on
             if not active.trial_id and credit > 0.0 and not self._mates_of(active):
-                await self.record_result(p, active.npc_id, credit)
+                await self.record_result(p, active.npc_id, credit * (1.0 - active.eased))
             if portion == "full":
                 await self._return_ransom(p, active.npc_id)
         return out

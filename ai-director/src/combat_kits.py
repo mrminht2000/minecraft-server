@@ -183,6 +183,16 @@ def comfort_nudge(results: list[int]) -> float:
     return round(nudge, 2)
 
 
+def beginner_help(results: list[int]) -> float:
+    """How much weaker easy and medium foes come to a player on a losing run (newest first, 1 = the NPC won): 10% from
+    the third loss in a row on, 10% more with each further one, 30% at most. Every win takes one step back."""
+    steps = losses = 0
+    for lost in reversed(results):
+        losses = losses + 1 if lost else 0
+        steps = min(3, steps + (steps > 0 or losses >= 3)) if lost else max(0, steps - 1)
+    return steps / 10
+
+
 def veteran_bonus(cfg: dict[str, Any], defeats: int) -> float:
     """Kaelen, Ignis, Valkyr and Malrec come back stronger for a player who has beaten them more than once."""
     return min(0.10, 0.025 * max(0, defeats - 1)) if cfg.get("comes_back_stronger") else 0.0

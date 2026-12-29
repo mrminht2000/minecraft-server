@@ -31,7 +31,7 @@ import httpx
 import yaml
 
 from .combat_barks import CombatBarkManager
-from .combat_kits import build_loadout, comfort_nudge, veteran_bonus
+from .combat_kits import beginner_help, build_loadout, comfort_nudge, veteran_bonus
 from .combat_power import FORM_LIMIT
 from .combat_harness import (
     ERA_LABELS,
@@ -332,6 +332,7 @@ class ActiveRoamingNpc:
     equipment: dict[str, str] = field(default_factory=dict)  # what it really wears (loot source)
     power: float = 0.0  # combat power of its kit (0 = scaled by gear tier)
     missing_since: float = 0.0  # not found in the world since then
+    eased: float = 0.0  # weaker for a player on a losing run, and worth that much less
     form: float = 0.0  # -0.08..+0.08: a bad or a good day, visible to the player and part of the reward
 
 
@@ -1975,6 +1976,8 @@ class WorldDirector(
                     )
                     player = str(report.get("player", ""))
                     await self._note_trick(npc_id, bot_name, player, report, player_won=not report.get("won"))
+                    if player and player != "unknown" and report.get("won") and not report.get("trial"):
+                        await self._shield_hint(cfg, player, report)
                     if player and player != "unknown" and not report.get("won") and res.get("adapted_up"):
                         await self.rcon.action_bar(
                             sanitize_player(player),
@@ -4168,13 +4171,15 @@ class WorldDirector(
         nem_weakness = str(nem_rec.get("weakness", "")) if nem_rec else ""
         custom_taunt = str(tactics_rec["custom_taunt"]) if (tactics_rec and tactics_rec.get("custom_taunt")) else ""
 
-        form = built_for = 0.0
+        form = built_for = eased = 0.0
         if self.settings.pvp_power and cfg.get("difficulty") and not spar_player:
             form = 0.0 if trial_id else round(random.uniform(-FORM_LIMIT, FORM_LIMIT), 3)
             nudge = veteran = 0.0
             built_for = await self.player_power(player)
             if not trial_id:  # a trial has targets of its own
-                nudge = comfort_nudge(await self.memory.recent_results(player, limit=40))
+                results = await self.memory.recent_results(player, limit=40)
+                eased = beginner_help(results) if cfg["difficulty"] in {"easy", "medium"} else 0.0
+                nudge = min(comfort_nudge(results), -eased) if eased else comfort_nudge(results)
                 veteran = veteran_bonus(cfg, int(tactics_rec["losses"]) if tactics_rec else 0)
             eq, hotbar, scaled_stats = build_loadout(
                 cfg,
@@ -4295,6 +4300,7 @@ class WorldDirector(
             power=float(scaled_stats.get("power", 0.0)),
             built_for=built_for,
             form=form,
+            eased=eased,
             fight_target=player if init_stance == "hostile" else "",
             spar_player=spar_player,
         )
@@ -4549,11 +4555,21 @@ class WorldDirector(
             and self._dist((a.x, a.y, a.z), (active.x, active.y, active.z)) <= 24.0
         ), "")
 
+    async def _shield_hint(self, cfg: dict[str, Any], player: str, report: dict[str, Any]) -> None:
+        """Who lost with the shield down nearly all the time hears about it, now and then."""
+        seconds = float(report.get("duration", 0))
+        if seconds < 8.0 or int(report.get("blocks", 0)) * 2 >= 0.05 * seconds * 20:
+            return
+        key = f"shield_hint:{player.lower()}"
+        if (await self.memory.check_cooldown(key))[0]:
+            await self.memory.set_cooldown(key, 1800)
+            await self._say_from(cfg, player, "shield_hint")
+
     def _foe_pay(self, active: ActiveRoamingNpc) -> tuple[float, float]:
         """(loot, experience): a harder group and a good day of the foe pay more."""
         if not active.power:
             return 1.0, 1.0
-        form = form_reward(active.form)
+        form = form_reward(active.form) * (1.0 - active.eased)
         return form * GROUP_REWARD.get(self._group_of(active.npc_id), 1.0), form
 
     async def _drop_roaming_loot(

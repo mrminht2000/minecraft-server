@@ -3,6 +3,7 @@
 import random
 import time
 import unittest
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 from src.combat_harness import PlayerGearProfile
@@ -117,6 +118,22 @@ class TestDirector(Base):
         with patch.object(self.d, "player_power", new=AsyncMock(return_value=250.0)):
             met = {(await self.d.choose_opponent("P01", cfgs))[0]["id"] for _ in range(60)}
         self.assertEqual(met, {"garrett", "riven"}, "never the hard one, whatever was drawn")
+
+    async def test_an_eased_foe_pays_that_much_less(self) -> None:
+        foe = lambda eased: SimpleNamespace(npc_id="riven", power=200.0, form=0.0, eased=eased)
+        full, less = self.d._foe_pay(foe(0.0)), self.d._foe_pay(foe(0.3))
+        self.assertEqual([round(b / a, 3) for a, b in zip(full, less)], [0.7, 0.7])
+
+    async def test_the_shield_hint_comes_once_and_only_to_those_who_need_it(self) -> None:
+        cfg = self.d.roaming_cfgs["riven"]
+        for report in ({"duration": 20, "blocks": 60}, {"duration": 4, "blocks": 0}):
+            await self.d._shield_hint(cfg, "P01", report)
+            self.assertFalse(self.said("shield_hint"), report)
+        await self.d._shield_hint(cfg, "P01", {"duration": 20, "blocks": 2})
+        self.assertTrue(self.said("shield_hint"))
+        self.rcon.log.clear()
+        await self.d._shield_hint(cfg, "P01", {"duration": 20, "blocks": 2})
+        self.assertFalse(self.said("shield_hint"), "once in half an hour")
 
     async def test_friendly_visitors_still_come_in_an_hour_of_peace(self) -> None:
         self.d._rank("P01").peace_until = self.d._rank("P02").peace_until = time.time() + 3600

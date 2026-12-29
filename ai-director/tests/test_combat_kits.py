@@ -11,7 +11,7 @@ from unittest.mock import AsyncMock, patch
 import yaml
 
 from src.combat_harness import PlayerGearProfile
-from src.combat_kits import FINE_TUNE, build_loadout, comfort_nudge, npc_goal, veteran_bonus
+from src.combat_kits import FINE_TUNE, beginner_help, build_loadout, comfort_nudge, npc_goal, veteran_bonus
 from tests.fakes import make_director
 
 CFGS = {n["id"]: n for n in yaml.safe_load((Path(__file__).parents[1] / "personas" / "roaming_npcs.yaml").read_text(encoding="utf-8"))["npcs"]}
@@ -68,6 +68,12 @@ class TestCorrections(unittest.TestCase):
         self.assertEqual(comfort_nudge([0] * 30), 0.08)
         self.assertEqual(comfort_nudge([1] * 30), -0.08)
         self.assertEqual(comfort_nudge([0, 1] * 10 + [1] * 30), 0)
+
+    def test_beginner_help_after_three_losses(self) -> None:
+        """Newest first: 1 = the NPC won."""
+        for results, share in (([], 0), ([1, 1], 0), ([1, 1, 1], 0.1), ([1] * 4, 0.2), ([1] * 5, 0.3), ([1] * 30, 0.3),
+                               ([0] + [1] * 5, 0.2), ([1, 0] + [1] * 5, 0.3), ([0, 0, 0] + [1] * 5, 0), ([1, 0, 1, 1], 0), ([0] * 9, 0)):
+            self.assertEqual(beginner_help(results), share, results)
 
     def test_only_special_npcs_come_back_stronger(self) -> None:
         self.assertEqual([veteran_bonus(CFGS["kaelen"], n) for n in (0, 1, 2, 9)], [0, 0, 0.025, 0.10])
