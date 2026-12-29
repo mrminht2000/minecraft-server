@@ -55,7 +55,7 @@ TRIAL_SHARE: dict[int, dict[str, float]] = {
     1: {"kaelen": 1.055},
     2: {"vanguard": 0.59, "duskshot": 0.79},
     3: {"vanguard": 0.61, "duskshot": 0.80, "acolyte": 0.47},
-    4: {"ignis": 0.64, "valkyr": 0.695},
+    4: {"ignis": 0.64, "valkyr": 0.68},
     5: {"vanguard": 0.41, "acolyte": 0.41, "malrec": 0.73},
 }
 
