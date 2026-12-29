@@ -59,6 +59,7 @@ from .fallback_engine import (
     who_sells,
 )
 from .purchase_ledger import npc_purchase, purchase_handoff_committed, refund_purchase, transfer_purchase
+from .catalog_desk import CatalogDeskMixin
 from .cave_desk import CaveDeskMixin
 from .spawn_toggle import NpcCommandClient, SpawnToggleMixin, npc_accounting, npc_operation
 from .guardrails import GuardedActionExecutor, compass_direction, safe_int, sanitize_player
@@ -119,6 +120,7 @@ from .pvp_ranks import PORTION, RankMixin
 from .trial_desk import TrialDeskMixin, trial_tier, trial_way
 from .spar_desk import SparMixin, yields_spar
 from .worker_config import WorkerConfigCatalog
+from .villager_desk import VillagerDeskMixin
 from .worker_desk import _CONFIRM_SEC, _MAX_BRAM_DISCOUNT, _UNKNOWN_COMMAND, BRAM_TOOLS, WorkerDeskMixin, parse_record
 
 # A Bell keeps new PvP NPCs from appearing within this many blocks (D5: running fights continue).
@@ -378,7 +380,7 @@ ROAD_CHALLENGES = (
 
 
 class WorldDirector(
-    SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin, RankMixin, MercyMixin, TrialDeskMixin,
+    SpawnToggleMixin, WorkerDeskMixin, CaveDeskMixin, VillagerDeskMixin, CatalogDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin, RankMixin, MercyMixin, TrialDeskMixin,
     CastMixin,
 ):
     def __init__(
@@ -1768,6 +1770,11 @@ class WorldDirector(
             return
 
         if await self._handle_worker_event(ev):
+            return
+
+        if ev.kind == "catalog_price":
+            if ev.player in self.online_players:  # [Build it here] in the book: as if the player had asked for it
+                await self.handle_log_event(LogEvent("chat", ev.player, f"@bram build {ev.text.replace('_', ' ')} here"))
             return
 
         if ev.kind == "builder_done":
@@ -6652,7 +6659,10 @@ class WorldDirector(
             gone = re.fullmatch(r"CAMPS (\d+)", (await self.rcon.command(f"humanai builder clearcamps {p}") or "").strip())
             speech = self._msg("builder_camps_gone" if gone and int(gone[1]) else "builder_no_camp")
         elif tool == "list_blueprints":
-            note = bp_list_raw
+            if book := await self._give_catalog(p, message):
+                speech = book
+            else:
+                note = bp_list_raw
         elif tool == "set_marker":
             which = str(args.get("which", "pos1")).strip().lower()
             if which not in {"pos1", "pos2", "dest"}:

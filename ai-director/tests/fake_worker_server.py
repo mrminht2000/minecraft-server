@@ -35,6 +35,7 @@ class WorkerServer(FakeRcon):
         self.wands: set[str] = set()  # players who carry a Surveyor's Wand
         self.floor_in_sight: dict[str, str] = {}  # player -> the free cell where a chest would stand
         self.kits: set[str] = set()  # chests the mod put down, "x,y,z"
+        self.move = {"n": 0, "placed": 0, "fee": 0, "untraded": 0}
         self.goods: set[str] = set()  # chests with something in them
         self.gone: set[str] = set()  # broken chests
         self.knows_chest_orders = True  # False: a server mod from before players chose the chests
@@ -334,6 +335,25 @@ class WorkerServer(FakeRcon):
             return "ERR missing_plan"
         return f"DORIN id={c['id']} step={c.get('step', '0/9' if plan else '0/0')}"
 
+    def _move(self, w: list[str]) -> str:
+        """`humanai odette move ...`: `self.move` is what the player has pointed at."""
+        op, c = w[0], self.contracts.get(w[1])
+        if c is None:
+            return "ERR not_found_or_not_odette"
+        if op == "begin":
+            return f"MOVE_BEGIN id={w[1]}"
+        if op == "cancel":
+            return "MOVE_CANCELLED left=0"
+        if op == "quote":
+            return "MOVE " + " ".join(f"{k}={v}" for k, v in self.move.items())
+        if int(w[3]) != self.move["fee"]:
+            return "ERR move_changed"
+        if w[4] == "false":
+            if c["funds"] < int(w[3]):
+                return f"ERR insufficient_funds need={w[3]} have={c['funds']}"
+            c["funds"] -= int(w[3])
+        return f"MOVE_STARTED n={self.move['n']}"
+
     def _odette(self, w: list[str], cmd: str) -> str:
         op, c = self._typed(w)
         if op == "completequest":
@@ -347,6 +367,8 @@ class WorkerServer(FakeRcon):
             return self.villagers
         if op in {"flag", "synccfg", "cooldown"}:
             return "OK"
+        if op == "move":
+            return self._move(w[1:])
         if c is None:
             return "ERR not_found_or_not_odette"
         if op == "allow":

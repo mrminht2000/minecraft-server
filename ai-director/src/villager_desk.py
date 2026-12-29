@@ -11,7 +11,7 @@ import time
 from typing import TYPE_CHECKING
 
 from .worker_chat import _clean, is_asking, is_consent, is_declining, is_polite_request, mentions, strip_tags
-from .worker_desk import WorkerUnreachable, parse_record
+from .worker_desk import parse_record
 
 if TYPE_CHECKING:
     from .world_director import WorldDirector
@@ -95,6 +95,3 @@ class VillagerDeskMixin:
         if news := await self.memory.get_kv(f"villager_news:{p.lower()}"):
             await self.memory.set_kv(f"villager_news:{p.lower()}", None)
             await self._worker_say(p, "odette", news)
-
-
-__all__ = ["VillagerDeskMixin", "WorkerUnreachable", "parse_villager_order"]

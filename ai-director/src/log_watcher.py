@@ -161,6 +161,12 @@ def parse_line_event(line: str) -> LogEvent | None:
         m_dcv = re.match(r"^DORIN_CAVE\s+([A-Za-z0-9_]+)\s+([A-Za-z0-9_]+)\s+([a-z_]+)\s+([A-Za-z0-9_:=, -]+)$", payload)
         if m_dcv:
             return LogEvent("dorin_cave", m_dcv.group(2), f"{m_dcv.group(1)}|{m_dcv.group(3)}|{m_dcv.group(4)}")
+        m_omv = re.match(r"^ODETTE_MOVE\s+([A-Za-z0-9_]+)\s+([A-Za-z0-9_]+)\s+(moved=\d+ failed=\d+ refund=\d+)$", payload)
+        if m_omv:
+            return LogEvent("odette_move", m_omv.group(2), f"{m_omv.group(1)}|{m_omv.group(3)}")
+        m_cat = re.match(r"^CATALOG_PRICE\s+([A-Za-z0-9_]+)\s+([a-z0-9_-]{1,64})$", payload)
+        if m_cat:
+            return LogEvent("catalog_price", m_cat.group(1), m_cat.group(2))
         m_dtm = re.match(r"^DORIN_TORCH_MISSING\s+([A-Za-z0-9_]+)\s+([A-Za-z0-9_]+)$", payload)
         if m_dtm:
             return LogEvent("dorin_torch_missing", m_dtm.group(2), m_dtm.group(1))
