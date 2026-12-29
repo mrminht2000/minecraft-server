@@ -58,7 +58,7 @@ Chỉ xuất hiện khi người chơi khám phá đúng nhóm Biome tương ứ
 
 **Thuyền trưởng Thalassa**: rủ người đang ngồi thuyền đua qua năm mốc sáng (`block_display`, không đặt khối), thắng lần đầu mỗi ngày được 6 Emerald, prismarine crystal và nautilus shell. Hỏi cô về `shipwreck`: cô chỉ hướng tới xác tàu gần nhất (30 phút một lần, dùng chung giới hạn tìm kiếm với Kestrel) và chờ ở đó để đấu.
 
-**Skin** của năm NPC này do `scripts/draw-npc-skins.py` vẽ, không lấy của người chơi nào. Chúng chưa có chữ ký Mojang: SkinRestorer xin chữ ký từ địa chỉ trong `pinned_skins.json`, nên chỉ hiện đúng sau khi ảnh có trên nhánh `main`.
+**Skin** của năm NPC này do `scripts/draw-npc-skins.py` vẽ, không lấy của người chơi nào. Chữ ký của Mojang đã xin một lần và lưu trong `pinned_skins.json` như mọi NPC khác.
 
 ### 1.3 Đồng Minh Thuê 4 Vai Trò (4 NPC — thuê qua `Captain Thorne`)
 Chi phí: **`8 Emeralds`** (`wild_rangers >= 15`) hoặc **`12 Emeralds`**, thời hạn **20 phút**, giới hạn `1/player` & `2/server`, khẩu lệnh `@tên follow` / `guard` / `come here`:

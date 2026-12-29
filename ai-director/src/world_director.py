@@ -27,7 +27,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-import httpx
 import yaml
 
 from .combat_barks import CombatBarkManager
@@ -333,7 +332,6 @@ class ActiveRoamingNpc:
     offered: str = ""  # the player he asked for a duel or a race
     no_spoils: bool = False  # he goes because his partner fell; that one paid already
     mercy_asked: set[str] = field(default_factory=set)  # players it was decided for whether it would spare them
-    skin_synced_players: set[str] = field(default_factory=set)
     combat_state: dict[str, Any] = field(default_factory=dict)
     equipment: dict[str, str] = field(default_factory=dict)  # what it really wears (loot source)
     power: float = 0.0  # combat power of its kit (0 = scaled by gear tier)
@@ -369,7 +367,6 @@ class ActiveRoleNpc:
     z: float
     permanent: bool = False
     mc_name: str = ""
-    skin_synced_players: set[str] = field(default_factory=set)
 
 
 # To somebody in a boat, swimming, gliding or riding: nobody is attacked on the way
@@ -503,8 +500,6 @@ class WorldDirector(
         self.afk_death_locks: dict[str, tuple[float, float, float]] = {}  # player_lower -> (x,y,z) frozen until active & moved > 10m
         self.chat_rate_limit: dict[str, float] = {}
         self._sit_cache: dict[str, tuple[float, str]] = {}
-        self._skin_cache: dict[str, tuple[float, dict[str, Any]]] = {}
-        self._mojang_uuid_cache: dict[str, str | None] = {}
         self._last_sleep_pct: int | None = None
         self._world_difficulty_cache: tuple[float, str] = (0.0, "normal")
         self._chat_trust_window: dict[str, tuple[float, int]] = {}
@@ -2150,7 +2145,6 @@ class WorldDirector(
             await self._sync_player_second_wind(ev.player)
             await self._sync_player_traitor_tag(ev.player, force=True)
             asyncio.create_task(self._send_welcome_guide_delayed(ev.player))
-            asyncio.create_task(self._refresh_active_npc_skins_delayed())
             await self._deliver_worker_join_notices(ev.player)
             await self._resume_companion_for_player(ev.player)
             return
@@ -3136,7 +3130,7 @@ class WorldDirector(
                     f"player {mc_name} spawn at {gx:.1f} {gy:.1f} {gz:.1f} facing 0 0 in {dim} in creative"
                 )
                 await asyncio.sleep(0.35)
-                await self._apply_fake_player_skin(mc_name, god_skin, npc_id="aetherion")
+                await self._wait_for_bot(mc_name)
                 await self.rcon.command(f"team join mc1_god {mc_name}")
                 await self.rcon.command(f"effect give {mc_name} minecraft:glowing 300 0 true")
                 await self.rcon.command(f"humanai godhover {mc_name} {player}")
@@ -4233,7 +4227,7 @@ class WorldDirector(
         )
         await asyncio.sleep(0.9)
 
-        await self._apply_fake_player_skin(mc_name, skin_source, npc_id=npc_id)
+        await self._wait_for_bot(mc_name)
         await self.rcon.command(f"team join mc1_{npc_id} {mc_name}")
         await self._equip_roaming_fake_player(mc_name, eq, hotbar, scaled_stats)
 
@@ -5399,7 +5393,7 @@ class WorldDirector(
             f"player {mc_name} spawn at {ex:.2f} {ey:.2f} {ez:.2f} facing 0 0 in {dim} in survival"
         )
         await asyncio.sleep(0.8)
-        await self._apply_fake_player_skin(mc_name, skin_source, npc_id=npc_id)
+        await self._wait_for_bot(mc_name)
         await self.rcon.command(f"team join mc1_{npc_id} {mc_name}")
         await self.rcon.command(f"attribute {mc_name} minecraft:max_health base set 120.0")
         await self.rcon.command(f"effect give {mc_name} minecraft:instant_health 1 6 true")
@@ -6447,7 +6441,7 @@ class WorldDirector(
         await self.rcon.command('item replace entity Bram weapon.mainhand with minecraft:iron_pickaxe[minecraft:enchantments={"minecraft:efficiency":4}]')
         await self.rcon.command('item replace entity Bram weapon.offhand with minecraft:scaffolding')
         await self.rcon.command('item replace entity Bram hotbar.1 with minecraft:iron_sword[minecraft:enchantments={"minecraft:sharpness":2}]')
-        await self._apply_fake_player_skin("Bram", bram_skin, npc_id="bram")
+        await self._wait_for_bot("Bram")
         await self.rcon.command(
             f'give {p} minecraft:stick[minecraft:custom_name={{text:"Guild Surveyor\'s Wand",color:"gold",bold:true}},minecraft:enchantment_glint_override=true] 1'
         )
@@ -7246,7 +7240,7 @@ class WorldDirector(
         )
         if self.settings.bram_contract_v2:
             await self.rcon.command("humanai worker register Bram")
-        await self._apply_fake_player_skin("Bram", bram_skin, npc_id="bram")
+        await self._wait_for_bot("Bram")
 
     async def _stop_bram_contract(self, contract_id: str) -> int:
         """Stop the contract in the mod and return its unused credit; raises if the server did not confirm."""
@@ -8260,63 +8254,6 @@ class WorldDirector(
         raw[8] = (raw[8] & 0x3F) | 0x80
         return str(uuid.UUID(bytes=bytes(raw)))
 
-    async def _fetch_mojang_skin_entry(self, skin_source: str) -> dict[str, Any] | None:
-        key = skin_source.lower()
-        now = time.time()
-        cached = self._skin_cache.get(key)
-        if cached and (now - cached[0]) < 86400.0:
-            return cached[1]
-        try:
-            async with httpx.AsyncClient(timeout=6.0) as client:
-                r1 = await client.get(f"https://api.mojang.com/users/profiles/minecraft/{skin_source}")
-                if r1.status_code != 200:
-                    return None
-                uid_hex = str(r1.json().get("id", "")).strip()
-                if not uid_hex:
-                    return None
-                r2 = await client.get(
-                    f"https://sessionserver.mojang.com/session/minecraft/profile/{uid_hex}?unsigned=false"
-                )
-                if r2.status_code != 200:
-                    return None
-                props = r2.json().get("properties") or []
-                tex = next((p for p in props if p.get("name") == "textures" and p.get("value")), None)
-                if not tex:
-                    return None
-                entry = {
-                    "provider": "mojang",
-                    "argument": skin_source,
-                    "value": {
-                        "name": "textures",
-                        "value": tex["value"],
-                        "signature": tex.get("signature", ""),
-                    },
-                    "version": 1,
-                }
-                self._skin_cache[key] = (now, entry)
-                return entry
-        except Exception as exc:  # noqa: BLE001
-            log.debug("_fetch_mojang_skin_entry(%s) note: %s", skin_source, exc)
-            return None
-
-    async def _lookup_mojang_uuid(self, mc_name: str) -> str | None:
-        key = mc_name.lower()
-        if key in self._mojang_uuid_cache:
-            return self._mojang_uuid_cache[key]
-        try:
-            async with httpx.AsyncClient(timeout=5.0) as client:
-                r = await client.get(f"https://api.mojang.com/users/profiles/minecraft/{mc_name}")
-                if r.status_code == 200:
-                    uid_hex = str(r.json().get("id", "")).strip()
-                    if len(uid_hex) == 32:
-                        val = str(uuid.UUID(hex=uid_hex))
-                        self._mojang_uuid_cache[key] = val
-                        return val
-        except Exception:  # noqa: BLE001
-            pass
-        self._mojang_uuid_cache[key] = None
-        return None
-
     def _load_pinned_skins(self) -> dict[str, dict[str, Any]]:
         path = self.settings.personas_dir / "pinned_skins.json"
         if not path.is_file():
@@ -8347,118 +8284,33 @@ class WorldDirector(
                 return by_src
         return None
 
-    def _skin_set_command(
-        self,
-        mc_name: str,
-        skin_source: str,
-        npc_id: str | None = None,
-    ) -> str:
+    async def _preseed_skinrestorer_file(self, mc_name: str, skin_source: str, npc_id: str | None = None) -> None:
+        """The mod gives an NPC his signed skin (NpcSkins). SkinRestorer puts on whatever it has on file for a name that
+        joins, so the same skin has to stand there; nobody outside is asked for anything."""
         pinned = self._get_pinned_skin(mc_name, skin_source, npc_id=npc_id)
-        if pinned and pinned.get("texture_url"):
-            model = pinned.get("model", "classic")
-            if model not in ("classic", "slim"):
-                model = "classic"
-            url = str(pinned["texture_url"])
-            return f'skin set web {model} "{url}" {mc_name}'
-        return f"skin set mojang {skin_source} {mc_name}"
-
-    async def _preseed_skinrestorer_file(
-        self,
-        mc_name: str,
-        skin_source: str,
-        npc_id: str | None = None,
-    ) -> None:
-        """Write frozen signed Mojang skin JSON into `/mc-data/world/skinrestorer/<uuid>.json` BEFORE
-        Carpet spawns the Fake Player so every client receives the immutable skin on tick 0 without
-        depending on live Mojang usernames!
-        """
+        if not pinned or not pinned.get("signature"):
+            log.warning("%s has no signed skin in pinned_skins.json and looks like anybody.", mc_name)
+            return
+        entry = {
+            "provider": "web",
+            "argument": str(pinned["texture_url"]),
+            "value": {"name": "textures", "value": str(pinned["value"]), "signature": str(pinned["signature"])},
+            "version": 1,
+        }
         try:
-            pinned = self._get_pinned_skin(mc_name, skin_source, npc_id=npc_id)
-            if pinned and pinned.get("texture_url") and pinned.get("value") and pinned.get("signature"):
-                entry: dict[str, Any] | None = {
-                    "provider": "web",
-                    "argument": str(pinned["texture_url"]),
-                    "value": {
-                        "name": "textures",
-                        "value": str(pinned["value"]),
-                        "signature": str(pinned["signature"]),
-                    },
-                    "version": 1,
-                }
-                uuids = {self._offline_uuid_str(mc_name)}
-            else:
-                if not skin_source or skin_source.upper().startswith("TBD_"):
-                    return
-                entry = await self._fetch_mojang_skin_entry(skin_source)
-                if not entry:
-                    return
-                uuids = {self._offline_uuid_str(mc_name)}
-                mojang_uid = await self._lookup_mojang_uuid(mc_name)
-                if mojang_uid:
-                    uuids.add(mojang_uid)
-            skin_dir = self.settings.mc_data_dir / "world" / "skinrestorer"
-            skin_dir.mkdir(parents=True, exist_ok=True)
-            payload = json.dumps(entry, indent=2)
-            for u in uuids:
-                p = skin_dir / f"{u}.json"
-                p.write_text(payload, encoding="utf-8")
-                try:
-                    os.chmod(p, 0o666)
-                except OSError:
-                    pass
-        except Exception as exc:  # noqa: BLE001
-            log.debug("_preseed_skinrestorer_file(%s) note: %s", mc_name, exc)
+            path = self.settings.mc_data_dir / "world" / "skinrestorer" / f"{self._offline_uuid_str(mc_name)}.json"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(entry, indent=2), encoding="utf-8")
+            os.chmod(path, 0o666)
+        except OSError as exc:
+            log.warning("Skin of %s not written for SkinRestorer: %s", mc_name, exc)
 
-    async def _apply_fake_player_skin(
-        self,
-        mc_name: str,
-        skin_source: str,
-        npc_id: str | None = None,
-    ) -> None:
-        """Wait until Carpet's async Fake Player finishes logging in, then broadcast immutable pinned
-        skin via `skin set web` (or `skin set mojang` fallback for unpinned bots) WITHOUT calling
-        `skin clear` (which previously wiped the skin back to Steve!).
-        """
-        try:
-            for _ in range(10):
-                pos_chk = await self.rcon.command(f"data get entity {mc_name} Pos")
-                if POS_RE.search(pos_chk):
-                    break
-                await asyncio.sleep(0.35)
-            await self.rcon.command(self._skin_set_command(mc_name, skin_source, npc_id=npc_id))
-        except Exception as exc:  # noqa: BLE001
-            log.debug("_apply_fake_player_skin note for %s: %s", mc_name, exc)
-
-    async def _refresh_active_npc_skins_delayed(self) -> None:
-        """Re-broadcast active Fake Player skins shortly after a real player logs in."""
-        try:
-            await asyncio.sleep(2.5)
-            if self.god_active:
-                await self._apply_fake_player_skin(
-                    self.god_cfg["mc_name"],
-                    str(self.god_cfg.get("skin_source", self.god_cfg["mc_name"])),
-                    npc_id="aetherion",
-                )
-            for nid, act in list(self.active_roaming.items()):
-                if act.is_fake_player and nid in self.roaming_cfgs:
-                    src = str(self.roaming_cfgs[nid].get("skin_source", act.mc_name))
-                    await self._apply_fake_player_skin(act.mc_name, src, npc_id=nid)
-            for nid, ract in list(self.active_roles.items()):
-                if ract.mc_name and nid in self.role_cfgs:
-                    src = str(self.role_cfgs[nid].get("skin_source", ract.mc_name))
-                    await self._apply_fake_player_skin(ract.mc_name, src, npc_id=nid)
-            if self.active_builders:
-                bram_skin = str(self.roaming_cfgs.get("bram", {}).get("skin_source", "lumberjack"))
-                await self._apply_fake_player_skin("Bram", bram_skin, npc_id="bram")
-            for wid, winfo in list(self._active_workers.items()):
-                ch = self.worker_catalog.characters.get(wid)
-                wskin = str(ch.get("skin_source", "")) if ch else ""
-                if self._get_pinned_skin(winfo["mc_name"], wskin, npc_id=wid) or (
-                    wskin and not wskin.upper().startswith("TBD_")
-                ):
-                    await self._apply_fake_player_skin(winfo["mc_name"], wskin, npc_id=wid)
-        except Exception as exc:  # noqa: BLE001
-            log.debug("_refresh_active_npc_skins_delayed note: %s", exc)
+    async def _wait_for_bot(self, mc_name: str) -> None:
+        """Carpet logs a fake player in a moment after the order: what follows needs him there."""
+        for _ in range(10):
+            if POS_RE.search(await self.rcon.command(f"data get entity {mc_name} Pos") or ""):
+                return
+            await asyncio.sleep(0.35)
 
     async def _send_welcome_greeting(self, player: str) -> None:
         p = sanitize_player(player)
@@ -8657,12 +8509,6 @@ class WorldDirector(
                 if pdim != active.dimension:
                     continue
                 d = self._dist((px, py, pz), epos)
-                if active.is_fake_player and d <= 48.0 and p not in active.skin_synced_players:
-                    active.skin_synced_players.add(p)
-                    src_skin = str(cfg.get("skin_source", active.mc_name))
-                    await self.rcon.command(
-                        self._skin_set_command(active.mc_name, src_skin, npc_id=active.npc_id)
-                    )
                 if d <= 20.0 and p not in active.warned_players:
                     active.warned_players.add(p)
                     active.warned_at[p] = now
@@ -8751,15 +8597,6 @@ class WorldDirector(
                 self.active_roles.pop(npc_id, None)
                 continue
             active_role.x, active_role.y, active_role.z = epos
-            # Sync custom Fantasy skin once when a player enters tracking range (<= 48 blocks)
-            for p, (px, py, pz, pdim) in self.player_positions.items():
-                if pdim == npc_dim and p not in active_role.skin_synced_players:
-                    if self._dist((px, py, pz), epos) <= 48.0:
-                        active_role.skin_synced_players.add(p)
-                        src_skin = str(cfg.get("skin_source", mc_name))
-                        await self.rcon.command(
-                            self._skin_set_command(mc_name, src_skin, npc_id=npc_id)
-                        )
             _, nd_check = self._nearest_player_in_dim(epos, npc_dim)
             if nd_check <= 36.0 and cfg.get("aura_particle"):
                 await self.rcon.command(f"execute at {mc_name} run particle {cfg['aura_particle']} force")

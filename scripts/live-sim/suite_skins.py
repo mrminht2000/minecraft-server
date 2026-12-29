@@ -191,6 +191,15 @@ def run(sim):
     sim.player("SimBinh", 5.5, G, 3.5)  # every login has all skins set again
     time.sleep(40)
     table(sim, "after-a-login", pubs)
+    last = {w: v[-1][1] for w, v in SEEN.items()}
+    want = {e["mc_name"]: texture(e.get("value", "")) for e in PINNED.values()}
+    told = {w: len(v) for w, v in SEEN.items() if w in want}
+    sim.check("each-npc-as-pinned", len(told) >= 8 and all(last[w] == want[w] for w in told), {w: last[w][:12] for w in told if last[w] != want[w]})
+    sim.check("told-once-and-never-again", len(told) >= 8 and set(told.values()) == {1}, told)
+    for n, e in enumerate(e for e in PINNED.values() if e.get("drawn")):
+        sim.rcon(f"player {e['mc_name']} spawn at {n * 2} {G} 12 facing 0 0 in minecraft:overworld in survival")
+        time.sleep(3)
+        sim.check(f"own-artwork-{e['mc_name']}", [v[1] for v in SEEN.get(e["mc_name"], [])] == [want[e["mc_name"]]], SEEN.get(e["mc_name"], [])[:3] and [v[:2] for v in SEEN[e["mc_name"]]])
     new = {}
     for n, e in enumerate(e for e in PINNED.values() if not e.get("value")):
         who = e["mc_name"]

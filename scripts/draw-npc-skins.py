@@ -3,8 +3,9 @@
 
     python scripts/draw-npc-skins.py          writes ai-director/skins/<npc>.png
 
-They are not signed by Mojang. The server's SkinRestorer signs one from its address in `pinned_skins.json` the first
-time the NPC appears.
+A changed drawing has to be signed once, or players see somebody else: on a test server with SkinRestorer say
+`skin set web classic "<address of the png>" <npc>`, copy value and signature from world/skinrestorer/<uuid>.json into
+`pinned_skins.json` and run scripts/pack-npc-skins.py.
 """
 
 from __future__ import annotations
