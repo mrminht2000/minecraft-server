@@ -139,7 +139,7 @@ public final class BlueprintCatalog {
         }
         ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
         write(book, player, wanted, null);
-        if (!player.getInventory().add(book)) player.drop(book, false);
+        if (!player.getInventory().add(book)) player.spawnAtLocation(player.level(), book); // no room: at his feet
         return "CATALOG given" + count;
     }
 
