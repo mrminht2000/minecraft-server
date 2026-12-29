@@ -10,16 +10,16 @@ from worklib import G, stand
 def falls(sim, p, npc: str) -> tuple[bool, int, float]:
     """The player loses against this NPC and is back on his feet. Returns (fell, log mark, time of his death)."""
     reset(sim, p)
+    sim.rcon(f"give {p.name} minecraft:emerald 5")  # with nothing to take he would spare the beginner and go
     mark = sim.log_mark()
     if not call(sim, p, npc):
         return False, mark, 0.0
     provoke(sim, p, npc)
     end = beaten(sim, p, npc, mark)
-    if end == "spared":  # a beginner may refuse the mercy
+    if end == "spared":  # a blow is a refusal, and there is no second mercy
         time.sleep(1.5)
-        p.say("refuse")
-        while (end := beaten(sim, p, npc, sim.log_mark())) == "spared":
-            pass
+        strike(sim, p, npc)
+        end = "killed" if sim.wait(lambda: sim.log_lines(f"NPC_VICTORY {npc.capitalize()} OVER {p.name}", mark), 60) else "still alive"
     fell = time.time()
     ok = end == "killed" and bool(sim.log_lines(f"NPC_VICTORY {npc.capitalize()} OVER {p.name}", mark))
     sim.check(f"{npc}-wins", ok, [end, sim.log_lines("NPC_VICTORY", mark)[-1:]])
