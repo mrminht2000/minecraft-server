@@ -674,6 +674,7 @@ def wants_outline(message: str) -> bool:
 
 def clears_camps(message: str) -> bool:
     """ "tear down that stall", "dọn trại này đi": a camp, stall or shrine that NPCs put up. Bram asks nothing for it."""
+    message = re.sub(r"\bdỡ\b", "phá", (message or "").lower())  # without its accent it reads like a question with "do"
     return not is_doubtful(message) and mentions(
         message, "tear down", "take down", "clear", "remove", "destroy", "demolish", "dismantle", "get rid of", "clean up",
         "phá", "dỡ", "dọn", "xóa", "gỡ", "dẹp", "tháo", "phá hủy",

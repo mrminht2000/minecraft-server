@@ -528,7 +528,7 @@ def adds_chest(message: str) -> bool:
         return False
     if mentions(text, "change", "switch", "swap", "replace", "instead", "đổi", "thay", "chuyển"):
         return False
-    if mentions(text, "put", "store", "keep", "bỏ", "cất") and not parse_chest_role(text):
+    if mentions(text, "put", "store", "keep", "bỏ", "cất") and not (parse_chest_role(text) or mentions(text, "harvest")):
         return False  # "I also put wood in this chest" is news
     return bool(_ADDS_CHEST.search(plain)) or mentions(text, "thêm", "nữa", "cũng")
 
