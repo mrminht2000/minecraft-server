@@ -178,6 +178,8 @@ public final class BuilderJobManager {
         String bridgeMaterial = "";
         int bridgeNext;
         int fallWatch; // ticks to wait for sand and gravel above the headroom of the current bridge column
+        int stalledOps = -1; // doneOps when last looked at ...
+        long stalledSince; // ... and since when it has not changed
         int waitingForSupport; // ops put back in a row because nothing holds them yet
         int waitingForRoom; // the same because a player stands there
         UUID blocker; // the player who stands in his way, where he stood and looked, and since when
@@ -1912,6 +1914,15 @@ public final class BuilderJobManager {
 
         BlockOp next = job.queue.peekFirst();
         if (next == null) return;
+        if (job.doneOps != job.stalledOps) {
+            job.stalledOps = job.doneOps;
+            job.stalledSince = tickCounter;
+        } else if ((tickCounter - job.stalledSince) % STALL_LOG_TICKS == STALL_LOG_TICKS - 1) {
+            HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] BUILDER_STALLED {} sec={} done={}/{} next={} there={} at=({},{},{}) bot=({}) stuck={}/{} noSupport={} noRoom={} busy={}",
+                    job.botName, (tickCounter - job.stalledSince) / 20, job.doneOps, job.totalOps, next.targetState, level.getBlockState(next.pos),
+                    next.pos.getX(), next.pos.getY(), next.pos.getZ(), String.format(Locale.ROOT, "%.1f,%.1f,%.1f", bot.getX(), bot.getY(), bot.getZ()),
+                    job.stuckTicks, job.stuckNoProgressTicks, job.waitingForSupport, job.waitingForRoom, job.navSession.way.busy());
+        }
 
         // Skip no-op blocks instantly (already matching state!), and never build a bridge over somebody's block
         BlockState there = level.getBlockState(next.pos);
@@ -2328,6 +2339,7 @@ public final class BuilderJobManager {
     }
 
     private static final int FALL_WATCH_TICKS = 20;
+    private static final long STALL_LOG_TICKS = 20L * 30L;
 
     /** Sand and gravel slide into the headroom after it was dug: dig again until nothing has fallen for a second. */
     private static void watchHeadroom(ServerLevel level, ActiveJob job) {
