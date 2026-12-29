@@ -317,6 +317,25 @@ Toàn bộ bảng giá và 12 nhân vật thợ làm thuê (6 loại chính + 6 
 - **Xóa bản vẽ:** chỉ khi nêu đúng tên một bản vẽ đã lưu, Bram hỏi lại và chờ `yes`. Chỉ người đã lưu mới xóa được.
 - **Rương hạt giống của Tomas (tùy chọn):** `this is the seed chest` / `rương này để hạt giống và khoai tây độc`. Hạt giống và khoai tây độc vào đó, nông sản vào rương kia. Tomas cũng gieo và cho gà ăn từ rương này. Rương đầy thì hạt đi cùng nông sản. Không chỉ thì mọi thứ vào chung một rương như trước.
 - **Khung sáng quanh rương:** khi thợ hỏi rương, rương người chơi đang nhìn sáng viền trong một phút; rương vừa chọn sáng 10 giây; hỏi `which chest do you use?` thì mọi rương của thợ đó cùng sáng. Chỉ người chơi đó thấy.
+- **Chơi chung hay chơi riêng (`MC1_PLAY_TOGETHER`, mặc định `true`; `src/together_desk.py`, `PlayTogether.java`):** một công tắc cho mọi thứ gắn NPC với một người. OP đổi ngay bằng `!npc together on|off` (lưu lại, giữ qua khởi động lại, đè lên biến môi trường); ai cũng xem được bằng `!npc together`.
+
+  | Cơ chế | Chơi chung | Chơi riêng |
+  | :--- | :--- | :--- |
+  | Mira, Tomas, Odette, Dorin | ai cũng ra lệnh, hỏi, chỉ rương, thêm ruộng; người chưa thuê dùng hợp đồng của người khác, thuê nữa không tạo hợp đồng thứ hai | mỗi người một hợp đồng |
+  | Bram | ai cũng đặt việc, tạm dừng, làm tiếp, hủy; một việc một lúc | chỉ người thuê, việc của ai người nấy hủy |
+  | Rương lương, rương vật liệu, rương làm việc | dùng lẫn của nhau | rương của người khác bị từ chối |
+  | Bản vẽ | ai cũng xóa được (vẫn hỏi lại) | chỉ tác giả |
+  | Vùng Bell (`MC1_BUILD_OWNERSHIP=true`) | không chặn ai | chặn người khác xây, phá, dời |
+  | Villager trong khu Odette | ai cũng chuyển được | chỉ chủ khu |
+  | Odette mời chào | không mời ai khi đã có hợp đồng | mời từng người |
+  | Đi hang với Dorin | đi với người vừa gọi, kể cả không phải người thuê | chỉ đi với người thuê |
+  | Đồng đội PvP | ai cũng hỏi, bảo canh, gọi lại gần, gia hạn; "follow" thì theo người thuê | chỉ người thuê |
+  | Chiến lợi phẩm PvP | góp từ 10% sát thương nhận đủ | phần lớn sát thương nhận đủ, còn lại một nửa |
+  | God chỉ đường tới người chơi khác | tọa độ và vệt sáng | hướng và khoảng cách làm tròn 100m |
+
+  - Giống nhau ở cả hai chế độ: chỉ người thuê hoặc OP cho NPC nghỉ việc; tiền hoàn trả về người đã trả; nhiệm vụ, danh vọng, hạng PvP, hồi chiêu Trial và chuyến của Kestrel là của từng người.
+  - Bạn của người thuê được hưởng độ thân của hợp đồng đó, và tiền họ trả cũng cộng vào đó. Tin của thợ tới người thuê và người vừa ra lệnh; cả hai vắng thì tới mọi người đang online.
+  - `BRAM_MOVE_ENABLED=false` tắt việc dời công trình với mọi người, ở cả hai chế độ.
 - **Độ thân với chủ (Mira, Tomas, Dorin, Bram):** điểm là số Emerald người chơi thật sự đã trả cho loại thợ đó, cộng qua mọi hợp đồng và giữ lại khi hết hợp đồng. Thời gian rảnh không tính; tiền được hoàn thì trừ lại. Mỗi người chơi có điểm riêng.
 
   | Mức | Từ (Emerald) | Giá | Tốc độ | Đồ nghề của Bram, cuốc riêng của Dorin |
@@ -340,7 +359,7 @@ Toàn bộ bảng giá và 12 nhân vật thợ làm thuê (6 loại chính + 6 
 - **Odette chuyển Villager:** nói `move villagers` / `di chuyển villager`. Cầm gậy Surveyor, bấm chuột phải từng Villager (phát sáng, có số), rồi bấm chỗ đặt theo thứ tự: khung cao 2 block, xanh là đứng được, đỏ là vướng. Bấm vào tường từ bên ngoài thì khung nhảy vào ô trống phía sau (lồng kín không cần cửa); ngồi xuống khi bấm thì ngược lại, bấm lên mái là ô bên dưới. Bấm lại để bỏ chọn. Xong nói `ready`, Odette báo giá, `yes` mới làm; `cancel` để thôi.
   - Giá `5E` mỗi con, thêm `1E` cho mỗi 100 block. Tối đa 10 con mỗi lượt, chỉ trong Overworld. Trả từ rương lương, thiếu thì từ túi. Con nào không chuyển được (mất, chỗ bị chặn, quá xa không tải được) thì hoàn đúng tiền con đó vào rương lương.
   - Odette đi tới từng con rồi đưa thẳng vào chỗ; không tới được trong 20 giây thì vẫn chuyển. Danh sách được lưu, server sập vẫn làm tiếp. Villager giữ nguyên nghề, cấp và giá; con chưa từng giao dịch có thể đổi nghề khi xa bàn làm việc, Odette nhắc trước.
-  - Không chuyển Villager trong khu của Odette thuộc người khác, hoặc trong vùng Bell của người khác khi `MC1_BUILD_OWNERSHIP=true`. Khi đang chuyển, việc bán hàng tạm nghỉ.
+  - Khi chơi riêng (`MC1_PLAY_TOGETHER=false`): không chuyển Villager trong khu của Odette thuộc người khác, hoặc trong vùng Bell của người khác khi `MC1_BUILD_OWNERSHIP=true`. Khi đang chuyển, việc bán hàng tạm nghỉ.
 - **H3 Dorin / Brokk (`AI_WORKER_DORIN=false`):** thuê lần đầu qua Orin (tự mở khóa `worker_unlocked:dorin:<player>` để gọi lại bằng `@dorin`/`@brokk` trong Overworld). Phí đào mặc định `128` khối/Emerald; đoạn tối đa `1.024` khối (`1x2`/`2x3`/`3x3`, `horizontal`/`stairs_down`/`stairs_up`). Quặng nằm trong lòng hầm luôn được đào theo giá thường; quặng ở vách là tùy chọn (mặc định để lộ): `16` than/đồng/redstone/lapis = `1E`, `8` sắt/vàng = `1E`, `1` kim cương/Emerald = `1E`. Kiểm `6` mặt trước khi phá, bịt nước/lava bằng cobblestone trước (`no_cobble` nếu hết đá), đỡ trần cát/sỏi, bắc cầu hang có lan can, bậc thang đi bộ mượt, đuốc mỗi `8` bước, trả cuốc khi `< 5%` độ bền, dừng trước `isPlayerBuiltBlock`/khối bảo vệ/vùng Bell chưa duyệt. Mọi kế hoạch hầm đều chờ chính chủ xác nhận trong 60s. Khi dẫn lên mặt đất mà hết đá cuội, anh ta tự đục đá ở vách hang gần đó để lấp chỗ trống.
 - **Đi hang cùng Dorin:** ai đã thuê Dorin nói "come caving with me" / "đi hang với tôi [1 tiếng]", từ bất cứ đâu trong Overworld hoặc Nether. Giá `caving_emeralds` (mặc định `6E` mỗi 20 phút, gồm `128` đuốc và mọi quặng), trả từ số dư, rương lương, rồi tới túi người chơi; tối đa 3 giờ một lúc, "stay another 20 minutes" để thêm giờ. Giờ chỉ chạy khi hai người ở cùng nhau; phút nguyên chưa dùng được hoàn vào số dư hợp đồng đúng một lần. Việc đào hầm nghỉ trong lúc đó.
   - Dorin tự cắm đuốc chỗ tối và đào quặng lộ trong tầm mắt. Kim cương, Emerald, ancient debris thì chỉ báo và đánh dấu bằng khung sáng (tối đa 4, trong 5 phút); "dig it" / "đào giúp ta" mới đào. Không đào trong vòng 24 block quanh Bell, trong công trình, hay ngay dưới chân người chơi.
