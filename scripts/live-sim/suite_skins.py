@@ -17,13 +17,16 @@ from worklib import G, calm, ground, merchants
 ROOT = Path(__file__).resolve().parents[2]
 PINNED = json.loads((ROOT / "ai-director/personas/pinned_skins.json").read_text(encoding="utf-8"))
 SEEN = {}  # NPC -> [(second, texture, value, signature)] as told to SimAnna
+RAW = []
 T0 = time.time()
 _packet = SimPlayer._play_packet
 
 
 def _spy(self, name, buf):
     if name == "player_info_update" and self.name == "SimAnna":
-        for who, value, sign in profiles(bytes(buf.d)):
+        raw = bytes(buf.d[buf.i:])  # what is before is the number of the packet
+        RAW.append(raw[:60].hex())
+        for who, value, sign in profiles(raw):
             SEEN.setdefault(who, []).append((round(time.time() - T0, 1), texture(value), value, sign))
     _packet(self, name, buf)
 
@@ -195,9 +198,12 @@ def run(sim):
         time.sleep(2)
         said = sim.rcon(f'skin set web {e["model"]} "{e["texture_url"]}" {who}')
         time.sleep(12)
-        got = SEEN.get(who, [(0, "", "", "")])[-1]
-        new[who] = {"said": said, "texture": got[1], "value": got[2], "signature": got[3], "valid": signed(got[2], got[3], pubs)}
+        kept = next((v["value"] for v in map(json.loads, (t for k, t in stored(sim).items() if k.startswith("world"))) if v.get("argument") == e["texture_url"]), {})
+        new[who] = {"said": said, "texture": texture(kept.get("value", "")), "value": kept.get("value", ""), "signature": kept.get("signature", ""),
+                    "valid": signed(kept.get("value", ""), kept.get("signature", ""), pubs), "same": same("https://textures.minecraft.net/texture/" + texture(kept.get("value", "")), e),
+                    "seen": texture(SEEN[who][-1][2])[:12] if who in SEEN else "nothing told"}
     (sim.out / "signed.json").write_text(json.dumps(new, indent=1))
-    sim.check("own-artwork", None, {k: [v["said"], v["texture"][:12], v["valid"]] for k, v in new.items()})
+    sim.check("own-artwork", None, {k: [v["said"], v["texture"][:12], v["valid"], v["same"], v["seen"]] for k, v in new.items()})
     table(sim, "at-the-end", pubs)
+    sim.check("raw", None, [len(RAW), RAW[:6]])
     sim.check("log", None, [line.strip()[:260] for line in (sim.data / "logs/latest.log").read_text(errors="replace").splitlines() if "kin" in line and re.search("skin", line, re.I)][:60])
