@@ -126,7 +126,7 @@ npcs:
   icon: ⚔
   tier: 2
   difficulty: medium
-  power_factor: 0.9
+  power_factor: 0.91
   spawn_weight: 30
   is_bandit: true
   initial_stance: warning
@@ -253,7 +253,9 @@ npcs:
   icon: 🏹
   tier: 3
   difficulty: hard
-  power_factor: 0.66
+  power_factor: 1.23
+  pvp_damage: 2
+  pvp_health: 40
   spawn_weight: 20
   is_bandit: true
   initial_stance: warning
@@ -271,10 +273,11 @@ npcs:
     legs: minecraft:leather_leggings
     feet: minecraft:iron_boots
     mainhand: minecraft:iron_sword[minecraft:enchantments={"minecraft:sharpness":1}]
+    offhand: minecraft:shield
   hotbar:
-    hotbar.1: minecraft:bow[minecraft:enchantments={"minecraft:power":3,"minecraft:punch":1}]
+    hotbar.1: minecraft:bow[minecraft:enchantments={"minecraft:power":3}]
     hotbar.2: minecraft:golden_apple 1
-    hotbar.5: minecraft:crossbow[minecraft:enchantments={"minecraft:multishot":1,"minecraft:quick_charge":2}]
+    hotbar.5: minecraft:crossbow[minecraft:enchantments={"minecraft:quick_charge":2}]
     inventory.0: minecraft:tipped_arrow[minecraft:potion_contents={potion:"minecraft:slowness"}] 16
     inventory.1: minecraft:arrow 48
   gear_drops:
@@ -601,7 +604,7 @@ npcs:
   icon: 🔥
   tier: 3
   difficulty: medium
-  power_factor: 1.05
+  power_factor: 1.09
   pvp_damage: 3
   pvp_health: 34
   spawn_weight: 65
@@ -715,7 +718,8 @@ npcs:
   icon: 🌋
   tier: 4
   difficulty: boss
-  power_factor: 1.15
+  growth: 0.25
+  power_factor: 1.09
   pvp_health: 48
   comes_back_stronger: true
   spawn_weight: 35
@@ -849,7 +853,7 @@ npcs:
   icon: 🌌
   tier: 4
   difficulty: hard
-  power_factor: 1.2
+  power_factor: 1.11
   pvp_health: 36
   comes_back_stronger: true
   spawn_weight: 65
@@ -976,7 +980,7 @@ npcs:
   icon: 👁
   tier: 5
   difficulty: boss
-  power_factor: 1.31
+  power_factor: 1.29
   pvp_damage: 4
   pvp_health: 60
   comes_back_stronger: true
@@ -1184,9 +1188,9 @@ npcs:
     feet: minecraft:diamond_boots[minecraft:enchantments={"minecraft:protection":2,"minecraft:feather_falling":3}]
     mainhand: minecraft:diamond_sword[minecraft:enchantments={"minecraft:sharpness":2}]
   hotbar:
-    hotbar.1: minecraft:bow[minecraft:enchantments={"minecraft:power":4,"minecraft:punch":1}]
+    hotbar.1: minecraft:bow[minecraft:enchantments={"minecraft:power":4}]
     hotbar.2: minecraft:golden_apple 2
-    hotbar.5: minecraft:crossbow[minecraft:enchantments={"minecraft:multishot":1,"minecraft:quick_charge":2}]
+    hotbar.5: minecraft:crossbow[minecraft:enchantments={"minecraft:quick_charge":2}]
     inventory.0: minecraft:tipped_arrow[minecraft:potion_contents={potion:"minecraft:weakness"}] 20
     inventory.1: minecraft:arrow 48
   gear_drops: []
@@ -1283,7 +1287,7 @@ npcs:
   icon: 🕸
   tier: 3
   difficulty: hard
-  power_factor: 1.09
+  power_factor: 1.06
   pvp_health: 32
   spawn_weight: 22
   is_bandit: true
@@ -1677,7 +1681,7 @@ npcs:
   icon: 🌊
   tier: 3
   difficulty: medium
-  power_factor: 1.28
+  power_factor: 1.23
   pvp_damage: 5
   pvp_health: 42
   spawn_weight: 26
@@ -1844,7 +1848,7 @@ npcs:
   icon: ❄
   tier: 3
   difficulty: medium
-  power_factor: 1.1
+  power_factor: 1.12
   pvp_damage: 3
   pvp_health: 40
   spawn_weight: 26
@@ -1926,7 +1930,8 @@ npcs:
   icon: 🌿
   tier: 3
   difficulty: hard
-  power_factor: 0.67
+  power_factor: 1.05
+  pvp_health: 34
   spawn_weight: 26
   spawn_cooldown_sec: 1800
   is_bandit: true
@@ -1945,11 +1950,12 @@ npcs:
     legs: minecraft:iron_leggings[minecraft:enchantments={"minecraft:protection":2}]
     feet: minecraft:iron_boots[minecraft:enchantments={"minecraft:feather_falling":4,"minecraft:protection":2}]
     mainhand: minecraft:iron_sword[minecraft:enchantments={"minecraft:sharpness":3}]
+    offhand: minecraft:shield
   hotbar:
-    hotbar.1: minecraft:bow[minecraft:enchantments={"minecraft:power":2,"minecraft:punch":1}]
+    hotbar.1: minecraft:bow[minecraft:enchantments={"minecraft:power":2}]
     hotbar.2: minecraft:golden_apple 2
     hotbar.4: minecraft:ender_pearl 2
-    hotbar.5: minecraft:crossbow[minecraft:enchantments={"minecraft:multishot":1,"minecraft:quick_charge":2}]
+    hotbar.5: minecraft:crossbow[minecraft:enchantments={"minecraft:quick_charge":2}]
     hotbar.6: minecraft:cobweb 2
     inventory.0: minecraft:tipped_arrow[minecraft:potion_contents={potion:"minecraft:poison"}] 20
     inventory.1: minecraft:arrow 32
@@ -2006,7 +2012,7 @@ npcs:
   icon: 🧪
   tier: 3
   difficulty: easy
-  power_factor: 1.43
+  power_factor: 1.41
   pvp_health: 40
   spawn_weight: 26
   spawn_cooldown_sec: 1800

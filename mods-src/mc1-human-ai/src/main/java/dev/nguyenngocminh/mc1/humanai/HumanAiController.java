@@ -92,6 +92,7 @@ public final class HumanAiController {
         if (state.waterCooldownTicks > 0) state.waterCooldownTicks--;
         if (state.windChargeCooldownTicks > 0) state.windChargeCooldownTicks--;
         if (state.crossbowCooldownTicks > 0) state.crossbowCooldownTicks--;
+        if (state.archerReloadTicks > 0) state.archerReloadTicks--;
         if (state.baitTicks > 0) state.baitTicks--;
         if (state.doorCooldownTicks > 0) state.doorCooldownTicks--;
         if (state.unstuckCooldownTicks > 0) state.unstuckCooldownTicks--;
@@ -1747,7 +1748,7 @@ public final class HumanAiController {
         boolean hasReadyRangedCounter = dist >= 5.0 && dist <= 19.0 && bot.hasLineOfSight(target)
                 && ((state.tridentCooldownTicks == 0 && findHotbarItem(bot, Items.TRIDENT) >= 0)
                 || (state.fireChargeCooldownTicks == 0 && findHotbarItem(bot, Items.FIRE_CHARGE) >= 0));
-        if ((state.style.usesShield || state.policy.adaptationLevel >= 2)
+        if ((state.style.usesShield || state.style.prefersBow || state.policy.adaptationLevel >= 2)
                 && state.shieldCooldownTicks == 0
                 && !hasReadyRangedCounter
                 && bot.getOffhandItem().is(Items.SHIELD)
@@ -1755,7 +1756,7 @@ public final class HumanAiController {
             boolean targetDrawingBow = target.isUsingItem()
                     && (target.getUseItem().is(Items.BOW) || target.getUseItem().is(Items.CROSSBOW))
                     && dist <= 24.0;
-            boolean meleeRecoveryBlock = dist <= 4.5
+            boolean meleeRecoveryBlock = !state.style.prefersBow && dist <= 4.5     // an archer's shield is for arrows
                     && bot.getAttackStrengthScale(0.5f) < 0.60f
                     && ThreadLocalRandom.current().nextInt(12) == 0;
             if (state.shieldReactionDelayTicks > 0) {
@@ -1983,10 +1984,26 @@ public final class HumanAiController {
             return;
         }
 
+        // --- An archer kneels to reload after three shots: the moment to close in. Up close it draws the sword instead ---
+        if (state.archerReloadTicks > 0 && dist > 4.2) {
+            smoothLookAt(bot, pack, state, target.position(), 12.0f);
+            pack.setSneaking(true);
+            pack.setForward(0.0f);
+            pack.setStrafing(0.0f);
+            pack.setSprinting(false);
+            if (state.archerReloadTicks % 10 == 0) {
+                bot.level().playSound(null, bot.getX(), bot.getY(), bot.getZ(), net.minecraft.sounds.SoundEvents.BUNDLE_INSERT,
+                        net.minecraft.sounds.SoundSource.PLAYERS, 1.0f, 0.9f);
+                bot.level().sendParticles(ParticleTypes.CRIT, bot.getX(), bot.getY() + 1.1, bot.getZ(), 6, 0.3, 0.3, 0.3, 0.02);
+            }
+            return;
+        }
+
         // --- Priority D5 (v3.6): Proper Multishot / Quick-Charge Crossbow Loading & Firing ---
         int xbowSlot = findHotbarItem(bot, Items.CROSSBOW);
         if ((state.policy.useCrossbowBurst || state.crossbowChargeTicks > 0)
                 && xbowSlot >= 0
+                && state.archerReloadTicks == 0
                 && hasArrowInInventory(bot)
                 && (state.crossbowChargeTicks > 0 || (state.crossbowCooldownTicks == 0 && dist >= 5.5 && dist <= 22.0 && bot.hasLineOfSight(target)))) {
             bot.getInventory().setSelectedSlot(xbowSlot);
@@ -2001,6 +2018,7 @@ public final class HumanAiController {
                 bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
                 state.crossbowChargeTicks = 0;
                 state.crossbowCooldownTicks = 110;
+                countArcherShot(bot, state, target);
                 return;
             } else {
                 if (state.crossbowChargeTicks == 0) {
@@ -2025,7 +2043,7 @@ public final class HumanAiController {
         int bowSlot = findHotbarItem(bot, Items.BOW);
         boolean hasArrows = hasArrowInInventory(bot);
         boolean enemyPillaring = state.policy.antiPillarBow && heightDiff >= 1.8 && dist <= 26.0;
-        boolean useBowNow = bowSlot >= 0 && hasArrows && (
+        boolean useBowNow = bowSlot >= 0 && hasArrows && state.archerReloadTicks == 0 && (
                 enemyPillaring
                         || (state.style.prefersBow && dist >= 3.4)
                         || (!state.style.prefersBow && dist >= 12.0 && dist <= 28.0)
@@ -2308,6 +2326,24 @@ public final class HumanAiController {
         }
     }
 
+    private static final int ARCHER_SHOTS = 3;
+    private static final int ARCHER_RELOAD_TICKS = 60;
+
+    private static void countArcherShot(ServerPlayer bot, HumanAiState state, ServerPlayer target) {
+        if (!state.style.prefersBow || ++state.archerShots < ARCHER_SHOTS) {
+            return;
+        }
+        state.archerShots = 0;
+        state.archerReloadTicks = ARCHER_RELOAD_TICKS;
+        state.shieldCooldownTicks = 0;      // the quiver is empty, so the shield is what answers a drawn bow
+        target.sendSystemMessage(
+                net.minecraft.network.chat.Component.literal("✦ " + state.botName + " kneels to reload!")
+                        .withStyle(net.minecraft.ChatFormatting.YELLOW),
+                true
+        );
+        HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] PVP_SKILL {} RELOAD target={}", state.botName, target.getScoreboardName());
+    }
+
     private static void tickBowCombat(
             ServerPlayer bot,
             EntityPlayerActionPack pack,
@@ -2381,6 +2417,7 @@ public final class HumanAiController {
                     bot.releaseUsingItem();
                     state.bowDrawTicks = 0;
                     state.bowCooldownTicks = 6 + ThreadLocalRandom.current().nextInt(6);
+                    countArcherShot(bot, state, target);
                 } else if (state.bowDrawTicks > 45) {
                     bot.stopUsingItem();
                     state.bowDrawTicks = 0;

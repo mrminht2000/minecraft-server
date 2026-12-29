@@ -35,8 +35,8 @@ _ARMOR_STEPS: tuple[tuple[tuple[str, str, str, str], int], ...] = (
 )
 # material, Sharpness, Power of a bow. A trident has no materials: only its Sharpness grows.
 _WEAPON_STEPS = (
-    ("wooden", 0, 0), ("stone", 0, 0), ("iron", 0, 0), ("iron", 1, 1), ("iron", 2, 2), ("diamond", 2, 2), ("diamond", 4, 3),
-    ("netherite", 4, 4), ("netherite", 5, 5),
+    ("wooden", 0, 0), ("stone", 0, 0), ("iron", 0, 0), ("iron", 1, 0), ("iron", 2, 0), ("diamond", 2, 1), ("diamond", 4, 1),
+    ("netherite", 4, 2), ("netherite", 5, 3),
 )
 _KITS = tuple((a, w) for a in range(9) for w in range(9) if abs(a - w) <= 1)
 _TIER = (1, 1, 2, 2, 2, 4, 4, 5, 5)  # what counter_items calls the gear tier

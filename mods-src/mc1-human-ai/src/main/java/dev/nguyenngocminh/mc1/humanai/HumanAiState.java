@@ -113,6 +113,8 @@ public final class HumanAiState {
     public int waterCooldownTicks;
     public int windChargeCooldownTicks;
     public int crossbowCooldownTicks;
+    public int archerShots;         // since the last look into the quiver
+    public int archerReloadTicks;
     public int baitTicks;
     public int doorCooldownTicks;
     public int crouchEmoteTicks;

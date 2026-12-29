@@ -426,7 +426,35 @@ class Bowman(Careful):
         super().engage(me, npc, d, flat)
 
 
-STYLES = {"melee": Human, "careful": Careful, "bow": Bowman}
+class MeleeGuard(Human):
+    """The melee player, but behind his shield between two blows like the careful one; he still eats in front of the enemy."""
+
+    def __init__(self, *a, **k) -> None:
+        super().__init__(*a, **k)
+        self.raise_at = 4
+
+    def __call__(self, me: Fighter) -> None:
+        super().__call__(me)
+        npc = self.eyes.pos.get(self.name)
+        if npc and self.go and not (self.eat or self.jumping or me.using) and me.health > 0 and self.raise_at <= self.since < self.cd - 1 \
+                and math.dist((me.pos[0], me.pos[2]), (npc[0], npc[2])) < 3.6 and time.time() > me.shield_back:
+            self.block = self.cd - 1 - self.since
+            me.start_use(True)
+
+
+class MeleeRetreat(Careful):
+    """The careful player without the shield: he still runs off to eat, and strikes as many critical blows as the melee one."""
+
+    def __init__(self, *a, **k) -> None:
+        super().__init__(*a, **k)
+        self.crit = min(0.7, max(0.1, self.skill - 0.25))
+
+    def engage(self, me: Fighter, npc, d: float, flat: float) -> None:
+        self.guard = False
+        super().engage(me, npc, d, flat)
+
+
+STYLES = {"melee": Human, "careful": Careful, "bow": Bowman, "melee+guard": MeleeGuard, "melee+retreat": MeleeRetreat}
 BOWS = {"iron": 0, "iron+": 1, "diamond": 3, "dia+nsword": 3, "netherite": 4}
 
 

@@ -161,13 +161,14 @@ def veterans(sim) -> None:
     sim.check("ranks", done.endswith("ok"), done[-300:])
 
 
-def run_power(sim, rate: float, minutes: float = 14, ids=LOW + HIGH) -> None:
-    """Every NPC in the new calculation, against the kits it may meet and the three kinds of people."""
-    plan = [(i, k, h) for i in ids for h in HUMANS for k in (("iron", "iron+", "diamond", "dia+nsword", "netherite") if i in LOW else ("diamond", "netherite"))]
+def run_power(sim, rate: float, minutes: float = 14, ids=LOW + HIGH, humans=HUMANS, first=(), cell: str = "power", skills=(0.6,)) -> None:
+    """Every NPC in the new calculation, against the kits it may meet and the three kinds of people. `first`: these are never idle."""
+    plan = [(i, k, h) for i in ids for h in humans for k in (("iron", "iron+", "diamond", "dia+nsword", "netherite") if i in LOW else ("diamond", "netherite"))]
     todo = []
     for part in range(40):
         rng = random.Random(f"{sim.suite}{part}")
-        todo += [(i, k, 0.6, {}, h, "power") for i, k, h in sorted(plan, key=lambda _: rng.random())]
+        todo += [(i, k, rng.choice(skills), {}, h, cell) for i, k, h in sorted(plan, key=lambda _: rng.random())]
+    todo.sort(key=lambda t: t[0] not in first)
     veterans(sim)
     run_shard(sim, "Db", todo, ("overworld",) * 11 + ("the_nether", "the_end") * 2, minutes, rate=rate)
 

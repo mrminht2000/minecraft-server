@@ -40,8 +40,9 @@ flowchart TD
 - **Fire Charge (`Items.FIRE_CHARGE`)**: Tạo thực thể `SmallFireball(level, bot, dir)` thật, bắn phá khiên/ép góc người chơi đang cố thủ, **trừ số lượng thật** (`stack.shrink(1)`), hồi chiêu `6.5s`, lấy đà `1s`. Cầu lửa của NPC không đốt khối nào (bản gốc đốt chỗ trúng, kể cả khi tắt `mob_griefing`).
 - **Ưu tiên phản công**: Nếu Trident hoặc Fire Charge đang sẵn sàng ở tầm `5–19m`, NPC sẽ **phản công trước** rồi mới giơ khiên thủ tên trong lúc hồi chiêu.
 
-### 2.4 Multishot Crossbow + Tipped Arrows (`Vexia`, `Duskshot`, Harness Unlock)
+### 2.4 Crossbow + Tipped Arrows (`Vexia`, `Kiana`, `Duskshot`; Multishot chỉ còn ở Harness Unlock)
 - Kiểm tra `CrossbowItem.isCharged(xbow)` để nạp đạn đúng thời gian (`Quick Charge II`) rồi xả loạt **3 mũi tên tẩm hiệu ứng** (`Slowness` / `Weakness`), sau đó chuyển sang cung hoặc kiếm.
+- **Cung thủ PvP** (`Vexia`, `Kiana`, `Duskshot`): nỏ bắn từng mũi, cung không có Punch. Cứ `3` phát thì quỳ gối nạp tên `3s` (action-bar `"✦ <bot> kneels to reload!"`, tiếng ống tên): lúc đó người chơi áp sát được. Ở gần hơn `4.2m` thì rút kiếm thay vì quỳ. `Vexia` và `Kiana` có khiên, chỉ giơ lên khi người chơi kéo cung.
 
 ### 2.4b Phép của boss: báo trước và né được
 - Hiệu ứng của Vexia, Malakor, Ignis, Malrec và lời gọi quái của Kaelen, Ignis, Malrec đi qua `humanai warn` (dòng log `BIG_MOVE`): NPC đứng yên giơ tay `1s`, action-bar nói phải làm gì, sau đó chỉ người còn trong `5.5` khối bị trúng. Chỉ bắt đầu khi người chơi ở trong `5` khối.
