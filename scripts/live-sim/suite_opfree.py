@@ -29,7 +29,7 @@ def run(sim):
     stand(sim, op, 44.5, G, 14.5)
     sim.rcon(f"setblock 42 {G} 12 chest")
     put(sim, (42, G, 12), ("cobblestone", 5), ("oak_planks", 7), ("diamond", 3))
-    talk(sim, op, "quote", "@bram build cottage here", r"for [1-9]\d* Emeralds.*Still missing.*You are an operator")
+    talk(sim, op, "quote", "@bram build cottage here", r"for [1-9]\d* Emeralds.*Materials: .*Still missing.*You are an operator")
     talk(sim, op, "yes", "@bram yes", "hammer|Agreed")
     time.sleep(12)
     sim.rcon("save-all flush")

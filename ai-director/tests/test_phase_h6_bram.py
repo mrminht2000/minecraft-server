@@ -389,6 +389,14 @@ class TestH6BramV2(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(any("worker charge" in c or "refund" in c for c in rc.log), rc.log)
             self.assertEqual(d._builder_charges, {}, "nothing left open")
 
+    async def test_an_operator_hears_what_a_design_takes_and_what_is_missing(self) -> None:
+        _, rc, turn = await self._bram_chat(True, {"status": "IDLE"}, {"P01": {}})
+        rc.replies["humanai builder estimate "] = (
+            "ESTIMATE ops=140 start=7,64,9 missing=cobblestone:9 missing_kinds=1 chests=1 near=7,64,9 mats=oak_planks:50,cobblestone:49 free=true")
+        text, _ = await turn("@bram build cottage")
+        for part in ("Materials: 50 oak planks, 49 cobblestone", "Still missing: 9 cobblestone", "You are an operator"):
+            self.assertIn(part, text)
+
     async def test_free_work_that_became_dear_needs_a_new_yes(self) -> None:
         inv = {"P01": {"minecraft:emerald": 200}}
         _, rc, turn = await self._bram_chat(True, {"status": "IDLE"}, inv)

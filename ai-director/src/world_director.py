@@ -6779,9 +6779,10 @@ class WorldDirector(
         missing = self._missing_lines(fields, p)
         if fields.get("missing") == "none":
             quote = quote.split("\n")[0]  # nothing to put into a chest any more
-        more = missing if missing or mode == "bridge" else [  # an older server mod only knows the full list
-            ("Materials: " if i == 0 else "") + ", ".join(kinds[i : i + 12]) for i in range(0, len(kinds), 12)
-        ]
+        in_all = [("Materials: " if i == 0 else "") + ", ".join(kinds[i : i + 12]) for i in range(0, len(kinds), 12)]
+        more = missing if missing or mode == "bridge" else in_all  # an older server mod only knows the full list
+        if free and mode == "blueprint" and missing and fields.get("missing") != fields.get("mats"):
+            more = in_all + missing
         if free and mode != "blueprint":
             more.append(self._msg("builder_free_dug"))
         if free and "missing" not in fields:  # nothing to fill or build, so the count did not say it
