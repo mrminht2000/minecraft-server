@@ -3,7 +3,6 @@ package dev.nguyenngocminh.mc1.humanai;
 import carpet.fakes.ServerPlayerInterface;
 import carpet.helpers.EntityPlayerActionPack;
 import net.minecraft.ChatFormatting;
-import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -23,8 +22,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.PermissionCheck;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
@@ -245,10 +242,16 @@ public final class BuilderJobManager {
         this.operatorsBuildFree = enabled;
     }
 
-    /** The server's own list of operators decides, the same right as for /humanai; never a name the caller claims. */
-    private boolean isFree(ServerPlayer owner, String mode) {
-        return operatorsBuildFree && H6BramPolicy.canBeFree(mode)
-                && Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)).test(owner.createCommandSourceStack());
+    /** Starts a job of an operator. Who is one the director knows (OPS_USERS): the server reads ops.json only when it starts. */
+    public String startFreeJob(
+            MinecraftServer server, String botName, String ownerName, String mode, String tier, String blueprintName, String rotationName
+    ) {
+        if (!operatorsBuildFree || !H6BramPolicy.canBeFree(mode)) return "ERR op_free_off";
+        String res = startJob(server, botName, ownerName, mode, tier, blueprintName, rotationName);
+        if (res.startsWith("ERR")) return res;
+        activeJobs.get(botName.toLowerCase(Locale.ROOT)).free = true;
+        jobsStateDirty = true;
+        return res;
     }
 
     public boolean isBramContractV2Enabled() {
@@ -849,7 +852,7 @@ public final class BuilderJobManager {
         ServerPlayer owner = findPlayer(server, ownerName);
         if (owner == null) return "ERR offline";
         String res = estimate(owner, mode, blueprintName, rotationName);
-        return res.startsWith("ESTIMATE") && isFree(owner, mode) ? res + " free=true" : res;
+        return res.startsWith("ESTIMATE") && operatorsBuildFree && H6BramPolicy.canBeFree(mode) ? res + " op_free=true" : res;
     }
 
     private String estimate(ServerPlayer owner, String mode, String blueprintName, String rotationName) {
@@ -1329,7 +1332,6 @@ public final class BuilderJobManager {
                 bot.getScoreboardName(), owner.getScoreboardName(), m, label,
                 tier, ticksForTier(tier), anchor, dimId, sourceCenter
         );
-        job.free = isFree(owner, m);
         job.queue.addAll(planned);
         job.totalOps = planned.size();
         if (offer != null) {

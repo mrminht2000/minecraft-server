@@ -6742,14 +6742,17 @@ class WorldDirector(
                 return self._msg(f"builder_bridge_{code}"), "", []
             return *self._builder_estimate_error_speech(p, mode, what, est), []
         ops = int(fields["ops"])
-        free = fields.get("free") == "true"  # the mod's word: an operator hears the price and pays nothing
+        # An operator hears the price and pays nothing, unless that is switched off in the mod
+        free = fields.get("op_free") == "true" and p.lower() in {u.lower() for u in self.settings.ops_users}
+        if free:
+            fields["free"] = "true"
         fee, disc = await self._compute_builder_fee(p, ops, tier)
         if agreed and ops <= agreed.get("ops", 0):
             fee = min(fee, agreed["fee"])  # the price stands, whatever became of the discount since
         # Dearer or at another place than agreed: that needs a new yes
         if agreed and (free or (fee <= agreed["fee"] and not agreed.get("free"))) and fields.get("start") == agreed["start"]:
             ok_job, job_res = await self._charge_and_start_builder(
-                p, 0 if free else fee, f"humanai builder start Bram {p} {mode} {tier} {what} {rot}"
+                p, 0 if free else fee, f"humanai builder start Bram {p} {mode} {tier} {what} {rot}{' free' if free else ''}"
             )
             if ok_job:
                 self._builder_quotes.pop(p.lower(), None)

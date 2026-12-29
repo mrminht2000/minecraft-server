@@ -12,8 +12,9 @@ def finished(sim, who, design):
 
 def hired(sim, p, cid):
     beside(sim, p, "Cedric")
-    talk(sim, p, f"{cid}-ask", "@cedric I would like to hire Bram", "Bram")
-    talk(sim, p, f"{cid}-hire", "@cedric yes", "Bram|service|way")
+    got = talk(sim, p, f"{cid}-ask", "@cedric I would like to hire Bram", "Bram")
+    if not any("arrived" in m for m in got):  # he may ask first
+        talk(sim, p, f"{cid}-hire", "@cedric yes", "Bram|service|way")
     time.sleep(4)
 
 
@@ -79,6 +80,9 @@ def run(sim):
     talk(sim, op, "fire", "@bram you are dismissed", r"\w")
 
     # everybody else pays
+    op.say("!npc spawn_traders")
+    sim.wait(lambda: sim.pos("Cedric"), 60, 1)
+    time.sleep(3)
     hired(sim, p, "anna")
     stand(sim, p, 70.5, G, 40.5)
     talk(sim, p, "anna-quote", "@bram build cottage here", r"for [1-9]\d* Emeralds", ban="operator")
