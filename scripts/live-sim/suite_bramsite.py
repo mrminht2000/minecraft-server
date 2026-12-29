@@ -108,6 +108,7 @@ def run(sim):
 
     # somebody stands on his scaffold: he cannot get up and grumbles
     fill(sim, 120, G, 20, 120, G + 11, 20, "dirt")
+    sim.rcon(f"setblock 118 {G} 17 barrel")
     corners(sim, p, (119, G - 1, 19), (121, G - 1, 21))
     sim.rcon(f"tp SimAnna 120.5 {G + 12} 20.5")
     time.sleep(1)
@@ -129,6 +130,7 @@ def run(sim):
     # called off when only the free grass is left: nothing comes back for work that is done
     fill(sim, 100, G - 1, 60, 115, G - 1, 69, "grass_block")
     fill(sim, 100, G, 60, 103, G, 61, "dirt")
+    sim.rcon(f"setblock 98 {G} 60 barrel")
     corners(sim, p, (100, G - 1, 60), (115, G - 1, 69))
     talk(sim, p, "late", "@bram flatten", "Emeralds")
     talk(sim, p, "late-yes", "@bram yes", r"-?\d+E")

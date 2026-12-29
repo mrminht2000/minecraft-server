@@ -1832,6 +1832,7 @@ public final class BuilderJobManager {
             return;
         }
         if (!job.tempScaffolding.isEmpty() && tickCounter % 10L == 0L) cleanupScaffolding(level, job, bot.position());
+        if (job.blocker != null && server.getPlayerList().getPlayer(job.blocker) instanceof ServerPlayer seen) watch(job, seen);
 
         if (job.fallWatch > 0 && job.bridgeNext > 0 && (job.queue.isEmpty() || !job.queue.peekFirst().targetState.isAir())) {
             watchHeadroom(level, job);
@@ -2209,17 +2210,7 @@ public final class BuilderJobManager {
      * True when that was done.
      */
     private boolean dealWithBlocker(ServerLevel level, ServerPlayer bot, ActiveJob job, ServerPlayer player, boolean onTheWay) {
-        boolean known = player.getUUID().equals(job.blocker);
-        boolean still = known && player.position().distanceToSqr(job.blockerAt) < 1.0
-                && player.getYRot() == job.blockerYaw && player.getXRot() == job.blockerPitch;
-        if (!still) {
-            if (!known) job.grumbles = 0;
-            job.blocker = player.getUUID();
-            job.blockerAt = player.position();
-            job.blockerYaw = player.getYRot();
-            job.blockerPitch = player.getXRot();
-            job.blockerSince = tickCounter;
-        }
+        watch(job, player);
         if (H6BramPolicy.movesAside(job.grumbles, tickCounter - job.blockerSince) && !player.isPassenger() && !player.isSleeping()) {
             BlockPos aside = placeAside(level, job, player.blockPosition());
             if (aside != null) {
@@ -2236,6 +2227,19 @@ public final class BuilderJobManager {
             grumble(job, player, H6BramPolicy.grumble(job.grumbles++, onTheWay), onTheWay ? "way" : "place");
         }
         return false;
+    }
+
+    /** Called every tick for the player last in his way: one step or one look around, and he is there again. */
+    private void watch(ActiveJob job, ServerPlayer player) {
+        boolean known = player.getUUID().equals(job.blocker);
+        if (known && player.position().distanceToSqr(job.blockerAt) < 1.0
+                && player.getYRot() == job.blockerYaw && player.getXRot() == job.blockerPitch) return;
+        if (!known) job.grumbles = 0;
+        job.blocker = player.getUUID();
+        job.blockerAt = player.position();
+        job.blockerYaw = player.getYRot();
+        job.blockerPitch = player.getXRot();
+        job.blockerSince = tickCounter;
     }
 
     private void grumble(ActiveJob job, ServerPlayer player, String line, String why) {
