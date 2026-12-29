@@ -30,9 +30,9 @@ def build(sim, rot, hill=False, limit=1500):
     with sim.fast(4):
         while time.time() < end:
             now = progress(sim)
-            if now is None:
+            if now is None and sim.log_lines("BUILDER_DONE"):  # an answer may be garbled: the log decides
                 break
-            if now != last:
+            if now and now != last:
                 last, since = now, time.time()
             elif time.time() - since > 60:  # four minutes of the game
                 track.append([now, sim.pos("Bram")])
@@ -42,6 +42,9 @@ def build(sim, rot, hill=False, limit=1500):
     sim.check("no-scaffold-items", left == 0, left)
     log = {k: len(sim.log_lines(k)) for k in ("BUILDER_PERCH", "BUILDER_REACHED_OVER", "BUILDER_SCAFFOLD", "NAV_BLINK")}
     sim.check("how", None, [log, sim.log_lines("BUILDER_REACHED_OVER")[:5]])
+    again = sim.rcon(f"humanai builder estimate SimOp blueprint old_trading_hall {rot}")
+    m = re.search(r"ops=(\d+)", again)  # vines and grass grow, water dries: a handful may differ
+    sim.check("complete", "nothing_to_do" in again or bool(m and int(m[1]) < 150), again[:300])
     stalls = [ln.split("BUILDER_STALLED")[1] for ln in sim.log_lines("BUILDER_STALLED")]
-    sim.check("built", now is None, {"last": last, "stands": track, "stalls": stalls[-6:], "count": len(stalls)})
+    sim.check("built", bool(sim.log_lines("BUILDER_DONE")), {"last": last, "stands": track, "stalls": stalls[-6:], "count": len(stalls)})
     sim.check("no-long-stop", not any(int(re.search(r"sec=(\d+)", s)[1]) >= 59 for s in stalls), stalls[:12])
