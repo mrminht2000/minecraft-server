@@ -86,6 +86,7 @@ flowchart TD
 - Số riêng của từng NPC trong `roaming_npcs.yaml`, lấy từ các trận đo trên server thật: `power_factor` (kỹ năng, tầm đánh, mánh), `pvp_health` (máu gốc, mặc định 24), `pvp_damage` (sát thương gốc khi cầm vũ khí tốt nhất, chỉ cho NPC có vũ khí quá nhẹ như giáo), `growth` (theo người chơi nhanh hay chậm). Đổi đòn đánh của một NPC thì phải đo lại các số này.
 - Đồ rơi là đồ NPC đang mặc.
 - **Phong độ** −8% tới +8% mỗi lần gặp: từ 3% trở lên có câu nói (`form_line`), động tác và hạt; phần thưởng tăng giảm theo.
+- **Trả thù**: hạ được người chơi rồi, NPC đứng lại chỗ đó **2 phút** (`VICTORY_WAIT_TICKS`), không đánh người chơi nào trước (chỉ tự vệ trước quái). Người vừa thua hoặc đồng đội đánh thì trận đấu tiếp tục, NPC không được hồi máu giữa chừng. Hết giờ NPC mới đi. Đánh một thành viên của nhóm thì cả nhóm đánh lại. Trial và người chơi AFK không áp dụng.
 - **Giúp người đang thua**: thua NPC từ trận thứ 3 liên tiếp thì NPC dễ và trung bình yếu đi 10%, mỗi trận thua thêm 10%, tối đa 30%; thắng một trận thì bớt một bậc (`beginner_help`, tính từ lịch sử nên khởi động lại không mất). Đồ rơi, kinh nghiệm và điểm hạng giảm cùng tỷ lệ. Khó, boss và Trial không đổi. Thua mà giơ khiên dưới 5% thời gian thì NPC nhắc một câu, nhiều nhất 30 phút một lần.
 - **Chỉnh dần**: ngoài khoảng thắng 45–65% trong 10 trận gần nhất thì 2% mỗi trận, tối đa 8%; trong khoảng đó thì trở dần về 0.
 - NPC học bằng mánh và vật dụng, không cộng máu theo cấp thích nghi hay bậc Nemesis. Riêng Kaelen, Ignis, Valkyr, Malrec mạnh thêm tới 10% khi đã bị hạ nhiều lần.

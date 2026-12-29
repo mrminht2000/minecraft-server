@@ -1497,7 +1497,8 @@ public final class HumanAiController {
             return;
         }
 
-        if (tickBigMoveWarning(bot, pack, state, target != null && isLeftAlone(state, target, serverTick) ? null : target)) {
+        boolean spares = state.walkingAwayTicks > 0 || target != null && isLeftAlone(state, target, serverTick);
+        if (tickBigMoveWarning(bot, pack, state, spares ? null : target)) {
             return;
         }
         if (target != null && state.walkingAwayTicks == 0 && isLeftAlone(state, target, serverTick)) {
@@ -1516,6 +1517,18 @@ public final class HumanAiController {
         if (state.walkingAwayTicks > 0) {
             state.walkingAwayTicks--;
             stopActiveCombatItems(bot, pack, state);
+            if (HpCombatPolicy.holdsTheField(state.walkingAwayTicks, state.walkAwayReason)) {
+                if (state.mobTargetUuid != null && bot.level().getEntity(state.mobTargetUuid) instanceof LivingEntity mob
+                        && mob.isAlive() && bot.distanceTo(mob) <= 6.0) {
+                    tickFightMob(bot, pack, state, mob); // only what bit him
+                    return;
+                }
+                pack.setForward(0.0f);
+                pack.setStrafing(0.0f);
+                pack.setSprinting(false);
+                if (target != null && bot.distanceTo(target) < 24.0) smoothLookAt(bot, pack, state, target.getEyePosition(), 12.0f);
+                return;
+            }
             Vec3 awayDest;
             if (target != null) {
                 Vec3 away = bot.position().subtract(target.position());

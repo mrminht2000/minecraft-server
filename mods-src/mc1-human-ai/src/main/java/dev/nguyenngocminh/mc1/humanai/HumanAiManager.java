@@ -2305,6 +2305,7 @@ public final class HumanAiManager {
         for (HumanAiState st : active.values()) {
             if (squadId.equals(st.policy.squadId)) {
                 st.threatTable.seedIfAbsent(attacker.getUUID(), 1.0);
+                if (HpCombatPolicy.LEAVE_AFTER_VICTORY.equals(st.walkAwayReason)) st.walkingAwayTicks = 0; // one struck, all fight
                 // Phase I5: alert squadmates to HOSTILE without hijacking an already valid target!
                 if (st.stance != HumanAiState.Stance.HOSTILE || st.targetUuid == null) {
                     st.targetUuid = attacker.getUUID();
@@ -4022,7 +4023,7 @@ public final class HumanAiManager {
                 st.targetName = null;
             }
             if (st.threatTable.isEmpty()) {
-                st.walkingAwayTicks = HpCombatPolicy.WALK_AWAY_TICKS;
+                st.walkingAwayTicks = HpCombatPolicy.VICTORY_WAIT_TICKS + HpCombatPolicy.WALK_AWAY_TICKS;
                 st.walkAwayStartTick = serverTick + 1L; // the deadly blow itself does not call it back
                 st.walkAwayTargetName = fallenName;
                 st.walkAwayReason = HpCombatPolicy.LEAVE_AFTER_VICTORY;

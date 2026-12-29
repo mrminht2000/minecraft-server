@@ -58,6 +58,7 @@ public final class HpCombatPolicy {
     public static final double LEAVE_PLAYER_RADIUS = 64.0;
     public static final int WALK_AWAY_TICKS = 120;             // 6s
     public static final String LEAVE_AFTER_VICTORY = "victory";
+    public static final int VICTORY_WAIT_TICKS = 2400;         // 2 min: time for the fallen and his friends to come back
     public static final long STRAY_HIT_TICKS = 200L;           // 10s
     public static final int BOXED_IN_SIDES = 3;
     public static final int CAGE_STUCK_TICKS = 20;
@@ -179,6 +180,11 @@ public final class HpCombatPolicy {
     /** A walk-away ends out of sight. After a victory nobody is left to see it go, so the NPC walks the full time. */
     public static boolean isWalkAwayDone(int ticksLeft, boolean outOfSight, String reason) {
         return ticksLeft <= 0 || (outOfSight && !LEAVE_AFTER_VICTORY.equals(reason));
+    }
+
+    /** The victor holds the field and strikes nobody first, before he walks off. */
+    public static boolean holdsTheField(int ticksLeft, String reason) {
+        return LEAVE_AFTER_VICTORY.equals(reason) && ticksLeft > WALK_AWAY_TICKS;
     }
 
     /** A friendly NPC forgives a hit unless it already had to within the last 10 seconds. */

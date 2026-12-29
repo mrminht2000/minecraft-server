@@ -2120,6 +2120,8 @@ class WorldDirector(
                         self._msg("nemesis_promoted", npc=cfg["display_name"], weakness=wk_short),
                         "red",
                     )
+                if active and not active.trial_id:
+                    await self.rcon.system_notice(victim, self._msg("revenge_open", npc=cfg["display_name"]), "gold")
                 # If victim died during an active Ascension Trial, it waits for him at this wave
                 await self._trial_player_fell(victim)
             return
