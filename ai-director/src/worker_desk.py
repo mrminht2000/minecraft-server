@@ -186,6 +186,7 @@ class WorkerDeskMixin:
         self._worker_lock = asyncio.Lock()
         self._pending_worker_confirms: dict[str, dict[str, Any]] = {}
         self._pending_hire_offers: dict[str, dict[str, Any]] = {}
+        self._open_saved = ""
         self._odette_pending_offers: dict[str, dict[str, Any]] = {}
         self._odette_daily_state: dict[str, dict[str, Any]] = {}
         self._kestrel_last_busy_at: float = 0.0
@@ -831,6 +832,28 @@ class WorkerDeskMixin:
         finally:
             if outer:
                 self._answering.discard(key)
+
+    def _open_questions(self) -> dict[str, dict[str, dict[str, Any]]]:
+        return {"confirms": self._pending_worker_confirms, "offers": self._pending_hire_offers, "quotes": self._builder_quotes}
+
+    async def _save_open_questions(self) -> None:
+        """What waits for a "yes" outlives a restart: the price of a building, a tunnel, a hire."""
+        now = time.time()
+        state = {name: {k: q for k, q in asked.items() if q.get("expires_at", 0.0) > now} for name, asked in self._open_questions().items()}
+        blob = json.dumps(state, sort_keys=True)
+        if blob != self._open_saved:
+            self._open_saved = blob
+            await self.memory.set_kv("open_questions", state)
+
+    async def _load_open_questions(self) -> None:
+        def cells(v: Any) -> Any:  # JSON knows no tuples
+            return {k: cells(x) for k, x in v.items()} if isinstance(v, dict) else tuple(cells(x) for x in v) if isinstance(v, list) else v
+
+        saved = await self.memory.get_kv("open_questions") or {}
+        for name, asked in self._open_questions().items():
+            for key, q in (saved.get(name) or {}).items():
+                if q.get("expires_at", 0.0) > time.time():
+                    asked.setdefault(key, cells(q))
 
     def _arm_worker_confirm(self, p: str, wtype: str, kind: str, seconds: float = _CONFIRM_SEC, **data: Any) -> None:
         self._new_question(p)

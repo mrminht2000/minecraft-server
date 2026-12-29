@@ -4,7 +4,7 @@ import re
 import time
 
 from suite_bram import wait_done
-from worklib import G, beside, calm, chest, corners, fill, ground, look_at_chest, merchants, put, stand, talk
+from worklib import G, beside, calm, chest, corners, fill, ground, look_at_chest, merchants, put, rejoin, restart, stand, talk
 
 PAY = (10, G, 4)
 SCAFFOLD_ITEM = '@e[type=item,nbt={Item:{id:"minecraft:scaffolding"}}]'
@@ -41,9 +41,10 @@ def run(sim):
     # Two thin towers 14 apart: he has to climb for both
     for x in (30, 44):
         fill(sim, x, G, 10, x, G + 7, 10, "dirt")
+    mark = sim.log_mark()
     quote = level(sim, p, "towers", (28, G - 1, 8), (46, G - 1, 12), (27, G, 10))
     stand(sim, p, 37.5, G, 4.5)
-    mark, first, t = sim.log_mark(), None, time.time()
+    first, t = None, time.time()
     while time.time() - t < 120 and first is None:
         at = sim.pos("Bram")
         if at and at[0] > 38 and sim.is_block(30, G + 6, 10, "air"):
@@ -51,7 +52,8 @@ def run(sim):
         time.sleep(0.3)
     sec, seen = wait_done(sim, 180)
     sim.check("towers-gone", all(sim.is_block(x, G + h, 10, "air") for x in (30, 44) for h in (0, 5, 7)), {"sec": sec, "quote": quote, "track": seen[-3:]})
-    sim.check("scaffold-taken-along", first is False, {"left at the first tower": first})
+    climbed = len(sim.log_lines("BUILDER_SCAFFOLD", mark))
+    sim.check("scaffold-taken-along", first is False and climbed > 0, {"left at the first tower": first, "steps climbed": climbed})
     sim.check("no-scaffold-left", not scaffolds(sim, 24, 4, 50, 16) and "passed" not in sim.rcon(f"execute if entity {SCAFFOLD_ITEM}"), "")
     sim.check("dirt-once", chest(sim, 27, G, 10)["dirt"] == 16, dict(chest(sim, 27, G, 10)))
 
@@ -72,3 +74,22 @@ def run(sim):
     sim.check("each-block-once", (got["cobblestone"], got["dirt"], got["oak_log"]) == (800, 512, 2), dict(got))
     sim.check("right-tools", {"iron_pickaxe", "iron_shovel"} <= held, sorted(map(str, held)))
     sim.check("in-the-time-he-said", quote is not None and sec < 60 * float(re.search(r"[\d.]+", quote)[0]) * 1.4 + 30, {"sec": sec, "quote": quote})
+
+    # Both the realm and the director restart: the corners, the price he named and the job under way are not forgotten
+    fill(sim, 20, G, 44, 29, G + 2, 51, "dirt")
+    sim.rcon(f"setblock 18 {G} 47 barrel")
+    marks = corners(sim, p, (19, G - 1, 43), (30, G - 1, 52))
+    talk(sim, p, "before-restart", "@bram san phẳng khu này", "Levelling 12 by 9 by 10")
+    sim.rcon("save-all flush")
+    restart(sim, "ai-director")
+    restart(sim, "mc")
+    rejoin(sim, p)
+    time.sleep(15)
+    sim.check("corners-kept", marks.get("pos1", "?") in sim.rcon("humanai worker sel SimAnna"), [marks, sim.rcon("humanai worker sel SimAnna")])
+    talk(sim, p, "yes-after-restart", "@bram yes", "Agreed", wait=40)
+    time.sleep(6)
+    sim.rcon("save-all flush")
+    restart(sim, "mc")
+    rejoin(sim, p)
+    sec, seen = wait_done(sim, 240)
+    sim.check("goes-on-unasked", chest(sim, 18, G, 47)["dirt"] == 240, {"sec": sec, "track": seen[:3] + seen[-3:], "chest": dict(chest(sim, 18, G, 47))})
