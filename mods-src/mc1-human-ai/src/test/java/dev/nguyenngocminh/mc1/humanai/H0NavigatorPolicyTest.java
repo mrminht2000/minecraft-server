@@ -176,6 +176,29 @@ public final class H0NavigatorPolicyTest {
         checkMove("sideways", 0.0f, 0.9f, H0NavigatorPolicy.safeMove(0.8f, 0.9f, new boolean[]{true, true, true, false}));
         checkMove("stand_still", 0.0f, 0.0f, H0NavigatorPolicy.safeMove(0.8f, 0.0f, new boolean[]{true, false, false, false}));
 
+        // 11. Lost in a cave: no nearer to the goal, whatever he and the goal do
+        H0NavigatorPolicy.LostMeter lost = new H0NavigatorPolicy.LostMeter();
+        for (int t = 0; t < 120; t++) lost.update(Math.sin(t * 0.1) * 5.0, -15.0, 0.0, 0.0, 0.0, 0.0);
+        check("pacing_below_the_goal_is_lost", lost.ticks() >= H0NavigatorPolicy.LOST_TICKS);
+        lost.update(0.0, -12.0, 0.0, 0.0, 0.0, 0.0);
+        check("three_blocks_nearer_is_progress", lost.ticks() == 0);
+        lost.reset();
+        for (int t = 0; t < 300; t++) lost.update(0.0, 0.0, 0.0, 10.0 + t * 0.2, 0.0, 0.0);
+        check("a_goal_that_walks_away_does_not_count", lost.ticks() == 0);
+        for (int t = 0; t < 40; t++) lost.update(0.0, 0.0, 0.0, 69.8, 0.0, 0.0);
+        check("it_counts_once_the_goal_stands", lost.ticks() >= 39);
+        lost.update(0.0, 0.0, 0.0, 66.0, 0.0, 0.0);
+        check("a_goal_that_comes_back_is_no_progress", lost.ticks() >= 39);
+        lost.update(0.0, 0.0, 0.0, -20.0, 0.0, 0.0);
+        check("another_goal_starts_again", lost.ticks() == 0);
+        check("seek_when_lost_or_stuck", H0NavigatorPolicy.shouldSeekWayOut(100, 0, 600) && H0NavigatorPolicy.shouldSeekWayOut(0, 60, 600)
+                && !H0NavigatorPolicy.shouldSeekWayOut(99, 59, 600) && !H0NavigatorPolicy.shouldSeekWayOut(400, 200, 599));
+        check("climb_two_to_forty", Double.isInfinite(H0NavigatorPolicy.climbCost(1)) && Double.isInfinite(H0NavigatorPolicy.climbCost(41))
+                && H0NavigatorPolicy.climbCost(20) < H0NavigatorPolicy.climbCost(30));
+        check("seekers_share_the_budget", H0NavigatorPolicy.wayOutShare(0, 1000) == 500 && H0NavigatorPolicy.wayOutShare(12, 1000) == 83
+                && H0NavigatorPolicy.wayOutShare(3, 20) == 20);
+        check("big_search_leaves_room_for_the_others", H0NavigatorPolicy.WAY_OUT_TICK_BUDGET * 2 < H0NavigatorPolicy.DEFAULT_TICK_NODE_BUDGET);
+
         System.out.println("PASS: H0NavigatorPolicyTest (" + passed + " assertions)");
     }
 }

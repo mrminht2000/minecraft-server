@@ -16,6 +16,8 @@
  {"name": "nav_hazards", "director": "off"},
  {"name": "nav_pranks", "director": "off"},
  {"name": "nav_follow", "director": "off"},
+ {"name": "nav_caves", "director": "off"},
+ {"name": "nav_caves_world", "director": "off", "level": "normal"},
  {"name": "events", "director": "off"},
  {"name": "olds", "director": "off"},
  {"name": "phase3", "director": "off", "level": "normal"},

@@ -102,6 +102,7 @@ public final class DorinCaveManager {
         Job job;
         BlockPos digAt;
         int digWait;
+        final BondPolicy.Pace pace = new BondPolicy.Pace();
         int awayTicks;
         long nextCallTick;
         boolean returning;
@@ -221,7 +222,7 @@ public final class DorinCaveManager {
             c.caveDim = "";
             c.caveEntry = null;
             wm.waitForCave(c, 0L);
-            if (wm.dorinBond(c) >= CavePolicy.FORTUNE_BOND) event(c, "fortune", "-");
+            if (wm.fortunePoints(c) >= CavePolicy.FORTUNE_BOND) event(c, "fortune", "-");
         }
         c.caveTicksLeft += minutes * CavePolicy.TICKS_PER_MINUTE;
         c.cavePaidMinutes += minutes;
@@ -298,7 +299,7 @@ public final class DorinCaveManager {
         if (c == null) return "ERR not_found";
         return String.format(Locale.ROOT, "CAVE id=%s minutes=%d torches=%d ore=%d bond=%d need=%d free=%s",
                 c.id, CavePolicy.minutesLeft(c.caveTicksLeft), torchCount(c), countOre(c),
-                wm.dorinBond(c), CavePolicy.FORTUNE_BOND, c.caveTicksLeft > 0 || !wm.servesAnother(c));
+                wm.fortunePoints(c), CavePolicy.FORTUNE_BOND, c.caveTicksLeft > 0 || !wm.servesAnother(c));
     }
 
     // ------------------------------------------------------------------ the end of a trip
@@ -327,6 +328,7 @@ public final class DorinCaveManager {
         int refund = CavePolicy.refund(c.caveFee, c.cavePaidMinutes, c.caveTicksLeft);
         c.creditBalance += refund;
         c.wagesPaid = Math.max(0, c.wagesPaid - refund);
+        manager.getWorkerManager().countPaid(c, c.caveFee - refund); // only now: what may still go back brings no level
         c.caveTicksLeft = 0;
         c.cavePaidMinutes = 0;
         c.caveFee = 0;
@@ -454,8 +456,8 @@ public final class DorinCaveManager {
             return false;
         }
         if (c.caveTicksLeft % CavePolicy.TICKS_PER_MINUTE == 0) {
-            wm.raiseDorinBond(c);
-            if (wm.dorinBond(c) == CavePolicy.FORTUNE_BOND) event(c, "fortune", "-");
+            wm.raiseFortune(c);
+            if (wm.fortunePoints(c) == CavePolicy.FORTUNE_BOND) event(c, "fortune", "-");
             if (c.caveTicksLeft == CavePolicy.WARN_TICKS) event(c, "ending", "-");
         }
         return true;
@@ -764,7 +766,7 @@ public final class DorinCaveManager {
             return;
         }
         if (rock) job.rock++;
-        startDig(lvl, t, target);
+        startDig(lvl, c, t, target);
     }
 
     private void giveUp(WorkerContractManager.WorkerContract c, Trip t, BlockPos at, String why, long tick) {
@@ -845,11 +847,13 @@ public final class DorinCaveManager {
         manager.getWorkerManager().markDirty();
     }
 
-    private static void startDig(ServerLevel lvl, Trip t, BlockPos p) {
+    private void startDig(ServerLevel lvl, WorkerContractManager.WorkerContract c, Trip t, BlockPos p) {
         BlockState bs = lvl.getBlockState(p);
         t.digAt = p.immutable();
-        t.digWait = Math.max(1, H3DorinPolicy.digTicks(
-                bs.getDestroySpeed(lvl, p), H3DorinPolicy.digSpeed(PICKAXE, 0, DorinMinerManager.blockId(bs))));
+        int bond = manager.getWorkerManager().bondLevel(c);
+        String id = DorinMinerManager.blockId(bs);
+        double speed = Math.max(BondPolicy.pickaxeSpeed(bond, id), H3DorinPolicy.digSpeed(PICKAXE, 0, id));
+        t.digWait = Math.max(1, t.pace.ticks(H3DorinPolicy.digTicks(bs.getDestroySpeed(lvl, p), speed), bond));
     }
 
     private void tickDig(ServerLevel lvl, WorkerContractManager.WorkerContract c, Trip t, ServerPlayer bot, long tick) {
@@ -876,7 +880,7 @@ public final class DorinCaveManager {
     /** His own pickaxe exists only while he strikes: it cannot be dropped, given away or worn out. */
     private ItemStack pickaxe(ServerLevel lvl, WorkerContractManager.WorkerContract c) {
         ItemStack pick = new ItemStack(Items.NETHERITE_PICKAXE);
-        if (manager.getWorkerManager().dorinBond(c) >= CavePolicy.FORTUNE_BOND) {
+        if (manager.getWorkerManager().fortunePoints(c) >= CavePolicy.FORTUNE_BOND) {
             HumanAiManager.applyEnchantLvl(pick, lvl.registryAccess().lookupOrThrow(Registries.ENCHANTMENT), Enchantments.FORTUNE, 3);
         }
         return pick;
@@ -1079,7 +1083,7 @@ public final class DorinCaveManager {
             String why = makeSafe(lvl, c, bot, head, true); // a passage two blocks high: nobody could step up from here
             if ("wait".equals(why)) waitForRoom(c, t, bot);
             else if (why != null) stairsFailed(c, t, why);
-            else startDig(lvl, t, head);
+            else startDig(lvl, c, t, head);
             return;
         }
         List<BlockPos> cells = null;
@@ -1098,7 +1102,7 @@ public final class DorinCaveManager {
         }
         BlockPos rock = cells == null && needsStone ? rockWithinReach(lvl, c, t, bot) : null;
         if (rock != null) { // he stands between walls of stone: a piece of them fills the gap
-            startDig(lvl, t, rock);
+            startDig(lvl, c, t, rock);
             return;
         }
         if (cells == null) {
@@ -1126,7 +1130,7 @@ public final class DorinCaveManager {
                     stairsFailed(c, t, why);
                 } else {
                     t.crowdTicks = 0;
-                    startDig(lvl, t, p);
+                    startDig(lvl, c, t, p);
                 }
                 return;
             }

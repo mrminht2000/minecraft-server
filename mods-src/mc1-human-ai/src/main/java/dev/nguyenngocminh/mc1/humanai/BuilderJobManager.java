@@ -150,6 +150,9 @@ public final class BuilderJobManager {
         int totalOps;
         int doneOps;
         int opCooldown;
+        int breakPause; // ticks after the block he is breaking
+        final BondPolicy.Pace pace = new BondPolicy.Pace();
+        int fee; // Emeralds paid for it, 0 when the director did not say
         BlockPos digPos; // the block he has begun to break
         int stuckTicks;
         int stuckNoProgressTicks;
@@ -165,10 +168,6 @@ public final class BuilderJobManager {
         long lastInterruptLogTick = -1000L;
         boolean dirty = true;
         Vec3 lastBotPos;
-        List<BlockPos> navPath = List.of();
-        int navIndex;
-        long lastPathTick = -100L;
-        BlockPos lastPathGoal;
         BlockPos lastSupplyChestPos;
         List<BlockPos> storeChests = List.of(); // where dug items go, looked up again when full or gone
         BridgePlan bridge; // BRIDGE: queued one column at a time, so the length does not matter
@@ -872,7 +871,7 @@ public final class BuilderJobManager {
             ));
             Map<String, Integer> mats = summarizeMaterials(ops);
             outlines.put(oKey, new Outline(ownerDim, boxAround(plan.ops())));
-            return "ESTIMATE ops=" + ops.size() + " walk=" + walkingDistance(ops) + workFields(owner.level(), ops) + " start=" + coords(bpAnchor)
+            return "ESTIMATE ops=" + ops.size() + " walk=" + walkingDistance(ops) + workFields(owner.level(), ops, bondLevel(oKey)) + " start=" + coords(bpAnchor)
                     + OUTLINE_FIELD + " " + missingMaterials(owner.level(), owner, oKey, bpAnchor, ops, new HashMap<>(), false)
                     + (plan.leftOut() > 0 ? " left_out=" + plan.leftOut() : "") + " mats=" + formatMats(mats);
         }
@@ -921,7 +920,7 @@ public final class BuilderJobManager {
         boolean needsFill = ops.stream().anyMatch(op -> op.consumeMaterial);
         long built = m.equals("flatten") ? ops.stream().filter(op -> op.targetState.isAir()
                 && NpcCampManager.isPlayerBuiltBlock(owner.level().getBlockState(op.pos).getBlock())).count() : 0;
-        return "ESTIMATE ops=" + ops.size() + " walk=" + walkingDistance(ops) + workFields(owner.level(), ops) + " start=" + coords(estAnchor)
+        return "ESTIMATE ops=" + ops.size() + " walk=" + walkingDistance(ops) + workFields(owner.level(), ops, bondLevel(oKey)) + " start=" + coords(estAnchor)
                 + " size=" + dx + "x" + dy + "x" + dz + (liquids > 0 ? " liquids=" + liquids : "")
                 + (built > 0 ? " built=" + built : "") + OUTLINE_FIELD
                 + (needsFill ? " " + missingMaterials(owner.level(), owner, oKey, estAnchor, ops, new HashMap<>(), true) : "") + " mats=none"
@@ -1148,6 +1147,42 @@ public final class BuilderJobManager {
         return best;
     }
 
+    /** How close Bram and this owner are: his tools and his pace, see BondPolicy. */
+    private int bondLevel(String owner) {
+        return managerRef == null ? 0 : managerRef.getWorkerManager().bondLevel("bram", owner);
+    }
+
+    private WorkerContractManager.WorkerContract contractOf(String owner) {
+        return managerRef == null ? null : managerRef.getWorkerManager().getContract(H0WorkerPolicy.contractId("bram", owner));
+    }
+
+    /** Starts a job that is paid for. The pay chest has counted its Emeralds already, those from the owner's pack count here. */
+    public String startPaidJob(
+            MinecraftServer server, String botName, String ownerName, String mode, String tier, String blueprintName, String rotationName,
+            int fee, boolean fromPack
+    ) {
+        String res = startJob(server, botName, ownerName, mode, tier, blueprintName, rotationName);
+        if (res.startsWith("ERR")) return res;
+        ActiveJob job = activeJobs.get(botName.toLowerCase(Locale.ROOT));
+        job.fee = fee;
+        jobsStateDirty = true;
+        if (fromPack) managerRef.getWorkerManager().countPaid(contractOf(job.ownerName), fee);
+        return res;
+    }
+
+    /** The owner gives a job up. The director pays back the share that was not built, and that share counts no more. */
+    public int cancelPaidJob(MinecraftServer server, String botName) {
+        ActiveJob job = activeJobs.get(botName.toLowerCase(Locale.ROOT));
+        int unbuilt = cancelJob(server, botName);
+        if (job != null) countRefund(job, unbuilt);
+        return unbuilt;
+    }
+
+    /** Takes back what a share of the fee, in 1/10000, had counted. */
+    private void countRefund(ActiveJob job, int share) {
+        if (managerRef != null) managerRef.getWorkerManager().countPaid(contractOf(job.ownerName), -(int) ((long) job.fee * share / 10_000L));
+    }
+
     public String startJob(MinecraftServer server, String botName, String ownerName, String mode, String tier, String blueprintName, String rotationName) {
         if (managerRef != null && managerRef.spawnControl.policy.suppressed()) return "ERR NPC_SUPPRESSED_OR_STALE";
         ServerPlayer bot = findPlayer(server, botName);
@@ -1336,7 +1371,11 @@ public final class BuilderJobManager {
             ServerPlayer bot = findPlayer(server, job.botName);
             if (bot instanceof carpet.patches.EntityPlayerMPFake) bot.addTag(NpcSpawnControl.OWNED);
         }
-        for (String name : new ArrayList<>(activeJobs.keySet())) cancelJob(server, name);
+        for (String name : new ArrayList<>(activeJobs.keySet())) {
+            ActiveJob job = activeJobs.get(name);
+            cancelJob(server, name);
+            countRefund(job, 10_000); // the director pays the whole fee back
+        }
     }
 
     public String pauseJob(String botName) {
@@ -1804,7 +1843,8 @@ public final class BuilderJobManager {
         double vDiff = targetCenter.y - (bot.getY() + 1.0);
 
         // 3. Scaffolding Climbing for high out-of-reach blocks (only inside op horizontal reach to avoid walk-off loops!)
-        if (H6BramPolicy.shouldClimbScaffolding(hDist, vDiff)) {
+        if (H6BramPolicy.shouldClimbScaffolding(hDist, vDiff) && !job.navSession.way.busy()
+                && isOpenUpTo(level, bot.blockPosition(), next.pos.getY() - 3)) {
             double beforeY = bot.getY();
             climbWithScaffolding(bot, level, job, next.pos);
             vDiff = targetCenter.y - (bot.getY() + 1.0);
@@ -1879,16 +1919,20 @@ public final class BuilderJobManager {
         }
         // Breaking takes as long as it takes a player with the best tool for this block
         int digTicks = 0;
+        int bond = bondLevel(job.ownerName);
         if (next.targetState.isAir()) {
             double hardness = dug.getDestroySpeed(level, next.pos);
-            Dig dig = bestDig(dug, hardness, H6BramPolicy.toolLevel(job.tier), bot.getMainHandItem().getItem());
+            Dig dig = bestDig(dug, hardness, Math.max(H6BramPolicy.toolLevel(job.tier), bond), bot.getMainHandItem().getItem());
             digTicks = dig.ticks();
             if (!next.pos.equals(job.digPos)) {
                 job.digPos = next.pos;
                 if (job.tempScaffolding.contains(next.pos.above())) cleanupScaffolding(level, job, null); // it would fall apart
                 if (!bot.getMainHandItem().is(dig.tool().getItem())) bot.setItemSlot(EquipmentSlot.MAINHAND, dig.tool());
                 if (digTicks > 1) {
-                    job.opCooldown = digTicks - 1;
+                    // Shortened as a whole: of two ticks to break and five to wait, each alone would lose too much to rounding
+                    int swing = digTicks - 1, whole = job.pace.ticks(swing + H6BramPolicy.BREAK_PAUSE_TICKS, bond);
+                    job.opCooldown = Math.max(1, whole * swing / (swing + H6BramPolicy.BREAK_PAUSE_TICKS));
+                    job.breakPause = whole - job.opCooldown;
                     bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
                     return;
                 }
@@ -1995,7 +2039,7 @@ public final class BuilderJobManager {
         bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
         job.queue.pollFirst();
         job.doneOps++;
-        job.opCooldown = digTicks == 0 ? job.ticksPerOp : digTicks == 1 ? 0 : H6BramPolicy.BREAK_PAUSE_TICKS;
+        job.opCooldown = digTicks == 0 ? job.pace.ticks(job.ticksPerOp, bond) : digTicks == 1 ? 0 : job.breakPause;
         job.digPos = null;
         job.waitingForSupport = 0;
         job.stuckTicks = 0;
@@ -2155,25 +2199,27 @@ public final class BuilderJobManager {
         return best;
     }
 
-    /** " place=N dig=a/b/c/d/e": blocks to set, and the ticks all the digging takes at each tool level. */
-    private static String workFields(ServerLevel level, List<BlockOp> ops) {
+    /** " place=N dig=a/b/c/d/e": blocks to set, and the ticks all the digging takes for this owner at each tool level. */
+    private static String workFields(ServerLevel level, List<BlockOp> ops, int bond) {
         int place = 0;
-        long[] dig = new long[Tools.SETS.length];
-        Map<BlockState, int[]> known = new HashMap<>();
+        double[] dig = new double[Tools.SETS.length];
+        Map<BlockState, double[]> known = new HashMap<>();
         for (BlockOp op : ops) {
             if (!op.targetState.isAir()) {
                 place++;
                 continue;
             }
-            int[] cost = known.computeIfAbsent(level.getBlockState(op.pos), st -> {
-                int[] c = new int[dig.length];
+            double[] cost = known.computeIfAbsent(level.getBlockState(op.pos), st -> {
+                double[] c = new double[dig.length];
                 double hardness = st.getDestroySpeed(level, op.pos);
-                for (int i = 0; i < c.length; i++) c[i] = H6BramPolicy.digCost(bestDig(st, hardness, i, Items.AIR).ticks());
+                for (int i = 0; i < c.length; i++) c[i] = BondPolicy.workTicks(H6BramPolicy.digCost(bestDig(st, hardness, i, Items.AIR).ticks()), bond);
                 return c;
             });
             for (int i = 0; i < dig.length; i++) dig[i] += cost[i];
         }
-        return " place=" + place + " dig=" + dig[0] + "/" + dig[1] + "/" + dig[2] + "/" + dig[3] + "/" + dig[4];
+        StringBuilder out = new StringBuilder(" place=").append(place).append(" dig=");
+        for (int i = 0; i < dig.length; i++) out.append(i == 0 ? "" : "/").append(Math.round(dig[i]));
+        return out.toString();
     }
 
     /** Order in which the builder does not have to run back and forth across the site; ops of one block stay together. */
@@ -2286,6 +2332,15 @@ public final class BuilderJobManager {
         }
     }
 
+    /** Room for scaffolds and his head: under a floor or the roof of a cave they lead nowhere. */
+    private static boolean isOpenUpTo(ServerLevel level, BlockPos feet, int topY) {
+        for (BlockPos p = feet.above(); p.getY() <= topY; p = p.above()) {
+            BlockState st = level.getBlockState(p);
+            if (!st.isAir() && !st.is(Blocks.SCAFFOLDING)) return false;
+        }
+        return true;
+    }
+
     private void climbWithScaffolding(ServerPlayer bot, ServerLevel level, ActiveJob job, BlockPos target) {
         BlockPos scafBase = bot.blockPosition();
         BlockState below = level.getBlockState(scafBase.below());
@@ -2376,123 +2431,53 @@ public final class BuilderJobManager {
         }
         job.lastBotPos = cur;
 
-        if (bramContractV2Enabled && managerRef != null && managerRef.getNavigator() != null) {
-            boolean[] walkableBelow = new boolean[H6BramPolicy.BUILD_MAX_HEIGHT + 1];
-            for (int d = 0; d < walkableBelow.length; d++) {
-                BlockPos below = goal.below(d);
-                walkableBelow[d] = level.isLoaded(below) && HumanPathfinder.isWalkableStand(level, below);
-                if (walkableBelow[d]) break; // the first one counts
-            }
-            int approachY = H6BramPolicy.computeApproachGroundY(goal.getY(), walkableBelow);
-            Vec3 approachTarget = new Vec3(goal.getX() + 0.5, approachY, goal.getZ() + 0.5);
-            managerRef.getNavigator().stepToward(
-                    bot,
-                    job.navSession,
-                    approachTarget,
-                    job.bridge != null ? 0.8 : 3.6,
-                    cur.distanceTo(goalCenter) > 5.0,
-                    false,
-                    job.ownerName.toLowerCase(Locale.ROOT),
-                    managerRef,
-                    managerRef.getServerTick()
-            );
-            swimToward(bot, pack, job, nextStepY(job.navSession.navPath, job.navSession.navIndex, approachY));
-            if (H6BramPolicy.shouldTriggerBuilderBlink(job.stuckTicks, job.stuckNoProgressTicks, managerRef.isNavBlinkReady(job.botName))) {
-                Vec3 safe = pickBlinkSpot(level, goal, cur);
-                if (safe != null) {
-                    double dBlink = safe.distanceTo(cur);
-                    bot.setPos(safe.x, safe.y, safe.z);
-                    managerRef.recordTeleport(job.botName, HpBlinkPolicy.TeleportMove.EMERGENCY_BLINK);
-                    HumanAiManager.LOGGER.info(String.format(
-                            Locale.ROOT,
-                            "[MC1-HUMAN-AI] TELEPORT %s move=BUILDER_NAV_BLINK combat=false cd_ticks=%d dist=%.1f tick=%d",
-                            bot.getScoreboardName(),
-                            HpBlinkPolicy.navCooldownTicks(HpBlinkPolicy.getConfiguredNavCooldownSeconds()),
-                            dBlink,
-                            managerRef.getServerTick()
-                    ));
-                } else if (HumanPathfinder.isPassableCell(level, goal.above()) && HumanPathfinder.isPassableCell(level, goal.above(2))) {
-                    bot.setPos(goal.getX() + 0.5, goal.getY() + 1.05, goal.getZ() + 0.5);
-                }
-                bot.setDeltaMovement(Vec3.ZERO);
-                bot.fallDistance = 0.0f;
-                job.stuckTicks = 0;
-                job.stuckNoProgressTicks = 0;
-                job.stuckAnchorPos = bot.position();
-                job.bestGoalDistSqr = bot.position().distanceToSqr(goalCenter);
-                job.navSession.resetStuck();
-                job.navSession.noProgressTicks = 0;
-                job.navSession.resetPath();
-            }
-            return;
+        boolean[] walkableBelow = new boolean[H6BramPolicy.BUILD_MAX_HEIGHT + 1];
+        for (int d = 0; d < walkableBelow.length; d++) {
+            BlockPos below = goal.below(d);
+            walkableBelow[d] = level.isLoaded(below) && HumanPathfinder.isWalkableStand(level, below);
+            // The first one counts, but not one under the ground: a cave below the site is no place to work from
+            if (walkableBelow[d] || (d > 0 && !HumanPathfinder.isPassableCell(level, below)
+                    && !NpcNavigator.isClimbableBlock(level.getBlockState(below)))) break;
         }
-
-        // Anti-Stuck Recovery (HP.4): shared out-of-combat blink (1.5s stuck, 5s CD, <=12m range, prefers navPath)
-        boolean navCdReady = (managerRef == null) || managerRef.isNavBlinkReady(job.botName);
-        if ((job.stuckTicks >= HpBlinkPolicy.NAV_STUCK_MIN_TICKS || job.stuckNoProgressTicks >= 80) && navCdReady) {
-            Vec3 safe = pickBlinkSpot(level, goal, cur);
-            if (safe != null) {
-                double dBlink = safe.distanceTo(cur);
-                bot.setPos(safe.x, safe.y, safe.z);
-                if (managerRef != null) {
-                    managerRef.recordTeleport(job.botName, HpBlinkPolicy.TeleportMove.EMERGENCY_BLINK);
-                }
-                long tpTick = (managerRef != null) ? managerRef.getServerTick() : 0L;
-                HumanAiManager.LOGGER.info(String.format(
-                        Locale.ROOT,
-                        "[MC1-HUMAN-AI] TELEPORT %s move=BUILDER_NAV_BLINK combat=false cd_ticks=%d dist=%.1f tick=%d",
-                        bot.getScoreboardName(),
-                        HpBlinkPolicy.navCooldownTicks(HpBlinkPolicy.getConfiguredNavCooldownSeconds()),
-                        dBlink,
-                        tpTick
-                ));
-            } else if (HumanPathfinder.isPassableCell(level, goal.above()) && HumanPathfinder.isPassableCell(level, goal.above(2))) {
-                bot.setPos(goal.getX() + 0.5, goal.getY() + 1.05, goal.getZ() + 0.5);
-            }
-            bot.setDeltaMovement(Vec3.ZERO);
-            bot.fallDistance = 0.0f;
+        int approachY = H6BramPolicy.computeApproachGroundY(goal.getY(), walkableBelow);
+        Vec3 approachTarget = new Vec3(goal.getX() + 0.5, approachY, goal.getZ() + 0.5);
+        job.navSession.way.climber = () -> climbWithScaffolding(bot, level, job, goal);
+        managerRef.getNavigator().stepToward(
+                bot,
+                job.navSession,
+                approachTarget,
+                job.bridge != null ? 0.8 : 3.6,
+                cur.distanceTo(goalCenter) > 5.0,
+                false,
+                job.ownerName.toLowerCase(Locale.ROOT),
+                managerRef,
+                managerRef.getServerTick()
+        );
+        swimToward(bot, pack, job, nextStepY(job.navSession.navPath, job.navSession.navIndex, approachY));
+        if (H6BramPolicy.shouldTriggerBuilderBlink(job.stuckTicks, job.stuckNoProgressTicks, managerRef.isNavBlinkReady(job.botName))
+                && !job.navSession.way.undecided(managerRef.getServerTick())) {
             job.stuckTicks = 0;
             job.stuckNoProgressTicks = 0;
+            Vec3 safe = pickBlinkSpot(level, goal, cur);
+            if (safe == null) {
+                return; // no spot in range brings him nearer: the navigator gets him to the site
+            }
+            bot.setPos(safe.x, safe.y, safe.z);
+            managerRef.recordTeleport(job.botName, HpBlinkPolicy.TeleportMove.EMERGENCY_BLINK);
+            HumanAiManager.LOGGER.info(String.format(
+                    Locale.ROOT,
+                    "[MC1-HUMAN-AI] TELEPORT %s move=BUILDER_NAV_BLINK combat=false cd_ticks=%d dist=%.1f tick=%d",
+                    bot.getScoreboardName(),
+                    HpBlinkPolicy.navCooldownTicks(HpBlinkPolicy.getConfiguredNavCooldownSeconds()),
+                    safe.distanceTo(cur),
+                    managerRef.getServerTick()
+            ));
+            bot.setDeltaMovement(Vec3.ZERO);
+            bot.fallDistance = 0.0f;
             job.stuckAnchorPos = bot.position();
             job.bestGoalDistSqr = bot.position().distanceToSqr(goalCenter);
-            job.navPath = List.of();
-            return;
-        }
-
-        // Compute 3D A* path cleanly
-        BlockPos standGoal = goal;
-        boolean goalMoved = job.lastPathGoal == null || job.lastPathGoal.distSqr(standGoal) > 9.0;
-        if (H0NavigatorPolicy.shouldRepath(
-                job.navPath.isEmpty(), goalMoved, tickCounter - job.lastPathTick, job.botName.hashCode())) {
-            List<BlockPos> found = managerRef.getNavigator().findPathLoadedOnly(level, bot.blockPosition(), standGoal, 1200,
-                    NpcWaterHelper.hasWaterBreathing(bot) || NpcWaterHelper.isSubmergedHead(level, goal),
-                    null, managerRef.getServerTick(), true); // this walker only presses forward: no gaps to jump
-            job.lastPathTick = tickCounter;
-            if (!found.isEmpty() || job.navIndex >= job.navPath.size()) { // empty may only mean that this tick's search budget is spent
-                job.navPath = found;
-                job.navIndex = 0;
-                job.lastPathGoal = standGoal;
-            }
-        }
-
-        Vec3 stepPos = Vec3.atBottomCenterOf(goal);
-        if (!job.navPath.isEmpty() && job.navIndex < job.navPath.size()) {
-            BlockPos wp = job.navPath.get(job.navIndex);
-            if (Math.hypot(wp.getX() + 0.5 - bot.getX(), wp.getZ() + 0.5 - bot.getZ()) < 1.1) {
-                job.navIndex++;
-            }
-            if (job.navIndex < job.navPath.size()) {
-                stepPos = Vec3.atBottomCenterOf(job.navPath.get(job.navIndex));
-            }
-        }
-
-        lookAt(bot, pack, new Vec3(stepPos.x, bot.getEyeY(), stepPos.z));
-        pack.setForward(1.0f);
-        pack.setStrafing(0.0f);
-        pack.setSprinting(cur.distanceTo(stepPos) > 5.0);
-        swimToward(bot, pack, job, stepPos.y);
-        if (!bot.isInWater() && !bot.isInLava() && stepPos.y > bot.getY() + 0.4 && bot.onGround()) {
-            pack.start(EntityPlayerActionPack.ActionType.JUMP, EntityPlayerActionPack.Action.once());
+            job.navSession.resetStuck();
+            job.navSession.resetPath();
         }
     }
 
@@ -2508,7 +2493,7 @@ public final class BuilderJobManager {
 
     /**
      * Dry ground near the block if it can be reached from there. Otherwise a flooded stand right beside the block:
-     * a dry spot out of reach would send Bram back into the water again and again.
+     * a dry spot out of reach would send Bram back into the water again and again. Null: nothing in range is nearer.
      */
     private static Vec3 pickBlinkSpot(ServerLevel level, BlockPos goal, Vec3 cur) {
         Vec3 goalVec = Vec3.atBottomCenterOf(goal);
@@ -2522,10 +2507,7 @@ public final class BuilderJobManager {
             Vec3 beside = HumanPathfinder.findSafeStandNear(level, goalVec, goalVec, 3.0);
             return (beside != null) ? beside : dry;
         }
-        if (dry != null && dry.distanceToSqr(goalVec) < cur.distanceToSqr(goalVec) - 1.0) {
-            return dry;
-        }
-        return HumanPathfinder.findSafeStandNear(level, goalVec, cur, range);
+        return dry != null && dry.distanceToSqr(goalVec) < cur.distanceToSqr(goalVec) - 1.0 ? dry : null;
     }
 
     private void fightMobThreat(ServerPlayer bot, EntityPlayerActionPack pack, Monster mob) {
@@ -2945,6 +2927,7 @@ public final class BuilderJobManager {
                 jTag.putString("label", job.label);
                 jTag.putString("tier", job.tier);
                 jTag.putInt("ticksPerOp", job.ticksPerOp);
+                jTag.putInt("fee", job.fee);
                 jTag.putInt("ax", job.anchor.getX());
                 jTag.putInt("ay", job.anchor.getY());
                 jTag.putInt("az", job.anchor.getZ());
@@ -3098,6 +3081,7 @@ public final class BuilderJobManager {
                         new BlockPos(jTag.getIntOr("sx", 0), jTag.getIntOr("sy", 64), jTag.getIntOr("sz", 0))
                 );
                 job.totalOps = jTag.getIntOr("totalOps", 0);
+                job.fee = jTag.getIntOr("fee", 0);
                 job.doneOps = jTag.getIntOr("doneOps", 0);
                 job.reclaimedFill = jTag.getIntOr("reclaimedFill", 0);
                 job.paused = true;

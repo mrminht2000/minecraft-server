@@ -356,6 +356,19 @@ def asks_about_trade(message: str, worker_type: str) -> bool:
     return is_question(message) and mentions(strip_tags(message), *_HIRELINGS.get(worker_type, ((), ()))[1])
 
 
+def asks_bond(message: str) -> bool:
+    """ "How close are we?", "thân thiết tới đâu rồi?"; not "how close are we to the end?" and not "đào than tới đâu" (coal)."""
+    text = strip_tags(message)
+    plain = _clean(text)
+    return bool(re.search(
+        r"\bhow close (?:are|r) (?:we|you and i|you and me)\b(?! to (?!each other))|\bhow (?:well|long) do you know me\b"
+        r"|\b(?:our|your) (?:bond|friendship)\b|\bbond level\b|\b(?:do|how much do) you trust me\b"
+        r"|\bthan thiet\b.*\b(?:dau|nao|sao|may|chua|khong)\b|\b(?:muc|do)(?: do)? than thiet\b", plain
+    )) or (mentions(text, "thân") and bool(re.search(
+        r"(?<!dao )(?<!lay )(?<!ban )\bthan (?:nhau )?(?:(?:toi|den) (?:dau|muc nao)|the nao|chua)\b", plain
+    )))
+
+
 def hiring_topics(message: str) -> list[str]:
     """The hirelings a message is about: named ones, or those doing the work somebody is wanted for."""
     text = strip_tags(message)

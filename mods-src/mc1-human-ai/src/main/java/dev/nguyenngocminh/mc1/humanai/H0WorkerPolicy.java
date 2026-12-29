@@ -268,13 +268,6 @@ public final class H0WorkerPolicy {
         return 1.0 + (pct / 100.0) * cnt;
     }
 
-    /** H0.6: divide units per Emerald by multiplier and floor (e.g., 128 at 1.5x -> 85, NOT 64). */
-    public static int effectiveUnitsPerEmerald(int baseUnits, double multiplier) {
-        int b = Math.max(1, baseUnits);
-        double m = Math.max(1.0, multiplier);
-        return Math.max(1, (int) Math.floor(b / m));
-    }
-
     /** H0.6: trip-based price (e.g. Kestrel) multiplies and rounds UP. */
     public static int effectiveTripCost(int baseCost, double multiplier) {
         int b = Math.max(1, baseCost);

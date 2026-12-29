@@ -123,6 +123,9 @@ def parse_line_event(line: str) -> LogEvent | None:
         m_ww = re.match(r"^WORKER_WAKE\s+([A-Za-z0-9_]+)\s+([A-Za-z0-9_]+)\s+([A-Za-z0-9_]+)$", payload)
         if m_ww:
             return LogEvent("worker_wake", m_ww.group(2), f"{m_ww.group(1)}|{m_ww.group(3)}")
+        m_wbo = re.match(r"^WORKER_BOND\s+([A-Za-z0-9_]+)\s+([A-Za-z0-9_]+)\s+([a-z]+)\s+(\d)$", payload)
+        if m_wbo:
+            return LogEvent("worker_bond", m_wbo.group(2), f"{m_wbo.group(1)}|{m_wbo.group(3)}|{m_wbo.group(4)}")
         m_wlp = re.match(r"^WORKER_LOW_PAY\s+([A-Za-z0-9_]+)\s+([A-Za-z0-9_]+)\s+remaining=(-?\d+)$", payload)
         if m_wlp:
             return LogEvent("worker_low_pay", m_wlp.group(2), f"{m_wlp.group(1)}|{m_wlp.group(3)}")

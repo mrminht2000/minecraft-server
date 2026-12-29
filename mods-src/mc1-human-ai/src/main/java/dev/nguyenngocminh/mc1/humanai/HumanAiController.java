@@ -52,6 +52,7 @@ public final class HumanAiController {
     private static final double WARNING_RANGE = 22.0;
     private static final double PATROL_EYE_CONTACT_RANGE = 14.0;
     private static final double MELEE_REACH = 3.35;
+    private static final double FELL_BELOW_HOME = 5.0; // a wayfarer this far down goes home before he strolls on
     private static final double CATCH_UP_DISTANCE = 8.0; // a companion this far behind sprint-jumps
 
     private HumanAiController() {
@@ -96,7 +97,7 @@ public final class HumanAiController {
         if (state.baitTicks > 0) state.baitTicks--;
         if (state.doorCooldownTicks > 0) state.doorCooldownTicks--;
         if (state.unstuckCooldownTicks > 0) state.unstuckCooldownTicks--;
-        if (state.walkRequestTicks > 0) state.walkRequestTicks--;
+        if (state.walkRequestTicks > 0 && !state.navSession.way.busy()) state.walkRequestTicks--;
         if (state.retreatTicks > 0) state.retreatTicks--;
         if (state.retreatCooldownTicks > 0) state.retreatCooldownTicks--;
         if (state.spearChargeTicks > 0) state.spearChargeTicks--;
@@ -383,6 +384,13 @@ public final class HumanAiController {
         selectPrimarySlot(bot, state.style.prefersBow);
 
         if (tickWalkRequestIfActive(bot, pack, state, manager)) {
+            return;
+        }
+        double belowHome = state.homePos.y - bot.getY();
+        state.goingHome = state.goingHome ? belowHome > 1.0 : belowHome > FELL_BELOW_HOME;
+        if (state.goingHome) {
+            pack.setSneaking(false);
+            moveTowardPoint(bot, pack, state, manager, state.homePos, false);
             return;
         }
 
@@ -785,6 +793,7 @@ public final class HumanAiController {
             ServerPlayer owner,
             HumanAiManager manager
     ) {
+        state.navSession.way.reset(); // a fight comes before the way out of a cave
         double dist = bot.distanceTo(mob);
         float hpRatio = bot.getHealth() / Math.max(1.0f, bot.getMaxHealth());
         boolean v2 = manager != null && manager.isCompanionV2Enabled();
@@ -965,16 +974,46 @@ public final class HumanAiController {
             boolean sprint
     ) {
         ServerLevel level = bot.level();
+        NpcNavigator.NavSession nav = state.navSession;
+        if (mayLeaveCave(bot, state, manager, dest)) {
+            switch (manager.getNavigator().wayOut(bot, nav.way, state.navPath, state.navIndex, dest,
+                    Math.max(state.stuckTicks, state.anchorStuckTicks), manager.getServerTick())) {
+                case THINK -> {
+                    manager.getNavigator().standStill(bot, pack, state.waterTracker);
+                    return;
+                }
+                case ROUTE -> {
+                    if (state.navPath != nav.way.route()) {
+                        state.navPath = nav.way.route();
+                        state.navIndex = 0;
+                        state.lastPathGoal = BlockPos.containing(dest);
+                    }
+                    state.stuckTicks = 0;
+                    state.anchorStuckTicks = 0;
+                }
+                case RESCUE -> {
+                    if (rescueFromCave(bot, state, manager, dest)) {
+                        return;
+                    }
+                }
+                case NONE -> {
+                }
+            }
+        } else {
+            nav.way.reset();
+        }
+        boolean onRoute = state.navPath == nav.way.route();
         BlockPos goalBlock = BlockPos.containing(dest.x, dest.y, dest.z);
         boolean goalMoved = state.lastPathGoal == null || state.lastPathGoal.distSqr(goalBlock) > 6.25;
-        if (NpcNavigator.maySearch(bot, state.navPath, state.navIndex) && H0NavigatorPolicy.shouldRepath(
+        if (NpcNavigator.maySearch(bot, state.navPath, state.navIndex)
+                && (!onRoute || (goalMoved && manager.getServerTick() % 40L == 0L)) && H0NavigatorPolicy.shouldRepath(
                 state.navPath.isEmpty(), goalMoved, state.tickAge - state.lastPathTick, state.key.hashCode())) {
             List<BlockPos> path = manager.getNavigator().findPathLoadedOnly(
                     level, bot.blockPosition(), goalBlock, 1200, NpcWaterHelper.hasWaterBreathing(bot),
                     null, manager.getServerTick()
             );
             state.lastPathTick = state.tickAge;
-            if (!path.isEmpty() || state.navIndex >= state.navPath.size()) {
+            if (manager.getNavigator().foundWay(nav.way, onRoute) || (!onRoute && (!path.isEmpty() || state.navIndex >= state.navPath.size()))) {
                 state.navPath = path;
                 state.navIndex = 0;
                 state.lastPathGoal = goalBlock;
@@ -1010,8 +1049,8 @@ public final class HumanAiController {
         double foeDist = (foePos != null) ? bot.position().distanceTo(foePos) : Double.MAX_VALUE;
         boolean triggerMove = inCombatNow
                 ? !state.mustDigBeforeBlink && HpBlinkPolicy.canCombatStuckBlink(intentionalPause, effectiveStuck, foeDist, cdReady)
-                : HpBlinkPolicy.canNavBlink(intentionalPause, effectiveStuck, cdReady);
-        if (triggerMove) {
+                : HpBlinkPolicy.canNavBlink(intentionalPause, effectiveStuck, cdReady) && !nav.way.undecided(nowTick);
+        if (triggerMove && !onRoute) {
             HumanPathfinder.UnstuckAbility ability = HumanPathfinder.resolveAbility(bot.getScoreboardName(), state.style);
             HumanPathfinder.UnstuckPlan plan = HumanPathfinder.planUnstuck(
                     bot, dest, ability, inCombatNow, foePos, state.navPath, cdReady, effectiveStuck >= 40
@@ -1082,6 +1121,9 @@ public final class HumanAiController {
         boolean usingPath = state.navIndex < state.navPath.size();
         if (usingPath) {
             manager.noteWalking(bot);
+            if (manager.getNavigator().climb(bot, pack, nav, state.navPath, state.navIndex, manager, manager.getServerTick())) {
+                return;
+            }
             if (manager.getNavigator().takeStep(bot, pack, state.waterTracker, state.navPath, state.navIndex, sprint,
                     state.isCompanion && bot.position().distanceTo(dest) > CATCH_UP_DISTANCE, state.waterTracker.swimUpActive, state.jumpCooldownTicks == 0, manager.getServerTick())) {
                 state.jumpCooldownTicks = 7;
@@ -1106,6 +1148,38 @@ public final class HumanAiController {
             pack.setStrafing(fighting ? state.strafeDir * 0.85f : 0.0f);
             pack.setSprinting(false);
         }
+    }
+
+    /** A fighter looks for the way out only while nobody fights him: on the way to a player he cannot see and who does not hit him. */
+    private static boolean mayLeaveCave(ServerPlayer bot, HumanAiState state, HumanAiManager manager, Vec3 dest) {
+        if (state.stance != HumanAiState.Stance.HOSTILE) {
+            return true;
+        }
+        Entity foe = state.targetUuid != null ? bot.level().getEntity(state.targetUuid) : null;
+        return foe != null && foe.position().distanceToSqr(dest) < 1.0
+                && (state.navSession.way.busy() || (dest.y > bot.getY() + 4.0 && !bot.hasLineOfSight(foe)))
+                && manager.getServerTick() - state.lastHitByRealPlayerTick >= HpBlinkPolicy.IN_COMBAT_HIT_WINDOW_TICKS;
+    }
+
+    /** Beside the goal; an enemy lands at the distance and with the warning of every other combat blink. */
+    private static boolean rescueFromCave(ServerPlayer bot, HumanAiState state, HumanAiManager manager, Vec3 dest) {
+        if (state.stance != HumanAiState.Stance.HOSTILE) {
+            return manager.isNavBlinkReady(state.key) && manager.getNavigator().rescue(
+                    bot, state.navSession, dest, state.ownerName == null ? "" : state.ownerName, manager);
+        }
+        Vec3 landing = HpBlinkPolicy.isTeleportReady(manager.getServerTick(), state.lastTeleportTick, state.lastTeleportMove, true,
+                HpBlinkPolicy.getConfiguredPvpCooldownPercent(), HpBlinkPolicy.getConfiguredNavCooldownSeconds())
+                ? HumanPathfinder.findSafeStandNear(bot.level(), dest.add(HpBlinkPolicy.COMBAT_LANDING_MIN_DIST + 2.0, 0.0, 0.0), dest,
+                        HpBlinkPolicy.COMBAT_LANDING_MIN_DIST + 4.0, HpBlinkPolicy.COMBAT_LANDING_MIN_DIST, dest, true) : null;
+        if (landing == null) {
+            return false;
+        }
+        state.pendingBlinkTicks = HpBlinkPolicy.COMBAT_TELEGRAPH_TICKS;
+        state.pendingBlinkMove = HpBlinkPolicy.TeleportMove.EMERGENCY_BLINK;
+        state.pendingBlinkLanding = landing;
+        state.pendingBlinkDest = dest;
+        state.navSession.way.reset();
+        return true;
     }
 
     private static Vec3 opponentPos(ServerPlayer bot, HumanAiState state) {
@@ -1701,6 +1775,13 @@ public final class HumanAiController {
                 tickEatConsumable(bot, pack, state, target, dist, serverTick);
                 return;
             }
+        }
+
+        // On the way out of a cave, nobody in sight: no tactic interrupts it
+        if (state.navSession.way.busy()) {
+            stopActiveCombatItems(bot, pack, state);
+            moveTowardPoint(bot, pack, state, manager, targetPos, true);
+            return;
         }
 
         if (tickClimbOut(bot, state, manager, target, serverTick) || tickLeaveBadGround(bot, pack, state, manager)

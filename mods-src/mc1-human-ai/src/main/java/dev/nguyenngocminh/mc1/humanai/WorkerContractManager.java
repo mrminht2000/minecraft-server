@@ -8,6 +8,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ParticleStatus;
@@ -17,6 +18,9 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.ChatVisiblity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -190,8 +194,9 @@ public final class WorkerContractManager {
     private final Map<String, Long> payChestLookAtMs = new ConcurrentHashMap<>();
     private final Map<String, FarLook> loadedForLook = new ConcurrentHashMap<>();
     private final Map<String, Long> lastErrorMs = new ConcurrentHashMap<>();
-    /** owner -> how well Dorin knows him; kept when the contract ends. */
-    private final Map<String, Integer> dorinBonds = new ConcurrentHashMap<>();
+    /** "type:owner" -> Emeralds really paid, see BondPolicy; "fortune:owner" -> Dorin's way to his Fortune pickaxe. Kept when a contract ends. */
+    private final Map<String, Integer> bonds = new ConcurrentHashMap<>();
+    private static final Identifier BOND_PACE = Identifier.fromNamespaceAndPath("mc1", "bond_pace");
     /** contract -> until when its owner stands in line for Dorin without tunnel work, to go caving. */
     private final Map<String, Long> caveWaitUntilMs = new ConcurrentHashMap<>();
     private final Map<String, H0WorkerPolicy.RotateScheduler> schedulers = new ConcurrentHashMap<>();
@@ -424,14 +429,70 @@ public final class WorkerContractManager {
         return System.currentTimeMillis() < caveWaitUntilMs.getOrDefault(c.id, 0L);
     }
 
-    /** Emeralds paid before anybody counted are the start. */
-    public int dorinBond(WorkerContract c) {
-        return dorinBonds.computeIfAbsent(c.ownerLower, k -> Math.max(0, c.wagesPaid));
+    /** Minutes in the caves and Emeralds for the tunnel. Emeralds paid before anybody counted are the start. */
+    public int fortunePoints(WorkerContract c) {
+        return bonds.computeIfAbsent("fortune:" + c.ownerLower, k -> Math.max(0, c.wagesPaid));
     }
 
-    public void raiseDorinBond(WorkerContract c) {
-        dorinBonds.put(c.ownerLower, dorinBond(c) + 1);
+    public void raiseFortune(WorkerContract c) {
+        bonds.put("fortune:" + c.ownerLower, fortunePoints(c) + 1);
         this.dirty = true;
+    }
+
+    // ------------------------------------------------------------------ how close worker and owner are (BondPolicy)
+
+    public int bondLevel(String workerType, String owner) {
+        return BondPolicy.level(bonds.getOrDefault(workerType + ":" + owner.toLowerCase(Locale.ROOT), 0));
+    }
+
+    public int bondLevel(WorkerContract c) {
+        return bondLevel(c.workerType, c.ownerLower);
+    }
+
+    /** Emeralds that are the worker's for good; negative when some go back. */
+    public void countPaid(WorkerContract c, int emeralds) {
+        if (c == null || emeralds == 0 || !BondPolicy.WORKERS.contains(c.workerType)) return;
+        String key = c.workerType + ":" + c.ownerLower;
+        int before = bondLevel(c);
+        bonds.put(key, BondPolicy.points(bonds.getOrDefault(key, 0), emeralds));
+        this.dirty = true;
+        if (bondLevel(c) > before) {
+            HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] WORKER_BOND {} {} {} {}", c.workerId, c.ownerName, c.workerType, bondLevel(c));
+        }
+    }
+
+    /** A flat fee is Bram's when he is paid. Dorin's for the caves is his after the trip, see DorinCaveManager.settle. */
+    private void countFee(WorkerContract c, int fee) {
+        if (!"dorin".equals(c.workerType)) countPaid(c, fee);
+    }
+
+    public synchronized String bondLine(String workerType, String owner) {
+        String type = workerType.toLowerCase(Locale.ROOT);
+        if (!BondPolicy.WORKERS.contains(type)) return "ERR no_bond";
+        int level = bondLevel(type, owner);
+        WorkerContract c = contracts.get(H0WorkerPolicy.contractId(type, owner));
+        return String.format(Locale.ROOT, "BOND type=%s owner=%s points=%d level=%d off=%d fast=%d next=%d mult=%d",
+                type, owner, bonds.getOrDefault(type + ":" + owner.toLowerCase(Locale.ROOT), 0), level,
+                BondPolicy.priceOff(level), BondPolicy.faster(level), BondPolicy.nextAt(level),
+                Math.round((c == null ? 1.0 : c.priceMultiplier) * 100.0));
+    }
+
+    /** Units of work this owner gets for the next Emerald. */
+    public int unitsPerEmerald(WorkerContract c, String field, int fallback) {
+        return BondPolicy.unitsPerEmerald(getSyncedPrice(c, field, fallback), c.priceMultiplier, bondLevel(c));
+    }
+
+    /** Mira and Tomas spend their time walking: they walk faster for the owner they work for now. */
+    public void setBondPace(ServerPlayer bot, WorkerContract c) {
+        AttributeInstance speed = bot.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed == null) return;
+        double extra = BondPolicy.faster(bondLevel(c)) / 100.0;
+        AttributeModifier now = speed.getModifier(BOND_PACE);
+        if ((now == null ? 0.0 : now.amount()) == extra) return;
+        speed.removeModifier(BOND_PACE);
+        if (extra > 0.0) {
+            speed.addTransientModifier(new AttributeModifier(BOND_PACE, extra, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        }
     }
 
     /** Brings the worker to an employer in another dimension: he leaves the world, then he is called like one who slept. */
@@ -1316,6 +1377,7 @@ public final class WorkerContractManager {
         if (c.creditBalance > 0) {
             c.creditBalance -= 1;
             c.wagesPaid += 1;
+            countPaid(c, 1);
             c.unpaidSinceMs = 0L;
             c.dirty = true;
             this.dirty = true;
@@ -1370,6 +1432,7 @@ public final class WorkerContractManager {
         cont.setChanged();
         c.creditBalance = pay.creditBalance;
         c.wagesPaid = pay.wagesPaid;
+        countPaid(c, 1);
         c.unpaidSinceMs = 0L;
         if (!H0WorkerPolicy.shouldWarnLowBalance(c.creditBalance + snap.totalEmeralds(), estUnitsPerMin, false)) {
             c.lowBalanceWarned = false;
@@ -1389,6 +1452,7 @@ public final class WorkerContractManager {
         if (c.creditBalance >= fee) {
             c.creditBalance -= fee;
             c.wagesPaid += fee;
+            countFee(c, fee);
             c.unpaidSinceMs = 0L;
             c.dirty = true;
             this.dirty = true;
@@ -1432,6 +1496,7 @@ public final class WorkerContractManager {
         cont.setChanged();
         c.creditBalance = pay.creditBalance;
         c.wagesPaid = pay.wagesPaid;
+        countFee(c, fee);
         c.unpaidSinceMs = 0L;
         c.dirty = true;
         this.dirty = true;
@@ -1447,6 +1512,7 @@ public final class WorkerContractManager {
         H6BramPolicy.refundFlatFee(pay, fee);
         c.creditBalance = pay.creditBalance;
         c.wagesPaid = pay.wagesPaid;
+        countFee(c, -fee);
         c.dirty = true;
         this.dirty = true;
         return "REFUNDED fee=" + fee + " credit=" + c.creditBalance;
@@ -2027,9 +2093,9 @@ public final class WorkerContractManager {
                 looks.add(lt);
             }
             root.put("farLooks", looks);
-            CompoundTag bonds = new CompoundTag();
-            dorinBonds.forEach(bonds::putInt);
-            root.put("dorinBonds", bonds);
+            CompoundTag bondsTag = new CompoundTag();
+            bonds.forEach(bondsTag::putInt);
+            root.put("bonds", bondsTag);
             ListTag list = new ListTag();
             List<WorkerContract> all = new ArrayList<>(closingContracts);
             all.addAll(contracts.values());
@@ -2224,8 +2290,6 @@ public final class WorkerContractManager {
                 int[] at = kitList.getCompound(i).orElse(new CompoundTag()).getIntArray("pos").orElse(new int[0]);
                 if (at.length == 3) kitChests.add(new BlockPos(at[0], at[1], at[2]));
             }
-            CompoundTag bonds = root.getCompound("dorinBonds").orElse(new CompoundTag());
-            for (String owner : bonds.keySet()) dorinBonds.put(owner, bonds.getInt(owner).orElse(0));
             ListTag list = root.getList("contracts").orElse(new ListTag());
             contracts.clear();
             closingContracts.clear();
@@ -2242,6 +2306,7 @@ public final class WorkerContractManager {
                     HumanAiManager.LOGGER.warn("[MC1-HUMAN-AI] Unreadable worker contract #{}: {}", i, ex.toString());
                 }
             }
+            readBonds(root);
             if (bad > 0) keepBadLedger(target, false);
             releaseSavedLooks(server, root.getList("farLooks").orElse(new ListTag()));
             HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] Loaded {} persisted worker contracts ({} closing, {} unreadable).",
@@ -2250,6 +2315,27 @@ public final class WorkerContractManager {
             HumanAiManager.LOGGER.warn("[MC1-HUMAN-AI] Failed loading worker contracts: {}", ex.toString());
             keepBadLedger(target, true);
         }
+    }
+
+    /** Ledgers from before every worker had a bond hold Dorin's only; the wages of the contracts are the start then. */
+    private void readBonds(CompoundTag root) {
+        CompoundTag saved = root.getCompound("bonds").orElse(null);
+        if (saved != null) {
+            for (String key : saved.keySet()) bonds.put(key, saved.getInt(key).orElse(0));
+            return;
+        }
+        CompoundTag old = root.getCompound("dorinBonds").orElse(new CompoundTag());
+        for (String owner : old.keySet()) {
+            bonds.put("fortune:" + owner, old.getInt(owner).orElse(0));
+            bonds.put("dorin:" + owner, old.getInt(owner).orElse(0));
+        }
+        List<WorkerContract> all = new ArrayList<>(closingContracts);
+        all.addAll(contracts.values());
+        for (WorkerContract c : all) {
+            if (!BondPolicy.WORKERS.contains(c.workerType)) continue;
+            bonds.merge(c.workerType + ":" + c.ownerLower, Math.max(0, c.wagesPaid - c.caveFee), Integer::max); // an open trip counts at its end
+        }
+        this.dirty = true;
     }
 
     /** Ledgers from before the list of kit chests marked them on their contract. */
