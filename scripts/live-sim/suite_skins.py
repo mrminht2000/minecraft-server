@@ -3,13 +3,15 @@
 import base64
 import json
 import re
+import struct
 import subprocess
 import tempfile
 import time
 import urllib.request
+import zlib
 from pathlib import Path
 
-from mcclient import SimPlayer
+from mcclient import Buf, SimPlayer
 from worklib import G, calm, ground, merchants
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -21,11 +23,93 @@ _packet = SimPlayer._play_packet
 
 def _spy(self, name, buf):
     if name == "player_info_update" and self.name == "SimAnna":
-        for m in re.finditer(rb"[\x01-\x10]([A-Za-z0-9_]{2,16})(\x00|\x01\x08textures(.{2,3}?)(ey[A-Za-z0-9+/=]+)(\x00|\x01..([A-Za-z0-9+/=]+)))", bytes(buf.d), re.S):
-            who = m[1].decode()
-            value, sign = (m[4] or b"").decode(), (m[6] or b"").decode()
+        for who, value, sign in profiles(bytes(buf.d)):
             SEEN.setdefault(who, []).append((round(time.time() - T0, 1), texture(value), value, sign))
     _packet(self, name, buf)
+
+
+def profiles(raw):
+    """Name, skin and signature of whoever is added to the list. The first byte says what is told: 1 = who he is."""
+    buf = Buf(raw)
+    told = buf.take(1)[0]
+    if not told & 1:
+        return []
+    out = []
+    try:
+        for _ in range(buf.varint()):
+            buf.take(16)
+            who, value, sign = buf.string(), "", ""
+            for _ in range(buf.varint()):
+                kind, val = buf.string(), buf.string()
+                sig = buf.string() if buf.take(1)[0] else ""
+                if kind == "textures":
+                    value, sign = val, sig
+            out.append((who, value, sign))
+            if told != 1:  # the rest of this one is of no interest: look for the next by his skin
+                rest = buf.d[buf.i:]
+                for m in re.finditer(rb"[\x01-\x10]([A-Za-z0-9_]{2,16})\x01\x08textures", rest):
+                    b = Buf(rest[m.start():])
+                    name = b.string()
+                    b.varint(), b.string()
+                    val = b.string()
+                    out.append((name, val, b.string() if b.take(1)[0] else ""))
+                break
+    except EOFError:
+        pass
+    return out
+
+
+PIXELS = {}
+
+
+def looks(url):
+    """The drawing itself: the same picture may have another address."""
+    if url not in PIXELS:
+        raw = fetch(url)[1]
+        try:
+            w, h, data, i = 0, 0, b"", 8
+            pal, alpha, depth, color = b"", b"", 8, 6
+            while i < len(raw):
+                n, kind = struct.unpack(">I4s", raw[i:i + 8])
+                body = raw[i + 8:i + 8 + n]
+                if kind == b"IHDR":
+                    w, h, depth, color = struct.unpack(">IIBB", body[:10])
+                pal, alpha, data = body if kind == b"PLTE" else pal, body if kind == b"tRNS" else alpha, data + body if kind == b"IDAT" else data
+                i += 12 + n
+            PIXELS[url] = unfilter(zlib.decompress(data), w, h, depth, color, pal, alpha)
+        except Exception as exc:  # noqa: BLE001
+            PIXELS[url] = repr(exc)
+    return PIXELS[url]
+
+
+def unfilter(data, w, h, depth, color, pal, alpha):
+    ch = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[color]
+    line, bpp = (w * ch * depth + 7) // 8, max(1, ch * depth // 8)
+    prev, out, at = bytearray(line), [], 0
+    for _ in range(h):
+        kind, row = data[at], bytearray(data[at + 1:at + 1 + line])
+        at += 1 + line
+        for x in range(line):
+            a, b, c = row[x - bpp] if x >= bpp else 0, prev[x], prev[x - bpp] if x >= bpp else 0
+            p = a + b - c
+            near = min((abs(p - a), 0, a), (abs(p - b), 1, b), (abs(p - c), 2, c))[2]
+            row[x] = (row[x] + (0, a, b, (a + b) // 2, near)[kind]) & 255
+        prev = row
+        for x in range(w):
+            if color == 3:
+                v = row[x * depth // 8] >> (8 - depth - x * depth % 8) & (1 << depth) - 1
+                px = (*pal[3 * v:3 * v + 3], alpha[v] if v < len(alpha) else 255)
+            else:
+                v = row[x * ch:x * ch + ch]
+                px = (*v, 255) if ch == 3 else tuple(v) if ch == 4 else (v[0], v[0], v[0], v[1] if ch == 2 else 255)
+            out.append(px if px[3] else (0, 0, 0, 0))
+    return out
+
+
+def same(url, npc):
+    """How much of the picture is as in the repository, in percent."""
+    a, b = looks(url), looks(npc["texture_url"].replace("http:", "https:"))
+    return round(100 * sum(x == y for x, y in zip(a, b)) / 4096) if isinstance(a, list) and isinstance(b, list) and len(a) == len(b) == 4096 else f"{len(a)} {len(b)} {a if isinstance(a, str) else ''}"
 
 
 def texture(value):
@@ -79,7 +163,10 @@ def table(sim, cid, pubs):
             rows[who] = [[t, "PINNED" if h and h == want[who] else h[:12] or "NONE", "signed" if signed(v, s, pubs) else "UNSIGNED"] for t, h, v, s in told]
     sim.check(cid, None, rows)
     last = {w: r[-1] for w, r in rows.items()}
-    sim.check(cid + "-wrong", None, {w: r for w, r in last.items() if r[1] != "PINNED" or r[2] != "signed"})
+    by = {e["mc_name"]: e for e in PINNED.values()}
+    url = lambda w: "https://textures.minecraft.net/texture/" + SEEN[w][-1][1]  # noqa: E731
+    sim.check(cid + "-not-as-pinned", None, {w: [*r, f"{same(url(w), by[w])}% same picture" if SEEN[w][-1][1] else "no skin"] for w, r in last.items() if r[1] != "PINNED" or r[2] != "signed"})
+    sim.check(cid + "-count", None, {"told": len(last), "pinned": sum(r[1] == "PINNED" for r in last.values()), "no skin": sum(r[1] == "NONE" for r in last.values())})
     return rows
 
 
