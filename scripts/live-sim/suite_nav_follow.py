@@ -144,7 +144,8 @@ def chase(sim, names, mover, speed, serial):
         res = dict(mean=round(sum(d) / len(d), 1), p90=round(d[int(len(d) * .9)], 1), max=round(d[-1], 1), caught_up_after=c["late"],
                    hops=c["hops"], tp=[m.group(1) for m in (re.search(rf"(?:TELEPORT|(NAV_RESCUE)) {c['npc']} (?:move=)?(\S+)", ln) for ln in log) if m and m.group(1)] +
                    [m.group(1) for m in (re.search(rf"TELEPORT {c['npc']} move=(\w+)", ln) for ln in log) if m], hp=round(c["hp"], 1), dead=c["dead"])
-        ok = c["dead"] is None and (c["late"] is not None or mover == "H" and c["d"] and d[len(d) // 2] < 12)
+        res["let_go"] = mover == "H" and any(f"DISENGAGE_NEUTRAL {c['npc']} " in ln and "got_away" in ln for ln in log)  # who outruns him is free
+        ok = c["dead"] is None and (c["late"] is not None or res["let_go"] or mover == "H" and c["d"] and d[len(d) // 2] < 12)
         if not ok or c["hops"] or res["tp"] or d[-1] > 12:
             res["trail"] = c["trail"]
         sim.check(f"{mover}:{name}:{speed}{'(weak)' if ok and (c['hops'] or res['tp']) else ''}", ok, res)

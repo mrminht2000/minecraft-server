@@ -139,10 +139,13 @@ def smash(sim, p):
         pos = sim.pos("Talon")
         if pos:
             sim.rcon(f"tp {p.name} {pos[0] + 5:.1f} {pos[1]:.1f} {pos[2]:.1f}")
-        sim.wait(lambda: len(sim.log_lines("PVP_SKILL Talon MACE_SMASH", mark)) > n, 14, 0.1)
-        got = sim.log_lines("PVP_SKILL Talon MACE_SMASH", mark)
-        if len(got) > n:
-            worst.append(round(20 - (sim.num(p.name, "Health") or 0), 1))      # the log has the blow before the armour
+        seen, end = [p.health], time.time() + 14        # his plain blows before the smash are not part of it
+        while time.time() < end and len(sim.log_lines("PVP_SKILL Talon MACE_SMASH", mark)) == n:
+            seen.append(p.health)
+            time.sleep(0.05)
+        if len(sim.log_lines("PVP_SKILL Talon MACE_SMASH", mark)) > n:
+            time.sleep(0.15)
+            worst.append(round(max(seen[-10:]) - p.health, 1))      # the log has the blow before the armour
         if len(worst) >= 4:
             break
     sim.check("a-smash-is-survived-in-iron", len(worst) >= 1 and max(worst) < 19, worst)
