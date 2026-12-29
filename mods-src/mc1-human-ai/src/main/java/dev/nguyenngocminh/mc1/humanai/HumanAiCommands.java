@@ -842,6 +842,15 @@ public final class HumanAiCommands {
                                                 })
                                         )
                                 )
+                                .then(Commands.literal("opfree")
+                                        .then(Commands.argument("enabled", BooleanArgument.bool())
+                                                .executes(ctx -> {
+                                                    boolean en = BooleanArgument.getBool(ctx, "enabled");
+                                                    manager.getBuilderManager().setOperatorsBuildFree(en);
+                                                    return reply(ctx.getSource(), "BRAM_OP_FREE=" + en);
+                                                })
+                                        )
+                                )
                                 .then(Commands.literal("marker")
                                         .then(Commands.argument("player", StringArgument.word())
                                                 .then(Commands.argument("which", StringArgument.word())

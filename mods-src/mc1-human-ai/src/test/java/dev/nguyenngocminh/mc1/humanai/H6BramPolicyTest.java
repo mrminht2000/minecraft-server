@@ -12,6 +12,9 @@ public final class H6BramPolicyTest {
     }
 
     public static void main(String[] args) {
+        check(H6BramPolicy.canBeFree("FLATTEN") && H6BramPolicy.canBeFree("blueprint") && H6BramPolicy.canBeFree("bridge"), "building may be free");
+        check(!H6BramPolicy.canBeFree("MOVE") && !H6BramPolicy.canBeFree("") && !H6BramPolicy.canBeFree(null), "nothing else is");
+
         // 1. Zero / negative fee is a no-op success
         H0WorkerPolicy.ChestInv zSnap = new H0WorkerPolicy.ChestInv(3, 1);
         H0WorkerPolicy.PayState zPay = new H0WorkerPolicy.PayState(5, 2, 0);

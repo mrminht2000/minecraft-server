@@ -6742,8 +6742,9 @@ class WorldDirector(
                 return self._msg(f"builder_bridge_{code}"), "", []
             return *self._builder_estimate_error_speech(p, mode, what, est), []
         ops = int(fields["ops"])
-        fee, disc = await self._compute_builder_fee(p, ops, tier)
-        if agreed and ops <= agreed.get("ops", 0):
+        free = fields.get("free") == "true"  # the mod's word: an operator pays nothing and brings nothing
+        fee, disc = (0, 0) if free else await self._compute_builder_fee(p, ops, tier)
+        if agreed and agreed["fee"] and ops <= agreed.get("ops", 0):
             fee = min(fee, agreed["fee"])  # the price stands, whatever became of the discount since
         # Dearer or at another place than agreed: that needs a new yes
         if agreed and fee <= agreed["fee"] and fields.get("start") == agreed["start"]:
@@ -6752,7 +6753,8 @@ class WorldDirector(
             )
             if ok_job:
                 self._builder_quotes.pop(p.lower(), None)
-                return speech, f"-{fee}E{f' (-{disc}%)' if disc else ''} • {job_res}", []
+                price = f"-{fee}E{f' (-{disc}%)' if disc else ''}" if fee else "No charge"
+                return speech, f"{price} • {job_res}", []
             self._ask_builder(p, agreed)  # with the Emeralds or the chest in place a second yes is enough
             return self._msg("builder_job_failed"), self._humanize_system_note(job_res), []
         if ask:
@@ -6774,12 +6776,14 @@ class WorldDirector(
             length=fields.get("length", "?"), size=(fields.get("size") or size or "the marked ground").replace("x", " by "),
             mats=", ".join(kinds), start=fields.get("start", "the first corner").replace(",", " "),
         )
-        missing = self._missing_lines(fields, p)
-        if fields.get("missing") == "none":
+        missing = [self._msg("builder_free")] if free else self._missing_lines(fields, p)
+        if free or fields.get("missing") == "none":
             quote = quote.split("\n")[0]  # nothing to put into a chest any more
         more = missing if missing or mode == "bridge" else [  # an older server mod only knows the full list
             ("Materials: " if i == 0 else "") + ", ".join(kinds[i : i + 12]) for i in range(0, len(kinds), 12)
         ]
+        if free and mode != "blueprint":
+            more.append(self._msg("builder_free_dug", start=fields.get("start", "the start").replace(",", " ")))
         if mode == "blueprint" and fields.get("start"):
             far, way = self._way_to(fields["start"], p)
             if far > 16:  # the corner of an older job, or of a farmer's field
@@ -7078,7 +7082,7 @@ class WorldDirector(
 
     async def _charge_and_start_builder_locked(self, p: str, fee: int, cmd: str) -> tuple[bool, str]:
         entry: dict[str, Any] = {
-            "player": p, "fee": fee, "paybox": True,
+            "player": p, "fee": fee, "paybox": fee > 0,
             **{step: self.memory.new_token() for step in ("charge", "start", "refund")},
         }
         counts = bool(await self._bond(p, "bram"))  # the mod keeps count of what Bram was paid and what went back
@@ -7086,19 +7090,21 @@ class WorldDirector(
         if self.settings.bram_contract_v2:
             self._builder_charges[entry["start"]] = entry
             await self.memory.set_kv("bram_charges", self._builder_charges)
-            paid, _ = await self._run_once(entry["charge"], f"humanai worker charge bram-{p.lower()} {fee}")
+            paid = 1
+            if fee:
+                paid, _ = await self._run_once(entry["charge"], f"humanai worker charge bram-{p.lower()} {fee}")
             if paid is None:
                 return False, self._msg("ledger_pending")
             if not paid and not await self._pay_builder_inventory(p, fee, entry):
                 await self._settle_builder_charge(entry)
                 return False, self._msg("builder_no_coin", fee=fee)
-        elif not await self._pay_builder_inventory(p, fee, entry):
+        elif fee and not await self._pay_builder_inventory(p, fee, entry):
             return False, f"requires {fee} Emeralds."
         info = self.active_builders.get(p.lower())
         if info is not None:
             info["job_fee"] = fee  # what a later cancel gives back in part
             await self._persist_active_builders()
-        if counts:
+        if counts and fee:
             cmd = f"{cmd} {fee} {str(not entry['paybox']).lower()}"
         started, res = await self._run_once(entry["start"], cmd)
         if started is None:

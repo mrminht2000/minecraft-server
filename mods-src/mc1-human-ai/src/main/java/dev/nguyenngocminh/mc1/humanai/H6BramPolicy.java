@@ -46,6 +46,14 @@ public final class H6BramPolicy {
     /** Vanilla: after a block that took time to break, the next one starts 5 ticks later. */
     public static final int BREAK_PAUSE_TICKS = 5;
 
+    /** What Bram may do for nothing. Moving a building takes no materials, and its fee stays. */
+    public static boolean canBeFree(String mode) {
+        return mode != null && switch (mode.toLowerCase(java.util.Locale.ROOT)) {
+            case "flatten", "blueprint", "bridge" -> true;
+            default -> false;
+        };
+    }
+
     private H6BramPolicy() {}
 
     public static int toolLevel(String tier) {

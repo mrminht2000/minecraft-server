@@ -216,6 +216,8 @@ messages:
   builder_saw_chests: "I looked into {n} chests near {start} ({way}) and your pack.\nOther chest? Look at it and say 'this is the material chest'."
   builder_saw_no_chest: "I see no chest within 12 blocks of {start}, {way}.\nLook at your chest and say 'this is the material chest'."
   builder_all_there: "Every material I need is here already."
+  builder_free: "For an operator I take no Emeralds and no materials."
+  builder_free_dug: "What I dig up is lost unless a chest stands within 12 blocks of {start}."
   builder_tally: "Let me count the stores."
   builder_outline: "Look for the glowing edges. There it shall stand."
   builder_outline_hint: "Its edges glow for you now. Say 'show me' to see them again."
