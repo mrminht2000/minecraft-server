@@ -70,7 +70,8 @@ def run(sim):
         click(sim, p, n)
     sim.check("picked", quote(sim).get("n") == "3", quote(sim))
     time.sleep(1)
-    sim.check("numbers-shown", len(p.seen) - seen >= 3, len(p.seen) - seen)
+    made = set(list(p.seen)[seen:])  # numbers in the air that only he was told about
+    sim.check("numbers-shown", len(made) >= 3, len(made))
     place(sim, p, (36, G - 1, 1), (36.5, G, -1.5))
     place(sim, p, (41, G, 0), (41.5, G, -2.5), face=2)  # the front wall of the cage
     place(sim, p, (45, G, 1), (45.5, G, -1.5))
@@ -81,11 +82,15 @@ def run(sim):
     sim.check("the-place-in-the-cage-glows", len(boxes) > 30 and max(s[1] for s in boxes) > G + 1.5, len(boxes))
     bar = [m for _, m in p.heard if m.startswith("[bar]")]
     sim.check("tells-how-far", any("3 villagers, 3 places, 15 Emeralds" in m for m in bar), bar[-3:])
-    # solid rock is no place
+    # a wall with nothing behind it means the ground in front of it; where the head has no room is no place at all
     fill(sim, 50, G, 0, 53, G + 4, 6, "stone")
+    sim.rcon(f"setblock 56 {G + 1} 1 stone")
     click(sim, p, 3)
     place(sim, p, (51, G + 1, 0), (51.5, G, -2.5), face=2)
-    sim.check("no-place-in-rock", quote(sim).get("placed") == "3" and any("Nobody can stand there" in m for _, m in p.heard), quote(sim))
+    sim.check("in-front-of-the-rock", quote(sim).get("placed") == "4", quote(sim))
+    place(sim, p, (51, G + 1, 0), (51.5, G, -2.5), face=2)  # the same once more takes it back
+    place(sim, p, (56, G - 1, 1), (56.5, G, -1.5))
+    sim.check("no-place-without-headroom", quote(sim).get("placed") == "3" and any("Nobody can stand there" in m for _, m in p.heard), quote(sim))
     click(sim, p, 3)  # once more: left out again
     sim.check("taken-back", quote(sim).get("n") == "3", quote(sim))
 
@@ -103,7 +108,8 @@ def run(sim):
     data = sim.rcon("data get entity @e[type=villager,tag=v0,limit=1] Offers.Recipes")
     sim.check("keeps-his-trades", "wheat" in data and "farmer" in sim.rcon("data get entity @e[type=villager,tag=v0,limit=1] VillagerData"), data[:200])
     sim.check("no-double", sim.count("@e[type=villager,tag=v0]") == 1 and sim.count("@e[type=villager,tag=v1]") == 1)
-    sim.check("signs-are-gone", sim.count("@e[type=text_display,tag=!mc1_npc]") == 0)
+    signs = {k for k, v in p.seen.items() if k in made and v == p.seen[min(made)]}
+    sim.check("signs-are-gone", bool(signs) and signs <= set(p.gone), [len(signs), sorted(signs - set(p.gone))[:5]])
 
     # far away, over a crash; one place gets blocked meanwhile: that fee comes back
     talk(sim, p, "again", "@odette move villagers", "Right-click each villager")
