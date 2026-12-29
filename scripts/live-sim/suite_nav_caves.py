@@ -1,7 +1,8 @@
 """NPCs down in caves, with somebody waiting for them on the surface: a way out that first leads away, no way out, open shafts, a floor that gives way.
 
 Every lot is a block of stone with one cave in it; the surface is y=0 (feet), the goal stands above the cave.
-Movers as in navlib, and Bram on the way to a pile of dirt he has to clear, with his old (B1) and his new (B2) walker.
+Movers as in navlib, and Bram on the way to a pile of dirt he has to clear, under his old (B1) and his new (B2) contract.
+R is a wayfarer who fell far below his home.
 """
 
 import re
@@ -9,7 +10,7 @@ import time
 
 from navlib import Run, dismiss, poll, setup, toughen, who
 
-LOT, X1, X2, Z2, LOW = 32, -8, 50, 24, -34
+LOT, X1, X2, Z2, LOW = 48, -8, 50, 40, -34
 COPY = 112          # where the untouched copy of a lot stands, along x
 GOAL, HIGH = (8, 0, 8), 12
 
@@ -33,8 +34,8 @@ def tube(*pts):
     return out
 
 
-def cave(name, *blocks, start, goal=GOAL, limit=75.0, do=None, bram=True):
-    return dict(name=name, blocks=blocks, start=start, goal=goal, limit=limit, do=do, cells=(), note="", floor="stone", bram=bram)
+def cave(name, *blocks, start, goal=GOAL, limit=75.0, do=None):
+    return dict(name=name, blocks=blocks, start=start, goal=goal, limit=limit, do=do, cells=(), note="", floor="stone")
 
 
 def collapse(q, t, p):
@@ -47,17 +48,19 @@ def collapse(q, t, p):
         q.state["fell"] = True
 
 
+MID = (8, 0, 20)     # above the wide halls: more cells than the short search looks at
 CAVES = [
-    cave("cave8_exit30", room(8), *tube((15, -8, 8), (30, -8, 8), (38, 0, 8)), start=(5, -8, 5)),
-    cave("cave15_exit30", room(15), *tube((15, -15, 4), (21, -15, 4), (21, -15, 16), (36, 0, 16)), start=(5, -15, 5)),
-    cave("cave30_exit40", room(30), *tube((15, -30, 8), (24, -30, 8), (38, -16, 8), (38, -16, 13), (26, -4, 13), (26, -4, 18), (40, -4, 18), (44, 0, 18)),
-         start=(5, -30, 5), limit=90),
+    cave("cave8_small", room(8), *tube((15, -8, 8), (30, -8, 8), (38, 0, 8)), start=(5, -8, 5)),
+    cave("cave8", room(8, -6, 2, 24, 38), *tube((25, -8, 30), (28, -8, 30), (36, 0, 30)), start=(5, -8, 17), goal=MID),
+    cave("cave15", room(15, -6, 2, 24, 38), *tube((25, -15, 28), (34, -15, 28), (34, -15, 22), (19, 0, 22)), start=(5, -15, 17), goal=MID),
+    cave("cave30", room(30, -6, 2, 24, 38), *tube((25, -30, 22), (30, -30, 22), (44, -16, 22), (44, -16, 27), (32, -4, 27), (32, -4, 32), (42, -4, 32), (46, 0, 32)),
+         start=(5, -30, 17), goal=MID, limit=90),
     cave("sealed12", room(12), start=(5, -12, 5), limit=45),
-    cave("sealed25", room(25), start=(5, -25, 5), limit=45),
+    cave("sealed25", room(25, -6, 2, 24, 38), start=(5, -25, 17), goal=MID, limit=45),
     cave("shaft10", "19 -10 7 21 -1 9 air", start=(20, -10, 8), limit=60),
     cave("shaft20", "19 -20 7 21 -1 9 air", start=(20, -20, 8), limit=60),
     cave("hall12_hole", room(12, 2, 2, 22, 21, 6), "17 -6 15 20 -1 18 air", start=(5, -12, 5), limit=60),
-    cave("floor_gives_way", room(8, 10, 3, 20, 13), *tube((10, -8, 14), (10, -8, 20), (4, -8, 20), (-4, 0, 20)), start=(0, 0, 8), goal=(26, 0, 8), do=collapse),
+    cave("floor_gives_way", room(8, -5, 3, 24, 38), *tube((25, -8, 34), (28, -8, 34), (36, 0, 34)), start=(0, 0, 20), goal=(26, 0, 20), do=collapse),
 ]
 
 
@@ -82,6 +85,17 @@ class Lot(Run):
         out = self.sim.rcon(f"clone {x1} {y1} {z1} {x2} {y2} {z2} {x3} {y1} {z1}")
         if "Successfully" not in out and "No blocks" not in out:
             self.sim.check(f"clone:{self.ln['name']}", False, out)
+
+    def enlist(self):
+        if self.kind != "R":
+            return super().enlist()
+        # A wayfarer whose home is on the surface, and who is down here now
+        g, s = self.ln["goal"], self.ln["start"]
+        r, n = self.sim.rcon, self.name
+        r(f"tag {n} add mv")
+        r(f"tp {n} {self.xyz(g[0] + .5, g[1], g[2] + 2.5)}")
+        r(f"humanai attach {n} KNIGHT PATROL")
+        r(f"tp {n} {self.xyz(s[0] + .5, s[1], s[2] + .5)}")
 
     def restore(self):
         self.rcon_clone(COPY, 0)
@@ -166,6 +180,8 @@ def batch(sim, lots, mover, serial, table):
                     q.arrived = None                # near the pile is not enough
                 if q.arrived is None and q.track and q.track[-1][1][1] > -4 and cleared(sim, q):
                     q.arrived, q.state["dug"] = now, True
+            if mover == "R" and q.arrived is None and now > 3 and q.track and q.track[-1][1][1] > -1:
+                q.arrived = now                     # up again is all he wants
             if q.ln["do"] and q.track and q.arrived is None and q.gone is None:
                 q.ln["do"](q, now, q.track[-1][1])
         if now - last > 2:
@@ -239,13 +255,13 @@ def crowd(sim, n=12):
         dismiss(sim, q.name, "W")
 
 
-def run(sim, movers=("W", "C2", "C1", "H", "B2", "B1")):
+def run(sim, movers=("W", "R", "C2", "C1", "H", "B2", "B1")):
     n = len(CAVES)
     setup(sim, ((X1, X2 + COPY, 0, n * LOT),))
     for i, ln in enumerate(CAVES):
         q = Lot(sim, i, ln, "W", 0)
         q.make()
-        sim.rcon(f"player {q.goal_name} spawn at {q.xyz(8.5, 0, 8.5)} facing 90 0 in minecraft:overworld in creative")
+        sim.rcon(f"player {q.goal_name} spawn at {q.xyz(8, 0, 8)} facing 90 0 in minecraft:overworld in creative")
     time.sleep(3)
     for i in range(n):
         g = who(f"Goal{i}")
@@ -254,7 +270,7 @@ def run(sim, movers=("W", "C2", "C1", "H", "B2", "B1")):
     serial, table = 0, {}
     for mover in movers:
         sim.rcon(f"humanai companionv2 flag {'false' if mover == 'C1' else 'true'}")
-        sim.case(batch, [ln for ln in CAVES if ln["bram"] or mover[0] != "B"], mover, serial, table)
+        sim.case(batch, [ln for ln in CAVES if mover != "R" or not ln["do"]], mover, serial, table)
         serial += n
         show(table, movers)
     sim.case(crowd)

@@ -94,7 +94,7 @@ def batch(sim, spots, mover, serial):
 
 
 def run(sim):
-    setup(sim, ())
+    setup(sim, ((0, 300, 0, 300),))
     sim.player("Watcher", 40.5, 200, 40.5)      # somebody has to be online
     sim.rcon("gamemode spectator Watcher")
     found = []
