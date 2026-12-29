@@ -133,7 +133,7 @@ def run(sim):
     talk(sim, p, "late", "@bram flatten", "Emeralds")
     talk(sim, p, "late-yes", "@bram yes", r"-?\d+E")
     sim.wait(lambda: int((re.search(r" (\d+)/", job(sim)) or [0, 0])[1]) >= 12, 60, 0.2)
-    talk(sim, p, "late-cancel", "@bram cancel", "yes|sure")
+    talk(sim, p, "late-cancel", "@bram cancel", "Shall I")
     talk(sim, p, "late-cancel-yes", "@bram yes", r"\w", ban=r"\+\d+E|part that was not built")
 
     # on request, without any job
@@ -157,7 +157,7 @@ def run(sim):
     talk(sim, op, "op-yes", "@bram yes", "No charge")
     sim.check("op-bond", fee > 0 and points(sim, "SimOp") == start + fee, [start, fee, points(sim, "SimOp")])
     sim.check("op-paid-nothing", coins(bag(sim, "SimOp")) == 0, dict(bag(sim, "SimOp")))
-    talk(sim, op, "op-cancel", "@bram cancel", "yes|sure")
+    talk(sim, op, "op-cancel", "@bram cancel", "Shall I")
     talk(sim, op, "op-cancel-yes", "@bram yes", r"\w")
     sim.check("op-bond-back", points(sim, "SimOp") < start + fee, [start, fee, points(sim, "SimOp")])
     sim.check("op-got-no-emeralds", coins(bag(sim, "SimOp")) == 0, dict(bag(sim, "SimOp")))

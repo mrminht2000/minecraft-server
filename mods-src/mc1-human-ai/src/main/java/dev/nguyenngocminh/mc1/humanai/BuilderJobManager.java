@@ -104,6 +104,7 @@ public final class BuilderJobManager {
         public BlockPos pos1;
         public BlockPos pos2;
         public BlockPos dest;
+        boolean built; // a job was started with it: the next click of the wand begins a new ground
         BlockPos bridgeStart; // the bank named in the last bridge quote; walking to the other one does not move the job
         long bridgeStartTick;
         public int wireframeTicks;
@@ -462,7 +463,9 @@ public final class BuilderJobManager {
         }
         sel.dimId = curDim;
         jobsStateDirty = true;
-        if (sp.isShiftKeyDown() || (sel.pos1 != null && sel.pos2 == null && !sel.pos1.equals(clicked))) {
+        boolean second = sp.isShiftKeyDown() || (!sel.built && sel.pos1 != null && sel.pos2 == null && !sel.pos1.equals(clicked));
+        sel.built = false;
+        if (second) {
             sel.pos2 = clicked.immutable();
             sel.wireframeTicks = 500; // 25s wireframe preview!
             int vol = estimateVolume(sel);
@@ -1408,6 +1411,7 @@ public final class BuilderJobManager {
         }
         activeJobs.put(bKey, job);
         if (outlines.get(oKey) instanceof Outline shown) shown.ticks = 0;
+        if (sel != null) sel.built = true;
         lastBramOwner.put(bKey, owner.getScoreboardName());
         bramIdleTicks.remove(bKey);
         if ("MOVE".equals(m)) {
