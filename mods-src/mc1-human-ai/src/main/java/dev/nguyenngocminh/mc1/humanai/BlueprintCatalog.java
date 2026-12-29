@@ -88,6 +88,7 @@ public final class BlueprintCatalog {
         return t;
     });
     private long tick;
+    private int nextMap;
 
     BlueprintCatalog(BuilderJobManager builder) {
         this.builder = builder;
@@ -297,7 +298,8 @@ public final class BlueprintCatalog {
         List<BlockPos> cells = cells(corner, facing);
         int[] ids = new int[cells.size()];
         for (int i = 0; i < ids.length; i++) {
-            MapId map = new MapId(PICTURE_MAP_ID + i);
+            MapId map = new MapId(PICTURE_MAP_ID + nextMap); // never one just shown: some client mods keep the old drawing
+            nextMap = (nextMap + 1) % 256;
             player.connection.send(new ClientboundMapItemDataPacket(map, (byte) 0, true, Optional.empty(),
                     Optional.of(new MapItemSavedData.MapPatch(0, 0, BlueprintPainter.SIZE, BlueprintPainter.SIZE, design.pictures()[i]))));
             ItemFrame frame = new ItemFrame(player.level(), cells.get(i), facing.getOpposite());

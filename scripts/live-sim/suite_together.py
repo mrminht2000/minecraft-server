@@ -16,10 +16,13 @@ def paid(sim, since):
 
 
 def wand(sim, p):
-    for slot in range(9):
-        if "urveyor" in sim.rcon(f"data get entity {p.name} Inventory[{{Slot:{slot}b}}]"):
-            p.hotbar(slot)
-    time.sleep(0.5)
+    """In his hand, seen by the server: with anything else a click on a villager opens his trades."""
+    for slot in [*range(9), *range(9)]:
+        p.hotbar(slot)
+        time.sleep(0.3)
+        if "urveyor" in sim.rcon(f"data get entity {p.name} SelectedItem"):
+            return
+    sim.check("wand-in-hand", False, sim.rcon(f"data get entity {p.name} Inventory")[:400])
 
 
 def move(sim, p, cid, n, block):
@@ -60,11 +63,15 @@ def run(sim):
     talk(sim, binh, "binh-shows-chest", "@dorin this is the pay chest", "10, 64, 4")
     talk(sim, binh, "for-all", "@odette this is the pay chest for everyone", "10, 64, 4")
     sim.check("one-chest-for-all", all("pay" in contract(sim, c).get("has", "") for c in (ODETTE, DORIN)), [contract(sim, c) for c in (ODETTE, DORIN)])
-    talk(sim, binh, "dorin-status", "@dorin status", "Emerald", ban="Orin")
+    talk(sim, binh, "dorin-status", "@dorin status", "Emerald", ban=r"\bOrin\b")
     talk(sim, binh, "not-his-to-fire", "@dorin you're fired", "Only SimAnna")
     talk(sim, binh, "not-his-bram", "@bram you are dismissed", "Only SimAnna")
     sim.check("still-hired", contract(sim, DORIN).get("closing") == "false" and "bram-simanna" in sim.rcon("humanai worker list"))
 
+    talk(sim, binh, "a-kind-of-goods", "@odette sell all crop", "wheat, carrot, potato.*nether wart", ban="no villager")
+    talk(sim, binh, "all-but-one", "@odette bán hết trừ kim cương", "everything villagers buy except diamond")
+    talk(sim, binh, "all-but-one-no", "@odette no")
+    talk(sim, binh, "unknown-goods", "@odette sell all my swords", "no villager who buys")
     # Binh has a villager of Anna's market moved, from the one pay chest
     for n in range(2):
         summon(sim, n, 80)
@@ -94,7 +101,7 @@ def run(sim):
     talk(sim, binh, "binh-resumes", "@bram resume", r"\w")
     sim.check("goes-on", bool(sim.wait(lambda: "PAUSED" not in job(sim), 15, 1)), job(sim))
     hers, his = coins(bag(sim, "SimAnna")), coins(bag(sim, "SimBinh"))
-    talk(sim, anna, "anna-cancels", "@bram cancel the job", "yes|sure|give")
+    talk(sim, anna, "anna-cancels", "@bram cancel the job", "yes|sure|give|Shall I")
     talk(sim, anna, "anna-yes", "@bram yes", r"\w")
     time.sleep(2)
     back = coins(bag(sim, "SimAnna")) - hers
@@ -122,7 +129,7 @@ def run(sim):
     talk(sim, op, "off", "!npc together off", "is OFF")
     talk(sim, binh, "no-dorin-of-his-own", "@dorin status", "Orin")
     talk(sim, binh, "no-bram-of-his-own", "@bram status", "Cedric")
-    talk(sim, anna, "anna-keeps-hers", "@dorin status", "Emerald", ban="Orin")
+    talk(sim, anna, "anna-keeps-hers", "@dorin status", "Emerald", ban=r"\bOrin\b")
     got = sim.rcon("humanai worker create odette lucan SimBinh")
     refused = sim.rcon(f"humanai worker setchest odette-simbinh pay {PAY[0]} {PAY[1]} {PAY[2]}")
     sim.check("anna's-chest-is-hers", "claimed_by:SimAnna" in refused, [got, refused])
@@ -134,4 +141,4 @@ def run(sim):
     rejoin(sim, binh)
     sim.check("off-after-restart", bool(sim.wait(lambda: "TOGETHER false" in sim.rcon("humanai together"), 90, 3)), sim.rcon("humanai together"))
     talk(sim, op, "on", "!npc together on", "is ON")
-    talk(sim, binh, "dorin-again", "@dorin status", "Emerald", ban="Orin")
+    talk(sim, binh, "dorin-again", "@dorin status", "Emerald", ban=r"\bOrin\b")

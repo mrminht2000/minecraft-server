@@ -317,6 +317,10 @@ Toàn bộ bảng giá và 12 nhân vật thợ làm thuê (6 loại chính + 6 
 - **Xóa bản vẽ:** chỉ khi nêu đúng tên một bản vẽ đã lưu, Bram hỏi lại và chờ `yes`. Chỉ người đã lưu mới xóa được.
 - **Rương hạt giống của Tomas (tùy chọn):** `this is the seed chest` / `rương này để hạt giống và khoai tây độc`. Hạt giống và khoai tây độc vào đó, nông sản vào rương kia. Tomas cũng gieo và cho gà ăn từ rương này. Rương đầy thì hạt đi cùng nông sản. Không chỉ thì mọi thứ vào chung một rương như trước.
 - **Khung sáng quanh rương:** khi thợ hỏi rương, rương người chơi đang nhìn sáng viền trong một phút; rương vừa chọn sáng 10 giây; hỏi `which chest do you use?` thì mọi rương của thợ đó cùng sáng. Chỉ người chơi đó thấy.
+- **Hiểu lời người chơi (`worker_chat.py`, `_SAY` trong `worker_desk.py`):**
+  - Odette hiểu nhóm hàng (nông sản, rau, trái cây, thịt, cá, đồ ăn, khoáng sản, kim loại, đồ rơi từ quái, "bán hết"), phần giữ lại ("trừ kim cương", "giữ lại kim cương, bán hết đi"), "chỉ bán lúa mì" và lỗi gõ nhẹ. "Bán hết", "chỉ bán…" và nhóm có kim cương luôn hỏi lại trước. Có món lạ trong câu ("sell all my swords") thì không tính là bán hết.
+  - "Dọn kho đi", "thu hoạch hết đi": thợ làm việc tiếp. "Đào kim cương", "tìm sắt": Dorin đề nghị bậc thang xuống tầng có nhiều loại đó rồi đào ngang 64 block, nói giá trước.
+  - Câu không khớp mẫu nào thì tới model. Với Odette, Mira, Tomas, Dorin, model được trả về tool `order` kèm một câu trong `_SAY`; câu đó đi lại qua đúng đường xử lý thường. Bán hàng qua đường này luôn hỏi lại; nghỉ việc, bỏ rương và "yes"/"no" thì không bao giờ nhận từ model. Không có model thì thợ nói câu gợi ý.
 - **Chơi chung hay chơi riêng (`MC1_PLAY_TOGETHER`, mặc định `true`; `src/together_desk.py`, `PlayTogether.java`):** một công tắc cho mọi thứ gắn NPC với một người. OP đổi ngay bằng `!npc together on|off` (lưu lại, giữ qua khởi động lại, đè lên biến môi trường); ai cũng xem được bằng `!npc together`.
 
   | Cơ chế | Chơi chung | Chơi riêng |
