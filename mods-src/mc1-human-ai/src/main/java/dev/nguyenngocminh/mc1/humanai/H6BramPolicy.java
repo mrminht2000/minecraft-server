@@ -54,6 +54,21 @@ public final class H6BramPolicy {
         };
     }
 
+    /** Three seconds without a block done and the next one close by, but out of reach: he sets himself up somewhere else. */
+    public static boolean looksForPerch(long stalledTicks, double hDist) {
+        return stalledTicks >= 60L && (hDist <= 8.0 || stalledTicks >= 400L) && stalledTicks % 20L == 0L;
+    }
+
+    /** A monster he cannot get at, on a roof or behind bars, does not keep him from work: 20 seconds of fight, 15 of work, and so on. */
+    public static boolean fightsNow(long ticksWithThreat) {
+        return ticksWithThreat % 700L < 400L;
+    }
+
+    /** A minute without a block done. */
+    public static boolean reachesOver(long stalledTicks) {
+        return stalledTicks >= 1200L;
+    }
+
     /** Between two grumbles, and how long a player must not have stirred before he counts as absent and is moved aside. */
     public static final long GRUMBLE_TICKS = 200L;
 

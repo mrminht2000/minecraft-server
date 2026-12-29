@@ -122,7 +122,7 @@ def run(sim):
         at = sim.pos("Bram")
         if at and at[1] > G + 0.9:
             sim.rcon(f"tp SimOp {at[0]} {at[1] + 1.2} {at[2]}")
-        time.sleep(0.3)
+        time.sleep(0.05)
     sim.check("grumbles-on-the-scaffold", bool(sim.log_lines("why=way")), [sim.log_lines("BUILDER_GRUMBLE")[-3:], sim.pos("Bram"), sim.pos("SimOp")])
     sim.rcon(f"tp SimOp 0.5 {G} -30.5")
     sec, seen = wait_done(sim, 120)

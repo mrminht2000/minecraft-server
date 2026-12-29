@@ -178,6 +178,9 @@ public final class BuilderJobManager {
         String bridgeMaterial = "";
         int bridgeNext;
         int fallWatch; // ticks to wait for sand and gravel above the headroom of the current bridge column
+        long threatTicks; // for how long a monster has been at him
+        BlockOp stalledOn; // the op he is at ...
+        long stalledSince; // ... and since when; a rest or a fight does not count
         int waitingForSupport; // ops put back in a row because nothing holds them yet
         int waitingForRoom; // the same because a player stands there
         UUID blocker; // the player who stands in his way, where he stood and looked, and since when
@@ -1719,6 +1722,7 @@ public final class BuilderJobManager {
             ServerPlayer bot = findPlayer(server, job.botName);
             if (bot == null || bot.isRemoved()) {
                 job.builderWasAway = true; // the job is paid for: it waits until he is called back or cancelled
+                job.stalledOn = null;
                 continue;
             }
             if (job.builderWasAway && !job.paused) {
@@ -1820,7 +1824,9 @@ public final class BuilderJobManager {
 
         // 2. Self-Defense against attacking Monsters (kites Creepers away from the build site!)
         Monster threat = findNearbyMonster(bot, 6.0);
-        if (threat != null) {
+        if (threat == null) job.threatTicks = 0;
+        else if (H6BramPolicy.fightsNow(job.threatTicks++)) {
+            job.stalledOn = null;
             logWorkerInterrupted(job, "mob_attack");
             fightMobThreat(bot, pack, threat);
             swimToward(bot, pack, job, threat.getY());
@@ -1828,6 +1834,7 @@ public final class BuilderJobManager {
         }
 
         if (job.paused) {
+            job.stalledOn = null;
             cleanupScaffolding(level, job, null);
             pack.stopAll();
             return;
@@ -1912,6 +1919,15 @@ public final class BuilderJobManager {
 
         BlockOp next = job.queue.peekFirst();
         if (next == null) return;
+        if (next != job.stalledOn) {
+            job.stalledOn = next;
+            job.stalledSince = tickCounter;
+        } else if ((tickCounter - job.stalledSince) % STALL_LOG_TICKS == STALL_LOG_TICKS - 1) {
+            HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] BUILDER_STALLED {} sec={} done={}/{} next={} there={} at=({},{},{}) bot=({}) stuck={}/{} noSupport={} noRoom={} busy={}",
+                    job.botName, (tickCounter - job.stalledSince) / 20, job.doneOps, job.totalOps, next.targetState, level.getBlockState(next.pos),
+                    next.pos.getX(), next.pos.getY(), next.pos.getZ(), String.format(Locale.ROOT, "%.1f,%.1f,%.1f", bot.getX(), bot.getY(), bot.getZ()),
+                    job.stuckTicks, job.stuckNoProgressTicks, job.waitingForSupport, job.waitingForRoom, job.navSession.way.busy());
+        }
 
         // Skip no-op blocks instantly (already matching state!), and never build a bridge over somebody's block
         BlockState there = level.getBlockState(next.pos);
@@ -1943,10 +1959,8 @@ public final class BuilderJobManager {
         // 3. Scaffolding Climbing for high out-of-reach blocks (only inside op horizontal reach to avoid walk-off loops!)
         if (H6BramPolicy.shouldClimbScaffolding(hDist, vDiff) && !job.navSession.way.busy()
                 && isOpenUpTo(level, bot.blockPosition(), next.pos.getY() - 3)) {
-            double beforeY = bot.getY();
-            climbWithScaffolding(bot, level, job, next.pos);
-            vDiff = targetCenter.y - (bot.getY() + 1.0);
-            if (bot.getY() > beforeY + 0.1) {
+            if (climbWithScaffolding(bot, level, job, next.pos)) {
+                vDiff = targetCenter.y - (bot.getY() + 1.0);
                 pack.setForward(0.0f);
                 pack.setStrafing(0.0f);
                 pack.setSprinting(false);
@@ -1957,7 +1971,15 @@ public final class BuilderJobManager {
         }
 
         // 4. Move within reach using 3D A* Pathfinding + Anti-Stuck Recovery!
-        if (!HpSwimPolicy.isBuildOpInReach(hDist, vDiff)) {
+        long stalled = tickCounter - job.stalledSince;
+        boolean reach = HpSwimPolicy.isBuildOpInReach(hDist, vDiff);
+        if (!reach && job.bridge == null && H6BramPolicy.looksForPerch(stalled, hDist) && takePerch(bot, level, job, next.pos)) return;
+        // Nothing to stand on anywhere: the block goes in all the same. A paid job never ends in standing still
+        if (!reach && H6BramPolicy.reachesOver(stalled)) {
+            HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] BUILDER_REACHED_OVER {} at ({},{},{})", job.botName, next.pos.getX(), next.pos.getY(), next.pos.getZ());
+            reach = true;
+        }
+        if (!reach) {
             moveBuilderToward(bot, pack, job, job.bridge != null ? bridgeStand(job) : next.pos);
             return;
         }
@@ -2152,6 +2174,9 @@ public final class BuilderJobManager {
             }
             // Rails join the ones already standing
             level.setBlock(next.pos, job.bridge == null ? placing : Block.updateFromNeighbourShapes(placing, level, next.pos), 3);
+            if (job.tempScaffolding.contains(next.pos.above()) && !carriesScaffold(level, next.pos)) {
+                cleanupScaffolding(level, job, null); // his scaffold loses its hold: taken down before it falls apart
+            }
             markSaveGuardBlock(job, level, next.pos);
             job.dirty = true;
             level.sendParticles(ParticleTypes.HAPPY_VILLAGER, next.pos.getX() + 0.5, next.pos.getY() + 0.8, next.pos.getZ() + 0.5, 2, 0.25, 0.25, 0.25, 0.01);
@@ -2328,6 +2353,7 @@ public final class BuilderJobManager {
     }
 
     private static final int FALL_WATCH_TICKS = 20;
+    private static final long STALL_LOG_TICKS = 20L * 30L;
 
     /** Sand and gravel slide into the headroom after it was dug: dig again until nothing has fallen for a second. */
     private static void watchHeadroom(ServerLevel level, ActiveJob job) {
@@ -2550,41 +2576,99 @@ public final class BuilderJobManager {
         return true;
     }
 
-    private void climbWithScaffolding(ServerPlayer bot, ServerLevel level, ActiveJob job, BlockPos target) {
+    /** One step up on a scaffold of his own. False when none can stand here, or a player is overhead. */
+    private boolean climbWithScaffolding(ServerPlayer bot, ServerLevel level, ActiveJob job, BlockPos target) {
         BlockPos scafBase = bot.blockPosition();
-        BlockState below = level.getBlockState(scafBase.below());
-        boolean hasSupportBelow = below.is(Blocks.SCAFFOLDING) || !below.getCollisionShape(level, scafBase.below()).isEmpty();
-        if (!hasSupportBelow) {
-            return;
-        }
+        BlockState baseNow = level.getBlockState(scafBase);
+        // On stairs, trapdoors, shelves and leaves a scaffold falls at once and lies there as an item
+        if (baseNow.isAir() ? !carriesScaffold(level, scafBase.below()) : !carriesScaffold(level, scafBase)) return false;
         // One step up his body needs the cell above him and the one after that
         ServerPlayer overhead = playerIn(level, bot, new AABB(scafBase).move(0, 1, 0).expandTowards(0, 1, 0).deflate(0.05));
-        if (overhead != null && !dealWithBlocker(level, bot, job, overhead, true)) return;
-        if (level.getBlockState(scafBase).isAir()) {
-            level.setBlock(scafBase, Blocks.SCAFFOLDING.defaultBlockState(), 3);
-            markSaveGuardBlock(job, level, scafBase);
-            job.tempScaffolding.add(scafBase.immutable());
-            job.dirty = true;
-        }
-        BlockState baseNow = level.getBlockState(scafBase);
-        boolean baseReady = baseNow.is(Blocks.SCAFFOLDING) || !baseNow.getCollisionShape(level, scafBase).isEmpty();
-        if (!baseReady) {
-            return;
-        }
+        if (overhead != null && !dealWithBlocker(level, bot, job, overhead, true)) return false;
         BlockPos above = scafBase.above();
-        if (level.getBlockState(above).isAir() && level.getBlockState(above.above()).isAir()) {
-            level.setBlock(above, Blocks.SCAFFOLDING.defaultBlockState(), 3);
-            markSaveGuardBlock(job, level, above);
-            job.tempScaffolding.add(above.immutable());
-            job.dirty = true;
-            bot.setPos(scafBase.getX() + 0.5, above.getY() + 0.05, scafBase.getZ() + 0.5);
-            bot.setDeltaMovement(Vec3.ZERO);
-            bot.fallDistance = 0.0f;
-            level.playSound(null, above, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.35f, 1.4f);
-            level.sendParticles(ParticleTypes.CLOUD, above.getX() + 0.5, above.getY() + 0.5, above.getZ() + 0.5, 4, 0.2, 0.2, 0.2, 0.01);
-            HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] BUILDER_SCAFFOLD {} y={}", job.botName, above.getY());
-        }
+        if (!level.getBlockState(above).isAir() || !level.getBlockState(above.above()).isAir()) return false;
+        if (baseNow.isAir()) putScaffold(level, job, scafBase);
+        putScaffold(level, job, above);
+        stepOnto(bot, level, new Vec3(scafBase.getX() + 0.5, above.getY() + 0.05, scafBase.getZ() + 0.5));
+        HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] BUILDER_SCAFFOLD {} y={}", job.botName, above.getY());
+        return true;
     }
+
+    /** What vanilla asks for: another scaffold, or a block whose whole top is firm. */
+    private static boolean carriesScaffold(ServerLevel level, BlockPos pos) {
+        BlockState st = level.getBlockState(pos);
+        return st.is(Blocks.SCAFFOLDING) || st.isFaceSturdy(level, pos, Direction.UP);
+    }
+
+    private void putScaffold(ServerLevel level, ActiveJob job, BlockPos pos) {
+        level.setBlock(pos, Blocks.SCAFFOLDING.defaultBlockState(), 3);
+        markSaveGuardBlock(job, level, pos);
+        job.tempScaffolding.add(pos.immutable());
+        job.dirty = true;
+    }
+
+    private static void stepOnto(ServerPlayer bot, ServerLevel level, Vec3 at) {
+        bot.setPos(at.x, at.y, at.z);
+        bot.setDeltaMovement(Vec3.ZERO);
+        bot.fallDistance = 0.0f;
+        level.playSound(null, BlockPos.containing(at), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.35f, 1.4f);
+        level.sendParticles(ParticleTypes.CLOUD, at.x, at.y + 0.45, at.z, 4, 0.2, 0.2, 0.2, 0.01);
+    }
+
+    /**
+     * Where he stands he does not get at the block: he takes the nearest place from which he does, firm ground or a
+     * scaffold set up on firm ground. False when there is none.
+     */
+    private boolean takePerch(ServerPlayer bot, ServerLevel level, ActiveJob job, BlockPos target) {
+        BlockPos best = null;
+        int bestColumn = 0;
+        double bestScore = Double.MAX_VALUE;
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                for (int dy = 2; dy >= -4; dy--) {
+                    BlockPos feet = target.offset(dx, dy, dz);
+                    if (feet.equals(target) || feet.above().equals(target) || !level.isLoaded(feet)
+                            || !HpSwimPolicy.isBuildOpInReach(Math.hypot(dx, dz), -dy - 0.5)
+                            || !isFreeForHim(level, feet) || !isFreeForHim(level, feet.above())) continue;
+                    int column = columnUnder(level, feet, target);
+                    if (column < 0) continue;
+                    double score = Vec3.atBottomCenterOf(feet).distanceTo(bot.position()) + column;
+                    if (score < bestScore && playerIn(level, bot, new AABB(feet).expandTowards(0, 1, 0).deflate(0.05)) == null) {
+                        best = feet;
+                        bestColumn = column;
+                        bestScore = score;
+                    }
+                }
+            }
+        }
+        if (best == null) return false;
+        for (int i = bestColumn; i >= 1; i--) {
+            if (!level.getBlockState(best.below(i)).is(Blocks.SCAFFOLDING)) putScaffold(level, job, best.below(i));
+        }
+        stepOnto(bot, level, new Vec3(best.getX() + 0.5, best.getY() + 0.05, best.getZ() + 0.5));
+        job.navSession.resetStuck();
+        job.navSession.resetPath();
+        HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] BUILDER_PERCH {} at ({},{},{}) scaffolds={}", job.botName, best.getX(), best.getY(), best.getZ(), bestColumn);
+        return true;
+    }
+
+    private static boolean isFreeForHim(ServerLevel level, BlockPos pos) {
+        BlockState st = level.getBlockState(pos);
+        return st.is(Blocks.SCAFFOLDING) || (st.getFluidState().isEmpty() && HumanPathfinder.isPassableCell(level, pos));
+    }
+
+    /** Scaffolds it takes to stand here: 0 on a floor, -1 when nothing firm is below within reach of a column. */
+    private static int columnUnder(ServerLevel level, BlockPos feet, BlockPos target) {
+        if (HumanPathfinder.isSolidSafeFloor(level, feet.below()) && !level.getBlockState(feet.below()).is(Blocks.SCAFFOLDING)) return 0;
+        for (int n = 1; n <= MAX_PERCH_COLUMN; n++) {
+            BlockPos p = feet.below(n);
+            if (carriesScaffold(level, p) && !level.getBlockState(p).is(Blocks.SCAFFOLDING)) return n - 1;
+            if (p.equals(target) || (!level.getBlockState(p).isAir() && !level.getBlockState(p).is(Blocks.SCAFFOLDING))) return -1;
+        }
+        return -1;
+    }
+
+    private static final int MAX_PERCH_COLUMN = 24;
 
     private void logWorkerInterrupted(ActiveJob job, String reason) {
         if ((tickCounter - job.lastInterruptLogTick) < 200L) {
