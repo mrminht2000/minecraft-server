@@ -353,6 +353,12 @@ messages:
   bed_leaving: "No bed, no home. I take the road again. Farewell, friends."
   bram_not_hired: "Speak to Master Cedric to hire Bram first.\nCedric: {where}"
   bram_busy_other: "Bram is on another adventurer's project. Call him again once it is done."
+  only_employer: "Only {owner}, who hired me, or an operator can end this contract."
+  together_on: "Play together is ON: hired NPCs, their chests, villagers and buildings are everybody's."
+  together_off: "Play together is OFF: each player has his own NPCs, chests, villagers and buildings."
+  together_ops_only: "Only an operator can change this. '!npc together' shows how it stands."
+  together_failed: "The server did not confirm the change. Nothing changed; try again in a moment."
+  together_help: "!npc together [on|off] shows or changes whether all players share the hired NPCs."
   bram_contract_ended: "Bram's contract ended. Visit Master Cedric to hire him again."
   special_deal_unlocked: "✦ {npc} offers {item} today. Ask in chat to buy it."
   vip_unlocked: "✦ {npc} opened secret stock for you. Ask in chat to buy."
@@ -361,6 +367,8 @@ messages:
   ops_only_summon: "Only server operators may summon NPCs manually."
 
   # --- Hired workers (Mira, Tomas, Odette, Dorin, Kestrel): spoken lines, never raw server replies ---
+  worker_only_employer: "Only {owner}, who hired me, or an operator can end our contract. 'Pause' works for all."
+  worker_cave_with_other: "I am caving with {owner} now. Ask me again when we are back."
   worker_offer_mira: "I know Mira: she sorts a storehouse, {rate} stacks per Emerald.\nYou mark the zone and choose her pay chest. Shall I send for her?"
   worker_offer_tomas: "Tomas tends fields: {rate} crops per Emerald, or {animals} animals fed.\nYou mark the field and choose his pay chest. Shall I send for him?"
   worker_offer_dorin: "Dorin digs tunnels, {rate} blocks per Emerald. You choose the way and his pay chest.\nHe also goes caving with you. Shall I send for him?"

@@ -77,7 +77,7 @@ class NextStepsMixin:
         giver = await self._task_giver(p, near, traitor)
         if giver:
             add("redeem" if traitor else "task_new", giver)
-        if not traitor and not contracts and p_key not in self.active_builders:
+        if not traitor and not contracts and not self._bram_boss(player):
             for hireling, merchant in _HIRED_THROUGH.items():
                 if (
                     merchant in near and hireling != "companion" and self._takes_work(hireling)

@@ -78,7 +78,9 @@ def group_weights(recent: list[bool], groups: list[str]) -> list[int]:
     return [row[GROUPS.index(g)] for g in groups]
 
 
-def kill_verdicts(shares: dict[str, Any] | None, killer: str | None, mode: str) -> list[tuple[str, str, float]]:
+def kill_verdicts(
+    shares: dict[str, Any] | None, killer: str | None, mode: str, *, together: bool = False
+) -> list[tuple[str, str, float]]:
     """(player, "full"/"half"/"little", credit for his rank) of everybody who had a part in this kill, the one who struck
     last first. Without shares (an older mod), or when the last or most blows were nobody's, the mod's MODE decides."""
     own, ally, total = {}, {}, 0.0
@@ -94,7 +96,7 @@ def kill_verdicts(shares: dict[str, Any] | None, killer: str | None, mode: str) 
     out = []
     for p in sorted({*own, *ally}, key=lambda p: (p != shares["last"], -own.get(p, 0.0))):
         loot = (own.get(p, 0.0) + ally.get(p, 0.0) / 2) / total
-        portion = "full" if loot >= FULL_SHARE else "half" if loot >= HALF_SHARE else "little"
+        portion = "full" if loot >= (HALF_SHARE if together else FULL_SHARE) else "half" if loot >= HALF_SHARE else "little"
         out.append((p, portion, own.get(p, 0.0) / fought))
     return out
 
@@ -250,7 +252,7 @@ class RankMixin:
             return []
         if not active.is_bandit:
             return kill_verdicts(None, killer, mode)
-        verdicts = kill_verdicts(shares, killer, mode)
+        verdicts = kill_verdicts(shares, killer, mode, together=self.together)
         out = []
         for p, portion, credit in verdicts:
             if await self._was_spared(active.npc_id, p):

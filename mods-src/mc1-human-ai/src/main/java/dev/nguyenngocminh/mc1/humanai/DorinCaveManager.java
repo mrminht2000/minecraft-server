@@ -167,8 +167,13 @@ public final class DorinCaveManager {
 
     /** The employer when he can be served now: online, alive and in the Overworld or the Nether. Else null. */
     static ServerPlayer reachableOwner(HumanAiManager manager, MinecraftServer server, WorkerContractManager.WorkerContract c) {
-        ServerPlayer p = manager.findOnlinePlayer(server, c.ownerName);
+        ServerPlayer p = manager.findOnlinePlayer(server, companionOf(c));
         return p != null && !p.isRemoved() && p.isAlive() && !p.isSpectator() && CavePolicy.isCaveWorld(dimOf(p)) ? p : null;
+    }
+
+    /** Whom he goes caving with: his employer, or the friend who asked him this time. */
+    private static String companionOf(WorkerContractManager.WorkerContract c) {
+        return c.caveWith.isEmpty() ? c.ownerName : c.caveWith;
     }
 
     private static String dimOf(Entity e) {
@@ -187,20 +192,22 @@ public final class DorinCaveManager {
     }
 
     private static void event(WorkerContractManager.WorkerContract c, String what, String args) {
-        HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] DORIN_CAVE {} {} {} {}", c.workerId, c.ownerName, what, args);
+        HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] DORIN_CAVE {} {} {} {}", c.workerId, companionOf(c), what, args);
     }
 
     // ------------------------------------------------------------------ orders from the director
 
     /** Charges the fee and starts or extends the trip in one tick. */
-    public String start(MinecraftServer server, String id, int minutes, int fee, boolean paid) {
+    public String start(MinecraftServer server, String id, int minutes, int fee, boolean paid, String with) {
         WorkerContractManager wm = manager.getWorkerManager();
         WorkerContractManager.WorkerContract c = contract(id);
         if (c == null) return "ERR not_found";
         if (!CavePolicy.validMinutes(minutes) || fee < 1) return "ERR cave_bad_time";
         if (!CavePolicy.fitsLimit(c.caveTicksLeft, minutes)) return "ERR cave_too_long";
         if ("traitor".equals(c.pauseReason)) return "ERR traitor";
-        ServerPlayer owner = manager.findOnlinePlayer(server, c.ownerName);
+        String friend = with == null || PlayTogether.keepsApart(c.ownerName, with) || with.equalsIgnoreCase(c.ownerName) ? "" : with;
+        if (c.caveTicksLeft > 0 && !friend.equalsIgnoreCase(c.caveWith)) return "ERR cave_busy"; // out with somebody else
+        ServerPlayer owner = manager.findOnlinePlayer(server, friend.isEmpty() ? c.ownerName : friend);
         if (owner == null) return "ERR player_offline";
         if (!CavePolicy.isCaveWorld(dimOf(owner))) return "ERR cave_world";
         if (c.caveTicksLeft <= 0 && wm.servesAnother(c)) return "ERR cave_busy";
@@ -218,6 +225,7 @@ public final class DorinCaveManager {
             if (res.startsWith("ERR")) return res;
         }
         if (c.caveTicksLeft <= 0) {
+            c.caveWith = friend;
             c.caveDim = "";
             c.caveEntry = null;
             wm.waitForCave(c, 0L);

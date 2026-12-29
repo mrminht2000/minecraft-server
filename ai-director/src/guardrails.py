@@ -616,7 +616,7 @@ class GuardedActionExecutor:
                 return GuardedResult(True, f"{label.title()} lies ~{dist} blocks{bearing} (X≈{tx}, Z≈{tz}) — follow the Golden Guidance of Grace!")
             return GuardedResult(False, "No such landmark could be sensed in this dimension.")
 
-        # 7b. Celestial Guiding Trail: NPCs get 20 TPS golden beam; OTHER PLAYERS get direction + ~100m rounded distance ONLY (P5 privacy!)
+        # 7b. Celestial Guiding Trail: NPCs get 20 TPS golden beam; OTHER PLAYERS get direction + ~100m rounded distance ONLY (P5 privacy!) unless all play together
         if tool == "guide_trail":
             raw_target = str(args.get("target", "")).strip().lstrip("@").lower()
             if not raw_target or not live_world or not live_world.get("player_pos"):
@@ -641,7 +641,7 @@ class GuardedActionExecutor:
                         break
             if not found:
                 return GuardedResult(False, f"No soul named '{raw_target}' walks the realm right now.")
-            if is_other_player:
+            if is_other_player and not live_world.get("together"):
                 if found["dim"] != pdim:
                     dim_lbl = found["dim"].split(":")[-1].replace("_", " ").title()
                     return GuardedResult(True, f"{found['name']} currently walks the {dim_lbl}.")

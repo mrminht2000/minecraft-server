@@ -44,6 +44,7 @@ class WorkerServer(FakeRcon):
         self.knows_caving = True  # False: a server mod from before Dorin went caving
         self.knows_bonds = True  # False: a server mod from before workers knew their employers
         self.bonds: dict[str, int] = {}  # "type:owner" -> Emeralds paid
+        self.together = False  # as the director told it last
         self.cave = {"fee": 0, "paid": 0, "ore": 0, "torches": 0, "bond": 10, "free": "true"}
 
     async def command(self, cmd: str) -> str:
@@ -96,6 +97,10 @@ class WorkerServer(FakeRcon):
         words = cmd.split()
         handler = getattr(self, f"_{words[1]}", None)
         return handler(words[2:], cmd) if handler else None
+
+    def _together(self, w: list[str], cmd: str) -> str:
+        self.together = w == ["true"] if w else self.together
+        return f"TOGETHER {str(self.together).lower()}"
 
     # -- humanai worker ...
     def _worker(self, w: list[str], cmd: str) -> str:
@@ -224,7 +229,7 @@ class WorkerServer(FakeRcon):
             return "ERR same_as_pay"
         if role == "pay" and any(o["chests"].get("drop") == at for o in crew):
             return "ERR same_as_drop"
-        if any(at in o["chests"].values() for o in crew if o["owner"] != c["owner"]):
+        if not self.together and any(at in o["chests"].values() for o in crew if o["owner"] != c["owner"]):
             return "ERR claimed_by:other"
         plain, more = role.rstrip("+"), role.endswith("+")
         key = f"{plain}+{len(c['chests'])}" if more and plain in c["chests"] else plain  # one more, or the first
@@ -297,6 +302,8 @@ class WorkerServer(FakeRcon):
                 return f"ERR insufficient_funds need={fee} have={c['funds']}"
             c["funds"] -= 0 if paid else fee
             c["cave"] += minutes
+            if len(w) > 5:
+                c["cavewith"] = w[5]
             trip.update(fee=trip["fee"] + fee, paid=trip["paid"] + minutes, torches=trip["torches"] + minutes // 20 * 128)
             return f"CAVE_STARTED id={c['id']} minutes={c['cave']}"
         order = w[2]

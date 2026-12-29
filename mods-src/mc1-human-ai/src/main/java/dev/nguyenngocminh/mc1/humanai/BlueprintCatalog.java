@@ -105,8 +105,12 @@ public final class BlueprintCatalog {
                 for (Map.Entry<String, Long> file : there.entrySet()) {
                     Drawn known = designs.get(file.getKey());
                     if (known != null && known.stamp() == file.getValue()) continue;
-                    Design design = builder.describe(server.overworld(), file.getKey());
-                    if (design != null) designs.put(file.getKey(), new Drawn(file.getValue(), design));
+                    try {
+                        Design design = builder.describe(server.overworld(), file.getKey());
+                        if (design != null) designs.put(file.getKey(), new Drawn(file.getValue(), design));
+                    } catch (Exception ex) { // the others are still drawn
+                        HumanAiManager.LOGGER.warn("[MC1-HUMAN-AI] Catalogue not complete: {} {}", file.getKey(), ex.toString());
+                    }
                 }
             } catch (Exception ex) {
                 HumanAiManager.LOGGER.warn("[MC1-HUMAN-AI] Catalogue not complete: {}", ex.toString());

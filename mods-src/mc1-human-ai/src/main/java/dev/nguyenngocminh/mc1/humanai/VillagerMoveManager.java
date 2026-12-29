@@ -145,7 +145,7 @@ public final class VillagerMoveManager {
         ServerPlayer player = manager.findOnlinePlayer(server, playerName);
         if (c == null) return "ERR not_found_or_not_odette";
         if (player == null) return "ERR player_offline";
-        if (!c.ownerLower.equals(player.getScoreboardName().toLowerCase(Locale.ROOT))) return "ERR not_found";
+        if (PlayTogether.keepsApart(c.ownerLower, player.getScoreboardName())) return "ERR not_found";
         if ("traitor".equals(c.pauseReason)) return "ERR traitor";
         if (!c.villagerMoves.isEmpty()) return "ERR move_busy";
         Choice choice = choices.get(player.getUUID());
@@ -239,7 +239,7 @@ public final class VillagerMoveManager {
         WorkerContractManager.WorkerContract mine = contract(choice.contractId);
         BlockPos at = villager.blockPosition();
         for (WorkerContractManager.WorkerContract c : manager.getWorkerManager().allContracts()) {
-            if (mine == null || c.ownerLower.equals(mine.ownerLower) || !"odette".equals(c.workerType) || !c.dimId.equals(dimOf(player))) continue;
+            if (mine == null || !PlayTogether.keepsApart(c.ownerLower, mine.ownerLower) || !"odette".equals(c.workerType) || !c.dimId.equals(dimOf(player))) continue;
             if (c.zoneMin != null && c.zoneMax != null && new AABB(c.zoneMin).minmax(new AABB(c.zoneMax)).contains(Vec3.atCenterOf(at))) {
                 return "That villager trades for " + c.ownerName + ".";
             }
