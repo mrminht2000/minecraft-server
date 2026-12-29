@@ -245,6 +245,7 @@ public final class H0WorkerPolicy {
             case "stock" -> List.of("For Sale", worker);
             case "supply" -> List.of("Supply", worker);
             case "output" -> List.of("Mined Goods", worker);
+            case "seeds" -> List.of("For Sowing", worker);
             default -> List.of("Harvest", worker);
         };
     }

@@ -13,12 +13,12 @@ public final class H6BramPolicy {
     public static final int BUILD_MAX_WIDTH = 96, BUILD_MAX_HEIGHT = 72, BUILD_MAX_OPS = 80_000;
     public static final int MOVE_MAX_WIDTH = 32, MOVE_MAX_HEIGHT = 24, MOVE_MAX_OPS = 6_000;
 
-    /** Name a blueprint is asked for by: "Old Mansion.nbt" is old_mansion. */
     /** Both corners at one height mark the ground around a hill: the hill is meant, 8 blocks up as with "flatten 40x40". */
     public static int flattenTop(int floorY, int topY) {
         return topY == floorY ? floorY + 8 : topY;
     }
 
+    /** Name a blueprint is asked for by: "Old Mansion.nbt" is old_mansion. */
     public static String blueprintSlug(String name) {
         if (name == null) return "";
         String n = name.trim().toLowerCase(java.util.Locale.ROOT);
@@ -52,6 +52,14 @@ public final class H6BramPolicy {
             case "flatten", "blueprint", "bridge" -> true;
             default -> false;
         };
+    }
+
+    /** Seconds between two requests to step aside. */
+    public static final long STEP_ASIDE_TICKS = 200L;
+
+    /** A block that would stand in a player is put off behind the others. False: only such blocks are left, so he waits. */
+    public static boolean putsOff(boolean anyOrder, int putOffInARow, int left) {
+        return anyOrder && putOffInARow < left;
     }
 
     private H6BramPolicy() {}

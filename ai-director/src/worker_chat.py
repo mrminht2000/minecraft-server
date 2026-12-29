@@ -386,6 +386,7 @@ _CHEST_ROLES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("supply", ("supply chest", "supply", "supplies", "vật tư")),
     ("output", ("output chest", "output", "mined goods", "you dig", "you mine", "đầu ra", "đồ đào")),
     ("produce", ("produce chest", "produce", "harvest chest", "nông sản")),
+    ("seeds", ("seed chest", "seeds", "poisonous potato", "poisonous potatoes", "hạt giống", "khoai độc", "khoai tây độc")),
 )
 
 
@@ -509,6 +510,27 @@ def chest_role_named(message: str, work: str) -> str:
     text = strip_tags(message)
     named = next((role for role, words in _CHEST_ROLES if mentions(text, *words)), "")
     return named or ("pay" if mentions(text, *_PAY_WORDS) else work if mentions(text, *_WORK_WORDS) else "")
+
+
+_ADDS_CHEST = re.compile(
+    r"\b(?:too|also|as well|besides|additional|extra|second|third|one more)\b|\b(?:add|another) (?:\w+ ){0,2}?(?:chest|barrel|box)\b"
+)
+_THIS_CHEST = re.compile(r"\b(?:this|that|here|nay|do|kia|day)\b")
+
+
+def adds_chest(message: str) -> bool:
+    """ "this chest too", "dùng thêm rương này", "place another chest here": one more chest for a role that has one already."""
+    text = strip_tags(message)
+    plain = _clean(text)
+    if not is_chest_order(text) or mentions(text, *_NOT_HIS_CHEST) or not _THIS_CHEST.search(plain):
+        return False
+    if not mentions(text, *_CHEST_WORDS) and not re.search(r"\b(?:this|that) one\b|\bcai (?:nay|do|kia)\b", plain):
+        return False
+    if mentions(text, "change", "switch", "swap", "replace", "instead", "đổi", "thay", "chuyển"):
+        return False
+    if mentions(text, "put", "store", "keep", "bỏ", "cất") and not parse_chest_role(text):
+        return False  # "I also put wood in this chest" is news
+    return bool(_ADDS_CHEST.search(plain)) or mentions(text, "thêm", "nữa", "cũng")
 
 
 _MATERIAL_WORDS = ("material", "materials", "supply", "supplies", "build with", "building", "vật liệu", "nguyên liệu", "vật tư", "đồ xây", "làm việc", "work")

@@ -10,7 +10,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -352,11 +351,7 @@ public final class DorinCaveManager {
         }
         if (!c.caveOreOwed) return true;
         ServerLevel lvl = WorkerContractManager.resolveLevelPublic(server, c.dimId);
-        Container chest = WorkerContractManager.openChest(lvl, c.dorinOutputChest);
-        if (chest != null) {
-            WorkerContractManager.markChest(lvl, c.dorinOutputChest);
-            WorkerContractManager.depositEscrow(c.escrow, chest);
-        }
+        WorkerContractManager.putAway(lvl, c.chests("output"), c.escrow);
         ServerPlayer owner = reachableOwner(manager, server, c);
         int given = owner == null ? 0 : handOver(c, owner, false, true);
         if (given > 0) event(c, "gave", String.valueOf(given));
@@ -467,7 +462,7 @@ public final class DorinCaveManager {
     private void lookAfterStores(MinecraftServer server, WorkerContractManager.WorkerContract c, Trip t, ServerPlayer owner, ServerPlayer bot) {
         if (torchCount(c) == 0) {
             ServerLevel home = WorkerContractManager.resolveLevelPublic(server, c.dimId);
-            for (int i = 0; i < 16 && DorinMinerManager.takeOne(home, c.supplyChestPos, st -> st.is(Items.TORCH)); i++) {
+            for (int i = 0; i < 16 && DorinMinerManager.takeOne(home, c.chests("supply"), st -> st.is(Items.TORCH)); i++) {
                 c.escrow.add(new ItemStack(Items.TORCH));
             }
         }

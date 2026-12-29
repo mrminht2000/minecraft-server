@@ -390,7 +390,7 @@ public final class TomasFarmManager {
         TomasState st = states.computeIfAbsent(c.id, k -> new TomasState());
         ServerPlayer bot = manager.findOnlinePlayer(server, c.workerId);
         if (bot != null && bot.level() != lvl) return false;
-        if (!c.useBoneMeal || c.supplyChestPos == null) {
+        if (!c.useBoneMeal || c.chests("supply").isEmpty()) {
             st.bonemealQueue.clear();
         }
 
@@ -577,13 +577,15 @@ public final class TomasFarmManager {
         st.emptySoil.clear();
         st.plantedFields.clear();
         st.sowSeed = null;
-        Container supply = resolveContainer(lvl, c.supplyChestPos);
-        for (int i = 0; supply != null && i < supply.getContainerSize(); i++) {
-            ItemStack is = supply.getItem(i);
-            if (is.isEmpty()) continue;
-            st.supplyItems.add(is.getItem());
-            if (st.sowSeed == null && H2TomasPolicy.isSowable(BuiltInRegistries.ITEM.getKey(is.getItem()).toString())) {
-                st.sowSeed = is.getItem();
+        for (BlockPos chest : seedSources(c)) {
+            Container supply = resolveContainer(lvl, chest);
+            for (int i = 0; supply != null && i < supply.getContainerSize(); i++) {
+                ItemStack is = supply.getItem(i);
+                if (is.isEmpty()) continue;
+                st.supplyItems.add(is.getItem());
+                if (st.sowSeed == null && H2TomasPolicy.isSowable(BuiltInRegistries.ITEM.getKey(is.getItem()).toString())) {
+                    st.sowSeed = is.getItem();
+                }
             }
         }
         st.fieldIdx = 0;
@@ -611,7 +613,7 @@ public final class TomasFarmManager {
             bareField = true;
             if (st.sowSeed != null) st.replantQueue.addAll(e.getValue());
         }
-        boolean seedMissing = bareField && st.sowSeed == null && (c.supplyChestPos == null || lvl.isLoaded(c.supplyChestPos));
+        boolean seedMissing = bareField && st.sowSeed == null && seedSources(c).stream().allMatch(lvl::isLoaded);
         if (seedMissing && !st.seedMissed) wm.reportReason(c, "no_seed", null);
         st.seedMissed = seedMissing;
         boolean upkeep = !st.replantQueue.isEmpty() || !st.bonemealQueue.isEmpty();
@@ -864,9 +866,7 @@ public final class TomasFarmManager {
         // Consume 1 seed/item from harvest drops (or supply chest) to replant
         if (replantSeed != null) {
             boolean took = consumeOneFromList(drops, replantSeed);
-            if (!took && c.supplyChestPos != null && lvl.isLoaded(c.supplyChestPos)) {
-                took = takeItemFromChest(lvl, c.supplyChestPos, replantSeed, 1);
-            }
+            if (!took) took = takeFromAny(lvl, seedSources(c), replantSeed);
             if (!took) {
                 replantState = Blocks.AIR.defaultBlockState();
             }
@@ -931,16 +931,15 @@ public final class TomasFarmManager {
             TomasState st
     ) {
         if (c.escrow.isEmpty()) return true;
-        BlockPos destPos = c.produceChestPos != null ? c.produceChestPos : c.payChestPos;
-        if (destPos != null && !lvl.isLoaded(destPos)) return false;
-        Container cont = resolveContainer(lvl, destPos);
-        if (cont == null) {
-            wm.stopWithReason(c, "produce_missing", destPos);
+        putSeedsApart(lvl, c);
+        List<BlockPos> chests = c.harvestChests();
+        String left = WorkerContractManager.putAway(lvl, chests, c.escrow);
+        if ("wait".equals(left)) return false;
+        if ("missing".equals(left)) {
+            wm.stopWithReason(c, "produce_missing", chests.isEmpty() ? null : chests.get(0));
             return false;
         }
-        markContainer(lvl, destPos);
-        WorkerContractManager.depositEscrow(c.escrow, cont);
-        if (!c.escrow.isEmpty()) {
+        if ("full".equals(left)) {
             c.paused = true;
             c.pauseReason = "produce_full";
             c.dirty = true;
@@ -957,18 +956,44 @@ public final class TomasFarmManager {
         return true;
     }
 
+    /** Seeds and poisonous potatoes, when the owner chose a chest for them. What finds no room there goes with the harvest. */
+    private static void putSeedsApart(ServerLevel lvl, WorkerContractManager.WorkerContract c) {
+        List<BlockPos> chests = c.chests("seeds");
+        if (chests.isEmpty()) return;
+        ItemEscrow seeds = new ItemEscrow();
+        for (ItemStack is : c.escrow.drainAll()) {
+            (H2TomasPolicy.goesWithSeeds(BuiltInRegistries.ITEM.getKey(is.getItem()).toString()) ? seeds : c.escrow).add(is);
+        }
+        try {
+            WorkerContractManager.putAway(lvl, chests, seeds);
+        } finally {
+            for (ItemStack is : seeds.drainAll()) c.escrow.add(is);
+        }
+    }
+
+    /** Where he takes seeds from: the supply chests, then those he puts harvested seeds into. */
+    private static List<BlockPos> seedSources(WorkerContractManager.WorkerContract c) {
+        List<BlockPos> out = c.chests("supply");
+        out.addAll(c.chests("seeds"));
+        return out;
+    }
+
+    private static boolean takeFromAny(ServerLevel lvl, List<BlockPos> chests, Item item) {
+        return chests.stream().anyMatch(p -> takeItemFromChest(lvl, p, item, 1));
+    }
+
     private void tryReplantEmptyFarmland(ServerLevel lvl, WorkerContractManager.WorkerContract c, TomasState st, BlockPos pos) {
         if (!lvl.isLoaded(pos) || !lvl.getBlockState(pos).isAir() || !lvl.getBlockState(pos.below()).is(Blocks.FARMLAND)) {
             return;
         }
-        if (c.supplyChestPos == null || !lvl.isLoaded(c.supplyChestPos)) return;
+        List<BlockPos> sources = seedSources(c);
         boolean besideCrop = false;
         for (Direction d : Direction.Plane.HORIZONTAL) {
             Block nb = lvl.getBlockState(pos.relative(d)).getBlock();
             if (nb instanceof CropBlock cb) {
                 besideCrop = true;
                 Item seed = seedForCrop(nb);
-                if (seed != null && takeItemFromChest(lvl, c.supplyChestPos, seed, 1)) {
+                if (seed != null && takeFromAny(lvl, sources, seed)) {
                     lvl.setBlockAndUpdate(pos, cb.getStateForAge(0));
                     SaveGuard.markBlock(lvl, pos);
                     return;
@@ -977,7 +1002,7 @@ public final class TomasFarmManager {
         }
         // First plant of a bare field
         Block crop = besideCrop ? null : cropForSeed(st.sowSeed);
-        if (crop != null && takeItemFromChest(lvl, c.supplyChestPos, st.sowSeed, 1)) {
+        if (crop != null && takeFromAny(lvl, sources, st.sowSeed)) {
             lvl.setBlockAndUpdate(pos, crop.defaultBlockState());
             SaveGuard.markBlock(lvl, pos);
         }
@@ -992,13 +1017,13 @@ public final class TomasFarmManager {
     }
 
     private void tryApplyBoneMeal(ServerLevel lvl, WorkerContractManager.WorkerContract c, TomasState st, BlockPos pos) {
-        if (!lvl.isLoaded(pos) || c.supplyChestPos == null || !lvl.isLoaded(c.supplyChestPos)) return;
+        if (!lvl.isLoaded(pos)) return;
         BlockState bs = lvl.getBlockState(pos);
         String id = BuiltInRegistries.BLOCK.getKey(bs.getBlock()).toString().toLowerCase(Locale.ROOT);
         if (!H2TomasPolicy.isBonemealEligibleCrop(id)) return;
         if (!(bs.getBlock() instanceof BonemealableBlock bb)) return;
         if (!bb.isValidBonemealTarget(lvl, pos, bs, BonemealSource.INTERACTION)) return;
-        if (!takeItemFromChest(lvl, c.supplyChestPos, Items.BONE_MEAL, 1)) {
+        if (!takeFromAny(lvl, c.chests("supply"), Items.BONE_MEAL)) {
             st.bonemealQueue.clear(); // none left: do not walk the whole field for nothing
             return;
         }
@@ -1026,8 +1051,8 @@ public final class TomasFarmManager {
         for (Animal a : lvl.getEntitiesOfClass(Animal.class, pen)) {
             bySpecies.computeIfAbsent(a.getType(), k -> new ArrayList<>()).add(a);
         }
-        BlockPos foodChest = c.produceChestPos != null ? c.produceChestPos : c.supplyChestPos;
-        if (foodChest == null || !lvl.isLoaded(foodChest)) return false;
+        List<BlockPos> foodChests = c.chests("produce").isEmpty() ? c.chests("supply") : c.chests("produce");
+        foodChests.addAll(c.chests("seeds"));
 
         boolean fed = false;
         for (Map.Entry<EntityType<?>, List<Animal>> e : bySpecies.entrySet()) {
@@ -1043,7 +1068,7 @@ public final class TomasFarmManager {
             if (ready.size() < 2
                     || !H2TomasPolicy.canFeedSpecies(c.feedingAllowed, list.size(), inLove, c.penSpeciesCap)) continue;
             Animal sample = ready.get(0);
-            Item food = findBreedFoodInChest(lvl, foodChest, sample, st);
+            Item food = findBreedFood(lvl, foodChests, sample, st);
             if (food == null) continue;
             if (checkOnly) return true;
 
@@ -1057,7 +1082,7 @@ public final class TomasFarmManager {
                     }
                     c.feedUnitsRemaining = perEm;
                 }
-                if (!takeItemFromChest(lvl, foodChest, food, 1)) break;
+                if (!takeFromAny(lvl, foodChests, food)) break;
                 ready.get(i).setInLove(null);
                 fed = true;
                 c.feedUnitsRemaining -= 1;
@@ -1069,16 +1094,15 @@ public final class TomasFarmManager {
         return fed;
     }
 
-    private Item findBreedFoodInChest(ServerLevel lvl, BlockPos chestPos, Animal animal, TomasState st) {
-        Container cont = resolveContainer(lvl, chestPos);
-        if (cont == null) {
-            return null;
-        }
+    private Item findBreedFood(ServerLevel lvl, List<BlockPos> chests, Animal animal, TomasState st) {
         Map<Item, Integer> totals = new HashMap<>();
-        for (int i = 0; i < cont.getContainerSize(); i++) {
-            ItemStack is = cont.getItem(i);
-            if (!is.isEmpty() && animal.isFood(is)) {
-                totals.merge(is.getItem(), is.getCount(), Integer::sum);
+        for (BlockPos chest : chests) {
+            Container cont = resolveContainer(lvl, chest);
+            for (int i = 0; cont != null && i < cont.getContainerSize(); i++) {
+                ItemStack is = cont.getItem(i);
+                if (!is.isEmpty() && animal.isFood(is)) {
+                    totals.merge(is.getItem(), is.getCount(), Integer::sum);
+                }
             }
         }
         for (Map.Entry<Item, Integer> e : totals.entrySet()) {
@@ -1172,8 +1196,8 @@ public final class TomasFarmManager {
     private void forceFieldChunks(ServerLevel lvl, WorkerContractManager.WorkerContract c) {
         if (lvl == null || forcingSuspended) return;
         List<Long> chestChunks = new ArrayList<>();
-        for (BlockPos chest : new BlockPos[]{c.payChestPos, c.produceChestPos, c.supplyChestPos}) {
-            if (chest != null) chestChunks.add(H2TomasPolicy.chunkKey(chest.getX() >> 4, chest.getZ() >> 4));
+        for (BlockPos chest : c.allChests()) {
+            chestChunks.add(H2TomasPolicy.chunkKey(chest.getX() >> 4, chest.getZ() >> 4));
         }
         List<Long> wanted = H2TomasPolicy.chunksToHold(c.farmFields, chestChunks);
 

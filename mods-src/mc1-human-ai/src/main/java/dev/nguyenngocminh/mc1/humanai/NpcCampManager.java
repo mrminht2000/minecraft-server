@@ -16,7 +16,9 @@ import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.WallBlock;
+import net.minecraft.world.Container;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -136,6 +138,73 @@ public final class NpcCampManager {
         }
     }
 
+    /**
+     * Takes down every camp, stall and shrine that stands at least partly in this box, also one left over from a server
+     * that crashed: nobody remembers that one, so it is known by its shape. Returns how many went.
+     */
+    public int clearInside(ServerLevel level, BlockPos a, BlockPos b) {
+        BlockPos min = BlockPos.min(a, b), max = BlockPos.max(a, b);
+        int gone = 0;
+        for (ActiveCamp camp : new ArrayList<>(camps.values())) {
+            if (camp.level != level || camp.blocks.stream().noneMatch(sb -> isInside(sb.pos, min, max))) continue;
+            camps.remove(camp.botKey);
+            restoreCamp(camp);
+            gone++;
+        }
+        for (int x = min.getX() - 2; x <= max.getX() + 2; x++) {
+            for (int z = min.getZ() - 2; z <= max.getZ() + 2; z++) {
+                if (!level.isLoaded(new BlockPos(x, min.getY(), z))) continue;
+                int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                for (int y = Math.min(top, max.getY() + 1); y >= Math.max(top - 5, min.getY() - 3); y--) {
+                    ActiveCamp left = leftover(level, new BlockPos(x, y, z), camps.values());
+                    if (left == null || left.blocks.stream().noneMatch(sb -> isInside(sb.pos, min, max))) continue;
+                    restoreCamp(left);
+                    gone++;
+                }
+            }
+        }
+        if (gone > 0) {
+            HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] CAMP_CLEARED {} between ({},{},{}) and ({},{},{})", gone,
+                    min.getX(), min.getY(), min.getZ(), max.getX(), max.getY(), max.getZ());
+        }
+        return gone;
+    }
+
+    private static boolean isInside(BlockPos p, BlockPos min, BlockPos max) {
+        return p.getX() >= min.getX() && p.getX() <= max.getX() && p.getY() >= min.getY() && p.getY() <= max.getY()
+                && p.getZ() >= min.getZ() && p.getZ() <= max.getZ();
+    }
+
+    /** The three plans as they are built, relative to the ground: the same code writes them down when there is no level. */
+    private static final List<List<SavedBlock>> PLANS = new ArrayList<>();
+    static {
+        for (int i = 0; i < 3; i++) PLANS.add(new ArrayList<>());
+        buildBanditCamp(null, BlockPos.ZERO, PLANS.get(0));
+        buildMerchantStall(null, BlockPos.ZERO, PLANS.get(1));
+        buildHeraldShrine(null, BlockPos.ZERO, PLANS.get(2));
+    }
+
+    /** A camp whose first block is at pos and of which four fifths still stand; null when there is none or an NPC still has it. */
+    private static ActiveCamp leftover(ServerLevel level, BlockPos pos, java.util.Collection<ActiveCamp> owned) {
+        BlockState first = level.getBlockState(pos);
+        if (first.isAir()) return null;
+        for (List<SavedBlock> plan : PLANS) {
+            if (!first.is(plan.get(0).placedBlock)) continue;
+            BlockPos base = pos.subtract(plan.get(0).pos);
+            List<SavedBlock> found = new ArrayList<>();
+            for (SavedBlock part : plan) {
+                BlockPos at = base.offset(part.pos);
+                if (level.getBlockState(at).is(part.placedBlock)) found.add(new SavedBlock(at, part.original, part.placedBlock));
+            }
+            if (found.size() * 5 < plan.size() * 4) continue;
+            if (owned.stream().anyMatch(c -> c.level == level && c.blocks.stream().anyMatch(sb -> sb.pos.equals(pos)))) continue;
+            // Somebody keeps things in it: then it is his by now
+            if (level.getBlockEntity(pos) instanceof Container cont && !cont.isEmpty()) continue;
+            return new ActiveCamp("", level, base, found, 0);
+        }
+        return null;
+    }
+
     private void restoreCamp(ActiveCamp camp) {
         // Restore in reverse order (top blocks first so lanterns/banners/torches don't pop as items!)
         for (int i = camp.blocks.size() - 1; i >= 0; i--) {
@@ -158,7 +227,7 @@ public final class NpcCampManager {
         }
     }
 
-    private void buildBanditCamp(ServerLevel level, BlockPos base, List<SavedBlock> placed) {
+    private static void buildBanditCamp(ServerLevel level, BlockPos base, List<SavedBlock> placed) {
         // Cozy outlaw campfire + oak log seat + fence post + lantern + hay bale
         tryPlace(level, base, Blocks.CAMPFIRE.defaultBlockState(), placed);
         tryPlace(level, base.offset(1, 0, 1), Blocks.OAK_LOG.defaultBlockState(), placed);
@@ -170,7 +239,7 @@ public final class NpcCampManager {
         }
     }
 
-    private void buildMerchantStall(ServerLevel level, BlockPos base, List<SavedBlock> placed) {
+    private static void buildMerchantStall(ServerLevel level, BlockPos base, List<SavedBlock> placed) {
         // Medieval wooden trading stall: 2 posts + striped canopy + counter barrel + lantern
         tryPlace(level, base.offset(0, 0, -1), Blocks.BARREL.defaultBlockState(), placed);
         tryPlace(level, base.offset(1, 0, -1), Blocks.CRAFTING_TABLE.defaultBlockState(), placed);
@@ -191,7 +260,7 @@ public final class NpcCampManager {
         }
     }
 
-    private void buildHeraldShrine(ServerLevel level, BlockPos base, List<SavedBlock> placed) {
+    private static void buildHeraldShrine(ServerLevel level, BlockPos base, List<SavedBlock> placed) {
         // Radiant Trial Herald pedestal (chiseled quartz + decorative yellow terracotta + soul lantern)
         if (tryPlace(level, base, Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState(), placed)) {
             if (tryPlace(level, base.above(), Blocks.CHISELED_SANDSTONE.defaultBlockState(), placed)) {
@@ -202,7 +271,8 @@ public final class NpcCampManager {
         tryPlace(level, base.offset(-1, 0, -1), Blocks.QUARTZ_PILLAR.defaultBlockState(), placed);
     }
 
-    private boolean tryPlace(ServerLevel level, BlockPos pos, BlockState state, List<SavedBlock> placed) {
+    private static boolean tryPlace(ServerLevel level, BlockPos pos, BlockState state, List<SavedBlock> placed) {
+        if (level == null) return placed.add(new SavedBlock(pos, Blocks.AIR.defaultBlockState(), state.getBlock()));
         BlockState existing = level.getBlockState(pos);
         if (!existing.isAir() && !existing.is(Blocks.SHORT_GRASS) && !existing.is(Blocks.TALL_GRASS) && !existing.is(Blocks.SNOW)) {
             return false;

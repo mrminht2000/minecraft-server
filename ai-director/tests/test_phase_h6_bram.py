@@ -385,7 +385,7 @@ class TestH6BramV2(unittest.IsolatedAsyncioTestCase):
                 self.assertIn(part, text)
             rc.log.clear()
             text, cmds = await turn("@bram yes")
-            self.assertEqual(cmds[-1], "start Bram P01 flatten grandmaster none north free")
+            self.assertEqual(cmds[-1], "start Bram P01 flatten grandmaster none north free 100")
             self.assertIn("No charge", text)
             self.assertEqual(inv["P01"], {"minecraft:emerald": 50})
             self.assertFalse(any("worker charge" in c or "refund" in c for c in rc.log), rc.log)

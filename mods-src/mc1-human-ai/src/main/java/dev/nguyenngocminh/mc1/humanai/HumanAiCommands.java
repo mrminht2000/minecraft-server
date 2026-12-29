@@ -995,6 +995,7 @@ public final class HumanAiCommands {
                                                                                             return res.startsWith("ERR") ? 0 : 1;
                                                                                         })
                                                                                         .then(Commands.literal("free")
+                                                                                                .then(Commands.argument("price", IntegerArgument.integer(0, 100000))
                                                                                                 .executes(ctx -> doReply(ctx.getSource(), manager.getBuilderManager().startFreeJob(
                                                                                                         ctx.getSource().getServer(),
                                                                                                         StringArgument.getString(ctx, "bot"),
@@ -1002,8 +1003,9 @@ public final class HumanAiCommands {
                                                                                                         StringArgument.getString(ctx, "mode"),
                                                                                                         StringArgument.getString(ctx, "tier"),
                                                                                                         StringArgument.getString(ctx, "blueprint"),
-                                                                                                        StringArgument.getString(ctx, "rotation")
-                                                                                                ))))
+                                                                                                        StringArgument.getString(ctx, "rotation"),
+                                                                                                        IntegerArgument.getInteger(ctx, "price")
+                                                                                                )))))
                                                                                         .then(Commands.argument("fee", IntegerArgument.integer(1, 100000))
                                                                                                 .then(Commands.argument("fromPack", BooleanArgument.bool())
                                                                                                         .executes(ctx -> doReply(ctx.getSource(), manager.getBuilderManager().startPaidJob(
@@ -1054,6 +1056,15 @@ public final class HumanAiCommands {
                                 .then(Commands.literal("supply")
                                         .then(Commands.argument("owner", StringArgument.word())
                                                 .executes(ctx -> reply(ctx.getSource(), manager.getBuilderManager().setSupplyChest(
+                                                        ctx.getSource().getServer(), StringArgument.getString(ctx, "owner"), false)))
+                                                .then(Commands.literal("also")
+                                                        .executes(ctx -> reply(ctx.getSource(), manager.getBuilderManager().setSupplyChest(
+                                                                ctx.getSource().getServer(), StringArgument.getString(ctx, "owner"), true))))
+                                        )
+                                )
+                                .then(Commands.literal("clearcamps")
+                                        .then(Commands.argument("owner", StringArgument.word())
+                                                .executes(ctx -> doReply(ctx.getSource(), manager.getBuilderManager().clearCampsNear(
                                                         ctx.getSource().getServer(), StringArgument.getString(ctx, "owner"))))
                                         )
                                 )
@@ -2053,6 +2064,15 @@ public final class HumanAiCommands {
                                             ctx.getSource().sendSuccess(() -> Component.literal(res), false);
                                             return res.startsWith("ERR") ? 0 : 1;
                                         }))))
+                .then(Commands.literal("glow")
+                        .then(Commands.argument("player", StringArgument.word())
+                                .executes(ctx -> doReply(ctx.getSource(), wm.glow(
+                                        ctx.getSource().getServer(), StringArgument.getString(ctx, "player"), null)))
+                                .then(Commands.argument("id", StringArgument.word())
+                                        .executes(ctx -> doReply(ctx.getSource(), wm.glow(
+                                                ctx.getSource().getServer(),
+                                                StringArgument.getString(ctx, "player"),
+                                                StringArgument.getString(ctx, "id")))))))
                 .then(Commands.literal("forget")
                         .then(Commands.argument("id", StringArgument.word())
                                 .then(Commands.argument("kind", StringArgument.word())

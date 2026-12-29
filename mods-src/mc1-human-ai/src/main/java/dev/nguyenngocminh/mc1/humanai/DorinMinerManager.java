@@ -368,11 +368,7 @@ public final class DorinMinerManager {
     }
 
     private static List<BlockPos> chestPositions(WorkerContractManager.WorkerContract c) {
-        List<BlockPos> out = new ArrayList<>(3);
-        if (c.payChestPos != null) out.add(c.payChestPos);
-        if (c.dorinOutputChest != null) out.add(c.dorinOutputChest);
-        if (c.supplyChestPos != null) out.add(c.supplyChestPos);
-        return out;
+        return new ArrayList<>(c.allChests());
     }
 
     /** Keeps his chests loaded while he works. Chunks somebody else already forced are never claimed, so never released. */
@@ -610,7 +606,7 @@ public final class DorinMinerManager {
             BlockPos torchPos = new BlockPos(step.floorX(), step.floorY(), step.floorZ());
             if (lvl.getBlockState(torchPos).isAir()
                     && lvl.getBlockState(torchPos.below()).isFaceSturdy(lvl, torchPos.below(), Direction.UP)) {
-                if (takeOne(lvl, c.supplyChestPos, st -> st.is(Items.TORCH))) {
+                if (takeOne(lvl, c.chests("supply"), st -> st.is(Items.TORCH))) {
                     putOwnBlock(lvl, wm, c, torchPos, Blocks.TORCH.defaultBlockState());
                 } else if (!c.dorinTorchWarned) {
                     c.dorinTorchWarned = true;
@@ -886,8 +882,8 @@ public final class DorinMinerManager {
             BlockState state
     ) {
         if (c.escrow.consumeOne(DorinMinerManager::isCobble).isEmpty()
-                && !takeOne(lvl, c.supplyChestPos, DorinMinerManager::isCobble)
-                && !takeOne(lvl, c.dorinOutputChest, DorinMinerManager::isCobble)) {
+                && !takeOne(lvl, c.chests("supply"), DorinMinerManager::isCobble)
+                && !takeOne(lvl, c.chests("output"), DorinMinerManager::isCobble)) {
             return stopForCobble(lvl, wm, c, rt, pos);
         }
         putOwnBlock(lvl, wm, c, pos, state);
@@ -919,7 +915,9 @@ public final class DorinMinerManager {
 
     private static boolean hasCobble(ServerLevel lvl, WorkerContractManager.WorkerContract c) {
         if (countCobbleInEscrow(c) > 0) return true;
-        for (BlockPos pos : new BlockPos[]{c.supplyChestPos, c.dorinOutputChest}) {
+        List<BlockPos> chests = c.chests("supply");
+        chests.addAll(c.chests("output"));
+        for (BlockPos pos : chests) {
             Container cont = openChest(lvl, pos);
             for (int i = 0; cont != null && i < cont.getContainerSize(); i++) {
                 if (isCobble(cont.getItem(i))) return true;
@@ -928,7 +926,11 @@ public final class DorinMinerManager {
         return false;
     }
 
-    static boolean takeOne(ServerLevel lvl, BlockPos chest, Predicate<ItemStack> wanted) {
+    static boolean takeOne(ServerLevel lvl, List<BlockPos> chests, Predicate<ItemStack> wanted) {
+        return chests.stream().anyMatch(chest -> takeOne(lvl, chest, wanted));
+    }
+
+    private static boolean takeOne(ServerLevel lvl, BlockPos chest, Predicate<ItemStack> wanted) {
         Container cont = openChest(lvl, chest);
         if (cont == null) return false;
         for (int i = 0; i < cont.getContainerSize(); i++) {
@@ -954,19 +956,21 @@ public final class DorinMinerManager {
 
     private ItemStack resolvePickaxe(ServerLevel lvl, WorkerContractManager.WorkerContract c) {
         if (!c.dorinActivePick.isEmpty()) return c.dorinActivePick;
-        Container cont = openChest(lvl, c.supplyChestPos);
-        for (int i = 0; cont != null && i < cont.getContainerSize(); i++) {
-            ItemStack st = cont.getItem(i);
-            if (!st.isEmpty() && st.is(ItemTags.PICKAXES)
-                    && H3DorinPolicy.isBetterPickaxe(BuiltInRegistries.ITEM.getKey(st.getItem()).toString(), st.isEnchanted())
-                    && !H3DorinPolicy.shouldReturnPickaxe(st.getDamageValue(), st.getMaxDamage())) {
-                c.dorinActivePick = st.copy();
-                c.dirty = true;
-                manager.getWorkerManager().markDirty();
-                cont.setItem(i, ItemStack.EMPTY);
-                cont.setChanged();
-                markChest(lvl, c.supplyChestPos);
-                return c.dorinActivePick;
+        for (BlockPos chest : c.chests("supply")) {
+            Container cont = openChest(lvl, chest);
+            for (int i = 0; cont != null && i < cont.getContainerSize(); i++) {
+                ItemStack st = cont.getItem(i);
+                if (!st.isEmpty() && st.is(ItemTags.PICKAXES)
+                        && H3DorinPolicy.isBetterPickaxe(BuiltInRegistries.ITEM.getKey(st.getItem()).toString(), st.isEnchanted())
+                        && !H3DorinPolicy.shouldReturnPickaxe(st.getDamageValue(), st.getMaxDamage())) {
+                    c.dorinActivePick = st.copy();
+                    c.dirty = true;
+                    manager.getWorkerManager().markDirty();
+                    cont.setItem(i, ItemStack.EMPTY);
+                    cont.setChanged();
+                    markChest(lvl, chest);
+                    return c.dorinActivePick;
+                }
             }
         }
         // Default unbreakable non-Fortune iron pickaxe
@@ -1001,17 +1005,15 @@ public final class DorinMinerManager {
     /** True once nothing is left in escrow. A chest that is full or gone pauses the job; the items stay in escrow. */
     private boolean flushEscrow(ServerLevel lvl, WorkerContractManager wm, WorkerContractManager.WorkerContract c, DorinRuntime rt) {
         if (c.escrow.isEmpty()) return true;
-        if (c.dorinOutputChest != null && !isChestLoaded(lvl, c.dorinOutputChest)) return false;
-        Container cont = openChest(lvl, c.dorinOutputChest);
-        if (cont == null) {
+        String left = WorkerContractManager.putAway(lvl, c.chests("output"), c.escrow);
+        if ("wait".equals(left)) return false;
+        if ("missing".equals(left)) {
             pauseWithReason(wm, c, rt, "output_missing", c.dorinOutputChest != null ? c.dorinOutputChest : c.dorinStartPos);
             return false;
         }
-        markChest(lvl, c.dorinOutputChest);
-        WorkerContractManager.depositEscrow(c.escrow, cont);
         c.dirty = true;
         wm.markDirty();
-        if (!c.escrow.isEmpty()) {
+        if ("full".equals(left)) {
             pauseWithReason(wm, c, rt, "output_full", c.dorinOutputChest);
             return false;
         }

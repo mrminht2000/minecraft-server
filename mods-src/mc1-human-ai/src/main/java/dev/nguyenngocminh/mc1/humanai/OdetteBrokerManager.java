@@ -944,23 +944,23 @@ public final class OdetteBrokerManager {
 
     private boolean flushEscrowToPaybox(ServerLevel lvl, WorkerContractManager wm, WorkerContractManager.WorkerContract c) {
         if (c.escrow.isEmpty()) return true;
-        if (c.payChestPos != null
-                && !(lvl.isLoaded(c.payChestPos) && chestHalves(lvl, c.payChestPos).stream().allMatch(lvl::isLoaded))) {
-            return false;
+        List<BlockPos> boxes = c.chests("pay");
+        for (BlockPos box : boxes) {
+            Container cont = resolveContainer(lvl, box);
+            // Compact 9 Emeralds -> 1 Emerald Block when free slots <= 3 (HO.4)
+            if (cont == null) continue;
+            compactEmeraldsIfTight(cont);
+            markChest(lvl, chestHalves(lvl, box));
         }
-        Container cont = resolveContainer(lvl, c.payChestPos);
-        if (cont == null) {
+        String left = WorkerContractManager.putAway(lvl, boxes, c.escrow);
+        if ("wait".equals(left)) return false;
+        if ("missing".equals(left)) {
             if (!c.paused) {
                 HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] ODETTE_STOP_REASON {} {} no_paybox", c.workerId, c.ownerName);
             }
             pause(wm, c, "no_paybox");
             return false;
         }
-        // Compact 9 Emeralds -> 1 Emerald Block when free slots <= 3 (HO.4)
-        compactEmeraldsIfTight(cont);
-        List<ItemStack> left = WorkerContractManager.depositIntoContainerPublic(cont, c.escrow.drainAll());
-        for (ItemStack rem : left) c.escrow.add(rem);
-        markChest(lvl, chestHalves(lvl, c.payChestPos));
         c.dirty = true;
         wm.markDirty();
         if (left.isEmpty()) return true;

@@ -95,7 +95,7 @@ public final class H0WorkerPolicyTest {
         check("kit_stays_while_shared", !H0WorkerPolicy.takesKitAway(true, true, true));
         check("kit_stays_with_goods", !H0WorkerPolicy.takesKitAway(true, false, false));
         check("own_chest_is_never_taken", !H0WorkerPolicy.takesKitAway(false, false, true));
-        for (String role : java.util.List.of("pay", "drop", "output", "produce", "stock", "supply")) {
+        for (String role : java.util.List.of("pay", "drop", "output", "produce", "stock", "supply", "seeds")) {
             H1MiraPlanner.SignRule rule = H1MiraPlanner.parseSignLabels(H0WorkerPolicy.kitSign(role, "dorin", "P01"));
             check("kit_sign_sorts_nothing_" + role, rule.categories().isEmpty() && !rule.isMisc());
         }
