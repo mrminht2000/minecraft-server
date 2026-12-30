@@ -48,11 +48,15 @@ def run(sim):
     sim.check("bed-is-read", bool(re.search(r"pos: \[I; 5, \d+, 3005\]", bed)) and 'dimension: "minecraft:overworld"' in bed, bed)
     people["Wanda"].brain = Walks(eyes)
     people["Gil"].floor = None
-    seen, t0, gx = {}, time.time(), 6000.0
+    seen, t0, gx, asked, track = {}, time.time(), 6000.0, 0.0, []
     while time.time() - t0 < 640:
         time.sleep(0.5)
         now = time.time()
         gx += 10.0          # twenty blocks a second
+        if now - asked > 40:
+            asked = now
+            people["Wanda"].say("!npc pvp")
+            track.append([round(now - t0), [round(v) for v in people["Wanda"].pos], sim.pos("Wanda"), rc("humanai activity Wanda")])
         if int(now) % 2 == 0:
             rc(f"tp Gil {gx:.0f} 150 0")
         people["Stan"].look_at(people["Stan"].pos[0] + 5 * math.cos(now / 20), FLOOR + 1.6, 3000 + 5 * math.sin(now / 20))   # not AFK
@@ -84,6 +88,7 @@ def run(sim):
     (sim.out / "meet.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
     old = [r for r in rows if r["t"] < 560 and r["bot"] != "Rowan"]
     met = [r for r in old if "met" in r]
+    sim.check("walker", None, {"track": track, "told": [m for _, m in people["Wanda"].heard if "outlaw" in m or "lone" in m or "prowl" in m]})
     sim.check("outlaws-came", len(old) >= 4, rows)
     sim.check("nearly-all-meet-somebody", len(met) >= 0.7 * len(old), {"came": len(old), "met": len(met), "seconds": [r["after"] for r in met]})
     sim.check("the-walker-meets-some", sum(r.get("met") == "Wanda" for r in met) >= 2, [r.get("met") for r in met])
