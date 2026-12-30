@@ -120,7 +120,17 @@ def one(sim, p) -> None:
     sim.check("one-wraith-gone", bool(sim.wait(lambda: not sim.count("@e[tag=mc1_minion]"), 8)))
     sim.check("one-ground-whole", "Successfully" not in (h := holes(sim, 0, 0)), h)
     got = says(sim, p, "!trial 1", "rests for")
-    sim.check("one-day-pause", "rests for" in got, got)
+    sim.check("one-again-unpaid", "No prize, no spoils" in got, got)
+    if comes(sim, "Kaelen"):
+        time.sleep(4)
+        sim.rcon("clear SimAnna minecraft:golden_apple")
+        t, xp = time.time(), sim.rcon("experience query SimAnna points") + sim.rcon("experience query SimAnna levels")
+        kill(sim, "Kaelen", "SimAnna")
+        sim.check("one-again-won", bool(sim.wait(lambda: heard(p, t, "beat Trial I again"), 20)), p.heard_since(t)[-5:])
+        time.sleep(2)
+        sim.check("one-again-nothing", "Found" not in sim.rcon("clear SimAnna minecraft:golden_apple 0") + sim.rcon("clear SimAnna minecraft:spire_armor_trim_smithing_template 0")
+                  .replace("Found 1 ", "") and not sim.count("@e[type=item]")
+                  and xp == sim.rcon("experience query SimAnna points") + sim.rcon("experience query SimAnna levels"), p.heard_since(t)[-4:])
 
 
 def two(sim, p) -> None:
