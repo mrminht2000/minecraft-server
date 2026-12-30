@@ -148,6 +148,8 @@ public final class H5CompanionPolicy {
     }
 
     public static final double THROW_REACH = 14.0;
+    /** So far a healer runs to her hurt employer. Farther off she is called back as any companion; a post is not left for it. */
+    public static final double RUN_TO_HELP = 28.0;
     /** Ticks a healing potion is in the air: a hard throw of about a block and a half per tick. */
     public static int flightTicks(double dist) {
         return Math.max(2, Math.min(10, (int) Math.ceil(dist / 1.5)));

@@ -3715,7 +3715,9 @@ public final class HumanAiController {
             HumanAiManager manager
     ) {
         // 1. Finite Splash Healing Potion (hotbar.1) when owner drops below 62% HP
+        double reach = state.stance == HumanAiState.Stance.COMPANION_GUARD ? H5CompanionPolicy.THROW_REACH : H5CompanionPolicy.RUN_TO_HELP;
         int healSlot = owner.getHealth() < 0.62f * Math.max(1.0f, owner.getMaxHealth()) && state.companionHealCooldownTicks == 0
+                && bot.distanceTo(owner) <= reach
                 ? findHotbarSplashPotion(bot, 1, true) : -1;
         if (healSlot >= 0) {
             if (!throwToFriend(bot, pack, state, owner, healSlot, manager)) { // too far, or a wall between: she runs to him first
