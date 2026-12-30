@@ -162,6 +162,8 @@ class TestDirector(Base):
                     self.d.last_world_event_at = self.d.active_world_event = None or 0.0
                     self.d.active_roles.clear()
                     await self.d._maybe_trigger_world_event(5000.0)
+            self.assertEqual(set(met), {"garrett", "pip"})
+            await self.d.spawn_roaming_near_player("P01", friendly_only=True)
         self.assertEqual(set(met), {"garrett", "pip", "rowan"})
         self.assertFalse(self.d._boss_dares)
 
