@@ -1,4 +1,4 @@
-"""Does a rider pour water under his horse for no reason, and does every block he places go away again?"""
+"""An NPC on fire puts it out with a bucket. The water is only shown: nothing in the world may change, on foot or on a horse."""
 
 import re
 import time
@@ -34,12 +34,14 @@ def ride(sim, rc, eyes, log, i: int, npc: str, burn: bool) -> None:
     time.sleep(1)
     rc(f"item replace entity {bot} hotbar.7 with minecraft:water_bucket")
     rc(f"humanai stance {bot} hostile {me}")
-    t0, falls, saw, burnt = time.time(), [], [], 0
+    t0, falls, saw, burnt, burning = time.time(), [], [], 0, []
     while time.time() - t0 < 40:
         time.sleep(0.5)
         rc(f"effect give {bot} minecraft:instant_health 1 3 true")
         m = re.search(r"data: (-?[\d.]+(?:E-?\d+)?)", rc(f"data get entity {bot} fall_distance"))
         riding = "[" in rc(f"execute as {bot} on vehicle run data get entity @s Pos")
+        fire = re.search(r"data: (-?\d+)s", rc(f"data get entity {bot} Fire"))
+        burning.append(bool(fire and int(fire[1]) > 0))
         falls.append((round(float(m[1]), 1) if m else None, riding))
         if burn and time.time() - t0 > 10 + 12 * burnt:
             burnt += 1
@@ -53,6 +55,9 @@ def ride(sim, rc, eyes, log, i: int, npc: str, burn: bool) -> None:
     left = real(rc, lane)
     high = max((f for f, r in falls if f is not None and r), default=None)
     sim.check(f"{npc} burn={burn}: nothing stays", not left, left)
+    sim.check(f"{npc} burn={burn}: no real water", not any("water" in found for _, found in saw), saw[:3])
+    if burn:
+        sim.check("the-fire-goes-out", 0 < sum(b for b in burning) < len(burning) / 2, sum(burning))
     sim.check(f"{npc} burn={burn}: seen", None, {"fall_distance_in_the_saddle": high, "riding": sum(r for _, r in falls), "of": len(falls),
                                                  "times_with_blocks": len(saw), "first": saw[:6], "last": saw[-1:]})
     p.leave()

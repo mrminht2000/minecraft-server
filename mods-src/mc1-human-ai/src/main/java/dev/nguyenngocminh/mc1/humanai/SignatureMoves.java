@@ -633,7 +633,7 @@ final class SignatureMoves {
     // ------------------------------------------------------------------ what is seen
 
     /** A block only the clients around know of. The server never has it, so nothing of it can stay. */
-    private void ghost(ServerLevel level, BlockPos pos, BlockState look, int ticks) {
+    void ghost(ServerLevel level, BlockPos pos, BlockState look, int ticks) {
         if (!level.isLoaded(pos) || !level.getBlockState(pos).isAir()) return;
         ghosts.computeIfAbsent(level, k -> new HashMap<>()).put(pos.immutable(), new Ghost(level, ticks));
         ClientboundBlockUpdatePacket packet = new ClientboundBlockUpdatePacket(pos.immutable(), look);
