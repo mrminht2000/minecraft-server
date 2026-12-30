@@ -254,7 +254,7 @@ npcs:
   icon: 🏹
   tier: 3
   difficulty: hard
-  power_factor: 1.23
+  power_factor: 1.13
   pvp_damage: 2
   pvp_health: 40
   spawn_weight: 20
@@ -382,7 +382,7 @@ npcs:
   icon: ♛
   tier: 4
   difficulty: boss
-  power_factor: 1.33
+  power_factor: 1.5
   moves_factor: 0.96
   growth: 0.22
   pvp_damage: 5
@@ -607,7 +607,7 @@ npcs:
   icon: 🔥
   tier: 3
   difficulty: medium
-  power_factor: 1.09
+  power_factor: 1.12
   moves_factor: 0.87
   pvp_damage: 3
   pvp_health: 34
@@ -723,7 +723,7 @@ npcs:
   tier: 4
   difficulty: boss
   growth: 0.25
-  power_factor: 1.09
+  power_factor: 1.01
   pvp_health: 48
   comes_back_stronger: true
   spawn_weight: 35
@@ -857,7 +857,7 @@ npcs:
   icon: 🌌
   tier: 4
   difficulty: hard
-  power_factor: 1.11
+  power_factor: 1.15
   pvp_health: 36
   comes_back_stronger: true
   spawn_weight: 65
@@ -984,7 +984,7 @@ npcs:
   icon: 👁
   tier: 5
   difficulty: boss
-  power_factor: 1.29
+  power_factor: 1.23
   moves_factor: 0.93
   pvp_damage: 4
   pvp_health: 60
@@ -1500,7 +1500,7 @@ npcs:
   icon: 🔱
   tier: 3
   difficulty: medium
-  power_factor: 1.24
+  power_factor: 1.1
   growth: 0.06
   pvp_health: 36
   spawn_weight: 14
@@ -1686,7 +1686,7 @@ npcs:
   icon: 🌊
   tier: 3
   difficulty: medium
-  power_factor: 1.23
+  power_factor: 1.16
   moves_factor: 0.91
   pvp_damage: 5
   pvp_health: 42
@@ -1767,7 +1767,7 @@ npcs:
   icon: 🏜
   tier: 3
   difficulty: medium
-  power_factor: 1.43
+  power_factor: 1.36
   moves_factor: 0.96
   growth: -0.05
   pvp_damage: 14
@@ -1855,7 +1855,7 @@ npcs:
   icon: ❄
   tier: 3
   difficulty: medium
-  power_factor: 1.12
+  power_factor: 1.15
   moves_factor: 0.96
   pvp_damage: 3
   pvp_health: 40
@@ -1938,7 +1938,7 @@ npcs:
   icon: 🌿
   tier: 3
   difficulty: hard
-  power_factor: 1.05
+  power_factor: 0.97
   pvp_health: 34
   spawn_weight: 26
   spawn_cooldown_sec: 1800
@@ -2020,7 +2020,7 @@ npcs:
   icon: 🧪
   tier: 3
   difficulty: easy
-  power_factor: 1.41
+  power_factor: 1.35
   moves_factor: 0.91
   pvp_health: 40
   spawn_weight: 26

@@ -85,6 +85,7 @@ def call_npc(sim, rc, eyes: Eyes, p: Fighter, npc: str, lane: Lane, dist: float 
         return None
     time.sleep(2.5)             # equipment and brain follow the body
     rc(f"execute in minecraft:{lane.dim} run tp {bot} {lane.x + .5 + dist} {lane.y} {lane.z + .5}")
+    remount(rc, bot)            # `tp` took him off his horse, if he has one
     return bot
 
 
@@ -191,8 +192,6 @@ def change(rc, bot: str, tweak: dict) -> dict:
             seen[attr] = round(float(m[1]), 2) if m else None
     if tweak.get("horse") == 0:
         rc(f"humanai unmount {bot}")
-    elif tweak.get("horse"):         # `tp` took him off it
-        remount(rc, bot)
     for slot, item in tweak.get("items", {}).items():
         rc(f"item replace entity {bot} {slot} with {item}")
     if tweak.get("max_health", 0) > 0:
