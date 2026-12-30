@@ -43,6 +43,9 @@ def run(sim):
         rc(f"effect give {name} resistance infinite 4 true")
         rc(f"effect give {name} regeneration infinite 2 true")
         people[name] = p
+    rc(f"spawnpoint Stan 5 {FLOOR} 3005")
+    bed = rc("data get entity Stan respawn")
+    sim.check("bed-is-read", bool(re.search(r"pos: \[I; 5, \d+, 3005\]", bed)) and 'dimension: "minecraft:overworld"' in bed, bed)
     people["Wanda"].brain = Walks(eyes)
     people["Gil"].floor = None
     seen, t0, gx = {}, time.time(), 6000.0

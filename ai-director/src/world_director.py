@@ -81,6 +81,7 @@ from .loot_and_combat import (
     trigger_merchant_retaliation,
 )
 from .guild_desk import LETTER_FEE, GuildDeskMixin
+from .home_visits import HOME_MERCHANTS, HomeVisitMixin
 from .memory_store import MemoryStore, NEMESIS_WEAKNESS_LABELS, normalize_fts_text
 from .messages import MessageCatalog
 from .next_steps import NextStepsMixin, asks_for_advice
@@ -384,7 +385,7 @@ ROAD_CHALLENGES = (
 
 
 class WorldDirector(
-    SpawnToggleMixin, TogetherMixin, WorkerDeskMixin, CaveDeskMixin, VillagerDeskMixin, CatalogDeskMixin, FighterDeskMixin, ArrivalDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin, RankMixin, MercyMixin, TrialDeskMixin,
+    SpawnToggleMixin, TogetherMixin, WorkerDeskMixin, CaveDeskMixin, VillagerDeskMixin, CatalogDeskMixin, FighterDeskMixin, ArrivalDeskMixin, HomeVisitMixin, NextStepsMixin, SparMixin, GuildDeskMixin, RankMixin, MercyMixin, TrialDeskMixin,
     CastMixin,
 ):
     def __init__(
@@ -528,6 +529,7 @@ class WorldDirector(
         self.companion_bonds: dict[str, dict[str, int]] = {}  # "owner:npc" -> experience
         self._init_fighter_desk()
         self._init_arrivals()
+        self._init_home_visits()
         self._companions_saved_at: float = 0.0
         self._builder_charges: dict[str, dict[str, Any]] = {}
         self._owed_lock = asyncio.Lock()
@@ -648,6 +650,7 @@ class WorldDirector(
             self.roaming_spawn_times.pop(k, None)
             self.friendly_roaming_spawn_times.pop(k, None)
             self.special_spawn_times.pop(k, None)
+            self.home_visit_times.pop(k, None)
             self.player_last_spawn_was_nemesis.pop(k, None)
 
     async def _persist_spawn_clocks(self, now: float | None = None) -> None:
@@ -664,6 +667,7 @@ class WorldDirector(
                 "global_roaming": self._last_global_roaming_spawn_at,
                 "global_friendly_roaming": self._last_global_friendly_roaming_spawn_at,
                 "global_special": self._last_global_special_spawn_at,
+                "home_visits": self.home_visit_times,
             },
         )
 
@@ -683,6 +687,7 @@ class WorldDirector(
             self._last_global_roaming_spawn_at = float(raw.get("global_roaming") or 0.0)
             self._last_global_friendly_roaming_spawn_at = float(raw.get("global_friendly_roaming") or 0.0)
             self._last_global_special_spawn_at = float(raw.get("global_special") or 0.0)
+            self.home_visit_times = {str(k).lower(): float(v) for k, v in (raw.get("home_visits") or {}).items()}
         self._prune_offline_spawn_clocks(ts)
 
     @staticmethod
@@ -801,8 +806,6 @@ class WorldDirector(
         roam_group_cnt = len(
             cluster_players({p: self.player_positions[p] for p in cand_roam if p in self.player_positions}, radius=96.0)
         )
-        if not self._can_spawn_roaming(roam_group_cnt, npc_needed=1):
-            return False
         pvp_eligible: list[str] = []
         friendly_eligible: list[str] = []
         for cp in cand_roam:
@@ -817,7 +820,7 @@ class WorldDirector(
             return False
 
         # Pass 1: PvP roaming NPCs (dedicated 20m clock; players near a Bell do not consume or back off this clock)
-        if pvp_eligible:
+        if pvp_eligible and self._can_spawn_roaming(roam_group_cnt, npc_needed=1):
             due_pvp = await self._list_due_roaming_groups(now, pvp_eligible)
             for grp, chosen_p, _eff_iv in due_pvp:
                 eligible_in_grp = self._eligible_group_members(grp)
@@ -837,10 +840,12 @@ class WorldDirector(
                     if await self.spawn_roaming_near_player(cand_p, now=now, friendly_only=False):
                         self._clear_spawn_retry_backoff(grp, self.roaming_retry_after)
                         return True
-                self._mark_spawn_retry_backoff(grp, self.roaming_retry_after, now, 75.0)
+                # who walks is on other ground a minute later
+                walks = any(self._way_ahead(m) for m in grp)
+                self._mark_spawn_retry_backoff(grp, self.roaming_retry_after, now, 75.0 if walks else 300.0)
 
         # Pass 2: Friendly roaming NPCs (Rowan) on their separate 40m clock (allowed near Bells and during peace)
-        if friendly_eligible and self._can_spawn_roaming(roam_group_cnt, npc_needed=1):
+        if friendly_eligible and all(a.is_bandit or a.is_companion for a in self.active_roaming.values()):
             due_friendly = await self._list_due_friendly_roaming_groups(now, friendly_eligible)
             for grp, chosen_p, _eff_iv in due_friendly:
                 eligible_in_grp = self._eligible_group_members(grp)
@@ -860,8 +865,8 @@ class WorldDirector(
     def _count_active_roaming_encounters(self) -> int:
         keys: set[tuple[str, str]] = set()
         for a in self.active_roaming.values():
-            if a.is_companion or a.spar_player:
-                continue
+            if a.is_companion or a.spar_player or not a.is_bandit:
+                continue  # friends take no outlaw's place
             if a.trial_id:
                 keys.add(("trial", a.trial_id))
             elif a.squad_id:
@@ -882,8 +887,8 @@ class WorldDirector(
         return visitors < self._effective_special_cap(len(cluster_players(self.player_positions, radius=96.0)))
 
     def _can_spawn_roaming(self, group_count: int, npc_needed: int = 1) -> bool:
-        non_comp_count = sum(1 for a in self.active_roaming.values() if not a.is_companion)
-        if non_comp_count + npc_needed > self.settings.roaming_hard_cap:
+        outlaws = sum(1 for a in self.active_roaming.values() if a.is_bandit and not a.is_companion)
+        if outlaws + npc_needed > self.settings.roaming_hard_cap:
             return False
         return self._count_active_roaming_encounters() < self._effective_roaming_encounter_cap(group_count)
 
@@ -1727,7 +1732,7 @@ class WorldDirector(
         event = self.active_world_event
         return (
             active.is_bandit and active.stance == "warning" and bool(active.warned_players)
-            and (now - active.last_interaction) >= STANDOFF_SEC
+            and (now - active.last_interaction) >= (STANDOFF_SEC if not active.came_for or self._somebody_close(active) else STANDOFF_SEC / 2)
             and not any(p.lower() in self._player_chat_busy for p in active.warned_players)
             and not (event and event.kind == "merchant_ambush" and active.npc_id in event.ambusher_ids)
         )
@@ -5662,7 +5667,7 @@ class WorldDirector(
             permanent=permanent,
             mc_name=mc_name,
         )
-        self._mark_special_spawn_clock(player, cur_now, set_global=True)
+        self._mark_visit(player, npc_id, cur_now)
         await self._persist_spawn_clocks(cur_now)
 
         arrival = self._pick_variant(
@@ -5686,6 +5691,10 @@ class WorldDirector(
         return True
 
     async def _maybe_spawn_natural_role_npc(self, now: float) -> bool:
+        """The merchants of a base visit bases; the others come wherever somebody is."""
+        return await self._maybe_visit_a_home(now) or await self._maybe_spawn_wanderer(now)
+
+    async def _maybe_spawn_wanderer(self, now: float) -> bool:
         eligible_players = [
             (p, pdim)
             for p, (_, _, _, pdim) in self.player_positions.items()
@@ -5693,7 +5702,7 @@ class WorldDirector(
         ]
         if not eligible_players:
             return False
-        if not self._visitor_slot_free():
+        if not self._wanderer_slot_free():
             return False
         taken = self._merchants_taken()
 
@@ -5702,13 +5711,15 @@ class WorldDirector(
             return False
         if (now - self.first_player_seen_at) < self.settings.special_first_visit_delay_sec and self._last_global_special_spawn_at == 0.0:
             return False
-        min_gap = 180.0 if has_priority else float(self.settings.special_visit_interval_sec)
+        every = float(self.settings.special_visit_interval_sec)
         pos_subset = {p: self.player_positions[p] for p, _ in eligible_players if p in self.player_positions}
         due_special_groups: list[tuple[float, list[str]]] = []
         for grp in cluster_players(pos_subset, radius=96.0):
             if self._group_in_retry_backoff(grp, self.special_retry_after, now):
                 continue
             last_sp = self._group_recent_clock(grp, self.special_spawn_times)
+            elsewhere = any(self.player_positions[p][3] != "minecraft:overworld" for p in grp)
+            min_gap = 180.0 if has_priority else every if elsewhere else every / max(0.01, 1.0 - self._home_share())
             if last_sp > 0.0 and (now - last_sp) < min_gap:
                 continue
             overdue = (now - min_gap) if last_sp <= 0.0 else ((now - last_sp) - min_gap)
@@ -5753,7 +5764,7 @@ class WorldDirector(
                     candidates = []
                     weights = []
                     for nid, cfg in self.role_cfgs.items():
-                        if nid in taken or cfg.get("dimension", "minecraft:overworld") != "minecraft:overworld":
+                        if nid in taken or nid in HOME_MERCHANTS or cfg.get("dimension", "minecraft:overworld") != "minecraft:overworld":
                             continue
                         pref = cfg.get("preferred_time", "any")
                         if pref == "night" and not is_night:

@@ -163,6 +163,9 @@ flowchart TD
 - **Starvation Bonus (`1.0x → 2.4x`)**: NPC nào càng lâu chưa xuất hiện thì trọng số quay thưởng càng tăng đều (tối đa `2.4x` sau 90 phút vắng mặt), đảm bảo toàn bộ dàn 35 NPC đều luân phiên xuất hiện tự nhiên.
 - **Ưu tiên bản địa theo Biome (`55%`)**: Khi người chơi đi vào Ocean, Desert, Tundra, Jungle hoặc Swamp và NPC bản địa đã hết cooldown riêng → `55%` cơ hội chạm trán đúng cư dân bản địa của vùng đất đó; riêng `Thalassa` hỗ trợ **`allow_water_spawn: true`** xuất hiện ngay trên mặt biển mở (`Y = 63`).
 - **Giới hạn đồng thời & An toàn địa hình**: Vẫn giữ trần `2` Roaming + `2` Special + `1` God + `2` Companion (không chiếm slot ngủ); chỉ spawn trên mặt đất thoáng (trừ Ocean NPC), kèm **Base-Edge Scout** nếu người chơi spawn-proof căn cứ.
+- **Thương nhân phục vụ base chỉ tới base (`src/home_visits.py`)**: Barnaby, Orin, Aldric, Cedric, Thorne, Freya chỉ tự tới khi người chơi ở trong `128` khối quanh giường (điểm hồi sinh). Có Bell trong `64` khối quanh giường thì khoảng `16` phút một lượt, không có Bell thì khoảng `105` phút. Chưa đặt giường thì tính như không có Bell. Thư mời, nhiệm vụ đã xong và tiền thưởng của Orin vẫn gọi được họ tới bất cứ đâu.
+- **Thương nhân lang thang không đổi**: Lyra, Eldrin, Valen (Overworld), Vesper (Nether), Xylar (The End) có đồng hồ và chỗ riêng, tần suất như trước.
+- **NPC lành tính không chiếm chỗ của NPC PvP**: giới hạn `2` cuộc gặp (`AI_ROAMING_MAX_ACTIVE`) chỉ đếm NPC PvP. Rowan, thương nhân, thợ và đồng đội thuê không tính. Chỉ khi server quá tải (hơn `40 ms` mỗi tick) mọi NPC mới ngừng xuất hiện.
 - **Lịch trình Ngày/Đêm, Faction Skirmish & 3 World Events xoay vòng (~25 phút/lần)**:
   - **Grand Caravan** *(Ban ngày)*, **Merchant Ambush** *(Ban ngày)*, **Crimson Hunt** *(Ban đêm, thưởng 2 Diamond + 8 Emerald)*.
 

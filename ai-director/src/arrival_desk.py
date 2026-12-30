@@ -111,6 +111,9 @@ class ArrivalDeskMixin:
             self.roaming_spawn_times[member.lower()] = now - 1.5 * self.settings.roaming_spawn_interval_sec
             self.roaming_retry_after[member.lower()] = now + seconds
 
+    def _somebody_close(self: WorldDirector, active: ActiveRoamingNpc) -> bool:
+        return any(at[3] == active.dimension and self._dist(at[:3], (active.x, active.y, active.z)) <= TEN_PACES for at in self.player_positions.values())
+
     async def _stands_too_close(self: WorldDirector, player: str, dist: float, waited: float, patience: float, reach: float) -> bool:
         """Close by for as long as his patience lasts, or within ten paces for twice as long."""
         if not (dist <= reach and waited >= patience or dist <= TEN_PACES and waited >= 2 * patience):
