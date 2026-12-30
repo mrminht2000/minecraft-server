@@ -123,6 +123,8 @@ class SimPlayer:
         self.books, self.maps = 0, []   # how often a book opened; (map id, colours) of every picture sent
         self.seen: dict[int, int] = {}   # entity id -> entity type of everything this client was told about
         self.gone: list[int] = []
+        self.blocks: dict[tuple[int, int, int], list[int]] = {}   # what single blocks were said to be, one after the other
+        self.sky: list[tuple[int, float]] = []   # (event, level) of the weather it was told
         self.screen: tuple[int, int] | None = None   # (container id, state id) of the open window
 
     # --- wire -----------------------------------------------------------------------------------------------
@@ -276,6 +278,12 @@ class SimPlayer:
             self.seen[eid] = buf.varint()
         elif name == "remove_entities":
             self.gone += [buf.varint() for _ in range(buf.varint())]
+        elif name == "block_update":
+            at = buf.unpack("Q")[0]
+            x, y, z = at >> 38, at & 0xFFF, at >> 12 & 0x3FFFFFF
+            self.blocks.setdefault((x - (1 << 26) * (x >> 25), y - 4096 * (y >> 11), z - (1 << 26) * (z >> 25)), []).append(buf.varint())
+        elif name == "game_event":
+            self.sky.append((buf.take(1)[0], buf.unpack("f")[0]))
         elif name == "open_book":
             self.books += 1
         elif name == "map_item_data":

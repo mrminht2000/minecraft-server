@@ -129,6 +129,11 @@ WORST_CASE_KWARGS = {
     "torches": "1152",
     "cave": "6",
     # Companions
+    "low": "8",
+    "mid": "16",
+    "high": "32",
+    "tactic": "striking back only",
+    "does": "",
     "state": "lightly hurt",
     "apples": "10",
     "potions": "10",

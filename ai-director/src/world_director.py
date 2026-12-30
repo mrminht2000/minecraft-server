@@ -60,6 +60,7 @@ from .fallback_engine import (
 from .purchase_ledger import npc_purchase, purchase_handoff_committed, refund_purchase, transfer_purchase
 from .catalog_desk import CatalogDeskMixin
 from .cave_desk import CaveDeskMixin
+from .fighter_desk import ASK_BEFORE_SEC, FighterDeskMixin
 from .spawn_toggle import NpcCommandClient, SpawnToggleMixin, npc_accounting, npc_operation
 from .guardrails import GuardedActionExecutor, compass_direction, safe_int, sanitize_player
 from .llm_brain import LLMBrain, NpcDecision
@@ -105,6 +106,7 @@ from .worker_chat import (
     is_refusal,
     asks_trial_status,
     is_trial_order,
+    strip_tags,
     mentions,
     migrate_legacy_builders_dict,
     parse_companion_order,
@@ -378,7 +380,7 @@ ROAD_CHALLENGES = (
 
 
 class WorldDirector(
-    SpawnToggleMixin, TogetherMixin, WorkerDeskMixin, CaveDeskMixin, VillagerDeskMixin, CatalogDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin, RankMixin, MercyMixin, TrialDeskMixin,
+    SpawnToggleMixin, TogetherMixin, WorkerDeskMixin, CaveDeskMixin, VillagerDeskMixin, CatalogDeskMixin, FighterDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin, RankMixin, MercyMixin, TrialDeskMixin,
     CastMixin,
 ):
     def __init__(
@@ -516,6 +518,7 @@ class WorldDirector(
         self.paused_companions: dict[str, dict[str, Any]] = {}
         self._companion_resume_at: dict[str, float] = {}
         self.companion_bonds: dict[str, dict[str, int]] = {}  # "owner:npc" -> experience
+        self._init_fighter_desk()
         self._companions_saved_at: float = 0.0
         self._builder_charges: dict[str, dict[str, Any]] = {}
         self._owed_lock = asyncio.Lock()
@@ -1775,6 +1778,15 @@ class WorldDirector(
                 await self.handle_log_event(LogEvent("chat", ev.player, f"@bram build {ev.text.replace('_', ' ')} here"))
             return
 
+        if ev.kind == "catalog_people":
+            if ev.player in self.online_players:
+                await self._send_people(ev.player)
+            return
+
+        if ev.kind == "ally_tactic":
+            await self._tactic_clicked(ev.player, *ev.text.split("|"))
+            return
+
         if ev.kind == "builder_done":
             parts = ev.text.split("|", 2)
             bot_name = parts[0].strip() if len(parts) > 0 else "Bram"
@@ -2766,7 +2778,7 @@ class WorldDirector(
             return
 
         # Own companion: `@sera gia hạn 3 tiếng`, `@finn extend 2 turns`, `@sera status`, from anywhere
-        if await self._handle_companion_desk(player, message):
+        if await self._handle_companion_desk(player, message) or await self._plain_answer_going_on(player, message):
             return
 
         # --- Minimal admin/setup helpers (regular players never need `!` prefixes!) ---
@@ -5945,6 +5957,18 @@ class WorldDirector(
             return
         if not is_traitor:
             await self._sync_window_prices(npc_id, player, force=True)
+            intro, lines = await self._fighter_question(player, npc_id, message)
+            if intro:
+                await self.rcon.npc_say(
+                    player, cfg["display_name"], cfg["title"], cfg["chat_color"], intro, cfg["icon"],
+                    to_player=player, origin=role_sel, radius=self._voice_radius(player, active_role), bubble_host=role_bubble,
+                )
+                if lines:
+                    await self.rcon.system_notice(player, "\n".join(lines), "aqua")
+                await self.memory.add_turn(npc_id, player, "user", strip_tags(message))
+                await self.memory.add_turn(npc_id, player, "assistant", " ".join([intro, *lines]))
+                self._record_reply_latency(received_at)
+                return
 
         history = await self.memory.get_recent_turns(npc_id, player, limit=10)
         events = await self.memory.get_recent_events(limit=6)
@@ -7041,6 +7065,7 @@ class WorldDirector(
             return {str(k): dict(v) for k, v in raw.items() if isinstance(v, dict)} if isinstance(raw, dict) else {}
 
         self.companion_bonds = _clean(await self.memory.get_kv("companion_bonds"))
+        await self._load_fighter_desk()
         fielded = _clean(await self.memory.get_kv("active_companions"))
         paused = {k.lower(): v for k, v in _clean(await self.memory.get_kv("paused_companions")).items()}
         now = time.time()
@@ -7386,11 +7411,20 @@ class WorldDirector(
         turns = max(1, min(int(req_turns), 999))
         needed = turns * max(1, int(act.companion_unit_cost if act else meta.get("unit_cost", 16)))
         p = sanitize_player(player)
-        if not await self._take_emeralds_or_blocks(p, needed):
+        payer_cid = act.npc_id if act else str(meta["npc_id"])
+        own = not act or act.owner_player.lower() == player.lower()  # a friend who pays for him pays from his own bag
+        from_chest = await self._pay_from_chest(player, payer_cid, needed) if own else None
+        if from_chest is not None:
+            needed = from_chest  # a broken Emerald Block may leave some over: they are paid ahead as well
+        elif not await self._take_emeralds_or_blocks(p, needed):
             return False, f"{name}: need {needed} Emeralds (or Emerald Blocks) for {turns} prepaid turn(s) ({turns * 20}m)."
         if act and act.companion_banked:
             # The companion left while the Emeralds were being counted.
-            await self._refund_emeralds_with_blocks(p, needed)
+            if from_chest is not None:
+                await self.memory.add_owed(p, self._emerald_stacks(needed), kv=self._companion_state_kv())
+                await self._deliver_owed_items(p)
+            else:
+                await self._refund_emeralds_with_blocks(p, needed)
             return False, self._msg("companion_dismiss", npc=name)
         if act:
             act.companion_prepaid_emeralds += needed
@@ -7409,7 +7443,8 @@ class WorldDirector(
                 else:
                     meta["prepaid_emeralds"] -= needed
             raise
-        return True, f"{name}: prepaid {turns} turn(s) ({needed}E, balance {balance}E)."
+        source = " from your pay chest" if from_chest is not None else ""
+        return True, f"{name}: prepaid {turns} turn(s){source} ({needed}E, balance {balance}E)."
 
     def _bank_companion(self, act: ActiveRoamingNpc) -> None:
         """Take a companion off the field: its remaining time and prepaid Emeralds are kept for the owner.
@@ -7525,6 +7560,7 @@ class WorldDirector(
                 await self.rcon.command(
                     f"humanai companionv2 config {order} {act.npc_id} {act.companion_tier} {act.companion_gear_tier} {mode}"
                 )
+            await self._tell_tactic(act)
         except Exception as exc:  # noqa: BLE001
             log.warning("Companion %s could not join %s yet: %s", act.npc_id, act.owner_player, exc)
             await self._despawn_roaming(act)
@@ -7632,10 +7668,16 @@ class WorldDirector(
             if is_refusal(message):
                 await self.rcon.system_notice(player, self._msg("companion_stays", npc=self._companion_name(cid)), "aqua")
                 return True
+        if cid and await self._answers_going_on(player, message, cid):
+            return True
         turns = parse_companion_renewal_turns(message)
         if turns is not None:
             _, note = await self._prepay_companion_turns(player, act, turns)
             await self.rcon.system_notice(player, note, "aqua")
+            return True
+        if act and await self._tactic_talk(player, act, message):
+            return True
+        if cid and await self._pay_chest_talk(player, act.owner_player if act else player, cid, message):
             return True
         if asks_companion_status(message):
             await self.rcon.system_notice(player, await self._companion_status(player, act, meta or {}), "aqua")
@@ -7666,7 +7708,12 @@ class WorldDirector(
             lines.append(self._companion_waiting_note(meta))
         paid = max(0.0, left) + balance // max(1, cost) * 1200
         lines.append(self._msg("companion_status_paid", time=self._companion_span(paid), count=balance, cost=cost))
+        funds = await self._pay_chest_funds(act.owner_player if act else player)
+        if funds is not None:
+            lines.append(self._msg("companion_status_chest", funds=funds))
         lines.append(self._msg("companion_status_level", level=self._companion_level(player, cid), limit=len(COMPANION_LEVEL_XP)))
+        if act:
+            lines.append(self._msg(f"fighter_tactic_is_{self._tactic_of(act.owner_player, cid)}"))
         return "\n".join(lines)
 
     # --- Growth: experience a companion keeps per owner, for good ---
@@ -7758,7 +7805,7 @@ class WorldDirector(
             await self._persist_active_companions()
 
     async def _tick_companion_v2_expiry(self, active: ActiveRoamingNpc, now: float) -> bool:
-        """Handles low-balance reminder, prepaid renewal + gear upgrade, and the end of the paid time (NEVER auto-takes inventory)."""
+        """Asks whether to go on, renews from the balance or the pay chest with an outfit upgrade, and ends the paid time (NEVER auto-takes inventory)."""
         async with self._companion_lock:
             return await self._tick_companion_v2_expiry_locked(active, now)
 
@@ -7770,19 +7817,16 @@ class WorldDirector(
         rem = active.companion_expires_at - now
         if rem > 0:
             if (
-                rem <= 180.0
+                rem <= ASK_BEFORE_SEC
                 and active.companion_prepaid_emeralds < active.companion_unit_cost
                 and not active.companion_low_warned
                 and active.owner_player
             ):
                 active.companion_low_warned = True
-                warn = (
-                    f"{active.display_name}: contract ending soon (~{max(1, int(rem // 60))}m) — "
-                    f"say '@{active.npc_id} extend 1 hour' ({3 * active.companion_unit_cost} Emeralds) to go on."
-                )
-                await self.rcon.system_notice(active.owner_player, warn, "yellow")
+                await self._ask_to_go_on(active, rem)
             return False
 
+        await self._go_on_by_himself(active)
         if active.companion_prepaid_emeralds >= active.companion_unit_cost:
             active.companion_prepaid_emeralds -= active.companion_unit_cost
             active.companion_expires_at = now + 1200.0
