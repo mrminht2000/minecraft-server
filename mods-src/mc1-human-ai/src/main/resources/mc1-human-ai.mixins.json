@@ -32,7 +32,11 @@
     "TextDisplayAccessor",
     "TrialSpawnerNpcMixin",
     "VillageSiegeNpcMixin",
-    "VillagerTradeMixin"
+    "VillagerTradeMixin",
+    "AirDisplayAccessor",
+    "AirItemDisplayAccessor",
+    "AirSupportPacketMixin",
+    "AirPlayerSaveAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

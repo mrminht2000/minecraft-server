@@ -8553,6 +8553,8 @@ class WorldDirector(
         p = sanitize_player(player)
         guide = self.messages.lines("guide_lines")
         await self.rcon.send_lines(p, guide[:8])
+        if p == "MoonGrumKnight":
+            await self.rcon.system_notice(p, "!airsupport [status|cancel] — client companion + resource pack required; hold LEFT mouse.", "gold")
         if p.lower() in {u.lower() for u in self.settings.ops_users}:
             await self.rcon.system_notice(p, "!spawntoggle [on|off|status] — ON removes NPCs; OFF allows future spawns.", "gold")
             await self.rcon.system_notice(p, self._msg("together_help"), "gold")

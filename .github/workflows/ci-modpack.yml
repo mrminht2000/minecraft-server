@@ -44,6 +44,18 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Setup Java 25 for optional input companion
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Verify optional air-support client source and jar
+        run: |
+          python3 scripts/validate-and-build-pack.py --mc-version "26.4.1" --client-classpath "${RUNNER_TEMP}/air-client-cp"
+          python3 scripts/build-air-support-client.py --classpath "${RUNNER_TEMP}/air-client-cp" --check
+          python3 scripts/test-air-support-assets.py
+
       - name: Check that the resource pack zip matches its source
         run: python3 scripts/build-resource-pack.py --check
 

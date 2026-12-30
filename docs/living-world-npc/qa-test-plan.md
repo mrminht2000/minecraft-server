@@ -1,5 +1,10 @@
 # 06. Game QA Test Plan & Automated Scenario Suite (`v4.0.0` • 36 NPCs)
 
+## Optional helicopter acceptance matrix
+
+The new feature has a separate [Air Support acceptance matrix](air-support.md#acceptance-matrix): exact held-left/release/focus/timeout, authorized connection/session fencing, action lockdown, banked orbit/crosshair geometry, resourcepack/client install refusal, duration/return/obstruction/death/logout/restart/limbo, protected targets and unrelated entity/NPC-spawn-suppression safety. Unit/packaging checks do not replace the listed in-game cases.
+
+
 > Tài liệu **Game QA chuẩn sản xuất** cho toàn bộ hệ thống **Living World NPC (36 NPCs)** trên Minecraft `26.4.1`. Thiết kế theo phong cách QA Engineer chuyên nghiệp: chia rõ **6 Suite kiểm thử (`TC-001` → `TC-028`)**, điều kiện tiên quyết, kịch bản thực thi, tiêu chí đạt/không đạt, kịch bản tự động hóa live trên server và checklist dọn sạch sau kiểm thử.
 
 ---

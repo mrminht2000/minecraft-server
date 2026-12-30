@@ -1,0 +1,78 @@
+package dev.nguyenngocminh.mc1.airclient;
+import dev.nguyenngocminh.mc1.humanai.AirSupportWire;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.*;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.resources.Identifier;
+import java.util.UUID;
+
+/** Physical left-button edges (not attack key rebinding), fenced to the server-issued session. */
+public final class AirSupportClient implements ClientModInitializer {
+    private static UUID session=AirSupportWire.NONE;
+    private static net.minecraft.client.CameraType previousCamera;
+    private static volatile boolean active;
+    private static boolean physical, held, requireRelease;
+    private static int sequence, ticks, lastState, lastSent=-100;
+    public static boolean active() { return active; }
+    private static boolean focused(Minecraft mc) { return mc.player!=null && mc.isWindowActive() && mc.gui.screen()==null && mc.gui.overlay()==null && mc.mouseHandler.isMouseGrabbed(); }
+    public static void button(boolean down) {
+        physical=down;
+        if(!active) return;
+        if(!down) { held=false; requireRelease=false; send(); }
+        else if(focused(Minecraft.getInstance()) && !requireRelease) { held=true; send(); }
+    }
+    private static void send() {
+        if(active && ClientPlayNetworking.canSend(AirSupportWire.Input.TYPE)) {
+            ClientPlayNetworking.send(new AirSupportWire.Input(session,sequence++,held)); lastSent=ticks;
+        }
+    }
+    public static void suspend() {
+        if(active) { boolean was=held; held=false; requireRelease=true; if(was) send(); }
+    }
+    public static void suppressKeys(Minecraft mc) {
+        if(!active) return;
+        var o=mc.options;
+        for(KeyMapping k:new KeyMapping[]{o.keyUp,o.keyDown,o.keyLeft,o.keyRight,o.keyJump,o.keyShift,o.keySprint,
+            o.keyInventory,o.keySwapOffhand,o.keyDrop,o.keyUse,o.keyAttack,o.keyPickItem,o.keySaveHotbarActivator,
+            o.keyLoadHotbarActivator,o.keyRepeatRecipeOrTrade,o.keyAdvancements,o.keyTogglePerspective}) clear(k);
+        for(KeyMapping k:o.keyHotbarSlots) clear(k);
+    }
+    private static void clear(KeyMapping k) { k.setDown(false); while(k.consumeClick()) {} }
+    private static void reset() {
+        active=false;held=false;requireRelease=true;session=AirSupportWire.NONE;sequence=0;
+        if(previousCamera!=null) { Minecraft.getInstance().options.setCameraType(previousCamera); previousCamera=null; }
+    }
+    @Override public void onInitializeClient() {
+        AirSupportWire.register();
+        ClientPlayNetworking.registerGlobalReceiver(AirSupportWire.State.TYPE,(s,ctx)->{
+            if(!s.active()) { if(session.equals(s.session())) reset(); return; }
+            if(!session.equals(s.session())) {
+                session=s.session();sequence=0;held=false;requireRelease=physical;
+                var options=Minecraft.getInstance().options;
+                if(previousCamera==null) previousCamera=options.getCameraType();
+                options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            }
+            active=true;lastState=ticks;
+        });
+        ClientPlayConnectionEvents.DISCONNECT.register((handler,mc)->reset());
+        ClientTickEvents.START_CLIENT_TICK.register(mc->{
+            ticks++;
+            if(mc.player==null || mc.getConnection()==null) { reset(); return; }
+            if(ticks%100==0 && ClientPlayNetworking.canSend(AirSupportWire.Hello.TYPE)) {
+                boolean assets=true;
+                for(String name:new String[]{"helicopter","rotor","tail_rotor","gatling","barrels","mount"})
+                    assets &= mc.getResourceManager().getResource(Identifier.fromNamespaceAndPath("mc1","models/air/"+name+".json")).isPresent();
+                ClientPlayNetworking.send(new AirSupportWire.Hello(AirSupportWire.VERSION,assets));
+            }
+            if(!active) return;
+            if(ticks-lastState>40) { suspend();reset();return; }
+            if(!focused(mc)) suspend();
+            suppressKeys(mc);
+            if(mc.gui.screen() instanceof AbstractContainerScreen<?>) mc.setScreenAndShow(null);
+            if(ticks-lastSent>=2) send();
+        });
+    }
+}

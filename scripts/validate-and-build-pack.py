@@ -262,6 +262,11 @@ def build_client_packages(
                 print(f"  [DL] {f['filename']} ...")
                 jar_bytes = http_download(f["url"], f["hashes"]["sha512"])
                 zf.writestr(f"mods/{f['filename']}", jar_bytes)
+            overrides_dir = Path("modpack/overrides")
+            if overrides_dir.is_dir():
+                for file_path in sorted(overrides_dir.rglob("*")):
+                    if file_path.is_file():
+                        zf.write(file_path, arcname=file_path.relative_to(overrides_dir).as_posix())
         print(f"[BUILT] {zip_path} (Ready to extract into .minecraft/ for TLauncher/SKlauncher)")
 
 
@@ -300,6 +305,23 @@ def download_server_classpath(server_entries: list[tuple[str, str | None]], mc_v
     print(f"[OK] Classpath for Minecraft {mc_version} + Fabric Loader {loader} in {out_dir}")
 
 
+def download_client_classpath(server_entries: list[tuple[str, str | None]], mc_version: str, out_dir: Path) -> None:
+    """Isolated client + server/shared libraries; never starts Minecraft or accepts its EULA."""
+    download_server_classpath(server_entries, mc_version, out_dir)
+    entry = next(v for v in http_json(MOJANG_MANIFEST)["versions"] if v["id"] == mc_version)
+    metadata = json.loads(http_download(entry["url"], expected_sha1=entry["sha1"]))
+    downloads = [("minecraft-client.jar", metadata["downloads"]["client"])]
+    downloads += [("client-libraries/" + lib["downloads"]["artifact"]["path"], lib["downloads"]["artifact"])
+                  for lib in metadata["libraries"] if "artifact" in lib.get("downloads", {})]
+    for name, item in downloads:
+        path = (out_dir / name).resolve()
+        if not path.is_relative_to(out_dir.resolve()):
+            raise RuntimeError("Client library path escapes isolated directory")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(http_download(item["url"], expected_sha1=item["sha1"]))
+    print(f"[OK] Client classpath for Minecraft {mc_version} in {out_dir}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Validate mods & build client modpack.")
     parser.add_argument("--mc-version", default=os.environ.get("MC_VERSION", "26.4.1"))
@@ -311,10 +333,14 @@ def main() -> None:
     parser.add_argument("--build-zip", action="store_true")
     parser.add_argument("--non-strict", action="store_true")
     parser.add_argument("--server-classpath", type=Path, help="Download the mod's compile classpath here and exit")
+    parser.add_argument("--client-classpath", type=Path, help="Download isolated matching client + shared compile dependencies and exit")
     args = parser.parse_args()
 
     strict = not args.non_strict
     server_entries = parse_mod_list(args.server_mods)
+    if args.client_classpath:
+        download_client_classpath(server_entries, args.mc_version, args.client_classpath)
+        return
     if args.server_classpath:
         download_server_classpath(server_entries, args.mc_version, args.server_classpath)
         return

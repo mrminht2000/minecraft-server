@@ -1,5 +1,12 @@
 # 07. Live Game QA Execution Report (`v4.3.0` • 36 NPCs)
 
+## Optional air-support local verification — 2026-12-30
+
+This is **not live-world QA**. The feature has 41 passing Java test mains (39 baseline + 2 air-support policy/wire tests), 3 passing asset/packaging tests, 2 passing dedicated Python help tests and 7 existing message/help tests. Both components compile for Java 25 against exact Minecraft 26.4.1/Fabric artifacts. Isolated Fabric pre-launch checks applied all new server/client mixin targets and registered the actual feature entrypoints, then exited before any world/login/EULA. All six models pass Minecraft 26.4.1's own cuboid deserializer. Resource ZIP/hash and deterministic companion rebuild checks pass.
+
+The full Python discovery run exceeded a 180-second budget in an existing long Phase G simulation; it is **not reported as passing**. First-person smoothness, all world recovery transitions, third-party QoL/shader compatibility and multiplayer protection behavior still require the authorized in-game matrix in [Air Support](air-support.md). Offline previews are original asset renders, not screenshots of gameplay.
+
+
 > **Ngày kiểm thử live**: `2026-12-24` • **Phiên bản**: `mc1-human-ai 4.3.0` + `ai-director` (`personas=36`) trên server Minecraft Java `26.4.1` (`mc1.nguyenngocminh.dev`).
 > **Kết quả tổng thể**: **19/28 ca trong `qa-test-plan.md` đã chạy trực tiếp trên server live (19/19 PASS)** — 9 ca còn lại chưa chạy live tại thời điểm báo cáo ban đầu và đã được bổ sung độ phủ bởi bộ kiểm thử tự động `ai-director/tests/` (`unittest`, chạy trên RCON/LLM giả lập). Server live giữ ổn định **`6.5 – 9.6 ms` MSPT (`20.0 TPS`)** và đã dọn sạch `100%` tài nguyên kiểm thử.
 
