@@ -59,6 +59,7 @@ def run(sim):
     ground(sim, -20, -20, 90, 110, 28)
     p = sim.player("SimAnna", 0.5, G, 1.5)
     merchants(sim)
+    sim.rcon("effect give SimAnna minecraft:resistance infinite 4 true")  # he marks corners standing inside the rock
     sim.rcon(f"setblock {PAY[0]} {PAY[1]} {PAY[2]} chest[facing=south]")
     beside(sim, p, "Cedric")
     talk(sim, p, "ask", "@cedric ai có thể xây nhà giúp tôi?", "Bram")

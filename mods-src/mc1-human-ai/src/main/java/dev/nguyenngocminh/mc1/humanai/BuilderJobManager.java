@@ -1155,7 +1155,7 @@ public final class BuilderJobManager {
                 if (level.getBlockEntity(half) instanceof Container cont) stores.put(half.immutable(), cont);
             }
         }
-        for (BlockPos p : BlockPos.betweenClosed(anchor.offset(-12, -4, -12), anchor.offset(12, 6, 12))) {
+        for (BlockPos p : BlockPos.betweenClosed(anchor.offset(-12, -12, -12), anchor.offset(12, 12, 12))) {
             if (!(level.getBlockEntity(p) instanceof Container cont)) continue;
             if (BUILD_OWNERSHIP_ENABLED && findOtherOwnerAt(level, p, ownerLower) != null) continue;
             if (cont instanceof RandomizableContainerBlockEntity r && r.getLootTable() != null) continue; // looking would roll the loot
@@ -2501,7 +2501,7 @@ public final class BuilderJobManager {
             halves.addAll(WorkerContractManager.chestHalves(level, named));
             out.add(named);
         }
-        for (BlockPos p : BlockPos.betweenClosed(anchor.offset(-12, -4, -12), anchor.offset(12, 6, 12))) {
+        for (BlockPos p : BlockPos.betweenClosed(anchor.offset(-12, -12, -12), anchor.offset(12, 12, 12))) {
             BlockState st = level.getBlockState(p);
             if (!st.is(Blocks.CHEST) && !st.is(Blocks.TRAPPED_CHEST) && !st.is(Blocks.BARREL)) continue;
             BlockPos at = p.immutable();
@@ -2948,8 +2948,8 @@ public final class BuilderJobManager {
             }
         }
         // Scan nearby Supply Chests / Barrels within 12 blocks of the build anchor!
-        BlockPos minP = job.anchor.offset(-12, -4, -12);
-        BlockPos maxP = job.anchor.offset(12, 6, 12);
+        BlockPos minP = job.anchor.offset(-12, -12, -12);
+        BlockPos maxP = job.anchor.offset(12, 12, 12);
         for (BlockPos p : BlockPos.betweenClosed(minP, maxP)) {
             if (BUILD_OWNERSHIP_ENABLED && findOtherOwnerAt(level, p, ownerLower) != null) {
                 continue;
