@@ -22,17 +22,18 @@ def run_horses(sim, minutes: float = 14) -> None:
     run_shard(sim, "Db", todo, ("overworld",) * 4 + ("the_nether",), minutes)
 
 
-def run_ride(sim, minutes: float = 9) -> None:
+def run_ride(sim, minutes: float = 14) -> None:
     """Across real land: he starts forty blocks away on his horse and wants to fight somebody who stands still."""
     prepare(sim)
     rc, eyes, log = rcon(), Eyes(sim), LogTail(sim.log_path)
     eyes.start(), log.start()
-    stop, rng, rows = time.time() + minutes * 60, random.Random(5), []
+    stop, rng, rows = time.time() + minutes * 60, random.Random(sim.suite), []
     lane = Lane(0, "overworld")
     k = 0
     while time.time() < stop:
         k += 1
-        npc, x, z = ("kaelen", "zahir", "bjorn")[k % 3], rng.randrange(-2500, 2500), rng.randrange(-2500, 2500)
+        if k % 2:        # every place twice: with the horse and on foot
+            npc, x, z, a = ("kaelen", "zahir", "bjorn")[k // 2 % 3], rng.randrange(-2500, 2500), rng.randrange(-2500, 2500), rng.random() * 6.28
         me = f"Rd{k:02d}"
         rc(f"forceload add {x - 48} {z - 48} {x + 48} {z + 48}")
         time.sleep(6)
@@ -50,15 +51,18 @@ def run_ride(sim, minutes: float = 9) -> None:
                 rows.append({"npc": npc, "end": "no_spawn"})
                 continue
             p.pos = tuple(at)
-            a = rng.random() * 6.28
             rc(f"spreadplayers {x + 40 * math.cos(a):.0f} {z + 40 * math.sin(a):.0f} 0 6 false {bot}")
-            remount(rc, bot)
+            if k % 2:
+                remount(rc, bot)
+            else:
+                rc(f"humanai unmount {bot}")
             time.sleep(2)
             on = "[" in rc(f"execute as {bot} on vehicle run data get entity @s Pos")
             d0, t0 = sim.dist(sim.pos(bot), sim.pos(me)), time.time()
             rc(f"humanai stance {bot} hostile {me}")
             way = []
-            hit = sim.wait(lambda: (way.append([round(v) for v in sim.pos(bot) or (0, 0, 0)]) or sim.dist(sim.pos(bot), sim.pos(me)) < 4.5), 60, 1.0)
+            hit = sim.wait(lambda: (
+                way.append([round(v) for v in sim.pos(bot) or (0, 0, 0)]) or sim.dist(sim.pos(bot), sim.pos(me)) < 4.5), 60, 1.0)
             rows.append({"npc": npc, "mounted": on, "from": round(d0), "reached": bool(hit), "secs": round(time.time() - t0, 1), "at": [round(v) for v in p.pos], "way": way[::6],
                          "rides_on_arrival": "[" in rc(f"execute as {bot} on vehicle run data get entity @s Pos"),
                          "why": [ln.split("DISMOUNTED ", 1)[1].strip()[-60:] for ln in log.since(t0, f"DISMOUNTED {bot} ")]})
@@ -68,6 +72,8 @@ def run_ride(sim, minutes: float = 9) -> None:
             p.leave()
             rc(f"forceload remove {x - 48} {z - 48} {x + 48} {z + 48}")
         time.sleep(3)
-    done = [r for r in rows if r.get("mounted")]
-    sim.check("rides", len(done) >= 5, rows)
-    sim.check("arrived", None, {"n": len(done), "reached": sum(r["reached"] for r in done), "still_mounted": sum(r["reached"] and r["rides_on_arrival"] for r in done)})
+    sim.check("rides", len(rows) >= 5, rows)
+    for name, arm in (("horse", True), ("foot", False)):
+        done = [r for r in rows if r.get("mounted") == arm and r["from"] > 20]
+        sim.check(name, None, {"n": len(done), "reached": sum(r["reached"] for r in done), "secs": sorted(r["secs"] for r in done if r["reached"]),
+                               "still_mounted": sum(r["reached"] and r["rides_on_arrival"] for r in done)})

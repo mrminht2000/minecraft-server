@@ -1062,7 +1062,7 @@ public final class HumanAiController {
                 && (!onRoute || (goalMoved && manager.getServerTick() % 40L == 0L)) && H0NavigatorPolicy.shouldRepath(
                 state.navPath.isEmpty(), goalMoved, state.tickAge - state.lastPathTick, state.key.hashCode())) {
             List<BlockPos> path = manager.getNavigator().findPathLoadedOnly(
-                    level, bot.blockPosition(), goalBlock, 1200, NpcWaterHelper.hasWaterBreathing(bot),
+                    level, NpcNavigator.walker(bot).blockPosition(), goalBlock, 1200, NpcWaterHelper.hasWaterBreathing(bot),
                     null, manager.getServerTick()
             );
             state.lastPathTick = state.tickAge;
@@ -1103,7 +1103,7 @@ public final class HumanAiController {
         boolean triggerMove = inCombatNow
                 ? !state.mustDigBeforeBlink && HpBlinkPolicy.canCombatStuckBlink(intentionalPause, effectiveStuck, foeDist, cdReady)
                 : HpBlinkPolicy.canNavBlink(intentionalPause, effectiveStuck, cdReady) && !nav.way.undecided(nowTick);
-        if (triggerMove && !onRoute) {
+        if (triggerMove && !onRoute && !isOwnMount(bot)) { // a blink moves the rider, not the horse: he sat down again where he was
             HumanPathfinder.UnstuckAbility ability = HumanPathfinder.resolveAbility(bot.getScoreboardName(), state.style);
             HumanPathfinder.UnstuckPlan plan = HumanPathfinder.planUnstuck(
                     bot, dest, ability, inCombatNow, foePos, state.navPath, cdReady, effectiveStuck >= 40
@@ -2900,7 +2900,7 @@ public final class HumanAiController {
                 nowMeleeTick(manager, state), state.lastTeleportTick, state.lastTeleportMove, true,
                 HpBlinkPolicy.getConfiguredPvpCooldownPercent(), HpBlinkPolicy.getConfiguredNavCooldownSeconds()
         );
-        if (!state.mustDigBeforeBlink
+        if (!state.mustDigBeforeBlink && !isOwnMount(bot)
                 && HpBlinkPolicy.canCombatStuckBlink(bot.isUsingItem() || state.shieldTicks > 0, state.stuckTicks, dist, meleeCdReady)) {
             HumanPathfinder.UnstuckAbility ability = HumanPathfinder.resolveAbility(bot.getScoreboardName(), state.style);
             HumanPathfinder.UnstuckPlan plan = HumanPathfinder.planUnstuck(
