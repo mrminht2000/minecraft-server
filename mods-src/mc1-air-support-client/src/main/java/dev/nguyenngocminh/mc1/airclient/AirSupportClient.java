@@ -19,6 +19,17 @@ public final class AirSupportClient implements ClientModInitializer {
     private static boolean physical, held, requireRelease;
     private static int sequence, ticks, lastState, lastSent=-100;
     public static boolean active() { return active; }
+    public static String gunSession(net.minecraft.world.item.ItemStack item) {
+        var model=item.get(net.minecraft.core.component.DataComponents.ITEM_MODEL);
+        if(model==null || !model.getNamespace().equals("mc1") || !java.util.Set.of("air/gatling","air/barrels","air/mount").contains(model.getPath()))return "";
+        var data=item.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        return data==null?"":data.copyTag().getStringOr("mc1_air_session","");
+    }
+    public static boolean cutaway(String token,net.minecraft.client.renderer.state.level.CameraRenderState camera) {
+        var mc=Minecraft.getInstance();
+        return active && !token.isEmpty() && session.toString().equals(token) && camera.isFirstPerson
+            && mc.player!=null && mc.getCameraEntity()==mc.player;
+    }
     private static boolean focused(Minecraft mc) { return mc.player!=null && mc.isWindowActive() && mc.gui.screen()==null && mc.gui.overlay()==null && mc.mouseHandler.isMouseGrabbed(); }
     public static void button(boolean down) {
         physical=down;

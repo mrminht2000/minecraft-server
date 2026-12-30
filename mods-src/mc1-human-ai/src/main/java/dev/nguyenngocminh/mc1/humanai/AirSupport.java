@@ -166,6 +166,8 @@ public final class AirSupport {
         Display.ItemDisplay e=new Display.ItemDisplay(EntityTypes.ITEM_DISPLAY,f.level);
         e.addTag(TAG); e.setNoGravity(true); e.setPos(f.origin.x,f.origin.y+height,f.origin.z);
         ItemStack item=new ItemStack(Items.PAPER); item.set(DataComponents.ITEM_MODEL,Identifier.fromNamespaceAndPath("mc1", "air/"+model));
+        var visualTag=new net.minecraft.nbt.CompoundTag(); visualTag.putString("mc1_air_session",f.token.toString());
+        item.set(DataComponents.CUSTOM_DATA,net.minecraft.world.item.component.CustomData.of(visualTag));
         ((AirItemDisplayAccessor)e).mc1$item(item); ((AirItemDisplayAccessor)e).mc1$context(ItemDisplayContext.NONE);
         ((AirDisplayAccessor)e).mc1$interpolation(1); ((AirDisplayAccessor)e).mc1$positionInterpolation(1); ((AirDisplayAccessor)e).mc1$viewRange(2);
         // Add before ENTITY_LOAD so our cleanup hook recognizes the live entity.

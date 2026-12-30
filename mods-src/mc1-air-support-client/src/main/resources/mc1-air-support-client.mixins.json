@@ -6,7 +6,10 @@
     "AirMouseMixin",
     "AirMinecraftMixin",
     "AirHandsMixin",
-    "AirCameraMixin"
+    "AirCameraMixin",
+    "AirGunStateMixin",
+    "AirGunExtractMixin",
+    "AirGunSubmitMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -14,7 +14,7 @@ def main():
     entry=out/'BoundaryEntry.java'
     entry.write_text('''package mc1.airtest;
 public final class BoundaryEntry implements net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint {
- public void onPreLaunch(){try {if(Boolean.getBoolean("mc1.test.client")){ClientBoundary.run();CameraBoundary.run();}else ServerBoundary.run();System.exit(0);}catch(Throwable t){t.printStackTrace();System.exit(8);}}
+ public void onPreLaunch(){try {if(Boolean.getBoolean("mc1.test.client")){ClientBoundary.run();CameraBoundary.run();CutawayBoundary.run();}else ServerBoundary.run();System.exit(0);}catch(Throwable t){t.printStackTrace();System.exit(8);}}
 }''')
     subprocess.run(['javac','--release','25','-cp',cp,'-d',str(classes),str(entry),*map(str,(ROOT/'scripts/air-support-tests').glob('*.java'))],check=True)
     jar=out/'boundary.jar'
@@ -40,7 +40,8 @@ public final class BoundaryEntry implements net.fabricmc.loader.api.entrypoint.P
         subprocess.run(['java','-cp',str(classes)+os.pathsep+cp,'mc1.airtest.RendererBoundary',str(out/'render-poses.json')],cwd=out,stdout=f,stderr=subprocess.STDOUT,check=True)
     print((out/'renderer-boundary.log').read_text())
     for name,arguments in [('AtlasBoundary',[str(ROOT/'resourcepack/pack'),str(a/'client-classpath/minecraft-client.jar'),'10']),
-                           ('ViewProjectionBoundary',[str(ROOT/'resourcepack/pack'),str(out/'projection.json')])]:
+                           ('ViewProjectionBoundary',[str(ROOT/'resourcepack/pack'),str(out/'projection.json')]),
+                           ('CutawayProjectionBoundary',[str(ROOT/'resourcepack/pack'),str(out/'cutaway-projection.json')])]:
         log=out/(name+'.log')
         with log.open('w') as f:
             subprocess.run(['java','-cp',str(classes)+os.pathsep+cp,'mc1.airtest.'+name,*arguments],cwd=out,stdout=f,stderr=subprocess.STDOUT,check=True)

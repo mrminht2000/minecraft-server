@@ -2,6 +2,8 @@
 
 ## Air-support visual follow-up — local review candidate (2026-12-30)
 
+**V1 review correction:** the original25-direction physical projection gate missed ordinary steep aim (50°/30°,60°/60°). A session-scoped, pilot-first-person cutaway now clips only gun/mount native quads to the bottom10% of the viewport, leaving observer geometry and all muzzle/ray positions unchanged. 7,920 expanded projection cases pass, plus actual transformed extractor/state/full DisplayRenderer.submit tests, UV/surface invariance and five scope controls. Some steep angles show no gun; the cut edge is an intentional presentation tradeoff requiring live subjective QA. Original geometry and upper70% baseline assertion retained; no aim restrictions or relaxed assertions.
+
 Based on current main `06e3397`, preserving the fighter update. User video confirmed checkerboard helicopter materials and severe gun occlusion. Native 26.4.1 atlas reproduction found **10 existing PNG resources but zero atlas sprites**; the item-atlas extension now resolves/decodes all **10 materials across 810 model faces**. Companion **1.0.1** checks actual loaded sprites and advertises capability version 2, rejecting old companions/stale packs.
 
 The physical gun/mount are lower and smaller; muzzle ray/particles share the actual scaled 0.90-block length. Native before/after projection checks cover 25 ordinary aim directions at FOV70/16:9/96-block target; upper **73%** remains clear, with a small gun top at the bottom at 20-degree downward aim. Updated observer previews retain coherent mount attachment.

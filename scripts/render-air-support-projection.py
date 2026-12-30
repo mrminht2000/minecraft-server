@@ -12,7 +12,7 @@ def clip(poly):
             t=(.05-a[2])/(b[2]-a[2]);result.append([a[i]+t*(b[i]-a[i]) for i in range(3)])
     return result
 
-def render(data,out):
+def render(data,out,clear_top=.70):
     out.mkdir(parents=True,exist_ok=True)
     for label,polys in data.items():
         im=Image.new('RGB',(1280,720),(35,54,65));draw=ImageDraw.Draw(im)
@@ -24,9 +24,9 @@ def render(data,out):
             coords=[(640+640*v[0]/(v[2]*math.tan(math.radians(35))*16/9),360-360*v[1]/(v[2]*math.tan(math.radians(35)))) for v in poly]
             shade=65+i%6*14;draw.polygon(coords,fill=(shade,shade+10,shade+6),outline=(24,32,29))
         draw.line((625,360,655,360),fill='white',width=2);draw.line((640,345,640,375),fill='white',width=2)
-        draw.rectangle((2,2,1277,503),outline=(93,182,144),width=2)
-        draw.text((20,20),label.upper()+' / native MC26.4.1 item submission coordinates / FOV70 / pitch20 / inward aim',fill='white')
-        draw.text((20,42),'OFFLINE PROJECTION — NOT GAMEPLAY / green outline: upper 70% aiming area',fill=(170,215,200))
+        draw.rectangle((2,2,1277,int(720*clear_top)-1),outline=(93,182,144),width=2)
+        draw.text((20,20),label.upper()+' / native MC26.4.1 item submission coordinates / FOV70'+(' / pitch20 / inward aim' if label in ('before','after') else ' / range24'),fill='white')
+        draw.text((20,42),f'OFFLINE PROJECTION — NOT GAMEPLAY / green outline: upper {clear_top:.0%} aiming area',fill=(170,215,200))
         im.save(out/(label+'.png'))
 if __name__=='__main__':
-    ap=argparse.ArgumentParser();ap.add_argument('data',type=Path);ap.add_argument('output',type=Path);args=ap.parse_args();render(json.loads(args.data.read_text()),args.output)
+    ap=argparse.ArgumentParser();ap.add_argument('data',type=Path);ap.add_argument('output',type=Path);ap.add_argument('--clear-top',type=float,default=.70);args=ap.parse_args();render(json.loads(args.data.read_text()),args.output,args.clear_top)
