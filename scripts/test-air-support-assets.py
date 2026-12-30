@@ -23,8 +23,12 @@ class AirAssetsTest(unittest.TestCase):
                 for face in e['faces'].values():
                     tex=model['textures'][face['texture'][1:]].split(':')[1]
                     self.assertTrue((base/f'textures/{tex}.png').is_file())
+    def test_item_atlas_registration(self):
+        atlas=json.loads((ROOT/"resourcepack/pack/assets/minecraft/atlases/items.json").read_text())
+        self.assertIn({"type":"minecraft:directory","source":"air","prefix":"air/"},atlas["sources"])
+
     def test_client_jar_and_both_distributions(self):
-        jar=ROOT/'modpack/overrides/mods/mc1-air-support-client-1.0.0.jar'
+        jar=ROOT/'modpack/overrides/mods/mc1-air-support-client-1.0.1.jar'
         with zipfile.ZipFile(jar) as z:
             metadata=json.loads(z.read('fabric.mod.json'));self.assertEqual(metadata['environment'],'client')
             self.assertEqual(metadata['depends']['minecraft'],'26.4.1')

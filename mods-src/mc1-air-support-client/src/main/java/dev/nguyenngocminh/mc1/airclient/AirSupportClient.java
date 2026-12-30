@@ -11,6 +11,8 @@ import java.util.UUID;
 
 /** Physical left-button edges (not attack key rebinding), fenced to the server-issued session. */
 public final class AirSupportClient implements ClientModInitializer {
+    private static final AirCameraSmoother CAMERA=new AirCameraSmoother();
+    public static net.minecraft.world.phys.Vec3 smoothCamera(net.minecraft.world.phys.Vec3 target,long now) { return CAMERA.sample(target,now); }
     private static UUID session=AirSupportWire.NONE;
     private static net.minecraft.client.CameraType previousCamera;
     private static volatile boolean active;
@@ -43,12 +45,12 @@ public final class AirSupportClient implements ClientModInitializer {
     private static void clear(KeyMapping k) { k.setDown(false); while(k.consumeClick()) {} }
     private static void reset() { reset(true); }
     private static void reset(boolean forgetSession) {
-        active=false;held=false;requireRelease=true;
+        active=false;held=false;requireRelease=true;CAMERA.clear();
         if(forgetSession) { session=AirSupportWire.NONE;sequence=0; }
         if(previousCamera!=null) { Minecraft.getInstance().options.setCameraType(previousCamera); previousCamera=null; }
     }
     private static void resumeSession(UUID token) {
-        if(!session.equals(token)) { session=token;sequence=0;held=false;requireRelease=physical; }
+        if(!session.equals(token)) { CAMERA.clear();session=token;sequence=0;held=false;requireRelease=physical; }
         // Same-token watchdog recovery preserves sequence and fresh physical release requirement.
     }
     @Override public void onInitializeClient() {
@@ -72,6 +74,15 @@ public final class AirSupportClient implements ClientModInitializer {
                 boolean assets=true;
                 for(String name:new String[]{"helicopter","rotor","tail_rotor","gatling","barrels","mount"})
                     assets &= mc.getResourceManager().getResource(Identifier.fromNamespaceAndPath("mc1","models/air/"+name+".json")).isPresent();
+                // A model JSON can exist while every face resolves to missingno. Check the baked item atlas too.
+                try {
+                    for(String material:new String[]{"olive","edge","dark","steel","glass","rubber","amber","red","seat","light"}) {
+                        var id=Identifier.fromNamespaceAndPath("mc1","air/"+material);
+                        var sprite=mc.getAtlasManager().get(new net.minecraft.client.resources.model.sprite.SpriteId(
+                            net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_ITEMS,id));
+                        assets &= sprite!=null && sprite.contents().name().equals(id);
+                    }
+                } catch(IllegalStateException notLoaded) { assets=false; }
                 ClientPlayNetworking.send(new AirSupportWire.Hello(AirSupportWire.VERSION,assets));
             }
             if(!active) return;

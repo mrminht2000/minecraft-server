@@ -9,7 +9,7 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 
 /** Shared source compiled into the client companion; no server/client implementation dependencies. */
 public final class AirSupportWire {
-    public static final int VERSION = 1;
+    public static final int VERSION = 2;
     public static final UUID NONE = new UUID(0,0);
     private AirSupportWire() {}
     public record Hello(int version, boolean assets) implements CustomPacketPayload {

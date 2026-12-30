@@ -10,11 +10,11 @@ def main():
     out=a/'corrections';classes=out/'classes';classes.mkdir(parents=True,exist_ok=True)
     libs=sorted((a/'classpath/libraries').rglob('*.jar'))
     alljars=sorted({p for d in ['client-classpath','classpath','fapi'] for p in (a/d).rglob('*.jar')})
-    cp=os.pathsep.join(map(str,[a/'server-classes',ROOT/'modpack/overrides/mods/mc1-air-support-client-1.0.0.jar',*alljars]))
+    cp=os.pathsep.join(map(str,[a/'server-classes',ROOT/'modpack/overrides/mods/mc1-air-support-client-1.0.1.jar',*alljars]))
     entry=out/'BoundaryEntry.java'
     entry.write_text('''package mc1.airtest;
 public final class BoundaryEntry implements net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint {
- public void onPreLaunch(){try {if(Boolean.getBoolean("mc1.test.client"))ClientBoundary.run();else ServerBoundary.run();System.exit(0);}catch(Throwable t){t.printStackTrace();System.exit(8);}}
+ public void onPreLaunch(){try {if(Boolean.getBoolean("mc1.test.client")){ClientBoundary.run();CameraBoundary.run();}else ServerBoundary.run();System.exit(0);}catch(Throwable t){t.printStackTrace();System.exit(8);}}
 }''')
     subprocess.run(['javac','--release','25','-cp',cp,'-d',str(classes),str(entry),*map(str,(ROOT/'scripts/air-support-tests').glob('*.java'))],check=True)
     jar=out/'boundary.jar'
@@ -26,7 +26,10 @@ public final class BoundaryEntry implements net.fabricmc.loader.api.entrypoint.P
         run=out/('boundary-'+side);mods=run/'mods';mods.mkdir(parents=True,exist_ok=True)
         sources=[jar,*((a/'classpath/mods').glob('fabric-api-*.jar'))]
         if side=='server':sources += [ROOT/'mods-custom/mc1-human-ai-1.0.0.jar',*list((a/'classpath/mods').glob('fabric-carpet-*.jar'))]
-        else:sources += [ROOT/'modpack/overrides/mods/mc1-air-support-client-1.0.0.jar']
+        else:sources += [ROOT/'modpack/overrides/mods/mc1-air-support-client-1.0.1.jar']
+        # Test sandbox only: remove obsolete companion versions so duplicate mod IDs cannot mask the current build.
+        for p in mods.glob('mc1-air-support-client-*.jar'):
+            if p.name not in {s.name for s in sources}:p.unlink()
         for p in sources:shutil.copyfile(p,mods/p.name)
         runtime=libs+[a/'classpath/versions/26.4.1/server-26.4.1.jar'] if side=='server' else libs+list((a/'client-classpath').rglob('*.jar'))
         log=out/('boundary-'+side+'.log')
@@ -36,6 +39,12 @@ public final class BoundaryEntry implements net.fabricmc.loader.api.entrypoint.P
     with (out/'renderer-boundary.log').open('w') as f:
         subprocess.run(['java','-cp',str(classes)+os.pathsep+cp,'mc1.airtest.RendererBoundary',str(out/'render-poses.json')],cwd=out,stdout=f,stderr=subprocess.STDOUT,check=True)
     print((out/'renderer-boundary.log').read_text())
+    for name,arguments in [('AtlasBoundary',[str(ROOT/'resourcepack/pack'),str(a/'client-classpath/minecraft-client.jar'),'10']),
+                           ('ViewProjectionBoundary',[str(ROOT/'resourcepack/pack'),str(out/'projection.json')])]:
+        log=out/(name+'.log')
+        with log.open('w') as f:
+            subprocess.run(['java','-cp',str(classes)+os.pathsep+cp,'mc1.airtest.'+name,*arguments],cwd=out,stdout=f,stderr=subprocess.STDOUT,check=True)
+        print(log.read_text()[-1500:])
     expected=ROOT/'scripts/air-support-tests/render-poses.json'
     if json.loads(expected.read_text())!=json.loads((out/'render-poses.json').read_text()):
         raise SystemExit('Native pose capture differs from preview fixture; inspect and regenerate previews')

@@ -5,7 +5,8 @@
   "client": [
     "AirMouseMixin",
     "AirMinecraftMixin",
-    "AirHandsMixin"
+    "AirHandsMixin",
+    "AirCameraMixin"
   ],
   "injectors": {
     "defaultRequire": 1

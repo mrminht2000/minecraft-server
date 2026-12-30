@@ -28,9 +28,12 @@ public final class AirSupportPolicyTest {
             Quaternionf q=new Quaternionf().rotateY((float)o.heading()).rotateZ((float)o.bank());
             Vector3f up=q.transform(new Vector3f(0,1,0));
             check(up.x*(173.25-o.x())+up.z*(-241.5-o.z())>0,"bank up points toward fixed center");
-            Vector3f door=q.transform(new Vector3f(-1.35f,.05f,0));
+            Vector3f door=q.transform(new Vector3f(AirSupportPolicy.SEAT_X,.05f,0));
             check(door.y<0,"inward door banks down");
         }
+        near(AirSupportPolicy.MUZZLE_LENGTH,1.8*AirSupportPolicy.GUN_SCALE);
+        near(AirSupportPolicy.GUN_HEIGHT,1.35*AirSupportPolicy.MOUNT_SCALE);
+        check(AirSupportPolicy.ROTOR_STEP<Math.PI/8 && AirSupportPolicy.TAIL_ROTOR_STEP<Math.PI/4 && AirSupportPolicy.BARREL_STEP<Math.PI/6,"sub-symmetry rotor steps reduce aliasing");
         var origin=AirSupportPolicy.orbit(-20,10,25,24,18,0);var circle=AirSupportPolicy.orbit(-20,10,25,24,18,480);
         near(origin.x(),circle.x());near(origin.z(),circle.z());
         var t=new AirSupportPolicy.Trigger();int seq=0;

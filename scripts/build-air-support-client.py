@@ -6,7 +6,7 @@ import argparse, hashlib, os, pathlib, subprocess, tempfile, zipfile
 ROOT=pathlib.Path(__file__).resolve().parent.parent
 SOURCE=ROOT/'mods-src/mc1-air-support-client/src/main'
 WIRE=ROOT/'mods-src/mc1-human-ai/src/main/java/dev/nguyenngocminh/mc1/humanai/AirSupportWire.java'
-OUTPUT=ROOT/'modpack/overrides/mods/mc1-air-support-client-1.0.0.jar'
+OUTPUT=ROOT/'modpack/overrides/mods/mc1-air-support-client-1.0.1.jar'
 def build(classpath):
     jars=sorted({p for root in classpath for p in root.resolve().rglob('*.jar')})
     if not any('client' in p.name for p in jars):raise SystemExit('Classpath must contain the matching Minecraft 26.4.1 CLIENT jar')
