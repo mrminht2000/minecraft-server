@@ -1529,7 +1529,7 @@ class WorkerDeskMixin:
             return ""
         work = self._wmsg("bond_work_dorin" if wtype == "dorin" else "bond_work")
         line = self._wmsg("bond_gain" if off else "bond_faster", work=work, off=f"{off}%", fast=f"{bond['fast']}%")
-        return f"{line}\n{self._wmsg('bond_field', side=bond['field'])}" if "field" in bond else line
+        return f"{line}\n{self._wmsg('bond_field', size='{0}x{0}'.format(bond['field']))}" if "field" in bond else line
 
     async def _bond_line(self, player: str, wtype: str) -> str:
         """How close they are, what it brings and what is missing to the next level; "" when the server does not know."""

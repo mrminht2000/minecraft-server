@@ -638,7 +638,7 @@ messages:
   worker_bond_next: "{points} more and we are {level}."
   worker_bond_gain: "{work} costs you {off} less and goes {fast} faster."
   worker_bond_faster: "{work} goes {fast} faster for you."
-  worker_bond_field: "I tend fields of up to {side}x{side} blocks for you."
+  worker_bond_field: "I tend fields of up to {size} blocks for you."
   worker_bond_tools: "I bring better tools for you: {tools}."
   worker_bond_work: "My work"
   worker_bond_work_dorin: "My digging"
