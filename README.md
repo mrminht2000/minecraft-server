@@ -1,4 +1,4 @@
-# mc1.nguyenngocminh.dev — Valoria Living World AI NPC Server (Fabric 26.4.1 • Zero Client Mods)
+# mc1.nguyenngocminh.dev — Valoria Living World AI NPC Server (Fabric 26.4.1 • Vanilla NPCs + Optional Air Support Companion)
 
 Server **Minecraft Java Edition `26.4.1` (Fabric, Java 25)** theo triết lý **Vanilla+ Living World**: người chơi dùng **client Vanilla 100% thuần (không cần cài bất kỳ mod nào phía client)** vẫn trải nghiệm trọn vẹn hệ thống **36 AI NPC sống động như người chơi thật**, tự học chiến thuật PvP 26.4.1, Thiên Sứ dẫn đường, Thợ Xây Hội Hoàng Gia đọc `.nbt`, bảo vệ AFK/Sanctuary Bell và triển khai Zero-Disconnect CI/CD qua **Dokploy**.
 
@@ -66,6 +66,8 @@ Vanilla MC 26.4.1 Client (Zero Client Mods)
 ---
 
 ## 4. Lệnh & Tương tác nhanh trong game
+
+- **MoonGrumKnight — `!airsupport [status|cancel]`:** trực thăng cửa mở bay quanh vị trí gốc; giữ chuột trái để quay nòng rồi bắn, nhả để dừng. **Riêng tính năng này cần Fabric client companion 1.0.0 + resource pack mới**; NPC và người chơi khác vẫn dùng vanilla. [Cài đặt, giới hạn & kiểm thử](docs/living-world-npc/air-support.md).
 
 - **OP — `!spawntoggle [on|off|status]`:** ON xóa NPC/thương nhân của dự án và chặn spawn; OFF chỉ cho spawn mới, không khôi phục NPC đã xóa. Không tham số = đảo trạng thái; `status` chỉ đọc, mọi người dùng được. [Chi tiết & hoàn tiền](docs/living-world-npc/spawn-toggle.md).
 

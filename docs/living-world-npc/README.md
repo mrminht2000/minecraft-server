@@ -8,6 +8,8 @@
 
 ---
 
+**Optional air support:** [`!airsupport [status|cancel]`](./air-support.md) requires a small Fabric client companion **only for the authorized gunner**. The NPC system and ordinary server access remain vanilla-compatible. The current offline-profile trust policy is unchanged.
+
 ## 1. Mục lục tài liệu
 
 | Tài liệu | Nội dung trọng tâm |

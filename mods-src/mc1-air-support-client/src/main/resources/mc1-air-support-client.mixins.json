@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "dev.nguyenngocminh.mc1.airclient.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "AirMouseMixin",
+    "AirMinecraftMixin",
+    "AirHandsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

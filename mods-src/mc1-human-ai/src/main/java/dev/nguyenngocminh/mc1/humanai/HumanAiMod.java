@@ -23,6 +23,7 @@ public final class HumanAiMod implements DedicatedServerModInitializer {
     @Override
     public void onInitializeServer() {
         SaveGuard.init();
+        AirSupport.INSTANCE.register();
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 HumanAiCommands.register(dispatcher, MANAGER)
         );

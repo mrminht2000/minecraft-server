@@ -25,6 +25,10 @@ Tài liệu này đặc tả chi tiết kiến trúc 2 tầng (**Body Java 20 TP
 
 ---
 
+## Optional helicopter controller
+
+`AirSupport` is a separate server-authoritative controller, not an NPC/project spawn. The direct Fabric chat event handles `!airsupport`; fixed-size `mc1:air_hello_v1`, `mc1:air_input_v1` and `mc1:air_state_v1` payloads carry capability/physical mouse state only. `AirSupportPacketMixin` scopes restrictions to the active connection; six resource-pack item displays share a banked root pose. A world-local recovery journal precedes player mutation. No Python/RCON shooter identity or client damage request is accepted. [Full contract, offline trust and client install](air-support.md).
+
 ## 2. Hợp đồng Điều khiển: Python → Java (`/humanai` RCON API)
 
 ### Global spawn suppression

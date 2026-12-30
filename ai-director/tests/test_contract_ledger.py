@@ -56,7 +56,8 @@ class _Case(unittest.IsolatedAsyncioTestCase):
         return LossyRcon(self.inv, players, extra=extra or {})
 
     def director(self, rc: FakeRcon, online: tuple[str, ...] = (), **flags: Any) -> WorldDirector:
-        """A new director on the same database: the way a restart looks."""
+        """Private contracts across restarts; shared-contract cases explicitly override the mode."""
+        flags.setdefault("play_together", False)
         d = WorldDirector(
             Settings(
                 db_path=self.dir / "t.db", personas_dir=PERSONAS_DIR, mc_data_dir=self.dir / "mc",

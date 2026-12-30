@@ -58,7 +58,9 @@ class TestDirector(unittest.IsolatedAsyncioTestCase):
         self.brain = FakeBrain(decision=lambda **_: NpcDecision("Aye.", "friendly", tool, {}, 0, ""))
         self.brain.is_ready = True
         rcon = FakeRcon(replies=default_rcon_replies(players=["P01", "P02"]))
-        director, mem, _, _ = await make_director(Path(self._tmp.name), rcon=rcon, brain=self.brain)
+        director, mem, _, _ = await make_director(
+            Path(self._tmp.name), rcon=rcon, brain=self.brain, settings_overrides={"play_together": False}
+        )
         self.addAsyncCleanup(mem.close)
         director.online_players = {"P01", "P02"}
         director.player_positions = {"P01": (5000.0, 70.0, 5000.0, "minecraft:overworld"), "P02": (0.0, 70.0, 0.0, "minecraft:overworld")}

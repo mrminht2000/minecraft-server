@@ -4,6 +4,10 @@ Hướng dẫn đầy đủ để một kỹ sư khác có thể **triển khai 
 
 ---
 
+## Optional air-support build/install
+
+See [Air Support](air-support.md) for the isolated client/server build commands, companion installation and recovery procedures. The caller needs Fabric 26.4.1 + matching Fabric API + `mc1-air-support-client-1.0.0.jar`; both generated clientpack formats include it under `mods/`. Resourcepack download cannot install a client mod. CI checks the companion source/JAR and resource ZIP/hash. Ordinary vanilla players remain admitted. Do not start live worlds, accept an EULA or change auth/forwarding policy merely to test this optional feature.
+
 ## 1. Yêu cầu Môi trường
 
 - **Server**: Linux (`amd64` hoặc `arm64`, khuyến nghị >= 4 vCPU, >= 8–12 GB RAM).
