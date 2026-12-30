@@ -41,16 +41,23 @@ public final class AirSupportClient implements ClientModInitializer {
         for(KeyMapping k:o.keyHotbarSlots) clear(k);
     }
     private static void clear(KeyMapping k) { k.setDown(false); while(k.consumeClick()) {} }
-    private static void reset() {
-        active=false;held=false;requireRelease=true;session=AirSupportWire.NONE;sequence=0;
+    private static void reset() { reset(true); }
+    private static void reset(boolean forgetSession) {
+        active=false;held=false;requireRelease=true;
+        if(forgetSession) { session=AirSupportWire.NONE;sequence=0; }
         if(previousCamera!=null) { Minecraft.getInstance().options.setCameraType(previousCamera); previousCamera=null; }
+    }
+    private static void resumeSession(UUID token) {
+        if(!session.equals(token)) { session=token;sequence=0;held=false;requireRelease=physical; }
+        // Same-token watchdog recovery preserves sequence and fresh physical release requirement.
     }
     @Override public void onInitializeClient() {
         AirSupportWire.register();
         ClientPlayNetworking.registerGlobalReceiver(AirSupportWire.State.TYPE,(s,ctx)->{
             if(!s.active()) { if(session.equals(s.session())) reset(); return; }
-            if(!session.equals(s.session())) {
-                session=s.session();sequence=0;held=false;requireRelease=physical;
+            boolean entering=!active;
+            resumeSession(s.session());
+            if(entering) {
                 var options=Minecraft.getInstance().options;
                 if(previousCamera==null) previousCamera=options.getCameraType();
                 options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
@@ -68,7 +75,7 @@ public final class AirSupportClient implements ClientModInitializer {
                 ClientPlayNetworking.send(new AirSupportWire.Hello(AirSupportWire.VERSION,assets));
             }
             if(!active) return;
-            if(ticks-lastState>40) { suspend();reset();return; }
+            if(ticks-lastState>40) { suspend();reset(false);return; }
             if(!focused(mc)) suspend();
             suppressKeys(mc);
             if(mc.gui.screen() instanceof AbstractContainerScreen<?>) mc.setScreenAndShow(null);

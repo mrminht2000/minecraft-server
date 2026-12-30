@@ -42,9 +42,21 @@ public final class AirSupportPolicyTest {
         check(!t.held(51),"lost heartbeat resets");t.accept(seq++,true,52);check(!t.shoot(52,20),"timeout needs full spin");
         check(!t.accept(seq-1,true,53)&&!t.held(53),"stale input resets, not firing");
         check(!t.accept(Integer.MAX_VALUE,true,54),"sequence jump rejected");check(!t.accept(-1,true,55),"negative sequence");
-        t.accept(seq++,true,56);check(!t.accept(seq++,false,56)&&!t.held(56),"same-tick release still stops");
+        t.accept(seq++,true,56);check(t.accept(seq++,false,56)&&!t.held(56),"same-tick release processed");
         check(t.accept(500,true,500),"long packet-loss gap can resume with a bounded newer sequence");
         check(!t.shoot(500,20),"long gap still requires full spinup");
+        var batch=new AirSupportPolicy.Trigger(); int batchSeq=0,shots=0;
+        for(int tick=0;tick<120;tick++) {
+            if(tick%4==0) { check(batch.accept(batchSeq++,true,tick),"batch edge"); check(batch.accept(batchSeq++,true,tick),"batch refresh"); }
+            if(batch.shoot(tick,20)) shots++;
+        }
+        check(shots==50,"batched hold fires at server cadence after spinup");
+        check(batch.accept(batchSeq++,false,120),"release in batch");
+        check(batch.accept(batchSeq++,true,120),"fresh press in same tick");
+        check(batch.accept(batchSeq++,true,120),"refresh is idempotent");
+        check(batch.spin(120)==0 && !batch.shoot(120,20),"release+press requires full new spin");
+        for(int i=0;i<100;i++) batch.accept(batchSeq++,true,121);
+        batch.accept(batchSeq++,false,121); check(!batch.held(121),"flood cannot bypass release");
         // Crosshair ray intersection uses real MC AABB clipping; behind/off-axis targets do not hit.
         Vec3 eye=new Vec3(0,1.62,0),end=new Vec3(0,1.62,96);
         near(new AABB(-1,0,10,1,3,11).clip(eye,end).orElseThrow().z,10);

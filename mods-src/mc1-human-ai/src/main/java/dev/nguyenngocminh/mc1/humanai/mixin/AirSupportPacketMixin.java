@@ -12,7 +12,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** Narrow server enforcement, independent of whether the client obeys its input lock. */
-@Mixin(ServerGamePacketListenerImpl.class)
+// Applied AFTER Fabric/Carpet (1000): HEAD insertion prepends our guard before their dispatch.
+// Exact transformed ordering is verified by the no-world receiver side-effect regression.
+@Mixin(value=ServerGamePacketListenerImpl.class, priority=500)
 public abstract class AirSupportPacketMixin {
     @Shadow public ServerPlayer player;
     @Inject(method="handleMovePlayer",at=@At("HEAD"),cancellable=true)
@@ -20,6 +22,12 @@ public abstract class AirSupportPacketMixin {
         if(!AirSupport.INSTANCE.locked(player)) return;
         if(packet.hasRotation()) AirSupport.INSTANCE.look(player,packet.getYRot(player.getYRot()),packet.getXRot(player.getXRot()));
         ci.cancel();
+    }
+    @Inject(method="handlePlayerPositionChange",at=@At("HEAD"),cancellable=true)
+    private void mc1$anchorOnly(double x,double y,double z,float yaw,float pitch,boolean onGround,boolean collision,CallbackInfo ci) {
+        if(!AirSupport.INSTANCE.locked(player)) return;
+        AirSupport.INSTANCE.look(player,yaw,pitch);
+        ci.cancel(); // ACK bookkeeping already completed; coordinates never reach vanilla movement.
     }
     @Inject(method={"handlePlayerInput","handleMoveVehicle","handlePlayerAction","handleUseItemOn","handleUseItem",
         "handleSetCarriedItem","handleChatCommand","handleSignedChatCommand","handlePunch","handlePlayerCommand",

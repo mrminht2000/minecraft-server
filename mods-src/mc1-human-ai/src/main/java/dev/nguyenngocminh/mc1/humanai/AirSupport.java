@@ -217,8 +217,12 @@ public final class AirSupport {
     }
     private static void transform(Display.ItemDisplay e,Vec3 pos,Quaternionf q,float scale) {
         e.setPos(pos.x,pos.y,pos.z);
-        ((AirDisplayAccessor)e).mc1$transform(new Transformation(new Vector3f(),q,new Vector3f(scale*8),new Quaternionf()));
+        ((AirDisplayAccessor)e).mc1$transform(displayTransformation(q,scale));
         ((AirDisplayAccessor)e).mc1$delay(0);
+    }
+    /** Cancels the exact 26.4.1 ItemDisplayRenderer Y-pi before model centering. */
+    public static Transformation displayTransformation(Quaternionf q,float scale) {
+        return new Transformation(new Vector3f(),q,new Vector3f(scale*8),new Quaternionf().rotateY((float)Math.PI));
     }
     private boolean clearFlight(ServerLevel level,Origin o,long age) {
         var pos=orbit(o,age);
@@ -342,9 +346,13 @@ public final class AirSupport {
         if(destination==null) { if(tick%200==0) say(p,"Return area obstructed. Recovery retained; you are unlocked. Clear the original area."); return; }
         if(!p.teleportTo(l,destination.x,destination.y,destination.z,Set.of(),o.yaw,o.pitch,false)) return;
         p.setNoGravity(o.noGravity); p.fallDistance=0;
-        ((dev.nguyenngocminh.mc1.humanai.mixin.AirPlayerSaveAccessor)server.getPlayerList()).mc1$savePlayer(p); // durable player position before journal deletion
-        recovery=null;
-        if(!save(null)) journalBroken=true; // never repeatedly teleport a successfully restored player on an I/O failure
+        recovery=null; journalBroken=true; // already-restored fence even if saving throws or returns failure
+        ((dev.nguyenngocminh.mc1.humanai.mixin.AirPlayerSaveAccessor)server.getPlayerList()).mc1$savePlayer(p);
+        // Vanilla swallows save failures. Verify and force the actual on-disk restored fields.
+        boolean persisted=AirSupportPersistence.confirm(server.getWorldPath(LevelResource.PLAYER_DATA_DIR).resolve(p.getStringUUID()+".dat"),
+            o.dimension,destination.x,destination.y,destination.z,o.noGravity);
+        if(persisted && save(null)) journalBroken=false;
+        else HumanAiManager.LOGGER.error("Air support return applied but persistence unconfirmed; recovery journal retained and new flights disabled");
         if(destination.distanceToSqr(o.position())>0.01) say(p,"Original spot obstructed; returned to nearby safe ground.");
     }
     private void load(MinecraftServer s) {

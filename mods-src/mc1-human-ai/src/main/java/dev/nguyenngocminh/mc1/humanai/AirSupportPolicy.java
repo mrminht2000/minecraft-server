@@ -25,10 +25,16 @@ public final class AirSupportPolicy {
         private int sequence = -1;
         private long lastPacket = Long.MIN_VALUE/2, started = -1, lastShot = Long.MIN_VALUE/2;
         private boolean held;
+        private long budgetTick=Long.MIN_VALUE;
+        private int packets;
         public boolean accept(int seq, boolean down, long tick) {
-            if (seq < 0 || seq > 10000 || seq <= sequence || tick == lastPacket) {
+            if (seq < 0 || seq > 10000 || seq <= sequence) {
                 reset(); return false;
             }
+            if (budgetTick!=tick) { budgetTick=tick; packets=0; }
+            // Bound processing without confusing ordinary ordered delivery batches with release.
+            // Releases always stop, including over-budget packets; shots remain server-timed.
+            if (++packets>64) { sequence=seq; reset(); return !down; }
             if (tick - lastPacket > INPUT_TIMEOUT) reset();
             sequence = seq; lastPacket = tick;
             if (!down) reset();

@@ -131,27 +131,26 @@ def rotate(p,axis,angle,origin=(0,0,0)):
     return tuple(v[k]+origin[k] for k in range(3))
 def preview(path,azimuth):
     im=Image.new('RGB',(1500,1000),(19,27,35));dr=ImageDraw.Draw(im)
-    poses={'helicopter':((0,0,0),None),'rotor':((0,2.8,0),('y',.35)),
-           'tail_rotor':((.25,1.5,-6.5),('y',math.pi/2)),
-           'mount':((-1.72,.05,.25),None),'gatling':((-1.72,1.4,.25),('y',-math.pi/2)),
-           'barrels':((-1.72,1.4,.25),('y',-math.pi/2))}
+    # Captured from actual 26.4.1 submitInner using the production display transform.
+    # Column-major matrices include model centering, Y-pi, compensation, scale, bank and anchors.
+    poses=json.loads((Path(__file__).parent/'air-support-tests/render-poses.json').read_text())
     polys=[];elevation=.28
     for part,elems in PARTS.items():
-        shift,rot=poses[part]
+        matrix=poses[part]
         for e in elems:
             a,b=e['from'],e['to'];pts=[(x,y,z) for x in [a[0],b[0]] for y in [a[1],b[1]] for z in [a[2],b[2]]]
             if 'rotation'in e:
                 r=e['rotation'];pts=[rotate(p,r['axis'],math.radians(r['angle']),r['origin']) for p in pts]
-            if rot:pts=[rotate(p,*rot) for p in pts]
-            pts=[tuple(p[i]+shift[i] for i in range(3)) for p in pts]
+            pts=[tuple((8+2*v)/16 for v in p) for p in pts]
+            pts=[tuple(sum(matrix[col*4+row]*p[col] for col in range(3))+matrix[12+row] for row in range(3)) for p in pts]
             pts=[rotate(rotate(p,'y',azimuth),'x',elevation) for p in pts]
             for face,shade in [([0,1,3,2],.66),([4,6,7,5],.82),([0,4,5,1],.5),([2,3,7,6],1.15),([0,2,6,4],.75),([1,5,7,3],.95)]:
                 vv=[pts[i] for i in face];color=tuple(min(255,int(c*shade)) for c in COLORS[e['material']])
                 polys.append((sum(p[2] for p in vv)/4,[(750+p[0]*88,560-p[1]*88) for p in vv],color))
     for _,poly,color in sorted(polys,key=lambda x:x[0]):dr.polygon(poly,fill=color,outline=tuple(int(c*.65) for c in color))
     dr.text((35,30),'MC1 KESTREL-H / ORIGINAL HELICOPTER ASSET',fill=(225,236,229),stroke_width=0)
-    dr.text((35,55),'OFFLINE GEOMETRY PREVIEW - NOT AN IN-GAME SCREENSHOT / pixel-texture reflections simplified',fill=(150,172,179))
-    dr.text((35,925),'Open sliding cabin doors | detailed cockpit | engine vents & skids | independent rotor / tail rotor / six-barrel gun',fill=(195,212,205))
+    dr.text((35,55),'OFFLINE PREVIEW / ACTUAL MC26.4.1 POSE MATRICES - NOT AN IN-GAME SCREENSHOT',fill=(150,172,179))
+    dr.text((35,925),'12-degree bank | native renderer centering + Y-pi compensation | physical door/mount/tail hardpoints',fill=(195,212,205))
     dr.text((35,951),'Reproduce: python3 scripts/build-air-support-assets.py --preview-dir <directory>',fill=(141,162,170))
     path.parent.mkdir(parents=True,exist_ok=True);im.save(path)
 if __name__=='__main__':
