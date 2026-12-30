@@ -173,6 +173,12 @@ class TestFighters(unittest.IsolatedAsyncioTestCase):
         await self.d._handle_chat("P01", "@elara stop extending automatically")
         self.assertEqual(self.d.companion_auto, {})
 
+    async def test_a_failed_save_does_not_lose_what_the_chest_paid(self) -> None:
+        act = self.hired()
+        with patch("src.world_director.transfer_purchase", side_effect=RuntimeError("disk full")), self.assertRaises(RuntimeError):
+            await self.d._prepay_companion_turns("P01", act, 1)
+        self.assertEqual((self.chest.emeralds, act.companion_prepaid_emeralds), (48, 16))
+
     async def test_many_ways_to_say_always(self) -> None:
         self.hired()
         for line in ("always extend, don't ask", "always extend", "tự động gia hạn nhé", "luôn gia hạn, đừng hỏi", "extend by yourself from now on"):

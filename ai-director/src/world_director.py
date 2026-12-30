@@ -7582,7 +7582,8 @@ class WorldDirector(
         try:
             await transfer_purchase(self, kv=self._companion_state_kv())
         except BaseException:
-            if not purchase_handoff_committed():
+            # What came out of the chest is gone from there: it stays in the balance and is saved with the next change
+            if not purchase_handoff_committed() and from_chest is None:
                 if act:
                     act.companion_prepaid_emeralds -= needed
                 else:
