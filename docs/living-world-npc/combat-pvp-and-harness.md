@@ -65,6 +65,7 @@ Từ `55%` máu trở xuống, NPC có thêm chiêu riêng, cách nhau `18s`, kh
 | Bão cát | Zahir | cơn lốc đuổi chậm, làm mù và hất lên | tránh đường nó đi |
 | Bãi độc | Sylas | bốn vùng độc trong `3s` | rời chỗ xanh |
 
+- **Cân bằng**: né chiêu làm người chơi mất nhịp đánh, nên NPC nào khó lên rõ rệt thì mặc đồ nhẹ hơn theo `moves_factor` trong `roaming_npcs.yaml` (đo bằng các bài `sigon*` và `sigoff*`). Tắt chiêu thì hệ số này cũng tắt.
 - **Không để lại gì**: lava, tuyết, mưa và tia sét chỉ được gửi cho client ở gần, server không đặt khối nào. Nhà không cháy, server tắt giữa chừng cũng không sót. Nanh và tên là thực thể thật, mang thẻ `mc1_move`, chỉ gây hại cho người trong trận và bị xóa khi hết chiêu.
 - Sát thương dùng loại của game (`lava`, `freeze`, `lightning_bolt`, ...) nên Fire Resistance, giáp và totem vẫn có tác dụng.
 - Log: `SIGNATURE <bot> <chiêu> at <người chơi>`, trúng thì `PVP_SKILL <bot> <chiêu> target=`.
