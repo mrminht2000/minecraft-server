@@ -15,6 +15,9 @@ public final class CatalogPolicy {
     /** Cedric's friendship and Bram's own together, as in the director. */
     public static final int MAX_DISCOUNT = 40;
     public static final int NAMES_PER_PAGE = 11;
+    /** A page shows no more; what comes after is cut off, buttons too. */
+    public static final int LINES_PER_PAGE = 14;
+    public static final int LINE_WIDTH = 114;
     public static final int GOODS_PER_PAGE = 10;
 
     private CatalogPolicy() {
@@ -35,6 +38,59 @@ public final class CatalogPolicy {
 
     public static String span(int seconds) {
         return seconds < 5400 ? Math.max(1, Math.round(seconds / 60.0)) + " min" : String.format(Locale.ROOT, "%.1f hours", seconds / 3600.0);
+    }
+
+    /** "Grandmaster, 5.2 h": one line on a page. */
+    public static String tierLine(int tier, int seconds) {
+        return title(TIERS[tier]) + ", " + span(seconds).replace(" hours", " h");
+    }
+
+    /** The first page of a design below its name and buttons. */
+    public static String facts(int sizeX, int sizeY, int sizeZ, int blocks, int[] fees, int[] seconds) {
+        StringBuilder out = new StringBuilder(sizeX + " x " + sizeZ + ", " + sizeY + " high\n" + String.format(Locale.ROOT, "%,d", blocks) + " blocks");
+        for (int t = 0; t < TIERS.length; t++) out.append('\n').append(tierLine(t, seconds[t])).append("\n ").append(fees[t]).append(" Emeralds");
+        return out.toString();
+    }
+
+    /** Pixels of a text in the game's own font. */
+    public static int width(String text, boolean bold) {
+        int out = 0;
+        for (char ch : text.toCharArray()) {
+            out += (switch (ch) {
+                case 'i', '.', ',', ':', ';', '!', '|', '\'' -> 2;
+                case 'l' -> 3;
+                case 't', 'I', '[', ']', ' ' -> 4;
+                case 'f', 'k', '(', ')', '"', '<', '>' -> 5;
+                default -> 6;
+            }) + (bold ? 1 : 0);
+        }
+        return out;
+    }
+
+    /** Lines this text takes on a page: words go to the next line when they do not fit. */
+    public static int lines(String text, boolean bold) {
+        int out = 0;
+        for (String line : text.split("\n", -1)) {
+            out++;
+            int at = 0;
+            for (String word : line.split(" ")) {
+                int w = width(word, bold);
+                if (at > 0 && at + w > LINE_WIDTH) {
+                    out++;
+                    at = 0;
+                }
+                at += w + width(" ", bold);
+            }
+        }
+        return out;
+    }
+
+    /** The name, cut so that it stays on one line. */
+    public static String oneLine(String name, boolean bold) {
+        if (width(name, bold) <= LINE_WIDTH) return name;
+        String cut = name;
+        while (width(cut + ".", bold) > LINE_WIDTH) cut = cut.substring(0, cut.length() - 1);
+        return cut.stripTrailing() + ".";
     }
 
     /** "old_trading_hall" is Old Trading Hall. */

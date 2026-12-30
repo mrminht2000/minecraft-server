@@ -18,6 +18,9 @@ public final class ChestPanelPolicy {
             "pay", 0xFFAA00, "produce", 0x55FF55, "seeds", 0xFFFF55, "supply", 0x5599FF, "output", 0xC77DFF,
             "drop", 0x55FFFF, "stock", 0xFF77AA, "far", 0xFFFFFF, LABEL, 0xFFFFFF);
 
+    /** The fighters of Captain Thorne: they need nothing but their pay. */
+    public static final List<String> FIGHTERS = List.of("sera", "finn", "elara", "garrick");
+
     private ChestPanelPolicy() {
     }
 
@@ -66,7 +69,7 @@ public final class ChestPanelPolicy {
             case "dorin" -> List.of("pay", "output");
             case "odette" -> List.of("pay", "stock");
             case "mira" -> List.of("pay", "drop");
-            default -> List.of();
+            default -> FIGHTERS.contains(workerType) ? List.of("pay") : List.of();
         };
     }
 

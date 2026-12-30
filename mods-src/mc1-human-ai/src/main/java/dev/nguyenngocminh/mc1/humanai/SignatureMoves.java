@@ -1,0 +1,720 @@
+package dev.nguyenngocminh.mc1.humanai;
+
+import carpet.helpers.EntityPlayerActionPack;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
+import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
+import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.EvokerFangs;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+
+/**
+ * Plays the strong moves of {@link SignaturePolicy}. The world is never changed: lava, snow and the storm are shown to the
+ * players around and exist for their clients only, so nothing burns, nothing flows and nothing is left behind, even when the
+ * server stops in the middle. Damage is the game's own (lava, frost, lightning, arrows) and hits only who is in this fight.
+ */
+final class SignatureMoves {
+
+    static final boolean ENABLED = !"false".equalsIgnoreCase(System.getenv("MC1_SIGNATURE_MOVES"));
+    /** On fangs and arrows of a move: they pass everybody who is not in the fight. */
+    private static final String TAG = "mc1_move";
+    private static final double SEEN_FROM = 64.0;
+    private static final double SMASH_FALL = 3.0; // blocks a smash from the sky counts as, whatever the height was
+    private static final int HANG_TICKS = 10;
+
+    /** What a fighter does in the air. */
+    enum Flight { NO, RISE, GLIDE, HANG, DIVE, TIDE }
+
+    private static final class Effect {
+        final ServerPlayer bot;
+        final HumanAiState state;
+        final ServerLevel level;
+        final SignaturePolicy.Move move;
+        final List<Vec3> spots = new ArrayList<>();
+        final List<Entity> things = new ArrayList<>();
+        final Set<UUID> struck = new HashSet<>();
+        Vec3 way = Vec3.ZERO;
+        int age;
+
+        Effect(ServerPlayer bot, HumanAiState state, SignaturePolicy.Move move) {
+            this.bot = bot;
+            this.state = state;
+            this.level = bot.level();
+            this.move = move;
+        }
+    }
+
+    private static final class Ghost {
+        final ServerLevel level;
+        int ticks;
+
+        Ghost(ServerLevel level, int ticks) {
+            this.level = level;
+            this.ticks = ticks;
+        }
+    }
+
+    private static final class Storm {
+        final ServerPlayer bot;
+        final ServerLevel level;
+        final Set<UUID> wet = new HashSet<>();
+        int ticks = SignaturePolicy.STORM_TICKS;
+
+        Storm(ServerPlayer bot) {
+            this.bot = bot;
+            this.level = bot.level();
+        }
+    }
+
+    private final HumanAiManager manager;
+    private final List<Effect> effects = new ArrayList<>();
+    private final Map<ServerLevel, Map<BlockPos, Ghost>> ghosts = new HashMap<>();
+    private final Map<UUID, Storm> storms = new HashMap<>();
+    private final Map<Integer, Integer> bolts = new HashMap<>(); // entity id shown to clients -> ticks left
+    private final List<ServerPlayer> boltWatchers = new ArrayList<>();
+
+    SignatureMoves(HumanAiManager manager) {
+        this.manager = manager;
+    }
+
+    // ------------------------------------------------------------------ the fighter's side
+
+    /** One tick of a fight; true while the move is all he does. */
+    boolean tickFighter(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, ServerPlayer target, double dist) {
+        if (!ENABLED) return false;
+        float share = bot.getHealth() / Math.max(1.0f, bot.getMaxHealth());
+        if (state.signature == null) {
+            if (!SignaturePolicy.mayStart(share, state.signaturePause, state.duelMode) || bot.isUsingItem() || !bot.hasLineOfSight(target)) return false;
+            state.signature = choose(bot, state, dist);
+            if (state.signature == null) return false;
+        }
+        SignaturePolicy.Move move = state.signature;
+        boolean before = state.bigMove.isWindingUp();
+        switch (HumanAiController.warnBefore(bot, state, move.warnTicks, move.kind)) {
+            case NO -> {
+                if (!before && state.signatureShouted) state.signaturePause = SignaturePolicy.BROKEN_OFF_TICKS; // somebody broke it off
+                state.signature = null;
+                state.signatureShouted = false;
+                return false;
+            }
+            case WAIT -> {
+                hold(bot, move);
+                if (!state.signatureShouted) {
+                    state.signatureShouted = true;
+                    shout(bot, target, SignaturePolicy.shout(state.key, move, state.signatureTurn));
+                    HumanAiController.sayBigMove(target, state, move.hint);
+                }
+                return true;
+            }
+            case GO -> {
+                state.signature = null;
+                state.signatureShouted = false;
+                state.signatureTurn++;
+                state.signaturePause = move == SignaturePolicy.Move.STORM ? 60 : SignaturePolicy.PAUSE_TICKS;
+                HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] SIGNATURE {} {} at {}", state.botName, move, target.getScoreboardName());
+                start(bot, state, move, target);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private SignaturePolicy.Move choose(ServerPlayer bot, HumanAiState state, double dist) {
+        boolean trident = slotOf(bot, Items.TRIDENT) >= 0, mace = slotOf(bot, Items.MACE) >= 0;
+        List<SignaturePolicy.Move> all = SignaturePolicy.movesOf(state.key, trident, mace, storms.containsKey(bot.getUUID()));
+        for (int i = 0; i < all.size(); i++) {
+            SignaturePolicy.Move move = all.get(Math.floorMod(state.signatureTurn + i, all.size()));
+            boolean onFoot = bot.onGround() && !bot.isPassenger();
+            if ((move == SignaturePolicy.Move.SKYFALL || move == SignaturePolicy.Move.RIPTIDE) && !onFoot) continue;
+            if (SignaturePolicy.reaches(move, dist) && headroom(bot.level(), bot.blockPosition()) >= move.headroom) return move;
+        }
+        return null;
+    }
+
+    private static int headroom(ServerLevel level, BlockPos feet) {
+        for (int up = 2; up <= 15; up++) {
+            if (!level.getBlockState(feet.above(up)).getCollisionShape(level, feet.above(up)).isEmpty()) return up - 2;
+        }
+        return 15;
+    }
+
+    private static int slotOf(ServerPlayer bot, net.minecraft.world.item.Item item) {
+        for (int i = 0; i < 9; i++) {
+            if (bot.getInventory().getItem(i).is(item)) return i;
+        }
+        return -1;
+    }
+
+    private static void hold(ServerPlayer bot, SignaturePolicy.Move move) {
+        int slot = switch (move) {
+            case STORM, BOLT, RIPTIDE -> slotOf(bot, Items.TRIDENT);
+            case SKYFALL -> slotOf(bot, Items.MACE);
+            case VOLLEY -> slotOf(bot, Items.BOW) >= 0 ? slotOf(bot, Items.BOW) : slotOf(bot, Items.CROSSBOW);
+            default -> 0;
+        };
+        if (slot >= 0) bot.getInventory().setSelectedSlot(slot);
+    }
+
+    /** Heard by everybody near, as any other line of an NPC. */
+    private static void shout(ServerPlayer bot, ServerPlayer target, String line) {
+        Component text = Component.literal("[\u2726 ").withStyle(ChatFormatting.DARK_GRAY)
+                .append(Component.literal(bot.getScoreboardName()).withStyle(ChatFormatting.RED, ChatFormatting.BOLD))
+                .append(Component.literal(" \u2192 ").withStyle(s -> s.withBold(false).withColor(ChatFormatting.DARK_GRAY)))
+                .append(Component.literal("@" + target.getScoreboardName()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD))
+                .append(Component.literal("] ").withStyle(s -> s.withBold(false).withColor(ChatFormatting.DARK_GRAY)))
+                .append(Component.literal(line).withStyle(s -> s.withBold(false).withColor(ChatFormatting.WHITE)));
+        for (ServerPlayer p : bot.level().players()) {
+            if (p.distanceTo(bot) <= 40.0) p.sendSystemMessage(text);
+        }
+    }
+
+    private void start(ServerPlayer bot, HumanAiState state, SignaturePolicy.Move move, ServerPlayer target) {
+        Vec3 at = target.position();
+        switch (move) {
+            case STORM -> {
+                storms.put(bot.getUUID(), new Storm(bot));
+                sound(bot, SoundEvents.TRIDENT_THUNDER.value(), 3.0f, 1.0f);
+            }
+            case SKYFALL -> {
+                int wind = slotOf(bot, Items.WIND_CHARGE);
+                if (wind >= 0) bot.getInventory().getItem(wind).shrink(1);
+                sound(bot, wind >= 0 ? SoundEvents.WIND_CHARGE_BURST.value() : SoundEvents.FIREWORK_ROCKET_LAUNCH, 1.5f, 1.0f);
+                bot.level().sendParticles(wind >= 0 ? ParticleTypes.GUST_EMITTER_SMALL : ParticleTypes.FIREWORK, bot.getX(), bot.getY() + 0.3, bot.getZ(),
+                        wind >= 0 ? 2 : 30, 0.4, 0.2, 0.4, 0.1);
+                fly(state, Flight.RISE);
+                bot.setDeltaMovement(0.0, 1.5, 0.0);
+            }
+            case RIPTIDE -> {
+                Vec3 to = at.subtract(bot.position()).multiply(1, 0, 1).normalize();
+                state.flightAim = to;
+                fly(state, Flight.TIDE);
+                bot.startAutoSpinAttack(14, 6.0f, bot.getMainHandItem());
+                bot.setDeltaMovement(to.x * 1.15, 0.28, to.z * 1.15);
+                sound(bot, SoundEvents.TRIDENT_RIPTIDE_3.value(), 1.5f, 1.0f);
+            }
+            default -> {
+                Effect e = new Effect(bot, state, move);
+                double turn = ThreadLocalRandom.current().nextDouble(2 * Math.PI);
+                for (double[] s : SignaturePolicy.spots(move, turn)) e.spots.add(ground(e.level, new Vec3(at.x + s[0], at.y, at.z + s[1])));
+                Vec3 to = at.subtract(bot.position()).multiply(1, 0, 1);
+                e.way = to.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : to.normalize();
+                if (move == SignaturePolicy.Move.SANDSTORM) e.spots.set(0, bot.position());
+                effects.add(e);
+            }
+        }
+    }
+
+    /** The storm answers a trident that struck home: lightning gathers there and comes down a second later. */
+    void onTridentHit(ServerPlayer bot, HumanAiState state, ServerPlayer victim) {
+        if (!storms.containsKey(bot.getUUID())) return;
+        Effect e = new Effect(bot, state, SignaturePolicy.Move.BOLT);
+        e.spots.add(ground(e.level, victim.position()));
+        effects.add(e);
+        HumanAiController.sayBigMove(victim, state, " marked you for the lightning. Move!");
+    }
+
+    // ------------------------------------------------------------------ in the air
+
+    private static void fly(HumanAiState state, Flight how) {
+        state.flight = how;
+        state.flightTicks = 0;
+    }
+
+    /** One tick in the air; true while he flies. */
+    boolean tickFlight(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, ServerPlayer target) {
+        if (state.flight == Flight.NO) return false;
+        if (target == null || target.level() != bot.level()) {
+            land(bot, state);
+            return false;
+        }
+        state.flightTicks++;
+        state.stuckTicks = 0;
+        state.anchorStuckTicks = 0;
+        state.waterCooldownTicks = Math.max(state.waterCooldownTicks, 20); // no bucket on the way down
+        bot.resetFallDistance();
+        pack.setSneaking(false);
+        pack.setForward(0.0f);
+        pack.setStrafing(0.0f);
+        Vec3 to = target.position().subtract(bot.position());
+        double flat = Math.hypot(to.x, to.z);
+        switch (state.flight) {
+            case RISE -> {
+                look(bot, pack, state, target.position());
+                bot.level().sendParticles(ParticleTypes.CLOUD, bot.getX(), bot.getY(), bot.getZ(), 4, 0.2, 0.1, 0.2, 0.02);
+                if (state.flightTicks > 3 && (bot.getDeltaMovement().y < 0.25 || state.flightTicks > 24)) {
+                    state.flightChest = bot.getItemBySlot(EquipmentSlot.CHEST).copy();
+                    bot.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.ELYTRA));
+                    bot.startFallFlying();
+                    sound(bot, SoundEvents.ELYTRA_FLYING, 0.6f, 1.4f);
+                    fly(state, Flight.GLIDE);
+                }
+            }
+            case GLIDE -> {
+                look(bot, pack, state, bot.position().add(to.x, -0.3, to.z));
+                double speed = Math.min(0.75, flat * 0.22);
+                bot.setDeltaMovement(flat < 0.1 ? 0 : to.x / flat * speed, 0.02, flat < 0.1 ? 0 : to.z / flat * speed);
+                ring(bot.level(), ground(bot.level(), target.position()), SignaturePolicy.RING, ParticleTypes.CRIT);
+                if (flat < 1.5 || state.flightTicks > 34) {
+                    wearChest(bot, state);
+                    state.flightAim = ground(bot.level(), target.position());
+                    fly(state, Flight.HANG);
+                }
+            }
+            case HANG -> { // from here on the place is fixed: who runs is missed
+                look(bot, pack, state, state.flightAim);
+                bot.setDeltaMovement(0.0, 0.08, 0.0);
+                ring(bot.level(), state.flightAim, SignaturePolicy.RING, ParticleTypes.FLAME);
+                if (state.flightTicks == 1) sound(bot, SoundEvents.MACE_SMASH_AIR, 2.0f, 0.7f);
+                if (state.flightTicks >= HANG_TICKS) fly(state, Flight.DIVE);
+            }
+            case DIVE -> {
+                look(bot, pack, state, state.flightAim);
+                Vec3 down = state.flightAim.subtract(bot.position());
+                double steps = Math.max(1.0, Math.abs(down.y) / 1.7);
+                bot.setDeltaMovement(down.x / steps, -1.7, down.z / steps);
+                ring(bot.level(), state.flightAim, SignaturePolicy.RING, ParticleTypes.FLAME);
+                if (state.flightTicks > 1 && (bot.onGround() || down.y > -1.0) || state.flightTicks > 30) smash(bot, state);
+            }
+            case TIDE -> {
+                Vec3 v = state.flightAim;
+                bot.setDeltaMovement(v.x * 1.15, bot.getDeltaMovement().y, v.z * 1.15);
+                bot.level().sendParticles(ParticleTypes.SPLASH, bot.getX(), bot.getY() + 0.6, bot.getZ(), 12, 0.4, 0.4, 0.4, 0.1);
+                if (state.flightTicks > 12 || state.flightTicks > 2 && (bot.horizontalCollision || !bot.isAutoSpinAttack())) {
+                    bot.setDeltaMovement(v.x * 0.1, Math.min(0.0, bot.getDeltaMovement().y), v.z * 0.1);
+                    land(bot, state);
+                    state.windedTicks = 14;
+                }
+            }
+            default -> {
+            }
+        }
+        return true;
+    }
+
+    private void smash(ServerPlayer bot, HumanAiState state) {
+        Vec3 at = state.flightAim;
+        ServerLevel level = bot.level();
+        level.sendParticles(ParticleTypes.GUST_EMITTER_LARGE, at.x, at.y + 0.3, at.z, 1, 0, 0, 0, 0);
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(BlockPos.containing(at).below())), at.x, at.y + 0.2, at.z, 60, 1.6, 0.2, 1.6, 0.2);
+        sound(bot, SoundEvents.MACE_SMASH_GROUND_HEAVY, 2.0f, 0.9f);
+        int mace = slotOf(bot, Items.MACE);
+        if (mace >= 0) bot.getInventory().setSelectedSlot(mace);
+        boolean direct = false;
+        for (ServerPlayer p : foes(bot, state)) {
+            double far = Math.hypot(p.getX() - at.x, p.getZ() - at.z);
+            if (far > SignaturePolicy.RING || Math.abs(p.getY() - at.y) > 2.5) continue;
+            if (far <= 1.5 && !direct) {
+                direct = true;
+                bot.setSprinting(true); // no critical hit on top of the smash
+                bot.fallDistance = SMASH_FALL;
+                bot.attack(p);
+                bot.resetFallDistance();
+            } else {
+                hurt(bot, p, DamageTypes.PLAYER_ATTACK, 4.0f, SignaturePolicy.Move.SKYFALL);
+                p.push(0.0, 0.5, 0.0);
+                p.syncVelocity = true;
+            }
+        }
+        if (!direct) HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] PVP_SKILL {} SKYFALL_MISSED", state.botName);
+        bot.setDeltaMovement(0.0, -0.1, 0.0);
+        bot.resetAttackStrengthTicker();
+        land(bot, state);
+        state.windedTicks = 36; // the moment to strike back
+        state.maceCooldownTicks = Math.max(state.maceCooldownTicks, 170);
+    }
+
+    private static void wearChest(ServerPlayer bot, HumanAiState state) {
+        if (bot.isFallFlying()) bot.stopFallFlying();
+        if (state.flightChest != null) {
+            bot.setItemSlot(EquipmentSlot.CHEST, state.flightChest);
+            state.flightChest = null;
+        }
+    }
+
+    /** Ends a flight, however it ends: his armour is back on and the fall does not hurt him. */
+    static void land(ServerPlayer bot, HumanAiState state) {
+        if (state.flight == Flight.NO) return;
+        state.flight = Flight.NO;
+        wearChest(bot, state);
+        bot.resetFallDistance();
+    }
+
+    private static void look(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, Vec3 at) {
+        HumanAiController.lookAtNow(bot, pack, state, at);
+    }
+
+    // ------------------------------------------------------------------ on the ground
+
+    void tick() {
+        for (Iterator<Effect> it = effects.iterator(); it.hasNext(); ) {
+            Effect e = it.next();
+            boolean over = !e.bot.isAlive() || e.bot.isRemoved() || e.bot.level() != e.level || e.state.surrendered || run(e, e.age++);
+            if (over) {
+                e.things.forEach(Entity::discard);
+                it.remove();
+            }
+        }
+        tickGhosts();
+        tickStorms();
+        bolts.entrySet().removeIf(b -> {
+            b.setValue(b.getValue() - 1);
+            if (b.getValue() > 0) return false;
+            for (ServerPlayer p : boltWatchers) if (!p.isRemoved()) p.connection.send(new ClientboundRemoveEntitiesPacket(b.getKey()));
+            return true;
+        });
+        if (bolts.isEmpty()) boltWatchers.clear();
+    }
+
+    /** True when the move is over. */
+    private boolean run(Effect e, int age) {
+        double r = SignaturePolicy.radius(e.move);
+        int fallen = age - SignaturePolicy.FALL_TICKS;
+        switch (e.move) {
+            case LAVA -> {
+                if (fallen < 0) {
+                    for (Vec3 s : e.spots) {
+                        if (age % 2 == 0) ring(e.level, s, r, ParticleTypes.FLAME);
+                        e.level.sendParticles(ParticleTypes.DRIPPING_LAVA, s.x, s.y + 6, s.z, 3, 0.8, 0.1, 0.8, 0);
+                    }
+                    if (age == 0) soundAt(e.level, e.spots.get(0), SoundEvents.LAVA_AMBIENT, 2.0f, 0.6f);
+                    return false;
+                }
+                if (fallen <= 6) { // it comes down a block at a time
+                    for (Vec3 s : e.spots) {
+                        for (int[] d : SignaturePolicy.disc(1.0)) ghost(e.level, BlockPos.containing(s.x + d[0], s.y + 6 - fallen, s.z + d[1]), Blocks.LAVA.defaultBlockState(), fallen == 6 ? SignaturePolicy.LAVA_STAYS_TICKS : 3);
+                    }
+                }
+                if (fallen == 6) soundAt(e.level, e.spots.get(0), SoundEvents.LAVA_EXTINGUISH, 1.5f, 0.7f);
+                if (fallen >= 6 && (fallen - 6) % 10 == 0) {
+                    for (ServerPlayer p : foes(e)) {
+                        if (isIn(e, p, r) && hurt(e.bot, p, DamageTypes.LAVA, 4.0f, e.move)) p.igniteForSeconds(4.0f);
+                    }
+                }
+                return fallen > 6 + SignaturePolicy.LAVA_STAYS_TICKS;
+            }
+            case SNOW -> {
+                Vec3 s = e.spots.get(0);
+                if (fallen < 0) {
+                    if (age % 2 == 0) ring(e.level, s, r, ParticleTypes.SNOWFLAKE);
+                    e.level.sendParticles(ParticleTypes.SNOWFLAKE, s.x, s.y + 5, s.z, 14, 1.4, 0.5, 1.4, 0.05);
+                    if (age == 0) soundAt(e.level, s, SoundEvents.WARDEN_SONIC_CHARGE, 1.5f, 0.6f);
+                    return false;
+                }
+                if (fallen == 0) {
+                    for (int[] d : SignaturePolicy.disc(2.3)) {
+                        for (int up = 0; up < 2; up++) ghost(e.level, BlockPos.containing(s.x + d[0], s.y + up, s.z + d[1]), Blocks.POWDER_SNOW.defaultBlockState(), SignaturePolicy.SNOW_STAYS_TICKS);
+                    }
+                    e.level.sendParticles(ParticleTypes.CLOUD, s.x, s.y + 1, s.z, 50, 1.6, 0.8, 1.6, 0.05);
+                    soundAt(e.level, s, SoundEvents.MACE_SMASH_GROUND, 1.5f, 0.6f);
+                }
+                if (fallen % 10 == 0) {
+                    for (ServerPlayer p : foes(e)) {
+                        if (!isIn(e, p, r) || !p.canFreeze()) continue; // leather keeps the cold out, as anywhere
+                        if (hurt(e.bot, p, DamageTypes.FREEZE, fallen == 0 ? 4.0f : 1.5f, e.move)) {
+                            p.setTicksFrozen(Math.max(p.getTicksFrozen(), p.getTicksRequiredToFreeze() + 60));
+                            p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1), e.bot);
+                        }
+                    }
+                }
+                return fallen > SignaturePolicy.SNOW_STAYS_TICKS;
+            }
+            case BOLT -> {
+                if (fallen < 0) {
+                    for (Vec3 s : e.spots) {
+                        if (age % 2 == 0) ring(e.level, s, r, ParticleTypes.ELECTRIC_SPARK);
+                    }
+                    return false;
+                }
+                for (Vec3 s : e.spots) lightning(e.level, s);
+                for (ServerPlayer p : foes(e)) {
+                    if (isIn(e, p, r)) hurt(e.bot, p, DamageTypes.LIGHTNING_BOLT, 5.0f, e.move);
+                }
+                return true;
+            }
+            case FANGS -> {
+                if (age == 0) {
+                    float turn = (float) Math.atan2(e.way.z, e.way.x);
+                    for (int i = 0; i < SignaturePolicy.FANGS; i++) {
+                        Vec3 at = ground(e.level, e.bot.position().add(e.way.scale(1.3 + i * 1.1)));
+                        EvokerFangs fang = new EvokerFangs(e.level, at.x, at.y, at.z, turn, 6 + i, e.bot);
+                        fang.addTag(TAG);
+                        e.level.addFreshEntity(fang);
+                        e.things.add(fang);
+                    }
+                }
+                return age > 60;
+            }
+            case VOLLEY -> {
+                Vec3 s = e.spots.get(0);
+                if (age == 0) soundAt(e.level, e.bot.position(), SoundEvents.CROSSBOW_SHOOT, 1.5f, 0.6f);
+                if (fallen < 0) {
+                    if (age % 2 == 0) ring(e.level, s, r, ParticleTypes.CRIT);
+                    return false;
+                }
+                if (fallen < 12 && fallen % 2 == 0) {
+                    for (int i = 0; i < 4; i++) {
+                        double a = ThreadLocalRandom.current().nextDouble(2 * Math.PI), far = Math.sqrt(ThreadLocalRandom.current().nextDouble()) * r;
+                        Arrow arrow = new Arrow(e.level, s.x + Math.cos(a) * far, s.y + Math.min(9, 2 + headroom(e.level, BlockPos.containing(s))), s.z + Math.sin(a) * far, new ItemStack(Items.ARROW), null);
+                        arrow.setOwner(e.bot);
+                        arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
+                        arrow.setBaseDamage(1.7);
+                        arrow.addTag(TAG);
+                        arrow.setDeltaMovement(0.0, -1.7, 0.0);
+                        e.level.addFreshEntity(arrow);
+                        e.things.add(arrow);
+                    }
+                }
+                return fallen > 45;
+            }
+            case RIFT -> {
+                Vec3 s = e.spots.get(0);
+                e.level.sendParticles(ParticleTypes.REVERSE_PORTAL, s.x, s.y + 1.0, s.z, 24, 0.4, 0.6, 0.4, 0.3);
+                if (age % 3 == 0) ring(e.level, s, r, ParticleTypes.PORTAL, ParticleTypes.WITCH);
+                if (age == 0) soundAt(e.level, s, SoundEvents.PORTAL_TRIGGER, 1.0f, 1.6f);
+                for (ServerPlayer p : foes(e)) {
+                    Vec3 to = s.subtract(p.position()).multiply(1, 0, 1);
+                    double far = to.length();
+                    if (far > SignaturePolicy.RIFT_PULL || far < 0.8 || Math.abs(s.y - p.getY()) > 4 || age % 2 != 0) continue;
+                    Vec3 pull = to.scale(0.09 / far); // less than half of what a sprint gives
+                    p.push(pull.x, 0.0, pull.z);
+                    p.syncVelocity = true;
+                }
+                if (age < SignaturePolicy.RIFT_TICKS) return false;
+                e.level.sendParticles(ParticleTypes.SONIC_BOOM, s.x, s.y + 1.0, s.z, 1, 0, 0, 0, 0);
+                soundAt(e.level, s, SoundEvents.WARDEN_SONIC_BOOM, 1.5f, 1.2f);
+                for (ServerPlayer p : foes(e)) {
+                    if (isIn(e, p, r) && hurt(e.bot, p, DamageTypes.INDIRECT_MAGIC, 6.0f, e.move)) {
+                        p.push(0.0, 0.6, 0.0);
+                        p.syncVelocity = true;
+                    }
+                }
+                return true;
+            }
+            case SANDSTORM -> {
+                Vec3 s = e.spots.get(0);
+                ServerPlayer near = foes(e).stream().filter(p -> !e.struck.contains(p.getUUID()))
+                        .min(java.util.Comparator.comparingDouble(p -> p.position().distanceToSqr(s))).orElse(null);
+                if (near != null) { // it turns after him, but slowly
+                    Vec3 to = near.position().subtract(s).multiply(1, 0, 1);
+                    if (to.lengthSqr() > 0.01) e.way = e.way.scale(0.93).add(to.normalize().scale(0.07)).normalize();
+                }
+                Vec3 at = ground(e.level, s.add(e.way.scale(0.34)));
+                e.spots.set(0, at);
+                BlockParticleOption sand = new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.SAND.defaultBlockState());
+                for (double up = 0.2; up < 4; up += 0.5) {
+                    double a = age * 0.9 + up * 1.7, wide = 0.5 + up * 0.4;
+                    e.level.sendParticles(sand, at.x + Math.cos(a) * wide, at.y + up, at.z + Math.sin(a) * wide, 3, 0.2, 0.2, 0.2, 0.1);
+                }
+                if (age % 10 == 0) soundAt(e.level, at, SoundEvents.BREEZE_WHIRL, 1.5f, 0.7f);
+                for (ServerPlayer p : foes(e)) {
+                    if (!isIn(e, p, r) || !e.struck.add(p.getUUID())) continue;
+                    if (hurt(e.bot, p, DamageTypes.INDIRECT_MAGIC, 4.0f, e.move)) {
+                        p.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0), e.bot);
+                        p.push(e.way.x * 0.4, 0.65, e.way.z * 0.4);
+                        p.syncVelocity = true;
+                    }
+                }
+                return age > SignaturePolicy.SAND_TICKS;
+            }
+            case PLAGUE -> {
+                boolean live = fallen >= 0;
+                for (Vec3 s : e.spots) {
+                    if (!live && age % 2 == 0) ring(e.level, s, r, new DustParticleOptions(0x5E9B2B, 1.2f));
+                    if (live) e.level.sendParticles(new DustParticleOptions(0x5E9B2B, 2.0f), s.x, s.y + 0.4, s.z, 10, 1.0, 0.3, 1.0, 0.0);
+                }
+                if (age == 0) soundAt(e.level, e.spots.get(0), SoundEvents.SPLASH_POTION_THROW, 1.5f, 0.6f);
+                if (fallen == 0) soundAt(e.level, e.spots.get(0), SoundEvents.SPLASH_POTION_BREAK, 1.5f, 0.7f);
+                if (live && fallen % 10 == 0) {
+                    for (ServerPlayer p : foes(e)) {
+                        if (isIn(e, p, r) && hurt(e.bot, p, DamageTypes.INDIRECT_MAGIC, 1.0f, e.move)) p.addEffect(new MobEffectInstance(MobEffects.POISON, 60, 0), e.bot);
+                    }
+                }
+                return fallen > SignaturePolicy.PLAGUE_TICKS;
+            }
+            default -> {
+                return true;
+            }
+        }
+    }
+
+    private static boolean isIn(Effect e, ServerPlayer p, double radius) {
+        return e.spots.stream().anyMatch(s -> Math.hypot(p.getX() - s.x, p.getZ() - s.z) <= radius && p.getY() - s.y > -1.5 && p.getY() - s.y < 2.6);
+    }
+
+    // ------------------------------------------------------------------ whom it hits
+
+    private List<ServerPlayer> foes(Effect e) {
+        return foes(e.bot, e.state);
+    }
+
+    /** Everybody the fighter may strike, and the hired fighters at their side. */
+    private List<ServerPlayer> foes(ServerPlayer bot, HumanAiState state) {
+        List<ServerPlayer> out = new ArrayList<>();
+        for (ServerPlayer p : bot.level().players()) {
+            if (isFoe(bot, state, p)) out.add(p);
+        }
+        return out;
+    }
+
+    private boolean isFoe(ServerPlayer bot, HumanAiState state, ServerPlayer p) {
+        HumanAiState ally = manager.getState(p.getScoreboardName());
+        return HumanAiController.isValidCombatTarget(bot, p, manager, state) && !HumanAiController.isLeftAlone(state, p, manager.getServerTick())
+                || ally != null && ally.isCompanion && p.isAlive();
+    }
+
+    /** False for the fangs and arrows of a move that meet somebody who is not in the fight. */
+    boolean allowsDamage(LivingEntity victim, DamageSource source) {
+        Entity thing = source.getDirectEntity();
+        if (thing == null || !thing.entityTags().contains(TAG)) return true;
+        return victim instanceof ServerPlayer p && source.getEntity() instanceof ServerPlayer bot
+                && manager.getState(bot.getScoreboardName()) != null && isFoe(bot, manager.getState(bot.getScoreboardName()), p);
+    }
+
+    private static boolean hurt(ServerPlayer bot, ServerPlayer victim, ResourceKey<DamageType> how, float amount, SignaturePolicy.Move move) {
+        var type = victim.level().registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(how);
+        boolean hit = victim.hurtServer(victim.level(), new DamageSource(type, bot, bot), amount);
+        if (hit) HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] PVP_SKILL {} {} target={}", bot.getScoreboardName(), move, victim.getScoreboardName());
+        return hit;
+    }
+
+    // ------------------------------------------------------------------ what is seen
+
+    /** A block only the clients around know of. The server never has it, so nothing of it can stay. */
+    private void ghost(ServerLevel level, BlockPos pos, BlockState look, int ticks) {
+        if (!level.isLoaded(pos) || !level.getBlockState(pos).isAir()) return;
+        ghosts.computeIfAbsent(level, k -> new HashMap<>()).put(pos.immutable(), new Ghost(level, ticks));
+        ClientboundBlockUpdatePacket packet = new ClientboundBlockUpdatePacket(pos.immutable(), look);
+        for (ServerPlayer p : watchers(level, Vec3.atCenterOf(pos))) p.connection.send(packet);
+    }
+
+    private void tickGhosts() {
+        for (Map<BlockPos, Ghost> some : ghosts.values()) {
+            some.entrySet().removeIf(g -> {
+                if (--g.getValue().ticks > 0) return false;
+                ClientboundBlockUpdatePacket real = new ClientboundBlockUpdatePacket(g.getValue().level, g.getKey());
+                for (ServerPlayer p : watchers(g.getValue().level, Vec3.atCenterOf(g.getKey()))) p.connection.send(real);
+                return true;
+            });
+        }
+        ghosts.values().removeIf(Map::isEmpty);
+    }
+
+    /** Wider than those who were told of a ghost: who walked away meanwhile must hear of its end as well. */
+    private static List<ServerPlayer> watchers(ServerLevel level, Vec3 at) {
+        return level.players().stream().filter(p -> p.position().distanceToSqr(at) < SEEN_FROM * SEEN_FROM * 4).toList();
+    }
+
+    private void tickStorms() {
+        storms.values().removeIf(storm -> {
+            storm.ticks--;
+            HumanAiState st = manager.getState(storm.bot.getScoreboardName());
+            boolean over = storm.ticks <= 0 || !storm.bot.isAlive() || storm.bot.isRemoved() || storm.bot.level() != storm.level
+                    || st == null || st.stance != HumanAiState.Stance.HOSTILE;
+            if (!over && storm.ticks % 10 != 0) return false;
+            for (ServerPlayer p : List.copyOf(storm.level.getServer().getPlayerList().getPlayers())) {
+                boolean in = !over && p.level() == storm.level && p.distanceTo(storm.bot) < SEEN_FROM;
+                if (in && storm.wet.add(p.getUUID())) {
+                    weather(p, ClientboundGameEventPacket.START_RAINING, 0.0f);
+                    weather(p, ClientboundGameEventPacket.RAIN_LEVEL_CHANGE, 1.0f);
+                    weather(p, ClientboundGameEventPacket.THUNDER_LEVEL_CHANGE, 1.0f);
+                } else if (!in && storm.wet.remove(p.getUUID())) {
+                    ServerLevel now = p.level();
+                    weather(p, now.isRaining() ? ClientboundGameEventPacket.START_RAINING : ClientboundGameEventPacket.STOP_RAINING, 0.0f);
+                    weather(p, ClientboundGameEventPacket.RAIN_LEVEL_CHANGE, now.getRainLevel(1.0f));
+                    weather(p, ClientboundGameEventPacket.THUNDER_LEVEL_CHANGE, now.getThunderLevel(1.0f));
+                }
+            }
+            if (!over && storm.ticks % 60 == 0) {
+                double a = ThreadLocalRandom.current().nextDouble(2 * Math.PI);
+                lightning(storm.level, ground(storm.level, storm.bot.position().add(Math.cos(a) * 26, 0, Math.sin(a) * 26))); // far off, for the show
+            }
+            return over;
+        });
+    }
+
+    private static void weather(ServerPlayer p, ClientboundGameEventPacket.Type what, float level) {
+        p.connection.send(new ClientboundGameEventPacket(what, level));
+    }
+
+    /** Lightning for the eyes: no fire, no charged Creeper, no struck villager. */
+    private void lightning(ServerLevel level, Vec3 at) {
+        LightningBolt bolt = new LightningBolt(EntityTypes.LIGHTNING_BOLT, level);
+        bolt.setPos(at.x, at.y, at.z);
+        ClientboundAddEntityPacket packet = new ClientboundAddEntityPacket(bolt, 0, BlockPos.containing(at));
+        for (ServerPlayer p : watchers(level, at)) {
+            p.connection.send(packet);
+            boltWatchers.add(p);
+        }
+        bolts.put(bolt.getId(), 20);
+        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y + 0.6, at.z, 30, 0.6, 0.6, 0.6, 0.3);
+        soundAt(level, at, SoundEvents.LIGHTNING_BOLT_THUNDER, 3.0f, 1.0f);
+        soundAt(level, at, SoundEvents.LIGHTNING_BOLT_IMPACT, 1.5f, 1.0f);
+    }
+
+    private static void ring(ServerLevel level, Vec3 at, double radius, ParticleOptions... of) {
+        for (double[] p : SignaturePolicy.ring(radius, (int) (radius * 9))) {
+            for (ParticleOptions what : of) level.sendParticles(what, at.x + p[0], at.y + 0.15, at.z + p[1], 1, 0.0, 0.0, 0.0, 0.0);
+        }
+    }
+
+    /** The floor under or just above this place. */
+    static Vec3 ground(ServerLevel level, Vec3 at) {
+        BlockPos.MutableBlockPos p = BlockPos.containing(at.x, at.y + 3.2, at.z).mutable();
+        for (int i = 0; i < 12; i++) {
+            BlockPos below = p.below();
+            if (level.getBlockState(p).getCollisionShape(level, p).isEmpty() && !level.getBlockState(below).getCollisionShape(level, below).isEmpty()) {
+                return new Vec3(at.x, below.getY() + level.getBlockState(below).getCollisionShape(level, below).max(net.minecraft.core.Direction.Axis.Y), at.z);
+            }
+            p.move(0, -1, 0);
+        }
+        return at;
+    }
+
+    private static void sound(ServerPlayer bot, SoundEvent what, float loud, float pitch) {
+        soundAt(bot.level(), bot.position(), what, loud, pitch);
+    }
+
+    private static void soundAt(ServerLevel level, Vec3 at, SoundEvent what, float loud, float pitch) {
+        level.playSound(null, at.x, at.y, at.z, what, SoundSource.PLAYERS, loud, pitch);
+    }
+}

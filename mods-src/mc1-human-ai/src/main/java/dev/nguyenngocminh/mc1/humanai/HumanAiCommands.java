@@ -48,6 +48,7 @@ public final class HumanAiCommands {
     private static void registerCatalog(CommandDispatcher<CommandSourceStack> dispatcher, HumanAiManager manager) {
         BlueprintCatalog catalog = manager.getBuilderManager().catalog;
         dispatcher.register(Commands.literal("catalog")
+                .then(Commands.literal("people").executes(ctx -> catalogClick(ctx.getSource(), catalog::askForPeople)))
                 .then(Commands.literal("open")
                         .executes(ctx -> catalogClick(ctx.getSource(), p -> catalog.open(p, "")))
                         .then(Commands.argument("design", StringArgument.word())
@@ -84,6 +85,19 @@ public final class HumanAiCommands {
         dispatcher.register(chests);
     }
 
+    /** The tactics of hired fighters. Open to every player: {@link AllyDesk} checks who gives him orders. */
+    private static void registerAllies(CommandDispatcher<CommandSourceStack> dispatcher, AllyDesk desk) {
+        var ally = Commands.literal("ally").executes(ctx -> catalogClick(ctx.getSource(), desk::panel));
+        for (String npc : ChestPanelPolicy.FIGHTERS) {
+            var one = Commands.literal(npc).executes(ctx -> catalogClick(ctx.getSource(), desk::panel));
+            for (H5CompanionPolicy.Tactic t : H5CompanionPolicy.Tactic.values()) {
+                one.then(Commands.literal(t.name().toLowerCase(java.util.Locale.ROOT)).executes(ctx -> catalogClick(ctx.getSource(), p -> desk.set(p, npc, t))));
+            }
+            ally.then(one);
+        }
+        dispatcher.register(ally);
+    }
+
     private static int catalogClick(CommandSourceStack source, java.util.function.Consumer<net.minecraft.server.level.ServerPlayer> click) {
         if (source.getPlayer() == null) return 0;
         click.accept(source.getPlayer());
@@ -93,6 +107,7 @@ public final class HumanAiCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, HumanAiManager manager) {
         registerCatalog(dispatcher, manager);
         registerChests(dispatcher, manager.getChestDesk());
+        registerAllies(dispatcher, manager.allyDesk);
         dispatcher.register(
                 Commands.literal("humanai")
                         .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
@@ -103,6 +118,20 @@ public final class HumanAiCommands {
                                             PlayTogether.set(BooleanArgument.getBool(ctx, "on"));
                                             return doReply(ctx.getSource(), "TOGETHER " + PlayTogether.on());
                                         })))
+                        .then(Commands.literal("people")
+                                .then(Commands.literal("open").then(Commands.argument("player", StringArgument.word())
+                                        .executes(ctx -> reply(ctx.getSource(), manager.getBuilderManager().catalog.openPeople(
+                                                manager.findOnlinePlayer(ctx.getSource().getServer(), StringArgument.getString(ctx, "player")))))))
+                                .then(Commands.literal("add").then(Commands.argument("player", StringArgument.word())
+                                        .then(Commands.argument("first", BooleanArgument.bool())
+                                                .then(Commands.argument("page", StringArgument.greedyString())
+                                                        .executes(ctx -> { // name | button | command | text, lines of the text parted by a slash
+                                                            String[] part = StringArgument.getString(ctx, "page").split("\\|", 4);
+                                                            return reply(ctx.getSource(), part.length < 4 ? "ERR bad_page" : manager.getBuilderManager().catalog.addPerson(
+                                                                    manager.findOnlinePlayer(ctx.getSource().getServer(), StringArgument.getString(ctx, "player")),
+                                                                    BooleanArgument.getBool(ctx, "first"),
+                                                                    new BlueprintCatalog.Person(part[0], part[3].replace('/', '\n'), part[1], part[2])));
+                                                        }))))))
                         .then(Commands.literal("spawntoggle")
                                 .executes(ctx -> spawnModeReply(ctx.getSource(), manager.spawnControl.change(ctx.getSource().getServer(), "toggle")))
                                 .then(Commands.argument("mode", StringArgument.word())
@@ -1236,6 +1265,41 @@ public final class HumanAiCommands {
 
     private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> buildCompanionV2Command(HumanAiManager manager) {
         return Commands.literal("companionv2")
+                .then(Commands.literal("tactic")
+                        .then(Commands.argument("bot", StringArgument.word())
+                                .then(Commands.argument("tactic", StringArgument.word())
+                                        .executes(ctx -> reply(ctx.getSource(), manager.setCompanionTactic(
+                                                StringArgument.getString(ctx, "bot"), StringArgument.getString(ctx, "tactic")))))))
+                .then(Commands.literal("tactics")
+                        .then(Commands.argument("player", StringArgument.word())
+                                .executes(ctx -> {
+                                    var sp = manager.findOnlinePlayer(ctx.getSource().getServer(), StringArgument.getString(ctx, "player"));
+                                    if (sp != null) manager.allyDesk.panel(sp);
+                                    return reply(ctx.getSource(), sp == null ? "ERR player_offline" : "TACTICS shown");
+                                })))
+                .then(Commands.literal("funds")
+                        .then(Commands.argument("owner", StringArgument.word())
+                                .executes(ctx -> reply(ctx.getSource(), manager.getWorkerManager().fighterFunds(
+                                        ctx.getSource().getServer(), StringArgument.getString(ctx, "owner"))))))
+                .then(Commands.literal("paychest")
+                        .then(Commands.argument("owner", StringArgument.word())
+                                .then(Commands.argument("player", StringArgument.word())
+                                        .executes(ctx -> {
+                                            var sp = manager.findOnlinePlayer(ctx.getSource().getServer(), StringArgument.getString(ctx, "player"));
+                                            var seen = sp == null ? null : WorkerContractManager.blockInSight(sp);
+                                            var chest = seen == null ? null : MiraStorageManager.chestBehind(sp.level(), seen);
+                                            return reply(ctx.getSource(), sp == null ? "ERR player_offline"
+                                                    : !WorkerContractManager.isUsableChest(sp.level(), chest) ? "ERR no_chest_in_sight"
+                                                    : manager.getWorkerManager().setFighterPay(ctx.getSource().getServer(), StringArgument.getString(ctx, "owner"),
+                                                            sp.level().dimension().identifier().toString(), chest));
+                                        }))))
+                .then(Commands.literal("charge")
+                        .then(Commands.argument("owner", StringArgument.word())
+                                .then(Commands.argument("fee", IntegerArgument.integer(1, 100_000))
+                                        .then(Commands.argument("key", StringArgument.word())
+                                                .executes(ctx -> reply(ctx.getSource(), manager.getWorkerManager().chargeFighterPay(
+                                                        ctx.getSource().getServer(), StringArgument.getString(ctx, "owner"),
+                                                        IntegerArgument.getInteger(ctx, "fee"), StringArgument.getString(ctx, "key"))))))))
                 .then(Commands.literal("flag")
                         .then(Commands.argument("enabled", BooleanArgument.bool())
                                 .executes(ctx -> {

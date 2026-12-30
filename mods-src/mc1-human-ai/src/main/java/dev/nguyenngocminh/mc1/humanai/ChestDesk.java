@@ -27,7 +27,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class ChestDesk {
 
-    static final List<String> TYPES = List.of("mira", "tomas", "odette", "dorin", "bram");
+    static final List<String> TYPES = List.of("mira", "tomas", "odette", "dorin", "bram", "sera", "finn", "elara", "garrick");
 
     /** One chest: `text` says what for, with its turn when several do the same. */
     record Entry(int number, BlockPos pos, List<String> roles, String text) {
@@ -76,6 +76,13 @@ public final class ChestDesk {
             if (found == null || c.ownerLower.equals(me)) found = c;
         }
         if (found != null) return new Crew(found.workerType, found, found.ownerLower, found.dimId);
+        if (ChestPanelPolicy.FIGHTERS.contains(key)) { // one pay chest for all the fighters of a player
+            HumanAiState st = manager.getState(key);
+            boolean ours = st != null && st.isCompanion && st.ownerName != null && !PlayTogether.keepsApart(st.ownerName, me);
+            String payer = ours ? st.ownerName.toLowerCase(Locale.ROOT) : me;
+            String dim = workers().fighterPayDim(payer);
+            return new Crew(key, null, payer, dim == null ? dimOf(player) : dim);
+        }
         return "bram".equals(key) ? new Crew("bram", null, me, dimOf(player)) : null;
     }
 
@@ -90,6 +97,10 @@ public final class ChestDesk {
 
     private Map<BlockPos, List<String>> roles(Crew crew) {
         if (crew.contract != null) return workers().chestRoles(crew.contract);
+        if (isFighter(crew)) {
+            BlockPos pay = workers().fighterPayPos(crew.ownerLower);
+            return pay == null ? Map.of() : Map.of(pay, List.of("pay"));
+        }
         Map<BlockPos, List<String>> out = new LinkedHashMap<>();
         for (BlockPos p : manager.getBuilderManager().supplyChestsOf(crew.ownerLower, crew.dimId)) out.put(p, List.of("supply"));
         return out;
@@ -99,6 +110,10 @@ public final class ChestDesk {
     private List<BlockPos> inOrder(Crew crew, String role) {
         return isBramSupply(crew, role) ? manager.getBuilderManager().supplyChestsOf(crew.ownerLower, crew.dimId)
                 : crew.contract == null ? List.of() : workers().chestsOf(crew.contract, role);
+    }
+
+    private static boolean isFighter(Crew crew) {
+        return ChestPanelPolicy.FIGHTERS.contains(crew.type);
     }
 
     private static boolean isBramSupply(Crew crew, String role) {
@@ -175,7 +190,7 @@ public final class ChestDesk {
         MutableComponent line = Component.literal("");
         for (String type : TYPES) {
             Crew crew = crew(player, type);
-            if (crew == null) continue;
+            if (crew == null || isFighter(crew) && !(manager.getState(type) instanceof HumanAiState st && st.isCompanion)) continue;
             line.append(button(nameOf(crew) + " " + entries(crew).size(), "/chests " + type, "Show the chests of " + nameOf(crew), 0x55FFFF)).append(" ");
         }
         player.sendSystemMessage(Component.literal("Chests of your NPCs").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
@@ -307,7 +322,8 @@ public final class ChestDesk {
     }
 
     private void remove(ServerPlayer player, Crew crew, Entry e) {
-        String res = crew.contract != null ? workers().forgetPlace(player.level().getServer(), crew.contract.id, "chest", e.pos)
+        String res = isFighter(crew) ? workers().setFighterPay(player.level().getServer(), crew.ownerLower, crew.dimId, null)
+                : crew.contract != null ? workers().forgetPlace(player.level().getServer(), crew.contract.id, "chest", e.pos)
                 : manager.getBuilderManager().forgetSupply(crew.ownerLower, crew.dimId, List.of(e.pos)) ? "FORGOTTEN" : "ERR not_used";
         if (res.startsWith("ERR")) tell(player, "Go nearer to that chest, then try again.", ChatFormatting.RED);
         else tell(player, nameOf(crew) + " no longer uses that chest. What lies in it stays there.", ChatFormatting.GREEN);
@@ -325,7 +341,7 @@ public final class ChestDesk {
     }
 
     private void startPick(ServerPlayer player, Crew crew, Pick pick, String what) {
-        if (!dimOf(player).equals(crew.dimId)) {
+        if (!dimOf(player).equals(crew.dimId) && !isFighter(crew)) {
             tell(player, ChestPanelPolicy.refusal("ERR overworld_only"), ChatFormatting.RED);
             return;
         }
@@ -354,7 +370,7 @@ public final class ChestDesk {
         }
         Crew crew = crew(player, pick.type);
         picks.remove(player.getUUID());
-        String res = crew == null ? "ERR not_found" : !dimOf(player).equals(crew.dimId) ? "ERR overworld_only" : take(player, crew, pick, chest);
+        String res = crew == null ? "ERR not_found" : !dimOf(player).equals(crew.dimId) && !isFighter(crew) ? "ERR overworld_only" : take(player, crew, pick, chest);
         if (res.startsWith("ERR")) {
             tell(player, ChestPanelPolicy.refusal(res), ChatFormatting.RED);
             if (crew != null) picks.put(player.getUUID(), pick); // the next click may fit
@@ -368,6 +384,7 @@ public final class ChestDesk {
 
     private String take(ServerPlayer player, Crew crew, Pick pick, BlockPos chest) {
         MinecraftServer server = player.level().getServer();
+        if (isFighter(crew)) return workers().setFighterPay(server, crew.ownerLower, dimOf(player), chest);
         BuilderJobManager builder = manager.getBuilderManager();
         List<String> roles = pick.old == null ? List.of(pick.role) : roles(crew).getOrDefault(pick.old, List.of()).stream().filter(ChestDesk::isChangeable).toList();
         if (roles.isEmpty()) return "ERR not_used";

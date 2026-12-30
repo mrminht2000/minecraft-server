@@ -113,6 +113,8 @@ public final class HumanAiController {
         if (state.milkCooldownTicks > 0) state.milkCooldownTicks--;
         if (state.voidSaveCooldownTicks > 0) state.voidSaveCooldownTicks--;
         if (state.postBlinkAttackLockTicks > 0) state.postBlinkAttackLockTicks--;
+        if (state.signaturePause > 0) state.signaturePause--;
+        if (state.stance != HumanAiState.Stance.HOSTILE) SignatureMoves.land(bot, state); // the fight ended while he was in the air
 
         // HP.3: Finish any pending combat blink telegraph (0.5s particles/sound -> teleport -> 0.75s attack lock!)
         if (state.pendingBlinkTicks > 0) {
@@ -457,6 +459,10 @@ public final class HumanAiController {
             }
         }
 
+        if (state.companionTactic == H5CompanionPolicy.Tactic.EVADE && tickKeepOut(bot, pack, state, owner, manager)) {
+            return;
+        }
+
         // Priority 1: Defend owner / post against hostile bandits or vanilla monsters!
         LivingEntity threat = resolveCompanionThreat(bot, state, owner, manager);
         if (threat != null) {
@@ -464,7 +470,7 @@ public final class HumanAiController {
             pack.setSneaking(false);
             if (v2 && (manager.getServerTick() - state.lastCompanionPosScoreTick) >= H5CompanionPolicy.TACTICAL_RESCORE_TICKS) {
                 state.lastCompanionPosScoreTick = manager.getServerTick();
-                state.companionTacticalPos = pickCompanionTacticalPos(bot, state, owner, threat, hpRatio);
+                state.companionTacticalPos = pickCompanionTacticalPos(bot, state.companionRole, owner, threat, hpRatio);
             }
             tickFightMob(bot, pack, state, threat, owner, manager);
             return;
@@ -525,12 +531,54 @@ public final class HumanAiController {
         }
     }
 
+    /** Told to avoid fights: away from what comes near, behind the employer. True while there is something to avoid. */
+    private static boolean tickKeepOut(
+            ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, ServerPlayer owner, HumanAiManager manager
+    ) {
+        long now = manager.getServerTick();
+        state.mobTargetUuid = null;
+        if (now - state.lastCompanionPosScoreTick >= H5CompanionPolicy.TACTICAL_RESCORE_TICKS) {
+            state.lastCompanionPosScoreTick = now;
+            LivingEntity danger = manager.findHostileBotNear(bot, 14.0);
+            if (danger == null) danger = findNearestHostileMob(bot, 9.0, null, m -> true);
+            state.companionTacticalPos = danger == null ? null
+                    : pickCompanionTacticalPos(bot, H5CompanionPolicy.Role.ELARA, owner, danger, 1.0); // where a healer stands
+            if (danger != null) state.lastCompanionThreatTick = now;
+        }
+        if (state.companionTacticalPos == null || (owner != null && bot.distanceTo(owner) > 16.0)) {
+            return false; // the employer walks on: he comes along
+        }
+        stopActiveCombatItems(bot, pack, state);
+        pack.setSneaking(false);
+        manager.getNavigator().stepToward(bot, state.navSession, state.companionTacticalPos, 1.2, true, false,
+                state.ownerName == null ? "" : state.ownerName.toLowerCase(java.util.Locale.ROOT), manager, now);
+        return true;
+    }
+
+    /** Whether his orders let him fight this one. */
+    private static boolean mayTakeOn(ServerPlayer bot, HumanAiState state, ServerPlayer owner, LivingEntity foe, HumanAiManager manager) {
+        long now = manager.getServerTick();
+        boolean struckUs = foe.getUUID().equals(state.struckByUuid) && now - state.struckByTick <= H5CompanionPolicy.STRUCK_TICKS
+                || foe.getUUID().equals(state.ownerAttackerUuid) && now - state.ownerAttackerTick <= H5CompanionPolicy.STRUCK_TICKS;
+        LivingEntity after = foe instanceof net.minecraft.world.entity.Mob mob ? mob.getTarget() : null;
+        HumanAiState outlaw = foe instanceof ServerPlayer sp ? manager.getState(sp.getScoreboardName()) : null;
+        boolean hunting = after != null && (after == bot || after == owner)
+                || outlaw != null && outlaw.targetUuid != null && (outlaw.targetUuid.equals(state.ownerUuid) || outlaw.targetUuid.equals(bot.getUUID()))
+                || foe.getUUID().equals(state.ownerAttackTargetUuid) && now - state.ownerAttackTargetTick <= H5CompanionPolicy.STRUCK_TICKS;
+        boolean posted = owner == null || state.stance == HumanAiState.Stance.COMPANION_GUARD;
+        double far = Math.sqrt(posted ? foe.distanceToSqr(state.homePos) : foe.distanceToSqr(owner));
+        return H5CompanionPolicy.takesOn(state.companionTactic, struckUs, hunting, far);
+    }
+
     private static LivingEntity resolveCompanionThreat(
             ServerPlayer bot,
             HumanAiState state,
             ServerPlayer owner,
             HumanAiManager manager
     ) {
+        if (state.companionTactic == H5CompanionPolicy.Tactic.EVADE) {
+            return null;
+        }
         if (manager.isCompanionV2Enabled()) {
             long nowT = manager.getServerTick();
             if (state.ownerAttackTargetUuid != null && (nowT - state.ownerAttackTargetTick) <= 100L) {
@@ -538,7 +586,7 @@ public final class HumanAiController {
                 if (e instanceof LivingEntity le && le.isAlive() && !le.isRemoved() && bot.distanceTo(le) <= 22.0) {
                     boolean ok = !(le instanceof ServerPlayer sp && !manager.isFakeOrManagedPlayer(sp))
                             || (HumanAiManager.isCompanionPvpEnabled() && bot.level().isPvpAllowed());
-                    if (ok) {
+                    if (ok && mayTakeOn(bot, state, owner, le, manager)) {
                         state.mobTargetUuid = le.getUUID();
                         return le;
                     }
@@ -549,7 +597,7 @@ public final class HumanAiController {
                 if (e instanceof LivingEntity le && le.isAlive() && !le.isRemoved() && bot.distanceTo(le) <= 22.0) {
                     boolean ok = !(le instanceof ServerPlayer sp && !manager.isFakeOrManagedPlayer(sp))
                             || (HumanAiManager.isCompanionPvpEnabled() && bot.level().isPvpAllowed());
-                    if (ok) {
+                    if (ok && mayTakeOn(bot, state, owner, le, manager)) {
                         state.mobTargetUuid = le.getUUID();
                         return le;
                     }
@@ -558,7 +606,8 @@ public final class HumanAiController {
         }
         if (state.mobTargetUuid != null) {
             Entity e = bot.level().getEntity(state.mobTargetUuid);
-            if (e instanceof LivingEntity le && le.isAlive() && !le.isRemoved() && bot.distanceTo(le) <= 22.0) {
+            if (e instanceof LivingEntity le && le.isAlive() && !le.isRemoved() && bot.distanceTo(le) <= 22.0
+                    && mayTakeOn(bot, state, owner, le, manager)) {
                 if (bot.hasLineOfSight(le)) {
                     state.mobNoLosTicks = 0;
                 } else if (++state.mobNoLosTicks >= 40) {
@@ -586,14 +635,14 @@ public final class HumanAiController {
         }
         // Check for active hostile Bandit Fake Players nearby!
         ServerPlayer hostileBandit = manager.findHostileBotNear(bot, 18.0);
-        if (hostileBandit != null) {
+        if (hostileBandit != null && mayTakeOn(bot, state, owner, hostileBandit, manager)) {
             return hostileBandit;
         }
         // Otherwise protect against nearby vanilla hostile monsters (staggered every 5 ticks per bot)!
         if (((state.tickAge + Math.floorMod(state.key.hashCode(), 5)) % 5) != 0) {
             return null;
         }
-        LivingEntity mob = findNearestHostileMob(bot, 15.0, owner);
+        LivingEntity mob = findNearestHostileMob(bot, 15.0, owner, m -> mayTakeOn(bot, state, owner, m, manager));
         if (mob != null) {
             state.mobTargetUuid = mob.getUUID();
             state.mobNoLosTicks = 0;
@@ -619,7 +668,7 @@ public final class HumanAiController {
         if (((state.tickAge + Math.floorMod(state.key.hashCode(), 5)) % 5) != 0) {
             return null;
         }
-        LivingEntity mob = findNearestHostileMob(bot, scanRange, owner);
+        LivingEntity mob = findNearestHostileMob(bot, scanRange, owner, m -> true);
         if (mob != null) {
             state.mobTargetUuid = mob.getUUID();
             state.mobNoLosTicks = 0;
@@ -627,11 +676,13 @@ public final class HumanAiController {
         return mob;
     }
 
-    private static LivingEntity findNearestHostileMob(ServerPlayer bot, double range, ServerPlayer owner) {
+    private static LivingEntity findNearestHostileMob(
+            ServerPlayer bot, double range, ServerPlayer owner, java.util.function.Predicate<LivingEntity> wanted
+    ) {
         List<Monster> mobs = bot.level().getEntitiesOfClass(
                 Monster.class,
                 bot.getBoundingBox().inflate(range),
-                m -> m.isAlive() && !m.isRemoved() && isRealThreat(m) && bot.hasLineOfSight(m)
+                m -> m.isAlive() && !m.isRemoved() && isRealThreat(m) && wanted.test(m) && bot.hasLineOfSight(m)
         );
         LivingEntity best = null;
         double bestScore = Double.MAX_VALUE;
@@ -649,7 +700,7 @@ public final class HumanAiController {
         List<Wolf> hostileWolves = bot.level().getEntitiesOfClass(
                 Wolf.class,
                 bot.getBoundingBox().inflate(Math.min(14.0, range)),
-                w -> w.isAlive() && !w.isRemoved()
+                w -> w.isAlive() && !w.isRemoved() && wanted.test(w)
                         && (bot.equals(w.getTarget()) || (owner != null && owner.equals(w.getTarget())))
         );
         for (Wolf w : hostileWolves) {
@@ -662,7 +713,7 @@ public final class HumanAiController {
         List<IronGolem> hostileGolems = bot.level().getEntitiesOfClass(
                 IronGolem.class,
                 bot.getBoundingBox().inflate(Math.min(14.0, range)),
-                g -> g.isAlive() && !g.isRemoved()
+                g -> g.isAlive() && !g.isRemoved() && wanted.test(g)
                         && (bot.equals(g.getTarget()) || (owner != null && owner.equals(g.getTarget())))
         );
         for (IronGolem g : hostileGolems) {
@@ -684,7 +735,7 @@ public final class HumanAiController {
 
     private static Vec3 pickCompanionTacticalPos(
             ServerPlayer bot,
-            HumanAiState state,
+            H5CompanionPolicy.Role role,
             ServerPlayer owner,
             LivingEntity threat,
             double hpRatio
@@ -729,7 +780,7 @@ public final class HumanAiController {
                         }
                     }
                     double sc = H5CompanionPolicy.scoreTacticalCell(
-                            state.companionRole,
+                            role,
                             bp.getX() + 0.5, bp.getY(), bp.getZ() + 0.5,
                             ownerPos.x, ownerPos.y, ownerPos.z,
                             threatPos.x, threatPos.y, threatPos.z,
@@ -1408,7 +1459,7 @@ public final class HumanAiController {
         return phase;
     }
 
-    private static void sayBigMove(ServerPlayer target, HumanAiState state, String what) {
+    static void sayBigMove(ServerPlayer target, HumanAiState state, String what) {
         target.sendSystemMessage(net.minecraft.network.chat.Component.literal("✦ " + state.botName + what)
                 .withStyle(net.minecraft.ChatFormatting.GOLD), true);
     }
@@ -1494,6 +1545,10 @@ public final class HumanAiController {
             pack.setStrafing(0.0f);
             pack.setSprinting(false);
             smoothLookAt(bot, pack, state, spared.getEyePosition(), state.style.combatTurnSpeedDeg);
+            return;
+        }
+
+        if (manager.getSignatures().tickFlight(bot, pack, state, target)) {
             return;
         }
 
@@ -1850,6 +1905,11 @@ public final class HumanAiController {
             pack.setForward(dist > 6.0 ? 0.8f : 0.0f);
             pack.setStrafing(state.strafeDir * 0.65f);
             pack.setSprinting(false);
+            return;
+        }
+
+        // --- Priority A4: in the second half of the fight, now and then, his strongest move ---
+        if (manager.getSignatures().tickFighter(bot, pack, state, target, dist)) {
             return;
         }
 
@@ -3474,6 +3534,13 @@ public final class HumanAiController {
         smoothLookYawPitch(bot, pack, state, desiredYaw, desiredPitch, maxTurnDeg);
     }
 
+    /** Turns to this point within the tick. */
+    static void lookAtNow(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, Vec3 at) {
+        smoothLookAt(bot, pack, state, at, 360.0f);
+        bot.setYRot(state.currentYaw);
+        bot.setXRot(state.currentPitch);
+    }
+
     private static void smoothLookYawPitch(
             ServerPlayer bot,
             EntityPlayerActionPack pack,
@@ -3605,6 +3672,41 @@ public final class HumanAiController {
         return true;
     }
 
+    /** A hard throw that finds him while he runs, and helps nobody but friends. False when he is out of reach. */
+    private static boolean throwToFriend(
+            ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, ServerPlayer friend, int slot, HumanAiManager manager
+    ) {
+        double dist = bot.distanceTo(friend);
+        if (dist > H5CompanionPolicy.THROW_REACH || !bot.hasLineOfSight(friend)) {
+            return false;
+        }
+        if (bot.isUsingItem()) {
+            bot.stopUsingItem();
+        }
+        lookAtNow(bot, pack, state, friend.position().add(0, friend.getBbHeight() * 0.55, 0));
+        bot.getInventory().setSelectedSlot(slot);
+        ItemStack potion = bot.getMainHandItem();
+        bot.level().addFreshEntity(new AllyPotion(bot.level(), bot, potion.copyWithCount(1), friend,
+                e -> isFriendOf(e, friend, manager), H5CompanionPolicy.flightTicks(dist)));
+        potion.shrink(1);
+        bot.level().playSound(null, bot.getX(), bot.getY(), bot.getZ(), net.minecraft.sounds.SoundEvents.SPLASH_POTION_THROW,
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.5f, 0.6f);
+        bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+        HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] ALLY_POTION {} -> {} dist={}", state.botName, friend.getScoreboardName(),
+                String.format(java.util.Locale.ROOT, "%.1f", dist));
+        return true;
+    }
+
+    /** The employer, hired fighters, other players while all play together, and the employer's own animals. */
+    private static boolean isFriendOf(LivingEntity e, ServerPlayer owner, HumanAiManager manager) {
+        if (e == owner) return true;
+        if (e instanceof ServerPlayer sp) {
+            HumanAiState st = manager.getState(sp.getScoreboardName());
+            return st != null ? st.isCompanion : !manager.isFakeOrManagedPlayer(sp) && PlayTogether.on();
+        }
+        return e instanceof net.minecraft.world.entity.TamableAnimal pet && pet.getOwner() == owner;
+    }
+
     private static boolean tickCompanionClericSupport(
             ServerPlayer bot,
             EntityPlayerActionPack pack,
@@ -3612,48 +3714,37 @@ public final class HumanAiController {
             ServerPlayer owner,
             HumanAiManager manager
     ) {
-        double distOwner = bot.distanceTo(owner);
-        if (distOwner > 14.0 || !bot.hasLineOfSight(owner)) {
-            return false;
-        }
-        float ownerHp = owner.getHealth() / Math.max(1.0f, owner.getMaxHealth());
         // 1. Finite Splash Healing Potion (hotbar.1) when owner drops below 62% HP
-        if (ownerHp < 0.62f && state.companionHealCooldownTicks == 0) {
-            int healSlot = findHotbarSplashPotion(bot, 1, true);
-            if (healSlot >= 0) {
-                smoothLookAt(bot, pack, state, owner.position().add(0, 0.35, 0), 30.0f);
-                bot.getInventory().setSelectedSlot(healSlot);
-                bot.gameMode.useItem(bot, bot.level(), bot.getMainHandItem(), InteractionHand.MAIN_HAND);
-                bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-                state.companionHealCooldownTicks = H5CompanionPolicy.healCooldownTicks(
-                        manager.isCompanionV2Enabled() ? state.companionTier.healCooldownTicks() : 240,
-                        state.companionLevel); // 12s balanced cooldown (v2 scales by tier: 320/220/140t)
+        int healSlot = owner.getHealth() < 0.62f * Math.max(1.0f, owner.getMaxHealth()) && state.companionHealCooldownTicks == 0
+                ? findHotbarSplashPotion(bot, 1, true) : -1;
+        if (healSlot >= 0) {
+            if (!throwToFriend(bot, pack, state, owner, healSlot, manager)) { // too far, or a wall between: she runs to him first
+                manager.getNavigator().stepToward(bot, state.navSession, owner.position(), 3.0, true, false,
+                        owner.getScoreboardName().toLowerCase(java.util.Locale.ROOT), manager, manager.getServerTick());
+                return true;
+            }
+            state.companionHealCooldownTicks = H5CompanionPolicy.healCooldownTicks(
+                    manager.isCompanionV2Enabled() ? state.companionTier.healCooldownTicks() : 240,
+                    state.companionLevel); // 12s balanced cooldown (v2 scales by tier: 320/220/140t)
+            owner.sendSystemMessage(
+                    net.minecraft.network.chat.Component.literal("✦ " + state.botName + " tossed a Healing Draught at you!")
+                            .withStyle(net.minecraft.ChatFormatting.GREEN),
+                    true
+            );
+            return true;
+        }
+        // 2. Finite Splash Buff Potion (hotbar.2: Swiftness/Regeneration) when a fight begins and he has none of it
+        if (state.companionBuffCooldownTicks == 0 && resolveCompanionThreat(bot, state, owner, manager) != null) {
+            int buffSlot = findHotbarSplashPotion(bot, 2, true);
+            if (buffSlot >= 0 && !owner.hasEffect(firstEffect(bot.getInventory().getItem(buffSlot)).getEffect())
+                    && throwToFriend(bot, pack, state, owner, buffSlot, manager)) {
+                state.companionBuffCooldownTicks = 500; // 25s balanced cooldown
                 owner.sendSystemMessage(
-                        net.minecraft.network.chat.Component.literal("✦ " + state.botName + " tossed a Healing Draught at you!")
-                                .withStyle(net.minecraft.ChatFormatting.GREEN),
+                        net.minecraft.network.chat.Component.literal("✦ " + state.botName + " blessed you with a Battle Buff!")
+                                .withStyle(net.minecraft.ChatFormatting.AQUA),
                         true
                 );
                 return true;
-            }
-        }
-        // 2. Finite Splash Buff Potion (hotbar.2: Swiftness/Regeneration) when fighting nearby threats
-        if (distOwner <= 9.0 && state.companionBuffCooldownTicks == 0) {
-            LivingEntity threat = resolveCompanionThreat(bot, state, owner, manager);
-            if (threat != null) {
-                int buffSlot = findHotbarSplashPotion(bot, 2, true);
-                if (buffSlot >= 0) {
-                    smoothLookAt(bot, pack, state, owner.position().add(0, 0.35, 0), 30.0f);
-                    bot.getInventory().setSelectedSlot(buffSlot);
-                    bot.gameMode.useItem(bot, bot.level(), bot.getMainHandItem(), InteractionHand.MAIN_HAND);
-                    bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-                    state.companionBuffCooldownTicks = 500; // 25s balanced cooldown
-                    owner.sendSystemMessage(
-                            net.minecraft.network.chat.Component.literal("✦ " + state.botName + " blessed you with a Battle Buff!")
-                                    .withStyle(net.minecraft.ChatFormatting.AQUA),
-                            true
-                    );
-                    return true;
-                }
             }
         }
         return false;
@@ -4055,7 +4146,7 @@ public final class HumanAiController {
         return isValidCombatTarget(bot, candidate, manager, null);
     }
 
-    private static boolean isValidCombatTarget(ServerPlayer bot, ServerPlayer candidate, HumanAiManager manager, HumanAiState state) {
+    static boolean isValidCombatTarget(ServerPlayer bot, ServerPlayer candidate, HumanAiManager manager, HumanAiState state) {
         if (candidate == bot || !candidate.isAlive() || candidate.isRemoved()) {
             return false;
         }

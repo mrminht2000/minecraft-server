@@ -107,6 +107,65 @@ public final class H5CompanionPolicy {
         }
     }
 
+    /** How a companion meets danger, as its employer told it. */
+    public enum Tactic {
+        EVADE("Avoid", "keeps out of every fight and stays near you"),
+        DEFEND("Defend", "fights what comes near you or hunts you, and never strays"),
+        AGGRESSIVE("Aggressive", "attacks every monster in sight"),
+        COUNTER("Counter", "strikes only those who struck you or your ally");
+
+        public final String label;
+        public final String meaning;
+
+        Tactic(String label, String meaning) {
+            this.label = label;
+            this.meaning = meaning;
+        }
+
+        /** null for a word that names none. */
+        public static Tactic parse(String raw) {
+            for (Tactic t : values()) {
+                if (t.name().equalsIgnoreCase(raw == null ? "" : raw.trim())) return t;
+            }
+            return null;
+        }
+    }
+
+    public static final int STRUCK_TICKS = 160;        // a blow is answered for so long
+    public static final double DEFEND_NEAR = 7.0;      // blocks around the employer nothing hostile may enter
+    public static final double DEFEND_LEASH = 13.0;    // farther out not even a hunter is followed
+    /**
+     * Whether the companion takes on this foe. struckUs: it hit the employer or the companion a moment ago; hunting: one of
+     * the two is its target, or the employer fights it.
+     */
+    public static boolean takesOn(Tactic tactic, boolean struckUs, boolean hunting, double fromOwner) {
+        return switch (tactic == null ? Tactic.AGGRESSIVE : tactic) {
+            case EVADE -> false;
+            case COUNTER -> struckUs;
+            case DEFEND -> fromOwner <= DEFEND_NEAR || ((struckUs || hunting) && fromOwner <= DEFEND_LEASH);
+            case AGGRESSIVE -> true;
+        };
+    }
+
+    public static final double THROW_REACH = 14.0;
+    /** Ticks a healing potion is in the air: a hard throw of about a block and a half per tick. */
+    public static int flightTicks(double dist) {
+        return Math.max(2, Math.min(10, (int) Math.ceil(dist / 1.5)));
+    }
+
+    /**
+     * What is taken out of a pay chest for `cost` Emeralds: {loose Emeralds, blocks, Emeralds to give back}; null when it holds
+     * too little. Loose ones first, then blocks; what a block is worth too much stays in the chest as loose ones where it can.
+     */
+    public static int[] takeFromChest(int loose, int blocks, int cost) {
+        if (cost <= 0 || (long) loose + (long) blocks * EMERALDS_PER_BLOCK < cost) return null;
+        int fromLoose = Math.min(loose, cost);
+        int fromBlocks = (cost - fromLoose + EMERALDS_PER_BLOCK - 1) / EMERALDS_PER_BLOCK;
+        int over = fromLoose + fromBlocks * EMERALDS_PER_BLOCK - cost;
+        int kept = Math.min(over, fromLoose);
+        return new int[]{fromLoose - kept, fromBlocks, over - kept};
+    }
+
     private H5CompanionPolicy() {
     }
 

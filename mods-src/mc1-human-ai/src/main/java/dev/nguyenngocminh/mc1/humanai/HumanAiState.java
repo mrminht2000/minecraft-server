@@ -58,6 +58,9 @@ public final class HumanAiState {
     public UUID ownerAttackerUuid;
     public long ownerAttackerTick = -1000L;
     public Vec3 companionTacticalPos = null;
+    public H5CompanionPolicy.Tactic companionTactic = H5CompanionPolicy.Tactic.AGGRESSIVE;
+    public UUID struckByUuid; // who hit this companion last
+    public long struckByTick = -1000L;
     public long lastCompanionPosScoreTick = -100L;
 
     // Target tracking (player or hostile mob) + Phase I5 Threat Table
@@ -201,6 +204,14 @@ public final class HumanAiState {
     public Vec3 pendingBlinkDest = null;
     public int postBlinkAttackLockTicks = 0;
     public final BigMovePolicy bigMove = new BigMovePolicy();
+    public SignaturePolicy.Move signature; // the strong move he is about to do
+    public boolean signatureShouted;
+    public int signaturePause;
+    public int signatureTurn;
+    SignatureMoves.Flight flight = SignatureMoves.Flight.NO;
+    int flightTicks;
+    Vec3 flightAim = Vec3.ZERO;
+    net.minecraft.world.item.ItemStack flightChest; // his own chestplate while he wears an Elytra
     public float healthSeen; // at the start of this tick, before anybody struck
     public int wayTick = -100; // tickAge of the last look for a way to the opponent
     public boolean wayOpen = true;
