@@ -47,6 +47,7 @@ class TestRoamingEncounters(unittest.IsolatedAsyncioTestCase):
     async def test_trial_is_won_when_one_foe_dies_to_lava_but_not_when_none_was_beaten_or_one_leaves(self) -> None:
         async def play(*events: LogEvent) -> bool:
             self.field("vanguard", "duskshot", trial="t")
+            await self.d.memory.set_cooldown("trial:p01:2", 0)  # its reward does not rest
             self.d.active_trials["t"] = ActiveAscensionTrial(
                 "t", "P01", 2, "minecraft:overworld", {"vanguard", "duskshot"}, time.time()
             )

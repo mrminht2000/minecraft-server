@@ -2049,7 +2049,7 @@ class WorldDirector(
                     if not daily or await self._first_win_today(active.npc_id, helper):
                         await self._pay_helper(active, helper, part)
                 trick_share = await self._trick_share(active, killer)
-                share = (PORTION[portion] if portion == "half" else 1.0) * (trick_share or 1.0)
+                share = {"half": PORTION["half"], "none": 0.0}.get(portion, 1.0) * (trick_share or 1.0)
                 if daily and not await self._first_win_today(active.npc_id, killer):
                     share = 0.0
                 await self._drop_roaming_loot(
@@ -4753,7 +4753,7 @@ class WorldDirector(
     ) -> None:
         """`share`: how much of the spoils his part in the fight earned; `helped`: other people fought as well."""
         cfg = self.roaming_cfgs[active.npc_id]
-        anti_farm_mult = await self._farm_multiplier(killer) if killer and not basic_only else 1.0
+        anti_farm_mult = await self._farm_multiplier(killer) if killer and not basic_only and share > 0.0 else 1.0
 
         is_pvp = active.is_bandit  # only PvP NPCs leave their worn gear behind; friendly wayfarers never do
         loot_pay, xp_pay = self._foe_pay(active)
