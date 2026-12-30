@@ -26,7 +26,19 @@ Observers with the resource pack see the model without a companion. Observers de
 
 The fixed center is the original dimension/X/Y/Z, not the player's moving seat position. One revolution takes 480 ticks; model bank is 12° inward. Feet follow the banked inward open-door hardpoint; the camera remains upright and look angles are preserved with relative-rotation teleports. Flight duration and spin use server ticks (60 seconds at 20 TPS). Activation attempts have a five-second throttle.
 
-Server fires at most once per two ticks, range up to 96 blocks, nominal damage 2. Player-attributed arrow-type damage preserves projectile protection. Normal armor/shields, damage callbacks and vanilla hurt-resistance remain effective; visual bullets do not bypass immunity frames. The eye ray selects the crosshair point and the gun converges toward it. Muzzle-to-target block/entity occlusion is independently checked. Rays stop before unloaded chunks, build bounds or world border. No explosive, terrain damage, block editing, spawned projectile loot, or pickup ammunition is used. Protected workers/armor stands/invulnerable entities, sanctuary bell zones, AFK protection, PVP-disabled worlds and team rules are respected; Fabric attack and normal living-entity damage callbacks can veto hits.
+Server fires at most once per two ticks, range up to 96 blocks. Each bullet uses a **fully drawn Power V bow at nominal launch speed: 15–23 raw damage (7.5–11.5 hearts), uniformly rolled with vanilla critical RNG**, plus **Punch II and Flame**. Player-attributed arrow-type damage preserves projectile protection; the damage-source position is the physical muzzle, so directional shields and normal knockback do not use the offset seat. Normal armor/shields, damage callbacks and vanilla hurt-resistance remain effective; visual bullets do not bypass immunity frames. The eye ray selects the crosshair point and the gun converges toward it. Muzzle-to-target block/entity occlusion is independently checked. Rays stop before unloaded chunks, build bounds or world border. No explosive, terrain damage, block editing, spawned projectile loot, or pickup ammunition is used. Protected workers/armor stands/invulnerable entities, sanctuary bell zones, AFK protection, PVP-disabled worlds and team rules are respected; Fabric attack and normal living-entity damage callbacks can veto hits.
+
+### Bow-equivalent bullet semantics (server-only upgrade)
+
+The exact 26.4.1 reference is `BowItem.getPowerForTime(20) = 1`, launch speed `1 × 3`, and a critical arrow. `AbstractArrow` starts with base damage 2; vanilla Power V adds `1 + (5−1) × 0.5 = 3` before velocity scaling. Impact damage is `ceil(speed × modifiedBaseDamage)`; critical bonus is `nextInt(damage / 2 + 2)`. At the chosen nominal speed this is **15 + nextInt(9)**, not fixed 18. Each eligible hit draws server-side RNG; armor, projectile protection, shields, absorption, damage callbacks and normal hurt resistance still determine actual health loss. Rapid bullets do **not** guarantee repeated full damage: equal/lower rolls during the vanilla cooldown are rejected, and a higher roll can apply only its native damage difference.
+
+This is a consistent **nominal-launch hitscan equivalent**, not a claim that every physical Power V arrow deals this range at every distance. Real arrows include launch spread, inherited shooter movement, drag, gravity and changed impact velocity. Hitscan has none of those or distance damage falloff. The fixed profile follows the bundled vanilla enchantment data; custom datapack changes to Power/Punch/Flame are not dynamically evaluated. No enchanted bow is put in the player’s inventory, and no projectile, pickup arrow or ammunition is spawned.
+
+On accepted damage, Punch II mirrors `AbstractArrow.doKnockback`: normalize the physical firing direction in X/Z, multiply by `2 × 0.6 × max(0, 1−KNOCKBACK_RESISTANCE)`, then native `push(x, 0.1, z)` only if horizontal impulse is nonzero. This is additional to ordinary hit knockback; it does not call melee knockback or apply resistance twice. Pure vertical shots and full knockback resistance add no Punch lift.
+
+Flame uses native `igniteForSeconds(5)` **before** damage, as a flaming arrow does (important for lethal-hit burning/loot state). Native `BURNING_TIME` modifiers apply and longer existing fire is never shortened. Fire-immune entities are not ignited; fire resistance, subsequent fire damage, extinguishing and death handling remain native. Rejected damage—including shields, immunity frames and Fabric veto—or an exception restores the previous fire and frozen ticks exactly and adds no Punch. Eligibility/attack-callback vetoes occur before any effects. This rollback is deliberately stricter than the arrow’s conditional deflection rollback, because a protected hitscan hit must not leave burning or thawing behind. No terrain fire or explosions occur.
+
+**Client companion 1.0.1 and resource pack are unchanged.** Only the matching updated server JAR/revision is required for the combat upgrade; existing updated clients need no reinstall.
 
 ## Input/session safety
 
@@ -78,6 +90,12 @@ python3 scripts/build-resource-pack.py --check
 ```
 
 Client build uses explicitly supplied jars only, JDK 25+ with `--release 25`, and fixed ZIP metadata. CI verifies source/jar agreement and both pack routes. Server build follows the existing source/JAR/`MODS_SYNC_REV` contract. Direct push/deployment remains gated by independent review and the caller's authorization; local checks do not authorize production access.
+
+Focused bow-upgrade check (isolated dependencies, no world/EULA):
+
+`python3 scripts/test-air-support-boundaries.py --artifacts <isolated-artifact-root> --bow-only`
+
+This invokes real 26.4.1 enchantment helpers, seeded native arrow impacts, native Punch and ignition methods, and transformed Fabric damage rejection in a disposable prelaunch process. Test-only entity/world shells are not a live gameplay session.
 
 ### Acceptance matrix
 

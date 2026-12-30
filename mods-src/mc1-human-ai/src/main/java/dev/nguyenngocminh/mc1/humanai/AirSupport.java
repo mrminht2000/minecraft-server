@@ -283,8 +283,8 @@ public final class AirSupport {
         if(f.level.clip(new ClipContext(f.gun,muzzle,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p)).getType()!=HitResult.Type.MISS) return;
         if(hit!=null && eligible(p,hit)) {
             var result=AttackEntityCallback.EVENT.invoker().interact(p,f.level,InteractionHand.MAIN_HAND,hit,new EntityHitResult(hit,target));
-            if(result==InteractionResult.PASS) hit.hurtServer(f.level,new net.minecraft.world.damagesource.DamageSource(
-                f.level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(net.minecraft.world.damagesource.DamageTypes.ARROW),p,p),2.0f);
+            if(result==InteractionResult.PASS) AirSupportBow.hit(f.level,hit,AirSupportBow.source(f.level,p,muzzle),
+                direction,f.level.getRandom());
         }
         f.level.sendParticles(ParticleTypes.FLAME,muzzle.x,muzzle.y,muzzle.z,2,0.04,0.04,0.04,0);
         Vec3 delta=target.subtract(muzzle); int n=Math.min(24,(int)delta.length());

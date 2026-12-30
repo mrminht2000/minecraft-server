@@ -49,4 +49,14 @@ class AirAssetsTest(unittest.TestCase):
         self.assertNotIn('getInventory().clear',server);self.assertNotIn('setGameMode(',server)
         self.assertIn('AirSupportPolicy.ownedDisplay(e instanceof Display.ItemDisplay,e.entityTags())',server)
         self.assertNotIn('spawnControl.',server)
+        self.assertIn('if(hit!=null && eligible(p,hit))',server)
+        self.assertIn('if(result==InteractionResult.PASS) AirSupportBow.hit(',server)
+        self.assertIn('AirSupportBow.source(f.level,p,muzzle)',server)
+        for guard in ['WorkerContractManager.isProtectedWorkerEntity(target)', 'isNearSanctuaryBell',
+                      'isPvpAllowed()', 'p.canHarmPlayer(other)', 'isProtectedAfkTarget(other)']:
+            self.assertIn(guard,server)
+        bow=(base/'AirSupportBow.java').read_text()
+        self.assertIn('target.hurtServer(level,source,damage)',bow)
+        self.assertNotIn('damageCooldownTime',bow)
+        self.assertNotIn('addFreshEntity',bow)
 if __name__=='__main__':unittest.main(verbosity=2)
