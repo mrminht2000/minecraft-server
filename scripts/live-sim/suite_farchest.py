@@ -5,7 +5,7 @@ import time
 from worklib import (G, bag, calm, chest, coins, contract, corners, dropped, fill, ground, hire, kv, look_at_chest, merchants, put,
                      stand, talk)
 
-PAY, OUT, BEYOND, WOOD, MISC = (900, G, 0), (135, G, 30), (150, G, 30), (460, G, 30), (4, G, 66)
+PAY, OUT, BEYOND, WOOD, MISC = (900, G, 0), (135, G, 30), (150, G, 30), (460, G, 30), (4, G, 46)
 FX1, FZ1, FX2, FZ2 = 0, 24, 15, 39
 TOMAS, MIRA = "tomas-simanna", "mira-simanna"
 
@@ -69,7 +69,7 @@ def run(sim):
     sim.check("paid-from-far", int(c.get("wages", 0)) >= 1 and coins(left) + int(c["credit"]) + int(c["wages"]) == 54, [c, dict(left)])
     sim.check("funds-known", int(c.get("funds", 0)) == coins(left) + int(c["credit"]), c.get("funds"))
 
-    corners(sim, p, (0, G - 1, 62), (24, G - 1, 70))
+    corners(sim, p, (0, G - 1, 42), (24, G - 1, 50))
     hire(sim, p, "mira", "barnaby", "mira")
     talk(sim, p, "mira-start", "@mira start", "hold my pay")
     talk(sim, p, "mira-same-pay", "@mira the same as Tomas", "900, 64, 0")
