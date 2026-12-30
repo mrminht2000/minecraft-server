@@ -236,6 +236,11 @@ class FighterDeskMixin:
         if got is not None:
             act.companion_prepaid_emeralds += got
 
+    def _yes_still_counts(self: WorldDirector, act: ActiveRoamingNpc) -> None:
+        """He went on by himself until the chest was empty: filled again, a yes brings him back. A no before stays a no."""
+        if self.companion_auto.get(f"{act.owner_player.lower()}:{act.npc_id}"):
+            self._extend_asked[act.owner_player.lower()] = (act.npc_id, time.time() + _ANSWER_LATER_SEC)
+
     async def _answers_going_on(self: WorldDirector, player: str, message: str, cid: str) -> bool:
         """His answer to "shall I stay?", and "always go on" or "do not go on by yourself" at any time."""
         text, plain = strip_tags(message), _clean(strip_tags(message))

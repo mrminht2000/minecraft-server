@@ -167,6 +167,9 @@ class TestFighters(unittest.IsolatedAsyncioTestCase):
         act.companion_expires_at = time.time() - 1
         self.assertTrue(await self.d._tick_companion_v2_expiry(act, time.time()))
         self.assertEqual((self.chest.emeralds, self.bag), (8, []), "never out of the bag unasked")
+        self.chest.emeralds = 20
+        await self.d._handle_chat("P01", "@elara yes")
+        self.assertEqual((self.chest.emeralds, self.d.paused_companions["p01"]["prepaid_emeralds"]), (4, 16), "filled again, a yes calls him back")
         await self.d._handle_chat("P01", "@elara stop extending automatically")
         self.assertEqual(self.d.companion_auto, {})
 

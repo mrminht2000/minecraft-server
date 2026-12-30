@@ -7961,6 +7961,7 @@ class WorldDirector(
             return False
 
         # The contract itself goes on: paid again, the companion comes back wherever its owner is.
+        self._yes_still_counts(active)
         await self._despawn_roaming(active)
         meta = self.paused_companions.get(active.owner_player.lower())
         if meta:

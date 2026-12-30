@@ -164,9 +164,10 @@ final class SignatureMoves {
         List<SignaturePolicy.Move> all = SignaturePolicy.movesOf(state.key, trident, mace, storms.containsKey(bot.getUUID()));
         for (int i = 0; i < all.size(); i++) {
             SignaturePolicy.Move move = all.get(Math.floorMod(state.signatureTurn + i, all.size()));
-            boolean onFoot = bot.onGround() && !bot.isPassenger();
-            if ((move == SignaturePolicy.Move.SKYFALL || move == SignaturePolicy.Move.RIPTIDE) && !onFoot) continue;
-            if (SignaturePolicy.reaches(move, dist) && headroom(bot.level(), bot.blockPosition()) >= move.headroom) return move;
+            boolean leaps = move == SignaturePolicy.Move.SKYFALL || move == SignaturePolicy.Move.RIPTIDE;
+            if (leaps && bot.isPassenger() || !SignaturePolicy.reaches(move, dist)
+                    || headroom(bot.level(), bot.blockPosition()) < move.headroom) continue;
+            return leaps && !bot.onGround() ? null : move; // in the middle of a jump: a moment later then, not another move
         }
         return null;
     }
@@ -427,7 +428,7 @@ final class SignatureMoves {
                 if (fallen == 6) soundAt(e.level, e.spots.get(0), SoundEvents.LAVA_EXTINGUISH, 1.5f, 0.7f);
                 if (fallen >= 6 && (fallen - 6) % 10 == 0) {
                     for (ServerPlayer p : foes(e)) {
-                        if (isIn(e, p, r) && hurt(e.bot, p, DamageTypes.LAVA, 4.0f, e.move)) p.igniteForSeconds(4.0f);
+                        if (isIn(e, p, r) && hurt(e.bot, p, DamageTypes.LAVA, fallen == 6 ? 4.0f : 2.0f, e.move)) p.igniteForSeconds(4.0f);
                     }
                 }
                 return fallen > 6 + SignaturePolicy.LAVA_STAYS_TICKS;
@@ -467,7 +468,7 @@ final class SignatureMoves {
                 }
                 for (Vec3 s : e.spots) lightning(e.level, s);
                 for (ServerPlayer p : foes(e)) {
-                    if (isIn(e, p, r)) hurt(e.bot, p, DamageTypes.LIGHTNING_BOLT, 5.0f, e.move);
+                    if (isIn(e, p, r)) hurt(e.bot, p, DamageTypes.LIGHTNING_BOLT, 4.0f, e.move);
                 }
                 return true;
             }

@@ -56,6 +56,7 @@ def scene(sim, rc, eyes, log, lane, name, npc, moves, runs):
         out["problems"].append("no spawn")
         return p, None, out
     sim.wait(lambda: log.since(called, f"ATTACHED {bot} "), 20)
+    time.sleep(3.5)     # his horse and his camp come right after
     rc(f"execute in minecraft:{lane.dim} run tp {bot} {lane.x + 7.5} {lane.y} {lane.z + .5}")
     time.sleep(1)
     rc(f"humanai stance {bot} hostile {name}")
@@ -112,8 +113,9 @@ def play(sim, rc, eyes, log, lane, name, npc, moves, runs, save):
         shown = {at: seen for at, seen in p.blocks.items() if len(seen) > 1 and {"LAVA", "SNOW"} & set(moves)
                  and lane.y <= at[1] <= lane.y + 7 and abs(at[0] - lane.x) < 30 and abs(at[2] - lane.z) < 30}
         out["ghosts"] = len(shown)
-        kept = [at for at in list(shown)[:12] if "passed" not in rc(f"execute in minecraft:{lane.dim} if block {at[0]} {at[1]} {at[2]} minecraft:air")]
-        lasting = [at for at, seen in shown.items() if seen[-1] != 0]
+        kept = [at for at, seen in list(shown.items())[:12] if seen[-1] == 0 and "passed" not in rc(f"execute in minecraft:{lane.dim} if block {at[0]} {at[1]} {at[2]} minecraft:air")]
+        lasting = [at for at, seen in shown.items() if seen[-1] != 0
+                   and "passed" in rc(f"execute in minecraft:{lane.dim} if block {at[0]} {at[1]} {at[2]} minecraft:air")]
         for what, bad in (("blocks in the world", kept), ("blocks left at the client", lasting)):
             if bad:
                 out["problems"].append(f"{what}: {bad[:4]}")
