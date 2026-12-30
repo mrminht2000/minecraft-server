@@ -92,6 +92,7 @@ Từ `55%` máu trở xuống, NPC có thêm chiêu riêng, cách nhau `18s`, kh
   }
   ```
 - Gắn qua `/humanai mount <bot> <tag>` (`bot.startRiding(mount, true, true)`).
+- Đang cưỡi thì NPC **không cúi người** (`crouch()`): Minecraft coi cúi là xuống ngựa. Đường đi tính theo chân ngựa (`NpcNavigator.walker()`), và NPC không blink khi đang cưỡi. Chỉ xuống ngựa khi ngựa không đi tiếp được `3s` hoặc đối thủ ở gần mà khuất sau vật cản.
 - `steerMountToward()` điều khiển hướng quay, vận tốc và nhảy vượt bậc `1 block` mượt mà ở 20 TPS.
 - **Chống farm tuyệt đối**: Khi NPC chết, detach hoặc despawn → `HumanAiManager.clearMount()` gọi `mount.discard()` làm ngựa biến mất hoàn toàn (`0` đồ rơi); kể cả người chơi giết trực tiếp con ngựa cũng không rơi yên hay giáp nhờ `DeathLootTable:"minecraft:empty"` và `drop_chances:0`.
 

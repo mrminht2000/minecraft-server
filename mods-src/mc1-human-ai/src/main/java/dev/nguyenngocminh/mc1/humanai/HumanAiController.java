@@ -1734,6 +1734,14 @@ public final class HumanAiController {
             if (state.blindRideTicks >= FightStatePolicy.OFF_THE_HORSE_TICKS) {
                 getOffTheHorse(bot, state, manager, "no_sight");
             }
+            // Whatever keeps the horse where it is, a wood, a treetop, a ditch: on foot he gets on
+            boolean fightsHere = dist <= 6.0 || dist <= FightStatePolicy.WAS_CLOSE && bot.hasLineOfSight(target);
+            if (!isOwnMount(bot) || fightsHere || state.idleRideAt == null || state.idleRideAt.distanceToSqr(bot.position()) > 2.25) {
+                state.idleRideAt = bot.position();
+                state.idleRideTicks = 0;
+            } else if ((state.idleRideTicks += FightStatePolicy.SAMPLE_TICKS) >= FightStatePolicy.OFF_THE_HORSE_TICKS) {
+                getOffTheHorse(bot, state, manager, "idle");
+            }
             boolean wayOpen = isWayOpen(bot, state, manager, target, dist);
             FightStatePolicy.State now = FightStatePolicy.classify(false, held, dist, sees, MELEE_REACH + 0.4,
                     canShoot && bot.hasLineOfSight(target), wayOpen);

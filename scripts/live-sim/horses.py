@@ -74,6 +74,6 @@ def run_ride(sim, minutes: float = 14) -> None:
         time.sleep(3)
     sim.check("rides", len(rows) >= 5, rows)
     for name, arm in (("horse", True), ("foot", False)):
-        done = [r for r in rows if r.get("mounted") == arm and r["from"] > 20]
+        done = [r for r in rows if r.get("mounted") == arm and 20 < r["from"] < 60]
         sim.check(name, None, {"n": len(done), "reached": sum(r["reached"] for r in done), "secs": sorted(r["secs"] for r in done if r["reached"]),
                                "still_mounted": sum(r["reached"] and r["rides_on_arrival"] for r in done)})
