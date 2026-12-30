@@ -56,6 +56,37 @@ def jobs(share: float = 1.0) -> list[tuple]:
     return out
 
 
+SIGNED = ("bjorn", "corvus", "thalassa", "zahir", "malakor", "sylas", "vexia", "kiana", "morrigan", "valkyr", "kaelen", "ignis", "malrec")
+
+
+class Notices:
+    """Any person of STYLES, who sees a strong move coming in 60 % of the cases and then steps aside."""
+
+    def __init__(self, style: str, eyes, bot, uid, skill, rng, gaps) -> None:
+        from castfights import Dodging
+        from fighter import LogTail
+        if Notices.log is None:
+            Notices.log = LogTail(Notices.path)
+            Notices.log.start()
+        self.dodge = Dodging(STYLES[style](eyes, bot, uid, skill, rng, gaps), Notices.log, (bot,), rng, 0.6)
+
+    log, path = None, None
+
+    def __call__(self, me) -> None:
+        self.dodge(me)
+
+    def __getattr__(self, name):
+        return getattr(self.__dict__["dodge"].brain, name)
+
+
+def run_signed(sim, minutes: float = 14) -> None:
+    """The NPCs with strong moves against people who mostly step aside; env/<suite>.env switches the moves on or off."""
+    Notices.path = sim.log_path
+    for style in HUMANS:
+        STYLES["noticing " + style] = lambda *a, s=style: Notices(s, *a)
+    run_power(sim, 1, minutes, ids=SIGNED, humans=tuple("noticing " + s for s in HUMANS), cell="signed")
+
+
 HIRE = threading.Lock()         # there is one Captain Thorne
 
 

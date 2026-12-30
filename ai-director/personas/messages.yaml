@@ -348,7 +348,7 @@ messages:
   fighter_kit_finn: "Bow, arrows, a short sword. Keeps ten to sixteen paces away and shoots."
   fighter_kit_elara: "Healing and speed potions, a sword or a mace. Heals you when you are badly hurt."
   fighter_kit_garrick: "Spear, trident, shield, a warhorse. Rides down what stands before you."
-  fighter_price: "Recruit {low}, veteran {mid}, elite {high} Emeralds for 20 minutes."
+  fighter_price: "Recruit {recruit}, veteran {veteran}, elite {elite} Emeralds for 20 minutes."
   fighter_price_one: "{cost} Emeralds for 20 minutes."
   fighter_level: "Level {level} of {limit} with you."
   fighter_free: "Free now."

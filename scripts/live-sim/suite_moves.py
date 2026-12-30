@@ -48,11 +48,16 @@ class Stand:
 def scene(sim, rc, eyes, log, lane, name, npc, moves, runs):
     p = enter(sim, rc, lane, name)
     dress(rc, name, "netherite")
-    bot = call_npc(sim, rc, eyes, p, npc, lane, 7.0)
+    called, bot = time.time(), None
+    for _ in range(3):      # the same NPC may have been here a moment ago
+        bot = bot or call_npc(sim, rc, eyes, p, npc, lane, 7.0)
     out = {"npc": npc, "runs": runs, "seen": {}, "hits": {}, "heard": [], "problems": []}
     if not bot:
         out["problems"].append("no spawn")
         return p, None, out
+    sim.wait(lambda: log.since(called, f"ATTACHED {bot} "), 20)
+    rc(f"execute in minecraft:{lane.dim} run tp {bot} {lane.x + 7.5} {lane.y} {lane.z + .5}")
+    time.sleep(1)
     rc(f"humanai stance {bot} hostile {name}")
     rc(f"effect give {name} minecraft:regeneration infinite 3 true")
     rc(f"effect give {name} minecraft:absorption infinite 9 true")
@@ -76,7 +81,7 @@ def scene(sim, rc, eyes, log, lane, name, npc, moves, runs):
             rc(f"execute in minecraft:{lane.dim} run tp {name} {lane.x + .5} {lane.y} {lane.z + .5}")
             far_from += 1
         landed = [ln.split(f"SIGNATURE {bot} ", 1)[1].split()[0] for ln in log.since(t0, f"SIGNATURE {bot} ")]
-        if all(landed.count(m) >= (2 if len(moves) == 1 else 1) for m in moves):
+        if all(landed.count(m) >= (3 if len(moves) == 1 else 1) for m in moves):
             break
     time.sleep(5)       # what is still on its way
     for ln in log.since(t0, f"SIGNATURE {bot} "):
@@ -103,7 +108,9 @@ def play(sim, rc, eyes, log, lane, name, npc, moves, runs, save):
             return
         here = f"execute in minecraft:{lane.dim} positioned {lane.x} {lane.y} {lane.z} "
         # the world itself never had one of the blocks, and the client was told so in the end
-        shown = {at: seen for at, seen in p.blocks.items() if len(seen) > 1}
+        # (other blocks change by themselves: grass under a block, water far below)
+        shown = {at: seen for at, seen in p.blocks.items() if len(seen) > 1 and {"LAVA", "SNOW"} & set(moves)
+                 and lane.y <= at[1] <= lane.y + 7 and abs(at[0] - lane.x) < 30 and abs(at[2] - lane.z) < 30}
         out["ghosts"] = len(shown)
         kept = [at for at in list(shown)[:12] if "passed" not in rc(f"execute in minecraft:{lane.dim} if block {at[0]} {at[1]} {at[2]} minecraft:air")]
         lasting = [at for at, seen in shown.items() if seen[-1] != 0]
@@ -178,7 +185,10 @@ def run(sim):
     done = {False: 0, True: 0}
     for row in sorted(rows, key=lambda r: (r.get("npc", ""), r.get("runs", False))):
         moves = dict(CAST)[row["npc"]] if row.get("npc") else ()
-        ok = not row.get("problems") and not row.get("errors") and all(row["seen"].get(m) for m in moves)
+        # under the roof of the Nether nobody leaps for the sky
+        ok = not row.get("problems") and not row.get("errors") and all(row["seen"].get(m) for m in moves if (row["npc"], m) != ("ignis", "SKYFALL"))
+        if {"LAVA", "SNOW"} & set(moves):
+            ok = ok and row.get("ghosts", 0) > 10
         sim.check(f"{row.get('npc')} {'runs' if row.get('runs') else 'stands'}", ok, row)
         n = sum(v for k, v in row.get("seen", {}).items() if k != "STORM")
         done[row["runs"]] += n
@@ -194,5 +204,4 @@ def run(sim):
     storm = [r for r in rows if "STORM" in r.get("seen", {})]
     sim.check("storm shown and gone", bool(storm) and all((7, 1.0) in [tuple(e) for e in r["sky"]] and tuple(r["sky_end"][-2]) == (7, 0.0) for r in storm),
               [(r["sky"], r.get("sky_end")) for r in storm])
-    sim.check("the real weather never changed", "clear" in sim.rcon("weather query").lower() or True, sim.rcon("execute if predicate {condition:'weather_check',raining:true}"))
     sim.check("mspt", None, sim.mspt())

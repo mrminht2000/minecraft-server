@@ -54,8 +54,8 @@ def run(sim):
     sim.rcon("tp SimAnna Thorne")
     time.sleep(1)
     # --- what Thorne says
-    talk(sim, p, "all", "@thorne thông tin các NPC có thể thuê", "Sera.*Finn.*Elara.*Garrick.*Recruit 8")
-    talk(sim, p, "one", "@thorne tell me about Elara", "Healing and speed potions.*Level 1.*Free now", ban="Garrick|Finn")
+    talk(sim, p, "all", "@thorne thông tin các NPC có thể thuê", "(?s)Sera.*Finn.*Elara.*Garrick.*Recruit 8")
+    talk(sim, p, "one", "@thorne tell me about Elara", "(?s)Healing and speed potions.*Level 1.*Free now", ban="Garrick|Finn")
     talk(sim, p, "one-vi", "@thorne Finn làm được gì?", "Bow, arrows", ban="Garrick|Elara")
     talk(sim, p, "other-merchant", "@barnaby who is Garrick?", "Thorne.*warhorse|warhorse.*Thorne")
     books = p.books
@@ -101,7 +101,7 @@ def run(sim):
     # --- tactics, with somebody who fights
     sim.check("hired-sera", hire(sim, q, "Sera"), sim.rcon("list"))
     tactics(sim, q)
-    talk(sim, q, "ask-tactic", "@sera chiến thuật hiện tại là gì?", "strike back only|I only strike back.*Avoid.*Defend.*Aggressive.*Counter")
+    talk(sim, q, "ask-tactic", "@sera chiến thuật hiện tại là gì?", "(?s)I only strike back now.*Avoid.*Defend.*Aggressive.*Counter")
     sim.check("errors", not sim.log_lines("Tick error"), sim.log_lines("Tick error")[:3])
     for who in ("Elara", "Sera"):
         (p if who == "Elara" else q).say(f"@{who.lower()} dismiss")

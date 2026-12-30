@@ -244,7 +244,9 @@ class FighterDeskMixin:
         always = bool(_ALWAYS.search(plain))
         auto_key = f"{player.lower()}:{cid}"
         about = bool(re.search(r"\b(?:extend\w*|renew\w*|gia han|go on|going on|stay)\b", plain)) or plain in {"always", "luon", "luon luon"}
-        no = is_refusal(message) or is_doubtful(text) or bool(re.search(r"\b(?:stop|don t|dont|do not|dung|khong|thoi)\b.*\b(?:auto\w*|tu dong|tu gia han|always|luon)\b", plain))
+        # "always, don't ask": that "don't" refuses nothing
+        doubt = is_doubtful(re.sub(r"(?i)\b(?:and )?(?:don'?t|do not|đừng|khỏi|không cần) (?:ask|hỏi)\b.*", "", text).strip(" ,.") or "yes")
+        no = is_refusal(message) or doubt or bool(re.search(r"\b(?:stop|don t|dont|do not|dung|khong|thoi)\b.*\b(?:auto\w*|tu dong|tu gia han|always|luon)\b", plain))
         if always and no and about and self.companion_auto.pop(auto_key, None):
             await self.memory.set_kv("companion_auto", self.companion_auto)
             await self._fighter_say(player, cid, self._msg("fighter_auto_off"))
@@ -312,7 +314,7 @@ class FighterDeskMixin:
         rep = await self.memory.get_reputation(player, "wild_rangers")
         if not self.settings.companion_v2:
             return self._msg("fighter_price_one", cost=self._companion_price("veteran", rep))
-        return self._msg("fighter_price", low=self._companion_price("recruit", rep), mid=self._companion_price("veteran", rep), high=self._companion_price("elite", rep))
+        return self._msg("fighter_price", recruit=self._companion_price("recruit", rep), veteran=self._companion_price("veteran", rep), elite=self._companion_price("elite", rep))
 
     async def _fighter_card(self: WorldDirector, player: str, cid: str) -> list[str]:
         """Everything a player wants to know before hiring this one."""
@@ -326,7 +328,7 @@ class FighterDeskMixin:
 
     async def _fighter_roster(self: WorldDirector, player: str) -> list[str]:
         lines = [self._msg("fighter_line", npc=self._companion_name(cid), does=self.lore.about(cid), state=await self._fighter_state(player, cid)) for cid in FIGHTERS]
-        return [*lines, await self._fighter_prices(player), self._msg("fighter_ask_one")]
+        return [*lines, await self._fighter_prices(player), self._msg("fighter_ask_one"), self._for_hire_line("thorne", own=False)]
 
     async def _fighter_question(self: WorldDirector, player: str, npc_id: str, message: str) -> tuple[str, list[str]]:
         """What a merchant says about Thorne's fighters, and the lines that follow it; ("", []) when he was asked something else.

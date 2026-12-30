@@ -103,8 +103,8 @@ public final class SignaturePolicy {
 
     static boolean reaches(Move move, double dist) {
         return switch (move) {
-            case RIPTIDE -> dist >= 4.0 && dist <= 13.0;
-            case SKYFALL -> dist >= 3.0 && dist <= 14.0;
+            case RIPTIDE -> dist >= 2.0 && dist <= 13.0;
+            case SKYFALL -> dist <= 14.0;
             case FANGS -> dist >= 2.0 && dist <= 11.0;
             case STORM -> dist <= 24.0;
             default -> dist >= 1.5 && dist <= 16.0;

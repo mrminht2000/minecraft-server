@@ -170,6 +170,20 @@ class TestFighters(unittest.IsolatedAsyncioTestCase):
         await self.d._handle_chat("P01", "@elara stop extending automatically")
         self.assertEqual(self.d.companion_auto, {})
 
+    async def test_many_ways_to_say_always(self) -> None:
+        self.hired()
+        for line in ("always extend, don't ask", "always extend", "tự động gia hạn nhé", "luôn gia hạn, đừng hỏi", "extend by yourself from now on"):
+            self.d.companion_auto.clear()
+            await self.d._handle_chat("P01", f"@elara {line}")
+            self.assertEqual(self.d.companion_auto, {"p01:elara": True}, line)
+        for line in ("don't extend automatically", "đừng tự gia hạn nữa", "stop the auto renew"):
+            self.d.companion_auto["p01:elara"] = True
+            await self.d._handle_chat("P01", f"@elara {line}")
+            self.assertEqual(self.d.companion_auto, {}, line)
+        await self.d._handle_chat("P01", "@elara do you always extend?")
+        self.assertEqual(self.d.companion_auto, {})
+        self.assertEqual(self.chest.emeralds, 64)
+
     async def test_lost_answer_is_not_paid_twice(self) -> None:
         act = self.hired()
         self.chest.fail_once = True
