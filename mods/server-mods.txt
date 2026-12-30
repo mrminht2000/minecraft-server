@@ -40,6 +40,8 @@ universal-graves
 essential-commands:PGq3pHyP
 rightclickharvest
 quickleafdecay
+veinminer
 
-# --- Companion Features (Client-Optional Voice Chat) ---
+# --- Companion Features (Client-Optional Voice Chat & Distant LODs) ---
 simple-voice-chat
+distanthorizons
