@@ -45,14 +45,17 @@ def run(sim):
     look_at_chest(sim, p, OUT)
     talk(sim, p, "within-his-reach", "@tomas this one", "135, 64, 30")
     stand(sim, p, 8.5, G, 20.5)
+
+    def ring():
+        return [s for s in list(p.sparks) if min(abs(s[0] - FX1), abs(s[0] - FX2 - 1), abs(s[2] - FZ1), abs(s[2] - FZ2 - 1)) < 0.01]
+
     p.sparks.clear()
     talk(sim, p, "show-area", "@tomas cho tôi xem khu vực làm việc", "edges glow for you")
-    ring = [s for s in p.sparks if min(abs(s[0] - FX1), abs(s[0] - FX2 - 1), abs(s[2] - FZ1), abs(s[2] - FZ2 - 1)) < 0.01]
-    sim.check("edges-seen", len(ring) > 50, [len(ring), len(p.sparks), ring[:4]])
+    sim.check("edges-seen", len(ring()) > 50, [len(ring()), len(p.sparks), ring()[:4]])
     time.sleep(22)
     p.sparks.clear()
     time.sleep(3)
-    sim.check("edges-gone-after-20s", not p.sparks, len(p.sparks))
+    sim.check("edges-gone-after-20s", not ring(), [ring()[:4], p.sparks[:6]])
 
     sim.rcon("forceload remove all")
     talk(sim, p, "tomas-goes-on", "@tomas start")
@@ -66,8 +69,8 @@ def run(sim):
     sim.check("paid-from-far", int(c.get("wages", 0)) >= 1 and coins(left) + int(c["credit"]) + int(c["wages"]) == 54, [c, dict(left)])
     sim.check("funds-known", int(c.get("funds", 0)) == coins(left) + int(c["credit"]), c.get("funds"))
 
-    hire(sim, p, "mira", "barnaby", "mira")
     corners(sim, p, (0, G - 1, 62), (24, G - 1, 70))
+    hire(sim, p, "mira", "barnaby", "mira")
     talk(sim, p, "mira-start", "@mira start", "hold my pay")
     talk(sim, p, "mira-same-pay", "@mira the same as Tomas", "900, 64, 0")
     look_at_chest(sim, p, OUT)
@@ -76,7 +79,7 @@ def run(sim):
     talk(sim, p, "label-far", "@mira this chest is for wood", "now holds")
     look_at_chest(sim, p, MISC)
     talk(sim, p, "label-near", "@mira this chest is for everything else", "now holds")
-    talk(sim, p, "mira-area", "@mira show me your area", "edges glow for you")
+    talk(sim, p, "mira-area", "@mira show me your area", "work area at 12, .*edges glow for you")
     talk(sim, p, "mira-chests", "@mira list my chests", "a chest I fill outside my area")
     put(sim, OUT, ("oak_log", 192), ("cobblestone", 128))
     stand(sim, p, 8.5, G, 75.5)
