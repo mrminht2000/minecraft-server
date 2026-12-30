@@ -467,7 +467,7 @@ public final class NpcIdleLife {
 
     private static void sneak(ServerPlayer bot, boolean on) {
         if (bot instanceof ServerPlayerInterface spi) {
-            spi.getActionPack().setSneaking(on);
+            HumanAiController.crouch(bot, spi.getActionPack(), on);
         }
     }
 

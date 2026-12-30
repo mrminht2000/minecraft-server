@@ -350,7 +350,7 @@ class TestStandoffAndAmbush(Base):
                 patch("src.world_director.random.random", return_value=0.0), \
                 patch("src.world_director.random.sample", side_effect=lambda pool, _n: list(pool)):
             for rank, power, squad, hunters in (
-                (0, 480.0, False, set()), (2, 149.0, False, {"corvus", "riven"}), (3, 480.0, True, {"vexia", "corvus", "duskshot", "riven"}),
+                (0, 480.0, False, set()), (2, 159.0, False, {"corvus", "riven"}), (3, 480.0, True, {"vexia", "corvus", "duskshot", "riven"}),
             ):
                 with self.subTest(rank=rank), patch.object(self.d, "player_power", new=AsyncMock(return_value=power)):
                     self.d._rank("P01").level = self.d._rank("P02").level = rank

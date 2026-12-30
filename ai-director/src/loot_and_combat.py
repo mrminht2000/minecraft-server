@@ -81,10 +81,10 @@ WORN_DROP_CHANCES: tuple[tuple[str, float], ...] = (
 # The treasures a player only gets when he fought with a kit of his own that is up to them:
 # (words in the item id, combat power, grade of the armour as in combat_power.armor_grade). First match wins.
 Standing = tuple[float, int]
-BEST_NEEDS: Standing = (220.0, 3)
+BEST_NEEDS: Standing = (250.0, 3)
 EARNED_WITH: tuple[tuple[tuple[str, ...], Standing], ...] = (
     (("netherite", "heavy_core", "ancient_debris", "enchanted_golden_apple", "totem_of_undying"), BEST_NEEDS),
-    (("diamond_", "trident", "mace", "shulker_shell", "heart_of_the_sea"), (150.0, 0)),
+    (("diamond_", "trident", "mace", "shulker_shell", "heart_of_the_sea"), (160.0, 0)),
 )
 BONUS_RARER = 0.5  # what a foe's own table says about an item of EARNED_WITH counts half
 

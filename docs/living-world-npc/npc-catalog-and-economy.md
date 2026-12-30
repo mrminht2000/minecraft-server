@@ -186,8 +186,8 @@ flowchart TD
 
   | Đồ | Người chơi phải thắng với |
   |---|---|
-  | Netherite (Ingot, Scrap, Template, kiếm, giáp), Heavy Core, Ancient Debris, Enchanted Golden Apple, Totem | giáp Diamond trở lên **và** lực chiến từ `220` |
-  | Đồ Diamond, Trident, Mace, Shulker Shell, Heart of the Sea | lực chiến từ `150` |
+  | Netherite (Ingot, Scrap, Template, kiếm, giáp), Heavy Core, Ancient Debris, Enchanted Golden Apple, Totem | giáp Diamond trở lên **và** lực chiến từ `250` |
+  | Đồ Diamond, Trident, Mace, Shulker Shell, Heart of the Sea | lực chiến từ `160` |
 
   Tính theo bộ đồ lúc NPC được trang bị, không phải lúc ra đòn cuối, nên mặc đồ xịn vào phút chót không có tác dụng. Trial tính bộ yếu nhất trong các lượt đã thắng. Không đủ thì Trial trả `3` Golden Apple thay thế và nói trước khi đánh. Trong bảng `gear_drops`/`misc_drops`, tỷ lệ của các món này chỉ tính một nửa.
 - **Ascension Trials (Tier I → V)** (`trial_desk.py`): thưởng `+12 × Tier` Rep + gói Endgame chuẩn Vanilla, trả qua sổ nợ (`owed_items`) nên chỉ trả đúng một lần, kể cả khi director bị tắt giữa chừng.

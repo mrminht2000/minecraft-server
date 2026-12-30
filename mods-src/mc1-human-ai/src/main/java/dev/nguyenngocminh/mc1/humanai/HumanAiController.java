@@ -405,7 +405,7 @@ public final class HumanAiController {
                 state.greetWaveTicks = 22;
             }
             boolean crouchNow = state.greetWaveTicks > 0 && ((state.greetWaveTicks / 5) % 2 == 0);
-            pack.setSneaking(crouchNow);
+            crouch(bot, pack, crouchNow);
             pack.setForward(0.0f);
             pack.setStrafing(0.0f);
             pack.setSprinting(false);
@@ -1335,7 +1335,7 @@ public final class HumanAiController {
         smoothLookAt(bot, pack, state, nearby.getEyePosition(), 14.0f);
 
         if (state.crouchEmoteTicks > 0) {
-            pack.setSneaking(true);
+            crouch(bot, pack, true);
         } else {
             pack.setSneaking(false);
             if (dist <= 11.0 && ThreadLocalRandom.current().nextInt(140) == 0) {
@@ -1494,7 +1494,7 @@ public final class HumanAiController {
             return false;
         }
         boolean spell = kind.startsWith("spell");
-        pack.setSneaking(!spell);
+        crouch(bot, pack, !spell);
         pack.setForward(0.0f);
         pack.setStrafing(0.0f);
         pack.setSprinting(false);
@@ -2101,6 +2101,9 @@ public final class HumanAiController {
             pack.setStrafing(0.0f);
             pack.setSprinting(true);
             tryObstacleJump(bot, pack, state, state.currentYaw);
+            if (isOwnMount(bot) && bot.getVehicle() instanceof LivingEntity mount) {
+                steerMountToward(bot, mount, target.position(), true);
+            }
             if (!bot.isUsingItem()) {
                 bot.gameMode.useItem(bot, bot.level(), bot.getMainHandItem(), InteractionHand.MAIN_HAND);
             }
@@ -2224,7 +2227,7 @@ public final class HumanAiController {
         // --- An archer kneels to reload after three shots: the moment to close in. Up close it draws the sword instead ---
         if (state.archerReloadTicks > 0 && dist > 4.2) {
             smoothLookAt(bot, pack, state, target.position(), 12.0f);
-            pack.setSneaking(true);
+            crouch(bot, pack, true);
             pack.setForward(0.0f);
             pack.setStrafing(0.0f);
             pack.setSprinting(false);
@@ -2313,7 +2316,7 @@ public final class HumanAiController {
     private static void tickWinded(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state) {
         state.windedTicks--;
         stopActiveCombatItems(bot, pack, state);
-        pack.setSneaking(true);
+        crouch(bot, pack, true);
         pack.setForward(0.0f);
         pack.setStrafing(0.0f);
         pack.setSprinting(false);
@@ -3182,7 +3185,7 @@ public final class HumanAiController {
     private static boolean weaveTo(
             ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, ServerPlayer target, double dist, Vec3 dest
     ) {
-        if (dist < 8.0 || !holdsBow(target) || state.stuckTicks > 5 || bot.isInWater() || bot.position().distanceTo(dest) < 5.0) {
+        if (dist < 8.0 || !holdsBow(target) || isOwnMount(bot) || state.stuckTicks > 5 || bot.isInWater() || bot.position().distanceTo(dest) < 5.0) {
             return false;
         }
         if (--state.weaveTicks <= 0) {
@@ -3322,6 +3325,11 @@ public final class HumanAiController {
     private static boolean isInTrapBlock(ServerPlayer bot) {
         BlockState at = bot.level().getBlockState(bot.blockPosition());
         return at.is(Blocks.COBWEB) || at.is(Blocks.POWDER_SNOW) || bot.level().getBlockState(bot.blockPosition().above()).is(Blocks.COBWEB);
+    }
+
+    /** In the saddle there is no crouching: the game takes it for getting off. */
+    static void crouch(ServerPlayer bot, EntityPlayerActionPack pack, boolean on) {
+        pack.setSneaking(on && !bot.isPassenger());
     }
 
     private static boolean isOwnMount(ServerPlayer bot) {

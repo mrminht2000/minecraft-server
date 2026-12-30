@@ -11,7 +11,7 @@ import yaml
 from src.loot_and_combat import INSTEAD, ascension_rewards, grant_nemesis_revenge_bonus, holds_back, is_earned, roll_loot_drops
 from src.trial_desk import TRIAL_WIN
 
-IRON, IRON_BEST, DIAMOND, NETHERITE = (100.0, 2), (240.0, 2), (246.0, 3), (329.0, 4)
+IRON, IRON_BEST, DIAMOND, NETHERITE = (100.0, 2), (260.0, 2), (281.0, 3), (394.0, 4)
 FINEST = ("netherite", "heavy_core", "ancient_debris", "enchanted_golden_apple", "totem")
 ROOT = Path(__file__).resolve().parent.parent
 CFGS = {c["id"]: c for c in yaml.safe_load((ROOT / "personas" / "roaming_npcs.yaml").read_text(encoding="utf-8"))["npcs"]}
@@ -25,7 +25,7 @@ class TestEarned(unittest.IsolatedAsyncioTestCase):
     def test_what_iron_can_win(self) -> None:
         for item in ("minecraft:heavy_core", "minecraft:netherite_scrap", "minecraft:netherite_sword[x=1]", "minecraft:ancient_debris"):
             self.assertEqual([is_earned(item, s) for s in (IRON, IRON_BEST, DIAMOND, NETHERITE)], [False, False, True, True], item)
-        self.assertEqual([is_earned("minecraft:diamond_sword", s) for s in ((149.0, 3), (150.0, 2))], [False, True])
+        self.assertEqual([is_earned("minecraft:diamond_sword", s) for s in ((159.0, 3), (160.0, 2))], [False, True])
         for item in ("minecraft:emerald", "minecraft:iron_sword", "minecraft:diamond", "minecraft:golden_apple"):
             self.assertTrue(is_earned(item, (0.0, 0)), item)
 

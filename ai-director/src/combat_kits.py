@@ -46,11 +46,11 @@ _WEAPON_STEPS = (
     ("wooden", 0, 0), ("stone", 0, 0), ("iron", 0, 0), ("iron", 1, 0), ("iron", 2, 0), ("diamond", 2, 1), ("diamond", 4, 1),
     ("netherite", 4, 2), ("netherite", 5, 3),
 )
-# By what the player's armour is made of (combat_power.armor_grade): the armour steps of the same material, and the weakest
-# weapon that goes with them. Without it a player in plain diamond meets people in enchanted iron:
+# By what the player's armour is made of (combat_power.armor_grade): the armour steps of the same material, the weakest weapon
+# that goes with them, and from which one on it is of that material too (taken first where the power allows it). Without it a player in plain diamond meets people in enchanted iron:
 # as strong as he, but it does not look like it.
-_LOOKS: dict[int, tuple[tuple[int, ...], int]] = {
-    1: ((9, 2), 1), 2: ((10, 11, 4), 2), 3: ((12, 13, 14, 6, 15), 3), 4: ((16, 17, 8), 5),
+_LOOKS: dict[int, tuple[tuple[int, ...], int, int]] = {
+    1: ((9, 2), 1, 1), 2: ((10, 11, 4), 2, 2), 3: ((12, 13, 14, 6, 15), 3, 5), 4: ((16, 17, 8), 5, 7),
 }
 LOOK_TUNE = 0.35  # a kit that looks better than it may be strong gives up so much health, damage and attack speed at most
 _KITS = tuple((a, w) for a in range(9) for w in range(9) if abs(a - w) <= 1)
@@ -139,11 +139,11 @@ def _kits_alike(cfg: dict[str, Any], goal: float, look: int) -> list[tuple[int, 
     """The kits in armour of this grade that can be brought to `goal`, best fit first. When even the plainest of them is too
     strong, those one grade lower; none when `goal` is beyond the grade."""
     for grade in range(look, 0, -1):
-        steps, weakest = _LOOKS[grade]
+        steps, weakest, same = _LOOKS[grade]
         kits = [(a, w) for a in steps for w in range(weakest, 9)]
         can = [k for k in kits if _score(cfg, k, -LOOK_TUNE) <= goal <= _score(cfg, k, FINE_TUNE)]
         if can or goal > max(_score(cfg, k, FINE_TUNE) for k in kits):
-            return sorted(can, key=lambda k: abs(math.log(_score(cfg, k) / goal)))
+            return sorted(can, key=lambda k: abs(math.log(_score(cfg, k) / goal)) + (0.1 if k[1] < same else 0.0))
     return []
 
 

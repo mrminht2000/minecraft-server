@@ -812,7 +812,7 @@ public final class HumanAiManager {
         switch (em) {
             case "bow" -> {
                 if (bot instanceof ServerPlayerInterface spi) {
-                    spi.getActionPack().setSneaking(true);
+                    HumanAiController.crouch(bot, spi.getActionPack(), true);
                 }
                 level.sendParticles(ParticleTypes.HAPPY_VILLAGER, bot.getX(), bot.getY() + 1.4, bot.getZ(), 6, 0.35, 0.3, 0.35, 0.02);
             }

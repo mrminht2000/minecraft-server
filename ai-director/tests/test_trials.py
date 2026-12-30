@@ -249,7 +249,7 @@ class TestTrials(unittest.IsolatedAsyncioTestCase):
         await self.unlock(3)
         self.kit = (100.0, 2)
         await self.d.start_ascension_trial("P01", 4, message="in waves")
-        self.assertTrue(self.said("The finest prizes need diamond armour and combat power 220."))
+        self.assertTrue(self.said("The finest prizes need diamond armour and combat power 250."))
         self.assertFalse(self.said("Netherite Upgrade Template"), "nothing is promised that he will not get")
         await self.kill("Ignis")
         self.kit = (329.0, 4)

@@ -36,17 +36,17 @@ class TestKits(unittest.TestCase):
 
     def test_an_outlaw_wears_what_the_player_wears(self) -> None:
         """Diamond with the best enchantments: he used to meet people in iron."""
-        for player, look, material in ((280, 3, "diamond"), (353, 3, "diamond"), (303, 4, "netherite"), (382, 4, "netherite"), (187, 2, "iron")):
+        for player, look, material in ((327, 3, "diamond"), (360, 3, "diamond"), (358, 4, "netherite"), (394, 4, "netherite"), (206, 2, "iron")):
             for cfg in FIGHTERS:
                 for seed in range(3):
                     eq, _, stats = build_loadout(cfg, player, seed=seed, look=look)
-                    if cfg["id"] == "pip" and player > 350:
+                    if cfg["id"] == "pip" and player > 350 and look == 3:
                         continue  # needs more than that grade gives
                     self.assertTrue(all(material in eq[s] for s in ("chest", "legs", "feet")), (cfg["id"], player, eq))
                     self.assertAlmostEqual(stats["power"] / npc_goal(cfg, player), 1.0, delta=0.06, msg=(cfg["id"], player))
                     self.assertGreaterEqual(stats["fine_tune"], -0.35)
         for cfg in FIGHTERS:  # plain diamond, bare otherwise: one grade lower at most for nearly all
-            eq = build_loadout(cfg, 140, seed=1, look=3)[0]
+            eq = build_loadout(cfg, 148, seed=1, look=3)[0]
             self.assertTrue("leather" not in eq["chest"] or cfg["id"] in {"bjorn", "malakor", "kaelen", "ignis", "thalassa"}, (cfg["id"], eq))
 
     def test_what_a_player_wears(self) -> None:

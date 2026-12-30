@@ -223,7 +223,7 @@ class TestDirectorBellAndLoot(unittest.IsolatedAsyncioTestCase):
             await director._drop_roaming_loot(act, "P01", basic_only=basic)
             return [c for c in rcon.log if " run summon minecraft:" in c]
 
-        director.player_power, director._armor_look = AsyncMock(return_value=246.0), lambda _p: 3
+        director.player_power, director._armor_look = AsyncMock(return_value=281.0), lambda _p: 3
         with patch("src.loot_and_combat.random.random", return_value=0.0):
             full = await log_for(_npc("riven", 2))
             self.assertEqual(sum("experience_orb" in c for c in full), 1)
