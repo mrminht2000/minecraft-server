@@ -161,6 +161,7 @@ public final class BuilderJobManager {
         int stuckTicks;
         int stuckNoProgressTicks;
         BlockPos stuckGoalPos;
+        BlockPos digStandFor = null, digStand = null; // where he stands to dig a block out of the ground
         Vec3 stuckAnchorPos;
         double bestGoalDistSqr = Double.MAX_VALUE;
         int progressNoticeTicks;
@@ -2753,12 +2754,26 @@ public final class BuilderJobManager {
         }
         int approachY = H6BramPolicy.computeApproachGroundY(goal.getY(), walkableBelow);
         Vec3 approachTarget = new Vec3(goal.getX() + 0.5, approachY, goal.getZ() + 0.5);
+        double stopDist = job.bridge != null ? 0.8 : 3.6;
+        // Nothing to stand on below the block: it is part of the ground. The navigator would take the first floor above it,
+        // and that may be the building over the room he is digging
+        if (job.bridge == null && approachY == goal.getY() && level.isLoaded(goal) && !HumanPathfinder.isPassableCell(level, goal)) {
+            if (!goal.equals(job.digStandFor) || tickCounter % 20L == 0L) {
+                job.digStandFor = goal;
+                job.digStand = digStand(level, cur, goal);
+            }
+            if (job.digStand != null) {
+                approachY = job.digStand.getY();
+                approachTarget = Vec3.atBottomCenterOf(job.digStand);
+                stopDist = 0.8;
+            }
+        }
         job.navSession.way.climber = () -> climbWithScaffolding(bot, level, job, goal);
         managerRef.getNavigator().stepToward(
                 bot,
                 job.navSession,
                 approachTarget,
-                job.bridge != null ? 0.8 : 3.6,
+                stopDist,
                 cur.distanceTo(goalCenter) > 5.0,
                 false,
                 job.ownerName.toLowerCase(Locale.ROOT),
@@ -2791,6 +2806,20 @@ public final class BuilderJobManager {
             job.navSession.resetStuck();
             job.navSession.resetPath();
         }
+    }
+
+    /** The nearest cell on firm ground from which he gets at a block in the ground; null when there is none. */
+    private static BlockPos digStand(ServerLevel level, Vec3 from, BlockPos target) {
+        BlockPos best = null;
+        double bestScore = Double.MAX_VALUE;
+        for (BlockPos feet : BlockPos.betweenClosed(target.offset(-2, -4, -2), target.offset(2, 3, 2))) {
+            double score = H6BramPolicy.digStandScore(feet.getX() + 0.5 - from.x, feet.getY() - from.y, feet.getZ() + 0.5 - from.z);
+            if (score >= bestScore || !HpSwimPolicy.isBuildOpInReach(0.0, target.getY() - feet.getY() - 0.5)
+                    || !level.isLoaded(feet) || !NpcNavigator.isWalkableLoaded(level, feet)) continue;
+            best = feet.immutable();
+            bestScore = score;
+        }
+        return best;
     }
 
     private static double nextStepY(List<BlockPos> path, int index, double goalY) {

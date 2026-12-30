@@ -235,6 +235,11 @@ public final class H6BramPolicy {
         return goalY;
     }
 
+    /** How far off a place to dig from is. Another storey counts as a long way round, however near it is through the floor. */
+    public static double digStandScore(double dx, double dy, double dz) {
+        return Math.hypot(dx, dz) + 4.0 * Math.max(0.0, Math.abs(dy) - 1.0);
+    }
+
     /** Only climb scaffolding once already within op horizontal reach (prevents walk-off loops). */
     public static boolean shouldClimbScaffolding(double hDist, double vDiff) {
         return vDiff > SCAFFOLD_MIN_VDIFF && hDist <= SCAFFOLD_MAX_HDIST;
