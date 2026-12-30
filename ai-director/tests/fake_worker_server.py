@@ -142,7 +142,11 @@ class WorkerServer(FakeRcon):
                     f"next={BOND_FROM[level + 1] if level < 4 else 0} mult={round(100 * float(c['mult'])) if c else 100}"
                     + (f" field={(64, 96, 128, 192, 256)[level]}" if w[1] == "tomas" else ""))
         if op == "glow":
-            return f"GLOW {'aim' if len(w) < 3 else len(self.contracts[w[2]]['chests'])}"
+            if len(w) < 3:
+                return "GLOW aim"
+            c = self.contracts[w[2]]
+            areas = len(c["boxes"]) + bool(c["zone"] and c["type"] in {"mira", "odette"}) + bool(c.get("tunnel"))
+            return f"GLOW chests={len(c['chests'])} areas={areas}"
         c = self.contracts.get(w[1])
         if c is None:
             return "ERR not_found"
@@ -164,6 +168,7 @@ class WorkerServer(FakeRcon):
                 f"PLACES id={w[1]}", f"feet={self.feet.get(w[2], '900,64,900')}", f"look={self.look.get(w[2], '901,63,900')}",
                 *(f"{role.split('+')[0]}@{at}" for role, at in c["chests"].items()),
                 *(f"{kind}@{','.join(str(v) for v in box)}" for kind, box in (*c["boxes"], *zone)),
+                *([f"tunnel@{c['tunnel']}"] if c.get("tunnel") else []),
             ])
         if op == "forget":
             return self._forget(c, w[2], ",".join(w[3:6]))

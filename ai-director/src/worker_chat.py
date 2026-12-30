@@ -593,6 +593,30 @@ _LIST_PLACES = re.compile(
 )
 
 
+_AREA = (r"(?:work(?:ing)? )?(?:areas?|zones?|fields?|farm|farmland|pens?|tunnels?|storehouse|market|sites?|plots?)"
+         r"|khu vuc|khu|vung|ruong|canh dong|nong trai|chuong|duong ham|ham|kho")
+_AREA_TAIL = (r"(?: (?:you|work|working|in|now|again|please|for me|are|do|tend|farm|trade|sell|dig|sort|cua|ban|nguoi|bac|ong|anh|co|em|dang|lam|viec|"
+              r"trong|trot|buon|dao|sap xep|dan lang|villagers?|vung|khu|ruong|cho|lai|di|nhe|nha|voi|giup|toi|minh|xem|nay))*")
+_SHOW_AREA = re.compile(
+    rf"(?:(?:please|ok|okay|hey|can you|could you|will you|hay|giup|lam on|xin|nho|ban|nguoi|{_NAMES}) )*"
+    r"(?:(?:show|highlight|outline|light up|let me see)(?: me| us)?|(?:cho|chi)(?: (?:toi|minh|em|ta|tui|anh))?(?: xem| thay)?|hien(?: thi)?|khoanh|(?:lam|to|bat|chieu) sang|xem)"
+    rf" (?:(?:the|your|my|our|all|of|cho toi|cai|ca|cac|nhung|lai|toan bo) )*(?:(?P<noun>{_AREA}){_AREA_TAIL}|where (?:do )?you (?:work|farm|trade|sell|dig|sort)(?: now)?)"
+    r"|where do you (?:work|farm|trade|sell things|dig|sort)(?: now)?"
+    rf"|(?:where (?:is|are|s) (?:your|the|my)|(?:what|which)) (?:{_AREA})(?: (?:do|are) you (?:work|working|tend|tending|farm|trade)(?: in| on)?)?"
+    rf"|(?P<where>{_AREA})(?: (?:lam viec|lam|trong trot|buon ban))?(?: (?:cua )?(?:ban|nguoi|bac|ong|anh|co|em|{_NAMES}))? (?:o dau|cho nao|la cho nao|o cho nao)(?: vay| the)?"
+    r"|(?:(?:ban|nguoi|bac|ong|anh|co|em) )?(?:dang )?(?:lam(?: viec)?|trong trot|buon ban) (?:o |trong )?(?:khu vuc|khu|vung) nao(?: vay| the)?"
+)
+
+
+def shows_area(message: str) -> bool:
+    """ "show me your area", "highlight the field", "cho tôi xem khu vực làm việc", "where do you work?": he lights up its edges."""
+    text = strip_tags(message).lower()
+    m = _SHOW_AREA.fullmatch(_clean(text))
+    if not m or ("rương" in text and "ruộng" not in text):
+        return False
+    return (m["noun"] or m["where"]) != "ruong" or _strip_vi(text) != text  # "xem ruong" may be a chest
+
+
 def parse_forget_order(message: str) -> ForgetOrder | None:
     """ "remove this field", "stop using that chest", "bỏ rương số 2", "remove 2"; None for everything else."""
     text = strip_tags(message).lower()
@@ -626,6 +650,8 @@ def parse_forget_order(message: str) -> ForgetOrder | None:
 def parse_list_places(message: str) -> str | None:
     """ "list my fields", "liệt kê rương": "chest", "field" or "" for everything; None when no list is wanted."""
     text = strip_tags(message).lower()
+    if shows_area(message):
+        return "field"
     m = _LIST_PLACES.fullmatch(_clean(text))
     if not m or (re.match(r"(?:please )?(?:what|which)", m[0]) and not re.match(r" (?:do|are|have) (?:you|i|we)\b", m["rest"])):
         return None

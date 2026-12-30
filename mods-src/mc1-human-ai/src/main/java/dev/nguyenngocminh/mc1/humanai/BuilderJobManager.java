@@ -294,7 +294,7 @@ public final class BuilderJobManager {
 
     private record SupplyChest(String dimId, BlockPos pos) {}
 
-    /** The chests an owner named for the materials, used in this order up to 64 blocks from the start of the work. */
+    /** The chests an owner named for the materials, used in this order up to CHEST_REACH_BLOCKS from the start of the work. */
     private final Map<String, List<SupplyChest>> supplyChests = new ConcurrentHashMap<>();
     private static final int MAX_SUPPLY_CHESTS = 16;
     private boolean bellClaimsDirty = false;
@@ -1141,10 +1141,14 @@ public final class BuilderJobManager {
         return gone;
     }
 
+    private static boolean isInReach(BlockPos chest, BlockPos anchor) {
+        return chest.distSqr(anchor) <= (double) H0WorkerPolicy.CHEST_REACH_BLOCKS * H0WorkerPolicy.CHEST_REACH_BLOCKS;
+    }
+
     /** The named chests that are there and near enough to this work. */
     private List<BlockPos> namedSupplies(ServerLevel level, BlockPos anchor, String ownerLower) {
         return supplyChestsOf(ownerLower, level.dimension().identifier().toString()).stream()
-                .filter(p -> p.distSqr(anchor) <= 64.0 * 64.0 && WorkerContractManager.openChest(level, p) != null).toList();
+                .filter(p -> isInReach(p, anchor) && WorkerContractManager.openChest(level, p) != null).toList();
     }
 
     /** Every container the builder takes from: the named chest, then all within 12 blocks of the start. */
@@ -3022,7 +3026,7 @@ public final class BuilderJobManager {
         if (job.sourceCenter != null) needed.add(ChunkPos.pack(job.sourceCenter));
         if (job.anchor != null) needed.add(ChunkPos.pack(job.anchor));
         for (BlockPos named : supplyChestsOf(job.ownerName.toLowerCase(Locale.ROOT), job.dimId)) {
-            if (job.anchor != null && named.distSqr(job.anchor) <= 64.0 * 64.0) needed.add(ChunkPos.pack(named));
+            if (job.anchor != null && isInReach(named, job.anchor)) needed.add(ChunkPos.pack(named));
         }
         if (job.bridge != null) { // only the chests at the start; the builder keeps the rest loaded himself
             for (int cx = -12; cx <= 12; cx += 12) {

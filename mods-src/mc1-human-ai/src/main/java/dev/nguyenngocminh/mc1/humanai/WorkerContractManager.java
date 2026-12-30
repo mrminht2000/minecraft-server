@@ -48,6 +48,7 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -192,10 +193,10 @@ public final class WorkerContractManager {
             return out;
         }
 
-        /** Where Tomas puts the harvest: without a chest of its own into the pay chest. */
+        /** Where Tomas puts the harvest: without a chest of its own into the pay chest, when that is within his reach. */
         public List<BlockPos> harvestChests() {
             List<BlockPos> own = chests("produce");
-            return own.isEmpty() ? singletonOrEmpty(payChestPos) : own;
+            return own.isEmpty() ? singletonOrEmpty(payChestInReach(this)) : own;
         }
 
         /** The next chest of this role moves up when the first one is given up. */
@@ -208,7 +209,7 @@ public final class WorkerContractManager {
         public Set<BlockPos> allChests() {
             Set<BlockPos> out = new LinkedHashSet<>(dropChests);
             out.addAll(odetteStockChests);
-            for (String role : List.of("produce", "output", "seeds", "supply", "pay")) out.addAll(chests(role));
+            for (String role : List.of("produce", "output", "seeds", "supply", "pay", FAR)) out.addAll(chests(role));
             return out;
         }
     }
@@ -217,6 +218,9 @@ public final class WorkerContractManager {
     private static final Set<String> SEVERAL = Set.of(
             "produce/tomas", "seeds/tomas", "supply/tomas", "output/dorin", "supply/dorin", "pay/odette");
     private static final int MAX_MORE_CHESTS = 15;
+    /** Role of the chests Mira fills outside her zone. She walks there, so they may stand anywhere. */
+    static final String FAR = "far";
+    private static final int MAX_CHESTS_ON_FOOT = 32; // of each kind; every one keeps its chunk loaded while she is here
     final ChestGlow glow = new ChestGlow();
 
     /** A far pay chest whose chunk was loaded for one scan. */
@@ -240,6 +244,8 @@ public final class WorkerContractManager {
     private final Set<String> disabledTypes = ConcurrentHashMap.newKeySet();
     private final Map<String, Long> unneededSinceMs = new ConcurrentHashMap<>();
     private final Map<String, Long> payChestLookAtMs = new ConcurrentHashMap<>();
+    /** Emeralds last seen in each pay chest: while it is not loaded nobody can change that. */
+    private final Map<String, Integer> seenFunds = new ConcurrentHashMap<>();
     private final Map<String, FarLook> loadedForLook = new ConcurrentHashMap<>();
     private final Map<String, Long> lastErrorMs = new ConcurrentHashMap<>();
     /** "type:owner" -> Emeralds really paid, see BondPolicy; "fortune:owner" -> Dorin's way to his Fortune pickaxe. Kept when a contract ends. */
@@ -608,6 +614,14 @@ public final class WorkerContractManager {
         return lvl.getBlockEntity(pos) instanceof Container cont ? cont : null;
     }
 
+    /** Like {@link #openChest}, but loads the chest first: a pay chest may stand anywhere. */
+    private static Container openFarChest(ServerLevel lvl, BlockPos pos) {
+        if (lvl == null || pos == null) return null;
+        lvl.getChunkAt(pos);
+        for (BlockPos half : chestHalves(lvl, pos)) lvl.getChunkAt(half);
+        return openChest(lvl, pos);
+    }
+
     private static boolean isChestLoaded(ServerLevel lvl, BlockPos pos) {
         if (lvl == null || !lvl.isLoaded(pos)) return false;
         for (BlockPos half : chestHalves(lvl, pos)) {
@@ -628,7 +642,8 @@ public final class WorkerContractManager {
         }
     }
 
-    private String chestProblem(ServerLevel lvl, WorkerContract c, BlockPos pos) {
+    /** Why this chest cannot be used. Goods reach a chest near the site only; wages and what Mira carries know no distance. */
+    private String chestProblem(ServerLevel lvl, WorkerContract c, BlockPos pos, boolean anywhere) {
         if (lvl == null || !lvl.isLoaded(pos)) return "ERR unloaded";
         for (BlockPos half : chestHalves(lvl, pos)) {
             if (lvl.isLoaded(half) && lvl.getBlockEntity(half) instanceof RandomizableContainerBlockEntity r
@@ -647,8 +662,16 @@ public final class WorkerContractManager {
                 return "ERR claimed_by:" + other.ownerName;
             }
         }
+        return anywhere || isInReach(c, pos) ? null : "ERR too_far";
+    }
+
+    private static boolean isInReach(WorkerContract c, BlockPos pos) {
         List<int[]> boxes = siteBoxes(c);
-        return boxes.isEmpty() || isNearSite(pos, boxes) ? null : "ERR too_far";
+        return boxes.isEmpty() || isNearSite(pos, boxes, H0WorkerPolicy.CHEST_REACH_BLOCKS);
+    }
+
+    private static BlockPos payChestInReach(WorkerContract c) {
+        return c.payChestPos != null && isInReach(c, c.payChestPos) ? c.payChestPos : null;
     }
 
     /** True when the contract works with this chest or with the other half of it. */
@@ -698,7 +721,7 @@ public final class WorkerContractManager {
         return "ERR not_container".equals(res) ? "ERR no_chest_in_sight" : res;
     }
 
-    /** The chest in this player's sight glows for a minute; with a contract, all its chests do for some seconds. */
+    /** The chest in this player's sight glows for a minute; with a contract, all its chests and areas do for some seconds. */
     public synchronized String glow(MinecraftServer server, String playerName, String id) {
         ServerPlayer sp = (manager == null) ? null : manager.findOnlinePlayer(server, playerName);
         if (sp == null) return "ERR player_offline";
@@ -711,8 +734,9 @@ public final class WorkerContractManager {
         if (!sp.level().dimension().identifier().toString().equals(c.dimId)) return "ERR overworld_only";
         Set<BlockPos> chests = c.allChests();
         if ("bram".equals(c.workerType)) chests.addAll(manager.getBuilderManager().supplyChestsOf(c.ownerLower, c.dimId));
-        glow.show(sp, chests);
-        return "GLOW " + chests.size();
+        List<WorkArea> areas = workAreas(c);
+        glow.show(sp, chests, areas);
+        return "GLOW chests=" + chests.size() + " areas=" + areas.size();
     }
 
     /**
@@ -723,7 +747,7 @@ public final class WorkerContractManager {
         WorkerContract c = contracts.get(id);
         if (c == null) return "ERR not_found";
         ServerLevel lvl = resolveLevel(server, c.dimId);
-        String problem = chestProblem(lvl, c, pos);
+        String problem = chestProblem(lvl, c, pos, role.startsWith("pay") || "mira".equals(c.workerType));
         if (problem != null) return problem;
         List<BlockPos> halves = chestHalves(lvl, pos);
         pos = Collections.min(halves); // two workers shown one half each of a double chest share it
@@ -809,7 +833,7 @@ public final class WorkerContractManager {
         for (BlockPos p : c.chests("pay")) out.add("pay@" + coords(p));
         for (BlockPos p : c.dropChests) out.add("drop@" + coords(p));
         for (BlockPos p : c.odetteStockChests) out.add("stock@" + coords(p));
-        for (String role : List.of("produce", "seeds", "supply", "output")) {
+        for (String role : List.of("produce", "seeds", "supply", "output", FAR)) {
             for (BlockPos p : c.chests(role)) out.add(role + "@" + coords(p));
         }
         if ("bram".equals(c.workerType) && manager != null) {
@@ -821,6 +845,11 @@ public final class WorkerContractManager {
         if (c.penMin != null && c.penMax != null) out.add("pen@" + coords(c.penMin) + "," + coords(c.penMax));
         if (NEEDS_ZONE.contains(c.workerType) && c.zoneMin != null && c.zoneMax != null) {
             out.add("area@" + coords(c.zoneMin) + "," + coords(c.zoneMax));
+        }
+        for (WorkArea a : workAreas(c)) {
+            if (!"tunnel".equals(a.kind())) continue;
+            int[] b = a.box();
+            out.add("tunnel@" + b[0] + "," + b[1] + "," + b[2] + "," + b[3] + "," + b[4] + "," + b[5]);
         }
         return String.join(" ", out);
     }
@@ -885,7 +914,7 @@ public final class WorkerContractManager {
         }
         if (halves.contains(c.supplyChestPos)) {
             c.supplyChestPos = c.nextChest("supply");
-            if (c.supplyChestPos == null && "dorin".equals(c.workerType)) c.supplyChestPos = c.payChestPos; // the default
+            if (c.supplyChestPos == null && "dorin".equals(c.workerType)) c.supplyChestPos = payChestInReach(c); // the default
             used = true;
         }
         if ("bram".equals(c.workerType) && manager != null) used |= manager.getBuilderManager().forgetSupply(c.ownerLower, c.dimId, halves);
@@ -902,21 +931,63 @@ public final class WorkerContractManager {
     public synchronized String addDropChest(MinecraftServer server, String id, BlockPos pos) {
         WorkerContract c = contracts.get(id);
         if (c == null) return "ERR not_found";
-        String problem = chestProblem(resolveLevel(server, c.dimId), c, pos);
+        String problem = chestProblem(resolveLevel(server, c.dimId), c, pos, true);
         if (problem != null) return problem;
         if (isPayChest(halvesIfLoaded(resolveLevel(server, c.dimId), pos))) return "ERR same_as_pay";
-        // Mira only sorts inside her zone, so a shared chest outside it would never be emptied.
-        if (c.zoneMin != null && H0WorkerPolicy.distanceToBox(pos.getX(), pos.getY(), pos.getZ(), box(c.zoneMin, c.zoneMax)) > 0) {
-            return "ERR outside_zone";
-        }
         BlockPos imm = pos.immutable();
         if (!c.dropChests.contains(imm)) {
+            if (c.dropChests.size() >= MAX_CHESTS_ON_FOOT) return "ERR too_many_chests";
             c.dropChests.add(imm);
         }
         c.hasWork = true;
         c.dirty = true;
         this.dirty = true;
         return "DROPCHEST_ADDED id=" + id + " count=" + c.dropChests.size();
+    }
+
+    /** Why Mira cannot fill this chest outside her zone, or null. */
+    synchronized String farChestProblem(ServerLevel lvl, WorkerContract c, BlockPos pos) {
+        String problem = chestProblem(lvl, c, pos, true);
+        if (problem != null) return problem;
+        List<BlockPos> far = c.chests(FAR);
+        return far.size() >= MAX_CHESTS_ON_FOOT && halvesIfLoaded(lvl, pos).stream().noneMatch(far::contains) ? "ERR too_many_chests" : null;
+    }
+
+    synchronized void addFarChest(ServerLevel lvl, WorkerContract c, BlockPos pos) {
+        if (halvesIfLoaded(lvl, pos).stream().anyMatch(c.chests(FAR)::contains)) return;
+        c.moreChests.computeIfAbsent(FAR, k -> new java.util.concurrent.CopyOnWriteArrayList<>()).add(pos.immutable());
+        c.dirty = true;
+        this.dirty = true;
+    }
+
+    /**
+     * Keeps the chests loaded that a contract works with, for a worker that is there. Chunks somebody else already forced
+     * are never claimed, so never released.
+     */
+    public synchronized void holdChestChunks(MinecraftServer server, ServerLevel lvl, WorkerContract c) {
+        Map<Long, BlockPos> want = new HashMap<>();
+        for (BlockPos p : c.allChests()) {
+            for (BlockPos half : halvesIfLoaded(lvl, p)) want.put(H2TomasPolicy.chunkKey(half.getX() >> 4, half.getZ() >> 4), half);
+        }
+        if (!want.keySet().containsAll(c.forcedChunkKeys)) releaseContractForcedChunksSafely(server, c);
+        var forced = lvl.getForceLoadedChunks();
+        for (Map.Entry<Long, BlockPos> e : want.entrySet()) {
+            if (forced.contains(ChunkPos.pack(e.getValue()))) continue;
+            lvl.setChunkForced(e.getValue().getX() >> 4, e.getValue().getZ() >> 4, true);
+            if (c.forcedChunkKeys.add(e.getKey())) {
+                c.dirty = true;
+                this.dirty = true;
+            }
+        }
+    }
+
+    /** Mira's and Odette's chests may stand far from where they are. Tomas and Dorin see to theirs themselves. */
+    private void holdWhileHere(MinecraftServer server, WorkerContract c) {
+        if (manager == null || !NEEDS_ZONE.contains(c.workerType)) return;
+        ServerLevel lvl = resolveLevel(server, c.dimId);
+        boolean here = !c.paused && !disabledTypes.contains(c.workerType) && manager.findOnlinePlayer(server, c.workerId) != null;
+        if (here && lvl != null) holdChestChunks(server, lvl, c);
+        else releaseContractForcedChunksSafely(server, c);
     }
 
     /**
@@ -1077,6 +1148,32 @@ public final class WorkerContractManager {
         return out;
     }
 
+    /** What the contract works on, as shown to players. */
+    record WorkArea(String kind, int[] box) {
+    }
+
+    private static List<WorkArea> workAreas(WorkerContract c) {
+        List<WorkArea> out = new ArrayList<>();
+        for (H2TomasPolicy.FieldBox f : c.farmFields) {
+            out.add(new WorkArea("field", new int[]{f.minX(), f.minY(), f.minZ(), f.maxX(), f.maxY(), f.maxZ()}));
+        }
+        if (c.penMin != null && c.penMax != null) out.add(new WorkArea("pen", box(c.penMin, c.penMax)));
+        if (NEEDS_ZONE.contains(c.workerType) && c.zoneMin != null && c.zoneMax != null) {
+            out.add(new WorkArea("area", box(c.zoneMin, c.zoneMax)));
+        }
+        if (c.dorinStartPos != null && !c.dorinSegments.isEmpty()) {
+            int[] b = box(c.dorinStartPos, c.dorinStartPos);
+            for (H3DorinPolicy.TunnelStep s : tunnelSteps(c)) {
+                for (H3DorinPolicy.Pos p : H3DorinPolicy.excavationBlocks(s)) {
+                    b = new int[]{Math.min(b[0], p.x()), Math.min(b[1], p.y()), Math.min(b[2], p.z()),
+                            Math.max(b[3], p.x()), Math.max(b[4], p.y()), Math.max(b[5], p.z())};
+                }
+            }
+            out.add(new WorkArea("tunnel", b));
+        }
+        return out;
+    }
+
     private static BlockPos tunnelPosition(WorkerContract c) {
         List<H3DorinPolicy.TunnelStep> steps = tunnelSteps(c);
         int done = Math.min(c.dorinStepIdx, steps.size());
@@ -1085,13 +1182,8 @@ public final class WorkerContractManager {
         return new BlockPos(last.floorX(), last.floorY(), last.floorZ());
     }
 
-    private static boolean isNearSite(BlockPos pos, List<int[]> boxes) {
-        for (int[] box : boxes) {
-            if (H0WorkerPolicy.distanceToBox(pos.getX(), pos.getY(), pos.getZ(), box) <= H0WorkerPolicy.WRONG_SITE_BLOCKS) {
-                return true;
-            }
-        }
-        return false;
+    private static boolean isNearSite(BlockPos pos, List<int[]> boxes, int blocks) {
+        return boxes.stream().anyMatch(box -> H0WorkerPolicy.distanceToBox(pos.getX(), pos.getY(), pos.getZ(), box) <= blocks);
     }
 
     /** Where the worker should appear: at the work site, never at the owner's current position (D16). */
@@ -1100,7 +1192,7 @@ public final class WorkerContractManager {
         BlockPos base;
         if ("dorin".equals(c.workerType) && c.dorinStartPos != null) {
             base = tunnelPosition(c);
-        } else if (c.payChestPos != null && (boxes.isEmpty() || isNearSite(c.payChestPos, boxes))) {
+        } else if (c.payChestPos != null && (boxes.isEmpty() || isNearSite(c.payChestPos, boxes, H0WorkerPolicy.WRONG_SITE_BLOCKS))) {
             base = c.payChestPos.above();
         } else if (!boxes.isEmpty()) {
             int[] b = boxes.get(0);
@@ -1122,16 +1214,19 @@ public final class WorkerContractManager {
     public synchronized int countPayChestEmeralds(MinecraftServer server, String id) {
         WorkerContract c = contracts.get(id);
         if (c == null) return 0;
-        int total = c.creditBalance;
-        Container cont = (server == null) ? null : openChest(resolveLevel(server, c.dimId), c.payChestPos);
-        if (cont != null) {
-            for (int i = 0; i < cont.getContainerSize(); i++) {
-                ItemStack is = cont.getItem(i);
-                if (is.is(Items.EMERALD)) total += is.getCount();
-                else if (is.is(Items.EMERALD_BLOCK)) total += is.getCount() * 9;
-            }
+        ServerLevel lvl = server == null ? null : resolveLevel(server, c.dimId);
+        if (lvl == null || c.payChestPos == null) return c.creditBalance;
+        String key = c.dimId + coords(c.payChestPos);
+        if (!isChestLoaded(lvl, c.payChestPos) && seenFunds.containsKey(key)) return c.creditBalance + seenFunds.get(key);
+        Container cont = openFarChest(lvl, c.payChestPos);
+        int inChest = 0;
+        for (int i = 0; cont != null && i < cont.getContainerSize(); i++) {
+            ItemStack is = cont.getItem(i);
+            if (is.is(Items.EMERALD)) inChest += is.getCount();
+            else if (is.is(Items.EMERALD_BLOCK)) inChest += is.getCount() * 9;
         }
-        return total;
+        seenFunds.put(key, inChest);
+        return c.creditBalance + inChest;
     }
 
     public static ServerLevel resolveLevelPublic(MinecraftServer server, String dimId) {
@@ -1461,13 +1556,13 @@ public final class WorkerContractManager {
         WorkerContract c = contracts.get(id);
         if (c == null) return "ERR not_found";
         if (!dimId.equals(c.dimId)) return "ERR overworld_only";
-        String problem = chestProblem(resolveLevel(server, dimId), c, pos);
+        String problem = chestProblem(resolveLevel(server, dimId), c, pos, true);
         if (problem != null) return problem;
         if (isDropChest(halvesIfLoaded(resolveLevel(server, dimId), pos))) return "ERR same_as_drop";
         BlockPos old = c.payChestPos;
         c.payChestPos = pos.immutable();
         // Without a supply chest of his own Dorin takes cobblestone, torches and a better pickaxe from the pay chest
-        if ("dorin".equals(c.workerType) && (c.supplyChestPos == null || c.supplyChestPos.equals(old))) c.supplyChestPos = c.payChestPos;
+        if ("dorin".equals(c.workerType) && (c.supplyChestPos == null || c.supplyChestPos.equals(old))) c.supplyChestPos = payChestInReach(c);
         c.dirty = true;
         this.dirty = true;
         return "PAYCHEST_SET id=" + id + " pos=" + pos.getX() + "," + pos.getY() + "," + pos.getZ();
@@ -1497,10 +1592,8 @@ public final class WorkerContractManager {
             return false;
         }
         ServerLevel lvl = resolveLevel(server, c.dimId);
-        if (lvl == null || !lvl.isLoaded(c.payChestPos)) {
-            return false;
-        }
-        Container cont = openChest(lvl, c.payChestPos);
+        if (lvl == null) return false;
+        Container cont = openFarChest(lvl, c.payChestPos);
         if (cont == null) {
             markUnpaid(c);
             return false;
@@ -1568,8 +1661,8 @@ public final class WorkerContractManager {
         }
         if (server == null || c.payChestPos == null) return "ERR no_paychest";
         ServerLevel lvl = resolveLevel(server, c.dimId);
-        if (lvl == null || !lvl.isLoaded(c.payChestPos)) return "ERR unloaded";
-        Container cont = openChest(lvl, c.payChestPos);
+        if (lvl == null) return "ERR unloaded";
+        Container cont = openFarChest(lvl, c.payChestPos);
         if (cont == null) return "ERR no_paychest";
         int looseCount = 0;
         int blockCount = 0;
@@ -1865,6 +1958,8 @@ public final class WorkerContractManager {
             runGuarded(c, () -> {
                 checkStanding(server, c);
                 recountStoppedContract(server, c);
+                holdWhileHere(server, c);
+                if (c.payChestPos != null) countPayChestEmeralds(server, c.id); // remembered for when it is not loaded
                 boolean stopped = c.paused || c.unpaidSinceMs != 0L;
                 ServerLevel lvl = resolveLevel(server, c.dimId);
                 List<BlockPos> goods = "mira".equals(c.workerType) ? c.dropChests : c.odetteStockChests;
@@ -2060,12 +2155,9 @@ public final class WorkerContractManager {
         if (c.caveTicksLeft > 0) return false; // DorinCaveManager keeps him with his employer
         if (!bot.level().dimension().identifier().toString().equals(c.dimId)) return true;
         List<int[]> boxes = siteBoxes(c);
-        for (int[] b : boxes) {
-            if (H0WorkerPolicy.distanceToBox(bot.getBlockX(), bot.getBlockY(), bot.getBlockZ(), b) <= H0WorkerPolicy.WRONG_SITE_BLOCKS) {
-                return false;
-            }
-        }
-        return !boxes.isEmpty();
+        if (boxes.isEmpty()) return false;
+        if ("mira".equals(c.workerType)) boxes = List.of(H0WorkerPolicy.around(boxes, c.allChests().stream().map(p -> box(p, p)).toList()));
+        return !isNearSite(bot.blockPosition(), boxes, H0WorkerPolicy.WRONG_SITE_BLOCKS); // Mira may be on her way to a far chest
     }
 
     private synchronized void wakeWorkers(MinecraftServer server, long now) {

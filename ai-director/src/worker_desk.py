@@ -104,13 +104,13 @@ _HOW_TO = {  # "how do I add a second field?": the words and steps that do it
 _SAY = {
     "odette": ("sell wheat and carrots", "sell all crops", "sell all vegetables", "sell all meat", "sell all fish", "sell all food", "sell all ores",
                "sell all mob drops", "sell everything except diamonds", "sell only wheat", "sell wheat and keep 64", "stop selling wheat", "move villagers",
-               "task today", "pause", "continue", "status", "which chests do you use"),
-    "mira": ("this chest is for wood and stone", "this chest is for everything else", "propose a layout", "pause", "continue", "status", "which chests do you use"),
+               "task today", "pause", "continue", "status", "which chests do you use", "show me your area"),
+    "mira": ("this chest is for wood and stone", "this chest is for everything else", "propose a layout", "pause", "continue", "status", "which chests do you use", "show me your area"),
     "tomas": ("use bone meal", "no bone meal", "feed the animals", "stop feeding", "add this field", "this is the pen", "cap the pen at 12",
-              "pause", "continue", "status", "which chests do you use"),
+              "pause", "continue", "status", "which chests do you use", "show me your area"),
     "dorin": ("dig north 60 blocks 2x3", "dig stairs down to y -58, then a tunnel north 64 blocks", "dig stairs up 20 blocks", "new tunnel from here, dig east 40 blocks",
               "dig for diamonds", "mine ores", "leave the ores", "discard cobble", "keep cobble", "come caving with me", "pause", "continue", "status",
-              "which chests do you use"),
+              "which chests do you use", "show me your area"),
 }
 _BUILDER_NAMES = ("Bram", "builder", "a builder", "thợ xây", "thợ")
 _CONFIRM_SEC = 60.0
@@ -127,6 +127,7 @@ _WAND = (
 )
 _WAND_WAIT_SEC = 300
 _LAND = ("field", "pen", "area")
+_SHOWN_LAND = (*_LAND, "tunnel")
 _LOOK_DIRECTIONS = ("south", "west", "north", "east")
 # Stops that end only with a word from the owner, and reports of a worker that is not stopped but has nothing it can do.
 _NEEDS_CONTINUE = ("owner", "obstacle", "no_cobble", "output_missing", "inactive_7d", "error")
@@ -287,6 +288,8 @@ class WorkerDeskMixin:
         if key not in self.messages.messages:
             log.warning("Worker request refused without a player text: %s", exc)
             key = "worker_err_generic"
+        if exc.code == "too_far" and self._is_worker_enabled("mira"):
+            return f"{self._msg(key)}\n{self._wmsg('mira_carries')}"
         return self._msg(key)
 
     async def _worker_contract(self, player: str, wtype: str, *, shared: bool = True) -> dict[str, str] | None:
@@ -641,6 +644,7 @@ class WorkerDeskMixin:
             await self._worker_cmd(f'humanai worker setzone {cid} "minecraft:overworld" {box}')
             if wtype == "tomas":
                 await self._worker_cmd(f"humanai tomas addfield {cid} {box}")
+            await self._glow(p, cid)
         if wtype != "dorin":  # he starts with his first tunnel plan
             await self._worker_cmd(f"humanai {wtype} start {cid}")
 
@@ -911,7 +915,7 @@ class WorkerDeskMixin:
         intent = detect_worker_chat_intent(text)
         # Only words that order nothing can be about him, about the realm or about somebody else's trade
         orders_nothing = intent in _INFO_INTENTS or (is_question(text) and (intent in CHANGING_INTENTS or not is_polite_request(text)))
-        if intent not in {"confirm_yes", "confirm_no"} and orders_nothing and (
+        if intent not in {"confirm_yes", "confirm_no", "list_places"} and orders_nothing and (
             chat_topic(text) in {"job", "past", "struck"} or (is_question_like(text) and self.lore.rule(wid, text))
             or who_sells(text) or (asks_buyer(text) and wtype != "odette")
         ):
@@ -1029,6 +1033,7 @@ class WorkerDeskMixin:
             box = " ".join(str(v) for v in pending["zone"])
             await self._worker_cmd(f'humanai worker setzone {cid} "minecraft:overworld" {box}')
             await self._worker_cmd(f"humanai {wtype} start {cid}")
+            await self._glow(p, cid)
             return self._wmsg("zone_set")
         if kind == "forget":
             return await self._forget_place(p, wtype, cid, pending["place"])
@@ -1114,12 +1119,14 @@ class WorkerDeskMixin:
         asked = [(at, k) for at, k in asked if now - at < 300.0]
         return max(asked)[1].split("-")[0] if asked else ""
 
-    async def _glow(self, player: str, cid: str = "") -> None:
-        """For a minute the chest he looks at glows, for his eyes only; with a contract, all its chests do for ten seconds."""
+    async def _glow(self, player: str, cid: str = "") -> bool:
+        """For a minute the chest he looks at glows, for his eyes only; with a contract, all its chests and the edges of its
+        areas do for twenty seconds. True when there are such edges."""
         try:
-            await self._worker_cmd(f"humanai worker glow {player} {cid}".strip())
+            return int(parse_record(await self._worker_cmd(f"humanai worker glow {player} {cid}".strip())).get("areas", 0)) > 0
         except (WorkerRefused, WorkerUnreachable) as exc:
             log.debug("No glow for %s: %s", player, exc)
+            return False
 
     async def _ask_chest(self, contract: dict[str, str], role: str) -> str:
         """The question for one chest, with the choices there are right now."""
@@ -1132,10 +1139,7 @@ class WorkerDeskMixin:
             except (WorkerRefused, WorkerUnreachable) as exc:
                 log.info("Other pay chests of %s unknown: %s", contract["owner"], exc)
                 own = {}
-            at = self._most_shared_pay_chest(own, contract["type"])
-            site = contract.get("at", "none")
-            # 64 blocks from the site is as far as the mod lets a chest be, and a site is 128 blocks wide at most
-            if at and (site == "none" or all(abs(int(s) - a) <= 128 for s, a in zip(site.split(","), at))):
+            if at := self._most_shared_pay_chest(own, contract["type"]):
                 other = next(t for t, chests in own.items() if t != contract["type"] and chests.get("pay") == at)
                 return self._wmsg("next_pay_same", npc=self._crew(who, [other]), x=at[0], y=at[1], z=at[2])
         return self._wmsg(f"next_{role}")
@@ -1372,7 +1376,7 @@ class WorkerDeskMixin:
 
         places: list[dict[str, Any]] = []
         for role, at in re.findall(r"(\w+)@([-\d,]+)", raw):
-            kind, where = role if role in _LAND else "chest", cells(at)[0]
+            kind, where = role if role in _SHOWN_LAND else "chest", cells(at)[0]
             known = next((q for q in places if (q["kind"], q["at"]) == (kind, where)), None)
             if known:
                 known["roles"].append(role)
@@ -1395,9 +1399,10 @@ class WorkerDeskMixin:
         shown = [(n, q) for n, q in enumerate(places, 1) if not which or (which == "chest") == (q["kind"] == "chest")]
         if not shown:
             return self._wmsg("places_none")
-        if which != "field":
-            await self._glow(p, cid)
-        return "\n".join([*(self._wmsg("place_item", n=n, **self._place_facts(q)) for n, q in shown), self._wmsg("places_hint", n=shown[-1][0])])
+        glows = await self._glow(p, cid) and which != "chest"
+        removable = [n for n, q in shown if q["kind"] != "tunnel"]
+        return "\n".join([*(self._wmsg("place_item", n=n, **self._place_facts(q)) for n, q in shown), *([self._wmsg("places_glow")] if glows else []),
+                          *([self._wmsg("places_hint", n=removable[-1])] if removable else [])])
 
     @staticmethod
     def _pick_place(
@@ -1454,6 +1459,8 @@ class WorkerDeskMixin:
                 await self._worker_cmd(f"humanai mira unlabel {cid} {p}")  # one of the chests she only fills
                 return self._wmsg("mira_unlabelled")
             return "\n".join([self._wmsg("forget_where"), *([await self._list_places(p, cid, "chest" if order.kind == "chest" else "")] if places else [])])
+        if place["kind"] == "tunnel":
+            return self._wmsg("forget_tunnel")
         follows = self._what_follows(place, places)
         if wtype == "bram" and follows == "forget_pay":
             follows = "forget_pay_bram"
@@ -1820,6 +1827,7 @@ class WorkerDeskMixin:
                 return f"{await self._give_surveyor_wand(p)} {problem}".strip()
             box = " ".join(str(v) for v in zone)
             await self._worker_cmd(f"humanai tomas {'setpen' if intent == 'set_pen' else 'addfield'} {cid} {box}")
+            await self._glow(p, cid)
             return self._wmsg("tomas_pen_set" if intent == "set_pen" else "tomas_field_added")
         return ""
 

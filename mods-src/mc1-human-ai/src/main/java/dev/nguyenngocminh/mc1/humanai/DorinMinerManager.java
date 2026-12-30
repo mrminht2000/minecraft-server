@@ -314,10 +314,10 @@ public final class DorinMinerManager {
         }
 
         boolean chestAway = false;
-        for (BlockPos p : chestPositions(c)) {
+        for (BlockPos p : c.allChests()) {
             if (!isChestLoaded(lvl, p)) chestAway = true;
         }
-        if (chestAway || serverTick % 20L == 0L) holdChestChunks(server, lvl, wm, c);
+        if (chestAway || serverTick % 20L == 0L) wm.holdChestChunks(server, lvl, c);
         if (chestAway) {
             // Never "unpaid": nobody can tell what is in a chest that is not loaded
             if (++rt.chestAwayTicks >= CHEST_AWAY_REPORT_TICKS) emitStopOnce(c, rt, "chest_unloaded");
@@ -365,32 +365,6 @@ public final class DorinMinerManager {
 
     private static BlockPos standPos(H3DorinPolicy.TunnelStep step) {
         return new BlockPos(step.floorX(), step.standY(), step.floorZ());
-    }
-
-    private static List<BlockPos> chestPositions(WorkerContractManager.WorkerContract c) {
-        return new ArrayList<>(c.allChests());
-    }
-
-    /** Keeps his chests loaded while he works. Chunks somebody else already forced are never claimed, so never released. */
-    private void holdChestChunks(
-            MinecraftServer server, ServerLevel lvl, WorkerContractManager wm, WorkerContractManager.WorkerContract c
-    ) {
-        Map<Long, BlockPos> want = new HashMap<>();
-        for (BlockPos p : chestPositions(c)) {
-            for (BlockPos half : chestHalves(lvl, p)) {
-                want.put((((long) (half.getX() >> 4)) << 32) ^ ((half.getZ() >> 4) & 0xFFFFFFFFL), half);
-            }
-        }
-        if (!want.keySet().containsAll(c.forcedChunkKeys)) wm.releaseContractForcedChunksSafely(server, c);
-        var forced = lvl.getForceLoadedChunks();
-        for (Map.Entry<Long, BlockPos> e : want.entrySet()) {
-            if (forced.contains(ChunkPos.pack(e.getValue()))) continue;
-            lvl.setChunkForced(e.getValue().getX() >> 4, e.getValue().getZ() >> 4, true);
-            if (c.forcedChunkKeys.add(e.getKey())) {
-                c.dirty = true;
-                wm.markDirty();
-            }
-        }
     }
 
     private static List<BlockPos> chestHalves(ServerLevel lvl, BlockPos pos) {

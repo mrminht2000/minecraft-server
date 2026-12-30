@@ -68,6 +68,7 @@ public final class MiraStorageManager {
     private static final int DROP_WATCH_TICKS = 60 * 20;
     private static final int DROP_WATCH_READY_TICKS = 5 * 20; // she stands there with nothing to do: new goods are noticed soon
     private static final int RETURN_RETRY_TICKS = 100;
+    private static final int FAR_CHEST_WAIT_TICKS = 100; // a chest outside her zone takes a moment to load
 
     private enum Phase {
         IDLE,
@@ -128,6 +129,7 @@ public final class MiraStorageManager {
         boolean returnRefunded = false;
         boolean fullScan = false;
         boolean scanSkippedChunks = false;
+        int farWaitTicks = 0;
         long lastFullScanMs = 0L;
         int lastScanDurationMs = 0;
         long scanStartNs = 0L;
@@ -252,9 +254,8 @@ public final class MiraStorageManager {
         if (c == null) return "ERR not_found_or_not_mira";
         ServerLevel lvl = WorkerContractManager.resolveLevelPublic(server, c.dimId);
         if (lvl == null || !lvl.isLoaded(targetPos)) return "ERR unloaded";
-        if (c.zoneMin == null || c.zoneMax == null || !isInsideBox(targetPos, c.zoneMin, c.zoneMax)) {
-            return "ERR outside_zone";
-        }
+        if (c.zoneMin == null || c.zoneMax == null) return "ERR no_zone";
+        boolean outside = !isInsideBox(targetPos, c.zoneMin, c.zoneMax);
         BlockState bs = lvl.getBlockState(targetPos);
         if (!isAllowedContainer(bs)) return "ERR not_allowed_container";
         if (manager.getWorkerManager().isPayChest(getContainerHalves(lvl, targetPos, bs))) return "ERR same_as_pay";
@@ -264,6 +265,8 @@ public final class MiraStorageManager {
             String other = manager.getBuilderManager().findOtherOwnerAt(lvl, targetPos, c.ownerLower);
             if (other != null) return "ERR claimed_by:" + other;
         }
+        String problem = outside ? manager.getWorkerManager().farChestProblem(lvl, c, targetPos) : null;
+        if (problem != null) return problem;
         // Check for existing sign above or attached on a side; otherwise place standing sign above if air
         SignBlockEntity signBe = findSignForPos(lvl, targetPos);
         BlockPos placedPos = null;
@@ -294,6 +297,8 @@ public final class MiraStorageManager {
         H1MiraPlanner.SignRule rule = H1MiraPlanner.parseSignLabels(rawLines);
         if (rule.isDropChest()) {
             manager.getWorkerManager().addDropChest(server, c.id, targetPos);
+        } else if (outside) {
+            manager.getWorkerManager().addFarChest(lvl, c, targetPos);
         }
         beginScan(server, c, states.computeIfAbsent(c.id, k -> new MiraState()));
         return "LABELED id=" + c.id + " pos=" + targetPos.getX() + "," + targetPos.getY() + "," + targetPos.getZ()
@@ -312,8 +317,15 @@ public final class MiraStorageManager {
         if (!lvl.dimension().identifier().toString().equals(c.dimId)) return "ERR overworld_only";
         BlockPos pos = chestBehind(lvl, bhr.getBlockPos());
         if (!isAllowedContainer(lvl.getBlockState(pos))) return "ERR no_chest_in_sight";
-        if (c.zoneMin == null || !isInsideBox(pos, c.zoneMin, c.zoneMax)) return "ERR outside_zone";
-        return clearLabel(server, c, lvl, pos) ? "UNLABELED id=" + c.id : "ERR no_label_there";
+        List<BlockPos> far = c.moreChests.get(WorkerContractManager.FAR);
+        boolean known = far != null && far.removeIf(getContainerHalves(lvl, pos, lvl.getBlockState(pos))::contains);
+        if (!known && (c.zoneMin == null || !isInsideBox(pos, c.zoneMin, c.zoneMax))) return "ERR outside_zone";
+        if (known) {
+            c.dirty = true;
+            manager.getWorkerManager().markDirty();
+            recount(server, c);
+        }
+        return clearLabel(server, c, lvl, pos) || known ? "UNLABELED id=" + c.id : "ERR no_label_there";
     }
 
     /** The chest a sign belongs to, or the block itself when it is no sign. */
@@ -565,6 +577,7 @@ public final class MiraStorageManager {
         st.scanStartNs = System.nanoTime();
         st.fullScan = true;
         st.scanSkippedChunks = false;
+        st.farWaitTicks = 0;
         st.phase = Phase.SCANNING;
 
         ServerLevel lvl = WorkerContractManager.resolveLevelPublic(server, c.dimId);
@@ -573,33 +586,44 @@ public final class MiraStorageManager {
                     c.zoneMin.getX() - 1, c.zoneMin.getY() - 1, c.zoneMin.getZ() - 1,
                     c.zoneMax.getX() + 2, c.zoneMax.getY() + 2, c.zoneMax.getZ() + 2
             );
-            for (ItemFrame frame : lvl.getEntitiesOfClass(ItemFrame.class, box)) {
-                ItemStack held = frame.getItem();
-                if (held.isEmpty()) continue;
-                BlockPos attached = frame.blockPosition().relative(frame.getDirection().getOpposite());
-                if (!lvl.isLoaded(attached)) continue;
-                BlockState abs = lvl.getBlockState(attached);
-                if (!isAllowedContainer(abs)) continue;
-                BlockPos canon = getContainerHalves(lvl, attached, abs).get(0);
-                Set<String> set = st.frameItemsByChest.computeIfAbsent(posKey(canon), k -> new LinkedHashSet<>());
-                BundleContents bc = held.get(DataComponents.BUNDLE_CONTENTS);
-                if (bc != null && !bc.isEmpty()) {
-                    for (ItemStackTemplate tmpl : bc.items()) {
-                        ItemStack inner = tmpl.create();
-                        if (!inner.isEmpty()) {
-                            set.add(BuiltInRegistries.ITEM.getKey(inner.getItem()).toString().toLowerCase(Locale.ROOT));
-                        }
-                    }
-                } else {
-                    set.add(BuiltInRegistries.ITEM.getKey(held.getItem()).toString().toLowerCase(Locale.ROOT));
-                }
-            }
+            noteFrames(lvl, st, box);
+            if (manager.findOnlinePlayer(server, c.workerId) != null) manager.getWorkerManager().holdChestChunks(server, lvl, c);
+            c.allChests().stream().filter(p -> isOutsideChest(c, p)).forEach(st.pendingChestPos::add);
             int minCx = c.zoneMin.getX() >> 4, maxCx = c.zoneMax.getX() >> 4;
             int minCz = c.zoneMin.getZ() >> 4, maxCz = c.zoneMax.getZ() >> 4;
             for (int cx = minCx; cx <= maxCx; cx++) {
                 for (int cz = minCz; cz <= maxCz; cz++) {
                     st.pendingChunks.add(new ChunkPos(cx, cz));
                 }
+            }
+        }
+    }
+
+    /** A shared or labelled chest she walks to beyond her zone. */
+    private static boolean isOutsideChest(WorkerContractManager.WorkerContract c, BlockPos p) {
+        return (c.dropChests.contains(p) || c.chests(WorkerContractManager.FAR).contains(p)) && !isInsideBox(p, c.zoneMin, c.zoneMax);
+    }
+
+    private static void noteFrames(ServerLevel lvl, MiraState st, AABB box) {
+        for (ItemFrame frame : lvl.getEntitiesOfClass(ItemFrame.class, box)) {
+            ItemStack held = frame.getItem();
+            if (held.isEmpty()) continue;
+            BlockPos attached = frame.blockPosition().relative(frame.getDirection().getOpposite());
+            if (!lvl.isLoaded(attached)) continue;
+            BlockState abs = lvl.getBlockState(attached);
+            if (!isAllowedContainer(abs)) continue;
+            BlockPos canon = getContainerHalves(lvl, attached, abs).get(0);
+            Set<String> set = st.frameItemsByChest.computeIfAbsent(posKey(canon), k -> new LinkedHashSet<>());
+            BundleContents bc = held.get(DataComponents.BUNDLE_CONTENTS);
+            if (bc != null && !bc.isEmpty()) {
+                for (ItemStackTemplate tmpl : bc.items()) {
+                    ItemStack inner = tmpl.create();
+                    if (!inner.isEmpty()) {
+                        set.add(BuiltInRegistries.ITEM.getKey(inner.getItem()).toString().toLowerCase(Locale.ROOT));
+                    }
+                }
+            } else {
+                set.add(BuiltInRegistries.ITEM.getKey(held.getItem()).toString().toLowerCase(Locale.ROOT));
             }
         }
     }
@@ -635,9 +659,17 @@ public final class MiraStorageManager {
                 }
             }
             BlockPos bp = st.pendingChestPos.poll();
+            boolean outside = isOutsideChest(c, bp);
             if (!lvl.isLoaded(bp)) {
+                if (!outside) continue;
+                if (manager.findOnlinePlayer(lvl.getServer(), c.workerId) != null && st.farWaitTicks++ < FAR_CHEST_WAIT_TICKS) {
+                    st.pendingChestPos.add(bp); // its chunk is held for her and comes in a moment
+                    return;
+                }
+                st.scanSkippedChunks = true;
                 continue;
             }
+            if (outside) noteFrames(lvl, st, new AABB(bp).inflate(2.0));
             scanSingleContainer(lvl, c, st, bp);
             processed++;
         }
@@ -733,6 +765,8 @@ public final class MiraStorageManager {
                 String why = H1MiraPlanner.idleReason(st.markedChests, anyDropChestHasItems(lvl, c, st));
                 if (!why.isEmpty() && !why.equals(st.reportedIdle)) manager.getWorkerManager().reportReason(c, why, null);
                 st.reportedIdle = why;
+            } else if (st.reportedIdle.isEmpty() && anyDropChestHasItems(lvl, c, st)) {
+                setHasWork(c, true); // goods wait, and the chests for them are out of sight from here
             }
             return;
         }
