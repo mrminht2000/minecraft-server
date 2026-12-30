@@ -28,6 +28,7 @@ def empty(sim):
 def run(sim):
     calm(sim)
     ground(sim, X1 - 8, -40, X2 + 8, Z2 + 8)
+    sim.check("ground-is-there", all(sim.is_block(x, G - 1, z, "grass_block") for x in (X1, X2) for z in (-40, Z2)), None)
     p = sim.player("SimAnna", 0.5, G, 1.5)
     merchants(sim)
     for c in (PAY, OUT):
