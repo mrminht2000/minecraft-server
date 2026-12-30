@@ -24,19 +24,32 @@ public final class H2TomasPolicyTest {
     }
 
     public static void main(String[] args) {
-        // 1. Field dimensions (1..64 x 1..16 x 1..64)
-        check("field_min_1x1x1", H2TomasPolicy.isValidFieldDims(1, 1, 1));
-        check("field_max_64x16x64", H2TomasPolicy.isValidFieldDims(64, 16, 64));
-        check("field_zero_reject", !H2TomasPolicy.isValidFieldDims(0, 8, 8));
-        check("field_x_65_reject", !H2TomasPolicy.isValidFieldDims(65, 8, 8));
-        check("field_y_17_reject", !H2TomasPolicy.isValidFieldDims(16, 17, 16));
-        check("field_z_65_reject", !H2TomasPolicy.isValidFieldDims(16, 8, 65));
+        // 1. Field dimensions: 16 high, and as wide as the owner's bond allows
+        check("field_min_1x1x1", H2TomasPolicy.isValidFieldDims(1, 1, 1, 64));
+        check("field_zero_reject", !H2TomasPolicy.isValidFieldDims(0, 8, 8, 64));
+        check("field_y_17_reject", !H2TomasPolicy.isValidFieldDims(16, 17, 16, 64));
+        int[] sides = {64, 96, 128, 192, 256};
+        for (int l = 0; l < sides.length; l++) {
+            int side = H2TomasPolicy.fieldSide(l);
+            checkEq("side_at_level_" + l, sides[l], side);
+            check("full_field_at_" + l, H2TomasPolicy.isValidFieldDims(side, 16, side, side));
+            check("wider_reject_at_" + l, !H2TomasPolicy.isValidFieldDims(side + 1, 8, 8, side));
+            check("longer_reject_at_" + l, !H2TomasPolicy.isValidFieldDims(8, 8, side + 1, side));
+            // wherever it lies: off the chunk grid it touches one row of chunks more
+            H2TomasPolicy.FieldBox off = new H2TomasPolicy.FieldBox(-7, 64, -7, side - 8, 64, side - 8);
+            check("full_field_fits_the_chunks_at_" + l, H2TomasPolicy.canAddField(0, H2TomasPolicy.countDistinctChunks(List.of(off)), l));
+        }
 
-        // 2. Max 8 fields & 64 distinct forced chunks
-        check("can_add_field_0_chunks_4", H2TomasPolicy.canAddField(0, 4));
-        check("can_add_field_7_chunks_64", H2TomasPolicy.canAddField(7, 64));
-        check("reject_field_8", !H2TomasPolicy.canAddField(8, 16));
-        check("reject_chunks_65", !H2TomasPolicy.canAddField(2, 65));
+        // 2. Max 8 fields & as many chunks as the level allows
+        check("can_add_field_7_chunks_64", H2TomasPolicy.canAddField(7, 64, 0));
+        check("reject_field_8", !H2TomasPolicy.canAddField(8, 16, 4));
+        check("reject_chunks_65", !H2TomasPolicy.canAddField(2, 65, 0));
+        check("chunks_320_for_the_sworn", H2TomasPolicy.canAddField(2, H2TomasPolicy.MAX_FORCED_CHUNKS, 4));
+        check("never_more", !H2TomasPolicy.canAddField(2, H2TomasPolicy.MAX_FORCED_CHUNKS + 1, 4));
+        H2TomasPolicy.FieldBox old = new H2TomasPolicy.FieldBox(0, 64, 0, 63, 65, 63);
+        check("larger_one_covers", new H2TomasPolicy.FieldBox(-10, 63, 0, 80, 65, 63).covers(old));
+        check("the_same_covers", old.covers(old));
+        check("overlap_is_no_cover", !new H2TomasPolicy.FieldBox(1, 63, 0, 80, 65, 63).covers(old));
 
         // Distinct chunk union count (overlapping fields do not double-count chunks)
         H2TomasPolicy.FieldBox f1 = new H2TomasPolicy.FieldBox(0, 64, 0, 15, 68, 15);    // (0,0) = 1 chunk
@@ -44,7 +57,7 @@ public final class H2TomasPolicyTest {
         H2TomasPolicy.FieldBox f3 = new H2TomasPolicy.FieldBox(96, 64, 0, 127, 68, 31);  // 2x2=4 chunks -> union=6
         checkEq("chunk_union_count_6", 6, H2TomasPolicy.countDistinctChunks(List.of(f1, f2, f3)));
 
-        // Chests are held even when the fields alone use up all 64 chunks
+        // Chests are held even when the fields alone use up all chunks
         H2TomasPolicy.FieldBox low = new H2TomasPolicy.FieldBox(0, 64, 0, 63, 64, 63);
         H2TomasPolicy.FieldBox high = new H2TomasPolicy.FieldBox(64, 64, 0, 127, 64, 63);
         List<H2TomasPolicy.FieldBox> full = List.of(low, high, new H2TomasPolicy.FieldBox(0, 64, 64, 63, 64, 127),
@@ -52,8 +65,10 @@ public final class H2TomasPolicyTest {
         checkEq("four_fields_use_64_chunks", 64, H2TomasPolicy.countDistinctChunks(full));
         long pay = H2TomasPolicy.chunkKey(-3, 9);
         long produce = H2TomasPolicy.chunkKey(20, -2);
-        List<Long> held = H2TomasPolicy.chunksToHold(full, List.of(pay, produce));
-        checkEq("held_chunks_capped", 64, held.size());
+        checkEq("fields_and_chests", 66, H2TomasPolicy.chunksToHold(full, List.of(pay, produce)).size());
+        List<Long> held = H2TomasPolicy.chunksToHold(
+                List.of(new H2TomasPolicy.FieldBox(0, 64, 0, 255, 64, 319)), List.of(pay, produce));
+        checkEq("held_chunks_capped", 320, held.size());
         check("chest_chunks_held", held.contains(pay) && held.contains(produce));
         checkEq("chest_in_field_counts_once", 16, H2TomasPolicy.chunksToHold(List.of(low), List.of(H2TomasPolicy.chunkKey(0, 0))).size());
         checkEq("nothing_held_without_field", 0, H2TomasPolicy.chunksToHold(List.of(), List.of(pay)).size());

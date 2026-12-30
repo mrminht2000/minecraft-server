@@ -13,10 +13,12 @@ import java.util.Set;
 public final class H2TomasPolicy {
 
     public static final int MAX_FIELDS = 8;
-    public static final int MAX_FIELD_X = 64;
     public static final int MAX_FIELD_Y = 16;
-    public static final int MAX_FIELD_Z = 64;
-    public static final int MAX_FORCED_CHUNKS = 64;
+    public static final int MAX_PEN_SIDE = 64;
+    /** By bond level (BondPolicy): how long and wide one field may be, and how many chunks all fields may take up. */
+    private static final int[] FIELD_SIDE = {64, 96, 128, 192, 256};
+    private static final int[] LAND_CHUNKS = {64, 96, 128, 192, 320};
+    public static final int MAX_FORCED_CHUNKS = 320;
     public static final int MAX_PEN_SPECIES_CAP = 24;
     public static final int WAKE_MATURE_ABS = 64;
     public static final int WAKE_MATURE_PCT = 30;
@@ -39,6 +41,10 @@ public final class H2TomasPolicy {
 
         public boolean contains(int x, int y, int z) {
             return x >= minX && x <= maxX && y >= minY && y <= maxY && z >= minZ && z <= maxZ;
+        }
+
+        public boolean covers(FieldBox o) {
+            return contains(o.minX, o.minY, o.minZ) && contains(o.maxX, o.maxY, o.maxZ);
         }
     }
 
@@ -66,14 +72,17 @@ public final class H2TomasPolicy {
     private H2TomasPolicy() {
     }
 
-    public static boolean isValidFieldDims(int dx, int dy, int dz) {
-        return dx >= 1 && dy >= 1 && dz >= 1
-                && dx <= MAX_FIELD_X && dy <= MAX_FIELD_Y && dz <= MAX_FIELD_Z;
+    public static int fieldSide(int bondLevel) {
+        return FIELD_SIDE[bondLevel];
     }
 
-    public static boolean canAddField(int existingFieldCount, int totalDistinctChunksAfterAdd) {
+    public static boolean isValidFieldDims(int dx, int dy, int dz, int maxSide) {
+        return dx >= 1 && dy >= 1 && dz >= 1 && dx <= maxSide && dy <= MAX_FIELD_Y && dz <= maxSide;
+    }
+
+    public static boolean canAddField(int existingFieldCount, int totalDistinctChunksAfterAdd, int bondLevel) {
         return existingFieldCount >= 0 && existingFieldCount < MAX_FIELDS
-                && totalDistinctChunksAfterAdd >= 0 && totalDistinctChunksAfterAdd <= MAX_FORCED_CHUNKS;
+                && totalDistinctChunksAfterAdd >= 0 && totalDistinctChunksAfterAdd <= LAND_CHUNKS[bondLevel];
     }
 
     public static int countDistinctChunks(List<FieldBox> fields) {
@@ -97,7 +106,7 @@ public final class H2TomasPolicy {
         return (((long) cx) << 32) ^ (cz & 0xFFFFFFFFL);
     }
 
-    /** Chunks to keep loaded, at most 64: the chests come first, because without them no field can be worked at all. */
+    /** Chunks to keep loaded, at most MAX_FORCED_CHUNKS: the chests come first, because without them no field can be worked at all. */
     public static List<Long> chunksToHold(List<FieldBox> fields, List<Long> chestChunks) {
         if (fields.isEmpty()) return List.of();
         Set<Long> wanted = new LinkedHashSet<>(chestChunks);

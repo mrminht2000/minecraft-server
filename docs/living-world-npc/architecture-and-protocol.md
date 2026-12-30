@@ -251,7 +251,7 @@ sequenceDiagram
 ---
 
 ## 10. Thợ Nông Trại `Tomas` / `Alder` (Phase H2)
-- **`H2TomasPolicy.java` (pure Java)**: tối đa `8` ruộng (`<= 64×16×64`), tổng tối đa `64` chunk distinct, thức dậy khi `>= 64` cây chín hoặc `>= 30%` (dưới ngưỡng thì `hasWork=false`, không gọi dậy), giữ server không pause khi `0` người chơi online & còn cây đang lớn, trần chuồng `1..24`/loài, dự trữ hạt bằng số cây đang trồng.
+- **`H2TomasPolicy.java` (pure Java)**: tối đa `8` ruộng, cạnh `64/96/128/192/256` và tổng `64/96/128/192/320` chunk distinct theo mức thân (`humanai worker bond tomas` trả thêm `field=`), thức dậy khi `>= 64` cây chín hoặc `>= 30%` (dưới ngưỡng thì `hasWork=false`, không gọi dậy), giữ server không pause khi `0` người chơi online & còn cây đang lớn, trần chuồng `1..24`/loài, dự trữ hạt bằng số cây đang trồng.
 - **`FarmlandTrampleMixin`**: chặn dẫm hỏng đất ruộng cho mọi thợ đã đăng ký (`0` đất hỏng / `500+` cây).
 - **`TomasFarmManager.java`**: xử lý đủ 16 loại cây bằng `Block.getDrops` (giữ dây dưa/bí, cắt mía/tre/xương rồng/tảo bẹ từ đốt thứ 2 từ trên xuống), rương nông sản đầy không vứt đồ (`WORKER_PRODUCE_FULL`), bone meal tùy chọn, cho thú ăn opt-in, đứng cách cây tối đa `5` block mới gặt, chỉ lấy dưa/bí còn dính cuống và torchflower trên farmland, đối chiếu `forcedChunkKeys` ở tick đầu sau khi nạp hợp đồng, không nhận chunk do admin hoặc Bram ép, và nhả sạch khi `stop`/`releaseall`.
 - Lệnh RCON: `/humanai tomas addfield|clearfields|setproduce|setsupply|setpen|feeding|bonemeal|start|status|forcedcount|releaseall`.

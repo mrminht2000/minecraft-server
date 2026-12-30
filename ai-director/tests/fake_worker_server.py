@@ -139,7 +139,8 @@ class WorkerServer(FakeRcon):
             level = sum(points >= n for n in BOND_FROM[1:])
             c = self.contracts.get(f"{w[1]}-{w[2].lower()}")
             return (f"BOND type={w[1]} owner={w[2]} points={points} level={level} off={5 * level} fast={10 * level} "
-                    f"next={BOND_FROM[level + 1] if level < 4 else 0} mult={round(100 * float(c['mult'])) if c else 100}")
+                    f"next={BOND_FROM[level + 1] if level < 4 else 0} mult={round(100 * float(c['mult'])) if c else 100}"
+                    + (f" field={(64, 96, 128, 192, 256)[level]}" if w[1] == "tomas" else ""))
         if op == "glow":
             return f"GLOW {'aim' if len(w) < 3 else len(self.contracts[w[2]]['chests'])}"
         c = self.contracts.get(w[1])

@@ -67,6 +67,27 @@ class TestWorkerBonds(WorkerCase):
         self.assertNotIn("more and we are", said)
         self.assertIn("strangers", await self.say("@mira how close are we?", "P02"))  # his own count, not P01's
 
+    async def test_the_field_grows_with_the_bond(self) -> None:
+        self.mark("0,64,0", "95,64,95")
+        said = await self.say("@freya hire Tomas")
+        self.assertIn("64x16x64 blocks at most for now", said)
+        self.assertEqual(self.server.contracts, {})
+        await self.hire("tomas")
+        self.server.bonds["tomas:p01"] = 32
+        self.mark("0,64,0", "95,64,95")
+        await self.say("@tomas add this field")
+        self.assertIn(("field", (0, 64, 0, 95, 65, 95)), self.server.contracts["tomas-p01"]["boxes"])
+        self.assertIn("up to 96x96 blocks", await self.say("@tomas how close are we?"))
+        self.mark("0,64,0", "256,64,10")
+        self.assertIn("96x16x96 blocks at most for now", await self.say("@tomas add this field"))
+        self.server.bonds["tomas:p01"] = 1024
+        said = await self.say("@tomas add this field")
+        self.assertIn("256x16x256 blocks at most.", said)
+        self.assertNotIn("for now", said)
+        self.assertIn("64x16x64", await self.say("@tomas this is the pen"))
+        self.server.knows_bonds = False
+        self.assertIn("64x16x64 blocks at most.", await self.say("@tomas add this field"))
+
     async def test_a_new_level_is_told_once(self) -> None:
         await self.hire("dorin")
         self.server.bonds["dorin:p01"] = 128

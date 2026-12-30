@@ -685,17 +685,21 @@ class WorkerDeskMixin:
         """Both wand corners as (x1, y1, z1, x2, y2, z2), or None and what to tell the player."""
         sel = parse_record(await self._worker_cmd(f"humanai worker sel {p}"))
         c1, c2 = sel.get("pos1", "none"), sel.get("pos2", "none")
+        limit = _ZONE_LIMITS.get(wtype, (64, 16, 64))
+        bond = await self._bond(p, wtype) if wtype == "tomas" else {}
+        if side := bond.get("field"):  # an older server mod knows one size only
+            limit = (side, limit[1], side)
+        size = "x".join(str(v) for v in limit)
         if c1 == "none" or c2 == "none":
-            return None, self._wmsg(f"need_zone_{wtype}" if wtype in {"mira", "tomas"} else "need_area")
+            return None, self._wmsg(f"need_zone_{wtype}", limit=size) if wtype in {"mira", "tomas"} else self._wmsg("need_area")
         if sel.get("dim") != "minecraft:overworld":
             return None, self._wmsg("overworld_only")
         a, b = [int(v) for v in c1.split(",")], [int(v) for v in c2.split(",")]
-        limit = _ZONE_LIMITS.get(wtype, (64, 16, 64))
         low, high = sorted((a[1], b[1]))
         top = high + 1 if wtype == "tomas" else low + _ZONE_ROOM.get(wtype, 0)  # a field may climb a slope
         a[1], b[1] = low, max(high, min(top, low + limit[1] - 1))
         if any(abs(q - r) + 1 > cap for q, r, cap in zip(a, b, limit)):
-            return None, self._wmsg("area_too_large", limit="x".join(str(v) for v in limit))
+            return None, self._wmsg("field_too_large" if side and bond.get("next") else "area_too_large", limit=size)
         return (*a, *b), ""
 
     async def _free_spots(self, dim: str, x: int, y: int, z: int, want: int) -> list[tuple[int, int, int]]:
@@ -1524,7 +1528,8 @@ class WorkerDeskMixin:
         if not bond["level"]:
             return ""
         work = self._wmsg("bond_work_dorin" if wtype == "dorin" else "bond_work")
-        return self._wmsg("bond_gain" if off else "bond_faster", work=work, off=f"{off}%", fast=f"{bond['fast']}%")
+        line = self._wmsg("bond_gain" if off else "bond_faster", work=work, off=f"{off}%", fast=f"{bond['fast']}%")
+        return f"{line}\n{self._wmsg('bond_field', side=bond['field'])}" if "field" in bond else line
 
     async def _bond_line(self, player: str, wtype: str) -> str:
         """How close they are, what it brings and what is missing to the next level; "" when the server does not know."""
