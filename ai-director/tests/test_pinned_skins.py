@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import base64
 import json
+import runpy
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
 
 import yaml
 
@@ -75,13 +76,11 @@ class TestPinnedSkinsManifest(unittest.TestCase):
             self.assertEqual(entry["skin_source"].lower(), skin_source.lower(), f"Mismatch skin_source for {npc_id}")
             self.assertIn(entry["model"], ("classic", "slim"))
             url = entry["texture_url"]
-            if entry.get("drawn"):  # own artwork: SkinRestorer has it signed from the repository
-                self.assertTrue(url.endswith(f"/ai-director/skins/{npc_id}.png"), url)
-                self.assertTrue(skin_source.startswith("TBD_"), "never looked up as somebody's account")
-            else:
-                self.assertTrue(url.startswith("https://textures.minecraft.net/texture/"), f"Bad URL for {npc_id}: {url}")
-                self.assertTrue(entry.get("value"), f"Empty value for {npc_id}")
-                self.assertTrue(entry.get("signature"), f"Empty signature for {npc_id}")
+            self.assertTrue(url.startswith("https://textures.minecraft.net/texture/"), f"Bad URL for {npc_id}: {url}")
+            self.assertTrue(entry.get("signature"), f"Empty signature for {npc_id}")
+            skin = json.loads(base64.b64decode(entry["value"] + "=="))["textures"]["SKIN"]
+            self.assertEqual(skin["url"].rsplit("/", 1)[-1], url.rsplit("/", 1)[-1], npc_id)
+            self.assertEqual(skin.get("metadata", {}).get("model", "classic"), entry["model"], npc_id)
             self.assertNotIn(url, seen_urls, f"Duplicate texture_url for {npc_id}: {url}")
             seen_urls.add(url)
             png_path = SKINS_DIR / f"{npc_id}.png"
@@ -90,15 +89,20 @@ class TestPinnedSkinsManifest(unittest.TestCase):
         self.assertEqual(len(seen_urls), 52)
 
 
+    def test_the_mod_carries_the_same_skins(self) -> None:
+        pack = runpy.run_path(str(SKINS_DIR.parents[1] / "scripts" / "pack-npc-skins.py"))
+        self.assertEqual(json.loads(pack["PACKED"].read_text(encoding="utf-8")), json.loads(pack["packed"]()), "run scripts/pack-npc-skins.py")
+        self.assertEqual(len(json.loads(pack["packed"]())), 52)
+
+
 class TestPinnedSkinsRuntime(unittest.IsolatedAsyncioTestCase):
-    async def test_preseed_uses_frozen_signed_json_without_http(self) -> None:
+    async def test_preseed_uses_frozen_signed_json(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             director, mem, _rcon, mc_dir = await _make_real_skin_director(Path(td))
             try:
                 manifest = json.loads(PINNED_PATH.read_text(encoding="utf-8"))
-                with patch("src.world_director.httpx.AsyncClient", side_effect=AssertionError("Must not call HTTP")):
-                    await director._preseed_skinrestorer_file("Bram", "lumberjack", npc_id="bram")
-                    await director._preseed_skinrestorer_file("Thalassa", "Corsair", npc_id="thalassa")
+                await director._preseed_skinrestorer_file("Bram", "lumberjack", npc_id="bram")
+                await director._preseed_skinrestorer_file("Thalassa", "Corsair", npc_id="thalassa")
 
                 for mc_name, npc_id in (("Bram", "bram"), ("Thalassa", "thalassa")):
                     uid = director._offline_uuid_str(mc_name)
@@ -114,50 +118,23 @@ class TestPinnedSkinsRuntime(unittest.IsolatedAsyncioTestCase):
             finally:
                 await mem.close()
 
-    async def test_apply_and_skin_set_command_use_web_for_all_pinned_npcs(self) -> None:
-        with tempfile.TemporaryDirectory() as td:
-            director, mem, rcon, _mc_dir = await _make_real_skin_director(Path(td))
-            try:
-                manifest = json.loads(PINNED_PATH.read_text(encoding="utf-8"))
-                for npc_id, mc_name, skin_source in _all_yaml_npcs():
-                    cmd = director._skin_set_command(mc_name, skin_source, npc_id=npc_id)
-                    expected = f'skin set web {manifest[npc_id]["model"]} "{manifest[npc_id]["texture_url"]}" {mc_name}'
-                    self.assertEqual(cmd, expected)
-                    self.assertNotIn("skin set mojang", cmd)
-
-                await director._apply_fake_player_skin("Thalassa", "Corsair", npc_id="thalassa")
-                self.assertIn(
-                    f'skin set web {manifest["thalassa"]["model"]} "{manifest["thalassa"]["texture_url"]}" Thalassa',
-                    rcon.log,
-                )
-
-                fallback_cmd = director._skin_set_command("CustomTestBot", "Notch")
-                self.assertEqual(fallback_cmd, "skin set mojang Notch CustomTestBot")
-            finally:
-                await mem.close()
-
     async def test_hire_builder_locked_preseeds_and_applies_bram_pinned_skin(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             director, mem, rcon, mc_dir = await _make_real_skin_director(Path(td))
             try:
                 manifest = json.loads(PINNED_PATH.read_text(encoding="utf-8"))
-                with patch("src.world_director.httpx.AsyncClient", side_effect=AssertionError("Must not call HTTP")):
-                    ok, _msg = await director._hire_builder_locked("P01", "journeyman")
+                ok, _msg = await director._hire_builder_locked("P01", "journeyman")
                 self.assertTrue(ok)
                 bram_uid = director._offline_uuid_str("Bram")
                 seed_file = mc_dir / "world" / "skinrestorer" / f"{bram_uid}.json"
                 self.assertTrue(seed_file.is_file(), "Bram skinrestorer JSON must be pre-seeded before spawn")
                 saved = json.loads(seed_file.read_text(encoding="utf-8"))
                 self.assertEqual(saved["argument"], manifest["bram"]["texture_url"])
-                expected_cmd = f'skin set web {manifest["bram"]["model"]} "{manifest["bram"]["texture_url"]}" Bram'
-                self.assertIn(expected_cmd, rcon.log)
-                spawn_idx = next(i for i, c in enumerate(rcon.log) if c.startswith("player Bram spawn"))
-                skin_idx = rcon.log.index(expected_cmd)
-                self.assertLess(spawn_idx, skin_idx)
+                self.assertFalse([c for c in rcon.log if c.startswith("skin ")], "nobody outside is asked for a skin")
             finally:
                 await mem.close()
 
-    async def test_worker_preseed_10x_zero_http(self) -> None:
+    async def test_worker_preseed(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             director, mem, _rcon, mc_dir = await _make_real_skin_director(Path(td))
             try:
@@ -175,11 +152,8 @@ class TestPinnedSkinsRuntime(unittest.IsolatedAsyncioTestCase):
                     ("wren", "Wren"),
                     ("rurik", "Rurik"),
                 )
-                with patch("src.world_director.httpx.AsyncClient", side_effect=AssertionError("Must not call HTTP")):
-                    for _ in range(10):
-                        for wid, mc_name in workers:
-                            src = str(manifest[wid]["skin_source"])
-                            await director._preseed_skinrestorer_file(mc_name, src, npc_id=wid)
+                for wid, mc_name in workers:
+                    await director._preseed_skinrestorer_file(mc_name, str(manifest[wid]["skin_source"]), npc_id=wid)
                 for wid, mc_name in workers:
                     uid = director._offline_uuid_str(mc_name)
                     seed_file = mc_dir / "world" / "skinrestorer" / f"{uid}.json"

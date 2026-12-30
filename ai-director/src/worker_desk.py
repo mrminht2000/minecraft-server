@@ -748,7 +748,7 @@ class WorkerDeskMixin:
             for slot in ("mainhand", "offhand"):
                 if ch.get(slot):
                     await self.rcon.command(f"item replace entity {name} weapon.{slot} with {ch[slot]}")
-            await self._apply_fake_player_skin(name, skin, npc_id=wid)
+            await self._wait_for_bot(name)
         self._active_workers[wid] = {"mc_name": name, "owner": owner, "worker_type": wtype}
         self._last_worker_spawn_at = time.time()
         if wtype == "kestrel":

@@ -474,44 +474,54 @@
     "display_name": "Pip the Runaway Squire",
     "skin_source": "TBD_PIP",
     "model": "classic",
-    "texture_url": "https://raw.githubusercontent.com/mrminht2000/minecraft-server/main/ai-director/skins/pip.png",
+    "texture_url": "https://textures.minecraft.net/texture/b306751673209712af17dbc892d03c7b52f4412d1ff78526fcaa42057e8be435",
     "drawn": true,
-    "png_file": "skins/pip.png"
+    "png_file": "skins/pip.png",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODQ2NDE2MDczOSwKICAicHJvZmlsZUlkIiA6ICIwMmI1ZWM4OTlkYTE0NzU1OTQ5YmEwMDIxOWJiYzFlYiIsCiAgInByb2ZpbGVOYW1lIiA6ICJteWllc2h1cCIsCiAgInNpZ25hdHVyZVJlcXVpcmVkIiA6IHRydWUsCiAgInRleHR1cmVzIiA6IHsKICAgICJTS0lOIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS9iMzA2NzUxNjczMjA5NzEyYWYxN2RiYzg5MmQwM2M3YjUyZjQ0MTJkMWZmNzg1MjZmY2FhNDIwNTdlOGJlNDM1IgogICAgfQogIH0KfQ==",
+    "signature": "BFYOczG6wC6OP3SgDI3WCvTL7a6IKhSFJQNgNZfU+Gb3D+9QH2fArI+Gwb7icfnXroQfIpWqdSsgdaZwON0TR2YNsOwALfRzTFS4FKQHI/7l2XfHmiAh7SWuC/jzTO6X7B6d2iE/nfvWhtYGiCPATouLwIlQsxrRaSRlAPANqqOfrnWFUQi4XVSCdx2g1C+qCjLqu6U5XC0wmPlX2chrsCgqMVRPptLN1HeUlUJTIxPCXCl1uDba1Fww4RiL6PP9RgW/JLo7RU6+b1XN8AOnnxCiELPmZgkiyZbXtmDGv7a8wy2pmAaUNHtuaA+2zDxgBEwb6BrCmIv2A0MdYBMnnvnfWKgwaRMLTaxXZwzJcpOQI600CAjRCvBwJzZtegsndd0wlfEWdZcIGjPEk3q4vZS+TOBMsJDEcmmvYLPwcVByEPbIsXR1Vigd7yqG0kz3EIy+y9qos2pYfrJ0m+fP/ibOKV3+vdR/x3dWe1DwEJuzTZkPmXZehFczCEeD1vewjyO/SVlwstlQX79K8E2Lf0IUpKfiG8n+vRvrQci98ZC6DXvQtyBw2wGcokxgVTnUZ5xvBh4yJ+HrEjWYTV81amFxUx6fghUmUCWIHC/5+nKwDzYrNjZj12+RQlBFZhAxAba3wm2tR6hNcKnPvXOorjjUu/L0UFMJ8djWLT1A6sM="
   },
   "rosalind": {
     "mc_name": "Rosalind",
     "display_name": "Lady Rosalind Vane",
     "skin_source": "TBD_ROSALIND",
     "model": "classic",
-    "texture_url": "https://raw.githubusercontent.com/mrminht2000/minecraft-server/main/ai-director/skins/rosalind.png",
+    "texture_url": "https://textures.minecraft.net/texture/9ab3635bdf50da4adeac01875790da78edceefe59bbaaa05ba4d192d63044e80",
     "drawn": true,
-    "png_file": "skins/rosalind.png"
+    "png_file": "skins/rosalind.png",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODUyMjI5MzEzOSwKICAicHJvZmlsZUlkIiA6ICI2NGY0MGFiNzFmM2E0NGZiYjg0N2I5ZWFhOWZjNDRlNSIsCiAgInByb2ZpbGVOYW1lIiA6ICJvZGF2aWRjZXNhciIsCiAgInNpZ25hdHVyZVJlcXVpcmVkIiA6IHRydWUsCiAgInRleHR1cmVzIiA6IHsKICAgICJTS0lOIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS85YWIzNjM1YmRmNTBkYTRhZGVhYzAxODc1NzkwZGE3OGVkY2VlZmU1OWJiYWFhMDViYTRkMTkyZDYzMDQ0ZTgwIgogICAgfQogIH0KfQ==",
+    "signature": "ZD+tgRaIRtlSvcxFmuvzSQcNMkX71iZRYbjt7rDeMj3JEglm5Lm8DKC1MwiUJrCpPhJjZzAEfYFaxZm98G9MxBBv4iQYrOfvXDnZgWacBklZW4tKHHj61TplAiHm8w766OwZygwYGFymmmjaaBKWUmlET473KRhIhdwglAzR9et45hGw84oHVSF3Vq8VDOEZS6oqIbpa1HSqZZ6YmSq3L0Vf/fwZPFsmJcnhJ9+E4eTBayHLAtjHjHdGxD/uBzMNjA3XevjDlPbxS/K9LhKzpy2wtxIWf6AVz0vxCoPtSdfd8OF3LD2Ym6a6gIDr3rfSQFZ7C40fGrSDmZ7kzTJQEp5BQl1QqjsgcgfiFwbJNb280oWB7+r4WmQ26z8f+LBUfAGVsKzFOxgVWGABXulAr+kdXN/yhN5V+4obtt3ekeWj+iGrEiMNoNr8oz8Nt6M0rwrTC1VVCFcREVyyFx33d80eS6zUGS8afqDAdnaTU01Y4Vj9hwD5JFP+4jMxPKYULuQfOf7hWJ75Pgjfoua7k9LMi3JLCiKdFwh90dvHUsnj0BF9jbGhEeGGdm7Ds2vCVj3q1d5TFzvgAZU0KBlfG7k4b3fwwQFgrvb7rw9kDGwOnvs6KkAfQbAcwHNRus/4dsPEDxlRYmuM2DRdf+JxjIt2uyHWIL1NmvG+QL//TPE="
   },
   "talon": {
     "mc_name": "Talon",
     "display_name": "Talon of the High Crags",
     "skin_source": "TBD_TALON",
     "model": "classic",
-    "texture_url": "https://raw.githubusercontent.com/mrminht2000/minecraft-server/main/ai-director/skins/talon.png",
+    "texture_url": "https://textures.minecraft.net/texture/c37221e0fd4183e06b4061f9975cf7c32b99ea7fc42dde91bc7ac52f55e85c86",
     "drawn": true,
-    "png_file": "skins/talon.png"
+    "png_file": "skins/talon.png",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODQ2NDE3MTg0OCwKICAicHJvZmlsZUlkIiA6ICI5MTU1ZmYzNTNlMzc0ZmZlYjE0MmE5NmU2MzU2ZjA4NSIsCiAgInByb2ZpbGVOYW1lIiA6ICJlbG5hZFhCIiwKICAic2lnbmF0dXJlUmVxdWlyZWQiIDogdHJ1ZSwKICAidGV4dHVyZXMiIDogewogICAgIlNLSU4iIDogewogICAgICAidXJsIiA6ICJodHRwOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlL2MzNzIyMWUwZmQ0MTgzZTA2YjQwNjFmOTk3NWNmN2MzMmI5OWVhN2ZjNDJkZGU5MWJjN2FjNTJmNTVlODVjODYiCiAgICB9CiAgfQp9",
+    "signature": "Op8mO/mWuCbUMH2zhRKj9676H2pQ7M3bIU7nbaQsvjUTHLxWsi5BhyH62BXuK4hO3xiWLgCJbpFeHtsjRhVhOMUUe34AILcLgZj7tr+NZN5qGd8UzPkENwG62jFYbR8k0CkFTcR55W1XjxZgPkbN0hsyibOKmZx686sPaAus1zqn62M5f7ArnVjBmQ1pFTgC9/Mqbl1n7D8rCxeVKfDKcLzl4CcrDR6JVD92Fib/CjFY31Wr+Rgbv6Rnw8MGjrmAq5t8HsyVVYAZzEnOmxYPQJHetpf4bNFj5I8lGocA/o/X7ytb9SpGVu0mUJIQAU1QTEhzBb6oi6QUIYmG+7Xw0j28okfeaaINWbKHJ1PVdTMrOfWivbru9B17O2Z37c7+iK8Wsu45IWhKeLsNaGtgVRxbDWlbL1INN8vgp9iyBHLwIPtXY6W7Z2Q3PIty8vYDT7YXiMMR2z2oPN1w/MN8fhtU4BgQ8v0JLLSzXJn8g/aCDpPyiwz/PBlBxTVGTa12IZ65tl6WhpO4To4A8vn8TeCuWfYAIlV4rqQMFxr4GYuDsdOhFRJoYkKHk6+x0u46ZAsv3ftQP0SZ3OAf7KTi0mxJp+vt10AJ65VXrMU+rRQRq5lcjhxKKOZkZjB9tAS5mz8DreMDA1dOzS00TC8hNvbPYOhtKlDXKcwlJ81qzH4="
   },
   "brute": {
     "mc_name": "Brute",
     "display_name": "Brute",
     "skin_source": "TBD_BRUTE",
     "model": "classic",
-    "texture_url": "https://raw.githubusercontent.com/mrminht2000/minecraft-server/main/ai-director/skins/brute.png",
+    "texture_url": "https://textures.minecraft.net/texture/f393cffcf23e994e05e67ea0f1487f65971fe8f5c0694a24194cbd9f79fa8dd2",
     "drawn": true,
-    "png_file": "skins/brute.png"
+    "png_file": "skins/brute.png",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODUyMjMwMzY0NywKICAicHJvZmlsZUlkIiA6ICI3Nzc1ZTQ2ZTI2YmY0OTBiODZmMzZmMjkxYTU2MTQ0MSIsCiAgInByb2ZpbGVOYW1lIiA6ICJJQW1TcGFkZUZhbiIsCiAgInNpZ25hdHVyZVJlcXVpcmVkIiA6IHRydWUsCiAgInRleHR1cmVzIiA6IHsKICAgICJTS0lOIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS9mMzkzY2ZmY2YyM2U5OTRlMDVlNjdlYTBmMTQ4N2Y2NTk3MWZlOGY1YzA2OTRhMjQxOTRjYmQ5Zjc5ZmE4ZGQyIgogICAgfQogIH0KfQ==",
+    "signature": "GNajN+Sp+wL1m0EYOnSE0aOgcFkWe/Narn0c6A8dI2oBd2K/KIXqIiAZmmSZujyFGAeGYLSdCSIBFl/22gk91Nz3l9EbD0VG/G9TwVUayIyZrpJttBTKhjXXKlUXyJu3BlH3eFftwGkgKPuQeHUg4x57YgBfnrH+7qVqPBguusI2bp41RDqmC+/b/pPRTjXYoTSUA3Slqnv/pgQQJ5muYKOEzIEWSuSSTnImKMvzXkXrs87uKLMl7frCcdM1iLp4JhHGl1UFXneOsjqIoTJnHZbLMNfAnChkStVy1s9aUTlt9gQFoFmQGqQ3fp0Jk4dThnbmHq9nusRueUm67BcyOUHCCHD9snxmWINIL8YNp3sbAlBNKeW/oJiZms+AuqqsrEW6tSKpP8pZz05eWVA2ZrFFPZUSDsfUoanApF2Vii4fyttchRWb2GWH9t4m3fiQft+IPL/eh24l1a8rjCoJofOgDgzASKb9j5aNBx+Qs3iNWhwgvMhu+atboocWobtIRWUtggIeWgJ4A6bXzLuohjnaQmVnDIbHjmgng+CKHNEaYjrp3pELMGba5Y2XbYAbIZJpGJ0HF5i5SMxVcCG/J+9vbFPoHrpFmqnRMeD0+GVN1ofBJkGeDPrn6sWa/QsUQdVCRafmpW6eBqPfdEAK+rmw3CiRbRU2xJsUdj3r4KU="
   },
   "doc": {
     "mc_name": "Doc",
     "display_name": "Doc",
     "skin_source": "TBD_DOC",
     "model": "classic",
-    "texture_url": "https://raw.githubusercontent.com/mrminht2000/minecraft-server/main/ai-director/skins/doc.png",
+    "texture_url": "https://textures.minecraft.net/texture/bafb5319f79333f698d12c6fc728811d2b1c10ff73b83aa0eb93bfc98fff0882",
     "drawn": true,
-    "png_file": "skins/doc.png"
+    "png_file": "skins/doc.png",
+    "value": "ewogICJ0aW1lc3RhbXAiIDogMTc5ODUyMjMwNTM4OCwKICAicHJvZmlsZUlkIiA6ICJiMWQ4MTJlYzI4YTU0NDNhOTUxODhmNDkyZjVjYzIyMSIsCiAgInByb2ZpbGVOYW1lIiA6ICJzcGlmZnRvcGlhMyIsCiAgInNpZ25hdHVyZVJlcXVpcmVkIiA6IHRydWUsCiAgInRleHR1cmVzIiA6IHsKICAgICJTS0lOIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS9iYWZiNTMxOWY3OTMzM2Y2OThkMTJjNmZjNzI4ODExZDJiMWMxMGZmNzNiODNhYTBlYjkzYmZjOThmZmYwODgyIgogICAgfQogIH0KfQ==",
+    "signature": "YShacbxJ3x67IXse8acbcAgKSHwPJRRPyfSyTKRoPXxMBgPRzciE5BOAULvjKvvwNdPWqdXcdzu+x478uk51aTDLZ7/DSKVfQifXgY4yeCJmBIBbFPEFB6t2AJNNYynS2vg8nBs3duze2vb0baQPjWw5wayCvugYj7RQV9sAKDPHQlUtDQ7+TIKG6iEdAjQsY6KU7YCtYoPxD+l2H06FuOK1tHKzvu4qrKdFigGxEnBMpH1eRQK/GK/l22XiQWLV/C9pfqWuM7YKRg5iD1lSDze1nJBD582YfGNB3PXiGrf8afgbSk9rDW+aFGyj+I2b+8xyaJk6aYEL7krI/kkcO78W5MH1FJ2GQtZLEM/A+EKZsliJ9HI1bCT/Xrw3vvFXMNQz/HK0LWN8ujpNcu7CQ3r0A7pkYRufYb6y2CLQ98bRoSg4KFLx0CcDHRNY3YLYaxDdJTccrGNorxYWQuqKkH/zyzxP93cnHp9Ucr1AFwu/qN5AamxKtAgyZ9QEVoYPhjgKOm3zQ9GippxyAJQHkJlCUXVskKt1FDF/4ou7+0xP1Gp/R8ma5YgFgkhZ3XWBzbEs+wgXLrKzq1jXoPUKlZdw+XIS5HqTVrsViozmHMDADpEFchY3PXPxFnL/GK1VZ1a2K5nj1Rzd/81GqxNmRrxwPhpARssOwIWVC3I/68g="
   }
 }

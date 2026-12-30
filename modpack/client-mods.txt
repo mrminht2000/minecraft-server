@@ -28,7 +28,6 @@ continuity
 # --- Inventory, Storage & Crafting Management ---
 easy-shulker-boxes
 travelersbackpack
-inventory-profiles-next
 inventory-sorting
 crafting-tweaks
 shulkerboxtooltip

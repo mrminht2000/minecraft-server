@@ -250,6 +250,6 @@ async def make_director(
         return (x, y, z)
 
     director._preseed_skinrestorer_file = _noop  # type: ignore[method-assign]
-    director._apply_fake_player_skin = _noop  # type: ignore[method-assign]
+    director._wait_for_bot = _noop  # type: ignore[method-assign]
     director._place_on_safe_ground = _fixed_ground  # type: ignore[method-assign]
     return director, mem, fake_rcon, fake_brain

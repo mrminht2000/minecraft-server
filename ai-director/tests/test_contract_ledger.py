@@ -68,7 +68,7 @@ class _Case(unittest.IsolatedAsyncioTestCase):
         for p in online:
             d.player_positions[p] = (0.0, 64.0, 0.0, "minecraft:overworld")
         d._preseed_skinrestorer_file = AsyncMock()  # type: ignore[method-assign]
-        d._apply_fake_player_skin = AsyncMock()  # type: ignore[method-assign]
+        d._wait_for_bot = AsyncMock()  # type: ignore[method-assign]
 
         async def spawn(**kw: Any) -> ActiveRoamingNpc:
             d.spawned_gear = kw["gear"].gear_tier  # type: ignore[attr-defined]
