@@ -527,10 +527,11 @@ public final class WorkerContractManager {
         WorkerContract c = contractFor(type, owner); // friends of his employer are served like him
         String employer = c == null ? owner : c.ownerLower;
         int level = bondLevel(type, employer);
+        String more = "tomas".equals(type) ? " field=" + H2TomasPolicy.fieldSide(level) : "";
         return String.format(Locale.ROOT, "BOND type=%s owner=%s points=%d level=%d off=%d fast=%d next=%d mult=%d",
                 type, owner, bonds.getOrDefault(type + ":" + employer.toLowerCase(Locale.ROOT), 0), level,
                 BondPolicy.priceOff(level), BondPolicy.faster(level), BondPolicy.nextAt(level),
-                Math.round((c == null ? 1.0 : c.priceMultiplier) * 100.0));
+                Math.round((c == null ? 1.0 : c.priceMultiplier) * 100.0)) + more;
     }
 
     /** Units of work this owner gets for the next Emerald. */

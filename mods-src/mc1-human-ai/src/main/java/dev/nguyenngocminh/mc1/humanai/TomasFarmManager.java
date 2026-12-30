@@ -53,7 +53,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class TomasFarmManager {
 
-    private static final int MAX_SCAN_BLOCKS_PER_TICK = 256;
+    private static final int MAX_SCAN_BLOCKS_PER_TICK = 1024;
     private static final int WORK_ACTIONS_PER_TICK = 12;
     private static final int RESCAN_TICKS = 60 * 20;
     private static final int WALK_GIVE_UP_TICKS = 20 * 20;
@@ -115,21 +115,24 @@ public final class TomasFarmManager {
         H2TomasPolicy.FieldBox box = new H2TomasPolicy.FieldBox(
                 a.getX(), a.getY(), a.getZ(), b.getX(), b.getY(), b.getZ()
         );
-        if (!H2TomasPolicy.isValidFieldDims(box.sizeX(), box.sizeY(), box.sizeZ())) {
-            return "ERR field_dims_max_64x16x64";
+        int bond = manager.getWorkerManager().bondLevel(c);
+        if (!H2TomasPolicy.isValidFieldDims(box.sizeX(), box.sizeY(), box.sizeZ(), H2TomasPolicy.fieldSide(bond))) {
+            return "ERR field_too_large";
         }
         List<H2TomasPolicy.FieldBox> trial = new ArrayList<>(c.farmFields);
+        trial.removeIf(box::covers); // the old field marked again, but larger
+        int others = trial.size();
         trial.add(box);
-        int chunksAfter = H2TomasPolicy.countDistinctChunks(trial);
-        if (!H2TomasPolicy.canAddField(c.farmFields.size(), chunksAfter)) {
-            return "ERR field_or_64chunk_limit";
+        if (!H2TomasPolicy.canAddField(others, H2TomasPolicy.countDistinctChunks(trial), bond)) {
+            return "ERR land_limit";
         }
         ServerLevel lvl = WorkerContractManager.resolveLevelPublic(server, c.dimId);
         if (lvl != null && BuilderJobManager.isBuildOwnershipEnabled()) {
             String other = manager.getBuilderManager().findOtherOwnerInBox(lvl, a, b, c.ownerLower);
             if (other != null) return "ERR claimed_by:" + other;
         }
-        c.farmFields.add(box);
+        c.farmFields.clear();
+        c.farmFields.addAll(trial);
         forcingSuspended = false;
         forceFieldChunks(lvl, c);
         states.computeIfAbsent(c.id, k -> new TomasState()).scannedOnce = false;
@@ -210,7 +213,7 @@ public final class TomasFarmManager {
         H2TomasPolicy.FieldBox box = new H2TomasPolicy.FieldBox(
                 a.getX(), a.getY(), a.getZ(), b.getX(), b.getY(), b.getZ()
         );
-        if (!H2TomasPolicy.isValidFieldDims(box.sizeX(), box.sizeY(), box.sizeZ())) {
+        if (!H2TomasPolicy.isValidFieldDims(box.sizeX(), box.sizeY(), box.sizeZ(), H2TomasPolicy.MAX_PEN_SIDE)) {
             return "ERR pen_dims_max_64x16x64";
         }
         ServerLevel lvl = WorkerContractManager.resolveLevelPublic(server, c.dimId);
@@ -667,6 +670,7 @@ public final class TomasFarmManager {
         BlockState bs = lvl.getBlockState(pos);
         Block b = bs.getBlock();
         if (b == Blocks.DIRT && lvl.getBlockState(pos.above()).isAir()) {
+            if (isBesideStem(lvl, pos.above())) return;
             int adjFarm = 0;
             for (Direction d : Direction.Plane.HORIZONTAL) {
                 if (lvl.getBlockState(pos.relative(d)).is(Blocks.FARMLAND)) adjFarm++;
@@ -675,6 +679,7 @@ public final class TomasFarmManager {
             return;
         }
         if (bs.isAir() && lvl.getBlockState(pos.below()).is(Blocks.FARMLAND)) {
+            if (isBesideStem(lvl, pos)) return;
             st.emptySoil.computeIfAbsent(st.fieldIdx, k -> new ArrayList<>()).add(pos.immutable());
             for (Direction d : Direction.Plane.HORIZONTAL) {
                 Block side = lvl.getBlockState(pos.relative(d)).getBlock();
@@ -741,10 +746,9 @@ public final class TomasFarmManager {
             st.matureQueue.add(pos.immutable());
             return;
         }
-        String path = BuiltInRegistries.BLOCK.getKey(b).getPath();
-        if (path.endsWith("melon_stem") || path.endsWith("pumpkin_stem")) {
+        if (isStem(b)) {
             st.plantedCount++;
-            if (!path.startsWith("attached_")) st.growingCount++;
+            if (!BuiltInRegistries.BLOCK.getKey(b).getPath().startsWith("attached_")) st.growingCount++;
             return;
         }
         if (isTallCuttable(b)) {
@@ -911,6 +915,19 @@ public final class TomasFarmManager {
                     && side.getValue(HorizontalDirectionalBlock.FACING) == d.getOpposite()) {
                 return true;
             }
+        }
+        return false;
+    }
+
+    private static boolean isStem(Block b) {
+        String path = BuiltInRegistries.BLOCK.getKey(b).getPath();
+        return path.endsWith("melon_stem") || path.endsWith("pumpkin_stem");
+    }
+
+    /** That cell is where the next melon or pumpkin grows: nothing is sown there. */
+    private static boolean isBesideStem(ServerLevel lvl, BlockPos pos) {
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            if (isStem(lvl.getBlockState(pos.relative(d)).getBlock())) return true;
         }
         return false;
     }

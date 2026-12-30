@@ -38,8 +38,9 @@ def fill(sim, x1, y1, z1, x2, y2, z2, block: str) -> None:
 
 
 def ground(sim, x1, z1, x2, z2, depth: int = 3) -> None:
-    for cx in range(x1 - 16, x2 + 17, 240):
-        sim.rcon(f"forceload add {cx} {z1 - 16} {min(x2 + 16, cx + 239)} {z2 + 16}")
+    for cx in range(x1 - 16, x2 + 17, 240):  # one command takes 256 chunks at most
+        for cz in range(z1 - 16, z2 + 17, 240):
+            sim.rcon(f"forceload add {cx} {cz} {min(x2 + 16, cx + 239)} {min(z2 + 16, cz + 239)}")
     time.sleep(2)
     fill(sim, x1, G - depth, z1, x2, G - 2, z2, "minecraft:stone")
     fill(sim, x1, G - 1, z1, x2, G - 1, z2, "minecraft:grass_block")

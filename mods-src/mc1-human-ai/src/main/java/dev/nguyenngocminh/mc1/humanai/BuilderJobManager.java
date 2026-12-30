@@ -161,6 +161,7 @@ public final class BuilderJobManager {
         int stuckTicks;
         int stuckNoProgressTicks;
         BlockPos stuckGoalPos;
+        BlockPos digStandFor = null, digStand = null; // where he stands to dig a block out of the ground
         Vec3 stuckAnchorPos;
         double bestGoalDistSqr = Double.MAX_VALUE;
         int progressNoticeTicks;
@@ -1154,7 +1155,7 @@ public final class BuilderJobManager {
                 if (level.getBlockEntity(half) instanceof Container cont) stores.put(half.immutable(), cont);
             }
         }
-        for (BlockPos p : BlockPos.betweenClosed(anchor.offset(-12, -4, -12), anchor.offset(12, 6, 12))) {
+        for (BlockPos p : BlockPos.betweenClosed(anchor.offset(-12, -12, -12), anchor.offset(12, 12, 12))) {
             if (!(level.getBlockEntity(p) instanceof Container cont)) continue;
             if (BUILD_OWNERSHIP_ENABLED && findOtherOwnerAt(level, p, ownerLower) != null) continue;
             if (cont instanceof RandomizableContainerBlockEntity r && r.getLootTable() != null) continue; // looking would roll the loot
@@ -1991,6 +1992,8 @@ public final class BuilderJobManager {
             HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] BUILDER_REACHED_OVER {} at ({},{},{})", job.botName, next.pos.getX(), next.pos.getY(), next.pos.getZ());
             reach = true;
         }
+        // Closed in by rock on all sides, no cell to dig it from: he breaks his own way in instead of looking for one through the house above
+        reach |= next.pos.equals(job.digStandFor) && job.digStand == null && H6BramPolicy.breaksIn(stalled, hDist, vDiff);
         if (!reach) {
             moveBuilderToward(bot, pack, job, job.bridge != null ? bridgeStand(job) : next.pos);
             return;
@@ -2500,7 +2503,7 @@ public final class BuilderJobManager {
             halves.addAll(WorkerContractManager.chestHalves(level, named));
             out.add(named);
         }
-        for (BlockPos p : BlockPos.betweenClosed(anchor.offset(-12, -4, -12), anchor.offset(12, 6, 12))) {
+        for (BlockPos p : BlockPos.betweenClosed(anchor.offset(-12, -12, -12), anchor.offset(12, 12, 12))) {
             BlockState st = level.getBlockState(p);
             if (!st.is(Blocks.CHEST) && !st.is(Blocks.TRAPPED_CHEST) && !st.is(Blocks.BARREL)) continue;
             BlockPos at = p.immutable();
@@ -2635,6 +2638,7 @@ public final class BuilderJobManager {
         BlockPos best = null;
         int bestColumn = 0;
         double bestScore = Double.MAX_VALUE;
+        boolean inGround = !HumanPathfinder.isPassableCell(level, target);
         for (int dx = -3; dx <= 3; dx++) {
             for (int dz = -3; dz <= 3; dz++) {
                 for (int dy = 2; dy >= -4; dy--) {
@@ -2644,7 +2648,8 @@ public final class BuilderJobManager {
                             || !isFreeForHim(level, feet) || !isFreeForHim(level, feet.above())) continue;
                     int column = columnUnder(level, feet, target);
                     if (column < 0) continue;
-                    double score = Vec3.atBottomCenterOf(feet).distanceTo(bot.position()) + column;
+                    Vec3 way = Vec3.atBottomCenterOf(feet).subtract(bot.position());
+                    double score = (inGround ? H6BramPolicy.digStandScore(way.x, way.y, way.z) : way.length()) + column;
                     if (score < bestScore && playerIn(level, bot, new AABB(feet).expandTowards(0, 1, 0).deflate(0.05)) == null) {
                         best = feet;
                         bestColumn = column;
@@ -2753,12 +2758,26 @@ public final class BuilderJobManager {
         }
         int approachY = H6BramPolicy.computeApproachGroundY(goal.getY(), walkableBelow);
         Vec3 approachTarget = new Vec3(goal.getX() + 0.5, approachY, goal.getZ() + 0.5);
+        double stopDist = job.bridge != null ? 0.8 : 3.6;
+        // Nothing to stand on below the block: it is part of the ground. The navigator would take the first floor above it,
+        // and that may be the building over the room he is digging
+        if (job.bridge == null && approachY == goal.getY() && level.isLoaded(goal) && !HumanPathfinder.isPassableCell(level, goal)) {
+            if (!goal.equals(job.digStandFor) || tickCounter % 20L == 0L) {
+                job.digStandFor = goal;
+                job.digStand = digStand(level, cur, goal);
+            }
+            if (job.digStand != null) {
+                approachY = job.digStand.getY();
+                approachTarget = Vec3.atBottomCenterOf(job.digStand);
+                stopDist = 0.8;
+            }
+        }
         job.navSession.way.climber = () -> climbWithScaffolding(bot, level, job, goal);
         managerRef.getNavigator().stepToward(
                 bot,
                 job.navSession,
                 approachTarget,
-                job.bridge != null ? 0.8 : 3.6,
+                stopDist,
                 cur.distanceTo(goalCenter) > 5.0,
                 false,
                 job.ownerName.toLowerCase(Locale.ROOT),
@@ -2791,6 +2810,21 @@ public final class BuilderJobManager {
             job.navSession.resetStuck();
             job.navSession.resetPath();
         }
+    }
+
+    /** The nearest cell on firm ground from which he gets at a block in the ground; null when there is none. */
+    private static BlockPos digStand(ServerLevel level, Vec3 from, BlockPos target) {
+        BlockPos best = null;
+        double bestScore = Double.MAX_VALUE;
+        for (BlockPos feet : BlockPos.betweenClosed(target.offset(-4, -4, -4), target.offset(4, 3, 4))) {
+            double score = H6BramPolicy.digStandScore(feet.getX() + 0.5 - from.x, feet.getY() - from.y, feet.getZ() + 0.5 - from.z);
+            if (score >= bestScore || !HpSwimPolicy.isBuildOpInReach(
+                    Math.hypot(feet.getX() - target.getX(), feet.getZ() - target.getZ()) + 0.5, target.getY() - feet.getY() - 0.5)
+                    || !level.isLoaded(feet) || !NpcNavigator.isWalkableLoaded(level, feet)) continue;
+            best = feet.immutable();
+            bestScore = score;
+        }
+        return best;
     }
 
     private static double nextStepY(List<BlockPos> path, int index, double goalY) {
@@ -2919,8 +2953,8 @@ public final class BuilderJobManager {
             }
         }
         // Scan nearby Supply Chests / Barrels within 12 blocks of the build anchor!
-        BlockPos minP = job.anchor.offset(-12, -4, -12);
-        BlockPos maxP = job.anchor.offset(12, 6, 12);
+        BlockPos minP = job.anchor.offset(-12, -12, -12);
+        BlockPos maxP = job.anchor.offset(12, 12, 12);
         for (BlockPos p : BlockPos.betweenClosed(minP, maxP)) {
             if (BUILD_OWNERSHIP_ENABLED && findOtherOwnerAt(level, p, ownerLower) != null) {
                 continue;
