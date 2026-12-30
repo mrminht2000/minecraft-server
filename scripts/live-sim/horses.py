@@ -57,8 +57,9 @@ def run_ride(sim, minutes: float = 9) -> None:
             on = "[" in rc(f"execute as {bot} on vehicle run data get entity @s Pos")
             d0, t0 = sim.dist(sim.pos(bot), sim.pos(me)), time.time()
             rc(f"humanai stance {bot} hostile {me}")
-            hit = sim.wait(lambda: sim.dist(sim.pos(bot), sim.pos(me)) < 4.5, 60)
-            rows.append({"npc": npc, "mounted": on, "from": round(d0), "reached": bool(hit), "secs": round(time.time() - t0, 1),
+            way = []
+            hit = sim.wait(lambda: (way.append([round(v) for v in sim.pos(bot) or (0, 0, 0)]) or sim.dist(sim.pos(bot), sim.pos(me)) < 4.5), 60, 1.0)
+            rows.append({"npc": npc, "mounted": on, "from": round(d0), "reached": bool(hit), "secs": round(time.time() - t0, 1), "at": [round(v) for v in p.pos], "way": way[::6],
                          "rides_on_arrival": "[" in rc(f"execute as {bot} on vehicle run data get entity @s Pos"),
                          "why": [ln.split("DISMOUNTED ", 1)[1].strip()[-60:] for ln in log.since(t0, f"DISMOUNTED {bot} ")]})
         finally:
