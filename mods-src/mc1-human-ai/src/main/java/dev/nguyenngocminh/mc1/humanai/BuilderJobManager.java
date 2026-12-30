@@ -1102,9 +1102,12 @@ public final class BuilderJobManager {
     public String setSupplyChest(MinecraftServer server, String ownerName, boolean besides) {
         ServerPlayer owner = findPlayer(server, ownerName);
         if (owner == null) return "ERR player_offline";
-        ServerLevel level = owner.level();
         BlockPos seen = WorkerContractManager.blockInSight(owner);
-        BlockPos pos = seen == null ? null : MiraStorageManager.chestBehind(level, seen); // or the sign on it
+        return nameSupplyChest(owner, seen == null ? null : MiraStorageManager.chestBehind(owner.level(), seen), besides); // or the sign on it
+    }
+
+    String nameSupplyChest(ServerPlayer owner, BlockPos pos, boolean besides) {
+        ServerLevel level = owner.level();
         if (WorkerContractManager.openChest(level, pos) == null) return "ERR no_chest_in_sight";
         String key = owner.getScoreboardName().toLowerCase(Locale.ROOT);
         String other = findOtherOwnerAt(level, pos, key);
@@ -1129,6 +1132,16 @@ public final class BuilderJobManager {
         List<SupplyChest> named = new ArrayList<>(supplyChests.getOrDefault(ownerLower, List.of()));
         if (PlayTogether.on()) supplyChests.values().forEach(named::addAll);
         return named.stream().filter(s -> s.dimId().equals(dimId)).map(SupplyChest::pos).distinct().toList();
+    }
+
+    /** The same chests in another order, or with one of them exchanged. */
+    void setSupplyOrder(String ownerLower, String dimId, List<BlockPos> order) {
+        for (Map.Entry<String, List<SupplyChest>> e : supplyChests.entrySet()) {
+            if (!PlayTogether.keepsApart(e.getKey(), ownerLower)) e.getValue().removeIf(s -> s.dimId().equals(dimId));
+        }
+        List<SupplyChest> own = supplyChests.computeIfAbsent(ownerLower, k -> new java.util.concurrent.CopyOnWriteArrayList<>());
+        order.forEach(p -> own.add(new SupplyChest(dimId, p)));
+        jobsStateDirty = true;
     }
 
     boolean forgetSupply(String ownerLower, String dimId, List<BlockPos> halves) {

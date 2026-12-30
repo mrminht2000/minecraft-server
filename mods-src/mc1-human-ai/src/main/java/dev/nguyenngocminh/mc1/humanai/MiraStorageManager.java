@@ -136,6 +136,7 @@ public final class MiraStorageManager {
         int scansCompleted = 0;
         int stacksMovedTotal = 0;
         int markedChests = -1; // not counted yet
+        Map<BlockPos, String> labels = Map.of(); // of the last complete scan
         String reportedIdle = "";
         final NpcNavigator.NavSession navSession = new NpcNavigator.NavSession();
     }
@@ -338,6 +339,11 @@ public final class MiraStorageManager {
     /** False when no sign at this chest is a label. Signs with other words are left alone. */
     boolean clearLabel(MinecraftServer server, WorkerContractManager.WorkerContract c, ServerLevel lvl, BlockPos pos) {
         boolean cleared = false;
+        MiraState known = states.get(c.id);
+        if (known != null && known.labels.containsKey(getContainerHalves(lvl, pos, lvl.getBlockState(pos)).get(0))) {
+            known.labels = new LinkedHashMap<>(known.labels);
+            known.labels.remove(getContainerHalves(lvl, pos, lvl.getBlockState(pos)).get(0));
+        }
         for (BlockPos half : getContainerHalves(lvl, pos, lvl.getBlockState(pos))) {
             SignBlockEntity sign = findSignForPos(lvl, half);
             if (sign == null) continue;
@@ -379,6 +385,25 @@ public final class MiraStorageManager {
             if (proposals.size() >= 12) break;
         }
         return "PROPOSAL " + String.join(";", proposals);
+    }
+
+    /** What the labels say, for the chests seen by the last complete scan, always in the same order. */
+    Map<BlockPos, String> labelled(String contractId) {
+        MiraState st = states.get(contractId);
+        return st == null ? Map.of() : st.labels;
+    }
+
+    private static Map<BlockPos, String> readLabels(MiraState st) {
+        Map<BlockPos, String> out = new LinkedHashMap<>();
+        st.chests.values().stream().filter(sc -> sc.toRecord().isMarkedDestination())
+                .sorted((a, b) -> comparePos(a.canonPos, b.canonPos)).forEach(sc -> {
+            List<String> words = new ArrayList<>(sc.categories);
+            sc.exactItems.forEach(item -> words.add(item.substring(item.indexOf(':') + 1)));
+            if (sc.isMisc) words.add("everything else");
+            String text = String.join(", ", words.subList(0, Math.min(3, words.size()))).replace('_', ' ');
+            out.put(sc.canonPos, text.substring(0, 1).toUpperCase(Locale.ROOT) + text.substring(1) + (words.size() > 3 ? " ..." : ""));
+        });
+        return out;
     }
 
     /** Labelled chests seen by the last complete scan; -1 before the first one. */
@@ -637,6 +662,7 @@ public final class MiraStorageManager {
                     st.lastScanDurationMs = (int) ((System.nanoTime() - st.scanStartNs) / 1_000_000L);
                     st.scansCompleted++;
                     st.markedChests = (int) st.chests.values().stream().filter(sc -> sc.toRecord().isMarkedDestination()).count();
+                    st.labels = readLabels(st);
                     st.planner = null;
                     st.phase = c.escrow.isEmpty() ? Phase.PLANNING : Phase.IDLE;
                     return;

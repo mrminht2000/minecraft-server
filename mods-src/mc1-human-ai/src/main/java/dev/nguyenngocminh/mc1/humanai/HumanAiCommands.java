@@ -60,6 +60,28 @@ public final class HumanAiCommands {
                                 .executes(ctx -> catalogClick(ctx.getSource(), p -> catalog.price(p, StringArgument.getString(ctx, "design")))))));
     }
 
+    /** The clicks in the list of an NPC's chests. Open to every player: {@link ChestDesk} looks up whose chests he may touch. */
+    private static void registerChests(CommandDispatcher<CommandSourceStack> dispatcher, ChestDesk desk) {
+        var npc = Commands.argument("npc", StringArgument.word())
+                .suggests((ctx, sb) -> net.minecraft.commands.SharedSuggestionProvider.suggest(java.util.List.of("tomas", "mira", "odette", "dorin", "bram"), sb))
+                .executes(ctx -> catalogClick(ctx.getSource(), p -> desk.open(p, StringArgument.getString(ctx, "npc"), 1)))
+                .then(Commands.literal("page").then(Commands.argument("page", IntegerArgument.integer(1))
+                        .executes(ctx -> catalogClick(ctx.getSource(), p -> desk.open(p, StringArgument.getString(ctx, "npc"), IntegerArgument.getInteger(ctx, "page"))))))
+                .then(Commands.literal("add").then(Commands.argument("role", StringArgument.word())
+                        .executes(ctx -> catalogClick(ctx.getSource(), p -> desk.add(p, StringArgument.getString(ctx, "npc"), StringArgument.getString(ctx, "role"))))));
+        for (String action : java.util.List.of("find", "up", "change", "remove", "sure")) {
+            npc.then(Commands.literal(action).then(Commands.argument("x", IntegerArgument.integer())
+                    .then(Commands.argument("y", IntegerArgument.integer())
+                            .then(Commands.argument("z", IntegerArgument.integer())
+                                    .executes(ctx -> catalogClick(ctx.getSource(), p -> desk.act(p, StringArgument.getString(ctx, "npc"), action, new net.minecraft.core.BlockPos(
+                                            IntegerArgument.getInteger(ctx, "x"), IntegerArgument.getInteger(ctx, "y"), IntegerArgument.getInteger(ctx, "z")))))))));
+        }
+        dispatcher.register(Commands.literal("chests")
+                .executes(ctx -> catalogClick(ctx.getSource(), desk::overview))
+                .then(Commands.literal("cancel").executes(ctx -> catalogClick(ctx.getSource(), desk::cancel)))
+                .then(npc));
+    }
+
     private static int catalogClick(CommandSourceStack source, java.util.function.Consumer<net.minecraft.server.level.ServerPlayer> click) {
         if (source.getPlayer() == null) return 0;
         click.accept(source.getPlayer());
@@ -68,6 +90,7 @@ public final class HumanAiCommands {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, HumanAiManager manager) {
         registerCatalog(dispatcher, manager);
+        registerChests(dispatcher, manager.getChestDesk());
         dispatcher.register(
                 Commands.literal("humanai")
                         .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
@@ -2130,6 +2153,15 @@ public final class HumanAiCommands {
                                             ctx.getSource().sendSuccess(() -> Component.literal(res), false);
                                             return res.startsWith("ERR") ? 0 : 1;
                                         }))))
+                .then(Commands.literal("chests")
+                        .then(Commands.argument("player", StringArgument.word())
+                                .then(Commands.argument("npc", StringArgument.word())
+                                        .then(Commands.argument("what", StringArgument.word())
+                                                .executes(ctx -> doReply(ctx.getSource(), wm.chestsLine(
+                                                        ctx.getSource().getServer(),
+                                                        StringArgument.getString(ctx, "player"),
+                                                        StringArgument.getString(ctx, "npc"),
+                                                        StringArgument.getString(ctx, "what"))))))))
                 .then(Commands.literal("glow")
                         .then(Commands.argument("player", StringArgument.word())
                                 .executes(ctx -> doReply(ctx.getSource(), wm.glow(
