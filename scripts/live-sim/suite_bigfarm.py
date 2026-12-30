@@ -42,7 +42,7 @@ def run(sim):
     hire(sim, p, "tomas", "freya", "tomas")
     corners(sim, p, (X1, G - 1, Z1), (X1 + 99, G - 1, Z1 + 99))
     talk(sim, p, "stranger-too-large", "@tomas start", "64x16x64 blocks at most for now")
-    corners(sim, p, (X1, G - 1, Z1), (X1 + 63, G - 1, Z1 + 63))
+    corners(sim, p, (-32, G - 1, Z1), (31, G - 1, Z1 + 63))
     stand(sim, p, -5.5, G, 22.5)
     talk(sim, p, "start", "@tomas start", "chest")
     look_at_chest(sim, p, PAY)
