@@ -29,6 +29,7 @@ from .worker_chat import (
     mentions,
     parse_companion_order,
     parse_sell_order,
+    shows_area,
     strip_tags,
 )
 
@@ -669,7 +670,7 @@ def has_it_all(message: str) -> bool:
 
 def wants_outline(message: str) -> bool:
     """ "show me", "cho xem khung", and nothing else: "show me your blueprints" is another wish."""
-    return bool(_WANTS_OUTLINE.fullmatch(_to_bram(message)))
+    return bool(_WANTS_OUTLINE.fullmatch(_to_bram(message))) or shows_area(message)
 
 
 def clears_camps(message: str) -> bool:

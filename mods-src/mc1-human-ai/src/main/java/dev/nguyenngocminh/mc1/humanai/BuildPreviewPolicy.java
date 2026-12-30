@@ -46,6 +46,37 @@ public final class BuildPreviewPolicy {
                 new double[]{maxX + 1 - minX, 0, 0}, new double[]{0, 0, maxZ + 1 - minZ}, new double[]{0, 1, 0}, 0.34);
     }
 
+    private static final double AREA_NEAR = 40.0;
+
+    /**
+     * What a player at this spot gets to see of the edges of a work area: a ring at his own height, dense around him and
+     * thin far away, and close to him also the ring on the ground, the one on top and the corners.
+     */
+    public static List<double[]> areaEdges(int[] box, double px, double py, double pz) {
+        double x0 = box[0], z0 = box[2], x1 = box[3] + 1, z1 = box[5] + 1, top = box[4] + 1;
+        double ground = Math.min(box[1] + 1.15, top), eye = Math.max(ground, Math.min(py + 1.0, top));
+        List<double[]> out = new ArrayList<>();
+        for (int side = 0; side < 4; side++) {
+            boolean alongX = side < 2;
+            double length = alongX ? x1 - x0 : z1 - z0;
+            for (int i = 0; i < length; i += 2) {
+                double x = alongX ? x0 + i : side == 2 ? x0 : x1, z = alongX ? (side == 0 ? z0 : z1) : z0 + i;
+                boolean near = Math.hypot(x - px, z - pz) <= AREA_NEAR;
+                if (near || i % 8 == 0) out.add(new double[]{x, eye, z});
+                if (!near) continue;
+                if (eye - ground > 0.5) out.add(new double[]{x, ground, z});
+                if (top - eye > 0.5) out.add(new double[]{x, top, z});
+            }
+        }
+        for (double x : new double[]{x0, x1}) {
+            for (double z : new double[]{z0, z1}) {
+                double reach = Math.hypot(x - px, z - pz) <= AREA_NEAR ? top : Math.min(top, eye + 8);
+                for (double y = ground; y <= reach; y++) out.add(new double[]{x, y, z});
+            }
+        }
+        return out;
+    }
+
     /** Where somebody shall stand: one block wide, two high. */
     public static List<double[]> standBox(int x, int y, int z) {
         return edges(new double[]{x + 0.05, y + 0.05, z + 0.05}, new double[]{0.9, 0, 0}, new double[]{0, 0, 0.9}, new double[]{0, 1.9, 0}, 0.3);

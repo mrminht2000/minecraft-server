@@ -229,6 +229,11 @@ public final class H0WorkerPolicyTest {
         int[] site = {0, 60, 0, 10, 70, 10};
         checkEq("inside_box", 0, H0WorkerPolicy.distanceToBox(10, 60, 0, site));
         checkEq("outside_box", 64, H0WorkerPolicy.distanceToBox(74, 65, -3, site));
+        int[] far = {900, 40, -300, 900, 40, -300};
+        checkEq("box_around_all", "[0, 40, -300, 900, 70, 10]",
+                java.util.Arrays.toString(H0WorkerPolicy.around(List.of(site), List.of(far))));
+        checkEq("box_around_itself", "[0, 60, 0, 10, 70, 10]", java.util.Arrays.toString(H0WorkerPolicy.around(List.of(site), List.of())));
+        checkEq("site_unchanged", 10, site[3]);
 
         // 15. Synced prices, also when kept for an owner who has not heard of the change
         String prices = "{\"dorin\":{\"blocks_per_emerald\":128},\"mira\":{\"stacks_per_emerald\": 54}}";

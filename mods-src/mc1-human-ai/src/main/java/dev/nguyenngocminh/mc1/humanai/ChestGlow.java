@@ -1,6 +1,8 @@
 package dev.nguyenngocminh.mc1.humanai;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -15,18 +17,24 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * A glowing box around chests, seen by one player only: around those just set or listed, and, while a worker waits to be
- * shown a chest, around the one the player looks at.
+ * shown a chest, around the one the player looks at. Work areas get coloured edges.
  */
 public final class ChestGlow {
 
     private static final int EVERY_TICKS = 20;
     private static final int SHOWN_TICKS = 200;
+    private static final int AREA_TICKS = 400;
     private static final int AIM_TICKS = 1200;
+    private static final int MAX_AREA_POINTS = 1500;
+    private static final Map<String, DustParticleOptions> COLORS = Map.of(
+            "field", new DustParticleOptions(0x55FF55, 1.5f), "pen", new DustParticleOptions(0xFFAA00, 1.5f),
+            "area", new DustParticleOptions(0x55FFFF, 1.5f), "tunnel", new DustParticleOptions(0xFFFFFF, 1.5f));
     private static final int MAX_CHESTS = 32;
 
     private static final class Shown {
         String dimId = "";
         List<double[]> points = List.of();
+        List<WorkerContractManager.WorkArea> areas = List.of();
         int ticks;
         int aimTicks;
         BlockPos aimedAt;
@@ -37,13 +45,19 @@ public final class ChestGlow {
 
     /** Shows these chests for ten seconds. The question which one to take is answered by that. */
     public void show(ServerPlayer player, Collection<BlockPos> chests) {
+        show(player, chests, List.of());
+    }
+
+    /** The same with the edges of these work areas, for twenty seconds. */
+    void show(ServerPlayer player, Collection<BlockPos> chests, List<WorkerContractManager.WorkArea> areas) {
         ServerLevel level = player.level();
         List<double[]> points = new ArrayList<>();
         chests.stream().filter(level::isLoaded).distinct().limit(MAX_CHESTS).forEach(pos -> points.addAll(box(level, pos)));
         Shown shown = new Shown();
         shown.dimId = dimOf(level);
         shown.points = points;
-        shown.ticks = SHOWN_TICKS;
+        shown.areas = areas;
+        shown.ticks = areas.isEmpty() ? SHOWN_TICKS : AREA_TICKS;
         players.put(player.getUUID(), shown);
     }
 
@@ -60,7 +74,15 @@ public final class ChestGlow {
             shown.ticks -= EVERY_TICKS;
             shown.aimTicks -= EVERY_TICKS;
             if (player == null || (shown.ticks <= 0 && shown.aimTicks <= 0)) return true;
-            if (shown.ticks > 0 && shown.dimId.equals(dimOf(player.level()))) draw(player, shown.points);
+            if (shown.ticks > 0 && shown.dimId.equals(dimOf(player.level()))) {
+                draw(player, shown.points);
+                int left = MAX_AREA_POINTS;
+                for (WorkerContractManager.WorkArea area : shown.areas) {
+                    List<double[]> edges = BuildPreviewPolicy.areaEdges(area.box(), player.getX(), player.getY(), player.getZ());
+                    draw(player, COLORS.get(area.kind()), edges.subList(0, Math.min(left, edges.size())));
+                    left -= Math.min(left, edges.size());
+                }
+            }
             if (shown.aimTicks > 0) {
                 BlockPos seen = WorkerContractManager.blockInSight(player);
                 BlockPos chest = seen == null ? null : MiraStorageManager.chestBehind(player.level(), seen);
@@ -73,8 +95,12 @@ public final class ChestGlow {
     }
 
     private static void draw(ServerPlayer player, List<double[]> points) {
+        draw(player, ParticleTypes.END_ROD, points);
+    }
+
+    private static void draw(ServerPlayer player, ParticleOptions particle, List<double[]> points) {
         for (double[] p : points) {
-            player.level().sendParticles(player, ParticleTypes.END_ROD, true, true, p[0], p[1], p[2], 1, 0, 0, 0, 0);
+            player.level().sendParticles(player, particle, true, true, p[0], p[1], p[2], 1, 0, 0, 0, 0);
         }
     }
 

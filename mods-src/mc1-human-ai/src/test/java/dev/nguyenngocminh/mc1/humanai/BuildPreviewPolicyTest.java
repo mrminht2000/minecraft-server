@@ -45,6 +45,16 @@ public final class BuildPreviewPolicyTest {
         check("bridge follows its slope", range(west, 1)[0] < 61 && range(west, 1)[1] > 66);
         check("bridge width", range(west, 2)[0] == 3 && range(west, 2)[1] == 11);
         check("a long bridge stays cheap", BuildPreviewPolicy.bridge(new int[]{0, 64, 0, 0, 64, 5000}).size() <= 264);
+        int[] field = {0, 63, 0, 255, 78, 255};
+        List<double[]> inside = BuildPreviewPolicy.areaEdges(field, 20, 64, 20);
+        check("a huge field stays cheap", inside.size() > 200 && inside.size() < 900);
+        check("on the edges of the field", inside.stream().allMatch(p -> p[0] == 0 || p[0] == 256 || p[2] == 0 || p[2] == 256));
+        check("all sides of it", range(inside, 0)[0] == 0 && range(inside, 0)[1] == 256 && range(inside, 2)[1] == 256);
+        check("never in the ground or above it", range(inside, 1)[0] >= 64 && range(inside, 1)[1] <= 79);
+        check("at the player's height", inside.stream().filter(p -> Math.abs(p[1] - 65) < 1e-9).count() > 100);
+        List<double[]> above = BuildPreviewPolicy.areaEdges(field, 20, 150, 20);
+        check("seen from above it is the top ring", range(above, 1)[1] == 79);
+        check("a flat area still shows", BuildPreviewPolicy.areaEdges(new int[]{0, 64, 0, 3, 64, 3}, 1, 65, 1).size() >= 8);
         System.out.println("[OK] BuildPreviewPolicyTest passed " + passed + " checks.");
     }
 }

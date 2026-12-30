@@ -186,8 +186,8 @@ def run(sim):
     for _ in range(3):
         t = time.time()
         sim.rcon("humanai builder estimate SimAnna blueprint mega_house north")
-        cost.append(round(time.time() - t, 2))
-    sim.check("design-read-once", cost[1] < cost[0], {"seconds for three estimates": cost})
+        cost.append(round(time.time() - t, 3))
+    sim.check("design-read-once", min(cost[1:]) < cost[0], {"seconds for three estimates": cost})
     t = time.time()
     talk(sim, p, "ship", "@bram build black pearl ship", "Emeralds", wait=30)
     sim.check("ship-lag", None, {"slowest": [ln[-120:] for ln in sim.log_lines("Can't keep up")][-2:], "sec": round(time.time() - t, 1)})

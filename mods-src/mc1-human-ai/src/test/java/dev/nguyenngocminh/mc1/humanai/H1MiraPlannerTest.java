@@ -52,6 +52,9 @@ public final class H1MiraPlannerTest {
 
     private static void testSignParsingAndNormalization() {
         checkEq("norm_vi", "linh tinh", H1MiraPlanner.normalizeLabel("  Linh   Tinh! "));
+        for (String rest : List.of("everything else", "Everything", "rest", "mọi thứ khác", "thứ còn lại", "do con lai")) {
+            if (!H1MiraPlanner.parseSignLabels(List.of(rest, "", "", "")).isMisc()) throw new AssertionError("not misc: " + rest);
+        }
         H1MiraPlanner.SignRule drop = H1MiraPlanner.parseSignLabels(List.of("[Đồ chung]", ""));
         check("drop_vi_detected", drop.isDropChest());
         check("drop_not_misc", !drop.isMisc());

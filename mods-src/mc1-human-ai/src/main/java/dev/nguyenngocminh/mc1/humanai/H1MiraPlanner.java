@@ -96,7 +96,8 @@ public final class H1MiraPlanner {
 
     static {
         label(DROP, List.of("drop", "drop chest", "inbox", "input", "sort me"), List.of("đồ chung", "rương chung", "chưa phân"));
-        label(MISC, List.of("misc", "miscellaneous", "other", "others", "overflow"), List.of("linh tinh", "khác", "còn lại"));
+        label(MISC, List.of("misc", "miscellaneous", "other", "others", "overflow", "everything", "everything else", "anything else", "rest"),
+                List.of("linh tinh", "khác", "còn lại", "mọi thứ khác", "thứ khác", "đồ khác", "mọi thứ còn lại", "thứ còn lại", "đồ còn lại"));
         label("wood", List.of("wood", "logs", "log", "planks", "timber"), List.of("gỗ", "ván"));
         label("stone", List.of("stone", "cobble", "cobblestone", "rock", "rocks", "granite", "deepslate"), List.of("đá"));
         label("ores", List.of("ore", "ores", "ingot", "ingots", "metal", "metals"), List.of("quặng", "kim loại"));

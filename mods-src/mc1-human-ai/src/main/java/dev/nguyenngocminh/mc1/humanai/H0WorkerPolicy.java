@@ -27,6 +27,8 @@ public final class H0WorkerPolicy {
     public static final long NO_CONTRACT_LOGOUT_MS = 4L * 60_000L;
     /** A worker this far outside the site of the contract it should serve is brought there by logout and wake. */
     public static final int WRONG_SITE_BLOCKS = 64;
+    /** So far from the edge of the site a chest for goods may stand. The pay chest and Mira's chests may stand anywhere. */
+    public static final int CHEST_REACH_BLOCKS = 128;
 
     public static String contractId(String workerType, String ownerName) {
         String typeKey = workerType == null ? "" : workerType.trim().toLowerCase(Locale.ROOT);
@@ -387,6 +389,20 @@ public final class H0WorkerPolicy {
         int dy = Math.max(0, Math.max(box[1] - y, y - box[4]));
         int dz = Math.max(0, Math.max(box[2] - z, z - box[5]));
         return Math.max(dx, Math.max(dy, dz));
+    }
+
+    /** The smallest box around all of these. */
+    public static int[] around(List<int[]> boxes, List<int[]> more) {
+        int[] out = boxes.get(0).clone();
+        for (List<int[]> some : List.of(boxes, more)) {
+            for (int[] b : some) {
+                for (int i = 0; i < 3; i++) {
+                    out[i] = Math.min(out[i], b[i]);
+                    out[i + 3] = Math.max(out[i + 3], b[i + 3]);
+                }
+            }
+        }
+        return out;
     }
 
     /** The {...} block of one worker type inside the synced price table, or "" when it is missing. */

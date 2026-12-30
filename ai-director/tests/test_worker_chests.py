@@ -8,7 +8,7 @@ from typing import Any
 from unittest.mock import patch
 
 from src.worker_chat import (
-    adds_chest, parse_forget_order,
+    adds_chest, parse_forget_order, shows_area,
     asks_about_chests, detect_worker_chat_intent, is_pay_for_all, moves_to_chest, names_material_chest, parse_place_chest, parse_same_chest, picks_chest, takes_chest_away,
 )
 from tests.test_worker_desk import RAW, WorkerCase
@@ -162,8 +162,50 @@ class TestQuestionAfterTheHire(ChestCase):
         for code, words in (("loot_table_chest", "still untouched"), ("claimed_by:P02", "someone else"), ("too_far", "too far"),
                             ("same_as_drop", "Mira empties"), ("no_chest_in_sight", "Look straight")):
             self.server.refuse = {"humanai worker usechest": f"ERR {code}"}
-            self.assertIn(words, await self.say("@dorin this one"))
+            shown = await self.say("@dorin this one")
+            self.assertIn(words, shown)
+            self.assertEqual("Mira can carry" in shown, code == "too_far", code)
         self.assertEqual(self.chests("dorin"), {})
+
+
+class TestWorkAreaGlows(ChestCase):
+    async def test_every_trade_shows_where_it_works(self) -> None:
+        await self.hire("tomas")
+        self.server.contracts["tomas-p01"]["boxes"] = [("field", (0, 63, 0, 63, 70, 63))]
+        await self.hire("dorin")
+        self.assertIn("I use no such place", await self.say("@dorin show me your area"))
+        self.server.contracts["dorin-p01"]["tunnel"] = "0,60,0,2,63,40"
+        await self.hire("odette")
+        self.server.contracts["odette-p01"]["zone"] = (0, 60, 0, 40, 70, 40)
+        for wtype, what in (("tomas", "a field"), ("dorin", "the tunnel"), ("odette", "the work area")):
+            for text in ("show me your area", "where do you work?", "cho tôi xem khu vực làm việc của bạn"):
+                self.server.log.clear()
+                shown = await self.say(f"@{wtype} {text}")
+                self.assertIn(what, shown, text)
+                self.assertIn("edges glow for you", shown, text)
+                self.assertTrue(any(f"worker glow P01 {wtype}-p01" in c for c in self.server.log), text)
+        self.assertNotIn("remove", await self.say("@dorin show me the tunnel"))
+        self.assertIn("My work area is the tunnel", await self.say("@dorin remove 1"))
+        self.assertNotIn("edges glow", await self.say("@tomas list my chests"))
+
+    async def test_her_area_is_changed_in_plain_words(self) -> None:
+        for text in ("đổi khu vực làm việc", "đổi nơi làm việc", "chuyển khu vực làm việc", "change your area", "new area"):
+            self.assertEqual(detect_worker_chat_intent(text), "expand_zone", text)
+        await self.hire("odette")
+        self.server.selection["P01"] = ("100,64,100", "130,64,130")
+        self.assertIn("Move my work to the area you marked", await self.say("@odette đổi nơi làm việc"))
+        self.assertIn("new area now", await self.say("@odette yes"))
+        self.assertEqual(self.server.contracts["odette-p01"]["zone"][:3], (100, 64, 100))
+        self.assertIn("say 'new area'", await self.say("@odette how do I change your area?"))
+
+    def test_words_for_it(self) -> None:
+        for text in ("show me your area", "highlight your work area", "show the field", "can you show me where you work?", "where is your field?",
+                     "which area do you work in?", "cho tôi xem ruộng", "hiện vùng làm việc", "highlight khu vực làm việc", "chỉ cho tôi khu bạn đang làm",
+                     "khu vực làm việc của bạn ở đâu?", "bạn làm việc ở khu nào?", "khoanh vùng ruộng cho tôi xem", "xem khu dân làng"):
+            self.assertTrue(shows_area(text), text)
+        for text in ("add this field", "remove this field", "show me your chests", "cho tôi xem rương", "xem ruong", "where are you?", "dig a tunnel north",
+                     "show me the tunnel plan costs", "new area", "this is the pen", "đào hầm", "where do you sell wheat", "chỉ bán lúa"):
+            self.assertFalse(shows_area(text), text)
 
 
 class TestSharing(ChestCase):
@@ -179,7 +221,7 @@ class TestSharing(ChestCase):
         self.assertIn("I share it with Mira", await self.say("@dorin the same chest"), "his own pay chest takes the ore too")
         self.assertEqual(self.chests("dorin"), {"pay": "15,64,-9", "output": "15,64,-9"})
 
-    async def test_a_broken_far_or_foreign_pay_chest_is_not_offered(self) -> None:
+    async def test_a_broken_or_foreign_pay_chest_is_not_offered(self) -> None:
         await self.hire("mira", player="P02")
         self.equip("mira", "P02")
         self.assertNotIn("the same as", await self.hire("dorin"))
@@ -191,7 +233,7 @@ class TestSharing(ChestCase):
         self.server.gone.clear()
         self.assertIn("the same as Tomas", await self.say("@dorin status"))
         self.server.contracts["dorin-p01"]["at"] = "900,64,900"
-        self.assertNotIn("the same as", await self.say("@dorin status"))
+        self.assertIn("the same as Tomas", await self.say("@dorin status"), "a pay chest may stand anywhere")
 
     async def test_without_a_name_it_is_the_one_most_of_them_use(self) -> None:
         for wtype, at in (("odette", "1,64,1"), ("mira", "5,64,5"), ("tomas", "5,64,5")):
