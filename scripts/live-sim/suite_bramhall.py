@@ -69,3 +69,4 @@ def run(sim):
     put(sim, PAY, ("emerald", 64), ("emerald_block", 64))
     dig(sim, p, "under-the-floor", 40, 40, 51, 49, 10, 1)
     dig(sim, p, "with-a-crust", 40, 70, 51, 79, 9, 2)
+    dig(sim, p, "far-below", 60, 40, 77, 49, 11, 6)

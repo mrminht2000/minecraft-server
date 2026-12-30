@@ -152,6 +152,8 @@ public final class H6BramPolicyTest {
         // 15. No standing still: another place to stand after three seconds near the block, the block itself after a minute
         check(H6BramPolicy.digStandScore(6, 0, 0) < H6BramPolicy.digStandScore(2, 4, 0), "along the room, not through the floor above");
         check(H6BramPolicy.digStandScore(3, 1, 0) == 3.0 && H6BramPolicy.digStandScore(3, -1, 0) == 3.0, "one step up or down is no storey");
+        check(H6BramPolicy.breaksIn(20, 6, -8) && !H6BramPolicy.breaksIn(19, 6, -8), "he breaks in after a second");
+        check(!H6BramPolicy.breaksIn(900, 9, 0) && !H6BramPolicy.breaksIn(900, 2, 13), "but only near the block");
         check(!H6BramPolicy.looksForPerch(40, 2) && H6BramPolicy.looksForPerch(60, 2) && !H6BramPolicy.looksForPerch(61, 2), "perch near by");
         check(!H6BramPolicy.looksForPerch(200, 20) && H6BramPolicy.looksForPerch(400, 20), "he may walk to a far one first");
         check(!H6BramPolicy.reachesOver(1199) && H6BramPolicy.reachesOver(1200), "the last resort");

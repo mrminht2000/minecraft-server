@@ -1992,6 +1992,8 @@ public final class BuilderJobManager {
             HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] BUILDER_REACHED_OVER {} at ({},{},{})", job.botName, next.pos.getX(), next.pos.getY(), next.pos.getZ());
             reach = true;
         }
+        // Closed in by rock on all sides, no cell to dig it from: he breaks his own way in instead of looking for one through the house above
+        reach |= next.pos.equals(job.digStandFor) && job.digStand == null && H6BramPolicy.breaksIn(stalled, hDist, vDiff);
         if (!reach) {
             moveBuilderToward(bot, pack, job, job.bridge != null ? bridgeStand(job) : next.pos);
             return;
@@ -2636,6 +2638,7 @@ public final class BuilderJobManager {
         BlockPos best = null;
         int bestColumn = 0;
         double bestScore = Double.MAX_VALUE;
+        boolean inGround = !HumanPathfinder.isPassableCell(level, target);
         for (int dx = -3; dx <= 3; dx++) {
             for (int dz = -3; dz <= 3; dz++) {
                 for (int dy = 2; dy >= -4; dy--) {
@@ -2645,7 +2648,8 @@ public final class BuilderJobManager {
                             || !isFreeForHim(level, feet) || !isFreeForHim(level, feet.above())) continue;
                     int column = columnUnder(level, feet, target);
                     if (column < 0) continue;
-                    double score = Vec3.atBottomCenterOf(feet).distanceTo(bot.position()) + column;
+                    Vec3 way = Vec3.atBottomCenterOf(feet).subtract(bot.position());
+                    double score = (inGround ? H6BramPolicy.digStandScore(way.x, way.y, way.z) : way.length()) + column;
                     if (score < bestScore && playerIn(level, bot, new AABB(feet).expandTowards(0, 1, 0).deflate(0.05)) == null) {
                         best = feet;
                         bestColumn = column;
@@ -2812,9 +2816,10 @@ public final class BuilderJobManager {
     private static BlockPos digStand(ServerLevel level, Vec3 from, BlockPos target) {
         BlockPos best = null;
         double bestScore = Double.MAX_VALUE;
-        for (BlockPos feet : BlockPos.betweenClosed(target.offset(-2, -4, -2), target.offset(2, 3, 2))) {
+        for (BlockPos feet : BlockPos.betweenClosed(target.offset(-4, -4, -4), target.offset(4, 3, 4))) {
             double score = H6BramPolicy.digStandScore(feet.getX() + 0.5 - from.x, feet.getY() - from.y, feet.getZ() + 0.5 - from.z);
-            if (score >= bestScore || !HpSwimPolicy.isBuildOpInReach(0.0, target.getY() - feet.getY() - 0.5)
+            if (score >= bestScore || !HpSwimPolicy.isBuildOpInReach(
+                    Math.hypot(feet.getX() - target.getX(), feet.getZ() - target.getZ()) + 0.5, target.getY() - feet.getY() - 0.5)
                     || !level.isLoaded(feet) || !NpcNavigator.isWalkableLoaded(level, feet)) continue;
             best = feet.immutable();
             bestScore = score;
