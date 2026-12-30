@@ -189,9 +189,9 @@ class TestChestQuestions(ChestCase):
 
     async def test_one_kind_is_named_and_lit(self) -> None:
         await self.ready(pay="0,64,-30", produce="12,64,-9", seeds="12,70,-9")
-        for text, what, line in (("where are your harvest chest", "produce", "2: the produce chest, 12, 64, -9. 15 blocks southeast".replace("southeast", "northeast")),
+        for text, what, line in (("where are your harvest chest", "produce", "2: the harvest chest, 12, 64, -9. 15 blocks southeast".replace("southeast", "northeast")),
                                  ("rương lương ở đâu?", "pay", "1: the pay chest, 0, 64, -30. 30 blocks north."),
-                                 ("where do you put the harvest?", "produce", "the produce chest"), ("show chest 1", "1", "the pay chest"),
+                                 ("where do you put the harvest?", "produce", "the harvest chest"), ("show chest 1", "1", "the pay chest"),
                                  ("find the seed chest", "seeds", "the seed chest")):
             self.server.log.clear()
             shown = await self.say(f"@tomas {text}")
@@ -202,8 +202,8 @@ class TestChestQuestions(ChestCase):
 
     async def test_the_chest_in_sight_is_named(self) -> None:
         await self.ready(pay="9,64,-9", produce="12,64,-9")
-        for look, text, want in (("9,64,-9", "is this your pay chest", "Yes, that is the pay chest"), ("12,64,-9", "is this your pay chest?", "No. That is the produce chest, number 2"),
-                                 ("12,64,-9", "rương này là rương gì?", "That is the produce chest"), ("50,64,-9", "is this your harvest chest?", "No, I do not use that chest"),
+        for look, text, want in (("9,64,-9", "is this your pay chest", "Yes, that is the pay chest"), ("12,64,-9", "is this your pay chest?", "No. That is the harvest chest, number 2"),
+                                 ("12,64,-9", "rương này là rương gì?", "That is the harvest chest"), ("50,64,-9", "is this your harvest chest?", "No, I do not use that chest"),
                                  ("50,64,-9", "do you use this chest?", "No, I do not use that chest"), ("", "whose chest is this?", "Look straight at the chest")):
             self.server.look.pop("P01", None)
             if look:

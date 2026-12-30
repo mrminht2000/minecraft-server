@@ -85,6 +85,7 @@ def run(sim):
     click(sim, p, f"chests tomas change {xyz(D)}")
     click(sim, p, "chests cancel", "No chest was chosen", "cancel")
     stand(sim, p, FREE[0] + 0.5, G, FREE[2] + 2.5, FREE)
+    p.hotbar(8)  # the wand would mark a corner
     p.click_block(*FREE)
     time.sleep(1)
     sim.check("then-a-chest-opens-again", p.screen is not None and len(places(sim)) == 3, [p.screen, places(sim)])
@@ -96,11 +97,11 @@ def run(sim):
 
     # In plain words
     talk(sim, p, "chat-all", "@tomas show me your chest", "same numbers glow")
-    talk(sim, p, "chat-harvest", "@tomas where are your harvest chest", r"produce chest, 3, 64, 20\..*beam of light")
+    talk(sim, p, "chat-harvest", "@tomas where are your harvest chest", r"harvest chest, 3, 64, 20\..*beam of light")
     look_at_chest(sim, p, A)
     talk(sim, p, "chat-is-this-pay", "@tomas is this your pay chest", "Yes, that is the pay chest")
     look_at_chest(sim, p, B)
-    talk(sim, p, "chat-is-that-pay", "@tomas is this your pay chest?", "No. That is the produce chest")
+    talk(sim, p, "chat-is-that-pay", "@tomas is this your pay chest?", "No. That is the harvest chest")
     look_at_chest(sim, p, FREE)
     talk(sim, p, "chat-not-his", "@tomas rương này là rương gì?", "do not use that chest")
     talk(sim, p, "chat-seed", "@tomas where is the seed chest?", "no such chest")

@@ -132,7 +132,7 @@ class TestForget(WorkerCase):
         self.server.knows_chest_list = False
         shown = await self.say("@tomas list my chests")
         self.assertIn("1: the pay chest at 1, 64, 1.", shown)
-        self.assertIn("2: the produce chest at 3, 64, 1.", shown)
+        self.assertIn("2: the harvest chest at 3, 64, 1.", shown)
         self.assertIn("I stop until you show me another", await self.say("@tomas remove 1"))
         self.assertIn("pay", c["chests"])
         self.assertIn("Which chest shall hold my pay?", await self.say("@tomas yes"))

@@ -35,9 +35,9 @@ public final class ChestPanelPolicy {
             case "produce" -> "Harvest";
             case "seeds" -> "Seeds";
             case "supply" -> "bram".equals(workerType) ? "Materials" : "Supplies";
-            case "output" -> "Dug-up goods";
+            case "output" -> "Output";
             case "drop" -> "Shared";
-            case "stock" -> "For sale";
+            case "stock" -> "Stock";
             default -> "Sorted goods";
         };
     }

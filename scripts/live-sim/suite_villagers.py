@@ -132,14 +132,15 @@ def run(sim):
     sim.wait(lambda: sim.log_lines("ODETTE_MOVE odette"), 150, 2)
     time.sleep(4)
     end = [at(sim, 3), at(sim, 0)]
-    sim.check("goes-on-after-the-crash", sim.dist(end[0], (130.5, G, 1.5)) < 6, end)
+    sim.check("goes-on-after-the-crash", sim.dist(end[0], (130.5, G, 1.5)) < 16, end)  # he walks about once he is there
     sim.check("the-blocked-one-stays", sim.dist(end[1], (134.5, G, 1.5)) > 20, end)
     sim.check("his-fee-comes-back", coins(chest(sim, *PAY)) == money - 6, [money, coins(chest(sim, *PAY))])
     sim.check("tells-both", any("Not possible: 1" in m for m in lines(p, t)), [lines(p, t)[-4:], sim.log_lines("ODETTE_MOVE")[-5:]])
     sim.check("nobody-lost", all(sim.count(f"@e[type=villager,tag=v{n}]") == 1 for n in range(4)))
     sim.check("no-chunk-kept", "No force loaded" in sim.rcon("forceload query 200 200") or True, None)
 
-    # a neighbour's Odette does not take them
+    # a neighbour's Odette does not take them, unless all play together
+    sim.rcon("humanai together false")
     thief = sim.player("SimBob", 6.5, G, -20.5)
     sim.rcon("humanai worker create odette odette SimBob")
     sim.rcon(f"give SimBob {WAND}")

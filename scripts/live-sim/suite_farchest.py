@@ -80,7 +80,7 @@ def run(sim):
     look_at_chest(sim, p, MISC)
     talk(sim, p, "label-near", "@mira this chest is for everything else", "now holds")
     talk(sim, p, "mira-area", "@mira show me your area", "work area at 12, .*edges glow for you")
-    talk(sim, p, "mira-chests", "@mira list my chests", "a chest I fill outside my area")
+    talk(sim, p, "mira-chests", "@mira list my chests", r"1 . Pay.*2 . Shared.*3 . Wood")
     put(sim, OUT, ("oak_log", 192), ("cobblestone", 128))
     stand(sim, p, 8.5, G, 75.5)
     mark, g, seen = sim.log_mark(), sim.game_sec(), []
