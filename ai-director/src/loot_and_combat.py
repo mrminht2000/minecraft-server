@@ -79,35 +79,38 @@ WORN_DROP_CHANCES: tuple[tuple[str, float], ...] = (
 )
 
 # The treasures a player only gets when he fought with a kit of his own that is up to them:
-# (words in the item id, combat power, grade of the armour as in combat_power.armor_grade). First match wins.
-Standing = tuple[float, int]
-BEST_NEEDS: Standing = (280.0, 3)
+# (words in the item id, combat power, grade of his armour, grade of the foe's armour, both as in combat_power.armor_grade).
+# First match wins. Netherite and Heavy Cores only come from foes in netherite; those dress like the player.
+Standing = tuple[float, int, int]
+BEST_NEEDS: Standing = (280.0, 3, 0)
+NETHERITE_NEEDS: Standing = (280.0, 3, 4)
+NOTHING: Standing = (0.0, 0, 0)
 EARNED_WITH: tuple[tuple[tuple[str, ...], Standing], ...] = (
-    (("netherite", "heavy_core", "ancient_debris", "enchanted_golden_apple", "totem_of_undying"), BEST_NEEDS),
-    (("diamond_", "trident", "mace", "shulker_shell", "heart_of_the_sea"), (170.0, 0)),
+    (("netherite", "heavy_core", "ancient_debris"), NETHERITE_NEEDS),
+    (("enchanted_golden_apple", "totem_of_undying"), BEST_NEEDS),
+    (("diamond_", "trident", "mace", "shulker_shell", "heart_of_the_sea"), (170.0, 0, 0)),
 )
 BONUS_RARER = 0.5  # what a foe's own table says about an item of EARNED_WITH counts half
 
 
 def _needs(item_id: str) -> Standing:
     name = item_id.partition("[")[0]
-    return next((needs for words, needs in EARNED_WITH if any(w in name for w in words)), (0.0, 0))
+    return next((needs for words, needs in EARNED_WITH if any(w in name for w in words)), NOTHING)
 
 
 def is_earned(item_id: str, standing: Standing) -> bool:
-    """`standing`: combat power and armour grade the fight was won with."""
-    power, grade = _needs(item_id)
-    return standing[0] >= power and standing[1] >= grade
+    """`standing`: combat power and armour grade the fight was won with, and the armour grade of the foe."""
+    return all(has >= need for has, need in zip(standing, _needs(item_id), strict=True))
 
 
 def holds_back(cfg: dict[str, Any], standing: Standing) -> bool:
-    """This foe has a treasure of the best kind, and the winner did not fight with the kit for it."""
-    return any(_needs(str(d.get("item", ""))) == BEST_NEEDS and not is_earned(str(d["item"]), standing)
+    """This foe has netherite or a Heavy Core to give, and it was not a fight for that."""
+    return any(_needs(str(d.get("item", ""))) == NETHERITE_NEEDS and not is_earned(str(d["item"]), standing)
                for d in (*cfg.get("gear_drops", []), *cfg.get("misc_drops", [])))
 
 
 def _own_chance(entry: dict[str, Any], default: float) -> float:
-    return float(entry.get("chance", default)) * (BONUS_RARER if _needs(str(entry.get("item", ""))) != (0.0, 0) else 1.0)
+    return float(entry.get("chance", default)) * (BONUS_RARER if _needs(str(entry.get("item", ""))) != NOTHING else 1.0)
 
 XP_BY_TIER = {1: 15, 2: 30, 3: 60, 4: 110, 5: 200}
 

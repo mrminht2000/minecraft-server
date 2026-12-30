@@ -14,7 +14,8 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
 from .guardrails import sanitize_player
-from .loot_and_combat import BEST_NEEDS, holds_back, pvp_defeat_xp, roll_loot_drops
+from .combat_power import Item, armor_grade
+from .loot_and_combat import Standing, holds_back, pvp_defeat_xp, roll_loot_drops
 from .worker_chat import is_consent, is_refusal
 
 if TYPE_CHECKING:
@@ -277,17 +278,19 @@ class RankMixin:
         ratio = active.built_for / max(1.0, await self.player_power(player))
         return 1.0 if ratio >= 1.0 / HIDDEN_KIT else ratio
 
-    async def _standing(self: Any, active: ActiveRoamingNpc, player: str) -> tuple[float, int]:
-        """What he fought this one with: never more than it was equipped for, so a better kit put on for the last blow earns nothing."""
+    async def _standing(self: Any, active: ActiveRoamingNpc, player: str) -> Standing:
+        """What he fought this one with: never more than it was equipped for, so a better kit put on for the last blow earns
+        nothing. And what the foe wore."""
         power, look = await self.player_power(player), self._armor_look(player)
-        return (min(power, active.built_for), min(look, active.built_look)) if active.built_for else (power, look)
+        foe = armor_grade([Item(str(spec).partition("[")[0].removeprefix("minecraft:")) for spec in active.equipment.values()])
+        return (min(power, active.built_for), min(look, active.built_look), foe) if active.built_for else (power, look, foe)
 
-    async def _hint_better_kit(self: Any, active: ActiveRoamingNpc, player: str, standing: tuple[float, int]) -> None:
+    async def _hint_better_kit(self: Any, active: ActiveRoamingNpc, player: str, standing: Standing) -> None:
         if holds_back(self.roaming_cfgs[active.npc_id], standing):
             key = f"kit_hint:{player.lower()}"
             if (await self.memory.check_cooldown(key))[0]:
                 await self.memory.set_cooldown(key, 1800)
-                await self.rcon.system_notice(player, self._msg("spoils_need_kit", npc=active.display_name, points=round(BEST_NEEDS[0])), "yellow")
+                await self.rcon.system_notice(player, self._msg("spoils_need_kit", npc=active.display_name), "yellow")
 
     async def _pay_helper(self: Any, active: ActiveRoamingNpc, player: str, portion: str) -> None:
         """Everybody beside the one who struck last: spoils of his own, straight into his hands."""

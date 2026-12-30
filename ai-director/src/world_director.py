@@ -74,6 +74,7 @@ from .loot_and_combat import (
     form_reward,
     get_entity_health,
     grant_nemesis_revenge_bonus,
+    NOTHING,
     is_earned,
     pvp_defeat_xp,
     roll_loot_drops,
@@ -4757,7 +4758,7 @@ class WorldDirector(
 
         is_pvp = active.is_bandit  # only PvP NPCs leave their worn gear behind; friendly wayfarers never do
         loot_pay, xp_pay = self._foe_pay(active)
-        standing = await self._standing(active, killer) if killer else (0.0, 0)
+        standing = await self._standing(active, killer) if killer else NOTHING
         drops = roll_loot_drops(
             cfg,
             standing=standing,

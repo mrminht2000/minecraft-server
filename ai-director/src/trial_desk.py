@@ -16,7 +16,7 @@ from typing import Any
 from .combat_harness import inspect_player_gear
 from .combat_power import TARGET_WIN, ratio_for
 from .guardrails import sanitize_player
-from .loot_and_combat import BEST_NEEDS, INSTEAD, ascension_rewards, get_entity_health
+from .loot_and_combat import BEST_NEEDS, INSTEAD, NOTHING, Standing, ascension_rewards, get_entity_health
 from .memory_store import normalize_fts_text
 from .spawn_toggle import npc_operation
 from .worker_chat import is_asking, is_consent, is_declining, is_refusal, is_trial_order, strip_tags
@@ -131,7 +131,7 @@ class ActiveAscensionTrial:
     way: str = WAVES
     place: tuple[float, float, float] | None = None
     away_since: float = 0.0
-    standing: tuple[float, int] | None = None  # the weakest kit he fought any of the foes with: it decides the prize
+    standing: Standing | None = None  # the weakest kit he fought any of the foes with, and the best armour among them: they decide the prize
 
     @property
     def last_wave(self) -> bool:
@@ -174,7 +174,8 @@ class TrialDeskMixin:
 
     async def _note_wave(self: Any, tr: ActiveAscensionTrial, until: float = 0.0) -> dict[str, Any]:
         if until:  # this wave starts again, so only the kit of the waves before it stays noted
-            tr.standing = self._trial_saves.get(tr.player.lower(), {}).get("standing")
+            before = self._trial_saves.get(tr.player.lower(), {}).get("standing") or ()
+            tr.standing = tuple(before) if len(before) == 3 else None
         save = {"player": tr.player, "tier": tr.tier, "wave": tr.wave, "way": tr.way, "until": until, "standing": tr.standing}
         self._trial_saves[tr.player.lower()] = save
         await self._save_trials()
@@ -325,14 +326,14 @@ class TrialDeskMixin:
         tr = ActiveAscensionTrial(
             trial_id=f"trial_{p.lower()}_{tier}", player=p, tier=tier, dimension=dim, remaining_npc_ids=set(),
             started_at=time.time(), plan=plan, wave=wave, way=way, place=(px, py, pz),
-            standing=tuple(resumed["standing"]) if resumed and resumed.get("standing") else None,
+            standing=tuple(resumed["standing"]) if resumed and len(resumed.get("standing") or ()) == 3 else None,
         )
         self.active_trials[tr.trial_id] = tr
         await self._hold_ground(tr, TRIAL_SEC + 60)
         if resumed:
             text = self._msg("trial_resumed", tier=_ROMAN[tier], wave=wave + 1, waves=len(plan), foes=self._wave_names(plan[wave]), **self._step(way))
         else:
-            prize = ascension_rewards(p, tier, (await self.player_power(p), self._armor_look(p)), way == TOGETHER)
+            prize = ascension_rewards(p, tier, (await self.player_power(p), self._armor_look(p), self._armor_look(p)), way == TOGETHER)  # they dress like him
             text = self._msg(
                 "trial_opens", tier=_ROMAN[tier], foes=", then ".join(self._wave_names(w) for w in plan),
                 prize=", ".join(label for _, _, label in prize),
@@ -437,7 +438,7 @@ class TrialDeskMixin:
         self._trial_fights[npc_id] = tr.player.lower()
         if act:
             now = await self._standing(act, tr.player)
-            tr.standing = (min(now[0], tr.standing[0]), min(now[1], tr.standing[1])) if tr.standing else now
+            tr.standing = (min(now[0], tr.standing[0]), min(now[1], tr.standing[1]), max(now[2], tr.standing[2])) if tr.standing else now
         if act and tr.trial_id not in self.active_trials:  # he fell or left while this one was on the way
             self.active_roaming.pop(npc_id, None)
             await self._despawn_roaming(act)
@@ -512,7 +513,7 @@ class TrialDeskMixin:
         self.active_trials.pop(tr.trial_id, None)
         await self._sweep_minions(tr)
         await self._hold_ground(tr, 0)
-        prize = ascension_rewards(tr.player, tr.tier, tr.standing or (0.0, 0), tr.way == TOGETHER)
+        prize = ascension_rewards(tr.player, tr.tier, tr.standing or NOTHING, tr.way == TOGETHER)
         save = {"player": tr.player, "tier": tr.tier, "won": True}
         self._trial_saves[tr.player.lower()] = save
         await self.memory.add_owed(tr.player, [(item, count) for item, count, _ in prize], kv={_SAVES: self._trial_saves})
