@@ -246,6 +246,7 @@ public final class HumanAiState {
     public boolean peaceful;         // came to offer a duel: a blow is an answer, not a wound
     public final Set<String> mercyFor = new HashSet<>(); // players (lowercase) it would spare in this fight
     public double soloHealth; // its health against one person, once somebody joined
+    public double crowdDamage; // how much harder it strikes since then
     public UUID sparing; // it waits while this player decides about the ransom
 
     // HT.3 / HT.4 Combat Bark & Snapshot runtime state

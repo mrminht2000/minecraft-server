@@ -20,8 +20,10 @@ public final class FightSharePolicyTest {
 
         FightSharePolicy f = new FightSharePolicy();
         f.addOwn("Ann", 12);
-        f.addAlly("Ann", 6);
-        f.addAlly("Ann", 2);
+        eq(false, f.addAlly("Ann", "Sera", 3), "a scratch by a hired fighter");
+        eq(true, f.addAlly("Ann", "Sera", 3), "now she is part of the fight");
+        eq(false, f.addAlly("Ann", "Finn", 2), "the other one not yet");
+        eq(false, f.addAlly("Ann", "Sera", 0), "a missed blow");
         f.addOther(4);
         eq("{\"bot\":\"Garrett\",\"total\":24.0,\"last\":\"Ann\",\"lastAlly\":true,\"own\":{\"Ann\":12.0},\"ally\":{\"Ann\":8.0}}",
                 f.toJson("Garrett", "Ann", true), "the report");

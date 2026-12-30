@@ -93,7 +93,7 @@ Thay vì mở socket phụ, `mc1-human-ai` ghi các dòng log có tiền tố c�
 | `DUEL_STRUCK <bot> BY <player>` | Đánh vào NPC đang mời đấu | Bắt đầu trận đấu tập |
 | `SPAR_OUT <bot> VS <player>` | Đấu tập hai chọi một: một người đã thua, người kia đánh tiếp | Chỉ để theo dõi |
 | `RACE_END <bot> VS <player> <WON\|LOST\|LEFT>` | Đua thuyền kết thúc | Thưởng lần thắng đầu mỗi ngày |
-| `FIGHT_JOINED <bot> BY <player>` | Người thứ 2 đến thứ 4 gây đủ 4 sát thương | Chỉ để theo dõi: mod đã cộng 40% máu cho NPC |
+| `FIGHT_JOINED <bot> BY <player hoặc đồng đội>` | Người thứ 2 đến thứ 4, hoặc đồng đội được thuê, gây đủ 4 sát thương | Chỉ để theo dõi: mod đã tăng máu và sát thương cho NPC (`FightSharePolicy`) |
 | `MERCY <bot> SPARES <player>` | Người chơi còn 2 tim (hoặc vừa bị chặn đòn chết) và NPC đã hứa tha | Hỏi tiền chuộc (`mercy_desk.py`) |
 | `MERCY_REFUSED` / `MERCY_BETRAYED` / `MERCY_BROKEN <bot> BY <player>` | Đánh lại lúc đang hỏi / đánh lén sau khi được tha / người khác xen vào | Đánh tiếp; 3 ngày không tha; bỏ câu hỏi |
 | `NPC_VICTORY <bot> OVER <victim>` | Bắn khi NPC giết được người chơi trong giao tranh thật | Thăng hạng **Nemesis** (`Rank + 1`), gán 1 trong 5 điểm yếu ngẫu nhiên, kích hoạt **15 phút Post-Death Grace** |

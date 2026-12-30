@@ -1,4 +1,4 @@
-"""Shares live: alone, two people (+40 % health once), a hired ally that strikes last, and the first days of a new player."""
+"""Shares live: alone, two people (twice the health once), a hired ally that strikes last, and the first days of a new player."""
 
 import json
 import time
@@ -41,7 +41,7 @@ def two(sim, p, friend):
         strike(sim, friend, "garrett")
     joined = health(sim, "Garrett")
     sim.check("one-person-no-extra-health", before == alone, [before, alone])
-    sim.check("second-person-40-percent-once", abs(joined - 1.4 * before) < 0.2, [before, joined])
+    sim.check("second-person-doubles-health-once", abs(joined - 2.0 * before) < 0.2, [before, joined])
     for _ in range(60):
         if sim.log_lines("KILLED Garrett", mark):
             break
