@@ -48,24 +48,24 @@ TRIALS: dict[int, tuple[Wave, ...]] = {
     4: (Wave(("ignis",)), Wave(("valkyr",), rest=TRIAL_REST_SEC)),
     5: (Wave(("vanguard", "acolyte")), Wave(("malrec",), rest=TRIAL_REST_SEC)),
 }
-TRIAL_WIN = {1: 0.38, 2: 0.32, 3: 0.26, 4: 0.20, 5: 0.15}  # how often a fair player alone should win
+TRIAL_WIN = {1: 0.20, 2: 0.17, 3: 0.14, 4: 0.10, 5: 0.06}  # how often a fair player alone wins; the higher, the harder
 SUPPLIED = 1.10  # combat power counts gear alone, but nobody goes into a trial without golden apples: three of them are this much more
 # Strength of each foe there; 1.0 = by the formula it alone would hold him to TRIAL_WIN. Set by measured trials.
 # Duskshot's looks high because the score counts his sword, not the bow he fights with.
 TRIAL_SHARE: dict[int, dict[str, float]] = {
-    1: {"kaelen": 0.935},
-    2: {"vanguard": 0.59, "duskshot": 0.79},
-    3: {"vanguard": 0.61, "duskshot": 0.75, "acolyte": 0.47},
-    4: {"ignis": 0.76, "valkyr": 0.73},
-    5: {"vanguard": 0.46, "acolyte": 0.46, "malrec": 0.97},
+    1: {"kaelen": 0.81},
+    2: {"vanguard": 0.52, "duskshot": 0.70},
+    3: {"vanguard": 0.54, "duskshot": 0.68, "acolyte": 0.415},
+    4: {"ignis": 0.64, "valkyr": 0.60},
+    5: {"vanguard": 0.39, "acolyte": 0.39, "malrec": 0.85},
 }
 
 # One on one: each alone, 20 s of rest between. Measured apart: the golden apples are gone when the last one comes.
 DUEL_SHARE: dict[int, dict[str, float]] = {
-    2: {"vanguard": 0.52, "duskshot": 0.72},
-    3: {"vanguard": 0.57, "duskshot": 0.73, "acolyte": 0.50},
+    2: {"vanguard": 0.455, "duskshot": 0.63},
+    3: {"vanguard": 0.50, "duskshot": 0.645, "acolyte": 0.44},
     4: TRIAL_SHARE[4],  # these two never came together
-    5: {"vanguard": 0.51, "acolyte": 0.51, "malrec": 0.84},
+    5: {"vanguard": 0.43, "acolyte": 0.43, "malrec": 0.79},
 }
 
 WAVES, DUEL, TOGETHER = "waves", "duel", "together"

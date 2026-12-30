@@ -194,11 +194,11 @@ flowchart TD
 
   | Trial | Diễn biến | Mục tiêu thắng khi đánh một mình |
   |---|---|---|
-  | I | Kaelen; còn 55% máu thì gọi **1** hồn ma | 38% |
-  | II | Vanguard; còn nửa máu (hoặc đã ngã) thì Duskshot vào | 32% |
-  | III | Vanguard, rồi Duskshot và Acolyte | 26% |
-  | IV | Ignis, nghỉ `20s`, Valkyr | 20% |
-  | V | Vanguard và Acolyte, nghỉ `20s`, Malrec | 15% |
+  | I | Kaelen; còn 55% máu thì gọi **1** hồn ma | 20% |
+  | II | Vanguard; còn nửa máu (hoặc đã ngã) thì Duskshot vào | 17% |
+  | III | Vanguard, rồi Duskshot và Acolyte | 14% |
+  | IV | Ignis, nghỉ `20s`, Valkyr | 10% |
+  | V | Vanguard và Acolyte, nghỉ `20s`, Malrec | 6% |
 
   - **Mở**: `!trial [bậc]`, Valen, Orin (đang ở gần, hoặc mời bằng thư), hay `@god open the trial here` / "mở trial ở đây". Trước trận nói rõ diễn biến và phần thưởng.
   - **Địa điểm** là chỗ người chơi đứng. Người mở xem bán kính `12` khối (`humanai arena`): dung nham, vực, nước, quá chật thì từ chối và chỉ cách sửa. Có nhà hoặc giường trong `24` khối thì khuyên đi xa hơn; "start trial anyway" để vẫn đánh.
