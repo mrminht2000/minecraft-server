@@ -63,7 +63,10 @@ public final class HumanAiCommands {
     /** The clicks in the list of an NPC's chests. Open to every player: {@link ChestDesk} looks up whose chests he may touch. */
     private static void registerChests(CommandDispatcher<CommandSourceStack> dispatcher, ChestDesk desk) {
         var npc = Commands.argument("npc", StringArgument.word())
-                .suggests((ctx, sb) -> net.minecraft.commands.SharedSuggestionProvider.suggest(java.util.List.of("tomas", "mira", "odette", "dorin", "bram"), sb))
+                .suggests((ctx, sb) -> {
+                    for (String name : ChestDesk.TYPES) if (name.startsWith(sb.getRemainingLowerCase())) sb.suggest(name);
+                    return sb.buildFuture();
+                })
                 .executes(ctx -> catalogClick(ctx.getSource(), p -> desk.open(p, StringArgument.getString(ctx, "npc"), 1)))
                 .then(Commands.literal("page").then(Commands.argument("page", IntegerArgument.integer(1))
                         .executes(ctx -> catalogClick(ctx.getSource(), p -> desk.open(p, StringArgument.getString(ctx, "npc"), IntegerArgument.getInteger(ctx, "page"))))))

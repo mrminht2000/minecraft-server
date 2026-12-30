@@ -27,7 +27,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class ChestDesk {
 
-    private static final List<String> TYPES = List.of("mira", "tomas", "odette", "dorin", "bram");
+    static final List<String> TYPES = List.of("mira", "tomas", "odette", "dorin", "bram");
 
     /** One chest: `text` says what for, with its turn when several do the same. */
     record Entry(int number, BlockPos pos, List<String> roles, String text) {
