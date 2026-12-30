@@ -7,6 +7,7 @@ import time
 import unittest
 from pathlib import Path
 
+from src.log_watcher import LogEvent
 from tests.fakes import FakeRcon, default_rcon_replies, make_director
 
 
@@ -24,11 +25,11 @@ class TestA3AntiFarm(unittest.IsolatedAsyncioTestCase):
             finally:
                 await mem.close()
 
-    async def test_trial_clear_cooldown_blocks_repeat_farm_and_conflict(self) -> None:
+    async def test_trial_repeats_pay_nothing_and_foes_are_not_taken_from_another_trial(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             director, mem, rcon, _ = await make_director(Path(td))
             try:
-                # Clear Tier 1 once -> cooldown set -> 2nd & 3rd attempts rejected!
+                # Clear Tier 1 once -> its reward rests -> the 2nd and 3rd win pay nothing
                 await director.start_ascension_trial("P01", requested_tier=1)
                 self.assertEqual(len(director.active_trials), 1)
                 act = director.active_roaming["kaelen"]
@@ -36,11 +37,13 @@ class TestA3AntiFarm(unittest.IsolatedAsyncioTestCase):
                 await director._drop_roaming_loot(act, "P01")
                 self.assertEqual(len(director.active_trials), 0)
 
-                # 2nd and 3rd attempts blocked by 24h cooldown
-                await director.start_ascension_trial("P01", requested_tier=1)
-                self.assertEqual(len(director.active_trials), 0)
-                await director.start_ascension_trial("P01", requested_tier=1)
-                self.assertEqual(len(director.active_trials), 0)
+                for _ in range(2):
+                    await director.start_ascension_trial("P01", requested_tier=1)
+                    self.assertEqual(len(director.active_trials), 1)
+                    rcon.log.clear()
+                    await director.handle_log_event(LogEvent("npc_killed", "P01", "Kaelen|FULL"))
+                    self.assertEqual(len(director.active_trials), 0)
+                    self.assertFalse([c for c in rcon.log if c.startswith(("give ", "xp add")) or "summon minecraft:item" in c])
 
                 # Unlock Tier 2 & 3 for P01 & P02 and verify overlapping roster conflict is rejected
                 await mem.record_ascension_clear("P01", 2)

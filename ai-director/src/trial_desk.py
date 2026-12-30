@@ -288,10 +288,6 @@ class TrialDeskMixin:
         if tier > highest + 1:
             await refuse("ascension_locked")
             return
-        ok_cd, wait_s = await self.memory.check_cooldown(f"trial:{p.lower()}:{tier}")
-        if not ok_cd:
-            await refuse("ascension_cooldown", time=f"{wait_s // 3600}h {(wait_s % 3600) // 60 + 1}m")
-            return
         foes = [n for w in trial_plan(tier, DUEL) for n in w.foes]
         if way == TOGETHER and len(foes) < 2:
             await refuse("trial_one_foe")
@@ -332,6 +328,8 @@ class TrialDeskMixin:
         await self._hold_ground(tr, TRIAL_SEC + 60)
         if resumed:
             text = self._msg("trial_resumed", tier=_ROMAN[tier], wave=wave + 1, waves=len(plan), foes=self._wave_names(plan[wave]), **self._step(way))
+        elif rests := await self._reward_rests(p, tier):
+            text = self._msg("trial_opens_unpaid", tier=_ROMAN[tier], foes=", then ".join(self._wave_names(w) for w in plan), time=rests)
         else:
             prize = ascension_rewards(p, tier, (await self.player_power(p), self._armor_look(p), self._armor_look(p)), way == TOGETHER)  # they dress like him
             text = self._msg(
@@ -347,6 +345,11 @@ class TrialDeskMixin:
             await refuse("ascension_no_ground")
             return
         await self.rcon.command(f"execute at {p} run playsound minecraft:event.raid.horn master @a[distance=..48] ~ ~ ~ 0.9 0.9")
+
+    async def _reward_rests(self: Any, player: str, tier: int) -> str:
+        """How long this trial pays the player nothing, "" when it pays. It can be fought as often as he likes."""
+        ready, wait = await self.memory.check_cooldown(f"trial:{player.lower()}:{tier}")
+        return "" if ready else f"{wait // 3600}h {(wait % 3600) // 60 + 1}m"
 
     def _friend_hint(self: Any, tier: int) -> str:
         """Alone nobody won trial V all at once in 20 measured fights. It stays that hard; he should know."""
@@ -464,6 +467,10 @@ class TrialDeskMixin:
         paid, so a crash in between costs a piece of gear instead of giving it twice."""
         if not active.trial_id:
             return verdicts
+        tr = self.active_trials.get(active.trial_id)
+        if tr and await self._reward_rests(tr.player, tr.tier):  # nobody earns anything from a trial that rests
+            active.paid_today.update(player.lower() for player, _, _ in verdicts)
+            return [(verdicts[0][0], "none", 0.0)]
         out = []
         for player, portion, credit in verdicts:
             key = f"trial_gear:{player.lower()}:{active.npc_id}"
@@ -513,6 +520,10 @@ class TrialDeskMixin:
         self.active_trials.pop(tr.trial_id, None)
         await self._sweep_minions(tr)
         await self._hold_ground(tr, 0)
+        if rests := await self._reward_rests(tr.player, tr.tier):
+            self._trial_saves.pop(tr.player.lower(), None)
+            await self._save_trials()
+            return self._msg("trial_won_unpaid", player=tr.player, tier=_ROMAN[tr.tier], time=rests), 64, tr.player
         prize = ascension_rewards(tr.player, tr.tier, tr.standing or NOTHING, tr.way == TOGETHER)
         save = {"player": tr.player, "tier": tr.tier, "won": True}
         self._trial_saves[tr.player.lower()] = save

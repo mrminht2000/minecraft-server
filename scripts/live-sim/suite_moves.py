@@ -116,6 +116,12 @@ def play(sim, rc, eyes, log, lane, name, npc, moves, runs, save):
         kept = [at for at, seen in list(shown.items())[:12] if seen[-1] == 0 and "passed" not in rc(f"execute in minecraft:{lane.dim} if block {at[0]} {at[1]} {at[2]} minecraft:air")]
         lasting = [at for at, seen in shown.items() if seen[-1] != 0
                    and "passed" in rc(f"execute in minecraft:{lane.dim} if block {at[0]} {at[1]} {at[2]} minecraft:air")]
+        if kept:            # an NPC may put out its fire with water or stop a fall with it; that runs dry by itself
+            names = ("water", "cobweb", "oak_planks", "powder_snow", "snow", "fire", "lava", "frosted_ice", "campfire")
+            out["was"] = {str(at): next((n for n in names if "passed" in rc(f"execute in minecraft:{lane.dim} if block {at[0]} {at[1]} {at[2]} minecraft:{n}")), "?")
+                          for at in kept}
+            time.sleep(14)
+            kept = [at for at in kept if "passed" not in rc(f"execute in minecraft:{lane.dim} if block {at[0]} {at[1]} {at[2]} minecraft:air")]
         for what, bad in (("blocks in the world", kept), ("blocks left at the client", lasting)):
             if bad:
                 out["problems"].append(f"{what}: {bad[:4]}")

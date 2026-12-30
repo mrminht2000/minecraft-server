@@ -205,6 +205,31 @@ class TestTrials(unittest.IsolatedAsyncioTestCase):
         self.assertFalse((await self.mem.check_cooldown("trial:p01:1"))[0])
         self.assertEqual(len(await self.mem.get_owed()), 3)
 
+    async def test_a_trial_can_be_fought_at_once_again_but_pays_nothing(self) -> None:
+        await self.d.start_ascension_trial("P01", 1)
+        await self.kill("Kaelen")
+        paid, clears = await self.mem.get_reputation("P01"), await self.mem.get_ascension("P01")
+        _, wait = await self.mem.check_cooldown("trial:p01:1")
+        for _ in range(2):
+            self.rcon.log.clear()
+            await self.d.start_ascension_trial("P01", 1)
+            self.assertEqual(self.foes(), {"kaelen"})
+            self.assertTrue(self.said("No prize, no spoils this time: the reward rests for"))
+            self.assertFalse(self.said("Spire Armor Trim"))
+            await self.kill("Kaelen")
+            self.assertFalse(self.d.active_trials)
+            self.assertTrue(self.said("P01 beat Trial I again."))
+            self.assertFalse([c for c in self.rcon.log if c.startswith(("give ", "xp add")) or "summon minecraft:item" in c or "experience_orb" in c])
+        self.assertEqual(await self.mem.get_reputation("P01"), paid)
+        self.assertEqual(await self.mem.get_ascension("P01"), clears)
+        self.assertEqual(await self.mem.count_unclaimed_bounties("P01"), 1)
+        self.assertLessEqual((await self.mem.check_cooldown("trial:p01:1"))[1], wait, "a win that pays nothing starts no new wait")
+        self.assertEqual(self.d._trial_saves, {})
+        await self.mem.set_cooldown("trial:p01:1", 0)
+        await self.d.start_ascension_trial("P01", 1)
+        await self.kill("Kaelen")
+        self.assertTrue(self.said("give P01 minecraft:spire_armor_trim_smithing_template 1"), "rested: it pays again")
+
     async def test_place_is_judged_and_the_answer_says_what_to_do(self) -> None:
         for look, words in (
             ("open=430 drop=0 lava=5 water=0 built=0 beds=0", "lava beside you"),
