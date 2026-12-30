@@ -7,7 +7,6 @@ from suite_bramdig import level
 from worklib import G, beside, calm, chest, fill, ground, look_at_chest, merchants, put, stand, talk
 
 PAY = (10, G, 4)
-STORE = ((38, G, 44), (38, G, 46), (38, G, 48), (38, G, 50))
 
 
 def hall(sim, x1, z1, x2, z2, deep):
@@ -21,10 +20,11 @@ def hall(sim, x1, z1, x2, z2, deep):
 
 def dig(sim, p, cid, x1, z1, x2, z2, deep, crust):
     hall(sim, x1, z1, x2, z2, deep)
-    for at in STORE[1:]:
+    store = [(x2 - dx, G, z2 - dz) for dx in (1, 2) for dz in (1, 2)]  # in the hall, within 12 blocks of the lowest corner
+    for at in store[1:]:
         sim.rcon(f"setblock {at[0]} {at[1]} {at[2]} barrel")
     top, blocks = G - 1 - crust, (x2 - x1 + 2) * (z2 - z1 + 2) * (deep - crust)
-    quote = level(sim, p, cid, (x2 + 1, G - deep - 1, z2 + 1), (x1, top, z1), STORE[0])
+    quote = level(sim, p, cid, (x2 + 1, G - deep - 1, z2 + 1), (x1, top, z1), store[0])
     stand(sim, p, x1 - 4.5, G, z1 + 4.5)
     mark, t = sim.log_mark(), sim.game_sec()
     up, visits, was_down, track, last = 0.0, 0, False, [], t
@@ -38,11 +38,11 @@ def dig(sim, p, cid, x1, z1, x2, z2, deep, crust):
                 was_down = not high
                 track.append([round(now - t), *(round(v, 1) for v in at)])
             last = now
-            if "IDLE" in job(sim).upper():
+            if "IDLE" in (state := job(sim).upper()) or "PAUSED" in state:
                 break
             sim.wait(lambda: False, 0.4, 0.4)
     sec = round(sim.game_sec() - t)
-    stone = sum(chest(sim, *c)["cobblestone"] for c in STORE)
+    stone = sum(chest(sim, *c)["cobblestone"] for c in store)
     left = sum(not sim.is_block(x, y, z, "air") for x in (x1, (x1 + x2) // 2, x2) for y in (top, G - deep) for z in (z1, z2))
     jumps = len(sim.log_lines("BUILDER_PERCH", mark)) + len(sim.log_lines("BUILDER_NAV_BLINK", mark))
     sim.check(f"{cid}-done", "IDLE" in job(sim).upper() and left == 0, {"blocks": blocks, "cobble": stone, "sec": sec, "quote": quote, "left": left, "job": job(sim)[:200]})
@@ -52,8 +52,6 @@ def dig(sim, p, cid, x1, z1, x2, z2, deep, crust):
     said = re.search(r"([\d.]+) min", quote or "")
     sim.check(f"{cid}-in-time", said is not None and sec < 60 * float(said[1]) * 1.5 + 60, [sec, quote])
     sim.rcon("humanai builder cancel Bram")
-    for c in STORE:
-        sim.rcon(f"data remove block {c[0]} {c[1]} {c[2]} Items")
 
 
 def run(sim):
