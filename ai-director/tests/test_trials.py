@@ -12,7 +12,7 @@ from unittest.mock import AsyncMock, patch
 from src.combat_power import FOLLOW_AT, npc_power, ratio_for
 from src.log_watcher import LogEvent, parse_line_event
 from src.loot_and_combat import run_tactical_combat_tick
-from src.trial_desk import SUPPLIED, TRIAL_SHARE, TRIAL_WAITS_SEC, TRIAL_WIN, trial_tier, trial_way
+from src.trial_desk import TRIAL_SHARE, TRIAL_WAITS_SEC, TRIAL_WIN, trial_tier, trial_way
 from src.worker_chat import is_trial_order
 from src.world_director import ActiveRoamingNpc
 from tests.fakes import FakeRcon, default_rcon_replies, make_director
@@ -249,7 +249,7 @@ class TestTrials(unittest.IsolatedAsyncioTestCase):
         await self.unlock(3)
         self.kit = (100.0, 2)
         await self.d.start_ascension_trial("P01", 4, message="in waves")
-        self.assertTrue(self.said("The finest prizes need diamond armour and combat power 250."))
+        self.assertTrue(self.said("The finest prizes need diamond armour and combat power 280."))
         self.assertFalse(self.said("Netherite Upgrade Template"), "nothing is promised that he will not get")
         await self.kill("Ignis")
         self.kit = (329.0, 4)
@@ -292,7 +292,7 @@ class TestTrials(unittest.IsolatedAsyncioTestCase):
         await self.tick(21)
         for nid in ("ignis", "valkyr"):  # one is a boss, the other only hard: the trial makes them equal
             group = self.d.roaming_cfgs[nid]["difficulty"]
-            self.assertAlmostEqual(npc_power(FOLLOW_AT, group, share=self.shares[nid]) / FOLLOW_AT, SUPPLIED * TRIAL_SHARE[4][nid] * ratio_for(TRIAL_WIN[4]), 2)
+            self.assertAlmostEqual(npc_power(FOLLOW_AT, group, share=self.shares[nid]) / FOLLOW_AT, TRIAL_SHARE[4][nid] * ratio_for(TRIAL_WIN[4]), 2)
         for won in (True, False):
             await self.d.handle_log_event(LogEvent("match_report", "system", json.dumps({"bot": "Valkyr", "player": "P01", "won": won})))
         self.assertEqual(await self.mem.recent_results("P01"), [])

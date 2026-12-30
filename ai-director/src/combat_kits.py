@@ -107,7 +107,8 @@ def _score(cfg: dict[str, Any], step: tuple[int, int], tune: float = 0.0) -> flo
             prot += protection
     dps = weapon_dps(*_split(weapon_at(cfg["equipment"]["mainhand"], weapon_step)), pvp_damage(cfg, weapon_step) - 1.0)
     health = pvp_health(cfg) * (1 + tune) + 8.0 * _apples(cfg, weapon_step)
-    return power_of(dps * (1 + tune) ** 2, health, armor, toughness, prot)
+    # Weaker blows also leave a player time to heal: at -30 % people won 80 % instead of 67 %, as if a tenth more was missing
+    return power_of(dps * (1 + tune) ** 2, health, armor, toughness, prot) * (1 + tune / 3)
 
 
 def pvp_health(cfg: dict[str, Any]) -> float:

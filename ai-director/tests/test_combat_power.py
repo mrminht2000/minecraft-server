@@ -23,8 +23,8 @@ DIAMOND = kit("diamond", 3, "diamond_sword", 4, 3)
 class TestPower(unittest.TestCase):
     def test_known_kits(self) -> None:
         for name, k, want in (
-            ("iron", IRON, 100), ("iron+", kit("iron", 2, "iron_sword", 2, 2), 142), ("diamond", DIAMOND, 281),
-            ("bare diamond", kit("diamond", 0, "diamond_sword", 0, 3), 162), ("netherite", kit("netherite", 4, "netherite_sword", 5, 5), 394),
+            ("iron", IRON, 100), ("iron+", kit("iron", 2, "iron_sword", 2, 2), 149), ("diamond", DIAMOND, 322),
+            ("bare diamond", kit("diamond", 0, "diamond_sword", 0, 3), 172), ("netherite", kit("netherite", 4, "netherite_sword", 5, 5), 471),
         ):
             self.assertAlmostEqual(kit_power(*k), want, delta=2, msg=name)
 
@@ -40,7 +40,7 @@ class TestPower(unittest.TestCase):
                 self.assertGreater(win_chance(power, npc_power(power, group)), win_chance(base, npc_power(base, group)))
 
     def test_targets(self) -> None:
-        for power, medium in ((100, 0.52), (281, 0.58), (394, 0.60)):
+        for power, medium in ((100, 0.51), (322, 0.58), (471, 0.60)):
             self.assertAlmostEqual(win_chance(power, npc_power(power, "medium")), medium, delta=0.01)
         for group, win in (("easy", 0.70), ("hard", 0.45), ("boss", 0.35)):
             self.assertAlmostEqual(win_chance(FOLLOW_AT, npc_power(FOLLOW_AT, group)), win, delta=0.001)

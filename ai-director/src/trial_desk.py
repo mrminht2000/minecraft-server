@@ -49,23 +49,22 @@ TRIALS: dict[int, tuple[Wave, ...]] = {
     5: (Wave(("vanguard", "acolyte")), Wave(("malrec",), rest=TRIAL_REST_SEC)),
 }
 TRIAL_WIN = {1: 0.20, 2: 0.17, 3: 0.14, 4: 0.10, 5: 0.06}  # how often a fair player alone wins; the higher, the harder
-SUPPLIED = 1.10  # combat power counts gear alone, but nobody goes into a trial without golden apples: three of them are this much more
 # Strength of each foe there; 1.0 = by the formula it alone would hold him to TRIAL_WIN. Set by measured trials.
 # Duskshot's looks high because the score counts his sword, not the bow he fights with.
 TRIAL_SHARE: dict[int, dict[str, float]] = {
-    1: {"kaelen": 0.81},
-    2: {"vanguard": 0.52, "duskshot": 0.70},
-    3: {"vanguard": 0.54, "duskshot": 0.68, "acolyte": 0.415},
-    4: {"ignis": 0.64, "valkyr": 0.60},
-    5: {"vanguard": 0.39, "acolyte": 0.39, "malrec": 0.85},
+    1: {"kaelen": 0.88},
+    2: {"vanguard": 0.50, "duskshot": 0.67},
+    3: {"vanguard": 0.52, "duskshot": 0.67, "acolyte": 0.40},
+    4: {"ignis": 0.56, "valkyr": 0.62},
+    5: {"vanguard": 0.36, "acolyte": 0.36, "malrec": 0.75},
 }
 
 # One on one: each alone, 20 s of rest between. Measured apart: the golden apples are gone when the last one comes.
 DUEL_SHARE: dict[int, dict[str, float]] = {
-    2: {"vanguard": 0.455, "duskshot": 0.63},
-    3: {"vanguard": 0.50, "duskshot": 0.645, "acolyte": 0.44},
+    2: {"vanguard": 0.44, "duskshot": 0.61},
+    3: {"vanguard": 0.48, "duskshot": 0.62, "acolyte": 0.42},
     4: TRIAL_SHARE[4],  # these two never came together
-    5: {"vanguard": 0.43, "acolyte": 0.43, "malrec": 0.79},
+    5: {"vanguard": 0.40, "acolyte": 0.40, "malrec": 0.75},
 }
 
 WAVES, DUEL, TOGETHER = "waves", "duel", "together"
@@ -110,7 +109,7 @@ def trial_plan(tier: int, way: str = WAVES) -> tuple[Wave, ...]:
 def foe_share(tier: int, npc_id: str, difficulty: str, way: str = WAVES) -> float:
     """`share` for build_loadout: it knows only the target of the NPC's own group, a trial has its own."""
     share = (DUEL_SHARE if way == DUEL and tier in DUEL_SHARE else TRIAL_SHARE)[tier][npc_id]
-    return SUPPLIED * share * ratio_for(TRIAL_WIN[tier]) / ratio_for(TARGET_WIN[difficulty])
+    return share * ratio_for(TRIAL_WIN[tier]) / ratio_for(TARGET_WIN[difficulty])
 
 
 @dataclass

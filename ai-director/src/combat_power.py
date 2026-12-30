@@ -3,7 +3,7 @@
 power = sqrt(damage per second x effective health). It predicts the measured fights (2,792 of them, see
 SIM_WIN_*): the odds depend on the ratio of the two powers only. Iron armour without enchantments, an iron sword
 and a shield are 100. A player's power is his gear alone: golden apples, totems and potions he carries change nothing. The
-better the gear, the more of them people bring; GEAR_GROWTH stands for the usual supply (one in iron, two in diamond).
+better the gear, the more of them people bring; GEAR_GROWTH stands for the usual supply (one in iron, three in diamond, five in netherite).
 """
 
 from __future__ import annotations
@@ -17,11 +17,11 @@ SIM_WIN_A = -2.10
 SIM_WIN_B = 6.24
 TARGET_WIN = {"easy": 0.70, "medium": 0.58, "hard": 0.45, "boss": 0.35}
 FOLLOW = 0.96  # an opponent follows this share of the player's growth, so a better kit always pays
-FOLLOW_AT = 281.0  # diamond, Protection III, Sharpness IV: here the targets hold exactly
+FOLLOW_AT = 322.0  # diamond, Protection III, Sharpness IV: here the targets hold exactly
 FORM_LIMIT = 0.08
 _REF_HIT = 9.0  # a typical blow, for what armour lets through
 _HEALTH = 28.0
-GEAR_GROWTH = 1.15
+GEAR_GROWTH = 1.3
 
 _PIECES = ("helmet", "chestplate", "leggings", "boots")
 # material -> armour points per piece, toughness per piece, durability factor
