@@ -469,14 +469,18 @@ class WorldDirector(
         self.active_world_event: ActiveWorldEvent | None = None
         self.last_world_event_at: float = 0.0
         self.roaming_spawn_times: dict[str, float] = {}
+        self.friendly_roaming_spawn_times: dict[str, float] = {}
         self.special_spawn_times: dict[str, float] = {}
         self.roaming_retry_after: dict[str, float] = {}
+        self.friendly_roaming_retry_after: dict[str, float] = {}
         self.special_retry_after: dict[str, float] = {}
         self.player_last_seen_at: dict[str, float] = {}
         self.player_joined_at: dict[str, float] = {}
         self.player_last_spawn_was_nemesis: dict[str, bool] = {}
         self._last_global_roaming_spawn_at: float = 0.0
+        self._last_global_friendly_roaming_spawn_at: float = 0.0
         self._last_global_special_spawn_at: float = 0.0
+        self._last_bell_xz: tuple[float, float] | None = None
         self.first_player_seen_at: float = 0.0
         self.priority_special_queue: list[str] = []
         self.role_retaliation_cd: dict[str, float] = {}
@@ -602,6 +606,17 @@ class WorldDirector(
             if was_nemesis is not None:
                 self.player_last_spawn_was_nemesis[mk] = was_nemesis
 
+    def _mark_friendly_roaming_spawn_clock(self, player: str, ts: float, *, set_global: bool = True) -> None:
+        """Track friendly roaming NPCs (e.g. Rowan) separately from the 20m PvP roaming clock."""
+        if set_global:
+            self._last_global_friendly_roaming_spawn_at = ts
+        if not player or player.lower() in {"unknown", "mob", "env", "system"}:
+            return
+        for member in self._cluster_members_for(player):
+            mk = member.lower()
+            self.friendly_roaming_spawn_times[mk] = ts
+            self.player_last_seen_at[mk] = ts
+
     def _mark_special_spawn_clock(self, player: str, ts: float, *, set_global: bool = True) -> None:
         if set_global:
             self._last_global_special_spawn_at = ts
@@ -623,6 +638,7 @@ class WorldDirector(
         for k in stale_keys:
             self.player_last_seen_at.pop(k, None)
             self.roaming_spawn_times.pop(k, None)
+            self.friendly_roaming_spawn_times.pop(k, None)
             self.special_spawn_times.pop(k, None)
             self.player_last_spawn_was_nemesis.pop(k, None)
 
@@ -633,10 +649,12 @@ class WorldDirector(
             "spawn_clocks",
             {
                 "roaming": self.roaming_spawn_times,
+                "friendly_roaming": self.friendly_roaming_spawn_times,
                 "special": self.special_spawn_times,
                 "last_seen": self.player_last_seen_at,
                 "last_nemesis": self.player_last_spawn_was_nemesis,
                 "global_roaming": self._last_global_roaming_spawn_at,
+                "global_friendly_roaming": self._last_global_friendly_roaming_spawn_at,
                 "global_special": self._last_global_special_spawn_at,
             },
         )
@@ -646,12 +664,16 @@ class WorldDirector(
         raw = await self.memory.get_kv("spawn_clocks")
         if isinstance(raw, dict):
             self.roaming_spawn_times = {str(k).lower(): float(v) for k, v in (raw.get("roaming") or {}).items()}
+            self.friendly_roaming_spawn_times = {
+                str(k).lower(): float(v) for k, v in (raw.get("friendly_roaming") or {}).items()
+            }
             self.special_spawn_times = {str(k).lower(): float(v) for k, v in (raw.get("special") or {}).items()}
             self.player_last_seen_at = {str(k).lower(): float(v) for k, v in (raw.get("last_seen") or {}).items()}
             self.player_last_spawn_was_nemesis = {
                 str(k).lower(): bool(v) for k, v in (raw.get("last_nemesis") or {}).items()
             }
             self._last_global_roaming_spawn_at = float(raw.get("global_roaming") or 0.0)
+            self._last_global_friendly_roaming_spawn_at = float(raw.get("global_friendly_roaming") or 0.0)
             self._last_global_special_spawn_at = float(raw.get("global_special") or 0.0)
         self._prune_offline_spawn_clocks(ts)
 
@@ -731,8 +753,36 @@ class WorldDirector(
         due = await self._list_due_roaming_groups(now, eligible_players)
         return due[0] if due else None
 
+    async def _list_due_friendly_roaming_groups(
+        self,
+        now: float,
+        eligible_players: list[str],
+    ) -> list[tuple[list[str], str, float]]:
+        """Return overdue clusters for friendly roaming NPCs (Rowan) on a dedicated 40m clock."""
+        if not eligible_players:
+            return []
+        if self._last_global_friendly_roaming_spawn_at > 0.0 and (now - self._last_global_friendly_roaming_spawn_at) < 60.0:
+            return []
+        pos_subset = {p: self.player_positions[p] for p in eligible_players if p in self.player_positions}
+        if not pos_subset:
+            return []
+        base_interval = 2400.0
+        due: list[tuple[float, list[str], str, float]] = []
+        for group in cluster_players(pos_subset, radius=96.0):
+            if self._group_in_retry_backoff(group, self.friendly_roaming_retry_after, now):
+                continue
+            last_ts = self._group_recent_clock(group, self.friendly_roaming_spawn_times)
+            cand_pool = self._eligible_group_members(group)
+            chosen_p = random.choice(cand_pool if cand_pool else group)
+            if last_ts > 0.0 and (now - last_ts) < base_interval:
+                continue
+            overdue = (now - base_interval) if last_ts <= 0.0 else ((now - last_ts) - base_interval)
+            due.append((overdue, group, chosen_p, base_interval))
+        due.sort(key=lambda item: item[0], reverse=True)
+        return [(grp, cp, eff_iv) for _, grp, cp, eff_iv in due]
+
     async def _maybe_spawn_roaming_npc(self, now: float) -> bool:
-        """Try overdue eligible clusters in order; failed groups back off 5m without updating spawn clock."""
+        """Pass 1: PvP NPCs on the 20m clock. Pass 2: friendly NPCs (Rowan) on their separate 40m clock."""
         cand_roam = [
             p
             for p, (_, _, _, pdim) in self.player_positions.items()
@@ -745,34 +795,57 @@ class WorldDirector(
         )
         if not self._can_spawn_roaming(roam_group_cnt, npc_needed=1):
             return False
-        eligible_roam: list[str] = []
-        near_bell: set[str] = set()
+        pvp_eligible: list[str] = []
+        friendly_eligible: list[str] = []
         for cp in cand_roam:
             prot, reason = await self._is_player_protected_from_pvp_spawn(cp, now)
             if reason.startswith(("sanctuary_bell", "peace")):
-                near_bell.add(cp)
-            elif prot:
-                continue
-            eligible_roam.append(cp)
-        if not eligible_roam:
+                friendly_eligible.append(cp)
+            elif not prot:
+                pvp_eligible.append(cp)
+                friendly_eligible.append(cp)
+        if not pvp_eligible and not friendly_eligible:
             return False
-        due_groups = await self._list_due_roaming_groups(now, eligible_roam)
-        for grp, chosen_p, _eff_iv in due_groups:
-            eligible_in_grp = self._eligible_group_members(grp)
-            if eligible_in_grp:
+
+        # Pass 1: PvP roaming NPCs (dedicated 20m clock; players near a Bell do not consume or back off this clock)
+        if pvp_eligible:
+            due_pvp = await self._list_due_roaming_groups(now, pvp_eligible)
+            for grp, chosen_p, _eff_iv in due_pvp:
+                eligible_in_grp = self._eligible_group_members(grp)
+                if eligible_in_grp:
+                    ordered_cands = [chosen_p] if chosen_p in eligible_in_grp else []
+                    rest = [m for m in eligible_in_grp if m not in ordered_cands]
+                    random.shuffle(rest)
+                    ordered_cands.extend(rest)
+                else:
+                    ordered_cands = [chosen_p]
+                non_bell_cands = [
+                    cand_p for cand_p in ordered_cands if not await self._is_player_near_bell(cand_p, now)
+                ]
+                if not non_bell_cands:
+                    continue
+                for cand_p in non_bell_cands:
+                    if await self.spawn_roaming_near_player(cand_p, now=now, friendly_only=False):
+                        self._clear_spawn_retry_backoff(grp, self.roaming_retry_after)
+                        return True
+                self._mark_spawn_retry_backoff(grp, self.roaming_retry_after, now, 300.0)
+
+        # Pass 2: Friendly roaming NPCs (Rowan) on their separate 40m clock (allowed near Bells and during peace)
+        if friendly_eligible and self._can_spawn_roaming(roam_group_cnt, npc_needed=1):
+            due_friendly = await self._list_due_friendly_roaming_groups(now, friendly_eligible)
+            for grp, chosen_p, _eff_iv in due_friendly:
+                eligible_in_grp = self._eligible_group_members(grp)
+                if not eligible_in_grp:
+                    continue
                 ordered_cands = [chosen_p] if chosen_p in eligible_in_grp else []
                 rest = [m for m in eligible_in_grp if m not in ordered_cands]
                 random.shuffle(rest)
                 ordered_cands.extend(rest)
-            else:
-                ordered_cands = [chosen_p]
-            for cand_p in ordered_cands:
-                # A Bell keeps PvP NPCs away, not the friendly ones
-                friendly_only = cand_p in near_bell or await self._is_player_near_bell(cand_p, now)
-                if await self.spawn_roaming_near_player(cand_p, now=now, friendly_only=friendly_only):
-                    self._clear_spawn_retry_backoff(grp, self.roaming_retry_after)
-                    return True
-            self._mark_spawn_retry_backoff(grp, self.roaming_retry_after, now, 300.0)
+                for cand_p in ordered_cands:
+                    if await self.spawn_roaming_near_player(cand_p, now=now, friendly_only=True):
+                        self._clear_spawn_retry_backoff(grp, self.friendly_roaming_retry_after)
+                        return True
+                self._mark_spawn_retry_backoff(grp, self.friendly_roaming_retry_after, now, 300.0)
         return False
 
     def _count_active_roaming_encounters(self) -> int:
@@ -1539,6 +1612,8 @@ class WorldDirector(
         max_d: float,
         tag: str,
         attempts: int = 6,
+        preferred_angle: float | None = None,
+        angle_spread: float = math.pi,
     ) -> tuple[float, float, float] | None:
         """Repeatedly test candidate spots so NPCs ONLY spawn on open solid ground:
         - NEVER on tree leaves, logs, planks, fences, roofs, water, or lava
@@ -1547,7 +1622,10 @@ class WorldDirector(
         - In Nether: strictly inside cavern floor (32 <= y <= 116), never bedrock roof or lava
         """
         for _ in range(attempts):
-            angle = random.uniform(0, 2 * math.pi)
+            if preferred_angle is not None:
+                angle = preferred_angle + random.uniform(-angle_spread, angle_spread)
+            else:
+                angle = random.uniform(0, 2 * math.pi)
             dist = random.uniform(min_d, max_d)
             sx = int(px + math.cos(angle) * dist)
             sz = int(pz + math.sin(angle) * dist)
@@ -2324,6 +2402,8 @@ class WorldDirector(
         resp = await self.rcon.command(
             f"execute in {dim} positioned {x:.0f} {y:.0f} {z:.0f} run locate poi minecraft:meeting"
         )
+        m_pos = re.search(r"at\s*\[\s*(-?\d+)\s*,\s*[^,\]]+\s*,\s*(-?\d+)\s*\]", resp or "")
+        self._last_bell_xz = (float(m_pos.group(1)), float(m_pos.group(2))) if m_pos else None
         m = re.search(r"\((\d+) blocks? away\)", resp or "")
         if m:
             return float(m.group(1))
@@ -3933,6 +4013,7 @@ class WorldDirector(
             and not cfg.get("companion_only", False)
             and cfg.get("dimension", "minecraft:overworld") == dim
             and (not cfg.get("biomes") or self._biome_matches(biome_id, cfg["biomes"]))
+            and (forced_id or friendly_only or cfg.get("is_bandit", True))
         ]
         if not forced_id:
             all_candidates = await self.choose_opponent(player, all_candidates)
@@ -4055,10 +4136,14 @@ class WorldDirector(
                     second.offered = player
                     await self.rcon.command(f"humanai peaceful {second.mc_name} true")
         if act:
-            is_nem_spawn = cfg["id"] in nem_ids
             self.npc_last_spawned_at[cfg["id"]] = cur_now
-            self._last_spawn_was_nemesis = is_nem_spawn
-            self._mark_roaming_spawn_clock(player, cur_now, set_global=True, was_nemesis=is_nem_spawn)
+            if cfg.get("is_bandit", True):
+                is_nem_spawn = cfg["id"] in nem_ids
+                self._last_spawn_was_nemesis = is_nem_spawn
+                self._mark_roaming_spawn_clock(player, cur_now, set_global=True, was_nemesis=is_nem_spawn)
+            else:
+                is_nem_spawn = False
+                self._mark_friendly_roaming_spawn_clock(player, cur_now, set_global=True)
             await self.memory.set_kv("npc_last_spawned_at", self.npc_last_spawned_at)
             await self._persist_spawn_clocks(cur_now)
             log.info("Fair-spawn selected '%s' in biome=%s (nemesis=%s)", cfg["id"], biome_id, is_nem_spawn)
@@ -4114,33 +4199,61 @@ class WorldDirector(
         tag = f"mc1_npc_{npc_id}"
         probe_tag = f"mc1_probe_{npc_id}"
 
-        # Step 1: Invisible marker probe finds guaranteed clean open ground (with outer base-edge scout fallback!)
+        # Step 1: Invisible marker probe finds guaranteed clean open ground (with outer base-edge scout fallback
+        # and away-from-Bell retries before skipping!)
+        need_bell_check = bool(cfg.get("is_bandit", True) and not trial_id and not ignore_bell)
+        base_edge_scout = False
+        epos: tuple[float, float, float] | None = None
         await self.rcon.command(f"kill @e[tag={probe_tag}]")
         await self.rcon.command(
             f'execute in {dim} run summon minecraft:marker {sx} {sy} {sz} {{Tags:["{probe_tag}","mc1_probe"]}}'
         )
-        epos = await self._place_on_safe_ground(dim, px, py, pz, min_d, max_d, probe_tag)
-        base_edge_scout = False
-        if not epos and dim == "minecraft:overworld" and cfg.get("allow_water_spawn"):
-            # Ocean-native NPCs (e.g. Captain Thalassa) can spawn smoothly on open ocean surface!
-            ang = random.uniform(0.0, math.tau)
-            r_ocean = random.uniform(22.0, 34.0)
-            epos = (px + math.cos(ang) * r_ocean, max(63.0, py), pz + math.sin(ang) * r_ocean)
-        if not epos and dim == "minecraft:overworld" and ascension_tier == 0 and not spar_player:
-            # Anti-Spawn-Proofing: if player's base is slabbed/walled, scout camps outside the outer perimeter!
-            epos = await self._place_on_safe_ground(dim, px, py, pz, 38, 62, probe_tag)
-            base_edge_scout = epos is not None
-        await self.rcon.command(f"kill @e[tag={probe_tag}]")
-        if not epos:
-            log.info("Skipped spawning roaming NPC '%s' (no clean open ground near %s)", npc_id, player)
-            return None
-
-        ex, ey, ez = epos
-        if cfg.get("is_bandit", True) and not trial_id and not ignore_bell:
-            bell_dist = await self._nearest_bell_distance(dim, ex, ey, ez)
-            if bell_dist is not None and bell_dist <= BELL_SPAWN_RADIUS:
-                log.info("Skipped spawning '%s': a Bell stands %.0f blocks from the spot.", npc_id, bell_dist)
+        try:
+            epos = await self._place_on_safe_ground(dim, px, py, pz, min_d, max_d, probe_tag)
+            if not epos and dim == "minecraft:overworld" and cfg.get("allow_water_spawn"):
+                # Ocean-native NPCs (e.g. Captain Thalassa) can spawn smoothly on open ocean surface!
+                ang = random.uniform(0.0, math.tau)
+                r_ocean = random.uniform(22.0, 34.0)
+                epos = (px + math.cos(ang) * r_ocean, max(63.0, py), pz + math.sin(ang) * r_ocean)
+            if not epos and dim == "minecraft:overworld" and ascension_tier == 0 and not spar_player:
+                # Anti-Spawn-Proofing: if player's base is slabbed/walled, scout camps outside the outer perimeter!
+                epos = await self._place_on_safe_ground(dim, px, py, pz, 38, 62, probe_tag)
+                base_edge_scout = epos is not None
+            if not epos:
+                log.info("Skipped spawning roaming NPC '%s' (no clean open ground near %s)", npc_id, player)
                 return None
+
+            ex, ey, ez = epos
+            if need_bell_check:
+                bell_dist = await self._nearest_bell_distance(dim, ex, ey, ez)
+                if bell_dist is not None and bell_dist <= BELL_SPAWN_RADIUS:
+                    last_bell_dist = bell_dist
+                    clear_spot: tuple[float, float, float] | None = None
+                    for retry_i in range(4):
+                        bell_xz = self._last_bell_xz
+                        if bell_xz is not None and (px != bell_xz[0] or pz != bell_xz[1]):
+                            away_angle: float | None = math.atan2(pz - bell_xz[1], px - bell_xz[0])
+                            spread = math.pi / 2.5 if retry_i < 2 else math.pi / 1.5
+                        else:
+                            away_angle = None
+                            spread = math.pi
+                        cand = await self._place_on_safe_ground(
+                            dim, px, py, pz, min_d, max_d, probe_tag,
+                            attempts=3, preferred_angle=away_angle, angle_spread=spread,
+                        )
+                        if not cand:
+                            continue
+                        cdist = await self._nearest_bell_distance(dim, cand[0], cand[1], cand[2])
+                        if cdist is None or cdist > BELL_SPAWN_RADIUS:
+                            clear_spot = cand
+                            break
+                        last_bell_dist = cdist
+                    if clear_spot is None:
+                        log.info("Skipped spawning '%s': a Bell stands %.0f blocks from the spot.", npc_id, last_bell_dist)
+                        return None
+                    ex, ey, ez = clear_spot
+        finally:
+            await self.rcon.command(f"kill @e[tag={probe_tag}]")
         if base_edge_scout and cfg.get("is_bandit", True):
             compass = compass_direction(ex - px, ez - pz)
             dist_m = int(math.hypot(ex - px, ez - pz))
@@ -4321,7 +4434,10 @@ class WorldDirector(
         await self._cast_arrives(active)
         await self._promise_mercy(active, player)
         if not spar_player:
-            self._mark_roaming_spawn_clock(player, time.time(), set_global=True)
+            if cfg.get("is_bandit", True):
+                self._mark_roaming_spawn_clock(player, time.time(), set_global=True)
+            else:
+                self._mark_friendly_roaming_spawn_clock(player, time.time(), set_global=True)
             await self._persist_spawn_clocks()
         log.info(
             "Spawned adaptive NPC '%s' (FakePlayer=%s, style=%s, %s, gearTier=%d, power=%.0f, form=%+.3f, tune=%+.3f, player=%s, adapt=Lv.%d, nemesis=%d, squad=%s) at %.0f, %.0f, %.0f",
