@@ -520,7 +520,7 @@ _CHEST_WORDS_ONLY = _CHEST_NOUN | _CHEST_ASKS | frozenset((
     # everything around it
     "me us i you your yours my mine our the a an all of to for in at on is are was were am be do does did have has use uses used using take takes put puts keep store "
     "please can could would will want need let lets like know tell now again right here there this that these those it its and or with from hey ok okay so then "
-    "number no one ones each every kind kinds type types position positions location locations place places exactly also still belong belongs whose who "
+    "number one ones each every kind kinds type types position positions location locations place places exactly also still belong belongs whose who "
     "toi minh em anh chi ban nguoi bac ong co ta tui bon cua cho vao de voi va la o day do kia nay ay cai chiec cac nhung may tat ca toan bo het moi so vi tri ke "
     "duoc khong ai a ha vay the di nhe nha giup lam on xin hay voi dang dung xai su nhung nhe nua lai roi thi phai co sach danh ly"
 ).split()) | frozenset(f"{_NAMES}|{_CREW_NAMES}".split("|"))
@@ -551,7 +551,9 @@ def chest_question(message: str, work: str = "") -> ChestQuestion | None:
                 else "supply" if goods.startswith(("suppl", "material", "seed", "vat")) or goods == "hat giong" else work)
         return ChestQuestion("role", role) if role else ChestQuestion("all")
     words = plain.split()
-    if not _CHEST_NOUN & set(words) or any(w not in _CHEST_WORDS_ONLY and not re.fullmatch(r"\d{1,2}", w) for w in words):
+    nouns = set(re.findall(r"\w+", text)) if _strip_vi(text) != text else set(words) - {"hom", "hop"}
+    if not (_CHEST_NOUN | {"rương", "hòm", "hộp", "thùng"}) & nouns or any(  # "hôm nay" is no "hòm"
+            w not in _CHEST_WORDS_ONLY and not re.fullmatch(r"\d{1,2}", w) for w in words):
         return None
     if "ruong" in words and _strip_vi(text) == text and len(set(words) - _CHEST_ASKS - {"ruong"}) == 0:
         return None  # "xem ruong" without accents may be a field

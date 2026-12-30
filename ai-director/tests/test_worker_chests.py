@@ -226,7 +226,7 @@ class TestChestQuestions(ChestCase):
         for text, kind, role in (
             ("show me your chest", "all", ""), ("manage chests", "all", ""), ("what chests do you have?", "all", ""), ("hiện các rương", "all", ""),
             ("where are your harvest chest", "role", "produce"), ("where do you take your pay from?", "role", "pay"), ("rương nào là rương lương", "role", "pay"),
-            ("is this your pay chest", "this", "pay"), ("đây có phải rương lương không?", "this", "pay"), ("rương này của ai?", "this", ""), ("tìm rương số 3", "number", ""),
+            ("is this your pay chest", "this", "pay"), ("đây có phải rương lương không?", "this", "pay"), ("rương này của ai?", "this", ""), ("tìm rương số 3", "number", ""), ("cái hòm này của ai?", "this", ""), ("ruong luong o dau", "role", "pay"),
         ):
             q = chest_question(text, "produce")
             self.assertIsNotNone(q, text)
@@ -235,7 +235,7 @@ class TestChestQuestions(ChestCase):
         for text in ("this is the pay chest", "use this chest", "rương này", "remove this chest", "what chests are best", "this chest is for wood", "place a chest here",
                      "can you use this chest?", "this chest too", "đổi rương này", "where is the treasure chest?", "put the harvest in this chest", "where should I put the chest?",
                      "sell everything in the chest", "show me your area", "where are you?", "rương này để hạt giống", "take your chest away", "đừng dùng rương vật liệu này", "xem ruộng",
-                     "xem ruong", "is this chest ok for wheat", "this one?", "rương này được không", "the pay chest is empty", "what is in the chest?", "đây là rương lương"):
+                     "xem ruong", "hôm nay có việc gì không", "hom nay co viec gi khong", "hôm nay bạn làm gì", "is this chest ok for wheat", "this one?", "rương này được không", "the pay chest is empty", "what is in the chest?", "đây là rương lương"):
             self.assertIsNone(chest_question(text, "produce"), text)
 
 
