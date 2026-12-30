@@ -210,7 +210,7 @@ public final class HumanAiController {
         if ((state.policy.useWaterMlg || state.isCompanion)
                 && state.waterCooldownTicks == 0
                 && !bot.level().dimension().equals(net.minecraft.world.level.Level.NETHER)
-                && (bot.isOnFire() || (bot.fallDistance > 4.0f && !bot.onGround()))) {
+                && (bot.isOnFire() || (bot.fallDistance > 4.0f && !bot.onGround() && !bot.isPassenger()))) { // his horse takes the fall
             int waterSlot = findHotbarItem(bot, Items.WATER_BUCKET);
             if (waterSlot >= 0) {
                 BlockPos feet = bot.blockPosition();
