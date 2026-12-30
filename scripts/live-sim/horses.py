@@ -23,7 +23,7 @@ def run_horses(sim, minutes: float = 14) -> None:
 
 
 def run_ride(sim, minutes: float = 14) -> None:
-    """Across real land: he starts forty blocks away on his horse and wants to fight somebody who stands still."""
+    """Across real land: he starts thirty blocks away (beyond 42 he looks for nobody) on his horse and wants to fight somebody who stands still."""
     prepare(sim)
     rc, eyes, log = rcon(), Eyes(sim), LogTail(sim.log_path)
     eyes.start(), log.start()
@@ -51,7 +51,7 @@ def run_ride(sim, minutes: float = 14) -> None:
                 rows.append({"npc": npc, "end": "no_spawn"})
                 continue
             p.pos = tuple(at)
-            rc(f"spreadplayers {x + 40 * math.cos(a):.0f} {z + 40 * math.sin(a):.0f} 0 6 false {bot}")
+            rc(f"spreadplayers {x + 32 * math.cos(a):.0f} {z + 32 * math.sin(a):.0f} 0 6 false {bot}")
             if k % 2:
                 remount(rc, bot)
             else:
@@ -74,6 +74,6 @@ def run_ride(sim, minutes: float = 14) -> None:
         time.sleep(3)
     sim.check("rides", len(rows) >= 5, rows)
     for name, arm in (("horse", True), ("foot", False)):
-        done = [r for r in rows if r.get("mounted") == arm and 20 < r["from"] < 60]
+        done = [r for r in rows if r.get("mounted") == arm and 20 < r["from"] <= 42]
         sim.check(name, None, {"n": len(done), "reached": sum(r["reached"] for r in done), "secs": sorted(r["secs"] for r in done if r["reached"]),
                                "still_mounted": sum(r["reached"] and r["rides_on_arrival"] for r in done)})
