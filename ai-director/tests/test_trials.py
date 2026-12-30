@@ -214,7 +214,7 @@ class TestTrials(unittest.IsolatedAsyncioTestCase):
             self.rcon.log.clear()
             await self.d.start_ascension_trial("P01", 1)
             self.assertEqual(self.foes(), {"kaelen"})
-            self.assertTrue(self.said("No prize, no spoils this time: the reward rests for"))
+            self.assertTrue(self.said("No prize, no spoils this time: the reward rests for 24h 0m") or self.said("the reward rests for 23h 59m"))
             self.assertFalse(self.said("Spire Armor Trim"))
             await self.kill("Kaelen")
             self.assertFalse(self.d.active_trials)

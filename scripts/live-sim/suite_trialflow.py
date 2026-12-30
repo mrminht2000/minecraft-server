@@ -123,14 +123,19 @@ def one(sim, p) -> None:
     sim.check("one-again-unpaid", "No prize, no spoils" in got, got)
     if comes(sim, "Kaelen"):
         time.sleep(4)
-        sim.rcon("clear SimAnna minecraft:golden_apple")
-        t, xp = time.time(), sim.rcon("experience query SimAnna points") + sim.rcon("experience query SimAnna levels")
+        for old in ("clear SimAnna minecraft:golden_apple", "clear SimAnna minecraft:spire_armor_trim_smithing_template",
+                    "kill @e[type=item]", "kill @e[type=experience_orb]"):       # what the first win left
+            sim.rcon(old)
+        time.sleep(1)
+
+        def owns() -> dict:
+            return {"bag": re.findall(r'id: "minecraft:(\w+)"', sim.rcon("data get entity SimAnna Inventory")), "on the ground": sim.count("@e[type=item]"),
+                    "orbs": sim.count("@e[type=experience_orb]"), "xp": sim.rcon("experience query SimAnna points") + sim.rcon("experience query SimAnna levels")}
+        t, before = time.time(), owns()
         kill(sim, "Kaelen", "SimAnna")
         sim.check("one-again-won", bool(sim.wait(lambda: heard(p, t, "beat Trial I again"), 20)), p.heard_since(t)[-5:])
         time.sleep(2)
-        sim.check("one-again-nothing", "Found" not in sim.rcon("clear SimAnna minecraft:golden_apple 0") + sim.rcon("clear SimAnna minecraft:spire_armor_trim_smithing_template 0")
-                  .replace("Found 1 ", "") and not sim.count("@e[type=item]")
-                  and xp == sim.rcon("experience query SimAnna points") + sim.rcon("experience query SimAnna levels"), p.heard_since(t)[-4:])
+        sim.check("one-again-nothing", owns() == before, [before, owns()])
 
 
 def two(sim, p) -> None:

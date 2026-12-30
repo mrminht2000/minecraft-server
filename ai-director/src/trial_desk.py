@@ -349,7 +349,8 @@ class TrialDeskMixin:
     async def _reward_rests(self: Any, player: str, tier: int) -> str:
         """How long this trial pays the player nothing, "" when it pays. It can be fought as often as he likes."""
         ready, wait = await self.memory.check_cooldown(f"trial:{player.lower()}:{tier}")
-        return "" if ready else f"{wait // 3600}h {(wait % 3600) // 60 + 1}m"
+        hours, minutes = divmod(wait // 60 + 1, 60)
+        return "" if ready else f"{hours}h {minutes}m"
 
     def _friend_hint(self: Any, tier: int) -> str:
         """Alone nobody won trial V all at once in 20 measured fights. It stays that hard; he should know."""
