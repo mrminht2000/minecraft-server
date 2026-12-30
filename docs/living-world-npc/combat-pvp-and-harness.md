@@ -48,6 +48,28 @@ flowchart TD
 - Hiệu ứng của Vexia, Malakor, Ignis, Malrec và lời gọi quái của Kaelen, Ignis, Malrec đi qua `humanai warn` (dòng log `BIG_MOVE`): NPC đứng yên giơ tay `1s`, action-bar nói phải làm gì, sau đó chỉ người còn trong `5.5` khối bị trúng. Chỉ bắt đầu khi người chơi ở trong `5` khối.
 - Gây `15%` máu tối đa trong lúc lấy đà thì đòn bị phá. Hai đòn mạnh cách nhau ít nhất `3s`.
 
+### 2.4c Chiêu mạnh ở nửa sau trận (`SignaturePolicy.java`, `SignatureMoves.java`)
+Từ `55%` máu trở xuống, NPC có thêm chiêu riêng, cách nhau `18s`, không dùng trong đấu tập. Mỗi chiêu: NPC hô một câu, action-bar nói phải làm gì, đứng lấy đà `0.7–1.2s` (gây `25%` máu tối đa thì phá được), rồi mới đánh vào chỗ đã đánh dấu. Tắt bằng `MC1_SIGNATURE_MOVES=false`.
+
+| Chiêu | NPC | Diễn ra | Tránh thế nào |
+|---|---|---|---|
+| Gọi bão | ai cầm Trident (Corvus, Thalassa) | mưa và sấm trong `45s`, mở hai chiêu dưới đây | |
+| Lướt Trident | như trên, khi có bão | lao thẳng tới chỗ người chơi đứng | bước sang bên |
+| Sét | như trên, khi có bão; cũng đánh vào người vừa trúng Trident | ba vòng tia lửa, `1s` sau sét đánh | chạy khỏi vòng |
+| Trời giáng | ai cầm Mace (Ignis, Malrec, Talon, NPC học được Mace) | Wind Charge đẩy lên, lượn bằng Elytra, dừng nửa giây rồi giáng xuống | chạy khỏi vòng lửa; hụt thì NPC choáng `1.8s` |
+| Mưa lava | Ignis, Malakor | năm chỗ có lửa, `1s` sau lava rơi xuống và đọng `2s` | đứng vào khoảng trống |
+| Vùi tuyết | Bjorn | tuyết bột phủ một vùng, gây lạnh và chậm | chạy khỏi vòng; đồ da chống lạnh |
+| Nanh đất | Kaelen, Morrigan | một hàng nanh chạy về phía người chơi | bước khỏi hàng |
+| Hố hút | Valkyr, Malrec | kéo mọi người vào giữa rồi nổ | chạy ra ngoài, lực kéo yếu hơn chạy nhanh |
+| Mưa tên | Vexia, Kiana, Duskshot | tên rơi xuống một vòng tròn | chạy khỏi vòng |
+| Bão cát | Zahir | cơn lốc đuổi chậm, làm mù và hất lên | tránh đường nó đi |
+| Bãi độc | Sylas | bốn vùng độc trong `3s` | rời chỗ xanh |
+
+- **Cân bằng**: né chiêu làm người chơi mất nhịp đánh, nên NPC nào khó lên rõ rệt thì mặc đồ nhẹ hơn theo `moves_factor` trong `roaming_npcs.yaml` (đo bằng các bài `sigon*` và `sigoff*`). Tắt chiêu thì hệ số này cũng tắt.
+- **Không để lại gì**: lava, tuyết, mưa và tia sét chỉ được gửi cho client ở gần, server không đặt khối nào. Nhà không cháy, server tắt giữa chừng cũng không sót. Nanh và tên là thực thể thật, mang thẻ `mc1_move`, chỉ gây hại cho người trong trận và bị xóa khi hết chiêu.
+- Sát thương dùng loại của game (`lava`, `freeze`, `lightning_bolt`, ...) nên Fire Resistance, giáp và totem vẫn có tác dụng.
+- Log: `SIGNATURE <bot> <chiêu> at <người chơi>`, trúng thì `PVP_SKILL <bot> <chiêu> target=`.
+
 ### 2.5 Shield-Bait, Hit-Selecting & Squad Frontline Swap (Peel)
 - **Axe Shield-Break**: Khi đối thủ giơ khiên ở `<= 4.6m` → tự đổi rìu (`ItemTags.AXES`) chém vỡ khiên (`shieldDisabledTargetTicks = 100`) rồi lập tức đổi kiếm/chùy dồn sát thương.
 - **Squad Peel**: Khi đồng đội cùng `squadId` đang rút lui (`retreatTicks > 0`) hoặc `< 45% HP`, NPC tuyến đầu tự đổi hướng lao chắn giữa người chơi và đồng đội để câu thời gian cho đồng đội ăn Golden Apple hoặc được Cleric hồi máu.
@@ -183,5 +205,7 @@ Ngăn chặn hoàn toàn tình trạng người chơi treo máy / chạy farm t�
 
 - **Bậc** (`pvp_ranks`): Recruit (nhóm Dễ), Warrior (+ Vừa), Veteran (+ Khó, lực chiến từ 190), Legend (+ Boss, từ 280). Lên bậc cần 2, 3, 3 trận thắng nhóm tương ứng; thắng cùng người khác tính theo phần sát thương tự gây. Không tụt bậc. Lần đầu chạy, bậc lấy từ `match_history`. Trial và đấu tập không tính.
 - **Ai xuất hiện**: rút nhóm theo tỉ lệ thắng 10 trận gần nhất, rồi mới áp dụng vùng, giờ, thời gian chờ và Nemesis bên trong nhóm. Thua 2 trận liền: 1 giờ chỉ có NPC thân thiện tới, lần sau nhóm dễ hơn một nấc. Boss chỉ gọi thách đấu từ xa (`accept` trong 1 phút). Crimson Hunt, tổ đội và phục kích dùng cùng luật, không có boss.
+- **Gặp được nhau (`src/arrival_desk.py`)**: NPC PvP xuất hiện cách `45–80` khối rồi **tự đi tới** người chơi (`humanai quarry`). Người đang đi bộ thì NPC xuất hiện ở phía trước. Người đang lướt Elytra hoặc phi ngựa nhanh hơn `9` khối/giây thì chưa ai tới, và không mất lượt. Hai bên lạc nhau (cách `110` khối trong `15s`, hoặc `2` phút chưa gặp) thì NPC về và `1` phút sau có người khác, tối đa `4` lần liền. Boss gọi thách đấu mà không ai trả lời thì chỉ mất `5` phút. `!npc pvp` cho biết còn bao lâu và điều gì đang ngăn họ tới.
+- **Mười bước**: NPC chào xong thì đứng lại. Ở trong vòng `10` khối quá hai lần độ kiên nhẫn của NPC (khoảng `10–45s`), hoặc tới sát hơn, thì NPC đánh. Bước ra xa hơn thì NPC không đuổi, và bỏ đi sau `2` phút. Người đang được bảo vệ (AFK, vừa chết, được yên một giờ, gần Bell) không bị đánh trước.
 - **Tha mạng**: xem bảng `mercy` trong tài liệu giao thức. Món đồ chuộc nằm trong `kv_state` (`pvp_ransom:<người chơi>`); thẻ `mc1_ransom_<mã>` trên người chơi được lưu cùng túi đồ, nên sau khi server bị kill vẫn biết món đồ đang ở đâu.
 - **Phần thưởng**: sát thương của mình + một nửa của đồng minh thuê: từ 35% đủ, 10–35% một nửa, dưới 10% một ít. Đồng minh ra đòn cuối cũng tính.

@@ -38,6 +38,12 @@ def run(sim):
     time.sleep(1)
     text = book(sim, "SimAnna")
     sim.check("design", p.books == 2 and all(w in text for w in ("53 x 20, 23 high", "blocks", "Apprentice", "Grandmaster", "Materials", "/catalog pictures old_trading_hall")), text[:1500])
+    p.command("catalog open colosseum")
+    time.sleep(1)
+    big = book(sim, "SimAnna")
+    sim.check("buttons-before-the-numbers", 0 < big.find("[Show pictures]") < big.find("[All designs]") < big.find(" high") < big.find("Apprentice"), big[:900])
+    p.command("catalog open old_trading_hall")
+    time.sleep(1)
     fees = [int(n) for n in re.findall(r"(\d+) Emeralds", text)]
     sim.check("three-prices", len(fees) == 3 and fees == sorted(fees), fees)
 

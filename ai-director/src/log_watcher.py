@@ -167,6 +167,12 @@ def parse_line_event(line: str) -> LogEvent | None:
         m_cat = re.match(r"^CATALOG_PRICE\s+([A-Za-z0-9_]+)\s+([a-z0-9_-]{1,64})$", payload)
         if m_cat:
             return LogEvent("catalog_price", m_cat.group(1), m_cat.group(2))
+        m_ppl = re.match(r"^CATALOG_PEOPLE\s+([A-Za-z0-9_]+)$", payload)
+        if m_ppl:
+            return LogEvent("catalog_people", m_ppl.group(1), "")
+        m_tac = re.match(r"^ALLY_TACTIC\s+([A-Za-z0-9_]+)\s+([a-z]+)\s+([A-Z]+)$", payload)
+        if m_tac:
+            return LogEvent("ally_tactic", m_tac.group(1), f"{m_tac.group(2)}|{m_tac.group(3).lower()}")
         m_dtm = re.match(r"^DORIN_TORCH_MISSING\s+([A-Za-z0-9_]+)\s+([A-Za-z0-9_]+)$", payload)
         if m_dtm:
             return LogEvent("dorin_torch_missing", m_dtm.group(2), m_dtm.group(1))

@@ -8,12 +8,17 @@ with its own kind of weapon.
 from __future__ import annotations
 
 import math
+import os
 import random
 import re
 from typing import Any
 
 from .combat_harness import counter_items
 from .combat_power import npc_power, piece_points, power_of, weapon_dps
+
+# The strong moves of the second half of a fight (SignatureMoves in the mod) cost the player blows while he steps aside.
+# `moves_factor` of an NPC takes as much off his gear, so that he is as hard as he was without them.
+STRONG_MOVES = os.environ.get("MC1_SIGNATURE_MOVES", "true").strip().lower() not in {"false", "0", "no", "off"}
 
 # Measured in 3,574 fights: at equal scores an NPC falls behind as the kits get better. `growth` of an NPC replaces it:
 # helpers of a fixed strength, like the wraiths of Kaelen, count for less against a better player
@@ -114,6 +119,8 @@ def _apples(cfg: dict[str, Any], weapon_step: int) -> int:
 def npc_goal(cfg: dict[str, Any], player_power: float, *, group: str | None = None, form: float = 0.0, nudge: float = 0.0, share: float = 1.0) -> float:
     """The power this NPC needs. `power_factor` is its own measured correction: skill, reach and tricks are not in the score."""
     goal = npc_power(player_power, group or cfg["difficulty"], form=form, nudge=nudge, share=share)
+    if STRONG_MOVES:
+        goal *= float(cfg.get("moves_factor", 1.0))
     kind = _split(cfg["equipment"]["mainhand"])[0].rpartition("_")[2]
     return goal * float(cfg.get("power_factor", 1.0)) * (player_power / 309.0) ** float(cfg.get("growth", GROWTH[kind]))
 

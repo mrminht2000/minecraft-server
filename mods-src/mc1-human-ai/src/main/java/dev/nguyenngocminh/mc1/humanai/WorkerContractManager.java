@@ -225,6 +225,12 @@ public final class WorkerContractManager {
     private static final int MAX_CHESTS_ON_FOOT = 32; // of each kind; every one keeps its chunk loaded while she is here
     final ChestGlow glow = new ChestGlow();
 
+    /** Where a player's hired fighters draw their pay, and the last payment by its key: asked for twice, it is taken once. */
+    private record FighterPay(String dimId, BlockPos pos, String lastKey, String lastReply) {
+    }
+
+    private final Map<String, FighterPay> fighterPay = new LinkedHashMap<>();
+
     /** A far pay chest whose chunk was loaded for one scan. */
     private record FarLook(String dimId, BlockPos pos) {
         long chunkKey() {
@@ -687,6 +693,10 @@ public final class WorkerContractManager {
         for (WorkerContract c : contracts.values()) {
             if (PlayTogether.keepsApart(c.ownerLower, ownerLower) && c.dimId.equals(dimId) && usesChest(lvl, c, pos)) return c.ownerName;
         }
+        for (Map.Entry<String, FighterPay> e : fighterPay.entrySet()) {
+            if (PlayTogether.keepsApart(e.getKey(), ownerLower) && e.getValue().dimId().equals(dimId)
+                    && halvesIfLoaded(lvl, pos).contains(e.getValue().pos())) return e.getKey();
+        }
         return null;
     }
 
@@ -696,7 +706,8 @@ public final class WorkerContractManager {
 
     /** True for a chest that pays anybody's wages: Emeralds in it are never sorted away. */
     public synchronized boolean isPayChest(List<BlockPos> halves) {
-        return contracts.values().stream().anyMatch(c -> c.chests("pay").stream().anyMatch(halves::contains));
+        return contracts.values().stream().anyMatch(c -> c.chests("pay").stream().anyMatch(halves::contains))
+                || fighterPay.values().stream().anyMatch(p -> halves.contains(p.pos()));
     }
 
     private boolean isDropChest(List<BlockPos> halves) {
@@ -1657,6 +1668,93 @@ public final class WorkerContractManager {
         return "PAYCHEST_SET id=" + id + " pos=" + pos.getX() + "," + pos.getY() + "," + pos.getZ();
     }
 
+    // ------------------------------------------------------------------ the pay chest of hired fighters
+
+    /** The pay chest of this player's fighters: any chest, anywhere, that is nobody else's. null pos takes it away. */
+    synchronized String setFighterPay(MinecraftServer server, String ownerName, String dimId, BlockPos pos) {
+        String owner = ownerName.toLowerCase(Locale.ROOT);
+        if (pos == null) {
+            if (fighterPay.remove(owner) == null) return "ERR not_used";
+            this.dirty = true;
+            return "FORGOTTEN";
+        }
+        ServerLevel lvl = resolveLevel(server, dimId);
+        WorkerContract asker = new WorkerContract("fighter:" + owner, "fighter", "fighter", ownerName);
+        asker.dimId = dimId;
+        String problem = chestProblem(lvl, asker, pos, true);
+        if (problem != null) return problem;
+        List<BlockPos> halves = chestHalves(lvl, pos);
+        if (isDropChest(halves)) return "ERR same_as_drop";
+        for (Map.Entry<String, FighterPay> e : fighterPay.entrySet()) {
+            if (PlayTogether.keepsApart(e.getKey(), owner) && e.getValue().dimId().equals(dimId) && halves.contains(e.getValue().pos())) return "ERR claimed_by:" + e.getKey();
+        }
+        fighterPay.put(owner, new FighterPay(dimId, Collections.min(halves), "", ""));
+        this.dirty = true;
+        return fighterFunds(server, ownerName);
+    }
+
+    synchronized BlockPos fighterPayPos(String ownerLower) {
+        FighterPay pay = fighterPay.get(ownerLower);
+        return pay == null ? null : pay.pos();
+    }
+
+    synchronized String fighterPayDim(String ownerLower) {
+        FighterPay pay = fighterPay.get(ownerLower);
+        return pay == null ? null : pay.dimId();
+    }
+
+    /** {loose Emeralds, Emerald Blocks} in a chest. */
+    private static int[] emeraldsIn(Container cont) {
+        int[] out = new int[2];
+        for (int i = 0; cont != null && i < cont.getContainerSize(); i++) {
+            ItemStack st = cont.getItem(i);
+            if (st.is(Items.EMERALD)) out[0] += st.getCount();
+            else if (st.is(Items.EMERALD_BLOCK)) out[1] += st.getCount();
+        }
+        return out;
+    }
+
+    /** "FIGHTERPAY pos=x,y,z dim=... emeralds=n", or why there is none. */
+    synchronized String fighterFunds(MinecraftServer server, String ownerName) {
+        FighterPay pay = fighterPay.get(ownerName.toLowerCase(Locale.ROOT));
+        if (pay == null) return "ERR no_paychest";
+        Container cont = openFarChest(resolveLevel(server, pay.dimId()), pay.pos());
+        if (cont == null) return "ERR paychest_gone";
+        int[] has = emeraldsIn(cont);
+        return "FIGHTERPAY pos=" + coords(pay.pos()) + " dim=" + pay.dimId() + " emeralds=" + (has[0] + has[1] * 9);
+    }
+
+    /** Takes the pay within one tick. "PAID fee=16 back=2": so many of a broken block were too much and are the player's. */
+    synchronized String chargeFighterPay(MinecraftServer server, String ownerName, int fee, String key) {
+        String owner = ownerName.toLowerCase(Locale.ROOT);
+        FighterPay pay = fighterPay.get(owner);
+        if (pay == null) return "ERR no_paychest";
+        if (!key.isEmpty() && key.equals(pay.lastKey())) return pay.lastReply();
+        ServerLevel lvl = resolveLevel(server, pay.dimId());
+        Container cont = openFarChest(lvl, pay.pos());
+        if (cont == null) return "ERR paychest_gone";
+        int[] has = emeraldsIn(cont);
+        int[] take = H5CompanionPolicy.takeFromChest(has[0], has[1], fee);
+        if (take == null) return "ERR insufficient_funds need=" + fee + " have=" + (has[0] + has[1] * 9);
+        int loose = take[0], blocks = take[1];
+        for (int i = 0; i < cont.getContainerSize() && (loose > 0 || blocks > 0); i++) {
+            ItemStack st = cont.getItem(i);
+            int n = st.is(Items.EMERALD) ? Math.min(loose, st.getCount()) : st.is(Items.EMERALD_BLOCK) ? Math.min(blocks, st.getCount()) : 0;
+            if (n == 0) continue;
+            if (st.is(Items.EMERALD)) loose -= n;
+            else blocks -= n;
+            st.shrink(n);
+            if (st.isEmpty()) cont.setItem(i, ItemStack.EMPTY);
+        }
+        cont.setChanged();
+        markChest(lvl, pay.pos());
+        String reply = "PAID fee=" + fee + " back=" + take[2];
+        fighterPay.put(owner, new FighterPay(pay.dimId(), pay.pos(), key, reply));
+        this.dirty = true;
+        HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] FIGHTER_PAID {} fee={} back={}", ownerName, fee, take[2]);
+        return reply;
+    }
+
     /**
      * Single-tick atomic Emerald wage deduction reading the live pay chest directly (H0.3).
      * Never deducts when paused or unpaid; marks the chest chunk with SaveGuard before returning.
@@ -2373,6 +2471,17 @@ public final class WorkerContractManager {
                 kitList.add(kt);
             }
             root.put("kitChests", kitList);
+            ListTag fighters = new ListTag();
+            fighterPay.forEach((owner, pay) -> {
+                CompoundTag ft = new CompoundTag();
+                ft.putString("owner", owner);
+                ft.putString("dim", pay.dimId());
+                ft.putIntArray("pos", new int[]{pay.pos().getX(), pay.pos().getY(), pay.pos().getZ()});
+                ft.putString("lastKey", pay.lastKey());
+                ft.putString("lastReply", pay.lastReply());
+                fighters.add(ft);
+            });
+            root.put("fighterPay", fighters);
             ListTag looks = new ListTag();
             for (Map.Entry<String, FarLook> e : loadedForLook.entrySet()) {
                 BlockPos pos = e.getValue().pos();
@@ -2592,6 +2701,17 @@ public final class WorkerContractManager {
             for (int i = 0; i < kitList.size(); i++) {
                 int[] at = kitList.getCompound(i).orElse(new CompoundTag()).getIntArray("pos").orElse(new int[0]);
                 if (at.length == 3) kitChests.add(new BlockPos(at[0], at[1], at[2]));
+            }
+            fighterPay.clear();
+            ListTag fighters = root.getList("fighterPay").orElse(new ListTag());
+            for (int i = 0; i < fighters.size(); i++) {
+                CompoundTag ft = fighters.getCompound(i).orElse(new CompoundTag());
+                int[] at = ft.getIntArray("pos").orElse(new int[0]);
+                String owner = ft.getString("owner").orElse("");
+                if (at.length == 3 && !owner.isEmpty()) {
+                    fighterPay.put(owner, new FighterPay(ft.getString("dim").orElse("minecraft:overworld"), new BlockPos(at[0], at[1], at[2]),
+                            ft.getString("lastKey").orElse(""), ft.getString("lastReply").orElse("")));
+                }
             }
             ListTag list = root.getList("contracts").orElse(new ListTag());
             contracts.clear();

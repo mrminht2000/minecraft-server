@@ -34,7 +34,10 @@ class Dodging:
         if len(got) > self.seen:
             self.seen = len(got)
             if self.rng.random() < self.share:
-                self.until, self.side = now + (2.4 if "smash" in got[-1] else 1.7), self.rng.choice((-1, 1))
+                # what falls from the sky comes later than a blow: he keeps running until it is down
+                stay = next((s for k, s in (("skyfall", 4.2), ("spell_lava", 3.0), ("spell_snow", 3.0), ("spell_volley", 3.0), ("spell_bolt", 2.6),
+                                            ("spell_rift", 3.0), ("spell_sand", 3.0), ("spell_plague", 3.0), ("smash", 2.4)) if k in got[-1]), 1.7)
+                self.until, self.side = now + stay, self.rng.choice((-1, 1))
         if now < self.until and me.health > 0:
             npc = self.brain.eyes.pos.get(self.brain.name)
             if npc:

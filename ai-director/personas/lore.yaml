@@ -369,6 +369,9 @@ realm:
   letter:
     triggers: ["call a merchant", "how do i call", "find a merchant", "send a letter", "gọi thương nhân", "mời thương nhân", "thương nhân ở đâu", "tìm thương nhân"]
     fact: "Say 'invite Cedric', or any other merchant: a letter for {letter} Emeralds brings him within minutes."
+  visits:
+    triggers: ["no merchants", "why do merchants not come", "when do merchants come", "more merchants", "thương nhân không tới", "sao không có thương nhân", "khi nào thương nhân tới", "thương nhân ít"]
+    fact: "Those who hire out workers visit you near your bed, and far more often when a Bell hangs there. Wanderers with potions, tomes and trials may meet you anywhere."
   wages_away:
     triggers: ["i'm offline", "im offline", "i am offline", "when i log off", "while i'm away", "while i am away", "when i'm away", "i'm gone", "tôi off", "mình off", "tôi offline", "khi tôi vắng", "lúc tôi vắng", "tôi đi vắng", "tôi thoát"]
     fact: "Hired workers go on while you are away, as long as their pay lasts. Hired fighters wait for you, and their paid time waits with them."

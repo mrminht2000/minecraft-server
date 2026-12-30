@@ -262,10 +262,12 @@ public final class HumanAiManager {
     }
 
     private final List<TrackedTempBlock> tempBlocks = new CopyOnWriteArrayList<>();
+    private final SignatureMoves signatures = new SignatureMoves(this);
     private final List<PendingPlacement> pendingPlacements = new CopyOnWriteArrayList<>();
     private final Map<Entity, UUID> npcTridents = new java.util.HashMap<>(); // thrown and still in the world, by their owner
     private final VillagerMoveManager villagerMoves = new VillagerMoveManager(this);
     private final ChestDesk chestDesk = new ChestDesk(this);
+    final AllyDesk allyDesk = new AllyDesk(this);
 
     public ChestDesk getChestDesk() {
         return chestDesk;
@@ -653,6 +655,10 @@ public final class HumanAiManager {
             }
             tempBlocks.remove(tb);
         }
+    }
+
+    SignatureMoves getSignatures() {
+        return signatures;
     }
 
     public BuilderJobManager getBuilderManager() {
@@ -1835,6 +1841,30 @@ public final class HumanAiManager {
         return "COMPANIONV2_LEVEL bot=" + st.botName + " level=" + st.companionLevel;
     }
 
+    /** The player this outlaw came for. "none": he had his say and stays where he is. */
+    public String setQuarry(MinecraftServer server, String botName, String playerName) {
+        HumanAiState st = getState(botName);
+        if (st == null || st.isCompanion) return "ERR no_npc";
+        ServerPlayer player = "none".equals(playerName) ? null : findOnlinePlayer(server, playerName);
+        if (player == null && !"none".equals(playerName)) return "ERR player_offline";
+        st.quarryUuid = player == null ? null : player.getUUID();
+        st.holdsGround = player == null;
+        return "QUARRY " + st.botName + " " + playerName;
+    }
+
+    /** How this companion meets danger from now on. */
+    public String setCompanionTactic(String botName, String word) {
+        HumanAiState st = active.get((botName == null ? "" : botName).toLowerCase(Locale.ROOT));
+        H5CompanionPolicy.Tactic tactic = H5CompanionPolicy.Tactic.parse(word);
+        if (st == null || !st.isCompanion) return "ERR not_companion";
+        if (tactic == null) return "ERR no_such_tactic";
+        st.companionTactic = tactic;
+        st.mobTargetUuid = null;
+        st.companionTacticalPos = null;
+        LOGGER.info("[MC1-HUMAN-AI] TACTIC {} {}", st.botName, tactic);
+        return "COMPANIONV2_TACTIC bot=" + st.botName + " tactic=" + tactic;
+    }
+
     /** A foe fell to a companion or its owner while both stood near: the companion learns from it. */
     private void creditCompanions(LivingEntity victim, DamageSource source, int deed) {
         if (!(source.getEntity() instanceof ServerPlayer killer) || !(victim.level() instanceof ServerLevel level)) return;
@@ -1855,10 +1885,10 @@ public final class HumanAiManager {
         if (st == null || !st.isCompanion) return "ERR not_companion";
         return String.format(
                 Locale.ROOT,
-                "COMPANIONV2 bot=%s owner=%s role=%s tier=%s gear=%d mode=%s level=%d deeds=%d",
+                "COMPANIONV2 bot=%s owner=%s role=%s tier=%s gear=%d mode=%s level=%d deeds=%d tactic=%s",
                 st.botName, st.ownerName == null ? "" : st.ownerName,
                 st.companionRole.name(), st.companionTier.name(), st.companionGearTier, st.stance.name(),
-                st.companionLevel, st.companionDeeds
+                st.companionLevel, st.companionDeeds, st.companionTactic
         );
     }
 
@@ -2673,6 +2703,7 @@ public final class HumanAiManager {
         tickWorkers("kestrel", () -> kestrelManager.tick(server, serverTick));
         tickBubbles(server);
         tickTempBlocks();
+        signatures.tick();
         campManager.tick();
         navigator.tickDoorClosures(server, serverTick);
         tickMerchantWalk(server);
@@ -3349,7 +3380,8 @@ public final class HumanAiManager {
     // =========================================================================
     public boolean onAllowDamage(LivingEntity entity, DamageSource source, float amount) {
         return spars.allowDamage(entity, source, amount) && !isCompanionHittingFriend(entity, source)
-                && mercies.allowDamage(entity, source) && !isOutOfTheFight(entity, source);
+                && mercies.allowDamage(entity, source) && !isOutOfTheFight(entity, source)
+                && signatures.allowsDamage(entity, source);
     }
 
     /** Who has given up is left alone by everybody; who came to offer a duel takes a blow as the answer. */
@@ -3665,6 +3697,8 @@ public final class HumanAiManager {
                 // ALL Roaming NPCs (PATROL, WARNING, HOSTILE, COMPANION) fight back when attacked by ANY mob/Golem!
                 // Companion fake-player damage is counted once here in playerOtherDmg (never playerMeleeDmg/playerRangedDmg).
                 botState.telemetry.playerOtherDmg += damageTaken;
+                botState.struckByUuid = mobAttacker.getUUID();
+                botState.struckByTick = serverTick;
                 if (!(mobAttacker instanceof ServerPlayer spOther && isFakeOrManagedPlayer(spOther))) {
                     botState.mobTargetUuid = mobAttacker.getUUID();
                 }
@@ -3691,6 +3725,9 @@ public final class HumanAiManager {
                     st.activeSituation = HpCombatPolicy.CounterSituation.NORMAL;
                     st.activeTactic = null;
                     st.consecutiveBotHits++;
+                    if (source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.arrow.ThrownTrident) {
+                        signatures.onTridentHit(botAttacker, st, victim);
+                    }
                     if (st.consecutiveBotHits >= 3) {
                         st.consecutiveBotHits = 0;
                         st.pendingTickCues.add(HtCombatBarkPolicy.CueCode.COMBO);

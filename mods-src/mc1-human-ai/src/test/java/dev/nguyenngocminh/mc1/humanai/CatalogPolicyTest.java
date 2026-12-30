@@ -27,6 +27,19 @@ public final class CatalogPolicyTest {
                 && !CatalogPolicy.matches("castle", "medium_house"));
         check("pages", CatalogPolicy.pages(List.of(1, 2, 3, 4, 5), 2).equals(List.of(List.of(1, 2), List.of(3, 4), List.of(5))) && CatalogPolicy.pages(List.of(), 3).isEmpty());
         check("most needed first", CatalogPolicy.byNeed(Map.of("b", 5, "a", 5, "c", 9)).stream().map(Map.Entry::getKey).toList().equals(List.of("c", "a", "b")));
+        // The first page of the biggest design there may be: its name, three buttons and the numbers fit on one page
+        String name = CatalogPolicy.oneLine("Japanese Medium House With Garden", true);
+        check("name on one line", name.endsWith(".") && CatalogPolicy.lines(name, true) == 1 && CatalogPolicy.oneLine("Colosseum", true).equals("Colosseum"));
+        for (int blocks : new int[]{60, 9_800, 61_725, 250_000}) {
+            int[] fees = new int[3], seconds = new int[3];
+            for (int t = 0; t < 3; t++) {
+                fees[t] = CatalogPolicy.fee(blocks, t, 0);
+                seconds[t] = CatalogPolicy.seconds(blocks, blocks, 12 - 4 * t, 0);
+            }
+            String facts = CatalogPolicy.facts(188, 120, 188, blocks, fees, seconds);
+            check("design page fits: " + facts, 4 + CatalogPolicy.lines(facts, false) <= CatalogPolicy.LINES_PER_PAGE);
+        }
+        check("words wrap", CatalogPolicy.lines("Hello there, this is a rather long line", false) == 2 && CatalogPolicy.lines("a\nb\n\nc", false) == 4);
         System.out.println("PASS: CatalogPolicyTest (" + passed + " assertions)");
     }
 }

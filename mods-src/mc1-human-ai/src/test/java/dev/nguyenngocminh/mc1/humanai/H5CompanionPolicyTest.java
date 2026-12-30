@@ -157,6 +157,37 @@ public final class H5CompanionPolicyTest {
             }
         }
 
+        // Tactics
+        var evade = H5CompanionPolicy.Tactic.EVADE;
+        var defend = H5CompanionPolicy.Tactic.DEFEND;
+        var counter = H5CompanionPolicy.Tactic.COUNTER;
+        check("tactic_words", H5CompanionPolicy.Tactic.parse("counter") == counter && H5CompanionPolicy.Tactic.parse(" EVADE ") == evade
+                && H5CompanionPolicy.Tactic.parse("dance") == null && H5CompanionPolicy.Tactic.parse(null) == null);
+        check("evade_fights_nobody", !H5CompanionPolicy.takesOn(evade, true, true, 1.0));
+        check("counter_waits_for_a_blow", !H5CompanionPolicy.takesOn(counter, false, true, 1.0) && H5CompanionPolicy.takesOn(counter, true, false, 20.0));
+        check("defend_near", H5CompanionPolicy.takesOn(defend, false, false, 6.0) && !H5CompanionPolicy.takesOn(defend, false, false, 9.0));
+        check("defend_hunter", H5CompanionPolicy.takesOn(defend, false, true, 12.0) && !H5CompanionPolicy.takesOn(defend, true, true, 14.0));
+        check("aggressive_and_unset", H5CompanionPolicy.takesOn(H5CompanionPolicy.Tactic.AGGRESSIVE, false, false, 20.0) && H5CompanionPolicy.takesOn(null, false, false, 20.0));
+        check("throw_is_quick", H5CompanionPolicy.flightTicks(H5CompanionPolicy.THROW_REACH) == 10 && H5CompanionPolicy.flightTicks(3.0) == 2);
+
+        // Pay chest: exactly the price leaves it, or the rest comes back; never more than there is
+        check("chest_poor", H5CompanionPolicy.takeFromChest(6, 1, 16) == null && H5CompanionPolicy.takeFromChest(0, 0, 8) == null);
+        check("chest_nothing_for_nothing", H5CompanionPolicy.takeFromChest(64, 0, 0) == null);
+        for (int loose = 0; loose <= 40; loose++) {
+            for (int blocks = 0; blocks <= 5; blocks++) {
+                for (int cost = 1; cost <= 60; cost++) {
+                    int[] take = H5CompanionPolicy.takeFromChest(loose, blocks, cost);
+                    if (take == null) {
+                        check("chest_enough", loose + blocks * 9 < cost);
+                        continue;
+                    }
+                    check("chest_exact " + loose + "+" + blocks + " for " + cost,
+                            take[0] >= 0 && take[1] >= 0 && take[2] >= 0 && take[2] < 9 && take[0] <= loose && take[1] <= blocks
+                                    && take[0] + take[1] * 9 - take[2] == cost);
+                }
+            }
+        }
+
         System.out.println("PASS: H5CompanionPolicyTest (" + passed + " assertions)");
     }
 }

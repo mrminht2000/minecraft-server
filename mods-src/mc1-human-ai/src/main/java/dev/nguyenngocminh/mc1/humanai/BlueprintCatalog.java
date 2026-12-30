@@ -71,8 +71,10 @@ public final class BlueprintCatalog {
     private static final int REFRESH_TICKS = 20 * 20;
     private static final int PICTURE_TICKS = 20 * 60;
     private static final int CLICK_PAUSE_TICKS = 5;
+    private static final int PEOPLE_PAUSE_TICKS = 40;
     private static final int PICTURE_MAP_ID = 2_000_000_000; // known to the client that gets it, never saved
-    private static final int MAX_NAME = 18;
+    /** In place of a filter: the book lies open at the people for hire. */
+    private static final String PEOPLE = "@people";
 
     private final BuilderJobManager builder;
     private final Map<String, Drawn> designs = new ConcurrentSkipListMap<>();
@@ -80,6 +82,11 @@ public final class BlueprintCatalog {
     private final Map<UUID, Long> lastClick = new HashMap<>();
     /** Percent off that Cedric's friends get; the director tells it with the book. */
     private final Map<UUID, Integer> cedricOff = new ConcurrentHashMap<>();
+    /** One NPC for hire as the director describes him to one player; buttons: "Chests" or "Tactics" and the command behind it. */
+    record Person(String name, String text, String button, String command) {
+    }
+
+    private final Map<UUID, List<Person>> people = new HashMap<>();
     private final AtomicBoolean reading = new AtomicBoolean();
     private final ExecutorService worker = Executors.newSingleThreadExecutor(task -> {
         Thread t = new Thread(task, "mc1-blueprint-catalog");
@@ -133,7 +140,7 @@ public final class BlueprintCatalog {
         cedricOff.put(player.getUUID(), cedricPercent);
         refresh(player.level().getServer());
         String wanted = filter == null ? "" : filter.trim().toLowerCase(Locale.ROOT);
-        int fits = matching(wanted).size();
+        int fits = PEOPLE.equals(wanted) ? 1 : matching(wanted).size();
         String count = " n=" + designs.size() + " shown=" + fits;
         if (fits == 0 && !wanted.isEmpty()) return "CATALOG none" + count;
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
@@ -157,6 +164,10 @@ public final class BlueprintCatalog {
     public InteractionResult onUseItem(Player player, Level level, InteractionHand hand) {
         if (!(player instanceof ServerPlayer sp) || !isCatalog(sp.getItemInHand(hand))) return InteractionResult.PASS;
         refresh(sp.level().getServer());
+        if (PEOPLE.equals(filterOf(sp.getItemInHand(hand)))) {
+            askForPeople(sp); // who is free and what he costs changes: the pages come anew in a moment
+            return InteractionResult.PASS;
+        }
         write(sp.getItemInHand(hand), sp, filterOf(sp.getItemInHand(hand)), null);
         sp.inventoryMenu.broadcastChanges(); // the client opens what it holds
         return InteractionResult.PASS;
@@ -171,9 +182,61 @@ public final class BlueprintCatalog {
             return;
         }
         if (tooFast(player)) return;
-        write(book, player, filterOf(book), known(slug));
+        write(book, player, PEOPLE.equals(filterOf(book)) ? "" : filterOf(book), known(slug));
         player.inventoryMenu.broadcastChanges();
         player.connection.send(new ClientboundOpenBookPacket(hand));
+    }
+
+    /** The people for hire: prices, friendship and who is free are known to the director only. */
+    public void askForPeople(ServerPlayer player) {
+        // The director asks the server a dozen things for it: not again within two seconds, however fast somebody clicks
+        if (!tooFast(player, PEOPLE_PAUSE_TICKS)) HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] CATALOG_PEOPLE {}", player.getScoreboardName());
+    }
+
+    /** The director hands in the people one by one, the first with `fresh`, and then opens the book. */
+    public String addPerson(ServerPlayer player, boolean fresh, Person person) {
+        if (player == null) return "ERR player_offline";
+        List<Person> all = people.computeIfAbsent(player.getUUID(), k -> new ArrayList<>());
+        if (fresh) all.clear();
+        if (all.size() < 40) all.add(person);
+        return "PEOPLE n=" + all.size();
+    }
+
+    public String openPeople(ServerPlayer player) {
+        if (player == null) return "ERR player_offline";
+        for (InteractionHand hand : InteractionHand.values()) {
+            ItemStack book = player.getItemInHand(hand);
+            if (!isCatalog(book)) continue;
+            write(book, player, PEOPLE, null);
+            player.inventoryMenu.broadcastChanges();
+            player.connection.send(new ClientboundOpenBookPacket(hand));
+            return "PEOPLE open";
+        }
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            if (isCatalog(player.getInventory().getItem(i))) write(player.getInventory().getItem(i), player, PEOPLE, null);
+        }
+        return "PEOPLE ready";
+    }
+
+    private List<Component> peoplePages(ServerPlayer reader) {
+        List<Person> all = people.getOrDefault(reader.getUUID(), List.of());
+        MutableComponent first = Component.literal("For hire").withStyle(ChatFormatting.BOLD);
+        first.append(plain("\n")).append(link("[Buildings]", "/catalog open", "Bram's designs")).append(plain("\n"));
+        for (int i = 0; i < all.size(); i++) {
+            int page = i + 2;
+            first.append(plain("\n")).append(Component.literal(CatalogPolicy.oneLine(all.get(i).name(), false)).withStyle(s -> s.withBold(false)
+                    .withColor(ChatFormatting.DARK_BLUE).withClickEvent(new ClickEvent.ChangePage(page))));
+        }
+        if (all.isEmpty()) first.append(plain("\nI am asking around.\nOpen me again in a moment."));
+        List<Component> out = new ArrayList<>(List.of(first));
+        for (Person p : all) {
+            MutableComponent page = Component.literal(CatalogPolicy.oneLine(p.name(), true)).withStyle(ChatFormatting.BOLD);
+            page.append(plain("\n")).append(Component.literal("[All]").withStyle(s -> s.withBold(false).withColor(ChatFormatting.DARK_BLUE)
+                    .withClickEvent(new ClickEvent.ChangePage(1))));
+            if (!p.button().isEmpty()) page.append(plain(" ")).append(link("[" + p.button() + "]", p.command(), "Opens in the chat"));
+            out.add(page.append(plain("\n" + p.text())));
+        }
+        return out;
     }
 
     /** The director quotes it, as if the player had asked Bram to build it here. */
@@ -189,8 +252,12 @@ public final class BlueprintCatalog {
     }
 
     private boolean tooFast(ServerPlayer player) {
+        return tooFast(player, CLICK_PAUSE_TICKS);
+    }
+
+    private boolean tooFast(ServerPlayer player, int pause) {
         Long last = lastClick.put(player.getUUID(), tick);
-        return last != null && tick - last < CLICK_PAUSE_TICKS;
+        return last != null && tick - last < pause;
     }
 
     private static String filterOf(ItemStack book) {
@@ -204,7 +271,7 @@ public final class BlueprintCatalog {
         mark.putString(FILTER, filter);
         book.set(DataComponents.CUSTOM_DATA, CustomData.of(mark));
         List<Filterable<Component>> pages = new ArrayList<>();
-        for (Component page : design == null ? listPages(filter) : designPages(reader, design)) pages.add(Filterable.passThrough(page));
+        for (Component page : design != null ? designPages(reader, design) : PEOPLE.equals(filter) ? peoplePages(reader) : listPages(filter)) pages.add(Filterable.passThrough(page));
         book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("Bram's Catalogue"), "Bram", 0, pages, true));
     }
 
@@ -214,8 +281,9 @@ public final class BlueprintCatalog {
         for (List<Design> some : CatalogPolicy.pages(all, CatalogPolicy.NAMES_PER_PAGE)) {
             MutableComponent page = Component.literal(out.isEmpty() ? "Bram's Catalogue" : "More designs").withStyle(ChatFormatting.BOLD);
             page.append(plain("\n" + all.size() + (filter.isEmpty() ? " designs" : " for '" + filter + "'") + "\n"));
+            if (out.isEmpty()) page.append(link("[NPCs for hire]", "/catalog people", "What they do, what they cost, how well you know them"));
             for (Design d : some) {
-                page.append(plain("\n")).append(link(shorten(CatalogPolicy.title(d.slug())), "/catalog open " + d.slug(),
+                page.append(plain("\n")).append(link(CatalogPolicy.oneLine(CatalogPolicy.title(d.slug()), false), "/catalog open " + d.slug(),
                         CatalogPolicy.title(d.slug()) + ": " + d.sizeX() + " by " + d.sizeZ() + ", " + d.sizeY() + " high"));
             }
             out.add(page);
@@ -229,19 +297,18 @@ public final class BlueprintCatalog {
     private List<Component> designPages(ServerPlayer reader, Design d) {
         int bond = builder.bondLevel(reader.getScoreboardName());
         int off = cedricOff.getOrDefault(reader.getUUID(), 0) + BondPolicy.priceOff(bond);
-        MutableComponent first = Component.literal(shorten(CatalogPolicy.title(d.slug()))).withStyle(ChatFormatting.BOLD);
-        first.append(plain("\n" + d.sizeX() + " x " + d.sizeZ() + ", " + d.sizeY() + " high\n"
-                + String.format(Locale.ROOT, "%,d", d.blocks()) + " blocks\n"));
-        for (int t = 0; t < CatalogPolicy.TIERS.length; t++) {
-            int seconds = CatalogPolicy.seconds(d.blocks(), d.walk(), BuilderJobManager.ticksForTier(CatalogPolicy.TIERS[t]), BondPolicy.faster(bond));
-            first.append(plain("\n" + CatalogPolicy.title(CatalogPolicy.TIERS[t]) + "\n ")).append(
-                    Component.literal(CatalogPolicy.fee(d.blocks(), t, off) + " Emeralds").withStyle(plainStyle(ChatFormatting.DARK_GREEN)))
-                    .append(plain(", " + CatalogPolicy.span(seconds)));
-        }
-        first.append(plain("\n\n"));
+        // The buttons come first: a page shows 14 lines, and the numbers of a big design once pushed them off it
+        MutableComponent first = Component.literal(CatalogPolicy.oneLine(CatalogPolicy.title(d.slug()), true)).withStyle(ChatFormatting.BOLD);
+        first.append(plain("\n"));
         if (d.pictures().length > 0) first.append(link("[Show pictures]", "/catalog pictures " + d.slug(), "From all four corners, for a minute")).append(plain("\n"));
         first.append(link("[Build it here]", "/catalog price " + d.slug(), "Bram names the price first and waits for your yes")).append(plain("\n"));
-        first.append(link("[All designs]", "/catalog open", "Back to the list"));
+        first.append(link("[All designs]", "/catalog open", "Back to the list")).append(plain("\n"));
+        int[] fees = new int[CatalogPolicy.TIERS.length], seconds = new int[fees.length];
+        for (int t = 0; t < fees.length; t++) {
+            fees[t] = CatalogPolicy.fee(d.blocks(), t, off);
+            seconds[t] = CatalogPolicy.seconds(d.blocks(), d.walk(), BuilderJobManager.ticksForTier(CatalogPolicy.TIERS[t]), BondPolicy.faster(bond));
+        }
+        first.append(plain(CatalogPolicy.facts(d.sizeX(), d.sizeY(), d.sizeZ(), d.blocks(), fees, seconds)));
         List<Component> out = new ArrayList<>(List.of(first));
         for (List<Map.Entry<String, Integer>> some : CatalogPolicy.pages(CatalogPolicy.byNeed(d.goods()), CatalogPolicy.GOODS_PER_PAGE)) {
             MutableComponent page = Component.literal("Materials").withStyle(ChatFormatting.BOLD);
@@ -268,10 +335,6 @@ public final class BlueprintCatalog {
     private static MutableComponent link(String text, String command, String hint) {
         return Component.literal(text).withStyle(s -> s.withBold(false).withColor(ChatFormatting.DARK_BLUE)
                 .withClickEvent(new ClickEvent.RunCommand(command)).withHoverEvent(new HoverEvent.ShowText(Component.literal(hint))));
-    }
-
-    private static String shorten(String name) {
-        return name.length() <= MAX_NAME ? name : name.substring(0, MAX_NAME - 1) + ".";
     }
 
     private static void tell(ServerPlayer player, String text) {
@@ -350,5 +413,6 @@ public final class BlueprintCatalog {
     void onDisconnect(ServerPlayer player) {
         shown.remove(player.getUUID());
         lastClick.remove(player.getUUID());
+        people.remove(player.getUUID());
     }
 }
