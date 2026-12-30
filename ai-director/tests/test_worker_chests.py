@@ -188,6 +188,16 @@ class TestWorkAreaGlows(ChestCase):
         self.assertIn("My work area is the tunnel", await self.say("@dorin remove 1"))
         self.assertNotIn("edges glow", await self.say("@tomas list my chests"))
 
+    async def test_her_area_is_changed_in_plain_words(self) -> None:
+        for text in ("đổi khu vực làm việc", "đổi nơi làm việc", "chuyển khu vực làm việc", "change your area", "new area"):
+            self.assertEqual(detect_worker_chat_intent(text), "expand_zone", text)
+        await self.hire("odette")
+        self.server.selection["P01"] = ("100,64,100", "130,64,130")
+        self.assertIn("Move my work to the area you marked", await self.say("@odette đổi nơi làm việc"))
+        self.assertIn("new area now", await self.say("@odette yes"))
+        self.assertEqual(self.server.contracts["odette-p01"]["zone"][:3], (100, 64, 100))
+        self.assertIn("say 'new area'", await self.say("@odette how do I change your area?"))
+
     def test_words_for_it(self) -> None:
         for text in ("show me your area", "highlight your work area", "show the field", "can you show me where you work?", "where is your field?",
                      "which area do you work in?", "cho tôi xem ruộng", "hiện vùng làm việc", "highlight khu vực làm việc", "chỉ cho tôi khu bạn đang làm",
