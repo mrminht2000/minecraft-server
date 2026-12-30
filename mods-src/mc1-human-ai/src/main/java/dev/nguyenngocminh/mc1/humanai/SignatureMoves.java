@@ -59,8 +59,9 @@ final class SignatureMoves {
     /** On fangs and arrows of a move: they pass everybody who is not in the fight. */
     private static final String TAG = "mc1_move";
     private static final double SEEN_FROM = 64.0;
-    private static final double SMASH_FALL = 3.0; // blocks a smash from the sky counts as, whatever the height was
+    private static final double SMASH_FALL = 2.0; // blocks a smash from the sky counts as, whatever the height was
     private static final int HANG_TICKS = 10;
+    private static final int FANG_BITES_AFTER = 8;
 
     /** What a fighter does in the air. */
     enum Flight { NO, RISE, GLIDE, HANG, DIVE, TIDE }
@@ -229,7 +230,7 @@ final class SignatureMoves {
                 Vec3 to = at.subtract(bot.position()).multiply(1, 0, 1).normalize();
                 state.flightAim = to;
                 fly(state, Flight.TIDE);
-                bot.startAutoSpinAttack(14, 6.0f, bot.getMainHandItem());
+                bot.startAutoSpinAttack(14, 3.0f, bot.getMainHandItem());
                 bot.setDeltaMovement(to.x * 1.15, 0.28, to.z * 1.15);
                 sound(bot, SoundEvents.TRIDENT_RIPTIDE_3.value(), 1.5f, 1.0f);
             }
@@ -351,7 +352,7 @@ final class SignatureMoves {
                 bot.attack(p);
                 bot.resetFallDistance();
             } else {
-                hurt(bot, p, DamageTypes.PLAYER_ATTACK, 4.0f, SignaturePolicy.Move.SKYFALL);
+                hurt(bot, p, DamageTypes.PLAYER_ATTACK, 3.0f, SignaturePolicy.Move.SKYFALL);
                 p.push(0.0, 0.5, 0.0);
                 p.syncVelocity = true;
             }
@@ -428,7 +429,7 @@ final class SignatureMoves {
                 if (fallen == 6) soundAt(e.level, e.spots.get(0), SoundEvents.LAVA_EXTINGUISH, 1.5f, 0.7f);
                 if (fallen >= 6 && (fallen - 6) % 10 == 0) {
                     for (ServerPlayer p : foes(e)) {
-                        if (isIn(e, p, r) && hurt(e.bot, p, DamageTypes.LAVA, fallen == 6 ? 4.0f : 2.0f, e.move)) p.igniteForSeconds(4.0f);
+                        if (isIn(e, p, r) && hurt(e.bot, p, DamageTypes.LAVA, fallen == 6 ? 3.0f : 1.5f, e.move)) p.igniteForSeconds(4.0f);
                     }
                 }
                 return fallen > 6 + SignaturePolicy.LAVA_STAYS_TICKS;
@@ -451,7 +452,7 @@ final class SignatureMoves {
                 if (fallen % 10 == 0) {
                     for (ServerPlayer p : foes(e)) {
                         if (!isIn(e, p, r) || !p.canFreeze()) continue; // leather keeps the cold out, as anywhere
-                        if (hurt(e.bot, p, DamageTypes.FREEZE, fallen == 0 ? 4.0f : 1.5f, e.move)) {
+                        if (hurt(e.bot, p, DamageTypes.FREEZE, fallen == 0 ? 3.0f : 1.0f, e.move)) {
                             p.setTicksFrozen(Math.max(p.getTicksFrozen(), p.getTicksRequiredToFreeze() + 60));
                             p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1), e.bot);
                         }
@@ -468,7 +469,7 @@ final class SignatureMoves {
                 }
                 for (Vec3 s : e.spots) lightning(e.level, s);
                 for (ServerPlayer p : foes(e)) {
-                    if (isIn(e, p, r)) hurt(e.bot, p, DamageTypes.LIGHTNING_BOLT, 4.0f, e.move);
+                    if (isIn(e, p, r)) hurt(e.bot, p, DamageTypes.LIGHTNING_BOLT, 3.0f, e.move);
                 }
                 return true;
             }
@@ -481,6 +482,16 @@ final class SignatureMoves {
                         fang.addTag(TAG);
                         e.level.addFreshEntity(fang);
                         e.things.add(fang);
+                    }
+                }
+                // Their own bite goes through any armour and may come three times over: this one strikes once, half as hard
+                for (int i = 0; i < SignaturePolicy.FANGS; i++) {
+                    if (age != 6 + i + FANG_BITES_AFTER) continue;
+                    Entity fang = e.things.get(i);
+                    for (ServerPlayer p : foes(e)) {
+                        if (p.getBoundingBox().intersects(fang.getBoundingBox().inflate(0.3, 0.6, 0.3)) && e.struck.add(p.getUUID())) {
+                            hurt(e.bot, p, DamageTypes.INDIRECT_MAGIC, 3.0f, e.move);
+                        }
                     }
                 }
                 return age > 60;
@@ -524,7 +535,7 @@ final class SignatureMoves {
                 e.level.sendParticles(ParticleTypes.SONIC_BOOM, s.x, s.y + 1.0, s.z, 1, 0, 0, 0, 0);
                 soundAt(e.level, s, SoundEvents.WARDEN_SONIC_BOOM, 1.5f, 1.2f);
                 for (ServerPlayer p : foes(e)) {
-                    if (isIn(e, p, r) && hurt(e.bot, p, DamageTypes.INDIRECT_MAGIC, 6.0f, e.move)) {
+                    if (isIn(e, p, r) && hurt(e.bot, p, DamageTypes.INDIRECT_MAGIC, 3.5f, e.move)) {
                         p.push(0.0, 0.6, 0.0);
                         p.syncVelocity = true;
                     }
@@ -549,7 +560,7 @@ final class SignatureMoves {
                 if (age % 10 == 0) soundAt(e.level, at, SoundEvents.BREEZE_WHIRL, 1.5f, 0.7f);
                 for (ServerPlayer p : foes(e)) {
                     if (!isIn(e, p, r) || !e.struck.add(p.getUUID())) continue;
-                    if (hurt(e.bot, p, DamageTypes.INDIRECT_MAGIC, 4.0f, e.move)) {
+                    if (hurt(e.bot, p, DamageTypes.INDIRECT_MAGIC, 2.5f, e.move)) {
                         p.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0), e.bot);
                         p.push(e.way.x * 0.4, 0.65, e.way.z * 0.4);
                         p.syncVelocity = true;
@@ -607,6 +618,7 @@ final class SignatureMoves {
     boolean allowsDamage(LivingEntity victim, DamageSource source) {
         Entity thing = source.getDirectEntity();
         if (thing == null || !thing.entityTags().contains(TAG)) return true;
+        if (thing instanceof EvokerFangs) return false; // only for the eyes, see run()
         return victim instanceof ServerPlayer p && source.getEntity() instanceof ServerPlayer bot
                 && manager.getState(bot.getScoreboardName()) != null && isFoe(bot, manager.getState(bot.getScoreboardName()), p);
     }
