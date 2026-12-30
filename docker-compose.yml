@@ -91,7 +91,7 @@ services:
 
       # --- Modrinth Automatic Mod Management (from Git) ---
       MODRINTH_PROJECTS: "@/extras/server-mods.txt"
-      MODS_SYNC_REV: "jar-385371ffa7b3"
+      MODS_SYNC_REV: "jar-bd6aa62db124"
       MODRINTH_DOWNLOAD_DEPENDENCIES: "required"
       # Needed because ScalableLux publishes under Modrinth's `alpha` release channel
       MODRINTH_ALLOWED_VERSION_TYPE: "alpha"
@@ -137,7 +137,7 @@ services:
       # Optional client pack: shows the Bell zone as a bell instead of Luck. Players may decline it.
       # An empty MC1_RESOURCE_PACK_URL turns it off. scripts/build-resource-pack.py writes the SHA-1.
       RESOURCE_PACK: "${MC1_RESOURCE_PACK_URL-https://raw.githubusercontent.com/mrminht2000/minecraft-server/main/resourcepack/mc1-pack.zip}"
-      RESOURCE_PACK_SHA1: "3b220a8821f39a66c20859d1e1a691538e0dca97"
+      RESOURCE_PACK_SHA1: "7e74a7c11d67e531a36940cc107792d5bb614d82"
       RESOURCE_PACK_ENFORCE: "FALSE"
       RESOURCE_PACK_PROMPT: '{"text":"Optional: shows a bell icon while a Bell protects you."}'
       SEED: "${WORLD_SEED:-}"
@@ -159,6 +159,10 @@ services:
       MC1_COMBAT_BARK_SECONDS: "${MC1_COMBAT_BARK_SECONDS:-20}"
       MC1_NPC_IDLE_LIFE: "${MC1_NPC_IDLE_LIFE:-true}"
       MC1_PLAYER_MOB_CAPS: "${MC1_PLAYER_MOB_CAPS:-true}"
+      MC1_AIRSUPPORT_SECONDS: "${MC1_AIRSUPPORT_SECONDS:-60}"
+      MC1_AIRSUPPORT_RADIUS: "${MC1_AIRSUPPORT_RADIUS:-24}"
+      MC1_AIRSUPPORT_HEIGHT: "${MC1_AIRSUPPORT_HEIGHT:-18}"
+      MC1_AIRSUPPORT_SPIN_TICKS: "${MC1_AIRSUPPORT_SPIN_TICKS:-20}"
       ENTITY_BROADCAST_RANGE_PERCENTAGE: "90"
       NETWORK_COMPRESSION_THRESHOLD: "-1"
       MAX_TICK_TIME: "60000"
