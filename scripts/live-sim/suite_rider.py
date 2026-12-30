@@ -21,7 +21,7 @@ def real(rc, lane) -> dict:
     return out
 
 
-def ride(sim, rc, eyes, log, i: int, npc: str, burn: bool) -> None:
+def ride(sim, rc, eyes, log, i: int, npc: str, burn: bool, bucket: bool) -> None:
     lane, me = Lane(i, "overworld"), f"Rw{i}{int(burn)}"
     lane.build(rc)
     p = enter(sim, rc, lane, me)
@@ -32,7 +32,9 @@ def ride(sim, rc, eyes, log, i: int, npc: str, burn: bool) -> None:
         sim.check(f"{npc}", False, "no spawn")
         return
     time.sleep(1)
-    rc(f"item replace entity {bot} hotbar.7 with minecraft:water_bucket")
+    rc(f"clear {bot} minecraft:water_bucket")
+    if bucket:
+        rc(f"item replace entity {bot} hotbar.7 with minecraft:water_bucket")
     rc(f"humanai stance {bot} hostile {me}")
     t0, falls, saw, burnt, burning = time.time(), [], [], 0, []
     while time.time() - t0 < 40:
@@ -57,7 +59,7 @@ def ride(sim, rc, eyes, log, i: int, npc: str, burn: bool) -> None:
     sim.check(f"{npc} burn={burn}: nothing stays", not left, left)
     sim.check(f"{npc} burn={burn}: no real water", not any("water" in found for _, found in saw), saw[:3])
     if burn:
-        sim.check("the-fire-goes-out", 0 < sum(b for b in burning) < len(burning) / 2, sum(burning))
+        sim.check("the-fire-goes-out" if bucket else "without-a-bucket-he-burns", sum(burning) <= 2 if bucket else sum(burning) > 5, sum(burning))
     sim.check(f"{npc} burn={burn}: seen", None, {"fall_distance_in_the_saddle": high, "riding": sum(r for _, r in falls), "of": len(falls),
                                                  "times_with_blocks": len(saw), "first": saw[:6], "last": saw[-1:]})
     p.leave()
@@ -67,5 +69,5 @@ def run(sim):
     prepare(sim)
     rc, eyes, log = rcon(), Eyes(sim), LogTail(sim.log_path)
     eyes.start(), log.start()
-    for i, (npc, burn) in enumerate((("bjorn", False), ("bjorn", True), ("kaelen", False), ("bjorn", False)), 1):
-        sim.case(lambda s, *a: ride(s, *a), rc, eyes, log, i, npc, burn)
+    for i, (npc, burn) in enumerate((("bjorn", False), ("bjorn", True), ("kaelen", False), ("bjorn", True)), 1):
+        sim.case(lambda s, *a: ride(s, *a), rc, eyes, log, i, npc, burn, i != 4)
