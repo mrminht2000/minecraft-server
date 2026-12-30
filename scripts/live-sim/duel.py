@@ -150,6 +150,7 @@ def fight(sim, rc, eyes, log, lane, name, npc, kit, skill, tweak, seed, style="m
         tele = [re.search(r"move=(\S+)", ln)[1] for ln in log.since(t0, f"TELEPORT {bot} ")]
         skills = [ln.split(f"PVP_SKILL {bot} ", 1)[1].split()[0] for ln in log.since(t0, f"PVP_SKILL {bot} ")]
         killed = log.since(t0, f"KILLED {bot} ")
+        out["dismounts"] = [ln.split("DISMOUNTED ", 1)[1].strip()[-60:] for ln in log.since(t0, f"DISMOUNTED {bot} ")]
         out.update(end=end, secs=round(t1 - started, 1), hp_left=round(p.health if end == "player_wins" else 0, 1),
                    npc_left=round((rows[-1][4] if rows else 0) if end != "player_wins" else 0, 1), healed=round(heal, 1),
                    far=round(far / max(1, len(fightrows)), 2), still=round(still / max(1, len(fightrows)), 2),
@@ -173,6 +174,12 @@ def fight(sim, rc, eyes, log, lane, name, npc, kit, skill, tweak, seed, style="m
         rc(f"execute as @e[type=item] in minecraft:{lane.dim} positioned {lane.x} {lane.y} {lane.z} if entity @s[distance=..80] run kill @s")
 
 
+def remount(rc, bot: str) -> None:
+    tag = f"mc1_mount_{bot.lower()}"
+    rc(f"tp @e[tag={tag},limit=1] {bot}")
+    rc(f"humanai mount {bot} {tag}")
+
+
 def change(rc, bot: str, tweak: dict) -> dict:
     """{"attack_speed": -0.5} = half as many blows. Factors on the final value, so every weapon changes alike."""
     seen = {}
@@ -182,6 +189,10 @@ def change(rc, bot: str, tweak: dict) -> dict:
             rc(f"attribute {bot} minecraft:{attr} modifier add sim:{attr} {tweak[attr]} add_multiplied_total")
             m = re.search(r" is (-?[\d.]+)", rc(f"attribute {bot} minecraft:{attr} modifier value get sim:{attr}"))
             seen[attr] = round(float(m[1]), 2) if m else None
+    if tweak.get("horse") == 0:
+        rc(f"humanai unmount {bot}")
+    elif tweak.get("horse"):         # `tp` took him off it
+        remount(rc, bot)
     for slot, item in tweak.get("items", {}).items():
         rc(f"item replace entity {bot} {slot} with {item}")
     if tweak.get("max_health", 0) > 0:
@@ -193,12 +204,17 @@ def change(rc, bot: str, tweak: dict) -> dict:
 def extras(rc, bot: str, tweak: dict):
     """What the source would have to do itself, imitated from outside while the fight runs."""
     state = {"at": 0.0, "arrows": None, "back": 0.0, "n": 0}
+    rode = tweak.get("rode")
 
     def step() -> None:
         now = time.time()
         if now - state["at"] < 0.25:
             return
         state["at"] = now
+        if rode is not None:
+            state["n"] += 1
+            if state["n"] % 4 == 0:
+                rode.append(int("[" in rc(f"execute as {bot} on vehicle run data get entity @s Pos")))
         if tweak.get("no_wraith"):
             rc("kill @e[tag=mc1_kaelen_minion]")
         elif tweak.get("one_wraith") and "Count: 2" in rc("execute if entity @e[tag=mc1_kaelen_minion]"):
@@ -221,7 +237,7 @@ def extras(rc, bot: str, tweak: dict):
                 for slot, kept in (("hotbar.1", "inventory.20"), ("hotbar.5", "inventory.21")):
                     rc(f"item replace entity {bot} {kept} from entity {bot} {slot}")
                     rc(f"item replace entity {bot} {slot} with minecraft:air")
-    return step if any(tweak.get(k) for k in ("one_wraith", "no_wraith", "pause")) else (lambda: None)
+    return step if rode is not None or any(tweak.get(k) for k in ("one_wraith", "no_wraith", "pause")) else (lambda: None)
 
 
 def Sim_uuid(rc, name):
