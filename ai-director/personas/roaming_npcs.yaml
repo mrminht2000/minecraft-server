@@ -857,7 +857,7 @@ npcs:
   icon: 🌌
   tier: 4
   difficulty: hard
-  power_factor: 1.15
+  power_factor: 1.19
   pvp_health: 36
   comes_back_stronger: true
   spawn_weight: 65
@@ -1686,7 +1686,7 @@ npcs:
   icon: 🌊
   tier: 3
   difficulty: medium
-  power_factor: 1.16
+  power_factor: 1.19
   moves_factor: 0.91
   pvp_damage: 5
   pvp_health: 42
@@ -1938,7 +1938,7 @@ npcs:
   icon: 🌿
   tier: 3
   difficulty: hard
-  power_factor: 0.97
+  power_factor: 1.03
   pvp_health: 34
   spawn_weight: 26
   spawn_cooldown_sec: 1800
