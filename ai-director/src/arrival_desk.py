@@ -138,4 +138,5 @@ class ArrivalDeskMixin:
             else self._msg("pvp_why_none")
         )
         lines = [self._msg("pvp_next", time=self._companion_span(wait)) if wait else self._msg("pvp_next_now"), why]
+        lines.append(self._msg("pvp_kit", points=round(await self.player_power(player))))
         return "\n".join([*lines, self._msg("pvp_here", names=", ".join(here))] if here else lines)

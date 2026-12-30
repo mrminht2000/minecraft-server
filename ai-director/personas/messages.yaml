@@ -365,6 +365,7 @@ messages:
   pvp_why_bell: "A Bell near you keeps them away."
   pvp_why_deep: "They do not come below height 52. Go up to meet one."
   pvp_why_fast: "You travel too fast for them. They come when you walk."
+  pvp_kit: "They judge your kit at {points}. A shield and golden apples in your hotbar count too."
   pvp_here: "On the prowl: {names}."
   people_bond: "You are {level}."
   people_yours: "Works for you."

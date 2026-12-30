@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from src.combat_power import npc_power, ratio_for
+from src.combat_power import FOLLOW_AT, npc_power, ratio_for
 from src.log_watcher import LogEvent, parse_line_event
 from src.loot_and_combat import run_tactical_combat_tick
 from src.trial_desk import TRIAL_SHARE, TRIAL_WAITS_SEC, trial_tier, trial_way
@@ -261,7 +261,7 @@ class TestTrials(unittest.IsolatedAsyncioTestCase):
         await self.tick(21)
         for nid in ("ignis", "valkyr"):  # one is a boss, the other only hard: the trial makes them equal
             group = self.d.roaming_cfgs[nid]["difficulty"]
-            self.assertAlmostEqual(npc_power(309.0, group, share=self.shares[nid]) / 309.0, TRIAL_SHARE[4][nid] * ratio_for(0.31), 2)
+            self.assertAlmostEqual(npc_power(FOLLOW_AT, group, share=self.shares[nid]) / FOLLOW_AT, TRIAL_SHARE[4][nid] * ratio_for(0.31), 2)
         for won in (True, False):
             await self.d.handle_log_event(LogEvent("match_report", "system", json.dumps({"bot": "Valkyr", "player": "P01", "won": won})))
         self.assertEqual(await self.mem.recent_results("P01"), [])

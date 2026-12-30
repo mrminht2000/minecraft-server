@@ -14,7 +14,7 @@ import re
 from typing import Any
 
 from .combat_harness import counter_items
-from .combat_power import npc_power, piece_points, power_of, weapon_dps
+from .combat_power import FOLLOW_AT, npc_power, piece_points, power_of, weapon_dps
 
 # The strong moves of the second half of a fight (SignatureMoves in the mod) cost the player blows while he steps aside.
 # `moves_factor` of an NPC takes as much off his gear, so that he is as hard as he was without them.
@@ -37,12 +37,22 @@ _ARMOR_STEPS: tuple[tuple[tuple[str, str, str, str], int], ...] = (
     (("diamond", "diamond", "diamond", "diamond"), 3),
     (("diamond", "netherite", "diamond", "diamond"), 4),
     (("netherite", "netherite", "netherite", "netherite"), 4),
+    # Beyond the nine steps: a whole set of one material with less Protection, see `_LOOKS`
+    (("chainmail",) * 4, 0), (("iron",) * 4, 0), (("iron",) * 4, 1), (("diamond",) * 4, 0), (("diamond",) * 4, 1), (("diamond",) * 4, 2),
+    (("diamond",) * 4, 4), (("netherite",) * 4, 0), (("netherite",) * 4, 2),
 )
 # material, Sharpness, Power of a bow. A trident has no materials: only its Sharpness grows.
 _WEAPON_STEPS = (
     ("wooden", 0, 0), ("stone", 0, 0), ("iron", 0, 0), ("iron", 1, 0), ("iron", 2, 0), ("diamond", 2, 1), ("diamond", 4, 1),
     ("netherite", 4, 2), ("netherite", 5, 3),
 )
+# By what the player's armour is made of (combat_power.armor_grade): the armour steps of the same material, and the weakest
+# weapon that goes with them. Without it a player in plain diamond meets people in enchanted iron:
+# as strong as he, but it does not look like it.
+_LOOKS: dict[int, tuple[tuple[int, ...], int]] = {
+    1: ((9, 2), 1), 2: ((10, 11, 4), 2), 3: ((12, 13, 14, 6, 15), 3), 4: ((16, 17, 8), 5),
+}
+LOOK_TUNE = 0.35  # a kit that looks better than it may be strong gives up so much health, damage and attack speed at most
 _KITS = tuple((a, w) for a in range(9) for w in range(9) if abs(a - w) <= 1)
 _TIER = (1, 1, 2, 2, 2, 4, 4, 5, 5)  # what counter_items calls the gear tier
 _SCALED = {"sword", "axe", "spear"}
@@ -122,7 +132,19 @@ def npc_goal(cfg: dict[str, Any], player_power: float, *, group: str | None = No
     if STRONG_MOVES:
         goal *= float(cfg.get("moves_factor", 1.0))
     kind = _split(cfg["equipment"]["mainhand"])[0].rpartition("_")[2]
-    return goal * float(cfg.get("power_factor", 1.0)) * (player_power / 309.0) ** float(cfg.get("growth", GROWTH[kind]))
+    return goal * float(cfg.get("power_factor", 1.0)) * (player_power / FOLLOW_AT) ** float(cfg.get("growth", GROWTH[kind]))
+
+
+def _kits_alike(cfg: dict[str, Any], goal: float, look: int) -> list[tuple[int, int]]:
+    """The kits in armour of this grade that can be brought to `goal`, best fit first. When even the plainest of them is too
+    strong, those one grade lower; none when `goal` is beyond the grade."""
+    for grade in range(look, 0, -1):
+        steps, weakest = _LOOKS[grade]
+        kits = [(a, w) for a in steps for w in range(weakest, 9)]
+        can = [k for k in kits if _score(cfg, k, -LOOK_TUNE) <= goal <= _score(cfg, k, FINE_TUNE)]
+        if can or goal > max(_score(cfg, k, FINE_TUNE) for k in kits):
+            return sorted(can, key=lambda k: abs(math.log(_score(cfg, k) / goal)))
+    return []
 
 
 def build_loadout(
@@ -135,15 +157,18 @@ def build_loadout(
     share: float = 1.0,
     seed: int | None = None,
     policy: dict[str, Any] | None = None,
+    look: int = 0,
 ) -> tuple[dict[str, str], dict[str, str], dict[str, Any]]:
     """(equipment, hotbar, stats) of a PvP opponent for a player of this power. `stats["power"]` is what it really has,
-    `stats["fine_tune"]` the share by which health, damage and attack speed were moved to get there."""
+    `stats["fine_tune"]` the share by which health, damage and attack speed were moved to get there. `look`: the grade of the
+    player's armour; his opponent wears the same material, unless he has to be stronger than that allows."""
     goal = npc_goal(cfg, player_power, group=group, form=form, nudge=nudge, share=share)
-    ranked = sorted(_KITS, key=lambda k: abs(_score(cfg, k) / goal - 1.0))
+    alike = _kits_alike(cfg, goal, look)
+    ranked = alike or sorted(_KITS, key=lambda k: abs(_score(cfg, k) / goal - 1.0))
     equal = [k for k in ranked[:3] if _score(cfg, k, -FINE_TUNE) <= goal <= _score(cfg, k, FINE_TUNE)] or ranked[:1]
     kit = random.Random(seed).choice(equal)
     # Someone without armour meets a clumsy opponent: below the weakest kit there is only this left to move
-    low, high = -FINE_TUNE if goal >= _score(cfg, (0, 0), -FINE_TUNE) else -0.4, FINE_TUNE
+    low, high = -LOOK_TUNE if alike else -FINE_TUNE if goal >= _score(cfg, (0, 0), -FINE_TUNE) else -0.4, FINE_TUNE
     for _ in range(12):
         tune = (low + high) / 2
         if _score(cfg, kit, tune) < goal:

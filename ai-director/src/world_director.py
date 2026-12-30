@@ -545,6 +545,7 @@ class WorldDirector(
         self._snapshot_activity: dict[str, dict[str, Any]] = {}
         self._reply_latencies_ms: deque[float] = deque(maxlen=500)
         self._latest_mspt: float | None = None
+        self._grades_seen: dict[str, list[tuple[float, int]]] = {}  # player -> (time, grade of his armour), likewise
         self._power_seen: dict[str, list[tuple[float, float]]] = {}  # player -> (time, combat power) of the last ten minutes
         self._mspt_high_since: float = 0.0
         self._last_metrics_at: float = 0.0
@@ -3550,7 +3551,10 @@ class WorldDirector(
         return self._world_difficulty_cache[1]
 
     async def _note_player_power(self, player: str, now: float) -> None:
-        power = (await inspect_player_gear(self.rcon, sanitize_player(player))).power
+        gear = await inspect_player_gear(self.rcon, sanitize_player(player))
+        power = gear.power
+        looks = [s for s in self._grades_seen.get(player.lower(), []) if s[0] > now - 600.0]
+        self._grades_seen[player.lower()] = [*looks, (now, gear.armor_grade)]
         seen = [s for s in self._power_seen.get(player.lower(), []) if s[0] > now - 600.0]
         self._power_seen[player.lower()] = [*seen, (now, power)]
 
@@ -3558,6 +3562,10 @@ class WorldDirector(
         """Combat power of the best kit of the last ten minutes: undressing before a fight changes nothing."""
         await self._note_player_power(player, time.time())
         return max(p for _, p in self._power_seen[player.lower()]) or 100.0
+
+    def _armor_look(self, player: str) -> int:
+        """The best armour he wore in the last ten minutes, by its material. Ask for `player_power` first."""
+        return max((g for _, g in self._grades_seen.get(player.lower(), [])), default=0)
 
     async def _sample_player_power(self, now: float) -> None:
         """Every player once a minute, one of them per tick."""
@@ -4349,6 +4357,7 @@ class WorldDirector(
                 nudge=(1 + nudge) * (1 + veteran) - 1,
                 share=share or (SQUAD_SHARE if squad_id else 1.0),
                 policy=policy,
+                look=self._armor_look(player),
             )
         else:
             world_diff = "normal" if spar_player else await self._query_world_difficulty()

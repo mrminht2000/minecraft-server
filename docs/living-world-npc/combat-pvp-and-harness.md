@@ -100,11 +100,12 @@ Từ `55%` máu trở xuống, NPC có thêm chiêu riêng, cách nhau `18s`, kh
 ## 3. Tự Học Chiến Thuật (Combat Harness v4.6) & Dynamic Elo
 
 ### 3.1 Lực chiến và nhóm độ khó (`MC1_PVP_POWER=true`, mặc định)
-Đối thủ PvP được trang bị theo **lực chiến** của người chơi ([combat_power.py](../../ai-director/src/combat_power.py)), không theo `gear_tier`. Bộ sắt trơn, kiếm sắt, khiên và 1 táo vàng là 100 điểm.
+Đối thủ PvP được trang bị theo **lực chiến** của người chơi ([combat_power.py](../../ai-director/src/combat_power.py)), không theo `gear_tier`. **Chỉ tính trang bị**: giáp, khiên, vũ khí, phù phép, cung có tên. Táo vàng, totem, thuốc không tính, đó là lợi thế riêng của người chơi. Bộ sắt trơn, kiếm sắt và khiên là 100 điểm; Diamond Protection III, Sharpness IV, có khiên là 246.
 
 - `player_power()` lấy bộ đồ mạnh nhất trong 10 phút gần đây (mỗi người được xem 1 lần mỗi phút), nên cởi giáp trước trận không có tác dụng.
 - Mục tiêu người chơi thắng theo nhóm (`difficulty` trong `roaming_npcs.yaml`): `easy` 70%, `medium` 58%, `hard` 45%, `boss` 35%. Độ khó của thế giới không đổi các mục tiêu này.
 - `build_loadout()` ([combat_kits.py](../../ai-director/src/combat_kits.py)) chọn trong các bộ soạn sẵn (9 mức giáp, 9 mức vũ khí, lệch nhau tối đa 1 mức), giữ đúng loại vũ khí của NPC, rồi chỉnh máu, sát thương và tốc độ đánh tối đa 10%. Chỉ người chơi yếu hơn bộ yếu nhất mới gặp đối thủ bị giảm nhiều hơn (tới 40%).
+- **Giáp cùng chất liệu với người chơi (`armor_grade`, `_LOOKS`)**: từ ba mảnh Iron, Diamond hoặc Netherite trở lên thì NPC mặc đủ bộ cùng chất liệu. Độ khó không đổi: mức Protection, vũ khí và máu được chọn để đúng lực chiến cần có. Chỉ khi mức yếu nhất của chất liệu đó vẫn quá mạnh thì NPC mặc thấp hơn một bậc. Đang đeo Elytra thì áo ngực trong túi đồ được tính, vì người chơi sẽ mặc vào khi đánh.
 - Số riêng của từng NPC trong `roaming_npcs.yaml`, lấy từ các trận đo trên server thật: `power_factor` (kỹ năng, tầm đánh, mánh), `pvp_health` (máu gốc, mặc định 24), `pvp_damage` (sát thương gốc khi cầm vũ khí tốt nhất, chỉ cho NPC có vũ khí quá nhẹ như giáo), `growth` (theo người chơi nhanh hay chậm). Đổi đòn đánh của một NPC thì phải đo lại các số này.
 - Đồ rơi là đồ NPC đang mặc.
 - **Phong độ** −8% tới +8% mỗi lần gặp: từ 3% trở lên có câu nói (`form_line`), động tác và hạt; phần thưởng tăng giảm theo.
@@ -203,7 +204,7 @@ Ngăn chặn hoàn toàn tình trạng người chơi treo máy / chạy farm t�
 
 ## 8. Thang bậc, tha mạng và chia thưởng
 
-- **Bậc** (`pvp_ranks`): Recruit (nhóm Dễ), Warrior (+ Vừa), Veteran (+ Khó, lực chiến từ 190), Legend (+ Boss, từ 280). Lên bậc cần 2, 3, 3 trận thắng nhóm tương ứng; thắng cùng người khác tính theo phần sát thương tự gây. Không tụt bậc. Lần đầu chạy, bậc lấy từ `match_history`. Trial và đấu tập không tính.
+- **Bậc** (`pvp_ranks`): Recruit (nhóm Dễ), Warrior (+ Vừa), Veteran (+ Khó, lực chiến từ 150), Legend (+ Boss, từ 220). Lên bậc cần 2, 3, 3 trận thắng nhóm tương ứng; thắng cùng người khác tính theo phần sát thương tự gây. Không tụt bậc. Lần đầu chạy, bậc lấy từ `match_history`. Trial và đấu tập không tính.
 - **Ai xuất hiện**: rút nhóm theo tỉ lệ thắng 10 trận gần nhất, rồi mới áp dụng vùng, giờ, thời gian chờ và Nemesis bên trong nhóm. Thua 2 trận liền: 1 giờ chỉ có NPC thân thiện tới, lần sau nhóm dễ hơn một nấc. Boss chỉ gọi thách đấu từ xa (`accept` trong 1 phút). Crimson Hunt, tổ đội và phục kích dùng cùng luật, không có boss.
 - **Gặp được nhau (`src/arrival_desk.py`)**: NPC PvP xuất hiện cách `45–80` khối rồi **tự đi tới** người chơi (`humanai quarry`). Người đang đi bộ thì NPC xuất hiện ở phía trước. Người đang lướt Elytra hoặc phi ngựa nhanh hơn `9` khối/giây thì chưa ai tới, và không mất lượt. Hai bên lạc nhau (cách `110` khối trong `15s`, hoặc `2` phút chưa gặp) thì NPC về và `1` phút sau có người khác, tối đa `4` lần liền. Boss gọi thách đấu mà không ai trả lời thì chỉ mất `5` phút. `!npc pvp` cho biết còn bao lâu và điều gì đang ngăn họ tới.
 - **Mười bước**: NPC chào xong thì đứng lại. Ở trong vòng `10` khối quá hai lần độ kiên nhẫn của NPC (khoảng `10–45s`), hoặc tới sát hơn, thì NPC đánh. Bước ra xa hơn thì NPC không đuổi, và bỏ đi sau `2` phút. Người đang được bảo vệ (AFK, vừa chết, được yên một giờ, gần Bell) không bị đánh trước.
