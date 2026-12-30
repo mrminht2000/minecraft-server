@@ -405,7 +405,7 @@ public final class HumanAiController {
                 state.greetWaveTicks = 22;
             }
             boolean crouchNow = state.greetWaveTicks > 0 && ((state.greetWaveTicks / 5) % 2 == 0);
-            pack.setSneaking(crouchNow);
+            crouch(bot, pack, crouchNow);
             pack.setForward(0.0f);
             pack.setStrafing(0.0f);
             pack.setSprinting(false);
@@ -1062,7 +1062,7 @@ public final class HumanAiController {
                 && (!onRoute || (goalMoved && manager.getServerTick() % 40L == 0L)) && H0NavigatorPolicy.shouldRepath(
                 state.navPath.isEmpty(), goalMoved, state.tickAge - state.lastPathTick, state.key.hashCode())) {
             List<BlockPos> path = manager.getNavigator().findPathLoadedOnly(
-                    level, bot.blockPosition(), goalBlock, 1200, NpcWaterHelper.hasWaterBreathing(bot),
+                    level, NpcNavigator.walker(bot).blockPosition(), goalBlock, 1200, NpcWaterHelper.hasWaterBreathing(bot),
                     null, manager.getServerTick()
             );
             state.lastPathTick = state.tickAge;
@@ -1103,7 +1103,7 @@ public final class HumanAiController {
         boolean triggerMove = inCombatNow
                 ? !state.mustDigBeforeBlink && HpBlinkPolicy.canCombatStuckBlink(intentionalPause, effectiveStuck, foeDist, cdReady)
                 : HpBlinkPolicy.canNavBlink(intentionalPause, effectiveStuck, cdReady) && !nav.way.undecided(nowTick);
-        if (triggerMove && !onRoute) {
+        if (triggerMove && !onRoute && !isOwnMount(bot)) { // a blink moves the rider, not the horse: he sat down again where he was
             HumanPathfinder.UnstuckAbility ability = HumanPathfinder.resolveAbility(bot.getScoreboardName(), state.style);
             HumanPathfinder.UnstuckPlan plan = HumanPathfinder.planUnstuck(
                     bot, dest, ability, inCombatNow, foePos, state.navPath, cdReady, effectiveStuck >= 40
@@ -1158,7 +1158,7 @@ public final class HumanAiController {
 
         if (bot.isPassenger() && bot.getVehicle() instanceof LivingEntity mount && mount.entityTags().contains("mc1_mount")) {
             if (Math.max(state.stuckTicks, state.anchorStuckTicks) >= FightStatePolicy.OFF_THE_HORSE_TICKS) {
-                getOffTheHorse(bot, state, manager); // it wants to go somewhere and the horse does not
+                getOffTheHorse(bot, state, manager, "stuck"); // it wants to go somewhere and the horse does not
                 return;
             }
             steerMountToward(bot, mount, steer, sprint);
@@ -1335,7 +1335,7 @@ public final class HumanAiController {
         smoothLookAt(bot, pack, state, nearby.getEyePosition(), 14.0f);
 
         if (state.crouchEmoteTicks > 0) {
-            pack.setSneaking(true);
+            crouch(bot, pack, true);
         } else {
             pack.setSneaking(false);
             if (dist <= 11.0 && ThreadLocalRandom.current().nextInt(140) == 0) {
@@ -1494,7 +1494,7 @@ public final class HumanAiController {
             return false;
         }
         boolean spell = kind.startsWith("spell");
-        pack.setSneaking(!spell);
+        crouch(bot, pack, !spell);
         pack.setForward(0.0f);
         pack.setStrafing(0.0f);
         pack.setSprinting(false);
@@ -1732,7 +1732,15 @@ public final class HumanAiController {
             boolean held = cageBlock != null || isInTrapBlock(bot) || bot.isPassenger() && !isOwnMount(bot);
             state.blindRideTicks = isOwnMount(bot) ? FightStatePolicy.blindRide(state.blindRideTicks, bot.hasLineOfSight(target), dist) : 0;
             if (state.blindRideTicks >= FightStatePolicy.OFF_THE_HORSE_TICKS) {
-                getOffTheHorse(bot, state, manager);
+                getOffTheHorse(bot, state, manager, "no_sight");
+            }
+            // Whatever keeps the horse where it is, a wood, a treetop, a ditch: on foot he gets on
+            boolean fightsHere = dist <= 6.0 || dist <= FightStatePolicy.WAS_CLOSE && bot.hasLineOfSight(target);
+            if (!isOwnMount(bot) || fightsHere || state.idleRideAt == null || state.idleRideAt.distanceToSqr(bot.position()) > 2.25) {
+                state.idleRideAt = bot.position();
+                state.idleRideTicks = 0;
+            } else if ((state.idleRideTicks += FightStatePolicy.SAMPLE_TICKS) >= FightStatePolicy.OFF_THE_HORSE_TICKS) {
+                getOffTheHorse(bot, state, manager, "idle");
             }
             boolean wayOpen = isWayOpen(bot, state, manager, target, dist);
             FightStatePolicy.State now = FightStatePolicy.classify(false, held, dist, sees, MELEE_REACH + 0.4,
@@ -2101,6 +2109,9 @@ public final class HumanAiController {
             pack.setStrafing(0.0f);
             pack.setSprinting(true);
             tryObstacleJump(bot, pack, state, state.currentYaw);
+            if (isOwnMount(bot) && bot.getVehicle() instanceof LivingEntity mount) {
+                steerMountToward(bot, mount, target.position(), true);
+            }
             if (!bot.isUsingItem()) {
                 bot.gameMode.useItem(bot, bot.level(), bot.getMainHandItem(), InteractionHand.MAIN_HAND);
             }
@@ -2224,7 +2235,7 @@ public final class HumanAiController {
         // --- An archer kneels to reload after three shots: the moment to close in. Up close it draws the sword instead ---
         if (state.archerReloadTicks > 0 && dist > 4.2) {
             smoothLookAt(bot, pack, state, target.position(), 12.0f);
-            pack.setSneaking(true);
+            crouch(bot, pack, true);
             pack.setForward(0.0f);
             pack.setStrafing(0.0f);
             pack.setSprinting(false);
@@ -2313,7 +2324,7 @@ public final class HumanAiController {
     private static void tickWinded(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state) {
         state.windedTicks--;
         stopActiveCombatItems(bot, pack, state);
-        pack.setSneaking(true);
+        crouch(bot, pack, true);
         pack.setForward(0.0f);
         pack.setStrafing(0.0f);
         pack.setSprinting(false);
@@ -2843,6 +2854,10 @@ public final class HumanAiController {
         // Mounted PvP Steering: if riding own themed warhorse/steed, steer the mount cleanly toward/around target!
         if (bot.isPassenger() && bot.getVehicle() instanceof LivingEntity mount && mount.entityTags().contains("mc1_mount")) {
             steerMountToward(bot, mount, target.position(), dist > 3.2);
+            if (dist <= 4.2) {
+                state.stuckTicks = 0; // the horse stands where its rider wants to be: that is no reason to get off it
+                state.anchorStuckTicks = 0;
+            }
         }
 
         float cdNow = bot.getAttackStrengthScale(0.5f);
@@ -2893,7 +2908,7 @@ public final class HumanAiController {
                 nowMeleeTick(manager, state), state.lastTeleportTick, state.lastTeleportMove, true,
                 HpBlinkPolicy.getConfiguredPvpCooldownPercent(), HpBlinkPolicy.getConfiguredNavCooldownSeconds()
         );
-        if (!state.mustDigBeforeBlink
+        if (!state.mustDigBeforeBlink && !isOwnMount(bot)
                 && HpBlinkPolicy.canCombatStuckBlink(bot.isUsingItem() || state.shieldTicks > 0, state.stuckTicks, dist, meleeCdReady)) {
             HumanPathfinder.UnstuckAbility ability = HumanPathfinder.resolveAbility(bot.getScoreboardName(), state.style);
             HumanPathfinder.UnstuckPlan plan = HumanPathfinder.planUnstuck(
@@ -3178,7 +3193,7 @@ public final class HumanAiController {
     private static boolean weaveTo(
             ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, ServerPlayer target, double dist, Vec3 dest
     ) {
-        if (dist < 8.0 || !holdsBow(target) || state.stuckTicks > 5 || bot.isInWater() || bot.position().distanceTo(dest) < 5.0) {
+        if (dist < 8.0 || !holdsBow(target) || isOwnMount(bot) || state.stuckTicks > 5 || bot.isInWater() || bot.position().distanceTo(dest) < 5.0) {
             return false;
         }
         if (--state.weaveTicks <= 0) {
@@ -3318,6 +3333,11 @@ public final class HumanAiController {
     private static boolean isInTrapBlock(ServerPlayer bot) {
         BlockState at = bot.level().getBlockState(bot.blockPosition());
         return at.is(Blocks.COBWEB) || at.is(Blocks.POWDER_SNOW) || bot.level().getBlockState(bot.blockPosition().above()).is(Blocks.COBWEB);
+    }
+
+    /** In the saddle there is no crouching: the game takes it for getting off. */
+    static void crouch(ServerPlayer bot, EntityPlayerActionPack pack, boolean on) {
+        pack.setSneaking(on && !bot.isPassenger());
     }
 
     private static boolean isOwnMount(ServerPlayer bot) {
@@ -3624,8 +3644,8 @@ public final class HumanAiController {
         return -1;
     }
 
-    private static void getOffTheHorse(ServerPlayer bot, HumanAiState state, HumanAiManager manager) {
-        HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] DISMOUNTED {} at {}", state.botName, bot.blockPosition().toShortString());
+    private static void getOffTheHorse(ServerPlayer bot, HumanAiState state, HumanAiManager manager, String why) {
+        HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] DISMOUNTED {} at {} why={}", state.botName, bot.blockPosition().toShortString(), why);
         manager.clearMount(bot.level().getServer(), state.botName);
         state.stuckTicks = 0;
         state.anchorStuckTicks = 0;

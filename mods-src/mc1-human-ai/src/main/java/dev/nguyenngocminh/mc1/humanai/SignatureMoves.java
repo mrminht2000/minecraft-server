@@ -198,7 +198,7 @@ final class SignatureMoves {
     }
 
     /** Heard by everybody near, as any other line of an NPC. */
-    private static void shout(ServerPlayer bot, ServerPlayer target, String line) {
+    static void shout(ServerPlayer bot, ServerPlayer target, String line) {
         Component text = Component.literal("[\u2726 ").withStyle(ChatFormatting.DARK_GRAY)
                 .append(Component.literal(bot.getScoreboardName()).withStyle(ChatFormatting.RED, ChatFormatting.BOLD))
                 .append(Component.literal(" \u2192 ").withStyle(s -> s.withBold(false).withColor(ChatFormatting.DARK_GRAY)))

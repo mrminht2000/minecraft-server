@@ -40,8 +40,8 @@ class TestLadder(unittest.TestCase):
 
     def test_groups_open_by_rank_and_power(self) -> None:
         self.assertEqual(open_groups(0, 500), ["easy"])
-        self.assertEqual(open_groups(3, 189), ["easy", "medium"])
-        self.assertEqual(open_groups(3, 190), ["easy", "medium", "hard"])
+        self.assertEqual(open_groups(3, 169), ["easy", "medium"])
+        self.assertEqual(open_groups(3, 170), ["easy", "medium", "hard"])
         self.assertEqual(open_groups(3, 280), ["easy", "medium", "hard", "boss"])
 
     def test_the_last_ten_fights_set_the_chances(self) -> None:

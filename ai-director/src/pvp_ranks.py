@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
 from .guardrails import sanitize_player
-from .loot_and_combat import pvp_defeat_xp, roll_loot_drops
+from .loot_and_combat import BEST_NEEDS, holds_back, pvp_defeat_xp, roll_loot_drops
 from .worker_chat import is_consent, is_refusal
 
 if TYPE_CHECKING:
@@ -25,7 +25,7 @@ log = logging.getLogger("mc1.ranks")
 GROUPS = ("easy", "medium", "hard", "boss")
 RANK_NAMES = ("Recruit", "Warrior", "Veteran", "Legend")
 WINS_TO_RISE = (2, 3, 3)  # wins against the group of that rank, or a harder one
-POWER_FLOOR = {"hard": 190.0, "boss": 280.0}
+POWER_FLOOR = {"hard": 170.0, "boss": 280.0}
 RECENT = 10
 PEACE_SEC = 3600.0  # after two losses in a row
 DARE_SEC = 60.0
@@ -277,6 +277,18 @@ class RankMixin:
         ratio = active.built_for / max(1.0, await self.player_power(player))
         return 1.0 if ratio >= 1.0 / HIDDEN_KIT else ratio
 
+    async def _standing(self: Any, active: ActiveRoamingNpc, player: str) -> tuple[float, int]:
+        """What he fought this one with: never more than it was equipped for, so a better kit put on for the last blow earns nothing."""
+        power, look = await self.player_power(player), self._armor_look(player)
+        return (min(power, active.built_for), min(look, active.built_look)) if active.built_for else (power, look)
+
+    async def _hint_better_kit(self: Any, active: ActiveRoamingNpc, player: str, standing: tuple[float, int]) -> None:
+        if holds_back(self.roaming_cfgs[active.npc_id], standing):
+            key = f"kit_hint:{player.lower()}"
+            if (await self.memory.check_cooldown(key))[0]:
+                await self.memory.set_cooldown(key, 1800)
+                await self.rcon.system_notice(player, self._msg("spoils_need_kit", npc=active.display_name, points=round(BEST_NEEDS[0])), "yellow")
+
     async def _pay_helper(self: Any, active: ActiveRoamingNpc, player: str, portion: str) -> None:
         """Everybody beside the one who struck last: spoils of his own, straight into his hands."""
         if player.lower() in active.overdressed:
@@ -287,7 +299,8 @@ class RankMixin:
         loot_pay, xp_pay = self._foe_pay(active)
         labels = []
         for item, count, label in roll_loot_drops(
-            self.roaming_cfgs[active.npc_id], rested * part * loot_pay, basic_only=portion == "little", worn=active.equipment
+            self.roaming_cfgs[active.npc_id], rested * part * loot_pay, basic_only=portion == "little", worn=active.equipment,
+            standing=await self._standing(active, player),
         ):
             await self.rcon.command(f"give {p} {item} {count}")
             labels.append(label)

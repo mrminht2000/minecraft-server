@@ -74,6 +74,7 @@ from .loot_and_combat import (
     form_reward,
     get_entity_health,
     grant_nemesis_revenge_bonus,
+    is_earned,
     pvp_defeat_xp,
     roll_loot_drops,
     land_big_move,
@@ -334,6 +335,7 @@ class ActiveRoamingNpc:
     warned_at: dict[str, float] = field(default_factory=dict)  # the patience of a standoff counts from here
     fight_target: str = ""  # the player this NPC fights; bystanders get none of its abilities
     built_for: float = 0.0  # combat power of the player it was equipped for
+    built_look: int = 0  # and the grade of his armour
     overdressed: set[str] = field(default_factory=set)  # who fought it in far better things than it was equipped for
     paid_today: set[str] = field(default_factory=set)  # who had bounty and gear of this trial foe before, today
     offered: str = ""  # the player he asked for a duel or a race
@@ -545,6 +547,7 @@ class WorldDirector(
         self._snapshot_activity: dict[str, dict[str, Any]] = {}
         self._reply_latencies_ms: deque[float] = deque(maxlen=500)
         self._latest_mspt: float | None = None
+        self._grades_seen: dict[str, list[tuple[float, int]]] = {}  # player -> (time, grade of his armour), likewise
         self._power_seen: dict[str, list[tuple[float, float]]] = {}  # player -> (time, combat power) of the last ten minutes
         self._mspt_high_since: float = 0.0
         self._last_metrics_at: float = 0.0
@@ -3550,7 +3553,10 @@ class WorldDirector(
         return self._world_difficulty_cache[1]
 
     async def _note_player_power(self, player: str, now: float) -> None:
-        power = (await inspect_player_gear(self.rcon, sanitize_player(player))).power
+        gear = await inspect_player_gear(self.rcon, sanitize_player(player))
+        power = gear.power
+        looks = [s for s in self._grades_seen.get(player.lower(), []) if s[0] > now - 600.0]
+        self._grades_seen[player.lower()] = [*looks, (now, gear.armor_grade)]
         seen = [s for s in self._power_seen.get(player.lower(), []) if s[0] > now - 600.0]
         self._power_seen[player.lower()] = [*seen, (now, power)]
 
@@ -3558,6 +3564,10 @@ class WorldDirector(
         """Combat power of the best kit of the last ten minutes: undressing before a fight changes nothing."""
         await self._note_player_power(player, time.time())
         return max(p for _, p in self._power_seen[player.lower()]) or 100.0
+
+    def _armor_look(self, player: str) -> int:
+        """The best armour he wore in the last ten minutes, by its material. Ask for `player_power` first."""
+        return max((g for _, g in self._grades_seen.get(player.lower(), [])), default=0)
 
     async def _sample_player_power(self, now: float) -> None:
         """Every player once a minute, one of them per tick."""
@@ -4349,6 +4359,7 @@ class WorldDirector(
                 nudge=(1 + nudge) * (1 + veteran) - 1,
                 share=share or (SQUAD_SHARE if squad_id else 1.0),
                 policy=policy,
+                look=self._armor_look(player),
             )
         else:
             world_diff = "normal" if spar_player else await self._query_world_difficulty()
@@ -4460,6 +4471,7 @@ class WorldDirector(
             equipment=eq,
             power=float(scaled_stats.get("power", 0.0)),
             built_for=built_for,
+            built_look=self._armor_look(player),
             form=form,
             eased=eased,
             fight_target=player if init_stance == "hostile" else "",
@@ -4745,8 +4757,10 @@ class WorldDirector(
 
         is_pvp = active.is_bandit  # only PvP NPCs leave their worn gear behind; friendly wayfarers never do
         loot_pay, xp_pay = self._foe_pay(active)
+        standing = await self._standing(active, killer) if killer else (0.0, 0)
         drops = roll_loot_drops(
             cfg,
+            standing=standing,
             anti_farm_multiplier=anti_farm_mult * share * loot_pay,
             basic_only=basic_only,
             worn=(active.equipment or cfg.get("equipment")) if is_pvp else None,
@@ -4848,14 +4862,17 @@ class WorldDirector(
         elif active.npc_id == "malrec":
             await self.rcon.command("kill @e[tag=mc1_malrec_minion]")
 
+        if killer and is_pvp and not basic_only and share > 0.0:
+            await self._hint_better_kit(active, killer, standing)
+
         # Check Nemesis Revenge victory (ONLY on legitimate direct FULL kills!)
         if killer and active.is_bandit and not basic_only and share == 1.0:
             cleared_nem = await self.memory.clear_nemesis(active.npc_id, killer)
             if cleared_nem:
                 nrank = int(cleared_nem["rank"])
-                relics = await grant_nemesis_revenge_bonus(self.rcon, killer, nrank, cfg["display_name"])
+                relics = await grant_nemesis_revenge_bonus(self.rcon, killer, nrank, cfg["display_name"], standing)
                 # Drop an engraved glowing Nemesis Trophy blade physically on the ground!
-                trophy_mat = "minecraft:diamond_sword" if nrank >= 3 else "minecraft:iron_sword"
+                trophy_mat = "minecraft:diamond_sword" if nrank >= 3 and is_earned("minecraft:diamond_sword", standing) else "minecraft:iron_sword"
                 trophy_name = f"Reclaimed {cleared_nem['title_suffix']}"
                 dropped_labels += [relics, trophy_name]
                 trophy_lore = f"Trophy claimed from {cfg['display_name']} (Rank {nrank}) by {killer}"

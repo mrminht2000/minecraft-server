@@ -1,8 +1,9 @@
 """Combat power: one number for how strong a fighter's kit is, and how strong an opponent has to be for it.
 
 power = sqrt(damage per second x effective health). It predicts the measured fights (2,792 of them, see
-SIM_WIN_*): the odds depend on the ratio of the two powers only. Iron armour without enchantments, an iron sword,
-a shield and one golden apple are 100.
+SIM_WIN_*): the odds depend on the ratio of the two powers only. Iron armour without enchantments, an iron sword
+and a shield are 100. A player's power is his gear alone: golden apples, totems and potions he carries change nothing. The
+better the gear, the more of them people bring; GEAR_GROWTH stands for the usual supply (one in iron, three in diamond, five in netherite).
 """
 
 from __future__ import annotations
@@ -16,12 +17,11 @@ SIM_WIN_A = -2.10
 SIM_WIN_B = 6.24
 TARGET_WIN = {"easy": 0.70, "medium": 0.58, "hard": 0.45, "boss": 0.35}
 FOLLOW = 0.96  # an opponent follows this share of the player's growth, so a better kit always pays
-_FOLLOW_AT = 309.0  # diamond, Protection III, Sharpness IV: here the targets hold exactly
+FOLLOW_AT = 322.0  # diamond, Protection III, Sharpness IV: here the targets hold exactly
 FORM_LIMIT = 0.08
 _REF_HIT = 9.0  # a typical blow, for what armour lets through
-_HEAL = {"golden_apple": 8.0, "enchanted_golden_apple": 24.0}
-_MAX_HEAL = 40.0
-_TOTEM_HP = 12.0
+_HEALTH = 28.0
+GEAR_GROWTH = 1.3
 
 _PIECES = ("helmet", "chestplate", "leggings", "boots")
 # material -> armour points per piece, toughness per piece, durability factor
@@ -125,7 +125,7 @@ def raw_power(dps: float, health: float, armor: float, toughness: float, protect
     return math.sqrt(max(0.1, dps) * max(1.0, health) / let_through(_REF_HIT, armor, toughness, protection))
 
 
-_UNIT = 100.0 / raw_power(6 * 1.6, 28.0, 15, 0, 0)
+_UNIT = 100.0 / raw_power(6 * 1.6, _HEALTH, 15, 0, 0)
 
 
 def power_of(dps: float, health: float, armor: float, toughness: float, protection: float) -> float:
@@ -139,8 +139,29 @@ def piece_points(material: str, piece: str) -> tuple[int, int]:
     return points[_PIECES.index(piece)], tough
 
 
+_GRADES = {"leather": 0, "golden": 1, "copper": 1, "chainmail": 1, "turtle": 1, "iron": 2, "diamond": 3, "netherite": 4}
+
+
+def with_own_chestplate(worn: list[Item], carried: list[Item]) -> list[Item]:
+    """On the way he wears an Elytra; for a fight he puts on the chestplate he carries, so that one counts."""
+    if not any(i.id == "elytra" for i in worn):
+        return worn
+    plates = [i for i in carried if i.id.endswith("_chestplate") and not i.worn_out]
+    best = max(plates, key=lambda i: (_GRADES.get(i.id.rpartition("_")[0], 0), i.enchants.get("protection", 0)), default=None)
+    return [best if i.id == "elytra" else i for i in worn] if best else worn
+
+
+def armor_grade(worn: list[Item]) -> int:
+    """What his armour looks like: 0 leather or none, 1 chainmail, 2 iron, 3 diamond, 4 netherite. Three pieces of a kind
+    make it, or all the others beside an Elytra."""
+    grades = {kind: _GRADES[material] for material, _, kind in (i.id.rpartition("_") for i in worn) if kind in _PIECES and material in _GRADES}
+    if any(i.id == "elytra" for i in worn):
+        grades.setdefault("chestplate", max(grades.values(), default=0))
+    return sorted((grades.get(piece, 0) for piece in _PIECES), reverse=True)[2]
+
+
 def kit_power(worn: list[Item], hotbar: list[Item]) -> float:
-    """Power of a player's worn armour, offhand and hotbar."""
+    """Power of a player's worn armour, shield and weapons."""
     armor = toughness = protection = 0.0
     for it in worn:
         material, _, kind = it.id.rpartition("_")
@@ -151,14 +172,12 @@ def kit_power(worn: list[Item], hotbar: list[Item]) -> float:
             protection += it.enchants.get("protection", 0)
     ready = [i for i in (*worn, *hotbar) if not i.worn_out]
     dps = max((weapon_dps(i.id, i.enchants) for i in ready), default=0.0) or 4.0  # bare fists: 1 damage, 4 times a second
-    heal = min(_MAX_HEAL, sum(_HEAL.get(i.id, 0.0) * i.count for i in ready))
-    totem = _TOTEM_HP if any(i.id == "totem_of_undying" for i in ready) else 0.0
-    power = power_of(dps, 20.0 + heal + totem, armor, toughness, protection)
+    power = power_of(dps, _HEALTH, armor, toughness, protection)
     if not any(i.id == "shield" for i in ready):
         power *= 0.92
     if any(i.id in {"bow", "crossbow"} for i in ready) and any(i.id.endswith("arrow") for i in (*worn, *hotbar)):
         power *= 1.16
-    return round(power, 1)
+    return round(100.0 * (power / 100.0) ** GEAR_GROWTH, 1)
 
 
 def win_chance(player_power: float, npc_power: float) -> float:
@@ -172,6 +191,6 @@ def ratio_for(win: float) -> float:
 
 def npc_power(player_power: float, group: str, *, form: float = 0.0, nudge: float = 0.0, share: float = 1.0) -> float:
     """Power an opponent of this group needs. `form`: -8%..+8% for this meeting; `nudge`: slow correction; `share`: part of a squad."""
-    follow = (player_power / _FOLLOW_AT) ** (FOLLOW - 1.0)
+    follow = (player_power / FOLLOW_AT) ** (FOLLOW - 1.0)
     form = max(-FORM_LIMIT, min(FORM_LIMIT, form))
     return player_power * follow * ratio_for(TARGET_WIN[group]) * (1.0 + form) * (1.0 + nudge) * share

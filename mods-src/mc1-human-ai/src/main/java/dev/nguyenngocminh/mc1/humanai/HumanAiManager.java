@@ -812,7 +812,7 @@ public final class HumanAiManager {
         switch (em) {
             case "bow" -> {
                 if (bot instanceof ServerPlayerInterface spi) {
-                    spi.getActionPack().setSneaking(true);
+                    HumanAiController.crouch(bot, spi.getActionPack(), true);
                 }
                 level.sendParticles(ParticleTypes.HAPPY_VILLAGER, bot.getX(), bot.getY() + 1.4, bot.getZ(), 6, 0.35, 0.3, 0.35, 0.02);
             }
@@ -3679,8 +3679,9 @@ public final class HumanAiManager {
                         if (exploited && mult > 0.0f) {
                             float bonus = Math.min(8.0f, damageTaken * mult);
                             float newHp = Math.max(0.5f, victim.getHealth() - bonus);
-                            botState.shares.addOwn(attributedPlayer.getScoreboardName(), victim.getHealth() - newHp);
+                            double extra = victim.getHealth() - newHp;
                             victim.setHealth(newHp);
+                            countShare(botState, victim, attributedPlayer, attacker, extra);
                             attributedPlayer.sendSystemMessage(
                                     net.minecraft.network.chat.Component.literal("✦ Weakness exploited!")
                                             .withStyle(net.minecraft.ChatFormatting.GOLD),
@@ -4034,23 +4035,38 @@ public final class HumanAiManager {
         );
     }
 
-    /** Whose damage this was; when one more person joins the fight, the NPC gets 40 % more health. */
+    private static final net.minecraft.resources.Identifier CROWD = net.minecraft.resources.Identifier.fromNamespaceAndPath("mc1", "crowd");
+
+    /** One more enemy: the NPC stands up to him with more health and harder blows. */
+    private void faceOneMore(HumanAiState st, ServerPlayer bot, String who, ServerPlayer hears, double health, double damage) {
+        AttributeInstance most = bot.getAttribute(Attributes.MAX_HEALTH), blow = bot.getAttribute(Attributes.ATTACK_DAMAGE);
+        if (!bot.isAlive() || most == null || blow == null) return;
+        if (st.soloHealth <= 0.0) {
+            st.soloHealth = most.getBaseValue();
+            if (hears != null) SignatureMoves.shout(bot, hears, "You bring company? Then I hold nothing back!");
+        }
+        double more = st.soloHealth * health;
+        most.setBaseValue(most.getBaseValue() + more);
+        bot.setHealth(bot.getHealth() + (float) more);
+        st.crowdDamage += damage;
+        blow.removeModifier(CROWD);
+        blow.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                CROWD, st.crowdDamage, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        LOGGER.info("[MC1-HUMAN-AI] FIGHT_JOINED {} BY {}", st.botName, who);
+    }
+
+    /** Whose damage this was; everybody who joins the fight makes the NPC stronger. */
     private void countShare(HumanAiState st, ServerPlayer bot, ServerPlayer by, Entity attacker, double damage) {
         if (st.isCompanion) return;
         HumanAiState ally = by == null && attacker instanceof ServerPlayer sp ? getState(sp.getScoreboardName()) : null;
         if (by != null && !by.isCreative()) {
-            if (st.shares.addOwn(by.getScoreboardName(), damage) && bot.isAlive()) {
-                AttributeInstance health = bot.getAttribute(Attributes.MAX_HEALTH);
-                if (health != null) {
-                    if (st.soloHealth <= 0.0) st.soloHealth = health.getBaseValue();
-                    double more = st.soloHealth * FightSharePolicy.HEALTH_PER_HELPER;
-                    health.setBaseValue(health.getBaseValue() + more);
-                    bot.setHealth(bot.getHealth() + (float) more);
-                    LOGGER.info("[MC1-HUMAN-AI] FIGHT_JOINED {} BY {}", st.botName, by.getScoreboardName());
-                }
+            if (st.shares.addOwn(by.getScoreboardName(), damage)) {
+                faceOneMore(st, bot, by.getScoreboardName(), by, FightSharePolicy.HEALTH_PER_PLAYER, FightSharePolicy.DAMAGE_PER_PLAYER);
             }
         } else if (ally != null && ally.isCompanion && ally.ownerName != null) {
-            st.shares.addAlly(ally.ownerName, damage);
+            if (st.shares.addAlly(ally.ownerName, ally.botName, damage)) {
+                faceOneMore(st, bot, ally.botName, employerOf(attacker), FightSharePolicy.HEALTH_PER_ALLY, FightSharePolicy.DAMAGE_PER_ALLY);
+            }
         } else {
             st.shares.addOther(damage);
         }

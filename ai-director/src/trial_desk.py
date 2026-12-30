@@ -16,7 +16,7 @@ from typing import Any
 from .combat_harness import inspect_player_gear
 from .combat_power import TARGET_WIN, ratio_for
 from .guardrails import sanitize_player
-from .loot_and_combat import ascension_rewards, get_entity_health
+from .loot_and_combat import BEST_NEEDS, INSTEAD, ascension_rewards, get_entity_health
 from .memory_store import normalize_fts_text
 from .spawn_toggle import npc_operation
 from .worker_chat import is_asking, is_consent, is_declining, is_refusal, is_trial_order, strip_tags
@@ -48,23 +48,23 @@ TRIALS: dict[int, tuple[Wave, ...]] = {
     4: (Wave(("ignis",)), Wave(("valkyr",), rest=TRIAL_REST_SEC)),
     5: (Wave(("vanguard", "acolyte")), Wave(("malrec",), rest=TRIAL_REST_SEC)),
 }
-TRIAL_WIN = {1: 0.50, 2: 0.44, 3: 0.38, 4: 0.31, 5: 0.25}  # how often a fair player alone should win
+TRIAL_WIN = {1: 0.20, 2: 0.17, 3: 0.14, 4: 0.10, 5: 0.06}  # how often a fair player alone wins; the higher, the harder
 # Strength of each foe there; 1.0 = by the formula it alone would hold him to TRIAL_WIN. Set by measured trials.
 # Duskshot's looks high because the score counts his sword, not the bow he fights with.
 TRIAL_SHARE: dict[int, dict[str, float]] = {
-    1: {"kaelen": 1.055},
-    2: {"vanguard": 0.59, "duskshot": 0.79},
-    3: {"vanguard": 0.61, "duskshot": 0.80, "acolyte": 0.47},
-    4: {"ignis": 0.64, "valkyr": 0.68},
-    5: {"vanguard": 0.41, "acolyte": 0.41, "malrec": 0.73},
+    1: {"kaelen": 0.88},
+    2: {"vanguard": 0.50, "duskshot": 0.67},
+    3: {"vanguard": 0.52, "duskshot": 0.67, "acolyte": 0.40},
+    4: {"ignis": 0.56, "valkyr": 0.62},
+    5: {"vanguard": 0.36, "acolyte": 0.36, "malrec": 0.75},
 }
 
 # One on one: each alone, 20 s of rest between. Measured apart: the golden apples are gone when the last one comes.
 DUEL_SHARE: dict[int, dict[str, float]] = {
-    2: {"vanguard": 0.52, "duskshot": 0.72},
-    3: {"vanguard": 0.57, "duskshot": 0.73, "acolyte": 0.50},
+    2: {"vanguard": 0.44, "duskshot": 0.61},
+    3: {"vanguard": 0.48, "duskshot": 0.62, "acolyte": 0.42},
     4: TRIAL_SHARE[4],  # these two never came together
-    5: {"vanguard": 0.46, "acolyte": 0.46, "malrec": 0.69},
+    5: {"vanguard": 0.40, "acolyte": 0.40, "malrec": 0.75},
 }
 
 WAVES, DUEL, TOGETHER = "waves", "duel", "together"
@@ -131,6 +131,7 @@ class ActiveAscensionTrial:
     way: str = WAVES
     place: tuple[float, float, float] | None = None
     away_since: float = 0.0
+    standing: tuple[float, int] | None = None  # the weakest kit he fought any of the foes with: it decides the prize
 
     @property
     def last_wave(self) -> bool:
@@ -172,7 +173,9 @@ class TrialDeskMixin:
         await self.memory.set_kv(_SAVES, self._trial_saves)
 
     async def _note_wave(self: Any, tr: ActiveAscensionTrial, until: float = 0.0) -> dict[str, Any]:
-        save = {"player": tr.player, "tier": tr.tier, "wave": tr.wave, "way": tr.way, "until": until}
+        if until:  # this wave starts again, so only the kit of the waves before it stays noted
+            tr.standing = self._trial_saves.get(tr.player.lower(), {}).get("standing")
+        save = {"player": tr.player, "tier": tr.tier, "wave": tr.wave, "way": tr.way, "until": until, "standing": tr.standing}
         self._trial_saves[tr.player.lower()] = save
         await self._save_trials()
         return save
@@ -322,16 +325,20 @@ class TrialDeskMixin:
         tr = ActiveAscensionTrial(
             trial_id=f"trial_{p.lower()}_{tier}", player=p, tier=tier, dimension=dim, remaining_npc_ids=set(),
             started_at=time.time(), plan=plan, wave=wave, way=way, place=(px, py, pz),
+            standing=tuple(resumed["standing"]) if resumed and resumed.get("standing") else None,
         )
         self.active_trials[tr.trial_id] = tr
         await self._hold_ground(tr, TRIAL_SEC + 60)
         if resumed:
             text = self._msg("trial_resumed", tier=_ROMAN[tier], wave=wave + 1, waves=len(plan), foes=self._wave_names(plan[wave]), **self._step(way))
         else:
+            prize = ascension_rewards(p, tier, (await self.player_power(p), self._armor_look(p)), way == TOGETHER)
             text = self._msg(
                 "trial_opens", tier=_ROMAN[tier], foes=", then ".join(self._wave_names(w) for w in plan),
-                prize=", ".join(label for _, _, label in ascension_rewards(p, tier, way == TOGETHER)),
+                prize=", ".join(label for _, _, label in prize),
             )
+            if INSTEAD in prize:
+                text += "\n" + self._msg("trial_better_kit", points=round(BEST_NEEDS[0]))
         await self._opener_says(host, p, text + (self._friend_hint(tier) if way == TOGETHER else ""), "gold")
         if not await self._open_wave(tr):
             self.active_trials.pop(tr.trial_id, None)
@@ -428,6 +435,9 @@ class TrialDeskMixin:
             share=foe_share(tr.tier, npc_id, str(self.roaming_cfgs[npc_id].get("difficulty", "hard")), tr.way),
         )
         self._trial_fights[npc_id] = tr.player.lower()
+        if act:
+            now = await self._standing(act, tr.player)
+            tr.standing = (min(now[0], tr.standing[0]), min(now[1], tr.standing[1])) if tr.standing else now
         if act and tr.trial_id not in self.active_trials:  # he fell or left while this one was on the way
             self.active_roaming.pop(npc_id, None)
             await self._despawn_roaming(act)
@@ -502,7 +512,7 @@ class TrialDeskMixin:
         self.active_trials.pop(tr.trial_id, None)
         await self._sweep_minions(tr)
         await self._hold_ground(tr, 0)
-        prize = ascension_rewards(tr.player, tr.tier, tr.way == TOGETHER)
+        prize = ascension_rewards(tr.player, tr.tier, tr.standing or (0.0, 0), tr.way == TOGETHER)
         save = {"player": tr.player, "tier": tr.tier, "won": True}
         self._trial_saves[tr.player.lower()] = save
         await self.memory.add_owed(tr.player, [(item, count) for item, count, _ in prize], kv={_SAVES: self._trial_saves})

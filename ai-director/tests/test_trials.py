@@ -7,12 +7,12 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
-from src.combat_power import npc_power, ratio_for
+from src.combat_power import FOLLOW_AT, npc_power, ratio_for
 from src.log_watcher import LogEvent, parse_line_event
 from src.loot_and_combat import run_tactical_combat_tick
-from src.trial_desk import TRIAL_SHARE, TRIAL_WAITS_SEC, trial_tier, trial_way
+from src.trial_desk import TRIAL_SHARE, TRIAL_WAITS_SEC, TRIAL_WIN, trial_tier, trial_way
 from src.worker_chat import is_trial_order
 from src.world_director import ActiveRoamingNpc
 from tests.fakes import FakeRcon, default_rcon_replies, make_director
@@ -26,6 +26,7 @@ class TestTrials(unittest.IsolatedAsyncioTestCase):
         self.td = tempfile.TemporaryDirectory()
         self.addCleanup(self.td.cleanup)
         self.health: dict[str, float] = {}
+        self.kit = (329.0, 4)  # combat power and armour grade of the player
         await self.boot()
 
     async def boot(self) -> None:
@@ -41,6 +42,8 @@ class TestTrials(unittest.IsolatedAsyncioTestCase):
         self.d.player_positions = {"P01": (0.5, 70.0, 0.5, "minecraft:overworld")}
         self.d.online_players = {"P01"}
 
+        self.d.player_power = AsyncMock(side_effect=lambda _p: self.kit[0])
+        self.d._armor_look = lambda _p: self.kit[1]
         self.shares: dict[str, float] = {}
 
         async def spawn(*, player, cfg, trial_id="", squad_id="", forced_stance="", share=1.0, **_):
@@ -49,6 +52,7 @@ class TestTrials(unittest.IsolatedAsyncioTestCase):
                 cfg["id"], str(cfg["mc_name"]), cfg["display_name"], "", "minecraft:overworld", 3, True, forced_stance,
                 time.time(), time.time(), 0, 70, 0, squad_id=squad_id, trial_id=trial_id,
                 combat_state={"max_health": 40.0}, fight_target=player,
+                built_for=self.kit[0], built_look=self.kit[1],
             )
             self.d.active_roaming[cfg["id"]] = act
             return act
@@ -241,6 +245,33 @@ class TestTrials(unittest.IsolatedAsyncioTestCase):
         for item in ("heavy_core", "netherite_ingot", "Crownbreaker of P01"):
             self.assertTrue(any("give P01" in c and item in c for c in self.rcon.log), item)
 
+    async def test_iron_wins_no_netherite_and_a_better_kit_for_the_last_foe_changes_nothing(self) -> None:
+        await self.unlock(3)
+        self.kit = (100.0, 2)
+        await self.d.start_ascension_trial("P01", 4, message="in waves")
+        self.assertTrue(self.said("The finest prizes need diamond armour and combat power 280."))
+        self.assertFalse(self.said("Netherite Upgrade Template"), "nothing is promised that he will not get")
+        await self.kill("Ignis")
+        self.kit = (329.0, 4)
+        await self.tick(21)
+        await self.d._trial_player_fell("P01")
+        await self.d.start_ascension_trial("P01")
+        await self.kill("Valkyr")
+        self.assertTrue(self.said("give P01 minecraft:golden_apple 3"))
+        self.assertFalse(any("give" in c and "netherite" in c for c in self.rcon.log))
+
+    async def test_who_comes_back_better_equipped_wins_the_whole_prize(self) -> None:
+        await self.unlock(3)
+        self.kit = (100.0, 2)
+        await self.d.start_ascension_trial("P01", 4, message="in waves")
+        await self.d._trial_player_fell("P01")
+        self.kit = (329.0, 4)
+        await self.d.start_ascension_trial("P01")
+        await self.kill("Ignis")
+        await self.tick(21)
+        await self.kill("Valkyr")
+        self.assertTrue(self.said("give P01 minecraft:netherite_upgrade_smithing_template 1"))
+
     async def test_half_health_follows_what_the_mod_added_for_a_helper(self) -> None:
         """The mod alone raises the health for further fighters; doing it here as well made 1.96 times of it."""
         await self.unlock(1)
@@ -261,7 +292,7 @@ class TestTrials(unittest.IsolatedAsyncioTestCase):
         await self.tick(21)
         for nid in ("ignis", "valkyr"):  # one is a boss, the other only hard: the trial makes them equal
             group = self.d.roaming_cfgs[nid]["difficulty"]
-            self.assertAlmostEqual(npc_power(309.0, group, share=self.shares[nid]) / 309.0, TRIAL_SHARE[4][nid] * ratio_for(0.31), 2)
+            self.assertAlmostEqual(npc_power(FOLLOW_AT, group, share=self.shares[nid]) / FOLLOW_AT, TRIAL_SHARE[4][nid] * ratio_for(TRIAL_WIN[4]), 2)
         for won in (True, False):
             await self.d.handle_log_event(LogEvent("match_report", "system", json.dumps({"bot": "Valkyr", "player": "P01", "won": won})))
         self.assertEqual(await self.mem.recent_results("P01"), [])

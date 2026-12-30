@@ -218,6 +218,8 @@ public final class HumanAiState {
     public int wayTick = -100; // tickAge of the last look for a way to the opponent
     public boolean wayOpen = true;
     public int blindRideTicks; // on its horse, the enemy near but out of sight
+    public int idleRideTicks; // on its horse, the enemy far or out of sight, and it does not get on
+    public net.minecraft.world.phys.Vec3 idleRideAt;
     public int weaveTicks = 0;
     public float weaveDir = 1.0f;
     public final FightStatePolicy.Patience patience = new FightStatePolicy.Patience();
@@ -244,6 +246,7 @@ public final class HumanAiState {
     public boolean peaceful;         // came to offer a duel: a blow is an answer, not a wound
     public final Set<String> mercyFor = new HashSet<>(); // players (lowercase) it would spare in this fight
     public double soloHealth; // its health against one person, once somebody joined
+    public double crowdDamage; // how much harder it strikes since then
     public UUID sparing; // it waits while this player decides about the ransom
 
     // HT.3 / HT.4 Combat Bark & Snapshot runtime state

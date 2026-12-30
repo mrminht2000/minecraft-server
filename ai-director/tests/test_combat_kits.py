@@ -12,6 +12,7 @@ import yaml
 
 from src.combat_harness import PlayerGearProfile
 from src.combat_kits import FINE_TUNE, beginner_help, build_loadout, comfort_nudge, npc_goal, veteran_bonus
+from src.combat_power import Item, armor_grade, kit_power, with_own_chestplate
 from tests.fakes import make_director
 
 CFGS = {n["id"]: n for n in yaml.safe_load((Path(__file__).parents[1] / "personas" / "roaming_npcs.yaml").read_text(encoding="utf-8"))["npcs"]}
@@ -32,6 +33,34 @@ class TestKits(unittest.TestCase):
                     self.assertAlmostEqual(stats["power"] / npc_goal(cfg, player), 1.0, delta=0.05, msg=(cfg["id"], player))
                     self.assertLessEqual(abs(stats["fine_tune"]), FINE_TUNE)
                     self.assertIn(KIND.get(cfg["id"], "sword"), eq["mainhand"])
+
+    def test_an_outlaw_wears_what_the_player_wears(self) -> None:
+        """Diamond with the best enchantments: he used to meet people in iron."""
+        for player, look, material in ((381, 3, "diamond"), (425, 3, "diamond"), (423, 4, "netherite"), (471, 4, "netherite"), (227, 2, "iron")):
+            for cfg in FIGHTERS:
+                for seed in range(3):
+                    eq, _, stats = build_loadout(cfg, player, seed=seed, look=look)
+                    if cfg["id"] == "pip" and player > 400:
+                        continue  # needs more than that grade gives
+                    self.assertTrue(all(material in eq[s] for s in ("chest", "legs", "feet")), (cfg["id"], player, eq))
+                    self.assertAlmostEqual(stats["power"] / npc_goal(cfg, player), 1.0, delta=0.06, msg=(cfg["id"], player))
+                    self.assertGreaterEqual(stats["fine_tune"], -0.35)
+        for cfg in FIGHTERS:  # plain diamond, bare otherwise: one grade lower at most for nearly all
+            eq = build_loadout(cfg, 155, seed=1, look=3)[0]
+            self.assertTrue("leather" not in eq["chest"] or cfg["id"] in {"bjorn", "malakor", "kaelen", "ignis", "thalassa"}, (cfg["id"], eq))
+
+    def test_what_a_player_wears(self) -> None:
+        def worn(*ids: str) -> list[Item]:
+            return [Item(i, enchants={"protection": 4}) for i in ids]
+        diamond = worn("diamond_helmet", "diamond_chestplate", "diamond_leggings", "diamond_boots")
+        self.assertEqual(armor_grade(diamond), 3)
+        self.assertEqual(armor_grade([*diamond[:3], *worn("netherite_boots")]), 3)
+        self.assertEqual(armor_grade(worn("diamond_helmet", "diamond_chestplate")), 0, "half dressed")
+        flying = [diamond[0], *worn("elytra"), *diamond[2:]]
+        self.assertEqual(armor_grade(flying), 3)
+        carried = [*worn("iron_chestplate", "diamond_chestplate"), Item("diamond_sword", slot=0)]
+        self.assertEqual(kit_power(with_own_chestplate(flying, carried), carried[-1:]), kit_power(diamond, carried[-1:]), "he puts it on for the fight")
+        self.assertLess(kit_power(with_own_chestplate(flying, []), carried[-1:]), kit_power(diamond, carried[-1:]))
 
     def test_two_meetings_two_kits_of_one_power(self) -> None:
         kits = {tuple(build_loadout(CFGS["riven"], 309, seed=s)[0].values()) for s in range(20)}

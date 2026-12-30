@@ -696,20 +696,26 @@ public final class NpcNavigator {
     }
 
     /** False while in the air: a search from there would start in the gap below and turn the jump around. */
+    /** Whose feet are on the ground: those of his horse, when he rides one. The rider himself sits a block higher. */
+    static Entity walker(ServerPlayer bot) {
+        return bot.getVehicle() instanceof net.minecraft.world.entity.LivingEntity mount ? mount : bot;
+    }
+
     static boolean maySearch(ServerPlayer bot, List<BlockPos> path, int index) {
-        return index >= path.size() || bot.onGround() || bot.isInWater() || bot.isInLava() || bot.onClimbable();
+        return index >= path.size() || walker(bot).onGround() || bot.isInWater() || bot.isInLava() || bot.onClimbable();
     }
 
     /** Next cell to walk to: on once this one is reached (no corner is cut beside a hazard or a door), further on open ground. */
     static int advance(ServerPlayer bot, List<BlockPos> path, int index) {
         ServerLevel level = bot.level();
+        Entity feet = walker(bot);
         while (index < path.size()) {
             BlockPos wp = path.get(index);
-            double away = Math.hypot(wp.getX() + 0.5 - bot.getX(), wp.getZ() + 0.5 - bot.getZ());
+            double away = Math.hypot(wp.getX() + 0.5 - feet.getX(), wp.getZ() + 0.5 - feet.getZ());
             boolean tight = isHazardBeside(level, wp) || isOpenablePassage(level.getBlockState(wp))
                     || (index + 1 < path.size() && isOpenablePassage(level.getBlockState(path.get(index + 1))));
-            if (away >= (tight ? 0.35 : 0.75) || Math.abs(wp.getY() - bot.getY()) > 1.25
-                    || (bot.onGround() && groundTop(level, wp) > bot.getY() + 0.65)) { // still below the step
+            if (away >= (feet != bot ? 1.0 : tight ? 0.35 : 0.75) || Math.abs(wp.getY() - feet.getY()) > 1.25
+                    || (feet.onGround() && groundTop(level, wp) > feet.getY() + 0.65)) { // still below the step
                 break;
             }
             index++;

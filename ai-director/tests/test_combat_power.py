@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from src.combat_power import Item, kit_power, npc_power, parse_items, win_chance
+from src.combat_power import FOLLOW_AT, Item, kit_power, npc_power, parse_items, win_chance
 
 PIECES = ("helmet", "chestplate", "leggings", "boots")
 
@@ -23,8 +23,8 @@ DIAMOND = kit("diamond", 3, "diamond_sword", 4, 3)
 class TestPower(unittest.TestCase):
     def test_known_kits(self) -> None:
         for name, k, want in (
-            ("iron", IRON, 100), ("iron+", kit("iron", 2, "iron_sword", 2, 2), 154), ("diamond", DIAMOND, 309),
-            ("bare diamond", kit("diamond", 0, "diamond_sword", 0, 3), 191), ("netherite", kit("netherite", 4, "netherite_sword", 5, 5), 482),
+            ("iron", IRON, 100), ("iron+", kit("iron", 2, "iron_sword", 2, 2), 149), ("diamond", DIAMOND, 322),
+            ("bare diamond", kit("diamond", 0, "diamond_sword", 0, 3), 172), ("netherite", kit("netherite", 4, "netherite_sword", 5, 5), 471),
         ):
             self.assertAlmostEqual(kit_power(*k), want, delta=2, msg=name)
 
@@ -32,7 +32,7 @@ class TestPower(unittest.TestCase):
         base = kit_power(*DIAMOND)
         for better in (
             kit("diamond", 3, "netherite_sword", 4, 3), kit("diamond", 4, "diamond_sword", 4, 3), kit("diamond", 3, "diamond_sword", 5, 3),
-            kit("netherite", 3, "diamond_sword", 4, 3), kit("diamond", 3, "diamond_sword", 4, 5), kit("diamond", 3, "diamond_sword", 4, 3, fire_aspect=2),
+            kit("netherite", 3, "diamond_sword", 4, 3), kit("diamond", 3, "diamond_sword", 4, 3, fire_aspect=2),
         ):
             power = kit_power(*better)
             self.assertGreater(power, base)
@@ -40,10 +40,10 @@ class TestPower(unittest.TestCase):
                 self.assertGreater(win_chance(power, npc_power(power, group)), win_chance(base, npc_power(base, group)))
 
     def test_targets(self) -> None:
-        for power, medium in ((100, 0.51), (309, 0.58), (482, 0.61)):
+        for power, medium in ((100, 0.51), (322, 0.58), (471, 0.60)):
             self.assertAlmostEqual(win_chance(power, npc_power(power, "medium")), medium, delta=0.01)
         for group, win in (("easy", 0.70), ("hard", 0.45), ("boss", 0.35)):
-            self.assertAlmostEqual(win_chance(309, npc_power(309, group)), win, delta=0.001)
+            self.assertAlmostEqual(win_chance(FOLLOW_AT, npc_power(FOLLOW_AT, group)), win, delta=0.001)
 
     def test_what_does_not_count(self) -> None:
         worn, hotbar = kit("diamond", 3, "diamond_sword", 4, 3)
@@ -54,7 +54,9 @@ class TestPower(unittest.TestCase):
         self.assertEqual(kit_power(worn, hotbar), full)
         self.assertEqual(kit_power(worn, [*hotbar, Item("bow")]), full, "no arrows")
         self.assertGreater(kit_power(worn, [*hotbar, Item("bow"), Item("spectral_arrow", 8)]), full)
-        self.assertLess(kit_power([], []), 45)
+        self.assertLess(kit_power([], []), 50)
+        for extra in (Item("golden_apple", 64), Item("enchanted_golden_apple", 9), Item("totem_of_undying"), Item("splash_potion")):
+            self.assertEqual(kit_power(worn, [hotbar[0], extra]), full, "gear alone counts")
 
     def test_reads_the_server_reply(self) -> None:
         worn = parse_items(

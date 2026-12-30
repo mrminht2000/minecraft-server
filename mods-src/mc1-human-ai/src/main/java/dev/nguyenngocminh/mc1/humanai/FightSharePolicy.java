@@ -11,13 +11,21 @@ import java.util.Map;
 public final class FightSharePolicy {
 
     public static final double JOIN_DAMAGE = 4.0;          // a stray arrow does not make somebody part of the fight
-    public static final double HEALTH_PER_HELPER = 0.40;
+    // What the NPC gets for every further person, and for every hired fighter, who hurts it: twice as many enemies share its
+    // blows and strike twice as often, so health alone never made up for company
+    public static final double HEALTH_PER_PLAYER = 1.0;
+    public static final double DAMAGE_PER_PLAYER = 0.30;
+    public static final double HEALTH_PER_ALLY = 0.50;
+    public static final double DAMAGE_PER_ALLY = 0.15;
     public static final int MAX_PEOPLE = 4;
+    public static final int MAX_ALLIES = 4;
 
     private final Map<String, Double> own = new LinkedHashMap<>();
     private final Map<String, Double> ally = new LinkedHashMap<>();
+    private final Map<String, Double> helpers = new LinkedHashMap<>();
     private double total;
     private int people;
+    private int allies;
     private double healthLeft = Double.MAX_VALUE;
 
     /** True when this blow makes a second, third or fourth person part of the fight: the NPC then gets its extra health. */
@@ -35,11 +43,16 @@ public final class FightSharePolicy {
         return people > 1 && people <= MAX_PEOPLE;
     }
 
-    public void addAlly(String employer, double damage) {
-        if (damage > 0.0) {
-            total += damage;
-            ally.merge(employer, damage, Double::sum);
+    /** True when this blow makes one more hired fighter part of the fight. */
+    public boolean addAlly(String employer, String fighter, double damage) {
+        if (damage <= 0.0) {
+            return false;
         }
+        total += damage;
+        ally.merge(employer, damage, Double::sum);
+        double before = helpers.getOrDefault(fighter, 0.0);
+        helpers.put(fighter, before + damage);
+        return before < JOIN_DAMAGE && before + damage >= JOIN_DAMAGE && ++allies <= MAX_ALLIES;
     }
 
     public void addOther(double damage) {
