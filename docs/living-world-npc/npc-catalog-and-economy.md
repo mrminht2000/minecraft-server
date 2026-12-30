@@ -186,7 +186,7 @@ flowchart TD
 
   | Đồ | Người chơi phải thắng với |
   |---|---|
-  | Netherite (Ingot, Scrap, Template, kiếm, giáp), Heavy Core, Ancient Debris | **NPC bị hạ mặc giáp Netherite**, và người chơi có giáp Diamond trở lên, lực chiến từ `280`. NPC mặc theo người chơi, nên thường phải tự mặc Netherite. Trial: có ít nhất một đối thủ mặc Netherite |
+  | Netherite (Ingot, Scrap, Template, kiếm, giáp), Heavy Core, Ancient Debris | **NPC bị hạ mặc giáp Netherite** (từ ba món), và người chơi có giáp Diamond trở lên. NPC mặc theo người chơi, nên thường phải tự mặc Netherite. Trial: có ít nhất một đối thủ mặc Netherite |
   | Enchanted Golden Apple, Totem | giáp Diamond trở lên **và** lực chiến từ `280` |
   | Đồ Diamond, Trident, Mace, Shulker Shell, Heart of the Sea | lực chiến từ `170` |
 

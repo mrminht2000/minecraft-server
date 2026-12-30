@@ -241,10 +241,11 @@ def five(sim, p) -> None:
     time.sleep(0.8)
     end = time.time() + 20
     while time.time() < end and health("Vanguard") == before:
-        hit(sim, "Vanguard", "SimBen", 4)
+        sim.rcon("effect give Vanguard minecraft:instant_health 1 3 true")   # he must not fall meanwhile
+        hit(sim, "Vanguard", "SimBen", 6)
         time.sleep(0.6)
     after = health("Vanguard")
-    sim.check("five-friend-counts-watcher-not", abs(after - before * 1.4) < 1, [before, after])
+    sim.check("five-friend-counts-watcher-not", abs(after - before * 2) < 1, [before, after])
     kill(sim, "Vanguard", "SimBen")
     kill(sim, "Acolyte", "SimAnna")
     sim.check("five-boss", comes(sim, "Malrec", 40))

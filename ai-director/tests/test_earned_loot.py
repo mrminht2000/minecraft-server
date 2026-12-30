@@ -27,6 +27,8 @@ class TestEarned(unittest.IsolatedAsyncioTestCase):
             self.assertEqual([is_earned(item, s) for s in (IRON, IRON_BEST, DIAMOND, NETHERITE)], [False, False, False, True], item)
         self.assertEqual([is_earned("minecraft:totem_of_undying", s) for s in (IRON, IRON_BEST, DIAMOND)], [False, False, True])
         self.assertFalse(is_earned("minecraft:heavy_core", (471.0, 4, 3)), "the foe itself has to wear netherite")
+        self.assertTrue(is_earned("minecraft:heavy_core", (177.0, 4, 4)), "plain netherite against netherite is enough")
+        self.assertFalse(is_earned("minecraft:heavy_core", (471.0, 2, 4)), "a helper in iron")
         self.assertEqual([is_earned("minecraft:diamond_sword", s) for s in ((169.0, 3, 3), (170.0, 2, 2))], [False, True])
         for item in ("minecraft:emerald", "minecraft:iron_sword", "minecraft:diamond", "minecraft:golden_apple"):
             self.assertTrue(is_earned(item, (0.0, 0, 0)), item)

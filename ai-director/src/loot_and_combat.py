@@ -83,7 +83,7 @@ WORN_DROP_CHANCES: tuple[tuple[str, float], ...] = (
 # First match wins. Netherite and Heavy Cores only come from foes in netherite; those dress like the player.
 Standing = tuple[float, int, int]
 BEST_NEEDS: Standing = (280.0, 3, 0)
-NETHERITE_NEEDS: Standing = (280.0, 3, 4)
+NETHERITE_NEEDS: Standing = (0.0, 3, 4)
 NOTHING: Standing = (0.0, 0, 0)
 EARNED_WITH: tuple[tuple[tuple[str, ...], Standing], ...] = (
     (("netherite", "heavy_core", "ancient_debris"), NETHERITE_NEEDS),
