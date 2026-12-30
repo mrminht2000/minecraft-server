@@ -53,16 +53,16 @@ TRIAL_WIN = {1: 0.20, 2: 0.17, 3: 0.14, 4: 0.10, 5: 0.06}  # how often a fair pl
 # Duskshot's looks high because the score counts his sword, not the bow he fights with.
 TRIAL_SHARE: dict[int, dict[str, float]] = {
     1: {"kaelen": 0.88},
-    2: {"vanguard": 0.50, "duskshot": 0.67},
-    3: {"vanguard": 0.52, "duskshot": 0.67, "acolyte": 0.40},
+    2: {"vanguard": 0.50, "duskshot": 0.71},
+    3: {"vanguard": 0.52, "duskshot": 0.75, "acolyte": 0.40},
     4: {"ignis": 0.56, "valkyr": 0.62},
     5: {"vanguard": 0.36, "acolyte": 0.36, "malrec": 0.75},
 }
 
 # One on one: each alone, 20 s of rest between. Measured apart: the golden apples are gone when the last one comes.
 DUEL_SHARE: dict[int, dict[str, float]] = {
-    2: {"vanguard": 0.44, "duskshot": 0.61},
-    3: {"vanguard": 0.48, "duskshot": 0.62, "acolyte": 0.42},
+    2: {"vanguard": 0.44, "duskshot": 0.645},
+    3: {"vanguard": 0.48, "duskshot": 0.69, "acolyte": 0.42},
     4: TRIAL_SHARE[4],  # these two never came together
     5: {"vanguard": 0.40, "acolyte": 0.40, "malrec": 0.75},
 }
