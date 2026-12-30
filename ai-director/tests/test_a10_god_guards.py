@@ -21,7 +21,7 @@ class TestA10GodGuards(unittest.IsolatedAsyncioTestCase):
         with tempfile.TemporaryDirectory() as td:
             pos = {"P01": (10.0, 70.0, 10.0), "P02": (347.0, 64.0, -219.0)}
             rcon = FakeRcon(replies=default_rcon_replies(players=["P01", "P02"], positions=pos))
-            director, mem, _, _ = await make_director(Path(td), rcon=rcon)
+            director, mem, _, _ = await make_director(Path(td), rcon=rcon, settings_overrides={"play_together": False})
             try:
                 prompt_text, snap = await director._build_live_world_snapshot("P01", include_god_cds=True)
                 self.assertNotIn("347", prompt_text)

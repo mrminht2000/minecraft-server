@@ -48,8 +48,9 @@ class WorkerCase(unittest.IsolatedAsyncioTestCase):
         self.d, self.mem = await self.boot({})
 
     async def boot(self, extra: dict[str, Any]) -> tuple[WorldDirector, Any]:
+        # This fixture models separate employers; SharedCase explicitly overrides True.
         d, mem, _, _ = await make_director(
-            Path(self._tmp.name), rcon=self.server, brain=self.brain, settings_overrides={**ALL_FLAGS, **extra}
+            Path(self._tmp.name), rcon=self.server, brain=self.brain, settings_overrides={**ALL_FLAGS, "play_together": False, **extra}
         )
         d.online_players = {"P01", "P02"}
         for npc in (*MERCHANTS.values(), "thorne", "cedric"):

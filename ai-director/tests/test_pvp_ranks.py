@@ -267,6 +267,7 @@ class TestDirector(Base):
         self.assertEqual(self.d._rank("P01").progress, 0.3)
 
     async def test_half_the_spoils_say_so(self) -> None:
+        self.d.together = False  # Private-mode payout; shared/full payout is covered in test_together.
         await self.kill(shares='{"bot":"Garrett","total":100,"last":"P01","own":{"P01":20,"P02":80}}')
         self.assertTrue(self.said("spoils_half", npc=self.d.roaming_cfgs["garrett"]["display_name"]))
 

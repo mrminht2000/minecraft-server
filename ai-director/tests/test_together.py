@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import tempfile
+import os
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 from unittest.mock import AsyncMock
@@ -14,6 +17,22 @@ from tests.test_companion_growth import _Case
 from tests.test_worker_desk import WorkerCase
 
 MSG_HIRER = "Only P01, who hired me"
+
+
+class TestSharingDefault(unittest.TestCase):
+    def test_unset_environment_keeps_production_shared_default(self) -> None:
+        # Settings reads environment at import time: use a clean child, never alter suite globals.
+        env = dict(os.environ)
+        env.pop("MC1_PLAY_TOGETHER", None)
+        result = subprocess.run(
+            [sys.executable, "-c",
+             "from src.config import Settings; "
+             "assert Settings().play_together is True; "
+             "assert Settings(play_together=False).play_together is False; "
+             "assert Settings(play_together=True).play_together is True"],
+            env=env, capture_output=True, text=True, check=False, timeout=20,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
 
 
 class SharedCase(WorkerCase):
