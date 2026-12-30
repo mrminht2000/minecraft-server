@@ -129,6 +129,7 @@ class TestForget(WorkerCase):
         await self.say("@tomas how is the work going?")
         await self.say("@tomas yes")
         self.assertIn("produce", c["chests"], "another question dropped the offer")
+        self.server.knows_chest_list = False
         shown = await self.say("@tomas list my chests")
         self.assertIn("1: the pay chest at 1, 64, 1.", shown)
         self.assertIn("2: the produce chest at 3, 64, 1.", shown)
@@ -163,6 +164,7 @@ class TestForget(WorkerCase):
         await self.hire("dorin")
         self.assertIn("new tunnel", await self.say("@dorin forget the work area"))
         self.server.refuse = {"humanai worker places": "Unknown or incomplete command"}
+        self.server.knows_chest_list = False
         self.assertIn("Show me another chest", await self.say("@dorin forget this chest"))
         self.assertIn("Show me another chest", await self.say("@dorin list my chests"))
         self.assertEqual(self.forgotten(), [])

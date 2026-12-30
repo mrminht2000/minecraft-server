@@ -502,6 +502,76 @@ def asks_about_chests(message: str) -> bool:
     return is_question_or_which(text) and mentions(text, *_CHEST_WORDS) and not mentions(text, *_NOT_HIS_CHEST, "put", "bỏ", "để gì", "đựng")
 
 
+@dataclass(frozen=True)
+class ChestQuestion:
+    kind: str  # "all", "role", "number", "this" (the chest he looks at)
+    role: str = ""
+    number: int = 0
+
+
+# A sentence made of these words alone asks about the NPC's own chests. One more word, and it is about something else.
+_CHEST_NOUN = frozenset("chest chests barrel barrels box boxes paybox ruong hom hop thung".split())
+_CHEST_ASKS = frozenset("show see view list display highlight find locate point where wheres which what whats manage edit check xem tim hien liet chi dau nao gi quan sua".split())
+_CHEST_WORDS_ONLY = _CHEST_NOUN | _CHEST_ASKS | frozenset((
+    # what the chest is for
+    "pay wage wages salary harvest harvested crop crops produce farm seed seeds supply supplies output stock goods sale sell shared drop inbox work working "
+    "material materials building mined dug digging ore storage sorted sorting label labels labelled poisonous potato potatoes "
+    "luong tra cong tien hang hoa ban nong san thu hoach dau ra do dao hat giong vat tu lieu nguyen chung lam viec nhan phan loai khoai doc tay "
+    # everything around it
+    "me us i you your yours my mine our the a an all of to for in at on is are was were am be do does did have has use uses used using take takes put puts keep store "
+    "please can could would will want need let lets like know tell now again right here there this that these those it its and or with from hey ok okay so then "
+    "number no one ones each every kind kinds type types position positions location locations place places exactly also still belong belongs whose who "
+    "toi minh em anh chi ban nguoi bac ong co ta tui bon cua cho vao de voi va la o day do kia nay ay cai chiec cac nhung may tat ca toan bo het moi so vi tri ke "
+    "duoc khong ai a ha vay the di nhe nha giup lam on xin hay voi dang dung xai su nhung nhe nua lai roi thi phai co sach danh ly"
+).split()) | frozenset(f"{_NAMES}|{_CREW_NAMES}".split("|"))
+_THIS_CHEST_Q = re.compile(
+    r"\b(?:is|was|are) (?:this|that|it|these)\b|\b(?:do|did) you (?:still )?(?:use|take|need|have) (?:this|that)\b|\b(?:this|that) (?:chest|box|barrel|one)\b.*\b(?:yours|for|used)\b"
+    r"|\b(?:whose|what|which)\b.*\b(?:this|that)\b"
+    r"|\b(?:day|nay|do|kia) (?:co )?(?:phai|la)\b|\b(?:ruong|thung|hom|hop|cai) (?:nay|do|kia)\b"
+)
+_GOODS_GO = (r"harvest|crops?|produce|goods|things|stuff|items|ores?|cobble(?:stone)?|seeds?|materials?|suppl(?:y|ies)|what you (?:dig|harvest|mine|sort|sell)|"
+             r"pay|wages|salary")
+_WHERE_GOES = re.compile(
+    rf"where (?:do|does|are|will) you (?:put|store|keep|drop|leave|take|get|draw|putting|storing|keeping|taking|getting) (?:(?:the|my|all|your|our|of) )*(?P<en>{_GOODS_GO})(?: (?:in|into|from|to))?(?: now)?"
+    rf"|where (?:does|do|is|are) (?:(?:the|my|all|your|our) )*(?P<go>{_GOODS_GO})(?: (?:go|goes|going|stored|kept))(?: to| in)?"
+    r"|(?:(?:ban|nguoi|bac|ong|anh|co|em) )?(?:dang )?(?:de|cat|bo|chua|lay|nhan) (?P<vi>nong san|hang|do dao|do|thu hoach|hat giong|vat lieu|vat tu|luong)(?: (?:o|vao|tu))? (?:dau|cho nao|ruong nao)(?: vay| the)?"
+)
+
+
+def chest_question(message: str, work: str = "") -> ChestQuestion | None:
+    """ "show me your chest", "where are your harvest chest", "is this your pay chest?", "rương lương ở đâu": what is asked about the
+    NPC's own chests. `work` is what this NPC calls his work chest. None for an order, and for talk about anything else."""
+    text = strip_tags(message).lower()
+    plain = _clean(text.replace("'s", "s"))
+    if ("ruộng" in text and "rương" not in text) or mentions(text, *_NOT_HIS_CHEST):
+        return None
+    if m := _WHERE_GOES.fullmatch(plain):
+        goods = m["en"] or m["go"] or m["vi"]
+        role = ("pay" if goods in {"pay", "wages", "salary", "luong"} else "seeds" if goods in {"seed", "seeds", "hat giong"} and work == "produce"
+                else "supply" if goods.startswith(("suppl", "material", "seed", "vat")) or goods == "hat giong" else work)
+        return ChestQuestion("role", role) if role else ChestQuestion("all")
+    words = plain.split()
+    if not _CHEST_NOUN & set(words) or any(w not in _CHEST_WORDS_ONLY and not re.fullmatch(r"\d{1,2}", w) for w in words):
+        return None
+    if "ruong" in words and _strip_vi(text) == text and len(set(words) - _CHEST_ASKS - {"ruong"}) == 0:
+        return None  # "xem ruong" without accents may be a field
+    if "đừng" in text or re.search(r"\bwhat (?:is|are|s) in\b|\bwhats in\b", plain):
+        return None  # a refusal, or a question about what lies in it
+    named = chest_role_named(text, work)
+    if not named and mentions(text, "material", "materials", "vật liệu", "nguyên liệu"):
+        named = "supply"
+    if not named and mentions(text, "harvested", "crop", "crops", "farm", "thu hoạch"):
+        named = work
+    asked = is_question(message) or bool(re.search(r"\b(?:whose|gi|nao|ai|khong|a|ha)$|^(?:whose|what|which)\b", plain))
+    if _THIS_CHEST_Q.search(plain) and asked and "duoc" not in words:  # "rương này được không" asks whether it will do
+        return ChestQuestion("this", named)
+    if not _CHEST_ASKS & set(words) or re.search(r"\b(?:put|puts|keep|store|take)\b", plain) and not re.match(r"(?:where|which|what)\b", plain):
+        return None
+    if number := re.search(r"\b\d{1,2}\b", plain):
+        return ChestQuestion("number", number=int(number[0]))
+    return ChestQuestion("role", named) if named else ChestQuestion("all")
+
+
 def is_question_or_which(text: str) -> bool:
     plain = _clean(text)
     return bool(_WHICH_CHEST.search(plain)) and not re.search(r"\b(?:nao cung|di nao|nhe nao)\b", plain)
@@ -944,6 +1014,8 @@ def detect_worker_chat_intent(message: str) -> str:
         return "confirm_no"
     if parse_forget_order(message):
         return "forget_place"
+    if chest_question(message):
+        return "list_places"  # whatever goods, wages or places it names
     if _DAILY_WORK.fullmatch(plain) and not mentions(message, "đừng", "don't") and not plain.startswith("sap xep lai kho"):
         return "resume"
     if parse_list_places(message) is not None:

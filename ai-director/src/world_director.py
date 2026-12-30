@@ -6485,7 +6485,7 @@ class WorldDirector(
         job = await self._bram_job()
         if not self._bram_is_taken(p_key, job) and (v2 or await self.get_player_pos("Bram") is None):
             await self._bring_bram(p, job[0])
-        if await self._bram_materials_turn(p, message) or (v2 and await self._bram_chest_turn(p, message)):
+        if await self._bram_chest_question(p, message) or await self._bram_materials_turn(p, message) or (v2 and await self._bram_chest_turn(p, message)):
             self._record_reply_latency(received_at)
             return
         b_cfg = self.roaming_cfgs.get("bram", {

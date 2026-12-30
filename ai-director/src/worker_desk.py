@@ -23,7 +23,7 @@ from typing import Any
 import yaml
 
 from .combat_harness import inspect_player_gear
-from .guardrails import sanitize_player
+from .guardrails import compass_direction, sanitize_player
 from .log_watcher import LogEvent
 from .fallback_engine import asks_buyer, is_follow_up, who_sells
 from .lore import asks_weather, chat_topic, is_question_like
@@ -33,7 +33,9 @@ from .worker_chat import (
     ALL_GOODS,
     SellOrder,
     adds_chest,
+    ChestQuestion,
     asks_about_chests,
+    chest_question,
     chest_role_named,
     moves_to_chest,
     names_material_chest,
@@ -912,6 +914,8 @@ class WorkerDeskMixin:
             return await self._give_surveyor_wand(p, asked=True)
         if wtype in _BOND_TYPES and asks_bond(text) and (line := await self._bond_line(p, wtype)):
             return line
+        if contract and (asked := chest_question(text, _TRADE_CHEST.get(wtype, ""))) and (line := await self._chest_answer(p, wtype, asked)):
+            return line  # before anything else: "where is your harvest chest?" is no progress report
         intent = detect_worker_chat_intent(text)
         # Only words that order nothing can be about him, about the realm or about somebody else's trade
         orders_nothing = intent in _INFO_INTENTS or (is_question(text) and (intent in CHANGING_INTENTS or not is_polite_request(text)))
@@ -1180,6 +1184,8 @@ class WorkerDeskMixin:
                 plus = "+" if role in owned and role not in _LISTS.get(wtype, ()) else ""
                 return await self._chest_taken(p, contract, role + plus, await self._show_chest(p, cid, role + plus))
         if asks_about_chests(text):
+            if line := await self._chest_answer(p, wtype, ChestQuestion("all")):
+                return line
             lines = [] if wtype == "bram" and "pay" == wanted else [await self._list_places(p, cid, "chest")]
             return "\n".join([*lines, *([self._wmsg("bram_any_chest")] if wtype == "bram" else []), self._change_chest_hint(wtype)])
         which = f"{cid}:which"  # "đổi rương này" names no role: he asks, and "the pay chest" answers
@@ -1205,6 +1211,62 @@ class WorkerDeskMixin:
     def _change_chest_hint(self, wtype: str) -> str:
         change = self._wmsg("change_chest_bram" if wtype == "bram" else "change_chest", work=self._wmsg(f"work_chest_{wtype}") if wtype != "bram" else "")
         return "\n".join([change, self._wmsg("more_chests"), *([self._wmsg("seed_chest_hint")] if wtype == "tomas" else [])])
+
+    async def _chest_answer(self, p: str, wtype: str, asked: ChestQuestion) -> str:
+        """Shows the chests asked about: all of them as a list to click, one role or number with a beam of light, or says what the
+        chest in sight is. "" when the server mod is too old for that."""
+        what = {"all": "panel", "role": asked.role, "number": str(asked.number), "this": "report"}[asked.kind]
+        try:
+            raw = await self._worker_cmd(f"humanai worker chests {p} {wtype} {what}")
+        except WorkerUnreachable:
+            return ""
+        rec = parse_record(raw)
+        chests = [(int(n), roles.split("+"), tuple(int(v) for v in at.split(","))) for n, roles, at in re.findall(r"\bc(\d+)=([\w+]+)@([-\d,]+)", raw)]
+
+        def names(roles: list[str]) -> str:
+            return " and ".join(self._wmsg("place_materials" if wtype == "bram" and r == "supply" else f"place_{r}") for r in roles)
+
+        if asked.kind == "all":
+            return self._wmsg("chest_panel" if chests else "chest_panel_none")
+        feet = [int(v) for v in rec.get("feet", "0,0,0").split(",")]
+
+        def where(chest: tuple[int, list[str], tuple[int, ...]]) -> str:
+            n, roles, (x, y, z) = chest
+            far = round(math.hypot(x - feet[0], z - feet[2]))
+            way = f"{far} blocks {compass_direction(x - feet[0], z - feet[2]).lower()}" if far > 3 else "right here"
+            return self._wmsg("chest_where", n=n, what=names(roles), x=x, y=y, z=z, way=way)
+
+        of_role = [ch for ch in chests if asked.role in ch[1]]
+        if asked.kind == "this":
+            look = int(rec.get("look", -1))
+            if look < 0:
+                return self._wmsg("err_no_chest_in_sight")
+            seen = next((ch for ch in chests if ch[0] == look), None)
+            if asked.role and seen and asked.role in seen[1]:
+                return self._wmsg("chest_yes", what=names(seen[1]))
+            line = self._wmsg("chest_is", what=names(seen[1]), n=seen[0]) if seen else self._wmsg("chest_not_mine")
+            if asked.role:
+                line = f"{self._wmsg('chest_no')} {line}" if seen else line
+                line = "\n".join([line, *(where(ch) for ch in of_role[:1])])
+            return line
+        found = of_role if asked.kind == "role" else [ch for ch in chests if ch[0] == asked.number]
+        if not found:
+            return self._wmsg("chest_none_such") if asked.kind == "role" else self._wmsg("places_none")
+        return "\n".join([*(where(ch) for ch in found[:4]), self._wmsg("chest_beam")])
+
+    async def _bram_chest_question(self, p: str, message: str) -> bool:
+        """True when the player asked about Bram's chests and got his answer. It costs him no open question."""
+        text = strip_tags(message)
+        asked = chest_question(text, "supply")
+        try:
+            line = await self._chest_answer(p, "bram", asked) if asked else ""
+        except WorkerRefused as exc:
+            line = self._refusal_line(exc)
+        if not line:
+            return False
+        await self.memory.add_turn("bram", p, "user", text)
+        await self._worker_say(p, "bram", line)
+        return True
 
     async def _show_chest(self, p: str, cid: str, role: str) -> str:
         """The chest in sight, or the one last tapped with the Surveyor's Wand, takes the role."""

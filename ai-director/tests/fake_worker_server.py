@@ -18,6 +18,7 @@ class WorkerServer(FakeRcon):
         super().__init__(replies=default_rcon_replies(players=players, positions=positions, **kw))
         self.contracts: dict[str, dict[str, Any]] = {}
         self.selection: dict[str, tuple[str, str]] = {}
+        self.knows_chest_list = True
         self.chest_in_sight: dict[str, str] = {}
         self.bots: set[str] = set()
         self.bot_names: dict[str, str] = {}
@@ -147,6 +148,18 @@ class WorkerServer(FakeRcon):
             c = self.contracts[w[2]]
             areas = len(c["boxes"]) + bool(c["zone"] and c["type"] in {"mira", "odette"}) + bool(c.get("tunnel"))
             return f"GLOW chests={len(c['chests'])} areas={areas}"
+        if op == "chests":
+            if not self.knows_chest_list:
+                return "Unknown or incomplete command, see below for error"
+            c = self.contracts.get(f"{w[2]}-{w[1].lower()}") or next((o for o in self.contracts.values() if self.together and o["type"] == w[2]), None)
+            if c is None and w[2] != "bram":
+                return "ERR not_found"
+            at: dict[str, list[str]] = {}
+            for role, pos in (c or {"chests": {}})["chests"].items():
+                at.setdefault(pos, []).append(role.split("+")[0])
+            seen = self.look.get(w[1], self.chest_in_sight.get(w[1], "")).split("/")
+            look = next((n for n, pos in enumerate(at, 1) if pos in seen), 0 if seen != [""] else -1)
+            return " ".join([f"CHESTS look={look} feet={self.feet.get(w[1], '0,64,0')}", *(f"c{n}={'+'.join(r)}@{pos}" for n, (pos, r) in enumerate(at.items(), 1))])
         c = self.contracts.get(w[1])
         if c is None:
             return "ERR not_found"
