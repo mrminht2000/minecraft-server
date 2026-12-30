@@ -71,6 +71,7 @@ public final class BlueprintCatalog {
     private static final int REFRESH_TICKS = 20 * 20;
     private static final int PICTURE_TICKS = 20 * 60;
     private static final int CLICK_PAUSE_TICKS = 5;
+    private static final int PEOPLE_PAUSE_TICKS = 40;
     private static final int PICTURE_MAP_ID = 2_000_000_000; // known to the client that gets it, never saved
     /** In place of a filter: the book lies open at the people for hire. */
     private static final String PEOPLE = "@people";
@@ -188,7 +189,8 @@ public final class BlueprintCatalog {
 
     /** The people for hire: prices, friendship and who is free are known to the director only. */
     public void askForPeople(ServerPlayer player) {
-        if (!tooFast(player)) HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] CATALOG_PEOPLE {}", player.getScoreboardName());
+        // The director asks the server a dozen things for it: not again within two seconds, however fast somebody clicks
+        if (!tooFast(player, PEOPLE_PAUSE_TICKS)) HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] CATALOG_PEOPLE {}", player.getScoreboardName());
     }
 
     /** The director hands in the people one by one, the first with `fresh`, and then opens the book. */
@@ -250,8 +252,12 @@ public final class BlueprintCatalog {
     }
 
     private boolean tooFast(ServerPlayer player) {
+        return tooFast(player, CLICK_PAUSE_TICKS);
+    }
+
+    private boolean tooFast(ServerPlayer player, int pause) {
         Long last = lastClick.put(player.getUUID(), tick);
-        return last != null && tick - last < CLICK_PAUSE_TICKS;
+        return last != null && tick - last < pause;
     }
 
     private static String filterOf(ItemStack book) {
