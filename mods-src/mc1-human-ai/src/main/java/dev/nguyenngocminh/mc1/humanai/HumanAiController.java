@@ -1158,7 +1158,7 @@ public final class HumanAiController {
 
         if (bot.isPassenger() && bot.getVehicle() instanceof LivingEntity mount && mount.entityTags().contains("mc1_mount")) {
             if (Math.max(state.stuckTicks, state.anchorStuckTicks) >= FightStatePolicy.OFF_THE_HORSE_TICKS) {
-                getOffTheHorse(bot, state, manager); // it wants to go somewhere and the horse does not
+                getOffTheHorse(bot, state, manager, "stuck"); // it wants to go somewhere and the horse does not
                 return;
             }
             steerMountToward(bot, mount, steer, sprint);
@@ -1732,7 +1732,7 @@ public final class HumanAiController {
             boolean held = cageBlock != null || isInTrapBlock(bot) || bot.isPassenger() && !isOwnMount(bot);
             state.blindRideTicks = isOwnMount(bot) ? FightStatePolicy.blindRide(state.blindRideTicks, bot.hasLineOfSight(target), dist) : 0;
             if (state.blindRideTicks >= FightStatePolicy.OFF_THE_HORSE_TICKS) {
-                getOffTheHorse(bot, state, manager);
+                getOffTheHorse(bot, state, manager, "no_sight");
             }
             boolean wayOpen = isWayOpen(bot, state, manager, target, dist);
             FightStatePolicy.State now = FightStatePolicy.classify(false, held, dist, sees, MELEE_REACH + 0.4,
@@ -2843,6 +2843,10 @@ public final class HumanAiController {
         // Mounted PvP Steering: if riding own themed warhorse/steed, steer the mount cleanly toward/around target!
         if (bot.isPassenger() && bot.getVehicle() instanceof LivingEntity mount && mount.entityTags().contains("mc1_mount")) {
             steerMountToward(bot, mount, target.position(), dist > 3.2);
+            if (dist <= 4.2) {
+                state.stuckTicks = 0; // the horse stands where its rider wants to be: that is no reason to get off it
+                state.anchorStuckTicks = 0;
+            }
         }
 
         float cdNow = bot.getAttackStrengthScale(0.5f);
@@ -3624,8 +3628,8 @@ public final class HumanAiController {
         return -1;
     }
 
-    private static void getOffTheHorse(ServerPlayer bot, HumanAiState state, HumanAiManager manager) {
-        HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] DISMOUNTED {} at {}", state.botName, bot.blockPosition().toShortString());
+    private static void getOffTheHorse(ServerPlayer bot, HumanAiState state, HumanAiManager manager, String why) {
+        HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] DISMOUNTED {} at {} why={}", state.botName, bot.blockPosition().toShortString(), why);
         manager.clearMount(bot.level().getServer(), state.botName);
         state.stuckTicks = 0;
         state.anchorStuckTicks = 0;
