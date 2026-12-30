@@ -383,7 +383,7 @@ npcs:
   tier: 4
   difficulty: boss
   power_factor: 1.33
-  moves_factor: 0.87
+  moves_factor: 0.96
   growth: 0.22
   pvp_damage: 5
   pvp_health: 60
@@ -1687,7 +1687,7 @@ npcs:
   tier: 3
   difficulty: medium
   power_factor: 1.23
-  moves_factor: 0.87
+  moves_factor: 0.91
   pvp_damage: 5
   pvp_health: 42
   spawn_weight: 26
@@ -1768,7 +1768,7 @@ npcs:
   tier: 3
   difficulty: medium
   power_factor: 1.43
-  moves_factor: 0.91
+  moves_factor: 0.96
   growth: -0.05
   pvp_damage: 14
   pvp_health: 60
