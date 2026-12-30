@@ -369,11 +369,16 @@ public final class VillagerMoveManager {
     }
 
     private static int tag(ServerPlayer player, Vec3 at, String text, ChatFormatting color) {
+        return tag(player, at, Component.literal(text).withStyle(color, ChatFormatting.BOLD));
+    }
+
+    /** Floating words that only this player sees, also through walls. Returns the entity id his client knows them by. */
+    static int tag(ServerPlayer player, Vec3 at, Component text) {
         Display.TextDisplay sign = new Display.TextDisplay(EntityTypes.TEXT_DISPLAY, player.level());
         player.connection.send(new ClientboundAddEntityPacket(sign.getId(), sign.getUUID(), at.x, at.y, at.z, 0f, 0f,
                 EntityTypes.TEXT_DISPLAY, 0, Vec3.ZERO, 0.0));
         player.connection.send(new ClientboundSetEntityDataPacket(sign.getId(), List.of(
-                SynchedEntityData.DataValue.create(TextDisplayAccessor.mc1$text(), Component.literal(text).withStyle(color, ChatFormatting.BOLD)),
+                SynchedEntityData.DataValue.create(TextDisplayAccessor.mc1$text(), text),
                 SynchedEntityData.DataValue.create(TextDisplayAccessor.mc1$style(), Display.TextDisplay.FLAG_SEE_THROUGH),
                 SynchedEntityData.DataValue.create(DisplayBillboardAccessor.mc1$billboard(), (byte) 3)))); // turns to the eye
         return sign.getId();

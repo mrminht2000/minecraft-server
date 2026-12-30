@@ -72,7 +72,7 @@ def run(sim):
     talk(sim, p, "who-is-tomas", "@mira what can Tomas do?")
     talk(sim, p, "price", "@mira giá bao nhiêu?", "54")
     talk(sim, p, "propose", "@mira propose a layout", "purpose|sort it so")
-    talk(sim, p, "list", "@mira list my chests", "1:")
+    talk(sim, p, "list", "@mira list my chests", "1 . Pay")
 
     # Walk through the store while she works, and take things out of her chests
     put(sim, DROP, *GOODS[:6])

@@ -4,12 +4,17 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -23,17 +28,25 @@ public final class ChestGlow {
 
     private static final int EVERY_TICKS = 20;
     private static final int SHOWN_TICKS = 200;
-    private static final int AREA_TICKS = 400;
+    static final int AREA_TICKS = 400;
     private static final int AIM_TICKS = 1200;
     private static final int MAX_AREA_POINTS = 1500;
     private static final Map<String, DustParticleOptions> COLORS = Map.of(
             "field", new DustParticleOptions(0x55FF55, 1.5f), "pen", new DustParticleOptions(0xFFAA00, 1.5f),
             "area", new DustParticleOptions(0x55FFFF, 1.5f), "tunnel", new DustParticleOptions(0xFFFFFF, 1.5f));
-    private static final int MAX_CHESTS = 32;
+    private static final double LABEL_NEAR = 60.0;
+    private static final double BOX_NEAR = 200.0;
+    private static final int BEAM_BLOCKS = 40;
+    private static final int MAX_MARKS = 60;
+
+    /** A chest to be shown: a box in this colour, these words above it, and a beam that is seen from afar. */
+    record Mark(BlockPos pos, int color, String text, boolean beam) {
+    }
 
     private static final class Shown {
         String dimId = "";
-        List<double[]> points = List.of();
+        List<Mark> marks = List.of();
+        final Map<Mark, Integer> labels = new HashMap<>(); // the words his client shows now, by entity id
         List<WorkerContractManager.WorkArea> areas = List.of();
         int ticks;
         int aimTicks;
@@ -45,20 +58,22 @@ public final class ChestGlow {
 
     /** Shows these chests for ten seconds. The question which one to take is answered by that. */
     public void show(ServerPlayer player, Collection<BlockPos> chests) {
-        show(player, chests, List.of());
+        show(player, dimOf(player.level()), chests.stream().distinct().map(p -> new Mark(p, 0xFFFFFF, "", false)).toList(), List.of(), SHOWN_TICKS);
     }
 
-    /** The same with the edges of these work areas, for twenty seconds. */
-    void show(ServerPlayer player, Collection<BlockPos> chests, List<WorkerContractManager.WorkArea> areas) {
-        ServerLevel level = player.level();
-        List<double[]> points = new ArrayList<>();
-        chests.stream().filter(level::isLoaded).distinct().limit(MAX_CHESTS).forEach(pos -> points.addAll(box(level, pos)));
+    /** Shows these chests and the edges of these work areas. */
+    void show(ServerPlayer player, String dimId, List<Mark> marks, List<WorkerContractManager.WorkArea> areas, int ticks) {
         Shown shown = new Shown();
-        shown.dimId = dimOf(level);
-        shown.points = points;
+        shown.dimId = dimId;
+        shown.marks = marks.stream().sorted(Comparator.comparingDouble(m -> m.pos().distSqr(player.blockPosition()))).limit(MAX_MARKS).toList();
         shown.areas = areas;
-        shown.ticks = areas.isEmpty() ? SHOWN_TICKS : AREA_TICKS;
-        players.put(player.getUUID(), shown);
+        shown.ticks = ticks;
+        Shown old = players.put(player.getUUID(), shown);
+        if (old != null) unlabel(player, old);
+    }
+
+    void forget(ServerPlayer player) {
+        players.remove(player.getUUID());
     }
 
     /** For a minute the chest in this player's sight glows, so he sees which one he is about to choose. */
@@ -73,9 +88,13 @@ public final class ChestGlow {
             Shown shown = e.getValue();
             shown.ticks -= EVERY_TICKS;
             shown.aimTicks -= EVERY_TICKS;
-            if (player == null || (shown.ticks <= 0 && shown.aimTicks <= 0)) return true;
-            if (shown.ticks > 0 && shown.dimId.equals(dimOf(player.level()))) {
-                draw(player, shown.points);
+            if (player == null) return true;
+            boolean here = shown.dimId.equals(dimOf(player.level()));
+            if (!here) shown.labels.clear(); // his client forgot them on the way
+            if (shown.ticks <= 0) unlabel(player, shown);
+            if (shown.ticks <= 0 && shown.aimTicks <= 0) return true;
+            if (shown.ticks > 0 && here) {
+                for (Mark mark : shown.marks) draw(player, shown, mark);
                 int left = MAX_AREA_POINTS;
                 for (WorkerContractManager.WorkArea area : shown.areas) {
                     List<double[]> edges = BuildPreviewPolicy.areaEdges(area.box(), player.getX(), player.getY(), player.getZ());
@@ -94,6 +113,31 @@ public final class ChestGlow {
         });
     }
 
+    private static void draw(ServerPlayer player, Shown shown, Mark mark) {
+        double far = Math.sqrt(mark.pos().distSqr(player.blockPosition()));
+        if (far <= BOX_NEAR) draw(player, new DustParticleOptions(mark.color(), 0.8f), box(player.level(), mark.pos()));
+        if (mark.beam()) {
+            List<double[]> beam = new ArrayList<>();
+            for (int up = 2; up < BEAM_BLOCKS; up++) beam.add(new double[]{mark.pos().getX() + 0.5, mark.pos().getY() + up, mark.pos().getZ() + 0.5});
+            draw(player, new DustParticleOptions(mark.color(), 2.5f), beam);
+        }
+        Integer label = shown.labels.get(mark);
+        if (label == null && far <= LABEL_NEAR && !mark.text().isEmpty()) {
+            List<BlockPos> halves = halves(player.level(), mark.pos());
+            BlockPos other = halves.get(halves.size() - 1);
+            Vec3 at = new Vec3((mark.pos().getX() + other.getX()) / 2.0 + 0.5, mark.pos().getY() + 1.3, (mark.pos().getZ() + other.getZ()) / 2.0 + 0.5);
+            shown.labels.put(mark, VillagerMoveManager.tag(player, at, Component.literal(mark.text()).withStyle(s -> s.withColor(mark.color()).withBold(true))));
+        } else if (label != null && far > LABEL_NEAR + 10) {
+            player.connection.send(new ClientboundRemoveEntitiesPacket(label));
+            shown.labels.remove(mark);
+        }
+    }
+
+    private static void unlabel(ServerPlayer player, Shown shown) {
+        for (int id : shown.labels.values()) player.connection.send(new ClientboundRemoveEntitiesPacket(id));
+        shown.labels.clear();
+    }
+
     private static void draw(ServerPlayer player, List<double[]> points) {
         draw(player, ParticleTypes.END_ROD, points);
     }
@@ -104,8 +148,12 @@ public final class ChestGlow {
         }
     }
 
+    private static List<BlockPos> halves(ServerLevel level, BlockPos pos) {
+        return level.isLoaded(pos) ? WorkerContractManager.chestHalves(level, pos) : List.of(pos);
+    }
+
     private static List<double[]> box(ServerLevel level, BlockPos pos) {
-        List<BlockPos> halves = WorkerContractManager.chestHalves(level, pos);
+        List<BlockPos> halves = halves(level, pos);
         BlockPos a = halves.get(0), b = halves.get(halves.size() - 1);
         return BuildPreviewPolicy.chestBox(Math.min(a.getX(), b.getX()), a.getY(), Math.min(a.getZ(), b.getZ()),
                 Math.max(a.getX(), b.getX()), Math.max(a.getZ(), b.getZ()));

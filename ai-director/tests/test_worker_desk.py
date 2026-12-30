@@ -1015,7 +1015,7 @@ class TestNothingRawReachesPlayers(WorkerCase):
         await self.event("WORKER_STOP_REASON mira P01 error")
         told = [c for c in self.server.log[before:] if "tellraw" in c]
         self.assertEqual(len(told), 2)
-        self.assertIn("the produce chest near 1, 2, 3", told[0])
+        self.assertIn("the harvest chest near 1, 2, 3", told[0])
         self.assertIn("Say 'continue'", told[1])
         self.assertNotIn("_missing", told[0])
 

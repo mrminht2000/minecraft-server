@@ -218,6 +218,8 @@ public final class WorkerContractManager {
     private static final Set<String> SEVERAL = Set.of(
             "produce/tomas", "seeds/tomas", "supply/tomas", "output/dorin", "supply/dorin", "pay/odette");
     private static final int MAX_MORE_CHESTS = 15;
+    /** In this order the chests of a contract are numbered. */
+    private static final List<String> ROLES = List.of("pay", "drop", "stock", "produce", "seeds", "supply", "output", "far", ChestPanelPolicy.LABEL);
     /** Role of the chests Mira fills outside her zone. She walks there, so they may stand anywhere. */
     static final String FAR = "far";
     private static final int MAX_CHESTS_ON_FOOT = 32; // of each kind; every one keeps its chunk loaded while she is here
@@ -717,7 +719,7 @@ public final class WorkerContractManager {
         if (seen == null) return "ERR no_chest_in_sight";
         BlockPos chest = MiraStorageManager.chestBehind(sp.level(), seen); // or the sign on it
         String res = setChest(server, id, role, chest);
-        if (!res.startsWith("ERR")) glow.show(sp, List.of(chest)); // he who shows it may not be the employer
+        if (!res.startsWith("ERR")) showChest(sp, c, chest); // he who shows it may not be the employer
         return "ERR not_container".equals(res) ? "ERR no_chest_in_sight" : res;
     }
 
@@ -732,10 +734,9 @@ public final class WorkerContractManager {
         WorkerContract c = contracts.get(id);
         if (c == null) return "ERR not_found";
         if (!sp.level().dimension().identifier().toString().equals(c.dimId)) return "ERR overworld_only";
-        Set<BlockPos> chests = c.allChests();
-        if ("bram".equals(c.workerType)) chests.addAll(manager.getBuilderManager().supplyChestsOf(c.ownerLower, c.dimId));
+        List<ChestGlow.Mark> chests = manager.getChestDesk().marks(c);
         List<WorkArea> areas = workAreas(c);
-        glow.show(sp, chests, areas);
+        glow.show(sp, c.dimId, chests, areas, ChestGlow.AREA_TICKS);
         return "GLOW chests=" + chests.size() + " areas=" + areas.size();
     }
 
@@ -791,8 +792,95 @@ public final class WorkerContractManager {
         releaseKit(lvl, old, c.ownerLower);
         recountStoppedContract(server, c);
         ServerPlayer owner = manager.findOnlinePlayer(server, c.ownerName);
-        if (owner != null && owner.level() == lvl) glow.show(owner, List.of(pos));
+        if (owner != null && owner.level() == lvl) showChest(owner, c, pos);
         return "CHEST_SET id=" + id + " role=" + role + " pos=" + coords(pos);
+    }
+
+    /** The chest just chosen glows in the colour of what it is for. */
+    private void showChest(ServerPlayer player, WorkerContract c, BlockPos pos) {
+        List<BlockPos> halves = halvesIfLoaded(player.level(), pos);
+        glow.show(player, c.dimId, manager.getChestDesk().marks(c).stream().filter(m -> halves.contains(m.pos())).toList(), List.of(), 200);
+    }
+
+    static boolean isUsableChest(ServerLevel lvl, BlockPos pos) {
+        if (lvl == null || pos == null || !lvl.isLoaded(pos)) return false;
+        Block b = lvl.getBlockState(pos).getBlock();
+        return b == Blocks.CHEST || b == Blocks.TRAPPED_CHEST || b == Blocks.BARREL;
+    }
+
+    /** What each chest of the contract is for, in the order players see them numbered. */
+    synchronized Map<BlockPos, List<String>> chestRoles(WorkerContract c) {
+        Map<BlockPos, List<String>> out = new LinkedHashMap<>();
+        for (String role : ROLES) {
+            for (BlockPos p : chestsOf(c, role)) out.computeIfAbsent(p, k -> new ArrayList<>()).add(role);
+        }
+        if ("bram".equals(c.workerType) && manager != null) {
+            for (BlockPos p : manager.getBuilderManager().supplyChestsOf(c.ownerLower, c.dimId)) out.computeIfAbsent(p, k -> new ArrayList<>()).add("supply");
+        }
+        if ("mira".equals(c.workerType) && manager != null) {
+            manager.getMiraManager().labelled(c.id).keySet().stream().filter(p -> !out.containsKey(p)).limit(ChestPanelPolicy.MAX_LABELLED).toList()
+                    .forEach(p -> out.put(p, List.of(ChestPanelPolicy.LABEL)));
+        }
+        return out;
+    }
+
+    /** The chests with this role in the order they are used. */
+    synchronized List<BlockPos> chestsOf(WorkerContract c, String role) {
+        return switch (role) {
+            case "drop" -> List.copyOf(c.dropChests);
+            case "stock" -> List.copyOf(c.odetteStockChests);
+            default -> c.chests(role);
+        };
+    }
+
+    synchronized void setOrder(WorkerContract c, String role, List<BlockPos> order) {
+        List<BlockPos> rest = new ArrayList<>(order);
+        switch (role) {
+            case "drop" -> {
+                c.dropChests.clear();
+                c.dropChests.addAll(order);
+            }
+            case "stock" -> {
+                c.odetteStockChests.clear();
+                c.odetteStockChests.addAll(order);
+            }
+            default -> {
+                BlockPos first = "seeds".equals(role) || FAR.equals(role) || rest.isEmpty() ? null : rest.remove(0);
+                switch (role) {
+                    case "pay" -> c.payChestPos = first;
+                    case "produce" -> c.produceChestPos = first;
+                    case "output" -> c.dorinOutputChest = first;
+                    case "supply" -> c.supplyChestPos = first;
+                    default -> {
+                    }
+                }
+                c.moreChests.put(role, new java.util.concurrent.CopyOnWriteArrayList<>(rest));
+            }
+        }
+        c.hasWork = true;
+        c.dirty = true;
+        this.dirty = true;
+    }
+
+    /** One more chest for this role, or the first one. */
+    synchronized String addChest(MinecraftServer server, WorkerContract c, String role, BlockPos pos) {
+        boolean more = SEVERAL.contains(role + "/" + c.workerType) && c.firstChest(role) != null;
+        return setChest(server, c.id, more ? role + "+" : role, pos);
+    }
+
+    /** Another chest instead of `old`, at its place in the order. */
+    synchronized String swapChest(MinecraftServer server, WorkerContract c, String role, BlockPos old, BlockPos pos) {
+        ServerLevel lvl = resolveLevel(server, c.dimId);
+        List<BlockPos> halves = halvesIfLoaded(lvl, pos);
+        if (halves.contains(old)) return "CHEST_SET";
+        String res = addChest(server, c, role, pos);
+        if (res.startsWith("ERR")) return res;
+        List<BlockPos> now = chestsOf(c, role);
+        BlockPos fresh = now.stream().filter(halves::contains).findFirst().orElse(null);
+        if (fresh != null && now.contains(old)) setOrder(c, role, ChestPanelPolicy.replaced(now, old, fresh));
+        if (!chestRoles(c).containsKey(old)) releaseKit(lvl, old, c.ownerLower);
+        if ("mira".equals(c.workerType)) manager.getMiraManager().recount(server, c);
+        return res;
     }
 
     private String addMoreChest(WorkerContract c, String role, List<BlockPos> halves, BlockPos pos) {
@@ -806,6 +894,10 @@ public final class WorkerContractManager {
         c.dirty = true;
         this.dirty = true;
         return "ADDED";
+    }
+
+    public String chestsLine(MinecraftServer server, String playerName, String npc, String what) {
+        return manager.getChestDesk().forDirector(server, playerName, npc, what);
     }
 
     private static String coords(BlockPos pos) {
@@ -830,14 +922,11 @@ public final class WorkerContractManager {
                 out.add("look=" + String.join("/", halves));
             }
         }
-        for (BlockPos p : c.chests("pay")) out.add("pay@" + coords(p));
-        for (BlockPos p : c.dropChests) out.add("drop@" + coords(p));
-        for (BlockPos p : c.odetteStockChests) out.add("stock@" + coords(p));
-        for (String role : List.of("produce", "seeds", "supply", "output", FAR)) {
-            for (BlockPos p : c.chests(role)) out.add(role + "@" + coords(p));
-        }
-        if ("bram".equals(c.workerType) && manager != null) {
-            for (BlockPos p : manager.getBuilderManager().supplyChestsOf(c.ownerLower, c.dimId)) out.add("supply@" + coords(p));
+        Map<BlockPos, List<String>> known = chestRoles(c);
+        for (String role : ROLES) {
+            // by turn within a role, which leaves the first mention of each chest, its number, as in chestRoles
+            Collection<BlockPos> some = chestsOf(c, role).isEmpty() ? known.keySet() : chestsOf(c, role);
+            for (BlockPos p : some) if (known.get(p).contains(role)) out.add(role + "@" + coords(p));
         }
         for (H2TomasPolicy.FieldBox f : c.farmFields) {
             out.add("field@" + f.minX() + "," + f.minY() + "," + f.minZ() + "," + f.maxX() + "," + f.maxY() + "," + f.maxZ());

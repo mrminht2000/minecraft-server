@@ -8,7 +8,7 @@ from typing import Any
 from unittest.mock import patch
 
 from src.worker_chat import (
-    adds_chest, parse_forget_order, shows_area,
+    adds_chest, chest_question, parse_forget_order, shows_area,
     asks_about_chests, detect_worker_chat_intent, is_pay_for_all, moves_to_chest, names_material_chest, parse_place_chest, parse_same_chest, picks_chest, takes_chest_away,
 )
 from tests.test_worker_desk import RAW, WorkerCase
@@ -166,6 +166,77 @@ class TestQuestionAfterTheHire(ChestCase):
             self.assertIn(words, shown)
             self.assertEqual("Mira can carry" in shown, code == "too_far", code)
         self.assertEqual(self.chests("dorin"), {})
+
+
+class TestChestQuestions(ChestCase):
+    async def ready(self, wtype: str = "tomas", **chests: str) -> None:
+        await self.hire(wtype)
+        for role, at in chests.items():
+            await self.d._worker_cmd(f"humanai worker setchest {wtype}-p01 {role} {at.replace(',', ' ')}")
+        self.server.feet["P01"] = "0,64,0"
+
+    def asked(self) -> list[str]:
+        return [c.split("worker chests ")[1] for c in self.server.log if "worker chests" in c]
+
+    async def test_all_of_them_come_as_a_list_to_click(self) -> None:
+        await self.ready(pay="9,64,-9", produce="12,64,-9")
+        for text in ("show me your chest", "show me your chests", "which chest do you use?", "cho tôi xem rương của bạn", "quản lý rương"):
+            self.server.log.clear()
+            self.assertIn("The same numbers glow above them", await self.say(f"@tomas {text}"), text)
+            self.assertEqual(self.asked(), ["P01 tomas panel"], text)
+        await self.ready("mira")
+        self.assertIn("I use no chest yet", await self.say("@mira show me your chests"))
+
+    async def test_one_kind_is_named_and_lit(self) -> None:
+        await self.ready(pay="0,64,-30", produce="12,64,-9", seeds="12,70,-9")
+        for text, what, line in (("where are your harvest chest", "produce", "2: the harvest chest, 12, 64, -9. 15 blocks southeast".replace("southeast", "northeast")),
+                                 ("rương lương ở đâu?", "pay", "1: the pay chest, 0, 64, -30. 30 blocks north."),
+                                 ("where do you put the harvest?", "produce", "the harvest chest"), ("show chest 1", "1", "the pay chest"),
+                                 ("find the seed chest", "seeds", "the seed chest")):
+            self.server.log.clear()
+            shown = await self.say(f"@tomas {text}")
+            self.assertIn(line, shown, text)
+            self.assertIn("beam of light", shown, text)
+            self.assertEqual(self.asked(), [f"P01 tomas {what}"], text)
+        self.assertIn("I have no such chest", await self.say("@tomas where is the supply chest?"))
+
+    async def test_the_chest_in_sight_is_named(self) -> None:
+        await self.ready(pay="9,64,-9", produce="12,64,-9")
+        for look, text, want in (("9,64,-9", "is this your pay chest", "Yes, that is the pay chest"), ("12,64,-9", "is this your pay chest?", "No. That is the harvest chest, number 2"),
+                                 ("12,64,-9", "rương này là rương gì?", "That is the harvest chest"), ("50,64,-9", "is this your harvest chest?", "No, I do not use that chest"),
+                                 ("50,64,-9", "do you use this chest?", "No, I do not use that chest"), ("", "whose chest is this?", "Look straight at the chest")):
+            self.server.look.pop("P01", None)
+            if look:
+                self.server.look["P01"] = look
+            before = dict(self.chests("tomas"))
+            self.assertIn(want, await self.say(f"@tomas {text}"), text)
+            self.assertEqual(self.chests("tomas"), before, text)
+
+    async def test_an_open_question_and_an_old_mod_survive_it(self) -> None:
+        await self.ready(pay="9,64,-9")
+        await self.say("@tomas quit")
+        await self.say("@tomas where is your pay chest?")
+        await self.say("@tomas yes")
+        self.assertNotIn("tomas-p01", self.server.contracts)
+        self.server.knows_chest_list = False
+        await self.ready("dorin", pay="9,64,-9")
+        self.assertIn("1: the pay chest at 9, 64, -9.", await self.say("@dorin which chest do you use?"))
+
+    def test_words(self) -> None:
+        for text, kind, role in (
+            ("show me your chest", "all", ""), ("manage chests", "all", ""), ("what chests do you have?", "all", ""), ("hiện các rương", "all", ""),
+            ("where are your harvest chest", "role", "produce"), ("where do you take your pay from?", "role", "pay"), ("rương nào là rương lương", "role", "pay"),
+            ("is this your pay chest", "this", "pay"), ("đây có phải rương lương không?", "this", "pay"), ("rương này của ai?", "this", ""), ("tìm rương số 3", "number", ""), ("cái hòm này của ai?", "this", ""), ("ruong luong o dau", "role", "pay"),
+        ):
+            q = chest_question(text, "produce")
+            self.assertIsNotNone(q, text)
+            self.assertEqual((q.kind, q.role), (kind, role), text)
+            self.assertEqual(detect_worker_chat_intent(text), "list_places", text)
+        for text in ("this is the pay chest", "use this chest", "rương này", "remove this chest", "what chests are best", "this chest is for wood", "place a chest here",
+                     "can you use this chest?", "this chest too", "đổi rương này", "where is the treasure chest?", "put the harvest in this chest", "where should I put the chest?",
+                     "sell everything in the chest", "show me your area", "where are you?", "rương này để hạt giống", "take your chest away", "đừng dùng rương vật liệu này", "xem ruộng",
+                     "xem ruong", "hôm nay có việc gì không", "hom nay co viec gi khong", "hôm nay bạn làm gì", "is this chest ok for wheat", "this one?", "rương này được không", "the pay chest is empty", "what is in the chest?", "đây là rương lương"):
+            self.assertIsNone(chest_question(text, "produce"), text)
 
 
 class TestWorkAreaGlows(ChestCase):
@@ -564,6 +635,7 @@ class TestAskingAndChanging(WorkerCase):
     async def test_he_names_his_chests_and_how_to_change_them(self) -> None:
         await self.hire("tomas")
         await self.d._worker_cmd("humanai worker setchest tomas-p01 pay 10 64 10")
+        self.server.knows_chest_list = False
         for q in ("rương làm việc của bạn ở đâu?", "bạn đang dùng rương nào", "rương lương ở đâu", "which chest do you use?", "what is the work chest?"):
             self.assertEqual(await self.acts(f"@tomas {q}"), [], q)
             self.assertIn("10, 64, 10", self.said, q)
@@ -603,6 +675,7 @@ class TestAskingAndChanging(WorkerCase):
                   "rương này để hạt giống và khoai tây độc", "put the seeds in this chest too"):
             self.assertEqual(await self.acts(f"@tomas {q}"), ["usechest tomas-p01 seeds P01"], q)
             self.assertIn("Seeds and poisonous potatoes go into", self.said, q)
+        self.server.knows_chest_list = False
         self.assertIn("this is the seed chest", await self.say("@tomas which chest do you use?"))
         self.assertIn("the seed chest at", self.said + self.server.said())
 
@@ -647,6 +720,7 @@ class TestAskingAndChanging(WorkerCase):
         await self.hire("tomas")
         self.assertIn("humanai worker glow P01", self.server.log)
         await self.d._worker_cmd("humanai worker setchest tomas-p01 pay 10 64 10")
+        self.server.knows_chest_list = False
         await self.say("@tomas which chest do you use?")
         self.assertIn("humanai worker glow P01 tomas-p01", self.server.log)
         self.server.refuse = {"humanai worker glow": "Unknown or incomplete command, see below for error"}

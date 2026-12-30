@@ -106,8 +106,9 @@ def run(sim):
     rejoin(sim, p)  # his list of sparks starts anew
     time.sleep(12)
     n = len(p.sparks)
-    got = " ".join(talk(sim, p, "where", "@tomas which chest do you use?", "seed chest"))
-    sim.check("remembers", all(f"{c[0]}, {c[1]}, {c[2]}" in got for c in (PAY, OUT, OUT2, SEEDS)), got)
+    got = " ".join(talk(sim, p, "where", "@tomas which chest do you use?", r"Pay.*Harvest, 1st.*Harvest, 2nd.*Seeds"))
+    known = sim.rcon("humanai worker chests SimAnna tomas report")
+    sim.check("remembers", all(f"@{c[0]},{c[1]},{c[2]}" in known for c in (PAY, OUT, OUT2, SEEDS)), [known, got])
     stand(sim, p, -17.5, G, 40.5)
     time.sleep(3)
     sim.check("all-glow", glow(p, n, PAY, OUT, OUT2, SEEDS) == 4, [glow(p, n, c) for c in (PAY, OUT, OUT2, SEEDS)])

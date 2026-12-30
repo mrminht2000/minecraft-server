@@ -265,6 +265,11 @@ public final class HumanAiManager {
     private final List<PendingPlacement> pendingPlacements = new CopyOnWriteArrayList<>();
     private final Map<Entity, UUID> npcTridents = new java.util.HashMap<>(); // thrown and still in the world, by their owner
     private final VillagerMoveManager villagerMoves = new VillagerMoveManager(this);
+    private final ChestDesk chestDesk = new ChestDesk(this);
+
+    public ChestDesk getChestDesk() {
+        return chestDesk;
+    }
 
     public VillagerMoveManager getVillagerMoves() {
         return villagerMoves;
@@ -523,6 +528,7 @@ public final class HumanAiManager {
         spars.onDisconnect(player);
         builderManager.catalog.onDisconnect(player);
         villagerMoves.onDisconnect(player);
+        chestDesk.onDisconnect(player);
         UUID uid = player.getUUID();
         playerActivities.remove(uid);
         playerLastBarkTick.remove(uid);
@@ -655,6 +661,8 @@ public final class HumanAiManager {
 
     public InteractionResult onUseBlock(Player player, Level level, InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
         if (!level.isClientSide() && hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer pointing) {
+            InteractionResult chosen = chestDesk.onUseBlock(pointing, hit.getBlockPos());
+            if (chosen != InteractionResult.PASS) return chosen;
             InteractionResult place = villagerMoves.onUseBlock(pointing, hit); // the wand marks a place, not a corner
             if (place != InteractionResult.PASS) return place;
         }
@@ -2654,6 +2662,7 @@ public final class HumanAiManager {
         tickUniversalWaterGuard(server);
         builderManager.tick(server);
         tickWorkers("contracts", () -> workerManager.tick(server, serverTick));
+        chestDesk.tick();
         tickWorkers("glow", () -> workerManager.glow.tick(server));
         tickWorkers("mira", () -> miraManager.tick(server, serverTick));
         tickWorkers("tomas", () -> tomasManager.tick(server, serverTick));
